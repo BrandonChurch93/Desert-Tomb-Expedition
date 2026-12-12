@@ -1197,6 +1197,50 @@ export function buildPillarsGeometry(
     },
   ];
   const bezelGeom = mergeGeometryParts(bezelParts);
+  {
+    const sstep = (e0: number, e1: number, x: number): number => {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    };
+    const bPos = bezelGeom.getAttribute('position');
+    const bCol = new Float32Array(bPos.count * 3);
+    for (let i = 0; i < bPos.count; i++) {
+      const lx = bPos.getX(i);
+      const ly = bPos.getY(i);
+      const lz = bPos.getZ(i);
+      // Relief contrast on the mirror back (visible on walk.return): warm burnished solar medallion boss,
+      // lightly burnished cross-brace & molding ring crests, and deeper recessed backing-plate crevice AO.
+      const dy = ly - 0.46;
+      const radial = Math.hypot(lx / 0.92, dy / 1.36);
+      let r = 1.0;
+      let g = 1.0;
+      let b = 1.0;
+      if (lz < -0.008 && ly > 0.10) {
+        const isBoss = lz < -0.036 && Math.hypot(lx, dy) < 0.12;
+        const isBraceOrRing = lz < -0.029 && !isBoss;
+        if (isBoss) {
+          const domeLift = sstep(-0.036, -0.072, lz);
+          r = 1.42 + 0.48 * domeLift;
+          g = 1.12 + 0.36 * domeLift;
+          b = 0.58 + 0.16 * domeLift;
+        } else if (isBraceOrRing) {
+          r = 1.24;
+          g = 1.04;
+          b = 0.72;
+        } else {
+          // Recessed backing plate seated behind the molding ring & cross-braces
+          const edgeAo = 0.38 + 0.18 * (1.0 - sstep(0.12, 0.28, radial));
+          r = edgeAo * 0.84;
+          g = edgeAo * 0.94;
+          b = edgeAo * 0.86;
+        }
+      }
+      bCol[i * 3] = r;
+      bCol[i * 3 + 1] = g;
+      bCol[i * 3 + 2] = b;
+    }
+    bezelGeom.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
+  }
   disposables.push(bezelGeom);
   const mirrorBezelsMesh = new THREE.InstancedMesh(bezelGeom, materials.patinatedBronze, PILLARS_MIRRORS.length);
   tagMesh(mirrorBezelsMesh, 'pillars_mirror_bezels', 'prop', true);
@@ -1250,6 +1294,11 @@ export function buildPillarsGeometry(
     });
   }
   const brazierStandInGeom = mergeGeometryParts(brazierStandInParts);
+  {
+    const cnt = brazierStandInGeom.getAttribute('position').count;
+    const cols = new Float32Array(cnt * 3).fill(1.0);
+    brazierStandInGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  }
   disposables.push(brazierStandInGeom);
   meshes.push(tagMesh(new THREE.Mesh(brazierStandInGeom, materials.patinatedBronze), 'pillars_braziers_standin', 'prop'));
 
@@ -1274,6 +1323,11 @@ export function buildPillarsGeometry(
   }
 
   const bronzeStaticGeom = mergeGeometryParts(bronzeStaticParts);
+  {
+    const cnt = bronzeStaticGeom.getAttribute('position').count;
+    const cols = new Float32Array(cnt * 3).fill(1.0);
+    bronzeStaticGeom.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  }
   const ironGeom = mergeGeometryParts(ironParts);
   disposables.push(bronzeStaticGeom, ironGeom);
   meshes.push(tagMesh(new THREE.Mesh(bronzeStaticGeom, materials.patinatedBronze), 'pillars_bronze_stands_and_braziers', 'prop'));

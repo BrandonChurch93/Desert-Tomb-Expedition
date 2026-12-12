@@ -390,6 +390,7 @@ float pillarsWallSootPlume(vec3 wp) {
     metalness: 0.28,
     emissive: new THREE.Color(0xdccba0),
     emissiveIntensity: 0.0,
+    vertexColors: true,
   });
   // Aged verdigris bronze patina on pedestals, mirror backs & collars (matching S04) with grounded floor-contact AO
   // and warm bronze rim glint
