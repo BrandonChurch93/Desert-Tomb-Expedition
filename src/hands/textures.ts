@@ -533,15 +533,15 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const h = foldWave * 0.16 + wrinkleHeight * 0.46 + clothGrain * 0.28 + dust * 0.05 + grit * 0.05;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      // Sun-faded khaki-canvas fold highlights with warm dusty sand settled in crevices (seamless, no bright seam band)
-      const foldDark = (0.84 + 0.15 * foldWave) * (0.80 + 0.26 * wrinkleHeight) * (1.0 - 0.16 * creaseTrough);
-      const k = (0.68 + 0.16 * clothGrain + 0.11 * dust - 0.08 * grime) * foldDark;
-      const ridgeDust = Math.max(0, wrinkleHeight - 0.62) * 14.0;
-      const dustLift = Math.max(0, dust - 0.44) * 24.0 * foldWave + ridgeDust;
+      // Q3 Trial 49: sun-faded desert khaki-linen fold highlights with crisp twill weave & warm sandy dust settled on fold crests
+      const foldDark = (0.83 + 0.17 * foldWave) * (0.78 + 0.28 * wrinkleHeight) * (1.0 - 0.22 * creaseTrough);
+      const k = (0.70 + 0.18 * clothGrain + 0.11 * dust - 0.09 * grime) * foldDark;
+      const ridgeDust = Math.max(0, wrinkleHeight - 0.58) * 24.0;
+      const dustLift = Math.max(0, dust - 0.42) * 26.0 * foldWave + ridgeDust;
       const o = (y * size + x) * 4;
-      albedo[o] = clampByte(166 * k + dustLift * 0.94);
-      albedo[o + 1] = clampByte(163 * k + dustLift * 0.96);
-      albedo[o + 2] = clampByte(148 * k + dustLift * 0.92);
+      albedo[o] = clampByte(178 * k + dustLift * 0.98);
+      albedo[o + 1] = clampByte(170 * k + dustLift * 0.95);
+      albedo[o + 2] = clampByte(148 * k + dustLift * 0.86);
       albedo[o + 3] = 255;
 
       const rVal = clampByte((0.89 + (1 - clothGrain) * 0.06 + creaseTrough * 0.05 + grime * 0.02) * 255);

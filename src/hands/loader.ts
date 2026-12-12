@@ -173,10 +173,11 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
-        color: new THREE.Color('#9c947d'),
+        // Q3 Trial 49: sun-baked warm desert-khaki expedition linen (replaces dark muddy olive-brown in daylight)
+        color: new THREE.Color('#c2b599'),
         map: canvasTex.map,
         normalMap: canvasTex.normalMap,
-        normalScale: new THREE.Vector2(1.05, 1.05),
+        normalScale: new THREE.Vector2(1.28, 1.28),
         roughnessMap: canvasTex.roughnessMap,
         roughness: 0.93,
         metalness: 0.0,
@@ -204,10 +205,10 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       hemTex.roughnessMap?.dispose();
       const leatherCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#a49b82'),
+        color: new THREE.Color('#c4b69a'),
         map: hemTex.map,
         normalMap: hemTex.normalMap,
-        normalScale: new THREE.Vector2(0.88, 0.88),
+        normalScale: new THREE.Vector2(0.96, 0.96),
         roughness: 0.93,
         metalness: 0.0,
         envMapIntensity: 0.25,
