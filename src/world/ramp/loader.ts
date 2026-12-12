@@ -3280,6 +3280,19 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
           shader.fragmentShader = shader.fragmentShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vRampCeilXZ;')
             .replace(
+              '#include <map_fragment>',
+              `#include <map_fragment>
+              {
+                // Soften harsh dark-ink ceiling mortar grooves into weathered dusty limestone seams & subtle cove patina (S03)
+                float cLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+                float cJoint = 1.0 - smoothstep( 0.006, 0.036, cLum );
+                float cDust = 0.88 + 0.12 * sin( vRampCeilXZ.x * 3.7 + vRampCeilXZ.y * 2.1 );
+                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.068, 0.049, 0.033 ) * cDust, cJoint * 0.48 );
+                float cEdge = smoothstep( 1.50, 2.22, abs( vRampCeilXZ.x ) );
+                diffuseColor.rgb *= mix( 1.0, 0.84, cEdge );
+              }`,
+            )
+            .replace(
               '+ rampDayIrr ) * lightMapIntensity;',
               `+ rampDayIrr ) * lightMapIntensity;
               {
@@ -3302,7 +3315,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v4';
+        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v5';
       }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
