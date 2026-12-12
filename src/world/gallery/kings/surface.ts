@@ -323,10 +323,12 @@ export function applyKingSatinGold(
           float kingCavity = 1.0 - smoothstep( 0.05, 0.6, texelMetalness.r );
           float kingGrain = 0.0;
           if ( ${grainGuard} ) {
-            vec2 kingCellA = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[0].toFixed(1)} );
-            vec2 kingCellB = floor( vMetalnessMapUv * ${KING_SATIN.grainCells[1].toFixed(1)} );
-            kingGrain = 0.6 * fract( sin( dot( kingCellA, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 )
-              + 0.4 * fract( sin( dot( kingCellB, vec2( 39.3468, 11.135 ) ) ) * 24634.6345 ) - 0.5;
+            vec2 kingCellA = fract( floor( vMetalnessMapUv * ${KING_SATIN.grainCells[0].toFixed(1)} ) * vec2( 0.1031, 0.1030 ) );
+            kingCellA += dot( kingCellA, kingCellA.yx + 33.33 );
+            vec2 kingCellB = fract( floor( vMetalnessMapUv * ${KING_SATIN.grainCells[1].toFixed(1)} ) * vec2( 0.1031, 0.1030 ) );
+            kingCellB += dot( kingCellB, kingCellB.yx + 19.19 );
+            kingGrain = 0.6 * fract( ( kingCellA.x + kingCellA.y ) * kingCellA.x )
+              + 0.4 * fract( ( kingCellB.x + kingCellB.y ) * kingCellB.x ) - 0.5;
           }
         #else
           float kingCavity = 0.0;
