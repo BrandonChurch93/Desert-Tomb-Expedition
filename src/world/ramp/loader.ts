@@ -2482,14 +2482,28 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
       addLitBox(side * 1.975, 0.155, -27.58, 0.55, 0.25, 0.62, djR * 1.04, djG * 1.00, djB * 0.94, 1.02);
       addLitBox(side * 1.975, 0.295, -27.60, 0.52, 0.032, 0.58, djR * 0.40, djG * 0.36, djB * 0.32, 0.70);
     }
-    // Lower recessed soffit lintel beam spanning the opening
-    addLitBox(0.0, 0.25, -27.76, 3.88, 0.18, 0.52, djR * 0.74, djG * 0.70, djB * 0.65, 0.82);
+    // Lower recessed 3-block coursed soffit lintel beam spanning the opening with staggered dark vertical mortar joints (Re-Judge 177 Gap #2)
+    addLitBox(0.0, 0.25, -27.78, 3.88, 0.175, 0.48, djR * 0.22, djG * 0.18, djB * 0.14, 0.62);
+    addLitBox(-1.42, 0.25, -27.755, 1.00, 0.18, 0.52, djR * 0.72, djG * 0.68, djB * 0.62, 0.82);
+    addLitBox(0.0, 0.25, -27.752, 1.74, 0.18, 0.525, djR * 0.78, djG * 0.74, djB * 0.68, 0.86);
+    addLitBox(1.42, 0.25, -27.755, 1.00, 0.18, 0.52, djR * 0.70, djG * 0.66, djB * 0.60, 0.80);
+    // Deep recessed vertical mortar-joint shadow strips on the lower lintel face (x = +-0.895)
+    addLitBox(-0.895, 0.25, -27.495, 0.048, 0.182, 0.025, djR * 0.16, djG * 0.13, djB * 0.10, 0.55);
+    addLitBox(0.895, 0.25, -27.495, 0.048, 0.182, 0.025, djR * 0.16, djG * 0.13, djB * 0.10, 0.55);
     // Thin dark shadow-reveal groove beneath the projecting cornice architrave
-    addLitBox(0.0, 0.345, -27.56, 4.34, 0.032, 0.52, djR * 0.38, djG * 0.34, djB * 0.30, 0.68);
-    // Upper projecting 3-block coursed cornice architrave with subtle central keystone relief
-    addLitBox(-1.49, 0.46, -27.50, 1.48, 0.23, 0.56, djR * 1.08, djG * 1.02, djB * 0.94, 1.06);
-    addLitBox(0.0, 0.465, -27.49, 1.44, 0.24, 0.58, djR * 1.14, djG * 1.08, djB * 1.00, 1.12);
-    addLitBox(1.49, 0.46, -27.50, 1.48, 0.23, 0.56, djR * 1.06, djG * 1.00, djB * 0.92, 1.04);
+    addLitBox(0.0, 0.345, -27.56, 4.38, 0.036, 0.52, djR * 0.24, djG * 0.20, djB * 0.16, 0.62);
+    // Recessed dark-umber mortar core behind the upper projecting 5-block coursed cornice architrave
+    addLitBox(0.0, 0.46, -27.54, 4.44, 0.225, 0.48, djR * 0.20, djG * 0.16, djB * 0.12, 0.58);
+    // Upper projecting 5-block coursed cornice architrave with central keystone relief and deep vertical mortar-joint shadows
+    addLitBox(-1.86, 0.46, -27.50, 0.74, 0.23, 0.56, djR * 1.04, djG * 0.98, djB * 0.90, 1.02);
+    addLitBox(-1.02, 0.46, -27.498, 0.82, 0.23, 0.565, djR * 1.10, djG * 1.04, djB * 0.96, 1.08);
+    addLitBox(0.0, 0.465, -27.488, 1.08, 0.24, 0.585, djR * 1.16, djG * 1.10, djB * 1.02, 1.14);
+    addLitBox(1.02, 0.46, -27.498, 0.82, 0.23, 0.565, djR * 1.08, djG * 1.02, djB * 0.94, 1.06);
+    addLitBox(1.86, 0.46, -27.50, 0.74, 0.23, 0.56, djR * 1.02, djG * 0.96, djB * 0.88, 1.00);
+    // Deep recessed vertical mortar-joint shadow seams across the cornice face (x = +-0.575, +-1.46)
+    for (const jx of [-1.46, -0.575, 0.575, 1.46]) {
+      addLitBox(jx, 0.46, -27.22, 0.055, 0.236, 0.032, djR * 0.14, djG * 0.11, djB * 0.08, 0.52);
+    }
     // Worn 3-block carved stone threshold sill at the doorway floor (y = -3.505..-3.455)
     addLitBox(-1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
     addLitBox(0.0, -3.482, -27.72, 1.22, 0.048, 0.68, djR * 1.10, djG * 1.02, djB * 0.92, 1.08);
