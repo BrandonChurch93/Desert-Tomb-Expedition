@@ -662,6 +662,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               '#include <lights_fragment_end>',
               `#include <lights_fragment_end>
             float _bAo = 1.0;
+            vec3 _bEmberBounce = vec3( 0.0 );
             if ( abs( vBurialWorldPos.y + 3.00 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
               float _occ = 0.0;
@@ -833,6 +834,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _rTreadSheen = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 20.0 ) * clamp( ( vBurialWorldPos.z + 107.92 ) * 3.0, 0.0, 1.0 ) * step( vBurialWorldPos.z, -107.50 );
               float _rTroughGlow = 0.18 + 0.82 * exp( -pow( ( abs( vBurialWorldPos.x ) - 0.812 ) / 0.42, 2.0 ) );
               float _rJointMask = ( 1.0 - 0.65 * _stJoint ) * ( 0.72 + 0.28 * _stM1 );
+              // Warm upward ember bounce concentrated along the lower third of both vertical sandstone dais risers immediately behind the twin oil troughs (Re-Judge 183 Gap #1 / T128; zero when unlit)
+              float _rLow1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 13.0 ) * clamp( ( -3.35 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 ) * step( -3.51, vBurialWorldPos.y );
+              float _rLow2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 13.0 ) * clamp( ( -3.10 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 ) * step( -3.26, vBurialWorldPos.y );
+              float _rEmberSpan = 0.22 + 0.78 * max( exp( -pow( ( abs( vBurialWorldPos.x ) - 0.812 ) / 0.56, 2.0 ) ), 0.62 * exp( -pow( vBurialWorldPos.x / 0.68, 2.0 ) ) );
+              _bEmberBounce = vec3( 0.24, 0.095, 0.018 ) * ( _rLow1 + _rLow2 * 0.82 ) * _rEmberSpan * _rJointMask * _stLit;
               reflectedLight.indirectDiffuse += ( vec3( 0.165, 0.078, 0.018 ) * ( _st1 + _st2 * 0.82 ) * _stTrough
                 + vec3( 0.165, 0.062, 0.012 ) * ( _rFace1 + _rFace2 * 0.70 ) * _rTroughGlow
                 + vec3( 0.095, 0.042, 0.010 ) * _rTreadSheen * _rTroughGlow ) * _rJointMask * _stLit;
@@ -840,6 +846,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
+            reflectedLight.indirectDiffuse += _bEmberBounce * ( 0.48 + 0.52 * _bAo );
             reflectedLight.directSpecular *= _bAo;
             reflectedLight.indirectSpecular *= _bAo;`,
             );
