@@ -201,7 +201,18 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 73: far-bay King 4 (left_8, unlit bay 8) inherited bay-4's heavy 4-torch attenuation (exposure 0.27, contrast 1.58)
   // and crushed its face, feathers, collar, and lotus scepters into deep dark bronze; calibrate its unlit-bay indirect reflection
   // (zero emissive, zero new lights) so it reads as dark burnished antique gold in shadow.
-  left_8: { exposure: 0.62, enamelSaturation: 1.28, enamelGain: 0.58, enamelRoughnessCap: 0.44, contrast: 1.06, blueLift: 0.55, saturation: 1.12, metalTint: [1.06, 0.96, 0.84] },
+  // quality3 trial 93: shift copper-orange skin/feathers to sculpted antique yellow-gold and lift lapis-turquoise collar & skirt frieze clarity
+  left_8: {
+    exposure: 0.72,
+    enamelSaturation: 1.44,
+    enamelGain: 0.94,
+    enamelRoughnessCap: 0.40,
+    contrast: 1.18,
+    blueLift: 0.95,
+    blueTint: [0.45, 0.95, 2.25],
+    saturation: 1.18,
+    metalTint: [1.01, 0.99, 0.90],
+  },
 };
 
 /**
