@@ -504,16 +504,28 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         cg *= 1.0 - shaftAO * 0.96;
         cb *= 1.0 - shaftAO * 1.00;
       }
-      // Subtle antique-brass tarnish along the collar's lower seat (y ~ 0.125) and upper basket seam (y ~ 0.170)
+      // Subtle antique-brass tarnish at lower/upper collar seams, hand-hammered brass micro-patina,
+      // and burnished gold-brass crown gleam on protruding collar rivets (DS T1, Trial 91 + 98)
       const collarBand = smoothstep01((y - 0.121) / 0.005) * smoothstep01((0.175 - y) / 0.005);
       if (collarBand > 0.005) {
+        const thetaC = Math.atan2(z, x);
         const lowerTarnish = Math.exp(-Math.pow((y - 0.126) / 0.0065, 2));
         const upperTarnish = Math.exp(-Math.pow((y - 0.169) / 0.0060, 2));
-        const patina = 0.5 + 0.5 * Math.sin(Math.atan2(z, x) * 7.0 + y * 140.0);
+        const patina = 0.5 + 0.5 * Math.sin(thetaC * 7.0 + y * 140.0);
+        const hammerMottle =
+          0.94 +
+          0.06 * Math.sin(thetaC * 19.0 + y * 290.0) +
+          0.04 * Math.cos(thetaC * 31.0 - y * 410.0);
+        // Detect protruding 3D rivet studs sitting proud of the flared collar cone
+        const tCollar = Math.max(0, Math.min(1, (y - 0.121) / 0.054));
+        const coneR = 0.0255 + 0.0155 * tCollar;
+        const rivetProud = smoothstep01((r - coneR - 0.0006) / 0.0020) * collarBand;
+        const midBellyPolish = Math.exp(-Math.pow((y - 0.148) / 0.013, 2)) * (1.0 - rivetProud * 0.7) * collarBand;
         const tarnish = Math.min(1, (lowerTarnish * 0.26 + upperTarnish * 0.34) * (0.72 + 0.28 * patina)) * collarBand;
-        cr *= 1.0 - tarnish * 0.86;
-        cg *= 1.0 - tarnish * 0.92;
-        cb *= 1.0 - tarnish * 1.00;
+        const brassShade = (1.0 - tarnish * 0.86) * hammerMottle + 0.10 * midBellyPolish + 0.22 * rivetProud;
+        cr *= brassShade * (1.0 + 0.04 * rivetProud);
+        cg *= (1.0 - tarnish * 0.92) * hammerMottle + 0.08 * midBellyPolish + 0.18 * rivetProud;
+        cb *= (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) + 0.04 * rivetProud;
       }
     }
 
