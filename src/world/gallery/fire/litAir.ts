@@ -29,6 +29,16 @@ const FAN_VERT = /* glsl */ `
   }
 `;
 
+// A fan sheet's own program fades it to exactly nothing within AIR_FAN_NEAR_FADE_M of the camera, a dust bank's
+// and a haze veil's within AIR_DUST_NEAR_FADE_M (proxFade in the programs below, which take the two numbers from
+// here). Walking through such a card, all of it that is on screen lies inside that distance: every one of its
+// pixels comes out as nothing, yet each is worked out in full. So, before each draw, the card is cut to what this
+// camera can see, and if the farthest point of that piece is inside the fade distance the draw is made empty
+// (skipCardInsideItsNearFade, further down). Only the cost falls; the pictures are measured in reports/gallery,
+// quality 3, win-back 3.
+export const AIR_FAN_NEAR_FADE_M = 2.4;
+export const AIR_DUST_NEAR_FADE_M = 1.8;
+
 const FAN_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uSeed;
@@ -47,7 +57,7 @@ const FAN_FRAG = /* glsl */ `
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float viewFade = smoothstep(0.22, 0.78, ndv);
     float camDist = length(cameraPosition - vWorldPos);
-    float proxFade = smoothstep(2.4, 5.4, camDist);
+    float proxFade = smoothstep(${AIR_FAN_NEAR_FADE_M.toFixed(1)}, 5.4, camDist);
 
     // Torch apex sits at top-center (u = 0.5, v = 1.0); soft broad fan spreads downward & inward into floor dust
     float down = clamp(1.0 - vUv.y, 0.0, 1.0);
@@ -237,7 +247,7 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     float edgeX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float camDist = length(cameraPosition - vWorldPos);
-    float proxFade = (uMode < 0.5) ? 1.0 : smoothstep(1.8, 3.8, camDist);
+    float proxFade = (uMode < 0.5) ? 1.0 : smoothstep(${AIR_DUST_NEAR_FADE_M.toFixed(1)}, 3.8, camDist);
 
     float shapeMask = 1.0;
     if (uMode < 0.5) {
@@ -339,6 +349,75 @@ const EMBER_FRAG = /* glsl */ `
   }
 `;
 
+// --- Cards that fade to nothing close to the camera are not drawn where the camera sees only that part ---
+/** Kept inside the fade distance by this much, so a rounding difference can never hide a pixel that would show. */
+const AIR_NEAR_FADE_MARGIN_M = 0.002;
+
+const cullFrustum = new THREE.Frustum();
+const cullMatrix = new THREE.Matrix4();
+const cullEye = new THREE.Vector3();
+const cullPoolA: THREE.Vector3[] = Array.from({ length: 12 }, () => new THREE.Vector3());
+const cullPoolB: THREE.Vector3[] = Array.from({ length: 12 }, () => new THREE.Vector3());
+
+/**
+ * The greatest distance from the camera to any point of the flat four-cornered card (corners in world space, in
+ * order round the card) that lies inside the camera's view; -1 when none of it does.
+ */
+export function farthestSeenPointOfCard(corners: readonly THREE.Vector3[], camera: THREE.Camera): number {
+  cullMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  cullFrustum.setFromProjectionMatrix(cullMatrix);
+  cullEye.setFromMatrixPosition(camera.matrixWorld);
+  let from = cullPoolA;
+  let to = cullPoolB;
+  let count = corners.length;
+  for (let i = 0; i < count; i++) from[i].copy(corners[i]);
+  for (const plane of cullFrustum.planes) {
+    // one cut of the piece by one side of the view (Sutherland-Hodgman); a cut adds at most one corner
+    let kept = 0;
+    for (let i = 0; i < count; i++) {
+      const a = from[i];
+      const b = from[(i + 1) % count];
+      const da = plane.distanceToPoint(a);
+      const db = plane.distanceToPoint(b);
+      if (da >= 0) to[kept++].copy(a);
+      if (da >= 0 !== db >= 0) to[kept++].copy(a).lerp(b, da / (da - db));
+    }
+    count = kept;
+    if (count === 0) return -1;
+    const swap = from;
+    from = to;
+    to = swap;
+  }
+  let farthest = 0;
+  for (let i = 0; i < count; i++) farthest = Math.max(farthest, from[i].distanceTo(cullEye));
+  return farthest;
+}
+
+/**
+ * Makes the draw of `card` empty whenever all of it that the camera sees lies inside `fadeM`, where `own` (the
+ * card's own program) fades it to nothing. Any other material on the card (a view that swaps materials) is drawn
+ * as before. The geometry may be shared: the range is set again before every draw.
+ */
+function skipCardInsideItsNearFade(card: THREE.Mesh, own: THREE.Material, fadeM: number): void {
+  const position = card.geometry.getAttribute('position') as THREE.BufferAttribute;
+  // a plane of one segment: corners 0, 1, 3, 2 go round it
+  const order = [0, 1, 3, 2];
+  const corners = order.map(() => new THREE.Vector3());
+  card.onBeforeRender = (_renderer, _scene, camera, geometry, material) => {
+    let empty = false;
+    if (material === own) {
+      for (let i = 0; i < 4; i++) corners[i].fromBufferAttribute(position, order[i]).applyMatrix4(card.matrixWorld);
+      const farthest = farthestSeenPointOfCard(corners, camera);
+      empty = farthest < 0 || farthest <= fadeM - AIR_NEAR_FADE_MARGIN_M;
+    }
+    geometry.setDrawRange(0, empty ? 0 : Infinity);
+  };
+  // the whole card again as soon as the draw is made, so nothing else that reads the geometry ever sees it empty
+  card.onAfterRender = (_renderer, _scene, _camera, geometry) => {
+    geometry.setDrawRange(0, Infinity);
+  };
+}
+
 export interface GalleryLitAirRig {
   readonly group: THREE.Group;
   readonly update: (states: readonly TorchFireState[], tick: number) => void;
@@ -403,6 +482,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       sheet.rotation.y = (k === 0 ? -0.22 : 0.22) + inwardSign * 0.08;
       sheet.renderOrder = 6;
       sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+      skipCardInsideItsNearFade(sheet, mat, AIR_FAN_NEAR_FADE_M);
       fanGroup.add(sheet);
     }
 
@@ -539,6 +619,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     bank.position.set(0, floorY, bankZs[bi]);
     bank.renderOrder = 7;
     bank.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+    skipCardInsideItsNearFade(bank, mat, AIR_DUST_NEAR_FADE_M);
     group.add(bank);
     dustMats.push(mat);
     disposables.push(mat);
@@ -571,6 +652,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     veil.position.set(0, floorY + 0.73, veilZs[vi]);
     veil.renderOrder = 6;
     veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+    skipCardInsideItsNearFade(veil, mat, AIR_DUST_NEAR_FADE_M);
     group.add(veil);
     dustMats.push(mat);
     disposables.push(mat);
