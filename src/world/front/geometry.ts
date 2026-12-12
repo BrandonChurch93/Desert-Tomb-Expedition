@@ -1829,17 +1829,23 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
       matrix: makeTransform(cx, 1.855, 1.035, -0.10, 0, 0),
     });
     for (const lapSide of [-1, 1] as const) {
-      // Tapered upper nemes wing curving smoothly down from temples behind the cheek line
-      const wingGeo = new THREE.CylinderGeometry(0.072, 0.098, 0.34, 8, 3);
+      // Fitted sandstone temple/cheek headcloth flap hugging the jawline to neck height (matches SR2 02)
+      const flapGeo = new THREE.CapsuleGeometry(0.058, 0.22, 4, 10);
+      const fPos = flapGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < fPos.count; i++) {
+        const fx = fPos.getX(i);
+        const fy = fPos.getY(i);
+        const fz = fPos.getZ(i);
+        // Taper gently toward the jaw/neck end so the cheek flap hugs the face without blunt cylinder caps
+        const taper = fy < 0 ? 1.0 + fy * 1.15 : 1.0;
+        const s = Math.max(0.62, taper);
+        fPos.setXYZ(i, fx * s, fy, fz * s);
+      }
+      fPos.needsUpdate = true;
+      flapGeo.computeVertexNormals();
       parts.push({
-        geometry: weatherSandstonePart(wingGeo, 0.004, pW + lapSide * 1.5),
-        matrix: makeTransform(cx + lapSide * 0.228, 1.67, 1.00, 0.08, lapSide * 0.18, -lapSide * 0.18, 0.85, 1.0, 0.55),
-      });
-      // Tapered front nemes lappet draping gracefully onto the chest/collar
-      const lappetGeo = new THREE.CylinderGeometry(0.082, 0.066, 0.38, 8, 4);
-      parts.push({
-        geometry: weatherSandstonePart(lappetGeo, 0.004, pW + lapSide * 1.6),
-        matrix: makeTransform(cx + lapSide * 0.205, 1.36, 1.085, -0.16, lapSide * 0.10, lapSide * 0.08, 0.95, 1.0, 0.48),
+        geometry: weatherSandstonePart(flapGeo, 0.003, pW + lapSide * 1.5),
+        matrix: makeTransform(cx + lapSide * 0.176, 1.67, 1.005, 0.06, lapSide * 0.22, -lapSide * 0.06, 0.72, 1.0, 0.68),
       });
     }
 
