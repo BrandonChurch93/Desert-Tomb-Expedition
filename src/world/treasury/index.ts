@@ -337,9 +337,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _backEast = _onE * (0.36 + 0.30 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
           _depthFall *= (1.0 - 0.36 * max(_brCorner * max(_onS * 0.72, _onE), _backEast * 0.72));
           // Subtle warm bounce lift on back east wall behind hero chest + ambient readability lift on walls & props (SR2 05)
-          vec2 _hb = vec2((_twp.z + 39.72) * 0.48, (_twp.y + 2.02) * 0.66);
+          vec2 _hb = vec2((_twp.z + 39.72) * 0.40, (_twp.y + 2.02) * 0.58);
           float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
-          _depthFall = max(_depthFall + _heroBack * 0.34, _outer * (0.17 + 0.08 * _onS + 0.24 * _heroBack));
+          _depthFall = max(_depthFall + _heroBack * 0.48, _outer * (0.17 + 0.08 * _onS + 0.34 * _heroBack));
           float _westArchCeil = (1.0 - clamp((_twp.x - 5.65) * 0.72, 0.0, 1.0)) * clamp((_twp.y + 1.18) * 3.0, 0.0, 1.0);
           float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil);
           vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
@@ -402,7 +402,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               outgoingLight = mix(outgoingLight, vec3(luma * 0.94, luma * 0.92, luma * 0.93), onOuterWall * 0.62 * (1.0 - 0.88 * isBlue));
               // Chiseled relief bevel along carved hieroglyphs & ashlar seams (run on lit foreground walls where bevels read)
               float _chisel = 0.0;
-              if (depthMul > 0.34) {
+              if (depthMul > 0.24) {
                 _chisel = clamp((-dFdx(luma) * 1.65 - dFdy(luma) * 1.25) * 4.4, -0.32, 0.34);
                 outgoingLight *= (1.0 + _chisel * onOuterWall);
               }
