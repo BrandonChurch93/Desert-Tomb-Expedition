@@ -432,15 +432,18 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         0.32 * Math.exp(-Math.pow((y - 0.074) / 0.007, 2)) -
         0.24 * Math.exp(-Math.pow((y + 0.094) / 0.008, 2));
       const palmOil = 1.0 - 0.16 * Math.exp(-Math.pow((y - 0.028) / 0.036, 2));
+      // Q3 Trial 105: subtle frayed hemp-cord ridge dust & twisted-strand micro-sheen on exposed lower wrap bands
+      const lowerExposed = smoothstep01((0.015 - y) / 0.035);
+      const frayFiber = Math.pow(0.5 + 0.5 * Math.sin(y * 920.0 + wrapAngle * 2.0) * Math.cos(wrapAngle * 21.0 + y * 190.0), 2.0);
       const twineShade =
-        (0.50 + 0.56 * cordRib * (0.72 + 0.28 * cordTwist) + 0.36 * overlapCrown - 0.22 * overlapCrevice) *
+        (0.48 + 0.60 * cordRib * (0.70 + 0.30 * cordTwist) + 0.40 * overlapCrown - 0.24 * overlapCrevice) *
         wrapEndAO *
         palmOil;
       // Subtle warm desert-dust tint on the highest worn cord crowns while keeping crevices cool charcoal
-      const dustWarm = 0.032 * overlapCrown * cordRib;
-      cr = cr * (1 - wrapMask) + (0.145 * twineShade + dustWarm * 1.10) * wrapMask;
-      cg = cg * (1 - wrapMask) + (0.168 * twineShade + dustWarm * 0.92) * wrapMask;
-      cb = cb * (1 - wrapMask) + (0.215 * twineShade + dustWarm * 0.62) * wrapMask;
+      const dustWarm = (0.044 + 0.038 * lowerExposed) * overlapCrown * (0.55 * cordRib + 0.45 * frayFiber);
+      cr = cr * (1 - wrapMask) + (0.145 * twineShade + dustWarm * 1.18) * wrapMask;
+      cg = cg * (1 - wrapMask) + (0.168 * twineShade + dustWarm * 0.98) * wrapMask;
+      cb = cb * (1 - wrapMask) + (0.215 * twineShade + dustWarm * 0.66) * wrapMask;
     }
 
     colors[i * 3] = cr;
