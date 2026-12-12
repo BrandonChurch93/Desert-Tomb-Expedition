@@ -1194,7 +1194,50 @@ function buildWornPressureSlabGeometry(): THREE.BufferGeometry {
  * ramp floor (`|x| = 0.88..1.98`) that mask the low-poly serrated inner edge of
  * `ramp_sand` and blend sand drifts organically across the limestone flagstones.
  */
-function createRampSandFeatherStrips(): {
+type SandWallCrestFn = (side: -1 | 1, z: number) => number;
+
+function extractSandWallCrest(scene: THREE.Object3D): SandWallCrestFn {
+  const bins = 57; // z = 0.0 down to -28.0 in 0.5 m steps
+  const left = new Float32Array(bins).fill(-1);
+  const right = new Float32Array(bins).fill(-1);
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const mat = mesh.material as THREE.Material | undefined;
+    if (!mat || mat.name !== 'ramp_sand') return;
+    const pos = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
+    if (!pos) return;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      if (Math.abs(x) <= 2.20) continue;
+      const z = pos.getZ(i);
+      const h = pos.getY(i) - 0.125 * z;
+      const bi = Math.max(0, Math.min(bins - 1, Math.round(-z * 2)));
+      const arr = x < 0 ? left : right;
+      if (h > arr[bi]) arr[bi] = h;
+    }
+  });
+  for (const arr of [left, right]) {
+    let last = 0.19;
+    for (let i = 0; i < bins; i++) {
+      if (arr[i] < 0) arr[i] = last;
+      else last = arr[i];
+    }
+  }
+  return (side: -1 | 1, z: number): number => {
+    const arr = side < 0 ? left : right;
+    const f = Math.max(0, Math.min(bins - 1, -z * 2));
+    const i0 = Math.floor(f);
+    const i1 = Math.min(bins - 1, i0 + 1);
+    const t = f - i0;
+    return arr[i0] * (1 - t) + arr[i1] * t;
+  };
+}
+
+/**
+ * `ramp_sand` and blend sand drifts organically across the limestone flagstones.
+ */
+function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
   group: THREE.Group;
   disposables: Array<{ dispose(): void }>;
 } {
@@ -1482,6 +1525,116 @@ function createRampSandFeatherStrips(): {
     gapGeo.setIndex(gIdx);
     gapGeo.computeVertexNormals();
     sandGeos.push(gapGeo);
+  }
+
+  // Sand-drift-to-starred-dado contact shading + thin windblown dust line along both walls
+  // (merged into ramp_sand_feather, 0 added draw calls, 0 shader cost).
+  {
+    const crestFn: SandWallCrestFn = getSandWallCrest ?? (() => 0.19);
+    const segC = 56;
+    const z0 = -0.25;
+    const z1 = -27.75;
+    for (const side of [-1, 1] as const) {
+      // 1. Vertical dado contact strip hugging |x| = 2.243: deep umber contact crevice -> thin pale dust line -> feathered fade
+      const wPos: number[] = [];
+      const wUv: number[] = [];
+      const wCol: number[] = [];
+      const wIdx: number[] = [];
+      const rows = 4; // 0: tucked dark AO, 1: crevice seam, 2: thin dust line on blue dado, 3: feathered top edge
+      for (let iz = 0; iz <= segC; iz++) {
+        const tz = iz / segC;
+        const z = z0 + (z1 - z0) * tz;
+        const floorY = 0.125 * z;
+        const hCrest = crestFn(side, z);
+        const yCrest = floorY + hCrest;
+        const sunBoost = Math.exp(-((z + 7.4) ** 2) / 18.0);
+        const entryBoost = Math.exp(-((z + 2.2) ** 2) / 10.0) * 0.24;
+        const brazierGlow = side > 0 ? Math.exp(-((z + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((z + 3.6) ** 2) / 5.5) * 0.08;
+        const depthDim = Math.max(0.28, 0.80 - tz * 0.44);
+        const rDust = Math.min(1.12, (0.76 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.1) * depthDim);
+        const gDust = Math.min(1.00, (0.66 + 0.28 * sunBoost + entryBoost * 0.88 + brazierGlow * 0.72) * depthDim);
+        const bDust = Math.min(0.84, (0.50 + 0.22 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.32) * depthDim);
+        const dustWaver = 0.012 * Math.sin(z * 1.7 + (side < 0 ? 0.5 : 2.6)) + 0.006 * Math.cos(z * 3.9);
+        const xWall = side * 2.243;
+
+        const rowSpec: Array<[number, number, number, number, number]> = [
+          [yCrest - 0.035, 0.48, 0.075 * depthDim, 0.052 * depthDim, 0.030 * depthDim],
+          [yCrest + 0.012, 0.52, 0.060 * depthDim, 0.042 * depthDim, 0.025 * depthDim],
+          [yCrest + 0.056 + dustWaver, 0.34, rDust, gDust, bDust],
+          [yCrest + 0.132 + dustWaver * 1.4, 0.02, rDust * 0.9, gDust * 0.88, bDust * 0.85],
+        ];
+        for (let r = 0; r < rows; r++) {
+          const [py, u, cr, cg, cb] = rowSpec[r];
+          wPos.push(xWall, py, z);
+          wUv.push(u, tz * 2.2 + (side < 0 ? 0.0 : 0.43));
+          wCol.push(cr, cg, cb);
+        }
+      }
+      for (let iz = 0; iz < segC; iz++) {
+        for (let r = 0; r < rows - 1; r++) {
+          const a = iz * rows + r;
+          const b = a + 1;
+          const c = (iz + 1) * rows + r;
+          const d = c + 1;
+          // Inward-facing winding (+X for side=-1, -X for side=+1)
+          if (side < 0) {
+            wIdx.push(a, b, c, b, d, c);
+          } else {
+            wIdx.push(a, c, b, b, c, d);
+          }
+        }
+      }
+      const wallRibbon = new THREE.BufferGeometry();
+      wallRibbon.setAttribute('position', new THREE.Float32BufferAttribute(wPos, 3));
+      wallRibbon.setAttribute('uv', new THREE.Float32BufferAttribute(wUv, 2));
+      wallRibbon.setAttribute('color', new THREE.Float32BufferAttribute(wCol, 3));
+      wallRibbon.setIndex(wIdx);
+      wallRibbon.computeVertexNormals();
+      sandGeos.push(wallRibbon);
+
+      // 2. Sand-shoulder corner AO strip lying across the upper sand crest (|x| = 2.05..2.246)
+      const tPos: number[] = [];
+      const tUv: number[] = [];
+      const tCol: number[] = [];
+      const tIdx: number[] = [];
+      for (let iz = 0; iz <= segC; iz++) {
+        const tz = iz / segC;
+        const z = z0 + (z1 - z0) * tz;
+        const floorY = 0.125 * z;
+        const hCrest = crestFn(side, z);
+        const depthDim = Math.max(0.28, 0.80 - tz * 0.44);
+        // Inner edge (out on sand slope, alpha = 0) -> outer wall corner (dark umber AO)
+        const xIn = side * 2.04;
+        const xOut = side * 2.246;
+        const yIn = floorY + hCrest * 0.56 + 0.012;
+        const yOut = floorY + hCrest + 0.014;
+        tPos.push(xIn, yIn, z, xOut, yOut, z);
+        tUv.push(0.02, tz * 2.0, 0.44, tz * 2.0);
+        tCol.push(
+          0.14 * depthDim, 0.095 * depthDim, 0.055 * depthDim,
+          0.10 * depthDim, 0.068 * depthDim, 0.038 * depthDim,
+        );
+      }
+      for (let iz = 0; iz < segC; iz++) {
+        const a = iz * 2;
+        const b = a + 1;
+        const c = (iz + 1) * 2;
+        const d = c + 1;
+        // Upward-facing (+Y) winding
+        if (side < 0) {
+          tIdx.push(a, c, b, b, c, d);
+        } else {
+          tIdx.push(a, b, c, b, d, c);
+        }
+      }
+      const troughGeo = new THREE.BufferGeometry();
+      troughGeo.setAttribute('position', new THREE.Float32BufferAttribute(tPos, 3));
+      troughGeo.setAttribute('uv', new THREE.Float32BufferAttribute(tUv, 2));
+      troughGeo.setAttribute('color', new THREE.Float32BufferAttribute(tCol, 3));
+      troughGeo.setIndex(tIdx);
+      troughGeo.computeVertexNormals();
+      sandGeos.push(troughGeo);
+    }
   }
 
   const mergedSandGeo = mergeGeometries(sandGeos, false);
@@ -2046,7 +2199,7 @@ function createRampCornerCobwebs(): {
  * (`z = -4, -8, -12, -16, -20, -24`, left & right walls) plus shallow soffit shadow-reveal lips,
  * merged into a single draw call to give the overhead stone beams crisp architectural weight.
  */
-function createRampCeilingCorbels(): {
+function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
   group: THREE.Group;
   disposables: Array<{ dispose(): void }>;
 } {
@@ -2178,6 +2331,80 @@ function createRampCeilingCorbels(): {
       addLitBox(side * (2.25 - 0.135), ySoffit - 0.072, bz, 0.27, 0.11, 0.50, litR, litG, litB, 1.0);
       // Lower corbel step: 0.14 m inward from wall (|x|=2.11..2.25), 0.10 m tall, 0.42 m deep
       addLitBox(side * (2.25 - 0.07), ySoffit - 0.175, bz, 0.14, 0.10, 0.42, litR, litG, litB, 0.86);
+    }
+  }
+
+  // Fallen plaster & weathered limestone chips nestled along the sand-to-dado contact trough
+  // on both walls (merged into ramp_ceiling_corbels_merged, 0 added draw calls).
+  {
+    const crestFn: SandWallCrestFn = getSandWallCrest ?? (() => 0.19);
+    // [side, z, xOffFromWall, w, h, d, yaw, tintScale]
+    const chips: Array<readonly [-1 | 1, number, number, number, number, number, number, number]> = [
+      // Left wall clusters (especially below chipped plaster patches near z = -3.8..-14)
+      [-1, -2.4, 0.16, 0.085, 0.018, 0.068, 0.42, 1.38],
+      [-1, -3.5, 0.22, 0.062, 0.015, 0.052, 1.15, 1.30],
+      [-1, -4.1, 0.13, 0.095, 0.020, 0.072, -0.55, 1.44],
+      [-1, -4.35, 0.26, 0.054, 0.014, 0.048, 0.85, 1.28],
+      [-1, -5.6, 0.17, 0.078, 0.017, 0.060, -0.28, 1.36],
+      [-1, -6.9, 0.14, 0.090, 0.019, 0.068, 0.68, 1.42],
+      [-1, -7.25, 0.25, 0.056, 0.014, 0.050, -1.05, 1.32],
+      [-1, -8.8, 0.18, 0.082, 0.018, 0.064, 0.30, 1.38],
+      [-1, -10.3, 0.15, 0.076, 0.017, 0.058, -0.72, 1.35],
+      [-1, -12.1, 0.19, 0.088, 0.019, 0.070, 0.52, 1.40],
+      [-1, -14.2, 0.16, 0.072, 0.016, 0.056, -0.40, 1.34],
+      [-1, -16.8, 0.18, 0.080, 0.018, 0.062, 0.90, 1.32],
+      [-1, -19.5, 0.15, 0.070, 0.016, 0.055, -0.60, 1.28],
+      // Right wall clusters (near sunbeam & chipped plaster patches)
+      [1, -2.6, 0.18, 0.082, 0.018, 0.066, -0.35, 1.40],
+      [1, -3.9, 0.14, 0.092, 0.020, 0.074, 0.72, 1.46],
+      [1, -4.4, 0.24, 0.058, 0.015, 0.050, -0.95, 1.32],
+      [1, -5.8, 0.16, 0.086, 0.019, 0.068, 0.45, 1.44],
+      [1, -6.2, 0.27, 0.055, 0.014, 0.048, -0.22, 1.30],
+      [1, -7.4, 0.15, 0.096, 0.021, 0.072, 1.05, 1.48],
+      [1, -7.75, 0.23, 0.064, 0.015, 0.054, -0.62, 1.36],
+      [1, -9.2, 0.17, 0.080, 0.018, 0.062, 0.38, 1.40],
+      [1, -11.0, 0.15, 0.076, 0.017, 0.060, -0.82, 1.35],
+      [1, -12.9, 0.19, 0.088, 0.019, 0.068, 0.60, 1.38],
+      [1, -15.3, 0.16, 0.074, 0.016, 0.056, -0.48, 1.32],
+      [1, -17.6, 0.18, 0.078, 0.017, 0.062, 0.78, 1.30],
+      [1, -20.2, 0.15, 0.068, 0.016, 0.054, -0.52, 1.26],
+    ];
+    for (const [side, cz, xOff, w, h, d, yaw, tintScale] of chips) {
+      const tz = Math.max(0, Math.min(1, (-cz - 0.25) / 27.5));
+      const sunBoost = Math.exp(-((cz + 7.4) ** 2) / 18.0);
+      const entryBoost = Math.exp(-((cz + 2.2) ** 2) / 10.0) * 0.24;
+      const brazierGlow = side > 0 ? Math.exp(-((cz + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((cz + 3.6) ** 2) / 5.5) * 0.08;
+      const depthDim = Math.max(0.30, 0.82 - tz * 0.44);
+      const litR = Math.min(1.42, (0.78 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.1) * depthDim * tintScale);
+      const litG = Math.min(1.36, (0.74 + 0.28 * sunBoost + entryBoost * 0.88 + brazierGlow * 0.72) * depthDim * tintScale);
+      const litB = Math.min(1.28, (0.68 + 0.22 * sunBoost + entryBoost * 0.70 + brazierGlow * 0.32) * depthDim * tintScale);
+
+      const hCrest = crestFn(side, cz);
+      const slopeFrac = Math.max(0.45, 1.0 - xOff * 2.1);
+      const cx = side * (2.25 - xOff);
+      const cy = 0.125 * cz + hCrest * slopeFrac + 0.005;
+
+      const box = new THREE.BoxGeometry(w, h, d);
+      const uvAttr = box.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setXY(i, 0.32 + uvAttr.getX(i) * 0.36, 0.32 + uvAttr.getY(i) * 0.36);
+      }
+      box.rotateY(yaw);
+      box.rotateZ(side * 0.24);
+      box.rotateX(RAMP_TILT_X_RAD);
+      box.translate(cx, cy, cz);
+
+      const nAttr = box.attributes.normal as THREE.BufferAttribute;
+      const cols = new Float32Array(nAttr.count * 3);
+      for (let i = 0; i < nAttr.count; i++) {
+        const ny = nAttr.getY(i);
+        const shade = ny > 0.3 ? 1.04 : ny < -0.3 ? 0.38 : 0.72;
+        cols[i * 3] = litR * shade;
+        cols[i * 3 + 1] = litG * shade;
+        cols[i * 3 + 2] = litB * shade;
+      }
+      box.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      geos.push(box);
     }
   }
 
@@ -2430,7 +2657,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const heroBrazier = createRampHeroBrazier();
   group.add(heroBrazier.group);
 
-  const sandFeather = createRampSandFeatherStrips();
+  const getSandWallCrest = extractSandWallCrest(gltf.scene);
+
+  const sandFeather = createRampSandFeatherStrips(getSandWallCrest);
   group.add(sandFeather.group);
 
   const dartBezels = createRampDartBezels();
@@ -2442,7 +2671,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const cornerCobwebs = createRampCornerCobwebs();
   group.add(cornerCobwebs.group);
 
-  const ceilingCorbels = createRampCeilingCorbels();
+  const ceilingCorbels = createRampCeilingCorbels(getSandWallCrest);
   group.add(ceilingCorbels.group);
 
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
