@@ -332,16 +332,16 @@ export function createTreasuryTextureAtlas(
     const streak = tiledNoise2D(seed, hWood ^ 0x2277, u * 0.8 + plankIdx * 0.31, v * 12, 6);
     const dust = tiledNoise2D(seed, hWood ^ 0x3333, u, v, 6);
     if (seam) {
-      out[0] = 28;
+      out[0] = 30;
       out[1] = 23;
-      out[2] = 18;
+      out[2] = 17;
       return { roughness: 0.96, height: 0.12 };
     }
-    const edgeShade = bevel ? 0.84 : 1.0;
+    const edgeShade = bevel ? 0.82 : 1.0;
     const tone = plankTone * edgeShade * (0.86 + streak * 0.24);
-    out[0] = (62 + grain * 24 + dust * 20) * tone;
-    out[1] = (57 + grain * 22 + dust * 19) * tone;
-    out[2] = (50 + grain * 18 + dust * 17) * tone;
+    out[0] = (94 + grain * 30 + dust * 24) * tone;
+    out[1] = (76 + grain * 24 + dust * 21) * tone;
+    out[2] = (57 + grain * 18 + dust * 17) * tone;
     return { roughness: 0.86 + dust * 0.10 + (bevel ? 0.03 : 0), height: 0.42 + grain * 0.36 - (bevel ? 0.1 : 0) };
   });
 

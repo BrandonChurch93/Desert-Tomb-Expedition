@@ -487,7 +487,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
                 float _isChestStrap = step(0.01, vTMasks.w) * step(vTMasks.w, 0.58) * step(vTExtra.z, 10.50);
                 float _glint = clamp((luma - 0.025) * 12.0 * (0.55 + 0.85 * clamp((vTMasks.w - 0.28) * 4.2, 0.0, 1.0)), 0.0, 1.0);
-                vec3 _iron = mix(vec3(luma * 0.62, luma * 0.46, luma * 0.28), vec3(luma * 1.38, luma * 0.96, luma * 0.48) + vec3(0.042, 0.025, 0.008) * _glint, _glint) * (0.52 + 0.48 * clamp((vTMasks.w - 0.05) * 5.0, 0.0, 1.0));
+                vec3 _iron = mix(vec3(luma * 0.62, luma * 0.46, luma * 0.28), vec3(luma * 1.38, luma * 0.96, luma * 0.48) + vec3(0.042, 0.025, 0.008) * _glint, _glint) * (0.72 + 0.28 * clamp(vTMasks.w * 11.0, 0.0, 1.0));
                 ${tier === 'rough'
                   ? `vec3 antiqueBronze = vec3(luma * 0.80, luma * 0.44, luma * 0.15);`
                   : `float tarnish = 0.5 + 0.32 * sin(vTExtra.z * 19.0 + sin(vTExtra.w * 15.0) * 1.8) * cos(vTExtra.w * 23.0)
@@ -515,10 +515,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             }
             if (vTMasks.w > 0.01 && onOuterWall < 0.5 && isNonMetal > 0.5) {
               float _pIdx = floor(vTMasks.w * 11.5);
-              float _pTone = 0.74 + 0.36 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
-              float _wAge = 0.84 + 0.16 * sin(vTExtra.w * 17.0 + _pIdx * 2.7);
-              float _botAO = 0.48 + 0.52 * clamp((vTMasks.w - 0.05) * 5.0, 0.0, 1.0);
-              outgoingLight *= _pTone * _wAge * _botAO * vec3(0.94, 0.89, 0.81);
+              float _pTone = 0.82 + 0.28 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
+              float _wAge = 0.88 + 0.12 * sin(vTExtra.w * 17.0 + _pIdx * 2.7);
+              float _botAO = 0.72 + 0.28 * clamp(vTMasks.w * 11.0, 0.0, 1.0);
+              outgoingLight *= _pTone * _wAge * _botAO * vec3(1.02, 0.94, 0.83);
             }
             if (isNonMetal > 0.5) {
               vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
