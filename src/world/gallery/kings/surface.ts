@@ -274,7 +274,7 @@ export function applyKingSatinGold(
         .replace('#include <common>', '#include <common>\nvarying float vKingWorldY;')
         .replace(
           '#include <project_vertex>',
-          '#include <project_vertex>\nvKingWorldY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;',
+          '#include <project_vertex>\nvKingWorldY = modelMatrix[0].y * transformed.x + modelMatrix[1].y * transformed.y + modelMatrix[2].y * transformed.z + modelMatrix[3].y;',
         );
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <common>',
@@ -284,24 +284,26 @@ export function applyKingSatinGold(
     const footDustCode = hasVertex
       ? `
           // quality3 trial 87 (Re-Judge 173 gap 1): fine desert-limestone dust patina settling in the bare feet & toe creases near the y = -2.80 plinth top
-          float kingPlinthBand = 1.0 - smoothstep( -2.80, -2.64, vKingWorldY );
-          float kingFootDust = clamp( kingPlinthBand * mix( 0.34, 1.0, kingCavity ) * ( 0.78 + 0.44 * ( kingGrain + 0.5 ) ), 0.0, 0.74 );
-          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.31, 0.19 ), kingFootDust * 0.62 );
-          roughnessFactor = mix( roughnessFactor, 0.92, kingFootDust * 0.80 );`
-      : '';
-    const footDustMetalCode = hasVertex
-      ? `\n        metalnessFactor *= 1.0 - ( 1.0 - smoothstep( -2.80, -2.64, vKingWorldY ) ) * mix( 0.34, 1.0, kingCavity ) * 0.72;`
+          if ( vKingWorldY < -2.64 ) {
+            float kingPlinthBand = 1.0 - smoothstep( -2.80, -2.64, vKingWorldY );
+            float kingFootCavity = mix( 0.34, 1.0, kingCavity );
+            float kingFootDust = min( kingPlinthBand * kingFootCavity * ( 0.78 + 0.44 * ( kingGrain + 0.5 ) ), 0.74 );
+            diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.31, 0.19 ), kingFootDust * 0.62 );
+            roughnessFactor = mix( roughnessFactor, 0.92, kingFootDust * 0.80 );
+            metalnessFactor *= 1.0 - kingPlinthBand * kingFootCavity * 0.72;
+          }`
       : '';
     const hemBounceCode = hasVertex
       ? `
         // quality3 trial 88 (Re-Judge 173 gap 2): faint warm sand-floor bounce rim along the lower drapery hem (y = -2.80..-1.05)
         // so shadowed far-side rear pleats keep a sculpted silhouette against the dark tomb wall without brightening upper bodies
-        {
+        if ( vKingWorldY < -1.05 ) {
           float kingHemBand = ( 1.0 - smoothstep( -1.95, -1.05, vKingWorldY ) ) * smoothstep( -2.84, -2.68, vKingWorldY );
-          float kingRim = pow( clamp( 1.0 - abs( dot( geometryNormal, geometryViewDir ) ), 0.0, 1.0 ), 1.7 );
-          vec3 kingSandBounce = galleryLight * uGalleryGain * vec3( 1.15, 1.25, 1.30 ) * kingHemBand * kingRim;
-          irradiance += kingSandBounce * 2.2;
-          radiance += kingSandBounce * 1.8;
+          float kingRim = 1.0 - abs( dot( geometryNormal, geometryViewDir ) );
+          kingRim *= kingRim;
+          vec3 kingSandBounce = galleryLight * uGalleryGain * vec3( 1.15, 1.25, 1.30 ) * ( kingHemBand * kingRim );
+          irradiance += kingSandBounce * 2.5;
+          radiance += kingSandBounce * 2.0;
         }`
       : '';
     shader.fragmentShader = shader.fragmentShader
@@ -334,7 +336,7 @@ export function applyKingSatinGold(
           roughnessFactor = max( roughnessFactor, ${KING_SATIN.roughnessFloor.toFixed(3)} );
           roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );${footDustCode}
         }
-        metalnessFactor *= ${KING_SATIN.metalness.toFixed(3)};${footDustMetalCode}`,
+        metalnessFactor *= ${KING_SATIN.metalness.toFixed(3)};`,
       )
       .replace(
         '#include <opaque_fragment>',
