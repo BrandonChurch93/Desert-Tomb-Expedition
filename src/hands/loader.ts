@@ -640,15 +640,17 @@ function applyWristCuffOcclusion(
     const z = pos.getZ(i);
     let r = 1.0, g = 1.0, b = 1.0;
     if (kind === 'skin') {
-      // Q3 Trial 37 (Gap 2): crisp grounded contact shadow cast by the folded khaki cuff lip onto the wrist skin (z = -0.012..0.028 m)
-      const t = Math.max(0, Math.min(1, (z + 0.012) / 0.040));
+      // Q3 Trial 37 (Gap 2) + Trial 78 (Re-Judge 164 Gap #3): crisp grounded cast crease shadow inside the open cuff opening against the wrist skin
+      const t = Math.max(0, Math.min(1, (z + 0.014) / 0.038));
       const s = t * t * (3 - 2 * t);
-      const tLip = Math.max(0, Math.min(1, (z - 0.002) / 0.022));
+      const tLip = Math.max(0, Math.min(1, z / 0.020));
       const sLip = tLip * tLip * (3 - 2 * tLip);
-      const cuffShadow = Math.min(1, s * 0.62 + sLip * 0.46);
-      r = 1.0 - 0.78 * cuffShadow;
-      g = 1.0 - 0.83 * cuffShadow;
-      b = 1.0 - 0.86 * cuffShadow;
+      const tPocket = Math.max(0, Math.min(1, (z - 0.008) / 0.014));
+      const sPocket = tPocket * tPocket * (3 - 2 * tPocket);
+      const cuffShadow = Math.min(1, s * 0.56 + sLip * 0.42 + sPocket * 0.34);
+      r = 1.0 - 0.88 * cuffShadow;
+      g = 1.0 - 0.92 * cuffShadow;
+      b = 1.0 - 0.94 * cuffShadow;
       // Q3 Trial 23 + 25: warm flame-side rim + left-thumb joint crease shading & sunlit subsurface edge scatter
       if (side === 'left' && nrm) {
         const nd = Math.max(0, nrm.getX(i) * fdx + nrm.getY(i) * fdy + nrm.getZ(i) * fdz);
@@ -908,15 +910,17 @@ function applyWristCuffOcclusion(
         }
       }
     } else if (kind === 'cuff_opening') {
-      // Q3 Trial 37 + Trial 62 (Judge Gap #3): crisp grounded wrist-entry shadow right inside the front linen cuff lip (z = 0.020..0.036 m) + rear sleeve overlap tuck
-      const tFront = Math.max(0, Math.min(1, (0.036 - z) / 0.016));
+      // Q3 Trial 37 + Trial 62 + Trial 78 (Re-Judge 164 Gap #3): deep shadowed cuff-opening inner lip + rear sleeve overlap tuck
+      const tFront = Math.max(0, Math.min(1, (0.033 - z) / 0.013));
       const sFront = tFront * tFront * (3 - 2 * tFront);
+      const tInnerLip = Math.max(0, Math.min(1, (0.026 - z) / 0.006));
+      const sInnerLip = tInnerLip * tInnerLip * (3 - 2 * tInnerLip);
       const tBack = Math.max(0, Math.min(1, (z - 0.076) / 0.024));
       const sBack = tBack * tBack * (3 - 2 * tBack);
-      const s = Math.min(1, sFront * 0.84 + sBack * 0.34);
-      r = 1.0 - 0.92 * s;
+      const s = Math.min(1, sFront * 0.72 + sInnerLip * 0.36 + sBack * 0.34);
+      r = 1.0 - 0.94 * s;
       g = 1.0 - 0.96 * s;
-      b = 1.0 - 1.00 * s;
+      b = 1.0 - 0.98 * s;
     } else {
       // Crisper overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m)
       const t = Math.max(0, Math.min(1, (0.096 - z) / 0.016));
