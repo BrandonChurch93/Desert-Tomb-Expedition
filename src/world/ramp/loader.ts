@@ -3005,9 +3005,24 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float sandFill = crevice * sideDrift * windRipple * ( 1.0 - groove ) * 0.58;
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.30, 0.20, 0.105 ), sandFill );
               }`,
+            )
+            .replace(
+              '+ rampDayIrr ) * lightMapIntensity;',
+              `+ rampDayIrr ) * lightMapIntensity;
+              {
+                // Warm amber wall-torch firelight pools grazing across the flagstones beneath the 3 wall torches (modulated by live torch weights)
+                float fL1 = length( vec2( ( vRampFloorXZ.x + 1.65 ) * 0.52, ( vRampFloorXZ.y + 14.2 ) * 0.36 ) );
+                float fR1 = length( vec2( ( vRampFloorXZ.x - 1.65 ) * 0.52, ( vRampFloorXZ.y + 18.8 ) * 0.36 ) );
+                float fL2 = length( vec2( ( vRampFloorXZ.x + 1.65 ) * 0.52, ( vRampFloorXZ.y + 23.0 ) * 0.36 ) );
+                float fTorchSpill =
+                  exp( -fL1 * fL1 ) * min( 1.25, uRampA.y * 0.62 ) +
+                  exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.68 ) +
+                  exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.74 );
+                lightMapIrradiance += vec3( 0.44, 0.22, 0.062 ) * ( fTorchSpill * lightMapIntensity );
+              }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.floor.v3';
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v4';
       }
       if (name === 'ramp_sand') {
         // Subtle wind-blown desert sand ripples, warm sunlit ripple crests, and wall-cove shadow
