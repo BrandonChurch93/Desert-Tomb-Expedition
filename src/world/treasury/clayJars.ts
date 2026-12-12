@@ -95,7 +95,7 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     phase: 0.4,
     tintRgb: [0.80, 0.82, 0.83],
     blushRgb: [0.66, 0.64, 0.60],
-    clothTintRgb: [0.88, 0.90, 0.93],
+    clothTintRgb: [0.95, 0.94, 0.92],
   },
   {
     // amphora_mid: slightly taller & slimmer waist, muted weathered dusty terracotta
@@ -108,7 +108,7 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     phase: 2.35,
     tintRgb: [0.75, 0.69, 0.66],
     blushRgb: [0.60, 0.51, 0.47],
-    clothTintRgb: [0.84, 0.86, 0.89],
+    clothTintRgb: [0.91, 0.90, 0.89],
   },
   {
     // amphora_rear: squatter broader belly, cooler dusty ash-grey limestone clay
@@ -121,7 +121,7 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     phase: 4.15,
     tintRgb: [0.72, 0.74, 0.76],
     blushRgb: [0.58, 0.58, 0.58],
-    clothTintRgb: [0.82, 0.85, 0.88],
+    clothTintRgb: [0.87, 0.87, 0.88],
   },
 ];
 
@@ -504,13 +504,13 @@ export function createClayJarTextures(
         smoothstep(0.68, 0.92, tiledNoise2D(seed, hLinen ^ 0x91e, u * 0.5, v * 2.0, 20)) * 0.16;
       const weave = (warp * 0.52 + weft * 0.48 - 0.5) * 0.16 + slub;
 
-      // Dusty aged unbleached flax linen (sun-bleached warm flax on R7 so it reads as cloth, not a dark shoulder band)
+      // Dusty aged unbleached flax linen (dry woven stone-flax on R7 so it reads as authentic woven cloth)
       const baseTone = isR7
-        ? 0.96 + (mottle - 0.5) * 0.16 + (stain - 0.5) * 0.12
+        ? 0.98 + (mottle - 0.5) * 0.14 + (stain - 0.5) * 0.10
         : 0.86 + (mottle - 0.5) * 0.18 + (stain - 0.5) * 0.14;
-      const r = ((isR7 ? 196 : 166) + weave * 44) * baseTone;
-      const g = ((isR7 ? 184 : 162) + weave * 40) * baseTone;
-      const b = ((isR7 ? 158 : 152) + weave * 34) * baseTone;
+      const r = ((isR7 ? 212 : 166) + weave * 54) * baseTone;
+      const g = ((isR7 ? 204 : 162) + weave * 50) * baseTone;
+      const b = ((isR7 ? 188 : 152) + weave * 44) * baseTone;
 
       const bump = clamp01(0.5 + weave * 1.45 + (fine - 0.5) * 0.18);
       const rough = clamp01(0.92 + (1 - mottle) * 0.06);
@@ -1645,23 +1645,23 @@ function buildTiedJarClothAndCordR7(
 
   // Modest slim hemp twine binding (2 crisp tight turns on preview/film; 1 fuller turn on rough) + compact fastening knot
   const cordTurns = isRough ? 1 : 2;
-  const cordRadius = isRough ? 0.0072 : 0.0054;
-  const cordBaseRgb: readonly [number, number, number] = [0.54, 0.39, 0.24];
-  const cordTubularSegs = isRough ? 12 : 28;
+  const cordRadius = isRough ? 0.0068 : 0.0054;
+  const cordBaseRgb: readonly [number, number, number] = [0.44, 0.35, 0.25];
+  const cordTubularSegs = isRough ? 20 : 28;
   const cordRadialSegs = isRough ? 4 : 6;
 
   for (let turn = 0; turn < cordTurns; turn++) {
     const turnFrac = cordTurns > 1 ? turn / (cordTurns - 1) - 0.5 : 0;
     const vTurn = vCord + turnFrac * 0.015;
     const loopPts: THREE.Vector3[] = [];
-    const loopSteps = isRough ? 14 : 24;
+    const loopSteps = isRough ? 20 : 24;
     for (let k = 0; k < loopSteps; k++) {
       const theta = (k / loopSteps) * Math.PI * 2;
       const jarPt = evalJarSurface(theta, vTurn, height, maxR, profile, 'hand_turned_ovoid_r7', jarIndex);
       const jOffX = jarPt.x - Math.cos(theta) * jarPt.r;
       const jOffZ = jarPt.z - Math.sin(theta) * jarPt.r;
-      // Snug cord seated tightly into the cloth pinch groove
-      const rCord = jarPt.r + 0.0072 + Math.sin(theta * 5 + turn * 2.1 + ph) * 0.0010;
+      // Continuous cord seated cleanly outside the pinched cloth pleats so it never clips into beads
+      const rCord = jarPt.r + 0.0135 + Math.sin(theta * 5 + turn * 2.1 + ph) * 0.0008;
       const yJitter = Math.sin(theta * 3 + turn * 1.7) * 0.0018;
       const [wx, wy, wz] = toWorld(
         jOffX + Math.cos(theta) * rCord,
