@@ -695,6 +695,24 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
   pushQuad(-0.30, -2.42, -101.65, 3.25, 0, 0.22, 0, 0.46, 0);
   pushQuad(0.35, -2.30, -100.35, 3.35, 0, -0.18, 0, 0.62, 0);
 
+  // Warm golden dust-haze rim veil grazing the upper edge of the far-left foreground
+  // fallen limestone slabs (x ≈ +1.95 z ≈ -100.6 and x ≈ +1.46 z ≈ -102.52; +X is camera-left
+  // in s12) so their upper rims soften naturally into the hazy gold collapse plume (Re-Judge 161 Gap 3)
+  pushQuad(
+    1.80, -2.35, -100.90,
+    1.48, 0, 0.16,
+    0, 0.38, 0,
+    [1.06, 0.86, 0.56],
+    [0.98, 0.78, 0.48],
+  );
+  pushQuad(
+    1.42, -2.54, -102.66,
+    1.08, 0, 0.12,
+    0, 0.25, 0,
+    [0.94, 0.75, 0.48],
+    [0.82, 0.64, 0.40],
+  );
+
   // Subtle trailing dust streaks rising behind the mid-air falling stone chunks
   // against the dark ceiling void (merged into the same draw call; 0 added dc/tex)
   const streakSpecs: Array<[number, number, number, number, number, number]> = [
