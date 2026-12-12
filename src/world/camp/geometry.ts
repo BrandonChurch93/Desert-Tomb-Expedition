@@ -2984,9 +2984,9 @@ export function buildMapTableAndPropsGeometry(
     // Crisp sunlit ivory-cream parchment center popping off the pine tabletop, with warm golden lamp spill on the right
     const dLamp = Math.hypot(txL - lampLocalX, tzL - lampLocalZ);
     const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.68), 1.65);
-    mCols[i * 3] = Math.min(1.28, ao * (1.12 + spill * 0.22));
-    mCols[i * 3 + 1] = Math.min(1.20, ao * (1.09 + spill * 0.12));
-    mCols[i * 3 + 2] = Math.min(1.08, ao * (1.03 - spill * 0.14));
+    mCols[i * 3] = Math.min(1.38, ao * (1.24 + spill * 0.24));
+    mCols[i * 3 + 1] = Math.min(1.30, ao * (1.20 + spill * 0.14));
+    mCols[i * 3 + 2] = Math.min(1.18, ao * (1.12 - spill * 0.12));
   }
   mapPlane.setAttribute('color', new THREE.BufferAttribute(mCols, 3));
   mapPlane.computeVertexNormals();
@@ -3020,12 +3020,12 @@ export function buildMapTableAndPropsGeometry(
         // Cinched leather-strap contact shadow groove around the middle of the left expedition scroll
         const strapShadow = !isRight ? Math.exp(-Math.pow((op.getY(i) + 0.015) / 0.032, 2)) * 0.36 : 0;
         const underAO = (1.0 - smoothstep(0.14, 1.0, cz) * 0.58) * (1.0 - endWear) * (1.0 - strapShadow) * 0.96;
-        const crownWarm = smoothstep(0.35, -0.85, cz) * (isRight ? 0.14 : 0.26);
-        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.34 : 0;
+        const crownWarm = smoothstep(0.35, -0.85, cz) * (isRight ? 0.18 : 0.30);
+        const lampSide = isRight ? Math.max(0, -cx) * smoothstep(0.35, -0.35, cz) * 0.36 : 0;
         const warmLift = crownWarm + lampSide;
-        oCols[i * 3] = Math.min(1.30, underAO * (1.05 + warmLift * 1.06));
-        oCols[i * 3 + 1] = Math.min(1.18, underAO * (0.99 + warmLift * 0.58));
-        oCols[i * 3 + 2] = Math.min(0.98, underAO * (0.88 - warmLift * 0.22));
+        oCols[i * 3] = Math.min(1.38, underAO * (1.18 + warmLift * 1.04));
+        oCols[i * 3 + 1] = Math.min(1.28, underAO * (1.13 + warmLift * 0.64));
+        oCols[i * 3 + 2] = Math.min(1.12, underAO * (1.02 - warmLift * 0.14));
       }
       outerGeo.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
     }
@@ -3241,9 +3241,9 @@ export function buildMapTableAndPropsGeometry(
       const edgeTan = Math.max(smoothstep(0.74, 1.0, t), smoothstep(0.055, 0.09, Math.abs(pz)));
       const edgeDim = py < 0 ? 0.64 : 1.0;
       const base = (gutterAo + crownLift) * edgeDim;
-      colors[i * 3] = Math.min(1.24, base * (1.0 - edgeTan * 0.06));
-      colors[i * 3 + 1] = Math.min(1.20, base * (0.98 - edgeTan * 0.12));
-      colors[i * 3 + 2] = Math.min(1.12, base * (0.93 - edgeTan * 0.20));
+      colors[i * 3] = Math.min(1.36, base * (1.12 - edgeTan * 0.06));
+      colors[i * 3 + 1] = Math.min(1.30, base * (1.09 - edgeTan * 0.11));
+      colors[i * 3 + 2] = Math.min(1.20, base * (1.02 - edgeTan * 0.18));
     }
     pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     pGeo.computeVertexNormals();

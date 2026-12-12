@@ -638,11 +638,12 @@ varying vec3 vStrawRim;`,
 
   const parchmentMap = new THREE.MeshStandardMaterial({
     name: 'camp_parchment_map',
+    color: 0xfff8ea,
     map: atlas.parchmentMap.map,
     roughnessMap: atlas.parchmentMap.roughnessMap,
     bumpMap: atlas.parchmentMap.bumpMap,
     bumpScale: 0.032,
-    roughness: 0.94,
+    roughness: 0.90,
     metalness: 0.0,
     side: THREE.DoubleSide,
     vertexColors: true,
