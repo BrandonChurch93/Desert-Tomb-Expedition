@@ -243,11 +243,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           );
           // Verdigris settles in the recessed web/spokes & inner rim; outer teeth & raised hub rub back to warm antique bronze
           const verdMask = (1 - toothBand * 0.78) * (0.28 + 0.72 * patinaWave) * (0.35 + 0.65 * rimBand + 0.25 * (1 - radial));
-          const bronzeLift = Math.min(1.35, (toothBand * 1.18 + hubRing * 0.82 + topBand * 0.26) * (0.36 + 0.64 * rimFacing));
-          const baseShade = 0.34 + 0.42 * rimFacing + 0.18 * topBand;
-          colors[i * 3] = baseShade * (0.68 - verdMask * 0.34) + bronzeLift * 0.86;
-          colors[i * 3 + 1] = baseShade * (0.58 + verdMask * 0.18) + bronzeLift * 0.64;
-          colors[i * 3 + 2] = baseShade * (0.38 + verdMask * 0.36) + bronzeLift * 0.30;
+          const bronzeLift = Math.min(1.85, (toothBand * 1.48 + hubRing * 1.05 + topBand * 0.34) * (0.42 + 0.58 * rimFacing));
+          const baseShade = 0.52 + 0.64 * rimFacing + 0.24 * topBand;
+          colors[i * 3] = baseShade * (0.76 - verdMask * 0.28) + bronzeLift * 0.96;
+          colors[i * 3 + 1] = baseShade * (0.68 + verdMask * 0.38) + bronzeLift * 0.76;
+          colors[i * 3 + 2] = baseShade * (0.48 + verdMask * 0.44) + bronzeLift * 0.36;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -257,9 +257,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
         cloned.color.setRGB(1.0, 0.98, 0.94);
-        cloned.roughness = 0.38;
-        cloned.metalness = 0.48;
-        cloned.envMapIntensity = 2.05;
+        cloned.roughness = 0.36;
+        cloned.metalness = 0.42;
+        cloned.envMapIntensity = 2.45;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
