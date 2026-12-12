@@ -1199,6 +1199,9 @@ const WEB_FRAG = /* glsl */ `
       a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
       // whole lengths gone, and each span hangs to its own side
       a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
+      // up between the capitals (never nearer the eye than about 4.5 m) a thread finer than a pixel shows dimmer, not
+      // wider: held at two pixels each, the bunched strands added up to a pale solid blade behind the bells
+      a *= mix( 1.0, clamp( 0.005 / pv, 0.0, 1.0 ), step( 0.5, vWorld.y ) );
     } else {
       // a torn fan of threads from a corner, a few sagging arcs across it, fading out before any edge
       float r = vUv.x;
