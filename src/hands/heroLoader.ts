@@ -518,9 +518,15 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const fineFiber = 0.5 + 0.5 * Math.cos(thetaW * 38.0 - y * 95.0);
         const grainShade = 0.86 + 0.24 * fluteGrain * (0.76 + 0.24 * fineFiber);
         // Warm aged-walnut wood tone (slight warm lift on ridges, deeper umber in carved flute valleys)
-        const wr = grainShade * (1.06 + 0.05 * fluteGrain);
-        const wg = grainShade * (1.00 + 0.02 * fluteGrain);
-        const wb = grainShade * (0.87 - 0.04 * (1.0 - fluteGrain));
+        // Q3 Trial 104: subtle heat-scorched pitch-drip patina & hand-fitted chisel ring wear right under the brass collar neck
+        const neckScorch =
+          smoothstep01((y - 0.096) / 0.022) *
+          (0.62 + 0.38 * Math.sin(thetaW * 5.0 + y * 48.0));
+        const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
+        const woodShade = grainShade * (1.0 - 0.16 * neckScorch) * (1.0 - 0.14 * chiselRing);
+        const wr = woodShade * (1.06 + 0.05 * fluteGrain);
+        const wg = woodShade * (1.00 + 0.02 * fluteGrain - 0.03 * neckScorch);
+        const wb = woodShade * (0.87 - 0.04 * (1.0 - fluteGrain) - 0.05 * neckScorch);
         cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
         cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
         cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
@@ -552,11 +558,12 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const coneR = 0.0255 + 0.0155 * tCollar;
         const rivetProud = smoothstep01((r - coneR - 0.0006) / 0.0020) * collarBand;
         const midBellyPolish = Math.exp(-Math.pow((y - 0.148) / 0.013, 2)) * (1.0 - rivetProud * 0.7) * collarBand;
+        const lowerBevelGleam = Math.exp(-Math.pow((y - 0.1235) / 0.0032, 2)) * (0.75 + 0.25 * Math.cos(thetaC * 6.0)) * collarBand;
         const tarnish = Math.min(1, (lowerTarnish * 0.26 + upperTarnish * 0.34) * (0.72 + 0.28 * patina)) * collarBand;
-        const brassShade = (1.0 - tarnish * 0.86) * hammerMottle + 0.10 * midBellyPolish + 0.22 * rivetProud;
+        const brassShade = (1.0 - tarnish * 0.86) * hammerMottle + 0.10 * midBellyPolish + 0.22 * rivetProud + 0.14 * lowerBevelGleam;
         cr *= brassShade * (1.0 + 0.04 * rivetProud);
-        cg *= (1.0 - tarnish * 0.92) * hammerMottle + 0.08 * midBellyPolish + 0.18 * rivetProud;
-        cb *= (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) + 0.04 * rivetProud;
+        cg *= (1.0 - tarnish * 0.92) * hammerMottle + 0.08 * midBellyPolish + 0.18 * rivetProud + 0.11 * lowerBevelGleam;
+        cb *= (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) + 0.04 * rivetProud + 0.02 * lowerBevelGleam;
       }
     }
 
