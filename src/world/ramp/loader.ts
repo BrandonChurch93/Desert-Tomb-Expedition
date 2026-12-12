@@ -2360,6 +2360,33 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     addLitBox(1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
   }
 
+  // Outer entrance doorway monumental sunlit sandstone jambs, stepped reveal, corbel capitals,
+  // 2-tier lintel architrave, and worn 3-block threshold sill at z = -0.16..-0.80 (visible in reverse view
+  // ramp-back-rough, framing the bright exterior daylight portal; merged into ramp_ceiling_corbels_merged, 0 added draw calls).
+  {
+    const ejR = 0.86;
+    const ejG = 0.68;
+    const ejB = 0.46;
+    for (const side of [-1, 1] as const) {
+      // Outer stepped pilaster jamb (|x| = 1.90..2.25, y = -0.06..+3.72, z = -0.50)
+      addLitBox(side * 2.075, 1.83, -0.50, 0.35, 3.78, 0.56, ejR * 0.86, ejG * 0.83, ejB * 0.78, 0.92);
+      // Inner recessed sunlit reveal jamb step (|x| = 1.76..1.92, y = -0.04..+3.60, z = -0.34) catching exterior desert light
+      addLitBox(side * 1.84, 1.78, -0.34, 0.16, 3.64, 0.38, ejR * 1.08, ejG * 1.04, ejB * 0.96, 1.06);
+      // Carved jamb base plinth grounding each pilaster into the drifted sand & threshold
+      addLitBox(side * 1.98, 0.14, -0.54, 0.54, 0.38, 0.66, ejR * 0.90, ejG * 0.86, ejB * 0.80, 0.96);
+      // Stepped corbel capital supporting the entrance lintel ends
+      addLitBox(side * 1.97, 3.58, -0.56, 0.56, 0.28, 0.64, ejR * 0.96, ejG * 0.92, ejB * 0.86, 1.00);
+    }
+    // Lower recessed soffit lintel beam framing the top of the sunlit desert opening
+    addLitBox(0.0, 3.68, -0.38, 3.88, 0.20, 0.46, ejR * 0.88, ejG * 0.82, ejB * 0.74, 0.92);
+    // Upper projecting cornice architrave with warm sandstone bevel
+    addLitBox(0.0, 3.89, -0.60, 4.50, 0.24, 0.56, ejR * 0.94, ejG * 0.88, ejB * 0.80, 0.96);
+    // Worn 3-block sunlit carved stone entrance threshold sill bridging exterior desert sand and tomb flagstones
+    addLitBox(-1.26, -0.036, -0.44, 1.24, 0.056, 0.64, ejR * 1.05, ejG * 0.98, ejB * 0.88, 2.25);
+    addLitBox(0.0, -0.038, -0.44, 1.22, 0.050, 0.64, ejR * 1.12, ejG * 1.04, ejB * 0.94, 2.35);
+    addLitBox(1.26, -0.036, -0.44, 1.24, 0.056, 0.64, ejR * 1.05, ejG * 0.98, ejB * 0.88, 2.25);
+  }
+
   // Fallen plaster & weathered limestone chips nestled along the sand-to-dado contact trough
   // on both walls (merged into ramp_ceiling_corbels_merged, 0 added draw calls).
   {
