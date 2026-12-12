@@ -301,7 +301,7 @@ export function applyEscapeHeroAsset(
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v3';
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v4';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -336,12 +336,13 @@ varying vec3 vFbLocalPos;`,
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-// Enhance the painted blue ceiling plaster face on falling chunks with deeper lapis-indigo
-// and crisp 5-pointed gold tomb stars matching the gallery ceiling (SR3 12 Escape Inside B).
+// Enhance the painted blue ceiling plaster face on falling chunks with weathered lapis-indigo,
+// antique gold 5-pointed tomb stars, pale limestone fracture cracks, and collapse dust (SR3 12).
 float fbBlueFace = smoothstep(0.025, 0.12, diffuseColor.b - max(diffuseColor.r, diffuseColor.g * 0.94));
 float fbStarMask = 0.0;
 if (fbBlueFace > 0.01) {
-  vec2 fbGrid = vFbLocalPos.xz * 2.65;
+  vec2 fbP = vFbLocalPos.xz;
+  vec2 fbGrid = fbP * 2.65;
   float fbRow = floor(fbGrid.y);
   fbGrid.x += mod(fbRow, 2.0) * 0.5;
   vec2 fbCell = fract(fbGrid) - 0.5;
@@ -350,10 +351,29 @@ if (fbBlueFace > 0.01) {
   float fbStarR = 0.165 + 0.095 * cos(fbAng * 5.0);
   float fbEdge = max(0.02, fwidth(fbRad) * 1.35);
   fbStarMask = (1.0 - smoothstep(fbStarR - fbEdge, fbStarR + fbEdge, fbRad)) * fbBlueFace;
-  vec3 fbLapis = vec3(0.038, 0.088, 0.255) * (0.72 + 0.65 * diffuseColor.b);
-  vec3 fbGoldStar = vec3(0.84, 0.62, 0.16);
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbLapis, fbBlueFace * 0.85);
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbGoldStar, fbStarMask * 0.92);
+
+  // Cheap analytic fracture fissures & chipped plaster patches exposing raw pale limestone
+  float fbW = sin(fbP.x * 6.5 + fbP.y * 4.2) * 0.16 + cos(fbP.x * 13.0 - fbP.y * 11.5) * 0.06;
+  float fbCrackA = abs(fbP.x * 0.85 + fbP.y * 0.52 + fbW - 0.06);
+  float fbCrackB = abs(fbP.x * 0.42 - fbP.y * 0.91 + fbW * 0.8 + 0.11);
+  float fbCrackLine = max(1.0 - smoothstep(0.008, 0.028, fbCrackA), 1.0 - smoothstep(0.008, 0.025, fbCrackB));
+  float fbChipPatch = smoothstep(0.66, 0.84, 0.5 + 0.5 * sin(fbP.x * 9.2 - fbP.y * 7.8) * cos(fbP.x * 5.4 + fbP.y * 10.6));
+  float fbDust = 0.5 + 0.5 * sin(fbP.x * 4.8 + fbP.y * 6.1 + 1.2);
+  float fbExposedStone = clamp(max(fbCrackLine * 0.92, fbChipPatch * 0.72), 0.0, 1.0) * fbBlueFace;
+
+  vec3 fbLapis = vec3(0.044, 0.092, 0.235) * (0.76 + 0.55 * diffuseColor.b);
+  fbLapis = mix(fbLapis, vec3(0.28, 0.23, 0.17), fbDust * 0.24);
+  vec3 fbGoldStar = vec3(0.80, 0.58, 0.18);
+  vec3 fbPaleStone = vec3(0.56, 0.46, 0.33) * (0.85 + 0.25 * fbDust);
+  vec3 fbCrackDark = vec3(0.14, 0.10, 0.07);
+
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbLapis, fbBlueFace * 0.84);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbGoldStar, fbStarMask * (1.0 - fbExposedStone * 0.85) * 0.88);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbPaleStone, fbExposedStone * 0.88);
+  // Thin dark shadow core inside the sharpest fracture lines
+  float fbCoreCrack = max(1.0 - smoothstep(0.003, 0.011, fbCrackA), 1.0 - smoothstep(0.003, 0.010, fbCrackB)) * fbBlueFace;
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbCrackDark, fbCoreCrack * 0.75);
+  fbStarMask *= (1.0 - fbExposedStone);
 }`,
       )
       .replace(
@@ -368,7 +388,7 @@ if (fbMidAir > 0.001) {
   totalEmissiveRadiance += fbWarmTorch * (vec3(0.35) + diffuseColor.rgb * 0.65) * fbRimCatch;
 }
 if (fbStarMask > 0.01) {
-  totalEmissiveRadiance += vec3(0.16, 0.105, 0.022) * fbStarMask;
+  totalEmissiveRadiance += vec3(0.085, 0.056, 0.013) * fbStarMask;
 }`,
       );
   };
