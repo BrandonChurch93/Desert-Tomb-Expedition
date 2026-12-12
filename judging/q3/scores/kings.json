@@ -1,49 +1,53 @@
 {
   "unit": "kings",
   "branch": "quality3/kings",
-  "commit": "7dff3a7de4914af8969ed8d3b25ddd6f20d87e46",
-  "rejudge_number": 159,
-  "judged_at_mt": "2026-12-12 06:27 AM MST",
+  "commit": "def665a6e81e47e2d76b6dc05572f4dfbfb14be2",
+  "rejudge_number": 173,
+  "judged_at_mt": "2026-12-12 10:35 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "85b76fe6",
+  "previous_commit": "7dff3a7de4914af8969ed8d3b25ddd6f20d87e46",
   "frametime_5leg_vs_242c116b": {
     "gallery.test": {
-      "legs_ms": { "A1": 2344.4, "B1": 2332.7, "A2": 2343.7, "B2": 2303.4, "A3": 2376.2 },
-      "base_median_ms": 2344.4,
-      "base_spread_ms": 32.5,
-      "base_spread_pct": 1.39,
-      "new_mean_ms": 2318.05,
-      "delta_pct": -1.12,
+      "legs_ms": { "A1": 2296.3, "B1": 2292.3, "A2": 2286.7, "B2": 2298.6, "A3": 2285.7 },
+      "base_median_ms": 2286.7,
+      "base_mean_ms": 2289.57,
+      "base_spread_ms": 10.6,
+      "base_spread_pct": 0.46,
+      "new_mean_ms": 2295.45,
+      "delta_pct": 0.38,
+      "delta_mean_pct": 0.26,
       "drawCalls": 257,
       "triangles": 1142931,
       "baseDrawCalls": 261,
       "baseTriangles": 1144942
     },
     "gallery.look": {
-      "legs_ms": { "A1": 2423.3, "B1": 2429.0, "A2": 2389.9, "B2": 2392.7, "A3": 2351.7 },
-      "base_median_ms": 2389.9,
-      "base_spread_ms": 71.6,
-      "base_spread_pct": 3.00,
-      "new_mean_ms": 2410.85,
-      "delta_pct": 0.88,
+      "legs_ms": { "A1": 2316.6, "B1": 2303.6, "A2": 2310.9, "B2": 2314.2, "A3": 2320.4 },
+      "base_median_ms": 2316.6,
+      "base_mean_ms": 2315.97,
+      "base_spread_ms": 9.5,
+      "base_spread_pct": 0.41,
+      "new_mean_ms": 2308.90,
+      "delta_pct": -0.33,
+      "delta_mean_pct": -0.31,
       "drawCalls": 247,
       "triangles": 1136713,
       "baseDrawCalls": 251,
       "baseTriangles": 1138724
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
-  "lowest_resources_mb": {
-    "root_free": 1382,
-    "shm_free": 825,
-    "mem_available": 3992
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "lowest_resources": {
+    "root_free_mb": 1380,
+    "shm_free_mb": 776,
+    "mem_available_mb": 3906
   },
-  "sheet": "judging/q3/sheets/kings-7dff3a7d-sheet.jpg",
+  "sheet": "judging/q3/sheets/kings-def665a6-sheet.jpg",
   "top_three_gaps": [
-    "In 02-player-back-rough (left foreground, King 7), the dark indigo lower tunic drops slightly deep in shadow facing away from the far torch; a subtle warm bounced-sand rim along the lower vertical pleats would keep the sculpted drape crisp in reverse view.",
-    "In 01-gallery-look-rough and 04-gallery-look-film (right foreground, King 2), the lower brown-red dotted robe has slightly low highlight-to-shadow separation near the ankle; a whisper of warm torchlight grazing across the lower hem pleats would sharpen silhouette depth against the plinth.",
-    "In 03-king1-film (close-up on King 1), the inner rim of the broad polychrome collar catches a slightly uniform sheen across the turquoise and ochre bands; faint incised bead-groove shadow between the collar tiers would heighten close-up craft realism."
+    "In 01-gallery-look-rough, 03-king1-film, and 04-gallery-look-film, the harmonized antique hammered-gold alloy across Bays 1–4 looks cohesive and museum-grade, while the bare gold feet of King 1 (left_1) sitting on the limestone plinth could carry a touch more fine dust-patina settle right around the sandal-toe creases.",
+    "In 02-player-back-rough, the foreground left and right kings (King 7 and King 5) catch warm antique-gold shoulder and crown highlights nicely in reverse view, while the lower back drapery pleats on the shadowed far side of King 5 still fall slightly deep; a faint warm sand-bounce rim along the lower rear hem would keep the silhouette sculpted.",
+    "In 01-gallery-look-rough and 04-gallery-look-film, leaning King 3 (mid-left bay) and its limestone rubble cluster seat well on the plinth, while a subtle warm torch-graze highlight on the upper chest pectoral of King 3 would give the tilted torso slightly stronger focal depth against the dark column behind it."
   ]
 }
