@@ -1186,7 +1186,23 @@ export function buildExpeditionTentGeometry(
   const rearTriShape = new THREE.Shape();
   rearTriShape.moveTo(-halfW, eaveY);
   rearTriShape.lineTo(halfW, eaveY);
-  rearTriShape.lineTo(0, ridgeY);
+  const gableSteps = 8;
+  const invCosRoof = 1 / Math.cos(roofAngle);
+  // Follow the roof slope's catenary sag at z = -halfD so the rear gable tucks cleanly beneath the canvas with zero poke-through
+  for (let s = 1; s <= gableSteps; s++) {
+    const t = s / gableSteps; // 0 = right eave, 1 = ridge
+    const gx = halfW * (1 - t);
+    const u = 1 - 2 * t; // +1 at eave, -1 at ridge
+    const sagY = (1 - u * u) * 0.085 * invCosRoof + 0.015;
+    rearTriShape.lineTo(gx, eaveY + t * roofRise - sagY);
+  }
+  for (let s = 1; s < gableSteps; s++) {
+    const t = s / gableSteps; // 0 = ridge, 1 = left eave
+    const gx = -halfW * t;
+    const u = -1 + 2 * t; // -1 at ridge, +1 at eave
+    const sagY = (1 - u * u) * 0.085 * invCosRoof + 0.015;
+    rearTriShape.lineTo(gx, ridgeY - t * roofRise - sagY);
+  }
   rearTriShape.closePath();
   const rearTri = new THREE.ShapeGeometry(rearTriShape);
   rearTri.rotateY(Math.PI);
