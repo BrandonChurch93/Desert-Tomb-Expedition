@@ -1136,22 +1136,22 @@ export function buildCanyonCliffsGeometry(
       // - Outer mouth cliffs: pale sunlit terracotta/ochre crests, warm protruding buttresses, deep cool-umber clefts
       // - Interior gorge fill cliffs (behind the narrow central gap): deep shadowy canyon recess so the gap reads as a dark cleft, not a bright orange slab
       const sunlitCrest = smoothstep(0.44, 0.94, hNorm);
-      const footDust = isInteriorGorgeCliff ? 0 : 1 - smoothstep(0.0, 0.16, hNorm);
+      const footDust = isInteriorGorgeCliff ? 0 : 1 - smoothstep(0.0, 0.22, hNorm);
       const footShadow = isInteriorGorgeCliff ? 0.56 + 0.44 * smoothstep(0.0, 0.24, hNorm) : 1.0;
       const recessDark = crevice * 0.58 + (1 - buttress) * 0.30;
-      const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.14);
+      const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.22);
       const gorgeShade = (isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0) * footShadow;
       const vR = Math.max(
         0.18,
-        Math.min(1.30, (0.86 + sunlitCrest * 0.36 + buttress * 0.15 + strataWarm + footDust * 0.10) * (1 - recessDark) * gorgeShade),
+        Math.min(1.36, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade),
       );
       const vG = Math.max(
         0.15,
-        Math.min(1.20, (0.76 + sunlitCrest * 0.33 + buttress * 0.12 + strataWarm * 0.82 + footDust * 0.12) * (1 - recessDark * 1.08) * gorgeShade),
+        Math.min(1.26, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade),
       );
       const vB = Math.max(
         0.13,
-        Math.min(1.08, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.10) * (1 - recessDark * 1.12) * gorgeShade),
+        Math.min(1.12, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade),
       );
       colArr[i * 3] = vR;
       colArr[i * 3 + 1] = vG;
@@ -1215,13 +1215,14 @@ export function buildCanyonCliffsGeometry(
         Math.cos(vy * 5.2 + vx * 1.3 - phase) * 0.10;
       const flatTop = vy > t.rx * 0.42 ? 0.86 : 1.0;
       rp.setXYZ(i, vx * crag, vy * yScale * flatTop, vz * crag * t.rzScale);
-      // Weathered terracotta-umber sandstone grounded into cliff-foot shadow with subtle strata variation
+      // Weathered terracotta-umber sandstone grounded into cliff-foot shadow with warm wind-blown sand-dusted lower skirt
       const hFrac = Math.max(0, Math.min(1, (vy / Math.max(0.2, t.rx) + 0.55) / 1.15));
       const strataVar = 0.88 + 0.22 * Math.sin(vy * 5.8 + vx * 1.9 + phase);
-      const lit = (0.38 + hFrac * 0.38) * strataVar;
-      tCols[i * 3] = 0.84 * lit;
-      tCols[i * 3 + 1] = 0.66 * lit;
-      tCols[i * 3 + 2] = 0.54 * lit;
+      const lit = (0.40 + hFrac * 0.42) * strataVar;
+      const skirtDust = (1 - smoothstep(0.08, 0.50, hFrac)) * 0.42;
+      tCols[i * 3] = 0.86 * lit * (1 - skirtDust) + 1.06 * skirtDust;
+      tCols[i * 3 + 1] = 0.68 * lit * (1 - skirtDust) + 0.88 * skirtDust;
+      tCols[i * 3 + 2] = 0.55 * lit * (1 - skirtDust) + 0.62 * skirtDust;
     }
     slab.setAttribute('color', new THREE.BufferAttribute(tCols, 3));
     slab.computeVertexNormals();
