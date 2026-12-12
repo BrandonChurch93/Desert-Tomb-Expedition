@@ -315,7 +315,7 @@ void main() {`,
           (ironSpec1 * 0.10 + ironSpec2 * 0.06) * mix(1.0, 0.35, topRingMask) * vec3(1.0, 0.70, 0.38)
         );
       }
-      // Q3 Trial 61: Tarnished machined antique-brass collar (DS T1) — dark recessed top/bottom lathe patina seams, subtle horizontal brushed-brass grain, deep olive-bronze cylindrical falloff, and crisp pale-champagne vertical specular ribbon
+      // Q3 Trial 61 + 77 (Re-Judge 164 Gap #2): Tarnished machined antique-brass collar (DS T1) — dark recessed top/bottom lathe patina seams, 6-fold recessed shadow collars & tight warm specular glints on the 3D lower rivets (y=0.1363, ±30/±90/±150 deg), horizontal brushed-brass grain, and pale-champagne specular ribbon
       if (brassMask > 0.001) {
         vec3 hBrassCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
         vec3 hBrassSide = normalize(tVDir + vec3(0.42, 0.32, 0.85));
@@ -330,7 +330,15 @@ void main() {`,
         float brassSide = ndhBS4 * ndhBS4 * ndhBS2;
         float collarBand = smoothstep(0.123, 0.130, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.146, 0.155, vTorchSelfLocalPos.y));
         float verdigrisLip = smoothstep(0.145, 0.155, vTorchSelfLocalPos.y);
-        float latheSeam = mix(0.36, 1.0, collarBand);
+        float rAng = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
+        float rAngOff = abs(mod(rAng + 3.1415927, 1.0471976) - 0.5235988);
+        float rRad = length(vTorchSelfLocalPos.xz);
+        float rivetD = length(vec2(rAngOff * 0.0262, vTorchSelfLocalPos.y - 0.1363));
+        float rivetProtrude = smoothstep(0.0260, 0.0276, rRad);
+        float rivetHead = rivetProtrude * (1.0 - smoothstep(0.0014, 0.0024, rivetD));
+        float rivetRecess = (1.0 - rivetProtrude) * (1.0 - smoothstep(0.0018, 0.0038, rivetD));
+        float rivetAO = mix(1.0, 0.30, rivetRecess);
+        float latheSeam = mix(0.36, 1.0, collarBand) * rivetAO;
         float brushGrain = 0.92 + 0.08 * sin(vTorchSelfLocalPos.y * 880.0);
         float fRim = 1.0 - max(0.0, dot(nView, tVDir));
         float brassRim = fRim * fRim * fRim * max(0.0, nWorld.y);
@@ -342,6 +350,9 @@ void main() {`,
         outgoingLight += brassMask * latheSeam * brushGrain * (
           baseAlb * (brassBroad * 0.58 + brassSide * 0.34) * vec3(1.20, 0.94, 0.40) +
           (brassSharp * 0.36 + brassRim * 0.28) * vec3(1.42, 1.12, 0.54)
+        );
+        outgoingLight += brassMask * rivetHead * (
+          (brassSharp * brassSharp * 0.85 + max(brassSharp, brassSide) * 0.45 + max(0.0, nWorld.y) * 0.24) * vec3(1.68, 1.30, 0.60)
         );
       }
       // Dark charred wood shaft (Y = 0.040..0.122) & stitched cognac-brown leather grip wrap (Y = -0.105..0.040, DS T1)
