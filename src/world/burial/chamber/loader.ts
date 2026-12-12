@@ -848,10 +848,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _cFoot = clamp( ( -3.34 - vBurialWorldPos.y ) * 7.2, 0.0, 1.0 );
               float _cSootW = 0.55 + 0.45 * _cM1;
               float _cChar = clamp( ( 0.225 - _cTx ) * 6.8, 0.0, 1.0 ) * _cLip * _cEnds * _cSootW;
+              // Deeper fire-scorched soot lip right along the inner flame-facing coping edge (S10 / T134)
+              float _cScorch = ( 1.0 - smoothstep( 0.10, 0.19, _cTx ) ) * smoothstep( -3.24, -3.15, vBurialWorldPos.y ) * _cEnds * ( 0.62 + 0.38 * _cM1 );
               float _cOuterEdge = clamp( ( _cTx - 0.225 ) * 18.0, 0.0, 1.0 ) * _cLip * 0.24;
-              _bAo = min( _bAo, clamp( 1.0 - ( 0.50 * _cJoint + 0.44 * _cFoot * _cFoot + 0.64 * _cChar + _cBlockTone + _cWeath + _cOuterEdge ), 0.18, 1.0 ) );
-              reflectedLight.indirectDiffuse += ( vec3( 0.38, 0.145, 0.022 ) * _cDeep + vec3( 0.115, 0.052, 0.012 ) * _cLip * ( 1.0 - 0.72 * _cChar ) * ( 0.72 + 0.28 * _cM1 ) ) * _cInner * _cEnds * ( 1.0 - 0.60 * _cJoint ) * _cLit;
-              reflectedLight.indirectSpecular += vec3( 0.055, 0.024, 0.005 ) * ( _cDeep * 0.85 + _cLip * 0.45 * ( 1.0 - _cChar ) ) * _cInner * _cEnds * _cLit;
+              _bAo = min( _bAo, clamp( 1.0 - ( 0.50 * _cJoint + 0.44 * _cFoot * _cFoot + 0.64 * _cChar + 0.42 * _cScorch + _cBlockTone + _cWeath + _cOuterEdge ), 0.12, 1.0 ) );
+              // Post-AO fire-gated warm molten-oil glow along the recessed inner trough walls & gentle amber lip catch on the outer coping bevel (zero when unlit, T134)
+              float _cWallGlow = ( 1.0 - smoothstep( 0.09, 0.17, _cTx ) ) * ( 1.0 - smoothstep( -3.26, -3.16, vBurialWorldPos.y ) ) * _cEnds;
+              _bEmberBounce = vec3( 0.44, 0.165, 0.024 ) * _cWallGlow * ( 1.0 - 0.55 * _cJoint ) * ( 0.78 + 0.22 * _cM1 ) * _cLit;
+              reflectedLight.indirectDiffuse += ( vec3( 0.38, 0.145, 0.022 ) * _cDeep + vec3( 0.115, 0.052, 0.012 ) * _cLip * ( 1.0 - 0.80 * max( _cChar, _cScorch ) ) * ( 0.72 + 0.28 * _cM1 ) ) * _cInner * _cEnds * ( 1.0 - 0.60 * _cJoint ) * _cLit;
+              reflectedLight.indirectSpecular += vec3( 0.055, 0.024, 0.005 ) * ( _cDeep * 0.85 + _cLip * 0.45 * ( 1.0 - max( _cChar, _cScorch ) ) ) * _cInner * _cEnds * _cLit;
             } else if ( vBurialWorldPos.z < -107.26 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.92 && vBurialWorldPos.y > -3.51 && vBurialWorldPos.y < -2.95 ) {
               // Front dais step risers, treads & nosings: staggered ashlar riser-block joints, per-block tone, riser-foot / tread-crease / under-nosing crevice AO, and fire-gated warm amber firelight catch along nosing lips, treads & lower risers (zero when unlit, T87/T105/T110)
               float _rFoot1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * clamp( ( -3.37 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 );
