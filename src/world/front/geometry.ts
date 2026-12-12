@@ -927,7 +927,7 @@ function buildCliffAndCanyonWalls(
     ];
   };
 
-  // Straight slot canyon walls (z = 6.4..23.0, sitting at |x| ≈ 1.18 in front of camp's 1.25 m cliffs
+  // Straight slot canyon walls (z = 6.4..23.0, sitting cleanly in front of camp's ±1.25 m cliffs
   // while keeping walker corridor |x| >= 1.07 clear at y ∈ [-1.2, 2.4])
   for (const side of [-1, 1] as const) {
     canyonParts.push({
@@ -940,14 +940,16 @@ function buildCliffAndCanyonWalls(
         segsY: 14,
         side,
         baseXFn: (z, y) => {
-          // Smoothly flares from ±1.19 in the narrow slot (z >= 10.0) to ±2.02 at the court opening (z = 6.4)
-          const mouthFlare = z < 10.0 ? ((10.0 - z) / 3.6) * 0.83 : 0;
+          // Smoothly flares from ±1.14 in the narrow slot (z >= 10.0) to ±2.02 at the court opening (z = 6.4)
+          // so outward crag recesses never dip behind camp_red_rock_cliffs (±1.25 m) in the walking view.
+          const u = z < 10.0 ? Math.max(0, Math.min(1, (10.0 - z) / 3.6)) : 0;
+          const mouthFlare = u * u * (3 - 2 * u) * 0.88;
           const upperLean = Math.max(0, (y - 2.4) * 0.032);
-          const minHalfW = y <= 2.4 ? 1.12 : 1.02;
-          const halfW = Math.max(minHalfW, 1.19 + mouthFlare - upperLean);
+          const minHalfW = y <= 2.4 ? 1.11 : 1.02;
+          const halfW = Math.max(minHalfW, 1.14 + mouthFlare - upperLean);
           return side * halfW;
         },
-        cragAmp: 0.16,
+        cragAmp: 0.11,
         seedPhase: side === -1 ? pLeft + 3.1 : pRight + 5.3,
         shadeFn: canyonShade(side),
         uvScale: 2.8,
