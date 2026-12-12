@@ -397,9 +397,9 @@ void main() {`,
       float lumNow = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
       float clothMask = 1.0 - smoothstep(0.35, 0.39, uNearLightKnee);
       float terminator = smoothstep(0.015, 0.14, lumNow) * (1.0 - smoothstep(0.14, 0.40, lumNow));
-      float shadowLift = 1.0 - smoothstep(0.0, mix(0.18, 0.34, clothMask), lumNow);
-      vec3 wrapTint = mix(vec3(1.06, 0.74, 0.56), vec3(1.18, 0.78, 0.42), clothMask);
-      outgoingLight += baseAlb * (terminator * 0.036 * vec3(0.98, 0.86, 0.74) + shadowLift * mix(0.28, 0.78, clothMask) * wrapTint);
+      float shadowLift = 1.0 - smoothstep(0.0, mix(0.18, 0.36, clothMask), lumNow);
+      vec3 wrapTint = mix(vec3(1.06, 0.74, 0.56), vec3(1.22, 0.88, 0.50), clothMask);
+      outgoingLight += baseAlb * (terminator * 0.036 * vec3(0.98, 0.86, 0.74) + shadowLift * mix(0.28, 0.86, clothMask) * wrapTint);
     }
     if (uTorchBounceGain > 0.0) {
       float sleeveBounce = max(0.0, nView.z) * 0.72;
@@ -419,8 +419,9 @@ void main() {`,
           )
         : 0.0;
       float ironDesat = tHeadMask * tMetal;
+      float sleeveCloth = uIsHandRole > 0.5 ? (1.0 - smoothstep(0.35, 0.39, uNearLightKnee)) : 0.0;
       float cKeep = uIsHandRole > 0.5
-        ? uChromaKeep * mix(0.82, 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
+        ? mix(uChromaKeep, 0.83, sleeveCloth) * mix(mix(0.82, 0.96, sleeveCloth), 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
         : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
       outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
     }
