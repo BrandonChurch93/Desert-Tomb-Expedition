@@ -279,20 +279,25 @@ void main() {`,
       }
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
       if (headIronMask > 0.001) {
-        // Q3 Trial 42: counter 1/d^2 point-light blowout on the top iron band (y = 0.265..0.290) so it matches the dark forged iron straps below (DS T1)
+        // Q3 Trial 42 + 51: keep all forged iron cage straps, top ring, and back-wall interior deep soot-blackened wrought iron with subtle warm-flame bevel glints (DS T1)
         float topRingMask = smoothstep(0.258, 0.272, vTorchSelfLocalPos.y);
-        float topRingDarken = mix(1.0, 0.16, topRingMask);
+        float topRingDarken = mix(1.0, 0.14, topRingMask);
+        float backCageShade = mix(0.12, 1.0, smoothstep(-0.024, 0.014, vTorchSelfLocalPos.z));
+        float ironGrazing = 1.0 - max(0.0, dot(nView, vDir));
+        float grazingMask = smoothstep(0.35, 0.85, ironGrazing);
+        float grazingDarken = mix(1.0, 0.14, grazingMask);
         float ndh1 = max(0.0, dot(nView, hFlame));
         float ndh1_4 = ndh1 * ndh1; ndh1_4 *= ndh1_4;
         float ndh1_16 = ndh1_4 * ndh1_4; ndh1_16 *= ndh1_16;
         float ironSpec1 = ndh1_16 * ndh1_16;
-        float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 24.0);
-        outgoingLight *= mix(1.0, topRingDarken, headIronMask);
-        float topIronLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-        outgoingLight *= mix(1.0, 1.0 / (1.0 + topIronLum * 3.2), headIronMask * topRingMask);
-        outgoingLight += headIronMask * headFalloff * (
-          baseAlb * (0.06 * topRingDarken * topWrap * camShade) * vec3(0.74, 0.70, 0.66) +
-          (ironSpec1 * 0.28 + ironSpec2 * 0.16) * mix(1.0, 0.55, topRingMask) * vec3(1.0, 0.74, 0.44)
+        float ironSpec2 = pow(max(0.0, dot(nView, normalize(vDir + lSideV))), 32.0);
+        outgoingLight *= mix(1.0, topRingDarken * grazingDarken * backCageShade, headIronMask);
+        float ironLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        float ironCapScale = mix(6.5, 14.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
+        outgoingLight *= mix(1.0, 1.0 / (1.0 + ironLum * ironCapScale), headIronMask);
+        outgoingLight += headIronMask * headFalloff * backCageShade * (
+          baseAlb * (0.032 * topRingDarken * topWrap * camShade) * vec3(0.74, 0.68, 0.62) +
+          (ironSpec1 * 0.10 + ironSpec2 * 0.06) * mix(1.0, 0.35, topRingMask) * vec3(1.0, 0.70, 0.38)
         );
       }
       // Tarnished metallic antique brass collar (DS T1): deep dark-bronze cylindrical edges + crisp gleaming champagne-gold specular band
@@ -372,7 +377,7 @@ void main() {`,
       float ironBounceSuppress = uIsTorchRole > 0.5
         ? smoothstep(0.156, 0.168, vTorchSelfLocalPos.y) * smoothstep(0.22, 0.52, metalnessFactor)
         : 0.0;
-      outgoingLight += baseAlb * uTorchBounceGain * bounceW * mix(1.0, 0.12, ironBounceSuppress) * vec3(1.0, 0.86, 0.72);
+      outgoingLight += baseAlb * uTorchBounceGain * bounceW * mix(1.0, 0.03, ironBounceSuppress) * vec3(1.0, 0.86, 0.72);
     }
     if (uChromaKeep < 0.999) {
       float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
