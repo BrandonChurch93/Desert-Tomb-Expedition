@@ -281,9 +281,9 @@ export function createTreasuryMaterials(
     roughnessMap: isRough ? null : atlas.patinatedBronze.roughnessMap,
     bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.032,
-    color: 0x8a755c,
-    roughness: 0.38,
-    metalness: 0.56,
+    color: 0x52483e,
+    roughness: 0.48,
+    metalness: 0.48,
   });
 
   const jewelGold = new THREE.MeshStandardMaterial({
