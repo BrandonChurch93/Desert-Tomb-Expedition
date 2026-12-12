@@ -721,6 +721,15 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [1.08, 0.88, 0.56],
     [0.96, 0.76, 0.46],
   );
+  // Warm amber-gold backlit dust billow around the crash base of the toppling mid-gallery column
+  // (x ≈ -0.55, z ≈ -94.2) so the leaning column anchors into a dramatic torchlit collapse plume (SR3 12 B)
+  pushQuad(
+    -0.55, -1.76, -94.2,
+    2.45, 0, -0.18,
+    0, 1.05, 0,
+    [1.12, 0.88, 0.52],
+    [0.98, 0.74, 0.42],
+  );
 
   // Subtle trailing dust streaks rising behind the mid-air falling stone chunks
   // against the dark ceiling void (merged into the same draw call; 0 added dc/tex)
