@@ -354,25 +354,27 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _brDz = _brIsRear ? _brDzR : _brDzF;
               float _brR = sqrt( _brDx * _brDx + _brDz * _brDz );
               float _brLit = step( 0.001, lightMapIntensity );
-              if ( vBurialWorldPos.y > -2.54 ) {
-                // Crisp warm firelight rim along the top lip of all four dark bronze bowls, subtle hammered-bronze rib sheen, under-lip collar shadow, and glowing red-orange coals inside (T90; zero when unlit)
-                float _brLip = smoothstep( -2.442, -2.396, vBurialWorldPos.y );
-                float _brUnderLip = exp( -pow( ( vBurialWorldPos.y + 2.452 ) / 0.016, 2.0 ) );
-                float _brUpper = smoothstep( -2.53, -2.40, vBurialWorldPos.y ) * 0.28;
-                float _brCoals = ( 1.0 - smoothstep( 0.10, 0.22, _brR ) ) * smoothstep( -2.48, -2.41, vBurialWorldPos.y );
+              if ( vBurialWorldPos.y > -2.56 ) {
+                // Crisp warm firelight rim along the top lip of all four dark bronze bowls, hammered-bronze fluted basin specular, under-lip collar shadow, and glowing red-orange coals inside (T90/T133; zero when unlit)
+                float _brLip = smoothstep( -2.442, -2.392, vBurialWorldPos.y );
+                float _brUnderLip = exp( -pow( ( vBurialWorldPos.y + 2.454 ) / 0.015, 2.0 ) );
+                float _brBasin = smoothstep( -2.56, -2.42, vBurialWorldPos.y ) * ( 1.0 - smoothstep( -2.42, -2.39, vBurialWorldPos.y ) );
+                float _brCoals = ( 1.0 - smoothstep( 0.08, 0.23, _brR ) ) * smoothstep( -2.49, -2.41, vBurialWorldPos.y );
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _brBowlRim = _brF1 * _brF1 * sqrt( _brF1 );
-                float _brFlute = 0.84 + 0.16 * cos( atan( _brDz, _brDx ) * 16.0 );
-                reflectedLight.indirectDiffuse *= ( 1.0 - 0.42 * _brUnderLip );
-                reflectedLight.indirectSpecular += ( vec3( 0.56, 0.25, 0.048 ) * material.specularColor * ( _brLip * 1.45 + _brUpper * _brFlute * 1.30 + _brBowlRim * 0.58 )
-                  + vec3( 0.68, 0.20, 0.020 ) * _brCoals ) * _brLit;
+                float _brFlute = 0.72 + 0.28 * cos( atan( _brDz, _brDx ) * 16.0 );
+                // Darken the recessed under-lip & lower bowl belly so the gilded firelit rim pops like real hammered bronze
+                float _brBellyAo = 1.0 - 0.46 * _brUnderLip - 0.28 * ( 1.0 - smoothstep( -2.56, -2.47, vBurialWorldPos.y ) );
+                reflectedLight.indirectDiffuse *= clamp( _brBellyAo, 0.36, 1.0 );
+                reflectedLight.indirectSpecular += ( vec3( 0.78, 0.36, 0.068 ) * material.specularColor * ( _brLip * 1.95 + _brBasin * _brFlute * 0.85 + _brBowlRim * 0.92 )
+                  + vec3( 0.92, 0.28, 0.025 ) * _brCoals ) * _brLit;
               } else {
-                // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90/T120; zero when unlit)
+                // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90/T120/T133; zero when unlit)
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _brRim = _brF1 * _brF1 * _brF1;
-                float _brStemH = smoothstep( -3.15, -2.54, vBurialWorldPos.y );
-                float _brCollar = exp( -pow( ( vBurialWorldPos.y + 2.62 ) / 0.045, 2.0 ) );
-                reflectedLight.indirectSpecular += vec3( 0.42, 0.18, 0.036 ) * material.specularColor * ( _brRim * ( 0.45 + 0.65 * _brStemH ) + _brCollar * 0.44 ) * _brLit;
+                float _brStemH = smoothstep( -3.15, -2.56, vBurialWorldPos.y );
+                float _brCollar = exp( -pow( ( vBurialWorldPos.y + 2.615 ) / 0.036, 2.0 ) );
+                reflectedLight.indirectSpecular += vec3( 0.56, 0.25, 0.048 ) * material.specularColor * ( _brRim * ( 0.52 + 0.78 * _brStemH ) + _brCollar * 0.68 ) * _brLit;
               }
             }`
           : '';
