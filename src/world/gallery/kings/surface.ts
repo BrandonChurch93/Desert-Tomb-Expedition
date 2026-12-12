@@ -122,7 +122,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   left_2: { exposure: 0.36, enamelSaturation: 1.48, enamelGain: 1.15, enamelRoughnessCap: 0.42, contrast: 1.65, blueLift: 1, blueTint: [1.35, 1.55, 2.05], saturation: 1.45, metalTint: [1.16, 0.93, 0.76] },
   // quality3 trial 1: pull King 3 down from pale butter-yellow to hammered burnished gold with deeper shadow contrast
   // quality3 trial 57: remove greenish-chartreuse cast on arms/shoulders/feet by warming metalTint to antique burnished gold
-  left_3: { exposure: 0.30, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.56, blueLift: 0.5, saturation: 1.26, metalTint: [1.08, 0.95, 0.80] },
+  // quality3 trial 74: pull bright lemon-yellow shoulder/arm specular hotspot under Bay 4 reverse torch into sculpted antique hammered gold while preserving vivid emerald-gold lattice
+  left_3: { exposure: 0.25, enamelSaturation: 1.55, enamelGain: 0.84, enamelRoughnessCap: 0.38, contrast: 1.68, blueLift: 0.5, saturation: 1.24, metalTint: [1.05, 0.94, 0.82] },
   // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 61: balance overly orange-clay metalTint to sculptural antique hammered gold with deeper contrast
   left_4: { exposure: 0.27, enamelSaturation: 1.4, enamelGain: 0.72, enamelRoughnessCap: 0.42, contrast: 1.58, blueLift: 0.5, saturation: 1.22, metalTint: [1.06, 0.96, 0.84] },
