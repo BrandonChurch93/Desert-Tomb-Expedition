@@ -3280,10 +3280,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float dustNoise = 0.68 + 0.32 * sin( vRampWallZY.x * 6.4 + vRampWallZY.y * 9.2 ) * cos( vRampWallZY.x * 11.7 - vRampWallZY.y * 13.5 );
                 float dadoDust = dadoDustY * notGoldStar * ( 1.0 - pMask ) * dustNoise * 0.42;
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.28, 0.19, 0.10 ), dadoDust );
+                // Weather & deepen the bright pale rings around the recessed wall dart-holes (just above the dado frieze)
+                // into dusty carved sandstone bevels so they read as recessed stone arrow-ports rather than painted rings (S03).
+                float dartBandY = smoothstep( 1.14, 1.24, vRampWallZY.y ) * ( 1.0 - smoothstep( 1.48, 1.60, vRampWallZY.y ) );
+                float paleRing = ( 1.0 - smoothstep( 0.44, 0.64, wSat ) ) * smoothstep( 0.44, 0.58, wLum ) * ( 1.0 - pMask );
+                float holeGrad = clamp( length( vec2( dFdx( wLum ), dFdy( wLum ) ) ) * 14.0, 0.0, 1.0 );
+                float dartRing = dartBandY * paleRing * ( 0.42 + 0.58 * holeGrad );
+                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.58, 0.46, 0.32 ), dartRing );
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v5';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v6';
       }
       materials.set(name, mat);
     }),
