@@ -242,6 +242,94 @@ function irregularizePrybarWrap(geometry: THREE.BufferGeometry): void {
   }
 }
 
+/**
+ * Q3 Trial 43: separate pry-bar materials to match DS P1 (cool charcoal-gunmetal forged iron
+ * shaft & gooseneck with scraped bright silver-steel wear along the outer gooseneck shoulder,
+ * warm saddle-brown riveted leather belt loop, and deep charcoal-black cord-wrapped grip).
+ */
+function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const norm = geometry.getAttribute('normal');
+  if (!pos) return;
+  const smoothstep01 = (t: number): number => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  };
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const nx = norm ? norm.getX(i) : 0;
+    const ny = norm ? norm.getY(i) : 0;
+    const nz = norm ? norm.getZ(i) : 0;
+    const r = Math.hypot(x, z);
+
+    // 1) Cord-wrapped handle grip (Y in [-0.098, +0.076]): deep charcoal-black coarse twine (DS P1)
+    const wrapMask =
+      smoothstep01((y + 0.098) / 0.008) *
+      smoothstep01((0.076 - y) / 0.008) *
+      smoothstep01((r - 0.0102) / 0.0012);
+
+    // 2) Riveted leather belt loop collar (Y in [0.086, 0.128], protruding beyond shaft r > 0.0128)
+    const loopMask =
+      smoothstep01((y - 0.086) / 0.006) *
+      smoothstep01((0.128 - y) / 0.006) *
+      smoothstep01((r - 0.0126) / 0.0016);
+
+    // 3) Forged iron body base: cool dark charcoal-gunmetal iron (strong cool ratio counters warm torch/desert reflections so iron separates cleanly from leather & skin)
+    let cr = 0.34;
+    let cg = 0.47;
+    let cb = 0.78;
+
+    // 4) Signature DS P1 scraped bare-steel wear along the upper gooseneck shoulder, outer bend, and camera-facing octagonal ridge
+    const shoulderY = smoothstep01((y - 0.148) / 0.020) * smoothstep01((0.222 - y) / 0.008);
+    const outerCurve = smoothstep01((0.064 - z) / 0.036) * smoothstep01((z + 0.016) / 0.018);
+    const scrapeNoise =
+      0.5 +
+      0.30 * Math.sin(y * 165.0 + z * 135.0 + x * 195.0) +
+      0.20 * Math.cos(y * 305.0 - z * 185.0 + 1.4);
+    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.34) / 0.26);
+    // Crisp worn steel highlight along the octagonal shaft bevels above the riveted belt loop
+    const octBevel =
+      smoothstep01((y - 0.126) / 0.010) *
+      smoothstep01((0.205 - y) / 0.018) *
+      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.48) / 0.30) *
+      0.48;
+    const steelWear = Math.min(1, scrapePatch * 1.15 + octBevel);
+    cr += steelWear * 0.92;
+    cg += steelWear * 1.18;
+    cb += steelWear * 1.65;
+
+    // 5) Nail-puller claw tips (z > 0.038, y < 0.175): crisp cool brushed steel instead of chalky yellow-cream
+    const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
+    if (clawMask > 0.001) {
+      cr = cr * (1 - clawMask) + 0.50 * clawMask;
+      cg = cg * (1 - clawMask) + 0.66 * clawMask;
+      cb = cb * (1 - clawMask) + 0.96 * clawMask;
+    }
+
+    // Blend leather belt loop (rich warm saddle brown + bright brass rivets contrasting against cool gunmetal iron)
+    if (loopMask > 0.001) {
+      cr = cr * (1 - loopMask) + 1.24 * loopMask;
+      cg = cg * (1 - loopMask) + 0.90 * loopMask;
+      cb = cb * (1 - loopMask) + 0.62 * loopMask;
+    }
+
+    // Blend charcoal-black cord-wrapped grip (DS P1 dark coarse twine wrap)
+    if (wrapMask > 0.001) {
+      cr = cr * (1 - wrapMask) + 0.14 * wrapMask;
+      cg = cg * (1 - wrapMask) + 0.18 * wrapMask;
+      cb = cb * (1 - wrapMask) + 0.24 * wrapMask;
+    }
+
+    colors[i * 3] = cr;
+    colors[i * 3 + 1] = cg;
+    colors[i * 3 + 2] = cb;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
 export async function loadHeroTool(
   spec: HeroToolSpec,
   baseUrl: string = HERO_TOOLS_BASE_URL,
@@ -275,6 +363,7 @@ export async function loadHeroTool(
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
+          vertexColors: spec.id === 'prybar',
           specularIntensity: spec.id === 'prybar' ? 0.85 : 0.42,
           envMapIntensity: spec.id === 'prybar' ? 1.05 : 0.82,
           emissive: new THREE.Color(0x000000),
@@ -323,6 +412,7 @@ export async function loadHeroTool(
       const geom = obj.geometry;
       if (spec.id === 'prybar') {
         irregularizePrybarWrap(geom);
+        tintPrybarMaterials(geom);
       }
       if (geom.attributes.uv && !geom.attributes.uv1) {
         geom.setAttribute('uv1', geom.attributes.uv);
