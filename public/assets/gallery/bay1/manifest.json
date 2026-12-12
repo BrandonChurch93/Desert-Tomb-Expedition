@@ -31,8 +31,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 3745303,
-      "sha256": "d573a976b9d5a817ad62c9074e5be858212287969ecf051ec35491a4d49b7741"
+      "bytes": 3763459,
+      "sha256": "e627bb495b613f1545bbeb89fead3fe319ab3384bbe7ac86b8356c70ebeed55d"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
@@ -41,8 +41,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 4112259,
-      "sha256": "ba18fd91caa223acfe7b905bb21c603ed0e1a0bfedec9d2c2a03a890cd0b2f7a"
+      "bytes": 3848730,
+      "sha256": "49789c87543c194c1a57a8b501c1293d06d0e90f7b502b9d4a5564c181bfa3db"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.png",
