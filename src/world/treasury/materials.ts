@@ -266,12 +266,12 @@ export function createTreasuryMaterials(
 
   const heroChestWood = new THREE.MeshStandardMaterial({
     name: 'treasury_hero_chest_wood',
-    color: 0x93989c,
+    color: 0x76828e,
     map: atlas.chestWood.map,
     roughnessMap: isRough ? null : atlas.chestWood.roughnessMap,
     bumpMap: isRough ? null : atlas.chestWood.bumpMap,
     bumpScale: 0.044,
-    roughness: 0.88,
+    roughness: 0.94,
     metalness: 0.03,
   });
 
