@@ -1,30 +1,32 @@
 {
   "unit": "keyroom",
   "branch": "quality3/keyroom",
-  "commit": "6c0a6ec71c05dd2b0dec0ee7e9cf1cb1f0485647",
-  "rejudge_number": 133,
-  "judged_at_mt": "2026-12-11 10:36 PM MST",
+  "commit": "303ab747cc6e5f94763eb44b81d1ccc6d39d7d54",
+  "rejudge_number": 141,
+  "judged_at_mt": "2026-12-12 12:42 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "2f410c32da7e0ff62f2c791bed7ca555cf3507cb",
+  "previous_commit": "6c0a6ec71c05dd2b0dec0ee7e9cf1cb1f0485647",
   "frametime_5leg_vs_242c116b": {
     "keyroom.test": {
-      "legs_ms": { "A1": 1980.4, "B1": 1958.3, "A2": 1960.7, "B2": 1968.4, "A3": 1951.7 },
-      "base_median_ms": 1960.7,
-      "base_spread_ms": 28.7,
-      "base_spread_pct": 1.46,
-      "new_median_ms": 1963.35,
-      "delta_pct": 0.14,
-      "drawCalls": 178,
-      "triangles": 1119738
+      "legs_ms": { "A1": 1974.8, "B1": 1939.7, "A2": 2006.1, "B2": 1972.2, "A3": 1992.0 },
+      "base_median_ms": 1992.0,
+      "base_spread_ms": 31.3,
+      "base_spread_pct": 1.57,
+      "new_mean_ms": 1955.95,
+      "delta_pct": -1.81,
+      "drawCalls": 177,
+      "triangles": 1120164,
+      "baseDrawCalls": 170,
+      "baseTriangles": 1119186
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
-  "sheet": "judging/q3/sheets/keyroom-6c0a6ec7-sheet.jpg",
+  "full_suite": "103/104 files, 686/687 tests PASS (only failure: known 2-px tools/still-fresh.test.mjs flake on gallery.look, not counted per Lead ruling)",
+  "sheet": "judging/q3/sheets/keyroom-303ab747-sheet.jpg",
   "top_three_gaps": [
-    "In 03-keyroom-back-rough, a faint thin vertical pale line (near-camera falling sand/dust strand) cuts down across the pedestal/doorway area; adding a gentle near-camera opacity fade on falling dust strands will keep the reverse view spotless.",
-    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the vertical front face of the center sandstone pedestal still shows slightly broad soft mottled tan patches compared to the crisp dressed ashlar walls; tighter chisel grain and micro-pitting on the pedestal face will unify the stonework.",
-    "In 02-keyroom-fwd-rough, the underside of the descending spiked ceiling slab between the bronze spike collars reads slightly flat dark brown in shadow; subtle rough-hewn stone relief catching warm upward bounce from the wall torch will make the trap ceiling feel even heavier."
+    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the dark ceiling gap above the descending spiked trap slab (upper-left and upper-right corners) reads as a nearly flat black void; subtle stone shaft recess masonry or faint warm upward bounce would ground the trap-block housing.",
+    "In 01-keyroom-ref-rough and 02-keyroom-fwd-rough, the exit door's concentric circular seal and recessed vertical panels read slightly uniform matte brown; subtle worn bronze-ochre edge highlights along the raised concentric rings and recessed jambs would heighten material contrast.",
+    "In 03-keyroom-back-rough, the ashlar block directly behind the left-edge wall torch flame clips to a bright yellow-white hot spot; a gentler highlight roll-off on the wall stone behind the flame would preserve the chiseled limestone grain."
   ]
 }
