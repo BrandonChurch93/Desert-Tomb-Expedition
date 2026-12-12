@@ -255,18 +255,20 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         }
       } else {
         // Rock-cut upper sandstone cliff face above the carved cavetto cornice (y >= 4.35):
-        // Bold geological horizontal bedding shelves, sunlit ledge lips, weathered block fractures & cornice-base recess AO (matching SR2 02).
+        // Irregular sedimentary ledges, razor-thin strata fractures, staggered vertical fissures & per-block tonal variation (matching SR2 02).
         float upperCliffMask = smoothstep(4.28, 4.48, wy);
-        float geoWarp = frontFastSin(wx * 1.15 + wy * 0.42) * 0.16 + frontFastSin(wx * 2.4 - wy * 0.65 + 1.5707963) * 0.06;
-        float bedCoord = wy * 1.32 + wx * 0.06 + geoWarp;
+        float geoWarp = frontFastSin(wx * 1.15 + wy * 0.42) * 0.14 + frontFastSin(wx * 2.4 - wy * 0.65 + 1.5707963) * 0.06;
+        float bedCoord = wy * 1.06 + frontFastSin(wy * 0.86 + 0.9) * 0.42 + wx * 0.05 + geoWarp;
+        float rowId = floor(bedCoord);
         float cBed = fract(bedCoord) - 0.5;
-        float cLedgeDark = smoothstep(0.30, 0.475, abs(cBed)) * 0.46;
-        float cLedgeLit = smoothstep(0.05, 0.36, -cBed) * 0.24;
-        float rowShift = floor(bedCoord) * 0.39;
-        float cCrack = smoothstep(0.460, 0.496, abs(fract(wx * 0.78 + rowShift + geoWarp * 1.6) - 0.5)) * 0.24;
+        float cLedgeDark = smoothstep(0.430, 0.495, abs(cBed)) * 0.48;
+        float cLedgeLit = smoothstep(0.24, 0.46, -cBed) * 0.24;
+        float jCoord = wx * 0.82 + rowId * 0.39 + geoWarp * 1.4;
+        float cCrack = smoothstep(0.460, 0.496, abs(fract(jCoord) - 0.5)) * 0.36;
+        float cBlockVar = (fract(rowId * 0.37 + floor(jCoord) * 0.23) - 0.5) * 0.22;
         float crownRecess = smoothstep(4.78, 4.32, wy) * 0.38;
-        float cliffShade = max(0.30, 1.0 - cLedgeDark - cCrack - crownRecess) * (0.94 + cLedgeLit + grainA * 0.12);
-        stoneMod *= mix(1.0, clamp(cliffShade, 0.30, 1.26), upperCliffMask);
+        float cliffShade = max(0.30, 1.0 - cLedgeDark - cCrack - crownRecess) * (0.96 + cBlockVar + cLedgeLit + grainA * 0.12);
+        stoneMod *= mix(1.0, clamp(cliffShade, 0.30, 1.28), upperCliffMask);
       }
     }
   }`
