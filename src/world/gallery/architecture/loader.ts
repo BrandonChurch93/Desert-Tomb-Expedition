@@ -350,7 +350,7 @@ float sandEdgeFbm(vec2 p) {
 function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r3`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r4`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -463,19 +463,17 @@ float archStone = 0.0;
       archTone = mix(0.36, 0.78, smoothstep(-0.32, 0.0, ap.z));
     }
     if (archStone > 0.5) {
-      // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light; grained
-      // and cracked by the tile's own dado plaster (same map), read via textureLod inside the stone branch (zero dFdx/dFdy)
-      vec2 grainUv = vec2((ap.x + ap.z) / 3.5 + 0.37, 0.775 + mod(ap.y, 1.1) / 5.5);
-      vec3 grainRgb = textureLod(map, grainUv, 1.0).rgb;
-      float grain = dot(grainRgb, vec3(0.3, 0.5, 0.2)) / 0.036;
-      vec3 stone = vec3(0.094, 0.069, 0.041) * (0.45 + 0.55 * clamp(grain, 0.4, 1.7));
+      // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light;
+      // zero extra texture fetches: subtle horizontal sedimentary limestone strata + existing diffuseColor glyph cut
+      float s1 = sin(ap.y * 19.0 + sin(ap.x * 4.5 + ap.z * 3.0) * 0.9);
+      float s2 = sin(ap.y * 47.0 - ap.x * 11.0 + sin(ap.y * 13.0) * 1.4);
+      float s3 = sin((ap.x * 23.0 + ap.z * 17.0) + sin(ap.y * 31.0));
+      float grain = 0.88 + 0.06 * s1 + 0.04 * s2 + 0.03 * s3;
+      vec3 stone = vec3(0.094, 0.069, 0.041) * clamp(grain, 0.72, 1.08);
       if (archGlyph > 0.0) {
-        // the jamb's column of signs is cut into the stone: darker in the cut, shade under its upper edge, light on
-        // its lower one, a trace of the gilding left in it
-        vec3 above = textureLod(map, vMapUv + vec2(0.0, -0.003), 1.0).rgb;
+        // the jamb's column of signs is cut into the stone: darker in the cut, a trace of gilding left in it
         float cut = smoothstep(0.0, 0.2, diffuseColor.r - diffuseColor.b) * archGlyph;
-        float cutAbove = smoothstep(0.0, 0.2, above.r - above.b) * archGlyph;
-        archTone *= 1.0 - 0.50 * cut - 0.35 * max(cut - cutAbove, 0.0) + 0.30 * max(cutAbove - cut, 0.0);
+        archTone *= 1.0 - 0.52 * cut;
         stone = mix(stone, diffuseColor.rgb * 0.5, 0.10 * cut);
       }
       diffuseColor.rgb = stone * archTone;
