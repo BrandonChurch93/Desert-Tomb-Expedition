@@ -391,8 +391,9 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
 }
 
 /**
- * Q3 Trial 90: add load-time fire-soot, heat-blued iron rim patina, and charred burlap depth
- * to the hero torch basket head (y >= 0.175 m) matching DS T1 with zero runtime cost.
+ * Q3 Trial 90 + Trial 91: add load-time fire-soot, heat-blued iron rim patina, charred burlap depth
+ * on the hero torch basket head (y >= 0.175 m), plus brass-collar seam tarnish, collar-lip contact AO,
+ * and hand-oil grip transition on the upper wooden shaft (y in [0.02, 0.175 m]) matching DS T1.
  */
 function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
   const pos = geometry.getAttribute('position');
@@ -412,6 +413,32 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
     let cr = 1.0;
     let cg = 1.0;
     let cb = 1.0;
+
+    // 0) Q3 Trial 91: Brass-collar contact AO & hand-oil grip transition on upper wooden shaft (y in [0.02, 0.125])
+    //    plus subtle antique-brass tarnish at the collar's bottom and top seat seams (y in [0.120, 0.174])
+    if (y >= 0.015 && y <= 0.176) {
+      // Crisp contact shadow cast directly under the flared brass collar lip onto the carved wooden shaft
+      const collarLipAO = Math.exp(-Math.pow((y - 0.120) / 0.0095, 2)) * smoothstep01((0.0255 - r) / 0.0035);
+      // Hand-oil & palm-edge contact shadow where the left hand grips the lower-mid wood shaft transition
+      const gripEdgeAO = Math.exp(-Math.pow((y - 0.036) / 0.018, 2)) * smoothstep01((0.0250 - r) / 0.0035);
+      const shaftAO = Math.min(1, collarLipAO * 0.42 + gripEdgeAO * 0.22);
+      if (shaftAO > 0.005) {
+        cr *= 1.0 - shaftAO * 0.92;
+        cg *= 1.0 - shaftAO * 0.96;
+        cb *= 1.0 - shaftAO * 1.00;
+      }
+      // Subtle antique-brass tarnish along the collar's lower seat (y ~ 0.125) and upper basket seam (y ~ 0.170)
+      const collarBand = smoothstep01((y - 0.121) / 0.005) * smoothstep01((0.175 - y) / 0.005);
+      if (collarBand > 0.005) {
+        const lowerTarnish = Math.exp(-Math.pow((y - 0.126) / 0.0065, 2));
+        const upperTarnish = Math.exp(-Math.pow((y - 0.169) / 0.0060, 2));
+        const patina = 0.5 + 0.5 * Math.sin(Math.atan2(z, x) * 7.0 + y * 140.0);
+        const tarnish = Math.min(1, (lowerTarnish * 0.26 + upperTarnish * 0.34) * (0.72 + 0.28 * patina)) * collarBand;
+        cr *= 1.0 - tarnish * 0.86;
+        cg *= 1.0 - tarnish * 0.92;
+        cb *= 1.0 - tarnish * 1.00;
+      }
+    }
 
     // Iron basket cage & oil-soaked burlap head (y in [0.175, 0.295])
     const headMask = smoothstep01((y - 0.172) / 0.010);
