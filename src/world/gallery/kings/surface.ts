@@ -265,6 +265,30 @@ export function applyKingSatinGold(
       KING_SATIN.warmTint[2] * mt[2],
     ] as const;
     const lp = tune.blueTint ?? KING_SATIN.lapisLift;
+    const hasVertex = typeof shader.vertexShader === 'string' && shader.vertexShader.includes('#include <project_vertex>');
+    if (hasVertex) {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vKingWorldY;')
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nvKingWorldY = ( modelMatrix * vec4( transformed, 1.0 ) ).y;',
+        );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <common>',
+        '#include <common>\nvarying float vKingWorldY;',
+      );
+    }
+    const footDustCode = hasVertex
+      ? `
+          // quality3 trial 87 (Re-Judge 173 gap 1): fine desert-limestone dust patina settling in the bare feet & toe creases near the y = -2.80 plinth top
+          float kingPlinthBand = 1.0 - smoothstep( -2.80, -2.64, vKingWorldY );
+          float kingFootDust = clamp( kingPlinthBand * mix( 0.34, 1.0, kingCavity ) * ( 0.78 + 0.44 * ( kingGrain + 0.5 ) ), 0.0, 0.74 );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.31, 0.19 ), kingFootDust * 0.62 );
+          roughnessFactor = mix( roughnessFactor, 0.92, kingFootDust * 0.80 );`
+      : '';
+    const footDustMetalCode = hasVertex
+      ? `\n        metalnessFactor *= 1.0 - ( 1.0 - smoothstep( -2.80, -2.64, vKingWorldY ) ) * mix( 0.34, 1.0, kingCavity ) * 0.72;`
+      : '';
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <metalnessmap_fragment>',
@@ -293,9 +317,9 @@ export function applyKingSatinGold(
           roughnessFactor = clamp( roughnessFactor + ${KING_SATIN.cavityRoughness.toFixed(3)} * kingCavity + ${(KING_SATIN.grainRoughness * 2).toFixed(3)} * kingGrain * ( 1.0 - kingPaint ), 0.0, 1.0 );
           diffuseColor.rgb = mix( kingGold, kingEnamel, kingPaint );
           roughnessFactor = max( roughnessFactor, ${KING_SATIN.roughnessFloor.toFixed(3)} );
-          roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );
+          roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );${footDustCode}
         }
-        metalnessFactor *= ${KING_SATIN.metalness.toFixed(3)};`,
+        metalnessFactor *= ${KING_SATIN.metalness.toFixed(3)};${footDustMetalCode}`,
       )
       .replace(
         '#include <opaque_fragment>',
