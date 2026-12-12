@@ -351,17 +351,18 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     };
   });
 
-  // 5. Charred dark torch wood
+  // 5. Charred dark torch wood (soot-blackened near flame head, dry weathered ash-umber timber along shaft, S07)
   const torchWood = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = tiledNoise2D(seed, hWood, u * 4, v * 0.5, 10);
     const fine = fbmTiled(seed, hWood ^ 0x1a7f, u, v, 12);
+    const topChar = 1 - Math.max(0, (v - 0.62) / 0.38) * 0.55;
 
-    out[0] = 74 + grain * 28 + (fine - 0.5) * 16;
-    out[1] = 52 + grain * 20 + (fine - 0.5) * 12;
-    out[2] = 34 + grain * 14 + (fine - 0.5) * 8;
+    out[0] = (54 + grain * 22 + (fine - 0.5) * 14) * topChar;
+    out[1] = (46 + grain * 18 + (fine - 0.5) * 12) * topChar;
+    out[2] = (38 + grain * 15 + (fine - 0.5) * 10) * topChar;
 
     return {
-      roughness: Math.min(0.95, Math.max(0.75, 0.85 + (fine - 0.5) * 0.1)),
+      roughness: Math.min(0.96, Math.max(0.78, 0.88 + (fine - 0.5) * 0.1)),
       height: Math.min(1, Math.max(0, 0.52 + (grain - 0.5) * 0.3)),
     };
   });
