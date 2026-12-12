@@ -216,16 +216,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         }
       } else {
         // Rock-cut upper sandstone cliff face above the carved cavetto cornice (y >= 4.35):
-        // Broad geological horizontal bedding shelves, weathered vertical fractures, and cornice-base recess AO.
-        float upperCliffMask = smoothstep(4.30, 4.52, wy);
-        float geoWarp = sin(wx * 1.05 + wy * 0.35) * 0.08 + cos(wx * 2.3 - wy * 0.6) * 0.03;
-        float cBed = fract(wy * 1.55 + wx * 0.05 + geoWarp) - 0.5;
-        float cLedgeDark = smoothstep(0.36, 0.485, abs(cBed)) * 0.28;
-        float cLedgeLit = smoothstep(0.08, 0.36, -cBed) * 0.11;
-        float cCrack = smoothstep(0.465, 0.496, abs(fract(wx * 0.88 + geoWarp * 1.4) - 0.5)) * 0.18;
-        float crownRecess = smoothstep(4.68, 4.32, wy) * 0.24;
-        float cliffShade = (1.0 - cLedgeDark - cCrack - crownRecess) * (0.95 + cLedgeLit + grainA * 0.08);
-        stoneMod *= mix(1.0, clamp(cliffShade, 0.44, 1.16), upperCliffMask);
+        // Bold geological horizontal bedding shelves, sunlit ledge lips, weathered block fractures & cornice-base recess AO (matching SR2 02).
+        float upperCliffMask = smoothstep(4.28, 4.48, wy);
+        float geoWarp = sin(wx * 1.15 + wy * 0.42) * 0.16 + cos(wx * 2.4 - wy * 0.65) * 0.06;
+        float bedCoord = wy * 1.32 + wx * 0.06 + geoWarp;
+        float cBed = fract(bedCoord) - 0.5;
+        float cLedgeDark = smoothstep(0.30, 0.475, abs(cBed)) * 0.46;
+        float cLedgeLit = smoothstep(0.05, 0.36, -cBed) * 0.24;
+        float rowShift = floor(bedCoord) * 0.39;
+        float cCrack = smoothstep(0.460, 0.496, abs(fract(wx * 0.78 + rowShift + geoWarp * 1.6) - 0.5)) * 0.24;
+        float crownRecess = smoothstep(4.78, 4.32, wy) * 0.38;
+        float cliffShade = max(0.30, 1.0 - cLedgeDark - cCrack - crownRecess) * (0.94 + cLedgeLit + grainA * 0.12);
+        stoneMod *= mix(1.0, clamp(cliffShade, 0.30, 1.26), upperCliffMask);
       }
     }
   }`
