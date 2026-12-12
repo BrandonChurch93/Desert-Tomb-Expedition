@@ -694,39 +694,42 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 reflectedLight.indirectSpecular += vec3( 0.105, 0.056, 0.017 ) * _aFresnel * _aWear * _aLuma * _aSide * _aLen * _aLit;
               }
             } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) < 1.85 && vBurialWorldPos.y > -0.96 ) {
-              // South doorway lintel & inner soffit: monumental keystone & flanking architrave joints, cavetto-cornice & torus-roll grooves, and fire-gated warm firelight along chamber-facing moldings (zero when unlit, T80/T85/T97)
-              float _lDepth = clamp( ( vBurialWorldPos.z + 105.38 ) * 2.8, 0.0, 1.0 );
-              float _lSoffit = clamp( ( -0.84 - vBurialWorldPos.y ) * 8.0, 0.0, 1.0 ) * clamp( ( 1.24 - abs( vBurialWorldPos.x ) ) * 4.5, 0.0, 1.0 );
+              // South doorway lintel & inner soffit: monumental keystone & flanking architrave joints, cavetto-cornice & torus-roll grooves, weathered limestone grain, deep corridor soffit recession, and fire-gated warm firelight along chamber-facing moldings (zero when unlit, T80/T85/T97/T118)
+              float _lDepth = clamp( ( vBurialWorldPos.z + 105.42 ) * 2.4, 0.0, 1.0 );
+              float _lSoffit = clamp( ( -0.82 - vBurialWorldPos.y ) * 9.0, 0.0, 1.0 ) * clamp( ( 1.28 - abs( vBurialWorldPos.x ) ) * 4.5, 0.0, 1.0 );
               float _lCornice = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.44 ) * 5.0 );
               float _lFront = clamp( ( -105.24 - vBurialWorldPos.z ) * 3.2, 0.0, 1.0 );
               float _lCavetto = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.56 ) * 16.0 ) * _lFront;
               float _lArchGroove = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.78 ) * 18.0 ) * _lFront;
               float _lJointOuter = max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 1.41 ) * 22.0 ) * _lFront;
               float _lJointKey = max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.68 ) * 24.0 ) * _lFront;
+              float _lSoffitJoint = max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.52 ) * 26.0 ) * _lSoffit;
+              float _lGrain = 0.16 * ( 1.0 - ( 0.5 + 0.5 * sin( vBurialWorldPos.x * 9.5 + sin( vBurialWorldPos.z * 11.0 ) * 1.4 ) * cos( vBurialWorldPos.y * 13.0 - vBurialWorldPos.x * 4.2 ) ) );
               float _lBlockTone = ( step( abs( vBurialWorldPos.x ), 0.68 ) * -0.05 + step( 0.68, abs( vBurialWorldPos.x ) ) * step( abs( vBurialWorldPos.x ), 1.41 ) * 0.04 ) * _lFront;
-              _bAo = clamp( 1.0 - ( 0.66 * _lDepth + 0.46 * _lSoffit + 0.24 * _lCornice + 0.38 * _lCavetto + 0.30 * _lArchGroove + 0.34 * _lJointOuter + 0.32 * _lJointKey + _lBlockTone ), 0.16, 1.0 );
+              _bAo = clamp( 1.0 - ( 0.72 * _lDepth + 0.68 * _lSoffit + 0.24 * _lCornice + 0.38 * _lCavetto + 0.30 * _lArchGroove + 0.34 * _lJointOuter + 0.32 * _lJointKey + 0.32 * _lSoffitJoint + _lGrain + _lBlockTone ), 0.10, 1.0 );
               float _lLit = step( 0.001, lightMapIntensity );
               float _lArris = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.85 ) * 11.0 ) * ( 1.0 - _lSoffit );
               float _lTorus = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 0.65 ) * 16.0 );
               float _lJointMask = 1.0 - 0.55 * max( _lJointOuter, _lJointKey );
-              reflectedLight.indirectDiffuse += vec3( 0.145, 0.072, 0.019 ) * _lFront * ( _lArris + 0.72 * _lTorus ) * _lJointMask * _lLit;
+              reflectedLight.indirectDiffuse += vec3( 0.145, 0.072, 0.019 ) * _lFront * ( _lArris + 0.72 * _lTorus ) * _lJointMask * ( 1.0 - 0.85 * _lSoffit ) * _lLit;
             } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) > 0.90 && abs( vBurialWorldPos.x ) < 1.85 ) {
-              // Vertical doorway jambs: chiseled ashlar horizontal course seams, per-course stone tone, outer-edge framing shadow, base-to-floor contact AO, and inner reveal recession (S10, T85/T95)
+              // Vertical doorway jambs: chiseled ashlar horizontal course seams, per-course stone tone, outer-edge framing shadow, base-to-floor contact AO, and deeper shadowed inner reveal recession (S10, T85/T95/T118)
               float _jFloor = clamp( ( -2.92 - vBurialWorldPos.y ) * 1.72, 0.0, 1.0 );
               float _jSeam = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 105.34 ) * 5.5 );
-              float _jRecess = clamp( ( vBurialWorldPos.z + 105.36 ) * 3.0, 0.0, 1.0 ) * clamp( ( 1.32 - abs( vBurialWorldPos.x ) ) * 5.0, 0.0, 1.0 );
+              float _jRecess = clamp( ( vBurialWorldPos.z + 105.46 ) * 2.6, 0.0, 1.0 ) * clamp( ( 1.32 - abs( vBurialWorldPos.x ) ) * 5.0, 0.0, 1.0 );
               float _jCourseCell = ( vBurialWorldPos.y + 3.45 ) / 0.56;
               float _jCourseF = fract( _jCourseCell );
               float _jCourseJoint = clamp( 1.0 - min( _jCourseF, 1.0 - _jCourseF ) * 26.0, 0.0, 1.0 );
-              float _jCourseTone = 0.08 * sin( floor( _jCourseCell ) * 3.71 + sign( vBurialWorldPos.x ) * 1.3 );
+              float _jCourseTone = 0.09 * sin( floor( _jCourseCell ) * 3.71 + sign( vBurialWorldPos.x ) * 1.3 );
               float _jOuter = clamp( ( abs( vBurialWorldPos.x ) - 1.32 ) * 2.1, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.z + 105.50 ) * 2.8, 0.0, 1.0 );
-              _bAo = clamp( 1.0 - ( 0.62 * _jFloor * _jFloor + 0.24 * _jSeam + 0.56 * _jRecess + 0.34 * _jCourseJoint + 0.38 * _jOuter + _jCourseTone ), 0.16, 1.0 );
+              float _jGrain = 0.14 * ( 1.0 - ( 0.5 + 0.5 * sin( vBurialWorldPos.y * 8.5 + sin( vBurialWorldPos.z * 10.5 ) * 1.3 ) * cos( vBurialWorldPos.z * 9.0 + vBurialWorldPos.x * 6.5 ) ) );
+              _bAo = clamp( 1.0 - ( 0.62 * _jFloor * _jFloor + 0.24 * _jSeam + 0.72 * _jRecess + 0.38 * _jCourseJoint + 0.38 * _jOuter + _jCourseTone + _jGrain ), 0.10, 1.0 );
               // Subtle warm firelight bounce strictly along the chamber-facing south doorway inner arris & reveal (zero when unlit)
               float _jLit = step( 0.001, lightMapIntensity );
-              float _jDepth = clamp( ( -105.22 - vBurialWorldPos.z ) * 2.6, 0.0, 1.0 );
+              float _jDepth = clamp( ( -105.24 - vBurialWorldPos.z ) * 3.2, 0.0, 1.0 );
               float _jInner = 0.35 + 0.65 * clamp( ( 1.46 - abs( vBurialWorldPos.x ) ) * 2.4, 0.0, 1.0 );
               float _jHeight = clamp( ( vBurialWorldPos.y + 3.45 ) * 1.35, 0.0, 1.0 ) * clamp( ( -0.45 - vBurialWorldPos.y ) * 0.55, 0.0, 1.0 );
-              reflectedLight.indirectDiffuse += vec3( 0.068, 0.034, 0.011 ) * _jDepth * _jInner * _jHeight * ( 1.0 - 0.65 * _jRecess ) * ( 1.0 - 0.50 * _jCourseJoint ) * _jLit;
+              reflectedLight.indirectDiffuse += vec3( 0.068, 0.034, 0.011 ) * _jDepth * _jInner * _jHeight * ( 1.0 - 0.85 * _jRecess ) * ( 1.0 - 0.55 * _jCourseJoint ) * _jLit;
             }
             if ( vBurialWorldPos.y > -3.48 && vBurialWorldPos.y < -3.08 && vBurialWorldPos.z > -107.58 && vBurialWorldPos.z < -105.42 && abs( abs( vBurialWorldPos.x ) - 0.812 ) < 0.28 ) {
               // Monumental fitted ashlar stone curb-block mortar joints, wavy inner flame-rim soot char, base-to-floor footing AO, and fire-gated molten-oil inner-channel glow on the two foreground oil-trough curbs (zero when unlit, T83/T113)
