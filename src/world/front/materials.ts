@@ -283,13 +283,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float sunAlign = clamp((-sd.x * 0.65 + sd.y * 0.75) * 2.1, -1.0, 1.0);
     float bevelLit = sunAlign * 0.24 * (innerGroove + outerGroove * 1.15);
     float rimCrestLit = smoothstep(0.032, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.18;
-    float sunRelief = innerGroove * 0.66 + outerGroove * 0.76 + rimCastShadow + rayNotch * 0.52 + hubBowl;
+    // Warm raking-sun highlight rim along the upper-right beveled ring + faint desert dust in lower spoke valleys
+    float urBevel = clamp((sd.x * 0.72 + sd.y * 0.69) * 2.4, 0.0, 1.0) * smoothstep(0.036, 0.0, abs(sunDist - 0.348));
+    float lowerSpokeDust = rayNotch * smoothstep(0.06, -0.32, sd.y);
+    float sunRelief = innerGroove * 0.66 + outerGroove * 0.76 + rimCastShadow + rayNotch * (0.52 - 0.18 * lowerSpokeDust) + hubBowl;
     // Weathered ancient-gold inlay patina along the raised solar hub ring, central boss & raised sun-ray crests
     float hubBossGold = smoothstep(0.115, 0.055, sunDist);
     float ringCrestGold = smoothstep(0.034, 0.0, abs(sunDist - 0.335)) + smoothstep(0.028, 0.0, abs(sunDist - 0.182));
     float rayCrestGold = smoothstep(0.35, -0.45, cos(ang * 16.0)) * rayBand * 0.78;
     float goldInlay = clamp((hubBossGold * 0.85 + ringCrestGold * 0.80 + rayCrestGold) * (0.68 + 0.32 * max(0.0, sunAlign)), 0.0, 1.0);
     gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.30, 1.04, 0.52), goldInlay * 0.62);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.16, 1.03, 0.82) + vec3(0.045, 0.034, 0.018), lowerSpokeDust * 0.42);
+    gl_FragColor.rgb += vec3(0.20, 0.14, 0.05) * urBevel;
     // Carved sunken rectangular upper-door relief panel (breaks plain slab above medallion at walking distance)
     float pMaskX = smoothstep(0.38, 0.34, abs(wx));
     float pMaskY = smoothstep(1.50, 1.54, wy) * smoothstep(2.16, 2.12, wy);
