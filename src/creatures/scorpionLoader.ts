@@ -445,10 +445,10 @@ export function makeScorpionChitin(
         // Dark-obsidian-amber base-to-tip chitin gradient + deeper oral-cavity depth + glassy black ocellus beads
         float chelCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
         float chelOral = (1.0 - isEyeMesh) * (1.0 - smoothstep(-0.02, 0.08, abs(vChelObjPos.x))) * (1.0 - smoothstep(0.02, 0.20, vChelObjPos.z));
-        vec3 chelDiffScale = mix(vec3(0.40, 0.24, 0.12), vec3(0.84, 0.56, 0.30), chelMid) * mix(1.0, mix(0.10, 0.03, chelCloseMask), chelBase) * mix(1.0, 0.30, chelOral * chelCloseMask);
+        vec3 chelDiffScale = mix(vec3(0.40, 0.24, 0.12), vec3(0.84, 0.56, 0.30), chelMid) * mix(1.0, mix(0.10, 0.03, chelCloseMask), chelBase) * mix(1.0, 0.18, chelOral * chelCloseMask);
         vec3 chelSpecScale = (mix(vec3(0.90, 0.76, 0.58), vec3(1.58, 1.32, 0.90), chelMid) + vec3(0.82, 0.68, 0.44) * chelTip) * mix(1.0, mix(0.08, 0.02, chelCloseMask), chelBase);
         if (chelCloseMask > 0.001) {
-          chelDiffScale *= mix(vec3(1.0), mix(vec3(0.66, 0.52, 0.38), vec3(0.76, 0.58, 0.40), chelMid), chelCloseMask);
+          chelDiffScale *= mix(vec3(1.0), mix(vec3(0.46, 0.28, 0.14), vec3(0.58, 0.38, 0.18), chelMid), chelCloseMask);
         }
         diffPart *= mix(chelDiffScale, vec3(mix(1.0, 0.06, chelCloseMask)), isEyeMesh);
         specPart *= mix(chelSpecScale, vec3(mix(1.0, 1.65, chelCloseMask)), isEyeMesh);` : '';
@@ -587,7 +587,7 @@ export function makeScorpionChitin(
         : tail
           ? 'scorpion-tail-ring-v6'
           : chelicera
-            ? 'scorpion-chelicera-v5'
+            ? 'scorpion-chelicera-v6'
             : 'scorpion-chitin-satin-v18';
   return material;
 }
