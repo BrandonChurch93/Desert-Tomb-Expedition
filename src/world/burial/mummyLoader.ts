@@ -665,22 +665,59 @@ function createMummyGarlandsAndNecklaces(
   beadGeo.scale(1.45, 0.92, 0.92);
   const lapisMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_lapis',
-    color: new THREE.Color(0x182858),
-    roughness: 0.30,
-    metalness: 0.08,
+    color: new THREE.Color(0x142046),
+    roughness: 0.54,
+    metalness: 0.06,
   });
+  lapisMat.customProgramCacheKey = () => 'burial.mummy.lapisBead.v1';
+  lapisMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBeadLocal;\nvarying vec3 vBeadWorld;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvBeadLocal = position;\nvBeadWorld = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBeadLocal;\nvarying vec3 vBeadWorld;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Weathered antique lapis lazuli mineral mottling, golden pyrite micro-flecks & recessed cord-hole end shadow (S11 / T111)
+        float _bdEnd = clamp( ( abs( vBeadLocal.x ) - 0.0028 ) * 300.0, 0.0, 1.0 );
+        float _bdMottle = 0.5 + 0.5 * sin( vBeadWorld.x * 420.0 + vBeadWorld.z * 370.0 ) * cos( vBeadWorld.y * 510.0 - vBeadWorld.x * 290.0 );
+        float _bdFleck = step( 0.92, fract( sin( dot( floor( vBeadWorld.xz * 780.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 ) );
+        diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.78 + 0.34 * _bdMottle ), vec3( 0.32, 0.27, 0.16 ), _bdFleck * 0.45 );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.11, 0.10, 0.09 ), 0.18 * ( 1.0 - _bdMottle ) );
+        diffuseColor.rgb *= ( 1.0 - 0.58 * _bdEnd );`,
+      );
+  };
   const turqMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_turquoise',
-    color: new THREE.Color(0x2e6063),
-    roughness: 0.35,
-    metalness: 0.06,
+    color: new THREE.Color(0x285152),
+    roughness: 0.52,
+    metalness: 0.05,
   });
   const goldBeadMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_gold',
-    color: new THREE.Color(0xb88c34),
-    roughness: 0.28,
-    metalness: 0.92,
+    color: new THREE.Color(0xa67c2c),
+    roughness: 0.36,
+    metalness: 0.88,
   });
+  goldBeadMat.customProgramCacheKey = () => 'burial.mummy.goldBead.v1';
+  goldBeadMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGBeadLocal;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGBeadLocal = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGBeadLocal;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Antique-gold spacer bead recessed cord-hole tarnish (S11 / T111)
+        float _gbEnd = clamp( ( abs( vGBeadLocal.x ) - 0.0028 ) * 300.0, 0.0, 1.0 );
+        diffuseColor.rgb *= ( 1.0 - 0.52 * _gbEnd );`,
+      );
+  };
   disposables.push(cordMat, beadGeo, lapisMat, turqMat, goldBeadMat);
 
   const lapisMatrices: THREE.Matrix4[] = [];
