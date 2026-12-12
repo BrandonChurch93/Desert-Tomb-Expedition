@@ -507,14 +507,13 @@ float frontRockFastSin(float x) {
   float macroCol = vRockMacro.x;
   float macroRough = vRockMacro.y;
   float bedY = vRockMacro.z;
-  float nBeds = frontRockNoise(vec2(rp.x * 0.31 + sideOff.x, bedY * 3.8 + sideOff.y));
-  // Subtle ~9 deg geological dip + horizontally elongated strata ledges & low-Z-frequency sandstone grain
-  // (eliminates grazing-angle vertical hatching/aliasing on near slot-canyon walls while preserving crisp horizontal strata)
+  float nBeds = frontRockNoise(vec2(rp.x * 1.15 + sideOff.x, bedY * 3.6 + sideOff.y));
+  // Subtle ~9 deg geological dip + natural ~2.5:1-3:1 sedimentary block proportions (fixes 10:1-12:1 Z-streaking in front.back without dFdx vertical hatching)
   vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + vRockMacro.w, rp.x * 0.156 * sideSign + bedY * 0.988);
-  float nLedge = frontRockNoise(vec2(rotLedge.x * 0.56 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.6) + sideOff * 0.7 + 4.2);
-  float nGrit = frontRockNoise(vec2(rp.x * 3.4 + nBeds * 2.1, bedY * 18.5 - nLedge * 1.8) + sideOff * 0.35 + 5.1);
+  float nLedge = frontRockNoise(vec2(rotLedge.x * 2.05 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.2) + sideOff * 0.7 + 4.2);
+  float nGrit = frontRockNoise(vec2(rp.x * 8.5 + nBeds * 2.1, bedY * 14.0 - nLedge * 1.8) + sideOff * 0.35 + 5.1);
 
-  float bedWave = frontRockFastSin(bedY * 2.15 + nBeds * 1.85) * 0.56 + frontRockFastSin(bedY * 5.35 - nBeds * 1.35 + wz * 0.24) * 0.44;
+  float bedWave = frontRockFastSin(bedY * 2.15 + nBeds * 1.85 + wz * 0.42) * 0.56 + frontRockFastSin(bedY * 5.35 - nBeds * 1.35 + wz * 0.85) * 0.44;
   float bedSeam = smoothstep(-0.32, -0.78, bedWave);
   float bedCrest = smoothstep(0.30, 0.76, bedWave);
   float shelfA = smoothstep(0.26, 0.60, nBeds);
