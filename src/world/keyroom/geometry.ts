@@ -630,12 +630,13 @@ export function buildKeyroomGeometry(
       const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.055;
       // Right-to-left sculptural chiaroscuro on vertical faces (deeply shadowed front-left umber, warm torchlit right face & front-right arris, S07)
       const rightGrad = Math.max(0, Math.min(1, (px + 0.39) / 0.78));
-      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.44 + Math.pow(rightGrad, 2.2) * 0.24);
-      const frontShade = (1 - topFace) * Math.pow(1 - rightGrad * 0.78, 1.15) * 0.56;
+      const upperRightCatch = Math.pow(rightGrad, 2.4) * Math.max(0, Math.min(1, (py - 0.35) / 0.62)) * 0.18;
+      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.48 + Math.pow(rightGrad, 2.2) * 0.26 + upperRightCatch);
+      const frontShade = (1 - topFace) * Math.pow(1 - rightGrad * 0.76, 1.15) * 0.62;
       // Dusty buff limestone top face: bright pale dusty sandstone framing the verdigris bronze key with a strong right-side torch catch (S07)
       const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.19) / 0.18));
-      const rightBias = 0.40 + 0.60 * rightGrad;
-      const topLift = topFace * (0.56 + rimBand * 0.30 * rightBias + Math.pow(rightGrad, 1.55) * 0.24);
+      const rightBias = 0.36 + 0.64 * rightGrad;
+      const topLift = topFace * (0.55 + rimBand * 0.34 * rightBias + Math.pow(rightGrad, 1.45) * 0.30);
       // Crisp contact AO directly beneath the resting bronze key + faint centuries-old verdigris-bronze mineral stain halo in the porous limestone top
       const keyDx = (px - 0.01) / 0.23;
       const keyDz = (pz - 0.005) / 0.072;
