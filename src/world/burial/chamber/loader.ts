@@ -316,10 +316,29 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 reflectedLight.indirectSpecular += vec3( 0.36, 0.23, 0.080 ) * material.specularColor * ( _sdDome * 0.94 + _sdBezel + _sdRays ) * _sdMask;
               }
             } else if ( vBurialWorldPos.y > -2.22 && abs( vBurialWorldPos.x ) < 0.82 && vBurialWorldPos.z < -108.75 && vBurialWorldPos.z > -111.75 ) {
-              // Subtle warm firelight catch on the closed sarcophagus lid's inlaid gold top plaque & channels (zero when unlit)
+              // Subtle warm firelight catch on the closed sarcophagus lid's inlaid gold top plaque, transverse bar & channels (T131; zero when unlit)
               float _lLit = step( 0.001, lightMapIntensity );
               float _lSouth = 0.55 + 0.45 * clamp( ( vBurialWorldPos.z + 111.65 ) * 0.36, 0.0, 1.0 );
               reflectedLight.indirectSpecular += vec3( 0.46, 0.29, 0.095 ) * material.specularColor * _lSouth * _lLit;
+              if ( vBurialWorldPos.y > -2.135 && abs( vBurialWorldPos.x ) < 0.50 && vBurialWorldPos.z > -110.78 && vBurialWorldPos.z < -109.20 ) {
+                // Chased antique-gold relief, recessed cartouche border frame & warm firelight sheen on the raised central lid plaque & transverse south bar (burial-back-rough, zero when unlit)
+                vec2 _cp = vBurialWorldPos.xz;
+                float _cHam1 = 0.5 + 0.5 * ( sin( _cp.x * 42.0 + sin( _cp.y * 37.0 ) * 1.3 ) * cos( _cp.y * 46.0 - sin( _cp.x * 33.0 ) * 1.1 ) );
+                float _cHam2 = 0.5 + 0.5 * ( sin( _cp.x * 118.0 - _cp.y * 94.0 ) * cos( _cp.y * 126.0 + _cp.x * 88.0 ) );
+                float _cChase = 0.68 + 0.32 * ( _cHam1 * 0.62 + _cHam2 * 0.38 );
+                // Recessed inner border frame & transverse inscription bands across the central cartouche tablet
+                float _cPlaque = step( abs( _cp.x ), 0.24 ) * step( -110.76, _cp.y ) * step( _cp.y, -109.82 );
+                float _cFrameX = max( 0.0, 1.0 - abs( abs( _cp.x ) - 0.145 ) * 42.0 );
+                float _cFrameZ = max( 0.0, 1.0 - abs( abs( _cp.y + 110.30 ) - 0.33 ) * 36.0 );
+                float _cBand = clamp( 1.0 - abs( fract( ( _cp.y + 110.62 ) * 7.5 ) - 0.5 ) * 10.0, 0.0, 1.0 ) * step( abs( _cp.x ), 0.135 ) * step( abs( _cp.y + 110.30 ), 0.30 );
+                float _cGroove = clamp( max( max( _cFrameX, _cFrameZ ), _cBand * 0.72 ) * _cPlaque, 0.0, 1.0 );
+                float _cRim = clamp( max( max( 0.0, 1.0 - abs( abs( _cp.x ) - 0.185 ) * 26.0 ), max( 0.0, 1.0 - abs( abs( _cp.y + 110.30 ) - 0.39 ) * 22.0 ) ) * _cPlaque, 0.0, 1.0 );
+                float _cBar = step( -109.56, _cp.y ) * step( _cp.y, -109.22 );
+                float _cBarBevel = max( 0.0, 1.0 - abs( _cp.y + 109.40 ) * 16.0 ) * _cBar;
+                float _cPatina = 1.0 - 0.62 * _cGroove;
+                reflectedLight.indirectDiffuse += vec3( 0.028, 0.014, 0.003 ) * _cChase * _cPatina * ( _cPlaque * ( 0.65 + 0.55 * _cRim ) + _cBar * ( 0.55 + 0.55 * _cBarBevel ) ) * _lLit;
+                reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.014 ) * material.specularColor * _cChase * _cPatina * ( _cPlaque * ( 0.45 + 0.80 * _cRim ) + _cBar * ( 0.40 + 0.75 * _cBarBevel ) ) * _lLit;
+              }
             }`
           : '';
         const brazierRimGlow = isBronze
