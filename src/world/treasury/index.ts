@@ -617,7 +617,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               float _pTone = 0.82 + 0.28 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
               float _wAge = 0.82 + 0.18 * abs(fract(vTExtra.w * 2.71 + _pIdx * 0.43) * 2.0 - 1.0);
               float _botAO = 0.72 + 0.28 * clamp(vTMasks.w * 11.0, 0.0, 1.0);
-              outgoingLight *= _pTone * _wAge * _botAO * vec3(1.02, 0.94, 0.83);
+              outgoingLight *= _pTone * _wAge * _botAO * vec3(0.84, 0.82, 0.80);
             }
             if (isNonMetal > 0.5) {
               vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
@@ -627,7 +627,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v53-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v7' : `treasury-depth-falloff-v54-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
