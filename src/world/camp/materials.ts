@@ -500,9 +500,10 @@ float campRockNoise(vec2 p) {
     normalScale: new THREE.Vector2(1.45, 1.45),
     roughness: 0.90,
     metalness: 0.0,
+    vertexColors: true,
     side: THREE.DoubleSide,
   });
-  tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_translucency_v4';
+  tentCanvas.customProgramCacheKey = () => 'camp_tent_canvas_translucency_v5';
   tentCanvas.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(

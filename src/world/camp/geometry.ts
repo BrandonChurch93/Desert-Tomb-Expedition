@@ -1463,6 +1463,7 @@ export function buildExpeditionTentGeometry(
   const rearGable = new THREE.PlaneGeometry(1, 1, 12, 10);
   const rgPos = rearGable.attributes.position as THREE.BufferAttribute;
   const rgUv = rearGable.attributes.uv as THREE.BufferAttribute;
+  const rgCol = new Float32Array(rgPos.count * 3);
   for (let i = 0; i < rgPos.count; i++) {
     const uH = rgPos.getX(i) + 0.5; // 0 = left eave, 0.5 = center rear pole, 1 = right eave
     const vV = rgPos.getY(i) + 0.5; // 0 = ground hem (-halfH), 1 = catenary-sagged roof gable seam
@@ -1482,7 +1483,22 @@ export function buildExpeditionTentGeometry(
     rgPos.setXYZ(i, x, y, windBillow + windCrease);
     // Continuous vertical stitched canvas UVs: u = vertical height (ground hem dust -> ridge), v = horizontal 4-panel seams
     rgUv.setXY(i, (y + halfH) / h, uH);
+    // Targeted rear-gable contact AO (center/corner poles, roof-eave overhang, wind-drifted sand hem) & taut bay fold contrast
+    const centerPoleAO = Math.exp(-Math.pow((uH - 0.5) / 0.055, 2)) * 0.24;
+    const cornerPoleAO =
+      (Math.exp(-Math.pow(uH / 0.055, 2)) + Math.exp(-Math.pow((1 - uH) / 0.055, 2))) * 0.18;
+    const eaveSeamAO = Math.pow(Math.max(0, (vV - 0.78) / 0.22), 1.6) * 0.22;
+    const hemDust = Math.pow(Math.max(0, 1 - vV / 0.22), 1.8);
+    const foldLift = halfSpan * vertPin * (0.045 + windCrease * 2.4);
+    const ao = Math.max(0.62, 1.0 - centerPoleAO - cornerPoleAO - eaveSeamAO);
+    const r = Math.min(1.06, ao * (1.0 - hemDust * 0.10) + foldLift);
+    const g = Math.min(1.05, ao * (1.0 - hemDust * 0.15) + foldLift * 0.92);
+    const b = Math.min(1.02, ao * (1.0 - hemDust * 0.22) + foldLift * 0.78);
+    rgCol[i * 3] = r;
+    rgCol[i * 3 + 1] = g;
+    rgCol[i * 3 + 2] = b;
   }
+  rearGable.setAttribute('color', new THREE.BufferAttribute(rgCol, 3));
   rearGable.rotateY(Math.PI);
   rearGable.computeVertexNormals();
   canvasParts.push({
