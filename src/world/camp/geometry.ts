@@ -277,15 +277,17 @@ export function buildDesertSandGeometry(
     tPos.setY(i, 0.002 + 0.009 * endFade + edgeRise + throatRipple * rippleAmp);
     // Match main sand slab world-space UV scale so wind ripples continue seamlessly
     tUv.setXY(i, (lx / sx) * 1.0 + 0.5, (lz / sz) * 1.0 + 0.5);
-    // Smooth canyon-throat umber shadow gradient + sun-raked ripple crest/trough micro-shading
-    const wallShadow = 1 - Math.pow(Math.abs(uNorm - 0.5) * 2, 1.8) * 0.26 * (1 - vNorm * 0.4);
-    const depthShade = 0.32 + 0.52 * smoothstep(0.16, 0.96, vNorm);
+    // Smooth canyon-throat umber shadow-pool gradient deepening the transition from sunlit sand into the shaded rock corridor + ripple micro-shading
+    const wallShadow = 1 - Math.pow(Math.abs(uNorm - 0.5) * 2, 1.6) * 0.34 * (1 - vNorm * 0.35);
+    const slotPool = 1.0 - smoothstep(0.86, 0.22, vNorm) * 0.42;
+    const depthShade = (0.24 + 0.64 * smoothstep(0.14, 0.96, vNorm)) * slotPool;
     const mottle = 0.94 + 0.06 * Math.sin(lx * 1.9 + lz * 1.3 + phaseA);
     const rippleShade = 1.0 + throatRipple * 0.065 * endFade * (0.4 + 0.6 * vNorm);
-    const s = depthShade * wallShadow * mottle * rippleShade;
-    tCol[i * 3] = Math.min(1, s * 0.96);
-    tCol[i * 3 + 1] = Math.min(1, s * 0.91);
-    tCol[i * 3 + 2] = Math.min(1, s * 0.88);
+    const s = Math.max(0.14, depthShade * wallShadow * mottle * rippleShade);
+    const coolSlot = smoothstep(0.82, 0.20, vNorm);
+    tCol[i * 3] = Math.min(1, s * (0.96 - coolSlot * 0.06));
+    tCol[i * 3 + 1] = Math.min(1, s * (0.91 - coolSlot * 0.08));
+    tCol[i * 3 + 2] = Math.min(1, s * (0.88 - coolSlot * 0.03));
   }
   throatPlane.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
   throatPlane.computeVertexNormals();
