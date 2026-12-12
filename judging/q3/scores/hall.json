@@ -1,23 +1,23 @@
 {
   "unit": "hall",
   "branch": "quality3/hall",
-  "commit": "54858084624d9b7678375cc824993840b5cc3fcd",
-  "rejudge_number": 155,
-  "judged_at_mt": "2026-12-12 05:10 AM MST",
-  "score": 9.0,
+  "commit": "636f6a88d936f3c01005b144073baffd9038d424",
+  "rejudge_number": 165,
+  "judged_at_mt": "2026-12-12 08:06 AM MST",
+  "score": 9.4,
   "verdict": "PASS",
-  "previous_score": 7.4,
-  "previous_commit": "4301757127cebe8b3b988dd84c45c07d9cb7fe1a",
+  "previous_score": 9.0,
+  "previous_commit": "54858084624d9b7678375cc824993840b5cc3fcd",
   "frametime_5leg_vs_242c116b": {
     "near-door": {
-      "legs_ms": { "A1": 1561.2, "B1": 1000.2, "A2": 1578.9, "B2": 969.0, "A3": 1571.8 },
-      "base_median_ms": 1571.8,
-      "base_mean_ms": 1570.63,
-      "base_spread_ms": 17.7,
-      "base_spread_pct": 1.13,
-      "new_mean_ms": 984.6,
-      "delta_pct": -37.36,
-      "delta_mean_pct": -37.31,
+      "legs_ms": { "A1": 1598.9, "B1": 976.3, "A2": 1561.2, "B2": 975.5, "A3": 1580.9 },
+      "base_median_ms": 1580.9,
+      "base_mean_ms": 1580.33,
+      "base_spread_ms": 37.7,
+      "base_spread_pct": 2.38,
+      "new_mean_ms": 975.9,
+      "delta_pct": -38.27,
+      "delta_mean_pct": -38.25,
       "drawCalls": 144,
       "triangles": 356313,
       "baseDrawCalls": 142,
@@ -26,14 +26,15 @@
   },
   "full_suite": "108/108 files, 728/728 tests PASS",
   "lowest_resources": {
-    "root_free_mb": 1383,
-    "shm_free_mb": 839,
-    "mem_available_mb": 4016
+    "root_free_mb": 1381,
+    "shm_free_mb": 833,
+    "mem_available_mb": 3998
   },
-  "sheet": "judging/q3/sheets/hall-54858084-sheet.jpg",
+  "fires_out_sand_edge_finding": "In both fires-out views (near-door and gallery-fwd), the trial 18 sand lip reads as a hard step of tone where it uncovers darker baked outer paving beside the lighter sand (a dark strip left of the south doorway and a dark scalloped border along the aisle in gallery-fwd), not as a mesh or texture seam, and it reads cleanly in all fires-lit views.",
+  "sheet": "judging/q3/sheets/hall-636f6a88-sheet.jpg",
   "top_three_gaps": [
-    "In 03-near-door-rough, the baked torchlight pool and pier contact shade around the Key Room doorway look much richer, while the doorway opening itself is still framed by flat painted blue-plaster jambs and lintel flush with the mural; adding subtle recessed stone architrave bevels / carved limestone trim and deeper aged plaster crack variation across the blue wall will make the south portal feel as solid as the colonnade.",
-    "In 01-gallery-test-rough, 02-gallery-look-rough, and 04-gallery-back-rough, the dark recessed flagstone joints and per-slab tones are a huge leap, while the wind-blown sand drifts meeting the stone floor and plinth bases still transition softly; crisper drifted sand ridges banked against the plinth corners and subtle golden sand settling into the mortar joints near the drift edge will tie floor and sand together seamlessly.",
-    "In 01-gallery-test-rough and 02-gallery-look-rough, removing the pale slivers between the lotus capitals cleaned up the ceiling line dramatically, while the dark aisle soffit beams flanking the starry blue coffer still read quite dark and flat; subtle warm upward torchlight bounce and faint carved beam-coffer detail along those side soffits will give the upper hall more architectural depth."
+    "In 03-near-door-rough, the Key Room doorway opening is still framed by flat painted blue-plaster jambs and lintel flush with the mural; adding subtle recessed stone architrave bevels / carved limestone trim and deeper aged plaster crack variation across the blue wall will make the south portal feel as solid as the colonnade.",
+    "In fires-out views (near-door and gallery-fwd), the trial 18 scalloped sand lip uncovers darker baked outer paving beside the lighter sand, creating a noticeable hard step of tone along the drift margin (and a dark strip along the foot of the south wall left of the doorway); lifting or softening the floor lightmap darkness right beneath the thin sand margin will let the crisp lip read naturally in both lit and fires-out states.",
+    "In 01-gallery-test-rough, 02-gallery-look-rough, and 04-gallery-back-rough, trial 17's warm baked torchlight bounce on the aisle soffit beams is a strong improvement, while the illuminated beam undersides still read fairly smooth; subtle carved coffer/timber grain relief and darker beam-to-wall corner contact shade will give the upper hall more architectural richness."
   ]
 }
