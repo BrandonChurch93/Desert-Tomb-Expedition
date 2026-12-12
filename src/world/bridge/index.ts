@@ -539,12 +539,23 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float ledgeDust = 0.0;
                         float brazierSoot = 0.0;
                         float gutterSoot = 0.0;
+                        float corniceStreak = 0.0;
                         if (sideWallMask > 0.001) {
                           vec2 bFrac = vec2(fract(colCoord), fract(wallCoord.y * 2.15));
                           float edgeDist = min(min(bFrac.x, 1.0 - bFrac.x), min(bFrac.y, 1.0 - bFrac.y));
                           edgeWear = (1.0 - smoothstep(0.02, 0.17, edgeDist)) * smoothstep(0.28, 0.74, fineDust) * sideWallMask;
                           pitWear = smoothstep(0.56, 0.86, fineDust * 0.62 + macroPatch * 0.38) * sideWallMask;
                           ledgeDust = (1.0 - smoothstep(0.0, 0.09, bFrac.y)) * sideWallMask * (0.4 + 0.6 * macroPatch);
+                          // Subtle vertical soot & age streaking descending from upper ceiling cornice across far side-wall ashlar courses
+                          float streakH = smoothstep(-2.45, 0.85, vBridgeWorldPos.y);
+                          if (streakH > 0.001) {
+                            float sBroad = bkNoise2(vec2(vBridgeWorldPos.z * 1.95 + 1.7, vBridgeWorldPos.y * 0.16));
+                            float sFine = bkNoise2(vec2(vBridgeWorldPos.z * 5.60 + 4.3, vBridgeWorldPos.y * 0.34));
+                            float sDrip = smoothstep(0.30, 0.78, sBroad * 0.64 + sFine * 0.36);
+                            float jointDrip = 0.75 + 0.50 * (1.0 - smoothstep(0.0, 0.30, 1.0 - bFrac.y));
+                            float farWallBoost = 0.64 + 0.36 * (1.0 - smoothstep(-64.5, -56.5, vBridgeWorldPos.z));
+                            corniceStreak = clamp(sideWallMask * streakH * sDrip * jointDrip * farWallBoost, 0.0, 1.0);
+                          }
                           float plumeHalfW = 0.78 + max(0.0, vBridgeWorldPos.y + 0.4) * 0.30;
                           float plumeDz = (vBridgeWorldPos.z + 63.95) / plumeHalfW;
                           float brazierY = smoothstep(-0.35, 0.85, vBridgeWorldPos.y) * (1.0 - smoothstep(1.8, 4.0, vBridgeWorldPos.y));
@@ -596,6 +607,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vec3(0.98, 1.00, 1.04), dustDesat);
                         diffuseColor.rgb *= stoneTint * weather;
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.38, 0.34, 0.31), clamp(brazierSoot * 0.72 + gutterSoot * 0.42, 0.0, 0.78));
+                        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.30, 0.27, 0.25), corniceStreak * 0.58);
                         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.22, 0.19, 0.17), clamp(farBrazierSoot * 0.88, 0.0, 0.88));
                         // Tight wall-contact AO shadow behind the near-wall pulley bracket base flange (x ~ 2.72, y ~ -0.58, z ~ -55.6)
                         if (vBridgeWorldPos.x > 2.45 && vBridgeWorldPos.z > -56.15 && vBridgeWorldPos.z < -55.05 && vBridgeWorldPos.y > -1.15 && vBridgeWorldPos.y < 0.05) {
@@ -715,7 +727,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v19_chasm_cornice_graze';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v20_cornice_soot_streaks';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
