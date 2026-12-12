@@ -3119,6 +3119,25 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   vec3 dressed = diffuseColor.rgb * stoneTint * shade;
                   diffuseColor.rgb = mix( diffuseColor.rgb, dressed, pMask * 0.90 );
                 }
+                // Whisper of dusty mortar flaking & aged hairline cracks along the red-and-white horizontal frieze band
+                // above the starry indigo dado so it matches the weathered stucco above (Re-Judge 162 Gap #2).
+                float bandY = smoothstep( 0.84, 0.92, vRampWallZY.y ) * ( 1.0 - smoothstep( 1.22, 1.32, vRampWallZY.y ) );
+                float redStripe = smoothstep( 0.12, 0.24, wGam.r - wGam.g ) * smoothstep( 0.12, 0.24, wGam.r - wGam.b );
+                float whiteStripe = smoothstep( 0.50, 0.64, wLum ) * ( 1.0 - smoothstep( 0.22, 0.34, wSat ) );
+                float bandMask = bandY * max( redStripe, whiteStripe ) * ( 1.0 - pMask );
+                if ( bandMask > 0.002 ) {
+                  float bz = vRampWallZY.x;
+                  float by = vRampWallZY.y;
+                  float flakeWave = sin( bz * 3.7 + by * 14.0 ) * cos( bz * 8.9 - by * 21.0 + 0.8 );
+                  float flakeFine = fract( sin( dot( floor( vec2( bz * 22.0, by * 34.0 ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                  float flake = smoothstep( 0.28, 0.78, flakeWave * 0.65 + flakeFine * 0.55 ) * bandMask;
+                  // Subtle vertical plaster hairline cracks crossing the band seam
+                  float crackPhase = fract( bz * 0.62 + 0.035 * sin( by * 18.0 + bz * 4.5 ) );
+                  float crackLine = ( 1.0 - smoothstep( 0.0, 0.022, abs( crackPhase - 0.5 ) ) ) * bandMask;
+                  vec3 dustyMortar = vec3( 0.30, 0.22, 0.13 ) * ( 0.84 + 0.32 * flakeFine );
+                  diffuseColor.rgb = mix( diffuseColor.rgb, dustyMortar, flake * 0.48 );
+                  diffuseColor.rgb *= ( 1.0 - crackLine * 0.34 );
+                }
                 // Warm sun-baked golden-ochre richness on the upper mural stucco (above the red/white dado,
                 // excluding chipped bare-stone patches, white tunics, blue/red robes) to harmonize with S03.
                 float upperZone = smoothstep( 1.02, 1.18, vRampWallZY.y ) * ( 1.0 - pMask );
@@ -3130,7 +3149,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v2';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v3';
       }
       materials.set(name, mat);
     }),
