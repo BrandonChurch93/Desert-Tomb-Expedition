@@ -946,6 +946,25 @@ function applyWristCuffOcclusion(
             r *= 1.0 - totalAO * 0.68;
             g *= 1.0 - totalAO * 0.80;
             b *= 1.0 - totalAO * 0.88;
+
+            // Q3 Trial 100: subtle warm capillary fingertip blush on the pressurized outer curled distal pads
+            // & natural keratin lift on the right hand's dorsal fingernail plates (matching left hand, DS P1)
+            const tipBlush =
+              smooth01((wF3 + wT3 * 0.85 - 0.35) / 0.42) *
+              smooth01((0.35 - Math.abs(ny - 0.10)) / 0.35) *
+              (1.0 - totalAO * 0.72);
+            if (tipBlush > 0.005) {
+              r *= 1.0 + 0.16 * tipBlush;
+              g *= 1.0 + 0.03 * tipBlush;
+              b *= 1.0 - 0.06 * tipBlush;
+            }
+            const nailPlateR =
+              smooth01((wF3 - 0.44) / 0.36) * smooth01((ny - 0.36) / 0.34) * (1.0 - totalAO * 0.82);
+            if (nailPlateR > 0.005) {
+              r *= 1.0 + 0.18 * nailPlateR;
+              g *= 1.0 + 0.22 * nailPlateR;
+              b *= 1.0 + 0.24 * nailPlateR;
+            }
           }
 
           // Q3 Trial 38 (Re-Judge 122 Gap 3) + Trial 39 (knuckle-line highlight & inter-knuckle valley contrast):
