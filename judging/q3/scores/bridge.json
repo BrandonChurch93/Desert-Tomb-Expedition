@@ -1,37 +1,37 @@
 {
   "unit": "bridge",
   "branch": "quality3/bridge",
-  "commit": "59f80678bc9685738ebfbef19a44fd843d332ec7",
-  "rejudge_number": 150,
-  "judged_at_mt": "2026-12-12 03:56 AM MST",
+  "commit": "01c9f8ab6ac4e2e339cb9000709d20479ffb00b0",
+  "rejudge_number": 163,
+  "judged_at_mt": "2026-12-12 07:34 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "4469f5284a77f359129853dcf9715288c1f25c79",
+  "previous_commit": "59f80678bc9685738ebfbef19a44fd843d332ec7",
   "frametime_5leg_vs_242c116b": {
     "bridge.test": {
-      "legs_ms": { "A1": 2204.7, "B1": 2089.0, "A2": 2189.8, "B2": 2087.4, "A3": 2183.6 },
-      "base_median_ms": 2189.8,
-      "base_mean_ms": 2192.70,
-      "base_spread_ms": 21.1,
-      "base_spread_pct": 0.96,
-      "new_mean_ms": 2088.20,
-      "delta_pct": -4.64,
-      "delta_mean_pct": -4.77,
+      "legs_ms": { "A1": 2246.0, "B1": 2179.4, "A2": 2279.6, "B2": 2149.7, "A3": 2264.1 },
+      "base_median_ms": 2264.1,
+      "base_spread_ms": 33.6,
+      "base_spread_pct": 1.48,
+      "new_mean_ms": 2164.55,
+      "delta_pct": -4.40,
       "drawCalls": 206,
-      "triangles": 1172243
+      "triangles": 1171747,
+      "baseDrawCalls": 206,
+      "baseTriangles": 1166683
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (known still-fresh.test.mjs gallery.look exclusion: 300s timeout under concurrent worker load)",
+  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
   "lowest_resources": {
-    "root_free_mb": 1384,
-    "shm_free_mb": 842,
-    "mem_available_mb": 4025
+    "root_free_mb": 1382,
+    "shm_free_mb": 834,
+    "mem_available_mb": 4016
   },
-  "sheet": "judging/q3/sheets/bridge-59f80678-sheet.jpg",
+  "sheet": "judging/q3/sheets/bridge-01c9f8ab-sheet.jpg",
   "top_three_gaps": [
-    "In 03-bridge-back-rough, the hanging iron pull-chain on the left hangs just below the upper pulley wheel with a small visible air gap between the top link and the pulley groove; extending or seating the top link into the pulley sheave will make the rigging read mechanically complete.",
-    "In 01-bridge-ref-rough and 04-bridge-ref-film, the far side-wall ashlar courses directly behind the swinging outer blades are slightly uniform warm-ochre; a whisper of subtle vertical soot/age streaking beneath the upper ceiling cornice will add lived-in temple patina.",
-    "In 02-bridge-walk-rough, the nearest foreground left stone ledge corner beneath the oil gutter catches a crisp shadow line; adding a faint warm firelight bounce along the chamfered stone paving edge will tie the near ledge into the bridge deck."
+    "In 03-bridge-back-rough (foreground bottom), the dark forged-iron chain links and pendulum spine rivets read slightly uniform matte bronze under grazing light; faint hammered bevel glints and deeper crevice AO inside the link throats would sharpen close-up ironwork depth.",
+    "In 01-bridge-ref-rough and 04-bridge-ref-film (lower-right and lower-left chasm wall corners), the wispy cobwebs read very faint against the darkened retaining wall; a subtle touch of warm firelit silk sheen would let them catch the braziers gently.",
+    "In 02-bridge-walk-rough (far threshold slab between the two painted columns), the stone paving directly between the fire bowls reads slightly cool-tan compared to the warm blaze flanking it; a faint warm brazier bounce across the far threshold slab would unify the landing with the flames."
   ]
 }
