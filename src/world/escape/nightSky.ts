@@ -68,9 +68,9 @@ export const ESCAPE_NIGHT_SPEC = {
   facadeSpotIntensity: 11.5,
   facadeSpotPosition: [-2.2, 6.2, 10.5] as readonly [number, number, number],
   facadeSpotTarget: [0.0, 4.8, 1.0] as readonly [number, number, number],
-  campLampColorHex: 0xff9b38,
-  campLampIntensity: 26.0,
-  campLampDistance: 32.0,
+  campLampColorHex: 0xffa846,
+  campLampIntensity: 48.0,
+  campLampDistance: 42.0,
 } as const;
 
 function mulberry32(seed: number): () => number {
