@@ -605,12 +605,31 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const topRimHeat = smoothstep01((y - 0.250) / 0.030) * (0.62 + 0.38 * Math.max(0, ny));
         const rimCrownBlue = smoothstep01((y - 0.264) / 0.024) * (0.68 + 0.32 * Math.max(0, ny));
         const outerEdgeBurnish = smoothstep01((r - 0.0440) / 0.0038) * (0.55 + 0.45 * forgeMottle);
+        // Q3 Trial 107: wrought-iron hoop-edge firelight catchlights, proud rivet-head glints,
+        // & hoop-underside contact AO so the riveted iron cage reads with crisp 3D metalwork relief (DS T1)
+        const midCageBand = smoothstep01((y - 0.178) / 0.010) * smoothstep01((0.278 - y) / 0.012);
+        const hoopTopEdge =
+          midCageBand *
+          smoothstep01((r - 0.0418) / 0.0028) *
+          smoothstep01((ny - 0.08) / 0.34) *
+          (0.65 + 0.35 * forgeMottle);
+        const cageRivetGlint =
+          midCageBand *
+          smoothstep01((r - 0.0468) / 0.0024) *
+          (0.60 + 0.40 * Math.max(0, ny));
+        const hoopUnderAO =
+          midCageBand *
+          smoothstep01((r - 0.0412) / 0.0028) *
+          smoothstep01((-ny - 0.12) / 0.36);
         const underRimSoot =
           Math.exp(-Math.pow((y - 0.252) / 0.014, 2)) * (0.45 + 0.55 * smoothstep01((-ny - 0.04) / 0.45));
-        const strapShade = (0.78 + 0.26 * forgeMottle + 0.16 * outerEdgeBurnish) * (1.0 - 0.34 * underRimSoot);
-        const ir = strapShade * (1.0 - 0.14 * topRimHeat - 0.16 * rimCrownBlue);
-        const ig = strapShade * (1.0 - 0.05 * topRimHeat - 0.04 * rimCrownBlue);
-        const ib = strapShade * (1.0 + 0.22 * topRimHeat + 0.34 * rimCrownBlue);
+        const strapShade =
+          (0.78 + 0.26 * forgeMottle + 0.16 * outerEdgeBurnish + 0.52 * hoopTopEdge + 0.72 * cageRivetGlint) *
+          (1.0 - 0.34 * underRimSoot) *
+          (1.0 - 0.32 * hoopUnderAO);
+        const ir = strapShade * (1.0 - 0.14 * topRimHeat - 0.16 * rimCrownBlue + 0.16 * hoopTopEdge + 0.12 * cageRivetGlint);
+        const ig = strapShade * (1.0 - 0.05 * topRimHeat - 0.04 * rimCrownBlue + 0.06 * hoopTopEdge + 0.08 * cageRivetGlint);
+        const ib = strapShade * (1.0 + 0.22 * topRimHeat + 0.34 * rimCrownBlue - 0.08 * hoopTopEdge + 0.02 * cageRivetGlint);
         const w = headMask * cageMask;
         cr = cr * (1 - w) + ir * w;
         cg = cg * (1 - w) + ig * w;
