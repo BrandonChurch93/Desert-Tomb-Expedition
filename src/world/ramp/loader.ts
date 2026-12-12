@@ -3227,22 +3227,22 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   float vMortar = 1.0 - smoothstep( 0.016, 0.062, vDist );
                   float mortar = clamp( max( hMortar, vMortar * 0.85 ), 0.0, 1.0 );
 
-                  // Deterministic per-block warm sun-washed limestone-buff tone (matching S03's pale chalky plaster spalls)
+                  // Deterministic per-block warm sun-washed limestone-ivory tone (matching S03's pale chalky plaster spalls)
                   float bh = fract( sin( dot( vec2( rowId, colId ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
-                  float blockTone = 0.92 + 0.18 * bh;
-                  vec3 stoneTint = mix( vec3( 1.18, 1.04, 0.84 ), vec3( 1.04, 0.90, 0.72 ), bh );
+                  float blockTone = 0.94 + 0.16 * bh;
+                  vec3 stoneTint = mix( vec3( 1.44, 1.28, 1.04 ), vec3( 1.26, 1.12, 0.90 ), bh );
 
                   // Chipped plaster rim bevel: dark undercut at top spall lip, warm catch-light at bottom lip
                   float gx = dFdx( pMask );
                   float gy = dFdy( pMask );
-                  float edgeMag = clamp( length( vec2( gx, gy ) ) * 5.2, 0.0, 1.0 );
-                  float topUndercut = clamp( -gy * 5.5, 0.0, 1.0 );
-                  float botLip = clamp( gy * 4.2, 0.0, 1.0 );
+                  float edgeMag = clamp( length( vec2( gx, gy ) ) * 4.8, 0.0, 1.0 );
+                  float topUndercut = clamp( -gy * 5.2, 0.0, 1.0 );
+                  float botLip = clamp( gy * 4.5, 0.0, 1.0 );
 
                   // Soft vertical dust settling & weathered grain
-                  float dustGrad = mix( 0.84, 1.02, smoothstep( 1.0, 2.8, yW ) );
-                  float grain = 0.94 + 0.12 * fract( sin( dot( floor( vRampWallZY * 28.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-                  float shade = blockTone * dustGrad * grain * ( 1.0 - 0.32 * mortar - 0.34 * edgeMag - 0.18 * topUndercut + 0.12 * botLip );
+                  float dustGrad = mix( 0.88, 1.04, smoothstep( 1.0, 2.8, yW ) );
+                  float grain = 0.95 + 0.10 * fract( sin( dot( floor( vRampWallZY * 28.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                  float shade = blockTone * dustGrad * grain * ( 1.0 - 0.22 * mortar - 0.28 * edgeMag - 0.16 * topUndercut + 0.14 * botLip );
                   vec3 dressed = diffuseColor.rgb * stoneTint * shade;
                   diffuseColor.rgb = mix( diffuseColor.rgb, dressed, pMask * 0.90 );
                 }
