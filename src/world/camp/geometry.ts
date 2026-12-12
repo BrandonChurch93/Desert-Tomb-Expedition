@@ -245,6 +245,81 @@ export function buildDesertSandGeometry(
   throatPlane.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
   throatPlane.computeVertexNormals();
 
+  // Subtle expedition wheel-rut & boot-scuff trail leading from the camp basin through the mid-left sand corridor
+  // toward the canyon mouth (merged into sandParts; 0 extra draw calls, seamlessly feathered at all edges)
+  const trailW = 2.6;
+  const trailL = 19.6;
+  const trailCx = 12.1;
+  const trailCz = 38.6;
+  const trailYaw = Math.atan2(6.2 - 17.8, 30.8 - 46.2); // points toward canyon mouth
+  const trailCos = Math.cos(trailYaw);
+  const trailSin = Math.sin(trailYaw);
+  const trailSegX = tier === 'rough' ? 14 : 18;
+  const trailSegZ = tier === 'rough' ? 32 : 44;
+  const trailPlane = new THREE.PlaneGeometry(trailW, trailL, trailSegX, trailSegZ);
+  trailPlane.rotateX(-Math.PI / 2);
+  const trPos = trailPlane.attributes.position as THREE.BufferAttribute;
+  const trUv = trailPlane.attributes.uv as THREE.BufferAttribute;
+  const trCol = new Float32Array(trPos.count * 3);
+  for (let i = 0; i < trPos.count; i++) {
+    const lx = trPos.getX(i);
+    const lz = trPos.getZ(i);
+    const uNorm = (lx + trailW * 0.5) / trailW; // 0..1 across trail width
+    const vNorm = (lz + trailL * 0.5) / trailL; // 0..1 along trail length
+    // Gentle organic S-curve weave so the tracks read human/cart-driven, never ruler-straight
+    const curveShift = Math.sin(vNorm * Math.PI * 1.35 + 0.4) * 0.34;
+    const curvedLx = lx + curveShift;
+    const wx = trailCx + curvedLx * trailCos + lz * trailSin;
+    const wz = trailCz - curvedLx * trailSin + lz * trailCos;
+    const baseSandY = evalSandHeightOffset(wx, wz);
+
+    // Feather smoothly to zero at both ends and outer edges so trail merges invisibly into the sand basin
+    const edgeFade = smoothstep(0.0, 0.22, uNorm) * smoothstep(1.0, 0.78, uNorm);
+    const endFade = smoothstep(0.0, 0.14, vNorm) * smoothstep(1.0, 0.86, vNorm);
+    const mask = edgeFade * endFade;
+    // Wind-drift refill modulation so tracks naturally fade in and out under blowing sand
+    const driftFade = 0.58 + 0.42 * Math.sin(vNorm * Math.PI * 5.2 + phaseA * 0.7);
+
+    // Two parallel faint cart/wheel ruts (~0.92 m gauge) with soft raised sand rims
+    const dRutL = Math.abs(uNorm - 0.32);
+    const dRutR = Math.abs(uNorm - 0.68);
+    const rutTrough =
+      Math.exp(-Math.pow(dRutL / 0.055, 2)) + Math.exp(-Math.pow(dRutR / 0.055, 2));
+    const rutRim =
+      Math.exp(-Math.pow((dRutL - 0.075) / 0.045, 2)) +
+      Math.exp(-Math.pow((dRutR - 0.075) / 0.045, 2));
+
+    // Faint staggered boot-scuff depressions meandering between the two wheel ruts
+    const bootSide = Math.sin(vNorm * Math.PI * 22.0 + phaseB) > 0 ? 0.46 : 0.54;
+    const bootPulse = Math.max(0, Math.sin(vNorm * Math.PI * 22.0 + phaseB));
+    const bootScuff =
+      Math.exp(-Math.pow((uNorm - bootSide) / 0.048, 2)) * Math.pow(bootPulse, 2.2) * 0.65;
+
+    // Slight elevation envelope above base sand (feathered cleanly below at outer rim so edges are invisible)
+    const yLift =
+      -0.004 +
+      mask * 0.011 +
+      mask * driftFade * (rutRim * 0.009 - rutTrough * 0.010 - bootScuff * 0.005);
+    trPos.setXYZ(i, wx, baseSandY + yLift, wz);
+
+    // Exact inverse of PlaneGeometry(-PI/2 X) + rotY UV mapping so wind ripples align 100% seamlessly
+    const dlx = (wx - cx) * cosY - (wz - cz) * sinY;
+    const dlz = (wx - cx) * sinY + (wz - cz) * cosY;
+    trUv.setXY(i, dlx / sx + 0.5, 0.5 - dlz / sz);
+
+    // Subtle shadowed ochre-umber trough shading inside the wheel ruts & boot scuffs + slight sunlit rim lift
+    const troughShade = (rutTrough * 0.16 + bootScuff * 0.10) * mask * driftFade;
+    const rimLift = rutRim * 0.03 * mask * driftFade;
+    const rCol = Math.min(1, 1.0 - troughShade * 0.88 + rimLift);
+    const gCol = Math.min(1, 1.0 - troughShade * 1.04 + rimLift * 0.85);
+    const bCol = Math.min(1, 1.0 - troughShade * 1.18 + rimLift * 0.65);
+    trCol[i * 3] = rCol;
+    trCol[i * 3 + 1] = gCol;
+    trCol[i * 3 + 2] = bCol;
+  }
+  trailPlane.setAttribute('color', new THREE.BufferAttribute(trCol, 3));
+  trailPlane.computeVertexNormals();
+
   const sandParts: GeometryPart[] = [
     {
       geometry: plane,
@@ -258,6 +333,10 @@ export function buildDesertSandGeometry(
     {
       geometry: throatPlane,
       matrix: makeTransform(1.95, CAMP_BOUNDS.floorLevel, 24.75, 0, rotY, 0),
+    },
+    {
+      geometry: trailPlane,
+      matrix: makeTransform(0, CAMP_BOUNDS.floorLevel, 0),
     },
   ];
   // Small organic heaped desert sand skirts banked around each of the 6 angled tent pegs so the tent reads anchored
@@ -596,6 +675,60 @@ export function buildDesertSandGeometry(
       geometry: gritGeo,
       matrix: makeTransform(gx, embedY, gz, pitch, yaw, roll, rx, ry, rz),
     });
+  }
+
+  // Subtle wind-blown desert gravel & flat sandstone-chip patches along the mid-left sand basin corridor
+  // between the foreground ripples and the canyon mouth (camp-back-rough; merged into camp_desert_pebbles, 0 extra draw calls)
+  const corridorPatches: ReadonlyArray<readonly [number, number, number, number]> = [
+    [14.5, 43.4, 1.55, 16], // near-mid left wind-scoured patch beside trail
+    [10.9, 40.4, 1.75, 20], // mid-left sand basin gravel scatter
+    [8.2, 36.6, 1.55, 18],  // mid-far left approaching canyon mouth
+    [6.6, 33.0, 1.35, 14],  // canyon-mouth washout scree chips
+  ];
+  const corridorScale = tier === 'film' ? 1.35 : tier === 'preview' ? 1.15 : 1.0;
+  for (const [patchX, patchZ, patchR, baseCount] of corridorPatches) {
+    const count = Math.round(baseCount * corridorScale);
+    for (let i = 0; i < count; i++) {
+      const ang = pebbleStream.range(0, Math.PI * 2);
+      const dist = Math.pow(pebbleStream.range(0, 1), 0.72) * patchR;
+      const gx = patchX + Math.cos(ang) * dist * 1.25;
+      const gz = patchZ + Math.sin(ang) * dist * 0.85;
+
+      const rx = pebbleStream.range(0.024, 0.068);
+      const ry = pebbleStream.range(0.010, 0.024);
+      const rz = rx * pebbleStream.range(0.62, 1.28);
+      const yaw = pebbleStream.range(0, Math.PI * 2);
+      const pitch = pebbleStream.range(-0.16, 0.16);
+      const roll = pebbleStream.range(-0.16, 0.16);
+      const toneIdx = Math.floor(pebbleStream.range(0, chipPalette.length)) % chipPalette.length;
+      const [baseR, baseG, baseB] = chipPalette[toneIdx];
+      const shadeJitter = pebbleStream.range(0.84, 1.16);
+
+      const chipGeo = new THREE.OctahedronGeometry(1, 0);
+      const gPos = chipGeo.attributes.position as THREE.BufferAttribute;
+      const gColors = new Float32Array(gPos.count * 3);
+      for (let v = 0; v < gPos.count; v++) {
+        const vy = gPos.getY(v);
+        const sandBlend = smoothstep(0.22, -0.45, vy) * 0.62;
+        const topSun = smoothstep(0.15, 0.65, vy) * 0.05;
+        const cr = Math.min(1, baseR * shadeJitter + topSun);
+        const cg = Math.min(1, baseG * shadeJitter + topSun * 0.85);
+        const cb = Math.min(1, baseB * shadeJitter + topSun * 0.65);
+        gColors[v * 3] = cr * (1 - sandBlend) + 0.58 * sandBlend;
+        gColors[v * 3 + 1] = cg * (1 - sandBlend) + 0.40 * sandBlend;
+        gColors[v * 3 + 2] = cb * (1 - sandBlend) + 0.21 * sandBlend;
+      }
+      chipGeo.setAttribute('color', new THREE.BufferAttribute(gColors, 3));
+      chipGeo.computeVertexNormals();
+
+      const sandY = CAMP_BOUNDS.floorLevel + evalSandHeightOffset(gx, gz);
+      const embedY = sandY + 0.012 - ry * pebbleStream.range(0.15, 0.38);
+
+      pebbleParts.push({
+        geometry: chipGeo,
+        matrix: makeTransform(gx, embedY, gz, pitch, yaw, roll, rx, ry, rz),
+      });
+    }
   }
 
   const pebbles = mergeGeometryParts(pebbleParts);
