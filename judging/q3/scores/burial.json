@@ -1,34 +1,39 @@
 {
   "unit": "burial",
   "branch": "quality3/burial",
-  "commit": "cd49ea266f2a15ed7aa076236ea3b5e96a25e1cd",
-  "rejudge_number": 142,
-  "judged_at_mt": "2026-12-12 12:57 AM MST",
+  "commit": "d11fab7fa41dd3003a0c0b160c9c7c67cc201309",
+  "rejudge_number": 156,
+  "judged_at_mt": "2026-12-12 05:24 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "32ed921690a69f304601b96fa2a80b3e3e0ea6eb",
-  "previous_verdict": "FAIL (frame-time gate +3.31%)",
+  "previous_commit": "cd49ea266f2a15ed7aa076236ea3b5e96a25e1cd",
   "frametime_5leg_vs_242c116b": {
     "burial.walker": {
-      "legs_ms": { "A1": 1092.8, "B1": 1077.6, "A2": 1070.8, "B2": 1068.4, "A3": 1096.6 },
-      "base_median_ms": 1092.8,
-      "base_mean_ms": 1086.73,
-      "base_spread_ms": 25.8,
-      "base_spread_pct": 2.36,
-      "new_mean_ms": 1073.0,
-      "delta_pct": -1.81,
+      "legs_ms": { "A1": 1123.3, "B1": 1032.7, "A2": 1092.3, "B2": 1045.6, "A3": 1068.9 },
+      "base_median_ms": 1092.3,
+      "base_mean_ms": 1094.83,
+      "base_spread_ms": 54.4,
+      "base_spread_pct": 4.98,
+      "new_mean_ms": 1039.15,
+      "delta_pct": -4.87,
+      "delta_mean_pct": -5.09,
       "drawCalls": 63,
-      "triangles": 167898,
+      "triangles": 167974,
       "baseDrawCalls": 62,
       "baseTriangles": 206022
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS (npx vitest run --maxWorkers=2)",
-  "sheet": "judging/q3/sheets/burial-cd49ea26-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "lowest_resources": {
+    "root_free_mb": 1383,
+    "shm_free_mb": 834,
+    "mem_available_mb": 4010
+  },
+  "sheet": "judging/q3/sheets/burial-d11fab7f-sheet.jpg",
   "top_three_gaps": [
-    "Reverse-view foreground sarcophagus lid (03-burial-back-rough, lower half): the broad dark-granite top plane of the lid reads very smooth and dark matte gray; a whisper of warm reflected doorway/brazier graze and subtle granite grain on the lid lip will separate it cleanly from shadow.",
-    "South entrance doorway threshold (03-burial-back-rough, center): adding subtle warm firelight bounce onto the inner doorway reveal jambs will tie the antique gold south walls smoothly into the dark gallery threshold.",
-    "Close-up mask shroud interior (04-burial-mask-film, upper-left dark granite inner wall): the inner sarcophagus cavity wall beside the golden mask reads slightly uniform dark charcoal; a faint warm gold bounce from the mask cheek onto the adjacent carved granite interior would heighten depth."
+    "In 01-burial-walker-rough, the twin fire-trough rims and central flagstone aisle glow richly, while a touch of dark soot charring along the inner upper curb edges immediately flanking the flames would ground the firelight even more naturally.",
+    "In 02-burial-ref-rough, the dark silhouette of the freestanding bronze torch pole on the left side of the dais stands out starkly against the bright golden rear wall; a hairline warm firelight specular edge along its shaft would give it clearer cylindrical form.",
+    "In 04-burial-mask-film, the hammered antique gold neck gorget and chin AO look museum-grade, while a touch more fine linen-weave fiber texture and deeper fold shadow right where the burial shroud meets the lower edge of the beaded broad collar would further sharpen the close-up material contrast."
   ]
 }
