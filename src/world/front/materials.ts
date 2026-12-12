@@ -54,7 +54,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     vec2 fp = vec2(wx * 9.2, wz * 9.2);
     float nSlab = frontStoneNoise(fp);
     float nFine = frontStoneNoise(fp * 2.7 + vec2(4.1, 7.3));
-    float hairCrack = smoothstep(0.93, 0.992, abs(sin(wx * 11.5 + wz * 6.8 + nSlab * 3.1))) * 0.16;
+    float hairCrack = smoothstep(0.93, 0.992, abs(frontFastSin(wx * 11.5 + wz * 6.8 + nSlab * 3.1))) * 0.16;
     float chipPit = smoothstep(0.18, 0.03, nFine) * 0.18;
     // Raking-sun bevel lighting (upper-left sun: sunward -X/+Y/-Z bevels catch warm light; leeward +X/+Z darken)
     float bevelMask = smoothstep(0.95, 0.55, fn.y);
@@ -70,10 +70,10 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     // Authentic wind-blown desert sand ripples: bifurcating crests, asymmetric lee/windward profile, and wind-scoured smooth patches
     // Optimized to 2 trig calls/pixel (down from 7) while preserving exact organic aeolian wave character
     float nDrift = frontStoneNoise(vec2(wx * 0.85 + 3.1, wz * 0.62 - 1.7));
-    float warpA = (nDrift - 0.5) * 4.2 + sin(wx * 1.35 + wz * 0.65) * 1.25;
+    float warpA = (nDrift - 0.5) * 4.2 + frontFastSin(wx * 1.35 + wz * 0.65) * 1.25;
     float p1 = wz * 13.8 + wx * 2.35 + warpA;
     // Asymmetric aeolian ripple (sharper crest, broader trough via quadratic wave shaping)
-    float s1 = sin(p1);
+    float s1 = frontFastSin(p1);
     float rMain = s1 + 0.24 * (s1 * s1 - 0.5);
     // Secondary cross-wind ripple set (parabolic crest wave, zero trig) creates natural Y-forks and broken crests
     float p2 = wz * 2.93 - wx * 0.50 + nDrift * 0.67;
@@ -99,7 +99,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       stoneMod *= mix(0.34, 1.0, clamp((d2 - 0.32) * 0.92, 0.0, 1.0));
     }
   } else if (wz < 2.2) {
-    float grainA = sin(wx * 11.7 + wy * 9.3) * cos(wx * 17.3 - wy * 13.1);
+    float grainA = frontFastSin(wx * 11.7 + wy * 9.3) * frontFastSin(wx * 17.3 - wy * 13.1 + 1.5707963);
     stoneMod *= 1.0 + grainA * 0.055;
     float colDistX = abs(abs(wx) - 1.40);
     if (wz > 0.64 && wy < 2.55 && colDistX < 0.76) {
@@ -111,14 +111,14 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
       float nMicro = fract(nStone * 7.31 + fract(wx * 19.3 + wy * 23.7 + wz * 11.1) * 1.73);
-      float strataCrack = smoothstep(0.92, 0.995, abs(sin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.14;
+      float strataCrack = smoothstep(0.92, 0.995, abs(frontFastSin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.14;
       float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.22;
       float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.26;
       // Striped nemes headcloth lappets (flanking face & draping onto chest)
       float nemesMask = clamp((colDistX - 0.12) * 20.0, 0.0, 1.0) * clamp((0.38 - colDistX) * 14.2, 0.0, 1.0)
                       * clamp((wy - 1.16) * 12.5, 0.0, 1.0) * clamp((1.92 - wy) * 12.5, 0.0, 1.0)
                       * clamp((wz - 0.88) * 10.0, 0.0, 1.0);
-      float nemesStripe = clamp((sin(wy * 54.0 + colDistX * 10.0) + 0.15) * 1.66, 0.0, 1.0) * 0.34 * nemesMask;
+      float nemesStripe = clamp((frontFastSin(wy * 54.0 + colDistX * 10.0) + 0.15) * 1.66, 0.0, 1.0) * 0.34 * nemesMask;
       // Hero facial planes are pre-baked into colossi head vertex colors (zero fragment shader cost);
       // keep only the cheap faceMask box to soften chisel micro-pitting over the sculpted face.
       float faceMask = clamp((0.18 - colDistX) * 18.0, 0.0, 1.0) * clamp((wy - 1.44) * 16.6, 0.0, 1.0)
@@ -218,7 +218,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         // Rock-cut upper sandstone cliff face above the carved cavetto cornice (y >= 4.35):
         // Bold geological horizontal bedding shelves, sunlit ledge lips, weathered block fractures & cornice-base recess AO (matching SR2 02).
         float upperCliffMask = smoothstep(4.28, 4.48, wy);
-        float geoWarp = sin(wx * 1.15 + wy * 0.42) * 0.16 + cos(wx * 2.4 - wy * 0.65) * 0.06;
+        float geoWarp = frontFastSin(wx * 1.15 + wy * 0.42) * 0.16 + frontFastSin(wx * 2.4 - wy * 0.65 + 1.5707963) * 0.06;
         float bedCoord = wy * 1.32 + wx * 0.06 + geoWarp;
         float cBed = fract(bedCoord) - 0.5;
         float cLedgeDark = smoothstep(0.30, 0.475, abs(cBed)) * 0.46;
@@ -300,6 +300,10 @@ float frontStoneNoise(vec2 p) {
     mix(frontStoneHash(i + vec2(0.0, 1.0)), frontStoneHash(i + vec2(1.0, 1.0)), u.x),
     u.y
   );
+}
+float frontFastSin(float x) {
+  float t = fract(x * 0.15915494) * 2.0 - 1.0;
+  return -4.0 * t * (1.0 - abs(t));
 }`
       : '';
 
@@ -367,13 +371,26 @@ export function applyCanyonRockDetail(
         '#include <common>',
         `#include <common>
 varying vec3 vRockWorldPos;
-varying vec3 vRockWorldNormal;`,
+varying vec3 vRockWorldNormal;
+varying vec4 vRockMacro;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vRockWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
+vRockWorldNormal = normalize(mat3(modelMatrix) * normal);
+{
+  float rwx = vRockWorldPos.x;
+  float rwy = vRockWorldPos.y;
+  float rwz = vRockWorldPos.z;
+  float rSide = rwx >= 0.0 ? 1.0 : -1.0;
+  float vMacroCol = 0.5 + 0.5 * sin(rwz * 0.37 + rwy * 0.29 + rwx * 0.19);
+  float vMacroRough = 0.5 + 0.5 * sin(rwz * 0.61 - rwy * 0.43 + rSide * 1.35);
+  float vBedY = rwy + sin(rwy * 0.73 + rwz * 0.21 + rSide * 0.8) * 0.26
+              + sin(rwy * 1.61 - rwz * 0.14) * 0.11 + rwz * 0.032 * rSide;
+  float vLedgeWarp = sin(vBedY * 1.37 + rSide) * 0.48;
+  vRockMacro = vec4(vMacroCol, vMacroRough, vBedY, vLedgeWarp);
+}`,
       );
 
     const outerContrastGlsl = `  // Front-to-back 3-tier depth layering: sunlit far court cliff (z < 4.5) -> warm court-bounced mid canyon (4.5..9.5) -> deep stratified foreground silhouette (z > 9.5) + exit sunset bounce (z > 16.5)
@@ -409,6 +426,7 @@ vRockWorldNormal = normalize(mat3(modelMatrix) * normal);`,
         `#include <common>
 varying vec3 vRockWorldPos;
 varying vec3 vRockWorldNormal;
+varying vec4 vRockMacro;
 float frontRockHash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
@@ -423,6 +441,10 @@ float frontRockNoise(vec2 p) {
     mix(frontRockHash(i + vec2(0.0, 1.0)), frontRockHash(i + vec2(1.0, 1.0)), u.x),
     u.y
   );
+}
+float frontRockFastSin(float x) {
+  float t = fract(x * 0.15915494) * 2.0 - 1.0;
+  return -4.0 * t * (1.0 - abs(t));
 }`,
       )
       .replace(
@@ -433,24 +455,21 @@ float frontRockNoise(vec2 p) {
   float wz = vRockWorldPos.z;
   vec3 nrm = vRockWorldNormal;
 
-  // Seamless world-space wall coordinates (3 noise taps, rotated & side-offset domains to eliminate grid tiling & vertical streaks)
+  // Seamless world-space wall coordinates (macro sin folds hoisted to vertex shader via vRockMacro)
   float sideSign = wx >= 0.0 ? 1.0 : -1.0;
   vec2 sideOff = wx >= 0.0 ? vec2(17.3, 9.1) : vec2(0.0, 0.0);
   vec2 rp = vec2(wz + wx * 0.65, wy);
-  // Broad non-repeating geological colour & roughness patches along the canyon
-  float macroCol = 0.5 + 0.5 * sin(wz * 0.37 + wy * 0.29 + wx * 0.19);
-  float macroRough = 0.5 + 0.5 * sin(wz * 0.61 - wy * 0.43 + sideSign * 1.35);
-  // Irregularly spaced sedimentary bedding (non-periodic geological folds instead of fixed fract() stripes)
-  float bedY = wy + sin(wy * 0.73 + wz * 0.21 + sideSign * 0.8) * 0.26
-             + sin(wy * 1.61 - wz * 0.14) * 0.11 + wz * 0.032 * sideSign;
+  float macroCol = vRockMacro.x;
+  float macroRough = vRockMacro.y;
+  float bedY = vRockMacro.z;
   float nBeds = frontRockNoise(vec2(rp.x * 0.31 + sideOff.x, bedY * 3.8 + sideOff.y));
   // Subtle ~9 deg geological dip + domain-warped ledge noise & 37 deg rotated micro-grain eliminate axis-aligned grid artifacts at player height
-  vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + sin(bedY * 1.37 + sideSign) * 0.48, rp.x * 0.156 * sideSign + bedY * 0.988);
+  vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + vRockMacro.w, rp.x * 0.156 * sideSign + bedY * 0.988);
   float nLedge = frontRockNoise(vec2(rotLedge.x * 1.05 - nBeds * 0.72, (rotLedge.y + (nBeds - 0.5) * 0.45) * 5.2) + sideOff * 0.7 + 4.2);
   vec2 rotGrit = vec2(rp.x * 0.80 + bedY * 0.60, -rp.x * 0.60 + bedY * 0.80);
   float nGrit = frontRockNoise(rotGrit * 16.5 + vec2(nBeds * 2.3, -nLedge * 1.9) + 5.1);
 
-  float bedWave = sin(bedY * 2.15 + nBeds * 1.85) * 0.56 + sin(bedY * 5.35 - nBeds * 1.35 + wz * 0.24) * 0.44;
+  float bedWave = frontRockFastSin(bedY * 2.15 + nBeds * 1.85) * 0.56 + frontRockFastSin(bedY * 5.35 - nBeds * 1.35 + wz * 0.24) * 0.44;
   float bedSeam = smoothstep(-0.32, -0.78, bedWave);
   float bedCrest = smoothstep(0.30, 0.76, bedWave);
   float shelfA = smoothstep(0.26, 0.60, nBeds);
