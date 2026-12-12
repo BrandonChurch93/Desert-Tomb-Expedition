@@ -376,7 +376,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         shadow = Math.max(shadow, softShadowFactor(td, 0.26 + s * 0.07) * (0.76 - s * 0.06));
       }
 
-      // 2. Folding trestle map table: crisp tabletop shadow + 4 X-leg shadow lines + tight foot contact AO
+      // 2. Folding trestle map table: feathered tabletop shadow + soft X-leg shadow lines + grounded foot contact AO
       const tblTopD = sdOrientedBox2D(
         wx,
         wz,
@@ -386,7 +386,7 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         CAMP_MAP_TABLE.size[2] * 0.48,
         CAMP_MAP_TABLE.turnYDeg,
       );
-      shadow = Math.max(shadow, softShadowFactor(tblTopD, 0.11) * 0.78);
+      shadow = Math.max(shadow, softShadowFactor(tblTopD, 0.24) * 0.56);
       // Soft under-table ambient grounding pool beneath the frame
       const tblUnderD = sdOrientedBox2D(
         wx,
@@ -397,26 +397,26 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
         CAMP_MAP_TABLE.size[2] * 0.44,
         CAMP_MAP_TABLE.turnYDeg,
       );
-      shadow = Math.max(shadow, softShadowFactor(tblUnderD, 0.16) * 0.38);
+      shadow = Math.max(shadow, softShadowFactor(tblUnderD, 0.28) * 0.24);
       for (let l = 0; l < 4; l++) {
         const [fx, fz] = legFeet[l];
         const [tx, tz] = legTops[l];
-        // Tight foot-to-sand contact pocket + softer surrounding contact AO
-        const footTight = Math.hypot(wx - fx, wz - fz) - 0.062;
-        shadow = Math.max(shadow, softShadowFactor(footTight, 0.038) * 0.98);
-        const footD = Math.hypot(wx - fx, wz - fz) - 0.125;
-        shadow = Math.max(shadow, softShadowFactor(footD, 0.06) * 0.90);
-        // Leg cast shadow bar
-        const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.045;
-        shadow = Math.max(shadow, softShadowFactor(legD, 0.04) * 0.80);
+        // Grounded foot-to-sand contact pocket + softly feathered surrounding AO
+        const footTight = Math.hypot(wx - fx, wz - fz) - 0.055;
+        shadow = Math.max(shadow, softShadowFactor(footTight, 0.055) * 0.82);
+        const footD = Math.hypot(wx - fx, wz - fz) - 0.115;
+        shadow = Math.max(shadow, softShadowFactor(footD, 0.11) * 0.56);
+        // Leg cast shadow bar (softened penumbra)
+        const legD = sdSegment2D(wx, wz, fx, fz, tx, tz) - 0.04;
+        shadow = Math.max(shadow, softShadowFactor(legD, 0.085) * 0.54);
       }
       // Inner X-trestle scissor feet contact AO pockets + soft penumbra around banked sand collars
       for (let l = 0; l < 4; l++) {
         const [fx, fz] = innerLegFeet[l];
-        const innerTight = Math.hypot(wx - fx, wz - fz) - 0.065;
-        shadow = Math.max(shadow, softShadowFactor(innerTight, 0.042) * 0.94);
-        const innerSoft = Math.hypot(wx - fx, wz - fz) - 0.14;
-        shadow = Math.max(shadow, softShadowFactor(innerSoft, 0.085) * 0.62);
+        const innerTight = Math.hypot(wx - fx, wz - fz) - 0.058;
+        shadow = Math.max(shadow, softShadowFactor(innerTight, 0.058) * 0.78);
+        const innerSoft = Math.hypot(wx - fx, wz - fz) - 0.13;
+        shadow = Math.max(shadow, softShadowFactor(innerSoft, 0.13) * 0.44);
       }
       // Crossed trestle stretcher bar shadow
       const barD =
@@ -427,22 +427,22 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           (legFeet[0][1] + legFeet[1][1]) * 0.5 + shDirZ * 0.7,
           (legFeet[2][0] + legFeet[3][0]) * 0.5 + shDirX * 0.7,
           (legFeet[2][1] + legFeet[3][1]) * 0.5 + shDirZ * 0.7,
-        ) - 0.045;
-      shadow = Math.max(shadow, softShadowFactor(barD, 0.045) * 0.72);
+        ) - 0.04;
+      shadow = Math.max(shadow, softShadowFactor(barD, 0.09) * 0.48);
 
-      // 3. Foreground open crate: tight perimeter grounding crease + directional shadow to lower-left
+      // 3. Foreground open crate: grounded perimeter contact crease + feathered directional shadow to lower-left
       const openD0 = sdOrientedBox2D(
         wx,
         wz,
         CAMP_OPEN_CRATE.centre[0],
         CAMP_OPEN_CRATE.centre[2],
-        CAMP_OPEN_CRATE.size[0] * 0.515,
-        CAMP_OPEN_CRATE.size[2] * 0.515,
+        CAMP_OPEN_CRATE.size[0] * 0.51,
+        CAMP_OPEN_CRATE.size[2] * 0.51,
         CAMP_OPEN_CRATE.turnYDeg,
       );
-      shadow = Math.max(shadow, softShadowFactor(openD0, 0.036) * 0.95);
-      shadow = Math.max(shadow, softShadowFactor(openD0 - 0.02, 0.085) * 0.86);
-      shadow = Math.max(shadow, softShadowFactor(openD0 - 0.08, 0.16) * 0.50);
+      shadow = Math.max(shadow, softShadowFactor(openD0, 0.055) * 0.78);
+      shadow = Math.max(shadow, softShadowFactor(openD0 - 0.01, 0.14) * 0.54);
+      shadow = Math.max(shadow, softShadowFactor(openD0 - 0.05, 0.24) * 0.30);
       for (let s = 1; s <= 2; s++) {
         const dist = s * 0.44;
         const od = sdOrientedBox2D(
@@ -450,27 +450,27 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
           wz,
           CAMP_OPEN_CRATE.centre[0] + shDirX * dist,
           CAMP_OPEN_CRATE.centre[2] + shDirZ * dist,
-          CAMP_OPEN_CRATE.size[0] * 0.5,
-          CAMP_OPEN_CRATE.size[2] * 0.5,
+          CAMP_OPEN_CRATE.size[0] * 0.49,
+          CAMP_OPEN_CRATE.size[2] * 0.49,
           CAMP_OPEN_CRATE.turnYDeg,
         );
-        shadow = Math.max(shadow, softShadowFactor(od, 0.085 + s * 0.03) * (0.84 - s * 0.08));
+        shadow = Math.max(shadow, softShadowFactor(od, 0.16 + s * 0.07) * (0.56 - s * 0.10));
       }
 
-      // 4. All 3 closed crate placements: crisp base edge grounding + directional cast shadow
+      // 4. All 3 closed crate placements: grounded base edge + feathered directional cast shadow
       for (const crate of CAMP_CLOSED_CRATES) {
         const cd0 = sdOrientedBox2D(
           wx,
           wz,
           crate.centre[0],
           crate.centre[2],
-          crate.size[0] * 0.515,
-          crate.size[2] * 0.515,
+          crate.size[0] * 0.51,
+          crate.size[2] * 0.51,
           crate.turnYDeg,
         );
-        shadow = Math.max(shadow, softShadowFactor(cd0, 0.042) * 0.94);
-        shadow = Math.max(shadow, softShadowFactor(cd0 - 0.02, 0.11) * 0.84);
-        shadow = Math.max(shadow, softShadowFactor(cd0 - 0.08, 0.17) * 0.48);
+        shadow = Math.max(shadow, softShadowFactor(cd0, 0.06) * 0.76);
+        shadow = Math.max(shadow, softShadowFactor(cd0 - 0.01, 0.16) * 0.52);
+        shadow = Math.max(shadow, softShadowFactor(cd0 - 0.05, 0.26) * 0.28);
         const castLen = crate.size[1] * 1.5;
         for (let s = 1; s <= 2; s++) {
           const dist = (s / 2) * castLen;
@@ -479,11 +479,11 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
             wz,
             crate.centre[0] + shDirX * dist,
             crate.centre[2] + shDirZ * dist,
-            crate.size[0] * 0.48,
-            crate.size[2] * 0.48,
+            crate.size[0] * 0.47,
+            crate.size[2] * 0.47,
             crate.turnYDeg,
           );
-          shadow = Math.max(shadow, softShadowFactor(cds, 0.13 + s * 0.04) * (0.76 - s * 0.07));
+          shadow = Math.max(shadow, softShadowFactor(cds, 0.18 + s * 0.07) * (0.52 - s * 0.09));
         }
       }
 
@@ -673,13 +673,13 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
       const edgeU = Math.min(u, 1 - u);
       const edgeV = Math.min(v, 1 - v);
       const edgeFade = Math.min(1, Math.min(edgeU, edgeV) / 0.08);
-      const s = Math.max(0, Math.min(0.88, shadow * edgeFade));
+      const s = Math.max(0, Math.min(0.82, shadow * edgeFade));
 
       const idx = (py * size + px) * 4;
-      // MultiplyBlending target: white (255,255,255) outside shadow -> crisp warm dark-umber tint inside shadow
-      rgba[idx] = clampByte(255 * (1 - s * 0.77));
-      rgba[idx + 1] = clampByte(255 * (1 - s * 0.84));
-      rgba[idx + 2] = clampByte(255 * (1 - s * 0.89));
+      // MultiplyBlending target: white (255,255,255) outside shadow -> lifted warm-umber desert shadow (never dark stains)
+      rgba[idx] = clampByte(255 * (1 - s * 0.64));
+      rgba[idx + 1] = clampByte(255 * (1 - s * 0.72));
+      rgba[idx + 2] = clampByte(255 * (1 - s * 0.79));
       rgba[idx + 3] = 255;
     }
   }
