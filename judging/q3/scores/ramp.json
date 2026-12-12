@@ -1,30 +1,37 @@
 {
   "unit": "ramp",
   "branch": "quality3/ramp",
-  "commit": "06757bd0e178306d615cf5371d6afeeaa1c0007f",
-  "rejudge_number": 139,
-  "judged_at_mt": "2026-12-12 12:04 AM MST",
+  "commit": "60750421cdb6a8ad4fe3869d4fd3aa278240c64f",
+  "rejudge_number": 149,
+  "judged_at_mt": "2026-12-12 03:39 AM MST",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "b1deb46007d7da1babdd51a6df5ee1af47788759",
+  "previous_commit": "06757bd0e178306d615cf5371d6afeeaa1c0007f",
   "frametime_5leg_vs_242c116b": {
     "ramp.test": {
-      "legs_ms": { "A1": 552.9, "B1": 522.2, "A2": 555.5, "B2": 547.2, "A3": 548.4 },
-      "base_median_ms": 552.9,
-      "base_spread_ms": 7.1,
-      "base_spread_pct": 1.28,
-      "new_median_ms": 534.7,
-      "delta_pct": -3.29,
+      "legs_ms": { "A1": 570.3, "B1": 526.5, "A2": 553.0, "B2": 542.4, "A3": 550.6 },
+      "base_median_ms": 553.0,
+      "base_mean_ms": 557.97,
+      "base_spread_ms": 19.7,
+      "base_spread_pct": 3.56,
+      "new_mean_ms": 534.45,
+      "delta_pct": -3.35,
+      "delta_mean_pct": -4.21,
       "drawCalls": 139,
-      "triangles": 181932
+      "triangles": 182004
     }
   },
-  "full_suite": "103/104 files, 686/687 tests PASS (known 1-px still-fresh.test.mjs flake on gallery.look excluded)",
-  "sheet": "judging/q3/sheets/ramp-06757bd0-sheet.jpg",
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "lowest_resources": {
+    "root_free_mb": 1384,
+    "shm_free_mb": 843,
+    "mem_available_mb": 4017
+  },
+  "sheet": "judging/q3/sheets/ramp-60750421-sheet.jpg",
   "top_three_gaps": [
-    "In 01-ramp-ref-rough and 04-ramp-ref-film, adding a hairline beveled recess shadow right around the outer perimeter seam of the sunbeam-lit floor pressure-plate slab will make the trigger stone look even more physically inset into the carved flagstones.",
-    "In 02-ramp-fwd-rough, a whisper of warm upward firelight bounce on the underside edges of the far transverse ceiling beams will deepen the overhead perspective toward the far doorway.",
-    "In 03-ramp-back-rough, a faint soft atmospheric bloom around the inner top lintel corner where the bright exterior desert sunlight enters will tie the sunlit doorway surround even more naturally to the desert horizon."
+    "In 03-ramp-back-rough, the foreground right iron wall-torch bracket reads very dark in silhouette against the bright ochre wall; catching a hairline warm copper-iron rim specular along its top collar ring will separate it from the painted mural.",
+    "In 01-ramp-ref-rough and 04-ramp-ref-film, the sunlit tripod brazier legs cast a crisp shadow, while a subtle warm ember glow reflected on the inner bowl rim will enrich the firelight transition from flame to clay.",
+    "In 02-ramp-fwd-rough, the far dark doorway opening into the Hall of Pillars has a crisp rectangular lintel edge; a whisper of cool interior dust-haze gradient just past the threshold will deepen the transition into the next chamber."
   ]
 }
