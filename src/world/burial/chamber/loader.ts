@@ -755,23 +755,28 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _stOff = mix( 0.19, 0.58, _stStep2 );
               float _stCell = ( vBurialWorldPos.x + _stOff ) / 0.78;
               float _stJf = fract( _stCell );
-              float _stJoint = clamp( 1.0 - min( _stJf, 1.0 - _stJf ) * 30.0, 0.0, 1.0 );
-              float _stBlockTone = 0.06 * sin( floor( _stCell ) * 4.73 + _stStep2 * 2.1 );
-              _bAo = min( _bAo, clamp( 1.0 - ( 0.46 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.48 * _rFloorCrease * _rFloorCrease + 0.52 * _rTreadCrease * _rTreadCrease + 0.34 * ( _rUnder1 + _rUnder2 ) + 0.36 * _stJoint + _stBlockTone ), 0.32, 1.0 ) );
+              float _stJoint = clamp( 1.0 - min( _stJf, 1.0 - _stJf ) * 24.0, 0.0, 1.0 );
+              float _stBlockTone = 0.11 * sin( floor( _stCell ) * 4.73 + _stStep2 * 2.1 );
+              // Weathered sandstone mineral mottling & chiseled face erosion across both dais risers and treads (S10 / T117)
+              vec2 _stWp = vec2( vBurialWorldPos.x * 2.1 + vBurialWorldPos.z * 1.3, vBurialWorldPos.y * 5.8 - vBurialWorldPos.x * 0.9 );
+              float _stM1 = 0.5 + 0.5 * ( sin( _stWp.x * 1.9 + sin( _stWp.y * 1.7 ) * 1.4 ) * cos( _stWp.y * 2.2 - sin( _stWp.x * 1.5 ) * 1.3 ) );
+              float _stM2 = 0.5 + 0.5 * ( sin( _stWp.x * 7.3 - _stWp.y * 6.1 ) * cos( _stWp.y * 7.8 + _stWp.x * 5.4 ) );
+              float _stWeath = 0.24 * ( 1.0 - ( _stM1 * 0.60 + _stM2 * 0.40 ) );
+              _bAo = min( _bAo, clamp( 1.0 - ( 0.48 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.50 * _rFloorCrease * _rFloorCrease + 0.54 * _rTreadCrease * _rTreadCrease + 0.50 * ( _rUnder1 + _rUnder2 ) + 0.50 * _stJoint + _stBlockTone + _stWeath ), 0.22, 1.0 ) );
               float _stLit = step( 0.001, lightMapIntensity );
               float _st1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 12.0 );
               float _st2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.00 ) * 12.0 );
-              float _stTrough = 0.38 + 0.62 * max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.812 ) * 1.15 );
-              // Faint warm ember reflection along the lower vertical faces of both dais risers & worn lower step tread immediately behind the twin oil troughs (Re-Judge 170 Gap #1 / T105 / T110; zero when unlit)
+              float _stTrough = 0.30 + 0.70 * max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.812 ) * 1.35 );
+              // Warm ember reflection concentrated along the lower vertical faces & worn tread immediately behind the twin oil troughs (T105 / T110 / T117; zero when unlit)
               float _rFace1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.0 ) * clamp( ( -3.27 - vBurialWorldPos.y ) * 5.2, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.50 ) * 14.0, 0.0, 1.0 );
               float _rFace2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.0 ) * clamp( ( -3.02 - vBurialWorldPos.y ) * 5.2, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.26 ) * 14.0, 0.0, 1.0 );
               float _rTreadSheen = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 20.0 ) * clamp( ( vBurialWorldPos.z + 107.92 ) * 3.0, 0.0, 1.0 ) * step( vBurialWorldPos.z, -107.50 );
-              float _rTroughGlow = 0.28 + 0.72 * exp( -pow( ( abs( vBurialWorldPos.x ) - 0.812 ) / 0.56, 2.0 ) );
-              float _rJointMask = 1.0 - 0.55 * _stJoint;
-              reflectedLight.indirectDiffuse += ( vec3( 0.195, 0.095, 0.022 ) * ( _st1 + _st2 * 0.85 ) * _stTrough
-                + vec3( 0.175, 0.068, 0.014 ) * ( _rFace1 + _rFace2 * 0.72 ) * _rTroughGlow
-                + vec3( 0.115, 0.052, 0.012 ) * _rTreadSheen * _rTroughGlow ) * _rJointMask * _stLit;
-              reflectedLight.indirectSpecular += vec3( 0.042, 0.018, 0.005 ) * ( _rFace1 + _rFace2 * 0.65 + _rTreadSheen * 0.85 ) * _rTroughGlow * _rJointMask * _stLit;
+              float _rTroughGlow = 0.18 + 0.82 * exp( -pow( ( abs( vBurialWorldPos.x ) - 0.812 ) / 0.42, 2.0 ) );
+              float _rJointMask = ( 1.0 - 0.65 * _stJoint ) * ( 0.72 + 0.28 * _stM1 );
+              reflectedLight.indirectDiffuse += ( vec3( 0.165, 0.078, 0.018 ) * ( _st1 + _st2 * 0.82 ) * _stTrough
+                + vec3( 0.165, 0.062, 0.012 ) * ( _rFace1 + _rFace2 * 0.70 ) * _rTroughGlow
+                + vec3( 0.095, 0.042, 0.010 ) * _rTreadSheen * _rTroughGlow ) * _rJointMask * _stLit;
+              reflectedLight.indirectSpecular += vec3( 0.038, 0.016, 0.004 ) * ( _rFace1 + _rFace2 * 0.62 + _rTreadSheen * 0.80 ) * _rTroughGlow * _rJointMask * _stLit;
             }
             reflectedLight.directDiffuse *= _bAo;
             reflectedLight.indirectDiffuse *= _bAo;
