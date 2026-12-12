@@ -369,13 +369,35 @@ varying vec3 vBronzeWorldNormal;`,
 
   const sandVentTrickle = new THREE.MeshStandardMaterial({
     name: 'burial_sand_vent_trickle',
-    color: 0xc9a675,
-    roughness: 0.94,
+    color: 0xd4b584,
+    roughness: 0.96,
     metalness: 0.0,
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.22,
     depthWrite: false,
   });
+  // Soften hard cone silhouettes into delicate backlit falling-sand veils with feathered edges, top/bottom fade, and fine vertical grain (T114)
+  sandVentTrickle.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSandWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvSandWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSandWorldPos;')
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        float _sFacing = clamp( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 0.0, 1.0 );
+        float _sEdge = _sFacing * sqrt( _sFacing );
+        float _sTop = smoothstep( -0.52, -1.05, vSandWorldPos.y );
+        float _sBot = smoothstep( -3.32, -2.55, vSandWorldPos.y );
+        float _sStreak = 0.45 + 0.55 * abs( fract( vSandWorldPos.z * 38.0 + vSandWorldPos.y * 1.8 ) * 2.0 - 1.0 );
+        float _sGrain = 0.55 + 0.45 * abs( fract( vSandWorldPos.y * 26.0 - vSandWorldPos.z * 19.0 ) * 2.0 - 1.0 );
+        gl_FragColor.a *= _sEdge * _sTop * _sBot * _sStreak * _sGrain;`,
+      );
+  };
 
   const cobweb = new THREE.MeshStandardMaterial({
     name: 'burial_cobweb',
