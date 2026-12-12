@@ -1946,26 +1946,26 @@ function createRampDepthHaze(): {
             aisleRecess * 1.15,
         ),
       );
-      // Cool smoky dust-haze gradient beneath the upper doorway lintel fading into muted dusty warm-taupe at floor level
+      // Deep warm umber-charcoal dust-haze gradient beneath the upper doorway lintel fading into muted dusty warm-taupe at floor level (S03)
       const upperHaze = Math.max(0, Math.min(1, (v - 0.36) / 0.42)) * (1.0 - Math.abs(dx) * 0.35);
-      const r = 28 + 86 * veilTone + 28 * upperHaze;
-      const g = 26 + 70 * veilTone + 34 * upperHaze;
-      const b = 28 + 52 * veilTone + 44 * upperHaze;
-      // Translucent central-aisle breathing so the Hall of Pillars recedes smoothly beyond the carved doorway threshold
+      const r = 22 + 78 * veilTone + 16 * upperHaze;
+      const g = 18 + 60 * veilTone + 14 * upperHaze;
+      const b = 15 + 42 * veilTone + 14 * upperHaze;
+      // Rich atmospheric tomb-depth veil so the Hall of Pillars recedes smoothly beyond the carved doorway threshold without bright specks
       const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.30, 2)) * (1.0 - Math.abs(dx) * 0.48);
       const alpha =
         horiz *
         Math.max(
-          0.32,
+          0.48,
           Math.min(
-            0.86,
-            0.52 +
-              0.24 * floorMist +
-              0.12 * dustCloud +
-              0.24 * upperDark +
-              0.16 * (jambShadow + lintelShadow) +
-              0.14 * colShadow -
-              0.20 * midWindow,
+            0.92,
+            0.66 +
+              0.20 * floorMist +
+              0.10 * dustCloud +
+              0.20 * upperDark +
+              0.14 * (jambShadow + lintelShadow) +
+              0.12 * colShadow -
+              0.12 * midWindow,
           ),
         );
 
