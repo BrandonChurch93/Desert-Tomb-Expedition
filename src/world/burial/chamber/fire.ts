@@ -106,24 +106,25 @@ const FLAME_FRAG = /* glsl */ `
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
 
     float ph = uPhase * 1.45 + vSeed * 2.11;
-    float w1 = sin(vH * 14.5 - ph * 1.4142 + vAngle * 3.0 + vLocalPos.x * 9.0);
-    float w2 = cos(vH * 23.0 - ph * 2.2361 - vAngle * 4.0 + vLocalPos.z * 11.0);
-    float w3 = sin(vH * 33.0 - ph * 3.1416 + (vLocalPos.x - vLocalPos.z) * 13.0);
-    float wisp = 0.5 + 0.28 * w1 + 0.15 * w2 + 0.07 * w3;
-    float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
+    // Fast zero-trig triangle waves matching the sculpted licking flame frequencies
+    float w1 = abs(fract((vH * 14.5 - ph * 1.4142 + vAngle * 3.0 + vLocalPos.x * 9.0) * 0.15915494) * 2.0 - 1.0) * 2.0 - 1.0;
+    float w2 = abs(fract((vH * 23.0 - ph * 2.2361 - vAngle * 4.0 + vLocalPos.z * 11.0) * 0.15915494 + 0.25) * 2.0 - 1.0) * 2.0 - 1.0;
+    float wisp = 0.5 + 0.30 * w1 + 0.18 * w2;
+    float finger = abs(fract((vAngle * 4.0 + vH * 5.2 - ph * 1.85) * 0.15915494) * 2.0 - 1.0);
 
     // feathered outline: strength falls to nothing where the tongue turns away from the eye
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.35) * (0.74 + 0.42 * wisp);
+    float nCl = clamp(ndv, 0.0, 1.0);
+    float edgeSoft = nCl * (0.45 + 0.55 * nCl) * (0.74 + 0.42 * wisp);
 
     // pale heart, orange body, red only at the tips
     float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.18, 0.60, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.66, 0.96, thermalH));
+    vec3 col = mix(uColorBase, uColorMid, clamp((thermalH - 0.18) * 2.381, 0.0, 1.0));
+    col = mix(col, uColorTip, clamp((thermalH - 0.66) * 3.333, 0.0, 1.0));
     col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
 
     float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
-    float baseFade = smoothstep(0.0, 0.26, vH) * (0.55 + 0.45 * smoothstep(0.1, 0.5, vH));
-    float tipFade = 1.0 - smoothstep(0.50, 1.02, tipCut);
+    float baseFade = clamp(vH * 3.846, 0.0, 1.0) * (0.55 + 0.45 * clamp((vH - 0.10) * 2.5, 0.0, 1.0));
+    float tipFade = 1.0 - clamp((tipCut - 0.50) * 1.923, 0.0, 1.0);
     float alpha = edgeSoft * baseFade * tipFade * uOpacity;
     if (alpha < 0.008) discard;
 
@@ -150,12 +151,12 @@ const HAZE_FRAG = /* glsl */ `
     float r = length(c);
     float fall = 1.0 - smoothstep(0.32, 0.96, r);
     if (fall < 0.006) discard;
-    float w1 = sin(c.x * 4.2 + uPhase * 0.11 + cos(c.y * 3.1)) * cos(c.y * 3.5 - uPhase * 0.07);
-    float w2 = sin((c.x * 8.4 - c.y * 6.2) + uPhase * 0.09) * 0.52;
-    float w3 = cos((c.x * 13.0 + c.y * 11.0) - uPhase * 0.06) * 0.25;
-    float billow = smoothstep(-0.30, 0.95, 0.42 + 0.42 * w1 + 0.30 * w2 + 0.18 * w3);
+    float w1 = (abs(fract((c.x * 4.2 + uPhase * 0.11) * 0.15915494) * 2.0 - 1.0) * 2.0 - 1.0)
+             * (abs(fract((c.y * 3.5 - uPhase * 0.07) * 0.15915494 + 0.25) * 2.0 - 1.0) * 2.0 - 1.0);
+    float w2 = (abs(fract(((c.x * 8.4 - c.y * 6.2) + uPhase * 0.09) * 0.15915494) * 2.0 - 1.0) * 2.0 - 1.0) * 0.52;
+    float billow = clamp((0.72 + 0.42 * w1 + 0.32 * w2) * 0.80, 0.0, 1.0);
     // Subtle, evenly faded smoke under the starry vault: warm dark charcoal-grey with only a faint cool tint at zenith
-    float zenith = 1.0 - smoothstep(0.10, 0.88, r);
+    float zenith = 1.0 - clamp((r - 0.10) * 1.282, 0.0, 1.0);
     vec3 mistCol = mix(uColor, vec3(0.20, 0.22, 0.26), zenith * 0.28);
     float alpha = fall * billow * uStrength;
     if (alpha < 0.005) discard;
