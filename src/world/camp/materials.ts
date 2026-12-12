@@ -648,9 +648,9 @@ varying vec3 vStrawRim;`,
 
   const journalLeather = new THREE.MeshStandardMaterial({
     name: 'camp_journal_leather',
-    color: 0x4e311e,
-    roughness: 0.72,
-    metalness: 0.04,
+    color: 0x5c361e,
+    roughness: 0.56,
+    metalness: 0.08,
   });
 
   const journalPages = new THREE.MeshStandardMaterial({

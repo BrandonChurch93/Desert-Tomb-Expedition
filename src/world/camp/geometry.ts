@@ -3066,13 +3066,13 @@ export function buildMapTableAndPropsGeometry(
       const u = uv.getX(i);
       const v = uv.getY(i);
       uv.setXY(i, (side < 0 ? 0.16 : 0.42) + u * 0.34, 0.22 + v * 0.48);
-      // Tight stitched spine gutter crease + sunlit ivory-cream arched page face
-      const gutterAo = 0.38 + 0.62 * smoothstep(0.0, 0.36, t);
-      const crownLift = py > 0 ? Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.08 : 0;
-      const edgeDim = py < 0 ? 0.78 : 1.0;
-      colors[i * 3] = Math.min(1.0, (gutterAo + crownLift) * edgeDim);
-      colors[i * 3 + 1] = Math.min(1.0, (gutterAo + crownLift) * edgeDim * 0.98);
-      colors[i * 3 + 2] = Math.min(1.0, (gutterAo + crownLift) * edgeDim * 0.93);
+      // Deep stitched spine gutter crease + crisp sunlit ivory-cream arched page face
+      const gutterAo = 0.26 + 0.78 * smoothstep(0.0, 0.34, t);
+      const crownLift = py > 0 ? Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.16 : 0;
+      const edgeDim = py < 0 ? 0.72 : 1.0;
+      colors[i * 3] = Math.min(1.22, (gutterAo + crownLift) * edgeDim);
+      colors[i * 3 + 1] = Math.min(1.19, (gutterAo + crownLift) * edgeDim * 0.98);
+      colors[i * 3 + 2] = Math.min(1.12, (gutterAo + crownLift) * edgeDim * 0.94);
     }
     pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     pGeo.computeVertexNormals();
