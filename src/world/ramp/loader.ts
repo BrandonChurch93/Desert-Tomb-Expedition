@@ -1340,13 +1340,13 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       // Slightly warmer & deeper in the thicker sand bank (u -> 0.8), slightly lighter dusty sandstone at the thin inner edge
       const depthTone = 1.04 - 0.12 * Math.min(1, Math.max(0, (u - 0.25) / 0.65));
       const billowShade = (billow - 0.5) * 0.075;
-      const shade = (0.945 + billowShade - 0.048 * trough + 0.026 * crest + (grain - 0.5) * 0.045) * speck * depthTone;
+      const shade = (0.945 + billowShade - 0.068 * trough + 0.036 * crest + (grain - 0.5) * 0.048) * speck * depthTone;
 
       const idx = (y * w + x) * 4;
-      // Warm sunlit golden-buff desert sand matched to both sunlit flagstones and firelit sand banks
-      data[idx] = Math.min(255, Math.round(180 * shade + 8 * crest));
-      data[idx + 1] = Math.min(255, Math.round(141 * shade + 6 * crest));
-      data[idx + 2] = Math.min(255, Math.round(90 * shade + 4 * crest));
+      // Weathered pale desert sandstone-buff sand matched to baked ramp_sand and S03's drifts
+      data[idx] = Math.min(255, Math.round(176 * shade + 9 * crest));
+      data[idx + 1] = Math.min(255, Math.round(143 * shade + 7 * crest));
+      data[idx + 2] = Math.min(255, Math.round(98 * shade + 5 * crest));
       // Subtle grain-dithered powdery dust alpha at the thin flagstone boundary
       const dustDither = 1.0 - (1.0 - riseSmooth) * (grain - 0.5) * 0.12;
       data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * dustDither * 0.93 * 255)));
@@ -1421,9 +1421,9 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       const torchR = Math.exp(-((z + 18.8) ** 2) / 9.5) * (side > 0 ? 0.40 : 0.16);
       const torchGlow = torchL + torchR;
       const depthDim = Math.max(0.32, 0.78 - tz * 0.40);
-      const rLit = Math.min(1.04, (0.68 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.15) * depthDim + torchGlow * 0.92);
-      const gLit = Math.min(0.90, (0.56 + 0.26 * sunBoost + entryBoost * 0.85 + brazierGlow * 0.72) * depthDim + torchGlow * 0.62);
-      const bLit = Math.min(0.72, (0.40 + 0.20 * sunBoost + entryBoost * 0.65 + brazierGlow * 0.28) * depthDim + torchGlow * 0.28);
+      const rLit = Math.min(1.02, (0.66 + 0.30 * sunBoost + entryBoost + brazierGlow * 1.12) * depthDim + torchGlow * 0.90);
+      const gLit = Math.min(0.90, (0.56 + 0.26 * sunBoost + entryBoost * 0.86 + brazierGlow * 0.72) * depthDim + torchGlow * 0.62);
+      const bLit = Math.min(0.74, (0.43 + 0.21 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.29) * depthDim + torchGlow * 0.29);
 
       for (let ix = 0; ix <= segX; ix++) {
         const tx = ix / segX; // 0 = inner paving dust edge, 1 = outer sand drift
@@ -1432,11 +1432,11 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
         const mound = 0.008 + 0.068 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + p2));
         pos.push(x, floorY + mound, z);
         uv.push(tx, tz * 1.65 + vOffset);
-        // Warm, deeper ochre bank blend (tx = 0.30..1.0) so the feathered apron matches baked ramp_sand seamlessly
+        // Weathered sandstone-taupe bank blend (tx = 0.30..1.0) so the feathered apron matches baked ramp_sand seamlessly
         const tBank = Math.max(0, (tx - 0.30) / 0.70);
-        const bankR = 1.0 - 0.14 * tBank;
-        const bankG = 1.0 - 0.22 * tBank;
-        const bankB = 1.0 - 0.34 * tBank;
+        const bankR = 1.0 - 0.15 * tBank;
+        const bankG = 1.0 - 0.20 * tBank;
+        const bankB = 1.0 - 0.26 * tBank;
         col.push(rLit * bankR, gLit * bankG, bLit * bankB);
       }
     }
@@ -2776,7 +2776,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
           name === 'ramp_floor'
             ? new THREE.Color(0.85, 0.79, 0.71)
             : name === 'ramp_sand'
-              ? new THREE.Color(0.95, 0.90, 0.82)
+              ? new THREE.Color(0.86, 0.85, 0.84)
               : name === 'ramp_wall'
                 ? new THREE.Color(0.95, 0.90, 0.82)
                 : name === 'ramp_ceiling'
@@ -2802,7 +2802,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 : name === 'ramp_ceiling'
                   ? 1.45
                   : name === 'ramp_sand'
-                    ? 1.45
+                    ? 1.85
                     : 0.9;
         mat.normalScale.set(ns, -ns);
       }
