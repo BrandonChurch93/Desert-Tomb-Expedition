@@ -831,16 +831,41 @@ export function buildBurialGeometry(
   {
     const [kx, ky, kz] = BURIAL_SARCOPHAGUS.lockCentre;
     const lockParts: GeometryPart[] = [
+      // Outer stepped bronze backplate
       {
-        geometry: new THREE.BoxGeometry(0.16, 0.16, 0.03),
+        geometry: new THREE.BoxGeometry(0.16, 0.16, 0.022),
         matrix: makeTransform(kx, ky, kz),
       },
+      // Raised inner face plate
       {
-        geometry: new THREE.CylinderGeometry(0.035, 0.035, 0.04, 8),
-        matrix: makeTransform(kx, ky, kz + 0.015, Math.PI / 2, 0, 0),
+        geometry: new THREE.BoxGeometry(0.128, 0.128, 0.018),
+        matrix: makeTransform(kx, ky, kz + 0.010),
+      },
+      // Beveled top & bottom molding strips catching warm firelight from below and above
+      {
+        geometry: new THREE.BoxGeometry(0.152, 0.014, 0.018),
+        matrix: makeTransform(kx, ky + 0.072, kz + 0.011, -0.35, 0, 0),
+      },
+      {
+        geometry: new THREE.BoxGeometry(0.152, 0.014, 0.018),
+        matrix: makeTransform(kx, ky - 0.072, kz + 0.011, 0.35, 0, 0),
+      },
+      // Beveled left & right molding strips catching flanking trough firelight
+      {
+        geometry: new THREE.BoxGeometry(0.014, 0.152, 0.018),
+        matrix: makeTransform(kx - 0.072, ky, kz + 0.011, 0, 0.35, 0),
+      },
+      {
+        geometry: new THREE.BoxGeometry(0.014, 0.152, 0.018),
+        matrix: makeTransform(kx + 0.072, ky, kz + 0.011, 0, -0.35, 0),
+      },
+      // Tapered circular keyhole boss
+      {
+        geometry: new THREE.CylinderGeometry(0.026, 0.036, 0.024, 12),
+        matrix: makeTransform(kx, ky + 0.006, kz + 0.020, Math.PI / 2, 0, 0),
       },
     ];
-    registerMesh(mergeGeometryParts(lockParts), materials.sunDiscGold, 'burial_sarcophagus_lock', {
+    registerMesh(mergeGeometryParts(lockParts), materials.patinatedBronze, 'burial_sarcophagus_lock', {
       kind: 'lock',
     });
   }
