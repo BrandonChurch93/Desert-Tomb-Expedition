@@ -1192,12 +1192,14 @@ varying float vMrCliffMask;`,
       const rimT = Math.max(0, Math.min(1, (ny - 0.25) / 0.65));
       const rim = rimT * rimT * 0.16;
 
-      // Low foreground cobbles & talus stones (py < -0.82) catch a whisper of cool-dusty
-      // moonlight on their upward-facing facets so they read as weathered sandstone
-      // instead of flat charcoal silhouettes on the rippled exit sand (Trial 112).
+      // Low foreground cobbles & talus stones at the s13b canyon exit (pz > 16, py < -0.82)
+      // catch a whisper of cool-dusty moonlight on their upward-facing facets so they read as
+      // weathered sandstone without double-brightening s13a court limestone chips (Trial 123).
       const lowCobbleMask =
-        Math.max(0, Math.min(1, (-0.80 - py) / 0.28)) *
-        Math.max(0, Math.min(1, (ny - 0.30) / 0.55));
+        pz > 16.0
+          ? Math.max(0, Math.min(1, (-0.80 - py) / 0.28)) *
+            Math.max(0, Math.min(1, (ny - 0.30) / 0.55))
+          : 0;
       const cobbleDust = lowCobbleMask * 0.26;
 
       const base = Math.min(1.08, groundAO * patina + cobbleDust);
