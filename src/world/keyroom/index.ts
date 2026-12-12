@@ -103,13 +103,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const isRightKeyTorch = spec.id === 'torch_right_wall';
     const light = new THREE.PointLight(
       isRightKeyTorch ? 0xffa648 : 0xffc272,
-      KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 0.94 : 0.92),
+      KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 0.94 : 0.68),
       KEYROOM_TORCH_LIGHT.distance * (isRightKeyTorch ? 1.15 : 0.78),
-      isRightKeyTorch ? 1.45 : 2.0,
+      1.45,
     );
     light.name = `${spec.id}_light`;
-    // Offset right-wall key light 0.46 m off the wall normal with gentler 1.45 decay so the limestone block behind the flame keeps its chiseled grain without clipping while preserving warm room-center illumination
-    const wallOffset = isRightKeyTorch ? 0.46 : 0.24;
+    // Offset wall-torch lights off the wall normal with gentler 1.45 decay so the limestone ashlar behind both flames keeps its chiseled grain without clipping while preserving warm room illumination
+    const wallOffset = isRightKeyTorch ? 0.46 : 0.42;
     light.position.set(
       spec.flamePos[0] + spec.wallNormal[0] * wallOffset,
       spec.flamePos[1] + 0.06,
@@ -363,7 +363,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * KEYROOM_TORCH_LIGHT.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * KEYROOM_TORCH_LIGHT.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * KEYROOM_TORCH_LIGHT.flickerAmplitude;
-      const torchBoost = spec.id === 'torch_right_wall' ? 0.94 : 0.92;
+      const torchBoost = spec.id === 'torch_right_wall' ? 0.94 : 0.68;
       light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * torchBoost * Math.max(0.65, flicker);
 
       const swayX = n2 * 0.012;
