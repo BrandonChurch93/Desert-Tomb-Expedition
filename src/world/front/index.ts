@@ -425,9 +425,17 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       0.14;
                     const lowAO = Math.min(0.62, centerLegGapAO + underKneeAO + throneSideAO);
                     const lowShade = Math.max(0.42, 1.0 - lowAO) * (1.0 + kneeCapLit);
-                    lColors[i * 3] = Math.min(1.12, lowShade * (1.00 + lowAO * 0.08));
-                    lColors[i * 3 + 1] = Math.min(1.06, lowShade * 0.95);
-                    lColors[i * 3 + 2] = Math.min(0.96, lowShade * (0.88 - lowAO * 0.10));
+                    // Clinging wind-packed golden-ochre desert sand dust collar right where ankles/shins meet the drift
+                    const sandDustCollar =
+                      clamp01((plinthTopY + 0.28 - vy) * 3.8) *
+                      clamp01((vz - 1.08) * 3.2) *
+                      0.42;
+                    const baseR = Math.min(1.12, lowShade * (1.00 + lowAO * 0.08));
+                    const baseG = Math.min(1.06, lowShade * 0.95);
+                    const baseB = Math.min(0.96, lowShade * (0.88 - lowAO * 0.10));
+                    lColors[i * 3] = baseR + (1.06 - baseR) * sandDustCollar;
+                    lColors[i * 3 + 1] = baseG + (0.93 - baseG) * sandDustCollar;
+                    lColors[i * 3 + 2] = baseB + (0.72 - baseB) * sandDustCollar;
                   }
                   lowerSculptGeo.setAttribute('uv', new THREE.BufferAttribute(lUv, 2));
                   lowerSculptGeo.setAttribute('color', new THREE.BufferAttribute(lColors, 3));
@@ -503,6 +511,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       { x: cx + side * 0.56, y: plinthTopY - 0.035, z: 1.94, sx: 0.34, sy: 0.135, sz: 0.42, ry: side * 0.32 },
                       // Inner front-corner sand tongue banking against the doorway-side plinth corner
                       { x: cx - side * 0.54, y: plinthTopY - 0.045, z: 1.92, sx: 0.24, sy: 0.105, sz: 0.32, ry: -side * 0.26 },
+                      // Low wind-packed sand collar wrapping the central inter-shin groove & ankle bases (keeps toes proud)
+                      { x: cx, y: plinthTopY - 0.015, z: 1.62, sx: 0.44, sy: 0.115, sz: 0.30, ry: side * 0.08 },
+                      // Subtle flanking ankle-drift aprons tucking the outer shin bases into the drifted sand
+                      { x: cx + side * 0.34, y: plinthTopY - 0.005, z: 1.54, sx: 0.22, sy: 0.110, sz: 0.28, ry: side * 0.22 },
+                      { x: cx - side * 0.34, y: plinthTopY - 0.015, z: 1.54, sx: 0.20, sy: 0.095, sz: 0.26, ry: -side * 0.18 },
                     ];
                     for (const bs of bankSpecs) {
                       const bankGeo = new THREE.SphereGeometry(1, 10, 6);
