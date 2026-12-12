@@ -487,7 +487,7 @@ function createMummyGarlandsAndNecklaces(
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
-  petalMat.customProgramCacheKey = () => 'burial.mummy.driedPetal.v1';
+  petalMat.customProgramCacheKey = () => 'burial.mummy.driedPetal.v2';
   petalMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;')
@@ -498,16 +498,19 @@ function createMummyGarlandsAndNecklaces(
         '#include <color_fragment>',
         `#include <color_fragment>
         {
-          // Fine longitudinal botanical veins & papery desiccated-petal mottling (S11 / T100)
+          // Fine longitudinal botanical veins, inner blossom cup AO, desiccated sepia-parchment tone & browned papery curled edges (S11 / T100 / T123)
           float vein = 0.5 + 0.5 * sin(vPetalLocalPos.x * 2600.0 + sin(vPetalLocalPos.z * 320.0) * 1.4);
           float tipT = clamp(vPetalLocalPos.z / 0.0195, 0.0, 1.0);
           float edgeT = clamp(abs(vPetalLocalPos.x) / 0.0042, 0.0, 1.0);
           float mottle = 0.5 + 0.5 * sin(vPetalLocalPos.z * 480.0 + vPetalLocalPos.x * 920.0);
-          // Desaturate warm peach toward dry antique parchment-sepia with subtle bleached curled tips
+          float cupAo = mix(0.44, 1.0, smoothstep(0.0, 0.44, tipT));
+          // Shift pale peachy tint into weathered antique straw-parchment & toasted umber matching SR1 11
           float pLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-          vec3 dryCol = mix(diffuseColor.rgb, vec3(pLuma * 1.04, pLuma * 0.95, pLuma * 0.78), 0.38);
-          dryCol *= (0.86 + 0.24 * vein) * (0.90 + 0.18 * mottle);
-          dryCol = mix(dryCol, dryCol * vec3(1.14, 1.12, 1.06), smoothstep(0.62, 0.98, tipT) * (0.55 + 0.45 * edgeT));
+          vec3 dryCol = mix(diffuseColor.rgb, vec3(pLuma * 0.90, pLuma * 0.81, pLuma * 0.62), 0.62) * 0.78 * cupAo;
+          dryCol *= (0.80 + 0.34 * vein) * (0.86 + 0.24 * mottle);
+          // Subtle browned/aged papery edge crisping along the outermost curled tip & rim
+          float edgeBrown = smoothstep(0.68, 0.99, edgeT) * smoothstep(0.35, 0.92, tipT);
+          dryCol = mix(dryCol, dryCol * vec3(0.68, 0.56, 0.42), edgeBrown * 0.55);
           diffuseColor.rgb = max(dryCol, vec3(0.0));
         }`,
       );
