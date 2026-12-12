@@ -1,38 +1,30 @@
 {
-  "unit": "Key Room",
+  "unit": "keyroom",
   "branch": "quality3/keyroom",
-  "commit": "2f410c32da7e0ff62f2c791bed7ca555cf3507cb",
-  "rejudge": 119,
+  "commit": "6c0a6ec71c05dd2b0dec0ee7e9cf1cb1f0485647",
+  "rejudge_number": 133,
+  "judged_at_mt": "2026-12-11 10:36 PM MST",
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.7,
-  "previous_commit": "aa3fd60d",
-  "frame_time": {
-    "baseline": "242c116b",
-    "protocol": "5-leg A/B/A/B/A 30 draws/leg",
-    "view": "keyroom.test",
-    "base_legs_ms": [2016.2, 2039.1, 2006.3],
-    "base_mean_ms": 2020.53,
-    "base_spread_pct": 1.62,
-    "trial_legs_ms": [1996.7, 2026.4],
-    "trial_mean_ms": 2011.55,
-    "delta_pct": -0.44,
-    "base_draw_calls": 170,
-    "base_tris": 1119186,
-    "trial_draw_calls": 177,
-    "trial_tris": 1119734
+  "previous_score": 9.9,
+  "previous_commit": "2f410c32da7e0ff62f2c791bed7ca555cf3507cb",
+  "frametime_5leg_vs_242c116b": {
+    "keyroom.test": {
+      "legs_ms": { "A1": 1980.4, "B1": 1958.3, "A2": 1960.7, "B2": 1968.4, "A3": 1951.7 },
+      "base_median_ms": 1960.7,
+      "base_spread_ms": 28.7,
+      "base_spread_pct": 1.46,
+      "new_median_ms": 1963.35,
+      "delta_pct": 0.14,
+      "drawCalls": 178,
+      "triangles": 1119738
+    }
   },
-  "full_suite": {
-    "files_passed": 104,
-    "files_total": 104,
-    "tests_passed": 687,
-    "tests_total": 687,
-    "status": "PASS"
-  },
-  "sheet": "judging/q3/sheets/keyroom-2f410c32-sheet.jpg",
-  "top_gaps": [
-    "Reverse-view doorway lintel horizontal thin bright edge line (03-keyroom-back-rough, just above the warm doorway top frame) — softening that crisp seam against the stone wall would make the reverse frame spotless.",
-    "Center pedestal stone vertical front face (01-keyroom-ref-rough / 04-keyroom-ref-film) reads slightly uniform warm mottled tan; subtle carved corner bevel wear and deeper floor-contact AO around the pedestal base would heighten monumentality.",
-    "Far exit doorway recessed stone slab surface (01-keyroom-ref-rough / 02-keyroom-fwd-rough) could take a whisper of warm torchlight rim catch along its carved concentric seal rings to deepen relief."
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "sheet": "judging/q3/sheets/keyroom-6c0a6ec7-sheet.jpg",
+  "top_three_gaps": [
+    "In 03-keyroom-back-rough, a faint thin vertical pale line (near-camera falling sand/dust strand) cuts down across the pedestal/doorway area; adding a gentle near-camera opacity fade on falling dust strands will keep the reverse view spotless.",
+    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the vertical front face of the center sandstone pedestal still shows slightly broad soft mottled tan patches compared to the crisp dressed ashlar walls; tighter chisel grain and micro-pitting on the pedestal face will unify the stonework.",
+    "In 02-keyroom-fwd-rough, the underside of the descending spiked ceiling slab between the bronze spike collars reads slightly flat dark brown in shadow; subtle rough-hewn stone relief catching warm upward bounce from the wall torch will make the trap ceiling feel even heavier."
   ]
 }
