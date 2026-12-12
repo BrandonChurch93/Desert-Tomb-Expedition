@@ -602,42 +602,46 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
       const slub = sampleGrid(gSlub, 18, uWeave, vWeave);
       const streak = sampleGrid(gFib, 24, (uWeave + 0.37) % 1, vWeave);
       const grit = pixelHash(x, y, salt ^ 0x55a1);
+      // Q3 Trial 70: match Trial 69 mipmap-safe desert-linen warp/weft grain on the cuff hem band
+      const warpThread = 0.5 + 0.5 * Math.sin(uWeave * 18.0 * Math.PI * 2.0 + slub * 0.9);
+      const weftThread = 0.5 + 0.5 * Math.sin(vWeave * 22.0 * Math.PI * 2.0 + streak * 0.9);
       const twill = 0.5 + 0.5 * Math.sin((uWeave * 32.0 + vWeave * 32.0) * Math.PI * 2.0 + slub * 1.1);
       const crossFiber = 0.5 + 0.5 * Math.sin((uWeave * 32.0 - vWeave * 12.0) * Math.PI * 2.0 + streak * 0.9);
-      const weaveMicro = twill * 0.58 + crossFiber * 0.42;
-      const clothGrain = slub * 0.30 + streak * 0.24 + weaveMicro * 0.30 + grit * 0.16;
+      const weaveMicro = warpThread * 0.34 + weftThread * 0.30 + twill * 0.22 + crossFiber * 0.14;
+      const clothGrain = slub * 0.24 + streak * 0.20 + weaveMicro * 0.42 + grit * 0.14;
 
-      // Crisp expedition linen double top-stitch (clean raised ecru dashes seated in subtle dark needle-bed grooves)
-      const stDash = 0.52 + 0.48 * Math.sin(u * 26.0 * Math.PI * 2.0);
+      // Crisp expedition linen double top-stitch (distinct raised ecru thread dashes separated by dark needle-hole dips)
+      const stWave = Math.sin(u * 22.0 * Math.PI * 2.0);
+      const stDash = smooth(0.05, 0.38, stWave);
       const stitchThread = stitchRow * stDash;
-      const stitchGroove = stitchRow * (1 - stDash * 0.55) * 0.55;
+      const stitchGroove = stitchRow * (1 - stDash * 0.82) * 0.72;
 
-      const hBase = 0.44 + clothGrain * 0.22 + dust * 0.06 + grit * 0.03;
+      const hBase = 0.44 + clothGrain * 0.25 + dust * 0.05 + grit * 0.03;
       const h =
         hBase +
-        hemRidge * 0.28 -
-        hemStepDown * 0.16 -
-        hemSeamGroove * 0.26 -
-        lipCrease * 0.14 +
-        stitchThread * 0.16 -
-        stitchGroove * 0.10;
+        hemRidge * 0.30 -
+        hemStepDown * 0.18 -
+        hemSeamGroove * 0.30 -
+        lipCrease * 0.16 +
+        stitchThread * 0.20 -
+        stitchGroove * 0.14;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
       const shade =
-        (1 - 0.72 * innerLipDark) *
-        (1 - 0.26 * hemStepDown) *
-        (1 - 0.48 * hemSeamGroove) *
-        (1 - 0.34 * sleeveOverlapDark) *
-        (1 - 0.36 * stitchGroove) *
-        (1 + 0.10 * edgeWear);
-      const k = (0.65 + 0.18 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
+        (1 - 0.74 * innerLipDark) *
+        (1 - 0.28 * hemStepDown) *
+        (1 - 0.56 * hemSeamGroove) *
+        (1 - 0.38 * sleeveOverlapDark) *
+        (1 - 0.48 * stitchGroove) *
+        (1 + 0.12 * edgeWear);
+      const k = (0.64 + 0.21 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
       const dustLift = Math.max(0, dust - 0.42) * 24.0;
       const rBase = 166 * k + dustLift * 0.95;
       const gBase = 162 * k + dustLift * 0.95;
       const bBase = 146 * k + dustLift * 0.90;
 
       // Crisp pale-ecru linen double top-stitch catching bright daylight along the khaki cuff hem
-      const stMix = Math.min(1, stitchThread * 0.72);
+      const stMix = Math.min(1, stitchThread * 0.80);
       const o = (y * size + x) * 4;
       albedo[o] = clampByte(rBase * (1 - stMix) + 216 * stMix);
       albedo[o + 1] = clampByte(gBase * (1 - stMix) + 200 * stMix);
