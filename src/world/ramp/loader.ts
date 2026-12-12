@@ -3067,30 +3067,44 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         mat.customProgramCacheKey = () => 'ramp.baked.stone.v4';
       }
       if (name === 'ramp_ceiling') {
-        // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03).
+        // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03),
+        // while letting the ceiling coffers above the three wall torches catch soft warm upward firelight bounce.
         const baseCompile = mat.onBeforeCompile;
         mat.onBeforeCompile = (shader, renderer) => {
           baseCompile(shader, renderer);
           shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying float vRampCeilZ;')
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampCeilXZ;')
             .replace(
               'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
               `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
-              vRampCeilZ = rampWPos.z;`,
+              vRampCeilXZ = rampWPos.xz;`,
             );
           shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying float vRampCeilZ;')
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampCeilXZ;')
             .replace(
               '+ rampDayIrr ) * lightMapIntensity;',
               `+ rampDayIrr ) * lightMapIntensity;
               {
-                float cDepth = smoothstep( 6.5, 16.5, -vRampCeilZ );
+                float cDepth = smoothstep( 6.5, 16.5, -vRampCeilXZ.y );
                 lightMapIrradiance = lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * ( 1.85 * cDepth ) );
                 lightMapIrradiance *= mix( 1.0, 0.36, cDepth );
+                // Warm upward firelight bounce on the ceiling coffers above the 3 wall torches (modulated by live torch weights)
+                float cSide = smoothstep( 0.25, 1.95, abs( vRampCeilXZ.x ) );
+                float cL1 = length( vec2( ( vRampCeilXZ.x + 1.85 ) * 0.50, ( vRampCeilXZ.y + 14.2 ) * 0.28 ) );
+                float cR1 = length( vec2( ( vRampCeilXZ.x - 1.85 ) * 0.50, ( vRampCeilXZ.y + 18.8 ) * 0.28 ) );
+                float cL2 = length( vec2( ( vRampCeilXZ.x + 1.85 ) * 0.50, ( vRampCeilXZ.y + 23.0 ) * 0.28 ) );
+                float cTorchBounce =
+                  exp( -cL1 * cL1 ) * min( 1.25, uRampA.y * 0.56 ) +
+                  exp( -cR1 * cR1 ) * min( 1.25, uRampA.z * 0.58 ) +
+                  exp( -cL2 * cL2 ) * min( 1.25, uRampB.x * 0.62 );
+                // Subtle warm floor-sunlight bounce on the ceiling coffers directly above the sunlit trigger-stone patch
+                float cSun = exp( -pow( ( vRampCeilXZ.y + 9.2 ) * 0.24, 2.0 ) ) * ( 0.55 + 0.45 * smoothstep( -1.6, 1.8, vRampCeilXZ.x ) );
+                lightMapIrradiance += ( vec3( 0.34, 0.155, 0.045 ) * ( ( 0.35 + 0.65 * cSide ) * cTorchBounce )
+                                      + vec3( 0.16, 0.095, 0.042 ) * ( cSun * uRampA.x * 0.38 ) ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v2';
+        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v3';
       }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
