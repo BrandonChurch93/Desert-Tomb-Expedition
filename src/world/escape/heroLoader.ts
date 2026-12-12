@@ -294,6 +294,58 @@ export function applyEscapeHeroAsset(
     };
   };
 
+/**
+ * Adds subtle upward-bounced warm torchlight rim catches on the lower edges and
+ * grazing silhouettes of mid-air falling stone chunks (s12) so they integrate
+ * into the torchlit collapse instead of reading stark against the ceiling void.
+ * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
+ */
+function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v2';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying float vFbWorldY;
+varying vec3 vFbWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec4 fbLocalPos = vec4(transformed, 1.0);
+vec3 fbLocalNorm = objectNormal;
+#ifdef USE_INSTANCING
+  fbLocalPos = instanceMatrix * fbLocalPos;
+  fbLocalNorm = mat3(instanceMatrix) * fbLocalNorm;
+#endif
+vec4 fbWorldPos = modelMatrix * fbLocalPos;
+vFbWorldY = fbWorldPos.y;
+vFbWorldNormal = normalize(mat3(modelMatrix) * fbLocalNorm);`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying float vFbWorldY;
+varying vec3 vFbWorldNormal;`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+float fbMidAir = smoothstep(-1.45, 0.35, vFbWorldY);
+if (fbMidAir > 0.001) {
+  float fbDown = smoothstep(-0.18, -0.78, vFbWorldNormal.y);
+  float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.4);
+  float fbRimCatch = fbMidAir * (fbDown * 0.36 + fbFresnel * (0.28 + 0.72 * fbDown));
+  vec3 fbWarmTorch = vec3(0.115, 0.052, 0.013);
+  totalEmissiveRadiance += fbWarmTorch * (vec3(0.35) + diffuseColor.rgb * 0.65) * fbRimCatch;
+}`,
+      );
+  };
+  m.needsUpdate = true;
+}
+
   switch (loaded.spec.id) {
     case 'fractured_lintels':
       targets.brokenLintelsMesh.geometry = loaded.geometry;
@@ -301,6 +353,7 @@ export function applyEscapeHeroAsset(
       tagHero(targets.brokenLintelsMesh);
       break;
     case 'falling_blocks':
+      finishFallingBlocks(loaded.material);
       targets.ceilingChunksMesh.geometry = loaded.geometry;
       targets.ceilingChunksMesh.material = loaded.material;
       tagHero(targets.ceilingChunksMesh);

@@ -571,6 +571,7 @@ function createForegroundDustFalloffTexture(): THREE.CanvasTexture | null {
  */
 function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
   const positions: number[] = [];
+  const colors: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
   let vo = 0;
@@ -579,12 +580,20 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     cx: number, cy: number, cz: number,
     ux: number, uy: number, uz: number,
     vx: number, vy: number, vz: number,
+    botRgb: [number, number, number] = [1, 1, 1],
+    topRgb: [number, number, number] = [1, 1, 1],
   ): void => {
     positions.push(
       cx - ux - vx, cy - uy - vy, cz - uz - vz,
       cx + ux - vx, cy + uy - vy, cz + uz - vz,
       cx + ux + vx, cy + uy + vy, cz + uz + vz,
       cx - ux + vx, cy - uy + vy, cz - uz + vz,
+    );
+    colors.push(
+      botRgb[0], botRgb[1], botRgb[2],
+      botRgb[0], botRgb[1], botRgb[2],
+      topRgb[0], topRgb[1], topRgb[2],
+      topRgb[0], topRgb[1], topRgb[2],
     );
     uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
     indices.push(vo, vo + 1, vo + 2, vo, vo + 2, vo + 3);
@@ -596,8 +605,29 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
   pushQuad(-0.30, -2.42, -101.65, 3.25, 0, 0.22, 0, 0.46, 0);
   pushQuad(0.35, -2.30, -100.35, 3.35, 0, -0.18, 0, 0.62, 0);
 
+  // Subtle trailing dust streaks rising behind the mid-air falling stone chunks
+  // against the dark ceiling void (merged into the same draw call; 0 added dc/tex)
+  const streakSpecs: Array<[number, number, number, number, number, number]> = [
+    [-0.45, 2.55, -96.4, 0.34, 1.45, 0.07],
+    [0.58, 2.35, -95.8, 0.38, 1.50, -0.05],
+    [-1.25, 1.85, -98.0, 0.32, 1.35, 0.08],
+    [1.15, 2.40, -96.5, 0.36, 1.40, -0.07],
+    [-1.85, 2.10, -98.8, 0.30, 1.25, 0.05],
+    [0.08, 1.75, -91.5, 0.40, 1.45, 0.04],
+  ];
+  for (const [cx, cy, cz, hw, hh, skewX] of streakSpecs) {
+    pushQuad(
+      cx, cy, cz,
+      hw, 0, 0.06,
+      skewX, hh, 0,
+      [0.50, 0.37, 0.23],
+      [0.10, 0.07, 0.04],
+    );
+  }
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   return geo;
@@ -697,6 +727,7 @@ export class EscapeGalleryCollapseController {
     if (dustFalloffTex) this.disposables.push(dustFalloffTex);
     const dustFalloffMat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
+      vertexColors: true,
       ...(dustFalloffTex ? { map: dustFalloffTex } : { color: 0xc8a06a }),
       transparent: true,
       opacity: 0.46,
