@@ -336,12 +336,12 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float rayNotch = smoothstep(0.18, 0.86, cos(ang * 16.0)) * rayBand;
     // Crisp sun-lit upper-left bevel catchlight vs warm lower-right carved undercut shadow
     float sunAlign = clamp((-sd.x * 0.65 + sd.y * 0.75) * 2.1, -1.0, 1.0);
-    float bevelLit = sunAlign * 0.34 * (innerGroove + outerGroove * 1.15);
-    float rimCrestLit = smoothstep(0.036, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.32;
+    float bevelLit = sunAlign * 0.40 * (innerGroove + outerGroove * 1.18);
+    float rimCrestLit = smoothstep(0.036, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.38;
     // Warm raking-sun highlight rim along the upper-right beveled ring + faint desert dust in lower spoke valleys
     float urBevel = clamp((sd.x * 0.72 + sd.y * 0.69) * 2.4, 0.0, 1.0) * smoothstep(0.036, 0.0, abs(sunDist - 0.348));
     float lowerSpokeDust = rayNotch * smoothstep(0.06, -0.32, sd.y);
-    float sunRelief = innerGroove * 0.50 + outerGroove * 0.52 + rimCastShadow + rayNotch * (0.45 - 0.14 * lowerSpokeDust) + hubBowl;
+    float sunRelief = innerGroove * 0.56 + outerGroove * 0.58 + rimCastShadow + rayNotch * (0.50 - 0.14 * lowerSpokeDust) + hubBowl;
     // Weathered ancient-gold inlay patina along the raised solar hub ring, central boss & raised sun-ray crests
     float hubBossGold = smoothstep(0.115, 0.055, sunDist);
     float ringCrestGold = smoothstep(0.034, 0.0, abs(sunDist - 0.335)) + smoothstep(0.028, 0.0, abs(sunDist - 0.182));
@@ -351,27 +351,28 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.16, 1.03, 0.82) + vec3(0.045, 0.034, 0.018), lowerSpokeDust * 0.42);
     gl_FragColor.rgb += vec3(0.22, 0.15, 0.05) * urBevel;
     // Carved sunken rectangular upper-door relief panel (breaks plain slab above medallion at walking distance)
-    float pMaskX = smoothstep(0.38, 0.34, abs(wx));
-    float pMaskY = smoothstep(1.50, 1.54, wy) * smoothstep(2.16, 2.12, wy);
-    float pTopShadow = smoothstep(2.04, 2.15, wy) * pMaskX * pMaskY * 0.30;
-    float pLeftShadow = smoothstep(-0.22, -0.35, wx) * pMaskX * pMaskY * 0.24;
-    float pBotLit = smoothstep(1.60, 1.52, wy) * pMaskX * pMaskY * 0.18;
-    float pRightLit = smoothstep(0.24, 0.35, wx) * pMaskX * pMaskY * 0.15;
-    float pBorder = (smoothstep(0.026, 0.0, abs(abs(wx) - 0.35)) * pMaskY + smoothstep(0.026, 0.0, abs(wy - 1.52)) * pMaskX + smoothstep(0.026, 0.0, abs(wy - 2.14)) * pMaskX) * 0.18;
+    float pMaskX = smoothstep(0.40, 0.35, abs(wx));
+    float pMaskY = smoothstep(1.48, 1.53, wy) * smoothstep(2.20, 2.15, wy);
+    float pTopShadow = smoothstep(2.05, 2.18, wy) * pMaskX * pMaskY * 0.38;
+    float pLeftShadow = smoothstep(-0.22, -0.37, wx) * pMaskX * pMaskY * 0.30;
+    float pBotLit = smoothstep(1.61, 1.51, wy) * pMaskX * pMaskY * 0.24;
+    float pRightLit = smoothstep(0.24, 0.37, wx) * pMaskX * pMaskY * 0.21;
+    float pBorder = (smoothstep(0.028, 0.0, abs(abs(wx) - 0.36)) * pMaskY + smoothstep(0.028, 0.0, abs(wy - 1.51)) * pMaskX + smoothstep(0.028, 0.0, abs(wy - 2.17)) * pMaskX) * 0.24;
     // Deep recessed portal shadows: vertical jamb seams + bold raking left-jamb shadow + deep under-lintel cast shadow
-    // + central vertical door-slab joint + thin dark recessed threshold shadow slot where the slab meets the paving
+    // + central vertical door-slab joint with sun-raked right-leaf bevel catchlight + recessed threshold shadow slot
     float sideSeam = smoothstep(0.45, 0.65, abs(wx)) * 0.54;
     float leftJambCast = smoothstep(-0.26, -0.58, wx) * 0.25;
     float topShadow = smoothstep(2.08, 2.46, wy) * 0.56;
-    float centerSeam = smoothstep(0.022, 0.0, abs(wx)) * smoothstep(0.38, 0.44, sunDist) * 0.32;
+    float centerSeam = smoothstep(0.024, 0.0, abs(wx)) * smoothstep(0.38, 0.44, sunDist) * 0.38;
+    float centerSeamLit = smoothstep(0.026, 0.0, abs(wx - 0.026)) * smoothstep(0.38, 0.45, sunDist) * 0.14;
     float thresholdSlot = smoothstep(0.16, 0.015, wy) * 0.68;
     // Subtle warm golden-ochre wind-drifted sand wedge tucked low against both lower door jamb corners
     float cornerSand = smoothstep(0.18, 0.01, wy + (0.66 - abs(wx)) * 0.46) * smoothstep(0.32, 0.64, abs(wx));
     // Continuous upper-left canyon-rim diagonal shadow across lower-left door & solar wheel vs sunlit upper-right slab (SR2 02)
     float doorDiagShadow = clamp((1.46 - wx * 0.86 - wy) * 3.4, 0.0, 1.0);
     float doorSunWedge = (1.0 - doorDiagShadow) * clamp((wy - 0.72) * 2.2, 0.0, 1.0);
-    float slabGrain = sin(wy * 28.0 + sin(wx * 5.2) * 1.4) * 0.048 + sin(wx * 11.0 + wy * 9.0) * 0.036;
-    float doorShade = clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - centerSeam - thresholdSlot - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + slabGrain, 0.10, 1.20);
+    float slabGrain = sin(wy * 28.0 + sin(wx * 5.2) * 1.4) * 0.056 + sin(wx * 11.0 + wy * 9.0) * 0.042;
+    float doorShade = clamp(1.0 - sunRelief - sideSeam - leftJambCast - topShadow - centerSeam - thresholdSlot - pTopShadow - pLeftShadow - pBorder + bevelLit + rimCrestLit + pBotLit + pRightLit + centerSeamLit + slabGrain, 0.10, 1.24);
     doorShade *= (1.0 - doorDiagShadow * 0.24 + doorSunWedge * 0.10);
     gl_FragColor.rgb *= mix(vec3(1.03, 1.00, 0.94), vec3(0.97, 0.88, 0.78), doorDiagShadow);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.18, 0.96, 0.62), cornerSand * 0.65);
