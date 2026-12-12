@@ -1660,64 +1660,64 @@ function createRampDepthHaze(): {
       const dx = (u - 0.5) * 2.0; // -1..1
       // Soft horizontal taper near walls so no plane edge is visible
       const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.4) * 0.30);
-      // Floor-hugging warm sandstone dust mist rising softly while keeping deep architectural threshold shadow
-      const floorMist = Math.pow(Math.max(0, 1.0 - v * 1.04), 1.44);
-      const upperDark = Math.pow(Math.max(0, (v - 0.38) / 0.62), 1.25);
-      // Recessed stone threshold jambs & lintel shadow framing the doorway perimeter for real architectural depth
-      const jambShadow = Math.pow(Math.max(0, (Math.abs(dx) - 0.66) / 0.34), 1.55) * 0.54;
-      const lintelShadow = Math.pow(Math.max(0, (v - 0.74) / 0.26), 1.45) * 0.56;
+      // Floor-hugging warm sandstone dust mist rising softly into the upper corridor shadow (matching S03 depth fade)
+      const floorMist = Math.pow(Math.max(0, 1.0 - v * 0.96), 1.24);
+      const upperDark = Math.pow(Math.max(0, (v - 0.42) / 0.58), 1.25);
+      // Soft recessed stone threshold jambs & lintel shadow framing the doorway without a hard black cutout
+      const jambShadow = Math.pow(Math.max(0, (Math.abs(dx) - 0.68) / 0.32), 1.55) * 0.38;
+      const lintelShadow = Math.pow(Math.max(0, (v - 0.76) / 0.24), 1.45) * 0.38;
       // Faint recessed threshold floor-sill step shadow separating the ramp end from the deeper chamber floor
-      const sillBand = Math.exp(-Math.pow((v - 0.09) / 0.048, 2)) * (1.0 - Math.abs(dx) * 0.22) * 0.28;
-      // Soft mottled warm floating dust clouds suspended across the threshold
+      const sillBand = Math.exp(-Math.pow((v - 0.09) / 0.048, 2)) * (1.0 - Math.abs(dx) * 0.22) * 0.24;
+      // Soft mottled warm floating dust clouds suspended across the threshold and upper-mid doorway
       const dustCloud =
-        (0.55 + 0.45 * Math.sin(u * 9.4 + v * 5.8 + 0.6) * Math.cos(u * 5.2 - v * 8.2)) *
-        Math.exp(-Math.pow((v - 0.34) / 0.30, 2)) *
-        (1.0 - Math.abs(dx) * 0.28);
+        (0.58 + 0.42 * Math.sin(u * 9.4 + v * 5.8 + 0.6) * Math.cos(u * 5.2 - v * 8.2)) *
+        Math.exp(-Math.pow((v - 0.42) / 0.36, 2)) *
+        (1.0 - Math.abs(dx) * 0.24);
       // Dim lower-room flanking column & inner-wall silhouettes receding into the central aisle
       const colL = Math.exp(-Math.pow((u - 0.28) / 0.058, 2));
       const colR = Math.exp(-Math.pow((u - 0.72) / 0.058, 2));
       const innerHallL = Math.exp(-Math.pow((u - 0.14) / 0.095, 2)) * 0.48;
       const innerHallR = Math.exp(-Math.pow((u - 0.86) / 0.095, 2)) * 0.48;
-      const colShadow = (colL + colR + innerHallL + innerHallR) * (1.0 - floorMist * 0.58) * 0.42;
+      const colShadow = (colL + colR + innerHallL + innerHallR) * (1.0 - floorMist * 0.58) * 0.36;
       // Subtle deeper central aisle recession behind the threshold mist
       const aisleRecess =
         Math.exp(-Math.pow(dx / 0.36, 2)) *
-        Math.exp(-Math.pow((v - 0.52) / 0.30, 2)) *
-        0.24;
+        Math.exp(-Math.pow((v - 0.54) / 0.30, 2)) *
+        0.20;
       // Soft diagonal warm dust scatter from upper-right skylight crossing the far threshold
-      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.30, 2)) * (1.0 - upperDark * 0.60);
+      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.32, 2)) * (1.0 - upperDark * 0.46);
       const veilTone = Math.max(
         0,
         Math.min(
           1,
-          floorMist * 0.78 +
-            dustCloud * 0.30 +
-            diag * 0.32 -
-            colShadow * 0.46 -
-            jambShadow * 0.48 -
-            lintelShadow * 0.50 -
+          floorMist * 0.80 +
+            dustCloud * 0.38 +
+            diag * 0.34 -
+            colShadow * 0.38 -
+            jambShadow * 0.34 -
+            lintelShadow * 0.34 -
             sillBand -
             aisleRecess,
         ),
       );
-      const r = 26 + 136 * veilTone;
-      const g = 20 + 104 * veilTone;
-      const b = 14 + 70 * veilTone;
+      const r = 36 + 130 * veilTone;
+      const g = 27 + 99 * veilTone;
+      const b = 19 + 66 * veilTone;
       // Translucent mid-height window lets distant Hall of Pillars architecture breathe through the recessed threshold mist
-      const midWindow = Math.exp(-Math.pow((v - 0.48) / 0.25, 2)) * (1.0 - Math.abs(dx) * 0.52);
+      const midWindow = Math.exp(-Math.pow((v - 0.48) / 0.26, 2)) * (1.0 - Math.abs(dx) * 0.52);
       const alpha =
         horiz *
         Math.max(
-          0.34,
+          0.36,
           Math.min(
-            0.92,
-            0.50 +
-              0.28 * floorMist +
-              0.13 * dustCloud +
-              0.26 * upperDark +
-              0.18 * (jambShadow + lintelShadow) +
-              0.16 * colShadow -
-              0.22 * midWindow,
+            0.90,
+            0.52 +
+              0.26 * floorMist +
+              0.16 * dustCloud +
+              0.22 * upperDark +
+              0.14 * (jambShadow + lintelShadow) +
+              0.14 * colShadow -
+              0.20 * midWindow,
           ),
         );
 
@@ -1766,8 +1766,8 @@ function createRampDepthHaze(): {
 
   // 2 progressive atmospheric depth planes merged back-to-front into 1 draw call (left atlas panel u=0.01..0.49)
   const layers: Array<{ z: number; opacity: number; tint: number }> = [
-    { z: -27.2, opacity: 0.75, tint: 0x9c7c58 },
-    { z: -20.4, opacity: 0.30, tint: 0xd6b284 },
+    { z: -27.2, opacity: 0.78, tint: 0xa88660 },
+    { z: -20.4, opacity: 0.42, tint: 0xd8b588 },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
