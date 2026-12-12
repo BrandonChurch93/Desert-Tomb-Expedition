@@ -685,7 +685,7 @@ function createRampEntranceDaylightPortal(): {
         vec2 centered = (vUv - vec2(0.5, 0.56)) * vec2(1.85, 1.75);
         float rad = clamp(1.0 - dot(centered, centered) * 0.72, 0.0, 1.0);
         vec2 edge = abs(vUv * 2.0 - 1.0);
-        float borderSoft = smoothstep(1.0, 0.28, max(edge.x, edge.y));
+        float borderSoft = 1.0 - smoothstep(0.28, 1.0, max(edge.x, edge.y));
         float falloff = rad * borderSoft;
         vec3 distantWarm = vec3(0.16, 0.10, 0.048) * falloff + vec3(0.016, 0.011, 0.007);
         vec3 col = mix(nearCol, distantWarm, farFade);
@@ -713,7 +713,7 @@ function createRampEntranceDaylightPortal(): {
     name: 'ramp_entrance_daylight_halo_mat',
     uniforms: {
       uMap: { value: haloTex },
-      uColor: { value: new THREE.Color(0xffdea0) },
+      uColor: { value: new THREE.Color(0xffd288) },
       uOpacity: { value: 0.26 },
     },
     vertexShader: `
@@ -744,10 +744,10 @@ function createRampEntranceDaylightPortal(): {
         vec2 cLR = (vUv - vec2(0.80, 0.20)) * vec2(4.4, 5.2);
         float upperCornerGlow = exp(-dot(cUL, cUL)) + exp(-dot(cUR, cUR));
         float lowerCornerGlow = exp(-dot(cLL, cLL)) + exp(-dot(cLR, cLR));
-        float lintelBar = exp(-pow((vUv.y - 0.75) * 4.6, 2.0)) * smoothstep(0.08, 0.26, vUv.x) * smoothstep(0.92, 0.74, vUv.x);
+        float lintelBar = exp(-pow((vUv.y - 0.75) * 4.6, 2.0)) * smoothstep(0.08, 0.26, vUv.x) * (1.0 - smoothstep(0.74, 0.92, vUv.x));
         float lintelBloom = (0.52 * upperCornerGlow + 0.32 * lowerCornerGlow + 0.42 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
         float outAlpha = min(1.0, a + lintelBloom * 0.56);
-        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.92, 0.74), clamp((lintelBloom * 0.56) / max(outAlpha, 0.0001), 0.0, 1.0));
+        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.88, 0.64), clamp((lintelBloom * 0.56) / max(outAlpha, 0.0001), 0.0, 1.0));
         gl_FragColor = vec4(col, outAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
