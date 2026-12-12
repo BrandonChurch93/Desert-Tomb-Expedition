@@ -1667,6 +1667,7 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     squareness: number,
     weatherAmp: number,
     phase: number,
+    midSwell = 0,
   ): THREE.BufferGeometry => {
     const curve = new THREE.CatmullRomCurve3(points);
     const g = new THREE.TubeGeometry(curve, tubularSegs, 1.0, radialSegs, false);
@@ -1679,7 +1680,8 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     for (let i = 0; i <= tubularSegs; i++) {
       const t = i / tubularSegs;
       curve.getPointAt(t, center);
-      const rBase = radiusStart + (radiusEnd - radiusStart) * t;
+      const swell = midSwell * Math.sin(Math.PI * t);
+      const rBase = radiusStart + (radiusEnd - radiusStart) * t + swell;
       const nVec = frames.normals[i];
       const bVec = frames.binormals[i];
 
@@ -1946,22 +1948,22 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
       }
     }
 
-    // Thick chiseled Egyptian stone arms: seamless GLB bicep match -> defined elbow -> heavy forearm -> sculpted hand on knee
+    // Thick chiseled Egyptian stone arms: seamless GLB bicep match -> broad monumental lower arm & elbow -> heavy forearm -> sculpted hand on knee
     for (const armSide of [-1, 1] as const) {
       const armPoints = [
-        new THREE.Vector3(cx + armSide * 0.618, 0.85, 0.875),
-        new THREE.Vector3(cx + armSide * 0.612, 0.54, 0.90),
-        new THREE.Vector3(cx + armSide * 0.570, 0.35, 0.98),
-        new THREE.Vector3(cx + armSide * 0.42, 0.255, 1.28),
-        new THREE.Vector3(cx + armSide * 0.262, 0.220, 1.54),
+        new THREE.Vector3(cx + armSide * 0.605, 0.86, 0.875),
+        new THREE.Vector3(cx + armSide * 0.585, 0.55, 0.905),
+        new THREE.Vector3(cx + armSide * 0.555, 0.355, 0.995),
+        new THREE.Vector3(cx + armSide * 0.415, 0.265, 1.28),
+        new THREE.Vector3(cx + armSide * 0.262, 0.228, 1.54),
       ];
       parts.push({
-        geometry: buildLoftedLimb(armPoints, 10, 0.104, 0.092, 8, 0.058, 0.011, pW + armSide * 1.9),
+        geometry: buildLoftedLimb(armPoints, 10, 0.105, 0.106, 8, 0.068, 0.011, pW + armSide * 1.9, 0.022),
       });
-      // Solid chiseled elbow mass to give a crisp Egyptian anatomical bend (no rubber-hose curve)
+      // Solid chiseled elbow mass to give a crisp monumental Egyptian anatomical bend
       parts.push({
-        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.112, 8, 5), 0.008, pW + armSide * 2.1),
-        matrix: makeTransform(cx + armSide * 0.578, 0.35, 0.96, 0, 0, 0, 1.0, 1.06, 1.04),
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.124, 8, 5), 0.008, pW + armSide * 2.1),
+        matrix: makeTransform(cx + armSide * 0.560, 0.355, 0.985, 0, 0, 0, 1.0, 1.08, 1.06),
       });
       // 6. Sculpted carved sandstone palm + 4 separated fingers + thumb resting flush over the knee crest
       const hx = cx + armSide * 0.245;
