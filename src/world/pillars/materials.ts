@@ -618,20 +618,20 @@ float pillarsWallSootPlume(vec3 wp) {
           float mAng = atan(mPos.y, mPos.x);
           float mTarnishWobble = 0.055 * sin(mAng * 7.0 + mRad * 11.0) + 0.035 * cos(mAng * 13.0 - mRad * 8.0);
           float mTarnishRing = smoothstep(0.84, 0.995, mRad + mTarnishWobble * 0.7);
-          // Broad blazing creamy-white solar reflection filling the oval plate out toward the bronze bezel (matching S04)
+          // Broad blazing champagne-ivory solar reflection filling the oval plate into a recessed bronze bezel lip (matching S04)
           float mCoreDist = length((mPos - vec2(0.04, 0.06)) * vec2(0.96, 0.90));
-          float mHotspot = exp(-mCoreDist * mCoreDist * 1.75);
-          float mHalo = exp(-mCoreDist * mCoreDist * 0.62);
-          float mRimShadow = smoothstep(1.0, 0.34, mRad) * (1.0 - 0.30 * mTarnishRing);
-          float mSpecGrad = 0.92 + 0.22 * smoothstep(-0.8, 0.85, dot(mPos, vec2(0.58, 0.81)));
+          float mHotspot = exp(-mCoreDist * mCoreDist * 1.85);
+          float mHalo = exp(-mCoreDist * mCoreDist * 0.66);
+          float mRimShadow = smoothstep(1.0, 0.42, mRad) * (1.0 - 0.38 * mTarnishRing);
+          float mSpecGrad = 0.90 + 0.24 * smoothstep(-0.8, 0.85, dot(mPos, vec2(0.58, 0.81)));
           // Tactile hammered-bronze micro-variation from the hammered map
           float mGrain = 0.92 + 0.16 * dot(diffuseColor.rgb, vec3(0.333));
           float mView = 0.78 + 0.22 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.45);
-          // Blazing creamy white-gold solar strike core surrounded by warm sunlit gold halo & subtle bezel lip shading
-          vec3 mTint = mix(vec3(1.04, 0.78, 0.38), vec3(1.30, 1.12, 0.76), mHalo);
-          mTint = mix(mTint, vec3(1.52, 1.44, 1.20), mHotspot);
-          mTint = mix(mTint, vec3(0.68, 0.56, 0.32), mTarnishRing * 0.28);
-          float mFalloff = (0.36 + 0.40 * mHalo + 0.58 * mHotspot) * (0.50 + 0.50 * mRimShadow) * mSpecGrad * mGrain * mView;
+          // Blazing champagne-ivory solar strike core surrounded by warm burnished-gold halo & recessed antique bronze bezel lip
+          vec3 mTint = mix(vec3(0.98, 0.72, 0.32), vec3(1.26, 1.04, 0.64), mHalo);
+          mTint = mix(mTint, vec3(1.56, 1.42, 1.10), mHotspot);
+          mTint = mix(mTint, vec3(0.56, 0.44, 0.24), mTarnishRing * 0.42);
+          float mFalloff = (0.34 + 0.40 * mHalo + 0.60 * mHotspot) * (0.46 + 0.54 * mRimShadow) * mSpecGrad * mGrain * mView;
           totalEmissiveRadiance *= mTint * mFalloff;
         #else
           float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
@@ -639,7 +639,7 @@ float pillarsWallSootPlume(vec3 wp) {
         #endif
       `);
   };
-  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v4';
+  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v5';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
