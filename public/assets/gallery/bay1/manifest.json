@@ -11,8 +11,8 @@
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "model",
       "triangles": 42597,
-      "bytes": 1556096,
-      "sha256": "efa961594257f4022fa15d53b5e7904b8917482025c61000c79b518a8db90a82"
+      "bytes": 1850996,
+      "sha256": "97de187407410a112eee6846dd523147c2bb1b21060e369e402fc0f4083629ab"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
@@ -21,8 +21,8 @@
       "colorSpace": "sRGB",
       "width": 4096,
       "height": 4096,
-      "bytes": 4186393,
-      "sha256": "ab133c82ed48e4a02694d501e438d075f141d2c284a52e74af53bc73d1974d5f"
+      "bytes": 4462098,
+      "sha256": "994bd33daec990365757248804af3dce9a7c83698d481ecd4f1918b9823706ce"
     },
     {
       "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
@@ -41,8 +41,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 3780448,
-      "sha256": "18763506c10d6cd42fbfeff4c9d4f28a85e776384d8c0fbb8e9cbf3c548cee8c"
+      "bytes": 4016465,
+      "sha256": "57e3ef6bb379af8f75c3f38e65cefc5b0148162e7903a49235db907bcfd2f153"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.png",
