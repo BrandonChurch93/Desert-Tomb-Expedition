@@ -283,12 +283,27 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
 
   let idx = 0;
   while (idx < starCount) {
-    const inBand = idx < Math.floor(starCount * 0.52);
+    const inCanyonExitSector = idx < 560;
+    const inTombFrontSector = idx >= 560 && idx < 800;
+    const inBand = idx >= 800 && idx < Math.floor(starCount * 0.65);
     const u = rand();
     const v = rand();
-    const theta = u * Math.PI * 2;
-    // Bias toward lower-to-mid elevations (2..45 deg) where horizon cameras look.
-    const sinPhi = 0.032 + Math.pow(v, 1.55) * 0.968;
+    let theta: number;
+    let sinPhi: number;
+    if (inCanyonExitSector) {
+      // Concentrate crisp pinpoint stars into the canyon-mouth night sky window
+      // (s13b & walking exit azimuth ≈ +0.94 rad, low-to-mid elevations; 0 extra points; Trial 113)
+      theta = 0.36 + u * 1.16;
+      sinPhi = 0.042 + Math.pow(v, 1.35) * 0.42;
+    } else if (inTombFrontSector) {
+      // Concentrate pinpoint stars into the tomb-front sky window (s13a azimuth ≈ -1.57 rad)
+      theta = -2.18 + u * 1.22;
+      sinPhi = 0.065 + Math.pow(v, 1.25) * 0.46;
+    } else {
+      theta = u * Math.PI * 2;
+      // Bias toward lower-to-mid elevations (2..45 deg) where horizon cameras look.
+      sinPhi = 0.032 + Math.pow(v, 1.55) * 0.968;
+    }
     const cosPhi = Math.sqrt(Math.max(0, 1 - sinPhi * sinPhi));
     dir.set(Math.cos(theta) * cosPhi, sinPhi, Math.sin(theta) * cosPhi);
 
@@ -302,7 +317,18 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
     positions[idx * 3 + 2] = 30 + dir.z * radius;
 
     const mag = rand();
-    const size = mag > 0.965 ? 3.5 + rand() * 1.4 : mag > 0.82 ? 2.2 + rand() * 0.85 : 1.15 + rand() * 0.75;
+    const size =
+      inCanyonExitSector || inTombFrontSector
+        ? mag > 0.955
+          ? 2.8 + rand() * 0.9
+          : mag > 0.78
+            ? 1.85 + rand() * 0.65
+            : 1.05 + rand() * 0.65
+        : mag > 0.965
+          ? 3.5 + rand() * 1.4
+          : mag > 0.82
+            ? 2.2 + rand() * 0.85
+            : 1.15 + rand() * 0.75;
     sizes[idx] = size;
 
     const brightness = (mag > 0.965 ? 1.0 : mag > 0.82 ? 0.86 : 0.44 + rand() * 0.36)
