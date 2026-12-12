@@ -58,11 +58,11 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
     float finalShape;
     vec3 col;
     if (vWorldPos.z < -64.9) {
-      // Distant warm golden dust/torch-glow veil inside the far open doorway threshold (z < -64.8)
-      vec2 centered = vec2((vUv.x - 0.5) * 1.52, (vUv.y - 0.48) * 1.40);
-      float threshRadial = exp(-dot(centered, centered) * 0.85);
-      finalShape = threshRadial * (0.76 + 0.24 * smoothstep(0.08, 0.86, vUv.y)) * 1.95;
-      col = mix(vec3(1.0, 0.36, 0.04), vec3(1.0, 0.56, 0.10), smoothstep(0.10, 0.86, vUv.y));
+      // Deep shadowed doorway recession: soft low-intensity warm umber-amber tomb haze so the interior reads deep behind the gold lintel without turning flat black
+      vec2 centered = vec2((vUv.x - 0.5) * 1.55, (vUv.y - 0.42) * 1.48);
+      float threshRadial = exp(-dot(centered, centered) * 1.05);
+      finalShape = threshRadial * (0.48 + 0.52 * (1.0 - smoothstep(0.28, 0.92, vUv.y))) * 0.58;
+      col = mix(vec3(0.78, 0.28, 0.04), vec3(0.92, 0.44, 0.08), smoothstep(0.08, 0.78, vUv.y));
     } else {
       // Overhead luminous golden sunbeam shaft with fanning crepuscular rays descending onto the sun-disc portal (matching S06)
       float fanX = (vUv.x - 0.5) / (0.68 + 0.58 * (1.0 - vUv.y));
@@ -75,7 +75,9 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
         + dot(vec4(0.34, 0.48, 0.58, 0.44), exp(-rv * rv))
         + 0.30 * exp(-r5 * r5);
       float vertGrad = 0.26 + 0.74 * smoothstep(0.08, 0.88, vUv.y);
-      finalShape = coneX * rays * vertGrad * 1.72;
+      // Carve subtle contrast around the shadowed doorway aperture (|x| < 0.62, y < -1.25) so the interior recession stays deep
+      float doorHole = (1.0 - smoothstep(0.45, 0.72, abs(vWorldPos.x))) * (1.0 - smoothstep(-1.42, -1.10, vWorldPos.y));
+      finalShape = coneX * rays * vertGrad * 1.72 * (1.0 - 0.58 * doorHole);
       // Linear-space warm golden sunbeam (low linear blue preserves rich sunlit gold after ACES/sRGB encoding)
       col = mix(vec3(1.0, 0.52, 0.09), vec3(1.0, 0.72, 0.22), smoothstep(0.18, 0.90, vUv.y));
     }

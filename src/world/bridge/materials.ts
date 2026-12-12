@@ -194,6 +194,40 @@ float bDeckNoise(vec2 p) {
     envMap,
     envMapIntensity: 0,
   });
+  farWallStone.onBeforeCompile = (shader): void => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFarWallWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvFarWallWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFarWallWorldPos;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        // Deepen shadowy interior doorway reveal & soffit just past the gilded threshold (z < -65.0)
+        float bDoorReveal = (1.0 - smoothstep(0.58, 0.72, abs(vFarWallWorldPos.x)))
+          * (1.0 - smoothstep(-1.32, -1.16, vFarWallWorldPos.y))
+          * (1.0 - smoothstep(-65.98, -64.96, vFarWallWorldPos.z));
+        if (bDoorReveal > 0.001) {
+          float bRecessAO = mix(1.0, 0.16, bDoorReveal);
+          diffuseColor.rgb *= bRecessAO;
+        }
+        `,
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `#include <aomap_fragment>
+        if (bDoorReveal > 0.001) {
+          float bRecessIndirect = mix(1.0, 0.14, bDoorReveal);
+          reflectedLight.indirectDiffuse *= bRecessIndirect;
+          reflectedLight.indirectSpecular *= bRecessIndirect;
+        }
+        `,
+      );
+  };
+  farWallStone.customProgramCacheKey = (): string => 'bridge_far_wall_recess_v1';
 
   // Burnished antique Egyptian temple gold leaf (luminous hammered gold for portal surround, sun disc & column shafts — S06):
   const hammeredGold = new THREE.MeshStandardMaterial({

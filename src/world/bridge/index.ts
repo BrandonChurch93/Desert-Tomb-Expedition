@@ -604,6 +604,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float bWallAO = exp(-(bDy * bDy + bDz * bDz) * 1.15) * smoothstep(2.45, 2.70, vBridgeWorldPos.x);
                           diffuseColor.rgb *= 1.0 - 0.58 * bWallAO;
                         }
+                        // Deepened shadowed recession on the stone doorway reveal just past the far gilded threshold (z < -64.95)
+                        if (vBridgeWorldPos.z < -64.95 && abs(vBridgeWorldPos.x) < 0.78 && vBridgeWorldPos.y < -1.12) {
+                          float doorDepth = 1.0 - smoothstep(-65.95, -64.95, vBridgeWorldPos.z);
+                          float doorFrame = (1.0 - smoothstep(0.58, 0.78, abs(vBridgeWorldPos.x))) * (1.0 - smoothstep(-1.32, -1.12, vBridgeWorldPos.y));
+                          diffuseColor.rgb *= mix(1.0, 0.22, doorDepth * doorFrame);
+                        }
                         // Recessed ashlar pit masonry courses & horizontal sedimentary strata below the deck, fading into chasm mist
                         float pitStrataBand = 0.0;
                         float pitBevelCatch = 0.0;
@@ -675,7 +681,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v14_bracket_ao';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v15_door_recess';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
