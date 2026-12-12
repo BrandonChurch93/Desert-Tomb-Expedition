@@ -933,13 +933,13 @@ export function buildPillarsGeometry(
         } else {
           const grain = 0.84 + 0.32 * hash2(Math.floor((wx + 5.0) * 8.0), Math.floor((wz + 55.0) * 8.0));
           const upperLit = smoothstep(5.53, 5.70, wy);
-          const fractureRim = (1.0 - smoothstep(0.48, 0.72, dist)) * (1.0 - upperLit);
-          const outerBlend = smoothstep(0.58, 0.84, dist) * (1.0 - upperLit);
-          // Warm dark sandstone outer skirt matching coffered ceiling, shadowed jagged fracture lip,
-          // and sunlit golden-white inner shaft bevel
-          const baseR = 0.20 * outerBlend + 0.095 * (1.0 - outerBlend) + 0.14 * fractureRim;
-          const baseG = 0.14 * outerBlend + 0.068 * (1.0 - outerBlend) + 0.10 * fractureRim;
-          const baseB = 0.085 * outerBlend + 0.044 * (1.0 - outerBlend) + 0.06 * fractureRim;
+          const fractureRim = (1.0 - smoothstep(0.46, 0.72, dist)) * (1.0 - upperLit);
+          const outerBlend = smoothstep(0.58, 0.90, dist) * (1.0 - upperLit);
+          // Deep coffered-ceiling umber outer skirt (no bright rectangular frame), dark jagged fracture lip,
+          // and sunlit golden-white inner shaft bevel matching S04
+          const baseR = 0.068 * outerBlend + 0.115 * (1.0 - outerBlend) + 0.15 * fractureRim;
+          const baseG = 0.048 * outerBlend + 0.082 * (1.0 - outerBlend) + 0.11 * fractureRim;
+          const baseB = 0.030 * outerBlend + 0.052 * (1.0 - outerBlend) + 0.065 * fractureRim;
           r = (baseR + 2.35 * upperLit) * grain;
           g = (baseG + 2.02 * upperLit) * grain;
           b = (baseB + 1.50 * upperLit) * grain;
