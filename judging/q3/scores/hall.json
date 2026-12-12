@@ -1,27 +1,34 @@
 {
   "unit": "hall",
   "branch": "quality3/hall",
-  "commit": "7cfd887987ddbd73e38c388345f31889cd4b3910",
-  "judged_at_mt": "2026-12-11 09:23 PM MST",
+  "commit": "10e61a2058373556c1154efb313221c72d07c444",
+  "rejudge_number": 134,
+  "judged_at_mt": "2026-12-11 10:50 PM MST",
   "score": 7.4,
-  "verdict": "PROVISIONAL (near-door gate FAIL; last PASS 7.0)",
-  "last_pass_score": 7.0,
+  "verdict": "PASS",
+  "previous_pass_score": 7.0,
+  "previous_provisional_score": 7.4,
   "gate_ceiling_pct": 2.0,
-  "step": "win-back step 5 (gallery_shell_liner prep for step 6)",
+  "step": "win-back step 6 (doorway scissor clip — GATE PASSED)",
   "frametime_5leg_vs_242c116b": {
     "near_door": {
-      "legs_ms": { "A1": 1586.5, "B1": 1674.9, "A2": 1573.5, "B2": 1718.0, "A3": 1573.1 },
-      "base_median_ms": 1573.5,
-      "base_spread_ms": 13.4,
-      "base_spread_pct": 0.85,
-      "new_median_ms": 1696.45,
-      "delta_pct": 7.81,
+      "legs_ms": { "A1": 1581.4, "B1": 957.6, "A2": 1570.0, "B2": 969.9, "A3": 1567.4 },
+      "base_median_ms": 1570.0,
+      "base_spread_ms": 14.0,
+      "base_spread_pct": 0.89,
+      "new_median_ms": 963.75,
+      "delta_pct": -38.61,
       "drawCalls": 144,
       "triangles": 356315,
-      "pass": false
+      "pass": true
     }
   },
-  "visual_loss_check": "ZERO visual loss across gallery.test, gallery.look, near-door, gallery-back; pin-hole seam dots behind hall stone closed to dark",
-  "full_suite": "106/107 files, 706/707 tests PASS (ex-known 1-px gallery.look still-fresh flake)",
-  "sheet": "judging/q3/sheets/hall-7cfd8879-sheet.jpg"
+  "visual_loss_check": "ZERO visual loss across gallery.test, gallery.look, near-door, gallery-back vs step 5 (sheet_diff_vs_step5: 703/921600 px = 0.076% JPEG/SwiftShader jitter)",
+  "full_suite": "108/108 files, 728/728 tests PASS",
+  "sheet": "judging/q3/sheets/hall-10e61a20-sheet.jpg",
+  "top_three_gaps": [
+    "Overhead aisle architrave/beam soffits along the left and right colonnade tops (01-gallery-test-rough, 02-gallery-look-rough, 04-gallery-back-rough) show bright pale-cream slivers right behind the upper lotus capitals; darkening/weathering those architrave ledges and adding capital-to-beam contact AO will eliminate the distracting white streaks along the ceiling line.",
+    "South end wall mural and dado around the Key Room doorway (03-near-door-rough) read slightly uniform and flat; adding aged plaster crack variation, warm torchlight falloff pooling around the doorway jambs, and deeper sculpted lintel/jamb stone trim around the Key Room portal will elevate the reverse view.",
+    "Central aisle floor flagstones and sand drifts (01-gallery-test-rough, 02-gallery-look-rough, 04-gallery-back-rough) read slightly uniform warm tan; sharpening recessed flagstone mortar joints, subtle per-slab limestone tonal variation, and crisper wind-rippled sand edges against the plinth bases will bring the hall floor up to the 9.9 standard of the other 12 units."
+  ]
 }
