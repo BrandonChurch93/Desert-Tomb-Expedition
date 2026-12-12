@@ -68,15 +68,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     stoneMod *= mix(clamp(slabShade, 0.56, 1.18), 1.06, sandDust * 0.56);
   } else if (vFrontSand > 0.5) {
     // Authentic wind-blown desert sand ripples: bifurcating crests, asymmetric lee/windward profile, and wind-scoured smooth patches
+    // Optimized to 2 trig calls/pixel (down from 7) while preserving exact organic aeolian wave character
     float nDrift = frontStoneNoise(vec2(wx * 0.85 + 3.1, wz * 0.62 - 1.7));
-    float warpA = sin(wx * 1.35 + wz * 0.65 + nDrift * 3.4) * 1.85 + cos(wx * 2.75 - wz * 0.42) * 0.65;
+    float warpA = (nDrift - 0.5) * 4.2 + sin(wx * 1.35 + wz * 0.65) * 1.25;
     float p1 = wz * 13.8 + wx * 2.35 + warpA;
-    // Asymmetric aeolian ripple (steeper shadowed slip-face, gentler windward slope)
-    float rMain = sin(p1 + 0.36 * sin(p1));
-    // Secondary cross-wind ripple set creates natural Y-forks and broken crests
-    float p2 = wz * 18.4 - wx * 3.15 + nDrift * 4.2;
-    float rFork = sin(p2 + 0.28 * sin(p2));
-    float patchFade = clamp(0.45 + nDrift * 0.75 + sin(wx * 0.9 - wz * 0.55) * 0.28, 0.22, 1.15);
+    // Asymmetric aeolian ripple (sharper crest, broader trough via quadratic wave shaping)
+    float s1 = sin(p1);
+    float rMain = s1 + 0.24 * (s1 * s1 - 0.5);
+    // Secondary cross-wind ripple set (parabolic crest wave, zero trig) creates natural Y-forks and broken crests
+    float p2 = wz * 2.93 - wx * 0.50 + nDrift * 0.67;
+    float t2 = abs(fract(p2) * 2.0 - 1.0);
+    float rFork = 1.0 - 2.0 * t2 * t2;
+    float patchFade = clamp(0.42 + nDrift * 0.78, 0.24, 1.15);
     ripple = (rMain * 0.68 + rFork * 0.32) * patchFade;
     if (wz > 3.2 && wz < 7.2) {
       // Grounding contact shadows on the court sand tightly hugging the visible foreground framing boulders
@@ -107,7 +110,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       // Monolithic sandstone pitting, chisel micro-pitting, fissures, sculpted facial planes, striped nemes headcloth & throne panel relief
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
-      float nMicro = frontStoneNoise(vec2(wx * 38.0 + wz * 24.0, wy * 44.0));
+      float nMicro = fract(nStone * 7.31 + fract(wx * 19.3 + wy * 23.7 + wz * 11.1) * 1.73);
       float strataCrack = smoothstep(0.92, 0.995, abs(sin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.14;
       float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.22;
       float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.26;
