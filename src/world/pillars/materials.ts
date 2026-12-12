@@ -685,16 +685,16 @@ float pillarsWallSootPlume(vec3 wp) {
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xffd27a,
-    opacity: 0.21,
-    rimPower: 6.2,
+    color: 0xfff0c8,
+    opacity: 0.42,
+    rimPower: 3.4,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.52,
-    endFeather: 0.10,
-    streakStrength: 0.36,
-    endFlare: 2.35,
+    lengthFalloff: 0.22,
+    endFeather: 0.08,
+    streakStrength: 0.34,
+    endFlare: 2.65,
   });
 
   const dustMote = softenMoteMaterial(
