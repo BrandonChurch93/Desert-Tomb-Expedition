@@ -484,7 +484,13 @@ export function makeScorpionChitin(
         float seamCrevice = seamOcc * smoothstep(0.28, 0.66, roughnessFactor) * clamp(nView.y * 0.50 + 0.65, 0.32, 1.0);
         float seamDustShoulder = smoothstep(0.20, 0.06, seamDist) * (1.0 - smoothstep(0.055, 0.015, seamDist) * 0.70) * tergiteSpan * clamp(nView.y * 0.55 + 0.62, 0.30, 1.0) * (0.55 + 0.45 * wearVar);
         float ridgeGloss = (1.0 - smoothstep(0.14, 0.36, roughnessFactor)) * (1.0 - seamOcc * 0.75);
-        diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85)) * mix(1.0, 0.18, deepSeam * bodyCloseMask) * (1.0 + 0.18 * plateLip * bodyCloseMask);
+        // Anterior prosoma head-shield sculpting: median ocular furrow, paired supra-ocular carinae & frontal brow bevel
+        float prosomaSpan = smoothstep(0.50, 0.66, vBodyObjPos.z) * smoothstep(-0.02, 0.14, vBodyObjPos.y);
+        float ocularFurrow = (1.0 - smoothstep(0.03, 0.13, abs(vBodyObjPos.x))) * smoothstep(0.62, 0.78, vBodyObjPos.z) * (1.0 - smoothstep(0.98, 1.12, vBodyObjPos.z)) * prosomaSpan;
+        float supraCarina = smoothstep(0.11, 0.21, abs(vBodyObjPos.x)) * (1.0 - smoothstep(0.27, 0.42, abs(vBodyObjPos.x))) * smoothstep(0.58, 0.74, vBodyObjPos.z) * (1.0 - smoothstep(1.08, 1.22, vBodyObjPos.z)) * prosomaSpan;
+        float browBevel = smoothstep(1.00, 1.18, vBodyObjPos.z) * smoothstep(0.03, 0.16, vBodyObjPos.y) * (1.0 - smoothstep(0.24, 0.34, vBodyObjPos.y));
+        float prosomaRidge = clamp(supraCarina * 0.65 + browBevel * 0.90, 0.0, 1.0);
+        diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85)) * mix(1.0, 0.18, deepSeam * bodyCloseMask) * mix(1.0, 0.44, ocularFurrow * bodyCloseMask) * (1.0 + 0.18 * plateLip * bodyCloseMask);
         vec3 dustTint = vec3(0.88, 0.76, 0.56) * (dorsalDust * 0.16 + seamCrevice * 0.20 + seamDustShoulder * 0.34 * bodyCloseMask) * rimDrive * closeDamp;` : `
         diffPart *= mix(${claw ? '0.84' : '0.76'}, 1.0, dorsalDust);
         vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : chelicera ? '0.02 * (1.0 - isEyeMesh)' : '0.02'};`}
@@ -493,7 +499,7 @@ export function makeScorpionChitin(
         float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.16, 0.52' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
         vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'mix(vec3(1.02, 0.86, 0.64), vec3(1.12, 0.84, 0.52), clawFar) * mix(0.95, mix(1.58, 1.92, clawFar), smoothstep(1.10, 2.25, camDist))' : 'vec3(1.02, 0.86, 0.64) * 1.65'}
-          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge - 0.35 * legJointCrevice) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + 0.65 * plateLip * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask)' : ''};${clawGrainMod}
+          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge - 0.35 * legJointCrevice) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + (0.65 * plateLip + 0.38 * prosomaRidge) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.38, ocularFurrow * bodyCloseMask)' : ''};${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
         float _specThresh = ${specKneeThreshold};
         float _specHeadroom = ${specKneeHeadroom};
@@ -527,8 +533,9 @@ export function makeScorpionChitin(
         c2 *= c2; c2 *= c2; c2 *= c2; c2 *= c2;
         warmRim += (vec3(1.00, 0.94, 0.76) * (c1 + c2) * 2.10 * rimDrive * isEyeMesh
           + vec3(1.00, 0.90, 0.66) * sharpRim * chelTip * 0.65 * rimDrive * closeDamp * nearCamDamp * (1.0 - isEyeMesh)) * chelCloseMask;` : !tail ? `
-        // Worn bronze-amber beveled plate edges along dorsal tergite lips
-        warmRim += vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * rimDrive * closeDamp * nearCamDamp * 0.68 * bodyCloseMask;` : `
+        // Worn bronze-amber beveled plate edges along dorsal tergite lips + crisp grazing brow & supra-ocular carinae
+        warmRim += (vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * 0.68
+          + vec3(1.00, 0.72, 0.32) * prosomaRidge * sharpRim * 0.85) * rimDrive * closeDamp * nearCamDamp * bodyCloseMask;` : `
         // Crisp warm torch-gold grazing bevel highlights along overhanging metasoma tail-ring lips & lateral carina keels
         warmRim += vec3(1.00, 0.72, 0.30) * (tailLip * 0.75 + tailKeel * 0.38) * sharpRim * rimDrive * closeDamp * nearCamDamp * 0.68 * (1.0 - tailSocket * 0.90) * tailCloseMask;`}
 
@@ -549,7 +556,7 @@ export function makeScorpionChitin(
           ? 'scorpion-tail-ring-v3'
           : chelicera
             ? 'scorpion-chelicera-v3'
-            : 'scorpion-chitin-satin-v13';
+            : 'scorpion-chitin-satin-v14';
   return material;
 }
 
