@@ -500,6 +500,16 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _sideRays = clamp( ( 0.54 - _sideR ) * 2.6, 0.0, 1.0 );
                 _soot = clamp( _soot + _sideHalo * 0.42 + _sideRays * 0.14, 0.0, 0.84 );
               }
+              if ( vBurialWorldPos.z > -105.35 ) {
+                // South wall architectural recess AO (T101): vertical contact shadow flanking the stone doorway jambs, room corner creases, upper frieze cornice overhang, and gentle brazier-corner soot plumes
+                float _swJamb = clamp( ( 1.92 - abs( vBurialWorldPos.x ) ) * 2.4, 0.0, 1.0 ) * step( 1.28, abs( vBurialWorldPos.x ) );
+                float _swCorner = clamp( ( abs( vBurialWorldPos.x ) - 2.68 ) * 2.2, 0.0, 1.0 );
+                float _swCornice = clamp( ( vBurialWorldPos.y + 0.96 ) * 4.8, 0.0, 1.0 );
+                float _swDado = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 2.06 ) * 9.0 );
+                float _swBrazierPlume = clamp( ( abs( vBurialWorldPos.x ) - 1.95 ) * 1.15, 0.0, 1.0 )
+                  * clamp( ( -1.45 - vBurialWorldPos.y ) * 0.72, 0.0, 1.0 ) * ( 0.42 + 0.58 * _gPat );
+                _soot = clamp( _soot + _swJamb * 0.38 + _swCorner * 0.32 + _swCornice * 0.34 + _swDado * 0.18 + _swBrazierPlume * 0.30, 0.0, 0.82 );
+              }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             }`,
           );
