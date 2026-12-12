@@ -941,9 +941,10 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   collarGeo.translate(0, 0.385, 0);
   tintGeo(collarGeo, 0x6c4220);
 
-  const legProto = new THREE.CylinderGeometry(0.014, 0.018, 0.88, 6);
+  const legProto = new THREE.CylinderGeometry(0.014, 0.017, 0.88, 6);
   const strutProto = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 5);
-  const footProto = new THREE.TorusGeometry(0.024, 0.01, 5, 8, Math.PI * 1.15);
+  const footRadius = 0.028;
+  const footProto = new THREE.TorusGeometry(footRadius, 0.010, 6, 10, Math.PI * 0.95);
   const ringGeo = new THREE.TorusGeometry(0.195, 0.011, 6, 16);
   ringGeo.rotateX(Math.PI / 2);
   ringGeo.translate(0, -0.24, 0);
@@ -953,26 +954,42 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   const upVec = new THREE.Vector3(0, 1, 0);
   const mat4 = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
-  const scaleOne = new THREE.Vector3(1, 1, 1);
 
   const topPts: THREE.Vector3[] = [];
   const botPts: THREE.Vector3[] = [];
+  const sandLiftAt = (wx: number, wz: number): number => {
+    const tx = Math.max(0, Math.min(1, (wx - 0.96) / (2.02 - 0.96)));
+    return 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(wz * 0.75 + 4.10));
+  };
+  const tripodBaseAngle = 0.85;
   for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.35;
+    const a = (i / 3) * Math.PI * 2 + tripodBaseAngle;
+    const fx = Math.cos(a) * 0.275;
+    const fz = Math.sin(a) * 0.275;
+    // Land each tripod leg flush on the sloped ramp sand surface instead of a flat y plane
+    const groundYLocal = 0.125 * (bz + fz) + sandLiftAt(bx + fx, bz + fz) - by;
     const pTop = new THREE.Vector3(Math.cos(a) * 0.165, 0.33, Math.sin(a) * 0.165);
-    const pBot = new THREE.Vector3(Math.cos(a) * 0.275, -0.525, Math.sin(a) * 0.275);
+    const pBot = new THREE.Vector3(fx, groundYLocal + 0.010, fz);
     topPts.push(pTop);
     botPts.push(pBot);
 
+    const legDir = pTop.clone().sub(pBot);
+    const legLen = legDir.length();
     const leg = legProto.clone();
-    quat.setFromUnitVectors(upVec, pTop.clone().sub(pBot).normalize());
-    mat4.compose(pTop.clone().add(pBot).multiplyScalar(0.5), quat, scaleOne);
+    quat.setFromUnitVectors(upVec, legDir.normalize());
+    mat4.compose(pTop.clone().add(pBot).multiplyScalar(0.5), quat, new THREE.Vector3(1, legLen / 0.88, 1));
     leg.applyMatrix4(mat4);
     allGeos.push(tintTripodMetal(leg));
 
+    // Outward-curled forged-bronze scroll foot resting visibly on the sand and curling upward (matches S03)
     const foot = footProto.clone();
-    foot.rotateY(-a + Math.PI / 2);
-    foot.translate(pBot.x + Math.cos(a) * 0.018, pBot.y + 0.012, pBot.z + Math.sin(a) * 0.018);
+    foot.rotateZ(-Math.PI * 0.95);
+    foot.rotateY(-a);
+    foot.translate(
+      pBot.x + Math.cos(a) * footRadius,
+      pBot.y + footRadius,
+      pBot.z + Math.sin(a) * footRadius,
+    );
     allGeos.push(tintTripodMetal(foot));
   }
 
@@ -1440,15 +1457,24 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
     sandGeos.push(geo);
   }
 
-  // Faint contact shadows under the brazier tripod and its three iron feet on the sunlit stone/sand floor
+  // Grounded contact shadows under the brazier tripod and its three scroll feet on the sunlit stone/sand floor
   // (merged into the same sand-feather draw call, 0 added draw calls, 0 shader cost).
   {
+    const [bx, , bz] = RAMP_BRAZIER.centre;
     const spots: Array<{ cx: number; cz: number; rx: number; rz: number; uCenter: number; dark: number }> = [
-      { cx: 1.85, cz: -5.26, rx: 0.48, rz: 0.48, uCenter: 0.34, dark: 0.24 }, // broad tripod belly shadow
-      { cx: 2.11, cz: -5.17, rx: 0.14, rz: 0.14, uCenter: 0.44, dark: 0.14 }, // right-front iron foot
-      { cx: 1.64, cz: -5.08, rx: 0.14, rz: 0.14, uCenter: 0.44, dark: 0.14 }, // left-front iron foot
-      { cx: 1.80, cz: -5.53, rx: 0.14, rz: 0.14, uCenter: 0.44, dark: 0.14 }, // rear iron foot
+      { cx: bx, cz: bz + 0.03, rx: 0.44, rz: 0.44, uCenter: 0.58, dark: 0.14 }, // broad tripod belly shadow
     ];
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + 0.85;
+      spots.push({
+        cx: bx + Math.cos(a) * 0.30,
+        cz: bz + Math.sin(a) * 0.30,
+        rx: 0.135,
+        rz: 0.135,
+        uCenter: 0.72,
+        dark: 0.06,
+      });
+    }
     const segs = 10;
     const sPos: number[] = [];
     const sUv: number[] = [];
@@ -1457,7 +1483,7 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
     let vBase = 0;
     const sandLift = (x: number, z: number): number => {
       const tx = Math.max(0, Math.min(1, (x - 0.96) / (xOuter - 0.96)));
-      return 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + 4.10));
+      return 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + 4.10)) + 0.005;
     };
     for (const s of spots) {
       const cy = 0.125 * s.cz + sandLift(s.cx, s.cz);
@@ -2916,9 +2942,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     if (mine) {
       stale.push(old);
       mesh.material = mine;
-      // Sink the old low-poly GLB brazier bowl vertices (x=1.2..2.2, z=-6.1..-4.7) inside the hero brazier base
-      // so its over-bright baked-lightmap top cap never pokes through the soot-blackened hero brazier rim,
-      // while leaving the 3 wall-torch bronze cups (z < -6.1) completely untouched.
+      // Sink the old low-poly GLB brazier bowl & tripod vertices (x=1.2..2.22, z=-6.1..-4.7) inside the hero
+      // brazier base so neither its over-bright baked cap nor its legacy blunt legs double up against our sculpted
+      // hero brazier, while leaving the 3 wall-torch sconces & bronze cups (z < -6.1) completely untouched.
       if (mine.name === 'ramp_bronze') {
         const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
         if (posAttr) {
@@ -2927,7 +2953,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             const vx = posAttr.getX(i);
             const vy = posAttr.getY(i);
             const vz = posAttr.getZ(i);
-            if (vx > 1.2 && vx < 2.22 && vz > -6.1 && vz < -4.7 && vy > -0.4) {
+            if (vx > 1.2 && vx < 2.22 && vz > -6.1 && vz < -4.7 && vy > -0.9) {
               posAttr.setXYZ(i, RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[1] + 0.28, RAMP_BRAZIER.centre[2]);
               moved = true;
             }
