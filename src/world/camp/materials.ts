@@ -690,9 +690,9 @@ varying vec3 vStrawRim;`,
 
   const brassLamp = new THREE.MeshStandardMaterial({
     name: 'camp_brass_lamp',
-    color: 0xd9ac56,
-    roughness: 0.32,
-    metalness: 0.42,
+    color: 0xe6b655,
+    roughness: 0.26,
+    metalness: 0.52,
   });
 
   const bronzeDisc = new THREE.MeshStandardMaterial({
@@ -711,13 +711,13 @@ varying vec3 vStrawRim;`,
 
   const lampGlass = new THREE.MeshStandardMaterial({
     name: 'camp_lamp_glass',
-    color: 0xffe6bc,
-    emissive: 0xc86412,
-    emissiveIntensity: 0.24,
-    roughness: 0.06,
-    metalness: 0.18,
+    color: 0xffdf9e,
+    emissive: 0xe88620,
+    emissiveIntensity: 0.56,
+    roughness: 0.05,
+    metalness: 0.16,
     transparent: true,
-    opacity: 0.30,
+    opacity: 0.40,
     depthWrite: false,
     side: THREE.FrontSide,
     vertexColors: true,
