@@ -1841,25 +1841,25 @@ export function buildExpeditionTentGeometry(
       let v = 1.14;
       let warmOil = 0.0;
       if (part === 'shaft') {
-        const socketAo = 0.56 + 0.44 * smoothstep(-0.33, -0.16, py);
-        const ferruleAo = 1.0 - smoothstep(0.22, 0.33, py) * 0.26;
+        const socketAo = 0.62 + 0.38 * smoothstep(-0.33, -0.16, py);
+        const ferruleAo = 1.0 - smoothstep(0.22, 0.33, py) * 0.22;
         const palmBand = Math.exp(-Math.pow((py - 0.02) / 0.13, 2));
-        const sunLift = smoothstep(-0.24, 0.26, py) * 0.24;
-        v = (1.06 + sunLift - palmBand * 0.34) * socketAo * ferruleAo;
+        const sunLift = smoothstep(-0.24, 0.26, py) * 0.30;
+        v = (1.56 + sunLift - palmBand * 0.30) * socketAo * ferruleAo;
         warmOil = palmBand;
       } else if (part === 'crossbar') {
         // Crossbar local Y runs left-to-right across the D-grip; center is dark palm-worn
         const palmWear = Math.exp(-Math.pow(py / 0.034, 2));
-        v = 1.18 - palmWear * 0.36;
+        v = 1.66 - palmWear * 0.34;
         warmOil = palmWear;
       } else {
         // Curved D-grip yoke: darker at neck ferrule base, sunlit bleached ash at upper shoulders
-        const shoulderSun = smoothstep(-0.04, 0.05, py) * 0.26;
-        v = 0.92 + shoulderSun;
+        const shoulderSun = smoothstep(-0.04, 0.05, py) * 0.34;
+        v = 1.42 + shoulderSun;
       }
-      cols[i * 3] = Math.min(1.36, v * (1.10 + warmOil * 0.06));
-      cols[i * 3 + 1] = Math.min(1.26, v * (1.00 - warmOil * 0.04));
-      cols[i * 3 + 2] = Math.min(1.06, v * (0.84 - warmOil * 0.10));
+      cols[i * 3] = Math.min(2.15, v * (1.16 + warmOil * 0.04));
+      cols[i * 3 + 1] = Math.min(2.05, v * (1.13 - warmOil * 0.03));
+      cols[i * 3 + 2] = Math.min(1.88, v * (1.04 - warmOil * 0.08));
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     return geo;
@@ -1927,20 +1927,21 @@ export function buildExpeditionTentGeometry(
     // Socket collar AO & oxidized forged iron near top center + top tread shadow + bright forged spine catchlight
     const collarMask = Math.exp(-absX * absX * 4.6) * smoothstep(0.02, 0.15, by);
     const topTreadShadow = smoothstep(0.115, 0.155, by) * 0.24;
-    const collarAo = Math.max(0.32, 1.0 - collarMask * 0.56 - topTreadShadow);
-    const spineLift = 1.0 + spineMask * 0.36;
-    const baseR = 1.72;
-    const baseG = 1.76;
-    const baseB = 1.84;
-    const clayR = 2.18;
-    const clayG = 1.74;
-    const clayB = 1.22;
-    const mudR = 0.96;
-    const mudG = 0.84;
-    const mudB = 0.70;
-    const wearR = 2.68;
-    const wearG = 2.72;
-    const wearB = 2.80;
+    const collarAo = Math.max(0.42, 1.0 - collarMask * 0.48 - topTreadShadow);
+    const rimGlint = smoothstep(0.70, 1.0, absX) * 0.18;
+    const spineLift = 1.0 + spineMask * 0.32 + rimGlint;
+    const baseR = 2.28;
+    const baseG = 2.30;
+    const baseB = 2.34;
+    const clayR = 2.55;
+    const clayG = 2.24;
+    const clayB = 1.78;
+    const mudR = 1.24;
+    const mudG = 1.12;
+    const mudB = 0.96;
+    const wearR = 2.95;
+    const wearG = 2.98;
+    const wearB = 3.04;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
