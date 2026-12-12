@@ -889,18 +889,18 @@ export function buildPillarsGeometry(
           const topLip = smoothstep(-2.87, -2.80, wy);
           const sootVar = 0.72 + 0.28 * hash2(Math.floor(wz * 2.1), sideKey + 3.1);
           const heightGrad = smoothstep(sootFloorY, -2.802, wy);
-          // Deep burnt-charcoal soot clinging to the top inner lip right beside the tallest flame tongues
-          const innerLipSoot = topLip * innerEdge * (0.36 + 0.64 * flarePeak) * sootVar * 0.96;
+          // Warm scorched-umber soot clinging to the top inner lip right beside the tallest flame tongues (never pitch-black)
+          const innerLipSoot = topLip * innerEdge * (0.32 + 0.56 * flarePeak) * sootVar * 0.72;
           // Smoky scorch licking across the top coping rim and upper lip face right beside surging flame peaks
-          const outerLickSoot = heightGrad * (0.18 + 0.82 * flarePeak) * (0.58 + 0.36 * innerEdge) * sootVar * 0.88;
+          const outerLickSoot = heightGrad * (0.16 + 0.68 * flarePeak) * (0.50 + 0.34 * innerEdge) * sootVar * 0.66;
           // Subtle soot darkening tucked into the upper coping masonry seams beside the hottest flames
           const seamPhase = (((wz + 52.0) / 1.15) % 1 + 1) % 1;
           const seamDist = Math.min(seamPhase, 1 - seamPhase, Math.abs(seamPhase - 0.5));
-          const seamSoot = topLip * (0.35 + 0.65 * flarePeak) * (1 - smoothstep(0.0, 0.16, seamDist)) * 0.34;
+          const seamSoot = topLip * (0.30 + 0.55 * flarePeak) * (1 - smoothstep(0.0, 0.16, seamDist)) * 0.28;
           const soot = clamp01(Math.max(innerLipSoot, outerLickSoot) + seamSoot);
-          r = r * (1 - soot) + 0.045 * soot;
-          g = g * (1 - soot) + 0.036 * soot;
-          b = b * (1 - soot) + 0.030 * soot;
+          r = r * (1 - soot) + 0.20 * soot;
+          g = g * (1 - soot) + 0.135 * soot;
+          b = b * (1 - soot) + 0.088 * soot;
         }
         // Subtle under-lip overhang contact shadow right beneath the projecting coping curb (y ~ -2.97..-3.06)
         const underLip = smoothstep(-3.12, -2.99, wy) * (1 - smoothstep(-2.98, -2.92, wy)) * 0.36;
