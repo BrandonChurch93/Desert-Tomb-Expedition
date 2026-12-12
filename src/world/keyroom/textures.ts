@@ -373,42 +373,42 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     const fadeTop = Math.min(1, v / 0.07);
     const fadeBot = Math.pow(Math.max(0, 1 - Math.max(0, v - 0.08) / 0.92), 1.55);
     const envY = fadeTop * fadeBot;
-    // Powdery limestone dust plume right below the descending slab lip
-    const topPlume = Math.exp(-Math.pow((v - 0.14) / 0.18, 2));
+    // Powdery limestone dust plume right below the descending slab lip (gated by envY so top edge stays 0)
+    const topPlume = Math.exp(-Math.pow((v - 0.16) / 0.20, 2)) * envY;
     for (let x = 0; x < size; x++) {
       const u = x / size;
       const dx = Math.abs(u - 0.5) * 2;
-      const envX = Math.pow(Math.max(0, 1 - dx), 1.65);
+      const envX = Math.pow(Math.max(0, 1 - dx), 1.75);
 
       // Fine vertical pouring limestone sand filaments + soft powdery wisp
       const streamNarrow = tiledNoise2D(seed, hCurtain, u, v * 0.08, 24);
       const streamMicro = tiledNoise2D(seed, hCurtain ^ 0x2a71, u, v * 0.15, 62);
       const wisp = fbmTiled(seed, hCurtain ^ 0x6b19, u * 1.1, v * 0.45, 5);
-      const filament = Math.pow(Math.max(0, streamNarrow * 0.50 + streamMicro * 0.50 - 0.22) / 0.78, 1.75);
+      const filament = Math.pow(Math.max(0, streamNarrow * 0.50 + streamMicro * 0.50 - 0.21) / 0.79, 1.72);
 
       // Refined fine falling limestone powder grains & subtle stone-chip specks near the upper lip
       const grainRand = toUnit(hashInts(seed, hCurtain ^ 0x9f33, x, y));
-      const grainBand = envX * envY * (0.28 + 0.72 * filament + 0.30 * topPlume);
-      const isBrightGrain = grainRand > 0.968 && grainBand > 0.11;
-      const isDarkGrain = grainRand < 0.018 && grainBand > 0.14 && v < 0.52;
+      const grainBand = envX * envY * (0.28 + 0.72 * filament + 0.34 * topPlume);
+      const isBrightGrain = grainRand > 0.964 && grainBand > 0.10;
+      const isDarkGrain = grainRand < 0.020 && grainBand > 0.13 && v < 0.54;
 
-      const plumeAlpha = envX * topPlume * (0.11 + 0.20 * wisp);
-      const baseAlpha = envX * envY * (0.13 * wisp + 0.58 * filament) + plumeAlpha;
-      const alpha = Math.min(0.90, Math.max(0, baseAlpha + (isBrightGrain ? 0.32 : 0) + (isDarkGrain ? 0.30 : 0)));
+      const plumeAlpha = envX * topPlume * (0.16 + 0.28 * wisp);
+      const baseAlpha = envX * envY * (0.15 * wisp + 0.62 * filament) + plumeAlpha;
+      const alpha = Math.min(0.92, Math.max(0, baseAlpha + (isBrightGrain ? 0.34 : 0) + (isDarkGrain ? 0.32 : 0)));
 
       const idx = (y * size + x) * 4;
       if (isDarkGrain) {
-        curtainBytes[idx] = 74;
-        curtainBytes[idx + 1] = 68;
-        curtainBytes[idx + 2] = 60;
+        curtainBytes[idx] = 72;
+        curtainBytes[idx + 1] = 64;
+        curtainBytes[idx + 2] = 54;
       } else if (isBrightGrain) {
-        curtainBytes[idx] = 248;
-        curtainBytes[idx + 1] = 243;
-        curtainBytes[idx + 2] = 232;
+        curtainBytes[idx] = 252;
+        curtainBytes[idx + 1] = 240;
+        curtainBytes[idx + 2] = 214;
       } else {
-        curtainBytes[idx] = clampByte(234 + (wisp - 0.5) * 18);
-        curtainBytes[idx + 1] = clampByte(226 + (wisp - 0.5) * 18);
-        curtainBytes[idx + 2] = clampByte(210 + (wisp - 0.5) * 16);
+        curtainBytes[idx] = clampByte(242 + (wisp - 0.5) * 18);
+        curtainBytes[idx + 1] = clampByte(228 + (wisp - 0.5) * 18);
+        curtainBytes[idx + 2] = clampByte(198 + (wisp - 0.5) * 16);
       }
       curtainBytes[idx + 3] = clampByte(alpha * 255);
     }
