@@ -204,10 +204,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         const nz = norm ? norm.getZ(i) : 0.3;
         const role = boneRole[i];
         if (role === 3) {
-          // Dark oily cast-iron / soot-darkened counterweight drum
-          colors[i * 3] = 0.16;
-          colors[i * 3 + 1] = 0.14;
-          colors[i * 3 + 2] = 0.12;
+          // Heavy soot-blackened cast-iron counterweight drum with subtle hammered rim-catch on room-facing bevels and oily shadow underneath
+          const cwFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.62 + Math.max(0, ny) * 0.58 + Math.abs(nz) * 0.35));
+          const cwRim = 0.10 + 0.90 * cwFacing * cwFacing;
+          colors[i * 3] = 0.08 + cwRim * 0.24;
+          colors[i * 3 + 1] = 0.08 + cwRim * 0.22;
+          colors[i * 3 + 2] = 0.09 + cwRim * 0.21;
         } else if (role === 0) {
           // Subtle warm grazing rim-catch along the forged-iron chain links
           const linkFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.45));
