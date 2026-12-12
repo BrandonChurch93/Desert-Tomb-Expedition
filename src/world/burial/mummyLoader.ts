@@ -199,6 +199,16 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
               float collarAo = clamp(1.0 - (0.50 * cHem + 0.24 * cUnder) * foldBoost, 0.34, 1.0);
               khaki *= collarAo;
             }
+            // Grounded contact shadow beneath the two flanking dried lotus-petal funerary garlands (T88)
+            if (vMummyLocalPos.z > -0.94 && vMummyLocalPos.z < -0.22 && abs(vMummyLocalPos.x) > 0.11 && abs(vMummyLocalPos.x) < 0.25) {
+              float gT = clamp((vMummyLocalPos.z + 0.91) / 0.65, 0.0, 1.0);
+              float gSide = vMummyLocalPos.x < 0.0 ? -1.0 : 1.0;
+              float gCenter = gSide * (0.156 + 0.036 * sin(gT * 3.14159 * 0.85)) + 0.011 * sin(gT * 3.14159 * 3.4 + gSide * 0.7);
+              float gDist = abs(vMummyLocalPos.x - gCenter);
+              float gEnd = smoothstep(-0.94, -0.88, vMummyLocalPos.z) * smoothstep(-0.22, -0.28, vMummyLocalPos.z);
+              float gAo = clamp(1.0 - 0.44 * exp(-pow(gDist / 0.028, 2.0)) * gEnd, 0.56, 1.0);
+              khaki *= gAo;
+            }
             diffuseColor.rgb = max(khaki, vec3(0.0));
           }`,
         )
@@ -475,20 +485,20 @@ function createMummyGarlandsAndNecklaces(
   const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
   const calyxTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
 
-  // Museum dried-botanical palette matching SR1 11: weathered desiccated parchment, sepia ochre, faded rose-umber
+  // Museum dried-botanical palette matching SR1 11: weathered desiccated parchment, sepia ochre, faded rose-umber (T88)
   const outerPalette = [
-    new THREE.Color(0x9a7e5a),
-    new THREE.Color(0x886b49),
-    new THREE.Color(0x765a3c),
-    new THREE.Color(0x664b31),
-    new THREE.Color(0x907351),
+    new THREE.Color(0x826849),
+    new THREE.Color(0x72583c),
+    new THREE.Color(0x634a31),
+    new THREE.Color(0x553d27),
+    new THREE.Color(0x795f42),
   ];
   const innerPalette = [
-    new THREE.Color(0x866948),
-    new THREE.Color(0x694533),
-    new THREE.Color(0x563426),
-    new THREE.Color(0x78593c),
-    new THREE.Color(0x49271e),
+    new THREE.Color(0x70563a),
+    new THREE.Color(0x5a3b2b),
+    new THREE.Color(0x4a2c20),
+    new THREE.Color(0x664b32),
+    new THREE.Color(0x3e2119),
   ];
   const calyxPalette = [
     new THREE.Color(0x361b15),
@@ -613,21 +623,21 @@ function createMummyGarlandsAndNecklaces(
   beadGeo.scale(1.45, 0.92, 0.92);
   const lapisMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_lapis',
-    color: new THREE.Color(0x273f88),
-    roughness: 0.42,
-    metalness: 0.04,
+    color: new THREE.Color(0x182858),
+    roughness: 0.30,
+    metalness: 0.08,
   });
   const turqMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_turquoise',
-    color: new THREE.Color(0x417a7d),
-    roughness: 0.44,
-    metalness: 0.04,
+    color: new THREE.Color(0x2e6063),
+    roughness: 0.35,
+    metalness: 0.06,
   });
   const goldBeadMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_gold',
-    color: new THREE.Color(0xc49c42),
-    roughness: 0.34,
-    metalness: 0.88,
+    color: new THREE.Color(0xb88c34),
+    roughness: 0.28,
+    metalness: 0.92,
   });
   disposables.push(cordMat, beadGeo, lapisMat, turqMat, goldBeadMat);
 
