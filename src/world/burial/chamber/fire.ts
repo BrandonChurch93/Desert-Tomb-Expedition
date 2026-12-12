@@ -167,47 +167,59 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   uniform float uPhase;
   uniform float uStrength;
   varying vec2 vUv;
+  float vHash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float vNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(vHash(i), vHash(i + vec2(1.0, 0.0)), f.x),
+      mix(vHash(i + vec2(0.0, 1.0)), vHash(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
-    float ex = 1.0 - smoothstep(0.46, 0.97, abs(c.x));
+    float ex = 1.0 - smoothstep(0.42, 0.98, abs(c.x));
     float botFade = smoothstep(0.02, 0.24, vUv.y);
     if (ex * botFade < 0.008) discard;
 
-    float t = uPhase * 0.12;
-    float px = vUv.x * 6.8;
-    float py = vUv.y * 4.4 - t * 0.30;
-    // Wispy, turbulent rising fire-smoke tendrils (domain-warped 5-trig evaluation, S10)
-    float wX = sin(py * 1.9 + px * 0.8) * 0.75;
-    float wY = cos(px * 2.1 - py * 1.1) * 0.65;
-    float n1 = sin((px + wX) * 1.45 + cos((py + wY) * 1.65)) * cos((py - wX) * 1.30);
-    float n2 = sin((px - wY) * 3.10 - (py + wX) * 2.45 + t * 0.35) * 0.42;
-    float n3 = cos(px * 5.6 + py * 3.9 - t * 0.50) * 0.22;
+    float t = uPhase * 0.08;
+    vec2 p = vec2(vUv.x * 2.6, vUv.y * 1.9 - t * 0.22);
+    // Continuous, uneven 2-octave rotated domain-warped mist (lean, no isolated sin*cos blobs, S10)
+    float f1 = vNoise(p * 1.75 + vec2(1.3, -0.7));
+    float f2 = vNoise(mat2(0.80, -0.60, 0.60, 0.80) * p * 3.85 + vec2(f1 * 0.95 + t * 0.15, -f1 * 0.85 - t * 0.12));
+    float fbm = f1 * 0.60 + f2 * 0.40;
 
-    // Asymmetric wispy upper dissolve into the starry vault (breaks any semicircular arc outline)
-    float asymTop = clamp(0.95 - 0.14 * c.x * c.x + 0.11 * wY - 0.06 * c.x, 0.66, 0.98);
-    float topStart = clamp(0.42 + 0.16 * n1 + 0.11 * n2, 0.28, asymTop - 0.12);
+    // Smooth, continuous upper dissolve into the starry vault (no deep scalloped notches between blobs)
+    float asymTop = clamp(0.96 - 0.11 * c.x * c.x + 0.07 * (f1 - 0.5), 0.78, 0.99);
+    float topStart = clamp(0.54 + 0.12 * (fbm - 0.5), 0.44, asymTop - 0.14);
     float ey = botFade * (1.0 - smoothstep(topStart, asymTop, vUv.y));
     float fall = ex * ey;
     if (fall < 0.008) discard;
 
-    // Warm fire-lit amber smoke plumes rising from the back trough -> luminous silver-blue mist in the starry vault (S10)
-    float upper = smoothstep(0.34, 0.74, vUv.y);
-    float baseFloor = mix(0.22, 0.03, upper);
-    float billow = baseFloor + (1.0 - baseFloor) * smoothstep(-0.46, 1.04, 0.26 + 0.46 * n1 + 0.30 * n2 + n3);
-    float centerMist = (1.0 - smoothstep(0.0, 0.86, abs(c.x))) * smoothstep(0.44, 0.92, vUv.y);
-    float flankPlume = smoothstep(0.14, 0.60, abs(c.x)) * (1.0 - smoothstep(0.40, 0.78, vUv.y));
+    // Warm fire-lit amber smoke rising from the back trough -> continuous uneven silver-blue mist in the starry vault (S10)
+    float upper = smoothstep(0.32, 0.72, vUv.y);
+    float baseFloor = mix(0.34, 0.48, upper);
+    float billow = baseFloor + (1.0 - baseFloor) * smoothstep(0.18, 0.86, fbm);
+    float centerMist = (1.0 - smoothstep(0.0, 0.92, abs(c.x))) * smoothstep(0.42, 0.92, vUv.y);
+    float flankPlume = smoothstep(0.14, 0.62, abs(c.x)) * (1.0 - smoothstep(0.40, 0.78, vUv.y));
     vec3 warmHaze = vec3(0.46, 0.23, 0.095);
-    vec3 coolVeil = vec3(0.22, 0.27, 0.38);
-    vec3 softMist = vec3(0.34, 0.39, 0.50);
+    vec3 coolVeil = vec3(0.21, 0.26, 0.37);
+    vec3 softMist = vec3(0.32, 0.38, 0.49);
     vec3 col = mix(warmHaze, coolVeil, upper);
-    col = mix(col, softMist, centerMist * 0.44);
+    col = mix(col, softMist, centerMist * 0.42);
 
     // Keep the central winged sun disk crisp while letting warm wispy plumes rise on both flanks
     float sunClear = 1.0 - 0.56 * (1.0 - smoothstep(0.0, 0.34, abs(c.x))) * (1.0 - smoothstep(0.24, 0.58, vUv.y));
-    float density = 0.74 + 0.38 * flankPlume + 0.34 * centerMist;
+    float density = 0.66 + 0.32 * flankPlume + 0.28 * centerMist;
     float alpha = fall * billow * uStrength * sunClear * density;
     if (alpha < 0.008) discard;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.24));
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.22));
   }
 `;
 
