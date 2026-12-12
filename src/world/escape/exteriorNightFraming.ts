@@ -1494,24 +1494,108 @@ varying vec3 vMrWorldNorm;`,
   // 4. Canyon-exit moonlit sand floor apron (Fix C: seals the foreground sky
   //    gap between the bent canyon floor slab and camp_sand_ground without
   //    editing Tomb Front files; sits 1.5 cm below y = -1.20 so no z-fighting)
+  //    + merged s13a sculpted wind-rippled moonlit canyon-court sand bed
+  //    (eliminates the sharp straight brown-vs-slate seam at z = 10.0 in s13a;
+  //    0 extra draw calls, 0 extra textures, s13b vertex colors stay [1,1,1]).
   // -------------------------------------------------------------------------
   const sandFloorTex = createNightSandFloorTexture((seed ^ 0x91e4f) >>> 0);
   if (sandFloorTex) textures.push(sandFloorTex);
 
   const sandFloorMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
+    vertexColors: true,
     fog: true,
     ...(sandFloorTex ? { map: sandFloorTex } : { color: 0x333840 }),
   });
   materials.push(sandFloorMat);
 
-  const sandFloorGeo = new THREE.PlaneGeometry(38, 22);
-  sandFloorGeo.rotateX(-Math.PI / 2);
+  const s13bApronGeo = new THREE.PlaneGeometry(38, 22);
+  s13bApronGeo.rotateX(-Math.PI / 2);
+  s13bApronGeo.translate(8.0, -1.215, 28.5);
+
+  const s13aSandGeo = new THREE.PlaneGeometry(8.8, 12.6, 18, 24);
+  s13aSandGeo.rotateX(-Math.PI / 2);
+  s13aSandGeo.translate(0.0, 0.0, 11.1);
+  const s13aPos = s13aSandGeo.attributes.position as THREE.BufferAttribute;
+  const s13aUv = s13aSandGeo.attributes.uv as THREE.BufferAttribute;
+  const s13aColors = new Float32Array(s13aPos.count * 3);
+
+  const smoothstep01 = (edge0: number, edge1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  for (let i = 0; i < s13aPos.count; i++) {
+    const wx = s13aPos.getX(i);
+    const wz = s13aPos.getZ(i);
+
+    // Taper rear edge (z = 4.8..6.4) gently below the central sand mound toe
+    const frontFade = smoothstep01(4.8, 6.4, wz);
+
+    // Broad wind-swept desert swells + curved transverse sand ripples (SR4 13a)
+    const swell =
+      Math.sin(wx * 0.62 + wz * 0.26) * 0.022 +
+      Math.cos(wx * 0.36 - wz * 0.42 + 0.85) * 0.016;
+    const ripplePhase =
+      wz * 7.6 +
+      Math.sin(wx * 0.85 + wz * 0.34) * 1.4 +
+      Math.cos(wx * 1.65 - wz * 0.24) * 0.42;
+    const ripple =
+      Math.sin(ripplePhase) * 0.012 + Math.sin(ripplePhase * 2.0 + 0.6) * 0.003;
+    // Slight sand banking against the left/right slot-canyon cliff bases
+    const wallBank = Math.pow(Math.max(0, (Math.abs(wx) - 2.1) / 2.3), 1.8) * 0.20;
+
+    const wy = -1.195 * (1 - frontFade) + (-1.105 + swell + ripple + wallBank) * frontFade;
+    s13aPos.setY(i, wy);
+    // World-scaled UVs (sandFloorTex has repeat 12x7) for crisp fine sand grain
+    s13aUv.setXY(i, wx * 0.06, wz * 0.09);
+
+    // Moonlit crest/trough shading across the ripples
+    const rippleSlope = Math.cos(ripplePhase); // -1 trough .. +1 crest
+    const crestT = rippleSlope * 0.5 + 0.5;
+    let r = 0.54 + 0.44 * crestT;
+    let g = 0.63 + 0.42 * crestT;
+    let b = 0.78 + 0.42 * crestT;
+
+    // Cool moonlight pool in mid-court, deeper canyon shadow near flanking walls & foreground
+    const wallShadow = 1.0 - 0.52 * smoothstep01(1.9, 4.1, Math.abs(wx));
+    const nearDim = 1.0 - 0.18 * smoothstep01(12.8, 16.8, wz);
+    const courtPool = 0.92 + 0.16 * (1.0 - smoothstep01(5.2, 11.8, wz));
+    let shade = wallShadow * nearDim * courtPool;
+
+    // Grounded boulder-foot contact AO pockets around each s13a foreground boulder
+    for (let bi = 0; bi < s13aBoulderSpecs.length; bi++) {
+      const [bsx, , bsz, bpx, , bpz] = s13aBoulderSpecs[bi];
+      const dx = (wx - bpx) / (bsx * 0.72);
+      const dz = (wz - bpz) / (bsz * 0.72);
+      const d = Math.hypot(dx, dz);
+      shade *= 0.48 + 0.52 * smoothstep01(0.55, 1.38, d);
+    }
+
+    r *= shade;
+    g *= shade;
+    b *= shade;
+    s13aColors[i * 3] = Math.min(1.25, r);
+    s13aColors[i * 3 + 1] = Math.min(1.25, g);
+    s13aColors[i * 3 + 2] = Math.min(1.30, b);
+  }
+  s13aSandGeo.computeVertexNormals();
+
+  const sandFloorGeo = mergeIndexedGeometries([s13bApronGeo, s13aSandGeo]);
+  const s13bVertCount = s13bApronGeo.attributes.position.count;
+  const sandFloorColors = new Float32Array(sandFloorGeo.attributes.position.count * 3);
+  for (let i = 0; i < s13bVertCount * 3; i++) {
+    sandFloorColors[i] = 1.0;
+  }
+  sandFloorColors.set(s13aColors, s13bVertCount * 3);
+  sandFloorGeo.setAttribute('color', new THREE.BufferAttribute(sandFloorColors, 3));
+  s13bApronGeo.dispose();
+  s13aSandGeo.dispose();
   geometries.push(sandFloorGeo);
 
   const sandFloorMesh = new THREE.Mesh(sandFloorGeo, sandFloorMat);
   sandFloorMesh.name = 'escape_canyon_exit_sand_bridge';
-  sandFloorMesh.position.set(8.0, -1.215, 28.5);
+  sandFloorMesh.renderOrder = -15;
   group.add(sandFloorMesh);
 
   return {
