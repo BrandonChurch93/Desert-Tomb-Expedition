@@ -2593,6 +2593,44 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         mat.normalScale.set(ns, -ns);
       }
       applyRampBakedLight(mat, pack0, uniforms);
+      if (name === 'ramp_floor') {
+        // Hairline chiselled beveled recess shadow on the surrounding flagstones right around the outer
+        // perimeter seam of the pressure-plate socket (leaves the pressure stone itself 100% untouched).
+        const tcx = RAMP_TRAP_STONE.centre[0].toFixed(4);
+        const tcz = RAMP_TRAP_STONE.centre[2].toFixed(4);
+        const thx = (RAMP_TRAP_STONE.size[0] * 0.5 - 0.068).toFixed(4);
+        const thz = (RAMP_TRAP_STONE.size[2] * 0.5 - 0.068).toFixed(4);
+        const baseCompile = mat.onBeforeCompile;
+        mat.onBeforeCompile = (shader, renderer) => {
+          baseCompile(shader, renderer);
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampFloorXZ;')
+            .replace(
+              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
+              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
+              vRampFloorXZ = rampWPos.xz;`,
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampFloorXZ;')
+            .replace(
+              '#include <map_fragment>',
+              `#include <map_fragment>
+              {
+                vec2 fp = abs( vRampFloorXZ - vec2( ${tcx}, ${tcz} ) ) - vec2( ${thx}, ${thz} );
+                float fChip = 0.0035 * sin( vRampFloorXZ.x * 39.0 + vRampFloorXZ.y * 27.0 )
+                            + 0.0020 * cos( vRampFloorXZ.x * 71.0 - vRampFloorXZ.y * 53.0 );
+                float fSd = length( max( fp, 0.0 ) ) + min( max( fp.x, fp.y ), 0.0 ) - 0.068 + fChip;
+                // Tight hairline socket recess groove (0..4.4 cm outside the slab edge) + subtle worn stone lip
+                float groove = 1.0 - smoothstep( -0.008, 0.044, fSd );
+                float innerSeam = 1.0 - smoothstep( -0.004, 0.019, fSd );
+                float bevelLip = smoothstep( 0.028, 0.052, fSd ) * ( 1.0 - smoothstep( 0.052, 0.095, fSd ) );
+                float recessAO = mix( 1.0, 0.56, groove ) * mix( 1.0, 0.58, innerSeam );
+                diffuseColor.rgb *= recessAO * ( 1.0 + 0.045 * bevelLip );
+              }`,
+            );
+        };
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v1';
+      }
       if (name === 'ramp_iron') {
         // Cycles baked near-zero lightmap texels under the torch cups, leaving the forged-iron wall sconces
         // as flat black silhouettes in reverse and walking views. Add directional upward firelight + grazing
