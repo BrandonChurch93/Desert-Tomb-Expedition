@@ -112,6 +112,7 @@ function buildAngularBoulderGeometry(
   sz: number,
   seed: number,
   detail = 2,
+  chipped = false,
 ): THREE.BufferGeometry {
   // Subdivided icosahedron base gives organic weathered-sandstone curvature without sharp poly facets
   const base = new THREE.IcosahedronGeometry(0.60, detail);
@@ -168,6 +169,18 @@ function buildAngularBoulderGeometry(
     x *= 1 + strataStep;
     z *= 1 + strataStep;
     y += Math.sin(x * 7.2 + z * 6.4 + phaseC) * 0.028 + Math.cos(x * 13.0 - z * 11.5 + phaseA) * 0.014;
+
+    if (chipped) {
+      // Crisp chipped sandstone spall ledges & angular rim fractures along upper shoulder
+      const rimMask = Math.max(0, Math.min(1, 1.0 - Math.abs(y - 0.14) / 0.28));
+      const chipWave =
+        Math.sin(x * 14.5 - z * 11.0 + phaseB) * Math.cos(z * 16.0 + x * 9.5 + phaseA);
+      const spallNotch = chipWave > 0.28 ? -(chipWave - 0.28) * 0.11 * rimMask : 0;
+      const beddingStep = Math.floor((y + 0.5) * 9.0) / 9.0 - (y + 0.5);
+      x *= 1 + spallNotch + beddingStep * 0.12;
+      z *= 1 + spallNotch + beddingStep * 0.12;
+      y += spallNotch * 0.45 + Math.sin(x * 19.0 + z * 17.5 + phaseC) * 0.008;
+    }
 
     // Flatten underside so boulder seats solidly into the sand
     if (y < -0.26) y = -0.26 + (y + 0.26) * 0.15;
@@ -234,8 +247,15 @@ function buildAngularBoulderGeometry(
     const px = pos.getX(i);
     const py = pos.getY(i);
     const pz = pos.getZ(i);
-    uvs[i * 2] = (px + pz) * 0.45;
-    uvs[i * 2 + 1] = py * 0.52;
+    if (chipped) {
+      // Triplanar-style continuous UV so horizontal boulder tops never stretch rockTex
+      const upWeight = Math.abs(normals[i * 3 + 1]);
+      uvs[i * 2] = (px * 0.72 + pz * 0.36) * (1.0 - 0.15 * upWeight);
+      uvs[i * 2 + 1] = py * 0.72 + (pz * 0.62 - px * 0.28) * upWeight;
+    } else {
+      uvs[i * 2] = (px + pz) * 0.45;
+      uvs[i * 2 + 1] = py * 0.52;
+    }
   }
 
   base.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
@@ -826,17 +846,16 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   });
   materials.push(rockMat);
 
-  // Separate material for s13b canyon-mouth cliffs with directional canyon-bounce
-  // fill (cool opposite-wall moonlit bounce + subtle warm camp-lamp bounce) modulated
-  // by the rock texture, cracks, and vertex-color grounding AO so the shadow-facing
-  // right canyon wall shows crisp 3D rock relief and crevices instead of flat dark fill.
+  // Separate material for s13b canyon-mouth cliffs & low foreground boulders with
+  // warm-to-cool moonlit sandstone shading, chipped-edge catchlights, sand-contact
+  // grounding, and directional canyon-bounce fill (0 extra draw calls/textures).
   const mouthRockMat = new THREE.MeshLambertMaterial({
-    color: 0xc4bcb0,
+    color: 0xd0b89e,
     emissive: new THREE.Color(0x000000),
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v1';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v2';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -859,28 +878,57 @@ varying vec3 vMrWorldPos;
 varying vec3 vMrWorldNorm;`,
       )
       .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+{
+  vec3 wn0 = normalize(vMrWorldNorm);
+  float lowRockMask = 1.0 - smoothstep(0.15, 1.15, vMrWorldPos.y);
+  // Warm terracotta/ochre sandstone in shadowed flanks transitioning to cool moonlit silver-blue on upward facets
+  float moonShift = smoothstep(0.18, 0.85, wn0.y);
+  vec3 warmSandstone = vec3(0.92, 0.72, 0.56);
+  vec3 coolMoonStone = vec3(0.74, 0.84, 0.98);
+  vec3 tint = mix(warmSandstone, coolMoonStone, moonShift * (0.62 + 0.25 * lowRockMask));
+  diffuseColor.rgb *= mix(vec3(0.95, 0.88, 0.82), tint, 0.52 + 0.48 * lowRockMask);
+
+  // Tight sand-contact grounding crease + subtle wind-blown moonlit sand dusting along base (y ≈ -1.20)
+  float baseCrease = smoothstep(-1.22, -0.82, vMrWorldPos.y);
+  diffuseColor.rgb *= mix(0.46, 1.0, baseCrease);
+  float sandDust = (1.0 - smoothstep(-1.20, -1.00, vMrWorldPos.y)) * smoothstep(-0.15, 0.55, wn0.y) * lowRockMask;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.21, 0.26), sandDust * 0.38);
+}`,
+      )
+      .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 {
   vec3 wn = normalize(vMrWorldNorm);
+  float lowRockMask = 1.0 - smoothstep(0.15, 1.15, vMrWorldPos.y);
   // Cool sky/opposite-wall moonlit canyon bounce illuminating shadowed rock planes & cracks
   vec3 coolBounceDir = normalize(vec3(0.76, 0.34, -0.55));
   float coolNdotL = clamp(dot(wn, coolBounceDir) * 0.72 + 0.28, 0.0, 1.0);
   // Crisp crevice modulation from rock texture luma so cracks stay deep dark
   float texLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
   float crackMask = smoothstep(0.06, 0.42, texLuma);
-  vec3 coolBounce = diffuseColor.rgb * vec3(0.26, 0.31, 0.42) * coolNdotL * (0.35 + 0.85 * crackMask);
+  vec3 coolBounce = diffuseColor.rgb * vec3(0.22, 0.28, 0.40) * coolNdotL * (0.32 + 0.82 * crackMask);
 
-  // Subtle warm camp oil-lamp bounce on lower inward-facing canyon-mouth rock facets
+  // Chipped-edge moonlit sandstone rim catchlight on low foreground boulders (breaks up flat grey mass)
+  vec3 moonRimDir = normalize(vec3(0.28, 0.82, 0.50));
+  float moonRim = pow(clamp(dot(wn, moonRimDir), 0.0, 1.0), 2.2) * smoothstep(0.15, 0.72, crackMask);
+  vec3 chippedCatch = diffuseColor.rgb * vec3(0.24, 0.31, 0.44) * moonRim * lowRockMask;
+
+  // Warm desert sandstone reflected glow on lower shadowed/camp-facing flanks + camp oil-lamp bounce
   vec3 campLampPos = vec3(13.8, 0.55, 51.0);
   vec3 toLamp = campLampPos - vMrWorldPos;
   float lampDist = length(toLamp);
   float warmNdotL = max(0.0, dot(wn, toLamp / max(lampDist, 0.001)));
   float lowMask = 1.0 - smoothstep(-0.4, 3.2, vMrWorldPos.y);
-  float warmAtten = clamp(1.0 - lampDist / 38.0, 0.0, 1.0);
-  vec3 warmBounce = diffuseColor.rgb * vec3(0.42, 0.23, 0.09) * warmNdotL * lowMask * warmAtten * (0.4 + 0.7 * crackMask);
+  float warmAtten = clamp(1.0 - lampDist / 42.0, 0.0, 1.0);
+  vec3 warmBounce = diffuseColor.rgb * vec3(0.48, 0.26, 0.11) * warmNdotL * lowMask * warmAtten * (0.42 + 0.68 * crackMask);
+  // Warm sandstone side-plane bounce on foreground rocks so side facets contrast warmly against cool moonlit tops
+  float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
+  vec3 sandstoneWarmth = diffuseColor.rgb * vec3(0.16, 0.09, 0.04) * sideFace * lowRockMask * (0.35 + 0.65 * crackMask);
 
-  totalEmissiveRadiance += coolBounce + warmBounce;
+  totalEmissiveRadiance += coolBounce + chippedCatch + warmBounce + sandstoneWarmth;
 }`,
       );
   };
@@ -1085,11 +1133,55 @@ varying vec3 vMrWorldNorm;`,
     [2.75, 1.78, 2.40, 10.02, -0.74, 26.05, -0.58, (seed ^ 804) >>> 0],
     [2.60, 1.68, 2.90, 1.98, -0.76, 32.80, 0.95, (seed ^ 805) >>> 0],
   ];
-  for (const [sx, sy, sz, px, py, pz, ry, s] of s13bBoulderSpecs) {
-    const b = buildAngularBoulderGeometry(sx, sy, sz, s);
+  for (let bi = 0; bi < s13bBoulderSpecs.length; bi++) {
+    const [sx, sy, sz, px, py, pz, ry, s] = s13bBoulderSpecs[bi];
+    // Close foreground boulders [0] & [1] use detail=3 + chipped spall ledges so their
+    // silhouette and top face never read coarse or stretched in escape.s13b.
+    const detail = bi < 2 ? 3 : 2;
+    const b = buildAngularBoulderGeometry(sx, sy, sz, s, detail, true);
     b.rotateY(ry);
     b.translate(px, py, pz);
     s13bCliffParts.push(b);
+  }
+  // Scatter chipped sandstone spalls & fractured cobbles around the visible s13b
+  // foreground boulder feet and canyon-mouth sand contact (merged: 0 extra draw calls).
+  {
+    const spallRand = mulberry32((seed ^ 0x83b1d) >>> 0);
+    const spallAnchors: Array<[number, number, number, number]> = [
+      // [centerX, centerZ, minR, maxR] around foreground boulders [0], [1], and right foot
+      [6.38, 28.12, 1.48, 2.55],
+      [5.22, 28.88, 0.58, 1.38],
+      [3.85, 31.40, 0.35, 1.45],
+    ];
+    for (let ai = 0; ai < spallAnchors.length; ai++) {
+      const [ax, az, rMin, rMax] = spallAnchors[ai];
+      const count = ai === 0 ? 9 : 5;
+      for (let ci = 0; ci < count; ci++) {
+        const ang = (ci / count) * Math.PI * 2 + (spallRand() - 0.5) * 0.65;
+        const rad = rMin + spallRand() * (rMax - rMin);
+        const cx = ax + Math.cos(ang) * rad;
+        const cz = az + Math.sin(ang) * rad;
+        const csx = 0.16 + spallRand() * 0.28;
+        const csy = 0.065 + spallRand() * 0.11;
+        const csz = 0.14 + spallRand() * 0.25;
+        const chip = new THREE.IcosahedronGeometry(0.5, 0);
+        const cp = chip.attributes.position as THREE.BufferAttribute;
+        for (let vi = 0; vi < cp.count; vi++) {
+          let vx = cp.getX(vi) * csx;
+          let vy = cp.getY(vi) * csy;
+          let vz = cp.getZ(vi) * csz;
+          if (vy < 0) vy *= 0.32;
+          const jitter = 0.82 + spallRand() * 0.36;
+          vx *= jitter;
+          vz *= jitter;
+          cp.setXYZ(vi, vx, vy, vz);
+        }
+        chip.computeVertexNormals();
+        chip.rotateY(spallRand() * Math.PI * 2);
+        chip.translate(cx, -1.175 + csy * 0.16, cz);
+        s13bCliffParts.push(chip);
+      }
+    }
   }
   const s13bCliffsMerged = mergeIndexedGeometries(s13bCliffParts);
   for (const g of s13bCliffParts) g.dispose();
