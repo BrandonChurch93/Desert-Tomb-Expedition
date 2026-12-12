@@ -214,7 +214,7 @@ void main() {`,
   if (uTorchBurning > 0.5) {
     vec3 baseAlb = diffuseColor.rgb;
     vec3 nView = normalize(vNormal);
-    vec3 nWorld = normalize(vTorchSelfWorldNormal);
+    vec3 nWorld = vTorchSelfWorldNormal;
     float tMetal = 0.0;
     float tHeadMask = 0.0;
     vec3 tVDir = vec3(0.0, 0.0, 1.0);
@@ -267,7 +267,7 @@ void main() {`,
           float w3 = sin(vTorchSelfLocalPos.x * 164.0 + vTorchSelfLocalPos.z * 148.0 - vTorchSelfLocalPos.y * 54.0);
           float seamField = 0.45 * w1 + 0.35 * w2 + 0.20 * w3;
           float seamRaw = clamp(1.0 - abs(seamField) * 6.2, 0.0, 1.0);
-          float emberSeam = seamRaw * seamRaw * sqrt(seamRaw) * emberBand * (0.35 + 0.65 * threadGap);
+          float emberSeam = seamRaw * seamRaw * seamRaw * emberBand * (0.35 + 0.65 * threadGap);
           float coreGlow = smoothstep(0.244, 0.282, vTorchSelfLocalPos.y) * (0.30 + 0.70 * threadGap) * clamp(0.45 + 0.55 * w1 * w2, 0.0, 1.0);
           // Discrete glowing ember specks scattered on the charred wrap inside the cage (deterministic 3D cell hash)
           vec3 eGrid = vTorchSelfLocalPos * vec3(62.0, 56.0, 62.0);
@@ -513,8 +513,9 @@ void main() {`,
       float rightSideMask = smoothstep(0.02, 0.14, -vViewPosition.x);
       if (rightSideMask > 0.001) {
         float torchSideFace = clamp(dot(nView, vec3(-0.9001, 0.2600, 0.3500)), 0.0, 1.0);
+        float torchSidePow = torchSideFace * (0.35 + 0.65 * torchSideFace);
         if (uIsHandRole > 0.5) {
-          outgoingLight += baseAlb * rightSideMask * (torchSideFace * sqrt(torchSideFace)) * 0.22 * vec3(1.42, 0.54, 0.08);
+          outgoingLight += baseAlb * rightSideMask * torchSidePow * 0.22 * vec3(1.42, 0.54, 0.08);
         } else {
           // Q3 Trial 67: crisp narrow steel-bevel torchlight glint along hammered high spots & scraped gooseneck edges (preserving forge-scale mottle, DS P1)
           vec3 vPry = normalize(vViewPosition);
@@ -527,8 +528,19 @@ void main() {`,
           float metalRim = smoothstep(0.25, 0.75, metalnessFactor);
           float steelLum = dot(baseAlb, vec3(0.299, 0.587, 0.114));
           float scrapedBevel = 0.22 + 0.78 * smoothstep(0.03, 0.18, steelLum);
+          // Q3 Trial 84: DS P1 tactile tarred braided-hemp cord wrap relief on the pry-bar grip (y in [-0.087, +0.072]) —
+          // crisp helical turn valleys & warm torchlit braided cord crests without touching the iron shaft or leather belt loop
+          float cordMask = (1.0 - metalRim) * smoothstep(-0.092, -0.082, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.068, 0.078, vTorchSelfLocalPos.y));
+          float cordCrest = 0.0;
+          if (cordMask > 0.001) {
+            float cAng = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
+            float cWave = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 860.0 + cAng);
+            float cPly = 0.78 + 0.22 * sin(cAng * 32.0 - vTorchSelfLocalPos.y * 240.0);
+            cordCrest = cWave * cWave * cPly;
+            outgoingLight *= mix(1.0, mix(0.38, 1.18, cordCrest), cordMask);
+          }
           outgoingLight += rightSideMask * (
-            (torchSideFace * sqrt(torchSideFace)) * (baseAlb * 0.095 + 0.036 * metalRim) * vec3(1.46, 0.57, 0.09) +
+            torchSidePow * (baseAlb * 0.095 + 0.036 * metalRim + cordMask * cordCrest * 0.038) * vec3(1.46, 0.57, 0.09) +
             ndhP32 * metalRim * scrapedBevel * (0.28 + 0.72 * baseAlb) * 0.095 * vec3(1.28, 1.08, 0.84)
           );
         }
