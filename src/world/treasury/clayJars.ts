@@ -509,9 +509,9 @@ export function createClayJarTextures(
       const baseTone = isR7
         ? 0.98 + (mottle - 0.5) * 0.14 + (stain - 0.5) * 0.10
         : 0.86 + (mottle - 0.5) * 0.18 + (stain - 0.5) * 0.14;
-      const r = ((isR7 ? 212 : 166) + weave * 54) * baseTone;
+      const r = ((isR7 ? 205 : 166) + weave * 54) * baseTone;
       const g = ((isR7 ? 204 : 162) + weave * 50) * baseTone;
-      const b = ((isR7 ? 188 : 152) + weave * 44) * baseTone;
+      const b = ((isR7 ? 197 : 152) + weave * 44) * baseTone;
 
       const bump = clamp01(0.5 + weave * 1.45 + (fine - 0.5) * 0.18);
       const rough = clamp01(0.92 + (1 - mottle) * 0.06);
@@ -601,7 +601,7 @@ export function createClayJarMaterials(textures: {
 
   const clothMaterial = new THREE.MeshStandardMaterial({
     name: 'treasury_linen_cloth',
-    color: 0xdce6ee,
+    color: 0xd4dfe8,
     map: textures.linen.map,
     roughnessMap: textures.linen.roughnessMap,
     bumpMap: textures.linen.bumpMap,
