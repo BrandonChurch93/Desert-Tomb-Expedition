@@ -42,35 +42,42 @@ function buildSculptedCliffGeometry(
   inwardSignX: number, // +1 if cliff is on -X side (inward face is +X), -1 if on +X side
   seed: number,
 ): THREE.BufferGeometry {
-  const geo = new THREE.BoxGeometry(width, height, depth, 1, 6, 4);
+  const geo = new THREE.BoxGeometry(width, height, depth, 2, 14, 8);
   const pos = geo.attributes.position as THREE.BufferAttribute;
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const norm = geo.attributes.normal as THREE.BufferAttribute;
   const rand = mulberry32(seed);
   const phaseA = rand() * Math.PI * 2;
   const phaseB = rand() * Math.PI * 2;
+  const phaseC = rand() * Math.PI * 2;
 
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
     let z = pos.getZ(i);
+    const nx0 = norm.getX(i);
 
     const ny = (y + height * 0.5) / height; // 0 bottom .. 1 top
     const nz = z / (depth * 0.5); // -1 .. +1
-    const isInward = inwardSignX > 0 ? x > 0 : x < 0;
+    const isInward = inwardSignX > 0 ? x > width * 0.15 : x < -width * 0.15;
 
     if (isInward) {
-      // Horizontal sandstone strata bands + craggy vertical rock ribs
+      // Stratified horizontal desert sandstone ledges + craggy eroded rock ribs
       const strata =
-        Math.sin(y * 1.65 + phaseA) * 0.18 +
-        Math.sin(y * 3.8 + z * 0.35 + phaseB) * 0.08;
+        Math.sin(y * 1.55 + phaseA) * 0.22 +
+        Math.sin(y * 3.9 + z * 0.32 + phaseB) * 0.11 +
+        Math.cos(y * 7.2 - z * 0.55 + phaseC) * 0.045;
       const crag =
-        Math.cos(z * 0.65 + y * 0.42 + phaseA) * 0.24 +
-        Math.sin(z * 1.45 - y * 0.95 + phaseB) * 0.10;
+        Math.cos(z * 0.68 + y * 0.38 + phaseA) * 0.26 +
+        Math.sin(z * 1.55 - y * 0.88 + phaseB) * 0.12;
       // Natural overhang near the upper cliff brow + wider talus foot at bottom
       const profile =
-        Math.pow(1 - ny, 2.2) * 0.36 +
-        Math.pow(ny, 2.5) * 0.26;
-      const endTaper = 1 - 0.18 * nz * nz;
-      x += inwardSignX * (strata + crag + profile) * endTaper;
+        Math.pow(1 - ny, 2.1) * 0.42 +
+        Math.pow(ny, 2.4) * 0.28;
+      // Gently round the front/back silhouette corners so cliff edges never look blocky
+      const cornerRound = Math.max(0, Math.abs(nz) - 0.72) / 0.28;
+      const endTaper = 1 - 0.14 * nz * nz;
+      x += inwardSignX * ((strata + crag + profile) * endTaper - cornerRound * cornerRound * 0.14);
     } else {
       x += -inwardSignX * Math.sin(y * 1.2 + z * 0.5 + phaseA) * 0.14;
     }
@@ -80,6 +87,11 @@ function buildSculptedCliffGeometry(
     }
 
     pos.setXYZ(i, x, y, z);
+
+    // World-scale horizontal-strata UVs eliminate vertical texture stretching on tall cliffs
+    const uCoord = Math.abs(nx0) > 0.5 ? z * 0.22 : x * 0.22;
+    const vCoord = y * 0.22;
+    uv.setXY(i, uCoord, vCoord);
   }
 
   geo.computeVertexNormals();
@@ -132,25 +144,26 @@ function buildAngularBoulderGeometry(
     let y = pos.getY(i);
     let z = pos.getZ(i);
 
-    // Softly erode against fracture planes so boulder keeps realistic sandstone planes without harsh poly creases
+    // Erode against rock fracture planes so boulders have angular weathered faces
+    // and terraced sandstone shelves without looking like smooth blobs or low-poly origami
     for (const pl of planes) {
       const proj = x * pl.nx + y * pl.ny + z * pl.nz;
       if (proj > pl.d) {
-        const excess = (proj - pl.d) * 0.74;
+        const excess = (proj - pl.d) * 0.86;
         x -= pl.nx * excess;
         y -= pl.ny * excess;
         z -= pl.nz * excess;
       }
     }
 
-    // Organic sedimentary bedding ribs + wind-carved sandstone relief
+    // Terraced sedimentary bedding ledges + wind-carved sandstone ribs & crags
     const strataStep =
-      Math.sin(y * 11.0 + phaseA) * 0.042 +
-      Math.cos(x * 5.5 - z * 5.0 + phaseB) * 0.036 +
-      Math.sin((x + z) * 8.5 + y * 4.0 + phaseC) * 0.022;
+      Math.sin(y * 13.5 + phaseA) * 0.058 +
+      Math.cos(x * 6.2 - z * 5.8 + phaseB) * 0.048 +
+      Math.sin((x - z) * 9.5 + y * 5.2 + phaseC) * 0.032;
     x *= 1 + strataStep;
     z *= 1 + strataStep;
-    y += Math.sin(x * 6.0 + z * 5.5 + phaseC) * 0.018;
+    y += Math.sin(x * 7.2 + z * 6.4 + phaseC) * 0.028 + Math.cos(x * 13.0 - z * 11.5 + phaseA) * 0.014;
 
     // Flatten underside so boulder seats solidly into the sand
     if (y < -0.26) y = -0.26 + (y + 0.26) * 0.15;
@@ -772,6 +785,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
 
   const rockMat = new THREE.MeshLambertMaterial({
     color: 0xc4bcb0,
+    vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
   materials.push(rockMat);
@@ -782,9 +796,47 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   const mouthRockMat = new THREE.MeshLambertMaterial({
     color: 0xc4bcb0,
     emissive: new THREE.Color(0x12151c),
+    vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
   materials.push(mouthRockMat);
+
+  /**
+   * Computes deterministic vertex-color sand-contact grounding AO, weathered
+   * sandstone patina variation, and subtle cool moonlit ridge catchlights on
+   * merged cliff+boulder geometry (0 extra draw calls, 0 extra textures).
+   */
+  const applyRockGroundingVertexColors = (geo: THREE.BufferGeometry): void => {
+    const p = geo.attributes.position as THREE.BufferAttribute;
+    const n = geo.attributes.normal as THREE.BufferAttribute;
+    const colors = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const px = p.getX(i);
+      const py = p.getY(i);
+      const pz = p.getZ(i);
+      const ny = n ? n.getY(i) : 0;
+
+      // Grounding ambient occlusion where cliffs and foreground boulders meet the sand floor (y ≈ -1.20)
+      const groundT = Math.max(0, Math.min(1, (py - -1.22) / 0.72));
+      const groundAO = 0.40 + 0.60 * (groundT * groundT * (3 - 2 * groundT));
+
+      // Subtle multi-frequency weathered rock patina so large boulders never read plain/uniform
+      const patina =
+        0.92 +
+        Math.sin(px * 1.35 + pz * 1.15 + py * 0.9) * 0.08 +
+        Math.cos(px * 3.1 - py * 2.4 + pz * 2.7) * 0.05;
+
+      // Subtle cool moonlit catchlight on upward-facing boulder shoulders and cliff ledges
+      const rimT = Math.max(0, Math.min(1, (ny - 0.25) / 0.65));
+      const rim = rimT * rimT * 0.16;
+
+      const base = groundAO * patina;
+      colors[i * 3] = Math.min(1.15, base * (1.0 + rim * 0.75));
+      colors[i * 3 + 1] = Math.min(1.15, base * (1.0 + rim * 0.95));
+      colors[i * 3 + 2] = Math.min(1.20, base * (1.0 + rim * 1.25));
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  };
 
   // -------------------------------------------------------------------------
   // 1. Slot-canyon cliffs framing escape.s13a (seals left & right sky gaps
@@ -792,7 +844,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   //    Merged into a single mesh to save 3 draw calls on escape.s13a.
   // -------------------------------------------------------------------------
   const s13aCliffSpecs: Array<[number, number, number, number, number, number, number, number, number]> = [
-    [5.2, 13.5, 16.5, +1, (seed ^ 101) >>> 0, -6.15, 4.4, 8.0, 0.08],
+    [5.2, 13.5, 16.5, +1, (seed ^ 101) >>> 0, -5.85, 4.4, 8.0, 0.08],
     [5.2, 13.5, 16.5, -1, (seed ^ 202) >>> 0, 5.75, 4.4, 7.6, -0.06],
     [3.4, 11.0, 7.2, +1, (seed ^ 303) >>> 0, -4.85, 3.2, 13.6, -0.14],
     [3.4, 11.0, 7.2, -1, (seed ^ 404) >>> 0, 4.85, 3.2, 13.6, 0.14],
@@ -822,6 +874,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   }
   const s13aCliffsMerged = mergeIndexedGeometries(s13aCliffParts);
   for (const g of s13aCliffParts) g.dispose();
+  applyRockGroundingVertexColors(s13aCliffsMerged);
   geometries.push(s13aCliffsMerged);
   const s13aCliffsMesh = new THREE.Mesh(s13aCliffsMerged, rockMat);
   s13aCliffsMesh.name = 'escape_night_canyon_s13a_cliffs';
@@ -896,6 +949,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   }
   const s13bCliffsMerged = mergeIndexedGeometries(s13bCliffParts);
   for (const g of s13bCliffParts) g.dispose();
+  applyRockGroundingVertexColors(s13bCliffsMerged);
   geometries.push(s13bCliffsMerged);
   const s13bCliffsMesh = new THREE.Mesh(s13bCliffsMerged, mouthRockMat);
   s13bCliffsMesh.name = 'escape_night_canyon_s13b_cliffs';
