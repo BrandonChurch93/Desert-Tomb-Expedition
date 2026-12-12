@@ -253,7 +253,7 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r9`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r10`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -307,11 +307,29 @@ float sandEdgeFbm(vec2 p) {
 {
   float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
   float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
-  float edgePerturb = (sandDriftN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
-  float edgeAlpha = smoothstep(0.001, 0.036, vSandLocalPos.y + edgePerturb);
+  // A drift ends in a lip, not a haze: the sand comes in over 7 mm of its height (it was 35 mm), along a line the
+  // wind noise scallops. The noise scales the height instead of adding to it, so at the mesh's own rim (height 0,
+  // give or take 4 mm; the scale is under 1.73) the sand is never there and the rim's straight runs never show.
+  float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.1 + (sandGrainN - 0.5) * 0.35;
+  float edgeAlpha = smoothstep(0.007, 0.014, vSandLocalPos.y * edgeScale);
   // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
   edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
   diffuseColor.a *= edgeAlpha;
+  // Sand banked against the plinths' bases (1.6 m x 1.2 m, every 3.5 m, inner faces 2.65 m from the middle line; the
+  // broken one on the left is left alone): a dark crease where sand meets stone, a pale crest the wind has banked
+  // just out from it, strongest at the corners, and fine ripples that follow the base round and die out by 0.34 m.
+  float plinthZ = vSandLocalPos.z - 1.45;
+  float plinthK = clamp(floor(plinthZ / 3.5 + 0.5), -4.0, 3.0);
+  vec2 plinthD = max(abs(vec2(abs(vSandLocalPos.x) - 3.45, plinthZ - 3.5 * plinthK)) - vec2(0.8, 0.6), 0.0);
+  float bankD = length(plinthD);
+  if (bankD < 0.42 && !(vSandLocalPos.x < 0.0 && plinthK == 1.0)) {
+    float bankCrest = (bankD - 0.045 - 0.06 * sandDriftN) / 0.035;
+    float bankCorner = 1.0 + 0.55 * clamp(min(plinthD.x, plinthD.y) * 25.0, 0.0, 1.0);
+    float bank = -0.36 * exp(-bankD / 0.022)
+      + 0.16 * exp(-bankCrest * bankCrest) * bankCorner
+      + 0.05 * sin(bankD * 174.5 + 6.0 * sandDriftN) * clamp(1.0 - bankD / 0.34, 0.0, 1.0) * clamp(bankD * 10.0, 0.0, 1.0);
+    diffuseColor.rgb *= 1.0 + bank * clamp((0.42 - bankD) * 12.5, 0.0, 1.0);
+  }
 }`,
       );
   };

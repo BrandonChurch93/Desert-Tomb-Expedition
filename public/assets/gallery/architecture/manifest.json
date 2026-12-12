@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
   "triangles": 87032,
-  "bytes": 40021166,
+  "bytes": 40086469,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -244,8 +244,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
       "kind": "map albedo",
-      "bytes": 1643068,
-      "sha256": "71ce75a080348923710ea76e0310084b13a1ba29f1901ec48c35bda1813e349f"
+      "bytes": 1708371,
+      "sha256": "5c89f71576fac4a8c229144d784081e0bc675435d2113f986dfdb3ab17de857e"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_normal.png",
