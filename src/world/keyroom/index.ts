@@ -593,11 +593,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
                       const pdx = Math.max(0, Math.abs(vx - KEYROOM_PEDESTAL.center[0]) - KEYROOM_PEDESTAL.size[0] * 0.5);
                       const pdz = Math.max(0, Math.abs(vz - KEYROOM_PEDESTAL.center[2]) - KEYROOM_PEDESTAL.size[2] * 0.5);
-                      const pedFloorContact = floorProx * Math.max(0, 1 - Math.hypot(pdx, pdz) / 0.64);
+                      const pedDist = Math.hypot(pdx, pdz);
+                      const pedCore = floorProx * Math.exp(-(pedDist * pedDist) / (0.28 * 0.28));
+                      const pedHalo = floorProx * Math.exp(-(pedDist * pedDist) / (0.78 * 0.78));
+                      const pedFloorContact = Math.min(1, pedCore * 0.76 + pedHalo * 0.24);
+                      // Soft warm sand-dust drift feathering around the lower plinth corners so the foot blends naturally into the flagstones
+                      const pedCornerWeight = 0.45 + 0.55 * Math.min(1, (Math.min(pdx, pdz) + 0.04) / 0.22);
+                      const pedDustDrift = floorProx * Math.exp(-Math.pow((pedDist - 0.20) / 0.36, 2)) * pedCornerWeight;
 
                       let shade = (1.0 - cornerProx * 0.34 - ceilProx * 0.24)
                         * (1.0 - floorWallContact * 0.74)
-                        * (1.0 - pedFloorContact * 0.72);
+                        * (1.0 - pedCore * 0.48 - pedHalo * 0.16);
 
                       // Faint worn pale-dust walking path across the flagstones from entry (0,-66) to pedestal (-0.6,-68) and exit (0,-70)
                       let rTint = 1.0;
@@ -612,12 +618,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         // Slightly broader worn apron right in front of the key pedestal where explorers step up
                         const dFrontPed = Math.hypot(vx - -0.42, vz - -67.15);
                         const pedApron = Math.exp(-(dFrontPed * dFrontPed) / (0.78 * 0.78));
-                        const wear = Math.min(1, pathBand * 0.92 + pedApron * 0.55) * (1 - pedFloorContact * 0.72) * (1 - floorWallContact * 0.65);
-                        // Subtle contrast: gently lift the worn warm-sand walking track and slightly deepen untrodden outer flagstones
-                        shade *= (0.88 + wear * 0.44);
-                        rTint = 1.03 + wear * 0.09;
-                        gTint = 0.95 + wear * 0.05;
-                        bTint = 0.82 + wear * 0.02;
+                        const wear = Math.min(1, pathBand * 0.92 + pedApron * 0.55) * (1 - pedFloorContact * 0.45) * (1 - floorWallContact * 0.65);
+                        // Subtle contrast: gently lift the worn warm-sand walking track and feather dust drift around the pedestal foot
+                        shade *= (0.88 + wear * 0.44 + pedDustDrift * 0.16);
+                        rTint = 1.03 + wear * 0.09 + pedDustDrift * 0.10;
+                        gTint = 0.95 + wear * 0.05 + pedDustDrift * 0.06;
+                        bTint = 0.82 + wear * 0.02 - pedDustDrift * 0.04;
                         // Warm torchlit sandstone grounding & heel-track patina across the reverse entry doorway threshold (z near -66)
                         if (vz > -67.80) {
                           const zEntry = Math.max(0, Math.min(1, (vz - -67.80) / 1.45));
