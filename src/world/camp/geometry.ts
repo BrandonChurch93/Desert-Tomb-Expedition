@@ -3124,13 +3124,34 @@ export function buildMapTableAndPropsGeometry(
 
   // Open leather-bound field journal resting near front-left of tabletop with arched pages, spine rib & brass corner tips
   const journalMat = toTableWorld(makeTransform(-0.46, th * 0.5 + 0.014, 0.21, 0, 0.28, 0));
+  const paintLeather = (geo: THREE.BufferGeometry, halfX: number, halfY: number, halfZ: number, isSpine = false) => {
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const px = pos.getX(i);
+      const py = pos.getY(i);
+      const pz = pos.getZ(i);
+      const topT = smoothstep(-halfY, halfY, py);
+      const edgeWear = Math.max(
+        smoothstep(0.65, 1.0, Math.abs(px) / halfX),
+        smoothstep(0.65, 1.0, Math.abs(pz) / halfZ),
+      );
+      // Dark mahogany underside tabletop contact vs warm rubbed chestnut-saddle edges & raised spine rib
+      const lift = (0.58 + topT * 0.42) * (1.0 + edgeWear * (isSpine ? 0.14 : 0.24)) * (isSpine ? 1.12 : 1.0);
+      cols[i * 3] = Math.min(1.32, lift * 1.04);
+      cols[i * 3 + 1] = Math.min(1.24, lift * 0.94);
+      cols[i * 3 + 2] = Math.min(1.12, lift * 0.82);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return geo;
+  };
   leatherParts.push({
-    geometry: new THREE.BoxGeometry(0.28, 0.012, 0.2),
+    geometry: paintLeather(new THREE.BoxGeometry(0.28, 0.012, 0.2), 0.14, 0.006, 0.10),
     matrix: journalMat,
   });
   // Stitched leather center spine rib beneath the open gutter
   leatherParts.push({
-    geometry: new THREE.BoxGeometry(0.022, 0.015, 0.204),
+    geometry: paintLeather(new THREE.BoxGeometry(0.022, 0.015, 0.204), 0.011, 0.0075, 0.102, true),
     matrix: new THREE.Matrix4().multiplyMatrices(journalMat, makeTransform(0, 0.002, 0)),
   });
   // Four small aged-brass corner protectors on the leather binding (0 extra draw calls)
@@ -3153,6 +3174,7 @@ export function buildMapTableAndPropsGeometry(
     for (let i = 0; i < pos.count; i++) {
       const px = pos.getX(i);
       const py = pos.getY(i);
+      const pz = pos.getZ(i);
       // t = 0 at center bound spine, 1 at outer fore-edge
       const t = side < 0 ? (0.0625 - px) / 0.125 : (px + 0.0625) / 0.125;
       // Graceful natural page arch dipping into the center stitched gutter
@@ -3164,13 +3186,15 @@ export function buildMapTableAndPropsGeometry(
       const u = uv.getX(i);
       const v = uv.getY(i);
       uv.setXY(i, (side < 0 ? 0.16 : 0.42) + u * 0.34, 0.22 + v * 0.48);
-      // Deep stitched spine gutter crease + crisp sunlit ivory-cream arched page face
-      const gutterAo = 0.26 + 0.78 * smoothstep(0.0, 0.34, t);
-      const crownLift = py > 0 ? Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.16 : 0;
-      const edgeDim = py < 0 ? 0.72 : 1.0;
-      colors[i * 3] = Math.min(1.22, (gutterAo + crownLift) * edgeDim);
-      colors[i * 3 + 1] = Math.min(1.19, (gutterAo + crownLift) * edgeDim * 0.98);
-      colors[i * 3 + 2] = Math.min(1.12, (gutterAo + crownLift) * edgeDim * 0.94);
+      // Deep stitched spine gutter crease, warm sun-tanned fore-edge/margin foxing & layered page-stack shadow
+      const gutterAo = 0.18 + 0.84 * smoothstep(0.0, 0.36, t);
+      const crownLift = py > 0 ? Math.sin(Math.min(1, Math.max(0, t)) * Math.PI) * 0.19 : 0;
+      const edgeTan = Math.max(smoothstep(0.74, 1.0, t), smoothstep(0.055, 0.09, Math.abs(pz)));
+      const edgeDim = py < 0 ? 0.64 : 1.0;
+      const base = (gutterAo + crownLift) * edgeDim;
+      colors[i * 3] = Math.min(1.24, base * (1.0 - edgeTan * 0.06));
+      colors[i * 3 + 1] = Math.min(1.20, base * (0.98 - edgeTan * 0.12));
+      colors[i * 3 + 2] = Math.min(1.12, base * (0.93 - edgeTan * 0.20));
     }
     pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     pGeo.computeVertexNormals();

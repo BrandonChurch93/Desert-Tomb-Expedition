@@ -652,6 +652,7 @@ varying vec3 vStrawRim;`,
     color: 0x5c361e,
     roughness: 0.56,
     metalness: 0.08,
+    vertexColors: true,
   });
 
   const journalPages = new THREE.MeshStandardMaterial({
