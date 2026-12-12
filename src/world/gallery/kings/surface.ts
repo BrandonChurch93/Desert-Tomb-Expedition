@@ -118,7 +118,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // round 5: bolder blue zigzag (more saturation, more gain) and more contrast in the hammered gold
   // quality3 trial 1: deeper metallic contrast so King 6 holds rich burnished gold beside the Bay 2 torch
   // quality3 trial 24: warm rose-coppery antique gold patina for mid-row warm-vs-cool colonnade differentiation
-  left_2: { exposure: 0.36, enamelSaturation: 2.2, enamelGain: 1.2, enamelRoughnessCap: 0.3, contrast: 1.65, blueLift: 1, saturation: 1.5, metalTint: [1.16, 0.93, 0.76] },
+  // quality3 trial 58: tone electric-cobalt zigzag stripe toward aged dusty mineral lapis matching King 1
+  left_2: { exposure: 0.36, enamelSaturation: 1.48, enamelGain: 1.15, enamelRoughnessCap: 0.42, contrast: 1.65, blueLift: 1, blueTint: [1.35, 1.55, 2.05], saturation: 1.45, metalTint: [1.16, 0.93, 0.76] },
   // quality3 trial 1: pull King 3 down from pale butter-yellow to hammered burnished gold with deeper shadow contrast
   // quality3 trial 57: remove greenish-chartreuse cast on arms/shoulders/feet by warming metalTint to antique burnished gold
   left_3: { exposure: 0.30, enamelSaturation: 1.55, enamelGain: 0.78, enamelRoughnessCap: 0.38, contrast: 1.56, blueLift: 0.5, saturation: 1.26, metalTint: [1.08, 0.95, 0.80] },
