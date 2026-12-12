@@ -199,10 +199,88 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
     bumpMap: atlas.goldWall.bumpMap,
     bumpScale: 0.018,
     roughnessMap: atlas.goldWall.roughnessMap,
-    color: 0xddb678,
-    roughness: 0.42,
-    metalness: 0.66,
+    color: 0xdcc084,
+    roughness: 0.40,
+    metalness: 0.62,
   });
+  patinatedBronze.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBronzeWorldPos;
+varying vec3 vBronzeWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vBronzeWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+vBronzeWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBronzeWorldPos;
+varying vec3 vBronzeWorldNormal;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Shift patinated bronze from reddish tint toward aged antique olive-brass & chase the sarcophagus lock escutcheon (T78)
+        diffuseColor.rgb *= vec3( 0.96, 1.03, 0.90 );
+        float _bLockZone = step( abs( vBronzeWorldPos.x ), 0.11 ) * step( abs( vBronzeWorldPos.z + 108.85 ), 0.06 );
+        if ( _bLockZone > 0.5 ) {
+          vec2 _lp = vec2( vBronzeWorldPos.x, vBronzeWorldPos.y + 2.562 );
+          float _boxD = max( abs( _lp.x ), abs( _lp.y ) );
+          // Beveled outer molding gleam + recessed inner border patina groove
+          float _bevelRim = smoothstep( 0.064, 0.075, _boxD );
+          float _frameGroove = smoothstep( 0.056, 0.063, _boxD ) * ( 1.0 - smoothstep( 0.064, 0.070, _boxD ) );
+          // Circular boss collar crevice & burnished ring
+          float _bossR = length( _lp - vec2( 0.0, 0.006 ) );
+          float _bossGroove = smoothstep( 0.029, 0.035, _bossR ) * ( 1.0 - smoothstep( 0.036, 0.043, _bossR ) );
+          float _bossRim = smoothstep( 0.020, 0.026, _bossR ) * ( 1.0 - smoothstep( 0.027, 0.032, _bossR ) );
+          // Four corner chased rivets
+          float _rivetD = length( abs( _lp ) - vec2( 0.047, 0.047 ) );
+          float _rivetHi = 1.0 - smoothstep( 0.005, 0.009, _rivetD );
+          float _rivetRing = smoothstep( 0.008, 0.011, _rivetD ) * ( 1.0 - smoothstep( 0.011, 0.015, _rivetD ) );
+          // Recessed dark keyhole bore + tapered slot on the front face of the boss
+          float _frontBoss = smoothstep( -108.828, -108.822, vBronzeWorldPos.z );
+          float _khBore = 1.0 - smoothstep( 0.007, 0.010, length( _lp - vec2( 0.0, 0.011 ) ) );
+          float _khHalfW = mix( 0.0038, 0.0062, smoothstep( 0.010, -0.013, _lp.y ) );
+          float _khSlot = ( 1.0 - smoothstep( _khHalfW, _khHalfW + 0.0022, abs( _lp.x ) ) )
+                        * smoothstep( -0.015, -0.012, _lp.y )
+                        * ( 1.0 - smoothstep( 0.009, 0.012, _lp.y ) );
+          float _keyhole = _frontBoss * max( _khBore, _khSlot );
+          float _lockShade = 1.0
+            + 0.34 * _bevelRim
+            + 0.38 * _bossRim
+            + 0.28 * _rivetHi
+            - 0.62 * _frameGroove
+            - 0.58 * _bossGroove
+            - 0.42 * _rivetRing;
+          diffuseColor.rgb *= vec3( 1.12, 1.08, 0.94 ) * max( _lockShade, 0.22 );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.015, 0.011, 0.008 ), _keyhole );
+        }`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        float _bRLock = step( abs( vBronzeWorldPos.x ), 0.11 ) * step( abs( vBronzeWorldPos.z + 108.85 ), 0.06 );
+        if ( _bRLock > 0.5 ) {
+          vec2 _rlp = vec2( vBronzeWorldPos.x, vBronzeWorldPos.y + 2.562 );
+          float _rFront = smoothstep( -108.828, -108.822, vBronzeWorldPos.z );
+          float _rBore = 1.0 - smoothstep( 0.007, 0.010, length( _rlp - vec2( 0.0, 0.011 ) ) );
+          float _rHalfW = mix( 0.0038, 0.0062, smoothstep( 0.010, -0.013, _rlp.y ) );
+          float _rSlot = ( 1.0 - smoothstep( _rHalfW, _rHalfW + 0.0022, abs( _rlp.x ) ) )
+                       * smoothstep( -0.015, -0.012, _rlp.y )
+                       * ( 1.0 - smoothstep( 0.009, 0.012, _rlp.y ) );
+          float _rKh = _rFront * max( _rBore, _rSlot );
+          roughnessFactor = mix( clamp( roughnessFactor * 0.88, 0.24, 0.85 ), 0.96, _rKh );
+        }`,
+      );
+  };
+  patinatedBronze.customProgramCacheKey = () => 'burial.patinatedBronze.polish.v1';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'burial_forged_iron',
