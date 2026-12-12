@@ -339,6 +339,164 @@ float sandEdgeFbm(vec2 p) {
   material.needsUpdate = true;
 }
 
+/**
+ * The doorway from the key room in the hall's near end wall: its jambs, lintel and reveals are carved limestone, not
+ * blue plaster flush with the mural (quality 3, trial 23). The south wall's two mural panels read every texel of the
+ * side walls' tile, so nothing can be painted into a map for the pier without showing on them; this band is worked
+ * out from the wall's own local position instead (x across, y up from the floor, z toward the hall: jamb fronts at
+ * z 0, the hood over the door at 0.075, the mural 0.07 behind the jambs, the reveals back to -0.32).
+ * No new texture, mesh, triangle or draw call; only this wall's material.
+ */
+function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
+  const prevCompile = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r1`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prevCompile(shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vArchPos;
+varying vec3 vArchNormal;
+varying vec3 vArchAxisX;
+varying vec3 vArchAxisY;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vArchPos = position;
+vArchNormal = normal;
+#ifdef USE_INSTANCING
+vArchAxisX = normalize(normalMatrix * (mat3(instanceMatrix) * vec3(1.0, 0.0, 0.0)));
+vArchAxisY = normalize(normalMatrix * (mat3(instanceMatrix) * vec3(0.0, 1.0, 0.0)));
+#else
+vArchAxisX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));
+vArchAxisY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));
+#endif`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vArchPos;
+varying vec3 vArchNormal;
+varying vec3 vArchAxisX;
+varying vec3 vArchAxisY;
+float archBand(float a, float b, float x) {
+  return smoothstep(a - 0.004, a + 0.004, x) - smoothstep(b - 0.004, b + 0.004, x);
+}
+// A moulding's section across its width: d from the opening's arris outward (m), w the stone's width.
+// Returns the slope of its surface (x) and how light or dark its faces read (y).
+vec2 archSection(float d, float w) {
+  float slope = 0.0;
+  float tone = 1.0;
+  // the arris toward the opening is bevelled off, 4 cm
+  float bevel = 1.0 - smoothstep(0.036, 0.044, d);
+  slope += 0.75 * bevel;
+  tone += 0.10 * bevel;
+  tone -= 0.20 * archBand(0.040, 0.052, d);
+  // a step up to the outer fascia: a dark line in its corner, a light one on its arris
+  float stepped = smoothstep(0.2, 0.3, w);   // the narrow lintel has no room for it
+  tone -= stepped * 0.45 * archBand(0.076, 0.096, d);
+  tone += stepped * 0.15 * archBand(0.096, 0.116, d);
+  tone -= stepped * 0.07 * smoothstep(0.112, 0.120, d);
+  slope += stepped * 0.8 * archBand(0.092, 0.112, d);
+  // a roll along the outer edge, in a quirk
+  float r = min(0.040, 0.24 * w);
+  float c = w - r;
+  tone -= 0.48 * archBand(c - r - 0.022, c - r, d);
+  float t = clamp((d - c) / r, -1.0, 1.0);
+  float roll = smoothstep(c - r - 0.004, c - r + 0.004, d);
+  slope -= roll * t / sqrt(max(1.0 - t * t, 0.10));
+  tone -= roll * 0.28 * t;
+  return vec2(slope, tone);
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+vec2 archSlope = vec2(0.0);
+float archStone = 0.0;
+{
+  vec3 ap = vArchPos;
+  float ax = abs(ap.x);
+  // both read before any branch, so the map's level is chosen from whole derivatives
+  vec2 grainUv = vec2((ap.x + ap.z) / 3.5 + 0.37, 0.775 + mod(ap.y, 1.1) / 5.5);
+  vec3 grainRgb = texture2D(map, grainUv).rgb;
+  vec3 above = texture2D(map, vMapUv + vec2(0.0, -0.003)).rgb;
+  float archTone = 1.0;
+  float archGlyph = 0.0;
+  if (ax < 1.0 && ap.y < 4.25) {
+    if (vArchNormal.z > 0.5) {
+      if (ap.z > 0.04) {
+        // the hood's face: its lowest 0.165 m (the tile's stripes) is the lintel; over it the painted panel
+        float e = ap.y - 2.005;
+        if (e < 0.165) {
+          archStone = 1.0;
+          vec2 sec = archSection(e, 0.165);
+          archSlope.y = sec.x;
+          archTone = sec.y - 0.12 * (1.0 - smoothstep(0.0, 0.044, e));
+        } else {
+          // the plaster panel lies behind the stone: a line of shade where it meets the lintel
+          archTone = mix(0.50, 1.0, smoothstep(0.0, 0.030, e - 0.165));
+        }
+      } else if (ap.z > -0.03) {
+        // the jambs' fronts
+        archStone = 1.0;
+        vec2 sec = archSection(ax - 0.5, 0.4);
+        archSlope.x = sign(ap.x) * sec.x;
+        archTone = sec.y;
+        archTone *= mix(0.55, 1.0, smoothstep(0.0, 0.085, 2.005 - ap.y));   // under the hood, which stands 7.5 cm out
+        archTone *= 1.0 - 0.45 * archBand(1.094, 1.106, ap.y);                // a bed joint: two blocks to a jamb
+        archTone *= ap.y > 1.1 ? 0.93 : 1.0;                                  // the upper block a shade darker
+        archGlyph = archBand(0.140, 0.300, ax - 0.5);                        // the cartouche column, cut into the fascia
+      } else {
+        // the mural beside and over the pier: a line of shade where plaster meets stone
+        float g = max(ax - 0.9, ap.y - 4.15);
+        archTone = mix(0.55, 1.0, smoothstep(0.0, 0.055, g));
+      }
+    } else if (abs(vArchNormal.x) > 0.5 && (ax < 0.7 || ap.y < 2.17)) {
+      // the reveals in the opening darken toward the key room; the jambs' and lintel's thin outer sides are plain
+      // stone, the painted hood's sides above them stay plaster
+      archStone = 1.0;
+      archTone = ax < 0.7 ? mix(0.42, 1.0, smoothstep(-0.32, -0.01, ap.z)) * (1.0 - 0.45 * archBand(1.094, 1.106, ap.y)) : 0.82;
+    } else if (vArchNormal.y < -0.5) {
+      // the head of the opening and the hood's soffit
+      archStone = 1.0;
+      archTone = mix(0.36, 0.78, smoothstep(-0.32, 0.0, ap.z));
+    }
+  }
+  if (archStone > 0.5) {
+    // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light; grained
+    // and cracked by the tile's own dado plaster (same map)
+    float grain = dot(grainRgb, vec3(0.3, 0.5, 0.2)) / 0.036;
+    vec3 stone = vec3(0.094, 0.069, 0.041) * (0.45 + 0.55 * clamp(grain, 0.4, 1.7));
+    if (archGlyph > 0.0) {
+      // the jamb's column of signs is cut into the stone: darker in the cut, shade under its upper edge, light on
+      // its lower one, a trace of the gilding left in it
+      float cut = smoothstep(0.0, 0.2, diffuseColor.r - diffuseColor.b) * archGlyph;
+      float cutAbove = smoothstep(0.0, 0.2, above.r - above.b) * archGlyph;
+      archTone *= 1.0 - 0.50 * cut - 0.35 * max(cut - cutAbove, 0.0) + 0.30 * max(cutAbove - cut, 0.0);
+      stone = mix(stone, diffuseColor.rgb * 0.5, 0.10 * cut);
+    }
+    diffuseColor.rgb = stone * archTone;
+  } else {
+    diffuseColor.rgb *= archTone;
+  }
+}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+if (archStone > 0.5) {
+  normal = normalize(normal - archSlope.x * vArchAxisX - archSlope.y * vArchAxisY);
+}`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
 function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
@@ -693,6 +851,9 @@ export async function loadGalleryArchitecture(
         partName === 'pillar'
       ) {
         applyGalleryUpperShade(material);
+      }
+      if (partName === 'end_wall_south') {
+        applySouthDoorArchitrave(material);
       }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({
