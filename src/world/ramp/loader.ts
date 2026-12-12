@@ -1932,8 +1932,8 @@ function createRampDepthHaze(): {
     for (let x = 0; x < halfW; x++) {
       const u = x / (halfW - 1);
       const dx = (u - 0.5) * 2.0; // -1..1
-      // Soft horizontal taper near walls so no plane edge is visible
-      const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 3.4) * 0.30);
+      // Keep edge opacity full near the doorway jambs so lit Hall of Pillars geometry doesn't leak as a bright sliver
+      const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 4.0) * 0.08);
       // Floor-hugging warm sandstone dust mist rising softly into the upper corridor shadow (matching S03 depth fade)
       const floorMist = Math.pow(Math.max(0, 1.0 - v * 0.96), 1.24);
       const upperDark = Math.pow(Math.max(0, (v - 0.42) / 0.58), 1.25);
@@ -2052,9 +2052,9 @@ function createRampDepthHaze(): {
     tintTop: number;
     tintBot: number;
   }> = [
-    { z: -28.65, opacityTop: 0.74, opacityBot: 0.44, tintTop: 0x483e36, tintBot: 0x9c866e },
-    { z: -28.08, opacityTop: 0.68, opacityBot: 0.64, tintTop: 0x5c4c3e, tintBot: 0xc0986e },
-    { z: -20.4, opacityTop: 0.32, opacityBot: 0.42, tintTop: 0xd8b588, tintBot: 0xdcb98c },
+    { z: -28.65, opacityTop: 0.86, opacityBot: 0.50, tintTop: 0x3e342c, tintBot: 0xa48d74 },
+    { z: -28.08, opacityTop: 0.78, opacityBot: 0.68, tintTop: 0x524336, tintBot: 0xc49c72 },
+    { z: -20.4, opacityTop: 0.34, opacityBot: 0.44, tintTop: 0xd8b588, tintBot: 0xdcb98c },
   ];
 
   const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
