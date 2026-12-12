@@ -1493,17 +1493,18 @@ export function buildExpeditionTentGeometry(
     rgPos.setXYZ(i, x, y, windBillow + windCrease);
     // Continuous vertical stitched canvas UVs: u = vertical height (ground hem dust -> ridge), v = horizontal 4-panel seams
     rgUv.setXY(i, (y + halfH) / h, uH);
-    // Targeted rear-gable contact AO (center/corner poles, roof-eave overhang, wind-drifted sand hem) & taut bay fold contrast
-    const centerPoleAO = Math.exp(-Math.pow((uH - 0.5) / 0.055, 2)) * 0.24;
+    // Targeted rear-gable contact AO (center/corner poles, roof-eave overhang), warm Sahara sand-bounce & taut bay fold contrast
+    const centerPoleAO = Math.exp(-Math.pow((uH - 0.5) / 0.072, 2)) * 0.16;
     const cornerPoleAO =
-      (Math.exp(-Math.pow(uH / 0.055, 2)) + Math.exp(-Math.pow((1 - uH) / 0.055, 2))) * 0.18;
-    const eaveSeamAO = Math.pow(Math.max(0, (vV - 0.78) / 0.22), 1.6) * 0.22;
-    const hemDust = Math.pow(Math.max(0, 1 - vV / 0.22), 1.8);
-    const foldLift = halfSpan * vertPin * (0.045 + windCrease * 2.4);
-    const ao = Math.max(0.62, 1.0 - centerPoleAO - cornerPoleAO - eaveSeamAO);
-    const r = Math.min(1.06, ao * (1.0 - hemDust * 0.10) + foldLift);
-    const g = Math.min(1.05, ao * (1.0 - hemDust * 0.15) + foldLift * 0.92);
-    const b = Math.min(1.02, ao * (1.0 - hemDust * 0.22) + foldLift * 0.78);
+      (Math.exp(-Math.pow(uH / 0.065, 2)) + Math.exp(-Math.pow((1 - uH) / 0.065, 2))) * 0.14;
+    const eaveSeamAO = Math.pow(Math.max(0, (vV - 0.78) / 0.22), 1.6) * 0.15;
+    const hemDust = Math.pow(Math.max(0, 1 - vV / 0.24), 1.6);
+    const groundBounce = smoothstep(0.62, 0.10, vV) * (0.45 + 0.55 * halfSpan) * 0.14;
+    const foldLift = halfSpan * vertPin * (0.075 + windCrease * 2.8);
+    const ao = Math.max(0.70, 1.0 - centerPoleAO - cornerPoleAO - eaveSeamAO);
+    const r = Math.min(1.16, ao * (1.04 + hemDust * 0.04) + foldLift + groundBounce * 1.15);
+    const g = Math.min(1.12, ao * (1.02 - hemDust * 0.03) + foldLift * 0.94 + groundBounce * 0.96);
+    const b = Math.min(1.04, ao * (0.96 - hemDust * 0.12) + foldLift * 0.80 + groundBounce * 0.72);
     rgCol[i * 3] = r;
     rgCol[i * 3 + 1] = g;
     rgCol[i * 3 + 2] = b;
