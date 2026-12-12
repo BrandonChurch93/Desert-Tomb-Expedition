@@ -372,15 +372,31 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       cb = cb * (1 - loopMask) + lb * loopMask;
     }
 
-    // Blend charcoal-black cord-wrapped grip with crisp braided coarse-twine rib contrast (DS P1, Trial 60)
+    // Blend charcoal-black cord-wrapped grip with sculpted helical overlap-ridge patina, recessed
+    // overlap-seam crevices, and top/bottom wrap-end contact shadow (DS P1, Trial 60 + 93)
     if (wrapMask > 0.001) {
       const wrapAngle = Math.atan2(z, x);
       const cordRib = 0.5 + 0.5 * Math.sin(y * 920.0 + wrapAngle * 2.0);
       const cordTwist = 0.5 + 0.5 * Math.cos(wrapAngle * 14.0 - y * 260.0);
-      const twineShade = 0.62 + 0.68 * cordRib * (0.72 + 0.28 * cordTwist);
-      cr = cr * (1 - wrapMask) + 0.14 * twineShade * wrapMask;
-      cg = cg * (1 - wrapMask) + 0.17 * twineShade * wrapMask;
-      cb = cb * (1 - wrapMask) + 0.23 * twineShade * wrapMask;
+      // Use the sculpted helical overlap radius (irregularizePrybarWrap) so raised crowns catch
+      // subtle worn-twine / desert-dust lift while recessed overlap valleys stay deep tarred charcoal
+      const overlapCrown = smoothstep01((r - 0.0122) / 0.0020);
+      const overlapCrevice = smoothstep01((0.0124 - r) / 0.0014);
+      // Subtle palm-oil darkening in the finger-grip zone and crisp shadow at top/bottom wrap terminations
+      const wrapEndAO =
+        1.0 -
+        0.32 * Math.exp(-Math.pow((y - 0.074) / 0.007, 2)) -
+        0.24 * Math.exp(-Math.pow((y + 0.094) / 0.008, 2));
+      const palmOil = 1.0 - 0.16 * Math.exp(-Math.pow((y - 0.028) / 0.036, 2));
+      const twineShade =
+        (0.50 + 0.56 * cordRib * (0.72 + 0.28 * cordTwist) + 0.36 * overlapCrown - 0.22 * overlapCrevice) *
+        wrapEndAO *
+        palmOil;
+      // Subtle warm desert-dust tint on the highest worn cord crowns while keeping crevices cool charcoal
+      const dustWarm = 0.032 * overlapCrown * cordRib;
+      cr = cr * (1 - wrapMask) + (0.145 * twineShade + dustWarm * 1.10) * wrapMask;
+      cg = cg * (1 - wrapMask) + (0.168 * twineShade + dustWarm * 0.92) * wrapMask;
+      cb = cb * (1 - wrapMask) + (0.215 * twineShade + dustWarm * 0.62) * wrapMask;
     }
 
     colors[i * 3] = cr;
