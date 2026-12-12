@@ -524,33 +524,34 @@ float bDeckNoise(vec2 p) {
     // Cylindrical edge darkening weighted toward the outer wall-facing flank so the gilded column drums read round and sculptural (matching S06)
     float bOuterSide = smoothstep(-0.22, 0.78, bGoldN.x * sign(vBridgeGoldWorldPos.x));
     float bCylEdge = clamp(smoothstep(0.16, 0.88, abs(bGoldN.x)) * (0.62 + 0.56 * bOuterSide), 0.0, 1.0);
-    // Hand-hammered gold-leaf mottling + vertical tarnish streaks + subtle foil-sheet seam lines
-    float bMottle1 = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 16.5 + vBridgeGoldWorldPos.y * 9.2 + vBridgeGoldWorldPos.z * 11.3);
-    float bMottle2 = 0.5 + 0.5 * cos(vBridgeGoldWorldPos.x * 29.0 - vBridgeGoldWorldPos.y * 17.5 + vBridgeGoldWorldPos.z * 21.0);
-    float bStreak = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 24.0 + vBridgeGoldWorldPos.z * 19.0 + sin(vBridgeGoldWorldPos.y * 4.5) * 1.4);
-    float bFoilSeam = 1.0 - smoothstep(0.0, 0.055, abs(fract((vBridgeGoldWorldPos.y + 3.5) * 2.85) - 0.5));
-    bPillarPatina = clamp((bMottle1 * 0.45 + bMottle2 * 0.30 + bStreak * 0.25) * (0.65 + 0.35 * bCylEdge), 0.0, 1.0) * bGoldIsPillar;
+    // Hand-hammered gold-leaf mottling + organic antique tarnish blotches (replaces regular horizontal foil stripes — S06)
+    float bMottle1 = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 13.5 + vBridgeGoldWorldPos.y * 7.8 + vBridgeGoldWorldPos.z * 9.3);
+    float bMottle2 = 0.5 + 0.5 * cos(vBridgeGoldWorldPos.x * 26.0 - vBridgeGoldWorldPos.y * 15.5 + vBridgeGoldWorldPos.z * 19.0);
+    float bHammerDimple = 0.90 + 0.10 * sin(vBridgeGoldWorldPos.x * 52.0 + vBridgeGoldWorldPos.y * 46.0) * cos(vBridgeGoldWorldPos.z * 48.0 - vBridgeGoldWorldPos.y * 37.0);
+    float bStreak = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 21.0 + vBridgeGoldWorldPos.z * 17.0 + sin(vBridgeGoldWorldPos.y * 3.8) * 1.6);
+    float bTarnishPatch = smoothstep(0.38, 0.86, bMottle1 * 0.55 + bStreak * 0.45);
+    bPillarPatina = clamp((bMottle1 * 0.40 + bMottle2 * 0.25 + bTarnishPatch * 0.35) * (0.58 + 0.42 * bCylEdge), 0.0, 1.0) * bGoldIsPillar;
     float bGoldCrevice = clamp(
-      (bGoldUpperCollar * 0.84 + bGoldLowerCollar * 0.78 + bGoldPlinthJoint * 0.62 + bGoldBaseDust * 0.54 + bFoilSeam * 0.24) * bGoldIsPillar,
+      (bGoldUpperCollar * 0.88 + bGoldLowerCollar * 0.82 + bGoldPlinthJoint * 0.66 + bGoldBaseDust * 0.58) * bGoldIsPillar,
       0.0,
       1.0
     );
-    // Hand-beaten antique gold-leaf sheet seams on the cylindrical column shafts (matching S06 gilded temple columns)
+    // Subtle hand-beaten antique gold-leaf overlap variation without uniform horizontal banding
     float bColAngle = atan(vBridgeGoldWorldNormal.x, vBridgeGoldWorldNormal.z);
-    float bColSeamH = (1.0 - smoothstep(0.0, 0.042, abs(fract((vBridgeGoldWorldPos.y + 3.5) * 1.95) - 0.5) * 2.0)) * bGoldIsPillar;
-    float bColSeamV = (1.0 - smoothstep(0.0, 0.048, abs(fract(bColAngle * 1.273) - 0.5) * 2.0)) * bGoldIsPillar;
-    float bColLeafRand = fract(sin(floor((vBridgeGoldWorldPos.y + 3.5) * 1.95) * 78.233 + floor(bColAngle * 1.273) * 12.9898) * 43758.5453);
-    float bColSeam = clamp(bColSeamH * 0.68 + bColSeamV * 0.45, 0.0, 1.0);
-    bPillarAO = clamp((bGoldCrevice * 0.78 + bCylEdge * 0.64 + bPillarPatina * 0.18 + bColSeam * 0.22) * bGoldIsPillar, 0.0, 0.90);
+    float bLeafWarp = 0.14 * sin(bColAngle * 3.0 + vBridgeGoldWorldPos.y * 2.1);
+    float bColLeafRand = fract(sin(floor((vBridgeGoldWorldPos.y + 3.5 + bLeafWarp) * 1.35) * 78.233 + floor(bColAngle * 1.273) * 12.9898) * 43758.5453);
+    float bColSeamV = (1.0 - smoothstep(0.0, 0.032, abs(fract(bColAngle * 1.273 + 0.04 * sin(vBridgeGoldWorldPos.y * 3.2)) - 0.5) * 2.0)) * bGoldIsPillar;
+    bPillarAO = clamp((bGoldCrevice * 0.80 + bCylEdge * 0.68 + bPillarPatina * 0.20 + bColSeamV * 0.12) * bGoldIsPillar, 0.0, 0.92);
     // Warm vertical molten-gold specular rib along the inner/front fire-lit cylinder curve
-    float bInnerCurve = smoothstep(-0.10, 0.65, -bGoldN.x * sign(vBridgeGoldWorldPos.x)) * smoothstep(0.20, 0.92, bGoldN.z);
-    bPillarFireRib = bInnerCurve * (1.0 - bGoldCrevice * 0.78) * (1.0 - bGoldUpperFade * 0.85) * (0.72 + 0.28 * bColLeafRand) * bGoldIsPillar;
+    float bInnerCurve = smoothstep(-0.08, 0.68, -bGoldN.x * sign(vBridgeGoldWorldPos.x)) * smoothstep(0.22, 0.92, bGoldN.z);
+    float bFireHeight = 1.0 - smoothstep(-1.10, 0.65, vBridgeGoldWorldPos.y);
+    bPillarFireRib = bInnerCurve * (0.58 + 0.42 * bFireHeight) * (1.0 - bGoldCrevice * 0.80) * (1.0 - bGoldUpperFade * 0.85) * (0.76 + 0.24 * bColLeafRand) * bGoldIsPillar;
     // Shift from pale lemon-brass to rich burnished Egyptian antique gold with deep bronze flank roll-off
-    diffuseColor.rgb *= vec3(1.03, 0.93, 0.76);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.24, 0.07), (bCylEdge * 0.56 + bPillarPatina * 0.28) * bGoldIsPillar);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.64, 0.47, 0.22), bGoldBaseDust * 0.16 * bGoldIsPillar);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.34, 0.15), bGoldUpperFade * 0.56);
-    diffuseColor.rgb *= (0.91 + 0.18 * bColLeafRand) * (1.0 - bColSeam * 0.28) * (1.0 - bGoldCrevice * 0.42) * (1.0 - bCylEdge * 0.34 * bGoldIsPillar) * (1.0 - bGoldUpperFade * 0.62);
+    diffuseColor.rgb *= vec3(1.04, 0.92, 0.72) * bHammerDimple;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.38, 0.21, 0.055), (bCylEdge * 0.62 + bPillarPatina * 0.30) * bGoldIsPillar);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.44, 0.20), bGoldBaseDust * 0.18 * bGoldIsPillar);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.31, 0.13), bGoldUpperFade * 0.58);
+    diffuseColor.rgb *= (0.93 + 0.14 * bColLeafRand) * (1.0 - bColSeamV * 0.16) * (1.0 - bGoldCrevice * 0.44) * (1.0 - bCylEdge * 0.38 * bGoldIsPillar) * (1.0 - bGoldUpperFade * 0.64);
   }
   float bPortalAO = 0.0;
   float bSunCrownHighlight = 0.0;
@@ -675,7 +676,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v21';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v22_organic_gold_leaf';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
