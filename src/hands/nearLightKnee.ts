@@ -389,31 +389,38 @@ void main() {`,
             (leatherSpec * (0.14 + 0.06 * leatherPebble) + topLipBevel * camShade * 0.038) * vec3(1.48, 0.80, 0.28)
           );
         }
-        // Q3 Trial 45 + 63 + 72: fine-grained charred oak wood shaft (DS T1) — tight oak fibers (no wide zebra stripes), deep soot-charred espresso collar transition, and warm hand-rubbed walnut satin above the leather wrap
+        // Q3 Trial 45 + 63 + 72 + 83: DS T1 mottled scorched-oak torch shaft — irregular soot-charred black-umber bands
+        // below the brass collar and above the stitched leather lip framing warm golden-walnut exposed oak grain in the middle
         if (woodMask > 0.001) {
           float shaftAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-          float grainWarp = sin(vTorchSelfLocalPos.y * 42.0 + shaftAngle * 3.0) * 0.95
-                          + sin(vTorchSelfLocalPos.y * 98.0 - shaftAngle * 6.0) * 0.35;
-          float f1 = 0.5 + 0.5 * sin(shaftAngle * 24.0 + grainWarp);
-          float f2 = 0.5 + 0.5 * sin(shaftAngle * 53.0 - vTorchSelfLocalPos.y * 28.0 + grainWarp * 0.7);
-          float crackBase = 0.5 + 0.5 * sin(shaftAngle * 31.0 + vTorchSelfLocalPos.y * 14.0 + grainWarp * 1.1);
+          float grainWarp = sin(vTorchSelfLocalPos.y * 44.0 + shaftAngle * 3.0) * 0.95
+                          + sin(vTorchSelfLocalPos.y * 102.0 - shaftAngle * 6.0) * 0.35;
+          float f1 = 0.5 + 0.5 * sin(shaftAngle * 26.0 + grainWarp);
+          float f2 = 0.5 + 0.5 * sin(shaftAngle * 59.0 - vTorchSelfLocalPos.y * 34.0 + grainWarp * 0.7);
+          float crackBase = 0.5 + 0.5 * sin(shaftAngle * 35.0 + vTorchSelfLocalPos.y * 18.0 + grainWarp * 1.1);
           float crack2 = crackBase * crackBase;
           float crack = crack2 * crack2 * crackBase;
-          float woodGrain = mix(0.66, 1.18, f1 * 0.48 + f2 * 0.52) * (1.0 - crack * 0.48);
-          float charEdge = 0.088 + 0.007 * sin(shaftAngle * 5.0 + 1.2) + 0.004 * sin(shaftAngle * 11.0);
-          float charNearCollar = mix(1.0, 0.12, smoothstep(charEdge - 0.018, 0.122, vTorchSelfLocalPos.y));
-          float leatherEdgeAO = mix(0.54, 1.0, smoothstep(0.039, 0.050, vTorchSelfLocalPos.y));
-          float handOilZone = (1.0 - smoothstep(0.056, 0.090, vTorchSelfLocalPos.y)) * smoothstep(0.039, 0.048, vTorchSelfLocalPos.y);
-          float handOilDark = mix(1.0, 0.76, handOilZone);
+          float woodGrain = mix(0.58, 1.24, f1 * 0.45 + f2 * 0.55) * (1.0 - crack * 0.56);
+          // Irregular organic scorch patches matching DS T1: heavy soot-blackened oak under the brass collar & above the leather wrap,
+          // opening to a warm rubbed-walnut oak patch across the middle shaft
+          float scorchNoise = 0.5 + 0.32 * sin(shaftAngle * 3.0 + vTorchSelfLocalPos.y * 38.0 + 0.9)
+                            + 0.18 * cos(shaftAngle * 7.0 - vTorchSelfLocalPos.y * 62.0);
+          float topChar = smoothstep(0.084 - 0.014 * scorchNoise, 0.118, vTorchSelfLocalPos.y);
+          float botChar = 1.0 - smoothstep(0.042, 0.068 + 0.014 * scorchNoise, vTorchSelfLocalPos.y);
+          float sideChar = smoothstep(0.32, 0.78, scorchNoise) * 0.42;
+          float charFactor = clamp(max(max(topChar, botChar * 0.88), sideChar), 0.0, 1.0);
+          float charKeep = mix(1.0, 0.14, charFactor);
+          float leatherEdgeAO = mix(0.42, 1.0, smoothstep(0.038, 0.052, vTorchSelfLocalPos.y));
+          float walnutPatch = (1.0 - charFactor) * leatherEdgeAO;
           vec3 hWoodCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
           float ndhW = max(0.0, dot(nView, hWoodCyl));
           float ndhW2 = ndhW * ndhW;
           float ndhW4 = ndhW2 * ndhW2;
-          float woodSatin = ndhW4 * ndhW4 * (0.38 + 0.62 * handOilZone);
-          outgoingLight *= mix(1.0, charNearCollar * handOilDark, woodMask * 0.82);
-          outgoingLight += woodMask * charNearCollar * leatherEdgeAO * woodGrain * (
-            (baseAlb * 1.85 + vec3(0.0058, 0.0022, 0.0005)) * handOilDark * camShade * vec3(1.26, 0.62, 0.22) +
-            woodSatin * 0.15 * vec3(1.38, 0.88, 0.44)
+          float woodSatin = ndhW4 * ndhW4 * (0.28 + 0.72 * walnutPatch);
+          outgoingLight *= mix(vec3(1.0), vec3(0.54, 0.34, 0.16) * charKeep * leatherEdgeAO, woodMask * 0.88);
+          outgoingLight += woodMask * charKeep * leatherEdgeAO * woodGrain * (
+            (baseAlb * 1.95 + vec3(0.0075, 0.0028, 0.0005)) * (0.45 + 0.85 * walnutPatch) * camShade * vec3(1.42, 0.68, 0.20) +
+            woodSatin * 0.14 * vec3(1.42, 0.86, 0.38)
           );
         }
       }
@@ -440,10 +447,7 @@ void main() {`,
     if (uChromaKeep < 0.999) {
       float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
       float collarPreserve = uIsTorchRole > 0.5
-        ? max(
-            smoothstep(0.122, 0.128, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y)),
-            smoothstep(-0.110, -0.098, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.036, 0.044, vTorchSelfLocalPos.y))
-          )
+        ? smoothstep(-0.110, -0.098, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y))
         : 0.0;
       float ironDesat = tHeadMask * tMetal;
       float sleeveCloth = uIsHandRole > 0.5 ? (1.0 - smoothstep(0.35, 0.39, uNearLightKnee)) : 0.0;
