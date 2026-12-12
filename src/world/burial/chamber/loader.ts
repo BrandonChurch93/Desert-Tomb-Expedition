@@ -279,7 +279,16 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
             float _bFR = fract( dot( floor( _bFP ), vec2( 0.75487766, 0.56984029 ) ) * 43.7585 );
             diffuseColor.rgb = diffuseColor.rgb * ( 0.80 + 0.40 * ( _bW.x * 0.42 + _bW.y * 0.58 ) )
               * mix( 0.48, 1.0, clamp( ( vBurialWorldPos.y + 3.00 ) * 9.5, 0.0, 1.0 ) )
-              + vec3( 0.068, 0.060, 0.050 ) * smoothstep( 0.945, 0.992, _bFR ) * smoothstep( 0.072, 0.004, dot( _bFL, _bFL ) );`,
+              + vec3( 0.068, 0.060, 0.050 ) * smoothstep( 0.945, 0.992, _bFR ) * smoothstep( 0.072, 0.004, dot( _bFL, _bFL ) );
+            if ( vBurialWorldPos.z < -108.95 && vBurialWorldPos.y > -2.78 && vBurialWorldPos.y < -2.24 && ( vBurialWorldNormal.y > 0.65 || abs( vBurialWorldPos.x ) < 0.63 || vBurialWorldPos.z > -111.55 ) ) {
+              // Inner sarcophagus cavity wall & top lip (S11 mask close-up): subtle hand-chiseled basalt grain & warm rim-lit stone bounce
+              float _inTop = smoothstep( -2.68, -2.25, vBurialWorldPos.y );
+              float _inTool = abs( fract( _bUV.x * 22.0 + _bUV.y * 9.0 ) * 2.0 - 1.0 ) * 0.55
+                + abs( fract( _bUV.y * 58.0 - _bUV.x * 11.0 ) * 2.0 - 1.0 ) * 0.45;
+              float _inEdge = smoothstep( 0.53, 0.63, abs( vBurialWorldPos.x ) ) + smoothstep( -111.50, -111.56, vBurialWorldPos.z );
+              diffuseColor.rgb = diffuseColor.rgb * ( 0.92 + 0.85 * _inTool * _inTool )
+                + vec3( 0.052, 0.036, 0.020 ) * ( 0.30 + 0.70 * _inTool ) * ( 0.35 + 0.65 * _inTop ) * ( 0.55 + 0.45 * clamp( _inEdge, 0.0, 1.0 ) );
+            }`,
           );
         }
         if (isGold) {
