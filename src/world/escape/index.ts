@@ -437,6 +437,15 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         .setHex(0xe6c893)
         .lerp(new THREE.Color(0x8eaad6), nightBlend);
       materials.dustHazeSheet.opacity *= 1 - 0.72 * nightBlend;
+      // Cool the doorway pouring sand curtain from torchlit gold into moonlit silver-slate outside
+      materials.sandCurtain.color
+        .setHex(0xf4dca8)
+        .lerp(new THREE.Color(0x7c8ea8), nightBlend);
+      materials.sandCurtain.emissive
+        .setHex(0x6e5128)
+        .lerp(new THREE.Color(0x222c3c), nightBlend);
+      materials.sandCurtain.emissiveIntensity = 0.42 + (0.18 - 0.42) * nightBlend;
+      materials.sandCurtain.opacity *= 1 - 0.34 * nightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
       moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;
@@ -467,6 +476,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       geom.debrisSparksMesh.visible = active;
       materials.debrisSpark.opacity = 0.92;
       materials.dustHazeSheet.color.setHex(0xf4dfb4);
+      materials.sandCurtain.color.setHex(0xf4dca8);
+      materials.sandCurtain.emissive.setHex(0x6e5128);
+      materials.sandCurtain.emissiveIntensity = 0.42;
     }
   };
 
