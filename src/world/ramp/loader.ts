@@ -3207,18 +3207,27 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         mat.onBeforeCompile = (shader, renderer) => {
           baseCompile(shader, renderer);
           shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying vec2 vRampWallZY;')
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampWallZY;\nvarying float vRampWallX;')
             .replace(
               'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
               `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
-              vRampWallZY = vec2( rampWPos.z, rampAboveFloor );`,
+              vRampWallZY = vec2( rampWPos.z, rampAboveFloor );
+              vRampWallX = rampWPos.x;`,
             );
           shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec2 vRampWallZY;')
+            .replace('#include <common>', '#include <common>\nvarying vec2 vRampWallZY;\nvarying float vRampWallX;')
             .replace(
               '+ rampDayIrr ) * lightMapIntensity;',
               `+ rampDayIrr ) * lightMapIntensity;
-              lightMapIrradiance = ( lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * 0.24 ) ) * 1.12;`,
+              lightMapIrradiance = ( lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * 0.24 ) ) * 1.12;
+              {
+                // Warm golden-amber brazier firelight bloom on the right fresco wall behind the tripod brazier (S03)
+                float rightWall = smoothstep( 1.2, 2.0, vRampWallX );
+                float bdz = ( vRampWallZY.x + 5.40 ) * 0.44;
+                float bdy = ( vRampWallZY.y - 1.52 ) * 0.78;
+                float bGlow = exp( -( bdz * bdz + bdy * bdy ) ) * rightWall * min( 1.25, uRampA.x );
+                lightMapIrradiance += vec3( 0.56, 0.24, 0.045 ) * ( bGlow * lightMapIntensity );
+              }`,
             )
             .replace(
               '#include <map_fragment>',
@@ -3324,7 +3333,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v7';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v8';
       }
       materials.set(name, mat);
     }),
