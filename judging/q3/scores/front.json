@@ -1,36 +1,55 @@
 {
   "unit": "front",
   "branch": "quality3/front",
-  "commit": "6668f622d1e727d87f4c8b244538a8485c943b5c",
-  "shortCommit": "6668f622",
-  "rejudgeNumber": 103,
-  "timestamp": "2026-12-11 02:12 PM MST",
-  "score": 9.7,
-  "previousScore": 9.4,
-  "previousCommit": "6359aad8",
-  "delta": 0.3,
+  "commit": "8d3ab24d74b0ec9b2628972f6c0e0a35d8bd9748",
+  "shortCommit": "8d3ab24d",
+  "rejudgeNumber": 126,
+  "timestamp": "2026-12-11 07:43 PM MST",
+  "score": 9.9,
+  "previousScore": 9.7,
+  "previousCommit": "6668f622",
+  "delta": "+0.2",
   "gateStatus": "PASS",
   "baselineCommit": "242c116b",
   "frameTime": {
     "front.test": {
-      "protocol": "3-leg 30-draw A/B/A",
-      "baseA1_ms": 492.6,
-      "trialB_ms": 493.1,
-      "baseA2_ms": 487.5,
-      "baseMean_ms": 490.05,
-      "baseSpreadPct": 1.04,
-      "deltaPct": 0.62,
+      "protocol": "5-leg 30-draw A/B/A/B/A",
+      "baseLegs_ms": [483.7, 485.8, 482.0],
+      "baseMean_ms": 483.83,
+      "baseSpreadPct": 0.79,
+      "trialLegs_ms": [475.8, 478.5],
+      "trialMean_ms": 477.15,
+      "deltaPct": -1.38,
       "drawCalls": 45,
       "baseDrawCalls": 44,
-      "triangles": 75135,
+      "triangles": 80789,
       "baseTriangles": 74591,
+      "pass": true
+    },
+    "front-back": {
+      "protocol": "5-leg 30-draw A/B/A/B/A",
+      "baseLegs_ms": [647.4, 639.5, 665.2],
+      "baseMean_ms": 650.70,
+      "baseSpreadPct": 3.95,
+      "trialLegs_ms": [615.5, 627.2],
+      "trialMean_ms": 621.35,
+      "deltaPct": -4.51,
+      "drawCalls": 39,
+      "baseDrawCalls": 39,
+      "triangles": 87416,
+      "baseTriangles": 67126,
       "pass": true
     }
   },
-  "sheetPath": "judging/q3/sheets/front-6668f622-sheet.jpg",
+  "fullSuite": {
+    "files": "103/104 (PASS ex-known 1-px gallery.look still-fresh flake)",
+    "tests": "686/687",
+    "pass": true
+  },
+  "sheetPath": "judging/q3/sheets/front-8d3ab24d-sheet.jpg",
   "topThreeGaps": [
-    "Reverse-view (03-front-back-rough) bottom seam where the dark canyon floor meets the bright sunlit exit still forms a crisp V-edge, and the lower-right canyon-foot boulders read slightly faceted.",
-    "Foreground shadowed sand ripples read slightly regular/sinusoidal, and foreground loose rocks sit cleanly on the sand without a thin wind-drifted sand skirt tucking around their bases.",
-    "Central carved sun-disc medallion on the stone door reads slightly shallow in rim shadow compared to the crisp cavetto cornice above, and colossi plinth front edges could use chipped-corner weathering and banked sand."
+    "Colossi chest and shoulder musculature (01-front-ref-rough / 04-front-ref-film): the newly sculpted pharaonic facial planes and weathered plinths look terrific; adding subtle pectoral/collarbone stone relief and weathered vertical chisel striations down the forearms and knees will bring the seated bodies up to the same sculpted crispness as the faces.",
+    "Doorway central vertical seam and threshold (01-front-ref-rough / 04-front-ref-film): where the stone door meets the sandstone paving stones at the bottom, adding a thin dark recessed threshold shadow slot and a slight wind-drifted sand wedge tucked against the lower door corners will anchor the monumental slab even more physically.",
+    "Reverse-view sunlit canyon mouth (03-front-back-rough): the backlit desert sky gradient and sunlit dust plumes eliminated the old V-edge cleanly; adding a faint distant sunlit canyon-rim/mesa horizon silhouette peeking low through the golden haze will give the exit even stronger outdoor depth."
   ]
 }
