@@ -145,7 +145,7 @@ export function makeScorpionChitin(
     // Deep jet-obsidian albedo multiplier so specular glints and warm torch-gold
     // rim highlights pop against rich black armored plates (SR3 09 Scorpion A).
     color: claw
-      ? new THREE.Color(0.56, 0.56, 0.58)
+      ? new THREE.Color(0.38, 0.36, 0.38)
       : telson
         ? new THREE.Color(0.52, 0.42, 0.36)
         : new THREE.Color(0.64, 0.64, 0.66),
@@ -203,7 +203,7 @@ export function makeScorpionChitin(
             : 'varying float vScorpCamDist;\n') + shader.fragmentShader;
     const chunk = '#include <roughnessmap_fragment>';
     const remap = claw
-      ? 'mix(0.32, 0.84, smoothstep(0.20, 0.82, roughnessFactor))'
+      ? 'mix(0.17, 0.66, smoothstep(0.20, 0.82, roughnessFactor))'
       : telson
         ? 'mix(0.13, 0.36, smoothstep(0.18, 0.82, roughnessFactor))'
         : 'mix(0.14, 0.72, smoothstep(0.18, 0.82, roughnessFactor))';
@@ -214,6 +214,7 @@ export function makeScorpionChitin(
       float clawPit = 0.0;
       float clawTooth = 0.0;
       float clawNear = 0.0;
+      float clawSocket = 0.0;
       float _cw1 = 0.0;
       float _cw2 = 0.0;
       float _cw3 = 0.0;
@@ -226,23 +227,26 @@ export function makeScorpionChitin(
         _cw3 = abs(fract(dot(cp * 59.0, vec3(0.79, -0.61, 0.87)) - _cw2 * 0.17) - 0.5) * 4.0 - 1.0;
         clawGrain = (_cw1 * 0.38 + _cw2 * 0.34 + _cw3 * 0.28);
         clawNear = 1.0 - smoothstep(0.55, 2.25, _clawCamDist);
+        // Dark recessed wrist & elbow joint sockets where palm/forearm/upper arm articulate
+        float axClaw = abs(vClawObjPos.x);
+        clawSocket = smoothstep(0.16, 0.015, axClaw);
         // Two distinct anatomical longitudinal chitin keels (dorsal & outer carinae) along the palm
         float dk1 = vClawObjPos.y - 0.14 + _cw1 * 0.008;
         float dk2 = abs(vClawObjPos.z) - 0.15 + _cw2 * 0.008;
         float k1 = max(0.0, 1.0 - dk1 * dk1 * 210.0);
         float k2 = max(0.0, 1.0 - dk2 * dk2 * 210.0);
-        float palmSpan = smoothstep(0.08, 0.24, vClawObjPos.x) * smoothstep(0.90, 0.66, vClawObjPos.x);
+        float palmSpan = smoothstep(0.08, 0.24, axClaw) * smoothstep(0.90, 0.66, axClaw);
         clawKeel = clamp(k1 * k1 + k2 * k2, 0.0, 1.0) * palmSpan;
         // Crisp fine recessed chitin pits vs raised glossy bead crests
         clawPit = smoothstep(-0.14, -0.66, clawGrain);
         // Serrated inner biting denticles along distal pincer blades
-        float toothWave = 1.0 - abs(fract(vClawObjPos.x * 22.0) - 0.5) * 2.0;
-        float biteZone = smoothstep(0.54, 0.72, vClawObjPos.x) * (1.0 - smoothstep(0.08, 0.24, abs(vClawObjPos.y + 0.02)));
+        float toothWave = 1.0 - abs(fract(axClaw * 22.0) - 0.5) * 2.0;
+        float biteZone = smoothstep(0.54, 0.72, axClaw) * (1.0 - smoothstep(0.08, 0.24, abs(vClawObjPos.y + 0.02)));
         clawTooth = toothWave * toothWave * biteZone;
         float ridgeMask = smoothstep(-0.18, 0.54, clawGrain);
-        float targetRough = mix(0.72, 0.28, ridgeMask);
-        targetRough = clamp(targetRough + clawPit * 0.14 - clawKeel * 0.18 - clawTooth * 0.14, 0.20, 0.88);
-        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.78) - clawKeel * 0.12, 0.20, 0.88);
+        float targetRough = mix(0.68, 0.24, ridgeMask);
+        targetRough = clamp(targetRough + clawPit * 0.14 - clawKeel * 0.18 - clawTooth * 0.14, 0.15, 0.88);
+        roughnessFactor = clamp(mix(roughnessFactor, targetRough, clawNear * 0.72) - clawKeel * 0.10 + clawSocket * 0.34, 0.15, 0.88);
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
       float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
@@ -323,22 +327,22 @@ export function makeScorpionChitin(
       #endif`,
     );
     const outChunk = '#include <opaque_fragment>';
-    const rimScale = claw ? '1.15' : telson ? '2.40' : '1.65';
-    const diffKneeThreshold = claw ? '0.040' : telson ? '0.11' : '0.14';
-    const diffKneeHeadroom = claw ? '0.052' : telson ? '0.16' : '0.20';
-    const chromaKeep = claw ? '0.20' : telson ? '0.38' : '0.30';
-    const specKneeThreshold = claw ? '0.085' : telson ? '0.82' : '0.68';
-    const specKneeHeadroom = claw ? '0.080' : telson ? '0.78' : '0.62';
+    const rimScale = claw ? '1.48' : telson ? '2.40' : '1.65';
+    const diffKneeThreshold = claw ? '0.022' : telson ? '0.11' : '0.14';
+    const diffKneeHeadroom = claw ? '0.030' : telson ? '0.16' : '0.20';
+    const chromaKeep = claw ? '0.28' : telson ? '0.38' : '0.30';
+    const specKneeThreshold = claw ? 'mix(0.090, 0.52, smoothstep(1.10, 2.25, camDist))' : telson ? '0.82' : '0.68';
+    const specKneeHeadroom = claw ? 'mix(0.085, 0.46, smoothstep(1.10, 2.25, camDist))' : telson ? '0.78' : '0.62';
     const indirectSpecExpr = claw
-      ? 'reflectedLight.indirectSpecular * mix(0.05, 0.44, smoothstep(0.65, 2.00, camDist)) * (0.30 + 0.70 * glossMask)'
+      ? 'reflectedLight.indirectSpecular * mix(0.06, 1.05, smoothstep(0.85, 2.20, camDist)) * (0.45 + 0.85 * glossMask)'
       : telson
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : 'reflectedLight.indirectSpecular * (1.20 + 0.50 * glossMask)';
     const clawGrainMod = claw ? `
-        // Crisp chitin keels, dark recessed pit granulation & serrated inner pincer denticles without orange blotches
+        // Deep jet-obsidian wrist/elbow sockets + crisp chitin keels, dark recessed pits & serrated denticles
         float ridgeGlint = smoothstep(-0.22, 0.54, clawGrain);
-        diffPart *= mix(1.0, (0.86 + 0.14 * ridgeGlint) * (1.0 - clawPit * 0.28) + clawKeel * 0.10 + clawTooth * 0.14, clawNear * 0.78);
-        specPart *= mix(1.0, mix(0.56, 1.24, ridgeGlint) * (1.0 - clawPit * 0.42) + clawKeel * 0.55 + clawTooth * 0.48, clawNear * 0.88);
+        diffPart *= mix(1.0, (0.86 + 0.14 * ridgeGlint) * (1.0 - clawPit * 0.28) + clawKeel * 0.10 + clawTooth * 0.14, clawNear * 0.78) * mix(1.0, 0.18, clawSocket);
+        specPart *= mix(1.0, mix(0.56, 1.24, ridgeGlint) * (1.0 - clawPit * 0.42) + clawKeel * 0.55 + clawTooth * 0.48, clawNear * 0.88) * mix(1.0, 0.14, clawSocket);
         float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
         specPart = mix(specPart, vec3(specLumClaw) * vec3(1.02, 0.94, 0.84), clawNear * 0.64);` : telson ? `
         // Wet obsidian-amber venom sheen: deep jet-obsidian vesicle with rich dark-amber lacquer sheen at the barb junction and curved aculeus needle
@@ -391,19 +395,21 @@ export function makeScorpionChitin(
         // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
         float camDist = vScorpCamDist;
         float nearCamDamp = ${claw ? 'mix(0.20, 1.0, smoothstep(0.55, 1.65, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
-        float glossMask = 1.0 - smoothstep(${claw ? '0.26, 0.62' : telson ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
-        vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : 'vec3(1.02, 0.86, 0.64) * ' + (claw ? '0.95' : '1.65')}
+        float glossMask = 1.0 - smoothstep(${claw ? '0.16, 0.52' : telson ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
+        vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : 'vec3(1.02, 0.86, 0.64) * ' + (claw ? 'mix(0.95, 1.58, smoothstep(1.10, 2.25, camDist))' : '1.65')}
           + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge - 0.35 * legJointCrevice) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.64 * tailKeel) * mix(1.0, 0.16, tailSocket)' : !claw && !telson ? ' * (1.0 + 0.32 * ridgeGloss)' : ''};${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
-        float specExcess = max(0.0, specMax - ${specKneeThreshold});
-        float specTarget = ${specKneeThreshold} + (specExcess * ${specKneeHeadroom}) / (${specKneeHeadroom} + specExcess);
-        specPart *= mix(1.0, specTarget / max(specMax, 1e-5), step(${specKneeThreshold}, specMax));
+        float _specThresh = ${specKneeThreshold};
+        float _specHeadroom = ${specKneeHeadroom};
+        float specExcess = max(0.0, specMax - _specThresh);
+        float specTarget = _specThresh + (specExcess * _specHeadroom) / (_specHeadroom + specExcess);
+        specPart *= mix(1.0, specTarget / max(specMax, 1e-5), step(_specThresh, specMax));
 
         // Warm torch-gold Fresnel rim along curved obsidian carapace, tail, legs & pincer palms
-        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.94, 0.72), sharpRim + telsonTip * 0.35)' : claw ? 'mix(vec3(0.95, 0.76, 0.52), vec3(1.00, 0.94, 0.80), sharpRim)' : 'mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim)'};
-        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '0.32 * rim + 2.25 * sharpRim * (1.0 + 0.55 * telsonNeedle)' : leg ? '(0.24 * rim + 1.85 * sharpRim * (1.0 + 0.62 * legRidge)) * mix(1.0, 0.26, legSocket)' : tail ? '(0.24 * rim + 1.80 * sharpRim * (1.0 + 0.58 * tailKeel)) * mix(1.0, 0.24, tailSocket)' : !claw ? '0.22 * rim + 1.65 * sharpRim * (1.0 + 0.36 * ridgeGloss)' : '0.24 * rim + 1.65 * sharpRim'});
+        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.94, 0.72), sharpRim + telsonTip * 0.35)' : claw ? 'mix(vec3(0.96, 0.68, 0.36), vec3(1.00, 0.92, 0.72), sharpRim)' : 'mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim)'};
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '0.32 * rim + 2.25 * sharpRim * (1.0 + 0.55 * telsonNeedle)' : leg ? '(0.24 * rim + 1.85 * sharpRim * (1.0 + 0.62 * legRidge)) * mix(1.0, 0.26, legSocket)' : tail ? '(0.24 * rim + 1.80 * sharpRim * (1.0 + 0.58 * tailKeel)) * mix(1.0, 0.24, tailSocket)' : !claw ? '0.22 * rim + 1.65 * sharpRim * (1.0 + 0.36 * ridgeGloss)' : '(0.22 * rim + 1.72 * sharpRim) * mix(1.0, 0.22, clawSocket)'});
 
-        outgoingLight = diffPart * mix(${claw ? '0.58' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
+        outgoingLight = diffPart * mix(${claw ? '0.52' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
       }
     `;
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -411,7 +417,7 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v19'
+    ? 'scorpion-claw-wear-v20'
     : telson
       ? 'scorpion-telson-venom-v4'
       : leg
