@@ -3127,10 +3127,10 @@ export function buildMapTableAndPropsGeometry(
 
   // 2 Weathered desert sandstone/limestone cobbles holding the map down (camp.stones-holding-the-map-down)
   const mapStoneSpecs = [
-    // Left stone: broader, flatter wind-faceted buff desert river cobble
-    { r: 0.059, x: -0.38, y: th * 0.5 + 0.020, z: -0.16, yaw: 0.42, sx: 1.18, sy: 0.52, sz: 0.88, seed: 1.3, tone: [1.14, 1.08, 0.98] as const },
-    // Right stone: slightly taller blocky-rounded weathered sandstone paperweight
-    { r: 0.054, x: -0.14, y: th * 0.5 + 0.023, z: -0.20, yaw: 1.28, sx: 1.00, sy: 0.68, sz: 1.12, seed: 3.7, tone: [1.06, 0.99, 0.90] as const },
+    // Left stone: broader, flatter wind-faceted buff desert limestone cobble
+    { r: 0.059, x: -0.38, y: th * 0.5 + 0.020, z: -0.16, yaw: 0.42, sx: 1.18, sy: 0.52, sz: 0.88, seed: 1.3, tone: [1.58, 1.44, 1.24] as const },
+    // Right stone: slightly taller blocky-rounded sun-baked desert sandstone paperweight
+    { r: 0.054, x: -0.14, y: th * 0.5 + 0.023, z: -0.20, yaw: 1.28, sx: 1.00, sy: 0.68, sz: 1.12, seed: 3.7, tone: [1.50, 1.35, 1.16] as const },
   ];
   for (const st of mapStoneSpecs) {
     const stoneGeo = new THREE.IcosahedronGeometry(st.r, 1);
@@ -3158,15 +3158,15 @@ export function buildMapTableAndPropsGeometry(
       }
       sp.setXYZ(i, vx * facet, modY * facet, vz * facet);
       // Grounded base contact darkening + layered sedimentary limestone/sandstone banding + warm sunlit desert crown
-      const baseAO = 0.22 + 0.84 * smoothstep(-0.68, 0.48, ny);
-      const strataBand = 0.86 + 0.24 * (Math.sin(ny * 10.5 + nx * 3.8 + st.seed) * 0.5 + 0.5);
-      const grain = 0.90 + 0.18 * Math.sin(nx * 6.4 - nz * 4.8 + ny * 3.4 + st.seed);
-      const sunFace = smoothstep(-0.15, 0.75, nx * 0.55 + ny * 0.85) * 0.16;
-      const dustRim = smoothstep(0.28, 0.90, ny) * 0.12;
+      const baseAO = 0.42 + 0.62 * smoothstep(-0.68, 0.42, ny);
+      const strataBand = 0.88 + 0.22 * (Math.sin(ny * 10.5 + nx * 3.8 + st.seed) * 0.5 + 0.5);
+      const grain = 0.92 + 0.16 * Math.sin(nx * 6.4 - nz * 4.8 + ny * 3.4 + st.seed);
+      const sunFace = smoothstep(-0.15, 0.72, nx * 0.55 + ny * 0.85) * 0.28;
+      const dustRim = smoothstep(0.24, 0.88, ny) * 0.22;
       const shade = baseAO * strataBand * grain;
-      sCols[i * 3] = Math.min(1.0, shade * st.tone[0] + dustRim + sunFace * 0.95);
-      sCols[i * 3 + 1] = Math.min(1.0, shade * st.tone[1] + dustRim * 0.92 + sunFace * 0.74);
-      sCols[i * 3 + 2] = Math.min(1.0, shade * st.tone[2] + dustRim * 0.80 + sunFace * 0.48);
+      sCols[i * 3] = Math.min(1.72, shade * st.tone[0] + dustRim * 1.10 + sunFace * 1.05);
+      sCols[i * 3 + 1] = Math.min(1.62, shade * st.tone[1] + dustRim * 1.00 + sunFace * 0.88);
+      sCols[i * 3 + 2] = Math.min(1.48, shade * st.tone[2] + dustRim * 0.84 + sunFace * 0.66);
     }
     stoneGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
     stoneGeo.computeVertexNormals();
