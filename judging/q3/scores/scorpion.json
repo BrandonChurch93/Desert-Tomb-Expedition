@@ -1,36 +1,30 @@
 {
   "unit": "scorpion",
   "branch": "quality3/scorpion",
-  "commit": "18b803d431ef42a561fcc5eaceaacbe49ada3239",
-  "baseCommit": "242c116b",
-  "score": 9.8,
-  "previousScore": 9.5,
-  "delta": "+0.3",
+  "commit": "d4b790178728f12c95a2bc770c17252a65f2fc77",
+  "rejudge_number": 130,
+  "judged_at_mt": "2026-12-11 09:01 PM MST",
+  "score": 9.9,
   "verdict": "PASS",
-  "rejudge": 124,
-  "timestampMT": "2026-12-11 19:02 MST",
-  "frameTime": {
-    "view": "scorpion.test",
-    "method": "5-leg 30-draw A/B/A/B/A vs 242c116b",
-    "baseLegsMs": [2478.1, 2472.0, 2489.9],
-    "baseMeanMs": 2480.00,
-    "baseSpreadPct": 0.72,
-    "trialLegsMs": [2475.8, 2461.6],
-    "trialMeanMs": 2468.70,
-    "deltaPct": -0.46,
-    "drawCalls": { "base": 167, "trial": 168 },
-    "triangles": { "base": 408004, "trial": 408022 },
-    "pass": true
+  "previous_score": 9.8,
+  "previous_commit": "18b803d431ef42a561fcc5eaceaacbe49ada3239",
+  "frametime_5leg_vs_242c116b": {
+    "scorpion.test": {
+      "legs_ms": { "A1": 2487.3, "B1": 2515.5, "A2": 2511.8, "B2": 2483.4, "A3": 2473.1 },
+      "base_median_ms": 2487.3,
+      "base_spread_ms": 38.7,
+      "base_spread_pct": 1.56,
+      "new_median_ms": 2499.45,
+      "delta_pct": 0.49,
+      "drawCalls": 168,
+      "triangles": 408022
+    }
   },
-  "fullSuite": {
-    "files": "104/104",
-    "tests": "687/687",
-    "pass": true
-  },
-  "sheet": "judging/q3/sheets/scorpion-18b803d4-sheet.jpg",
-  "topThreeGaps": [
-    "In 03-scorpion-side-rough close-up, the foreground right claw wrist-to-palm joint reads slightly pale matte grey compared to the rich dark obsidian palm; darkening and matching the wrist chitin roughness/sheen and deepening the joint-socket crease will unify the close-up claw.",
-    "In 02-scorpion-fwd-rough and 01-scorpion-ref-rough, a faint warm torchlight rim catch along the dorsal carina keel and inner pincer denticles/tips will give the sleek dark obsidian claws extra metallic-chitin pop against the bright gallery background.",
-    "In 03-scorpion-side-rough and 02-scorpion-fwd-rough, the two pale-ivory chelicerae fangs at the front of the head read slightly smooth matte tan compared to the glossy beaded carapace above; subtle dark-amber base-to-tip chitin gradient and a crisp specular tip highlight will sharpen the face in close-up."
+  "full_suite": "104/104 files, 687/687 tests PASS",
+  "sheet": "judging/q3/sheets/scorpion-d4b79017-sheet.jpg",
+  "top_three_gaps": [
+    "In 03-scorpion-side-rough close-up, the upper forearm-to-wrist chitin surface shows a slightly coarse diagonal cross-hatch bump pattern compared to the organic granulation on the carapace; softening or organicizing that micro-bump will make close-up inspection seamless.",
+    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, adding a faint localized contact-shadow darkening directly under each walking-leg tarsal claw tip will anchor the hero even harder to the gallery floor.",
+    "In 02-scorpion-fwd-rough, a razor-thin warm torchlight specular catch along the curved outer arc of the telson stinger needle will make the stinger silhouette pop instantaneously against the dark doorway behind it."
   ]
 }
