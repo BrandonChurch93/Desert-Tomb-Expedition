@@ -72,8 +72,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const tier: BurialTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
 
+  const vesselFireLitUniform = { value: 0 };
   const atlas = createBurialTextureAtlas(seed, tier);
-  const materials = createBurialMaterials(atlas);
+  const materials = createBurialMaterials(atlas, vesselFireLitUniform);
   const built = buildBurialGeometry(materials, rng, tier);
 
   const group = new THREE.Group();
@@ -115,7 +116,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let trenchFire: BurialTrenchFireRig | null = null;
   let disposed = false;
   const tmpMatrix = new THREE.Matrix4();
-  const vesselFireLitUniform = { value: 0 };
 
   const applyFireState = (t: number): void => {
     // once the built chamber stands, its own trench fire and haze take the place of the staging's cones and sheets
