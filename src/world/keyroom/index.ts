@@ -698,16 +698,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const hf = 1 - hDist / 0.44;
                         shade *= 1.0 - 0.46 * hf * hf;
                       }
-                      // Deep cavernous AO inside the left gear-mechanism wall recess (vx < -2.56) so gears, burnished teeth, and iron chain pop in silhouette (S07)
+                      // Deep cavernous AO & oily gear-housing soot inside the left gear-mechanism wall recess (vx < -2.56) so gears, burnished teeth, and iron chain pop in silhouette (S07)
                       if (vx < -2.56 && vz > -69.75 && vz < -68.25 && vy > -2.85 && vy < -1.15) {
-                        const recDepth = Math.max(0, Math.min(1, (-2.56 - vx) / 0.26));
+                        const recDepth = Math.max(0, Math.min(1, (-2.56 - vx) / 0.24));
                         const topPocket = Math.max(0, Math.min(1, (vy - -2.05) / 0.75));
                         const backPocket = Math.max(0, Math.min(1, (-68.55 - vz) / 0.95));
-                        const cavAO = Math.min(0.86, Math.pow(recDepth, 0.78) * (0.58 + 0.22 * topPocket + 0.14 * backPocket));
+                        const axleDist = Math.hypot(vy - -1.95, vz - -69.02);
+                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.42 * 0.42)) * 0.22;
+                        const cavAO = Math.min(0.92, Math.pow(recDepth, 0.72) * (0.72 + 0.16 * topPocket + 0.10 * backPocket + greaseHalo));
                         shade *= 1.0 - cavAO;
-                        rTint *= 1.0 - 0.10 * cavAO;
-                        gTint *= 1.0 - 0.12 * cavAO;
-                        bTint *= 1.0 - 0.16 * cavAO;
+                        rTint *= 1.0 - 0.12 * cavAO;
+                        gTint *= 1.0 - 0.14 * cavAO;
+                        bTint *= 1.0 - 0.18 * cavAO;
                       }
                       // Warm sandstone corner grounding, subtle per-block stone value variation, and entry-jamb occlusion on walls flanking the reverse entry doorway (keyroom-back-rough)
                       if (vz > -67.85 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
