@@ -1128,7 +1128,11 @@ function buildCliffAndCanyonWalls(
   // stratified canyon rock catching warm sunset bounce near the mouth.
   const bendRad = FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD;
   const bentZStart = -6.0;
-  const bentZEnd = 3.15;
+  // Trial 217: terminate the bent canyon wall sheets at zLocal = 2.45 (cleanly behind Camp's
+  // rounded canyon-mouth front cliff face at zLocal ≈ 2.6..3.8 m) and tuck the outer 1.45 m
+  // smoothly outward into Camp's sandstone cliff cheeks so no protruding outer rim or flare
+  // reads at f28-f34 by day or night.
+  const bentZEnd = 2.45;
   const bentLen = bentZEnd - bentZStart;
   for (const side of [-1, 1] as const) {
     const localWall = buildSculptedWallSheet({
@@ -1137,7 +1141,7 @@ function buildCliffAndCanyonWalls(
       yMin: -1.8,
       yMax: 11.5,
       // Trial 210 (s3): keep bent canyon wall tops cleanly below Camp's canyon-mouth skyline
-      // across zLocal = -6.0..3.15 (7.6 m -> 6.8 m) so neither paper-thin wall fins nor a
+      // across zLocal = -6.0..2.45 (7.6 m -> 6.8 m) so neither paper-thin wall fins nor a
       // flat box-top wedge poke above the canyon-mouth gap when viewed from Camp, while
       // staying above the 78.3 deg vfov ceiling from eye height inside the bend.
       yMaxFn: (zLocal) => {
@@ -1151,18 +1155,30 @@ function buildCliffAndCanyonWalls(
       baseXFn: (zLocal, y) => {
         const minHalfW = y <= 2.4 ? 1.1 : 1.0;
         const base = Math.max(minHalfW, 1.16 - Math.max(0, (y - 2.6) * 0.028));
-        // Tuck upper & mouth-edge bent walls smoothly outward behind Camp's cliff cheeks (|x| >= 1.25 m)
-        // so single-sided edges never float detached inside the canyon-mouth gap.
+        // Trial 217: smooth vertical tuck of the outer 1.45 m (zLocal = 1.00..2.45) outward into
+        // Camp's sandstone cliff cheeks (|x| >= 1.25 m) without any upper-wall flare kink, so the
+        // outer termination buries cleanly inside Camp's solid cliff with zero gap by day or night.
         const mouthZ = Math.max(0, Math.min(1, zLocal / bentZEnd));
         const mouthZS = mouthZ * mouthZ * (3 - 2 * mouthZ);
-        const upperY = Math.max(0, Math.min(1, (y - 2.6) / 3.0));
+        const upperY = Math.max(0, Math.min(1, (y - 2.6) / 3.2));
         const upperYS = upperY * upperY * (3 - 2 * upperY);
-        const tipZ = Math.max(0, Math.min(1, (zLocal - 1.8) / (bentZEnd - 1.8)));
+        const tipZ = Math.max(0, Math.min(1, (zLocal - 1.0) / (bentZEnd - 1.0)));
         const tipZS = tipZ * tipZ * (3 - 2 * tipZ);
-        const tuckOut = mouthZS * upperYS * 0.34 + tipZS * 0.12;
+        const tuckOut = mouthZS * upperYS * 0.14 + tipZS * 0.22;
         return side * (base + tuckOut);
       },
       cragAmp: 0.14,
+      cragDispFn: (baseX, y, zLocal, tz) => {
+        const phase = side === -1 ? pLeft + 7.7 : pRight + 9.1;
+        const rawCrag = rockStrataNoise(baseX, y, zLocal, phase);
+        const endPin = Math.min(1, Math.min(tz * 6, (1 - tz) * 6));
+        const lipU = Math.max(0, Math.min(1, (zLocal - 1.0) / (bentZEnd - 1.0)));
+        const lipSoften = 1 - 0.85 * (lipU * lipU * (3 - 2 * lipU));
+        return {
+          crag: rawCrag * lipSoften,
+          disp: rawCrag * 0.14 * (0.35 + 0.65 * endPin) * lipSoften,
+        };
+      },
       seedPhase: side === -1 ? pLeft + 7.7 : pRight + 9.1,
       shadeFn: (_x, y, zLocal, crag) => {
         // Sand-foot contact AO where the bent canyon walls meet the floor at y = -1.2 m
@@ -1189,13 +1205,15 @@ function buildCliffAndCanyonWalls(
         let rOut = Math.min(0.92, Math.max(0.08, base * rMul));
         let gOut = Math.min(0.76, Math.max(0.06, base * gMul));
         let bOut = Math.min(0.60, Math.max(0.04, base * bMul));
-        // Feather last 2.40 m of bent canyon walls (zLocal = 0.75..3.15) into Camp's warm terracotta-ochre mouth cheeks
-        const cheekU = Math.max(0, Math.min(1, (zLocal - 0.75) / (bentZEnd - 0.75)));
+        // Trial 217: feather outer 2.00 m of bent canyon walls (zLocal = 0.45..2.45) into Camp's
+        // deep warm terracotta-red-brown sandstone cliff cheeks (kills the bright outer rim by day
+        // and prevents any bright edge at night).
+        const cheekU = Math.max(0, Math.min(1, (zLocal - 0.45) / (bentZEnd - 0.45)));
         const cheekS = cheekU * cheekU * (3 - 2 * cheekU);
         if (cheekS > 0) {
-          const targetR = side === -1 ? 1.08 : 0.96;
-          const targetG = side === -1 ? 0.76 : 0.68;
-          const targetB = side === -1 ? 0.48 : 0.43;
+          const targetR = (side === -1 ? 0.52 : 0.47) * footAo;
+          const targetG = (side === -1 ? 0.30 : 0.27) * footAo;
+          const targetB = (side === -1 ? 0.18 : 0.16) * footAo;
           rOut = rOut + (targetR - rOut) * cheekS;
           gOut = gOut + (targetG - gOut) * cheekS;
           bOut = bOut + (targetB - bOut) * cheekS;
