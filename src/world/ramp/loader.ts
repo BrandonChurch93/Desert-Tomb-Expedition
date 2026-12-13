@@ -3205,13 +3205,20 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float sparkle = smoothstep( 0.86, 0.99, fract( sin( dot( floor( vRampSandXZ * 132.0 ), vec2( 91.7, 37.3 ) ) ) * 29431.7 ) );
                 // Soft warm shadow right where the drift meets the fresco wall base (|x| ~ 1.92..2.24)
                 float wallCove = smoothstep( 1.92, 2.24, abs( sx ) );
-                float crest = pow( clamp( ripple, 0.0, 1.0 ), 1.25 );
-                float trough = pow( clamp( -ripple, 0.0, 1.0 ), 1.15 );
+                float rPos = clamp( ripple, 0.0, 1.0 );
+                float rNeg = clamp( -ripple, 0.0, 1.0 );
+                float crest = rPos * ( 0.72 + 0.28 * rPos );
+                float trough = rNeg * ( 0.80 + 0.20 * rNeg );
+                // Crisp warm sunlit rim along windward foreground sand ripples catching the diagonal sunbeam
+                float fgSun = exp( -dot( vec2( ( sx - 1.48 ) * 0.72, ( sz + 8.35 ) * 0.28 ), vec2( ( sx - 1.48 ) * 0.72, ( sz + 8.35 ) * 0.28 ) ) )
+                            + 0.45 * exp( -dot( vec2( ( sx + 1.38 ) * 0.78, ( sz + 10.6 ) * 0.30 ), vec2( ( sx + 1.38 ) * 0.78, ( sz + 10.6 ) * 0.30 ) ) );
+                float sunCrest = crest * crest * clamp( fgSun, 0.0, 1.0 );
                 vec3 sandMod = vec3( 1.0 )
-                  + vec3( 0.195, 0.162, 0.108 ) * crest
-                  - vec3( 0.165, 0.178, 0.200 ) * trough
-                  + vec3( 0.060 ) * grain
-                  + vec3( 0.14, 0.12, 0.08 ) * ( sparkle * ( 0.35 + 0.65 * crest ) );
+                  + vec3( 0.205, 0.170, 0.114 ) * crest
+                  + vec3( 0.145, 0.112, 0.056 ) * sunCrest
+                  - vec3( 0.172, 0.184, 0.206 ) * trough
+                  + vec3( 0.062 ) * grain
+                  + vec3( 0.16, 0.135, 0.088 ) * ( sparkle * ( 0.35 + 0.65 * crest + 0.45 * sunCrest ) );
                 sandMod *= ( 1.0 - 0.24 * wallCove );
                 diffuseColor.rgb *= sandMod;
               }`,
@@ -3224,33 +3231,34 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float sz = vRampSandXZ.y;
                 float sSide = sign( sx );
                 float sWarp = 0.78 * sin( sz * 1.45 - sx * 1.85 ) + 0.38 * cos( sz * 3.10 + sx * 4.20 );
-                float sCrest = pow( clamp( sin( sz * 13.8 + sx * ( 4.6 * sSide ) + sWarp ), 0.0, 1.0 ), 1.2 );
+                float sRaw = clamp( sin( sz * 13.8 + sx * ( 4.6 * sSide ) + sWarp ), 0.0, 1.0 );
+                float sCrest = sRaw * ( 0.76 + 0.24 * sRaw );
                 // Golden sunlight graze where the diagonal skylight shaft crosses the right-side sand drift (S03)
-                float sSunD = length( vec2( ( sx - 1.52 ) * 0.82, ( sz + 8.15 ) * 0.38 ) );
-                float sSun = exp( -sSunD * sSunD ) * smoothstep( 0.5, 1.25, sx ) * min( 1.20, uRampA.x );
+                vec2 sSunV = vec2( ( sx - 1.52 ) * 0.82, ( sz + 8.15 ) * 0.38 );
+                float sSun = exp( -dot( sSunV, sSunV ) ) * smoothstep( 0.5, 1.25, sx ) * min( 1.20, uRampA.x );
                 // Warm golden-amber brazier firelight pool bathing the right-side sand drift around the tripod brazier (x = 1.65, z = -5.30, S03)
                 // with a soft dark umbra shadow directly underneath the opaque bronze bowl so the tripod sits grounded on the sand
                 vec2 sBrazRel = vec2( sx - 1.65, sz + 5.30 );
                 float sBrazUmbra = exp( -dot( sBrazRel, sBrazRel ) / 0.115 );
-                float sBrazD = length( vec2( ( sx - 1.85 ) * 0.72, ( sz + 5.32 ) * 0.58 ) );
-                float sBrazier = exp( -sBrazD * sBrazD ) * ( 1.0 - 0.72 * sBrazUmbra ) * smoothstep( 0.75, 1.38, sx ) * min( 1.25, uRampA.x );
+                vec2 sBrazV = vec2( ( sx - 1.85 ) * 0.72, ( sz + 5.32 ) * 0.58 );
+                float sBrazier = exp( -dot( sBrazV, sBrazV ) ) * ( 1.0 - 0.72 * sBrazUmbra ) * smoothstep( 0.75, 1.38, sx ) * min( 1.25, uRampA.x );
                 // Warm amber firelight pools on the side sand drifts directly beneath the three wall torches
-                float sL1 = length( vec2( ( sx + 1.85 ) * 0.70, ( sz + 15.22 ) * 0.36 ) );
-                float sR1 = length( vec2( ( sx - 1.85 ) * 0.70, ( sz + 20.18 ) * 0.36 ) );
-                float sL2 = length( vec2( ( sx + 1.85 ) * 0.70, ( sz + 25.14 ) * 0.36 ) );
+                vec2 sL1V = vec2( ( sx + 1.85 ) * 0.70, ( sz + 15.22 ) * 0.36 );
+                vec2 sR1V = vec2( ( sx - 1.85 ) * 0.70, ( sz + 20.18 ) * 0.36 );
+                vec2 sL2V = vec2( ( sx + 1.85 ) * 0.70, ( sz + 25.14 ) * 0.36 );
                 float sTorch =
-                  exp( -sL1 * sL1 ) * min( 1.25, uRampA.y * 0.66 ) +
-                  exp( -sR1 * sR1 ) * min( 1.25, uRampA.z * 0.70 ) +
-                  exp( -sL2 * sL2 ) * min( 1.25, uRampB.x * 0.74 );
-                float crestCatch = 0.68 + 0.54 * sCrest;
+                  exp( -dot( sL1V, sL1V ) ) * min( 1.25, uRampA.y * 0.66 ) +
+                  exp( -dot( sR1V, sR1V ) ) * min( 1.25, uRampA.z * 0.70 ) +
+                  exp( -dot( sL2V, sL2V ) ) * min( 1.25, uRampB.x * 0.74 );
+                float crestCatch = 0.66 + 0.60 * sCrest;
                 lightMapIrradiance *= ( 1.0 - 0.36 * sBrazUmbra );
-                lightMapIrradiance += ( vec3( 0.48, 0.35, 0.175 ) * ( sSun * crestCatch )
+                lightMapIrradiance += ( vec3( 0.52, 0.38, 0.188 ) * ( sSun * crestCatch )
                                       + vec3( 0.58, 0.28, 0.068 ) * ( sBrazier * crestCatch )
                                       + vec3( 0.48, 0.23, 0.064 ) * ( sTorch * crestCatch ) ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.sand.v5';
+        mat.customProgramCacheKey = () => 'ramp.baked.sand.v6';
       }
       if (name === 'ramp_bronze') {
         // Give the 3 tapered wall-torch bronze cups rich dark hammered antique-bronze patina and a crisp firelit
