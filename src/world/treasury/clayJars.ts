@@ -93,9 +93,9 @@ const OVOID_PROFILES: readonly JarIndividualProfile[] = [
     tiltX: 0.022,
     tiltZ: -0.015,
     phase: 0.4,
-    tintRgb: [0.88, 0.96, 1.04],
-    blushRgb: [0.76, 0.78, 0.78],
-    clothTintRgb: [0.98, 0.99, 1.00],
+    tintRgb: [0.98, 1.05, 1.12],
+    blushRgb: [0.84, 0.86, 0.88],
+    clothTintRgb: [1.00, 1.00, 1.00],
   },
   {
     // amphora_mid: slightly taller & slimmer waist, richer warm terracotta kiln tone (SR2 05 front-right jar)
@@ -613,14 +613,14 @@ export function createClayJarMaterials(
   const clothMaterial = isRough
     ? new THREE.MeshLambertMaterial({
         name: 'treasury_linen_cloth',
-        color: 0xb8aa92,
+        color: 0xd4d2cc,
         map: textures.linen.map,
         vertexColors: true,
         side: THREE.DoubleSide,
       })
     : new THREE.MeshStandardMaterial({
         name: 'treasury_linen_cloth',
-        color: 0xb8aa92,
+        color: 0xd4d2cc,
         map: textures.linen.map,
         roughnessMap: textures.linen.roughnessMap,
         bumpMap: textures.linen.bumpMap,
