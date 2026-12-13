@@ -587,14 +587,14 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.hammeredGold.roughnessMap,
     bumpMap: atlas.hammeredGold.bumpMap,
     bumpScale: 0.008,
-    color: 0xffdfa0,
-    roughness: 0.16,
-    metalness: 0.48,
+    color: 0xc2ab7e,
+    roughness: 0.22,
+    metalness: 0.78,
     emissive: new THREE.Color(0xfff2cc),
     emissiveIntensity: 0.0,
   });
   // Polished antique bronze mirror plate reflecting warm firelight & blazing white-gold sunlight:
-  // bright burnished-bronze specular/albedo response (never dark mahogany when unaligned),
+  // true metallic burnished bronze when unlit/unsolved (no flat matte orange),
   // intense sunlit white-gold core when aligned, diagonal hammered-bronze sheen gradient,
   // and a subtle antique olive-bronze tarnish ring tucked right inside the bezel lip.
   polishedMirrorBronze.onBeforeCompile = (shader) => {
@@ -606,10 +606,12 @@ float pillarsWallSootPlume(vec3 wp) {
           float mDiffRad = clamp(length(mDiffPos), 0.0, 1.0);
           float mDiffAng = atan(mDiffPos.y, mDiffPos.x);
           float mLipWobble = 0.055 * sin(mDiffAng * 7.0 + mDiffRad * 11.0) + 0.035 * cos(mDiffAng * 13.0 - mDiffRad * 8.0);
-          float mLipTarnish = smoothstep(0.84, 0.995, mDiffRad + mLipWobble * 0.7);
-          float mDiffSheen = 1.00 + 0.36 * smoothstep(-0.75, 0.85, dot(mDiffPos, vec2(0.58, 0.81)));
-          float mDiffCenter = 1.0 + 0.28 * exp(-dot(mDiffPos - vec2(0.05, 0.08), mDiffPos - vec2(0.05, 0.08)) * 1.15);
-          diffuseColor.rgb *= mDiffSheen * mDiffCenter * mix(vec3(1.0), vec3(0.62, 0.54, 0.38), mLipTarnish * 0.42);
+          float mLipTarnish = smoothstep(0.76, 0.995, mDiffRad + mLipWobble * 0.7);
+          float mDiffSheen = 0.76 + 0.42 * smoothstep(-0.80, 0.85, dot(mDiffPos, vec2(0.58, 0.81)));
+          float mDiffCenter = 0.88 + 0.24 * exp(-dot(mDiffPos - vec2(0.05, 0.08), mDiffPos - vec2(0.05, 0.08)) * 1.35);
+          // Cool slightly toward antique tarnished bronze so unlit discs read as burnished metal instead of matte orange
+          vec3 mAntiqueBronze = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))) * vec3(1.06, 0.96, 0.76), 0.38);
+          diffuseColor.rgb = mAntiqueBronze * mDiffSheen * mDiffCenter * mix(vec3(1.0), vec3(0.42, 0.39, 0.28), mLipTarnish * 0.62);
         #endif
       `)
       .replace('#include <emissivemap_fragment>', `
@@ -641,7 +643,7 @@ float pillarsWallSootPlume(vec3 wp) {
         #endif
       `);
   };
-  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v6';
+  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v7';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
