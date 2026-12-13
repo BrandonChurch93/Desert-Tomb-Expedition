@@ -794,6 +794,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const mortarDepth = Math.min(1, bedJoint * 0.17 + headJoint * 0.11);
                         shade *= 1.0 - mortarDepth * sideWeight;
                       }
+                      // Under-sill overhang cast shadow and outer jamb/lintel contact AO where the projecting gear-recess stone frame meets the left (-x) wall ashlar
+                      if (vx < -2.45 && vx > -2.63 && vz > -69.92 && vz < -68.08 && vy > -3.32 && vy < -0.92 && Math.abs(ny) < 0.5) {
+                        const dzRec = Math.abs(vz - -69.0);
+                        // Deep overhang cast shadow directly beneath the projecting stone sill (bottom at y = -2.82, z in [-69.66, -68.34])
+                        let underSill = 0;
+                        if (vy <= -2.76 && vy > -3.30 && dzRec < 0.80) {
+                          const zGate = Math.max(0, 1 - Math.max(0, dzRec - 0.62) / 0.18);
+                          const yDrop = Math.max(0, -2.78 - vy);
+                          underSill = Math.exp(-(yDrop * yDrop) / (0.22 * 0.22)) * zGate;
+                        }
+                        // Tight perimeter contact occlusion along outer vertical jambs (|z+69| ~ 0.66) and top lintel edge (y ~ -1.12)
+                        const jambDist = Math.abs(dzRec - 0.66);
+                        const jambYGate = vy >= -2.88 && vy <= -1.06 ? 1.0 : Math.exp(-Math.pow(Math.max(-2.88 - vy, vy - -1.06) / 0.14, 2));
+                        const recJambAO = Math.exp(-(jambDist * jambDist) / (0.16 * 0.16)) * jambYGate;
+                        const lintelDist = Math.abs(vy - -1.12);
+                        const recLintelAO = dzRec < 0.80 ? Math.exp(-(lintelDist * lintelDist) / (0.14 * 0.14)) * Math.max(0, 1 - Math.max(0, dzRec - 0.62) / 0.18) : 0;
+                        const frameShadow = Math.max(underSill * 0.48, Math.max(recJambAO, recLintelAO) * 0.30);
+                        shade *= 1.0 - frameShadow;
+                      }
 
                       shade = Math.max(0.10, Math.min(1.42, shade));
                       col.setXYZ(
