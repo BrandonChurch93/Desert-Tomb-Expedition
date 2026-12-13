@@ -458,21 +458,22 @@ function buildGroundAndDrifts(
       // Smoothly transition from -1.285 under front_sand_drifts_hero (z <= 17.4) to -1.197 in the back canyon (z >= 18.4),
       // then tuck 4 mm under bentFloor (-1.200) across the 35° bend overlap (z = 20.6..21.8) without moving the z = 22.0 edge
       const tailT = Math.max(0, Math.min(1, (wz - 17.4) / 1.0));
-      const bendTuck = Math.max(0, Math.min(1, (wz - 20.6) / 1.2));
-      const baseTopLocal = 0.065 + tailT * 0.088 - bendTuck * 0.007; // world y: -1.285 -> -1.197 -> -1.204
+      const bendTuck = Math.max(0, Math.min(1, (wz - 19.6) / 1.0));
+      const baseTopLocal = 0.065 + tailT * 0.088 - bendTuck * 0.005; // world y: -1.285 -> -1.197 -> -1.202
       const ripple =
-        Math.abs(x) < 3.2 && wz > 17.8 && wz < 20.6
+        Math.abs(x) < 3.2 && wz > 17.8 && wz < 19.6
           ? Math.sin(wz * 0.95 + p0) * 0.02 + Math.cos(x * 1.1 + wz * 0.4 + p1) * 0.012
           : 0;
       sfPos.setY(i, baseTopLocal + ripple);
     }
     // World-space UVs so sand ripples never stretch across the 22 m span
     sfUv.setXY(i, x / 2.6, wz / 2.6);
-    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..17), lifting warmly into sunlit exit haze (z=17..20.6),
-    // then blending into bentFloor's shaded bend tone (0.48) across the 35° bend overlap (z=20.6..21.8)
+    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..17.2), then smoothly matching
+    // bentFloor's shaded inner-bend tone (0.48, tint [0.96, 0.82, 0.68]) across z=17.2..20.2 so no pale triangle appears at z=22
     const wallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(x) - 0.65) * 0.22);
-    const bendColorT = Math.max(0, Math.min(1, (wz - 20.6) / 1.2));
-    const baseCanyonShade = wz < 9.0 ? 0.96 : wz < 17.2 ? 0.68 : 0.68 + ((wz - 17.2) / 4.8) * 0.56;
+    const bendColorU = Math.max(0, Math.min(1, (wz - 17.2) / 3.0));
+    const bendColorT = bendColorU * bendColorU * (3 - 2 * bendColorU);
+    const baseCanyonShade = wz < 9.0 ? 0.96 : 0.68;
     const canyonShade = baseCanyonShade * (1 - bendColorT) + 0.48 * bendColorT;
     const s = canyonShade * wallAo;
     sfCols[i * 3] = s * (1.04 * (1 - bendColorT) + 0.96 * bendColorT);
@@ -505,27 +506,52 @@ function buildGroundAndDrifts(
   // Flush-trim visual bent canyon floor to Camp's 35-deg sand-ground edge at s = 4.40 ([4.589, 28.553])
   // so no void gap opens in the mouth throat while zero slab protrudes onto Camp's sand apron.
   const bfMaxZLocal = 4.40;
+  const bfSin = Math.sin(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
+  const bfCos = Math.cos(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
+  const bfCx = FRONT_SOLIDS.canyonBentGround.centre[0];
+  const bfCz = FRONT_SOLIDS.canyonBentGround.centre[2];
   for (let i = 0; i < bfPos.count; i++) {
-    const x = bfPos.getX(i);
+    let x = bfPos.getX(i);
+    const y = bfPos.getY(i);
     let z = bfPos.getZ(i);
     if (z > bfMaxZLocal) {
       z = bfMaxZLocal;
       bfPos.setZ(i, z);
     }
-    bfUv.setXY(i, x / 2.6, z / 2.6);
+    // Widen inner-bend apron (z_local <= -0.5) so bentFloor tucks behind the inner-bend walls without exposing a pale side triangle
+    const innerFlareU = Math.max(0, Math.min(1, (-0.5 - z) / 2.5));
+    const innerFlare = innerFlareU * innerFlareU * (3 - 2 * innerFlareU);
+    if (innerFlare > 0) {
+      x = x * (1 + innerFlare * 0.52);
+      bfPos.setX(i, x);
+    }
+    // Gently taper bentFloor's -z_local lip (z = -4.8..-3.8) 4 mm under straightFloor (-1.202) to eliminate the diagonal step
+    if (y > 0 && z < -3.8) {
+      const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
+      bfPos.setY(i, y - lipT * 0.004);
+    }
+    // World-space UVs matching straightFloor so sand ripples flow seamlessly across the 35° inner bend
+    const wx = bfCx + x * bfCos + z * bfSin;
+    const wz = bfCz - x * bfSin + z * bfCos;
+    bfUv.setXY(i, wx / 2.6, wz / 2.6);
     // Shaded bend (-z_local) warming smoothly into golden sunlit desert sand at the canyon mouth (+z_local)
     const mouthU = Math.max(0, Math.min(1, (z + 4.8) / 9.6));
     const mouthS = mouthU * mouthU * (3 - 2 * mouthU);
-    // Deep grounding contact AO hugging both flanking bent canyon cliff bases (|x| ~ 1.10 m)
+    // Grounding contact AO hugging both flanking bent canyon cliff bases (|x| ~ 1.10 m), eased at the inner bend join
+    // so bentFloor matches straightFloor's wallAo cleanly across z_local = -4.8..-2.2
+    const joinFadeU = Math.max(0, Math.min(1, (z + 4.8) / 2.6));
+    const joinFade = joinFadeU * joinFadeU * (3 - 2 * joinFadeU);
     const wallU = Math.max(0, Math.min(1, (Math.abs(x) - 0.28) / 0.88));
     const wallS = wallU * wallU * (3 - 2 * wallU);
-    const wallAo = 1.0 - wallS * (0.58 - mouthS * 0.14);
-    // Subtle wind-scoured sand drift variation along the corridor floor
-    const drift = Math.sin(z * 0.85 + x * 1.1) * 0.032 + Math.cos(z * 1.9 - x * 0.7) * 0.018;
+    const straightWallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(wx) - 0.65) * 0.22);
+    const bentWallAo = 1.0 - wallS * (0.58 - mouthS * 0.14);
+    const wallAo = straightWallAo * (1 - joinFade) + bentWallAo * joinFade;
+    // Subtle wind-scoured sand drift variation along the corridor floor (eased at inner bend join)
+    const drift = (Math.sin(z * 0.85 + x * 1.1) * 0.032 + Math.cos(z * 1.9 - x * 0.7) * 0.018) * joinFade;
     const s = Math.max(0.18, (0.48 + mouthS * 0.36 + drift) * wallAo);
-    const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04;
-    const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06;
-    const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07;
+    const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04 * joinFade;
+    const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06 * joinFade;
+    const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07 * joinFade;
     // Feather last 2.60 m of bent canyon floor (s = 1.80..4.40) into Camp's warm ochre sand apron at [4.589, 28.553]
     const seamU = Math.max(0, Math.min(1, (z - 1.8) / (bfMaxZLocal - 1.8)));
     const seamS = seamU * seamU * (3 - 2 * seamU);
