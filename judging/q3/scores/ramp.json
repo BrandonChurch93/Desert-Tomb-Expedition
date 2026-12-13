@@ -2,29 +2,29 @@
   "unit": "ramp",
   "unit_name": "Entry Ramp",
   "branch": "quality3/ramp",
-  "commit": "13cf9baf91d58c103cbe2c7642f8e68307908ead",
+  "commit": "eada1f76810e768ab1959ac665e965b7c7a3a99b",
   "owner": "/root/ramp_unit_builder",
-  "rejudge": 190,
+  "rejudge": 200,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "6faf5c09b2e0f2d6c3c64bb33025c417cfdb1386",
-  "sheet": "judging/q3/sheets/ramp-13cf9baf-sheet.jpg",
+  "previous_commit": "13cf9baf91d58c103cbe2c7642f8e68307908ead",
+  "sheet": "judging/q3/sheets/ramp-eada1f76-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "ramp.test": {
-        "legs_ms": { "A1": 583.3, "B1": 556.9, "A2": 562.2, "B2": 557.5, "A3": 571.2 },
-        "base_median_ms": 571.2,
-        "base_mean_ms": 572.23,
-        "base_spread_ms": 21.1,
-        "base_spread_pct": 3.69,
-        "trial_mean_ms": 557.20,
-        "delta_vs_base_median_pct": -2.45,
-        "delta_vs_base_mean_pct": -2.63,
+        "legs_ms": { "A1": 570.1, "B1": 538.8, "A2": 554.1, "B2": 551.2, "A3": 549.3 },
+        "base_median_ms": 554.1,
+        "base_mean_ms": 557.83,
+        "base_spread_ms": 20.8,
+        "base_spread_pct": 3.75,
+        "trial_mean_ms": 545.00,
+        "delta_vs_base_median_pct": -1.64,
+        "delta_vs_base_mean_pct": -2.30,
         "draw_calls": 140,
-        "triangles": 183758,
+        "triangles": 185222,
         "base_draw_calls": 130,
         "base_triangles": 183774,
         "verdict": "PASS"
@@ -37,13 +37,19 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
+    "freshness": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px)",
     "verdict": "PASS"
   },
-  "notes": "Batch T149–T152 warms the overhead transverse ceiling beams to ochre-sandstone with dusted seams, softens ceiling mortar grooves and cove patina, adds burnished antique-bronze grazing sheen on torch cups, and introduces localized warm wall-torch firelight halos on the ochre mural walls alongside the warmer creamy-golden sunbeam and sculpted sand-drift ripples. Holds a standout 9.9 PASS with clean rough/film agreement and -2.45% frame-time headroom.",
+  "notes": "Batch T165–T168 grounds the standing brazier tripod feet in drifted sand with warm firelight sheen along the upper legs (T165), aligns sand-feather pools to the brazier and wall-torch layout (T168), adds ceiling corbel firelight and sunbeam graze (T167), refines hammered bronze-iron wall-torch bracket bevels (T166), and builds on far portal pilaster horizontal mortar seams (T164) and warm desert bounce on entrance ceiling coffers (T162). Holds a standout 9.9 PASS with clean rough/film agreement and -1.64% frame-time headroom.",
   "top_three_gaps": [
-    "In 01-ramp-ref-rough and 04-ramp-ref-film, the warm creamy-golden sunbeam, burnished bronze brazier, and sculpted sand-drift ripples look museum-grade, while the raised limestone trap stone centered in the sunbeam could carry a whisper more fine blown-sand accumulation in its recessed perimeter seam.",
-    "In 02-ramp-fwd-rough (looking down toward the Hall of Pillars portal), the warm dusty mist, ceiling cove patina, and ochre mural halos read cohesively, while the carved limestone portal lintel at the bottom of the ramp could carry slightly crisper vertical mortar-joint shadows to match the weathered fresco walls.",
-    "In 03-ramp-back-rough (looking up toward the desert exit), the burnished wall-torch cups, ochre-sandstone transverse ceiling beams, and glowing desert exit read warmly, while a faint warm sky-bounce gradient along the lower bevel of the exit lintel would soften the high-contrast silhouette against the sunlit desert sky."
+    "In 01-ramp-ref-rough and 04-ramp-ref-film, the sunbeam-lit limestone trap stone, grounded bronze brazier tripod, and aligned sand-feather pools read cleanly, while the foreground stone step edges flanking the central drifted sand tongue could carry a touch more fine wind-blown sand-grain feathering where stone meets sand.",
+    "In 02-ramp-fwd-rough (looking down toward the Hall of Pillars portal), the pilaster mortar seams, ceiling corbel graze, and ochre mural halos read cohesively, while the carved limestone portal lintel underside at the far bottom of the ramp could carry slightly crisper warm bounce falloff into the shadowed inner reveal.",
+    "In 03-ramp-back-rough (looking up toward the sunlit tomb entrance), the desert sky bloom, hammered wall-torch brackets, and entrance ceiling coffer bounce look balanced, while the lower side-wall dado masonry just beside the sunlit threshold could show a whisper more warm sun-baked stone grain against the darker interior ramp walls."
   ],
-  "timestamp_mt": "2026-12-12 16:53:39 MST"
+  "timestamp_mt": "2026-12-12 08:41:55 PM MST",
+  "resources": {
+    "lowest_root_free_mb": 1911,
+    "lowest_shm_free_mb": 803,
+    "lowest_mem_avail_mb": 3978
+  }
 }
