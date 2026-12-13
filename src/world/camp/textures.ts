@@ -998,36 +998,36 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const dust = Math.max(0, dustPatch - 0.36) * 0.88 + (bevel > 0 ? 0.28 : 0);
 
       const shade =
-        (0.80 + plankShift * 0.78 + streak * 0.24 + (grain - 0.5) * 0.24 + (fineFiber - 0.5) * 0.16) *
-        (1 - seam * 0.72 - bevel * 0.28 - knot * 0.42 - split * 0.48 - nail * 0.62);
-      const rBase = 186 + plankWarm * 30;
-      const gBase = 166 + plankWarm * 24;
-      const bBase = 138 + plankWarm * 18;
-      out[0] = Math.min(255, rBase * shade + dust * 70);
-      out[1] = Math.min(255, gBase * shade + dust * 63);
-      out[2] = Math.min(255, bBase * shade + dust * 52);
+        (0.86 + plankShift * 0.52 + streak * 0.16 + (grain - 0.5) * 0.18 + (fineFiber - 0.5) * 0.08) *
+        (1 - seam * 0.54 - bevel * 0.20 - knot * 0.24 - split * 0.26 - nail * 0.52);
+      const rBase = 194 + plankWarm * 26;
+      const gBase = 171 + plankWarm * 22;
+      const bBase = 140 + plankWarm * 16;
+      out[0] = Math.min(255, rBase * shade + dust * 62);
+      out[1] = Math.min(255, gBase * shade + dust * 56);
+      out[2] = Math.min(255, bBase * shade + dust * 46);
 
       return {
-        roughness: 0.86 + (1 - streak) * 0.09 + dust * 0.05,
+        roughness: 0.88 + (1 - streak) * 0.07 + dust * 0.04,
         height: seam
-          ? 0.03
+          ? 0.08
           : Math.max(
-              0.05,
+              0.12,
               Math.min(
-                0.98,
-                0.46 +
-                  streak * 0.30 +
-                  (grain - 0.5) * 0.30 +
-                  (fineFiber - 0.5) * 0.20 -
-                  bevel * 0.30 -
-                  knot * 0.36 -
-                  split * 0.44 -
-                  nail * 0.30,
+                0.95,
+                0.50 +
+                  streak * 0.14 +
+                  (grain - 0.5) * 0.16 +
+                  (fineFiber - 0.5) * 0.08 -
+                  bevel * 0.22 -
+                  knot * 0.18 -
+                  split * 0.20 -
+                  nail * 0.24,
               ),
             ),
       };
     },
-    5.2,
+    2.4,
   );
 
   // 5. Crisp high-contrast golden-ochre fibrous straw bedding with deep dark shadow crevices (S01)
