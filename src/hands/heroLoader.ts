@@ -327,21 +327,36 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(y * 440.0 + x * 620.0 - z * 340.0), 2.0));
     const peenShade = 1.0 - 0.24 * shaftZone * smoothstep01((0.44 - peenFacet) / 0.28) * (1.0 - 0.65 * octArris);
     const steelWear = Math.min(1, scrapePatch * 1.42 + octBevel + shaftScuff * 0.56);
-    // Gooseneck U-bend inner-arch charcoal forge-scale shadow (ny < -0.2) & outer fulcrum scraped-steel crest (ny > 0.35, DS P1, Trial 99)
+    // Gooseneck U-bend inner-arch charcoal forge-scale shadow (ny < -0.2), scratched-steel inner-throat grazing
+    // highlight (Re-Judge 203 Gap #3, Trial 139), & outer fulcrum scraped-steel crest (ny > 0.35, DS P1, Trial 99)
     const hookInnerArch =
       smoothstep01((y - 0.172) / 0.014) *
       smoothstep01((0.246 - y) / 0.014) *
       smoothstep01((z - 0.002) / 0.012) *
       smoothstep01((0.058 - z) / 0.012) *
       smoothstep01((-ny - 0.18) / 0.35);
+    // Scratched-steel grazing bevel catchlight along the inner hooked throat rims to separate it from warm gold columns
+    const throatScratch =
+      0.58 +
+      0.28 * Math.sin(z * 520.0 + y * 280.0) +
+      0.14 * Math.cos(x * 840.0 - z * 410.0);
+    const throatFacing = Math.max(-ny, -ny * 0.70 - nz * 0.70);
+    const throatRimGraze =
+      smoothstep01((y - 0.162) / 0.014) *
+      smoothstep01((0.248 - y) / 0.014) *
+      smoothstep01((z - 0.004) / 0.012) *
+      smoothstep01((0.064 - z) / 0.012) *
+      smoothstep01((throatFacing - 0.02) / 0.34) *
+      (0.50 + 0.50 * smoothstep01((Math.abs(nx) - 0.12) / 0.34)) *
+      throatScratch;
     const hookOuterCrest =
       smoothstep01((y - 0.214) / 0.016) *
       smoothstep01((ny - 0.28) / 0.36) *
       (0.72 + 0.28 * scrapeNoise);
-    const innerScale = (1.0 - 0.64 * hookInnerArch) * peenShade;
-    cr = (cr + (steelWear + hookOuterCrest * 0.58) * 0.60) * innerScale;
-    cg = (cg + (steelWear + hookOuterCrest * 0.58) * 1.18) * innerScale;
-    cb = (cb + (steelWear + hookOuterCrest * 0.58) * 2.62) * innerScale;
+    const innerScale = (1.0 - 0.44 * hookInnerArch * (1.0 - 0.72 * throatRimGraze)) * peenShade;
+    cr = (cr + (steelWear + hookOuterCrest * 0.58) * 0.60) * innerScale + throatRimGraze * 0.48;
+    cg = (cg + (steelWear + hookOuterCrest * 0.58) * 1.18) * innerScale + throatRimGraze * 0.90;
+    cb = (cb + (steelWear + hookOuterCrest * 0.58) * 2.62) * innerScale + throatRimGraze * 1.94;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
     //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114 + 136)
