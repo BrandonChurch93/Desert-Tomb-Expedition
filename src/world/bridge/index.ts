@@ -542,6 +542,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float ledgeDust = 0.0;
                         float brazierSoot = 0.0;
                         float gutterSoot = 0.0;
+                        float gutterFlamePlume = 0.0;
+                        float gutterFlameStreak = 0.0;
                         float corniceStreak = 0.0;
                         float texMortarDeep = 0.0;
                         float texArrisLift = 0.0;
@@ -579,6 +581,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           if (vBridgeWorldPos.x < -2.2) {
                             float leftWall = 1.0 - smoothstep(-2.55, -2.2, vBridgeWorldPos.x);
                             gutterSoot = leftWall * smoothstep(-3.75, -3.15, vBridgeWorldPos.y) * (1.0 - smoothstep(-2.3, -1.15, vBridgeWorldPos.y)) * (0.55 + 0.45 * grimeStreak);
+                            // Focused warm amber soot-streaked stone plume directly above the oil_gutter_left flame ([-2.56, -3.45, -59.75], Re-Judge 201 Gap 3)
+                            float gPlumeW = 0.62 + max(0.0, vBridgeWorldPos.y + 3.55) * 0.40;
+                            float gPlumeDz = (vBridgeWorldPos.z + 59.75) / gPlumeW;
+                            float gPlumeY = smoothstep(-3.80, -3.48, vBridgeWorldPos.y) * (1.0 - smoothstep(-2.05, -0.75, vBridgeWorldPos.y));
+                            gutterFlamePlume = leftWall * gPlumeY * exp(-gPlumeDz * gPlumeDz * 0.85);
+                            if (gutterFlamePlume > 0.001) {
+                              float gSootRaw = bkNoise2(vec2(vBridgeWorldPos.z * 4.2 + 1.7, vBridgeWorldPos.y * 0.46)) * 0.64 + grimeStreak * 0.36;
+                              gutterFlameStreak = smoothstep(0.22, 0.78, gSootRaw);
+                            }
                           }
                         }
                         // Dark soot staining on the stone ledges & back wall directly behind the two far braziers (x = +-2.1, z ~ -64.2)
@@ -712,6 +723,21 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       )
                       .replace(
+                        '#include <lights_fragment_end>',
+                        `#include <lights_fragment_end>
+                        // Compress close-range oil_gutter_left point-light blow-out into warm amber soot-streaked stone texture (Re-Judge 201 Gap 3)
+                        if (gutterFlamePlume > 0.001) {
+                          vec3 gDirect = reflectedLight.directDiffuse;
+                          float gLuma = dot(gDirect, vec3(0.299, 0.587, 0.114));
+                          vec3 gCompressed = gDirect / (1.0 + gLuma * 1.85);
+                          float gSootDark = 1.0 - gutterFlameStreak * 0.48 - texMortarDeep * 0.34;
+                          vec3 gAmberStone = gCompressed * vec3(1.12, 0.68, 0.28) * clamp(gSootDark, 0.32, 1.0);
+                          reflectedLight.directDiffuse = mix(gDirect, gAmberStone, clamp(gutterFlamePlume * 0.94, 0.0, 0.94));
+                          reflectedLight.directSpecular *= (1.0 - gutterFlamePlume * 0.78);
+                        }
+                        `,
+                      )
+                      .replace(
                         '#include <emissivemap_fragment>',
                         `#include <emissivemap_fragment>
                         // Subtle warm upward portal glow spill on the far upper entablature behind the gilded columns (softens column-to-entablature transition)
@@ -796,7 +822,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v30_brazier_plinth_step_edge';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v31_oil_gutter_amber_soot';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
