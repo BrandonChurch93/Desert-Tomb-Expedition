@@ -522,6 +522,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
+    groundShadowMesh.visible = nightBlend < 0.05;
     // Defer sun/sky lights completely to Escape's nightSky controller during night escape
     if (nightBlend > 0.0001 || !camera) return;
 
