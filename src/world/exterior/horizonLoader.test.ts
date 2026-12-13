@@ -12,6 +12,7 @@ import {
   applyExteriorAtmosphere,
   applyExteriorHorizonAsset,
   mountExteriorHorizonInBrowser,
+  smoothCoLocatedNormals,
   type ExteriorHorizonManifest,
   type LoadedExteriorHorizonAsset,
 } from './horizonLoader';
@@ -83,6 +84,34 @@ describe('src/world/exterior/horizonLoader.ts — 360° Desert Valley Horizon GL
       expect((scene.fog as THREE.Fog).far).toBe(EXTERIOR_ATMOSPHERE_SPEC.fogFarM);
     } finally {
       fakeAsset.dispose();
+    }
+  });
+
+  it('smoothCoLocatedNormals averages normals across split vertices at shared positions without changing topology', () => {
+    // Two non-indexed triangles sharing an edge along (0,0,0)-(0,1,0) at 90 degrees
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        new Float32Array([
+          0, 0, 0,  1, 0, 0,  0, 1, 0, // normal (0, 0, +1)
+          0, 0, 0,  0, 1, 0,  0, 0, 1, // normal (-1, 0, 0) -> wait: (0,1,0)x(0,0,1)=(+1,0,0)
+        ]),
+        3,
+      ),
+    );
+    try {
+      smoothCoLocatedNormals(geo);
+      const n = geo.getAttribute('normal');
+      expect(n.count).toBe(6);
+      // Shared vertex (0,0,0) at index 0 and index 3 should have identical averaged normal (+0.707, 0, +0.707)
+      expect(n.getX(0)).toBeCloseTo(n.getX(3), 5);
+      expect(n.getY(0)).toBeCloseTo(n.getY(3), 5);
+      expect(n.getZ(0)).toBeCloseTo(n.getZ(3), 5);
+      expect(n.getX(0)).toBeCloseTo(Math.SQRT1_2, 4);
+      expect(n.getZ(0)).toBeCloseTo(Math.SQRT1_2, 4);
+    } finally {
+      geo.dispose();
     }
   });
 });
