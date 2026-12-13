@@ -15,6 +15,7 @@ import { ESCAPE_AREA_ID, ESCAPE_UNIT } from './spec';
 import { setEscapeSandGrowth } from './sandGrowth';
 import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { acquireSharedKing2Assets } from '../gallery/kings/loader';
 
 export type EscapeHeroAssetId =
   | 'fractured_lintels'
@@ -432,11 +433,8 @@ async function loadFallenKingHeroAsset(
   dispose: () => void;
 }> {
   const kingsBase = '/assets/gallery/kings';
-  const [gltf, albedo, orm] = await Promise.all([
-    gltfLoader.loadAsync(`${kingsBase}/${FALLEN_KING_SPEC.glb}`),
-    loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.albedo}`, THREE.SRGBColorSpace),
-    loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.orm}`, THREE.NoColorSpace),
-  ]);
+  const sharedKing2 = await acquireSharedKing2Assets(kingsBase, gltfLoader, texLoader);
+  const { gltf, albedo, orm } = sharedKing2;
 
   let sourceGeom: THREE.BufferGeometry | null = null;
   gltf.scene.traverse((obj) => {
@@ -445,8 +443,7 @@ async function loadFallenKingHeroAsset(
     }
   });
   if (!sourceGeom) {
-    albedo.dispose();
-    orm.dispose();
+    sharedKing2.release();
     throw new Error('[escape.heroLoader] no mesh geometry found in king2/king2.glb');
   }
 
@@ -525,8 +522,7 @@ async function loadFallenKingHeroAsset(
       for (const fn of disposeCallbacks) fn();
       geom.dispose();
       material.dispose();
-      albedo.dispose();
-      orm.dispose();
+      sharedKing2.release();
     },
   };
 }

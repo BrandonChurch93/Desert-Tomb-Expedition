@@ -736,6 +736,86 @@ function buildFarBayKingClone(
   };
 }
 
+export interface SharedKing2Assets {
+  readonly gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
+  readonly albedo: THREE.Texture;
+  readonly orm: THREE.Texture;
+  readonly release: () => void;
+}
+
+interface SharedKing2CacheEntry {
+  baseUrl: string;
+  promise: Promise<{
+    gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
+    albedo: THREE.Texture;
+    orm: THREE.Texture;
+  }>;
+  refs: number;
+  resolved: {
+    gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
+    albedo: THREE.Texture;
+    orm: THREE.Texture;
+  } | null;
+}
+
+let sharedKing2Cache: SharedKing2CacheEntry | null = null;
+
+/**
+ * Shared ref-counted loader for King 2's glTF, albedo, and ORM textures so both Gallery's
+ * standing King 2 (right_2, right_6) and Escape's fallen King 2 (escape_fallen_king) reuse
+ * one parsed glTF and one GPU texture pair without fetching or uploading King 2 a second time.
+ */
+export async function acquireSharedKing2Assets(
+  baseUrl = '/assets/gallery/kings',
+  gltfLoader: GLTFLoader = new GLTFLoader(),
+  texLoader: THREE.TextureLoader = new THREE.TextureLoader(),
+): Promise<SharedKing2Assets> {
+  let entry = sharedKing2Cache;
+  if (!entry || entry.baseUrl !== baseUrl) {
+    entry = {
+      baseUrl,
+      refs: 0,
+      resolved: null,
+      promise: Promise.all([
+        gltfLoader.loadAsync(`${baseUrl}/king2/king2.glb`),
+        loadTexture(texLoader, `${baseUrl}/king2/king2_albedo.png`, THREE.SRGBColorSpace),
+        loadTexture(texLoader, `${baseUrl}/king2/king2_orm.png`, THREE.NoColorSpace),
+      ]).then(([gltf, albedo, orm]) => {
+        const res = { gltf, albedo, orm };
+        if (entry) entry.resolved = res;
+        return res;
+      }),
+    };
+    sharedKing2Cache = entry;
+  }
+  entry.refs++;
+  let released = false;
+  const activeEntry = entry;
+  const release = (): void => {
+    if (released) return;
+    released = true;
+    activeEntry.refs = Math.max(0, activeEntry.refs - 1);
+    if (activeEntry.refs === 0) {
+      if (sharedKing2Cache === activeEntry) sharedKing2Cache = null;
+      const res = activeEntry.resolved;
+      if (res) {
+        res.albedo.dispose();
+        res.orm.dispose();
+        res.gltf.scene.traverse((obj) => {
+          if (obj instanceof THREE.Mesh && obj.geometry) obj.geometry.dispose();
+        });
+      }
+    }
+  };
+  try {
+    const res = await activeEntry.promise;
+    return { gltf: res.gltf, albedo: res.albedo, orm: res.orm, release };
+  } catch (err) {
+    release();
+    throw err;
+  }
+}
+
 async function loadSingleKing(
   spec: InWorkKingSpec,
   baseUrl: string,
@@ -744,35 +824,68 @@ async function loadSingleKing(
   envCapture?: GalleryEnvCapture,
 ): Promise<LoadedPrimaryKing> {
   const disposables: Array<{ dispose(): void }> = [];
+  const usesSharedKing2 = spec.id === 'king2';
 
-  const [gltf, albedo, normal, orm, fireLayers] = await Promise.all([
-    gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
-    loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
-    loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
-    loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
-    Promise.all(
-      spec.fireSheets.map(async (sheet) => {
-        const [tex, metaResp] = await Promise.all([
-          loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
-          fetch(`${baseUrl}/${sheet.metaFile}`),
-        ]);
-        const meta = (await metaResp.json()) as {
-          range?: number;
-          lightColor?: readonly [number, number, number];
-          lightColour?: readonly [number, number, number];
-        };
-        return {
-          torchIndex: sheet.torchIndex,
-          tex,
-          range: meta.range ?? 1.0,
-          lampColor: meta.lightColor ?? meta.lightColour ?? KING_FIRE_BAKE_LAMP_COLOR,
-        };
-      }),
-    ),
-  ]);
+  const [sharedKing2, normal, fireLayers] = usesSharedKing2
+    ? await Promise.all([
+        acquireSharedKing2Assets(baseUrl, gltfLoader, texLoader),
+        loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
+        Promise.all(
+          spec.fireSheets.map(async (sheet) => {
+            const [tex, metaResp] = await Promise.all([
+              loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
+              fetch(`${baseUrl}/${sheet.metaFile}`),
+            ]);
+            const meta = (await metaResp.json()) as {
+              range?: number;
+              lightColor?: readonly [number, number, number];
+              lightColour?: readonly [number, number, number];
+            };
+            return {
+              torchIndex: sheet.torchIndex,
+              tex,
+              range: meta.range ?? 1.0,
+              lampColor: meta.lightColor ?? meta.lightColour ?? KING_FIRE_BAKE_LAMP_COLOR,
+            };
+          }),
+        ),
+      ])
+    : [null, null, null];
 
-  disposables.push(albedo, normal, orm);
-  for (const fl of fireLayers) disposables.push(fl.tex);
+  const [gltf, albedo, normalMap, orm, resolvedFireLayers] = usesSharedKing2
+    ? [sharedKing2!.gltf, sharedKing2!.albedo, normal!, sharedKing2!.orm, fireLayers!]
+    : await Promise.all([
+        gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
+        loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
+        loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
+        loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
+        Promise.all(
+          spec.fireSheets.map(async (sheet) => {
+            const [tex, metaResp] = await Promise.all([
+              loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
+              fetch(`${baseUrl}/${sheet.metaFile}`),
+            ]);
+            const meta = (await metaResp.json()) as {
+              range?: number;
+              lightColor?: readonly [number, number, number];
+              lightColour?: readonly [number, number, number];
+            };
+            return {
+              torchIndex: sheet.torchIndex,
+              tex,
+              range: meta.range ?? 1.0,
+              lampColor: meta.lightColor ?? meta.lightColour ?? KING_FIRE_BAKE_LAMP_COLOR,
+            };
+          }),
+        ),
+      ]);
+
+  if (usesSharedKing2) {
+    disposables.push({ dispose: sharedKing2!.release }, normalMap);
+  } else {
+    disposables.push(albedo, normalMap, orm);
+  }
+  for (const fl of resolvedFireLayers) disposables.push(fl.tex);
 
   // Sum the king's lit fire layers into one HalfFloat sheet (512x512 = 2 MiB)
   const sumTarget = new THREE.WebGLRenderTarget(512, 512, {
@@ -793,7 +906,7 @@ async function loadSingleKing(
   disposables.push(sumGeom);
 
   const layerMaterials: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
-  for (const fl of fireLayers) {
+  for (const fl of resolvedFireLayers) {
     const mat = new THREE.ShaderMaterial({
       uniforms: { tLayer: { value: fl.tex }, uScale: { value: 0 } },
       vertexShader: SUM_VERTEX,
@@ -838,7 +951,7 @@ async function loadSingleKing(
     renderer.xr.enabled = prevXr;
   };
 
-  const lampColor = fireLayers[0]?.lampColor ?? KING_FIRE_BAKE_LAMP_COLOR;
+  const lampColor = resolvedFireLayers[0]?.lampColor ?? KING_FIRE_BAKE_LAMP_COLOR;
   const uniforms = createGalleryLightUniforms({
     lightTex: sumTarget.texture,
     bakeLampColor: lampColor,
@@ -854,7 +967,7 @@ async function loadSingleKing(
   const material = new THREE.MeshStandardMaterial({
     name: `${spec.id}_mat`,
     map: albedo,
-    normalMap: normal,
+    normalMap,
     normalScale: new THREE.Vector2(KING_NORMAL_SCALE, KING_NORMAL_SCALE),
     aoMap: orm,
     aoMapIntensity: 1.0,
@@ -918,7 +1031,7 @@ async function loadSingleKing(
           prevRender.call(this, renderer, scene, camera, geometry, mat, group);
         };
       }
-      disposables.push(obj.geometry);
+      if (!usesSharedKing2) disposables.push(obj.geometry);
     }
   });
 
@@ -958,9 +1071,9 @@ async function loadSingleKing(
     },
     shared: {
       albedo,
-      normal,
+      normal: normalMap,
       orm,
-      fireLayers,
+      fireLayers: resolvedFireLayers,
       lampColor,
     },
   };
