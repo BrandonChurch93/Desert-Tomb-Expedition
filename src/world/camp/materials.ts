@@ -603,12 +603,12 @@ varying vec3 vTentInner;`,
     color: 0xf7d88e,
     map: atlas.strawBed.map,
     normalMap: atlas.strawBed.normalMap ?? null,
-    normalScale: new THREE.Vector2(1.12, 1.12),
-    roughness: 0.72,
+    normalScale: new THREE.Vector2(1.24, 1.24),
+    roughness: 0.68,
     metalness: 0.0,
     vertexColors: true,
   });
-  strawBed.customProgramCacheKey = () => 'camp_straw_warm_rim_v4';
+  strawBed.customProgramCacheKey = () => 'camp_straw_warm_rim_v5';
   strawBed.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -623,7 +623,7 @@ vec3 strawWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
 vec3 strawWn = normalize(mat3(modelMatrix) * objectNormal);
 float tipMask = smoothstep(-1.055, -0.960, strawWp.y);
 float rimDot = clamp(dot(strawWn, vec3(0.6601, 0.54, -0.52)), 0.0, 1.0);
-vStrawRim = vec3(0.220, 0.155, 0.045) * tipMask * (0.28 + 0.72 * rimDot);`,
+vStrawRim = vec3(0.245, 0.168, 0.048) * tipMask * (0.28 + 0.72 * rimDot);`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
