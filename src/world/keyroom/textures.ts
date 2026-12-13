@@ -359,18 +359,18 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     const fine = fbmTiled(seed, hWood ^ 0x1a7f, u, v, 16);
     const splitWave = tiledNoise2D(seed, hWood ^ 0x43d1, u * 9, v * 0.25, 14);
     const splitCrack = splitWave < 0.24 ? (0.24 - splitWave) / 0.24 : 0;
-    const wrapBand = Math.max(0, Math.min(1, (v - 0.58) / 0.06)) * (1 - Math.max(0, Math.min(1, (v - 0.85) / 0.06)));
-    const wrapRib = 0.5 + 0.5 * Math.sin(v * 64.0 + u * 6.28318 * 2.0);
-    const pitchSoak = Math.max(0, Math.min(1, (v - 0.68) / 0.16)) * (0.55 + 0.45 * fine);
-    const topChar = 1 - Math.pow(Math.max(0, (v - 0.74) / 0.26), 1.25) * 0.82;
+    const wrapBand = Math.max(0, Math.min(1, (v - 0.56) / 0.05)) * (1 - Math.max(0, Math.min(1, (v - 0.88) / 0.05)));
+    const wrapRib = 0.5 + 0.5 * Math.sin(v * 72.0 + u * 6.28318 * 3.0);
+    const pitchSoak = Math.max(0, Math.min(1, (v - 0.72) / 0.18)) * (0.48 + 0.52 * fine);
+    const topChar = 1 - Math.pow(Math.max(0, (v - 0.82) / 0.18), 1.35) * 0.64;
 
-    const woodR = (76 + grain * 34 + (fine - 0.5) * 16) * (1 - splitCrack * 0.48);
-    const woodG = (52 + grain * 22 + (fine - 0.5) * 12) * (1 - splitCrack * 0.50);
-    const woodB = (34 + grain * 14 + (fine - 0.5) * 8) * (1 - splitCrack * 0.52);
+    const woodR = (116 + grain * 42 + (fine - 0.5) * 18) * (1 - splitCrack * 0.54);
+    const woodG = (94 + grain * 34 + (fine - 0.5) * 15) * (1 - splitCrack * 0.56);
+    const woodB = (70 + grain * 24 + (fine - 0.5) * 12) * (1 - splitCrack * 0.58);
 
-    const wrapR = (106 + wrapRib * 28 + (fine - 0.5) * 14) * (1 - pitchSoak * 0.52);
-    const wrapG = (84 + wrapRib * 22 + (fine - 0.5) * 12) * (1 - pitchSoak * 0.56);
-    const wrapB = (58 + wrapRib * 15 + (fine - 0.5) * 9) * (1 - pitchSoak * 0.60);
+    const wrapR = (134 + wrapRib * 34 + (fine - 0.5) * 16) * (1 - pitchSoak * 0.46);
+    const wrapG = (112 + wrapRib * 28 + (fine - 0.5) * 14) * (1 - pitchSoak * 0.50);
+    const wrapB = (82 + wrapRib * 20 + (fine - 0.5) * 11) * (1 - pitchSoak * 0.54);
 
     out[0] = (woodR * (1 - wrapBand) + wrapR * wrapBand) * topChar;
     out[1] = (woodG * (1 - wrapBand) + wrapG * wrapBand) * topChar;
