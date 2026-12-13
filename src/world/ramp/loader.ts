@@ -2450,18 +2450,19 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     const ySoffit = 0.125 * bz + 3.85;
     // Match dark weathered limestone ceiling/beam luminance along z (deep shadowed vault with subtle warm bounce)
     const tz = Math.max(0, Math.min(1, -bz / 28));
-    const sunBoost = Math.exp(-((bz + 6.5) ** 2) / 22.0) * 0.14;
-    const entryBoost = Math.exp(-((bz + 2.0) ** 2) / 14.0) * 0.08;
-    const torchL = Math.exp(-((bz + 14.2) ** 2) / 12.0) * 0.16 + Math.exp(-((bz + 23.0) ** 2) / 10.0) * 0.13;
-    const torchR = Math.exp(-((bz + 18.8) ** 2) / 12.0) * 0.16 + Math.exp(-((bz + 5.2) ** 2) / 9.0) * 0.09;
+    const sunBoost = Math.exp(-((bz + 5.9) ** 2) / 16.0) * 0.20;
+    const entryBoost = Math.exp(-((bz + 2.0) ** 2) / 14.0) * 0.09;
+    // Align wall-torch upward firelight graze to exact layout z (-15.22, -20.18, -25.14) and brazier (-5.30)
+    const torchL = Math.exp(-((bz + 15.22) ** 2) / 8.5) * 0.145 + Math.exp(-((bz + 25.14) ** 2) / 8.0) * 0.125;
+    const torchR = Math.exp(-((bz + 20.18) ** 2) / 8.5) * 0.145 + Math.exp(-((bz + 5.3) ** 2) / 8.0) * 0.065;
     const depthDim = Math.max(0.18, 0.42 - tz * 0.24);
 
     for (const side of [-1, 1] as const) {
       const torchBoost = side < 0 ? torchL : torchR;
-      const skyBias = side > 0 ? 1.06 : 0.94;
-      const litR = Math.min(0.68, (0.50 + sunBoost * skyBias + entryBoost + torchBoost * 1.12) * depthDim);
-      const litG = Math.min(0.58, (0.41 + sunBoost * 0.86 * skyBias + entryBoost * 0.86 + torchBoost * 0.68) * depthDim);
-      const litB = Math.min(0.46, (0.30 + sunBoost * 0.64 * skyBias + entryBoost * 0.66 + torchBoost * 0.28) * depthDim);
+      const sunSide = side > 0 ? 1.32 : 0.72;
+      const litR = Math.min(0.68, (0.50 + entryBoost) * depthDim + sunBoost * sunSide * 0.56 + torchBoost * 1.18);
+      const litG = Math.min(0.58, (0.41 + entryBoost * 0.86) * depthDim + sunBoost * sunSide * 0.45 + torchBoost * 0.68);
+      const litB = Math.min(0.46, (0.30 + entryBoost * 0.66) * depthDim + sunBoost * sunSide * 0.30 + torchBoost * 0.24);
 
       // Dark recessed shadow-reveal collar right where the beam meets the corbel top (crisp relief contrast)
       addLitBox(side * (2.25 - 0.145), ySoffit - 0.008, bz, 0.29, 0.022, 0.51, litR * 0.32, litG * 0.30, litB * 0.28, 1.0);
