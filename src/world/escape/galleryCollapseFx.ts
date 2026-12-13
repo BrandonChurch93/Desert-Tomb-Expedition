@@ -413,24 +413,29 @@ function buildForegroundFlagstonesGeometry(): THREE.BufferGeometry {
       if (i < 5) {
         const height01 = Math.max(0, Math.min(1, (v.y - (-2.80)) / 0.19));
         const upMask = Math.max(0, Math.min(1, (n.y + 0.25) / 1.15));
-        const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(localX), Math.abs(localZ)) * 2.0 - 0.58) / 0.42));
+        const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(localX), Math.abs(localZ)) * 2.0 - 0.54) / 0.46));
         const topBevelMask =
           localY > -0.04
             ? rimEdge * Math.max(0, Math.min(1, (n.y + 0.35) / 1.10))
             : 0;
-        const sandGrain = 0.84 + 0.16 * Math.sin(v.x * 18.7 + v.z * 16.3 + i * 2.1);
-        const bevelWeight = i === 0 ? 0.46 : i === 2 ? 0.42 : i === 1 ? 0.40 : 0.18;
-        const bevelDust = topBevelMask * bevelWeight * sandGrain;
-        const underFloor = i === 0 ? 0.62 : i === 1 || i === 2 ? 0.60 : 0.54;
-        const underAo = localY < -0.15 ? underFloor : 0.68 + 0.36 * upMask * (0.45 + 0.55 * height01);
-        // Fine golden sand-dust accumulation banking along the slab edges where they meet the sandy floor (Re-Judge 148 Gap 3)
+        // Fine wind-blown golden sand dust nestled along the shadowed outer fracture rims
+        // of the nearest foreground broken sandstone floor slabs (Re-Judge 202 Gap 1)
+        const outerFaceMask = rimEdge * Math.max(0, Math.min(1, 1.0 - Math.abs(n.y - 0.12) * 1.15));
+        const sandGrain = 0.80 + 0.20 * Math.sin(v.x * 18.7 + v.z * 16.3 + i * 2.1);
+        const rimDrift = 0.65 + 0.35 * Math.cos(v.x * 27.3 - v.z * 23.1 + i * 1.7);
+        const bevelWeight = i === 0 ? 0.50 : i === 2 ? 0.46 : i === 1 ? 0.44 : 0.22;
+        const outerRimDust = outerFaceMask * (i <= 2 ? 0.48 : 0.26) * rimDrift * (1.0 - height01 * 0.45);
+        const bevelDust = topBevelMask * bevelWeight * sandGrain + outerRimDust;
+        const underFloor = i === 0 ? 0.66 : i === 1 || i === 2 ? 0.64 : 0.56;
+        const underAo = localY < -0.15 ? underFloor : 0.70 + 0.34 * upMask * (0.45 + 0.55 * height01);
+        // Fine golden sand-dust accumulation banking along the slab edges & shadowed outer rims
         const sandBank = Math.min(
-          0.78,
-          (1 - height01) * Math.max(0, Math.min(1, n.y + 0.42)) * 0.62 + bevelDust,
+          0.84,
+          (1 - height01) * Math.max(0, Math.min(1, n.y + 0.52)) * 0.64 + bevelDust,
         );
-        const cr = Math.min(1.14, underAo * (1.0 - sandBank) + 1.09 * sandBank);
-        const cg = Math.min(1.08, underAo * (0.97 - sandBank * 0.96) + 0.89 * sandBank);
-        const cb = Math.min(1.04, underAo * (0.93 - sandBank * 0.92) + 0.58 * sandBank);
+        const cr = Math.min(1.16, underAo * (1.0 - sandBank) + 1.12 * sandBank);
+        const cg = Math.min(1.10, underAo * (0.97 - sandBank * 0.95) + 0.93 * sandBank);
+        const cb = Math.min(1.05, underAo * (0.93 - sandBank * 0.91) + 0.64 * sandBank);
         colors.push(cr, cg, cb);
       } else {
         const chipAo = 0.72 + 0.30 * Math.max(0, n.y);
@@ -503,11 +508,18 @@ function createFlagstoneTexture(): THREE.CanvasTexture | null {
     pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.stroke();
 
-    // Warm torchlit cleaved sandstone rim catch
-    ctx.strokeStyle = `rgba(238, 212, 166, ${(alpha * 0.58).toFixed(2)})`;
-    ctx.lineWidth = width * 0.95;
+    // Warm torchlit cleaved sandstone rim catch + fine wind-blown sand dust nestled along fracture edge
+    ctx.strokeStyle = `rgba(242, 218, 174, ${(alpha * 0.68).toFixed(2)})`;
+    ctx.lineWidth = width * 1.15;
     ctx.beginPath();
-    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 1.5, py + 1.5) : ctx.lineTo(px + 1.5, py + 1.5)));
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px + 1.6, py + 1.6) : ctx.lineTo(px + 1.6, py + 1.6)));
+    ctx.stroke();
+
+    // Soft wind-blown sand-dust feathering on opposite fracture shoulder
+    ctx.strokeStyle = `rgba(226, 200, 156, ${(alpha * 0.34).toFixed(2)})`;
+    ctx.lineWidth = width * 2.1;
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px - 1.2, py - 1.2) : ctx.lineTo(px - 1.2, py - 1.2)));
     ctx.stroke();
 
     // Deep fracture hairline
