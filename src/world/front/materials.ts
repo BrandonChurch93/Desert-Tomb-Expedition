@@ -926,7 +926,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v12';
+  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v13';
   exitHaze.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
@@ -1048,7 +1048,7 @@ float hazeFastSin(float x) {
   float duneNearDrop = max(duneNearY - hy, 0.0);
   float duneNearCrest = smoothstep(0.022, 0.0, duneNearDrop) * duneNearMask;
   // Upper-left sun casts a crisp terracotta-ochre leeward slip-face shadow right beneath the sweeping near dune crest
-  float duneNearLee = smoothstep(0.003, 0.075, duneNearDrop) * smoothstep(-0.42, 0.22, hx);
+  float duneNearLee = smoothstep(0.002, 0.058, duneNearDrop) * smoothstep(-0.34, 0.20, hx);
   float duneNearPhase = hy * 58.0 + hx * 5.6 + hazeFastSin(hx * 3.6 - hy * 6.5) * 1.15;
   float duneNearWaveA = hazeFastSin(duneNearPhase);
   float duneNearWaveB = hazeFastSin(duneNearPhase * 2.05 - 0.7 + hazeFastSin(hx * 7.2) * 0.55);
@@ -1058,9 +1058,12 @@ float hazeFastSin(float x) {
   float duneNearRipTrough = max(-duneNearComb, 0.0);
   float duneNearDrift = 0.62 + 0.38 * hazeFastSin(hx * 4.8 + hy * 9.0 + 0.8);
   float duneNearShoulder = smoothstep(0.28, 0.012, duneNearDrop) * (1.0 - duneNearLee * 0.58) * duneNearDrift;
-  vec3 duneNearCol = mix(vec3(0.78, 0.44, 0.16), vec3(0.17, 0.07, 0.03), duneNearLee * 0.94);
+  vec3 duneNearCol = mix(vec3(0.80, 0.46, 0.17), vec3(0.15, 0.06, 0.025), duneNearLee * 0.96);
   duneNearCol *= (0.86 + 0.36 * duneNearRipCrest * (0.45 + 0.55 * duneNearShoulder) - 0.30 * duneNearRipTrough * (0.40 + 0.60 * duneNearShoulder));
-  duneNearCol = mix(duneNearCol, vec3(1.00, 0.92, 0.58), clamp(duneNearCrest * (0.76 + 0.24 * duneNearRipCrest) + duneNearRipCrest * duneNearShoulder * 0.26, 0.0, 0.94));
+  duneNearCol = mix(duneNearCol, vec3(1.00, 0.94, 0.62), clamp(duneNearCrest * (0.82 + 0.18 * duneNearRipCrest) + duneNearRipCrest * duneNearShoulder * 0.26, 0.0, 0.96));
+  // Subtle sunlit desert valley haze directly behind the near dune ridge separating near & far dunes
+  float duneValleyMist = smoothstep(0.15, 0.0, max(hy - duneNearY, 0.0)) * (1.0 - duneNearMask) * smoothstep(-0.72, -0.44, hy);
+  col = mix(col, vec3(1.00, 0.88, 0.62), duneValleyMist * 0.24);
   col = mix(col, duneNearCol, duneNearMask * 0.97);
   // Wind-sheared golden sand streamer blowing gently off the sunlit near dune crest
   float crestStreamerBand = smoothstep(0.052, 0.002, max(hy - duneNearY, 0.0)) * (1.0 - duneNearMask) * smoothstep(-0.55, 0.35, hx);
