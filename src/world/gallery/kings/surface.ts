@@ -247,12 +247,14 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
  * in Bay 2 torchlight while keeping the aged deep indigo beard dark and forearms below the knee ceiling.
  * Quality3 trial 99: harmonize King 2's orange-copper forearm/scroll/horn cast with Bay 1-3 satin antique gold
  * while preserving the aged deep indigo beard and crisp jewelled red/emerald scale enamel.
+ * Quality3 trial 114: gently lift King 2's jewelled red/emerald scale enamel clarity in Bay 2 torchlight to
+ * harmonize with Bay 1 right_1 (T110) while keeping aged deep indigo beard and satin antique gold untouched.
  */
 const KING_TUNE_RIGHT_2: KingSurfaceTune = {
   exposure: 0.56,
-  enamelSaturation: 1.40,
-  enamelGain: 0.84,
-  enamelRoughnessCap: 0.40,
+  enamelSaturation: 1.48,
+  enamelGain: 0.96,
+  enamelRoughnessCap: 0.39,
   contrast: 1.50,
   blueLift: 1,
   blueTint: [0.28, 0.55, 0.8],
