@@ -2525,6 +2525,14 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     // Crisp dark recessed vertical mortar-joint shadow strips on the lower lintel face (x = +-0.895)
     addLitBox(-0.895, 0.25, -27.486, 0.064, 0.188, 0.030, djR * 0.065, djG * 0.048, djB * 0.032, 0.36);
     addLitBox(0.895, 0.25, -27.486, 0.064, 0.188, 0.030, djR * 0.065, djG * 0.048, djB * 0.032, 0.36);
+    // Carved limestone portal lintel underside (soffit & stepped inner reveal, y = 0.08..0.18) with crisp 3-step
+    // warm bounce falloff into the shadowed inner reveal (Re-Judge 200 Gap #2, ramp-fwd-rough; 0 added draw calls):
+    // front warm bounce chamfer -> mid-recessed amber reveal -> deep shadowed inner soffit
+    addLitBox(0.0, 0.162, -27.51, 3.60, 0.036, 0.09, djR * 1.38, djG * 1.10, djB * 0.74, 1.26);
+    addLitBox(0.0, 0.126, -27.66, 3.56, 0.044, 0.16, djR * 0.56, djG * 0.42, djB * 0.26, 0.68);
+    addLitBox(0.0, 0.094, -27.84, 3.54, 0.036, 0.24, djR * 0.16, djG * 0.11, djB * 0.07, 0.36);
+    // Crisp warm catch-bevel on the projecting cornice underside lip just ahead of the dark shadow-reveal groove
+    addLitBox(0.0, 0.342, -27.23, 4.38, 0.028, 0.06, djR * 1.24, djG * 1.00, djB * 0.72, 1.16);
     // Crisp dark horizontal shadow-reveal groove beneath the projecting cornice architrave
     addLitBox(0.0, 0.345, -27.36, 4.40, 0.044, 0.44, djR * 0.10, djG * 0.075, djB * 0.050, 0.42);
     // Recessed dark-umber mortar core behind the upper projecting 5-block coursed cornice architrave
