@@ -226,7 +226,7 @@ function createSculptedSandPlane(
   segX: number,
   segZ: number,
   seedOffset: number,
-  edgeMode: 'default' | 'burialWallBlend' | 'pillarsEastSkirt' = 'default',
+  edgeMode: 'default' | 'burialWallBlend' | 'pillarsEastSkirt' | 'bridgeSouthLip' | 'bridgeNorthLip' = 'default',
 ): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
   geo.rotateX(-Math.PI / 2);
@@ -291,6 +291,24 @@ function createSculptedSandPlane(
       colors[i * 3] = 1 - toeAo * 0.34;
       colors[i * 3 + 1] = 1 - toeAo * 0.39;
       colors[i * 3 + 2] = 1 - toeAo * 0.44;
+    } else if (edgeMode === 'bridgeSouthLip' || edgeMode === 'bridgeNorthLip') {
+      // Sand on the solid Bridge north/south ledges spills cleanly down over the chasm lip
+      // into the open vertical shaft (z in [-63.5, -55.5]) instead of floating across the void.
+      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.14;
+      const dune =
+        0.045 * Math.sin(z * 1.1 + seedOffset) +
+        0.035 * Math.cos(x * 1.25 - z * 0.65 + seedOffset * 1.7);
+      const lipCoord = edgeMode === 'bridgeSouthLip' ? nz : -nz; // +1 at the chasm edge
+      const rawLip = Math.max(0, Math.min(1, (lipCoord - 0.52) / 0.48));
+      const lipSmooth = rawLip * rawLip * (3 - 2 * rawLip);
+      const lipWave = (0.04 * Math.sin(x * 2.4 + 0.5) + 0.025 * Math.cos(x * 4.7 - 0.8)) * (1 - lipSmooth * 0.5);
+      const y = (edgeBank + dune) * (1 - lipSmooth * 0.7) + lipWave - lipSmooth * 1.9;
+      pos.setY(i, y);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      const shaftAo = Math.pow(rawLip, 1.5);
+      colors[i * 3] = 1 - shaftAo * 0.62;
+      colors[i * 3 + 1] = 1 - shaftAo * 0.66;
+      colors[i * 3 + 2] = 1 - shaftAo * 0.72;
     } else {
       // Sand banks slightly higher along side walls and rolls in dunes along Z
       const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
@@ -338,7 +356,11 @@ function buildInteriorSandFlood(
         ? 'burialWallBlend'
         : zSpec.id === 'sand_flood_area4_pillars'
           ? 'pillarsEastSkirt'
-          : 'default',
+          : zSpec.id === 'sand_flood_area5_bridge_north'
+            ? 'bridgeSouthLip'
+            : zSpec.id === 'sand_flood_area5_bridge_south'
+              ? 'bridgeNorthLip'
+              : 'default',
     );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
     parts.push({
