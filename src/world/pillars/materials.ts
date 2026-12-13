@@ -550,15 +550,15 @@ float pillarsWallSootPlume(vec3 wp) {
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
         float bzBezelZone = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
-        float bzPatina = smoothstep(0.06, 0.66, bzFacing) * 0.74 * (1.0 - 0.45 * bzBezelZone * (1.0 - bzFacing));
-        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.46, 0.92, 0.78), vec3(0.14, 0.36, 0.28), 0.56);
+        float bzPatina = smoothstep(0.08, 0.64, bzFacing) * 0.78 * (1.0 - 0.52 * bzBezelZone * (1.0 - bzFacing));
+        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.38, 0.80, 0.70), vec3(0.10, 0.26, 0.22), 0.60);
         diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.48, 1.12, 0.60), bzBezelZone * (1.0 - bzFacing) * 0.72);
-        // Settled desert silica-sand dust on upward-facing stepped pedestal base ledges (matching S04)
-        float bzUpDust = smoothstep(0.26, 0.78, normalize(vBronzeWorldNorm).y) * (1.0 - smoothstep(-3.32, -3.00, vBronzeWorldPos.y));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.53, 0.44), bzUpDust * 0.62);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.62, 1.18, 0.56), bzBezelZone * (1.0 - bzFacing) * 0.78);
+        // Settled desert limestone-sand dust on upward-facing stepped pedestal base ledges (matching S04)
+        float bzUpDust = smoothstep(0.24, 0.76, normalize(vBronzeWorldNorm).y) * (1.0 - smoothstep(-3.32, -2.98, vBronzeWorldPos.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.66, 0.61, 0.52), bzUpDust * 0.72);
         // Tight floor-contact shadow at the bottom rim only so the stepped bell base stays sculpted
-        float bzFootAo = mix(0.38, 1.0, smoothstep(-3.50, -3.37, vBronzeWorldPos.y));
+        float bzFootAo = mix(0.32, 1.0, smoothstep(-3.50, -3.37, vBronzeWorldPos.y));
         diffuseColor.rgb *= bzFootAo;
       `)
       .replace('#include <emissivemap_fragment>', `
@@ -572,12 +572,12 @@ float pillarsWallSootPlume(vec3 wp) {
         // Keep the dusty stepped pedestal base matte and grounded while letting the stem & mirror bezel catch warm bronze rim glint
         float bzUpMask = smoothstep(0.32, 0.76, normalize(vBronzeWorldNorm).y) * (1.0 - bzBezelEm);
         float bzFootRimFade = smoothstep(-3.34, -2.92, vBronzeWorldPos.y) * (1.0 - bzUpMask * 0.85);
-        float bzEdgeGate = smoothstep(0.36, 0.82, bzRim);
-        vec3 bzRimTint = mix(vec3(0.92, 0.78, 0.54), mix(vec3(1.24, 0.98, 0.58), vec3(1.42, 0.96, 0.44), bzBezelEm), smoothstep(0.42, 0.90, bzRim));
-        totalEmissiveRadiance *= bzFootRimFade * (0.35 + 0.65 * bzEdgeGate) * (1.0 + 0.50 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
+        float bzEdgeGate = smoothstep(0.34, 0.80, bzRim);
+        vec3 bzRimTint = mix(vec3(0.94, 0.80, 0.54), mix(vec3(1.30, 1.02, 0.56), vec3(1.48, 1.02, 0.44), bzBezelEm), smoothstep(0.40, 0.88, bzRim));
+        totalEmissiveRadiance *= bzFootRimFade * (0.35 + 0.65 * bzEdgeGate) * (1.0 + 0.56 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.26 + 1.08 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.55);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v13';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v14';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
