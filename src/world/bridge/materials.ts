@@ -1010,11 +1010,12 @@ float bDeckNoise(vec2 p) {
           float topBurnish = smoothstep(0.45, 0.85, ln.y) * (0.45 + 0.55 * dimple);
           float capArris = (1.0 - smoothstep(0.0, 0.014, abs(lp.y - 0.391))) * smoothstep(0.35, 0.90, abs(ln.z)) * (0.55 + 0.45 * dimple);
           bSpineArris = clamp((1.0 - smoothstep(0.0, 0.018, abs(lp.y - 0.431))) * smoothstep(0.20, 0.90, abs(ln.z) + ln.y * 0.6) * (0.65 + 0.35 * dimple) + capArris * 0.62, 0.0, 1.0);
-          bBladeCreviceAO = clamp(flangeGroove * 0.68 + lowerLipGroove * 0.56 + rivRing * 0.84 + clamp(strapEdge, 0.0, 1.0) * 0.52, 0.0, 0.90);
-          vec3 sootTone = vec3(0.24, 0.19, 0.14);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, clamp(collarMask * 0.80 + webChannel * 0.36 + rivHalo * 0.58, 0.0, 0.92));
-          diffuseColor.rgb *= (0.64 + 0.34 * dimple) * (0.82 + 0.22 * patina) * (1.0 - underCrease) * (1.0 - flangeGroove * 0.74) * (1.0 - lowerLipGroove * 0.62) * (1.0 - clamp(strapEdge, 0.0, 1.0) * 0.62) * (1.0 - rivRing * 0.88);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.38 + vec3(0.085, 0.056, 0.022), clamp(topBurnish * 0.26 * (1.0 - collarMask * 0.72) + bSpineRivetHi * 0.92 + bSpineArris * 0.44, 0.0, 1.0));
+          bBladeCreviceAO = clamp(flangeGroove * 0.74 + lowerLipGroove * 0.62 + rivRing * 0.86 + clamp(strapEdge, 0.0, 1.0) * 0.56 + webChannel * 0.28, 0.0, 0.92);
+          vec3 sootTone = vec3(0.18, 0.14, 0.10);
+          diffuseColor.rgb *= vec3(0.62, 0.54, 0.44);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * sootTone, clamp(collarMask * 0.82 + webChannel * 0.44 + rivHalo * 0.62, 0.0, 0.94));
+          diffuseColor.rgb *= (0.60 + 0.36 * dimple) * (0.80 + 0.22 * patina) * (1.0 - underCrease) * (1.0 - flangeGroove * 0.78) * (1.0 - lowerLipGroove * 0.66) * (1.0 - clamp(strapEdge, 0.0, 1.0) * 0.64) * (1.0 - rivRing * 0.90);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.28 + vec3(0.052, 0.034, 0.012), clamp(topBurnish * 0.24 * (1.0 - collarMask * 0.72) + bSpineRivetHi * 0.44 + bSpineArris * 0.46, 0.0, 1.0));
         } else {
           // Sculpted hammered antique-gold sun-hub half-disc boss under the spine bar (matching S06 dome depth, rim crease & firelit gleam)
           float vTex = 1.0 - vMapUv.y;
@@ -1076,7 +1077,7 @@ float bDeckNoise(vec2 p) {
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         if (bSpineArris > 0.01 || bSpineRivetHi > 0.01) {
-          totalEmissiveRadiance += vec3(0.095, 0.060, 0.018) * clamp(bSpineArris * 0.52 + bSpineRivetHi * 0.92, 0.0, 1.0);
+          totalEmissiveRadiance += vec3(0.062, 0.038, 0.012) * clamp(bSpineArris * 0.48 + bSpineRivetHi * 0.38, 0.0, 1.0);
         }
         if (bHubGleam > 0.01) {
           totalEmissiveRadiance += vec3(0.16, 0.115, 0.032) * bHubGleam;
@@ -1129,7 +1130,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v10_warm_smoked_bevel';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v11_oil_rubbed_crossbar';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
