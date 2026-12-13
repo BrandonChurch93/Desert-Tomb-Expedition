@@ -200,7 +200,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 85: raise flat contrast (0.90 -> 1.18) and harmonize aged mineral lapis zigzag with left_2 for sculpted hammered antique gold relief in Bay 5 shadow
   // quality3 trial 102: harmonize far-bay King 6 (left_5) warm copper-amber cast with Bay 2 left_2 satin antique yellow-gold (T97) while preserving aged mineral lapis zigzag in Bay 5 shadow
   // quality3 trial 113: harmonize left_5 (Bay 5 King 6) aged mineral lapis zigzag enamel with Bay 2 left_2 (T111) while keeping its calibrated Bay 5 antique gold relief
-  left_5: { exposure: 0.92, enamelSaturation: 1.54, enamelGain: 1.16, enamelRoughnessCap: 0.40, contrast: 1.20, blueLift: 1, blueTint: [1.05, 1.42, 2.38], saturation: 1.15, metalTint: [1.02, 0.98, 0.89] },
+  // quality3 trial 127: refine left_5 (Bay 5 King 6) satin antique yellow-gold metalTint & subtle shoulderRim (0.45) to complete far-bay shoulder separation against the blue Bay 5 mural
+  left_5: { exposure: 0.92, enamelSaturation: 1.54, enamelGain: 1.16, enamelRoughnessCap: 0.40, contrast: 1.20, blueLift: 1, blueTint: [1.05, 1.42, 2.38], saturation: 1.15, metalTint: [1.00, 0.99, 0.92], shoulderRim: 0.45 },
   // quality3 trial 63: far-bay King 7 (right_5, unlit bay 5) sits in deep shadow behind bay-4's lit pillar;
   // lift its indirect dark-gold reflection (zero emissive, zero new lights) so scorpion crown, crossed daggers, and scale robe read cleanly in shadow.
   // quality3 trial 82: refine right_5's low-contrast copper-orange tone (contrast 0.88) into sculpted antique yellow-gold harmonizing with Bay 1 King 7
