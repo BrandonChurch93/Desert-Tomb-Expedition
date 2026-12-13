@@ -656,13 +656,19 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
       const k = (0.58 + 0.30 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
       const slubLift = (slubYarn * 19.0 + crossSlub * 13.0) * creaseSlubBoost * shade;
       const dustLift = Math.max(0, dust - 0.40) * 26.0 + slubLift;
-      // Trial 112: harmonize rolled cuff hem with Trial 109's warm desert khaki-linen sleeve,
-      // adding warm Saharan sand-dust wear along the rolled lip and warmer umber tone in hem/stitch valleys
+      // Trial 112 + 141 (Re-Judge 203 Gap #2): harmonize rolled cuff hem with warm desert khaki-linen sleeve,
+      // adding warm Saharan sand-dust wear and fine sun-bleached flax/linen weave highlights along the rolled ridge
       const lipSandDust = edgeWear * (0.45 + 0.55 * dust) * 18.0;
+      const bleachedWeave =
+        Math.max(hemRidge, edgeWear) *
+        (Math.max(0, weaveMicro - 0.44) * 1.75 + slubYarn * 0.48) *
+        (1 - 0.85 * innerLipDark) *
+        (1 - 0.70 * hemSeamGroove) *
+        20.0;
       const valleyWarm = Math.min(1, hemSeamGroove * 0.65 + innerLipDark * 0.55 + stitchGroove * 0.50);
-      const rBase = 172 * k + dustLift * 1.06 + lipSandDust * 1.05;
-      const gBase = 158 * k * (1 - 0.06 * valleyWarm) + dustLift * 0.94 + lipSandDust * 0.92;
-      const bBase = 136 * k * (1 - 0.14 * valleyWarm) + dustLift * 0.78 + lipSandDust * 0.72;
+      const rBase = 172 * k + dustLift * 1.06 + lipSandDust * 1.05 + bleachedWeave * 1.06;
+      const gBase = 158 * k * (1 - 0.06 * valleyWarm) + dustLift * 0.94 + lipSandDust * 0.92 + bleachedWeave * 1.02;
+      const bBase = 136 * k * (1 - 0.14 * valleyWarm) + dustLift * 0.78 + lipSandDust * 0.72 + bleachedWeave * 0.94;
 
       // Crisp pale-ecru linen double top-stitch catching bright daylight along the khaki cuff hem
       const stMix = Math.min(1, stitchThread * 0.84);

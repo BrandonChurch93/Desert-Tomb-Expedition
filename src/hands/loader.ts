@@ -1137,31 +1137,33 @@ function applyWristCuffOcclusion(
         g *= 1.0 - 0.33 * gAO;
         b *= 1.0 - 0.38 * gAO;
       }
-      // Subtle sun-dusted highlight on the rolled hem crown (z ~ 0.033..0.041 m), plus warm torch-rim
-      // bounce on the left sleeve's forward-facing cuff lip (Q3 Trial 96 + 130)
-      const hemCrown = Math.exp(-Math.pow((z - 0.0365) / 0.0042, 2)) * (1.0 - s * 0.85);
+      // Subtle sun-dusted & bleached-linen weave highlight on the rolled hem crown (z ~ 0.033..0.044 m),
+      // plus warm torch-rim bounce on the left sleeve's forward-facing cuff lip (Q3 Trial 96 + 130 + 141)
+      const hemCrown = Math.exp(-Math.pow((z - 0.037) / 0.0050, 2)) * (1.0 - s * 0.85);
       if (hemCrown > 0.01) {
         const fireRim = side === 'left' && nrm ? Math.max(0, nrm.getX(i) * fdx + nrm.getY(i) * fdy + nrm.getZ(i) * fdz) : 0;
         const upDust = nrm ? Math.max(0, nrm.getY(i)) : 0.35;
-        r *= 1.0 + (0.11 + 0.05 * upDust) * hemCrown + 0.14 * hemCrown * fireRim;
-        g *= 1.0 + (0.10 + 0.05 * upDust) * hemCrown + 0.07 * hemCrown * fireRim;
-        b *= 1.0 + (0.07 + 0.04 * upDust) * hemCrown - 0.04 * hemCrown * fireRim;
+        const sunBleach = nrm ? Math.max(0, Math.min(1, (nrm.getY(i) - 0.22) / 0.62)) : 0;
+        r *= 1.0 + (0.12 + 0.08 * upDust + 0.12 * sunBleach) * hemCrown + 0.14 * hemCrown * fireRim;
+        g *= 1.0 + (0.11 + 0.08 * upDust + 0.12 * sunBleach) * hemCrown + 0.07 * hemCrown * fireRim;
+        b *= 1.0 + (0.08 + 0.07 * upDust + 0.13 * sunBleach) * hemCrown - 0.04 * hemCrown * fireRim;
       }
       if (ringMeanR) {
         const bin = Math.min(RING_BINS - 1, Math.max(0, Math.floor(((z - sleeveZMin) / sleeveZSpan) * RING_BINS)));
         const deltaR = Math.hypot(pos.getX(i) - sleeveCx, pos.getY(i) - sleeveCy) - ringMeanR[bin];
         const valley = Math.max(0, Math.min(1, -deltaR / 0.0065)) * (1.0 - s * 0.80);
-        r *= 1.0 - 0.22 * valley;
-        g *= 1.0 - 0.26 * valley;
-        b *= 1.0 - 0.30 * valley;
+        r *= 1.0 - 0.24 * valley;
+        g *= 1.0 - 0.28 * valley;
+        b *= 1.0 - 0.32 * valley;
       }
     } else {
-      // Q3 Trial 88 + 130: overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m),
-      // geometric cloth-fold valley occlusion, sun-bleached desert-dust forearm crests, & underside sleeve weight
+      // Q3 Trial 88 + 130 + 141: overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m),
+      // geometric cloth-fold valley occlusion, sun-bleached linen upper-ridge crests, & underside sleeve weight
       const t = Math.max(0, Math.min(1, (0.096 - z) / 0.016));
       const s = t * t * (3 - 2 * t);
       const nyS = nrm ? nrm.getY(i) : 0;
       const topSunDust = Math.max(0, Math.min(1, (nyS - 0.12) / 0.72));
+      const upperBleach = Math.max(0, Math.min(1, (nyS - 0.32) / 0.56)) * Math.max(0, Math.min(1, (0.20 - z) / 0.11));
       const underWeight = Math.max(0, Math.min(1, (-nyS - 0.08) / 0.68));
       r = (1.0 - 0.38 * s) * (1.0 - 0.14 * underWeight);
       g = (1.0 - 0.42 * s) * (1.0 - 0.16 * underWeight);
@@ -1172,14 +1174,14 @@ function applyWristCuffOcclusion(
         const foldValley = Math.max(0, Math.min(1, -deltaR / 0.0092));
         const foldRidge = Math.max(0, Math.min(1, deltaR / 0.0105)) * (1.0 - s * 0.70);
         // Deepen warm umber shadow inside sculpted cloth fold valleys
-        r *= 1.0 - 0.34 * foldValley;
-        g *= 1.0 - 0.39 * foldValley;
-        b *= 1.0 - 0.44 * foldValley;
-        // Sun-faded desert khaki dust on raised upward-facing cloth fold ridges
-        const dustGain = foldRidge * (0.72 + 0.58 * topSunDust);
-        r *= 1.0 + 0.12 * dustGain;
-        g *= 1.0 + 0.11 * dustGain;
-        b *= 1.0 + 0.08 * dustGain;
+        r *= 1.0 - 0.37 * foldValley;
+        g *= 1.0 - 0.42 * foldValley;
+        b *= 1.0 - 0.47 * foldValley;
+        // Sun-bleached khaki-linen highlight on raised upward-facing forearm & cuff fold ridges
+        const dustGain = foldRidge * (0.72 + 0.62 * topSunDust) + upperBleach * (0.24 + 0.56 * foldRidge) * (1.0 - s * 0.72);
+        r *= 1.0 + 0.14 * dustGain;
+        g *= 1.0 + 0.13 * dustGain;
+        b *= 1.0 + 0.11 * dustGain;
       }
     }
     colors[i * 3] = r;
