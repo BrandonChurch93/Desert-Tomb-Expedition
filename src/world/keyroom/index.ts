@@ -705,19 +705,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           gTint *= 1.0 - 0.05 * leftNear;
                           bTint *= 1.0 - 0.20 * leftNear;
                         }
-                        // Per-course & per-block stone-to-stone value variation across the entry-flanking ashlar and return walls
+                        // Per-course & per-block stone-to-stone value variation across the entry-flanking ashlar and shadowed right-hand (-x) return wall (Re-Judge 194 Gap #3)
+                        const isShadowReturn = vx < -0.55 ? 1.0 : 0.0;
                         const courseIdx = Math.floor((vy - floorY) / 0.60);
                         const alongCoord = vz > -66.25 ? vx : vz;
-                        const blockIdx = Math.floor((alongCoord + (courseIdx & 1) * 0.375) / 0.75);
-                        const blockWave = Math.sin(blockIdx * 2.71 + courseIdx * 4.19);
-                        const toneShift = 0.13 * blockWave * (0.60 + 0.40 * zNearEntry);
+                        const blockPhase = (alongCoord + (courseIdx & 1) * 0.375) / 0.75;
+                        const blockIdx = Math.floor(blockPhase);
+                        const blockWave = Math.sin(blockIdx * 2.71 + courseIdx * 4.19) * 0.68 + Math.cos(blockIdx * 5.13 - courseIdx * 2.37) * 0.32;
+                        const toneAmp = 0.14 + 0.09 * isShadowReturn;
+                        const toneShift = toneAmp * blockWave * (0.62 + 0.38 * zNearEntry);
                         shade *= 1.0 + toneShift;
-                        rTint *= 1.0 + 0.048 * Math.cos(blockIdx * 1.93 - courseIdx * 3.11) * zNearEntry;
-                        bTint *= 1.0 - 0.062 * Math.sin(blockIdx * 3.37 + courseIdx * 2.07) * zNearEntry;
-                        // Deeper mortar-course crevice shading near horizontal bed joints
+                        rTint *= 1.0 + (0.052 + 0.032 * isShadowReturn) * Math.cos(blockIdx * 1.93 - courseIdx * 3.11) * zNearEntry;
+                        bTint *= 1.0 - (0.068 + 0.036 * isShadowReturn) * Math.sin(blockIdx * 3.37 + courseIdx * 2.07) * zNearEntry;
+                        // Deeper horizontal bed-joint and staggered vertical head-joint mortar crevice occlusion
                         const courseFrac = (((vy - floorY) / 0.60) % 1 + 1) % 1;
                         const bedJoint = Math.exp(-Math.pow(Math.min(courseFrac, 1 - courseFrac) / 0.14, 2));
-                        shade *= 1.0 - 0.18 * bedJoint * zNearEntry;
+                        const headFrac = ((blockPhase % 1) + 1) % 1;
+                        const headJoint = Math.exp(-Math.pow(Math.min(headFrac, 1 - headFrac) / 0.12, 2));
+                        const mortarDepth = Math.min(1, bedJoint * (0.19 + 0.10 * isShadowReturn) + headJoint * (0.11 + 0.11 * isShadowReturn));
+                        shade *= 1.0 - mortarDepth * zNearEntry;
                         // Tight contact occlusion where the entry doorway stone surround meets the flanking ashlar wall
                         if (vz > -66.30) {
                           const jambDist = Math.abs(Math.abs(vx - KEYROOM_DOORS.entry.x) - 0.88);
