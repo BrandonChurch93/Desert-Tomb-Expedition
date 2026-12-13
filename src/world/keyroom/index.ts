@@ -245,22 +245,23 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const patinaWave = 0.5 + 0.5 * Math.sin(ang * 5.0 + radial * 7.5) * Math.cos(ang * 3.0 - radial * 4.2);
           const toothBand = Math.max(0, Math.min(1, (radial - 0.64) / 0.36));
           const rimBand = Math.max(0, Math.min(1, (radial - 0.48) / 0.24)) * (1 - toothBand * 0.48);
-          const axleGrease = Math.max(0, 1 - radial / 0.18);
-          const hubRing = Math.max(0, 1 - Math.abs(radial - 0.24) / 0.12) * 0.72;
+          const axleGrease = Math.max(0, 1 - radial / 0.20);
+          const hubRing = Math.max(0, 1 - Math.abs(radial - 0.25) / 0.10) * 0.82;
           const topBand = Math.max(0, Math.min(1, (yNorm - 0.12) / 0.88));
           const rimFacing = Math.max(
             0,
-            Math.min(1, Math.max(0, nx) * 0.78 + Math.max(0, ny) * 0.52 + Math.abs(nz) * 0.32),
+            Math.min(1, Math.max(0, nx) * 0.80 + Math.max(0, ny) * 0.50 + Math.abs(nz) * 0.30),
           );
-          // Powdery pale celadon settles lightly in recessed spokes; outer ring, teeth & hub flange burnish to warm antique bronze; center bore holds dark oily grease
-          const toothTip = Math.max(0, Math.min(1, (radial - 0.78) / 0.22));
-          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.42) / 0.20) * 0.16;
-          const verdMask = (1 - toothBand * 0.88) * (1 - axleGrease * 0.85) * (0.22 + 0.78 * patinaWave) * (0.28 + 0.52 * rimBand + 0.20 * (1 - radial));
-          const bronzeLift = Math.min(2.45, (toothBand * 1.72 + toothTip * 0.82 + rimBand * 0.68 + hubRing * 1.15 + topBand * 0.42) * (0.48 + 0.52 * rimFacing));
-          const baseShade = (0.62 + 0.72 * rimFacing + 0.28 * topBand) * (1 - webRecess) * (1 - axleGrease * 0.62);
-          colors[i * 3] = baseShade * (1.16 - verdMask * 0.14) + bronzeLift * 1.28;
-          colors[i * 3 + 1] = baseShade * (0.86 + verdMask * 0.14) + bronzeLift * 0.88;
-          colors[i * 3 + 2] = baseShade * (0.46 + verdMask * 0.26) + bronzeLift * 0.36;
+          // Powdery cool verdigris settles in recessed spokes; dark oily grime pools in axle bore & tooth-root valleys; outer teeth crests & hub ring burnish to warm antique bronze (S07)
+          const toothTip = Math.max(0, Math.min(1, (radial - 0.80) / 0.20));
+          const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.34;
+          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.20) * 0.28;
+          const verdMask = (1 - toothTip * 0.92) * (1 - axleGrease * 0.88) * (0.28 + 0.72 * patinaWave) * (0.34 + 0.48 * (1 - toothBand) + 0.18 * rimBand);
+          const bronzeLift = Math.min(2.35, (toothTip * 1.65 + toothBand * 0.78 + rimBand * 0.48 + hubRing * 1.25 + topBand * 0.38) * (0.42 + 0.58 * rimFacing));
+          const baseShade = (0.56 + 0.74 * rimFacing + 0.24 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.76);
+          colors[i * 3] = baseShade * (1.10 - verdMask * 0.34) + bronzeLift * 1.32;
+          colors[i * 3 + 1] = baseShade * (0.88 + verdMask * 0.20) + bronzeLift * 0.86;
+          colors[i * 3 + 2] = baseShade * (0.48 + verdMask * 0.34) + bronzeLift * 0.32;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
