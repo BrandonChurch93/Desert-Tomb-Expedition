@@ -891,10 +891,10 @@ float bDeckNoise(vec2 p) {
           // Corbelled bracket & overhang underside AO + wall-seat crease
           float undersideAO = (1.0 - smoothstep(-0.75, -0.10, wn.y)) * 0.56 + (1.0 - smoothstep(-3.78, -3.56, wp.y)) * wallRun * 0.42;
           float wallContact = wallRun * (1.0 - smoothstep(-2.82, -2.66, wp.x)) * 0.46;
-          float shade = blockTone * (0.82 + 0.24 * grain) * (1.0 - clamp(seam, 0.0, 1.0) * 0.76) * (1.0 - innerTrough * 0.72) * (1.0 - basinChar * 0.62) * (1.0 - jointDrip * 0.46) * (1.0 - clamp(undersideAO + wallContact, 0.0, 0.80));
-          // Chiseled warm sandstone arris wear on the outer top lip facing the chasm fire bowls
+          float shade = blockTone * (0.80 + 0.24 * grain) * (1.0 - clamp(seam, 0.0, 1.0) * 0.86) * (1.0 - innerTrough * 0.84) * (1.0 - basinChar * 0.68) * (1.0 - jointDrip * 0.56) * (1.0 - clamp(undersideAO + wallContact, 0.0, 0.84));
+          // Chiseled aged limestone arris wear on the outer top lip facing the chasm fire bowls
           float outerLip = wallRun * smoothstep(-2.56, -2.50, wp.x) * smoothstep(-3.52, -3.43, wp.y) * (0.50 + 0.50 * chipNoise);
-          diffuseColor.rgb = diffuseColor.rgb * shade + vec3(0.072, 0.050, 0.026) * outerLip * (1.0 - clamp(seam, 0.0, 1.0));
+          diffuseColor.rgb = diffuseColor.rgb * vec3(0.72, 0.64, 0.56) * shade + vec3(0.044, 0.030, 0.016) * outerLip * (1.0 - clamp(seam, 0.0, 1.0));
         }
         `,
       )
@@ -920,24 +920,24 @@ float bDeckNoise(vec2 p) {
           float blockFracE = fract(mix(wpE.x / 0.72, wpE.z / 0.86, wallRunE));
           float seamE = (1.0 - smoothstep(0.0, 0.072, blockFracE)) + smoothstep(0.928, 1.0, blockFracE);
           float grainE = 0.76 + 0.24 * sin(wpE.z * 13.1 + wpE.x * 11.7 - wpE.y * 17.3);
-          // Distance falloff from near oil basin (-2.3, -55.2) and far left fire bowl (-2.1, -64.1)
+          // Tighter distance falloff from near oil basin (-2.3, -55.2) and far left fire bowl (-2.1, -64.1) so mid-chasm gutter blends into aged wall stone
           float dNear = length(vec2(wpE.x - (-2.3), wpE.z - (-55.2)));
-          float nearFire = exp(-dNear * 0.30);
+          float nearFire = exp(-dNear * 0.48);
           float dFar = length(vec2(wpE.x - (-2.1), wpE.z - (-64.1)));
-          float farFire = exp(-dFar * 0.40);
-          float fireProx = clamp(nearFire + farFire * 0.68, 0.0, 1.20);
-          // Chiseled upper lip & chasm-facing bevel catch warm golden-amber firelight; recessed mortar seams stay dark
+          float farFire = exp(-dFar * 0.52);
+          float fireProx = clamp(nearFire + farFire * 0.62, 0.0, 1.10);
+          // Chiseled upper lip & chasm-facing bevel catch restrained warm firelight; recessed mortar seams stay dark
           float upLip = smoothstep(-0.15, 0.75, wnE.y) * smoothstep(-3.65, -3.45, wpE.y);
           float sideBevel = smoothstep(0.20, 0.85, wnE.x) * smoothstep(-3.72, -3.46, wpE.y);
           float oilTrough = wallRunE * (1.0 - smoothstep(-2.60, -2.54, wpE.x)) * smoothstep(-3.60, -3.48, wpE.y);
-          vec3 lipFire = vec3(0.18, 0.092, 0.024) * (upLip * 0.90 + sideBevel * 0.58) * (1.0 - clamp(seamE, 0.0, 1.0) * 0.92) * grainE;
-          vec3 oilGlint = vec3(0.26, 0.115, 0.020) * oilTrough * (0.45 + 0.55 * upLip) * clamp(nearFire * 1.15 + farFire * 0.45, 0.0, 1.2);
+          vec3 lipFire = vec3(0.095, 0.048, 0.014) * (upLip * 0.86 + sideBevel * 0.52) * (1.0 - clamp(seamE, 0.0, 1.0) * 0.94) * grainE;
+          vec3 oilGlint = vec3(0.130, 0.056, 0.010) * oilTrough * (0.45 + 0.55 * upLip) * clamp(nearFire * 1.10 + farFire * 0.40, 0.0, 1.1);
           totalEmissiveRadiance += (lipFire * fireProx + oilGlint);
         }
         `,
       );
   };
-  oilGutterStone.customProgramCacheKey = () => 'bridge_oil_gutter_chiseled_v4';
+  oilGutterStone.customProgramCacheKey = () => 'bridge_oil_gutter_chiseled_v5_soot_aged_channel';
 
   // Luminous antiqued hammered-bronze pendulum blades (warm mid-bronze body, gleaming gold-bronze rays, honed steel bevel)
   const bladeBronze = new THREE.MeshStandardMaterial({
