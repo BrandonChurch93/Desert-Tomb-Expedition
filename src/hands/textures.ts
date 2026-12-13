@@ -790,8 +790,6 @@ export class HandsMaterialLibrary {
   readonly forgedIron: THREE.MeshStandardMaterial;
   readonly agedIron: THREE.MeshStandardMaterial;
   readonly holderRivetIron: THREE.MeshStandardMaterial;
-  readonly standingHolderIron: THREE.MeshStandardMaterial;
-  readonly standingHolderRivetIron: THREE.MeshStandardMaterial;
   readonly wornSteel: THREE.MeshStandardMaterial;
   readonly agedBrass: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
@@ -913,37 +911,6 @@ export class HandsMaterialLibrary {
       metalness: 0.40,
       envMapIntensity: 0.85,
     }));
-
-    const applyStandingHolderKnee = (mat: THREE.MeshStandardMaterial, key: string): THREE.MeshStandardMaterial => {
-      mat.onBeforeCompile = (shader) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          '#include <opaque_fragment>',
-          `{
-            float mCh = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
-            if (mCh > 0.16) {
-              float excess = mCh - 0.16;
-              float kneed = 0.16 + excess / (1.0 + excess / 0.44);
-              outgoingLight *= (kneed / mCh);
-            }
-          }
-          #include <opaque_fragment>`,
-        );
-      };
-      mat.customProgramCacheKey = () => key;
-      return mat;
-    };
-
-    this.standingHolderIron = regMat(applyStandingHolderKnee(
-      this.agedIron.clone(),
-      'hands-standing-holder-iron-knee-v1',
-    ));
-    this.standingHolderIron.name = 'hands_standing_holder_iron';
-
-    this.standingHolderRivetIron = regMat(applyStandingHolderKnee(
-      this.holderRivetIron.clone(),
-      'hands-standing-holder-rivet-knee-v1',
-    ));
-    this.standingHolderRivetIron.name = 'hands_standing_holder_rivet_iron';
 
     this.wornSteel = regMat(new THREE.MeshStandardMaterial({
       name: 'hands_worn_steel',
