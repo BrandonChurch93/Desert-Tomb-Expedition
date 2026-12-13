@@ -349,14 +349,20 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((throatFacing - 0.02) / 0.34) *
       (0.50 + 0.50 * smoothstep01((Math.abs(nx) - 0.12) / 0.34)) *
       throatScratch;
+    // Outer gooseneck fulcrum arch crest & lateral bevel edge scrape (DS P1, Trial 99 + 144)
+    const archScrape =
+      0.66 +
+      0.22 * Math.sin(z * 420.0 - y * 240.0) +
+      0.12 * Math.cos(x * 760.0 + z * 310.0);
     const hookOuterCrest =
-      smoothstep01((y - 0.214) / 0.016) *
-      smoothstep01((ny - 0.28) / 0.36) *
-      (0.72 + 0.28 * scrapeNoise);
+      smoothstep01((y - 0.210) / 0.016) *
+      smoothstep01((Math.max(ny, ny * 0.72 + nz * 0.55) - 0.24) / 0.38) *
+      (0.72 + 0.28 * scrapeNoise) *
+      (0.88 + 0.34 * smoothstep01((Math.abs(nx) - 0.16) / 0.34) * archScrape);
     const innerScale = (1.0 - 0.44 * hookInnerArch * (1.0 - 0.72 * throatRimGraze)) * peenShade;
-    cr = (cr + (steelWear + hookOuterCrest * 0.58) * 0.60) * innerScale + throatRimGraze * 0.48;
-    cg = (cg + (steelWear + hookOuterCrest * 0.58) * 1.18) * innerScale + throatRimGraze * 0.90;
-    cb = (cb + (steelWear + hookOuterCrest * 0.58) * 2.62) * innerScale + throatRimGraze * 1.94;
+    cr = (cr + (steelWear + hookOuterCrest * 0.74) * 0.60) * innerScale + throatRimGraze * 0.48;
+    cg = (cg + (steelWear + hookOuterCrest * 0.74) * 1.18) * innerScale + throatRimGraze * 0.90;
+    cb = (cb + (steelWear + hookOuterCrest * 0.74) * 2.62) * innerScale + throatRimGraze * 1.94;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
     //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114 + 136)
