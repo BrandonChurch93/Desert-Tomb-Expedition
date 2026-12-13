@@ -301,7 +301,7 @@ export function applyEscapeHeroAsset(
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v5';
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v6';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -379,6 +379,19 @@ if (fbBlueFace > 0.01) {
   float fbCoreCrack = max(1.0 - smoothstep(0.003, 0.011, fbCrackA), 1.0 - smoothstep(0.003, 0.010, fbCrackB)) * fbBlueFace;
   diffuseColor.rgb = mix(diffuseColor.rgb, fbCrackDark, fbCoreCrack * 0.75);
   fbStarMask *= (1.0 - fbExposedStone);
+}
+// Broken limestone side & underside faces: subtle horizontal sedimentary strata, recessed fracture seams, and warm dust grain
+float fbSideFace = 1.0 - fbBlueFace;
+if (fbSideFace > 0.01) {
+  float fbWarp = sin(vFbLocalPos.x * 7.5 + vFbLocalPos.z * 6.2) * 0.35 + cos(vFbLocalPos.x * 16.0 - vFbLocalPos.z * 14.0) * 0.14;
+  float fbStrata = 0.5 + 0.5 * sin(vFbLocalPos.y * 24.0 + fbWarp * 3.8);
+  float fbFineBed = 0.5 + 0.5 * sin(vFbLocalPos.y * 56.0 - fbWarp * 5.2);
+  float fbSideCrack = 1.0 - smoothstep(0.012, 0.042, abs(vFbLocalPos.x * 0.62 - vFbLocalPos.y * 0.78 + fbWarp * 0.24 - 0.08));
+  float fbSideTone = 0.88 + 0.16 * fbStrata + 0.06 * fbFineBed;
+  vec3 fbSideCol = diffuseColor.rgb * fbSideTone;
+  fbSideCol = mix(fbSideCol, vec3(0.24, 0.15, 0.08), (1.0 - fbStrata) * 0.22);
+  fbSideCol = mix(fbSideCol, vec3(0.14, 0.09, 0.05), fbSideCrack * 0.52);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace * 0.85);
 }`,
       )
       .replace(
