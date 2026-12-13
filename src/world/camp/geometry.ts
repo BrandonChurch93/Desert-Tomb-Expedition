@@ -242,12 +242,23 @@ export function buildDesertSandGeometry(
     const lz = pos.getZ(i);
     const wx = cx + lx * cosY + lz * sinY;
     const wz = cz - lx * sinY + lz * cosY;
-    pos.setY(i, evalSandHeightOffset(wx, wz));
+    // Softly feather the canyon-mouth sand threshold (lz approaching -27.5 at [4.589, -1.2, 28.553])
+    // so Camp's sand plane meets Tomb Front's bent canyon floor without a straight height or brightness step
+    const mouthZ = smoothstep(-24.2, -27.5, lz);
+    const mouthX = 1 - smoothstep(1.3, 3.8, Math.abs(lx));
+    const mouthBlend = mouthZ * mouthX;
+    const yOff = evalSandHeightOffset(wx, wz) - mouthBlend * 0.004;
+    pos.setY(i, yOff);
 
     const [sr, sg, sb] = evalCliffFootShade(wx, wz);
-    sandCols[i * 3] = sr;
-    sandCols[i * 3 + 1] = sg;
-    sandCols[i * 3 + 2] = sb;
+    // Warm-ochre threshold match at [4.589, 28.553] (aligns with Tomb Front bentFloor z_local = 4.40)
+    const wallEdge = smoothstep(0.6, 1.5, Math.abs(lx));
+    const targetR = 0.60 - wallEdge * 0.16;
+    const targetG = 0.44 - wallEdge * 0.14;
+    const targetB = 0.27 - wallEdge * 0.10;
+    sandCols[i * 3] = sr + (targetR - sr) * mouthBlend * 0.68;
+    sandCols[i * 3 + 1] = sg + (targetG - sg) * mouthBlend * 0.68;
+    sandCols[i * 3 + 2] = sb + (targetB - sb) * mouthBlend * 0.68;
   }
   plane.setAttribute('color', new THREE.BufferAttribute(sandCols, 3));
   plane.computeVertexNormals();
@@ -388,6 +399,50 @@ export function buildDesertSandGeometry(
   apronPlane.setAttribute('color', new THREE.BufferAttribute(apCol, 3));
   apronPlane.computeVertexNormals();
 
+  // Organic wind-blown sand-drift feather strip on Camp's side of the canyon-mouth threshold
+  // (breaks up the straight geometric boundary line at [4.589, -1.2, 28.553] with curved aeolian sand ripples)
+  const mouthDriftW = 3.6;
+  const mouthDriftL = 2.6;
+  const mouthDriftPlane = new THREE.PlaneGeometry(mouthDriftW, mouthDriftL, 14, 10);
+  mouthDriftPlane.rotateX(-Math.PI / 2);
+  const mdPos = mouthDriftPlane.attributes.position as THREE.BufferAttribute;
+  const mdUv = mouthDriftPlane.attributes.uv as THREE.BufferAttribute;
+  const mdCol = new Float32Array(mdPos.count * 3);
+  for (let i = 0; i < mdPos.count; i++) {
+    const mx = mdPos.getX(i);
+    const mz = mdPos.getZ(i); // -1.3 (mouth boundary) to +1.3 (camp side)
+    const uM = (mx + mouthDriftW * 0.5) / mouthDriftW;
+    const vM = (mz + mouthDriftL * 0.5) / mouthDriftL;
+    // Curve the front lip organically in local Z (strictly >= -27.5 on Camp's side)
+    const frontCurve = (0.34 + 0.24 * Math.sin(mx * 2.1 + 0.6) + 0.14 * Math.cos(mx * 4.3)) * (1 - vM);
+    const lzLocal = -sz * 0.5 + (mz + mouthDriftL * 0.5) + frontCurve;
+    const wx = cx + mx * cosY + lzLocal * sinY;
+    const wz = cz - mx * sinY + lzLocal * cosY;
+    const baseY = evalSandHeightOffset(wx, wz);
+    const edgeM =
+      smoothstep(0.0, 0.22, uM) *
+      smoothstep(1.0, 0.78, uM) *
+      smoothstep(0.0, 0.30, vM) *
+      smoothstep(1.0, 0.72, vM);
+    const ripM = Math.sin(lzLocal * 7.2 + mx * 0.8 + phaseA) * 0.010;
+    const yM = baseY - 0.005 + edgeM * (0.014 + ripM);
+    mdPos.setXYZ(i, wx, yM, wz);
+    const dlx = (wx - cx) * cosY - (wz - cz) * sinY;
+    const dlz = (wx - cx) * sinY + (wz - cz) * cosY;
+    mdUv.setXY(i, dlx / sx + 0.5, 0.5 - dlz / sz);
+    const [fr, fg, fb] = evalCliffFootShade(wx, wz);
+    const wallEdge = smoothstep(0.7, 1.6, Math.abs(mx));
+    const blendToMouth = 1 - smoothstep(0.0, 0.65, vM);
+    const tr = 0.58 - wallEdge * 0.14;
+    const tg = 0.42 - wallEdge * 0.12;
+    const tb = 0.26 - wallEdge * 0.09;
+    mdCol[i * 3] = fr + (tr - fr) * blendToMouth * 0.55;
+    mdCol[i * 3 + 1] = fg + (tg - fg) * blendToMouth * 0.55;
+    mdCol[i * 3 + 2] = fb + (tb - fb) * blendToMouth * 0.55;
+  }
+  mouthDriftPlane.setAttribute('color', new THREE.BufferAttribute(mdCol, 3));
+  mouthDriftPlane.computeVertexNormals();
+
   const sandParts: GeometryPart[] = [
     {
       geometry: plane,
@@ -396,10 +451,14 @@ export function buildDesertSandGeometry(
     // Solid slab skirt underneath so the ground has thickness matching layout.json (0.3 m)
     {
       geometry: new THREE.BoxGeometry(sx, sy, sz),
-      matrix: makeTransform(cx, cy - 0.01, cz, 0, rotY, 0),
+      matrix: makeTransform(cx, cy - 0.03, cz, 0, rotY, 0),
     },
     {
       geometry: apronPlane,
+      matrix: makeTransform(0, CAMP_BOUNDS.floorLevel, 0),
+    },
+    {
+      geometry: mouthDriftPlane,
       matrix: makeTransform(0, CAMP_BOUNDS.floorLevel, 0),
     },
     {
@@ -1170,17 +1229,24 @@ export function buildCanyonCliffsGeometry(
       const recessDark = Math.min(0.88, crevice * 0.58 + (1 - buttress) * 0.30 + cheekCrevice * cheekMask * 0.46);
       const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.22) + cheekStrataVal * cheekMask * 0.16;
       const gorgeShade = (isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0) * footShadow;
+      // Shade the canyon-mouth inner cheek faces (cliff_bent_left +X & cliff_bent_right -X) smoothly
+      // into warm terracotta-brown canyon-throat shadow so they meet Tomb Front's slot canyon walls
+      // without a bright-orange vertical cut on either jamb.
+      const throatDepth = cheekMask > 0 ? smoothstep(sz * 0.48, -sz * 0.35, z) : 0;
+      const cheekShade = 1.0 - cheekMask * (0.28 + throatDepth * 0.26);
+      const cheekCoolG = 1.0 - cheekMask * (0.06 + throatDepth * 0.06);
+      const cheekCoolB = 1.0 - cheekMask * (0.10 + throatDepth * 0.08);
       const vR = Math.max(
-        0.18,
-        Math.min(1.36, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade),
+        0.16,
+        Math.min(1.36, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade * cheekShade),
       );
       const vG = Math.max(
-        0.15,
-        Math.min(1.26, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade),
+        0.12,
+        Math.min(1.26, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolG),
       );
       const vB = Math.max(
-        0.13,
-        Math.min(1.12, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade),
+        0.10,
+        Math.min(1.12, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolB),
       );
       colArr[i * 3] = vR;
       colArr[i * 3 + 1] = vG;
@@ -1189,6 +1255,36 @@ export function buildCanyonCliffsGeometry(
 
     box.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
     box.computeVertexNormals();
+
+    // Smooth the hard 90-deg box crease along the canyon-mouth vertical shoulders (cliff_bent_left +X/+Z
+    // and cliff_bent_right -X/+Z) so the sandstone cliff wraps organically into the canyon throat.
+    if (isVisibleMouthCliff) {
+      const normAttr = box.attributes.normal as THREE.BufferAttribute;
+      const sideSign = spec.id === 'cliff_bent_left' ? 1 : -1;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vz = pos.getZ(i);
+        const uAlong = (vx + sx * 0.5) / sx;
+        const cornerX =
+          spec.id === 'cliff_bent_left'
+            ? smoothstep(0.93, 1.0, uAlong)
+            : smoothstep(0.07, 0.0, uAlong);
+        const cornerZ = smoothstep(sz * 0.12, sz * 0.46, vz);
+        const cornerW = cornerX * cornerZ;
+        if (cornerW > 0.01) {
+          const nx = normAttr.getX(i);
+          const ny = normAttr.getY(i);
+          const nz = normAttr.getZ(i);
+          // Blend smoothly toward a rounded diagonal sandstone shoulder normal
+          const bx = nx * (1 - cornerW * 0.72) + sideSign * 0.68 * (cornerW * 0.72);
+          const by = ny;
+          const bz = nz * (1 - cornerW * 0.72) + 0.73 * (cornerW * 0.72);
+          const len = Math.hypot(bx, by, bz) || 1;
+          normAttr.setXYZ(i, bx / len, by / len, bz / len);
+        }
+      }
+      normAttr.needsUpdate = true;
+    }
 
     parts.push({
       geometry: box,
