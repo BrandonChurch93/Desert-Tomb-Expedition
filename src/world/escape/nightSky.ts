@@ -419,7 +419,7 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
   mat.userData.escapeHorizonNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v8`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v9`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
@@ -512,21 +512,22 @@ if (uEscapeHorizonNightBlend > 0.001) {
     float gullyCrevice = smoothstep(0.20, 0.82, erosion);
 
     // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
-    float talusAO = mix(0.62, 1.06, smoothstep(-1.5, 16.0, wp.y));
+    float talusAO = mix(0.58, 1.06, smoothstep(-1.5, 16.0, wp.y));
     float capSlope = smoothstep(0.42, 0.84, wn.y);
     float benchPhase = fract((wp.y + (warp - 0.5) * 4.2) / 6.2);
-    float overhangAO = mix(1.0, mix(0.84, 1.05, smoothstep(0.14, 0.34, benchPhase)), wallMask * smoothstep(10.0, 18.0, wp.y));
-    float rimHeight = smoothstep(19.0, 29.0, wp.y);
+    float benchLedge = smoothstep(0.08, 0.24, benchPhase) * (1.0 - smoothstep(0.76, 0.92, benchPhase));
+    float overhangAO = mix(1.0, mix(0.75, 1.08, benchLedge), wallMask * smoothstep(6.0, 15.0, wp.y));
+    float rimHeight = smoothstep(18.5, 28.5, wp.y);
     float moonFace = clamp(dot(wn, vec3(-0.7219, 0.4813, -0.5013)), 0.0, 1.0);
-    float starlitRim = rimHeight * (capSlope * 0.80 + moonFace * 0.65) * (0.55 + 0.65 * strata);
+    float starlitRim = rimHeight * (capSlope * 0.85 + moonFace * 0.72) * (0.55 + 0.65 * strata);
 
-    vec3 darkBed = vec3(0.034, 0.036, 0.048);
-    vec3 lightBed = vec3(0.088, 0.086, 0.098);
-    float bedTone = mix(0.32, clamp(strata * 0.72 + gullyCrevice * 0.28, 0.0, 1.0), wallMask);
+    vec3 darkBed = vec3(0.028, 0.031, 0.044);
+    vec3 lightBed = vec3(0.098, 0.095, 0.108);
+    float bedTone = mix(0.32, clamp(strata * 0.66 + benchLedge * 0.16 + gullyCrevice * 0.22, 0.0, 1.0), wallMask);
     vec3 erodedCol = mix(darkBed, lightBed, bedTone);
-    erodedCol *= talusAO * overhangAO * (0.84 + 0.28 * gullyCrevice);
-    erodedCol += vec3(0.024, 0.030, 0.044) * starlitRim;
-    erodedCol += vec3(0.008, 0.010, 0.014) * capSlope * (0.5 + 0.5 * strata);
+    erodedCol *= talusAO * overhangAO * (0.82 + 0.30 * gullyCrevice);
+    erodedCol += vec3(0.040, 0.050, 0.074) * starlitRim;
+    erodedCol += vec3(0.012, 0.015, 0.022) * capSlope * (0.5 + 0.5 * strata);
 
     // Subtle nocturnal desert aerial-perspective veil along distant mesa talus bases
     vec2 bhD = wp.xz - vec2(12.0, 40.0);
