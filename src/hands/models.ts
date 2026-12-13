@@ -1609,7 +1609,7 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   if (rivetParts.length > 0) {
     const rivetGeo = mergeGeometries(rivetParts);
     perturbVerticesSeeded(rivetGeo, seed, hashString(`holder.${variant}.rivets`), 0.0003);
-    const rivetMesh = new THREE.Mesh(rivetGeo, materials.wornSteel);
+    const rivetMesh = new THREE.Mesh(rivetGeo, materials.holderRivetIron);
     rivetMesh.name = `torch_holder_${variant}_rivets`;
     root.add(rivetMesh);
   }
