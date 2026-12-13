@@ -1041,7 +1041,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v12';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v13';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1050,9 +1050,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
 varying vec3 vMrTint;
 varying float vMrSandDust;
 varying vec3 vMrEmisScale;
-varying vec3 vMrEmisAdd;
-varying float vMrStrataArg;
-varying float vMrCliffMask;`,
+varying vec3 vMrEmisAdd;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -1062,8 +1060,8 @@ varying float vMrCliffMask;`,
   vec3 wn = normalize(mat3(modelMatrix) * objectNormal);
   float lowRockMask = 1.0 - smoothstep(0.15, 1.15, wp.y);
   float cliffMask = 1.0 - lowRockMask;
-  vMrCliffMask = cliffMask;
-  vMrStrataArg = wp.y * 5.2 + sin(wp.x * 0.55 + wp.z * 0.45) * 1.1;
+  float strataArg = wp.y * 5.2 + sin(wp.x * 0.55 + wp.z * 0.45) * 1.1;
+  float strata = 1.0 + sin(strataArg) * 0.12 * cliffMask;
 
   // Deep nocturnal umber-slate sandstone in shadowed flanks transitioning to cool moonlit indigo-silver on upward facets
   float moonShift = smoothstep(0.18, 0.85, wn.y);
@@ -1071,7 +1069,7 @@ varying float vMrCliffMask;`,
   float baseCrease = smoothstep(-1.22, -0.78, wp.y);
   // Deepen foreground bottom-left rock & flanking silhouettes so the lit camp & Milky Way pop (SR4 13b)
   float fgRockDepth = mix(0.84, 0.62, lowRockMask);
-  vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.46, 1.0, baseCrease) * fgRockDepth;
+  vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.46, 1.0, baseCrease) * fgRockDepth * strata;
   // Subtle wind-blown moonlit sand drift settling into the foreground left rock shelf crevice
   // and boulder bases without washing out the dark textured sandstone cobbles (SR4 13b)
   float driftWave = 0.72 + 0.28 * sin(wp.x * 2.1 + wp.z * 1.7);
@@ -1101,7 +1099,7 @@ varying float vMrCliffMask;`,
   float rightWallSide = 1.0 - smoothstep(5.8, 8.2, wp.x);
   float rightWallFace = smoothstep(0.05, 0.72, -wn.z) * (1.0 - smoothstep(0.45, 0.85, wn.y)) * rightWallSide;
   float rightLowerBand = smoothstep(-1.35, -0.55, wp.y) * (1.0 - smoothstep(1.8, 4.4, wp.y));
-  float rightStrataRidge = 0.35 + 0.65 * smoothstep(-0.35, 0.75, sin(vMrStrataArg));
+  float rightStrataRidge = 0.35 + 0.65 * smoothstep(-0.35, 0.75, sin(strataArg));
   float rightWallRim = rightWallFace * rightLowerBand * clamp(edgeFresnel * 0.85 + upperLedge * 0.55 + 0.35, 0.0, 1.0) * rightStrataRidge;
   vec3 rightWallCoolRim = vec3(0.11, 0.16, 0.27) * rightWallRim;
   vec3 rightWallFill = vec3(0.14, 0.19, 0.31) * rightWallFace * rightLowerBand * (0.60 + 0.40 * rightStrataRidge);
@@ -1138,24 +1136,20 @@ varying float vMrCliffMask;`,
 varying vec3 vMrTint;
 varying float vMrSandDust;
 varying vec3 vMrEmisScale;
-varying vec3 vMrEmisAdd;
-varying float vMrStrataArg;
-varying float vMrCliffMask;`,
+varying vec3 vMrEmisAdd;`,
       )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
 {
-  float strata = 1.0 + sin(vMrStrataArg) * 0.12 * vMrCliffMask;
-  diffuseColor.rgb = mix(diffuseColor.rgb * vMrTint * strata, vec3(0.22, 0.25, 0.31), vMrSandDust);
+  diffuseColor.rgb = mix(diffuseColor.rgb * vMrTint, vec3(0.22, 0.25, 0.31), vMrSandDust);
 }`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 {
-  float texLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-  float crackMask = smoothstep(0.06, 0.42, texLuma);
+  float crackMask = clamp((diffuseColor.g - 0.06) * 2.78, 0.0, 1.0);
   float crevice = 0.34 + 0.72 * crackMask;
   totalEmissiveRadiance += (diffuseColor.rgb * vMrEmisScale + vMrEmisAdd) * crevice;
 }`,
@@ -1580,7 +1574,7 @@ varying float vMrCliffMask;`,
     [1.15, -1.00, 8.2, 1.20, 0.34, Math.PI + 0.18],
     [-1.25, -0.98, 12.6, 1.28, 0.32, Math.PI - 0.14],
     [0.55, -0.92, 18.8, 1.56, 0.38, Math.PI + 0.08],
-    [0.0, 0.65, 42.0, 6.8, 1.75, Math.PI],
+    [0.0, 0.48, 42.0, 5.8, 1.45, Math.PI],
   ];
   const s13bMistParts: THREE.BufferGeometry[] = [];
   for (const [lx, ly, lz, sx, sy, rotY] of s13bMistSpecs) {
