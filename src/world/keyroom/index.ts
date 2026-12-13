@@ -775,6 +775,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const lintelAO = dxExit < 1.08 ? Math.exp(-(lintelDist * lintelDist) / (0.22 * 0.22)) * Math.max(0, 1 - Math.max(0, dxExit - 0.82) / 0.26) : 0;
                         shade *= 1.0 - 0.30 * Math.max(jambAO, lintelAO * 0.85);
                       }
+                      // Per-block sandstone value/temperature variation & recessed bed/head-joint mortar crevices on the side walls (+x torch wall & -x recess wall), blending smoothly into the entry-wall variation
+                      if ((vx > 1.25 || (vx < -2.45 && vx > -2.62)) && vz > -69.75 && vz < -66.15 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
+                        const zNearEntryBlend = Math.max(0, Math.min(1, (vz - -67.85) / 1.85));
+                        const sideWeight = 1.0 - zNearEntryBlend * 0.72;
+                        const courseIdx = Math.floor((vy - floorY) / 0.60);
+                        const blockPhase = (vz + (courseIdx & 1) * 0.375) / 0.75;
+                        const blockIdx = Math.floor(blockPhase);
+                        const sideSign = vx > 0 ? 1.0 : -1.0;
+                        const blockWave = Math.sin(blockIdx * 2.93 + courseIdx * 3.71 + sideSign) * 0.65 + Math.cos(blockIdx * 4.87 - courseIdx * 2.29) * 0.35;
+                        shade *= 1.0 + 0.115 * blockWave * sideWeight;
+                        rTint *= 1.0 + 0.042 * Math.cos(blockIdx * 2.07 - courseIdx * 2.83) * sideWeight;
+                        bTint *= 1.0 - 0.052 * Math.sin(blockIdx * 3.19 + courseIdx * 1.91) * sideWeight;
+                        const courseFrac = (((vy - floorY) / 0.60) % 1 + 1) % 1;
+                        const bedJoint = Math.exp(-Math.pow(Math.min(courseFrac, 1 - courseFrac) / 0.13, 2));
+                        const headFrac = ((blockPhase % 1) + 1) % 1;
+                        const headJoint = Math.exp(-Math.pow(Math.min(headFrac, 1 - headFrac) / 0.11, 2));
+                        const mortarDepth = Math.min(1, bedJoint * 0.17 + headJoint * 0.11);
+                        shade *= 1.0 - mortarDepth * sideWeight;
+                      }
 
                       shade = Math.max(0.10, Math.min(1.42, shade));
                       col.setXYZ(
