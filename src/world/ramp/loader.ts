@@ -569,17 +569,25 @@ function createRampEntranceDaylightPortal(): {
       }
 
       // 4. Midground sunlit sandstone canyon cliffs framing left & right edges of the portal
-      const cliffLeft = 0.21 + 0.05 * Math.sin(v * 11.0 + 0.4) + 0.025 * Math.cos(v * 23.0) - 0.08 * v;
-      const cliffRight = 0.8 + 0.045 * Math.sin(v * 10.0 + 2.1) + 0.02 * Math.cos(v * 21.0) + 0.06 * v;
-      const inLeft = Math.max(0, Math.min(1, (cliffLeft - u) / 0.035));
-      const inRight = Math.max(0, Math.min(1, (u - cliffRight) / 0.035));
+      const ledgeStepL = 0.012 * Math.sin(v * 46.0 + 0.9);
+      const ledgeStepR = 0.011 * Math.sin(v * 42.0 + 2.4);
+      const cliffLeft = 0.21 + 0.048 * Math.sin(v * 11.0 + 0.4) + 0.022 * Math.cos(v * 23.0) + ledgeStepL - 0.08 * v;
+      const cliffRight = 0.8 + 0.044 * Math.sin(v * 10.0 + 2.1) + 0.018 * Math.cos(v * 21.0) + ledgeStepR + 0.06 * v;
+      const inLeft = Math.max(0, Math.min(1, (cliffLeft - u) / 0.016));
+      const inRight = Math.max(0, Math.min(1, (u - cliffRight) / 0.016));
       const cliffMask = Math.max(inLeft, inRight);
       if (cliffMask > 0) {
-        const strata = 0.84 + 0.16 * Math.sin(v * 68.0 + u * 10.0);
-        const sunRim = inRight > 0 ? 1.14 : 0.88; // sun from upper right warms right cliff face
-        const cr = 124 * strata * sunRim;
-        const cg = 82 * strata * sunRim;
-        const cb = 44 * strata * sunRim;
+        const strataMain = 0.82 + 0.18 * Math.sin(v * 58.0 + u * 8.0 + 0.5 * Math.sin(v * 19.0));
+        const strataFine = 0.92 + 0.08 * Math.cos(v * 134.0 - u * 14.0);
+        const fissure = 0.90 + 0.10 * Math.sin(u * 95.0 + Math.sin(v * 27.0) * 1.4);
+        const edgeDist = inRight > 0 ? Math.max(0, u - cliffRight) : Math.max(0, cliffLeft - u);
+        const edgeRim = Math.exp(-edgeDist / 0.026) * (inRight > 0 ? 0.28 : 0.18);
+        const sunRim = (inRight > 0 ? 1.15 : 0.90) + edgeRim;
+        const rockShade = strataMain * strataFine * fissure * sunRim;
+        const baseDust = Math.max(0, Math.min(1, (0.34 - v) / 0.22)) * 0.42;
+        const cr = 132 * rockShade * (1 - baseDust) + 196 * baseDust;
+        const cg = 88 * rockShade * (1 - baseDust) + 152 * baseDust;
+        const cb = 48 * rockShade * (1 - baseDust) + 96 * baseDust;
         r = r * (1 - cliffMask) + cr * cliffMask;
         g = g * (1 - cliffMask) + cg * cliffMask;
         b = b * (1 - cliffMask) + cb * cliffMask;
