@@ -1603,7 +1603,8 @@ varying vec3 vMrEmisAdd;`,
   if (s13bDustTex) textures.push(s13bDustTex);
 
   const s13bMistMat = new THREE.MeshBasicMaterial({
-    color: 0x9eb8da,
+    color: 0x9ab4d6,
+    vertexColors: true,
     ...(s13bDustTex ? { map: s13bDustTex } : {}),
     transparent: true,
     opacity: 0.29,
@@ -1613,23 +1614,41 @@ varying vec3 vMrEmisAdd;`,
   materials.push(s13bMistMat);
 
   // Asymmetric, broken, wind-swept moonlit mist drifts hugging the foreground sand floor
-  // plus a soft distant horizon mist veil separating the camp tent from the mesa bases (SR4 13b; Trial 117)
-  const s13bMistSpecs: Array<[number, number, number, number, number, number]> = [
-    [1.15, -1.00, 8.2, 1.20, 0.34, Math.PI + 0.18],
-    [-1.25, -0.98, 12.6, 1.28, 0.32, Math.PI - 0.14],
-    [0.55, -0.92, 18.8, 1.56, 0.38, Math.PI + 0.08],
-    [0.0, 0.48, 42.0, 5.8, 1.45, Math.PI],
+  // plus a soft distant horizon mist veil separating the camp tent from the mesa bases (SR4 13b; Trial 117).
+  // Vertex-color attenuation keeps the close-up foreground wisps gossamer in the walking view
+  // while preserving full valley-mist depth behind the camp tent (Trial 150; 0 extra draw calls).
+  const s13bMistSpecs: Array<[number, number, number, number, number, number, number]> = [
+    [1.25, -1.04, 8.4, 1.42, 0.26, Math.PI + 0.18, 0.56],
+    [-1.30, -1.02, 12.8, 1.48, 0.25, Math.PI - 0.14, 0.60],
+    [0.55, -0.96, 19.0, 1.68, 0.30, Math.PI + 0.08, 0.68],
+    [0.0, 0.48, 42.0, 5.8, 1.45, Math.PI, 1.00],
   ];
   const s13bMistParts: THREE.BufferGeometry[] = [];
-  for (const [lx, ly, lz, sx, sy, rotY] of s13bMistSpecs) {
+  const s13bMistWeights: number[] = [];
+  for (const [lx, ly, lz, sx, sy, rotY, weight] of s13bMistSpecs) {
     const g = new THREE.PlaneGeometry(5.2, 2.2);
     g.scale(sx, sy, 1);
     g.rotateY(rotY);
     g.translate(lx, ly, lz);
     s13bMistParts.push(g);
+    s13bMistWeights.push(weight);
   }
   const s13bMistMerged = mergeIndexedGeometries(s13bMistParts);
-  for (const g of s13bMistParts) g.dispose();
+  const mistVertColors = new Float32Array(s13bMistMerged.attributes.position.count * 4);
+  let mvOff = 0;
+  for (let p = 0; p < s13bMistParts.length; p++) {
+    const count = s13bMistParts[p].attributes.position.count;
+    const w = s13bMistWeights[p];
+    for (let k = 0; k < count; k++) {
+      mistVertColors[(mvOff + k) * 4] = 1.0;
+      mistVertColors[(mvOff + k) * 4 + 1] = 1.0;
+      mistVertColors[(mvOff + k) * 4 + 2] = 1.0;
+      mistVertColors[(mvOff + k) * 4 + 3] = w;
+    }
+    mvOff += count;
+    s13bMistParts[p].dispose();
+  }
+  s13bMistMerged.setAttribute('color', new THREE.BufferAttribute(mistVertColors, 4));
   geometries.push(s13bMistMerged);
   const s13bMistMesh = new THREE.Mesh(s13bMistMerged, s13bMistMat);
   s13bMistMesh.name = 'escape_night_mist_s13b_0';
