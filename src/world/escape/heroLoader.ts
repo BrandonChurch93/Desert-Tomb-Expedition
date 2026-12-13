@@ -411,7 +411,7 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v4';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v5';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -451,42 +451,50 @@ float tcLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
 float tcMaxC = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
 float tcMinC = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
 float tcDesat = 1.0 - smoothstep(0.03, 0.16, tcMaxC - tcMinC);
-vec3 tcWarmSand = diffuseColor.rgb * vec3(1.24, 1.02, 0.70);
-// Tame bleached pale/desaturated limestone texels (linear lum > 0.20) on the lotus neck into weathered ochre sandstone
-float tcBleach = smoothstep(0.18, 0.44, tcLum) * (0.45 + 0.55 * tcDesat);
-tcWarmSand = mix(tcWarmSand, vec3(0.32, 0.21, 0.10), tcBleach * 0.78);
-// Object-space axial painted Egyptian capital (y=2.36..3.18), neck collar (1.94..2.44) & base bands
+vec3 tcWarmSand = diffuseColor.rgb * vec3(1.20, 0.98, 0.66);
+// Ground bleached/chalky pale limestone and smooth break-face texels into weathered ochre sandstone
+float tcBleach = smoothstep(0.18, 0.44, tcLum) * (0.55 + 0.45 * tcDesat);
+tcWarmSand = mix(tcWarmSand, vec3(0.30, 0.19, 0.09), tcBleach * 0.80);
+// Object-space axial painted Egyptian capital: neck collar (1.94..2.40), lotus bell (2.40..2.74), abacus (2.74..3.25)
 float tcY = vTcLocalPos.y;
 float tcAng = atan(vTcLocalPos.z, vTcLocalPos.x);
-float tcPetal = 0.5 + 0.5 * cos(tcAng * 12.0);
-float tcBandUpper = smoothstep(2.36, 2.46, tcY) * (1.0 - smoothstep(3.08, 3.18, tcY));
-float tcBandCollar = smoothstep(1.94, 2.02, tcY) * (1.0 - smoothstep(2.38, 2.46, tcY));
+float tcPetalWave = cos(tcAng * 12.0);
+float tcPetal = 0.5 + 0.5 * tcPetalWave;
+float tcGroove = smoothstep(0.18, 0.0, abs(tcPetalWave));
+float tcBandCollar = smoothstep(1.94, 2.02, tcY) * (1.0 - smoothstep(2.36, 2.42, tcY));
+float tcBandBell = smoothstep(2.36, 2.44, tcY) * (1.0 - smoothstep(2.70, 2.76, tcY));
+float tcBandAbacus = smoothstep(2.70, 2.78, tcY) * (1.0 - smoothstep(3.16, 3.24, tcY));
 float tcBandBase = smoothstep(0.04, 0.14, tcY) * (1.0 - smoothstep(0.46, 0.58, tcY));
-float tcDustBreak = clamp(tcLum * 1.45, 0.30, 0.90);
-vec3 tcGold = vec3(0.68, 0.47, 0.13) * tcDustBreak;
-vec3 tcCrimson = vec3(0.50, 0.14, 0.08) * tcDustBreak;
-vec3 tcLapis = vec3(0.08, 0.21, 0.44) * tcDustBreak;
-vec3 tcTurq = vec3(0.09, 0.35, 0.30) * tcDustBreak;
-vec3 tcUpperColor = mix(tcLapis, mix(tcCrimson, tcGold, smoothstep(0.35, 0.75, tcPetal)), smoothstep(2.44, 3.04, tcY));
+float tcDustBreak = clamp(tcLum * 1.25, 0.30, 0.78);
+vec3 tcGold = vec3(0.62, 0.41, 0.10) * tcDustBreak;
+vec3 tcCrimson = vec3(0.44, 0.12, 0.06) * tcDustBreak;
+vec3 tcLapis = vec3(0.05, 0.14, 0.32) * tcDustBreak;
+vec3 tcTurq = vec3(0.08, 0.31, 0.26) * tcDustBreak;
+vec3 tcBronzeGroove = vec3(0.16, 0.10, 0.04) * tcDustBreak;
+// Lotus bell: crisp lapis & gold fluted petals with dark bronze-umber grooves (no muddy lavender blend)
+vec3 tcBellColor = mix(tcLapis, tcGold, smoothstep(0.32, 0.68, tcPetal));
+tcBellColor = mix(tcBellColor, tcBronzeGroove, tcGroove * 0.65);
+vec3 tcAbacusColor = mix(tcCrimson, tcGold, smoothstep(0.35, 0.78, tcPetal));
 vec3 tcCollarColor = mix(tcGold, mix(tcCrimson, tcTurq, step(0.5, fract(tcY * 6.0))), step(0.45, fract(tcY * 11.0)));
 vec3 tcBaseColor = mix(tcTurq, tcGold, smoothstep(0.4, 0.7, tcPetal));
-diffuseColor.rgb = mix(diffuseColor.rgb, tcWarmSand, 0.86);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcUpperColor, tcBandUpper * 0.78);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.76);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcWarmSand, 0.88);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * 0.88);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcAbacusColor, tcBandAbacus * 0.78);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.78);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-roughnessFactor = max(roughnessFactor, 0.74);`,
+roughnessFactor = max(roughnessFactor, 0.78);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 float tcFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.8);
-totalEmissiveRadiance += vec3(0.11, 0.056, 0.014) * (vec3(0.35) + diffuseColor.rgb * 0.65) * tcFresnel
-  + vec3(0.145, 0.084, 0.030) * (vec3(0.28) + diffuseColor.rgb * 0.72) * vTcLowerBounce
-  + vec3(0.130, 0.068, 0.020) * (vec3(0.26) + diffuseColor.rgb * 0.74) * vTcCapBounce;`,
+totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.rgb * 0.65) * tcFresnel
+  + vec3(0.135, 0.078, 0.026) * (vec3(0.28) + diffuseColor.rgb * 0.72) * vTcLowerBounce
+  + vec3(0.085, 0.044, 0.012) * (vec3(0.26) + diffuseColor.rgb * 0.74) * vTcCapBounce;`,
       );
   };
   m.needsUpdate = true;
