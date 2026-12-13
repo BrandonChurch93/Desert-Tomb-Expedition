@@ -1476,19 +1476,19 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
       const xInnerZ = Math.max(0.76, Math.min(1.22, 0.96 + lobe + brazierApron));
 
       // Match baked corridor lighting along z: sunlit golden-amber near entrance/sunbeam, warm brazier & wall-torch pools, dusky far end
-      const sunBoost = Math.exp(-((z + 7.4) ** 2) / 18.0);
+      const sunBoost = Math.exp(-((z + 7.8) ** 2) / 16.5);
       const entryBoost = Math.exp(-((z + 2.2) ** 2) / 10.0) * 0.24;
-      const brazierGlow = side > 0 ? Math.exp(-((z + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((z + 3.6) ** 2) / 5.5) * 0.08;
-      // Warm wall-torch pools along the lower half of the corridor (matches baked floor/wall torchlight in reverse view)
+      const brazierGlow = side > 0 ? Math.exp(-((z + 5.3) ** 2) / 3.6) * 0.38 : Math.exp(-((z + 5.3) ** 2) / 5.5) * 0.08;
+      // Warm wall-torch pools aligned to exact layout z (-15.22, -20.18, -25.14) matching ramp_floor & ramp_sand
       const torchL =
-        Math.exp(-((z + 14.2) ** 2) / 9.5) * (side < 0 ? 0.36 : 0.14) +
-        Math.exp(-((z + 23.0) ** 2) / 9.5) * (side < 0 ? 0.44 : 0.18);
-      const torchR = Math.exp(-((z + 18.8) ** 2) / 9.5) * (side > 0 ? 0.40 : 0.16);
+        Math.exp(-((z + 15.22) ** 2) / 8.5) * (side < 0 ? 0.42 : 0.14) +
+        Math.exp(-((z + 25.14) ** 2) / 8.0) * (side < 0 ? 0.48 : 0.16);
+      const torchR = Math.exp(-((z + 20.18) ** 2) / 8.5) * (side > 0 ? 0.45 : 0.15);
       const torchGlow = torchL + torchR;
       const depthDim = Math.max(0.32, 0.78 - tz * 0.40);
-      const rLit = Math.min(1.02, (0.66 + 0.30 * sunBoost + entryBoost + brazierGlow * 1.12) * depthDim + torchGlow * 0.90);
-      const gLit = Math.min(0.90, (0.56 + 0.26 * sunBoost + entryBoost * 0.86 + brazierGlow * 0.72) * depthDim + torchGlow * 0.62);
-      const bLit = Math.min(0.74, (0.43 + 0.21 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.29) * depthDim + torchGlow * 0.29);
+      const rLit = Math.min(1.04, (0.66 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.18) * depthDim + torchGlow * 0.94);
+      const gLit = Math.min(0.92, (0.56 + 0.27 * sunBoost + entryBoost * 0.86 + brazierGlow * 0.74) * depthDim + torchGlow * 0.63);
+      const bLit = Math.min(0.74, (0.43 + 0.21 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.28) * depthDim + torchGlow * 0.28);
 
       for (let ix = 0; ix <= segX; ix++) {
         const tx = ix / segX; // 0 = inner paving dust edge, 1 = outer sand drift
