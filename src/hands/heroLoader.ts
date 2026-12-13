@@ -388,19 +388,21 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
     }
     if (loopMask > 0.001) {
       // Belt loop spans y = [0.103, 0.125]; darken both top and bottom burnished leather edges symmetrically
-      const loopEdge = smoothstep01((y - 0.103) / 0.0042) * smoothstep01((0.125 - y) / 0.0042);
+      // and deepen oil-stain crease where the strap hugs the octagonal shaft (Q3 Trial 129, DS P1)
+      const loopEdge = smoothstep01((y - 0.103) / 0.0044) * smoothstep01((0.125 - y) / 0.0044);
+      const shaftHugAO = 0.76 + 0.24 * smoothstep01((r - 0.0130) / 0.0024);
       const leatherGrain =
-        0.84 +
-        0.10 * Math.sin(y * 420.0 + x * 310.0 + z * 270.0) +
-        0.06 * Math.cos(x * 580.0 - z * 490.0 + y * 190.0);
+        0.82 +
+        0.11 * Math.sin(y * 420.0 + x * 310.0 + z * 270.0) +
+        0.07 * Math.cos(x * 580.0 - z * 490.0 + y * 190.0);
       // Saddle-stitch perimeter groove along top (y ~ 0.1218) and bottom (y ~ 0.1062) margins of the leather strap
       const stitchRow = Math.max(
-        Math.exp(-Math.pow((y - 0.1218) / 0.0013, 2)),
-        Math.exp(-Math.pow((y - 0.1062) / 0.0013, 2)),
+        Math.exp(-Math.pow((y - 0.1218) / 0.0012, 2)),
+        Math.exp(-Math.pow((y - 0.1062) / 0.0012, 2)),
       );
-      const stitchDash = 0.55 + 0.45 * Math.sin(Math.atan2(z, x) * 26.0 + x * 320.0);
-      const stitchGroove = 1.0 - 0.34 * stitchRow * stitchDash;
-      const edgeShade = (0.30 + 0.70 * loopEdge) * leatherGrain * stitchGroove;
+      const stitchDash = 0.52 + 0.48 * Math.sin(Math.atan2(z, x) * 26.0 + x * 320.0);
+      const stitchGroove = 1.0 - 0.40 * stitchRow * stitchDash;
+      const edgeShade = (0.22 + 0.78 * loopEdge) * shaftHugAO * leatherGrain * stitchGroove;
       // Exact 3D molded rivet domes on both ±Z leather strap ears at (y = 0.1140, |z| = 0.0147, x < -0.0068 or x > +0.0038)
       const az = Math.abs(z);
       const rivetDist = Math.hypot(y - 0.114, az - 0.0147);
@@ -412,13 +414,13 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       const rivetCrown = rivetFace * smoothstep01((0.0022 - rivetDist) / 0.0015);
       const socketRing =
         rivetFace *
-        smoothstep01((0.0050 - rivetDist) / 0.0012) *
+        smoothstep01((0.0052 - rivetDist) / 0.0012) *
         (1 - brassRivet);
-      const socketShade = 1.0 - 0.72 * socketRing;
-      // Warm oiled saddle-chestnut leather body (DS P1) + gleaming yellow-gold antique-brass domed rivet studs
-      const br = 2.68 + 1.25 * rivetCrown;
-      const bg = 2.58 + 1.40 * rivetCrown;
-      const bb = 0.70 + 0.50 * rivetCrown;
+      const socketShade = 1.0 - 0.80 * socketRing;
+      // Rich oiled dark saddle-chestnut leather body (DS P1) + burnished antique-brass domed rivet studs
+      const br = 2.85 + 1.35 * rivetCrown;
+      const bg = 2.52 + 1.28 * rivetCrown;
+      const bb = 0.62 + 0.44 * rivetCrown;
       // Re-Judge 180 Gap #2 + Re-Judge 192 Gap #2 (Trial 102 + 121): crisp burnished-steel edge-wear
       // glint along the retaining collar upper & lower bevel rims to visually tie it to the sharpened claw tips
       const collarRimTop = Math.exp(-Math.pow((y - 0.1246) / 0.0026, 2));
@@ -429,27 +431,27 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         (0.45 + 0.55 * smoothstep01((Math.abs(ny) - 0.04) / 0.36)) *
         (0.68 + 0.32 * Math.sin(Math.atan2(z, x) * 11.0 + x * 240.0)) *
         (1 - brassRivet);
-      // Q3 Trial 110: sun-worn saddle-tan leather bend burnish & waxed-linen saddle-stitch thread highlights
+      // Q3 Trial 110 + 129: oiled saddle-leather bend burnish & crisp waxed-linen saddle-stitch thread highlights
       const strapBendWear =
-        smoothstep01((r - 0.0148) / 0.0028) *
+        smoothstep01((r - 0.0150) / 0.0026) *
         loopEdge *
         (0.65 + 0.35 * leatherGrain) *
         (1 - brassRivet) *
         (1 - socketRing);
       const stitchThread =
         stitchRow *
-        smoothstep01((stitchDash - 0.72) / 0.24) *
+        smoothstep01((stitchDash - 0.74) / 0.22) *
         (1 - brassRivet);
       const lr =
-        (0.54 * edgeShade * socketShade + 0.22 * strapBendWear + 0.18 * stitchThread) * (1 - brassRivet) +
+        (0.46 * edgeShade * socketShade + 0.20 * strapBendWear + 0.21 * stitchThread) * (1 - brassRivet) +
         br * brassRivet +
         0.58 * upperChamferGlint;
       const lg =
-        (0.28 * edgeShade * socketShade + 0.13 * strapBendWear + 0.14 * stitchThread) * (1 - brassRivet) +
+        (0.22 * edgeShade * socketShade + 0.11 * strapBendWear + 0.16 * stitchThread) * (1 - brassRivet) +
         bg * brassRivet +
         0.84 * upperChamferGlint;
       const lb =
-        (0.13 * edgeShade * socketShade + 0.05 * strapBendWear + 0.09 * stitchThread) * (1 - brassRivet) +
+        (0.10 * edgeShade * socketShade + 0.04 * strapBendWear + 0.10 * stitchThread) * (1 - brassRivet) +
         bb * brassRivet +
         1.32 * upperChamferGlint;
       cr = cr * (1 - loopMask) + lr * loopMask;
