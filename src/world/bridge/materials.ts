@@ -651,12 +651,14 @@ float bDeckNoise(vec2 p) {
       0.94
     ) * bGoldIsPortal;
     // Shift portal surround & sun disc from pale ochre-tan to rich burnished antique Egyptian gold leaf (matching S06)
-    diffuseColor.rgb *= vec3(1.06, 0.94, 0.72);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.70, 0.50, 0.22), bLeafPatina * 0.54);
-    diffuseColor.rgb *= (0.90 + 0.20 * bLeafRand) * (1.0 - bLeafSeam * 0.28) * mix(1.0, bBrushedSheen, bDoorMask) * mix(1.0, bDomeHammer, bDomeMask);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.072, 0.016), bPortalAO * 0.86);
+    diffuseColor.rgb *= vec3(1.04, 0.86, 0.54);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.45, 0.18), bLeafPatina * 0.58);
+    diffuseColor.rgb *= (0.90 + 0.20 * bLeafRand) * (1.0 - bLeafSeam * 0.30) * mix(1.0, bBrushedSheen, bDoorMask) * mix(1.0, bDomeHammer, bDomeMask);
+    // Deepen convex bronze-gold dome rim & lower crescent roll-off so the central sun disc reads as sculpted hammered gold
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.28, 0.145, 0.030), (bDomePerimeter * 0.52 + bDomeLowerCrescent * 0.62) * bGoldIsPortal);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.064, 0.014), bPortalAO * 0.88);
     diffuseColor.rgb *= (1.0 - bPortalAO * 0.60);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.38, 1.20, 0.80) + vec3(0.11, 0.072, 0.016), clamp(bSunCrownHighlight * 1.0 + bSunBezelCrest * 0.84 + bRayCrest * 0.72 + bInnerJambArris * 0.48 + bOuterJambArris * 0.32 + bLintelArris * 0.44 + bCorniceLip * 0.46, 0.0, 1.0));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.42, 1.16, 0.64) + vec3(0.12, 0.072, 0.014), clamp(bSunCrownHighlight * 1.0 + bSunBezelCrest * 0.88 + bRayCrest * 0.78 + bInnerJambArris * 0.52 + bOuterJambArris * 0.34 + bLintelArris * 0.46 + bCorniceLip * 0.50, 0.0, 1.0));
     // Recessed inner passage jamb returns & soffit (z in [-65.90, -64.99]):
     // crisp burnished-gold threshold lip stepping sharply into deep shadowed tomb-interior stone with masonry courses
     if (vBridgeGoldWorldPos.z < -64.99 && vBridgeGoldWorldPos.z > -65.91 && bAbsX < 0.70) {
@@ -673,7 +675,7 @@ float bDeckNoise(vec2 p) {
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
   float bGoldUpperRough = smoothstep(0.95, 2.05, vBridgeGoldWorldPos.y) * bGoldIsPillar;
-  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar + bGoldUpperRough * 0.36 + bPillarPatina * 0.16 + bPillarAO * 0.22 + bPortalAO * 0.44 - bSunCrownHighlight * 0.10, 0.18, 0.92);`,
+  roughnessFactor = clamp(roughnessFactor + (1.0 - smoothstep(-3.45, -2.95, vBridgeGoldWorldPos.y)) * 0.16 * bGoldIsPillar + bGoldUpperRough * 0.36 + bPillarPatina * 0.16 + bPillarAO * 0.22 + bPortalAO * 0.44 - bSunCrownHighlight * 0.16, 0.16, 0.92);`,
       )
       .replace(
         '#include <metalnessmap_fragment>',
@@ -684,10 +686,10 @@ float bDeckNoise(vec2 p) {
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
   if (bPortalArrisGlint > 0.001) {
-    totalEmissiveRadiance += vec3(0.18, 0.125, 0.036) * bPortalArrisGlint * (1.0 - bPortalAO * 0.76);
+    totalEmissiveRadiance += vec3(0.20, 0.128, 0.028) * bPortalArrisGlint * (1.0 - bPortalAO * 0.76);
   }
   if (bSunCrownHighlight > 0.001) {
-    totalEmissiveRadiance += vec3(0.22, 0.165, 0.056) * bSunCrownHighlight * (1.0 - bPortalAO * 0.78);
+    totalEmissiveRadiance += vec3(0.24, 0.152, 0.034) * bSunCrownHighlight * (1.0 - bPortalAO * 0.78);
   }
   if (bPillarFireRib > 0.001) {
     totalEmissiveRadiance += vec3(0.26, 0.16, 0.036) * bPillarFireRib * (1.0 - bPillarAO * 0.78);
@@ -711,7 +713,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v25_burnished_column_shafts';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v26_burnished_portal_sundisc';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
