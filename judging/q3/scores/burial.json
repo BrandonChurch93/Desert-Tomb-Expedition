@@ -1,65 +1,66 @@
 {
   "unit": "burial",
-  "unit_name": "Burial Chamber",
   "branch": "quality3/burial",
-  "commit": "8fa088ab4718a973d2e549d29403b1d94c0175aa",
-  "owner": "/root/burial_unit_builder",
-  "rejudge": 205,
+  "commit": "973efbe0104ea687bced33adaf2fec2a4853b042",
   "score": 9.9,
-  "verdict": "PASS (passed on re-run)",
-  "previous_score": 9.9,
-  "previous_commit": "2ee533271286c5c3320da6ffa548bfdd76df36c2",
-  "sheet": "judging/q3/sheets/burial-8fa088ab-sheet.jpg",
-  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": true,
-  "freshness_fix_commit": "65765cce",
-  "star_vault_speed_pass_check": "Vault after the speed pass reads the same as before at both the reference (burial.test) and reverse (burial-back) views: deep hand-troweled lapis-lazuli plaster mottling, crisp five-pointed gold stars, clean cove transition into the repeating gold-star frieze band, and upper-dome shading are preserved with no banding or softening.",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A + 1 confirmatory 5-leg 30-draw A/B/A/B/A (pooled 10-leg)",
+  "verdict": "PASS — passed on re-run",
+  "rejudge": 210,
+  "timestamp_mt": "2026-12-13 12:30 AM MST",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit_on_branch": "65765cceb",
+    "still_fresh_diff_pixels": 0
+  },
+  "lead_visual_checks": {
+    "lid_top_deck_mottling_and_granite_mica": "Honed Aswan black-granite mineral mottling, recessed cartouche crease, and subtle granite mica specular shimmer read cleanly and authentically across burial.test and reverse lid views with no banding, smearing, or loss of surface richness from the speed win-back.",
+    "star_vault": "Reads the same at reference (burial.walker, burial.test) and reverse views: deep indigo-lapis barrel vault with crisp gold stars and frieze band."
+  },
+  "timing": {
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "ceiling_pct": 2.0,
     "views": {
       "burial.walker": {
-        "run1_legs_ms": { "A1": 1083.1, "B1": 1136.2, "A2": 1086.3, "B2": 1110.9, "A3": 1063.0 },
-        "run1_base_median_ms": 1083.1,
-        "run1_base_spread_ms": 23.3,
-        "run1_base_spread_pct": 2.15,
-        "run1_trial_mean_ms": 1123.55,
-        "run1_delta_vs_base_median_pct": 3.73,
-        "run2_legs_ms": { "A1": 1107.7, "B1": 1070.8, "A2": 1079.5, "B2": 1098.1, "A3": 1109.5 },
-        "run2_base_median_ms": 1107.7,
-        "run2_base_spread_ms": 30.0,
-        "run2_base_spread_pct": 2.71,
-        "run2_trial_mean_ms": 1084.45,
-        "run2_delta_vs_base_median_pct": -2.10,
-        "pooled_base_median_ms": 1084.70,
-        "pooled_trial_mean_ms": 1104.00,
-        "pooled_delta_vs_base_median_pct": 1.78,
-        "draw_calls": 63,
-        "triangles": 167974,
-        "base_draw_calls": 62,
-        "base_triangles": 206022,
-        "verdict": "PASS (passed on re-run)"
+        "draws_per_leg": 30,
+        "run1": {
+          "base_legs_ms": [1083.6, 1118.6, 1061.4],
+          "base_median_ms": 1083.6,
+          "base_spread_pct": 5.28,
+          "trial_legs_ms": [1115.9, 1122.1],
+          "trial_mean_ms": 1119.0,
+          "delta_pct": 3.27
+        },
+        "run2": {
+          "base_legs_ms": [1077.7, 1129.5, 1112.6],
+          "base_median_ms": 1112.6,
+          "base_spread_pct": 4.66,
+          "trial_legs_ms": [1118.2, 1114.6],
+          "trial_mean_ms": 1116.4,
+          "delta_pct": 0.34
+        },
+        "pooled": {
+          "base_legs_ms": [1083.6, 1118.6, 1061.4, 1077.7, 1129.5, 1112.6],
+          "base_median_ms": 1098.1,
+          "base_spread_pct": 6.2,
+          "trial_legs_ms": [1115.9, 1122.1, 1118.2, 1114.6],
+          "trial_mean_ms": 1117.7,
+          "delta_pct": 1.78,
+          "pass": true,
+          "passed_on_rerun": true
+        }
       }
     }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit contains 826e6355 as 65765cce)",
-    "verdict": "PASS"
+    "still_fresh": "PASS (0 diff px)"
   },
-  "notes": "This run covered commit 8fa088ab4718a973d2e549d29403b1d94c0175aa (taken in hand at 10:20 PM MT before replacement 505277ef arrived at 10:22 PM MT). Trials 140-155 bring rich tactile upgrades: vitreous cloisonne carnelian, turquoise & lapis cabochon inlays on the hero mask collar (11a03804), aged matte-tumbled lapis beads with calcite veining and antique gold spacers (3b5d22c8), coarse-spun Egyptian flax linen weave with subtle embalming-resin fold stains (c1c10852), warm gold-mask bounce along the lifted lid chamfer (8f8e1c09), weathered processional aisle pavers with curb soot & mortar seams (ee2c0f21), dressed ashlar oil-trough curbs (ea4b1c2b), stepped sandstone dais risers with upward ember bounce and pale grout dust (17a49a37, 97bc8e30, cdf04614), hammered repousse dimples on the central and flanking 22k gold sun disks (c3d1238e, 238fa7c6), oil-rubbed antique bronze standing brazier bowls (5b0e52ca), chased gold relief on the sarcophagus lid cartouche (181a82bf), and carved south doorway cavetto-torus frieze + ashlar jamb variation (5cd3b57b, bc171f12). Vault after the speed pass reads the same as before at both reference and reverse views. Spotless rough/film parity; passed on re-run at +1.78% pooled; 104/104 tests PASS.",
+  "sheet": "judging/q3/sheets/burial-973efbe0-sheet.jpg",
   "top_three_gaps": [
-    "In 01-burial-walker-rough, the weathered processional aisle pavers, oil-trough curbs, and stepped dais risers read richly, while the dark foreground doorway jamb faces framing the left and right edges could carry a subtle whisper more vertical chisel-tool specular break where the trough firelight grazes them.",
-    "In 02-burial-test-rough (and film), the central and flanking repousse gold sun disks, star vault, and sarcophagus gold bands look museum-grade, while the mid-upper gold wall panels flanking the central sun disk show slightly broad horizontal hammer-sheen bands that could carry finer vertical foil-seam patina.",
-    "In 03-burial-back-rough (reverse view across the sarcophagus lid toward the south doorway), the chased lid cartouche, star vault, and newly carved doorway cavetto-torus frieze read cleanly, while the dark doorway threshold opening into the Gallery Hall beyond could show a touch more soft warm floor-spill transition right at the sill."
-  ],
-  "timestamp_mt": "2026-12-12 10:42:21 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1526,
-    "lowest_shm_free_mb": 1204,
-    "lowest_mem_avail_mb": 4369
-  }
+    "Foreground doorway jambs in burial.walker remain slightly uniform in warm ochre tone despite the subtle vertical chisel specular break.",
+    "Far-corner bronze treasure chests beside the dais sit slightly dark in the shadow pockets behind the standing braziers.",
+    "Reverse view through the south doorway into the unlit Gallery Hall background shows a high-contrast dark rectangular opening."
+  ]
 }
