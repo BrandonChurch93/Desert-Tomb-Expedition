@@ -163,6 +163,14 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       .replace(
         '#include <worldpos_vertex>',
         '#include <worldpos_vertex>\nvWallWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+  // Clip unseen exterior +x face of frozen right-wall boxes (x = 5.60) in vertex stage so it never z-fights Treasury's interior west wall and keeps early-Z intact
+  if ((modelMatrix * vec4(transformed, 1.0)).x > 5.58 && (mat3(modelMatrix) * objectNormal).x > 0.5) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -253,7 +261,7 @@ float pillarsWallSootPlume(vec3 wp) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v17';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v18';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
