@@ -3940,8 +3940,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
           if (moved) posAttr.needsUpdate = true;
         }
       }
-      // Recess the stray protruding near-left iron ring bar (x=-2.25..-2.0, y=0.63..0.66, z=-6.45..-6.35)
-      // that otherwise reads as a dark horizontal seam crossing the first two lower-left dart holes.
+      // Recess the two stray protruding iron ring bars (near-left x=-2.25..-2.0, y=0.63..0.66, z=-6.45..-6.35;
+      // far-right x=2.00..2.25, y=-1.59..-1.56, z=-24.25..-24.15) that otherwise read as floating horizontal
+      // slivers protruding from the painted mural walls without any vertical backplate or bracket.
       if (mine.name === 'ramp_iron') {
         const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
         if (posAttr) {
@@ -3952,6 +3953,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             const vz = posAttr.getZ(i);
             if (vx < -1.9 && vy > 0.5 && vy < 0.8 && vz > -7.0) {
               posAttr.setX(i, -2.27);
+              moved = true;
+            } else if (vx > 1.9 && vy > -1.7 && vy < -1.45 && vz < -23.5 && vz > -25.0) {
+              posAttr.setX(i, 2.27);
               moved = true;
             }
           }
