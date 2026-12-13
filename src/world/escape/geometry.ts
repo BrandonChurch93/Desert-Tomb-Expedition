@@ -371,6 +371,77 @@ function createSculptedSandPlane(
   return geo;
 }
 
+/**
+ * Builds a vertical south-edge skirt dropping straight down from the south row (z = +length/2,
+ * world z = -28.0) of sand_flood_area4_pillars so no horizontal gap opens beneath the rising sand
+ * sheet when viewed from Entry Ramp during the interior climb, while remaining completely invisible
+ * from the Hall of Pillars side and never protruding south of the threshold.
+ */
+function createPillarsSouthSkirt(
+  plane: THREE.BufferGeometry,
+  segX: number,
+  segZ: number,
+  dropDepth = 1.55,
+): THREE.BufferGeometry {
+  const srcPos = plane.attributes.position as THREE.BufferAttribute;
+  const srcCol = plane.attributes.color as THREE.BufferAttribute;
+  const cols = segX + 1;
+  const southRowStart = segZ * cols;
+
+  const positions = new Float32Array(cols * 2 * 3);
+  const uvs = new Float32Array(cols * 2 * 2);
+  const colors = new Float32Array(cols * 2 * 3);
+
+  for (let j = 0; j < cols; j++) {
+    const si = southRowStart + j;
+    const x = srcPos.getX(si);
+    const y = srcPos.getY(si);
+    const z = srcPos.getZ(si);
+    const r = srcCol.getX(si);
+    const g = srcCol.getY(si);
+    const b = srcCol.getZ(si);
+
+    // Top edge matching the south boundary of sand_flood_area4_pillars
+    positions[j * 3] = x;
+    positions[j * 3 + 1] = y;
+    positions[j * 3 + 2] = z;
+    uvs[j * 2] = x * 0.35;
+    uvs[j * 2 + 1] = z * 0.35;
+    colors[j * 3] = r;
+    colors[j * 3 + 1] = g;
+    colors[j * 3 + 2] = b;
+
+    // Bottom edge dropping straight down into the floor/ramp sand at the exact same z
+    const bi = cols + j;
+    positions[bi * 3] = x;
+    positions[bi * 3 + 1] = y - dropDepth;
+    positions[bi * 3 + 2] = z;
+    uvs[bi * 2] = x * 0.35;
+    uvs[bi * 2 + 1] = (z + dropDepth) * 0.35;
+    colors[bi * 3] = r * 0.62;
+    colors[bi * 3 + 1] = g * 0.57;
+    colors[bi * 3 + 2] = b * 0.52;
+  }
+
+  const indices: number[] = [];
+  for (let j = 0; j < segX; j++) {
+    const tl = j;
+    const tr = j + 1;
+    const bl = cols + j;
+    const br = cols + j + 1;
+    // Winding order faces +Z (south, toward Entry Ramp)
+    indices.push(tl, bl, tr, tr, bl, br);
+  }
+
+  const skirt = new THREE.BufferGeometry();
+  skirt.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  skirt.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  skirt.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  skirt.setIndex(indices);
+  skirt.computeVertexNormals();
+  return skirt;
+}
+
 /** Builds the merged rising sand flood surface covering Areas 8, 7, 6, 5, and 4. */
 function buildInteriorSandFlood(
   material: THREE.MeshStandardMaterial,
@@ -409,10 +480,17 @@ function buildInteriorSandFlood(
                   : 'default',
     );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
+    const transform = makeTransform(cx, 0, cz);
     parts.push({
       geometry: plane,
-      matrix: makeTransform(cx, 0, cz),
+      matrix: transform,
     });
+    if (zSpec.id === 'sand_flood_area4_pillars') {
+      parts.push({
+        geometry: createPillarsSouthSkirt(plane, segX, segZ),
+        matrix: transform,
+      });
+    }
   }
 
   const geometry = mergeGeometryParts(parts);
