@@ -209,14 +209,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         const nz = norm ? norm.getZ(i) : 0.3;
         const role = boneRole[i];
         if (role === 3) {
-          // Heavy dark cast-iron counterweight drum with a hairline warm bronze firelight graze strictly along its collar/cap bevel rims (not flooding the cylinder body)
-          const bevelLip = Math.max(0, Math.min(1, (Math.abs(ny) - 0.22) / 0.52));
-          const roomEdge = Math.max(0, Math.min(1, Math.max(0, nx) * 0.70 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.28));
-          const bodyRim = 0.08 + 0.32 * roomEdge * roomEdge;
-          const fireGraze = bevelLip * Math.pow(roomEdge, 1.85);
-          colors[i * 3] = 0.05 + bodyRim * 0.14 + fireGraze * 0.82;
-          colors[i * 3 + 1] = 0.055 + bodyRim * 0.14 + fireGraze * 0.58;
-          colors[i * 3 + 2] = 0.062 + bodyRim * 0.15 + fireGraze * 0.26;
+          // Heavy hammered cast-iron counterweight drum with forged iron hoop bands, subtle vertical oil streaks,
+          // and a crisp warm firelight graze along its cap/collar bevels and hoop rims
+          const yFrac = Math.max(0, Math.min(1, (pos.getY(i) - cwMinY) / cwSpanY));
+          const ang = Math.atan2(pos.getZ(i), pos.getX(i));
+          const bevelLip = Math.max(0, Math.min(1, (Math.abs(ny) - 0.20) / 0.50));
+          const hoopBand = Math.max(
+            Math.exp(-Math.pow((yFrac - 0.22) / 0.055, 2)),
+            Math.exp(-Math.pow((yFrac - 0.78) / 0.055, 2)),
+          );
+          const hammerPatina = 0.5 + 0.5 * Math.sin(ang * 7.0 + yFrac * 11.0) * Math.cos(ang * 5.0 - yFrac * 8.5);
+          const oilStreak = Math.max(0, Math.sin(ang * 6.0 + 1.1)) * Math.exp(-Math.pow((1 - yFrac) / 0.55, 2));
+          const roomEdge = Math.max(0, Math.min(1, Math.max(0, nx) * 0.72 + Math.max(0, ny) * 0.54 + Math.abs(nz) * 0.30));
+          const bodyRim = (0.09 + 0.36 * roomEdge * roomEdge) * (0.82 + 0.36 * hammerPatina) * (1 - 0.32 * oilStreak);
+          const hoopGraze = hoopBand * Math.pow(roomEdge, 1.55) * 0.54;
+          const fireGraze = bevelLip * Math.pow(roomEdge, 1.75) * 0.92;
+          colors[i * 3] = 0.055 + bodyRim * 0.18 + hoopGraze * 0.78 + fireGraze * 0.86;
+          colors[i * 3 + 1] = 0.058 + bodyRim * 0.16 + hoopGraze * 0.56 + fireGraze * 0.60;
+          colors[i * 3 + 2] = 0.064 + bodyRim * 0.15 + hoopGraze * 0.28 + fireGraze * 0.26;
         } else if (role === 0) {
           // Subtle warm grazing rim-catch along the forged-iron chain links
           const linkFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.45));
