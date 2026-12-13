@@ -116,10 +116,12 @@ export interface KingSurfaceTune {
    */
   readonly scepterDetail?: boolean;
   /**
-   * Optional exposure scale applied smoothly only when viewing Bay 1 from the south/reverse walk
-   * (`cameraPosition.z < -76.0`), taming reverse-walk torch wash while leaving forward views untouched.
+   * Optional exposure scale applied purely to south-facing surfaces (`worldNormal.z < -0.05`)
+   * of Bay 1 kings where the baked Bay 1 wall-torch lightmap (`z = -77.1`) runs hot on the
+   * south flank. Pure world-space surface-normal term — zero camera-position dependence,
+   * zero brightness shift in motion.
    */
-  readonly reverseExposure?: number;
+  readonly southFaceExposure?: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -164,8 +166,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 95: refine King 7's amber forearm/cheek saturation to match King 1's satin antique gold and sharpen ruby-cloisonne scale clarity
   // quality3 trial 110: lift King 7's dark ruby-cloisonne scale enamel in Bay 1 torchlight while preserving its calibrated satin antique gold skin, daggers, and skull face
   // quality3 trial 116 (Re-Judge 196 gap 1): add subtle warm gold-rim chamfer along upper belt/pectoral-to-skirt fold bridging torso into ruby scale skirt
-  // quality3 trial 142 (Defect B): tame pale reverse-walk torch wash on right_1 shoulder/torso while leaving forward gallery.look/test untouched (0 px)
-  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96], beltChamfer: 0.70, reverseExposure: 0.52 },
+  // quality3 trial 144 (Defect B source fix): tame hot south-facing baked Bay 1 torch flank on right_1 (pure worldNormal.z, zero camera-position dependence)
+  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96], beltChamfer: 0.70, southFaceExposure: 0.54 },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
   // quality3 trial 24: warm burnished royal gold patina contrasting against King 8's cobalt-lapis robe and right_2's cool electrum
   // quality3 trial 66: deepen sculpted hammered-gold contrast on King 8's face, cheekbones, and mirror rim while preserving cracked matte lapis robe
@@ -328,8 +330,8 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const revExp = tune.reverseExposure ?? (tune.scepterDetail ? 0.56 : 1);
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, tune.scepterDetail ? 1 : 0, revExp].join('_');
+  const southExp = tune.southFaceExposure ?? (tune.scepterDetail ? 0.58 : 1);
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, tune.scepterDetail ? 1 : 0, southExp].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
@@ -344,21 +346,26 @@ export function applyKingSatinGold(
     const lp = tune.blueTint ?? KING_SATIN.lapisLift;
     const hasVertex = typeof shader.vertexShader === 'string' && shader.vertexShader.includes('#include <project_vertex>');
     const hasScepterDetail = hasVertex && Boolean(tune.scepterDetail);
+    const hasSouthFace = hasVertex && Math.abs(southExp - 1) > 1e-4;
     if (hasVertex) {
+      const extraVaryings = `${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}${hasSouthFace ? '\nvarying float vKingWorldNormalZ;' : ''}`;
+      const southNormalStmt = hasSouthFace
+        ? '\nvKingWorldNormalZ = normalize( mat3( modelMatrix ) * objectNormal ).z;'
+        : '';
       shader.vertexShader = shader.vertexShader
         .replace(
           '#include <common>',
-          `#include <common>\nvarying float vKingWorldY;${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}`,
+          `#include <common>\nvarying float vKingWorldY;${extraVaryings}`,
         )
         .replace(
           '#include <project_vertex>',
           hasScepterDetail
-            ? '#include <project_vertex>\nvec4 kingWPos = modelMatrix * vec4( transformed, 1.0 );\nvKingWorldY = kingWPos.y;\nvKingWorldPos = kingWPos.xyz;'
-            : '#include <project_vertex>\nvKingWorldY = modelMatrix[0].y * transformed.x + modelMatrix[1].y * transformed.y + modelMatrix[2].y * transformed.z + modelMatrix[3].y;',
+            ? `#include <project_vertex>\nvec4 kingWPos = modelMatrix * vec4( transformed, 1.0 );\nvKingWorldY = kingWPos.y;\nvKingWorldPos = kingWPos.xyz;${southNormalStmt}`
+            : `#include <project_vertex>\nvKingWorldY = modelMatrix[0].y * transformed.x + modelMatrix[1].y * transformed.y + modelMatrix[2].y * transformed.z + modelMatrix[3].y;${southNormalStmt}`,
         );
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <common>',
-        `#include <common>\nvarying float vKingWorldY;${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}`,
+        `#include <common>\nvarying float vKingWorldY;${extraVaryings}`,
       );
     }
     const scepterDetailCode = hasScepterDetail
@@ -450,8 +457,8 @@ export function applyKingSatinGold(
     const grainGuard = hasVertex ? 'metalnessFactor > 0.001 || vKingWorldY < -2.64' : 'metalnessFactor > 0.001';
     const exposureCode =
       (Math.abs(tune.exposure - 1) > 1e-4 ? `\n          outgoingLight *= ${tune.exposure.toFixed(3)};` : '') +
-      (Math.abs(revExp - 1) > 1e-4
-        ? `\n          outgoingLight *= mix( 1.0, ${revExp.toFixed(3)}, smoothstep( 81.2, 83.5, -cameraPosition.z ) );`
+      (hasSouthFace
+        ? `\n          outgoingLight *= mix( 1.0, ${southExp.toFixed(3)}, smoothstep( 0.05, 0.50, -vKingWorldNormalZ ) );`
         : '');
     const contrastCode = Math.abs(tune.contrast - 1) > 1e-4
       ? `\n          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
