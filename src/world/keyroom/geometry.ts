@@ -1022,6 +1022,40 @@ export function buildKeyroomGeometry(
       geometry: new THREE.BoxGeometry(3.36, 0.14, 0.18),
       matrix: makeTransform(-0.6, -0.34, -69.56),
     },
+    // Opaque north/corner/base seam backing (Trial 207): strictly behind visible shell faces,
+    // inside wall thickness z in [-70.18, -70.005] and below floor y <= -3.505, clear of exit doorway
+    // x in [-0.5, +0.5], y in [-3.5, -1.5], gear recess z in [-69.5, -68.5], and Gallery Hall z <= -70.2.
+    // Merged here for 0 extra draw calls.
+    // Behind north wall, west wing (x in [-3.30, -0.52], y in [-3.72, +0.25], z in [-70.18, -70.005])
+    {
+      geometry: new THREE.BoxGeometry(2.78, 3.97, 0.175),
+      matrix: makeTransform(-1.91, -1.735, -70.0925),
+    },
+    // Behind north wall, east wing (x in [+0.52, +1.58], y in [-3.72, +0.25], z in [-70.18, -70.005])
+    {
+      geometry: new THREE.BoxGeometry(1.06, 3.97, 0.175),
+      matrix: makeTransform(1.05, -1.735, -70.0925),
+    },
+    // Behind north wall above exit doorway lintel (x in [-0.55, +0.55], y in [-1.45, +0.25], z in [-70.18, -70.005])
+    {
+      geometry: new THREE.BoxGeometry(1.1, 1.7, 0.175),
+      matrix: makeTransform(0.0, -0.6, -70.0925),
+    },
+    // Sub-floor backing along north-wall base & west-wall corner (x in [-3.30, +1.58], y in [-3.72, -3.505], z in [-70.18, -69.48])
+    {
+      geometry: new THREE.BoxGeometry(4.88, 0.215, 0.7),
+      matrix: makeTransform(-0.86, -3.6125, -69.83),
+    },
+    // Return leg behind west wall north of gear recess (x in [-3.30, -2.605], y in [-3.72, +0.25], z in [-70.18, -69.505])
+    {
+      geometry: new THREE.BoxGeometry(0.695, 3.97, 0.675),
+      matrix: makeTransform(-2.9525, -1.735, -69.8425),
+    },
+    // Return leg behind east wall at east/north corner (x in [+1.405, +1.58], y in [-3.72, +0.25], z in [-70.18, -69.80])
+    {
+      geometry: new THREE.BoxGeometry(0.175, 3.97, 0.38),
+      matrix: makeTransform(1.4925, -1.735, -69.99),
+    },
   ];
   const cavityGeo = mergeGeometryParts(cavityParts);
   // World-space box-projected UVs + subtle upward torch-bounce & deep-shaft AO vertex shading
