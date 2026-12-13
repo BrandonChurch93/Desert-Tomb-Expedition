@@ -14,7 +14,7 @@
   "known_player_path_defects": [
     "Camp-to-Front canyon-mouth sand colour transition and bent-canyon trim join (Front Trial 203 4e146f5) require joined-build verification in quality3/integration-audit."
   ],
-  "sheet": "judging/q3/sheets/camp-331ff25e-sheet.jpg",
+  "sheet": "judging/q3/sheets/camp-8f64a29c-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
@@ -34,40 +34,75 @@
     "session1_3leg_30draw_load_spike": {
       "loadavg_before": "0.88 1.93 2.43",
       "loadavg_after": "3.19 2.48 2.55",
-      "legs_ms": { "A1": 636.9, "B1": 652.1, "A2": 629.3 },
+      "legs_ms": {
+        "A1": 636.9,
+        "B1": 652.1,
+        "A2": 629.3
+      },
       "base_midpoint_ms": 633.1,
-      "base_spread_pct": 1.20,
-      "delta_pct": 3.00,
+      "base_spread_pct": 1.2,
+      "delta_pct": 3.0,
       "note": "Host load spiked 0.88->3.19 during B1; re-ran 5-leg interleaved confirmation."
     },
     "session2_5leg_30draw": {
       "loadavg_before": "2.94 2.44 2.54",
       "loadavg_after": "3.19 2.71 2.62",
-      "legs_ms": { "A1": 643.1, "B1": 636.7, "A2": 640.8, "B2": 644.3, "A3": 651.1 },
+      "legs_ms": {
+        "A1": 643.1,
+        "B1": 636.7,
+        "A2": 640.8,
+        "B2": 644.3,
+        "A3": 651.1
+      },
       "base_median_ms": 643.1,
       "base_mean_ms": 645.0,
-      "base_spread_pct": 1.60,
-      "trial_mean_ms": 640.50,
-      "delta_vs_base_median_pct": -0.40,
-      "delta_vs_base_mean_pct": -0.70,
+      "base_spread_pct": 1.6,
+      "trial_mean_ms": 640.5,
+      "delta_vs_base_median_pct": -0.4,
+      "delta_vs_base_mean_pct": -0.7,
       "spread_note": "Base spread 1.60% > 1.5%; pass stands because trial mean (640.50 ms) beat every individual base leg (643.1, 640.8, 651.1 ms).",
       "verdict": "PASS"
     },
     "verdict": "PASS"
   },
-  "tests": {
-    "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 104,
-    "files_total": 104,
-    "tests_passed": 690,
-    "tests_total": 690,
-    "still_fresh": "PASS (0 diff px)",
-    "verdict": "PASS"
-  },
+  "tests": "106/106 files, 696/696 tests PASS (--maxWorkers=1)",
   "lowest_resources": {
     "root_free_mb": 1618,
     "shm_free_mb": 1153,
     "mem_available_mb": 4403
   },
-  "timestamp_mst": "2026-12-13 05:37 AM MST"
+  "timestamp_mst": "2026-12-13 05:37 AM MST",
+  "head": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74",
+  "trials_covered": "Trials 220-223 (joined outdoor re-judge 245 with Tomb Front e05a0b55d + Escape fa6936207)",
+  "judged_at": "2026-12-13 11:56 MST",
+  "fixed_view_score_only": true,
+  "still_fresh_s": 209.737,
+  "still_fresh_within_30s_of_300s": false,
+  "commit_826e6355_present": true,
+  "speed": {
+    "view": "camp.test",
+    "base_ms": [
+      627.1,
+      631.9
+    ],
+    "base_median_ms": 629.5,
+    "base_spread_pct": 0.76,
+    "trial_ms": 630.8,
+    "delta_pct": 0.21,
+    "draw_calls": "76->74",
+    "triangles": "109299->132557",
+    "loadavg": "2.79 3.19 2.99",
+    "status": "PASS (<= +1.5%)"
+  },
+  "joined_checks": {
+    "z22_29_walk_fwd_vs_rev_diff_px": 0,
+    "night_camp_floating": "none (T222 clean in escape.s13b)",
+    "canyon_mouth_corners": "rounded cleanly (T223)",
+    "note_s13b_triangle_interaction": "Dig Camp cliff subdivision adds ~23-24k tris visible in escape.s13b; combined with Escape night shader, joined escape.s13b measures +12.09%"
+  },
+  "resources": {
+    "root_free_mb": 1553,
+    "shm_free_mb": 1492,
+    "mem_available_mb": 4678
+  }
 }
