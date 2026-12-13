@@ -337,16 +337,18 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
   const forgedIron = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const scale = fbmTiled(seed, hIron, u, v, 8);
     const hammer = tiledNoise2D(seed, hIron ^ 0x5c91, u, v, 24);
-    const rustHint = Math.max(0, scale - 0.62) * 1.4;
+    const peen = tiledNoise2D(seed, hIron ^ 0x9b37, u, v, 44);
+    const rustHint = Math.max(0, scale - 0.58) * 1.65;
+    const burnish = Math.max(0, hammer - 0.58) * 1.35;
 
-    out[0] = 38 + scale * 20 + rustHint * 36;
-    out[1] = 35 + scale * 18 + rustHint * 16;
-    out[2] = 33 + scale * 16 + rustHint * 6;
+    out[0] = 24 + scale * 18 + burnish * 26 + rustHint * 44;
+    out[1] = 22 + scale * 16 + burnish * 22 + rustHint * 18;
+    out[2] = 21 + scale * 15 + burnish * 20 + rustHint * 6;
 
-    const roughness = 0.48 + (1 - hammer) * 0.18 + rustHint * 0.2;
-    const height = 0.5 + (hammer - 0.5) * 0.28 + (scale - 0.5) * 0.14;
+    const roughness = 0.42 + (1 - hammer) * 0.24 + rustHint * 0.26 - burnish * 0.14;
+    const height = 0.5 + (hammer - 0.5) * 0.36 + (peen - 0.5) * 0.16 + (scale - 0.5) * 0.14;
     return {
-      roughness: Math.min(0.88, Math.max(0.36, roughness)),
+      roughness: Math.min(0.90, Math.max(0.28, roughness)),
       height: Math.min(1, Math.max(0, height)),
     };
   });
