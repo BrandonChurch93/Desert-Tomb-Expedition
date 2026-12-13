@@ -1061,17 +1061,17 @@ export function buildKeyroomGeometry(
       const sz = sPos.getZ(i);
       const t = Math.max(0, Math.min(1, -sy));
       const ang = Math.atan2(sz, sx);
-      const collarAO = Math.pow(Math.max(0, 1 - t / 0.20), 1.25) * 0.90;
-      const tipBlend = Math.pow(Math.max(0, (t - 0.58) / 0.42), 1.35);
-      // Restrained tarnished antique-bronze edge catch at the needle tip (no super-1.0 yellow-olive glow)
-      const tipGlint = Math.pow(Math.max(0, (t - 0.80) / 0.20), 1.85);
-      // Deterministic longitudinal patina streaking: cool powdery blue-teal verdigris vs dark oxidized bronze flutes (S07)
+      const collarAO = Math.pow(Math.max(0, 1 - t / 0.22), 1.22) * 0.94;
+      const tipBlend = Math.pow(Math.max(0, (t - 0.44) / 0.56), 1.30);
+      // Warm burnished antique-bronze edge catch along the lower taper and needle tip (S07)
+      const tipGlint = Math.pow(Math.max(0, (t - 0.76) / 0.24), 1.75);
+      // Deterministic longitudinal patina streaking: powdery muted celadon-verdigris vs dark oxidized antique bronze flutes (S07)
       const patinaStreak = 0.5 + 0.5 * Math.sin(ang * 3.0 + t * 5.2) * Math.cos(ang * 2.0 - t * 3.1);
-      const verdigrisBand = (1 - tipBlend * 0.85) * Math.max(0, Math.min(1, (t - 0.14) / 0.22)) * patinaStreak;
-      const shade = Math.max(0.05, 1.0 - collarAO);
-      const r = Math.min(1.0, shade * (0.48 - verdigrisBand * 0.10 + tipBlend * 0.28 + tipGlint * 0.24));
-      const g = Math.min(1.0, shade * (0.76 + verdigrisBand * 0.22 + tipBlend * 0.04 + tipGlint * 0.18));
-      const b = Math.min(1.0, shade * (0.82 + verdigrisBand * 0.20 - tipBlend * 0.18 + tipGlint * 0.10));
+      const verdigrisBand = (1 - tipBlend * 0.88) * Math.max(0, Math.min(1, (t - 0.14) / 0.22)) * patinaStreak;
+      const shade = Math.max(0.04, 1.0 - collarAO);
+      const r = Math.min(1.0, shade * (0.58 - verdigrisBand * 0.08 + tipBlend * 0.34 + tipGlint * 0.22));
+      const g = Math.min(1.0, shade * (0.72 + verdigrisBand * 0.20 + tipBlend * 0.08 + tipGlint * 0.16));
+      const b = Math.min(1.0, shade * (0.74 + verdigrisBand * 0.18 - tipBlend * 0.24 + tipGlint * 0.06));
       sCol[i * 3] = r;
       sCol[i * 3 + 1] = g;
       sCol[i * 3 + 2] = b;
