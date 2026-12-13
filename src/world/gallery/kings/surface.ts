@@ -28,6 +28,39 @@ export function isKingEscapeMode(): boolean {
   return kingEscapeActive;
 }
 
+/**
+ * Unlit-gallery floor constants (quality3 Trial 148b):
+ * - KING_UNLIT_CLEAR_COLOR clears king sumTarget lightmaps (diffuse channel, cool-weighted against warm uGalleryTint).
+ * - KING_UNLIT_EMISSIVE_FLOOR adds a faint neutral-cool emissive floor on king MeshStandardMaterials so high-metalness
+ *   gold robes (where lightMap is attenuated by 1 - metalness) stay above pure black without any grey or blue veil.
+ * Both scale smoothly per lit torch via kingUnlitShare(litFlags) and drop to 0 in escape mode or when all torches are lit.
+ */
+export const KING_UNLIT_CLEAR_COLOR = new THREE.Color().setRGB(
+  0.018,
+  0.026,
+  0.048,
+  THREE.LinearSRGBColorSpace,
+);
+export const KING_UNLIT_EMISSIVE_FLOOR = new THREE.Color().setRGB(
+  0.0026,
+  0.0030,
+  0.0040,
+  THREE.LinearSRGBColorSpace,
+);
+
+/**
+ * Linear per-torch unlit share in [0, 1], matching Gallery Hall's openingShare (lit / 6):
+ * 1 when 0 torches are lit, fading by 1/6 per lit torch to 0 once 6+ torches are lit
+ * (so gallery.look, gallery.test, and f217 have 0 differing pixels).
+ */
+export function kingUnlitShare(litFlags: readonly boolean[]): number {
+  let lit = 0;
+  for (let i = 0; i < litFlags.length; i++) {
+    if (litFlags[i]) lit++;
+  }
+  return Math.max(0, 1 - lit / 6);
+}
+
 /** Relief scale applied to every king material. */
 export const KING_NORMAL_SCALE =
   GALLERY_LIGHTING_CONFIG.goldNormalScale * KING_NORMAL_SCALE_MULTIPLIER;
@@ -621,6 +654,7 @@ export function applyKingSatinGold(
             float kingNew = ${KING_SATIN.kneeStart.toFixed(3)} + kingSpan * ( 1.0 - exp( -kingOver / kingSpan ) );
             outgoingLight *= kingNew / kingMax;
           }
+          outgoingLight = max( outgoingLight, totalEmissiveRadiance );
         }
         #include <opaque_fragment>`,
       )

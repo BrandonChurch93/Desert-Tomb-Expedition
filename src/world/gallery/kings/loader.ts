@@ -38,7 +38,15 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
-import { KING_NORMAL_SCALE, applyKingSatinGold, isKingEscapeMode, kingTuneForSlot } from './surface';
+import {
+  KING_NORMAL_SCALE,
+  KING_UNLIT_CLEAR_COLOR,
+  KING_UNLIT_EMISSIVE_FLOOR,
+  applyKingSatinGold,
+  isKingEscapeMode,
+  kingTuneForSlot,
+  kingUnlitShare,
+} from './surface';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
@@ -576,15 +584,23 @@ function buildFarBayKingClone(
 
   let sumDirty = true;
   let hasSummed = false;
-  let unlitFloorActive = false;
-  let lastClearedUnlit = false;
-  const unlitClearColor = new THREE.Color(0.018, 0.026, 0.048);
+  let unlitShare = 0;
+  let lastAppliedShare = -1;
+  const clearScratch = new THREE.Color();
   const prevClear = new THREE.Color();
+  let kingMaterial: THREE.MeshStandardMaterial | null = null;
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
-    const wantUnlit = unlitFloorActive && !isKingEscapeMode();
-    if (!sumDirty && wantUnlit === lastClearedUnlit) return;
+    const effectiveShare = isKingEscapeMode() ? 0 : unlitShare;
+    if (effectiveShare !== lastAppliedShare && kingMaterial) {
+      if (effectiveShare <= 0) {
+        kingMaterial.emissive.setRGB(0, 0, 0);
+      } else {
+        kingMaterial.emissive.copy(KING_UNLIT_EMISSIVE_FLOOR).multiplyScalar(effectiveShare);
+      }
+    }
+    if (!sumDirty && effectiveShare === lastAppliedShare) return;
     sumDirty = false;
-    lastClearedUnlit = wantUnlit;
+    lastAppliedShare = effectiveShare;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
@@ -596,7 +612,12 @@ function buildFarBayKingClone(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(wantUnlit ? unlitClearColor : 0x000000, 1);
+    if (effectiveShare <= 0) {
+      renderer.setClearColor(0x000000, 1);
+    } else {
+      clearScratch.copy(KING_UNLIT_CLEAR_COLOR).multiplyScalar(effectiveShare);
+      renderer.setClearColor(clearScratch, 1);
+    }
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -637,6 +658,7 @@ function buildFarBayKingClone(
   });
   applyKingSatinGold(material, kingTuneForSlot(cloneSpec.slot));
   applyGalleryKingClamp(material);
+  kingMaterial = material;
   disposables.push(material);
 
   const root = source.root.clone(true);
@@ -719,9 +741,9 @@ function buildFarBayKingClone(
 
   const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
     let changed = !hasSummed;
-    const nextUnlit = !litFlags.some(Boolean);
-    if (unlitFloorActive !== nextUnlit) {
-      unlitFloorActive = nextUnlit;
+    const nextShare = kingUnlitShare(litFlags);
+    if (unlitShare !== nextShare) {
+      unlitShare = nextShare;
       changed = true;
     }
     for (const lm of layerMaterials) {
@@ -938,15 +960,23 @@ async function loadSingleKing(
 
   let sumDirty = true;
   let hasSummed = false;
-  let unlitFloorActive = false;
-  let lastClearedUnlit = false;
-  const unlitClearColor = new THREE.Color(0.018, 0.026, 0.048);
+  let unlitShare = 0;
+  let lastAppliedShare = -1;
+  const clearScratch = new THREE.Color();
   const prevClear = new THREE.Color();
+  let kingMaterial: THREE.MeshStandardMaterial | null = null;
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
-    const wantUnlit = unlitFloorActive && !isKingEscapeMode();
-    if (!sumDirty && wantUnlit === lastClearedUnlit) return;
+    const effectiveShare = isKingEscapeMode() ? 0 : unlitShare;
+    if (effectiveShare !== lastAppliedShare && kingMaterial) {
+      if (effectiveShare <= 0) {
+        kingMaterial.emissive.setRGB(0, 0, 0);
+      } else {
+        kingMaterial.emissive.copy(KING_UNLIT_EMISSIVE_FLOOR).multiplyScalar(effectiveShare);
+      }
+    }
+    if (!sumDirty && effectiveShare === lastAppliedShare) return;
     sumDirty = false;
-    lastClearedUnlit = wantUnlit;
+    lastAppliedShare = effectiveShare;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
@@ -958,7 +988,12 @@ async function loadSingleKing(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(wantUnlit ? unlitClearColor : 0x000000, 1);
+    if (effectiveShare <= 0) {
+      renderer.setClearColor(0x000000, 1);
+    } else {
+      clearScratch.copy(KING_UNLIT_CLEAR_COLOR).multiplyScalar(effectiveShare);
+      renderer.setClearColor(clearScratch, 1);
+    }
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -1000,6 +1035,7 @@ async function loadSingleKing(
   });
   applyKingSatinGold(material, kingTuneForSlot(spec.slot));
   applyGalleryKingClamp(material);
+  kingMaterial = material;
   disposables.push(material);
 
   const root = gltf.scene;
@@ -1067,9 +1103,9 @@ async function loadSingleKing(
 
   const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
     let changed = !hasSummed;
-    const nextUnlit = !litFlags.some(Boolean);
-    if (unlitFloorActive !== nextUnlit) {
-      unlitFloorActive = nextUnlit;
+    const nextShare = kingUnlitShare(litFlags);
+    if (unlitShare !== nextShare) {
+      unlitShare = nextShare;
       changed = true;
     }
     for (const lm of layerMaterials) {

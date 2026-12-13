@@ -14,7 +14,15 @@ import {
   GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
-import { KING_NORMAL_SCALE, KING_TUNE_DEFAULT, applyKingSatinGold, isKingEscapeMode } from '../kings/surface';
+import {
+  KING_NORMAL_SCALE,
+  KING_TUNE_DEFAULT,
+  KING_UNLIT_CLEAR_COLOR,
+  KING_UNLIT_EMISSIVE_FLOOR,
+  applyKingSatinGold,
+  isKingEscapeMode,
+  kingUnlitShare,
+} from '../kings/surface';
 import { torchFlicker } from '../architecture/loader';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
@@ -216,17 +224,30 @@ export async function loadGalleryBay1(
     }
   }
 
-  // quality3 trial 148: tone-matched midnight-indigo unlit floor (cool-weighted to counter warm uGalleryTint,
-  // landing unlit kings at sRGB ~[3, 4, 7] matching Gallery Hall Trial 46); strictly 0-torch & non-escape only.
-  const unlitClearColor = new THREE.Color(0.018, 0.026, 0.048);
-  let unlitFloorActive = false;
-  let lastClearedUnlit = false;
+  // quality3 trial 148b: per-torch fading unlit clear + faint emissive floor on king materials; 0 in escape or full firelight.
+  const clearScratch = new THREE.Color();
+  const kingMaterials: THREE.MeshStandardMaterial[] = [];
+  let unlitShare = 0;
+  let lastAppliedShare = -1;
+
+  const syncKingUnlitEmissive = (share: number): void => {
+    for (const m of kingMaterials) {
+      if (share <= 0) {
+        m.emissive.setRGB(0, 0, 0);
+      } else {
+        m.emissive.copy(KING_UNLIT_EMISSIVE_FLOOR).multiplyScalar(share);
+      }
+    }
+  };
 
   const sumKing1Layers = (renderer: THREE.WebGLRenderer): void => {
-    const wantUnlit = unlitFloorActive && !isKingEscapeMode();
-    if ((!sumDirty && wantUnlit === lastClearedUnlit) || !sumTarget || !sumScene || !sumCamera) return;
+    const effectiveShare = isKingEscapeMode() ? 0 : unlitShare;
+    if (effectiveShare !== lastAppliedShare) {
+      syncKingUnlitEmissive(effectiveShare);
+    }
+    if ((!sumDirty && effectiveShare === lastAppliedShare) || !sumTarget || !sumScene || !sumCamera) return;
     sumDirty = false;
-    lastClearedUnlit = wantUnlit;
+    lastAppliedShare = effectiveShare;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
@@ -239,7 +260,12 @@ export async function loadGalleryBay1(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(wantUnlit ? unlitClearColor : 0x000000, 1);
+    if (effectiveShare <= 0) {
+      renderer.setClearColor(0x000000, 1);
+    } else {
+      clearScratch.copy(KING_UNLIT_CLEAR_COLOR).multiplyScalar(effectiveShare);
+      renderer.setClearColor(clearScratch, 1);
+    }
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -308,7 +334,10 @@ export async function loadGalleryBay1(
       instanced: false,
       decodeRgbmPow4: !usingMultiSheets,
     });
-    if (part.id === 'king_left1') applyKingSatinGold(mat, { ...KING_TUNE_DEFAULT, scepterDetail: true });
+    if (part.id === 'king_left1') {
+      applyKingSatinGold(mat, { ...KING_TUNE_DEFAULT, scepterDetail: true });
+      kingMaterials.push(mat);
+    }
     disposables.push(mat);
 
     let hookedSum = false;
@@ -377,9 +406,9 @@ export async function loadGalleryBay1(
           }
         }
       }
-      const nextUnlit = !lit && multiLayerMats.every((lm) => !lm.mat.visible);
-      if (unlitFloorActive !== nextUnlit) {
-        unlitFloorActive = nextUnlit;
+      const nextShare = !lit && multiLayerMats.every((lm) => !lm.mat.visible) ? 1 : 0;
+      if (unlitShare !== nextShare) {
+        unlitShare = nextShare;
         changed = true;
       }
       if (changed) sumDirty = true;
@@ -394,9 +423,9 @@ export async function loadGalleryBay1(
       return;
     }
     let changed = !hasSummed;
-    const nextUnlit = !litFlags.some(Boolean);
-    if (unlitFloorActive !== nextUnlit) {
-      unlitFloorActive = nextUnlit;
+    const nextShare = kingUnlitShare(litFlags);
+    if (unlitShare !== nextShare) {
+      unlitShare = nextShare;
       changed = true;
     }
     for (const lm of multiLayerMats) {
