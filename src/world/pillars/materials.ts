@@ -374,8 +374,8 @@ float pillarsWallSootPlume(vec3 wp) {
       float wingGroove = wingSpan * exp(-pow((abs(dyWing) - 1.02) / 0.22, 2.0));
       float featherFlute = (0.5 + 0.5 * sin(fdAx * 17.0 - (fdY - 2.02) * 11.0)) * (0.65 + 0.35 * sin(dyWing * 6.28318));
       float cavettoFlute = smoothstep(2.50, 2.55, fdY) * (1.0 - smoothstep(2.74, 2.82, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * (0.5 + 0.5 * sin(fdAx * 18.0));
-      float reliefShadow = clamp(sunDiskGroove * 0.50 + wingGroove * 0.46 + corniceShadowLine * 0.48 + cavettoFlute * 0.17, 0.0, 0.68);
-      float reliefHighlight = clamp(sunDiskFill * 0.36 + wingFill * (0.19 + 0.17 * featherFlute) + (1.0 - cavettoFlute) * smoothstep(2.52, 2.58, fdY) * (1.0 - smoothstep(2.74, 2.80, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * 0.15, 0.0, 0.42);
+      float reliefShadow = clamp(sunDiskGroove * 0.56 + wingGroove * 0.52 + corniceShadowLine * 0.52 + cavettoFlute * 0.19, 0.0, 0.72);
+      float reliefHighlight = clamp(sunDiskFill * 0.42 + wingFill * (0.23 + 0.20 * featherFlute) + (1.0 - cavettoFlute) * smoothstep(2.52, 2.58, fdY) * (1.0 - smoothstep(2.74, 2.80, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * 0.17, 0.0, 0.48);
       float portalAo = jambRevealAo * centerSeamAo * (1.0 - pilasterSeam * 0.46) * (1.0 - underCornice * 0.68) * (1.0 - underArch * 0.46) * (1.0 - underLintelSoffit * 0.50) * sillAo * (1.0 - reliefShadow);
       // 3. Firelit warm bevel relief catching the stepped reveal pilasters, architrave lip, torus roll, cavetto bevel & winged-sun carving
       float fireWarmthY = 1.0 - smoothstep(-3.4, 2.2, fdY);
@@ -387,13 +387,13 @@ float pillarsWallSootPlume(vec3 wp) {
       float bevelCatch = clamp(sideBevel * (0.55 + 0.45 * fireWarmthY) + underBevel * 0.88 + pilasterFrontEdge * (0.55 + 0.45 * fireWarmthY) + archEdge * 0.65 + torusBand * 0.82 + reliefHighlight * 1.15, 0.0, 1.0);
       vec3 fireTint = mix(vec3(1.0), vec3(1.22, 1.12, 0.96), bevelCatch * 0.65);
       // Warm-dark tonal separation on outer pylon piers so the inner reveal pilasters & sun seal read with monumental contrast
-      float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.22;
+      float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.24;
       // Recessed far door leaves (front face at z ~ -53.00): pale dusty sandstone slab lift in the middle
       // while preserving crisp jamb perimeter AO, center meeting seam, and weathered threshold darkening
       float doorLeafMask = (1.0 - smoothstep(-52.98, -52.92, fdZ)) * (1.0 - smoothstep(1.36, 1.44, fdAx)) * (1.0 - smoothstep(1.36, 1.44, fdY));
-      float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.72) * smoothstep(-3.48, -2.85, fdY);
-      vec3 leafSandLift = mix(vec3(1.0), vec3(1.52, 1.50, 1.46), leafCenterField * 0.88);
-      diffuseColor.rgb *= portalAo * outerPierTone * fireTint * leafSandLift * (1.0 + reliefHighlight * 0.55);
+      float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.70) * smoothstep(-3.48, -2.85, fdY);
+      vec3 leafSandLift = mix(vec3(1.0), vec3(1.62, 1.58, 1.52), leafCenterField * 0.90);
+      diffuseColor.rgb *= portalAo * outerPierTone * fireTint * leafSandLift * (1.0 + reliefHighlight * 0.60);
     `,
       )
       .replace(
@@ -404,18 +404,18 @@ float pillarsWallSootPlume(vec3 wp) {
       // with tighter pylon falloff so the outer sandstone piers stay weathered and monumental (matching S04)
       vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
       float sealDist = length(sealDelta * vec3(0.82, 0.68, 1.0));
-      float sealHalo = exp(-sealDist * 0.65) * 1.15;
-      float pylonFill = exp(-sealDist * 0.26) * 0.38;
+      float sealHalo = exp(-sealDist * 0.64) * 1.24;
+      float pylonFill = exp(-sealDist * 0.26) * 0.40;
       // Broad luminous golden-sandstone bounce across the recessed door leaves around the struck sun seal (S04 centerpiece)
-      float leafSealDist = length((vFarDoorWorldPos.xy - vec2(0.0, -1.65)) * vec2(0.78, 0.56));
-      float leafSealBounce = doorLeafMask * (exp(-leafSealDist * 0.85) * 1.42 + exp(-leafSealDist * 0.34) * 0.62) * (1.0 - jambPerimeter * 0.48);
+      float leafSealDist = length((vFarDoorWorldPos.xy - vec2(0.0, -1.65)) * vec2(0.76, 0.54));
+      float leafSealBounce = doorLeafMask * (exp(-leafSealDist * 0.82) * 1.56 + exp(-leafSealDist * 0.33) * 0.70) * (1.0 - jambPerimeter * 0.46);
       // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
       float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
-      totalEmissiveRadiance *= (sealHalo + pylonFill + leafSealBounce) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62 + reliefHighlight * 0.85);
+      totalEmissiveRadiance *= (sealHalo + pylonFill + leafSealBounce) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.65 + reliefHighlight * 0.92);
     `,
       );
   };
-  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v8';
+  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v9';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
