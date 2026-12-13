@@ -512,28 +512,38 @@ function createMummyGarlandsAndNecklaces(
   petalMat.customProgramCacheKey = () => 'burial.mummy.driedPetal.v2';
   petalMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPetalLocalPos = position;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;\nvarying vec3 vPetalWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvPetalLocalPos = position;\n#ifdef USE_INSTANCING\nvPetalWorldPos = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;\n#else\nvPetalWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\n#endif',
+      );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;\nvarying vec3 vPetalWorldPos;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
         {
-          // Fine longitudinal botanical veins, deep inner blossom cup & trough AO, desiccated antique straw-parchment tone & browned papery curled edges (S11 / T100 / T123 / T136)
-          float vein = 0.5 + 0.5 * sin(vPetalLocalPos.x * 2600.0 + sin(vPetalLocalPos.z * 320.0) * 1.4);
+          // Fine longitudinal botanical veins, deep inner blossom cup & trough AO, per-petal desiccated straw/ochre/sepia variation & toasted curled rims (S11 / T100 / T123 / T136 / T156)
+          float vein = abs(fract(vPetalLocalPos.x * 420.0 + vPetalLocalPos.z * 28.0) * 2.0 - 1.0);
           float tipT = clamp(vPetalLocalPos.z / 0.0195, 0.0, 1.0);
           float edgeT = clamp(abs(vPetalLocalPos.x) / 0.0042, 0.0, 1.0);
-          float mottle = 0.5 + 0.5 * sin(vPetalLocalPos.z * 480.0 + vPetalLocalPos.x * 920.0);
-          float cupAo = mix(0.28, 1.0, smoothstep(0.0, 0.50, tipT));
-          float troughAo = 1.0 - 0.26 * (1.0 - edgeT) * smoothstep(0.08, 0.72, tipT);
-          // Shift pale peachy tint into authentic 3,000-year-old desiccated straw-parchment & toasted umber matching SR1 11
+          vec2 pCell = floor(vPetalWorldPos.xz * 82.0);
+          float pHash = fract(dot(pCell, vec2(0.75487766, 0.56984029)));
+          float pHash2 = fract(dot(pCell + vec2(3.1, 7.3), vec2(0.4132, 0.8291)));
+          float mottle = abs(fract(vPetalLocalPos.z * 78.0 + vPetalLocalPos.x * 145.0 + pHash * 3.7) * 2.0 - 1.0);
+          float cupAo = mix(0.24, 1.0, smoothstep(0.0, 0.52, tipT));
+          float troughAo = 1.0 - 0.30 * (1.0 - edgeT) * smoothstep(0.08, 0.72, tipT);
+          // Shift pale peachy tint into authentic 3,000-year-old desiccated straw-parchment, toasted ochre & dried sepia per petal
           float pLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-          vec3 dryCol = mix(diffuseColor.rgb, vec3(pLuma * 0.94, pLuma * 0.78, pLuma * 0.52), 0.78) * 0.66 * cupAo * troughAo;
-          dryCol *= (0.78 + 0.36 * vein) * (0.84 + 0.26 * mottle);
-          // Browned/aged papery edge crisping along the outermost curled tip & rim
-          float edgeBrown = smoothstep(0.62, 0.99, edgeT) * smoothstep(0.30, 0.92, tipT);
-          dryCol = mix(dryCol, dryCol * vec3(0.54, 0.41, 0.28), edgeBrown * 0.68);
+          vec3 dryTint = mix(vec3(0.84, 0.64, 0.38), vec3(1.04, 0.90, 0.64), pHash);
+          dryTint = mix(dryTint, vec3(0.74, 0.54, 0.36), smoothstep(0.65, 1.0, pHash2) * 0.45);
+          vec3 dryCol = mix(diffuseColor.rgb, vec3(pLuma) * dryTint, 0.84) * (0.62 + 0.16 * pHash) * cupAo * troughAo;
+          dryCol *= (0.76 + 0.38 * vein) * (0.84 + 0.28 * mottle);
+          // Paper-thin toasted amber rim translucency near upper blade edges + browned/aged papery tip crisping
+          float rimWarm = smoothstep(0.55, 0.95, edgeT) * smoothstep(0.25, 0.78, tipT) * (1.0 - smoothstep(0.80, 1.0, tipT));
+          dryCol += vec3(0.036, 0.022, 0.008) * rimWarm * (0.6 + 0.4 * pHash);
+          float edgeBrown = smoothstep(0.64, 0.99, edgeT) * smoothstep(0.36, 0.94, tipT);
+          dryCol = mix(dryCol, dryCol * vec3(0.46, 0.33, 0.21), edgeBrown * 0.74);
           diffuseColor.rgb = max(dryCol, vec3(0.0));
         }`,
       );
