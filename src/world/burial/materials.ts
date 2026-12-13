@@ -293,15 +293,13 @@ varying vec3 vBronzeWorldNormal;`,
                         * smoothstep( -0.015, -0.012, _lp.y )
                         * ( 1.0 - smoothstep( 0.009, 0.012, _lp.y ) );
           float _keyhole = _frontBoss * max( _khBore, _khSlot );
-          float _lockShade = 1.0
-            + 0.34 * _bevelRim
-            + 0.38 * _bossRim
-            + 0.28 * _rivetHi
-            - 0.62 * _frameGroove
-            - 0.58 * _bossGroove
-            - 0.42 * _rivetRing;
-          diffuseColor.rgb *= vec3( 1.12, 1.08, 0.94 ) * max( _lockShade, 0.22 );
-          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.015, 0.011, 0.008 ), _keyhole );
+          // Deep chased antique dark-bronze field with burnished antique-gold bevel rim, circular boss ring & corner rivets (T78 / T137)
+          float _lPat = 0.5 + 0.5 * ( sin( _lp.x * 165.0 + _lp.y * 120.0 ) * cos( _lp.y * 185.0 - _lp.x * 110.0 ) );
+          float _lockHi = clamp( _bevelRim * 0.90 + _bossRim * 1.05 + _rivetHi * 0.85, 0.0, 1.0 );
+          float _lockGroove = clamp( _frameGroove * 0.74 + _bossGroove * 0.70 + _rivetRing * 0.52, 0.0, 0.84 );
+          vec3 _lockTone = mix( vec3( 0.58, 0.52, 0.36 ), vec3( 1.02, 0.86, 0.50 ), _lockHi );
+          diffuseColor.rgb *= _lockTone * ( 0.84 + 0.28 * _lPat ) * ( 1.0 - _lockGroove );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.012, 0.009, 0.006 ), _keyhole );
         }`,
       )
       .replace(
