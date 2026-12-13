@@ -533,15 +533,15 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.patinatedBronze.roughnessMap,
     bumpMap: atlas.patinatedBronze.bumpMap,
     bumpScale: 0.048,
-    color: 0x86c4a8,
-    roughness: 0.62,
-    metalness: 0.28,
-    emissive: new THREE.Color(0xdccba0),
+    color: 0x7c6850,
+    roughness: 0.54,
+    metalness: 0.52,
+    emissive: new THREE.Color(0xc89a5c),
     emissiveIntensity: 0.0,
     vertexColors: true,
   });
-  // Aged verdigris bronze patina on pedestals, mirror backs & collars (matching S04) with grounded floor-contact AO
-  // and warm bronze rim glint
+  // Aged dark temple bronze with restrained verdigris patina on pedestals, mirror backs & collars (matching S04),
+  // grounded floor-contact AO, and warm antique-bronze rim glint without chartreuse/olive-yellow shift under torchlight
   patinatedBronze.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBronzeWorldPos;\nvarying vec3 vBronzeWorldNorm;')
@@ -552,10 +552,12 @@ float pillarsWallSootPlume(vec3 wp) {
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
         float bzBezelZone = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
-        float bzPatina = smoothstep(0.08, 0.64, bzFacing) * 0.82 * (1.0 - 0.54 * bzBezelZone * (1.0 - bzFacing));
-        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.36, 0.78, 0.68), vec3(0.08, 0.24, 0.20), 0.62);
+        float bzPatina = smoothstep(0.14, 0.72, bzFacing) * mix(0.42, 0.14, bzBezelZone);
+        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.56, 0.74, 0.62), vec3(0.08, 0.13, 0.10), 0.58);
         diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.74, 1.24, 0.54), bzBezelZone * (1.0 - bzFacing) * 0.84);
+        // Dark burnished antique bronze on the mirror bezel and yoke so warm torch/fire light never turns olive-yellow
+        vec3 bzAntique = diffuseColor.rgb * vec3(1.12, 0.80, 0.44);
+        diffuseColor.rgb = mix(diffuseColor.rgb, bzAntique, bzBezelZone * (0.48 + 0.36 * (1.0 - bzFacing)));
         // Settled desert limestone-sand dust on upward-facing stepped pedestal base ledges (matching S04)
         float bzUpDust = smoothstep(0.24, 0.76, normalize(vBronzeWorldNorm).y) * (1.0 - smoothstep(-3.32, -2.98, vBronzeWorldPos.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.66, 0.61, 0.52), bzUpDust * 0.74);
@@ -574,12 +576,12 @@ float pillarsWallSootPlume(vec3 wp) {
         // Keep the dusty stepped pedestal base matte and grounded while letting the stem & mirror bezel catch warm bronze rim glint
         float bzUpMask = smoothstep(0.32, 0.76, normalize(vBronzeWorldNorm).y) * (1.0 - bzBezelEm);
         float bzFootRimFade = smoothstep(-3.34, -2.92, vBronzeWorldPos.y) * (1.0 - bzUpMask * 0.85);
-        float bzEdgeGate = smoothstep(0.34, 0.80, bzRim);
-        vec3 bzRimTint = mix(vec3(0.94, 0.80, 0.54), mix(vec3(1.30, 1.02, 0.56), vec3(1.48, 1.02, 0.44), bzBezelEm), smoothstep(0.40, 0.88, bzRim));
-        totalEmissiveRadiance *= bzFootRimFade * (0.35 + 0.65 * bzEdgeGate) * (1.0 + 0.56 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.26 + 1.08 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.55);
+        float bzEdgeGate = smoothstep(0.38, 0.84, bzRim);
+        vec3 bzRimTint = mix(vec3(0.92, 0.66, 0.34), mix(vec3(1.12, 0.74, 0.34), vec3(1.18, 0.72, 0.30), bzBezelEm), smoothstep(0.40, 0.88, bzRim));
+        totalEmissiveRadiance *= bzFootRimFade * (0.30 + 0.70 * bzEdgeGate) * (1.0 + 0.22 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.24 + 0.96 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.25);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v15';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v16';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
