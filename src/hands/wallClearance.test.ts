@@ -6,12 +6,14 @@ import {
   computeTorchOutdoorDaylightFactor,
   computeTorchWallLightFactor,
   distanceToNearestStoneWall,
+  enforceHandPairSeparation,
   HAND_TUCK_START_M,
   LIGHT_MIN_FACTOR,
   LIGHT_SOFTEN_START_M,
+  MIN_HAND_PAIR_SEPARATION_M,
   syncDynamicStoneObstacles,
 } from './wallClearance';
-import { buildExplorerHandsPair, buildPitchTorch } from './models';
+import { buildExplorerHandsPair, buildPitchTorch, buildTorchHolderMesh } from './models';
 
 function cameraMatrix(pos: [number, number, number], look: [number, number, number]): THREE.Matrix4 {
   const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.05, 200);
@@ -255,6 +257,59 @@ describe('wallClearance (hand/tool doorway tuck)', () => {
       expect(computeHandWallTuck(mEscape, 'left', -0.22, -0.11, -0.54).forwardTuck).toBe(0);
     } finally {
       clearDynamicStoneObstacles();
+    }
+  });
+
+  it('keeps minimum tool separation in narrow doorways (Treasury, Bridge->Keyroom, Keyroom->Gallery, Tomb Front) and leaves open rooms untouched', () => {
+    const narrowDoorways: [string, [number, number, number], [number, number, number]][] = [
+      ['Tomb Front door', [0, 1.55, 0.35], [0, 1.55, -5.0]],
+      ['Pillars -> Treasury threshold', [4.95, -1.85, -39.75], [9.5, -1.95, -39.75]],
+      ['Bridge -> Key Room door', [0, -1.85, -65.0], [0, -1.85, -69.0]],
+      ['Key Room -> Gallery door', [0, -1.85, -70.0], [0, -1.85, -76.0]],
+    ];
+    for (const [, pos, tgt] of narrowDoorways) {
+      const m = cameraMatrix(pos, tgt);
+      const rawL = computeHandWallTuck(m, 'left', -0.24, -0.22, -0.36);
+      const rawR = computeHandWallTuck(m, 'right', 0.24, -0.22, -0.36);
+      const [l, r] = enforceHandPairSeparation(rawL, rawR, -0.24, 0.24);
+      const sep = (0.24 + r.offsetX) - (-0.24 + l.offsetX);
+      expect(sep).toBeGreaterThanOrEqual(MIN_HAND_PAIR_SEPARATION_M - 1e-6);
+      expect(l.offsetZ).toBeGreaterThanOrEqual(rawL.offsetZ);
+      expect(r.offsetZ).toBeGreaterThanOrEqual(rawR.offsetZ);
+    }
+
+    // Open room (Gallery centre) must return exact unchanged references (0 px diff guarantee)
+    const mGallery = cameraMatrix([0, -1.85, -78.0], [0, -1.9, -88.0]);
+    const rawL = computeHandWallTuck(mGallery, 'left', -0.24, -0.22, -0.36);
+    const rawR = computeHandWallTuck(mGallery, 'right', 0.24, -0.22, -0.36);
+    const [l, r] = enforceHandPairSeparation(rawL, rawR, -0.24, 0.24);
+    expect(l).toBe(rawL);
+    expect(r).toBe(rawR);
+  });
+
+  it('hides duplicate iron bracket meshes on holder_treasury_entry while keeping socketAnchor active and other wall holders visible', () => {
+    const treasuryHolder = buildTorchHolderMesh({ variant: 'wall' });
+    const rampHolder = buildTorchHolderMesh({ variant: 'wall' });
+    try {
+      treasuryHolder.root.name = 'holder_treasury_entry';
+      rampHolder.root.name = 'holder_ramp_top';
+      treasuryHolder.root.updateMatrixWorld(true);
+      rampHolder.root.updateMatrixWorld(true);
+
+      const treasuryMeshes: THREE.Mesh[] = [];
+      treasuryHolder.root.traverse((o) => { if (o instanceof THREE.Mesh) treasuryMeshes.push(o); });
+      expect(treasuryMeshes.length).toBeGreaterThan(0);
+      expect(treasuryMeshes.every((m) => !m.visible)).toBe(true);
+      expect(treasuryHolder.root.visible).toBe(true);
+      expect(treasuryHolder.socketAnchor.visible).toBe(true);
+
+      const rampMeshes: THREE.Mesh[] = [];
+      rampHolder.root.traverse((o) => { if (o instanceof THREE.Mesh) rampMeshes.push(o); });
+      expect(rampMeshes.length).toBeGreaterThan(0);
+      expect(rampMeshes.every((m) => m.visible)).toBe(true);
+    } finally {
+      treasuryHolder.dispose();
+      rampHolder.dispose();
     }
   });
 });

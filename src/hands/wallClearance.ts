@@ -10,6 +10,7 @@ export const HAND_TUCK_START_M = 0.42;
 export const HAND_TUCK_FULL_M = 0.16;
 export const HAND_FWD_TUCK_START_M = 0.68;
 export const HAND_FWD_TUCK_FULL_M = 0.24;
+export const MIN_HAND_PAIR_SEPARATION_M = 0.30;
 
 export const LIGHT_SOFTEN_START_M = 0.85;
 export const LIGHT_MIN_FACTOR = 0.05;
@@ -407,6 +408,49 @@ export function computeHandWallTuck(
     rotY: s * 0.06 * lateralTuck * lateralXScale,
     rotZ: s * 0.24 * lateralTuck * lateralXScale,
   };
+}
+
+/**
+ * Enforces a minimum horizontal separation (`MIN_HAND_PAIR_SEPARATION_M`) between the left
+ * (carried torch) and right (pry bar) hands when narrow doorway jambs retract both hands inward
+ * simultaneously, preventing the pry-bar hook from overlapping the torch basket.
+ *
+ * Returns inputs completely untouched whenever separation is already >= `MIN_HAND_PAIR_SEPARATION_M`
+ * (0 px change on all open rooms, fixed views, and mild single-wall grazes).
+ */
+export function enforceHandPairSeparation(
+  left: HandWallTuckResult,
+  right: HandWallTuckResult,
+  leftBaseX: number,
+  rightBaseX: number,
+): readonly [HandWallTuckResult, HandWallTuckResult] {
+  const restSep = rightBaseX - leftBaseX;
+  const maxTotalInward = Math.max(0, restSep - MIN_HAND_PAIR_SEPARATION_M);
+  const leftInward = left.offsetX > 0 ? left.offsetX : 0;
+  const rightInward = right.offsetX < 0 ? -right.offsetX : 0;
+  const totalInward = leftInward + rightInward;
+  if (totalInward <= maxTotalInward || totalInward <= 1e-6) {
+    return [left, right];
+  }
+  const scale = maxTotalInward / totalInward;
+  const clamped = totalInward - maxTotalInward;
+  const extraZ = Math.min(0.08, clamped * 0.25);
+  return [
+    {
+      ...left,
+      offsetX: left.offsetX * scale,
+      offsetZ: left.offsetZ + extraZ,
+      rotY: left.rotY * scale,
+      rotZ: left.rotZ * scale,
+    },
+    {
+      ...right,
+      offsetX: right.offsetX * scale,
+      offsetZ: right.offsetZ + extraZ,
+      rotY: right.rotY * scale,
+      rotZ: right.rotZ * scale,
+    },
+  ];
 }
 
 /**

@@ -19,6 +19,7 @@ import {
   computeHandWallTuck,
   computeTorchOutdoorDaylightFactor,
   computeTorchWallLightFactor,
+  enforceHandPairSeparation,
   syncDynamicStoneObstacles,
 } from './wallClearance';
 
@@ -1630,10 +1631,11 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   ironMesh.name = `torch_holder_${variant}_iron`;
   root.add(ironMesh);
 
+  let rivetMesh: THREE.Mesh | null = null;
   if (rivetParts.length > 0) {
     const rivetGeo = mergeGeometries(rivetParts);
     perturbVerticesSeeded(rivetGeo, seed, hashString(`holder.${variant}.rivets`), 0.0003);
-    const rivetMesh = new THREE.Mesh(
+    rivetMesh = new THREE.Mesh(
       rivetGeo,
       variant === 'standing' ? materials.standingHolderRivetIron : materials.holderRivetIron,
     );
@@ -1643,6 +1645,22 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   root.add(socketAnchor);
 
   markBuilt(root, `torch_holder_${variant}`, { holderVariant: variant });
+
+  if (variant === 'wall') {
+    const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
+    let checkedDuplicateMesh = false;
+    root.updateMatrixWorld = function updateWallHolderMatrixWorld(force?: boolean): void {
+      if (!checkedDuplicateMesh && this.name === 'holder_treasury_entry') {
+        // Treasury owns the sole visible west-wall sconce at x = 5.605..5.95, z = -38.6
+        // (written YES from Treasury, Dec 13 2026); hide Hands' duplicate iron bracket meshes
+        // while keeping root + socketAnchor active so torch mounting/lighting still works.
+        ironMesh.visible = false;
+        if (rivetMesh) rivetMesh.visible = false;
+        checkedDuplicateMesh = true;
+      }
+      baseUpdateMatrixWorld.call(this, force);
+    };
+  }
 
   return {
     root,
@@ -1981,23 +1999,29 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
 
     if (this.visible && this.position.lengthSq() > 1e-6) {
       syncDynamicStoneObstacles(this);
-      const l = computeHandWallTuck(
+      const rawLeft = computeHandWallTuck(
         this.matrixWorld,
         'left',
         left.root.position.x,
         left.root.position.y,
         left.root.position.z,
       );
-      leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
-      leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
-
-      const r = computeHandWallTuck(
+      const rawRight = computeHandWallTuck(
         this.matrixWorld,
         'right',
         right.root.position.x,
         right.root.position.y,
         right.root.position.z,
       );
+      const [l, r] = enforceHandPairSeparation(
+        rawLeft,
+        rawRight,
+        left.root.position.x,
+        right.root.position.x,
+      );
+      leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
+      leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+
       rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
       rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
     } else {
