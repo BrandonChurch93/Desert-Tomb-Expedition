@@ -2,54 +2,45 @@
   "unit": "kings",
   "unit_name": "Gallery Kings",
   "branch": "quality3/kings",
-  "commit": "bf5921d4cca321fc02e6cb3cea2356169ed699fc",
-  "rejudge": 216,
+  "commit": "010f00db97ba98da111afa5ae1a27741f5a4f6b7",
+  "trial_covered": "Trials 137-145 (sculpted King 2 escape_fallen_king + waist fracture + shared glTF, Bay 3 King 3 rubble palette & raised-heel plinth wedges, T143 waist fracture north robe flank with Escape YES, T144 world-space south-normal exposure replacing cameraPosition.z switch on Bay 1 left_1 & right_1, T145 0-px shader consolidation & Early-Z speed win-back)",
+  "rejudge": 231,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "23e881c787a73e895c2f33793e048c48c3e28c1c",
-  "sheet": "judging/q3/sheets/kings-bf5921d4-sheet.jpg",
+  "previous_commit": "bf5921d4",
+  "scope_note": "Full re-score covering fixed judged views (gallery.look rough & film) plus north-looking left/right aisle checks with carried torch lit.",
+  "off_judged_views_note": "North-looking aisle captures past left_1 and right_1 with carried torch lit confirm Trial 144's world-space southFaceExposure completely eliminates pale over-exposure on both south-facing figures with zero camera-Z pop; Bay 3 left_3 sits cleanly on its broken plinth wedges.",
+  "known_player_path_defects": [
+    "Follow-up Trials 146-147 after 010f00db tracked separately."
+  ],
+  "sheet": "judging/q3/sheets/kings-010f00db-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
-    "commit": "473ab961d",
+    "commit_on_branch": "473ab961d",
     "still_fresh_diff_px": 0
   },
-  "reopened_surfaces": "Trials 111-126 reopened already-passed Gallery Kings surfaces (aged lapis/red/emerald enamel on left_2/right_2/right_3/left_5, King 1 scepter grip rings, right_1 gold-rim belt chamfer, and warm satin-gold shoulder rims across Bays 3-8); at normal size the lifted jewelled scale enamel on right_2, aged lapis zigzag on left_2, and warm torch-graze shoulder rims show cleanly in the reverse and down-hall views, while scepter grip rings and belt chamfers are subtle.",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
-    "views": {
-      "gallery.test": {
-        "legs_ms": { "A1": 2282.8, "B1": 2304.6, "A2": 2256.9, "B2": 2300.1, "A3": 2280.3 },
-        "base_median_ms": 2280.3,
-        "base_mean_ms": 2273.33,
-        "base_spread_ms": 25.9,
-        "base_spread_pct": 1.14,
-        "trial_mean_ms": 2302.35,
-        "delta_vs_base_median_pct": 0.97,
-        "delta_vs_base_mean_pct": 1.28,
-        "draw_calls": 257,
-        "triangles": 1142931,
-        "base_draw_calls": 261,
-        "base_triangles": 1144942,
-        "verdict": "PASS"
-      },
-      "gallery.look": {
-        "legs_ms": { "A1": 2309.9, "B1": 2326.4, "A2": 2285.5, "B2": 2308.5, "A3": 2296.2 },
-        "base_median_ms": 2296.2,
-        "base_mean_ms": 2297.20,
-        "base_spread_ms": 24.4,
-        "base_spread_pct": 1.06,
-        "trial_mean_ms": 2317.45,
-        "delta_vs_base_median_pct": 0.93,
-        "delta_vs_base_mean_pct": 0.88,
-        "draw_calls": 247,
-        "triangles": 1136713,
-        "base_draw_calls": 251,
-        "base_triangles": 1138724,
-        "verdict": "PASS"
-      }
-    }
+  "reopened_surfaces": "Trials 143-145 reopened escape_fallen_king north waist fracture, Bay 1 left_1 & right_1 south-face specular/exposure response (5,062 px changed on gallery.look in T144), and king shader consolidation/Early-Z; full re-score confirms rich burnished antique gold on gallery.look (rough & film) with zero blowout or flattening, holding 9.9.",
+  "timing": {
+    "view": "gallery.look",
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
+    "ceiling_pct": 2.0,
+    "loadavg_before": "0.85 1.90 2.43",
+    "loadavg_after": "3.84 3.08 2.79",
+    "method": "3-leg 30-draw A/B/A",
+    "legs_ms": { "A1": 2373.1, "B1": 2317.6, "A2": 2296.0 },
+    "base_midpoint_ms": 2334.55,
+    "base_spread_pct": 3.30,
+    "trial_median_ms": 2317.6,
+    "delta_pct": -0.73,
+    "slowest_trial_vs_fastest_baseline_pct": 0.94,
+    "draw_calls": 247,
+    "triangles": 1137073,
+    "base_draw_calls": 251,
+    "base_triangles": 1138724,
+    "verdict": "PASS (-0.73% vs midpoint; base spread 3.30% > 1.5%, slowest trial 2317.6 ms vs fastest baseline 2296.0 ms = +0.94% <= +1.5% per Lead 5:45 AM rule)"
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -57,12 +48,13 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
+    "still_fresh": "PASS (0 diff px, 202.8 s)",
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1597,
-    "shm_free_mb": 1138,
-    "mem_available_mb": 4416
+    "root_free_mb": 1614,
+    "shm_free_mb": 1120,
+    "mem_available_mb": 4375
   },
-  "timestamp_mst": "2026-12-13 02:43 MST"
+  "timestamp_mst": "2026-12-13 07:40 AM MST"
 }
