@@ -560,17 +560,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   vec2 _va3 = (sp - vec2(7.22, -41.05)) * 2.4;
                   vec2 _va4 = (sp - vec2(7.88, -41.72)) * 2.8;
                   vec2 _va5 = (sp - vec2(7.82, -41.22)) * 3.0;
-                  float _vAO = 1.0 - 0.54 * (1.0 - clamp(min(min(dot(_va1, _va1), dot(_va2, _va2)), min(min(dot(_va3, _va3), dot(_va4, _va4)), dot(_va5, _va5))), 0.0, 1.0));
+                  float _vAO = 1.0 - 0.70 * (1.0 - clamp(min(min(dot(_va1, _va1), dot(_va2, _va2)), min(min(dot(_va3, _va3), dot(_va4, _va4)), dot(_va5, _va5))), 0.0, 1.0));
                   ${tier === 'rough'
                     ? `float nFine = tHash21(floor(sp * 95.0));
                   float ridgeShade = clamp(_crest * (0.82 + 0.34 * nFine), 0.32, 1.18) * _vAO;
-                  vec3 dustySand = outgoingLight * vec3(0.80, 0.80, 0.64) * ridgeShade;`
+                  vec3 dustySand = outgoingLight * vec3(0.88, 0.78, 0.60) * ridgeShade;`
                     : `float nFine = tVNoise(sp * 64.0);
                   float nGrit = tHash21(floor(sp * 240.0));
                   float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
                   float gritMod = mix(0.82, 1.14, nFine * 0.55 + nGrit * 0.45) * mix(1.0, 0.64, pebble);
                   float ridgeShade = clamp(_crest * (0.88 + 0.24 * nMacro), 0.34, 1.18) * gritMod * _vAO;
-                  vec3 dustySand = outgoingLight * vec3(0.80, 0.80, 0.64) * ridgeShade;`}
+                  vec3 dustySand = outgoingLight * vec3(0.88, 0.78, 0.60) * ridgeShade;`}
                   outgoingLight = mix(outgoingLight, dustySand, clamp((vTExtra.y - 0.04) * 1.70 + (nMacro - 0.5) * 0.55, 0.0, 1.0) * 0.96);
                 }
               } else if (metalnessFactor > 0.14 && luma > 0.012) {
@@ -631,7 +631,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v64-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v65-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
