@@ -278,21 +278,21 @@ const SHAFT_FRAGMENT = /* glsl */ `
       float endBias = abs(vUv.y * 2.0 - 1.0);
       spanDip = mix(0.60, 1.0, endBias * endBias);
     } else {
-      // Softer, wider-feathered side edges in reverse view so the descending sunbeam dissolves into dusty air
-      float effRimPower = mix(uRimPower * 1.48, uRimPower, sunFwd);
+      // Softer, wider-feathered side edges in both forward and reverse views so the descending sunbeam dissolves into dusty air
+      float effRimPower = mix(uRimPower * 1.44, uRimPower, sunFwd);
       float outerRim = pow(ndv, effRimPower);
       float oculusHot = 1.0 - smoothstep(0.0, 0.44, vUv.y);
-      float coreRim = outerRim * outerRim * mix(0.38, 0.72 + 0.68 * oculusHot, sunFwd);
-      rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.76, 0.52, sunFwd), ndv);
+      float coreRim = outerRim * outerRim * mix(0.38, 0.78 + 0.72 * oculusHot, sunFwd);
+      rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.84, 0.74, sunFwd), ndv);
     }
     // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
     if (isMirrorBeam) {
-      float e0 = max(0.0, 1.0 - vUv.y * 4.8);
-      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 4.8);
+      float e0 = max(0.0, 1.0 - vUv.y * 3.6);
+      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 3.6);
       float endZone = e0 * e0 * e0 + e1 * e1 * e1;
-      float endCap = smoothstep(0.0, 0.022, vUv.y) * smoothstep(1.0, 0.978, vUv.y);
-      float flareRim = pow(ndv, 2.05) * smoothstep(0.0, 0.40, ndv);
+      float endCap = smoothstep(0.0, 0.11, vUv.y) * smoothstep(1.0, 0.89, vUv.y);
+      float flareRim = pow(ndv, 2.25) * smoothstep(0.0, 0.52, ndv);
       flare = endZone * endCap * flareRim * uEndFlare * mix(0.26, 1.0, nearTight);
     }
     if ((rim + flare) * uOpacity < 0.0015) discard;

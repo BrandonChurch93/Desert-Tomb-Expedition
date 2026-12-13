@@ -879,13 +879,13 @@ float pillarsWallSootPlume(vec3 wp) {
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xfff6e0,
-    opacity: 0.74,
-    rimPower: 2.38,
+    opacity: 0.78,
+    rimPower: 2.85,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
     lowLevel: 0.68,
     lengthFalloff: 0.14,
-    endFeather: 0.035,
+    endFeather: 0.045,
     streakStrength: 0.92,
   });
 
@@ -898,9 +898,9 @@ float pillarsWallSootPlume(vec3 wp) {
     fadeHighY: -9,
     lowLevel: 1.0,
     lengthFalloff: 0.22,
-    endFeather: 0.08,
+    endFeather: 0.16,
     streakStrength: 0.44,
-    endFlare: 2.85,
+    endFlare: 2.15,
   });
 
   const dustMote = softenMoteMaterial(
