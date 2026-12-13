@@ -827,8 +827,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         : isExitFrame && vy > -1.24
                           ? Math.min(1, (vy + 1.24) / 0.16) * 0.44
                           : 0;
-                      const lintelBearingSeam = isEntryFrame && vy < -1.26 && vy > -1.56
-                        ? Math.pow(Math.max(0, 1 - Math.abs(vy - -1.32) / 0.24), 1.35) * (Math.abs(vx - entryX) > 0.54 ? 0.54 : 0.36)
+                      const lintelBearingSeam = isEntryFrame && vy < -1.26 && vy > -1.58
+                        ? Math.pow(Math.max(0, 1 - Math.abs(vy - -1.32) / 0.26), 1.25) * (Math.abs(vx - entryX) > 0.54 ? 0.64 : 0.42)
                         : isExitFrame && Math.abs(vy - -1.50) < 0.09
                           ? (ny < -0.45 ? 0.68 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.60 : 0.30))
                           : 0;
@@ -842,13 +842,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const jambCourse = isExitFrame && vy < -1.52 && Math.abs(vx - exitX) > 0.46
                         ? Math.exp(-Math.pow(((((vy + 3.40) % 0.48) + 0.48) % 0.48) - 0.03, 2) / 0.0022) * 0.32
                         : isEntryFrame && vy < -1.32 && Math.abs(vx - entryX) > 0.56
-                          ? Math.exp(-Math.pow(((((vy + 3.40) % 0.52) + 0.52) % 0.52) - 0.03, 2) / 0.0022) * 0.30
+                          ? Math.exp(-Math.pow(((((vy + 3.40) % 0.52) + 0.52) % 0.52) - 0.04, 2) / 0.0055) * 0.38
                           : 0;
                       const exitBlockTone = isExitFrame && vy < -1.52
                         ? 0.93 + 0.09 * Math.sin(exitCourseIdx * 2.4 + (vx > exitX ? 1.1 : -0.7))
                         : 1.0;
                       const entryBlockTone = isEntryFrame && vy < -1.32
-                        ? 0.93 + 0.09 * Math.sin(entryCourseIdx * 2.3 + (vx > entryX ? 0.9 : -1.1))
+                        ? 0.90 + 0.15 * Math.sin(entryCourseIdx * 2.3 + (vx > entryX ? 0.9 : -1.1))
                         : 1.0;
                       const stoneWeather = isEntryFrame
                         ? (0.95 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)) * entryBlockTone
@@ -893,8 +893,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         ? 0.18
                         : 0;
                       const entryGrazingLift = entryFrontFace
-                        ? (1.14 - entryLintelShadow - entryOuterEdgeFalloff) + entryTorchProx * 0.56 + entryArrisBand * (0.10 + entryTorchProx * 0.14)
-                        : 1.0 + entryInnerBevelTorch * 0.22;
+                        ? (1.14 - entryLintelShadow - entryOuterEdgeFalloff) + entryTorchProx * 0.62 + entryArrisBand * (0.16 + entryTorchProx * 0.24)
+                        : 1.0 + entryInnerBevelTorch * 0.24;
                       const shade = vz < -70.15
                         ? 1.0
                         : isLintelUnderside
