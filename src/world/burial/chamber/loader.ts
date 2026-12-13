@@ -1135,15 +1135,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
   if (goldBase) {
     const diskMat = new THREE.MeshStandardMaterial({
       name: 'burial_side_sun_disk_gold',
-      color: new THREE.Color(0xffdfa0),
+      color: new THREE.Color(0xeab858),
       map: goldBase.map,
       normalMap: goldBase.normalMap,
-      normalScale: new THREE.Vector2(1.15, 1.15),
+      normalScale: new THREE.Vector2(1.25, 1.25),
       roughnessMap: goldBase.roughnessMap,
       metalnessMap: goldBase.metalnessMap,
       aoMap: goldBase.aoMap,
-      roughness: 0.42,
-      metalness: 0.88,
+      roughness: 0.38,
+      metalness: 0.90,
     });
     diskMat.onBeforeCompile = (shader) => {
       shader.uniforms.uDiskFireLit = diskFireLit;
@@ -1181,36 +1181,42 @@ varying vec3 vDiskWorldNormal;`,
             float _sdGrooveIn = exp( -( _sdG1 * _sdG1 ) );
             float _sdGrooveMid = exp( -( _sdG2 * _sdG2 ) );
             float _sdGrooveOut = exp( -( _sdG3 * _sdG3 ) );
-            float _sdTarnish = 1.0 - 0.62 * max( _sdGrooveIn, max( _sdGrooveMid * 0.92, _sdGrooveOut * 0.85 ) );
-            reflectedLight.directDiffuse *= _sdTarnish;
-            reflectedLight.indirectDiffuse *= _sdTarnish;
-            reflectedLight.directSpecular *= _sdTarnish;
-            reflectedLight.indirectSpecular *= _sdTarnish;
+            float _sdTarnish = 1.0 - 0.68 * max( _sdGrooveIn, max( _sdGrooveMid * 0.92, _sdGrooveOut * 0.85 ) );
+            // Upper-hemisphere dark celestial-vault reflection contrast on the convex gold boss dome (T145)
+            float _sdDomeMask = clamp( ( 0.205 - _sdR ) * 9.0, 0.0, 1.0 );
+            float _sdUpperVault = 1.0 - _sdDomeMask * clamp( ( _sdRel.y + 0.02 ) * 3.4, 0.0, 0.54 );
+            // Hand-hammered repoussé gold sheet micro-dimple breakup across the convex dome & bezels (zero-trig, T145)
+            vec2 _sdDimple1 = abs( fract( _sdRel * 29.0 + vec2( _sdRel.y * 13.0, -_sdRel.x * 11.0 ) ) * 2.0 - 1.0 );
+            vec2 _sdDimple2 = abs( fract( _sdRel * 67.0 + vec2( -_sdRel.y * 29.0, _sdRel.x * 23.0 ) ) * 2.0 - 1.0 );
+            float _sdHammer = 0.64 + 0.56 * ( ( _sdDimple1.x * 0.52 + _sdDimple1.y * 0.48 ) * 0.62 + ( _sdDimple2.x * 0.50 + _sdDimple2.y * 0.50 ) * 0.38 );
+            float _sdTone = _sdTarnish * _sdUpperVault * mix( 1.0, _sdHammer, 0.42 );
+            reflectedLight.directDiffuse *= _sdTone;
+            reflectedLight.indirectDiffuse *= _sdTone;
+            reflectedLight.directSpecular *= _sdTone;
+            reflectedLight.indirectSpecular *= _sdTone;
             if ( uDiskFireLit > 0.001 ) {
-              // Upward brazier & perimeter firelight catch across the hammered-gold convex boss, twin bezel rings, and 28 radiating rays (S10, zero when unlit, T94/T102/T109)
+              // Upward brazier & perimeter firelight catch across the hammered-gold convex boss, twin bezel rings, and 28 radiating rays (S10, zero when unlit, T94/T102/T109/T145)
               float _sdDown = clamp( -vDiskWorldNormal.y * 0.85 + 0.35, 0.0, 1.0 );
               float _sdSouth = clamp( vDiskWorldNormal.z * 0.55 + 0.55, 0.0, 1.0 );
               vec3 _sdView = normalize( cameraPosition - vDiskWorldPos );
               float _sdF1 = 1.0 - clamp( abs( dot( normalize( vDiskWorldNormal ), _sdView ) ), 0.0, 1.0 );
               float _sdFres = _sdF1 * _sdF1 * sqrt( sqrt( _sdF1 ) );
-              float _sdDome = clamp( ( 0.205 - _sdR ) * 9.0, 0.0, 1.0 );
+              float _sdDome = _sdDomeMask;
               float _sdIr = ( _sdR - 0.216 ) / 0.011;
               float _sdOr = ( _sdR - 0.256 ) / 0.016;
               float _sdInnerRing = exp( -( _sdIr * _sdIr ) );
               float _sdOuterRing = exp( -( _sdOr * _sdOr ) );
-              float _sdBezel = _sdOuterRing * 1.15 + _sdInnerRing * 0.95;
+              float _sdBezel = _sdOuterRing * 1.18 + _sdInnerRing * 0.98;
               float _sdRays = smoothstep( 0.265, 0.33, _sdR ) * smoothstep( 0.72, 0.29, _sdR );
               float _sdLowBias = 0.52 + 0.48 * clamp( ( -1.45 - vDiskWorldPos.y ) * 1.15, 0.0, 1.0 );
-              // Broad warm hammered-gold firelight pool reflecting off the lower convex boss curve (S10, T102)
-              vec2 _sdPv = ( _sdRel - vec2( 0.0, -0.088 ) ) / vec2( 0.155, 0.125 );
+              // Rich molten copper-gold brazier firelight pool reflecting off the lower convex boss curve (S10, T102/T145)
+              vec2 _sdPv = ( _sdRel - vec2( 0.0, -0.095 ) ) / vec2( 0.145, 0.110 );
               float _sdPool = _sdDome * exp( -dot( _sdPv, _sdPv ) );
-              vec2 _sdDimpleW = abs( fract( _sdRel * 29.0 + vec2( _sdRel.y * 13.0, -_sdRel.x * 11.0 ) ) * 2.0 - 1.0 );
-              float _sdHammer = 0.76 + 0.48 * ( _sdDimpleW.x * 0.52 + _sdDimpleW.y * 0.48 );
-              float _sdCatch = ( _sdDome * ( 0.40 + 0.60 * _sdDown ) + _sdBezel + _sdRays * ( 0.52 + 0.52 * _sdDown ) ) * _sdSouth * _sdLowBias;
-              reflectedLight.indirectSpecular += ( vec3( 0.30, 0.185, 0.048 ) * _sdCatch * ( 0.45 + 0.78 * _sdFres )
-                + vec3( 0.27, 0.136, 0.022 ) * _sdPool * _sdHammer ) * _sdTarnish * uDiskFireLit;
-              reflectedLight.indirectDiffuse += ( vec3( 0.044, 0.025, 0.006 ) * _sdCatch
-                + vec3( 0.048, 0.022, 0.004 ) * _sdPool * _sdHammer ) * _sdTarnish * uDiskFireLit;
+              float _sdCatch = ( _sdDome * ( 0.28 + 0.72 * _sdDown ) * _sdUpperVault + _sdBezel + _sdRays * ( 0.52 + 0.52 * _sdDown ) ) * _sdSouth * _sdLowBias;
+              reflectedLight.indirectSpecular += ( vec3( 0.29, 0.158, 0.032 ) * _sdCatch * ( 0.45 + 0.78 * _sdFres ) * mix( 0.85, _sdHammer, 0.55 )
+                + vec3( 0.32, 0.138, 0.018 ) * _sdPool * _sdHammer ) * _sdTarnish * uDiskFireLit;
+              reflectedLight.indirectDiffuse += ( vec3( 0.038, 0.019, 0.004 ) * _sdCatch
+                + vec3( 0.052, 0.021, 0.003 ) * _sdPool * _sdHammer ) * _sdTarnish * uDiskFireLit;
             }
           }`,
         );
