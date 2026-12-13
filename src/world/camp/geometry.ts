@@ -1859,9 +1859,9 @@ export function buildExpeditionTentGeometry(
         const shoulderSun = smoothstep(-0.04, 0.05, py) * 0.34;
         v = 1.42 + shoulderSun;
       }
-      cols[i * 3] = Math.min(2.15, v * (1.16 + warmOil * 0.04));
-      cols[i * 3 + 1] = Math.min(2.05, v * (1.13 - warmOil * 0.03));
-      cols[i * 3 + 2] = Math.min(1.88, v * (1.04 - warmOil * 0.08));
+      cols[i * 3] = Math.min(1.65, v * (0.90 + warmOil * 0.04));
+      cols[i * 3 + 1] = Math.min(1.52, v * (0.84 - warmOil * 0.03));
+      cols[i * 3 + 2] = Math.min(1.34, v * (0.74 - warmOil * 0.07));
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     return geo;
@@ -1923,28 +1923,28 @@ export function buildExpeditionTentGeometry(
     // Sunlit brushed expedition steel spade matching approved reference: weathered forged steel body, deep socket/tread AO, warm Sahara dust in scoop & honed tip
     const lowerBand = smoothstep(0.05, -0.115, by);
     const streakWave = Math.sin(bx * 54.0 + by * 11.0) * 0.6 + Math.cos(bx * 27.0 - by * 16.0) * 0.4;
-    const clayMask = Math.min(0.72, lowerBand * (0.34 + smoothstep(-0.35, 0.55, streakWave) * 0.34));
-    const mudMask = Math.min(0.36, smoothstep(0.09, -0.02, by) * smoothstep(0.25, -0.55, streakWave) * 0.36);
+    const clayMask = Math.min(0.42, lowerBand * (0.20 + smoothstep(-0.35, 0.55, streakWave) * 0.20));
+    const mudMask = Math.min(0.28, smoothstep(0.09, -0.02, by) * smoothstep(0.25, -0.55, streakWave) * 0.28);
     const edgeWear = smoothstep(-0.105, -0.155, by);
     // Socket collar AO & oxidized forged iron near top center + top tread shadow + bright forged spine catchlight
     const collarMask = Math.exp(-absX * absX * 4.6) * smoothstep(0.02, 0.15, by);
     const topTreadShadow = smoothstep(0.115, 0.155, by) * 0.24;
-    const collarAo = Math.max(0.42, 1.0 - collarMask * 0.48 - topTreadShadow);
-    const rimGlint = smoothstep(0.66, 1.0, absX) * 0.28;
-    const sunFaceSheen = smoothstep(-0.08, 0.10, bx) * smoothstep(-0.10, 0.10, by) * 0.26;
-    const spineLift = 1.0 + spineMask * 0.42 + rimGlint + sunFaceSheen;
-    const baseR = 2.76;
-    const baseG = 2.78;
-    const baseB = 2.82;
-    const clayR = 2.85;
-    const clayG = 2.52;
-    const clayB = 2.02;
-    const mudR = 1.48;
-    const mudG = 1.34;
-    const mudB = 1.14;
-    const wearR = 3.45;
-    const wearG = 3.48;
-    const wearB = 3.55;
+    const collarAo = Math.max(0.44, 1.0 - collarMask * 0.44 - topTreadShadow);
+    const rimGlint = smoothstep(0.64, 1.0, absX) * 0.34;
+    const sunFaceSheen = smoothstep(-0.08, 0.10, bx) * smoothstep(-0.10, 0.10, by) * 0.32;
+    const spineLift = 1.0 + spineMask * 0.46 + rimGlint + sunFaceSheen;
+    const baseR = 3.28;
+    const baseG = 3.34;
+    const baseB = 3.44;
+    const clayR = 3.05;
+    const clayG = 2.74;
+    const clayB = 2.26;
+    const mudR = 1.62;
+    const mudG = 1.50;
+    const mudB = 1.32;
+    const wearR = 4.10;
+    const wearG = 4.18;
+    const wearB = 4.30;
     let cr = baseR * (1 - mudMask) + mudR * mudMask;
     let cg = baseG * (1 - mudMask) + mudG * mudMask;
     let cb = baseB * (1 - mudMask) + mudB * mudMask;
