@@ -382,6 +382,40 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _chestMask * _chestH + _outer * _wallY - step(0.5, -_twn.y));
           vTExtra = vec4(_sconce, _sand, _twp.x, _twp.z);`,
         );
+      const sharedOrm =
+        mat.roughnessMap !== null &&
+        mat.aoMap === mat.roughnessMap &&
+        mat.metalnessMap === mat.roughnessMap;
+      if (sharedOrm) {
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <roughnessmap_fragment>',
+            `float roughnessFactor = roughness;
+            vec3 _tOrm = vec3(1.0);
+            #ifdef USE_ROUGHNESSMAP
+              _tOrm = texture2D( roughnessMap, vRoughnessMapUv ).rgb;
+              roughnessFactor *= _tOrm.g;
+            #endif`,
+          )
+          .replace(
+            '#include <metalnessmap_fragment>',
+            `float metalnessFactor = metalness;
+            #ifdef USE_METALNESSMAP
+              metalnessFactor *= _tOrm.b;
+            #endif`,
+          )
+          .replace(
+            '#include <aomap_fragment>',
+            `#ifdef USE_AOMAP
+              float ambientOcclusion = ( _tOrm.r - 1.0 ) * aoMapIntensity + 1.0;
+              reflectedLight.indirectDiffuse *= ambientOcclusion;
+              #if defined( USE_ENVMAP ) && defined( STANDARD )
+                float dotNV = saturate( dot( geometryNormal, geometryViewDir ) );
+                reflectedLight.indirectSpecular *= computeSpecularOcclusion( dotNV, ambientOcclusion, material.roughness );
+              #endif
+            #endif`,
+          );
+      }
       shader.fragmentShader = shader.fragmentShader
         .replace(
           '#include <common>',
@@ -453,9 +487,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               if (vTExtra.z > 11.15) {
                 float _wy = -3.50 + vTMasks.w * 2.60;
                 vec2 _bd = vec2((vTExtra.w + 39.65) * 0.56, (_wy + 2.02) * 0.70);
-                float _rf = 1.0 - clamp(dot(_bd, _bd), 0.0, 1.0);
-                float _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * _rf * _rf;
-                outgoingLight += vec3(0.095, 0.060, 0.024) * _chestRim * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
+                float _bd2 = dot(_bd, _bd);
+                if (_bd2 < 1.0) {
+                  float _rf = 1.0 - _bd2;
+                  float _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * _rf * _rf;
+                  outgoingLight += vec3(0.095, 0.060, 0.024) * _chestRim * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
+                }
               }
               // Chalky faded Egyptian mineral-lapis pigment in grooves + flaking lower-panel wash on left-wall scorpion relief (SR2 05)
               if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
@@ -618,45 +655,47 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
             }
             outgoingLight *= depthMul;
-            if (heroMask > 0.001) {
-              outgoingLight *= (1.0 + 1.42 * heroMask) * mix(vec3(1.0), vec3(1.16, 1.03, 0.86), heroMask);
-              if (vTExtra.z < 10.68 && abs(vTExtra.w + 39.99) < 0.16 && vTMasks.w > 0.46 && vTMasks.w < 0.78 && onOuterWall < 0.5 && isNonMetal > 0.5) {
-                float _nh = clamp((vTMasks.w - 0.48) * 3.57, 0.0, 1.0);
-                float _pRow = floor(vTMasks.w * 28.0);
-                float _dz = vTExtra.w + 39.99 + (_nh - 0.5) * 0.018;
-                float _baseW = 0.010 + 0.056 * _nh;
-                float _inNotch = max(-_baseW * (0.45 + 0.95 * fract(_pRow * 0.3717 + 0.19)) - _dz, _dz - _baseW * (0.35 + 1.05 * fract(_pRow * 0.6183 + 0.57)));
-                float _cav = clamp(-_inNotch * 55.0, 0.0, 1.0);
-                float _edg = clamp((1.0 - _inNotch * 50.0) * step(0.0, _inNotch), 0.0, 1.0);
-                outgoingLight *= mix(vec3(1.0), vec3(1.52, 1.34, 1.08), _edg * 0.85) * mix(1.0, 0.10, _cav);
+            if (onOuterWall < 0.999) {
+              if (heroMask > 0.001) {
+                outgoingLight *= (1.0 + 1.42 * heroMask) * mix(vec3(1.0), vec3(1.16, 1.03, 0.86), heroMask);
+                if (vTExtra.z < 10.68 && abs(vTExtra.w + 39.99) < 0.16 && vTMasks.w > 0.46 && vTMasks.w < 0.78 && onOuterWall < 0.5 && isNonMetal > 0.5) {
+                  float _nh = clamp((vTMasks.w - 0.48) * 3.57, 0.0, 1.0);
+                  float _pRow = floor(vTMasks.w * 28.0);
+                  float _dz = vTExtra.w + 39.99 + (_nh - 0.5) * 0.018;
+                  float _baseW = 0.010 + 0.056 * _nh;
+                  float _inNotch = max(-_baseW * (0.45 + 0.95 * fract(_pRow * 0.3717 + 0.19)) - _dz, _dz - _baseW * (0.35 + 1.05 * fract(_pRow * 0.6183 + 0.57)));
+                  float _cav = clamp(-_inNotch * 55.0, 0.0, 1.0);
+                  float _edg = clamp((1.0 - _inNotch * 50.0) * step(0.0, _inNotch), 0.0, 1.0);
+                  outgoingLight *= mix(vec3(1.0), vec3(1.52, 1.34, 1.08), _edg * 0.85) * mix(1.0, 0.10, _cav);
+                }
               }
-            }
-            if (vTMasks.w > 0.01 && onOuterWall < 0.5 && isNonMetal > 0.5${tier === 'rough' ? ' && luma > 0.015' : ''}) {
-              float _pCoord = vTMasks.w * 11.5;
-              float _pIdx = floor(_pCoord);
-              float _pSeam = 1.0 - 0.24 * smoothstep(0.41, 0.50, abs(fract(_pCoord) - 0.5));
-              float _pTone = 0.80 + 0.30 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
-              float _wAge = 0.80 + 0.20 * abs(fract(vTExtra.w * 2.71 + _pIdx * 0.43) * 2.0 - 1.0);
-              float _botAO = 0.56 + 0.44 * clamp(vTMasks.w * 10.0, 0.0, 1.0);
-              outgoingLight = mix(outgoingLight, vec3(luma * 1.00, luma * 0.94, luma * 0.86), 0.30) * (_pTone * _wAge * _pSeam * _botAO) * vec3(0.83, 0.82, 0.80);
-            }
-            // Burnished antique bronze-gilt rim, hub, and spokes on left-foreground chariot wheel (SR2 05; _rw excludes cool limestone floor)
-            if (onOuterWall < 0.999 && vTExtra.w < -41.55 && vTExtra.w > -42.18 && vTExtra.z > 8.25 && vTExtra.z < 9.38 && vTMasks.w < 0.38) {
-              float _rw = clamp((outgoingLight.r - outgoingLight.b * 1.55) * 22.0, 0.0, 1.0);
-              float _wSide = clamp(0.82 - (vTExtra.z - 8.832) * 0.65, 0.50, 1.22);
-              float _wLuma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
-              vec3 _wheelBronze = vec3(_wLuma * 2.05 + 0.018, _wLuma * 1.66 + 0.013, _wLuma * 0.96 + 0.005) * _wSide;
-              outgoingLight = mix(outgoingLight, _wheelBronze, _rw * 0.88);
-            }
-            if (isNonMetal > 0.5) {
-              vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
-              outgoingLight -= over * (0.48 * (1.0 - heroMask));
+              if (isNonMetal > 0.5) {
+                if (vTMasks.w > 0.01 && onOuterWall < 0.5${tier === 'rough' ? ' && luma > 0.015' : ''}) {
+                  float _pCoord = vTMasks.w * 11.5;
+                  float _pIdx = floor(_pCoord);
+                  float _pSeam = 1.0 - 0.24 * smoothstep(0.41, 0.50, abs(fract(_pCoord) - 0.5));
+                  float _pTone = 0.80 + 0.30 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
+                  float _wAge = 0.80 + 0.20 * abs(fract(vTExtra.w * 2.71 + _pIdx * 0.43) * 2.0 - 1.0);
+                  float _botAO = 0.56 + 0.44 * clamp(vTMasks.w * 10.0, 0.0, 1.0);
+                  outgoingLight = mix(outgoingLight, vec3(luma * 1.00, luma * 0.94, luma * 0.86), 0.30) * (_pTone * _wAge * _pSeam * _botAO) * vec3(0.83, 0.82, 0.80);
+                }
+                vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
+                outgoingLight -= over * (0.48 * (1.0 - heroMask));
+              }
+              // Burnished antique bronze-gilt rim, hub, and spokes on left-foreground chariot wheel (SR2 05; _rw excludes cool limestone floor)
+              if (vTExtra.w < -41.55 && vTExtra.w > -42.18 && vTExtra.z > 8.25 && vTExtra.z < 9.38 && vTMasks.w < 0.38) {
+                float _rw = clamp((outgoingLight.r - outgoingLight.b * 1.55) * 22.0, 0.0, 1.0);
+                float _wSide = clamp(0.82 - (vTExtra.z - 8.832) * 0.65, 0.50, 1.22);
+                float _wLuma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+                vec3 _wheelBronze = vec3(_wLuma * 2.05 + 0.018, _wLuma * 1.66 + 0.013, _wLuma * 0.96 + 0.005) * _wSide;
+                outgoingLight = mix(outgoingLight, _wheelBronze, _rw * 0.88);
+              }
             }
           }
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v78-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v80-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
