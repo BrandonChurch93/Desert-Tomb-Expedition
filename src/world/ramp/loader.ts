@@ -2091,35 +2091,28 @@ function createRampDepthHaze(): {
       data[idx + 2] = Math.round(b);
       data[idx + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
 
-      // Right half (x + halfW): delicate curling rising smoke & fire-lit heat-haze wisps above the foreground brazier flame
+      // Right half (x + halfW): delicate curling rising smoke & heat-haze wisps above the foreground brazier flame
       const edgeU = Math.sin(u * Math.PI);
-      const edgeV = Math.pow(Math.sin(v * Math.PI), 0.72) * (1.0 - 0.28 * v);
-      // Primary curling S-ribbon drifting gently left with the tomb draft + two finer counter-curling eddy tendrils
-      const c1 = 0.52 - 0.13 * v + 0.11 * Math.sin(v * Math.PI * 2.4 + 0.35);
-      const c2 = 0.45 - 0.05 * v - 0.13 * Math.sin(v * Math.PI * 2.0 + 1.55);
-      const c3 = 0.56 - 0.09 * v + 0.08 * Math.cos(v * Math.PI * 3.6 - 0.7);
-      const w1 = 0.095 + 0.115 * v;
-      const w2 = 0.068 + 0.092 * v;
-      const w3 = 0.042 + 0.065 * v;
+      const edgeV = Math.pow(Math.sin(v * Math.PI), 0.75) * (1.0 - 0.32 * v);
+      // Primary curling S-ribbon drifting gently left with the tomb draft + secondary finer curl
+      const c1 = 0.52 - 0.12 * v + 0.10 * Math.sin(v * Math.PI * 2.3 + 0.4);
+      const c2 = 0.46 - 0.06 * v - 0.12 * Math.sin(v * Math.PI * 1.9 + 1.6);
+      const w1 = 0.10 + 0.11 * v;
+      const w2 = 0.075 + 0.095 * v;
       const strand1 = Math.exp(-Math.pow((u - c1) / w1, 2));
-      const strand2 = Math.exp(-Math.pow((u - c2) / w2, 2)) * 0.72;
-      const strand3 = Math.exp(-Math.pow((u - c3) / w3, 2)) * 0.45;
-      // Multi-scale billowing density modulation along the rise
-      const billow =
-        0.72 +
-        0.20 * Math.sin(v * Math.PI * 5.4 + u * 5.2) +
-        0.08 * Math.cos(v * Math.PI * 9.8 - u * 8.4 + 1.1);
-      const wispAlpha = Math.max(0, Math.min(1, (strand1 + strand2 + strand3) * billow * edgeU * edgeV * 1.12));
-      // Warm fire-lit amber-ochre under-glow near the flame tips -> soft sunlit-dust & soot-charcoal wisps higher up
-      const warmLow = Math.pow(Math.max(0, 1.0 - v * 1.55), 1.35);
-      const sunCatch = Math.max(0, Math.min(1, (v - 0.25) / 0.55)) * Math.max(0, (u - 0.38) / 0.62) * 0.35;
-      const sr = 86 + 112 * warmLow + 62 * sunCatch;
-      const sg = 74 + 68 * warmLow + 48 * sunCatch;
-      const sb = 64 + 18 * warmLow + 24 * sunCatch;
+      const strand2 = Math.exp(-Math.pow((u - c2) / w2, 2)) * 0.68;
+      // Subtle billowing density modulation along the rise
+      const billow = 0.76 + 0.24 * Math.sin(v * Math.PI * 5.2 + u * 5.0);
+      const wispAlpha = Math.max(0, Math.min(1, (strand1 + strand2) * billow * edgeU * edgeV));
+      // Warm firelit soot-umber smoke fading to soft charcoal-grey wisps higher up (reads cleanly against bright sandstone wall)
+      const warmLow = Math.max(0, 1.0 - v * 1.4);
+      const sr = 108 + 52 * warmLow;
+      const sg = 94 + 34 * warmLow;
+      const sb = 82 + 12 * warmLow;
       const sIdx = (y * width + (x + halfW)) * 4;
-      data[sIdx] = Math.round(Math.min(255, sr));
-      data[sIdx + 1] = Math.round(Math.min(255, sg));
-      data[sIdx + 2] = Math.round(Math.min(255, sb));
+      data[sIdx] = Math.round(sr);
+      data[sIdx + 1] = Math.round(sg);
+      data[sIdx + 2] = Math.round(sb);
       data[sIdx + 3] = Math.max(0, Math.min(255, Math.round(wispAlpha * 255)));
     }
   }
