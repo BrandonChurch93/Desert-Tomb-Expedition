@@ -876,132 +876,6 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
-/**
- * Trial 151: Emboss DS D1's 16 alternating straight & wavy burnished-gold solar rays
- * directly into the single hero Bronze Sun Disc mesh (disc.glb), radiating from the
- * engraved boss collar (r ~ 0.0445 m) to the inner notched rim (r ~ 0.124 m) with
- * zero extra meshes or draw calls.
- */
-function embossSunDiscSolarRays(baseGeom: THREE.BufferGeometry): THREE.BufferGeometry {
-  const basePos = baseGeom.getAttribute('position');
-  const baseNorm = baseGeom.getAttribute('normal');
-  const baseUv = baseGeom.getAttribute('uv');
-  if (!basePos || !baseNorm || !baseUv) return baseGeom;
-
-  const baseCount = basePos.count;
-  const baseIndex = baseGeom.getIndex();
-
-  const positions: number[] = Array.from(basePos.array as Float32Array);
-  const normals: number[] = Array.from(baseNorm.array as Float32Array);
-  const uvs: number[] = Array.from(baseUv.array as Float32Array);
-  const colors: number[] = new Array(baseCount * 3).fill(1.0);
-  const indices: number[] = baseIndex ? Array.from(baseIndex.array as ArrayLike<number>) : [];
-  if (!baseIndex) {
-    for (let i = 0; i < baseCount; i++) indices.push(i);
-  }
-
-  // Clean burnished-gold metallic texel in disc_albedo.png / disc_orm.png (AO=1.0, rough=0.30, metal=0.91)
-  const goldU = 0.3477;
-  const goldV = 0.0566;
-
-  const rayPositions: number[] = [];
-  const rayColors: number[] = [];
-  const rayIndices: number[] = [];
-
-  const rayCount = 16;
-  const segs = 10;
-  const rInner = 0.0445;
-  const baseZ = 0.0148;
-
-  const pushRayVert = (x: number, y: number, z: number, cr: number, cg: number, cb: number): number => {
-    const idx = rayPositions.length / 3;
-    rayPositions.push(x, y, z);
-    rayColors.push(cr, cg, cb);
-    return idx;
-  };
-
-  for (const faceSign of [1, -1]) {
-    for (let k = 0; k < rayCount; k++) {
-      const isWavy = k % 2 === 1;
-      const angle = (k / rayCount) * Math.PI * 2;
-      const cosA = Math.cos(angle);
-      const sinA = Math.sin(angle);
-      const perpX = -sinA;
-      const perpY = cosA;
-      const rOuter = isWavy ? 0.1195 : 0.1245;
-      const baseHalfW = isWavy ? 0.0064 : 0.0074;
-      const peakH = isWavy ? 0.0046 : 0.0054;
-
-      const ringStarts: number[] = [];
-      for (let s = 0; s <= segs; s++) {
-        const t = s / segs;
-        const r = rInner + (rOuter - rInner) * t;
-        const wave = isWavy ? Math.sin(t * Math.PI * 2.5) * 0.0056 * Math.sin(t * Math.PI) : 0;
-        const halfW = baseHalfW * Math.pow(1 - t, 0.88) + 0.00045;
-        const h = peakH * (1 - 0.52 * t) * (s === 0 ? 0.65 : s === segs ? 0.18 : 1.0);
-
-        const cx = cosA * r + perpX * wave;
-        const cy = sinA * r + perpY * wave;
-        const lx = cx - perpX * halfW;
-        const ly = cy - perpY * halfW;
-        const rx = cx + perpX * halfW;
-        const ry = cy + perpY * halfW;
-
-        const rootDark = s === 0 ? 0.66 : 1.0;
-        const spineBright = (1.14 - 0.10 * t) * rootDark;
-        const edgeShade = (0.56 - 0.08 * t) * rootDark;
-
-        const iL = pushRayVert(lx, ly, faceSign * baseZ, edgeShade * 0.96, edgeShade * 0.84, edgeShade * 0.56);
-        pushRayVert(cx, cy, faceSign * (baseZ + h), spineBright * 1.05, spineBright * 0.96, spineBright * 0.76);
-        pushRayVert(rx, ry, faceSign * baseZ, edgeShade * 0.96, edgeShade * 0.84, edgeShade * 0.56);
-        ringStarts.push(iL);
-      }
-
-      for (let s = 0; s < segs; s++) {
-        const aL = ringStarts[s];
-        const aC = aL + 1;
-        const aR = aL + 2;
-        const bL = ringStarts[s + 1];
-        const bC = bL + 1;
-        const bR = bL + 2;
-
-        if (faceSign > 0) {
-          rayIndices.push(aL, bL, bC, aL, bC, aC);
-          rayIndices.push(aC, bC, bR, aC, bR, aR);
-        } else {
-          rayIndices.push(aL, bC, bL, aL, aC, bC);
-          rayIndices.push(aC, bR, bC, aC, aR, bR);
-        }
-      }
-    }
-  }
-
-  // Compute crisp ridge normals on the rays alone before merging into baseGeom
-  const rayTmp = new THREE.BufferGeometry();
-  rayTmp.setAttribute('position', new THREE.Float32BufferAttribute(rayPositions, 3));
-  rayTmp.setIndex(rayIndices);
-  rayTmp.computeVertexNormals();
-  const rayNormals = Array.from((rayTmp.getAttribute('normal') as THREE.BufferAttribute).array as Float32Array);
-  rayTmp.dispose();
-
-  const rayVertCount = rayPositions.length / 3;
-  for (let i = 0; i < rayPositions.length; i++) positions.push(rayPositions[i]);
-  for (let i = 0; i < rayNormals.length; i++) normals.push(rayNormals[i]);
-  for (let i = 0; i < rayVertCount; i++) uvs.push(goldU, goldV);
-  for (let i = 0; i < rayColors.length; i++) colors.push(rayColors[i]);
-  for (let i = 0; i < rayIndices.length; i++) indices.push(baseCount + rayIndices[i]);
-
-  const merged = new THREE.BufferGeometry();
-  merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  merged.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  merged.setAttribute('uv1', new THREE.Float32BufferAttribute(uvs, 2));
-  merged.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  merged.setIndex(indices);
-  baseGeom.dispose();
-  return merged;
-}
-
 export async function loadHeroTool(
   spec: HeroToolSpec,
   baseUrl: string = HERO_TOOLS_BASE_URL,
@@ -1053,7 +927,6 @@ export async function loadHeroTool(
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
-          vertexColors: spec.id === 'disc',
           emissive: new THREE.Color(0x000000),
           emissiveIntensity: 0.0,
         });
@@ -1082,15 +955,12 @@ export async function loadHeroTool(
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       // Ensure uv1 exists for Three.js aoMap if only uv0 is present
-      let geom = obj.geometry;
+      const geom = obj.geometry;
       if (spec.id === 'prybar') {
         irregularizePrybarWrap(geom);
         tintPrybarMaterials(geom);
       } else if (spec.id === 'torch') {
         tintTorchMaterials(geom);
-      } else if (spec.id === 'disc') {
-        geom = embossSunDiscSolarRays(geom);
-        obj.geometry = geom;
       }
       if (geom.attributes.uv && !geom.attributes.uv1) {
         geom.setAttribute('uv1', geom.attributes.uv);
