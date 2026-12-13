@@ -759,6 +759,22 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           }
                         }
                       }
+                      // Subtle per-block ashlar tonal variation & exit-doorframe outer jamb/lintel contact AO on the far chamber wall (vz < -69.70)
+                      if (vz < -69.70 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
+                        const courseIdx = Math.floor((vy - floorY) / 0.60);
+                        const blockPhase = (vx + (courseIdx & 1) * 0.375) / 0.75;
+                        const blockIdx = Math.floor(blockPhase);
+                        const blockWave = Math.sin(blockIdx * 3.17 + courseIdx * 2.83) * 0.66 + Math.cos(blockIdx * 4.71 - courseIdx * 3.49) * 0.34;
+                        shade *= 1.0 + 0.105 * blockWave;
+                        rTint *= 1.0 + 0.036 * Math.cos(blockIdx * 2.13 - courseIdx * 1.97);
+                        bTint *= 1.0 - 0.044 * Math.sin(blockIdx * 2.89 + courseIdx * 2.41);
+                        const dxExit = Math.abs(vx - KEYROOM_DOORS.exit.x);
+                        const jambDist = Math.abs(dxExit - 0.88);
+                        const jambAO = Math.exp(-(jambDist * jambDist) / (0.28 * 0.28)) * (vy < floorY + 2.55 ? 1.0 : 0.35);
+                        const lintelDist = Math.abs(vy - (floorY + 2.48));
+                        const lintelAO = dxExit < 1.08 ? Math.exp(-(lintelDist * lintelDist) / (0.22 * 0.22)) * Math.max(0, 1 - Math.max(0, dxExit - 0.82) / 0.26) : 0;
+                        shade *= 1.0 - 0.30 * Math.max(jambAO, lintelAO * 0.85);
+                      }
 
                       shade = Math.max(0.10, Math.min(1.42, shade));
                       col.setXYZ(
