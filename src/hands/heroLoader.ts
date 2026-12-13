@@ -733,14 +733,22 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
           smoothstep01((y - 0.222) / 0.028) *
           smoothstep01((0.288 - y) / 0.014) *
           (0.45 + 0.55 * emberFissure);
-        // Trial 120: smoldering deep-amber pitch cracks peeking through mid-basket charred burlap weave
+        // Trial 120 + 123 (Re-Judge 192 Gap #1): glowing-charcoal ember pockets peeking deeper inside
+        // the iron cage bars between the lower and middle bands (y in [0.184, 0.252])
+        const coalCell = Math.pow(
+          0.5 + 0.5 * Math.sin(theta * 9.0 - y * 185.0) * Math.cos(y * 145.0 + theta * 6.0),
+          2.6,
+        );
+        const deepBasketBand =
+          smoothstep01((y - 0.184) / 0.018) *
+          smoothstep01((0.256 - y) / 0.022);
         const midEmberCrack =
-          midAmber *
-          Math.pow(emberFissure, 1.8) *
-          smoothstep01((0.0415 - r) / 0.0032);
-        const br = (1.0 + 0.16 * midAmber) * weaveRib * (1.0 - 0.34 * topChar) + 2.55 * crownEmber + 0.95 * midEmberCrack;
-        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar) + 0.82 * crownEmber + 0.24 * midEmberCrack;
-        const bb = (1.0 - 0.16 * midAmber) * weaveRib * (1.0 - 0.44 * topChar) + 0.08 * crownEmber + 0.02 * midEmberCrack;
+          deepBasketBand *
+          (0.62 * Math.pow(emberFissure, 1.5) + 0.58 * coalCell) *
+          smoothstep01((0.0420 - r) / 0.0036);
+        const br = (1.0 + 0.16 * midAmber) * weaveRib * (1.0 - 0.34 * topChar) + 2.60 * crownEmber + 2.65 * midEmberCrack;
+        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar) + 0.84 * crownEmber + 0.68 * midEmberCrack;
+        const bb = (1.0 - 0.16 * midAmber) * weaveRib * (1.0 - 0.44 * topChar) + 0.08 * crownEmber + 0.05 * midEmberCrack;
         const w = headMask * burlapMask;
         cr = cr * (1 - w) + br * w;
         cg = cg * (1 - w) + bg * w;
