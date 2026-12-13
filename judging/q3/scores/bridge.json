@@ -2,44 +2,58 @@
   "unit": "bridge",
   "unit_name": "Blade Bridge",
   "branch": "quality3/bridge",
-  "commit": "21f439916b61c4d3560a52414f65ce2952e17da8",
-  "trial_covered": "Trials 153-174 (pendulum chains/blades/clevis anchors, chasm unlit void, brink spalls clear of lane, pulley gusset brace, 13-link pull chain, Portals 1/2/3/4 flush reveals & threshold cleanup, oil_gutter_left flame seated)",
-  "rejudge": 226,
+  "commit": "520451d52577ce57f985b981d7de9b70619e3de6",
+  "trials_covered": "Trials 175-176 (T175 6d68fc44a close-range torch highlight knee on corridors_portals_minor; T176 520451d52 tame close-range torch blowout on Blade Bridge wall-torch mounting corbels)",
+  "rejudge": 239,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "954bb621",
-  "scope_note": "Fresh look score covers fixed judged views only (bridge.test, rough & film).",
-  "off_judged_views_note": "Off-view forward & reverse walks confirm T173 Portal id 4 flush reveal, T174 oil_gutter_left flame seated in trough, and T172 13-link pull chain hanging clear of floor; looking south through Portal id 2 on standalone quality3/bridge shows a thin bright bottom threshold slit (closed by Pillars Trials 200/209 flush sill — to verify in quality3/integration-audit).",
-  "known_player_path_defects": [
-    "Portal id 2 south threshold join against Hall of Pillars flush sandstone sill (Pillars Trials 200/209) pending joined-build check in quality3/integration-audit."
-  ],
-  "sheet": "judging/q3/sheets/bridge-21f43991-sheet.jpg",
+  "previous_commit": "21f439916b61c4d3560a52414f65ce2952e17da8",
+  "sheet": "judging/q3/sheets/bridge-520451d5-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": {
+  "judging_views": {
+    "fixed_views_for_score": [
+      "bridge.test (rough)",
+      "bridge.test (film)"
+    ],
+    "off_judged_views_observation": "Close-range carried-torch views confirm Trial 176 wall-torch mounting corbel at [-1.75, -1.85, -55.2] holds warm sandstone tone without white/yellow blowout, and Trial 175 corridors_portals_minor reveal at the Treasury doorway holds saturated sandstone detail under close carried torchlight.",
+    "known_player_path_defects": "Portal id 2 south threshold join against Hall of Pillars flush sandstone sill and Treasury doorway player-path join with Hall of Pillars Trial 214 to verify in quality3/integration-audit."
+  },
+  "commit_826e6355": {
     "present": true,
     "commit_on_branch": "776eb20d2",
-    "still_fresh_diff_px": 0
+    "still_fresh_test": "PASS (1/1 in 210.85 s, 0 diff px)"
   },
-  "reopened_surfaces": "Trials 153-174 reopened Portal id 2 (hall_to_bridge) inner reveal jambs in bridge.test (21,337 px >= 10 in T171), Portal id 4 threshold/reveal (T170/T173), pendulum chains/blades/anchors, brazier flames, chasm void, pull chain, and left oil gutter flame; fresh look on bridge.test (rough & film) confirms all read crisply at normal size and the 9.9 look holds cleanly.",
-  "timing": {
-    "view": "bridge.test",
-    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "target_pct": 1.5,
-    "ceiling_pct": 2.0,
-    "loadavg_before": "1.92 1.92 2.29",
-    "loadavg_after": "3.93 3.14 2.72",
+  "reopened_surfaces": [
+    {
+      "trial": "T175 (6d68fc44a)",
+      "surface": "close-range torch highlight knee on corridors_portals_minor",
+      "shows_at_normal_size": true
+    },
+    {
+      "trial": "T176 (520451d52)",
+      "surface": "close-range torch blowout suppression on Blade Bridge wall-torch corbels",
+      "shows_at_normal_size": true
+    }
+  ],
+  "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "legs_ms": { "A1": 2254.0, "B1": 2209.2, "A2": 2226.2 },
-    "base_midpoint_ms": 2240.1,
-    "base_spread_pct": 1.24,
-    "trial_median_ms": 2209.2,
-    "delta_pct": -1.38,
-    "draw_calls": 206,
-    "triangles": 1171735,
-    "base_draw_calls": 206,
-    "base_triangles": 1166683,
-    "verdict": "PASS (-1.38% <= +1.5% target, readable base spread 1.24% <= 1.5%)"
+    "loadavg_before": "1.51 1.71 2.13",
+    "views": {
+      "bridge.test": {
+        "legs_ms": { "A1": 2197.9, "B1": 2161.6, "A2": 2201.7 },
+        "base_midpoint_ms": 2199.80,
+        "base_spread_pct": 0.17,
+        "trial_median_ms": 2161.6,
+        "delta_vs_base_midpoint_pct": -1.74,
+        "delta_vs_fastest_base_pct": -1.65,
+        "draw_calls": 206,
+        "triangles": 1171735,
+        "base_draw_calls": 206,
+        "base_triangles": 1166683,
+        "verdict": "PASS (-1.74% <= +1.5% target, readable base spread 0.17% <= 1.5%)"
+      }
+    }
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -47,13 +61,14 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh": "PASS (0 diff px)",
+    "still_fresh_ms": 210849,
     "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1617,
-    "shm_free_mb": 1153,
-    "mem_available_mb": 4427
+  "resources": {
+    "root_free_mb": 1556,
+    "dev_shm_free_mb": 1491,
+    "mem_available_mb": 4703
   },
-  "timestamp_mst": "2026-12-13 06:13 AM MST"
+  "notes": "Fixed views bridge.test (rough & film) hold 9.9. Close-range carried-torch checks confirm both Trial 175 (corridors_portals_minor highlight knee) and Trial 176 (wall-torch sandstone corbel blowout tamed) read cleanly with zero blowout. Timing on bridge.test lands at -1.74% vs baseline midpoint with rock-solid 0.17% base spread; 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 210.85 s.",
+  "timestamp_mt": "2026-12-13 10:00:00 MST"
 }
