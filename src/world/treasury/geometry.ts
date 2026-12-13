@@ -1222,7 +1222,9 @@ export function buildTreasuryGeometry(
       const x = bPos.getX(i);
       const y = bPos.getY(i);
       const z = bPos.getZ(i);
-      let ao = 1.0;
+      let rCol = 1.0;
+      let gCol = 1.0;
+      let bCh = 1.0;
       if (z < -41.55 && x > 8.20 && x < 9.45) {
         const dx = x - wx;
         const dy = y - wy;
@@ -1233,12 +1235,26 @@ export function buildTreasuryGeometry(
         // Subtler tenon crevice where spokes meet the inner felloe rim (r ~ 0.36..0.44 m)
         const rimSocket = Math.max(0, 1 - Math.abs(r - 0.405) / 0.065);
         // Deeper rear-face & collar ambient occlusion along the hub barrel facing the north wall
-        const hubShadow = r < 0.11 && dz < 0.03 ? 0.38 : 0;
-        ao = 1.0 - Math.min(0.86, Math.max(hubSocket * 0.84, rimSocket * 0.48, hubShadow));
+        const hubShadow = r < 0.11 && dz < 0.03 ? 0.42 : 0;
+        // Floor/sand-contact shadow under the lowest arc of the wheel rim
+        const floorTouch = Math.max(0, (-dy - 0.30) / 0.22) * 0.46;
+        // Oxidized dark iron/bronze outer tire band around the rim perimeter (r > 0.455)
+        const outerTire = Math.max(0, Math.min(1, (r - 0.448) / 0.042));
+        // Subtle hand-forged patina variation around circumference
+        const ang = Math.atan2(dy, dx);
+        const patinaVar = 0.90 + 0.10 * Math.sin(ang * 5.0 + r * 14.0);
+        const baseShade =
+          (0.68 - outerTire * 0.26) *
+          patinaVar *
+          (1.0 - Math.min(0.86, Math.max(hubSocket * 0.84, rimSocket * 0.54, hubShadow, floorTouch)));
+        // Cool weathered bronze-iron patina on outer tire; muted antique umber-brass on felloe & spokes
+        rCol = baseShade * (1.0 - outerTire * 0.10);
+        gCol = baseShade * (0.94 + outerTire * 0.02);
+        bCh = baseShade * (0.82 + outerTire * 0.14);
       }
-      bCol[i * 3] = ao;
-      bCol[i * 3 + 1] = ao * (0.94 + 0.06 * ao);
-      bCol[i * 3 + 2] = ao * (0.86 + 0.14 * ao);
+      bCol[i * 3] = rCol;
+      bCol[i * 3 + 1] = gCol;
+      bCol[i * 3 + 2] = bCh;
     }
     bronzeArtGeom.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
   }
