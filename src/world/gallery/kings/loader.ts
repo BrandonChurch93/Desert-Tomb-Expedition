@@ -38,7 +38,7 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
-import { KING_NORMAL_SCALE, applyKingSatinGold, kingTuneForSlot } from './surface';
+import { KING_NORMAL_SCALE, applyKingSatinGold, isKingEscapeMode, kingTuneForSlot } from './surface';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
@@ -576,10 +576,15 @@ function buildFarBayKingClone(
 
   let sumDirty = true;
   let hasSummed = false;
+  let unlitFloorActive = false;
+  let lastClearedUnlit = false;
+  const unlitClearColor = new THREE.Color(0.018, 0.026, 0.048);
   const prevClear = new THREE.Color();
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
-    if (!sumDirty) return;
+    const wantUnlit = unlitFloorActive && !isKingEscapeMode();
+    if (!sumDirty && wantUnlit === lastClearedUnlit) return;
     sumDirty = false;
+    lastClearedUnlit = wantUnlit;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
@@ -591,7 +596,7 @@ function buildFarBayKingClone(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(wantUnlit ? unlitClearColor : 0x000000, 1);
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -714,6 +719,11 @@ function buildFarBayKingClone(
 
   const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
     let changed = !hasSummed;
+    const nextUnlit = !litFlags.some(Boolean);
+    if (unlitFloorActive !== nextUnlit) {
+      unlitFloorActive = nextUnlit;
+      changed = true;
+    }
     for (const lm of layerMaterials) {
       const on = Boolean(litFlags[lm.torchIndex]);
       const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
@@ -928,10 +938,15 @@ async function loadSingleKing(
 
   let sumDirty = true;
   let hasSummed = false;
+  let unlitFloorActive = false;
+  let lastClearedUnlit = false;
+  const unlitClearColor = new THREE.Color(0.018, 0.026, 0.048);
   const prevClear = new THREE.Color();
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
-    if (!sumDirty) return;
+    const wantUnlit = unlitFloorActive && !isKingEscapeMode();
+    if (!sumDirty && wantUnlit === lastClearedUnlit) return;
     sumDirty = false;
+    lastClearedUnlit = wantUnlit;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
@@ -943,7 +958,7 @@ async function loadSingleKing(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(wantUnlit ? unlitClearColor : 0x000000, 1);
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -1052,6 +1067,11 @@ async function loadSingleKing(
 
   const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
     let changed = !hasSummed;
+    const nextUnlit = !litFlags.some(Boolean);
+    if (unlitFloorActive !== nextUnlit) {
+      unlitFloorActive = nextUnlit;
+      changed = true;
+    }
     for (const lm of layerMaterials) {
       const on = Boolean(litFlags[lm.torchIndex]);
       const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;

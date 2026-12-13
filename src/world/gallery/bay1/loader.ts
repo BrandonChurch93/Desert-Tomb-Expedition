@@ -14,7 +14,7 @@ import {
   GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
-import { KING_NORMAL_SCALE, KING_TUNE_DEFAULT, applyKingSatinGold } from '../kings/surface';
+import { KING_NORMAL_SCALE, KING_TUNE_DEFAULT, applyKingSatinGold, isKingEscapeMode } from '../kings/surface';
 import { torchFlicker } from '../architecture/loader';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
@@ -216,9 +216,17 @@ export async function loadGalleryBay1(
     }
   }
 
+  // quality3 trial 148: tone-matched midnight-indigo unlit floor (cool-weighted to counter warm uGalleryTint,
+  // landing unlit kings at sRGB ~[3, 4, 7] matching Gallery Hall Trial 46); strictly 0-torch & non-escape only.
+  const unlitClearColor = new THREE.Color(0.018, 0.026, 0.048);
+  let unlitFloorActive = false;
+  let lastClearedUnlit = false;
+
   const sumKing1Layers = (renderer: THREE.WebGLRenderer): void => {
-    if (!sumDirty || !sumTarget || !sumScene || !sumCamera) return;
+    const wantUnlit = unlitFloorActive && !isKingEscapeMode();
+    if ((!sumDirty && wantUnlit === lastClearedUnlit) || !sumTarget || !sumScene || !sumCamera) return;
     sumDirty = false;
+    lastClearedUnlit = wantUnlit;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
     const prevXr = renderer.xr.enabled;
@@ -231,7 +239,7 @@ export async function loadGalleryBay1(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(0x000000, 1);
+    renderer.setClearColor(wantUnlit ? unlitClearColor : 0x000000, 1);
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -369,6 +377,11 @@ export async function loadGalleryBay1(
           }
         }
       }
+      const nextUnlit = !lit && multiLayerMats.every((lm) => !lm.mat.visible);
+      if (unlitFloorActive !== nextUnlit) {
+        unlitFloorActive = nextUnlit;
+        changed = true;
+      }
       if (changed) sumDirty = true;
     }
   };
@@ -381,6 +394,11 @@ export async function loadGalleryBay1(
       return;
     }
     let changed = !hasSummed;
+    const nextUnlit = !litFlags.some(Boolean);
+    if (unlitFloorActive !== nextUnlit) {
+      unlitFloorActive = nextUnlit;
+      changed = true;
+    }
     for (const lm of multiLayerMats) {
       const on = Boolean(litFlags[lm.torchIndex]);
       const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;

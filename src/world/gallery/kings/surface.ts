@@ -23,6 +23,11 @@ export function setKingEscapeMode(active: boolean): void {
   for (const cb of kingEscapeCallbacks) cb(active);
 }
 
+/** Whether night-escape mode is currently active. */
+export function isKingEscapeMode(): boolean {
+  return kingEscapeActive;
+}
+
 /** Relief scale applied to every king material. */
 export const KING_NORMAL_SCALE =
   GALLERY_LIGHTING_CONFIG.goldNormalScale * KING_NORMAL_SCALE_MULTIPLIER;
