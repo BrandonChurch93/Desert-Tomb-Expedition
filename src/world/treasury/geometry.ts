@@ -664,10 +664,10 @@ export function buildTreasuryGeometry(
       const hingeY = -2.685;
       heroChestLidPivot.position.set(hingeX, hingeY, cz);
 
-      // Build hollow vaulted/arched wooden lid (7 curved staves + arched end cheeks + front/back rails, matching S05)
+      // Build hollow vaulted/arched wooden lid (13 coopered staves + arched end cheeks + forged edge/strap bindings & lock hasp)
       const lidWoodParts: GeometryPart[] = [];
       const lidBronzeParts: GeometryPart[] = [];
-      const archSteps = 7;
+      const archSteps = 13;
       for (let k = 0; k < archSteps; k++) {
         const t0 = k / archSteps;
         const t1 = (k + 1) / archSteps;
@@ -676,34 +676,41 @@ export function buildTreasuryGeometry(
         const x1 = -lidSpanX * t1;
         const y0 = vaultY(t0);
         const y1 = vaultY(t1);
-        const segLen = Math.hypot(x1 - x0, y1 - y0) + 0.008;
+        const segLen = Math.hypot(x1 - x0, y1 - y0) + 0.006;
         const ang = Math.atan2(y1 - y0, x1 - x0);
         const mx = (x0 + x1) * 0.5;
         const my = (y0 + y1) * 0.5;
         // Slight plank-to-plank micro bevel variation for warm firelight catch on underside & exterior
-        const staveThick = staveThickness + (k % 2 === 0 ? 0.002 : 0);
+        const staveThick = staveThickness + (k % 2 === 0 ? 0.0018 : 0);
         lidWoodParts.push({
           geometry: new THREE.BoxGeometry(segLen, staveThick, lidSpanZ),
           matrix: makeTransform(mx, my + staveThick * 0.45, 0, 0, 0, ang),
         });
         // Three arched weathered bronze straps wrapping over the vaulted lid + dome rivets
-        for (const frac of [-0.39, 0, 0.39]) {
+        const nx = -Math.sin(ang);
+        const ny = Math.cos(ang);
+        for (const frac of [-0.38, 0, 0.38]) {
           lidBronzeParts.push({
-            geometry: new THREE.BoxGeometry(segLen + 0.004, staveThick + 0.014, 0.056),
+            geometry: new THREE.BoxGeometry(segLen + 0.004, staveThick + 0.013, 0.052),
             matrix: makeTransform(mx, my + staveThick * 0.48, frac * lidSpanZ, 0, 0, ang),
           });
           if (k % 2 === 1) {
-            const nx = -Math.sin(ang);
-            const ny = Math.cos(ang);
             lidBronzeParts.push({
-              geometry: new THREE.SphereGeometry(0.011, 6, 5),
+              geometry: new THREE.SphereGeometry(0.010, 6, 5),
               matrix: makeTransform(
-                mx + nx * (staveThick * 0.95),
-                my + ny * (staveThick * 0.95),
+                mx + nx * (staveThick * 0.96),
+                my + ny * (staveThick * 0.96),
                 frac * lidSpanZ,
               ),
             });
           }
+        }
+        // Forged bronze end-cheek rim bindings framing the left (-z) and right (+z) arches
+        for (const side of [-1, 1]) {
+          lidBronzeParts.push({
+            geometry: new THREE.BoxGeometry(segLen + 0.004, staveThick + 0.010, 0.028),
+            matrix: makeTransform(mx, my + staveThick * 0.47, side * (lidSpanZ * 0.5 - 0.010), 0, 0, ang),
+          });
         }
         // Arched timber end-cheeks sealing left (-z) and right (+z) openings of the vaulted lid
         const sliceH = Math.max(0.03, vaultY(tm));
@@ -726,11 +733,21 @@ export function buildTreasuryGeometry(
           matrix: makeTransform(-0.02, 0.018, 0),
         },
       );
-      // Front bronze hasp tab on center strap
-      lidBronzeParts.push({
-        geometry: new THREE.BoxGeometry(0.028, 0.075, 0.07),
-        matrix: makeTransform(-lidSpanX - 0.008, 0.02, 0),
-      });
+      // Sculpted bronze lockplate escutcheon + center hasp clasp with rivet stud on front lip rail
+      lidBronzeParts.push(
+        {
+          geometry: new THREE.BoxGeometry(0.016, 0.068, 0.145),
+          matrix: makeTransform(-lidSpanX - 0.002, 0.016, 0),
+        },
+        {
+          geometry: new THREE.BoxGeometry(0.032, 0.088, 0.056),
+          matrix: makeTransform(-lidSpanX - 0.010, 0.018, 0),
+        },
+        {
+          geometry: new THREE.CylinderGeometry(0.016, 0.016, 0.024, 8),
+          matrix: makeTransform(-lidSpanX - 0.022, 0.008, 0, 0, 0, Math.PI / 2),
+        },
+      );
 
       const lidWoodGeom = mergeGeometryParts(lidWoodParts);
       disposables.push(lidWoodGeom);
