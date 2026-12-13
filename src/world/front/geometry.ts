@@ -2101,7 +2101,7 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
 
   for (const rock of allRocks) {
     // Smoothly shaded, organically weathered desert boulder (16x11 indexed sphere -> smooth normals, zero harsh faceting)
-    const g = new THREE.SphereGeometry(0.5, 16, 11);
+    const g = new THREE.SphereGeometry(0.5, 11, 8);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const pA = rockStream.range(0, Math.PI * 2);
     const pB = rockStream.range(0, Math.PI * 2);
@@ -2241,7 +2241,7 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
 
     // Small wind-drifted sand skirt seating each boulder into the canyon floor with a base contact shadow crease
     const skirtH = Math.min(0.11, sy * 0.26);
-    const skirt = new THREE.CylinderGeometry(0.40, 0.68, skirtH, 16, 1, true);
+    const skirt = new THREE.CylinderGeometry(0.40, 0.68, skirtH, 10, 1, true);
     const sPos = skirt.attributes.position as THREE.BufferAttribute;
     const sUv = skirt.attributes.uv as THREE.BufferAttribute;
     const sCols = new Float32Array(sPos.count * 3);

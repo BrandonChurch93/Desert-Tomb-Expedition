@@ -60,7 +60,7 @@ varying vec3 vFrontWorldPos;${isUnified ? `\nvarying vec3 vFrontWorldNormal;\nat
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFrontWorldNormal = normalize(mat3(modelMatrix) * normal);\nvFrontSand = aFrontSand;\n{ float vDriftN = frontVertNoise(vec2(vFrontWorldPos.x * 0.85 + 3.1, vFrontWorldPos.z * 0.62 - 1.7)); vFrontSandDrift = vec4(vDriftN, 0.68 + 0.32 * sin(vFrontWorldPos.x * 1.9 - vFrontWorldPos.z * 1.4 + 0.7), 0.5 + 0.5 * sin(vFrontWorldPos.x * 1.45 + vFrontWorldPos.z * 0.92 + vDriftN * 3.1), (vDriftN - 0.5) * 4.2 + sin(vFrontWorldPos.x * 1.35 + vFrontWorldPos.z * 0.65) * 1.25); }' : ''}`,
+vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFrontWorldNormal = normalize(mat3(modelMatrix) * normal);\nvFrontSand = aFrontSand;\nif (aFrontSand > 0.5) { float vDriftN = frontVertNoise(vec2(vFrontWorldPos.x * 0.85 + 3.1, vFrontWorldPos.z * 0.62 - 1.7)); vFrontSandDrift = vec4(vDriftN, 0.68 + 0.32 * sin(vFrontWorldPos.x * 1.9 - vFrontWorldPos.z * 1.4 + 0.7), 0.5 + 0.5 * sin(vFrontWorldPos.x * 1.45 + vFrontWorldPos.z * 0.92 + vDriftN * 3.1), (vDriftN - 0.5) * 4.2 + sin(vFrontWorldPos.x * 1.35 + vFrontWorldPos.z * 0.65) * 1.25); } else { vFrontSandDrift = vec4(0.5); }' : ''}`,
       );
 
     const surfaceDetailGlsl = isUnified
@@ -71,18 +71,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     vec3 fn = normalize(vFrontWorldNormal);
     vec2 fp = vec2(wx * 9.2, wz * 9.2);
     float nSlab = frontStoneNoise(fp);
-    float nFine = frontStoneNoise(fp * 2.7 + vec2(4.1, 7.3));
+    float nFine = 0.5 + 0.5 * frontFastSin(wx * 21.5 - wz * 17.3 + nSlab * 5.2);
     float slabTone = frontFastSin(floor(wx * 2.15 + 0.35) * 5.3 + floor(wz * 1.85) * 7.1) * 0.11;
-    float hairCrack = smoothstep(0.910, 0.986, abs(frontFastSin(wx * 11.5 + wz * 6.8 + nSlab * 3.1))) * 0.28;
-    float chipPit = smoothstep(0.23, 0.03, nFine) * 0.28;
+    float hairCrack = clamp((abs(frontFastSin(wx * 11.5 + wz * 6.8 + nSlab * 3.1)) - 0.910) * 13.1579, 0.0, 1.0) * 0.28;
+    float chipPit = clamp((0.23 - nFine) * 5.0, 0.0, 1.0) * 0.28;
     // Raking-sun bevel lighting (upper-left sun: sunward -X/+Y/-Z bevels catch warm light; leeward +X/+Z darken)
-    float bevelMask = smoothstep(0.968, 0.50, fn.y);
+    float bevelMask = clamp((0.968 - fn.y) * 2.13675, 0.0, 1.0);
     float bevelSun = clamp(-fn.x * 0.72 - fn.z * 0.54 + fn.y * 0.38, -0.74, 0.78) * bevelMask;
-    float jointCreviceAO = smoothstep(0.86, 0.38, fn.y) * 0.28;
+    float jointCreviceAO = clamp((0.86 - fn.y) * 2.08333, 0.0, 1.0) * 0.28;
     // Wind-blown sand-dust streaks, bevel mortar fill & diagonal aeolian drift tongues sweeping across lower bevels and outer apron slabs
     float apronEdge = clamp((abs(wx) - 0.50) * 1.35 + max(0.0, wz - 2.85) * 0.78, 0.0, 1.0);
     float windStreak = 0.5 + 0.5 * frontFastSin(wz * 16.0 - wx * 6.2 + nSlab * 2.4);
-    float windTongue = smoothstep(0.40, 0.86, vFrontSandDrift.x * 0.56 + nSlab * 0.28 + windStreak * 0.16) * (0.30 + apronEdge * 0.74);
+    float windTongue = clamp((vFrontSandDrift.x * 0.56 + nSlab * 0.28 + windStreak * 0.16 - 0.40) * 2.17391, 0.0, 1.0) * (0.30 + apronEdge * 0.74);
     float sandDust = clamp(bevelMask * 0.64 + windTongue * 0.76, 0.0, 0.92);
     float slabShade = (0.95 + slabTone + (nSlab - 0.5) * 0.30 + (nFine - 0.5) * 0.18 + bevelSun * 0.76)
                     * (1.0 - hairCrack - chipPit - jointCreviceAO);
@@ -109,7 +109,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       vec2 b2 = (vec2(wx, wz) - vec2(-1.28, 6.40)) / vec2(0.32, 0.26);
       vec2 b3 = (vec2(wx, wz) - vec2(1.22, 6.25)) / vec2(0.32, 0.26);
       float d2 = min(min(dot(b0, b0), dot(b1, b1)), min(dot(b2, b2), dot(b3, b3)));
-      stoneMod *= mix(0.42, 1.0, smoothstep(0.38, 1.15, d2));
+      stoneMod *= mix(0.42, 1.0, clamp((d2 - 0.38) * 1.2987, 0.0, 1.0));
     } else if (wz > 9.5 && wz < 12.6) {
       // Softly feathered grounding contact shadows on canyon sand hugging the reverse-view canyon-mouth pebbles (Rocks 5, 6, 7, 8)
       vec2 r5 = (vec2(wx, wz) - vec2(-0.90, 10.60)) / vec2(0.38, 0.32);
@@ -117,8 +117,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       vec2 r7 = (vec2(wx, wz) - vec2(0.90, 10.80)) / vec2(0.44, 0.38);
       vec2 r8 = (vec2(wx, wz) - vec2(-1.00, 11.60)) / vec2(0.34, 0.28);
       float d2 = min(min(dot(r5, r5), dot(r6, r6)), min(dot(r7, r7), dot(r8, r8)));
-      float coreAO = mix(0.58, 1.0, smoothstep(0.14, 1.10, d2));
-      float penumbraAO = mix(0.84, 1.0, smoothstep(0.35, 2.95, d2));
+      float coreAO = mix(0.58, 1.0, clamp((d2 - 0.14) * 1.04167, 0.0, 1.0));
+      float penumbraAO = mix(0.84, 1.0, clamp((d2 - 0.35) * 0.38462, 0.0, 1.0));
       stoneMod *= coreAO * penumbraAO;
     }
   } else if (wz < 2.2) {
@@ -126,15 +126,15 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     stoneMod *= 1.0 + grainA * 0.055;
     float colDistX = abs(abs(wx) - 1.40);
     if (wz > 0.64 && wy < 2.55 && colDistX < 0.76) {
-      float colMask = smoothstep(0.76, 0.66, colDistX)
-                    * smoothstep(0.64, 0.78, wz)
-                    * smoothstep(2.55, 2.38, wy);
+      float colMask = clamp((0.76 - colDistX) * 10.0, 0.0, 1.0)
+                    * clamp((wz - 0.64) * 7.14286, 0.0, 1.0)
+                    * clamp((2.55 - wy) * 5.88235, 0.0, 1.0);
       vec3 cn = vFrontWorldNormal;
       // Monolithic sandstone pitting, chisel micro-pitting, fissures, sculpted facial planes, striped nemes headcloth & throne panel relief
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
       float nMicro = fract(nStone * 7.31 + fract(wx * 19.3 + wy * 23.7 + wz * 11.1) * 1.73);
-      float strataCrack = smoothstep(0.90, 0.992, abs(frontFastSin(wy * 10.5 + nStone * 2.2 + wx * 0.8))) * 0.20;
+      float strataCrack = clamp((abs(frontFastSin(wy * 10.5 + nStone * 2.2 + wx * 0.8)) - 0.90) * 10.8696, 0.0, 1.0) * 0.20;
       float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.24;
       float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.28;
       // Striped nemes headcloth lappets (flanking face & draping onto chest)
@@ -491,9 +491,10 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         vec2 pd = (fract(gp) - pebCenter) * vec2(1.0, 1.25);
         float pebR = 0.085 + 0.085 * fract(h0 * 91.1);
         float pebR2 = pebR * pebR;
-        float pebBody = smoothstep(pebR2, pebR2 * 0.1764, dot(pd, pd));
+        float invPebR2 = 1.0 / max(pebR2, 0.0001);
+        float pebBody = clamp((1.0 - dot(pd, pd) * invPebR2) * 1.21418, 0.0, 1.0);
         vec2 pdSh = pd - vec2(0.035, 0.045);
-        float pebShad = smoothstep(pebR2 * 1.9044, pebR2 * 0.3025, dot(pdSh, pdSh)) * (1.0 - pebBody * 0.7);
+        float pebShad = clamp((1.9044 - dot(pdSh, pdSh) * invPebR2) * 0.62426, 0.0, 1.0) * (1.0 - pebBody * 0.7);
         float pebRim = pebBody * clamp((-pd.x - pd.y) / max(pebR, 0.01), 0.0, 1.0);
         float pebMask = shFg * (1.0 - shCrest * 0.35);
         pebLit = pebRim * (0.95 + 0.35 * shBounce) * pebMask;
@@ -554,7 +555,7 @@ ${surfaceDetailGlsl}
 
   // Steeper diagonal canyon shadow across left colossus + deep foreground shadow band (S02)
   float fgEdge = (3.15 - wx * 0.46) - wz;
-  float fgSun = smoothstep(-0.22, 0.22, fgEdge);
+  float fgSun = clamp((fgEdge + 0.22) * 2.272727, 0.0, 1.0);
   float facadeBand = 0.0;
   if (wz < 2.75) {
     float upperDiag = (wy - 0.86) + (wx - 0.04) * 1.24;
@@ -564,7 +565,7 @@ ${surfaceDetailGlsl}
                * smoothstep(-2.65, -2.10, wx);
   }
   float sunFactor = fgSun * (1.0 - facadeBand * ${bandWeightExpr});
-${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.095, 0.068, 0.062), vec3(0.05, 0.036, 0.034), smoothstep(3.8, 7.8, wz)) : vec3(0.24, 0.18, 0.17)' : 'vec3(0.24, 0.18, 0.17)'};
+${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.095, 0.068, 0.062), vec3(0.05, 0.036, 0.034), clamp((wz - 3.8) * 0.25, 0.0, 1.0)) : vec3(0.24, 0.18, 0.17)' : 'vec3(0.24, 0.18, 0.17)'};
 ${isUnified ? `  if (vFrontSand > 0.5 && wz > 12.8) {
     // Warm backlit desert-exit bounce along the far canyon floor so it merges softly into the sunlit bend
     float exitSandT = clamp((wz - 12.8) * 0.22, 0.0, 1.0);
@@ -702,27 +703,32 @@ float frontRockNoise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
-  vec2 qx = fract(vec2(i.x, i.x + 1.0) * 0.1031);
-  vec2 qy = fract(vec2(i.y, i.y + 1.0) * 0.1618034);
+  vec2 qx = fract(i.x * 0.1031 + vec2(0.0, 0.1031));
+  vec2 qy = fract(i.y * 0.1618034 + vec2(0.0, 0.1618034));
   vec4 vx = qx.xyxy;
   vec4 vy = qy.xxyy;
-  vec4 h = fract((vx + vy) * (vx * 33.33 + vy * 19.19 + 1.0));
+  vec4 h = fract(vx * (33.33 + vy * 57.13) + vy * 19.19);
   vec2 m = mix(h.xz, h.yw, u.x);
   return mix(m.x, m.y, u.y);
 }
-float frontRockNoiseLin(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 qx = fract(vec2(i.x, i.x + 1.0) * 0.1031);
-  vec2 qy = fract(vec2(i.y, i.y + 1.0) * 0.1618034);
-  vec4 vx = qx.xyxy;
-  vec4 vy = qy.xxyy;
-  vec4 h = fract((vx + vy) * (vx * 33.33 + vy * 19.19 + 1.0));
-  vec2 m = mix(h.xz, h.yw, f.x);
-  return mix(m.x, m.y, f.y);
+vec2 frontRockNoiseLin2(vec2 p1, vec2 p2) {
+  vec4 p = vec4(p1, p2);
+  vec4 i = floor(p);
+  vec4 f = fract(p);
+  vec4 qx = fract(i.xxzz * 0.1031 + vec4(0.0, 0.1031, 0.0, 0.1031));
+  vec4 qy = fract(i.yyww * 0.1618034 + vec4(0.0, 0.1618034, 0.0, 0.1618034));
+  vec4 vx1 = qx.xyxy;
+  vec4 vy1 = qy.xxyy;
+  vec4 h1 = fract(vx1 * (33.33 + vy1 * 57.13) + vy1 * 19.19);
+  vec2 m1 = mix(h1.xz, h1.yw, f.x);
+  vec4 vx2 = qx.zwzw;
+  vec4 vy2 = qy.zzww;
+  vec4 h2 = fract(vx2 * (33.33 + vy2 * 57.13) + vy2 * 19.19);
+  vec2 m2 = mix(h2.xz, h2.yw, f.z);
+  return vec2(mix(m1.x, m1.y, f.y), mix(m2.x, m2.y, f.w));
 }
-float frontRockFastSin(float x) {
-  float t = fract(x * 0.15915494) * 2.0 - 1.0;
+vec3 frontRockFastSin3(vec3 x) {
+  vec3 t = fract(x * 0.15915494) * 2.0 - 1.0;
   return -4.0 * t * (1.0 - abs(t));
 }`,
       )
@@ -743,36 +749,45 @@ ${nrmDeclGlsl}
   float nBeds = frontRockNoise(vec2(rp.x * 1.15 + sideOff.x, bedY * 3.6 + sideOff.y));
   // Subtle ~9 deg geological dip + natural ~2.5:1-3:1 sedimentary block proportions (fixes 10:1-12:1 Z-streaking in front.back without dFdx vertical hatching)
   vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + vRockMacro.w, rp.x * 0.156 * sideSign + bedY * 0.988);
-  float nLedge = frontRockNoiseLin(vec2(rotLedge.x * 2.05 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.2) + sideOff * 0.7 + 4.2);
-  float nGrit = frontRockNoiseLin(vec2(rp.x * 8.5 + nBeds * 2.1, bedY * 14.0 - nLedge * 1.8) + sideOff * 0.35 + 5.1);
+  vec2 nLG = frontRockNoiseLin2(
+    vec2(rotLedge.x * 2.05 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.2) + sideOff * 0.7 + 4.2,
+    vec2(rp.x * 8.5 + nBeds * 2.1, bedY * 14.0 - nBeds * 1.8) + sideOff * 0.35 + 5.1
+  );
+  float nLedge = nLG.x;
+  float nGrit = nLG.y;
 
-  float bedWave = frontRockFastSin(bedY * 2.15 + nBeds * 1.85 + wz * 0.42) * 0.56 + frontRockFastSin(bedY * 5.35 - nBeds * 1.35 + wz * 0.85) * 0.44;
-  float bedSeam = clamp((-0.32 - bedWave) * 2.173913, 0.0, 1.0);
-  float bedCrest = clamp((bedWave - 0.30) * 2.173913, 0.0, 1.0);
-  float shelfA = clamp((nBeds - 0.26) * 2.941176, 0.0, 1.0);
-  float shelfB = clamp((nLedge - 0.30) * 2.777778, 0.0, 1.0);
-  float undercut = clamp((0.36 - nBeds) * 4.545455, 0.0, 1.0) * 0.52 + clamp((0.30 - nLedge) * 5.0, 0.0, 1.0) * 0.22 + bedSeam * 0.46;
-  float shelfLip = clamp((nBeds - 0.45) * 6.666667, 0.0, 1.0) * (1.0 - clamp((nBeds - 0.60) * 6.25, 0.0, 1.0))
-                 + clamp((nLedge - 0.46) * 5.555556, 0.0, 1.0) * (1.0 - clamp((nLedge - 0.64) * 6.25, 0.0, 1.0)) * 0.50
-                 + bedCrest * 0.36;
+  vec3 sin3 = frontRockFastSin3(vec3(
+    bedY * 2.15 + nBeds * 1.85 + wz * 0.42,
+    bedY * 5.35 - nBeds * 1.35 + wz * 0.85,
+    bedY * 28.0 + nBeds * 3.4 + rp.x * 1.6
+  ));
+  float bedWave = sin3.x * 0.56 + sin3.y * 0.44;
+  vec4 c1 = clamp(vec4(-0.32 - bedWave, bedWave - 0.30, nBeds - 0.26, nLedge - 0.30) * vec4(2.173913, 2.173913, 2.941176, 2.777778), 0.0, 1.0);
+  vec4 c2 = clamp(vec4(0.36 - nBeds, 0.30 - nLedge, nBeds - 0.45, nBeds - 0.60) * vec4(4.545455, 5.0, 6.666667, 6.25), 0.0, 1.0);
+  vec3 c3 = clamp(vec3(nLedge - 0.46, nLedge - 0.64, 0.26 - nGrit) * vec3(5.555556, 6.25, 4.8), 0.0, 1.0);
+  float bedSeam = c1.x;
+  float bedCrest = c1.y;
+  float shelfA = c1.z;
+  float shelfB = c1.w;
+  float undercut = c2.x * 0.52 + c2.y * 0.22 + bedSeam * 0.46;
+  float shelfLip = c2.z * (1.0 - c2.w) + c3.x * (1.0 - c3.y) * 0.50 + bedCrest * 0.36;
 
   // Stratified horizontal sedimentary micro-laminae & fine sandstone spall grain (crisp geological bite across shadowed canyon walls)
-  float microLam = frontRockFastSin(bedY * 28.0 + nBeds * 3.4 + rp.x * 1.6);
-  float microGrain = microLam * 0.64 + (nGrit * 2.0 - 1.0) * 0.36;
+  float microGrain = sin3.z * 0.64 + (nGrit * 2.0 - 1.0) * 0.36;
 
   float rockH = shelfA * 0.44 + shelfB * 0.34 + nGrit * 0.22 + microGrain * 0.135 - undercut * 0.30;
   // Pure vertical strata derivative (dFdy only — removes grazing-angle dFdx vertical hatch lines on near canyon walls)
   float bumpSlope = clamp(dFdy(rockH) * 26.0 * roughScale, -0.88, 1.04);
 
-  vec3 umberBed = mix(vec3(0.36, 0.27, 0.25), vec3(0.46, 0.33, 0.26), macroCol);
-  vec3 sandstoneBed = mix(vec3(0.72, 0.55, 0.43), vec3(0.84, 0.65, 0.48), macroCol);
-  vec3 ochreBed = mix(vec3(0.96, 0.78, 0.58), vec3(1.08, 0.88, 0.66), 1.0 - macroCol * 0.65);
+  vec3 umberBed = vec3(0.36, 0.27, 0.25) + vec3(0.10, 0.06, 0.01) * macroCol;
+  vec3 sandstoneBed = vec3(0.72, 0.55, 0.43) + vec3(0.12, 0.10, 0.05) * macroCol;
+  vec3 ochreBed = vec3(1.08, 0.88, 0.66) - vec3(0.078, 0.065, 0.052) * macroCol;
   vec3 strataHue = mix(umberBed, sandstoneBed, shelfA);
   strataHue = mix(strataHue, ochreBed, shelfB * (0.40 + shelfA * 0.56));
 
   float creviceAO = 1.0 - min(0.70, undercut * 0.54);
   float ledgeLight = clamp(${ledgeLightBaseGlsl} + bumpSlope * 0.90 + shelfLip * 0.50 * roughScale, 0.10, 1.68);
-  float gritPit = clamp((0.26 - nGrit) * 4.8, 0.0, 1.0) * (0.30 + bedSeam * 0.16);
+  float gritPit = c3.z * (0.30 + bedSeam * 0.16);
   float gritMod = (0.86 + (nGrit - 0.5) * 0.56 + microGrain * 0.21) * (1.0 - gritPit);
   float detailMod = clamp((0.35 + ledgeLight * 0.70) * creviceAO * gritMod, 0.145, 1.82);
 
