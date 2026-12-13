@@ -616,14 +616,20 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const lowerTarnish = Math.exp(-Math.pow((y - 0.126) / 0.0065, 2));
         const upperTarnish = Math.exp(-Math.pow((y - 0.1705) / 0.0052, 2));
         const patina = 0.5 + 0.5 * Math.sin(thetaC * 7.0 + y * 140.0);
+        // Trial 124: crisper hand-hammered antique-brass peen mottle & rivet-base soot-patina rings
         const hammerMottle =
-          0.94 +
-          0.06 * Math.sin(thetaC * 19.0 + y * 290.0) +
-          0.04 * Math.cos(thetaC * 31.0 - y * 410.0);
+          0.92 +
+          0.085 * Math.sin(thetaC * 19.0 + y * 290.0) +
+          0.055 * Math.cos(thetaC * 31.0 - y * 410.0) * Math.sin(thetaC * 13.0 + y * 180.0);
         // Detect protruding 3D rivet studs sitting proud of the flared collar cone
         const tCollar = Math.max(0, Math.min(1, (y - 0.121) / 0.054));
         const coneR = 0.0255 + 0.0155 * tCollar;
-        const rivetProud = smoothstep01((r - coneR - 0.0006) / 0.0020) * collarBand;
+        const rivetDelta = r - coneR;
+        const rivetProud = smoothstep01((rivetDelta - 0.0006) / 0.0020) * collarBand;
+        const rivetBaseRing =
+          smoothstep01((rivetDelta + 0.0008) / 0.0010) *
+          (1.0 - smoothstep01((rivetDelta - 0.0008) / 0.0012)) *
+          collarBand;
         // Vertical heat-tarnish & soot-run plumes descending from the iron basket base between rivets
         const streakWave = Math.pow(
           Math.max(0, 0.5 + 0.36 * Math.sin(thetaC * 9.0 + 0.6) + 0.26 * Math.cos(thetaC * 15.0 - 1.1)),
@@ -640,24 +646,24 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
           collarBand;
         const tarnish = Math.min(
           1,
-          (lowerTarnish * 0.26 + upperTarnish * 0.40 + heatStreak * 0.48) * (0.72 + 0.28 * patina),
+          (lowerTarnish * 0.28 + upperTarnish * 0.42 + heatStreak * 0.50 + rivetBaseRing * 0.42) * (0.72 + 0.28 * patina),
         ) * collarBand;
         const brassShade =
-          (1.0 - tarnish * 0.86) * hammerMottle +
-          0.10 * midBellyPolish +
-          0.22 * rivetProud +
-          0.14 * lowerBevelGleam +
-          0.28 * upperRimGleam;
-        cr *= brassShade * (1.0 + 0.04 * rivetProud);
+          (1.0 - tarnish * 0.88) * hammerMottle +
+          0.11 * midBellyPolish +
+          0.26 * rivetProud +
+          0.15 * lowerBevelGleam +
+          0.32 * upperRimGleam;
+        cr *= brassShade * (1.0 + 0.05 * rivetProud);
         cg *=
-          (1.0 - tarnish * 0.92) * hammerMottle +
-          0.08 * midBellyPolish +
-          0.18 * rivetProud +
-          0.11 * lowerBevelGleam +
-          0.21 * upperRimGleam;
+          (1.0 - tarnish * 0.94) * hammerMottle +
+          0.09 * midBellyPolish +
+          0.21 * rivetProud +
+          0.12 * lowerBevelGleam +
+          0.24 * upperRimGleam;
         cb *=
           (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) +
-          0.04 * rivetProud +
+          0.05 * rivetProud +
           0.02 * lowerBevelGleam +
           0.04 * upperRimGleam;
       }
