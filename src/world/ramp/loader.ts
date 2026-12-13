@@ -4095,6 +4095,23 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const torchWoodShafts = createRampTorchWoodShafts();
   group.add(torchWoodShafts.group);
 
+  // Night-escape-only dark shadowed stone seal tucked between the top of the bottom doorway lintel
+  // (z = -27.5..-27.96) and the sloped ramp ceiling (seals the thin light-grey gap lit by escape ambient fill
+  // without affecting any normal/daytime view: visible only when daylightStrength <= 0.001).
+  const nightLintelGeo = new THREE.PlaneGeometry(RAMP_BOUNDS.width + 0.06, 0.24);
+  const nightLintelMat = new THREE.MeshBasicMaterial({
+    name: 'ramp_night_lintel_seal_mat',
+    color: 0x1b1008,
+    side: THREE.FrontSide,
+    fog: false,
+  });
+  const nightLintelSeal = new THREE.Mesh(nightLintelGeo, nightLintelMat);
+  nightLintelSeal.name = 'ramp_night_lintel_seal';
+  nightLintelSeal.position.set(0, 0.72, -27.48);
+  nightLintelSeal.visible = false;
+  nightLintelSeal.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.add(nightLintelSeal);
+
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
@@ -4106,6 +4123,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     entrancePortal.group.visible = day > 0.001;
     entrancePortal.portalMat.uniforms.uDay.value = Math.min(1, day);
     entrancePortal.haloMat.uniforms.uOpacity.value = 0.075 * Math.min(1, day);
+    nightLintelSeal.visible = day <= 0.001;
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
     uniforms.uRampA.value.set(w[0], w[1], w[2]);
     uniforms.uRampB.value.set(w[3], w[4], w[5]);
@@ -4138,6 +4156,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of ceilingCorbels.disposables) d.dispose();
     for (const d of torchCollarRims.disposables) d.dispose();
     for (const d of torchWoodShafts.disposables) d.dispose();
+    nightLintelGeo.dispose();
+    nightLintelMat.dispose();
   };
 
   return { group, meshes, manifest, uniforms, triangles, trapStone, setLight, setTrapPressed, dispose };
