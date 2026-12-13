@@ -520,6 +520,10 @@ export function buildBridgeGeometry(
       addBox(parts, [-2.68, -2.18, hz], [0.14, 0.10, 0.14]);
     }
 
+    // Upper near-end tympanum spandrel wall at z = -54.04 (y in [2.38, 4.55], strictly above the
+    // corridors_portals_major cavetto cornice top at y = 2.37) masking the mismatched UV patch above the cornice.
+    addBox(parts, [0, 3.465, -54.04], [5.50, 2.17, 0.12]);
+
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
     staticMeshes.push(
