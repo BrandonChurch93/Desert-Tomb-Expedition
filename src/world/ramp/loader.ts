@@ -712,6 +712,8 @@ function createRampEntranceDaylightPortal(): {
       varying vec2 vUv;
       varying float vDist;
       void main() {
+        float nearFade = smoothstep(4.5, 19.5, vDist);
+        if (nearFade <= 0.001) discard;
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
         // Near range (~24 m, ramp-back-rough): warm exterior daylight with smooth filmic highlight roll-off
@@ -727,21 +729,21 @@ function createRampEntranceDaylightPortal(): {
         float falloff = rad * borderSoft;
         vec3 distantWarm = vec3(0.16, 0.10, 0.048) * falloff + vec3(0.016, 0.011, 0.007);
         vec3 col = mix(nearCol, distantWarm, farFade);
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(col, nearFade);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
     `,
-    transparent: false,
+    transparent: true,
     side: THREE.FrontSide,
-    depthWrite: true,
+    depthWrite: false,
   });
   disposables.push(portalGeo, portalMat);
   const portalMesh = new THREE.Mesh(portalGeo, portalMat);
   portalMesh.name = 'ramp_entrance_daylight_plane';
   portalMesh.position.set(0, 2.08, -0.14);
   portalMesh.rotation.y = Math.PI; // normal points toward -Z (down the ramp)
-  portalMesh.renderOrder = 1;
+  portalMesh.renderOrder = -10; // draw before renderOrder=0 transparent sunbeams/dust/flames
   portalMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
   group.add(portalMesh);
 
@@ -771,6 +773,8 @@ function createRampEntranceDaylightPortal(): {
       varying vec2 vUv;
       varying float vDist;
       void main() {
+        float nearFade = smoothstep(4.5, 19.5, vDist);
+        if (nearFade <= 0.001) discard;
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
         float a = tex.a * uOpacity * (1.0 - 0.88 * farFade);
@@ -784,8 +788,8 @@ function createRampEntranceDaylightPortal(): {
         float lowerCornerGlow = exp(-dot(cLL, cLL)) + exp(-dot(cLR, cLR));
         float lintelBar = exp(-pow((vUv.y - 0.75) * 4.6, 2.0)) * smoothstep(0.08, 0.26, vUv.x) * (1.0 - smoothstep(0.74, 0.92, vUv.x));
         float lintelBloom = (0.48 * upperCornerGlow + 0.28 * lowerCornerGlow + 0.36 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
-        float outAlpha = min(1.0, a + lintelBloom * 0.38);
-        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.78, 0.44), clamp((lintelBloom * 0.38) / max(outAlpha, 0.0001), 0.0, 1.0));
+        float outAlpha = min(1.0, a + lintelBloom * 0.38) * nearFade;
+        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.78, 0.44), clamp((lintelBloom * 0.38) / max(outAlpha / max(nearFade, 0.0001), 0.0001), 0.0, 1.0));
         gl_FragColor = vec4(col, outAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
