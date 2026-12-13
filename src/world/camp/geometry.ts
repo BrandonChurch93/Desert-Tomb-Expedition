@@ -1443,6 +1443,7 @@ export function buildExpeditionTentGeometry(
     // Vertical lower side canvas wall with soft vertical draped cloth folds, eave scallop & flared sand skirt
     const sideWall = new THREE.PlaneGeometry(d, wallH, 12, 6);
     const swp = sideWall.attributes.position as THREE.BufferAttribute;
+    const swCol = new Float32Array(swp.count * 3);
     for (let i = 0; i < swp.count; i++) {
       const u = swp.getX(i) / halfD; // -1..1 along length
       const v = swp.getY(i) / (wallH * 0.5); // -1..1 bottom..top
@@ -1453,7 +1454,21 @@ export function buildExpeditionTentGeometry(
       const billow = -(1 - u * u) * (1 - v * v) * 0.032;
       const skirtFlare = Math.pow(Math.max(0, -v), 2.0) * 0.045;
       swp.setZ(i, fold + billow + skirtFlare);
+
+      // Subtle warm desert sand-dust gradient rising from the lower canvas hem + gentle sand-seam AO
+      const hFrac = (v + 1) * 0.5; // 0 = ground hem, 1 = eave
+      const dustRipple = 0.06 * Math.sin(u * Math.PI * 3.0 + side * 1.1);
+      const hemDust = Math.pow(Math.max(0, 1 - (hFrac + dustRipple) / 0.44), 1.55);
+      const hemAo = 0.80 + 0.20 * smoothstep(0.0, 0.14, hFrac);
+      const foldLift = fold * 0.55;
+      const r = (1.0 + foldLift) * hemAo * (1 - hemDust * 0.42) + 0.96 * (hemDust * 0.42);
+      const g = (1.0 + foldLift * 0.94) * hemAo * (1 - hemDust * 0.46) + 0.78 * (hemDust * 0.46);
+      const b = (1.0 + foldLift * 0.84) * hemAo * (1 - hemDust * 0.54) + 0.52 * (hemDust * 0.54);
+      swCol[i * 3] = Math.min(1.12, r);
+      swCol[i * 3 + 1] = Math.min(1.08, g);
+      swCol[i * 3 + 2] = Math.min(1.02, b);
     }
+    sideWall.setAttribute('color', new THREE.BufferAttribute(swCol, 3));
     sideWall.computeVertexNormals();
     // Align side-wall UVs with roof slope (u = vertical bottom..top so hem dust hits the sand skirt, v = along tent length so stitched panel seams continue straight down from the roof)
     const swUv = sideWall.attributes.uv as THREE.BufferAttribute;
@@ -1806,18 +1821,20 @@ export function buildExpeditionTentGeometry(
         for (let i = 0; i < pp.count; i++) {
           const py = pp.getY(i);
           let pShade = 0.88;
+          let sandDust = 0;
           if (py > 0.065) {
             pp.setXYZ(i, pp.getX(i) * 1.16, py, pp.getZ(i) * 1.16);
             pShade = 1.18; // mallet-worn sun-bleached cedar top head
           } else if (py > 0.015 && py < 0.055) {
             pp.setXYZ(i, pp.getX(i) * 0.84, py, pp.getZ(i) * 0.84);
             pShade = 0.56; // rope-rubbed recessed notch groove
-          } else if (py < -0.015) {
-            pShade = 0.44 + 0.44 * smoothstep(-0.105, -0.015, py); // dark sand-contact base
+          } else if (py < -0.005) {
+            pShade = 0.54 + 0.34 * smoothstep(-0.105, -0.005, py); // grounded sand-contact base
+            sandDust = (1 - smoothstep(-0.085, 0.005, py)) * 0.48; // warm sand-dust collar clinging to stake base
           }
-          pCols[i * 3] = Math.min(1.24, pShade * 1.06);
-          pCols[i * 3 + 1] = Math.min(1.16, pShade * 0.97);
-          pCols[i * 3 + 2] = Math.min(0.98, pShade * 0.82);
+          pCols[i * 3] = Math.min(1.24, pShade * 1.06 * (1 - sandDust) + 1.06 * sandDust);
+          pCols[i * 3 + 1] = Math.min(1.16, pShade * 0.97 * (1 - sandDust) + 0.88 * sandDust);
+          pCols[i * 3 + 2] = Math.min(0.98, pShade * 0.82 * (1 - sandDust) + 0.62 * sandDust);
         }
         pegGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
         pegGeo.computeVertexNormals();
