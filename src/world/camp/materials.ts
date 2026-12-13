@@ -696,9 +696,10 @@ varying vec3 vStrawRim;`,
 
   const brassLamp = new THREE.MeshStandardMaterial({
     name: 'camp_brass_lamp',
-    color: 0xdfa94b,
-    roughness: 0.32,
-    metalness: 0.42,
+    color: 0xd49c3d,
+    roughness: 0.25,
+    metalness: 0.74,
+    envMapIntensity: 1.25,
     vertexColors: true,
   });
 
