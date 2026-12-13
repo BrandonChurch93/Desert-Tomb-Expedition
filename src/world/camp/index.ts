@@ -478,6 +478,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const baseLampStrength = CAMP_LIGHT_SPEC.campLamp.strength;
 
   const baseSunbeamOpacity = materials.sunbeam.opacity;
+  const tentNightBlendUniform = materials.tentCanvas.userData.campNightBlend as
+    | { value: number }
+    | undefined;
   let hookedScene: THREE.Object3D | null = null;
   let prevSceneBeforeRender: THREE.Object3D['onBeforeRender'] | null = null;
 
@@ -498,6 +501,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
+    if (tentNightBlendUniform) {
+      tentNightBlendUniform.value = nightBlend;
+    }
   };
 
   const hideDuplicateMapLantern = (): void => {
@@ -525,7 +531,14 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     hideDuplicateMapLantern();
   };
   sunbeamsMesh.onBeforeRender = () => {
-    hideDuplicateMapLantern();
+    if (!hookedScene) {
+      hideDuplicateMapLantern();
+    }
+  };
+  tentCanvasMesh.onBeforeRender = () => {
+    if (!hookedScene) {
+      hideDuplicateMapLantern();
+    }
   };
 
   const update = (t: number): void => {
