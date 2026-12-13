@@ -351,7 +351,7 @@ float sandEdgeFbm(vec2 p) {
 function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r8`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r10`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -422,7 +422,7 @@ float archStone = 0.0;
           archStone = 1.0;
           vec2 sec = archSection(e, 0.165);
           archSlope.y = sec.x;
-          archTone = sec.y - 0.12 * (1.0 - clamp(e * 22.73, 0.0, 1.0));
+          archTone = sec.y - 0.07 * (1.0 - clamp(e * 22.73, 0.0, 1.0));
         } else {
           // the plaster panel lies behind the stone: a line of shade where it meets the lintel
           archTone = mix(0.50, 1.0, clamp((e - 0.165) * 33.33, 0.0, 1.0));
@@ -433,7 +433,7 @@ float archStone = 0.0;
         vec2 sec = archSection(ax - 0.5, 0.4);
         archSlope.x = sign(ap.x) * sec.x;
         archTone = sec.y;
-        archTone *= mix(0.55, 1.0, clamp((2.005 - ap.y) * 11.76, 0.0, 1.0));   // under the hood, which stands 7.5 cm out
+        archTone *= mix(0.64, 1.0, clamp((2.005 - ap.y) * 11.76, 0.0, 1.0));   // under the hood, which stands 7.5 cm out
         archTone *= 1.0 - 0.45 * archBand(1.094, 1.106, ap.y);                // a bed joint: two blocks to a jamb
         archTone *= ap.y > 1.1 ? 0.93 : 1.0;                                  // the upper block a shade darker
         archGlyph = archBand(0.140, 0.300, ax - 0.5);                        // the cartouche column, cut into the fascia
@@ -448,9 +448,9 @@ float archStone = 0.0;
       archStone = 1.0;
       archTone = ax < 0.7 ? mix(0.42, 1.0, clamp((ap.z + 0.32) * 3.226, 0.0, 1.0)) * (1.0 - 0.45 * archBand(1.094, 1.106, ap.y)) : 0.82;
     } else if (vArchFace > 1.5) {
-      // the head of the opening and the hood's soffit
+      // the head of the opening and the hood's soffit: soft warm indirect bounce from the hall floor sand
       archStone = 1.0;
-      archTone = mix(0.36, 0.78, clamp((ap.z + 0.32) * 3.125, 0.0, 1.0));
+      archTone = mix(0.54, 0.98, clamp((ap.z + 0.32) * 3.125, 0.0, 1.0));
     }
     if (archStone > 0.5) {
       // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light;
@@ -459,6 +459,9 @@ float archStone = 0.0;
       float g2 = abs(fract(ap.y * 8.43 - ap.z * 1.75) * 2.0 - 1.0) * 2.0 - 1.0;
       float grain = 0.88 + 0.07 * g1 + 0.05 * g2;
       vec3 stone = vec3(0.094, 0.069, 0.041) * grain;
+      if (vArchFace > 1.5) {
+        stone *= vec3(1.16, 1.07, 0.92);
+      }
       if (archGlyph > 0.0) {
         // the jamb's column of signs is cut into the stone: darker in the cut, a trace of gilding left in it
         float cut = clamp((diffuseColor.r - diffuseColor.b) * 5.0, 0.0, 1.0) * archGlyph;
@@ -478,6 +481,23 @@ float archStone = 0.0;
 if (archStone > 0.5 && (archSlope.x != 0.0 || archSlope.y != 0.0)) {
   normal = normalize(normal + archSlope.x * viewMatrix[0].xyz - archSlope.y * viewMatrix[1].xyz);
 }`,
+      )
+      .replace(
+        '#include <lights_fragment_maps>',
+        `#include <lights_fragment_maps>
+#ifdef USE_LIGHTMAP
+if (abs(vArchPos.x) < 1.0 && vArchPos.y < 2.25) {
+  float recessFront = clamp((vArchPos.z + 0.32) * 3.125, 0.0, 1.0);
+  if (vArchFace > 1.5) {
+    // downward-facing lintel soffit: warm indirect bounce from the lit hall floor sand
+    irradiance += vec3(0.95, 0.58, 0.26) * recessFront * lightMapIntensity;
+  } else if (vArchFace > 0.5 && abs(vArchPos.x) < 0.7) {
+    // inner doorway jamb reveals: gentle warm sand-floor bounce fading into the key room
+    float upperReveal = 0.65 + 0.35 * clamp((vArchPos.y - 1.1) * 1.1, 0.0, 1.0);
+    irradiance += vec3(0.68, 0.42, 0.19) * recessFront * upperReveal * lightMapIntensity;
+  }
+}
+#endif`,
       );
   };
   material.needsUpdate = true;
