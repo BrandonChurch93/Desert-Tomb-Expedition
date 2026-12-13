@@ -473,8 +473,8 @@ export function buildDesertSandGeometry(
     sunShade = 0.92,
     segs = 6,
   ): void => {
-    const cosY = Math.cos(yawRad);
-    const sinY = Math.sin(yawRad);
+    const bCosY = Math.cos(yawRad);
+    const bSinY = Math.sin(yawRad);
     const bank = new THREE.PlaneGeometry(radiusX * 2, radiusZ * 2, segs, segs);
     bank.rotateX(-Math.PI / 2);
     const bp = bank.attributes.position as THREE.BufferAttribute;
@@ -488,13 +488,16 @@ export function buildDesertSandGeometry(
       const drift = 1.0 + 0.14 * Math.sin(ang * 2.0 + px * 2.3 + pz * 1.7);
       const r = Math.min(1.0, Math.hypot(mx / (radiusX * drift), mz / (radiusZ * drift)));
       const bell = (1 - r * r) * (1 - r * r);
-      const wx = px + mx * cosY + mz * sinY;
-      const wz = pz - mx * sinY + mz * cosY;
+      const wx = px + mx * bCosY + mz * bSinY;
+      const wz = pz - mx * bSinY + mz * bCosY;
       // Follow local sand slope so outer skirts tuck cleanly -0.006 m beneath the sand plane
       const slopeDelta = evalSandHeightOffset(wx, wz) - evalSandHeightOffset(px, pz);
       const my = slopeDelta + bell * peakHeight - (1 - bell) * 0.006;
       bp.setXYZ(i, mx, my, mz);
-      bUv.setXY(i, (wx - (cx - sx * 0.5)) / sx, (wz - (cz - sz * 0.5)) / sz);
+      // Match rotated base sand plane UV mapping so wind ripples align 100% seamlessly
+      const dlx = (wx - cx) * cosY - (wz - cz) * sinY;
+      const dlz = (wx - cx) * sinY + (wz - cz) * cosY;
+      bUv.setXY(i, dlx / sx + 0.5, 0.5 - dlz / sz);
       // Match underlying cliff-foot shadow gradient so outer skirts feather seamlessly into the surrounding sand plane
       const [cr, cg, cb] = evalCliffFootShade(wx, wz);
       const bankShade = 1.0 - bell * (1.0 - sunShade * 0.78);
