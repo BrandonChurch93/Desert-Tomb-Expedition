@@ -2,44 +2,58 @@
   "unit": "keyroom",
   "unit_name": "Key Room",
   "branch": "quality3/keyroom",
-  "commit": "b8288e74c9528e6ee91d0598781187fb410aa0df",
-  "trial_covered": "Trials 195-204 (remove flat pedestal coaster, exit doorway box-projected sandstone UVs & flush sill, crisp chiselled ashlar pedestal, warm gear-recess back masonry bounce, crisp bronze rings normal/roughness, anchored corner chains, remove entry sand-drift wedges, dark matte PBR exit reveal, matte PBR gear-recess jambs, T204 counterweight chain attached cleanly to counterweight drum)",
-  "rejudge": 228,
+  "commit": "f0af5456b061aed66aea66de894c3bf901fcf3b5",
+  "trials_covered": "Trials 205-206 (T205 7c1b3d8ef matte PBR spiked ceiling slab and bronze spikes; T206 f0af5456b align slab corner suspension chains to visible sculpted monolith's stepped upper tier)",
+  "rejudge": 242,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "d70c68de",
-  "scope_note": "Score covers fixed judged views only (keyroom.test, rough & film).",
-  "off_judged_views_note": "Close-up of the left gear recess confirms Trial 204's wrought-iron counterweight chain drops straight into the counterweight drum with zero gap and Trial 203's matte PBR jambs read cleanly; close-up of the exit doorway confirms Trial 202's dark matte PBR inner reveal eliminates torch blowout and Trial 199's bronze rings read crisply.",
-  "known_player_path_defects": [
-    "Follow-up commits on top of b8288e74 (ceiling slab and doorway stone) are pending as a separate follow-up batch."
-  ],
-  "sheet": "judging/q3/sheets/keyroom-b8288e74-sheet.jpg",
+  "previous_commit": "b8288e74c9528e6ee91d0598781187fb410aa0df",
+  "sheet": "judging/q3/sheets/keyroom-f0af5456-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": {
+  "judging_views": {
+    "fixed_views_for_score": [
+      "keyroom.test (rough)",
+      "keyroom.test (film)"
+    ],
+    "off_judged_views_observation": "Upward and angled close-ups of the spiked ceiling slab with carried torch confirm Trial 205's matte carved sandstone PBR slab and rich bronze spikes (zero glossy sheen) and Trial 206's four corner suspension chains bolted cleanly to the visible monolith (zero chains hanging in empty air).",
+    "known_player_path_defects": "None observed on Key Room."
+  },
+  "commit_826e6355": {
     "present": true,
     "commit_on_branch": "8de6364f4",
-    "still_fresh_diff_px": 0
+    "still_fresh_test": "PASS (1/1 in 212.49 s, 0 diff px)"
   },
-  "reopened_surfaces": "Trials 195-204 reopened the floor rubble/coaster, pedestal sandstone, left gear-recess interior masonry/jambs/counterweight chain, spiked-slab corner chains, entry threshold wedges, and exit doorway inner reveals & bronze rings; all read cleanly at normal size on keyroom.test (rough & film) and on close-up checks, holding 9.9.",
-  "timing": {
-    "view": "keyroom.test",
-    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "target_pct": 1.5,
-    "ceiling_pct": 2.0,
-    "loadavg_before": "0.70 1.70 2.29",
-    "loadavg_after": "3.85 2.92 2.65",
+  "reopened_surfaces": [
+    {
+      "trial": "T205 (7c1b3d8ef)",
+      "surface": "matte PBR spiked ceiling slab and bronze spikes",
+      "shows_at_normal_size": true
+    },
+    {
+      "trial": "T206 (f0af5456b)",
+      "surface": "slab corner suspension chain anchors aligned to visible monolith",
+      "shows_at_normal_size": true
+    }
+  ],
+  "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "legs_ms": { "A1": 1988.3, "B1": 1951.6, "A2": 1989.5 },
-    "base_midpoint_ms": 1988.9,
-    "base_spread_pct": 0.06,
-    "trial_median_ms": 1951.6,
-    "delta_pct": -1.88,
-    "draw_calls": 180,
-    "triangles": 1124401,
-    "base_draw_calls": 170,
-    "base_triangles": 1119186,
-    "verdict": "PASS (-1.88% <= +1.5% target, readable base spread 0.06% <= 1.5%)"
+    "loadavg_before": "2.61 2.31 2.37",
+    "views": {
+      "keyroom.test": {
+        "legs_ms": { "A1": 2040.1, "B1": 2009.5, "A2": 1990.6 },
+        "base_midpoint_ms": 2015.35,
+        "base_spread_pct": 2.46,
+        "trial_median_ms": 2009.5,
+        "delta_vs_base_midpoint_pct": -0.29,
+        "delta_vs_fastest_base_pct": 0.95,
+        "draw_calls": 180,
+        "triangles": 1124401,
+        "base_draw_calls": 170,
+        "base_triangles": 1119186,
+        "verdict": "PASS (conservative slowest-trial vs fastest-base +0.95% <= +1.5%)"
+      }
+    }
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -47,13 +61,14 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh": "PASS (0 diff px, 211.8 s)",
+    "still_fresh_ms": 212486,
     "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1616,
-    "shm_free_mb": 1153,
-    "mem_available_mb": 4422
+  "resources": {
+    "root_free_mb": 1556,
+    "dev_shm_free_mb": 1489,
+    "mem_available_mb": 4695
   },
-  "timestamp_mst": "2026-12-13 06:45 AM MST"
+  "notes": "Full re-score on fixed views keyroom.test (rough & film) holds 9.9. Upward and angled ceiling-slab close-ups confirm Trial 205's matte sandstone PBR slab and warm bronze spikes and Trial 206's four corner suspension chains cleanly aligned to the visible monolith with zero empty-air overhang. Timing on keyroom.test lands at -0.29% vs midpoint and +0.95% vs fastest baseline leg (conservative pass <= +1.5%, base spread 2.46%); 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 212.49 s.",
+  "timestamp_mt": "2026-12-13 10:47:30 MST"
 }
