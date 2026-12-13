@@ -943,16 +943,25 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v19';
+  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v20';
   exitHaze.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHazeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;\nvarying float vHazeCamFade;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec3 hazeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vHazeWorldPos = hazeWorldPos;
+// Camera-distance fade: 0 before camera is within 2.5 m (cutoff 2.65 m), smooth ramp over 2.70 m (2.65..5.35 m).
+// Full 1.0 at front-back (z = 4.6, d = 6.05 m) and ramp look-back (z = -2.6, d = 13.25 m) -> 0 px changed.
+vHazeCamFade = smoothstep(2.65, 5.35, abs(cameraPosition.z - hazeWorldPos.z));`,
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vHazeWorldPos;
+varying float vHazeCamFade;
 float hazeFastSin(float x) {
   float t = fract(x * 0.15915494) * 2.0 - 1.0;
   return -4.0 * t * (1.0 - abs(t));
@@ -1131,7 +1140,8 @@ float hazeFastSin(float x) {
   float groundMist = smoothstep(mistFloorY, mistFloorY + 0.34, hy) * smoothstep(-0.18, -0.84, hy) * 0.24;
   float topFade = smoothstep(12.3, 10.8, hy);
   float baseAlpha = 0.74 + hNorm * 0.22 + shaftSoft * 0.06 + dustPlume * 0.14 + groundMist;
-  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96);
+  if (vHazeCamFade <= 0.001) discard;
+  float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96) * opacity * vHazeCamFade;
   gl_FragColor = vec4(col, alpha);
 }
 #include <tonemapping_fragment>`,
