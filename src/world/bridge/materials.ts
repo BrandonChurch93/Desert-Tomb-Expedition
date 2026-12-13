@@ -216,11 +216,11 @@ export function createBridgeMaterials(
           bCreviceAO = clamp(bJointMask * 0.78 + bGritPit * 0.22 + bDropFace * 0.58, 0.0, 0.84);
           // Shift foreground ledge from warm orange-brown toward cool dusty weathered desert limestone matching S06
           float bLuma = dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(bLuma) * vec3(0.89, 0.91, 0.97), 0.84);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(bLuma) * vec3(0.80, 0.87, 1.00), 0.90);
           diffuseColor.rgb *= bSlabTone * (1.0 - bContactDark) * (1.0 - bJointMask * 0.76) * (1.0 - bGritPit * 0.28);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.16, 1.13), clamp(bWalkWear * 0.44 + bJointShoulder * 0.56, 0.0, 1.0));
           bBrinkCatch = bBrinkLip * smoothstep(0.45, 0.85, vBrinkWorldNormal.y) * (1.0 - bContactDark * 0.68) * (1.0 - bJointMask * 0.85) * bChipMod;
-          diffuseColor.rgb += vec3(0.165, 0.155, 0.136) * bBrinkCatch;
+          diffuseColor.rgb += vec3(0.145, 0.145, 0.142) * bBrinkCatch;
         }
         // Warm ash & charred soot contact falloff on the narrow far stone coping lip directly beneath the left & right fire-bowl tripods (Re-Judge 191 Gap 2)
         float farBrazierAsh = 0.0;
@@ -268,7 +268,7 @@ export function createBridgeMaterials(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         if (bBrinkCatch > 0.01) {
-          totalEmissiveRadiance += vec3(0.115, 0.092, 0.064) * bBrinkCatch;
+          totalEmissiveRadiance += vec3(0.088, 0.084, 0.078) * bBrinkCatch;
         }
         // Faint warm firelight bounce along the chamfered near foreground left stone ledge corner beneath the oil gutter (ties near ledge into bridge deck)
         if (vBrinkWorldPos.z > -56.25 && vBrinkWorldPos.x < -0.55) {
@@ -324,7 +324,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v11_brazier_ash_soot';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v12_cool_dusty_entry_lip';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
