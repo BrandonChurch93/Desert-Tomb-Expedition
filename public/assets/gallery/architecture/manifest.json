@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
   "triangles": 87032,
-  "bytes": 43053688,
+  "bytes": 43807672,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -313,8 +313,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/torch_albedo.png",
       "kind": "map albedo",
-      "bytes": 332448,
-      "sha256": "2ea8506ffd5b19fce5cf9d678e0bd2805b89dfc1e5459f6cc50890a388245282"
+      "bytes": 302850,
+      "sha256": "ea5bad1542d267f8533f5e3f659bcdd6c6a345cbd000f47685799c1becc49720"
     },
     {
       "path": "public/assets/gallery/architecture/maps/torch_holder_albedo.png",
@@ -325,26 +325,26 @@
     {
       "path": "public/assets/gallery/architecture/maps/torch_holder_normal.png",
       "kind": "map normal",
-      "bytes": 77,
-      "sha256": "b8e871ad80427c679edeb3e0d690a38638bd2ea14a215edc97123505255014e4"
+      "bytes": 130060,
+      "sha256": "d59f2b850000d7d2afccdc9176bc4d30c203d9c96bf0f2140e6ed54c0e11eff2"
     },
     {
       "path": "public/assets/gallery/architecture/maps/torch_holder_orm.png",
       "kind": "map orm",
-      "bytes": 77,
-      "sha256": "3b7332f56e5317e712e2d9f9c1c3dd650cf10ff75084d8d984f4770fa0c992dd"
+      "bytes": 47267,
+      "sha256": "2a16acd0d367b5f2c60da8b6daa09dbf97904adfc6dd92aef7a02460c09cda36"
     },
     {
       "path": "public/assets/gallery/architecture/maps/torch_normal.png",
       "kind": "map normal",
-      "bytes": 77,
-      "sha256": "b8e871ad80427c679edeb3e0d690a38638bd2ea14a215edc97123505255014e4"
+      "bytes": 528825,
+      "sha256": "53f58df4f193bcde6e92cf9b69403105b72a0fe339f4ce080659abd61645f402"
     },
     {
       "path": "public/assets/gallery/architecture/maps/torch_orm.png",
       "kind": "map orm",
-      "bytes": 45696,
-      "sha256": "b53571ef8219a6f2ffa5066099bcac51a098b207c76d28a452fd5b819cf97a59"
+      "bytes": 123357,
+      "sha256": "72ce6bb86536bfa96776512061cf2e68d917e83d4c9da96786319208837b0d33"
     },
     {
       "path": "public/assets/gallery/architecture/maps/wall_side_albedo.png",
