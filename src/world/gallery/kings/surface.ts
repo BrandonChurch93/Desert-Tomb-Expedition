@@ -241,6 +241,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // (zero emissive, zero new lights) so it reads as dark burnished antique gold in shadow.
   // quality3 trial 93: shift copper-orange skin/feathers to sculpted antique yellow-gold and lift lapis-turquoise collar & skirt frieze clarity
   // quality3 trial 106: deepen left_8's flat bright amber skirt/torso into sculpted satin antique gold harmonizing with Bay 4 left_4 (T101) and lift dark charcoal collar/skirt triangles to aged lapis-turquoise
+  // quality3 trial 118 (Re-Judge 196 gap 3b): add subtle warm torch-graze Fresnel rim along left_8's shadowed upper shoulder crest so its silhouette separates cleanly from the blue Bay 8 mural
   left_8: {
     exposure: 0.66,
     enamelSaturation: 1.56,
@@ -251,6 +252,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
     blueTint: [0.42, 0.96, 2.55],
     saturation: 1.10,
     metalTint: [1.00, 0.99, 0.91],
+    shoulderRim: 0.70,
   },
 };
 
