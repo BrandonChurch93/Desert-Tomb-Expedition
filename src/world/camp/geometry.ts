@@ -1235,14 +1235,14 @@ export function buildCanyonCliffsGeometry(
       // Stratified sun-baked terracotta-ochre cliff-foot sandstone with grounded sand-seam AO & sunlit upper ledge bevels
       const hFrac = Math.max(0, Math.min(1, (vy / Math.max(0.2, t.rx) + 0.55) / 1.15));
       const strataBand = Math.sin(vy * 8.4 + vx * 1.6 + phase);
-      const fissureDark = smoothstep(-0.14, -0.78, strataBand) * 0.48;
-      const ledgeLight = smoothstep(0.26, 0.86, strataBand) * 0.26;
-      const seamAo = 0.56 + 0.44 * smoothstep(0.0, 0.22, hFrac);
-      const lit = (0.38 + hFrac * 0.56 + ledgeLight) * (1 - fissureDark) * seamAo;
-      const skirtDust = Math.exp(-Math.pow((hFrac - 0.14) / 0.16, 2)) * 0.46;
-      tCols[i * 3] = Math.min(1.24, (0.94 * lit) * (1 - skirtDust) + 1.04 * skirtDust);
-      tCols[i * 3 + 1] = Math.min(1.04, (0.66 * lit) * (1 - skirtDust) + 0.86 * skirtDust);
-      tCols[i * 3 + 2] = Math.min(0.82, (0.44 * lit) * (1 - skirtDust) + 0.60 * skirtDust);
+      const fissureDark = smoothstep(-0.12, -0.76, strataBand) * 0.56;
+      const ledgeLight = smoothstep(0.24, 0.86, strataBand) * 0.28;
+      const seamAo = 0.52 + 0.48 * smoothstep(0.0, 0.24, hFrac);
+      const lit = (0.36 + hFrac * 0.54 + ledgeLight) * (1 - fissureDark) * seamAo;
+      const skirtDust = Math.exp(-Math.pow((hFrac - 0.14) / 0.17, 2)) * 0.48;
+      tCols[i * 3] = Math.min(1.12, (0.76 * lit) * (1 - skirtDust) + 0.92 * skirtDust);
+      tCols[i * 3 + 1] = Math.min(0.98, (0.61 * lit) * (1 - skirtDust) + 0.80 * skirtDust);
+      tCols[i * 3 + 2] = Math.min(0.84, (0.50 * lit) * (1 - skirtDust) + 0.64 * skirtDust);
     }
     slab.setAttribute('color', new THREE.BufferAttribute(tCols, 3));
     slab.computeVertexNormals();
