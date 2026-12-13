@@ -854,6 +854,9 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
         float bRimTop = smoothstep( 0.495, 0.525, vBrazierLPos.y );
         diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.80, 0.74, 0.66 ) * ( 0.88 + 0.22 * bDimple ), bUpperBowl * 0.72 );
         diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.84, 0.76, 0.66 ), bRimTop * 0.65 );
+        // Subtle windblown desert sand-dust patina clinging to the sand-planted scroll feet & lower tripod legs
+        float bFootDust = ( 1.0 - smoothstep( -0.35, -0.18, vBrazierLPos.y ) ) * ( 0.65 + 0.35 * sin( bAngM * 9.0 + vBrazierLPos.y * 36.0 ) );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.34, 0.24, 0.135 ), bFootDust * 0.56 );
       }`,
       )
       .replace(
@@ -891,10 +894,10 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
       float bEmberBounce = bInnerBand * bInnerFace * ( 0.88 + 0.12 * sin( bAng * 7.0 ) );
       totalEmissiveRadiance = totalEmissiveRadiance * vColor.rgb * bSheen
         + vec3( 0.54, 0.23, 0.042 ) * ( bEmberBounce * bHam )
-        + vec3( 0.24, 0.15, 0.065 ) * ( bStandSpec * ( 0.65 + 0.75 * brazierFres ) * bFootGround + bUpperLegGlint * 0.16 );`,
+        + vec3( 0.28, 0.17, 0.072 ) * ( bStandSpec * ( 0.72 + 0.80 * brazierFres ) * bFootGround + bUpperLegGlint * 0.28 );`,
       );
   };
-  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v12';
+  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v13';
   disposables.push(brazierMat);
 
   const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
