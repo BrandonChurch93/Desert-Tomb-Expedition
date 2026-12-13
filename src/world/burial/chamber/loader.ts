@@ -203,10 +203,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
         }
         const graniteGraze = isGranite
           ? `
-            vec3 _bView = normalize( vViewPosition );
-            float _bF1 = 1.0 - clamp( dot( normal, _bView ), 0.0, 1.0 );
+            float _bF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
             float _bFresnel = _bF1 * _bF1 * _bF1;
-            reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
+            reflectedLight.indirectSpecular += lightMapIrradiance
               * RECIPROCAL_PI * vec3( 0.080, 0.048, 0.022 ) * ( 0.14 + 0.95 * _bFresnel );
             // Warm firelight edge-graze along the stepped basalt sarcophagus lid bevels & carved zigzag frieze (zero when unlit)
             float _bLit = step( 0.001, lightMapIntensity );
@@ -330,9 +329,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               if ( vBurialWorldPos.z > -105.35 && abs( vBurialWorldPos.x ) > 1.38 ) {
                 // Warm antique-gold firelight pool from the twin foreground bronze braziers (x = +-2.24, y ~ -2.32) & horizontal dado-seam catchlight across the south hammered-gold wall (burial-back-rough; zero when unlit, T126)
                 vec2 _sbD = vec2( abs( vBurialWorldPos.x ) - 2.24, ( vBurialWorldPos.y + 1.98 ) * 0.82 );
-                float _sbPool = exp( -dot( _sbD, _sbD ) * 1.45 );
+                float _sbU = dot( _sbD, _sbD ) * 1.45;
+                float _sbPool = 1.0 / ( 1.0 + _sbU * ( 1.0 + 0.5 * _sbU ) );
                 float _sbDadoT = ( vBurialWorldPos.y + 2.025 ) * 31.25;
-                float _sbDadoLip = exp( -( _sbDadoT * _sbDadoT ) ) * clamp( ( abs( vBurialWorldPos.x ) - 1.52 ) * 3.5, 0.0, 1.0 );
+                float _sbDadoU = _sbDadoT * _sbDadoT;
+                float _sbDadoLip = ( 1.0 / ( 1.0 + _sbDadoU * ( 1.0 + 0.5 * _sbDadoU ) ) ) * clamp( ( abs( vBurialWorldPos.x ) - 1.52 ) * 3.5, 0.0, 1.0 );
                 float _sbJambFade = clamp( ( abs( vBurialWorldPos.x ) - 1.48 ) * 2.4, 0.0, 1.0 ) * clamp( ( 2.92 - abs( vBurialWorldPos.x ) ) * 2.2, 0.0, 1.0 );
                 reflectedLight.indirectSpecular += vec3( 0.195, 0.135, 0.048 ) * material.specularColor * ( _sbPool * 0.95 + _sbDadoLip * 0.65 ) * _sbJambFade * _gLit;
               }
@@ -342,8 +343,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _sdR = length( _sdRel );
                 float _sdGi = ( _sdR - 0.232 ) / 0.015;
                 float _sdGo = ( _sdR - 0.292 ) / 0.018;
-                float _sdGrooveIn = exp( -( _sdGi * _sdGi ) );
-                float _sdGrooveOut = exp( -( _sdGo * _sdGo ) );
+                float _sdGi2 = _sdGi * _sdGi;
+                float _sdGo2 = _sdGo * _sdGo;
+                float _sdGrooveIn = 1.0 / ( 1.0 + _sdGi2 * ( 1.0 + 0.5 * _sdGi2 ) );
+                float _sdGrooveOut = 1.0 / ( 1.0 + _sdGo2 * ( 1.0 + 0.5 * _sdGo2 ) );
                 // Dark upper-dome reflection of the indigo vault above so the convex gold boss reads with sculpted 3D curvature
                 float _sdUpperVault = clamp( ( _sdRel.y - 0.02 ) * 4.2, 0.0, 1.0 ) * ( 1.0 - clamp( ( _sdR - 0.04 ) * 5.0, 0.0, 1.0 ) );
                 float _sdTarnish = ( 1.0 - 0.72 * max( _sdGrooveIn, _sdGrooveOut * 0.90 ) ) * ( 1.0 - 0.34 * _sdUpperVault );
@@ -359,7 +362,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _sdDome = ( 1.0 - smoothstep( 0.03, 0.228, _sdR ) ) * ( 0.24 + 0.76 * _sdLow );
                 float _sdLowerPool = clamp( ( -_sdRel.y - 0.02 ) * 5.2, 0.0, 1.0 ) * ( 1.0 - clamp( ( _sdR - 0.03 ) * 5.0, 0.0, 1.0 ) );
                 float _sdBz = ( _sdR - 0.264 ) / 0.022;
-                float _sdBezel = exp( -( _sdBz * _sdBz ) ) * 1.24;
+                float _sdBz2 = _sdBz * _sdBz;
+                float _sdBezel = ( 1.0 / ( 1.0 + _sdBz2 * ( 1.0 + 0.5 * _sdBz2 ) ) ) * 1.24;
                 float _sdRays = smoothstep( 0.295, 0.40, _sdR ) * smoothstep( 0.88, 0.36, _sdR ) * 0.84;
                 float _sdRelief = clamp( ( vBurialWorldPos.z + 112.476 ) * 26.0, 0.0, 1.0 );
                 float _sdMask = ( 0.35 + 0.65 * _sdRelief ) * _sdTarnish * _gLit;
@@ -409,10 +413,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 // Crisp warm firelight rim along the top lip of all four dark bronze bowls, hammered-bronze fluted basin specular, under-lip collar shadow, and glowing red-orange coals inside (T90/T133; zero when unlit)
                 float _brLip = smoothstep( -2.442, -2.392, vBurialWorldPos.y );
                 float _brUt = ( vBurialWorldPos.y + 2.454 ) / 0.015;
-                float _brUnderLip = exp( -( _brUt * _brUt ) );
+                float _brUt2 = _brUt * _brUt;
+                float _brUnderLip = 1.0 / ( 1.0 + _brUt2 * ( 1.0 + 0.5 * _brUt2 ) );
                 float _brBasin = smoothstep( -2.56, -2.42, vBurialWorldPos.y ) * ( 1.0 - smoothstep( -2.42, -2.39, vBurialWorldPos.y ) );
                 float _brCoals = ( 1.0 - smoothstep( 0.08, 0.23, _brR ) ) * smoothstep( -2.49, -2.41, vBurialWorldPos.y );
-                float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _brF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
                 float _brBowlRim = _brF1 * _brF1 * sqrt( _brF1 );
                 // Zero-trig 16-lobe gadrooned lotus-fluting specular modulation around the cast-bronze bowl belly (T157)
                 float _brAng = _brDx / ( _brDx + _brDz + 0.0001 );
@@ -424,11 +429,12 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   + vec3( 0.95, 0.30, 0.028 ) * _brCoals ) * _brLit;
               } else {
                 // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90/T120/T133; zero when unlit)
-                float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _brF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
                 float _brRim = _brF1 * _brF1 * _brF1;
                 float _brStemH = smoothstep( -3.15, -2.56, vBurialWorldPos.y );
                 float _brCt = ( vBurialWorldPos.y + 2.615 ) / 0.036;
-                float _brCollar = exp( -( _brCt * _brCt ) );
+                float _brCt2 = _brCt * _brCt;
+                float _brCollar = 1.0 / ( 1.0 + _brCt2 * ( 1.0 + 0.5 * _brCt2 ) );
                 reflectedLight.indirectSpecular += vec3( 0.56, 0.25, 0.048 ) * material.specularColor * ( _brRim * ( 0.52 + 0.78 * _brStemH ) + _brCollar * 0.68 ) * _brLit;
               }
             }`
@@ -442,7 +448,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _svLow = 1.0 - clamp( ( vBurialWorldPos.y + 0.35 ) * 0.4545, 0.0, 1.0 );
               if ( _svGold > 0.001 ) {
                 float _svShimmer = 0.52 + 0.48 * abs( fract( vBurialWorldPos.x * 0.84 + vBurialWorldPos.z * 0.75 ) * 2.0 - 1.0 );
-                float _svF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _svF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
                 float _svFres = _svF1 * _svF1;
                 reflectedLight.indirectDiffuse += vec3( 0.085, 0.044, 0.008 ) * _svGold * ( 0.40 + 0.60 * _svLow ) * _svShimmer;
                 reflectedLight.indirectSpecular += vec3( 0.20, 0.105, 0.022 ) * _svGold * ( 0.35 + 0.65 * _svLow ) * ( 0.55 + 0.45 * _svFres ) * _svShimmer;
@@ -466,7 +472,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           '#include <lights_fragment_maps>',
           `#include <lights_fragment_maps>
           #ifdef USE_LIGHTMAP
-            reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
+            reflectedLight.indirectSpecular += lightMapIrradiance
               * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}${brazierRimGlow}${trimFriezeSheen}${starVaultFireGlow}
           #endif`,
         );
@@ -699,7 +705,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 if ( vBurialWorldPos.z <= -112.476 && abs( vBurialWorldPos.x ) < 0.44 && abs( vBurialWorldPos.y + 1.72 ) < 0.44 ) {
                   float _sdWallR = length( vec2( vBurialWorldPos.x, vBurialWorldPos.y + 1.72 ) );
                   float _sdHt = ( _sdWallR - 0.285 ) / 0.070;
-                  float _sdHalo = exp( -( _sdHt * _sdHt ) );
+                  float _sdHt2 = _sdHt * _sdHt;
+                  float _sdHalo = 1.0 / ( 1.0 + _sdHt2 * ( 1.0 + 0.5 * _sdHt2 ) );
                   _soot = clamp( _soot + _sdHalo * 0.34, 0.0, 0.80 );
                 }
               }
@@ -707,7 +714,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 // Recessed contact shadow halo on both hammered-gold side walls grounding the flanking rayed sun disks in 3D relief
                 float _sideR = length( vec2( vBurialWorldPos.z + 110.65, vBurialWorldPos.y + 1.68 ) );
                 float _sideHt = ( _sideR - 0.305 ) / 0.088;
-                float _sideHalo = exp( -( _sideHt * _sideHt ) );
+                float _sideHt2 = _sideHt * _sideHt;
+                float _sideHalo = 1.0 / ( 1.0 + _sideHt2 * ( 1.0 + 0.5 * _sideHt2 ) );
                 float _sideRays = clamp( ( 0.54 - _sideR ) * 2.6, 0.0, 1.0 );
                 _soot = clamp( _soot + _sideHalo * 0.42 + _sideRays * 0.14, 0.0, 0.84 );
               }
@@ -852,16 +860,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _jRowCoord = ( vBurialWorldPos.y + 3.50 ) * 1.45;
                 float _course = fract( _jRowCoord );
                 float _jBlkHash = fract( floor( _jRowCoord ) * 0.75487766 + step( 0.0, vBurialWorldPos.x ) * 0.317 );
-                float _jHueHash = fract( floor( _jRowCoord ) * 0.38196601 + step( 0.0, vBurialWorldPos.x ) * 0.61803399 );
-                float _jBlkTone = mix( 0.70 + 0.54 * _jBlkHash, 0.90 + 0.20 * fract( floor( ( vBurialWorldPos.x + 1.80 ) * 1.15 ) * 0.618 ), _isLintel );
-                // Per-course Egyptian limestone/sandstone mineral hue stratification (cool weathered grey-buff vs warm iron-oxide ochre) & sedimentary bedding veins breaking up uniform ochre jambs (burial-walker-rough, Re-Judge 210 Gap #1 / T171)
-                vec3 _jMineralTint = mix(
-                  mix( vec3( 0.72, 0.82, 0.98 ), vec3( 1.18, 0.96, 0.76 ), _jHueHash ) * ( 0.90 + 0.20 * _jw2.y ),
-                  vec3( 1.0 ),
-                  _isLintel
-                );
-                float _jMortar = 1.0 - 0.58 * clamp( 1.0 - min( _course, 1.0 - _course ) * 22.0, 0.0, 1.0 );
-                float _jCourseLip = ( 1.0 - _isLintel ) * clamp( 1.0 - abs( _course - 0.07 ) * 26.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _jg );
+                float _jBlkTone = mix( 0.76 + 0.42 * _jBlkHash, 0.90 + 0.20 * fract( floor( ( vBurialWorldPos.x + 1.80 ) * 1.15 ) * 0.618 ), _isLintel );
+                float _jMortar = 1.0 - 0.54 * clamp( 1.0 - min( _course, 1.0 - _course ) * 22.0, 0.0, 1.0 );
                 // On the monolithic lintel, carve a crisp recessed cavetto-torus frieze groove, warm sunlit torus roll highlight & keystone joints
                 float _lTorus = 1.0 - 0.58 * clamp( 1.0 - abs( vBurialWorldPos.y + 0.75 ) * 30.0, 0.0, 1.0 );
                 float _lTorusHi = clamp( 1.0 - abs( vBurialWorldPos.y + 0.80 ) * 26.0, 0.0, 1.0 ) * clamp( ( 1.44 - abs( vBurialWorldPos.x ) ) * 8.0, 0.0, 1.0 );
@@ -871,9 +871,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _outerDark = 1.0 - 0.32 * clamp( ( vBurialWorldPos.z + 105.28 ) * 3.6, 0.0, 1.0 );
                 float _wallSeam = 1.0 - 0.36 * clamp( ( abs( vBurialWorldPos.x ) - 1.42 ) * 6.0, 0.0, 1.0 );
                 float _innerArris = ( 1.0 - _isLintel ) * clamp( 1.0 - abs( abs( vBurialWorldPos.x ) - 1.13 ) * 22.0, 0.0, 1.0 ) * clamp( ( -105.28 - vBurialWorldPos.z ) * 8.0, 0.0, 1.0 );
-                diffuseColor.rgb = _jStone * _jMineralTint * ( 0.74 + 0.38 * _jg ) * _jBlkTone * _mortar * _outerDark * _wallSeam
-                  + vec3( 0.075, 0.052, 0.026 ) * ( _innerArris * 0.85 + _isLintel * _lTorusHi * 0.90 ) * ( 0.65 + 0.35 * _jg )
-                  + vec3( 0.048, 0.044, 0.036 ) * _jCourseLip * _outerDark;
+                diffuseColor.rgb = _jStone * ( 0.76 + 0.36 * _jg ) * _jBlkTone * _mortar * _outerDark * _wallSeam
+                  + vec3( 0.075, 0.052, 0.026 ) * ( _innerArris * 0.85 + _isLintel * _lTorusHi * 0.90 ) * ( 0.65 + 0.35 * _jg );
               }`,
             )
             .replace(
@@ -965,7 +964,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 vec2 _aW1 = abs( fract( _p * 0.71 + vec2( _p.y * 0.31, -_p.x * 0.29 ) ) * 2.0 - 1.0 );
                 float _aWear = smoothstep( 0.22, 0.84, _aW1.x * 0.56 + _aW1.y * 0.44 );
                 float _aLuma = clamp( dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) * 4.5, 0.0, 1.0 );
-                float _aF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _aF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
                 float _aFresnel = _aF1 * _aF1 * _aF1;
                 reflectedLight.indirectDiffuse += vec3( 0.088, 0.042, 0.011 ) * _aSide * _aLen * _aLit;
                 reflectedLight.indirectSpecular += vec3( 0.105, 0.056, 0.017 ) * _aFresnel * _aWear * _aLuma * _aSide * _aLen * _aLit;
@@ -1075,11 +1074,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _cSootW = 0.55 + 0.45 * _cM1;
               float _cChar = clamp( ( 0.225 - _cTx ) * 6.8, 0.0, 1.0 ) * _cLip * _cEnds * _cSootW;
               // Deeper fire-scorched soot lip right along the inner flame-facing coping edge (S10 / T134)
-              float _cScorch = ( 1.0 - smoothstep( 0.10, 0.19, _cTx ) ) * smoothstep( -3.24, -3.15, vBurialWorldPos.y ) * _cEnds * ( 0.62 + 0.38 * _cM1 );
+              float _cScorch = clamp( ( 0.19 - _cTx ) * 11.11, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.24 ) * 11.11, 0.0, 1.0 ) * _cEnds * ( 0.62 + 0.38 * _cM1 );
               float _cOuterEdge = clamp( ( _cTx - 0.225 ) * 18.0, 0.0, 1.0 ) * _cLip * 0.24;
               _bAo = min( _bAo, clamp( 1.0 - ( 0.50 * _cJoint + 0.44 * _cFoot * _cFoot + 0.64 * _cChar + 0.42 * _cScorch + _cBlockTone + _cWeath + _cOuterEdge ), 0.12, 1.0 ) );
               // Post-AO fire-gated warm molten-oil glow along the recessed inner trough walls & gentle amber lip catch on the outer coping bevel (zero when unlit, T134)
-              float _cWallGlow = ( 1.0 - smoothstep( 0.09, 0.17, _cTx ) ) * ( 1.0 - smoothstep( -3.26, -3.16, vBurialWorldPos.y ) ) * _cEnds;
+              float _cWallGlow = clamp( ( 0.17 - _cTx ) * 12.5, 0.0, 1.0 ) * clamp( ( -3.16 - vBurialWorldPos.y ) * 10.0, 0.0, 1.0 ) * _cEnds;
               _bEmberBounce = vec3( 0.44, 0.165, 0.024 ) * _cWallGlow * ( 1.0 - 0.55 * _cJoint ) * ( 0.78 + 0.22 * _cM1 ) * _cLit;
               reflectedLight.indirectDiffuse += ( vec3( 0.38, 0.145, 0.022 ) * _cDeep + vec3( 0.115, 0.052, 0.012 ) * _cLip * ( 1.0 - 0.80 * max( _cChar, _cScorch ) ) * ( 0.72 + 0.28 * _cM1 ) ) * _cInner * _cEnds * ( 1.0 - 0.60 * _cJoint ) * _cLit;
               reflectedLight.indirectSpecular += vec3( 0.055, 0.024, 0.005 ) * ( _cDeep * 0.85 + _cLip * 0.45 * ( 1.0 - max( _cChar, _cScorch ) ) ) * _cInner * _cEnds * _cLit;
@@ -1179,7 +1178,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _bzG1 = ( vBurialWorldPos.y + 2.455 ) / 0.011;
               float _bzG2 = ( vBurialWorldPos.y + 2.525 ) / 0.013;
               float _bzG3 = ( vBurialWorldPos.y + 2.615 ) / 0.014;
-              _bzBandDark = clamp( exp( -( _bzG1 * _bzG1 ) ) * 0.68 + exp( -( _bzG2 * _bzG2 ) ) * 0.58 + exp( -( _bzG3 * _bzG3 ) ) * 0.46, 0.0, 0.80 );
+              float _bzG12 = _bzG1 * _bzG1;
+              float _bzG22 = _bzG2 * _bzG2;
+              float _bzG32 = _bzG3 * _bzG3;
+              _bzBandDark = clamp( ( 0.68 / ( 1.0 + _bzG12 * ( 1.0 + 0.5 * _bzG12 ) ) ) + ( 0.58 / ( 1.0 + _bzG22 * ( 1.0 + 0.5 * _bzG22 ) ) ) + ( 0.46 / ( 1.0 + _bzG32 * ( 1.0 + 0.5 * _bzG32 ) ) ), 0.0, 0.80 );
               // Gadrooned vertical lotus ribs across the lower/mid bowl belly (y = -2.57..-2.44)
               float _bzDxR = abs( abs( vBurialWorldPos.x ) - 2.35 );
               float _bzDzR = abs( vBurialWorldPos.z + 109.25 );
@@ -1195,7 +1197,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               // Burnished antique bronze crest highlights between turned bands, on lotus-rib crowns & along the top rim
               float _bzL1 = ( vBurialWorldPos.y + 2.415 ) / 0.012;
               float _bzL2 = ( vBurialWorldPos.y + 2.488 ) / 0.015;
-              _bzBandLift = exp( -( _bzL1 * _bzL1 ) ) * 0.38 + exp( -( _bzL2 * _bzL2 ) ) * 0.24 + _bzRib * _bzBelly * 0.16;
+              float _bzL12 = _bzL1 * _bzL1;
+              float _bzL22 = _bzL2 * _bzL2;
+              _bzBandLift = ( 0.38 / ( 1.0 + _bzL12 * ( 1.0 + 0.5 * _bzL12 ) ) ) + ( 0.24 / ( 1.0 + _bzL22 * ( 1.0 + 0.5 * _bzL22 ) ) ) + _bzRib * _bzBelly * 0.16;
             }
             // Deepen dusty tan-brown bronze into rich oil-rubbed cast antique Egyptian bronze with hammered sheen breakup & charred rim (T120/T141/T157)
             vec3 _bzPatina = mix( vec3( 0.20, 0.15, 0.11 ), vec3( 0.68, 0.54, 0.36 ), _bzHam );
