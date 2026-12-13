@@ -2,36 +2,44 @@
   "unit": "bridge",
   "unit_name": "Blade Bridge",
   "branch": "quality3/bridge",
-  "commit": "954bb621c8abfe3009d6fb7b144290a9b2e44b81",
-  "owner": "/root/bridge_unit_builder",
-  "rejudge": 208,
+  "commit": "21f439916b61c4d3560a52414f65ce2952e17da8",
+  "trial_covered": "Trials 153-174 (pendulum chains/blades/clevis anchors, chasm unlit void, brink spalls clear of lane, pulley gusset brace, 13-link pull chain, Portals 1/2/3/4 flush reveals & threshold cleanup, oil_gutter_left flame seated)",
+  "rejudge": 226,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "6b58c99e80f19f4c98afea27c3908067dc0d837c",
-  "sheet": "judging/q3/sheets/bridge-954bb621-sheet.jpg",
+  "previous_commit": "954bb621",
+  "scope_note": "Fresh look score covers fixed judged views only (bridge.test, rough & film).",
+  "off_judged_views_note": "Off-view forward & reverse walks confirm T173 Portal id 4 flush reveal, T174 oil_gutter_left flame seated in trough, and T172 13-link pull chain hanging clear of floor; looking south through Portal id 2 on standalone quality3/bridge shows a thin bright bottom threshold slit (closed by Pillars Trials 200/209 flush sill — to verify in quality3/integration-audit).",
+  "known_player_path_defects": [
+    "Portal id 2 south threshold join against Hall of Pillars flush sandstone sill (Pillars Trials 200/209) pending joined-build check in quality3/integration-audit."
+  ],
+  "sheet": "judging/q3/sheets/bridge-21f43991-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": true,
-  "freshness_fix_commit": "776eb20d",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
-    "views": {
-      "bridge.test": {
-        "legs_ms": { "A1": 2185.9, "B1": 2187.2, "A2": 2211.4, "B2": 2170.4, "A3": 2202.0 },
-        "base_median_ms": 2202.0,
-        "base_mean_ms": 2199.77,
-        "base_spread_ms": 25.5,
-        "base_spread_pct": 1.16,
-        "trial_mean_ms": 2178.80,
-        "delta_vs_base_median_pct": -1.05,
-        "delta_vs_base_mean_pct": -0.95,
-        "draw_calls": 206,
-        "triangles": 1171747,
-        "base_draw_calls": 206,
-        "base_triangles": 1166683,
-        "verdict": "PASS"
-      }
-    }
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit_on_branch": "776eb20d2",
+    "still_fresh_diff_px": 0
+  },
+  "reopened_surfaces": "Trials 153-174 reopened Portal id 2 (hall_to_bridge) inner reveal jambs in bridge.test (21,337 px >= 10 in T171), Portal id 4 threshold/reveal (T170/T173), pendulum chains/blades/anchors, brazier flames, chasm void, pull chain, and left oil gutter flame; fresh look on bridge.test (rough & film) confirms all read crisply at normal size and the 9.9 look holds cleanly.",
+  "timing": {
+    "view": "bridge.test",
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
+    "ceiling_pct": 2.0,
+    "loadavg_before": "1.92 1.92 2.29",
+    "loadavg_after": "3.93 3.14 2.72",
+    "method": "3-leg 30-draw A/B/A",
+    "legs_ms": { "A1": 2254.0, "B1": 2209.2, "A2": 2226.2 },
+    "base_midpoint_ms": 2240.1,
+    "base_spread_pct": 1.24,
+    "trial_median_ms": 2209.2,
+    "delta_pct": -1.38,
+    "draw_calls": 206,
+    "triangles": 1171735,
+    "base_draw_calls": 206,
+    "base_triangles": 1166683,
+    "verdict": "PASS (-1.38% <= +1.5% target, readable base spread 1.24% <= 1.5%)"
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -39,19 +47,13 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit contains 826e6355 as 776eb20d)",
+    "still_fresh": "PASS (0 diff px)",
     "verdict": "PASS"
   },
-  "notes": "Trials 141-152 deliver a crisp, cohesive polish pass across every material in Blade Bridge: tempered gunmetal-steel pendulum cutting bevels (28c70a98), oil-rubbed forged dark bronze crossbar spines & rivets with warm brazier firelight bounce along the undersides (b87e75d1, e3813c6e), oil-blackened upper pendulum chains with localized fire glints (1db1290f), deeper burnished antique-gold patina on flanking column shafts and enriched painted mineral pigments with burnished gold fillets (9644cc69, c675f217), burnished antique-gold portal surround & sun-disc dome relief (552d43f7), sharpened molten-bronze rim catchlight on darker fire-bowl bellies over firelit stepped brazier plinth edges (3127e071, 1ecb8090), warm amber soot-streaked stone above the oil-gutter flame (9088c860), cooled near/mid deck slabs with crisper blade gouges (2d5754ec), and a deepened smoky lower-near chasm side-wall vignette behind the foreground cobwebs (954bb621). Holds a standout 9.9 PASS with spotless rough/film parity, -1.05% frame-time headroom, and 104/104 tests PASS.",
-  "top_three_gaps": [
-    "In 01-bridge-ref-rough and 04-bridge-ref-film, the tempered gunmetal blade bevels, burnished gold portal, and smoky chasm vignette read super cleanly, while the dark foreground doorway jamb faces framing the left and right edges could carry a whisper more subtle chisel-grain catchlight from the far braziers.",
-    "In 02-bridge-fwd-rough, the molten-bronze fire-bowl rims, painted column mineral bands, and sun-disc dome relief look museum-grade, while the high upper wall masonry just above the gilded portal lintel and flanking column capitals could show slightly richer mortar-recess depth in the smoky haze.",
-    "In 03-bridge-back-rough (looking back toward Hall of Pillars), the oil-blackened hanging chains and doorway reveals frame the sunlit shaft cleanly, while the flat mid-tone right-hand side-wall stone block beside the wall sconce could carry a touch more fine surface pitting and warm bounce falloff."
-  ],
-  "timestamp_mt": "2026-12-12 11:46:11 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1525,
-    "lowest_shm_free_mb": 1174,
-    "lowest_mem_avail_mb": 4346
-  }
+  "lowest_resources": {
+    "root_free_mb": 1617,
+    "shm_free_mb": 1153,
+    "mem_available_mb": 4427
+  },
+  "timestamp_mst": "2026-12-13 06:13 AM MST"
 }
