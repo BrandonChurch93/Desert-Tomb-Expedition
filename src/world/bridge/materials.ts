@@ -635,18 +635,18 @@ float bDeckNoise(vec2 p) {
       1.0
     ) * bGoldIsPortal;
     bPortalAO = clamp(
-      bSunInnerGroove * 0.70 + bSunRayRoot * 0.64 + bDomePerimeter * 0.32 + bDomeLowerCrescent * 0.52 + bRayValley * 0.62 + bRayShadowSide * 0.58 + bSunSeatAO * 0.64 +
-      bUnderCornice * 0.78 + bUnderTorus * 0.68 + bJambGroove * 0.42 + bDoorFoot * 0.54 + bLeafSeam * 0.22 + bLeafPatina * 0.16,
+      bSunInnerGroove * 0.84 + bSunRayRoot * 0.78 + bDomePerimeter * 0.36 + bDomeLowerCrescent * 0.66 + bRayValley * 0.72 + bRayShadowSide * 0.64 + bSunSeatAO * 0.72 +
+      bUnderCornice * 0.88 + bUnderTorus * 0.80 + bJambGroove * 0.64 + bDoorFoot * 0.60 + bLeafSeam * 0.26 + bLeafPatina * 0.20,
       0.0,
-      0.92
+      0.94
     ) * bGoldIsPortal;
     // Shift portal surround & sun disc from pale ochre-tan to rich burnished antique Egyptian gold leaf (matching S06)
-    diffuseColor.rgb *= vec3(1.08, 0.95, 0.72);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.74, 0.54, 0.26), bLeafPatina * 0.48);
-    diffuseColor.rgb *= (0.90 + 0.20 * bLeafRand) * (1.0 - bLeafSeam * 0.24) * mix(1.0, bBrushedSheen, bDoorMask) * mix(1.0, bDomeHammer, bDomeMask);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.095, 0.022), bPortalAO * 0.82);
-    diffuseColor.rgb *= (1.0 - bPortalAO * 0.56);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.42, 1.22, 0.80) + vec3(0.12, 0.076, 0.016), clamp(bSunCrownHighlight * 1.0 + bSunBezelCrest * 0.88 + bRayCrest * 0.72 + bInnerJambArris * 0.56 + bOuterJambArris * 0.38 + bLintelArris * 0.48 + bCorniceLip * 0.46, 0.0, 1.0));
+    diffuseColor.rgb *= vec3(1.06, 0.94, 0.72);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.70, 0.50, 0.22), bLeafPatina * 0.54);
+    diffuseColor.rgb *= (0.90 + 0.20 * bLeafRand) * (1.0 - bLeafSeam * 0.28) * mix(1.0, bBrushedSheen, bDoorMask) * mix(1.0, bDomeHammer, bDomeMask);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.072, 0.016), bPortalAO * 0.86);
+    diffuseColor.rgb *= (1.0 - bPortalAO * 0.60);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.38, 1.20, 0.80) + vec3(0.11, 0.072, 0.016), clamp(bSunCrownHighlight * 1.0 + bSunBezelCrest * 0.84 + bRayCrest * 0.72 + bInnerJambArris * 0.48 + bOuterJambArris * 0.32 + bLintelArris * 0.44 + bCorniceLip * 0.46, 0.0, 1.0));
     // Recessed inner passage jamb returns & soffit (z in [-65.90, -64.99]):
     // crisp burnished-gold threshold lip stepping sharply into deep shadowed tomb-interior stone with masonry courses
     if (vBridgeGoldWorldPos.z < -64.99 && vBridgeGoldWorldPos.z > -65.91 && bAbsX < 0.70) {
@@ -674,10 +674,10 @@ float bDeckNoise(vec2 p) {
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
   if (bPortalArrisGlint > 0.001) {
-    totalEmissiveRadiance += vec3(0.24, 0.160, 0.040) * bPortalArrisGlint * (1.0 - bPortalAO * 0.68);
+    totalEmissiveRadiance += vec3(0.18, 0.125, 0.036) * bPortalArrisGlint * (1.0 - bPortalAO * 0.76);
   }
   if (bSunCrownHighlight > 0.001) {
-    totalEmissiveRadiance += vec3(0.24, 0.175, 0.056) * bSunCrownHighlight * (1.0 - bPortalAO * 0.75);
+    totalEmissiveRadiance += vec3(0.22, 0.165, 0.056) * bSunCrownHighlight * (1.0 - bPortalAO * 0.78);
   }
   if (bPillarFireRib > 0.001) {
     totalEmissiveRadiance += vec3(0.22, 0.135, 0.032) * bPillarFireRib * (1.0 - bPillarAO * 0.75);
@@ -701,7 +701,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v23_luminous_portal_sun';
+  hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v24_antique_portal_relief';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
   const paintedPillar = new THREE.MeshStandardMaterial({
