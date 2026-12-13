@@ -502,12 +502,12 @@ export function createClayJarTextures(
       const warp = Math.sin(warpPhase) * 0.5 + 0.5;
       const weft = Math.sin(weftPhase) * 0.5 + 0.5;
       const slub =
-        smoothstep(0.68, 0.92, tiledNoise2D(seed, hLinen ^ 0x91e, u * 0.5, v * 2.0, 20)) * 0.16;
-      const weave = (warp * 0.52 + weft * 0.48 - 0.5) * 0.16 + slub;
+        smoothstep(0.68, 0.92, tiledNoise2D(seed, hLinen ^ 0x91e, u * 0.5, v * 2.0, 20)) * 0.20;
+      const weave = (warp * 0.52 + weft * 0.48 - 0.5) * 0.24 + slub;
 
       // Dusty aged unbleached flax linen (dry woven stone-flax on R7 so it reads as authentic woven cloth)
       const baseTone = isR7
-        ? 0.98 + (mottle - 0.5) * 0.14 + (stain - 0.5) * 0.10
+        ? 0.96 + (mottle - 0.5) * 0.20 + (stain - 0.5) * 0.14
         : 0.86 + (mottle - 0.5) * 0.18 + (stain - 0.5) * 0.14;
       const r = ((isR7 ? 205 : 166) + weave * 54) * baseTone;
       const g = ((isR7 ? 204 : 162) + weave * 50) * baseTone;
@@ -1454,7 +1454,7 @@ function buildTiedJarClothAndCordR7(
           rCap = arcCenterR + Math.sin(arcAngle) * rollRadius + f * ridgePleat * 0.0062;
           yCap = arcCenterY + Math.cos(arcAngle) * rollRadius * rollVertScale + pleat * 0.0028 * f;
           // Warmly lit over the rounded lip crest, easing into deeper gather shadow toward the neck cinch
-          creaseAO = lerp(0.99, 0.78, smoothstep(0.28, 1.0, f)) * lerp(0.76, 1.06, ridgePleat);
+          creaseAO = lerp(0.99, 0.74, smoothstep(0.28, 1.0, f)) * lerp(0.70, 1.06, ridgePleat);
         }
 
         lx = topOffX + Math.cos(theta) * rCap;
@@ -1506,9 +1506,9 @@ function buildTiedJarClothAndCordR7(
         ly = jarPt.y;
 
         // Deep under-cord tuck occlusion in valleys; warm torch-catching flax along pinched crests
-        const underCordAO = lerp(0.24, 0.96, smoothstep(0.0, 0.38, st));
-        const valleyContrast = lerp(0.38, 1.14, Math.pow(ridgePleat, 0.72));
-        const hemSoftness = lerp(1.0, 0.90, smoothstep(0.82, 1.0, st));
+        const underCordAO = lerp(0.22, 0.98, smoothstep(0.0, 0.38, st));
+        const valleyContrast = lerp(0.24, 1.14, Math.pow(ridgePleat, 1.18));
+        const hemSoftness = lerp(1.0, 0.78, smoothstep(0.80, 1.0, st));
         creaseAO = underCordAO * valleyContrast * hemSoftness;
       }
 
