@@ -3072,43 +3072,57 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 diffuseColor.rgb *= recessAO * ( 1.0 + 0.045 * bevelLip );
                 // Fine windblown golden desert sand collecting in the recessed perimeter seam & corners around the trap stone (Re-Judge 190 Gap #1)
                 float seamBand = smoothstep( 0.003, 0.022, fSd ) * ( 1.0 - smoothstep( 0.055, 0.175, fSd ) );
-                float cornerPocket = smoothstep( -0.18, 0.02, fp.x ) * smoothstep( -0.18, 0.02, fp.y );
-                float seamDrift = 0.66 + 0.34 * sin( vRampFloorXZ.x * 9.5 - vRampFloorXZ.y * 7.2 + 0.9 ) * cos( vRampFloorXZ.x * 16.0 + vRampFloorXZ.y * 13.5 );
-                float seamGrain = 0.90 + 0.20 * fract( sin( dot( floor( vRampFloorXZ * 78.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-                float seamSand = seamBand * clamp( 0.58 + 0.42 * cornerPocket, 0.0, 1.0 ) * seamDrift * ( 1.0 - innerSeam * 0.35 ) * 0.78;
-                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.54, 0.40, 0.225 ) * seamGrain, seamSand );
+                if ( seamBand > 0.001 ) {
+                  float cornerPocket = smoothstep( -0.18, 0.02, fp.x ) * smoothstep( -0.18, 0.02, fp.y );
+                  float seamDrift = 0.66 + 0.34 * sin( vRampFloorXZ.x * 9.5 - vRampFloorXZ.y * 7.2 + 0.9 ) * cos( vRampFloorXZ.x * 16.0 + vRampFloorXZ.y * 13.5 );
+                  float seamGrain = 0.90 + 0.20 * fract( sin( dot( floor( vRampFloorXZ * 78.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                  float seamSand = seamBand * clamp( 0.58 + 0.42 * cornerPocket, 0.0, 1.0 ) * seamDrift * ( 1.0 - innerSeam * 0.35 ) * 0.78;
+                  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.54, 0.40, 0.225 ) * seamGrain, seamSand );
+                }
                 // Subtle windblown golden desert sand settling into flagstone mortar crevices across the ramp (S03).
                 float fLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
                 float crevice = 1.0 - smoothstep( 0.035, 0.165, fLum );
-                float sideDrift = smoothstep( 0.62, 1.52, abs( vRampFloorXZ.x ) );
-                float windRipple = 0.72 + 0.28 * sin( vRampFloorXZ.y * 1.9 + vRampFloorXZ.x * 4.3 );
-                float allMortarLift = crevice * ( 1.0 - groove ) * ( 0.44 + 0.18 * windRipple );
-                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.23, 0.165, 0.095 ), allMortarLift );
-                float sandFill = crevice * sideDrift * windRipple * ( 1.0 - groove ) * 0.60;
-                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.31, 0.21, 0.11 ), sandFill );
-                // Inside the direct skylight sunbeam pool around the trigger stone, windblown dust & bright solar bounce
-                // soften harsh dark mortar seams so the sunlit flagstones read as luminous cream-ivory sandstone (S03).
-                float sunPoolCore = clamp( vRampDayMod.y * 1.22, 0.0, 1.0 );
-                float sunMortarLift = crevice * sunPoolCore * ( 1.0 - groove ) * 0.76;
-                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.32, 0.205 ), sunMortarLift );
+                if ( crevice > 0.001 ) {
+                  float sideDrift = smoothstep( 0.62, 1.52, abs( vRampFloorXZ.x ) );
+                  float windRipple = 0.72 + 0.28 * sin( vRampFloorXZ.y * 1.9 + vRampFloorXZ.x * 4.3 );
+                  float allMortarLift = crevice * ( 1.0 - groove ) * ( 0.44 + 0.18 * windRipple );
+                  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.23, 0.165, 0.095 ), allMortarLift );
+                  float sandFill = crevice * sideDrift * windRipple * ( 1.0 - groove ) * 0.60;
+                  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.31, 0.21, 0.11 ), sandFill );
+                }
                 // Subtle worn central foot-path sandstone patina & fine mineral grain along the walking corridor flagstones
                 float pathCenter = 1.0 - smoothstep( 0.35, 1.28, abs( vRampFloorXZ.x ) );
-                float pathGrain = 0.96 + 0.08 * sin( vRampFloorXZ.x * 5.2 + vRampFloorXZ.y * 3.8 ) * cos( vRampFloorXZ.x * 8.7 - vRampFloorXZ.y * 6.4 );
-                float pathWear = pathCenter * ( 1.0 - crevice ) * ( 1.0 - groove );
-                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.05, 1.01, 0.94 ) * pathGrain, pathWear * 0.55 );
+                if ( pathCenter > 0.001 ) {
+                  float pathGrain = 0.96 + 0.08 * sin( vRampFloorXZ.x * 5.2 + vRampFloorXZ.y * 3.8 ) * cos( vRampFloorXZ.x * 8.7 - vRampFloorXZ.y * 6.4 );
+                  float pathWear = pathCenter * ( 1.0 - crevice ) * ( 1.0 - groove );
+                  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.05, 1.01, 0.94 ) * pathGrain, pathWear * 0.55 );
+                }
                 // Fine wind-blown sand-grain feathering along the foreground stone step/flagstone edges flanking the drifted
-                // sand tongues where stone meets sand (Re-Judge 200 Gap #1, ramp-ref-rough / ramp-ref-film / ramp-walk-rough;
-                // leaves the pressure stone & socket groove 100% untouched, 0 added draw calls).
-                float fgWeight = 1.0 + smoothstep( -15.0, -4.5, vRampFloorXZ.y ) * 0.35;
+                // sand tongues where stone meets sand (Re-Judge 200 Gap #1; leaves pressure stone & socket groove 100% untouched).
                 float edgeScallop = 0.14 * sin( vRampFloorXZ.y * 1.15 + 0.6 ) + 0.07 * cos( vRampFloorXZ.y * 2.75 - 0.4 );
-                float edgeDist = abs( vRampFloorXZ.x ) + edgeScallop;
-                float outerFeather = smoothstep( 0.82, 1.48, edgeDist );
-                float fineGrain = fract( sin( dot( floor( vRampFloorXZ * 118.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-                float windStreak = 0.52 + 0.48 * sin( vRampFloorXZ.x * 16.0 + vRampFloorXZ.y * 5.8 + sin( vRampFloorXZ.y * 13.0 ) * 0.85 );
-                float grainDust = smoothstep( 0.22, 0.88, outerFeather * ( 0.68 + 0.32 * windStreak ) + fineGrain * outerFeather * 0.34 );
-                float edgeSandMix = clamp( grainDust * ( 0.42 + 0.36 * crevice ) * ( 0.72 + 0.28 * fgWeight ) * ( 1.0 - groove ), 0.0, 0.68 );
-                vec3 blownSandCol = vec3( 0.44, 0.315, 0.175 ) * ( 0.88 + 0.24 * fineGrain );
-                diffuseColor.rgb = mix( diffuseColor.rgb, blownSandCol, edgeSandMix );
+                float outerFeather = smoothstep( 0.82, 1.48, abs( vRampFloorXZ.x ) + edgeScallop );
+                float edgeSandMix = 0.0;
+                float fineGrain = 0.5;
+                if ( outerFeather > 0.001 ) {
+                  float fgWeight = 1.0 + smoothstep( -15.0, -4.5, vRampFloorXZ.y ) * 0.35;
+                  fineGrain = fract( sin( dot( floor( vRampFloorXZ * 118.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                  float windStreak = 0.52 + 0.48 * sin( vRampFloorXZ.x * 16.0 + vRampFloorXZ.y * 5.8 + sin( vRampFloorXZ.y * 13.0 ) * 0.85 );
+                  float grainDust = smoothstep( 0.22, 0.88, outerFeather * ( 0.68 + 0.32 * windStreak ) + fineGrain * outerFeather * 0.34 );
+                  edgeSandMix = clamp( grainDust * ( 0.42 + 0.36 * crevice ) * ( 0.72 + 0.28 * fgWeight ) * ( 1.0 - groove ), 0.0, 0.68 );
+                  vec3 blownSandCol = vec3( 0.44, 0.315, 0.175 ) * ( 0.88 + 0.24 * fineGrain );
+                  diffuseColor.rgb = mix( diffuseColor.rgb, blownSandCol, edgeSandMix );
+                }
+                // Crisp grazing solar micro-relief & dusty limestone pitting on sunlit foreground flagstones
+                // inside the skylight beam pool (computed per-fragment from vRampFloorXZ; leaves pressure stone & socket groove 100% untouched).
+                vec2 sunD = vec2( ( vRampFloorXZ.x - 0.18 ) / 1.65, ( vRampFloorXZ.y + 8.60 ) / 3.40 );
+                float sunPoolR = max( 0.0, 1.0 - 0.55 * dot( sunD, sunD ) );
+                float sunReliefMask = ( sunPoolR * sunPoolR ) * ( 1.0 - groove ) * ( 1.0 - crevice * 0.75 ) * ( 1.0 - edgeSandMix );
+                if ( sunReliefMask > 0.01 ) {
+                  float bedWave = sin( vRampFloorXZ.x * 21.0 + vRampFloorXZ.y * 9.5 + sin( vRampFloorXZ.y * 17.0 ) * 0.6 );
+                  float pitHash = outerFeather > 0.001 ? fineGrain : fract( sin( dot( floor( vRampFloorXZ * 118.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                  float microRelief = 1.0 + ( bedWave * 0.055 + ( pitHash - 0.5 ) * 0.18 ) * sunReliefMask;
+                  diffuseColor.rgb *= microRelief;
+                }
               }`,
             )
             .replace(
@@ -3130,7 +3144,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.floor.v9';
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v10';
       }
       if (name === 'ramp_sand') {
         // Subtle wind-blown desert sand ripples, warm sunlit ripple crests, and wall-cove shadow
@@ -3421,7 +3435,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float cGrain = 0.94 + 0.12 * fract( sin( dot( floor( vRampCeilXZ * 34.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
                 diffuseColor.rgb = mix( diffuseColor.rgb * cGrain, vec3( 0.076, 0.056, 0.038 ) * cDust, cJoint * 0.50 );
                 float cEdge = smoothstep( 1.50, 2.22, abs( vRampCeilXZ.x ) );
-                float cSlotNear = smoothstep( 0.15, 2.15, vRampCeilXZ.x ) * exp( -pow( ( vRampCeilXZ.y + 6.8 ) * 0.24, 2.0 ) );
+                float cSlotNearZ = ( vRampCeilXZ.y + 6.8 ) * 0.24;
+                float cSlotNear = smoothstep( 0.15, 2.15, vRampCeilXZ.x ) * exp( -( cSlotNearZ * cSlotNearZ ) );
                 diffuseColor.rgb *= mix( 1.0, 0.84, cEdge * ( 1.0 - cSlotNear * 0.85 ) );
               }`,
             )
@@ -3443,8 +3458,10 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -cL2 * cL2 ) * min( 1.25, uRampB.x * 0.88 );
                 // Warm ochre floor-sunlight bounce on the ceiling coffers above the sunlit trigger-stone patch +
                 // focused cream-gold skylight-slot grazing wash along the upper-right ceiling slabs (S03)
-                float cSun = exp( -pow( ( vRampCeilXZ.y + 8.6 ) * 0.19, 2.0 ) ) * ( 0.55 + 0.45 * smoothstep( -1.6, 1.8, vRampCeilXZ.x ) );
-                float cSlotWash = smoothstep( -0.10, 2.10, vRampCeilXZ.x ) * exp( -pow( ( vRampCeilXZ.y + 6.4 ) * 0.26, 2.0 ) );
+                float cSunZ = ( vRampCeilXZ.y + 8.6 ) * 0.19;
+                float cSun = exp( -( cSunZ * cSunZ ) ) * ( 0.55 + 0.45 * smoothstep( -1.6, 1.8, vRampCeilXZ.x ) );
+                float cSlotWashZ = ( vRampCeilXZ.y + 6.4 ) * 0.26;
+                float cSlotWash = smoothstep( -0.10, 2.10, vRampCeilXZ.x ) * exp( -( cSlotWashZ * cSlotWashZ ) );
                 // Soft warm desert-sand & sky bounce across the entrance ceiling coffers right inside the outer tomb exit (z = 0..-6.0)
                 float cExitProx = 1.0 - smoothstep( 0.0, 6.2, -vRampCeilXZ.y );
                 float cExitCenter = 0.62 + 0.38 * ( 1.0 - smoothstep( 0.85, 2.25, abs( vRampCeilXZ.x ) ) );
@@ -3488,9 +3505,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 // Localized warm golden-orange firelight halos + tighter inner ember radiance behind
                 // the three wall torches (z = -15.22 left, -20.18 right, -25.14 left; y_above = 2.72 m; S03)
                 float tdy = ( vRampWallZY.y - 2.66 ) * 0.84;
-                float tL1 = exp( -( pow( ( vRampWallZY.x + 15.22 ) * 0.62, 2.0 ) + tdy * tdy ) ) * leftWall * min( 1.25, uRampA.y * 0.65 );
-                float tR1 = exp( -( pow( ( vRampWallZY.x + 20.18 ) * 0.62, 2.0 ) + tdy * tdy ) ) * rightWall * min( 1.25, uRampA.z * 0.70 );
-                float tL2 = exp( -( pow( ( vRampWallZY.x + 25.14 ) * 0.62, 2.0 ) + tdy * tdy ) ) * leftWall * min( 1.25, uRampB.x * 0.74 );
+                float tdy2 = tdy * tdy;
+                float dzL1 = ( vRampWallZY.x + 15.22 ) * 0.62;
+                float dzR1 = ( vRampWallZY.x + 20.18 ) * 0.62;
+                float dzL2 = ( vRampWallZY.x + 25.14 ) * 0.62;
+                float tL1 = exp( -( dzL1 * dzL1 + tdy2 ) ) * leftWall * min( 1.25, uRampA.y * 0.65 );
+                float tR1 = exp( -( dzR1 * dzR1 + tdy2 ) ) * rightWall * min( 1.25, uRampA.z * 0.70 );
+                float tL2 = exp( -( dzL2 * dzL2 + tdy2 ) ) * leftWall * min( 1.25, uRampB.x * 0.74 );
                 float tSum = tL1 + tR1 + tL2;
                 float tCore = tSum * tSum;
                 lightMapIrradiance += ( vec3( 0.56, 0.24, 0.045 ) * bGlow
@@ -3583,8 +3604,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float dustCrest = 0.48 + 0.11 * sin( vRampWallZY.x * 1.35 ) + 0.06 * cos( vRampWallZY.x * 3.15 + 0.7 );
                 float dadoDustY = 1.0 - smoothstep( 0.14, dustCrest, vRampWallZY.y );
                 float notGoldStar = 1.0 - smoothstep( 0.30, 0.48, wLum );
-                float dustNoise = 0.68 + 0.32 * sin( vRampWallZY.x * 6.4 + vRampWallZY.y * 9.2 ) * cos( vRampWallZY.x * 11.7 - vRampWallZY.y * 13.5 );
-                float dadoDust = dadoDustY * notGoldStar * ( 1.0 - pMask ) * dustNoise * 0.42;
+                float dadoDust = 0.0;
+                if ( dadoDustY > 0.002 ) {
+                  float dustNoise = 0.68 + 0.32 * sin( vRampWallZY.x * 6.4 + vRampWallZY.y * 9.2 ) * cos( vRampWallZY.x * 11.7 - vRampWallZY.y * 13.5 );
+                  dadoDust = dadoDustY * notGoldStar * ( 1.0 - pMask ) * dustNoise * 0.42;
+                }
                 // Lift the crushed dark-navy dado toward S03's rich aged lapis-sapphire blue and warm its pale chalky stars to burnished antique gold.
                 float dadoZone = ( 1.0 - smoothstep( 0.88, 1.02, vRampWallZY.y ) ) * ( 1.0 - pMask );
                 float dadoBlue = dadoZone * smoothstep( -0.02, 0.08, wGam.b - wGam.r ) * ( 1.0 - smoothstep( 0.24, 0.36, wLum ) );
@@ -3594,12 +3618,14 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.28, 0.19, 0.10 ), dadoDust );
                 // Warm sun-baked limestone masonry grain on the lower side-wall dado right beside the sunlit entrance threshold
                 // (z = 0..-7.2, Re-Judge 200 Gap #3) fading naturally into the darker interior ramp walls.
-                float threshProx = smoothstep( -7.2, -0.4, vRampWallZY.x );
-                float dadoCourse = smoothstep( 0.04, 0.10, abs( fract( vRampWallZY.y * 3.1 ) - 0.5 ) );
-                float dadoGrain = 0.5 + 0.5 * sin( vRampWallZY.x * 24.0 + vRampWallZY.y * 9.0 + sin( vRampWallZY.y * 32.0 ) * 0.9 ) * cos( vRampWallZY.x * 13.0 - vRampWallZY.y * 38.0 );
-                float dadoStrata = 0.5 + 0.5 * sin( vRampWallZY.y * 18.0 + sin( vRampWallZY.x * 3.8 ) * 0.55 );
-                float threshMasonry = dadoZone * threshProx * ( 0.45 + 0.55 * dadoGrain ) * ( 0.62 + 0.38 * dadoStrata ) * ( 0.72 + 0.28 * dadoCourse );
-                diffuseColor.rgb += vec3( 0.115, 0.078, 0.038 ) * threshMasonry * ( 0.74 + 0.26 * notGoldStar );
+                float threshMask = dadoZone * smoothstep( -7.2, -0.4, vRampWallZY.x );
+                if ( threshMask > 0.002 ) {
+                  float dadoCourse = smoothstep( 0.04, 0.10, abs( fract( vRampWallZY.y * 3.1 ) - 0.5 ) );
+                  float dadoGrain = 0.5 + 0.5 * sin( vRampWallZY.x * 24.0 + vRampWallZY.y * 9.0 + sin( vRampWallZY.y * 32.0 ) * 0.9 ) * cos( vRampWallZY.x * 13.0 - vRampWallZY.y * 38.0 );
+                  float dadoStrata = 0.5 + 0.5 * sin( vRampWallZY.y * 18.0 + sin( vRampWallZY.x * 3.8 ) * 0.55 );
+                  float threshMasonry = threshMask * ( 0.45 + 0.55 * dadoGrain ) * ( 0.62 + 0.38 * dadoStrata ) * ( 0.72 + 0.28 * dadoCourse );
+                  diffuseColor.rgb += vec3( 0.115, 0.078, 0.038 ) * threshMasonry * ( 0.74 + 0.26 * notGoldStar );
+                }
                 // Weather & deepen the bright pale rings around the recessed wall dart-holes (just above the dado frieze)
                 // into dusty carved sandstone bevels so they read as recessed stone arrow-ports rather than painted rings (S03).
                 float dartBandY = smoothstep( 1.14, 1.24, vRampWallZY.y ) * ( 1.0 - smoothstep( 1.48, 1.60, vRampWallZY.y ) );
@@ -3612,9 +3638,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 if ( sH > 0.002 ) {
                   float sSpread = mix( 2.35, 1.18, smoothstep( 2.76, 3.70, vRampWallZY.y ) );
                   float sWisp = 0.055 * sin( vRampWallZY.y * 11.5 + vRampWallZY.x * 4.2 );
-                  float sL1 = exp( -pow( ( vRampWallZY.x + 15.22 + sWisp ) * sSpread, 2.0 ) ) * smoothstep( 1.2, 2.0, -vRampWallX );
-                  float sR1 = exp( -pow( ( vRampWallZY.x + 20.18 - sWisp ) * sSpread, 2.0 ) ) * smoothstep( 1.2, 2.0, vRampWallX );
-                  float sL2 = exp( -pow( ( vRampWallZY.x + 25.14 + sWisp ) * sSpread, 2.0 ) ) * smoothstep( 1.2, 2.0, -vRampWallX );
+                  float sdxL1 = ( vRampWallZY.x + 15.22 + sWisp ) * sSpread;
+                  float sdxR1 = ( vRampWallZY.x + 20.18 - sWisp ) * sSpread;
+                  float sdxL2 = ( vRampWallZY.x + 25.14 + sWisp ) * sSpread;
+                  float sL1 = exp( -( sdxL1 * sdxL1 ) ) * smoothstep( 1.2, 2.0, -vRampWallX );
+                  float sR1 = exp( -( sdxR1 * sdxR1 ) ) * smoothstep( 1.2, 2.0, vRampWallX );
+                  float sL2 = exp( -( sdxL2 * sdxL2 ) ) * smoothstep( 1.2, 2.0, -vRampWallX );
                   float sMottle = 0.72 + 0.28 * sin( vRampWallZY.y * 19.0 - vRampWallZY.x * 13.0 );
                   float sMask = clamp( ( sL1 + sR1 + sL2 ) * sH * sMottle, 0.0, 1.0 );
                   diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.48, 0.42, 0.36 ), sMask * 0.62 );
