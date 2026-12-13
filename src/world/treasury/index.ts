@@ -434,9 +434,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
             float isNonMetal = 0.0;
             if (onOuterWall > 0.001) {
-              // Preserve lapis blue pigment while giving carved limestone walls warm sandstone tone (division-free)
+              // Preserve lapis blue pigment while balancing carved limestone walls to dry weathered buff-taupe sandstone (SR2 05)
               float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
-              outgoingLight = mix(outgoingLight, vec3(luma * 1.08, luma * 0.96, luma * 0.80), onOuterWall * 0.52 * (1.0 - 0.88 * isBlue));
+              outgoingLight = mix(outgoingLight, vec3(luma * 1.03, luma * 0.98, luma * 0.89), onOuterWall * 0.58 * (1.0 - 0.90 * isBlue));
               // Chiseled relief bevel along carved hieroglyphs & ashlar seams with raking sandstone edge highlight & groove depth
               float _chisel = 0.0;
               if (depthMul > 0.14${tier === 'rough' ? ' && luma > 0.012' : ''}) {
@@ -642,7 +642,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v68-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v69-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
