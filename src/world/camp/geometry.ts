@@ -252,46 +252,6 @@ export function buildDesertSandGeometry(
   plane.setAttribute('color', new THREE.BufferAttribute(sandCols, 3));
   plane.computeVertexNormals();
 
-  // Shadowed canyon-throat sand-drift tongue blending the camp sand floor cleanly into the shadowed cleft foot
-  // (carries faint wind-blown sand-ripple micro-relief right up to the cliff threshold; zero added draw calls)
-  const throatW = 5.8;
-  const throatL = 11.4;
-  const throatPlane = new THREE.PlaneGeometry(throatW, throatL, 12, 28);
-  throatPlane.rotateX(-Math.PI / 2);
-  const tPos = throatPlane.attributes.position as THREE.BufferAttribute;
-  const tUv = throatPlane.attributes.uv as THREE.BufferAttribute;
-  const tCol = new Float32Array(tPos.count * 3);
-  for (let i = 0; i < tPos.count; i++) {
-    const lx = tPos.getX(i);
-    const lz = tPos.getZ(i); // +throatL/2 = south/camp mouth (~z 29.4), -throatL/2 = north/cleft foot (~z 20.1)
-    const uNorm = (lx + throatW * 0.5) / throatW;
-    const vNorm = (lz + throatL * 0.5) / throatL; // 0 = deep cleft foot, 1 = sunny camp mouth
-    // Taper elevation gently from +0.009 m inside throat down to +0.001 m at both ends for seamless join
-    const endFade = smoothstep(0.0, 0.12, vNorm) * smoothstep(1.0, 0.88, vNorm);
-    const edgeRise = Math.pow(Math.abs(uNorm - 0.5) * 2, 2) * 0.018 * (1 - vNorm * 0.6);
-    // Faint wind-blown transverse sand-ripple micro-relief carried right up to the cliff threshold
-    const throatRipple =
-      Math.sin(lz * 5.2 + lx * 1.45 + Math.sin(lx * 0.95 + phaseA) * 0.85) * 0.75 +
-      Math.sin(lz * 9.6 - lx * 2.1 + phaseB) * 0.25;
-    const rippleAmp = 0.0095 * endFade * (0.45 + 0.55 * vNorm);
-    tPos.setY(i, 0.002 + 0.009 * endFade + edgeRise + throatRipple * rippleAmp);
-    // Match main sand slab world-space UV scale so wind ripples continue seamlessly
-    tUv.setXY(i, (lx / sx) * 1.0 + 0.5, (lz / sz) * 1.0 + 0.5);
-    // Smooth canyon-throat umber shadow-pool gradient deepening the transition from sunlit sand into the shaded rock corridor + ripple micro-shading
-    const wallShadow = 1 - Math.pow(Math.abs(uNorm - 0.5) * 2, 1.6) * 0.34 * (1 - vNorm * 0.35);
-    const slotPool = 1.0 - smoothstep(0.86, 0.22, vNorm) * 0.42;
-    const depthShade = (0.24 + 0.64 * smoothstep(0.14, 0.96, vNorm)) * slotPool;
-    const mottle = 0.94 + 0.06 * Math.sin(lx * 1.9 + lz * 1.3 + phaseA);
-    const rippleShade = 1.0 + throatRipple * 0.065 * endFade * (0.4 + 0.6 * vNorm);
-    const s = Math.max(0.14, depthShade * wallShadow * mottle * rippleShade);
-    const coolSlot = smoothstep(0.82, 0.20, vNorm);
-    tCol[i * 3] = Math.min(1, s * (0.96 - coolSlot * 0.06));
-    tCol[i * 3 + 1] = Math.min(1, s * (0.91 - coolSlot * 0.08));
-    tCol[i * 3 + 2] = Math.min(1, s * (0.88 - coolSlot * 0.03));
-  }
-  throatPlane.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
-  throatPlane.computeVertexNormals();
-
   // Subtle expedition wheel-rut & boot-scuff trail leading from the camp basin through the mid-left sand corridor
   // toward the canyon mouth (merged into sandParts; 0 extra draw calls, seamlessly feathered at all edges)
   const trailW = 2.6;
@@ -437,10 +397,6 @@ export function buildDesertSandGeometry(
     {
       geometry: new THREE.BoxGeometry(sx, sy, sz),
       matrix: makeTransform(cx, cy - 0.01, cz, 0, rotY, 0),
-    },
-    {
-      geometry: throatPlane,
-      matrix: makeTransform(1.95, CAMP_BOUNDS.floorLevel, 24.75, 0, rotY, 0),
     },
     {
       geometry: apronPlane,
