@@ -778,7 +778,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           const ax = Math.abs(nx);
                           const ay = Math.abs(ny);
                           const az = Math.abs(nz);
-                          const uvScale = vz > -67.0 ? 1.15 : 0.56;
+                          const uvScale = vz > -67.0 ? 0.58 : 0.56;
                           if (ax >= ay && ax >= az) {
                             uvArr[i * 2] = vz * uvScale;
                             uvArr[i * 2 + 1] = vy * uvScale;
@@ -888,8 +888,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const entryLintelShadow = entryFrontFace && vy > -1.32
                         ? (1 - entryTorchProx) * 0.24
                         : 0;
+                      const entryOuterEdgeFalloff = entryFrontFace && Math.abs(vx - entryX) > 0.76
+                        ? 0.18
+                        : 0;
                       const entryGrazingLift = entryFrontFace
-                        ? (1.14 - entryLintelShadow) + entryTorchProx * 0.56 + entryArrisBand * (0.10 + entryTorchProx * 0.14)
+                        ? (1.14 - entryLintelShadow - entryOuterEdgeFalloff) + entryTorchProx * 0.56 + entryArrisBand * (0.10 + entryTorchProx * 0.14)
                         : 1.0 + entryInnerBevelTorch * 0.22;
                       const shade = vz < -70.15
                         ? 1.0
