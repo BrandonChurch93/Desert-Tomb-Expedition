@@ -654,20 +654,71 @@ float pillarsWallSootPlume(vec3 wp) {
 
   const darkOilBed = new THREE.MeshStandardMaterial({
     name: 'pillars_dark_oil_bed',
-    color: 0x24160b,
-    emissive: 0xe68422,
-    emissiveIntensity: 0.72,
-    roughness: 0.16,
-    metalness: 0.22,
+    color: 0x0e0906,
+    emissive: 0xc85210,
+    emissiveIntensity: 0.58,
+    roughness: 0.14,
+    metalness: 0.26,
     vertexColors: true,
   });
   darkOilBed.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      '#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance *= vColor.rgb;\n#endif',
-    );
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vOilWorldPos;',
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvOilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vOilWorldPos;
+float oilHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float oilNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(oilHash(i), oilHash(i + vec2(1.0, 0.0)), f.x),
+    mix(oilHash(i + vec2(0.0, 1.0)), oilHash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        {
+          vec2 op = vOilWorldPos.xz * vec2(4.2, 2.8);
+          float crust = oilNoise(op) * 0.65 + oilNoise(op * 2.3 + vec2(7.1, 3.9)) * 0.35;
+          roughnessFactor = mix(0.10, 0.48, smoothstep(0.46, 0.78, crust));
+        }`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        {
+          vec2 op = vOilWorldPos.xz * vec2(4.2, 2.8);
+          float ripple = oilNoise(op) * 0.62 + oilNoise(op * 2.4 + vec2(11.3, 5.7)) * 0.38;
+          // Concentrate molten ember glow in narrow center veins under active flame surges; keep outer oil pitch-dark
+          float centerBand = 1.0 - smoothstep(0.04, 0.24, abs(abs(vOilWorldPos.x) - 2.50));
+          float heatFactor = 1.0;
+          #ifdef USE_COLOR
+          heatFactor = pow(clamp(vColor.r, 0.0, 1.0), 2.1);
+          #endif
+          float emberVein = smoothstep(0.32, 0.76, ripple) * centerBand;
+          float glow = (0.06 + 0.82 * emberVein) * heatFactor;
+          vec3 emberTint = mix(vec3(0.72, 0.22, 0.05), vec3(1.18, 0.62, 0.18), emberVein * heatFactor);
+          totalEmissiveRadiance *= glow * emberTint;
+        }`,
+      );
   };
-  darkOilBed.customProgramCacheKey = () => 'pillars-dark-oil-bed-v1';
+  darkOilBed.customProgramCacheKey = () => 'pillars-dark-oil-bed-v2';
 
   // Single RGBA feathered wind-blown sand drift texture (256x256: warm rippled sand RGB + dense multi-scale desert grit/pebbles + wind-feathered alpha)
   const sandTexSize = 256;
