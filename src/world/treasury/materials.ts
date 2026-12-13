@@ -162,7 +162,7 @@ export function createTreasuryMaterials(
 
   const tornChestCloth = new THREE.MeshStandardMaterial({
     name: 'treasury_torn_chest_cloth',
-    color: 0x8c9aa4,
+    color: 0xd8cebc,
     map: atlas.chestCloth.map,
     roughnessMap: isRough ? null : atlas.chestCloth.roughnessMap,
     bumpMap: isRough ? null : atlas.chestCloth.bumpMap,
