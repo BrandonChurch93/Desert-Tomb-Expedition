@@ -429,14 +429,13 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v9';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v8';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vTcLocalPos;
-varying float vTcLocalNormY;
 varying float vTcLowerBounce;
 varying float vTcCapBounce;
 varying float vTcUpDust;`,
@@ -445,7 +444,6 @@ varying float vTcUpDust;`,
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vTcLocalPos = transformed;
-vTcLocalNormY = objectNormal.y;
 {
   vec3 tcWn = normalize(mat3(modelMatrix) * objectNormal);
   float tcLowerShaft = 1.0 - smoothstep(0.15, 2.15, transformed.y);
@@ -462,7 +460,6 @@ vTcLocalNormY = objectNormal.y;
         '#include <common>',
         `#include <common>
 varying vec3 vTcLocalPos;
-varying float vTcLocalNormY;
 varying float vTcLowerBounce;
 varying float vTcCapBounce;
 varying float vTcUpDust;`,
@@ -509,12 +506,7 @@ vec3 tcAbacusColor = mix(tcCrimson, tcGold, smoothstep(0.35, 0.78, tcPetal));
 vec3 tcCollarColor = mix(tcGold, mix(tcCrimson, tcTurq, step(0.5, fract(tcY * 6.0))), step(0.45, fract(tcY * 11.0)));
 vec3 tcBaseColor = mix(tcTurq, tcGold, smoothstep(0.4, 0.7, tcPetal));
 diffuseColor.rgb = mix(diffuseColor.rgb, tcWarmSand, 0.88);
-// Keep radial lapis-and-gold lotus petals on the outer flared bell wall; ground the flat horizontal seat face under the abacus into dark recessed sandstone mortar shadow
-float tcBellSide = 1.0 - smoothstep(0.55, 0.85, abs(vTcLocalNormY));
-float tcBellCap = tcBandBell * (1.0 - tcBellSide);
-float tcSeatGrain = 0.82 + 0.24 * sin(vTcLocalPos.x * 24.0 + vTcLocalPos.z * 21.0);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * tcBellSide * 0.88);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.18, 0.11, 0.05) * tcSeatGrain, tcBellCap * 0.88);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * 0.88);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcAbacusColor, tcBandAbacus * 0.78);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.78);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);
