@@ -1982,17 +1982,31 @@ function createRampDepthHaze(): {
       const lintelShadow = Math.pow(Math.max(0, (v - 0.76) / 0.24), 1.45) * 0.38;
       // Faint recessed threshold floor-sill step shadow separating the ramp end from the deeper chamber floor
       const sillBand = Math.exp(-Math.pow((v - 0.09) / 0.048, 2)) * (1.0 - Math.abs(dx) * 0.22) * 0.24;
-      // Soft mottled warm floating dust clouds suspended across the threshold and upper-mid doorway
+      // Soft mottled warm floating dust clouds + subtle horizontal dust-veil stratification across the doorway throat
       const dustCloud =
         (0.58 + 0.42 * Math.sin(u * 9.4 + v * 5.8 + 0.6) * Math.cos(u * 5.2 - v * 8.2)) *
         Math.exp(-Math.pow((v - 0.42) / 0.36, 2)) *
         (1.0 - Math.abs(dx) * 0.24);
+      const strataDust =
+        (0.52 + 0.48 * Math.sin(v * 26.0 + Math.sin(u * 6.5) * 0.9)) *
+        Math.exp(-Math.pow((v - 0.28) / 0.22, 2)) *
+        (1.0 - Math.abs(dx) * 0.28) *
+        0.16;
+      // Warm golden-amber torchlight bounce clinging to the lower doorway threshold sill
+      const sillWarmGlow =
+        Math.exp(-Math.pow((v - 0.06) / 0.095, 2)) *
+        (0.75 + 0.25 * Math.cos(dx * Math.PI * 0.85)) *
+        0.22;
       // Dim lower-room flanking column & inner-wall silhouettes receding into the central aisle
-      const colL = Math.exp(-Math.pow((u - 0.28) / 0.058, 2));
-      const colR = Math.exp(-Math.pow((u - 0.72) / 0.058, 2));
+      const colL = Math.exp(-Math.pow((u - 0.28) / 0.052, 2));
+      const colR = Math.exp(-Math.pow((u - 0.72) / 0.052, 2));
+      const colRim =
+        (Math.exp(-Math.pow((u - 0.335) / 0.022, 2)) + Math.exp(-Math.pow((u - 0.665) / 0.022, 2))) *
+        Math.exp(-Math.pow((v - 0.38) / 0.32, 2)) *
+        0.14;
       const innerHallL = Math.exp(-Math.pow((u - 0.14) / 0.095, 2)) * 0.48;
       const innerHallR = Math.exp(-Math.pow((u - 0.86) / 0.095, 2)) * 0.48;
-      const colShadow = (colL + colR + innerHallL + innerHallR) * (1.0 - floorMist * 0.58) * 0.36;
+      const colShadow = (colL + colR + innerHallL + innerHallR) * (1.0 - floorMist * 0.56) * 0.38;
       // Subtle deeper central aisle recession behind the threshold mist
       const aisleRecess =
         Math.exp(-Math.pow(dx / 0.36, 2)) *
@@ -2006,6 +2020,9 @@ function createRampDepthHaze(): {
           1,
           floorMist * 0.64 +
             dustCloud * 0.24 +
+            strataDust +
+            sillWarmGlow +
+            colRim +
             diag * 0.22 -
             colShadow * 0.34 -
             jambShadow * 0.36 -
@@ -2016,9 +2033,9 @@ function createRampDepthHaze(): {
       );
       // Warm dusty sandstone-taupe mist at floor level fading smoothly into deep velvety charcoal-umber shadow beneath the far lintel (S03)
       const upperHaze = Math.max(0, Math.min(1, (v - 0.36) / 0.42)) * (1.0 - Math.abs(dx) * 0.35);
-      const r = 18 + 108 * veilTone + 8 * upperHaze;
-      const g = 13 + 84 * veilTone + 6 * upperHaze;
-      const b = 10 + 58 * veilTone + 5 * upperHaze;
+      const r = 18 + 108 * veilTone + 8 * upperHaze + 22 * sillWarmGlow;
+      const g = 13 + 84 * veilTone + 6 * upperHaze + 14 * sillWarmGlow;
+      const b = 10 + 58 * veilTone + 5 * upperHaze + 5 * sillWarmGlow;
       // Rich atmospheric tomb-depth veil so the Hall of Pillars recedes smoothly into deep shadowed mystery without distracting bright streaks
       const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.30, 2)) * (1.0 - Math.abs(dx) * 0.48);
       const alpha =
