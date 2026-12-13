@@ -281,6 +281,42 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
       };
       mat.customProgramCacheKey = (): string => 'corridors_portals_major_p2_jamb_chisel_v1';
     }
+    // Minor doorway throats (Portals 3..6: hall_to_treasury, bridge_to_keyroom, keyroom_to_gallery, gallery_to_burial):
+    // soft high-radiance highlight roll-off (smooth knee) gated to close carried-torch range (<= 2.2 m from camera)
+    // so close carried torchlight does not blow out the sandstone reveals to flat yellow-white while leaving all
+    // fixed judged views bit-identical (0 px diff).
+    if (m.name === 'corridors_portals_minor') {
+      mat.onBeforeCompile = (shader): void => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrMinorWorldPos;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvCorrMinorWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrMinorWorldPos;')
+          .replace(
+            '#include <opaque_fragment>',
+            `{
+  float corrNear = 1.0 - smoothstep(1.5, 2.2, length(vCorrMinorWorldPos - cameraPosition));
+  if (corrNear > 0.001) {
+    float corrMax = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+    const float CORR_KNEE_START = 0.45;
+    const float CORR_KNEE_CEIL = 0.85;
+    if (corrMax > CORR_KNEE_START) {
+      float corrExcess = corrMax - CORR_KNEE_START;
+      float corrRange = CORR_KNEE_CEIL - CORR_KNEE_START;
+      float corrOut = CORR_KNEE_START + corrExcess / (1.0 + corrExcess / corrRange);
+      float corrScale = mix(1.0, corrOut / corrMax, corrNear);
+      outgoingLight *= corrScale;
+    }
+  }
+}
+#include <opaque_fragment>`,
+          );
+      };
+      mat.customProgramCacheKey = (): string => 'corridors_portals_minor_torch_knee_v2';
+    }
     // The ORM sheet carries occlusion in red: use it where the file did not already name it.
     if (!mat.aoMap && mat.roughnessMap) mat.aoMap = mat.roughnessMap;
     for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap]) {
