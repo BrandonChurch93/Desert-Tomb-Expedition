@@ -226,7 +226,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 92: replace reddish-copper cast on shoulders/face with sculpted antique yellow-gold and lift emerald-cloisonne scale clarity
   // quality3 trial 107: harmonize far-bay King 3 (left_7) satin antique gold & emerald-cloisonne scales with Bay 3 left_3 (T96)
   // quality3 trial 123: refine left_7 (Bay 7 King 3) satin antique yellow-gold metalTint & subtle shoulderRim so its sunburst-crowned shoulder separates cleanly from the Bay 7 mural
-  left_7: { exposure: 0.82, enamelSaturation: 1.52, enamelGain: 0.96, enamelRoughnessCap: 0.40, contrast: 1.22, blueLift: 0.5, saturation: 1.10, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45 },
+  // quality3 trial 136: add subtle warm burnished-gold beltChamfer (0.45) on left_7 (Bay 7 King 3) matching Bay 3 left_3 so its pectoral fold bridges cleanly into the emerald-gold lattice skirt
+  left_7: { exposure: 0.82, enamelSaturation: 1.52, enamelGain: 0.96, enamelRoughnessCap: 0.40, contrast: 1.22, blueLift: 0.5, saturation: 1.10, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45, beltChamfer: 0.45 },
   // quality3 trial 71: far-bay King 8 (right_7, unlit bay 7) inherited bay-3's heavy torch attenuation (exposure 0.33, contrast 1.55, enamelGain 0.44)
   // and crushed to a pitch-black void; calibrate its unlit-bay indirect reflection (zero emissive, zero new lights)
   // so beaded cap, face, handheld mirror, and starry indigo tunic read as dark burnished gold & nocturnal lapis in shadow.
