@@ -1080,16 +1080,31 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v18';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v19';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
+attribute float aMouthWing;
 varying vec3 vMrTint;
 varying float vMrSandDust;
 varying vec3 vMrEmisScale;
 varying vec3 vMrEmisAdd;`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+{
+  // Hide the s13b framing cliff monoliths once the camera is on the camp side of
+  // the canyon mouth (localZ > 12.5 in s13bPivot space, e.g., inside Dig Camp
+  // looking back out the canyon mouth), while keeping escape.s13b (localZ=0) and
+  // the canyon-exit walk pixel-identical.
+  float camLocalZ = (cameraPosition.x - 1.147) * 0.5908 + (cameraPosition.z - 23.638) * 0.8068;
+  if (aMouthWing > 0.5 && camLocalZ > 12.5) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }
+}`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -1547,8 +1562,16 @@ varying vec3 vMrEmisAdd;`,
       s13bCliffParts.push(cobble);
     }
   }
+  const mouthWingVertCount =
+    s13bCliffParts[0].attributes.position.count + s13bCliffParts[1].attributes.position.count;
   const s13bCliffsMerged = mergeIndexedGeometries(s13bCliffParts);
   for (const g of s13bCliffParts) g.dispose();
+  {
+    const totalVerts = s13bCliffsMerged.attributes.position.count;
+    const wingFlags = new Float32Array(totalVerts);
+    wingFlags.fill(1.0, 0, mouthWingVertCount);
+    s13bCliffsMerged.setAttribute('aMouthWing', new THREE.BufferAttribute(wingFlags, 1));
+  }
   applyRockGroundingVertexColors(s13bCliffsMerged);
   geometries.push(s13bCliffsMerged);
   const s13bCliffsMesh = new THREE.Mesh(s13bCliffsMerged, mouthRockMat);
@@ -1705,10 +1728,30 @@ varying vec3 vMrEmisAdd;`,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
+  campShadowMat.customProgramCacheKey = () => 'escape-camp-shadow-mouth-cull-v1';
+  campShadowMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute float aMouthWing;`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+{
+  float camLocalZ = (cameraPosition.x - 1.147) * 0.5908 + (cameraPosition.z - 23.638) * 0.8068;
+  if (aMouthWing > 0.5 && camLocalZ > 12.5) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }
+}`,
+      );
+  };
   materials.push(campShadowMat);
 
   const shadowParts: THREE.BufferGeometry[] = [];
   const shadowColorVecs: Array<[number, number, number]> = [];
+  const shadowMouthWingFlags: boolean[] = [];
   const pushDecal = (
     w: number,
     d: number,
@@ -1717,6 +1760,7 @@ varying vec3 vMrEmisAdd;`,
     z: number,
     rotY: number,
     rgb: [number, number, number],
+    isMouthWing = false,
   ): void => {
     const g = new THREE.PlaneGeometry(w, d);
     g.rotateX(-Math.PI / 2);
@@ -1724,6 +1768,7 @@ varying vec3 vMrEmisAdd;`,
     g.translate(x, y, z);
     shadowParts.push(g);
     shadowColorVecs.push(rgb);
+    shadowMouthWingFlags.push(isMouthWing);
   };
 
   const shadowInk: [number, number, number] = [0.024, 0.042, 0.086];
@@ -1748,8 +1793,8 @@ varying vec3 vMrEmisAdd;`,
   const leftFootZ = 23.638 - 5.45 * sinYaw + 10.6 * cosYaw;
   const rightFootX = 1.147 - 5.45 * cosYaw + 10.6 * sinYaw;
   const rightFootZ = 23.638 + 5.45 * sinYaw + 10.6 * cosYaw;
-  pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk);
-  pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk);
+  pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk, true);
+  pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk, true);
   // Contact-shadow aprons under the 4 right canyon-mouth threshold talus boulders
   // so they seat solidly into the moonlit rippled exit sand in both the walking view and s13b (Trial 112)
   const rightTalusShadowSpecs: Array<[number, number, number, number, number]> = [
@@ -1776,19 +1821,23 @@ varying vec3 vMrEmisAdd;`,
 
   const campShadowMerged = mergeIndexedGeometries(shadowParts);
   const shadowVertColors = new Float32Array(campShadowMerged.attributes.position.count * 3);
+  const shadowWingAttr = new Float32Array(campShadowMerged.attributes.position.count);
   let svOff = 0;
   for (let p = 0; p < shadowParts.length; p++) {
     const count = shadowParts[p].attributes.position.count;
     const [r, g, b] = shadowColorVecs[p];
+    const wingVal = shadowMouthWingFlags[p] ? 1.0 : 0.0;
     for (let k = 0; k < count; k++) {
       shadowVertColors[(svOff + k) * 3] = r;
       shadowVertColors[(svOff + k) * 3 + 1] = g;
       shadowVertColors[(svOff + k) * 3 + 2] = b;
+      shadowWingAttr[svOff + k] = wingVal;
     }
     svOff += count;
     shadowParts[p].dispose();
   }
   campShadowMerged.setAttribute('color', new THREE.BufferAttribute(shadowVertColors, 3));
+  campShadowMerged.setAttribute('aMouthWing', new THREE.BufferAttribute(shadowWingAttr, 1));
   geometries.push(campShadowMerged);
   const campShadowMesh = new THREE.Mesh(campShadowMerged, campShadowMat);
   campShadowMesh.name = 'escape_night_camp_moon_shadow';
