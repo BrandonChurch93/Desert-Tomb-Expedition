@@ -402,25 +402,25 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
       const wisp = fbmTiled(seed, hCurtain ^ 0x6b19, u * 1.1, v * 0.45, 5);
       const filament = Math.pow(Math.max(0, streamNarrow * 0.50 + streamMicro * 0.50 - 0.21) / 0.79, 1.72);
 
-      // Refined fine falling limestone powder grains & subtle stone-chip specks near the upper lip
-      const grainRand = toUnit(hashInts(seed, hCurtain ^ 0x9f33, x, y));
-      const grainBand = envX * envY * (0.28 + 0.72 * filament + 0.34 * topPlume);
-      const isBrightGrain = grainRand > 0.964 && grainBand > 0.10;
-      const isDarkGrain = grainRand < 0.020 && grainBand > 0.13 && v < 0.54;
+      // Fine vertical motion-streaked limestone powder grains & subtle stone-chip specks inside pouring filaments
+      const grainRand = toUnit(hashInts(seed, hCurtain ^ 0x9f33, x, Math.floor(y * 0.5)));
+      const grainBand = envX * envY * (0.20 + 0.80 * filament + 0.34 * topPlume);
+      const isBrightGrain = grainRand > 0.976 && grainBand > 0.14 && filament > 0.18;
+      const isDarkGrain = grainRand < 0.016 && grainBand > 0.15 && v < 0.52;
 
-      const plumeAlpha = envX * topPlume * (0.16 + 0.28 * wisp);
-      const baseAlpha = envX * envY * (0.15 * wisp + 0.62 * filament) + plumeAlpha;
-      const alpha = Math.min(0.92, Math.max(0, baseAlpha + (isBrightGrain ? 0.34 : 0) + (isDarkGrain ? 0.32 : 0)));
+      const plumeAlpha = envX * topPlume * (0.18 + 0.30 * wisp);
+      const baseAlpha = envX * envY * (0.16 * wisp + 0.68 * filament) + plumeAlpha;
+      const alpha = Math.min(0.90, Math.max(0, baseAlpha + (isBrightGrain ? 0.16 : 0) + (isDarkGrain ? 0.22 : 0)));
 
       const idx = (y * size + x) * 4;
       if (isDarkGrain) {
-        curtainBytes[idx] = 72;
-        curtainBytes[idx + 1] = 64;
-        curtainBytes[idx + 2] = 54;
+        curtainBytes[idx] = 86;
+        curtainBytes[idx + 1] = 76;
+        curtainBytes[idx + 2] = 64;
       } else if (isBrightGrain) {
-        curtainBytes[idx] = 252;
-        curtainBytes[idx + 1] = 240;
-        curtainBytes[idx + 2] = 214;
+        curtainBytes[idx] = 244;
+        curtainBytes[idx + 1] = 230;
+        curtainBytes[idx + 2] = 200;
       } else {
         curtainBytes[idx] = clampByte(242 + (wisp - 0.5) * 18);
         curtainBytes[idx + 1] = clampByte(228 + (wisp - 0.5) * 18);
