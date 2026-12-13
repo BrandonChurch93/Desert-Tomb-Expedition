@@ -1050,7 +1050,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v14';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v15';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1115,11 +1115,11 @@ varying vec3 vMrEmisAdd;`,
 
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
   vec3 chippedCatch = vec3(0.095, 0.13, 0.20) * (mrDot * mrDot) * lowRockMask;
-  // Subtle moonlit upper-shoulder catchlight on foreground canyon-mouth boulders (especially
-  // lower-right talus boulders whose facets face away from primary +Z bounce) so they read as
-  // weathered sandstone rather than flat dark silhouettes against the rippled sand
-  float lowBoulderRim = smoothstep(0.18, 0.84, wn.y) * smoothstep(-1.16, -0.72, wp.y) * (0.42 + 0.58 * edgeFresnel) * lowRockMask;
-  vec3 lowBoulderMoonCatch = vec3(0.11, 0.145, 0.21) * lowBoulderRim;
+  // Subtle moonlit upper-shoulder catchlight on foreground canyon-mouth boulders & path cobbles
+  // (including low sand-path stones at y ≈ -1.16..-0.96) so they read as weathered desert sandstone
+  // rather than flat dark silhouettes against the rippled moonlit sand
+  float lowBoulderRim = smoothstep(0.14, 0.78, wn.y) * smoothstep(-1.21, -0.96, wp.y) * (0.48 + 0.52 * edgeFresnel) * lowRockMask;
+  vec3 lowBoulderMoonCatch = vec3(0.115, 0.148, 0.215) * lowBoulderRim;
 
   vec3 toLamp = vec3(13.8, 0.55, 51.0) - wp;
   float lampDist = length(toLamp);
