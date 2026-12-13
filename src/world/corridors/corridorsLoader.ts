@@ -110,6 +110,34 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
   });
   for (const m of meshes) {
     m.geometry.applyMatrix4(m.matrixWorld);
+    // Portal id 3 (hall_to_treasury, x in [5.0, 5.6], south (+Z) passage reveal z ~ -39.194):
+    // 1. Snap vertical reveal vertices (z in [-39.21, -39.18], y in [-3.45, -1.55], |ny| <= 0.5)
+    //    to a single flush plane (z = -39.194) with exact half-metre course joints so there is no step ledge.
+    // 2. Tuck internal horizontal course-cap vertices (|ny| > 0.5) 5 mm behind the flush face toward the wall
+    //    (z = -39.189) so upward-facing cap edges at y = -2.0/-2.5/-3.0 do not bleed bright hairline seams.
+    // Strictly gated to portal id 3 south reveal bounds; all other portals are untouched.
+    if (m.name === 'corridors_portals_minor') {
+      const pos = m.geometry.getAttribute('position');
+      const norm = m.geometry.getAttribute('normal');
+      if (pos) {
+        let changed = false;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          if (vx >= 4.98 && vx <= 5.62 && vy >= -3.45 && vy <= -1.55 && vz >= -39.21 && vz <= -39.18) {
+            const isCap = norm ? Math.abs(norm.getY(i)) > 0.5 : false;
+            pos.setZ(i, isCap ? -39.189 : -39.194);
+            const yHalf = Math.round(vy * 2) * 0.5;
+            if (!isCap && Math.abs(vy - yHalf) < 0.005) {
+              pos.setY(i, yHalf);
+            }
+            changed = true;
+          }
+        }
+        if (changed) pos.needsUpdate = true;
+      }
+    }
     m.position.set(0, 0, 0);
     m.quaternion.identity();
     m.scale.set(1, 1, 1);
