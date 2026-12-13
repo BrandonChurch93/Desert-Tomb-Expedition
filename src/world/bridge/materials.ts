@@ -291,14 +291,24 @@ export function createBridgeMaterials(
             // Subtle warm ember-ash rim halo on the scattered ash surrounding the darkened tripod feet
             float warmAshRim = farBrazierAsh * (1.0 - farBrazierFootSoot * 0.90);
             totalEmissiveRadiance += vec3(0.065, 0.028, 0.008) * warmAshRim * topFace * farSlabGrain;
+            // Crisp firelit sandstone highlight along the front stepped plinth edge right under the flanking braziers (Re-Judge 201 Gap 2)
+            float plinthFrontLip = smoothstep(-63.70, -63.48, vBrinkWorldPos.z);
+            float underBrazierFlank = smoothstep(0.75, 1.45, abs(vBrinkWorldPos.x)) * (1.0 - smoothstep(2.58, 2.86, abs(vBrinkWorldPos.x)));
+            float lipChip = 0.76 + 0.24 * sin(vBrinkWorldPos.x * 17.3 - vBrinkWorldPos.z * 13.9);
+            float plinthEdgeHighlight = plinthFrontLip * underBrazierFlank * lipChip * (1.0 - farBrazierFootSoot * 0.80);
+            totalEmissiveRadiance += (diffuseColor.rgb * 0.55 + vec3(0.14, 0.095, 0.042)) * vec3(0.42, 0.245, 0.078) * topFace * plinthEdgeHighlight;
           }
           float frontFace = smoothstep(0.28, 0.78, vBrinkWorldNormal.z);
           if (frontFace > 0.001) {
             float upperArris = smoothstep(-3.61, -3.485, vBrinkWorldPos.y);
-            float underBrazier = 0.50 + 0.36 * smoothstep(0.55, 1.45, abs(vBrinkWorldPos.x));
-            float chipMod = 0.78 + 0.22 * sin(vBrinkWorldPos.x * 13.7 + vBrinkWorldPos.y * 21.3);
-            vec3 lipBounce = mix(vec3(0.048, 0.028, 0.012), vec3(0.115, 0.072, 0.032), upperArris);
-            totalEmissiveRadiance += (diffuseColor.rgb * 0.75 + vec3(0.09, 0.068, 0.036)) * lipBounce * frontFace * underBrazier * chipMod * ashDamp;
+            float crispPlinthArris = smoothstep(-3.555, -3.482, vBrinkWorldPos.y);
+            float underBrazier = 0.52 + 0.48 * smoothstep(0.65, 1.50, abs(vBrinkWorldPos.x));
+            float chipMod = 0.76 + 0.24 * sin(vBrinkWorldPos.x * 13.7 + vBrinkWorldPos.y * 21.3);
+            // Keep soot damping softer on the vertical chasm-facing arris so the stepped sandstone edge reads crisply against the dark chasm drop-off
+            float frontAshDamp = (1.0 - farBrazierAsh * 0.36) * (1.0 - farBrazierFootSoot * 0.75);
+            vec3 lipBounce = mix(vec3(0.032, 0.018, 0.008), vec3(0.165, 0.102, 0.042), upperArris);
+            lipBounce += vec3(0.24, 0.148, 0.056) * crispPlinthArris * smoothstep(0.75, 1.48, abs(vBrinkWorldPos.x));
+            totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.11, 0.078, 0.038)) * lipBounce * frontFace * underBrazier * chipMod * frontAshDamp;
             float frontAshRim = farBrazierAsh * (1.0 - farBrazierFootSoot * 0.85) * upperArris;
             totalEmissiveRadiance += vec3(0.042, 0.018, 0.005) * frontAshRim * frontFace * chipMod;
           }
@@ -324,7 +334,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v12_cool_dusty_entry_lip';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v13_crisp_brazier_plinth_arris';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
