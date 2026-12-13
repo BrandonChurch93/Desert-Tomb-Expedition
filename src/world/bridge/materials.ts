@@ -368,27 +368,27 @@ float bDeckNoise(vec2 p) {
     float bTopMask = smoothstep(0.55, 0.92, bDeckN.y);
     float bSideFace = smoothstep(0.45, 0.88, abs(bDeckN.x));
     float bEndFace = smoothstep(0.45, 0.88, abs(bDeckN.z));
-    float bSlabWarp = 0.026 * (bDeckNoise(vBridgeDeckWorldPos.xz * 5.8 + vec2(1.7, 3.1)) - 0.5);
+    float bSlabWarp = 0.036 * (bDeckNoise(vBridgeDeckWorldPos.xz * 5.8 + vec2(1.7, 3.1)) - 0.5);
     float bSlabCoord = (vBridgeDeckWorldPos.z + 63.50) / 1.50 + bSlabWarp;
     float bSlabId = floor(bSlabCoord);
     float bSlabFrac = fract(bSlabCoord);
     float bSlabHash = bDeckHash(vec2(bSlabId, 3.7));
     float bSlabTint = 0.86 + 0.26 * bSlabHash;
-    vec3 bSlabHue = mix(vec3(0.90, 0.94, 1.05), vec3(1.06, 1.00, 0.91), bDeckHash(vec2(bSlabId + 7.1, 1.9)));
+    vec3 bSlabHue = mix(vec3(0.88, 0.93, 1.06), vec3(1.05, 0.99, 0.90), bDeckHash(vec2(bSlabId + 7.1, 1.9)));
     // Dusty cool pale-limestone near foreground transitioning smoothly to warm firelit travertine approaching the far braziers (SR3 06)
-    float bNearCool = smoothstep(-62.0, -56.2, vBridgeDeckWorldPos.z);
-    vec3 bSpanGrad = mix(vec3(1.04, 0.99, 0.91), vec3(0.83, 0.88, 1.05), bNearCool * 0.88);
+    float bNearCool = smoothstep(-62.5, -56.4, vBridgeDeckWorldPos.z);
+    vec3 bSpanGrad = mix(vec3(1.04, 0.98, 0.90), vec3(0.79, 0.86, 1.06), bNearCool * 0.92);
     // Crisp tight carved stone slab seams (~3.5 cm) instead of heavy wide horizontal dark bars (SR3 06)
-    bDeckJointAO = clamp((1.0 - smoothstep(0.0, 0.022, bSlabFrac)) + smoothstep(0.978, 1.0, bSlabFrac), 0.0, 1.0);
+    bDeckJointAO = clamp((1.0 - smoothstep(0.0, 0.020, bSlabFrac)) + smoothstep(0.980, 1.0, bSlabFrac), 0.0, 1.0);
     // Crisp chipped stone bevel highlight right behind each transverse joint seam
-    float bJointBevel = smoothstep(0.020, 0.044, bSlabFrac) * (1.0 - smoothstep(0.044, 0.095, bSlabFrac)) * bTopMask;
+    float bJointBevel = smoothstep(0.018, 0.042, bSlabFrac) * (1.0 - smoothstep(0.042, 0.095, bSlabFrac)) * bTopMask;
     // Ancient weathered limestone pockmarks & crisp diagonal pendulum-scrape gouge scars across the top bridge paving (SR3 06)
     float bGougeWave = abs(sin((vBridgeDeckWorldPos.x * 4.8 + vBridgeDeckWorldPos.z * 2.0) * 3.2 + bDeckNoise(vBridgeDeckWorldPos.xz * 3.8) * 1.4));
-    float bGougeMask = (1.0 - smoothstep(0.0, 0.075, bGougeWave)) * smoothstep(0.44, 0.78, bDeckNoise(vBridgeDeckWorldPos.xz * 1.7 + vec2(2.3, 5.1))) * bTopMask * (1.0 - smoothstep(0.44, 0.72, bDeckAbsX));
-    float bGougeRim = smoothstep(0.065, 0.115, bGougeWave) * (1.0 - smoothstep(0.115, 0.175, bGougeWave)) * smoothstep(0.48, 0.80, bDeckNoise(vBridgeDeckWorldPos.xz * 1.7 + vec2(2.3, 5.1))) * bTopMask * (1.0 - smoothstep(0.44, 0.72, bDeckAbsX));
-    float bPitNoise = smoothstep(0.68, 0.92, bDeckNoise(vBridgeDeckWorldPos.xz * 15.0 + vec2(9.2, 1.4))) * bTopMask;
-    diffuseColor.rgb *= bSlabTint * bSlabHue * bSpanGrad * (1.0 - bDeckJointAO * 0.54) * (1.0 - bGougeMask * 0.56) * (1.0 - bPitNoise * 0.36);
-    diffuseColor.rgb *= (1.0 + bJointBevel * 0.18 + bGougeRim * 0.14) * (1.0 - bSideFace * 0.34) * (1.0 - bEndFace * 0.48);
+    float bGougeMask = (1.0 - smoothstep(0.0, 0.082, bGougeWave)) * smoothstep(0.40, 0.76, bDeckNoise(vBridgeDeckWorldPos.xz * 1.7 + vec2(2.3, 5.1))) * bTopMask * (1.0 - smoothstep(0.44, 0.72, bDeckAbsX));
+    float bGougeRim = smoothstep(0.070, 0.122, bGougeWave) * (1.0 - smoothstep(0.122, 0.185, bGougeWave)) * smoothstep(0.44, 0.78, bDeckNoise(vBridgeDeckWorldPos.xz * 1.7 + vec2(2.3, 5.1))) * bTopMask * (1.0 - smoothstep(0.44, 0.72, bDeckAbsX));
+    float bPitNoise = smoothstep(0.64, 0.90, bDeckNoise(vBridgeDeckWorldPos.xz * 15.0 + vec2(9.2, 1.4))) * bTopMask;
+    diffuseColor.rgb *= bSlabTint * bSlabHue * bSpanGrad * (1.0 - bDeckJointAO * 0.42) * (1.0 - bGougeMask * 0.68) * (1.0 - bPitNoise * 0.44);
+    diffuseColor.rgb *= (1.0 + bJointBevel * 0.18 + bGougeRim * 0.22) * (1.0 - bSideFace * 0.34) * (1.0 - bEndFace * 0.48);
   }
   // Broad dusty foot-polished wear across the walking surface (natural travertine sheen without a narrow center stripe)
   float bDeckCenterMask = 1.0 - smoothstep(0.16, 0.58, bDeckAbsX);
@@ -457,7 +457,7 @@ float bDeckNoise(vec2 p) {
   }`,
       );
   };
-  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v9_crisp_travertine_slabs';
+  bridgeDeck.customProgramCacheKey = () => 'bridge_deck_chipped_v10_cool_scarred_limestone';
 
   const farWallStone = new THREE.MeshStandardMaterial({
     name: 'bridge_far_wall_stone',
