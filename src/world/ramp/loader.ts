@@ -311,6 +311,18 @@ function createRampDayShafts(): {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
+  const applyFarPillarsFade = (mat: THREE.MeshBasicMaterial, key: string) => {
+    mat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        float rampFarFade = smoothstep( -38.0, -30.0, cameraPosition.z );
+        gl_FragColor.rgb *= rampFarFade;
+        gl_FragColor.a *= rampFarFade;`,
+      );
+    };
+    mat.customProgramCacheKey = () => key;
+  };
   const material = new THREE.MeshBasicMaterial({
     map: texture,
     color: RAMP_DAY_SHAFT.color,
@@ -321,6 +333,7 @@ function createRampDayShafts(): {
     side: THREE.DoubleSide,
     fog: false,
   });
+  applyFarPillarsFade(material, 'ramp.shaft.farfade.v1');
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'ramp_day_shafts_baked';
   mesh.renderOrder = 5;
@@ -466,6 +479,7 @@ function createRampDayShafts(): {
       polygonOffsetUnits: -1,
       fog: false,
     });
+    applyFarPillarsFade(hlMat, 'ramp.sunhl.farfade.v1');
     const hlMesh = new THREE.Mesh(mergedSunHighlights, hlMat);
     hlMesh.name = 'ramp_sun_highlights';
     hlMesh.renderOrder = 3;
