@@ -257,11 +257,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.34;
           const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.20) * 0.28;
           const verdMask = (1 - toothTip * 0.92) * (1 - axleGrease * 0.88) * (0.28 + 0.72 * patinaWave) * (0.34 + 0.48 * (1 - toothBand) + 0.18 * rimBand);
-          const bronzeLift = Math.min(2.35, (toothTip * 1.65 + toothBand * 0.78 + rimBand * 0.48 + hubRing * 1.25 + topBand * 0.38) * (0.42 + 0.58 * rimFacing));
-          const baseShade = (0.56 + 0.74 * rimFacing + 0.24 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.76);
-          colors[i * 3] = baseShade * (1.10 - verdMask * 0.34) + bronzeLift * 1.32;
-          colors[i * 3 + 1] = baseShade * (0.88 + verdMask * 0.20) + bronzeLift * 0.86;
-          colors[i * 3 + 2] = baseShade * (0.48 + verdMask * 0.34) + bronzeLift * 0.32;
+          const bronzeLift = Math.min(2.35, (toothTip * 1.72 + toothBand * 0.82 + rimBand * 0.52 + hubRing * 1.28 + topBand * 0.36) * (0.42 + 0.58 * rimFacing));
+          const baseShade = (0.52 + 0.72 * rimFacing + 0.22 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.76);
+          colors[i * 3] = baseShade * (1.16 - verdMask * 0.28) + bronzeLift * 1.48;
+          colors[i * 3 + 1] = baseShade * (0.82 + verdMask * 0.08) + bronzeLift * 0.80;
+          colors[i * 3 + 2] = baseShade * (0.54 + verdMask * 0.48) + bronzeLift * 0.36;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -270,10 +270,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.0, 0.98, 0.94);
+        cloned.color.setRGB(1.0, 0.96, 0.92);
         cloned.roughness = 0.36;
-        cloned.metalness = 0.42;
-        cloned.envMapIntensity = 2.45;
+        cloned.metalness = 0.50;
+        cloned.envMapIntensity = 2.15;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
