@@ -437,15 +437,15 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         touched = true;
       } else if (y < -3.47) {
         // Hall sandstone floor pavers (y in [-3.485, -3.476], cleanly below column plinths):
-        // cool the overly orange-amber cast toward S04's weathered dusty sandy limestone and bake
-        // tight contact shading along the oil-trough plinth edges (|x| ~ 2.15..2.95)
+        // cool the warm amber cast toward S04's weathered dusty pale-sand limestone and bake
+        // crisp contact shading along the oil-trough plinth edges (|x| ~ 1.75..2.35)
         const ax = Math.abs(x);
-        const troughEdge = Math.max(0, Math.min(1, (ax - 1.72) / 0.56));
-        const contactShade = 1.0 - 0.24 * troughEdge * troughEdge;
-        // Subtle sunlit warm lift near the foreground right oculus spill pool (x ~ 1.1, z ~ -32)
-        const dxPool = (x - 1.15) / 1.15;
-        const dzPool = (z + 32.0) / 1.45;
-        const sunSpill = 0.14 * Math.exp(-(dxPool * dxPool + dzPool * dzPool));
+        const troughEdge = Math.max(0, Math.min(1, (ax - 1.66) / 0.58));
+        const contactShade = 1.0 - 0.34 * troughEdge * troughEdge;
+        // Pale sunlit dust pool near the foreground right mirror stand where skylight hits the aisle (x ~ 1.15, z ~ -32)
+        const dxPool = (x - 1.15) / 1.18;
+        const dzPool = (z + 32.0) / 1.50;
+        const sunSpill = 0.22 * Math.exp(-(dxPool * dxPool + dzPool * dzPool));
         // Soft circular warm reflection halo on the central limestone aisle in front of the double doors
         // beneath the sunbeam's final bounce onto the glowing solar seal (x ~ 0, z ~ -50.45)
         const dxSeal = x / 1.62;
@@ -453,9 +453,9 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         const sealPool = Math.exp(-(dxSeal * dxSeal + dzSeal * dzSeal));
         const sealCore = sealPool * sealPool;
         const floorShade = contactShade + sunSpill;
-        colors[i * 3] = floorShade * 0.74 + sealPool * 2.15 + sealCore * 1.15;
+        colors[i * 3] = floorShade * 0.68 + sealPool * 2.15 + sealCore * 1.15;
         colors[i * 3 + 1] = floorShade * 0.86 + sealPool * 1.78 + sealCore * 0.90;
-        colors[i * 3 + 2] = floorShade * 1.08 + sealPool * 0.88 + sealCore * 0.36;
+        colors[i * 3 + 2] = floorShade * 1.18 + sealPool * 0.88 + sealCore * 0.36;
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > -0.45 && y <= 2.35) {
         // Middle hammered-gold column shafts: shift warm amber-copper tint toward luminous antique hammered-gold
