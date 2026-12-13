@@ -314,13 +314,19 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       const s = spec.flameScale;
       const bowlTall = spec.kind === 'fireBowl' ? 1.32 : 1.0;
       const bowlLift = spec.kind === 'fireBowl' ? 0.08 : 0.0;
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.05 * s + bowlLift, spec.firePoint[2]);
-      tmpScale.set((1.0 + n2 * 0.08) * s, flicker * s * bowlTall, (1.0 - n2 * 0.06) * s);
+      // Seat the oil-gutter flame cleanly inside the open trough (x in [-2.75, -2.58])
+      // rather than on top of the front stone lip wall (x in [-2.58, -2.54]).
+      const isGutter = spec.kind === 'oilGutter';
+      const flameX = spec.firePoint[0] + (isGutter ? -0.105 : 0);
+      const flameYBase = spec.firePoint[1] + (isGutter ? 0.03 : 0);
+      const gutterXScale = isGutter ? 0.78 : 1.0;
+      tmpPos.set(flameX, flameYBase + 0.05 * s + bowlLift, spec.firePoint[2]);
+      tmpScale.set((1.0 + n2 * 0.08) * s * gutterXScale, flicker * s * bowlTall, (1.0 - n2 * 0.06) * s);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameCores.setMatrixAt(i, dummyMat);
 
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.12 * s + bowlLift * 1.35, spec.firePoint[2]);
-      tmpScale.set((1.0 + n1 * 0.12) * s, (1.0 + n1 * 0.2) * s * bowlTall, (1.0 + n2 * 0.1) * s);
+      tmpPos.set(flameX, flameYBase + 0.12 * s + bowlLift * 1.35, spec.firePoint[2]);
+      tmpScale.set((1.0 + n1 * 0.12) * s * gutterXScale, (1.0 + n1 * 0.2) * s * bowlTall, (1.0 + n2 * 0.1) * s);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
       geom.flameOuters.setMatrixAt(i, dummyMat);
     }
