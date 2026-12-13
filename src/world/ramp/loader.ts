@@ -3352,12 +3352,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -cL2 * cL2 ) * min( 1.25, uRampB.x * 0.62 );
                 // Warm ochre floor-sunlight bounce on the ceiling coffers above the sunlit trigger-stone patch (S03)
                 float cSun = exp( -pow( ( vRampCeilXZ.y + 8.6 ) * 0.19, 2.0 ) ) * ( 0.55 + 0.45 * smoothstep( -1.6, 1.8, vRampCeilXZ.x ) );
+                // Soft warm desert-sand & sky bounce across the entrance ceiling coffers right inside the outer tomb exit (z = 0..-6.0)
+                float cExitProx = 1.0 - smoothstep( 0.0, 6.2, -vRampCeilXZ.y );
+                float cExitCenter = 0.62 + 0.38 * ( 1.0 - smoothstep( 0.85, 2.25, abs( vRampCeilXZ.x ) ) );
+                float cExitBounce = cExitProx * cExitProx * cExitCenter * min( 1.25, uRampA.x );
                 lightMapIrradiance += ( vec3( 0.36, 0.165, 0.048 ) * ( ( 0.35 + 0.65 * cSide ) * cTorchBounce )
-                                      + vec3( 0.32, 0.19, 0.085 ) * ( cSun * uRampA.x * 0.56 ) ) * lightMapIntensity;
+                                      + vec3( 0.32, 0.19, 0.085 ) * ( cSun * uRampA.x * 0.56 )
+                                      + vec3( 0.72, 0.50, 0.25 ) * cExitBounce ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v5';
+        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v6';
       }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
