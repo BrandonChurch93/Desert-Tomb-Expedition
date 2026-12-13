@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
   "triangles": 87032,
-  "bytes": 40758931,
+  "bytes": 40785949,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -280,14 +280,14 @@
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
       "kind": "map albedo",
-      "bytes": 504149,
-      "sha256": "b3e6ec0545d43c63b08adc87e81ab929d1e372f299191c3af2b858748c6893a4"
+      "bytes": 514741,
+      "sha256": "c9cfc6f4a84de41064fbd5930fad5992eaf0de58c9efc7293d4ac888534ef27c"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
       "kind": "map normal",
-      "bytes": 814396,
-      "sha256": "3a1ed5d40038db660b380fac017dc1cc76d19b67aba0d07d86d5511c7ee60cb8"
+      "bytes": 830822,
+      "sha256": "856af0a4d36837a3866ae4ffea49de6497e985ca3f09ee55898a8e097b38900c"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_orm.png",

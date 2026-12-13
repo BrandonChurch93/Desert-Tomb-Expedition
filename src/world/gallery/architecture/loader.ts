@@ -355,7 +355,7 @@ float sandEdgeFbm(vec2 p) {
 function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r5`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r6`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -363,22 +363,13 @@ function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
         '#include <common>',
         `#include <common>
 varying vec3 vArchPos;
-flat varying vec3 vArchNormal;
-flat varying vec3 vArchAxisX;
-flat varying vec3 vArchAxisY;`,
+flat varying vec3 vArchNormal;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vArchPos = position;
-vArchNormal = normal;
-#ifdef USE_INSTANCING
-vArchAxisX = normalize(normalMatrix * (mat3(instanceMatrix) * vec3(1.0, 0.0, 0.0)));
-vArchAxisY = normalize(normalMatrix * (mat3(instanceMatrix) * vec3(0.0, 1.0, 0.0)));
-#else
-vArchAxisX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));
-vArchAxisY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));
-#endif`,
+vArchNormal = normal;`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -386,8 +377,6 @@ vArchAxisY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));
         `#include <common>
 varying vec3 vArchPos;
 flat varying vec3 vArchNormal;
-flat varying vec3 vArchAxisX;
-flat varying vec3 vArchAxisY;
 float archBand(float a, float b, float x) {
   return smoothstep(a - 0.004, a + 0.004, x) - smoothstep(b - 0.004, b + 0.004, x);
 }
@@ -488,8 +477,8 @@ float archStone = 0.0;
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-if (archStone > 0.5) {
-  normal = normalize(normal - archSlope.x * vArchAxisX - archSlope.y * vArchAxisY);
+if (archStone > 0.5 && (archSlope.x != 0.0 || archSlope.y != 0.0)) {
+  normal = normalize(normal + archSlope.x * viewMatrix[0].xyz - archSlope.y * viewMatrix[1].xyz);
 }`,
       );
   };
