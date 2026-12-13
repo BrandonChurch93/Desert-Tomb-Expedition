@@ -902,32 +902,12 @@ function buildCliffAndCanyonWalls(
         cragAmp: 0.34,
         seedPhase: side === -1 ? pLeft : pRight,
         shadeFn: (_x, y, z, crag) => {
-          // Outer court side cliffs: deep pylon-cleft & sand-foot contact AO, directional upper-left
-          // sun-grazed strata ledges (right cliff sun-facing, left cliff shaded with warm sand bounce)
-          const mouthShadow = Math.max(0.24, 0.88 - Math.max(0, (z - 1.0) / 6.0) * 0.58);
-          const pylonCleftAO = 1.0 - Math.max(0, Math.min(1, (1.55 - z) / 1.35)) * 0.52;
-          const footAO = 1.0 - Math.max(0, Math.min(1, (0.35 - y) / 1.35)) * 0.56;
-          const strataWave = Math.sin(y * 3.4 + z * 0.24 + side * 0.9);
-          const fineBed = Math.sin(y * 7.8 - z * 0.35) * 0.08;
-          const strataLedge = 0.78 + strataWave * 0.18 + fineBed + crag * 0.28;
-          // Right court cliff (side === 1, facing -X) catches direct upper-left raking sun;
-          // left court cliff (side === -1) sits deeper in canyon-rim shadow with warm court-sand bounce
-          const sunCatch =
-            side === 1
-              ? Math.max(0, Math.min(1, (y + 0.35) / 2.8)) * Math.max(0, 1.0 - Math.max(0, (z - 2.4) / 4.2)) * 0.34
-              : Math.max(0, Math.min(1, (y - 2.8) / 3.8)) * 0.24;
-          const sandBounce =
-            side === -1
-              ? Math.max(0, 1.0 - Math.abs(y - 0.55) / 1.35) * Math.max(0, 1.0 - Math.max(0, (z - 1.4) / 4.5)) * 0.18
-              : 0.0;
-          const heightLift = 0.72 + Math.min(0.40, Math.max(0, y + 1.1) * 0.05);
-          const sideTone = side === 1 ? 1.08 : 0.80;
-          const v = mouthShadow * pylonCleftAO * footAO * heightLift * strataLedge * sideTone + sunCatch + sandBounce;
-          return [
-            Math.min(1.16, v * (1.08 + sunCatch * 0.18 + sandBounce * 0.22)),
-            Math.min(0.92, v * (0.76 + sunCatch * 0.12 + sandBounce * 0.08)),
-            Math.min(0.68, v * (0.54 - sunCatch * 0.04)),
-          ];
+          // Warm sunlit bounce beside the portal (z < 3.5), deepening toward the canyon mouth while keeping strata readable
+          const mouthShadow = Math.max(0.28, 0.86 - Math.max(0, (z - 1.2) / 5.8) * 0.54);
+          const heightLift = 0.78 + Math.min(0.36, Math.max(0, y + 1.2) * 0.045);
+          const strataLedge = 0.84 + Math.sin(y * 3.2 + z * 0.2) * 0.14 + crag * 0.24;
+          const v = mouthShadow * heightLift * strataLedge;
+          return [Math.min(1.12, v * 1.08), Math.min(0.88, v * 0.76), Math.min(0.68, v * 0.56)];
         },
         uvScale: 2.8,
       }),
