@@ -1,53 +1,68 @@
 {
   "unit": "kings",
+  "unit_name": "Gallery Kings",
   "branch": "quality3/kings",
-  "commit": "23e881c787a73e895c2f33793e048c48c3e28c1c",
-  "rejudge_number": 196,
-  "judged_at_mt": "2026-12-12 19:17:32 MST",
+  "commit": "bf5921d4cca321fc02e6cb3cea2356169ed699fc",
+  "rejudge": 216,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "def665a6e81e47e2d76b6dc05572f4dfbfb14be2",
-  "frametime_5leg_vs_242c116b": {
-    "gallery.test": {
-      "legs_ms": { "A1": 2252.3, "B1": 2257.9, "A2": 2281.7, "B2": 2259.3, "A3": 2254.8 },
-      "base_median_ms": 2254.8,
-      "base_mean_ms": 2262.93,
-      "base_spread_ms": 29.4,
-      "base_spread_pct": 1.30,
-      "new_mean_ms": 2258.60,
-      "delta_pct": 0.17,
-      "delta_mean_pct": -0.19,
-      "drawCalls": 257,
-      "triangles": 1142931,
-      "baseDrawCalls": 261,
-      "baseTriangles": 1144942
-    },
-    "gallery.look": {
-      "legs_ms": { "A1": 2346.0, "B1": 2280.0, "A2": 2297.3, "B2": 2319.6, "A3": 2287.0 },
-      "base_median_ms": 2297.3,
-      "base_mean_ms": 2310.10,
-      "base_spread_ms": 59.0,
-      "base_spread_pct": 2.57,
-      "new_mean_ms": 2299.80,
-      "delta_pct": 0.11,
-      "delta_mean_pct": -0.45,
-      "drawCalls": 247,
-      "triangles": 1136713,
-      "baseDrawCalls": 251,
-      "baseTriangles": 1138724
+  "previous_commit": "23e881c787a73e895c2f33793e048c48c3e28c1c",
+  "sheet": "judging/q3/sheets/kings-bf5921d4-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit": "473ab961d",
+    "still_fresh_diff_px": 0
+  },
+  "reopened_surfaces": "Trials 111-126 reopened already-passed Gallery Kings surfaces (aged lapis/red/emerald enamel on left_2/right_2/right_3/left_5, King 1 scepter grip rings, right_1 gold-rim belt chamfer, and warm satin-gold shoulder rims across Bays 3-8); at normal size the lifted jewelled scale enamel on right_2, aged lapis zigzag on left_2, and warm torch-graze shoulder rims show cleanly in the reverse and down-hall views, while scepter grip rings and belt chamfers are subtle.",
+  "frametime": {
+    "method": "5-leg 30-draw A/B/A/B/A",
+    "views": {
+      "gallery.test": {
+        "legs_ms": { "A1": 2282.8, "B1": 2304.6, "A2": 2256.9, "B2": 2300.1, "A3": 2280.3 },
+        "base_median_ms": 2280.3,
+        "base_mean_ms": 2273.33,
+        "base_spread_ms": 25.9,
+        "base_spread_pct": 1.14,
+        "trial_mean_ms": 2302.35,
+        "delta_vs_base_median_pct": 0.97,
+        "delta_vs_base_mean_pct": 1.28,
+        "draw_calls": 257,
+        "triangles": 1142931,
+        "base_draw_calls": 261,
+        "base_triangles": 1144942,
+        "verdict": "PASS"
+      },
+      "gallery.look": {
+        "legs_ms": { "A1": 2309.9, "B1": 2326.4, "A2": 2285.5, "B2": 2308.5, "A3": 2296.2 },
+        "base_median_ms": 2296.2,
+        "base_mean_ms": 2297.20,
+        "base_spread_ms": 24.4,
+        "base_spread_pct": 1.06,
+        "trial_mean_ms": 2317.45,
+        "delta_vs_base_median_pct": 0.93,
+        "delta_vs_base_mean_pct": 0.88,
+        "draw_calls": 247,
+        "triangles": 1136713,
+        "base_draw_calls": 251,
+        "base_triangles": 1138724,
+        "verdict": "PASS"
+      }
     }
   },
-  "full_suite": "104/104 files, 687/687 tests PASS",
-  "lowest_resources": {
-    "root_free_mb": 1912,
-    "shm_free_mb": 773,
-    "mem_available_mb": 3946
+  "tests": {
+    "command": "npx vitest run --maxWorkers=1",
+    "files_passed": 104,
+    "files_total": 104,
+    "tests_passed": 687,
+    "tests_total": 687,
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/kings-23e881c7-sheet.jpg",
-  "top_three_gaps": [
-    "In 01-gallery-look-rough and 04-gallery-look-film, the ruby-cloisonne scale enamel on right_1 (Bay 1 King 7) reads with crisp scale clarity and harmonized satin antique gold, while the deep recessed groin fold between the upper gold pectoral and the top of the ruby scale skirt still falls slightly abrupt; a subtle warm gold-rim chamfer along the upper belt trim would bridge torso to skirt cleanly.",
-    "In 03-king1-film, the satin antique gold crown, lapis-turquoise headband, and inlaid collar on King 1 look museum-grade, while the two slender scepter shafts held across his chest read slightly uniform compared with the richly weathered hammered crown above them; fine incised ring bands or faint patina wear near the grip knuckles would match the crown's tactile depth.",
-    "In 02-player-back-rough, the far-bay kings now read clearly in warm satin antique gold with legible emerald, lapis, and ruby cloisonne enamel, while the shadowed upper shoulder of foreground left King 4 (left_8) still sits slightly dark against the blue bay mural; a faint warm torch-graze edge along the outer shoulder crest would separate the silhouette cleanly."
-  ]
+  "lowest_resources": {
+    "root_free_mb": 1597,
+    "shm_free_mb": 1138,
+    "mem_available_mb": 4416
+  },
+  "timestamp_mst": "2026-12-13 02:43 MST"
 }
