@@ -78,6 +78,7 @@ export function createBridgeMaterials(
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(bArchLuma) * vec3(0.90, 0.94, 1.00), 0.72);
         float bIsCorbel = step(-2.78, vArchWorldPos.x) * (1.0 - step(-2.48, vArchWorldPos.x))
           * step(-2.35, vArchWorldPos.y) * (1.0 - step(-1.75, vArchWorldPos.y));
+        float bCorbelClose = bIsCorbel * (1.0 - smoothstep(1.85, 2.85, length(cameraPosition - vArchWorldPos)));
         float bCorbelWallAO = 1.0;
         if (bIsCorbel > 0.5) {
           float bWallSeat = 1.0 - smoothstep(-2.75, -2.62, vArchWorldPos.x);
@@ -86,8 +87,15 @@ export function createBridgeMaterials(
           float bFarBrazierSmoke = 1.0 - smoothstep(-64.9, -63.4, vArchWorldPos.z);
           bCorbelWallAO = (1.0 - 0.34 * bWallSeat) * (1.0 - 0.24 * bUnderShadow) * (1.0 - 0.14 * bFarBrazierSmoke);
           // Match warm weathered sandstone ashlar wall tone with crisp carved bevel & grounded wall-seat shadow
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.43, 0.26), 0.55);
-          diffuseColor.rgb *= bCorbelWallAO * (0.94 + 0.22 * bTopArris);
+          vec3 bCorbelTextured = diffuseColor.rgb * vec3(0.52, 0.44, 0.34);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.43, 0.26), 0.55 * (1.0 - bCorbelClose));
+          diffuseColor.rgb = mix(diffuseColor.rgb, bCorbelTextured, bCorbelClose);
+          diffuseColor.rgb *= bCorbelWallAO * (0.94 + 0.22 * bTopArris * (1.0 - 0.65 * bCorbelClose));
+          // Subtle carved chamfer edge darkening on close inspection so the corbel reads as dressed sandstone, not a flat box
+          float bCorbelZEdge = smoothstep(0.055, 0.080, min(abs(vArchWorldPos.z + 55.0), abs(vArchWorldPos.z + 64.4)));
+          float bCorbelYEdge = smoothstep(0.115, 0.145, abs(vArchWorldPos.y + 2.0));
+          float bCorbelBevel = clamp(bCorbelZEdge + bCorbelYEdge, 0.0, 1.0);
+          diffuseColor.rgb *= (1.0 - 0.22 * bCorbelBevel * bCorbelClose);
         }
         `,
       )
@@ -98,7 +106,7 @@ export function createBridgeMaterials(
           vec3 bCN = normalize(vArchWorldNormal);
           float bFaceWarm = clamp(max(bCN.x, 0.0) * 0.72 + max(bCN.y, 0.0) * 0.55 + abs(bCN.z) * 0.38, 0.0, 1.0);
           float bEdgeArris = smoothstep(-2.70, -2.55, vArchWorldPos.x);
-          float bFireGlow = (0.30 + 0.70 * bFaceWarm) * bEdgeArris * bCorbelWallAO;
+          float bFireGlow = (0.30 + 0.70 * bFaceWarm) * bEdgeArris * bCorbelWallAO * (1.0 - bCorbelClose);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(0.46, 0.23, 0.065) * bFireGlow;
         }
         `,
@@ -111,9 +119,22 @@ export function createBridgeMaterials(
           reflectedLight.indirectSpecular *= bCorbelWallAO;
         }
         `,
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        if (bCorbelClose > 0.001) {
+          float bCLuma = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          if (bCLuma > 0.22) {
+            float bCExcess = bCLuma - 0.22;
+            float bCKneed = 0.22 + 0.22 * (bCExcess / (bCExcess + 0.22));
+            gl_FragColor.rgb *= mix(1.0, bCKneed / bCLuma, bCorbelClose);
+          }
+        }
+        `,
       );
   };
-  chasmArch.customProgramCacheKey = (): string => 'bridge_chasm_arch_weather_v2';
+  chasmArch.customProgramCacheKey = (): string => 'bridge_chasm_arch_weather_v4_corbel_stone';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'bridge_ceiling_stone',
