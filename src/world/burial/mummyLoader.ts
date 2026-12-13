@@ -252,14 +252,6 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
               float nShadow = max(exp(-(nd0 * nd0)) * nEnv0, exp(-(nd1 * nd1)) * nEnv1);
               khaki *= clamp(1.0 - 0.52 * nShadow, 0.48, 1.0);
             }
-            // Grounded sarcophagus-cavity perimeter contact AO where the linen shroud tucks down against the dark granite walls & floor (burial-mask-film, T170)
-            {
-              float cavSide = smoothstep(0.19, 0.30, abs(vMummyLocalPos.x));
-              float cavHead = smoothstep(-1.02, -1.16, vMummyLocalPos.z);
-              float cavLow = 1.0 - smoothstep(0.05, 0.19, vMummyLocalPos.y);
-              float cavEdge = clamp(max(cavSide, cavHead) * (0.45 + 0.55 * cavLow) + cavLow * 0.35, 0.0, 1.0);
-              khaki *= mix(vec3(1.0), vec3(0.46, 0.40, 0.34), cavEdge * (0.72 + 0.28 * (1.0 - crease)));
-            }
             diffuseColor.rgb = max(khaki, vec3(0.0));
           }`,
         )

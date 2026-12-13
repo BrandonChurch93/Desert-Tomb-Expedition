@@ -703,27 +703,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   _soot = clamp( _soot + _sdHalo * 0.34, 0.0, 0.80 );
                 }
               }
-              if ( abs( vBurialWorldPos.x ) > 2.98 ) {
-                // Matching vertical hammered gold-leaf foil-seam patina & sheet-to-sheet burnish variation across east & west mid-upper side gold walls (burial-ref-rough, T169)
-                if ( vBurialWorldPos.y > -2.06 ) {
-                  float _ewColCoord = ( vBurialWorldPos.z + 112.50 ) * 2.95 + ( _gw1.y - 0.5 ) * 0.06;
-                  float _ewCol = floor( _ewColCoord );
-                  float _ewColF = fract( _ewColCoord );
-                  float _ewSeamDist = min( _ewColF, 1.0 - _ewColF );
-                  float _ewSeam = clamp( 1.0 - _ewSeamDist * 34.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _gPat );
-                  float _ewEdge = clamp( 1.0 - abs( _ewSeamDist - 0.045 ) * 26.0, 0.0, 1.0 ) * ( 0.45 + 0.55 * _gw2.x );
-                  float _ewSheetShift = ( fract( _ewCol * 0.6180339 + step( 0.0, vBurialWorldPos.x ) * 0.29 + 0.13 ) - 0.5 ) * 0.16;
-                  float _ewPanelMask = clamp( ( vBurialWorldPos.y + 2.04 ) * 4.5, 0.0, 1.0 ) * clamp( ( -0.82 - vBurialWorldPos.y ) * 4.0, 0.0, 1.0 );
-                  _soot = clamp( _soot + ( _ewSeam * 0.24 - _ewEdge * 0.06 + _ewSheetShift ) * _ewPanelMask, 0.0, 0.80 );
-                }
-                if ( abs( vBurialWorldPos.z + 110.65 ) < 0.58 && abs( vBurialWorldPos.y + 1.68 ) < 0.58 ) {
-                  // Recessed contact shadow halo on both hammered-gold side walls grounding the flanking rayed sun disks in 3D relief
-                  float _sideR = length( vec2( vBurialWorldPos.z + 110.65, vBurialWorldPos.y + 1.68 ) );
-                  float _sideHt = ( _sideR - 0.305 ) / 0.088;
-                  float _sideHalo = exp( -( _sideHt * _sideHt ) );
-                  float _sideRays = clamp( ( 0.54 - _sideR ) * 2.6, 0.0, 1.0 );
-                  _soot = clamp( _soot + _sideHalo * 0.42 + _sideRays * 0.14, 0.0, 0.84 );
-                }
+              if ( abs( vBurialWorldPos.x ) > 2.98 && abs( vBurialWorldPos.z + 110.65 ) < 0.58 && abs( vBurialWorldPos.y + 1.68 ) < 0.58 ) {
+                // Recessed contact shadow halo on both hammered-gold side walls grounding the flanking rayed sun disks in 3D relief
+                float _sideR = length( vec2( vBurialWorldPos.z + 110.65, vBurialWorldPos.y + 1.68 ) );
+                float _sideHt = ( _sideR - 0.305 ) / 0.088;
+                float _sideHalo = exp( -( _sideHt * _sideHt ) );
+                float _sideRays = clamp( ( 0.54 - _sideR ) * 2.6, 0.0, 1.0 );
+                _soot = clamp( _soot + _sideHalo * 0.42 + _sideRays * 0.14, 0.0, 0.84 );
               }
               if ( vBurialWorldPos.z > -105.35 ) {
                 // South wall architectural recess AO (T101): vertical contact shadow flanking the stone doorway jambs, room corner creases, upper frieze cornice overhang, and gentle brazier-corner soot plumes
@@ -733,20 +719,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _swDado = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 2.06 ) * 9.0 );
                 float _swBrazierPlume = clamp( ( abs( vBurialWorldPos.x ) - 1.95 ) * 1.15, 0.0, 1.0 )
                   * clamp( ( -1.45 - vBurialWorldPos.y ) * 0.72, 0.0, 1.0 ) * ( 0.42 + 0.58 * _gPat );
-                // Matching vertical hammered gold-leaf foil-seam patina & sheet-to-sheet burnish variation across south gold wall panels flanking the doorway (burial-back-rough, T167)
-                float _swFoil = 0.0;
-                if ( vBurialWorldPos.y > -2.06 && abs( vBurialWorldPos.x ) > 1.45 ) {
-                  float _swColCoord = ( vBurialWorldPos.x + 3.05 ) * 2.95 + ( _gw1.y - 0.5 ) * 0.06;
-                  float _swCol = floor( _swColCoord );
-                  float _swColF = fract( _swColCoord );
-                  float _swSeamDist = min( _swColF, 1.0 - _swColF );
-                  float _swSeam = clamp( 1.0 - _swSeamDist * 34.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _gPat );
-                  float _swEdge = clamp( 1.0 - abs( _swSeamDist - 0.045 ) * 26.0, 0.0, 1.0 ) * ( 0.45 + 0.55 * _gw2.x );
-                  float _swSheetShift = ( fract( _swCol * 0.6180339 + 0.41 ) - 0.5 ) * 0.16;
-                  float _swPanelMask = clamp( ( vBurialWorldPos.y + 2.04 ) * 4.5, 0.0, 1.0 ) * clamp( ( -0.82 - vBurialWorldPos.y ) * 4.0, 0.0, 1.0 ) * clamp( ( abs( vBurialWorldPos.x ) - 1.50 ) * 4.0, 0.0, 1.0 );
-                  _swFoil = ( _swSeam * 0.24 - _swEdge * 0.06 + _swSheetShift ) * _swPanelMask;
-                }
-                _soot = clamp( _soot + _swJamb * 0.38 + _swCorner * 0.32 + _swCornice * 0.34 + _swDado * 0.18 + _swBrazierPlume * 0.30 + _swFoil, 0.0, 0.82 );
+                _soot = clamp( _soot + _swJamb * 0.38 + _swCorner * 0.32 + _swCornice * 0.34 + _swDado * 0.18 + _swBrazierPlume * 0.30, 0.0, 0.82 );
               }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             } else if ( vBurialWorldPos.y > -2.19 && vBurialWorldPos.z > -111.65 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
