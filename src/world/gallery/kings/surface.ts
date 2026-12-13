@@ -110,6 +110,11 @@ export interface KingSurfaceTune {
    * bridging recessed torso folds smoothly into the scale skirt.
    */
   readonly beltChamfer?: number;
+  /**
+   * Optional King 1 (`left_1`) chased scepter shaft ring bands and knuckle-grip patina wear,
+   * compiled only for `king_left1` (zero shader cost on all other kings).
+   */
+  readonly scepterDetail?: boolean;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -306,7 +311,7 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0].join('_');
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, tune.scepterDetail ? 1 : 0].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
@@ -320,18 +325,56 @@ export function applyKingSatinGold(
     ] as const;
     const lp = tune.blueTint ?? KING_SATIN.lapisLift;
     const hasVertex = typeof shader.vertexShader === 'string' && shader.vertexShader.includes('#include <project_vertex>');
+    const hasScepterDetail = hasVertex && Boolean(tune.scepterDetail);
     if (hasVertex) {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying float vKingWorldY;')
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying float vKingWorldY;${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}`,
+        )
         .replace(
           '#include <project_vertex>',
-          '#include <project_vertex>\nvKingWorldY = modelMatrix[0].y * transformed.x + modelMatrix[1].y * transformed.y + modelMatrix[2].y * transformed.z + modelMatrix[3].y;',
+          hasScepterDetail
+            ? '#include <project_vertex>\nvec4 kingWPos = modelMatrix * vec4( transformed, 1.0 );\nvKingWorldY = kingWPos.y;\nvKingWorldPos = kingWPos.xyz;'
+            : '#include <project_vertex>\nvKingWorldY = modelMatrix[0].y * transformed.x + modelMatrix[1].y * transformed.y + modelMatrix[2].y * transformed.z + modelMatrix[3].y;',
         );
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <common>',
-        '#include <common>\nvarying float vKingWorldY;',
+        `#include <common>\nvarying float vKingWorldY;${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}`,
       );
     }
+    const scepterDetailCode = hasScepterDetail
+      ? `
+          // quality3 trial 117 (Re-Judge 196 gap 2): fine incised ring bands & knuckle-grip patina wear on King 1's two slender scepter shafts
+          if ( vKingWorldY > -0.78 && vKingWorldY < -0.22 && vKingWorldPos.x > -3.65 ) {
+            vec3 sR0 = vec3( -3.445, -0.733, -75.289 );
+            vec3 sR1 = vec3( -3.601, -0.261, -75.042 );
+            vec3 sL0 = vec3( -3.400, -0.736, -75.518 );
+            vec3 sL1 = vec3( -3.596, -0.258, -75.758 );
+            vec3 dR = sR1 - sR0;
+            float tR = clamp( dot( vKingWorldPos - sR0, dR ) / dot( dR, dR ), 0.0, 1.0 );
+            float distR = length( vKingWorldPos - ( sR0 + dR * tR ) );
+            vec3 dL = sL1 - sL0;
+            float tL = clamp( dot( vKingWorldPos - sL0, dL ) / dot( dL, dL ), 0.0, 1.0 );
+            float distL = length( vKingWorldPos - ( sL0 + dL * tL ) );
+            float shaftDist = min( distR, distL );
+            float shaftT = distR < distL ? tR : tL;
+            float shaftMask = ( 1.0 - smoothstep( 0.018, 0.036, shaftDist ) ) * smoothstep( 0.01, 0.06, shaftT ) * ( 1.0 - smoothstep( 0.90, 0.98, shaftT ) );
+            if ( shaftMask > 0.001 ) {
+              float ringWave = sin( shaftT * 94.0 );
+              float fineGroove = smoothstep( 0.35, 0.92, ringWave );
+              float collarZone = smoothstep( 0.05, 0.10, shaftT ) * ( 1.0 - smoothstep( 0.24, 0.30, shaftT ) )
+                               + smoothstep( 0.45, 0.50, shaftT ) * ( 1.0 - smoothstep( 0.56, 0.62, shaftT ) )
+                               + smoothstep( 0.78, 0.83, shaftT ) * ( 1.0 - smoothstep( 0.90, 0.95, shaftT ) );
+              float gripWear = ( 1.0 - smoothstep( 0.04, 0.26, shaftT ) ) * 0.65;
+              float groove = clamp( fineGroove * ( 0.32 + 0.68 * collarZone ) + gripWear * 0.45, 0.0, 1.0 ) * shaftMask;
+              float crest = smoothstep( -0.92, -0.35, ringWave ) * collarZone * shaftMask;
+              diffuseColor.rgb *= 1.0 - groove * 0.48;
+              diffuseColor.rgb *= 1.0 + crest * 0.10;
+              roughnessFactor = clamp( roughnessFactor + groove * 0.34 - crest * 0.07, 0.18, 0.92 );
+            }
+          }`
+      : '';
     const footDustCode = hasVertex
       ? `
           // quality3 trial 87 (Re-Judge 173 gap 1): fine desert-limestone dust patina settling in the bare feet & toe creases near the y = -2.80 plinth top
@@ -342,7 +385,7 @@ export function applyKingSatinGold(
             diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.31, 0.19 ), kingFootDust * 0.62 );
             roughnessFactor = mix( roughnessFactor, 0.92, kingFootDust * 0.80 );
             metalnessFactor *= 1.0 - kingPlinthBand * kingFootCavity * 0.72;
-          }`
+          }${scepterDetailCode}`
       : '';
     const shoulderRimStrength = tune.shoulderRim ?? 0;
     const shoulderRimCode =
