@@ -720,6 +720,7 @@ float bDeckNoise(vec2 p) {
         float bPillarCylShadow = 0.0;
         float bPillarSeamAO = 0.0;
         float bPillarGoldFillet = 0.0;
+        float bPillarUpperSoot = 0.0;
         {
           vec3 wp = vPaintedWorldPos;
           vec3 wn = normalize(vPaintedWorldNrm);
@@ -743,8 +744,9 @@ float bDeckNoise(vec2 p) {
             max(1.0 - smoothstep(0.0, 0.028, abs(wp.y + 2.66)), 1.0 - smoothstep(0.0, 0.028, abs(wp.y + 2.24))),
             max(1.0 - smoothstep(0.0, 0.028, abs(wp.y + 0.14)), 1.0 - smoothstep(0.0, 0.028, abs(wp.y - 0.24)))
           );
-          // Upper ceiling-shadow falloff & smoky plaster patina on the flared lotus bell collar (y > 0.42)
-          float upperShade = smoothstep(0.38, 1.10, wp.y);
+          // Upper ceiling-shadow falloff & rising brazier-soot patina on the upper collar and flared lotus capital (Re-Judge 191 Gap 1)
+          float sootMottle = 0.84 + 0.16 * sin(wp.x * 11.0 + wp.y * 7.0) * cos(wp.z * 13.0 - wp.y * 5.0);
+          bPillarUpperSoot = clamp(smoothstep(-0.18, 0.92, wp.y) * (0.76 + 0.34 * outerWallSide) * sootMottle, 0.0, 1.0);
           // Aged Egyptian mineral pigments (lapis, carnelian terracotta, ochre) with dusty limestone plaster wear & crazing
           float pigmentWear = 0.5 + 0.5 * sin(wp.y * 23.0 + wp.x * 17.5) * cos(wp.y * 11.3 - wp.z * 19.0);
           float frescoCraze = 0.5 + 0.5 * sin(wp.x * 38.0 + wp.z * 31.0 + wp.y * 7.5);
@@ -753,7 +755,8 @@ float bDeckNoise(vec2 p) {
           diffuseColor.rgb = mix(vec3(pLuma), diffuseColor.rgb, 1.16);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.36, 0.22), dustVeil);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.74, 0.28), bPillarGoldFillet * 0.90);
-          diffuseColor.rgb *= (1.0 - bPillarCylShadow * 0.80) * (1.0 - bPillarSeamAO * 0.74 * (1.0 - bPillarGoldFillet * 0.85)) * (1.0 - regGroove * 0.66) * (1.0 - upperShade * 0.48);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.44, 0.40, 0.36), bPillarUpperSoot * 0.62);
+          diffuseColor.rgb *= (1.0 - bPillarCylShadow * 0.80) * (1.0 - bPillarSeamAO * 0.74 * (1.0 - bPillarGoldFillet * 0.85)) * (1.0 - regGroove * 0.66) * (1.0 - bPillarUpperSoot * 0.42);
         }`,
       )
       .replace(
@@ -761,7 +764,8 @@ float bDeckNoise(vec2 p) {
         `#include <roughnessmap_fragment>
         if (bPillarGoldFillet > 0.01) {
           roughnessFactor = mix(roughnessFactor, 0.24, bPillarGoldFillet * 0.88);
-        }`,
+        }
+        roughnessFactor = clamp(roughnessFactor + bPillarUpperSoot * 0.14, 0.20, 0.95);`,
       )
       .replace(
         '#include <metalnessmap_fragment>',
@@ -775,10 +779,11 @@ float bDeckNoise(vec2 p) {
         `#include <aomap_fragment>
         {
           float pSeamMask = bPillarSeamAO * (1.0 - bPillarGoldFillet * 0.82);
-          float pAO = (1.0 - bPillarCylShadow * 0.66) * (1.0 - pSeamMask * 0.58);
+          float pSootAO = 1.0 - bPillarUpperSoot * 0.46;
+          float pAO = (1.0 - bPillarCylShadow * 0.66) * (1.0 - pSeamMask * 0.58) * pSootAO;
           reflectedLight.indirectDiffuse *= pAO;
           reflectedLight.indirectSpecular *= pAO;
-          reflectedLight.directDiffuse *= (1.0 - bPillarCylShadow * 0.56) * (1.0 - pSeamMask * 0.60);
+          reflectedLight.directDiffuse *= (1.0 - bPillarCylShadow * 0.56) * (1.0 - pSeamMask * 0.60) * (1.0 - bPillarUpperSoot * 0.40);
         }`,
       )
       .replace(
@@ -797,13 +802,14 @@ float bDeckNoise(vec2 p) {
           float upperRimMask = (1.0 - smoothstep(-0.48, 0.15, wp.y)) * smoothstep(-0.60, -0.45, wp.y);
           float fireBounce = (1.0 - smoothstep(0.35, 2.00, fireDist)) * (0.30 + 0.70 * fireFacing) * lowerDadoMask;
           float upperBounce = (0.28 + 0.72 * fireFacing) * upperRimMask * 0.24;
+          float upperSootVis = 1.0 - bPillarUpperSoot * 0.52;
           totalEmissiveRadiance += vec3(0.28, 0.135, 0.028) * (fireBounce + upperBounce) * (0.25 + 0.75 * diffuseColor.rgb);
-          totalEmissiveRadiance += vec3(0.30, 0.20, 0.045) * bPillarGoldFillet * (0.45 + 0.55 * innerPortalRim + 0.40 * fireFacing) * (1.0 - bPillarCylShadow * 0.72);
-          totalEmissiveRadiance += vec3(0.11, 0.072, 0.024) * innerPortalRim * (0.25 + 0.75 * diffuseColor.rgb) * (1.0 - bPillarSeamAO * 0.76);
+          totalEmissiveRadiance += vec3(0.30, 0.20, 0.045) * bPillarGoldFillet * (0.45 + 0.55 * innerPortalRim + 0.40 * fireFacing) * (1.0 - bPillarCylShadow * 0.72) * upperSootVis;
+          totalEmissiveRadiance += vec3(0.11, 0.072, 0.024) * innerPortalRim * (0.25 + 0.75 * diffuseColor.rgb) * (1.0 - bPillarSeamAO * 0.76) * upperSootVis;
         }`,
       );
   };
-  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v7_mineral_relief';
+  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v8_capital_soot_shadow';
 
   const oilGutterStone = new THREE.MeshStandardMaterial({
     name: 'bridge_oil_gutter_stone',
