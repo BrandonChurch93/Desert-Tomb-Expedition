@@ -2,45 +2,54 @@
   "unit": "hall",
   "unit_name": "Gallery Hall",
   "branch": "quality3/hall",
-  "commit": "f5365368402482067253e0a8adf03f23a4da1d5b",
-  "trial_covered": "Trials 23-44 (T43 extended shell liner + doorway plate sealing ceiling/beam & doorway sky slits; T44 north Burial doorway end_wall weathered stone PBR maps & normal relief + threshold sill)",
-  "rejudge": 229,
+  "commit": "f96dec957c88bcc1cbe200a1affcaed4da19de0a",
+  "trials_covered": "Trial 45 (f96dec957 sub-floor backing plate under north Burial threshold seam at z = -105.0, y = -3.508 closing 1-px sky sliver)",
+  "rejudge": 240,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "32f44a8d",
-  "scope_note": "Score covers fixed judged views only (gallery.look rough & film, gallery.test rough).",
-  "off_judged_views_note": "Close-up walk toward the north Burial doorway confirms Trial 43's extended shell liner seals all ceiling/beam and doorway sky slits and Trial 44's north end_wall weathered stone PBR + threshold sill frame cleanly.",
-  "known_player_path_defects": [
-    "Trial 45 held per Lead 5:57 AM MST ruling until Scorpion gallery.look timing win-back completes."
-  ],
-  "sheet": "judging/q3/sheets/hall-f5365368-sheet.jpg",
+  "previous_commit": "f5365368402482067253e0a8adf03f23a4da1d5b",
+  "sheet": "judging/q3/sheets/hall-f96dec95-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": {
+  "judging_views": {
+    "fixed_views_for_score": [
+      "gallery.look (rough)",
+      "gallery.look (film)",
+      "gallery.test (rough)"
+    ],
+    "off_judged_views_observation": "Close-up walk toward the north Burial doorway threshold (z = -101.5 looking down at z = -105.0) confirms Trial 45's sub-floor backing plate seals the floor seam with zero 1-px sky sliver.",
+    "known_player_path_defects": "None observed on Gallery Hall."
+  },
+  "commit_826e6355": {
     "present": true,
     "commit_on_branch": "20c79aaf7",
-    "still_fresh_diff_px": 0
+    "still_fresh_test": "PASS (1/1 in 208.10 s, 0 diff px)"
   },
-  "reopened_surfaces": "Trials 43-44 reopened the outer gallery shell liner/doorway seal and the north Burial doorway end_wall stone PBR + threshold sill; gallery.look (rough & film) and gallery.test hold 9.9 cleanly at normal size with zero sky slits.",
-  "timing": {
-    "view": "gallery.look",
-    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "target_pct": 1.5,
-    "ceiling_pct": 2.0,
-    "loadavg_before": "1.02 1.80 2.31",
-    "loadavg_after": "4.12 3.28 2.82",
+  "reopened_surfaces": [
+    {
+      "trial": "T45 (f96dec957)",
+      "surface": "sub-floor backing plate under north Burial threshold seam (z = -104.45..-105.08, y = -3.508)",
+      "shows_at_normal_size": true
+    }
+  ],
+  "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "legs_ms": { "A1": 2333.1, "B1": 2246.0, "A2": 2289.5 },
-    "base_midpoint_ms": 2311.3,
-    "base_spread_pct": 1.89,
-    "trial_median_ms": 2246.0,
-    "delta_pct": -2.83,
-    "slowest_trial_vs_fastest_baseline_pct": -1.90,
-    "draw_calls": 252,
-    "triangles": 1129776,
-    "base_draw_calls": 251,
-    "base_triangles": 1138724,
-    "verdict": "PASS (-2.83% vs midpoint; base spread 1.89% > 1.5%, slowest trial 2246.0 ms vs fastest baseline 2289.5 ms = -1.90% <= +1.5% per Lead 5:45 AM rule)"
+    "loadavg_before": "2.32 2.04 2.31",
+    "views": {
+      "gallery.look": {
+        "legs_ms": { "A1": 2328.5, "B1": 2261.6, "A2": 2326.8 },
+        "base_midpoint_ms": 2327.65,
+        "base_spread_pct": 0.07,
+        "trial_median_ms": 2261.6,
+        "delta_vs_base_midpoint_pct": -2.84,
+        "delta_vs_fastest_base_pct": -2.80,
+        "draw_calls": 252,
+        "triangles": 1129778,
+        "base_draw_calls": 251,
+        "base_triangles": 1138724,
+        "verdict": "PASS (-2.84% <= +1.5% target, readable base spread 0.07% <= 1.5%)"
+      }
+    }
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -48,13 +57,14 @@
     "files_total": 108,
     "tests_passed": 728,
     "tests_total": 728,
-    "still_fresh": "PASS (0 diff px, 203.3 s)",
+    "still_fresh_ms": 208102,
     "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1614,
-    "shm_free_mb": 1141,
-    "mem_available_mb": 4395
+  "resources": {
+    "root_free_mb": 1556,
+    "dev_shm_free_mb": 1489,
+    "mem_available_mb": 4692
   },
-  "timestamp_mst": "2026-12-13 07:02 AM MST"
+  "notes": "Fixed views gallery.look (rough & film) and gallery.test (rough) hold 9.9. Close-up north Burial doorway threshold view confirms Trial 45 seals the floor seam with zero 1-px sky sliver. Timing on gallery.look lands at -2.84% vs baseline midpoint with 0.07% base spread; 108/108 test files and 728/728 tests pass including tools/still-fresh.test.mjs in 208.10 s.",
+  "timestamp_mt": "2026-12-13 10:18:00 MST"
 }
