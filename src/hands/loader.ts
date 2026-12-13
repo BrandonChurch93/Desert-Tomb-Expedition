@@ -1148,50 +1148,51 @@ function applyWristCuffOcclusion(
         b *= 1.0 - 0.38 * gAO;
       }
       // Subtle sun-dusted & bleached-linen weave highlight on the rolled hem crown (z ~ 0.033..0.044 m),
-      // plus warm torch-rim bounce on the left sleeve's forward-facing cuff lip (Q3 Trial 96 + 130 + 141)
+      // plus warm torch-rim bounce on the left sleeve's forward-facing cuff lip (Q3 Trial 96 + 130 + 141 + 149)
       const hemCrown = Math.exp(-Math.pow((z - 0.037) / 0.0050, 2)) * (1.0 - s * 0.85);
       if (hemCrown > 0.01) {
         const fireRim = side === 'left' && nrm ? Math.max(0, nrm.getX(i) * fdx + nrm.getY(i) * fdy + nrm.getZ(i) * fdz) : 0;
         const upDust = nrm ? Math.max(0, nrm.getY(i)) : 0.35;
-        const sunBleach = nrm ? Math.max(0, Math.min(1, (nrm.getY(i) - 0.22) / 0.62)) : 0;
-        r *= 1.0 + (0.12 + 0.08 * upDust + 0.12 * sunBleach) * hemCrown + 0.14 * hemCrown * fireRim;
-        g *= 1.0 + (0.11 + 0.08 * upDust + 0.12 * sunBleach) * hemCrown + 0.07 * hemCrown * fireRim;
-        b *= 1.0 + (0.08 + 0.07 * upDust + 0.13 * sunBleach) * hemCrown - 0.04 * hemCrown * fireRim;
+        const sunBleach = nrm ? Math.max(0, Math.min(1, (nrm.getY(i) - 0.14) / 0.60)) : 0;
+        r *= 1.0 + (0.10 + 0.08 * upDust + 0.22 * sunBleach) * hemCrown + 0.14 * hemCrown * fireRim;
+        g *= 1.0 + (0.16 + 0.14 * upDust + 0.34 * sunBleach) * hemCrown + 0.07 * hemCrown * fireRim;
+        b *= 1.0 + (0.24 + 0.20 * upDust + 0.48 * sunBleach) * hemCrown - 0.04 * hemCrown * fireRim;
       }
       if (ringMeanR) {
         const bin = Math.min(RING_BINS - 1, Math.max(0, Math.floor(((z - sleeveZMin) / sleeveZSpan) * RING_BINS)));
         const deltaR = Math.hypot(pos.getX(i) - sleeveCx, pos.getY(i) - sleeveCy) - ringMeanR[bin];
         const valley = Math.max(0, Math.min(1, -deltaR / 0.0065)) * (1.0 - s * 0.80);
-        r *= 1.0 - 0.24 * valley;
-        g *= 1.0 - 0.28 * valley;
+        r *= 1.0 - 0.36 * valley;
+        g *= 1.0 - 0.34 * valley;
         b *= 1.0 - 0.32 * valley;
       }
     } else {
-      // Q3 Trial 88 + 130 + 141: overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m),
-      // geometric cloth-fold valley occlusion, sun-bleached linen upper-ridge crests, & underside sleeve weight
+      // Q3 Trial 88 + 130 + 141 + 149: overlap crease shadow where the main sleeve drapes over the stitched wrist cuff (z = 0.080..0.096 m),
+      // deeper weathered olive-khaki fold valleys, sun-bleached oatmeal-khaki linen upper-ridge crests, & underside sleeve weight
       const t = Math.max(0, Math.min(1, (0.096 - z) / 0.016));
       const s = t * t * (3 - 2 * t);
       const nyS = nrm ? nrm.getY(i) : 0;
-      const topSunDust = Math.max(0, Math.min(1, (nyS - 0.12) / 0.72));
-      const upperBleach = Math.max(0, Math.min(1, (nyS - 0.32) / 0.56)) * Math.max(0, Math.min(1, (0.20 - z) / 0.11));
+      const topSunDust = Math.max(0, Math.min(1, (nyS - 0.06) / 0.68));
+      const upperBleach = Math.max(0, Math.min(1, (nyS - 0.20) / 0.56)) * Math.max(0, Math.min(1, (0.24 - z) / 0.14));
       const underWeight = Math.max(0, Math.min(1, (-nyS - 0.08) / 0.68));
-      r = (1.0 - 0.38 * s) * (1.0 - 0.14 * underWeight);
-      g = (1.0 - 0.42 * s) * (1.0 - 0.16 * underWeight);
-      b = (1.0 - 0.46 * s) * (1.0 - 0.18 * underWeight);
+      // Base desert khaki-linen tone: shift rust-orange cast toward authentic sun-faded expedition khaki-linen
+      r = (1.0 - 0.42 * s) * (1.0 - 0.18 * underWeight) * 0.82;
+      g = (1.0 - 0.42 * s) * (1.0 - 0.18 * underWeight) * 0.96;
+      b = (1.0 - 0.42 * s) * (1.0 - 0.18 * underWeight) * 1.24;
       if (ringMeanR) {
         const bin = Math.min(RING_BINS - 1, Math.max(0, Math.floor(((z - sleeveZMin) / sleeveZSpan) * RING_BINS)));
         const deltaR = Math.hypot(pos.getX(i) - sleeveCx, pos.getY(i) - sleeveCy) - ringMeanR[bin];
-        const foldValley = Math.max(0, Math.min(1, -deltaR / 0.0092));
-        const foldRidge = Math.max(0, Math.min(1, deltaR / 0.0105)) * (1.0 - s * 0.70);
-        // Deepen warm umber shadow inside sculpted cloth fold valleys
-        r *= 1.0 - 0.37 * foldValley;
-        g *= 1.0 - 0.42 * foldValley;
-        b *= 1.0 - 0.47 * foldValley;
-        // Sun-bleached khaki-linen highlight on raised upward-facing forearm & cuff fold ridges
-        const dustGain = foldRidge * (0.72 + 0.62 * topSunDust) + upperBleach * (0.24 + 0.56 * foldRidge) * (1.0 - s * 0.72);
-        r *= 1.0 + 0.14 * dustGain;
-        g *= 1.0 + 0.13 * dustGain;
-        b *= 1.0 + 0.11 * dustGain;
+        const foldValley = Math.max(0, Math.min(1, -deltaR / 0.0085));
+        const foldRidge = Math.max(0, Math.min(1, deltaR / 0.0094)) * (1.0 - s * 0.70);
+        // Deepen weathered olive-umber shadow inside sculpted cloth fold valleys
+        r *= 1.0 - 0.54 * foldValley;
+        g *= 1.0 - 0.52 * foldValley;
+        b *= 1.0 - 0.50 * foldValley;
+        // Sun-bleached oatmeal-khaki linen highlight on raised upward-facing forearm & cuff fold ridges
+        const dustGain = foldRidge * (0.82 + 0.72 * topSunDust) + upperBleach * (0.36 + 0.68 * foldRidge) * (1.0 - s * 0.72);
+        r *= 1.0 + 0.34 * dustGain;
+        g *= 1.0 + 0.42 * dustGain;
+        b *= 1.0 + 0.54 * dustGain;
       }
     }
     colors[i * 3] = r;
