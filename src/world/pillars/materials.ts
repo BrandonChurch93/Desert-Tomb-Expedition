@@ -221,7 +221,7 @@ float pillarsWallSootPlume(vec3 wp) {
     float fireH = smoothstep(-3.05, -2.55, vWallWorldPos.y) * (1.0 - smoothstep(-2.05, 0.25, vWallWorldPos.y));
     float uSoot = max(0.0, 1.0 - wallSoot * 0.86);
     float uncharred = uSoot * (0.65 + 0.35 * uSoot);
-    totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.15, 0.96, 0.24) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
+    totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.38, 1.06, 0.28) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
   }
   if (vWallWorldPos.z < -52.1 && uSunPoolIntensity > 0.001) {
     float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
@@ -243,15 +243,15 @@ float pillarsWallSootPlume(vec3 wp) {
     // tapering naturally into deep ceiling shadow so the carved entry doorway and sunbeam stand out
     float nearX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.34;
     float nearBeamSide = 1.0 + smoothstep(-0.6, 2.8, vWallWorldPos.x) * 0.44;
-    float nearCeilAo = 1.0 - smoothstep(3.60, 5.15, vWallWorldPos.y) * 0.58;
-    float nearUpperLift = mix(0.92, 0.72, smoothstep(1.5, 3.8, vWallWorldPos.y));
+    float nearCeilAo = 1.0 - smoothstep(3.60, 5.15, vWallWorldPos.y) * 0.66;
+    float nearUpperLift = mix(0.95, 0.72, smoothstep(1.5, 3.8, vWallWorldPos.y));
     vec3 nearDustyStone = max(diffuseColor.rgb, vec3(0.030, 0.024, 0.018));
-    totalEmissiveRadiance += (nearDustyStone * vec3(1.52, 1.44, 1.32) + vec3(0.024, 0.022, 0.019))
+    totalEmissiveRadiance += (nearDustyStone * vec3(1.60, 1.48, 1.32) + vec3(0.025, 0.022, 0.018))
       * nearWallMask * nearX * nearBeamSide * nearUpperLift * nearCeilAo * uSunPoolIntensity;
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v15';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v16';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
