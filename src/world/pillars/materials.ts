@@ -443,10 +443,10 @@ float pillarsWallSootPlume(vec3 wp) {
       float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
       float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
       float upperCoffer = smoothstep(5.36, 5.48, vCeilWorldPos.y);
-      float beamWallCrease = mix(1.0, 0.76 + 0.24 * (1.0 - smoothstep(2.4, 4.4, abs(vCeilWorldPos.x))), upperCoffer);
-      // Cool weathered desert-limestone beam soffits with subtle sandstone bounce on lower mouldings
-      vec3 beamWarm = mix(vec3(0.95, 0.96, 0.98), vec3(1.08, 1.03, 0.95), clamp(beamSoffit * 0.65 + ceilVertFace * 0.40, 0.0, 1.0));
-      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.20);
+      float beamWallCrease = mix(1.0, 0.72 + 0.28 * (1.0 - smoothstep(2.4, 4.4, abs(vCeilWorldPos.x))), upperCoffer);
+      // Cool weathered desert-limestone beam soffits with subtle warm sandstone firelight bounce on lower mouldings
+      vec3 beamWarm = mix(vec3(0.94, 0.95, 0.98), vec3(1.11, 1.04, 0.93), clamp(beamSoffit * 0.68 + ceilVertFace * 0.42, 0.0, 1.0));
+      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.25);
     `,
       )
       .replace(
@@ -465,7 +465,7 @@ float pillarsWallSootPlume(vec3 wp) {
     `,
       );
   };
-  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v7';
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v8';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
