@@ -9,7 +9,8 @@
 // hole's edge inside the wall's body; the hall's north end (the burial doorway) is left open.
 //
 // Its faces cross one another (each runs on past the next) rather than meet edge to edge, so the liner itself has
-// no seam a pixel could fall through.
+// no seam a pixel could fall through. Both end plates sit inside the thickness of their end walls and leave their
+// doorways open (Key Room doorway at the south end, Burial Chamber doorway at the north end).
 import * as THREE from 'three';
 import { GALLERY_BOUNDS } from '../spec';
 
@@ -17,14 +18,25 @@ import { GALLERY_BOUNDS } from '../spec';
 export const SHELL_LINER_GAP_M = 0.1;
 /** The liner's south plate: inside the south end wall (face at z -70.32, painted wall at -70.25, back at -70.02). */
 export const SHELL_LINER_SOUTH_PLATE_Z = -70.12;
-/** The lintel and sill strips of the plate stand 1 cm in front of its two sides, so that no two faces share a plane. */
+/** The lintel and sill strips of the south plate stand 1 cm in front of its two sides, so that no two faces share a plane. */
 export const SHELL_LINER_STRIP_Z = -70.11;
-/** The doorway's hole in the plate: the opening (1.0 m wide, 2.005 m tall from the floor) and 5 mm to 1 cm more. */
+/** The Key Room doorway's hole in the south plate: the opening (1.0 m wide, 2.005 m tall from the floor) and 5 mm to 1 cm more. */
 export const SHELL_LINER_DOORWAY = {
   minX: -0.505,
   maxX: 0.505,
   minY: GALLERY_BOUNDS.floorLevel - 0.01,
   maxY: GALLERY_BOUNDS.floorLevel + 2.015,
+} as const;
+/** The liner's north plate: inside the north end wall's thickness (gallery face at z -104.5, burial face at -105.0). */
+export const SHELL_LINER_NORTH_PLATE_Z = -104.7;
+/** The lintel and sill strips of the north plate stand 1 cm in front of its two sides, so that no two faces share a plane. */
+export const SHELL_LINER_NORTH_STRIP_Z = -104.69;
+/** The Burial Chamber doorway's hole in the north plate: the opening (2.2 m wide, 2.6 m tall from the floor) and ~1 cm more. */
+export const SHELL_LINER_NORTH_DOORWAY = {
+  minX: -1.11,
+  maxX: 1.11,
+  minY: GALLERY_BOUNDS.floorLevel - 0.015,
+  maxY: GALLERY_BOUNDS.floorLevel + 2.615,
 } as const;
 /** How far each face runs on past the faces it crosses. */
 const OVERRUN_M = 0.1;
@@ -33,9 +45,9 @@ const OVERRUN_M = 0.1;
  * of sight from the hall's far corner meets the plate at a slope of up to 15 to 1: half a metre covers 50 to 1.
  */
 const STRIP_OVERRUN_M = 0.5;
-/** The side faces, floor and lid begin this far inside the hall's north end, behind its stone. */
-const NORTH_INSET_M = 0.05;
-/** The side faces, floor and lid run on this far past the plate, still inside the south end wall. */
+/** The side faces, floor and lid run on this far past the north plate, still inside the north end wall (back at -105.0). */
+const NORTH_OVERRUN_M = 0.07;
+/** The side faces, floor and lid run on this far past the south plate, still inside the south end wall. */
 const SOUTH_OVERRUN_M = 0.07;
 
 export type LinerQuad = readonly [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
@@ -53,11 +65,12 @@ export function shellLinerQuads(): LinerQuad[] {
   const east = max[0] + SHELL_LINER_GAP_M;
   const floor = GALLERY_BOUNDS.floorLevel - SHELL_LINER_GAP_M;
   const lid = max[1] + SHELL_LINER_GAP_M;
-  const north = min[2] + NORTH_INSET_M;
+  const north = SHELL_LINER_NORTH_PLATE_Z - NORTH_OVERRUN_M;
   const south = SHELL_LINER_SOUTH_PLATE_Z + SOUTH_OVERRUN_M;
   const low = floor - OVERRUN_M;
   const high = lid + OVERRUN_M;
   const door = SHELL_LINER_DOORWAY;
+  const northDoor = SHELL_LINER_NORTH_DOORWAY;
   const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const acrossX = (x: number): LinerQuad => [v(x, low, north), v(x, low, south), v(x, high, south), v(x, high, north)];
   const acrossY = (y: number): LinerQuad => [
@@ -72,11 +85,16 @@ export function shellLinerQuads(): LinerQuad[] {
     acrossX(east),
     acrossY(floor),
     acrossY(lid),
-    // the south plate: its two sides, then the strips over and under the doorway
+    // the south plate: its two sides, then the strips over and under the Key Room doorway
     acrossZ(SHELL_LINER_SOUTH_PLATE_Z, west - OVERRUN_M, door.minX, low, high),
     acrossZ(SHELL_LINER_SOUTH_PLATE_Z, door.maxX, east + OVERRUN_M, low, high),
     acrossZ(SHELL_LINER_STRIP_Z, door.minX - STRIP_OVERRUN_M, door.maxX + STRIP_OVERRUN_M, door.maxY, high),
     acrossZ(SHELL_LINER_STRIP_Z, door.minX - STRIP_OVERRUN_M, door.maxX + STRIP_OVERRUN_M, low, door.minY),
+    // the north plate: its two sides, then the strips over and under the Burial Chamber doorway
+    acrossZ(SHELL_LINER_NORTH_PLATE_Z, west - OVERRUN_M, northDoor.minX, low, high),
+    acrossZ(SHELL_LINER_NORTH_PLATE_Z, northDoor.maxX, east + OVERRUN_M, low, high),
+    acrossZ(SHELL_LINER_NORTH_STRIP_Z, northDoor.minX - STRIP_OVERRUN_M, northDoor.maxX + STRIP_OVERRUN_M, northDoor.maxY, high),
+    acrossZ(SHELL_LINER_NORTH_STRIP_Z, northDoor.minX - STRIP_OVERRUN_M, northDoor.maxX + STRIP_OVERRUN_M, low, northDoor.minY),
   ];
   // wound so that the front of each face (counter-clockwise) is the side the hall's inside is on
   const inside = shellLinerInside();

@@ -4,6 +4,9 @@ import { GALLERY_BOUNDS } from '../spec';
 import {
   SHELL_LINER_DOORWAY,
   SHELL_LINER_GAP_M,
+  SHELL_LINER_NORTH_DOORWAY,
+  SHELL_LINER_NORTH_PLATE_Z,
+  SHELL_LINER_NORTH_STRIP_Z,
   SHELL_LINER_SOUTH_PLATE_Z,
   SHELL_LINER_STRIP_Z,
   buildShellLinerGeometry,
@@ -22,9 +25,9 @@ function numbers(seed: number): () => number {
 }
 
 describe('the Gallery hall shell liner', () => {
-  it('has 8 faces of two triangles, each looking into the hall', () => {
+  it('has 12 faces of two triangles, each looking into the hall', () => {
     const quads = shellLinerQuads();
-    expect(quads).toHaveLength(8);
+    expect(quads).toHaveLength(12);
     const inside = shellLinerInside();
     for (const [a, b, c, d] of quads) {
       for (const [p, q, r] of [[a, b, c], [a, c, d]] as const) {
@@ -34,7 +37,7 @@ describe('the Gallery hall shell liner', () => {
       }
     }
     const geometry = buildShellLinerGeometry();
-    expect(geometry.getAttribute('position').count).toBe(8 * 6);
+    expect(geometry.getAttribute('position').count).toBe(12 * 6);
     expect(geometry.index).toBeNull();
   });
 
@@ -48,21 +51,28 @@ describe('the Gallery hall shell liner', () => {
       // no corner of the liner lies inside the room the hall's stone encloses
       const insideRoom = x > min[0] && x < max[0] && y > floorLevel && y < max[1] && z > min[2] && z < -70.32;
       expect(insideRoom).toBe(false);
-      // and none lies beyond the south end wall's back
+      // none lies beyond the south end wall's back (-70.02) or the north end wall's back (-105.0)
       expect(z).toBeLessThan(-70.02);
+      expect(z).toBeGreaterThan(-105.0);
     }
     expect(SHELL_LINER_GAP_M).toBeGreaterThanOrEqual(0.05);
-    // the plate and its strips: behind the painted wall (z -70.25), in front of the wall's back (z -70.02), 5 mm clear
+    // the south plate and its strips: behind the painted wall (z -70.25), in front of the wall's back (z -70.02), 5 mm clear
     for (const z of [SHELL_LINER_SOUTH_PLATE_Z, SHELL_LINER_STRIP_Z]) {
       expect(z).toBeGreaterThan(-70.25 + 0.005);
       expect(z).toBeLessThan(-70.02 - 0.005);
     }
     expect(SHELL_LINER_SOUTH_PLATE_Z).not.toBe(SHELL_LINER_STRIP_Z);
+    // the north plate and its strips: behind the gallery north wall (z -104.5), clear of the burial chamber (-105.0)
+    for (const z of [SHELL_LINER_NORTH_PLATE_Z, SHELL_LINER_NORTH_STRIP_Z]) {
+      expect(z).toBeLessThan(-104.5 - 0.005);
+      expect(z).toBeGreaterThan(-105.0 + 0.005);
+    }
+    expect(SHELL_LINER_NORTH_PLATE_Z).not.toBe(SHELL_LINER_NORTH_STRIP_Z);
   });
 
-  it('leaves the doorway open, with the hole\'s edge inside the wall\'s body', () => {
+  it('leaves both doorways open, with each hole\'s edge inside its wall\'s body', () => {
     const floor = GALLERY_BOUNDS.floorLevel;
-    // the opening itself: x -0.5..0.5, y floor..floor + 2.005
+    // the Key Room opening itself: x -0.5..0.5, y floor..floor + 2.005
     expect(SHELL_LINER_DOORWAY.minX).toBeLessThanOrEqual(-0.5 - 0.005);
     expect(SHELL_LINER_DOORWAY.maxX).toBeGreaterThanOrEqual(0.5 + 0.005);
     expect(SHELL_LINER_DOORWAY.minY).toBeLessThanOrEqual(floor - 0.005);
@@ -72,6 +82,15 @@ describe('the Gallery hall shell liner', () => {
     expect(SHELL_LINER_DOORWAY.maxX).toBeLessThanOrEqual(0.52);
     expect(SHELL_LINER_DOORWAY.minY).toBeGreaterThanOrEqual(floor - 0.02);
     expect(SHELL_LINER_DOORWAY.maxY).toBeLessThanOrEqual(floor + 2.025);
+    // the Burial Chamber opening itself: x -1.1..1.1, y floor..floor + 2.6
+    expect(SHELL_LINER_NORTH_DOORWAY.minX).toBeLessThanOrEqual(-1.1 - 0.005);
+    expect(SHELL_LINER_NORTH_DOORWAY.maxX).toBeGreaterThanOrEqual(1.1 + 0.005);
+    expect(SHELL_LINER_NORTH_DOORWAY.minY).toBeLessThanOrEqual(floor - 0.005);
+    expect(SHELL_LINER_NORTH_DOORWAY.maxY).toBeGreaterThanOrEqual(floor + 2.6 + 0.005);
+    expect(SHELL_LINER_NORTH_DOORWAY.minX).toBeGreaterThanOrEqual(-1.15);
+    expect(SHELL_LINER_NORTH_DOORWAY.maxX).toBeLessThanOrEqual(1.15);
+    expect(SHELL_LINER_NORTH_DOORWAY.minY).toBeGreaterThanOrEqual(floor - 0.03);
+    expect(SHELL_LINER_NORTH_DOORWAY.maxY).toBeLessThanOrEqual(floor + 2.65);
   });
 
   it('stops every line of sight from inside the hall to beyond the south wall, except through the doorway hole', () => {
