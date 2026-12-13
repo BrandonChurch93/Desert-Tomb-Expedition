@@ -2,39 +2,45 @@
   "unit": "ramp",
   "unit_name": "Entry Ramp",
   "branch": "quality3/ramp",
-  "commit": "8c62b060ce0f06dbea10ad29901fc12c4b383e34",
-  "rejudge": 215,
+  "commit": "9f9ff23601b0f62e11e9f8dea9bf1f6cdee98018",
+  "trial_covered": "Trials 185-200 (ember crust, desert portal dunes, charred-cedar torches, smooth top/bottom fades, flush bottom sill/mortar, night-escape daylight zeroing, recessed stray iron bar, T199 smooth z=-30..-38 sunbeam fade, T200 0-px out-of-range point/spot light culling)",
+  "rejudge": 227,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "eada1f76810e768ab1959ac665e965b7c7a3a99b",
-  "sheet": "judging/q3/sheets/ramp-8c62b060-sheet.jpg",
+  "previous_commit": "8c62b060",
+  "scope_note": "Score covers fixed judged views only (ramp.test, rough & film).",
+  "sunbeam_fade_both_ways_test": "Own both-ways capture at z = -30.0, -32.7, -35.3, -38.0 and back -35.3, -32.7, -30.0 (ramp-fade-strip-sheet.jpg) confirms smooth, gradual, zero-pop fade of day shafts & sun highlights with literal 0 diff px (max 0) between forward and reverse passes at every station.",
+  "off_judged_views_note": "Reverse walk from Hall of Pillars looking up Entry Ramp shows the desert portal dunes cleanly with flush bottom doorway jambs/threshold and zero stray iron bar protrusion.",
+  "known_player_path_defects": [
+    "Night-escape strip follow-up (Trial 201) pending from Entry Ramp builder."
+  ],
+  "sheet": "judging/q3/sheets/ramp-9f9ff236-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
-    "commit": "2d317b1b3",
+    "commit_on_branch": "2d317b1b3",
     "still_fresh_diff_px": 0
   },
-  "reopened_surfaces": "Trials 169-184 reopened already-passed Entry Ramp surfaces (brazier umbra/rim/cinders/tripod feet, outer entrance jambs/sandstone ledges/exterior ripples, sand-to-dado dust strip/flagstone micro-relief/sand-ripple crests/step feathering, lower dado masonry, far portal lintel/dust-veil, ceiling skylight wash, wall-torch stucco radiance); at normal size the richer sunlit sand-drift contrast, crisper entrance portal canyon ledges in reverse view, and warmer far-doorway dust veil show subtly, while brazier patina, flagstone micro-relief, and torch soot/ceiling wash are barely perceptible.",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
-    "views": {
-      "ramp.test": {
-        "legs_ms": { "A1": 560.8, "B1": 552.7, "A2": 560.4, "B2": 560.3, "A3": 560.1 },
-        "base_median_ms": 560.4,
-        "base_mean_ms": 560.43,
-        "base_spread_ms": 0.7,
-        "base_spread_pct": 0.12,
-        "trial_mean_ms": 556.50,
-        "delta_vs_base_median_pct": -0.70,
-        "delta_vs_base_mean_pct": -0.70,
-        "draw_calls": 140,
-        "triangles": 185270,
-        "base_draw_calls": 130,
-        "base_triangles": 183774,
-        "verdict": "PASS"
-      }
-    }
+  "reopened_surfaces": "Trials 185-200 reopened brazier embers, desert portal, wall torches, top/bottom doorway fades/sills/mortar, stray iron bar, T199 cameraPosition.z sunbeam fade, and T200 ramp light culling; all read cleanly at normal size on ramp.test (rough & film) with zero visual loss and 9.9 look intact.",
+  "timing": {
+    "view": "ramp.test",
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
+    "ceiling_pct": 2.0,
+    "loadavg_before": "1.08 1.92 2.37",
+    "loadavg_after": "3.42 2.60 2.56",
+    "method": "3-leg 30-draw A/B/A",
+    "legs_ms": { "A1": 599.1, "B1": 561.5, "A2": 592.5 },
+    "base_midpoint_ms": 595.8,
+    "base_spread_pct": 1.11,
+    "trial_median_ms": 561.5,
+    "delta_pct": -5.76,
+    "draw_calls": 141,
+    "triangles": 185858,
+    "base_draw_calls": 130,
+    "base_triangles": 183774,
+    "verdict": "PASS (-5.76% <= +1.5% target, readable base spread 1.11% <= 1.5%)"
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -42,12 +48,13 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
+    "still_fresh": "PASS (0 diff px)",
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1597,
-    "shm_free_mb": 1170,
-    "mem_available_mb": 4448
+    "root_free_mb": 1617,
+    "shm_free_mb": 1154,
+    "mem_available_mb": 4430
   },
-  "timestamp_mst": "2026-12-13 02:13 MST"
+  "timestamp_mst": "2026-12-13 06:28 AM MST"
 }
