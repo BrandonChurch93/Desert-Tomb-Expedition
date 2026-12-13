@@ -923,13 +923,15 @@ float hazeFastSin(float x) {
   float hNorm = clamp((hy + 1.15) / 2.75, 0.0, 1.0);
   // Late-afternoon desert sky & horizon gradient at the canyon mouth:
   // warm backlit amber ground dust -> glowing apricot-gold horizon -> crisp dusty-cerulean desert zenith
-  vec3 lowMist = vec3(0.80, 0.42, 0.16);
-  vec3 midHaze = vec3(0.96, 0.60, 0.26);
-  vec3 horizonGlow = vec3(1.00, 0.80, 0.48);
-  vec3 zenithSky = vec3(0.15, 0.37, 0.69);
+  vec3 lowMist = vec3(0.82, 0.44, 0.17);
+  vec3 midHaze = vec3(0.97, 0.61, 0.27);
+  vec3 horizonGlow = vec3(1.00, 0.81, 0.49);
+  vec3 zenithSky = vec3(0.13, 0.34, 0.66);
   vec3 col = mix(lowMist, midHaze, smoothstep(0.03, 0.24, hNorm));
   col = mix(col, horizonGlow, smoothstep(0.20, 0.50, hNorm));
-  col = mix(col, zenithSky, smoothstep(0.45, 0.94, hNorm) * 0.94);
+  col = mix(col, zenithSky, smoothstep(0.44, 0.96, hNorm) * 0.96);
+  // Subtle deep-cerulean desert zenith richness at the top of the canyon aperture
+  col = mix(col, vec3(0.09, 0.26, 0.56), smoothstep(1.65, 3.10, hy) * 0.28);
   // Delicate wind-swept high-altitude desert cirrus wisps across the upper azure sky (warm apricot-gold underside low, pale cream high)
   float cirrusBand = smoothstep(0.76, 1.48, hy) * (1.0 - smoothstep(2.55, 3.40, hy));
   float cWarp = hazeFastSin(hx * 2.1 - hy * 1.4 + 0.8) * 0.45 + hazeFastSin(hx * 4.8 + hy * 2.9) * 0.18;
@@ -1039,7 +1041,8 @@ float hazeFastSin(float x) {
   float dustWaveB = hazeFastSin(hx * 5.2 - hy * 3.0 + 1.4) * 0.5 + 0.5;
   float dustPlume = smoothstep(0.42, 0.92, dustWaveA * 0.62 + dustWaveB * 0.38)
                   * smoothstep(-1.14, -0.76, hy) * (1.0 - smoothstep(0.08, 0.38, hNorm));
-  col = mix(col, vec3(1.00, 0.78, 0.42), dustPlume * 0.22);
+  float mouthSunPool = smoothstep(-0.56, -0.96, hy) * smoothstep(1.05, 0.08, abs(hx));
+  col = mix(col, vec3(1.00, 0.80, 0.44), clamp(dustPlume * 0.22 + mouthSunPool * 0.16, 0.0, 0.32));
   // Delicate sun-ward upper-left atmospheric scatter (softened over foreground mesa silhouette so rock mass reads solid)
   float sunScatter = smoothstep(-0.95, 0.95, -hx * 0.55 + hy * 0.32) * smoothstep(0.24, 0.92, hNorm);
   float shaftCoord = hx * 0.95 + hy * 0.50 - hz * 0.12;
