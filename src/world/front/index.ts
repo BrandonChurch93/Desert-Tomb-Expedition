@@ -921,6 +921,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               clonedHeroGeometries.push(mergedCourtGeo);
               heroFacade.geometry = mergedCourtGeo;
               heroFacade.material = unifiedCourtMat;
+              heroFacade.renderOrder = -1;
             }
             const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
             const slotCanyonWalls = built.meshes.find((m) => m.name === 'front_slot_canyon_walls') ?? null;
@@ -932,6 +933,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               ]);
               clonedHeroGeometries.push(mergedCanyonGeo);
               slotCanyonWalls.geometry = mergedCanyonGeo;
+              slotCanyonWalls.renderOrder = -2;
               heroLooseRocks.visible = false;
             }
             group.traverse((obj) => {

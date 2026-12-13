@@ -592,7 +592,7 @@ export function applyCanyonRockDetail(
   isOuterCanyon: boolean,
 ): void {
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  const tag = isOuterCanyon ? '_front_canyon_rock_v3' : '_front_cliff_rock_v3';
+  const tag = isOuterCanyon ? '_front_canyon_rock_v4' : '_front_cliff_rock_v4';
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
   mat.onBeforeCompile = (shader) => {
     const outerVertexDecls = isOuterCanyon
@@ -654,26 +654,42 @@ varying vec4 vCliffCourtB;`;
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vRockWorldPos;
-varying vec4 vRockMacro;
+varying vec4 vRockUvA;
+varying vec4 vRockUvB;
+varying vec3 vRockMacro;
 ${outerVertexDecls}`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vRockWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
 {
-  float rwx = vRockWorldPos.x;
-  float rwy = vRockWorldPos.y;
-  float rwz = vRockWorldPos.z;
-  vRockWorldPos.y = rwz + rwx * 0.65;
-  float rSide = rwx >= 0.0 ? 1.0 : -1.0;
+  vec3 rwp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  float rwx = rwp.x;
+  float rwy = rwp.y;
+  float rwz = rwp.z;
+  float rpX = rwz + rwx * 0.65;
+  float rSideFlag = rwx >= 0.0 ? 1.0 : 0.0;
+  float rSide = rSideFlag * 2.0 - 1.0;
+  vec2 rSideOff = vec2(17.3, 9.1) * rSideFlag;
   float vMacroCol = 0.5 + 0.5 * sin(rwz * 0.37 + rwy * 0.29 + rwx * 0.19);
   float vRoughScale = mix(0.70, 1.22, 0.5 + 0.5 * sin(rwz * 0.61 - rwy * 0.43 + rSide * 1.35));
   float vBedY = rwy + sin(rwy * 0.73 + rwz * 0.21 + rSide * 0.8) * 0.26
               + sin(rwy * 1.61 - rwz * 0.14) * 0.11 + rwz * 0.032 * rSide;
   float vLedgeWarp = sin(vBedY * 1.37 + rSide) * 0.48;
-  vRockMacro = vec4(vMacroCol, vRoughScale, vBedY, vLedgeWarp);
+  vec2 rRotLedge = vec2(rpX * 0.988 - vBedY * 0.156 + vLedgeWarp, rpX * 0.156 * rSide + vBedY * 0.988);
+  vRockUvA = vec4(
+    rpX * 1.15 + rSideOff.x,
+    vBedY * 3.6 + rSideOff.y,
+    rRotLedge.x * 2.05 + rSideOff.x * 0.7 + 4.2,
+    (rRotLedge.y - 0.21) * 5.2 + rSideOff.y * 0.7 + 4.2
+  );
+  vRockUvB = vec4(
+    rpX * 8.5 + rSideOff.x * 0.35 + 5.1,
+    vBedY * 14.0 + rSideOff.y * 0.35 + 5.1,
+    vBedY * 2.15 + rwz * 0.42,
+    vBedY * 5.35 + rwz * 0.85
+  );
+  vRockMacro = vec3(vMacroCol, vRoughScale, vBedY * 28.0 + rpX * 1.6);
 ${outerVertexBody}
 }`,
       );
@@ -700,8 +716,9 @@ ${outerVertexBody}
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vRockWorldPos;
-varying vec4 vRockMacro;
+varying vec4 vRockUvA;
+varying vec4 vRockUvB;
+varying vec3 vRockMacro;
 ${outerVertexDecls}
 float frontRockNoise(vec2 p) {
   vec2 i = floor(p);
@@ -739,32 +756,20 @@ vec3 frontRockFastSin3(vec3 x) {
       .replace(
         '#include <tonemapping_fragment>',
         `{
-  float wx = vRockWorldPos.x;
-  float rpX = vRockWorldPos.y;
-  float wz = vRockWorldPos.z;
 ${nrmDeclGlsl}
-  // Seamless world-space wall coordinates (macro sin folds hoisted to vertex shader via vRockMacro)
-  float sideFlag = step(0.0, wx);
-  float sideSign = sideFlag * 2.0 - 1.0;
-  vec2 sideOff = vec2(17.3, 9.1) * sideFlag;
+  // Seamless world-space wall coordinates (linear transforms & macro sin folds hoisted to vertex shader)
   float macroCol = vRockMacro.x;
   float roughScale = vRockMacro.y;
-  float bedY = vRockMacro.z;
-  float nBeds = frontRockNoise(vec2(rpX * 1.15 + sideOff.x, bedY * 3.6 + sideOff.y));
-  // Subtle ~9 deg geological dip + natural ~2.5:1-3:1 sedimentary block proportions (fixes 10:1-12:1 Z-streaking in front.back without dFdx vertical hatching)
-  vec2 rotLedge = vec2(rpX * 0.988 - bedY * 0.156 + vRockMacro.w, rpX * 0.156 * sideSign + bedY * 0.988);
+  float nBeds = frontRockNoise(vRockUvA.xy);
+  // Subtle ~9 deg geological dip + natural ~2.5:1-3:1 sedimentary block proportions
   vec2 nLG = frontRockNoiseLin2(
-    vec2(rotLedge.x * 2.05 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.2) + sideOff * 0.7 + 4.2,
-    vec2(rpX * 8.5 + nBeds * 2.1, bedY * 14.0 - nBeds * 1.8) + sideOff * 0.35 + 5.1
+    vRockUvA.zw + nBeds * vec2(-0.62, 2.184),
+    vRockUvB.xy + nBeds * vec2(2.1, -1.8)
   );
   float nLedge = nLG.x;
   float nGrit = nLG.y;
 
-  vec3 sin3 = frontRockFastSin3(vec3(
-    bedY * 2.15 + nBeds * 1.85 + wz * 0.42,
-    bedY * 5.35 - nBeds * 1.35 + wz * 0.85,
-    bedY * 28.0 + nBeds * 3.4 + rpX * 1.6
-  ));
+  vec3 sin3 = frontRockFastSin3(vec3(vRockUvB.zw, vRockMacro.z) + nBeds * vec3(1.85, -1.35, 3.4));
   float bedWave = sin3.x * 0.56 + sin3.y * 0.44;
   vec4 c1 = clamp(vec4(-0.32 - bedWave, bedWave - 0.30, nBeds - 0.26, nLedge - 0.30) * vec4(2.173913, 2.173913, 2.941176, 2.777778), 0.0, 1.0);
   vec4 c2 = clamp(vec4(0.36 - nBeds, 0.30 - nLedge, nBeds - 0.45, nBeds - 0.60) * vec4(4.545455, 5.0, 6.666667, 6.25), 0.0, 1.0);
