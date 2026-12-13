@@ -2560,11 +2560,22 @@ export function buildFacadeCrownMoulding(): THREE.BufferGeometry {
         positions.push(x, py, pz);
         normals.push(0, pt.ny * inv, pt.nz * inv);
         uvs.push(0.78515625, 0.01171875);
-        const endAO = Math.max(0, (Math.abs(t - 0.5) - 0.36) / 0.14) * 0.14;
-        const s = pt.shade * (1.0 - endAO) * (0.97 + (hash(seed + ix * 11 + ip) - 0.5) * 0.05);
+        const endAO = Math.max(0, (Math.abs(t - 0.5) - 0.32) / 0.18) * 0.24;
+        // Monumental architrave block-to-block tonal variation & weathered vertical masonry joint crevices
+        const blockIdx = Math.floor(ix / 4);
+        const blockTone = (hash(seed + blockIdx * 17.3) - 0.5) * 0.10;
+        const jointGroove = ix > 0 && ix < xSegs && ix % 4 === 0 ? 0.18 : 0.0;
+        // Subtle Egyptian cavetto reed-flute / torus lashing rhythmic relief along the span
+        const fluteMod = ix % 2 === 0 ? 0.04 : -0.04;
+        // Gentle upper-left raking-sun warmth across the protruding crown lip
+        const sunGrad = (0.5 - t) * 0.07 * Math.max(0, pt.nz);
+        const s =
+          pt.shade *
+          (1.0 - endAO - jointGroove) *
+          (0.97 + blockTone + fluteMod + sunGrad + (hash(seed + ix * 11 + ip) - 0.5) * 0.05);
         // Subtle warm golden catchlight on upward-facing sunlit lips, warm umber on shadowed soffits
-        const warmLift = Math.max(0, pt.ny) * 0.06;
-        const coolSoffit = Math.max(0, -pt.ny) * 0.05;
+        const warmLift = Math.max(0, pt.ny) * 0.08 + Math.max(0, sunGrad) * 0.45;
+        const coolSoffit = Math.max(0, -pt.ny) * 0.07 + jointGroove * 0.22;
         colors.push(
           s * (1.02 + warmLift - coolSoffit * 0.3),
           s * (0.96 + warmLift * 0.4 - coolSoffit * 0.6),
