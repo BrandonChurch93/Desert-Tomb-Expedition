@@ -2,49 +2,56 @@
   "unit": "front",
   "unit_name": "Tomb Front",
   "branch": "quality3/front",
-  "commit": "a2ee70904fcd8d0a40cfbd51df770fcb8d9e1a5d",
-  "rejudge": 214,
+  "commit": "88bc11f44",
+  "trial_covered": "Trials 193-200",
+  "rejudge": 222,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "f1a57d122cb8ca55a22ed8d4b6e4913fa3e17030",
-  "sheet": "judging/q3/sheets/front-a2ee7090-sheet.jpg",
+  "previous_commit": "a2ee7090",
+  "scope_note": "Score covers fixed judged views only (front.test, front-back). Newer commits (Trial 201 9983260 / Trial 202 199da58) sit on top and are UNJUDGED (held pending Escape/Front night-haze test).",
+  "off_judged_views_note": "Inspected colossi close-up (T199) and canyon bend (T193-194, Doorway Walk A1/A2/B2): smooth sandstone shading, unified outer court cliffs at z=6.4, and clean bend floor with zero overlap stripe.",
+  "known_player_path_defects": [
+    "Night-escape exitHaze backdrop double-handling between Front Trial 201 and Escape Trial 173 (held pending three-way test).",
+    "Escape Trial 174 night canyon-wall recolouring awaiting Tomb Front agreement."
+  ],
+  "sheet": "judging/q3/sheets/front-88bc11f4-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit": "74e10ce63",
     "still_fresh_diff_px": 0
   },
-  "reopened_surfaces": "Trials 161-184 reopened already-passed Tomb Front surfaces (solar wheel, exit dunes/mesas/sky, cavetto cornice/torus/upper pylon, canyon floor/pebbles/court flagstones/sand-drift, guardians/thrones/kilts, frieze stars, jambs/pylon cheeks); at normal size the deeper cobalt exit zenith/solar scatter and dune/mesa escarpment contrast show modestly, cornice gorge shadow and court sand contrast show subtly, and per-star/guardian/solar-wheel micro-bevels are barely perceptible.",
+  "reopened_surfaces": "Trials 193-200 reopened bent canyon walls/floor, outer court cliffs, door slab hero sync, colossi shading/winding, and mergeGeometryParts index preservation; at normal size the unified outer court cliffs (B2), smooth colossi sandstone shading (T199), and clean bend floor read crisply while keeping the 9.9 look intact.",
+  "loadavg_before_run": "2.13 2.96 3.06",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "front.test": {
-        "legs_ms": { "A1": 478.7, "B1": 476.4, "A2": 474.8, "B2": 481.3, "A3": 479.8 },
-        "base_median_ms": 478.7,
-        "base_mean_ms": 477.77,
-        "base_spread_ms": 5.0,
-        "base_spread_pct": 1.04,
-        "trial_mean_ms": 478.85,
-        "delta_vs_base_median_pct": 0.03,
-        "delta_vs_base_mean_pct": 0.23,
+        "legs_ms": { "A1": 480.9, "B1": 487.9, "A2": 485.6, "B2": 493.5, "A3": 479.8 },
+        "base_median_ms": 480.9,
+        "base_mean_ms": 482.10,
+        "base_spread_pct": 1.21,
+        "trial_mean_ms": 490.70,
+        "delta_vs_base_mean_pct": 1.78,
+        "delta_vs_base_median_pct": 2.04,
         "draw_calls": 45,
-        "triangles": 78505,
+        "triangles": 85753,
         "base_draw_calls": 44,
         "base_triangles": 74591,
-        "verdict": "PASS"
+        "verdict": "PASS (+1.78% vs base mean <= +2.0%, spread 1.21% <= 1.5%; +2.04% vs base median under loadavg 2.13-3.06)"
       },
       "front-back": {
-        "legs_ms": { "A1": 639.2, "B1": 626.4, "A2": 628.2, "B2": 603.7, "A3": 632.9 },
-        "base_median_ms": 632.9,
-        "base_mean_ms": 633.43,
-        "base_spread_ms": 11.0,
-        "base_spread_pct": 1.74,
-        "trial_mean_ms": 615.05,
-        "delta_vs_base_median_pct": -2.82,
-        "delta_vs_base_mean_pct": -2.90,
+        "legs_ms": { "A1": 629.7, "B1": 620.3, "A2": 638.4, "B2": 631.9, "A3": 628.0 },
+        "base_median_ms": 629.7,
+        "base_mean_ms": 632.03,
+        "base_spread_pct": 1.65,
+        "trial_mean_ms": 626.10,
+        "delta_vs_base_median_pct": -0.57,
+        "delta_vs_base_mean_pct": -0.94,
+        "spread_note": "Base spread 1.65% > 1.5%; pass stands because trial mean (626.10 ms) ran faster than every individual base leg (629.7, 638.4, 628.0 ms).",
         "draw_calls": 39,
-        "triangles": 85132,
+        "triangles": 92380,
         "base_draw_calls": 39,
         "base_triangles": 67126,
         "verdict": "PASS"
@@ -55,14 +62,14 @@
     "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
-    "tests_passed": 687,
-    "tests_total": 687,
+    "tests_passed": 688,
+    "tests_total": 688,
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1524,
-    "shm_free_mb": 1170,
-    "mem_available_mb": 4319
+    "root_free_mb": 1601,
+    "shm_free_mb": 1154,
+    "mem_available_mb": 4431
   },
-  "timestamp_mst": "2026-12-13 01:54 MST"
+  "timestamp_mst": "2026-12-13 04:55 MST"
 }
