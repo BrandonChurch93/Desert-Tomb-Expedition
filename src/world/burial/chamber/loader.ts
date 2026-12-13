@@ -915,9 +915,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 _occ += 0.58 * _jFoot * _jFoot + 0.36 * _thCrease * _thCrease;
               }
               _bAo = clamp( 1.0 - _occ, 0.30, 1.0 );
-              if ( abs( _p.x ) < 0.62 && _p.y > -107.52 && _p.y < -105.40 ) {
-                // Fire-gated warm amber bounce & grazing worn-limestone firelight sheen across the central flagstone aisle flanked by the two foreground oil troughs (zero when unlit, T79/T99)
+              if ( abs( _p.x ) < 1.16 && _p.y > -107.52 && _p.y < -104.55 ) {
+                // Fire-gated warm amber bounce & grazing worn-limestone firelight sheen across the central flagstone aisle and tapering softly through the south doorway threshold sill into the Gallery Hall (zero when unlit, T79/T99/T163)
                 float _aLit = step( 0.001, lightMapIntensity );
+                float _aInAisle = step( abs( _p.x ), 0.62 ) * clamp( ( -105.35 - _p.y ) * 3.0, 0.0, 1.0 );
                 float _aSide = 0.52 + 0.48 * smoothstep( 0.05, 0.46, abs( _p.x ) );
                 float _aLen = clamp( ( _p.y + 107.52 ) * 2.8, 0.0, 1.0 ) * clamp( ( -105.40 - _p.y ) * 2.8, 0.0, 1.0 );
                 vec2 _aW1 = abs( fract( _p * 0.71 + vec2( _p.y * 0.31, -_p.x * 0.29 ) ) * 2.0 - 1.0 );
@@ -925,8 +926,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _aLuma = clamp( dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) * 4.5, 0.0, 1.0 );
                 float _aF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _aFresnel = _aF1 * _aF1 * _aF1;
-                reflectedLight.indirectDiffuse += vec3( 0.088, 0.042, 0.011 ) * _aSide * _aLen * _aLit;
-                reflectedLight.indirectSpecular += vec3( 0.105, 0.056, 0.017 ) * _aFresnel * _aWear * _aLuma * _aSide * _aLen * _aLit;
+                reflectedLight.indirectDiffuse += vec3( 0.088, 0.042, 0.011 ) * _aSide * _aLen * _aInAisle * _aLit;
+                reflectedLight.indirectSpecular += vec3( 0.105, 0.056, 0.017 ) * _aFresnel * _aWear * _aLuma * _aSide * _aLen * _aInAisle * _aLit;
+                // Soft warm chamber-fire floor spill tapering smoothly across the south doorway threshold sill (z = -105.65..-104.60, Re-Judge 205 Gap #3)
+                float _sillZ = clamp( ( _p.y + 105.65 ) * 2.6, 0.0, 1.0 ) * clamp( ( -104.60 - _p.y ) * 1.35, 0.0, 1.0 );
+                float _sillX = clamp( ( 1.15 - abs( _p.x ) ) * 1.6, 0.0, 1.0 );
+                float _sillSpill = _sillZ * _sillZ * ( 0.42 + 0.58 * _sillX ) * _aLit;
+                reflectedLight.indirectDiffuse += vec3( 0.095, 0.044, 0.012 ) * _sillSpill;
+                reflectedLight.indirectSpecular += vec3( 0.085, 0.042, 0.013 ) * _aFresnel * _sillSpill;
               }
             } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) < 1.85 && vBurialWorldPos.y > -0.96 ) {
               // South doorway lintel & inner soffit: monumental keystone & flanking architrave joints, cavetto-cornice & torus-roll grooves, weathered limestone grain, deep corridor soffit recession, and fire-gated chiseled bevel catchlights along chamber-facing moldings (zero when unlit, T80/T85/T97/T118/T135)
@@ -978,6 +985,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _jMask = _jDepth * _jHeight * ( 1.0 - 0.85 * _jRecess ) * ( 1.0 - 0.65 * _jCourseJoint ) * ( 1.0 - 0.60 * _jPilasterGroove ) * _jLit;
               reflectedLight.indirectDiffuse += vec3( 0.084, 0.042, 0.013 ) * ( _jInner + 0.42 * _jOuterBevel ) * ( 1.0 + 0.48 * _jCourseBevel ) * _jMask;
               reflectedLight.indirectSpecular += vec3( 0.125, 0.068, 0.021 ) * ( 0.72 * _jInnerEdge + 0.52 * _jOuterBevel + 0.62 * _jCourseBevel ) * ( 0.72 + 0.28 * ( 1.0 - _jGrain * 3.0 ) ) * _jMask;
+              // Soft warm floor-spill taper climbing the lower inner doorway jamb reveals right at the south threshold sill (burial-back-rough, Re-Judge 205 Gap #3 / T163)
+              float _jSillZ = clamp( ( -104.55 - vBurialWorldPos.z ) * 1.15, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.z + 105.58 ) * 3.2, 0.0, 1.0 );
+              float _jSillY = clamp( ( -1.55 - vBurialWorldPos.y ) * 0.62, 0.0, 1.0 );
+              float _jSillReveal = clamp( ( 1.34 - abs( vBurialWorldPos.x ) ) * 4.5, 0.0, 1.0 );
+              float _jSillGlow = _jSillZ * _jSillY * _jSillY * _jSillReveal * ( 1.0 - 0.55 * _jCourseJoint ) * _jLit;
+              reflectedLight.indirectDiffuse += vec3( 0.072, 0.032, 0.0085 ) * _jSillGlow;
+              reflectedLight.indirectSpecular += vec3( 0.048, 0.022, 0.0065 ) * _jSillGlow * ( 0.65 + 0.35 * ( 1.0 - _jGrain * 3.0 ) );
             }
             if ( vBurialWorldPos.y > -3.48 && vBurialWorldPos.y < -3.08 && vBurialWorldPos.z > -107.58 && vBurialWorldPos.z < -105.42 && abs( abs( vBurialWorldPos.x ) - 0.812 ) < 0.28 ) {
               // Monumental fitted ashlar stone curb-block mortar joints, block-to-block sandstone tone & mineral weathering, organic smoky flame-rim soot staining across the top coping, base-to-floor footing AO, and fire-gated molten-oil inner-channel glow (zero when unlit, T83/T113/T121)
