@@ -220,7 +220,7 @@ const SHAFT_VERTEX = /* glsl */ `
     vCamDistSq = dot(mv.xyz, mv.xyz);
     float streakWave = 0.5 + 0.34 * sin(uv.x * 25.1327 + 0.55 * sin(uv.x * 12.5664))
       + 0.16 * sin(uv.x * 37.6991 + 1.2);
-    vStreaks = mix(1.0, 0.64 + 0.68 * streakWave, uStreakStrength);
+    vStreaks = mix(1.0, 0.54 + 0.88 * streakWave, uStreakStrength);
     float alongY = mix(uLowLevel, 1.0, smoothstep(uFadeLowY, uFadeHighY, wp.y));
     float alongLen = mix(1.0, 1.0 - uLengthFalloff, smoothstep(0.0, 1.0, uv.y));
     vAlongFactor = alongY * alongLen;
@@ -281,8 +281,8 @@ const SHAFT_FRAGMENT = /* glsl */ `
       // Softer, wider-feathered side edges in reverse view so the descending sunbeam dissolves into dusty air
       float effRimPower = mix(uRimPower * 1.48, uRimPower, sunFwd);
       float outerRim = pow(ndv, effRimPower);
-      float oculusHot = 1.0 - smoothstep(0.0, 0.38, vUv.y);
-      float coreRim = outerRim * outerRim * mix(0.38, 0.68 + 0.48 * oculusHot, sunFwd);
+      float oculusHot = 1.0 - smoothstep(0.0, 0.44, vUv.y);
+      float coreRim = outerRim * outerRim * mix(0.38, 0.72 + 0.68 * oculusHot, sunFwd);
       rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.76, 0.52, sunFwd), ndv);
     }
     // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
