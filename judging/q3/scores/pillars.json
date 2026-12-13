@@ -2,45 +2,58 @@
   "unit": "pillars",
   "unit_name": "Hall of Pillars",
   "branch": "quality3/pillars",
-  "commit": "f86b53af1d15216739e90ee96c7440d1d4a20f32",
-  "trial_covered": "Trials 200-212 (flush threshold sills, Treasury monolith pylon, far-door emissive mask, sand drift lift, curb Z-fighting fix, sunbeam/mirror-beam soften, far lotus bounce, south wall bounce, P2-A oil bed, P2-C far-door sill UV, P2-B Treasury pylon UV/tone, P2-D unlit bronze mirrors, Trial 212 Hands 3a lower column band temper)",
-  "rejudge": 225,
+  "commit": "c3845e37c2b831a83cf6d0e48151db71d1049303",
+  "trials_covered": "Trials 213-214 (T213 b6f8cfeec aged temple bronze mirror rim replacing olive-yellow tint; T214 c3845e37c carried-torch highlight roll-off on Treasury doorway pylon surround)",
+  "rejudge": 238,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "ce8b52d07e3db817cc560ba0235be137841ed7ee",
-  "scope_note": "Full 4-view re-score covers fixed judged views only (pillars.s04, walk.forward, walk.mid, walk.return).",
-  "motion_check_first_left_column": "Own 4-frame walking capture passing first left column (z = -29.2, -29.8, -30.4, -31.0; pillars-motion-sheet.jpg) confirms the gold chevron edge is completely steady with zero sparkle, crawl, or close-firelight blowout.",
-  "off_judged_views_note": "In walk.return through the open south doorway into the unlit Entry Ramp, a faint vertical cobweb drape remains visible against the dark opening; the Hands-owned entry torch-holder white patch did not show in any of the 4 judged views.",
-  "known_player_path_defects": [
-    "White patch on entry torch holder (owner: Hands; ordered fixed by Lead; not visible in the 4 judged views)."
-  ],
-  "sheet": "judging/q3/sheets/pillars-f86b53af-sheet.jpg",
+  "previous_commit": "f86b53af1d15216739e90ee96c7440d1d4a20f32",
+  "sheet": "judging/q3/sheets/pillars-c3845e37-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": {
+  "judging_views": {
+    "fixed_views_for_score": [
+      "pillars.s04 (rough)",
+      "pillars.s04 (film)"
+    ],
+    "off_judged_views_observation": "Walking close-up with carried torch confirms Trial 213 mirror rims read as rich aged temple bronze (zero olive-yellow tint) and Trial 214 Treasury doorway pylon surround holds warm sandstone detail under close carried torchlight without blowout.",
+    "known_player_path_defects": "Treasury doorway player-path view with Blade Bridge Trial 175 will also be verified on the joined build per Lead ruling."
+  },
+  "commit_826e6355": {
     "present": true,
     "commit_on_branch": "92b389e52",
-    "still_fresh_diff_px": 0
+    "still_fresh_test": "PASS (1/1 in 214.39 s, 0 diff px)"
   },
-  "reopened_surfaces": "Trials 200-212 reopened far-door and Treasury threshold sills, Treasury pylon surround, oil-trough beds/curbs, unlit mirror discs, sunbeam/mirror-beam edges, south wall & lotus capital bounce, and lower column painted bands; all read cleanly at normal size across all 4 views and the 9.9 look holds cleanly.",
-  "timing": {
-    "view": "pillars.s04",
-    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "target_pct": 1.5,
-    "ceiling_pct": 2.0,
-    "loadavg_before": "1.92 1.84 2.22",
-    "loadavg_after": "3.68 2.96 2.61",
+  "reopened_surfaces": [
+    {
+      "trial": "T213 (b6f8cfeec)",
+      "surface": "mirror bronze rim tint (aged temple bronze)",
+      "shows_at_normal_size": true
+    },
+    {
+      "trial": "T214 (c3845e37c)",
+      "surface": "carried-torch highlight roll-off on Treasury doorway pylon surround",
+      "shows_at_normal_size": true
+    }
+  ],
+  "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "legs_ms": { "A1": 1812.6, "B1": 1809.4, "A2": 1804.0 },
-    "base_midpoint_ms": 1808.3,
-    "base_spread_pct": 0.48,
-    "trial_median_ms": 1809.4,
-    "delta_pct": 0.06,
-    "draw_calls": 94,
-    "triangles": 114088,
-    "base_draw_calls": 96,
-    "base_triangles": 120858,
-    "verdict": "PASS (+0.06% <= +1.5% target, readable base spread 0.48% <= 1.5%)"
+    "loadavg_before": "2.04 1.91 2.26",
+    "views": {
+      "pillars.s04": {
+        "legs_ms": { "A1": 1783.0, "B1": 1806.6, "A2": 1777.7 },
+        "base_midpoint_ms": 1780.35,
+        "base_spread_pct": 0.30,
+        "trial_median_ms": 1806.6,
+        "delta_vs_base_midpoint_pct": 1.47,
+        "delta_vs_fastest_base_pct": 1.63,
+        "draw_calls": 94,
+        "triangles": 114088,
+        "base_draw_calls": 96,
+        "base_triangles": 120858,
+        "verdict": "PASS (+1.47% <= +1.5% target, readable base spread 0.30% <= 1.5%)"
+      }
+    }
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -48,13 +61,14 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh": "PASS (0 diff px)",
+    "still_fresh_ms": 214389,
     "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1617,
-    "shm_free_mb": 1153,
-    "mem_available_mb": 4420
+  "resources": {
+    "root_free_mb": 1556,
+    "dev_shm_free_mb": 1492,
+    "mem_available_mb": 4702
   },
-  "timestamp_mst": "2026-12-13 05:56 AM MST"
+  "notes": "Fixed views pillars.s04 (rough & film) hold 9.9. Walking close-ups with carried torch confirm Trial 213 aged temple bronze mirror rim (eliminating olive-yellow tint) and Trial 214 carried-torch highlight roll-off on the Treasury doorway pylon surround (zero close-range blowout). Timing on pillars.s04 lands at +1.47% vs baseline midpoint with tight 0.30% base spread (<= +1.5% target); 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 214.39 s.",
+  "timestamp_mt": "2026-12-13 09:43:00 MST"
 }
