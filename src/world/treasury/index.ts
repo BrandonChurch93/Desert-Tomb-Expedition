@@ -379,8 +379,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           // Ground the mound perimeter into the flagstones with soft contact shadow
           float _sandSkirt = _sand * (1.0 - clamp((_twp.y + 3.495) * 5.5, 0.0, 1.0));
           _depthFall *= (1.0 - 0.42 * _sandSkirt);
+          float _flatFloor = step(_twp.y, -3.46) * step(0.90, _twn.y) * step(_sand, 0.001);
           vTMasks = vec4(_outer, _depthFall * _ceilDark, _hero, _chestMask * _chestH + _outer * _wallY - step(0.5, -_twn.y));
-          vTExtra = vec4(_sconce, _sand, _twp.x, _twp.z);`,
+          vTExtra = vec4(_sconce, _sand - _flatFloor, _twp.x, _twp.z);`,
         );
       const sharedOrm =
         mat.roughnessMap !== null &&
@@ -682,8 +683,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
                 outgoingLight -= over * (0.48 * (1.0 - heroMask));
               }
-              // Burnished antique bronze-gilt rim, hub, and spokes on left-foreground chariot wheel (SR2 05; _rw excludes cool limestone floor)
-              if (vTExtra.w < -41.55 && vTExtra.w > -42.18 && vTExtra.z > 8.25 && vTExtra.z < 9.38 && vTMasks.w < 0.38) {
+              // Burnished antique bronze-gilt rim, hub, and spokes on left-foreground chariot wheel (SR2 05; vTExtra.y >= -0.5 excludes flat floor under wheel)
+              if (vTExtra.w < -41.55 && vTExtra.w > -42.18 && vTExtra.z > 8.25 && vTExtra.z < 9.38 && vTMasks.w < 0.38 && vTExtra.y >= -0.5) {
                 float _rw = clamp((outgoingLight.r - outgoingLight.b * 1.55) * 22.0, 0.0, 1.0);
                 float _wSide = clamp(0.82 - (vTExtra.z - 8.832) * 0.65, 0.50, 1.22);
                 float _wLuma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
@@ -695,7 +696,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v80-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v81-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
