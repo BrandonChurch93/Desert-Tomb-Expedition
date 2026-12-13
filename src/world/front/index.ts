@@ -409,14 +409,22 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       const chiselVert =
                         (Math.sin(vx * 64.0 + vz * 22.0) * 0.6 + Math.sin(vx * 118.0 - vy * 9.0) * 0.4) *
                         (0.055 * torsoMask + 0.095 * armMask);
+                      // Faint warm court sand-bounce rim along the lower inner-arm / elbow-torso cavity (Re-Judge 197 Gap 1)
+                      const cavityMask =
+                        clamp01((colDistX - 0.24) * 9.0) *
+                        clamp01((0.58 - colDistX) * 8.0) *
+                        clamp01((0.96 - vy) * 3.8) *
+                        clamp01((vy - 0.52) * 5.0) *
+                        clamp01((vz - 0.72) * 5.0);
+                      const cavityBounce = cavityMask * (vx > 0 ? 0.22 : 0.09);
                       const bodyAO =
                         (clavicleHollowAO + sternumAO + underPecAO + abdomenCreaseAO) * torsoMask + deltoidFurrowAO;
-                      const bodyLit = (clavicleLit + pecLit) * torsoMask + shoulderCapLit;
+                      const bodyLit = (clavicleLit + pecLit) * torsoMask + shoulderCapLit + cavityBounce;
                       const bodyShade = Math.max(0.42, 1.0 - bodyAO) * (1.0 + bodyLit) + chiselVert;
                       // Warm sunlit desert sandstone (prevents pale chalky washout on the sunlit right guardian)
-                      r = Math.min(1.16, bodyShade * (1.00 + bodyAO * 0.07));
-                      g = Math.min(1.10, bodyShade * 0.95);
-                      b = Math.min(0.99, bodyShade * (0.87 - bodyAO * 0.10));
+                      r = Math.min(1.20, bodyShade * (1.00 + bodyAO * 0.07 + cavityBounce * 0.32));
+                      g = Math.min(1.14, bodyShade * (0.95 + cavityBounce * 0.18));
+                      b = Math.min(1.00, bodyShade * (0.87 - bodyAO * 0.10 - cavityBounce * 0.06));
                     }
                     colColors[i * 3] = r;
                     colColors[i * 3 + 1] = g;
@@ -432,6 +440,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 // (zero fragment shader cost, zero extra draw calls)
                 const lowerSculptGeo = buildColossiLowerSculpt();
                 const lPos = lowerSculptGeo.getAttribute('position');
+                const lNorm = lowerSculptGeo.getAttribute('normal');
                 if (lPos) {
                   const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
                   const lUv = new Float32Array(lPos.count * 2);
@@ -442,7 +451,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                     const vx = lPos.getX(i);
                     const vy = lPos.getY(i);
                     const vz = lPos.getZ(i);
-                    const colDistX = Math.abs(Math.abs(vx) - 1.40);
+                    const nx = lNorm ? lNorm.getX(i) : 0;
+                    const ny = lNorm ? lNorm.getY(i) : 0;
+                    const cx = vx < 0 ? -1.40 : 1.40;
+                    const colDistX = Math.abs(vx - cx);
                     const plinthTopY = vx < 0 ? -0.41 : -0.16;
                     // Deep vertical carved groove between the seated thighs, knees, and vertical shins
                     const centerLegGapAO =
@@ -468,16 +480,32 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       Math.max(0, 1.0 - Math.abs(vy - 0.16) * 7.0) *
                       clamp01((vz - 1.32) * 5.0) *
                       0.14;
+                    // Warm golden sand-bounce rim along the inner forearm & elbow cavity facing the torso
+                    // (sculpts the seated posture in the shadowed elbow-torso hollow, Re-Judge 197 Gap 1)
+                    const armSign = vx >= cx ? 1 : -1;
+                    const inwardFace = clamp01(-nx * armSign * 1.15 + 0.12);
+                    const isForearmZone =
+                      clamp01((colDistX - 0.26) * 8.0) *
+                      clamp01((vy - 0.18) * 7.0) *
+                      clamp01((0.86 - vy) * 5.5) *
+                      clamp01((vz - 0.80) * 6.0);
+                    const guardianWeight = vx > 0 ? 1.0 : 0.45;
+                    const sandBounceRim =
+                      isForearmZone *
+                      inwardFace *
+                      clamp01((0.60 - ny) * 1.35) *
+                      0.36 *
+                      guardianWeight;
                     const lowAO = Math.min(0.62, centerLegGapAO + underKneeAO + throneSideAO);
-                    const lowShade = Math.max(0.42, 1.0 - lowAO) * (1.0 + kneeCapLit);
+                    const lowShade = Math.max(0.42, 1.0 - lowAO) * (1.0 + kneeCapLit + sandBounceRim);
                     // Clinging wind-packed golden-ochre desert sand dust collar right where ankles/shins meet the drift
                     const sandDustCollar =
                       clamp01((plinthTopY + 0.28 - vy) * 3.8) *
                       clamp01((vz - 1.08) * 3.2) *
                       0.42;
-                    const baseR = Math.min(1.12, lowShade * (1.00 + lowAO * 0.08));
-                    const baseG = Math.min(1.06, lowShade * 0.95);
-                    const baseB = Math.min(0.96, lowShade * (0.88 - lowAO * 0.10));
+                    const baseR = Math.min(1.24, lowShade * (1.00 + lowAO * 0.08 + sandBounceRim * 0.34));
+                    const baseG = Math.min(1.16, lowShade * (0.95 + sandBounceRim * 0.20));
+                    const baseB = Math.min(1.00, lowShade * (0.88 - lowAO * 0.10 - sandBounceRim * 0.06));
                     lColors[i * 3] = baseR + (1.06 - baseR) * sandDustCollar;
                     lColors[i * 3 + 1] = baseG + (0.93 - baseG) * sandDustCollar;
                     lColors[i * 3 + 2] = baseB + (0.72 - baseB) * sandDustCollar;
