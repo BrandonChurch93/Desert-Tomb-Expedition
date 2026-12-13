@@ -712,10 +712,17 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                     float _inWall = clamp( ( 0.22 - _tx ) * 6.25, 0.0, 1.0 );
                     float _topLip = clamp( ( vBurialWorldPos.y + 3.22 ) * 9.5, 0.0, 1.0 );
                     float _soot = clamp( ( _inWall * 0.90 + _topLip * 0.55 ) * ( 0.55 + 0.58 * _g1 ), 0.0, 0.92 );
-                    float _blk = fract( ( _sp.y + 107.50 ) * 2.0 );
+                    float _blkCoord = ( _sp.y + 107.50 ) * 2.0;
+                    float _blk = fract( _blkCoord );
+                    float _cBlkHash = fract( floor( _blkCoord ) * 0.75487766 + step( 0.0, _sp.x ) * 0.317 );
+                    float _cBlkTone = 0.82 + 0.34 * _cBlkHash;
                     float _joint = 1.0 - 0.68 * clamp( 1.0 - min( _blk, 1.0 - _blk ) * 15.4, 0.0, 1.0 );
+                    float _capSeam = 1.0 - 0.44 * clamp( 1.0 - abs( vBurialWorldPos.y + 3.215 ) * 28.0, 0.0, 1.0 ) * ( 1.0 - _inWall * 0.55 );
+                    float _baseCrease = 1.0 - 0.46 * clamp( ( -3.41 - vBurialWorldPos.y ) * 12.0, 0.0, 1.0 );
+                    float _outerArris = clamp( ( _tx - 0.14 ) * 10.0, 0.0, 1.0 ) * clamp( 1.0 - abs( vBurialWorldPos.y + 3.145 ) * 24.0, 0.0, 1.0 );
                     _weathered *= mix( vec3( 0.88, 0.85, 0.82 ), vec3( 0.52, 0.51, 0.50 ), _soot )
-                      * ( 0.40 * ( 0.72 + 0.42 * _g2 ) * _joint * ( 1.0 - _soot * 0.70 ) );
+                      * ( 0.42 * ( 0.72 + 0.42 * _g2 ) * _cBlkTone * _joint * _capSeam * _baseCrease * ( 1.0 - _soot * 0.68 ) );
+                    _weathered += vec3( 0.052, 0.036, 0.020 ) * _outerArris * ( 0.65 + 0.35 * _g1 );
                   } else if ( _sp.y < -107.45 && abs( _sp.x ) < 1.92 && vBurialWorldPos.y < -2.98 ) {
                     // Front stepped dais risers & treads (burial-walker-rough): per-block sandstone tone variation, recessed vertical joints, under-nosing shadow & settled tomb-dust/trough-abutment soot (T125)
                     float _dCourse = step( -3.24, vBurialWorldPos.y );
