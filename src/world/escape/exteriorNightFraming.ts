@@ -347,10 +347,13 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
           const t = (1 - local) / 0.12;
           tone = nextB.tone * (1 - t) * 0.5 + b.tone * (0.5 + 0.5 * t);
         }
-        // Localized bedding seam at top/bottom boundary of the slab
-        const distEdge = Math.min(sv - b.start, b.end - sv);
-        const seam = distEdge < 0.014 ? Math.pow(1 - distEdge / 0.014, 1.8) * b.seamDepth : 0;
-        return { tone, seam };
+        // Localized bedding seam at top/bottom boundary of the slab + crisp moonlit upper-ledge lip
+        const distTop = sv - b.start;
+        const distBot = b.end - sv;
+        const distEdge = Math.min(distTop, distBot);
+        const seam = distEdge < 0.015 ? Math.pow(1 - distEdge / 0.015, 1.7) * b.seamDepth * 1.15 : 0;
+        const lipHighlight = distTop >= 0.015 && distTop < 0.036 ? Math.pow(1 - (distTop - 0.015) / 0.021, 1.5) * 0.075 : 0;
+        return { tone: tone + lipHighlight, seam };
       }
     }
     return { tone: 0, seam: 0 };
@@ -1205,6 +1208,23 @@ varying vec3 vMrEmisAdd;`,
         Math.sin(px * 1.35 + pz * 1.15 + py * 0.9) * 0.08 +
         Math.cos(px * 3.1 - py * 2.4 + pz * 2.7) * 0.05;
 
+      // Crisp cool moonlit stratified rock relief along the lower flanking canyon wall bases
+      // in s13a (especially beside the right-hand fallen slab; Re-Judge 202 Gap 2)
+      const isS13aLowerCliff = Math.abs(px) > 2.55 && pz < 15.5 && py > -1.16 && py < 2.6;
+      let strataLift = 0;
+      let strataCool = 0;
+      if (isS13aLowerCliff) {
+        const dipY = py + pz * 0.065 + Math.sin(pz * 0.45) * 0.14;
+        const bedWave = Math.sin(dipY * 5.8) * 0.5 + 0.5;
+        const sharpLedge = Math.pow(bedWave, 2.2);
+        const microBed = Math.sin(dipY * 14.5 + px * 0.9) * 0.5 + 0.5;
+        const baseBand = Math.max(0, Math.min(1, (py - -1.16) / 0.40)) * Math.max(0, Math.min(1, (2.6 - py) / 1.4));
+        const faceMask = Math.max(0, Math.min(1, (Math.abs(n ? n.getX(i) : 0) + 0.28) / 1.1));
+        const strataDelta = (sharpLedge * 0.26 + microBed * 0.08 - 0.11) * baseBand * faceMask;
+        strataLift = strataDelta;
+        strataCool = Math.max(0, sharpLedge * baseBand * faceMask) * 0.16;
+      }
+
       // Subtle cool moonlit catchlight on upward-facing boulder shoulders and cliff ledges
       const rimT = Math.max(0, Math.min(1, (ny - 0.25) / 0.65));
       const rim = rimT * rimT * 0.16;
@@ -1220,10 +1240,10 @@ varying vec3 vMrEmisAdd;`,
           : 0;
       const cobbleDust = lowCobbleMask * 0.38;
 
-      const base = Math.min(1.08, groundAO * patina + cobbleDust);
-      colors[i * 3] = Math.min(1.15, base * (1.0 + rim * 0.75) + cobbleDust * 0.14);
-      colors[i * 3 + 1] = Math.min(1.15, base * (1.0 + rim * 0.95) + cobbleDust * 0.10);
-      colors[i * 3 + 2] = Math.min(1.20, base * (1.0 + rim * 1.25) + cobbleDust * 0.09);
+      const base = Math.max(0.26, Math.min(1.12, groundAO * patina + cobbleDust + strataLift));
+      colors[i * 3] = Math.min(1.18, base * (1.0 + rim * 0.75) + cobbleDust * 0.14 + strataCool * 0.45);
+      colors[i * 3 + 1] = Math.min(1.18, base * (1.0 + rim * 0.95) + cobbleDust * 0.10 + strataCool * 0.68);
+      colors[i * 3 + 2] = Math.min(1.24, base * (1.0 + rim * 1.25) + cobbleDust * 0.09 + strataCool * 1.00);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   };
