@@ -759,6 +759,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                     _weathered = mix( _weathered, vec3( 0.19, 0.16, 0.13 ) * ( 0.84 + 0.28 * _g1 ), _dDust * 0.34 );
                   }
                 }
+                if ( vBurialWorldPos.y < -3.44 && _sp.y > -107.56 && _sp.y < -105.25 && abs( _sp.x ) < 0.62 ) {
+                  // Foreground processional aisle pavers between the two oil troughs (burial-walker-rough, T154): richer aged sandstone tone, texture-aligned dusty mortar seams & inner-curb soot drift
+                  float _aCurbSoot = clamp( ( abs( _sp.x ) - 0.34 ) * 4.5, 0.0, 1.0 ) * ( 0.58 + 0.42 * _g1 );
+                  float _aWear = ( 1.0 - clamp( abs( _sp.x ) * 2.2, 0.0, 1.0 ) ) * ( 0.55 + 0.45 * _g2 );
+                  float _aSeam = clamp( ( _luma - 0.140 ) * 8.0, 0.0, 1.0 );
+                  _weathered *= ( 0.76 + 0.10 * _aWear ) * ( 1.0 - 0.34 * _aCurbSoot );
+                  _weathered = mix( _weathered, vec3( 0.25, 0.21, 0.16 ) * ( 0.84 + 0.28 * _g2 ), _aSeam * 0.42 * ( 1.0 - 0.45 * _aCurbSoot ) );
+                }
                 if ( _sp.y > -105.85 ) {
                   // Threshold dust & jamb-base weathering where the doorway meets the chamber floor
                   float _jBase = clamp( ( abs( _sp.x ) - 0.82 ) * 3.8, 0.0, 1.0 ) * clamp( ( _sp.y + 105.78 ) * 2.8, 0.0, 1.0 );
