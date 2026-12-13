@@ -875,7 +875,11 @@ export class EscapeNightAtmosphereController {
       // Fade out sunlit daytime desert haze wisps & motes during night escape so
       // the 32x32 golden sunset haze ribbons never paint vertical bands across s13b sand.
       const savedDaytimeHaze: SavedDaytimeHaze[] = [];
-      for (const hazeName of ['camp_desert_haze_wisps', 'camp_sunlit_dust_motes']) {
+      for (const hazeName of [
+        'camp_desert_haze_wisps',
+        'camp_sunlit_dust_motes',
+        'front_canyon_exit_haze',
+      ]) {
         const hazeObj = scene.getObjectByName(hazeName);
         if (hazeObj) {
           const mat =
