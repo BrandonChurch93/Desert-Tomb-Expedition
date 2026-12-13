@@ -285,7 +285,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v10';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v11';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -313,6 +313,11 @@ float campRockHash(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
   return fract((p3.x + p3.y) * p3.z);
+}
+
+float campWave(float x) {
+  float t = abs(fract(x * 0.15915494) * 2.0 - 1.0);
+  return t * t * (3.0 - 2.0 * t);
 }
 
 float campRockNoise(vec2 p) {
@@ -409,7 +414,7 @@ float campRockNoise(vec2 p) {
     if (cleftWall > 0.001) {
       float cleftBedY = wy + wx * 0.03 + wz * 0.02;
       float cleftN1 = campRockNoise(vec2((wx + wz * 0.6) * 0.26, cleftBedY * 1.25));
-      float cleftN2 = 0.5 + 0.5 * sin((wx - wz * 0.4) * 1.45 + cleftBedY * 4.4 + cleftN1 * 3.4);
+      float cleftN2 = campWave((wx - wz * 0.4) * 1.45 + cleftBedY * 4.4 + cleftN1 * 3.4);
       float cleftLedge = smoothstep(0.24, 0.76, cleftN1) * 0.62 + cleftN2 * 0.38;
       float cleftSeam = smoothstep(0.18, 0.02, abs(fract(cleftBedY * 0.62 + cleftN1 * 0.36) - 0.5));
       float cleftJoint = smoothstep(0.11, 0.015, abs(fract((wx * 0.48 - wz * 0.36) + cleftN1 * 0.32 + wy * 0.04) - 0.5));
@@ -426,9 +431,9 @@ float campRockNoise(vec2 p) {
     if (nearStrataMask > 0.001) {
       float strataFade = 1.0 - smoothstep(50.0, 76.0, camDist) * 0.24;
       float alongWall = wx * 0.82 - wz * 0.57;
-      float nBedY = wy + sin(alongWall * 0.16) * 0.26;
+      float nBedY = wy + (campWave(alongWall * 0.16) - 0.5) * 0.52;
       float nMacro = campRockNoise(vec2(alongWall * 0.20, nBedY * 1.10));
-      float nMed = 0.5 + 0.5 * sin(alongWall * 1.15 + nMacro * 3.8 + nBedY * 2.6);
+      float nMed = campWave(alongWall * 1.15 + nMacro * 3.8 + nBedY * 2.6);
       float nShelf = smoothstep(0.22, 0.78, nMacro) * 0.66 + nMed * 0.34;
       float nBedCycle = fract(nBedY * 0.56 + nMacro * 0.32);
       float nSeam = smoothstep(0.14, 0.02, abs(nBedCycle - 0.5));
@@ -436,7 +441,7 @@ float campRockNoise(vec2 p) {
 
       // Fine crisp micro-strata ledges & vertical fracture fissures across upper sandstone faces
       float upperFace = smoothstep(0.8, 3.6, wy);
-      float nMicro = 0.5 + 0.5 * sin(alongWall * 2.1 - nMacro * 4.2 + nBedY * 5.4);
+      float nMicro = campWave(alongWall * 2.1 - nMacro * 4.2 + nBedY * 5.4);
       float microCycle = fract(nBedY * 1.65 + nMacro * 0.48 + nMed * 0.16);
       float microUndercut = smoothstep(0.11, 0.015, abs(microCycle - 0.52)) * (0.48 + 0.52 * nMicro);
       float microLip = smoothstep(0.12, 0.025, abs(microCycle - 0.36)) * (0.45 + 0.55 * nMicro);
@@ -455,8 +460,8 @@ float campRockNoise(vec2 p) {
       vec3 varnishTint = vec3(1.0);
       if (wy > 1.0) {
         float streakX = alongWall * 1.55 + (nMacro - 0.5) * 0.75;
-        float vStreakA = 0.5 + 0.5 * sin(streakX * 1.9 + wy * 0.18 + nMacro * 4.4);
-        float vStreakFine = 0.5 + 0.5 * sin(streakX * 4.8 + wy * 0.36 + nMacro * 3.1);
+        float vStreakA = campWave(streakX * 1.9 + wy * 0.18 + nMacro * 4.4);
+        float vStreakFine = campWave(streakX * 4.8 + wy * 0.36 + nMacro * 3.1);
         float steepWall = 1.0 - abs(nrm.y) * 0.65;
         float varnish =
           smoothstep(0.38, 0.84, vStreakA) *
@@ -476,8 +481,8 @@ float campRockNoise(vec2 p) {
     // Organic windblown sand-dust drift apron along the lower cliff-to-dune foot on near mouth walls
     if (wy < 1.35) {
       float nearFootZone = smoothstep(20.5, 25.5, wz);
-      float driftWave = (sin(wx * 0.55 + wz * 0.42) * 0.5 + cos(wx * 1.1 - wz * 0.7) * 0.5) * 0.42;
-      float driftBreak = 0.42 + 0.58 * smoothstep(-0.35, 0.65, sin(wx * 0.36 - wz * 0.24) * cos(wx * 0.74 + 0.9));
+      float driftWave = ((campWave(wx * 0.55 + wz * 0.42) + campWave(wx * 1.1 - wz * 0.7 + 1.57)) - 1.0) * 0.42;
+      float driftBreak = 0.42 + 0.58 * smoothstep(0.15, 0.85, campWave(wx * 0.36 - wz * 0.24) * campWave(wx * 0.74 + 2.47));
       float sandApron = smoothstep(0.60, -1.18, wy + driftWave) * nearFootZone * campSide * driftBreak;
       float baseFeather = smoothstep(-0.48, -1.20, wy + driftWave * 0.45) * nearFootZone * campSide;
       float footAO = 1.0 - smoothstep(-0.20, -0.95, wy + driftWave * 0.35) * (1.0 - baseFeather * 0.7) * 0.10 * nearFootZone * campSide;
