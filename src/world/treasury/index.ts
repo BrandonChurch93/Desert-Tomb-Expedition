@@ -599,6 +599,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
               outgoingLight = mix(outgoingLight, (outgoingLight / (1.0 + outgoingLight * 4.8)) * vec3(1.08, 0.74, 0.40), vTExtra.x);
+              // Chiseled limestone ashlar block-course relief on flanking doorway jamb pillars (04-player-back-rough; 0 cost on forward views)
+              if (onOuterWall > 0.5 && vTExtra.z < 6.18 && abs(vTExtra.w + 39.75) < 1.38 && vTMasks.w > 0.02 && vTMasks.w < 0.88) {
+                float _jC = vTMasks.w * 7.0;
+                float _jIdx = floor(_jC);
+                float _jf = fract(_jC);
+                float _jGroove = 1.0 - 0.46 * smoothstep(0.42, 0.495, abs(_jf - 0.5));
+                float _jBevel = 1.0 + 0.22 * smoothstep(0.84, 0.94, _jf) * (1.0 - smoothstep(0.94, 0.99, _jf));
+                float _jTone = 0.86 + 0.28 * fract(_jIdx * 0.3717 + floor((vTExtra.w + 42.0) * 1.1) * 0.6183);
+                float _jTool = 0.92 + 0.16 * abs(fract((vTExtra.w * 14.0 + vTMasks.w * 28.0) + _jIdx * 0.31) * 2.0 - 1.0);
+                outgoingLight *= _jGroove * _jBevel * _jTone * _jTool * 1.16;
+              }
             }
             outgoingLight *= depthMul;
             if (heroMask > 0.001) {
@@ -631,7 +642,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v66-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v67-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
