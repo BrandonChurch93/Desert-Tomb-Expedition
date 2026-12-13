@@ -2,29 +2,34 @@
   "unit": "ramp",
   "unit_name": "Entry Ramp",
   "branch": "quality3/ramp",
-  "commit": "eada1f76810e768ab1959ac665e965b7c7a3a99b",
-  "owner": "/root/ramp_unit_builder",
-  "rejudge": 200,
+  "commit": "8c62b060ce0f06dbea10ad29901fc12c4b383e34",
+  "rejudge": 215,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "13cf9baf91d58c103cbe2c7642f8e68307908ead",
-  "sheet": "judging/q3/sheets/ramp-eada1f76-sheet.jpg",
+  "previous_commit": "eada1f76810e768ab1959ac665e965b7c7a3a99b",
+  "sheet": "judging/q3/sheets/ramp-8c62b060-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit": "2d317b1b3",
+    "still_fresh_diff_px": 0
+  },
+  "reopened_surfaces": "Trials 169-184 reopened already-passed Entry Ramp surfaces (brazier umbra/rim/cinders/tripod feet, outer entrance jambs/sandstone ledges/exterior ripples, sand-to-dado dust strip/flagstone micro-relief/sand-ripple crests/step feathering, lower dado masonry, far portal lintel/dust-veil, ceiling skylight wash, wall-torch stucco radiance); at normal size the richer sunlit sand-drift contrast, crisper entrance portal canyon ledges in reverse view, and warmer far-doorway dust veil show subtly, while brazier patina, flagstone micro-relief, and torch soot/ceiling wash are barely perceptible.",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "ramp.test": {
-        "legs_ms": { "A1": 570.1, "B1": 538.8, "A2": 554.1, "B2": 551.2, "A3": 549.3 },
-        "base_median_ms": 554.1,
-        "base_mean_ms": 557.83,
-        "base_spread_ms": 20.8,
-        "base_spread_pct": 3.75,
-        "trial_mean_ms": 545.00,
-        "delta_vs_base_median_pct": -1.64,
-        "delta_vs_base_mean_pct": -2.30,
+        "legs_ms": { "A1": 560.8, "B1": 552.7, "A2": 560.4, "B2": 560.3, "A3": 560.1 },
+        "base_median_ms": 560.4,
+        "base_mean_ms": 560.43,
+        "base_spread_ms": 0.7,
+        "base_spread_pct": 0.12,
+        "trial_mean_ms": 556.50,
+        "delta_vs_base_median_pct": -0.70,
+        "delta_vs_base_mean_pct": -0.70,
         "draw_calls": 140,
-        "triangles": 185222,
+        "triangles": 185270,
         "base_draw_calls": 130,
         "base_triangles": 183774,
         "verdict": "PASS"
@@ -37,19 +42,12 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "freshness": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px)",
     "verdict": "PASS"
   },
-  "notes": "Batch T165–T168 grounds the standing brazier tripod feet in drifted sand with warm firelight sheen along the upper legs (T165), aligns sand-feather pools to the brazier and wall-torch layout (T168), adds ceiling corbel firelight and sunbeam graze (T167), refines hammered bronze-iron wall-torch bracket bevels (T166), and builds on far portal pilaster horizontal mortar seams (T164) and warm desert bounce on entrance ceiling coffers (T162). Holds a standout 9.9 PASS with clean rough/film agreement and -1.64% frame-time headroom.",
-  "top_three_gaps": [
-    "In 01-ramp-ref-rough and 04-ramp-ref-film, the sunbeam-lit limestone trap stone, grounded bronze brazier tripod, and aligned sand-feather pools read cleanly, while the foreground stone step edges flanking the central drifted sand tongue could carry a touch more fine wind-blown sand-grain feathering where stone meets sand.",
-    "In 02-ramp-fwd-rough (looking down toward the Hall of Pillars portal), the pilaster mortar seams, ceiling corbel graze, and ochre mural halos read cohesively, while the carved limestone portal lintel underside at the far bottom of the ramp could carry slightly crisper warm bounce falloff into the shadowed inner reveal.",
-    "In 03-ramp-back-rough (looking up toward the sunlit tomb entrance), the desert sky bloom, hammered wall-torch brackets, and entrance ceiling coffer bounce look balanced, while the lower side-wall dado masonry just beside the sunlit threshold could show a whisper more warm sun-baked stone grain against the darker interior ramp walls."
-  ],
-  "timestamp_mt": "2026-12-12 08:41:55 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1911,
-    "lowest_shm_free_mb": 803,
-    "lowest_mem_avail_mb": 3978
-  }
+  "lowest_resources": {
+    "root_free_mb": 1597,
+    "shm_free_mb": 1170,
+    "mem_available_mb": 4448
+  },
+  "timestamp_mst": "2026-12-13 02:13 MST"
 }
