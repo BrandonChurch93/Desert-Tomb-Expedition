@@ -1,0 +1,43 @@
+{
+  "batch": "T164-T165 (pre-midnight Re-Judge 205 all-gaps-closed submission)",
+  "recordedAtMT": "2026-12-12 11:43 PM MST",
+  "view": "burial.walker",
+  "samplesPerLeg": 30,
+  "baselineCommit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "testedBuild": "a56a245d2af09b1b299a204c5a31111522cd343e (quality3/burial HEAD: T163 Gap #3 + T164 Gap #1 + T165 Gap #2 + 826e6355 freshness fix)",
+  "legs": {
+    "baseline_A1": {
+      "medianMs": 1137.0,
+      "meanMs": 1143.1,
+      "minMs": 1073.4,
+      "maxMs": 1271.4,
+      "drawCalls": 62,
+      "triangles": 206022
+    },
+    "current_B": {
+      "medianMs": 1121.1,
+      "meanMs": 1136.9,
+      "minMs": 1060.4,
+      "maxMs": 1280.7,
+      "drawCalls": 63,
+      "triangles": 167974
+    },
+    "baseline_A2": {
+      "medianMs": 1137.4,
+      "meanMs": 1143.5,
+      "minMs": 1087.5,
+      "maxMs": 1228.6,
+      "drawCalls": 62,
+      "triangles": 206022
+    }
+  },
+  "summary": {
+    "baselineMeanOfMediansMs": 1137.2,
+    "baselineMeanOfMeansMs": 1143.3,
+    "baseSpreadMedianPct": 0.04,
+    "baseSpreadMeanPct": 0.03,
+    "deltaMedianPct": -1.42,
+    "deltaMeanPct": -0.56,
+    "signConvention": "positive = slower than baseline, negative = faster than baseline"
+  }
+}
