@@ -1118,7 +1118,7 @@ float hazeFastSin(float x) {
   float mistFloorY = -1.16 + hx * hx * 0.08 + hazeFastSin(hx * 3.8) * 0.035;
   float floorFade = smoothstep(mistFloorY, mistFloorY + 0.44, hy);
   float groundMist = smoothstep(mistFloorY, mistFloorY + 0.34, hy) * smoothstep(-0.18, -0.84, hy) * 0.24;
-  float topFade = smoothstep(8.7, 7.2, hy);
+  float topFade = smoothstep(12.3, 10.8, hy);
   float baseAlpha = 0.74 + hNorm * 0.22 + shaftSoft * 0.06 + dustPlume * 0.14 + groundMist;
   float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96);
   if (uFrontNight > 0.5) {
