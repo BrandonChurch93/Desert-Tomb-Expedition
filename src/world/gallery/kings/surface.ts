@@ -159,7 +159,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 95: refine King 7's amber forearm/cheek saturation to match King 1's satin antique gold and sharpen ruby-cloisonne scale clarity
   // quality3 trial 110: lift King 7's dark ruby-cloisonne scale enamel in Bay 1 torchlight while preserving its calibrated satin antique gold skin, daggers, and skull face
   // quality3 trial 116 (Re-Judge 196 gap 1): add subtle warm gold-rim chamfer along upper belt/pectoral-to-skirt fold bridging torso into ruby scale skirt
-  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96], beltChamfer: 0.70 },
+  // quality3 trial 128: add subtle warm shoulderRim (0.35) on right_1 (Bay 1 King 7) so its outer shoulder separates cleanly from the blue Bay 1 mural in gallery.look
+  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96], shoulderRim: 0.35, beltChamfer: 0.70 },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
   // quality3 trial 24: warm burnished royal gold patina contrasting against King 8's cobalt-lapis robe and right_2's cool electrum
   // quality3 trial 66: deepen sculpted hammered-gold contrast on King 8's face, cheekbones, and mirror rim while preserving cracked matte lapis robe
