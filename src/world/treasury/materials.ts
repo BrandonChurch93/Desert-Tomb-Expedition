@@ -252,9 +252,9 @@ export function createTreasuryMaterials(
 
   const smallScorpion = new THREE.MeshStandardMaterial({
     name: 'treasury_small_scorpion',
-    color: 0x6c5138,
-    roughness: 0.24,
-    metalness: 0.22,
+    color: 0x443930,
+    roughness: 0.38,
+    metalness: 0.12,
   });
 
   const scarabChitin = new THREE.MeshStandardMaterial({
