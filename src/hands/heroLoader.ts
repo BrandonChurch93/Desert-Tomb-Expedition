@@ -415,12 +415,15 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       const br = 2.68 + 1.25 * rivetCrown;
       const bg = 2.58 + 1.40 * rivetCrown;
       const bb = 0.70 + 0.50 * rivetCrown;
-      // Re-Judge 180 Gap #2 (Trial 102): subtle cool edge-wear metallic glint along the upper chamfer
-      // of the retaining collar so it ties visually to the crisp ground chisel-tip steel bevel
+      // Re-Judge 180 Gap #2 + Re-Judge 192 Gap #2 (Trial 102 + 121): crisp burnished-steel edge-wear
+      // glint along the retaining collar upper & lower bevel rims to visually tie it to the sharpened claw tips
+      const collarRimTop = Math.exp(-Math.pow((y - 0.1246) / 0.0026, 2));
+      const collarRimBot = Math.exp(-Math.pow((y - 0.1036) / 0.0022, 2));
+      const collarRimBand = Math.max(collarRimTop, 0.78 * collarRimBot);
       const upperChamferGlint =
-        Math.exp(-Math.pow((y - 0.1248) / 0.0024, 2)) *
-        smoothstep01((ny - 0.12) / 0.42) *
-        (0.70 + 0.30 * Math.sin(Math.atan2(z, x) * 11.0 + x * 240.0)) *
+        collarRimBand *
+        (0.45 + 0.55 * smoothstep01((Math.abs(ny) - 0.04) / 0.36)) *
+        (0.68 + 0.32 * Math.sin(Math.atan2(z, x) * 11.0 + x * 240.0)) *
         (1 - brassRivet);
       // Q3 Trial 110: sun-worn saddle-tan leather bend burnish & waxed-linen saddle-stitch thread highlights
       const strapBendWear =
@@ -436,30 +439,33 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       const lr =
         (0.54 * edgeShade * socketShade + 0.22 * strapBendWear + 0.18 * stitchThread) * (1 - brassRivet) +
         br * brassRivet +
-        0.24 * upperChamferGlint;
+        0.58 * upperChamferGlint;
       const lg =
         (0.28 * edgeShade * socketShade + 0.13 * strapBendWear + 0.14 * stitchThread) * (1 - brassRivet) +
         bg * brassRivet +
-        0.48 * upperChamferGlint;
+        0.84 * upperChamferGlint;
       const lb =
         (0.13 * edgeShade * socketShade + 0.05 * strapBendWear + 0.09 * stitchThread) * (1 - brassRivet) +
         bb * brassRivet +
-        0.96 * upperChamferGlint;
+        1.32 * upperChamferGlint;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
       cb = cb * (1 - loopMask) + lb * loopMask;
     }
-    // Subtle bare-steel chamfer glint on the iron retaining shoulder directly above the cord wrap (y ~ 0.078..0.092)
+    // Crisp bare-steel chamfer glint on the iron retaining shoulder directly above the cord wrap (y ~ 0.078..0.102, Trial 121)
     const lowerIronChamfer =
       (1.0 - loopMask) *
       (1.0 - wrapMask) *
-      Math.exp(-Math.pow((y - 0.082) / 0.0065, 2)) *
+      Math.max(
+        Math.exp(-Math.pow((y - 0.082) / 0.0068, 2)),
+        0.85 * Math.exp(-Math.pow((y - 0.098) / 0.0052, 2))
+      ) *
       smoothstep01((0.044 - z) / 0.006) *
-      (0.55 + 0.45 * smoothstep01((ny + 0.10) / 0.55));
+      (0.58 + 0.42 * smoothstep01((Math.abs(ny) + 0.08) / 0.50));
     if (lowerIronChamfer > 0.01) {
-      cr += 0.20 * lowerIronChamfer;
-      cg += 0.42 * lowerIronChamfer;
-      cb += 0.92 * lowerIronChamfer;
+      cr += 0.48 * lowerIronChamfer;
+      cg += 0.72 * lowerIronChamfer;
+      cb += 1.24 * lowerIronChamfer;
     }
 
     // Blend charcoal-black cord-wrapped grip with sculpted helical overlap-ridge patina, recessed
