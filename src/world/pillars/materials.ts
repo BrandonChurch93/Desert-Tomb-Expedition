@@ -643,9 +643,11 @@ float pillarsWallSootPlume(vec3 wp) {
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
-    color: 0x262422,
-    roughness: 0.56,
-    metalness: 0.84,
+    color: 0x352e27,
+    roughness: 0.40,
+    metalness: 0.90,
+    emissive: 0x1a0c04,
+    emissiveIntensity: 0.14,
   });
 
   const darkOilBed = new THREE.MeshStandardMaterial({
