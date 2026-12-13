@@ -1635,17 +1635,18 @@ export function buildExpeditionTentGeometry(
       matrix: toWorld(makeTransform(0, -halfH + 0.026, 0.12)),
     });
 
-    // Recessed back shadow curtain strictly below eave height (wallH * 0.94) with deep velvety cavern gradient
+    // Recessed back shadow curtain strictly below eave height (wallH * 0.94) with warm bounced sand light near the floor
     const innerBackWall = new THREE.PlaneGeometry(w * 0.82, wallH * 0.94, 4, 3);
     const bp = innerBackWall.attributes.position as THREE.BufferAttribute;
     const bCols = new Float32Array(bp.count * 3);
     for (let i = 0; i < bp.count; i++) {
       const yNorm = bp.getY(i) / (wallH * 0.94) + 0.5; // 0 bottom .. 1 top
       const xAbs = Math.abs(bp.getX(i)) / (w * 0.41);
-      const cavern = (0.008 + 0.012 * (1 - yNorm)) * (1 - xAbs * 0.35);
-      bCols[i * 3] = cavern * 1.10;
-      bCols[i * 3 + 1] = cavern * 0.82;
-      bCols[i * 3 + 2] = cavern * 0.64;
+      const sandBounce = Math.pow(1 - yNorm, 2.4) * 0.048;
+      const cavern = (0.009 + 0.015 * (1 - yNorm) + sandBounce) * (1 - xAbs * 0.28);
+      bCols[i * 3] = cavern * 1.24;
+      bCols[i * 3 + 1] = cavern * 0.88;
+      bCols[i * 3 + 2] = cavern * 0.58;
     }
     innerBackWall.setAttribute('color', new THREE.BufferAttribute(bCols, 3));
     interiorParts.push({
@@ -1653,7 +1654,7 @@ export function buildExpeditionTentGeometry(
       matrix: toWorld(makeTransform(0, -halfH + wallH * 0.47, -halfD + 0.14)),
     });
 
-    // Soft recessed interior side-shadow baffle tucked strictly below the left eave so the open doorway reads as a deep velvety shadow pocket
+    // Soft recessed interior side-shadow baffle tucked strictly below the left eave with warm bounced sand light on the lower inside wall
     const innerLeftBaffle = new THREE.PlaneGeometry(d * 0.84, wallH * 0.92, 6, 3);
     innerLeftBaffle.rotateY(Math.PI / 2);
     const lp = innerLeftBaffle.attributes.position as THREE.BufferAttribute;
@@ -1661,10 +1662,12 @@ export function buildExpeditionTentGeometry(
     for (let i = 0; i < lp.count; i++) {
       const zNorm = (lp.getZ(i) / (d * 0.42)) * 0.5 + 0.5; // 0 rear .. 1 front
       const yNorm = lp.getY(i) / (wallH * 0.92) + 0.5; // 0 bottom .. 1 top
-      const pocket = (0.006 + 0.016 * smoothstep(0.30, 1.0, zNorm)) * (0.65 + 0.35 * (1 - yNorm));
-      lCols[i * 3] = pocket * 1.12;
-      lCols[i * 3 + 1] = pocket * 0.84;
-      lCols[i * 3 + 2] = pocket * 0.66;
+      const sandBounce = Math.pow(1 - yNorm, 2.2) * (0.022 + 0.056 * smoothstep(0.25, 1.0, zNorm));
+      const pocket =
+        (0.008 + 0.020 * smoothstep(0.30, 1.0, zNorm)) * (0.65 + 0.35 * (1 - yNorm)) + sandBounce;
+      lCols[i * 3] = pocket * 1.24;
+      lCols[i * 3 + 1] = pocket * 0.88;
+      lCols[i * 3 + 2] = pocket * 0.58;
     }
     innerLeftBaffle.setAttribute('color', new THREE.BufferAttribute(lCols, 3));
     interiorParts.push({
