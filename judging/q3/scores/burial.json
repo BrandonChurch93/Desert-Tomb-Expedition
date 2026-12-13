@@ -2,57 +2,44 @@
   "unit": "burial",
   "unit_name": "Burial Chamber",
   "branch": "quality3/burial",
-  "commit": "9a3b869e0d8e01f0d3d7a8f7ce17761c5544a1dc",
-  "trial_covered": "Pass 2 lid seam (5c1b5235) + no-look speed winback (9a3b869e, anisotropy 8->4/2 & flame normalize fix)",
-  "rejudge": 223,
+  "commit": "a1a135c652c9c4b7b96344cbedeaa2e8a5bec4ac",
+  "passed_commit": "a1a135c652c9c4b7b96344cbedeaa2e8a5bec4ac",
+  "trial_covered": "Pass 3 Defect 1 (3c420185b east sarcophagus lid bevel vertical shader seam) + Pass 3 Defect 2 (a1a135c65 unaligned parallel shader bands on sarcophagus lid top deck)",
+  "rejudge": 235,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "973efbe0104ea687bced33adaf2fec2a4853b042",
-  "scope_note": "Score covers fixed judged views only (burial.walker, burial.test).",
-  "off_judged_views_note": "Inspected full-size sarcophagus lid dais view (burial_lid_dais.png): Pass 2 commit 5c1b5235 feathered the ash-dust and cartouche transitions cleanly with no harsh straight horizontal cutoff seam.",
+  "previous_commit": "9a3b869e0d8e01f0d3d7a8f7ce17761c5544a1dc",
+  "scope_note": "Score covers fixed judged views only (burial.test rough & film, burial.walker).",
+  "off_judged_views_note": "Reverse burial-back sarcophagus lid view (burial_back_lid.png) confirms both Pass 3 Defect 1 (east sarcophagus lid bevel vertical shader seam) and Pass 3 Defect 2 (unaligned parallel shader bands on lid top deck) are cleanly removed with smooth cartouche relief and firelight.",
   "known_player_path_defects": [
-    "Resting scorpion limb protrudes visibly into the lower-left west doorway jamb in burial.walker (owner: Scorpion; fix in progress)."
+    "Resting scorpion limb protrudes into the lower-left west doorway jamb on Burial's standalone branch (owner: Scorpion; fixed on Scorpion d3cfcab2, up next)."
   ],
-  "sheet": "judging/q3/sheets/burial-9a3b869e-sheet.jpg",
+  "sheet": "judging/q3/sheets/burial-a1a135c6-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit_on_branch": "65765cceb",
-    "still_fresh_diff_px": 0
+    "still_fresh_diff_px": 0,
+    "still_fresh_s": 208.99
   },
-  "reopened_surfaces": "Reopened sarcophagus lid ash-dust/cartouche seam (5c1b5235) and gold/treasure anisotropy 8->4/2 + flame normalize (9a3b869e); full-size 1280x720 inspection of burial.walker and burial.test (rough & film) confirms gold walls and treasure piles are NOT visibly less sharp at normal size, and the 9.9 look holds cleanly.",
+  "reopened_surfaces": "Pass 3 targeted only the sarcophagus lid east bevel vertical shader seam and top-deck parallel bands; both show cleanly as fixed on the burial-back lid view while holding the 9.9 look on burial.test and burial.walker.",
   "timing": {
     "view": "burial.walker",
+    "method": "3-leg 30-draw A/B/A",
+    "loadavg": "1.15 -> 3.45",
     "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "target_pct": 1.5,
-    "ceiling_pct": 2.0,
+    "legs_ms": { "A1": 1078.5, "B1": 1073.4, "A2": 1115.8 },
+    "base_midpoint_ms": 1097.15,
+    "base_spread_pct": 3.40,
+    "trial_ms": 1073.4,
+    "delta_vs_base_midpoint_pct": -2.16,
+    "slowest_trial_vs_fastest_base_pct": -0.47,
     "draw_calls": 64,
     "triangles": 167976,
     "base_draw_calls": 62,
     "base_triangles": 206022,
-    "session1_5leg_30draw": {
-      "loadavg_before": "0.61 1.64 2.47",
-      "loadavg_after": "3.48 2.83 2.75",
-      "legs_ms": { "A1": 1110.6, "B1": 1117.0, "A2": 1096.7, "B2": 1075.5, "A3": 1129.2 },
-      "base_median_ms": 1110.6,
-      "base_mean_ms": 1112.17,
-      "base_spread_pct": 2.93,
-      "trial_mean_ms": 1096.25,
-      "delta_vs_base_median_pct": -1.29,
-      "spread_note": "Base spread 2.93% > 1.5% (load spiked 0.61->3.48 mid-run); trial mean 1096.25 ms beat every individual base leg (1110.6, 1096.7, 1129.2 ms)."
-    },
-    "session2_3leg_30draw_readable": {
-      "loadavg_before": "1.19 2.22 2.60",
-      "loadavg_after": "3.69 2.88 2.78",
-      "legs_ms": { "A1": 1106.3, "B1": 1123.8, "A2": 1121.9 },
-      "base_midpoint_ms": 1114.1,
-      "base_spread_pct": 1.40,
-      "trial_median_ms": 1123.8,
-      "delta_pct": 0.87,
-      "verdict": "PASS (+0.87% <= +1.5% target, readable base spread 1.40% <= 1.5%)"
-    },
-    "verdict": "PASS"
+    "verdict": "PASS (base spread 3.40% > 1.5%; slowest-trial-against-fastest-baseline = -0.47% <= +1.5%)"
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -64,9 +51,9 @@
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1601,
-    "shm_free_mb": 1149,
-    "mem_available_mb": 4482
+    "root_free_mb": 1557,
+    "shm_free_mb": 1151,
+    "mem_available_mb": 4682
   },
-  "timestamp_mst": "2026-12-13 05:15 AM MST"
+  "timestamp_mst": "2026-12-13 08:45 AM MST"
 }
