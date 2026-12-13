@@ -177,40 +177,48 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
             float crease = smoothstep(0.07, 0.50, luma);
             vec3 tint = mix(vec3(0.84, 0.74, 0.56), vec3(1.16, 1.07, 0.87), crease);
             vec3 khaki = muted * tint * mix(0.28, 1.46, crease);
-            // Fine hand-loomed Egyptian linen threads + flax slubs + ancient resin/age mottling
+            // Readable coarse-spun ancient Egyptian flax linen weave + fine micro-threads + cross-slubs + ancient embalming-resin mottling (S11 / T144)
             vec2 lPos = vMummyLocalPos.xz;
-            vec2 wGrid = lPos * 195.0;
-            vec2 wCell = floor(wGrid);
-            vec2 wTf = abs(fract(wGrid) * 2.0 - 1.0);
-            float warpWeft = mix(wTf.x, wTf.y, mod(wCell.x + wCell.y, 2.0)) * 0.65 + min(wTf.x, wTf.y) * 0.35;
-            float slubX = abs(fract(lPos.x * 58.0 + lPos.y * 4.5) * 2.0 - 1.0);
-            float slubZ = abs(fract(lPos.y * 64.0 - lPos.x * 5.2) * 2.0 - 1.0);
+            vec2 wGridC = lPos * 96.0;
+            vec2 wCellC = floor(wGridC);
+            vec2 wTfC = abs(fract(wGridC) * 2.0 - 1.0);
+            float weaveCoarse = mix(wTfC.x, wTfC.y, mod(wCellC.x + wCellC.y, 2.0)) * 0.68 + min(wTfC.x, wTfC.y) * 0.32;
+            vec2 wGridF = lPos * 195.0;
+            vec2 wTfF = abs(fract(wGridF) * 2.0 - 1.0);
+            float weaveFine = 0.5 * (wTfF.x + wTfF.y);
+            float warpWeft = weaveCoarse * 0.68 + weaveFine * 0.32;
+            float slubX = abs(fract(lPos.x * 44.0 + lPos.y * 3.8) * 2.0 - 1.0);
+            float slubZ = abs(fract(lPos.y * 48.0 - lPos.x * 4.2) * 2.0 - 1.0);
             float slub = 0.5 * (slubX + slubZ);
-            // Subtle organic ancient resin / damp-age mottling across the cloth
+            // Organic ancient myrrh/bitumen embalming-resin staining concentrated in recessed folds & age-spotted pockets
             float mottle = 0.5 + 0.5 * sin(lPos.x * 13.7 + sin(lPos.y * 11.3) * 1.4) * cos(lPos.y * 15.1 - lPos.x * 8.4);
-            float ageStain = mix(0.80, 1.08, smoothstep(0.18, 0.82, mottle));
-            // Overlapping funerary linen bandage strip edges with deeper cast shadow on the recessed side & bleached fold rim
+            float resinPool = (1.0 - smoothstep(0.10, 0.56, crease)) * smoothstep(0.28, 0.82, 1.0 - mottle);
+            vec3 resinTint = mix(vec3(1.0), vec3(0.56, 0.42, 0.27), resinPool * 0.68);
+            float ageStain = mix(0.76, 1.10, smoothstep(0.18, 0.82, mottle));
+            // Overlapping funerary linen bandage strip edges with deeper cast shadow on the recessed side & bleached frayed-linen rim
             float stripCoord = (lPos.y * 0.92 + lPos.x * 0.39) * 11.8 + 0.18 * sin(lPos.x * 18.0 + lPos.y * 9.0);
             float stripPhase = fract(stripCoord);
-            float stripSeamShadow = mix(0.60, 1.07, smoothstep(0.0, 0.16, stripPhase))
-                                  * mix(1.0, 0.72, smoothstep(0.86, 1.0, stripPhase));
-            float stripEdgeLift = smoothstep(0.10, 0.22, stripPhase) * (1.0 - smoothstep(0.20, 0.36, stripPhase));
-            float stripTone = 0.90 + 0.20 * fract(sin(floor(stripCoord) * 19.37) * 437.5);
-            khaki *= (0.84 + 0.28 * warpWeft) * (0.88 + 0.20 * slub) * stripSeamShadow * stripTone * ageStain;
+            float stripSeamShadow = mix(0.50, 1.08, smoothstep(0.0, 0.15, stripPhase))
+                                  * mix(1.0, 0.66, smoothstep(0.85, 1.0, stripPhase));
+            float stripEdgeLift = smoothstep(0.09, 0.19, stripPhase) * (1.0 - smoothstep(0.19, 0.34, stripPhase));
+            float stripTone = 0.87 + 0.26 * fract(sin(floor(stripCoord) * 19.37) * 437.5);
+            khaki *= resinTint * (0.76 + 0.40 * warpWeft) * (0.84 + 0.26 * slub) * stripSeamShadow * stripTone * ageStain;
             // Dusty sandy-parchment dry-brush lift on raised fold crests and overlapping bandage rims
-            khaki += vec3(0.048, 0.041, 0.029) * (smoothstep(0.42, 0.88, crease) * (0.65 + 0.35 * warpWeft) + 0.42 * stripEdgeLift * crease);
+            khaki += vec3(0.056, 0.048, 0.034) * (smoothstep(0.40, 0.88, crease) * (0.55 + 0.45 * warpWeft) + 0.58 * stripEdgeLift * (0.45 + 0.55 * crease));
             // Subtle recessed cradle AO hugging the headdress and temples of the gold mask
             if (vMummyLocalPos.z < -0.78 && vMummyLocalPos.z > -1.24 && abs(vMummyLocalPos.x) < 0.24) {
               vec2 hOff = vec2(vMummyLocalPos.x * 1.18, (vMummyLocalPos.z + 0.98) * 0.92);
               float hRad = length(hOff);
-              float headAo = clamp(1.0 - 0.34 * exp(-pow((hRad - 0.145) / 0.045, 2.0)), 0.66, 1.0);
+              float hT = (hRad - 0.145) / 0.045;
+              float headAo = clamp(1.0 - 0.34 * exp(-(hT * hT)), 0.66, 1.0);
               khaki *= headAo;
             }
             // Deeper contact & fold shadow along the curved hem where the beaded broad collar rests on the burial shroud (Re-Judge 156 Gap #3 / T84)
             if (vMummyLocalPos.z > -0.88 && vMummyLocalPos.z < -0.50 && abs(vMummyLocalPos.x) < 0.28) {
               vec2 cOff = vec2(vMummyLocalPos.x * 1.04, (vMummyLocalPos.z + 0.84) * 1.06);
               float cRad = length(cOff);
-              float cHem = exp(-pow((cRad - 0.185) / 0.042, 2.0)) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
+              float cT = (cRad - 0.185) / 0.042;
+              float cHem = exp(-(cT * cT)) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
               float cUnder = smoothstep(0.225, 0.155, cRad) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
               float foldBoost = mix(1.32, 0.78, crease);
               float collarAo = clamp(1.0 - (0.50 * cHem + 0.24 * cUnder) * foldBoost, 0.34, 1.0);
@@ -223,20 +231,21 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
               float gCenter = gSide * (0.156 + 0.036 * sin(gT * 3.14159 * 0.85)) + 0.011 * sin(gT * 3.14159 * 3.4 + gSide * 0.7);
               float gDist = abs(vMummyLocalPos.x - gCenter);
               float gEnd = smoothstep(-0.94, -0.88, vMummyLocalPos.z) * smoothstep(-0.22, -0.28, vMummyLocalPos.z);
-              float gAo = clamp(1.0 - 0.44 * exp(-pow(gDist / 0.028, 2.0)) * gEnd, 0.56, 1.0);
+              float gDt = gDist / 0.028;
+              float gAo = clamp(1.0 - 0.44 * exp(-(gDt * gDt)) * gEnd, 0.56, 1.0);
               khaki *= gAo;
             }
             // Grounded contact shadow beneath the two draped lapis/gold beaded chest necklace strands (S11 / T132)
             if (vMummyLocalPos.z > -0.70 && vMummyLocalPos.z < -0.40 && abs(vMummyLocalPos.x) < 0.19) {
               float nx0 = vMummyLocalPos.x / 0.165;
               float nz0 = -0.66 + 0.11 * max(0.0, 1.0 - nx0 * nx0);
-              float nd0 = abs(vMummyLocalPos.z - nz0);
+              float nd0 = abs(vMummyLocalPos.z - nz0) / 0.011;
               float nx1 = vMummyLocalPos.x / 0.175;
               float nz1 = -0.58 + 0.14 * max(0.0, 1.0 - nx1 * nx1);
-              float nd1 = abs(vMummyLocalPos.z - nz1);
+              float nd1 = abs(vMummyLocalPos.z - nz1) / 0.011;
               float nEnv0 = 1.0 - smoothstep(0.155, 0.175, abs(vMummyLocalPos.x));
               float nEnv1 = 1.0 - smoothstep(0.165, 0.185, abs(vMummyLocalPos.x));
-              float nShadow = max(exp(-pow(nd0 / 0.011, 2.0)) * nEnv0, exp(-pow(nd1 / 0.011, 2.0)) * nEnv1);
+              float nShadow = max(exp(-(nd0 * nd0)) * nEnv0, exp(-(nd1 * nd1)) * nEnv1);
               khaki *= clamp(1.0 - 0.52 * nShadow, 0.48, 1.0);
             }
             diffuseColor.rgb = max(khaki, vec3(0.0));
