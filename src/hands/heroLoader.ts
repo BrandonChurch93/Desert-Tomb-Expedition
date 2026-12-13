@@ -761,19 +761,20 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
       }
 
       // 2) Oil-soaked burlap/pitch inner core: fibrous weave rib contrast, glowing amber-char in mid-basket,
-      //    deeper soot near top lip, & incandescent orange-red pitch ember-bed fissures (DS T1, Trial 108 + 120)
+      //    deeper pitch-soot at lower rim & top lip, & incandescent orange-gold ember-bed veins (DS T1, Trial 108 + 120 + 135)
       if (burlapMask > 0.001) {
         const topChar = smoothstep01((y - 0.246) / 0.038);
+        const lowerPitchChar = smoothstep01((0.206 - y) / 0.026) * smoothstep01((y - 0.170) / 0.010);
         const midAmber =
           smoothstep01((y - 0.186) / 0.022) *
           smoothstep01((0.262 - y) / 0.026);
-        const weaveRib = 0.82 + 0.22 * Math.sin(y * 310.0 + theta * 3.0) * Math.cos(theta * 17.0 - y * 120.0);
+        const weaveRib = 0.74 + 0.28 * Math.sin(y * 310.0 + theta * 3.0) * Math.cos(theta * 17.0 - y * 120.0);
         const emberFissure = Math.pow(0.5 + 0.5 * Math.cos(theta * 11.0 + y * 220.0) * Math.sin(y * 170.0 - theta * 5.0), 2.2);
         const crownEmber =
           smoothstep01((y - 0.222) / 0.028) *
           smoothstep01((0.288 - y) / 0.014) *
           (0.45 + 0.55 * emberFissure);
-        // Trial 120 + 123 (Re-Judge 192 Gap #1): glowing-charcoal ember pockets peeking deeper inside
+        // Trial 120 + 123 + 135: glowing-charcoal ember pockets & hot gold-orange core veins peeking deeper inside
         // the iron cage bars between the lower and middle bands (y in [0.184, 0.252])
         const coalCell = Math.pow(
           0.5 + 0.5 * Math.sin(theta * 9.0 - y * 185.0) * Math.cos(y * 145.0 + theta * 6.0),
@@ -784,11 +785,18 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
           smoothstep01((0.256 - y) / 0.022);
         const midEmberCrack =
           deepBasketBand *
-          (0.62 * Math.pow(emberFissure, 1.5) + 0.58 * coalCell) *
+          (0.66 * Math.pow(emberFissure, 1.5) + 0.62 * coalCell) *
           smoothstep01((0.0420 - r) / 0.0036);
-        const br = (1.0 + 0.16 * midAmber) * weaveRib * (1.0 - 0.34 * topChar) + 2.60 * crownEmber + 2.65 * midEmberCrack;
-        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar) + 0.84 * crownEmber + 0.68 * midEmberCrack;
-        const bb = (1.0 - 0.16 * midAmber) * weaveRib * (1.0 - 0.44 * topChar) + 0.08 * crownEmber + 0.05 * midEmberCrack;
+        const emberCore =
+          deepBasketBand *
+          Math.pow(coalCell * emberFissure, 1.35) *
+          smoothstep01((0.0415 - r) / 0.0034);
+        const charFactorR = (1.0 - 0.34 * topChar) * (1.0 - 0.36 * lowerPitchChar);
+        const charFactorG = (1.0 - 0.40 * topChar) * (1.0 - 0.42 * lowerPitchChar);
+        const charFactorB = (1.0 - 0.44 * topChar) * (1.0 - 0.46 * lowerPitchChar);
+        const br = (1.0 + 0.16 * midAmber) * weaveRib * charFactorR + 2.68 * crownEmber + 2.85 * midEmberCrack + 2.40 * emberCore;
+        const bg = (1.0 + 0.04 * midAmber) * weaveRib * charFactorG + 0.88 * crownEmber + 0.74 * midEmberCrack + 1.25 * emberCore;
+        const bb = (1.0 - 0.16 * midAmber) * weaveRib * charFactorB + 0.09 * crownEmber + 0.05 * midEmberCrack + 0.18 * emberCore;
         const w = headMask * burlapMask;
         cr = cr * (1 - w) + br * w;
         cg = cg * (1 - w) + bg * w;
