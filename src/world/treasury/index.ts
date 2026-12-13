@@ -344,7 +344,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _sootPlume = (clamp((_twp.y + 1.66) * 1.35, 0.0, 1.0) * _onW + step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 5.75) * 0.62, 0.0, 1.0))) * (1.0 - clamp(abs(_twp.z + 38.60) * 0.85, 0.0, 1.0));
           float _corniceJoint = (1.0 - clamp((_twp.x - 5.75) * 1.35, 0.0, 1.0)) * clamp((_twp.y + 1.48) * 2.0, 0.0, 1.0);
           float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.28 * _westArchCeil) * (1.0 - 0.56 * _sootPlume) * (1.0 - 0.42 * _corniceJoint);
-          float _ceilBounce = step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 6.80) * 0.16, 0.0, 0.65));
+          float _doorFrame = (1.0 - clamp((_twp.x - 6.08) * 2.30, 0.0, 1.0)) * (1.0 - clamp(abs(_twp.z + 39.75) * 0.42, 0.0, 1.0));
+          float _ceilBounce = step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 6.80) * 0.16, 0.0, 0.65)) * (1.0 - _doorFrame);
           vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
           float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.40, 0.0, 1.0)) * (1.0 - _onE);
           float _midFloor = step(0.85, _twn.y) * (1.0 - _outer) * (1.0 - clamp((_twp.x - 7.40) * 0.24, 0.0, 1.0));
@@ -354,11 +355,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
           float _sconceSpot = (1.0 - clamp((dot(_sd, _sd) - 0.04) * 0.58, 0.0, 1.0)) * _onW;
           float _westVig = _onW * (0.46 * clamp((_twp.y + 1.52) * 1.45, 0.0, 1.0) + 0.42 * clamp((-2.58 - _twp.y) * 1.30, 0.0, 1.0));
-          float _doorFrame = (1.0 - clamp((_twp.x - 5.95) * 2.30, 0.0, 1.0)) * (1.0 - clamp(abs(_twp.z + 39.75) * 0.44, 0.0, 1.0));
-          float _lintelSoot = _doorFrame * max(clamp((_twp.y + 2.00) * 1.45, 0.0, 1.0), step(0.5, -_twn.y) * 0.96);
+          float _lintelSoot = _doorFrame * max(clamp((_twp.y + 2.00) * 1.45, 0.0, 1.0), step(0.5, -_twn.y) * 0.98);
           float _jambDado = _doorFrame * clamp((-2.55 - _twp.y) * 1.30, 0.0, 1.0);
           float _jambReveal = _doorFrame * clamp((abs(_twn.z) - 0.15) * 2.5, 0.0, 1.0) * (1.0 - clamp((_twp.x - 6.15) * 2.4, 0.0, 1.0));
-          _depthFall *= (1.0 - 0.64 * _sconceSpot) * (1.0 - _westVig) * (1.0 - 0.66 * _doorFrame) * (1.0 - 0.88 * _lintelSoot) * (1.0 - 0.34 * _jambDado) * (1.0 - 0.82 * _jambReveal);
+          _depthFall *= (1.0 - 0.64 * _sconceSpot) * (1.0 - _westVig) * (1.0 - 0.68 * _doorFrame) * (1.0 - 0.93 * _lintelSoot) * (1.0 - 0.34 * _jambDado) * (1.0 - 0.82 * _jambReveal);
           if (_twp.x > 10.40 && _outer > 0.01) {
             float _zFadeV = clamp((_twp.z + 42.35) * 0.85, 0.0, 1.0);
             float _cRimV = 0.0;
@@ -631,7 +631,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v63-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v64-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
