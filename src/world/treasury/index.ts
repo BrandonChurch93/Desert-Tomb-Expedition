@@ -477,11 +477,6 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
             }
             if (onOuterWall < 0.999) {
-              // Weathered taupe-ochre aging on left-foreground chariot wheel wood (SR2 05; excludes north wall & limestone floor)
-              if (vTExtra.w < -41.55 && vTExtra.w > -42.18 && vTExtra.z > 8.25 && vTExtra.z < 9.38 && vTMasks.w < 0.38) {
-                float _rw = clamp((outgoingLight.r - outgoingLight.b * 1.85) * 18.0, 0.0, 0.84);
-                outgoingLight = mix(outgoingLight, vec3(luma * 1.28, luma * 1.14, luma * 0.80), _rw);
-              }
               // Tame muddy orange spill on rough non-metallic surfaces (stone floor, sand, pedestal, wood)
               isNonMetal = step(metalnessFactor, 0.22) * step(0.55, roughnessFactor);
               if (isNonMetal > 0.5) {
@@ -645,6 +640,14 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               float _botAO = 0.56 + 0.44 * clamp(vTMasks.w * 10.0, 0.0, 1.0);
               outgoingLight = mix(outgoingLight, vec3(luma * 1.00, luma * 0.94, luma * 0.86), 0.30) * (_pTone * _wAge * _pSeam * _botAO) * vec3(0.83, 0.82, 0.80);
             }
+            // Burnished antique bronze-gilt rim, hub, and spokes on left-foreground chariot wheel (SR2 05; _rw excludes cool limestone floor)
+            if (onOuterWall < 0.999 && vTExtra.w < -41.55 && vTExtra.w > -42.18 && vTExtra.z > 8.25 && vTExtra.z < 9.38 && vTMasks.w < 0.38) {
+              float _rw = clamp((outgoingLight.r - outgoingLight.b * 1.55) * 22.0, 0.0, 1.0);
+              float _wSide = clamp(0.82 - (vTExtra.z - 8.832) * 0.65, 0.50, 1.22);
+              float _wLuma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+              vec3 _wheelBronze = vec3(_wLuma * 2.05 + 0.018, _wLuma * 1.66 + 0.013, _wLuma * 0.96 + 0.005) * _wSide;
+              outgoingLight = mix(outgoingLight, _wheelBronze, _rw * 0.88);
+            }
             if (isNonMetal > 0.5) {
               vec3 over = max(outgoingLight - vec3(0.38), vec3(0.0));
               outgoingLight -= over * (0.48 * (1.0 - heroMask));
@@ -653,7 +656,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v71-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v72-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
