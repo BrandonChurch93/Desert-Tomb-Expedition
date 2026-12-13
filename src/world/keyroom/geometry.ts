@@ -1038,15 +1038,17 @@ export function buildKeyroomGeometry(
 
   // Dense verdigris-patinated antique bronze spikes (InstancedMesh = 1 draw call)
   const spikeUnitParts: GeometryPart[] = [
-    // Flanged upper mounting collar flush with slab underside
+    // Flanged upper mounting collar embedded solidly into the chiseled slab underside (open-ended so no top cap pokes out or catches sky specular)
     {
       geometry: new THREE.CylinderGeometry(
         KEYROOM_SPIKED_CEILING.spikeCollarRadius,
         KEYROOM_SPIKED_CEILING.spikeBaseRadius * 1.12,
-        KEYROOM_SPIKED_CEILING.spikeCollarHeight,
+        KEYROOM_SPIKED_CEILING.spikeCollarHeight + 0.032,
         tierCfg.spikeRadialSegments,
+        1,
+        true,
       ),
-      matrix: makeTransform(0, -KEYROOM_SPIKED_CEILING.spikeCollarHeight * 0.5, 0),
+      matrix: makeTransform(0, -KEYROOM_SPIKED_CEILING.spikeCollarHeight * 0.5 + 0.016, 0),
     },
     // Long slender tapered bronze spike pointing straight down (-y), unit length 1.0 scaled per instance;
     // 4 height rings let collar AO, mid-shaft verdigris patina bands, and lower-taper bronze burnish resolve instead of interpolating straight from base to tip
