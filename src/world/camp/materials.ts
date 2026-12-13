@@ -176,11 +176,11 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
         b = b * (1 - ridgeWeight) + 118 * ridgeWeight;
       }
 
-      // Feather horizontal and top edges smoothly to transparent so the sunset sky arc blends into the outer sky dome without a hard vertical seam
-      const edgeU = Math.max(0, Math.min(1, Math.min(u / 0.12, (1 - u) / 0.12)));
-      const edgeUSmooth = edgeU * edgeU * (3 - 2 * edgeU);
-      const edgeTop = Math.max(0, Math.min(1, (1 - v) / 0.12));
-      const edgeTopSmooth = edgeTop * edgeTop * (3 - 2 * edgeTop);
+      // Feather horizontal and top edges smoothly over wide margins so the sunset sky arc dissolves seamlessly into the sky without a visible curved rim or side cutoff
+      const edgeU = Math.max(0, Math.min(1, Math.min(u / 0.28, (1 - u) / 0.28)));
+      const edgeUSmooth = Math.pow(edgeU * edgeU * (3 - 2 * edgeU), 1.25);
+      const edgeTop = Math.max(0, Math.min(1, (0.98 - v) / 0.34));
+      const edgeTopSmooth = Math.pow(edgeTop * edgeTop * (3 - 2 * edgeTop), 1.35);
       const skyAlpha = edgeUSmooth * edgeTopSmooth;
 
       const idx = (y * skyW + x) * 4;
