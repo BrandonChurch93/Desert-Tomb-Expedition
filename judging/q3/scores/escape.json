@@ -2,77 +2,98 @@
   "unit": "escape",
   "unit_name": "Escape Sequence",
   "branch": "quality3/escape",
-  "commit": "4b367d5325196f7789af60b6aef7fa1d26968841",
-  "trial_covered": "Trials 172-183 (hide daylight rescue shafts during escape, fade front_canyon_exit_haze at night, cool/darken unlit slot-canyon walls, tileable sandCurtain, Burial sand banking + crevice AO, Pillars east talus skirt, Blade Bridge chasm-lip poured shaft skirts, doorway sand-sheet bridges across Pillars/Bridge/Key Room/Gallery/Burial, T183 Burial-Gallery jamb overhang trim & sand seam blend; T183 replaces T181; all 7 neighbour written YESes held)",
-  "rejudge": 230,
+  "commit": "b6266a0c4c4e4bcdbe2fbf10a92a03c497614466",
+  "trials_covered": "Trials 184-187 (T184 9e065edc9 Pillars south-edge sand skirt; T185 09b2328c5 night moonlit rock & far-sand shader pass for s5 canyon walls; T186 09e189ddf night moonlit shader pass for Dig Camp bent-cliff cheek faces s2; T187 b6266a0c4 backface-cull s13a mist sheets on tomb-door walk-out s6)",
+  "rejudge": 237,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "bf2c298c",
-  "scope_note": "Score covers fixed judged views only (escape.s12 rough & film, escape.s13a rough, escape.s13b rough).",
-  "off_judged_views_note": "On the fixed judged views escape.s12, escape.s13a, and escape.s13b, the night-escape slot canyon reads cool and moonlit with zero daytime-orange haze, clear mid-ground gallery sand/debris, and crisp moonlit twin buttes and camp lantern.",
-  "known_player_path_defects": [
-    "Follow-up Trial 184 (9e065edc, Pillars south-edge sand skirt) submitted separately.",
-    "Outside-walk sightings (from Dig Camp throwaway join): (2) two daytime-orange wall panels in the moonlit canyon mouth; (5) canyon walls pure black at night (25.5% of frame); (6) rectangular mist sheet leaving the tomb door at night. Tracked as follow-ups after Trial 183."
-  ],
-  "sheet": "judging/q3/sheets/escape-4b367d53-sheet.jpg",
+  "previous_commit": "4b367d5325196f7789af60b6aef7fa1d26968841",
+  "sheet": "judging/q3/sheets/escape-b6266a0c-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": {
+  "judging_views": {
+    "fixed_views_for_score": [
+      "escape.s12 (rough)",
+      "escape.s12 (film)",
+      "escape.s13a (rough)",
+      "escape.s13b (rough)"
+    ],
+    "off_judged_views_observation": "escape.s13a and escape.s13b confirm night-escape slot-canyon walls read cool and moonlit (no pure-black canyon wall voids, no daytime-orange bent-cliff cheek panels in the canyon mouth) and the tomb-door mist plume has no rectangular sheet edge.",
+    "known_player_path_defects": "None observed on Escape; Sightings 2, 5, and 6 addressed by Trials 185-187."
+  },
+  "commit_826e6355": {
     "present": true,
     "commit_on_branch": "09ad7c038",
-    "still_fresh_diff_px": 0
+    "still_fresh_test": "PASS (1/1 in 205.97 s, 0 diff px)"
   },
-  "reopened_surfaces": "Trials 172-183 reopened escape daylight rescue shafts, night canyon haze/wall cooling, sandCurtain tiling, and interior sand-flood skirts/doorway bridges; all three fixed views (escape.s12 rough & film, escape.s13a, escape.s13b) read cleanly at normal size and hold 9.9.",
-  "timing": {
-    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "target_pct": 1.5,
-    "ceiling_pct": 2.0,
+  "reopened_surfaces": [
+    {
+      "trial": "T184 (9e065edc9)",
+      "surface": "vertical south-edge skirt on sand_flood_area4_pillars at Hall-Ramp threshold",
+      "shows_at_normal_size": false
+    },
+    {
+      "trial": "T185 (09b2328c5)",
+      "surface": "night moonlit rock & far-sand shader pass for canyon walls (s5)",
+      "shows_at_normal_size": true
+    },
+    {
+      "trial": "T186 (09e189ddf)",
+      "surface": "night moonlit shader pass for Dig Camp bent-cliff cheek faces (s2)",
+      "shows_at_normal_size": true
+    },
+    {
+      "trial": "T187 (b6266a0c4)",
+      "surface": "backface-cull s13a mist sheets on tomb-door walk-out (s6)",
+      "shows_at_normal_size": true
+    }
+  ],
+  "frametime": {
     "method": "3-leg 30-draw A/B/A per fixed view",
     "views": {
       "escape.s12": {
-        "loadavg_before": "0.70 1.68 2.34",
-        "legs_ms": { "A1": 1755.5, "B1": 1694.6, "A2": 1785.7 },
-        "base_midpoint_ms": 1770.6,
-        "base_spread_pct": 1.71,
-        "trial_median_ms": 1694.6,
-        "delta_pct": -4.29,
-        "slowest_trial_vs_fastest_baseline_pct": -3.47,
+        "loadavg_before": "2.17 2.01 2.32",
+        "legs_ms": { "A1": 1785.4, "B1": 1731.7, "A2": 1781.4 },
+        "base_midpoint_ms": 1783.40,
+        "base_spread_pct": 0.22,
+        "trial_median_ms": 1731.7,
+        "delta_vs_base_midpoint_pct": -2.90,
+        "delta_vs_fastest_base_pct": -2.79,
         "draw_calls": 191,
-        "triangles": 1163175,
+        "triangles": 1163199,
         "base_draw_calls": 208,
         "base_triangles": 1183130,
-        "verdict": "PASS (-4.29% vs midpoint; worst-case -3.47% <= +1.5%)"
+        "verdict": "PASS"
       },
       "escape.s13a": {
-        "loadavg_before": "3.41 2.67 2.60",
-        "legs_ms": { "A1": 753.0, "B1": 670.8, "A2": 761.2 },
-        "base_midpoint_ms": 757.1,
-        "base_spread_pct": 1.08,
-        "trial_median_ms": 670.8,
-        "delta_pct": -11.40,
-        "draw_calls": 58,
-        "triangles": 87881,
+        "loadavg_before": "3.62 2.95 2.65",
+        "legs_ms": { "A1": 778.1, "B1": 660.6, "A2": 736.7 },
+        "base_midpoint_ms": 757.40,
+        "base_spread_pct": 5.47,
+        "trial_median_ms": 660.6,
+        "delta_vs_base_midpoint_pct": -12.78,
+        "delta_vs_fastest_base_pct": -10.33,
+        "draw_calls": 56,
+        "triangles": 87867,
         "base_draw_calls": 66,
         "base_triangles": 117846,
-        "verdict": "PASS (-11.40% <= +1.5%, readable spread 1.08% <= 1.5%)"
+        "verdict": "PASS (conservative slowest-trial vs fastest-base -10.33% <= +1.5%)"
       },
       "escape.s13b": {
-        "loadavg_before": "3.30 2.85 2.67",
-        "loadavg_after": "3.37 2.98 2.74",
-        "legs_ms": { "A1": 411.8, "B1": 405.0, "A2": 420.0 },
-        "base_midpoint_ms": 415.9,
-        "base_spread_pct": 1.97,
-        "trial_median_ms": 405.0,
-        "delta_pct": -2.62,
-        "slowest_trial_vs_fastest_baseline_pct": -1.65,
+        "loadavg_before": "2.95 2.95 2.69",
+        "legs_ms": { "A1": 424.2, "B1": 423.5, "A2": 435.8 },
+        "base_midpoint_ms": 430.00,
+        "base_spread_pct": 2.70,
+        "trial_median_ms": 423.5,
+        "delta_vs_base_midpoint_pct": -1.51,
+        "delta_vs_fastest_base_pct": -0.17,
         "draw_calls": 41,
         "triangles": 68554,
         "base_draw_calls": 45,
         "base_triangles": 62352,
-        "verdict": "PASS (-2.62% vs midpoint; worst-case -1.65% <= +1.5%)"
+        "verdict": "PASS (conservative slowest-trial vs fastest-base -0.17% <= +1.5%)"
       }
-    },
-    "verdict": "PASS (all 3 fixed views beat baseline on both midpoint and worst-case)"
+    }
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -80,13 +101,14 @@
     "files_total": 106,
     "tests_passed": 692,
     "tests_total": 692,
-    "still_fresh": "PASS (0 diff px, 203.5 s)",
+    "still_fresh_ms": 205965,
     "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1614,
-    "shm_free_mb": 1152,
-    "mem_available_mb": 4424
+  "resources": {
+    "root_free_mb": 1556,
+    "dev_shm_free_mb": 1491,
+    "mem_available_mb": 4700
   },
-  "timestamp_mst": "2026-12-13 07:22 AM MST"
+  "notes": "Fixed views escape.s12 (rough & film), escape.s13a (rough), and escape.s13b (rough) hold 9.9. Trials 184-187 resolve Sightings 2, 5, and 6 cleanly: moonlit slot-canyon walls without pure-black voids, moonlit canyon-mouth bent-cliff cheeks without daytime-orange panels, and backface-culled tomb-door mist plume without rectangular sheet edges. Every view is faster than even the fastest baseline leg (escape.s12 -2.90%, escape.s13a -10.33% worst-case, escape.s13b -0.17% worst-case); 106/106 test files and 692/692 tests pass including tools/still-fresh.test.mjs in 205.97 s.",
+  "timestamp_mt": "2026-12-13 09:26:00 MST"
 }
