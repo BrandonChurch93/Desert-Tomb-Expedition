@@ -224,8 +224,9 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // so beaded cap, face, handheld mirror, and starry indigo tunic read as dark burnished gold & nocturnal lapis in shadow.
   // quality3 trial 91: restore nocturnal lapis-indigo stone hue and gold constellation filigree clarity on right_7's tunic in Bay 7 shadow
   // quality3 trial 105: harmonize far-bay King 8 (right_7) face, beaded cap, and mirror gold with Bay 3 right_3 (T98) satin antique yellow-gold while preserving nocturnal lapis-indigo tunic
+  // quality3 trial 125: add subtle warm shoulderRim (0.50) and gently refine exposure/metalTint on right_7 (Bay 7 King 8) so its shadowed shoulder separates cleanly from the dark indigo Bay 7 mural
   right_7: {
-    exposure: 0.78,
+    exposure: 0.82,
     enamelSaturation: 1.56,
     enamelGain: 1.05,
     enamelRoughnessCap: 0.48,
@@ -233,7 +234,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
     blueLift: 1.0,
     blueTint: [0.40, 0.88, 3.20],
     saturation: 1.13,
-    metalTint: [1.01, 0.99, 0.90],
+    metalTint: [1.00, 1.00, 0.92],
+    shoulderRim: 0.50,
   },
   // quality3 trial 72: far-bay King 3 (right_8, unlit bay 8) inherited bay-3's heavy torch attenuation (exposure 0.30, contrast 1.56)
   // and crushed to a pitch-black silhouette; calibrate its unlit-bay indirect reflection (zero emissive, zero new lights)
