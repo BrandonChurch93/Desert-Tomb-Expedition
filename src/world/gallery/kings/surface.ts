@@ -98,6 +98,12 @@ export interface KingSurfaceTune {
    * instead of identical brass.
    */
   readonly metalTint?: readonly [number, number, number];
+  /**
+   * Optional subtle warm torch-graze Fresnel rim along the upper shoulder crest (y = -0.60..+0.08),
+   * scaled strictly by existing baked firelight (`galleryLight * uGalleryGain`, zero emissive/constant light),
+   * so shadowed outer shoulders separate cleanly from the blue bay mural.
+   */
+  readonly shoulderRim?: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -147,6 +153,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 80: pull King 8's torch-lit cheek/neck highlight out of pale cream into rich burnished royal gold while lifting cracked lapis robe & gold filigree clarity
   // quality3 trial 98: harmonize King 8's reddish-copper cheek/collar/mirror cast with Bay 1-3 satin antique gold and lift nocturnal lapis robe & gold constellation filigree clarity
   // quality3 trial 112: gently lift King 8's nocturnal lapis robe & gold constellation filigree readability in Bay 3 torchlight while keeping carved matte stone character and antique gold face untouched
+  // quality3 trial 115 (Re-Judge 196 gap 3): add subtle warm torch-graze Fresnel rim along King 8's shadowed upper shoulder crest so its reverse-view silhouette separates cleanly from the blue bay mural
   right_3: {
     exposure: 0.30,
     enamelSaturation: 1.54,
@@ -157,6 +164,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
     blueTint: [0.36, 0.72, 1.48],
     saturation: 1.15,
     metalTint: [1.03, 0.98, 0.88],
+    shoulderRim: 0.70,
   },
   // quality3 trial 1: King 5 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 24: cool tarnished electrum patina opposite left_4's warm copper-gold
@@ -291,7 +299,7 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? [])].join('_');
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
@@ -329,6 +337,21 @@ export function applyKingSatinGold(
             metalnessFactor *= 1.0 - kingPlinthBand * kingFootCavity * 0.72;
           }`
       : '';
+    const shoulderRimStrength = tune.shoulderRim ?? 0;
+    const shoulderRimCode =
+      hasVertex && shoulderRimStrength > 1e-4
+        ? `
+        // quality3 trial 115 (Re-Judge 196 gap 3): subtle warm torch-graze Fresnel edge along the upper shoulder crest
+        if ( vKingWorldY > -0.72 && vKingWorldY < 0.12 ) {
+          float kingShoulderBand = smoothstep( -0.72, -0.40, vKingWorldY ) * ( 1.0 - smoothstep( -0.06, 0.12, vKingWorldY ) );
+          float kingSRim = 1.0 - abs( dot( geometryNormal, geometryViewDir ) );
+          kingSRim *= kingSRim;
+          kingSRim *= kingSRim;
+          vec3 kingShoulderGraze = galleryLight * uGalleryGain * vec3( 1.55, 0.94, 0.38 ) * ( kingShoulderBand * kingSRim * ${shoulderRimStrength.toFixed(3)} );
+          irradiance += kingShoulderGraze * 1.2;
+          reflectedLight.indirectSpecular += kingShoulderGraze * 0.16;
+        }`
+        : '';
     const hemBounceCode = hasVertex
       ? `
         // quality3 trial 88 (Re-Judge 173 gap 2): faint warm sand-floor bounce rim along the lower drapery hem (y = -2.80..-1.05)
@@ -340,7 +363,7 @@ export function applyKingSatinGold(
           vec3 kingSandBounce = galleryLight * uGalleryGain * vec3( 1.15, 1.25, 1.30 ) * ( kingHemBand * kingRim );
           irradiance += kingSandBounce * 2.5;
           radiance += kingSandBounce * 2.0;
-        }`
+        }${shoulderRimCode}`
       : '';
     const grainGuard = hasVertex ? 'metalnessFactor > 0.001 || vKingWorldY < -2.64' : 'metalnessFactor > 0.001';
     const exposureCode = Math.abs(tune.exposure - 1) > 1e-4
