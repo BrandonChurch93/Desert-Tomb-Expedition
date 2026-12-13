@@ -230,26 +230,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const rad = role === 1 ? lgRad : smRad;
           const radial = Math.min(1, Math.hypot(pos.getY(i) - midY, pos.getZ(i) - midZ) / rad);
           const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - (midY - rad)) / (2 * rad)));
-          // Weathered dark antique-bronze gears with localized dusty teal-verdigris patina & warm burnished tooth/hub highlights (S07)
+          // Weathered warm antique-bronze gears with powdery pale celadon patina in recesses, dark oily axle grease at center bore, and warm burnished golden-bronze teeth & rim (S07)
           const ang = Math.atan2(pos.getY(i) - midY, pos.getZ(i) - midZ);
           const patinaWave = 0.5 + 0.5 * Math.sin(ang * 5.0 + radial * 7.5) * Math.cos(ang * 3.0 - radial * 4.2);
-          const toothBand = Math.max(0, Math.min(1, (radial - 0.66) / 0.34));
-          const rimBand = Math.max(0, Math.min(1, (radial - 0.46) / 0.24)) * (1 - toothBand * 0.55);
-          const hubRing = Math.max(0, 1 - radial / 0.30) * 0.62;
-          const topBand = Math.max(0, Math.min(1, (yNorm - 0.16) / 0.84));
+          const toothBand = Math.max(0, Math.min(1, (radial - 0.64) / 0.36));
+          const rimBand = Math.max(0, Math.min(1, (radial - 0.48) / 0.24)) * (1 - toothBand * 0.48);
+          const axleGrease = Math.max(0, 1 - radial / 0.18);
+          const hubRing = Math.max(0, 1 - Math.abs(radial - 0.24) / 0.12) * 0.72;
+          const topBand = Math.max(0, Math.min(1, (yNorm - 0.12) / 0.88));
           const rimFacing = Math.max(
             0,
-            Math.min(1, Math.max(0, nx) * 0.74 + Math.max(0, ny) * 0.52 + Math.abs(nz) * 0.34),
+            Math.min(1, Math.max(0, nx) * 0.78 + Math.max(0, ny) * 0.52 + Math.abs(nz) * 0.32),
           );
-          // Verdigris settles in the recessed web/spokes & inner rim; outer teeth & raised hub rub back to warm antique bronze
+          // Powdery pale celadon settles lightly in recessed spokes; outer ring, teeth & hub flange burnish to warm antique bronze; center bore holds dark oily grease
           const toothTip = Math.max(0, Math.min(1, (radial - 0.78) / 0.22));
-          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.22;
-          const verdMask = (1 - toothBand * 0.84) * (0.28 + 0.72 * patinaWave) * (0.35 + 0.65 * rimBand + 0.25 * (1 - radial));
-          const bronzeLift = Math.min(2.15, (toothBand * 1.56 + toothTip * 0.68 + hubRing * 1.18 + topBand * 0.34) * (0.44 + 0.56 * rimFacing));
-          const baseShade = (0.52 + 0.64 * rimFacing + 0.24 * topBand) * (1 - webRecess);
-          colors[i * 3] = baseShade * (0.76 - verdMask * 0.28) + bronzeLift * 1.02;
-          colors[i * 3 + 1] = baseShade * (0.68 + verdMask * 0.38) + bronzeLift * 0.78;
-          colors[i * 3 + 2] = baseShade * (0.48 + verdMask * 0.44) + bronzeLift * 0.34;
+          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.42) / 0.20) * 0.16;
+          const verdMask = (1 - toothBand * 0.88) * (1 - axleGrease * 0.85) * (0.22 + 0.78 * patinaWave) * (0.28 + 0.52 * rimBand + 0.20 * (1 - radial));
+          const bronzeLift = Math.min(2.45, (toothBand * 1.72 + toothTip * 0.82 + rimBand * 0.68 + hubRing * 1.15 + topBand * 0.42) * (0.48 + 0.52 * rimFacing));
+          const baseShade = (0.62 + 0.72 * rimFacing + 0.28 * topBand) * (1 - webRecess) * (1 - axleGrease * 0.62);
+          colors[i * 3] = baseShade * (1.16 - verdMask * 0.14) + bronzeLift * 1.28;
+          colors[i * 3 + 1] = baseShade * (0.86 + verdMask * 0.14) + bronzeLift * 0.88;
+          colors[i * 3 + 2] = baseShade * (0.46 + verdMask * 0.26) + bronzeLift * 0.36;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
