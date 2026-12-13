@@ -500,13 +500,17 @@ function createRampEntranceDaylightPortal(): {
       const u = x / (w - 1);
       const dx = (u - 0.5) * 2.0; // -1..1
 
-      // 1. Sunlit Egyptian desert sky: luminous cerulean-azure zenith -> warm golden-apricot horizon haze
+      // 1. Sunlit Egyptian desert sky: luminous cerulean-azure zenith -> warm golden-apricot horizon haze + faint high cirrus wisps
       const skyT = Math.max(0, Math.min(1, (v - 0.34) / 0.60));
       const skyCurve = Math.pow(skyT, 0.58);
       const sunGlow = Math.exp(-((u - 0.6) ** 2 * 4.5 + (v - 0.64) ** 2 * 5.0));
-      let r = 228 * (1 - skyCurve) + 52 * skyCurve + 24 * sunGlow;
-      let g = 176 * (1 - skyCurve) + 116 * skyCurve + 18 * sunGlow;
-      let b = 108 * (1 - skyCurve) + 204 * skyCurve + 8 * sunGlow;
+      const cirrusBand =
+        Math.max(0, Math.sin(u * 9.0 + v * 16.0 + Math.sin(u * 18.0) * 0.6)) *
+        Math.exp(-((v - 0.72) ** 2) / 0.018) *
+        0.09;
+      let r = 228 * (1 - skyCurve) + 52 * skyCurve + 24 * sunGlow + 26 * cirrusBand;
+      let g = 176 * (1 - skyCurve) + 116 * skyCurve + 18 * sunGlow + 22 * cirrusBand;
+      let b = 108 * (1 - skyCurve) + 204 * skyCurve + 8 * sunGlow + 16 * cirrusBand;
 
       // 2a. Far atmospheric desert ridge in warm aerial perspective behind the midground mesas
       const farRidgeHeight =
@@ -545,24 +549,34 @@ function createRampEntranceDaylightPortal(): {
         b = b * (1 - edge) + mb * edge;
       }
 
-      // 3. Sunlit golden desert sand courtyard / canyon floor (v = 0 .. 0.34, smooth perspective-foreshortened dune ripples)
-      const sandHeight = 0.33 + 0.015 * Math.sin(u * Math.PI * 3.0 + 0.6);
+      // 3. Sunlit golden desert sand courtyard / canyon floor (v = 0 .. 0.35, sweeping barchan dune crest & crisp wind ripples)
+      const sandHeight = 0.34 + 0.022 * Math.sin(u * Math.PI * 2.4 + 0.45) + 0.011 * Math.cos(u * Math.PI * 5.2 - 0.8);
       if (v < sandHeight) {
-        const edge = Math.min(1, (sandHeight - v) / 0.035);
+        const edge = Math.min(1, (sandHeight - v) / 0.024);
         const sandT = v / sandHeight; // 0 = near tomb threshold, 1 = distant horizon sand
-        // Perspective-foreshortened organic wind ripples (wider near threshold, finer toward distant horizon)
-        const perspY = Math.pow(sandT, 0.72) * 34.0;
+        // Sweeping midground barchan dune ridge with sunlit windward face (right) and warm ochre slip-face shadow (left)
+        const duneRidgeV = 0.235 + 0.036 * Math.sin(u * Math.PI * 2.2 - 0.65) + 0.014 * Math.cos(u * Math.PI * 4.8 + 0.5);
+        const ridgeDelta = v - duneRidgeV;
+        const duneSlope = Math.cos(u * Math.PI * 2.2 - 0.65);
+        const slipShadow =
+          ridgeDelta < 0 && ridgeDelta > -0.095
+            ? (1.0 - Math.abs(ridgeDelta) / 0.095) * Math.max(0, 0.35 - duneSlope * 0.45) * 0.32
+            : 0;
+        const ridgeRim = Math.exp(-((ridgeDelta / 0.014) ** 2)) * 0.14;
+        // Perspective-foreshortened organic wind ripples (crisper near threshold, finer toward distant horizon)
+        const perspY = Math.pow(sandT, 0.72) * 38.0;
         const duneWave =
-          0.55 * Math.sin(perspY + Math.sin(u * 9.5 + sandT * 4.0) * 1.15) +
-          0.30 * Math.cos(perspY * 1.85 - u * 14.0 + 0.8) +
+          0.56 * Math.sin(perspY + Math.sin(u * 9.5 + sandT * 4.0) * 1.2) +
+          0.29 * Math.cos(perspY * 1.85 - u * 14.0 + 0.8) +
           0.15 * Math.sin(perspY * 3.1 + u * 23.0);
-        const ripple = 0.96 + 0.045 * duneWave * (1.0 - 0.35 * sandT);
+        const ripple = 0.94 + 0.085 * duneWave * (1.0 - 0.32 * sandT);
         // Subtle sunlit dune-bank swells across left/right courtyard edges + warm threshold dust transition (v < 0.14)
-        const sideSwell = 1.0 + 0.055 * Math.sin(u * Math.PI * 2.0 - 0.4) * (1.0 - sandT * 0.6);
+        const sideSwell = 1.0 + 0.065 * Math.sin(u * Math.PI * 2.0 - 0.4) * (1.0 - sandT * 0.55);
         const threshShade = 0.68 + 0.32 * Math.min(1, v / 0.13);
-        const sr = Math.min(246, (164 + 48 * sandT) * ripple * sideSwell * threshShade);
-        const sg = Math.min(218, (118 + 42 * sandT) * ripple * sideSwell * threshShade);
-        const sb = Math.min(168, (68 + 34 * sandT) * ripple * sideSwell * threshShade);
+        const duneLight = (1.0 - slipShadow + ridgeRim) * ripple * sideSwell * threshShade;
+        const sr = Math.min(248, (164 + 50 * sandT) * duneLight);
+        const sg = Math.min(220, (118 + 43 * sandT) * duneLight);
+        const sb = Math.min(170, (68 + 34 * sandT) * duneLight);
         r = r * (1 - edge) + sr * edge;
         g = g * (1 - edge) + sg * edge;
         b = b * (1 - edge) + sb * edge;
