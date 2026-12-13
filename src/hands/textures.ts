@@ -891,8 +891,11 @@ export class HandsMaterialLibrary {
       color: new THREE.Color('#342e28'),
       normalMap: iron.normalMap,
       normalScale: new THREE.Vector2(1.1, 1.1),
-      roughness: 0.84,
-      metalness: 0.35,
+      emissive: new THREE.Color('#e8d8c4'),
+      emissiveMap: iron.map,
+      emissiveIntensity: 0.52,
+      roughness: 0.85,
+      metalness: 0.34,
       envMapIntensity: 0.75,
     }));
 
@@ -901,8 +904,11 @@ export class HandsMaterialLibrary {
       color: new THREE.Color('#4e463e'),
       normalMap: iron.normalMap,
       normalScale: new THREE.Vector2(0.9, 0.9),
-      roughness: 0.78,
-      metalness: 0.42,
+      emissive: new THREE.Color('#f0e0cc'),
+      emissiveMap: iron.map,
+      emissiveIntensity: 0.68,
+      roughness: 0.79,
+      metalness: 0.40,
       envMapIntensity: 0.85,
     }));
 
