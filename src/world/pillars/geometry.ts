@@ -1401,9 +1401,11 @@ export function buildPillarsGeometry(
   // -------------------------------------------------------------------------
   // 9. Soft feathered wind-blown sand drifts along plinths/troughs + fallen rubble + cobwebs
   // -------------------------------------------------------------------------
-  // Low organic domed drift disc (zero sharp polygonal rim; alphaMap feathers outer edge seamlessly)
+  // Low organic domed drift disc seated cleanly above hall_pillars.glb pavers (y = -3.48)
+  // so the feathered alpha perimeter never gets depth-sliced into hard-edged polygons
   const makeSandDriftDisc = (radius: number, crestH: number, segs = 12): THREE.BufferGeometry => {
-    const pos: number[] = [0, crestH, 0];
+    const baseLift = 0.023;
+    const pos: number[] = [0, baseLift + crestH, 0];
     const nor: number[] = [0, 1, 0];
     const uv: number[] = [0.5, 0.5];
     const idx: number[] = [];
@@ -1411,8 +1413,8 @@ export function buildPillarsGeometry(
       const a = (i / segs) * Math.PI * 2;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      pos.push(ca * radius, 0.004, sa * radius);
-      nor.push(ca * 0.15, 0.988, sa * 0.15);
+      pos.push(ca * radius, baseLift, sa * radius);
+      nor.push(ca * 0.12, 0.993, sa * 0.12);
       uv.push(0.5 + ca * 0.5, 0.5 + sa * 0.5);
     }
     for (let i = 1; i <= segs; i++) {
@@ -1432,18 +1434,18 @@ export function buildPillarsGeometry(
     const dir = col.side === 'left' ? 1 : -1;
     const bx = col.side === 'left' ? -1.76 : 1.76;
     sandParts.push({
-      geometry: makeSandDriftDisc(0.72 + stream.next() * 0.18, 0.036 + stream.next() * 0.018, 12),
+      geometry: makeSandDriftDisc(0.72 + stream.next() * 0.18, 0.012 + stream.next() * 0.006, 12),
       matrix: makeTransform(bx + dir * 0.06, PILLARS_BOUNDS.floorLevel, col.z + (stream.next() - 0.5) * 0.9, 0, stream.next() * Math.PI, 0, 0.92, 1.0, 1.65),
     });
   }
   // 4 low feathered wind-blown sand patches across the central walkway flagstones + 2 far-door threshold banks
   const aislePatches: ReadonlyArray<readonly [number, number, number, number, number]> = [
-    [-0.55, -31.4, 0.88, 0.016, 1.50],
-    [0.62, -36.8, 0.86, 0.016, 1.55],
-    [-0.48, -42.6, 0.90, 0.016, 1.55],
-    [0.52, -47.6, 0.84, 0.016, 1.45],
-    [-0.82, -50.6, 0.72, 0.028, 1.20],
-    [0.84, -50.5, 0.72, 0.028, 1.20],
+    [-0.55, -31.4, 0.88, 0.006, 1.50],
+    [0.62, -36.8, 0.86, 0.006, 1.55],
+    [-0.48, -42.6, 0.90, 0.006, 1.55],
+    [0.52, -47.6, 0.84, 0.006, 1.45],
+    [-0.82, -50.6, 0.72, 0.010, 1.20],
+    [0.84, -50.5, 0.72, 0.010, 1.20],
   ];
   for (const [ax, az, ar, ah, azScale] of aislePatches) {
     sandParts.push({

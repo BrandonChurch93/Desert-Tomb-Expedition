@@ -744,8 +744,8 @@ float pillarsWallSootPlume(vec3 wp) {
 
       // Soft feathered perimeter alpha with faint wind-grain density variation so patches melt into flagstones
       const windDensity = 0.84 + 0.28 * (windWisps + 0.5);
-      const baseAlpha = Math.pow(smooth, 2.85) * 158 * windDensity;
-      const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * Math.pow(smooth, 1.55) * 205))));
+      const baseAlpha = Math.pow(smooth, 3.2) * 118 * windDensity;
+      const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * Math.pow(smooth, 1.8) * 178))));
 
       // Cool dusty desert silica-limestone sand matching S04 flagstones with directional wind-grain striations & fine grit
       const ripple = Math.sin(dx * 15.0 + dy * 4.8 + windCloud * 3.2) * 0.068;
