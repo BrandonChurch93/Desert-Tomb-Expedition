@@ -2,26 +2,32 @@
   "unit": "front",
   "unit_name": "Tomb Front",
   "branch": "quality3/front",
-  "commit": "f1a57d122cb8ca55a22ed8d4b6e4913fa3e17030",
-  "rejudge": 197,
+  "commit": "a2ee70904fcd8d0a40cfbd51df770fcb8d9e1a5d",
+  "rejudge": 214,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "a21ba78cea69a153ac49a6498ebc55128195358f",
-  "sheet": "judging/q3/sheets/front-f1a57d12-sheet.jpg",
+  "previous_commit": "f1a57d122cb8ca55a22ed8d4b6e4913fa3e17030",
+  "sheet": "judging/q3/sheets/front-a2ee7090-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit": "74e10ce63",
+    "still_fresh_diff_px": 0
+  },
+  "reopened_surfaces": "Trials 161-184 reopened already-passed Tomb Front surfaces (solar wheel, exit dunes/mesas/sky, cavetto cornice/torus/upper pylon, canyon floor/pebbles/court flagstones/sand-drift, guardians/thrones/kilts, frieze stars, jambs/pylon cheeks); at normal size the deeper cobalt exit zenith/solar scatter and dune/mesa escarpment contrast show modestly, cornice gorge shadow and court sand contrast show subtly, and per-star/guardian/solar-wheel micro-bevels are barely perceptible.",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "front.test": {
-        "legs_ms": { "A1": 470.6, "B1": 473.4, "A2": 471.8, "B2": 485.2, "A3": 483.3 },
-        "base_median_ms": 471.8,
-        "base_mean_ms": 475.23,
-        "base_spread_ms": 12.7,
-        "base_spread_pct": 2.69,
-        "trial_mean_ms": 479.30,
-        "delta_vs_base_median_pct": 1.59,
-        "delta_vs_base_mean_pct": 0.86,
+        "legs_ms": { "A1": 478.7, "B1": 476.4, "A2": 474.8, "B2": 481.3, "A3": 479.8 },
+        "base_median_ms": 478.7,
+        "base_mean_ms": 477.77,
+        "base_spread_ms": 5.0,
+        "base_spread_pct": 1.04,
+        "trial_mean_ms": 478.85,
+        "delta_vs_base_median_pct": 0.03,
+        "delta_vs_base_mean_pct": 0.23,
         "draw_calls": 45,
         "triangles": 78505,
         "base_draw_calls": 44,
@@ -29,14 +35,14 @@
         "verdict": "PASS"
       },
       "front-back": {
-        "legs_ms": { "A1": 628.6, "B1": 609.5, "A2": 623.6, "B2": 596.1, "A3": 636.6 },
-        "base_median_ms": 628.6,
-        "base_mean_ms": 629.60,
-        "base_spread_ms": 13.0,
-        "base_spread_pct": 2.07,
-        "trial_mean_ms": 602.80,
-        "delta_vs_base_median_pct": -4.10,
-        "delta_vs_base_mean_pct": -4.26,
+        "legs_ms": { "A1": 639.2, "B1": 626.4, "A2": 628.2, "B2": 603.7, "A3": 632.9 },
+        "base_median_ms": 632.9,
+        "base_mean_ms": 633.43,
+        "base_spread_ms": 11.0,
+        "base_spread_pct": 1.74,
+        "trial_mean_ms": 615.05,
+        "delta_vs_base_median_pct": -2.82,
+        "delta_vs_base_mean_pct": -2.90,
         "draw_calls": 39,
         "triangles": 85132,
         "base_draw_calls": 39,
@@ -54,15 +60,9 @@
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1912,
-    "shm_free_mb": 805,
-    "mem_available_mb": 3964
+    "root_free_mb": 1524,
+    "shm_free_mb": 1170,
+    "mem_available_mb": 4319
   },
-  "notes": "Batch T156-T160 (building on T151-T155) adds warm desert-varnish ochre patina on the upper cliff crown, sunburst headdress root AO and warm tip glow on both guardians, court flagstone sand-dust bevel lift, deeper canyon-exit zenith blue with warm mouth-apron sun pool, and SIMD rock/sand speedups. Clean rough/film agreement; zero regressions.",
-  "top_three_gaps": [
-    "In 01-front-ref-rough and 04-front-ref-film, the sunburst headdresses, collar relief, and court flagstone dust look museum-grade, while the deep shadowed cavity between the right guardian's elbow and torso reads slightly uniform; a faint warm sand-bounce rim along the inner forearm would sculpt the seated posture even more clearly.",
-    "In 02-front-fwd-rough, the sunlit upper cliff crown ochre patina and warm court-bounce trail spill look crisp, while the dark shadowed canyon floor in the lower foreground still shows slightly regular transverse sand ripples; a couple of subtle wind-drifted pebble streaks cutting across the shadowed floor would add natural desert variation.",
-    "In 03-front-back-rough, the deeper zenith blue, warm mouth-apron sun pool, and wind-sheared golden sand streamer look atmospheric, while the far silhouetted mesa ridge on the horizon could carry a touch more warm sunlit rim separation along its upper plateau edge to deepen the desert distance."
-  ],
-  "timestamp_mt": "2026-12-12 19:35:32 MST"
+  "timestamp_mst": "2026-12-13 01:54 MST"
 }
