@@ -3101,21 +3101,25 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 // Golden sunlight graze where the diagonal skylight shaft crosses the right-side sand drift (S03)
                 float sSunD = length( vec2( ( sx - 1.52 ) * 0.82, ( sz + 8.15 ) * 0.38 ) );
                 float sSun = exp( -sSunD * sSunD ) * smoothstep( 0.5, 1.25, sx ) * min( 1.20, uRampA.x );
+                // Warm golden-amber brazier firelight pool bathing the right-side sand drift beneath & behind the tripod brazier (x = 1.85, z = -5.32, S03)
+                float sBrazD = length( vec2( ( sx - 1.85 ) * 0.72, ( sz + 5.32 ) * 0.58 ) );
+                float sBrazier = exp( -sBrazD * sBrazD ) * smoothstep( 0.75, 1.38, sx ) * min( 1.25, uRampA.x );
                 // Warm amber firelight pools on the side sand drifts directly beneath the three wall torches
-                float sL1 = length( vec2( ( sx + 1.85 ) * 0.70, ( sz + 14.2 ) * 0.36 ) );
-                float sR1 = length( vec2( ( sx - 1.85 ) * 0.70, ( sz + 18.8 ) * 0.36 ) );
-                float sL2 = length( vec2( ( sx + 1.85 ) * 0.70, ( sz + 23.0 ) * 0.36 ) );
+                float sL1 = length( vec2( ( sx + 1.85 ) * 0.70, ( sz + 15.22 ) * 0.36 ) );
+                float sR1 = length( vec2( ( sx - 1.85 ) * 0.70, ( sz + 20.18 ) * 0.36 ) );
+                float sL2 = length( vec2( ( sx + 1.85 ) * 0.70, ( sz + 25.14 ) * 0.36 ) );
                 float sTorch =
                   exp( -sL1 * sL1 ) * min( 1.25, uRampA.y * 0.66 ) +
                   exp( -sR1 * sR1 ) * min( 1.25, uRampA.z * 0.70 ) +
                   exp( -sL2 * sL2 ) * min( 1.25, uRampB.x * 0.74 );
                 float crestCatch = 0.68 + 0.54 * sCrest;
                 lightMapIrradiance += ( vec3( 0.48, 0.35, 0.175 ) * ( sSun * crestCatch )
+                                      + vec3( 0.58, 0.28, 0.068 ) * ( sBrazier * crestCatch )
                                       + vec3( 0.48, 0.23, 0.064 ) * ( sTorch * crestCatch ) ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.sand.v3';
+        mat.customProgramCacheKey = () => 'ramp.baked.sand.v4';
       }
       if (name === 'ramp_bronze') {
         // Give the 3 tapered wall-torch bronze cups rich dark hammered antique-bronze patina and a crisp firelit
