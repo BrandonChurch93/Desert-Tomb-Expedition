@@ -89,6 +89,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
   const cliffsGeom = buildCanyonCliffsGeometry(tier, rng);
+  const cliffsNightGeom = buildCanyonCliffsGeometry(tier, new SeededRandom(seed), {
+    nightLowDetail: true,
+  });
   const tent = buildExpeditionTentGeometry(tier);
   const crates = buildCratesAndCansGeometry(tier, rng);
   const tableProps = buildMapTableAndPropsGeometry(tier);
@@ -523,6 +526,49 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
     groundShadowMesh.visible = nightBlend < 0.05;
+    const useNightCliffs = nightBlend > 0.5;
+    const targetCliffsGeom = useNightCliffs ? cliffsNightGeom : cliffsGeom;
+    if (cliffsMesh.geometry !== targetCliffsGeom) {
+      cliffsMesh.geometry = targetCliffsGeom;
+    }
+    cliffsMesh.castShadow = !useNightCliffs;
+    sunsetSkyMesh.visible = !useNightCliffs;
+    const toggleNormal = (
+      mat: THREE.MeshStandardMaterial,
+      dayMap: THREE.Texture | undefined,
+    ): void => {
+      const want = useNightCliffs ? null : (dayMap ?? null);
+      if (mat.normalMap !== want) {
+        mat.normalMap = want;
+        mat.needsUpdate = true;
+      }
+    };
+    toggleNormal(materials.sandGround, atlas.sandGround.normalMap);
+    toggleNormal(materials.cliffRock, atlas.cliffSandstone.normalMap);
+    toggleNormal(materials.tentCanvas, atlas.tentCanvas.normalMap);
+    toggleNormal(materials.crateWood, atlas.weatheredWood.normalMap);
+    toggleNormal(materials.tableWood, atlas.weatheredWood.normalMap);
+    toggleNormal(materials.woodPole, atlas.weatheredWood.normalMap);
+    let isNightMouthView = false;
+    let isNightDeepCanyon = false;
+    if (useNightCliffs && camera) {
+      camera.getWorldPosition(tmpCamWorldPos);
+      if (Number.isFinite(tmpCamWorldPos.z)) {
+        isNightMouthView = tmpCamWorldPos.z < 38;
+        isNightDeepCanyon = tmpCamWorldPos.z < 26.5;
+      }
+    }
+    cliffsMesh.visible = !isNightDeepCanyon;
+    pebblesMesh.visible = !isNightMouthView;
+    strawMesh.visible = !isNightMouthView;
+    tentRopesMesh.visible = !isNightMouthView;
+    crateRopesMesh.visible = !isNightMouthView;
+    ironToolsMesh.visible = !isNightMouthView;
+    bronzeDiscMesh.visible = !isNightMouthView;
+    goldBossMesh.visible = !isNightMouthView;
+    mapStonesMesh.visible = !isNightMouthView;
+    journalLeatherMesh.visible = !isNightMouthView;
+    journalPagesMesh.visible = !isNightMouthView;
     // Defer sun/sky lights completely to Escape's nightSky controller during night escape
     if (nightBlend > 0.0001 || !camera) return;
 
@@ -647,6 +693,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     terrain.groundShadow,
     terrain.pebbles,
     cliffsGeom,
+    cliffsNightGeom,
     tent.canvas,
     tent.interior,
     tent.wood,

@@ -956,6 +956,10 @@ export function buildDesertSandGeometry(
   return { sand, groundShadow, pebbles };
 }
 
+export interface CanyonCliffsOptions {
+  readonly nightLowDetail?: boolean;
+}
+
 /**
  * Builds the 6 red layered sandstone cliff masses framing the canyon mouth and tomb approach.
  * Displaces faces with horizontal sedimentary strata while keeping the canyon gap at [4.589, 6.3, 28.553] clear.
@@ -963,8 +967,10 @@ export function buildDesertSandGeometry(
 export function buildCanyonCliffsGeometry(
   tier: CampTier,
   rng: SeededRandom,
+  options?: CanyonCliffsOptions,
 ): THREE.BufferGeometry {
   const cfg = CAMP_TIER_CONFIG[tier];
+  const nightLowDetail = options?.nightLowDetail === true;
   const stream = rng.stream('camp-cliffs');
   const parts: GeometryPart[] = [];
 
@@ -996,29 +1002,41 @@ export function buildCanyonCliffsGeometry(
               : sy;
     const effCy = CAMP_BOUNDS.floorLevel + effSy * 0.5;
 
-    const segX = isVisibleMouthCliff
-      ? tier === 'film'
-        ? 40
-        : 32
-      : isBendFillCliff
+    const segX = nightLowDetail
+      ? isVisibleMouthCliff
+        ? 8
+        : 2
+      : isVisibleMouthCliff
         ? tier === 'film'
-          ? 20
-          : 16
-        : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
-    const segY = isVisibleMouthCliff
-      ? tier === 'film'
-        ? 24
-        : 18
-      : Math.max(10, cfg.cliffSubdiv + 6);
-    const segZ = isVisibleMouthCliff
-      ? tier === 'film'
-        ? 12
-        : 10
-      : isBendFillCliff
-        ? 6
-        : tier === 'film'
-          ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5))
-          : 3;
+          ? 40
+          : 32
+        : isBendFillCliff
+          ? tier === 'film'
+            ? 20
+            : 16
+          : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
+    const segY = nightLowDetail
+      ? isVisibleMouthCliff
+        ? 5
+        : 2
+      : isVisibleMouthCliff
+        ? tier === 'film'
+          ? 24
+          : 18
+        : Math.max(10, cfg.cliffSubdiv + 6);
+    const segZ = nightLowDetail
+      ? isVisibleMouthCliff
+        ? 4
+        : 2
+      : isVisibleMouthCliff
+        ? tier === 'film'
+          ? 12
+          : 10
+        : isBendFillCliff
+          ? 6
+          : tier === 'film'
+            ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5))
+            : 3;
 
     const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
@@ -1296,7 +1314,11 @@ export function buildCanyonCliffsGeometry(
   for (const t of talusSpecs) {
     const yaw = stream.range(0, Math.PI * 2);
     // Indexed weathered sandstone boulder (smooth normals across eroded shoulders, layered strata cleavage, zero flat origami creases)
-    const slab = new THREE.SphereGeometry(t.rx * 0.92, 9, 6);
+    const slab = new THREE.SphereGeometry(
+      t.rx * 0.92,
+      nightLowDetail ? 5 : 9,
+      nightLowDetail ? 4 : 6,
+    );
     const rp = slab.attributes.position as THREE.BufferAttribute;
     const tCols = new Float32Array(rp.count * 3);
     const phase = stream.range(0, Math.PI * 2);
@@ -1359,7 +1381,9 @@ export function buildCanyonCliffsGeometry(
     [23.70, -1.28, 27.45, 0.48, 0.28],
   ];
   for (const [sx, sy, sz, sr, sh] of screeSpecs) {
-    const chip = new THREE.DodecahedronGeometry(sr, 0);
+    const chip = nightLowDetail
+      ? new THREE.OctahedronGeometry(sr, 0)
+      : new THREE.DodecahedronGeometry(sr, 0);
     const cp = chip.attributes.position as THREE.BufferAttribute;
     const cCols = new Float32Array(cp.count * 3);
     const stretch = stream.range(0.68, 1.28);
@@ -1409,8 +1433,15 @@ export function buildCanyonCliffsGeometry(
     // Far-left low hazed mesa silhouette visible between the eastern sandstone pillars
     { x: 34.0, z: 178.0, rx: 16.5, rz: 8.0, h: 15.6, yaw: -0.16, capScale: 0.60 },
   ];
-  for (const m of distantMesaSpecs) {
-    const mesa = new THREE.CylinderGeometry(1, 1, m.h, 32, 6, false);
+  if (!nightLowDetail) for (const m of distantMesaSpecs) {
+    const mesa = new THREE.CylinderGeometry(
+      1,
+      1,
+      m.h,
+      nightLowDetail ? 12 : 32,
+      nightLowDetail ? 3 : 6,
+      false,
+    );
     const mp = mesa.attributes.position as THREE.BufferAttribute;
     const mCols = new Float32Array(mp.count * 3);
     const phase = stream.range(0, Math.PI * 2);
