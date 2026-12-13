@@ -291,6 +291,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                     r = Math.min(1.12, pylonShade * (1.01 + highSun * 0.18));
                     g = Math.min(1.08, pylonShade * (0.99 + highSun * 0.08));
                     b = Math.min(1.00, pylonShade * (0.95 - (corniceShelfAO + cheekAO) * 0.14));
+                  } else if (Math.abs(vx) >= 2.25 && vy < 4.65) {
+                    // Flanking battered pylon cheeks: outer rock-cut canyon-cleft shadow tuck, sand-drift foot grounding,
+                    // under-cornice overhang shadow, and proud inner vertical arris catchlight (zero fragment cost)
+                    const ax = Math.abs(vx);
+                    const cleftAO = clamp01((ax - 2.95) / 0.72) * 0.24;
+                    const footAO = clamp01((0.92 - vy) / 0.95) * 0.16;
+                    const overhangAO = clamp01((vy - 3.35) / 0.58) * 0.14;
+                    const cornerLit = clamp01((2.58 - ax) / 0.33) * clamp01((vz - 0.55) / 0.45) * 0.09;
+                    const cheekShade = (1.0 - Math.min(0.42, cleftAO + footAO + overhangAO)) * (1.0 + cornerLit);
+                    r = Math.min(1.12, cheekShade * (1.01 + cornerLit * 0.22));
+                    g = Math.min(1.08, cheekShade * (0.99 + cornerLit * 0.10));
+                    b = Math.min(1.00, cheekShade * (0.95 - (cleftAO + footAO + overhangAO) * 0.15));
                   }
                   fCol[i * 3] = r;
                   fCol[i * 3 + 1] = g;
