@@ -1,86 +1,64 @@
 {
   "unit": "escape",
-  "unit_name": "Escape",
   "branch": "quality3/escape",
-  "commit": "3ac7c1641a8155830cc610ecb44b6d9082c8f2cf",
-  "owner": "/root/escape_unit_builder",
-  "rejudge": 202,
+  "commit": "bf2c298c8259d99bb352695550ec836912014055",
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.9,
-  "previous_commit": "aed178ef6fc85949788cb75ce40befaf882fbf2d",
-  "sheet": "judging/q3/sheets/escape-3ac7c164-sheet.jpg",
-  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": false,
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
+  "rejudge": 211,
+  "timestamp_mt": "2026-12-13 12:56 AM MST",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit_on_branch": "09ad7c038",
+    "still_fresh_diff_pixels": 0
+  },
+  "reopened_surfaces": "Trials 143-158 reopened already-passed Escape surfaces (s12 toppling column, broken pillar drums & falling slabs; s13a doorway sand trickle/mound, court slabs, canyon wall bases & talus boulders; s13b night sky stars, canyon-mouth cliffs, desert floor ripples, ground mist & camp lantern spill); at normal size, the s13b pinpoint night sky, warmer camp lantern spill, s13a silver-moonlit sand trickle/mound ripples, and s12 ochre-grounded broken pillar drums show clearly, while the fine rock/slab micro-strata and bevel dust are subtle.",
+  "timing": {
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "ceiling_pct": 2.0,
     "views": {
       "escape.s13b": {
-        "legs_ms": { "A1": 413.1, "B1": 423.5, "A2": 421.4, "B2": 416.6, "A3": 419.2 },
-        "base_median_ms": 419.2,
-        "base_mean_ms": 417.90,
-        "base_spread_ms": 8.3,
-        "base_spread_pct": 1.98,
-        "trial_mean_ms": 420.05,
-        "delta_vs_base_median_pct": 0.20,
-        "delta_vs_base_mean_pct": 0.51,
-        "draw_calls": 41,
-        "triangles": 68122,
-        "base_draw_calls": 45,
-        "base_triangles": 62352,
-        "verdict": "PASS"
+        "draws_per_leg": 30,
+        "base_legs_ms": [408.8, 409.9, 416.8],
+        "base_median_ms": 409.9,
+        "base_spread_pct": 1.95,
+        "trial_legs_ms": [413.6, 410.0],
+        "trial_mean_ms": 411.8,
+        "delta_pct": 0.46,
+        "pass": true
       },
       "escape.s13a": {
-        "legs_ms": { "A1": 767.7, "B1": 700.4, "A2": 750.6, "B2": 685.3, "A3": 762.0 },
-        "base_median_ms": 762.0,
-        "base_mean_ms": 760.10,
-        "base_spread_ms": 17.1,
-        "base_spread_pct": 2.24,
-        "trial_mean_ms": 692.85,
-        "delta_vs_base_median_pct": -9.07,
-        "delta_vs_base_mean_pct": -8.85,
-        "draw_calls": 58,
-        "triangles": 87449,
-        "base_draw_calls": 66,
-        "base_triangles": 117846,
-        "verdict": "PASS"
+        "draws_per_leg": 30,
+        "base_legs_ms": [754.9, 756.6, 744.1],
+        "base_median_ms": 754.9,
+        "base_spread_pct": 1.66,
+        "trial_legs_ms": [669.5, 676.6],
+        "trial_mean_ms": 673.05,
+        "delta_pct": -10.84,
+        "pass": true
       },
       "escape.s12": {
-        "legs_ms": { "A1": 1770.6, "B1": 1714.6, "A2": 1802.3, "B2": 1698.6, "A3": 1750.2 },
-        "base_median_ms": 1770.6,
-        "base_mean_ms": 1774.37,
-        "base_spread_ms": 52.1,
-        "base_spread_pct": 2.94,
-        "trial_mean_ms": 1706.60,
-        "delta_vs_base_median_pct": -3.61,
-        "delta_vs_base_mean_pct": -3.82,
-        "draw_calls": 191,
-        "triangles": 1162417,
-        "base_draw_calls": 208,
-        "base_triangles": 1183130,
-        "verdict": "PASS"
+        "draws_per_leg": 30,
+        "base_legs_ms": [1741.5, 1753.1, 1730.4],
+        "base_median_ms": 1741.5,
+        "base_spread_pct": 1.3,
+        "trial_legs_ms": [1704.4, 1709.9],
+        "trial_mean_ms": 1707.15,
+        "delta_pct": -1.97,
+        "pass": true
       }
     }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 106,
     "files_total": 106,
     "tests_passed": 690,
     "tests_total": 690,
-    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit does not contain 826e6355)",
-    "verdict": "PASS"
+    "still_fresh": "PASS (0 diff px)"
   },
-  "notes": "Batch T139–T142 + T142b (and prior batches since aed178ef) refine the pouring sand curtain with braided filaments and falling grain contrast (665cedbc), warm-match the exterior doorway sand mound albedo, toe grounding, and slip ripples at s13a (569c4fad), deepen foreground boulder crevices with restrained lantern bounce (232abffb), sharpen nocturnal desert mesa caprock benches and moonlit skyline rim while hoisting horizon mesa strata math to the vertex shader for s13b speed (5dd2d0c8, 3ac7c164), refine toppling column ochre sandstone finish and floor-dust bounce at s12 (14e9b7d6, c138d7c2), and add warm torchlit bounce to falling block undersides and floor slabs (740c6c8a). Holds a standout 9.9 PASS across all three timed views (+0.20%, -9.07%, -3.61%) with clean 106/106 test pass.",
+  "sheet": "judging/q3/sheets/escape-bf2c298c-sheet.jpg",
   "top_three_gaps": [
-    "In 01-escape-s12-rough (gallery collapse), the toppling ochre column drum, starry falling ceiling blocks, and golden sand-waterfall plumes read dynamically, while the shadowed outer faces of the foreground broken sandstone floor slabs closest to the bottom edge could carry a touch more fine wind-blown sand dust nestled along their fracture rims.",
-    "In 02-escape-s13a-rough (moonlit tomb exit), the braided pouring sand curtain, warm-matched doorway sand mound, and deepened foreground boulder crevices look cohesive, while the lower flanking canyon wall bases just beside the right-hand fallen slab could carry slightly crisper cool moonlit stratified rock relief against the rippled floor sand.",
-    "In 03-escape-s13b-rough and 04-escape-s13b-film (night desert camp reveal), the nocturnal mesa caprock benches, valley mist veil, and warm lit camp tent agree cleanly across rough and film, while the shadowed mid-ground desert floor ripples between the foreground cobbles and the camp lantern pool could show a whisper more cool starlit crest sheen."
-  ],
-  "timestamp_mt": "2026-12-12 09:36:18 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1911,
-    "lowest_shm_free_mb": 807,
-    "lowest_mem_avail_mb": 3948
-  }
+    "In escape.s13a, the left canyon wall shadow remains very dark with minimal silhouette separation against the tomb facade shoulder.",
+    "In escape.s13b, the distant twin desert buttes still read slightly soft-edged at their upper plateaus compared to the crisp foreground sand ripples.",
+    "In escape.s12, the dense golden dust veil slightly flattens mid-ground contrast around the falling ceiling blocks behind the toppling column."
+  ]
 }
