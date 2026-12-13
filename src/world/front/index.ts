@@ -159,9 +159,28 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 }
                 posAttr.needsUpdate = true;
                 doorGeo.computeVertexNormals();
+                // Soften hard 90-degree relief side-wall normals on the door face (vertical border
+                // pilasters at |x| ≈ 0.42–0.55 and shallow solar-ray edges) toward +Z so sub-pixel
+                // grazing sun hits never alias into bright vertical hairline seams down the door edge.
+                const normAttr = doorGeo.getAttribute('normal');
+                if (normAttr) {
+                  for (let i = 0; i < posAttr.count; i++) {
+                    const vx = posAttr.getX(i);
+                    const vz = posAttr.getZ(i);
+                    const nz = normAttr.getZ(i);
+                    if (vz > 0.145 && Math.abs(vx) < 0.62 && nz < 0.75) {
+                      const blend = Math.abs(vx) > 0.36 ? 0.90 : 0.75;
+                      const nx = normAttr.getX(i) * (1 - blend);
+                      const ny = normAttr.getY(i) * (1 - blend);
+                      const nzb = nz * (1 - blend) + blend;
+                      const invLen = 1 / Math.max(1e-5, Math.hypot(nx, ny, nzb));
+                      normAttr.setXYZ(i, nx * invLen, ny * invLen, nzb * invLen);
+                    }
+                  }
+                  normAttr.needsUpdate = true;
+                }
                 // Bake true 3D normal-driven chiseled sandstone bevel highlights & ray-valley AO
                 // directly into the carved solar wheel medallion vertex colors (zero fragment cost).
-                const normAttr = doorGeo.getAttribute('normal');
                 if (normAttr) {
                   let wheelYSum = 0;
                   let wheelCount = 0;
