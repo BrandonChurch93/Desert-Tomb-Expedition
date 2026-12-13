@@ -108,6 +108,20 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
   let heroDoorSlab: THREE.Mesh | null = null;
+  // Keep front_door_slab_hero synced synchronously whenever built.entrySlab.position.y changes
+  // (e.g. via BlockoutScene.syncFromMechanisms() even when update(t) is not called).
+  let entrySlabY = built.entrySlab.position.y;
+  Object.defineProperty(built.entrySlab.position, 'y', {
+    configurable: true,
+    enumerable: true,
+    get: () => entrySlabY,
+    set: (v: number) => {
+      entrySlabY = v;
+      if (heroDoorSlab) {
+        heroDoorSlab.position.y = v;
+      }
+    },
+  });
   const clonedHeroMaterials: THREE.Material[] = [];
   const clonedHeroGeometries: THREE.BufferGeometry[] = [];
   const REPLACED_STANDIN_NAMES = new Set([
