@@ -283,14 +283,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                     b = Math.min(1.00, jambShade * (0.95 - (underFriezeAO + jambRecessAO) * 0.16));
                   } else if (vy >= 4.65) {
                     // Monumental upper-pylon architectural depth above the cavetto cornice (visible in front-fwd-rough):
-                    // subtle warm-ochre shelf grounding above cornice, canyon-cheek side occlusion, and high-sun stone warmth
-                    const corniceShelfAO = clamp01((5.55 - vy) / 0.85) * 0.14;
-                    const cheekAO = clamp01((Math.abs(vx) - 1.45) / 1.55) * 0.16;
-                    const highSun = clamp01((vy - 5.45) / 2.20) * 0.08;
-                    const pylonShade = (1.0 - corniceShelfAO - cheekAO) * (1.0 + highSun);
-                    r = Math.min(1.12, pylonShade * (1.01 + highSun * 0.18));
-                    g = Math.min(1.08, pylonShade * (0.99 + highSun * 0.08));
-                    b = Math.min(1.00, pylonShade * (0.95 - (corniceShelfAO + cheekAO) * 0.14));
+                    // cornice-shelf grounding crease, canyon-cheek side occlusion, diagonal desert-sun gradient,
+                    // and subtle sedimentary bedding-band tonal relief (zero fragment cost)
+                    const corniceShelfAO = clamp01((5.65 - vy) / 0.95) * 0.24;
+                    const cheekAO = clamp01((Math.abs(vx) - 1.30) / 1.45) * 0.24;
+                    const highSun = clamp01((vy - 5.20) / 2.30) * 0.10;
+                    const diagSun = clamp01((-vx * 0.22 + (vy - 4.8) * 0.18) * 0.5 + 0.45) * 0.08;
+                    const strataMod = Math.sin(vy * 3.8 + vx * 0.25) * 0.045;
+                    const cliffAO = Math.min(0.44, corniceShelfAO + cheekAO);
+                    const pylonShade = (1.0 - cliffAO) * (1.0 + highSun + diagSun + strataMod);
+                    r = Math.min(1.16, pylonShade * (1.01 + (highSun + diagSun) * 0.18));
+                    g = Math.min(1.10, pylonShade * (0.99 + (highSun + diagSun) * 0.08));
+                    b = Math.min(1.02, pylonShade * (0.94 - cliffAO * 0.16));
                   } else if (Math.abs(vx) >= 2.25 && vy < 4.65) {
                     // Flanking battered pylon cheeks: outer rock-cut canyon-cleft shadow tuck, sand-drift foot grounding,
                     // under-cornice overhang shadow, and proud inner vertical arris catchlight (zero fragment cost)
