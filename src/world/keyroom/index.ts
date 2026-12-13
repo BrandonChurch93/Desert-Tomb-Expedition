@@ -698,18 +698,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const hf = 1 - hDist / 0.44;
                         shade *= 1.0 - 0.46 * hf * hf;
                       }
-                      // Deep cavernous AO & oily gear-housing soot inside the left gear-mechanism wall recess (vx < -2.56) so gears, burnished teeth, and iron chain pop in silhouette (S07)
+                      // Carved left gear-recess interior (vx < -2.56): keep perimeter contact AO at jamb/lintel/sill corners
+                      // while catching warm indirect chamber torchlight on the back masonry behind the bronze gear and counterweight drum
+                      // so verdigris spokes and iron drum read cleanly in silhouette at normal viewing distance (Re-Judge 213 Gap 2)
                       if (vx < -2.56 && vz > -69.75 && vz < -68.25 && vy > -2.85 && vy < -1.15) {
                         const recDepth = Math.max(0, Math.min(1, (-2.56 - vx) / 0.24));
-                        const topPocket = Math.max(0, Math.min(1, (vy - -2.05) / 0.75));
-                        const backPocket = Math.max(0, Math.min(1, (-68.55 - vz) / 0.95));
+                        const topPocket = Math.max(0, Math.min(1, (vy - -1.55) / 0.40));
+                        const botPocket = Math.max(0, Math.min(1, (-2.48 - vy) / 0.35));
+                        const zEdge = Math.max(0, Math.min(1, (Math.abs(vz - -69.00) - 0.34) / 0.24));
+                        const perimeterAO = Math.min(1, topPocket * 0.72 + botPocket * 0.65 + zEdge * 0.55);
                         const axleDist = Math.hypot(vy - -1.95, vz - -69.02);
-                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.42 * 0.42)) * 0.22;
-                        const cavAO = Math.min(0.92, Math.pow(recDepth, 0.72) * (0.72 + 0.16 * topPocket + 0.10 * backPocket + greaseHalo));
-                        shade *= 1.0 - cavAO;
-                        rTint *= 1.0 - 0.12 * cavAO;
-                        gTint *= 1.0 - 0.14 * cavAO;
-                        bTint *= 1.0 - 0.18 * cavAO;
+                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.38 * 0.38)) * 0.14;
+                        const cavAO = Math.min(0.68, Math.pow(recDepth, 0.85) * (0.24 + 0.36 * perimeterAO + greaseHalo));
+                        // Warm reflected torchlight wash across the center back wall behind the gear spokes & counterweight drum
+                        const centerGlow = Math.exp(-Math.pow((vy - -2.02) / 0.58, 2) - Math.pow((vz - -69.02) / 0.52, 2)) * Math.pow(recDepth, 0.65);
+                        shade *= (1.0 - cavAO) * (1.0 + 0.68 * centerGlow);
+                        rTint *= (1.0 - 0.08 * cavAO) * (1.0 + 0.18 * centerGlow);
+                        gTint *= (1.0 - 0.10 * cavAO) * (1.0 + 0.07 * centerGlow);
+                        bTint *= (1.0 - 0.14 * cavAO) * (1.0 - 0.10 * centerGlow);
                       }
                       // Warm sandstone corner grounding, subtle per-block stone value variation, and entry-jamb occlusion on walls flanking the reverse entry doorway (keyroom-back-rough)
                       if (vz > -67.85 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
