@@ -2,27 +2,28 @@
   "unit": "bridge",
   "unit_name": "Blade Bridge",
   "branch": "quality3/bridge",
-  "commit": "8412c56335be35f45923ecde34ceadc761d85854",
+  "commit": "6b58c99e80f19f4c98afea27c3908067dc0d837c",
   "owner": "/root/bridge_unit_builder",
-  "rejudge": 191,
+  "rejudge": 201,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "f2ca26a01b42ba7fdc8e3065c5b99cb14bee769d",
-  "sheet": "judging/q3/sheets/bridge-8412c563-sheet.jpg",
+  "previous_commit": "8412c56335be35f45923ecde34ceadc761d85854",
+  "sheet": "judging/q3/sheets/bridge-6b58c99e-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "freshness_fix_826e6355": false,
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "bridge.test": {
-        "legs_ms": { "A1": 2209.0, "B1": 2140.5, "A2": 2196.0, "B2": 2152.0, "A3": 2202.8 },
-        "base_median_ms": 2202.8,
-        "base_mean_ms": 2202.60,
-        "base_spread_ms": 13.0,
-        "base_spread_pct": 0.59,
-        "trial_mean_ms": 2146.25,
-        "delta_vs_base_median_pct": -2.57,
-        "delta_vs_base_mean_pct": -2.56,
+        "legs_ms": { "A1": 2218.8, "B1": 2183.1, "A2": 2194.6, "B2": 2122.4, "A3": 2216.9 },
+        "base_median_ms": 2216.9,
+        "base_mean_ms": 2210.10,
+        "base_spread_ms": 24.2,
+        "base_spread_pct": 1.09,
+        "trial_mean_ms": 2152.75,
+        "delta_vs_base_median_pct": -2.89,
+        "delta_vs_base_mean_pct": -2.59,
         "draw_calls": 206,
         "triangles": 1171747,
         "base_draw_calls": 206,
@@ -33,17 +34,23 @@
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 104,
+    "files_passed": 103,
     "files_total": 104,
-    "tests_passed": 687,
+    "tests_passed": 686,
     "tests_total": 687,
+    "freshness_ruling": "Full suite still-fresh.test.mjs differed by 1 px; standalone runs: Run 1 = 1 diff px, Run 2 = 1 diff px, Run 3 = 0 diff px -> PASS under Updated Freshness Ruling (commit does not contain 826e6355)",
     "verdict": "PASS"
   },
-  "notes": "Batch T125–T128 (with T123–T124) delivers a major atmospheric and material leap: deeply weathered ochre-umber ashlar walls with rich mortar grooves and block variation, cool-limestone deck slabs and entry brink with crisp chasm-drop shadow, chased antique-bronze sunburst blades with steel bevels, patinated bronze fire bowls, and soft cathedral sunbeam crepuscular rays. Holds a standout 9.9 PASS with -2.57% frame-time headroom and clean rough/film parity.",
+  "notes": "Trials 129–140 deliver organic hammered gold-leaf column shafts without horizontal seam bands (28cd014e), blackened wrought-iron pendulum chains with crisp firelit bevel glints (3801c842), broad luminous gold-leaf portal jambs and deepened antique bronze-gold relief on the far portal and sun disc (ba5a24ff, 96e25bb6), crisp travertine deck slab seams and cool dusty weathered limestone foreground entry lip (fd7d5d72, 6b58c99e), upper painted lotus capital soot darkening into ceiling shadow (1159c292), warm ash/soot contact falloff and firelit copper-bronze belly glow on far braziers (cbcabb7b, bad58277), warm oil-basin firelight reach onto reverse doorway jamb reveals (a576c933), smoked antique bronze-steel pendulum cutting bevels (84d71a70), and aged/soot-darkened stone oil gutter channel (a7179b7a). Holds a standout 9.9 PASS with spotless rough/film agreement and -2.89% frame-time headroom.",
   "top_three_gaps": [
-    "In bridge-ref-rough and bridge-ref-film, the weathered ochre-umber ashlar walls, chased antique-bronze sunburst blades, and cool-limestone deck slabs look rich and grounded, while the twin painted lotus columns flanking the gilded far portal could carry a whisper more soot darkening near their upper capitals to tie into the recessed ceiling shadow.",
-    "In bridge-fwd-rough, the patinated bronze fire bowls and cathedral sunbeam dust motes read richly, while the narrow stone ledge lip directly beneath the right fire-bowl tripod could carry a touch of warm ash/soot falloff to ground the brazier feet even further.",
-    "In bridge-back-rough, the reverse Hall of Pillars doorway jambs and hanging chain links read crisply, while the inner dark doorway reveals could catch a faint warm rim from the flanking wall torches to separate the jamb edge from the dark interior beyond."
+    "In 01-bridge-ref-rough and 04-bridge-ref-film, the hammered gold-leaf columns, smoked bronze-steel pendulum bevels, and weathered travertine deck seams read cleanly, while the dark recessed underside of the right-hand pendulum spine bar could catch a touch more warm orange firelight bounce from the right brazier.",
+    "In 02-bridge-fwd-rough (close mid-span looking toward the far portal), the firelit copper-bronze brazier bellies, antique bronze-gold sun disc, and soot-darkened lotus capitals look cohesive, while the stepped stone plinth edges directly beneath the two flanking braziers could carry slightly crisper firelit sandstone highlight contrast against the dark chasm drop-off.",
+    "In 03-bridge-back-rough (looking back toward the Hall of Pillars doorway), the blackened iron chains and warm oil-basin firelight reach on the doorway jamb reveals read well, while the lower right chasm wall masonry just above the oil-gutter flame could carry a whisper more warm amber soot-streaked stone texture."
   ],
-  "timestamp_mt": "2026-12-12 17:13:10 MST"
+  "timestamp_mt": "2026-12-12 09:08:18 PM MST",
+  "resources": {
+    "lowest_root_free_mb": 1911,
+    "lowest_shm_free_mb": 806,
+    "lowest_mem_avail_mb": 3976
+  }
 }
