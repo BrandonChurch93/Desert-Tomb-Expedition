@@ -1240,6 +1240,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             diffuseColor.rgb = mix( _stLapisCol, _stGoldCol, _stGold ) * _stSoot;`,
           );
         }
+        // Very low unlit-only chamber floor (Burial materials only; fades in north of z=-99 so Gallery views stay 0 px; zero PointLights; 0 px when lit)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <tonemapping_fragment>',
+          `if ( lightMapIntensity < 0.001 && cameraPosition.z < -99.0 ) {
+            float _uFade = clamp( ( -99.0 - cameraPosition.z ) * 0.4, 0.0, 1.0 );
+            gl_FragColor.rgb += ( diffuseColor.rgb * 0.018 + vec3( 0.0022, 0.0016, 0.0011 ) ) * _uFade;
+          }
+          #include <tonemapping_fragment>`,
+        );
       };
       mat.customProgramCacheKey = () =>
         isGranite
@@ -1320,7 +1329,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       starMat.emissiveIntensity = lit ? 0.84 : 0;
     }
     if (vaultMatRef) {
-      vaultMatRef.color.setHex(lit ? 0x6286c4 : 0x000000);
+      vaultMatRef.color.setHex(lit ? 0x6286c4 : 0x425b84);
     }
   };
   setFiresLit(options.lit ?? false);
@@ -1491,7 +1500,7 @@ varying vec3 vDiskWorldNormal;`,
   if (starBase) {
     const vaultMat = new THREE.MeshBasicMaterial({
       name: 'burial_star_vault_cove',
-      color: new THREE.Color(options.lit ? 0x6286c4 : 0x000000),
+      color: new THREE.Color(options.lit ? 0x6286c4 : 0x425b84),
       map: starBase.map,
       vertexColors: true,
       side: THREE.FrontSide,
