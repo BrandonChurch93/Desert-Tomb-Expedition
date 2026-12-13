@@ -650,11 +650,11 @@ float pillarsWallSootPlume(vec3 wp) {
 
   const darkOilBed = new THREE.MeshStandardMaterial({
     name: 'pillars_dark_oil_bed',
-    color: 0x3a2414,
-    emissive: 0xd47824,
-    emissiveIntensity: 0.58,
-    roughness: 0.24,
-    metalness: 0.14,
+    color: 0x24160b,
+    emissive: 0xe68422,
+    emissiveIntensity: 0.72,
+    roughness: 0.16,
+    metalness: 0.22,
     vertexColors: true,
   });
   darkOilBed.onBeforeCompile = (shader) => {
