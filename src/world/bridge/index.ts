@@ -609,9 +609,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                             farBrazierSoot = clamp(backSoot * 0.95 + ledgeScorch * 0.96, 0.0, 1.0);
                           }
                         }
-                        // Smoke/soot darkening toward upper vault & damp lower chasm walls
+                        // Smoke/soot darkening toward upper vault & damp lower chasm walls + smoky lower-near side-wall vignette behind foreground cobwebs (SR3 06)
                         float upperSoot = 1.0 - 0.28 * smoothstep(0.6, 4.2, vBridgeWorldPos.y) * (0.55 + 0.45 * grimeStreak);
-                        float lowerDamp = 1.0 - 0.28 * (1.0 - smoothstep(-3.6, -1.6, vBridgeWorldPos.y)) * (0.5 + 0.5 * macroPatch);
+                        float lowerNearShade = sideWallMask * smoothstep(-60.5, -56.0, vBridgeWorldPos.z) * (1.0 - smoothstep(-3.75, -1.55, vBridgeWorldPos.y)) * (0.68 + 0.32 * macroPatch);
+                        float lowerAbyssPlunge = sideWallMask * (1.0 - smoothstep(-4.45, -3.35, vBridgeWorldPos.y));
+                        float lowerDamp = (1.0 - 0.28 * (1.0 - smoothstep(-3.6, -1.6, vBridgeWorldPos.y)) * (0.5 + 0.5 * macroPatch)) * (1.0 - 0.54 * lowerNearShade) * (1.0 - 0.40 * lowerAbyssPlunge);
                         // Chipped, dusty broken-stone chasm brink lip along near (z ~ -56.0) & far (z ~ -63.5) ledges (S06)
                         float brinkSpall = 0.0;
                         float brinkDust = 0.0;
@@ -822,7 +824,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v31_oil_gutter_amber_soot';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v32_lower_near_chasm_vignette';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
