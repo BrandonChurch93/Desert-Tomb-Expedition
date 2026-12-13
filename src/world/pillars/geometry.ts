@@ -583,10 +583,18 @@ export function buildPillarsGeometry(
   });
   // Flush sandstone threshold seal sills at the Far Door (z = -53.0) and Treasury Door (x = 5.0)
   // bridging the 15-24 mm step and edge gap between pillars_hero.glb floor pavers and corridor threshold slabs (y = -3.50)
-  stoneParts.push({
-    geometry: new THREE.BoxGeometry(2.90, 0.076, 0.48, 1, 1, 1),
-    matrix: makeTransform(0.0, PILLARS_BOUNDS.floorLevel - 0.022, -52.96),
-  });
+  {
+    // Remap Far Door sill UVs inside one monolith sandstone course so no vertical ashlar seam splits x = 0
+    const farSillGeom = new THREE.BoxGeometry(2.90, 0.076, 0.48, 1, 1, 1);
+    const farSillUv = farSillGeom.getAttribute('uv');
+    for (let i = 0; i < farSillUv.count; i++) {
+      farSillUv.setXY(i, 0.06 + farSillUv.getX(i) * 0.38, 0.08 + farSillUv.getY(i) * 0.36);
+    }
+    stoneParts.push({
+      geometry: farSillGeom,
+      matrix: makeTransform(0.0, PILLARS_BOUNDS.floorLevel - 0.022, -52.96),
+    });
+  }
   stoneParts.push({
     geometry: new THREE.BoxGeometry(0.64, 0.076, 1.32, 1, 1, 1),
     matrix: makeTransform(4.92, PILLARS_BOUNDS.floorLevel - 0.022, -39.75),
