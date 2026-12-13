@@ -118,6 +118,66 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
     mat.emissive = new THREE.Color(0, 0, 0);
     mat.emissiveIntensity = 0;
     mat.emissiveMap = null;
+    // Portal id 2 (hall_to_bridge, z in [-54.0, -53.0]): carved sandstone chisel-grain catchlight on the
+    // foreground doorway jamb faces when viewed from the Blade Bridge approach/chamber (cameraPosition.z <= -49.5).
+    // Strictly gated to portal id 2 bounds and cameraPosition.z <= -49.5 so Hall of Pillars and all other portals are untouched.
+    if (m.name === 'corridors_portals_major') {
+      mat.onBeforeCompile = (shader): void => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrWorldPos;\nvarying vec3 vCorrWorldNormal;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvCorrWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCorrWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrWorldPos;\nvarying vec3 vCorrWorldNormal;')
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+  float bP2Gate = 0.0;
+  float bP2Catchlight = 0.0;
+  if (
+    cameraPosition.z <= -49.5 &&
+    vCorrWorldPos.z >= -54.15 && vCorrWorldPos.z <= -52.85 &&
+    abs(vCorrWorldPos.x) <= 2.35 &&
+    vCorrWorldPos.y >= -3.65 && vCorrWorldPos.y <= 1.65
+  ) {
+    vec3 bP2N = normalize(vCorrWorldNormal);
+    float bP2Vert = 1.0 - smoothstep(0.35, 0.55, abs(bP2N.y));
+    bP2Gate = bP2Vert;
+    if (bP2Vert > 0.01) {
+      // Horizontal ashlar block courses (~0.46 m) + fine vertical/diagonal chisel-grain tooling (matching S06 foreground jambs)
+      float bCoursePhase = fract((vCorrWorldPos.y + 3.50) / 0.46);
+      float bCourseIdx = floor((vCorrWorldPos.y + 3.50) / 0.46);
+      float bMortar = 1.0 - smoothstep(0.0, 0.055, min(bCoursePhase, 1.0 - bCoursePhase));
+      float bBlockTone = 0.88 + 0.24 * fract(sin(bCourseIdx * 78.233 + sign(vCorrWorldPos.x) * 19.17) * 43758.5453);
+      float bChisel1 = 0.5 + 0.5 * sin(vCorrWorldPos.y * 54.0 + vCorrWorldPos.z * 38.0 + sin(vCorrWorldPos.y * 13.0) * 1.4);
+      float bChisel2 = 0.5 + 0.5 * cos(vCorrWorldPos.y * 108.0 - vCorrWorldPos.z * 72.0 + vCorrWorldPos.x * 29.0);
+      float bChiselGrain = (0.72 + 0.28 * bChisel1) * (0.82 + 0.18 * bChisel2);
+      float bArrisHighlight = (1.0 - smoothstep(0.0, 0.14, abs(bCoursePhase - 0.07))) * (1.0 - bMortar);
+      // Warm firelight graze strongest along the inner throat return (|normal.x| > 0.5) & Bridge-side arris (z -> -54.0), fading toward dark floor corners
+      float bDepthToBridge = smoothstep(53.05, 53.95, -vCorrWorldPos.z);
+      float bThroatFace = smoothstep(0.25, 0.85, abs(bP2N.x));
+      float bHeightFalloff = smoothstep(-3.45, -2.55, vCorrWorldPos.y) * (1.0 - smoothstep(0.20, 1.45, vCorrWorldPos.y));
+      float bRearDamp = mix(0.45, 1.0, smoothstep(-56.0, -53.5, cameraPosition.z));
+      float bGraze = (0.30 + 0.70 * bDepthToBridge) * (0.32 + 0.68 * bThroatFace) * (0.28 + 0.72 * bHeightFalloff) * bRearDamp;
+      vec3 bLimestone = vec3(0.38, 0.28, 0.18) * bBlockTone * bChiselGrain;
+      diffuseColor.rgb = mix(diffuseColor.rgb, bLimestone, 0.58 * bP2Vert);
+      diffuseColor.rgb *= (1.0 - 0.62 * bMortar * bP2Vert) * (1.0 + 0.18 * bArrisHighlight * bP2Vert);
+      bP2Catchlight = bGraze * bChiselGrain * (1.0 - 0.80 * bMortar) * (0.82 + 0.44 * bArrisHighlight) * bP2Vert;
+    }
+  }`,
+          )
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+  if (bP2Catchlight > 0.001) {
+    totalEmissiveRadiance += vec3(0.082, 0.052, 0.023) * bP2Catchlight;
+  }`,
+          );
+      };
+      mat.customProgramCacheKey = (): string => 'corridors_portals_major_p2_jamb_chisel_v1';
+    }
     // The ORM sheet carries occlusion in red: use it where the file did not already name it.
     if (!mat.aoMap && mat.roughnessMap) mat.aoMap = mat.roughnessMap;
     for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap]) {
