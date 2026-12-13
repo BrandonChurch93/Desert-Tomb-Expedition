@@ -335,38 +335,38 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((0.058 - z) / 0.012) *
       smoothstep01((-ny - 0.18) / 0.35);
     const hookOuterCrest =
-      smoothstep01((y - 0.218) / 0.016) *
-      smoothstep01((ny - 0.32) / 0.38) *
-      (0.70 + 0.30 * scrapeNoise);
-    const innerScale = (1.0 - 0.56 * hookInnerArch) * peenShade;
-    cr = (cr + (steelWear + hookOuterCrest * 0.42) * 0.60) * innerScale;
-    cg = (cg + (steelWear + hookOuterCrest * 0.42) * 1.18) * innerScale;
-    cb = (cb + (steelWear + hookOuterCrest * 0.42) * 2.62) * innerScale;
+      smoothstep01((y - 0.214) / 0.016) *
+      smoothstep01((ny - 0.28) / 0.36) *
+      (0.72 + 0.28 * scrapeNoise);
+    const innerScale = (1.0 - 0.64 * hookInnerArch) * peenShade;
+    cr = (cr + (steelWear + hookOuterCrest * 0.58) * 0.60) * innerScale;
+    cg = (cg + (steelWear + hookOuterCrest * 0.58) * 1.18) * innerScale;
+    cb = (cb + (steelWear + hookOuterCrest * 0.58) * 2.62) * innerScale;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
-    //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114)
+    //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114 + 136)
     const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
     if (clawMask > 0.001) {
       // Brighter freshly scraped chisel edge toward the very tips of the twin prongs
-      const tipBright = smoothstep01((0.158 - y) / 0.022) * smoothstep01((z - 0.045) / 0.014);
+      const tipBright = smoothstep01((0.160 - y) / 0.022) * smoothstep01((z - 0.044) / 0.014);
       // Crisp outer ground-bevel steel catchlight along the lateral edges of each prong
       const outerEdgeGleam =
-        smoothstep01((Math.abs(x) - 0.0046) / 0.0045) *
+        smoothstep01((Math.abs(x) - 0.0044) / 0.0044) *
         smoothstep01((0.166 - y) / 0.018) *
         smoothstep01((z - 0.042) / 0.012);
       // Dark forged-scale transition right where the ground bevel meets the hammered iron neck
-      const bevelShoulder = Math.exp(-Math.pow((y - 0.167) / 0.0085, 2)) * smoothstep01((0.056 - z) / 0.010);
+      const bevelShoulder = Math.exp(-Math.pow((y - 0.167) / 0.0082, 2)) * smoothstep01((0.056 - z) / 0.010);
       // Recessed forged-scale shadow inside the central nail-puller V-slot (|x| small)
-      const slotShadow = smoothstep01((0.0052 - Math.abs(x)) / 0.0030) * smoothstep01((y - 0.128) / 0.016);
+      const slotShadow = smoothstep01((0.0054 - Math.abs(x)) / 0.0030) * smoothstep01((y - 0.126) / 0.016);
       // Fine longitudinal grind/pry striations along the steel bevel face
       const grindScratch =
-        0.92 +
-        0.09 * Math.sin(x * 780.0 + y * 140.0) +
-        0.05 * Math.cos(x * 1340.0 - z * 220.0);
+        0.90 +
+        0.12 * Math.sin(x * 780.0 + y * 140.0) +
+        0.06 * Math.cos(x * 1340.0 - z * 220.0);
       const clawTone =
-        (0.88 + 0.48 * tipBright + 0.24 * outerEdgeGleam) *
-        (1.0 - 0.42 * bevelShoulder) *
-        (1.0 - 0.42 * slotShadow) *
+        (0.90 + 0.56 * tipBright + 0.30 * outerEdgeGleam) *
+        (1.0 - 0.52 * bevelShoulder) *
+        (1.0 - 0.52 * slotShadow) *
         grindScratch;
       cr = cr * (1 - clawMask) + 0.34 * clawTone * clawMask;
       cg = cg * (1 - clawMask) + 0.69 * clawTone * clawMask;
