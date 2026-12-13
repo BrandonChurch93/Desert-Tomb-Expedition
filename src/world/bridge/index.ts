@@ -561,7 +561,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec2 bFrac = vec2(fract(colCoord), fract(wallCoord.y * 2.15));
                           float edgeDist = min(min(bFrac.x, 1.0 - bFrac.x), min(bFrac.y, 1.0 - bFrac.y));
                           edgeWear = (1.0 - smoothstep(0.02, 0.17, edgeDist)) * smoothstep(0.28, 0.74, fineDust) * sideWallMask;
-                          pitWear = smoothstep(0.56, 0.86, fineDust * 0.62 + macroPatch * 0.38) * sideWallMask;
+                          float finePit = bkNoise2(wallCoord * 11.4 + vec2(3.7, 1.9));
+                          pitWear = (smoothstep(0.54, 0.86, fineDust * 0.56 + macroPatch * 0.28 + finePit * 0.16) * 0.72 + smoothstep(0.68, 0.90, finePit) * 0.42) * sideWallMask;
                           ledgeDust = (1.0 - smoothstep(0.0, 0.09, bFrac.y)) * sideWallMask * (0.4 + 0.6 * macroPatch);
                           // Subtle vertical soot & age streaking descending from upper ceiling cornice across far side-wall ashlar courses
                           float streakH = smoothstep(-2.45, 0.85, vBridgeWorldPos.y);
@@ -817,12 +818,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         if (vBridgeWorldPos.z > -60.5 && vBridgeWorldPos.y > -3.65 && vBridgeWorldPos.y < 3.15) {
                           vec3 dNear = vec3((vBridgeWorldPos.x + 2.30) * 0.64, (vBridgeWorldPos.y + 2.15) * 0.76, (vBridgeWorldPos.z + 55.25) * 0.62);
                           float nearDist2 = dot(dNear, dNear);
-                          float nearCore = exp(-nearDist2 * 0.34);
-                          float nearHalo = exp(-nearDist2 * 0.15);
-                          float nearUpPlume = smoothstep(-3.65, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.35, 2.85, vBridgeWorldPos.y));
-                          float nearGrad = (nearCore * 0.60 + nearHalo * 0.34) * nearUpPlume * (1.0 - gutterSoot * 0.28);
-                          vec3 nearFireCol = mix(vec3(0.40, 0.175, 0.042), vec3(0.64, 0.31, 0.082), nearCore);
-                          vec3 nearStone = mix(diffuseColor.rgb, vec3(0.44, 0.35, 0.25), 0.22);
+                          float nearCore = exp(-nearDist2 * 0.42);
+                          float nearHalo = exp(-nearDist2 * 0.19);
+                          float nearUpPlume = smoothstep(-3.65, -2.25, vBridgeWorldPos.y) * (1.0 - smoothstep(0.15, 2.55, vBridgeWorldPos.y));
+                          float nearGrad = (nearCore * 0.62 + nearHalo * 0.30) * nearUpPlume * (1.0 - gutterSoot * 0.28);
+                          vec3 nearFireCol = mix(vec3(0.38, 0.165, 0.038), vec3(0.66, 0.32, 0.084), nearCore);
+                          vec3 nearStone = mix(diffuseColor.rgb, vec3(0.42, 0.33, 0.23), 0.18) * (1.0 - texMortarDeep * 0.54 - pitWear * 0.26);
                           float revRelief = mix(1.0, (1.0 - revMortar * 0.85) * (1.0 - revJambAO * 0.65) * revBlockVar, revWallMask);
                           totalEmissiveRadiance += nearStone * nearFireCol * nearGrad * revRelief;
                           if (revWallMask > 0.001) {
@@ -832,7 +833,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v33_far_upper_mortar_recess';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v34_sidewall_pitting_bounce_falloff';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
