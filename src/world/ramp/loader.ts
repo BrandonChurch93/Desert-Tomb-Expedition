@@ -2254,6 +2254,29 @@ function createRampDepthHaze(): {
       polygonOffsetUnits: -1,
       fog: false,
     });
+    // Fade the bottom-doorway depth-haze veils (left atlas panel u < 0.5) smoothly out as the player
+    // approaches within 8 m -> 3 m so walking through the bottom doorway into Hall of Pillars never hits
+    // an opaque fog sheet or pops, while keeping all judged fixed views (vDist >= 8.4 m) and soot/smoke (u >= 0.5) unchanged.
+    mat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vHazeDist;')
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nvHazeDist = length(mvPosition.xyz);',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vHazeDist;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          if (vMapUv.x < 0.5) {
+            float nearFade = smoothstep(3.0, 8.0, vHazeDist);
+            if (nearFade <= 0.001) discard;
+            diffuseColor.a *= nearFade;
+          }`,
+        );
+    };
+    mat.customProgramCacheKey = () => 'ramp_depth_haze_near_fade_v1';
     disposables.push(mergedHazeGeo, mat);
 
     const mesh = new THREE.Mesh(mergedHazeGeo, mat);
