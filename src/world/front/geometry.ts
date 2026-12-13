@@ -665,8 +665,11 @@ function buildSculptedWallSheet(opts: {
   seedPhase: number;
   shadeFn: (x: number, y: number, z: number, crag: number) => [number, number, number];
   uvScale?: number;
+  zStops?: number[];
+  cragDispFn?: (baseX: number, y: number, z: number, tz: number) => { disp: number; crag: number };
 }): THREE.BufferGeometry {
-  const { zStart, zEnd, yMin, yMax, segsZ, segsY, side, baseXFn, cragAmp, seedPhase, shadeFn } = opts;
+  const { zStart, zEnd, yMin, yMax, segsY, side, baseXFn, cragAmp, seedPhase, shadeFn, zStops, cragDispFn } = opts;
+  const segsZ = zStops ? zStops.length - 1 : opts.segsZ;
   const uvScale = opts.uvScale ?? 3.2;
   const cols = segsZ + 1;
   const rows = segsY + 1;
@@ -681,12 +684,20 @@ function buildSculptedWallSheet(opts: {
     const y = yMin + (yMax - yMin) * ty;
     for (let iz = 0; iz < cols; iz++) {
       const tz = iz / segsZ;
-      const z = zStart + (zEnd - zStart) * tz;
+      const z = zStops ? zStops[iz] : zStart + (zEnd - zStart) * tz;
       const baseX = baseXFn(z, y);
-      const rawCrag = rockStrataNoise(baseX, y, z, seedPhase);
-      // Pin Z ends slightly so adjacent canyon sections stitch without gaps
-      const endPin = Math.min(1, Math.min(tz * 6, (1 - tz) * 6));
-      const disp = rawCrag * cragAmp * (0.35 + 0.65 * endPin);
+      let rawCrag: number;
+      let disp: number;
+      if (cragDispFn) {
+        const res = cragDispFn(baseX, y, z, tz);
+        rawCrag = res.crag;
+        disp = res.disp;
+      } else {
+        rawCrag = rockStrataNoise(baseX, y, z, seedPhase);
+        // Pin Z ends slightly so adjacent canyon sections stitch without gaps
+        const endPin = Math.min(1, Math.min(tz * 6, (1 - tz) * 6));
+        disp = rawCrag * cragAmp * (0.35 + 0.65 * endPin);
+      }
       // Push outward/inward safely (positive disp moves inward toward center, clamped so it never narrows corridor)
       const x = baseX - side * disp;
 
@@ -883,45 +894,9 @@ function buildCliffAndCanyonWalls(
     });
   }
 
-  // Enclosing outer court side cliffs (z = 0.2..6.8, flaring from court x = ±3.3 toward the slot canyon mouth)
-  for (const side of [-1, 1] as const) {
-    cliffParts.push({
-      geometry: buildSculptedWallSheet({
-        zStart: 0.2,
-        zEnd: 7.0,
-        yMin: -1.8,
-        yMax: 10.5,
-        segsZ: 12,
-        segsY: 12,
-        side,
-        baseXFn: (z, y) => {
-          const t = (z - 0.2) / 6.8;
-          // Widens from ±2.75 at portal to ±3.45 mid-court, then closes smoothly into the canyon mouth at ±2.05
-          const courtProfile =
-            t < 0.55
-              ? 2.75 + Math.sin((t / 0.55) * Math.PI) * 0.72
-              : 2.75 - ((t - 0.55) / 0.45) * 0.72;
-          const heightLean = Math.max(0, (y - 2.0) * 0.05);
-          return side * Math.max(1.85, courtProfile - heightLean);
-        },
-        cragAmp: 0.34,
-        seedPhase: side === -1 ? pLeft : pRight,
-        shadeFn: (_x, y, z, crag) => {
-          // Warm sunlit bounce beside the portal (z < 3.5), deepening toward the canyon mouth while keeping strata readable
-          const mouthShadow = Math.max(0.28, 0.86 - Math.max(0, (z - 1.2) / 5.8) * 0.54);
-          const heightLift = 0.78 + Math.min(0.36, Math.max(0, y + 1.2) * 0.045);
-          const strataLedge = 0.84 + Math.sin(y * 3.2 + z * 0.2) * 0.14 + crag * 0.24;
-          const v = mouthShadow * heightLift * strataLedge;
-          return [Math.min(1.12, v * 1.08), Math.min(0.88, v * 0.76), Math.min(0.68, v * 0.56)];
-        },
-        uvScale: 2.8,
-      }),
-    });
-  }
-
-  // 2. Stratified fractured warm-sandstone slot canyon framing walls (z ∈ [6.4, 23.0] + 35° bent leg to mouth)
-  // Moody shadowed burnt-sienna sandstone with readable horizontal strata, fractures, and warm court-mouth bounce
-  // so the sunlit colossi and tomb door remain the unmistakable hero subject (matching S02 + lead looks note).
+  // 2. Stratified fractured warm-sandstone outer court cliffs + straight slot canyon walls (z ∈ [0.2, 23.0])
+  // Unified into one continuous sculpted sheet per side with exact z = 6.4..23.0 stops so there is no hard vertical
+  // overlap seam where the court walls flare into the narrow slot canyon, while keeping z >= 6.4 identical.
   const canyonParts: GeometryPart[] = [];
   const canyonShade = (side: -1 | 1) => (_x: number, y: number, z: number, crag: number): [number, number, number] => {
     // Uneven sedimentary bedding + fractured crag contrast
@@ -947,31 +922,101 @@ function buildCliffAndCanyonWalls(
     ];
   };
 
-  // Straight slot canyon walls (z = 6.4..23.0, sitting cleanly in front of camp's ±1.25 m cliffs
-  // while keeping walker corridor |x| >= 1.07 clear at y ∈ [-1.2, 2.4])
+  const courtShade = (_x: number, y: number, z: number, crag: number): [number, number, number] => {
+    // Warm sunlit bounce beside the portal (z < 3.5), deepening toward the canyon mouth while keeping strata readable
+    const mouthShadow = Math.max(0.28, 0.86 - Math.max(0, (z - 1.2) / 5.8) * 0.54);
+    const heightLift = 0.78 + Math.min(0.36, Math.max(0, y + 1.2) * 0.045);
+    const strataLedge = 0.84 + Math.sin(y * 3.2 + z * 0.2) * 0.14 + crag * 0.24;
+    const v = mouthShadow * heightLift * strataLedge;
+    return [Math.min(1.12, v * 1.08), Math.min(0.88, v * 0.76), Math.min(0.68, v * 0.56)];
+  };
+
+  // Continuous z stops: 12 court intervals (0.2..6.4) + 18 straight slot intervals (6.4..23.0)
+  const continuousZStops: number[] = [];
+  for (let i = 0; i < 12; i++) {
+    continuousZStops.push(0.2 + (i / 12) * (6.4 - 0.2));
+  }
+  for (let i = 0; i <= 18; i++) {
+    continuousZStops.push(6.4 + (i / 18) * (23.0 - 6.4));
+  }
+
   for (const side of [-1, 1] as const) {
+    const courtPhase = side === -1 ? pLeft : pRight;
+    const straightPhase = side === -1 ? pLeft + 3.1 : pRight + 5.3;
+    const straightShade = canyonShade(side);
     canyonParts.push({
       geometry: buildSculptedWallSheet({
-        zStart: 6.4,
+        zStart: 0.2,
         zEnd: 23.0,
         yMin: -1.8,
         yMax: 11.5,
-        segsZ: 18,
+        segsZ: continuousZStops.length - 1,
         segsY: 14,
+        zStops: continuousZStops,
         side,
         baseXFn: (z, y) => {
-          // Smoothly flares from ±1.14 in the narrow slot (z >= 10.0) to ±2.02 at the court opening (z = 6.4)
-          // so outward crag recesses never dip behind camp_red_rock_cliffs (±1.25 m) in the walking view.
-          const u = z < 10.0 ? Math.max(0, Math.min(1, (10.0 - z) / 3.6)) : 0;
-          const mouthFlare = u * u * (3 - 2 * u) * 0.88;
           const upperLean = Math.max(0, (y - 2.4) * 0.032);
-          const minHalfW = y <= 2.4 ? 1.11 : 1.02;
-          const halfW = Math.max(minHalfW, 1.14 + mouthFlare - upperLean);
-          return side * halfW;
+          if (z >= 6.4) {
+            // Smoothly flares from ±1.14 in the narrow slot (z >= 10.0) to ±2.02 at the court opening (z = 6.4)
+            // so outward crag recesses never dip behind camp_red_rock_cliffs (±1.25 m) in the walking view.
+            const u = z < 10.0 ? Math.max(0, Math.min(1, (10.0 - z) / 3.6)) : 0;
+            const mouthFlare = u * u * (3 - 2 * u) * 0.88;
+            const minHalfW = y <= 2.4 ? 1.11 : 1.02;
+            const halfW = Math.max(minHalfW, 1.14 + mouthFlare - upperLean);
+            return side * halfW;
+          }
+          // Outer court side cliff (z = 0.2..6.4): widens to ±3.47 mid-court, then C1-smoothly joins ±2.02 at z = 6.4
+          const t = Math.max(0, Math.min(1, (z - 0.2) / 6.2));
+          let courtProfile: number;
+          if (t < 0.55) {
+            courtProfile = 2.75 + Math.sin((t / 0.55) * Math.PI) * 0.72;
+          } else {
+            const s = (t - 0.55) / 0.45;
+            const sm = s * s * (3 - 2 * s);
+            courtProfile = 2.75 - sm * (2.75 - 2.02);
+          }
+          const leanU = Math.max(0, Math.min(1, (z - 4.0) / 2.4));
+          const leanBlend = leanU * leanU * (3 - 2 * leanU);
+          const courtLean = Math.max(0, (y - 2.0) * 0.05);
+          const lean = courtLean * (1 - leanBlend) + upperLean * leanBlend;
+          return side * Math.max(1.85, courtProfile - lean);
         },
         cragAmp: 0.11,
-        seedPhase: side === -1 ? pLeft + 3.1 : pRight + 5.3,
-        shadeFn: canyonShade(side),
+        seedPhase: straightPhase,
+        cragDispFn: (baseX, y, z) => {
+          if (z >= 6.4) {
+            const tzStraight = (z - 6.4) / (23.0 - 6.4);
+            const endPin = Math.min(1, Math.min(tzStraight * 6, (1 - tzStraight) * 6));
+            const rawCrag = rockStrataNoise(baseX, y, z, straightPhase);
+            return { crag: rawCrag, disp: rawCrag * 0.11 * (0.35 + 0.65 * endPin) };
+          }
+          const u = Math.max(0, Math.min(1, (z - 4.0) / 2.4));
+          const blend = u * u * (3 - 2 * u);
+          const tzCourt = Math.max(0, (z - 0.2) / 6.2);
+          const courtPin = Math.min(1, tzCourt * 6);
+          const courtCrag = rockStrataNoise(baseX, y, z, courtPhase);
+          const courtDisp = courtCrag * 0.34 * (0.35 + 0.65 * courtPin);
+          const straightCrag = rockStrataNoise(baseX, y, z, straightPhase);
+          const straightDisp = straightCrag * 0.11 * 0.35;
+          return {
+            crag: courtCrag * (1 - blend) + straightCrag * blend,
+            disp: courtDisp * (1 - blend) + straightDisp * blend,
+          };
+        },
+        shadeFn: (x, y, z, crag) => {
+          if (z >= 6.4) {
+            return straightShade(x, y, z, crag);
+          }
+          const u = Math.max(0, Math.min(1, (z - 4.0) / 2.4));
+          const blend = u * u * (3 - 2 * u);
+          const c0 = courtShade(x, y, z, crag);
+          const c1 = straightShade(x, y, z, crag);
+          return [
+            c0[0] * (1 - blend) + c1[0] * blend,
+            c0[1] * (1 - blend) + c1[1] * blend,
+            c0[2] * (1 - blend) + c1[2] * blend,
+          ];
+        },
         uvScale: 2.8,
       }),
     });
