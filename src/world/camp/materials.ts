@@ -176,11 +176,18 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
         b = b * (1 - ridgeWeight) + 118 * ridgeWeight;
       }
 
+      // Feather horizontal and top edges smoothly to transparent so the sunset sky arc blends into the outer sky dome without a hard vertical seam
+      const edgeU = Math.max(0, Math.min(1, Math.min(u / 0.12, (1 - u) / 0.12)));
+      const edgeUSmooth = edgeU * edgeU * (3 - 2 * edgeU);
+      const edgeTop = Math.max(0, Math.min(1, (1 - v) / 0.12));
+      const edgeTopSmooth = edgeTop * edgeTop * (3 - 2 * edgeTop);
+      const skyAlpha = edgeUSmooth * edgeTopSmooth;
+
       const idx = (y * skyW + x) * 4;
       skyRgba[idx] = Math.max(0, Math.min(255, Math.round(r)));
       skyRgba[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
       skyRgba[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
-      skyRgba[idx + 3] = 255;
+      skyRgba[idx + 3] = Math.round(skyAlpha * 255);
     }
   }
   const skyTex = new THREE.DataTexture(skyRgba, skyW, skyH, THREE.RGBAFormat);
@@ -194,6 +201,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sunset_sky',
     map: skyTex,
     side: THREE.DoubleSide,
+    transparent: true,
     depthWrite: false,
     fog: false,
   });

@@ -3528,14 +3528,14 @@ export function buildDesertHazeGeometry(
     });
   }
 
-  // Curved golden sunset sky backdrop behind and above the canyon cliffs (visible above cliffs & through gap)
-  const skyArc = new THREE.CylinderGeometry(86, 86, 52, 24, 1, true, Math.PI * 0.62, Math.PI * 0.85);
+  // Curved golden sunset sky backdrop behind the canyon cliffs and distant mesas (sits behind outer mesas, inside camera.far=360)
+  const skyArc = new THREE.CylinderGeometry(220, 220, 135, 24, 1, true, Math.PI * 0.56, Math.PI * 0.94);
   // Invert inward so inside face renders cleanly from the camp
   skyArc.scale(-1, 1, 1);
   const sunsetSky = mergeGeometryParts([
     {
       geometry: skyArc,
-      matrix: makeTransform(18.0, 18.0, 52.0, 0, 0, 0),
+      matrix: makeTransform(18.0, 46.0, 52.0, 0, 0, 0),
     },
   ]);
 
