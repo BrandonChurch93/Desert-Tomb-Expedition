@@ -138,6 +138,31 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
         if (changed) pos.needsUpdate = true;
       }
     }
+    // Portal id 1 (ramp_to_hall, z in [-28.25, -28.03], inner passage reveals |x| ~ 2.190):
+    // 1. Snap vertical reveal vertices (|x| in [2.180, 2.205], y in [-3.51, 0.71], z in [-28.255, -28.025], |ny| <= 0.5)
+    //    to a single flush plane (|x| = 2.190, matching the pilaster step) so stacked courses do not leave 1-px step seams.
+    // 2. Tuck internal horizontal course-cap vertices (|ny| > 0.5, y in (-3.49, 0.69)) 5 mm behind the flush face
+    //    (|x| = 2.195) so grazing views from Hall of Pillars do not bleed 1-px dotted horizontal seams.
+    // Strictly gated to portal id 1 inner reveal bounds; all other portals are untouched.
+    if (m.name === 'corridors_portals_major') {
+      const pos = m.geometry.getAttribute('position');
+      const norm = m.geometry.getAttribute('normal');
+      if (pos) {
+        let changed = false;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          const ax = Math.abs(vx);
+          if (ax >= 2.18 && ax <= 2.205 && vy >= -3.51 && vy <= 0.71 && vz >= -28.255 && vz <= -28.025) {
+            const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < 0.69 : false;
+            pos.setX(i, Math.sign(vx) * (isInteriorCap ? 2.195 : 2.19));
+            changed = true;
+          }
+        }
+        if (changed) pos.needsUpdate = true;
+      }
+    }
     m.position.set(0, 0, 0);
     m.quaternion.identity();
     m.scale.set(1, 1, 1);
