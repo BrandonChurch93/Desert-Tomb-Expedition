@@ -560,16 +560,18 @@ varying vec3 vTentInner;`,
   const woodPole = new THREE.MeshStandardMaterial({
     name: 'camp_wood_pole',
     map: atlas.weatheredWood.map,
-    color: 0x8f7556,
-    roughness: 0.86,
+    normalMap: atlas.weatheredWood.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.82, 0.82),
+    color: 0x9c7c58,
+    roughness: 0.84,
     metalness: 0.02,
     vertexColors: true,
   });
 
   const ropeGuyLine = new THREE.MeshStandardMaterial({
     name: 'camp_rope_guy_line',
-    color: 0xc8a978,
-    roughness: 0.85,
+    color: 0xd4b582,
+    roughness: 0.90,
     metalness: 0.0,
     vertexColors: true,
   });
