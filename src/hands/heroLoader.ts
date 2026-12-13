@@ -290,8 +290,8 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
     let cg = 0.46 * forgeTone;
     let cb = 1.16 * forgeTone;
 
-    // 4) Q3 Trial 75 + 86: Signature DS P1 dark forged charcoal-iron body with localized cool scraped bare-steel gouges
-    // along the upper gooseneck shoulder, outer bend arch, and sharp octagonal bevel ridges (preserving cool steel ratio)
+    // 4) Q3 Trial 75 + 86 + 145: Signature DS P1 dark forged charcoal-iron body with localized bright scraped bare-steel
+    // masonry gouge patch along the upper gooseneck shoulder, outer bend arch, and sharp octagonal bevel ridges
     const shoulderY = smoothstep01((y - 0.142) / 0.016) * smoothstep01((0.262 - y) / 0.012);
     const outerCurve = smoothstep01((0.068 - z) / 0.038) * smoothstep01((z + 0.024) / 0.020);
     const scrapeNoise =
@@ -299,6 +299,19 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       0.30 * Math.sin(y * 165.0 + z * 135.0 + x * 195.0) +
       0.20 * Math.cos(y * 305.0 - z * 185.0 + 1.4);
     const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.40) / 0.20);
+    // Localized DS P1 bright scraped bare-steel masonry gouge on the camera-facing upper shoulder (y ~ 0.155..0.228)
+    const gougeBand =
+      smoothstep01((y - 0.152) / 0.014) *
+      smoothstep01((0.232 - y) / 0.014) *
+      smoothstep01((0.016 - z) / 0.016);
+    const gougeStreak =
+      0.5 +
+      0.32 * Math.sin(y * 115.0 - x * 280.0 + z * 190.0) +
+      0.18 * Math.cos(y * 260.0 + x * 520.0 - z * 240.0);
+    const masonryGouge =
+      gougeBand *
+      smoothstep01((gougeStreak - 0.56) / 0.18) *
+      smoothstep01((Math.abs(nx) * 0.65 + Math.max(0, -nz) * 0.55 - 0.22) / 0.34);
     // Crisp worn steel highlight along sharp octagonal shaft bevels above the riveted belt loop and outer hook ridge
     const shaftAz = Math.atan2(z, x);
     const octArris = Math.pow(0.5 + 0.5 * Math.cos(shaftAz * 8.0), 4.0);
@@ -360,9 +373,9 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       (0.72 + 0.28 * scrapeNoise) *
       (0.88 + 0.34 * smoothstep01((Math.abs(nx) - 0.16) / 0.34) * archScrape);
     const innerScale = (1.0 - 0.44 * hookInnerArch * (1.0 - 0.72 * throatRimGraze)) * peenShade;
-    cr = (cr + (steelWear + hookOuterCrest * 0.74) * 0.60) * innerScale + throatRimGraze * 0.48;
-    cg = (cg + (steelWear + hookOuterCrest * 0.74) * 1.18) * innerScale + throatRimGraze * 0.90;
-    cb = (cb + (steelWear + hookOuterCrest * 0.74) * 2.62) * innerScale + throatRimGraze * 1.94;
+    cr = (cr + (steelWear + hookOuterCrest * 0.74) * 0.60) * innerScale + throatRimGraze * 0.48 + masonryGouge * 1.15;
+    cg = (cg + (steelWear + hookOuterCrest * 0.74) * 1.18) * innerScale + throatRimGraze * 0.90 + masonryGouge * 1.92;
+    cb = (cb + (steelWear + hookOuterCrest * 0.74) * 2.62) * innerScale + throatRimGraze * 1.94 + masonryGouge * 3.45;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
     //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114 + 136)
