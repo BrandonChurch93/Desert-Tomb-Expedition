@@ -994,8 +994,8 @@ function buildCliffAndCanyonWalls(
       zEnd: bentLen * 0.5,
       yMin: -1.8,
       yMax: 11.5,
-      segsZ: 10,
-      segsY: 10,
+      segsZ: 14,
+      segsY: 12,
       side,
       baseXFn: (_z, y) => {
         const minHalfW = y <= 2.4 ? 1.1 : 1.0;
@@ -1004,16 +1004,31 @@ function buildCliffAndCanyonWalls(
       cragAmp: 0.14,
       seedPhase: side === -1 ? pLeft + 7.7 : pRight + 9.1,
       shadeFn: (_x, y, zLocal, crag) => {
-        // Warm sunset bounce rises smoothly toward the canyon mouth (+zLocal) and sunlit rim (+y)
-        const strataBand = Math.sin(y * 1.9 + zLocal * 0.2) * 0.5 + 0.5;
-        const mouthGlow = Math.max(0, Math.min(1, (zLocal + bentLen * 0.45) / bentLen));
-        const topLight = Math.max(0, (y - 3.5) / 7.5) * 0.24;
-        const base = 0.15 + (crag * 0.5 + 0.5) * 0.14 + strataBand * 0.07 + mouthGlow * 0.24 + topLight;
-        const warm = side === -1 ? 1.12 : 0.94;
+        // Sand-foot contact AO where the bent canyon walls meet the floor at y = -1.2 m
+        const footU = Math.max(0, Math.min(1, (y + 1.25) / 1.45));
+        const footAo = 0.56 + 0.44 * (footU * footU * (3 - 2 * footU));
+        // Multi-frequency horizontal sandstone strata + recessed dark iron-oxide shale seams
+        const strataPrimary = Math.sin(y * 2.15 + zLocal * 0.14) * 0.5 + 0.5;
+        const strataFine = Math.sin(y * 5.8 - zLocal * 0.32) * 0.5 + 0.5;
+        const seamRecess = Math.pow(Math.max(0, -Math.sin(y * 3.1 + zLocal * 0.18)), 3.0);
+        const strataVal = strataPrimary * 0.15 + strataFine * 0.06 - seamRecess * 0.11;
+        // Warm sunlit desert-apron bounce spilling in from the canyon mouth (+zLocal)
+        const mouthU = Math.max(0, Math.min(1, (zLocal + bentLen * 0.42) / (bentLen * 0.92)));
+        const mouthSpill = mouthU * mouthU * (3 - 2 * mouthU);
+        // Zenith sky-slit illumination lifting upper canyon rims
+        const topU = Math.max(0, Math.min(1, (y - 2.0) / 6.8));
+        const topLight = topU * topU * (3 - 2 * topU) * 0.28;
+        const cragRelief = (crag * 0.5 + 0.5) * 0.20 + Math.max(0, crag) * mouthSpill * 0.12;
+        const base =
+          (0.22 + cragRelief + strataVal + mouthSpill * 0.34 + topLight) * footAo;
+        // Left wall catches warmer golden mouth-apron bounce; right wall stays in deeper terracotta shade
+        const rMul = side === -1 ? 1.18 + mouthSpill * 0.08 : 0.98 + mouthSpill * 0.06;
+        const gMul = side === -1 ? 0.90 + mouthSpill * 0.08 : 0.74 + mouthSpill * 0.06;
+        const bMul = side === -1 ? 0.66 + mouthSpill * 0.06 : 0.54 + mouthSpill * 0.05;
         return [
-          Math.min(0.84, base * 1.04 * warm),
-          Math.min(0.70, base * 0.80 * warm),
-          Math.min(0.56, base * 0.62 * warm),
+          Math.min(0.92, Math.max(0.08, base * rMul)),
+          Math.min(0.76, Math.max(0.06, base * gMul)),
+          Math.min(0.60, Math.max(0.04, base * bMul)),
         ];
       },
       uvScale: 2.8,
