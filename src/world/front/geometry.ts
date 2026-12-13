@@ -721,9 +721,10 @@ function buildSculptedWallSheet(opts: {
   shadeFn: (x: number, y: number, z: number, crag: number) => [number, number, number];
   uvScale?: number;
   zStops?: number[];
+  yMaxFn?: (z: number) => number;
   cragDispFn?: (baseX: number, y: number, z: number, tz: number) => { disp: number; crag: number };
 }): THREE.BufferGeometry {
-  const { zStart, zEnd, yMin, yMax, segsY, side, baseXFn, cragAmp, seedPhase, shadeFn, zStops, cragDispFn } = opts;
+  const { zStart, zEnd, yMin, yMax, segsY, side, baseXFn, cragAmp, seedPhase, shadeFn, zStops, yMaxFn, cragDispFn } = opts;
   const segsZ = zStops ? zStops.length - 1 : opts.segsZ;
   const uvScale = opts.uvScale ?? 3.2;
   const cols = segsZ + 1;
@@ -736,10 +737,11 @@ function buildSculptedWallSheet(opts: {
 
   for (let iy = 0; iy < rows; iy++) {
     const ty = iy / segsY;
-    const y = yMin + (yMax - yMin) * ty;
     for (let iz = 0; iz < cols; iz++) {
       const tz = iz / segsZ;
       const z = zStops ? zStops[iz] : zStart + (zEnd - zStart) * tz;
+      const localYMax = yMaxFn ? yMaxFn(z) : yMax;
+      const y = yMin + (localYMax - yMin) * ty;
       const baseX = baseXFn(z, y);
       let rawCrag: number;
       let disp: number;
@@ -1005,6 +1007,13 @@ function buildCliffAndCanyonWalls(
         zEnd: 23.0,
         yMin: -1.8,
         yMax: 11.5,
+        // Trial 210 (s3): taper the far straight canyon top (z = 15.0..23.0) from 11.5 m down to 7.6 m
+        // to meet bentWalls cleanly below Camp's canyon-mouth skyline while leaving z <= 15.0 unchanged (0 px).
+        yMaxFn: (z) => {
+          const u = Math.max(0, Math.min(1, (z - 15.0) / (23.0 - 15.0)));
+          const s = u * u * (3 - 2 * u);
+          return 11.5 - s * 3.9;
+        },
         segsZ: continuousZStops.length - 1,
         segsY: 14,
         zStops: continuousZStops,
@@ -1090,12 +1099,31 @@ function buildCliffAndCanyonWalls(
       zEnd: bentZEnd,
       yMin: -1.8,
       yMax: 11.5,
+      // Trial 210 (s3): keep bent canyon wall tops cleanly below Camp's canyon-mouth skyline
+      // across zLocal = -6.0..3.15 (7.6 m -> 6.8 m) so neither paper-thin wall fins nor a
+      // flat box-top wedge poke above the canyon-mouth gap when viewed from Camp, while
+      // staying above the 78.3 deg vfov ceiling from eye height inside the bend.
+      yMaxFn: (zLocal) => {
+        const u = Math.max(0, Math.min(1, (zLocal - bentZStart) / bentLen));
+        const s = u * u * (3 - 2 * u);
+        return 7.6 - s * 0.8;
+      },
       segsZ: 14,
       segsY: 12,
       side,
-      baseXFn: (_z, y) => {
+      baseXFn: (zLocal, y) => {
         const minHalfW = y <= 2.4 ? 1.1 : 1.0;
-        return side * Math.max(minHalfW, 1.16 - Math.max(0, (y - 2.6) * 0.028));
+        const base = Math.max(minHalfW, 1.16 - Math.max(0, (y - 2.6) * 0.028));
+        // Tuck upper & mouth-edge bent walls smoothly outward behind Camp's cliff cheeks (|x| >= 1.25 m)
+        // so single-sided edges never float detached inside the canyon-mouth gap.
+        const mouthZ = Math.max(0, Math.min(1, zLocal / bentZEnd));
+        const mouthZS = mouthZ * mouthZ * (3 - 2 * mouthZ);
+        const upperY = Math.max(0, Math.min(1, (y - 2.6) / 3.0));
+        const upperYS = upperY * upperY * (3 - 2 * upperY);
+        const tipZ = Math.max(0, Math.min(1, (zLocal - 1.8) / (bentZEnd - 1.8)));
+        const tipZS = tipZ * tipZ * (3 - 2 * tipZ);
+        const tuckOut = mouthZS * upperYS * 0.34 + tipZS * 0.12;
+        return side * (base + tuckOut);
       },
       cragAmp: 0.14,
       seedPhase: side === -1 ? pLeft + 7.7 : pRight + 9.1,
