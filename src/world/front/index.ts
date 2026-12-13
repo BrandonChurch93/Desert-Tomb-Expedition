@@ -228,8 +228,51 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               heroFacade.castShadow = false;
               heroFacade.receiveShadow = false;
 
+              const facadeGeo = heroFacade.geometry.clone();
+              // Bake crisp raking upper-left sunlit bevel catchlights & lower-right chisel shadow into
+              // the 11 carved 5-pointed frieze stars on front_facade_hero (641 verts, zero fragment cost)
+              const fPos = facadeGeo.getAttribute('position');
+              const fNorm = facadeGeo.getAttribute('normal');
+              if (fPos) {
+                const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+                const fCol = new Float32Array(fPos.count * 3);
+                for (let i = 0; i < fPos.count; i++) {
+                  const vx = fPos.getX(i);
+                  const vy = fPos.getY(i);
+                  const vz = fPos.getZ(i);
+                  let r = 1.0;
+                  let g = 1.0;
+                  let b = 1.0;
+                  if (vy >= 3.19 && vy <= 3.67 && Math.abs(vx) < 2.26 && vz > 0.35) {
+                    const nx = fNorm ? fNorm.getX(i) : 0;
+                    const ny = fNorm ? fNorm.getY(i) : 0;
+                    const starRelief = clamp01((vz - 0.415) / 0.055);
+                    if (starRelief > 0.02) {
+                      const rakeSun = clamp01((-nx * 0.65 + ny * 0.76) * 0.95 + 0.22);
+                      const rakeShad = clamp01((nx * 0.65 - ny * 0.76) * 1.05);
+                      const tipProud = clamp01((vz - 0.445) / 0.030);
+                      const shade = (1.0 - rakeShad * 0.34 * starRelief) * (1.0 + (rakeSun * 0.20 + tipProud * 0.14) * starRelief);
+                      r = Math.min(1.24, shade * (1.03 + tipProud * 0.04));
+                      g = Math.min(1.16, shade * (0.99 + tipProud * 0.02));
+                      b = Math.min(1.02, shade * (0.91 - rakeShad * 0.06));
+                    } else {
+                      // Subtle cornice-overhang & lower-torus shadow trough framing the recessed frieze tablet
+                      const topTrough = clamp01((vy - 3.53) / 0.13) * 0.12;
+                      const botTrough = clamp01((3.30 - vy) / 0.11) * 0.08;
+                      const tabShade = 1.0 - topTrough - botTrough;
+                      r = tabShade;
+                      g = tabShade * 0.99;
+                      b = tabShade * 0.97;
+                    }
+                  }
+                  fCol[i * 3] = r;
+                  fCol[i * 3 + 1] = g;
+                  fCol[i * 3 + 2] = b;
+                }
+                facadeGeo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
+              }
               const partsToMerge: Array<{ geo: THREE.BufferGeometry; isSand: number }> = [
-                { geo: heroFacade.geometry.clone(), isSand: 0 },
+                { geo: facadeGeo, isSand: 0 },
                 { geo: buildFacadeCrownMoulding(), isSand: 0 },
               ];
               if (heroColossi) {
