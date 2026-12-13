@@ -240,6 +240,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               }
               reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.020 ) * _lidMask
                 * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
+              // Raking warm amber firelight polish across the honed black-granite lid top deck & inner recessed basin (burial-back-rough, T139; zero when unlit)
+              if ( _up > 0.85 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -109.02 && vBurialWorldPos.z > -111.65 ) {
+                float _lidDeckF = _bFresnel * ( 0.35 + 0.65 * clamp( ( vBurialWorldPos.z + 111.65 ) * 0.38, 0.0, 1.0 ) );
+                reflectedLight.indirectSpecular += vec3( 0.135, 0.072, 0.024 ) * _lidDeckF * ( 0.45 + 0.90 * _stoneGrain ) * _bLit;
+              }
             }
             if ( vBurialWorldPos.z > -109.25 && vBurialWorldNormal.z > 0.35 && vBurialWorldPos.y < -2.38 && vBurialWorldPos.y > -3.02 && abs( vBurialWorldPos.x ) < 0.85 ) {
               // Warm golden firelight specular bloom from the two flanking oil troughs onto the lower-left & lower-right honed black-granite front corners of the sarcophagus (S10, zero when unlit, T91/T124)
@@ -438,9 +443,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _inEdge = smoothstep( 0.53, 0.63, abs( vBurialWorldPos.x ) ) + smoothstep( -111.50, -111.56, vBurialWorldPos.z );
               diffuseColor.rgb = diffuseColor.rgb * ( 0.92 + 0.24 * _inGrain )
                 + vec3( 0.034, 0.024, 0.013 ) * ( 0.45 + 0.55 * _inGrain ) * ( 0.35 + 0.65 * _inTop ) * ( 0.55 + 0.45 * clamp( _inEdge, 0.0, 1.0 ) );
-            } else if ( vBurialWorldPos.y > -2.17 && vBurialWorldNormal.y > 0.32 ) {
-              if ( vBurialWorldNormal.y > 0.88 && vBurialWorldPos.y > -2.14 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -109.02 && vBurialWorldPos.z > -111.65 ) {
-                // Flat honed black-speckled granite top slab of the closed sarcophagus lid (reverse view): macro mineral veining, quartz flecks, settled perimeter tomb-dust & cartouche inset AO (T122)
+            } else if ( vBurialWorldPos.y > -2.19 && vBurialWorldNormal.y > 0.32 ) {
+              if ( vBurialWorldNormal.y > 0.88 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -109.02 && vBurialWorldPos.z > -111.65 ) {
+                // Flat honed black-speckled granite top slab & recessed inner cartouche basin of the closed sarcophagus lid (reverse view): macro mineral veining, quartz flecks, settled perimeter tomb-dust & cartouche inset AO (T122/T139)
                 vec2 _topP = vBurialWorldPos.xz;
                 float _tN1 = _bVNoise( _topP * 3.8 );
                 float _tN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _topP * 14.5 + vec2( _tN1 * 1.4, -_tN1 * 1.1 ) );
@@ -449,20 +454,21 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _tVeinBand = smoothstep( 0.86, 0.99, 1.0 - _tVein );
                 float _tGrain = _tN1 * 0.42 + _tN2 * 0.36 + _tN3 * 0.22;
                 float _tSpark = smoothstep( 0.84, 0.96, _tN3 ) * ( 0.45 + 0.55 * _tN2 );
-                // Organic tomb-ash dust settled along the recessed outer perimeter ledge & corners
+                // Organic tomb-ash dust settled along the recessed outer perimeter ledge & corners (lighter on inner recessed basin)
                 float _tEdgeX = smoothstep( 0.34, 0.68, abs( _topP.x ) );
                 float _tEdgeZ = max( smoothstep( -109.55, -109.06, _topP.y ), 1.0 - smoothstep( -111.60, -111.05, _topP.y ) );
                 float _tEdgeMask = clamp( max( _tEdgeX, _tEdgeZ ), 0.0, 1.0 );
-                float _tDust = clamp( ( _tN1 * 0.65 + _tN2 * 0.35 - 0.40 ) * 2.2, 0.0, 1.0 ) * ( 0.25 + 0.75 * _tEdgeMask );
+                float _tOuterDeck = smoothstep( -2.155, -2.130, vBurialWorldPos.y );
+                float _tDust = clamp( ( _tN1 * 0.65 + _tN2 * 0.35 - 0.42 ) * 2.2, 0.0, 1.0 ) * ( 0.20 + 0.80 * _tEdgeMask ) * ( 0.42 + 0.58 * _tOuterDeck );
                 // Crisp recessed contact shadow framing the central cartouche plaque & inner gold-inlay channel edge
                 float _tPlaqueDist = max( abs( _topP.x ) - 0.21, abs( _topP.y + 110.30 ) - 0.42 );
                 float _tPt = max( _tPlaqueDist, 0.0 ) / 0.075;
                 float _tCt = ( abs( _topP.x ) - 0.42 ) / 0.032;
-                float _tPlaqueAo = 1.0 - 0.44 * exp( -( _tPt * _tPt ) );
-                float _tChAo = 1.0 - 0.34 * exp( -( _tCt * _tCt ) );
-                diffuseColor.rgb = diffuseColor.rgb * ( 0.36 + 0.86 * _tGrain ) * _tPlaqueAo * _tChAo
-                  + vec3( 0.072, 0.062, 0.048 ) * _tDust
-                  + vec3( 0.042, 0.038, 0.033 ) * ( _tVeinBand * 0.55 + _tSpark * 0.75 );
+                float _tPlaqueAo = 1.0 - 0.50 * exp( -( _tPt * _tPt ) );
+                float _tChAo = 1.0 - 0.42 * exp( -( _tCt * _tCt ) );
+                diffuseColor.rgb = diffuseColor.rgb * ( 0.28 + 0.88 * _tGrain ) * _tPlaqueAo * _tChAo
+                  + vec3( 0.060, 0.052, 0.040 ) * _tDust
+                  + vec3( 0.050, 0.044, 0.036 ) * ( _tVeinBand * 0.68 + _tSpark * 0.88 );
               } else if ( vBurialWorldNormal.x < -0.25 || vBurialWorldPos.z < -110.20 ) {
                 // Slid-open lid upper bevel & top face (S11 top-right): speckled obsidian-diorite quartz flecks & powdery windswept tomb-dust streaks (T127)
                 vec2 _lidP = vec2( vBurialWorldPos.x + vBurialWorldPos.z * 0.85, vBurialWorldPos.y * 1.4 - vBurialWorldPos.z * 0.52 );
