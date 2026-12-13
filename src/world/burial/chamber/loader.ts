@@ -295,13 +295,20 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             if ( abs( vBurialWorldPos.x ) > 2.6 || vBurialWorldPos.z < -111.9 || vBurialWorldPos.z > -106.0 ) {
               float _gH = clamp( ( vBurialWorldPos.y + 2.55 ) / 2.15, 0.0, 1.0 );
               float _gLit = step( 0.001, lightMapIntensity );
+              // Recessed frieze-cornice overhang shadow & ancient lamp-soot cove tucking the top of the hammered-gold walls beneath the starry indigo frieze (y = -1.18..-0.75, T161)
+              float _gCoveT = clamp( ( vBurialWorldPos.y + 1.18 ) * 2.35, 0.0, 1.0 );
+              float _gCove = _gCoveT * _gCoveT;
+              float _gCorniceAo = 1.0 - 0.54 * _gCove;
+              reflectedLight.directDiffuse *= _gCorniceAo;
+              reflectedLight.indirectDiffuse *= _gCorniceAo;
+              reflectedLight.directSpecular *= ( 1.0 - 0.46 * _gCove );
               // Keep far rear room corners darkly shadowed like S10; glow falls on center panel & side sun disks
               float _gCorner = clamp( ( abs( vBurialWorldPos.x ) - 1.55 ) * 0.714, 0.0, 1.0 )
                 * ( 1.0 - clamp( ( vBurialWorldPos.z + 112.2 ) * 0.588, 0.0, 1.0 ) );
               // Luminous hammered antique brass-gold reflection modulated by specularColor (which already carries rear-wall soot)
               float _gSouth = 1.0 + 0.85 * clamp( ( vBurialWorldPos.z + 106.0 ) * 2.0, 0.0, 1.0 );
               reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * _gSouth * material.specularColor
-                * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * _gLit;
+                * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * ( 1.0 - 0.58 * _gCove ) * _gLit;
               if ( vBurialWorldPos.z > -105.35 && abs( vBurialWorldPos.x ) > 1.38 ) {
                 // Warm antique-gold firelight pool from the twin foreground bronze braziers (x = +-2.24, y ~ -2.32) & horizontal dado-seam catchlight across the south hammered-gold wall (burial-back-rough; zero when unlit, T126)
                 vec2 _sbD = vec2( abs( vBurialWorldPos.x ) - 2.24, ( vBurialWorldPos.y + 1.98 ) * 0.82 );
