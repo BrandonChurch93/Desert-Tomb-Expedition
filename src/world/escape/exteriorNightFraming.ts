@@ -1946,18 +1946,15 @@ varying vec3 vMrEmisAdd;`,
     const leftMouthOpen = lx > 0 ? 1.0 - smoothstep01(10.5, 14.5, lz) : 1.0;
     const cliffShade = 1.0 - 0.24 * smoothstep01(2.3, 4.5, Math.abs(lx)) * leftMouthOpen;
     const campBlend = smoothstep01(12.5, 21.5, lz);
-    // Warm amber camp-lantern graze catching the far rippled sand crests as the canyon exit meets the camp pool (Trial 159)
-    const lanternDist = Math.hypot((lx - 1.45) * 0.72, (lz - 22.8) * 0.65);
-    const lanternGraze = Math.pow(Math.max(0, 1.0 - lanternDist / 5.4), 1.8) * (0.55 + 0.45 * crestT);
     // Softly settle the open-desert left/far rim of the rippled apron into the darker warm-olive camp dune floor (Trial 163)
     const openRim = Math.max(smoothstep01(14.5, 22.0, lz), smoothstep01(2.2, 5.4, lx) * smoothstep01(9.5, 15.0, lz));
     const rimR = 1.0 - 0.14 * openRim;
     const rimG = 1.0 - 0.16 * openRim;
     const rimB = 1.0 - 0.24 * openRim;
     const shade = cliffShade * (0.96 + 0.10 * campBlend);
-    const sr = Math.min(1.24, (0.86 + 0.20 * crestT + 0.06 * campBlend + starCrest * 0.65) * shade * rimR + lanternGraze * 0.34);
-    const sg = Math.min(1.20, (0.87 + 0.20 * crestT + 0.04 * campBlend + starCrest * 0.85) * shade * rimG + lanternGraze * 0.21);
-    const sb = Math.min(1.22, (0.90 + 0.20 * crestT + starCrest * 1.18) * shade * rimB + lanternGraze * 0.05);
+    const sr = Math.min(1.16, (0.86 + 0.20 * crestT + 0.06 * campBlend + starCrest * 0.65) * shade * rimR);
+    const sg = Math.min(1.18, (0.87 + 0.20 * crestT + 0.04 * campBlend + starCrest * 0.85) * shade * rimG);
+    const sb = Math.min(1.22, (0.90 + 0.20 * crestT + starCrest * 1.18) * shade * rimB);
     s13bSpillColors[i * 3] = rimR + (sr - rimR) * edgeMask;
     s13bSpillColors[i * 3 + 1] = rimG + (sg - rimG) * edgeMask;
     s13bSpillColors[i * 3 + 2] = rimB + (sb - rimB) * edgeMask;
