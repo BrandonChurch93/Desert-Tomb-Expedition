@@ -243,9 +243,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               // Raking warm amber firelight polish, organic Aswan black-granite mineral mottling, and recessed cartouche-step crease AO across the honed basalt lid top deck (burial-back-rough, T139/T159; moire-free value noise, zero when unlit)
               if ( _up > 0.85 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -109.02 && vBurialWorldPos.z > -111.65 ) {
                 vec2 _ldP = vBurialWorldPos.xz;
-                float _ldN1 = _bVNoise( _ldP * 5.5 );
-                float _ldN2 = _bVNoise( _ldP * 17.0 + vec2( 3.7, 9.1 ) );
-                float _ldMottle = 0.76 + 0.48 * ( _ldN1 * 0.62 + _ldN2 * 0.38 );
+                float _ldMottle = 0.76 + 0.48 * _bVNoise( _ldP * 7.5 );
                 float _ldSpeck = clamp( ( _bHash( floor( _ldP * 140.0 ) ) - 0.90 ) * 10.0, 0.0, 1.0 );
                 // Deepen recessed central cartouche trough floor slightly & crease-ground its inner step perimeter so the raised honed shoulder rim stands proud
                 float _ldInner = clamp( ( 0.375 - abs( _ldP.x ) ) * 16.0, 0.0, 1.0 ) * clamp( ( -109.42 - _ldP.y ) * 12.0, 0.0, 1.0 );
@@ -583,8 +581,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _lipEdge = 0.35 + 0.65 * clamp( ( abs( vBurialWorldPos.x ) - 0.32 ) * 2.1, 0.0, 1.0 );
               float _lipSouth = 0.42 + 0.58 * clamp( ( vBurialWorldPos.z + 111.55 ) * 0.38, 0.0, 1.0 );
               vec2 _gp = vBurialWorldPos.xz;
-              float _gH1 = fract( sin( dot( floor( _gp * 95.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
-              float _gH2 = fract( sin( dot( floor( _gp * 185.0 + vec2( 17.3, 41.9 ) ), vec2( 269.5, 183.3 ) ) ) * 43758.5453 );
+              float _gH1 = _bHash( floor( _gp * 95.0 ) );
+              float _gH2 = _bHash( floor( _gp * 185.0 + vec2( 17.3, 41.9 ) ) );
               float _gMica = step( 0.84, _gH1 ) * 0.55 + step( 0.88, _gH2 ) * 0.45;
               float _gPatina = _bVNoise( _gp * 2.4 + vec2( 3.1, -1.7 ) );
               float _gVeil = ( 0.86 + 0.22 * _gPatina ) * ( 0.91 + 0.16 * ( _gH1 * 0.6 + _gH2 * 0.4 ) );
