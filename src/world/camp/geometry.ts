@@ -2842,17 +2842,17 @@ export function buildMapTableAndPropsGeometry(
         // Subtle plank-to-plank seam bevel darkening & natural per-plank weathered timber tone variation
         const plankEdge = smoothstep(plankD * 0.36, plankD * 0.495, Math.abs(pp.getZ(i)));
         ao *= 1.0 - plankEdge * 0.22;
-        const plankTone = 0.94 + ((p * 37) % 5) * 0.03;
+        const plankTone = 0.76 + ((p * 37) % 5) * 0.03;
         // Warm golden-amber lamp spill across the right half of the tabletop (outside the brass foot shadow)
         const spill = Math.pow(Math.max(0, 1.0 - dLamp / 0.62), 1.65) * smoothstep(0.048, 0.10, dLamp);
-        r = ao * plankTone * (1.0 + spill * 0.48);
-        g = ao * plankTone * (1.0 + spill * 0.24);
-        b = ao * plankTone * (1.0 - spill * 0.16);
+        r = ao * plankTone * (1.02 + spill * 0.46);
+        g = ao * plankTone * (0.96 + spill * 0.22);
+        b = ao * plankTone * (0.86 - spill * 0.14);
       } else {
         // Underside & side edges softly shaded with warm desert sand-bounce under the overhanging tabletop lip
-        r = 0.78;
-        g = 0.72;
-        b = 0.62;
+        r = 0.64;
+        g = 0.58;
+        b = 0.50;
       }
       pCols[i * 3] = Math.min(1.45, r);
       pCols[i * 3 + 1] = Math.min(1.25, g);
@@ -2882,11 +2882,11 @@ export function buildMapTableAndPropsGeometry(
       // Grounded sand-contact AO right where the wooden feet enter the desert sand (wy < -0.29)
       const footContactAo = 0.56 + 0.44 * smoothstep(-0.375, -0.275, wy);
       // Warm wind-blown Sahara sand dusting & desert floor bounce along the lower legs (-0.32 .. -0.16)
-      const dustMask = Math.exp(-Math.pow((wy + 0.24) / 0.075, 2)) * 0.30;
-      const base = 1.16 * underTopShade * pivotAo * footContactAo;
-      cols[i * 3] = Math.min(1.42, base * 1.04 * (1 - dustMask) + 1.24 * dustMask);
-      cols[i * 3 + 1] = Math.min(1.34, base * 0.98 * (1 - dustMask) + 1.07 * dustMask);
-      cols[i * 3 + 2] = Math.min(1.18, base * 0.88 * (1 - dustMask) + 0.78 * dustMask);
+      const dustMask = Math.exp(-Math.pow((wy + 0.24) / 0.075, 2)) * 0.22;
+      const base = 0.92 * underTopShade * pivotAo * footContactAo;
+      cols[i * 3] = Math.min(1.22, base * 1.02 * (1 - dustMask) + 1.06 * dustMask);
+      cols[i * 3 + 1] = Math.min(1.14, base * 0.95 * (1 - dustMask) + 0.91 * dustMask);
+      cols[i * 3 + 2] = Math.min(1.02, base * 0.85 * (1 - dustMask) + 0.68 * dustMask);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     return geo;
