@@ -1659,13 +1659,22 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
         const floorY = 0.125 * z;
         const hCrest = crestFn(side, z);
         const yCrest = floorY + hCrest;
-        const sunBoost = Math.exp(-((z + 7.4) ** 2) / 18.0);
+        const sunBoost = Math.exp(-((z + 7.8) ** 2) / 18.0);
         const entryBoost = Math.exp(-((z + 2.2) ** 2) / 10.0) * 0.24;
-        const brazierGlow = side > 0 ? Math.exp(-((z + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((z + 3.6) ** 2) / 5.5) * 0.08;
+        const brazierGlow = side > 0 ? Math.exp(-((z + 5.3) ** 2) / 3.6) * 0.36 : Math.exp(-((z + 5.3) ** 2) / 5.5) * 0.08;
+        const torchL =
+          Math.exp(-((z + 15.22) ** 2) / 5.2) * 0.34 +
+          Math.exp(-((z + 25.14) ** 2) / 4.8) * 0.28 +
+          Math.exp(-((z + 20.18) ** 2) / 7.5) * 0.11;
+        const torchR =
+          Math.exp(-((z + 20.18) ** 2) / 5.2) * 0.34 +
+          Math.exp(-((z + 15.22) ** 2) / 7.5) * 0.11 +
+          Math.exp(-((z + 25.14) ** 2) / 7.5) * 0.09;
+        const torchGlow = side < 0 ? torchL : torchR;
         const depthDim = Math.max(0.28, 0.80 - tz * 0.44);
-        const rDust = Math.min(1.12, (0.76 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.1) * depthDim);
-        const gDust = Math.min(1.00, (0.66 + 0.28 * sunBoost + entryBoost * 0.88 + brazierGlow * 0.72) * depthDim);
-        const bDust = Math.min(0.84, (0.50 + 0.22 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.32) * depthDim);
+        const rDust = Math.min(1.12, (0.76 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.15) * depthDim + torchGlow * 0.92);
+        const gDust = Math.min(1.00, (0.66 + 0.28 * sunBoost + entryBoost * 0.88 + brazierGlow * 0.74) * depthDim + torchGlow * 0.62);
+        const bDust = Math.min(0.84, (0.50 + 0.22 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.28) * depthDim + torchGlow * 0.26);
         const dustWaver = 0.012 * Math.sin(z * 1.7 + (side < 0 ? 0.5 : 2.6)) + 0.006 * Math.cos(z * 3.9);
         const xWall = side * 2.243;
 
