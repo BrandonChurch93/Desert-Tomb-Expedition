@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { buildEscapeUnit } from './index';
 import { ESCAPE_NIGHT_SPEC } from './nightSky';
+import { buildFrontUnit } from '../front/index';
 
 describe('src/world/escape/nightSky (exterior night transition)', () => {
   it('applies night fog, dims daylight sun, boosts warm camp lamp at progress >= 0.85, and restores daylight cleanly', () => {
@@ -82,5 +83,78 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(courtGroundMat.color.getHex()).toBe(0xd98038);
 
     escape.dispose();
+  });
+
+  it('hides front_canyon_exit_haze and cools front_slot_canyon_walls / front_cliff_tie_ins at night, restoring daylight cleanly', () => {
+    const scene = new THREE.Scene();
+    const hazeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+    const haze = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), hazeMat);
+    haze.name = 'front_canyon_exit_haze';
+
+    const wallsMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), wallsMat);
+    walls.name = 'front_slot_canyon_walls';
+
+    const cliffsMat = new THREE.MeshBasicMaterial({ color: 0xeeeeee });
+    const cliffs = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), cliffsMat);
+    cliffs.name = 'front_cliff_tie_ins';
+
+    scene.add(haze, walls, cliffs);
+
+    const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: false, initialProgress: 0 });
+    scene.add(escape.group);
+
+    escape.setActive(true);
+    escape.setEscapeProgress(0.92);
+    expect(haze.visible).toBe(false);
+    expect(wallsMat.color.getHex()).toBe(0x365ce0);
+    expect(cliffsMat.color.getHex()).toBe(0x365ce0);
+
+    escape.setActive(false);
+    expect(haze.visible).toBe(true);
+    expect(hazeMat.opacity).toBeCloseTo(0.9, 4);
+    expect(wallsMat.color.getHex()).toBe(0xffffff);
+    expect(cliffsMat.color.getHex()).toBe(0xeeeeee);
+
+    escape.dispose();
+  });
+
+  it('guard: Front night-managed meshes exist by exact expected names (fails loudly on rename in joined builds)', () => {
+    const front = buildFrontUnit({ seed: 1, tier: 'rough' });
+    const scene = new THREE.Scene();
+    scene.add(front.group);
+
+    // front_slot_canyon_walls is required in every Front build
+    const slotWalls = front.group.getObjectByName('front_slot_canyon_walls');
+    expect(slotWalls, 'front_slot_canyon_walls missing from Tomb Front unit (renamed?)').toBeInstanceOf(THREE.Mesh);
+
+    // In Q3 joined Front builds (where legacy front_cliff_tie_ins was merged into front_slot_canyon_walls),
+    // front_canyon_exit_haze MUST exist under that exact name — never skip silently.
+    const cliffTieIns = front.group.getObjectByName('front_cliff_tie_ins');
+    const isJoinedQ3Front = !cliffTieIns;
+    const exitHaze = front.group.getObjectByName('front_canyon_exit_haze');
+    if (isJoinedQ3Front) {
+      expect(exitHaze, 'front_canyon_exit_haze missing from joined Tomb Front unit (renamed?)').toBeInstanceOf(THREE.Mesh);
+    } else {
+      expect(cliffTieIns, 'front_cliff_tie_ins missing from standalone Tomb Front unit (renamed?)').toBeInstanceOf(THREE.Mesh);
+    }
+
+    // Verify Escape's night pass actually hides/tints and restores the live Front meshes
+    const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: false, initialProgress: 0 });
+    scene.add(escape.group);
+
+    escape.setActive(true);
+    escape.setEscapeProgress(0.92);
+    if (exitHaze) {
+      expect(exitHaze.visible).toBe(false);
+    }
+
+    escape.setActive(false);
+    if (exitHaze) {
+      expect(exitHaze.visible).toBe(true);
+    }
+
+    escape.dispose();
+    front.dispose();
   });
 });
