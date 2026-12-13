@@ -527,6 +527,27 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       r = Math.min(1.14, neckShade * (1.01 + neckAO * 0.08));
                       g = Math.min(1.08, neckShade * 0.96);
                       b = Math.min(0.98, neckShade * (0.89 - neckAO * 0.10));
+                    } else if (vy < 0.56) {
+                      // Monumental Egyptian throne block & plinth relief: sand-drift base contact AO,
+                      // recessed side-panel frame shadow, under-seat ledge undercut, and front corner arris catchlight
+                      const plinthTopY = vx < 0 ? -0.41 : -0.16;
+                      const baseContactAO = clamp01((plinthTopY + 0.34 - vy) / 0.38) * 0.38;
+                      const backRecessAO = clamp01((0.92 - vz) / 0.42) * 0.28;
+                      const sidePanelAO =
+                        clamp01((colDistX - 0.36) / 0.14) *
+                        clamp01((0.36 - vy) / 0.16) *
+                        clamp01((vy - (plinthTopY + 0.04)) / 0.18) *
+                        0.24;
+                      const cornerLit =
+                        Math.max(0, 1.0 - Math.abs(colDistX - 0.50) * 9.0) *
+                        clamp01((vz - 1.24) / 0.26) *
+                        clamp01((vy - plinthTopY) / 0.30) *
+                        0.14;
+                      const throneAO = Math.min(0.56, baseContactAO + backRecessAO + sidePanelAO);
+                      const throneShade = (1.0 - throneAO) * (1.0 + cornerLit);
+                      r = Math.min(1.14, throneShade * (1.01 + throneAO * 0.08));
+                      g = Math.min(1.08, throneShade * 0.95);
+                      b = Math.min(0.98, throneShade * (0.87 - throneAO * 0.10));
                     }
                     colColors[i * 3] = r;
                     colColors[i * 3 + 1] = g;
