@@ -1234,6 +1234,7 @@ float bDeckNoise(vec2 p) {
         float bNearChain = 0.0;
         float bFarChain = 0.0;
         float bJointAO = 0.0;
+        float bChainUpperDark = 0.0;
         if (bBracketMask > 0.5) {
           float bFlangeAO = mix(0.76, 0.22, bWallProx);
           // Concentric forged-iron pulley sheave dish, 4-spoke web, rim bevel & raised axle boss in true X-Y wheel plane around (2.20, -0.50)
@@ -1259,9 +1260,10 @@ float bDeckNoise(vec2 p) {
           float bLinkPhase = abs(fract(vIronWorldPos.y * 8.0) - 0.5) * 2.0;
           bJointAO = smoothstep(0.68, 0.98, bLinkPhase);
           bChainOxide = smoothstep(0.22, 0.82, bLinkRand * 0.62 + bPatina * 0.38) * (0.42 + 0.48 * bChainProminence);
-          vec3 bOxideCol = mix(vec3(0.045, 0.036, 0.030), vec3(0.115, 0.070, 0.042), bLinkRand);
-          diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.40, 0.37, 0.34), bOxideCol, bChainOxide * 0.78);
-          diffuseColor.rgb *= mix(1.0, bHammerPeen, 0.68) * (1.0 - bJointAO * 0.62);
+          bChainUpperDark = smoothstep(-0.55, 1.35, vIronWorldPos.y);
+          vec3 bOxideCol = mix(vec3(0.030, 0.025, 0.021), vec3(0.084, 0.050, 0.028), bLinkRand);
+          diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.28, 0.26, 0.24), bOxideCol, bChainOxide * 0.80);
+          diffuseColor.rgb *= mix(1.0, bHammerPeen, 0.68) * (1.0 - bJointAO * 0.66) * (1.0 - bChainUpperDark * 0.48);
         }
         `,
       )
@@ -1272,7 +1274,7 @@ float bDeckNoise(vec2 p) {
         if (bBracketMask > 0.5) {
           roughnessFactor = mix(0.44, 0.88, bWallProx);
         } else if (vIronWorldPos.z < -56.5) {
-          roughnessFactor = clamp(roughnessFactor + 0.14 + bChainOxide * 0.24 + bJointAO * 0.20, 0.44, 0.94);
+          roughnessFactor = clamp(roughnessFactor + 0.16 + bChainOxide * 0.24 + bJointAO * 0.20 + bChainUpperDark * 0.22, 0.46, 0.96);
         }
         `,
       )
@@ -1282,7 +1284,7 @@ float bDeckNoise(vec2 p) {
         if (bBracketMask > 0.5) {
           metalnessFactor *= mix(0.84, 0.24, bWallProx);
         } else if (vIronWorldPos.z < -56.5) {
-          metalnessFactor *= (0.78 - bChainOxide * 0.38);
+          metalnessFactor *= (0.76 - bChainOxide * 0.38 - bChainUpperDark * 0.16);
         }
         `,
       )
@@ -1294,12 +1296,12 @@ float bDeckNoise(vec2 p) {
           reflectedLight.indirectDiffuse *= bContactAO;
           reflectedLight.indirectSpecular *= bContactAO;
           reflectedLight.directDiffuse *= mix(0.88, 0.32, bWallProx);
-        } else if (bJointAO > 0.001) {
-          float bThroatAO = 1.0 - bJointAO * 0.62;
+        } else if (vIronWorldPos.z < -56.5) {
+          float bThroatAO = (1.0 - bJointAO * 0.62) * (1.0 - bChainUpperDark * 0.42);
           reflectedLight.indirectDiffuse *= bThroatAO;
-          reflectedLight.indirectSpecular *= (1.0 - bJointAO * 0.68);
-          reflectedLight.directDiffuse *= (1.0 - bJointAO * 0.48);
-          reflectedLight.directSpecular *= (1.0 - bJointAO * 0.52);
+          reflectedLight.indirectSpecular *= (0.52 - bChainUpperDark * 0.34) * (1.0 - bJointAO * 0.68);
+          reflectedLight.directDiffuse *= (0.78 - bChainUpperDark * 0.36) * (1.0 - bJointAO * 0.48);
+          reflectedLight.directSpecular *= (0.64 - bChainUpperDark * 0.40) * (1.0 - bJointAO * 0.52);
         }
         `,
       )
@@ -1325,9 +1327,10 @@ float bDeckNoise(vec2 p) {
           totalEmissiveRadiance += vec3(0.014, 0.010, 0.007) * bBodyWrap * bJointVis;
           totalEmissiveRadiance += vec3(0.92, 0.46, 0.13) * (glint * 0.58 + rim * 0.20) * bJointVis;
           if (bNearChain > 0.001 || bFarChain > 0.001) {
-            float bFgChain = max(smoothstep(-60.2, -57.1, vIronWorldPos.z), bFarChain * 0.92);
+            float bChainLowFire = 0.24 + 0.76 * (1.0 - smoothstep(-0.85, 1.45, vIronWorldPos.y));
+            float bFgChain = max(smoothstep(-60.2, -57.1, vIronWorldPos.z), bFarChain * 0.92) * bChainLowFire;
             float bFres = 1.0 - max(dot(nW, viewDir), 0.0);
-            float bOxRim = pow(bFres, 3.2) * max(bNearChain, bFarChain) * (0.24 + 0.76 * bChainOxide);
+            float bOxRim = pow(bFres, 3.2) * max(bNearChain, bFarChain) * (0.24 + 0.76 * bChainOxide) * bChainLowFire;
             // Crisp warm amber-fire edge-bevel catchlight on dark forged links
             vec3 nFirePos = bFarChain > bNearChain
               ? vec3(vIronWorldPos.x >= 0.0 ? 2.10 : -2.10, -2.15, -64.2)
@@ -1338,7 +1341,7 @@ float bDeckNoise(vec2 p) {
             float bBevelGlint = pow(max(dot(nW, nHalfV), 0.0), 86.0) * smoothstep(0.36, 0.84, bFres);
             float bFgRim = pow(bFres, 4.0) * (0.26 + 0.74 * max(dot(nW, nFireDir), 0.0));
             float bLinkFacet = 0.72 + 0.28 * sin(vIronWorldPos.y * 34.0 + vIronWorldPos.x * 18.0);
-            totalEmissiveRadiance += vec3(0.055, 0.028, 0.010) * bOxRim * bJointVis;
+            totalEmissiveRadiance += vec3(0.052, 0.026, 0.009) * bOxRim * bJointVis;
             totalEmissiveRadiance += vec3(0.86, 0.44, 0.13) * bFgChain * bLinkFacet * (bFgSpec * 0.34 + bFgRim * 0.11) * bJointVis;
             totalEmissiveRadiance += vec3(1.15, 0.65, 0.22) * bFgChain * bLinkFacet * bBevelGlint * 0.36 * bJointVis;
           }
@@ -1365,7 +1368,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v13_blackened_wrought';
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v14_upper_blackened_links';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
