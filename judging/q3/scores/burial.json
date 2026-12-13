@@ -2,58 +2,58 @@
   "unit": "burial",
   "unit_name": "Burial Chamber",
   "branch": "quality3/burial",
-  "commit": "a1a135c652c9c4b7b96344cbedeaa2e8a5bec4ac",
-  "passed_commit": "a1a135c652c9c4b7b96344cbedeaa2e8a5bec4ac",
-  "trial_covered": "Pass 3 Defect 1 (3c420185b east sarcophagus lid bevel vertical shader seam) + Pass 3 Defect 2 (a1a135c65 unaligned parallel shader bands on sarcophagus lid top deck)",
-  "rejudge": 235,
+  "commit": "bce37dbd74f16dfd937e2e3fc71c6c6c9f990708",
+  "trials_covered": "Trial 180 (bce37dbd7 judged inside ONE Gallery Group join with Hall 46, Kings 148b, Scorpion 85)",
+  "rejudge": 247,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "9a3b869e0d8e01f0d3d7a8f7ce17761c5544a1dc",
-  "scope_note": "Score covers fixed judged views only (burial.test rough & film, burial.walker).",
-  "off_judged_views_note": "Reverse burial-back sarcophagus lid view (burial_back_lid.png) confirms both Pass 3 Defect 1 (east sarcophagus lid bevel vertical shader seam) and Pass 3 Defect 2 (unaligned parallel shader bands on lid top deck) are cleanly removed with smooth cartouche relief and firelight.",
-  "known_player_path_defects": [
-    "Resting scorpion limb protrudes into the lower-left west doorway jamb on Burial's standalone branch (owner: Scorpion; fixed on Scorpion d3cfcab2, up next)."
-  ],
-  "sheet": "judging/q3/sheets/burial-a1a135c6-sheet.jpg",
+  "previous_commit": "a1a135c652c9c4b7b96344cbedeaa2e8a5bec4ac",
+  "sheet": "judging/q3/sheets/burial-bce37dbd-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": {
-    "present": true,
-    "commit_on_branch": "65765cceb",
-    "still_fresh_diff_px": 0,
-    "still_fresh_s": 208.99
+  "judging_views": {
+    "fixed_views_for_score": [
+      "burial.test (rough)",
+      "gallery.look (rough)"
+    ],
+    "off_judged_views_observation": "Burial Chamber fixed view holds 9.9. Pure-black walk frames across the Burial doorway (184-192 & 214-217) all sit <= 1.192% (0 flagged > 5%) with zero brightness pop crossing the threshold.",
+    "known_player_path_defects": "None observed on Burial Chamber."
   },
-  "reopened_surfaces": "Pass 3 targeted only the sarcophagus lid east bevel vertical shader seam and top-deck parallel bands; both show cleanly as fixed on the burial-back lid view while holding the 9.9 look on burial.test and burial.walker.",
-  "timing": {
-    "view": "burial.walker",
+  "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "loadavg": "1.15 -> 3.45",
-    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "legs_ms": { "A1": 1078.5, "B1": 1073.4, "A2": 1115.8 },
-    "base_midpoint_ms": 1097.15,
-    "base_spread_pct": 3.40,
-    "trial_ms": 1073.4,
-    "delta_vs_base_midpoint_pct": -2.16,
-    "slowest_trial_vs_fastest_base_pct": -0.47,
-    "draw_calls": 64,
-    "triangles": 167976,
-    "base_draw_calls": 62,
-    "base_triangles": 206022,
-    "verdict": "PASS (base spread 3.40% > 1.5%; slowest-trial-against-fastest-baseline = -0.47% <= +1.5%)"
+    "loadavg_before": "3.66 3.33 2.85",
+    "views": {
+      "burial.test": {
+        "legs_ms": { "A1": 1249.9, "B1": 768.2, "A2": 1237.7 },
+        "base_midpoint_ms": 1243.8,
+        "base_spread_pct": 0.98,
+        "trial_median_ms": 768.2,
+        "delta_vs_base_midpoint_pct": -38.24,
+        "delta_vs_fastest_base_pct": -37.93,
+        "draw_calls": 61,
+        "triangles": 165310,
+        "base_draw_calls": 58,
+        "base_triangles": 204656,
+        "verdict": "PASS (-38.24% vs base midpoint, readable base spread 0.98% <= 1.5%)"
+      }
+    }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 104,
-    "files_total": 104,
-    "tests_passed": 687,
-    "tests_total": 687,
-    "still_fresh": "PASS (0 diff px)",
+    "command": "npx vitest run --maxWorkers=1 (still-fresh solo + remaining 107 files)",
+    "files_passed": 108,
+    "files_total": 108,
+    "tests_passed": 729,
+    "tests_total": 729,
+    "still_fresh_s": 216.356,
+    "still_fresh_loadavg": "3.07 3.30 3.15",
+    "still_fresh_within_30s_of_300s": false,
     "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1557,
-    "shm_free_mb": 1151,
-    "mem_available_mb": 4682
+  "resources": {
+    "root_free_mb": 1532,
+    "dev_shm_free_mb": 1529,
+    "mem_available_mb": 4741
   },
-  "timestamp_mst": "2026-12-13 08:45 AM MST"
+  "notes": "Burial Chamber Trial 180 (bce37dbd7) PASSES at 9.9 inside the Gallery Group ONE join: burial.test speed -38.24% (spread 0.98%, tris 204,656 -> 165,310), full suite 108/108 files 729/729 tests PASS, solo still-fresh 216.356 s.",
+  "timestamp_mt": "2026-12-13 12:54:22 MST"
 }

@@ -2,69 +2,86 @@
   "unit": "hall",
   "unit_name": "Gallery Hall",
   "branch": "quality3/hall",
-  "commit": "f96dec957c88bcc1cbe200a1affcaed4da19de0a",
-  "trials_covered": "Trial 45 (f96dec957 sub-floor backing plate under north Burial threshold seam at z = -105.0, y = -3.508 closing 1-px sky sliver)",
-  "rejudge": 240,
+  "commit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
+  "trials_covered": "Trial 46 (90fba90de Gallery unlit torch-lit darkness lift for walk frames 184-192 & 214-217; judged inside ONE Gallery Group join with Kings 148b, Burial 180, Scorpion 85)",
+  "rejudge": 247,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "f5365368402482067253e0a8adf03f23a4da1d5b",
-  "sheet": "judging/q3/sheets/hall-f96dec95-sheet.jpg",
+  "previous_commit": "f96dec957c88bcc1cbe200a1affcaed4da19de0a",
+  "sheet": "judging/q3/sheets/hall-90fba90d-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "judging_views": {
     "fixed_views_for_score": [
       "gallery.look (rough)",
-      "gallery.look (film)",
-      "gallery.test (rough)"
+      "burial.test (rough)",
+      "scorpion.test (rough)"
     ],
-    "off_judged_views_observation": "Close-up walk toward the north Burial doorway threshold (z = -101.5 looking down at z = -105.0) confirms Trial 45's sub-floor backing plate seals the floor seam with zero 1-px sky sliver.",
+    "off_judged_views_observation": "Common pure-black measure (R,G,B <= 2/255, full 1280x720 rough, capture-walk-r3 stepping): walk frames 184-192 (0/16 torches, carried torch on) span 0.186%-1.016% pure black; walk frames 214-216 (6/16 torches) span 0.849%-0.983%; walk frame 217 (sampled at tick 19530 right after step(90) before draw(), 6 going to 8) = 1.192%. Zero frames exceed 5%. Carried torch remains the main light with no grey veil and no brightness pop crossing the Burial doorway. Joined on Key Room f0af5456 vs Key Room f0af5456 alone: keyroom.test differs by 8/921600 px (0.0009%), max_diff 223/255.",
     "known_player_path_defects": "None observed on Gallery Hall."
   },
-  "commit_826e6355": {
-    "present": true,
-    "commit_on_branch": "20c79aaf7",
-    "still_fresh_test": "PASS (1/1 in 208.10 s, 0 diff px)"
+  "pure_black_walk": {
+    "definition": "R <= 2 and G <= 2 and B <= 2 of 255, full 1280x720 uncropped rough",
+    "flag_threshold_pct": 5.0,
+    "frames_flagged": 0,
+    "frames_pct": {
+      "184": 0.186,
+      "185": 0.261,
+      "186": 0.292,
+      "187": 0.337,
+      "188": 0.439,
+      "189": 0.372,
+      "190": 1.016,
+      "191": 0.883,
+      "192": 0.909,
+      "214": 0.923,
+      "215": 0.849,
+      "216": 0.983,
+      "217": 1.192
+    },
+    "frame_217_state": "tick 19530 right after step(90) before draw(), 6 going to 8 torches, oil unlit"
   },
-  "reopened_surfaces": [
-    {
-      "trial": "T45 (f96dec957)",
-      "surface": "sub-floor backing plate under north Burial threshold seam (z = -104.45..-105.08, y = -3.508)",
-      "shows_at_normal_size": true
-    }
-  ],
+  "keyroom_test_diff_vs_f0af5456": {
+    "diff_px": 8,
+    "total_px": 921600,
+    "diff_pct": 0.0009,
+    "max_diff": 223
+  },
   "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "loadavg_before": "2.32 2.04 2.31",
+    "loadavg_before": "2.99 2.72 2.53",
     "views": {
       "gallery.look": {
-        "legs_ms": { "A1": 2328.5, "B1": 2261.6, "A2": 2326.8 },
-        "base_midpoint_ms": 2327.65,
-        "base_spread_pct": 0.07,
-        "trial_median_ms": 2261.6,
-        "delta_vs_base_midpoint_pct": -2.84,
-        "delta_vs_fastest_base_pct": -2.80,
-        "draw_calls": 252,
-        "triangles": 1129778,
+        "legs_ms": { "A1": 2293.5, "B1": 2248.5, "A2": 2341.6 },
+        "base_midpoint_ms": 2317.55,
+        "base_spread_pct": 2.08,
+        "trial_median_ms": 2248.5,
+        "delta_vs_base_midpoint_pct": -2.98,
+        "delta_vs_fastest_base_pct": -1.96,
+        "draw_calls": 250,
+        "triangles": 1107515,
         "base_draw_calls": 251,
         "base_triangles": 1138724,
-        "verdict": "PASS (-2.84% <= +1.5% target, readable base spread 0.07% <= 1.5%)"
+        "verdict": "PASS (-2.98% vs base midpoint, -1.96% vs fastest baseline leg <= +1.5%)"
       }
     }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
+    "command": "npx vitest run --maxWorkers=1 (still-fresh solo + remaining 107 files)",
     "files_passed": 108,
     "files_total": 108,
-    "tests_passed": 728,
-    "tests_total": 728,
-    "still_fresh_ms": 208102,
+    "tests_passed": 729,
+    "tests_total": 729,
+    "still_fresh_s": 216.356,
+    "still_fresh_loadavg": "3.07 3.30 3.15",
+    "still_fresh_within_30s_of_300s": false,
     "verdict": "PASS"
   },
   "resources": {
-    "root_free_mb": 1556,
-    "dev_shm_free_mb": 1489,
-    "mem_available_mb": 4692
+    "root_free_mb": 1532,
+    "dev_shm_free_mb": 1529,
+    "mem_available_mb": 4741
   },
-  "notes": "Fixed views gallery.look (rough & film) and gallery.test (rough) hold 9.9. Close-up north Burial doorway threshold view confirms Trial 45 seals the floor seam with zero 1-px sky sliver. Timing on gallery.look lands at -2.84% vs baseline midpoint with 0.07% base spread; 108/108 test files and 728/728 tests pass including tools/still-fresh.test.mjs in 208.10 s.",
-  "timestamp_mt": "2026-12-13 10:18:00 MST"
+  "notes": "Gallery Group ONE join (Hall 46 90fba90de + Kings 148b 84b65d268 + Burial 180 bce37dbd7 + Scorpion 85 a9f519d73). Gallery Hall 46 PASSES at 9.9: pure-black walk frames 184-192 & 214-217 all <= 1.192% (0 flagged > 5%), gallery.look -2.98% (-1.96% vs fastest baseline), keyroom.test on f0af5456 differs by 8/921600 px (0.0009%, max 223/255), full suite 108/108 files 729/729 tests PASS, solo still-fresh 216.356 s (83.6 s headroom).",
+  "timestamp_mt": "2026-12-13 12:54:22 MST"
 }

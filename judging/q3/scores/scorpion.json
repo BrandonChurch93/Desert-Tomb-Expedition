@@ -2,83 +2,58 @@
   "unit": "scorpion",
   "unit_name": "Scorpion",
   "branch": "quality3/scorpion",
-  "commit": "d3cfcab21f0bd26a1c8714db5da4c432c679c21e",
-  "trials_covered": "T81-T82 + Task A (7b90b5d18 rest-only pose tuck/yaw clearing Burial west jamb) + gallery-view timing win-back (d3cfcab21)",
-  "rejudge": 236,
+  "commit": "a9f519d73c659c0b240af5c2ba1ccfa297270bc0",
+  "trials_covered": "Trial 85 (a9f519d73 judged inside ONE Gallery Group join with Hall 46, Kings 148b, Burial 180; includes eye-height scorpion-through-fallen-king check both directions)",
+  "rejudge": 247,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "0c74449560e77af0ca6f61194112bdd30389983b",
-  "sheet": "judging/q3/sheets/scorpion-d3cfcab2-sheet.jpg",
+  "previous_commit": "d3cfcab21f0bd26a1c8714db5da4c432c679c21e",
+  "sheet": "judging/q3/sheets/scorpion-a9f519d7-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "judging_views": {
     "fixed_views_for_score": [
       "scorpion.test (rough)",
-      "scorpion.test (film)",
       "gallery.look (rough)"
     ],
-    "off_judged_views_observation": "burial.walker (rough) confirms Task A (7b90b5d18) completely eliminates the resting scorpion limb/claw protrusion from the lower-left west doorway jamb of Burial Chamber.",
+    "off_judged_views_observation": "Eye-height close-up checks at y = -1.85 from both directions (looking south and looking north across the fallen king) confirm zero scorpion geometry poking through the fallen king; the carcass rests cleanly beside the fallen pillar and king.",
     "known_player_path_defects": "None observed on Scorpion."
   },
-  "commit_826e6355": {
-    "present": false,
-    "still_fresh_test": "PASS (1/1 in 208.11 s, 0 diff px)"
-  },
-  "reopened_surfaces": [
-    {
-      "trial": "T81-T82 (c9534ac83, e9d957afa)",
-      "surface": "aculeus outer-arc glint, telson carina contrast, mid-range pincer palm obsidian & keel/serration spec",
-      "shows_at_normal_size": true
-    },
-    {
-      "trial": "Task A (7b90b5d18)",
-      "surface": "resting scorpion pose tuck & yaw clearing Burial west doorway jamb",
-      "shows_at_normal_size": true
-    },
-    {
-      "trial": "d3cfcab21",
-      "surface": "scorpion_contact_shadow cast/receiveShadow false + smooth 18-20 m distant claw fade + dark-bay fast path",
-      "shows_at_normal_size": false
-    }
-  ],
   "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "loadavg_before": "2.17 2.24 2.28",
+    "loadavg_before": "2.99 2.72 2.53",
     "views": {
       "gallery.look": {
-        "legs_ms": {
-          "A1": 2335.9,
-          "B1": 2339.3,
-          "A2": 2326.0
-        },
-        "base_midpoint_ms": 2330.95,
-        "base_spread_ms": 9.9,
-        "base_spread_pct": 0.42,
-        "trial_median_ms": 2339.3,
-        "delta_vs_base_midpoint_pct": 0.36,
-        "delta_vs_fastest_base_pct": 0.57,
-        "draw_calls": 252,
-        "triangles": 1138742,
+        "legs_ms": { "A1": 2293.5, "B1": 2248.5, "A2": 2341.6 },
+        "base_midpoint_ms": 2317.55,
+        "base_spread_pct": 2.08,
+        "trial_median_ms": 2248.5,
+        "delta_vs_base_midpoint_pct": -2.98,
+        "delta_vs_fastest_base_pct": -1.96,
+        "draw_calls": 250,
+        "triangles": 1107515,
         "base_draw_calls": 251,
         "base_triangles": 1138724,
-        "verdict": "PASS"
+        "verdict": "PASS (-2.98% vs base midpoint, -1.96% vs fastest baseline leg <= +1.5%)"
       }
     }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 104,
-    "files_total": 104,
-    "tests_passed": 687,
-    "tests_total": 687,
-    "still_fresh_ms": 208113,
+    "command": "npx vitest run --maxWorkers=1 (still-fresh solo + remaining 107 files)",
+    "files_passed": 108,
+    "files_total": 108,
+    "tests_passed": 729,
+    "tests_total": 729,
+    "still_fresh_s": 216.356,
+    "still_fresh_loadavg": "3.07 3.30 3.15",
+    "still_fresh_within_30s_of_300s": false,
     "verdict": "PASS"
   },
   "resources": {
-    "root_free_mb": 1557,
-    "dev_shm_free_mb": 1491,
-    "mem_available_mb": 4706
+    "root_free_mb": 1532,
+    "dev_shm_free_mb": 1529,
+    "mem_available_mb": 4741
   },
-  "notes": "Fixed views scorpion.test (rough & film) and gallery.look (rough) hold 9.9: wet-obsidian pincer palm specular, crisp aculeus outer-arc glint and telson carina contrast, grounded tarsus tips with tight contact shadows, and clean dark end bay in gallery.look. Off-judged burial.walker confirms Task A (7b90b5d18) completely clears the resting scorpion limb from Burial Chamber's lower-left west doorway jamb. Speed win-back (d3cfcab21) lands at +0.36% vs baseline midpoint (spread 0.42%), well under the +1.5% target; 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 208.11 s.",
-  "timestamp_mt": "2026-12-13 09:05:00 MST"
+  "notes": "Scorpion Trial 85 (a9f519d73) PASSES at 9.9 inside the Gallery Group ONE join: eye-height checks from both directions show zero scorpion geometry poking through the fallen king, gallery.look -2.98%, full suite 108/108 files 729/729 tests PASS, solo still-fresh 216.356 s.",
+  "timestamp_mt": "2026-12-13 12:54:22 MST"
 }
