@@ -150,11 +150,24 @@ varying vec3 vMaskLocalPos;`,
       _mGemTint = mix( _mGemTint, vec3( 0.62, 0.98, 0.95 ), _mTurq );
       _mGemTint = mix( _mGemTint, vec3( 1.08, 0.60, 0.44 ), _mCarnelian );
       vec3 _mGem = _mGemBase * _mGemTint * _mStoneMottle + vec3( 0.28, 0.21, 0.06 ) * _mPyrite;
-      // Subtle hand-hammered funerary gold micro-patina & specular polish breakup
+      // Subtle hand-hammered funerary gold micro-patina, fine planishing facets & neck-to-collar crease burnish (T166)
+      vec3 _mPlanP = vMaskLocalPos * 92.0;
+      vec3 _mPlanCell = floor( _mPlanP );
+      vec3 _mPlanF = fract( _mPlanP ) - 0.5;
+      float _mPlanR2 = dot( _mPlanF, _mPlanF );
+      float _mPlanHash = fract( dot( _mPlanCell, vec3( 12.9898, 78.233, 37.719 ) ) * 0.6180339 );
+      float _mPlanFacet = ( 1.0 - smoothstep( 0.04, 0.28, _mPlanR2 ) ) * ( _mPlanHash - 0.5 );
+      float _mNeckZone = smoothstep( 0.015, 0.055, vMaskLocalPos.z ) * ( 1.0 - smoothstep( 0.105, 0.145, vMaskLocalPos.z ) ) * ( 1.0 - smoothstep( 0.055, 0.105, abs( vMaskLocalPos.x ) ) );
+      float _mNeckDepth = _mNeckZone * ( 1.0 - smoothstep( -0.025, 0.045, vMaskLocalPos.y ) );
+      float _mCollarRim = smoothstep( 0.08, 0.15, vMaskLocalPos.z ) * smoothstep( 0.155, 0.195, length( vec2( vMaskLocalPos.x * 0.92, vMaskLocalPos.z - 0.01 ) ) );
+      float _mRimBead = abs( fract( atan( vMaskLocalPos.x, max( vMaskLocalPos.z, 0.02 ) ) * 28.0 ) - 0.5 ) * 2.0;
       vec3 _mGoldBase = _mMuted * vec3( 0.95, 0.89, 0.75 );
       vec3 _mGold = _mGoldBase * mix( vec3( 0.80, 0.74, 0.60 ), vec3( 1.06, 1.03, 0.96 ), _mHammer );
+      _mGold *= ( 1.0 + _mPlanFacet * 0.18 );
+      _mGold *= mix( vec3( 1.0 ), vec3( 0.76, 0.64, 0.46 ), _mNeckDepth * 0.55 );
+      _mGold *= mix( vec3( 1.0 ), vec3( 0.88 + 0.20 * _mRimBead, 0.83 + 0.18 * _mRimBead, 0.72 + 0.14 * _mRimBead ), _mCollarRim * 0.65 );
       diffuseColor.rgb = mix( _mGold, _mGem, _mInlay ) * ( 1.0 - 0.56 * _mBorder );
-      float _mGoldRough = clamp( roughnessFactor * 0.74 + 0.11 * ( 0.5 - _mHammer ), 0.18, 0.88 );
+      float _mGoldRough = clamp( roughnessFactor * 0.74 + 0.11 * ( 0.5 - _mHammer ) - _mPlanFacet * 0.14 + _mNeckDepth * 0.09 + _mCollarRim * ( 0.08 - 0.11 * _mRimBead ), 0.16, 0.90 );
       float _mGemRough = clamp( roughnessFactor * 0.44 + 0.06 * ( 1.0 - _mStoneMottle ), 0.14, 0.52 );
       roughnessFactor = clamp( mix( _mGoldRough, _mGemRough, _mInlay ) + 0.26 * _mBorder, 0.14, 0.96 );`,
       );
