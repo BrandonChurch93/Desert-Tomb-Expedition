@@ -1827,8 +1827,20 @@ function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ disp
       // u = 0 is -z (deeper down ramp), u = 1 is +z (toward entrance)
       const nx = (px - half) / half; // -1 (-z) .. +1 (+z)
       const a = Math.atan2(ny, nx);
-      const chip = 1.0 + 0.045 * Math.sin(3 * a + 0.7) + 0.03 * Math.cos(5 * a - 1.1);
+      const chip =
+        1.0 +
+        0.048 * Math.sin(3 * a + 0.7) +
+        0.032 * Math.cos(5 * a - 1.1) +
+        0.018 * Math.sin(9 * a + 2.3);
       const r = Math.hypot(nx, ny) / chip;
+      const stoneGrain =
+        0.92 +
+        0.05 * Math.sin(nx * 29.0 + ny * 17.0) +
+        0.03 * Math.cos(nx * 53.0 - ny * 41.0);
+      const radialCrack =
+        Math.exp(-(((Math.sin(a * 3.0 + 0.85) + 0.12 * Math.sin(r * 16.0)) / 0.055) ** 2)) *
+        Math.max(0, Math.min(1, (r - 0.60) / 0.12)) *
+        Math.max(0, 1.0 - Math.max(0, r - 0.76) / 0.18);
 
       let R = 0;
       let G = 0;
@@ -1836,39 +1848,42 @@ function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ disp
       let A = 0;
 
       if (r < 0.46) {
-        // Deep recessed stone bore with warm-ochre cylindrical bounce on far (-z) tunnel wall like S03
-        const cheek = Math.max(0, -nx * 0.76 - ny * 0.28) * Math.max(0, (r - 0.22) / 0.24);
-        R = 0.012 + 0.125 * cheek;
-        G = 0.009 + 0.088 * cheek;
-        B = 0.006 + 0.048 * cheek;
+        // Deep recessed stone bore with warm-ochre cylindrical bounce & settled sand-dust on lower lip
+        const cheek = Math.max(0, -nx * 0.76 - ny * 0.28) * Math.max(0, (r - 0.20) / 0.26);
+        const sillDust = Math.max(0, -ny - 0.22) * Math.max(0, (r - 0.26) / 0.20) * 0.24;
+        R = (0.012 + 0.135 * cheek + 0.34 * sillDust) * stoneGrain;
+        G = (0.009 + 0.095 * cheek + 0.25 * sillDust) * stoneGrain;
+        B = (0.006 + 0.052 * cheek + 0.14 * sillDust) * stoneGrain;
         A = 1.0;
       } else if (r < 0.68) {
-        // Warm recessed carved limestone bevel cheek: shadowed near (+z) & upper (+y) cheek,
-        // warm ochre sandstone bounce on far (-z) & lower (-y) inner lip matching S03
+        // Warm recessed carved limestone bevel cheek with chisel-grain & sunlit lower-far catch rim
         const t = (r - 0.46) / 0.22; // 0 = bore edge, 1 = outer lip
         const litCheek = 0.5 + 0.5 * (-nx * 0.78 - ny * 0.48);
-        const base = 0.07 + 0.52 * Math.pow(t, 0.85) * (0.22 + 0.78 * litCheek);
-        R = base * 1.05;
-        G = base * 0.79;
+        const chiselRing = 0.94 + 0.06 * Math.sin(t * Math.PI * 5.0 + Math.sin(a * 7.0) * 0.8);
+        const lipCatch = Math.exp(-(((t - 0.88) / 0.16) ** 2)) * Math.max(0, litCheek - 0.35) * 0.28;
+        const base = (0.07 + 0.54 * Math.pow(t, 0.84) * (0.20 + 0.80 * litCheek) + lipCatch) * stoneGrain * chiselRing;
+        R = base * 1.06;
+        G = base * 0.80;
         B = base * 0.46;
         A = 1.0;
       } else if (r < 0.82) {
-        // Chiseled stucco rim transitioning smoothly into weathered plaster
+        // Chiseled stucco rim with faint radial micro-fissures transitioning smoothly into weathered plaster
         const t = (r - 0.68) / 0.14;
-        const rimHi = Math.max(0, -nx * 0.58 - ny * 0.52) * (1 - t);
-        const shadow = 0.28 + 0.28 * rimHi;
-        R = shadow * 1.04;
-        G = shadow * 0.78;
+        const rimHi = Math.max(0, -nx * 0.60 - ny * 0.54) * (1 - t);
+        const shadow = (0.28 + 0.34 * rimHi) * stoneGrain * (1.0 - 0.38 * radialCrack);
+        R = shadow * 1.05;
+        G = shadow * 0.79;
         B = shadow * 0.46;
-        A = 1.0 - 0.52 * t * t;
+        A = 1.0 - 0.50 * t * t;
       } else if (r < 0.98) {
         // Soft outer feathered AO collar — dissolves cleanly into the mural plaster with zero dark ring
         const t = (r - 0.82) / 0.16;
         const smooth = (1 - t) * (1 - t);
-        R = 0.30;
-        G = 0.22;
-        B = 0.13;
-        A = 0.36 * smooth;
+        const crackDim = 1.0 - 0.32 * radialCrack;
+        R = 0.30 * stoneGrain * crackDim;
+        G = 0.22 * stoneGrain * crackDim;
+        B = 0.13 * stoneGrain * crackDim;
+        A = 0.38 * smooth;
       }
 
       const idx = (py * size + px) * 4;
