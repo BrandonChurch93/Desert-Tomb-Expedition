@@ -999,6 +999,7 @@ float bDeckNoise(vec2 p) {
         float bSpineRivetHi = 0.0;
         float bSpineUnderFire = 0.0;
         float bHubGleam = 0.0;
+        float bRibGleam = 0.0;
         float bEdgeGleam = 0.0;
         float bBladeCreviceAO = 0.0;
         if (vMapUv.x < 0.16 && vMapUv.y > 0.84) {
@@ -1069,19 +1070,20 @@ float bDeckNoise(vec2 p) {
             float rimRad = length(radialUv);
             float rayAng = atan(radialUv.x, max(radialUv.y, 0.001));
             if (rimRad <= 0.895) {
-              // Deepen the recessed valleys between the 13 chased sunburst ribs and add hand-hammered antique bronze patina
+              // Deepen the recessed valleys between the 13 chased sunburst ribs and lift burnished antique-gold ray crests (SR3 06)
               float ribWave = 0.5 + 0.5 * cos(rayAng * 26.0);
               float ribValley = 1.0 - smoothstep(0.18, 0.62, ribWave);
-              float ribCrest = smoothstep(0.76, 0.96, ribWave);
+              float ribCrest = smoothstep(0.74, 0.96, ribWave);
               float hammerMottle = 0.84 + 0.16 * sin(vBladeLocalPos.x * 38.0 + vBladeLocalPos.y * 44.0) * cos(vBladeLocalPos.x * 22.0 - vBladeLocalPos.y * 29.0);
               float sootGrad = (1.0 - smoothstep(0.24, 0.44, rimRad)) * 0.34 + smoothstep(0.74, 0.89, rimRad) * 0.38;
               float spineDropAO = 1.0 - smoothstep(0.0, 0.12, radialUv.y);
-              bBladeCreviceAO = clamp(ribValley * 0.44 + sootGrad * 0.48 + spineDropAO * 0.45, 0.0, 0.78);
-              // Tone down orange saturation slightly into rich chased dark antique bronze with warm burnished rib crests
-              vec3 darkBronze = diffuseColor.rgb * vec3(0.68, 0.60, 0.48);
-              diffuseColor.rgb = mix(diffuseColor.rgb, darkBronze, clamp(0.42 + ribValley * 0.45 + sootGrad * 0.50, 0.0, 0.88));
+              bBladeCreviceAO = clamp(ribValley * 0.50 + sootGrad * 0.48 + spineDropAO * 0.45, 0.0, 0.80);
+              bRibGleam = ribCrest * (1.0 - sootGrad * 0.58) * (1.0 - spineDropAO * 0.70) * smoothstep(0.22, 0.44, rimRad);
+              // Rich dark oxidized antique bronze in recessed valleys with subtly burnished golden-brass sunburst rib crests
+              vec3 darkBronze = diffuseColor.rgb * vec3(0.58, 0.50, 0.38);
+              diffuseColor.rgb = mix(diffuseColor.rgb, darkBronze, clamp(0.45 + ribValley * 0.46 + sootGrad * 0.48, 0.0, 0.90));
               diffuseColor.rgb *= hammerMottle * (1.0 - spineDropAO * 0.38);
-              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.16, 1.10, 0.92) + vec3(0.032, 0.022, 0.008), ribCrest * 0.38 * (1.0 - sootGrad * 0.6));
+              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.14, 0.90) + vec3(0.036, 0.024, 0.008), bRibGleam * 0.44);
             }
             if (rimRad > 0.855) {
               float quenchGroove = 1.0 - smoothstep(0.0, 0.028, abs(rimRad - 0.892));
@@ -1113,6 +1115,9 @@ float bDeckNoise(vec2 p) {
         if (bHubGleam > 0.01) {
           totalEmissiveRadiance += vec3(0.16, 0.115, 0.032) * bHubGleam;
         }
+        if (bRibGleam > 0.01) {
+          totalEmissiveRadiance += vec3(0.030, 0.020, 0.006) * bRibGleam;
+        }
         if (bEdgeGleam > 0.01) {
           totalEmissiveRadiance += vec3(0.022, 0.017, 0.011) * bEdgeGleam;
         }
@@ -1141,6 +1146,8 @@ float bDeckNoise(vec2 p) {
           roughnessFactor = clamp(roughnessFactor - bSpineArris * 0.22 - bSpineRivetHi * 0.28, 0.22, 0.94);
         } else if (bHubGleam > 0.01) {
           roughnessFactor = clamp(roughnessFactor - bHubGleam * 0.16, 0.14, 0.88);
+        } else if (bRibGleam > 0.01) {
+          roughnessFactor = clamp(roughnessFactor - bRibGleam * 0.14, 0.18, 0.90);
         } else if (bEdgeGleam > 0.01) {
           roughnessFactor = clamp(max(roughnessFactor, 0.34) - bEdgeGleam * 0.10, 0.24, 0.88);
         } else if (bBladeCreviceAO > 0.01) {
@@ -1161,7 +1168,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v13_brazier_underside_bounce';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v14_burnished_sunburst_ribs';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
