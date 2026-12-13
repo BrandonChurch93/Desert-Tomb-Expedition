@@ -1946,10 +1946,13 @@ varying vec3 vMrEmisAdd;`,
     const leftMouthOpen = lx > 0 ? 1.0 - smoothstep01(10.5, 14.5, lz) : 1.0;
     const cliffShade = 1.0 - 0.24 * smoothstep01(2.3, 4.5, Math.abs(lx)) * leftMouthOpen;
     const campBlend = smoothstep01(12.5, 21.5, lz);
+    // Warm amber camp-lantern graze catching the far rippled sand crests as the canyon exit meets the camp pool (Trial 159)
+    const lanternDist = Math.hypot((lx - 1.45) * 0.72, (lz - 22.8) * 0.65);
+    const lanternGraze = Math.pow(Math.max(0, 1.0 - lanternDist / 5.4), 1.8) * (0.55 + 0.45 * crestT);
     const shade = cliffShade * (0.96 + 0.10 * campBlend);
-    const sr = Math.min(1.16, (0.86 + 0.20 * crestT + 0.06 * campBlend + starCrest * 0.65) * shade);
-    const sg = Math.min(1.18, (0.87 + 0.20 * crestT + 0.04 * campBlend + starCrest * 0.85) * shade);
-    const sb = Math.min(1.22, (0.90 + 0.20 * crestT + starCrest * 1.18) * shade);
+    const sr = Math.min(1.24, (0.86 + 0.20 * crestT + 0.06 * campBlend + starCrest * 0.65) * shade + lanternGraze * 0.34);
+    const sg = Math.min(1.20, (0.87 + 0.20 * crestT + 0.04 * campBlend + starCrest * 0.85) * shade + lanternGraze * 0.21);
+    const sb = Math.min(1.22, (0.90 + 0.20 * crestT + starCrest * 1.18) * shade + lanternGraze * 0.05);
     s13bSpillColors[i * 3] = 1.0 + (sr - 1.0) * edgeMask;
     s13bSpillColors[i * 3 + 1] = 1.0 + (sg - 1.0) * edgeMask;
     s13bSpillColors[i * 3 + 2] = 1.0 + (sb - 1.0) * edgeMask;
