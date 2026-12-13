@@ -729,11 +729,20 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                     const sunSlope = clampSand((-nx * 0.55 - nz * 0.45 + ny * 0.35) - 0.28);
                     const courtMask = clampSand((5.2 - vz) / 2.2);
                     const crestLit = sunSlope * courtMask * 0.075;
-                    const ao = Math.min(0.42, wallAO + pylonFootAO + doorCornerAO + plinthAO);
-                    const shade = (1.0 - ao) * (1.0 + crestLit);
-                    sCols[i * 3] = Math.min(1.10, shade * (1.00 + ao * 0.06));
-                    sCols[i * 3 + 1] = Math.min(1.06, shade * (0.98 - ao * 0.04));
-                    sCols[i * 3 + 2] = Math.min(1.00, shade * (0.94 - ao * 0.12));
+                    // Slot-canyon corridor floor grounding: deep wall-foot contact AO against both flanking
+                    // canyon walls plus a warm sunlit-court bounce pool spilling down the center of the corridor
+                    const corridorMask = clampSand((vz - 5.6) / 2.2);
+                    const corridorWallAO = clampSand((absX - 0.72) / 0.88) * corridorMask * 0.38;
+                    const courtBounce =
+                      clampSand((13.5 - vz) / 6.8) *
+                      corridorMask *
+                      clampSand((1.28 - absX) / 0.92) *
+                      0.22;
+                    const ao = Math.min(0.46, wallAO + pylonFootAO + doorCornerAO + plinthAO + corridorWallAO);
+                    const shade = (1.0 - ao) * (1.0 + crestLit + courtBounce);
+                    sCols[i * 3] = Math.min(1.12, shade * (1.00 + ao * 0.06 + courtBounce * 0.14));
+                    sCols[i * 3 + 1] = Math.min(1.06, shade * (0.98 - ao * 0.04 + courtBounce * 0.04));
+                    sCols[i * 3 + 2] = Math.min(1.00, shade * (0.94 - ao * 0.12 - courtBounce * 0.10));
                   }
                   sandClone.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
 
