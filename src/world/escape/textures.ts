@@ -329,24 +329,35 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
       // Fuller multi-strand inner cascade core for silky sunlit volume (SR3 12)
       const coreEnvelope = Math.exp(-du * du * 6.8) * outerFade;
 
-      const warpU = (fbmTiled(seed, hCurtain ^ 0x31a9, u * 2.0, v * 0.5, 4) - 0.5) * 0.095;
-      const streaks = fbmTiled(seed, hCurtain, (u + warpU) * 4.8, v * 0.55, 8);
-      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 7.2, v * 2.4, 16);
-      const wispBreakup = fbmTiled(seed, hCurtain ^ 0x94d3, u * 3.0, v * 1.1, 6);
-      // Braided vertical sand filaments catching desert sunlight down the cascade
-      const braid = 0.5 + 0.5 * Math.sin(((u + warpU * 0.85) * 9.0 + streaks * 0.7) * Math.PI * 2);
-      const filamentBoost = 0.62 + braid * 0.38;
+      const warpU = (fbmTiled(seed, hCurtain ^ 0x31a9, u * 2.0, v * 0.5, 4) - 0.5) * 0.11;
+      const streaks = fbmTiled(seed, hCurtain, (u + warpU) * 5.4, v * 0.55, 8);
+      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 8.4, v * 2.8, 16);
+      const grainFall = tiledNoise2D(seed, hCurtain ^ 0x4e7a, (u + warpU * 0.5) * 20.0, v * 7.5, 32);
+      const wispBreakup = fbmTiled(seed, hCurtain ^ 0x94d3, u * 3.2, v * 1.1, 6);
+      // Multi-frequency braided vertical sand filaments catching desert sunlight down the cascade
+      const braidWide = 0.5 + 0.5 * Math.sin(((u + warpU * 0.9) * 7.0 + streaks * 0.85) * Math.PI * 2);
+      const braidFine = 0.5 + 0.5 * Math.sin(((u - warpU * 0.7) * 16.0 + fineFall * 0.95) * Math.PI * 2);
+      const braidMix = braidWide * 0.64 + braidFine * 0.36;
+      const filamentBoost = 0.40 + braidMix * 0.60;
 
-      const coreFilaments = coreEnvelope * filamentBoost * (0.54 + streaks * 0.46 + fineFall * 0.24);
-      const outerDustVeil = dustEnvelope * (0.26 + wispBreakup * 0.48 + fineFall * 0.14);
-      const density = Math.min(1, coreFilaments * 0.86 + outerDustVeil * 0.62);
+      const coreFilaments =
+        coreEnvelope * filamentBoost * (0.44 + streaks * 0.42 + fineFall * 0.22 + grainFall * 0.18);
+      const outerDustVeil =
+        dustEnvelope * (0.20 + wispBreakup * 0.46 + fineFall * 0.16 + grainFall * 0.10);
+      const density = Math.min(1, coreFilaments * 0.88 + outerDustVeil * 0.58);
 
-      // Luminous sunlit ivory-cream inner sand strands transitioning to warm golden-sand outer dust veil
-      const coreLit = Math.min(1, coreEnvelope * (0.58 + streaks * 0.38 + braid * 0.24));
-      out[0] = Math.round(208 + coreLit * 47);
-      out[1] = Math.round(174 + coreLit * 74);
-      out[2] = Math.round(122 + coreLit * 102);
-      out[3] = Math.min(255, Math.round(density * 246));
+      // Sunlit ivory-gold sand threads contrasting over warm golden-ochre shadow troughs (SR3 12)
+      const coreLit = Math.min(
+        1,
+        Math.pow(
+          Math.max(0, coreEnvelope * (0.34 + braidMix * 0.44 + streaks * 0.28 + grainFall * 0.18)),
+          1.15,
+        ),
+      );
+      out[0] = Math.round(186 + coreLit * 68);
+      out[1] = Math.round(138 + coreLit * 100);
+      out[2] = Math.round(78 + coreLit * 120);
+      out[3] = Math.min(255, Math.round(density * 244));
     },
   );
 
