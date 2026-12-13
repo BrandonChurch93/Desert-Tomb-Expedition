@@ -2211,14 +2211,19 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       // Wind-blown golden sand dust settling naturally on flatter upward-facing boulder crowns
       const topDust = Math.max(0, Math.min(1, (fny - 0.54) / 0.42)) * (0.72 + 0.28 * Math.sin(vx * 7.0 + vz * 5.5 + pC));
 
+      const corridorDepth = Math.max(0, Math.min(1, (rock.centre[2] - 4.8) / 5.5));
       if (isSilhouetted) {
-        // Deep canyon-shadow silhouetted sandstone boulder: rich dark umber flanks + crisp warm court-bounced crown bevel
-        const lit = Math.pow(sunDot, 1.95) * 0.74 + Math.pow(rimDot, 1.85) * 0.42 + ridgeCatch * 1.32 + topDust * 0.16;
-        const shade = (0.15 + lit) * baseAO * strataBand;
-        const rimWarm = Math.min(1, lit * 1.25);
-        fCols[i * 3] = shade * (0.98 + rimWarm * 0.50 + topDust * 0.16);
-        fCols[i * 3 + 1] = shade * (0.72 + rimWarm * 0.33 + topDust * 0.14);
-        fCols[i * 3 + 2] = shade * (0.54 + rimWarm * 0.16 + topDust * 0.08);
+        // Deep canyon-shadow silhouetted sandstone boulder: attenuate direct sun deeper in the slot
+        // while preserving warm tomb-court bounce (-Z bevel rim) and cool zenith canyon-slit fill
+        const directSun = Math.pow(sunDot, 1.95) * (0.74 - corridorDepth * 0.34);
+        const courtBounce = Math.max(0, -fnz) * Math.max(0, fny + 0.35) * (0.24 + corridorDepth * 0.22);
+        const slitFill = Math.max(0, fny) * corridorDepth * 0.14;
+        const lit = directSun + Math.pow(rimDot, 1.85) * 0.38 + ridgeCatch * (1.28 - corridorDepth * 0.32) + courtBounce + topDust * 0.14;
+        const shade = (0.13 + lit) * baseAO * strataBand;
+        const rimWarm = Math.min(1, (lit + courtBounce * 0.8) * 1.18);
+        fCols[i * 3] = shade * (0.96 + rimWarm * 0.46 + topDust * 0.14) + slitFill * 0.06 * baseAO;
+        fCols[i * 3 + 1] = shade * (0.70 + rimWarm * 0.30 + topDust * 0.12) + slitFill * 0.055 * baseAO;
+        fCols[i * 3 + 2] = shade * (0.53 + rimWarm * 0.15 + topDust * 0.07) + slitFill * 0.065 * baseAO;
       } else {
         // Sunlit warm golden-ochre cleaved desert sandstone boulder at the shadow boundary (compensating for outer canyon shade)
         const sunPlane = Math.max(0, Math.min(1, (sunDot - 0.22) / 0.42));
@@ -2258,11 +2263,12 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       sPos.setXYZ(i, vx, vy, vz);
       sUv.setXY(i, (vx + vz) * 1.4, (vy + vz) * 1.4);
       // Inner rim (topT=1) sits in the boulder's contact-shadow crease; outer rim (topT=0) feathers seamlessly into canyon sand
-      const ao = topT ? 0.34 : 0.56;
+      const ao = topT ? 0.22 : 0.48;
+      const courtSide = Math.max(0, -pz) * (topT ? 0.06 : 0.14);
       if (isSilhouetted) {
-        sCols[i * 3] = 0.28 * ao;
-        sCols[i * 3 + 1] = 0.21 * ao;
-        sCols[i * 3 + 2] = 0.16 * ao;
+        sCols[i * 3] = (0.26 + courtSide * 0.45) * ao;
+        sCols[i * 3 + 1] = (0.19 + courtSide * 0.30) * ao;
+        sCols[i * 3 + 2] = (0.14 + courtSide * 0.18) * ao;
       } else {
         sCols[i * 3] = 0.96 * ao;
         sCols[i * 3 + 1] = 0.78 * ao;
