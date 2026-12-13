@@ -2391,11 +2391,12 @@ export function buildCourtFlagstonePaving(
     const hw = (slab.x1 - slab.x0) * 0.5;
     const hd = (slab.z1 - slab.z0) * 0.5;
 
-    // Subtle per-slab warm sandstone tone variation (distinct from bright yellow court sand)
-    const toneJitter = (hash(slab.seed) - 0.5) * 0.10;
-    const baseR = 0.91 + toneJitter;
-    const baseG = 0.83 + toneJitter * 0.88;
-    const baseB = 0.73 + toneJitter * 0.76;
+    // Distinct per-slab quarried sandstone tone & mineral warmth variation (distinct from bright court sand)
+    const toneJitter = (hash(slab.seed) - 0.5) * 0.18;
+    const warmShift = (hash(slab.seed + 9) - 0.5) * 0.06;
+    const baseR = 0.90 + toneJitter + warmShift;
+    const baseG = 0.81 + toneJitter * 0.86 + warmShift * 0.35;
+    const baseB = 0.70 + toneJitter * 0.72 - warmShift * 0.45;
 
     // Subtle per-slab settling tilt (aged laid stones)
     const tiltX = (hash(slab.seed + 1) - 0.5) * 0.042;
@@ -2421,9 +2422,9 @@ export function buildCourtFlagstonePaving(
     const centerSandY = sampleSandY(cx, cz);
     const centerTopY = centerSandY + slab.lift;
 
-    // Subtle center-slab foot-worn sandstone highlight on proud aisle slabs vs wind-dusted outer stones
-    const centerWear = 1.0 + (1.0 - slab.outerFade) * 0.045;
-    const dustTint = slab.outerFade * 0.035;
+    // Foot-worn central sandstone polish on proud aisle slabs vs wind-dusted outer stones
+    const centerWear = 1.0 + (1.0 - slab.outerFade) * 0.075;
+    const dustTint = slab.outerFade * 0.045;
     const cIdx = pushVert(
       cx,
       centerTopY,
@@ -2462,20 +2463,33 @@ export function buildCourtFlagstonePaving(
       const enz = dirZ * 0.28 + tiltZ * 0.4;
       // Raking sun from upper-left (-X, -Z) catches sun-facing chipped stone bevels and shades lee edges
       const sunBevel = -(dirX * 0.68 + dirZ * 0.58);
-      const bevelLight = 1.0 + sunBevel * 0.085;
-      // Contact shadow tucked along the tomb threshold (z < 0.62) and flanking colossi plinth bases (|x| > 0.52)
-      const thresholdAO = tz < 0.62 ? 0.50 + 0.50 * Math.max(0, Math.min(1, (tz - 0.46) / 0.16)) : 1.0;
-      const aisleMask = tz < 2.18 ? Math.max(0, Math.min(1, (2.18 - tz) / 0.34)) : 0;
-      const plinthEdge = Math.max(0, Math.min(1, (Math.abs(tx) - 0.52) / 0.24));
-      const plinthAO = 1.0 - aisleMask * plinthEdge * 0.28;
-      const edgeDark = (0.91 + (hash(slab.seed * 23 + i) - 0.5) * 0.06) * thresholdAO * plinthAO * bevelLight;
-      topRing.push(pushVert(tx, topY, tz, enx, 0.94, enz, baseR * edgeDark, baseG * edgeDark, baseB * edgeDark));
+      const bevelLight = 1.0 + sunBevel * 0.14;
+      // Contact shadow tucked along the tomb threshold (z < 0.68) and flanking colossi plinth bases (|x| > 0.50)
+      const thresholdAO = tz < 0.68 ? 0.42 + 0.58 * Math.max(0, Math.min(1, (tz - 0.46) / 0.22)) : 1.0;
+      const aisleMask = tz < 2.22 ? Math.max(0, Math.min(1, (2.22 - tz) / 0.36)) : 0;
+      const plinthEdge = Math.max(0, Math.min(1, (Math.abs(tx) - 0.50) / 0.26));
+      const plinthAO = 1.0 - aisleMask * plinthEdge * 0.36;
+      const edgeDark = (0.89 + (hash(slab.seed * 23 + i) - 0.5) * 0.07) * thresholdAO * plinthAO * bevelLight;
+      const leeCool = Math.max(0, -sunBevel) * 0.04;
+      topRing.push(
+        pushVert(
+          tx,
+          topY,
+          tz,
+          enx,
+          0.94,
+          enz,
+          baseR * edgeDark * (1.0 - leeCool),
+          baseG * edgeDark,
+          baseB * edgeDark * (1.0 + leeCool * 0.8),
+        ),
+      );
 
       // Lower chamfered skirt flares 0.032 m outward and sinks 0.085 m into the sand with deep joint crevice AO
       const sx = tx + dirX * 0.032;
       const sz = tz + dirZ * 0.032;
       const botY = sandAtEdge - 0.085;
-      const jointShadow = (0.50 + Math.max(0, sunBevel) * 0.12) * thresholdAO * plinthAO;
+      const jointShadow = (0.40 + Math.max(0, sunBevel) * 0.16) * thresholdAO * plinthAO;
       botRing.push(
         pushVert(
           sx,
@@ -2485,8 +2499,8 @@ export function buildCourtFlagstonePaving(
           0.42,
           dirZ * 0.86,
           baseR * jointShadow,
-          baseG * jointShadow * 0.92,
-          baseB * jointShadow * 0.82,
+          baseG * jointShadow * 0.90,
+          baseB * jointShadow * 0.80,
         ),
       );
     }
