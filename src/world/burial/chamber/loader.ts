@@ -312,6 +312,21 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _gSouth = 1.0 + 0.85 * clamp( ( vBurialWorldPos.z + 106.0 ) * 2.0, 0.0, 1.0 );
               reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * _gSouth * material.specularColor
                 * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * ( 1.0 - 0.58 * _gCove ) * _gLit;
+              if ( vBurialWorldPos.z <= -112.476 && vBurialWorldPos.y > -2.06 && vBurialWorldPos.y < -0.78 ) {
+                // Finer vertical hammered gold-leaf foil-seam specular patina & sheet-to-sheet burnish break across the mid-upper rear gold wall panels flanking the central sun disk (Re-Judge 205 Gap #2 / T165)
+                float _fsWave = abs( fract( vBurialWorldPos.y * 0.95 + vBurialWorldPos.x * 0.42 ) * 2.0 - 1.0 );
+                float _fsCoord = ( vBurialWorldPos.x + 3.05 ) * 2.95 + ( _fsWave - 0.5 ) * 0.045;
+                float _fsCol = floor( _fsCoord );
+                float _fsF = fract( _fsCoord );
+                float _fsDist = min( _fsF, 1.0 - _fsF );
+                float _fsSeam = clamp( 1.0 - _fsDist * 30.0, 0.0, 1.0 ) * ( 0.62 + 0.38 * _fsWave );
+                float _fsLap = clamp( 1.0 - abs( _fsDist - 0.055 ) * 24.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _fsWave );
+                float _fsSheet = ( fract( _fsCol * 0.6180339 + 0.17 ) - 0.5 ) * 0.24;
+                float _fsMask = clamp( ( vBurialWorldPos.y + 2.04 ) * 4.2, 0.0, 1.0 ) * clamp( ( -0.82 - vBurialWorldPos.y ) * 3.8, 0.0, 1.0 );
+                float _fsMod = clamp( 1.0 - ( _fsSeam * 0.42 - _fsLap * 0.14 + _fsSheet ) * _fsMask, 0.50, 1.18 );
+                reflectedLight.directSpecular *= _fsMod;
+                reflectedLight.indirectSpecular *= _fsMod;
+              }
               if ( vBurialWorldPos.z > -105.35 && abs( vBurialWorldPos.x ) > 1.38 ) {
                 // Warm antique-gold firelight pool from the twin foreground bronze braziers (x = +-2.24, y ~ -2.32) & horizontal dado-seam catchlight across the south hammered-gold wall (burial-back-rough; zero when unlit, T126)
                 vec2 _sbD = vec2( abs( vBurialWorldPos.x ) - 2.24, ( vBurialWorldPos.y + 1.98 ) * 0.82 );
@@ -661,13 +676,25 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _wallH = clamp( ( vBurialWorldPos.y + 3.20 ) / 2.75, 0.0, 1.0 );
               // Gentle soot tarnish rising from the back/side fire channels, plus darker heat/soot plumes right above the rear floor flames
               float _soot = clamp( ( 0.85 - _wallH * 1.25 ) * ( 0.42 + 0.58 * _gPat ), 0.0, 0.36 );
-              if ( vBurialWorldPos.z < -111.9 && vBurialWorldPos.y < -0.95 ) {
+              if ( vBurialWorldPos.z < -111.9 && vBurialWorldPos.y < -0.76 ) {
                 float _rLow = clamp( ( -1.55 - vBurialWorldPos.y ) * 0.74, 0.0, 1.0 );
                 float _rFlank = clamp( ( abs( vBurialWorldPos.x ) - 0.92 ) * 0.88, 0.0, 1.0 )
                   * clamp( ( 2.88 - abs( vBurialWorldPos.x ) ) * 0.95, 0.0, 1.0 )
                   * clamp( ( -0.95 - vBurialWorldPos.y ) * 0.48, 0.0, 1.0 );
                 float _rLift = 0.35 + 0.65 * clamp( ( vBurialWorldPos.y + 3.05 ) * 2.2, 0.0, 1.0 );
                 _soot = clamp( _soot + ( _rLow * 0.48 + _rFlank * 0.44 ) * _rLift * ( 0.42 + 0.58 * _gPat ), 0.0, 0.72 );
+                // Finer vertical hammered gold-leaf foil-seam patina & sheet-to-sheet burnish variation across mid-upper rear gold wall panels flanking the central sun disk (Re-Judge 205 Gap #2 / T165)
+                if ( vBurialWorldPos.y > -2.06 && vBurialWorldPos.z <= -112.476 ) {
+                  float _fColCoord = ( vBurialWorldPos.x + 3.05 ) * 2.95 + ( _gw1.y - 0.5 ) * 0.06;
+                  float _fCol = floor( _fColCoord );
+                  float _fColF = fract( _fColCoord );
+                  float _fSeamDist = min( _fColF, 1.0 - _fColF );
+                  float _fSeam = clamp( 1.0 - _fSeamDist * 34.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _gPat );
+                  float _fEdge = clamp( 1.0 - abs( _fSeamDist - 0.045 ) * 26.0, 0.0, 1.0 ) * ( 0.45 + 0.55 * _gw2.x );
+                  float _fSheetShift = ( fract( _fCol * 0.6180339 + 0.17 ) - 0.5 ) * 0.16;
+                  float _fPanelMask = clamp( ( vBurialWorldPos.y + 2.04 ) * 4.5, 0.0, 1.0 ) * clamp( ( -0.82 - vBurialWorldPos.y ) * 4.0, 0.0, 1.0 );
+                  _soot = clamp( _soot + ( _fSeam * 0.24 - _fEdge * 0.06 + _fSheetShift ) * _fPanelMask, 0.0, 0.80 );
+                }
                 // Subtle recessed contact shadow halo on the flat back wall immediately framing the central sun disk bezel
                 if ( vBurialWorldPos.z <= -112.476 && abs( vBurialWorldPos.x ) < 0.44 && abs( vBurialWorldPos.y + 1.72 ) < 0.44 ) {
                   float _sdWallR = length( vec2( vBurialWorldPos.x, vBurialWorldPos.y + 1.72 ) );
