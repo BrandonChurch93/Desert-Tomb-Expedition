@@ -653,31 +653,19 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             } else if ( vBurialWorldPos.y > -2.19 && vBurialWorldPos.z > -111.65 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
-              // Sarcophagus lid top inlaid gold trim, arched cartouche frame, and central royal plaque: chased relief grooves, hammered 22k patina, and engraved plaque register lines (burial-back-rough, T143)
+              // Sarcophagus lid top inlaid gold trim, arched cartouche frame, and central royal plaque: chased relief grooves, zero-trig hammered 22k patina, and engraved plaque register lines (burial-back-rough, T143)
               vec2 _lgP = vBurialWorldPos.xz;
-              float _lgH1 = 0.5 + 0.5 * ( sin( _lgP.x * 28.0 + sin( _lgP.y * 24.0 ) * 1.3 ) * cos( _lgP.y * 26.0 - sin( _lgP.x * 22.0 ) * 1.2 ) );
-              float _lgH2 = 0.5 + 0.5 * ( sin( _lgP.x * 74.0 - _lgP.y * 68.0 ) * cos( _lgP.y * 78.0 + _lgP.x * 62.0 ) );
-              float _lgHam = _lgH1 * 0.58 + _lgH2 * 0.42;
+              vec2 _lgW1 = abs( fract( _lgP * 4.5 + vec2( _lgP.y * 2.1, -_lgP.x * 1.9 ) ) * 2.0 - 1.0 );
+              vec2 _lgW2 = abs( fract( _lgP * 12.0 + vec2( -_lgP.y * 5.7, _lgP.x * 5.3 ) ) * 2.0 - 1.0 );
+              float _lgHam = ( _lgW1.x * 0.54 + _lgW1.y * 0.46 ) * 0.58 + ( _lgW2.x * 0.50 + _lgW2.y * 0.50 ) * 0.42;
               // Fine chased concentric border lines & pharaonic register engraving across the central plaque
               float _lgInPlaque = step( abs( _lgP.x ), 0.24 ) * step( -110.62, _lgP.y ) * step( _lgP.y, -109.72 );
               float _lgFrame = max( max( 0.0, 1.0 - abs( abs( _lgP.x ) - 0.165 ) * 62.0 ), max( 0.0, 1.0 - abs( abs( _lgP.y + 110.17 ) - 0.28 ) * 54.0 ) ) * _lgInPlaque;
               float _lgReg = clamp( 1.0 - abs( fract( ( _lgP.y + 110.17 ) * 14.0 ) - 0.5 ) * 14.0, 0.0, 1.0 ) * step( abs( _lgP.x ), 0.145 ) * step( abs( _lgP.y + 110.17 ), 0.25 ) * _lgInPlaque;
               float _lgCenter = max( 0.0, 1.0 - abs( _lgP.x ) * 52.0 ) * _lgInPlaque;
               float _lgChase = clamp( _lgFrame * 0.62 + _lgReg * 0.44 + _lgCenter * 0.46, 0.0, 0.78 );
-              vec3 _lgPatina = mix( vec3( 0.50, 0.36, 0.15 ), vec3( 1.24, 1.02, 0.54 ), _lgHam );
-              diffuseColor.rgb = diffuseColor.rgb * _lgPatina * ( 1.0 - _lgChase ) + vec3( 0.012, 0.008, 0.002 ) * ( 1.0 - _lgChase ) * _lgHam;
-            }`,
-          ).replace(
-            '#include <lights_fragment_end>',
-            `#include <lights_fragment_end>
-            if ( vBurialWorldPos.y > -2.19 && vBurialWorldPos.z > -111.65 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
-              // Fire-gated raking antique-gold Fresnel catchlight on the sarcophagus lid cartouche & central plaque (zero when unlit, T143)
-              float _lgLit = step( 0.001, lightMapIntensity );
-              float _lgF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
-              float _lgFres = _lgF1 * _lgF1 * _lgF1;
-              float _lgGlint = 0.5 + 0.5 * ( sin( vBurialWorldPos.x * 46.0 + vBurialWorldPos.z * 38.0 ) * cos( vBurialWorldPos.z * 52.0 - vBurialWorldPos.x * 29.0 ) );
-              reflectedLight.indirectDiffuse += vec3( 0.014, 0.008, 0.002 ) * ( 0.40 + 0.60 * _lgGlint ) * _lgLit;
-              reflectedLight.indirectSpecular += vec3( 0.072, 0.044, 0.012 ) * _lgFres * ( 0.45 + 0.55 * _lgGlint ) * _lgLit;
+              vec3 _lgPatina = mix( vec3( 0.58, 0.42, 0.18 ), vec3( 1.44, 1.18, 0.62 ), _lgHam );
+              diffuseColor.rgb = diffuseColor.rgb * _lgPatina * ( 1.0 - _lgChase ) + vec3( 0.022, 0.014, 0.004 ) * ( 1.0 - _lgChase ) * ( 0.35 + 0.65 * _lgHam );
             }`,
           );
         }
@@ -897,31 +885,6 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               reflectedLight.indirectDiffuse += vec3( 0.078, 0.039, 0.012 ) * _jInner * ( 1.0 + 0.45 * _jCourseBevel ) * _jMask;
               reflectedLight.indirectSpecular += vec3( 0.115, 0.062, 0.019 ) * ( 0.72 * _jInnerEdge + 0.58 * _jCourseBevel ) * ( 0.74 + 0.26 * ( 1.0 - _jGrain * 3.5 ) ) * _jMask;
             }
-            if ( vBurialWorldPos.y > -3.52 && vBurialWorldPos.y < -2.96 && abs( vBurialWorldPos.x ) < 1.96 && ( abs( vBurialWorldPos.z + 107.50 ) < 0.07 || abs( vBurialWorldPos.z + 108.00 ) < 0.07 ) ) {
-              // Stepped sandstone dais front risers & worn chamfered bullnose nosings: under-lip overhang shadow, ashlar block tone variation, base crease AO, and fire-gated amber nosing sheen (burial-walker-rough, T142; zero when unlit)
-              bool _dsUpper = abs( vBurialWorldPos.z + 108.00 ) < 0.07;
-              float _dsTopY = _dsUpper ? -3.00 : -3.25;
-              float _dsBotY = _dsUpper ? -3.25 : -3.50;
-              float _dsDTop = _dsTopY - vBurialWorldPos.y;
-              float _dsDBot = vBurialWorldPos.y - _dsBotY;
-              // Crisp shadow just beneath the overhanging bullnose tread lip & deeper riser-to-tread base crease
-              float _dsUnderLip = max( 0.0, 1.0 - abs( _dsDTop - 0.036 ) * 30.0 );
-              float _dsBaseSeam = clamp( 1.0 - _dsDBot * 16.0, 0.0, 1.0 );
-              // Hand-dressed ashlar block variation along step width + vertical mortar joints
-              float _dsCell = ( vBurialWorldPos.x + ( _dsUpper ? 0.26 : 0.0 ) ) / 0.54;
-              float _dsF = fract( _dsCell );
-              float _dsJoint = clamp( 1.0 - min( _dsF, 1.0 - _dsF ) * 36.0, 0.0, 1.0 );
-              float _dsTone = 0.08 * sin( floor( _dsCell ) * 4.13 + ( _dsUpper ? 1.7 : 0.0 ) );
-              float _dsAo = clamp( 1.0 - ( 0.44 * _dsUnderLip + 0.48 * _dsBaseSeam * _dsBaseSeam + 0.34 * _dsJoint + _dsTone ), 0.24, 1.0 );
-              _bAo *= _dsAo;
-              // Fire-gated warm amber firelight catch along the worn upper chamfered step bullnose (strongest between & beside the two flaming oil troughs)
-              float _dsLit = step( 0.001, lightMapIntensity );
-              float _dsNose = max( 0.0, 1.0 - abs( _dsDTop - 0.008 ) * 42.0 ) * ( 1.0 - 0.65 * _dsJoint );
-              float _dsFireProx = 0.48 + 0.52 * max( max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.81 ) * 1.15 ), max( 0.0, 1.0 - abs( vBurialWorldPos.x ) * 0.95 ) * 0.72 );
-              float _dsWear = 0.72 + 0.28 * sin( vBurialWorldPos.x * 11.5 + _dsTopY * 7.0 );
-              reflectedLight.indirectDiffuse += vec3( 0.115, 0.056, 0.014 ) * _dsNose * _dsFireProx * _dsLit;
-              reflectedLight.indirectSpecular += vec3( 0.145, 0.078, 0.022 ) * _dsNose * _dsFireProx * _dsWear * _dsLit;
-            }
             if ( vBurialWorldPos.y > -3.48 && vBurialWorldPos.y < -3.08 && vBurialWorldPos.z > -107.58 && vBurialWorldPos.z < -105.42 && abs( abs( vBurialWorldPos.x ) - 0.812 ) < 0.28 ) {
               // Monumental fitted ashlar stone curb-block mortar joints, block-to-block sandstone tone & mineral weathering, organic smoky flame-rim soot staining across the top coping, base-to-floor footing AO, and fire-gated molten-oil inner-channel glow (zero when unlit, T83/T113/T121)
               float _cLit = step( 0.001, lightMapIntensity );
@@ -933,10 +896,12 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _cCell = ( vBurialWorldPos.z + 107.56 ) / 0.54;
               float _cJointF = fract( _cCell );
               float _cJoint = clamp( 1.0 - min( _cJointF, 1.0 - _cJointF ) * 24.0, 0.0, 1.0 );
-              float _cBlockTone = 0.11 * sin( floor( _cCell ) * 4.37 + sign( vBurialWorldPos.x ) * 1.9 );
-              vec2 _cWp = vec2( vBurialWorldPos.z * 3.4 + vBurialWorldPos.x * 2.1, vBurialWorldPos.y * 6.5 );
-              float _cM1 = 0.5 + 0.5 * ( sin( _cWp.x * 2.1 + sin( _cWp.y * 1.8 ) * 1.4 ) * cos( _cWp.y * 2.4 - sin( _cWp.x * 1.7 ) * 1.2 ) );
-              float _cM2 = 0.5 + 0.5 * ( sin( _cWp.x * 7.8 - _cWp.y * 6.2 ) * cos( _cWp.y * 8.1 + _cWp.x * 5.9 ) );
+              float _cBlockTone = 0.11 * ( fract( floor( _cCell ) * 0.618 + sign( vBurialWorldPos.x ) * 0.29 ) * 2.0 - 1.0 );
+              vec2 _cWp = vec2( vBurialWorldPos.z * 0.55 + vBurialWorldPos.x * 0.34, vBurialWorldPos.y * 1.05 );
+              vec2 _cW1 = abs( fract( _cWp * 2.1 + vec2( _cWp.y * 0.9, -_cWp.x * 0.8 ) ) * 2.0 - 1.0 );
+              vec2 _cW2 = abs( fract( _cWp * 7.8 + vec2( -_cWp.y * 3.1, _cWp.x * 2.9 ) ) * 2.0 - 1.0 );
+              float _cM1 = _cW1.x * 0.54 + _cW1.y * 0.46;
+              float _cM2 = _cW2.x * 0.50 + _cW2.y * 0.50;
               float _cWeath = 0.24 * ( 1.0 - ( _cM1 * 0.58 + _cM2 * 0.42 ) );
               float _cFoot = clamp( ( -3.34 - vBurialWorldPos.y ) * 7.2, 0.0, 1.0 );
               float _cSootW = 0.55 + 0.45 * _cM1;
@@ -950,8 +915,28 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               _bEmberBounce = vec3( 0.44, 0.165, 0.024 ) * _cWallGlow * ( 1.0 - 0.55 * _cJoint ) * ( 0.78 + 0.22 * _cM1 ) * _cLit;
               reflectedLight.indirectDiffuse += ( vec3( 0.38, 0.145, 0.022 ) * _cDeep + vec3( 0.115, 0.052, 0.012 ) * _cLip * ( 1.0 - 0.80 * max( _cChar, _cScorch ) ) * ( 0.72 + 0.28 * _cM1 ) ) * _cInner * _cEnds * ( 1.0 - 0.60 * _cJoint ) * _cLit;
               reflectedLight.indirectSpecular += vec3( 0.055, 0.024, 0.005 ) * ( _cDeep * 0.85 + _cLip * 0.45 * ( 1.0 - max( _cChar, _cScorch ) ) ) * _cInner * _cEnds * _cLit;
-            } else if ( vBurialWorldPos.z < -107.26 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.92 && vBurialWorldPos.y > -3.51 && vBurialWorldPos.y < -2.95 ) {
-              // Front dais step risers, treads & nosings: staggered ashlar riser-block joints, per-block tone, riser-foot / tread-crease / under-nosing crevice AO, and fire-gated warm amber firelight catch along nosing lips, treads & lower risers (zero when unlit, T87/T105/T110)
+            } else if ( vBurialWorldPos.z < -107.26 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.96 && vBurialWorldPos.y > -3.52 && vBurialWorldPos.y < -2.95 ) {
+              // Front dais step risers, treads & worn chamfered bullnose nosings (merged T87/T105/T110/T142, zero-trig octaves; zero when unlit)
+              if ( abs( vBurialWorldPos.z + 107.50 ) < 0.07 || abs( vBurialWorldPos.z + 108.00 ) < 0.07 ) {
+                bool _dsUpper = abs( vBurialWorldPos.z + 108.00 ) < 0.07;
+                float _dsTopY = _dsUpper ? -3.00 : -3.25;
+                float _dsBotY = _dsUpper ? -3.25 : -3.50;
+                float _dsDTop = _dsTopY - vBurialWorldPos.y;
+                float _dsDBot = vBurialWorldPos.y - _dsBotY;
+                float _dsUnderLip = max( 0.0, 1.0 - abs( _dsDTop - 0.036 ) * 30.0 );
+                float _dsBaseSeam = clamp( 1.0 - _dsDBot * 16.0, 0.0, 1.0 );
+                float _dsCell = ( vBurialWorldPos.x + ( _dsUpper ? 0.26 : 0.0 ) ) / 0.54;
+                float _dsF = fract( _dsCell );
+                float _dsJoint = clamp( 1.0 - min( _dsF, 1.0 - _dsF ) * 36.0, 0.0, 1.0 );
+                float _dsTone = 0.08 * ( fract( floor( _dsCell ) * 0.618 + ( _dsUpper ? 0.27 : 0.0 ) ) * 2.0 - 1.0 );
+                _bAo *= clamp( 1.0 - ( 0.44 * _dsUnderLip + 0.48 * _dsBaseSeam * _dsBaseSeam + 0.34 * _dsJoint + _dsTone ), 0.24, 1.0 );
+                float _dsLit = step( 0.001, lightMapIntensity );
+                float _dsNose = max( 0.0, 1.0 - abs( _dsDTop - 0.008 ) * 42.0 ) * ( 1.0 - 0.65 * _dsJoint );
+                float _dsFireProx = 0.48 + 0.52 * max( max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.81 ) * 1.15 ), max( 0.0, 1.0 - abs( vBurialWorldPos.x ) * 0.95 ) * 0.72 );
+                float _dsWear = 0.72 + 0.28 * ( abs( fract( vBurialWorldPos.x * 1.85 + _dsTopY * 1.1 ) * 2.0 - 1.0 ) * 2.0 - 1.0 );
+                reflectedLight.indirectDiffuse += vec3( 0.115, 0.056, 0.014 ) * _dsNose * _dsFireProx * _dsLit;
+                reflectedLight.indirectSpecular += vec3( 0.145, 0.078, 0.022 ) * _dsNose * _dsFireProx * _dsWear * _dsLit;
+              }
               float _rFoot1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * clamp( ( -3.37 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 );
               float _rFoot2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * clamp( ( -3.13 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 ) * step( -3.26, vBurialWorldPos.y );
               float _rFloorCrease = clamp( ( -3.44 - vBurialWorldPos.y ) * 16.0, 0.0, 1.0 ) * clamp( ( -107.28 - vBurialWorldPos.z ) * 4.8, 0.0, 1.0 ) * step( -107.52, vBurialWorldPos.z );
@@ -963,11 +948,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _stCell = ( vBurialWorldPos.x + _stOff ) / 0.78;
               float _stJf = fract( _stCell );
               float _stJoint = clamp( 1.0 - min( _stJf, 1.0 - _stJf ) * 24.0, 0.0, 1.0 );
-              float _stBlockTone = 0.11 * sin( floor( _stCell ) * 4.73 + _stStep2 * 2.1 );
-              // Weathered sandstone mineral mottling & chiseled face erosion across both dais risers and treads (S10 / T117)
-              vec2 _stWp = vec2( vBurialWorldPos.x * 2.1 + vBurialWorldPos.z * 1.3, vBurialWorldPos.y * 5.8 - vBurialWorldPos.x * 0.9 );
-              float _stM1 = 0.5 + 0.5 * ( sin( _stWp.x * 1.9 + sin( _stWp.y * 1.7 ) * 1.4 ) * cos( _stWp.y * 2.2 - sin( _stWp.x * 1.5 ) * 1.3 ) );
-              float _stM2 = 0.5 + 0.5 * ( sin( _stWp.x * 7.3 - _stWp.y * 6.1 ) * cos( _stWp.y * 7.8 + _stWp.x * 5.4 ) );
+              float _stBlockTone = 0.11 * ( fract( floor( _stCell ) * 0.618 + _stStep2 * 0.37 ) * 2.0 - 1.0 );
+              // Weathered sandstone mineral mottling & chiseled face erosion across both dais risers and treads (zero-trig octaves, S10 / T117)
+              vec2 _stWp = vec2( vBurialWorldPos.x * 0.34 + vBurialWorldPos.z * 0.21, vBurialWorldPos.y * 0.92 - vBurialWorldPos.x * 0.15 );
+              vec2 _stW1 = abs( fract( _stWp * 1.9 + vec2( _stWp.y * 0.85, -_stWp.x * 0.75 ) ) * 2.0 - 1.0 );
+              vec2 _stW2 = abs( fract( _stWp * 7.3 + vec2( -_stWp.y * 3.1, _stWp.x * 2.7 ) ) * 2.0 - 1.0 );
+              float _stM1 = _stW1.x * 0.54 + _stW1.y * 0.46;
+              float _stM2 = _stW2.x * 0.50 + _stW2.y * 0.50;
               float _stWeath = 0.24 * ( 1.0 - ( _stM1 * 0.60 + _stM2 * 0.40 ) );
               _bAo = min( _bAo, clamp( 1.0 - ( 0.48 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.50 * _rFloorCrease * _rFloorCrease + 0.54 * _rTreadCrease * _rTreadCrease + 0.50 * ( _rUnder1 + _rUnder2 ) + 0.50 * _stJoint + _stBlockTone + _stWeath ), 0.22, 1.0 ) );
               float _stLit = step( 0.001, lightMapIntensity );
@@ -1004,13 +991,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <map_fragment>',
             `#include <map_fragment>
-            // Hand-hammered dark antique Egyptian bronze patina, decorative turned bowl bands, and soot-charred rim shading on braziers & bronze hardware (S10 / T120)
-            vec2 _bzP = vec2( vBurialWorldPos.x * 16.0 + vBurialWorldPos.z * 14.0, vBurialWorldPos.y * 22.0 );
-            float _bzHam1 = 0.5 + 0.5 * ( sin( _bzP.x * 2.1 + sin( _bzP.y * 1.9 ) * 1.3 ) * cos( _bzP.y * 2.3 - sin( _bzP.x * 1.7 ) * 1.2 ) );
-            float _bzHam2 = 0.5 + 0.5 * ( sin( _bzP.x * 6.4 - _bzP.y * 5.8 ) * cos( _bzP.y * 7.1 + _bzP.x * 4.9 ) );
+            // Hand-hammered dark antique Egyptian bronze patina, decorative turned bowl bands, and soot-charred rim shading on braziers & bronze hardware (zero-trig octaves, S10 / T120 / T141)
+            vec2 _bzP = vec2( vBurialWorldPos.x * 2.6 + vBurialWorldPos.z * 2.3, vBurialWorldPos.y * 3.5 );
+            vec2 _bzW1 = abs( fract( _bzP * 2.1 + vec2( _bzP.y * 0.9, -_bzP.x * 0.8 ) ) * 2.0 - 1.0 );
+            vec2 _bzW2 = abs( fract( _bzP * 6.4 + vec2( -_bzP.y * 2.9, _bzP.x * 2.5 ) ) * 2.0 - 1.0 );
+            float _bzHam1 = _bzW1.x * 0.54 + _bzW1.y * 0.46;
+            float _bzHam2 = _bzW2.x * 0.50 + _bzW2.y * 0.50;
             float _bzHam = _bzHam1 * 0.58 + _bzHam2 * 0.42;
             // Subtle aged dark bronze / faint verdigris-patina mottling in recessed hollows
-            float _bzAge = 0.5 + 0.5 * sin( vBurialWorldPos.x * 4.3 + vBurialWorldPos.z * 3.9 + vBurialWorldPos.y * 5.2 );
+            float _bzAge = abs( fract( vBurialWorldPos.x * 0.68 + vBurialWorldPos.z * 0.62 + vBurialWorldPos.y * 0.83 ) * 2.0 - 1.0 );
             // Decorative turned horizontal relief grooves around the brazier bowl belly & upper rim lip (guarded to bowl band y > -2.70)
             float _bzBandDark = 0.0;
             float _bzBandLift = 0.0;
