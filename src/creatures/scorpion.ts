@@ -888,6 +888,8 @@ export class ScorpionRig {
     });
     this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
     markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
+    this.contactShadow.castShadow = false;
+    this.contactShadow.receiveShadow = false;
     this.contactShadow.userData.scorpionFx = true;
     // Draw AFTER gallery flanking sand drifts (arch_sand uses renderOrder = 2) so foot-tip shadows & puffs stay crisp
     this.contactShadow.renderOrder = 3;

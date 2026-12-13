@@ -235,7 +235,8 @@ export function makeScorpionChitin(
       float _cw2 = 0.0;
       float _cw3 = 0.0;
       vec3 _clawBumpGrad = vec3(0.0);
-      {
+      float _clawFarFade = 1.0 - smoothstep(18.0, 20.0, _clawCamDist);
+      if (_clawCamDist < 20.0) {
         // Fast zero-trig 3D isotropic organic chitin granulation (fine carapace-matching micro-pitting, zero broad blotches)
         vec3 g1p = vec3(
           vClawObjPos.x * 35.0 - vClawObjPos.y * 12.0 + vClawObjPos.z * 9.0,
@@ -294,7 +295,8 @@ export function makeScorpionChitin(
         float clawFarRough = smoothstep(1.45, 2.45, _clawCamDist) * (1.0 - smoothstep(6.5, 9.0, _clawCamDist));
         float baseRough = mix(roughnessFactor, targetRough, clawNear * 0.72);
         baseRough = mix(baseRough, clamp(baseRough * 0.76 - 0.04, 0.12, 0.56), clawFarRough);
-        roughnessFactor = clamp(baseRough - clawKeel * 0.12 - clawTooth * 0.12 - clawTip * 0.12 + clawSocket * 0.34, 0.12, 0.88);
+        float clawTargetRough = clamp(baseRough - clawKeel * 0.12 - clawTooth * 0.12 - clawTip * 0.12 + clawSocket * 0.34, 0.12, 0.88);
+        roughnessFactor = _clawFarFade < 1.0 ? mix(roughnessFactor, clawTargetRough, _clawFarFade) : clawTargetRough;
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
       float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
@@ -383,11 +385,13 @@ export function makeScorpionChitin(
           float nearBlend = smoothstep(0.65, 2.15, _clawCamDist);
           mapN.xy *= normalScale * mix(0.28, 1.0, nearBlend);
           normal = normalize( tbn * mapN );
-          // Reuse zero-trig 3D isotropic organic chitin granulation gradient + longitudinal keel ridge relief (zero cross-hatch)
-          float microAmp = mix(0.24, 0.13, nearBlend);
-          vec3 bumpVec = _clawBumpGrad + vec3(0.0, (clawKeel - 0.20) * 0.56, clawTooth * 0.38);
-          bumpVec -= normal * dot(bumpVec, normal);
-          normal = normalize(normal + bumpVec * microAmp);
+          if (_clawCamDist < 20.0) {
+            // Reuse zero-trig 3D isotropic organic chitin granulation gradient + longitudinal keel ridge relief (zero cross-hatch)
+            float microAmp = _clawFarFade < 1.0 ? mix(0.24, 0.13, nearBlend) * _clawFarFade : mix(0.24, 0.13, nearBlend);
+            vec3 bumpVec = _clawBumpGrad + vec3(0.0, (clawKeel - 0.20) * 0.56, clawTooth * 0.38);
+            bumpVec -= normal * dot(bumpVec, normal);
+            normal = normalize(normal + bumpVec * microAmp);
+          }
         }
         #endif`,
       );
@@ -459,6 +463,11 @@ export function makeScorpionChitin(
         float camDist = vScorpCamDist;${claw ? '\n        float clawFar = smoothstep(1.35, 2.40, camDist) * (1.0 - smoothstep(6.5, 9.0, camDist));' : ''}
         vec3 rawDiff = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
         float rawLightEnergy = max(max(rawDiff.r, rawDiff.g), rawDiff.b);
+        vec3 rawSpec = reflectedLight.directSpecular + reflectedLight.indirectSpecular;
+        float rawSpecEnergy = max(max(rawSpec.r, rawSpec.g), rawSpec.b);
+        if (camDist > 22.0 && rawLightEnergy < 1e-4 && rawSpecEnergy < 1e-4) {
+          outgoingLight = rawDiff + rawSpec;
+        } else {
         vec3 diffPart = rawDiff;
         float diffLum = dot(diffPart, vec3(0.2126, 0.7152, 0.0722));
         diffPart = mix(vec3(diffLum), diffPart, ${chromaKeep});
@@ -580,6 +589,7 @@ export function makeScorpionChitin(
         warmRim += vec3(1.00, 0.72, 0.30) * (tailLip * 0.92 + tailKeel * 0.42 + tailCarina * 0.72) * sharpRim * rimDrive * closeDamp * nearCamDamp * 0.68 * (1.0 - tailSocket * 0.90) * tailCloseMask;`}
 
         outgoingLight = diffPart * mix(${claw ? '0.52' : '0.88'}, 1.0, smoothstep(0.55, 1.55, camDist)) + specPart + dustTint + warmRim;
+        }
       }
     `;
     shader.fragmentShader = shader.fragmentShader.replace(
