@@ -2,30 +2,33 @@
   "unit": "hands",
   "unit_name": "Hands",
   "branch": "quality3/hands",
-  "commit": "4218f9ae2493f7aac45a96cb929fcee8ab9cbfae",
-  "owner": "/root/hands_unit_builder",
-  "rejudge": 203,
+  "commit": "8d3599ec3bd919cbe8fcaa7d17c3c9496d9f3334",
+  "rejudge": 217,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "56f9aade5cab6cadbea940e23592ea253b877d8f",
-  "sheet": "judging/q3/sheets/hands-4218f9ae-sheet.jpg",
+  "previous_commit": "4218f9ae2493f7aac45a96cb929fcee8ab9cbfae",
+  "sheet": "judging/q3/sheets/hands-8d3599ec-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": false,
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit": "9382eb1ab",
+    "still_fresh_diff_px": 0
+  },
+  "trial_147_check": "Trial 147 (cool hammered-pewter wrought-iron sheen on torch cage) DOES show subtly at normal size as a cooler, slightly brighter metallic glint along the iron cage straps compared to 4218f9ae; it reads cleanly without breaking the 9.9 look (builder's later revert at 3dd897c7 noted).",
+  "reopened_surfaces": "Trials 133-147 reopened already-passed Hands/Tools surfaces (torch wooden shaft flutes/honey-oak streaks, burlap pitch char/ember veins, brass collar planishing, wrought-iron cage pewter sheen, pry-bar split-claw/arch/throat/shoulder scraped-steel bevels and leather belt loop, khaki cuff weave, and dorsal tendon/subsurface fingertip blush); at normal size the pry-bar scraped-steel bevels, carved honey-oak shaft streaks, and Trial 147's subtle pewter glint on the torch cage show cleanly, while cuff weave and fingertip subsurface blush are subtle.",
   "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A (first run using main-disk dist-base)",
+    "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "hands.test": {
-        "legs_ms": { "A1": 1961.7, "B1": 1949.2, "A2": 1923.5, "B2": 1942.6, "A3": 1936.1 },
-        "base_median_ms": 1936.1,
-        "base_mean_ms": 1940.43,
-        "base_spread_ms": 38.2,
-        "base_spread_pct": 1.97,
-        "pre_move_base_median_ms": 1927.3,
-        "pre_move_initial_base_median_ms": 1938.7,
-        "trial_mean_ms": 1945.90,
-        "delta_vs_base_median_pct": 0.51,
-        "delta_vs_base_mean_pct": 0.28,
+        "legs_ms": { "A1": 1978.8, "B1": 2004.3, "A2": 1985.8, "B2": 1959.7, "A3": 1979.2 },
+        "base_median_ms": 1979.2,
+        "base_mean_ms": 1981.27,
+        "base_spread_ms": 7.0,
+        "base_spread_pct": 0.35,
+        "trial_mean_ms": 1982.00,
+        "delta_vs_base_median_pct": 0.14,
+        "delta_vs_base_mean_pct": 0.04,
         "draw_calls": 143,
         "triangles": 913190,
         "base_draw_calls": 143,
@@ -36,23 +39,16 @@
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 103,
+    "files_passed": 104,
     "files_total": 104,
-    "tests_passed": 686,
+    "tests_passed": 687,
     "tests_total": 687,
-    "freshness_ruling": "Full suite still-fresh.test.mjs differed by 1 px; standalone Run 1 = 0 diff px -> PASS under Updated Freshness Ruling (commit does not contain 826e6355)",
     "verdict": "PASS"
   },
-  "notes": "Trials 117–132 deepen glowing charcoal ember pockets and firelit copper-amber grazing bevels inside the forged-iron torch cage (60672e1d, d392aad4, 6948e5a4), add hammer-peen facets, rivet-base soot rings, brass collar peen mottle, and wood-flute growth-ring patina (72c8a27a, 3ad914df), refine the pry bar with an oiled saddle-leather belt loop, antique-brass rivet, sharpened octagonal steel arris burnish, retaining-collar edge wear, and braided-hemp cord whipped lashings with palm-oil depth (0031f798, 024725e4, b7c337d6, 71f2fd9d, 4218f9ae), and elevate hand and sleeve craft with dorsal thumb creases, snuffbox hollow, DIP/cuticle rim & nail plates, woven-linen micro-slub contrast, twin-row cuff top-stitching, and desert-dust patina (209c7758, 53c9df96, 6b2c8962, 84c70bee, db484ead). Holds a standout 9.9 PASS with clean rough/film parity and +0.51% frame time.",
-  "top_three_gaps": [
-    "In 01-hands-ref-rough and 04-hands-ref-film (dark gallery), the glowing charcoal embers, forged-iron hammer-peen facets, and oiled leather pry-bar loop read crisply, while the shadowed underside of the left thumb knuckle and index finger wrapping the torch shaft could carry a whisper more warm subsurface bounce from the overhead flame.",
-    "In 02-hands-camp-rough (bright desert daylight), the twin-row linen cuff stitching, forged cage soot, and octagonal pry-bar steel read cleanly, while the sun-struck upper ridge of the rolled khaki cuff could carry a touch more fine bleached-linen weave highlight against the shadowed forearm folds.",
-    "In 03-hands-gallery-rough (lit gallery), the braided-hemp pry-bar lashings, burnished brass collar, and antique-brass belt-loop rivet read cohesively, while the inner hooked throat of the pry-bar claw could show slightly crisper scratched-steel grazing highlight to separate it from the warm gold-column background."
-  ],
-  "timestamp_mt": "2026-12-12 09:58:08 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1526,
-    "lowest_shm_free_mb": 1192,
-    "lowest_mem_avail_mb": 4361
-  }
+  "lowest_resources": {
+    "root_free_mb": 1596,
+    "shm_free_mb": 1171,
+    "mem_available_mb": 4434
+  },
+  "timestamp_mst": "2026-12-13 03:02 MST"
 }
