@@ -2474,20 +2474,25 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     const djG = 0.42;
     const djB = 0.28;
     for (const side of [-1, 1] as const) {
-      // Recessed warm-umber mortar core behind coursed outer pilaster (|x| = 1.89..2.25, y = -3.48..+0.26)
-      addLitBox(side * 2.07, -1.61, -27.68, 0.35, 3.74, 0.50, djR * 0.42, djG * 0.38, djB * 0.34, 0.72);
-      // 4 stacked carved sandstone ashlar courses on the outer pilaster jamb with crisp mortar shadow seams
+      // Recessed dark-umber mortar core behind coursed outer pilaster (|x| = 1.89..2.25, y = -3.48..+0.26)
+      addLitBox(side * 2.07, -1.61, -27.68, 0.35, 3.74, 0.50, djR * 0.14, djG * 0.11, djB * 0.08, 0.52);
+      // 4 stacked carved sandstone ashlar courses on the outer pilaster jamb with crisp horizontal mortar shadow seams
+      // (left pilaster catches a subtle warm grazing lift from the nearest far-left wall torch at z = -25.14)
       const farCourses: Array<readonly [number, number, number]> = [
-        [-2.74, 0.76, 0.90],
-        [-1.93, 0.76, 0.84],
-        [-1.12, 0.76, 0.94],
-        [-0.32, 0.74, 0.88],
+        [-2.74, 0.76, 0.94],
+        [-1.93, 0.76, 0.86],
+        [-1.12, 0.76, 1.00],
+        [-0.32, 0.74, 0.92],
       ];
+      const sideWarm = side < 0 ? 1.12 : 0.96;
       for (let ci = 0; ci < farCourses.length; ci++) {
         const [cy, ch, tone] = farCourses[ci];
-        const sideTint = side < 0 ? 1.0 : 0.96;
-        const t = tone * sideTint;
-        addLitBox(side * 2.065, cy, -27.64, 0.37, ch, 0.57, djR * t, djG * t * 0.96, djB * t * 0.92, 0.92);
+        const t = tone * sideWarm;
+        addLitBox(side * 2.065, cy, -27.64, 0.37, ch, 0.57, djR * t, djG * t * 0.95, djB * t * 0.89, 0.98);
+      }
+      // Crisp dark recessed horizontal mortar-joint shadow seams across each pilaster front face (matching T159 lintel joints)
+      for (const jy of [-3.14, -2.335, -1.525, -0.72, 0.035]) {
+        addLitBox(side * 2.065, jy, -27.348, 0.382, 0.052, 0.032, djR * 0.060, djG * 0.044, djB * 0.028, 0.36);
       }
       // Inner recessed reveal jamb step (|x| = 1.76..1.90, y = -3.48..+0.18, deeper in doorway throat)
       addLitBox(side * 1.83, -1.65, -27.80, 0.14, 3.66, 0.44, djR * 0.62, djG * 0.58, djB * 0.54, 0.72);
