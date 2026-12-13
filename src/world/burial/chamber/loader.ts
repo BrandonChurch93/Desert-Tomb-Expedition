@@ -247,16 +247,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 vec2 _ldP = vBurialWorldPos.xz;
                 float _ldMottle = 0.76 + 0.48 * _bVNoise( _ldP * 7.5 );
                 float _ldSpeck = clamp( ( _bHash( floor( _ldP * 140.0 ) ) - 0.90 ) * 10.0, 0.0, 1.0 );
-                // Deepen recessed central cartouche trough floor slightly & crease-ground its inner step perimeter so the raised honed shoulder rim stands proud
+                // Soft south-end fade across the honed basalt lid top deck (no unaligned linear stripes outside the oval cartouche)
                 float _ldSouthFade = clamp( ( -108.88 - _ldP.y ) * 4.545, 0.0, 1.0 );
-                float _ldZIn = clamp( ( -109.30 - _ldP.y ) * 2.632, 0.0, 1.0 );
-                float _ldInner = clamp( ( 0.375 - abs( _ldP.x ) ) * 16.0, 0.0, 1.0 ) * _ldZIn;
-                float _ldStepSeam = clamp( 1.0 - abs( abs( _ldP.x ) - 0.365 ) * 26.0, 0.0, 1.0 ) * _ldZIn;
-                reflectedLight.indirectDiffuse *= ( 1.0 - ( 0.24 * _ldInner + 0.38 * _ldStepSeam ) * _ldSouthFade );
                 float _lidDeckF = _bFresnel * ( 0.35 + 0.65 * clamp( ( vBurialWorldPos.z + 111.65 ) * 0.38, 0.0, 1.0 ) ) * _ldSouthFade;
-                float _ldCrown = 1.0 - 0.42 * _ldInner;
-                reflectedLight.indirectSpecular += ( vec3( 0.148, 0.080, 0.026 ) * _lidDeckF * ( 0.45 + 0.90 * _stoneGrain ) * _ldMottle * _ldCrown
-                  + vec3( 0.14, 0.082, 0.030 ) * _ldSpeck * ( 0.30 + 0.70 * _bFresnel ) * _ldCrown * _ldSouthFade ) * _bLit;
+                reflectedLight.indirectSpecular += ( vec3( 0.148, 0.080, 0.026 ) * _lidDeckF * ( 0.45 + 0.90 * _stoneGrain ) * _ldMottle
+                  + vec3( 0.14, 0.082, 0.030 ) * _ldSpeck * ( 0.30 + 0.70 * _bFresnel ) * _ldSouthFade ) * _bLit;
               }
             }
             if ( vBurialWorldPos.z > -109.25 && vBurialWorldNormal.z > 0.35 && vBurialWorldPos.y < -2.38 && vBurialWorldPos.y > -3.02 && abs( vBurialWorldPos.x ) < 0.85 ) {
@@ -528,13 +523,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _tEdgeMask = clamp( max( _tEdgeX, _tEdgeZ ), 0.0, 1.0 );
                 float _tOuterDeck = smoothstep( -2.155, -2.130, vBurialWorldPos.y );
                 float _tDust = clamp( ( _tN1 * 0.65 + _tN2 * 0.35 - 0.42 ) * 2.2, 0.0, 1.0 ) * ( 0.20 + 0.80 * _tEdgeMask ) * ( 0.42 + 0.58 * _tOuterDeck );
-                // Crisp recessed contact shadow framing the central cartouche plaque & inner gold-inlay channel edge
+                // Crisp recessed contact shadow framing the central cartouche plaque (no unaligned parallel stripes on the flat granite shoulders)
                 float _tPlaqueDist = max( abs( _topP.x ) - 0.21, abs( _topP.y + 110.30 ) - 0.42 );
                 float _tPt = max( _tPlaqueDist, 0.0 ) / 0.075;
-                float _tCt = ( abs( _topP.x ) - 0.42 ) / 0.032;
                 float _tPlaqueAo = 1.0 - 0.50 * exp( -( _tPt * _tPt ) );
-                float _tChAo = 1.0 - 0.42 * exp( -( _tCt * _tCt ) );
-                diffuseColor.rgb = diffuseColor.rgb * ( 0.28 + 0.88 * _tGrain ) * _tPlaqueAo * _tChAo
+                diffuseColor.rgb = diffuseColor.rgb * ( 0.28 + 0.88 * _tGrain ) * _tPlaqueAo
                   + vec3( 0.060, 0.052, 0.040 ) * _tDust
                   + vec3( 0.050, 0.044, 0.036 ) * ( _tVeinBand * 0.68 + _tSpark * 0.88 );
               } else if ( vBurialWorldNormal.x < -0.25 || ( vBurialWorldPos.z < -110.20 && vBurialWorldNormal.x < 0.25 ) ) {
@@ -622,13 +615,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _gMica = step( 0.84, _gH1 ) * 0.55 + step( 0.88, _gH2 ) * 0.45;
               float _gPatina = _bVNoise( _gp * 2.4 + vec2( 3.1, -1.7 ) );
               float _gVeil = ( 0.86 + 0.22 * _gPatina ) * ( 0.91 + 0.16 * ( _gH1 * 0.6 + _gH2 * 0.4 ) );
-              // Recessed carved-channel shadow & warm gold-inlay lip bounce along the lid's outer & inner perimeter grooves
+              // Recessed carved-channel shadow & warm gold-inlay lip bounce along the lid's outer perimeter groove only
               float _chOt = ( abs( vBurialWorldPos.x ) - 0.615 ) / 0.045;
-              float _chIt = ( abs( vBurialWorldPos.x ) - 0.355 ) / 0.042;
               float _chOuter = exp( -( _chOt * _chOt ) ) * step( -111.42, vBurialWorldPos.z ) * step( vBurialWorldPos.z, -109.08 );
-              float _chInner = exp( -( _chIt * _chIt ) ) * step( -111.20, vBurialWorldPos.z ) * step( vBurialWorldPos.z, -109.30 );
-              float _chSeamAo = 1.0 - 0.34 * max( _chOuter, _chInner );
-              float _chGoldBounce = ( _chOuter * 0.85 + _chInner * 0.70 ) * _lipLit;
+              float _chSeamAo = 1.0 - 0.34 * _chOuter;
+              float _chGoldBounce = ( _chOuter * 0.85 ) * _lipLit;
               reflectedLight.indirectDiffuse *= _gVeil * _chSeamAo;
               reflectedLight.indirectDiffuse += vec3( 0.036, 0.019, 0.005 ) * _chGoldBounce;
               reflectedLight.indirectSpecular += ( vec3( 0.068, 0.039, 0.017 ) * ( 0.28 + 0.72 * _bFresnel ) * _gVeil
