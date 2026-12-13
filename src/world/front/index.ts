@@ -448,53 +448,64 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       const torsoMask = clamp01((0.40 - colDistX) * 8.0) * frontMask;
                       // Clavicle / collarbone shelf catchlight + suprasternal & sub-clavicle hollow AO
                       const clavicleLit =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.335) * 28.0) *
-                        clamp01((colDistX - 0.06) * 14.0) *
+                        Math.max(0, 1.0 - Math.abs(vy - 1.34) * 26.0) *
+                        clamp01((colDistX - 0.05) * 14.0) *
                         clamp01((0.42 - colDistX) * 12.0) *
-                        0.18;
+                        0.22;
                       const clavicleHollowAO =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.295) * 26.0) *
+                        Math.max(0, 1.0 - Math.abs(vy - 1.285) * 24.0) *
                         clamp01((0.36 - colDistX) * 9.0) *
-                        0.28;
+                        0.34;
+                      // Carved 3-tier usekh broad-collar relief: crisp shadow tucked beneath the lower collar arc
+                      const collarShadowAO =
+                        Math.max(0, 1.0 - Math.abs(vy - 1.205 + colDistX * 0.16) * 26.0) *
+                        clamp01((0.32 - colDistX) * 10.0) *
+                        0.32;
                       // Broad carved pectoral chest planes: warm upper shelf, vertical sternum furrow, crisp lower crease
                       const pecLit =
-                        Math.max(0, 1.0 - Math.abs(vy - 1.135) * 14.0) *
+                        Math.max(0, 1.0 - Math.abs(vy - 1.125) * 14.0) *
                         clamp01((colDistX - 0.055) * 16.0) *
                         clamp01((0.32 - colDistX) * 12.0) *
-                        0.16;
+                        0.19;
                       const sternumAO =
                         Math.max(0, 1.0 - colDistX * 19.0) *
-                        clamp01((vy - 0.88) * 10.0) *
+                        clamp01((vy - 0.86) * 10.0) *
                         clamp01((1.22 - vy) * 12.0) *
-                        0.36;
+                        0.42;
                       const underPecAO =
-                        Math.max(0, 1.0 - Math.abs(vy - 0.985) * 22.0) *
+                        Math.max(0, 1.0 - Math.abs(vy - 0.985) * 20.0) *
                         clamp01((colDistX - 0.03) * 16.0) *
-                        clamp01((0.35 - colDistX) * 10.0) *
-                        0.38;
-                      // Subtle linea alba & carved ribcage horizontal relief below pectorals
+                        clamp01((0.36 - colDistX) * 10.0) *
+                        0.44;
+                      // Subtle linea alba, carved ribcage flanks & under-armpit torso side occlusion
                       const abdomenCreaseAO =
                         Math.max(0, 1.0 - colDistX * 18.0) *
-                        clamp01((vy - 0.62) * 8.0) *
+                        clamp01((vy - 0.60) * 8.0) *
                         clamp01((0.94 - vy) * 12.0) *
-                        0.24;
+                        0.30;
+                      const ribFlankAO =
+                        clamp01((colDistX - 0.24) * 9.0) *
+                        clamp01((0.42 - colDistX) * 9.0) *
+                        clamp01((1.12 - vy) * 4.5) *
+                        clamp01((vy - 0.60) * 5.0) *
+                        0.28;
                       // Anterior deltoid / shoulder-cap separation furrow + rounded shoulder highlight
                       const deltoidFurrowAO =
-                        Math.max(0, 1.0 - Math.abs(colDistX - 0.375) * 17.0) *
-                        clamp01((vy - 1.02) * 10.0) *
+                        Math.max(0, 1.0 - Math.abs(colDistX - 0.375) * 16.0) *
+                        clamp01((vy - 1.00) * 10.0) *
                         clamp01((1.36 - vy) * 12.0) *
                         frontMask *
-                        0.38;
+                        0.44;
                       const shoulderCapLit =
                         Math.max(0, 1.0 - Math.abs(colDistX - 0.475) * 12.0) *
-                        Math.max(0, 1.0 - Math.abs(vy - 1.26) * 10.0) *
+                        Math.max(0, 1.0 - Math.abs(vy - 1.265) * 10.0) *
                         frontMask *
-                        0.16;
+                        0.21;
                       // Weathered vertical chisel striations down the carved sandstone arms & torso sides
                       const armMask = clamp01((colDistX - 0.36) * 10.0) * clamp01((1.22 - vy) * 6.0);
                       const chiselVert =
                         (Math.sin(vx * 64.0 + vz * 22.0) * 0.6 + Math.sin(vx * 118.0 - vy * 9.0) * 0.4) *
-                        (0.055 * torsoMask + 0.095 * armMask);
+                        (0.065 * torsoMask + 0.105 * armMask);
                       // Faint warm court sand-bounce rim along the lower inner-arm / elbow-torso cavity (Re-Judge 197 Gap 1)
                       const cavityMask =
                         clamp01((colDistX - 0.24) * 9.0) *
@@ -503,14 +514,19 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                         clamp01((vy - 0.52) * 5.0) *
                         clamp01((vz - 0.72) * 5.0);
                       const cavityBounce = cavityMask * (vx > 0 ? 0.22 : 0.09);
-                      const bodyAO =
-                        (clavicleHollowAO + sternumAO + underPecAO + abdomenCreaseAO) * torsoMask + deltoidFurrowAO;
+                      const bodyAO = Math.min(
+                        0.64,
+                        (clavicleHollowAO + collarShadowAO + sternumAO + underPecAO + abdomenCreaseAO + ribFlankAO) *
+                          torsoMask +
+                          deltoidFurrowAO,
+                      );
                       const bodyLit = (clavicleLit + pecLit) * torsoMask + shoulderCapLit + cavityBounce;
-                      const bodyShade = Math.max(0.42, 1.0 - bodyAO) * (1.0 + bodyLit) + chiselVert;
-                      // Warm sunlit desert sandstone (prevents pale chalky washout on the sunlit right guardian)
-                      r = Math.min(1.20, bodyShade * (1.00 + bodyAO * 0.07 + cavityBounce * 0.32));
-                      g = Math.min(1.14, bodyShade * (0.95 + cavityBounce * 0.18));
-                      b = Math.min(1.00, bodyShade * (0.87 - bodyAO * 0.10 - cavityBounce * 0.06));
+                      const bodyShade = Math.max(0.38, 1.0 - bodyAO) * (1.0 + bodyLit) + chiselVert;
+                      // Warm sunlit desert sandstone (keeps sunlit right guardian rich ochre rather than pale chalk)
+                      const sunOchre = vx > 0 ? 0.035 : 0.0;
+                      r = Math.min(1.20, bodyShade * (1.00 + bodyAO * 0.09 + cavityBounce * 0.32));
+                      g = Math.min(1.13, bodyShade * (0.94 - sunOchre * 0.35 + cavityBounce * 0.18));
+                      b = Math.min(0.98, bodyShade * (0.85 - sunOchre - bodyAO * 0.12 - cavityBounce * 0.06));
                     } else if (vy >= 1.40 && vy < 1.86 && colDistX < 0.40 && vz > 0.68) {
                       // Carved throat under-jaw shadow & nemes ear-lappet separation AO (zero fragment cost)
                       const throatAO =
