@@ -869,6 +869,11 @@ export function buildDesertSandGeometry(
     [-4.8, 37.0, 1.55, 14], // weathered spall & cobbles around mid-left cliff-base boulder
     [8.2, 28.9, 1.45, 14],  // fallen sandstone scree around right canyon-mouth talus boulder
     [13.4, 38.4, 1.60, 14], // right dune-toe wind-scoured gravel pocket along approach
+    [1.3, 34.4, 2.05, 18],  // wind-blown sandstone pebble scatter fanning out from front-left talus boulder toe
+    [-2.8, 36.8, 2.25, 20], // fine gravel & cobble transition across the sand skirt below left cliff-foot boulders
+    [-6.2, 39.4, 2.10, 16], // weathered sandstone spall hugging far-left cliff-foot boulder-to-sand transition
+    [9.4, 28.6, 2.05, 16],  // wind-blown spall & pebbles along right canyon-mouth talus boulder toe
+    [3.8, 33.0, 1.95, 14],  // fine wind-swept gravel wash across the canyon-mouth boulder threshold
   ];
   const corridorScale = tier === 'film' ? 1.35 : tier === 'preview' ? 1.15 : 1.0;
   for (const [patchX, patchZ, patchR, baseCount] of corridorPatches) {
@@ -879,9 +884,9 @@ export function buildDesertSandGeometry(
       const gx = patchX + Math.cos(ang) * dist * 1.25;
       const gz = patchZ + Math.sin(ang) * dist * 0.85;
 
-      const isCobble = i % 4 === 0;
-      const rx = isCobble ? pebbleStream.range(0.085, 0.165) : pebbleStream.range(0.026, 0.068);
-      const ry = isCobble ? pebbleStream.range(0.026, 0.052) : pebbleStream.range(0.010, 0.022);
+      const isCobble = i % 3 === 0;
+      const rx = isCobble ? pebbleStream.range(0.095, 0.195) : pebbleStream.range(0.036, 0.082);
+      const ry = isCobble ? pebbleStream.range(0.032, 0.062) : pebbleStream.range(0.014, 0.028);
       const rz = rx * pebbleStream.range(0.60, 1.32);
       const yaw = pebbleStream.range(0, Math.PI * 2);
       const pitch = pebbleStream.range(-0.14, 0.14);
