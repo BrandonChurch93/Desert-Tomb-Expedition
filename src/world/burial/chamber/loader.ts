@@ -384,12 +384,28 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               }
             }`
           : '';
+        const starVaultFireGlow = isStar
+          ? `
+            // Warm upward oil-fire & brazier light glinting across the hand-gilded vault stars and frieze rules only (T138; preserves deep lapis plaster, zero when unlit)
+            float _svLit = step( 0.001, lightMapIntensity );
+            if ( _svLit > 0.5 ) {
+              float _svGold = smoothstep( 0.06, 0.24, diffuseColor.r + diffuseColor.g - diffuseColor.b * 1.35 );
+              if ( _svGold > 0.001 ) {
+                float _svLow = 1.0 - smoothstep( -0.35, 1.85, vBurialWorldPos.y );
+                float _svShimmer = 0.52 + 0.48 * sin( vBurialWorldPos.x * 5.3 + vBurialWorldPos.z * 4.7 );
+                float _svF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _svFres = _svF1 * _svF1;
+                reflectedLight.indirectDiffuse += vec3( 0.085, 0.044, 0.008 ) * _svGold * ( 0.40 + 0.60 * _svLow ) * _svShimmer;
+                reflectedLight.indirectSpecular += vec3( 0.20, 0.105, 0.022 ) * _svGold * ( 0.35 + 0.65 * _svLow ) * ( 0.55 + 0.45 * _svFres ) * _svShimmer;
+              }
+            }`
+          : '';
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <lights_fragment_maps>',
           `#include <lights_fragment_maps>
           #ifdef USE_LIGHTMAP
             reflectedLight.indirectSpecular += texture2D( lightMap, vLightMapUv ).rgb * lightMapIntensity
-              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}${brazierRimGlow}${trimFriezeSheen}
+              * RECIPROCAL_PI * material.specularColor * ${BURIAL_CHAMBER_METAL_SHARE.toFixed(3)};${graniteGraze}${goldWallSheen}${brazierRimGlow}${trimFriezeSheen}${starVaultFireGlow}
           #endif`,
         );
         if (isGranite) {
