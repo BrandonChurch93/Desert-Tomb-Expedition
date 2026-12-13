@@ -1758,15 +1758,8 @@ export function buildKeyroomGeometry(
         geometry: buildSandDriftGeo(0.24, 0.88, 0.032, 0.9, -2.2, 3, 10),
         matrix: makeTransform(1.24, floorY, -68.58, 0, -0.04, 0),
       },
-      // Fine-sand drift wedges tucked into both jamb corners & left apron of the reverse entry doorway threshold (z = -66)
-      {
-        geometry: buildSandDriftGeo(0.32, 0.30, 0.030, -1.2, 1.5, 3, 10),
-        matrix: makeTransform(-0.56, floorY, -66.16, 0, 0.22, 0),
-      },
-      {
-        geometry: buildSandDriftGeo(0.34, 0.28, 0.028, 1.7, -0.8, 3, 10),
-        matrix: makeTransform(0.56, floorY, -66.18, 0, -0.18, 0),
-      },
+      // Fine-sand drift wedge tucked along the right-side apron near the entry wall (z = -66);
+      // threshold-opening wedges at x = +/-0.56 removed so the entry doorway floor reads flush and clear.
       {
         geometry: buildSandDriftGeo(0.46, 0.28, 0.030, -0.6, 2.3, 3, 10),
         matrix: makeTransform(0.92, floorY, -66.22, 0, -0.10, 0),
