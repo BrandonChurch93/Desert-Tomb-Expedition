@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
   "triangles": 87032,
-  "bytes": 45022902,
+  "bytes": 46155771,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -226,20 +226,20 @@
     {
       "path": "public/assets/gallery/architecture/maps/end_wall_albedo.png",
       "kind": "map albedo",
-      "bytes": 737153,
-      "sha256": "d1484256709bb0e5348b639584a1150aff4e2deadfa20caed227fdfd3c6f5f1c"
+      "bytes": 666749,
+      "sha256": "26f96ed5406f4d239163ac9e89e7575ce301c5674c28992a4ae8f936a3f34522"
     },
     {
       "path": "public/assets/gallery/architecture/maps/end_wall_normal.png",
       "kind": "map normal",
-      "bytes": 77,
-      "sha256": "b8e871ad80427c679edeb3e0d690a38638bd2ea14a215edc97123505255014e4"
+      "bytes": 1052071,
+      "sha256": "da5b50e575d13f957105e91597e879298a61a8c57f9e8f0a140788059eeda107"
     },
     {
       "path": "public/assets/gallery/architecture/maps/end_wall_orm.png",
       "kind": "map orm",
-      "bytes": 68189,
-      "sha256": "fd9a7b9acf1a3b33111512d10396d4ad39f36ee9c18d5aa484d93cd6709204cd"
+      "bytes": 219468,
+      "sha256": "165c42469c01a3dcf3944689f59db818e1aec1214accd9ed30d7eefe2360ab13"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
