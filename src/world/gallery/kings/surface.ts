@@ -146,14 +146,15 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 66: deepen sculpted hammered-gold contrast on King 8's face, cheekbones, and mirror rim while preserving cracked matte lapis robe
   // quality3 trial 80: pull King 8's torch-lit cheek/neck highlight out of pale cream into rich burnished royal gold while lifting cracked lapis robe & gold filigree clarity
   // quality3 trial 98: harmonize King 8's reddish-copper cheek/collar/mirror cast with Bay 1-3 satin antique gold and lift nocturnal lapis robe & gold constellation filigree clarity
+  // quality3 trial 112: gently lift King 8's nocturnal lapis robe & gold constellation filigree readability in Bay 3 torchlight while keeping carved matte stone character and antique gold face untouched
   right_3: {
     exposure: 0.30,
-    enamelSaturation: 1.50,
-    enamelGain: 0.54,
+    enamelSaturation: 1.54,
+    enamelGain: 0.64,
     enamelRoughnessCap: 0.49,
     contrast: 1.64,
-    blueLift: 0.60,
-    blueTint: [0.38, 0.68, 1.32],
+    blueLift: 0.68,
+    blueTint: [0.36, 0.72, 1.48],
     saturation: 1.15,
     metalTint: [1.03, 0.98, 0.88],
   },
