@@ -481,8 +481,8 @@ float campRockNoise(vec2 p) {
       float sandApron = smoothstep(0.60, -1.18, wy + driftWave) * nearFootZone * campSide * driftBreak;
       float baseFeather = smoothstep(-0.48, -1.20, wy + driftWave * 0.45) * nearFootZone * campSide;
       float footAO = 1.0 - smoothstep(-0.20, -0.95, wy + driftWave * 0.35) * (1.0 - baseFeather * 0.7) * 0.10 * nearFootZone * campSide;
-      vec3 sandDriftCol = vec3(0.32, 0.19, 0.068);
-      float dustBlend = clamp(sandApron * 0.18 + baseFeather * 0.24, 0.0, 0.36);
+      vec3 sandDriftCol = vec3(0.36, 0.22, 0.088);
+      float dustBlend = clamp(sandApron * 0.20 + baseFeather * 0.28, 0.0, 0.40);
       gl_FragColor.rgb = mix(gl_FragColor.rgb * footAO, sandDriftCol, dustBlend);
     }
 
