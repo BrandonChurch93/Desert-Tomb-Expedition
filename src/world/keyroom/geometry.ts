@@ -500,11 +500,13 @@ export function buildKeyroomGeometry(
     return geo;
   };
 
-  const pedBlockGeo = buildChiseledBlockGeo(0.78, 1.0, 0.78, 16, 12, 16, 17.3, 0.026, true);
-  // Hand-hewn monolithic sandstone shaping: battered corner arrises, subtle stepped plinth foot,
-  // carved recessed upper collar groove, and weathered sandstone bedding ledges (readable in wide views; 0 extra draw calls)
+  const pedBlockGeo = buildChiseledBlockGeo(0.78, 1.0, 0.78, 16, 24, 16, 17.3, 0.012, true);
+  // Crisp dressed-stone ashlar courses on the pedestal body: stepped plinth foot, two chiselled horizontal
+  // ashlar course joints (by ~ -0.16 and +0.17), recessed upper collar groove, and battered corner arrises
+  // so the pedestal face reads as crisply chiselled tomb masonry matching the surrounding ashlar walls (0 extra draw calls)
   {
     const bPos = pedBlockGeo.attributes.position as THREE.BufferAttribute;
+    const bUv = pedBlockGeo.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < bPos.count; i++) {
       let bx = bPos.getX(i);
       const by = bPos.getY(i); // -0.5..+0.5
@@ -515,39 +517,45 @@ export function buildKeyroomGeometry(
 
       // Subtle grounded plinth flare at base (by in [-0.5, -0.34]) and gentle monolithic taper toward waist
       const footFlare = Math.max(0, (-0.34 - by) / 0.16);
-      const waistPinch = Math.exp(-Math.pow((by - 0.04) / 0.28, 2)) * 0.014;
-      const scaleXZ = 1.0 + footFlare * 0.045 - waistPinch;
+      const waistPinch = Math.exp(-Math.pow((by - 0.04) / 0.28, 2)) * 0.009;
+      const scaleXZ = 1.0 + footFlare * 0.042 - waistPinch;
       bx *= scaleXZ;
       bz *= scaleXZ;
 
-      // Carved recessed upper collar groove (by ~ +0.34) & lower plinth step groove (by ~ -0.34)
-      const upperGroove = Math.exp(-Math.pow((by - 0.33) / 0.032, 2)) * 0.016;
-      const lowerGroove = Math.exp(-Math.pow((by + 0.34) / 0.030, 2)) * 0.014;
-      const grooveInset = (upperGroove + lowerGroove) * (1 - Math.max(0, (by - 0.45) / 0.05));
-      if (grooveInset > 0.0005 && (ax > 0.65 || az > 0.65)) {
-        const edgeChip = 0.78 + 0.22 * Math.sin(bx * 23.0 - bz * 19.0 + by * 11.0);
-        if (az >= ax) bz -= Math.sign(bz) * grooveInset * edgeChip;
-        if (ax >= az) bx -= Math.sign(bx) * grooveInset * edgeChip;
+      // Crisp chiselled horizontal ashlar course V-grooves (by ~ -0.16 and +0.17) + collar & plinth grooves
+      const upperGroove = Math.exp(-Math.pow((by - 0.34) / 0.020, 2)) * 0.016;
+      const lowerGroove = Math.exp(-Math.pow((by + 0.34) / 0.020, 2)) * 0.015;
+      const midCourse1 = Math.exp(-Math.pow((by - 0.16) / 0.015, 2)) * 0.012;
+      const midCourse2 = Math.exp(-Math.pow((by + 0.15) / 0.015, 2)) * 0.012;
+      // Staggered vertical ashlar head-joint on the middle course (front/back at x ~ -0.06, sides at z ~ +0.05)
+      const inMidBand = by > -0.15 && by < 0.16 ? 1 : 0;
+      const vertJointZ = inMidBand * Math.exp(-Math.pow((bx + 0.06) / 0.016, 2)) * 0.010;
+      const vertJointX = inMidBand * Math.exp(-Math.pow((bz - 0.05) / 0.016, 2)) * 0.010;
+      const grooveInset = (upperGroove + lowerGroove + midCourse1 + midCourse2) * (1 - Math.max(0, (by - 0.45) / 0.05));
+      if ((grooveInset > 0.0005 || vertJointZ > 0.0005 || vertJointX > 0.0005) && (ax > 0.65 || az > 0.65)) {
+        const edgeChip = 0.84 + 0.16 * Math.sin(bx * 23.0 - bz * 19.0 + by * 11.0);
+        if (az >= ax) bz -= Math.sign(bz) * (grooveInset + vertJointZ) * edgeChip;
+        if (ax >= az) bx -= Math.sign(bx) * (grooveInset + vertJointX) * edgeChip;
       }
 
       if (vMask > 0 && Math.abs(by) < 0.47) {
-        // Horizontal sedimentary sandstone bedding ledges + broad irregular chisel facets
-        const strataLedge = Math.sin(by * 19.5 + Math.sin(bx * 5.4 - bz * 4.9) * 0.75) * 0.0075 * vMask;
-        const wear = 0.68 + 0.32 * Math.sin(by * 13.7 + bx * 9.1 - bz * 11.3);
+        // Subtle dressed-stone chisel scoring + fine vertical tooling
+        const strataLedge = Math.sin(by * 28.0 + Math.sin(bx * 5.4 - bz * 4.9) * 0.45) * 0.0038 * vMask;
+        const wear = 0.72 + 0.28 * Math.sin(by * 13.7 + bx * 9.1 - bz * 11.3);
         if (az > ax && az > 0.70) {
           const edgeFade = Math.max(0, Math.min(1, (0.88 - ax) / 0.18));
-          const flute = Math.sin(bx * 32.0 + Math.sin(by * 4.8) * 0.55) * 0.0045 * vMask * edgeFade * wear;
+          const flute = Math.sin(bx * 38.0 + Math.sin(by * 4.8) * 0.35) * 0.0028 * vMask * edgeFade * wear;
           bz += Math.sign(bz) * (flute + strataLedge);
         } else if (ax >= az && ax > 0.70) {
           const edgeFade = Math.max(0, Math.min(1, (0.88 - az) / 0.18));
-          const flute = Math.sin(bz * 32.0 + Math.sin(by * 4.8 + 1.1) * 0.55) * 0.0045 * vMask * edgeFade * wear;
+          const flute = Math.sin(bz * 38.0 + Math.sin(by * 4.8 + 1.1) * 0.35) * 0.0028 * vMask * edgeFade * wear;
           bx += Math.sign(bx) * (flute + strataLedge);
         }
-        // Bold battered/fractured corner chamfers along the four vertical arrises (catches grazing torchlight in wide views)
-        const cornerChamfer = Math.max(0, (ax + az - 1.50) / 0.50);
+        // Crisp battered corner chamfers along the four vertical arrises
+        const cornerChamfer = Math.max(0, (ax + az - 1.54) / 0.46);
         if (cornerChamfer > 0) {
-          const chipMod = 0.65 + 0.35 * Math.sin(by * 15.3 + bx * 11.7 - bz * 9.3);
-          const inset = Math.pow(cornerChamfer, 1.35) * 0.040 * chipMod * vMask;
+          const chipMod = 0.72 + 0.28 * Math.sin(by * 15.3 + bx * 11.7 - bz * 9.3);
+          const inset = Math.pow(cornerChamfer, 1.35) * 0.032 * chipMod * vMask;
           bx -= Math.sign(bx) * inset;
           bz -= Math.sign(bz) * inset;
         }
@@ -558,6 +566,10 @@ export function buildKeyroomGeometry(
         by,
         Math.max(-0.415, Math.min(0.415, bz)),
       );
+      // Tighten UV scale on vertical faces so sandstone chisel grain reads crisply rather than soft-stretched
+      if (bUv && Math.abs(by) < 0.495) {
+        bUv.setXY(i, bUv.getX(i) * 1.55, bUv.getY(i) * 1.65);
+      }
     }
     pedBlockGeo.computeVertexNormals();
   }
@@ -616,18 +628,34 @@ export function buildKeyroomGeometry(
       const cornerBevelWear = Math.pow(bevelProx, 1.15) * bevelChip * 0.26 * sideMask;
       const innerBevelGroove = Math.exp(-Math.pow((cornerSum - 1.48) / 0.14, 2)) * 0.24 * sideMask;
       const cornerShadow = innerBevelGroove;
-      // Deep carved upper collar, top-lip under-bevel shadow, & lower plinth step groove shadow (reads cleanly in wide views)
-      const topLipUnderAO = Math.exp(-Math.pow((py - 0.94) / 0.042, 2)) * 0.22 * (1 - topFace);
-      const upperGrooveAO = Math.exp(-Math.pow((py - 0.83) / 0.036, 2)) * 0.34 * (1 - topFace) + topLipUnderAO;
-      const lowerGrooveAO = Math.exp(-Math.pow((py - 0.16) / 0.034, 2)) * 0.30 * (1 - topFace);
+      // Deep carved upper collar, top-lip under-bevel shadow, lower plinth groove, & crisp dressed ashlar course joints
+      const topLipUnderAO = Math.exp(-Math.pow((py - 0.94) / 0.036, 2)) * 0.24 * (1 - topFace);
+      const upperGrooveAO = Math.exp(-Math.pow((py - 0.84) / 0.024, 2)) * 0.38 * (1 - topFace) + topLipUnderAO;
+      const lowerGrooveAO = Math.exp(-Math.pow((py - 0.16) / 0.024, 2)) * 0.34 * (1 - topFace);
+      const midCourse1AO = Math.exp(-Math.pow((py - 0.66) / 0.018, 2)) * 0.36 * (1 - topFace);
+      const midCourse2AO = Math.exp(-Math.pow((py - 0.35) / 0.018, 2)) * 0.36 * (1 - topFace);
+      const inMidCourse = py > 0.35 && py < 0.66 ? 1 : 0;
+      const vertJointCoord = az >= ax ? px + 0.06 : pz - 0.05;
+      const vertJointAO = inMidCourse * Math.exp(-Math.pow(vertJointCoord / 0.018, 2)) * 0.30 * (1 - topFace);
+      // Subtle chiselled upper-bevel catchlight directly below each horizontal course joint (reads crisply against the dark joint)
+      const courseBevelLift = (
+        Math.exp(-Math.pow((py - 0.812) / 0.016, 2))
+        + Math.exp(-Math.pow((py - 0.634) / 0.015, 2))
+        + Math.exp(-Math.pow((py - 0.324) / 0.015, 2))
+      ) * 0.16 * (1 - topFace);
+      // Subtle per-block tonal step so stacked ashlar courses read as distinct dressed sandstone blocks
+      const blockTone = (1 - topFace) * (
+        py > 0.66 ? 0.04 : py > 0.35 ? (vertJointCoord > 0 ? -0.04 : 0.035) : -0.02
+      );
+      const courseJointAO = upperGrooveAO + lowerGrooveAO + midCourse1AO + midCourse2AO + vertJointAO;
       // Subtle weathered sandstone bedding strata & fracture crevices on vertical faces
-      const strata = sideMask * Math.sin(py * 19.5 + Math.sin(px * 5.4 - pz * 4.9) * 0.75) * 0.085;
+      const strata = sideMask * Math.sin(py * 28.0 + Math.sin(px * 5.4 - pz * 4.9) * 0.45) * 0.055;
       const crackWave = Math.abs(Math.sin(px * 9.7 - py * 6.4 + pz * 8.3 + Math.sin(py * 14.2) * 0.6));
-      const crackAO = sideMask * (crackWave < 0.085 ? (1 - crackWave / 0.085) * 0.28 : 0);
+      const crackAO = sideMask * (crackWave < 0.085 ? (1 - crackWave / 0.085) * 0.24 : 0);
       const fluteCoord = az > ax ? px : pz;
-      const fluteWave = Math.sin(fluteCoord * 32.0 + Math.sin((py - 0.5) * 4.8) * 0.55);
+      const fluteWave = Math.sin(fluteCoord * 38.0 + Math.sin((py - 0.5) * 4.8) * 0.35);
       const fluteEdgeFade = Math.max(0, Math.min(1, (0.88 - Math.min(ax, az)) / 0.18));
-      const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.055;
+      const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.045;
       // Right-to-left sculptural chiaroscuro on vertical faces (deeply shadowed front-left umber, bright pale-gold torchlit right face & upper-right chamfer arris, S07)
       const rightGrad = Math.max(0, Math.min(1, (px + 0.39) / 0.78));
       const upperRightCatch = Math.pow(rightGrad, 1.85) * Math.max(0, Math.min(1, (py - 0.28) / 0.70)) * 0.44;
@@ -656,7 +684,7 @@ export function buildKeyroomGeometry(
         0.10,
         Math.min(
           1.46 + topFace * 0.22,
-          ((0.36 + 0.54 * baseDark) * (1.0 - cornerShadow) - frontShade - upperGrooveAO - lowerGrooveAO - crackAO + rightFaceBoost + fluteShade + strata + cornerBevelWear * 0.85 + topLift + rimDust + grit)
+          ((0.36 + 0.54 * baseDark) * (1.0 - cornerShadow) - frontShade - courseJointAO - crackAO + courseBevelLift + blockTone + rightFaceBoost + fluteShade + strata + cornerBevelWear * 0.85 + topLift + rimDust + grit)
             * (1.0 - footAO)
             * (1.0 - keyContactAO)
             * (1.0 - keyMineralStain * 0.12),
