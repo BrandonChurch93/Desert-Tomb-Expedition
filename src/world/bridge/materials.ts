@@ -1411,10 +1411,10 @@ float bDeckNoise(vec2 p) {
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
-    color: 0x3b1808,
-    emissive: new THREE.Color(0xff6b1a),
-    emissiveIntensity: 1.8,
-    roughness: 0.88,
+    color: 0x4a1d08,
+    emissive: new THREE.Color(0xff9c2e),
+    emissiveIntensity: 2.5,
+    roughness: 0.86,
     metalness: 0.05,
   });
 
@@ -1441,12 +1441,12 @@ float bDeckNoise(vec2 p) {
       )
       .replace(
         'float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * 0.55 * y;',
-        `float tipWhip = sin(y * 6.4 - t * 2.5 + vPhase * 1.37) * ${whipAmp.toFixed(3)} * y * y;
-    float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * ${curlAmp.toFixed(3)} * y * (0.65 + 0.75 * y) + tipWhip;`,
+        `float tipWhip = sin(y * 6.8 - t * 2.5 + vPhase * 1.37) * ${whipAmp.toFixed(3)} * y * y;
+    float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * ${curlAmp.toFixed(3)} * y * (0.65 + 0.78 * y) + tipWhip;`,
       )
       .replace(
         'float side = 1.0 - smoothstep(0.45, 1.0, abs(x));',
-        'float side = 1.0 - smoothstep(0.45, 1.0, abs(x - curl * 0.48));',
+        'float side = 1.0 - smoothstep(0.41, 0.98, abs(x - curl * 0.50));',
       );
     return mat;
   };
@@ -1454,25 +1454,25 @@ float bDeckNoise(vec2 p) {
     createPlumeMaterial({
       name: 'bridge_flame_core',
       core: 0xffffff,
-      mid: 0xffd24a,
-      tip: 0xff7a12,
+      mid: 0xffe474,
+      tip: 0xff8c1a,
       opacity: 1.0,
-      tongues: 3.4,
+      tongues: 4.0,
     }),
-    0.86,
-    0.22,
+    0.92,
+    0.25,
   );
   const flameOuter = addTipCurl(
     createPlumeMaterial({
       name: 'bridge_flame_outer',
-      core: 0xffc838,
-      mid: 0xff6810,
-      tip: 0xc22200,
+      core: 0xffd852,
+      mid: 0xff7216,
+      tip: 0xd62e04,
       opacity: 1.0,
-      tongues: 4.8,
+      tongues: 5.4,
     }),
-    1.08,
-    0.30,
+    1.18,
+    0.34,
   );
 
   const dustMote = softenMoteMaterial(
