@@ -868,7 +868,7 @@ export function buildKeyroomGeometry(
           if (d2 < minDistSq) minDistSq = d2;
         }
         const socketWeight = Math.max(0, 1 - Math.max(0, my) / 0.092);
-        socketDark = socketWeight * Math.exp(-minDistSq / (0.105 * 0.105)) * 0.70;
+        socketDark = socketWeight * Math.exp(-minDistSq / (0.088 * 0.088)) * 0.86;
       }
       // Sculpted rough-hewn limestone ridges between spike collars catching warm upward torch bounce
       const ridgeField =
@@ -916,28 +916,35 @@ export function buildKeyroomGeometry(
       const leftSideDark = Math.max(0, (-mx - 0.68) / 0.44) * 0.36;
       const rightEdgeT = Math.max(0, Math.min(1, (mx - 0.48) / 0.64));
       const rightEdgeSmooth = rightEdgeT * rightEdgeT * (3 - 2 * rightEdgeT);
-      const frontCornerBias = 0.48 + 0.52 * Math.max(0, Math.min(1, (mz - 0.32) / 0.78));
+      const frontCornerBias = 0.48 + 0.52 * Math.max(0, Math.min(1, (mz - (monolithZ - 0.15)) / 0.85));
       const bevelBand = my < monolithH * 0.85 ? 1.0 : 0.42;
       const rightTorchRim = rightEdgeSmooth * frontCornerBias * bevelBand * 0.58;
       // Crisp pale dusty-limestone catch along the front lower chamfer lip & deeper rear-soffit occlusion behind the front spike row (S07)
+      const frontFaceZ = monolithZ + monolithD * 0.5;
       const frontLipCatch =
-        Math.max(0, Math.min(1, (mz - 0.70) / 0.38)) *
+        Math.max(0, Math.min(1, (mz - (frontFaceZ - 0.28)) / 0.28)) *
         Math.exp(-Math.pow((my - 0.075) / 0.13, 2)) *
         (0.45 + 0.55 * rightEdgeSmooth) *
-        0.28;
-      const rearSoffitDepth = underFactor * Math.max(0, Math.min(1, (0.52 - mz) / 1.45)) * 0.24;
-      // Subtle pale limestone dust streak where left sand curtain pours off the front-left lip
-      const leftLipMask = Math.max(0, 1 - Math.abs(mx + 0.96) / 0.22) * Math.max(0, Math.min(1, (mz - 0.65) / 0.45));
-      const dustStreak = leftLipMask * (0.5 + 0.5 * Math.sin(mx * 46.0 + mz * 9.0)) * 0.16;
+        0.26;
+      const rearSoffitDepth = underFactor * Math.max(0, Math.min(1, ((frontFaceZ - 0.20) - mz) / 1.25)) * 0.24;
+      // Dark seepage streaks & pale limestone dust trail where the left sand curtain pours off the front-left monolith face (S07)
+      const frontMask = Math.max(0, Math.min(1, (mz - (frontFaceZ - 0.24)) / 0.24));
+      const leftLipMask = Math.max(0, 1 - Math.abs(mx + 0.82) / 0.34) * frontMask;
+      const dustStreak = leftLipMask * (0.5 + 0.5 * Math.sin(mx * 42.0 + mz * 9.0)) * 0.18;
+      const seepageDark =
+        leftLipMask *
+        Math.pow(0.5 + 0.5 * Math.sin(mx * 24.0 + Math.sin(my * 5.2) * 0.7), 2.4) *
+        (0.35 + 0.65 * Math.max(0, Math.min(1, my / monolithH))) *
+        0.34;
       const hNoise = Math.sin(mx * 23.7 + my * 29.3 + mz * 19.1) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
       const shade = Math.max(
-        0.09,
-        Math.min(1.62, (1.0 - underDark - rearSoffitDepth - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark) + rightTorchRim + frontLipCatch + underWarmBounce + chiselScar + soffitDust + dustStreak + strata + grit),
+        0.08,
+        Math.min(1.62, (1.0 - underDark - rearSoffitDepth - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark - seepageDark) + rightTorchRim + frontLipCatch + underWarmBounce + chiselScar + soffitDust + dustStreak + strata + grit),
       );
-      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.38 + underWarmBounce * 0.42 + soffitDust * 0.14 + dustStreak * 0.10 + frontLipCatch * 0.18);
-      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.15 + underWarmBounce * 0.18 + soffitDust * 0.16 + dustStreak * 0.12 + frontLipCatch * 0.18);
-      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.18 - underWarmBounce * 0.14 + soffitDust * 0.22 + dustStreak * 0.16 + frontLipCatch * 0.24);
+      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.38 + underWarmBounce * 0.42 + soffitDust * 0.14 + dustStreak * 0.10 + frontLipCatch * 0.18 - socketDark * 0.14);
+      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.15 + underWarmBounce * 0.18 + soffitDust * 0.16 + dustStreak * 0.12 + frontLipCatch * 0.18 - socketDark * 0.18);
+      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.18 - underWarmBounce * 0.14 + soffitDust * 0.22 + dustStreak * 0.16 + frontLipCatch * 0.24 - socketDark * 0.20);
     }
     slabMonolithGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
   }
