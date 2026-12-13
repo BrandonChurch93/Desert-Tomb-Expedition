@@ -168,16 +168,19 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
       const a = Math.sin(u * Math.PI * 6.0 + Math.cos(v * Math.PI * 4.0) * 1.15);
       const b = Math.cos(v * Math.PI * 6.0 - Math.sin(u * Math.PI * 4.0) * 1.05);
       const c = Math.sin((u + v) * Math.PI * 10.0) * 0.5 + 0.5;
-      const crack = Math.pow(Math.max(0, 1.0 - Math.abs(a * b) * 1.85), 2.2);
-      const hotSpot = Math.pow(Math.max(0, crack * (0.65 + 0.35 * c)), 1.35);
-      // Radial heat boost toward center of the coal bed
+      const d = Math.cos((u - v) * Math.PI * 14.0 + 0.8) * 0.5 + 0.5;
+      const crack = Math.pow(Math.max(0, 1.0 - Math.abs(a * b) * 2.15), 2.5);
+      const fineVein = Math.pow(Math.max(0, 1.0 - Math.abs(a + b) * 1.45), 3.0) * 0.42;
+      const hotSpot = Math.pow(Math.max(0, (crack + fineVein) * (0.62 + 0.38 * c)), 1.25);
+      // Radial heat boost toward center of the coal bed with deep charred crust at outer rim
       const rad = Math.hypot((u - 0.5) * 2, (v - 0.5) * 2);
-      const centerHeat = Math.max(0.28, 1.0 - rad * 0.58);
-      const glow = Math.min(1, (0.02 + 0.94 * hotSpot) * centerHeat);
+      const centerHeat = Math.max(0.22, 1.0 - rad * 0.62);
+      const glow = Math.min(1, (0.015 + 0.985 * hotSpot) * centerHeat);
+      const hotCore = Math.pow(glow, 2.4) * (0.65 + 0.35 * d);
       const idx = (y * emN + x) * 4;
-      emData[idx] = Math.round(255 * Math.min(1, glow * 1.12));
-      emData[idx + 1] = Math.round(255 * Math.pow(glow, 1.85) * 0.54);
-      emData[idx + 2] = Math.round(255 * Math.pow(glow, 3.0) * 0.14);
+      emData[idx] = Math.round(255 * Math.min(1, glow * 1.18 + hotCore * 0.25));
+      emData[idx + 1] = Math.round(255 * Math.min(1, Math.pow(glow, 1.75) * 0.58 + hotCore * 0.42));
+      emData[idx + 2] = Math.round(255 * Math.min(1, Math.pow(glow, 2.8) * 0.16 + hotCore * 0.28));
       emData[idx + 3] = 255;
     }
   }
@@ -189,11 +192,11 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'ramp_ember_bed',
-    color: 0x120c08,
-    emissive: new THREE.Color(0xff5a12),
+    color: 0x0e0906,
+    emissive: new THREE.Color(0xff5e14),
     emissiveMap: emberEmissiveMap,
-    emissiveIntensity: 1.38,
-    roughness: 0.95,
+    emissiveIntensity: 1.56,
+    roughness: 0.96,
     metalness: 0.04,
   });
 
