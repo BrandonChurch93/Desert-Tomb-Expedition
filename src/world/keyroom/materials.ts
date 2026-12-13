@@ -203,9 +203,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const cobweb = threadCobwebMaterial(
     new THREE.MeshLambertMaterial({
       name: 'keyroom_cobweb',
-      color: 0x9e8f77,
+      color: 0xa89578,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.11,
       side: THREE.DoubleSide,
       depthWrite: false,
     }),

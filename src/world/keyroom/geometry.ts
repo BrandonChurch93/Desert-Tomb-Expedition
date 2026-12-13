@@ -1804,14 +1804,14 @@ export function buildKeyroomGeometry(
       geometry: new THREE.PlaneGeometry(0.62, 0.54),
       matrix: makeTransform(1.16, -3.22, -66.62, -0.18, -Math.PI * 0.28, 0),
     },
-    // Gear-recess upper-left & lower-right delicate spiderwebs (S07)
+    // Gear-recess upper-left & lower-right delicate corner-tucked spiderwebs (S07)
     {
-      geometry: new THREE.PlaneGeometry(0.42, 0.38),
-      matrix: makeTransform(-2.54, -1.56, -68.62, 0.08, Math.PI * 0.5, 0.22),
+      geometry: new THREE.PlaneGeometry(0.40, 0.34),
+      matrix: makeTransform(-2.54, -1.40, -68.42, 0.18, Math.PI * 0.44, 0.34),
     },
     {
-      geometry: new THREE.PlaneGeometry(0.38, 0.34),
-      matrix: makeTransform(-2.54, -2.54, -69.34, -0.06, Math.PI * 0.5, -0.18),
+      geometry: new THREE.PlaneGeometry(0.36, 0.30),
+      matrix: makeTransform(-2.54, -2.56, -69.42, -0.10, Math.PI * 0.46, -0.24),
     },
     // Far lower-right wall corner cobweb near exit
     {
