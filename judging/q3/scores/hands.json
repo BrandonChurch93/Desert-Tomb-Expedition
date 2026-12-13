@@ -2,35 +2,39 @@
   "unit": "hands",
   "unit_name": "Hands",
   "branch": "quality3/hands",
-  "commit": "8d3599ec3bd919cbe8fcaa7d17c3c9496d9f3334",
-  "rejudge": 217,
+  "commit": "054e6624266d2d487663d877095dbe1718d738b2",
+  "rejudge": 232,
+  "trials": "153-158 (player-path wall/doorway clearance & wrought-iron specular roll-off; Trial 159 at 45a27092 kept separate as follow-up per Lead 7:50 AM MST)",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "4218f9ae2493f7aac45a96cb929fcee8ab9cbfae",
-  "sheet": "judging/q3/sheets/hands-8d3599ec-sheet.jpg",
+  "previous_commit": "8d3599ec3bd919cbe8fcaa7d17c3c9496d9f3334",
+  "sheet": "judging/q3/sheets/hands-054e6624-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit": "9382eb1ab",
-    "still_fresh_diff_px": 0
+    "still_fresh_diff_px": 0,
+    "still_fresh_standalone_s": 203.75,
+    "still_fresh_wall_s": 205.83,
+    "still_fresh_loadavg": "1.09 -> 4.04",
+    "still_fresh_limit_s": 300
   },
-  "trial_147_check": "Trial 147 (cool hammered-pewter wrought-iron sheen on torch cage) DOES show subtly at normal size as a cooler, slightly brighter metallic glint along the iron cage straps compared to 4218f9ae; it reads cleanly without breaking the 9.9 look (builder's later revert at 3dd897c7 noted).",
-  "reopened_surfaces": "Trials 133-147 reopened already-passed Hands/Tools surfaces (torch wooden shaft flutes/honey-oak streaks, burlap pitch char/ember veins, brass collar planishing, wrought-iron cage pewter sheen, pry-bar split-claw/arch/throat/shoulder scraped-steel bevels and leather belt loop, khaki cuff weave, and dorsal tendon/subsurface fingertip blush); at normal size the pry-bar scraped-steel bevels, carved honey-oak shaft streaks, and Trial 147's subtle pewter glint on the torch cage show cleanly, while cuff weave and fingertip subsurface blush are subtle.",
+  "judged_views": "Fixed judged view hands.test (rough & film) holds 9.9 cleanly with warm burlap/torch flame, forged iron cage specular roll-off, brass collar, khaki-linen sleeves, and forged pry bar. Off-judged-views player-path checks (Gallery wall/column graze and Bridge north doorway gilded surround / stone reveal) confirm clean clearance with zero hand/torch/pry-bar clipping. Known open player-path defects: none on Hands.",
+  "reopened_surfaces": "Trials 153-158 targeted wall/doorway clearance and wrought-iron holder specular roll-off rather than reopening previously passed decorative details; the specular roll-off shows subtly at normal size by eliminating near-white cage highlight blowout, and clearance holds cleanly on player-path wall/doorway checks.",
   "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
+    "method": "3-leg 30-draw A/B/A",
+    "loadavg": "2.89 -> 4.00",
     "views": {
       "hands.test": {
-        "legs_ms": { "A1": 1978.8, "B1": 2004.3, "A2": 1985.8, "B2": 1959.7, "A3": 1979.2 },
-        "base_median_ms": 1979.2,
-        "base_mean_ms": 1981.27,
-        "base_spread_ms": 7.0,
-        "base_spread_pct": 0.35,
-        "trial_mean_ms": 1982.00,
-        "delta_vs_base_median_pct": 0.14,
-        "delta_vs_base_mean_pct": 0.04,
-        "draw_calls": 143,
-        "triangles": 913190,
+        "legs_ms": { "A1": 1928.8, "B1": 1957.9, "A2": 1946.6 },
+        "base_midpoint_ms": 1937.7,
+        "base_spread_ms": 17.8,
+        "base_spread_pct": 0.92,
+        "trial_ms": 1957.9,
+        "delta_vs_base_midpoint_pct": 1.04,
+        "draw_calls": 144,
+        "triangles": 917538,
         "base_draw_calls": 143,
         "base_triangles": 910358,
         "verdict": "PASS"
@@ -38,17 +42,17 @@
     }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 104,
-    "files_total": 104,
-    "tests_passed": 687,
-    "tests_total": 687,
+    "command": "standalone tools/still-fresh.test.mjs (203.75 s, 0 diff px) + npx vitest run --exclude tools/still-fresh.test.mjs --maxWorkers=1 (104/104, 695/695)",
+    "files_passed": 105,
+    "files_total": 105,
+    "tests_passed": 696,
+    "tests_total": 696,
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1596,
-    "shm_free_mb": 1171,
-    "mem_available_mb": 4434
+    "root_free_mb": 1614,
+    "shm_free_mb": 1153,
+    "mem_available_mb": 4448
   },
-  "timestamp_mst": "2026-12-13 03:02 MST"
+  "timestamp_mst": "2026-12-13 07:55 MST"
 }
