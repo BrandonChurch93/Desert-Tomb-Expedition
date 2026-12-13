@@ -783,11 +783,20 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   }
                 }
                 if ( vBurialWorldPos.y < -3.44 && _sp.y > -107.56 && _sp.y < -105.25 && abs( _sp.x ) < 0.62 ) {
-                  // Foreground processional aisle pavers between the two oil troughs (burial-walker-rough, T154): richer aged sandstone tone, texture-aligned dusty mortar seams & inner-curb soot drift
-                  float _aCurbSoot = clamp( ( abs( _sp.x ) - 0.34 ) * 4.5, 0.0, 1.0 ) * ( 0.58 + 0.42 * _g1 );
+                  // Foreground processional aisle pavers between the two oil troughs (burial-walker-rough, T154/T162): per-flagstone sandstone tone variation, recessed ashlar seams, deep curb-footing & dais-step contact AO, and warm center-path firelight wear
+                  float _aRow = floor( ( _sp.y + 107.56 ) * 1.95 );
+                  float _aRowF = fract( ( _sp.y + 107.56 ) * 1.95 );
+                  float _aColCoord = ( _sp.x + 0.62 ) * 2.15 + mod( _aRow, 2.0 ) * 0.45;
+                  float _aCol = floor( _aColCoord );
+                  float _aColF = fract( _aColCoord );
+                  float _aBlkTone = 0.78 + 0.36 * fract( _aRow * 0.75487766 + _aCol * 0.56984029 );
+                  float _aMortar = 1.0 - 0.52 * max( clamp( 1.0 - min( _aRowF, 1.0 - _aRowF ) * 22.0, 0.0, 1.0 ), clamp( 1.0 - min( _aColF, 1.0 - _aColF ) * 22.0, 0.0, 1.0 ) );
+                  float _aCurbAo = clamp( ( abs( _sp.x ) - 0.34 ) * 4.8, 0.0, 1.0 );
+                  float _aCurbSoot = _aCurbAo * ( 0.62 + 0.38 * _g1 );
+                  float _aStepAo = clamp( ( -107.28 - _sp.y ) * 3.8, 0.0, 1.0 );
                   float _aWear = ( 1.0 - clamp( abs( _sp.x ) * 2.2, 0.0, 1.0 ) ) * ( 0.55 + 0.45 * _g2 );
                   float _aSeam = clamp( ( _luma - 0.140 ) * 8.0, 0.0, 1.0 );
-                  _weathered *= ( 0.76 + 0.10 * _aWear ) * ( 1.0 - 0.34 * _aCurbSoot );
+                  _weathered *= ( 0.74 + 0.14 * _aWear ) * _aBlkTone * _aMortar * ( 1.0 - 0.48 * _aCurbSoot ) * ( 1.0 - 0.38 * _aStepAo );
                   _weathered = mix( _weathered, vec3( 0.25, 0.21, 0.16 ) * ( 0.84 + 0.28 * _g2 ), _aSeam * 0.42 * ( 1.0 - 0.45 * _aCurbSoot ) );
                 }
                 if ( _sp.y > -105.85 ) {
