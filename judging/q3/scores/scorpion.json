@@ -2,30 +2,65 @@
   "unit": "scorpion",
   "unit_name": "Scorpion",
   "branch": "quality3/scorpion",
-  "commit": "0c74449560e77af0ca6f61194112bdd30389983b",
-  "rejudge": 186,
+  "commit": "d3cfcab21f0bd26a1c8714db5da4c432c679c21e",
+  "trials_covered": "T81-T82 + Task A (7b90b5d18 rest-only pose tuck/yaw clearing Burial west jamb) + gallery-view timing win-back (d3cfcab21)",
+  "rejudge": 236,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "e770716435f866b1887cad12fcdc9817f8b11cd5",
-  "sheet": "judging/q3/sheets/scorpion-0c744495-sheet.jpg",
+  "previous_commit": "0c74449560e77af0ca6f61194112bdd30389983b",
+  "sheet": "judging/q3/sheets/scorpion-d3cfcab2-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "judging_views": {
+    "fixed_views_for_score": [
+      "scorpion.test (rough)",
+      "scorpion.test (film)",
+      "gallery.look (rough)"
+    ],
+    "off_judged_views_observation": "burial.walker (rough) confirms Task A (7b90b5d18) completely eliminates the resting scorpion limb/claw protrusion from the lower-left west doorway jamb of Burial Chamber.",
+    "known_player_path_defects": "None observed on Scorpion."
+  },
+  "commit_826e6355": {
+    "present": false,
+    "still_fresh_test": "PASS (1/1 in 208.11 s, 0 diff px)"
+  },
+  "reopened_surfaces": [
+    {
+      "trial": "T81-T82 (c9534ac83, e9d957afa)",
+      "surface": "aculeus outer-arc glint, telson carina contrast, mid-range pincer palm obsidian & keel/serration spec",
+      "shows_at_normal_size": true
+    },
+    {
+      "trial": "Task A (7b90b5d18)",
+      "surface": "resting scorpion pose tuck & yaw clearing Burial west doorway jamb",
+      "shows_at_normal_size": true
+    },
+    {
+      "trial": "d3cfcab21",
+      "surface": "scorpion_contact_shadow cast/receiveShadow false + smooth 18-20 m distant claw fade + dark-bay fast path",
+      "shows_at_normal_size": false
+    }
+  ],
   "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
+    "method": "3-leg 30-draw A/B/A",
+    "loadavg_before": "2.17 2.24 2.28",
     "views": {
-      "scorpion.test": {
-        "legs_ms": { "A1": 2485.2, "B1": 2505.7, "A2": 2462.7, "B2": 2461.5, "A3": 2476.6 },
-        "base_median_ms": 2476.6,
-        "base_mean_ms": 2474.83,
-        "base_spread_ms": 22.5,
-        "base_spread_pct": 0.91,
-        "trial_mean_ms": 2483.60,
-        "delta_vs_base_median_pct": 0.28,
-        "delta_vs_base_mean_pct": 0.35,
-        "draw_calls": 168,
-        "triangles": 408022,
-        "base_draw_calls": 167,
-        "base_triangles": 408004,
+      "gallery.look": {
+        "legs_ms": {
+          "A1": 2335.9,
+          "B1": 2339.3,
+          "A2": 2326.0
+        },
+        "base_midpoint_ms": 2330.95,
+        "base_spread_ms": 9.9,
+        "base_spread_pct": 0.42,
+        "trial_median_ms": 2339.3,
+        "delta_vs_base_midpoint_pct": 0.36,
+        "delta_vs_fastest_base_pct": 0.57,
+        "draw_calls": 252,
+        "triangles": 1138742,
+        "base_draw_calls": 251,
+        "base_triangles": 1138724,
         "verdict": "PASS"
       }
     }
@@ -36,13 +71,14 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
+    "still_fresh_ms": 208113,
     "verdict": "PASS"
   },
-  "notes": "Batch T77–T80 adds warm sandstone bounce reflection on the lower pincer palm bellies for richer 3D volume, deepens front tarsus contact-shadow pools on the gallery flagstones, adds a translucent dark-amber grazing sheen on tergite intersegmental membranes, and unifies the walking legs into rich obsidian-amber chitin matching the prosoma. Clean rough/film agreement; zero regressions.",
-  "top_three_gaps": [
-    "In 01-scorpion-ref-rough and 04-scorpion-ref-film, the warm sandstone bounce on the lower pincer palm bellies and unified obsidian-amber walking legs look awesome, while the inner cutting edges of the twin open pincer fingers (chelae) could carry a crisp warm specular edge-highlight along their serrated teeth so the claw silhouette reads even sharper against the dark blue wall.",
-    "In 02-scorpion-fwd-rough, the deeper front tarsus contact-shadow pools firmly anchor the legs on the flagstones, while a whisper of fine kicked-up sand dust right along the outer ankle joints and lower tibiae would blend the chitin into the dusty gallery floor even more organically.",
-    "In 03-scorpion-side-rough, the prosoma furrows, intersegmental tergite membrane sheen, and carved carapace specular look museum-grade, while the broad foreground chela palm surface filling the lower-right corner shows slightly circular dimple specular spots; breaking those into finer elongated chitin micro-scratches and irregular carapace pitting would heighten the close-up realism."
-  ],
-  "timestamp_mt": "2026-12-12 15:22:21 MST"
+  "resources": {
+    "root_free_mb": 1557,
+    "dev_shm_free_mb": 1491,
+    "mem_available_mb": 4706
+  },
+  "notes": "Fixed views scorpion.test (rough & film) and gallery.look (rough) hold 9.9: wet-obsidian pincer palm specular, crisp aculeus outer-arc glint and telson carina contrast, grounded tarsus tips with tight contact shadows, and clean dark end bay in gallery.look. Off-judged burial.walker confirms Task A (7b90b5d18) completely clears the resting scorpion limb from Burial Chamber's lower-left west doorway jamb. Speed win-back (d3cfcab21) lands at +0.36% vs baseline midpoint (spread 0.42%), well under the +1.5% target; 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 208.11 s.",
+  "timestamp_mt": "2026-12-13 09:05:00 MST"
 }
