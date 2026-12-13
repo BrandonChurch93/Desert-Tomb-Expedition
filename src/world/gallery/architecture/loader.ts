@@ -351,7 +351,7 @@ float sandEdgeFbm(vec2 p) {
 function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r7`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r8`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -359,20 +359,20 @@ function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
         '#include <common>',
         `#include <common>
 varying vec3 vArchPos;
-flat varying vec3 vArchNormal;`,
+flat varying float vArchFace;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vArchPos = position;
-vArchNormal = normal;`,
+vArchFace = normal.z > 0.5 ? 0.0 : (abs(normal.x) > 0.5 ? 1.0 : (normal.y < -0.5 ? 2.0 : -1.0));`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vArchPos;
-flat varying vec3 vArchNormal;
+flat varying float vArchFace;
 float archBand(float a, float b, float x) {
   return clamp((x - (a - 0.004)) * 125.0, 0.0, 1.0) - clamp((x - (b - 0.004)) * 125.0, 0.0, 1.0);
 }
@@ -414,7 +414,7 @@ float archStone = 0.0;
   if (ax < 1.0 && ap.y < 4.25) {
     float archTone = 1.0;
     float archGlyph = 0.0;
-    if (vArchNormal.z > 0.5) {
+    if (vArchFace < 0.5 && vArchFace > -0.5) {
       if (ap.z > 0.04) {
         // the hood's face: its lowest 0.165 m (the tile's stripes) is the lintel; over it the painted panel
         float e = ap.y - 2.005;
@@ -422,10 +422,10 @@ float archStone = 0.0;
           archStone = 1.0;
           vec2 sec = archSection(e, 0.165);
           archSlope.y = sec.x;
-          archTone = sec.y - 0.12 * (1.0 - smoothstep(0.0, 0.044, e));
+          archTone = sec.y - 0.12 * (1.0 - clamp(e * 22.73, 0.0, 1.0));
         } else {
           // the plaster panel lies behind the stone: a line of shade where it meets the lintel
-          archTone = mix(0.50, 1.0, smoothstep(0.0, 0.030, e - 0.165));
+          archTone = mix(0.50, 1.0, clamp((e - 0.165) * 33.33, 0.0, 1.0));
         }
       } else if (ap.z > -0.03) {
         // the jambs' fronts
@@ -433,24 +433,24 @@ float archStone = 0.0;
         vec2 sec = archSection(ax - 0.5, 0.4);
         archSlope.x = sign(ap.x) * sec.x;
         archTone = sec.y;
-        archTone *= mix(0.55, 1.0, smoothstep(0.0, 0.085, 2.005 - ap.y));   // under the hood, which stands 7.5 cm out
+        archTone *= mix(0.55, 1.0, clamp((2.005 - ap.y) * 11.76, 0.0, 1.0));   // under the hood, which stands 7.5 cm out
         archTone *= 1.0 - 0.45 * archBand(1.094, 1.106, ap.y);                // a bed joint: two blocks to a jamb
         archTone *= ap.y > 1.1 ? 0.93 : 1.0;                                  // the upper block a shade darker
         archGlyph = archBand(0.140, 0.300, ax - 0.5);                        // the cartouche column, cut into the fascia
       } else {
         // the mural beside and over the pier: a line of shade where plaster meets stone
         float g = max(ax - 0.9, ap.y - 4.15);
-        archTone = mix(0.55, 1.0, smoothstep(0.0, 0.055, g));
+        archTone = mix(0.55, 1.0, clamp(g * 18.18, 0.0, 1.0));
       }
-    } else if (abs(vArchNormal.x) > 0.5 && (ax < 0.7 || ap.y < 2.17)) {
+    } else if (vArchFace > 0.5 && vArchFace < 1.5 && (ax < 0.7 || ap.y < 2.17)) {
       // the reveals in the opening darken toward the key room; the jambs' and lintel's thin outer sides are plain
       // stone, the painted hood's sides above them stay plaster
       archStone = 1.0;
-      archTone = ax < 0.7 ? mix(0.42, 1.0, smoothstep(-0.32, -0.01, ap.z)) * (1.0 - 0.45 * archBand(1.094, 1.106, ap.y)) : 0.82;
-    } else if (vArchNormal.y < -0.5) {
+      archTone = ax < 0.7 ? mix(0.42, 1.0, clamp((ap.z + 0.32) * 3.226, 0.0, 1.0)) * (1.0 - 0.45 * archBand(1.094, 1.106, ap.y)) : 0.82;
+    } else if (vArchFace > 1.5) {
       // the head of the opening and the hood's soffit
       archStone = 1.0;
-      archTone = mix(0.36, 0.78, smoothstep(-0.32, 0.0, ap.z));
+      archTone = mix(0.36, 0.78, clamp((ap.z + 0.32) * 3.125, 0.0, 1.0));
     }
     if (archStone > 0.5) {
       // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light;
@@ -461,7 +461,7 @@ float archStone = 0.0;
       vec3 stone = vec3(0.094, 0.069, 0.041) * grain;
       if (archGlyph > 0.0) {
         // the jamb's column of signs is cut into the stone: darker in the cut, a trace of gilding left in it
-        float cut = smoothstep(0.0, 0.2, diffuseColor.r - diffuseColor.b) * archGlyph;
+        float cut = clamp((diffuseColor.r - diffuseColor.b) * 5.0, 0.0, 1.0) * archGlyph;
         archTone *= 1.0 - 0.52 * cut;
         stone = mix(stone, diffuseColor.rgb * 0.5, 0.10 * cut);
       }
