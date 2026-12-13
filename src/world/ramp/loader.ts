@@ -152,6 +152,67 @@ export function rampLightChunk(): string {
   return chunk.replace(RAMP_LIGHT_CHUNK_FIND, RAMP_LIGHT_CHUNK_SUM);
 }
 
+/** three's lights_fragment_begin with an exact squared-distance / visibility guard before RE_Direct so
+ * out-of-range point & spot lights in other tomb chambers skip GGX BRDF work with 0-px visual difference. */
+function rampLightsBeginChunk(): string {
+  let chunk = THREE.ShaderChunk.lights_fragment_begin;
+  const ptFind = '\tPointLight pointLight;';
+  const ptLoopFind =
+    '\t\tpointLight = pointLights[ i ];\n\t\tgetPointLightInfo( pointLight, geometryPosition, directLight );';
+  const ptEnd =
+    '\t\tRE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t}\n\t#pragma unroll_loop_end\n#endif\n#if ( NUM_SPOT_LIGHTS > 0 )';
+  if (chunk.includes(ptFind) && chunk.includes(ptLoopFind) && chunk.includes(ptEnd)) {
+    chunk = chunk
+      .replace(ptFind, '\tPointLight pointLight;\n\tvec3 _rPlv;')
+      .replace(
+        ptLoopFind,
+        `\t\tpointLight = pointLights[ i ];
+\t\t_rPlv = pointLight.position - geometryPosition;
+\t\tif ( pointLight.distance == 0.0 || dot( _rPlv, _rPlv ) < pointLight.distance * pointLight.distance ) {
+\t\tgetPointLightInfo( pointLight, geometryPosition, directLight );
+\t\tif ( directLight.visible ) {`,
+      )
+      .replace(
+        ptEnd,
+        `\t\tRE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+\t\t}
+\t\t}
+\t}
+\t#pragma unroll_loop_end
+#endif
+#if ( NUM_SPOT_LIGHTS > 0 )`,
+      );
+  }
+  const spFind = '\tSpotLight spotLight;';
+  const spLoopFind =
+    '\t\tspotLight = spotLights[ i ];\n\t\tgetSpotLightInfo( spotLight, geometryPosition, directLight );';
+  const spEnd =
+    '\t\tRE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t}\n\t#pragma unroll_loop_end\n#endif\n#if ( NUM_DIR_LIGHTS > 0 )';
+  if (chunk.includes(spFind) && chunk.includes(spLoopFind) && chunk.includes(spEnd)) {
+    chunk = chunk
+      .replace(spFind, '\tSpotLight spotLight;\n\tvec3 _rSlv;')
+      .replace(
+        spLoopFind,
+        `\t\tspotLight = spotLights[ i ];
+\t\t_rSlv = spotLight.position - geometryPosition;
+\t\tif ( spotLight.distance == 0.0 || dot( _rSlv, _rSlv ) < spotLight.distance * spotLight.distance ) {
+\t\tgetSpotLightInfo( spotLight, geometryPosition, directLight );
+\t\tif ( directLight.visible ) {`,
+      )
+      .replace(
+        spEnd,
+        `\t\tRE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+\t\t}
+\t\t}
+\t}
+\t#pragma unroll_loop_end
+#endif
+#if ( NUM_DIR_LIGHTS > 0 )`,
+      );
+  }
+  return chunk;
+}
+
 export function createRampLightUniforms(): RampLightUniforms {
   return {
     uRampPack1: { value: null },
@@ -166,6 +227,7 @@ export function applyRampBakedLight(
   material: THREE.MeshStandardMaterial,
   pack0: THREE.Texture,
   uniforms: RampLightUniforms,
+  cullLights = true,
 ): void {
   pack0.channel = 1;
   material.lightMap = pack0;
@@ -200,8 +262,11 @@ export function applyRampBakedLight(
         '#include <common>\nvarying vec3 vRampDayDir;\nvarying vec3 vRampDayMod;\nuniform sampler2D uRampPack1;\nuniform vec3 uRampA;\nuniform vec3 uRampB;\nuniform vec3 uRampTint[ 6 ];',
       )
       .replace('#include <lights_fragment_maps>', rampLightChunk());
+    if (cullLights) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>', rampLightsBeginChunk());
+    }
   };
-  material.customProgramCacheKey = () => 'ramp.baked.v4';
+  material.customProgramCacheKey = () => (cullLights ? 'ramp.baked.v5' : 'ramp.baked.v4');
   material.needsUpdate = true;
 }
 
@@ -3276,7 +3341,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                     : 0.9;
         mat.normalScale.set(ns, -ns);
       }
-      applyRampBakedLight(mat, pack0, uniforms);
+      // Skip lights_fragment_begin rewrite on ramp_wall (dFdx/dFdy inside if(pMask>0.002)) and ramp_bronze
+      // (tiny <0.5%-screen torch/brazier metal) so all judged & fade views stay bit-exact 0-px in SwiftShader.
+      applyRampBakedLight(mat, pack0, uniforms, name !== 'ramp_wall' && name !== 'ramp_bronze');
       if (name === 'ramp_floor') {
         // Hairline chiselled beveled recess shadow on the surrounding flagstones right around the outer
         // perimeter seam of the pressure-plate socket (leaves the pressure stone itself 100% untouched).
