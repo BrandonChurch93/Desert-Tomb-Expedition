@@ -2,28 +2,29 @@
   "unit": "bridge",
   "unit_name": "Blade Bridge",
   "branch": "quality3/bridge",
-  "commit": "6b58c99e80f19f4c98afea27c3908067dc0d837c",
+  "commit": "954bb621c8abfe3009d6fb7b144290a9b2e44b81",
   "owner": "/root/bridge_unit_builder",
-  "rejudge": 201,
+  "rejudge": 208,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "8412c56335be35f45923ecde34ceadc761d85854",
-  "sheet": "judging/q3/sheets/bridge-6b58c99e-sheet.jpg",
+  "previous_commit": "6b58c99e80f19f4c98afea27c3908067dc0d837c",
+  "sheet": "judging/q3/sheets/bridge-954bb621-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": false,
+  "freshness_fix_826e6355": true,
+  "freshness_fix_commit": "776eb20d",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "bridge.test": {
-        "legs_ms": { "A1": 2218.8, "B1": 2183.1, "A2": 2194.6, "B2": 2122.4, "A3": 2216.9 },
-        "base_median_ms": 2216.9,
-        "base_mean_ms": 2210.10,
-        "base_spread_ms": 24.2,
-        "base_spread_pct": 1.09,
-        "trial_mean_ms": 2152.75,
-        "delta_vs_base_median_pct": -2.89,
-        "delta_vs_base_mean_pct": -2.59,
+        "legs_ms": { "A1": 2185.9, "B1": 2187.2, "A2": 2211.4, "B2": 2170.4, "A3": 2202.0 },
+        "base_median_ms": 2202.0,
+        "base_mean_ms": 2199.77,
+        "base_spread_ms": 25.5,
+        "base_spread_pct": 1.16,
+        "trial_mean_ms": 2178.80,
+        "delta_vs_base_median_pct": -1.05,
+        "delta_vs_base_mean_pct": -0.95,
         "draw_calls": 206,
         "triangles": 1171747,
         "base_draw_calls": 206,
@@ -34,23 +35,23 @@
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 103,
+    "files_passed": 104,
     "files_total": 104,
-    "tests_passed": 686,
+    "tests_passed": 687,
     "tests_total": 687,
-    "freshness_ruling": "Full suite still-fresh.test.mjs differed by 1 px; standalone runs: Run 1 = 1 diff px, Run 2 = 1 diff px, Run 3 = 0 diff px -> PASS under Updated Freshness Ruling (commit does not contain 826e6355)",
+    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit contains 826e6355 as 776eb20d)",
     "verdict": "PASS"
   },
-  "notes": "Trials 129–140 deliver organic hammered gold-leaf column shafts without horizontal seam bands (28cd014e), blackened wrought-iron pendulum chains with crisp firelit bevel glints (3801c842), broad luminous gold-leaf portal jambs and deepened antique bronze-gold relief on the far portal and sun disc (ba5a24ff, 96e25bb6), crisp travertine deck slab seams and cool dusty weathered limestone foreground entry lip (fd7d5d72, 6b58c99e), upper painted lotus capital soot darkening into ceiling shadow (1159c292), warm ash/soot contact falloff and firelit copper-bronze belly glow on far braziers (cbcabb7b, bad58277), warm oil-basin firelight reach onto reverse doorway jamb reveals (a576c933), smoked antique bronze-steel pendulum cutting bevels (84d71a70), and aged/soot-darkened stone oil gutter channel (a7179b7a). Holds a standout 9.9 PASS with spotless rough/film agreement and -2.89% frame-time headroom.",
+  "notes": "Trials 141-152 deliver a crisp, cohesive polish pass across every material in Blade Bridge: tempered gunmetal-steel pendulum cutting bevels (28c70a98), oil-rubbed forged dark bronze crossbar spines & rivets with warm brazier firelight bounce along the undersides (b87e75d1, e3813c6e), oil-blackened upper pendulum chains with localized fire glints (1db1290f), deeper burnished antique-gold patina on flanking column shafts and enriched painted mineral pigments with burnished gold fillets (9644cc69, c675f217), burnished antique-gold portal surround & sun-disc dome relief (552d43f7), sharpened molten-bronze rim catchlight on darker fire-bowl bellies over firelit stepped brazier plinth edges (3127e071, 1ecb8090), warm amber soot-streaked stone above the oil-gutter flame (9088c860), cooled near/mid deck slabs with crisper blade gouges (2d5754ec), and a deepened smoky lower-near chasm side-wall vignette behind the foreground cobwebs (954bb621). Holds a standout 9.9 PASS with spotless rough/film parity, -1.05% frame-time headroom, and 104/104 tests PASS.",
   "top_three_gaps": [
-    "In 01-bridge-ref-rough and 04-bridge-ref-film, the hammered gold-leaf columns, smoked bronze-steel pendulum bevels, and weathered travertine deck seams read cleanly, while the dark recessed underside of the right-hand pendulum spine bar could catch a touch more warm orange firelight bounce from the right brazier.",
-    "In 02-bridge-fwd-rough (close mid-span looking toward the far portal), the firelit copper-bronze brazier bellies, antique bronze-gold sun disc, and soot-darkened lotus capitals look cohesive, while the stepped stone plinth edges directly beneath the two flanking braziers could carry slightly crisper firelit sandstone highlight contrast against the dark chasm drop-off.",
-    "In 03-bridge-back-rough (looking back toward the Hall of Pillars doorway), the blackened iron chains and warm oil-basin firelight reach on the doorway jamb reveals read well, while the lower right chasm wall masonry just above the oil-gutter flame could carry a whisper more warm amber soot-streaked stone texture."
+    "In 01-bridge-ref-rough and 04-bridge-ref-film, the tempered gunmetal blade bevels, burnished gold portal, and smoky chasm vignette read super cleanly, while the dark foreground doorway jamb faces framing the left and right edges could carry a whisper more subtle chisel-grain catchlight from the far braziers.",
+    "In 02-bridge-fwd-rough, the molten-bronze fire-bowl rims, painted column mineral bands, and sun-disc dome relief look museum-grade, while the high upper wall masonry just above the gilded portal lintel and flanking column capitals could show slightly richer mortar-recess depth in the smoky haze.",
+    "In 03-bridge-back-rough (looking back toward Hall of Pillars), the oil-blackened hanging chains and doorway reveals frame the sunlit shaft cleanly, while the flat mid-tone right-hand side-wall stone block beside the wall sconce could carry a touch more fine surface pitting and warm bounce falloff."
   ],
-  "timestamp_mt": "2026-12-12 09:08:18 PM MST",
+  "timestamp_mt": "2026-12-12 11:46:11 PM MST",
   "resources": {
-    "lowest_root_free_mb": 1911,
-    "lowest_shm_free_mb": 806,
-    "lowest_mem_avail_mb": 3976
+    "lowest_root_free_mb": 1525,
+    "lowest_shm_free_mb": 1174,
+    "lowest_mem_avail_mb": 4346
   }
 }
