@@ -1356,26 +1356,26 @@ float bDeckNoise(vec2 p) {
           float bJointVis = 1.0 - bJointAO * 0.64;
           // Deep blackened-iron subtle body sheen so links read as heavy forged wrought iron rather than pale tan
           float bBodyWrap = max(dot(nW, normalize(vec3(0.0, 0.35, 0.94))) * 0.42 + 0.58, 0.18);
-          totalEmissiveRadiance += vec3(0.014, 0.010, 0.007) * bBodyWrap * bJointVis;
-          totalEmissiveRadiance += vec3(0.92, 0.46, 0.13) * (glint * 0.58 + rim * 0.20) * bJointVis;
+          totalEmissiveRadiance += vec3(0.010, 0.007, 0.005) * bBodyWrap * bJointVis;
+          totalEmissiveRadiance += vec3(1.02, 0.54, 0.16) * (glint * 0.72 + rim * 0.28) * bJointVis;
           if (bNearChain > 0.001 || bFarChain > 0.001) {
-            float bChainLowFire = 0.24 + 0.76 * (1.0 - smoothstep(-0.85, 1.45, vIronWorldPos.y));
-            float bFgChain = max(smoothstep(-60.2, -57.1, vIronWorldPos.z), bFarChain * 0.92) * bChainLowFire;
+            float bChainLowFire = 0.22 + 0.78 * (1.0 - smoothstep(-0.85, 1.45, vIronWorldPos.y));
+            float bFgChain = max(smoothstep(-60.2, -57.1, vIronWorldPos.z), bFarChain * 0.96) * bChainLowFire;
             float bFres = 1.0 - max(dot(nW, viewDir), 0.0);
-            float bOxRim = pow(bFres, 3.2) * max(bNearChain, bFarChain) * (0.24 + 0.76 * bChainOxide) * bChainLowFire;
+            float bOxRim = pow(bFres, 3.0) * max(bNearChain, bFarChain) * (0.24 + 0.76 * bChainOxide) * bChainLowFire;
             // Crisp warm amber-fire edge-bevel catchlight on dark forged links
             vec3 nFirePos = bFarChain > bNearChain
               ? vec3(vIronWorldPos.x >= 0.0 ? 2.10 : -2.10, -2.15, -64.2)
               : vec3(vIronWorldPos.x >= 0.0 ? 2.45 : -2.45, -1.65, -55.7);
             vec3 nFireDir = normalize(nFirePos - vIronWorldPos);
             vec3 nHalfV = normalize(nFireDir + viewDir);
-            float bFgSpec = pow(max(dot(nW, nHalfV), 0.0), 54.0);
-            float bBevelGlint = pow(max(dot(nW, nHalfV), 0.0), 86.0) * smoothstep(0.36, 0.84, bFres);
-            float bFgRim = pow(bFres, 4.0) * (0.26 + 0.74 * max(dot(nW, nFireDir), 0.0));
+            float bFgSpec = pow(max(dot(nW, nHalfV), 0.0), 42.0);
+            float bBevelGlint = pow(max(dot(nW, nHalfV), 0.0), 72.0) * smoothstep(0.32, 0.82, bFres);
+            float bFgRim = pow(bFres, 3.2) * (0.30 + 0.70 * max(dot(nW, nFireDir), 0.0));
             float bLinkFacet = 0.72 + 0.28 * sin(vIronWorldPos.y * 34.0 + vIronWorldPos.x * 18.0);
-            totalEmissiveRadiance += vec3(0.052, 0.026, 0.009) * bOxRim * bJointVis;
-            totalEmissiveRadiance += vec3(0.86, 0.44, 0.13) * bFgChain * bLinkFacet * (bFgSpec * 0.34 + bFgRim * 0.11) * bJointVis;
-            totalEmissiveRadiance += vec3(1.15, 0.65, 0.22) * bFgChain * bLinkFacet * bBevelGlint * 0.36 * bJointVis;
+            totalEmissiveRadiance += vec3(0.068, 0.034, 0.011) * bOxRim * bJointVis;
+            totalEmissiveRadiance += vec3(0.96, 0.50, 0.15) * bFgChain * bLinkFacet * (bFgSpec * 0.48 + bFgRim * 0.22) * bJointVis;
+            totalEmissiveRadiance += vec3(1.28, 0.74, 0.26) * bFgChain * bLinkFacet * bBevelGlint * 0.52 * bJointVis;
           }
         } else if (vIronWorldPos.y < 1.5) {
           // Warm firelight edge-bevel & forged-iron rim catchlight on the pulley wheel rim/spokes/axle, diagonal brace & hanging pull chain
@@ -1400,7 +1400,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v14_upper_blackened_links';
+  forgedIron.customProgramCacheKey = (): string => 'bridge_forged_iron_glint_v15_crisp_link_shoulder_catchlight';
 
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'bridge_ember_bed',
