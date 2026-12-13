@@ -301,7 +301,7 @@ export function applyEscapeHeroAsset(
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v4';
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v5';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -309,7 +309,8 @@ function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
         `#include <common>
 varying float vFbWorldY;
 varying vec3 vFbWorldNormal;
-varying vec3 vFbLocalPos;`,
+varying vec3 vFbLocalPos;
+varying float vFbFloorBounce;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -323,7 +324,10 @@ vec3 fbLocalNorm = objectNormal;
 #endif
 vec4 fbWorldPos = modelMatrix * fbLocalPos;
 vFbWorldY = fbWorldPos.y;
-vFbWorldNormal = normalize(mat3(modelMatrix) * fbLocalNorm);`,
+vec3 fbWn = normalize(mat3(modelMatrix) * fbLocalNorm);
+vFbWorldNormal = fbWn;
+float fbFloorMask = 1.0 - smoothstep(-1.75, -1.20, fbWorldPos.y);
+vFbFloorBounce = fbFloorMask * (1.0 - smoothstep(0.10, 0.68, fbWn.y));`,
       );
     s.fragmentShader = s.fragmentShader
       .replace(
@@ -331,7 +335,8 @@ vFbWorldNormal = normalize(mat3(modelMatrix) * fbLocalNorm);`,
         `#include <common>
 varying float vFbWorldY;
 varying vec3 vFbWorldNormal;
-varying vec3 vFbLocalPos;`,
+varying vec3 vFbLocalPos;
+varying float vFbFloorBounce;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -381,11 +386,14 @@ if (fbBlueFace > 0.01) {
         `#include <emissivemap_fragment>
 float fbMidAir = smoothstep(-1.45, 0.35, vFbWorldY);
 if (fbMidAir > 0.001) {
-  float fbDown = smoothstep(-0.18, -0.78, vFbWorldNormal.y);
+  float fbDown = smoothstep(-0.14, -0.78, vFbWorldNormal.y);
   float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.4);
-  float fbRimCatch = fbMidAir * (fbDown * 0.36 + fbFresnel * (0.28 + 0.72 * fbDown));
-  vec3 fbWarmTorch = vec3(0.115, 0.052, 0.013);
+  float fbRimCatch = fbMidAir * (fbDown * 0.58 + fbFresnel * (0.30 + 0.70 * fbDown));
+  vec3 fbWarmTorch = vec3(0.145, 0.072, 0.020);
   totalEmissiveRadiance += fbWarmTorch * (vec3(0.35) + diffuseColor.rgb * 0.65) * fbRimCatch;
+}
+if (vFbFloorBounce > 0.001) {
+  totalEmissiveRadiance += vec3(0.088, 0.050, 0.017) * (vec3(0.30) + diffuseColor.rgb * 0.70) * vFbFloorBounce;
 }
 if (fbStarMask > 0.01) {
   totalEmissiveRadiance += vec3(0.085, 0.056, 0.013) * fbStarMask;
