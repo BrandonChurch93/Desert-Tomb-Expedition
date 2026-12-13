@@ -970,7 +970,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  rockMat.customProgramCacheKey = () => 'escape-s13a-rock-sandstone-v3';
+  rockMat.customProgramCacheKey = () => 'escape-s13a-rock-sandstone-v4';
   rockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -980,7 +980,9 @@ varying vec3 vRkWp;
 varying float vRkLowMask;
 varying float vRkBaseDust;
 varying float vRkCliffRim;
-varying float vRkBoulderRim;`,
+varying float vRkBoulderRim;
+varying float vRkLeftSep;
+varying float vRkLeftFill;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -1006,6 +1008,14 @@ varying float vRkBoulderRim;`,
   float moonGrazing = smoothstep(-0.10, 0.72, wn.y) * 0.45 + rim * 0.85;
   float heightFade = smoothstep(-0.5, 4.0, wp.y);
   vRkCliffRim = clamp(moonGrazing * heightFade * cliffMask, 0.0, 1.0);
+  // Re-Judge 211 Gap 1: crisp textured moonlit silhouette rim & rock-rib separation on the
+  // shadowed left canyon wall (wp.x < -2.2) where it frames the tomb facade shoulder
+  float leftWall = smoothstep(-1.8, -3.0, wp.x) * cliffMask;
+  float leftEdgeRim = pow(clamp(ndv, 0.0, 1.0), 3.4) * smoothstep(-0.15, 0.68, wn.x) * smoothstep(-0.4, 1.6, wp.y);
+  float shoulderZone = 1.0 - smoothstep(9.5, 13.8, wp.z);
+  vRkLeftSep = clamp(leftWall * leftEdgeRim * (0.30 + 0.85 * shoulderZone), 0.0, 1.0);
+  float leftRibFace = smoothstep(0.10, 0.82, wn.x) * (0.35 + 0.65 * smoothstep(-0.08, 0.64, wn.y)) * smoothstep(-0.4, 1.8, wp.y);
+  vRkLeftFill = clamp(leftWall * leftRibFace * (0.25 + 0.70 * shoulderZone), 0.0, 1.0);
   // Subtle moonlit upper-shoulder catchlight on foreground court boulders so their crests tie into the moonlit rubble
   vRkBoulderRim = clamp(smoothstep(0.26, 0.86, wn.y) * smoothstep(-1.12, -0.58, wp.y) * (0.55 + 0.45 * rim) * lowMask, 0.0, 1.0);
 }`,
@@ -1018,12 +1028,20 @@ varying vec3 vRkWp;
 varying float vRkLowMask;
 varying float vRkBaseDust;
 varying float vRkCliffRim;
-varying float vRkBoulderRim;`,
+varying float vRkBoulderRim;
+varying float vRkLeftSep;
+varying float vRkLeftFill;`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim + vec3(0.045, 0.060, 0.096) * vRkBoulderRim;`,
+float leftStrata = 0.66 + 0.34 * sin(vRkWp.y * 5.2 + sin(vRkWp.z * 2.1) * 1.4) * (0.72 + 0.28 * cos(vRkWp.z * 3.4 - vRkWp.y * 1.8));
+float leftTexMask = smoothstep(0.10, 0.44, dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)));
+vec3 leftSepGlow = (vec3(0.072, 0.098, 0.158) * vRkLeftSep + vec3(0.022, 0.031, 0.052) * vRkLeftFill)
+  * leftStrata * (0.25 + 1.05 * leftTexMask);
+totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim
+  + vec3(0.045, 0.060, 0.096) * vRkBoulderRim
+  + leftSepGlow;`,
       )
       .replace(
         '#include <map_fragment>',
