@@ -966,7 +966,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  rockMat.customProgramCacheKey = () => 'escape-s13a-rock-sandstone-v2';
+  rockMat.customProgramCacheKey = () => 'escape-s13a-rock-sandstone-v3';
   rockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -975,7 +975,8 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
 varying vec3 vRkWp;
 varying float vRkLowMask;
 varying float vRkBaseDust;
-varying float vRkCliffRim;`,
+varying float vRkCliffRim;
+varying float vRkBoulderRim;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -1001,6 +1002,8 @@ varying float vRkCliffRim;`,
   float moonGrazing = smoothstep(-0.10, 0.72, wn.y) * 0.45 + rim * 0.85;
   float heightFade = smoothstep(-0.5, 4.0, wp.y);
   vRkCliffRim = clamp(moonGrazing * heightFade * cliffMask, 0.0, 1.0);
+  // Subtle moonlit upper-shoulder catchlight on foreground court boulders so their crests tie into the moonlit rubble
+  vRkBoulderRim = clamp(smoothstep(0.26, 0.86, wn.y) * smoothstep(-1.12, -0.58, wp.y) * (0.55 + 0.45 * rim) * lowMask, 0.0, 1.0);
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -1010,12 +1013,13 @@ varying float vRkCliffRim;`,
 varying vec3 vRkWp;
 varying float vRkLowMask;
 varying float vRkBaseDust;
-varying float vRkCliffRim;`,
+varying float vRkCliffRim;
+varying float vRkBoulderRim;`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
+totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim + vec3(0.045, 0.060, 0.096) * vRkBoulderRim;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -1026,9 +1030,9 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
     float bedPhase = vRkWp.y * 24.0 + sin(vRkWp.x * 5.2 + vRkWp.z * 4.7) * 1.4;
     float bedding = sin(bedPhase) * 0.5 + sin(bedPhase * 2.3 + 0.8) * 0.3;
     float fracture = abs(sin(vRkWp.x * 9.5 + vRkWp.y * 6.2 - vRkWp.z * 8.1));
-    float crackLine = 1.0 - smoothstep(0.0, 0.14, fracture);
+    float crackLine = 1.0 - smoothstep(0.0, 0.085, fracture);
     float microGrain = sin(vRkWp.x * 38.0 + vRkWp.z * 33.0) * cos(vRkWp.y * 41.0 - vRkWp.x * 27.0);
-    float grainMod = 1.0 + (bedding * 0.14 + microGrain * 0.10 - crackLine * 0.28) * vRkLowMask;
+    float grainMod = 1.0 + (bedding * 0.13 + microGrain * 0.10 - crackLine * 0.19) * vRkLowMask;
     // Slight warm-sandstone mineral undertone under cool moonlight so boulders read as fractured sandstone, not smooth gray-slate
     vec3 sandstoneTint = mix(vec3(1.0), vec3(1.04, 1.00, 0.94), vRkLowMask * 0.55);
     diffuseColor.rgb *= sandstoneTint * clamp(grainMod, 0.62, 1.24);
