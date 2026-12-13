@@ -697,6 +697,46 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                   sPos.needsUpdate = true;
                   sandClone.computeVertexNormals();
 
+                  // Bake court sand-drift contact AO against canyon walls, pylon cheeks, colossi plinths,
+                  // and lower tomb-door corners plus gentle raking-sun dune-crest catchlights (zero shader cost)
+                  const sNorm = sandClone.getAttribute('normal');
+                  const sCols = new Float32Array(sPos.count * 3);
+                  const clampSand = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+                  for (let i = 0; i < sPos.count; i++) {
+                    const vx = sPos.getX(i);
+                    const vz = sPos.getZ(i);
+                    const nx = sNorm ? sNorm.getX(i) : 0;
+                    const ny = sNorm ? sNorm.getY(i) : 1;
+                    const nz = sNorm ? sNorm.getZ(i) : 0;
+                    const absX = Math.abs(vx);
+                    // Canyon-wall & outer pylon-foot contact cove shadow
+                    const wallAO = clampSand((absX - 2.25) / 0.95) * clampSand((6.5 - vz) / 2.4) * 0.24;
+                    const pylonFootAO =
+                      clampSand((absX - 1.85) / 0.55) * clampSand((2.35 - vz) / 1.15) * 0.22;
+                    // Tomb-door threshold & doorway corner sand-pocket shadow
+                    const doorCornerAO =
+                      clampSand((0.95 - vz) / 0.60) * clampSand((0.92 - absX) / 0.40) * 0.24;
+                    // Plinth-perimeter soft grounding crease around both seated colossi
+                    let plinthAO = 0;
+                    for (const side of [-1, 1] as const) {
+                      const cx = side * 1.40;
+                      const dxR = Math.max(0, Math.abs(vx - cx) - 0.56);
+                      const dzR = Math.max(0, Math.max(0.55 - vz, vz - 1.98));
+                      const dPerim = Math.hypot(dxR, dzR);
+                      plinthAO = Math.max(plinthAO, clampSand((0.38 - dPerim) / 0.38) * 0.20);
+                    }
+                    // Subtle raking-sun directional slope catchlight on sunlit court dunes (upper-left sun)
+                    const sunSlope = clampSand((-nx * 0.55 - nz * 0.45 + ny * 0.35) - 0.28);
+                    const courtMask = clampSand((5.2 - vz) / 2.2);
+                    const crestLit = sunSlope * courtMask * 0.075;
+                    const ao = Math.min(0.42, wallAO + pylonFootAO + doorCornerAO + plinthAO);
+                    const shade = (1.0 - ao) * (1.0 + crestLit);
+                    sCols[i * 3] = Math.min(1.10, shade * (1.00 + ao * 0.06));
+                    sCols[i * 3 + 1] = Math.min(1.06, shade * (0.98 - ao * 0.04));
+                    sCols[i * 3 + 2] = Math.min(1.00, shade * (0.94 - ao * 0.12));
+                  }
+                  sandClone.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
+
                   // Add smooth wind-banked sand pillows hugging the chipped front corners of both colossi plinths
                   // (merged into unified hero mesh with isSand = 1 -> zero extra draw calls)
                   for (const side of [-1, 1] as const) {
