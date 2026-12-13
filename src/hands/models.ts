@@ -504,15 +504,16 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       float tipFade = pow(1.0 - smoothstep(mix(0.42, 0.22, uCoreMode), mix(0.99, 0.82, uCoreMode), tornH), mix(1.18, 1.65, uCoreMode));
       float wispBreak = smoothstep(0.30 + 0.36 * vH, 0.84, turbVal + (1.0 - vH) * 0.22);
 
-      // Q3 Trial 36 + 59: crisper translucent ribbon separation with bright incandescent inner spire (DS T1)
-      float flickerSep = mix(0.72, 1.14, smoothstep(0.26, 0.76, nFine));
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.06 + 0.94 * wispBreak, 0.20 + 0.80 * wispBreak, uCoreMode) * flickerSep;
+      // Q3 Trial 36 + 59 + 148: crisper translucent ribbon separation with taller wispy amber-orange licking tips (DS T1)
+      float flickerSep = mix(0.68, 1.18, smoothstep(0.24, 0.78, nFine));
+      float tipStretch = mix(1.0 + 0.14 * smoothstep(0.45, 0.92, vH), 1.0, uCoreMode);
+      float alpha = fresnelSoft * baseFade * tipFade * tipStretch * mix(0.05 + 0.95 * wispBreak, 0.20 + 0.80 * wispBreak, uCoreMode) * flickerSep;
       if (alpha < 0.003) discard;
 
-      // Continuous thermal gradient: incandescent yellow-white heart -> translucent amber-orange flicker -> deep fire-orange wispy tips
-      float thermal = clamp(vH * 1.06 - (turbVal - 0.48) * 0.56 + (1.0 - fresnelSoft) * 0.54 + (0.5 - nFine) * 0.28, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.44, thermal));
-      col = mix(col, uColTip, smoothstep(0.42, 0.88, thermal));
+      // Continuous thermal gradient: incandescent yellow-white heart -> translucent amber-orange flicker -> rich deep ember-orange wispy tips
+      float thermal = clamp(vH * 1.12 - (turbVal - 0.48) * 0.58 + (1.0 - fresnelSoft) * 0.56 + (0.5 - nFine) * 0.30, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.42, thermal));
+      col = mix(col, uColTip, smoothstep(0.38, 0.84, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -523,11 +524,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.98 },
-      uColBase: { value: new THREE.Color('#ffe898') },
-      uColMid: { value: new THREE.Color('#ff7210') },
-      uColTip: { value: new THREE.Color('#c82c02') },
-      uStrength: { value: 2.08 },
+      uHeightScale: { value: 1.05 },
+      uColBase: { value: new THREE.Color('#ffe48e') },
+      uColMid: { value: new THREE.Color('#ff6a0c') },
+      uColTip: { value: new THREE.Color('#d83204') },
+      uStrength: { value: 2.18 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -631,10 +632,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         fade *= fade;
         float a = edge * wisp * fade * 0.21;
         if (a < 0.002) discard;
-        // Q3 Trial 87: warmer charcoal-soot translucent wisps catching firelit amber under-glow at the base (DS T1)
-        float warmUnder = (1.0 - smoothstep(0.02, 0.34, vH)) * (0.5 + 0.5 * w2);
-        vec3 smokeCol = mix(vec3(0.18, 0.16, 0.15), vec3(0.09, 0.085, 0.09), smoothstep(0.14, 0.84, vH));
-        vec3 col = mix(smokeCol, vec3(0.86, 0.42, 0.10), warmUnder * 0.56);
+        // Q3 Trial 87 + 148: warmer charcoal-soot translucent wisps catching firelit amber under-glow at the base (DS T1)
+        float warmUnder = (1.0 - smoothstep(0.02, 0.42, vH)) * (0.45 + 0.55 * w2);
+        vec3 smokeCol = mix(vec3(0.16, 0.145, 0.135), vec3(0.085, 0.08, 0.085), smoothstep(0.16, 0.84, vH));
+        vec3 col = mix(smokeCol, vec3(0.92, 0.44, 0.10), warmUnder * 0.68);
         gl_FragColor = vec4(col, a);
       }
     `,
