@@ -387,5 +387,107 @@ export async function upgradeEscapeUnitInBrowser(
   for (const item of loaded) {
     applyEscapeHeroAsset(targets, item);
   }
+
+  // quality3 trial 137: upgrade escape_fallen_king from the plain stone toppling_column stub to
+  // the real Blender-sculpted King 2 (ram-horned king with jewelled scale robe, P12 / SR3 12 Escape Inside B),
+  // laid face-up across the aisle with crown on screen-left (local -X) and feet on screen-right (local +X).
+  if (targets.fallenKingMesh) {
+    const fallenKing = await loadFallenKingHeroAsset(gltfLoader, texLoader).catch((err) => {
+      console.warn('[escape.heroLoader] failed to load King 2 for escape_fallen_king:', err);
+      return null;
+    });
+    if (fallenKing) {
+      if (options.isDisposed?.()) {
+        fallenKing.dispose();
+      } else {
+        targets.fallenKingMesh.geometry = fallenKing.geometry;
+        targets.fallenKingMesh.material = fallenKing.material;
+        loaded.push(fallenKing);
+      }
+    }
+  }
+
   return loaded;
+}
+
+const FALLEN_KING_SPEC: EscapeHeroAssetSpec = {
+  id: 'toppling_column',
+  glb: 'king2/king2.glb',
+  albedo: 'king2/king2_albedo.png',
+  normal: 'king2/king2_normal.png',
+  orm: 'king2/king2_orm.png',
+};
+
+async function loadFallenKingHeroAsset(
+  gltfLoader: GLTFLoader,
+  texLoader: THREE.TextureLoader,
+): Promise<LoadedEscapeHeroAsset> {
+  const kingsBase = '/assets/gallery/kings';
+  const [gltf, albedo, normal, orm] = await Promise.all([
+    gltfLoader.loadAsync(`${kingsBase}/${FALLEN_KING_SPEC.glb}`),
+    loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.albedo}`, THREE.SRGBColorSpace),
+    loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.normal}`, THREE.NoColorSpace),
+    loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.orm}`, THREE.NoColorSpace),
+  ]);
+
+  let sourceGeom: THREE.BufferGeometry | null = null;
+  gltf.scene.traverse((obj) => {
+    if (!sourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
+      sourceGeom = obj.geometry;
+    }
+  });
+  if (!sourceGeom) {
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+    throw new Error('[escape.heroLoader] no mesh geometry found in king2/king2.glb');
+  }
+
+  const geom = (sourceGeom as THREE.BufferGeometry).clone();
+  geom.computeBoundingBox();
+  const bb = geom.boundingBox!;
+  const cx = 0.5 * (bb.min.x + bb.max.x);
+  const cy = 0.5 * (bb.min.y + bb.max.y);
+  const cz = 0.5 * (bb.min.z + bb.max.z);
+  // Center king_right2 (standing +Y, front facing -X), flip front to +X, then lay +Y->-X and front +X->+Y (face-up)
+  geom.translate(-cx, -cy, -cz);
+  geom.rotateY(Math.PI);
+  geom.rotateZ(Math.PI * 0.5);
+  // Slight roll toward camera so face, lapis beard, ram horns & scale robe read cleanly above the sand flood
+  geom.rotateX(-0.14);
+  geom.translate(0, 0.36, 0);
+  geom.computeBoundingBox();
+  geom.computeBoundingSphere();
+
+  if (geom.attributes.uv && !geom.attributes.uv1) {
+    geom.setAttribute('uv1', geom.attributes.uv);
+  }
+
+  const material = new THREE.MeshStandardMaterial({
+    name: 'escape_fallen_king2_pbr',
+    map: albedo,
+    normalMap: normal,
+    normalScale: new THREE.Vector2(1.0, 1.0),
+    aoMap: orm,
+    aoMapIntensity: 0.9,
+    roughnessMap: orm,
+    roughness: 0.92,
+    metalnessMap: orm,
+    metalness: 0.78,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+
+  return {
+    spec: FALLEN_KING_SPEC,
+    geometry: geom,
+    material,
+    dispose: () => {
+      geom.dispose();
+      material.dispose();
+      albedo.dispose();
+      normal.dispose();
+      orm.dispose();
+    },
+  };
 }
