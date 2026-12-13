@@ -940,11 +940,11 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
         stitchLine * 0.78 +
         foldCrease * 0.64;
 
-      // S01 warm sun-bleached desert linen-khaki expedition duck canvas with organic weave variation & dusty hem patina
+      // S01 sun-bleached natural cream-linen expedition duck canvas with organic weave variation & warm dusty hem patina
       const bleach = foldRidge * 18 - foldCrease * 19 + seamLapHighlight * 14 + panelTint + weaveVar + sunFade * 0.68;
-      out[0] = Math.min(232, Math.max(58, 196 * (1 - stain * 0.44) + bleach + hemDust * 26));
-      out[1] = Math.min(212, Math.max(50, 170 * (1 - stain * 0.49) + bleach * 0.94 + hemDust * 12));
-      out[2] = Math.min(180, Math.max(38, 134 * (1 - stain * 0.58) + bleach * 0.84 - hemDust * 12));
+      out[0] = Math.min(238, Math.max(64, 208 * (1 - stain * 0.42) + bleach + hemDust * 24));
+      out[1] = Math.min(224, Math.max(58, 192 * (1 - stain * 0.46) + bleach * 0.96 + hemDust * 10));
+      out[2] = Math.min(202, Math.max(48, 166 * (1 - stain * 0.52) + bleach * 0.90 - hemDust * 14));
 
       return {
         roughness: Math.min(0.99, 0.89 + hemDust * 0.08 + weave * 0.05 + seamLap * 0.04),
