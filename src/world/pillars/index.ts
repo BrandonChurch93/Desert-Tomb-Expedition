@@ -494,17 +494,23 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         colors[i * 3 + 1] = (1.0 + brassLift * 0.30) * shadowWrap;
         colors[i * 3 + 2] = (1.0 + brassLift * 0.34) * shadowWrap;
         touched = true;
-      } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > 2.35 && y < 4.55) {
-        // Upper painted-band lotus collar transitions on mid-hall & far columns:
-        // subtle warm upward flame-bounce glint catching the necking collar & flared capital underside
+      } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > 2.35 && y <= 4.88) {
+        // Upper painted-band lotus collar & flared lotus capitals (y <= 4.88, cleanly below architrave y > 4.88):
+        // warm upward flame-bounce & skylight catch on the necking collar and flared capital petals,
+        // with stronger lift on the far column capitals (z < -40.5) so they read crisply like S04
         const collarBell = Math.sin(Math.max(0, Math.min(1, (y - 2.35) / 2.20)) * Math.PI);
+        const capBell =
+          Math.max(0, Math.min(1, (y - 3.15) / 0.85)) *
+          Math.max(0, Math.min(1, (4.88 - y) / 0.12));
         const depthBoost = 0.35 + 0.65 * Math.max(0, Math.min(1, (-z - 34.0) / 5.5));
+        const farCap = Math.max(0, Math.min(1, (-z - 40.5) / 7.5));
         const aisleFacing = Math.max(0, Math.min(1, (4.35 - Math.abs(x)) / 1.55));
         const downBounce = norm ? Math.max(0, -norm.getY(i) * 0.65 + 0.35) : 0.65;
         const glint = collarBell * depthBoost * (0.42 + 0.58 * aisleFacing) * (0.55 + 0.45 * downBounce);
-        colors[i * 3] = 1.0 + glint * 0.34;
-        colors[i * 3 + 1] = 1.0 + glint * 0.22;
-        colors[i * 3 + 2] = 1.0 + glint * 0.06;
+        const capLift = capBell * (0.22 + 0.78 * farCap) * (0.42 + 0.58 * aisleFacing) * (0.56 + 0.44 * downBounce);
+        colors[i * 3] = 1.0 + glint * 0.34 + capLift * 1.24;
+        colors[i * 3 + 1] = 1.0 + glint * 0.22 + capLift * 1.02;
+        colors[i * 3 + 2] = 1.0 + glint * 0.06 + capLift * 0.64;
         touched = true;
       } else {
         colors[i * 3] = 1;
