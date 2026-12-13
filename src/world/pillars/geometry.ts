@@ -989,43 +989,43 @@ export function buildPillarsGeometry(
         g = 0.72 * shade;
         b = 0.60 * shade;
       } else if (wz > -28.56 && Math.abs(wx) < 2.30 && wy < -3.38) {
-        // Entry doorway threshold sill (z ∈ [-28.52, -28.00]): subtle warm amber firelight graze
+        // Entry doorway threshold sill (z ∈ [-28.52, -28.00]): weathered limestone sill with subtle warm amber firelight graze
         // across the central stone sill smoothing the transition from hall flagstones to the rising ramp,
-        // tapering into jamb-base shadow at |x| -> 2.23 and ramp shadow at z -> -28.00
-        const grain = 0.92 + 0.16 * hash2(Math.floor((wx + 4.0) * 2.4), Math.floor((wz + 30.0) * 6.0));
-        const centerSpan = 1.0 - smoothstep(1.25, 2.22, Math.abs(wx));
-        const rampFade = 1.0 - smoothstep(-28.26, -28.00, wz) * 0.58;
+        // tapering into deep jamb-base shadow at |x| -> 2.23 and ramp shadow at z -> -28.00
+        const grain = 0.90 + 0.18 * hash2(Math.floor((wx + 4.0) * 2.4), Math.floor((wz + 30.0) * 6.0));
+        const centerSpan = 1.0 - smoothstep(1.18, 2.20, Math.abs(wx));
+        const rampFade = 1.0 - smoothstep(-28.28, -28.00, wz) * 0.68;
         const topLip = smoothstep(-3.50, -3.445, wy);
-        const warmGraze = centerSpan * rampFade * (0.45 + 0.55 * topLip);
-        r = (0.68 + 0.95 * warmGraze) * grain;
-        g = (0.54 + 0.72 * warmGraze) * grain;
-        b = (0.38 + 0.42 * warmGraze) * grain;
+        const warmGraze = centerSpan * rampFade * (0.40 + 0.60 * topLip);
+        r = (0.58 + 0.78 * warmGraze) * grain;
+        g = (0.52 + 0.62 * warmGraze) * grain;
+        b = (0.44 + 0.36 * warmGraze) * grain;
       } else if (wz > -28.45 && Math.abs(wx) > 1.78 && Math.abs(wx) < 2.02 && wy >= -3.52 && wy < 0.25) {
-        // Stepped inner entry door-jamb bevels (z ∈ [-28.39, -28.13]): warm upward oil-trough flame graze
-        // plus subtle warm floor bounce right inside the lower recessed jambs to ease the doorway transition
-        const grain = 0.90 + 0.18 * hash2(Math.floor((wx + 4.0) * 5.0), Math.floor((wy + 4.0) * 3.2));
-        const upwardFade = 1.0 - smoothstep(-3.20, -0.05, wy);
-        const footContact = 0.64 + 0.36 * smoothstep(-3.50, -3.15, wy);
-        const hallSide = 1.0 - smoothstep(-28.39, -28.13, wz) * 0.56;
-        const innerEdge = 1.0 - smoothstep(1.825, 1.935, Math.abs(wx)) * 0.36;
+        // Stepped inner entry door-jamb bevels (z ∈ [-28.39, -28.13]): weathered limestone jambs with restrained upward trough-flame graze
+        // and deeper floor-contact crease so the entry portal frames the dark ramp cleanly on walk.return
+        const grain = 0.88 + 0.20 * hash2(Math.floor((wx + 4.0) * 5.0), Math.floor((wy + 4.0) * 3.2));
+        const upwardFade = 1.0 - smoothstep(-3.20, -0.25, wy);
+        const footContact = 0.50 + 0.50 * smoothstep(-3.50, -3.08, wy);
+        const hallSide = 1.0 - smoothstep(-28.39, -28.13, wz) * 0.64;
+        const innerEdge = 1.0 - smoothstep(1.825, 1.935, Math.abs(wx)) * 0.42;
         const flameGraze = upwardFade * footContact * hallSide * innerEdge;
-        const floorBounce = (1.0 - smoothstep(-3.42, -1.55, wy)) * (0.48 + 0.52 * smoothstep(-28.39, -28.13, wz));
-        r = (0.52 + 2.85 * flameGraze + 1.45 * floorBounce) * grain;
-        g = (0.41 + 1.82 * flameGraze + 0.96 * floorBounce) * grain;
-        b = (0.28 + 0.74 * flameGraze + 0.42 * floorBounce) * grain;
+        const floorBounce = (1.0 - smoothstep(-3.42, -1.75, wy)) * (0.42 + 0.58 * smoothstep(-28.39, -28.13, wz));
+        r = (0.44 + 2.15 * flameGraze + 1.05 * floorBounce) * grain;
+        g = (0.40 + 1.44 * flameGraze + 0.74 * floorBounce) * grain;
+        b = (0.34 + 0.62 * flameGraze + 0.36 * floorBounce) * grain;
       } else if (wx > 4.65 && wz > -40.75 && wz < -38.75 && wy >= -3.55 && wy < -1.05) {
         // Treasury doorway carved surround on right wall (x ~ 4.92, z ~ -39.75):
-        // warm oil-trough firelight grazing lower hall-facing jambs, deep lintel-soffit shadow, and floor-contact AO
-        const grain = 0.88 + 0.20 * hash2(Math.floor((wz + 42.0) * 4.5), Math.floor((wy + 4.0) * 4.5));
-        const footAo = 0.48 + 0.52 * smoothstep(-3.50, -3.12, wy);
-        const underLintelAo = 1.0 - smoothstep(-1.82, -1.48, wy) * (1.0 - smoothstep(-1.46, -1.34, wy)) * 0.46;
-        const lintelTopShade = 1.0 - smoothstep(-1.32, -1.16, wy) * 0.30;
-        const hallFace = 1.0 - smoothstep(4.78, 5.02, wx) * 0.38;
-        const fireWarm = (1.0 - smoothstep(-3.15, -1.55, wy)) * footAo * hallFace;
-        const baseShade = grain * footAo * underLintelAo * lintelTopShade * (0.68 + 0.32 * hallFace);
-        r = (0.86 * baseShade + 0.52 * fireWarm);
-        g = (0.72 * baseShade + 0.30 * fireWarm);
-        b = (0.54 * baseShade + 0.11 * fireWarm);
+        // deep weathered limestone jambs & lintel with crisp lintel-soffit shadow, floor-contact AO, and restrained trough-fire graze
+        const grain = 0.86 + 0.22 * hash2(Math.floor((wz + 42.0) * 4.5), Math.floor((wy + 4.0) * 4.5));
+        const footAo = 0.38 + 0.62 * smoothstep(-3.50, -3.06, wy);
+        const underLintelAo = 1.0 - smoothstep(-1.85, -1.48, wy) * (1.0 - smoothstep(-1.46, -1.34, wy)) * 0.58;
+        const lintelTopShade = 1.0 - smoothstep(-1.32, -1.16, wy) * 0.42;
+        const hallFace = 1.0 - smoothstep(4.78, 5.02, wx) * 0.48;
+        const fireWarm = (1.0 - smoothstep(-3.15, -1.65, wy)) * footAo * hallFace;
+        const baseShade = grain * footAo * underLintelAo * lintelTopShade * (0.52 + 0.48 * hallFace);
+        r = (0.64 * baseShade + 0.38 * fireWarm);
+        g = (0.58 * baseShade + 0.22 * fireWarm);
+        b = (0.48 * baseShade + 0.08 * fireWarm);
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
