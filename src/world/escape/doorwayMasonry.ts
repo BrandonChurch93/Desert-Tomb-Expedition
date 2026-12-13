@@ -136,7 +136,7 @@ export function finishDoorwayMasonry(m: THREE.MeshStandardMaterial): void {
   m.normalScale.set(0.42, 0.42);
   m.roughness = 0.96;
   m.metalness = 0.0;
-  m.customProgramCacheKey = () => 'escape-doorway-masonry-v6';
+  m.customProgramCacheKey = () => 'escape-doorway-masonry-v7';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -206,6 +206,14 @@ float masonryNoise(vec2 p) {
   float courtDrift = smoothstep(0.40, 0.78, mottle * 0.72 + grit * 0.28);
   float dustAmt = topMask * mix(0.72 * (0.72 + 0.28 * grit), 0.16 + 0.46 * courtDrift, isCourt);
   vec3 stoneTint = mix(mix(deepStone, midStone, stoneVar), dustyTop, dustAmt);
+
+  // Subtle sedimentary bedding ledges on steep cleaved flanks + cool moonlit upper-bevel rim catch
+  float sideFace = 1.0 - topMask;
+  float sideBed = 0.5 + 0.5 * sin(vMasonryPos.y * 19.5 + mottle * 2.6);
+  float sideStep = mix(0.84, 1.12, sideBed);
+  float upperBevel = smoothstep(0.18, 0.56, vMasonryLocalNormal.y) * (1.0 - smoothstep(0.68, 0.94, vMasonryLocalNormal.y));
+  stoneTint *= mix(1.0, sideStep, sideFace * 0.78);
+  stoneTint += vec3(0.036, 0.042, 0.054) * upperBevel * (0.55 + 0.45 * grit);
 
   // Ground lower block edges into moonlit court floor and doorway sand mound
   float courtGround = mix(0.24, 1.0, smoothstep(-1.20, -0.32, vMasonryPos.y));
