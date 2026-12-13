@@ -141,13 +141,17 @@ export interface BurialPropMaps {
 }
 
 /** One material per model: linen, gold and stone come from the maps alone; nothing glows. */
-export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps): THREE.MeshStandardMaterial {
+export function createBurialPropMaterial(
+  id: BurialPropId,
+  maps: BurialPropMaps,
+  fireLitUniform?: { value: number },
+): THREE.MeshStandardMaterial {
   const isMummy = id === 'mummy';
   const mat = new THREE.MeshStandardMaterial({
     name: `burial_${id}_mat`,
     map: maps.albedo,
     normalMap: maps.normal,
-    normalScale: isMummy ? new THREE.Vector2(2.55, 2.55) : new THREE.Vector2(1, 1),
+    normalScale: isMummy ? new THREE.Vector2(2.55, 2.55) : new THREE.Vector2(1.25, 1.25),
     aoMap: maps.orm,
     aoMapIntensity: isMummy ? 1.72 : 1.0,
     roughnessMap: maps.orm,
@@ -157,6 +161,69 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
     emissive: new THREE.Color(0, 0, 0),
     emissiveIntensity: 0,
   });
+
+  if (!isMummy) {
+    // Grounded floor-contact AO + fire-gated antique gold/bronze offering mound firelight bounce & faceted coin glints (T175)
+    mat.customProgramCacheKey = () => 'burial.treasurePiles.gildedGlint.v1';
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uBurialPileFireLit = fireLitUniform ?? { value: 0 };
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nvarying vec3 vPileLocalPos;\nvarying vec3 vPileWorldPos;\nvarying vec3 vPileWorldNormal;',
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vPileLocalPos = position;
+          vPileWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+          vPileWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vPileLocalPos;
+varying vec3 vPileWorldPos;
+varying vec3 vPileWorldNormal;
+uniform float uBurialPileFireLit;`,
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          {
+            // Grounded floor-contact shadow skirt at y = 0..0.14 m so the gilded offering mounds seat heavily on the flagstones
+            float baseAo = mix(0.42, 1.0, smoothstep(0.0, 0.14, vPileLocalPos.y));
+            // Subtle warm antique-gold patina lift on raised upper vessels and coins
+            float crestLift = mix(0.92, 1.18, smoothstep(0.08, 0.52, vPileLocalPos.y));
+            diffuseColor.rgb *= baseAo * crestLift;
+          }`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          if (uBurialPileFireLit > 0.001) {
+            vec3 pN = normalize(vPileWorldNormal);
+            vec3 pV = normalize(cameraPosition - vPileWorldPos);
+            float pNdotV = clamp(abs(dot(pN, pV)), 0.0, 1.0);
+            float pRim = 1.0 - pNdotV;
+            float pFresnel = pRim * pRim * pRim;
+            float pHeight = smoothstep(0.06, 0.42, vPileLocalPos.y);
+            // Directional warm firelight from the rear oil channel (-Z) & standing braziers (+Z/+/-X)
+            vec3 pFireDir = normalize(vec3(vPileWorldPos.x > 0.0 ? -0.45 : 0.45, 0.55, -0.70));
+            float pNdotL = clamp(dot(pN, pFireDir), 0.0, 1.0);
+            vec3 pHalf = normalize(pFireDir + pV);
+            float pSpec = pow(clamp(dot(pN, pHalf), 0.0, 1.0), 18.0);
+            // Preserve deep dark crevices via diffuseColor luminance & aoMap, lifting only fire-facing gold/bronze shoulders & rims
+            float pLuma = clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 2.4, 0.18, 1.0);
+            vec3 pWarmAlbedo = mix(vec3(0.45, 0.24, 0.07), vec3(0.95, 0.62, 0.20), pLuma);
+            reflectedLight.indirectDiffuse += uBurialPileFireLit * pHeight * pWarmAlbedo * (0.22 * pNdotL + 0.14 * pFresnel);
+            reflectedLight.directSpecular += uBurialPileFireLit * pHeight * vec3(1.15, 0.62, 0.16) * (0.75 * pSpec + 0.55 * pFresnel * pLuma);
+          }
+          `,
+        );
+    };
+  }
 
   if (isMummy) {
     mat.customProgramCacheKey = () => 'burial.mummy.linenWeave.v6';
@@ -339,7 +406,12 @@ export interface LoadedBurialMummyProps {
   readonly dispose: () => void;
 }
 
-async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, baseUrl: string): Promise<LoadedBurialProp> {
+async function loadBurialProp(
+  id: BurialPropId,
+  burialGroup: THREE.Object3D,
+  baseUrl: string,
+  fireLitUniform?: { value: number },
+): Promise<LoadedBurialProp> {
   const files = BURIAL_PROP_FILES[id];
   const texLoader = new THREE.TextureLoader();
   const [gltf, albedo, normal, orm] = await Promise.all([
@@ -348,7 +420,7 @@ async function loadBurialProp(id: BurialPropId, burialGroup: THREE.Object3D, bas
     loadMap(texLoader, `${baseUrl}/${files.normal}`, THREE.NoColorSpace),
     loadMap(texLoader, `${baseUrl}/${files.orm}`, THREE.NoColorSpace),
   ]);
-  const material = createBurialPropMaterial(id, { albedo, normal, orm });
+  const material = createBurialPropMaterial(id, { albedo, normal, orm }, fireLitUniform);
   const root = gltf.scene;
   const meshes = mountBurialProp(id, burialGroup, root, material);
   for (const mesh of meshes) {
@@ -845,12 +917,12 @@ function createMummyGarlandsAndNecklaces(
 /** Loads both models and mounts them in the burial unit's group (browser only; needs fetch and images). */
 export async function loadBurialMummyProps(
   burialGroup: THREE.Object3D,
-  options: { readonly baseUrl?: string } = {},
+  options: { readonly baseUrl?: string; readonly fireLitUniform?: { value: number } } = {},
 ): Promise<LoadedBurialMummyProps> {
   const baseUrl = options.baseUrl ?? BURIAL_MUMMY_BASE_URL;
   const [mummy, treasurePiles] = await Promise.all([
-    loadBurialProp('mummy', burialGroup, baseUrl),
-    loadBurialProp('treasure_piles', burialGroup, baseUrl),
+    loadBurialProp('mummy', burialGroup, baseUrl, options.fireLitUniform),
+    loadBurialProp('treasure_piles', burialGroup, baseUrl, options.fireLitUniform),
   ]);
   return {
     mummy,

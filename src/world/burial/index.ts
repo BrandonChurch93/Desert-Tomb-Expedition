@@ -517,7 +517,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   // browser only; tests and other non-browser runs keep the stand-ins built in code.
   const mummyReady: Promise<LoadedBurialMummyProps | null> =
     typeof window !== 'undefined'
-      ? loadBurialMummyProps(group)
+      ? loadBurialMummyProps(group, { fireLitUniform: vesselFireLitUniform })
           .then((loaded) => {
             if (disposed) {
               loaded.dispose();
