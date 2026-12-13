@@ -444,38 +444,38 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     // Strictly zero at card edges (no rectangular seam on walls or lintel)
     const envY = Math.pow(smoothstep01((v - 0.04) / 0.22) * smoothstep01((0.95 - v) / 0.24), 1.35);
     // Soft billowing dust mist pooling near the lower doorway threshold
-    const floorMistV = Math.exp(-Math.pow((v - 0.20) / 0.22, 2));
+    const floorMistV = Math.exp(-Math.pow((v - 0.24) / 0.26, 2));
     for (let x = 0; x < size; x++) {
       const u = x / size; // 0 = left, 1 = right
       const envX = Math.pow(smoothstep01((u - 0.05) / 0.24) * smoothstep01((0.95 - u) / 0.22), 1.35);
-      const floorMistU = Math.exp(-Math.pow((u - 0.48) / 0.34, 2));
+      const floorMistU = Math.exp(-Math.pow((u - 0.50) / 0.38, 2));
 
-      // Three distinct soft diagonal torchlight shafts fanning down-left from the right-wall torch (u=1.18, v=0.88)
+      // Three soft smoky diagonal torchlight shafts fanning down-left from the right-wall torch (u=1.18, v=0.88)
       const dx = u - 1.18;
       const dy = v - 0.88;
       const dist = Math.hypot(dx, dy);
       const angle = Math.atan2(dy, dx);
-      const radialFalloff = Math.exp(-dist * 0.72) * (0.34 + 0.66 * smoothstep01(u / 0.85));
-      const rayUpper = Math.exp(-Math.pow((angle + 2.66) / 0.068, 2));
-      const rayMid = Math.exp(-Math.pow((angle + 2.40) / 0.074, 2));
-      const rayLower = Math.exp(-Math.pow((angle + 2.13) / 0.082, 2));
-      const softHalo = Math.exp(-Math.pow((angle + 2.40) / 0.34, 2));
-      const softRays = (rayUpper * 0.78 + rayMid * 0.92 + rayLower * 0.72 + softHalo * 0.14) * radialFalloff;
+      const radialFalloff = Math.exp(-dist * 0.68) * (0.36 + 0.64 * smoothstep01(u / 0.85));
+      const rayUpper = Math.exp(-Math.pow((angle + 2.66) / 0.095, 2));
+      const rayMid = Math.exp(-Math.pow((angle + 2.40) / 0.105, 2));
+      const rayLower = Math.exp(-Math.pow((angle + 2.13) / 0.115, 2));
+      const softHalo = Math.exp(-Math.pow((angle + 2.40) / 0.38, 2));
+      const softRays = (rayUpper * 0.76 + rayMid * 0.88 + rayLower * 0.70 + softHalo * 0.24) * radialFalloff;
 
       const cloudCoarse = fbmTiled(seed, hHaze, u * 0.95, v * 0.95, 4);
       const cloudFine = fbmTiled(seed + 19, hHaze, u * 2.3 + 0.17, v * 2.3 + 0.31, 3);
-      const dustCloud = 0.60 * cloudCoarse + 0.40 * cloudFine;
+      const dustCloud = 0.58 * cloudCoarse + 0.42 * cloudFine;
 
-      const rayContrib = 0.96 * softRays * (0.64 + 0.46 * dustCloud);
-      const mistContrib = 0.48 * floorMistV * floorMistU * (0.40 + 0.70 * dustCloud);
+      const rayContrib = 0.90 * softRays * (0.58 + 0.54 * dustCloud);
+      const mistContrib = 0.64 * floorMistV * floorMistU * (0.32 + 0.88 * dustCloud);
       const mist = Math.max(0, envX * envY * (rayContrib + mistContrib));
 
-      // Warm golden-amber tint in the diagonal shafts, slightly cooler dusty sand in the low floor mist
+      // Warm golden-ivory tint in the diagonal shafts, cooler pale smoky limestone dust in the low floor mist
       const rayShare = rayContrib / Math.max(1e-4, rayContrib + mistContrib);
       const idx = (y * size + x) * 4;
-      hazeBytes[idx] = clampByte(218 + rayShare * 26 + dustCloud * 10);
-      hazeBytes[idx + 1] = clampByte(192 + rayShare * 18 + dustCloud * 10);
-      hazeBytes[idx + 2] = clampByte(156 + (1 - rayShare) * 14 + dustCloud * 8);
+      hazeBytes[idx] = clampByte(206 + rayShare * 32 + dustCloud * 10);
+      hazeBytes[idx + 1] = clampByte(200 + rayShare * 16 + dustCloud * 9);
+      hazeBytes[idx + 2] = clampByte(192 - rayShare * 24 + dustCloud * 8);
       hazeBytes[idx + 3] = clampByte(Math.min(0.92, mist) * 255);
     }
   }
