@@ -926,7 +926,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v14';
+  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v15';
   exitHaze.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
@@ -959,6 +959,11 @@ float hazeFastSin(float x) {
   col = mix(col, zenithSky, smoothstep(0.44, 0.96, hNorm) * 0.96);
   // Subtle deep-cerulean desert zenith richness at the top of the canyon aperture
   col = mix(col, vec3(0.08, 0.24, 0.56), smoothstep(1.35, 2.85, hy) * 0.42);
+  // Directional late-afternoon solar-scatter aureole from the upper-left desert sun vs deeper cobalt-blue right zenith
+  float skySunAureole = smoothstep(0.55, -0.75, hx) * smoothstep(-0.10, 0.95, hy) * (1.0 - smoothstep(1.65, 3.10, hy));
+  col = mix(col, vec3(1.00, 0.88, 0.64), skySunAureole * 0.20);
+  float rightCobalt = smoothstep(-0.20, 0.72, hx) * smoothstep(0.95, 2.60, hy);
+  col = mix(col, vec3(0.07, 0.21, 0.52), rightCobalt * 0.22);
   // Delicate wind-swept high-altitude desert cirrus wisps with organic feathered break-up & warm sunlit undersides
   float cirrusBand = smoothstep(0.76, 1.48, hy) * (1.0 - smoothstep(2.55, 3.40, hy));
   float cWarp = hazeFastSin(hx * 2.1 - hy * 1.4 + 0.8) * 0.48 + hazeFastSin(hx * 4.8 + hy * 2.9) * 0.20;
@@ -966,8 +971,9 @@ float hazeFastSin(float x) {
   float cirrusB = smoothstep(0.46, 0.93, hazeFastSin(hy * 24.0 - hx * 2.8 + cWarp * 1.4) * 0.5 + 0.5);
   float cirrusBreak = smoothstep(0.24, 0.88, hazeFastSin(hx * 3.7 + hy * 4.1 + cWarp * 0.85) * 0.5 + 0.5);
   float cirrusMask = cirrusBand * cirrusA * (0.36 + 0.64 * cirrusB) * (0.35 + 0.65 * cirrusBreak);
-  vec3 cirrusTint = mix(vec3(1.00, 0.86, 0.65), vec3(1.00, 0.97, 0.91), smoothstep(0.95, 2.25, hy));
-  col = mix(col, cirrusTint, cirrusMask * 0.22);
+  vec3 cirrusTint = mix(vec3(1.00, 0.84, 0.58), vec3(1.00, 0.97, 0.92), smoothstep(0.95, 2.25, hy));
+  cirrusTint = mix(cirrusTint, vec3(1.00, 0.90, 0.66), smoothstep(0.30, -0.55, hx) * 0.35);
+  col = mix(col, cirrusTint, cirrusMask * 0.24);
   // Distant asymmetric tabular desert escarpment & lone butte with crisp sandstone caprock ledges and aerial perspective haze
   float farRidgeY = 0.26 + 0.24 * (1.0 - smoothstep(-0.34, 0.14, hx))
                   + 0.16 * smoothstep(0.34, 0.62, hx)
