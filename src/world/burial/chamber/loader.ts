@@ -302,27 +302,35 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _sbJambFade = clamp( ( abs( vBurialWorldPos.x ) - 1.48 ) * 2.4, 0.0, 1.0 ) * clamp( ( 2.92 - abs( vBurialWorldPos.x ) ) * 2.2, 0.0, 1.0 );
                 reflectedLight.indirectSpecular += vec3( 0.195, 0.135, 0.048 ) * material.specularColor * ( _sbPool * 0.95 + _sbDadoLip * 0.65 ) * _sbJambFade * _gLit;
               }
-              // Crisp sculptural firelight catch & antique-bronze recessed bezel-groove tarnish on the raised central back-wall sun disk convex dome, bezel & rays (z > -112.476; firelight zero when unlit, T98/T112)
+              // Crisp sculptural firelight catch, hammered 22k gold repousse dimples, upper-dome vault-reflection contrast & antique-bronze bezel-groove tarnish on the raised central back-wall sun disk (z > -112.476; firelight zero when unlit, T98/T112/T153)
               if ( vBurialWorldPos.z < -112.2 && vBurialWorldPos.z > -112.476 && abs( vBurialWorldPos.x ) < 0.92 && abs( vBurialWorldPos.y + 1.72 ) < 0.82 ) {
-                float _sdR = length( vec2( vBurialWorldPos.x, vBurialWorldPos.y + 1.72 ) );
+                vec2 _sdRel = vec2( vBurialWorldPos.x, vBurialWorldPos.y + 1.72 );
+                float _sdR = length( _sdRel );
                 float _sdGi = ( _sdR - 0.232 ) / 0.015;
                 float _sdGo = ( _sdR - 0.292 ) / 0.018;
                 float _sdGrooveIn = exp( -( _sdGi * _sdGi ) );
                 float _sdGrooveOut = exp( -( _sdGo * _sdGo ) );
-                float _sdTarnish = 1.0 - 0.62 * max( _sdGrooveIn, _sdGrooveOut * 0.88 );
+                // Dark upper-dome reflection of the indigo vault above so the convex gold boss reads with sculpted 3D curvature
+                float _sdUpperVault = clamp( ( _sdRel.y - 0.02 ) * 4.2, 0.0, 1.0 ) * ( 1.0 - clamp( ( _sdR - 0.04 ) * 5.0, 0.0, 1.0 ) );
+                float _sdTarnish = ( 1.0 - 0.72 * max( _sdGrooveIn, _sdGrooveOut * 0.90 ) ) * ( 1.0 - 0.34 * _sdUpperVault );
+                // Zero-trig hand-hammered repousse micro-dimple breakup across the beaten gold dome & bezel
+                vec2 _sdH1 = abs( fract( _sdRel * 16.0 + vec2( _sdRel.y * 5.5, -_sdRel.x * 4.8 ) ) * 2.0 - 1.0 );
+                vec2 _sdH2 = abs( fract( _sdRel * 38.0 + vec2( -_sdRel.y * 11.0, _sdRel.x * 9.5 ) ) * 2.0 - 1.0 );
+                float _sdHammer = 0.76 + 0.44 * ( ( _sdH1.x * 0.55 + _sdH1.y * 0.45 ) * 0.62 + ( _sdH2.x * 0.50 + _sdH2.y * 0.50 ) * 0.38 );
                 reflectedLight.directDiffuse *= _sdTarnish;
                 reflectedLight.indirectDiffuse *= _sdTarnish;
                 reflectedLight.directSpecular *= _sdTarnish;
                 reflectedLight.indirectSpecular *= _sdTarnish;
-                float _sdLow = smoothstep( -1.52, -1.92, vBurialWorldPos.y );
-                float _sdDome = ( 1.0 - smoothstep( 0.04, 0.230, _sdR ) ) * ( 0.32 + 0.68 * _sdLow );
+                float _sdLow = smoothstep( -1.56, -1.94, vBurialWorldPos.y );
+                float _sdDome = ( 1.0 - smoothstep( 0.03, 0.228, _sdR ) ) * ( 0.24 + 0.76 * _sdLow );
+                float _sdLowerPool = clamp( ( -_sdRel.y - 0.02 ) * 5.2, 0.0, 1.0 ) * ( 1.0 - clamp( ( _sdR - 0.03 ) * 5.0, 0.0, 1.0 ) );
                 float _sdBz = ( _sdR - 0.264 ) / 0.022;
-                float _sdBezel = exp( -( _sdBz * _sdBz ) ) * 1.18;
-                float _sdRays = smoothstep( 0.295, 0.40, _sdR ) * smoothstep( 0.88, 0.36, _sdR ) * 0.78;
+                float _sdBezel = exp( -( _sdBz * _sdBz ) ) * 1.24;
+                float _sdRays = smoothstep( 0.295, 0.40, _sdR ) * smoothstep( 0.88, 0.36, _sdR ) * 0.84;
                 float _sdRelief = clamp( ( vBurialWorldPos.z + 112.476 ) * 26.0, 0.0, 1.0 );
                 float _sdMask = ( 0.35 + 0.65 * _sdRelief ) * _sdTarnish * _gLit;
-                reflectedLight.indirectDiffuse += vec3( 0.095, 0.048, 0.011 ) * ( _sdDome * 0.95 + _sdBezel * 0.52 ) * _sdMask;
-                reflectedLight.indirectSpecular += vec3( 0.36, 0.23, 0.080 ) * material.specularColor * ( _sdDome * 0.94 + _sdBezel + _sdRays ) * _sdMask;
+                reflectedLight.indirectDiffuse += vec3( 0.105, 0.052, 0.011 ) * ( ( _sdDome * 0.88 + _sdLowerPool * 0.46 ) * _sdHammer + _sdBezel * 0.54 ) * _sdMask;
+                reflectedLight.indirectSpecular += vec3( 0.38, 0.24, 0.082 ) * material.specularColor * ( ( _sdDome * 0.90 + _sdLowerPool * 0.62 ) * _sdHammer + _sdBezel + _sdRays ) * _sdMask;
               }
             } else if ( vBurialWorldPos.y > -2.22 && abs( vBurialWorldPos.x ) < 0.82 && vBurialWorldPos.z < -108.75 && vBurialWorldPos.z > -111.75 ) {
               // Subtle warm firelight catch on the closed sarcophagus lid's inlaid gold top plaque, transverse bar & channels (T131; zero when unlit)
