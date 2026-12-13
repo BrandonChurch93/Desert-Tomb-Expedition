@@ -748,17 +748,19 @@ export function buildPillarsGeometry(
       });
     }
 
-    // 3. Left & right continuous overhanging coping curbs (drop buried bottoms; subdivide along Z for localized lip char)
+    // 3. Left & right continuous overhanging coping curbs (drop buried bottoms; subdivide along Z for localized lip char).
+    // Overhang the ashlar body by 0.01 m at front/back ends so the curb end faces never Z-fight with bodyGeo.
     const curbW = 0.12;
     const curbH = th * 0.24;
     const curbY = topY - curbH * 0.5;
+    const curbLen = tl + 0.02;
     const curbSegsZ = blockCount * 2;
     stoneParts.push({
-      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true, segsZ: curbSegsZ }),
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, curbLen, { skipBottom: true, segsZ: curbSegsZ }),
       matrix: makeTransform(tx - (tw * 0.5 - curbW * 0.5) - 0.01, curbY, tz),
     });
     stoneParts.push({
-      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, tl, { skipBottom: true, segsZ: curbSegsZ }),
+      geometry: makeVisibleStoneBox(curbW + 0.02, curbH, curbLen, { skipBottom: true, segsZ: curbSegsZ }),
       matrix: makeTransform(tx + (tw * 0.5 - curbW * 0.5) + 0.01, curbY, tz),
     });
 
@@ -772,14 +774,16 @@ export function buildPillarsGeometry(
       matrix: makeTransform(tx + aisleSign * (tw * 0.5 + 0.008), topY - curbH - 0.015, tz, 0, 0, aisleSign * 0.35),
     });
 
-    // End caps (drop buried bottoms)
+    // End caps fitted cleanly between the left & right coping curbs (zero coplanar overlap on top, sides, or end faces)
+    const endCapW = Math.max(0.1, tw - curbW * 2);
+    const endCapD = 0.13;
     stoneParts.push({
-      geometry: makeVisibleStoneBox(tw + 0.04, curbH, 0.13, { skipBottom: true, tileZ: 0.2 }),
-      matrix: makeTransform(tx, curbY, tz - tl * 0.5 + 0.065),
+      geometry: makeVisibleStoneBox(endCapW, curbH, endCapD, { skipBottom: true, skipPosX: true, skipNegX: true, tileZ: 0.2 }),
+      matrix: makeTransform(tx, curbY, tz - curbLen * 0.5 + endCapD * 0.5),
     });
     stoneParts.push({
-      geometry: makeVisibleStoneBox(tw + 0.04, curbH, 0.13, { skipBottom: true, tileZ: 0.2 }),
-      matrix: makeTransform(tx, curbY, tz + tl * 0.5 - 0.065),
+      geometry: makeVisibleStoneBox(endCapW, curbH, endCapD, { skipBottom: true, skipPosX: true, skipNegX: true, tileZ: 0.2 }),
+      matrix: makeTransform(tx, curbY, tz + curbLen * 0.5 - endCapD * 0.5),
     });
   }
 
