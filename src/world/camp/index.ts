@@ -88,6 +88,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
+  const sandNightBundle = buildDesertSandGeometry(tier, new SeededRandom(seed), { nightLowDetail: true });
+  const sandNightGeom = sandNightBundle.sand;
+  sandNightBundle.groundShadow.dispose();
+  sandNightBundle.pebbles.dispose();
   const cliffsGeom = buildCanyonCliffsGeometry(tier, rng);
   const cliffsNightGeom = buildCanyonCliffsGeometry(tier, new SeededRandom(seed), {
     nightLowDetail: true,
@@ -533,32 +537,22 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     }
     cliffsMesh.castShadow = !useNightCliffs;
     sunsetSkyMesh.visible = !useNightCliffs;
-    const toggleNormal = (
-      mat: THREE.MeshStandardMaterial,
-      dayMap: THREE.Texture | undefined,
-    ): void => {
-      const want = useNightCliffs ? null : (dayMap ?? null);
-      if (mat.normalMap !== want) {
-        mat.normalMap = want;
-        mat.needsUpdate = true;
-      }
-    };
-    toggleNormal(materials.sandGround, atlas.sandGround.normalMap);
-    toggleNormal(materials.cliffRock, atlas.cliffSandstone.normalMap);
-    toggleNormal(materials.tentCanvas, atlas.tentCanvas.normalMap);
-    toggleNormal(materials.crateWood, atlas.weatheredWood.normalMap);
-    toggleNormal(materials.tableWood, atlas.weatheredWood.normalMap);
-    toggleNormal(materials.woodPole, atlas.weatheredWood.normalMap);
-    let isNightMouthView = false;
-    let isNightDeepCanyon = false;
-    if (useNightCliffs && camera) {
-      camera.getWorldPosition(tmpCamWorldPos);
-      if (Number.isFinite(tmpCamWorldPos.z)) {
-        isNightMouthView = tmpCamWorldPos.z < 38;
-        isNightDeepCanyon = tmpCamWorldPos.z < 26.5;
-      }
+    const isNightMouthView = useNightCliffs;
+    cliffsMesh.visible = true;
+    cliffsMesh.renderOrder = useNightCliffs ? 5 : 0;
+    cliffsMesh.receiveShadow = !useNightCliffs;
+    const targetSandGeom = useNightCliffs ? sandNightGeom : terrain.sand;
+    if (sandMesh.geometry !== targetSandGeom) {
+      sandMesh.geometry = targetSandGeom;
     }
-    cliffsMesh.visible = !isNightDeepCanyon;
+    sandMesh.receiveShadow = !useNightCliffs;
+    tentCanvasMesh.castShadow = !useNightCliffs;
+    tentWoodMesh.castShadow = !useNightCliffs;
+    cratesWoodMesh.castShadow = !useNightCliffs;
+    tableWoodMesh.castShadow = !useNightCliffs;
+    metalCansMesh.castShadow = !useNightCliffs;
+    tentInteriorMesh.visible = !useNightCliffs;
+    tentIronMesh.visible = !useNightCliffs;
     pebblesMesh.visible = !isNightMouthView;
     strawMesh.visible = !isNightMouthView;
     tentRopesMesh.visible = !isNightMouthView;
@@ -694,6 +688,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     terrain.pebbles,
     cliffsGeom,
     cliffsNightGeom,
+    sandNightGeom,
     tent.canvas,
     tent.interior,
     tent.wood,

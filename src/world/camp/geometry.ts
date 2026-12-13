@@ -163,7 +163,9 @@ function distToSegment2D(
 export function buildDesertSandGeometry(
   tier: CampTier,
   rng: SeededRandom,
+  options?: { nightLowDetail?: boolean },
 ): { sand: THREE.BufferGeometry; groundShadow: THREE.BufferGeometry; pebbles: THREE.BufferGeometry } {
+  const nightLowDetail = options?.nightLowDetail === true;
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-sand');
   const phaseA = stream.range(0, Math.PI * 2);
@@ -200,7 +202,7 @@ export function buildDesertSandGeometry(
   };
 
   // Top surface plane with dune sculpting outside the flat camp & path corridor
-  const plane = new THREE.PlaneGeometry(sx, sz, cfg.sandSegmentsX, cfg.sandSegmentsZ);
+  const plane = new THREE.PlaneGeometry(sx, sz, nightLowDetail ? 16 : cfg.sandSegmentsX, nightLowDetail ? 14 : cfg.sandSegmentsZ);
   plane.rotateX(-Math.PI / 2);
 
   const mouthCliffs = CAMP_CLIFFS.filter(
@@ -251,6 +253,11 @@ export function buildDesertSandGeometry(
   }
   plane.setAttribute('color', new THREE.BufferAttribute(sandCols, 3));
   plane.computeVertexNormals();
+  if (nightLowDetail) {
+    const sandOnly = mergeGeometryParts([{ geometry: plane, matrix: makeTransform(cx, CAMP_BOUNDS.floorLevel, cz, 0, rotY, 0) }]);
+    const empty = new THREE.BufferGeometry();
+    return { sand: sandOnly, groundShadow: empty, pebbles: empty.clone() };
+  }
 
   // Subtle expedition wheel-rut & boot-scuff trail leading from the camp basin through the mid-left sand corridor
   // toward the canyon mouth (merged into sandParts; 0 extra draw calls, seamlessly feathered at all edges)
@@ -1311,7 +1318,7 @@ export function buildCanyonCliffsGeometry(
     { x: 22.35, y: -1.14, z: 26.15, rx: 2.40, ry: 1.62, rzScale: 0.90, pitch: -0.12, roll: 0.14, bury: 0.24 },
     { x: 25.05, y: -1.28, z: 27.85, rx: 1.62, ry: 0.96, rzScale: 0.84, pitch: 0.12, roll: -0.15, bury: 0.14 },
   ];
-  for (const t of talusSpecs) {
+  if (!nightLowDetail) for (const t of talusSpecs) {
     const yaw = stream.range(0, Math.PI * 2);
     // Indexed weathered sandstone boulder (smooth normals across eroded shoulders, layered strata cleavage, zero flat origami creases)
     const slab = new THREE.SphereGeometry(
@@ -1380,7 +1387,7 @@ export function buildCanyonCliffsGeometry(
     [20.95, -1.30, 26.35, 0.38, 0.22],
     [23.70, -1.28, 27.45, 0.48, 0.28],
   ];
-  for (const [sx, sy, sz, sr, sh] of screeSpecs) {
+  if (!nightLowDetail) for (const [sx, sy, sz, sr, sh] of screeSpecs) {
     const chip = nightLowDetail
       ? new THREE.OctahedronGeometry(sr, 0)
       : new THREE.DodecahedronGeometry(sr, 0);
