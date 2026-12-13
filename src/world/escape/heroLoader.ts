@@ -424,7 +424,7 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v7';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v8';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -505,6 +505,17 @@ diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * 0.88);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcAbacusColor, tcBandAbacus * 0.78);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.78);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);
+// Carved architectural fillet recesses and gilded trim lips framing the collar, lotus bell, and star abacus
+float tcSeam1 = 1.0 - smoothstep(0.012, 0.036, abs(tcY - 1.98));
+float tcSeam2 = 1.0 - smoothstep(0.012, 0.036, abs(tcY - 2.39));
+float tcSeam3 = 1.0 - smoothstep(0.014, 0.040, abs(tcY - 2.73));
+float tcFilletDark = clamp(tcSeam1 + tcSeam2 + tcSeam3, 0.0, 1.0);
+float tcLip1 = 1.0 - smoothstep(0.010, 0.030, abs(tcY - 2.025));
+float tcLip2 = 1.0 - smoothstep(0.010, 0.030, abs(tcY - 2.435));
+float tcLip3 = 1.0 - smoothstep(0.012, 0.034, abs(tcY - 2.775));
+float tcFilletGold = clamp(tcLip1 + tcLip2 + tcLip3, 0.0, 1.0);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.08, 0.045, 0.018), tcFilletDark * 0.72);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcGold * 1.18, tcFilletGold * 0.52);
 // Fine settled golden collapse dust on upward-facing capital ledges, fluted grooves, and broken shaft bevels
 float tcDustGrain = 0.5 + 0.5 * sin(vTcLocalPos.x * 29.0 + vTcLocalPos.z * 23.0) * cos(tcY * 37.0 - vTcLocalPos.x * 17.0);
 float tcSettleMask = clamp(vTcUpDust * (0.42 + 0.34 * tcDustGrain) + tcGroove * (tcBandBell + tcBandAbacus) * 0.22 * vTcUpDust, 0.0, 0.62) * (1.0 - tcShaftBreak * 0.55);
