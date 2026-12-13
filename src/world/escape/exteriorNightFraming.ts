@@ -781,32 +781,41 @@ function createBreachInteriorTexture(seed: number): THREE.Texture | null {
   ctx.fillStyle = topShadow;
   ctx.fillRect(0, 0, size, size * 0.30);
 
-  // Faint drifting moonlit collapse dust veil + subtle cool rim mist behind
-  // guardian crowns (keeps guardian sun-ray silhouettes crisp against dark breach)
-  for (const gx of [0.17, 0.83]) {
+  // Faint drifting moonlit collapse dust haze across the shadowed recess behind
+  // the two flanking guardians so their heads, sunburst crowns, and shoulders
+  // separate cleanly from the dark tomb mouth while keeping the upper lintel deep
+  const recessHaze = ctx.createLinearGradient(0, size * 0.36, 0, size * 0.92);
+  recessHaze.addColorStop(0, 'rgba(98, 116, 144, 0)');
+  recessHaze.addColorStop(0.28, 'rgba(112, 132, 162, 0.15)');
+  recessHaze.addColorStop(0.62, 'rgba(128, 148, 178, 0.22)');
+  recessHaze.addColorStop(1, 'rgba(118, 136, 164, 0.14)');
+  ctx.fillStyle = recessHaze;
+  ctx.fillRect(0, size * 0.36, size, size * 0.56);
+
+  for (const gx of [0.20, 0.80]) {
     const halo = ctx.createRadialGradient(
       size * gx,
-      size * 0.56,
-      size * 0.02,
+      size * 0.51,
+      size * 0.03,
       size * gx,
-      size * 0.56,
-      size * 0.24,
+      size * 0.51,
+      size * 0.32,
     );
-    halo.addColorStop(0, 'rgba(136, 158, 190, 0.22)');
-    halo.addColorStop(0.55, 'rgba(108, 128, 158, 0.09)');
-    halo.addColorStop(1, 'rgba(84, 104, 134, 0)');
+    halo.addColorStop(0, 'rgba(144, 164, 194, 0.22)');
+    halo.addColorStop(0.55, 'rgba(116, 136, 166, 0.11)');
+    halo.addColorStop(1, 'rgba(88, 108, 138, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(size * gx, size * 0.56, size * 0.24, 0, Math.PI * 2);
+    ctx.arc(size * gx, size * 0.51, size * 0.32, 0, Math.PI * 2);
     ctx.fill();
   }
-  for (let i = 0; i < 10; i++) {
-    const cx = size * (0.20 + rand() * 0.60);
-    const cy = size * (0.54 + rand() * 0.34);
-    const rad = size * (0.14 + rand() * 0.16);
+  for (let i = 0; i < 12; i++) {
+    const cx = size * (0.14 + rand() * 0.72);
+    const cy = size * (0.48 + rand() * 0.38);
+    const rad = size * (0.14 + rand() * 0.17);
     const dg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-    dg.addColorStop(0, 'rgba(138, 158, 184, 0.12)');
-    dg.addColorStop(0.6, 'rgba(110, 128, 156, 0.05)');
+    dg.addColorStop(0, 'rgba(144, 164, 192, 0.15)');
+    dg.addColorStop(0.6, 'rgba(114, 134, 162, 0.06)');
     dg.addColorStop(1, 'rgba(90, 108, 136, 0)');
     ctx.fillStyle = dg;
     ctx.beginPath();
