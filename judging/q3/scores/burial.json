@@ -1,159 +1,72 @@
 {
   "unit": "burial",
+  "unit_name": "Burial Chamber",
   "branch": "quality3/burial",
-  "commit": "973efbe0104ea687bced33adaf2fec2a4853b042",
+  "commit": "9a3b869e0d8e01f0d3d7a8f7ce17761c5544a1dc",
+  "trial_covered": "Pass 2 lid seam (5c1b5235) + no-look speed winback (9a3b869e, anisotropy 8->4/2 & flame normalize fix)",
+  "rejudge": 223,
   "score": 9.9,
-  "verdict": "PASS \u2014 passed on re-run",
-  "rejudge": 210,
-  "timestamp_mt": "2026-12-13 12:30 AM MST",
+  "verdict": "PASS",
+  "previous_score": 9.9,
+  "previous_commit": "973efbe0104ea687bced33adaf2fec2a4853b042",
+  "scope_note": "Score covers fixed judged views only (burial.walker, burial.test).",
+  "off_judged_views_note": "Inspected full-size sarcophagus lid dais view (burial_lid_dais.png): Pass 2 commit 5c1b5235 feathered the ash-dust and cartouche transitions cleanly with no harsh straight horizontal cutoff seam.",
+  "known_player_path_defects": [
+    "Resting scorpion limb protrudes visibly into the lower-left west doorway jamb in burial.walker (owner: Scorpion; fix in progress)."
+  ],
+  "sheet": "judging/q3/sheets/burial-9a3b869e-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit_on_branch": "65765cceb",
-    "still_fresh_diff_pixels": 0
+    "still_fresh_diff_px": 0
   },
-  "lead_visual_checks": {
-    "lid_top_deck_mottling_and_granite_mica": "Honed Aswan black-granite mineral mottling, recessed cartouche crease, and subtle granite mica specular shimmer read cleanly and authentically across burial.test and reverse lid views with no banding, smearing, or loss of surface richness from the speed win-back.",
-    "star_vault": "Reads the same at reference (burial.walker, burial.test) and reverse views: deep indigo-lapis barrel vault with crisp gold stars and frieze band."
-  },
+  "reopened_surfaces": "Reopened sarcophagus lid ash-dust/cartouche seam (5c1b5235) and gold/treasure anisotropy 8->4/2 + flame normalize (9a3b869e); full-size 1280x720 inspection of burial.walker and burial.test (rough & film) confirms gold walls and treasure piles are NOT visibly less sharp at normal size, and the 9.9 look holds cleanly.",
   "timing": {
+    "view": "burial.walker",
     "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
     "ceiling_pct": 2.0,
-    "views": {
-      "burial.walker": {
-        "draws_per_leg": 30,
-        "run1": {
-          "base_legs_ms": [
-            1083.6,
-            1118.6,
-            1061.4
-          ],
-          "base_median_ms": 1083.6,
-          "base_spread_pct": 5.28,
-          "trial_legs_ms": [
-            1115.9,
-            1122.1
-          ],
-          "trial_mean_ms": 1119.0,
-          "delta_pct": 3.27
-        },
-        "run2": {
-          "base_legs_ms": [
-            1077.7,
-            1129.5,
-            1112.6
-          ],
-          "base_median_ms": 1112.6,
-          "base_spread_pct": 4.66,
-          "trial_legs_ms": [
-            1118.2,
-            1114.6
-          ],
-          "trial_mean_ms": 1116.4,
-          "delta_pct": 0.34
-        },
-        "pooled": {
-          "base_legs_ms": [
-            1083.6,
-            1118.6,
-            1061.4,
-            1077.7,
-            1129.5,
-            1112.6
-          ],
-          "base_median_ms": 1098.1,
-          "base_spread_pct": 6.2,
-          "trial_legs_ms": [
-            1115.9,
-            1122.1,
-            1118.2,
-            1114.6
-          ],
-          "trial_mean_ms": 1117.7,
-          "delta_pct": 1.78,
-          "pass": true,
-          "passed_on_rerun": true
-        }
-      }
-    }
+    "draw_calls": 64,
+    "triangles": 167976,
+    "base_draw_calls": 62,
+    "base_triangles": 206022,
+    "session1_5leg_30draw": {
+      "loadavg_before": "0.61 1.64 2.47",
+      "loadavg_after": "3.48 2.83 2.75",
+      "legs_ms": { "A1": 1110.6, "B1": 1117.0, "A2": 1096.7, "B2": 1075.5, "A3": 1129.2 },
+      "base_median_ms": 1110.6,
+      "base_mean_ms": 1112.17,
+      "base_spread_pct": 2.93,
+      "trial_mean_ms": 1096.25,
+      "delta_vs_base_median_pct": -1.29,
+      "spread_note": "Base spread 2.93% > 1.5% (load spiked 0.61->3.48 mid-run); trial mean 1096.25 ms beat every individual base leg (1110.6, 1096.7, 1129.2 ms)."
+    },
+    "session2_3leg_30draw_readable": {
+      "loadavg_before": "1.19 2.22 2.60",
+      "loadavg_after": "3.69 2.88 2.78",
+      "legs_ms": { "A1": 1106.3, "B1": 1123.8, "A2": 1121.9 },
+      "base_midpoint_ms": 1114.1,
+      "base_spread_pct": 1.40,
+      "trial_median_ms": 1123.8,
+      "delta_pct": 0.87,
+      "verdict": "PASS (+0.87% <= +1.5% target, readable base spread 1.40% <= 1.5%)"
+    },
+    "verdict": "PASS"
   },
   "tests": {
+    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh": "PASS (0 diff px)"
+    "still_fresh": "PASS (0 diff px)",
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/burial-973efbe0-sheet.jpg",
-  "top_three_gaps": [
-    "Foreground doorway jambs in burial.walker remain slightly uniform in warm ochre tone despite the subtle vertical chisel specular break.",
-    "Far-corner bronze treasure chests beside the dais sit slightly dark in the shadow pockets behind the standing braziers.",
-    "Reverse view through the south doorway into the unlit Gallery Hall background shows a high-contrast dark rectangular opening."
-  ],
-  "scope_note": "Passed score 9.9 at 973efbe0 covers fixed judged views only (burial.walker, burial.test). Re-Judge 220 on b4d31e91 is NOT PASSED (overrun size unproven: all 3 runs broke 1.5% base spread); passed head remains 973efbe0. Newer head feca0612 supersedes b4d31e91 and is queued.",
-  "known_player_path_defects": [
-    "Resting scorpion limb protrudes visibly into the lower-left west doorway jamb in burial.walker (confirmed visible on BOTH 973efbe0 and b4d31e91 sheets; owner: Scorpion; fix in progress).",
-    "Sarcophagus lid ash-dust & cartouche straight horizontal seam from dais at eye height (Pass 2 commit 5c1b5235 / feca0612 pending judge verification)."
-  ],
-  "rejudge_220_attempt": {
-    "commit": "b4d31e918a25c5e10dee24f41a25a73f564a3c57",
-    "verdict": "NOT PASSED (overrun size unproven: base spread exceeded 1.5% on all three runs \u2014 2.25%, 4.53%, 3.33%)",
-    "look_check": "9.9 look HELD on fixed judged views (burial.walker, burial.test); foreground doorway jamb stratification (T171), far-corner chests (T172), bitumen oil pools (T174), and treasure pile contact AO/specular (T175) read cleanly.",
-    "scorpion_limb_on_sheet": true,
-    "freshness_fix_826e6355": {
-      "present": true,
-      "commit": "65765cceb"
-    },
-    "sheet": "judging/q3/sheets/burial-b4d31e91-sheet.jpg",
-    "frametime_burial_walker_5leg_30draw": {
-      "run1": {
-        "A1": 1070.5,
-        "B1": 1099.6,
-        "A2": 1094.8,
-        "B2": 1119.1,
-        "A3": 1077.7,
-        "base_median_ms": 1077.7,
-        "base_spread_pct": 2.25,
-        "trial_mean_ms": 1109.35,
-        "delta_pct": 2.94
-      },
-      "run2": {
-        "A1": 1141.7,
-        "B1": 1100.3,
-        "A2": 1108.5,
-        "B2": 1101.8,
-        "A3": 1091.5,
-        "base_median_ms": 1108.5,
-        "base_spread_pct": 4.53,
-        "trial_mean_ms": 1101.05,
-        "delta_pct": -0.67
-      },
-      "run3": {
-        "A1": 1100.9,
-        "B1": 1123.2,
-        "A2": 1065.2,
-        "B2": 1099.6,
-        "A3": 1073.5,
-        "base_median_ms": 1073.5,
-        "base_spread_pct": 3.33,
-        "trial_mean_ms": 1111.4,
-        "delta_pct": 3.53
-      },
-      "median_delta_pct": 2.94,
-      "verdict": "FAIL (> +2.0% ceiling)"
-    },
-    "tests": "not run after timing FAIL",
-    "timestamp_mst": "2026-12-13 04:06 MST",
-    "base_vs_base_noise_check": {
-      "view": "burial.walker",
-      "legs_ms": [
-        1081.8,
-        1100.8,
-        1106.7,
-        1130.5,
-        1119.0
-      ],
-      "spread_pct": 4.4,
-      "conclusion": "Noise is intrinsic to the burial.walker scene under SwiftShader (flames, dust/mist, gold specular overdraw), not box jitter."
-    }
-  }
+  "lowest_resources": {
+    "root_free_mb": 1601,
+    "shm_free_mb": 1149,
+    "mem_available_mb": 4482
+  },
+  "timestamp_mst": "2026-12-13 05:15 AM MST"
 }

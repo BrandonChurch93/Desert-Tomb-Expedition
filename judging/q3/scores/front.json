@@ -6,7 +6,7 @@
   "trial_covered": "Trials 193-200",
   "rejudge": 222,
   "score": 9.9,
-  "verdict": "PASS",
+  "verdict": "NOT PASSED ON SPEED (look 9.9 held; front.test +2.04% vs base median > +2.0% ceiling; passed head remains a2ee7090)",
   "previous_score": 9.9,
   "previous_commit": "a2ee7090",
   "scope_note": "Score covers fixed judged views only (front.test, front-back). Newer commits (Trial 201 9983260 / Trial 202 199da58) sit on top and are UNJUDGED (held pending Escape/Front night-haze test).",
@@ -28,25 +28,37 @@
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "front.test": {
-        "legs_ms": { "A1": 480.9, "B1": 487.9, "A2": 485.6, "B2": 493.5, "A3": 479.8 },
+        "legs_ms": {
+          "A1": 480.9,
+          "B1": 487.9,
+          "A2": 485.6,
+          "B2": 493.5,
+          "A3": 479.8
+        },
         "base_median_ms": 480.9,
-        "base_mean_ms": 482.10,
+        "base_mean_ms": 482.1,
         "base_spread_pct": 1.21,
-        "trial_mean_ms": 490.70,
+        "trial_mean_ms": 490.7,
         "delta_vs_base_mean_pct": 1.78,
         "delta_vs_base_median_pct": 2.04,
         "draw_calls": 45,
         "triangles": 85753,
         "base_draw_calls": 44,
         "base_triangles": 74591,
-        "verdict": "PASS (+1.78% vs base mean <= +2.0%, spread 1.21% <= 1.5%; +2.04% vs base median under loadavg 2.13-3.06)"
+        "verdict": "FAIL by strict median rule (+2.04% vs base median > +2.0% ceiling, spread 1.21% <= 1.5%; +1.78% vs base mean)"
       },
       "front-back": {
-        "legs_ms": { "A1": 629.7, "B1": 620.3, "A2": 638.4, "B2": 631.9, "A3": 628.0 },
+        "legs_ms": {
+          "A1": 629.7,
+          "B1": 620.3,
+          "A2": 638.4,
+          "B2": 631.9,
+          "A3": 628.0
+        },
         "base_median_ms": 629.7,
         "base_mean_ms": 632.03,
         "base_spread_pct": 1.65,
-        "trial_mean_ms": 626.10,
+        "trial_mean_ms": 626.1,
         "delta_vs_base_median_pct": -0.57,
         "delta_vs_base_mean_pct": -0.94,
         "spread_note": "Base spread 1.65% > 1.5%; pass stands because trial mean (626.10 ms) ran faster than every individual base leg (629.7, 638.4, 628.0 ms).",
@@ -71,5 +83,6 @@
     "shm_free_mb": 1154,
     "mem_available_mb": 4431
   },
-  "timestamp_mst": "2026-12-13 04:55 MST"
+  "timestamp_mst": "2026-12-13 04:55 MST",
+  "passed_commit": "a2ee7090"
 }
