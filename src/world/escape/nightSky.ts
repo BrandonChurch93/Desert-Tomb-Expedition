@@ -419,7 +419,7 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
   mat.userData.escapeHorizonNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v9`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v10`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
@@ -429,12 +429,15 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
         `#include <common>
 uniform float uEscapeHorizonNightBlend;
 varying vec3 vEhWorldPos;
-varying vec3 vEhWorldNorm;`,
+varying vec4 vEhPackA;
+varying vec3 vEhPackB;
+varying vec3 vEhFlatViewN;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vec4 ehWp0 = modelMatrix * vec4(transformed, 1.0);
+float ehAz = 0.0;
 if (uEscapeHorizonNightBlend > 0.001 && ehWp0.z >= 20.0 && ehWp0.y > 4.0) {
   // Escape-only night stepped-plateau silhouette & rim variation on northern mesas
   // (0 displacement in daytime Dig Camp / Tomb Front views when uEscapeHorizonNightBlend == 0).
@@ -442,12 +445,12 @@ if (uEscapeHorizonNightBlend > 0.001 && ehWp0.z >= 20.0 && ehWp0.y > 4.0) {
   vec2 horizN = vec2(wNorm0.x, wNorm0.z);
   float hLen = length(horizN);
   vec2 radDir = hLen > 0.01 ? horizN / hLen : vec2(0.0, -1.0);
-  float az = atan(ehWp0.z - 52.0, ehWp0.x - 18.0);
+  ehAz = atan(ehWp0.z - 52.0, ehWp0.x - 18.0);
   // Crisp stepped sedimentary cliff benches along steep flanks
   float flankMask = smoothstep(5.0, 11.0, ehWp0.y) * (1.0 - smoothstep(26.5, 31.5, ehWp0.y));
-  float tierPhase = fract((ehWp0.y + sin(az * 5.0) * 1.4) / 6.2);
+  float tierPhase = fract((ehWp0.y + sin(ehAz * 5.0) * 1.4) / 6.2);
   float benchStep = smoothstep(0.18, 0.34, tierPhase) - smoothstep(0.72, 0.90, tierPhase);
-  float buttress = sin(az * 9.0 + 0.7) * 0.60 + sin(az * 19.0 - 1.1) * 0.40;
+  float buttress = sin(ehAz * 9.0 + 0.7) * 0.60 + sin(ehAz * 19.0 - 1.1) * 0.40;
   float radialPush = (benchStep * 1.65 + buttress * 0.95) * flankMask * uEscapeHorizonNightBlend;
   // Stepped caprock rim notches along the top plateau skyline
   float rimMask = smoothstep(22.0, 28.5, ehWp0.y);
@@ -460,7 +463,26 @@ if (uEscapeHorizonNightBlend > 0.001 && ehWp0.z >= 20.0 && ehWp0.y > 4.0) {
 }
 vec4 ehWp = modelMatrix * vec4(transformed, 1.0);
 vEhWorldPos = ehWp.xyz;
-vEhWorldNorm = normalize(mat3(modelMatrix) * objectNormal);`,
+{
+  vec3 wn = normalize(mat3(modelMatrix) * objectNormal);
+  float wallMask = 1.0 - smoothstep(0.45, 0.80, wn.y);
+  float talusAO = mix(0.58, 1.06, smoothstep(-1.5, 16.0, ehWp.y));
+  float capSlope = smoothstep(0.42, 0.84, wn.y);
+  vec2 bhD = ehWp.xz - vec2(12.0, 40.0);
+  float basinHaze = (1.0 - smoothstep(-1.0, 15.0, ehWp.y)) * smoothstep(676.0, 5184.0, dot(bhD, bhD));
+  vEhPackA = vec4(wallMask, talusAO, capSlope, basinHaze);
+
+  float rimHeight = smoothstep(18.5, 28.5, ehWp.y);
+  float moonFace = clamp(dot(wn, vec3(-0.7219, 0.4813, -0.5013)), 0.0, 1.0);
+  float starlitBase = rimHeight * (capSlope * 0.85 + moonFace * 0.72);
+  float overhangMask = wallMask * smoothstep(6.0, 15.0, ehWp.y);
+  float azOut = ehWp.z >= 20.0 ? (ehAz != 0.0 ? ehAz : atan(ehWp.z - 52.0, ehWp.x - 18.0)) : 0.0;
+  vEhPackB = vec3(azOut, starlitBase, overhangMask);
+
+  float smoothY = mix(0.14, 0.24, smoothstep(0.0, 26.0, ehWp.y));
+  vec3 flatWallN = normalize(vec3(wn.x, mix(wn.y, smoothY, wallMask * 0.92), wn.z));
+  vEhFlatViewN = normalize((viewMatrix * vec4(flatWallN, 0.0)).xyz);
+}`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -468,7 +490,9 @@ vEhWorldNorm = normalize(mat3(modelMatrix) * objectNormal);`,
         `#include <common>
 uniform float uEscapeHorizonNightBlend;
 varying vec3 vEhWorldPos;
-varying vec3 vEhWorldNorm;
+varying vec4 vEhPackA;
+varying vec3 vEhPackB;
+varying vec3 vEhFlatViewN;
 float ehHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
   q += dot(q, q.yzx + 33.33);
@@ -495,31 +519,28 @@ if (uEscapeHorizonNightBlend > 0.001) {
     float talusAO = mix(0.65, 1.04, smoothstep(-1.5, 16.0, wp.y));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.048, 0.049, 0.062) * talusAO, uEscapeHorizonNightBlend);
   } else {
-    vec3 wn = vEhWorldNorm;
-    float wallMask = 1.0 - smoothstep(0.45, 0.80, wn.y);
+    float wallMask = vEhPackA.x;
+    float talusAO = vEhPackA.y;
+    float capSlope = vEhPackA.z;
+    float basinHaze = vEhPackA.w;
+    float ang = vEhPackB.x;
+    float starlitBase = vEhPackB.y;
+    float overhangMask = vEhPackB.z;
 
-    // 3-noise fast path: irregular warped sedimentary strata + steep-flank rain-cut erosion gullies
+    // 1-noise vertex-hoisted fast path: warped sedimentary strata + trig rain-cut gullies
     float hCoord = wp.x * 0.044 + wp.z * 0.032;
-    float warp = ehNoise(vec2(hCoord * 1.45, wp.y * 0.048));
+    float warp = 0.5 + 0.30 * sin(hCoord * 3.1 + wp.y * 0.14) + 0.20 * cos(hCoord * 6.7 - wp.y * 0.09);
     float strataY = wp.y * 0.24 + (warp - 0.5) * 4.4;
     float strata = smoothstep(0.16, 0.86, ehNoise(vec2(hCoord * 1.15 + warp * 0.7, strataY * 1.85)));
 
-    float erosion = 0.5;
-    if (wallMask > 0.02) {
-      float ang = atan(wp.z - 52.0, wp.x - 18.0);
-      erosion = mix(0.5, ehNoise(vec2(ang * 145.0 + warp * 2.8, wp.y * 0.055)), wallMask);
-    }
-    float gullyCrevice = smoothstep(0.20, 0.82, erosion);
+    float gullyWave = 0.5 + 0.32 * sin(ang * 145.0 + warp * 2.8 + wp.y * 0.12) + 0.18 * cos(ang * 290.0 - wp.y * 0.08);
+    float gullyCrevice = smoothstep(0.20, 0.82, mix(0.5, gullyWave, wallMask));
 
     // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
-    float talusAO = mix(0.58, 1.06, smoothstep(-1.5, 16.0, wp.y));
-    float capSlope = smoothstep(0.42, 0.84, wn.y);
     float benchPhase = fract((wp.y + (warp - 0.5) * 4.2) / 6.2);
     float benchLedge = smoothstep(0.08, 0.24, benchPhase) * (1.0 - smoothstep(0.76, 0.92, benchPhase));
-    float overhangAO = mix(1.0, mix(0.75, 1.08, benchLedge), wallMask * smoothstep(6.0, 15.0, wp.y));
-    float rimHeight = smoothstep(18.5, 28.5, wp.y);
-    float moonFace = clamp(dot(wn, vec3(-0.7219, 0.4813, -0.5013)), 0.0, 1.0);
-    float starlitRim = rimHeight * (capSlope * 0.85 + moonFace * 0.72) * (0.55 + 0.65 * strata);
+    float overhangAO = mix(1.0, mix(0.75, 1.08, benchLedge), overhangMask);
+    float starlitRim = starlitBase * (0.55 + 0.65 * strata);
 
     vec3 darkBed = vec3(0.028, 0.031, 0.044);
     vec3 lightBed = vec3(0.098, 0.095, 0.108);
@@ -530,8 +551,6 @@ if (uEscapeHorizonNightBlend > 0.001) {
     erodedCol += vec3(0.012, 0.015, 0.022) * capSlope * (0.5 + 0.5 * strata);
 
     // Subtle nocturnal desert aerial-perspective veil along distant mesa talus bases
-    vec2 bhD = wp.xz - vec2(12.0, 40.0);
-    float basinHaze = (1.0 - smoothstep(-1.0, 15.0, wp.y)) * smoothstep(676.0, 5184.0, dot(bhD, bhD));
     erodedCol = mix(erodedCol, vec3(0.062, 0.074, 0.108), basinHaze * 0.56);
 
     diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
@@ -541,17 +560,8 @@ if (uEscapeHorizonNightBlend > 0.001) {
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-if (uEscapeHorizonNightBlend > 0.001 && vEhWorldPos.z >= 20.0) {
-  vec3 wn = vEhWorldNorm;
-  // Dampen rhythmic horizontal ring oscillation in the GLB mesh geometric normal on flanks
-  // without expensive per-pixel dFdx/dFdy cotangent bump derivatives on distant night mesas
-  float wallMask = 1.0 - smoothstep(0.50, 0.84, wn.y);
-  if (wallMask > 0.02) {
-    float smoothY = mix(0.14, 0.24, smoothstep(0.0, 26.0, vEhWorldPos.y));
-    vec3 flatWallN = normalize(vec3(wn.x, mix(wn.y, smoothY, wallMask * 0.92), wn.z));
-    vec3 baseViewN = normalize((viewMatrix * vec4(flatWallN, 0.0)).xyz);
-    normal = normalize(mix(normal, baseViewN, uEscapeHorizonNightBlend));
-  }
+if (uEscapeHorizonNightBlend > 0.001 && vEhWorldPos.z >= 20.0 && vEhPackA.x > 0.02) {
+  normal = normalize(mix(normal, normalize(vEhFlatViewN), uEscapeHorizonNightBlend));
 }`,
       );
   };
