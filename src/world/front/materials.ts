@@ -926,7 +926,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v13';
+  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v14';
   exitHaze.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
@@ -1010,17 +1010,19 @@ float hazeFastSin(float x) {
   float talusGully = 0.5 + 0.5 * hazeFastSin(hx * 26.0 + hy * 9.5 + hazeFastSin(hx * 8.5) * 1.2);
   float talusRidge = smoothstep(0.55, 0.92, talusGully) * talusApron;
   float talusShadow = smoothstep(0.42, 0.08, talusGully) * talusApron;
-  float mesaSunFace = clamp(smoothstep(0.20, -0.14, hx) * smoothstep(-0.34, -0.02, hx)
-                          + smoothstep(-0.28, -0.58, hx) * 0.62, 0.0, 1.0);
-  vec3 mesaShadow = mix(vec3(0.22, 0.11, 0.09), vec3(0.50, 0.27, 0.16), mesaBand * 0.78);
-  vec3 mesaLit = mix(vec3(0.72, 0.40, 0.19), vec3(1.00, 0.78, 0.42), mesaBand * 0.76);
-  vec3 mesaCol = mix(mesaShadow, mesaLit, mesaSunFace * 0.90);
-  mesaCol *= (1.0 - cliffUndercut * 0.56 - fluteCrevice * 0.28 - talusShadow * 0.20);
-  mesaCol = mix(mesaCol, vec3(1.00, 0.76, 0.42), fluteRib * (0.12 + mesaSunFace * 0.26));
-  mesaCol = mix(mesaCol, vec3(0.78, 0.49, 0.26), talusApron * 0.26 + talusRidge * (0.14 + mesaSunFace * 0.14));
-  mesaCol = mix(mesaCol, vec3(1.00, 0.93, 0.64), clamp(capRim * (0.78 + mesaSunFace * 0.24), 0.0, 0.96));
-  col = mix(col, vec3(1.00, 0.90, 0.60), mesaBackGlow * 0.32);
-  col = mix(col, mesaCol, mesaMask * 0.96);
+  float mesaSunFace = clamp(smoothstep(0.14, -0.10, hx) * smoothstep(-0.34, -0.02, hx)
+                          + smoothstep(-0.26, -0.58, hx) * 0.68, 0.0, 1.0);
+  // Crisp leeward escarpment shadow & cool atmospheric desert-violet cliff bounce on shaded mesa facets
+  float mesaLeeCliff = smoothstep(0.02, 0.24, hx) * (1.0 - smoothstep(0.32, 0.56, hx)) * smoothstep(0.008, 0.085, mesaDepth);
+  vec3 mesaShadow = mix(vec3(0.20, 0.11, 0.13), vec3(0.47, 0.27, 0.20), mesaBand * 0.78);
+  vec3 mesaLit = mix(vec3(0.76, 0.42, 0.20), vec3(1.00, 0.80, 0.44), mesaBand * 0.78);
+  vec3 mesaCol = mix(mesaShadow, mesaLit, mesaSunFace * 0.92);
+  mesaCol *= (1.0 - cliffUndercut * 0.60 - fluteCrevice * 0.42 - talusShadow * 0.24 - mesaLeeCliff * 0.28);
+  mesaCol = mix(mesaCol, vec3(1.00, 0.79, 0.44), fluteRib * (0.14 + mesaSunFace * 0.30));
+  mesaCol = mix(mesaCol, vec3(0.78, 0.49, 0.26), talusApron * 0.24 + talusRidge * (0.16 + mesaSunFace * 0.16));
+  mesaCol = mix(mesaCol, vec3(1.00, 0.94, 0.66), clamp(capRim * (0.82 + mesaSunFace * 0.22), 0.0, 0.97));
+  col = mix(col, vec3(1.00, 0.90, 0.60), mesaBackGlow * 0.30);
+  col = mix(col, mesaCol, mesaMask * 0.97);
   // Layered sunlit desert dune ridges with crisp asymmetric crests, sunlit windward slopes, and shaded terracotta slip faces
   float duneFarY = -0.34 + 0.068 * hazeFastSin(hx * 1.85 - 0.4) + 0.024 * hazeFastSin(hx * 4.3 + 1.1);
   float duneFarMask = smoothstep(duneFarY + 0.008, duneFarY - 0.004, hy) * smoothstep(-1.08, -0.58, hy);
