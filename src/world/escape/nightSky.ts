@@ -405,6 +405,114 @@ interface SavedMaterialColor {
 interface SavedBasicMaterialColor {
   mat: THREE.MeshBasicMaterial;
   color: THREE.Color;
+  nightBlendUniform: { value: number };
+}
+
+interface SavedUnlitSandMaterial {
+  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial;
+  nightBlendUniform: { value: number };
+}
+
+/**
+ * Installs a reversible night-only shader hook on unlit MeshBasicMaterial exterior
+ * canyon rock walls or canyon floor sand so warm daytime vertex-lit textures convert
+ * cleanly to moonlit blue-grey rock/sand at night without crushing shadowed rock
+ * crevices to pure black (0 extra draw calls; byte-identical at blend = 0).
+ */
+function ensureUnlitNightMoonlight(
+  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial,
+  mode: 'rock' | 'sand' | 'farSand',
+): { value: number } {
+  const key =
+    mode === 'rock'
+      ? 'escapeUnlitRockNightBlend'
+      : mode === 'farSand'
+        ? 'escapeFarSandNightBlend'
+        : 'escapeUnlitSandNightBlend';
+  const existing = mat.userData[key] as { value: number } | undefined;
+  if (existing) return existing;
+
+  const nightBlendUniform = { value: 0 };
+  mat.userData[key] = nightBlendUniform;
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v2`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevCompile) prevCompile(shader, renderer);
+    shader.uniforms.uEscapeUnlitNightBlend = nightBlendUniform;
+    if (mode === 'farSand') {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying float vEscapeNightWorldZ;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+vEscapeNightWorldZ = (modelMatrix * vec4(transformed, 1.0)).z;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform float uEscapeUnlitNightBlend;
+varying float vEscapeNightWorldZ;`,
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `if (uEscapeUnlitNightBlend > 0.001) {
+  float farSandMask = smoothstep(13.0, 16.5, vEscapeNightWorldZ) * uEscapeUnlitNightBlend;
+  if (farSandMask > 0.001) {
+    float sandLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+    float moonSandLuma = max(sandLuma * 0.34 + 0.044, 0.040);
+    vec3 moonSand = moonSandLuma * vec3(0.70, 0.76, 0.90);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, moonSand, farSandMask);
+  }
+}
+#include <dithering_fragment>`,
+        );
+      return;
+    }
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <common>',
+      `#include <common>
+uniform float uEscapeUnlitNightBlend;`,
+    );
+    if (mode === 'rock') {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+if (uEscapeUnlitNightBlend > 0.001) {
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(diffuse, vec3(0.02)), uEscapeUnlitNightBlend);
+}`,
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `if (uEscapeUnlitNightBlend > 0.001) {
+  float rockLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonLuma = max(rockLuma * 0.28 + 0.044, 0.040);
+  vec3 moonRock = moonLuma * vec3(0.60, 0.72, 1.04);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonRock, uEscapeUnlitNightBlend);
+}
+#include <dithering_fragment>`,
+        );
+    } else {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `if (uEscapeUnlitNightBlend > 0.001) {
+  float sandLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonSandLuma = max(sandLuma * 0.34 + 0.044, 0.040);
+  vec3 moonSand = moonSandLuma * vec3(0.70, 0.76, 0.90);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonSand, uEscapeUnlitNightBlend);
+}
+#include <dithering_fragment>`,
+      );
+    }
+  };
+  mat.needsUpdate = true;
+  return nightBlendUniform;
 }
 
 interface SavedHorizonMaterial {
@@ -779,6 +887,7 @@ interface SavedSceneState {
   lampColor: THREE.Color | null;
   savedGroundColors: SavedMaterialColor[];
   savedUnlitRockColors: SavedBasicMaterialColor[];
+  savedUnlitSandMats: SavedUnlitSandMaterial[];
   savedHorizonMats: SavedHorizonMaterial[];
   savedHorizonNormals: SavedHorizonNormals[];
   savedDaytimeHaze: SavedDaytimeHaze[];
@@ -852,7 +961,9 @@ export class EscapeNightAtmosphereController {
       const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
 
       const savedGroundColors: SavedMaterialColor[] = [];
+      const savedUnlitSandMats: SavedUnlitSandMaterial[] = [];
       const seenMats = new Set<THREE.MeshStandardMaterial>();
+      const seenBasicSandMats = new Set<THREE.MeshBasicMaterial>();
       const registerSandMesh = (node: THREE.Object3D): void => {
         if (!(node instanceof THREE.Mesh)) return;
         const mats = Array.isArray(node.material) ? node.material : [node.material];
@@ -860,6 +971,12 @@ export class EscapeNightAtmosphereController {
           if (m instanceof THREE.MeshStandardMaterial && !seenMats.has(m)) {
             seenMats.add(m);
             savedGroundColors.push({ mat: m, color: m.color.clone() });
+          } else if (m instanceof THREE.MeshBasicMaterial && !seenBasicSandMats.has(m)) {
+            seenBasicSandMats.add(m);
+            savedUnlitSandMats.push({
+              mat: m,
+              nightBlendUniform: ensureUnlitNightMoonlight(m, 'sand'),
+            });
           }
         }
       };
@@ -870,18 +987,28 @@ export class EscapeNightAtmosphereController {
         }
       }
       // Also tint Blender hero sand/ground meshes in camp/front when loaded in browser
+      const seenLambertFarSandMats = new Set<THREE.MeshLambertMaterial>();
       scene.traverse((node) => {
-        if (
-          node instanceof THREE.Mesh &&
-          /^(camp|front|tomb_front).*?(sand|ground|court)/i.test(node.name)
-        ) {
+        if (!(node instanceof THREE.Mesh)) return;
+        if (/^(camp|front|tomb_front).*?(sand|ground|court)/i.test(node.name)) {
           registerSandMesh(node);
+        } else if (node.name === 'front_facade_hero') {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (m instanceof THREE.MeshLambertMaterial && !seenLambertFarSandMats.has(m)) {
+              seenLambertFarSandMats.add(m);
+              savedUnlitSandMats.push({
+                mat: m,
+                nightBlendUniform: ensureUnlitNightMoonlight(m, 'farSand'),
+              });
+            }
+          }
         }
       });
 
-      // Cool & darken unlit MeshBasicMaterial slot-canyon rock walls (Front 177230b2+)
-      // during night escape so warm daytime vertex-lit canyon rock matches the moonlit
-      // exterior slate without altering daylight or standalone MeshStandardMaterial builds.
+      // Cool & lift unlit MeshBasicMaterial slot-canyon rock walls (Front 177230b2+)
+      // during night escape so warm daytime vertex-lit canyon rock reads as moonlit
+      // blue-grey stone with zero pure-black crush without altering daylight builds.
       const savedUnlitRockColors: SavedBasicMaterialColor[] = [];
       const seenBasicRockMats = new Set<THREE.MeshBasicMaterial>();
       const registerUnlitRockMesh = (node: THREE.Object3D): void => {
@@ -890,7 +1017,11 @@ export class EscapeNightAtmosphereController {
         for (const m of mats) {
           if (m instanceof THREE.MeshBasicMaterial && !seenBasicRockMats.has(m)) {
             seenBasicRockMats.add(m);
-            savedUnlitRockColors.push({ mat: m, color: m.color.clone() });
+            savedUnlitRockColors.push({
+              mat: m,
+              color: m.color.clone(),
+              nightBlendUniform: ensureUnlitNightMoonlight(m, 'rock'),
+            });
           }
         }
       };
@@ -943,6 +1074,7 @@ export class EscapeNightAtmosphereController {
         lampColor: lampLight ? lampLight.color.clone() : null,
         savedGroundColors,
         savedUnlitRockColors,
+        savedUnlitSandMats,
         savedHorizonMats: [],
         savedHorizonNormals: [],
         savedDaytimeHaze,
@@ -1072,7 +1204,12 @@ export class EscapeNightAtmosphereController {
     }
     for (const entry of s.savedUnlitRockColors) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightUnlitRockColor, blend);
+      entry.nightBlendUniform.value = blend;
     }
+    for (const entry of s.savedUnlitSandMats) {
+      entry.nightBlendUniform.value = blend;
+    }
+    scene.userData.escapeNightBlend = blend;
     for (const entry of s.savedHorizonMats) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightHorizonColor, blend);
       entry.mat.normalScale.set(
@@ -1145,7 +1282,12 @@ export class EscapeNightAtmosphereController {
     }
     for (const entry of s.savedUnlitRockColors) {
       entry.mat.color.copy(entry.color);
+      entry.nightBlendUniform.value = 0;
     }
+    for (const entry of s.savedUnlitSandMats) {
+      entry.nightBlendUniform.value = 0;
+    }
+    s.scene.userData.escapeNightBlend = 0;
     for (const entry of s.savedHorizonMats) {
       entry.mat.color.copy(entry.color);
       entry.mat.normalScale.copy(entry.normalScale);
