@@ -145,6 +145,50 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 }
                 posAttr.needsUpdate = true;
                 doorGeo.computeVertexNormals();
+                // Bake true 3D normal-driven chiseled sandstone bevel highlights & ray-valley AO
+                // directly into the carved solar wheel medallion vertex colors (zero fragment cost).
+                const normAttr = doorGeo.getAttribute('normal');
+                if (normAttr) {
+                  let wheelYSum = 0;
+                  let wheelCount = 0;
+                  for (let i = 0; i < posAttr.count; i++) {
+                    if (posAttr.getZ(i) > 0.155) {
+                      wheelYSum += posAttr.getY(i);
+                      wheelCount++;
+                    }
+                  }
+                  const wheelCy = wheelCount > 0 ? wheelYSum / wheelCount : -0.25;
+                  const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+                  const dCols = new Float32Array(posAttr.count * 3);
+                  for (let i = 0; i < posAttr.count; i++) {
+                    const vx = posAttr.getX(i);
+                    const vy = posAttr.getY(i);
+                    const vz = posAttr.getZ(i);
+                    let rCol = 1.0;
+                    let gCol = 1.0;
+                    let bCol = 1.0;
+                    if (vz > 0.153) {
+                      const nx = normAttr.getX(i);
+                      const ny = normAttr.getY(i);
+                      const rDist = Math.hypot(vx, vy - wheelCy);
+                      const relief = clamp01((vz - 0.153) / 0.042);
+                      const valleyAO = (1.0 - relief) * 0.26;
+                      const bevelDot = nx * -0.58 + ny * 0.72;
+                      const bevelLit = Math.max(0, bevelDot) * (0.16 + 0.14 * relief);
+                      const bevelShadow = Math.max(0, -bevelDot) * (0.18 + 0.10 * relief);
+                      const hubSocketAO = clamp01((0.15 - rDist) / 0.09) * (1.0 - relief * 0.45) * 0.22;
+                      const shade = Math.max(0.58, Math.min(1.26, 1.0 - valleyAO - bevelShadow - hubSocketAO + bevelLit));
+                      const warmShift = bevelLit * 0.12 - (valleyAO + bevelShadow) * 0.08;
+                      rCol = Math.min(1.28, shade * (1.0 + Math.max(0, warmShift) * 0.45));
+                      gCol = shade;
+                      bCol = Math.max(0.48, shade * (1.0 - Math.abs(warmShift) * 0.55));
+                    }
+                    dCols[i * 3] = rCol;
+                    dCols[i * 3 + 1] = gCol;
+                    dCols[i * 3 + 2] = bCol;
+                  }
+                  doorGeo.setAttribute('color', new THREE.BufferAttribute(dCols, 3));
+                }
               }
               clonedHeroGeometries.push(doorGeo);
               heroDoorSlab.geometry = doorGeo;
@@ -163,6 +207,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 map: srcDoor.map,
                 normalMap: srcDoor.normalMap,
                 normalScale: srcDoor.normalScale.clone(),
+                vertexColors: true,
               });
               applyFrontCanyonShadow(doorShadowMat, 'door');
               clonedHeroMaterials.push(doorShadowMat);
