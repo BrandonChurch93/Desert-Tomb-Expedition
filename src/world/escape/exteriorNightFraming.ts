@@ -1050,7 +1050,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim;`,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v15';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v16';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1113,6 +1113,15 @@ varying vec3 vMrEmisAdd;`,
   vec3 rightWallCoolRim = vec3(0.125, 0.175, 0.290) * rightWallRim + vec3(0.030, 0.044, 0.076) * rightWallFace * rightLowerBand * (0.40 + 0.60 * rightStrataRidge);
   vec3 rightWallFill = vec3(0.15, 0.20, 0.32) * rightWallFace * rightLowerBand * (0.58 + 0.42 * rightStrataRidge);
 
+  // Matching restrained moonlit sand-bounce on the far-left canyon cliff lower base (mouthLeftGeo at x ≈ 8.5..14)
+  // so its base behind the foreground boulder reads as stepped nocturnal sandstone rather than a pitch-black band
+  float leftWallSide = smoothstep(7.5, 9.4, wp.x);
+  float leftWallFace = smoothstep(-0.10, 0.65, dot(wn, viewDir)) * (1.0 - smoothstep(0.42, 0.82, wn.y)) * leftWallSide;
+  float leftLowerBand = smoothstep(-1.35, -0.82, wp.y) * (1.0 - smoothstep(0.6, 2.2, wp.y));
+  float leftWallRim = leftWallFace * leftLowerBand * clamp(edgeFresnel * 0.72 + upperLedge * 0.45 + 0.42, 0.0, 1.0) * rightStrataRidge;
+  vec3 leftWallCoolRim = vec3(0.110, 0.148, 0.245) * leftWallRim + vec3(0.038, 0.052, 0.088) * leftWallFace * leftLowerBand * (0.45 + 0.55 * rightStrataRidge);
+  vec3 leftWallFill = vec3(0.16, 0.21, 0.34) * leftWallFace * leftLowerBand * (0.55 + 0.45 * rightStrataRidge);
+
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
   vec3 chippedCatch = vec3(0.095, 0.13, 0.20) * (mrDot * mrDot) * lowRockMask;
   // Subtle moonlit upper-shoulder catchlight on foreground canyon-mouth boulders & path cobbles
@@ -1134,8 +1143,8 @@ varying vec3 vMrEmisAdd;`,
   // from the expedition camp lantern so the framing walls read as warm desert sandstone (SR4 13b)
   vec3 cliffSandstoneWarmth = vec3(0.085, 0.048, 0.024) * sideFace * cliffMask * (0.45 + 0.55 * warmNdotL) * smoothstep(-1.1, 0.2, wp.y);
 
-  vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + cliffSandstoneWarmth + rightWallFill;
-  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + lowBoulderMoonCatch + vec3(0.018, 0.022, 0.032) * shelfSand;
+  vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + cliffSandstoneWarmth + rightWallFill + leftWallFill;
+  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + leftWallCoolRim + lowBoulderMoonCatch + vec3(0.018, 0.022, 0.032) * shelfSand;
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
