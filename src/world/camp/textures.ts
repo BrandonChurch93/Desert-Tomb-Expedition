@@ -1000,11 +1000,11 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       const shade =
         (0.86 + plankShift * 0.52 + streak * 0.16 + (grain - 0.5) * 0.18 + (fineFiber - 0.5) * 0.08) *
         (1 - seam * 0.54 - bevel * 0.20 - knot * 0.24 - split * 0.26 - nail * 0.52);
-      const rBase = 194 + plankWarm * 26;
-      const gBase = 171 + plankWarm * 22;
-      const bBase = 140 + plankWarm * 16;
-      out[0] = Math.min(255, rBase * shade + dust * 62);
-      out[1] = Math.min(255, gBase * shade + dust * 56);
+      const rBase = 176 + plankWarm * 24;
+      const gBase = 159 + plankWarm * 20;
+      const bBase = 139 + plankWarm * 15;
+      out[0] = Math.min(255, rBase * shade + dust * 54);
+      out[1] = Math.min(255, gBase * shade + dust * 51);
       out[2] = Math.min(255, bBase * shade + dust * 46);
 
       return {
