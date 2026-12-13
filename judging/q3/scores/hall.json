@@ -2,48 +2,49 @@
   "unit": "hall",
   "unit_name": "Gallery Hall",
   "branch": "quality3/hall",
-  "commit": "06cf9c193cef8a4bc87e1092d84f044b659a7462",
-  "owner": "/root/scorpion_unit_builder",
-  "rejudge": 207,
+  "commit": "32f44a8d2b0e57a9e5d6490ddccc448b7e82146e",
+  "rejudge": 219,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "f89e7ab3b4dc9958b0100ca08e4e1becafac47bf",
-  "sheet": "judging/q3/sheets/hall-06cf9c19-sheet.jpg",
+  "previous_commit": "06cf9c193f7aa79112bb29094466353b5452e7e2",
+  "sheet": "judging/q3/sheets/hall-32f44a8d-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": true,
-  "freshness_fix_commit": "20c79aaf",
+  "freshness_fix_826e6355": {
+    "present": false,
+    "still_fresh_diff_px": 0,
+    "note": "32f44a8d does not contain commit 826e6355, yet tools/still-fresh.test.mjs passed cleanly with 0 differing pixels on the full suite run."
+  },
+  "reopened_surfaces": "Trials 36-43 reopened already-passed Gallery Hall surfaces (wall torches, travertine plinths and chamfer catchlights, architrave beams/coffers, south doorway lintel soffit/reveals, falling sand column dust falloff, and north Burial doorway shell liner); at normal size the warm south doorway soffit/reveal bounce (T39/T42), sealed north doorway liner (T43, zero sky slits), and deeper beam/coffer and plinth relief read cleanly without disturbing the 9.9 look, while torch metal and upper sand-dust falloff are subtle.",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
-      "near-door": {
-        "legs_ms": { "A1": 1560.6, "B1": 969.7, "A2": 1574.2, "B2": 985.7, "A3": 1556.8 },
-        "base_median_ms": 1560.6,
-        "base_mean_ms": 1563.87,
-        "base_spread_ms": 17.4,
-        "base_spread_pct": 1.11,
-        "trial_mean_ms": 977.70,
-        "delta_vs_base_median_pct": -37.35,
-        "delta_vs_base_mean_pct": -37.48,
-        "draw_calls": 144,
-        "triangles": 356313,
-        "base_draw_calls": 142,
-        "base_triangles": 356271,
-        "verdict": "PASS"
-      },
       "gallery.look": {
-        "legs_ms": { "A1": 2270.9, "B1": 2254.5, "A2": 2323.9, "B2": 2243.9, "A3": 2295.3 },
-        "base_median_ms": 2295.3,
-        "base_mean_ms": 2296.70,
-        "base_spread_ms": 53.0,
-        "base_spread_pct": 2.31,
-        "trial_mean_ms": 2249.20,
-        "delta_vs_base_median_pct": -2.01,
-        "delta_vs_base_mean_pct": -2.07,
+        "legs_ms": { "A1": 2349.8, "B1": 2272.0, "A2": 2310.6, "B2": 2301.9, "A3": 2320.9 },
+        "base_median_ms": 2320.9,
+        "base_mean_ms": 2327.10,
+        "base_spread_pct": 1.69,
+        "trial_mean_ms": 2286.95,
+        "delta_vs_base_median_pct": -1.46,
+        "delta_vs_base_mean_pct": -1.73,
         "draw_calls": 252,
-        "triangles": 1129768,
+        "triangles": 1129776,
         "base_draw_calls": 251,
         "base_triangles": 1138724,
+        "verdict": "PASS"
+      },
+      "near-door": {
+        "legs_ms": { "A1": 1558.1, "B1": 995.9, "A2": 1567.5, "B2": 978.6, "A3": 1546.2 },
+        "base_median_ms": 1558.1,
+        "base_mean_ms": 1557.27,
+        "base_spread_pct": 1.37,
+        "trial_mean_ms": 987.25,
+        "delta_vs_base_median_pct": -36.64,
+        "delta_vs_base_mean_pct": -36.60,
+        "draw_calls": 144,
+        "triangles": 356321,
+        "base_draw_calls": 142,
+        "base_triangles": 356271,
         "verdict": "PASS"
       }
     }
@@ -54,19 +55,12 @@
     "files_total": 108,
     "tests_passed": 728,
     "tests_total": 728,
-    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit contains 826e6355 as 20c79aaf)",
     "verdict": "PASS"
   },
-  "notes": "Finished Trial 35 (06cf9c19) cleanly; newer Trial 37 replacement (f1db5081) is queued for the post-midnight single pass. Trials 27-35 elevate Gallery Hall to museum-grade craft: antique gold-leaf PBR & carved relief on the south-wall mural hieroglyphs (06cf9c19), bevelled limestone threshold sill and sand dust lip at the south doorway (194e8be8), hammered antique gold-leaf shaft relief & subtle stone-drum joints on the monumental columns (a87b8eec), aged midnight-lapis plaster & embossed star relief on the ceiling (9aa017ef), beam-to-wall corner contact shade (9d0a7079), warm torch-graze patina on plinth upper bevels (7312f6c5), wind-sculpted desert sand ripple relief & warm ochre tone (2338e50e), chiseled flagstone bevel relief & sand feather trim (9ef17e7e), and sand-cone outer apron contact-dust halo (ce1cf69e). Holds a standout 9.9 PASS with spotless rough/film parity, -37.35% near-door and -2.01% gallery.look headroom, and 108/108 tests PASS.",
-  "top_three_gaps": [
-    "In 03-hall-near-door-rough, the antique gold-leaf mural hieroglyphs, south-wall ashlar dado, and bevelled limestone threshold sill read crisply, while the dark shadowed recess inside the upper doorway lintel soffit could carry a whisper more warm indirect bounce from the hall floor sand.",
-    "In 01-hall-look-rough and 02-hall-look-film, the hammered gold-leaf column shafts, lapis star ceiling, and wind-sculpted floor sand ripples look museum-grade, while the far-end Burial Chamber doorway darkness at the center vanishing point could carry a touch softer atmospheric falloff around the top of the falling sand column.",
-    "In 04-hall-back-rough (looking south past the sand cone), the sand-cone outer apron halo and flagstone bevels read naturally, while the near left and right foreground column plinth bases in deep shadow could show slightly crisper low-angle edge catchlight against the sand bank."
-  ],
-  "timestamp_mt": "2026-12-12 11:25:56 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1525,
-    "lowest_shm_free_mb": 1168,
-    "lowest_mem_avail_mb": 4355
-  }
+  "lowest_resources": {
+    "root_free_mb": 1596,
+    "shm_free_mb": 1149,
+    "mem_available_mb": 4426
+  },
+  "timestamp_mst": "2026-12-13 03:44 MST"
 }
