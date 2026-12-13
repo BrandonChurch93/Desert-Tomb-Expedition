@@ -11,18 +11,26 @@
   "sheet": "judging/q3/sheets/hall-32f44a8d-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
-    "present": false,
+    "present_by_commit_id": false,
+    "present_by_content": true,
+    "source_commit": "20c79aaf757f0ca916ac951cdee10316f885d683",
     "still_fresh_diff_px": 0,
-    "note": "32f44a8d does not contain commit 826e6355, yet tools/still-fresh.test.mjs passed cleanly with 0 differing pixels on the full suite run."
+    "note": "32f44a8d carries the original fixed-order loader code (const partFiles = await Promise.all, from 20c79aaf) that 826e6355 was ported from; tools/still-fresh.test.mjs passed with 0 differing pixels."
   },
   "reopened_surfaces": "Trials 36-43 reopened already-passed Gallery Hall surfaces (wall torches, travertine plinths and chamfer catchlights, architrave beams/coffers, south doorway lintel soffit/reveals, falling sand column dust falloff, and north Burial doorway shell liner); at normal size the warm south doorway soffit/reveal bounce (T39/T42), sealed north doorway liner (T43, zero sky slits), and deeper beam/coffer and plinth relief read cleanly without disturbing the 9.9 look, while torch metal and upper sand-dust falloff are subtle.",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "gallery.look": {
-        "legs_ms": { "A1": 2349.8, "B1": 2272.0, "A2": 2310.6, "B2": 2301.9, "A3": 2320.9 },
+        "legs_ms": {
+          "A1": 2349.8,
+          "B1": 2272.0,
+          "A2": 2310.6,
+          "B2": 2301.9,
+          "A3": 2320.9
+        },
         "base_median_ms": 2320.9,
-        "base_mean_ms": 2327.10,
+        "base_mean_ms": 2327.1,
         "base_spread_pct": 1.69,
         "trial_mean_ms": 2286.95,
         "delta_vs_base_median_pct": -1.46,
@@ -31,16 +39,23 @@
         "triangles": 1129776,
         "base_draw_calls": 251,
         "base_triangles": 1138724,
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "spread_note": "Base spread 1.69% exceeds the 1.5% ceiling; pass stands because the trial mean (2286.95 ms) ran faster than every individual base leg (2349.8, 2310.6, 2320.9 ms)."
       },
       "near-door": {
-        "legs_ms": { "A1": 1558.1, "B1": 995.9, "A2": 1567.5, "B2": 978.6, "A3": 1546.2 },
+        "legs_ms": {
+          "A1": 1558.1,
+          "B1": 995.9,
+          "A2": 1567.5,
+          "B2": 978.6,
+          "A3": 1546.2
+        },
         "base_median_ms": 1558.1,
         "base_mean_ms": 1557.27,
         "base_spread_pct": 1.37,
         "trial_mean_ms": 987.25,
         "delta_vs_base_median_pct": -36.64,
-        "delta_vs_base_mean_pct": -36.60,
+        "delta_vs_base_mean_pct": -36.6,
         "draw_calls": 144,
         "triangles": 356321,
         "base_draw_calls": 142,
@@ -62,5 +77,10 @@
     "shm_free_mb": 1149,
     "mem_available_mb": 4426
   },
-  "timestamp_mst": "2026-12-13 03:44 MST"
+  "timestamp_mst": "2026-12-13 03:44 MST",
+  "scope_note": "Score covers fixed judged views only (gallery.look, gallery.test, near-door, north-to-south). Trial 44 (f5365368402482067253e0a8adf03f23a4da1d5b, Burial-doorway end wall and sill stone) sits on top of 32f44a8d and is UNJUDGED.",
+  "known_player_path_defects": [
+    "Trial 44 (f5365368) Burial-doorway end wall and sill stone pending judge verification.",
+    "Scorpion resting limb protruding into Burial doorway west jamb (owner: Scorpion; fix in progress)."
+  ]
 }

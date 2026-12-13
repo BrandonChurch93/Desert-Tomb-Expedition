@@ -3,7 +3,7 @@
   "branch": "quality3/burial",
   "commit": "973efbe0104ea687bced33adaf2fec2a4853b042",
   "score": 9.9,
-  "verdict": "PASS — passed on re-run",
+  "verdict": "PASS \u2014 passed on re-run",
   "rejudge": 210,
   "timestamp_mt": "2026-12-13 12:30 AM MST",
   "freshness_fix_826e6355": {
@@ -22,26 +22,52 @@
       "burial.walker": {
         "draws_per_leg": 30,
         "run1": {
-          "base_legs_ms": [1083.6, 1118.6, 1061.4],
+          "base_legs_ms": [
+            1083.6,
+            1118.6,
+            1061.4
+          ],
           "base_median_ms": 1083.6,
           "base_spread_pct": 5.28,
-          "trial_legs_ms": [1115.9, 1122.1],
+          "trial_legs_ms": [
+            1115.9,
+            1122.1
+          ],
           "trial_mean_ms": 1119.0,
           "delta_pct": 3.27
         },
         "run2": {
-          "base_legs_ms": [1077.7, 1129.5, 1112.6],
+          "base_legs_ms": [
+            1077.7,
+            1129.5,
+            1112.6
+          ],
           "base_median_ms": 1112.6,
           "base_spread_pct": 4.66,
-          "trial_legs_ms": [1118.2, 1114.6],
+          "trial_legs_ms": [
+            1118.2,
+            1114.6
+          ],
           "trial_mean_ms": 1116.4,
           "delta_pct": 0.34
         },
         "pooled": {
-          "base_legs_ms": [1083.6, 1118.6, 1061.4, 1077.7, 1129.5, 1112.6],
+          "base_legs_ms": [
+            1083.6,
+            1118.6,
+            1061.4,
+            1077.7,
+            1129.5,
+            1112.6
+          ],
           "base_median_ms": 1098.1,
           "base_spread_pct": 6.2,
-          "trial_legs_ms": [1115.9, 1122.1, 1118.2, 1114.6],
+          "trial_legs_ms": [
+            1115.9,
+            1122.1,
+            1118.2,
+            1114.6
+          ],
           "trial_mean_ms": 1117.7,
           "delta_pct": 1.78,
           "pass": true,
@@ -62,5 +88,60 @@
     "Foreground doorway jambs in burial.walker remain slightly uniform in warm ochre tone despite the subtle vertical chisel specular break.",
     "Far-corner bronze treasure chests beside the dais sit slightly dark in the shadow pockets behind the standing braziers.",
     "Reverse view through the south doorway into the unlit Gallery Hall background shows a high-contrast dark rectangular opening."
-  ]
+  ],
+  "scope_note": "Passed score 9.9 at 973efbe0 covers fixed judged views only (burial.walker, burial.test). Re-Judge 220 on b4d31e91 FAILED timing (+2.94% median of 3 five-leg runs > +2.0% ceiling); passed head remains 973efbe0. Newer head feca0612 (Pass 2 lid seam + cost winback) sits on top and is unjudged.",
+  "known_player_path_defects": [
+    "Resting scorpion limb protrudes visibly into the lower-left west doorway jamb in burial.walker (confirmed visible on BOTH 973efbe0 and b4d31e91 sheets; owner: Scorpion; fix in progress).",
+    "Sarcophagus lid ash-dust & cartouche straight horizontal seam from dais at eye height (Pass 2 commit 5c1b5235 / feca0612 pending judge verification)."
+  ],
+  "rejudge_220_attempt": {
+    "commit": "b4d31e918a25c5e10dee24f41a25a73f564a3c57",
+    "verdict": "FAIL (timing)",
+    "look_check": "9.9 look HELD on fixed judged views (burial.walker, burial.test); foreground doorway jamb stratification (T171), far-corner chests (T172), bitumen oil pools (T174), and treasure pile contact AO/specular (T175) read cleanly.",
+    "scorpion_limb_on_sheet": true,
+    "freshness_fix_826e6355": {
+      "present": true,
+      "commit": "65765cceb"
+    },
+    "sheet": "judging/q3/sheets/burial-b4d31e91-sheet.jpg",
+    "frametime_burial_walker_5leg_30draw": {
+      "run1": {
+        "A1": 1070.5,
+        "B1": 1099.6,
+        "A2": 1094.8,
+        "B2": 1119.1,
+        "A3": 1077.7,
+        "base_median_ms": 1077.7,
+        "base_spread_pct": 2.25,
+        "trial_mean_ms": 1109.35,
+        "delta_pct": 2.94
+      },
+      "run2": {
+        "A1": 1141.7,
+        "B1": 1100.3,
+        "A2": 1108.5,
+        "B2": 1101.8,
+        "A3": 1091.5,
+        "base_median_ms": 1108.5,
+        "base_spread_pct": 4.53,
+        "trial_mean_ms": 1101.05,
+        "delta_pct": -0.67
+      },
+      "run3": {
+        "A1": 1100.9,
+        "B1": 1123.2,
+        "A2": 1065.2,
+        "B2": 1099.6,
+        "A3": 1073.5,
+        "base_median_ms": 1073.5,
+        "base_spread_pct": 3.33,
+        "trial_mean_ms": 1111.4,
+        "delta_pct": 3.53
+      },
+      "median_delta_pct": 2.94,
+      "verdict": "FAIL (> +2.0% ceiling)"
+    },
+    "tests": "not run after timing FAIL",
+    "timestamp_mst": "2026-12-13 04:06 MST"
+  }
 }
