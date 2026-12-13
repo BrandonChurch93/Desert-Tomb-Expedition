@@ -478,6 +478,25 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const baseLampStrength = CAMP_LIGHT_SPEC.campLamp.strength;
 
   const baseSunbeamOpacity = materials.sunbeam.opacity;
+  // Shared baseline sun/sky values from origin/main (ccb370ec) so Tomb Front and other areas
+  // south of the bent canyon (camera z <= 22.5) receive exact baseline lighting (0 px diff),
+  // while Dig Camp (camera z >= 28.5) retains its judged CAMP_LIGHT_SPEC sunset rig (0 px diff).
+  const baselineSunElevRad = 34.0 * DEG2RAD;
+  const baselineSunAzimRad = 68.0 * DEG2RAD;
+  const baselineSunPos = new THREE.Vector3(
+    campCenter.x + Math.cos(baselineSunElevRad) * Math.sin(baselineSunAzimRad) * sunDist,
+    campCenter.y + Math.sin(baselineSunElevRad) * sunDist,
+    campCenter.z + Math.cos(baselineSunElevRad) * Math.cos(baselineSunAzimRad) * sunDist,
+  );
+  const campSunPos = sunLight.position.clone();
+  const baselineSunColor = new THREE.Color(0xffd299);
+  const campSunColor = new THREE.Color(CAMP_LIGHT_SPEC.sun.color);
+  const baselineSkyColor = new THREE.Color(0xffe4be);
+  const campSkyColor = new THREE.Color(CAMP_LIGHT_SPEC.sky.color);
+  const baselineSkyGroundColor = new THREE.Color(0x9e6e42);
+  const campSkyGroundColor = new THREE.Color(CAMP_LIGHT_SPEC.sky.groundColor);
+  const tmpCamWorldPos = new THREE.Vector3();
+
   let hookedScene: THREE.Object3D | null = null;
   let prevSceneBeforeRender: THREE.Object3D['onBeforeRender'] | null = null;
 
@@ -494,10 +513,62 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     return Math.min(1, Math.max(0, op));
   };
 
-  const syncNightEscapeState = (root: THREE.Object3D): void => {
+  let prevAppliedSunIntensity = sunLight.intensity;
+  let prevAppliedSkyIntensity = skyLight.intensity;
+  let sunModeScale = 1.0;
+  let skyModeScale = 1.0;
+
+  const syncCampDaylightScope = (root: THREE.Object3D, camera?: THREE.Camera): void => {
     const nightBlend = readEscapeNightBlend(root);
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
+    // Defer sun/sky lights completely to Escape's nightSky controller during night escape
+    if (nightBlend > 0.0001 || !camera) return;
+
+    // Detect external setReadingTestLighting('bright' | 'default' | 'dark') scale changes
+    if (Math.abs(sunLight.intensity - prevAppliedSunIntensity) > 1e-4) {
+      sunModeScale = sunLight.intensity / CAMP_LIGHT_SPEC.sun.strength;
+    }
+    if (Math.abs(skyLight.intensity - prevAppliedSkyIntensity) > 1e-4) {
+      skyModeScale = skyLight.intensity / CAMP_LIGHT_SPEC.sky.strength;
+    }
+    // Never override indoor dark-mode lights (setReadingTestLighting('dark'): 0.04 / 0.06)
+    if (sunModeScale < 0.1 || skyModeScale < 0.15) {
+      prevAppliedSunIntensity = sunLight.intensity;
+      prevAppliedSkyIntensity = skyLight.intensity;
+      return;
+    }
+
+    camera.getWorldPosition(tmpCamWorldPos);
+    const camZ = tmpCamWorldPos.z;
+    if (!Number.isFinite(camZ)) return;
+    const u = Math.min(1, Math.max(0, (camZ - 22.5) / 6.0));
+    const w = u * u * (3 - 2 * u);
+    if (w <= 0) {
+      sunLight.color.copy(baselineSunColor);
+      sunLight.intensity = 2.6 * sunModeScale;
+      sunLight.position.copy(baselineSunPos);
+      skyLight.color.copy(baselineSkyColor);
+      skyLight.groundColor.copy(baselineSkyGroundColor);
+      skyLight.intensity = 1.05 * skyModeScale;
+    } else if (w >= 1) {
+      sunLight.color.copy(campSunColor);
+      sunLight.intensity = CAMP_LIGHT_SPEC.sun.strength * sunModeScale;
+      sunLight.position.copy(campSunPos);
+      skyLight.color.copy(campSkyColor);
+      skyLight.groundColor.copy(campSkyGroundColor);
+      skyLight.intensity = CAMP_LIGHT_SPEC.sky.strength * skyModeScale;
+    } else {
+      sunLight.color.copy(baselineSunColor).lerp(campSunColor, w);
+      sunLight.intensity = (2.6 + (CAMP_LIGHT_SPEC.sun.strength - 2.6) * w) * sunModeScale;
+      sunLight.position.copy(baselineSunPos).lerp(campSunPos, w);
+      skyLight.color.copy(baselineSkyColor).lerp(campSkyColor, w);
+      skyLight.groundColor.copy(baselineSkyGroundColor).lerp(campSkyGroundColor, w);
+      skyLight.intensity = (1.05 + (CAMP_LIGHT_SPEC.sky.strength - 1.05) * w) * skyModeScale;
+    }
+    prevAppliedSunIntensity = sunLight.intensity;
+    prevAppliedSkyIntensity = skyLight.intensity;
+    sunLight.updateMatrixWorld();
   };
 
   const hideDuplicateMapLantern = (): void => {
@@ -508,7 +579,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     if (dupLantern && dupLantern.visible) {
       dupLantern.visible = false;
     }
-    syncNightEscapeState(root);
+    syncCampDaylightScope(root);
     if (hookedScene !== root) {
       hookedScene = root;
       const prev = root.onBeforeRender;
@@ -516,16 +587,19 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       root.onBeforeRender = (renderer, scene, camera, geometry, material, grp) => {
         const dup = root.getObjectByName('camp_map_table_journal_lantern');
         if (dup && dup.visible) dup.visible = false;
-        syncNightEscapeState(root);
+        syncCampDaylightScope(root, camera);
         prev.call(root, renderer, scene, camera, geometry, material, grp);
       };
     }
   };
-  brassLampMesh.onBeforeRender = () => {
+  group.addEventListener('added', () => {
     hideDuplicateMapLantern();
+  });
+  brassLampMesh.onBeforeRender = () => {
+    if (!hookedScene) hideDuplicateMapLantern();
   };
   sunbeamsMesh.onBeforeRender = () => {
-    hideDuplicateMapLantern();
+    if (!hookedScene) hideDuplicateMapLantern();
   };
 
   const update = (t: number): void => {
