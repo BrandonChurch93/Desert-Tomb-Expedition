@@ -550,15 +550,15 @@ float pillarsWallSootPlume(vec3 wp) {
         #include <map_fragment>
         float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
         float bzBezelZone = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
-        float bzPatina = smoothstep(0.06, 0.66, bzFacing) * 0.86 * (1.0 - 0.40 * bzBezelZone * (1.0 - bzFacing));
-        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.42, 1.04, 0.92), vec3(0.16, 0.48, 0.42), 0.68);
+        float bzPatina = smoothstep(0.06, 0.66, bzFacing) * 0.74 * (1.0 - 0.45 * bzBezelZone * (1.0 - bzFacing));
+        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.46, 0.92, 0.78), vec3(0.14, 0.36, 0.28), 0.56);
         diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.38, 1.06, 0.62), bzBezelZone * (1.0 - bzFacing) * 0.62);
-        // Settled desert sand dust on upward-facing stepped pedestal base ledges (matching S04)
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.48, 1.12, 0.60), bzBezelZone * (1.0 - bzFacing) * 0.72);
+        // Settled desert silica-sand dust on upward-facing stepped pedestal base ledges (matching S04)
         float bzUpDust = smoothstep(0.26, 0.78, normalize(vBronzeWorldNorm).y) * (1.0 - smoothstep(-3.32, -3.00, vBronzeWorldPos.y));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.64, 0.54, 0.39), bzUpDust * 0.56);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.53, 0.44), bzUpDust * 0.62);
         // Tight floor-contact shadow at the bottom rim only so the stepped bell base stays sculpted
-        float bzFootAo = mix(0.52, 1.0, smoothstep(-3.50, -3.38, vBronzeWorldPos.y));
+        float bzFootAo = mix(0.38, 1.0, smoothstep(-3.50, -3.37, vBronzeWorldPos.y));
         diffuseColor.rgb *= bzFootAo;
       `)
       .replace('#include <emissivemap_fragment>', `
@@ -577,7 +577,7 @@ float pillarsWallSootPlume(vec3 wp) {
         totalEmissiveRadiance *= bzFootRimFade * (0.35 + 0.65 * bzEdgeGate) * (1.0 + 0.50 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.24 + 1.05 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.45);
       `);
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v12';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v13';
 
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
