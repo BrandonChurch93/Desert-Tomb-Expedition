@@ -76,22 +76,22 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
       float shaftCoord = fanX * 2.95 + (vUv.y - 0.5) * 0.14;
       vec4 rv = (shaftCoord + vec4(0.92, 0.36, -0.10, -0.56)) * vec4(3.5, 3.2, 3.0, 3.4);
       float r5 = (shaftCoord - 0.98) * 3.8;
-      // Soft continuous atmospheric core + delicate, non-stripy crepuscular ray ribbons
-      float rays = 0.38
-        + dot(vec4(0.28, 0.42, 0.48, 0.36), exp(-rv * rv))
-        + 0.24 * exp(-r5 * r5);
+      // Soft continuous atmospheric core + distinct, graceful diverging crepuscular ray ribbons (S06)
+      float rays = 0.32
+        + dot(vec4(0.34, 0.50, 0.56, 0.42), exp(-rv * rv * 1.35))
+        + 0.30 * exp(-r5 * r5 * 1.35);
       // Fine sparkling sunlit dust motes suspended inside the upper sunbeam cone (zero extra geometry)
       vec2 speckCell = floor(vec2(vWorldPos.x * 15.5, vWorldPos.y * 15.5 - uTimeS * 0.18 + vWorldPos.z * 3.7));
       vec2 speckFrac = fract(vec2(vWorldPos.x * 15.5, vWorldPos.y * 15.5 - uTimeS * 0.18 + vWorldPos.z * 3.7)) - 0.5;
       float speckHash = fract(sin(dot(speckCell, vec2(127.1, 311.7)) + uSeed * 7.3) * 43758.5453);
-      float speckMask = smoothstep(0.90, 0.995, speckHash) * exp(-dot(speckFrac, speckFrac) * 46.0);
-      float topAperture = smoothstep(0.24, 0.90, vUv.y);
+      float speckMask = smoothstep(0.89, 0.994, speckHash) * exp(-dot(speckFrac, speckFrac) * 44.0);
+      float topAperture = smoothstep(0.22, 0.88, vUv.y);
       float vertGrad = 0.16 + 0.84 * smoothstep(0.08, 0.84, vUv.y);
       // Carve contrast around the shadowed doorway aperture (|x| < 0.62, y < -1.25) so the interior recession stays deep
       float doorHole = (1.0 - smoothstep(0.45, 0.72, abs(vWorldPos.x))) * (1.0 - smoothstep(-1.42, -1.10, vWorldPos.y));
-      finalShape = (coneX * rays * vertGrad * 1.48 + coneX * speckMask * topAperture * 2.8) * (1.0 - 0.68 * doorHole);
+      finalShape = (coneX * rays * vertGrad * 1.72 + coneX * speckMask * topAperture * 3.6) * (1.0 - 0.72 * doorHole);
       // Luminous warm desert-ivory daylight at the ceiling shaft warming to pale sunlit gold over the sun disc (S06)
-      col = mix(vec3(1.0, 0.78, 0.42), vec3(1.0, 0.94, 0.76), smoothstep(0.18, 0.90, vUv.y));
+      col = mix(vec3(1.0, 0.76, 0.38), vec3(1.0, 0.95, 0.80), smoothstep(0.22, 0.88, vUv.y));
     }
 
     float alpha = finalShape * maskBase * wisp * uIntensity * uOpacity;
