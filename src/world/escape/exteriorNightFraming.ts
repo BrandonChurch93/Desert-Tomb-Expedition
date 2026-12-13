@@ -1058,7 +1058,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim + vec3(0.045, 0
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v17';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v18';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1078,7 +1078,7 @@ varying vec3 vMrEmisAdd;`,
   float lowRockMask = 1.0 - smoothstep(0.15, 1.15, wp.y);
   float cliffMask = 1.0 - lowRockMask;
   float strataArg = wp.y * 5.2 + sin(wp.x * 0.55 + wp.z * 0.45) * 1.1;
-  float strata = 1.0 + sin(strataArg) * 0.12 * cliffMask;
+  float strata = 1.0 + (sin(strataArg) * 0.15 + sin(strataArg * 2.15 + 0.7) * 0.08) * cliffMask;
 
   // Deep nocturnal umber-slate sandstone in shadowed flanks transitioning to cool moonlit indigo-silver on upward facets
   float moonShift = smoothstep(0.18, 0.85, wn.y);
@@ -1115,10 +1115,10 @@ varying vec3 vMrEmisAdd;`,
   // facets on the right cliff have wn.z < 0)
   float rightWallSide = 1.0 - smoothstep(5.8, 8.2, wp.x);
   float rightWallFace = smoothstep(-0.08, 0.68, -wn.z) * (1.0 - smoothstep(0.45, 0.85, wn.y)) * rightWallSide;
-  float rightLowerBand = smoothstep(-1.26, -0.78, wp.y) * (1.0 - smoothstep(1.4, 3.6, wp.y));
-  float rightStrataRidge = 0.38 + 0.62 * smoothstep(-0.35, 0.72, sin(strataArg));
+  float rightLowerBand = smoothstep(-1.26, -0.78, wp.y) * (1.0 - smoothstep(2.6, 5.4, wp.y));
+  float rightStrataRidge = 0.30 + 0.70 * smoothstep(-0.28, 0.72, sin(strataArg) * 0.72 + sin(strataArg * 2.15 + 0.7) * 0.35);
   float rightWallRim = rightWallFace * rightLowerBand * clamp(edgeFresnel * 0.85 + upperLedge * 0.55 + 0.38, 0.0, 1.0) * rightStrataRidge;
-  vec3 rightWallCoolRim = vec3(0.125, 0.175, 0.290) * rightWallRim + vec3(0.030, 0.044, 0.076) * rightWallFace * rightLowerBand * (0.40 + 0.60 * rightStrataRidge);
+  vec3 rightWallCoolRim = vec3(0.135, 0.188, 0.310) * rightWallRim + vec3(0.030, 0.044, 0.076) * rightWallFace * rightLowerBand * (0.40 + 0.60 * rightStrataRidge);
   vec3 rightWallFill = vec3(0.15, 0.20, 0.32) * rightWallFace * rightLowerBand * (0.58 + 0.42 * rightStrataRidge);
 
   // Matching restrained moonlit sand-bounce on the far-left canyon cliff lower base (mouthLeftGeo at x ≈ 8.5..14)
