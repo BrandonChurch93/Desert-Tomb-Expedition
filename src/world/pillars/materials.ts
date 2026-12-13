@@ -846,11 +846,11 @@ float pillarsWallSootPlume(vec3 wp) {
   const cobweb = new THREE.MeshLambertMaterial({
     name: 'pillars_cobweb',
     map: cobwebMap,
-    color: 0xf0ece2,
-    emissive: 0xd6d0c4,
-    emissiveIntensity: 0.34,
+    color: 0xf4ece0,
+    emissive: 0xdcccb6,
+    emissiveIntensity: 0.28,
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.60,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
