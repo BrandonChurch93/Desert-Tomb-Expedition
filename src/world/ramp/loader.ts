@@ -3485,14 +3485,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float bdz = ( vRampWallZY.x + 5.40 ) * 0.44;
                 float bdy = ( vRampWallZY.y - 1.52 ) * 0.78;
                 float bGlow = exp( -( bdz * bdz + bdy * bdy ) ) * rightWall * min( 1.25, uRampA.x );
-                // Localized warm golden-orange firelight halos washing across the ochre mural walls directly behind
+                // Localized warm golden-orange firelight halos + tighter inner ember radiance behind
                 // the three wall torches (z = -15.22 left, -20.18 right, -25.14 left; y_above = 2.72 m; S03)
                 float tdy = ( vRampWallZY.y - 2.66 ) * 0.84;
                 float tL1 = exp( -( pow( ( vRampWallZY.x + 15.22 ) * 0.62, 2.0 ) + tdy * tdy ) ) * leftWall * min( 1.25, uRampA.y * 0.65 );
                 float tR1 = exp( -( pow( ( vRampWallZY.x + 20.18 ) * 0.62, 2.0 ) + tdy * tdy ) ) * rightWall * min( 1.25, uRampA.z * 0.70 );
                 float tL2 = exp( -( pow( ( vRampWallZY.x + 25.14 ) * 0.62, 2.0 ) + tdy * tdy ) ) * leftWall * min( 1.25, uRampB.x * 0.74 );
+                float tSum = tL1 + tR1 + tL2;
+                float tCore = tSum * tSum;
                 lightMapIrradiance += ( vec3( 0.56, 0.24, 0.045 ) * bGlow
-                                      + vec3( 0.88, 0.40, 0.085 ) * ( tL1 + tR1 + tL2 ) ) * lightMapIntensity;
+                                      + vec3( 0.92, 0.43, 0.095 ) * tSum
+                                      + vec3( 0.55, 0.22, 0.035 ) * tCore ) * lightMapIntensity;
               }`,
             )
             .replace(
@@ -3604,10 +3607,22 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float holeGrad = clamp( length( vec2( dFdx( wLum ), dFdy( wLum ) ) ) * 14.0, 0.0, 1.0 );
                 float dartRing = dartBandY * paleRing * ( 0.42 + 0.58 * holeGrad );
                 diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.58, 0.46, 0.32 ), dartRing );
+                // Faint rising charcoal-soot patina tapering upward on the stucco wall directly above each of the 3 wall torches
+                float sH = smoothstep( 2.76, 3.06, vRampWallZY.y ) * ( 1.0 - smoothstep( 3.44, 3.82, vRampWallZY.y ) );
+                if ( sH > 0.002 ) {
+                  float sSpread = mix( 2.35, 1.18, smoothstep( 2.76, 3.70, vRampWallZY.y ) );
+                  float sWisp = 0.055 * sin( vRampWallZY.y * 11.5 + vRampWallZY.x * 4.2 );
+                  float sL1 = exp( -pow( ( vRampWallZY.x + 15.22 + sWisp ) * sSpread, 2.0 ) ) * smoothstep( 1.2, 2.0, -vRampWallX );
+                  float sR1 = exp( -pow( ( vRampWallZY.x + 20.18 - sWisp ) * sSpread, 2.0 ) ) * smoothstep( 1.2, 2.0, vRampWallX );
+                  float sL2 = exp( -pow( ( vRampWallZY.x + 25.14 + sWisp ) * sSpread, 2.0 ) ) * smoothstep( 1.2, 2.0, -vRampWallX );
+                  float sMottle = 0.72 + 0.28 * sin( vRampWallZY.y * 19.0 - vRampWallZY.x * 13.0 );
+                  float sMask = clamp( ( sL1 + sR1 + sL2 ) * sH * sMottle, 0.0, 1.0 );
+                  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.48, 0.42, 0.36 ), sMask * 0.62 );
+                }
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v10';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v11';
       }
       materials.set(name, mat);
     }),
