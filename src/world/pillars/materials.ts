@@ -69,7 +69,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       if (dMirror < 0.36) {
         float mirrorCrevice = 1.0 - smoothstep(0.0, 0.13, dMirror);
         float mirrorSoft    = 1.0 - smoothstep(0.0, 0.36, dMirror);
-        mirrorAo = 1.0 - (0.68 * mirrorCrevice + 0.23 * mirrorSoft);
+        mirrorAo = 1.0 - (0.64 * mirrorCrevice + 0.22 * mirrorSoft);
       }
 
       return min(troughAo, mirrorAo);
@@ -80,7 +80,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       if (xz.y < -48.2 && xz.y > -53.2 && abs(xz.x) < 2.15) {
         vec2 p4 = xz - vec2(0.0, -51.25);
         float d4 = length(p4 / vec2(1.48, 1.42));
-        return (1.0 - smoothstep(0.12, 1.0, d4)) * 0.68;
+        return (1.0 - smoothstep(0.12, 1.0, d4)) * 0.62;
       }
       if (xz.x < -0.40 || xz.y < -44.6) return 0.0;
       // Organic jagged-oculus edge ripple
@@ -89,16 +89,16 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       vec2 p1 = xz - vec2(1.22, -31.82);
       vec2 r1 = vec2(p1.x * 0.88 - p1.y * 0.47, p1.x * 0.47 + p1.y * 0.88);
       float d1 = length(r1 / vec2(0.82, 0.50)) + edgeWobble;
-      float pool1 = (1.0 - smoothstep(0.42, 0.98, d1)) * 1.08;
+      float pool1 = (1.0 - smoothstep(0.38, 1.02, d1)) * 0.98;
       // 2. Mid-aisle dappled mirror-bounce oval
       vec2 p2 = xz - vec2(0.58, -38.65);
       float d2 = length(p2 / vec2(0.88, 0.42)) + edgeWobble * 0.7;
-      float pool2 = (1.0 - smoothstep(0.34, 1.00, d2)) * 0.66;
+      float pool2 = (1.0 - smoothstep(0.30, 1.04, d2)) * 0.56;
       // 3. Far-aisle subtle bounce pool
       vec2 p3 = xz - vec2(0.95, -43.90);
       float d3 = length(p3 / vec2(0.65, 0.34)) + edgeWobble * 0.6;
-      float pool3 = (1.0 - smoothstep(0.30, 1.00, d3)) * 0.48;
-      return clamp(pool1 + pool2 + pool3, 0.0, 1.08);
+      float pool3 = (1.0 - smoothstep(0.28, 1.04, d3)) * 0.42;
+      return clamp(pool1 + pool2 + pool3, 0.0, 1.0);
     }
   `;
   const applyFloorContactAo = (mat: THREE.Material) => {
@@ -119,7 +119,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
           float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
           float farSealZone = step(vContactWorldPos.z, -48.0);
-          vec3 poolDiffTint = mix(vec3(0.84, 0.88, 0.94), vec3(0.98, 0.80, 0.48), farSealZone);
+          vec3 poolDiffTint = mix(vec3(0.75, 0.82, 0.92), vec3(0.96, 0.78, 0.46), farSealZone);
           diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
@@ -127,12 +127,12 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          vec3 poolEmTint = mix(vec3(0.45, 0.40, 0.31), vec3(0.50, 0.37, 0.20), farSealZone);
+          vec3 poolEmTint = mix(vec3(0.34, 0.31, 0.25), vec3(0.46, 0.34, 0.18), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v4';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v3';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
@@ -140,9 +140,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.056,
-    color: new THREE.Color(0xc8d0d8),
-    roughness: 0.86,
+    bumpScale: 0.045,
+    color: new THREE.Color(0xc2ccd6),
+    roughness: 0.88,
     metalness: 0.03,
   });
   applyFloorContactAo(sandstoneFloor);
@@ -221,7 +221,7 @@ float pillarsWallSootPlume(vec3 wp) {
     float fireH = smoothstep(-3.05, -2.55, vWallWorldPos.y) * (1.0 - smoothstep(-2.05, 0.25, vWallWorldPos.y));
     float uSoot = max(0.0, 1.0 - wallSoot * 0.86);
     float uncharred = uSoot * (0.65 + 0.35 * uSoot);
-    totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.38, 1.06, 0.28) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
+    totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.15, 0.96, 0.24) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
   }
   if (vWallWorldPos.z < -52.1 && uSunPoolIntensity > 0.001) {
     float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
@@ -243,15 +243,15 @@ float pillarsWallSootPlume(vec3 wp) {
     // tapering naturally into deep ceiling shadow so the carved entry doorway and sunbeam stand out
     float nearX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.34;
     float nearBeamSide = 1.0 + smoothstep(-0.6, 2.8, vWallWorldPos.x) * 0.44;
-    float nearCeilAo = 1.0 - smoothstep(3.60, 5.15, vWallWorldPos.y) * 0.66;
-    float nearUpperLift = mix(0.95, 0.72, smoothstep(1.5, 3.8, vWallWorldPos.y));
+    float nearCeilAo = 1.0 - smoothstep(3.60, 5.15, vWallWorldPos.y) * 0.58;
+    float nearUpperLift = mix(0.92, 0.72, smoothstep(1.5, 3.8, vWallWorldPos.y));
     vec3 nearDustyStone = max(diffuseColor.rgb, vec3(0.030, 0.024, 0.018));
-    totalEmissiveRadiance += (nearDustyStone * vec3(1.60, 1.48, 1.32) + vec3(0.025, 0.022, 0.018))
+    totalEmissiveRadiance += (nearDustyStone * vec3(1.52, 1.44, 1.32) + vec3(0.024, 0.022, 0.019))
       * nearWallMask * nearX * nearBeamSide * nearUpperLift * nearCeilAo * uSunPoolIntensity;
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v16';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v15';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
@@ -374,8 +374,8 @@ float pillarsWallSootPlume(vec3 wp) {
       float wingGroove = wingSpan * exp(-pow((abs(dyWing) - 1.02) / 0.22, 2.0));
       float featherFlute = (0.5 + 0.5 * sin(fdAx * 17.0 - (fdY - 2.02) * 11.0)) * (0.65 + 0.35 * sin(dyWing * 6.28318));
       float cavettoFlute = smoothstep(2.50, 2.55, fdY) * (1.0 - smoothstep(2.74, 2.82, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * (0.5 + 0.5 * sin(fdAx * 18.0));
-      float reliefShadow = clamp(sunDiskGroove * 0.56 + wingGroove * 0.52 + corniceShadowLine * 0.52 + cavettoFlute * 0.19, 0.0, 0.72);
-      float reliefHighlight = clamp(sunDiskFill * 0.42 + wingFill * (0.23 + 0.20 * featherFlute) + (1.0 - cavettoFlute) * smoothstep(2.52, 2.58, fdY) * (1.0 - smoothstep(2.74, 2.80, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * 0.17, 0.0, 0.48);
+      float reliefShadow = clamp(sunDiskGroove * 0.50 + wingGroove * 0.46 + corniceShadowLine * 0.48 + cavettoFlute * 0.17, 0.0, 0.68);
+      float reliefHighlight = clamp(sunDiskFill * 0.36 + wingFill * (0.19 + 0.17 * featherFlute) + (1.0 - cavettoFlute) * smoothstep(2.52, 2.58, fdY) * (1.0 - smoothstep(2.74, 2.80, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * 0.15, 0.0, 0.42);
       float portalAo = jambRevealAo * centerSeamAo * (1.0 - pilasterSeam * 0.46) * (1.0 - underCornice * 0.68) * (1.0 - underArch * 0.46) * (1.0 - underLintelSoffit * 0.50) * sillAo * (1.0 - reliefShadow);
       // 3. Firelit warm bevel relief catching the stepped reveal pilasters, architrave lip, torus roll, cavetto bevel & winged-sun carving
       float fireWarmthY = 1.0 - smoothstep(-3.4, 2.2, fdY);
@@ -387,13 +387,13 @@ float pillarsWallSootPlume(vec3 wp) {
       float bevelCatch = clamp(sideBevel * (0.55 + 0.45 * fireWarmthY) + underBevel * 0.88 + pilasterFrontEdge * (0.55 + 0.45 * fireWarmthY) + archEdge * 0.65 + torusBand * 0.82 + reliefHighlight * 1.15, 0.0, 1.0);
       vec3 fireTint = mix(vec3(1.0), vec3(1.22, 1.12, 0.96), bevelCatch * 0.65);
       // Warm-dark tonal separation on outer pylon piers so the inner reveal pilasters & sun seal read with monumental contrast
-      float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.24;
+      float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.22;
       // Recessed far door leaves (front face at z ~ -53.00): pale dusty sandstone slab lift in the middle
       // while preserving crisp jamb perimeter AO, center meeting seam, and weathered threshold darkening
       float doorLeafMask = (1.0 - smoothstep(-52.98, -52.92, fdZ)) * (1.0 - smoothstep(1.36, 1.44, fdAx)) * (1.0 - smoothstep(1.36, 1.44, fdY));
-      float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.70) * smoothstep(-3.48, -2.85, fdY);
-      vec3 leafSandLift = mix(vec3(1.0), vec3(1.62, 1.58, 1.52), leafCenterField * 0.90);
-      diffuseColor.rgb *= portalAo * outerPierTone * fireTint * leafSandLift * (1.0 + reliefHighlight * 0.60);
+      float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.72) * smoothstep(-3.48, -2.85, fdY);
+      vec3 leafSandLift = mix(vec3(1.0), vec3(1.52, 1.50, 1.46), leafCenterField * 0.88);
+      diffuseColor.rgb *= portalAo * outerPierTone * fireTint * leafSandLift * (1.0 + reliefHighlight * 0.55);
     `,
       )
       .replace(
@@ -404,18 +404,18 @@ float pillarsWallSootPlume(vec3 wp) {
       // with tighter pylon falloff so the outer sandstone piers stay weathered and monumental (matching S04)
       vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
       float sealDist = length(sealDelta * vec3(0.82, 0.68, 1.0));
-      float sealHalo = exp(-sealDist * 0.64) * 1.24;
-      float pylonFill = exp(-sealDist * 0.26) * 0.40;
+      float sealHalo = exp(-sealDist * 0.65) * 1.15;
+      float pylonFill = exp(-sealDist * 0.26) * 0.38;
       // Broad luminous golden-sandstone bounce across the recessed door leaves around the struck sun seal (S04 centerpiece)
-      float leafSealDist = length((vFarDoorWorldPos.xy - vec2(0.0, -1.65)) * vec2(0.76, 0.54));
-      float leafSealBounce = doorLeafMask * (exp(-leafSealDist * 0.82) * 1.56 + exp(-leafSealDist * 0.33) * 0.70) * (1.0 - jambPerimeter * 0.46);
+      float leafSealDist = length((vFarDoorWorldPos.xy - vec2(0.0, -1.65)) * vec2(0.78, 0.56));
+      float leafSealBounce = doorLeafMask * (exp(-leafSealDist * 0.85) * 1.42 + exp(-leafSealDist * 0.34) * 0.62) * (1.0 - jambPerimeter * 0.48);
       // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
       float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
-      totalEmissiveRadiance *= (sealHalo + pylonFill + leafSealBounce) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.65 + reliefHighlight * 0.92);
+      totalEmissiveRadiance *= (sealHalo + pylonFill + leafSealBounce) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62 + reliefHighlight * 0.85);
     `,
       );
   };
-  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v9';
+  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v8';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
@@ -443,10 +443,10 @@ float pillarsWallSootPlume(vec3 wp) {
       float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
       float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
       float upperCoffer = smoothstep(5.36, 5.48, vCeilWorldPos.y);
-      float beamWallCrease = mix(1.0, 0.62 + 0.38 * (1.0 - smoothstep(2.4, 4.4, abs(vCeilWorldPos.x))), upperCoffer);
+      float beamWallCrease = mix(1.0, 0.72 + 0.28 * (1.0 - smoothstep(2.4, 4.4, abs(vCeilWorldPos.x))), upperCoffer);
       // Cool weathered desert-limestone beam soffits with subtle warm sandstone firelight bounce on lower mouldings
-      vec3 beamWarm = mix(vec3(0.92, 0.94, 0.98), vec3(1.16, 1.06, 0.92), clamp(beamSoffit * 0.72 + ceilVertFace * 0.44, 0.0, 1.0));
-      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.34);
+      vec3 beamWarm = mix(vec3(0.94, 0.95, 0.98), vec3(1.11, 1.04, 0.93), clamp(beamSoffit * 0.68 + ceilVertFace * 0.42, 0.0, 1.0));
+      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.25);
     `,
       )
       .replace(
@@ -456,16 +456,16 @@ float pillarsWallSootPlume(vec3 wp) {
       // Softly feathered dusty pale-ivory daylight bounce spreading from the ragged roof skylight rim (0, 5.5, -40.0) across surrounding coffers
       vec3 holeDelta = (vCeilWorldPos - vec3(0.28, 5.5, -39.55)) * vec3(0.54, 1.35, 0.44);
       float holeDistSq = dot(holeDelta, holeDelta);
-      float nearHalo = 2.95 / (1.0 + holeDistSq * 0.46);
-      float broadWash = 1.62 / (1.0 + holeDistSq * 0.054);
+      float nearHalo = 2.65 / (1.0 + holeDistSq * 0.48);
+      float broadWash = 1.52 / (1.0 + holeDistSq * 0.056);
       float rimBounce = nearHalo + broadWash;
-      vec3 bounceTint = mix(vec3(0.92, 0.93, 0.95), vec3(1.0, 0.99, 0.96), clamp(nearHalo * 0.44, 0.0, 1.0));
-      float beamBounceBoost = 1.0 + beamSoffit * 0.28 + ceilVertFace * 0.16;
+      vec3 bounceTint = mix(vec3(0.92, 0.93, 0.94), vec3(1.0, 0.99, 0.97), clamp(nearHalo * 0.42, 0.0, 1.0));
+      float beamBounceBoost = 1.0 + beamSoffit * 0.24 + ceilVertFace * 0.14;
       totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.036, 0.036, 0.036)) * bounceTint * rimBounce * beamBounceBoost;
     `,
       );
   };
-  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v9';
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v8';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
@@ -619,19 +619,19 @@ float pillarsWallSootPlume(vec3 wp) {
           float mTarnishWobble = 0.055 * sin(mAng * 7.0 + mRad * 11.0) + 0.035 * cos(mAng * 13.0 - mRad * 8.0);
           float mTarnishRing = smoothstep(0.81, 0.99, mRad + mTarnishWobble * 0.7);
           // Broad blazing champagne-ivory solar reflection filling the oval plate into a recessed bronze bezel lip (matching S04)
-          float mCoreDist = length((mPos - vec2(0.04, 0.06)) * vec2(0.94, 0.88));
-          float mHotspot = exp(-mCoreDist * mCoreDist * 1.65);
-          float mHalo = exp(-mCoreDist * mCoreDist * 0.62);
-          float mRimShadow = smoothstep(1.0, 0.40, mRad) * (1.0 - 0.44 * mTarnishRing);
+          float mCoreDist = length((mPos - vec2(0.04, 0.06)) * vec2(0.96, 0.90));
+          float mHotspot = exp(-mCoreDist * mCoreDist * 1.95);
+          float mHalo = exp(-mCoreDist * mCoreDist * 0.68);
+          float mRimShadow = smoothstep(1.0, 0.42, mRad) * (1.0 - 0.44 * mTarnishRing);
           float mSpecGrad = 0.90 + 0.24 * smoothstep(-0.8, 0.85, dot(mPos, vec2(0.58, 0.81)));
           // Tactile hammered-bronze micro-variation from the hammered map
           float mGrain = 0.92 + 0.16 * dot(diffuseColor.rgb, vec3(0.333));
-          float mView = 0.80 + 0.20 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.45);
+          float mView = 0.78 + 0.22 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.45);
           // Blazing champagne-ivory solar strike core surrounded by warm burnished-gold halo & recessed antique bronze bezel lip
-          vec3 mTint = mix(vec3(1.06, 0.80, 0.40), vec3(1.36, 1.16, 0.76), mHalo);
-          mTint = mix(mTint, vec3(1.74, 1.62, 1.32), mHotspot);
-          mTint = mix(mTint, vec3(0.48, 0.37, 0.20), mTarnishRing * 0.50);
-          float mFalloff = (0.38 + 0.44 * mHalo + 0.68 * mHotspot) * (0.46 + 0.54 * mRimShadow) * mSpecGrad * mGrain * mView;
+          vec3 mTint = mix(vec3(0.98, 0.72, 0.32), vec3(1.28, 1.06, 0.66), mHalo);
+          mTint = mix(mTint, vec3(1.64, 1.50, 1.18), mHotspot);
+          mTint = mix(mTint, vec3(0.48, 0.37, 0.20), mTarnishRing * 0.52);
+          float mFalloff = (0.36 + 0.42 * mHalo + 0.64 * mHotspot) * (0.44 + 0.56 * mRimShadow) * mSpecGrad * mGrain * mView;
           totalEmissiveRadiance *= mTint * mFalloff;
         #else
           float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
@@ -639,7 +639,7 @@ float pillarsWallSootPlume(vec3 wp) {
         #endif
       `);
   };
-  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v7';
+  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v6';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
@@ -846,11 +846,11 @@ float pillarsWallSootPlume(vec3 wp) {
   const cobweb = new THREE.MeshLambertMaterial({
     name: 'pillars_cobweb',
     map: cobwebMap,
-    color: 0xf4ece0,
-    emissive: 0xdcccb6,
-    emissiveIntensity: 0.28,
+    color: 0xf0ece2,
+    emissive: 0xd6d0c4,
+    emissiveIntensity: 0.34,
     transparent: true,
-    opacity: 0.60,
+    opacity: 0.68,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -890,24 +890,24 @@ float pillarsWallSootPlume(vec3 wp) {
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xfff8e4,
-    opacity: 0.52,
-    rimPower: 3.45,
+    color: 0xfff6dc,
+    opacity: 0.46,
+    rimPower: 3.8,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.20,
+    lengthFalloff: 0.22,
     endFeather: 0.08,
-    streakStrength: 0.52,
-    endFlare: 3.25,
+    streakStrength: 0.44,
+    endFlare: 2.85,
   });
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'pillars_dust_mote',
-      color: 0xffeec6,
+      color: 0xfff3dc,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.34,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
