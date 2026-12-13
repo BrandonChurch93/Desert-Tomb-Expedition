@@ -823,12 +823,12 @@ float pillarsWallSootPlume(vec3 wp) {
 
       const grainHash = Math.sin(px * 127.1 + py * 311.7) * 43758.5453;
       const grain = 0.78 + 0.44 * (grainHash - Math.floor(grainHash));
-      const strand = Math.min(1.0, Math.max(spoke * 0.68, ring * 0.56) * grain + cornerHaze);
-      const alpha = Math.max(0, Math.min(255, Math.round(strand * edgeMask * borderFade * 192)));
+      const strand = Math.min(1.0, Math.max(spoke * 0.78, ring * 0.64) * grain + cornerHaze * 0.85);
+      const alpha = Math.max(0, Math.min(255, Math.round(strand * edgeMask * borderFade * 212)));
       const idx = (py * webTexSize + px) * 4;
-      webTexData[idx] = 214;
-      webTexData[idx + 1] = 193;
-      webTexData[idx + 2] = 160;
+      webTexData[idx] = 228;
+      webTexData[idx + 1] = 224;
+      webTexData[idx + 2] = 214;
       webTexData[idx + 3] = alpha;
     }
   }
@@ -844,11 +844,11 @@ float pillarsWallSootPlume(vec3 wp) {
   const cobweb = new THREE.MeshLambertMaterial({
     name: 'pillars_cobweb',
     map: cobwebMap,
-    color: 0xe6dac4,
-    emissive: 0xc8b498,
-    emissiveIntensity: 0.28,
+    color: 0xf0ece2,
+    emissive: 0xd6d0c4,
+    emissiveIntensity: 0.34,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.68,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
