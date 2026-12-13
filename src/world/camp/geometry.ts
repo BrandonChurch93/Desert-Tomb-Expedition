@@ -2423,10 +2423,10 @@ export function buildCratesAndCansGeometry(
             smoothstep(1.18, 0.18, dTorch) * 0.52,
             smoothstep(1.18, 0.18, dPry) * 0.50,
           );
-        const shade = Math.max(0.11, 0.56 * wallAo * heightAo * toolAo);
-        cols[i * 3] = shade * 1.02;
-        cols[i * 3 + 1] = shade * 0.78;
-        cols[i * 3 + 2] = shade * 0.48;
+        const shade = Math.max(0.14, 0.72 * wallAo * heightAo * toolAo);
+        cols[i * 3] = shade * 1.08;
+        cols[i * 3 + 1] = shade * 0.86;
+        cols[i * 3 + 2] = shade * 0.50;
       }
       bedGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     }
@@ -2434,12 +2434,12 @@ export function buildCratesAndCansGeometry(
       geometry: bedGeo,
       matrix: toWorld(makeTransform(0, -0.045, 0)),
     });
-    const stalkCount = tier === 'film' ? 260 : 170;
+    const stalkCount = tier === 'film' ? 320 : 225;
     for (let i = 0; i < stalkCount; i++) {
       const isTuft = i % 3 === 0;
-      const len = isTuft ? stream.range(0.16, 0.31) : stream.range(0.13, 0.27);
-      const width = stream.range(0.0028, 0.0058);
-      const thick = stream.range(0.0018, 0.0038);
+      const len = isTuft ? stream.range(0.17, 0.32) : stream.range(0.14, 0.28);
+      const width = stream.range(0.0034, 0.0066);
+      const thick = stream.range(0.0020, 0.0040);
       const maxX = Math.max(0.08, w * 0.46 - len * 0.42);
       const maxZ = Math.max(0.06, d * 0.44 - len * 0.42);
       const sx = stream.range(-maxX, maxX);
