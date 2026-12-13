@@ -113,8 +113,8 @@ export const ESCAPE_INTERIOR_SAND_ZONES: readonly EscapeSandZoneSpec[] = [
     minZ: -104.5,
     maxZ: -70.2,
     baseY: -3.5,
-    segmentsX: 10,
-    segmentsZ: 24,
+    segmentsX: 28,
+    segmentsZ: 72,
   },
   {
     id: 'sand_flood_area6_keyroom',

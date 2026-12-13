@@ -543,6 +543,34 @@ totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.r
   m.needsUpdate = true;
 }
 
+/**
+ * Strips the interior Gallery->Key Room doorway cluster (z in [-70.96, -70.15]) from
+ * doorway_frame.glb so it never protrudes in front of Gallery Hall's real end_wall.glb
+ * doorway as flat yellow jamb blocks, while leaving the Tomb Front doorway cluster
+ * (z in [-0.50, +0.68]) untouched.
+ */
+function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.attributes.position as THREE.BufferAttribute | undefined;
+  if (!pos) return;
+  const idx = geometry.getIndex();
+  if (idx) {
+    const arr = idx.array;
+    const kept: number[] = [];
+    for (let i = 0; i < arr.length; i += 3) {
+      const a = arr[i];
+      const b = arr[i + 1];
+      const c = arr[i + 2];
+      if (pos.getZ(a) < -40.0 || pos.getZ(b) < -40.0 || pos.getZ(c) < -40.0) continue;
+      kept.push(a, b, c);
+    }
+    if (kept.length !== arr.length) {
+      geometry.setIndex(kept);
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    }
+  }
+}
+
   switch (loaded.spec.id) {
     case 'fractured_lintels':
       targets.brokenLintelsMesh.geometry = loaded.geometry;
@@ -575,6 +603,9 @@ totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.r
       break;
     case 'broken_pillar_drums':
     case 'doorway_frame': {
+      if (loaded.spec.id === 'doorway_frame') {
+        stripInteriorDoorwayFrame(loaded.geometry);
+      }
       const name = `escape_hero_${loaded.spec.id}`;
       const existing = targets.group.getObjectByName(name);
       if (existing) targets.group.remove(existing);

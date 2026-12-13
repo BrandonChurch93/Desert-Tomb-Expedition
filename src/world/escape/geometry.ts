@@ -229,6 +229,8 @@ function createSculptedSandPlane(
   edgeMode:
     | 'default'
     | 'burialWallBlend'
+    | 'galleryFloorBlend'
+    | 'keyroomDoorBlend'
     | 'pillarsEastSkirt'
     | 'bridgeSouthLip'
     | 'bridgeNorthLip'
@@ -351,6 +353,43 @@ function createSculptedSandPlane(
       colors[i * 3] = 1 - ao * 0.34;
       colors[i * 3 + 1] = 1 - ao * 0.38;
       colors[i * 3 + 2] = 1 - ao * 0.42;
+    } else if (edgeMode === 'galleryFloorBlend') {
+      // Finely subdivided Gallery sand flood with organic multi-frequency dune contour breakup
+      // so early-escape floor emergence reads as soft wind-blown tongues instead of straight polygon cuts.
+      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
+      const dune =
+        0.07 * Math.sin(z * 0.55 + seedOffset) +
+        0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
+        0.025 * Math.sin(z * 1.85 + x * 0.7) +
+        0.022 * Math.sin(x * 2.35 + z * 1.65 + 0.5) +
+        0.015 * Math.cos(x * 3.6 - z * 2.8 - 0.4);
+      const y = edgeBank + dune;
+      pos.setY(i, y);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      // Softly warm-shade the lowest floor-contact troughs so emerging margins feather into the tiles.
+      const lowT = Math.max(0, Math.min(1, (0.06 - y) / 0.18));
+      const feather = lowT * lowT * (3 - 2 * lowT);
+      colors[i * 3] = 1 - feather * 0.14;
+      colors[i * 3 + 1] = 1 - feather * 0.16;
+      colors[i * 3 + 2] = 1 - feather * 0.18;
+    } else if (edgeMode === 'keyroomDoorBlend') {
+      // Smoothly tucks north (Gallery) and south (Bridge) doorway boundaries down to meet
+      // sand_flood_door_gallery_keyroom and sand_flood_door_bridge_keyroom without a floating step.
+      const ax = Math.abs(nx);
+      const az = Math.abs(nz);
+      const endTuck = Math.max(0, (az - 0.58) / 0.42);
+      const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
+      const edgeBank = Math.pow(ax, 2.2) * 0.16 * (1 - tuckSmooth * 0.72);
+      const dune =
+        (0.055 * Math.sin(z * 0.65 + seedOffset) +
+          0.035 * Math.cos(x * 1.15 - z * 0.4 + seedOffset * 1.7) +
+          0.02 * Math.sin(z * 1.85 + x * 0.7)) *
+        (1 - tuckSmooth * 0.78);
+      pos.setY(i, 0.015 * tuckSmooth + (edgeBank + dune) * (1 - tuckSmooth * 0.65));
+      uv.setXY(i, x * 0.35, z * 0.35);
+      colors[i * 3] = 1 - tuckSmooth * 0.12;
+      colors[i * 3 + 1] = 1 - tuckSmooth * 0.14;
+      colors[i * 3 + 2] = 1 - tuckSmooth * 0.16;
     } else {
       // Sand banks slightly higher along side walls and rolls in dunes along Z
       const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
@@ -372,28 +411,28 @@ function createSculptedSandPlane(
 }
 
 /**
- * Builds a vertical south-edge skirt dropping straight down from the south row (z = +length/2,
- * world z = -28.0) of sand_flood_area4_pillars so no horizontal gap opens beneath the rising sand
- * sheet when viewed from Entry Ramp during the interior climb, while remaining completely invisible
- * from the Hall of Pillars side and never protruding south of the threshold.
+ * Builds a vertical north-edge (-Z) or south-edge (+Z) skirt dropping straight down from the
+ * boundary row of an interior sand flood plane so no horizontal gap opens beneath the rising
+ * sand sheet when viewed through a doorway at any escape progress.
  */
-function createPillarsSouthSkirt(
+function createSandEdgeSkirt(
   plane: THREE.BufferGeometry,
   segX: number,
   segZ: number,
+  side: 'north' | 'south',
   dropDepth = 1.55,
 ): THREE.BufferGeometry {
   const srcPos = plane.attributes.position as THREE.BufferAttribute;
   const srcCol = plane.attributes.color as THREE.BufferAttribute;
   const cols = segX + 1;
-  const southRowStart = segZ * cols;
+  const rowStart = side === 'south' ? segZ * cols : 0;
 
   const positions = new Float32Array(cols * 2 * 3);
   const uvs = new Float32Array(cols * 2 * 2);
   const colors = new Float32Array(cols * 2 * 3);
 
   for (let j = 0; j < cols; j++) {
-    const si = southRowStart + j;
+    const si = rowStart + j;
     const x = srcPos.getX(si);
     const y = srcPos.getY(si);
     const z = srcPos.getZ(si);
@@ -401,7 +440,6 @@ function createPillarsSouthSkirt(
     const g = srcCol.getY(si);
     const b = srcCol.getZ(si);
 
-    // Top edge matching the south boundary of sand_flood_area4_pillars
     positions[j * 3] = x;
     positions[j * 3 + 1] = y;
     positions[j * 3 + 2] = z;
@@ -411,7 +449,6 @@ function createPillarsSouthSkirt(
     colors[j * 3 + 1] = g;
     colors[j * 3 + 2] = b;
 
-    // Bottom edge dropping straight down into the floor/ramp sand at the exact same z
     const bi = cols + j;
     positions[bi * 3] = x;
     positions[bi * 3 + 1] = y - dropDepth;
@@ -429,8 +466,13 @@ function createPillarsSouthSkirt(
     const tr = j + 1;
     const bl = cols + j;
     const br = cols + j + 1;
-    // Winding order faces +Z (south, toward Entry Ramp)
-    indices.push(tl, bl, tr, tr, bl, br);
+    if (side === 'south') {
+      // Faces +Z (south)
+      indices.push(tl, bl, tr, tr, bl, br);
+    } else {
+      // Faces -Z (north)
+      indices.push(tl, tr, bl, tr, br, bl);
+    }
   }
 
   const skirt = new THREE.BufferGeometry();
@@ -467,17 +509,21 @@ function buildInteriorSandFlood(
       idx * 1.37,
       zSpec.id === 'sand_flood_area8_burial'
         ? 'burialWallBlend'
-        : zSpec.id === 'sand_flood_area4_pillars'
-          ? 'pillarsEastSkirt'
-          : zSpec.id === 'sand_flood_area5_bridge_north'
-            ? 'bridgeSouthLip'
-            : zSpec.id === 'sand_flood_area5_bridge_south'
-              ? 'bridgeNorthLip'
-              : zSpec.id === 'sand_flood_door_burial_gallery'
-                ? 'doorwayBurialGallery'
-                : zSpec.id.startsWith('sand_flood_door_')
-                  ? 'doorwayThreshold'
-                  : 'default',
+        : zSpec.id === 'sand_flood_area7_gallery'
+          ? 'galleryFloorBlend'
+          : zSpec.id === 'sand_flood_area6_keyroom'
+            ? 'keyroomDoorBlend'
+            : zSpec.id === 'sand_flood_area4_pillars'
+              ? 'pillarsEastSkirt'
+              : zSpec.id === 'sand_flood_area5_bridge_north'
+                ? 'bridgeSouthLip'
+                : zSpec.id === 'sand_flood_area5_bridge_south'
+                  ? 'bridgeNorthLip'
+                  : zSpec.id === 'sand_flood_door_burial_gallery'
+                    ? 'doorwayBurialGallery'
+                    : zSpec.id.startsWith('sand_flood_door_')
+                      ? 'doorwayThreshold'
+                      : 'default',
     );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
     const transform = makeTransform(cx, 0, cz);
@@ -487,7 +533,16 @@ function buildInteriorSandFlood(
     });
     if (zSpec.id === 'sand_flood_area4_pillars') {
       parts.push({
-        geometry: createPillarsSouthSkirt(plane, segX, segZ),
+        geometry: createSandEdgeSkirt(plane, segX, segZ, 'south'),
+        matrix: transform,
+      });
+    } else if (zSpec.id === 'sand_flood_area6_keyroom') {
+      parts.push({
+        geometry: createSandEdgeSkirt(plane, segX, segZ, 'north'),
+        matrix: transform,
+      });
+      parts.push({
+        geometry: createSandEdgeSkirt(plane, segX, segZ, 'south'),
         matrix: transform,
       });
     }
@@ -936,22 +991,36 @@ function buildFallingRubbleBlocks(
     const sy = s.range(0.45, 1.15);
     const sz = s.range(0.55, 1.45);
 
+    const rotX = s.range(0, Math.PI * 2);
+    const rotY = s.range(0, Math.PI * 2);
+    const rotZ = s.range(0, Math.PI * 2);
+    const spinX = s.range(-2.2, 2.2);
+    const spinY = s.range(-1.6, 1.6);
+    const spinZ = s.range(-2.2, 2.2);
+    const speed = s.range(0.24, 0.62);
+    const phase = s.next();
+
+    // Keep Key Room (solid low ceiling y = -0.17..+0.25 + spiked slab, z in [-70.5, -65.0])
+    // and the Bridge-to-Key-Room north doorway (z in [-65.0, -63.5]) clear of falling rubble
+    // blocks without shifting the RNG stream for any other corridor.
+    const inKeyroomClearance = z > -70.5 && z < -63.5;
+
     seeds.push({
       x,
       startY: ceilY,
       endY: floorY,
       z,
-      scaleX: sx,
-      scaleY: sy,
-      scaleZ: sz,
-      rotX: s.range(0, Math.PI * 2),
-      rotY: s.range(0, Math.PI * 2),
-      rotZ: s.range(0, Math.PI * 2),
-      spinX: s.range(-2.2, 2.2),
-      spinY: s.range(-1.6, 1.6),
-      spinZ: s.range(-2.2, 2.2),
-      speed: s.range(0.24, 0.62),
-      phase: s.next(),
+      scaleX: inKeyroomClearance ? 0 : sx,
+      scaleY: inKeyroomClearance ? 0 : sy,
+      scaleZ: inKeyroomClearance ? 0 : sz,
+      rotX,
+      rotY,
+      rotZ,
+      spinX,
+      spinY,
+      spinZ,
+      speed,
+      phase,
     });
   }
 
