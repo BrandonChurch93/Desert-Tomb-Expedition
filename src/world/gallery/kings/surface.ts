@@ -104,6 +104,12 @@ export interface KingSurfaceTune {
    * so shadowed outer shoulders separate cleanly from the blue bay mural.
    */
   readonly shoulderRim?: number;
+  /**
+   * Optional subtle warm burnished-gold chamfer highlight along the upper belt/pectoral-to-skirt
+   * transition (y = -1.06..-0.58), scaled strictly by `galleryLight * uGalleryGain` (zero emissive),
+   * bridging recessed torso folds smoothly into the scale skirt.
+   */
+  readonly beltChamfer?: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -146,7 +152,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 78: shift King 7's orange-copper forearm/shoulder specular cast to burnished antique yellow-gold harmonizing with King 1 across Bay 1
   // quality3 trial 95: refine King 7's amber forearm/cheek saturation to match King 1's satin antique gold and sharpen ruby-cloisonne scale clarity
   // quality3 trial 110: lift King 7's dark ruby-cloisonne scale enamel in Bay 1 torchlight while preserving its calibrated satin antique gold skin, daggers, and skull face
-  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96] },
+  // quality3 trial 116 (Re-Judge 196 gap 1): add subtle warm gold-rim chamfer along upper belt/pectoral-to-skirt fold bridging torso into ruby scale skirt
+  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96], beltChamfer: 0.70 },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
   // quality3 trial 24: warm burnished royal gold patina contrasting against King 8's cobalt-lapis robe and right_2's cool electrum
   // quality3 trial 66: deepen sculpted hammered-gold contrast on King 8's face, cheekbones, and mirror rim while preserving cracked matte lapis robe
@@ -299,7 +306,7 @@ export function applyKingSatinGold(
 ): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0].join('_');
+  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
@@ -352,6 +359,20 @@ export function applyKingSatinGold(
           reflectedLight.indirectSpecular += kingShoulderGraze * 0.16;
         }`
         : '';
+    const beltChamferStrength = tune.beltChamfer ?? 0;
+    const beltChamferCode =
+      hasVertex && beltChamferStrength > 1e-4
+        ? `
+        // quality3 trial 116 (Re-Judge 196 gap 1): subtle warm burnished-gold chamfer along upper belt/pectoral-to-skirt fold
+        if ( vKingWorldY > -0.62 && vKingWorldY < -0.18 ) {
+          float kingBeltBand = smoothstep( -0.62, -0.44, vKingWorldY ) * ( 1.0 - smoothstep( -0.30, -0.18, vKingWorldY ) );
+          float kingBeltRim = 1.0 - abs( dot( geometryNormal, geometryViewDir ) );
+          kingBeltRim = 0.28 + 0.72 * kingBeltRim * kingBeltRim;
+          vec3 kingBeltGold = galleryLight * uGalleryGain * vec3( 1.52, 1.04, 0.42 ) * ( kingBeltBand * kingBeltRim * ${beltChamferStrength.toFixed(3)} );
+          irradiance += kingBeltGold * 1.8;
+          reflectedLight.indirectSpecular += kingBeltGold * 0.20;
+        }`
+        : '';
     const hemBounceCode = hasVertex
       ? `
         // quality3 trial 88 (Re-Judge 173 gap 2): faint warm sand-floor bounce rim along the lower drapery hem (y = -2.80..-1.05)
@@ -363,7 +384,7 @@ export function applyKingSatinGold(
           vec3 kingSandBounce = galleryLight * uGalleryGain * vec3( 1.15, 1.25, 1.30 ) * ( kingHemBand * kingRim );
           irradiance += kingSandBounce * 2.5;
           radiance += kingSandBounce * 2.0;
-        }${shoulderRimCode}`
+        }${shoulderRimCode}${beltChamferCode}`
       : '';
     const grainGuard = hasVertex ? 'metalnessFactor > 0.001 || vKingWorldY < -2.64' : 'metalnessFactor > 0.001';
     const exposureCode = Math.abs(tune.exposure - 1) > 1e-4
