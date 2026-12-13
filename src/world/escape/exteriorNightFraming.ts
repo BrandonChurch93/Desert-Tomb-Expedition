@@ -1917,23 +1917,25 @@ varying vec3 vMrEmisAdd;`,
   }
   s13aSandGeo.computeVertexNormals();
 
-  // Wind-rippled moonlit sand spill emerging from the s13b canyon-mouth threshold
-  // toward the camp (merged into sandFloorGeo: 0 extra draw calls, 0 extra textures).
-  const s13bSpillGeo = new THREE.PlaneGeometry(11.4, 16.2, 16, 18);
+  // Wind-rippled moonlit sand spill emerging from inside the bent canyon mouth through
+  // the s13b threshold toward the camp (merged into sandFloorGeo: 0 extra draw calls,
+  // 0 extra textures). Extends back to lz = -5.5 at y >= -1.16 so the underlying flat
+  // grey canyon floor slab (y = -1.20) never pokes through in player-eye doorway views.
+  const s13bSpillGeo = new THREE.PlaneGeometry(12.6, 28.0, 18, 28);
   s13bSpillGeo.rotateX(-Math.PI / 2);
-  s13bSpillGeo.translate(0.0, 0.0, 14.4);
+  s13bSpillGeo.translate(0.0, 0.0, 8.5);
   const spPos = s13bSpillGeo.attributes.position as THREE.BufferAttribute;
   const spUv = s13bSpillGeo.attributes.uv as THREE.BufferAttribute;
   const s13bSpillColors = new Float32Array(spPos.count * 3);
   for (let i = 0; i < spPos.count; i++) {
     const lx = spPos.getX(i);
     const lz = spPos.getZ(i);
-    // Organic wavy radial taper so the wind-rippled sand spill blends seamlessly into
-    // the camp floor and seats cleanly under the right canyon-mouth talus boulders (Trial 122)
+    // Organic wavy radial taper on the outer camp rim (lz > 14.4) while staying full-height
+    // across the canyon floor corridor (lz in [-3.0, 14.4]) so no flat grey slab pokes through.
     const contourWarp = Math.sin(lx * 0.85 + 0.4) * 0.10 + Math.cos(lz * 0.52 - 0.3) * 0.08;
-    const nx = lx / (5.8 + contourWarp);
-    const nz = (lz - 14.4) / (8.2 + contourWarp * 1.4);
-    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.82 + nz * nz * 0.90, 1.45));
+    const nx = lx / (6.3 + contourWarp);
+    const nzOut = lz > 14.4 ? (lz - 14.4) / (8.2 + contourWarp * 1.4) : (lz < -3.0 ? (-3.0 - lz) / 2.6 : 0.0);
+    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.78 + nzOut * nzOut * 0.90, 1.45));
     const swell =
       Math.sin(lx * 0.62 + lz * 0.30) * 0.022 +
       Math.cos(lx * 0.41 - lz * 0.48 + 0.6) * 0.016;
