@@ -1054,7 +1054,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim + vec3(0.045, 0
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v16';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v17';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1138,17 +1138,18 @@ varying vec3 vMrEmisAdd;`,
   float lampDist = length(toLamp);
   float warmNdotL = max(0.0, dot(wn, toLamp / max(lampDist, 0.001)));
   float lowMask = 1.0 - smoothstep(-0.4, 3.2, wp.y);
-  float warmAtten = clamp(1.0 - lampDist / 42.0, 0.0, 1.0);
-  vec3 warmBounce = vec3(0.20, 0.11, 0.045) * warmNdotL * lowMask * warmAtten;
+  float warmAtten = clamp(1.0 - lampDist / 48.0, 0.0, 1.0);
+  vec3 warmBounce = vec3(0.29, 0.155, 0.058) * warmNdotL * lowMask * warmAtten;
+  vec3 fgLampRim = vec3(0.048, 0.024, 0.008) * (warmNdotL * warmNdotL) * (0.45 + 0.55 * edgeFresnel) * lowRockMask * warmAtten;
 
   float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
   vec3 sandstoneWarmth = vec3(0.06, 0.035, 0.018) * sideFace * lowRockMask;
   // Subtle warm umber-sandstone bounce on the inward-facing canyon-mouth cliff strata
   // from the expedition camp lantern so the framing walls read as warm desert sandstone (SR4 13b)
-  vec3 cliffSandstoneWarmth = vec3(0.085, 0.048, 0.024) * sideFace * cliffMask * (0.45 + 0.55 * warmNdotL) * smoothstep(-1.1, 0.2, wp.y);
+  vec3 cliffSandstoneWarmth = vec3(0.095, 0.054, 0.026) * sideFace * cliffMask * (0.45 + 0.55 * warmNdotL) * smoothstep(-1.1, 0.2, wp.y);
 
   vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + cliffSandstoneWarmth + rightWallFill + leftWallFill;
-  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + leftWallCoolRim + lowBoulderMoonCatch + vec3(0.018, 0.022, 0.032) * shelfSand;
+  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + leftWallCoolRim + lowBoulderMoonCatch + fgLampRim + vec3(0.018, 0.022, 0.032) * shelfSand;
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -1171,8 +1172,8 @@ varying vec3 vMrEmisAdd;`,
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 {
-  float crackMask = clamp((diffuseColor.g - 0.06) * 2.78, 0.0, 1.0);
-  float crevice = 0.34 + 0.72 * crackMask;
+  float crackMask = clamp((diffuseColor.g - 0.072) * 3.15, 0.0, 1.0);
+  float crevice = 0.24 + 0.84 * crackMask;
   totalEmissiveRadiance += (diffuseColor.rgb * vMrEmisScale + vMrEmisAdd) * crevice;
 }`,
       );
