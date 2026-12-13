@@ -300,13 +300,17 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       0.20 * Math.cos(y * 305.0 - z * 185.0 + 1.4);
     const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.40) / 0.20);
     // Crisp worn steel highlight along sharp octagonal shaft bevels above the riveted belt loop and outer hook ridge
+    const shaftAz = Math.atan2(z, x);
+    const octArris = Math.pow(0.5 + 0.5 * Math.cos(shaftAz * 8.0), 4.0);
     const octBevel =
       smoothstep01((y - 0.124) / 0.010) *
       smoothstep01((0.258 - y) / 0.016) *
-      smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.52) / 0.22) *
-      (0.32 + 0.28 * forgeDimple);
-    // Q3 Trial 106: hand-forged hammer-peen facet variation & fine diagonal stone-scuff steel catchlights
-    // along the octagonal pry-bar shaft faces between the riveted belt loop and gooseneck (y ~ 0.130..0.225)
+      Math.max(
+        smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.52) / 0.22) * (0.32 + 0.28 * forgeDimple),
+        octArris * smoothstep01((0.030 - z) / 0.008) * (0.48 + 0.34 * forgeDimple),
+      );
+    // Q3 Trial 106 + 125: hand-forged hammer-peen facet variation, octagonal arris burnish, & diagonal stone-scuff
+    // steel catchlights along the octagonal pry-bar shaft faces between the riveted belt loop and gooseneck (y ~ 0.130..0.225)
     const shaftZone =
       smoothstep01((y - 0.128) / 0.010) *
       smoothstep01((0.228 - y) / 0.016) *
@@ -319,10 +323,10 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         Math.cos(y * 140.0 - x * 320.0 + z * 210.0);
     const shaftScuff =
       shaftZone *
-      smoothstep01((peenFacet - 0.58) / 0.26) *
+      smoothstep01((peenFacet - 0.55) / 0.25) *
       (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(y * 440.0 + x * 620.0 - z * 340.0), 2.0));
-    const peenShade = 1.0 - 0.16 * shaftZone * smoothstep01((0.42 - peenFacet) / 0.28);
-    const steelWear = Math.min(1, scrapePatch * 1.42 + octBevel + shaftScuff * 0.48);
+    const peenShade = 1.0 - 0.24 * shaftZone * smoothstep01((0.44 - peenFacet) / 0.28) * (1.0 - 0.65 * octArris);
+    const steelWear = Math.min(1, scrapePatch * 1.42 + octBevel + shaftScuff * 0.56);
     // Gooseneck U-bend inner-arch charcoal forge-scale shadow (ny < -0.2) & outer fulcrum scraped-steel crest (ny > 0.35, DS P1, Trial 99)
     const hookInnerArch =
       smoothstep01((y - 0.172) / 0.014) *
