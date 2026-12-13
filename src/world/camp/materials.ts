@@ -651,9 +651,10 @@ varying vec3 vStrawRim;`,
 
   const journalLeather = new THREE.MeshStandardMaterial({
     name: 'camp_journal_leather',
-    color: 0x5c361e,
-    roughness: 0.56,
-    metalness: 0.08,
+    color: 0x6b3d20,
+    roughness: 0.44,
+    metalness: 0.06,
+    envMapIntensity: 1.15,
     vertexColors: true,
   });
 
@@ -668,10 +669,10 @@ varying vec3 vStrawRim;`,
 
   const mapStone = new THREE.MeshStandardMaterial({
     name: 'camp_map_stone',
-    color: 0x8e8070,
+    color: 0x988774,
     normalMap: atlas.cliffSandstone.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.58, 0.58),
-    roughness: 0.78,
+    normalScale: new THREE.Vector2(0.76, 0.76),
+    roughness: 0.84,
     metalness: 0.0,
     vertexColors: true,
   });
