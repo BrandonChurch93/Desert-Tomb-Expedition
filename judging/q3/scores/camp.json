@@ -2,29 +2,31 @@
   "unit": "camp",
   "unit_name": "Dig Camp",
   "branch": "quality3/camp",
-  "commit": "44fff34b129479e62cadb57c0f74cac508405cad",
+  "commit": "f52d9f08e890a0da42dec0ceee5189adc6916447",
   "owner": "/root/camp_unit_builder",
-  "rejudge": 193,
+  "rejudge": 206,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "fab3eea5318ab75a8268c376ffe5cae574e68e19",
-  "sheet": "judging/q3/sheets/camp-44fff34b-sheet.jpg",
+  "previous_commit": "44fff34b129479e62cadb57c0f74cac508405cad",
+  "sheet": "judging/q3/sheets/camp-f52d9f08-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "freshness_fix_826e6355": true,
+  "freshness_fix_commit": "945560ce",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "camp.test": {
-        "legs_ms": { "A1": 628.1, "B1": 617.0, "A2": 633.2, "B2": 626.1, "A3": 628.7 },
-        "base_median_ms": 628.7,
-        "base_mean_ms": 630.00,
-        "base_spread_ms": 5.1,
-        "base_spread_pct": 0.81,
-        "trial_mean_ms": 621.55,
-        "delta_vs_base_median_pct": -1.14,
-        "delta_vs_base_mean_pct": -1.34,
+        "legs_ms": { "A1": 626.3, "B1": 631.0, "A2": 630.1, "B2": 633.9, "A3": 626.1 },
+        "base_median_ms": 626.3,
+        "base_mean_ms": 627.50,
+        "base_spread_ms": 4.0,
+        "base_spread_pct": 0.64,
+        "trial_mean_ms": 632.45,
+        "delta_vs_base_median_pct": 0.98,
+        "delta_vs_base_mean_pct": 0.79,
         "draw_calls": 73,
-        "triangles": 115987,
+        "triangles": 117847,
         "base_draw_calls": 76,
         "base_triangles": 109299,
         "verdict": "PASS"
@@ -37,13 +39,19 @@
     "files_total": 104,
     "tests_passed": 689,
     "tests_total": 689,
+    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit contains 826e6355 as 945560ce)",
     "verdict": "PASS"
   },
-  "notes": "Batch T170–T173 (with T168–T169) completely eliminates the pale scalloped sand-apron ring around the cliff-foot talus boulders and warms them to terracotta-ochre stratified sandstone, lifts the galvanized water cans to crisp brushed silver-tin sheen, softens tent canvas panel striping to warm linen-khaki, brightens the forged-steel shovel blade with a deeper oiled-ash handle, and grounds the field desk and supply crates in weathered desert oak. Holds a standout 9.9 PASS with -1.14% frame-time headroom and clean rough/film parity.",
+  "notes": "Trials 174-193 elevate Dig Camp's material cohesion across every prop: sun-bleached natural cream-linen tent canvas with warm sand-dust lower skirt gradient and hemp guy-lines (c159a9ad, b29dab93, 188e4da5), crisp golden-wheat dry-straw fibrous relief and enriched bronze sun-disc verdigris inside the foreground tool crate (f52d9f08, 5b1bdb43, 6bf3160f), calmed sun-baked driftwood-cedar crate and table timber (26ce6a04, 05b1be67), warm brushed-pewter water jugs (2df3b182, 86f02ccd), cool forged-steel shovel blade (10d257e3), warm antique-vellum parchment map with crease relief and oiled-brass oil lamp with warm chimney glow (8e0aae0c, 7cbc7419, 30b94045, 473232ab), and softened cliff-foot windblown sand drift apron with weathered sandstone-umber talus boulders and taupe/chert pebble scatter (f0dcfc49, 2f676923, e7ce6b65). Holds a standout 9.9 PASS with spotless rough/film parity, +0.98% frame time, and 104/104 tests PASS.",
   "top_three_gaps": [
-    "In 03-camp-back-rough, the distant sandstone mesas along the desert horizon still show slightly faceted polygonal vertical silhouettes; softening their silhouette ridge shading or adding a touch more atmospheric desert haze around the mesa shoulders would blend them even more naturally into the desert sky.",
-    "In 01-camp-ref-rough and 04-camp-ref-film, the brushed silver-tin water cans, warm linen-khaki tent canvas, and weathered desert driftwood-oak crates look crisp and cohesive, while a subtle warm sand-dust gradient right along the lower skirts of the tent hem and guy-stake collars would anchor the canvas into the wind-rippled dunes even more naturally.",
-    "In 02-camp-fwd-rough, the cliff-foot terracotta-ochre talus boulders now blend seamlessly into the canyon sand with zero pale apron ring, while a touch more fine wind-blown pebble scatter near the boulder-to-sand transition would enrich the close-up canyon floor."
+    "In 03-camp-back-rough, the distant sandstone mesas along the desert horizon still show slightly faceted vertical polygonal silhouettes; softening their ridge-edge shading or lifting atmospheric desert haze around the mesa shoulders would blend them even more naturally into the desert sky.",
+    "In 01-camp-ref-rough and 04-camp-ref-film, the sun-bleached cream-linen tent, brushed-pewter jugs, oiled-brass lamp, and straw-lined crate read super cleanly, while the dark shadowed interior under the left tent flap opening could show a whisper more warm bounced sand light on the lower inside canvas wall.",
+    "In 02-camp-fwd-rough, the cliff-foot windblown sand apron and sandstone-umber talus boulders blend naturally into the canyon mouth, while the shaded lower vertical face of the right-hand canyon entrance cliff could carry a touch more fine horizontal bedding-plane shadow relief."
   ],
-  "timestamp_mt": "2026-12-12 18:10:26 MST"
+  "timestamp_mt": "2026-12-12 10:58:27 PM MST",
+  "resources": {
+    "lowest_root_free_mb": 1526,
+    "lowest_shm_free_mb": 1209,
+    "lowest_mem_avail_mb": 4372
+  }
 }
