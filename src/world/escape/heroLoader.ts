@@ -403,7 +403,8 @@ export async function upgradeEscapeUnitInBrowser(
         targets.fallenKingMesh.geometry = fallenKing.geometry;
         targets.fallenKingMesh.material = fallenKing.material;
         targets.fallenKingMesh.castShadow = false;
-        loaded.push(fallenKing);
+        targets.fallenKingMesh.renderOrder = 1;
+        loaded.push(fallenKing as LoadedEscapeHeroAsset);
       }
     }
   }
@@ -422,12 +423,16 @@ const FALLEN_KING_SPEC: EscapeHeroAssetSpec = {
 async function loadFallenKingHeroAsset(
   gltfLoader: GLTFLoader,
   texLoader: THREE.TextureLoader,
-): Promise<LoadedEscapeHeroAsset> {
+): Promise<{
+  spec: EscapeHeroAssetSpec;
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material;
+  dispose: () => void;
+}> {
   const kingsBase = '/assets/gallery/kings';
-  const [gltf, albedo, normal, orm] = await Promise.all([
+  const [gltf, albedo, orm] = await Promise.all([
     gltfLoader.loadAsync(`${kingsBase}/${FALLEN_KING_SPEC.glb}`),
     loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.albedo}`, THREE.SRGBColorSpace),
-    loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.normal}`, THREE.NoColorSpace),
     loadPbrTexture(texLoader, `${kingsBase}/${FALLEN_KING_SPEC.orm}`, THREE.NoColorSpace),
   ]);
 
@@ -439,7 +444,6 @@ async function loadFallenKingHeroAsset(
   });
   if (!sourceGeom) {
     albedo.dispose();
-    normal.dispose();
     orm.dispose();
     throw new Error('[escape.heroLoader] no mesh geometry found in king2/king2.glb');
   }
@@ -483,17 +487,13 @@ async function loadFallenKingHeroAsset(
     geom.setAttribute('uv1', geom.attributes.uv);
   }
 
-  const material = new THREE.MeshStandardMaterial({
-    name: 'escape_fallen_king2_pbr',
+  const material = new THREE.MeshPhongMaterial({
+    name: 'escape_fallen_king2_phong',
     map: albedo,
-    normalMap: normal,
-    normalScale: new THREE.Vector2(1.0, 1.0),
     aoMap: orm,
-    aoMapIntensity: 0.9,
-    roughnessMap: orm,
-    roughness: 0.92,
-    metalnessMap: orm,
-    metalness: 0.78,
+    aoMapIntensity: 0.85,
+    specular: new THREE.Color(0x9a7a38),
+    shininess: 52,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0.0,
   });
@@ -506,7 +506,6 @@ async function loadFallenKingHeroAsset(
       geom.dispose();
       material.dispose();
       albedo.dispose();
-      normal.dispose();
       orm.dispose();
     },
   };
