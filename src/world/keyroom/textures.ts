@@ -351,19 +351,29 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
     };
   });
 
-  // 5. Charred dark torch wood (soot-blackened near flame head, dry weathered ash-umber timber along shaft, S07)
+  // 5. Weathered desert-cedar torch shaft with linen/pitch binding wrap and charred top ember rim (S07)
   const torchWood = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const grain = tiledNoise2D(seed, hWood, u * 4, v * 0.5, 10);
     const fine = fbmTiled(seed, hWood ^ 0x1a7f, u, v, 12);
-    const topChar = 1 - Math.max(0, (v - 0.62) / 0.38) * 0.55;
+    const wrapBand = Math.max(0, Math.min(1, (v - 0.60) / 0.08)) * (1 - Math.max(0, Math.min(1, (v - 0.84) / 0.08)));
+    const wrapRib = 0.5 + 0.5 * Math.sin(v * 58.0 + u * 6.28318 * 2.0);
+    const topChar = 1 - Math.max(0, (v - 0.80) / 0.20) * 0.66;
 
-    out[0] = (54 + grain * 22 + (fine - 0.5) * 14) * topChar;
-    out[1] = (46 + grain * 18 + (fine - 0.5) * 12) * topChar;
-    out[2] = (38 + grain * 15 + (fine - 0.5) * 10) * topChar;
+    const woodR = 112 + grain * 36 + (fine - 0.5) * 18;
+    const woodG = 78 + grain * 24 + (fine - 0.5) * 14;
+    const woodB = 50 + grain * 16 + (fine - 0.5) * 10;
+
+    const wrapR = 136 + wrapRib * 24 + (fine - 0.5) * 16;
+    const wrapG = 112 + wrapRib * 20 + (fine - 0.5) * 14;
+    const wrapB = 82 + wrapRib * 14 + (fine - 0.5) * 10;
+
+    out[0] = (woodR * (1 - wrapBand) + wrapR * wrapBand) * topChar;
+    out[1] = (woodG * (1 - wrapBand) + wrapG * wrapBand) * topChar;
+    out[2] = (woodB * (1 - wrapBand) + wrapB * wrapBand) * topChar;
 
     return {
-      roughness: Math.min(0.96, Math.max(0.78, 0.88 + (fine - 0.5) * 0.1)),
-      height: Math.min(1, Math.max(0, 0.52 + (grain - 0.5) * 0.3)),
+      roughness: Math.min(0.96, Math.max(0.76, 0.86 + wrapBand * 0.06 + (fine - 0.5) * 0.08)),
+      height: Math.min(1, Math.max(0, 0.50 + (grain - 0.5) * 0.30 + wrapBand * (wrapRib - 0.5) * 0.28)),
     };
   });
 
