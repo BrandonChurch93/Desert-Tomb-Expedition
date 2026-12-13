@@ -272,7 +272,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     opacity: 0.25,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
     fog: false,
   });
 
