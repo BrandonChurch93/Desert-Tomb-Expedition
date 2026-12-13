@@ -564,7 +564,7 @@ export function buildDesertSandGeometry(
     const cosY = Math.cos(mYaw);
     const sinY = Math.sin(mYaw);
     for (const footSign of [-1, 1]) {
-      const lx = mw * 0.29 + footSign * 0.17;
+      const lx = mw * 0.20 + footSign * 0.12;
       const px = mx + lx * cosY;
       const pz = mz - lx * sinY;
       addSandBank(px, pz, 0.11, md * 0.30, 0.022, mYaw, 0.88, 6);
@@ -2881,13 +2881,13 @@ export function buildMapTableAndPropsGeometry(
     });
   }
 
-  // Crossed folding X-frame trestle legs in X-Y plane (clearly visible X silhouettes at left & right ends like S01)
+  // Crossed folding X-frame trestle legs in X-Y plane (clearly visible X silhouettes at left & right ends like S01, tucked clear of the right-edge closed crate)
   const legH = th - 0.04; // 0.71 m vertical rise from sand floor (-th/2) to underside of tabletop
-  const xSpan = 0.34;
+  const xSpan = 0.24;
   const legLen = Math.hypot(legH, xSpan);
   const legTiltZ = Math.atan2(xSpan, legH);
   for (const xSign of [-1, 1]) {
-    const lx = xSign * (tw * 0.29);
+    const lx = xSign * (tw * 0.20);
     for (const zSign of [-1, 1]) {
       const lz = zSign * (td * 0.30);
       // Outer & inner scissor legs offset slightly in Z so they cross cleanly at the pivot bolt
@@ -2919,7 +2919,7 @@ export function buildMapTableAndPropsGeometry(
   }
   // Slender recessed longitudinal bottom stretcher rail connecting left and right X-trestles cleanly
   woodParts.push({
-    geometry: shadeTrestleWood(new THREE.BoxGeometry(tw * 0.58, 0.030, 0.032), -th * 0.36),
+    geometry: shadeTrestleWood(new THREE.BoxGeometry(tw * 0.40, 0.030, 0.032), -th * 0.36),
     matrix: toTableWorld(makeTransform(0, -th * 0.36, 0)),
   });
 
