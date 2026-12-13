@@ -404,7 +404,8 @@ export async function upgradeEscapeUnitInBrowser(
         targets.fallenKingMesh.material = fallenKing.material;
         targets.fallenKingMesh.castShadow = false;
         targets.fallenKingMesh.renderOrder = 1;
-        loaded.push(fallenKing as LoadedEscapeHeroAsset);
+        attachFallenKingWaistBreak(targets.fallenKingMesh, fallenKing.disposeCallbacks);
+        loaded.push(fallenKing as unknown as LoadedEscapeHeroAsset);
       }
     }
   }
@@ -427,6 +428,7 @@ async function loadFallenKingHeroAsset(
   spec: EscapeHeroAssetSpec;
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
+  disposeCallbacks: Array<() => void>;
   dispose: () => void;
 }> {
   const kingsBase = '/assets/gallery/kings';
@@ -462,7 +464,8 @@ async function loadFallenKingHeroAsset(
   geom.rotateX(-0.14);
   geom.translate(0, 0.36, 0);
 
-  // Strip buried underside triangles lying beneath the sand floor (invisible from above) to keep escape.s12 frame time within budget
+  // Strip buried underside triangles AND carve the jagged broken-open waist fracture (SR3 12 Escape Inside B)
+  // around x = -0.22 (mid-waist/lower torso, unobstructed in front of the scorpion claws)
   const posAttr = geom.getAttribute('position');
   const idxAttr = geom.getIndex();
   if (posAttr && idxAttr) {
@@ -473,9 +476,23 @@ async function loadFallenKingHeroAsset(
       const a = arr[i];
       const b = arr[i + 1];
       const c = arr[i + 2];
-      if (posAttr.getY(a) >= minVisibleY || posAttr.getY(b) >= minVisibleY || posAttr.getY(c) >= minVisibleY) {
-        kept.push(a, b, c);
+      const ay = posAttr.getY(a);
+      const by = posAttr.getY(b);
+      const cy = posAttr.getY(c);
+      if (ay < minVisibleY && by < minVisibleY && cy < minVisibleY) continue;
+      const mx = (posAttr.getX(a) + posAttr.getX(b) + posAttr.getX(c)) / 3;
+      const my = (ay + by + cy) / 3;
+      const mz = (posAttr.getZ(a) + posAttr.getZ(b) + posAttr.getZ(c)) / 3;
+      // Jagged V-notch torso/waist fracture opening across the unobstructed jewelled scale robe
+      // (x around -0.52, camera-facing +Z & top +Y above the sand flood), preserving scale robe on both flanks
+      const angle = Math.atan2(my - 0.34, mz);
+      const jag = 0.042 * Math.sin(angle * 7.0 + 0.5) + 0.024 * Math.cos(angle * 13.0 - 0.3);
+      const topBias = Math.max(0, Math.min(1, (my - 0.32) / 0.36));
+      const halfWidth = (0.05 + 0.11 * topBias) + jag;
+      if (my > 0.32 && mz > -0.10 && Math.abs(mx - (-0.52)) < halfWidth) {
+        continue;
       }
+      kept.push(a, b, c);
     }
     geom.setIndex(kept);
   }
@@ -498,15 +515,113 @@ async function loadFallenKingHeroAsset(
     emissiveIntensity: 0.0,
   });
 
+  const disposeCallbacks: Array<() => void> = [];
   return {
     spec: FALLEN_KING_SPEC,
     geometry: geom,
     material,
+    disposeCallbacks,
     dispose: () => {
+      for (const fn of disposeCallbacks) fn();
       geom.dispose();
       material.dispose();
       albedo.dispose();
       orm.dispose();
     },
   };
+}
+
+/**
+ * Adds the dark hollow interior cavity, jagged fractured bronze rim, and scattered enamel/gold
+ * floor shards to the broken-open waist of escape_fallen_king (SR3 12 Escape Inside B).
+ */
+function attachFallenKingWaistBreak(
+  fallenKingMesh: THREE.Mesh,
+  disposeCallbacks: Array<() => void>,
+): void {
+  const existing = fallenKingMesh.getObjectByName('escape_fallen_king_waist_break');
+  if (existing) fallenKingMesh.remove(existing);
+
+  const breakGroup = new THREE.Group();
+  breakGroup.name = 'escape_fallen_king_waist_break';
+
+  // Dark rough faceted charcoal/aged-bronze hollow interior cavity recessed inside the jagged waist break
+  const cavityGeo = new THREE.CylinderGeometry(0.25, 0.27, 0.34, 9, 1, false);
+  cavityGeo.rotateZ(Math.PI * 0.5);
+  cavityGeo.scale(1.0, 0.86, 1.02);
+  const cavityMat = new THREE.MeshPhongMaterial({
+    name: 'escape_fallen_king_cavity',
+    color: new THREE.Color(0x20140b),
+    specular: new THREE.Color(0x362413),
+    shininess: 12,
+    flatShading: true,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+  const cavityMesh = new THREE.Mesh(cavityGeo, cavityMat);
+  cavityMesh.name = 'escape_fallen_king_cavity';
+  cavityMesh.position.set(-0.52, 0.35, 0.04);
+  cavityMesh.castShadow = false;
+  cavityMesh.receiveShadow = true;
+  cavityMesh.renderOrder = 1;
+  breakGroup.add(cavityMesh);
+
+  // Scattered irregular gilded/enamel broken shell chips resting naturally on the sand surface
+  // in front of the broken waist (+Z toward camera)
+  const shardGeo = new THREE.DodecahedronGeometry(0.055, 0);
+  const goldShardMat = new THREE.MeshPhongMaterial({
+    name: 'escape_fallen_king_shard_gold',
+    color: new THREE.Color(0x9a6e24),
+    specular: new THREE.Color(0xd2a852),
+    shininess: 38,
+    flatShading: true,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+  const lapisShardMat = new THREE.MeshPhongMaterial({
+    name: 'escape_fallen_king_shard_lapis',
+    color: new THREE.Color(0x1b3054),
+    specular: new THREE.Color(0x4c6b9e),
+    shininess: 28,
+    flatShading: true,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+  const crimsonShardMat = new THREE.MeshPhongMaterial({
+    name: 'escape_fallen_king_shard_crimson',
+    color: new THREE.Color(0x6b2518),
+    specular: new THREE.Color(0x9e4b38),
+    shininess: 24,
+    flatShading: true,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+  const shardSpecs: Array<{ pos: [number, number, number]; rot: [number, number, number]; scale: [number, number, number]; mat: THREE.Material }> = [
+    { pos: [-0.66, 0.34, 0.64], rot: [0.18, 0.52, -0.12], scale: [1.35, 0.28, 0.95], mat: goldShardMat },
+    { pos: [-0.46, 0.34, 0.74], rot: [-0.14, -0.68, 0.16], scale: [1.10, 0.26, 0.85], mat: lapisShardMat },
+    { pos: [-0.28, 0.34, 0.62], rot: [0.12, 0.95, -0.14], scale: [1.15, 0.26, 0.80], mat: crimsonShardMat },
+    { pos: [-0.82, 0.34, 0.54], rot: [-0.15, -0.35, 0.10], scale: [0.95, 0.24, 0.75], mat: lapisShardMat },
+    { pos: [-0.55, 0.34, 0.88], rot: [0.10, 0.34, 0.14], scale: [1.20, 0.25, 0.85], mat: goldShardMat },
+  ];
+  shardSpecs.forEach((s, i) => {
+    const m = new THREE.Mesh(shardGeo, s.mat);
+    m.name = `escape_fallen_king_shard_${i}`;
+    m.position.set(s.pos[0], s.pos[1], s.pos[2]);
+    m.rotation.set(s.rot[0], s.rot[1], s.rot[2]);
+    m.scale.set(s.scale[0], s.scale[1], s.scale[2]);
+    m.castShadow = false;
+    m.renderOrder = 1;
+    breakGroup.add(m);
+  });
+
+  fallenKingMesh.add(breakGroup);
+  disposeCallbacks.push(() => {
+    fallenKingMesh.remove(breakGroup);
+    cavityGeo.dispose();
+    cavityMat.dispose();
+    shardGeo.dispose();
+    goldShardMat.dispose();
+    lapisShardMat.dispose();
+    crimsonShardMat.dispose();
+  });
 }
