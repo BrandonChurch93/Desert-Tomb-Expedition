@@ -1,44 +1,60 @@
 {
   "unit": "pillars",
+  "unit_name": "Hall of Pillars",
   "branch": "quality3/pillars",
-  "commit": "ce8b52d07e3db817cc560ba0235be137841ed7ee",
+  "commit": "f86b53af1d15216739e90ee96c7440d1d4a20f32",
+  "trial_covered": "Trials 200-212 (flush threshold sills, Treasury monolith pylon, far-door emissive mask, sand drift lift, curb Z-fighting fix, sunbeam/mirror-beam soften, far lotus bounce, south wall bounce, P2-A oil bed, P2-C far-door sill UV, P2-B Treasury pylon UV/tone, P2-D unlit bronze mirrors, Trial 212 Hands 3a lower column band temper)",
+  "rejudge": 225,
   "score": 9.9,
   "verdict": "PASS",
-  "rejudge": 212,
-  "timestamp_mt": "2026-12-13 01:14 AM MST",
+  "previous_score": 9.9,
+  "previous_commit": "ce8b52d07e3db817cc560ba0235be137841ed7ee",
+  "scope_note": "Full 4-view re-score covers fixed judged views only (pillars.s04, walk.forward, walk.mid, walk.return).",
+  "motion_check_first_left_column": "Own 4-frame walking capture passing first left column (z = -29.2, -29.8, -30.4, -31.0; pillars-motion-sheet.jpg) confirms the gold chevron edge is completely steady with zero sparkle, crawl, or close-firelight blowout.",
+  "off_judged_views_note": "In walk.return through the open south doorway into the unlit Entry Ramp, a faint vertical cobweb drape remains visible against the dark opening; the Hands-owned entry torch-holder white patch did not show in any of the 4 judged views.",
+  "known_player_path_defects": [
+    "White patch on entry torch holder (owner: Hands; ordered fixed by Lead; not visible in the 4 judged views)."
+  ],
+  "sheet": "judging/q3/sheets/pillars-f86b53af-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit_on_branch": "92b389e52",
-    "still_fresh_diff_pixels": 0
+    "still_fresh_diff_px": 0
   },
-  "reopened_surfaces": "Trials 167-190 reopened already-passed Hall of Pillars surfaces (oil-trough curbs/joints/flames, entry & Treasury limestone surrounds, ceiling architrave & coffers, column lower chevron bands, sun-seal starburst & lintel relief, mirror stands/bezels/beams, skylight god-rays & dust motes, floor sand drifts & chips, sconces, cobwebs); at normal size, the richer oil-trough flame cores, crisper sunbeam god-rays, brighter sculpted sun-seal orb, and deeper antique-bronze mirror stands show clearly, while the fine floor chip AO, cobwebs, and ceiling coffer depth are subtle.",
+  "reopened_surfaces": "Trials 200-212 reopened far-door and Treasury threshold sills, Treasury pylon surround, oil-trough beds/curbs, unlit mirror discs, sunbeam/mirror-beam edges, south wall & lotus capital bounce, and lower column painted bands; all read cleanly at normal size across all 4 views and the 9.9 look holds cleanly.",
   "timing": {
+    "view": "pillars.s04",
     "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
     "ceiling_pct": 2.0,
-    "views": {
-      "pillars.s04": {
-        "draws_per_leg": 30,
-        "base_legs_ms": [1794.0, 1764.3, 1767.4],
-        "base_median_ms": 1767.4,
-        "base_spread_pct": 1.68,
-        "trial_legs_ms": [1782.0, 1776.1],
-        "trial_mean_ms": 1779.05,
-        "delta_pct": 0.66,
-        "pass": true
-      }
-    }
+    "loadavg_before": "1.92 1.84 2.22",
+    "loadavg_after": "3.68 2.96 2.61",
+    "method": "3-leg 30-draw A/B/A",
+    "legs_ms": { "A1": 1812.6, "B1": 1809.4, "A2": 1804.0 },
+    "base_midpoint_ms": 1808.3,
+    "base_spread_pct": 0.48,
+    "trial_median_ms": 1809.4,
+    "delta_pct": 0.06,
+    "draw_calls": 94,
+    "triangles": 114088,
+    "base_draw_calls": 96,
+    "base_triangles": 120858,
+    "verdict": "PASS (+0.06% <= +1.5% target, readable base spread 0.48% <= 1.5%)"
   },
   "tests": {
+    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh": "PASS (0 diff px)"
+    "still_fresh": "PASS (0 diff px)",
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/pillars-ce8b52d0-sheet.jpg",
-  "top_three_gaps": [
-    "In walk.return (reverse view), the open south doorway into the unlit Entry Ramp shows a high-contrast dark opening with a faint vertical cobweb drape inside.",
-    "Upper painted column capitals on the far-left and far-right bays sit slightly dim in shadow compared to the bright mid-shaft chevron bands.",
-    "The horizontal mirror beam terminates very crisply at the mirror faces without a subtle grazing halo on the surrounding bronze bezel."
-  ]
+  "lowest_resources": {
+    "root_free_mb": 1617,
+    "shm_free_mb": 1153,
+    "mem_available_mb": 4420
+  },
+  "timestamp_mst": "2026-12-13 05:56 AM MST"
 }
