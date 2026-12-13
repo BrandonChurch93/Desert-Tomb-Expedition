@@ -583,6 +583,36 @@ export function buildPillarsGeometry(
     });
   }
 
+  // Carved Egyptian limestone stela frames (stepped pilasters, plinth sill, architrave & cavetto cornice)
+  // framing the 4 recessed hieroglyphic relief wall panels along left & right walls (z = -34.25, -45.25)
+  for (const sx of [-1, 1]) {
+    for (const pz of [-34.25, -45.25]) {
+      // Flanking vertical stepped stela jamb pilasters
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(0.15, 4.72, 0.20, 1, 6, 1),
+        matrix: makeTransform(sx * 4.925, -0.30, pz - 1.66),
+      });
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(0.15, 4.72, 0.20, 1, 6, 1),
+        matrix: makeTransform(sx * 4.925, -0.30, pz + 1.66),
+      });
+      // Lower stepped stela sill plinth catching subtle upward oil-trough firelight
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(0.18, 0.20, 3.54, 1, 1, 6),
+        matrix: makeTransform(sx * 4.91, -2.66, pz),
+      });
+      // Upper carved architrave lintel + projecting Egyptian cavetto cornice overhang
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(0.19, 0.24, 3.56, 1, 1, 6),
+        matrix: makeTransform(sx * 4.905, 2.08, pz),
+      });
+      stoneParts.push({
+        geometry: new THREE.BoxGeometry(0.28, 0.22, 3.70, 1, 1, 6),
+        matrix: makeTransform(sx * 4.86, 2.29, pz),
+      });
+    }
+  }
+
   // Helper: build a box with only the visible faces (drops buried undersides, wall backs, and internal caps)
   // and UV-tiled along Z so continuous sandstone strips never stretch texture or waste triangles.
   // Shared deterministic oil-trough burn-intensity profile along Z: alternating tall surging flare clusters
@@ -967,6 +997,23 @@ export function buildPillarsGeometry(
         r = (0.17 + troughWarm * 0.62) * shade;
         g = (0.125 + troughWarm * 0.34) * shade;
         b = (0.082 + troughWarm * 0.11) * shade;
+      } else if (
+        Math.abs(wx) > 4.60 &&
+        wy > -2.85 &&
+        wy < 2.55 &&
+        (Math.abs(wz + 34.25) < 1.95 || Math.abs(wz + 45.25) < 1.95)
+      ) {
+        // Carved wall-bay hieroglyphic stela frames (|x| ~ 4.86..5.00, z ~ -34.25 / -45.25):
+        // soot-weathered dark temple limestone seated into the fire-charred side walls, with restrained warm lower firelight graze
+        const grain = 0.86 + 0.22 * hash2(Math.floor((wy + 4.0) * 3.6), Math.floor((wz + 50.0) * 3.6));
+        const wallSeamAo = 1.0 - smoothstep(4.80, 5.01, Math.abs(wx)) * 0.56;
+        const underCornice = 1.0 - smoothstep(1.88, 2.18, wy) * (1.0 - smoothstep(2.18, 2.34, wy)) * 0.68;
+        const upperSoot = 1.0 - smoothstep(0.45, 2.40, wy) * 0.52;
+        const fireGraze = (1.0 - smoothstep(-2.75, -0.65, wy)) * wallSeamAo;
+        const shade = grain * wallSeamAo * underCornice * upperSoot;
+        r = (0.175 + fireGraze * 0.24) * shade;
+        g = (0.128 + fireGraze * 0.13) * shade;
+        b = (0.088 + fireGraze * 0.04) * shade;
       } else if (wy > 4.5 && Math.abs(wx) > 2.5) {
         // Column square abacus blocks (y ~ 4.83..5.05 under longitudinal architraves):
         // warm shadowed temple sandstone with architrave contact AO so they seat naturally
