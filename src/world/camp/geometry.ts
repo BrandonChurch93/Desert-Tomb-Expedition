@@ -3467,8 +3467,11 @@ export function buildDesertHazeGeometry(
           { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
           // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders & silhouettes in 03-camp-back-rough (frustum-culled in camp.test)
           { x: 22.0, y: CAMP_BOUNDS.floorLevel + 7.5, z: 72.0, len: 92.0, h: 24.0, yaw: 0.26 },
+          { x: 24.0, y: CAMP_BOUNDS.floorLevel + 15.0, z: 78.0, len: 115.0, h: 34.0, yaw: 0.25 },
           { x: 25.5, y: CAMP_BOUNDS.floorLevel + 10.5, z: 86.0, len: 108.0, h: 29.0, yaw: 0.24 },
+          { x: 27.5, y: CAMP_BOUNDS.floorLevel + 19.5, z: 94.0, len: 132.0, h: 40.0, yaw: 0.23 },
           { x: 29.0, y: CAMP_BOUNDS.floorLevel + 13.0, z: 100.0, len: 122.0, h: 34.0, yaw: 0.22 },
+          { x: 30.5, y: CAMP_BOUNDS.floorLevel + 23.0, z: 108.0, len: 148.0, h: 46.0, yaw: 0.21 },
           { x: 32.5, y: CAMP_BOUNDS.floorLevel + 15.5, z: 114.0, len: 136.0, h: 38.0, yaw: 0.20 },
           { x: 26.0, y: CAMP_BOUNDS.floorLevel + 17.5, z: 128.0, len: 150.0, h: 42.0, yaw: 0.18 },
         ]
@@ -3482,8 +3485,11 @@ export function buildDesertHazeGeometry(
           { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
           // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders & silhouettes in 03-camp-back-rough (frustum-culled in camp.test)
           { x: 22.0, y: CAMP_BOUNDS.floorLevel + 7.5, z: 72.0, len: 92.0, h: 24.0, yaw: 0.26 },
+          { x: 24.0, y: CAMP_BOUNDS.floorLevel + 15.0, z: 78.0, len: 115.0, h: 34.0, yaw: 0.25 },
           { x: 25.5, y: CAMP_BOUNDS.floorLevel + 10.5, z: 86.0, len: 108.0, h: 29.0, yaw: 0.24 },
+          { x: 27.5, y: CAMP_BOUNDS.floorLevel + 19.5, z: 94.0, len: 132.0, h: 40.0, yaw: 0.23 },
           { x: 29.0, y: CAMP_BOUNDS.floorLevel + 13.0, z: 100.0, len: 122.0, h: 34.0, yaw: 0.22 },
+          { x: 30.5, y: CAMP_BOUNDS.floorLevel + 23.0, z: 108.0, len: 148.0, h: 46.0, yaw: 0.21 },
           { x: 32.5, y: CAMP_BOUNDS.floorLevel + 15.5, z: 114.0, len: 136.0, h: 38.0, yaw: 0.20 },
           { x: 26.0, y: CAMP_BOUNDS.floorLevel + 17.5, z: 128.0, len: 150.0, h: 42.0, yaw: 0.18 },
         ];
