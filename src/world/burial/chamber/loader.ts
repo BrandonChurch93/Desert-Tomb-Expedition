@@ -218,7 +218,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _stoneGrain = 0.55 + 1.9 * dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
               // Chipped front lid-edge breakup & settled pale ash-dust veil on the closed lid crown/recesses (S10, zero-trig, zero when unlit)
               float _chipBreak = 1.0;
-              if ( vBurialWorldPos.z > -110.20 && vBurialWorldNormal.x > -0.25 ) {
+              if ( vBurialWorldPos.z > -110.75 && vBurialWorldNormal.x > -0.45 ) {
                 vec2 _dp = vBurialWorldPos.xz;
                 vec2 _dw1 = abs( fract( _dp * 0.65 + vec2( _dp.y * 0.31, -_dp.x * 0.27 ) ) * 2.0 - 1.0 );
                 vec2 _dw2 = abs( fract( _dp * 2.35 + vec2( -_dp.y * 0.83, _dp.x * 0.71 ) ) * 2.0 - 1.0 );
@@ -233,25 +233,28 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _rightDrift = 0.24 + 0.76 * clamp( ( vBurialWorldPos.x + 0.35 ) * 0.97, 0.0, 1.0 );
                 float _crownUp = clamp( ( vBurialWorldPos.y + 2.115 ) * 11.1, 0.0, 1.0 ) * clamp( ( _up - 0.25 ) * 1.88, 0.0, 1.0 );
                 float _shelfRec = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 2.122 ) * 36.0 ) * clamp( ( _up - 0.25 ) * 1.67, 0.0, 1.0 );
+                float _dustEdge = smoothstep( -110.75, -109.95, vBurialWorldPos.z ) * smoothstep( -0.45, -0.10, vBurialWorldNormal.x );
                 float _dustVeil = clamp( _crownUp * _rightDrift * clamp( ( _dPat - 0.28 ) * 2.0, 0.0, 1.0 ) * 0.88
-                  + _shelfRec * ( 0.35 + 0.65 * _nDust2 ) * 0.52, 0.0, 0.92 );
+                  + _shelfRec * ( 0.35 + 0.65 * _nDust2 ) * 0.52, 0.0, 0.92 ) * _dustEdge;
                 reflectedLight.indirectDiffuse += vec3( 0.058, 0.050, 0.042 ) * _dustVeil * _bLit;
               }
               reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.020 ) * _lidMask
                 * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
               // Raking warm amber firelight polish, organic Aswan black-granite mineral mottling, and recessed cartouche-step crease AO across the honed basalt lid top deck (burial-back-rough, T139/T159; moire-free value noise, zero when unlit)
-              if ( _up > 0.85 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -109.02 && vBurialWorldPos.z > -111.65 ) {
+              if ( _up > 0.85 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -108.88 && vBurialWorldPos.z > -111.65 ) {
                 vec2 _ldP = vBurialWorldPos.xz;
                 float _ldMottle = 0.76 + 0.48 * _bVNoise( _ldP * 7.5 );
                 float _ldSpeck = clamp( ( _bHash( floor( _ldP * 140.0 ) ) - 0.90 ) * 10.0, 0.0, 1.0 );
                 // Deepen recessed central cartouche trough floor slightly & crease-ground its inner step perimeter so the raised honed shoulder rim stands proud
-                float _ldInner = clamp( ( 0.375 - abs( _ldP.x ) ) * 16.0, 0.0, 1.0 ) * clamp( ( -109.42 - _ldP.y ) * 12.0, 0.0, 1.0 );
-                float _ldStepSeam = clamp( 1.0 - abs( abs( _ldP.x ) - 0.365 ) * 26.0, 0.0, 1.0 ) * clamp( ( -109.38 - _ldP.y ) * 10.0, 0.0, 1.0 );
-                reflectedLight.indirectDiffuse *= ( 1.0 - 0.24 * _ldInner - 0.38 * _ldStepSeam );
-                float _lidDeckF = _bFresnel * ( 0.35 + 0.65 * clamp( ( vBurialWorldPos.z + 111.65 ) * 0.38, 0.0, 1.0 ) );
+                float _ldSouthFade = smoothstep( -108.88, -109.10, _ldP.y );
+                float _ldZIn = smoothstep( -109.30, -109.68, _ldP.y );
+                float _ldInner = clamp( ( 0.375 - abs( _ldP.x ) ) * 16.0, 0.0, 1.0 ) * _ldZIn;
+                float _ldStepSeam = clamp( 1.0 - abs( abs( _ldP.x ) - 0.365 ) * 26.0, 0.0, 1.0 ) * _ldZIn;
+                reflectedLight.indirectDiffuse *= ( 1.0 - ( 0.24 * _ldInner + 0.38 * _ldStepSeam ) * _ldSouthFade );
+                float _lidDeckF = _bFresnel * ( 0.35 + 0.65 * clamp( ( vBurialWorldPos.z + 111.65 ) * 0.38, 0.0, 1.0 ) ) * _ldSouthFade;
                 float _ldCrown = 1.0 - 0.42 * _ldInner;
                 reflectedLight.indirectSpecular += ( vec3( 0.148, 0.080, 0.026 ) * _lidDeckF * ( 0.45 + 0.90 * _stoneGrain ) * _ldMottle * _ldCrown
-                  + vec3( 0.14, 0.082, 0.030 ) * _ldSpeck * ( 0.30 + 0.70 * _bFresnel ) * _ldCrown ) * _bLit;
+                  + vec3( 0.14, 0.082, 0.030 ) * _ldSpeck * ( 0.30 + 0.70 * _bFresnel ) * _ldCrown * _ldSouthFade ) * _bLit;
               }
             }
             if ( vBurialWorldPos.z > -109.25 && vBurialWorldNormal.z > 0.35 && vBurialWorldPos.y < -2.38 && vBurialWorldPos.y > -3.02 && abs( vBurialWorldPos.x ) < 0.85 ) {
