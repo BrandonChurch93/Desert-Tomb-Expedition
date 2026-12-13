@@ -122,6 +122,11 @@ export interface KingSurfaceTune {
    * zero brightness shift in motion.
    */
   readonly southFaceExposure?: number;
+  /**
+   * Optional exposure scale applied purely to north-facing surfaces (`worldNormal.z > 0.05`)
+   * where an adjacent north wall torch runs hot on the north flank (e.g. `left_4` beside Bay 3/4).
+   */
+  readonly northFaceExposure?: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -159,7 +164,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 79: lift crushed Bay 4 reverse-view shadows on King 4's face, feathered crown, beaded collar, and lotus scepters while holding torch-facing rim below knee ceiling
   // quality3 trial 101: lift King 4's dark charcoal collar/frieze inlays to aged lapis-turquoise and harmonize Bay 4 satin antique yellow-gold with King 5 and Bay 1-3
   // quality3 trial 119: add subtle warm torch-graze Fresnel rim along King 4's shadowed upper shoulder crest so its reverse-view silhouette separates cleanly from the blue Bay 4 mural
-  left_4: { exposure: 0.34, enamelSaturation: 1.46, enamelGain: 0.96, enamelRoughnessCap: 0.40, contrast: 1.48, blueLift: 0.92, blueTint: [0.45, 0.95, 2.15], saturation: 1.12, metalTint: [1.01, 0.99, 0.90], shoulderRim: 0.55 },
+  // quality3 trial 146: tame Bay 3/4 wall-torch highlight blow-out on left_4's north-facing (+Z) face/shoulder/chest (pure worldNormal.z, zero camera dependence)
+  left_4: { exposure: 0.34, enamelSaturation: 1.46, enamelGain: 0.96, enamelRoughnessCap: 0.40, contrast: 1.48, blueLift: 0.92, blueTint: [0.45, 0.95, 2.15], saturation: 1.12, metalTint: [1.01, 0.99, 0.90], shoulderRim: 0.55, northFaceExposure: 0.40 },
   // quality3 trial 1: richer dark-to-bright antique gold depth on King 7 (right 1)
   // quality3 trial 65: warm antique hammered gold balance & deeper sculpted contrast on forearms, daggers, and skull face
   // quality3 trial 78: shift King 7's orange-copper forearm/shoulder specular cast to burnished antique yellow-gold harmonizing with King 1 across Bay 1
@@ -331,15 +337,18 @@ export function applyKingSatinGold(
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
   const southExp = tune.southFaceExposure ?? (tune.scepterDetail ? 0.58 : 1);
+  const northExp = tune.northFaceExposure ?? 1;
   const hasScepterFlag = Boolean(tune.scepterDetail);
   const hasSouthFlag = Math.abs(southExp - 1) > 1e-4;
+  const hasNorthFlag = Math.abs(northExp - 1) > 1e-4;
+  const hasNormalZFlag = hasSouthFlag || hasNorthFlag;
   const hasBeltFlag = (tune.beltChamfer ?? 0) > 1e-4;
-  // Share one uniform-driven WebGL program across all standard mid/far kings (16 -> 4 programs total),
-  // keeping the literal key/code path on left_2 (exposure 0.36) and Bay 1 hero kings.
-  const useUniformTune = !hasScepterFlag && !hasSouthFlag && !hasBeltFlag && tune !== KING_TUNE_BY_SLOT.left_2;
+  // Share one uniform-driven WebGL program across all standard mid/far kings (16 -> 5 programs total),
+  // keeping the literal key/code path on left_2 (exposure 0.36), left_4, and Bay 1 hero kings.
+  const useUniformTune = !hasScepterFlag && !hasNormalZFlag && !hasBeltFlag && tune !== KING_TUNE_BY_SLOT.left_2;
   const tuneKey = useUniformTune
     ? 'shared_u1'
-    : [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, hasScepterFlag ? 1 : 0, southExp].join('_');
+    : [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, hasScepterFlag ? 1 : 0, southExp, northExp].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
@@ -354,7 +363,9 @@ export function applyKingSatinGold(
     const lp = tune.blueTint ?? KING_SATIN.lapisLift;
     const hasVertex = typeof shader.vertexShader === 'string' && shader.vertexShader.includes('#include <project_vertex>');
     const hasScepterDetail = hasVertex && hasScepterFlag;
+    const hasNormalZ = hasVertex && hasNormalZFlag;
     const hasSouthFace = hasVertex && hasSouthFlag;
+    const hasNorthFace = hasVertex && hasNorthFlag;
     if (useUniformTune) {
       shader.uniforms.uKingTuneA = {
         value: new THREE.Vector4(tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap),
@@ -374,8 +385,8 @@ export function applyKingSatinGold(
       ? '\nuniform vec4 uKingTuneA;\nuniform vec4 uKingTuneB;\nuniform vec3 uKingWarmTint;\nuniform vec3 uKingLapisTint;'
       : '';
     if (hasVertex) {
-      const extraVaryings = `${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}${hasSouthFace ? '\nvarying float vKingWorldNormalZ;' : ''}`;
-      const southNormalStmt = hasSouthFace
+      const extraVaryings = `${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}${hasNormalZ ? '\nvarying float vKingWorldNormalZ;' : ''}`;
+      const southNormalStmt = hasNormalZ
         ? '\nvKingWorldNormalZ = dot( vec3( modelMatrix[0].z, modelMatrix[1].z, modelMatrix[2].z ), objectNormal ) / length( modelMatrix[0].xyz );'
         : '';
       shader.vertexShader = shader.vertexShader
@@ -488,6 +499,9 @@ export function applyKingSatinGold(
       : (Math.abs(tune.exposure - 1) > 1e-4 ? `\n          outgoingLight *= ${tune.exposure.toFixed(3)};` : '') +
         (hasSouthFace
           ? `\n          outgoingLight *= mix( 1.0, ${southExp.toFixed(3)}, smoothstep( 0.05, 0.50, -vKingWorldNormalZ ) );`
+          : '') +
+        (hasNorthFace
+          ? `\n          outgoingLight *= mix( 1.0, ${northExp.toFixed(3)}, smoothstep( -0.08, 0.42, vKingWorldNormalZ ) );`
           : '');
     const contrastCode = useUniformTune
       ? `\n          if ( abs( uKingTuneB.x ) > 0.0001 ) {
