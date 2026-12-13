@@ -1721,6 +1721,51 @@ export function buildKeyroomGeometry(
         geometry: buildSandDriftGeo(0.46, 0.28, 0.030, -0.6, 2.3, 3, 10),
         matrix: makeTransform(0.92, floorY, -66.22, 0, -0.10, 0),
       },
+      // Delicate windblown dust-drift feathering tucked around all four lower plinth corners onto flanking floor slabs (Re-Judge 194 Gap #1)
+      {
+        geometry: buildSandDriftGeo(0.46, 0.38, 0.032, 0.8, 1.1, 3, 8),
+        matrix: makeTransform(
+          KEYROOM_PEDESTAL.center[0] - KEYROOM_PEDESTAL.size[0] * 0.50 - 0.16,
+          floorY,
+          KEYROOM_PEDESTAL.center[2] + KEYROOM_PEDESTAL.size[2] * 0.50 + 0.08,
+          0,
+          0.62,
+          0,
+        ),
+      },
+      {
+        geometry: buildSandDriftGeo(0.46, 0.38, 0.030, -1.3, 0.5, 3, 8),
+        matrix: makeTransform(
+          KEYROOM_PEDESTAL.center[0] + KEYROOM_PEDESTAL.size[0] * 0.50 + 0.16,
+          floorY,
+          KEYROOM_PEDESTAL.center[2] + KEYROOM_PEDESTAL.size[2] * 0.50 + 0.08,
+          0,
+          -0.58,
+          0,
+        ),
+      },
+      {
+        geometry: buildSandDriftGeo(0.50, 0.40, 0.034, 1.9, -0.7, 3, 8),
+        matrix: makeTransform(
+          KEYROOM_PEDESTAL.center[0] - KEYROOM_PEDESTAL.size[0] * 0.50 - 0.18,
+          floorY,
+          KEYROOM_PEDESTAL.center[2] - KEYROOM_PEDESTAL.size[2] * 0.50 - 0.10,
+          0,
+          -0.66,
+          0,
+        ),
+      },
+      {
+        geometry: buildSandDriftGeo(0.50, 0.40, 0.032, -0.4, -1.8, 3, 8),
+        matrix: makeTransform(
+          KEYROOM_PEDESTAL.center[0] + KEYROOM_PEDESTAL.size[0] * 0.50 + 0.18,
+          floorY,
+          KEYROOM_PEDESTAL.center[2] - KEYROOM_PEDESTAL.size[2] * 0.50 - 0.10,
+          0,
+          0.68,
+          0,
+        ),
+      },
     ];
 
     const sandMoundMesh = registerMesh(
