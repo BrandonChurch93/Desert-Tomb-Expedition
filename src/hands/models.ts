@@ -477,6 +477,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
       float ndotv = abs(dot(N, V));
+      if (ndotv <= 0.34) discard;
 
       // Domain-warped 3D FBM turbulence scrolling upward along the flame for crisp, licking tongues (DS T1)
       float tSpd = 2.6 + fract(vPhase * 0.37) * 0.8;
@@ -611,7 +612,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         );
       }
       void main() {
+        if (vH <= 0.04 || vH >= 0.88) discard;
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
+        if (ndotv <= 0.24) discard;
         float edge = smoothstep(0.24, 0.92, ndotv);
         edge *= edge;
         vec3 p = vLocalPos * vec3(42.0, 20.0, 42.0) - vec3(0.0, uTimeS * 1.15, 0.0) + vec3(vPhase * 2.3);

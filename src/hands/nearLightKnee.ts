@@ -434,134 +434,132 @@ void main() {`,
       float shadowLift = 1.0 - smoothstep(0.0, mix(0.18, 0.36, clothMask), lumNow);
       vec3 wrapTint = mix(vec3(1.06, 0.74, 0.56), vec3(1.22, 0.88, 0.50), clothMask);
       outgoingLight += baseAlb * (terminator * 0.036 * vec3(0.98, 0.86, 0.74) + shadowLift * mix(0.28, 0.86, clothMask) * wrapTint);
-    }
-    if (uTorchBounceGain > 0.0) {
-      float sleeveBounce = max(0.0, nView.z) * 0.72;
-      float floorBounce = max(0.0, -nWorld.y) * 0.45;
-      float bounceW = min(1.0, sleeveBounce + floorBounce);
-      float ironBounceSuppress = tHeadMask * tMetal;
-      float upperCharBounceSuppress = tHeadMask * (1.0 - tMetal) * smoothstep(0.198, 0.248, vTorchSelfLocalPos.y);
-      float headBounceKeep = mix(1.0, 0.03, ironBounceSuppress) * mix(1.0, 0.04, upperCharBounceSuppress);
-      outgoingLight += baseAlb * uTorchBounceGain * bounceW * headBounceKeep * vec3(1.0, 0.86, 0.72);
-    }
-    if (uChromaKeep < 0.999) {
-      float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-      float collarPreserve = uIsTorchRole > 0.5
-        ? smoothstep(-0.110, -0.098, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y))
-        : 0.0;
-      float ironDesat = tHeadMask * tMetal;
-      float sleeveCloth = uIsHandRole > 0.5 ? (1.0 - smoothstep(0.35, 0.39, uNearLightKnee)) : 0.0;
-      float cKeep = uIsHandRole > 0.5
-        ? mix(uChromaKeep, 0.83, sleeveCloth) * mix(mix(0.82, 0.96, sleeveCloth), 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum))
-        : mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, ironDesat);
-      outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
-    }
-    if (uIsTorchRole > 0.5 && tHeadMask > 0.001) {
-      // Q3 Trial 57: DS T1 dark forged wrought-iron cage straps, wire bindings & rivets (y >= 0.160, above the brass collar)
-      float cageIronMask = smoothstep(0.160, 0.170, vTorchSelfLocalPos.y) * tMetal;
-      if (cageIronMask > 0.001) {
-        float ndvC = max(0.0, dot(nView, tVDir));
-        float upYC = max(0.0, nWorld.y);
-        // Q3 Trial 57 + 79: DS T1 dark forged wrought-iron cage straps, wire bindings & rivets (keep flat outer side-walls deep soot-blackened iron instead of pale grey slabs, with tight warm-flame bevel glints)
-        float sideWallAO = mix(0.28, 1.0, smoothstep(-0.004, 0.020, vTorchSelfLocalPos.z));
-        float b1 = max(0.0, dot(nView, normalize(tVDir + vec3(-0.22, 0.68, 0.70))));
-        float b2 = b1 * b1; float b4 = b2 * b2; float b8 = b4 * b4; float specBroad = b8 * b8 * b4;
-        float s1 = max(0.0, dot(nView, tHFlame));
-        float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s8;
-        float hammerVar = 0.78 + 0.22 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
-        outgoingLight += cageIronMask * hammerVar * sideWallAO * (
-          (0.005 + 0.008 * ndvC * ndvC) * vec3(0.88, 0.80, 0.72) +
-          specBroad * 0.026 * vec3(1.06, 0.84, 0.62) +
-          specSharp * 0.068 * vec3(1.22, 0.98, 0.74) +
-          upYC * upYC * 0.042 * vec3(1.28, 0.72, 0.30)
-        );
-        // Q3 Trial 20 + 42: warm firelight rim-scatter on the upper forged-iron cage straps, rivets, and top bevel lip right below the flame.
-        float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * tMetal;
-        if (upperIronMask > 0.001) {
-          float fresU = 1.0 - ndvC;
-          float rimScatter = fresU * fresU * fresU;
-          float upBevel = smoothstep(0.32, 0.78, upYC);
-          float topLipMask = smoothstep(0.260, 0.280, vTorchSelfLocalPos.y);
-          float topLipScatter = clamp(0.18 + 0.82 * upYC, 0.0, 1.0);
-          float flameBevel = s8 * s8 * s8 * s2;
-          outgoingLight += upperIronMask * (
-            rimScatter * topLipScatter * 0.48 * vec3(1.48, 0.56, 0.10) +
-            topLipMask * upBevel * 0.36 * vec3(1.56, 0.64, 0.12) +
-            flameBevel * 0.20 * vec3(1.46, 0.70, 0.20)
-          );
-        }
+      if (uTorchBounceGain > 0.0) {
+        float bounceW = min(1.0, max(0.0, nView.z) * 0.72 + max(0.0, -nWorld.y) * 0.45);
+        outgoingLight += baseAlb * uTorchBounceGain * bounceW * vec3(1.0, 0.86, 0.72);
       }
-      // Q3 Trial 26 + 76 (Re-Judge 164 Gap #1): glowing-ember charcoal lip where the flame tongue hugs the charred burlap crest (post-chromaKeep so deep crimson-orange & amber-gold coals stay rich and ground the live fire into the cloth)
-      float topMouthLinen = smoothstep(0.236, 0.278, vTorchSelfLocalPos.y) * (1.0 - tMetal);
-      if (topMouthLinen > 0.001) {
-        float upCrest = smoothstep(0.14, 0.72, max(0.0, nWorld.y));
-        float mWave = 0.52 + 0.48 * sin(vTorchSelfLocalPos.x * 115.0 + vTorchSelfLocalPos.z * 98.0 + vTorchSelfLocalPos.y * 62.0);
-        float coalCrackle = 0.55 + 0.45 * cos(vTorchSelfLocalPos.x * 260.0 - vTorchSelfLocalPos.z * 230.0 + vTorchSelfLocalPos.y * 140.0);
-        float charCrust = smoothstep(0.234, 0.258, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.264, 0.284, vTorchSelfLocalPos.y));
-        float emberLip = smoothstep(0.242, 0.274, vTorchSelfLocalPos.y) * (0.38 + 0.62 * upCrest) * mWave * coalCrackle;
-        float mCore = smoothstep(0.262, 0.288, vTorchSelfLocalPos.y) * (0.45 + 0.55 * upCrest);
-        outgoingLight *= mix(1.0, 0.52, charCrust * (1.0 - mCore));
-        outgoingLight += topMouthLinen * (
-          emberLip * 0.46 * vec3(2.25, 0.34, 0.02) +
-          mCore * mWave * 0.58 * vec3(2.75, 1.02, 0.12)
-        );
+      if (uChromaKeep < 0.999) {
+        float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        float cKeep = mix(uChromaKeep, 0.83, clothMask) * mix(mix(0.82, 0.96, clothMask), 1.0, smoothstep(0.04, 0.24, lum)) * mix(1.0, 0.86, smoothstep(0.28, 0.65, lum));
+        outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
       }
-    }
-    if (uIsTorchRole < 0.5) {
-      // Q3 Trial 16: subtle warm firelight bounce on the inner (torch-facing) side of the right hand and pry bar in dark rooms
-      // Applied after uChromaKeep so the warm torch-amber chromaticity is preserved without brightening into cool silver.
-      float rightSideMask = smoothstep(0.02, 0.14, -vViewPosition.x);
-      if (rightSideMask > 0.001) {
+      if (vViewPosition.x < -0.02) {
+        float rightSideMask = smoothstep(0.02, 0.14, -vViewPosition.x);
         float torchSideFace = clamp(dot(nView, vec3(-0.9001, 0.2600, 0.3500)), 0.0, 1.0);
         float torchSidePow = torchSideFace * (0.35 + 0.65 * torchSideFace);
-        if (uIsHandRole > 0.5) {
-          outgoingLight += baseAlb * rightSideMask * torchSidePow * 0.22 * vec3(1.42, 0.54, 0.08);
-        } else {
-          // Q3 Trial 67: crisp narrow steel-bevel torchlight glint along hammered high spots & scraped gooseneck edges (preserving forge-scale mottle, DS P1)
-          vec3 vPry = normalize(vViewPosition);
-          vec3 hPry = normalize(vPry + vec3(-0.84, 0.34, 0.42));
-          float ndhP = max(0.0, dot(nView, hPry));
-          float ndhP2 = ndhP * ndhP;
-          float ndhP4 = ndhP2 * ndhP2;
-          float ndhP16 = ndhP4 * ndhP4 * ndhP4 * ndhP4;
-          float ndhP32 = ndhP16 * ndhP16;
-          float metalRim = smoothstep(0.25, 0.75, metalnessFactor);
-          float steelLum = dot(baseAlb, vec3(0.299, 0.587, 0.114));
-          float scrapedBevel = 0.22 + 0.78 * smoothstep(0.03, 0.18, steelLum);
-          // Q3 Trial 84: DS P1 tactile tarred braided-hemp cord wrap relief on the pry-bar grip (y in [-0.087, +0.072]) —
-          // crisp helical turn valleys & warm torchlit braided cord crests without touching the iron shaft or leather belt loop
-          float cordMask = (1.0 - metalRim) * smoothstep(-0.092, -0.082, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.068, 0.078, vTorchSelfLocalPos.y));
-          float cordCrest = 0.0;
-          if (cordMask > 0.001) {
-            float cAng = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-            float cWave = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 860.0 + cAng);
-            float cPly = 0.78 + 0.22 * sin(cAng * 32.0 - vTorchSelfLocalPos.y * 240.0);
-            cordCrest = cWave * cWave * cPly;
-            outgoingLight *= mix(1.0, mix(0.38, 1.18, cordCrest), cordMask);
-          }
-          outgoingLight += rightSideMask * (
-            torchSidePow * (baseAlb * 0.095 + 0.036 * metalRim + cordMask * cordCrest * 0.038) * vec3(1.46, 0.57, 0.09) +
-            ndhP32 * metalRim * scrapedBevel * (0.28 + 0.72 * baseAlb) * 0.095 * vec3(1.28, 1.08, 0.84)
-          );
-        }
-      }
-      if (uIsHandRole > 0.5) {
-        // Q3 Trial 29: warm translucent subsurface glow on the torch-hand (left hand) finger edges and thumb web nearest the flame
+        outgoingLight += baseAlb * rightSideMask * torchSidePow * 0.22 * vec3(1.42, 0.54, 0.08);
+      } else if (vViewPosition.x > 0.02 && uChromaKeep < 0.76) {
         float leftSideMask = smoothstep(0.02, 0.14, vViewPosition.x);
         float skinOnlyMask = 1.0 - smoothstep(0.70, 0.76, uChromaKeep);
         float sssGate = leftSideMask * skinOnlyMask;
-        if (sssGate > 0.001) {
-          vec3 vH = normalize(vViewPosition);
-          float fresH = 1.0 - max(0.0, dot(nView, vH));
-          float ndlH = dot(nView, vec3(0.06, 0.938, 0.339));
-          float rimGlow = fresH * fresH * smoothstep(-0.32, 0.45, ndlH);
-          float wrapGlow = smoothstep(-0.35, 0.28, ndlH) * (1.0 - smoothstep(0.32, 0.90, ndlH)) * (0.35 + 0.65 * fresH);
-          float nearFlameY = smoothstep(0.38, 0.14, vViewPosition.y);
-          outgoingLight += sssGate * (0.55 + 0.45 * nearFlameY) * (
-            rimGlow * 0.44 * vec3(1.92, 0.44, 0.05) +
-            baseAlb * wrapGlow * 0.52 * vec3(1.80, 0.46, 0.07)
+        vec3 vH = normalize(vViewPosition);
+        float fresH = 1.0 - max(0.0, dot(nView, vH));
+        float ndlH = dot(nView, vec3(0.06, 0.938, 0.339));
+        float rimGlow = fresH * fresH * smoothstep(-0.32, 0.45, ndlH);
+        float wrapGlow = smoothstep(-0.35, 0.28, ndlH) * (1.0 - smoothstep(0.32, 0.90, ndlH)) * (0.35 + 0.65 * fresH);
+        float nearFlameY = smoothstep(0.38, 0.14, vViewPosition.y);
+        outgoingLight += sssGate * (0.55 + 0.45 * nearFlameY) * (
+          rimGlow * 0.44 * vec3(1.92, 0.44, 0.05) +
+          baseAlb * wrapGlow * 0.52 * vec3(1.80, 0.46, 0.07)
+        );
+      }
+    } else if (uIsTorchRole > 0.5) {
+      if (uTorchBounceGain > 0.0) {
+        float bounceW = min(1.0, max(0.0, nView.z) * 0.72 + max(0.0, -nWorld.y) * 0.45);
+        float ironBounceSuppress = tHeadMask * tMetal;
+        float upperCharBounceSuppress = tHeadMask * (1.0 - tMetal) * smoothstep(0.198, 0.248, vTorchSelfLocalPos.y);
+        float headBounceKeep = mix(1.0, 0.03, ironBounceSuppress) * mix(1.0, 0.04, upperCharBounceSuppress);
+        outgoingLight += baseAlb * uTorchBounceGain * bounceW * headBounceKeep * vec3(1.0, 0.86, 0.72);
+      }
+      if (uChromaKeep < 0.999) {
+        float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        float collarPreserve = smoothstep(-0.110, -0.098, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.153, 0.159, vTorchSelfLocalPos.y));
+        float cKeep = mix(mix(uChromaKeep, 1.0, collarPreserve), 0.35, tHeadMask * tMetal);
+        outgoingLight = mix(vec3(lum), outgoingLight, cKeep);
+      }
+      if (tHeadMask > 0.001) {
+        float cageIronMask = smoothstep(0.160, 0.170, vTorchSelfLocalPos.y) * tMetal;
+        if (cageIronMask > 0.001) {
+          float ndvC = max(0.0, dot(nView, tVDir));
+          float upYC = max(0.0, nWorld.y);
+          float sideWallAO = mix(0.28, 1.0, smoothstep(-0.004, 0.020, vTorchSelfLocalPos.z));
+          float b1 = max(0.0, dot(nView, normalize(tVDir + vec3(-0.22, 0.68, 0.70))));
+          float b2 = b1 * b1; float b4 = b2 * b2; float b8 = b4 * b4; float specBroad = b8 * b8 * b4;
+          float s1 = max(0.0, dot(nView, tHFlame));
+          float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s8;
+          float hammerVar = 0.78 + 0.22 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
+          outgoingLight += cageIronMask * hammerVar * sideWallAO * (
+            (0.005 + 0.008 * ndvC * ndvC) * vec3(0.88, 0.80, 0.72) +
+            specBroad * 0.026 * vec3(1.06, 0.84, 0.62) +
+            specSharp * 0.068 * vec3(1.22, 0.98, 0.74) +
+            upYC * upYC * 0.042 * vec3(1.28, 0.72, 0.30)
+          );
+          float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * tMetal;
+          if (upperIronMask > 0.001) {
+            float fresU = 1.0 - ndvC;
+            float rimScatter = fresU * fresU * fresU;
+            float upBevel = smoothstep(0.32, 0.78, upYC);
+            float topLipMask = smoothstep(0.260, 0.280, vTorchSelfLocalPos.y);
+            float topLipScatter = clamp(0.18 + 0.82 * upYC, 0.0, 1.0);
+            float flameBevel = s8 * s8 * s8 * s2;
+            outgoingLight += upperIronMask * (
+              rimScatter * topLipScatter * 0.48 * vec3(1.48, 0.56, 0.10) +
+              topLipMask * upBevel * 0.36 * vec3(1.56, 0.64, 0.12) +
+              flameBevel * 0.20 * vec3(1.46, 0.70, 0.20)
+            );
+          }
+        }
+        float topMouthLinen = smoothstep(0.236, 0.278, vTorchSelfLocalPos.y) * (1.0 - tMetal);
+        if (topMouthLinen > 0.001) {
+          float upCrest = smoothstep(0.14, 0.72, max(0.0, nWorld.y));
+          float mWave = 0.52 + 0.48 * sin(vTorchSelfLocalPos.x * 115.0 + vTorchSelfLocalPos.z * 98.0 + vTorchSelfLocalPos.y * 62.0);
+          float coalCrackle = 0.55 + 0.45 * cos(vTorchSelfLocalPos.x * 260.0 - vTorchSelfLocalPos.z * 230.0 + vTorchSelfLocalPos.y * 140.0);
+          float charCrust = smoothstep(0.234, 0.258, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.264, 0.284, vTorchSelfLocalPos.y));
+          float emberLip = smoothstep(0.242, 0.274, vTorchSelfLocalPos.y) * (0.38 + 0.62 * upCrest) * mWave * coalCrackle;
+          float mCore = smoothstep(0.262, 0.288, vTorchSelfLocalPos.y) * (0.45 + 0.55 * upCrest);
+          outgoingLight *= mix(1.0, 0.52, charCrust * (1.0 - mCore));
+          outgoingLight += topMouthLinen * (
+            emberLip * 0.46 * vec3(2.25, 0.34, 0.02) +
+            mCore * mWave * 0.58 * vec3(2.75, 1.02, 0.12)
           );
         }
+      }
+    } else {
+      if (uTorchBounceGain > 0.0) {
+        float bounceW = min(1.0, max(0.0, nView.z) * 0.72 + max(0.0, -nWorld.y) * 0.45);
+        outgoingLight += baseAlb * uTorchBounceGain * bounceW * vec3(1.0, 0.86, 0.72);
+      }
+      if (uChromaKeep < 0.999) {
+        float lum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        outgoingLight = mix(vec3(lum), outgoingLight, uChromaKeep);
+      }
+      if (vViewPosition.x < -0.02) {
+        float rightSideMask = smoothstep(0.02, 0.14, -vViewPosition.x);
+        float torchSideFace = clamp(dot(nView, vec3(-0.9001, 0.2600, 0.3500)), 0.0, 1.0);
+        float torchSidePow = torchSideFace * (0.35 + 0.65 * torchSideFace);
+        vec3 vPry = normalize(vViewPosition);
+        vec3 hPry = normalize(vPry + vec3(-0.84, 0.34, 0.42));
+        float ndhP = max(0.0, dot(nView, hPry));
+        float ndhP2 = ndhP * ndhP;
+        float ndhP4 = ndhP2 * ndhP2;
+        float ndhP16 = ndhP4 * ndhP4 * ndhP4 * ndhP4;
+        float ndhP32 = ndhP16 * ndhP16;
+        float metalRim = smoothstep(0.25, 0.75, metalnessFactor);
+        float steelLum = dot(baseAlb, vec3(0.299, 0.587, 0.114));
+        float scrapedBevel = 0.22 + 0.78 * smoothstep(0.03, 0.18, steelLum);
+        float cordMask = (1.0 - metalRim) * smoothstep(-0.092, -0.082, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.068, 0.078, vTorchSelfLocalPos.y));
+        float cordCrest = 0.0;
+        if (cordMask > 0.001) {
+          float cAng = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
+          float cWave = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 860.0 + cAng);
+          float cPly = 0.78 + 0.22 * sin(cAng * 32.0 - vTorchSelfLocalPos.y * 240.0);
+          cordCrest = cWave * cWave * cPly;
+          outgoingLight *= mix(1.0, mix(0.38, 1.18, cordCrest), cordMask);
+        }
+        outgoingLight += rightSideMask * (
+          torchSidePow * (baseAlb * 0.095 + 0.036 * metalRim + cordMask * cordCrest * 0.038) * vec3(1.46, 0.57, 0.09) +
+          ndhP32 * metalRim * scrapedBevel * (0.28 + 0.72 * baseAlb) * 0.095 * vec3(1.28, 1.08, 0.84)
+        );
       }
     }
   }

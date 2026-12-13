@@ -837,12 +837,31 @@ function applyWristCuffOcclusion(
             g *= 1.0 - fingerCreaseAO * 0.76;
             b *= 1.0 - fingerCreaseAO * 0.86;
 
-            // Natural weathered keratin tone on dorsal distal fingernail plates (matching right hand)
-            const nailPlateL = smooth01((wF3 - 0.42) / 0.36) * smooth01((ny - 0.34) / 0.36) * (1.0 - fingerCreaseAO * 0.85);
+            // Q3 Trial 128: subtle warm capillary fingertip blush, crisp DIP/cuticle-fold rim shading,
+            // and natural weathered keratin tone on left-hand dorsal distal fingernail plates (matching right hand)
+            const tipBlushL =
+              smooth01((wF3 - 0.35) / 0.42) *
+              smooth01((0.35 - Math.abs(ny - 0.10)) / 0.35) *
+              (1.0 - fingerCreaseAO * 0.72);
+            if (tipBlushL > 0.005) {
+              r *= 1.0 + 0.14 * tipBlushL;
+              g *= 1.0 + 0.02 * tipBlushL;
+              b *= 1.0 - 0.05 * tipBlushL;
+            }
+            const dipCuticleL =
+              Math.min(1, 3.6 * wF2 * wF3) *
+              smooth01((ny * 0.75 + nx * 0.45 - 0.12) / 0.55) *
+              (1.0 - fingerCreaseAO * 0.75);
+            if (dipCuticleL > 0.005) {
+              r *= 1.0 - 0.22 * dipCuticleL;
+              g *= 1.0 - 0.28 * dipCuticleL;
+              b *= 1.0 - 0.32 * dipCuticleL;
+            }
+            const nailPlateL = smooth01((wF3 - 0.40) / 0.34) * smooth01((ny - 0.32) / 0.34) * (1.0 - fingerCreaseAO * 0.85);
             if (nailPlateL > 0.005) {
-              r *= 1.0 + 0.20 * nailPlateL;
-              g *= 1.0 + 0.24 * nailPlateL;
-              b *= 1.0 + 0.26 * nailPlateL;
+              r *= 1.0 + 0.24 * nailPlateL;
+              g *= 1.0 + 0.28 * nailPlateL;
+              b *= 1.0 + 0.29 * nailPlateL;
             }
 
             // Crisp dorsal knuckle-line crowns across index-pinky MCP & PIP joints
