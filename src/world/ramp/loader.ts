@@ -2623,10 +2623,12 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     for (const jx of [-1.46, -0.575, 0.575, 1.46]) {
       addLitBox(jx, 0.462, -27.202, 0.070, 0.244, 0.036, djR * 0.055, djG * 0.040, djB * 0.026, 0.34);
     }
-    // Worn 3-block carved stone threshold sill at the doorway floor (y = -3.505..-3.455)
-    addLitBox(-1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
-    addLitBox(0.0, -3.482, -27.72, 1.22, 0.048, 0.68, djR * 1.10, djG * 1.02, djB * 0.92, 1.08);
-    addLitBox(1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
+    // Flush worn 3-block carved stone threshold sill over a solid recessed mortar bed (top y = -3.496..-3.497,
+    // 3-4 mm above Hall of Pillars floor y = -3.500 with zero open gaps between blocks).
+    addLitBox(0.0, -3.515, -27.72, 3.80, 0.032, 0.66, djR * 0.16, djG * 0.12, djB * 0.09, 0.50);
+    addLitBox(-1.26, -3.510, -27.72, 1.27, 0.028, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
+    addLitBox(0.0, -3.510, -27.72, 1.24, 0.026, 0.68, djR * 1.10, djG * 1.02, djB * 0.92, 1.08);
+    addLitBox(1.26, -3.510, -27.72, 1.27, 0.028, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
   }
 
   // Outer entrance doorway monumental backlit sandstone jambs, sunlit stepped reveal, corbel capitals,
