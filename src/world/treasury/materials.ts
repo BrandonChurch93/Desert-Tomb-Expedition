@@ -292,12 +292,12 @@ export function createTreasuryMaterials(
     roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.026,
-    color: 0xffe07a,
-    emissive: 0x9c7220,
-    emissiveIntensity: 0.58,
+    color: 0xf4be42,
+    emissive: 0x825410,
+    emissiveIntensity: 0.42,
     vertexColors: true,
     roughness: 0.16,
-    metalness: 0.62,
+    metalness: 0.76,
   });
 
   const jewelLapis = new THREE.MeshStandardMaterial({
