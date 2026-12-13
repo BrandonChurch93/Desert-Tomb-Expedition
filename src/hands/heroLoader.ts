@@ -639,11 +639,11 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const lowerTarnish = Math.exp(-Math.pow((y - 0.126) / 0.0065, 2));
         const upperTarnish = Math.exp(-Math.pow((y - 0.1705) / 0.0052, 2));
         const patina = 0.5 + 0.5 * Math.sin(thetaC * 7.0 + y * 140.0);
-        // Trial 124: crisper hand-hammered antique-brass peen mottle & rivet-base soot-patina rings
+        // Trial 124 + 137: crisper hand-hammered antique-brass planishing dimples & rivet-base soot-patina rings
         const hammerMottle =
-          0.92 +
-          0.085 * Math.sin(thetaC * 19.0 + y * 290.0) +
-          0.055 * Math.cos(thetaC * 31.0 - y * 410.0) * Math.sin(thetaC * 13.0 + y * 180.0);
+          0.90 +
+          0.105 * Math.sin(thetaC * 19.0 + y * 290.0) +
+          0.070 * Math.cos(thetaC * 31.0 - y * 410.0) * Math.sin(thetaC * 13.0 + y * 180.0);
         // Detect protruding 3D rivet studs sitting proud of the flared collar cone
         const tCollar = Math.max(0, Math.min(1, (y - 0.121) / 0.054));
         const coneR = 0.0255 + 0.0155 * tCollar;
@@ -663,32 +663,36 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const lowerBevelGleam = Math.exp(-Math.pow((y - 0.1235) / 0.0032, 2)) * (0.75 + 0.25 * Math.cos(thetaC * 6.0)) * collarBand;
         // Crisp turned-out upper collar lip catching warm flame light just below the iron basket contact seam
         const upperRimGleam =
-          Math.exp(-Math.pow((y - 0.1635) / 0.0040, 2)) *
-          (0.75 + 0.25 * Math.cos(thetaC * 5.0 - 0.4)) *
+          Math.exp(-Math.pow((y - 0.1635) / 0.0038, 2)) *
+          (0.76 + 0.24 * Math.cos(thetaC * 5.0 - 0.4)) *
           (1.0 - rivetProud * 0.5) *
           collarBand;
         const tarnish = Math.min(
           1,
-          (lowerTarnish * 0.28 + upperTarnish * 0.42 + heatStreak * 0.50 + rivetBaseRing * 0.42) * (0.72 + 0.28 * patina),
+          (lowerTarnish * 0.34 + upperTarnish * 0.50 + heatStreak * 0.54 + rivetBaseRing * 0.56) * (0.70 + 0.30 * patina),
         ) * collarBand;
+        // Subtle oxidized bronze-verdigris hint inside deep collar seam & rivet-base crevices
+        const creviceOxide = Math.min(1, upperTarnish * 0.45 + rivetBaseRing * 0.55) * (0.5 + 0.5 * patina) * collarBand;
         const brassShade =
-          (1.0 - tarnish * 0.88) * hammerMottle +
-          0.11 * midBellyPolish +
-          0.26 * rivetProud +
-          0.15 * lowerBevelGleam +
-          0.32 * upperRimGleam;
-        cr *= brassShade * (1.0 + 0.05 * rivetProud);
+          (1.0 - tarnish * 0.90) * hammerMottle +
+          0.13 * midBellyPolish +
+          0.34 * rivetProud +
+          0.20 * lowerBevelGleam +
+          0.42 * upperRimGleam;
+        cr *= brassShade * (1.0 + 0.06 * rivetProud - 0.06 * creviceOxide);
         cg *=
-          (1.0 - tarnish * 0.94) * hammerMottle +
-          0.09 * midBellyPolish +
-          0.21 * rivetProud +
-          0.12 * lowerBevelGleam +
-          0.24 * upperRimGleam;
+          (1.0 - tarnish * 0.95) * hammerMottle +
+          0.10 * midBellyPolish +
+          0.27 * rivetProud +
+          0.16 * lowerBevelGleam +
+          0.32 * upperRimGleam +
+          0.03 * creviceOxide;
         cb *=
           (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) +
-          0.05 * rivetProud +
-          0.02 * lowerBevelGleam +
-          0.04 * upperRimGleam;
+          0.06 * rivetProud +
+          0.03 * lowerBevelGleam +
+          0.06 * upperRimGleam +
+          0.025 * creviceOxide;
       }
     }
 
