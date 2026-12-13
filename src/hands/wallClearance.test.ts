@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {
   clearDynamicStoneObstacles,
   computeHandWallTuck,
+  computeTorchOutdoorDaylightFactor,
   computeTorchWallLightFactor,
   distanceToNearestStoneWall,
   HAND_TUCK_START_M,
@@ -127,6 +128,27 @@ describe('wallClearance (hand/tool doorway tuck)', () => {
     torch.root.updateMatrixWorld(true);
     expect(torch.light.intensity).toBe(0);
     torch.dispose();
+  });
+
+  it('fades carried torch light smoothly outdoors in direct daylight while staying exact 1.0 indoors and at night', () => {
+    // Indoors (z <= -5.5): exact 1.0 even under bright sun
+    expect(computeTorchOutdoorDaylightFactor(-80, 1.55)).toBe(1);
+    expect(computeTorchOutdoorDaylightFactor(-5.5, 1.55)).toBe(1);
+    // Night (sunIntensity <= 0.12): exact 1.0 even outdoors in camp / canyon / tomb front
+    expect(computeTorchOutdoorDaylightFactor(53.5, 0.04)).toBe(1);
+    expect(computeTorchOutdoorDaylightFactor(1.4, 0.04)).toBe(1);
+    expect(computeTorchOutdoorDaylightFactor(1.4, 0)).toBe(1);
+    // Direct outdoor daylight (camp, canyon, tomb front door stake): fades to 0
+    expect(computeTorchOutdoorDaylightFactor(53.5, 1.55)).toBe(0);
+    expect(computeTorchOutdoorDaylightFactor(12.0, 1.15)).toBe(0);
+    expect(computeTorchOutdoorDaylightFactor(1.4, 1.55)).toBe(0);
+    // Smooth monotonic transition across Entry Ramp top (-5.5 -> +1.2) with no pop
+    const zs = [-5.5, -4.5, -3.5, -2.5, -1.5, -0.5, 0.0, 0.5, 1.2];
+    const factors = zs.map((z) => computeTorchOutdoorDaylightFactor(z, 1.15));
+    for (let i = 1; i < factors.length; i++) {
+      expect(factors[i]).toBeLessThanOrEqual(factors[i - 1]);
+      expect(factors[i - 1] - factors[i]).toBeLessThan(0.3);
+    }
   });
 
   it('retracts both hands back out of stone when turning 90 degrees toward a jamb at 0.30 m', () => {

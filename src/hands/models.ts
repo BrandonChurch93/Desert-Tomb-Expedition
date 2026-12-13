@@ -17,6 +17,7 @@ import { HandsMaterialLibrary } from './textures';
 import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
 import {
   computeHandWallTuck,
+  computeTorchOutdoorDaylightFactor,
   computeTorchWallLightFactor,
   syncDynamicStoneObstacles,
 } from './wallClearance';
@@ -700,6 +701,23 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   light.castShadow = false;
   let wallBaseIntensity = light.intensity;
   let wallLastWrittenIntensity = Number.NaN;
+  let cachedSunLight: THREE.DirectionalLight | null | undefined = undefined;
+  let cachedSunScene: THREE.Object3D | null = null;
+  const resolveSceneSunIntensity = (obj: THREE.Object3D): number => {
+    let top: THREE.Object3D = obj;
+    while (top.parent) top = top.parent;
+    if (top !== cachedSunScene) {
+      cachedSunScene = top;
+      cachedSunLight = null;
+      top.traverse((child) => {
+        if (!cachedSunLight && child instanceof THREE.DirectionalLight) {
+          cachedSunLight = child;
+        }
+      });
+    }
+    if (!cachedSunLight || !cachedSunLight.visible) return 0;
+    return cachedSunLight.intensity;
+  };
   const origLightUpdateMatrixWorld = light.updateMatrixWorld.bind(light);
   light.updateMatrixWorld = function updateTorchLightWithWallSoftening(force?: boolean): void {
     origLightUpdateMatrixWorld(force);
@@ -712,8 +730,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       return;
     }
     const e = this.matrixWorld.elements;
-    const factor = computeTorchWallLightFactor(e[12], e[13], e[14]);
-    const next = wallBaseIntensity * factor;
+    const wallFactor = computeTorchWallLightFactor(e[12], e[13], e[14]);
+    const sunIntensity = resolveSceneSunIntensity(this);
+    const daylightFactor = computeTorchOutdoorDaylightFactor(e[14], sunIntensity);
+    const next = wallBaseIntensity * wallFactor * daylightFactor;
     this.intensity = next;
     wallLastWrittenIntensity = next;
   };

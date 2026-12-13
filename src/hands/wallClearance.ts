@@ -416,6 +416,35 @@ export function computeHandWallTuck(
  * stays warm and natural instead of blowing out doorway jambs, while returning exact 1.0
  * at >= LIGHT_SOFTEN_START_M (0 px change in open rooms and doorway centres).
  */
+/**
+ * Smoothly fades the carried torch's PointLight outdoors in direct daylight so it does not stack
+ * on top of direct sunlight (Dig Camp, Canyon, Tomb Front court, top of the Entry Ramp).
+ *
+ * - Strictly 1.0 indoors (`wz <= OUTDOOR_DAYLIGHT_FADE_INDOOR_Z = -5.5`) and at night
+ *   (`sunIntensity <= OUTDOOR_DAYLIGHT_SUN_MIN = 0.12`), guaranteeing 0 changed pixels on all
+ *   fixed indoor and night views.
+ * - Smooth C1 ramp across `wz in [-5.5, +1.2]` (spanning the top of the Entry Ramp through the
+ *   Tomb Front portal at `z = 0` to the door-seal court at `z = +1.1`) so walking daylight->dark
+ *   and dark->daylight has zero pop in either direction.
+ */
+export const OUTDOOR_DAYLIGHT_FADE_INDOOR_Z = -5.5;
+export const OUTDOOR_DAYLIGHT_FADE_OUTDOOR_Z = 1.2;
+export const OUTDOOR_DAYLIGHT_SUN_MIN = 0.12;
+export const OUTDOOR_DAYLIGHT_SUN_FULL = 0.65;
+
+export function computeTorchOutdoorDaylightFactor(wz: number, sunIntensity: number): number {
+  if (!Number.isFinite(wz) || !Number.isFinite(sunIntensity)) return 1;
+  if (sunIntensity <= OUTDOOR_DAYLIGHT_SUN_MIN) return 1;
+  if (wz <= OUTDOOR_DAYLIGHT_FADE_INDOOR_Z) return 1;
+  const daylight = smoothstep01(
+    (sunIntensity - OUTDOOR_DAYLIGHT_SUN_MIN) / (OUTDOOR_DAYLIGHT_SUN_FULL - OUTDOOR_DAYLIGHT_SUN_MIN),
+  );
+  const outdoor = smoothstep01(
+    (wz - OUTDOOR_DAYLIGHT_FADE_INDOOR_Z) / (OUTDOOR_DAYLIGHT_FADE_OUTDOOR_Z - OUTDOOR_DAYLIGHT_FADE_INDOOR_Z),
+  );
+  return 1 - daylight * outdoor;
+}
+
 export function computeTorchWallLightFactor(wx: number, wy: number, wz: number): number {
   // Guard standalone unit-test origin (0, 0.305, 0) where no world camera is mounted
   if (wx * wx + wz * wz < 0.04) return 1;
