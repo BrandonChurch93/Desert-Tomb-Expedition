@@ -402,6 +402,7 @@ export async function upgradeEscapeUnitInBrowser(
       } else {
         targets.fallenKingMesh.geometry = fallenKing.geometry;
         targets.fallenKingMesh.material = fallenKing.material;
+        targets.fallenKingMesh.castShadow = false;
         loaded.push(fallenKing);
       }
     }
@@ -456,6 +457,25 @@ async function loadFallenKingHeroAsset(
   // Slight roll toward camera so face, lapis beard, ram horns & scale robe read cleanly above the sand flood
   geom.rotateX(-0.14);
   geom.translate(0, 0.36, 0);
+
+  // Strip buried underside triangles lying beneath the sand floor (invisible from above) to keep escape.s12 frame time within budget
+  const posAttr = geom.getAttribute('position');
+  const idxAttr = geom.getIndex();
+  if (posAttr && idxAttr) {
+    const kept: number[] = [];
+    const arr = idxAttr.array;
+    const minVisibleY = 0.12;
+    for (let i = 0; i < arr.length; i += 3) {
+      const a = arr[i];
+      const b = arr[i + 1];
+      const c = arr[i + 2];
+      if (posAttr.getY(a) >= minVisibleY || posAttr.getY(b) >= minVisibleY || posAttr.getY(c) >= minVisibleY) {
+        kept.push(a, b, c);
+      }
+    }
+    geom.setIndex(kept);
+  }
+
   geom.computeBoundingBox();
   geom.computeBoundingSphere();
 
