@@ -1455,6 +1455,7 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     });
     webMat.uniforms.uShare.value = s * 1.2;
     webs.visible = s > 0;
+    curtain.visible = s >= 1;
   };
   update(0, 0);
   return {

@@ -707,6 +707,46 @@ export async function loadGalleryArchitecture(
     uArchFixed: unifiedUniforms.uGalleryFixed,
   };
 
+  const unlitGalleryClear = new THREE.Color().setRGB(0.024, 0.028, 0.040, THREE.LinearSRGBColorSpace);
+  const unlitEmissiveFloor = new THREE.Color().setRGB(0.0055, 0.0070, 0.0110, THREE.LinearSRGBColorSpace);
+  const clearScratch = new THREE.Color();
+  let baseUnlitShare = 0;
+  let unlitShare = 0;
+  let burialLights: THREE.PointLight[] | null = null;
+  const burialLightPos = new THREE.Vector3();
+  const syncUnlitFloor = (scene?: THREE.Scene): void => {
+    let target = baseUnlitShare;
+    if (target > 0 && scene) {
+      if (!burialLights) {
+        burialLights = [];
+        scene.traverse((o) => {
+          if (o instanceof THREE.PointLight) {
+            o.getWorldPosition(burialLightPos);
+            if (burialLightPos.z < -105.0) burialLights!.push(o);
+          }
+        });
+      }
+      for (const l of burialLights) {
+        if (l.visible && l.intensity > 0.01) {
+          target = 0;
+          break;
+        }
+      }
+    }
+    if (target !== unlitShare) {
+      unlitShare = target;
+      sumDirty = true;
+      emissiveScratch.copy(unlitEmissiveFloor).multiplyScalar(unlitShare);
+      for (const [mat, base] of baseEmissives) {
+        if (unlitShare <= 0) {
+          mat.emissive.copy(base);
+        } else {
+          mat.emissive.copy(base).add(emissiveScratch);
+        }
+      }
+      envCapture.markDirty();
+    }
+  };
   let sumDirty = true;
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty) return;
@@ -722,7 +762,12 @@ export async function loadGalleryArchitecture(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(0x000000, 1);
+    if (unlitShare <= 0) {
+      renderer.setClearColor(0x000000, 1);
+    } else {
+      clearScratch.copy(unlitGalleryClear).multiplyScalar(unlitShare);
+      renderer.setClearColor(clearScratch, 1);
+    }
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -1053,6 +1098,7 @@ export async function loadGalleryArchitecture(
     mesh.onBeforeRender = (renderer, scene, camera) => {
       doorwayScissor.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
       if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
+        syncUnlitFloor(scene as THREE.Scene);
         sumLayers(renderer as THREE.WebGLRenderer);
         envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
       }
@@ -1066,12 +1112,24 @@ export async function loadGalleryArchitecture(
     };
   }
 
+  const baseEmissives = new Map<THREE.MeshStandardMaterial, THREE.Color>();
+  for (const m of meshes) {
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    for (const mat of mats) {
+      if (mat instanceof THREE.MeshStandardMaterial && !baseEmissives.has(mat)) {
+        baseEmissives.set(mat, mat.emissive.clone());
+      }
+    }
+  }
+  const emissiveScratch = new THREE.Color();
   const scales = layers.map(() => -1);
   let litKey = '';
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
+      baseUnlitShare = 1 - openingShare(litFlags);
+      syncUnlitFloor();
       envCapture.markDirty();
     }
     layers.forEach((layer, i) => {
