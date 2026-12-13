@@ -81,24 +81,24 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
         float _gTarnish = vGoldData.y;
         float _gChisel = min(vGoldData.z, 1.0);
         float _gBurnish = clamp((1.0 - _gTarnish) * (0.58 + 0.42 * _gChisel), 0.0, 1.0);
-        roughnessFactor = clamp(mix(0.80, 0.27, _gBurnish) + 0.14 * _gDust + 0.12 * _gTarnish, 0.25, 0.96);
-        vec3 _patinaTint = mix(vec3(0.18, 0.14, 0.08), vec3(0.19, 0.22, 0.14), _gTarnish * 0.45);
-        diffuseColor.rgb = mix(diffuseColor.rgb, _patinaTint, 0.54 * _gTarnish);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.28, 0.21), 0.20 * _gDust);`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = clamp(metalnessFactor * (1.14 - 0.38 * vGoldData.x - 0.36 * vGoldData.y), 0.18, 0.94);')
+        roughnessFactor = clamp(mix(0.68, 0.19, _gBurnish) + 0.09 * _gDust + 0.10 * _gTarnish, 0.18, 0.88);
+        vec3 _patinaTint = mix(vec3(0.11, 0.08, 0.04), vec3(0.13, 0.14, 0.08), _gTarnish * 0.40);
+        diffuseColor.rgb = mix(diffuseColor.rgb, _patinaTint, 0.62 * _gTarnish);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.28, 0.24, 0.17), 0.14 * _gDust);`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = clamp(metalnessFactor * (1.18 - 0.26 * vGoldData.x - 0.30 * vGoldData.y), 0.28, 0.96);')
       .replace('#include <opaque_fragment>', `
         float _fl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
-        float _relief = clamp((-dFdx(_fl) * 1.95 - dFdy(_fl) * 1.55) * 5.8, -0.36, 0.48);
-        vec3 _agedBrass = vec3(_fl * 1.28, _fl * 0.96, _fl * 0.39);
-        outgoingLight = mix(outgoingLight, _agedBrass, 0.52) * (1.0 + _relief);
-        outgoingLight *= (0.82 + 0.38 * min(vGoldData.z, 1.0));
-        outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.42, 0.40, 0.28), vGoldData.y * 0.50);
-        outgoingLight = mix(outgoingLight, vec3(_fl * 0.84, _fl * 0.78, _fl * 0.64), 0.14 * vGoldData.x);
+        float _relief = clamp((-dFdx(_fl) * 2.25 - dFdy(_fl) * 1.80) * 6.8, -0.44, 0.58);
+        vec3 _agedBrass = vec3(_fl * 1.38, _fl * 0.94, _fl * 0.34);
+        outgoingLight = mix(outgoingLight, _agedBrass, 0.58) * (1.0 + _relief);
+        outgoingLight *= (0.76 + 0.46 * min(vGoldData.z, 1.0));
+        outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.32, 0.28, 0.18), vGoldData.y * 0.56);
+        outgoingLight = mix(outgoingLight, vec3(_fl * 0.82, _fl * 0.74, _fl * 0.58), 0.09 * vGoldData.x);
         outgoingLight *= (1.0 - vGoldData.w);
         float _f0 = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-        float _rimGlint = _f0 * _f0 * _f0 * (1.0 - vGoldData.w) * (0.45 + 0.55 * min(vGoldData.z, 1.0)) * clamp(_fl * 5.0, 0.0, 1.0);
-        outgoingLight += vec3(0.18, 0.105, 0.022) * max(vGoldData.z - 1.0, 0.0) + vec3(0.34, 0.21, 0.050) * _rimGlint;
-        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.58);
+        float _rimGlint = _f0 * _f0 * _f0 * (1.0 - vGoldData.w) * (0.50 + 0.50 * min(vGoldData.z, 1.0)) * clamp(_fl * 5.8, 0.0, 1.0);
+        outgoingLight += vec3(0.25, 0.145, 0.028) * max(vGoldData.z - 1.0, 0.0) + vec3(0.46, 0.28, 0.062) * _rimGlint;
+        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.52);
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'treasury-fallen-gold-dust-v1';
@@ -246,9 +246,9 @@ export async function attachTreasuryFallenFigure(
     roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.024,
-    color: new THREE.Color('#ceb876'),
-    roughness: 0.44,
-    metalness: 0.80,
+    color: new THREE.Color('#bc984c'),
+    roughness: 0.36,
+    metalness: 0.86,
     vertexColors: hasVertexColors,
   });
 
