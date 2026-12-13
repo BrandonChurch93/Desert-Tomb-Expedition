@@ -2,26 +2,27 @@
   "unit": "bridge",
   "unit_name": "Blade Bridge",
   "branch": "quality3/bridge",
-  "commit": "f2ca26a01b42ba7fdc8e3065c5b99cb14bee769d",
-  "rejudge": 179,
+  "commit": "8412c56335be35f45923ecde34ceadc761d85854",
+  "owner": "/root/bridge_unit_builder",
+  "rejudge": 191,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "01c9f8ab6ac4e2e339cb9000709d20479ffb00b0",
-  "sheet": "judging/q3/sheets/bridge-f2ca26a0-sheet.jpg",
+  "previous_commit": "f2ca26a01b42ba7fdc8e3065c5b99cb14bee769d",
+  "sheet": "judging/q3/sheets/bridge-8412c563-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "bridge.test": {
-        "legs_ms": { "A1": 2190.1, "B1": 2120.6, "A2": 2211.4, "B2": 2125.1, "A3": 2200.0 },
-        "base_median_ms": 2200.0,
-        "base_mean_ms": 2200.50,
-        "base_spread_ms": 21.3,
-        "base_spread_pct": 0.97,
-        "trial_mean_ms": 2122.85,
-        "delta_vs_base_median_pct": -3.51,
-        "delta_vs_base_mean_pct": -3.53,
+        "legs_ms": { "A1": 2209.0, "B1": 2140.5, "A2": 2196.0, "B2": 2152.0, "A3": 2202.8 },
+        "base_median_ms": 2202.8,
+        "base_mean_ms": 2202.60,
+        "base_spread_ms": 13.0,
+        "base_spread_pct": 0.59,
+        "trial_mean_ms": 2146.25,
+        "delta_vs_base_median_pct": -2.57,
+        "delta_vs_base_mean_pct": -2.56,
         "draw_calls": 206,
         "triangles": 1171747,
         "base_draw_calls": 206,
@@ -38,11 +39,11 @@
     "tests_total": 687,
     "verdict": "PASS"
   },
-  "notes": "Trials 109–112 visibly deepen abyssal pit shadow falloff below the far ledge while softening the lower chasm brick grid, enrich painted column mineral pigments and cylindrical wrap, warm the oiled-bronze chain link sheen, and clean up the fire-bowl flutes and tripod AO. Zero regressions; rough/film parity intact.",
+  "notes": "Batch T125–T128 (with T123–T124) delivers a major atmospheric and material leap: deeply weathered ochre-umber ashlar walls with rich mortar grooves and block variation, cool-limestone deck slabs and entry brink with crisp chasm-drop shadow, chased antique-bronze sunburst blades with steel bevels, patinated bronze fire bowls, and soft cathedral sunbeam crepuscular rays. Holds a standout 9.9 PASS with -2.57% frame-time headroom and clean rough/film parity.",
   "top_three_gaps": [
-    "In 01-bridge-ref-rough and 04-bridge-ref-film, the upper side ashlar walls flanking the mid-span read slightly uniform in mortar groove depth and block-to-block tonal variation compared with the heavily weathered limestone paving slabs and foreground brink.",
-    "In 03-bridge-back-rough, the reverse wall directly flanking the Hall of Pillars doorway reads slightly smooth and low-contrast on the carved ochre jambs compared with the richly shadowed gilded portal at the far end.",
-    "In 02-bridge-walk-rough, the narrow stone ledge directly under the left and right fire-bowl tripods has a slight bright grazing edge along the lip where a touch more soot/ash falloff beneath the bowls would ground the braziers further."
+    "In bridge-ref-rough and bridge-ref-film, the weathered ochre-umber ashlar walls, chased antique-bronze sunburst blades, and cool-limestone deck slabs look rich and grounded, while the twin painted lotus columns flanking the gilded far portal could carry a whisper more soot darkening near their upper capitals to tie into the recessed ceiling shadow.",
+    "In bridge-fwd-rough, the patinated bronze fire bowls and cathedral sunbeam dust motes read richly, while the narrow stone ledge lip directly beneath the right fire-bowl tripod could carry a touch of warm ash/soot falloff to ground the brazier feet even further.",
+    "In bridge-back-rough, the reverse Hall of Pillars doorway jambs and hanging chain links read crisply, while the inner dark doorway reveals could catch a faint warm rim from the flanking wall torches to separate the jamb edge from the dark interior beyond."
   ],
-  "timestamp_mt": "2026-12-12 13:05 MT"
+  "timestamp_mt": "2026-12-12 17:13:10 MST"
 }
