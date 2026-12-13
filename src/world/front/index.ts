@@ -264,6 +264,16 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       g = tabShade * 0.99;
                       b = tabShade * 0.97;
                     }
+                  } else if (vy >= 4.65) {
+                    // Monumental upper-pylon architectural depth above the cavetto cornice (visible in front-fwd-rough):
+                    // subtle warm-ochre shelf grounding above cornice, canyon-cheek side occlusion, and high-sun stone warmth
+                    const corniceShelfAO = clamp01((5.55 - vy) / 0.85) * 0.14;
+                    const cheekAO = clamp01((Math.abs(vx) - 1.45) / 1.55) * 0.16;
+                    const highSun = clamp01((vy - 5.45) / 2.20) * 0.08;
+                    const pylonShade = (1.0 - corniceShelfAO - cheekAO) * (1.0 + highSun);
+                    r = Math.min(1.12, pylonShade * (1.01 + highSun * 0.18));
+                    g = Math.min(1.08, pylonShade * (0.99 + highSun * 0.08));
+                    b = Math.min(1.00, pylonShade * (0.95 - (corniceShelfAO + cheekAO) * 0.14));
                   }
                   fCol[i * 3] = r;
                   fCol[i * 3 + 1] = g;
