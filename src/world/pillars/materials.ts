@@ -505,25 +505,25 @@ float pillarsWallSootPlume(vec3 wp) {
         #include <map_fragment>
         float sealR = length(vSealLocal.xy);
         float sealDome = 1.0 - smoothstep(0.06, 0.32, sealR);
-        float sealCollarAo = 1.0 - exp(-pow((sealR - 0.355) / 0.042, 2.0)) * 0.66;
-        float sealCrest = pow(clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 1.35);
-        diffuseColor.rgb *= mix(vec3(0.36, 0.24, 0.10), vec3(1.68, 1.42, 0.92), sealCrest) * sealCollarAo;
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.14, 0.92), sealDome * 0.56);
+        float sealCollarAo = 1.0 - exp(-pow((sealR - 0.355) / 0.042, 2.0)) * 0.72;
+        float sealCrest = pow(clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 1.40);
+        diffuseColor.rgb *= mix(vec3(0.32, 0.21, 0.08), vec3(1.76, 1.48, 0.96), sealCrest) * sealCollarAo;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.24, 1.16, 0.94), sealDome * 0.58);
       `)
       .replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
         vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
         vec3 halfway = normalize(toMirror + normalize(vViewPosition));
         float incidence = max(dot(normal, toMirror), 0.0);
-        float glint = pow(max(dot(normal, halfway), 0.0), 13.0);
+        float glint = pow(max(dot(normal, halfway), 0.0), 14.0);
         float strikeDome = 1.0 - smoothstep(0.03, 0.30, sealR);
-        float rayScale = mix(0.40 + 0.85 * incidence + 2.55 * glint, 0.96 + 1.48 * incidence + 5.10 * glint, strikeDome);
+        float rayScale = mix(0.42 + 0.88 * incidence + 2.65 * glint, 1.00 + 1.54 * incidence + 5.35 * glint, strikeDome);
         totalEmissiveRadiance *= rayScale * sealCollarAo;
-        float hotCore = strikeDome * (0.42 + 0.58 * clamp(incidence * 0.62 + glint * 1.25, 0.0, 1.0));
-        totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(1.0, 0.92, 0.68) * max(totalEmissiveRadiance.r, 0.0) * 1.52, hotCore * 0.72);
+        float hotCore = strikeDome * (0.44 + 0.56 * clamp(incidence * 0.62 + glint * 1.25, 0.0, 1.0));
+        totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(1.0, 0.95, 0.74) * max(totalEmissiveRadiance.r, 0.0) * 1.60, hotCore * 0.76);
       `);
   };
-  sunSealGold.customProgramCacheKey = () => 'pillars-sun-seal-gold-v7';
+  sunSealGold.customProgramCacheKey = () => 'pillars-sun-seal-gold-v8';
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
