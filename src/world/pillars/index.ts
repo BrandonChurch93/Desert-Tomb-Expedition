@@ -446,16 +446,18 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         const dxPool = (x - 1.15) / 1.18;
         const dzPool = (z + 32.0) / 1.50;
         const sunSpill = 0.22 * Math.exp(-(dxPool * dxPool + dzPool * dzPool));
-        // Soft circular warm reflection halo on the central limestone aisle in front of the double doors
-        // beneath the sunbeam's final bounce onto the glowing solar seal (x ~ 0, z ~ -50.45)
-        const dxSeal = x / 1.62;
-        const dzSeal = (z + 50.45) / 2.65;
+        // Warm circular solar-seal specular spill on the limestone threshold directly beneath
+        // the glowing solar seal on the far double doors (seal at x = 0, z = -52.96)
+        const dxSeal = x / 1.24;
+        const dzSeal = (z + 51.85) / 1.95;
         const sealPool = Math.exp(-(dxSeal * dxSeal + dzSeal * dzSeal));
-        const sealCore = sealPool * sealPool;
+        const dxThresh = x / 0.78;
+        const dzThresh = (z + 52.35) / 1.15;
+        const sealCore = Math.exp(-(dxThresh * dxThresh + dzThresh * dzThresh));
         const floorShade = contactShade + sunSpill;
-        colors[i * 3] = floorShade * 0.68 + sealPool * 2.15 + sealCore * 1.15;
-        colors[i * 3 + 1] = floorShade * 0.86 + sealPool * 1.78 + sealCore * 0.90;
-        colors[i * 3 + 2] = floorShade * 1.18 + sealPool * 0.88 + sealCore * 0.36;
+        colors[i * 3] = floorShade * 0.68 + sealPool * 2.45 + sealCore * 2.85;
+        colors[i * 3 + 1] = floorShade * 0.86 + sealPool * 1.96 + sealCore * 2.15;
+        colors[i * 3 + 2] = floorShade * 1.18 + sealPool * 0.96 + sealCore * 0.92;
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y >= -3.47 && y <= -0.45) {
         // Lower painted chevron/scale bands & column plinth bases (previously flat 1,1,1):
