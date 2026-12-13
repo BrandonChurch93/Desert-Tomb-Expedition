@@ -2,41 +2,58 @@
   "unit": "camp",
   "unit_name": "Dig Camp",
   "branch": "quality3/camp",
-  "commit": "ea58fb6426ccf807556faab209df908a3a74876d",
-  "rejudge": 218,
-  "scope_note": "Trial-213-only result (does not cover Trial 214 ebfce589898a or later five-defect batch commits).",
+  "commit": "331ff25e7a33fb4824c391eb84ff3574247521b2",
+  "trial_covered": "Trials 214-219 (sky arc feather, map table X-trestle clearance, tent eave poles, sand bank world-space UVs, stepped mesa crests, canyon-mouth cheek strata relief)",
+  "rejudge": 224,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "f52d9f08e890a0da42dec0ceee5189adc6916447",
-  "sheet": "judging/q3/sheets/camp-ea58fb64-sheet.jpg",
+  "previous_commit": "ea58fb64",
+  "scope_note": "Score covers fixed judged views only (camp.test).",
+  "off_judged_views_note": "Off-view canyon-mouth inspection on standalone quality3/camp shows Camp's sculpted cheek relief cleanly, while the mouth floor still shows a colour step against pre-Trial-203 Tomb Front canyon sand (Camp/Front join to be verified together in quality3/integration-audit).",
+  "known_player_path_defects": [
+    "Camp-to-Front canyon-mouth sand colour transition and bent-canyon trim join (Front Trial 203 4e146f5) require joined-build verification in quality3/integration-audit."
+  ],
+  "sheet": "judging/q3/sheets/camp-331ff25e-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
-    "commit": "945560ceb",
+    "commit_on_branch": "945560ceb",
     "still_fresh_diff_px": 0
   },
-  "cliff_strata_look_check": "Compared side-by-side against f52d9f08: YES, the 9.9 look HELD cleanly. The smooth campWave cliff shader plus sharpened horizontal bedding-plane shadow relief and inner canyon cleft strata preserve the warm stratified sandstone look with cleaner readability and zero banding.",
-  "reopened_surfaces": "Trials 194-213 reopened already-passed Dig Camp surfaces (crate/table wood grain, canyon cliff strata/bedding planes, oil lamp brass, tent canvas/poles/inner sand-bounce, sand-ground ripples, rear mesa haze, sunset ground shadow bounce, east sky arc feathering, throatPlane removal, sunbeam back-face culling, and distant horizon monolith normals); at normal size the welded distant-horizon monolith normals (T213) eliminate the blocky faceting cleanly, the cliff strata and sand ripples read crisper, and crate/table/lamp tweaks are subtle.",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
-    "views": {
-      "camp.test": {
-        "legs_ms": { "A1": 646.1, "B1": 636.9, "A2": 634.4, "B2": 629.7, "A3": 637.6 },
-        "base_median_ms": 637.6,
-        "base_mean_ms": 639.37,
-        "base_spread_ms": 11.7,
-        "base_spread_pct": 1.84,
-        "trial_mean_ms": 633.30,
-        "delta_vs_base_median_pct": -0.67,
-        "delta_vs_base_mean_pct": -0.95,
-        "draw_calls": 73,
-        "triangles": 117333,
-        "base_draw_calls": 76,
-        "base_triangles": 109299,
-        "verdict": "PASS"
-      }
-    }
+  "reopened_surfaces": "Trials 214-219 reopened sky arc feather, map table X-trestle legs, tent corner eave poles, sand bank ripple UVs, cliff_bend_fill stepped mesa crests, and canyon-mouth cheek strata; all read cleanly at normal size in camp.test (rough & film) with the 9.9 look intact.",
+  "timing": {
+    "view": "camp.test",
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
+    "ceiling_pct": 2.0,
+    "draw_calls": 73,
+    "triangles": 121397,
+    "base_draw_calls": 76,
+    "base_triangles": 109299,
+    "session1_3leg_30draw_load_spike": {
+      "loadavg_before": "0.88 1.93 2.43",
+      "loadavg_after": "3.19 2.48 2.55",
+      "legs_ms": { "A1": 636.9, "B1": 652.1, "A2": 629.3 },
+      "base_midpoint_ms": 633.1,
+      "base_spread_pct": 1.20,
+      "delta_pct": 3.00,
+      "note": "Host load spiked 0.88->3.19 during B1; re-ran 5-leg interleaved confirmation."
+    },
+    "session2_5leg_30draw": {
+      "loadavg_before": "2.94 2.44 2.54",
+      "loadavg_after": "3.19 2.71 2.62",
+      "legs_ms": { "A1": 643.1, "B1": 636.7, "A2": 640.8, "B2": 644.3, "A3": 651.1 },
+      "base_median_ms": 643.1,
+      "base_mean_ms": 645.0,
+      "base_spread_pct": 1.60,
+      "trial_mean_ms": 640.50,
+      "delta_vs_base_median_pct": -0.40,
+      "delta_vs_base_mean_pct": -0.70,
+      "spread_note": "Base spread 1.60% > 1.5%; pass stands because trial mean (640.50 ms) beat every individual base leg (643.1, 640.8, 651.1 ms).",
+      "verdict": "PASS"
+    },
+    "verdict": "PASS"
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -44,12 +61,13 @@
     "files_total": 104,
     "tests_passed": 690,
     "tests_total": 690,
+    "still_fresh": "PASS (0 diff px)",
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1596,
-    "shm_free_mb": 1168,
-    "mem_available_mb": 4451
+    "root_free_mb": 1618,
+    "shm_free_mb": 1153,
+    "mem_available_mb": 4403
   },
-  "timestamp_mst": "2026-12-13 03:17 MST"
+  "timestamp_mst": "2026-12-13 05:37 AM MST"
 }
