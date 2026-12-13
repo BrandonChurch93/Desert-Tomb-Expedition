@@ -1230,17 +1230,19 @@ float bDeckNoise(vec2 p) {
         float camSide = smoothstep(-0.25, 0.80, bowlN.z);
         float rimBand = smoothstep(-2.930, -2.880, vBowlWorldPos.y);
         float innerLip = smoothstep(-2.908, -2.872, vBowlWorldPos.y) * smoothstep(0.18, 0.82, bowlN.y);
-        float standBand = (1.0 - smoothstep(-3.26, -3.17, vBowlWorldPos.y)) * smoothstep(-3.49, -3.38, vBowlWorldPos.y);
+        float standBand = (1.0 - smoothstep(-3.20, -3.11, vBowlWorldPos.y)) * smoothstep(-3.51, -3.43, vBowlWorldPos.y);
+        float standKnee = smoothstep(-3.34, -3.22, vBowlWorldPos.y) * (1.0 - smoothstep(-3.19, -3.11, vBowlWorldPos.y));
+        float standFoot = (1.0 - smoothstep(-3.44, -3.36, vBowlWorldPos.y)) * smoothstep(-3.52, -3.47, vBowlWorldPos.y);
         float patinaGrain = 0.84 + 0.16 * sin(vBowlWorldPos.x * 29.0 - vBowlWorldPos.z * 23.0 + vBowlWorldPos.y * 31.0);
         vec3 rimGlow = vec3(0.92, 0.44, 0.075) * rimBand * (0.48 + 0.52 * upFace) * (0.68 + 0.32 * camSide) * patinaGrain;
         vec3 lipCatch = vec3(1.18, 0.58, 0.105) * innerLip * patinaGrain;
         vec3 bellyGlow = vec3(0.18, 0.076, 0.014) * bBellyMask * (0.52 + 0.48 * bFlute) * (0.40 + 0.60 * bowlFres) * (0.38 + 0.62 * camSide) * underBellyAO * patinaGrain * (1.0 - 0.88 * bLipGroove);
-        vec3 standGlow = vec3(0.068, 0.030, 0.007) * standBand * (0.28 + 0.72 * bowlFres) * (0.45 + 0.55 * camSide);
+        vec3 standGlow = (vec3(0.145, 0.068, 0.016) * standBand + vec3(0.24, 0.115, 0.026) * (standKnee * (0.35 + 0.65 * upFace) + standFoot * 0.72)) * (0.28 + 0.72 * bowlFres) * (0.42 + 0.58 * camSide) * patinaGrain;
         totalEmissiveRadiance += rimGlow + lipCatch + bellyGlow + standGlow;
         `,
       );
   };
-  fireBowlBronze.customProgramCacheKey = (): string => 'bridge_fire_bowl_bronze_v9_crisp_firelit_rim';
+  fireBowlBronze.customProgramCacheKey = (): string => 'bridge_fire_bowl_bronze_v10_tripod_bronze_catchlight';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'bridge_forged_iron',
