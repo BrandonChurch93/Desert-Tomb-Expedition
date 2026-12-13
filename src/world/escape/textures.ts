@@ -30,6 +30,54 @@ function clampByte(v: number): number {
   return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
 }
 
+/** Smooth 2D value noise tiled on [0, periodX) x [0, periodY) using stateless integer hashing. */
+function tiledNoise2DAniso(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  periodX: number,
+  periodY: number,
+): number {
+  const x = u * periodX;
+  const y = v * periodY;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+
+  const ix0 = ((x0 % periodX) + periodX) % periodX;
+  const iy0 = ((y0 % periodY) + periodY) % periodY;
+  const ix1 = (ix0 + 1) % periodX;
+  const iy1 = (iy0 + 1) % periodY;
+
+  const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
+  const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
+  const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
+  const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
+
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
+/** 3-octave anisotropically tiled fractal noise in [0, 1] (seamless on [0, 1] in both u and v). */
+function fbmTiledAniso(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  periodX: number,
+  periodY: number,
+): number {
+  const n1 = tiledNoise2DAniso(seed, streamHash, u, v, periodX, periodY);
+  const n2 = tiledNoise2DAniso(seed, streamHash ^ 0x2f6e2b1, u, v, periodX * 2, periodY * 2);
+  const n3 = tiledNoise2DAniso(seed, streamHash ^ 0x517cc1b, u, v, periodX * 4, periodY * 4);
+  return n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
+}
+
 /** Smooth 2D value noise tiled on [0, period) using stateless integer hashing. */
 function tiledNoise2D(
   seed: number,
@@ -329,11 +377,11 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
       // Fuller multi-strand inner cascade core for silky sunlit volume (SR3 12)
       const coreEnvelope = Math.exp(-du * du * 6.8) * outerFade;
 
-      const warpU = (fbmTiled(seed, hCurtain ^ 0x31a9, u * 2.0, v * 0.5, 4) - 0.5) * 0.11;
-      const streaks = fbmTiled(seed, hCurtain, (u + warpU) * 5.4, v * 0.55, 8);
-      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 8.4, v * 2.8, 16);
-      const grainFall = tiledNoise2D(seed, hCurtain ^ 0x4e7a, (u + warpU * 0.5) * 20.0, v * 7.5, 32);
-      const wispBreakup = fbmTiled(seed, hCurtain ^ 0x94d3, u * 3.2, v * 1.1, 6);
+      const warpU = (fbmTiledAniso(seed, hCurtain ^ 0x31a9, u, v, 8, 2) - 0.5) * 0.11;
+      const streaks = fbmTiledAniso(seed, hCurtain, u + warpU, v, 43, 4);
+      const fineFall = tiledNoise2DAniso(seed, hCurtain ^ 0x6b22c1, u, v, 134, 45);
+      const grainFall = tiledNoise2DAniso(seed, hCurtain ^ 0x4e7a, u + warpU * 0.5, v, 640, 240);
+      const wispBreakup = fbmTiledAniso(seed, hCurtain ^ 0x94d3, u, v, 19, 7);
       // Multi-frequency braided vertical sand filaments catching desert sunlight down the cascade
       const braidWide = 0.5 + 0.5 * Math.sin(((u + warpU * 0.9) * 7.0 + streaks * 0.85) * Math.PI * 2);
       const braidFine = 0.5 + 0.5 * Math.sin(((u - warpU * 0.7) * 16.0 + fineFall * 0.95) * Math.PI * 2);
