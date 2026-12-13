@@ -285,7 +285,7 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v11';
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v12';
   cliffRock.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -452,9 +452,9 @@ float campRockNoise(vec2 p) {
 
       float nearStrataMod =
         mix(0.70, 1.22, nShelf) *
-        (1.0 - nSeam * (0.28 + upperFace * 0.14) - microUndercut * (0.18 + upperFace * 0.20) - jointCrack * 0.28) +
-        nLip * (0.10 + upperFace * 0.10) +
-        microLip * (0.08 + upperFace * 0.12);
+        (1.0 - nSeam * (0.36 + upperFace * 0.08) - microUndercut * (0.30 + upperFace * 0.10) - jointCrack * 0.28) +
+        nLip * (0.12 + upperFace * 0.08) +
+        microLip * (0.11 + upperFace * 0.09);
 
       // Fine vertical manganese/iron-oxide desert-varnish streaks trickling down steep upper walls
       vec3 varnishTint = vec3(1.0);
