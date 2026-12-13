@@ -2497,27 +2497,27 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
       addLitBox(side * 1.975, 0.155, -27.58, 0.55, 0.25, 0.62, djR * 1.04, djG * 1.00, djB * 0.94, 1.02);
       addLitBox(side * 1.975, 0.295, -27.60, 0.52, 0.032, 0.58, djR * 0.40, djG * 0.36, djB * 0.32, 0.70);
     }
-    // Lower recessed 3-block coursed soffit lintel beam spanning the opening with staggered dark vertical mortar joints (Re-Judge 177 Gap #2)
-    addLitBox(0.0, 0.25, -27.78, 3.88, 0.175, 0.48, djR * 0.22, djG * 0.18, djB * 0.14, 0.62);
-    addLitBox(-1.42, 0.25, -27.755, 1.00, 0.18, 0.52, djR * 0.72, djG * 0.68, djB * 0.62, 0.82);
-    addLitBox(0.0, 0.25, -27.752, 1.74, 0.18, 0.525, djR * 0.78, djG * 0.74, djB * 0.68, 0.86);
-    addLitBox(1.42, 0.25, -27.755, 1.00, 0.18, 0.52, djR * 0.70, djG * 0.66, djB * 0.60, 0.80);
-    // Deep recessed vertical mortar-joint shadow strips on the lower lintel face (x = +-0.895)
-    addLitBox(-0.895, 0.25, -27.495, 0.048, 0.182, 0.025, djR * 0.16, djG * 0.13, djB * 0.10, 0.55);
-    addLitBox(0.895, 0.25, -27.495, 0.048, 0.182, 0.025, djR * 0.16, djG * 0.13, djB * 0.10, 0.55);
-    // Thin dark shadow-reveal groove beneath the projecting cornice architrave
-    addLitBox(0.0, 0.345, -27.56, 4.38, 0.036, 0.52, djR * 0.24, djG * 0.20, djB * 0.16, 0.62);
+    // Lower recessed 3-block coursed soffit lintel beam spanning the opening with crisp dark vertical mortar joints (Re-Judge 190 Gap #2)
+    addLitBox(0.0, 0.25, -27.78, 3.88, 0.175, 0.48, djR * 0.14, djG * 0.11, djB * 0.08, 0.50);
+    addLitBox(-1.42, 0.25, -27.755, 0.98, 0.18, 0.52, djR * 0.74, djG * 0.69, djB * 0.62, 0.84);
+    addLitBox(0.0, 0.25, -27.752, 1.71, 0.18, 0.525, djR * 0.82, djG * 0.77, djB * 0.70, 0.90);
+    addLitBox(1.42, 0.25, -27.755, 0.98, 0.18, 0.52, djR * 0.72, djG * 0.67, djB * 0.60, 0.82);
+    // Crisp dark recessed vertical mortar-joint shadow strips on the lower lintel face (x = +-0.895)
+    addLitBox(-0.895, 0.25, -27.486, 0.064, 0.188, 0.030, djR * 0.065, djG * 0.048, djB * 0.032, 0.36);
+    addLitBox(0.895, 0.25, -27.486, 0.064, 0.188, 0.030, djR * 0.065, djG * 0.048, djB * 0.032, 0.36);
+    // Crisp dark horizontal shadow-reveal groove beneath the projecting cornice architrave
+    addLitBox(0.0, 0.345, -27.36, 4.40, 0.044, 0.44, djR * 0.10, djG * 0.075, djB * 0.050, 0.42);
     // Recessed dark-umber mortar core behind the upper projecting 5-block coursed cornice architrave
-    addLitBox(0.0, 0.46, -27.54, 4.44, 0.225, 0.48, djR * 0.20, djG * 0.16, djB * 0.12, 0.58);
-    // Upper projecting 5-block coursed cornice architrave with central keystone relief and deep vertical mortar-joint shadows
-    addLitBox(-1.86, 0.46, -27.50, 0.74, 0.23, 0.56, djR * 1.04, djG * 0.98, djB * 0.90, 1.02);
-    addLitBox(-1.02, 0.46, -27.498, 0.82, 0.23, 0.565, djR * 1.10, djG * 1.04, djB * 0.96, 1.08);
-    addLitBox(0.0, 0.465, -27.488, 1.08, 0.24, 0.585, djR * 1.16, djG * 1.10, djB * 1.02, 1.14);
-    addLitBox(1.02, 0.46, -27.498, 0.82, 0.23, 0.565, djR * 1.08, djG * 1.02, djB * 0.94, 1.06);
-    addLitBox(1.86, 0.46, -27.50, 0.74, 0.23, 0.56, djR * 1.02, djG * 0.96, djB * 0.88, 1.00);
-    // Deep recessed vertical mortar-joint shadow seams across the cornice face (x = +-0.575, +-1.46)
+    addLitBox(0.0, 0.46, -27.54, 4.44, 0.225, 0.48, djR * 0.12, djG * 0.09, djB * 0.06, 0.46);
+    // Upper projecting 5-block coursed cornice architrave with central keystone relief and crisp vertical mortar-joint shadows
+    addLitBox(-1.86, 0.46, -27.50, 0.72, 0.23, 0.56, djR * 1.08, djG * 1.01, djB * 0.92, 1.06);
+    addLitBox(-1.02, 0.46, -27.498, 0.80, 0.23, 0.565, djR * 1.15, djG * 1.08, djB * 0.98, 1.12);
+    addLitBox(0.0, 0.465, -27.488, 1.06, 0.24, 0.585, djR * 1.22, djG * 1.15, djB * 1.05, 1.18);
+    addLitBox(1.02, 0.46, -27.498, 0.80, 0.23, 0.565, djR * 1.13, djG * 1.06, djB * 0.96, 1.10);
+    addLitBox(1.86, 0.46, -27.50, 0.72, 0.23, 0.56, djR * 1.06, djG * 0.99, djB * 0.90, 1.04);
+    // Crisp recessed vertical mortar-joint shadow seams across the cornice face (x = +-0.575, +-1.46)
     for (const jx of [-1.46, -0.575, 0.575, 1.46]) {
-      addLitBox(jx, 0.46, -27.22, 0.055, 0.236, 0.032, djR * 0.14, djG * 0.11, djB * 0.08, 0.52);
+      addLitBox(jx, 0.462, -27.202, 0.070, 0.244, 0.036, djR * 0.055, djG * 0.040, djB * 0.026, 0.34);
     }
     // Worn 3-block carved stone threshold sill at the doorway floor (y = -3.505..-3.455)
     addLitBox(-1.26, -3.480, -27.72, 1.24, 0.052, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
