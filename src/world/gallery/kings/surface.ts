@@ -193,7 +193,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // lift its indirect dark-gold reflection (still zero emissive, zero new lights) so crown, face, collar, and wrap read as dark burnished gold in shadow.
   // quality3 trial 84: replace flat low-contrast cyan-tinted glow (contrast 0.86, exposure 1.15) with sculpted dark antique hammered gold harmonizing with right_4 in Bay 6 shadow
   // quality3 trial 104: harmonize far-bay King 5 (left_6) satin antique gold & turquoise collar/crown band clarity with Bay 4 right_4 (T100)
-  left_6: { exposure: 0.86, enamelSaturation: 1.48, enamelGain: 1.06, enamelRoughnessCap: 0.38, contrast: 1.18, blueLift: 0.82, saturation: 1.10, metalTint: [1.00, 0.99, 0.91] },
+  // quality3 trial 122: add subtle warm shoulder rim and refine satin antique yellow-gold metalTint on left_6 (Bay 6 King 5) so its upper shoulder separates cleanly from the Bay 6 mural
+  left_6: { exposure: 0.86, enamelSaturation: 1.48, enamelGain: 1.06, enamelRoughnessCap: 0.38, contrast: 1.18, blueLift: 0.82, saturation: 1.10, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.55 },
   // quality3 trial 62: far-bay King 6 (left_5, unlit bay 5) inherited bay-2's heavy torch attenuation (exposure 0.36, contrast 1.65)
   // and crushed to a pitch-black silhouette; calibrate its unlit-bay indirect reflection to read as dark burnished antique gold in shadow.
   // quality3 trial 85: raise flat contrast (0.90 -> 1.18) and harmonize aged mineral lapis zigzag with left_2 for sculpted hammered antique gold relief in Bay 5 shadow
