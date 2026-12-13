@@ -1593,13 +1593,8 @@ export function buildKeyroomGeometry(
   const rubbleStream = rng.stream('keyroom.rubble');
   const rubbleParts: GeometryPart[] = [];
 
-  // Small sand drift tucked at foot of pedestal (straight wall-base bars removed — read as modern baseboards)
-  rubbleParts.push({
-    geometry: new THREE.CylinderGeometry(0.50, 0.64, 0.035, 10),
-    matrix: makeTransform(-0.6, KEYROOM_BOUNDS.floorLevel + 0.017, -68.0),
-  });
-
   // 28 deterministic sandstone rubble chunks & chips scattered around floor perimeter
+  // (pedestal base uses feathered alpha sand-drift wedges in keyroom_right_sand_mound; no sharp-edged cylinder coaster)
   for (let i = 0; i < 28; i++) {
     const rx = rubbleStream.range(KEYROOM_BOUNDS.min[0] + 0.18, KEYROOM_BOUNDS.max[0] - 0.18);
     const rz = rubbleStream.range(KEYROOM_BOUNDS.min[2] + 0.18, KEYROOM_BOUNDS.max[2] - 0.18);
