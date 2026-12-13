@@ -136,21 +136,27 @@ varying vec3 vMaskLocalPos;`,
       float _mLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
       vec3 _mMuted = max( mix( vec3( _mLuma ), diffuseColor.rgb, 0.78 ), vec3( 0.0 ) );
       float _mBlue = smoothstep( 0.008, 0.06, diffuseColor.b - diffuseColor.r );
-      // Mineral stone mottling & rare golden pyrite micro-flecks inside the lapis/turquoise/carnelian cloisonne inlays (S11 / T115)
+      float _mTurq = smoothstep( 0.005, 0.045, diffuseColor.g - diffuseColor.r ) * smoothstep( 0.0, 0.04, diffuseColor.b - diffuseColor.r * 0.82 );
+      float _mCarnelian = smoothstep( 0.04, 0.14, diffuseColor.r - diffuseColor.b ) * ( 1.0 - _mTurq );
+      // Mineral stone mottling & rare golden pyrite micro-flecks inside the lapis/turquoise/carnelian cloisonne inlays (S11 / T115 / T152)
       vec3 _mp = vMaskLocalPos * 145.0;
       float _mH1 = 0.5 + 0.5 * ( sin( _mp.x + sin( _mp.z * 1.15 ) * 1.6 ) * cos( _mp.z - sin( _mp.y * 1.05 ) * 1.5 ) );
       float _mH2 = 0.5 + 0.5 * ( sin( _mp.y * 1.9 - _mp.x * 1.4 ) * cos( _mp.z * 2.1 + _mp.x * 0.9 ) );
       float _mHammer = _mH1 * 0.62 + _mH2 * 0.38;
-      float _mStoneMottle = 0.84 + 0.30 * ( 0.5 + 0.5 * sin( _mp.x * 1.7 + _mp.z * 2.3 + sin( _mp.y * 2.8 ) * 1.5 ) );
-      float _mPyrite = smoothstep( 0.945, 0.992, 0.5 + 0.5 * sin( _mp.x * 5.3 + _mp.y * 4.7 ) * cos( _mp.z * 5.9 - _mp.x * 3.8 ) ) * _mBlue;
-      vec3 _mGem = _mMuted * mix( vec3( 0.78, 0.75, 0.70 ), vec3( 0.50, 0.54, 0.80 ), _mBlue ) * _mStoneMottle + vec3( 0.24, 0.18, 0.05 ) * _mPyrite;
+      float _mStoneMottle = 0.82 + 0.34 * ( 0.5 + 0.5 * sin( _mp.x * 1.7 + _mp.z * 2.3 + sin( _mp.y * 2.8 ) * 1.5 ) );
+      float _mPyrite = smoothstep( 0.940, 0.990, 0.5 + 0.5 * sin( _mp.x * 5.3 + _mp.y * 4.7 ) * cos( _mp.z * 5.9 - _mp.x * 3.8 ) ) * _mBlue;
+      vec3 _mGemBase = max( mix( vec3( _mLuma ), diffuseColor.rgb, 1.08 ), vec3( 0.0 ) );
+      vec3 _mGemTint = mix( vec3( 0.82, 0.78, 0.72 ), vec3( 0.46, 0.54, 0.96 ), _mBlue );
+      _mGemTint = mix( _mGemTint, vec3( 0.62, 0.98, 0.95 ), _mTurq );
+      _mGemTint = mix( _mGemTint, vec3( 1.08, 0.60, 0.44 ), _mCarnelian );
+      vec3 _mGem = _mGemBase * _mGemTint * _mStoneMottle + vec3( 0.28, 0.21, 0.06 ) * _mPyrite;
       // Subtle hand-hammered funerary gold micro-patina & specular polish breakup
       vec3 _mGoldBase = _mMuted * vec3( 0.95, 0.89, 0.75 );
       vec3 _mGold = _mGoldBase * mix( vec3( 0.80, 0.74, 0.60 ), vec3( 1.06, 1.03, 0.96 ), _mHammer );
-      diffuseColor.rgb = mix( _mGold, _mGem, _mInlay ) * ( 1.0 - 0.48 * _mBorder );
+      diffuseColor.rgb = mix( _mGold, _mGem, _mInlay ) * ( 1.0 - 0.56 * _mBorder );
       float _mGoldRough = clamp( roughnessFactor * 0.74 + 0.11 * ( 0.5 - _mHammer ), 0.18, 0.88 );
-      float _mGemRough = clamp( roughnessFactor * 0.68 + 0.08 * ( 1.0 - _mStoneMottle ), 0.22, 0.88 );
-      roughnessFactor = clamp( mix( _mGoldRough, _mGemRough, _mInlay ) + 0.24 * _mBorder, 0.18, 0.96 );`,
+      float _mGemRough = clamp( roughnessFactor * 0.44 + 0.06 * ( 1.0 - _mStoneMottle ), 0.14, 0.52 );
+      roughnessFactor = clamp( mix( _mGoldRough, _mGemRough, _mInlay ) + 0.26 * _mBorder, 0.14, 0.96 );`,
       );
   };
   mat.customProgramCacheKey = () => 'burial.mask.inlayPolish.v3';
