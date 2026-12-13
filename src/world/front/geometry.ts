@@ -502,9 +502,9 @@ function buildGroundAndDrifts(
   const bfPos = bentFloor.attributes.position as THREE.BufferAttribute;
   const bfUv = bentFloor.attributes.uv as THREE.BufferAttribute;
   const bfCols = new Float32Array(bfPos.count * 3);
-  // Keep visual bent canyon floor tucked cleanly behind Camp's mouth cliffs (matching bentZEnd = 3.15)
-  // so no protruding slab step shows at z = 28.553 while Camp's continuous sand apron carries the mouth floor.
-  const bfMaxZLocal = 3.15;
+  // Flush-trim visual bent canyon floor to Camp's 35-deg sand-ground edge at s = 4.40 ([4.589, 28.553])
+  // so no void gap opens in the mouth throat while zero slab protrudes onto Camp's sand apron.
+  const bfMaxZLocal = 4.40;
   for (let i = 0; i < bfPos.count; i++) {
     const x = bfPos.getX(i);
     let z = bfPos.getZ(i);
