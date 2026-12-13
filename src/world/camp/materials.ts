@@ -695,10 +695,10 @@ varying vec3 vStrawRim;`,
 
   const ironTool = new THREE.MeshStandardMaterial({
     name: 'camp_iron_tool',
-    color: 0x84898e,
-    roughness: 0.25,
-    metalness: 0.74,
-    envMapIntensity: 1.45,
+    color: 0x767a7e,
+    roughness: 0.30,
+    metalness: 0.68,
+    envMapIntensity: 1.22,
     vertexColors: true,
   });
 
