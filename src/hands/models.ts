@@ -1438,29 +1438,147 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
 
     socketAnchor.position.set(0, 0.01, 0.038);
   } else {
-    // Standing iron holder beside the sarcophagus (area 8)
-    const baseDisc = new THREE.CylinderGeometry(0.14, 0.165, 0.028, 12);
-    transformGeometry(baseDisc, [0, -0.92, 0]);
-    ironParts.push(baseDisc);
+    // Hand-forged standing iron torch stand beside the sarcophagus (area 8):
+    // tripod scrolled base (bottom y = -0.934), faceted shaft with forged collars,
+    // dished pitch drip saucer with 3 scroll brackets, and riveted cresset basket.
+    const plinth = new THREE.CylinderGeometry(0.068, 0.092, 0.046, 8);
+    transformGeometry(plinth, [0, -0.905, 0]);
+    ironParts.push(plinth);
 
-    const pole = new THREE.CylinderGeometry(0.015, 0.018, 0.94, 10);
+    const plinthCap = new THREE.CylinderGeometry(0.042, 0.064, 0.036, 8);
+    transformGeometry(plinthCap, [0, -0.866, 0]);
+    ironParts.push(plinthCap);
+
+    const plinthRing = new THREE.TorusGeometry(0.068, 0.006, 6, 16);
+    transformGeometry(plinthRing, [0, -0.882, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(plinthRing);
+
+    // 3 arched forged tripod legs with scroll volutes and hammered foot pads
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+
+      // Sweeping forged leg bar from shaft collar (r=0.024, y=-0.806) down to outer foot (r=0.180, y=-0.924)
+      const legBar = new THREE.BoxGeometry(0.024, 0.195, 0.020);
+      const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a);
+      const qTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.92);
+      const qLeg = qYaw.clone().multiply(qTilt);
+      legBar.applyQuaternion(qLeg);
+      legBar.translate(ca * 0.102, -0.865, sa * 0.102);
+      ironParts.push(legBar);
+
+      // Worn-steel top ridge along each tripod leg to catch warm firelight
+      const legRidge = new THREE.BoxGeometry(0.012, 0.180, 0.009);
+      legRidge.applyQuaternion(qLeg);
+      legRidge.translate(ca * 0.106, -0.855, sa * 0.106);
+      rivetParts.push(legRidge);
+
+      // Hammered foot pad resting on floor plane (y = -0.934..-0.916)
+      const footPad = new THREE.CylinderGeometry(0.028, 0.036, 0.018, 8);
+      transformGeometry(footPad, [ca * 0.178, -0.925, sa * 0.178]);
+      ironParts.push(footPad);
+
+      const footRivet = new THREE.SphereGeometry(0.009, 7, 5);
+      transformGeometry(footRivet, [ca * 0.178, -0.914, sa * 0.178], [0, 0, 0], [1, 0.65, 1]);
+      rivetParts.push(footRivet);
+
+      // Tucked scroll volute between shaft and tripod leg
+      const footScroll = new THREE.TorusGeometry(0.028, 0.007, 6, 14, Math.PI * 1.4);
+      transformGeometry(footScroll, [ca * 0.088, -0.892, sa * 0.088], [0, -a, 0.35]);
+      ironParts.push(footScroll);
+    }
+
+    // Faceted octagonal forged iron shaft (catches directional firelight along its bevels)
+    const pole = new THREE.CylinderGeometry(0.018, 0.024, 0.84, 8);
     transformGeometry(pole, [0, -0.45, 0]);
     ironParts.push(pole);
 
-    const topRing = new THREE.TorusGeometry(0.036, 0.008, 7, 18);
-    transformGeometry(topRing, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
+    // 3 forged decorative collar bands & knops along the shaft with worn-steel bevel rings
+    const collarYs = [-0.74, -0.44, -0.17];
+    for (const cy of collarYs) {
+      const knop = new THREE.CylinderGeometry(0.031, 0.031, 0.028, 8);
+      transformGeometry(knop, [0, cy, 0]);
+      ironParts.push(knop);
+
+      for (const dy of [-0.016, 0.016]) {
+        const ring = new THREE.TorusGeometry(0.029, 0.0055, 6, 14);
+        transformGeometry(ring, [0, cy + dy, 0], [Math.PI / 2, 0, 0]);
+        rivetParts.push(ring);
+      }
+
+      // 4 dome rivets around each forged collar
+      for (let r = 0; r < 4; r++) {
+        const ra = (r / 4) * Math.PI * 2 + Math.PI / 4;
+        const stud = new THREE.SphereGeometry(0.0065, 6, 5);
+        transformGeometry(stud, [Math.cos(ra) * 0.032, cy, Math.sin(ra) * 0.032]);
+        rivetParts.push(stud);
+      }
+    }
+
+    // Wide dished pitch/ash drip saucer beneath the torch cup
+    const saucer = new THREE.CylinderGeometry(0.092, 0.042, 0.026, 12);
+    transformGeometry(saucer, [0, -0.096, 0]);
+    ironParts.push(saucer);
+
+    const saucerRim = new THREE.TorusGeometry(0.092, 0.007, 7, 18);
+    transformGeometry(saucerRim, [0, -0.083, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(saucerRim);
+
+    // 3 curved forged S-scroll brackets bracing the drip saucer to the upper shaft
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const scroll = new THREE.TorusGeometry(0.034, 0.0075, 6, 14, Math.PI * 1.35);
+      transformGeometry(scroll, [ca * 0.050, -0.132, sa * 0.050], [0, -a, -0.45]);
+      ironParts.push(scroll);
+
+      const bracketStud = new THREE.SphereGeometry(0.007, 6, 5);
+      transformGeometry(bracketStud, [ca * 0.072, -0.104, sa * 0.072]);
+      rivetParts.push(bracketStud);
+    }
+
+    // Riveted forged-iron torch cresset basket centered around socketAnchor (y = 0.01)
+    const cup = new THREE.CylinderGeometry(0.048, 0.028, 0.104, 12, 1, true);
+    transformGeometry(cup, [0, -0.024, 0]);
+    ironParts.push(cup);
+
+    const topRing = new THREE.TorusGeometry(0.050, 0.0095, 8, 18);
+    transformGeometry(topRing, [0, 0.026, 0], [Math.PI / 2, 0, 0]);
     ironParts.push(topRing);
 
-    const cup = new THREE.CylinderGeometry(0.036, 0.022, 0.085, 14, 1, true);
-    transformGeometry(cup, [0, -0.022, 0]);
-    ironParts.push(cup);
+    const topRimHighlight = new THREE.TorusGeometry(0.052, 0.0052, 6, 18);
+    transformGeometry(topRimHighlight, [0, 0.030, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(topRimHighlight);
+
+    const midBand = new THREE.TorusGeometry(0.040, 0.0055, 6, 16);
+    transformGeometry(midBand, [0, -0.024, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(midBand);
+
+    // 4 vertical forged basket straps + rim dome rivets
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const strap = new THREE.BoxGeometry(0.010, 0.106, 0.008);
+      transformGeometry(strap, [ca * 0.042, -0.022, sa * 0.042], [0, -a + Math.PI / 2, 0]);
+      ironParts.push(strap);
+
+      const rimRivet = new THREE.SphereGeometry(0.007, 6, 5);
+      transformGeometry(rimRivet, [ca * 0.054, 0.026, sa * 0.054]);
+      rivetParts.push(rimRivet);
+    }
 
     socketAnchor.position.set(0, 0.01, 0);
   }
 
   const ironGeo = mergeGeometries(ironParts);
   perturbVerticesSeeded(ironGeo, seed, hashString(`holder.${variant}`), 0.0007);
-  const ironMesh = new THREE.Mesh(ironGeo, variant === 'wall' ? materials.agedIron : materials.forgedIron);
+  const ironMesh = new THREE.Mesh(
+    ironGeo,
+    variant === 'wall' || variant === 'standing' ? materials.agedIron : materials.forgedIron,
+  );
   ironMesh.name = `torch_holder_${variant}_iron`;
   root.add(ironMesh);
 
