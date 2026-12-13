@@ -3411,9 +3411,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float cLum = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
                 float cJoint = 1.0 - smoothstep( 0.006, 0.036, cLum );
                 float cDust = 0.88 + 0.12 * sin( vRampCeilXZ.x * 3.7 + vRampCeilXZ.y * 2.1 );
-                diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.068, 0.049, 0.033 ) * cDust, cJoint * 0.48 );
+                float cGrain = 0.94 + 0.12 * fract( sin( dot( floor( vRampCeilXZ * 34.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+                diffuseColor.rgb = mix( diffuseColor.rgb * cGrain, vec3( 0.076, 0.056, 0.038 ) * cDust, cJoint * 0.50 );
                 float cEdge = smoothstep( 1.50, 2.22, abs( vRampCeilXZ.x ) );
-                diffuseColor.rgb *= mix( 1.0, 0.84, cEdge );
+                float cSlotNear = smoothstep( 0.15, 2.15, vRampCeilXZ.x ) * exp( -pow( ( vRampCeilXZ.y + 6.8 ) * 0.24, 2.0 ) );
+                diffuseColor.rgb *= mix( 1.0, 0.84, cEdge * ( 1.0 - cSlotNear * 0.85 ) );
               }`,
             )
             .replace(
@@ -3432,19 +3434,22 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -cL1 * cL1 ) * min( 1.25, uRampA.y * 0.78 ) +
                   exp( -cR1 * cR1 ) * min( 1.25, uRampA.z * 0.82 ) +
                   exp( -cL2 * cL2 ) * min( 1.25, uRampB.x * 0.88 );
-                // Warm ochre floor-sunlight bounce on the ceiling coffers above the sunlit trigger-stone patch (S03)
+                // Warm ochre floor-sunlight bounce on the ceiling coffers above the sunlit trigger-stone patch +
+                // focused cream-gold skylight-slot grazing wash along the upper-right ceiling slabs (S03)
                 float cSun = exp( -pow( ( vRampCeilXZ.y + 8.6 ) * 0.19, 2.0 ) ) * ( 0.55 + 0.45 * smoothstep( -1.6, 1.8, vRampCeilXZ.x ) );
+                float cSlotWash = smoothstep( -0.10, 2.10, vRampCeilXZ.x ) * exp( -pow( ( vRampCeilXZ.y + 6.4 ) * 0.26, 2.0 ) );
                 // Soft warm desert-sand & sky bounce across the entrance ceiling coffers right inside the outer tomb exit (z = 0..-6.0)
                 float cExitProx = 1.0 - smoothstep( 0.0, 6.2, -vRampCeilXZ.y );
                 float cExitCenter = 0.62 + 0.38 * ( 1.0 - smoothstep( 0.85, 2.25, abs( vRampCeilXZ.x ) ) );
                 float cExitBounce = cExitProx * cExitProx * cExitCenter * min( 1.25, uRampA.x );
                 lightMapIrradiance += ( vec3( 1.45, 0.68, 0.19 ) * ( ( 0.30 + 0.70 * cSide ) * cTorchBounce )
                                       + vec3( 0.32, 0.19, 0.085 ) * ( cSun * uRampA.x * 0.56 )
+                                      + vec3( 0.92, 0.72, 0.44 ) * ( cSlotWash * min( 1.25, uRampA.x ) * 0.68 )
                                       + vec3( 0.72, 0.50, 0.25 ) * cExitBounce ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v7';
+        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v8';
       }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
