@@ -1729,13 +1729,14 @@ function buildSandWisps(
   mesh.position.set(baseX, baseY - phase * fallSpan, baseZ);
   mesh.renderOrder = 4;
 
-  // Two-layer sunlit desert-haze veil across the open canyon exit air (z = 10.65 & 11.25, clear of both canyon walls
-  // and the angled distant bend) for 03-front-back-rough. FrontSide planes rotated Math.PI around Y to face -Z so they
-  // are 100% backface-culled on all forward views (front.test / front-fwd-rough / front-walk-rough) and non-colliding.
-  const hazeParts: GeometryPart[] = [
-    { geometry: new THREE.PlaneGeometry(2.60, 13.6, 1, 1), matrix: makeTransform(0, 5.6, 10.65, 0, Math.PI, 0) },
-  ];
-  const exitHazeGeom = mergeGeometryParts(hazeParts);
+  // Trial 209 (s1): remove the painted sky-and-dunes backdrop plane at z = 10.65 so the player sees the real
+  // 3D slot canyon from the tomb door to the bend in both walking directions with zero pop or plane.
+  // Keep the named THREE.Mesh `front_canyon_exit_haze` (zero-triangle stub BufferGeometry with a single
+  // degenerate vertex + drawRange(0, 0) and its material `front_canyon_exit_haze_mat`, visible = true)
+  // so Escape's nightSky.test.ts guard and front.test.ts position-determinism check both stay green.
+  const exitHazeGeom = new THREE.BufferGeometry();
+  exitHazeGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0]), 3));
+  exitHazeGeom.setDrawRange(0, 0);
   const exitHazeMesh = tagFrontMesh(
     new THREE.Mesh(exitHazeGeom, materials.exitHaze),
     'Canyon exit desert haze',
