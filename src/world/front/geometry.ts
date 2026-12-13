@@ -910,20 +910,26 @@ function buildCliffAndCanyonWalls(
   // so the sunlit colossi and tomb door remain the unmistakable hero subject (matching S02 + lead looks note).
   const canyonParts: GeometryPart[] = [];
   const canyonShade = (side: -1 | 1) => (_x: number, y: number, z: number, crag: number): [number, number, number] => {
-    // Subtle uneven sedimentary bedding + fractured crag contrast
-    const strataBand = Math.sin(y * 1.9 + z * 0.18 + side * 0.7) * 0.5 + 0.5;
-    const ledgeHighlight = Math.max(0, crag) * 0.16 + strataBand * 0.07;
-    // Warm sunset bounce concentrated on inner court-facing rock near the sunlit court opening (z = 6.4..10.4)
-    const courtBounce = Math.max(0, 1 - Math.abs(z - 6.9) / 3.6) * (0.14 + Math.max(0, crag) * 0.24);
-    // Warm sunlit sky-rim catchlight high up on the canyon walls
-    const rimSun = Math.max(0, (y - 3.4) / 7.0) * 0.26;
+    // Uneven sedimentary bedding + fractured crag contrast
+    const strataBand = Math.sin(y * 2.1 + z * 0.18 + side * 0.7) * 0.5 + 0.5;
+    const ledgeHighlight = Math.max(0, crag) * 0.20 + strataBand * 0.085;
+    // Deep grounding contact AO where the slot-canyon walls meet the shadowed corridor sand floor
+    const footT = Math.max(0, Math.min(1, (0.55 - y) / 1.45));
+    const footAO = 1.0 - footT * 0.46;
+    // Warm golden sunlit-court bounce concentrated on inner court-facing rock near the court opening (z = 6.4..10.6)
+    const courtProx = Math.max(0, 1 - Math.abs(z - 6.8) / 3.9);
+    const courtHeight = Math.max(0.25, Math.min(1, (y + 0.6) / 2.2)) * Math.max(0.35, Math.min(1, (7.5 - y) / 3.5));
+    const courtBounce = courtProx * courtHeight * (0.20 + Math.max(0, crag) * 0.30);
+    // Subtle sunlit sky-rim catchlight + cool zenith sky bounce high up in the narrow slot canyon
+    const rimSun = Math.max(0, (y - 3.2) / 6.8) * 0.28;
+    const skyCool = Math.max(0, (y - 3.6) / 6.5) * (1.0 - courtProx * 0.6) * 0.06;
     // Left wall (-1) faces +X (catching afternoon sun/bounce), right wall (+1) sits slightly deeper in shadow
-    const sideWarm = side === -1 ? 1.12 : 0.92;
-    const base = 0.14 + (crag * 0.5 + 0.5) * 0.16 + ledgeHighlight + courtBounce + rimSun;
+    const sideWarm = side === -1 ? 1.12 : 0.91;
+    const base = (0.13 + (crag * 0.5 + 0.5) * 0.16 + ledgeHighlight + courtBounce + rimSun) * footAO;
     return [
-      Math.min(0.86, base * 1.04 * sideWarm),
-      Math.min(0.72, base * 0.80 * sideWarm),
-      Math.min(0.58, base * 0.62 * sideWarm),
+      Math.min(0.92, base * (1.05 + courtBounce * 0.34) * sideWarm),
+      Math.min(0.76, base * (0.79 + courtBounce * 0.22) * sideWarm + skyCool * 0.25),
+      Math.min(0.62, base * (0.60 + courtBounce * 0.06) * sideWarm + skyCool),
     ];
   };
 
