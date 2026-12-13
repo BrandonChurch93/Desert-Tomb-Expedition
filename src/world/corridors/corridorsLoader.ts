@@ -163,6 +163,31 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
         if (changed) pos.needsUpdate = true;
       }
     }
+    // Portal id 4 (bridge_to_keyroom, z in [-65.68, -65.00], inner passage reveals |x| ~ 0.555):
+    // 1. Snap vertical reveal vertices (|x| in [0.545, 0.565], y in [-3.51, -1.29], z in [-65.685, -64.995], |ny| <= 0.5)
+    //    to a single flush plane (|x| = 0.555) so stacked ashlar courses do not step out or leave 1-px dotted seams.
+    // 2. Tuck internal horizontal course-cap vertices (|ny| > 0.5, y in (-3.49, -1.31)) 5 mm behind the flush face
+    //    (|x| = 0.560) so forward doorway views from Blade Bridge do not bleed dark horizontal course-cap seams.
+    // Strictly gated to portal id 4 inner reveal bounds; all other portals and Key Room's z = -66.0 frame are untouched.
+    if (m.name === 'corridors_portals_minor') {
+      const pos = m.geometry.getAttribute('position');
+      const norm = m.geometry.getAttribute('normal');
+      if (pos) {
+        let changed = false;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          const ax = Math.abs(vx);
+          if (ax >= 0.545 && ax <= 0.565 && vy >= -3.51 && vy <= -1.29 && vz >= -65.685 && vz <= -64.995) {
+            const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < -1.31 : false;
+            pos.setX(i, Math.sign(vx) * (isInteriorCap ? 0.56 : 0.555));
+            changed = true;
+          }
+        }
+        if (changed) pos.needsUpdate = true;
+      }
+    }
     m.position.set(0, 0, 0);
     m.quaternion.identity();
     m.scale.set(1, 1, 1);
