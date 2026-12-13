@@ -226,7 +226,13 @@ function createSculptedSandPlane(
   segX: number,
   segZ: number,
   seedOffset: number,
-  edgeMode: 'default' | 'burialWallBlend' | 'pillarsEastSkirt' | 'bridgeSouthLip' | 'bridgeNorthLip' = 'default',
+  edgeMode:
+    | 'default'
+    | 'burialWallBlend'
+    | 'pillarsEastSkirt'
+    | 'bridgeSouthLip'
+    | 'bridgeNorthLip'
+    | 'doorwayThreshold' = 'default',
 ): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
   geo.rotateX(-Math.PI / 2);
@@ -309,6 +315,23 @@ function createSculptedSandPlane(
       colors[i * 3] = 1 - shaftAo * 0.62;
       colors[i * 3 + 1] = 1 - shaftAo * 0.66;
       colors[i * 3 + 2] = 1 - shaftAo * 0.72;
+    } else if (edgeMode === 'doorwayThreshold') {
+      // Continuous sand threshold bridging stone doorway jambs without lip seams or Z-fighting.
+      const ax = Math.abs(nx);
+      const az = Math.abs(nz);
+      const jambBank = Math.pow(ax, 2.0) * 0.08;
+      const dune =
+        0.03 * Math.sin(z * 1.4 + seedOffset) +
+        0.025 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3);
+      const endTuck = Math.max(0, (az - 0.72) / 0.28);
+      const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
+      pos.setY(i, 0.015 + jambBank + dune - tuckSmooth * 0.035);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      const jambProx = Math.max(0, Math.min(1, (ax - 0.62) / 0.38));
+      const ao = jambProx * jambProx * (3 - 2 * jambProx);
+      colors[i * 3] = 1 - ao * 0.34;
+      colors[i * 3 + 1] = 1 - ao * 0.38;
+      colors[i * 3 + 2] = 1 - ao * 0.42;
     } else {
       // Sand banks slightly higher along side walls and rolls in dunes along Z
       const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
@@ -360,7 +383,9 @@ function buildInteriorSandFlood(
             ? 'bridgeSouthLip'
             : zSpec.id === 'sand_flood_area5_bridge_south'
               ? 'bridgeNorthLip'
-              : 'default',
+              : zSpec.id.startsWith('sand_flood_door_')
+                ? 'doorwayThreshold'
+                : 'default',
     );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
     parts.push({

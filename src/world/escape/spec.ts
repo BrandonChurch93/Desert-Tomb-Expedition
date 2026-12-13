@@ -160,6 +160,17 @@ export const ESCAPE_INTERIOR_SAND_ZONES: readonly EscapeSandZoneSpec[] = [
     segmentsX: 16,
     segmentsZ: 24,
   },
+  {
+    id: 'sand_flood_door_pillars_bridge',
+    areaId: '5',
+    minX: -1.44,
+    maxX: 1.44,
+    minZ: -54.15,
+    maxZ: -52.85,
+    baseY: -3.5,
+    segmentsX: 6,
+    segmentsZ: 6,
+  },
 ];
 
 /** Sloped Area 3 ramp sand cascade (z in [-28, 0], rises from -3.5 to 0.0, tilt -7.125 deg). */
