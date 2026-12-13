@@ -1145,19 +1145,19 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       ),
     );
     const wearDim =
-      edgeAge * 0.30 +
-      cornerWear * 0.24 +
-      rimBurn * 0.34 +
-      foldCrease * 0.40 +
-      foxing * 0.28 +
-      waterStain * 0.26;
+      edgeAge * 0.22 +
+      cornerWear * 0.18 +
+      rimBurn * 0.24 +
+      foldCrease * 0.30 +
+      foxing * 0.20 +
+      waterStain * 0.18;
     const paperShade =
-      (0.92 + (paper - 0.5) * 0.18 + (fineGrain - 0.5) * 0.10) * (1 - Math.min(0.50, wearDim));
+      (0.96 + (paper - 0.5) * 0.14 + (fineGrain - 0.5) * 0.08) * (1 - Math.min(0.34, wearDim));
 
-    // Warm aged-vellum parchment tone with crisp dark-sepia expedition ink
-    out[0] = Math.min(236, 232 * paperShade * (1 - ink * 0.84) + edgeAge * 3);
-    out[1] = Math.min(216, 209 * paperShade * (1 - ink * 0.90));
-    out[2] = Math.min(180, 168 * paperShade * (1 - ink * 0.94) - edgeAge * 7);
+    // Sun-bleached cream-ivory linen parchment contrasting cleanly against the weathered oak desk, with crisp dark-sepia expedition ink
+    out[0] = Math.min(252, 248 * paperShade * (1 - ink * 0.86) + edgeAge * 2);
+    out[1] = Math.min(244, 239 * paperShade * (1 - ink * 0.91));
+    out[2] = Math.min(226, 219 * paperShade * (1 - ink * 0.95) - edgeAge * 5);
 
     return {
       roughness: Math.min(0.99, 0.90 + edgeAge * 0.08 + foldCrease * 0.06 + (1 - fineGrain) * 0.05),
