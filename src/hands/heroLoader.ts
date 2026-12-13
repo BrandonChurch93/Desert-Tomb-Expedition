@@ -715,21 +715,26 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
       }
 
       // 2) Oil-soaked burlap/pitch inner core: fibrous weave rib contrast, glowing amber-char in mid-basket,
-      //    deeper soot near top lip, & incandescent orange-red pitch ember-bed fissures on the flame-base crown (DS T1, Trial 108)
+      //    deeper soot near top lip, & incandescent orange-red pitch ember-bed fissures (DS T1, Trial 108 + 120)
       if (burlapMask > 0.001) {
         const topChar = smoothstep01((y - 0.246) / 0.038);
         const midAmber =
           smoothstep01((y - 0.186) / 0.022) *
           smoothstep01((0.262 - y) / 0.026);
-        const weaveRib = 0.88 + 0.12 * Math.sin(y * 310.0 + theta * 3.0) * Math.cos(theta * 17.0 - y * 120.0);
-        const emberFissure = Math.pow(0.5 + 0.5 * Math.cos(theta * 11.0 + y * 220.0) * Math.sin(y * 170.0 - theta * 5.0), 2.0);
+        const weaveRib = 0.82 + 0.22 * Math.sin(y * 310.0 + theta * 3.0) * Math.cos(theta * 17.0 - y * 120.0);
+        const emberFissure = Math.pow(0.5 + 0.5 * Math.cos(theta * 11.0 + y * 220.0) * Math.sin(y * 170.0 - theta * 5.0), 2.2);
         const crownEmber =
           smoothstep01((y - 0.222) / 0.028) *
           smoothstep01((0.288 - y) / 0.014) *
           (0.45 + 0.55 * emberFissure);
-        const br = (1.0 + 0.15 * midAmber) * weaveRib * (1.0 - 0.34 * topChar) + 2.45 * crownEmber;
-        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar) + 0.78 * crownEmber;
-        const bb = (1.0 - 0.14 * midAmber) * weaveRib * (1.0 - 0.44 * topChar) + 0.08 * crownEmber;
+        // Trial 120: smoldering deep-amber pitch cracks peeking through mid-basket charred burlap weave
+        const midEmberCrack =
+          midAmber *
+          Math.pow(emberFissure, 1.8) *
+          smoothstep01((0.0415 - r) / 0.0032);
+        const br = (1.0 + 0.16 * midAmber) * weaveRib * (1.0 - 0.34 * topChar) + 2.55 * crownEmber + 0.95 * midEmberCrack;
+        const bg = (1.0 + 0.04 * midAmber) * weaveRib * (1.0 - 0.40 * topChar) + 0.82 * crownEmber + 0.24 * midEmberCrack;
+        const bb = (1.0 - 0.16 * midAmber) * weaveRib * (1.0 - 0.44 * topChar) + 0.08 * crownEmber + 0.02 * midEmberCrack;
         const w = headMask * burlapMask;
         cr = cr * (1 - w) + br * w;
         cg = cg * (1 - w) + bg * w;
