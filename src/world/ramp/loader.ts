@@ -2232,11 +2232,11 @@ function createRampDepthHaze(): {
       flipU: boolean;
     }> = [
       // Broad soft warm-umber heat-stain scorch halo spreading upward from the sconce
-      { w: 1.36, h: 1.66, xAbs: 2.241, dy: 0.62, dz: zNudge, alpha: 0.74, tint: 0x261408, flipU: flipOuter },
-      // Uneven rising charcoal soot streak fading softly toward the ceiling
-      { w: 0.84, h: 1.56, xAbs: 2.237, dy: 0.58, dz: -zNudge * 0.6, alpha: 0.94, tint: 0x0b0806, flipU: flipInner },
-      // Dense lower carbon-soot tongue right above the torch flame cup
-      { w: 0.54, h: 0.94, xAbs: 2.233, dy: 0.32, dz: zNudge * 0.4, alpha: 0.86, tint: 0x080605, flipU: flipOuter },
+      { w: 1.42, h: 1.72, xAbs: 2.241, dy: 0.64, dz: zNudge, alpha: 0.58, tint: 0x3a1e0c, flipU: flipOuter },
+      // Soft feathered rising charcoal soot streak fading naturally toward the ceiling
+      { w: 0.88, h: 1.58, xAbs: 2.237, dy: 0.60, dz: -zNudge * 0.6, alpha: 0.70, tint: 0x16100b, flipU: flipInner },
+      // Warm-charred lower carbon-soot tongue right above the torch flame cup
+      { w: 0.56, h: 0.96, xAbs: 2.233, dy: 0.34, dz: zNudge * 0.4, alpha: 0.64, tint: 0x120c08, flipU: flipOuter },
     ];
 
     for (const sl of sootLayers) {
