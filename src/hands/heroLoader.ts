@@ -819,43 +819,55 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         cb = cb * (1 - w) + ib * w;
       }
 
-      // 2) Oil-soaked burlap/pitch inner core: fibrous weave rib contrast, glowing amber-char in mid-basket,
-      //    deeper pitch-soot at lower rim & top lip, & incandescent orange-gold ember-bed veins (DS T1, Trial 108 + 120 + 135)
+      // 2) Oil-soaked burlap/pitch inner core: DS T1 warm sandy-khaki raw-jute woven burlap pillows bulging
+      //    behind the iron cage bars, with darkened hoop-cinch creases, coarse jute weave contrast,
+      //    and incandescent orange-gold ember-bed glow near the upper crown (Trial 108 + 120 + 135 + 150)
       if (burlapMask > 0.001) {
-        const topChar = smoothstep01((y - 0.246) / 0.038);
-        const lowerPitchChar = smoothstep01((0.206 - y) / 0.026) * smoothstep01((y - 0.170) / 0.010);
-        const midAmber =
-          smoothstep01((y - 0.186) / 0.022) *
-          smoothstep01((0.262 - y) / 0.026);
-        const weaveRib = 0.74 + 0.28 * Math.sin(y * 310.0 + theta * 3.0) * Math.cos(theta * 17.0 - y * 120.0);
+        const topChar = smoothstep01((y - 0.254) / 0.032);
+        const lowerPitchChar = smoothstep01((0.194 - y) / 0.020) * smoothstep01((y - 0.170) / 0.008);
+        const midBurlapBand =
+          smoothstep01((y - 0.180) / 0.018) *
+          smoothstep01((0.268 - y) / 0.022);
+        // Coarse raw-jute cross-weave warp/weft texture & subtle bulging burlap pillows between the iron hoops
+        const weaveWarp = 0.5 + 0.5 * Math.sin(y * 340.0 + theta * 2.0);
+        const weaveWeft = 0.5 + 0.5 * Math.cos(theta * 24.0 - y * 90.0);
+        const weaveRib = 0.72 + 0.34 * weaveWarp * (0.55 + 0.45 * weaveWeft);
+        // Cinch darkening near the horizontal hoop bands (y ~ 0.192, 0.228, 0.266) so burlap pillows bulge warmly between them
+        const hoopCinch =
+          Math.exp(-Math.pow((y - 0.192) / 0.0065, 2)) +
+          Math.exp(-Math.pow((y - 0.228) / 0.0070, 2)) +
+          Math.exp(-Math.pow((y - 0.266) / 0.0070, 2));
+        const pillowLift = midBurlapBand * Math.max(0, 1.0 - 0.65 * Math.min(1, hoopCinch));
         const emberFissure = Math.pow(0.5 + 0.5 * Math.cos(theta * 11.0 + y * 220.0) * Math.sin(y * 170.0 - theta * 5.0), 2.2);
         const crownEmber =
-          smoothstep01((y - 0.222) / 0.028) *
+          smoothstep01((y - 0.232) / 0.026) *
           smoothstep01((0.288 - y) / 0.014) *
           (0.45 + 0.55 * emberFissure);
-        // Trial 120 + 123 + 135: glowing-charcoal ember pockets & hot gold-orange core veins peeking deeper inside
-        // the iron cage bars between the lower and middle bands (y in [0.184, 0.252])
         const coalCell = Math.pow(
           0.5 + 0.5 * Math.sin(theta * 9.0 - y * 185.0) * Math.cos(y * 145.0 + theta * 6.0),
           2.6,
         );
         const deepBasketBand =
-          smoothstep01((y - 0.184) / 0.018) *
-          smoothstep01((0.256 - y) / 0.022);
+          smoothstep01((y - 0.205) / 0.022) *
+          smoothstep01((0.264 - y) / 0.020);
         const midEmberCrack =
           deepBasketBand *
-          (0.66 * Math.pow(emberFissure, 1.5) + 0.62 * coalCell) *
-          smoothstep01((0.0420 - r) / 0.0036);
+          (0.52 * Math.pow(emberFissure, 1.6) + 0.48 * coalCell) *
+          smoothstep01((0.0418 - r) / 0.0036);
         const emberCore =
           deepBasketBand *
-          Math.pow(coalCell * emberFissure, 1.35) *
+          Math.pow(coalCell * emberFissure, 1.45) *
           smoothstep01((0.0415 - r) / 0.0034);
-        const charFactorR = (1.0 - 0.34 * topChar) * (1.0 - 0.36 * lowerPitchChar);
-        const charFactorG = (1.0 - 0.40 * topChar) * (1.0 - 0.42 * lowerPitchChar);
-        const charFactorB = (1.0 - 0.44 * topChar) * (1.0 - 0.46 * lowerPitchChar);
-        const br = (1.0 + 0.16 * midAmber) * weaveRib * charFactorR + 2.68 * crownEmber + 2.85 * midEmberCrack + 2.40 * emberCore;
-        const bg = (1.0 + 0.04 * midAmber) * weaveRib * charFactorG + 0.88 * crownEmber + 0.74 * midEmberCrack + 1.25 * emberCore;
-        const bb = (1.0 - 0.16 * midAmber) * weaveRib * charFactorB + 0.09 * crownEmber + 0.05 * midEmberCrack + 0.18 * emberCore;
+        const charFactorR = (1.0 - 0.26 * topChar) * (1.0 - 0.28 * lowerPitchChar) * (1.0 - 0.24 * Math.min(1, hoopCinch));
+        const charFactorG = (1.0 - 0.32 * topChar) * (1.0 - 0.32 * lowerPitchChar) * (1.0 - 0.26 * Math.min(1, hoopCinch));
+        const charFactorB = (1.0 - 0.36 * topChar) * (1.0 - 0.36 * lowerPitchChar) * (1.0 - 0.28 * Math.min(1, hoopCinch));
+        // Warm sandy-khaki raw-jute burlap albedo lift matching DS T1's light woven sackcloth inside the iron cage
+        const juteR = 1.45 + 1.55 * pillowLift;
+        const juteG = 1.38 + 1.42 * pillowLift;
+        const juteB = 1.18 + 1.12 * pillowLift;
+        const br = juteR * weaveRib * charFactorR + 2.55 * crownEmber + 2.10 * midEmberCrack + 2.00 * emberCore;
+        const bg = juteG * weaveRib * charFactorG + 0.84 * crownEmber + 0.62 * midEmberCrack + 1.05 * emberCore;
+        const bb = juteB * weaveRib * charFactorB + 0.09 * crownEmber + 0.05 * midEmberCrack + 0.16 * emberCore;
         const w = headMask * burlapMask;
         cr = cr * (1 - w) + br * w;
         cg = cg * (1 - w) + bg * w;
