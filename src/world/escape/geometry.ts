@@ -128,15 +128,18 @@ export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.Buffer
     part.geometry.dispose();
   }
 
+  const hasColors = normalized.some((g) => Boolean(g.attributes.color));
   const positions = new Float32Array(totalVerts * 3);
   const normals = new Float32Array(totalVerts * 3);
   const uvs = new Float32Array(totalVerts * 2);
+  const colors = hasColors ? new Float32Array(totalVerts * 3) : null;
 
   let offset = 0;
   for (const g of normalized) {
     const pos = g.attributes.position;
     const norm = g.attributes.normal;
     const uv = g.attributes.uv;
+    const col = g.attributes.color;
     for (let i = 0; i < pos.count; i++) {
       const p3 = (offset + i) * 3;
       positions[p3] = pos.getX(i);
@@ -150,6 +153,12 @@ export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.Buffer
       const p2 = (offset + i) * 2;
       uvs[p2] = uv ? uv.getX(i) : 0;
       uvs[p2 + 1] = uv ? uv.getY(i) : 0;
+
+      if (colors) {
+        colors[p3] = col ? col.getX(i) : 1;
+        colors[p3 + 1] = col ? col.getY(i) : 1;
+        colors[p3 + 2] = col ? col.getZ(i) : 1;
+      }
     }
     offset += pos.count;
     g.dispose();
@@ -159,6 +168,9 @@ export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.Buffer
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  if (colors) {
+    merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;
@@ -214,26 +226,66 @@ function createSculptedSandPlane(
   segX: number,
   segZ: number,
   seedOffset: number,
+  burialWallBlend = false,
 ): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const colors = new Float32Array(pos.count * 3);
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
     const nx = width > 0 ? x / (width * 0.5) : 0; // [-1, 1]
-    // Sand banks slightly higher along side walls and rolls in dunes along Z
-    const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
-    const dune =
-      0.07 * Math.sin(z * 0.55 + seedOffset) +
-      0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
-      0.025 * Math.sin(z * 1.85 + x * 0.7);
-    pos.setY(i, edgeBank + dune);
-    uv.setXY(i, x * 0.35, z * 0.35);
+    const nz = length > 0 ? z / (length * 0.5) : 0; // [-1, 1]
+    if (burialWallBlend) {
+      // Undulating wind-blown sand drifts banking naturally up against Burial's gold walls
+      // plus feathered warm-umber crevice contact shading along the wall perimeter.
+      const ax = Math.abs(nx);
+      const backWall = Math.max(0, -nz);
+      const sideWave =
+        0.22 +
+        0.16 * Math.sin(z * 1.15 + 0.4) +
+        0.10 * Math.cos(z * 2.35 - 0.7) +
+        0.06 * Math.sin(z * 4.1 + x * 0.5);
+      const backWave =
+        0.20 +
+        0.14 * Math.cos(x * 1.35 + 0.6) +
+        0.08 * Math.sin(x * 2.9 - 0.3);
+      const edgeBank =
+        Math.pow(ax, 1.9) * Math.max(0.06, sideWave) +
+        Math.pow(backWall, 2.1) * Math.max(0.05, backWave);
+      const dune =
+        0.09 * Math.sin(z * 0.85 + seedOffset) +
+        0.06 * Math.cos(x * 1.25 - z * 0.55 + seedOffset * 1.7) +
+        0.035 * Math.sin(z * 2.15 + x * 0.9);
+      pos.setY(i, edgeBank + dune);
+      uv.setXY(i, x * 0.35, z * 0.35);
+
+      const sideProx = Math.max(0, Math.min(1, (ax - 0.58) / 0.42));
+      const backProx = Math.max(0, Math.min(1, (backWall - 0.62) / 0.38));
+      const rawProx = Math.max(sideProx, backProx);
+      const ao = rawProx * rawProx * (3 - 2 * rawProx);
+      colors[i * 3] = 1 - ao * 0.56;
+      colors[i * 3 + 1] = 1 - ao * 0.62;
+      colors[i * 3 + 2] = 1 - ao * 0.68;
+    } else {
+      // Sand banks slightly higher along side walls and rolls in dunes along Z
+      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
+      const dune =
+        0.07 * Math.sin(z * 0.55 + seedOffset) +
+        0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
+        0.025 * Math.sin(z * 1.85 + x * 0.7);
+      pos.setY(i, edgeBank + dune);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      colors[i * 3] = 1;
+      colors[i * 3 + 1] = 1;
+      colors[i * 3 + 2] = 1;
+    }
   }
 
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
   return geo;
 }
@@ -255,7 +307,14 @@ function buildInteriorSandFlood(
     const segX = Math.max(4, Math.round(zSpec.segmentsX * floodSegmentScale));
     const segZ = Math.max(4, Math.round(zSpec.segmentsZ * floodSegmentScale));
 
-    const plane = createSculptedSandPlane(width, length, segX, segZ, idx * 1.37);
+    const plane = createSculptedSandPlane(
+      width,
+      length,
+      segX,
+      segZ,
+      idx * 1.37,
+      zSpec.id === 'sand_flood_area8_burial',
+    );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
     parts.push({
       geometry: plane,

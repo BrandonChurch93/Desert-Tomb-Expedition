@@ -29,6 +29,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     bumpMap: atlas.desertSand.bumpMap,
     bumpScale: 0.045,
     color: 0xd9ba8a,
+    vertexColors: true,
     roughness: 0.92,
     metalness: 0.0,
   });
