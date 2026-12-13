@@ -399,10 +399,95 @@ uniform float uBurialChestFireLit;`,
 
   const oilBasin = new THREE.MeshStandardMaterial({
     name: 'burial_oil_basin',
-    color: 0x120e0c,
-    roughness: 0.25,
-    metalness: 0.12,
+    color: 0x0e0a08,
+    roughness: 0.16,
+    metalness: 0.18,
   });
+  // Glistening dark liquid temple-oil pool with meniscus edge darkening, zero-trig capillary ripples, and fire-gated flame reflections (T174)
+  oilBasin.customProgramCacheKey = () => 'burial.oilBasin.liquidPool.v1';
+  oilBasin.onBeforeCompile = (shader) => {
+    if (fireLitUniform) {
+      shader.uniforms.uBurialOilFireLit = fireLitUniform;
+    } else {
+      shader.uniforms.uBurialOilFireLit = { value: 0 };
+    }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOilWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvOilWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vOilWorldPos;
+uniform float uBurialOilFireLit;
+float oilTri(float x) { return abs(fract(x) * 2.0 - 1.0); }
+float oilRipple(vec2 p) {
+  float a = oilTri(p.x * 1.37 + p.y * 0.61) * oilTri(p.y * 1.13 - p.x * 0.43);
+  float b = oilTri(p.x * 2.91 - p.y * 1.73 + 0.37) * oilTri(p.y * 2.47 + p.x * 1.19 + 0.19);
+  return a * 0.62 + b * 0.38;
+}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+  float oilIsFront = step(-109.5, vOilWorldPos.z);
+  float oilWallDist = mix(
+    abs(vOilWorldPos.z + 112.25) / 0.16,
+    abs(abs(vOilWorldPos.x) - 0.812) / 0.16,
+    oilIsFront
+  );
+  float oilEndDist = oilIsFront * smoothstep(0.70, 0.91, abs(vOilWorldPos.z + 106.5));
+  float oilEdge = clamp(max(oilWallDist, oilEndDist), 0.0, 1.0);
+  float oilMeniscus = smoothstep(0.42, 0.98, oilEdge);
+  float oilWave = oilRipple(vOilWorldPos.xz * vec2(7.5, 4.2));
+  // Deepen crude bitumen pool toward the charred curb meniscus
+  diffuseColor.rgb *= mix(0.85 + 0.30 * oilWave, 0.28, oilMeniscus);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+  float oilWaveR = oilRipple(vOilWorldPos.xz * vec2(7.5, 4.2));
+  // Glossy liquid oil crests with slightly duller soot-filmed meniscus at trough walls
+  float oilEdgeR = mix(
+    abs(vOilWorldPos.z + 112.25) / 0.16,
+    abs(abs(vOilWorldPos.x) - 0.812) / 0.16,
+    step(-109.5, vOilWorldPos.z)
+  );
+  roughnessFactor = clamp(mix(0.08, 0.24, 1.0 - oilWaveR) + 0.22 * smoothstep(0.55, 1.0, oilEdgeR), 0.06, 0.55);`,
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `if (uBurialOilFireLit > 0.001) {
+    float oFront = step(-109.5, vOilWorldPos.z);
+    float oEdge = clamp(mix(
+      abs(vOilWorldPos.z + 112.25) / 0.16,
+      abs(abs(vOilWorldPos.x) - 0.812) / 0.16,
+      oFront
+    ), 0.0, 1.0);
+    float oEnd = oFront * smoothstep(0.68, 0.91, abs(vOilWorldPos.z + 106.5));
+    float oCore = (1.0 - smoothstep(0.18, 0.96, max(oEdge, oEnd)));
+    float oRip1 = oilRipple(vOilWorldPos.xz * vec2(8.5, 5.1));
+    float oRip2 = oilRipple(vOilWorldPos.xz * vec2(15.2, 9.7) + vec2(0.41, 0.27));
+    float oCrest = smoothstep(0.32, 0.82, oRip1 * 0.65 + oRip2 * 0.35);
+    float oSpark = smoothstep(0.62, 0.92, oRip2);
+    // Longitudinal pools matching burning flame tongues along the channel
+    float oTongue = 0.55 + 0.45 * oilTri(vOilWorldPos.z * 2.6 + oRip1 * 0.55);
+    vec3 oView = normalize(cameraPosition - vOilWorldPos);
+    float oGraz = pow(clamp(1.0 - max(oView.y, 0.0), 0.0, 1.0), 1.8);
+    float oRefl = oCore * oTongue * (0.28 + 0.72 * oCrest) * (0.65 + 0.75 * oGraz);
+    // Deep charred bitumen absorption at wall meniscus + molten amber-gold flame reflections on liquid crests
+    gl_FragColor.rgb *= mix(0.62, 0.26, smoothstep(0.35, 0.95, oEdge));
+    gl_FragColor.rgb += uBurialOilFireLit * (
+      vec3(0.48, 0.19, 0.035) * oRefl +
+      vec3(0.95, 0.54, 0.14) * oCore * oSpark * oGraz * 0.55
+    );
+  }
+  #include <dithering_fragment>`,
+      );
+  };
 
   const sandVentTrickle = new THREE.MeshStandardMaterial({
     name: 'burial_sand_vent_trickle',
