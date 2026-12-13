@@ -301,7 +301,7 @@ export function applyEscapeHeroAsset(
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v6';
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v7';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -380,18 +380,23 @@ if (fbBlueFace > 0.01) {
   diffuseColor.rgb = mix(diffuseColor.rgb, fbCrackDark, fbCoreCrack * 0.75);
   fbStarMask *= (1.0 - fbExposedStone);
 }
-// Broken limestone side & underside faces: subtle horizontal sedimentary strata, recessed fracture seams, and warm dust grain
+// Broken limestone side & underside faces: stepped sedimentary strata, cross-bedding fracture seams, crushed-limestone bevel dust, and soot-darkened mortar crevices
 float fbSideFace = 1.0 - fbBlueFace;
 if (fbSideFace > 0.01) {
   float fbWarp = sin(vFbLocalPos.x * 7.5 + vFbLocalPos.z * 6.2) * 0.35 + cos(vFbLocalPos.x * 16.0 - vFbLocalPos.z * 14.0) * 0.14;
   float fbStrata = 0.5 + 0.5 * sin(vFbLocalPos.y * 24.0 + fbWarp * 3.8);
   float fbFineBed = 0.5 + 0.5 * sin(vFbLocalPos.y * 56.0 - fbWarp * 5.2);
-  float fbSideCrack = 1.0 - smoothstep(0.012, 0.042, abs(vFbLocalPos.x * 0.62 - vFbLocalPos.y * 0.78 + fbWarp * 0.24 - 0.08));
-  float fbSideTone = 0.88 + 0.16 * fbStrata + 0.06 * fbFineBed;
+  float fbCrackDist1 = abs(vFbLocalPos.x * 0.62 - vFbLocalPos.y * 0.78 + fbWarp * 0.24 - 0.08);
+  float fbCrackDist2 = abs(vFbLocalPos.z * 0.74 + vFbLocalPos.y * 0.67 - fbWarp * 0.19 + 0.05);
+  float fbCrackMin = min(fbCrackDist1, fbCrackDist2);
+  float fbSideCrack = 1.0 - smoothstep(0.010, 0.036, fbCrackMin);
+  float fbCrackDust = smoothstep(0.022, 0.055, fbCrackMin) * (1.0 - smoothstep(0.055, 0.115, fbCrackMin));
+  float fbSideTone = 0.84 + 0.18 * fbStrata + 0.07 * fbFineBed;
   vec3 fbSideCol = diffuseColor.rgb * fbSideTone;
-  fbSideCol = mix(fbSideCol, vec3(0.24, 0.15, 0.08), (1.0 - fbStrata) * 0.22);
-  fbSideCol = mix(fbSideCol, vec3(0.14, 0.09, 0.05), fbSideCrack * 0.52);
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace * 0.85);
+  fbSideCol = mix(fbSideCol, vec3(0.20, 0.12, 0.06), (1.0 - fbStrata) * 0.34);
+  fbSideCol = mix(fbSideCol, vec3(0.62, 0.51, 0.36), fbCrackDust * 0.28);
+  fbSideCol = mix(fbSideCol, vec3(0.11, 0.065, 0.032), fbSideCrack * 0.64);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace * 0.88);
 }`,
       )
       .replace(
