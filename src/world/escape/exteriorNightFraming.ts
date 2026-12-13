@@ -709,122 +709,126 @@ function createCampMoonShadowTexture(): THREE.Texture | null {
 }
 
 /**
- * Generates a shadowed tomb-breach interior backdrop texture (256x256) with
- * weathered sandstone ashlar courses, deep central falloff into tomb darkness,
+ * Generates a shadowed tomb-breach interior backdrop texture (512x512) with
+ * organic weathered dark tomb sandstone, deep central falloff into tomb darkness,
  * and a subtle moonlit collapse dust veil for escape.s13a.
+ * Uses direct ImageData + zero-mean triangular dither (no Canvas 2D gradients)
+ * so close-up views near the doorway show zero Skia 2x2 Bayer checkerboard grid.
  */
 function createBreachInteriorTexture(seed: number): THREE.Texture | null {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
     return null;
   }
-  const size = 256;
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const rand = mulberry32(seed);
-  // Base deep shadowed chamber indigo-charcoal
-  ctx.fillStyle = '#090d16';
-  ctx.fillRect(0, 0, size, size);
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
 
-  // Monumental weathered sandstone courses (large Egyptian blocks, soft mortar)
-  const rows = 8;
-  const rowH = size / rows;
-  for (let r = 0; r < rows; r++) {
-    const y0 = r * rowH;
-    const cols = 3 + (r % 2);
-    const offset = (r % 2) * (size / (cols * 2));
-    for (let c = -1; c <= cols; c++) {
-      const x0 = c * (size / cols) + offset;
-      const bw = size / cols;
-      // Outer jamb courses catch faint cool moonlight; inner breach falls off to dark
-      const cx = (x0 + bw * 0.5) / size;
-      const edgeDist = Math.abs(cx - 0.5) * 2.0; // 0 center .. 1 outer jamb
-      const vTop = 1.0 - (y0 + rowH * 0.5) / size; // 1 top .. 0 bottom
-      const blockVar = (rand() - 0.5) * 10;
-      const lit = 0.14 + Math.pow(edgeDist, 1.8) * 0.42 + Math.pow(vTop, 2.0) * 0.14;
-      const baseR = Math.max(7, Math.min(64, Math.round(lit * 52 + blockVar)));
-      const baseG = Math.max(9, Math.min(72, Math.round(lit * 58 + blockVar)));
-      const baseB = Math.max(13, Math.min(88, Math.round(lit * 72 + blockVar)));
-      ctx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
-      ctx.fillRect(x0 + 1, y0 + 1, bw - 2, rowH - 2);
+  const hash = (ix: number, iy: number): number => {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  const vnoise = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy);
+    const b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1);
+    const e = hash(ix + 1, iy + 1);
+    return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + e * ux) * uy;
+  };
+  const smoothstep = (e0: number, e1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
 
-      // Soft weathered horizontal sandstone strata inside each block
-      for (let s = 0; s < 3; s++) {
-        const sy = y0 + 4 + rand() * (rowH - 8);
-        ctx.fillStyle = `rgba(118, 138, 166, ${(0.03 + rand() * 0.04).toFixed(3)})`;
-        ctx.fillRect(x0 + 2, sy, bw - 4, 2 + rand() * 2);
+  for (let py = 0; py < size; py++) {
+    const v = py / (size - 1); // 0 top .. 1 bottom
+    const vTop = 1.0 - v;
+    for (let px = 0; px < size; px++) {
+      const u = px / (size - 1);
+      const edgeDist = Math.abs(u - 0.5) * 2.0; // 0 center .. 1 outer jamb
+
+      // Organic weathered sandstone rock grain + gentle non-periodic horizontal strata
+      const nBroad = vnoise(u * 4.5 + 1.7, v * 5.2 + 3.1);
+      const nStrata = vnoise(u * 3.0 + nBroad * 0.65, v * 14.0 + 7.3);
+      const nMid = vnoise(u * 12.0 + 13.1, v * 13.5 + 5.7);
+      const nFine = vnoise(u * 34.0 + 29.3, v * 34.0 + 19.9);
+      const rock = (nBroad * 0.34 + nStrata * 0.30 + nMid * 0.22 + nFine * 0.14) - 0.5;
+
+      // Base shadowed chamber indigo-charcoal catching faint moonlight near outer jambs
+      const lit = 0.13 + Math.pow(edgeDist, 1.85) * 0.40 + Math.pow(vTop, 2.0) * 0.12;
+      let r = Math.max(6, Math.min(64, lit * 50 + rock * 14));
+      let g = Math.max(8, Math.min(72, lit * 56 + rock * 15));
+      let b = Math.max(12, Math.min(88, lit * 70 + rock * 17));
+
+      // Deep central tomb-chamber void falloff (vignette into dark inside the breach)
+      const dxC = u - 0.5;
+      const dyC = v - 0.50;
+      const distC = Math.sqrt(dxC * dxC + dyC * dyC);
+      const voidT = smoothstep(0.06, 0.58, distC);
+      const voidA = 0.96 * (1 - voidT) + 0.14 * voidT;
+      const voidR = 3 + 9 * voidT;
+      const voidG = 5 + 13 * voidT;
+      const voidB = 10 + 20 * voidT;
+      r = r * (1 - voidA) + voidR * voidA;
+      g = g * (1 - voidA) + voidG * voidA;
+      b = b * (1 - voidA) + voidB * voidA;
+
+      // Top lintel overhang cast shadow
+      if (v < 0.32) {
+        const tsT = smoothstep(0.0, 0.32, v);
+        const tsA = 0.92 * Math.pow(1 - tsT, 1.35);
+        r = r * (1 - tsA) + 3.5 * tsA;
+        g = g * (1 - tsA) + 6.0 * tsA;
+        b = b * (1 - tsA) + 11.5 * tsA;
       }
+
+      // Faint drifting moonlit collapse dust haze across the shadowed recess behind
+      // the two flanking guardians so their heads, sunburst crowns, and shoulders
+      // separate cleanly from the dark tomb mouth while keeping the upper lintel deep
+      const hazeBand = smoothstep(0.34, 0.60, v) * (1.0 - 0.35 * smoothstep(0.76, 1.0, v));
+      const wispNoise = vnoise(u * 6.2 + v * 1.1 + 4.3, v * 5.8 + 9.2) * 0.65
+        + vnoise(u * 14.5 + 21.7, v * 13.0 + 16.4) * 0.35;
+      const hazeA = hazeBand * (0.14 + 0.12 * wispNoise);
+      r = r * (1 - hazeA) + 124 * hazeA;
+      g = g * (1 - hazeA) + 144 * hazeA;
+      b = b * (1 - hazeA) + 174 * hazeA;
+
+      // Soft guardian-flanking moonlight dust halos (left & right recesses)
+      for (const gx of [0.20, 0.80]) {
+        const dhx = u - gx;
+        const dhy = v - 0.51;
+        const dh = Math.sqrt(dhx * dhx + dhy * dhy);
+        if (dh < 0.32) {
+          const ht = 1.0 - smoothstep(0.03, 0.32, dh);
+          const ha = ht * ht * (0.17 + 0.06 * wispNoise);
+          r = r * (1 - ha) + 136 * ha;
+          g = g * (1 - ha) + 156 * ha;
+          b = b * (1 - ha) + 186 * ha;
+        }
+      }
+
+      // Zero-mean triangular dither to prevent 8-bit banding with zero periodic grid
+      const tri = (hash(px * 3 + 17, py * 3 + 29) + hash(px * 3 + 71, py * 3 + 43) - 1.0) * 0.9;
+      const idx = (py * size + px) * 4;
+      d[idx] = Math.max(0, Math.min(255, Math.round(r + tri)));
+      d[idx + 1] = Math.max(0, Math.min(255, Math.round(g + tri)));
+      d[idx + 2] = Math.max(0, Math.min(255, Math.round(b + tri)));
+      d[idx + 3] = 255;
     }
   }
-
-  // Deep central tomb-chamber void falloff (vignette into dark inside the breach)
-  const voidGrad = ctx.createRadialGradient(
-    size * 0.5,
-    size * 0.50,
-    size * 0.06,
-    size * 0.5,
-    size * 0.50,
-    size * 0.58,
-  );
-  voidGrad.addColorStop(0, 'rgba(3, 5, 10, 0.96)');
-  voidGrad.addColorStop(0.42, 'rgba(5, 9, 17, 0.84)');
-  voidGrad.addColorStop(0.76, 'rgba(10, 16, 28, 0.48)');
-  voidGrad.addColorStop(1, 'rgba(12, 18, 30, 0.14)');
-  ctx.fillStyle = voidGrad;
-  ctx.fillRect(0, 0, size, size);
-
-  // Top lintel overhang cast shadow
-  const topShadow = ctx.createLinearGradient(0, 0, 0, size * 0.30);
-  topShadow.addColorStop(0, 'rgba(3, 5, 10, 0.92)');
-  topShadow.addColorStop(0.6, 'rgba(4, 7, 13, 0.48)');
-  topShadow.addColorStop(1, 'rgba(4, 7, 13, 0)');
-  ctx.fillStyle = topShadow;
-  ctx.fillRect(0, 0, size, size * 0.30);
-
-  // Faint drifting moonlit collapse dust haze across the shadowed recess behind
-  // the two flanking guardians so their heads, sunburst crowns, and shoulders
-  // separate cleanly from the dark tomb mouth while keeping the upper lintel deep
-  const recessHaze = ctx.createLinearGradient(0, size * 0.36, 0, size * 0.92);
-  recessHaze.addColorStop(0, 'rgba(98, 116, 144, 0)');
-  recessHaze.addColorStop(0.28, 'rgba(112, 132, 162, 0.15)');
-  recessHaze.addColorStop(0.62, 'rgba(128, 148, 178, 0.22)');
-  recessHaze.addColorStop(1, 'rgba(118, 136, 164, 0.14)');
-  ctx.fillStyle = recessHaze;
-  ctx.fillRect(0, size * 0.36, size, size * 0.56);
-
-  for (const gx of [0.20, 0.80]) {
-    const halo = ctx.createRadialGradient(
-      size * gx,
-      size * 0.51,
-      size * 0.03,
-      size * gx,
-      size * 0.51,
-      size * 0.32,
-    );
-    halo.addColorStop(0, 'rgba(144, 164, 194, 0.22)');
-    halo.addColorStop(0.55, 'rgba(116, 136, 166, 0.11)');
-    halo.addColorStop(1, 'rgba(88, 108, 138, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(size * gx, size * 0.51, size * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  for (let i = 0; i < 12; i++) {
-    const cx = size * (0.14 + rand() * 0.72);
-    const cy = size * (0.48 + rand() * 0.38);
-    const rad = size * (0.14 + rand() * 0.17);
-    const dg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-    dg.addColorStop(0, 'rgba(144, 164, 192, 0.15)');
-    dg.addColorStop(0.6, 'rgba(114, 134, 162, 0.06)');
-    dg.addColorStop(1, 'rgba(90, 108, 136, 0)');
-    ctx.fillStyle = dg;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  ctx.putImageData(img, 0, 0);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
