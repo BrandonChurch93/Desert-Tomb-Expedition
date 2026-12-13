@@ -858,20 +858,20 @@ float pillarsWallSootPlume(vec3 wp) {
   // Soft fire plumes (no cone): incandescent creamy white-gold hearts with distinct licking tongues inside a rich amber-vermilion outer body
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfff8cc,
-    mid: 0xffac2c,
-    tip: 0xe64a0a,
-    opacity: 0.5,
-    tongues: 4.8,
+    core: 0xfffbe0,
+    mid: 0xffb436,
+    tip: 0xea4e0c,
+    opacity: 0.54,
+    tongues: 5.0,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xff8c1c,
-    mid: 0xd83d08,
-    tip: 0x761401,
-    opacity: 0.35,
-    tongues: 5.5,
+    core: 0xff9422,
+    mid: 0xe0420a,
+    tip: 0x7c1602,
+    opacity: 0.38,
+    tongues: 5.7,
   });
 
   // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations
