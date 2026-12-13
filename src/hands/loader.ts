@@ -995,33 +995,47 @@ function applyWristCuffOcclusion(
             b *= 1.0 - 0.44 * interKnuckleValley;
           }
 
-          // 1) Thumb knuckle & metacarpal ridge sunlit dry-skin dustiness (breaks up uniform warm-reddish cast)
+          // 1) Thumb knuckle & metacarpal ridge sunlit dry-skin dustiness + Trial 117 crisp thumb IP/MCP skin-fold creases & anatomical snuffbox hollow
           const thumbKnuckleJoint = Math.min(1, 2.6 * (wT1 * wT2 + wT2 * wT3) + wT2 * 0.88 + wT1 * 0.78);
           const knuckleDust = thumbKnuckleJoint * radialDorsal * dryFade;
+          const ipWrinkleR = Math.min(1, 4.0 * wT2 * wT3) * radialDorsal * dryFade;
+          const mcpWrinkleR = Math.min(1, 3.8 * wT1 * wT2) * radialDorsal * dryFade;
+          const snuffboxR =
+            Math.exp(-Math.pow((x + 0.036) / 0.015, 2)) *
+            Math.exp(-Math.pow((z + 0.022) / 0.018, 2)) *
+            wHand *
+            radialDorsal *
+            dryFade;
+          const thumbFoldR = Math.min(0.42, ipWrinkleR * 0.24 + mcpWrinkleR * 0.22 + snuffboxR * 0.28);
+          if (thumbFoldR > 0.005) {
+            r *= 1.0 - 0.80 * thumbFoldR;
+            g *= 1.0 - 0.94 * thumbFoldR;
+            b *= 1.0 - 1.05 * thumbFoldR;
+          }
           // 2) Dorsal hand extensor tendon ridges (paler sun-dusted highlights along raised metacarpal tendons)
           const dorsalSpan = smooth01((0.018 - z) / 0.032) * smooth01((z + 0.095) / 0.028);
           const extensorRipples = 0.42 + 0.58 * Math.pow(0.5 + 0.5 * Math.cos((x + 0.010) * 150.0 + z * 16.0), 1.35);
           const tendonCrest = smooth01((y * 0.75 - x * 0.55 + 0.018) / 0.042);
-          const tendonLight = wHand * radialDorsal * dorsalSpan * tendonCrest * extensorRipples * dryFade * (1.0 - interKnuckleValley * 0.85);
+          const tendonLight = wHand * radialDorsal * dorsalSpan * tendonCrest * extensorRipples * dryFade * (1.0 - interKnuckleValley * 0.85) * (1.0 - snuffboxR * 0.70);
           // 3) Crisp dorsal knuckle-line crowns across index-pinky MCP & PIP joints (bright ridge vs dark inter-finger creases)
           const dorsalCenter = smooth01((ny - 0.14) / 0.52) * (1.0 - smooth01((Math.abs(nx) - 0.38) / 0.36));
           const mcpKnuckle = Math.min(1, 3.8 * wHand * wF1) * dorsalCenter * dryFade;
           const pipKnuckle = Math.min(1, 4.0 * wF1 * wF2) * dorsalCenter * dryFade;
           const knuckleCrown = Math.min(1, mcpKnuckle * 0.85 + pipKnuckle * 0.95);
 
-          const paleLift = Math.min(1.0, knuckleDust * 0.96 + tendonLight * 1.0 + knuckleCrown * 0.82);
+          const paleLift = Math.min(1.0, knuckleDust * 0.88 + tendonLight * 1.0 + knuckleCrown * 0.82);
           if (paleLift > 0.001) {
-            // Q3 Trial 85: warm sun-dusted desert skin highlights along dorsal tendons & knuckles without cool purplish-blue cast
+            // Q3 Trial 85 + 117: warm sun-dusted desert skin highlights along dorsal tendons & knuckles without cool purplish-blue cast
             r *= 1.0 + 0.48 * paleLift;
-            g *= 1.0 + 0.48 * paleLift;
-            b *= 1.0 + 0.30 * paleLift;
+            g *= 1.0 + 0.46 * paleLift;
+            b *= 1.0 + 0.25 * paleLift;
           }
           // Warm the shadowed ulnar-dorsal hand face slightly so the right hand matches the left hand's warm desert skin tone
           const dorsalWarm = wHand * smooth01((ny + 0.12) / 0.82) * dryFade * (1.0 - interKnuckleValley * 0.80);
           if (dorsalWarm > 0.005) {
-            r *= 1.0 + 0.22 * dorsalWarm;
-            g *= 1.0 + 0.15 * dorsalWarm;
-            b *= 1.0 + 0.03 * dorsalWarm;
+            r *= 1.0 + 0.25 * dorsalWarm;
+            g *= 1.0 + 0.16 * dorsalWarm;
+            b *= 1.0 - 0.02 * dorsalWarm;
           }
         }
       }
