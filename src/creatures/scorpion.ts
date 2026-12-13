@@ -300,6 +300,7 @@ export class ScorpionRig {
   private readonly stingerTip = new THREE.Object3D();
   private readonly shell: THREE.Mesh;
   private readonly contactShadow: THREE.Mesh;
+  private escapeFallenKingRef: THREE.Object3D | null = null;
   private readonly poleTurn = new THREE.Quaternion();
   private supportGeometry?: THREE.BufferGeometry;
   private supportPitch = Infinity;
@@ -899,6 +900,24 @@ export class ScorpionRig {
     // Initialize pose & planted feet at rest in dark end bay
     this.resetToRest();
 
+    // When defeated (flipped upside-down) and the escape collapse is active (escape_fallen_king visible),
+    // sink the carcass cleanly beneath the gallery floor & fallen king rubble (-1.65 m) so its upturned
+    // legs and pedipalps never protrude through the fallen golden king along the player escape route.
+    // Daytime states (before trigger, after defeat) and all non-defeated states are completely untouched.
+    const ESCAPE_DEFEATED_SINK_M = 1.65;
+    const baseUpdateMatrix = this.bodyGroup.updateMatrix.bind(this.bodyGroup);
+    this.bodyGroup.updateMatrix = () => {
+      if (this.shouldSinkDefeatedInEscape()) {
+        this.bodyGroup.position.y -= ESCAPE_DEFEATED_SINK_M;
+        baseUpdateMatrix();
+        this.bodyGroup.position.y += ESCAPE_DEFEATED_SINK_M;
+        this.contactShadow.visible = false;
+      } else {
+        baseUpdateMatrix();
+        if (!this.contactShadow.visible) this.contactShadow.visible = true;
+      }
+    };
+
     // In browser runtime, asynchronously upgrade procedural fallback meshes to the
     // Blender-sculpted hero GLB + baked 1024x1024 PBR maps (isStandIn = false).
     // In headless Node/Vitest, stay synchronous on the deterministic stand-in meshes.
@@ -915,6 +934,24 @@ export class ScorpionRig {
     } else {
       this.heroReady = Promise.resolve(null);
     }
+  }
+
+  /** True only when the defeated (upside-down) scorpion shares the Gallery with an active visible escape fallen king. */
+  private shouldSinkDefeatedInEscape(): boolean {
+    if (Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5) return false;
+    let top: THREE.Object3D = this.root;
+    while (top.parent) top = top.parent;
+    if (top === this.root) return false;
+    if (!this.escapeFallenKingRef || !this.escapeFallenKingRef.parent) {
+      this.escapeFallenKingRef = top.getObjectByName('escape_fallen_king') ?? null;
+    }
+    let cur: THREE.Object3D | null = this.escapeFallenKingRef;
+    if (!cur) return false;
+    while (cur) {
+      if (!cur.visible) return false;
+      cur = cur.parent;
+    }
+    return true;
   }
 
   /** Reset rig deterministically to dark end bay rest state (e.g. initial or after set-back). */
