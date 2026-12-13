@@ -2,45 +2,53 @@
   "unit": "ramp",
   "unit_name": "Entry Ramp",
   "branch": "quality3/ramp",
-  "commit": "9f9ff23601b0f62e11e9f8dea9bf1f6cdee98018",
-  "trial_covered": "Trials 185-200 (ember crust, desert portal dunes, charred-cedar torches, smooth top/bottom fades, flush bottom sill/mortar, night-escape daylight zeroing, recessed stray iron bar, T199 smooth z=-30..-38 sunbeam fade, T200 0-px out-of-range point/spot light culling)",
-  "rejudge": 227,
+  "commit": "484ad8c2d128923d6269d62210350014d68bc610",
+  "trials_covered": "Trial 201 (484ad8c2d night-escape-only matte dark-umber plane sealing bottom doorway lintel-top gap at y = 0.72, z = -27.48 when daylightStrength <= 0.001)",
+  "rejudge": 241,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "8c62b060",
-  "scope_note": "Score covers fixed judged views only (ramp.test, rough & film).",
-  "sunbeam_fade_both_ways_test": "Own both-ways capture at z = -30.0, -32.7, -35.3, -38.0 and back -35.3, -32.7, -30.0 (ramp-fade-strip-sheet.jpg) confirms smooth, gradual, zero-pop fade of day shafts & sun highlights with literal 0 diff px (max 0) between forward and reverse passes at every station.",
-  "off_judged_views_note": "Reverse walk from Hall of Pillars looking up Entry Ramp shows the desert portal dunes cleanly with flush bottom doorway jambs/threshold and zero stray iron bar protrusion.",
-  "known_player_path_defects": [
-    "Night-escape strip follow-up (Trial 201) pending from Entry Ramp builder."
-  ],
-  "sheet": "judging/q3/sheets/ramp-9f9ff236-sheet.jpg",
+  "previous_commit": "9f9ff23601b0f62e11e9f8dea9bf1f6cdee98018",
+  "sheet": "judging/q3/sheets/ramp-484ad8c2-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": {
+  "judging_views": {
+    "fixed_views_for_score": [
+      "ramp.test (rough)",
+      "ramp.test (film)"
+    ],
+    "off_judged_views_observation": "Paired daytime and night-escape bottom-doorway views (z = -18.0 looking down toward z = -27.5) confirm Trial 201's matte dark-umber seal closes the lintel-top gap cleanly in night escape with zero daytime change.",
+    "known_player_path_defects": "None observed on Entry Ramp."
+  },
+  "commit_826e6355": {
     "present": true,
     "commit_on_branch": "2d317b1b3",
-    "still_fresh_diff_px": 0
+    "still_fresh_test": "PASS (1/1 in 209.60 s, 0 diff px)"
   },
-  "reopened_surfaces": "Trials 185-200 reopened brazier embers, desert portal, wall torches, top/bottom doorway fades/sills/mortar, stray iron bar, T199 cameraPosition.z sunbeam fade, and T200 ramp light culling; all read cleanly at normal size on ramp.test (rough & film) with zero visual loss and 9.9 look intact.",
-  "timing": {
-    "view": "ramp.test",
-    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-    "target_pct": 1.5,
-    "ceiling_pct": 2.0,
-    "loadavg_before": "1.08 1.92 2.37",
-    "loadavg_after": "3.42 2.60 2.56",
+  "reopened_surfaces": [
+    {
+      "trial": "T201 (484ad8c2d)",
+      "surface": "bottom doorway lintel-top seal plane in night escape only",
+      "shows_at_normal_size": true
+    }
+  ],
+  "frametime": {
     "method": "3-leg 30-draw A/B/A",
-    "legs_ms": { "A1": 599.1, "B1": 561.5, "A2": 592.5 },
-    "base_midpoint_ms": 595.8,
-    "base_spread_pct": 1.11,
-    "trial_median_ms": 561.5,
-    "delta_pct": -5.76,
-    "draw_calls": 141,
-    "triangles": 185858,
-    "base_draw_calls": 130,
-    "base_triangles": 183774,
-    "verdict": "PASS (-5.76% <= +1.5% target, readable base spread 1.11% <= 1.5%)"
+    "loadavg_before": "1.53 1.74 2.19",
+    "views": {
+      "ramp.test": {
+        "legs_ms": { "A1": 578.4, "B1": 542.5, "A2": 577.1 },
+        "base_midpoint_ms": 577.75,
+        "base_spread_pct": 0.23,
+        "trial_median_ms": 542.5,
+        "delta_vs_base_midpoint_pct": -6.10,
+        "delta_vs_fastest_base_pct": -6.00,
+        "draw_calls": 141,
+        "triangles": 185858,
+        "base_draw_calls": 130,
+        "base_triangles": 183774,
+        "verdict": "PASS (-6.10% <= +1.5% target, readable base spread 0.23% <= 1.5%)"
+      }
+    }
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -48,13 +56,14 @@
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh": "PASS (0 diff px)",
+    "still_fresh_ms": 209597,
     "verdict": "PASS"
   },
-  "lowest_resources": {
-    "root_free_mb": 1617,
-    "shm_free_mb": 1154,
-    "mem_available_mb": 4430
+  "resources": {
+    "root_free_mb": 1556,
+    "dev_shm_free_mb": 1489,
+    "mem_available_mb": 4684
   },
-  "timestamp_mst": "2026-12-13 06:28 AM MST"
+  "notes": "Fixed views ramp.test (rough & film) hold 9.9. Paired daytime and night-escape bottom-doorway views confirm Trial 201 seals the lintel-top gap cleanly in night escape while leaving daytime untouched. Timing on ramp.test lands at -6.10% vs baseline midpoint with tight 0.23% base spread; 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 209.60 s.",
+  "timestamp_mt": "2026-12-13 10:30:30 MST"
 }
