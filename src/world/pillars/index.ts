@@ -458,14 +458,15 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         colors[i * 3 + 2] = floorShade * 1.08 + sealPool * 0.88 + sealCore * 0.36;
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > -0.45 && y <= 2.35) {
-        // Middle hammered-gold column shafts: gently shift warm amber-copper tint toward luminous antique brassy-gold
-        // matching S04, smoothly feathered into the lower & upper lapis star bands with zero per-frame shader cost
+        // Middle hammered-gold column shafts: shift warm amber-copper tint toward luminous antique hammered-gold
+        // on the aisle-facing curve while deepening the wall-facing shadow wrap (matching S04), zero per-frame cost
         const shaftBell = Math.sin(Math.max(0, Math.min(1, (y + 0.45) / 2.80)) * Math.PI);
         const aisleFacing = Math.max(0, Math.min(1, (4.35 - Math.abs(x)) / 1.55));
-        const brassLift = shaftBell * (0.45 + 0.55 * aisleFacing);
-        colors[i * 3] = 1.0 + brassLift * 0.04;
-        colors[i * 3 + 1] = 1.0 + brassLift * 0.16;
-        colors[i * 3 + 2] = 1.0 + brassLift * 0.22;
+        const brassLift = shaftBell * (0.42 + 0.58 * aisleFacing);
+        const shadowWrap = 1.0 - shaftBell * (1.0 - aisleFacing) * 0.18;
+        colors[i * 3] = (1.0 + brassLift * 0.14) * shadowWrap;
+        colors[i * 3 + 1] = (1.0 + brassLift * 0.30) * shadowWrap;
+        colors[i * 3 + 2] = (1.0 + brassLift * 0.34) * shadowWrap;
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > 2.35 && y < 4.55) {
         // Upper painted-band lotus collar transitions on mid-hall & far columns:
