@@ -354,6 +354,39 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                   colGeo.setIndex(kept);
                   colGeo.computeBoundingBox();
                   colGeo.computeBoundingSphere();
+                  // Fix the 4 inverted-winding triangles in front_colossi_hero (e.g. dark cheek/eye
+                  // triangles at x = ±1.40, y = 1.70, z = 1.16) while preserving all smooth sculpted GLB normals.
+                  const nrmAttr = colGeo.getAttribute('normal');
+                  if (nrmAttr) {
+                    for (let ti = 0; ti < kept.length; ti += 3) {
+                      const ia = kept[ti];
+                      const ib = kept[ti + 1];
+                      const ic = kept[ti + 2];
+                      const ax = posAttr.getX(ia);
+                      const ay = posAttr.getY(ia);
+                      const az = posAttr.getZ(ia);
+                      const ex = posAttr.getX(ib) - ax;
+                      const ey = posAttr.getY(ib) - ay;
+                      const ez = posAttr.getZ(ib) - az;
+                      const fx = posAttr.getX(ic) - ax;
+                      const fy = posAttr.getY(ic) - ay;
+                      const fz = posAttr.getZ(ic) - az;
+                      const fnx = ey * fz - ez * fy;
+                      const fny = ez * fx - ex * fz;
+                      const fnz = ex * fy - ey * fx;
+                      const flen = Math.hypot(fnx, fny, fnz);
+                      if (flen < 1e-8) continue;
+                      const vx = nrmAttr.getX(ia) + nrmAttr.getX(ib) + nrmAttr.getX(ic);
+                      const vy = nrmAttr.getY(ia) + nrmAttr.getY(ib) + nrmAttr.getY(ic);
+                      const vz = nrmAttr.getZ(ia) + nrmAttr.getZ(ib) + nrmAttr.getZ(ic);
+                      const vlen = Math.hypot(vx, vy, vz);
+                      if (vlen > 1e-8 && (fnx * vx + fny * vy + fnz * vz) / (flen * vlen) < -0.3) {
+                        kept[ti + 1] = ic;
+                        kept[ti + 2] = ib;
+                      }
+                    }
+                    colGeo.setIndex(kept);
+                  }
                 }
                 // Bake sculpted monumental pharaonic facial planes directly into colossi head vertex colors
                 // (1,796 vertices across both faces -> crisp relief at walking distance with ZERO fragment shader cost)

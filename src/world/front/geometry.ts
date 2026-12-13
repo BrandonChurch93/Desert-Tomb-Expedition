@@ -1786,6 +1786,21 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     }
     pos.needsUpdate = true;
     g.computeVertexNormals();
+    // Weld TubeGeometry seam normals (j = 0 and j = radialSegs share the same 3D ring position)
+    const nAttr = g.attributes.normal as THREE.BufferAttribute;
+    for (let i = 0; i <= tubularSegs; i++) {
+      const a = i * ringCount;
+      const b = i * ringCount + radialSegs;
+      const nx = nAttr.getX(a) + nAttr.getX(b);
+      const ny = nAttr.getY(a) + nAttr.getY(b);
+      const nz = nAttr.getZ(a) + nAttr.getZ(b);
+      const len = Math.hypot(nx, ny, nz);
+      if (len > 1e-6) {
+        nAttr.setXYZ(a, nx / len, ny / len, nz / len);
+        nAttr.setXYZ(b, nx / len, ny / len, nz / len);
+      }
+    }
+    nAttr.needsUpdate = true;
     return g;
   };
 
@@ -1907,14 +1922,14 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
 
     // 3. Sculpted royal nemes headcloth: contoured curved headband + tapered ribbed chest lappets flanking the face
     // Curved brow band wrapping smoothly across the forehead above the sculpted hero face
-    const bandGeo = new THREE.CylinderGeometry(0.165, 0.172, 0.056, 12, 1, false, -Math.PI * 0.42, Math.PI * 0.84);
+    const bandGeo = new THREE.CylinderGeometry(0.165, 0.172, 0.056, 24, 1, false, -Math.PI * 0.42, Math.PI * 0.84);
     parts.push({
       geometry: weatherSandstonePart(bandGeo, 0.003, pW + 1.45),
       matrix: makeTransform(cx, 1.855, 1.035, -0.10, 0, 0),
     });
     for (const lapSide of [-1, 1] as const) {
       // Fitted sandstone temple/cheek headcloth flap hugging the jawline to neck height (matches SR2 02)
-      const flapGeo = new THREE.CapsuleGeometry(0.058, 0.22, 4, 10);
+      const flapGeo = new THREE.CapsuleGeometry(0.058, 0.22, 8, 16);
       const fPos = flapGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < fPos.count; i++) {
         const fx = fPos.getX(i);
@@ -1936,18 +1951,18 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
     // Seamless lower torso / abdomen tapered inside front_colossi_hero waist (y = 0.10..0.58)
     // Rotated ry = Math.PI so CylinderGeometry UV/normal seam sits hidden at the back (-Z)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.255, 0.335, 0.48, 12, 2), 0.009, pW + 0.3),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.255, 0.335, 0.48, 20, 2), 0.009, pW + 0.3),
       matrix: makeTransform(cx, 0.34, 0.918, 0, Math.PI, 0, 1.0, 1.0, 0.66),
     });
 
     // Fitted sandstone royal kilt waistband around the tapered waist (y = 0.27..0.43)
     parts.push({
-      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.312, 0.342, 0.16, 12, 2), 0.010, pW + 0.5),
+      geometry: weatherSandstonePart(new THREE.CylinderGeometry(0.312, 0.342, 0.16, 20, 2), 0.010, pW + 0.5),
       matrix: makeTransform(cx, 0.35, 0.93, 0, Math.PI, 0, 1.0, 1.0, 0.70),
     });
 
     // Pleated Egyptian royal shendyt kilt / lap apron nested between the seated thighs
-    const kiltGeo = new THREE.CylinderGeometry(0.395, 0.420, 0.42, 14, 2);
+    const kiltGeo = new THREE.CylinderGeometry(0.395, 0.420, 0.42, 24, 2);
     const kPos = kiltGeo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < kPos.count; i++) {
       const kx = kPos.getX(i);
@@ -1979,7 +1994,7 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
         new THREE.Vector3(lx, -0.56, 1.65),
         new THREE.Vector3(lx, -1.18, 1.63),
       ];
-      const legGeo = buildLoftedLimb(legPoints, 12, 0.196, 0.158, 10, 0.085, 0.016, pW + legSide * 0.9);
+      const legGeo = buildLoftedLimb(legPoints, 24, 0.196, 0.158, 20, 0.085, 0.016, pW + legSide * 0.9);
       // Carve subtle front shinbone crest & weathered knee facet planes
       const lPos = legGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < lPos.count; i++) {
@@ -2000,6 +2015,23 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
       }
       lPos.needsUpdate = true;
       legGeo.computeVertexNormals();
+      {
+        const ln = legGeo.attributes.normal as THREE.BufferAttribute;
+        const ring = 21; // radialSegs (20) + 1
+        for (let i = 0; i <= 24; i++) {
+          const a = i * ring;
+          const b = a + 20;
+          const nx = ln.getX(a) + ln.getX(b);
+          const ny = ln.getY(a) + ln.getY(b);
+          const nz = ln.getZ(a) + ln.getZ(b);
+          const len = Math.hypot(nx, ny, nz);
+          if (len > 1e-6) {
+            ln.setXYZ(a, nx / len, ny / len, nz / len);
+            ln.setXYZ(b, nx / len, ny / len, nz / len);
+          }
+        }
+        ln.needsUpdate = true;
+      }
       parts.push({ geometry: legGeo });
 
       // 5. Sculpted colossal stone foot & 5 individually carved toes resting flush at the plinth edge
@@ -2040,11 +2072,11 @@ export function buildColossiLowerSculpt(): THREE.BufferGeometry {
         new THREE.Vector3(cx + armSide * 0.262, 0.228, 1.54),
       ];
       parts.push({
-        geometry: buildLoftedLimb(armPoints, 10, 0.105, 0.106, 8, 0.068, 0.011, pW + armSide * 1.9, 0.022),
+        geometry: buildLoftedLimb(armPoints, 16, 0.105, 0.106, 14, 0.068, 0.011, pW + armSide * 1.9, 0.022),
       });
       // Solid chiseled elbow mass to give a crisp monumental Egyptian anatomical bend
       parts.push({
-        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.124, 8, 5), 0.008, pW + armSide * 2.1),
+        geometry: weatherSandstonePart(new THREE.SphereGeometry(0.124, 14, 10), 0.008, pW + armSide * 2.1),
         matrix: makeTransform(cx + armSide * 0.560, 0.355, 0.985, 0, 0, 0, 1.0, 1.08, 1.06),
       });
       // 6. Sculpted carved sandstone palm + 4 separated fingers + thumb resting flush over the knee crest

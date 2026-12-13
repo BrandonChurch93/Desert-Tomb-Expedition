@@ -133,7 +133,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       // Monolithic sandstone pitting, chisel micro-pitting, fissures, sculpted facial planes, striped nemes headcloth & throne panel relief
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
-      float nMicro = fract(nStone * 7.31 + fract(wx * 19.3 + wy * 23.7 + wz * 11.1) * 1.73);
+      // Organic high-frequency sandstone mineral grain (no fract() contour rings, no periodic sine-grid spots)
+      float nMicro = frontStoneNoise(cp * 2.9 + vec2(wz * 27.0, wx * 19.0));
       float strataCrack = clamp((abs(frontFastSin(wy * 10.5 + nStone * 2.2 + wx * 0.8)) - 0.90) * 10.8696, 0.0, 1.0) * 0.20;
       float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.24;
       float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.28;
@@ -153,8 +154,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       // Subtle hand-carved sandstone chisel micro-pitting & weathered tooling patina (softened over hero face)
       float patinaMask = 1.0 - faceMask * 0.72;
       float microPit = clamp((0.28 - nMicro) * 3.8, 0.0, 1.0) * 0.28 * patinaMask;
-      float chiselMark = clamp((abs(fract(wx * 22.0 + wy * 15.0 + nStone * 2.1) - 0.5) - 0.34) * 7.2, 0.0, 1.0)
-                       * clamp((0.54 - nMicro) * 2.6, 0.0, 1.0) * 0.17 * patinaMask;
+      float chiselMark = clamp((abs(frontFastSin(wx * 22.0 + wy * 15.0 + nStone * 2.1)) - 0.72) * 3.6, 0.0, 1.0)
+                       * clamp((0.54 - nMicro) * 2.6, 0.0, 1.0) * 0.14 * patinaMask;
       float speckLit = clamp((nMicro - 0.74) * 4.2, 0.0, 1.0) * 0.13 * patinaMask;
       float pitDark = clamp((0.24 - nStone) * 5.2, 0.0, 1.0) * 0.28 + microPit + chiselMark + strataCrack + collarAO + waistAO
                     + nemesStripe + thronePanelAO;
