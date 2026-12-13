@@ -3019,28 +3019,33 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float sunPoolCore = clamp( vRampDayMod.y * 1.22, 0.0, 1.0 );
                 float sunMortarLift = crevice * sunPoolCore * ( 1.0 - groove ) * 0.76;
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.32, 0.205 ), sunMortarLift );
+                // Subtle worn central foot-path sandstone patina & fine mineral grain along the walking corridor flagstones
+                float pathCenter = 1.0 - smoothstep( 0.35, 1.28, abs( vRampFloorXZ.x ) );
+                float pathGrain = 0.96 + 0.08 * sin( vRampFloorXZ.x * 5.2 + vRampFloorXZ.y * 3.8 ) * cos( vRampFloorXZ.x * 8.7 - vRampFloorXZ.y * 6.4 );
+                float pathWear = pathCenter * ( 1.0 - crevice ) * ( 1.0 - groove );
+                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.05, 1.01, 0.94 ) * pathGrain, pathWear * 0.55 );
               }`,
             )
             .replace(
               '+ rampDayIrr ) * lightMapIntensity;',
               `+ rampDayIrr ) * lightMapIntensity;
               {
-                // Warm amber wall-torch firelight pools grazing across the flagstones beneath the 3 wall torches (modulated by live torch weights)
-                float fL1 = length( vec2( ( vRampFloorXZ.x + 1.65 ) * 0.52, ( vRampFloorXZ.y + 14.2 ) * 0.36 ) );
-                float fR1 = length( vec2( ( vRampFloorXZ.x - 1.65 ) * 0.52, ( vRampFloorXZ.y + 18.8 ) * 0.36 ) );
-                float fL2 = length( vec2( ( vRampFloorXZ.x + 1.65 ) * 0.52, ( vRampFloorXZ.y + 23.0 ) * 0.36 ) );
+                // Warm amber wall-torch firelight pools grazing across the flagstones beneath the 3 wall torches (aligned to layout z = -15.22, -20.18, -25.14)
+                float fL1 = length( vec2( ( vRampFloorXZ.x + 1.55 ) * 0.46, ( vRampFloorXZ.y + 15.22 ) * 0.34 ) );
+                float fR1 = length( vec2( ( vRampFloorXZ.x - 1.55 ) * 0.46, ( vRampFloorXZ.y + 20.18 ) * 0.34 ) );
+                float fL2 = length( vec2( ( vRampFloorXZ.x + 1.55 ) * 0.46, ( vRampFloorXZ.y + 25.14 ) * 0.34 ) );
                 float fTorchSpill =
-                  exp( -fL1 * fL1 ) * min( 1.25, uRampA.y * 0.62 ) +
-                  exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.68 ) +
-                  exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.74 );
+                  exp( -fL1 * fL1 ) * min( 1.25, uRampA.y * 0.72 ) +
+                  exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.78 ) +
+                  exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.84 );
                 // Luminous cream-ivory desert sun glare core on the flagstones inside the diagonal sunbeam pool (S03)
                 float sunGlare = clamp( vRampDayMod.y, 0.0, 1.0 );
-                lightMapIrradiance += ( vec3( 0.44, 0.22, 0.062 ) * fTorchSpill
+                lightMapIrradiance += ( vec3( 0.54, 0.27, 0.072 ) * fTorchSpill
                                       + vec3( 0.40, 0.33, 0.205 ) * ( sunGlare * sunGlare * min( 1.20, uRampA.x ) ) ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.floor.v7';
+        mat.customProgramCacheKey = () => 'ramp.baked.floor.v8';
       }
       if (name === 'ramp_sand') {
         // Subtle wind-blown desert sand ripples, warm sunlit ripple crests, and wall-cove shadow
