@@ -1058,16 +1058,16 @@ float bDeckNoise(vec2 p) {
             if (rimRad > 0.855) {
               float quenchGroove = 1.0 - smoothstep(0.0, 0.028, abs(rimRad - 0.892));
               float bevelBand = smoothstep(0.900, 0.942, rimRad);
-              float grindGrain = 0.80 + 0.20 * sin(rimRad * 340.0 + vBladeLocalPos.x * 24.0);
-              float bevelAniso = 0.40 + 0.60 * pow(0.5 + 0.5 * cos(vBladeLocalPos.x * 3.1 - 0.45), 2.0);
-              float edgeLip = smoothstep(0.978, 0.999, rimRad);
-              bEdgeGleam = clamp(bevelBand * 0.12 * bevelAniso + edgeLip * (0.42 + 0.58 * bevelAniso), 0.0, 1.0) * grindGrain;
-              bBladeCreviceAO = max(bBladeCreviceAO, clamp(quenchGroove * 0.92, 0.0, 0.92));
+              float grindGrain = 0.82 + 0.18 * sin(rimRad * 340.0 + vBladeLocalPos.x * 24.0);
+              float bevelAniso = 0.32 + 0.68 * pow(0.5 + 0.5 * cos(vBladeLocalPos.x * 3.1 - 0.45), 2.5);
+              float edgeLip = smoothstep(0.984, 0.999, rimRad);
+              bEdgeGleam = clamp(bevelBand * 0.08 * bevelAniso + edgeLip * (0.38 + 0.62 * bevelAniso), 0.0, 1.0) * grindGrain;
+              bBladeCreviceAO = max(bBladeCreviceAO, clamp(quenchGroove * 0.92 + bevelBand * (1.0 - edgeLip) * 0.46, 0.0, 0.92));
               diffuseColor.rgb *= (1.0 - quenchGroove * 0.82);
-              // Smoked antique gunmetal-bronze bevel & warm honed edge lip (eliminates pale silver-white rim, matching SR3 06)
-              vec3 steelCol = vec3(0.072, 0.056, 0.040) * (0.76 + 0.34 * bevelAniso) * grindGrain;
-              diffuseColor.rgb = mix(diffuseColor.rgb, steelCol, bevelBand * 0.94);
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.165, 0.132, 0.092) * (0.72 + 0.40 * bevelAniso), edgeLip * 0.72);
+              // Dark tempered gunmetal-steel cutting bevel with crisp narrow honed razor lip (matching SR3 06)
+              vec3 steelCol = vec3(0.036, 0.034, 0.032) * (0.72 + 0.38 * bevelAniso) * grindGrain;
+              diffuseColor.rgb = mix(diffuseColor.rgb, steelCol, bevelBand * 0.96);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.095, 0.088, 0.076) * (0.70 + 0.42 * bevelAniso), edgeLip * 0.68);
             }
           }
         }
@@ -1083,7 +1083,7 @@ float bDeckNoise(vec2 p) {
           totalEmissiveRadiance += vec3(0.16, 0.115, 0.032) * bHubGleam;
         }
         if (bEdgeGleam > 0.01) {
-          totalEmissiveRadiance += vec3(0.028, 0.019, 0.009) * bEdgeGleam;
+          totalEmissiveRadiance += vec3(0.022, 0.017, 0.011) * bEdgeGleam;
         }
         `,
       )
@@ -1111,7 +1111,7 @@ float bDeckNoise(vec2 p) {
         } else if (bHubGleam > 0.01) {
           roughnessFactor = clamp(roughnessFactor - bHubGleam * 0.16, 0.14, 0.88);
         } else if (bEdgeGleam > 0.01) {
-          roughnessFactor = clamp(max(roughnessFactor, 0.36) - bEdgeGleam * 0.06, 0.30, 0.88);
+          roughnessFactor = clamp(max(roughnessFactor, 0.34) - bEdgeGleam * 0.10, 0.24, 0.88);
         } else if (bBladeCreviceAO > 0.01) {
           roughnessFactor = clamp(roughnessFactor + bBladeCreviceAO * 0.28, 0.24, 0.92);
         }
@@ -1125,12 +1125,12 @@ float bDeckNoise(vec2 p) {
           float lugBandM = 1.0 - smoothstep(0.065, 0.115, abs(axM - 0.56));
           metalnessFactor *= mix(0.68, 0.44, lugBandM);
         } else if (bEdgeGleam > 0.01) {
-          metalnessFactor *= 0.72;
+          metalnessFactor = max(metalnessFactor, 0.90);
         }
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v11_oil_rubbed_crossbar';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v12_tempered_gunmetal_bevel';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
