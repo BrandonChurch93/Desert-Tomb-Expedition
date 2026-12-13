@@ -439,24 +439,29 @@ function buildGroundAndDrifts(
     const z = sfPos.getZ(i);
     const wz = z + sfCenterZ;
     if (y > 0) {
-      // Smoothly transition from -1.285 under front_sand_drifts_hero (z <= 17.4) to -1.195 in the back canyon (z >= 18.4)
+      // Smoothly transition from -1.285 under front_sand_drifts_hero (z <= 17.4) to -1.197 in the back canyon (z >= 18.4),
+      // then tuck 4 mm under bentFloor (-1.200) across the 35° bend overlap (z = 20.6..21.8) without moving the z = 22.0 edge
       const tailT = Math.max(0, Math.min(1, (wz - 17.4) / 1.0));
-      const baseTopLocal = 0.065 + tailT * 0.088; // world y: -1.285 -> -1.197
+      const bendTuck = Math.max(0, Math.min(1, (wz - 20.6) / 1.2));
+      const baseTopLocal = 0.065 + tailT * 0.088 - bendTuck * 0.007; // world y: -1.285 -> -1.197 -> -1.204
       const ripple =
-        Math.abs(x) < 3.2 && wz > 17.8 && wz < 21.8
+        Math.abs(x) < 3.2 && wz > 17.8 && wz < 20.6
           ? Math.sin(wz * 0.95 + p0) * 0.02 + Math.cos(x * 1.1 + wz * 0.4 + p1) * 0.012
           : 0;
       sfPos.setY(i, baseTopLocal + ripple);
     }
     // World-space UVs so sand ripples never stretch across the 22 m span
     sfUv.setXY(i, x / 2.6, wz / 2.6);
-    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..17), lifting warmly into sunlit exit haze (z=17..22)
+    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..17), lifting warmly into sunlit exit haze (z=17..20.6),
+    // then blending into bentFloor's shaded bend tone (0.48) across the 35° bend overlap (z=20.6..21.8)
     const wallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(x) - 0.65) * 0.22);
-    const canyonShade = wz < 9.0 ? 0.96 : wz < 17.2 ? 0.68 : 0.68 + ((wz - 17.2) / 4.8) * 0.56;
+    const bendColorT = Math.max(0, Math.min(1, (wz - 20.6) / 1.2));
+    const baseCanyonShade = wz < 9.0 ? 0.96 : wz < 17.2 ? 0.68 : 0.68 + ((wz - 17.2) / 4.8) * 0.56;
+    const canyonShade = baseCanyonShade * (1 - bendColorT) + 0.48 * bendColorT;
     const s = canyonShade * wallAo;
-    sfCols[i * 3] = s * 1.04;
-    sfCols[i * 3 + 1] = s * 0.96;
-    sfCols[i * 3 + 2] = s * 0.86;
+    sfCols[i * 3] = s * (1.04 * (1 - bendColorT) + 0.96 * bendColorT);
+    sfCols[i * 3 + 1] = s * (0.96 * (1 - bendColorT) + 0.82 * bendColorT);
+    sfCols[i * 3 + 2] = s * (0.86 * (1 - bendColorT) + 0.68 * bendColorT);
   }
   straightFloor.setAttribute('color', new THREE.BufferAttribute(sfCols, 3));
   straightFloor.computeVertexNormals();
