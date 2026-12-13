@@ -958,20 +958,26 @@ float bDeckNoise(vec2 p) {
         '#include <common>',
         `#include <common>
         varying vec3 vBladeLocalPos;
-        varying vec3 vBladeLocalNrm;`,
+        varying vec3 vBladeLocalNrm;
+        varying vec3 vBladeWorldPos;
+        varying vec3 vBladeWorldNrm;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vBladeLocalPos = position;
-        vBladeLocalNrm = normalize(objectNormal);`,
+        vBladeLocalNrm = normalize(objectNormal);
+        vBladeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vBladeWorldNrm = normalize(mat3(modelMatrix) * objectNormal);`,
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
         varying vec3 vBladeLocalPos;
-        varying vec3 vBladeLocalNrm;`,
+        varying vec3 vBladeLocalNrm;
+        varying vec3 vBladeWorldPos;
+        varying vec3 vBladeWorldNrm;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -979,6 +985,7 @@ float bDeckNoise(vec2 p) {
         // Break up the forged crossbar spine & shackle lugs with hand-hammered patina, quenched collar straps, stepped flange groove, and forged rivet studs
         float bSpineArris = 0.0;
         float bSpineRivetHi = 0.0;
+        float bSpineUnderFire = 0.0;
         float bHubGleam = 0.0;
         float bEdgeGleam = 0.0;
         float bBladeCreviceAO = 0.0;
@@ -1010,6 +1017,15 @@ float bDeckNoise(vec2 p) {
           float topBurnish = smoothstep(0.45, 0.85, ln.y) * (0.45 + 0.55 * dimple);
           float capArris = (1.0 - smoothstep(0.0, 0.014, abs(lp.y - 0.391))) * smoothstep(0.35, 0.90, abs(ln.z)) * (0.55 + 0.45 * dimple);
           bSpineArris = clamp((1.0 - smoothstep(0.0, 0.018, abs(lp.y - 0.431))) * smoothstep(0.20, 0.90, abs(ln.z) + ln.y * 0.6) * (0.65 + 0.35 * dimple) + capArris * 0.62, 0.0, 1.0);
+          // Warm orange firelight bounce from the twin far braziers onto the recessed spine underside & lower lip (Re-Judge 201 Gap 1)
+          vec3 wnB = normalize(vBladeWorldNrm);
+          vec3 bFirePos = vec3(vBladeWorldPos.x >= 0.0 ? 2.1 : -2.1, -2.35, -64.1);
+          vec3 toBFire = bFirePos - vBladeWorldPos;
+          float bFireDist = length(toBFire);
+          float bFireDir = max(dot(wnB, normalize(toBFire)), 0.0);
+          float underLipMask = clamp((1.0 - smoothstep(-0.78, 0.08, ln.y)) * 0.85 + (1.0 - smoothstep(0.320, 0.352, lp.y)) * smoothstep(0.25, 0.85, abs(ln.z)) * 0.65, 0.0, 1.0);
+          float bFireReach = 1.0 - smoothstep(2.0, 9.5, bFireDist);
+          bSpineUnderFire = underLipMask * (0.36 + 0.64 * bFireDir) * (0.42 + 0.58 * bFireReach) * (0.62 + 0.38 * dimple) * (1.0 - collarMask * 0.35);
           bBladeCreviceAO = clamp(flangeGroove * 0.74 + lowerLipGroove * 0.62 + rivRing * 0.86 + clamp(strapEdge, 0.0, 1.0) * 0.56 + webChannel * 0.28, 0.0, 0.92);
           vec3 sootTone = vec3(0.18, 0.14, 0.10);
           diffuseColor.rgb *= vec3(0.62, 0.54, 0.44);
@@ -1079,6 +1095,9 @@ float bDeckNoise(vec2 p) {
         if (bSpineArris > 0.01 || bSpineRivetHi > 0.01) {
           totalEmissiveRadiance += vec3(0.062, 0.038, 0.012) * clamp(bSpineArris * 0.48 + bSpineRivetHi * 0.38, 0.0, 1.0);
         }
+        if (bSpineUnderFire > 0.01) {
+          totalEmissiveRadiance += vec3(0.26, 0.115, 0.024) * bSpineUnderFire;
+        }
         if (bHubGleam > 0.01) {
           totalEmissiveRadiance += vec3(0.16, 0.115, 0.032) * bHubGleam;
         }
@@ -1130,7 +1149,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v12_tempered_gunmetal_bevel';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v13_brazier_underside_bounce';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
