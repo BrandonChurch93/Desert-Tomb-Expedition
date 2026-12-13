@@ -1182,31 +1182,40 @@ export function buildCanyonCliffsGeometry(
       const recessDark = Math.min(0.88, crevice * 0.58 + (1 - buttress) * 0.30 + cheekCrevice * cheekMask * 0.46);
       const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.22) + cheekStrataVal * cheekMask * 0.16;
       const gorgeShade = (isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0) * footShadow;
-      // Blend inner canyon-mouth cheek brightness and strata scale into the adjacent outer cliff
-      // and Tomb Front's shaded slot-canyon rock so neither vertical jamb reads as a bright orange seam.
+      // Blend inner canyon-mouth cheek brightness and tone smoothly from Camp's outer cliff wall
+      // at the front corner (z = +sz/2) into Tomb Front's brighter slot-canyon wall tone right at
+      // the visible inner throat seam (z ~ +0.02*sz) so no vertical edge reads at steps 28-32 day or night.
       const isCheekFace = isVisibleMouthCliff && Math.abs(onx) > 0.5 ? 1.0 : 0.0;
-      const throatDepth = cheekMask > 0 ? smoothstep(sz * 0.48, -sz * 0.35, z) : 0;
+      const throatDepth = cheekMask > 0 ? smoothstep(sz * 0.46, sz * 0.02, z) : 0;
       const fineCheekStrata =
         cheekMask > 0
           ? (Math.sin(y * 3.1 + z * 0.65 + phase) * 0.5 + 0.5) * 0.14 * cheekMask
           : 0;
-      const cheekShade = Math.max(
-        0.24,
-        1.0 - cheekMask * (0.22 + isCheekFace * 0.34 + throatDepth * 0.20) - fineCheekStrata,
-      );
-      const cheekCoolG = 1.0 - cheekMask * (0.08 + isCheekFace * 0.08 + throatDepth * 0.06);
-      const cheekCoolB = 1.0 - cheekMask * (0.12 + isCheekFace * 0.10 + throatDepth * 0.08);
+      const isRightJamb = spec.id === 'cliff_bent_right';
+      // Outer corner matches Camp's shaded outer cliff (no bright 90-deg box corner);
+      // inner cheek ramps smoothly toward Tomb Front's brighter, warmer slot-canyon wall.
+      const outerCheekShade = isRightJamb
+        ? 1.0 - cheekMask * (0.08 + isCheekFace * 0.06)
+        : 1.0 - cheekMask * (0.20 + isCheekFace * 0.30);
+      const innerWallBoost = isCheekFace * cheekMask * Math.pow(throatDepth, 1.35);
+      const boostR = isRightJamb ? 2.45 : 1.65;
+      const boostG = isRightJamb ? 2.95 : 2.35;
+      const boostB = isRightJamb ? 2.60 : 2.50;
+      const cheekShadeR = Math.max(0.28, outerCheekShade - fineCheekStrata * (1 - innerWallBoost * 0.5)) * (1 + innerWallBoost * boostR);
+      const cheekShadeG = Math.max(0.24, outerCheekShade * (1 - cheekMask * 0.06 * (1 - throatDepth)) - fineCheekStrata * (1 - innerWallBoost * 0.5)) * (1 + innerWallBoost * boostG);
+      const cheekShadeB = Math.max(0.22, outerCheekShade * (1 - cheekMask * 0.08 * (1 - throatDepth)) - fineCheekStrata * (1 - innerWallBoost * 0.5)) * (1 + innerWallBoost * boostB);
+      const maxCol = isCheekFace > 0.5 && cheekMask > 0 ? 4.2 : 1.36;
       const vR = Math.max(
         0.14,
-        Math.min(1.36, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade * cheekShade),
+        Math.min(maxCol, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade * cheekShadeR),
       );
       const vG = Math.max(
         0.11,
-        Math.min(1.26, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolG),
+        Math.min(maxCol, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade * cheekShadeG),
       );
       const vB = Math.max(
         0.09,
-        Math.min(1.12, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolB),
+        Math.min(maxCol, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade * cheekShadeB),
       );
       colArr[i * 3] = vR;
       colArr[i * 3 + 1] = vG;
