@@ -139,17 +139,14 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 76: deepen hammered antique gold contrast & curb lemon-orange wash behind Bay 2 torch while keeping exposure 0.36 and aged lapis zigzag
   // quality3 trial 97: harmonize King 6's warm amber-copper cast beside Bay 2 torch with Bay 1/Bay 3 satin antique yellow-gold while keeping exposure 0.36 and aged lapis zigzag
   // quality3 trial 111: deepen King 6's muted grey-slate zigzag stripe toward authentic aged lapis enamel harmonizing with King 1 while preserving exposure 0.36, blueLift 1, and gold relief
-  // quality3 trial 131: add subtle warm shoulderRim (0.30) on left_2 (Bay 2 King 6) to complete outer-shoulder silhouette separation across all 15 tuned standing kings
-  left_2: { exposure: 0.36, enamelSaturation: 1.56, enamelGain: 1.24, enamelRoughnessCap: 0.40, contrast: 1.84, blueLift: 1, blueTint: [1.05, 1.42, 2.38], saturation: 1.16, metalTint: [1.02, 0.98, 0.89], shoulderRim: 0.30 },
+  left_2: { exposure: 0.36, enamelSaturation: 1.56, enamelGain: 1.24, enamelRoughnessCap: 0.40, contrast: 1.84, blueLift: 1, blueTint: [1.05, 1.42, 2.38], saturation: 1.16, metalTint: [1.02, 0.98, 0.89] },
   // quality3 trial 1: pull King 3 down from pale butter-yellow to hammered burnished gold with deeper shadow contrast
   // quality3 trial 57: remove greenish-chartreuse cast on arms/shoulders/feet by warming metalTint to antique burnished gold
   // quality3 trial 74: pull bright lemon-yellow shoulder/arm specular hotspot under Bay 4 reverse torch into sculpted antique hammered gold while preserving vivid emerald-gold lattice
   // quality3 trial 81: finish taming King 3's reverse-view shoulder/bicep specular hotspot into deep hammered antique bronze-gold while lifting emerald-gold lattice vibrancy
   // quality3 trial 86 (Re-Judge 173 gap 3): lift warm antique-gold torch-graze highlight on leaning King 3's upper chest pectoral for stronger focal depth against the dark column behind it
   // quality3 trial 96: harmonize leaning King 3's orange-copper face/arm/sunburst cast with Bay 1 satin antique gold while preserving pectoral torch-graze and emerald scale vibrancy
-  // quality3 trial 129: add subtle warm shoulderRim (0.35) on left_3 (Bay 3 leaning King 3) so its leaning shoulder crest separates cleanly against the dark colonnade
-  // quality3 trial 134: add subtle warm burnished-gold beltChamfer (0.45) on left_3 (Bay 3 leaning King 3) so its leaning pectoral fold bridges cleanly into the emerald-gold lattice skirt
-  left_3: { exposure: 0.26, enamelSaturation: 1.56, enamelGain: 0.98, enamelRoughnessCap: 0.38, contrast: 1.66, blueLift: 0.5, saturation: 1.15, metalTint: [1.01, 0.99, 0.90], shoulderRim: 0.35, beltChamfer: 0.45 },
+  left_3: { exposure: 0.26, enamelSaturation: 1.56, enamelGain: 0.98, enamelRoughnessCap: 0.38, contrast: 1.66, blueLift: 0.5, saturation: 1.15, metalTint: [1.01, 0.99, 0.90] },
   // quality3 trial 1: King 4 (4-torch sum) blew out to chalky white plaster at default exposure 1.0
   // quality3 trial 61: balance overly orange-clay metalTint to sculptural antique hammered gold with deeper contrast
   // quality3 trial 79: lift crushed Bay 4 reverse-view shadows on King 4's face, feathered crown, beaded collar, and lotus scepters while holding torch-facing rim below knee ceiling
@@ -162,8 +159,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 95: refine King 7's amber forearm/cheek saturation to match King 1's satin antique gold and sharpen ruby-cloisonne scale clarity
   // quality3 trial 110: lift King 7's dark ruby-cloisonne scale enamel in Bay 1 torchlight while preserving its calibrated satin antique gold skin, daggers, and skull face
   // quality3 trial 116 (Re-Judge 196 gap 1): add subtle warm gold-rim chamfer along upper belt/pectoral-to-skirt fold bridging torso into ruby scale skirt
-  // quality3 trial 128: add subtle warm shoulderRim (0.35) on right_1 (Bay 1 King 7) so its outer shoulder separates cleanly from the blue Bay 1 mural in gallery.look
-  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96], shoulderRim: 0.35, beltChamfer: 0.70 },
+  right_1: { exposure: 0.80, enamelSaturation: 1.56, enamelGain: 1.12, enamelRoughnessCap: 0.38, contrast: 1.42, blueLift: 0.5, saturation: 1.06, metalTint: [0.98, 1.00, 0.96], beltChamfer: 0.70 },
   // quality3 trial 5: cracked matte carved lapis stone robe (less glossy lacquer) and richer antique-gold face/collar on King 8
   // quality3 trial 24: warm burnished royal gold patina contrasting against King 8's cobalt-lapis robe and right_2's cool electrum
   // quality3 trial 66: deepen sculpted hammered-gold contrast on King 8's face, cheekbones, and mirror rim while preserving cracked matte lapis robe
@@ -204,30 +200,26 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 85: raise flat contrast (0.90 -> 1.18) and harmonize aged mineral lapis zigzag with left_2 for sculpted hammered antique gold relief in Bay 5 shadow
   // quality3 trial 102: harmonize far-bay King 6 (left_5) warm copper-amber cast with Bay 2 left_2 satin antique yellow-gold (T97) while preserving aged mineral lapis zigzag in Bay 5 shadow
   // quality3 trial 113: harmonize left_5 (Bay 5 King 6) aged mineral lapis zigzag enamel with Bay 2 left_2 (T111) while keeping its calibrated Bay 5 antique gold relief
-  // quality3 trial 127: refine left_5 (Bay 5 King 6) satin antique yellow-gold metalTint & subtle shoulderRim (0.45) to complete far-bay shoulder separation against the blue Bay 5 mural
-  left_5: { exposure: 0.92, enamelSaturation: 1.54, enamelGain: 1.16, enamelRoughnessCap: 0.40, contrast: 1.20, blueLift: 1, blueTint: [1.05, 1.42, 2.38], saturation: 1.15, metalTint: [1.00, 0.99, 0.92], shoulderRim: 0.45 },
+  left_5: { exposure: 0.92, enamelSaturation: 1.54, enamelGain: 1.16, enamelRoughnessCap: 0.40, contrast: 1.20, blueLift: 1, blueTint: [1.05, 1.42, 2.38], saturation: 1.15, metalTint: [1.02, 0.98, 0.89] },
   // quality3 trial 63: far-bay King 7 (right_5, unlit bay 5) sits in deep shadow behind bay-4's lit pillar;
   // lift its indirect dark-gold reflection (zero emissive, zero new lights) so scorpion crown, crossed daggers, and scale robe read cleanly in shadow.
   // quality3 trial 82: refine right_5's low-contrast copper-orange tone (contrast 0.88) into sculpted antique yellow-gold harmonizing with Bay 1 King 7
   // quality3 trial 109: deepen right_5's sculpted satin antique gold contrast and lift ruby-cloisonne scale clarity to harmonize with Bay 1 King 7 (T95)
   // quality3 trial 126: refine right_5 (Bay 5 King 7) satin antique yellow-gold metalTint & subtle shoulderRim (0.45) so its shadowed shoulder separates cleanly from the blue Bay 5 mural
-  // quality3 trial 132: add subtle warm beltChamfer (0.55) on right_5 (Bay 5 King 7) matching Bay 1 right_1 so its recessed torso fold bridges cleanly into the ruby-cloisonne scale skirt
-  right_5: { exposure: 1.08, enamelSaturation: 1.50, enamelGain: 1.08, enamelRoughnessCap: 0.42, contrast: 1.18, blueLift: 0.6, saturation: 1.08, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45, beltChamfer: 0.55 },
+  right_5: { exposure: 1.08, enamelSaturation: 1.50, enamelGain: 1.08, enamelRoughnessCap: 0.42, contrast: 1.18, blueLift: 0.6, saturation: 1.08, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45 },
   // quality3 trial 64: far-bay King 2 (right_6, unlit bay 6) inherited bay-2's heavy torch attenuation (exposure 0.62, contrast 1.38)
   // and crushed to a pitch-black cutout behind right_5; calibrate its unlit-bay indirect reflection to dark burnished antique gold in shadow.
   // quality3 trial 89: replace flat low-contrast terracotta-orange look (exposure 1.35, contrast 0.86) with sculpted dark antique hammered gold harmonizing with right_2 in Bay 6 shadow
   // quality3 trial 103: harmonize far-bay King 2 (right_6) copper-bronze forearm/horn cast with Bay 2 right_2 satin antique gold (T99) and lift jewelled red/emerald scale clarity in Bay 6 shadow
   // quality3 trial 121: add subtle warm torch-graze shoulder rim and gently lift Bay 6 shadow balance on right_6 so its ram-horned shoulder silhouette separates cleanly from the dark Bay 6 mural
-  // quality3 trial 135: add subtle warm burnished-gold beltChamfer (0.45) on right_6 (Bay 6 ram-horned King 2) matching Bay 2 right_2 so its torso fold bridges cleanly into the jewelled scale skirt
-  right_6: { exposure: 1.04, enamelSaturation: 1.36, enamelGain: 0.78, enamelRoughnessCap: 0.44, contrast: 1.15, blueLift: 1, blueTint: [0.34, 0.60, 0.88], saturation: 1.12, metalTint: [1.01, 0.99, 0.90], shoulderRim: 0.55, beltChamfer: 0.45 },
+  right_6: { exposure: 1.04, enamelSaturation: 1.36, enamelGain: 0.78, enamelRoughnessCap: 0.44, contrast: 1.15, blueLift: 1, blueTint: [0.34, 0.60, 0.88], saturation: 1.12, metalTint: [1.01, 0.99, 0.90], shoulderRim: 0.55 },
   // quality3 trial 70: far-bay King 3 (left_7, unlit bay 7) inherited bay-3's heavy torch attenuation (exposure 0.30, contrast 1.56)
   // and crushed to a pitch-black silhouette; calibrate its unlit-bay indirect reflection (zero emissive, zero new lights)
   // so sunburst crown, face, emerald-gold scale robe, and mace/spear read as dark burnished antique gold in shadow.
   // quality3 trial 92: replace reddish-copper cast on shoulders/face with sculpted antique yellow-gold and lift emerald-cloisonne scale clarity
   // quality3 trial 107: harmonize far-bay King 3 (left_7) satin antique gold & emerald-cloisonne scales with Bay 3 left_3 (T96)
   // quality3 trial 123: refine left_7 (Bay 7 King 3) satin antique yellow-gold metalTint & subtle shoulderRim so its sunburst-crowned shoulder separates cleanly from the Bay 7 mural
-  // quality3 trial 136: add subtle warm burnished-gold beltChamfer (0.45) on left_7 (Bay 7 King 3) matching Bay 3 left_3 so its pectoral fold bridges cleanly into the emerald-gold lattice skirt
-  left_7: { exposure: 0.82, enamelSaturation: 1.52, enamelGain: 0.96, enamelRoughnessCap: 0.40, contrast: 1.22, blueLift: 0.5, saturation: 1.10, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45, beltChamfer: 0.45 },
+  left_7: { exposure: 0.82, enamelSaturation: 1.52, enamelGain: 0.96, enamelRoughnessCap: 0.40, contrast: 1.22, blueLift: 0.5, saturation: 1.10, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45 },
   // quality3 trial 71: far-bay King 8 (right_7, unlit bay 7) inherited bay-3's heavy torch attenuation (exposure 0.33, contrast 1.55, enamelGain 0.44)
   // and crushed to a pitch-black void; calibrate its unlit-bay indirect reflection (zero emissive, zero new lights)
   // so beaded cap, face, handheld mirror, and starry indigo tunic read as dark burnished gold & nocturnal lapis in shadow.
@@ -288,10 +280,6 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
  * while preserving the aged deep indigo beard and crisp jewelled red/emerald scale enamel.
  * Quality3 trial 114: gently lift King 2's jewelled red/emerald scale enamel clarity in Bay 2 torchlight to
  * harmonize with Bay 1 right_1 (T110) while keeping aged deep indigo beard and satin antique gold untouched.
- * Quality3 trial 130: add subtle warm torch-graze shoulderRim (0.35) on Bay 2 ram-horned King 2 (right_2)
- * so its outer shoulder separates cleanly from the blue Bay 2 mural in gallery.look.
- * Quality3 trial 133: add subtle warm burnished-gold beltChamfer (0.45) on Bay 2 ram-horned King 2 (right_2)
- * so its torso-to-jewelled-scale-skirt fold bridges smoothly under Bay 2 torchlight.
  */
 const KING_TUNE_RIGHT_2: KingSurfaceTune = {
   exposure: 0.56,
@@ -303,8 +291,6 @@ const KING_TUNE_RIGHT_2: KingSurfaceTune = {
   blueTint: [0.28, 0.55, 0.8],
   saturation: 1.15,
   metalTint: [1.02, 0.98, 0.89],
-  shoulderRim: 0.35,
-  beltChamfer: 0.45,
 };
 
 /** Far-bay clones (bays 5..8) inherit the calibrated surface tune of their source king slot. */
