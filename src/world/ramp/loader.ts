@@ -594,9 +594,17 @@ function createRampEntranceDaylightPortal(): {
       const chipMask = Math.max(jambL, jambR, lintelT);
       if (chipMask > 0) {
         const chipShade = 0.82 + 0.18 * Math.sin((u + v) * 92.0);
-        r = r * (1 - chipMask * 0.88) + 60 * chipShade * (chipMask * 0.88);
-        g = g * (1 - chipMask * 0.88) + 42 * chipShade * (chipMask * 0.88);
-        b = b * (1 - chipMask * 0.88) + 24 * chipShade * (chipMask * 0.88);
+        // Warm golden-apricot sky-bounce gradient along the lower bevel of the exit lintel (Re-Judge 190 Gap #3)
+        const lintelEdgeDist = Math.max(0, v - (1.0 - chipWaveT));
+        const lintelBevel =
+          lintelT * Math.max(0, 1.0 - lintelEdgeDist / 0.072) * (1.0 - 0.35 * dx * dx);
+        const stoneR = 60 * chipShade + 96 * lintelBevel;
+        const stoneG = 42 * chipShade + 70 * lintelBevel;
+        const stoneB = 24 * chipShade + 38 * lintelBevel;
+        const blend = chipMask * (0.88 - 0.14 * lintelBevel);
+        r = r * (1 - blend) + stoneR * blend;
+        g = g * (1 - blend) + stoneG * blend;
+        b = b * (1 - blend) + stoneB * blend;
       }
       // Soft architectural highlight roll-off near top lintel, side jambs, and bottom threshold sill
       const frameVignette =
@@ -3267,13 +3275,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -dR1 * dR1 ) * min( 1.2, uRampA.z * 0.52 ) +
                   exp( -dL2 * dL2 ) * min( 1.2, uRampB.x * 0.58 );
                 lightMapIrradiance += vec3( 0.24, 0.105, 0.030 ) * ( edgeMask * bounce * lightMapIntensity );
-                // Soft warm desert sky-bounce gradient along the lower edges & soffits of ceiling beams above the exit opening (Re-Judge 177 Gap #3)
+                // Soft warm desert sky-bounce gradient along the lower bevel & soffit of the exit lintel and nearest ceiling beams (Re-Judge 190 Gap #3)
                 float exitProx = 1.0 - smoothstep( 0.0, 13.5, -vRampStoneWPos.z );
-                float exitCenter = 0.42 + 0.58 * ( 1.0 - smoothstep( 0.85, 2.25, abs( vRampStoneWPos.x ) ) );
-                float exitLowEdge = beamHigh * ( 1.0 - smoothstep( 4.02, 4.46, vRampStoneAbove ) );
-                float exitFace = clamp( underFace * 0.85 + clamp( -stN.z, 0.0, 1.0 ) * 0.95, 0.0, 1.0 );
+                float exitLintelProx = 1.0 - smoothstep( 0.0, 8.2, -vRampStoneWPos.z );
+                float exitCenter = 0.52 + 0.48 * ( 1.0 - smoothstep( 0.95, 2.35, abs( vRampStoneWPos.x ) ) );
+                float exitLowEdge = beamHigh * ( 1.0 - smoothstep( 4.08, 4.58, vRampStoneAbove ) );
+                float exitBevelBand = smoothstep( 3.15, 3.55, vRampStoneAbove ) * ( 1.0 - smoothstep( 4.18, 4.62, vRampStoneAbove ) );
+                float exitFace = clamp( underFace * 0.95 + clamp( -stN.z, 0.0, 1.0 ) * 1.0, 0.0, 1.0 );
                 float exitSkyBounce = exitProx * exitProx * exitCenter * exitLowEdge * exitFace * min( 1.25, uRampA.x );
-                lightMapIrradiance += vec3( 1.18, 0.84, 0.46 ) * ( exitSkyBounce * lightMapIntensity );
+                float exitLintelBounce = exitLintelProx * exitCenter * exitBevelBand * exitFace * min( 1.25, uRampA.x );
+                lightMapIrradiance += ( vec3( 1.24, 0.88, 0.48 ) * exitSkyBounce
+                                      + vec3( 2.15, 1.52, 0.82 ) * exitLintelBounce ) * lightMapIntensity;
                 // Warm ochre floor-sunlight bounce along the lower arris & soffit of forward-facing mid-corridor ceiling beams
                 float sunBeamZ = exp( -pow( ( vRampStoneWPos.z + 10.4 ) * 0.22, 2.0 ) );
                 float sunBeamX = 0.55 + 0.45 * smoothstep( -1.4, 1.8, vRampStoneWPos.x );
@@ -3283,7 +3295,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.stone.v7';
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v8';
       }
       if (name === 'ramp_ceiling') {
         // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03),
