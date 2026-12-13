@@ -323,11 +323,14 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       finishInstanceUpdate(geom.debrisSparksMesh);
     }
 
-    // 8. Blinding warm canyon-mouth daylight rescue shaft intensifies toward exit rescue
+    // 8. Rescue spot light intensity; daylight shaft cones stay off whenever escape is active
+    // so they never disagree with Entry Ramp's night-escape daylight gate (m.escapeActive in blockout.ts:1280).
     const shimmer = 0.92 + 0.08 * smoothNoise(seed, SHIMMER_STREAM, 0, t * 2.4);
     const rescueStrength = (0.22 + 0.78 * Math.pow(progress, 0.8)) * shimmer;
-    materials.daylightShaftOuter.opacity = 0.34 * rescueStrength;
-    materials.daylightShaftCore.opacity = 0.56 * rescueStrength;
+    materials.daylightShaftOuter.opacity = 0;
+    materials.daylightShaftCore.opacity = 0;
+    geom.daylightShaftOuterMesh.visible = false;
+    geom.daylightShaftCoreMesh.visible = false;
     rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
 
     // 9. Exterior night transition (SR4 13a / 13b): smooth twilight crossfade across progress 0.58..0.90
@@ -426,10 +429,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
           (ESCAPE_NIGHT_SPEC.facadeSpotTarget[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2]) * nightBlend,
       );
       const shaftFade = 1 - nightBlend;
-      materials.daylightShaftOuter.opacity *= shaftFade;
-      materials.daylightShaftCore.opacity *= shaftFade;
-      geom.daylightShaftOuterMesh.visible = nightBlend < 0.98;
-      geom.daylightShaftCoreMesh.visible = nightBlend < 0.98;
+      materials.daylightShaftOuter.opacity = 0;
+      materials.daylightShaftCore.opacity = 0;
+      geom.daylightShaftOuterMesh.visible = false;
+      geom.daylightShaftCoreMesh.visible = false;
       // Fade glowing interior debris sparks & warm dust haze out into cool moonlit mist outside
       geom.debrisSparksMesh.visible = active && nightBlend < 0.98;
       materials.debrisSpark.opacity = 0.92 * shaftFade;
@@ -473,8 +476,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1],
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2],
       );
-      geom.daylightShaftOuterMesh.visible = !deepInteriorEscape;
-      geom.daylightShaftCoreMesh.visible = !deepInteriorEscape;
+      geom.daylightShaftOuterMesh.visible = false;
+      geom.daylightShaftCoreMesh.visible = false;
       geom.debrisSparksMesh.visible = active;
       materials.debrisSpark.opacity = 0.92;
       materials.dustHazeSheet.color.setHex(0xf4dfb4);
