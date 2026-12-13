@@ -998,8 +998,9 @@ function applyWristCuffOcclusion(
             g *= 1.0 - totalAO * 0.80;
             b *= 1.0 - totalAO * 0.88;
 
-            // Q3 Trial 100 + 126: subtle warm capillary fingertip blush on the pressurized outer curled distal pads,
-            // natural keratin lift on the right hand's dorsal finger & thumb nail plates, and crisp DIP/cuticle-fold rim shading
+            // Q3 Trial 100 + 126 + 143: subtle warm capillary fingertip blush & cross-frame torch-side
+            // subsurface warmth on the pressurized outer curled distal pads, natural keratin lift on the right
+            // hand's dorsal finger & thumb nail plates, and crisp DIP/cuticle-fold rim shading
             const tipBlush =
               smooth01((wF3 + wT3 * 0.85 - 0.35) / 0.42) *
               smooth01((0.35 - Math.abs(ny - 0.10)) / 0.35) *
@@ -1008,6 +1009,15 @@ function applyWristCuffOcclusion(
               r *= 1.0 + 0.16 * tipBlush;
               g *= 1.0 + 0.03 * tipBlush;
               b *= 1.0 - 0.06 * tipBlush;
+            }
+            const wrapWarmR =
+              smooth01((wF3 * 0.95 + wF2 * 0.55 - 0.28) / 0.46) *
+              smooth01((ny * 0.55 - nx * 0.65 + 0.22) / 0.78) *
+              (1.0 - totalAO * 0.80);
+            if (wrapWarmR > 0.005) {
+              r *= 1.0 + 0.13 * wrapWarmR;
+              g *= 1.0 + 0.05 * wrapWarmR;
+              b *= 1.0 - 0.04 * wrapWarmR;
             }
             const dipCuticleR =
               Math.min(1, 3.6 * wF2 * wF3 + 3.2 * wT2 * wT3) *
