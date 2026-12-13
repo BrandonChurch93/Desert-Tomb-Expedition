@@ -1241,10 +1241,23 @@ varying vec3 vMrEmisAdd;`,
           : 0;
       const cobbleDust = lowCobbleMask * 0.38;
 
-      const base = Math.max(0.26, Math.min(1.12, groundAO * patina + cobbleDust + strataLift));
-      colors[i * 3] = Math.min(1.18, base * (1.0 + rim * 0.75) + cobbleDust * 0.14 + strataCool * 0.45);
-      colors[i * 3 + 1] = Math.min(1.18, base * (1.0 + rim * 0.95) + cobbleDust * 0.10 + strataCool * 0.68);
-      colors[i * 3 + 2] = Math.min(1.24, base * (1.0 + rim * 1.25) + cobbleDust * 0.09 + strataCool * 1.00);
+      // Fractured sandstone bedding & cool moonlit ridge cleavage on close-up s13b canyon-mouth talus boulders
+      const isMouthBoulder = pz > 16.0 && py > -1.10 && py < 0.15;
+      let boulderRelief = 0;
+      let boulderCool = 0;
+      if (isMouthBoulder) {
+        const bHeight = Math.max(0, Math.min(1, (py - -1.10) / 0.24)) * Math.max(0, Math.min(1, (0.15 - py) / 0.25));
+        const bCleave = Math.sin(px * 4.8 + py * 10.5 + pz * 3.9) * 0.5 + 0.5;
+        const bMicro = Math.cos(px * 9.4 - pz * 7.6 + py * 15.0) * 0.5 + 0.5;
+        const bRidge = Math.pow(bCleave, 2.0) * Math.max(0, Math.min(1, (ny + 0.12) / 0.85));
+        boulderRelief = ((bCleave - 0.48) * 0.24 + (bMicro - 0.5) * 0.12) * bHeight;
+        boulderCool = bRidge * bHeight * 0.14;
+      }
+
+      const base = Math.max(0.24, Math.min(1.14, groundAO * patina + cobbleDust + strataLift + boulderRelief));
+      colors[i * 3] = Math.min(1.18, base * (1.0 + rim * 0.75) + cobbleDust * 0.14 + strataCool * 0.45 + boulderCool * 0.55);
+      colors[i * 3 + 1] = Math.min(1.18, base * (1.0 + rim * 0.95) + cobbleDust * 0.10 + strataCool * 0.68 + boulderCool * 0.76);
+      colors[i * 3 + 2] = Math.min(1.24, base * (1.0 + rim * 1.25) + cobbleDust * 0.09 + strataCool * 1.00 + boulderCool * 1.05);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   };
