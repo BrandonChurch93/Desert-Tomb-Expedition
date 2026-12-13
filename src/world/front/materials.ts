@@ -422,17 +422,23 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     float lapCrease = smoothstep(0.11, 0.0, abs(wy - 0.76)) * smoothstep(0.50, 0.14, abs(sx)) * 0.22;
     float underArmAO = smoothstep(0.20, 0.0, abs(wy - 1.08)) * smoothstep(0.10, 0.30, abs(sx)) * smoothstep(0.48, 0.34, abs(sx)) * 0.20;
     float chinShadow = smoothstep(0.08, 0.0, abs(wy - 1.68)) * smoothstep(0.26, 0.06, abs(sx)) * 0.24;
+    float browAO = smoothstep(0.048, 0.0, abs(wy - 1.79)) * smoothstep(0.17, 0.05, abs(sx)) * 0.18;
+    float collarAO = smoothstep(0.065, 0.0, abs(wy - 1.33)) * smoothstep(0.32, 0.08, abs(sx)) * 0.16;
+    vec2 hVec = vec2(sx, wy - 1.86);
+    float hDistSq = dot(hVec, hVec);
+    float rayRootAO = smoothstep(0.055, 0.095, hDistSq) * smoothstep(0.165, 0.095, hDistSq) * smoothstep(1.74, 1.92, wy) * 0.24;
+    float rayTipGlow = smoothstep(0.18, 0.38, hDistSq) * smoothstep(1.78, 2.02, wy);
     float shoulderDust = smoothstep(0.075, 0.0, abs(wy - 1.54)) * smoothstep(0.10, 0.22, abs(sx)) * smoothstep(0.48, 0.34, abs(sx));
     float lapDust = smoothstep(0.065, 0.0, abs(wy - 0.84)) * smoothstep(0.38, 0.10, abs(sx));
     float ledgeDust = clamp(shoulderDust * 0.68 + lapDust * 0.56, 0.0, 0.80);
-    float crownRim = smoothstep(1.92, 2.38, wy) * 0.14;
+    float crownRim = smoothstep(1.92, 2.38, wy) * 0.14 + rayTipGlow * 0.11;
     float chiselGrain = sin(wy * 34.0 + sin(wx * 8.0 + wz * 6.0) * 1.3) * 0.045 + sin(wx * 19.0 - wy * 15.0 + wz * 11.0) * 0.032;
     float sunlitWarm = smoothstep(0.15, 0.65, wx);
     gl_FragColor.rgb *= mix(vec3(1.01, 0.98, 0.93), vec3(0.99, 0.92, 0.80), sunlitWarm * 0.75);
     vec3 sandCoat = gl_FragColor.rgb * vec3(1.24, 1.10, 0.84) + vec3(0.065, 0.046, 0.022) * (0.55 + 0.45 * sunlitWarm);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, sandCoat, clamp(sandCollar * 0.78 + shinDust * 0.30 + ledgeDust * 0.38, 0.0, 0.86));
-    gl_FragColor.rgb += vec3(0.055, 0.038, 0.014) * crownRim * (0.55 + 0.45 * sunlitWarm);
-    stoneMod *= clamp(0.97 - sunlitWarm * 0.07 - plinthAO - lapCrease - underArmAO - chinShadow + crownRim + chiselGrain + sandCollar * 0.16 + shinDust * 0.05 + ledgeDust * 0.06, 0.56, 1.22);
+    gl_FragColor.rgb += vec3(0.055, 0.038, 0.014) * crownRim * (0.55 + 0.45 * sunlitWarm) + vec3(0.042, 0.026, 0.008) * rayTipGlow * (0.60 + 0.40 * sunlitWarm);
+    stoneMod *= clamp(0.97 - sunlitWarm * 0.07 - plinthAO - lapCrease - underArmAO - chinShadow - browAO - collarAO - rayRootAO + crownRim + chiselGrain + sandCollar * 0.16 + shinDust * 0.05 + ledgeDust * 0.06, 0.52, 1.24);
   }`;
 
     const sandRippleApply = isUnified
