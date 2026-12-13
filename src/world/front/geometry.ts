@@ -46,11 +46,12 @@ export interface FrontGeometryBuild {
  */
 export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry {
   let totalVertices = 0;
+  let totalIndices = 0;
   let hasAnyColor = false;
   const prepared: THREE.BufferGeometry[] = [];
 
   for (const part of parts) {
-    const g = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
+    const g = part.geometry.clone();
     if (part.matrix) {
       g.applyMatrix4(part.matrix);
     }
@@ -66,6 +67,7 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
       hasAnyColor = true;
     }
     totalVertices += pos.count;
+    totalIndices += g.index ? g.index.count : pos.count;
     prepared.push(g);
     part.geometry.dispose();
   }
@@ -74,8 +76,10 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
   const normals = new Float32Array(totalVertices * 3);
   const uvs = new Float32Array(totalVertices * 2);
   const colors = hasAnyColor ? new Float32Array(totalVertices * 3) : null;
+  const indices = totalVertices > 65535 ? new Uint32Array(totalIndices) : new Uint16Array(totalIndices);
 
   let offset = 0;
+  let idxOffset = 0;
   for (const g of prepared) {
     const pos = g.attributes.position as THREE.BufferAttribute;
     const norm = g.attributes.normal as THREE.BufferAttribute;
@@ -107,6 +111,17 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
       }
     }
 
+    if (g.index) {
+      const srcIdx = g.index;
+      for (let i = 0; i < srcIdx.count; i++) {
+        indices[idxOffset++] = srcIdx.getX(i) + offset;
+      }
+    } else {
+      for (let i = 0; i < count; i++) {
+        indices[idxOffset++] = offset + i;
+      }
+    }
+
     offset += count;
     g.dispose();
   }
@@ -118,6 +133,7 @@ export function mergeGeometryParts(parts: GeometryPart[]): THREE.BufferGeometry 
   if (colors) {
     merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   }
+  merged.setIndex(new THREE.BufferAttribute(indices, 1));
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;

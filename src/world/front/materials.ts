@@ -623,8 +623,8 @@ varying vec4 vCliffCourtB;`;
   vec3 vBounceTone = (mix(vec3(0.62, 0.40, 0.24), vec3(0.78, 0.49, 0.26), clamp(vExitGlow * 0.65 + vExitMouthRim * 0.45 + vExitAperture * 0.55, 0.0, 1.0)) + vec3(0.30, 0.18, 0.08) * vCourtEdgeRim + vec3(0.16, 0.10, 0.05) * vUpperSkyRim + vec3(0.20, 0.12, 0.05) * vExitMouthRim + vec3(0.18, 0.11, 0.05) * vExitAperture) * (1.0 - vFloorCove * 0.65);
   vec3 vBaseShade = mix(vShadowTone, vBounceTone, vRimLight);
   vec3 vRimScale = vec3(1.52, 1.04, 0.62) * ((vRimLight * vRimLight + 0.10 + vSkyFill * 0.055 + vCourtEdgeRim * 0.34 + vUpperSkyRim * 0.16 + vExitMouthRim * 0.22 + vExitAperture * 0.20) * 0.46);
-  vRockShadeA = vec4(vBaseShade, vLipGain);
-  vRockShadeB = vec4(vRimScale, 0.44 + rn.y * 0.40 - rn.z * 0.24);`
+  vRockShadeA = vec4(vBaseShade + vRimScale * 0.26, vLipGain);
+  vRockShadeB = vec4(vRimScale * 0.88, 0.44 + rn.y * 0.40 - rn.z * 0.24);`
       : `  vec3 rn = normalize(mat3(modelMatrix) * normal);
   float vMidBlend = clamp((rwz - 3.8) * 0.769231, 0.0, 1.0);
   float vMouthShade = clamp((4.8 - rwz) * 0.333333, 0.0, 1.0);
@@ -645,8 +645,8 @@ varying vec4 vCliffCourtB;`;
   vec3 vBounceTone = mix(vec3(0.50, 0.35, 0.25), vec3(0.74, 0.48, 0.28), vExitGlow);
   vec3 vBaseShade = mix(vShadowTone, vBounceTone, vRimLight);
   vec3 vRimScale = vec3(1.18, 0.85, 0.58) * ((vRimLight * vRimLight + 0.175 + vSkyFill * 0.075) * 0.42);
-  vRockShadeA = vec4(vBaseShade, vLipGain);
-  vRockShadeB = vec4(vRimScale, 0.44 + rn.y * 0.40 - rn.z * 0.24);
+  vRockShadeA = vec4(vBaseShade + vRimScale * 0.26, vLipGain);
+  vRockShadeB = vec4(vRimScale * 0.86, 0.44 + rn.y * 0.40 - rn.z * 0.24);
   vCliffCourtA = vec4(vCliffShadow, max(0.0, rn.y) * 0.55);
   vCliffCourtB = vec4(vCliffSun, vMidBlend);`;
 
@@ -666,6 +666,7 @@ vRockWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
   float rwx = vRockWorldPos.x;
   float rwy = vRockWorldPos.y;
   float rwz = vRockWorldPos.z;
+  vRockWorldPos.y = rwz + rwx * 0.65;
   float rSide = rwx >= 0.0 ? 1.0 : -1.0;
   float vMacroCol = 0.5 + 0.5 * sin(rwz * 0.37 + rwy * 0.29 + rwx * 0.19);
   float vRoughScale = mix(0.70, 1.22, 0.5 + 0.5 * sin(rwz * 0.61 - rwy * 0.43 + rSide * 1.35));
@@ -679,7 +680,7 @@ ${outerVertexBody}
 
     const canyonOnlyGlsl = `  // Outer slot canyon (z >= 6.4): macro directional/bounce lighting hoisted to vertex shader via vRockShadeA/B
   float lipCatch = clamp(shelfLip * vRockShadeA.w + max(0.0, bumpSlope) * 0.50 + max(0.0, microGrain) * 0.16, 0.0, 1.0);
-  vec3 finalRockShade = vRockShadeA.rgb + vRockShadeB.rgb * (0.26 + lipCatch * 0.88);
+  vec3 finalRockShade = vRockShadeA.rgb + vRockShadeB.rgb * lipCatch;
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
 
     const outerContrastGlsl = isOuterCanyon
@@ -688,7 +689,7 @@ ${outerVertexBody}
   float cliffRim = clamp(vCliffCourtA.w + shelfLip * 0.45, 0.0, 1.0);
   vec3 courtShade = mix(vCliffCourtA.rgb, vCliffCourtB.rgb, cliffRim);
   float lipCatch = clamp(shelfLip * vRockShadeA.w + max(0.0, bumpSlope) * 0.50 + max(0.0, microGrain) * 0.16, 0.0, 1.0);
-  vec3 canyonShade = vRockShadeA.rgb + vRockShadeB.rgb * (0.26 + lipCatch * 0.86);
+  vec3 canyonShade = vRockShadeA.rgb + vRockShadeB.rgb * lipCatch;
   vec3 finalRockShade = mix(courtShade, canyonShade, vCliffCourtB.w);
   gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
 
@@ -739,22 +740,22 @@ vec3 frontRockFastSin3(vec3 x) {
         '#include <tonemapping_fragment>',
         `{
   float wx = vRockWorldPos.x;
-  float wy = vRockWorldPos.y;
+  float rpX = vRockWorldPos.y;
   float wz = vRockWorldPos.z;
 ${nrmDeclGlsl}
   // Seamless world-space wall coordinates (macro sin folds hoisted to vertex shader via vRockMacro)
-  float sideSign = wx >= 0.0 ? 1.0 : -1.0;
-  vec2 sideOff = wx >= 0.0 ? vec2(17.3, 9.1) : vec2(0.0, 0.0);
-  vec2 rp = vec2(wz + wx * 0.65, wy);
+  float sideFlag = step(0.0, wx);
+  float sideSign = sideFlag * 2.0 - 1.0;
+  vec2 sideOff = vec2(17.3, 9.1) * sideFlag;
   float macroCol = vRockMacro.x;
   float roughScale = vRockMacro.y;
   float bedY = vRockMacro.z;
-  float nBeds = frontRockNoise(vec2(rp.x * 1.15 + sideOff.x, bedY * 3.6 + sideOff.y));
+  float nBeds = frontRockNoise(vec2(rpX * 1.15 + sideOff.x, bedY * 3.6 + sideOff.y));
   // Subtle ~9 deg geological dip + natural ~2.5:1-3:1 sedimentary block proportions (fixes 10:1-12:1 Z-streaking in front.back without dFdx vertical hatching)
-  vec2 rotLedge = vec2(rp.x * 0.988 - bedY * 0.156 + vRockMacro.w, rp.x * 0.156 * sideSign + bedY * 0.988);
+  vec2 rotLedge = vec2(rpX * 0.988 - bedY * 0.156 + vRockMacro.w, rpX * 0.156 * sideSign + bedY * 0.988);
   vec2 nLG = frontRockNoiseLin2(
     vec2(rotLedge.x * 2.05 - nBeds * 0.62, (rotLedge.y + (nBeds - 0.5) * 0.42) * 5.2) + sideOff * 0.7 + 4.2,
-    vec2(rp.x * 8.5 + nBeds * 2.1, bedY * 14.0 - nBeds * 1.8) + sideOff * 0.35 + 5.1
+    vec2(rpX * 8.5 + nBeds * 2.1, bedY * 14.0 - nBeds * 1.8) + sideOff * 0.35 + 5.1
   );
   float nLedge = nLG.x;
   float nGrit = nLG.y;
@@ -762,7 +763,7 @@ ${nrmDeclGlsl}
   vec3 sin3 = frontRockFastSin3(vec3(
     bedY * 2.15 + nBeds * 1.85 + wz * 0.42,
     bedY * 5.35 - nBeds * 1.35 + wz * 0.85,
-    bedY * 28.0 + nBeds * 3.4 + rp.x * 1.6
+    bedY * 28.0 + nBeds * 3.4 + rpX * 1.6
   ));
   float bedWave = sin3.x * 0.56 + sin3.y * 0.44;
   vec4 c1 = clamp(vec4(-0.32 - bedWave, bedWave - 0.30, nBeds - 0.26, nLedge - 0.30) * vec4(2.173913, 2.173913, 2.941176, 2.777778), 0.0, 1.0);
