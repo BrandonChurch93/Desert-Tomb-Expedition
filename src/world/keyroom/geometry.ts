@@ -1399,11 +1399,15 @@ export function buildKeyroomGeometry(
     { solidName: 'Stone sill and jamb frame of gear recess', kind: 'wall' },
   );
 
-  // Feathered smeared glossy pitch-black oil/grease spill across the gear-recess stone sill (S07)
+  // Feathered smeared glossy pitch-black oil/grease spill across the gear-recess stone sill & front lip drips (S07)
   const greaseParts: GeometryPart[] = [
     {
-      geometry: new THREE.PlaneGeometry(0.46, 0.96),
-      matrix: makeTransform(-2.64, KEYROOM_GEAR_RECESS.sillY + 0.014, -68.98, -Math.PI / 2, 0, 0),
+      geometry: new THREE.PlaneGeometry(0.44, 0.94),
+      matrix: makeTransform(-2.63, KEYROOM_GEAR_RECESS.sillY + 0.021, -69.0, -Math.PI / 2, 0, 0),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(0.52, 0.14),
+      matrix: makeTransform(-2.394, KEYROOM_GEAR_RECESS.sillY - 0.055, -69.0, 0, Math.PI / 2, 0),
     },
   ];
   registerMesh(
