@@ -980,22 +980,31 @@ export function buildCanyonCliffsGeometry(
       spec.id === 'cliff_bend_fill_2' ||
       spec.id === 'cliff_straight_left' ||
       spec.id === 'cliff_straight_right';
+    const isBendFillCliff = spec.id === 'cliff_bend_fill_1' || spec.id === 'cliff_bend_fill_2';
     // Keep canyon mouth cliffs at S01 proportions (~14.5-15m tall, stepping down in craggy terraces on far upper-right)
-    // while keeping cliff_bend_fill_1 tall (>20m) behind the bend so layout bounds remain satisfied.
+    // while keeping cliff_bend_fill_1's central massif >20m behind the bend so layout bounds remain satisfied.
     const effSy = isVisibleMouthCliff
       ? 14.8
       : spec.id === 'cliff_straight_right'
         ? 13.8
         : spec.id === 'cliff_straight_left'
           ? 16.5
-          : sy;
+          : spec.id === 'cliff_bend_fill_1'
+            ? 23.1
+            : spec.id === 'cliff_bend_fill_2'
+              ? 14.4
+              : sy;
     const effCy = CAMP_BOUNDS.floorLevel + effSy * 0.5;
 
     const segX = isVisibleMouthCliff
       ? tier === 'film'
         ? 40
         : 32
-      : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
+      : isBendFillCliff
+        ? tier === 'film'
+          ? 20
+          : 16
+        : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
     const segY = isVisibleMouthCliff
       ? tier === 'film'
         ? 24
@@ -1005,9 +1014,11 @@ export function buildCanyonCliffsGeometry(
       ? tier === 'film'
         ? 6
         : 4
-      : tier === 'film'
-        ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5))
-        : 3;
+      : isBendFillCliff
+        ? 6
+        : tier === 'film'
+          ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5))
+          : 3;
 
     const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
@@ -1082,6 +1093,25 @@ export function buildCanyonCliffsGeometry(
         // Weathered stepped rocky shoulder framing the central canyon cleft (+X end)
         const cleftShoulder = smoothstep(0.72, 0.98, uAlong);
         crestDrop += cleftShoulder * 2.1;
+      } else if (spec.id === 'cliff_bend_fill_1') {
+        // Sculpt upper summit above the mouth rim into a natural stepped red-sandstone mesa ridge
+        // (keeping the center peak >20m for layout bounds while dropping the blocky -X/+X corners cleanly)
+        const endTaper =
+          smoothstep(0.32, 0.0, uAlong) * 5.8 +
+          smoothstep(0.68, 1.0, uAlong) * 5.4;
+        const zEdgeNorm = Math.abs(z) / (sz * 0.5);
+        const rimRound = smoothstep(0.45, 1.0, zEdgeNorm) * smoothstep(0.58, 1.0, hNorm) * 1.4;
+        crestDrop += endTaper + rimRound;
+        // Gently round the upper vertical corners above the mouth cliff height (hNorm > 0.62)
+        const upperCorner =
+          smoothstep(0.62, 1.0, hNorm) *
+          smoothstep(0.65, 1.0, Math.abs(uAlong * 2 - 1)) *
+          smoothstep(0.50, 1.0, zEdgeNorm);
+        x *= 1 - upperCorner * 0.09;
+        z *= 1 - upperCorner * 0.22;
+      } else if (spec.id === 'cliff_bend_fill_2') {
+        const edgeBevel = smoothstep(0.55, 1.0, Math.abs(uAlong * 2 - 1));
+        crestDrop += edgeBevel * 2.2;
       }
 
       if (hNorm > 0.30) {
@@ -1095,7 +1125,7 @@ export function buildCanyonCliffsGeometry(
 
       pos.setXYZ(i, x, y, z);
 
-      if (isVisibleMouthCliff) {
+      if (isVisibleMouthCliff || isBendFillCliff) {
         if (Math.abs(onz) > 0.5) {
           uvAttr.setXY(i, (x + sx * 0.5) / nearWallUvSpan, (y + effSy * 0.5) / nearWallUvSpan);
         } else if (Math.abs(onx) > 0.5) {
