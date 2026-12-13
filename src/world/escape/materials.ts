@@ -111,6 +111,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     name: 'escape_dust_haze_sheet',
     map: atlas.dustHaze,
     color: 0xf4dfb4,
+    vertexColors: true,
     transparent: true,
     opacity: 0.34,
     side: THREE.DoubleSide,

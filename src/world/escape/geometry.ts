@@ -855,6 +855,27 @@ function buildDustSheets(
   }
 
   const geometry = mergeGeometryParts(parts);
+  // Per-sheet vertex tint: keep Area 7 firelit collapse plumes and Area 2 exterior sheets
+  // unchanged while darkening Area 3 (Entry Ramp) and Area 4 (Pillars) corridor sheets so
+  // unlit MeshBasicMaterial never paints bright beige veils across the dark night ramp.
+  const vertCount = geometry.attributes.position.count;
+  const colors = new Float32Array(vertCount * 3);
+  const vertsPerSheet = 6;
+  for (let s = 0; s < ESCAPE_DUST_SHEETS.length; s++) {
+    const areaId = ESCAPE_DUST_SHEETS[s].areaId;
+    const isDarkCorridor = areaId === '3' || areaId === '4';
+    const r = isDarkCorridor ? 0.24 : 1.0;
+    const g = isDarkCorridor ? 0.18 : 1.0;
+    const b = isDarkCorridor ? 0.12 : 1.0;
+    const base = s * vertsPerSheet;
+    for (let v = 0; v < vertsPerSheet && base + v < vertCount; v++) {
+      const idx = (base + v) * 3;
+      colors[idx] = r;
+      colors[idx + 1] = g;
+      colors[idx + 2] = b;
+    }
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'escape_dust_sheets';
   tagMesh(mesh, 'dust_sheets');
