@@ -15,14 +15,14 @@
         "words": "Brandon, Dec 10, 2026, 9:26 PM MT: \"You do another 36 hours of quality\""
       }
     ],
-    "usedHours": 61.69391388888889,
+    "usedHours": 94.02557333333341,
     "startedAt": "2026-12-04T21:21:29.034Z",
     "running": true,
     "buildTeamDone": false,
     "check": "answered"
   },
-  "lastTickAt": "2026-12-11T07:40:30.019Z",
-  "lastStatusAt": "2026-12-08T09:21:12.045Z",
+  "lastTickAt": "2026-12-13T02:34:01.705Z",
+  "lastStatusAt": "2026-12-13T02:34:01.705Z",
   "log": [
     {
       "at": "2026-12-03T00:50:04.081Z",
@@ -139,6 +139,26 @@
     {
       "at": "2026-12-11T07:12:19.540Z",
       "text": "Tick added no time: no tick for 129 minutes, more than 60: no task is taken to have been running, nothing counted."
+    },
+    {
+      "at": "2026-12-11T10:32:13.256Z",
+      "text": "Tick added no time: no tick for 87 minutes, more than 60: no task is taken to have been running, nothing counted."
+    },
+    {
+      "at": "2026-12-12T08:44:45.298Z",
+      "text": "Tick added no time: no tick for 113 minutes, more than 60: no task is taken to have been running, nothing counted."
+    },
+    {
+      "at": "2026-12-12T14:36:03.523Z",
+      "text": "Tick added no time: no tick for 149 minutes, more than 60: no task is taken to have been running, nothing counted."
+    },
+    {
+      "at": "2026-12-12T16:15:26.400Z",
+      "text": "Tick added no time: no tick for 70 minutes, more than 60: no task is taken to have been running, nothing counted."
+    },
+    {
+      "at": "2026-12-12T23:38:35.197Z",
+      "text": "Tick added no time: no tick for 215 minutes, more than 60: no task is taken to have been running, nothing counted."
     }
   ],
   "bootId": "3a74d9fe-5943-4c60-a171-5efef8f3a496",
@@ -148,7 +168,7 @@
     "hoursByPhase": {
       "0": 3.4658802777777775,
       "2": 1.0691352777777778,
-      "3": 95.84864444444446
+      "3": 128.180303888889
     }
   }
 }
