@@ -1601,7 +1601,11 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   perturbVerticesSeeded(ironGeo, seed, hashString(`holder.${variant}`), 0.0007);
   const ironMesh = new THREE.Mesh(
     ironGeo,
-    variant === 'wall' || variant === 'standing' ? materials.agedIron : materials.forgedIron,
+    variant === 'standing'
+      ? materials.standingHolderIron
+      : variant === 'wall'
+        ? materials.agedIron
+        : materials.forgedIron,
   );
   ironMesh.name = `torch_holder_${variant}_iron`;
   root.add(ironMesh);
@@ -1609,7 +1613,10 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   if (rivetParts.length > 0) {
     const rivetGeo = mergeGeometries(rivetParts);
     perturbVerticesSeeded(rivetGeo, seed, hashString(`holder.${variant}.rivets`), 0.0003);
-    const rivetMesh = new THREE.Mesh(rivetGeo, materials.holderRivetIron);
+    const rivetMesh = new THREE.Mesh(
+      rivetGeo,
+      variant === 'standing' ? materials.standingHolderRivetIron : materials.holderRivetIron,
+    );
     rivetMesh.name = `torch_holder_${variant}_rivets`;
     root.add(rivetMesh);
   }
