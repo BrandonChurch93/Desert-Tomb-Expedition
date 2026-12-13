@@ -240,19 +240,20 @@ float pillarsWallSootPlume(vec3 wp) {
   }
   if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
     float nearWallMask = smoothstep(-28.65, -28.15, vWallWorldPos.z);
-    // Cool weathered limestone atmospheric veil across the near entry wall (z ~ -28.0) on walk.return,
-    // tapering naturally into deep ceiling shadow so the carved entry doorway and sunbeam stand out
-    float nearX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.34;
+    // Warm fire-bounced temple limestone across the near south entry wall (z ~ -28.0) on walk.return,
+    // lifting the south doorway surround with flanking oil-trough warmth while tapering into ceiling shadow
+    float nearX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.30;
     float nearBeamSide = 1.0 + smoothstep(-0.6, 2.8, vWallWorldPos.x) * 0.44;
-    float nearCeilAo = 1.0 - smoothstep(3.60, 5.15, vWallWorldPos.y) * 0.58;
-    float nearUpperLift = mix(0.92, 0.72, smoothstep(1.5, 3.8, vWallWorldPos.y));
-    vec3 nearDustyStone = max(diffuseColor.rgb, vec3(0.030, 0.024, 0.018));
-    totalEmissiveRadiance += (nearDustyStone * vec3(1.52, 1.44, 1.32) + vec3(0.024, 0.022, 0.019))
-      * nearWallMask * nearX * nearBeamSide * nearUpperLift * nearCeilAo * uSunPoolIntensity;
+    float nearCeilAo = 1.0 - smoothstep(3.60, 5.15, vWallWorldPos.y) * 0.56;
+    float nearLowerFire = 1.0 - smoothstep(-3.4, 1.4, vWallWorldPos.y);
+    float nearUpperLift = mix(0.96, 0.76, smoothstep(1.5, 3.8, vWallWorldPos.y));
+    vec3 nearDustyStone = max(diffuseColor.rgb, vec3(0.032, 0.025, 0.018));
+    totalEmissiveRadiance += (nearDustyStone * vec3(2.15, 1.72, 1.24) + vec3(0.036, 0.026, 0.016))
+      * nearWallMask * nearX * nearBeamSide * nearUpperLift * nearCeilAo * (1.0 + 0.38 * nearLowerFire) * uSunPoolIntensity;
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v16';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v17';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
