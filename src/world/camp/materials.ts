@@ -413,9 +413,9 @@ float campRockNoise(vec2 p) {
       float cleftLedge = smoothstep(0.24, 0.76, cleftN1) * 0.62 + cleftN2 * 0.38;
       float cleftSeam = smoothstep(0.18, 0.02, abs(fract(cleftBedY * 0.62 + cleftN1 * 0.36) - 0.5));
       float cleftJoint = smoothstep(0.11, 0.015, abs(fract((wx * 0.48 - wz * 0.36) + cleftN1 * 0.32 + wy * 0.04) - 0.5));
-      float cleftRelief = mix(0.62, 1.14, cleftLedge) * (1.0 - cleftSeam * 0.42) * (1.0 - cleftJoint * 0.34);
-      float cleftDepthShade = mix(0.38, 0.80, smoothstep(-1.0, 10.5, wy));
-      vec3 cleftTint = mix(vec3(0.76, 0.65, 0.68), vec3(0.96, 0.80, 0.68), smoothstep(1.5, 11.5, wy));
+      float cleftRelief = mix(0.56, 1.18, cleftLedge) * (1.0 - cleftSeam * 0.54) * (1.0 - cleftJoint * 0.44);
+      float cleftDepthShade = mix(0.32, 0.82, smoothstep(-1.0, 10.5, wy));
+      vec3 cleftTint = mix(vec3(0.74, 0.63, 0.68), vec3(0.98, 0.81, 0.68), smoothstep(1.5, 11.5, wy));
       gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * cleftRelief * cleftDepthShade * cleftTint, cleftWall * 0.92);
     }
 
