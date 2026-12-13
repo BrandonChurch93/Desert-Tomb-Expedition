@@ -322,10 +322,10 @@ float pillarsWallSootPlume(vec3 wp) {
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
     bumpScale: 0.08,
-    color: 0xb59b76,
-    roughness: 0.78,
-    metalness: 0.04,
-    emissive: new THREE.Color(0xffdea0),
+    color: 0xc8c0b2,
+    roughness: 0.80,
+    metalness: 0.03,
+    emissive: new THREE.Color(0xf6e6c4),
     emissiveMap: atlas.sandstoneFloor.map,
     emissiveIntensity: 0.0,
   });
@@ -385,14 +385,14 @@ float pillarsWallSootPlume(vec3 wp) {
       float archEdge = (1.0 - smoothstep(0.0, 0.08, abs(fdY - 1.44))) * smoothstep(-52.68, -52.64, fdZ);
       float torusBand = (1.0 - smoothstep(0.0, 0.11, abs(fdY - 2.45))) * smoothstep(-52.68, -52.62, fdZ);
       float bevelCatch = clamp(sideBevel * (0.55 + 0.45 * fireWarmthY) + underBevel * 0.88 + pilasterFrontEdge * (0.55 + 0.45 * fireWarmthY) + archEdge * 0.65 + torusBand * 0.82 + reliefHighlight * 1.15, 0.0, 1.0);
-      vec3 fireTint = mix(vec3(1.0), vec3(1.36, 1.04, 0.66), bevelCatch * 0.85);
+      vec3 fireTint = mix(vec3(1.0), vec3(1.22, 1.12, 0.96), bevelCatch * 0.65);
       // Warm-dark tonal separation on outer pylon piers so the inner reveal pilasters & sun seal read with monumental contrast
       float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.22;
       // Recessed far door leaves (front face at z ~ -53.00): pale dusty sandstone slab lift in the middle
       // while preserving crisp jamb perimeter AO, center meeting seam, and weathered threshold darkening
       float doorLeafMask = (1.0 - smoothstep(-52.98, -52.92, fdZ)) * (1.0 - smoothstep(1.36, 1.44, fdAx)) * (1.0 - smoothstep(1.36, 1.44, fdY));
       float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.72) * smoothstep(-3.48, -2.85, fdY);
-      vec3 leafSandLift = mix(vec3(1.0), vec3(1.38, 1.36, 1.32), leafCenterField * 0.82);
+      vec3 leafSandLift = mix(vec3(1.0), vec3(1.52, 1.50, 1.46), leafCenterField * 0.88);
       diffuseColor.rgb *= portalAo * outerPierTone * fireTint * leafSandLift * (1.0 + reliefHighlight * 0.55);
     `,
       )
@@ -415,7 +415,7 @@ float pillarsWallSootPlume(vec3 wp) {
     `,
       );
   };
-  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v6';
+  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v7';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
