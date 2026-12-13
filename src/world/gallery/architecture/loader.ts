@@ -485,6 +485,46 @@ if (archStone > 0.5 && (archSlope.x != 0.0 || archSlope.y != 0.0)) {
   material.needsUpdate = true;
 }
 
+/**
+ * Subtle bevelled limestone threshold sill and wind-blown sand dust along the Key Room doorway
+ * entry lip on the gallery floor (`vGalleryPoolPos.z > -71.30`, `|x| < 1.30` in world space).
+ * Zero added geometry, draw calls, texture fetches, or varyings (reuses `vGalleryPoolPos` from
+ * `applyGalleryGrounding`); gated to the doorway entry band only.
+ */
+function applySouthDoorThreshold(material: THREE.MeshStandardMaterial): void {
+  const prevCompile = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_threshold_r4`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prevCompile(shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+if (vGalleryPoolPos.z > -71.25 && abs(vGalleryPoolPos.x) < 1.20) {
+  float tx = abs(vGalleryPoolPos.x);
+  float tz = vGalleryPoolPos.z + 87.35;
+  float ripple = fract(dot(floor(vGalleryPoolPos.xz * 22.0), vec2(0.37, 0.71)));
+  float sillX = clamp((0.60 - tx) * 10.0, 0.0, 1.0);
+  float sillZ = clamp((tz - 16.66) * 14.0, 0.0, 1.0);
+  float sillMask = sillX * sillZ;
+  if (sillMask > 0.0) {
+    float bevelCrest = clamp((tz - 16.67) * 16.0, 0.0, 1.0) * clamp((16.86 - tz) * 12.0, 0.0, 1.0);
+    float innerFade = 1.0 - 0.22 * clamp((tz - 16.88) * 4.0, 0.0, 1.0);
+    float jambSeat = 1.0 - 0.24 * clamp((tx - 0.42) * 9.0, 0.0, 1.0);
+    vec3 sillStone = vec3(0.58, 0.44, 0.28) * ((0.94 + 0.12 * ripple) * innerFade * jambSeat * (1.0 + 0.46 * bevelCrest));
+    diffuseColor.rgb = mix(diffuseColor.rgb, sillStone, 0.90 * sillMask);
+  }
+  float stepGroove = sillX * clamp((tz - 16.59) * 16.0, 0.0, 1.0) * clamp((16.71 - tz) * 20.0, 0.0, 1.0);
+  diffuseColor.rgb *= 1.0 - 0.32 * stepGroove;
+  float dustW = clamp((1.15 - tx) * 1.5, 0.0, 1.0);
+  float dustZ = clamp((tz - (16.16 + 0.08 * ripple)) * 2.4, 0.0, 1.0) * clamp((16.86 - tz) * 6.0, 0.0, 1.0);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.50, 0.29), dustW * dustZ * (0.36 + 0.22 * ripple));
+}`,
+    );
+  };
+  material.needsUpdate = true;
+}
+
 function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
@@ -817,6 +857,8 @@ export async function loadGalleryArchitecture(
         applyGalleryGrounding(material, polishUniforms, 'floor');
         if (partName === 'sand') {
           applySandEdgeFeather(material);
+        } else {
+          applySouthDoorThreshold(material);
         }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
         applyGalleryGrounding(material, polishUniforms, 'plinth');
