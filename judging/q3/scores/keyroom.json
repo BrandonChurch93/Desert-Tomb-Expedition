@@ -2,73 +2,48 @@
   "unit": "keyroom",
   "unit_name": "Key Room",
   "branch": "quality3/keyroom",
-  "commit": "f0af5456b061aed66aea66de894c3bf901fcf3b5",
-  "trials_covered": "Trials 205-206 (T205 7c1b3d8ef matte PBR spiked ceiling slab and bronze spikes; T206 f0af5456b align slab corner suspension chains to visible sculpted monolith's stepped upper tier)",
-  "rejudge": 242,
+  "commit": "0cd69f7a9ded48ebf8d35bffdc5965cd89cb401b",
+  "trials_covered": "Trial 207 (41117002b opaque seam backing sealing the 8-px west-wall recess seam & north-wall base seam) + separate commit 0cd69f7a9 (autopilot: apply targetStateId when move_to completes)",
+  "rejudge": 248,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "b8288e74c9528e6ee91d0598781187fb410aa0df",
-  "sheet": "judging/q3/sheets/keyroom-f0af5456-sheet.jpg",
+  "previous_commit": "f0af5456b061aed66aea66de894c3bf901fcf3b5",
+  "sheet": "judging/q3/sheets/keyroom-0cd69f7a-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "judging_views": {
     "fixed_views_for_score": [
-      "keyroom.test (rough)",
-      "keyroom.test (film)"
+      "keyroom.test (rough)"
     ],
-    "off_judged_views_observation": "Upward and angled close-ups of the spiked ceiling slab with carried torch confirm Trial 205's matte carved sandstone PBR slab and rich bronze spikes (zero glossy sheen) and Trial 206's four corner suspension chains bolted cleanly to the visible monolith (zero chains hanging in empty air).",
+    "off_judged_views_observation": "Small re-check per Lead Status 455: keyroom.test 207 alone vs 207 + Gallery Hall 90fba90de = 0/921,600 px (max_diff 0/255). keyroom.test 207 alone vs 206 alone (f0af5456b) = 8/921,600 px (0.0009%, max_diff 181/255) at the exact 8 seam pixels only: (360,67), (361,116), (361,117), (367,413), (369,510), (370,559), (481,570), (492,571); 0 extra draw calls (668 -> 668).",
     "known_player_path_defects": "None observed on Key Room."
   },
-  "commit_826e6355": {
-    "present": true,
-    "commit_on_branch": "8de6364f4",
-    "still_fresh_test": "PASS (1/1 in 212.49 s, 0 diff px)"
-  },
-  "reopened_surfaces": [
-    {
-      "trial": "T205 (7c1b3d8ef)",
-      "surface": "matte PBR spiked ceiling slab and bronze spikes",
-      "shows_at_normal_size": true
-    },
-    {
-      "trial": "T206 (f0af5456b)",
-      "surface": "slab corner suspension chain anchors aligned to visible monolith",
-      "shows_at_normal_size": true
-    }
-  ],
-  "frametime": {
-    "method": "3-leg 30-draw A/B/A",
-    "loadavg_before": "2.61 2.31 2.37",
-    "views": {
-      "keyroom.test": {
-        "legs_ms": { "A1": 2040.1, "B1": 2009.5, "A2": 1990.6 },
-        "base_midpoint_ms": 2015.35,
-        "base_spread_pct": 2.46,
-        "trial_median_ms": 2009.5,
-        "delta_vs_base_midpoint_pct": -0.29,
-        "delta_vs_fastest_base_pct": 0.95,
-        "draw_calls": 180,
-        "triangles": 1124401,
-        "base_draw_calls": 170,
-        "base_triangles": 1119186,
-        "verdict": "PASS (conservative slowest-trial vs fastest-base +0.95% <= +1.5%)"
-      }
-    }
+  "seam_recheck": {
+    "alone_vs_hall_90fba90d_diff_px": 0,
+    "alone_vs_hall_90fba90d_max_diff": 0,
+    "t207_vs_t206_diff_px": 8,
+    "t207_vs_t206_max_diff": 181,
+    "draw_calls_t206": 668,
+    "draw_calls_t207": 668
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
+    "command": "npx vitest run --maxWorkers=1 (still-fresh solo + remaining 103 files)",
     "files_passed": 104,
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh_ms": 212486,
+    "still_fresh_s": 210.042,
+    "still_fresh_loadavg": "1.97 1.05 1.37",
+    "still_fresh_checkout": "fresh checkout (/dev/shm/judge-q3)",
+    "still_fresh_codehash_s": 0.756,
+    "still_fresh_within_30s_of_300s": false,
     "verdict": "PASS"
   },
   "resources": {
-    "root_free_mb": 1556,
-    "dev_shm_free_mb": 1489,
-    "mem_available_mb": 4695
+    "root_free_mb": 1540,
+    "dev_shm_free_mb": 1487,
+    "mem_available_mb": 4714
   },
-  "notes": "Full re-score on fixed views keyroom.test (rough & film) holds 9.9. Upward and angled ceiling-slab close-ups confirm Trial 205's matte sandstone PBR slab and warm bronze spikes and Trial 206's four corner suspension chains cleanly aligned to the visible monolith with zero empty-air overhang. Timing on keyroom.test lands at -0.29% vs midpoint and +0.95% vs fastest baseline leg (conservative pass <= +1.5%, base spread 2.46%); 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 212.49 s.",
-  "timestamp_mt": "2026-12-13 10:47:30 MST"
+  "notes": "Key Room Trial 207 (41117002b) + separate autopilot label commit (0cd69f7a9) PASS at 9.9. Alone vs Hall 90fba90de = 0 px; 207 vs 206 = exact 8 seam px only (0 extra draw calls). Solo freshness PASS in 210.042 s (fresh checkout /dev/shm/judge-q3, codeHash 0.756 s/call, 90.0 s headroom); full suite 104/104 files 687/687 tests PASS.",
+  "timestamp_mt": "2026-12-13 14:31:00 MST"
 }
