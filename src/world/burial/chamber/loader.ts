@@ -586,20 +586,21 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               reflectedLight.indirectSpecular += vec3( 0.056, 0.040, 0.024 ) * _chRidge * _chRim * _chDark * ( 0.30 + 0.70 * _bFresnel ) * _mLit;
             }
             if ( vBurialWorldPos.y > -2.26 && vBurialWorldPos.x > -0.40 && vBurialWorldPos.z < -110.15 && vBurialWorldNormal.y < 0.35 && ( vBurialWorldNormal.x < -0.15 || vBurialWorldNormal.y < -0.15 ) ) {
-              // Whisper of fine carved granite grain & warm gold-mask bounce along the lower bevel edge of the lifted sarcophagus lid (Re-Judge 183 Gap #3 / T130; zero when unlit)
+              // Fine carved granite grain & warm gold-mask bounce along the lower chamfered underside bevel of the lifted sarcophagus lid (Re-Judge 183/195 Gap #3 / T130/T148; zero when unlit)
               vec3 _ubVec = vec3( -0.08, -2.44, -111.18 ) - vBurialWorldPos;
               float _ubDist2 = dot( _ubVec, _ubVec );
-              float _ubFall = clamp( 1.0 - _ubDist2 * 0.72, 0.0, 1.0 );
+              float _ubFall = clamp( 1.0 - _ubDist2 * 0.56, 0.0, 1.0 );
               _ubFall *= _ubFall;
-              float _ubFace = clamp( dot( vBurialWorldNormal, normalize( _ubVec ) ) * 0.75 + 0.42, 0.20, 1.0 );
-              float _ubEdge = 0.38 + 0.62 * clamp( ( -2.14 - vBurialWorldPos.y ) * 9.5, 0.0, 1.0 );
+              float _ubFace = clamp( dot( vBurialWorldNormal, normalize( _ubVec ) ) * 0.78 + 0.44, 0.22, 1.0 );
+              float _ubEdge = 0.35 + 0.65 * clamp( ( -2.14 - vBurialWorldPos.y ) * 10.5, 0.0, 1.0 );
+              float _ubChamfer = clamp( ( -2.165 - vBurialWorldPos.y ) * 15.0, 0.0, 1.0 );
               vec2 _ubLp = vec2( vBurialWorldPos.z * 1.15 + vBurialWorldPos.x * 0.65, vBurialWorldPos.y * 2.2 );
               float _ubStroke = abs( fract( ( _ubLp.x * 0.86 + _ubLp.y * 0.51 ) * 112.0 ) * 2.0 - 1.0 );
               float _ubBreak = _bVNoise( _ubLp * 28.0 );
               float _ubRidge = smoothstep( 0.40, 0.92, _ubStroke ) * ( 0.40 + 0.60 * _ubBreak );
               float _ubLit = clamp( dot( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3( 1.0 ) ) * 12.0, 0.0, 1.0 );
-              reflectedLight.indirectDiffuse += vec3( 0.105, 0.066, 0.018 ) * _ubFall * _ubFace * _ubEdge * ( 0.78 + 0.22 * _ubBreak ) * _ubLit;
-              reflectedLight.indirectSpecular += vec3( 0.058, 0.038, 0.016 ) * _ubRidge * _ubFall * _ubEdge * ( 0.35 + 0.65 * _bFresnel ) * _ubLit;
+              reflectedLight.indirectDiffuse += vec3( 0.165, 0.098, 0.024 ) * _ubFall * _ubFace * ( _ubEdge + 0.55 * _ubChamfer ) * ( 0.78 + 0.22 * _ubBreak ) * _ubLit;
+              reflectedLight.indirectSpecular += vec3( 0.112, 0.068, 0.020 ) * ( _ubRidge * 0.75 + 0.48 * _ubChamfer ) * _ubFall * _ubEdge * ( 0.35 + 0.65 * _bFresnel ) * _ubLit;
             }`,
           );
         }
