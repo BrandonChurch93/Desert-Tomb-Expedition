@@ -177,34 +177,38 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
             float crease = smoothstep(0.07, 0.50, luma);
             vec3 tint = mix(vec3(0.84, 0.74, 0.56), vec3(1.16, 1.07, 0.87), crease);
             vec3 khaki = muted * tint * mix(0.28, 1.46, crease);
-            // Readable coarse-spun ancient Egyptian flax linen weave + fine micro-threads + cross-slubs + ancient embalming-resin mottling (S11 / T144)
+            // Readable ancient hand-loomed Egyptian flax linen weave: crisp over-under warp/weft threads, fine micro-fibers, slubs, frayed bandage selvedge & myrrh/bitumen fold staining (S11 / T144 / T160)
             vec2 lPos = vMummyLocalPos.xz;
-            vec2 wGridC = lPos * 96.0;
+            vec2 wGridC = lPos * 132.0;
             vec2 wCellC = floor(wGridC);
             vec2 wTfC = abs(fract(wGridC) * 2.0 - 1.0);
-            float weaveCoarse = mix(wTfC.x, wTfC.y, mod(wCellC.x + wCellC.y, 2.0)) * 0.68 + min(wTfC.x, wTfC.y) * 0.32;
-            vec2 wGridF = lPos * 195.0;
+            float wCheck = mod(wCellC.x + wCellC.y, 2.0);
+            float weaveOver = mix(wTfC.x, wTfC.y, wCheck);
+            float weaveGap = min(wTfC.x, wTfC.y);
+            float weaveCoarse = weaveOver * 0.72 + weaveGap * 0.28;
+            vec2 wGridF = lPos * 275.0;
             vec2 wTfF = abs(fract(wGridF) * 2.0 - 1.0);
             float weaveFine = 0.5 * (wTfF.x + wTfF.y);
-            float warpWeft = weaveCoarse * 0.68 + weaveFine * 0.32;
-            float slubX = abs(fract(lPos.x * 44.0 + lPos.y * 3.8) * 2.0 - 1.0);
-            float slubZ = abs(fract(lPos.y * 48.0 - lPos.x * 4.2) * 2.0 - 1.0);
+            float warpWeft = weaveCoarse * 0.70 + weaveFine * 0.30;
+            float slubX = abs(fract(lPos.x * 52.0 + lPos.y * 4.1) * 2.0 - 1.0);
+            float slubZ = abs(fract(lPos.y * 58.0 - lPos.x * 4.6) * 2.0 - 1.0);
             float slub = 0.5 * (slubX + slubZ);
             // Organic ancient myrrh/bitumen embalming-resin staining concentrated in recessed folds & age-spotted pockets
             float mottle = 0.5 + 0.5 * sin(lPos.x * 13.7 + sin(lPos.y * 11.3) * 1.4) * cos(lPos.y * 15.1 - lPos.x * 8.4);
-            float resinPool = (1.0 - smoothstep(0.10, 0.56, crease)) * smoothstep(0.28, 0.82, 1.0 - mottle);
-            vec3 resinTint = mix(vec3(1.0), vec3(0.56, 0.42, 0.27), resinPool * 0.68);
-            float ageStain = mix(0.76, 1.10, smoothstep(0.18, 0.82, mottle));
-            // Overlapping funerary linen bandage strip edges with deeper cast shadow on the recessed side & bleached frayed-linen rim
+            float resinPool = (1.0 - smoothstep(0.08, 0.58, crease)) * smoothstep(0.24, 0.80, 1.0 - mottle);
+            vec3 resinTint = mix(vec3(1.0), vec3(0.48, 0.35, 0.22), resinPool * 0.76);
+            float ageStain = mix(0.74, 1.12, smoothstep(0.18, 0.82, mottle));
+            // Overlapping funerary linen bandage strip edges with deeper cast shadow on the recessed side & bleached frayed-linen selvedge rim
             float stripCoord = (lPos.y * 0.92 + lPos.x * 0.39) * 11.8 + 0.18 * sin(lPos.x * 18.0 + lPos.y * 9.0);
             float stripPhase = fract(stripCoord);
-            float stripSeamShadow = mix(0.50, 1.08, smoothstep(0.0, 0.15, stripPhase))
-                                  * mix(1.0, 0.66, smoothstep(0.85, 1.0, stripPhase));
-            float stripEdgeLift = smoothstep(0.09, 0.19, stripPhase) * (1.0 - smoothstep(0.19, 0.34, stripPhase));
-            float stripTone = 0.87 + 0.26 * fract(sin(floor(stripCoord) * 19.37) * 437.5);
-            khaki *= resinTint * (0.76 + 0.40 * warpWeft) * (0.84 + 0.26 * slub) * stripSeamShadow * stripTone * ageStain;
-            // Dusty sandy-parchment dry-brush lift on raised fold crests and overlapping bandage rims
-            khaki += vec3(0.056, 0.048, 0.034) * (smoothstep(0.40, 0.88, crease) * (0.55 + 0.45 * warpWeft) + 0.58 * stripEdgeLift * (0.45 + 0.55 * crease));
+            float stripSeamShadow = mix(0.44, 1.08, smoothstep(0.0, 0.14, stripPhase))
+                                  * mix(1.0, 0.62, smoothstep(0.84, 1.0, stripPhase));
+            float stripEdgeLift = smoothstep(0.08, 0.17, stripPhase) * (1.0 - smoothstep(0.17, 0.32, stripPhase));
+            float fray = abs(fract(lPos.x * 180.0 - lPos.y * 145.0) * 2.0 - 1.0);
+            float stripTone = 0.85 + 0.28 * fract(sin(floor(stripCoord) * 19.37) * 437.5);
+            khaki *= resinTint * (0.68 + 0.52 * warpWeft) * (0.82 + 0.30 * slub) * stripSeamShadow * stripTone * ageStain;
+            // Dusty sandy-parchment dry-brush lift on raised fold crests, over-under thread crowns, and frayed overlapping bandage rims
+            khaki += vec3(0.068, 0.058, 0.041) * (smoothstep(0.36, 0.86, crease) * (0.42 + 0.58 * weaveCoarse) + 0.68 * stripEdgeLift * (0.40 + 0.60 * fray) * (0.45 + 0.55 * crease));
             // Subtle recessed cradle AO hugging the headdress and temples of the gold mask
             if (vMummyLocalPos.z < -0.78 && vMummyLocalPos.z > -1.24 && abs(vMummyLocalPos.x) < 0.24) {
               vec2 hOff = vec2(vMummyLocalPos.x * 1.18, (vMummyLocalPos.z + 0.98) * 0.92);
@@ -255,6 +259,19 @@ export function createBurialPropMaterial(id: BurialPropId, maps: BurialPropMaps)
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
           roughnessFactor = max(roughnessFactor, 0.92);`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          {
+            // Subtle warm grazing flax-nap sheen on raised linen folds (T160)
+            float _linenNdotV = clamp(abs(dot(normal, geometryViewDir)), 0.0, 1.0);
+            float _linenRim = (1.0 - _linenNdotV);
+            float _linenFuzz = _linenRim * _linenRim * (1.0 - _linenNdotV * 0.5);
+            vec2 _lfP = vMummyLocalPos.xz * 132.0;
+            float _lfThread = 0.65 + 0.35 * max(abs(fract(_lfP.x) * 2.0 - 1.0), abs(fract(_lfP.y) * 2.0 - 1.0));
+            reflectedLight.indirectDiffuse += vec3(0.036, 0.025, 0.014) * _linenFuzz * _lfThread;
+          }`,
         );
     };
   }
