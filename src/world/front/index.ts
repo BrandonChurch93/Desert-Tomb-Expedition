@@ -122,17 +122,6 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       }
     },
   });
-  const exitHazeMesh = built.meshes.find((m) => m.name === 'front_canyon_exit_haze') ?? null;
-  if (exitHazeMesh && materials.exitHaze.userData.uFrontNight) {
-    const nightUniform = materials.exitHaze.userData.uFrontNight as { value: number };
-    let cachedEscapeGroup: THREE.Object3D | null | undefined;
-    exitHazeMesh.onBeforeRender = (_renderer, scene) => {
-      if (cachedEscapeGroup === undefined) {
-        cachedEscapeGroup = scene.getObjectByName('area_9_escape') ?? null;
-      }
-      nightUniform.value = cachedEscapeGroup?.visible ? 1.0 : 0.0;
-    };
-  }
   const clonedHeroMaterials: THREE.Material[] = [];
   const clonedHeroGeometries: THREE.BufferGeometry[] = [];
   const REPLACED_STANDIN_NAMES = new Set([

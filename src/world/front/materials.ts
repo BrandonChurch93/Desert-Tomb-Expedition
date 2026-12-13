@@ -928,11 +928,8 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  const uFrontNight = { value: 0.0 };
-  exitHaze.userData.uFrontNight = uFrontNight;
-  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v18';
+  exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v19';
   exitHaze.onBeforeCompile = (shader) => {
-    shader.uniforms.uFrontNight = uFrontNight;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vHazeWorldPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHazeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -940,7 +937,6 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
       .replace(
         '#include <common>',
         `#include <common>
-uniform float uFrontNight;
 varying vec3 vHazeWorldPos;
 float hazeFastSin(float x) {
   float t = fract(x * 0.15915494) * 2.0 - 1.0;
@@ -1121,20 +1117,6 @@ float hazeFastSin(float x) {
   float topFade = smoothstep(12.3, 10.8, hy);
   float baseAlpha = 0.74 + hNorm * 0.22 + shaftSoft * 0.06 + dustPlume * 0.14 + groundMist;
   float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96);
-  if (uFrontNight > 0.5) {
-    float lum = dot(col, vec3(0.299, 0.587, 0.114));
-    vec3 nightLow = vec3(0.036, 0.052, 0.088);
-    vec3 nightHorizon = vec3(0.072, 0.112, 0.188);
-    vec3 nightZenith = vec3(0.012, 0.022, 0.056);
-    vec3 nightSky = mix(nightLow, nightHorizon, smoothstep(0.04, 0.44, hNorm));
-    nightSky = mix(nightSky, nightZenith, smoothstep(0.38, 0.95, hNorm));
-    nightSky += vec3(0.030, 0.042, 0.065) * cirrusMask;
-    float landMask = clamp(max(max(farRidgeMask * 0.80, mesaMask * 0.98), max(duneFarMask * 0.95, duneNearMask * 0.97)), 0.0, 1.0);
-    float crestMoon = clamp(capRim * 0.65 + duneFarCrest * 0.70 + duneNearCrest * 0.85, 0.0, 1.0);
-    vec3 nightLand = mix(vec3(0.016, 0.022, 0.038), vec3(0.082, 0.106, 0.148), clamp(lum * 0.92, 0.0, 1.0));
-    nightLand = mix(nightLand, vec3(0.20, 0.26, 0.36), crestMoon * 0.55);
-    col = mix(nightSky, nightLand, landMask);
-  }
   gl_FragColor = vec4(col, alpha);
 }
 #include <tonemapping_fragment>`,
