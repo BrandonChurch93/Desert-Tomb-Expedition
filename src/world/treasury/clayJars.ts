@@ -1477,7 +1477,7 @@ function buildTiedJarClothAndCordR7(
         lz = jOffZ + Math.sin(theta) * rCloth;
         ly = jarPt.y;
         // Legible cord-cinch crease AO right under the twine with deep valley contrast
-        creaseAO = lerp(0.84, 0.42, nt * nt) * lerp(0.58, 1.12, ridgePleat);
+        creaseAO = lerp(0.82, 0.28, nt * nt) * lerp(0.54, 1.14, ridgePleat);
       } else {
         // Pinched gravity-draped linen skirt: tucked valleys hug the clay shoulder tightly while
         // crisp corner-aligned ridges flare cleanly outward to catch warm torchlight against shadow.
@@ -1506,7 +1506,7 @@ function buildTiedJarClothAndCordR7(
         ly = jarPt.y;
 
         // Deep under-cord tuck occlusion in valleys; warm torch-catching flax along pinched crests
-        const underCordAO = lerp(0.36, 0.94, smoothstep(0.0, 0.38, st));
+        const underCordAO = lerp(0.24, 0.96, smoothstep(0.0, 0.38, st));
         const valleyContrast = lerp(0.38, 1.14, Math.pow(ridgePleat, 0.72));
         const hemSoftness = lerp(1.0, 0.90, smoothstep(0.82, 1.0, st));
         creaseAO = underCordAO * valleyContrast * hemSoftness;
@@ -1672,7 +1672,7 @@ function buildTiedJarClothAndCordR7(
   // Modest slim hemp twine binding (2 crisp tight turns on preview/film; 1 fuller turn on rough) + compact fastening knot
   const cordTurns = isRough ? 1 : 2;
   const cordRadius = isRough ? 0.0068 : 0.0054;
-  const cordBaseRgb: readonly [number, number, number] = [0.44, 0.35, 0.25];
+  const cordBaseRgb: readonly [number, number, number] = [0.24, 0.17, 0.11];
   const cordTubularSegs = isRough ? 20 : 28;
   const cordRadialSegs = isRough ? 4 : 6;
 
