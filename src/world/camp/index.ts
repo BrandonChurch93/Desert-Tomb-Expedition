@@ -477,8 +477,29 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const { primaryHz, secondaryHz, amplitude } = CAMP_LIGHT_SPEC.campLamp.flicker;
   const baseLampStrength = CAMP_LIGHT_SPEC.campLamp.strength;
 
+  const baseSunbeamOpacity = materials.sunbeam.opacity;
   let hookedScene: THREE.Object3D | null = null;
   let prevSceneBeforeRender: THREE.Object3D['onBeforeRender'] | null = null;
+
+  const readEscapeNightBlend = (root: THREE.Object3D): number => {
+    const ud = (root.userData as { escapeNightBlend?: unknown } | undefined)?.escapeNightBlend;
+    if (typeof ud === 'number' && Number.isFinite(ud)) {
+      return Math.min(1, Math.max(0, ud));
+    }
+    const dome = root.getObjectByName('escape_night_sky_dome') as THREE.Mesh | undefined;
+    if (!dome || !dome.visible) return 0;
+    const mat = dome.material as THREE.Material | undefined;
+    const op =
+      mat && typeof mat.opacity === 'number' && Number.isFinite(mat.opacity) ? mat.opacity : 1;
+    return Math.min(1, Math.max(0, op));
+  };
+
+  const syncNightEscapeState = (root: THREE.Object3D): void => {
+    const nightBlend = readEscapeNightBlend(root);
+    materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
+    sunbeamsMesh.visible = nightBlend < 0.99;
+  };
+
   const hideDuplicateMapLantern = (): void => {
     let root: THREE.Object3D = group;
     while (root.parent) root = root.parent;
@@ -487,6 +508,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     if (dupLantern && dupLantern.visible) {
       dupLantern.visible = false;
     }
+    syncNightEscapeState(root);
     if (hookedScene !== root) {
       hookedScene = root;
       const prev = root.onBeforeRender;
@@ -494,11 +516,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       root.onBeforeRender = (renderer, scene, camera, geometry, material, grp) => {
         const dup = root.getObjectByName('camp_map_table_journal_lantern');
         if (dup && dup.visible) dup.visible = false;
+        syncNightEscapeState(root);
         prev.call(root, renderer, scene, camera, geometry, material, grp);
       };
     }
   };
   brassLampMesh.onBeforeRender = () => {
+    hideDuplicateMapLantern();
+  };
+  sunbeamsMesh.onBeforeRender = () => {
     hideDuplicateMapLantern();
   };
 
