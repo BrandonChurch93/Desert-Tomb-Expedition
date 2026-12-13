@@ -2,26 +2,27 @@
   "unit": "burial",
   "unit_name": "Burial Chamber",
   "branch": "quality3/burial",
-  "commit": "d813c61875aa362d5f20aeff49fd273d6326132d",
-  "rejudge": 183,
+  "commit": "2ee533271286c5c3320da6ffa548bfdd76df36c2",
+  "owner": "/root/burial_unit_builder",
+  "rejudge": 195,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "51d7a3f1c16cc49b2be70af16abe3c4d3b4bd2ae",
-  "sheet": "judging/q3/sheets/burial-d813c618-sheet.jpg",
+  "previous_commit": "d813c61875aa362d5f20aeff49fd273d6326132d",
+  "sheet": "judging/q3/sheets/burial-2ee53327-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "burial.walker": {
-        "legs_ms": { "A1": 1098.0, "B1": 1087.9, "A2": 1107.8, "B2": 1081.0, "A3": 1116.3 },
-        "base_median_ms": 1107.8,
-        "base_mean_ms": 1107.37,
-        "base_spread_ms": 18.3,
-        "base_spread_pct": 1.65,
-        "trial_mean_ms": 1084.45,
-        "delta_vs_base_median_pct": -2.11,
-        "delta_vs_base_mean_pct": -2.07,
+        "legs_ms": { "A1": 1080.9, "B1": 1070.2, "A2": 1066.5, "B2": 1096.9, "A3": 1071.4 },
+        "base_median_ms": 1071.4,
+        "base_mean_ms": 1072.93,
+        "base_spread_ms": 14.4,
+        "base_spread_pct": 1.34,
+        "trial_mean_ms": 1083.55,
+        "delta_vs_base_median_pct": 1.13,
+        "delta_vs_base_mean_pct": 0.99,
         "draw_calls": 63,
         "triangles": 167974,
         "base_draw_calls": 62,
@@ -32,19 +33,17 @@
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 103,
+    "files_passed": 104,
     "files_total": 104,
-    "tests_passed": 686,
+    "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh_flake_px": 1,
-    "still_fresh_standalone": "PASS (1/1)",
-    "verdict": "PASS (Option i)"
+    "verdict": "PASS"
   },
-  "notes": "Batch T120–T123 (plus T118–T119) delivers weathered sepia-parchment dried lotus garlands with crisp cup AO and browned curled rims, antique sandy-parchment shroud linen, granite lid mineral veining and perimeter dust, soot-charred twin oil-trough stone curbs, hammered antique bronze brazier patina, and deepened south doorway jamb reveals. Clean rough/film agreement; zero regressions.",
+  "notes": "Batch T136–T139 (with T135 + speed win) refines the honed obsidian-granite lid deck veining and raking firelight polish, adds fire-gated warm gold-leaf shimmer on the celestial vault stars and frieze, upgrades the sarcophagus lockplate escutcheon to chased antique dark bronze, deepens dried lotus garland petal cup occlusion, and crisps south doorway architrave joints. Holds a museum-grade 9.9 PASS with +1.13% first-run frame-time and clean 104/104 test pass.",
   "top_three_gaps": [
-    "In 01-burial-walker-rough, the soot-charred twin oil-trough curbs look grounded, while the two low sandstone dais risers immediately behind the troughs still read slightly cool-uniform across their vertical faces; a faint warm upward ember bounce along the lower third of those risers would tie the aisle firelight into the platform steps even more seamlessly.",
-    "In 02-burial-ref-rough, the dark recessed floor slabs directly beneath the sarcophagus front plinth read slightly flat and uniform; subtle pale grout-line sand dust and a touch of dark contact AO along the plinth-to-floor seam would sharpen the sarcophagus weight on the dais.",
-    "In 04-burial-mask-film, the weathered sepia-parchment dried lotus garlands and funerary shroud look museum-grade, while the dark granite underside bevel of the lifted sarcophagus lid cutting across the upper right still shows a slightly uniform matte grey band; a whisper of fine carved granite grain and warm gold-mask bounce along that lower bevel edge would enrich the close-up framing."
+    "In 01-burial-walker-rough, the chiseled south doorway architrave and soot-charred twin oil-trough curbs look rich and grounded, while the two low sandstone dais risers immediately behind the troughs still read slightly cool-uniform across their vertical faces; a faint warm upward ember bounce along the lower third of those risers would tie the aisle firelight into the platform steps seamlessly.",
+    "In 02-burial-ref-rough, the chased antique dark-bronze lockplate and honed obsidian-granite lid deck read cleanly, while the dark recessed floor slabs directly beneath the sarcophagus front plinth still read slightly uniform; subtle pale grout-line sand dust and a touch of dark contact AO along the plinth-to-floor seam would sharpen the sarcophagus weight on the dais.",
+    "In 04-burial-mask-film, the deepened dried lotus garland petal cups and golden death mask look museum-grade, while the granite underside bevel of the lifted sarcophagus lid cutting across the upper right could catch a touch more warm gold-mask bounce along its lower chamfered edge to enrich the close-up framing."
   ],
-  "timestamp_mt": "2026-12-12 14:19:17 MST"
+  "timestamp_mt": "2026-12-12 18:46:15 MST"
 }
