@@ -703,13 +703,27 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   _soot = clamp( _soot + _sdHalo * 0.34, 0.0, 0.80 );
                 }
               }
-              if ( abs( vBurialWorldPos.x ) > 2.98 && abs( vBurialWorldPos.z + 110.65 ) < 0.58 && abs( vBurialWorldPos.y + 1.68 ) < 0.58 ) {
-                // Recessed contact shadow halo on both hammered-gold side walls grounding the flanking rayed sun disks in 3D relief
-                float _sideR = length( vec2( vBurialWorldPos.z + 110.65, vBurialWorldPos.y + 1.68 ) );
-                float _sideHt = ( _sideR - 0.305 ) / 0.088;
-                float _sideHalo = exp( -( _sideHt * _sideHt ) );
-                float _sideRays = clamp( ( 0.54 - _sideR ) * 2.6, 0.0, 1.0 );
-                _soot = clamp( _soot + _sideHalo * 0.42 + _sideRays * 0.14, 0.0, 0.84 );
+              if ( abs( vBurialWorldPos.x ) > 2.98 ) {
+                // Matching vertical hammered gold-leaf foil-seam patina & sheet-to-sheet burnish variation across east & west mid-upper side gold walls (burial-ref-rough, T169)
+                if ( vBurialWorldPos.y > -2.06 ) {
+                  float _ewColCoord = ( vBurialWorldPos.z + 112.50 ) * 2.95 + ( _gw1.y - 0.5 ) * 0.06;
+                  float _ewCol = floor( _ewColCoord );
+                  float _ewColF = fract( _ewColCoord );
+                  float _ewSeamDist = min( _ewColF, 1.0 - _ewColF );
+                  float _ewSeam = clamp( 1.0 - _ewSeamDist * 34.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _gPat );
+                  float _ewEdge = clamp( 1.0 - abs( _ewSeamDist - 0.045 ) * 26.0, 0.0, 1.0 ) * ( 0.45 + 0.55 * _gw2.x );
+                  float _ewSheetShift = ( fract( _ewCol * 0.6180339 + step( 0.0, vBurialWorldPos.x ) * 0.29 + 0.13 ) - 0.5 ) * 0.16;
+                  float _ewPanelMask = clamp( ( vBurialWorldPos.y + 2.04 ) * 4.5, 0.0, 1.0 ) * clamp( ( -0.82 - vBurialWorldPos.y ) * 4.0, 0.0, 1.0 );
+                  _soot = clamp( _soot + ( _ewSeam * 0.24 - _ewEdge * 0.06 + _ewSheetShift ) * _ewPanelMask, 0.0, 0.80 );
+                }
+                if ( abs( vBurialWorldPos.z + 110.65 ) < 0.58 && abs( vBurialWorldPos.y + 1.68 ) < 0.58 ) {
+                  // Recessed contact shadow halo on both hammered-gold side walls grounding the flanking rayed sun disks in 3D relief
+                  float _sideR = length( vec2( vBurialWorldPos.z + 110.65, vBurialWorldPos.y + 1.68 ) );
+                  float _sideHt = ( _sideR - 0.305 ) / 0.088;
+                  float _sideHalo = exp( -( _sideHt * _sideHt ) );
+                  float _sideRays = clamp( ( 0.54 - _sideR ) * 2.6, 0.0, 1.0 );
+                  _soot = clamp( _soot + _sideHalo * 0.42 + _sideRays * 0.14, 0.0, 0.84 );
+                }
               }
               if ( vBurialWorldPos.z > -105.35 ) {
                 // South wall architectural recess AO (T101): vertical contact shadow flanking the stone doorway jambs, room corner creases, upper frieze cornice overhang, and gentle brazier-corner soot plumes
