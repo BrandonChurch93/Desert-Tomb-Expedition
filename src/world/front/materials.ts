@@ -623,8 +623,15 @@ varying vec4 vCliffCourtB;`;
   vec3 vBounceTone = (mix(vec3(0.62, 0.40, 0.24), vec3(0.78, 0.49, 0.26), clamp(vExitGlow * 0.65 + vExitMouthRim * 0.45 + vExitAperture * 0.55, 0.0, 1.0)) + vec3(0.30, 0.18, 0.08) * vCourtEdgeRim + vec3(0.16, 0.10, 0.05) * vUpperSkyRim + vec3(0.20, 0.12, 0.05) * vExitMouthRim + vec3(0.18, 0.11, 0.05) * vExitAperture) * (1.0 - vFloorCove * 0.65);
   vec3 vBaseShade = mix(vShadowTone, vBounceTone, vRimLight);
   vec3 vRimScale = vec3(1.52, 1.04, 0.62) * ((vRimLight * vRimLight + 0.10 + vSkyFill * 0.055 + vCourtEdgeRim * 0.34 + vUpperSkyRim * 0.16 + vExitMouthRim * 0.22 + vExitAperture * 0.20) * 0.46);
-  vRockShadeA = vec4(vBaseShade + vRimScale * 0.26, vLipGain);
-  vRockShadeB = vec4(vRimScale * 0.88, 0.44 + rn.y * 0.40 - rn.z * 0.24);`
+  // Feather last 2.40 m of bent canyon walls (s = 0.75..3.15) into Camp's warm terracotta-ochre mouth cheeks (vertex-only, zero extra varyings)
+  float vBentS = (rwx - 2.065) * 0.573576 + (rwz - 24.949) * 0.819152;
+  float vCheekU = clamp((vBentS - 0.75) * 0.416667, 0.0, 1.0);
+  float vCheekS = vCheekU * vCheekU * (3.0 - 2.0 * vCheekU);
+  float vIsRightCheek = step(0.0, (rwx - 2.065) * 0.819152 - (rwz - 24.949) * 0.573576);
+  vec3 vCheekTarget = mix(vec3(1.55, 0.92, 0.36), vec3(0.92, 0.55, 0.26), vIsRightCheek);
+  vRockMacro.w = vCheekS;
+  vRockShadeA = vec4(mix(vBaseShade + vRimScale * 0.26, vCheekTarget, vCheekS), vLipGain);
+  vRockShadeB = vec4(vRimScale * 0.88 * (1.0 - vCheekS * 0.82), 0.44 + rn.y * 0.40 - rn.z * 0.24);`
       : `  vec3 rn = normalize(mat3(modelMatrix) * normal);
   float vMidBlend = clamp((rwz - 3.8) * 0.769231, 0.0, 1.0);
   float vMouthShade = clamp((4.8 - rwz) * 0.333333, 0.0, 1.0);
@@ -656,7 +663,7 @@ varying vec4 vCliffCourtB;`;
         `#include <common>
 varying vec4 vRockUvA;
 varying vec4 vRockUvB;
-varying vec3 vRockMacro;
+varying vec4 vRockMacro;
 ${outerVertexDecls}`,
       )
       .replace(
@@ -689,7 +696,7 @@ ${outerVertexDecls}`,
     vBedY * 2.15 + rwz * 0.42,
     vBedY * 5.35 + rwz * 0.85
   );
-  vRockMacro = vec3(vMacroCol, vRoughScale, vBedY * 28.0 + rpX * 1.6);
+  vRockMacro = vec4(vMacroCol, vRoughScale, vBedY * 28.0 + rpX * 1.6, 0.0);
 ${outerVertexBody}
 }`,
       );
@@ -697,7 +704,10 @@ ${outerVertexBody}
     const canyonOnlyGlsl = `  // Outer slot canyon (z >= 6.4): macro directional/bounce lighting hoisted to vertex shader via vRockShadeA/B
   float lipCatch = clamp(shelfLip * vRockShadeA.w + max(0.0, bumpSlope) * 0.50 + max(0.0, microGrain) * 0.16, 0.0, 1.0);
   vec3 finalRockShade = vRockShadeA.rgb + vRockShadeB.rgb * lipCatch;
-  gl_FragColor.rgb = gl_FragColor.rgb * strataHue * finalRockShade * detailMod;`;
+  float cheekFade = vRockMacro.w;
+  float cheekDetail = mix(detailMod, 0.86 + (detailMod - 0.86) * 0.20, cheekFade);
+  vec3 cheekHue = mix(strataHue, vec3(0.88, 0.68, 0.50), cheekFade * 0.82);
+  gl_FragColor.rgb = gl_FragColor.rgb * cheekHue * finalRockShade * cheekDetail;`;
 
     const outerContrastGlsl = isOuterCanyon
       ? canyonOnlyGlsl
@@ -718,7 +728,7 @@ ${outerVertexBody}
         `#include <common>
 varying vec4 vRockUvA;
 varying vec4 vRockUvB;
-varying vec3 vRockMacro;
+varying vec4 vRockMacro;
 ${outerVertexDecls}
 float frontRockNoise(vec2 p) {
   vec2 i = floor(p);

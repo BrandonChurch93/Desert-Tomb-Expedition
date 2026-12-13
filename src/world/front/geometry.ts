@@ -526,9 +526,15 @@ function buildGroundAndDrifts(
     const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04;
     const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06;
     const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07;
-    bfCols[i * 3] = Math.min(1.0, s * rTint);
-    bfCols[i * 3 + 1] = Math.min(0.95, s * gTint);
-    bfCols[i * 3 + 2] = Math.min(0.85, s * bTint);
+    // Feather last 2.60 m of bent canyon floor (s = 1.80..4.40) into Camp's warm ochre sand apron at [4.589, 28.553]
+    const seamU = Math.max(0, Math.min(1, (z - 1.8) / (bfMaxZLocal - 1.8)));
+    const seamS = seamU * seamU * (3 - 2 * seamU);
+    const rFea = 1.0 + (0.45 - 1.0) * seamS;
+    const gFea = 1.0 + (0.21 - 1.0) * seamS;
+    const bFea = 1.0 + (0.088 - 1.0) * seamS;
+    bfCols[i * 3] = Math.min(1.0, s * rTint * rFea);
+    bfCols[i * 3 + 1] = Math.min(0.95, s * gTint * gFea);
+    bfCols[i * 3 + 2] = Math.min(0.85, s * bTint * bFea);
   }
   bentFloor.setAttribute('color', new THREE.BufferAttribute(bfCols, 3));
   bentFloor.computeVertexNormals();
@@ -1089,11 +1095,21 @@ function buildCliffAndCanyonWalls(
         const rMul = side === -1 ? 1.18 + mouthSpill * 0.08 : 0.98 + mouthSpill * 0.06;
         const gMul = side === -1 ? 0.90 + mouthSpill * 0.08 : 0.74 + mouthSpill * 0.06;
         const bMul = side === -1 ? 0.66 + mouthSpill * 0.06 : 0.54 + mouthSpill * 0.05;
-        return [
-          Math.min(0.92, Math.max(0.08, base * rMul)),
-          Math.min(0.76, Math.max(0.06, base * gMul)),
-          Math.min(0.60, Math.max(0.04, base * bMul)),
-        ];
+        let rOut = Math.min(0.92, Math.max(0.08, base * rMul));
+        let gOut = Math.min(0.76, Math.max(0.06, base * gMul));
+        let bOut = Math.min(0.60, Math.max(0.04, base * bMul));
+        // Feather last 2.40 m of bent canyon walls (zLocal = 0.75..3.15) into Camp's warm terracotta-ochre mouth cheeks
+        const cheekU = Math.max(0, Math.min(1, (zLocal - 0.75) / (bentZEnd - 0.75)));
+        const cheekS = cheekU * cheekU * (3 - 2 * cheekU);
+        if (cheekS > 0) {
+          const targetR = side === -1 ? 1.08 : 0.96;
+          const targetG = side === -1 ? 0.76 : 0.68;
+          const targetB = side === -1 ? 0.48 : 0.43;
+          rOut = rOut + (targetR - rOut) * cheekS;
+          gOut = gOut + (targetG - gOut) * cheekS;
+          bOut = bOut + (targetB - bOut) * cheekS;
+        }
+        return [rOut, gOut, bOut];
       },
       uvScale: 2.8,
     });
