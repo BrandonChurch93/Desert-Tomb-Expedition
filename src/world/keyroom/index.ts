@@ -740,6 +740,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           const jambDist = Math.abs(Math.abs(vx - KEYROOM_DOORS.entry.x) - 0.88);
                           const jambAO = Math.exp(-(jambDist * jambDist) / (0.34 * 0.34)) * (vy < floorY + 2.85 ? 1 : 0.45);
                           shade *= 1.0 - 0.30 * jambAO;
+                          // Subtle warm indirect firelight bounce from Blade Bridge braziers onto the dark right-hand (-x) wall masonry beside the entry jamb (Re-Judge 204 Gap #3)
+                          if (vx < KEYROOM_DOORS.entry.x - 0.78) {
+                            const distFromJamb = Math.max(0, KEYROOM_DOORS.entry.x - 0.88 - vx);
+                            const horizBounce = Math.exp(-(distFromJamb * distFromJamb) / (1.05 * 1.05));
+                            const heightNorm = Math.max(0, Math.min(1, (vy - (floorY + 0.12)) / 2.2));
+                            const vertBounce = Math.sin(heightNorm * Math.PI) * 0.85 + 0.15;
+                            const brazierBounce = horizBounce * vertBounce * (1.0 - mortarDepth * 0.85);
+                            shade *= 1.0 + 0.24 * brazierBounce;
+                            rTint *= 1.0 + 0.18 * brazierBounce;
+                            gTint *= 1.0 + 0.05 * brazierBounce;
+                            bTint *= 1.0 - 0.16 * brazierBounce;
+                          }
                         }
                       }
 
