@@ -674,17 +674,17 @@ function createMummyGarlandsAndNecklaces(
   // 2. Delicate museum beaded necklaces draped cleanly BELOW the collar rim (z_local >= -0.66, zero clipping)
   const cordMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_cord',
-    color: new THREE.Color(0x261d14),
-    roughness: 0.94,
+    color: new THREE.Color(0x1b140d),
+    roughness: 0.96,
     metalness: 0.0,
   });
   const beadGeo = new THREE.SphereGeometry(0.0042, 8, 6);
   beadGeo.scale(1.45, 0.92, 0.92);
   const lapisMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_lapis',
-    color: new THREE.Color(0x0c1b4d),
-    roughness: 0.38,
-    metalness: 0.08,
+    color: new THREE.Color(0x091335),
+    roughness: 0.50,
+    metalness: 0.05,
   });
   lapisMat.customProgramCacheKey = () => 'burial.mummy.lapisBead.v1';
   lapisMat.onBeforeCompile = (shader) => {
@@ -699,26 +699,28 @@ function createMummyGarlandsAndNecklaces(
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        // Rich ultramarine lapis lazuli mineral mottling, subtle pyrite flecks, cord-hole end shadow & underside grounding (S11 / T111 / T132)
-        float _bdEnd = clamp( ( abs( vBeadLocal.x ) - 0.0028 ) * 300.0, 0.0, 1.0 );
-        float _bdUnder = 1.0 - smoothstep( -0.0036, 0.0012, vBeadLocal.y );
+        // Aged matte-tumbled Egyptian lapis lazuli mineral mottling, calcite/pyrite flecks, deeper cord-hole shadow & underside grounding (S11 / T111 / T132 / T140)
+        float _bdEnd = clamp( ( abs( vBeadLocal.x ) - 0.0024 ) * 280.0, 0.0, 1.0 );
+        float _bdUnder = 1.0 - smoothstep( -0.0036, 0.0016, vBeadLocal.y );
         float _bdMottle = 0.5 + 0.5 * sin( vBeadWorld.x * 420.0 + vBeadWorld.z * 370.0 ) * cos( vBeadWorld.y * 510.0 - vBeadWorld.x * 290.0 );
-        float _bdFleck = step( 0.93, fract( sin( dot( floor( vBeadWorld.xz * 780.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 ) );
-        diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.72 + 0.42 * _bdMottle ), vec3( 0.38, 0.30, 0.14 ), _bdFleck * 0.48 );
-        diffuseColor.rgb *= ( 1.0 - 0.58 * _bdEnd ) * ( 1.0 - 0.42 * _bdUnder );`,
+        float _bdCalcite = smoothstep( 0.72, 0.96, 0.5 + 0.5 * sin( vBeadWorld.x * 680.0 - vBeadWorld.z * 540.0 ) );
+        float _bdFleck = step( 0.91, fract( sin( dot( floor( vBeadWorld.xz * 780.0 ), vec2( 127.1, 311.7 ) ) ) * 43758.5453 ) );
+        diffuseColor.rgb = mix( diffuseColor.rgb * ( 0.62 + 0.44 * _bdMottle ), vec3( 0.22, 0.20, 0.18 ), _bdCalcite * 0.28 );
+        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.44, 0.34, 0.15 ), _bdFleck * 0.55 );
+        diffuseColor.rgb *= ( 1.0 - 0.68 * _bdEnd ) * ( 1.0 - 0.50 * _bdUnder );`,
       );
   };
   const turqMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_turquoise',
     color: new THREE.Color(0x285152),
-    roughness: 0.44,
-    metalness: 0.06,
+    roughness: 0.48,
+    metalness: 0.05,
   });
   const goldBeadMat = new THREE.MeshStandardMaterial({
     name: 'burial_necklace_gold',
-    color: new THREE.Color(0xb88628),
-    roughness: 0.28,
-    metalness: 0.90,
+    color: new THREE.Color(0xa27220),
+    roughness: 0.36,
+    metalness: 0.88,
   });
   goldBeadMat.customProgramCacheKey = () => 'burial.mummy.goldBead.v1';
   goldBeadMat.onBeforeCompile = (shader) => {
@@ -730,10 +732,10 @@ function createMummyGarlandsAndNecklaces(
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        // Antique-gold spacer bead recessed cord-hole tarnish & underside grounding (S11 / T111 / T132)
-        float _gbEnd = clamp( ( abs( vGBeadLocal.x ) - 0.0028 ) * 300.0, 0.0, 1.0 );
-        float _gbUnder = 1.0 - smoothstep( -0.0036, 0.0012, vGBeadLocal.y );
-        diffuseColor.rgb *= ( 1.0 - 0.52 * _gbEnd ) * ( 1.0 - 0.35 * _gbUnder );`,
+        // Antique-gold spacer bead recessed cord-hole tarnish & underside grounding (S11 / T111 / T132 / T140)
+        float _gbEnd = clamp( ( abs( vGBeadLocal.x ) - 0.0024 ) * 280.0, 0.0, 1.0 );
+        float _gbUnder = 1.0 - smoothstep( -0.0036, 0.0016, vGBeadLocal.y );
+        diffuseColor.rgb *= ( 1.0 - 0.62 * _gbEnd ) * ( 1.0 - 0.44 * _gbUnder );`,
       );
   };
   disposables.push(cordMat, beadGeo, lapisMat, turqMat, goldBeadMat);
