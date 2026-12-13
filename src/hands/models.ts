@@ -15,6 +15,7 @@ import {
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
 import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
+import { computeHandWallTuck } from './wallClearance';
 
 export const DEFAULT_HANDS_SEED = 20261202;
 
@@ -1903,9 +1904,60 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   right.root.position.set(0.24, -0.22, -0.36);
   right.root.rotation.set(0.18, -0.22, 0.12);
 
-  root.add(left.root);
-  root.add(right.root);
+  const leftTuck = new THREE.Group();
+  leftTuck.name = 'explorer_hand_tuck_left';
+  leftTuck.add(left.root);
+
+  const rightTuck = new THREE.Group();
+  rightTuck.name = 'explorer_hand_tuck_right';
+  rightTuck.add(right.root);
+
+  root.add(leftTuck);
+  root.add(rightTuck);
   markBuilt(root, 'explorer_hands_pair');
+
+  const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
+  root.updateMatrixWorld = function updateHandsPairMatrixWorld(force?: boolean): void {
+    // Update root's own world matrix first so camera-space probes reflect the latest camera pose.
+    if (this.matrixAutoUpdate) this.updateMatrix();
+    if (this.matrixWorldNeedsUpdate || force) {
+      if (this.parent === null) {
+        this.matrixWorld.copy(this.matrix);
+      } else {
+        this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+      }
+      this.matrixWorldNeedsUpdate = false;
+    }
+
+    if (this.visible && this.position.lengthSq() > 1e-6) {
+      const l = computeHandWallTuck(
+        this.matrixWorld,
+        'left',
+        left.root.position.x,
+        left.root.position.y,
+        left.root.position.z,
+      );
+      leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
+      leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+
+      const r = computeHandWallTuck(
+        this.matrixWorld,
+        'right',
+        right.root.position.x,
+        right.root.position.y,
+        right.root.position.z,
+      );
+      rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
+      rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
+    } else {
+      leftTuck.position.set(0, 0, 0);
+      leftTuck.rotation.set(0, 0, 0);
+      rightTuck.position.set(0, 0, 0);
+      rightTuck.rotation.set(0, 0, 0);
+    }
+
+    baseUpdateMatrixWorld.call(this, force);
+  };
 
   const handsReady =
     left.mpfbReady || right.mpfbReady
