@@ -1,64 +1,92 @@
 {
   "unit": "escape",
+  "unit_name": "Escape Sequence",
   "branch": "quality3/escape",
-  "commit": "bf2c298c8259d99bb352695550ec836912014055",
+  "commit": "4b367d5325196f7789af60b6aef7fa1d26968841",
+  "trial_covered": "Trials 172-183 (hide daylight rescue shafts during escape, fade front_canyon_exit_haze at night, cool/darken unlit slot-canyon walls, tileable sandCurtain, Burial sand banking + crevice AO, Pillars east talus skirt, Blade Bridge chasm-lip poured shaft skirts, doorway sand-sheet bridges across Pillars/Bridge/Key Room/Gallery/Burial, T183 Burial-Gallery jamb overhang trim & sand seam blend; T183 replaces T181; all 7 neighbour written YESes held)",
+  "rejudge": 230,
   "score": 9.9,
   "verdict": "PASS",
-  "rejudge": 211,
-  "timestamp_mt": "2026-12-13 12:56 AM MST",
+  "previous_score": 9.9,
+  "previous_commit": "bf2c298c",
+  "scope_note": "Score covers fixed judged views only (escape.s12 rough & film, escape.s13a rough, escape.s13b rough).",
+  "off_judged_views_note": "On the fixed judged views escape.s12, escape.s13a, and escape.s13b, the night-escape slot canyon reads cool and moonlit with zero daytime-orange haze, clear mid-ground gallery sand/debris, and crisp moonlit twin buttes and camp lantern.",
+  "known_player_path_defects": [
+    "Follow-up Trial 184 (9e065edc, Pillars south-edge sand skirt) submitted separately.",
+    "Outside-walk sightings (from Dig Camp throwaway join): (2) two daytime-orange wall panels in the moonlit canyon mouth; (5) canyon walls pure black at night (25.5% of frame); (6) rectangular mist sheet leaving the tomb door at night. Tracked as follow-ups after Trial 183."
+  ],
+  "sheet": "judging/q3/sheets/escape-4b367d53-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit_on_branch": "09ad7c038",
-    "still_fresh_diff_pixels": 0
+    "still_fresh_diff_px": 0
   },
-  "reopened_surfaces": "Trials 143-158 reopened already-passed Escape surfaces (s12 toppling column, broken pillar drums & falling slabs; s13a doorway sand trickle/mound, court slabs, canyon wall bases & talus boulders; s13b night sky stars, canyon-mouth cliffs, desert floor ripples, ground mist & camp lantern spill); at normal size, the s13b pinpoint night sky, warmer camp lantern spill, s13a silver-moonlit sand trickle/mound ripples, and s12 ochre-grounded broken pillar drums show clearly, while the fine rock/slab micro-strata and bevel dust are subtle.",
+  "reopened_surfaces": "Trials 172-183 reopened escape daylight rescue shafts, night canyon haze/wall cooling, sandCurtain tiling, and interior sand-flood skirts/doorway bridges; all three fixed views (escape.s12 rough & film, escape.s13a, escape.s13b) read cleanly at normal size and hold 9.9.",
   "timing": {
     "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
     "ceiling_pct": 2.0,
+    "method": "3-leg 30-draw A/B/A per fixed view",
     "views": {
-      "escape.s13b": {
-        "draws_per_leg": 30,
-        "base_legs_ms": [408.8, 409.9, 416.8],
-        "base_median_ms": 409.9,
-        "base_spread_pct": 1.95,
-        "trial_legs_ms": [413.6, 410.0],
-        "trial_mean_ms": 411.8,
-        "delta_pct": 0.46,
-        "pass": true
+      "escape.s12": {
+        "loadavg_before": "0.70 1.68 2.34",
+        "legs_ms": { "A1": 1755.5, "B1": 1694.6, "A2": 1785.7 },
+        "base_midpoint_ms": 1770.6,
+        "base_spread_pct": 1.71,
+        "trial_median_ms": 1694.6,
+        "delta_pct": -4.29,
+        "slowest_trial_vs_fastest_baseline_pct": -3.47,
+        "draw_calls": 191,
+        "triangles": 1163175,
+        "base_draw_calls": 208,
+        "base_triangles": 1183130,
+        "verdict": "PASS (-4.29% vs midpoint; worst-case -3.47% <= +1.5%)"
       },
       "escape.s13a": {
-        "draws_per_leg": 30,
-        "base_legs_ms": [754.9, 756.6, 744.1],
-        "base_median_ms": 754.9,
-        "base_spread_pct": 1.66,
-        "trial_legs_ms": [669.5, 676.6],
-        "trial_mean_ms": 673.05,
-        "delta_pct": -10.84,
-        "pass": true
+        "loadavg_before": "3.41 2.67 2.60",
+        "legs_ms": { "A1": 753.0, "B1": 670.8, "A2": 761.2 },
+        "base_midpoint_ms": 757.1,
+        "base_spread_pct": 1.08,
+        "trial_median_ms": 670.8,
+        "delta_pct": -11.40,
+        "draw_calls": 58,
+        "triangles": 87881,
+        "base_draw_calls": 66,
+        "base_triangles": 117846,
+        "verdict": "PASS (-11.40% <= +1.5%, readable spread 1.08% <= 1.5%)"
       },
-      "escape.s12": {
-        "draws_per_leg": 30,
-        "base_legs_ms": [1741.5, 1753.1, 1730.4],
-        "base_median_ms": 1741.5,
-        "base_spread_pct": 1.3,
-        "trial_legs_ms": [1704.4, 1709.9],
-        "trial_mean_ms": 1707.15,
-        "delta_pct": -1.97,
-        "pass": true
+      "escape.s13b": {
+        "loadavg_before": "3.30 2.85 2.67",
+        "loadavg_after": "3.37 2.98 2.74",
+        "legs_ms": { "A1": 411.8, "B1": 405.0, "A2": 420.0 },
+        "base_midpoint_ms": 415.9,
+        "base_spread_pct": 1.97,
+        "trial_median_ms": 405.0,
+        "delta_pct": -2.62,
+        "slowest_trial_vs_fastest_baseline_pct": -1.65,
+        "draw_calls": 41,
+        "triangles": 68554,
+        "base_draw_calls": 45,
+        "base_triangles": 62352,
+        "verdict": "PASS (-2.62% vs midpoint; worst-case -1.65% <= +1.5%)"
       }
-    }
+    },
+    "verdict": "PASS (all 3 fixed views beat baseline on both midpoint and worst-case)"
   },
   "tests": {
+    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 106,
     "files_total": 106,
-    "tests_passed": 690,
-    "tests_total": 690,
-    "still_fresh": "PASS (0 diff px)"
+    "tests_passed": 692,
+    "tests_total": 692,
+    "still_fresh": "PASS (0 diff px, 203.5 s)",
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/escape-bf2c298c-sheet.jpg",
-  "top_three_gaps": [
-    "In escape.s13a, the left canyon wall shadow remains very dark with minimal silhouette separation against the tomb facade shoulder.",
-    "In escape.s13b, the distant twin desert buttes still read slightly soft-edged at their upper plateaus compared to the crisp foreground sand ripples.",
-    "In escape.s12, the dense golden dust veil slightly flattens mid-ground contrast around the falling ceiling blocks behind the toppling column."
-  ]
+  "lowest_resources": {
+    "root_free_mb": 1614,
+    "shm_free_mb": 1152,
+    "mem_available_mb": 4424
+  },
+  "timestamp_mst": "2026-12-13 07:22 AM MST"
 }
