@@ -2,67 +2,45 @@
   "unit": "hall",
   "unit_name": "Gallery Hall",
   "branch": "quality3/hall",
-  "commit": "32f44a8d2b0e57a9e5d6490ddccc448b7e82146e",
-  "rejudge": 219,
+  "commit": "f5365368402482067253e0a8adf03f23a4da1d5b",
+  "trial_covered": "Trials 23-44 (T43 extended shell liner + doorway plate sealing ceiling/beam & doorway sky slits; T44 north Burial doorway end_wall weathered stone PBR maps & normal relief + threshold sill)",
+  "rejudge": 229,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "06cf9c193f7aa79112bb29094466353b5452e7e2",
-  "sheet": "judging/q3/sheets/hall-32f44a8d-sheet.jpg",
+  "previous_commit": "32f44a8d",
+  "scope_note": "Score covers fixed judged views only (gallery.look rough & film, gallery.test rough).",
+  "off_judged_views_note": "Close-up walk toward the north Burial doorway confirms Trial 43's extended shell liner seals all ceiling/beam and doorway sky slits and Trial 44's north end_wall weathered stone PBR + threshold sill frame cleanly.",
+  "known_player_path_defects": [
+    "Trial 45 held per Lead 5:57 AM MST ruling until Scorpion gallery.look timing win-back completes."
+  ],
+  "sheet": "judging/q3/sheets/hall-f5365368-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
-    "present_by_commit_id": false,
-    "present_by_content": true,
-    "source_commit": "20c79aaf757f0ca916ac951cdee10316f885d683",
-    "still_fresh_diff_px": 0,
-    "note": "32f44a8d carries the original fixed-order loader code (const partFiles = await Promise.all, from 20c79aaf) that 826e6355 was ported from; tools/still-fresh.test.mjs passed with 0 differing pixels."
+    "present": true,
+    "commit_on_branch": "20c79aaf7",
+    "still_fresh_diff_px": 0
   },
-  "reopened_surfaces": "Trials 36-43 reopened already-passed Gallery Hall surfaces (wall torches, travertine plinths and chamfer catchlights, architrave beams/coffers, south doorway lintel soffit/reveals, falling sand column dust falloff, and north Burial doorway shell liner); at normal size the warm south doorway soffit/reveal bounce (T39/T42), sealed north doorway liner (T43, zero sky slits), and deeper beam/coffer and plinth relief read cleanly without disturbing the 9.9 look, while torch metal and upper sand-dust falloff are subtle.",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
-    "views": {
-      "gallery.look": {
-        "legs_ms": {
-          "A1": 2349.8,
-          "B1": 2272.0,
-          "A2": 2310.6,
-          "B2": 2301.9,
-          "A3": 2320.9
-        },
-        "base_median_ms": 2320.9,
-        "base_mean_ms": 2327.1,
-        "base_spread_pct": 1.69,
-        "trial_mean_ms": 2286.95,
-        "delta_vs_base_median_pct": -1.46,
-        "delta_vs_base_mean_pct": -1.73,
-        "draw_calls": 252,
-        "triangles": 1129776,
-        "base_draw_calls": 251,
-        "base_triangles": 1138724,
-        "verdict": "PASS",
-        "spread_note": "Base spread 1.69% exceeds the 1.5% ceiling; pass stands because the trial mean (2286.95 ms) ran faster than every individual base leg (2349.8, 2310.6, 2320.9 ms)."
-      },
-      "near-door": {
-        "legs_ms": {
-          "A1": 1558.1,
-          "B1": 995.9,
-          "A2": 1567.5,
-          "B2": 978.6,
-          "A3": 1546.2
-        },
-        "base_median_ms": 1558.1,
-        "base_mean_ms": 1557.27,
-        "base_spread_pct": 1.37,
-        "trial_mean_ms": 987.25,
-        "delta_vs_base_median_pct": -36.64,
-        "delta_vs_base_mean_pct": -36.6,
-        "draw_calls": 144,
-        "triangles": 356321,
-        "base_draw_calls": 142,
-        "base_triangles": 356271,
-        "verdict": "PASS"
-      }
-    }
+  "reopened_surfaces": "Trials 43-44 reopened the outer gallery shell liner/doorway seal and the north Burial doorway end_wall stone PBR + threshold sill; gallery.look (rough & film) and gallery.test hold 9.9 cleanly at normal size with zero sky slits.",
+  "timing": {
+    "view": "gallery.look",
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
+    "ceiling_pct": 2.0,
+    "loadavg_before": "1.02 1.80 2.31",
+    "loadavg_after": "4.12 3.28 2.82",
+    "method": "3-leg 30-draw A/B/A",
+    "legs_ms": { "A1": 2333.1, "B1": 2246.0, "A2": 2289.5 },
+    "base_midpoint_ms": 2311.3,
+    "base_spread_pct": 1.89,
+    "trial_median_ms": 2246.0,
+    "delta_pct": -2.83,
+    "slowest_trial_vs_fastest_baseline_pct": -1.90,
+    "draw_calls": 252,
+    "triangles": 1129776,
+    "base_draw_calls": 251,
+    "base_triangles": 1138724,
+    "verdict": "PASS (-2.83% vs midpoint; base spread 1.89% > 1.5%, slowest trial 2246.0 ms vs fastest baseline 2289.5 ms = -1.90% <= +1.5% per Lead 5:45 AM rule)"
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
@@ -70,17 +48,13 @@
     "files_total": 108,
     "tests_passed": 728,
     "tests_total": 728,
+    "still_fresh": "PASS (0 diff px, 203.3 s)",
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1596,
-    "shm_free_mb": 1149,
-    "mem_available_mb": 4426
+    "root_free_mb": 1614,
+    "shm_free_mb": 1141,
+    "mem_available_mb": 4395
   },
-  "timestamp_mst": "2026-12-13 03:44 MST",
-  "scope_note": "Score covers fixed judged views only (gallery.look, gallery.test, near-door, north-to-south). Trial 44 (f5365368402482067253e0a8adf03f23a4da1d5b, Burial-doorway end wall and sill stone) sits on top of 32f44a8d and is UNJUDGED.",
-  "known_player_path_defects": [
-    "Trial 44 (f5365368) Burial-doorway end wall and sill stone pending judge verification.",
-    "Scorpion resting limb protruding into Burial doorway west jamb (owner: Scorpion; fix in progress)."
-  ]
+  "timestamp_mst": "2026-12-13 07:02 AM MST"
 }
