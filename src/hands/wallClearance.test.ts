@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
   computeHandWallTuck,
+  computeTorchWallLightFactor,
   distanceToNearestStoneWall,
   HAND_TUCK_START_M,
+  LIGHT_MIN_FACTOR,
+  LIGHT_SOFTEN_START_M,
 } from './wallClearance';
-import { buildExplorerHandsPair } from './models';
+import { buildExplorerHandsPair, buildPitchTorch } from './models';
 
 function cameraMatrix(pos: [number, number, number], look: [number, number, number]): THREE.Matrix4 {
   const cam = new THREE.PerspectiveCamera(50, 16 / 9, 0.05, 200);
@@ -77,5 +80,50 @@ describe('wallClearance (hand/tool doorway tuck)', () => {
 
     expect(distanceToNearestStoneWall(0, -1.85, -80.0)).toBeGreaterThan(2.0);
     pair.dispose();
+  });
+
+  it('returns exact 1.0 torch light factor in open rooms and doorway centres, and softens near jambs', () => {
+    // Open rooms & doorway centres (>= LIGHT_SOFTEN_START_M = 0.85 m)
+    expect(computeTorchWallLightFactor(0, -1.85, -80.0)).toBe(1);
+    expect(computeTorchWallLightFactor(22.5, 0.2, 53.5)).toBe(1);
+    expect(computeTorchWallLightFactor(-0.22, -1.85, -53.4)).toBe(1);
+    expect(computeTorchWallLightFactor(-0.22, -1.85, -105.15)).toBe(1);
+    expect(distanceToNearestStoneWall(-0.22, -1.85, -105.15)).toBeGreaterThanOrEqual(LIGHT_SOFTEN_START_M);
+
+    // Pillars left jamb & Burial right jamb grazes soften smoothly without going dark
+    const fPillarsLeft = computeTorchWallLightFactor(-1.15, -1.85, -53.4);
+    const fBurialRight = computeTorchWallLightFactor(0.68, -1.85, -104.9);
+    expect(fPillarsLeft).toBeLessThan(0.12);
+    expect(fPillarsLeft).toBeGreaterThanOrEqual(LIGHT_MIN_FACTOR);
+    expect(fBurialRight).toBeLessThan(0.30);
+    expect(fBurialRight).toBeGreaterThan(fPillarsLeft);
+  });
+
+  it('softens torch_carried_light idempotently via updateMatrixWorld and restores full intensity in open space', () => {
+    const torch = buildPitchTorch({ textureSize: 32 });
+    torch.light.intensity = 28;
+    // Near Pillars left jamb
+    torch.root.position.set(-1.15, -2.155, -53.4);
+    torch.root.updateMatrixWorld(true);
+    const first = torch.light.intensity;
+    expect(first).toBeLessThan(3.5);
+    expect(first).toBeGreaterThan(1.2);
+
+    // Repeated updateMatrixWorld must NOT double-attenuate
+    torch.root.updateMatrixWorld(true);
+    torch.root.updateMatrixWorld(true);
+    expect(torch.light.intensity).toBeCloseTo(first, 6);
+
+    // Moving back to open gallery restores exact base intensity (28)
+    torch.root.position.set(0, -2.155, -80.0);
+    torch.root.updateMatrixWorld(true);
+    expect(torch.light.intensity).toBeCloseTo(28, 6);
+
+    // Extinguishing stays at 0
+    torch.light.intensity = 0;
+    torch.root.position.set(-1.15, -2.155, -53.4);
+    torch.root.updateMatrixWorld(true);
+    expect(torch.light.intensity).toBe(0);
+    torch.dispose();
   });
 });

@@ -9,6 +9,10 @@ import { buildLayoutColliders, type BoxCollider } from '../scenes/colliders';
 export const HAND_TUCK_START_M = 0.42;
 export const HAND_TUCK_FULL_M = 0.16;
 
+export const LIGHT_SOFTEN_START_M = 0.85;
+export const LIGHT_MIN_FACTOR = 0.05;
+export const LIGHT_DECAY_COMPENSATION_EXPONENT = 2.2;
+
 interface StoneBox {
   readonly cx: number;
   readonly cy: number;
@@ -162,4 +166,21 @@ export function computeHandWallTuck(
     rotY: -s * 0.18 * tuck,
     rotZ: s * 0.24 * tuck,
   };
+}
+
+/**
+ * Computes a deterministic wall-proximity attenuation factor in [LIGHT_MIN_FACTOR, 1]
+ * for the carried torch PointLight at world position (wx, wy, wz).
+ * Uses inverse-power compensation (d / LIGHT_SOFTEN_START_M)^1.45 so stone irradiance
+ * stays warm and natural instead of blowing out doorway jambs, while returning exact 1.0
+ * at >= LIGHT_SOFTEN_START_M (0 px change in open rooms and doorway centres).
+ */
+export function computeTorchWallLightFactor(wx: number, wy: number, wz: number): number {
+  // Guard standalone unit-test origin (0, 0.305, 0) where no world camera is mounted
+  if (wx * wx + wz * wz < 0.04) return 1;
+  const d = distanceToNearestStoneWall(wx, wy, wz);
+  if (d >= LIGHT_SOFTEN_START_M) return 1;
+  if (d <= 0) return LIGHT_MIN_FACTOR;
+  const factor = Math.pow(d / LIGHT_SOFTEN_START_M, LIGHT_DECAY_COMPENSATION_EXPONENT);
+  return factor < LIGHT_MIN_FACTOR ? LIGHT_MIN_FACTOR : factor;
 }

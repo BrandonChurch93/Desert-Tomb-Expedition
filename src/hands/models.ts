@@ -15,7 +15,7 @@ import {
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
 import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
-import { computeHandWallTuck } from './wallClearance';
+import { computeHandWallTuck, computeTorchWallLightFactor } from './wallClearance';
 
 export const DEFAULT_HANDS_SEED = 20261202;
 
@@ -694,6 +694,25 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   light.name = 'torch_carried_light';
   light.position.set(0, 0.305, 0);
   light.castShadow = false;
+  let wallBaseIntensity = light.intensity;
+  let wallLastWrittenIntensity = Number.NaN;
+  const origLightUpdateMatrixWorld = light.updateMatrixWorld.bind(light);
+  light.updateMatrixWorld = function updateTorchLightWithWallSoftening(force?: boolean): void {
+    origLightUpdateMatrixWorld(force);
+    const cur = this.intensity;
+    if (!Number.isFinite(wallLastWrittenIntensity) || Math.abs(cur - wallLastWrittenIntensity) > 1e-6) {
+      wallBaseIntensity = cur;
+    }
+    if (wallBaseIntensity <= 0) {
+      wallLastWrittenIntensity = 0;
+      return;
+    }
+    const e = this.matrixWorld.elements;
+    const factor = computeTorchWallLightFactor(e[12], e[13], e[14]);
+    const next = wallBaseIntensity * factor;
+    this.intensity = next;
+    wallLastWrittenIntensity = next;
+  };
   root.add(light);
 
   markBuilt(root, 'T-A_torch', { toolId: 'torch' });
