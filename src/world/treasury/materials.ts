@@ -194,9 +194,9 @@ export function createTreasuryMaterials(
   // Delicate wispy gossamer cobwebs (lean MeshBasicMaterial with vertex torch falloff, never cartoon radial stickers or uniform grids)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'treasury_cobweb',
-    color: 0x8e806c,
+    color: 0xb2aaa0,
     transparent: true,
-    opacity: 0.36,
+    opacity: 0.44,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
