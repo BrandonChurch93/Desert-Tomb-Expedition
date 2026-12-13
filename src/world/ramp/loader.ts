@@ -222,25 +222,27 @@ export function rampShaftProfile(u: number, v: number): number {
   const topSoft = 1.0 - Math.min(1, vc / 0.30);
   const topSoft2 = topSoft * topSoft;
   const edge = Math.sin(Math.PI * uc) ** (1.15 + 0.75 * topSoft2);
-  // Distinct golden crepuscular ray shafts fanning gently along the beam (matching S03's crisp diagonal Tyndall rays)
-  const wSpread = 1.0 + 0.24 * vc;
-  const drift = 0.010 * Math.sin(vc * 4.6 + 0.7) + 0.006 * Math.cos(vc * 8.2 - 1.1);
+  // Asymmetric, natural crepuscular ray bundle: a broad luminous solar core flanked by varied stone-slit sub-rays
+  const wSpread = 1.0 + 0.28 * vc;
+  const drift = 0.011 * Math.sin(vc * 4.4 + 0.7) + 0.006 * Math.cos(vc * 8.0 - 1.1);
   const g = (c: number, w: number, sway: number) =>
     Math.exp(-(((uc - (c + drift * sway)) / (w * wSpread)) ** 2));
   const bands =
-    0.58 * g(0.20, 0.044, 0.7) +
-    0.90 * g(0.35, 0.048, -0.5) +
-    0.98 * g(0.50, 0.050, 0.4) +
-    0.88 * g(0.66, 0.046, -0.6) +
-    0.60 * g(0.81, 0.042, 0.5);
-  // Gentle atmospheric dust-veil variation along the beam without harsh stripes
+    0.44 * g(0.17, 0.036, 0.8) +
+    0.76 * g(0.31, 0.056, -0.5) +
+    0.96 * g(0.47, 0.072, 0.35) +
+    0.52 * g(0.58, 0.026, -0.7) +
+    0.84 * g(0.69, 0.048, -0.45) +
+    0.46 * g(0.83, 0.034, 0.6);
+  // Gentle multi-scale suspended dust-veil shimmer along the shaft without regular banding
   const turb =
-    0.90 +
-    0.06 * Math.sin(vc * 8.4 + uc * 5.2 + 0.4) +
-    0.04 * Math.cos(vc * 13.5 - uc * 8.8 + 1.3);
-  const baseBloom = 0.07 + 0.06 * topSoft2;
-  const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands) ** 1.08) * turb);
-  const topIntensity = 1.0 - 0.42 * vc ** 0.85;
+    0.88 +
+    0.07 * Math.sin(vc * 7.8 + uc * 4.6 + 0.4) +
+    0.05 * Math.cos(vc * 14.2 - uc * 9.6 + 1.3) +
+    0.03 * Math.sin(vc * 23.0 + uc * 17.0 - 0.8);
+  const baseBloom = 0.11 + 0.07 * topSoft2;
+  const rays = Math.min(1.0, (baseBloom + (1.0 - baseBloom) * Math.min(1.0, bands) ** 1.06) * turb);
+  const topIntensity = 1.0 - 0.40 * vc ** 0.85;
   const rise = Math.max(0, Math.min(1, vc / 0.18));
   const fall = Math.max(0, Math.min(1, (1 - vc) / 0.40));
   const riseSm = rise * rise * (3 - 2 * rise);
@@ -262,10 +264,10 @@ function createRampDayShafts(): {
   const data = new Uint8Array(nw * nh * 4);
   for (let y = 0; y < nh; y++) {
     const vf = y / (nh - 1);
-    // Warm golden desert-daylight ivory near the skylight (vf=0) -> rich amber-gold dust toward floor (vf=1)
+    // Warm sunlit ivory-cream near the skylight breach (vf=0) -> rich honey-amber dust scatter toward floor (vf=1)
     const rTint = 1.0;
-    const gTint = 0.91 - 0.05 * vf;
-    const bTint = 0.72 - 0.10 * vf;
+    const gTint = 0.92 - 0.07 * vf;
+    const bTint = 0.74 - 0.14 * vf;
     for (let x = 0; x < nw; x++) {
       const uf = x / (nw - 1);
       const p = rampShaftProfile(uf, vf);
