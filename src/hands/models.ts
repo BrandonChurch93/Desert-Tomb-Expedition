@@ -490,13 +490,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       float nFine = fbm3(q * 2.35 - warp * 1.25);
       float turbVal = n * 0.62 + nFine * 0.38;
 
-      // Translucent torn licking silhouette: crisp tapered tongues rising tall with translucent amber-gold edges (DS T1)
+      // Translucent torn licking silhouette: crisp tapered tongues rising tall with feathered amber-gold edges (DS T1, Trial 116)
       float edgeErode = smoothstep(
-        mix(0.28, 0.32, uCoreMode) + (1.0 - turbVal) * mix(0.58, 0.34, uCoreMode) * (0.20 + 0.80 * vH),
-        0.92,
+        mix(0.34, 0.36, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.34 + 0.66 * vH),
+        0.94,
         ndotv
       );
-      float fresnelSoft = pow(edgeErode, mix(1.30, 1.55, uCoreMode));
+      float fresnelSoft = pow(edgeErode, mix(1.48, 1.62, uCoreMode));
 
       float tornH = vH + (turbVal - 0.46) * (0.44 + 0.42 * vH);
       float baseFade = smoothstep(0.0, 0.18, vH + (turbVal - 0.45) * 0.14);
@@ -509,7 +509,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       if (alpha < 0.003) discard;
 
       // Continuous thermal gradient: incandescent yellow-white heart -> translucent amber-orange flicker -> deep fire-orange wispy tips
-      float thermal = clamp(vH * 1.06 - (turbVal - 0.48) * 0.56 + (1.0 - fresnelSoft) * 0.52 + (0.5 - nFine) * 0.28, 0.0, 1.0);
+      float thermal = clamp(vH * 1.06 - (turbVal - 0.48) * 0.56 + (1.0 - fresnelSoft) * 0.54 + (0.5 - nFine) * 0.28, 0.0, 1.0);
       vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.44, thermal));
       col = mix(col, uColTip, smoothstep(0.42, 0.88, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
@@ -523,10 +523,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniforms: {
       uTimeS: { value: 0 },
       uHeightScale: { value: 0.98 },
-      uColBase: { value: new THREE.Color('#fff0a8') },
-      uColMid: { value: new THREE.Color('#ff7612') },
+      uColBase: { value: new THREE.Color('#ffe898') },
+      uColMid: { value: new THREE.Color('#ff7210') },
       uColTip: { value: new THREE.Color('#c82c02') },
-      uStrength: { value: 2.22 },
+      uStrength: { value: 2.08 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -552,9 +552,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       uTimeS: { value: 0 },
       uHeightScale: { value: 0.92 },
       uColBase: { value: new THREE.Color('#fffce6') },
-      uColMid: { value: new THREE.Color('#ffb438') },
+      uColMid: { value: new THREE.Color('#ffaa2c') },
       uColTip: { value: new THREE.Color('#df4608') },
-      uStrength: { value: 2.85 },
+      uStrength: { value: 2.95 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
