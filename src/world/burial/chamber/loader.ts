@@ -537,7 +537,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 diffuseColor.rgb = diffuseColor.rgb * ( 0.28 + 0.88 * _tGrain ) * _tPlaqueAo * _tChAo
                   + vec3( 0.060, 0.052, 0.040 ) * _tDust
                   + vec3( 0.050, 0.044, 0.036 ) * ( _tVeinBand * 0.68 + _tSpark * 0.88 );
-              } else if ( vBurialWorldNormal.x < -0.25 || vBurialWorldPos.z < -110.20 ) {
+              } else if ( vBurialWorldNormal.x < -0.25 || ( vBurialWorldPos.z < -110.20 && vBurialWorldNormal.x < 0.25 ) ) {
                 // Slid-open lid upper bevel & top face (S11 top-right): speckled obsidian-diorite quartz flecks & powdery windswept tomb-dust streaks (T127)
                 vec2 _lidP = vec2( vBurialWorldPos.x + vBurialWorldPos.z * 0.85, vBurialWorldPos.y * 1.4 - vBurialWorldPos.z * 0.52 );
                 float _lN1 = _bVNoise( _lidP * 14.0 );
