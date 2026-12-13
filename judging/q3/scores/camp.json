@@ -2,31 +2,36 @@
   "unit": "camp",
   "unit_name": "Dig Camp",
   "branch": "quality3/camp",
-  "commit": "f52d9f08e890a0da42dec0ceee5189adc6916447",
-  "owner": "/root/camp_unit_builder",
-  "rejudge": 206,
+  "commit": "ea58fb6426ccf807556faab209df908a3a74876d",
+  "rejudge": 218,
+  "scope_note": "Trial-213-only result (does not cover Trial 214 ebfce589898a or later five-defect batch commits).",
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "44fff34b129479e62cadb57c0f74cac508405cad",
-  "sheet": "judging/q3/sheets/camp-f52d9f08-sheet.jpg",
+  "previous_commit": "f52d9f08e890a0da42dec0ceee5189adc6916447",
+  "sheet": "judging/q3/sheets/camp-ea58fb64-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": true,
-  "freshness_fix_commit": "945560ce",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit": "945560ceb",
+    "still_fresh_diff_px": 0
+  },
+  "cliff_strata_look_check": "Compared side-by-side against f52d9f08: YES, the 9.9 look HELD cleanly. The smooth campWave cliff shader plus sharpened horizontal bedding-plane shadow relief and inner canyon cleft strata preserve the warm stratified sandstone look with cleaner readability and zero banding.",
+  "reopened_surfaces": "Trials 194-213 reopened already-passed Dig Camp surfaces (crate/table wood grain, canyon cliff strata/bedding planes, oil lamp brass, tent canvas/poles/inner sand-bounce, sand-ground ripples, rear mesa haze, sunset ground shadow bounce, east sky arc feathering, throatPlane removal, sunbeam back-face culling, and distant horizon monolith normals); at normal size the welded distant-horizon monolith normals (T213) eliminate the blocky faceting cleanly, the cliff strata and sand ripples read crisper, and crate/table/lamp tweaks are subtle.",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "camp.test": {
-        "legs_ms": { "A1": 626.3, "B1": 631.0, "A2": 630.1, "B2": 633.9, "A3": 626.1 },
-        "base_median_ms": 626.3,
-        "base_mean_ms": 627.50,
-        "base_spread_ms": 4.0,
-        "base_spread_pct": 0.64,
-        "trial_mean_ms": 632.45,
-        "delta_vs_base_median_pct": 0.98,
-        "delta_vs_base_mean_pct": 0.79,
+        "legs_ms": { "A1": 646.1, "B1": 636.9, "A2": 634.4, "B2": 629.7, "A3": 637.6 },
+        "base_median_ms": 637.6,
+        "base_mean_ms": 639.37,
+        "base_spread_ms": 11.7,
+        "base_spread_pct": 1.84,
+        "trial_mean_ms": 633.30,
+        "delta_vs_base_median_pct": -0.67,
+        "delta_vs_base_mean_pct": -0.95,
         "draw_calls": 73,
-        "triangles": 117847,
+        "triangles": 117333,
         "base_draw_calls": 76,
         "base_triangles": 109299,
         "verdict": "PASS"
@@ -37,21 +42,14 @@
     "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
-    "tests_passed": 689,
-    "tests_total": 689,
-    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit contains 826e6355 as 945560ce)",
+    "tests_passed": 690,
+    "tests_total": 690,
     "verdict": "PASS"
   },
-  "notes": "Trials 174-193 elevate Dig Camp's material cohesion across every prop: sun-bleached natural cream-linen tent canvas with warm sand-dust lower skirt gradient and hemp guy-lines (c159a9ad, b29dab93, 188e4da5), crisp golden-wheat dry-straw fibrous relief and enriched bronze sun-disc verdigris inside the foreground tool crate (f52d9f08, 5b1bdb43, 6bf3160f), calmed sun-baked driftwood-cedar crate and table timber (26ce6a04, 05b1be67), warm brushed-pewter water jugs (2df3b182, 86f02ccd), cool forged-steel shovel blade (10d257e3), warm antique-vellum parchment map with crease relief and oiled-brass oil lamp with warm chimney glow (8e0aae0c, 7cbc7419, 30b94045, 473232ab), and softened cliff-foot windblown sand drift apron with weathered sandstone-umber talus boulders and taupe/chert pebble scatter (f0dcfc49, 2f676923, e7ce6b65). Holds a standout 9.9 PASS with spotless rough/film parity, +0.98% frame time, and 104/104 tests PASS.",
-  "top_three_gaps": [
-    "In 03-camp-back-rough, the distant sandstone mesas along the desert horizon still show slightly faceted vertical polygonal silhouettes; softening their ridge-edge shading or lifting atmospheric desert haze around the mesa shoulders would blend them even more naturally into the desert sky.",
-    "In 01-camp-ref-rough and 04-camp-ref-film, the sun-bleached cream-linen tent, brushed-pewter jugs, oiled-brass lamp, and straw-lined crate read super cleanly, while the dark shadowed interior under the left tent flap opening could show a whisper more warm bounced sand light on the lower inside canvas wall.",
-    "In 02-camp-fwd-rough, the cliff-foot windblown sand apron and sandstone-umber talus boulders blend naturally into the canyon mouth, while the shaded lower vertical face of the right-hand canyon entrance cliff could carry a touch more fine horizontal bedding-plane shadow relief."
-  ],
-  "timestamp_mt": "2026-12-12 10:58:27 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1526,
-    "lowest_shm_free_mb": 1209,
-    "lowest_mem_avail_mb": 4372
-  }
+  "lowest_resources": {
+    "root_free_mb": 1596,
+    "shm_free_mb": 1168,
+    "mem_available_mb": 4451
+  },
+  "timestamp_mst": "2026-12-13 03:17 MST"
 }
