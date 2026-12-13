@@ -142,12 +142,12 @@ export const ESCAPE_INTERIOR_SAND_ZONES: readonly EscapeSandZoneSpec[] = [
     id: 'sand_flood_area4_pillars',
     areaId: '4',
     minX: -4.3,
-    maxX: 4.3,
+    maxX: 5.25,
     minZ: -53.0,
     maxZ: -28.0,
     baseY: -3.5,
-    segmentsX: 10,
-    segmentsZ: 18,
+    segmentsX: 16,
+    segmentsZ: 24,
   },
 ];
 

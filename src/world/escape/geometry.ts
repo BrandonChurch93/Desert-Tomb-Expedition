@@ -226,7 +226,7 @@ function createSculptedSandPlane(
   segX: number,
   segZ: number,
   seedOffset: number,
-  burialWallBlend = false,
+  edgeMode: 'default' | 'burialWallBlend' | 'pillarsEastSkirt' = 'default',
 ): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
   geo.rotateX(-Math.PI / 2);
@@ -239,7 +239,7 @@ function createSculptedSandPlane(
     const z = pos.getZ(i);
     const nx = width > 0 ? x / (width * 0.5) : 0; // [-1, 1]
     const nz = length > 0 ? z / (length * 0.5) : 0; // [-1, 1]
-    if (burialWallBlend) {
+    if (edgeMode === 'burialWallBlend') {
       // Undulating wind-blown sand drifts banking naturally up against Burial's gold walls
       // plus feathered warm-umber crevice contact shading along the wall perimeter.
       const ax = Math.abs(nx);
@@ -270,6 +270,27 @@ function createSculptedSandPlane(
       colors[i * 3] = 1 - ao * 0.56;
       colors[i * 3 + 1] = 1 - ao * 0.62;
       colors[i * 3 + 2] = 1 - ao * 0.68;
+    } else if (edgeMode === 'pillarsEastSkirt') {
+      // Natural sloped sand talus skirt along the east side facing the Treasury doorway (x -> +5.25),
+      // grounding the rising flood cleanly into the Hall of Pillars floor instead of floating in mid-air.
+      const westBank = nx < 0 ? Math.pow(Math.abs(nx), 2.2) * 0.18 : 0;
+      const dune =
+        0.08 * Math.sin(z * 0.62 + seedOffset) +
+        0.055 * Math.cos(x * 1.15 - z * 0.42 + seedOffset * 1.7) +
+        0.03 * Math.sin(z * 2.05 + x * 0.85);
+      // Roll over a soft shoulder past nx = 0.56 and drop smoothly -1.35 m into the stone floor at nx = 1.0
+      const rawSkirt = Math.max(0, Math.min(1, (nx - 0.56) / 0.44));
+      const skirtSmooth = rawSkirt * rawSkirt * (3 - 2 * rawSkirt);
+      const skirtRipple =
+        (0.06 * Math.sin(z * 1.7 + 0.5) + 0.035 * Math.cos(z * 3.4 - 0.9)) *
+        (1 - skirtSmooth * 0.65);
+      const y = westBank + dune * (1 - skirtSmooth * 0.5) + skirtRipple - skirtSmooth * 1.35;
+      pos.setY(i, y);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      const toeAo = Math.pow(rawSkirt, 1.6);
+      colors[i * 3] = 1 - toeAo * 0.34;
+      colors[i * 3 + 1] = 1 - toeAo * 0.39;
+      colors[i * 3 + 2] = 1 - toeAo * 0.44;
     } else {
       // Sand banks slightly higher along side walls and rolls in dunes along Z
       const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
@@ -313,7 +334,11 @@ function buildInteriorSandFlood(
       segX,
       segZ,
       idx * 1.37,
-      zSpec.id === 'sand_flood_area8_burial',
+      zSpec.id === 'sand_flood_area8_burial'
+        ? 'burialWallBlend'
+        : zSpec.id === 'sand_flood_area4_pillars'
+          ? 'pillarsEastSkirt'
+          : 'default',
     );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
     parts.push({
