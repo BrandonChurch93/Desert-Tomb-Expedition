@@ -1263,26 +1263,61 @@ export function buildKeyroomGeometry(
   // ---------------------------------------------------------------------------
   // 8. Carved Stone Gear-Recess Sill Ledge & Flush Dark Grease Spill (S07)
   // ---------------------------------------------------------------------------
+  // Recessed stone threshold sill (flush with floorLevel so no bright step-lip seam shows) and
+  // subdivided inner reveal jambs/lintel on Key Room's side of the far exit doorway
+  // (z in [-70.11, -69.98], strictly inside Key Room's recess so Gallery side z < -70.15 is untouched).
+  // Uses dark matte PBR sandstone (materials.fixedCeiling: MeshStandardMaterial, roughness 0.95,
+  // sandstoneBlock ashlar map/bump/roughness) instead of pale Lambertian recessStone so grazing
+  // close-range carried-torch light never blows out the inner jamb to a flat yellow/white stripe.
+  const exitRevealParts: GeometryPart[] = [
+    {
+      geometry: new THREE.BoxGeometry(1.06, 0.02, 0.25, 4, 1, 2),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x, KEYROOM_BOUNDS.floorLevel - 0.0105, -70.065),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.03, 2.02, 0.26, 1, 10, 2),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x - 0.505, -2.49, -70.065),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.03, 2.02, 0.26, 1, 10, 2),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x + 0.505, -2.49, -70.065),
+    },
+    {
+      geometry: new THREE.BoxGeometry(1.04, 0.03, 0.26, 4, 1, 2),
+      matrix: makeTransform(KEYROOM_DOORS.exit.x, -1.495, -70.065),
+    },
+  ];
+  const exitRevealGeo = mergeGeometryParts(exitRevealParts);
+  {
+    const pos = exitRevealGeo.attributes.position as THREE.BufferAttribute;
+    const norm = exitRevealGeo.attributes.normal as THREE.BufferAttribute;
+    const uv = exitRevealGeo.attributes.uv as THREE.BufferAttribute;
+    const uvScale = 0.85;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const ax = Math.abs(norm.getX(i));
+      const ay = Math.abs(norm.getY(i));
+      const az = Math.abs(norm.getZ(i));
+      if (ax >= ay && ax >= az) {
+        uv.setXY(i, (vz + 69.0) * uvScale, (vy + 2.0) * uvScale);
+      } else if (ay >= ax && ay >= az) {
+        uv.setXY(i, (vz + 69.0) * uvScale, (vx + 2.5) * uvScale);
+      } else {
+        uv.setXY(i, (vx + 2.5) * uvScale, (vy + 2.0) * uvScale);
+      }
+    }
+    uv.needsUpdate = true;
+  }
+  registerMesh(
+    'keyroom_exit_inner_reveal',
+    exitRevealGeo,
+    materials.fixedCeiling,
+    { solidName: 'Carved sandstone inner reveal of far exit doorway', kind: 'wall' },
+  );
+
   const sillStoneParts: GeometryPart[] = [
-    // Recessed stone threshold sill (flush with floorLevel so no bright step-lip seam shows) and
-    // subdivided inner reveal jambs/lintel on Key Room's side of the far exit doorway
-    // (z in [-70.11, -69.98], strictly inside Key Room's recess so Gallery side z < -70.15 is untouched)
-    {
-      geometry: new THREE.BoxGeometry(1.06, 0.02, 0.13, 4, 1, 2),
-      matrix: makeTransform(KEYROOM_DOORS.exit.x, KEYROOM_BOUNDS.floorLevel - 0.0105, -70.045),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.03, 2.02, 0.11, 1, 10, 2),
-      matrix: makeTransform(KEYROOM_DOORS.exit.x - 0.505, -2.49, -70.045),
-    },
-    {
-      geometry: new THREE.BoxGeometry(0.03, 2.02, 0.11, 1, 10, 2),
-      matrix: makeTransform(KEYROOM_DOORS.exit.x + 0.505, -2.49, -70.045),
-    },
-    {
-      geometry: new THREE.BoxGeometry(1.04, 0.03, 0.11, 4, 1, 2),
-      matrix: makeTransform(KEYROOM_DOORS.exit.x, -1.495, -70.045),
-    },
     // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
     {
       geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 5, 31.1, 0.012, true),
@@ -1368,20 +1403,6 @@ export function buildKeyroomGeometry(
         uv.setXY(i, (vz + 69.0) * uvScale, (vx + 2.5) * uvScale);
       } else {
         uv.setXY(i, (vx + 2.5) * uvScale, (vy + 2.0) * uvScale);
-      }
-
-      if (vz < -69.92) {
-        // Textured stone inner reveal & flush threshold behind the far exit doorframe (matches flanking sandstone courses)
-        const depthIn = Math.max(0, Math.min(1, (-69.98 - vz) / 0.12));
-        const floorDark = vy < -3.45 ? 0.12 : 0.0;
-        const courseJoint = Math.abs(((vy + 3.5) / 0.40) - Math.round((vy + 3.5) / 0.40));
-        const mortarDip = vy > -3.45 && vy < -1.52 ? Math.exp(-(courseJoint * courseJoint) / (0.045 * 0.045)) * 0.22 : 0;
-        const blockVar = 0.90 + 0.16 * Math.sin(Math.floor((vy + 3.5) / 0.40) * 3.1 + (vx > 0 ? 1.7 : 0.0));
-        const shade = Math.max(0.18, (0.58 * blockVar - depthIn * 0.18 - floorDark - mortarDip));
-        colors[i * 3] = shade * 1.05;
-        colors[i * 3 + 1] = shade * 0.94;
-        colors[i * 3 + 2] = shade * 0.80;
-        continue;
       }
 
       // Stone block mortar seams along stacked jamb courses and 3-block lintel/sill joints

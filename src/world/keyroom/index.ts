@@ -880,11 +880,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const lintelBearingSeam = isEntryFrame && vy < -1.26 && vy > -1.58
                         ? Math.pow(Math.max(0, 1 - Math.abs(vy - -1.32) / 0.26), 1.25) * (Math.abs(vx - entryX) > 0.54 ? 0.64 : 0.42)
                         : isExitFrame && Math.abs(vy - -1.50) < 0.09
-                          ? (ny < -0.45 ? 0.68 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.60 : 0.30))
+                          ? (ny < -0.45 ? 0.78 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.60 : 0.30))
                           : 0;
                       // Deepen Key Room-side exit jamb inner-reveal faces turning toward the bronze door pocket (strictly vz >= -70.10)
                       const exitInnerFace = isExitFrame && Math.abs(vx - exitX) < 0.58 && (vx - exitX) * nx < -0.35
-                        ? 0.48
+                        ? 0.66
                         : 0;
                       // Horizontal ashlar course joints and stacked block tonal variation on Key Room-side entry & exit jambs
                       const exitCourseIdx = Math.floor((vy + 3.40) / 0.48);
