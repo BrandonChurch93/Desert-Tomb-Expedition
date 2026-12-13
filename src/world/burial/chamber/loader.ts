@@ -373,10 +373,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _brBowlRim = _brF1 * _brF1 * sqrt( _brF1 );
                 float _brFlute = 0.72 + 0.28 * cos( atan( _brDz, _brDx ) * 16.0 );
-                // Darken the recessed under-lip & lower bowl belly so the gilded firelit rim pops like real hammered bronze
-                float _brBellyAo = 1.0 - 0.46 * _brUnderLip - 0.28 * ( 1.0 - smoothstep( -2.56, -2.47, vBurialWorldPos.y ) );
-                reflectedLight.indirectDiffuse *= clamp( _brBellyAo, 0.36, 1.0 );
-                reflectedLight.indirectSpecular += ( vec3( 0.78, 0.36, 0.068 ) * material.specularColor * ( _brLip * 1.95 + _brBasin * _brFlute * 0.85 + _brBowlRim * 0.92 )
+                // Darken the recessed under-lip & lower bowl belly so the firelit cast-bronze rim pops like real hammered dark bronze (T133/T141)
+                float _brBellyAo = 1.0 - 0.56 * _brUnderLip - 0.42 * ( 1.0 - smoothstep( -2.56, -2.44, vBurialWorldPos.y ) );
+                reflectedLight.indirectDiffuse *= clamp( _brBellyAo, 0.24, 1.0 );
+                reflectedLight.indirectSpecular += ( vec3( 0.86, 0.38, 0.064 ) * material.specularColor * ( _brLip * 2.15 + _brBasin * _brFlute * 0.48 + _brBowlRim * 0.96 )
                   + vec3( 0.92, 0.28, 0.025 ) * _brCoals ) * _brLit;
               } else {
                 // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90/T120/T133; zero when unlit)
@@ -967,16 +967,16 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _bzG1 = ( vBurialWorldPos.y + 2.455 ) / 0.011;
               float _bzG2 = ( vBurialWorldPos.y + 2.525 ) / 0.013;
               float _bzG3 = ( vBurialWorldPos.y + 2.615 ) / 0.014;
-              _bzBandDark = clamp( exp( -( _bzG1 * _bzG1 ) ) * 0.52 + exp( -( _bzG2 * _bzG2 ) ) * 0.42 + exp( -( _bzG3 * _bzG3 ) ) * 0.36, 0.0, 0.65 );
+              _bzBandDark = clamp( exp( -( _bzG1 * _bzG1 ) ) * 0.64 + exp( -( _bzG2 * _bzG2 ) ) * 0.54 + exp( -( _bzG3 * _bzG3 ) ) * 0.44, 0.0, 0.78 );
               // Burnished antique bronze crest highlights between turned bands & along the top rim
               float _bzL1 = ( vBurialWorldPos.y + 2.415 ) / 0.012;
               float _bzL2 = ( vBurialWorldPos.y + 2.488 ) / 0.015;
-              _bzBandLift = exp( -( _bzL1 * _bzL1 ) ) * 0.28 + exp( -( _bzL2 * _bzL2 ) ) * 0.18;
+              _bzBandLift = exp( -( _bzL1 * _bzL1 ) ) * 0.34 + exp( -( _bzL2 * _bzL2 ) ) * 0.22;
             }
-            // Darken uniform tan-brown bronze toward deeper oil-rubbed antique bronze with hammered sheen breakup
-            vec3 _bzPatina = mix( vec3( 0.46, 0.40, 0.32 ), vec3( 1.06, 0.90, 0.68 ), _bzHam );
-            vec3 _bzOxid = mix( vec3( 0.88, 0.96, 0.88 ), vec3( 1.04, 0.96, 0.86 ), _bzAge );
-            diffuseColor.rgb = diffuseColor.rgb * _bzPatina * _bzOxid * ( 1.0 - _bzBandDark ) + vec3( 0.055, 0.036, 0.016 ) * _bzBandLift * ( 0.55 + 0.45 * _bzHam );`,
+            // Deepen dusty tan-brown bronze into rich oil-rubbed cast antique Egyptian bronze with hammered sheen breakup (T120/T141)
+            vec3 _bzPatina = mix( vec3( 0.24, 0.19, 0.14 ), vec3( 0.72, 0.58, 0.40 ), _bzHam );
+            vec3 _bzOxid = mix( vec3( 0.86, 0.94, 0.86 ), vec3( 1.04, 0.95, 0.82 ), _bzAge );
+            diffuseColor.rgb = diffuseColor.rgb * _bzPatina * _bzOxid * ( 1.0 - _bzBandDark ) + vec3( 0.062, 0.040, 0.016 ) * _bzBandLift * ( 0.55 + 0.45 * _bzHam );`,
           );
         }
         if (isStar) {
