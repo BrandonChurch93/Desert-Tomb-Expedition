@@ -10,7 +10,7 @@ import type { KeyroomTextureAtlas } from './textures';
 export interface KeyroomMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWall: THREE.MeshStandardMaterial;
-  readonly sandstoneSlab: THREE.MeshLambertMaterial;
+  readonly sandstoneSlab: THREE.MeshStandardMaterial;
   readonly sandstonePedestal: THREE.MeshLambertMaterial;
   readonly recessStone: THREE.MeshStandardMaterial;
   readonly fixedCeiling: THREE.MeshStandardMaterial;
@@ -57,12 +57,15 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.02,
   });
 
-  const sandstoneSlab = new THREE.MeshLambertMaterial({
+  const sandstoneSlab = new THREE.MeshStandardMaterial({
     name: 'keyroom_sandstone_slab',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
     normalScale: new THREE.Vector2(0.58, 0.58),
-    color: 0xe2d8c8,
+    color: 0x60584d,
+    roughness: 0.98,
+    metalness: 0.0,
+    envMapIntensity: 0.45,
     vertexColors: true,
   });
 
@@ -132,10 +135,10 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_spike_bronze',
     map: atlas.verdigrisBronze.map,
     roughnessMap: atlas.verdigrisBronze.roughnessMap,
-    color: 0xb6a88e,
-    roughness: 0.76,
-    metalness: 0.30,
-    envMapIntensity: 0.56,
+    color: 0x94866e,
+    roughness: 0.88,
+    metalness: 0.24,
+    envMapIntensity: 0.50,
     vertexColors: true,
   });
 
