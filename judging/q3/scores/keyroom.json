@@ -1,57 +1,44 @@
 {
   "unit": "keyroom",
-  "unit_name": "Key Room",
   "branch": "quality3/keyroom",
-  "commit": "97bd775516de21cefd22fe7754cf1de81d178805",
-  "owner": "/root/keyroom_unit_builder",
-  "rejudge": 204,
+  "commit": "d70c68def2ef9cba7ed9fa383a481f0bcbbc2903",
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.9,
-  "previous_commit": "f862503a164020123b3940c9b93475699969e53e",
-  "sheet": "judging/q3/sheets/keyroom-97bd7755-sheet.jpg",
-  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "freshness_fix_826e6355": true,
-  "freshness_fix_commit": "8de6364f",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
+  "rejudge": 213,
+  "timestamp_mt": "2026-12-13 01:34 AM MST",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit_on_branch": "8de6364f4",
+    "still_fresh_diff_pixels": 0
+  },
+  "reopened_surfaces": "Trials 175-186 reopened already-passed Key Room surfaces (gear-recess counterweight drum, gear teeth/spokes & cobwebs; ceiling spike collars & slab front lip; entry & exit doorway lintel/jambs; pouring sand curtain & floor seam catchlight; dust motes; forged iron sconce & chain); at normal size, replacing the snow-dot sand curtain with streaked limestone trickles and balancing the ceiling slab front lip/soffit shadow show clearly, while the counterweight oil streaks, gear verdigris, and sconce patina are subtle.",
+  "timing": {
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "ceiling_pct": 2.0,
     "views": {
       "keyroom.test": {
-        "legs_ms": { "A1": 1965.4, "B1": 1887.3, "A2": 1963.5, "B2": 1927.1, "A3": 1980.9 },
-        "base_median_ms": 1965.4,
-        "base_mean_ms": 1969.93,
-        "base_spread_ms": 17.4,
-        "base_spread_pct": 0.89,
-        "trial_mean_ms": 1907.20,
-        "delta_vs_base_median_pct": -2.96,
-        "delta_vs_base_mean_pct": -3.18,
-        "draw_calls": 177,
-        "triangles": 1122672,
-        "base_draw_calls": 170,
-        "base_triangles": 1119186,
-        "verdict": "PASS"
+        "draws_per_leg": 30,
+        "base_legs_ms": [1950.8, 1963.0, 1955.8],
+        "base_median_ms": 1955.8,
+        "base_spread_pct": 0.62,
+        "trial_legs_ms": [1934.9, 1901.4],
+        "trial_mean_ms": 1918.15,
+        "delta_pct": -1.93,
+        "pass": true
       }
     }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "freshness_ruling": "still-fresh.test.mjs passed pixel-for-pixel in full suite (0 diff px; commit contains 826e6355 as 8de6364f)",
-    "verdict": "PASS"
+    "still_fresh": "PASS (0 diff px)"
   },
-  "notes": "Trials 155–174 deliver a major visual upgrade: ceiling spikes shifted to matte antique bronze with powdery verdigris and softened collar reflections embedded cleanly into the chiseled soffit (97bd7755, ed745371, 064da75b), hero tomb key in powdery pale celadon-sage with warm bronze crest catch on a deeply chiaroscuro pedestal with feathered windblown plinth dust wedges (0a688991, 974570a6, 497571fc), radial chisel grain inside the exit-door solar disc and dusty rail silt (33ab7057, 9f33679b), deepened verdigris gear spoke patina with oily axle grease and raised sill oil pool with viscous front-lip drip (2c598015, 9dd0cd54), weathered cedar torch shafts with hammered wrought-iron sconces (5b80249e, df83aa76), and matched entry/exit doorframe limestone UV scale (b52598a3, 38110154). Holds a standout 9.9 PASS with spotless rough/film parity, -2.96% frame-time headroom, and clean 104/104 test pass with 826e6355.",
+  "sheet": "judging/q3/sheets/keyroom-d70c68de-sheet.jpg",
   "top_three_gaps": [
-    "In 01-keyroom-ref-rough and 04-keyroom-ref-film, the matte antique-bronze spikes, celadon-sage tomb key, and chiaroscuro stone pedestal look museum-grade, while the lower right-hand floor slab seam directly beneath the golden sunbeam dust curtain could carry a touch more fine bright sand-grain catchlight where the shaft hits the stone.",
-    "In 02-keyroom-fwd-rough (close forward view of spikes and exit door), the embedded bronze spike collars and radial chisel grain inside the solar disc read cleanly, while the shadowed top edge of the recessed exit doorframe lintel just under the nearest row of hanging spikes could carry slightly crisper mortar-joint relief.",
-    "In 03-keyroom-back-rough (looking back toward Blade Bridge), the weathered cedar wall torch, hammered iron sconce, and matched entry doorframe limestone read cohesively, while the dark right-hand interior wall masonry beside the entry jamb could show a whisper more warm indirect bounce from the bridge braziers."
-  ],
-  "timestamp_mt": "2026-12-12 10:20:03 PM MST",
-  "resources": {
-    "lowest_root_free_mb": 1526,
-    "lowest_shm_free_mb": 1190,
-    "lowest_mem_avail_mb": 4326
-  }
+    "Pedestal body sandstone face in keyroom.test still reads slightly mottled-soft compared to the crisply chiselled ashlar courses on the surrounding walls.",
+    "The left gear-recess interior behind the bronze gear sits slightly dark in keyroom.test, muting the verdigris spoke and counterweight drum silhouette at normal viewing distance.",
+    "In the close-up view, the exit door concentric bronze rings read slightly flat in grazing light compared to the sharper relief of the flanking stone jambs."
+  ]
 }
