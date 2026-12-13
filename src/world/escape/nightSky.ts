@@ -69,8 +69,9 @@ export const ESCAPE_NIGHT_SPEC = {
   facadeSpotPosition: [-2.2, 6.2, 10.5] as readonly [number, number, number],
   facadeSpotTarget: [0.0, 4.8, 1.0] as readonly [number, number, number],
   campLampColorHex: 0xffa846,
-  campLampIntensity: 48.0,
-  campLampDistance: 42.0,
+  campLampIntensity: 24.0,
+  campLampDistance: 46.0,
+  campLampDecay: 1.38,
 } as const;
 
 function mulberry32(seed: number): () => number {
@@ -714,6 +715,7 @@ interface SavedSceneState {
   lampLight: THREE.PointLight | null;
   lampIntensity: number | null;
   lampDistance: number | null;
+  lampDecay: number | null;
   lampColor: THREE.Color | null;
   savedGroundColors: SavedMaterialColor[];
   savedHorizonMats: SavedHorizonMaterial[];
@@ -849,6 +851,7 @@ export class EscapeNightAtmosphereController {
         lampLight,
         lampIntensity: lampLight ? lampLight.intensity : null,
         lampDistance: lampLight ? lampLight.distance : null,
+        lampDecay: lampLight ? lampLight.decay : null,
         lampColor: lampLight ? lampLight.color.clone() : null,
         savedGroundColors,
         savedHorizonMats: [],
@@ -1010,11 +1013,13 @@ export class EscapeNightAtmosphereController {
       s.hemiLight.intensity =
         s.hemiIntensity + (ESCAPE_NIGHT_SPEC.hemiIntensity - s.hemiIntensity) * blend;
     }
-    if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampColor) {
+    if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampDecay !== null && s.lampColor) {
       s.lampLight.intensity =
         s.lampIntensity + (ESCAPE_NIGHT_SPEC.campLampIntensity - s.lampIntensity) * blend;
       s.lampLight.distance =
         s.lampDistance + (ESCAPE_NIGHT_SPEC.campLampDistance - s.lampDistance) * blend;
+      s.lampLight.decay =
+        s.lampDecay + (ESCAPE_NIGHT_SPEC.campLampDecay - s.lampDecay) * blend;
       s.lampLight.color.lerpColors(s.lampColor, this.tmpNightLampColor, blend);
     }
 
@@ -1068,9 +1073,10 @@ export class EscapeNightAtmosphereController {
       s.hemiLight.groundColor.copy(s.hemiGroundColor);
       s.hemiLight.intensity = s.hemiIntensity;
     }
-    if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampColor) {
+    if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampDecay !== null && s.lampColor) {
       s.lampLight.intensity = s.lampIntensity;
       s.lampLight.distance = s.lampDistance;
+      s.lampLight.decay = s.lampDecay;
       s.lampLight.color.copy(s.lampColor);
     }
     for (const entry of s.savedDaytimeHaze) {
