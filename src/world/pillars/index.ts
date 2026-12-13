@@ -457,6 +457,22 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         colors[i * 3 + 1] = floorShade * 0.86 + sealPool * 1.78 + sealCore * 0.90;
         colors[i * 3 + 2] = floorShade * 1.18 + sealPool * 0.88 + sealCore * 0.36;
         touched = true;
+      } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y >= -3.47 && y <= -0.45) {
+        // Lower painted chevron/scale bands & column plinth bases (previously flat 1,1,1):
+        // seat column bases with grounded floor/trough contact AO, wrap wall-facing flanks in deep
+        // oil-smoke shadow, and catch warm upward firelight on aisle-facing lower chevron petals (matching S04)
+        const aisleFacing = Math.max(0, Math.min(1, (4.35 - Math.abs(x)) / 1.55));
+        const topFade = Math.max(0, Math.min(1, (-0.45 - y) / 0.55));
+        const wallShadow = 1.0 - (1.0 - aisleFacing) * topFade * 0.42;
+        const baseAo = 1.0 - 0.36 * Math.max(0, Math.min(1, (-2.75 - y) / 0.72));
+        const fireBand = Math.sin(Math.max(0, Math.min(1, (y + 2.95) / 1.85)) * Math.PI);
+        const fireGraze = fireBand * aisleFacing * 0.16;
+        const patina = 1.0 - 0.08 * topFade;
+        const shade = wallShadow * baseAo * patina;
+        colors[i * 3] = shade + fireGraze * 1.15;
+        colors[i * 3 + 1] = shade + fireGraze * 0.52;
+        colors[i * 3 + 2] = shade * (1.0 - fireGraze * 0.45);
+        touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > -0.45 && y <= 2.35) {
         // Middle hammered-gold column shafts: shift warm amber-copper tint toward luminous antique hammered-gold
         // on the aisle-facing curve while deepening the wall-facing shadow wrap (matching S04), zero per-frame cost
