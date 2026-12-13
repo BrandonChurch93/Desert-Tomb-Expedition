@@ -897,18 +897,18 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
       // Crisp felled stitched canvas panel seams (4 panels across tent length) resolved cleanly at 256 & 512
       const panelPos = (v * 4) % 1;
       const seamOffset = panelPos - 0.5;
-      // Distinct lapped felled seam band: clear dark shadow trough on one side, raised sunlit hem ridge on the other
-      const seamLapShadow = Math.exp(-Math.pow((seamOffset + 0.018) / 0.016, 2)) * 0.58;
-      const seamLapHighlight = Math.exp(-Math.pow((seamOffset - 0.014) / 0.017, 2)) * 0.34;
+      // Subtle lapped felled seam band: natural stitched canvas join without harsh corrugated striping
+      const seamLapShadow = Math.exp(-Math.pow((seamOffset + 0.018) / 0.016, 2)) * 0.34;
+      const seamLapHighlight = Math.exp(-Math.pow((seamOffset - 0.014) / 0.017, 2)) * 0.18;
       // Twin-needle stitched seam tracks running down each panel join
       const stitchDash = 0.5 + 0.5 * Math.sin(u * 96 * Math.PI * 2);
-      const stitchTrackA = Math.exp(-Math.pow((seamOffset - 0.024) / 0.007, 2)) * 0.42 * stitchDash;
-      const stitchTrackB = Math.exp(-Math.pow((seamOffset + 0.004) / 0.007, 2)) * 0.35 * stitchDash;
+      const stitchTrackA = Math.exp(-Math.pow((seamOffset - 0.024) / 0.007, 2)) * 0.28 * stitchDash;
+      const stitchTrackB = Math.exp(-Math.pow((seamOffset + 0.004) / 0.007, 2)) * 0.22 * stitchDash;
       const seamLap = seamLapShadow;
       const stitchLine = stitchTrackA + stitchTrackB;
       // Subtle tone variation between adjacent stitched canvas panels (sun-aged expedition duck panels)
       const panelIdx = Math.floor(v * 4) % 4;
-      const panelTint = (panelIdx % 2 === 0 ? 1 : -1) * 9.0 + (panelIdx === 1 ? -5.0 : panelIdx === 2 ? 4.0 : 0);
+      const panelTint = (panelIdx % 2 === 0 ? 1 : -1) * 4.5 + (panelIdx === 1 ? -2.5 : panelIdx === 2 ? 2.0 : 0);
 
       // Sun-bleached weave slub & mottled desert-sun fading across upper & mid canvas slopes
       const slubWarp = Math.sin(u * 48 * Math.PI * 2 + (dirt - 0.5) * 4.5) * 0.5 + 0.5;
@@ -940,11 +940,11 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
         stitchLine * 0.78 +
         foldCrease * 0.64;
 
-      // S01 warm sun-bleached oatmeal expedition duck canvas with weathered weave variation & dusty hem patina
-      const bleach = foldRidge * 18 - foldCrease * 19 + seamLapHighlight * 22 + panelTint + weaveVar + sunFade * 0.68;
-      out[0] = Math.min(229, Math.max(54, 186 * (1 - stain * 0.46) + bleach + hemDust * 24));
-      out[1] = Math.min(215, Math.max(50, 171 * (1 - stain * 0.50) + bleach + hemDust * 11));
-      out[2] = Math.min(192, Math.max(42, 148 * (1 - stain * 0.58) + bleach - hemDust * 10));
+      // S01 warm sun-bleached desert linen-khaki expedition duck canvas with organic weave variation & dusty hem patina
+      const bleach = foldRidge * 18 - foldCrease * 19 + seamLapHighlight * 14 + panelTint + weaveVar + sunFade * 0.68;
+      out[0] = Math.min(232, Math.max(58, 196 * (1 - stain * 0.44) + bleach + hemDust * 26));
+      out[1] = Math.min(212, Math.max(50, 170 * (1 - stain * 0.49) + bleach * 0.94 + hemDust * 12));
+      out[2] = Math.min(180, Math.max(38, 134 * (1 - stain * 0.58) + bleach * 0.84 - hemDust * 12));
 
       return {
         roughness: Math.min(0.99, 0.89 + hemDust * 0.08 + weave * 0.05 + seamLap * 0.04),
@@ -956,9 +956,9 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
               foldRidge * 0.24 -
               foldCrease * 0.28 +
               weave * 0.20 +
-              seamLapHighlight * 0.34 -
-              seamLap * 0.32 -
-              stitchLine * 0.22 +
+              seamLapHighlight * 0.18 -
+              seamLap * 0.16 -
+              stitchLine * 0.14 +
               (dirt - 0.5) * 0.14,
           ),
         ),
