@@ -223,6 +223,46 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   }
 `;
 
+// Soft fire-lit amber smoke mist drifting across the south doorway threshold toward the dark Gallery Hall (Re-Judge 210 Gap #3 / T173)
+const DOORWAY_HAZE_FRAG = /* glsl */ `
+  uniform float uPhase;
+  uniform float uStrength;
+  varying vec2 vUv;
+  float hash21(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.5);
+    return fract(p.x * p.y);
+  }
+  float vNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+  void main() {
+    float ex = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+    float ey = smoothstep(0.0, 0.10, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+    float edge = ex * ey;
+    if (edge < 0.008) discard;
+    float t = uPhase * 0.06;
+    vec2 p = vec2(vUv.x * 2.4, vUv.y * 2.1 - t * 0.18);
+    float n1 = vNoise(p * 1.8 + vec2(2.1, -1.3));
+    float n2 = vNoise(p * 3.9 + vec2(n1 * 0.8 + t * 0.12, -n1 * 0.7));
+    float wisp = 0.58 + 0.42 * (n1 * 0.62 + n2 * 0.38);
+    // Warm amber firelight spill strongest near the lower doorway floor troughs, softening gently toward the lintel
+    float jambSpill = 0.62 + 0.38 * abs(vUv.x * 2.0 - 1.0);
+    float lowSpill = mix(1.0, 0.46, vUv.y);
+    vec3 col = mix(vec3(0.42, 0.21, 0.072), vec3(0.22, 0.13, 0.062), vUv.y);
+    float alpha = edge * wisp * jambSpill * lowSpill * uStrength;
+    if (alpha < 0.008) discard;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.34));
+  }
+`;
+
 export interface BurialTrenchFireRig {
   readonly group: THREE.Group;
   /** Number of tongues (each drawn twice: heart and body). */
@@ -372,6 +412,28 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   veilMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
   group.add(veilMesh);
 
+  // Soft warm amber firelight mist drifting across the south doorway opening when viewed from inside Burial (Re-Judge 210 Gap #3 / T173; backface-culled from Gallery/walker)
+  const doorwayHazeGeometry = new THREE.PlaneGeometry(2.16, 2.54);
+  const doorwayHazeMat = new THREE.ShaderMaterial({
+    vertexShader: HAZE_VERT,
+    fragmentShader: DOORWAY_HAZE_FRAG,
+    uniforms: {
+      uPhase: { value: 0 },
+      uStrength: { value: 0.30 },
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+  veilMaterials.push(doorwayHazeMat);
+  const doorwayHazeMesh = new THREE.Mesh(doorwayHazeGeometry, doorwayHazeMat);
+  doorwayHazeMesh.name = 'burial_chamber_doorway_haze';
+  doorwayHazeMesh.position.set(0, -2.23, -105.06);
+  doorwayHazeMesh.rotation.y = Math.PI;
+  doorwayHazeMesh.renderOrder = 5;
+  doorwayHazeMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+  group.add(doorwayHazeMesh);
+
   let lit = true;
   return {
     group,
@@ -391,6 +453,7 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       geometry.dispose();
       hazeGeometry.dispose();
       veilGeometry.dispose();
+      doorwayHazeGeometry.dispose();
       for (const m of materials) m.dispose();
       for (const m of hazeMaterials) m.dispose();
       for (const m of veilMaterials) m.dispose();
