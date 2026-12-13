@@ -380,12 +380,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _brCoals = ( 1.0 - smoothstep( 0.08, 0.23, _brR ) ) * smoothstep( -2.49, -2.41, vBurialWorldPos.y );
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _brBowlRim = _brF1 * _brF1 * sqrt( _brF1 );
-                float _brFlute = 0.72 + 0.28 * cos( atan( _brDz, _brDx ) * 16.0 );
-                // Darken the recessed under-lip & lower bowl belly so the firelit cast-bronze rim pops like real hammered dark bronze (T133/T141)
-                float _brBellyAo = 1.0 - 0.56 * _brUnderLip - 0.42 * ( 1.0 - smoothstep( -2.56, -2.44, vBurialWorldPos.y ) );
-                reflectedLight.indirectDiffuse *= clamp( _brBellyAo, 0.24, 1.0 );
-                reflectedLight.indirectSpecular += ( vec3( 0.86, 0.38, 0.064 ) * material.specularColor * ( _brLip * 2.15 + _brBasin * _brFlute * 0.48 + _brBowlRim * 0.96 )
-                  + vec3( 0.92, 0.28, 0.025 ) * _brCoals ) * _brLit;
+                // Zero-trig 16-lobe gadrooned lotus-fluting specular modulation around the cast-bronze bowl belly (T157)
+                float _brAng = _brDx / ( _brDx + _brDz + 0.0001 );
+                float _brFlute = 0.56 + 0.44 * abs( fract( _brAng * 4.0 ) * 2.0 - 1.0 );
+                // Darken the recessed under-lip, fluted hollows & lower bowl belly so the firelit cast-bronze rim pops like real hammered dark bronze (T133/T141/T157)
+                float _brBellyAo = ( 1.0 - 0.62 * _brUnderLip - 0.48 * ( 1.0 - smoothstep( -2.56, -2.44, vBurialWorldPos.y ) ) ) * ( 0.76 + 0.24 * _brFlute );
+                reflectedLight.indirectDiffuse *= clamp( _brBellyAo, 0.20, 1.0 );
+                reflectedLight.indirectSpecular += ( vec3( 0.90, 0.40, 0.068 ) * material.specularColor * ( _brLip * 2.35 + _brBasin * _brFlute * 0.62 + _brBowlRim * 0.92 )
+                  + vec3( 0.95, 0.30, 0.028 ) * _brCoals ) * _brLit;
               } else {
                 // Subtle warm firelight Fresnel glint on the fluted pedestal collar & stem of all four standing bronze braziers (T90/T120/T133; zero when unlit)
                 float _brF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
@@ -1062,23 +1064,36 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             float _bzHam = _bzHam1 * 0.58 + _bzHam2 * 0.42;
             // Subtle aged dark bronze / faint verdigris-patina mottling in recessed hollows
             float _bzAge = abs( fract( vBurialWorldPos.x * 0.68 + vBurialWorldPos.z * 0.62 + vBurialWorldPos.y * 0.83 ) * 2.0 - 1.0 );
-            // Decorative turned horizontal relief grooves around the brazier bowl belly & upper rim lip (guarded to bowl band y > -2.70)
+            // Decorative turned horizontal relief grooves, gadrooned lotus-fluting ribs, and oil-fire soot char on the brazier bowl belly & upper rim lip (guarded to bowl band y > -2.70, T120/T141/T157)
             float _bzBandDark = 0.0;
             float _bzBandLift = 0.0;
+            float _bzSoot = 0.0;
             if ( vBurialWorldPos.y > -2.70 ) {
               float _bzG1 = ( vBurialWorldPos.y + 2.455 ) / 0.011;
               float _bzG2 = ( vBurialWorldPos.y + 2.525 ) / 0.013;
               float _bzG3 = ( vBurialWorldPos.y + 2.615 ) / 0.014;
-              _bzBandDark = clamp( exp( -( _bzG1 * _bzG1 ) ) * 0.64 + exp( -( _bzG2 * _bzG2 ) ) * 0.54 + exp( -( _bzG3 * _bzG3 ) ) * 0.44, 0.0, 0.78 );
-              // Burnished antique bronze crest highlights between turned bands & along the top rim
+              _bzBandDark = clamp( exp( -( _bzG1 * _bzG1 ) ) * 0.68 + exp( -( _bzG2 * _bzG2 ) ) * 0.58 + exp( -( _bzG3 * _bzG3 ) ) * 0.46, 0.0, 0.80 );
+              // Gadrooned vertical lotus ribs across the lower/mid bowl belly (y = -2.57..-2.44)
+              float _bzDxR = abs( abs( vBurialWorldPos.x ) - 2.35 );
+              float _bzDzR = abs( vBurialWorldPos.z + 109.25 );
+              float _bzDxF = abs( abs( vBurialWorldPos.x ) - 2.24 );
+              float _bzDzF = abs( vBurialWorldPos.z + 106.15 );
+              float _bzDx = ( _bzDxR < 0.30 && _bzDzR < 0.30 ) ? _bzDxR : _bzDxF;
+              float _bzDz = ( _bzDxR < 0.30 && _bzDzR < 0.30 ) ? _bzDzR : _bzDzF;
+              float _bzBelly = smoothstep( -2.58, -2.52, vBurialWorldPos.y ) * ( 1.0 - smoothstep( -2.455, -2.425, vBurialWorldPos.y ) );
+              float _bzRib = abs( fract( ( _bzDx / ( _bzDx + _bzDz + 0.0001 ) ) * 4.0 ) * 2.0 - 1.0 );
+              _bzBandDark = clamp( _bzBandDark + ( 1.0 - _bzRib ) * 0.34 * _bzBelly, 0.0, 0.84 );
+              // Lamp-soot carbon char hugging the upper rim band (y = -2.445..-2.39)
+              _bzSoot = smoothstep( -2.450, -2.395, vBurialWorldPos.y ) * ( 0.48 + 0.28 * ( 1.0 - _bzHam1 ) );
+              // Burnished antique bronze crest highlights between turned bands, on lotus-rib crowns & along the top rim
               float _bzL1 = ( vBurialWorldPos.y + 2.415 ) / 0.012;
               float _bzL2 = ( vBurialWorldPos.y + 2.488 ) / 0.015;
-              _bzBandLift = exp( -( _bzL1 * _bzL1 ) ) * 0.34 + exp( -( _bzL2 * _bzL2 ) ) * 0.22;
+              _bzBandLift = exp( -( _bzL1 * _bzL1 ) ) * 0.38 + exp( -( _bzL2 * _bzL2 ) ) * 0.24 + _bzRib * _bzBelly * 0.16;
             }
-            // Deepen dusty tan-brown bronze into rich oil-rubbed cast antique Egyptian bronze with hammered sheen breakup (T120/T141)
-            vec3 _bzPatina = mix( vec3( 0.24, 0.19, 0.14 ), vec3( 0.72, 0.58, 0.40 ), _bzHam );
+            // Deepen dusty tan-brown bronze into rich oil-rubbed cast antique Egyptian bronze with hammered sheen breakup & charred rim (T120/T141/T157)
+            vec3 _bzPatina = mix( vec3( 0.20, 0.15, 0.11 ), vec3( 0.68, 0.54, 0.36 ), _bzHam );
             vec3 _bzOxid = mix( vec3( 0.86, 0.94, 0.86 ), vec3( 1.04, 0.95, 0.82 ), _bzAge );
-            diffuseColor.rgb = diffuseColor.rgb * _bzPatina * _bzOxid * ( 1.0 - _bzBandDark ) + vec3( 0.062, 0.040, 0.016 ) * _bzBandLift * ( 0.55 + 0.45 * _bzHam );`,
+            diffuseColor.rgb = diffuseColor.rgb * _bzPatina * _bzOxid * ( 1.0 - _bzBandDark ) * ( 1.0 - _bzSoot * 0.56 ) + vec3( 0.068, 0.044, 0.018 ) * _bzBandLift * ( 0.55 + 0.45 * _bzHam );`,
           );
         }
         if (isStar) {
