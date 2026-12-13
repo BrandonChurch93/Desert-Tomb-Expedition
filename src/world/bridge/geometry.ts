@@ -843,10 +843,16 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
 
-    // Ceiling iron anchor plates for all 4 pendulum chain pairs
+    // Ceiling iron anchor plates, twin clevis ears & forged pivot pins for all 4 pendulum chain pairs
     for (const blade of BRIDGE_BLADES) {
       for (const sx of [-0.62, 0.62]) {
-        addBox(parts, [sx, 4.46, blade.z], [0.22, 0.08, 0.22]);
+        // Heavy forged ceiling mounting plate seated into the vault
+        addBox(parts, [sx, 4.46, blade.z], [0.26, 0.08, 0.26]);
+        // Twin forged clevis ears flanking the top chain link along Z (so the X-swinging chain pivots cleanly between them)
+        addBox(parts, [sx, 4.35, blade.z - 0.055], [0.10, 0.14, 0.036]);
+        addBox(parts, [sx, 4.35, blade.z + 0.055], [0.10, 0.14, 0.036]);
+        // Horizontal forged-iron pivot pin along Z through the clevis ears & top chain link
+        addBox(parts, [sx, 4.33, blade.z], [0.044, 0.044, 0.17]);
       }
     }
 
