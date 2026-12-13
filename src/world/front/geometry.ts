@@ -533,28 +533,38 @@ function buildGroundAndDrifts(
       const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
       y -= lipT * 0.004;
     }
-    // Smooth wind-blown sand swell across z = 3.0..4.5 bridging Camp's straight 35-deg edge (z=4.40),
-    // then organically feathering beneath Camp's sand apron along a wavy contour (z = 4.35..5.45)
-    // with zero UV stretching and zero added vertices/triangles.
+    // Gentle wind-blown sand swell across z = 2.4..4.4 bridging Camp's straight 35-deg edge (z=4.40),
+    // then organically feathering beneath Camp's flat sand apron along a multi-harmonic wind contour
+    // (z = 4.15..5.45) with zero UV stretching and zero added vertices/triangles.
     const mouthBlend = smoothstep01(2.4, 4.2, z);
     if (y > 0 && z > 2.4) {
-      const edgeWave = 0.25 * Math.sin(x * 2.1 + 0.5) + 0.12 * Math.cos(x * 4.2 - 0.3);
-      const diveT = smoothstep01(4.30 + edgeWave, 5.25 + edgeWave, z);
-      const sideT = smoothstep01(0.90, 1.25, Math.abs(x)) * smoothstep01(4.15, 4.65, z);
-      const yLift = mouthBlend * 0.012 - diveT * 0.038 - sideT * 0.028;
+      const edgeWave =
+        0.22 * Math.sin(x * 2.3 + 0.4) +
+        0.14 * Math.cos(x * 4.7 - 0.8) +
+        0.08 * Math.sin(x * 7.1 + 1.2);
+      const diveT = smoothstep01(4.15 + edgeWave, 5.35 + edgeWave, z);
+      const sideT = smoothstep01(0.90, 1.25, Math.abs(x)) * smoothstep01(4.10, 4.65, z);
+      const yLift = mouthBlend * 0.006 - diveT * 0.020 - sideT * 0.022;
       y += yLift;
     }
     bfPos.setY(i, y);
-    // World-space UVs matching straightFloor with uniform scale so sand ripples stay crisp with zero stretching
+    // World-space UVs inside the bend smoothly rotating across z = 0.5..4.3 to align with Camp's
+    // 35-deg-turned sand ground ripples at the canyon mouth, keeping uniform scale (zero stretching).
     const wx = bfCx + x * bfCos + z * bfSin;
     const wz = bfCz - x * bfSin + z * bfCos;
-    bfUv.setXY(i, wx / 2.6, wz / 2.6);
+    const uvAlignT = smoothstep01(0.5, 4.3, z);
+    const uvAng = (1 - uvAlignT) * FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD;
+    const uvCos = Math.cos(uvAng);
+    const uvSin = Math.sin(uvAng);
+    const uvX = bfCx + x * uvCos + z * uvSin;
+    const uvZ = bfCz - x * uvSin + z * uvCos;
+    bfUv.setXY(i, uvX / 2.6, uvZ / 2.6);
     // Shaded bend (-z_local) warming smoothly into golden sunlit desert sand at the canyon mouth (+z_local)
     const mouthS = smoothstep01(-4.8, 4.8, z);
     // Grounding contact AO hugging both flanking bent canyon cliff bases (|x| ~ 1.10 m), eased at the inner bend join
-    // and eased out past z = 4.35 where the feathered tongue meets Camp's open sand apron
+    // and eased fully out by z = 4.55 where the feathered tongue meets Camp's sunlit open sand apron
     const joinFade = smoothstep01(-4.8, -2.2, z);
-    const openMouthEase = 1 - smoothstep01(3.8, 4.8, z) * 0.72;
+    const openMouthEase = 1 - smoothstep01(3.4, 4.55, z);
     const wallS = smoothstep01(0.28, 1.16, Math.abs(x));
     const straightWallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(wx) - 0.65) * 0.22);
     const bentWallAo = 1.0 - wallS * (0.58 - mouthS * 0.14) * openMouthEase;
@@ -567,15 +577,30 @@ function buildGroundAndDrifts(
     const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06 * joinFade;
     const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07 * joinFade;
     const seamS = smoothstep01(-2.8, 4.50, z);
-    const rFea = 1.0 + (0.455 - 1.0) * seamS;
-    const gFea = 1.0 + (0.270 - 1.0) * seamS;
-    const bFea = 1.0 + (0.195 - 1.0) * seamS;
+    const lipBoost = smoothstep01(3.85, 4.75, z);
+    const rFea = (1.0 + (0.455 - 1.0) * seamS) * (1.0 + 0.055 * lipBoost);
+    const gFea = (1.0 + (0.270 - 1.0) * seamS) * (1.0 + 0.095 * lipBoost);
+    const bFea = (1.0 + (0.195 - 1.0) * seamS) * (1.0 + 0.140 * lipBoost);
     bfCols[i * 3] = Math.min(1.0, s * rTint * rFea);
     bfCols[i * 3 + 1] = Math.min(0.95, s * gTint * gFea);
     bfCols[i * 3 + 2] = Math.min(0.85, s * bTint * bFea);
   }
   bentFloor.setAttribute('color', new THREE.BufferAttribute(bfCols, 3));
   bentFloor.computeVertexNormals();
+  // Keep top-face normals at the mouth feather aligned with flat Camp ground (0,1,0) so the shallow
+  // tuck lip never catches a dark grazing shading crease at step 32.
+  const bfNorm = bentFloor.attributes.normal as THREE.BufferAttribute;
+  for (let i = 0; i < bfPos.count; i++) {
+    const z = bfPos.getZ(i);
+    if (bfPos.getY(i) > 0 && z > 3.6 && bfNorm.getY(i) > 0.5) {
+      const nBlend = smoothstep01(3.6, 4.3, z);
+      const nx = bfNorm.getX(i) * (1 - nBlend);
+      const ny = bfNorm.getY(i) * (1 - nBlend) + nBlend;
+      const nz = bfNorm.getZ(i) * (1 - nBlend);
+      const invLen = 1 / Math.hypot(nx, ny, nz);
+      bfNorm.setXYZ(i, nx * invLen, ny * invLen, nz * invLen);
+    }
+  }
   sandParts.push({
     geometry: bentFloor,
     matrix: makeTransform(
