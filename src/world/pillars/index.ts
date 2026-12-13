@@ -399,6 +399,105 @@ function softenHallFloorCracks(map: THREE.Texture | null): void {
 }
 
 /**
+ * One-time load pass on the Hall of Pillars Blender column strip (u < 0.3125, lower painted
+ * chevron/dot band v in [0.62, 0.94]). Compresses near-white 255-clipped yellow pigment albedo
+ * and lifts matte tempera roughness so close oil-trough and carried-torch firelight never blows
+ * out into a flat yellow-white patch, with zero per-frame shader cost.
+ */
+function temperHallColumnHighlights(
+  albedoMap: THREE.Texture | null,
+  ormMap: THREE.Texture | null,
+): void {
+  if (typeof document === 'undefined') return;
+  const smoothstep01 = (x: number): number => {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  };
+  const bandWeight = (v: number): number =>
+    smoothstep01((v - 0.61) / 0.06) * (1 - smoothstep01((v - 0.96) / 0.04));
+
+  if (albedoMap) {
+    const img = albedoMap.image as { width?: number; height?: number } | undefined;
+    const w = img?.width ?? 0;
+    const h = img?.height ?? 0;
+    if (w >= 64 && h >= 64) {
+      const colW = Math.floor(w * 0.3125);
+      const y0 = Math.floor(h * 0.60);
+      const y1 = Math.min(h, Math.ceil(h * 0.995));
+      const bandH = y1 - y0;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img as CanvasImageSource, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, y0, colW, bandH);
+        const d = imgData.data;
+        for (let py = 0; py < bandH; py++) {
+          const wBand = bandWeight((y0 + py) / h);
+          if (wBand <= 0) continue;
+          const rowOff = py * colW;
+          for (let px = 0; px < colW; px++) {
+            const idx = (rowOff + px) * 4;
+            const r = d[idx]!;
+            const g = d[idx + 1]!;
+            const b = d[idx + 2]!;
+            if (r <= 130 && g <= 105) continue;
+            const targetR = r > 130 ? 130 + (r - 130) * 0.30 : r;
+            const targetG = g > 105 ? 105 + (g - 105) * 0.28 : g;
+            const targetB = b > 72 ? 72 + (b - 72) * 0.38 : b;
+            d[idx] = Math.round(r + (targetR - r) * wBand);
+            d[idx + 1] = Math.round(g + (targetG - g) * wBand);
+            d[idx + 2] = Math.round(b + (targetB - b) * wBand);
+          }
+        }
+        ctx.putImageData(imgData, 0, y0);
+        albedoMap.image = canvas;
+        albedoMap.needsUpdate = true;
+      }
+    }
+  }
+
+  if (ormMap) {
+    const img = ormMap.image as { width?: number; height?: number } | undefined;
+    const w = img?.width ?? 0;
+    const h = img?.height ?? 0;
+    if (w >= 64 && h >= 64) {
+      const colW = Math.floor(w * 0.3125);
+      const y0 = Math.floor(h * 0.60);
+      const y1 = Math.min(h, Math.ceil(h * 0.995));
+      const bandH = y1 - y0;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img as CanvasImageSource, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, y0, colW, bandH);
+        const d = imgData.data;
+        for (let py = 0; py < bandH; py++) {
+          const wBand = bandWeight((y0 + py) / h);
+          if (wBand <= 0) continue;
+          const rowOff = py * colW;
+          for (let px = 0; px < colW; px++) {
+            const idx = (rowOff + px) * 4;
+            const rough = d[idx + 1]!;
+            const met = d[idx + 2]!;
+            const targetRough = Math.max(rough, 204);
+            const targetMet = Math.min(met, Math.round(met * 0.15));
+            d[idx + 1] = Math.round(rough + (targetRough - rough) * wBand);
+            d[idx + 2] = Math.round(met + (targetMet - met) * wBand);
+          }
+        }
+        ctx.putImageData(imgData, 0, y0);
+        ormMap.image = canvas;
+        ormMap.needsUpdate = true;
+      }
+    }
+  }
+}
+
+/**
  * Tones down the four bright side-wall mural relief panels baked into the
  * Blender hall_pillars mesh (|x| > 4.78, y in (-2.95, 3.6)) via vertex colors
  * so they seat into S04's dark soot-streaked side walls without glowing at the
@@ -476,12 +575,11 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
         const wallShadow = 1.0 - (1.0 - aisleFacing) * topFade * 0.42;
         const baseAo = 1.0 - 0.36 * Math.max(0, Math.min(1, (-2.75 - y) / 0.72));
         const fireBand = Math.sin(Math.max(0, Math.min(1, (y + 2.95) / 1.85)) * Math.PI);
-        const fireGraze = fireBand * aisleFacing * 0.16;
-        const patina = 1.0 - 0.08 * topFade;
+        const patina = 1.0 - 0.14 * topFade - 0.08 * fireBand * aisleFacing;
         const shade = wallShadow * baseAo * patina;
-        colors[i * 3] = shade + fireGraze * 1.15;
-        colors[i * 3 + 1] = shade + fireGraze * 0.52;
-        colors[i * 3 + 2] = shade * (1.0 - fireGraze * 0.45);
+        colors[i * 3] = shade;
+        colors[i * 3 + 1] = shade * (1.0 - fireBand * aisleFacing * 0.04);
+        colors[i * 3 + 2] = shade * (1.0 - fireBand * aisleFacing * 0.09);
         touched = true;
       } else if (Math.abs(x) > 2.35 && Math.abs(x) <= 4.78 && y > -0.45 && y <= 2.35) {
         // Middle hammered-gold column shafts: shift warm amber-copper tint toward luminous antique hammered-gold
@@ -537,6 +635,7 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
     }
     if (asset) {
       softenHallFloorCracks(asset.material.map);
+      temperHallColumnHighlights(asset.material.map, asset.material.roughnessMap);
       toneHallWallPanels(asset);
     }
     blenderAsset = asset;
