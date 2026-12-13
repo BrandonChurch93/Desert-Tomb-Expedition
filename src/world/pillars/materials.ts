@@ -744,15 +744,15 @@ float pillarsWallSootPlume(vec3 wp) {
       const baseAlpha = Math.pow(smooth, 2.85) * 158 * windDensity;
       const alpha = Math.max(0, Math.min(255, Math.round(Math.max(baseAlpha, pebbleMask * Math.pow(smooth, 1.55) * 205))));
 
-      // Warm dusty tomb sand matching flagstones (not bright cream) with directional wind-grain striations & dark grit
-      const ripple = Math.sin(dx * 15.0 + dy * 4.8 + windCloud * 3.2) * 0.052;
-      const microWindGrain = (sandVNoise(dx * 18.0 + dy * 4.0 + 2.3, dy * 38.0 + 6.1) - 0.5) * 0.075;
-      const crestLift = (1 - Math.min(1, r)) * 0.045;
-      const shade = (0.94 + ripple + microWindGrain + crestLift + (grain - 0.5) * 0.055) * pebbleShade * fineDarkGrit * finePaleGrit;
+      // Cool dusty desert silica-limestone sand matching S04 flagstones with directional wind-grain striations & fine grit
+      const ripple = Math.sin(dx * 15.0 + dy * 4.8 + windCloud * 3.2) * 0.068;
+      const microWindGrain = (sandVNoise(dx * 18.0 + dy * 4.0 + 2.3, dy * 38.0 + 6.1) - 0.5) * 0.088;
+      const crestLift = (1 - Math.min(1, r)) * 0.055;
+      const shade = (0.93 + ripple + microWindGrain + crestLift + (grain - 0.5) * 0.060) * pebbleShade * fineDarkGrit * finePaleGrit;
       const idx = (py * sandTexSize + px) * 4;
-      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(230 * shade)));
-      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(208 * shade)));
-      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(172 * shade)));
+      sandTexData[idx] = Math.max(0, Math.min(255, Math.round(218 * shade)));
+      sandTexData[idx + 1] = Math.max(0, Math.min(255, Math.round(206 * shade)));
+      sandTexData[idx + 2] = Math.max(0, Math.min(255, Math.round(184 * shade)));
       sandTexData[idx + 3] = alpha;
     }
   }
