@@ -705,16 +705,18 @@ varying vec3 vStrawRim;`,
 
   const bronzeDisc = new THREE.MeshStandardMaterial({
     name: 'camp_bronze_disc',
-    color: 0x62826c,
-    roughness: 0.4,
-    metalness: 0.38,
+    color: 0x5c846f,
+    roughness: 0.34,
+    metalness: 0.54,
+    envMapIntensity: 1.2,
   });
 
   const goldBoss = new THREE.MeshStandardMaterial({
     name: 'camp_gold_boss',
-    color: 0xd8a84e,
-    roughness: 0.30,
-    metalness: 0.56,
+    color: 0xe6b656,
+    roughness: 0.22,
+    metalness: 0.78,
+    envMapIntensity: 1.3,
   });
 
   const lampGlass = new THREE.MeshStandardMaterial({
