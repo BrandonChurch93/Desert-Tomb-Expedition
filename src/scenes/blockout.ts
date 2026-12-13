@@ -1277,7 +1277,7 @@ export class BlockoutScene {
       this.simTimeS,
     );
     this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
-    this.rampUnit.setDaylightStrength(m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2);
+    this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
 
     // Area 4 (pillars): oil troughs, reflected sun beam, far door leaves, mirrors, and escape night
     this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
