@@ -462,7 +462,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             : `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
           float depthMul = vTMasks.y;
           if (depthMul < ${tier === 'rough' ? '0.14' : '0.04'} && vTExtra.x <= 0.001) {
-            outgoingLight *= depthMul;
+            float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+            outgoingLight = mix(outgoingLight, luma * vec3(1.03, 0.98, 0.89), vTMasks.x * 0.58) * depthMul;
           } else {
             float onOuterWall = vTMasks.x;
             float heroMask = vTMasks.z;
@@ -696,7 +697,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v81-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v82-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
