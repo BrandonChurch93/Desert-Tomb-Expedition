@@ -12,6 +12,17 @@ import { GALLERY_LIGHTING_CONFIG } from '../lighting';
 /** Kings-only multiplier on the shared gold relief scale. */
 export const KING_NORMAL_SCALE_MULTIPLIER = 1.7;
 
+/** Shared escape-state uniform (0 = daytime/normal gallery, 1 = night escape). */
+let kingEscapeActive = false;
+const kingEscapeCallbacks: Array<(active: boolean) => void> = [];
+
+/** Switch escape-only king surface adjustments on/off with 0 pixel impact outside escape. */
+export function setKingEscapeMode(active: boolean): void {
+  if (kingEscapeActive === active) return;
+  kingEscapeActive = active;
+  for (const cb of kingEscapeCallbacks) cb(active);
+}
+
 /** Relief scale applied to every king material. */
 export const KING_NORMAL_SCALE =
   GALLERY_LIGHTING_CONFIG.goldNormalScale * KING_NORMAL_SCALE_MULTIPLIER;
@@ -127,6 +138,10 @@ export interface KingSurfaceTune {
    * where an adjacent north wall torch runs hot on the north flank (e.g. `left_4` beside Bay 3/4).
    */
   readonly northFaceExposure?: number;
+  /** Optional escape-state-only blue-enamel tint (active strictly when escape mode is on; 0 px diff otherwise). */
+  readonly escapeBlueTint?: readonly [number, number, number];
+  /** Optional escape-state-only warm upper-head/crown ambient lift (active strictly when escape mode is on). */
+  readonly escapeHeadLift?: number;
 }
 
 export const KING_TUNE_DEFAULT: KingSurfaceTune = {
@@ -240,6 +255,7 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 91: restore nocturnal lapis-indigo stone hue and gold constellation filigree clarity on right_7's tunic in Bay 7 shadow
   // quality3 trial 105: harmonize far-bay King 8 (right_7) face, beaded cap, and mirror gold with Bay 3 right_3 (T98) satin antique yellow-gold while preserving nocturnal lapis-indigo tunic
   // quality3 trial 125: add subtle warm shoulderRim (0.50) and gently refine exposure/metalTint on right_7 (Bay 7 King 8) so its shadowed shoulder separates cleanly from the dark indigo Bay 7 mural
+  // quality3 trial 147: escape-state-only muted night-lapis tint & subtle upper-head warm lift on right_7 (0 px diff in daytime/gallery.look)
   right_7: {
     exposure: 0.82,
     enamelSaturation: 1.56,
@@ -251,6 +267,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
     saturation: 1.13,
     metalTint: [1.00, 1.00, 0.92],
     shoulderRim: 0.50,
+    escapeBlueTint: [0.68, 0.74, 0.78],
+    escapeHeadLift: 0.078,
   },
   // quality3 trial 72: far-bay King 3 (right_8, unlit bay 8) inherited bay-3's heavy torch attenuation (exposure 0.30, contrast 1.56)
   // and crushed to a pitch-black silhouette; calibrate its unlit-bay indirect reflection (zero emissive, zero new lights)
@@ -343,7 +361,7 @@ export function applyKingSatinGold(
   const hasNorthFlag = Math.abs(northExp - 1) > 1e-4;
   const hasNormalZFlag = hasSouthFlag || hasNorthFlag;
   const hasBeltFlag = (tune.beltChamfer ?? 0) > 1e-4;
-  // Share one uniform-driven WebGL program across all standard mid/far kings (16 -> 5 programs total),
+  // Share one uniform-driven WebGL program across all standard mid/far kings (including right_7),
   // keeping the literal key/code path on left_2 (exposure 0.36), left_4, and Bay 1 hero kings.
   const useUniformTune = !hasScepterFlag && !hasNormalZFlag && !hasBeltFlag && tune !== KING_TUNE_BY_SLOT.left_2;
   const tuneKey = useUniformTune
@@ -379,10 +397,28 @@ export function applyKingSatinGold(
         ),
       };
       shader.uniforms.uKingWarmTint = { value: new THREE.Vector3(t[0], t[1], t[2]) };
-      shader.uniforms.uKingLapisTint = { value: new THREE.Vector3(lp[0], lp[1], lp[2]) };
+      const lapisVec = new THREE.Vector3(lp[0], lp[1], lp[2]);
+      const headLiftUniform = { value: 0.0 };
+      shader.uniforms.uKingLapisTint = { value: lapisVec };
+      shader.uniforms.uKingEscapeHead = headLiftUniform;
+      if (tune.escapeBlueTint || (tune.escapeHeadLift ?? 0) > 1e-4) {
+        const escLp = tune.escapeBlueTint ?? lp;
+        const escHead = tune.escapeHeadLift ?? 0;
+        const syncEscape = (active: boolean) => {
+          if (active) {
+            lapisVec.set(escLp[0], escLp[1], escLp[2]);
+            headLiftUniform.value = escHead;
+          } else {
+            lapisVec.set(lp[0], lp[1], lp[2]);
+            headLiftUniform.value = 0.0;
+          }
+        };
+        syncEscape(kingEscapeActive);
+        kingEscapeCallbacks.push(syncEscape);
+      }
     }
     const uniformDecls = useUniformTune
-      ? '\nuniform vec4 uKingTuneA;\nuniform vec4 uKingTuneB;\nuniform vec3 uKingWarmTint;\nuniform vec3 uKingLapisTint;'
+      ? '\nuniform vec4 uKingTuneA;\nuniform vec4 uKingTuneB;\nuniform vec3 uKingWarmTint;\nuniform vec3 uKingLapisTint;\nuniform float uKingEscapeHead;'
       : '';
     if (hasVertex) {
       const extraVaryings = `${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}${hasNormalZ ? '\nvarying float vKingWorldNormalZ;' : ''}`;
@@ -480,6 +516,16 @@ export function applyKingSatinGold(
           reflectedLight.indirectSpecular += kingBeltGold * 0.20;
         }`
         : '';
+    const escapeHeadLiftCode =
+      hasVertex && useUniformTune
+        ? `
+        // quality3 trial 147: subtle warm antique-gold upper-head/crown lift strictly in escape lighting (0 px diff when uKingEscapeHead == 0)
+        if ( uKingEscapeHead > 0.0 && vKingWorldY > -0.45 ) {
+          float kingHeadBand = smoothstep( -0.45, -0.05, vKingWorldY );
+          irradiance += vec3( 1.00, 0.68, 0.22 ) * ( uKingEscapeHead * 1.4 * kingHeadBand );
+          reflectedLight.indirectSpecular += vec3( 1.00, 0.74, 0.28 ) * ( uKingEscapeHead * 0.45 * kingHeadBand );
+        }`
+        : '';
     const hemBounceCode = hasVertex
       ? `
         // quality3 trial 88 (Re-Judge 173 gap 2): faint warm sand-floor bounce rim along the lower drapery hem (y = -2.80..-1.05)
@@ -491,7 +537,7 @@ export function applyKingSatinGold(
           vec3 kingSandBounce = galleryLight * uGalleryGain * vec3( 1.15, 1.25, 1.30 ) * ( kingHemBand * kingRim );
           irradiance += kingSandBounce * 2.5;
           radiance += kingSandBounce * 2.0;
-        }${shoulderRimCode}${beltChamferCode}`
+        }${shoulderRimCode}${beltChamferCode}${escapeHeadLiftCode}`
       : '';
     const grainGuard = hasVertex ? 'metalnessFactor > 0.001 || vKingWorldY < -2.64' : 'metalnessFactor > 0.001';
     const exposureCode = useUniformTune

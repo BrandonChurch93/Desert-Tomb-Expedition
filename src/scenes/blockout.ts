@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
+import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import {
   collectMeshInventory,
   syncStandInFlags,
@@ -1337,6 +1338,7 @@ export class BlockoutScene {
 
     // Area 9 (escape): active flag and overall collapse/flood progression
     this.escapeUnit.setActive(m.escapeActive);
+    setKingEscapeMode(m.escapeActive);
     if (m.escapeActive) {
       const maxSand = Math.max(
         m.escapeSandLevelM.burial,
