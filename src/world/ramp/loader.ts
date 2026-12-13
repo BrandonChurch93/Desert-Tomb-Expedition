@@ -2837,11 +2837,37 @@ function createRampTorchCollarRims(): {
     parts.push(colorCopperPart(collarRim, 0xe89e56, 0xa8612e, 0x2c1a0e, inward));
     collarRim.dispose();
 
-    // 2. Subtle hairline chamfer catchlight along the top cap of the vertical wall backplate
+    // 1b. Subtle hammered bronze-iron mid-band rib & lower collar bevel so close-up reverse views
+    // read the semicircular collar band as forged 3D metalwork rather than a flat black silhouette
+    const collarMidRib = new THREE.TorusGeometry(0.1372, 0.0036, 5, 20);
+    collarMidRib.rotateX(Math.PI / 2);
+    collarMidRib.translate(fx, fy - 0.4525, fz);
+    parts.push(colorCopperPart(collarMidRib, 0x9e5e2e, 0x623718, 0x201209, inward));
+    collarMidRib.dispose();
+
+    const collarBotRim = new THREE.TorusGeometry(0.1355, 0.0052, 5, 20);
+    collarBotRim.rotateX(Math.PI / 2);
+    collarBotRim.translate(fx, fy - 0.4855, fz);
+    parts.push(colorCopperPart(collarBotRim, 0x9a592b, 0x5c3316, 0x1e1108, inward));
+    collarBotRim.dispose();
+
+    // 2. Subtle hairline chamfer catchlights along the top cap, vertical side edges, and foot of the wall backplate
     const capLip = new THREE.BoxGeometry(0.018, 0.0065, 0.122);
     capLip.translate(wallX + inward * 0.009, fy - 0.1995, fz);
     parts.push(colorCopperPart(capLip, 0xd88e4a, 0x8f5226, 0x2a180d, inward));
     capLip.dispose();
+
+    for (const sgn of [-1, 1]) {
+      const sideBevel = new THREE.BoxGeometry(0.0062, 0.454, 0.0054);
+      sideBevel.translate(wallX + inward * 0.0175, fy - 0.430, fz + sgn * 0.0605);
+      parts.push(colorCopperPart(sideBevel, 0x9e5e2e, 0x5e3416, 0x1e1108, inward));
+      sideBevel.dispose();
+    }
+
+    const footLip = new THREE.BoxGeometry(0.018, 0.0055, 0.122);
+    footLip.translate(wallX + inward * 0.009, fy - 0.6605, fz);
+    parts.push(colorCopperPart(footLip, 0x864d24, 0x4e2b13, 0x1b0f07, inward));
+    footLip.dispose();
 
     // 3. Forged iron rivet boss glints on upper & lower backplate studs
     for (const dy of [-0.26, -0.60]) {
@@ -2850,6 +2876,16 @@ function createRampTorchCollarRims(): {
       parts.push(colorCopperPart(rivet, 0xda904c, 0x8a4e24, 0x26160b, inward));
       rivet.dispose();
     }
+
+    // 4. Forged bronze-iron bevel highlight along the diagonal lower support strut beneath the collar
+    const strutDx = inward * 0.104;
+    const strutDy = 0.124;
+    const strutLen = Math.hypot(strutDx, strutDy);
+    const strutSpine = new THREE.BoxGeometry(0.0085, strutLen, 0.014);
+    strutSpine.rotateZ(-inward * Math.atan2(Math.abs(strutDx), strutDy));
+    strutSpine.translate(wallX + inward * 0.022 + strutDx * 0.5, fy - 0.608 + strutDy * 0.5, fz);
+    parts.push(colorCopperPart(strutSpine, 0x8f5226, 0x552f14, 0x1d1007, inward));
+    strutSpine.dispose();
   }
 
   let totalVerts = 0;
