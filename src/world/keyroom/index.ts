@@ -805,13 +805,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         : isExitFrame
                           ? Math.max(0, 1 - Math.abs(vz - -70.0) / 0.065) * 0.42
                           : 0;
-                      const lintelCorniceShadow = isEntryFrame && vy > -1.04
-                        ? Math.min(1, (vy + 1.04) / 0.16) * 0.24
+                      const lintelCorniceShadow = isEntryFrame && vy > -1.06
+                        ? Math.min(1, (vy + 1.06) / 0.18) * 0.36
                         : isExitFrame && vy > -1.24
                           ? Math.min(1, (vy + 1.24) / 0.16) * 0.30
                           : 0;
-                      const lintelBearingSeam = isEntryFrame && Math.abs(vy - -1.30) < 0.08 && Math.abs(vx - entryX) > 0.54
-                        ? (1 - Math.abs(vy - -1.30) / 0.08) * 0.42
+                      const lintelBearingSeam = isEntryFrame && vy < -1.26 && vy > -1.56
+                        ? Math.pow(Math.max(0, 1 - Math.abs(vy - -1.32) / 0.24), 1.35) * (Math.abs(vx - entryX) > 0.54 ? 0.54 : 0.36)
                         : isExitFrame && Math.abs(vy - -1.50) < 0.09
                           ? (ny < -0.45 ? 0.56 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.46 : 0.22))
                           : 0;
@@ -866,8 +866,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const entryArrisBand = entryFrontFace
                         ? Math.exp(-Math.pow((Math.abs(vx - entryX) - 0.63) / 0.09, 2)) * (vy < -1.28 ? 1 : 0.5)
                         : 0;
+                      const entryLintelShadow = entryFrontFace && vy > -1.32
+                        ? (1 - entryTorchProx) * 0.24
+                        : 0;
                       const entryGrazingLift = entryFrontFace
-                        ? 1.14 + entryTorchProx * 0.52 + entryArrisBand * (0.10 + entryTorchProx * 0.12)
+                        ? (1.14 - entryLintelShadow) + entryTorchProx * 0.56 + entryArrisBand * (0.10 + entryTorchProx * 0.14)
                         : 1.0 + entryInnerBevelTorch * 0.22;
                       const shade = vz < -70.15
                         ? 1.0
