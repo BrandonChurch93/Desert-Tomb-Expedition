@@ -263,9 +263,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'keyroom_dust_mote',
-      color: 0xe8cc98,
+      color: 0xc49a62,
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.21,
       depthWrite: false,
     }),
   );
