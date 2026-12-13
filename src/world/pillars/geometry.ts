@@ -559,6 +559,13 @@ export function buildPillarsGeometry(
   // Treasury doorway monumental Egyptian pylon surround on right wall (x = 5.0, z = -39.75)
   // Fully masks Treasury's curved arch voussoirs and outer pilaster edges from the Hall side
   // while keeping inner opening flush with world/layout.json (z in [-40.35, -39.15], y in [-3.50, -1.50])
+  const remapMonolithUv = (g: THREE.BoxGeometry, uScale: number, uOff: number, vScale: number, vOff: number) => {
+    const uv = g.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, uOff + uv.getX(i) * uScale, vOff + uv.getY(i) * vScale);
+    }
+    return g;
+  };
   stoneParts.push({
     geometry: new THREE.BoxGeometry(0.24, 2.28, 0.34),
     matrix: makeTransform(4.90, -2.36, -40.52),
@@ -568,11 +575,12 @@ export function buildPillarsGeometry(
     matrix: makeTransform(4.90, -2.36, -38.98),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.26, 0.56, 1.94),
+    // Remap lintel & cavetto UVs inside one carved monolith course so no vertical ashlar seam splits z = -39.75
+    geometry: remapMonolithUv(new THREE.BoxGeometry(0.26, 0.56, 1.94), 0.38, 0.06, 0.36, 0.08),
     matrix: makeTransform(4.88, -1.22, -39.75),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.32, 0.26, 2.08),
+    geometry: remapMonolithUv(new THREE.BoxGeometry(0.32, 0.26, 2.08), 0.38, 0.56, 0.28, 0.12),
     matrix: makeTransform(4.84, -0.82, -39.75),
   });
 
@@ -981,20 +989,20 @@ export function buildPillarsGeometry(
           g = (baseG + 2.02 * upperLit) * grain;
           b = (baseB + 1.50 * upperLit) * grain;
         }
-      } else if (wx > 4.60 && wz > -40.90 && wz < -38.60 && wy >= -3.45 && wy < -0.65) {
-        // Treasury side doorway carved surround (x ~ 4.92, z ~ -39.75): deep soot-weathered limestone
-        // seated into the darkened oil-fire wall with crisp under-lintel shadow, jamb-recess AO, and warm lower firelight graze
-        const grain = 0.86 + 0.22 * hash2(Math.floor((wy + 4.0) * 3.2), Math.floor((wz + 42.0) * 3.2));
-        const baseAo = 1.0 - smoothstep(-3.05, -3.50, wy) * 0.50;
-        const wallRecess = 1.0 - smoothstep(4.82, 5.04, wx) * 0.48;
-        const underLintel = 1.0 - smoothstep(-1.80, -1.48, wy) * (1.0 - smoothstep(-1.48, -1.32, wy)) * 0.68;
-        const topCapAo = 1.0 - smoothstep(-1.32, -0.92, wy) * 0.56;
-        const sootChar = 1.0 - (1.0 - smoothstep(-3.15, -1.55, wy)) * 0.38;
-        const troughWarm = (1.0 - smoothstep(-3.18, -1.92, wy)) * wallRecess * 0.16;
-        const shade = grain * baseAo * wallRecess * underLintel * topCapAo * sootChar;
-        r = (0.17 + troughWarm * 0.62) * shade;
-        g = (0.125 + troughWarm * 0.34) * shade;
-        b = (0.082 + troughWarm * 0.11) * shade;
+      } else if (wx > 4.60 && wz > -40.90 && wz < -38.60 && wy >= -3.55 && wy <= -0.65 && !(wy < -3.46 && wz > -40.34 && wz < -39.16)) {
+        // Treasury side doorway carved pylon surround (x ~ 4.84..5.02, z ~ -39.75):
+        // unified weathered limestone across jambs, lintel, and cavetto cornice with grounded floor AO,
+        // subtle under-lintel soffit shadow, and restrained warm lower firelight graze (no two-tone split)
+        const grain = 0.88 + 0.18 * hash2(Math.floor((wy + 4.0) * 3.2), Math.floor((wz + 42.0) * 3.2));
+        const footAo = 0.62 + 0.38 * smoothstep(-3.50, -3.02, wy);
+        const wallRecess = 1.0 - smoothstep(4.82, 5.04, wx) * 0.34;
+        const underLintel = 1.0 - smoothstep(-1.66, -1.48, wy) * (1.0 - smoothstep(-1.46, -1.34, wy)) * 0.32;
+        const corniceShade = 1.0 - smoothstep(-1.05, -0.68, wy) * 0.18;
+        const fireWarm = (1.0 - smoothstep(-3.20, -1.35, wy)) * footAo * wallRecess * 0.22;
+        const shade = grain * footAo * wallRecess * underLintel * corniceShade;
+        r = (0.58 + fireWarm * 0.90) * shade;
+        g = (0.48 + fireWarm * 0.56) * shade;
+        b = (0.36 + fireWarm * 0.24) * shade;
       } else if (wy > 4.5 && Math.abs(wx) > 2.5) {
         // Column square abacus blocks (y ~ 4.83..5.05 under longitudinal architraves):
         // warm shadowed temple sandstone with architrave contact AO so they seat naturally
@@ -1049,19 +1057,6 @@ export function buildPillarsGeometry(
         r = 0.86 * grain * topLift;
         g = 0.74 * grain * topLift;
         b = 0.56 * grain * topLift;
-      } else if (wx > 4.65 && wz > -40.75 && wz < -38.75 && wy >= -3.55 && wy < -1.05) {
-        // Treasury doorway carved surround on right wall (x ~ 4.92, z ~ -39.75):
-        // deep weathered limestone jambs & lintel with crisp lintel-soffit shadow, floor-contact AO, and restrained trough-fire graze
-        const grain = 0.86 + 0.22 * hash2(Math.floor((wz + 42.0) * 4.5), Math.floor((wy + 4.0) * 4.5));
-        const footAo = 0.38 + 0.62 * smoothstep(-3.50, -3.06, wy);
-        const underLintelAo = 1.0 - smoothstep(-1.85, -1.48, wy) * (1.0 - smoothstep(-1.46, -1.34, wy)) * 0.58;
-        const lintelTopShade = 1.0 - smoothstep(-1.32, -1.16, wy) * 0.42;
-        const hallFace = 1.0 - smoothstep(4.78, 5.02, wx) * 0.48;
-        const fireWarm = (1.0 - smoothstep(-3.15, -1.65, wy)) * footAo * hallFace;
-        const baseShade = grain * footAo * underLintelAo * lintelTopShade * (0.52 + 0.48 * hallFace);
-        r = (0.64 * baseShade + 0.38 * fireWarm);
-        g = (0.58 * baseShade + 0.22 * fireWarm);
-        b = (0.48 * baseShade + 0.08 * fireWarm);
       }
       colors[i * 3] = r;
       colors[i * 3 + 1] = g;
