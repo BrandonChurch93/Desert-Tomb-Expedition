@@ -472,13 +472,35 @@ export function buildTreasuryGeometry(
   );
   meshes.push(wallsMesh);
 
-  // Carved limestone threshold slab spanning the full 60 cm doorway passage (x = 4.97..5.61)
-  // and bridging the ~12 cm floor elevation step between treasury.glb (y = -3.498) and
-  // hall_pillars.glb (y ≈ -3.38), sealing both the light-leak strip and the low-poly doorway
-  // sand-patch triangles (y <= -3.402) under clean continuous masonry.
+  // Beveled/sloped carved limestone threshold ramp spanning the doorway passage (x = 4.97..5.68)
+  // bridging the ~12 cm floor elevation offset between hall_pillars.glb (y ≈ -3.38) and
+  // treasury.glb (y = -3.500) without an abrupt vertical riser step or floor-seam gap, tucked
+  // flush between the doorway pilasters with world-scale flagstone UVs.
   // Kept outside TREASURY_ASSET.replaces so it seals the threshold on both rough and film tiers.
-  const thresholdGeom = new THREE.BoxGeometry(0.64, 0.12, TREASURY_DOOR.width + 0.16);
-  thresholdGeom.translate(5.29, floorLevel + 0.06, TREASURY_DOOR.centre[2]);
+  const thresholdGeom = new THREE.BoxGeometry(0.71, 0.12, TREASURY_DOOR.width + 0.08, 8, 1, 1);
+  thresholdGeom.translate(5.325, floorLevel + 0.06, TREASURY_DOOR.centre[2]);
+  {
+    const pos = thresholdGeom.attributes.position as THREE.BufferAttribute;
+    const uv = thresholdGeom.attributes.uv as THREE.BufferAttribute;
+    const topThreshold = floorLevel + 0.06;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      if (vy > topThreshold) {
+        // Level at Hall of Pillars sill (x <= 5.06, y = -3.38), smooth ramp down to 2 mm flush lip at x = 5.68
+        const t = Math.max(0, Math.min(1, (vx - 5.06) / (5.68 - 5.06)));
+        const smoothT = t * t * (3 - 2 * t);
+        pos.setY(i, floorLevel + 0.12 * (1 - smoothT) + 0.002 * smoothT);
+      } else {
+        // Sink base 1 cm below floorLevel so no dark hairline gap can show along the seam
+        pos.setY(i, floorLevel - 0.01);
+      }
+      uv.setXY(i, uv.getX(i) * 0.18, uv.getY(i) * 0.25);
+    }
+    pos.needsUpdate = true;
+    uv.needsUpdate = true;
+    thresholdGeom.computeVertexNormals();
+  }
   disposables.push(thresholdGeom);
   meshes.push(
     tagMesh(
