@@ -3,13 +3,13 @@
   "unit_name": "Hall of Pillars",
   "branch": "quality3/pillars",
   "commit": "c3845e37c2b831a83cf6d0e48151db71d1049303",
-  "trials_covered": "Trials 213-214 (T213 b6f8cfeec aged temple bronze mirror rim replacing olive-yellow tint; T214 c3845e37c carried-torch highlight roll-off on Treasury doorway pylon surround)",
+  "trials_covered": "Trial 215 (Re-Judge 246)",
   "rejudge": 238,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
   "previous_commit": "f86b53af1d15216739e90ee96c7440d1d4a20f32",
-  "sheet": "judging/q3/sheets/pillars-c3845e37-sheet.jpg",
+  "sheet": "judging/q3/sheets/pillars-24498787-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "judging_views": {
     "fixed_views_for_score": [
@@ -41,9 +41,13 @@
     "loadavg_before": "2.04 1.91 2.26",
     "views": {
       "pillars.s04": {
-        "legs_ms": { "A1": 1783.0, "B1": 1806.6, "A2": 1777.7 },
+        "legs_ms": {
+          "A1": 1783.0,
+          "B1": 1806.6,
+          "A2": 1777.7
+        },
         "base_midpoint_ms": 1780.35,
-        "base_spread_pct": 0.30,
+        "base_spread_pct": 0.3,
         "trial_median_ms": 1806.6,
         "delta_vs_base_midpoint_pct": 1.47,
         "delta_vs_fastest_base_pct": 1.63,
@@ -55,20 +59,38 @@
       }
     }
   },
-  "tests": {
-    "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 104,
-    "files_total": 104,
-    "tests_passed": 687,
-    "tests_total": 687,
-    "still_fresh_ms": 214389,
-    "verdict": "PASS"
-  },
+  "tests": "104/104 files, 687/687 tests PASS (--maxWorkers=1)",
   "resources": {
-    "root_free_mb": 1556,
-    "dev_shm_free_mb": 1492,
-    "mem_available_mb": 4702
+    "root_free_mb": 1553,
+    "shm_free_mb": 1492,
+    "mem_available_mb": 4670
   },
   "notes": "Fixed views pillars.s04 (rough & film) hold 9.9. Walking close-ups with carried torch confirm Trial 213 aged temple bronze mirror rim (eliminating olive-yellow tint) and Trial 214 carried-torch highlight roll-off on the Treasury doorway pylon surround (zero close-range blowout). Timing on pillars.s04 lands at +1.47% vs baseline midpoint with tight 0.30% base spread (<= +1.5% target); 104/104 test files and 687/687 tests pass including tools/still-fresh.test.mjs in 214.39 s.",
-  "timestamp_mt": "2026-12-13 09:43:00 MST"
+  "timestamp_mt": "2026-12-13 09:43:00 MST",
+  "head": "24498787b1d0b140b410a29fffa73a10984f653c",
+  "judged_at": "2026-12-13 12:15 MST",
+  "fixed_view_score_only": true,
+  "still_fresh_s": 214.692,
+  "still_fresh_within_30s_of_300s": false,
+  "commit_826e6355_present": false,
+  "speed": {
+    "view": "pillars.s04",
+    "base_ms": [
+      1784.9,
+      1780.3
+    ],
+    "base_median_ms": 1782.6,
+    "base_spread_pct": 0.26,
+    "trial_ms": 1786.9,
+    "delta_pct": 0.24,
+    "draw_calls": "96->94",
+    "triangles": "120858->114088",
+    "loadavg": "2.80 1.79 2.26",
+    "status": "PASS (<= +1.5%)"
+  },
+  "extra_checks": {
+    "treasury_west_wall_eye_height_day": "solid limestone, zero z-fighting, zero see-through, zero stretched triangles",
+    "treasury_west_wall_eye_height_escape": "solid limestone, zero z-fighting, zero see-through, zero stretched triangles",
+    "passage_both_ways": "clean both Pillars->Treasury and Treasury->Pillars, zero see-through or stretched triangles"
+  }
 }
