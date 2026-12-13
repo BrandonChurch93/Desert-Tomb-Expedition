@@ -126,4 +126,25 @@ describe('wallClearance (hand/tool doorway tuck)', () => {
     expect(torch.light.intensity).toBe(0);
     torch.dispose();
   });
+
+  it('retracts both hands back out of stone when turning 90 degrees toward a jamb at 0.30 m', () => {
+    // 0 deg (parallel to Pillars far door left jamb at x = -1.40, camera at x = -1.10)
+    const m0 = cameraMatrix([-1.1, -1.85, -53.0], [-1.1, -1.85, -63.0]);
+    const l0 = computeHandWallTuck(m0, 'left', -0.22, -0.11, -0.54);
+    const r0 = computeHandWallTuck(m0, 'right', 0.22, -0.11, -0.52);
+    expect(l0.forwardTuck).toBe(0);
+    expect(r0.forwardTuck).toBe(0);
+
+    // 90 deg (facing straight into the jamb 0.30 m ahead)
+    const m90 = cameraMatrix([-1.1, -1.85, -53.0], [-11.1, -1.85, -53.0]);
+    const l90 = computeHandWallTuck(m90, 'left', -0.22, -0.11, -0.54);
+    const r90 = computeHandWallTuck(m90, 'right', 0.22, -0.11, -0.52);
+    expect(l90.forwardTuck).toBeGreaterThan(0.9);
+    expect(r90.forwardTuck).toBeGreaterThan(0.9);
+    // Final hand Z (-0.54 + offsetZ) stays strictly in front of the 0.30 m jamb (> -0.25 m)
+    expect(-0.54 + l90.offsetZ).toBeGreaterThan(-0.22);
+    expect(-0.52 + r90.offsetZ).toBeGreaterThan(-0.20);
+    expect(l90.rotX).toBeGreaterThan(0.3);
+    expect(r90.rotX).toBeGreaterThan(0.3);
+  });
 });

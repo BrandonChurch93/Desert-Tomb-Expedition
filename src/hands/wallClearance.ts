@@ -8,6 +8,8 @@ import { buildLayoutColliders, type BoxCollider } from '../scenes/colliders';
 
 export const HAND_TUCK_START_M = 0.42;
 export const HAND_TUCK_FULL_M = 0.16;
+export const HAND_FWD_TUCK_START_M = 0.68;
+export const HAND_FWD_TUCK_FULL_M = 0.24;
 
 export const LIGHT_SOFTEN_START_M = 0.85;
 export const LIGHT_MIN_FACTOR = 0.05;
@@ -108,7 +110,9 @@ export function distanceToNearestStoneWall(wx: number, wy: number, wz: number): 
 
 export interface HandWallTuckResult {
   tuck: number;
+  forwardTuck: number;
   minClearanceM: number;
+  forwardClearanceM: number;
   offsetX: number;
   offsetY: number;
   offsetZ: number;
@@ -120,9 +124,32 @@ export interface HandWallTuckResult {
 const _probe = new THREE.Vector3();
 
 /**
+ * Sphere-traces along camera -Z from camera-local (localX, localY, -0.08) up to maxDist
+ * using the exact Euclidean distance field to static stone walls/pillars/rocks.
+ * Returns maxDist when no wall lies directly ahead (e.g. open room or parallel jamb graze).
+ */
+function traceForwardStoneDistance(
+  rootMatrixWorld: THREE.Matrix4,
+  localX: number,
+  localY: number,
+  maxDist: number,
+): number {
+  let t = 0.08;
+  for (let step = 0; step < 6; step++) {
+    _probe.set(localX, localY, -t).applyMatrix4(rootMatrixWorld);
+    const d = distanceToNearestStoneWall(_probe.x, _probe.y, _probe.z);
+    if (d <= 0.008) return t;
+    t += d;
+    if (t >= maxDist) return maxDist;
+  }
+  return t < maxDist ? t : maxDist;
+}
+
+/**
  * Computes camera-space tuck offset & subtle wrist cant for one explorer hand + carried tool
  * given `handsPair.root.matrixWorld` and the hand's nominal camera-local position.
- * Returns zero tuck (`0` offset, `0` rotation) whenever the hand/tool envelope clears all stone walls by >= HAND_TUCK_START_M.
+ * Returns zero tuck (`0` offset, `0` rotation) whenever the hand/tool envelope clears all stone walls by >= HAND_TUCK_START_M
+ * and no wall lies directly ahead within HAND_FWD_TUCK_START_M.
  */
 export function computeHandWallTuck(
   rootMatrixWorld: THREE.Matrix4,
@@ -151,20 +178,48 @@ export function computeHandWallTuck(
     }
   }
 
-  const tuck = smoothstep01((HAND_TUCK_START_M - minClearanceM) / (HAND_TUCK_START_M - HAND_TUCK_FULL_M));
+  const lateralTuck = smoothstep01(
+    (HAND_TUCK_START_M - minClearanceM) / (HAND_TUCK_START_M - HAND_TUCK_FULL_M),
+  );
+
+  // Sphere-trace ahead along camera -Z (center + slight hand-side ray inside the 0.20 m player collider)
+  // so turning to face a wall or jamb at 0.20-0.55 m smoothly retracts & tilts both tools back out of the stone.
+  const fwdCenter = traceForwardStoneDistance(rootMatrixWorld, 0, -0.06, HAND_FWD_TUCK_START_M);
+  const fwdSide = traceForwardStoneDistance(rootMatrixWorld, s * 0.08, -0.06, HAND_FWD_TUCK_START_M);
+  const forwardClearanceM = fwdCenter < fwdSide ? fwdCenter : fwdSide;
+  const forwardTuck = smoothstep01(
+    (HAND_FWD_TUCK_START_M - forwardClearanceM) / (HAND_FWD_TUCK_START_M - HAND_FWD_TUCK_FULL_M),
+  );
+
+  const tuck = lateralTuck > forwardTuck ? lateralTuck : forwardTuck;
   if (tuck <= 0) {
-    return { tuck: 0, minClearanceM, offsetX: 0, offsetY: 0, offsetZ: 0, rotX: 0, rotY: 0, rotZ: 0 };
+    return {
+      tuck: 0,
+      forwardTuck: 0,
+      minClearanceM,
+      forwardClearanceM,
+      offsetX: 0,
+      offsetY: 0,
+      offsetZ: 0,
+      rotX: 0,
+      rotY: 0,
+      rotZ: 0,
+    };
   }
 
+  const lateralZ = 0.16 * lateralTuck;
+  const forwardZ = 0.38 * forwardTuck;
   return {
     tuck,
+    forwardTuck,
     minClearanceM,
-    offsetX: -s * 0.26 * tuck,
-    offsetY: -0.06 * tuck,
-    offsetZ: 0.16 * tuck,
-    rotX: 0.04 * tuck,
-    rotY: -s * 0.18 * tuck,
-    rotZ: s * 0.24 * tuck,
+    forwardClearanceM,
+    offsetX: -s * 0.26 * lateralTuck,
+    offsetY: -0.06 * lateralTuck - 0.14 * forwardTuck,
+    offsetZ: lateralZ > forwardZ ? lateralZ : forwardZ,
+    rotX: 0.04 * lateralTuck + 0.38 * forwardTuck,
+    rotY: -s * 0.18 * lateralTuck,
+    rotZ: s * 0.24 * lateralTuck,
   };
 }
 
