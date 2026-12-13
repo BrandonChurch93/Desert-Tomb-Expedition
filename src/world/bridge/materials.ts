@@ -10,7 +10,7 @@ export interface BridgeMaterials {
   readonly chasmWall: THREE.MeshStandardMaterial;
   readonly chasmArch: THREE.MeshStandardMaterial;
   readonly ceilingStone: THREE.MeshStandardMaterial;
-  readonly shaftVoid: THREE.MeshStandardMaterial;
+  readonly shaftVoid: THREE.MeshBasicMaterial;
   readonly ledgeStone: THREE.MeshStandardMaterial;
   readonly bridgeDeck: THREE.MeshStandardMaterial;
   readonly entryBrink: THREE.MeshStandardMaterial;
@@ -128,11 +128,10 @@ export function createBridgeMaterials(
     envMapIntensity: 0,
   });
 
-  const shaftVoid = new THREE.MeshStandardMaterial({
+  const shaftVoid = new THREE.MeshBasicMaterial({
     name: 'bridge_shaft_void',
-    color: 0x040404,
-    roughness: 0.99,
-    metalness: 0.0,
+    color: 0x010101,
+    fog: false,
   });
 
   const ledgeStone = new THREE.MeshStandardMaterial({
