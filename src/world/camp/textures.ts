@@ -710,10 +710,10 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
       const s = Math.max(0, Math.min(0.82, shadow * edgeFade));
 
       const idx = (py * size + px) * 4;
-      // MultiplyBlending target: white (255,255,255) outside shadow -> lifted warm-umber desert shadow (never dark stains)
-      rgba[idx] = clampByte(255 * (1 - s * 0.64));
-      rgba[idx + 1] = clampByte(255 * (1 - s * 0.72));
-      rgba[idx + 2] = clampByte(255 * (1 - s * 0.79));
+      // MultiplyBlending target: white (255,255,255) outside shadow -> warm sunset-sienna desert shadow with bounced apricot light
+      rgba[idx] = clampByte(255 * (1 - s * 0.54));
+      rgba[idx + 1] = clampByte(255 * (1 - s * 0.69));
+      rgba[idx + 2] = clampByte(255 * (1 - s * 0.84));
       rgba[idx + 3] = 255;
     }
   }
