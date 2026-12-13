@@ -4016,9 +4016,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     shafts.mesh.visible = day > 0.001;
     shafts.extras.visible = day > 0.001;
     if (shafts.extraMats[0]) shafts.extraMats[0].opacity = day;
-    // Keep the entrance portal plane always visible so distant underground views (e.g. bridge-back-rough)
-    // see soft distant warm daylight with falloff rather than the unlit exterior horizon sky dome.
-    entrancePortal.group.visible = true;
+    // Hide the entrance daylight portal whenever daylightStrength is zero (e.g. night escape),
+    // while keeping it visible whenever day > 0.001 so daytime and distant underground views keep daylight falloff.
+    entrancePortal.group.visible = day > 0.001;
     entrancePortal.portalMat.uniforms.uDay.value = Math.min(1, day);
     entrancePortal.haloMat.uniforms.uOpacity.value = 0.075 * Math.min(1, day);
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
