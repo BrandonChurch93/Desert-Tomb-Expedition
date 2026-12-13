@@ -774,6 +774,7 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
 
 export interface ExteriorNightFramingBundle {
   group: THREE.Group;
+  doorwaySealMesh: THREE.Mesh;
   update: (t: number) => void;
   dispose: () => void;
 }
@@ -1249,6 +1250,151 @@ varying vec3 vMrEmisAdd;`,
   s13aCliffsMesh.name = 'escape_night_canyon_s13a_cliffs';
   s13aCliffsMesh.renderOrder = -10;
   group.add(s13aCliffsMesh);
+
+  // -------------------------------------------------------------------------
+  // 1b. Narrow 3D collapsed-rubble and piled-sand doorway seal (Trial 192)
+  //     Fits strictly INSIDE Tomb Front's 1.20 m x 3.20 m doorway aperture
+  //     (x in [-0.64, +0.64], y in [-0.08, 3.24], z in [-0.02, 0.54]) so
+  //     Tomb Front's outer carved pilasters, star frieze, and both seated
+  //     colossi sunburst crowns stay 100% unclipped while closing behind the
+  //     player once they pass the doorway at night (no intact door, no open
+  //     torch-lit Entry Ramp corridor visible on look-back).
+  // -------------------------------------------------------------------------
+  const doorwaySealParts: THREE.BufferGeometry[] = [];
+  const doorwaySealColors: number[] = [];
+  const pushSealPart = (
+    partGeo: THREE.BufferGeometry,
+    baseR: number,
+    baseG: number,
+    baseB: number,
+    topHighlight: number,
+    depthDarken: number,
+  ): void => {
+    const pos = partGeo.attributes.position as THREE.BufferAttribute;
+    const nrm = partGeo.attributes.normal as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const ny = nrm ? nrm.getY(i) : 0;
+      const nz = nrm ? nrm.getZ(i) : 1;
+      // Moonlight catches upward/outward-facing edges; deeper recessed cracks stay dark
+      const depthFactor = Math.max(0.45, Math.min(1.15, 0.55 + z * depthDarken));
+      const bevelBoost = Math.max(0, ny) * topHighlight + Math.max(0, nz) * 0.14;
+      const heightShade = 0.82 + 0.18 * Math.max(0, Math.min(1, y / 3.2));
+      const r = Math.max(0.08, Math.min(1.0, (baseR * depthFactor + bevelBoost) * heightShade));
+      const g = Math.max(0.09, Math.min(1.0, (baseG * depthFactor + bevelBoost * 1.03) * heightShade));
+      const b = Math.max(0.11, Math.min(1.0, (baseB * depthFactor + bevelBoost * 1.12) * heightShade));
+      doorwaySealColors.push(r, g, b);
+    }
+    doorwaySealParts.push(partGeo);
+  };
+
+  // (a) Deep recessed shadow backing plug strictly inside the 1.20 x 3.20 doorway slot
+  //     (blocks any bright crack or Entry Ramp torch glow from leaking between rubble stones,
+  //      and sits just in front of the threshold door plane at z = 0.34 while remaining >0.70 m
+  //      behind the seated guardian colossi at z = 1.05)
+  const backPlug = new THREE.BoxGeometry(1.26, 3.26, 0.06, 2, 4, 1);
+  backPlug.translate(0.0, 1.58, 0.34);
+  pushSealPart(backPlug, 0.22, 0.24, 0.30, 0.03, 0.45);
+
+  // (b) Steep piled moonlit sand-and-scree mound banked up inside the lower doorway
+  //     (joins smoothly with the outer spilling doorway heap while staying behind colossi)
+  const sandChute = new THREE.BoxGeometry(1.26, 1.72, 0.50, 8, 6, 4);
+  {
+    const sp = sandChute.attributes.position as THREE.BufferAttribute;
+    const sandRand = mulberry32((seed ^ 9101) >>> 0);
+    for (let i = 0; i < sp.count; i++) {
+      let x = sp.getX(i);
+      let y = sp.getY(i);
+      let z = sp.getZ(i);
+      const ny01 = (y + 0.86) / 1.72; // 0 at base, 1 at top crest
+      const nxAbs = Math.abs(x) / 0.63;
+      // Slope forward toward the court at the base, tapering back into the jammed rubble above
+      const forwardSlope = (1 - ny01) * 0.24 * (1 - 0.32 * nxAbs * nxAbs);
+      if (z > 0) {
+        z += forwardSlope;
+        // Subtle wind-scoured scree ripples
+        z += Math.sin(x * 7.5 + y * 5.2) * 0.028 + (sandRand() - 0.5) * 0.018;
+      }
+      // Crown slightly higher in the center where sand pours down between jammed blocks
+      if (ny01 > 0.5) {
+        y += (1 - nxAbs * nxAbs) * 0.16 * (ny01 - 0.5) * 2;
+      }
+      sp.setXYZ(i, x, y, z);
+    }
+    sandChute.computeVertexNormals();
+  }
+  sandChute.translate(0.0, 0.78, 0.36);
+  pushSealPart(sandChute, 0.64, 0.66, 0.72, 0.22, 1.05);
+
+  // (c) Jammed fractured limestone lintel beams and angular collapsed rubble blocks
+  //     wedged diagonally across the doorway aperture (real 3D relief & shadow crevices)
+  const jammedBlockSpecs: Array<
+    [number, number, number, number, number, number, number, number, number, number]
+  > = [
+    // [w, h, d, cx, cy, cz, rotX, rotY, rotZ, subSeed]
+    // Upper choked ceiling lintel slabs wedged under the y = 3.20 soffit
+    [0.82, 0.42, 0.36, -0.22, 2.98, 0.36, 0.12, 0.14, -0.18, 9201],
+    [0.74, 0.44, 0.34, 0.28, 2.86, 0.40, -0.08, -0.16, 0.24, 9202],
+    [0.54, 0.34, 0.30, 0.02, 3.12, 0.34, 0.06, 0.08, 0.09, 9203],
+    // Mid-upper diagonal wedged fracture beams
+    [0.92, 0.38, 0.34, 0.10, 2.48, 0.42, 0.10, -0.12, -0.32, 9204],
+    [0.68, 0.46, 0.36, -0.30, 2.34, 0.38, -0.14, 0.18, 0.22, 9205],
+    [0.62, 0.42, 0.34, 0.32, 2.04, 0.44, 0.08, -0.15, -0.16, 9206],
+    // Mid-height jammed masonry chunks
+    [0.78, 0.48, 0.38, -0.14, 1.84, 0.46, -0.10, 0.10, 0.28, 9207],
+    [0.56, 0.40, 0.36, 0.34, 1.56, 0.48, 0.14, -0.18, -0.22, 9208],
+    [0.64, 0.44, 0.38, -0.26, 1.32, 0.48, -0.08, 0.12, -0.14, 9209],
+    // Lower foreground wedged boulders half-buried in the piled doorway sand
+    [0.58, 0.42, 0.36, 0.18, 1.06, 0.50, 0.16, -0.14, 0.20, 9210],
+    [0.54, 0.38, 0.34, -0.32, 0.72, 0.52, -0.12, 0.22, 0.15, 9211],
+    [0.60, 0.36, 0.34, 0.24, 0.48, 0.54, 0.10, -0.20, -0.18, 9212],
+  ];
+  for (const [bw, bh, bd, cx, cy, cz, rx, ry, rz, bSeed] of jammedBlockSpecs) {
+    const blk = new THREE.BoxGeometry(bw, bh, bd, 3, 2, 2);
+    const bp = blk.attributes.position as THREE.BufferAttribute;
+    const br = mulberry32((seed ^ bSeed) >>> 0);
+    for (let i = 0; i < bp.count; i++) {
+      let x = bp.getX(i);
+      let y = bp.getY(i);
+      let z = bp.getZ(i);
+      // Chisel corners slightly into rough fractured limestone blocks
+      const radial = Math.sqrt(
+        (x / (bw * 0.5)) ** 2 + (y / (bh * 0.5)) ** 2 + (z / (bd * 0.5)) ** 2,
+      );
+      const bevel = radial > 1.15 ? 0.90 : 1.0;
+      x = x * bevel + (br() - 0.5) * 0.045;
+      y = y * bevel + (br() - 0.5) * 0.038;
+      z = z * bevel + (br() - 0.5) * 0.042;
+      bp.setXYZ(i, x, y, z);
+    }
+    blk.rotateX(rx);
+    blk.rotateY(ry);
+    blk.rotateZ(rz);
+    blk.translate(cx, cy, cz);
+    // Clamp strictly inside doorway slot width & height so outer carved pilasters/lintel never clip
+    for (let i = 0; i < bp.count; i++) {
+      bp.setX(i, Math.max(-0.63, Math.min(0.63, bp.getX(i))));
+      bp.setY(i, Math.max(-0.06, Math.min(3.22, bp.getY(i))));
+      bp.setZ(i, Math.max(0.18, Math.min(0.64, bp.getZ(i))));
+    }
+    blk.computeVertexNormals();
+    const shadeVar = 0.88 + (bSeed % 5) * 0.05;
+    pushSealPart(blk, 0.52 * shadeVar, 0.54 * shadeVar, 0.60 * shadeVar, 0.24, 1.15);
+  }
+
+  const doorwaySealGeo = mergeIndexedGeometries(doorwaySealParts);
+  for (const g of doorwaySealParts) g.dispose();
+  doorwaySealGeo.setAttribute(
+    'color',
+    new THREE.BufferAttribute(new Float32Array(doorwaySealColors), 3),
+  );
+  geometries.push(doorwaySealGeo);
+  const doorwaySealMesh = new THREE.Mesh(doorwaySealGeo, rockMat);
+  doorwaySealMesh.name = 'escape_night_doorway_collapse_seal';
+  doorwaySealMesh.visible = false;
+  doorwaySealMesh.renderOrder = -8;
+  group.add(doorwaySealMesh);
 
   // -------------------------------------------------------------------------
   // 2. Canyon-mouth framing cliffs for escape.s13b
@@ -1910,6 +2056,7 @@ attribute float aMouthWing;`,
 
   return {
     group,
+    doorwaySealMesh,
     update: (t: number) => {
       // Slow sideways drift of the sand-column impact dust halo
       impactHaloMesh.position.x = Math.sin(t * 0.24) * 0.22;

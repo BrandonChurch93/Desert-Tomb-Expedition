@@ -913,6 +913,7 @@ interface SavedSceneState {
   savedHorizonMats: SavedHorizonMaterial[];
   savedHorizonNormals: SavedHorizonNormals[];
   savedDaytimeHaze: SavedDaytimeHaze[];
+  prevOnBeforeRender: THREE.Object3D['onBeforeRender'];
 }
 
 function findAncestorScene(obj: THREE.Object3D): THREE.Scene | null {
@@ -1124,6 +1125,20 @@ export class EscapeNightAtmosphereController {
         savedHorizonMats: [],
         savedHorizonNormals: [],
         savedDaytimeHaze,
+        prevOnBeforeRender: scene.onBeforeRender,
+      };
+      // Chain scene.onBeforeRender so Escape's own narrow 3D collapsed doorway seal
+      // closes behind the player ONLY after they pass outside the doorway (camera.z > 1.8)
+      // during night escape, without ever blocking the player's exit or hiding/moving/re-tinting
+      // any Tomb Front piece (Tomb Front lowers its own door slab in Trial 216).
+      const prevRender = this.saved.prevOnBeforeRender;
+      scene.onBeforeRender = (renderer, scn, camera, geometry, material, grp) => {
+        prevRender.call(scn, renderer, scn, camera, geometry, material, grp);
+        const sealClosed =
+          this.nightApplied && this.currentBlend >= 0.99 && camera.position.z > 1.8;
+        if (this.framing) {
+          this.framing.doorwaySealMesh.visible = sealClosed;
+        }
       };
     }
 
@@ -1368,6 +1383,10 @@ export class EscapeNightAtmosphereController {
         entry.mat.opacity = entry.opacity;
       }
     }
+    if (this.framing) {
+      this.framing.doorwaySealMesh.visible = false;
+    }
+    s.scene.onBeforeRender = s.prevOnBeforeRender;
     this.saved = null;
     this.nightApplied = false;
     this.currentBlend = 0;
