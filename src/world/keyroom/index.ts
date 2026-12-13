@@ -778,7 +778,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           const ax = Math.abs(nx);
                           const ay = Math.abs(ny);
                           const az = Math.abs(nz);
-                          const uvScale = vz > -67.0 ? 1.15 : 1.02;
+                          const uvScale = vz > -67.0 ? 1.15 : 0.56;
                           if (ax >= ay && ax >= az) {
                             uvArr[i * 2] = vz * uvScale;
                             uvArr[i * 2 + 1] = vy * uvScale;
@@ -819,21 +819,21 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const wallSeatShadow = isEntryFrame
                         ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.06) * 0.40
                         : isExitFrame
-                          ? Math.max(0, 1 - Math.abs(vz - -70.0) / 0.065) * 0.42
+                          ? Math.max(0, 1 - Math.abs(vz - -70.0) / 0.065) * 0.56
                           : 0;
                       const lintelCorniceShadow = isEntryFrame && vy > -1.06
                         ? Math.min(1, (vy + 1.06) / 0.18) * 0.36
                         : isExitFrame && vy > -1.24
-                          ? Math.min(1, (vy + 1.24) / 0.16) * 0.30
+                          ? Math.min(1, (vy + 1.24) / 0.16) * 0.44
                           : 0;
                       const lintelBearingSeam = isEntryFrame && vy < -1.26 && vy > -1.56
                         ? Math.pow(Math.max(0, 1 - Math.abs(vy - -1.32) / 0.24), 1.35) * (Math.abs(vx - entryX) > 0.54 ? 0.54 : 0.36)
                         : isExitFrame && Math.abs(vy - -1.50) < 0.09
-                          ? (ny < -0.45 ? 0.56 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.46 : 0.22))
+                          ? (ny < -0.45 ? 0.68 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.60 : 0.30))
                           : 0;
                       // Deepen Key Room-side exit jamb inner-reveal faces turning toward the bronze door pocket (strictly vz >= -70.10)
                       const exitInnerFace = isExitFrame && Math.abs(vx - exitX) < 0.58 && (vx - exitX) * nx < -0.35
-                        ? 0.36
+                        ? 0.48
                         : 0;
                       // Horizontal ashlar course joints and stacked block tonal variation on Key Room-side entry & exit jambs
                       const exitCourseIdx = Math.floor((vy + 3.40) / 0.48);
@@ -874,9 +874,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         ? Math.exp(-Math.pow((Math.abs(vx - exitX) - 0.53) / 0.08, 2)) * (vy < -1.48 ? 1 : 0.45)
                         : 0;
                       const exitTorchSide = exitFrontFace && vx < exitX
-                        ? Math.max(0, Math.min(1, (vy + 3.10) / 1.70)) * 0.14
+                        ? Math.max(0, Math.min(1, (vy + 3.10) / 1.70)) * 0.22
                         : 0;
-                      const exitFrontLift = 1.0 + exitArrisBand * 0.16 + exitTorchSide;
+                      const exitShadowSide = exitFrontFace && vx > exitX
+                        ? 0.14
+                        : 0;
+                      const exitFrontLift = (1.0 - exitShadowSide) + exitArrisBand * 0.20 + exitTorchSide;
                       // Stronger torch-side (+x, screen-left in reverse view) to shadow-side (-x) chiaroscuro + abraded inner arris catch on the entry doorframe front face
                       const entryFrontFace = isEntryFrame && nz < -0.45;
                       const entryArrisBand = entryFrontFace
@@ -917,9 +920,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const g0 = origCol ? origCol.getY(i) : 1;
                       const b0 = origCol ? origCol.getZ(i) : 1;
                       // Pale weathered desert limestone balance on the entry doorway frame, warming into torchlight bounce on the upper inner jamb bevel
-                      const rEntry = isEntryFrame ? 1.00 + entryWarmBounce * 0.26 : 1.0;
-                      const gEntry = isEntryFrame ? 1.04 + entryWarmBounce * 0.04 : 1.0;
-                      const bEntry = isEntryFrame ? 1.06 - entryWarmBounce * 0.30 : 1.0;
+                      const rEntry = isEntryFrame ? 1.00 + entryWarmBounce * 0.26 : (isExitFrame ? 1.00 + exitTorchSide * 0.45 : 1.0);
+                      const gEntry = isEntryFrame ? 1.04 + entryWarmBounce * 0.04 : (isExitFrame ? 0.98 + exitTorchSide * 0.12 : 1.0);
+                      const bEntry = isEntryFrame ? 1.06 - entryWarmBounce * 0.30 : (isExitFrame ? 0.95 - exitTorchSide * 0.38 : 1.0);
                       colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : rEntry);
                       colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : gEntry);
                       colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : bEntry);
