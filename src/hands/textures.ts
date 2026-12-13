@@ -529,20 +529,22 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
       const weftThread = 0.5 + 0.5 * Math.sin(v * 22.0 * Math.PI * 2.0 + streak * 0.9);
       const twill = 0.5 + 0.5 * Math.sin((u * 32.0 + v * 32.0) * Math.PI * 2.0 + slub * 1.1);
       const crossFiber = 0.5 + 0.5 * Math.sin((u * 32.0 - v * 12.0) * Math.PI * 2.0 + streak * 0.9);
-      const slubYarn = Math.max(0, sampleGrid(gSlub, 18, (u * 0.5) % 1.0, (v * 2.5) % 1.0) - 0.52) * 2.0;
-      const crossSlub = Math.max(0, sampleGrid(gFib, 24, (u * 2.0 + 0.21) % 1.0, (v * 0.75) % 1.0) - 0.55) * 1.9;
+      const slubYarn = Math.max(0, sampleGrid(gSlub, 18, (u * 0.5) % 1.0, (v * 2.5) % 1.0) - 0.48) * 2.15;
+      const crossSlub = Math.max(0, sampleGrid(gFib, 24, (u * 2.0 + 0.21) % 1.0, (v * 0.75) % 1.0) - 0.50) * 2.05;
       const weaveMicro = warpThread * 0.34 + weftThread * 0.30 + twill * 0.22 + crossFiber * 0.14;
-      const clothGrain = Math.min(1, slub * 0.22 + streak * 0.18 + weaveMicro * 0.44 + grit * 0.10 + (slubYarn * 0.08 + crossSlub * 0.06));
+      const clothGrain = Math.min(1, slub * 0.20 + streak * 0.16 + weaveMicro * 0.46 + grit * 0.08 + (slubYarn * 0.10 + crossSlub * 0.08));
+      // Trial 122 (Re-Judge 192 Gap #3): crisper woven-linen micro-slub contrast inside fold creases
+      const creaseSlub = (slubYarn * 0.65 + crossSlub * 0.35 + (weaveMicro - 0.5) * 0.55) * (0.45 + 0.95 * creaseDepth);
 
-      const h = foldWave * 0.15 + wrinkleHeight * 0.29 + clothGrain * 0.46 + (slubYarn * 0.045 + crossSlub * 0.035) + dust * 0.04 + grit * 0.04;
+      const h = foldWave * 0.15 + wrinkleHeight * 0.27 + clothGrain * 0.48 + (slubYarn * 0.062 + crossSlub * 0.048) + creaseSlub * 0.045 + dust * 0.04 + grit * 0.04;
       height[y * size + x] = Math.max(0, Math.min(1, h));
 
-      // Q3 Trial 49 + 52 + 69 + 103 + 109: sun-faded desert khaki-linen with tactile woven warp/weft micro-slub,
+      // Q3 Trial 49 + 52 + 69 + 103 + 109 + 122: sun-faded desert khaki-linen with tactile woven warp/weft micro-slub,
       // soft drape ripples, warm-umber shadowed fold valleys, and subtle Saharan sand-dust catch on fold crests
-      const foldDark = (0.83 + 0.17 * foldWave) * (0.80 + 0.24 * wrinkleHeight) * (1.0 - 0.26 * creaseTrough);
-      const k = (0.71 + 0.24 * clothGrain + 0.10 * dust - 0.08 * grime) * foldDark;
+      const foldDark = (0.83 + 0.17 * foldWave) * (0.80 + 0.24 * wrinkleHeight) * (1.0 - 0.28 * creaseTrough);
+      const k = (0.69 + 0.27 * clothGrain + 0.10 * dust - 0.08 * grime) * foldDark;
       const ridgeDust = Math.max(0, wrinkleHeight - 0.50) * 36.0;
-      const slubLift = (slubYarn * 11.0 + crossSlub * 7.5) * (0.55 + 0.45 * wrinkleHeight);
+      const slubLift = (slubYarn * 15.0 + crossSlub * 10.5) * (0.62 + 0.38 * wrinkleHeight) + creaseSlub * 12.0;
       const sandCatch = Math.max(0, dust - 0.40) * wrinkleHeight * 24.0;
       const dustLift = Math.max(0, dust - 0.42) * 22.0 * foldWave + ridgeDust + slubLift;
       const o = (y * size + x) * 4;
@@ -560,7 +562,7 @@ export function createCanvasCuffTextures(seed: number, size = 128): PbrTextureSe
   }
   return {
     map: makeDataTexture(albedo, size, size, true, true),
-    normalMap: heightToNormalMap(height, size, 1.78),
+    normalMap: heightToNormalMap(height, size, 2.08),
     roughnessMap: makeDataTexture(rough, size, size, false, true),
   };
 }
@@ -618,9 +620,9 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
       const crossSlub = Math.max(0, sampleGrid(gFib, 24, (u * 3.0 + 0.19) % 1.0, (v * 1.5) % 1.0) - 0.52) * 2.0;
       const weaveMicro = warpThread * 0.34 + weftThread * 0.30 + twill * 0.22 + crossFiber * 0.14;
       const clothGrain = Math.min(1, slub * 0.20 + streak * 0.18 + weaveMicro * 0.46 + grit * 0.08 + (slubYarn * 0.09 + crossSlub * 0.07));
-      // Extra tactile woven micro-slub relief across the cuff fold crease & rolled hem lip (v = 0.04..0.64)
-      const creaseSlubZone = smooth(0.04, 0.15, v) * (1 - smooth(0.46, 0.72, v));
-      const creaseSlubBoost = 1.0 + 0.42 * creaseSlubZone;
+      // Extra tactile woven micro-slub relief across the cuff fold crease & rolled hem lip (v = 0.04..0.72, Trial 122)
+      const creaseSlubZone = smooth(0.04, 0.15, v) * (1 - smooth(0.48, 0.76, v));
+      const creaseSlubBoost = 1.0 + 0.62 * creaseSlubZone;
 
       // Crisp expedition linen double top-stitch (distinct raised ecru thread dashes separated by dark needle-hole dips)
       const stWave = Math.sin(u * 22.0 * Math.PI * 2.0);
@@ -630,8 +632,8 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
 
       const hBase =
         0.40 +
-        clothGrain * 0.34 * creaseSlubBoost +
-        (slubYarn * 0.095 + crossSlub * 0.065) * creaseSlubBoost +
+        clothGrain * 0.36 * creaseSlubBoost +
+        (slubYarn * 0.115 + crossSlub * 0.080) * creaseSlubBoost +
         dust * 0.04 +
         grit * 0.025;
       const h =
@@ -651,8 +653,8 @@ export function createCanvasCuffHemTextures(seed: number, size = 256): PbrTextur
         (1 - 0.38 * sleeveOverlapDark) *
         (1 - 0.48 * stitchGroove) *
         (1 + 0.12 * edgeWear);
-      const k = (0.59 + 0.28 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
-      const slubLift = (slubYarn * 15.0 + crossSlub * 10.0) * creaseSlubBoost * shade;
+      const k = (0.58 + 0.30 * clothGrain + 0.11 * dust - 0.09 * grime) * shade;
+      const slubLift = (slubYarn * 19.0 + crossSlub * 13.0) * creaseSlubBoost * shade;
       const dustLift = Math.max(0, dust - 0.40) * 26.0 + slubLift;
       // Trial 112: harmonize rolled cuff hem with Trial 109's warm desert khaki-linen sleeve,
       // adding warm Saharan sand-dust wear along the rolled lip and warmer umber tone in hem/stitch valleys
