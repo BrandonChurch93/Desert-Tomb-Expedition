@@ -2206,39 +2206,37 @@ export function buildAngularDesertBoulders(rng: SeededRandom): THREE.BufferGeome
       const sunDot = Math.max(0, fnx * sunDir.x + fny * sunDir.y + fnz * sunDir.z);
       const rimDot = Math.max(0, fny * 0.68 - fnz * 0.56 - fnx * 0.22);
       // Deeper contact-shadow AO right where the boulder meets the drifted sand skirt
-      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.01) / 0.44));
-      const baseAO = 1.0 - baseT * 0.84;
-      // Stepped sedimentary strata ridges & cleaved fracture grooves matching the canyon walls
-      const bedStep = Math.tanh(Math.sin(vy * 30.0 + pA + vx * 1.8) * 3.4);
-      const fractureNotch = Math.sin(vx * 9.8 - vz * 7.8 + pB) * 0.14;
-      const strataBand = 0.74 + 0.28 * bedStep + fractureNotch;
+      const baseT = Math.max(0, Math.min(1, (-vy / Math.max(0.08, sy) - 0.02) / 0.40));
+      const baseAO = 1.0 - baseT * 0.76;
+      // Stepped sedimentary strata ridges & fracture grooves matching the canyon walls
+      const bedStep = Math.tanh(Math.sin(vy * 28.0 + pA + vx * 1.6) * 3.1);
+      const fractureNotch = Math.sin(vx * 9.2 - vz * 7.4 + pB) * 0.11;
+      const strataBand = 0.78 + 0.25 * bedStep + fractureNotch;
       // Crisp cleaved shoulder catchlight where upper horizontal cap meets steep fracture faces
-      const ridgeCatch = fny > 0.32 && fny < 0.86 ? (1.0 - Math.abs(fny - 0.58) / 0.27) * 0.42 : 0;
+      const ridgeCatch = fny > 0.34 && fny < 0.86 ? (1.0 - Math.abs(fny - 0.60) / 0.26) * 0.34 : 0;
       // Wind-blown golden sand dust settling naturally on flatter upward-facing boulder crowns
-      const topDust = Math.max(0, Math.min(1, (fny - 0.52) / 0.44)) * (0.74 + 0.26 * Math.sin(vx * 7.0 + vz * 5.5 + pC));
-      // Cool desert-shadow leeward face facing away from the sunlit court & upper-left sun
-      const leewardCool = Math.max(0, fnz * 0.65 + fnx * 0.35) * (1.0 - Math.min(1, sunDot * 1.8));
+      const topDust = Math.max(0, Math.min(1, (fny - 0.54) / 0.42)) * (0.72 + 0.28 * Math.sin(vx * 7.0 + vz * 5.5 + pC));
 
       const corridorDepth = Math.max(0, Math.min(1, (rock.centre[2] - 4.8) / 5.5));
       if (isSilhouetted) {
         // Deep canyon-shadow silhouetted sandstone boulder: attenuate direct sun deeper in the slot
-        // while sharpening warm tomb-court bounce (-Z cleaved rim), cool leeward shade & zenith slit fill
-        const directSun = Math.pow(sunDot, 1.85) * (0.80 - corridorDepth * 0.34);
-        const courtBounce = Math.max(0, -fnz) * Math.max(0, fny + 0.38) * (0.32 + corridorDepth * 0.24);
-        const slitFill = Math.max(0, fny) * (0.06 + corridorDepth * 0.14);
-        const lit = directSun + Math.pow(rimDot, 1.75) * 0.44 + ridgeCatch * (1.36 - corridorDepth * 0.30) + courtBounce + topDust * 0.16;
-        const shade = (0.10 + lit) * baseAO * strataBand;
-        const rimWarm = Math.min(1, (lit + courtBounce * 0.95) * 1.24);
-        fCols[i * 3] = shade * (0.94 + rimWarm * 0.52 + topDust * 0.16 - leewardCool * 0.14) + slitFill * 0.055 * baseAO;
-        fCols[i * 3 + 1] = shade * (0.68 + rimWarm * 0.34 + topDust * 0.14 - leewardCool * 0.08) + slitFill * 0.052 * baseAO;
-        fCols[i * 3 + 2] = shade * (0.52 + rimWarm * 0.16 + topDust * 0.08 + leewardCool * 0.10) + slitFill * 0.072 * baseAO;
+        // while preserving warm tomb-court bounce (-Z bevel rim) and cool zenith canyon-slit fill
+        const directSun = Math.pow(sunDot, 1.95) * (0.74 - corridorDepth * 0.34);
+        const courtBounce = Math.max(0, -fnz) * Math.max(0, fny + 0.35) * (0.24 + corridorDepth * 0.22);
+        const slitFill = Math.max(0, fny) * corridorDepth * 0.14;
+        const lit = directSun + Math.pow(rimDot, 1.85) * 0.38 + ridgeCatch * (1.28 - corridorDepth * 0.32) + courtBounce + topDust * 0.14;
+        const shade = (0.13 + lit) * baseAO * strataBand;
+        const rimWarm = Math.min(1, (lit + courtBounce * 0.8) * 1.18);
+        fCols[i * 3] = shade * (0.96 + rimWarm * 0.46 + topDust * 0.14) + slitFill * 0.06 * baseAO;
+        fCols[i * 3 + 1] = shade * (0.70 + rimWarm * 0.30 + topDust * 0.12) + slitFill * 0.055 * baseAO;
+        fCols[i * 3 + 2] = shade * (0.53 + rimWarm * 0.15 + topDust * 0.07) + slitFill * 0.065 * baseAO;
       } else {
         // Sunlit warm golden-ochre cleaved desert sandstone boulder at the shadow boundary (compensating for outer canyon shade)
-        const sunPlane = Math.max(0, Math.min(1, (sunDot - 0.20) / 0.42));
-        const lit = sunPlane * sunPlane * 1.86 + Math.pow(rimDot, 1.38) * 0.52 + ridgeCatch * 1.64 + topDust * 0.38;
-        const rRock = (0.72 + lit * 1.50 + topDust * 0.24 - leewardCool * 0.12) * baseAO * strataBand;
-        const gRock = (0.51 + lit * 1.12 + topDust * 0.20 - leewardCool * 0.07) * baseAO * strataBand;
-        const bRock = (0.34 + lit * 0.65 + topDust * 0.12 + leewardCool * 0.06) * baseAO * strataBand;
+        const sunPlane = Math.max(0, Math.min(1, (sunDot - 0.22) / 0.42));
+        const lit = sunPlane * sunPlane * 1.78 + Math.pow(rimDot, 1.40) * 0.48 + ridgeCatch * 1.55 + topDust * 0.36;
+        const rRock = (0.76 + lit * 1.44 + topDust * 0.22) * baseAO * strataBand;
+        const gRock = (0.54 + lit * 1.09 + topDust * 0.19) * baseAO * strataBand;
+        const bRock = (0.35 + lit * 0.64 + topDust * 0.12) * baseAO * strataBand;
         fCols[i * 3] = rRock;
         fCols[i * 3 + 1] = gRock;
         fCols[i * 3 + 2] = bRock;
@@ -2391,12 +2389,11 @@ export function buildCourtFlagstonePaving(
     const hw = (slab.x1 - slab.x0) * 0.5;
     const hd = (slab.z1 - slab.z0) * 0.5;
 
-    // Distinct per-slab quarried sandstone tone & mineral warmth variation (distinct from bright court sand)
-    const toneJitter = (hash(slab.seed) - 0.5) * 0.18;
-    const warmShift = (hash(slab.seed + 9) - 0.5) * 0.06;
-    const baseR = 0.90 + toneJitter + warmShift;
-    const baseG = 0.81 + toneJitter * 0.86 + warmShift * 0.35;
-    const baseB = 0.70 + toneJitter * 0.72 - warmShift * 0.45;
+    // Subtle per-slab warm sandstone tone variation (distinct from bright yellow court sand)
+    const toneJitter = (hash(slab.seed) - 0.5) * 0.10;
+    const baseR = 0.91 + toneJitter;
+    const baseG = 0.83 + toneJitter * 0.88;
+    const baseB = 0.73 + toneJitter * 0.76;
 
     // Subtle per-slab settling tilt (aged laid stones)
     const tiltX = (hash(slab.seed + 1) - 0.5) * 0.042;
@@ -2422,9 +2419,9 @@ export function buildCourtFlagstonePaving(
     const centerSandY = sampleSandY(cx, cz);
     const centerTopY = centerSandY + slab.lift;
 
-    // Foot-worn central sandstone polish on proud aisle slabs vs wind-dusted outer stones
-    const centerWear = 1.0 + (1.0 - slab.outerFade) * 0.075;
-    const dustTint = slab.outerFade * 0.045;
+    // Subtle center-slab foot-worn sandstone highlight on proud aisle slabs vs wind-dusted outer stones
+    const centerWear = 1.0 + (1.0 - slab.outerFade) * 0.045;
+    const dustTint = slab.outerFade * 0.035;
     const cIdx = pushVert(
       cx,
       centerTopY,
@@ -2463,33 +2460,20 @@ export function buildCourtFlagstonePaving(
       const enz = dirZ * 0.28 + tiltZ * 0.4;
       // Raking sun from upper-left (-X, -Z) catches sun-facing chipped stone bevels and shades lee edges
       const sunBevel = -(dirX * 0.68 + dirZ * 0.58);
-      const bevelLight = 1.0 + sunBevel * 0.14;
-      // Contact shadow tucked along the tomb threshold (z < 0.68) and flanking colossi plinth bases (|x| > 0.50)
-      const thresholdAO = tz < 0.68 ? 0.42 + 0.58 * Math.max(0, Math.min(1, (tz - 0.46) / 0.22)) : 1.0;
-      const aisleMask = tz < 2.22 ? Math.max(0, Math.min(1, (2.22 - tz) / 0.36)) : 0;
-      const plinthEdge = Math.max(0, Math.min(1, (Math.abs(tx) - 0.50) / 0.26));
-      const plinthAO = 1.0 - aisleMask * plinthEdge * 0.36;
-      const edgeDark = (0.89 + (hash(slab.seed * 23 + i) - 0.5) * 0.07) * thresholdAO * plinthAO * bevelLight;
-      const leeCool = Math.max(0, -sunBevel) * 0.04;
-      topRing.push(
-        pushVert(
-          tx,
-          topY,
-          tz,
-          enx,
-          0.94,
-          enz,
-          baseR * edgeDark * (1.0 - leeCool),
-          baseG * edgeDark,
-          baseB * edgeDark * (1.0 + leeCool * 0.8),
-        ),
-      );
+      const bevelLight = 1.0 + sunBevel * 0.085;
+      // Contact shadow tucked along the tomb threshold (z < 0.62) and flanking colossi plinth bases (|x| > 0.52)
+      const thresholdAO = tz < 0.62 ? 0.50 + 0.50 * Math.max(0, Math.min(1, (tz - 0.46) / 0.16)) : 1.0;
+      const aisleMask = tz < 2.18 ? Math.max(0, Math.min(1, (2.18 - tz) / 0.34)) : 0;
+      const plinthEdge = Math.max(0, Math.min(1, (Math.abs(tx) - 0.52) / 0.24));
+      const plinthAO = 1.0 - aisleMask * plinthEdge * 0.28;
+      const edgeDark = (0.91 + (hash(slab.seed * 23 + i) - 0.5) * 0.06) * thresholdAO * plinthAO * bevelLight;
+      topRing.push(pushVert(tx, topY, tz, enx, 0.94, enz, baseR * edgeDark, baseG * edgeDark, baseB * edgeDark));
 
       // Lower chamfered skirt flares 0.032 m outward and sinks 0.085 m into the sand with deep joint crevice AO
       const sx = tx + dirX * 0.032;
       const sz = tz + dirZ * 0.032;
       const botY = sandAtEdge - 0.085;
-      const jointShadow = (0.40 + Math.max(0, sunBevel) * 0.16) * thresholdAO * plinthAO;
+      const jointShadow = (0.50 + Math.max(0, sunBevel) * 0.12) * thresholdAO * plinthAO;
       botRing.push(
         pushVert(
           sx,
@@ -2499,8 +2483,8 @@ export function buildCourtFlagstonePaving(
           0.42,
           dirZ * 0.86,
           baseR * jointShadow,
-          baseG * jointShadow * 0.90,
-          baseB * jointShadow * 0.80,
+          baseG * jointShadow * 0.92,
+          baseB * jointShadow * 0.82,
         ),
       );
     }
