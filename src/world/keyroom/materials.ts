@@ -154,11 +154,11 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     map: atlas.forgedIron.map,
     roughnessMap: atlas.forgedIron.roughnessMap,
     bumpMap: atlas.forgedIron.bumpMap,
-    bumpScale: 0.052,
-    color: 0x6a625a,
-    roughness: 0.58,
-    metalness: 0.66,
-    envMapIntensity: 1.32,
+    bumpScale: 0.056,
+    color: 0x544d46,
+    roughness: 0.72,
+    metalness: 0.62,
+    envMapIntensity: 0.72,
   });
 
   const blackGrease = new THREE.MeshStandardMaterial({
