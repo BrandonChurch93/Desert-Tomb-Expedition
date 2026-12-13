@@ -575,6 +575,16 @@ export function buildPillarsGeometry(
     geometry: new THREE.BoxGeometry(4.46, 0.055, 0.52, 16, 1, 4),
     matrix: makeTransform(0.0, PILLARS_BOUNDS.floorLevel + 0.0275, -28.26),
   });
+  // Flush sandstone threshold seal sills at the Far Door (z = -53.0) and Treasury Door (x = 5.0)
+  // bridging the 15-24 mm step and edge gap between pillars_hero.glb floor pavers and corridor threshold slabs (y = -3.50)
+  stoneParts.push({
+    geometry: new THREE.BoxGeometry(2.90, 0.076, 0.48, 1, 1, 1),
+    matrix: makeTransform(0.0, PILLARS_BOUNDS.floorLevel - 0.022, -52.96),
+  });
+  stoneParts.push({
+    geometry: new THREE.BoxGeometry(0.64, 0.076, 1.32, 1, 1, 1),
+    matrix: makeTransform(4.92, PILLARS_BOUNDS.floorLevel - 0.022, -39.75),
+  });
   // Stepped inner stone door-jamb bevels at the entrance threshold (z ∈ [-28.39, -28.13]) catching upward trough-flame graze
   for (const sx of [-1, 1]) {
     stoneParts.push({
@@ -953,7 +963,7 @@ export function buildPillarsGeometry(
           g = (baseG + 2.02 * upperLit) * grain;
           b = (baseB + 1.50 * upperLit) * grain;
         }
-      } else if (wx > 4.65 && wz > -40.8 && wz < -38.7 && wy < -0.9) {
+      } else if (wx > 4.65 && wz > -40.8 && wz < -38.7 && wy >= -3.45 && wy < -0.9) {
         // Treasury side doorway carved surround (x ~ 4.92, z ~ -39.75): deep soot-weathered limestone
         // seated into the darkened oil-fire wall with crisp under-lintel shadow, jamb-recess AO, and warm lower firelight graze
         const grain = 0.86 + 0.22 * hash2(Math.floor((wy + 4.0) * 3.2), Math.floor((wz + 42.0) * 3.2));
@@ -1013,6 +1023,14 @@ export function buildPillarsGeometry(
         r = (0.44 + 2.15 * flameGraze + 1.05 * floorBounce) * grain;
         g = (0.40 + 1.44 * flameGraze + 0.74 * floorBounce) * grain;
         b = (0.34 + 0.62 * flameGraze + 0.36 * floorBounce) * grain;
+      } else if (wy < -3.45 && ((wz < -52.68 && Math.abs(wx) < 1.55) || (wx > 4.55 && wz > -40.50 && wz < -39.00))) {
+        // Flush doorway threshold seal sills (Far Door z = -53.0 & Treasury Door x = 5.0):
+        // warm weathered sandstone matching the adjacent flagstones and corridor threshold slabs
+        const grain = 0.90 + 0.16 * hash2(Math.floor((wx + 6.0) * 3.2), Math.floor((wz + 55.0) * 3.2));
+        const topLift = 0.78 + 0.22 * smoothstep(-3.55, -3.484, wy);
+        r = 0.86 * grain * topLift;
+        g = 0.74 * grain * topLift;
+        b = 0.56 * grain * topLift;
       } else if (wx > 4.65 && wz > -40.75 && wz < -38.75 && wy >= -3.55 && wy < -1.05) {
         // Treasury doorway carved surround on right wall (x ~ 4.92, z ~ -39.75):
         // deep weathered limestone jambs & lintel with crisp lintel-soffit shadow, floor-contact AO, and restrained trough-fire graze
