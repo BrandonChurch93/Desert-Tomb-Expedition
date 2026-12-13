@@ -481,12 +481,16 @@ async function loadFallenKingHeroAsset(
       const my = (ay + by + cy) / 3;
       const mz = (posAttr.getZ(a) + posAttr.getZ(b) + posAttr.getZ(c)) / 3;
       // Jagged V-notch torso/waist fracture opening across the unobstructed jewelled scale robe
-      // (x around -0.52, camera-facing +Z & top +Y above the sand flood), preserving scale robe on both flanks
+      // (x around -0.52, camera-facing +Z & top +Y above the sand flood), plus matching north-flank (-Z)
+      // waist fracture kept below the raised forearm (my < 0.46) so the arm & scroll stay 100% intact.
       const angle = Math.atan2(my - 0.34, mz);
       const jag = 0.042 * Math.sin(angle * 7.0 + 0.5) + 0.024 * Math.cos(angle * 13.0 - 0.3);
       const topBias = Math.max(0, Math.min(1, (my - 0.32) / 0.36));
       const halfWidth = (0.05 + 0.11 * topBias) + jag;
       if (my > 0.32 && mz > -0.10 && Math.abs(mx - (-0.52)) < halfWidth) {
+        continue;
+      }
+      if (my > 0.24 && my < 0.48 && mz <= -0.05 && Math.abs(mx - (-0.18)) < (0.14 + jag * 0.65)) {
         continue;
       }
       kept.push(a, b, c);
@@ -561,6 +565,19 @@ function attachFallenKingWaistBreak(
   cavityMesh.receiveShadow = true;
   cavityMesh.renderOrder = 1;
   breakGroup.add(cavityMesh);
+
+  // Matching dark recessed cavity inside the north-flank (-Z) waist fracture (visible from north-to-south escape bypass)
+  const northCavityGeo = new THREE.CylinderGeometry(0.18, 0.20, 0.32, 8, 1, false);
+  northCavityGeo.rotateZ(Math.PI * 0.5);
+  northCavityGeo.scale(1.0, 0.72, 0.95);
+  const northCavityMesh = new THREE.Mesh(northCavityGeo, cavityMat);
+  northCavityMesh.name = 'escape_fallen_king_cavity_north';
+  northCavityMesh.position.set(-0.18, 0.30, -0.10);
+  northCavityMesh.castShadow = false;
+  northCavityMesh.receiveShadow = true;
+  northCavityMesh.renderOrder = 1;
+  breakGroup.add(northCavityMesh);
+  disposeCallbacks.push(() => northCavityGeo.dispose());
 
   // Scattered irregular gilded/enamel broken shell chips resting naturally on the sand surface
   // in front of the broken waist (+Z toward camera)
