@@ -2721,7 +2721,7 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
     for (const [dx, dz, w, h, d, yaw, charTone] of cinders) {
       const cx = bx + dx;
       const cz = bz + dz;
-      const cy = sandY(cx, cz) + h * 0.28;
+      const cy = sandY(cx, cz) + h * 0.14;
       const box = new THREE.BoxGeometry(w, h, d);
       const pAttr = box.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pAttr.count; i++) {
@@ -2746,10 +2746,11 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
       const cols = new Float32Array(nAttr.count * 3);
       for (let i = 0; i < nAttr.count; i++) {
         const ny = nAttr.getY(i);
-        const shade = ny > 0.3 ? 1.15 : ny < -0.3 ? 0.28 : 0.65;
-        cols[i * 3] = charTone * 1.15 * shade;
-        cols[i * 3 + 1] = charTone * 0.84 * shade;
-        cols[i * 3 + 2] = charTone * 0.56 * shade;
+        const shade = ny > 0.3 ? 1.32 : ny < -0.3 ? 0.38 : 0.78;
+        const dustLift = ny > 0.3 ? 0.14 : 0.05;
+        cols[i * 3] = Math.min(0.62, (charTone * 2.15 + dustLift) * 1.16 * shade);
+        cols[i * 3 + 1] = Math.min(0.50, (charTone * 2.15 + dustLift * 0.88) * 0.86 * shade);
+        cols[i * 3 + 2] = Math.min(0.36, (charTone * 2.15 + dustLift * 0.62) * 0.54 * shade);
       }
       box.setAttribute('color', new THREE.BufferAttribute(cols, 3));
       geos.push(box);
