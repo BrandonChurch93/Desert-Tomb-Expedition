@@ -776,17 +776,30 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 }
                 diffuseColor.rgb = _weathered;
               } else if ( vBurialWorldPos.z > -105.62 && abs( vBurialWorldPos.x ) < 1.85 ) {
-                // Weather the burial doorway jambs & lintel into dark aged sandstone matching S10's framing blocks
+                // Carved Egyptian sandstone doorway jambs & monolithic lintel (burial-back-rough & burial-walker-rough, T155): distinct ashlar jamb courses with per-block tone, cavetto-torus lintel molding grooves & subtle firelight-grazed inner arris
                 vec2 _jp = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y );
                 vec2 _jw1 = abs( fract( _jp * 0.52 + vec2( _jp.y * 0.21, -_jp.x * 0.17 ) ) * 2.0 - 1.0 );
                 vec2 _jw2 = abs( fract( _jp * 1.85 + vec2( -_jp.y * 0.43, _jp.x * 0.37 ) ) * 2.0 - 1.0 );
                 float _jg = ( _jw1.x * 0.55 + _jw1.y * 0.45 ) * 0.65 + ( _jw2.x * 0.50 + _jw2.y * 0.50 ) * 0.35;
                 float _jluma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-                vec3 _jStone = mix( diffuseColor.rgb, vec3( _jluma ), 0.62 ) * vec3( 0.58, 0.59, 0.62 );
-                float _course = fract( ( vBurialWorldPos.y + 3.50 ) * 1.45 );
-                float _mortar = 1.0 - 0.36 * clamp( 1.0 - min( _course, 1.0 - _course ) * 16.0, 0.0, 1.0 );
+                vec3 _jStone = mix( diffuseColor.rgb, vec3( _jluma ), 0.60 ) * vec3( 0.59, 0.60, 0.63 );
+                float _isLintel = step( -0.94, vBurialWorldPos.y );
+                float _jRowCoord = ( vBurialWorldPos.y + 3.50 ) * 1.45;
+                float _course = fract( _jRowCoord );
+                float _jBlkHash = fract( floor( _jRowCoord ) * 0.75487766 + step( 0.0, vBurialWorldPos.x ) * 0.317 );
+                float _jBlkTone = mix( 0.76 + 0.42 * _jBlkHash, 0.90 + 0.20 * fract( floor( ( vBurialWorldPos.x + 1.80 ) * 1.15 ) * 0.618 ), _isLintel );
+                float _jMortar = 1.0 - 0.54 * clamp( 1.0 - min( _course, 1.0 - _course ) * 22.0, 0.0, 1.0 );
+                // On the monolithic lintel, carve a crisp recessed cavetto-torus frieze groove, warm sunlit torus roll highlight & keystone joints
+                float _lTorus = 1.0 - 0.58 * clamp( 1.0 - abs( vBurialWorldPos.y + 0.75 ) * 30.0, 0.0, 1.0 );
+                float _lTorusHi = clamp( 1.0 - abs( vBurialWorldPos.y + 0.80 ) * 26.0, 0.0, 1.0 ) * clamp( ( 1.44 - abs( vBurialWorldPos.x ) ) * 8.0, 0.0, 1.0 );
+                float _lSoffit = 1.0 - 0.46 * clamp( 1.0 - abs( vBurialWorldPos.y + 0.92 ) * 30.0, 0.0, 1.0 );
+                float _lKey = 1.0 - 0.42 * max( clamp( 1.0 - abs( abs( vBurialWorldPos.x ) - 0.52 ) * 34.0, 0.0, 1.0 ), clamp( 1.0 - abs( abs( vBurialWorldPos.x ) - 1.24 ) * 34.0, 0.0, 1.0 ) );
+                float _mortar = mix( _jMortar, _lTorus * _lSoffit * _lKey, _isLintel );
                 float _outerDark = 1.0 - 0.32 * clamp( ( vBurialWorldPos.z + 105.28 ) * 3.6, 0.0, 1.0 );
-                diffuseColor.rgb = _jStone * ( 0.72 + 0.36 * _jg ) * _mortar * _outerDark;
+                float _wallSeam = 1.0 - 0.36 * clamp( ( abs( vBurialWorldPos.x ) - 1.42 ) * 6.0, 0.0, 1.0 );
+                float _innerArris = ( 1.0 - _isLintel ) * clamp( 1.0 - abs( abs( vBurialWorldPos.x ) - 1.13 ) * 22.0, 0.0, 1.0 ) * clamp( ( -105.28 - vBurialWorldPos.z ) * 8.0, 0.0, 1.0 );
+                diffuseColor.rgb = _jStone * ( 0.76 + 0.36 * _jg ) * _jBlkTone * _mortar * _outerDark * _wallSeam
+                  + vec3( 0.075, 0.052, 0.026 ) * ( _innerArris * 0.85 + _isLintel * _lTorusHi * 0.90 ) * ( 0.65 + 0.35 * _jg );
               }`,
             )
             .replace(
