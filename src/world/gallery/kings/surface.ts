@@ -283,6 +283,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
  * while preserving the aged deep indigo beard and crisp jewelled red/emerald scale enamel.
  * Quality3 trial 114: gently lift King 2's jewelled red/emerald scale enamel clarity in Bay 2 torchlight to
  * harmonize with Bay 1 right_1 (T110) while keeping aged deep indigo beard and satin antique gold untouched.
+ * Quality3 trial 130: add subtle warm torch-graze shoulderRim (0.35) on Bay 2 ram-horned King 2 (right_2)
+ * so its outer shoulder separates cleanly from the blue Bay 2 mural in gallery.look.
  */
 const KING_TUNE_RIGHT_2: KingSurfaceTune = {
   exposure: 0.56,
@@ -294,6 +296,7 @@ const KING_TUNE_RIGHT_2: KingSurfaceTune = {
   blueTint: [0.28, 0.55, 0.8],
   saturation: 1.15,
   metalTint: [1.02, 0.98, 0.89],
+  shoulderRim: 0.35,
 };
 
 /** Far-bay clones (bays 5..8) inherit the calibrated surface tune of their source king slot. */
