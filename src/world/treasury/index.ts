@@ -591,10 +591,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               }
               // Deep burnished antique gold on left-foreground bowls & ewers (removes pinkish/pale patches & deepens chiaroscuro)
               if (onOuterWall < 0.5 && vTExtra.z < 8.35 && vTExtra.w < -40.55 && (metalnessFactor > 0.08 || roughnessFactor < 0.55) && luma > 0.012) {
-                float _gS = clamp(luma * 3.8, 0.0, 1.0);
-                float _gHi = clamp((luma - 0.19) * 5.2, 0.0, 1.0);
-                vec3 _burnGold = vec3(luma * 1.08, luma * 0.55, luma * 0.13) * (0.48 + 0.68 * _gS * _gS) + vec3(0.17, 0.098, 0.020) * _gHi * _gHi;
-                outgoingLight = mix(outgoingLight, _burnGold, 0.90);
+                float _gS = clamp(luma * 3.6, 0.0, 1.0);
+                float _gHi = clamp((luma - 0.17) * 5.4, 0.0, 1.0);
+                vec3 _burnGold = vec3(luma * 1.12, luma * 0.57, luma * 0.13) * (0.34 + 0.82 * _gS * _gS) + vec3(0.22, 0.135, 0.032) * _gHi * _gHi;
+                outgoingLight = mix(outgoingLight, _burnGold, 0.92);
               }
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
@@ -629,7 +629,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v61-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v62-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
