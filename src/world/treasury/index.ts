@@ -358,7 +358,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _lintelSoot = _doorFrame * max(clamp((_twp.y + 2.00) * 1.45, 0.0, 1.0), step(0.5, -_twn.y) * 0.98);
           float _jambDado = _doorFrame * clamp((-2.55 - _twp.y) * 1.30, 0.0, 1.0);
           float _jambReveal = _doorFrame * clamp((abs(_twn.z) - 0.15) * 2.5, 0.0, 1.0) * (1.0 - clamp((_twp.x - 6.15) * 2.4, 0.0, 1.0));
-          _depthFall *= (1.0 - 0.64 * _sconceSpot) * (1.0 - _westVig) * (1.0 - 0.68 * _doorFrame) * (1.0 - 0.93 * _lintelSoot) * (1.0 - 0.34 * _jambDado) * (1.0 - 0.82 * _jambReveal);
+          _depthFall *= (1.0 - 0.64 * _sconceSpot) * (1.0 - _westVig) * (1.0 - 0.48 * _doorFrame) * (1.0 - 0.76 * _lintelSoot) * (1.0 - 0.34 * _jambDado) * (1.0 - 0.56 * _jambReveal);
           if (_twp.x > 10.40 && _outer > 0.01) {
             float _zFadeV = clamp((_twp.z + 42.35) * 0.85, 0.0, 1.0);
             float _cRimV = 0.0;
@@ -631,7 +631,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v65-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v66-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
