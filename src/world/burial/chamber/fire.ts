@@ -103,7 +103,7 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vLocalPos;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    float ndv = abs(dot(vNormalView, vViewDir));
 
     float ph = uPhase * 1.45 + vSeed * 2.11;
     // Fast zero-trig triangle waves matching the sculpted licking flame frequencies
@@ -185,8 +185,9 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
   }
   void main() {
     vec2 c = (vUv - 0.5) * 2.0;
-    float ex = 1.0 - smoothstep(0.42, 0.98, abs(c.x));
-    float botFade = smoothstep(0.02, 0.24, vUv.y);
+    float ax = abs(c.x);
+    float ex = 1.0 - clamp((ax - 0.42) * 1.7857, 0.0, 1.0);
+    float botFade = clamp((vUv.y - 0.02) * 4.5455, 0.0, 1.0);
     if (ex * botFade < 0.008) discard;
 
     float t = uPhase * 0.08;
@@ -199,16 +200,15 @@ const SMOKE_VEIL_FRAG = /* glsl */ `
     // Smooth, continuous upper dissolve into the starry vault (no deep scalloped notches between blobs)
     float asymTop = clamp(0.96 - 0.11 * c.x * c.x + 0.07 * (f1 - 0.5), 0.78, 0.99);
     float topStart = clamp(0.54 + 0.12 * (fbm - 0.5), 0.44, asymTop - 0.14);
-    float ey = botFade * (1.0 - smoothstep(topStart, asymTop, vUv.y));
+    float ey = botFade * (1.0 - clamp((vUv.y - topStart) / max(asymTop - topStart, 0.01), 0.0, 1.0));
     float fall = ex * ey;
     if (fall < 0.008) discard;
 
     // Warm fire-lit amber smoke rising from the back trough -> darker amber-grey mid-wall -> neutral/faintly-cool mist only in the star vault (S10)
-    float ax = abs(c.x);
     float upper = clamp((vUv.y - 0.20) * 2.2, 0.0, 1.0);
     float vaultZone = clamp((vUv.y - 0.64) * 3.3, 0.0, 1.0);
     float baseFloor = mix(0.34, 0.48, upper);
-    float billow = baseFloor + (1.0 - baseFloor) * smoothstep(0.18, 0.86, fbm);
+    float billow = baseFloor + (1.0 - baseFloor) * clamp((fbm - 0.18) * 1.4706, 0.0, 1.0);
     float centerMist = (1.0 - clamp(ax * 1.12, 0.0, 1.0)) * vaultZone;
     float flankPlume = clamp((ax - 0.14) * 2.1, 0.0, 1.0) * (1.0 - clamp((vUv.y - 0.40) * 2.6, 0.0, 1.0));
     vec3 col = mix(vec3(0.58, 0.34, 0.14), vec3(0.24, 0.19, 0.15), upper);

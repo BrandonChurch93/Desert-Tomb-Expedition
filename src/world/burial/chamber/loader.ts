@@ -233,7 +233,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _rightDrift = 0.24 + 0.76 * clamp( ( vBurialWorldPos.x + 0.35 ) * 0.97, 0.0, 1.0 );
                 float _crownUp = clamp( ( vBurialWorldPos.y + 2.115 ) * 11.1, 0.0, 1.0 ) * clamp( ( _up - 0.25 ) * 1.88, 0.0, 1.0 );
                 float _shelfRec = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 2.122 ) * 36.0 ) * clamp( ( _up - 0.25 ) * 1.67, 0.0, 1.0 );
-                float _dustEdge = smoothstep( -110.75, -109.95, vBurialWorldPos.z ) * smoothstep( -0.45, -0.10, vBurialWorldNormal.x );
+                float _dustEdge = clamp( ( vBurialWorldPos.z + 110.75 ) * 1.25, 0.0, 1.0 ) * clamp( ( vBurialWorldNormal.x + 0.45 ) * 2.857, 0.0, 1.0 );
                 float _dustVeil = clamp( _crownUp * _rightDrift * clamp( ( _dPat - 0.28 ) * 2.0, 0.0, 1.0 ) * 0.88
                   + _shelfRec * ( 0.35 + 0.65 * _nDust2 ) * 0.52, 0.0, 0.92 ) * _dustEdge;
                 reflectedLight.indirectDiffuse += vec3( 0.058, 0.050, 0.042 ) * _dustVeil * _bLit;
@@ -246,8 +246,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _ldMottle = 0.76 + 0.48 * _bVNoise( _ldP * 7.5 );
                 float _ldSpeck = clamp( ( _bHash( floor( _ldP * 140.0 ) ) - 0.90 ) * 10.0, 0.0, 1.0 );
                 // Deepen recessed central cartouche trough floor slightly & crease-ground its inner step perimeter so the raised honed shoulder rim stands proud
-                float _ldSouthFade = smoothstep( -108.88, -109.10, _ldP.y );
-                float _ldZIn = smoothstep( -109.30, -109.68, _ldP.y );
+                float _ldSouthFade = clamp( ( -108.88 - _ldP.y ) * 4.545, 0.0, 1.0 );
+                float _ldZIn = clamp( ( -109.30 - _ldP.y ) * 2.632, 0.0, 1.0 );
                 float _ldInner = clamp( ( 0.375 - abs( _ldP.x ) ) * 16.0, 0.0, 1.0 ) * _ldZIn;
                 float _ldStepSeam = clamp( 1.0 - abs( abs( _ldP.x ) - 0.365 ) * 26.0, 0.0, 1.0 ) * _ldZIn;
                 reflectedLight.indirectDiffuse *= ( 1.0 - ( 0.24 * _ldInner + 0.38 * _ldStepSeam ) * _ldSouthFade );
@@ -1369,12 +1369,15 @@ varying vec3 vDiskWorldNormal;`,
             // Antique-bronze recessed tarnish in the bezel grooves & ray roots of the flanking side-wall sun disks (T109)
             vec2 _sdRel = vec2( vDiskWorldPos.z + 110.65, vDiskWorldPos.y + 1.68 );
             float _sdR = length( _sdRel );
-            float _sdG1 = ( _sdR - 0.202 ) / 0.014;
-            float _sdG2 = ( _sdR - 0.234 ) / 0.012;
-            float _sdG3 = ( _sdR - 0.278 ) / 0.018;
-            float _sdGrooveIn = exp( -( _sdG1 * _sdG1 ) );
-            float _sdGrooveMid = exp( -( _sdG2 * _sdG2 ) );
-            float _sdGrooveOut = exp( -( _sdG3 * _sdG3 ) );
+            float _sdG1 = ( _sdR - 0.202 ) * 71.429;
+            float _sdG2 = ( _sdR - 0.234 ) * 83.333;
+            float _sdG3 = ( _sdR - 0.278 ) * 55.556;
+            float _sdG1u = _sdG1 * _sdG1;
+            float _sdG2u = _sdG2 * _sdG2;
+            float _sdG3u = _sdG3 * _sdG3;
+            float _sdGrooveIn = 1.0 / ( 1.0 + _sdG1u * ( 1.0 + 0.5 * _sdG1u ) );
+            float _sdGrooveMid = 1.0 / ( 1.0 + _sdG2u * ( 1.0 + 0.5 * _sdG2u ) );
+            float _sdGrooveOut = 1.0 / ( 1.0 + _sdG3u * ( 1.0 + 0.5 * _sdG3u ) );
             float _sdTarnish = 1.0 - 0.68 * max( _sdGrooveIn, max( _sdGrooveMid * 0.92, _sdGrooveOut * 0.85 ) );
             // Upper-hemisphere dark celestial-vault reflection contrast on the convex gold boss dome (T145)
             float _sdDomeMask = clamp( ( 0.205 - _sdR ) * 9.0, 0.0, 1.0 );
@@ -1393,19 +1396,22 @@ varying vec3 vDiskWorldNormal;`,
               float _sdDown = clamp( -vDiskWorldNormal.y * 0.85 + 0.35, 0.0, 1.0 );
               float _sdSouth = clamp( vDiskWorldNormal.z * 0.55 + 0.55, 0.0, 1.0 );
               vec3 _sdView = normalize( cameraPosition - vDiskWorldPos );
-              float _sdF1 = 1.0 - clamp( abs( dot( normalize( vDiskWorldNormal ), _sdView ) ), 0.0, 1.0 );
-              float _sdFres = _sdF1 * _sdF1 * sqrt( sqrt( _sdF1 ) );
+              float _sdF1 = 1.0 - clamp( abs( dot( vDiskWorldNormal, _sdView ) ), 0.0, 1.0 );
+              float _sdFres = _sdF1 * _sdF1;
               float _sdDome = _sdDomeMask;
-              float _sdIr = ( _sdR - 0.216 ) / 0.011;
-              float _sdOr = ( _sdR - 0.256 ) / 0.016;
-              float _sdInnerRing = exp( -( _sdIr * _sdIr ) );
-              float _sdOuterRing = exp( -( _sdOr * _sdOr ) );
+              float _sdIr = ( _sdR - 0.216 ) * 90.909;
+              float _sdOr = ( _sdR - 0.256 ) * 62.5;
+              float _sdIru = _sdIr * _sdIr;
+              float _sdOru = _sdOr * _sdOr;
+              float _sdInnerRing = 1.0 / ( 1.0 + _sdIru * ( 1.0 + 0.5 * _sdIru ) );
+              float _sdOuterRing = 1.0 / ( 1.0 + _sdOru * ( 1.0 + 0.5 * _sdOru ) );
               float _sdBezel = _sdOuterRing * 1.18 + _sdInnerRing * 0.98;
-              float _sdRays = smoothstep( 0.265, 0.33, _sdR ) * smoothstep( 0.72, 0.29, _sdR );
+              float _sdRays = clamp( ( _sdR - 0.265 ) * 15.385, 0.0, 1.0 ) * clamp( ( 0.72 - _sdR ) * 2.326, 0.0, 1.0 );
               float _sdLowBias = 0.52 + 0.48 * clamp( ( -1.45 - vDiskWorldPos.y ) * 1.15, 0.0, 1.0 );
               // Rich molten copper-gold brazier firelight pool reflecting off the lower convex boss curve (S10, T102/T145)
-              vec2 _sdPv = ( _sdRel - vec2( 0.0, -0.095 ) ) / vec2( 0.145, 0.110 );
-              float _sdPool = _sdDome * exp( -dot( _sdPv, _sdPv ) );
+              vec2 _sdPv = ( _sdRel - vec2( 0.0, -0.095 ) ) * vec2( 6.8966, 9.0909 );
+              float _sdPvu = dot( _sdPv, _sdPv );
+              float _sdPool = _sdDome / ( 1.0 + _sdPvu * ( 1.0 + 0.5 * _sdPvu ) );
               float _sdCatch = ( _sdDome * ( 0.28 + 0.72 * _sdDown ) * _sdUpperVault + _sdBezel + _sdRays * ( 0.52 + 0.52 * _sdDown ) ) * _sdSouth * _sdLowBias;
               reflectedLight.indirectSpecular += ( vec3( 0.29, 0.158, 0.032 ) * _sdCatch * ( 0.45 + 0.78 * _sdFres ) * mix( 0.85, _sdHammer, 0.55 )
                 + vec3( 0.32, 0.138, 0.018 ) * _sdPool * _sdHammer ) * _sdTarnish * uDiskFireLit;

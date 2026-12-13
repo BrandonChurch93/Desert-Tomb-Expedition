@@ -193,9 +193,9 @@ uniform float uBurialPileFireLit;`,
           `#include <map_fragment>
           {
             // Grounded floor-contact shadow skirt at y = 0..0.14 m so the gilded offering mounds seat heavily on the flagstones
-            float baseAo = mix(0.42, 1.0, smoothstep(0.0, 0.14, vPileLocalPos.y));
+            float baseAo = mix(0.42, 1.0, clamp(vPileLocalPos.y * 7.1429, 0.0, 1.0));
             // Subtle warm antique-gold patina lift on raised upper vessels and coins
-            float crestLift = mix(0.92, 1.18, smoothstep(0.08, 0.52, vPileLocalPos.y));
+            float crestLift = mix(0.92, 1.18, clamp((vPileLocalPos.y - 0.08) * 2.2727, 0.0, 1.0));
             diffuseColor.rgb *= baseAo * crestLift;
           }`,
         )
@@ -203,17 +203,21 @@ uniform float uBurialPileFireLit;`,
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
           if (uBurialPileFireLit > 0.001) {
-            vec3 pN = normalize(vPileWorldNormal);
+            vec3 pN = vPileWorldNormal;
             vec3 pV = normalize(cameraPosition - vPileWorldPos);
             float pNdotV = clamp(abs(dot(pN, pV)), 0.0, 1.0);
             float pRim = 1.0 - pNdotV;
             float pFresnel = pRim * pRim * pRim;
-            float pHeight = smoothstep(0.06, 0.42, vPileLocalPos.y);
+            float pHeight = clamp((vPileLocalPos.y - 0.06) * 2.7778, 0.0, 1.0);
             // Directional warm firelight from the rear oil channel (-Z) & standing braziers (+Z/+/-X)
-            vec3 pFireDir = normalize(vec3(vPileWorldPos.x > 0.0 ? -0.45 : 0.45, 0.55, -0.70));
+            vec3 pFireDir = vec3(vPileWorldPos.x > 0.0 ? -0.4508348 : 0.4508348, 0.5510203, -0.7012986);
             float pNdotL = clamp(dot(pN, pFireDir), 0.0, 1.0);
             vec3 pHalf = normalize(pFireDir + pV);
-            float pSpec = pow(clamp(dot(pN, pHalf), 0.0, 1.0), 18.0);
+            float pNdotH = clamp(dot(pN, pHalf), 0.0, 1.0);
+            float pH2 = pNdotH * pNdotH;
+            float pH4 = pH2 * pH2;
+            float pH8 = pH4 * pH4;
+            float pSpec = pH8 * pH8 * pH2;
             // Preserve deep dark crevices via diffuseColor luminance & aoMap, lifting only fire-facing gold/bronze shoulders & rims
             float pLuma = clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 2.4, 0.18, 1.0);
             vec3 pWarmAlbedo = mix(vec3(0.45, 0.24, 0.07), vec3(0.95, 0.62, 0.20), pLuma);

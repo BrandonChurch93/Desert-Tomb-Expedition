@@ -467,19 +467,20 @@ float oilRipple(vec2 p) {
       abs(abs(vOilWorldPos.x) - 0.812) / 0.16,
       oFront
     ), 0.0, 1.0);
-    float oEnd = oFront * smoothstep(0.68, 0.91, abs(vOilWorldPos.z + 106.5));
-    float oCore = (1.0 - smoothstep(0.18, 0.96, max(oEdge, oEnd)));
+    float oEnd = oFront * clamp((abs(vOilWorldPos.z + 106.5) - 0.68) * 4.3478, 0.0, 1.0);
+    float oCore = 1.0 - clamp((max(oEdge, oEnd) - 0.18) * 1.2821, 0.0, 1.0);
     float oRip1 = oilRipple(vOilWorldPos.xz * vec2(8.5, 5.1));
     float oRip2 = oilRipple(vOilWorldPos.xz * vec2(15.2, 9.7) + vec2(0.41, 0.27));
-    float oCrest = smoothstep(0.32, 0.82, oRip1 * 0.65 + oRip2 * 0.35);
-    float oSpark = smoothstep(0.62, 0.92, oRip2);
+    float oCrest = clamp((oRip1 * 0.65 + oRip2 * 0.35 - 0.32) * 2.0, 0.0, 1.0);
+    float oSpark = clamp((oRip2 - 0.62) * 3.3333, 0.0, 1.0);
     // Longitudinal pools matching burning flame tongues along the channel
     float oTongue = 0.55 + 0.45 * oilTri(vOilWorldPos.z * 2.6 + oRip1 * 0.55);
     vec3 oView = normalize(cameraPosition - vOilWorldPos);
-    float oGraz = pow(clamp(1.0 - max(oView.y, 0.0), 0.0, 1.0), 1.8);
+    float oG1 = clamp(1.0 - max(oView.y, 0.0), 0.0, 1.0);
+    float oGraz = oG1 * oG1;
     float oRefl = oCore * oTongue * (0.28 + 0.72 * oCrest) * (0.65 + 0.75 * oGraz);
     // Deep charred bitumen absorption at wall meniscus + molten amber-gold flame reflections on liquid crests
-    gl_FragColor.rgb *= mix(0.62, 0.26, smoothstep(0.35, 0.95, oEdge));
+    gl_FragColor.rgb *= mix(0.62, 0.26, clamp((oEdge - 0.35) * 1.6667, 0.0, 1.0));
     gl_FragColor.rgb += uBurialOilFireLit * (
       vec3(0.48, 0.19, 0.035) * oRefl +
       vec3(0.95, 0.54, 0.14) * oCore * oSpark * oGraz * 0.55
@@ -511,10 +512,10 @@ float oilRipple(vec2 p) {
       .replace(
         '#include <dithering_fragment>',
         `#include <dithering_fragment>
-        float _sFacing = clamp( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 0.0, 1.0 );
+        float _sFacing = clamp( abs( dot( normal, geometryViewDir ) ), 0.0, 1.0 );
         float _sEdge = _sFacing * sqrt( _sFacing );
-        float _sTop = smoothstep( -0.52, -1.05, vSandWorldPos.y );
-        float _sBot = smoothstep( -3.32, -2.55, vSandWorldPos.y );
+        float _sTop = clamp( ( -0.52 - vSandWorldPos.y ) * 1.8868, 0.0, 1.0 );
+        float _sBot = clamp( ( vSandWorldPos.y + 3.32 ) * 1.2987, 0.0, 1.0 );
         float _sStreak = 0.45 + 0.55 * abs( fract( vSandWorldPos.z * 38.0 + vSandWorldPos.y * 1.8 ) * 2.0 - 1.0 );
         float _sGrain = 0.55 + 0.45 * abs( fract( vSandWorldPos.y * 26.0 - vSandWorldPos.z * 19.0 ) * 2.0 - 1.0 );
         gl_FragColor.a *= _sEdge * _sTop * _sBot * _sStreak * _sGrain;`,
