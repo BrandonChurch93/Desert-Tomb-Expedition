@@ -264,6 +264,23 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       g = tabShade * 0.99;
                       b = tabShade * 0.97;
                     }
+                  } else if (vy < 3.19 && Math.abs(vx) < 2.25) {
+                    // Architectural doorway-jamb recess AO, under-frieze shadow trough, and subtle pilaster edge catchlight
+                    // framing the monumental stone portal behind both seated guardians (zero fragment cost)
+                    const ax = Math.abs(vx);
+                    const underFriezeAO = clamp01((vy - 2.55) / 0.62) * 0.16;
+                    const jambRecessAO =
+                      clamp01((0.30 - vz) / 0.28) *
+                      clamp01((1.18 - ax) / 0.36) *
+                      0.26;
+                    const pilasterEdgeLit =
+                      clamp01((vz - 0.31) / 0.05) *
+                      Math.max(0, 1.0 - Math.abs(ax - 0.78) * 4.5) *
+                      0.10;
+                    const jambShade = (1.0 - Math.min(0.38, underFriezeAO + jambRecessAO)) * (1.0 + pilasterEdgeLit);
+                    r = Math.min(1.12, jambShade * (1.01 + pilasterEdgeLit * 0.20));
+                    g = Math.min(1.08, jambShade * (0.99 + pilasterEdgeLit * 0.10));
+                    b = Math.min(1.00, jambShade * (0.95 - (underFriezeAO + jambRecessAO) * 0.16));
                   } else if (vy >= 4.65) {
                     // Monumental upper-pylon architectural depth above the cavetto cornice (visible in front-fwd-rough):
                     // subtle warm-ochre shelf grounding above cornice, canyon-cheek side occlusion, and high-sun stone warmth
