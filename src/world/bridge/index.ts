@@ -547,10 +547,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         float corniceStreak = 0.0;
                         float texMortarDeep = 0.0;
                         float texArrisLift = 0.0;
+                        float farUpperMortar = 0.0;
                         float sideCornerAO = 0.0;
+                        float bakedLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
                         if (sideWallMask > 0.001) {
                           // Deepen the baked ashlar texture's own mortar seams & lift stone arris faces without introducing a second grid
-                          float bakedLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
                           texMortarDeep = (1.0 - smoothstep(0.14, 0.44, bakedLuma)) * sideWallMask;
                           texArrisLift = smoothstep(0.45, 0.72, bakedLuma) * sideWallMask * (0.50 + 0.50 * macroPatch);
                           // Architectural corner AO where side walls meet the south entry jamb (z ~ -54.8) & far portal wall (z ~ -64.8)
@@ -668,7 +669,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           revBlockVar = 0.72 + 0.52 * revBlockHash;
                           diffuseColor.rgb *= mix(1.0, revBlockVar * (1.0 - revMortar * 0.74) * (1.0 + revArris * 0.28) * (1.0 - max(revJambAO, revCornerAO)), revWallMask);
                         }
-                        // Architectural contact AO on the far sandstone wall behind the gilded sun disc, portal architrave, and flanking columns (SR3 06)
+                        // Architectural contact AO & upper ashlar mortar-recess depth on the far sandstone wall behind the gilded sun disc, portal architrave, and flanking columns (SR3 06 / Re-Judge 208 Gap 2)
                         if (vBridgeWorldPos.z < -64.45 && vBridgeWorldPos.y > -3.55) {
                           float farBackMask = 1.0 - smoothstep(-64.88, -64.45, vBridgeWorldPos.z);
                           float sunDist = length(vBridgeWorldPos.xy - vec2(0.0, -0.28));
@@ -677,6 +678,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float colDx = abs(abs(vBridgeWorldPos.x) - 1.66);
                           float colBackAO = (1.0 - smoothstep(0.32, 0.88, colDx)) * smoothstep(-3.55, -2.90, vBridgeWorldPos.y) * 0.68;
                           float archAO = clamp(max(max(sunBackAO, portalRimAO), colBackAO) * farBackMask, 0.0, 0.76);
+                          float farUpperMask = farBackMask * smoothstep(-1.05, -0.45, vBridgeWorldPos.y);
+                          if (farUpperMask > 0.001) {
+                            farUpperMortar = (1.0 - smoothstep(0.14, 0.46, bakedLuma)) * farUpperMask;
+                            float farUpperArris = smoothstep(0.44, 0.72, bakedLuma) * farUpperMask * (0.55 + 0.45 * macroPatch);
+                            float farUpperBlock = mix(1.0, 0.76 + 0.48 * blockRand, farUpperMask * 0.62);
+                            diffuseColor.rgb *= (1.0 - farUpperMortar * 0.68) * (1.0 + farUpperArris * 0.24) * farUpperBlock;
+                          }
                           diffuseColor.rgb *= (1.0 - archAO);
                         }
                         // Stepped stone doorway reveal recession just past the far gilded threshold (z < -64.95):
@@ -742,12 +750,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                       .replace(
                         '#include <emissivemap_fragment>',
                         `#include <emissivemap_fragment>
-                        // Subtle warm upward portal glow spill on the far upper entablature behind the gilded columns (softens column-to-entablature transition)
+                        // Subtle warm upward portal glow spill on the far upper entablature behind the gilded columns (preserving mortar-recess depth)
                         if (vBridgeWorldPos.z < -64.1 && vBridgeWorldPos.y > 0.35 && vBridgeWorldPos.y < 3.4) {
                           float entBack = 1.0 - smoothstep(-64.75, -64.10, vBridgeWorldPos.z);
                           float entX = 1.0 - smoothstep(1.65, 2.85, abs(vBridgeWorldPos.x));
                           float entY = smoothstep(0.35, 1.15, vBridgeWorldPos.y) * (1.0 - smoothstep(1.35, 3.25, vBridgeWorldPos.y));
-                          totalEmissiveRadiance += vec3(0.055, 0.036, 0.014) * entBack * entX * entY;
+                          totalEmissiveRadiance += vec3(0.055, 0.036, 0.014) * entBack * entX * entY * (1.0 - farUpperMortar * 0.86);
                         }
                         // Organic chasm-brink fire graze sinking rapidly into velvety abyssal darkness below the deck (matching SR3 06)
                         if (vBridgeWorldPos.y < -3.45) {
@@ -782,8 +790,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           totalEmissiveRadiance += mistCol * mistDepth * mistWisp * chasmInterior * (0.60 + 0.40 * farFireWarmth);
                         }
                         // Smooth radially graded brazier firelight bloom climbing the far wall & flanking side walls
-                        // Preserve mortar groove depth & block-to-block weathered variation on the flanking ashlar walls (Re-Judge 179 Gap 1)
-                        vec3 farStone = mix(diffuseColor.rgb, vec3(0.46, 0.37, 0.27), 0.24) * (1.0 - texMortarDeep * 0.56);
+                        // Preserve mortar groove depth & block-to-block weathered variation on the flanking & upper far ashlar walls (Re-Judge 179 Gap 1 / Re-Judge 208 Gap 2)
+                        vec3 farStone = mix(diffuseColor.rgb, vec3(0.46, 0.37, 0.27), 0.24) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.60);
                         {
                           vec3 dFar = vec3(abs(vBridgeWorldPos.x) - 2.15, (vBridgeWorldPos.y + 1.95) * 0.76, (vBridgeWorldPos.z + 64.10) * 0.68);
                           float farDist2 = dot(dFar, dFar);
@@ -824,7 +832,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         `,
                       );
                   };
-                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v32_lower_near_chasm_vignette';
+                  mat.customProgramCacheKey = (): string => 'bridge_bk_sandstone_weather_v33_far_upper_mortar_recess';
                   mat.needsUpdate = true;
                   if (Array.isArray(mesh.material)) {
                     const idx = mesh.material.indexOf(rawMat);
