@@ -873,14 +873,15 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
       const drift = (nDrift(u, v) - 0.5) * 0.55;
       const fine = (nFine(u, v) - 0.5) * 0.24;
 
-      // Natural low-contrast wind-sculpted desert sand ripples that blend smoothly
-      // into the surrounding camp sand in both the walking view and s13b
-      const lum = Math.max(44, Math.min(69, 55 + primary * 6.5 + drift * 7.0 + fine * 5.0));
-      const crestBoost = Math.max(0, primary) * 2.2;
+      // Natural low-contrast wind-sculpted desert sand ripples with a subtle cool starlit
+      // crest sheen across the upper windward lips (Re-Judge 202 Gap 3)
+      const lum = Math.max(44, Math.min(71, 55 + primary * 6.8 + drift * 7.0 + fine * 5.0));
+      const crestPos = Math.max(0, primary);
+      const crestBoost = crestPos * 3.0 + Math.pow(crestPos, 1.8) * 5.8;
       const idx = (py * size + px) * 4;
-      d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.6)));
-      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.7)));
-      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 3 + crestBoost * 0.9)));
+      d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.56)));
+      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.76)));
+      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 3 + crestBoost * 1.12)));
       d[idx + 3] = 255;
     }
   }
@@ -1909,13 +1910,14 @@ varying vec3 vMrEmisAdd;`,
     // On camera-left (+X) past the left canyon mouth (lz > 10.5) the desert opens wide,
     // so fade cliff-foot shading out there to prevent a dark seam in the walking view (T126).
     const crestT = Math.cos(ripplePhase) * 0.5 + 0.5;
+    const starCrest = Math.pow(crestT, 2.2) * 0.14 * smoothstep01(8.0, 12.0, lz) * (1.0 - smoothstep01(19.5, 22.8, lz));
     const leftMouthOpen = lx > 0 ? 1.0 - smoothstep01(10.5, 14.5, lz) : 1.0;
     const cliffShade = 1.0 - 0.24 * smoothstep01(2.3, 4.5, Math.abs(lx)) * leftMouthOpen;
     const campBlend = smoothstep01(12.5, 21.5, lz);
     const shade = cliffShade * (0.96 + 0.10 * campBlend);
-    const sr = Math.min(1.12, (0.86 + 0.20 * crestT + 0.06 * campBlend) * shade);
-    const sg = Math.min(1.12, (0.87 + 0.20 * crestT + 0.04 * campBlend) * shade);
-    const sb = Math.min(1.14, (0.90 + 0.20 * crestT) * shade);
+    const sr = Math.min(1.16, (0.86 + 0.20 * crestT + 0.06 * campBlend + starCrest * 0.65) * shade);
+    const sg = Math.min(1.18, (0.87 + 0.20 * crestT + 0.04 * campBlend + starCrest * 0.85) * shade);
+    const sb = Math.min(1.22, (0.90 + 0.20 * crestT + starCrest * 1.18) * shade);
     s13bSpillColors[i * 3] = 1.0 + (sr - 1.0) * edgeMask;
     s13bSpillColors[i * 3 + 1] = 1.0 + (sg - 1.0) * edgeMask;
     s13bSpillColors[i * 3 + 2] = 1.0 + (sb - 1.0) * edgeMask;
