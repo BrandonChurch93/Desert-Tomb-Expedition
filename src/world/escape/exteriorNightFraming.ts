@@ -1224,6 +1224,17 @@ varying vec3 vMrEmisAdd;`,
         const strataDelta = (sharpLedge * 0.26 + microBed * 0.08 - 0.11) * baseBand * faceMask;
         strataLift = strataDelta;
         strataCool = Math.max(0, sharpLedge * baseBand * faceMask) * 0.16;
+      } else if (pz > 22.0 && py > -0.60) {
+        // Moonlit horizontal sandstone strata ledges & shadowed undercut seams on s13b canyon-mouth framing walls
+        const dipY = py + px * 0.045 + pz * 0.032 + Math.sin(pz * 0.35 + px * 0.28) * 0.18;
+        const bedWave = Math.sin(dipY * 3.8) * 0.5 + 0.5;
+        const sharpLedge = Math.pow(bedWave, 2.0);
+        const microBed = Math.sin(dipY * 10.5 - px * 0.6) * 0.5 + 0.5;
+        const heightFade = Math.max(0, Math.min(1, (py - -0.60) / 0.70));
+        const upCatch = Math.max(0, Math.min(1, (ny + 0.35) / 0.85));
+        const underDark = Math.max(0, Math.min(1, (-ny + 0.20) / 0.75));
+        strataLift = ((sharpLedge * 0.46 + microBed * 0.12) * upCatch - (1 - bedWave) * 0.26 * (0.45 + 0.55 * underDark)) * heightFade;
+        strataCool = sharpLedge * upCatch * heightFade * 0.34;
       }
 
       // Subtle cool moonlit catchlight on upward-facing boulder shoulders and cliff ledges
