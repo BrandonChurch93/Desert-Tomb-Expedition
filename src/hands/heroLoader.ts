@@ -642,19 +642,29 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
           (0.80 + (0.39 + 0.11 * palmRub) * fluteCrest * (0.70 + 0.30 * fineFiber) - 0.33 * fluteValley) *
           adzeScallop *
           growthRing;
-        // Warm aged-cedar/walnut wood tone with heat-scorched pitch-drip runnels & chisel ring wear under the brass collar neck
+        // Warm aged-cedar/walnut wood tone with DS T1 weathered honey-oak mid-shaft streaks vs heat-charred collar-neck scorch (Trial 146)
+        const midHoneyBand =
+          smoothstep01((y - 0.036) / 0.018) *
+          smoothstep01((0.100 - y) / 0.018);
+        const honeyStreak =
+          midHoneyBand *
+          (0.35 + 0.65 * fluteCrest) *
+          smoothstep01((0.5 + 0.5 * Math.sin(thetaW * 9.0 + 0.7 * Math.cos(y * 42.0)) - 0.20) / 0.42);
         const neckScorch =
-          smoothstep01((y - 0.094) / 0.024) *
-          (0.60 + 0.40 * Math.sin(thetaW * 5.0 + y * 48.0));
+          smoothstep01((y - 0.084) / 0.028) *
+          (0.76 + 0.24 * Math.sin(thetaW * 5.0 + y * 48.0));
         const pitchDrip =
-          smoothstep01((y - 0.076) / 0.042) *
+          smoothstep01((y - 0.072) / 0.042) *
           Math.pow(Math.max(0, 0.5 + 0.5 * Math.sin(thetaW * 4.0 + 0.8) * Math.cos(thetaW * 7.0 - 0.4)), 2.2) *
           (0.45 + 0.55 * fluteValley);
         const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
-        const woodShade = grainShade * (1.0 - 0.24 * neckScorch - 0.26 * pitchDrip) * (1.0 - 0.19 * chiselRing);
-        const wr = woodShade * (1.10 + 0.13 * fluteCrest + 0.05 * palmRub + 0.11 * flameWoodCatch - 0.08 * fluteValley);
-        const wg = woodShade * (1.00 + 0.05 * fluteCrest + 0.02 * palmRub + 0.06 * flameWoodCatch - 0.11 * fluteValley - 0.04 * neckScorch);
-        const wb = woodShade * (0.83 - 0.13 * fluteValley - 0.08 * neckScorch - 0.02 * flameWoodCatch);
+        const woodShade =
+          (grainShade + 0.78 * honeyStreak + 0.22 * midHoneyBand * fluteCrest) *
+          (1.0 - 0.68 * neckScorch - 0.30 * pitchDrip) *
+          (1.0 - 0.24 * chiselRing);
+        const wr = woodShade * (1.28 + 0.22 * fluteCrest + 0.42 * honeyStreak + 0.05 * palmRub + 0.14 * flameWoodCatch - 0.08 * fluteValley);
+        const wg = woodShade * (1.10 + 0.12 * fluteCrest + 0.30 * honeyStreak + 0.02 * palmRub + 0.08 * flameWoodCatch - 0.11 * fluteValley - 0.10 * neckScorch);
+        const wb = woodShade * (0.84 + 0.12 * honeyStreak - 0.13 * fluteValley - 0.18 * neckScorch - 0.02 * flameWoodCatch);
         cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
         cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
         cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
