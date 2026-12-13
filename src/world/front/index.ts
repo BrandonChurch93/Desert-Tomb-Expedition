@@ -597,12 +597,30 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       clamp01((colDistX - 0.36) * 8.0) *
                       clamp01((0.28 - vy) * 4.0) *
                       0.26;
-                    // Subtle warm raking highlight on the upper kneecaps & carved waist/kilt ridge
+                    // Subtle warm raking highlight on the upper kneecaps, shin tibial ridges & carved waist/kilt ridge
                     const kneeCapLit =
                       Math.max(0, 1.0 - Math.abs(colDistX - 0.23) * 7.5) *
                       Math.max(0, 1.0 - Math.abs(vy - 0.16) * 7.0) *
                       clamp01((vz - 1.32) * 5.0) *
                       0.14;
+                    const shinCrestLit =
+                      Math.max(0, 1.0 - Math.abs(colDistX - 0.21) * 11.0) *
+                      clamp01((0.08 - vy) * 4.0) *
+                      clamp01((vy - (plinthTopY + 0.04)) * 5.0) *
+                      clamp01((vz - 1.38) * 6.0) *
+                      0.12;
+                    // Carved Egyptian shendyt kilt pleat relief & under-palm contact shadow where hands rest on thighs
+                    const kiltMask =
+                      clamp01((0.30 - colDistX) * 9.0) *
+                      clamp01((vy - 0.14) * 7.0) *
+                      clamp01((0.46 - vy) * 7.0) *
+                      clamp01((vz - 1.04) * 5.0);
+                    const kiltPleat = Math.sin(colDistX * 68.0) * 0.075 * kiltMask;
+                    const handContactAO =
+                      Math.max(0, 1.0 - Math.abs(colDistX - 0.23) * 9.0) *
+                      Math.max(0, 1.0 - Math.abs(vy - 0.25) * 16.0) *
+                      clamp01((vz - 1.24) * 6.0) *
+                      0.26;
                     // Warm golden sand-bounce rim along the inner forearm & elbow cavity facing the torso
                     // (sculpts the seated posture in the shadowed elbow-torso hollow, Re-Judge 197 Gap 1)
                     const armSign = vx >= cx ? 1 : -1;
@@ -619,8 +637,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       clamp01((0.60 - ny) * 1.35) *
                       0.36 *
                       guardianWeight;
-                    const lowAO = Math.min(0.62, centerLegGapAO + underKneeAO + throneSideAO);
-                    const lowShade = Math.max(0.42, 1.0 - lowAO) * (1.0 + kneeCapLit + sandBounceRim);
+                    const lowAO = Math.min(0.66, centerLegGapAO + underKneeAO + throneSideAO + handContactAO);
+                    const lowShade =
+                      Math.max(0.42, 1.0 - lowAO) * (1.0 + kneeCapLit + shinCrestLit + sandBounceRim + kiltPleat);
                     // Clinging wind-packed golden-ochre desert sand dust collar right where ankles/shins meet the drift
                     const sandDustCollar =
                       clamp01((plinthTopY + 0.28 - vy) * 3.8) *
