@@ -63,6 +63,23 @@ function getStoneBoxes(): readonly StoneBox[] {
       radius: Math.max(c.size[0], c.size[2]) * 0.5,
     });
   }
+  // Visible Bridge north doorway gilded reveal & stone portal throat measured by Bridge
+  // (stepped gilded reveal +80 mm proud at z = -64.840; inner stone reveal at |x| = 0.555 for z in [-65.685, -64.840]).
+  for (const sign of [-1, 1] as const) {
+    out.push({
+      cx: sign * 0.8375,
+      cy: -2.18,
+      cz: -65.2625,
+      hx: 0.2825,
+      hy: 1.33,
+      hz: 0.4225,
+      rotated: false,
+      cosY: 1,
+      sinY: 0,
+      isCylinder: false,
+      radius: 0.4225,
+    });
+  }
   cachedStoneBoxes = out;
   return out;
 }
@@ -207,6 +224,7 @@ export function computeHandWallTuck(
     };
   }
 
+  const nearContactTuck = smoothstep01((0.12 - minClearanceM) / 0.12);
   const lateralZ = 0.16 * lateralTuck;
   const forwardZ = 0.38 * forwardTuck;
   return {
@@ -214,11 +232,11 @@ export function computeHandWallTuck(
     forwardTuck,
     minClearanceM,
     forwardClearanceM,
-    offsetX: -s * 0.26 * lateralTuck,
+    offsetX: -s * (0.26 * lateralTuck + 0.06 * nearContactTuck),
     offsetY: -0.06 * lateralTuck - 0.14 * forwardTuck,
     offsetZ: lateralZ > forwardZ ? lateralZ : forwardZ,
     rotX: 0.04 * lateralTuck + 0.38 * forwardTuck,
-    rotY: -s * 0.18 * lateralTuck,
+    rotY: s * 0.06 * lateralTuck,
     rotZ: s * 0.24 * lateralTuck,
   };
 }

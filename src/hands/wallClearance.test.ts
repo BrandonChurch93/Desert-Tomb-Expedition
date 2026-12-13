@@ -147,4 +147,19 @@ describe('wallClearance (hand/tool doorway tuck)', () => {
     expect(l90.rotX).toBeGreaterThan(0.3);
     expect(r90.rotX).toBeGreaterThan(0.3);
   });
+
+  it('clears the Bridge north doorway visible gilded surround (|x| = 0.555, z = -64.840) when hugging the left jamb', () => {
+    const m = cameraMatrix([-0.4, -1.85, -64.9], [-0.4, -1.85, -74.9]);
+    const l = computeHandWallTuck(m, 'left', -0.22, -0.11, -0.54);
+    expect(l.tuck).toBe(1);
+    expect(l.offsetX).toBeGreaterThan(0.3);
+    // Transform torch cage outer-left point (-0.22 - 0.08, -0.11 + 0.14, -0.54 - 0.08) through leftTuck + camera
+    const tuckMat = new THREE.Matrix4().compose(
+      new THREE.Vector3(l.offsetX, l.offsetY, l.offsetZ),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(l.rotX, l.rotY, l.rotZ)),
+      new THREE.Vector3(1, 1, 1),
+    );
+    const cageOuter = new THREE.Vector3(-0.3, 0.03, -0.62).applyMatrix4(tuckMat).applyMatrix4(m);
+    expect(cageOuter.x).toBeGreaterThan(-0.555);
+  });
 });
