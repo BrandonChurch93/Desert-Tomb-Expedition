@@ -2533,7 +2533,14 @@ export function buildFacadeCrownMoulding(): THREE.BufferGeometry {
         normals.push(0, pt.ny * inv, pt.nz * inv);
         uvs.push(0.78515625, 0.01171875);
         const s = pt.shade * (0.97 + (hash(seed + ix * 11 + ip) - 0.5) * 0.05);
-        colors.push(s * 1.01, s * 0.96, s * 0.89);
+        // Subtle warm golden catchlight on upward-facing sunlit lips, warm umber on shadowed soffits
+        const warmLift = Math.max(0, pt.ny) * 0.05;
+        const coolSoffit = Math.max(0, -pt.ny) * 0.04;
+        colors.push(
+          s * (1.02 + warmLift - coolSoffit * 0.3),
+          s * (0.96 + warmLift * 0.4 - coolSoffit * 0.6),
+          s * (0.87 - warmLift * 0.3 - coolSoffit * 0.9),
+        );
       }
     }
 
@@ -2591,7 +2598,7 @@ export function buildFacadeCrownMoulding(): THREE.BufferGeometry {
       const ny = Math.sin(ang);
       const nz = Math.cos(ang);
       // Warm sun catchlight on top half, crisp AO on underside of torus roll
-      const shade = 0.78 + Math.max(0, ny) * 0.24 - Math.max(0, -ny) * 0.26;
+      const shade = 0.78 + Math.max(0, ny) * 0.30 - Math.max(0, -ny) * 0.34;
       pts.push({ y: cy + ny * r, z: cz + nz * r, ny, nz, shade });
     }
     return pts;
@@ -2606,14 +2613,14 @@ export function buildFacadeCrownMoulding(): THREE.BufferGeometry {
   // 3. Sculpted overhanging Egyptian cavetto cornice & lower torus bead along the front crown brow
   // Profile runs bottom-to-top facing +Z (outward): soffit return -> lower torus -> concave cavetto flare -> upper lip
   const cavettoProfile = [
-    { y: 3.76, z: 1.18, ny: -1.0, nz: 0.0, shade: 0.58 },
-    { y: 3.77, z: 1.29, ny: -0.70, nz: 0.71, shade: 0.68 },
-    { y: 3.82, z: 1.33, ny: 0.0, nz: 1.0, shade: 0.90 },
-    { y: 3.87, z: 1.30, ny: 0.65, nz: 0.76, shade: 0.96 },
-    { y: 3.96, z: 1.31, ny: 0.10, nz: 0.99, shade: 0.91 },
-    { y: 4.10, z: 1.38, ny: -0.32, nz: 0.95, shade: 0.92 },
-    { y: 4.21, z: 1.41, ny: 0.10, nz: 0.99, shade: 1.02 },
-    { y: 4.24, z: 1.32, ny: 0.92, nz: 0.38, shade: 1.05 },
+    { y: 3.76, z: 1.18, ny: -1.0, nz: 0.0, shade: 0.44 },
+    { y: 3.77, z: 1.29, ny: -0.70, nz: 0.71, shade: 0.58 },
+    { y: 3.82, z: 1.33, ny: 0.0, nz: 1.0, shade: 0.92 },
+    { y: 3.87, z: 1.30, ny: 0.65, nz: 0.76, shade: 1.02 },
+    { y: 3.96, z: 1.31, ny: 0.10, nz: 0.99, shade: 0.88 },
+    { y: 4.10, z: 1.38, ny: -0.32, nz: 0.95, shade: 0.90 },
+    { y: 4.21, z: 1.41, ny: 0.10, nz: 0.99, shade: 1.10 },
+    { y: 4.24, z: 1.32, ny: 0.92, nz: 0.38, shade: 1.15 },
   ];
   addWeatheredExtrusion(-2.34, 2.34, 16, cavettoProfile, 0.016, 409);
 
