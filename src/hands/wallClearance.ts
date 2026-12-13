@@ -16,12 +16,12 @@ export const LIGHT_MIN_FACTOR = 0.05;
 export const LIGHT_DECAY_COMPENSATION_EXPONENT = 2.2;
 
 interface StoneBox {
-  readonly cx: number;
-  readonly cy: number;
-  readonly cz: number;
-  readonly hx: number;
-  readonly hy: number;
-  readonly hz: number;
+  cx: number;
+  cy: number;
+  cz: number;
+  hx: number;
+  hy: number;
+  hz: number;
   readonly rotated: boolean;
   readonly cosY: number;
   readonly sinY: number;
@@ -30,6 +30,138 @@ interface StoneBox {
 }
 
 let cachedStoneBoxes: readonly StoneBox[] | null = null;
+
+interface DynamicObstacleRefs {
+  childCount: number;
+  frontSlab: THREE.Object3D | null;
+  pillarsLeft: THREE.Object3D | null;
+  pillarsRight: THREE.Object3D | null;
+  keyroomEntry: THREE.Object3D | null;
+  keyroomExit: THREE.Object3D | null;
+  sarcophagusLid: THREE.Object3D | null;
+  escapeHeap: THREE.Object3D | null;
+}
+
+const sceneObstacleRefs = new WeakMap<THREE.Object3D, DynamicObstacleRefs>();
+
+function makeDynamicSlot(): StoneBox {
+  return {
+    cx: 0,
+    cy: 0,
+    cz: 0,
+    hx: 0,
+    hy: 0,
+    hz: 0,
+    rotated: false,
+    cosY: 1,
+    sinY: 0,
+    isCylinder: false,
+    radius: 0,
+  };
+}
+
+// Pre-allocated mutable dynamic stone obstacle slots (zero per-frame allocations).
+const dynamicStoneBoxes: readonly StoneBox[] = [
+  makeDynamicSlot(),
+  makeDynamicSlot(),
+  makeDynamicSlot(),
+  makeDynamicSlot(),
+  makeDynamicSlot(),
+  makeDynamicSlot(),
+  makeDynamicSlot(),
+];
+let dynamicStoneBoxCount = 0;
+
+function isEffectivelyVisible(obj: THREE.Object3D | null): boolean {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (!cur.visible) return false;
+    cur = cur.parent;
+  }
+  return obj !== null;
+}
+
+function pushDynamicBox(cx: number, cy: number, cz: number, hx: number, hy: number, hz: number): void {
+  if (dynamicStoneBoxCount >= dynamicStoneBoxes.length) return;
+  const slot = dynamicStoneBoxes[dynamicStoneBoxCount++];
+  slot.cx = cx;
+  slot.cy = cy;
+  slot.cz = cz;
+  slot.hx = hx;
+  slot.hy = hy;
+  slot.hz = hz;
+}
+
+/** Clears active dynamic stone obstacles (used by standalone unit tests). */
+export function clearDynamicStoneObstacles(): void {
+  dynamicStoneBoxCount = 0;
+}
+
+/**
+ * Syncs live positions and visibility of movable/conditional stone obstacles from the scene graph
+ * (shut door slabs in Tomb Front, Hall of Pillars, and Key Room; Burial Chamber sarcophagus lid;
+ * Escape doorway boulder heap) into pre-allocated obstacle slots with zero per-frame allocations.
+ */
+export function syncDynamicStoneObstacles(handsRoot: THREE.Object3D | null): void {
+  dynamicStoneBoxCount = 0;
+  if (!handsRoot) return;
+  let sceneRoot: THREE.Object3D = handsRoot;
+  while (sceneRoot.parent) sceneRoot = sceneRoot.parent;
+  if (sceneRoot === handsRoot) return;
+
+  let refs = sceneObstacleRefs.get(sceneRoot);
+  if (!refs || refs.childCount !== sceneRoot.children.length) {
+    refs = {
+      childCount: sceneRoot.children.length,
+      frontSlab: sceneRoot.getObjectByName('front_entry_slab') ?? null,
+      pillarsLeft: sceneRoot.getObjectByName('pillars_far_door_left_pivot') ?? null,
+      pillarsRight: sceneRoot.getObjectByName('pillars_far_door_right_pivot') ?? null,
+      keyroomEntry: sceneRoot.getObjectByName('keyroom_door_entry') ?? null,
+      keyroomExit: sceneRoot.getObjectByName('keyroom_door_exit') ?? null,
+      sarcophagusLid: sceneRoot.getObjectByName('burial_sarcophagus_lid_group') ?? null,
+      escapeHeap: sceneRoot.getObjectByName('escape_doorway_boulder_heap') ?? null,
+    };
+    sceneObstacleRefs.set(sceneRoot, refs);
+  }
+
+  // 1. Tomb Front shut entry door slab (rest y=1.6, lowers to y=-1.6 when open)
+  if (refs.frontSlab && isEffectivelyVisible(refs.frontSlab) && refs.frontSlab.position.y > -0.8) {
+    pushDynamicBox(0, refs.frontSlab.position.y, 0.15, 0.60, 1.60, 0.15);
+  }
+
+  // 2. Hall of Pillars far door leaves (slide along X: rest ±0.70, open ±2.10; hz=0.24 includes raised bronze sun-seal relief)
+  if (refs.pillarsLeft && isEffectivelyVisible(refs.pillarsLeft)) {
+    pushDynamicBox(refs.pillarsLeft.position.x, -1.05, -53.13, 0.70, 2.45, 0.24);
+  }
+  if (refs.pillarsRight && isEffectivelyVisible(refs.pillarsRight)) {
+    pushDynamicBox(refs.pillarsRight.position.x, -1.05, -53.13, 0.70, 2.45, 0.24);
+  }
+
+  // 3. Key Room entry & exit drop slabs (only active while dropping/shut so open doorways stay 0-tuck)
+  if (refs.keyroomEntry && isEffectivelyVisible(refs.keyroomEntry) && refs.keyroomEntry.position.y < -1.0) {
+    pushDynamicBox(0, refs.keyroomEntry.position.y, -65.85, 0.60, 1.10, 0.15);
+  }
+  if (refs.keyroomExit && isEffectivelyVisible(refs.keyroomExit) && refs.keyroomExit.position.y < -1.2) {
+    pushDynamicBox(0, refs.keyroomExit.position.y, -70.15, 0.50, 1.00, 0.15);
+  }
+
+  // 4. Burial Chamber granite sarcophagus lid (tracks X slide when opened)
+  if (refs.sarcophagusLid && isEffectivelyVisible(refs.sarcophagusLid)) {
+    pushDynamicBox(
+      refs.sarcophagusLid.position.x,
+      refs.sarcophagusLid.position.y,
+      refs.sarcophagusLid.position.z,
+      0.75,
+      0.125,
+      1.375,
+    );
+  }
+
+  // 5. Escape doorway boulder heap (visible only during Escape collapse)
+  if (refs.escapeHeap && isEffectivelyVisible(refs.escapeHeap)) {
+    pushDynamicBox(0.0, 0.05, 1.65, 3.00, 1.25, 1.35);
+  }
+}
 
 function isStructuralStone(c: BoxCollider): boolean {
   if (!c.active || c.moves || c.escapeOnly) return false;
@@ -80,6 +212,20 @@ function getStoneBoxes(): readonly StoneBox[] {
       radius: 0.4225,
     });
   }
+  // Burial Chamber static granite sarcophagus base (world/layout.json 8:8, [0, -2.63, -110.25], [1.50, 0.75, 2.75]).
+  out.push({
+    cx: 0,
+    cy: -2.63,
+    cz: -110.25,
+    hx: 0.75,
+    hy: 0.375,
+    hz: 1.375,
+    rotated: false,
+    cosY: 1,
+    sinY: 0,
+    isCylinder: false,
+    radius: 1.375,
+  });
   cachedStoneBoxes = out;
   return out;
 }
@@ -117,6 +263,19 @@ export function distanceToNearestStoneWall(wx: number, wy: number, wz: number): 
       const dz = Math.max(0, Math.abs(rz) - b.hz);
       dSq = dx * dx + dy * dy + dz * dz;
     }
+    if (dSq < bestSq) {
+      bestSq = dSq;
+      if (bestSq === 0) return 0;
+    }
+  }
+  for (let i = 0; i < dynamicStoneBoxCount; i++) {
+    const b = dynamicStoneBoxes[i];
+    const dyRaw = Math.abs(wy - b.cy) - b.hy;
+    const dy = dyRaw > 0 ? dyRaw : 0;
+    if (dy * dy >= bestSq) continue;
+    const dx = Math.max(0, Math.abs(wx - b.cx) - b.hx);
+    const dz = Math.max(0, Math.abs(wz - b.cz) - b.hz);
+    const dSq = dx * dx + dy * dy + dz * dz;
     if (dSq < bestSq) {
       bestSq = dSq;
       if (bestSq === 0) return 0;
@@ -176,8 +335,9 @@ export function computeHandWallTuck(
   handLocalZ: number,
 ): HandWallTuckResult {
   const s = side === 'left' ? -1 : 1;
-  // Four probe points spanning wrist outer edge, gripped palm, tool head/cage/collar, and upper flame/claw tip
+  // Five probe points spanning lower forearm/cuff, wrist outer edge, gripped palm, tool head/cage/collar, and upper flame/claw tip
   const offsets: readonly (readonly [number, number, number])[] = [
+    [handLocalX + s * 0.05, handLocalY - 0.12, handLocalZ + 0.02],
     [handLocalX + s * 0.05, handLocalY, handLocalZ + 0.06],
     [handLocalX + s * 0.07, handLocalY + 0.02, handLocalZ - 0.04],
     [handLocalX + s * 0.09, handLocalY + 0.14, handLocalZ - 0.08],
@@ -199,13 +359,18 @@ export function computeHandWallTuck(
     (HAND_TUCK_START_M - minClearanceM) / (HAND_TUCK_START_M - HAND_TUCK_FULL_M),
   );
 
-  // Sphere-trace ahead along camera -Z (center + slight hand-side ray inside the 0.20 m player collider)
-  // so turning to face a wall or jamb at 0.20-0.55 m smoothly retracts & tilts both tools back out of the stone.
+  // Sphere-trace ahead along camera -Z (eye-level center, waist-level center, and hand-side ray)
+  // so facing walls, shut door slabs, the sarcophagus lid, or the Escape boulder heap smoothly retracts both tools.
   const fwdCenter = traceForwardStoneDistance(rootMatrixWorld, 0, -0.06, HAND_FWD_TUCK_START_M);
+  const fwdCenterLow = traceForwardStoneDistance(rootMatrixWorld, 0, -0.18, HAND_FWD_TUCK_START_M);
   const fwdSide = traceForwardStoneDistance(rootMatrixWorld, s * 0.08, -0.06, HAND_FWD_TUCK_START_M);
-  const forwardClearanceM = fwdCenter < fwdSide ? fwdCenter : fwdSide;
+  const centerForwardClearanceM = fwdCenter < fwdCenterLow ? fwdCenter : fwdCenterLow;
+  const forwardClearanceM = centerForwardClearanceM < fwdSide ? centerForwardClearanceM : fwdSide;
   const forwardTuck = smoothstep01(
     (HAND_FWD_TUCK_START_M - forwardClearanceM) / (HAND_FWD_TUCK_START_M - HAND_FWD_TUCK_FULL_M),
+  );
+  const centerForwardTuck = smoothstep01(
+    (HAND_FWD_TUCK_START_M - centerForwardClearanceM) / (HAND_FWD_TUCK_START_M - HAND_FWD_TUCK_FULL_M),
   );
 
   const tuck = lateralTuck > forwardTuck ? lateralTuck : forwardTuck;
@@ -227,17 +392,20 @@ export function computeHandWallTuck(
   const nearContactTuck = smoothstep01((0.12 - minClearanceM) / 0.12);
   const lateralZ = 0.16 * lateralTuck;
   const forwardZ = 0.38 * forwardTuck;
+  // Damp lateral inward shift only when a forward obstacle blocks the camera center ray (walls, shut doors, lid, boulders)
+  // so left & right hands stay on their own sides while parallel jamb grazes keep full lateral tuck.
+  const lateralXScale = 1 - 0.85 * centerForwardTuck;
   return {
     tuck,
     forwardTuck,
     minClearanceM,
     forwardClearanceM,
-    offsetX: -s * (0.26 * lateralTuck + 0.06 * nearContactTuck),
+    offsetX: -s * (0.26 * lateralTuck + 0.06 * nearContactTuck) * lateralXScale,
     offsetY: -0.06 * lateralTuck - 0.14 * forwardTuck,
     offsetZ: lateralZ > forwardZ ? lateralZ : forwardZ,
     rotX: 0.04 * lateralTuck + 0.38 * forwardTuck,
-    rotY: s * 0.06 * lateralTuck,
-    rotZ: s * 0.24 * lateralTuck,
+    rotY: s * 0.06 * lateralTuck * lateralXScale,
+    rotZ: s * 0.24 * lateralTuck * lateralXScale,
   };
 }
 

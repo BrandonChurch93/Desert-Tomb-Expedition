@@ -15,7 +15,11 @@ import {
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
 import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
-import { computeHandWallTuck, computeTorchWallLightFactor } from './wallClearance';
+import {
+  computeHandWallTuck,
+  computeTorchWallLightFactor,
+  syncDynamicStoneObstacles,
+} from './wallClearance';
 
 export const DEFAULT_HANDS_SEED = 20261202;
 
@@ -1949,6 +1953,7 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
     }
 
     if (this.visible && this.position.lengthSq() > 1e-6) {
+      syncDynamicStoneObstacles(this);
       const l = computeHandWallTuck(
         this.matrixWorld,
         'left',

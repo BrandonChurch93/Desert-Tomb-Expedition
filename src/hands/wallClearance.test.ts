@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
+  clearDynamicStoneObstacles,
   computeHandWallTuck,
   computeTorchWallLightFactor,
   distanceToNearestStoneWall,
   HAND_TUCK_START_M,
   LIGHT_MIN_FACTOR,
   LIGHT_SOFTEN_START_M,
+  syncDynamicStoneObstacles,
 } from './wallClearance';
 import { buildExplorerHandsPair, buildPitchTorch } from './models';
 
@@ -161,5 +163,76 @@ describe('wallClearance (hand/tool doorway tuck)', () => {
     );
     const cageOuter = new THREE.Vector3(-0.3, 0.03, -0.62).applyMatrix4(tuckMat).applyMatrix4(m);
     expect(cageOuter.x).toBeGreaterThan(-0.555);
+  });
+
+  it('retracts hands before shut door slabs, sarcophagus lid, and Escape boulder heap, and clears when open/hidden', () => {
+    const scene = new THREE.Scene();
+    const handsRoot = new THREE.Group();
+    scene.add(handsRoot);
+
+    const mk = (name: string, x: number, y: number, z: number, visible = true) => {
+      const g = new THREE.Group();
+      g.name = name;
+      g.position.set(x, y, z);
+      g.visible = visible;
+      scene.add(g);
+      return g;
+    };
+
+    const frontSlab = mk('front_entry_slab', 0, 1.6, 0.15, true);
+    const pillarsLeft = mk('pillars_far_door_left_pivot', -0.7, -1.05, -53.13, true);
+    const pillarsRight = mk('pillars_far_door_right_pivot', 0.7, -1.05, -53.13, true);
+    const krEntry = mk('keyroom_door_entry', 0, -2.4, -65.85, true);
+    const krExit = mk('keyroom_door_exit', 0, -2.5, -70.15, true);
+    mk('burial_sarcophagus_lid_group', 0, -2.13, -110.25, true);
+    const escapeHeap = mk('escape_doorway_boulder_heap', 0, 0.05, 1.65, true);
+
+    try {
+      syncDynamicStoneObstacles(handsRoot);
+
+      // 1. Tomb Front shut slab
+      const mFront = cameraMatrix([0, 1.6, 0.65], [0, 1.6, 0.15]);
+      expect(computeHandWallTuck(mFront, 'left', -0.22, -0.11, -0.54).forwardTuck).toBeGreaterThan(0.8);
+      frontSlab.position.y = -1.6;
+      syncDynamicStoneObstacles(handsRoot);
+      expect(computeHandWallTuck(mFront, 'left', -0.22, -0.11, -0.54).forwardTuck).toBe(0);
+
+      // 2. Hall of Pillars far door shut vs open
+      const mPillars = cameraMatrix([0, -1.9, -52.5], [0, -1.9, -53.13]);
+      expect(computeHandWallTuck(mPillars, 'left', -0.22, -0.11, -0.54).forwardTuck).toBeGreaterThan(0.3);
+      pillarsLeft.position.x = -2.1;
+      pillarsRight.position.x = 2.1;
+      syncDynamicStoneObstacles(handsRoot);
+      expect(computeHandWallTuck(mPillars, 'left', -0.22, -0.11, -0.54).forwardTuck).toBe(0);
+
+      // 3. Key Room entry & exit shut vs open
+      const mKrEntry = cameraMatrix([0, -1.9, -66.35], [0, -1.9, -65.85]);
+      const mKrExit = cameraMatrix([0, -1.9, -69.65], [0, -1.9, -70.15]);
+      expect(computeHandWallTuck(mKrEntry, 'left', -0.22, -0.11, -0.54).forwardTuck).toBeGreaterThan(0.8);
+      expect(computeHandWallTuck(mKrExit, 'left', -0.22, -0.11, -0.54).forwardTuck).toBeGreaterThan(0.8);
+      krEntry.position.y = -0.2;
+      krExit.position.y = -0.5;
+      syncDynamicStoneObstacles(handsRoot);
+      expect(computeHandWallTuck(mKrEntry, 'left', -0.22, -0.11, -0.54).forwardTuck).toBe(0);
+      expect(computeHandWallTuck(mKrExit, 'left', -0.22, -0.11, -0.54).forwardTuck).toBe(0);
+
+      // 4. Burial Chamber sarcophagus lid facing at contact (hands retract and never cross center)
+      const mSarc = cameraMatrix([0, -1.9, -108.52], [0, -2.13, -109.25]);
+      const lSarc = computeHandWallTuck(mSarc, 'left', -0.22, -0.11, -0.54);
+      const rSarc = computeHandWallTuck(mSarc, 'right', 0.22, -0.11, -0.52);
+      expect(lSarc.forwardTuck).toBeGreaterThan(0.7);
+      expect(rSarc.forwardTuck).toBeGreaterThan(0.7);
+      expect(-0.22 + lSarc.offsetX).toBeLessThan(-0.08);
+      expect(0.22 + rSarc.offsetX).toBeGreaterThan(0.08);
+
+      // 5. Escape boulder heap looking down (visible vs hidden)
+      const mEscape = cameraMatrix([0, 0.45, 3.35], [0, -0.15, 2.0]);
+      expect(computeHandWallTuck(mEscape, 'left', -0.22, -0.11, -0.54).forwardTuck).toBeGreaterThan(0.6);
+      escapeHeap.visible = false;
+      syncDynamicStoneObstacles(handsRoot);
+      expect(computeHandWallTuck(mEscape, 'left', -0.22, -0.11, -0.54).forwardTuck).toBe(0);
+    } finally {
+      clearDynamicStoneObstacles();
+    }
   });
 });
