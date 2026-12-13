@@ -391,17 +391,30 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           : '';
         const starVaultFireGlow = isStar
           ? `
-            // Warm upward oil-fire & brazier light glinting across the hand-gilded vault stars and frieze rules only (T138; preserves deep lapis plaster, zero when unlit)
+            // Warm upward oil-fire light glinting across hand-gilded vault stars/frieze rules plus antique lapis-lazuli plaster mottling & soft cornice fire-bounce gradient (T138/T151; zero-trig, zero when unlit)
             float _svLit = step( 0.001, lightMapIntensity );
             if ( _svLit > 0.5 ) {
               float _svGold = smoothstep( 0.06, 0.24, diffuseColor.r + diffuseColor.g - diffuseColor.b * 1.35 );
+              float _svLow = 1.0 - clamp( ( vBurialWorldPos.y + 0.35 ) * 0.4545, 0.0, 1.0 );
               if ( _svGold > 0.001 ) {
-                float _svLow = 1.0 - smoothstep( -0.35, 1.85, vBurialWorldPos.y );
-                float _svShimmer = 0.52 + 0.48 * sin( vBurialWorldPos.x * 5.3 + vBurialWorldPos.z * 4.7 );
+                float _svShimmer = 0.52 + 0.48 * abs( fract( vBurialWorldPos.x * 0.84 + vBurialWorldPos.z * 0.75 ) * 2.0 - 1.0 );
                 float _svF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _svFres = _svF1 * _svF1;
                 reflectedLight.indirectDiffuse += vec3( 0.085, 0.044, 0.008 ) * _svGold * ( 0.40 + 0.60 * _svLow ) * _svShimmer;
                 reflectedLight.indirectSpecular += vec3( 0.20, 0.105, 0.022 ) * _svGold * ( 0.35 + 0.65 * _svLow ) * ( 0.55 + 0.45 * _svFres ) * _svShimmer;
+              }
+              if ( _svGold < 0.999 ) {
+                float _svPlaster = 1.0 - _svGold;
+                vec2 _svP = vec2( vBurialWorldPos.x + vBurialWorldPos.z * 0.62, vBurialWorldPos.y * 1.35 - vBurialWorldPos.z * 0.48 );
+                vec2 _svM1 = abs( fract( _svP * 0.42 + vec2( _svP.y * 0.19, -_svP.x * 0.17 ) ) * 2.0 - 1.0 );
+                vec2 _svM2 = abs( fract( _svP * 1.35 + vec2( -_svP.y * 0.37, _svP.x * 0.31 ) ) * 2.0 - 1.0 );
+                float _svMottle = ( _svM1.x * 0.55 + _svM1.y * 0.45 ) * 0.62 + ( _svM2.x * 0.50 + _svM2.y * 0.50 ) * 0.38;
+                // Subtle mineral-pigment variation & gentle vault-apex deepening while preserving deep royal lapis-lazuli blue
+                float _svApexShade = 0.84 + 0.20 * _svLow;
+                reflectedLight.indirectDiffuse *= mix( 1.0, ( 0.88 + 0.24 * _svMottle ) * _svApexShade, _svPlaster );
+                // Whisper of warm firelight bounce strictly along the lowest 0.28 m cornice lip above the gilded frieze (keeps lapis blue crisp)
+                float _svCornice = clamp( 1.0 - ( vBurialWorldPos.y + 0.20 ) * 2.8, 0.0, 1.0 );
+                reflectedLight.indirectDiffuse += vec3( 0.009, 0.0055, 0.0025 ) * _svCornice * _svCornice * ( 0.70 + 0.30 * _svMottle ) * _svPlaster;
               }
             }`
           : '';
