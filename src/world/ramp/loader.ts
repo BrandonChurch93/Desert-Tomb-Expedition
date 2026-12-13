@@ -2990,6 +2990,160 @@ function createRampTorchCollarRims(): {
   return { group, material, disposables };
 }
 
+/**
+ * Charred-cedar wooden wall-torch shafts with pitch-soaked linen grip wraps,
+ * upper bronze-socket neck cuff, and tapered forged-iron butt finials connecting
+ * each wall-torch fire cup down through its wrought-iron sconce collar.
+ * CPU-baked texture + vertex colors (1 draw call, zero runtime shader cost).
+ */
+function createRampTorchWoodShafts(): {
+  group: THREE.Group;
+  material: THREE.MeshBasicMaterial;
+  disposables: { dispose(): void }[];
+} {
+  const group = new THREE.Group();
+  group.name = 'ramp_torch_wood_shafts_group';
+  const disposables: { dispose(): void }[] = [];
+
+  // CPU-baked 64x128 charred cedar wood grain + diagonal pitch-soaked linen grip wraps
+  const w = 64;
+  const h = 128;
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const v = y / (h - 1); // 0 = butt finial, 1 = upper socket under bronze cup
+    for (let x = 0; x < w; x++) {
+      const u = x / (w - 1);
+      // Longitudinal split-cedar grain fibers + subtle knot waviness
+      const fiber =
+        0.52 +
+        0.24 * Math.sin(u * Math.PI * 16.0 + Math.sin(v * Math.PI * 4.0) * 1.1) +
+        0.14 * Math.cos(u * Math.PI * 34.0 + v * 5.0) +
+        0.10 * Math.sin(u * Math.PI * 62.0 - v * 9.0);
+      // Heat charring near the top socket (v > 0.78)
+      const charT = Math.max(0, Math.min(1, (v - 0.76) / 0.24));
+      let r = (108 + 38 * fiber) * (1.0 - 0.48 * charT);
+      let g = (68 + 26 * fiber) * (1.0 - 0.56 * charT);
+      let b = (36 + 15 * fiber) * (1.0 - 0.64 * charT);
+
+      // Pitch-soaked diagonal linen grip wrap bands along the middle shaft (v = 0.28..0.68)
+      if (v >= 0.26 && v <= 0.70) {
+        const bandPhase = (v * 14.0 + u * 2.0) % 1.0;
+        const seam = Math.exp(-(((bandPhase - 0.08) / 0.055) ** 2)) + Math.exp(-(((bandPhase - 0.94) / 0.055) ** 2));
+        const weave = 0.92 + 0.08 * Math.sin(u * Math.PI * 28.0) * Math.cos(v * Math.PI * 44.0);
+        const wrapFade = Math.min(1, (v - 0.26) / 0.04, (0.70 - v) / 0.04);
+        const wr = (82 * weave) * (1.0 - 0.55 * seam);
+        const wg = (58 * weave) * (1.0 - 0.58 * seam);
+        const wb = (35 * weave) * (1.0 - 0.60 * seam);
+        r = r * (1 - wrapFade) + wr * wrapFade;
+        g = g * (1 - wrapFade) + wg * wrapFade;
+        b = b * (1 - wrapFade) + wb * wrapFade;
+      }
+
+      // Dark forged-iron finial sleeve at the very bottom (v < 0.14) and upper bronze cuff (v > 0.90)
+      if (v < 0.14) {
+        const ironFade = Math.min(1, (0.14 - v) / 0.03);
+        const sheen = 0.85 + 0.25 * Math.sin(u * Math.PI * 8.0);
+        r = r * (1 - ironFade) + 52 * sheen * ironFade;
+        g = g * (1 - ironFade) + 42 * sheen * ironFade;
+        b = b * (1 - ironFade) + 34 * sheen * ironFade;
+      } else if (v > 0.89) {
+        const cuffFade = Math.min(1, (v - 0.89) / 0.03);
+        const sheen = 0.88 + 0.22 * Math.cos(u * Math.PI * 10.0);
+        r = r * (1 - cuffFade) + 118 * sheen * cuffFade;
+        g = g * (1 - cuffFade) + 76 * sheen * cuffFade;
+        b = b * (1 - cuffFade) + 40 * sheen * cuffFade;
+      }
+
+      const idx = (y * w + x) * 4;
+      data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+      data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
+      data[idx + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
+  disposables.push(tex);
+
+  const parts: THREE.BufferGeometry[] = [];
+  for (const torch of RAMP_WALL_TORCHES) {
+    const [cx, , cz] = torch.centre;
+    const fy = torch.firePoint[1];
+    const inward = torch.side === 'left' ? 1 : -1;
+
+    // Tapered lathe profile from butt finial (fy - 0.675) up into the bronze cup socket (fy - 0.188)
+    const pts = [
+      new THREE.Vector2(0.004, fy - 0.675), // pointed forged-iron butt finial tip
+      new THREE.Vector2(0.022, fy - 0.635), // finial shoulder
+      new THREE.Vector2(0.026, fy - 0.610), // iron butt ring
+      new THREE.Vector2(0.024, fy - 0.595), // lower cedar stave
+      new THREE.Vector2(0.032, fy - 0.490), // below iron collar
+      new THREE.Vector2(0.038, fy - 0.415), // linen-wrapped mid shaft
+      new THREE.Vector2(0.044, fy - 0.275), // upper wrapped grip
+      new THREE.Vector2(0.049, fy - 0.235), // charred neck below cup
+      new THREE.Vector2(0.060, fy - 0.190), // flared bronze-socket collar tucked into cup base
+    ];
+    const raw = new THREE.LatheGeometry(pts, 12);
+    raw.translate(cx, 0, cz);
+    const geo = raw.index ? raw.toNonIndexed() : raw.clone();
+    raw.dispose();
+    geo.computeVertexNormals();
+
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const norm = geo.attributes.normal as THREE.BufferAttribute;
+    const cols = new Float32Array(pos.count * 3);
+    const yMin = fy - 0.675;
+    const ySpan = 0.485;
+    for (let i = 0; i < pos.count; i++) {
+      const py = pos.getY(i);
+      const nx = norm.getX(i);
+      const ny = norm.getY(i);
+      const hNorm = Math.max(0, Math.min(1, (py - yMin) / ySpan));
+      // Warm downward firelight bounce from the flame above + inward-facing corridor fill vs wall-side shadow
+      const fireWarm = 0.46 + 0.68 * Math.pow(hNorm, 1.35);
+      const faceFill = 0.62 + 0.38 * Math.max(0, nx * inward * 0.75 + ny * 0.45 + 0.25);
+      // Slight shadow pinch right where the iron collar grips the shaft (fy - 0.452)
+      const collarOcc = 1.0 - 0.32 * Math.exp(-(((py - (fy - 0.452)) / 0.045) ** 2));
+      const m = fireWarm * faceFill * collarOcc;
+      cols[i * 3] = Math.min(1.15, m * 1.10);
+      cols[i * 3 + 1] = Math.min(1.05, m * 0.90);
+      cols[i * 3 + 2] = Math.min(0.95, m * 0.66);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    parts.push(geo);
+  }
+
+  const mergedGeo = mergeGeometries(parts, false);
+  for (const p of parts) p.dispose();
+  if (!mergedGeo) {
+    const emptyMat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true });
+    disposables.push(emptyMat);
+    return { group, material: emptyMat, disposables };
+  }
+  disposables.push(mergedGeo);
+
+  const material = new THREE.MeshBasicMaterial({
+    name: 'ramp_torch_wood_shafts_mat',
+    map: tex,
+    vertexColors: true,
+    toneMapped: true,
+  });
+  disposables.push(material);
+
+  const mesh = new THREE.Mesh(mergedGeo, material);
+  mesh.name = 'ramp_torch_wood_shafts';
+  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.add(mesh);
+
+  return { group, material, disposables };
+}
+
 function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
@@ -3823,6 +3977,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const torchCollarRims = createRampTorchCollarRims();
   group.add(torchCollarRims.group);
 
+  const torchWoodShafts = createRampTorchWoodShafts();
+  group.add(torchWoodShafts.group);
+
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
     shafts.material.opacity = RAMP_DAY_SHAFT.opacity * day;
@@ -3840,6 +3997,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     const torchAvg = Math.max(0, Math.min(1.15, ((fireStrengths[1] ?? 0) + (fireStrengths[2] ?? 0) + (fireStrengths[3] ?? 0)) / 3));
     const rimScale = 0.18 + 0.82 * torchAvg;
     torchCollarRims.material.color.setRGB(rimScale, rimScale, rimScale);
+    torchWoodShafts.material.color.setRGB(rimScale, rimScale, rimScale);
   };
   const setTrapPressed = (pressed01: number): void => {
     if (!trapStone) return;
@@ -3864,6 +4022,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of cornerCobwebs.disposables) d.dispose();
     for (const d of ceilingCorbels.disposables) d.dispose();
     for (const d of torchCollarRims.disposables) d.dispose();
+    for (const d of torchWoodShafts.disposables) d.dispose();
   };
 
   return { group, meshes, manifest, uniforms, triangles, trapStone, setLight, setTrapPressed, dispose };
