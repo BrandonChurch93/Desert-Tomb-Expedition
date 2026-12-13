@@ -1080,10 +1080,10 @@ export function buildKeyroomGeometry(
       // Deterministic longitudinal patina streaking: powdery muted celadon-verdigris vs dark oxidized antique bronze flutes (S07)
       const patinaStreak = 0.5 + 0.5 * Math.sin(ang * 3.0 + t * 5.2) * Math.cos(ang * 2.0 - t * 3.1);
       const verdigrisBand = (1 - tipBlend * 0.88) * Math.max(0, Math.min(1, (t - 0.14) / 0.22)) * patinaStreak;
-      const shade = Math.max(0.04, 1.0 - collarAO);
-      const r = Math.min(1.0, shade * (0.58 - verdigrisBand * 0.08 + tipBlend * 0.34 + tipGlint * 0.22));
-      const g = Math.min(1.0, shade * (0.72 + verdigrisBand * 0.20 + tipBlend * 0.08 + tipGlint * 0.16));
-      const b = Math.min(1.0, shade * (0.74 + verdigrisBand * 0.18 - tipBlend * 0.24 + tipGlint * 0.06));
+      const shade = Math.max(0.06, 1.0 - collarAO);
+      const r = Math.min(1.0, shade * (0.64 - verdigrisBand * 0.16 + tipBlend * 0.34 + tipGlint * 0.22));
+      const g = Math.min(1.0, shade * (0.62 + verdigrisBand * 0.24 + tipBlend * 0.18 + tipGlint * 0.16));
+      const b = Math.min(1.0, shade * (0.48 + verdigrisBand * 0.26 - tipBlend * 0.04 + tipGlint * 0.08));
       sCol[i * 3] = r;
       sCol[i * 3 + 1] = g;
       sCol[i * 3 + 2] = b;
