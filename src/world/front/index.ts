@@ -507,6 +507,26 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       r = Math.min(1.20, bodyShade * (1.00 + bodyAO * 0.07 + cavityBounce * 0.32));
                       g = Math.min(1.14, bodyShade * (0.95 + cavityBounce * 0.18));
                       b = Math.min(1.00, bodyShade * (0.87 - bodyAO * 0.10 - cavityBounce * 0.06));
+                    } else if (vy >= 1.40 && vy < 1.86 && colDistX < 0.40 && vz > 0.68) {
+                      // Carved throat under-jaw shadow & nemes ear-lappet separation AO (zero fragment cost)
+                      const throatAO =
+                        clamp01((1.62 - vy) / 0.18) *
+                        clamp01((0.18 - colDistX) / 0.08) *
+                        0.40;
+                      const lappetAO =
+                        clamp01((colDistX - 0.14) / 0.10) *
+                        clamp01((0.36 - colDistX) / 0.12) *
+                        clamp01((1.84 - vy) / 0.36) *
+                        0.28;
+                      const lappetLit =
+                        clamp01((vz - 0.90) / 0.14) *
+                        clamp01((colDistX - 0.15) / 0.09) *
+                        0.10;
+                      const neckAO = Math.min(0.48, throatAO + lappetAO);
+                      const neckShade = (1.0 - neckAO) * (1.0 + lappetLit);
+                      r = Math.min(1.14, neckShade * (1.01 + neckAO * 0.08));
+                      g = Math.min(1.08, neckShade * 0.96);
+                      b = Math.min(0.98, neckShade * (0.89 - neckAO * 0.10));
                     }
                     colColors[i * 3] = r;
                     colColors[i * 3 + 1] = g;
