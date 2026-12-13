@@ -344,6 +344,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 // Bake sculpted monumental pharaonic facial planes directly into colossi head vertex colors
                 // (1,796 vertices across both faces -> crisp relief at walking distance with ZERO fragment shader cost)
                 if (posAttr) {
+                  const normAttr = colGeo.getAttribute('normal');
                   const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
                   const colColors = new Float32Array(posAttr.count * 3);
                   for (let i = 0; i < posAttr.count; i++) {
@@ -430,17 +431,27 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       g = Math.min(1.16, shade * 0.97);
                       b = Math.min(1.06, shade * (0.90 - faceAO * 0.10));
                     } else if (vy >= 1.64 && vz < 1.16) {
-                      // 17-ray carved sandstone sun headdress: deep radial root-crevice AO at helmet band
-                      // rising to warm sunlit carved sandstone tips (zero fragment shader cost)
+                      // 17-ray carved sandstone sun headdress: deep radial root-socket AO at helmet band,
+                      // normal-driven raking-sun bevel catchlights vs burnt-ochre shadow flanks per spike (zero fragment cost)
                       const colRelX = vx - (vx < 0 ? -1.40 : 1.40);
                       const rRay = Math.hypot(colDistX, vy - 1.82);
-                      const rootAO = Math.max(0, 1.0 - Math.abs(rRay - 0.26) * 5.2) * 0.42;
-                      const tipLit = clamp01((rRay - 0.40) * 2.4) * 0.10;
+                      const nx = normAttr ? normAttr.getX(i) : 0;
+                      const ny = normAttr ? normAttr.getY(i) : 1;
+                      const nz = normAttr ? normAttr.getZ(i) : 0;
+                      const raySunDot = nx * -0.55 + ny * 0.72 + nz * 0.42;
+                      const rootAO = Math.max(0, 1.0 - Math.abs(rRay - 0.255) * 5.0) * 0.50;
+                      const bandRimLit = Math.max(0, 1.0 - Math.abs(rRay - 0.215) * 16.0) * clamp01(ny * 0.6 + nz * 0.7) * 0.14;
+                      const tipLit = clamp01((rRay - 0.42) * 2.3) * 0.08;
+                      const raySunLit = clamp01(raySunDot) * 0.16 * clamp01((rRay - 0.26) * 5.5);
+                      const rayFlankAO = clamp01(-raySunDot * 0.95) * 0.28 * clamp01((rRay - 0.24) * 5.0);
+                      const backDepthAO = clamp01(-nz * 0.85) * 0.16;
                       const rakeSun = clamp01(0.5 - colRelX * 0.55) * 0.06;
-                      const rayShade = Math.max(0.46, 1.0 - rootAO) * (1.0 + tipLit + rakeSun);
-                      r = Math.min(1.14, rayShade * (1.01 + rootAO * 0.08));
-                      g = Math.min(1.08, rayShade * 0.96);
-                      b = Math.min(0.98, rayShade * (0.89 - rootAO * 0.10));
+                      const totalRayAO = Math.min(0.68, rootAO + rayFlankAO + backDepthAO);
+                      const rayShade = Math.max(0.38, 1.0 - totalRayAO) * (1.0 + tipLit + bandRimLit + raySunLit + rakeSun);
+                      const sunOchre = vx > 0 ? 0.045 : 0.0;
+                      r = Math.min(1.16, rayShade * (1.02 + totalRayAO * 0.09));
+                      g = Math.min(1.08, rayShade * (0.95 - sunOchre * 0.40));
+                      b = Math.min(0.95, rayShade * (0.85 - sunOchre - totalRayAO * 0.12));
                     } else if (vy >= 0.56 && vy <= 1.44 && vz > 0.74 && colDistX < 0.64) {
                       // Sculpted monumental Egyptian torso, collarbone, pectoral plates, deltoid separation,
                       // and weathered vertical chisel striations down the upper arms (zero fragment shader cost)
@@ -528,25 +539,27 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                       g = Math.min(1.13, bodyShade * (0.94 - sunOchre * 0.35 + cavityBounce * 0.18));
                       b = Math.min(0.98, bodyShade * (0.85 - sunOchre - bodyAO * 0.12 - cavityBounce * 0.06));
                     } else if (vy >= 1.40 && vy < 1.86 && colDistX < 0.40 && vz > 0.68) {
-                      // Carved throat under-jaw shadow & nemes ear-lappet separation AO (zero fragment cost)
+                      // Carved throat under-jaw shadow, nemes ear-lappet separation AO & carved horizontal nemes pleats (zero fragment cost)
                       const throatAO =
                         clamp01((1.62 - vy) / 0.18) *
                         clamp01((0.18 - colDistX) / 0.08) *
-                        0.40;
-                      const lappetAO =
-                        clamp01((colDistX - 0.14) / 0.10) *
+                        0.44;
+                      const lappetMask =
+                        clamp01((colDistX - 0.14) / 0.09) *
                         clamp01((0.36 - colDistX) / 0.12) *
-                        clamp01((1.84 - vy) / 0.36) *
-                        0.28;
+                        clamp01((1.84 - vy) / 0.36);
+                      const lappetAO = lappetMask * 0.32;
+                      const nemesPleat = Math.sin(vy * 96.0) * 0.065 * lappetMask;
                       const lappetLit =
                         clamp01((vz - 0.90) / 0.14) *
                         clamp01((colDistX - 0.15) / 0.09) *
-                        0.10;
-                      const neckAO = Math.min(0.48, throatAO + lappetAO);
-                      const neckShade = (1.0 - neckAO) * (1.0 + lappetLit);
-                      r = Math.min(1.14, neckShade * (1.01 + neckAO * 0.08));
-                      g = Math.min(1.08, neckShade * 0.96);
-                      b = Math.min(0.98, neckShade * (0.89 - neckAO * 0.10));
+                        0.12;
+                      const neckAO = Math.min(0.54, throatAO + lappetAO);
+                      const neckShade = Math.max(0.40, (1.0 - neckAO) * (1.0 + lappetLit) + nemesPleat);
+                      const sunOchre = vx > 0 ? 0.03 : 0.0;
+                      r = Math.min(1.14, neckShade * (1.02 + neckAO * 0.09));
+                      g = Math.min(1.08, neckShade * (0.95 - sunOchre * 0.35));
+                      b = Math.min(0.96, neckShade * (0.87 - sunOchre - neckAO * 0.11));
                     } else if (vy < 0.56) {
                       // Monumental Egyptian throne block & plinth relief: sand-drift base contact AO,
                       // recessed side-panel frame shadow, under-seat ledge undercut, and front corner arris catchlight
