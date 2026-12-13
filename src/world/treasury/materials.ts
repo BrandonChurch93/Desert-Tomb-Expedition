@@ -231,11 +231,13 @@ export function createTreasuryMaterials(
         float silk = (f1 * 0.56 + f2 * 0.44) * patchMask;
         float gauze = 0.11 * patchMask * (0.52 + 0.48 * sin(wP.x * 5.8 + wP.y * 6.4));
         float edgeFade = (1.0 - clamp((gR2 - 0.06) * 1.30, 0.0, 1.0)) * clamp(gR2 * 18.0, 0.0, 1.0);
+        // Feather both straight radial cut edges of the 0..0.88*PI CircleGeometry wedges so no hard polygonal borders show at eye height
+        float wedgeFade = smoothstep(0.0, 0.24, gP.y) * smoothstep(0.0, 0.24, gP.x * 0.3681 + gP.y * 0.9298);
         diffuseColor.rgb *= vGossTint;
-        diffuseColor.a *= clamp((silk + gauze) * edgeFade, 0.0, 1.0);`,
+        diffuseColor.a *= clamp((silk + gauze) * edgeFade * wedgeFade, 0.0, 1.0);`,
       );
   };
-  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v7';
+  cobweb.customProgramCacheKey = () => 'treasury-gossamer-web-v8';
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
