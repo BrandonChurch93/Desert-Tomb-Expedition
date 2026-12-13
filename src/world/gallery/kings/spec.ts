@@ -58,6 +58,9 @@ export const KING3_RUBBLE = {
     [-2.82, -82.25, 0.085],
     [-3.5, -81.85, 0.075],
     [-2.9, -82.62, 0.07],
+    // q3 Defect A: broken sandstone plinth wedges tucked directly under King 3's raised back heels & south arch
+    [-3.40, -82.32, 0.195],
+    [-3.14, -82.42, 0.135],
   ] as readonly (readonly [number, number, number])[],
   /** Share of a floor block's half-height that sits below the floor line (settled into the sand): least, most. */
   settle: [0.3, 0.85] as readonly [number, number],
