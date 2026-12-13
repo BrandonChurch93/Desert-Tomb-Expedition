@@ -3274,16 +3274,16 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 lightMapIrradiance = lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * ( 1.85 * underMask ) );
                 float centerShade = mix( 1.0, 0.24, underMask * ( 0.45 + 0.55 * beamMidFar ) );
                 lightMapIrradiance *= centerShade;
-                float sideNearTorch = smoothstep( 0.55, 1.90, abs( vRampStoneWPos.x ) );
-                float edgeMask = beamHigh * beamFar * sideNearTorch * clamp( underFace * 0.65 + lowerLip * 0.35, 0.0, 1.0 );
-                float dL1 = length( vec2( ( vRampStoneWPos.x + 1.85 ) * 0.58, ( vRampStoneWPos.z + 14.2 ) * 0.30 ) );
-                float dR1 = length( vec2( ( vRampStoneWPos.x - 1.85 ) * 0.58, ( vRampStoneWPos.z + 18.8 ) * 0.30 ) );
-                float dL2 = length( vec2( ( vRampStoneWPos.x + 1.85 ) * 0.58, ( vRampStoneWPos.z + 23.0 ) * 0.30 ) );
+                float sideNearTorch = smoothstep( 0.35, 1.85, abs( vRampStoneWPos.x ) );
+                float edgeMask = beamHigh * beamFar * sideNearTorch * clamp( underFace * 0.85 + lowerLip * 0.65, 0.0, 1.0 );
+                float dL1 = length( vec2( ( vRampStoneWPos.x + 1.85 ) * 0.54, ( vRampStoneWPos.z + 15.22 ) * 0.32 ) );
+                float dR1 = length( vec2( ( vRampStoneWPos.x - 1.85 ) * 0.54, ( vRampStoneWPos.z + 20.18 ) * 0.32 ) );
+                float dL2 = length( vec2( ( vRampStoneWPos.x + 1.85 ) * 0.54, ( vRampStoneWPos.z + 25.14 ) * 0.32 ) );
                 float bounce =
-                  exp( -dL1 * dL1 ) * min( 1.2, uRampA.y * 0.48 ) +
-                  exp( -dR1 * dR1 ) * min( 1.2, uRampA.z * 0.52 ) +
-                  exp( -dL2 * dL2 ) * min( 1.2, uRampB.x * 0.58 );
-                lightMapIrradiance += vec3( 0.24, 0.105, 0.030 ) * ( edgeMask * bounce * lightMapIntensity );
+                  exp( -dL1 * dL1 ) * min( 1.25, uRampA.y * 0.85 ) +
+                  exp( -dR1 * dR1 ) * min( 1.25, uRampA.z * 0.90 ) +
+                  exp( -dL2 * dL2 ) * min( 1.25, uRampB.x * 0.95 );
+                lightMapIrradiance += vec3( 1.35, 0.62, 0.17 ) * ( edgeMask * bounce * lightMapIntensity );
                 // Soft warm desert sky-bounce gradient along the lower bevel & soffit of the exit lintel and nearest ceiling beams (Re-Judge 190 Gap #3)
                 float exitProx = 1.0 - smoothstep( 0.0, 13.5, -vRampStoneWPos.z );
                 float exitLintelProx = 1.0 - smoothstep( 0.0, 8.2, -vRampStoneWPos.z );
@@ -3304,7 +3304,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.stone.v8';
+        mat.customProgramCacheKey = () => 'ramp.baked.stone.v9';
       }
       if (name === 'ramp_ceiling') {
         // Compress bright mid-corridor baked coffer glare so the overhead ceiling recedes smoothly into warm umber shadow (S03),
@@ -3341,28 +3341,28 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float cDepth = smoothstep( 9.5, 20.5, -vRampCeilXZ.y );
                 lightMapIrradiance = lightMapIrradiance / ( vec3( 1.0 ) + lightMapIrradiance * ( 1.35 * cDepth ) );
                 lightMapIrradiance *= mix( 1.0, 0.44, cDepth );
-                // Warm upward firelight bounce on the ceiling coffers above the 3 wall torches (modulated by live torch weights)
-                float cSide = smoothstep( 0.25, 1.95, abs( vRampCeilXZ.x ) );
-                float cL1 = length( vec2( ( vRampCeilXZ.x + 1.85 ) * 0.50, ( vRampCeilXZ.y + 14.2 ) * 0.28 ) );
-                float cR1 = length( vec2( ( vRampCeilXZ.x - 1.85 ) * 0.50, ( vRampCeilXZ.y + 18.8 ) * 0.28 ) );
-                float cL2 = length( vec2( ( vRampCeilXZ.x + 1.85 ) * 0.50, ( vRampCeilXZ.y + 23.0 ) * 0.28 ) );
+                // Warm upward firelight bounce on the ceiling coffers above the 3 wall torches (aligned to layout z = -15.22, -20.18, -25.14)
+                float cSide = smoothstep( 0.20, 1.90, abs( vRampCeilXZ.x ) );
+                float cL1 = length( vec2( ( vRampCeilXZ.x + 1.85 ) * 0.48, ( vRampCeilXZ.y + 15.22 ) * 0.30 ) );
+                float cR1 = length( vec2( ( vRampCeilXZ.x - 1.85 ) * 0.48, ( vRampCeilXZ.y + 20.18 ) * 0.30 ) );
+                float cL2 = length( vec2( ( vRampCeilXZ.x + 1.85 ) * 0.48, ( vRampCeilXZ.y + 25.14 ) * 0.30 ) );
                 float cTorchBounce =
-                  exp( -cL1 * cL1 ) * min( 1.25, uRampA.y * 0.56 ) +
-                  exp( -cR1 * cR1 ) * min( 1.25, uRampA.z * 0.58 ) +
-                  exp( -cL2 * cL2 ) * min( 1.25, uRampB.x * 0.62 );
+                  exp( -cL1 * cL1 ) * min( 1.25, uRampA.y * 0.78 ) +
+                  exp( -cR1 * cR1 ) * min( 1.25, uRampA.z * 0.82 ) +
+                  exp( -cL2 * cL2 ) * min( 1.25, uRampB.x * 0.88 );
                 // Warm ochre floor-sunlight bounce on the ceiling coffers above the sunlit trigger-stone patch (S03)
                 float cSun = exp( -pow( ( vRampCeilXZ.y + 8.6 ) * 0.19, 2.0 ) ) * ( 0.55 + 0.45 * smoothstep( -1.6, 1.8, vRampCeilXZ.x ) );
                 // Soft warm desert-sand & sky bounce across the entrance ceiling coffers right inside the outer tomb exit (z = 0..-6.0)
                 float cExitProx = 1.0 - smoothstep( 0.0, 6.2, -vRampCeilXZ.y );
                 float cExitCenter = 0.62 + 0.38 * ( 1.0 - smoothstep( 0.85, 2.25, abs( vRampCeilXZ.x ) ) );
                 float cExitBounce = cExitProx * cExitProx * cExitCenter * min( 1.25, uRampA.x );
-                lightMapIrradiance += ( vec3( 0.36, 0.165, 0.048 ) * ( ( 0.35 + 0.65 * cSide ) * cTorchBounce )
+                lightMapIrradiance += ( vec3( 1.45, 0.68, 0.19 ) * ( ( 0.30 + 0.70 * cSide ) * cTorchBounce )
                                       + vec3( 0.32, 0.19, 0.085 ) * ( cSun * uRampA.x * 0.56 )
                                       + vec3( 0.72, 0.50, 0.25 ) * cExitBounce ) * lightMapIntensity;
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v6';
+        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v7';
       }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
