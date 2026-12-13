@@ -919,9 +919,9 @@ export function buildBridgeGeometry(
   };
   {
     const parts: GeometryPart[] = [];
-    const linkCount = 24;
-    const chainHeight = BRIDGE_SOLIDS.pullChain.size[1]; // 3.0 m
-    const step = chainHeight / linkCount;
+    const chainHeight = BRIDGE_SOLIDS.pullChain.size[1]; // 3.0 m reference span (pulley at -0.50, floor at -3.50)
+    const step = chainHeight / 24; // 0.125 m link pitch, matching static upper feed links
+    const linkCount = 13; // hangs to chest height retracted (-2.23 m) and waist height pulled (-2.73 m), well clear of y = -3.50 floor
     const pullStretchY = 1.48;
     for (let i = 0; i < linkCount; i++) {
       const ly = chainHeight * 0.5 - (i + 0.5) * step;
@@ -931,10 +931,11 @@ export function buildBridgeGeometry(
         matrix: makeTransform(0, ly, 0, 0, yaw, 0, 1.0, pullStretchY, 1.0),
       });
     }
-    // Heavy forged pull ring at the bottom of the chain
+    // Heavy forged pull ring interlocked with the bottom chain link (always well above the y = -3.50 stone floor)
+    const ringY = chainHeight * 0.5 - linkCount * step - 0.105;
     parts.push({
       geometry: new THREE.TorusGeometry(0.11, 0.024, 6, 12),
-      matrix: makeTransform(0, -chainHeight * 0.5 - 0.08, 0),
+      matrix: makeTransform(0, ringY, 0),
     });
 
     const geo = mergeGeometryParts(parts);
