@@ -877,15 +877,15 @@ float pillarsWallSootPlume(vec3 wp) {
   // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
-    color: 0xfff8e8,
-    opacity: 0.71,
-    rimPower: 2.28,
+    color: 0xfff6e0,
+    opacity: 0.74,
+    rimPower: 2.38,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
     lowLevel: 0.68,
     lengthFalloff: 0.14,
     endFeather: 0.035,
-    streakStrength: 0.86,
+    streakStrength: 0.92,
   });
 
   const mirrorBeam = createShaftMaterial({
