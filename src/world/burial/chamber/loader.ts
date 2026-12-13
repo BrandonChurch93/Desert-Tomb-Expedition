@@ -852,8 +852,16 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _jRowCoord = ( vBurialWorldPos.y + 3.50 ) * 1.45;
                 float _course = fract( _jRowCoord );
                 float _jBlkHash = fract( floor( _jRowCoord ) * 0.75487766 + step( 0.0, vBurialWorldPos.x ) * 0.317 );
-                float _jBlkTone = mix( 0.76 + 0.42 * _jBlkHash, 0.90 + 0.20 * fract( floor( ( vBurialWorldPos.x + 1.80 ) * 1.15 ) * 0.618 ), _isLintel );
-                float _jMortar = 1.0 - 0.54 * clamp( 1.0 - min( _course, 1.0 - _course ) * 22.0, 0.0, 1.0 );
+                float _jHueHash = fract( floor( _jRowCoord ) * 0.38196601 + step( 0.0, vBurialWorldPos.x ) * 0.61803399 );
+                float _jBlkTone = mix( 0.70 + 0.54 * _jBlkHash, 0.90 + 0.20 * fract( floor( ( vBurialWorldPos.x + 1.80 ) * 1.15 ) * 0.618 ), _isLintel );
+                // Per-course Egyptian limestone/sandstone mineral hue stratification (cool weathered grey-buff vs warm iron-oxide ochre) & sedimentary bedding veins breaking up uniform ochre jambs (burial-walker-rough, Re-Judge 210 Gap #1 / T171)
+                vec3 _jMineralTint = mix(
+                  mix( vec3( 0.72, 0.82, 0.98 ), vec3( 1.18, 0.96, 0.76 ), _jHueHash ) * ( 0.90 + 0.20 * _jw2.y ),
+                  vec3( 1.0 ),
+                  _isLintel
+                );
+                float _jMortar = 1.0 - 0.58 * clamp( 1.0 - min( _course, 1.0 - _course ) * 22.0, 0.0, 1.0 );
+                float _jCourseLip = ( 1.0 - _isLintel ) * clamp( 1.0 - abs( _course - 0.07 ) * 26.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _jg );
                 // On the monolithic lintel, carve a crisp recessed cavetto-torus frieze groove, warm sunlit torus roll highlight & keystone joints
                 float _lTorus = 1.0 - 0.58 * clamp( 1.0 - abs( vBurialWorldPos.y + 0.75 ) * 30.0, 0.0, 1.0 );
                 float _lTorusHi = clamp( 1.0 - abs( vBurialWorldPos.y + 0.80 ) * 26.0, 0.0, 1.0 ) * clamp( ( 1.44 - abs( vBurialWorldPos.x ) ) * 8.0, 0.0, 1.0 );
@@ -863,8 +871,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _outerDark = 1.0 - 0.32 * clamp( ( vBurialWorldPos.z + 105.28 ) * 3.6, 0.0, 1.0 );
                 float _wallSeam = 1.0 - 0.36 * clamp( ( abs( vBurialWorldPos.x ) - 1.42 ) * 6.0, 0.0, 1.0 );
                 float _innerArris = ( 1.0 - _isLintel ) * clamp( 1.0 - abs( abs( vBurialWorldPos.x ) - 1.13 ) * 22.0, 0.0, 1.0 ) * clamp( ( -105.28 - vBurialWorldPos.z ) * 8.0, 0.0, 1.0 );
-                diffuseColor.rgb = _jStone * ( 0.76 + 0.36 * _jg ) * _jBlkTone * _mortar * _outerDark * _wallSeam
-                  + vec3( 0.075, 0.052, 0.026 ) * ( _innerArris * 0.85 + _isLintel * _lTorusHi * 0.90 ) * ( 0.65 + 0.35 * _jg );
+                diffuseColor.rgb = _jStone * _jMineralTint * ( 0.74 + 0.38 * _jg ) * _jBlkTone * _mortar * _outerDark * _wallSeam
+                  + vec3( 0.075, 0.052, 0.026 ) * ( _innerArris * 0.85 + _isLintel * _lTorusHi * 0.90 ) * ( 0.65 + 0.35 * _jg )
+                  + vec3( 0.048, 0.044, 0.036 ) * _jCourseLip * _outerDark;
               }`,
             )
             .replace(
@@ -1020,16 +1029,20 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               reflectedLight.indirectSpecular += vec3( 0.125, 0.068, 0.021 ) * ( 0.72 * _jInnerEdge + 0.52 * _jOuterBevel + 0.62 * _jCourseBevel ) * ( 0.72 + 0.28 * ( 1.0 - _jGrain * 3.0 ) ) * _jMask;
               // Soft warm floor-spill taper climbing the lower inner doorway jamb reveals right at the south threshold sill (burial-back-rough, Re-Judge 205 Gap #3 / T163)
               if ( abs( vBurialWorldPos.x ) < 1.34 ) {
-                // Subtle whisper of irregular vertical chisel-tool specular break where trough firelight grazes the dark foreground doorway jamb reveal faces (burial-walker-rough, Re-Judge 205 Gap #1 / T164)
+                // Per-course Egyptian limestone/sandstone mineral-tone grazing sheen, horizontal ashlar bevel catchlights & vertical chisel-tool specular break on foreground doorway jamb reveals (burial-walker-rough, Re-Judge 205/210 Gap #1 / T164/T171)
                 float _jCPhase = floor( _jCourseCell ) * 0.37;
+                float _jBlkH = fract( floor( _jCourseCell ) * 0.61803399 + step( 0.0, vBurialWorldPos.x ) * 0.317 );
                 float _jVCh1 = abs( fract( vBurialWorldPos.z * 31.0 + _jCPhase + _jWp.y * 0.65 ) * 2.0 - 1.0 );
                 float _jVCh2 = abs( fract( vBurialWorldPos.z * 67.0 - vBurialWorldPos.y * 3.4 + _jWp.x * 0.85 ) * 2.0 - 1.0 );
-                float _jChiselBreak = clamp( ( _jVCh1 * 0.55 + _jVCh2 * 0.45 - 0.46 ) * 2.6, 0.0, 1.0 ) * ( 0.38 + 0.62 * _jWp.x );
+                float _jChiselBreak = clamp( ( _jVCh1 * 0.55 + _jVCh2 * 0.45 - 0.38 ) * 2.4, 0.0, 1.0 ) * ( 0.42 + 0.58 * _jWp.x );
                 float _jGrazeZ = clamp( ( -104.65 - vBurialWorldPos.z ) * 1.45, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.z + 105.55 ) * 3.5, 0.0, 1.0 );
                 float _jGrazeY = clamp( ( vBurialWorldPos.y + 3.40 ) * 1.15, 0.0, 1.0 ) * clamp( ( -0.95 - vBurialWorldPos.y ) * 0.72, 0.0, 1.0 );
-                float _jGrazeMask = _jGrazeZ * _jGrazeY * ( 1.0 - 0.78 * _jCourseJoint ) * _jLit;
-                reflectedLight.indirectSpecular += vec3( 0.044, 0.022, 0.0068 ) * _jChiselBreak * _jChiselBreak * _jGrazeMask;
-                reflectedLight.indirectDiffuse += vec3( 0.009, 0.0042, 0.0011 ) * _jChiselBreak * _jGrazeMask;
+                float _jGrazeMask = _jGrazeZ * _jGrazeY * ( 1.0 - 0.85 * _jCourseJoint ) * _jLit;
+                vec3 _jCourseSpecTint = mix( vec3( 0.072, 0.064, 0.052 ), vec3( 0.135, 0.062, 0.016 ), _jBlkH );
+                float _jCourseTop = clamp( 1.0 - abs( _jCourseF - 0.06 ) * 22.0, 0.0, 1.0 );
+                float _jBlockVar = ( 0.32 + 0.68 * _jWp.x ) * ( 0.55 + 0.45 * _jChiselBreak );
+                reflectedLight.indirectSpecular += ( _jCourseSpecTint * ( 0.58 * _jBlockVar + 0.75 * _jCourseTop ) + vec3( 0.058, 0.032, 0.011 ) * _jChiselBreak * _jChiselBreak ) * _jGrazeMask;
+                reflectedLight.indirectDiffuse += vec3( 0.018, 0.009, 0.0028 ) * _jChiselBreak * _jGrazeMask;
                 if ( vBurialWorldPos.y < -1.55 ) {
                   float _jSillZ = clamp( ( -104.55 - vBurialWorldPos.z ) * 1.15, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.z + 105.58 ) * 3.2, 0.0, 1.0 );
                   float _jSillY = clamp( ( -1.55 - vBurialWorldPos.y ) * 0.62, 0.0, 1.0 );
