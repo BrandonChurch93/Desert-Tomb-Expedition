@@ -719,10 +719,10 @@ export function buildDesertSandGeometry(
 
   // Desert sandstone / limestone / desert-varnish palette (linear RGB)
   const chipPalette: ReadonlyArray<readonly [number, number, number]> = [
-    [0.30, 0.14, 0.07], // warm terracotta sandstone
-    [0.42, 0.24, 0.12], // sun-baked ochre sandstone
-    [0.52, 0.36, 0.20], // bleached buff desert limestone
-    [0.16, 0.09, 0.05], // dark iron-stained desert chert
+    [0.24, 0.17, 0.13], // weathered desert taupe-sandstone
+    [0.36, 0.27, 0.20], // sun-baked dusty buff sandstone
+    [0.48, 0.39, 0.30], // bleached pale desert limestone
+    [0.13, 0.10, 0.08], // dark manganese desert-varnish chert
   ];
 
   for (let i = 0; i < chipCount; i++) {
