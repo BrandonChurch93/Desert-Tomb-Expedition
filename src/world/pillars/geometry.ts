@@ -556,18 +556,24 @@ export function buildPillarsGeometry(
   disposables.push(farSurroundGeom);
   meshes.push(tagMesh(new THREE.Mesh(farSurroundGeom, materials.farDoorSurround), 'pillars_far_door_surround', 'architecture'));
 
-  // Treasury doorway carved surround on right wall (x = 5.0, z = -39.75)
+  // Treasury doorway monumental Egyptian pylon surround on right wall (x = 5.0, z = -39.75)
+  // Fully masks Treasury's curved arch voussoirs and outer pilaster edges from the Hall side
+  // while keeping inner opening flush with world/layout.json (z in [-40.35, -39.15], y in [-3.50, -1.50])
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22, 1, 6, 1),
-    matrix: makeTransform(4.92, -2.375, -40.46),
+    geometry: new THREE.BoxGeometry(0.24, 2.28, 0.34),
+    matrix: makeTransform(4.90, -2.36, -40.52),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.18, 2.25, 0.22, 1, 6, 1),
-    matrix: makeTransform(4.92, -2.375, -39.04),
+    geometry: new THREE.BoxGeometry(0.24, 2.28, 0.34),
+    matrix: makeTransform(4.90, -2.36, -38.98),
   });
   stoneParts.push({
-    geometry: new THREE.BoxGeometry(0.24, 0.34, 1.72, 1, 2, 6),
-    matrix: makeTransform(4.9, -1.33, -39.75),
+    geometry: new THREE.BoxGeometry(0.26, 0.56, 1.94),
+    matrix: makeTransform(4.88, -1.22, -39.75),
+  });
+  stoneParts.push({
+    geometry: new THREE.BoxGeometry(0.32, 0.26, 2.08),
+    matrix: makeTransform(4.84, -0.82, -39.75),
   });
 
   // Carved sandstone entry threshold sill at z = -28.0 bridging the hall flagstones and the rising entry ramp
@@ -963,7 +969,7 @@ export function buildPillarsGeometry(
           g = (baseG + 2.02 * upperLit) * grain;
           b = (baseB + 1.50 * upperLit) * grain;
         }
-      } else if (wx > 4.65 && wz > -40.8 && wz < -38.7 && wy >= -3.45 && wy < -0.9) {
+      } else if (wx > 4.60 && wz > -40.90 && wz < -38.60 && wy >= -3.45 && wy < -0.65) {
         // Treasury side doorway carved surround (x ~ 4.92, z ~ -39.75): deep soot-weathered limestone
         // seated into the darkened oil-fire wall with crisp under-lintel shadow, jamb-recess AO, and warm lower firelight graze
         const grain = 0.86 + 0.22 * hash2(Math.floor((wy + 4.0) * 3.2), Math.floor((wz + 42.0) * 3.2));
