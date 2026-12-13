@@ -253,7 +253,7 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r14`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r15`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -270,7 +270,7 @@ vSandLocalPos = position;
 // and float it slightly above y=0 so the feathered alpha apron blends over bright stone
 // while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
 float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
-transformed.x -= sign(position.x) * 0.60 * sandLipT;
+transformed.x -= sign(position.x) * 0.54 * sandLipT;
 transformed.y = max(transformed.y, 0.005 * sandLipT);`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -294,7 +294,7 @@ float sandValNoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 float sandEdgeFbm(vec2 p) {
-  return 0.65 * sandValNoise(p) + 0.35 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
+  return sandValNoise(p * 1.15);
 }`,
       )
       .replace(
@@ -318,8 +318,8 @@ float sandEdgeFbm(vec2 p) {
     diffuseColor.a *= edgeAlpha;
   }
   // Sand banked against the plinths' bases (1.6 m x 1.2 m, every 3.5 m, inner faces 2.65 m from the middle line; the
-  // broken one on the left is left alone): only near the plinth zone (|x| > 2.22 m) can bankD < 0.42.
-  if (abs(vSandLocalPos.x) > 2.22) {
+  // broken one on the left is left alone): only near the plinth zone (|x| > 2.22 m, z < 13.05 m) can bankD < 0.42.
+  if (abs(vSandLocalPos.x) > 2.22 && vSandLocalPos.z < 13.05) {
     float plinthZ = vSandLocalPos.z - 1.45;
     float plinthK = clamp(floor(plinthZ / 3.5 + 0.5), -4.0, 3.0);
     vec2 plinthD = max(abs(vec2(abs(vSandLocalPos.x) - 3.45, plinthZ - 3.5 * plinthK)) - vec2(0.8, 0.6), 0.0);
