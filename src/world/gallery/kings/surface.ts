@@ -213,16 +213,17 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // and crushed its face, feathers, collar, and lotus scepters into deep dark bronze; calibrate its unlit-bay indirect reflection
   // (zero emissive, zero new lights) so it reads as dark burnished antique gold in shadow.
   // quality3 trial 93: shift copper-orange skin/feathers to sculpted antique yellow-gold and lift lapis-turquoise collar & skirt frieze clarity
+  // quality3 trial 106: deepen left_8's flat bright amber skirt/torso into sculpted satin antique gold harmonizing with Bay 4 left_4 (T101) and lift dark charcoal collar/skirt triangles to aged lapis-turquoise
   left_8: {
-    exposure: 0.72,
-    enamelSaturation: 1.44,
-    enamelGain: 0.94,
+    exposure: 0.66,
+    enamelSaturation: 1.56,
+    enamelGain: 1.14,
     enamelRoughnessCap: 0.40,
-    contrast: 1.18,
-    blueLift: 0.95,
-    blueTint: [0.45, 0.95, 2.25],
-    saturation: 1.18,
-    metalTint: [1.01, 0.99, 0.90],
+    contrast: 1.28,
+    blueLift: 1.18,
+    blueTint: [0.42, 0.96, 2.55],
+    saturation: 1.10,
+    metalTint: [1.00, 0.99, 0.91],
   },
 };
 
