@@ -409,26 +409,29 @@ interface SavedBasicMaterialColor {
 }
 
 interface SavedUnlitSandMaterial {
-  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial;
+  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial | THREE.MeshStandardMaterial;
   nightBlendUniform: { value: number };
 }
 
 /**
  * Installs a reversible night-only shader hook on unlit MeshBasicMaterial exterior
- * canyon rock walls or canyon floor sand so warm daytime vertex-lit textures convert
- * cleanly to moonlit blue-grey rock/sand at night without crushing shadowed rock
- * crevices to pure black (0 extra draw calls; byte-identical at blend = 0).
+ * canyon rock walls or canyon floor sand (or Camp's custom-shader cliff sandstone)
+ * so warm daytime vertex-lit / sunset-atmosphere textures convert cleanly to moonlit
+ * blue-grey rock/sand at night without crushing shadowed rock crevices to pure black
+ * (0 extra draw calls; byte-identical at blend = 0).
  */
 function ensureUnlitNightMoonlight(
-  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial,
-  mode: 'rock' | 'sand' | 'farSand',
+  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial | THREE.MeshStandardMaterial,
+  mode: 'rock' | 'sand' | 'farSand' | 'campCliff',
 ): { value: number } {
   const key =
     mode === 'rock'
       ? 'escapeUnlitRockNightBlend'
       : mode === 'farSand'
         ? 'escapeFarSandNightBlend'
-        : 'escapeUnlitSandNightBlend';
+        : mode === 'campCliff'
+          ? 'escapeCampCliffNightBlend'
+          : 'escapeUnlitSandNightBlend';
   const existing = mat.userData[key] as { value: number } | undefined;
   if (existing) return existing;
 
@@ -440,6 +443,25 @@ function ensureUnlitNightMoonlight(
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeUnlitNightBlend = nightBlendUniform;
+    if (mode === 'campCliff') {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform float uEscapeUnlitNightBlend;`,
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `if (uEscapeUnlitNightBlend > 0.001) {
+  float cliffLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonCliffLuma = max(cliffLuma * 0.42 + 0.036, 0.034);
+  vec3 moonCliff = moonCliffLuma * vec3(0.62, 0.72, 0.98);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonCliff, uEscapeUnlitNightBlend);
+}
+#include <dithering_fragment>`,
+        );
+      return;
+    }
     if (mode === 'farSand') {
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -1030,6 +1052,30 @@ export class EscapeNightAtmosphereController {
         if (rockObj) {
           rockObj.traverse(registerUnlitRockMesh);
         }
+      }
+
+      // Cool Dig Camp's custom-shader cliff sandstone (bent-cliff cheek faces at the canyon
+      // mouth) during night escape without editing Camp's geometry or daytime material.
+      const seenCampCliffMats = new Set<THREE.MeshStandardMaterial>();
+      const campCliffsObj = scene.getObjectByName('camp_red_rock_cliffs');
+      if (campCliffsObj) {
+        campCliffsObj.traverse((node) => {
+          if (!(node instanceof THREE.Mesh)) return;
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (
+              m instanceof THREE.MeshStandardMaterial &&
+              m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile &&
+              !seenCampCliffMats.has(m)
+            ) {
+              seenCampCliffMats.add(m);
+              savedUnlitSandMats.push({
+                mat: m,
+                nightBlendUniform: ensureUnlitNightMoonlight(m, 'campCliff'),
+              });
+            }
+          }
+        });
       }
 
       // Fade out sunlit daytime desert haze wisps & motes during night escape so
