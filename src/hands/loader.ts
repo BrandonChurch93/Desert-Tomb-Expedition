@@ -957,8 +957,8 @@ function applyWristCuffOcclusion(
             g *= 1.0 - totalAO * 0.80;
             b *= 1.0 - totalAO * 0.88;
 
-            // Q3 Trial 100: subtle warm capillary fingertip blush on the pressurized outer curled distal pads
-            // & natural keratin lift on the right hand's dorsal fingernail plates (matching left hand, DS P1)
+            // Q3 Trial 100 + 126: subtle warm capillary fingertip blush on the pressurized outer curled distal pads,
+            // natural keratin lift on the right hand's dorsal finger & thumb nail plates, and crisp DIP/cuticle-fold rim shading
             const tipBlush =
               smooth01((wF3 + wT3 * 0.85 - 0.35) / 0.42) *
               smooth01((0.35 - Math.abs(ny - 0.10)) / 0.35) *
@@ -968,12 +968,28 @@ function applyWristCuffOcclusion(
               g *= 1.0 + 0.03 * tipBlush;
               b *= 1.0 - 0.06 * tipBlush;
             }
-            const nailPlateR =
-              smooth01((wF3 - 0.44) / 0.36) * smooth01((ny - 0.36) / 0.34) * (1.0 - totalAO * 0.82);
+            const dipCuticleR =
+              Math.min(1, 3.6 * wF2 * wF3 + 3.2 * wT2 * wT3) *
+              smooth01((ny * 0.75 - nx * 0.45 - 0.12) / 0.55) *
+              (1.0 - totalAO * 0.75);
+            if (dipCuticleR > 0.005) {
+              r *= 1.0 - 0.22 * dipCuticleR;
+              g *= 1.0 - 0.28 * dipCuticleR;
+              b *= 1.0 - 0.32 * dipCuticleR;
+            }
+            const thumbNailR =
+              smooth01((wT3 - 0.46) / 0.34) *
+              smooth01((ny * 0.55 - nx * 0.70 - 0.20) / 0.42) *
+              (1.0 - totalAO * 0.82);
+            const nailPlateR = Math.min(
+              1,
+              smooth01((wF3 - 0.42) / 0.34) * smooth01((ny - 0.32) / 0.34) * (1.0 - totalAO * 0.82) +
+                thumbNailR * 0.92,
+            );
             if (nailPlateR > 0.005) {
-              r *= 1.0 + 0.18 * nailPlateR;
-              g *= 1.0 + 0.22 * nailPlateR;
-              b *= 1.0 + 0.24 * nailPlateR;
+              r *= 1.0 + 0.24 * nailPlateR;
+              g *= 1.0 + 0.28 * nailPlateR;
+              b *= 1.0 + 0.29 * nailPlateR;
             }
           }
 
