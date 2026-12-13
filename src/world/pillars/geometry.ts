@@ -1253,20 +1253,28 @@ export function buildPillarsGeometry(
         const isBraceOrRing = lz < -0.029 && !isBoss;
         if (isBoss) {
           const domeLift = sstep(-0.036, -0.072, lz);
-          r = 1.42 + 0.48 * domeLift;
-          g = 1.12 + 0.36 * domeLift;
-          b = 0.58 + 0.16 * domeLift;
+          r = 1.58 + 0.56 * domeLift;
+          g = 1.20 + 0.40 * domeLift;
+          b = 0.54 + 0.16 * domeLift;
         } else if (isBraceOrRing) {
-          r = 1.24;
-          g = 1.04;
-          b = 0.72;
+          r = 1.34;
+          g = 1.06;
+          b = 0.64;
         } else {
           // Recessed backing plate seated behind the molding ring & cross-braces
-          const edgeAo = 0.38 + 0.18 * (1.0 - sstep(0.12, 0.28, radial));
-          r = edgeAo * 0.84;
-          g = edgeAo * 0.94;
-          b = edgeAo * 0.86;
+          const edgeAo = 0.30 + 0.16 * (1.0 - sstep(0.12, 0.28, radial));
+          r = edgeAo * 0.92;
+          g = edgeAo * 0.84;
+          b = edgeAo * 0.70;
         }
+      } else if (ly > 0.10) {
+        // Outer bezel rim & swivel neck: subtly burnished antique-bronze rim crest, darker collar seat
+        const rimCrest = sstep(0.25, 0.33, radial);
+        const collarAo = sstep(0.10, 0.22, ly);
+        const shade = 0.72 + 0.28 * collarAo;
+        r = shade * (1.04 + 0.22 * rimCrest);
+        g = shade * (0.94 + 0.14 * rimCrest);
+        b = shade * (0.78 + 0.04 * rimCrest);
       }
       bCol[i * 3] = r;
       bCol[i * 3 + 1] = g;
