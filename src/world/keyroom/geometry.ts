@@ -1207,33 +1207,35 @@ export function buildKeyroomGeometry(
     { solidName: 'Gear recess counterweight suspension chain', kind: 'prop', moves: true },
   );
 
-  // Four corner iron suspension chains anchored directly to the top of the spiked ceiling slab
-  // (local to spikedCeiling so they tuck into the overhead trap shaft at rest and descend solidly
-  // with the slab instead of dangling loose in mid-air).
+  // Four corner iron suspension chains anchored directly to the top corners of the visible
+  // sculpted spiked ceiling monolith's stepped upper tier (monolithW - 0.16 = 2.02,
+  // monolithD - 0.16 = 1.28, centered at monolithZ = -1.14, top y = monolithH + 0.43 = 1.07)
+  // so every anchor lug and chain stays solidly bolted to its slab corner through the entire drop.
   const slabChainParts: GeometryPart[] = [];
+  const chainAnchorY = monolithH + 0.43;
   const slabCornerAnchors: Array<[number, number]> = [
-    [-1.02, -0.78],
-    [1.02, -0.78],
-    [-1.02, 0.78],
-    [1.02, 0.78],
+    [-0.86, monolithZ - 0.50],
+    [0.86, monolithZ - 0.50],
+    [-0.86, monolithZ + 0.50],
+    [0.86, monolithZ + 0.50],
   ];
   for (const [lx, lz] of slabCornerAnchors) {
     // Forged anchor plate & shackle ring bolted into the top corners of the stone slab
     slabChainParts.push({
       geometry: new THREE.BoxGeometry(0.14, 0.06, 0.14),
-      matrix: makeTransform(lx, 0.45, lz),
+      matrix: makeTransform(lx, chainAnchorY, lz),
     });
     slabChainParts.push({
       geometry: new THREE.TorusGeometry(0.048, 0.013, 5, 8),
-      matrix: makeTransform(lx, 0.50, lz),
+      matrix: makeTransform(lx, chainAnchorY + 0.05, lz),
     });
     // Vertical chain links rising from slab anchor into the recessed overhead ceiling pulley shaft
     appendChainParts(
       slabChainParts,
       lx,
       lz,
-      1.66,
-      0.52,
+      chainAnchorY + 1.25,
+      chainAnchorY + 0.07,
       0.075,
       0.032,
       0.009,
