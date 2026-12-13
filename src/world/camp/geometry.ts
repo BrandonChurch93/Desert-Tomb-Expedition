@@ -1681,13 +1681,14 @@ export function buildExpeditionTentGeometry(
       matrix: toWorld(makeTransform(0, 0.02, zSign * (halfD - 0.02))),
     });
   }
+  const cornerPoleH = wallH - 0.02;
   for (const xSign of [-1, 1]) {
     for (const zSign of [-1, 1]) {
-      const cpGeo = new THREE.CylinderGeometry(0.022, 0.026, wallH + 0.05, poleSegs, 4);
+      const cpGeo = new THREE.CylinderGeometry(0.022, 0.026, cornerPoleH, poleSegs, 4);
       const cp = cpGeo.attributes.position as THREE.BufferAttribute;
       const cCols = new Float32Array(cp.count * 3);
       for (let i = 0; i < cp.count; i++) {
-        const yNorm = (cp.getY(i) + (wallH + 0.05) * 0.5) / (wallH + 0.05);
+        const yNorm = (cp.getY(i) + cornerPoleH * 0.5) / cornerPoleH;
         const groundAo = 0.26 + 0.74 * smoothstep(0.0, 0.22, yNorm);
         const eaveAo = 1.0 - smoothstep(0.80, 1.0, yNorm) * 0.36;
         const sunSide = 0.86 + 0.32 * Math.max(0, Math.min(1, (cp.getX(i) / 0.026) * 0.5 + 0.5));
@@ -1703,7 +1704,7 @@ export function buildExpeditionTentGeometry(
       cpGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
       woodParts.push({
         geometry: cpGeo,
-        matrix: toWorld(makeTransform(xSign * (halfW - 0.02), -halfH + wallH * 0.5, zSign * (halfD - 0.02))),
+        matrix: toWorld(makeTransform(xSign * (halfW - 0.032), -halfH + cornerPoleH * 0.5 - 0.02, zSign * (halfD - 0.032))),
       });
     }
   }
