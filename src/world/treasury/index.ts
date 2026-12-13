@@ -585,11 +585,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 }
                 outgoingLight = mix(outgoingLight, _metalTint, vesselMask * 0.86);
               }
-              // Deep burnished antique gold on left-foreground bowls & ewers (removes pinkish/pale patches & deepens chiaroscuro)
+              // Deep burnished antique gold on left-foreground bowls & ewers + warm sand-bounce underside specular sheen (Re-Judge 209 Gap 3)
               if (onOuterWall < 0.5 && vTExtra.z < 8.35 && vTExtra.w < -40.55 && (metalnessFactor > 0.08 || roughnessFactor < 0.55) && luma > 0.012) {
                 float _gS = clamp(luma * 3.6, 0.0, 1.0);
                 float _gHi = clamp((luma - 0.17) * 5.4, 0.0, 1.0);
-                vec3 _burnGold = vec3(luma * 1.12, luma * 0.57, luma * 0.13) * (0.34 + 0.82 * _gS * _gS) + vec3(0.22, 0.135, 0.032) * _gHi * _gHi;
+                float _under = clamp(-vTMasks.w, 0.0, 1.0);
+                float _grazing = clamp((luma - 0.018) * 6.5, 0.0, 1.0) * (1.0 - smoothstep(0.12, 0.26, luma));
+                float _gHammer = 0.62 + 0.76 * pow(abs(fract(vTExtra.z * 21.0 + vTExtra.w * 25.0) * 2.0 - 1.0), 1.6);
+                vec3 _sandBounce = vec3(0.085, 0.048, 0.011) * (0.35 * _grazing + 0.95 * _under * (0.45 + 0.55 * _grazing)) * _gHammer;
+                vec3 _burnGold = vec3(luma * 1.12, luma * 0.57, luma * 0.13) * (0.34 + 0.82 * _gS * _gS) + vec3(0.22, 0.135, 0.032) * _gHi * _gHi + _sandBounce;
                 outgoingLight = mix(outgoingLight, _burnGold, 0.92);
               }
             }
@@ -661,7 +665,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v76-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v77-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);
