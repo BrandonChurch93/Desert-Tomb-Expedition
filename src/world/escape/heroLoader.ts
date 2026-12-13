@@ -403,24 +403,32 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v2';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v3';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vTcLocalPos;`,
+varying vec3 vTcLocalPos;
+varying float vTcLowerBounce;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vTcLocalPos = transformed;`,
+vTcLocalPos = transformed;
+{
+  vec3 tcWn = normalize(mat3(modelMatrix) * objectNormal);
+  float tcLowerShaft = 1.0 - smoothstep(0.15, 2.15, transformed.y);
+  float tcDustFace = clamp(0.48 - tcWn.y * 0.52, 0.0, 1.0);
+  vTcLowerBounce = tcLowerShaft * (0.42 + 0.58 * tcDustFace);
+}`,
       );
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vTcLocalPos;`,
+varying vec3 vTcLocalPos;
+varying float vTcLowerBounce;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -452,7 +460,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);`,
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 float tcFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.8);
-totalEmissiveRadiance += vec3(0.11, 0.056, 0.014) * (vec3(0.35) + diffuseColor.rgb * 0.65) * tcFresnel;`,
+totalEmissiveRadiance += vec3(0.11, 0.056, 0.014) * (vec3(0.35) + diffuseColor.rgb * 0.65) * tcFresnel
+  + vec3(0.145, 0.084, 0.030) * (vec3(0.28) + diffuseColor.rgb * 0.72) * vTcLowerBounce;`,
       );
   };
   m.needsUpdate = true;
