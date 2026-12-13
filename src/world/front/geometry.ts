@@ -474,9 +474,9 @@ function buildGroundAndDrifts(
     FRONT_SOLIDS.canyonBentGround.size[0],
     FRONT_SOLIDS.canyonBentGround.size[1],
     FRONT_SOLIDS.canyonBentGround.size[2],
-    6,
+    10,
     1,
-    Math.max(8, Math.floor(segs / 2)),
+    Math.max(10, Math.floor(segs / 2)),
   );
   const bfPos = bentFloor.attributes.position as THREE.BufferAttribute;
   const bfUv = bentFloor.attributes.uv as THREE.BufferAttribute;
@@ -485,13 +485,22 @@ function buildGroundAndDrifts(
     const x = bfPos.getX(i);
     const z = bfPos.getZ(i);
     bfUv.setXY(i, x / 2.6, z / 2.6);
-    // Gradually warms & brightens toward the sunlit canyon mouth (+z_local)
-    const mouthT = Math.max(0, Math.min(1, (z + 4.25) / 8.5));
-    const wallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(x) - 0.65) * 0.22);
-    const s = (0.68 + mouthT * 0.26) * wallAo;
-    bfCols[i * 3] = s * 1.04;
-    bfCols[i * 3 + 1] = s * 0.96;
-    bfCols[i * 3 + 2] = s * 0.88;
+    // Shaded bend (-z_local) warming smoothly into golden sunlit desert sand at the canyon mouth (+z_local)
+    const mouthU = Math.max(0, Math.min(1, (z + 4.8) / 9.6));
+    const mouthS = mouthU * mouthU * (3 - 2 * mouthU);
+    // Deep grounding contact AO hugging both flanking bent canyon cliff bases (|x| ~ 1.10 m)
+    const wallU = Math.max(0, Math.min(1, (Math.abs(x) - 0.28) / 0.88));
+    const wallS = wallU * wallU * (3 - 2 * wallU);
+    const wallAo = 1.0 - wallS * (0.58 - mouthS * 0.14);
+    // Subtle wind-scoured sand drift variation along the corridor floor
+    const drift = Math.sin(z * 0.85 + x * 1.1) * 0.032 + Math.cos(z * 1.9 - x * 0.7) * 0.018;
+    const s = Math.max(0.18, (0.48 + mouthS * 0.36 + drift) * wallAo);
+    const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04;
+    const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06;
+    const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07;
+    bfCols[i * 3] = Math.min(1.0, s * rTint);
+    bfCols[i * 3 + 1] = Math.min(0.95, s * gTint);
+    bfCols[i * 3 + 2] = Math.min(0.85, s * bTint);
   }
   bentFloor.setAttribute('color', new THREE.BufferAttribute(bfCols, 3));
   bentFloor.computeVertexNormals();
