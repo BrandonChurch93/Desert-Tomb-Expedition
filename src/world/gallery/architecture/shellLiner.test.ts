@@ -6,6 +6,7 @@ import {
   SHELL_LINER_GAP_M,
   SHELL_LINER_NORTH_DOORWAY,
   SHELL_LINER_NORTH_PLATE_Z,
+  SHELL_LINER_NORTH_SILL_MIN_Z,
   SHELL_LINER_NORTH_STRIP_Z,
   SHELL_LINER_SOUTH_PLATE_Z,
   SHELL_LINER_STRIP_Z,
@@ -25,9 +26,9 @@ function numbers(seed: number): () => number {
 }
 
 describe('the Gallery hall shell liner', () => {
-  it('has 12 faces of two triangles, each looking into the hall', () => {
+  it('has 13 faces of two triangles, each looking into the hall', () => {
     const quads = shellLinerQuads();
-    expect(quads).toHaveLength(12);
+    expect(quads).toHaveLength(13);
     const inside = shellLinerInside();
     for (const [a, b, c, d] of quads) {
       for (const [p, q, r] of [[a, b, c], [a, c, d]] as const) {
@@ -37,7 +38,7 @@ describe('the Gallery hall shell liner', () => {
       }
     }
     const geometry = buildShellLinerGeometry();
-    expect(geometry.getAttribute('position').count).toBe(12 * 6);
+    expect(geometry.getAttribute('position').count).toBe(13 * 6);
     expect(geometry.index).toBeNull();
   });
 
@@ -51,9 +52,9 @@ describe('the Gallery hall shell liner', () => {
       // no corner of the liner lies inside the room the hall's stone encloses
       const insideRoom = x > min[0] && x < max[0] && y > floorLevel && y < max[1] && z > min[2] && z < -70.32;
       expect(insideRoom).toBe(false);
-      // none lies beyond the south end wall's back (-70.02) or the north end wall's back (-105.0)
+      // none lies beyond the south end wall's back (-70.02); only the sub-floor north threshold backing may extend under Burial's floor (-105.08)
       expect(z).toBeLessThan(-70.02);
-      expect(z).toBeGreaterThan(-105.0);
+      expect(z).toBeGreaterThanOrEqual(y < floorLevel ? SHELL_LINER_NORTH_SILL_MIN_Z - 1e-4 : -105.0);
     }
     expect(SHELL_LINER_GAP_M).toBeGreaterThanOrEqual(0.05);
     // the south plate and its strips: behind the painted wall (z -70.25), in front of the wall's back (z -70.02), 5 mm clear

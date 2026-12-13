@@ -38,6 +38,10 @@ export const SHELL_LINER_NORTH_DOORWAY = {
   minY: GALLERY_BOUNDS.floorLevel - 0.015,
   maxY: GALLERY_BOUNDS.floorLevel + 2.615,
 } as const;
+/** Sub-floor backing plate under the north Burial threshold seam (z = -105.0, y = -3.50) so no sky sliver shows between Gallery and Burial floors. */
+export const SHELL_LINER_NORTH_SILL_Y = GALLERY_BOUNDS.floorLevel - 0.008;
+export const SHELL_LINER_NORTH_SILL_MIN_Z = -105.08;
+export const SHELL_LINER_NORTH_SILL_MAX_Z = -104.45;
 /** How far each face runs on past the faces it crosses. */
 const OVERRUN_M = 0.1;
 /**
@@ -95,6 +99,13 @@ export function shellLinerQuads(): LinerQuad[] {
     acrossZ(SHELL_LINER_NORTH_PLATE_Z, northDoor.maxX, east + OVERRUN_M, low, high),
     acrossZ(SHELL_LINER_NORTH_STRIP_Z, northDoor.minX - STRIP_OVERRUN_M, northDoor.maxX + STRIP_OVERRUN_M, northDoor.maxY, high),
     acrossZ(SHELL_LINER_NORTH_STRIP_Z, northDoor.minX - STRIP_OVERRUN_M, northDoor.maxX + STRIP_OVERRUN_M, low, northDoor.minY),
+    // sub-floor backing under the north Burial threshold seam (y = -3.508, z = -104.45..-105.08)
+    [
+      v(northDoor.minX - 0.05, SHELL_LINER_NORTH_SILL_Y, SHELL_LINER_NORTH_SILL_MIN_Z),
+      v(northDoor.maxX + 0.05, SHELL_LINER_NORTH_SILL_Y, SHELL_LINER_NORTH_SILL_MIN_Z),
+      v(northDoor.maxX + 0.05, SHELL_LINER_NORTH_SILL_Y, SHELL_LINER_NORTH_SILL_MAX_Z),
+      v(northDoor.minX - 0.05, SHELL_LINER_NORTH_SILL_Y, SHELL_LINER_NORTH_SILL_MAX_Z),
+    ],
   ];
   // wound so that the front of each face (counter-clockwise) is the side the hall's inside is on
   const inside = shellLinerInside();
