@@ -1118,20 +1118,20 @@ export function buildBridgeGeometry(
     }
     // Small chipped limestone rubble & sandy grit fragments firmly embedded along the foreground and far chasm ledges (S06)
     const rubbleDefs: ReadonlyArray<{ pos: [number, number, number]; size: [number, number, number]; rot: [number, number, number] }> = [
-      // Foreground ledge embedded stone spalls (seated back on solid flagstone, embedded below slab top)
-      { pos: [-1.52, -3.484, -55.78], size: [0.15, 0.056, 0.12], rot: [0.04, 0.48, -0.05] },
-      { pos: [-1.18, -3.486, -55.82], size: [0.10, 0.050, 0.09], rot: [-0.03, 1.15, 0.04] },
-      { pos: [-0.64, -3.488, -55.80], size: [0.08, 0.044, 0.07], rot: [0.03, 0.72, -0.04] },
-      { pos: [0.72, -3.488, -55.79], size: [0.09, 0.046, 0.08], rot: [-0.03, -0.44, 0.04] },
-      { pos: [1.34, -3.484, -55.81], size: [0.14, 0.054, 0.11], rot: [0.04, -0.62, 0.05] },
-      { pos: [1.68, -3.486, -55.76], size: [0.11, 0.050, 0.10], rot: [-0.04, 0.84, -0.04] },
-      // Far landing ledge embedded stone spalls flanking the bridge-to-ledge threshold
-      { pos: [-1.82, -3.484, -63.68], size: [0.16, 0.058, 0.12], rot: [0.04, 0.54, -0.05] },
-      { pos: [-1.32, -3.486, -63.65], size: [0.11, 0.050, 0.10], rot: [-0.03, 1.18, 0.04] },
-      { pos: [-0.88, -3.488, -63.66], size: [0.10, 0.048, 0.09], rot: [0.03, -0.35, 0.04] },
-      { pos: [0.86, -3.488, -63.66], size: [0.11, 0.048, 0.09], rot: [-0.03, 0.76, -0.04] },
-      { pos: [1.38, -3.484, -63.68], size: [0.15, 0.056, 0.11], rot: [0.04, -0.68, 0.05] },
-      { pos: [1.90, -3.486, -63.70], size: [0.12, 0.052, 0.10], rot: [-0.04, 0.42, -0.04] },
+      // Foreground ledge embedded stone spalls (outside +-0.80 m bridge lane & outside z = -55.80 walker-centre setback, seated on solid flagstone)
+      { pos: [-1.56, -3.484, -55.86], size: [0.14, 0.054, 0.10], rot: [0.04, 0.48, -0.05] },
+      { pos: [-1.24, -3.486, -55.86], size: [0.10, 0.050, 0.09], rot: [-0.03, 1.15, 0.04] },
+      { pos: [-0.96, -3.488, -55.85], size: [0.08, 0.044, 0.07], rot: [0.03, 0.72, -0.04] },
+      { pos: [0.96, -3.488, -55.85], size: [0.09, 0.046, 0.08], rot: [-0.03, -0.44, 0.04] },
+      { pos: [1.34, -3.484, -55.86], size: [0.13, 0.054, 0.10], rot: [0.04, -0.62, 0.05] },
+      { pos: [1.68, -3.486, -55.85], size: [0.11, 0.050, 0.09], rot: [-0.04, 0.84, -0.04] },
+      // Far landing ledge embedded stone spalls (outside +-0.80 m bridge lane & outside z = -63.70 walker-centre setback, seated on solid flagstone)
+      { pos: [-1.82, -3.484, -63.64], size: [0.15, 0.056, 0.10], rot: [0.04, 0.54, -0.05] },
+      { pos: [-1.36, -3.486, -63.63], size: [0.11, 0.050, 0.09], rot: [-0.03, 1.18, 0.04] },
+      { pos: [-0.98, -3.488, -63.64], size: [0.10, 0.048, 0.08], rot: [0.03, -0.35, 0.04] },
+      { pos: [0.98, -3.488, -63.64], size: [0.10, 0.048, 0.08], rot: [-0.03, 0.76, -0.04] },
+      { pos: [1.38, -3.484, -63.64], size: [0.14, 0.054, 0.10], rot: [0.04, -0.68, 0.05] },
+      { pos: [1.90, -3.486, -63.63], size: [0.12, 0.052, 0.09], rot: [-0.04, 0.42, -0.04] },
     ];
     for (const r of rubbleDefs) {
       const stone = new THREE.DodecahedronGeometry(0.5, 0);
