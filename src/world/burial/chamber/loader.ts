@@ -719,7 +719,20 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _swDado = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 2.06 ) * 9.0 );
                 float _swBrazierPlume = clamp( ( abs( vBurialWorldPos.x ) - 1.95 ) * 1.15, 0.0, 1.0 )
                   * clamp( ( -1.45 - vBurialWorldPos.y ) * 0.72, 0.0, 1.0 ) * ( 0.42 + 0.58 * _gPat );
-                _soot = clamp( _soot + _swJamb * 0.38 + _swCorner * 0.32 + _swCornice * 0.34 + _swDado * 0.18 + _swBrazierPlume * 0.30, 0.0, 0.82 );
+                // Matching vertical hammered gold-leaf foil-seam patina & sheet-to-sheet burnish variation across south gold wall panels flanking the doorway (burial-back-rough, T167)
+                float _swFoil = 0.0;
+                if ( vBurialWorldPos.y > -2.06 && abs( vBurialWorldPos.x ) > 1.45 ) {
+                  float _swColCoord = ( vBurialWorldPos.x + 3.05 ) * 2.95 + ( _gw1.y - 0.5 ) * 0.06;
+                  float _swCol = floor( _swColCoord );
+                  float _swColF = fract( _swColCoord );
+                  float _swSeamDist = min( _swColF, 1.0 - _swColF );
+                  float _swSeam = clamp( 1.0 - _swSeamDist * 34.0, 0.0, 1.0 ) * ( 0.55 + 0.45 * _gPat );
+                  float _swEdge = clamp( 1.0 - abs( _swSeamDist - 0.045 ) * 26.0, 0.0, 1.0 ) * ( 0.45 + 0.55 * _gw2.x );
+                  float _swSheetShift = ( fract( _swCol * 0.6180339 + 0.41 ) - 0.5 ) * 0.16;
+                  float _swPanelMask = clamp( ( vBurialWorldPos.y + 2.04 ) * 4.5, 0.0, 1.0 ) * clamp( ( -0.82 - vBurialWorldPos.y ) * 4.0, 0.0, 1.0 ) * clamp( ( abs( vBurialWorldPos.x ) - 1.50 ) * 4.0, 0.0, 1.0 );
+                  _swFoil = ( _swSeam * 0.24 - _swEdge * 0.06 + _swSheetShift ) * _swPanelMask;
+                }
+                _soot = clamp( _soot + _swJamb * 0.38 + _swCorner * 0.32 + _swCornice * 0.34 + _swDado * 0.18 + _swBrazierPlume * 0.30 + _swFoil, 0.0, 0.82 );
               }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
             } else if ( vBurialWorldPos.y > -2.19 && vBurialWorldPos.z > -111.65 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
