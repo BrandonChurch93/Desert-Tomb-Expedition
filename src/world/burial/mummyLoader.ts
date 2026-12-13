@@ -370,8 +370,8 @@ export function mountBurialProp(
     const mesh = node as THREE.Mesh;
     if (mesh.isMesh) {
       mesh.material = material;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.castShadow = id === 'mummy';
+      mesh.receiveShadow = id === 'mummy';
       meshes.push(mesh);
     }
   });
@@ -391,7 +391,7 @@ async function loadMap(loader: THREE.TextureLoader, url: string, colorSpace: THR
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.anisotropy = 8;
+  tex.anisotropy = 2;
   tex.needsUpdate = true;
   return tex;
 }

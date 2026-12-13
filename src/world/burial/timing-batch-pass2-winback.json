@@ -1,0 +1,45 @@
+{
+  "batch": "Pass2-Winback2",
+  "recordedAtMT": "2026-12-13T04:36:00-07:00",
+  "baselineCommit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "bundleCode": "e0356064db21",
+  "view": "burial.walker",
+  "drawsPerLeg": 30,
+  "legs": {
+    "A1_baseline_242c116b": {
+      "medianMs": 1097.9,
+      "meanMs": 1101.8,
+      "minMs": 1029.0,
+      "maxMs": 1185.1,
+      "drawCalls": 62,
+      "triangles": 206022
+    },
+    "B_current_Pass2_Winback2": {
+      "medianMs": 1083.0,
+      "meanMs": 1087.7,
+      "minMs": 1011.2,
+      "maxMs": 1172.8,
+      "drawCalls": 64,
+      "triangles": 167976
+    },
+    "A2_baseline_242c116b": {
+      "medianMs": 1088.2,
+      "meanMs": 1096.7,
+      "minMs": 1027.5,
+      "maxMs": 1209.5,
+      "drawCalls": 62,
+      "triangles": 206022
+    }
+  },
+  "summary": {
+    "baseMeanOfMediansMs": 1093.1,
+    "baseLegSpreadPct": 0.89,
+    "currentMedianMs": 1083.0,
+    "deltaMedianPct": -0.92
+  },
+  "changes": [
+    "src/world/burial/chamber/loader.ts: albedo.anisotropy=4, normal.anisotropy=2 (was 8), plus strict bounds guards on doorway lintel & jamb firelight bounce branches",
+    "src/world/burial/mummyLoader.ts: castShadow/receiveShadow=false on treasure_piles (Burial has zero shadow-casting lights), tex.anisotropy=2 (was 8)",
+    "src/world/burial/chamber/fire.ts: restore normalize(vNormalView), normalize(vViewDir) accidentally dropped in feca0612 so sculpted flames match 9.9 look"
+  ]
+}

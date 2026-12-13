@@ -103,7 +103,7 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vLocalPos;
 
   void main() {
-    float ndv = abs(dot(vNormalView, vViewDir));
+    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
 
     float ph = uPhase * 1.45 + vSeed * 2.11;
     // Fast zero-trig triangle waves matching the sculpted licking flame frequencies
