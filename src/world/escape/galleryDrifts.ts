@@ -91,7 +91,7 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
 /** Matte sand with fine, distance-filtered grains instead of radial atlas stripes.
  * No added draw or texture. All original map paths remain in use outdoors. */
 export function finishGalleryDrifts(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-interior-drift-v10';
+  m.customProgramCacheKey = () => 'escape-interior-drift-v11';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute float galleryDrift;
@@ -161,7 +161,7 @@ if (vGalleryDrift > .5) {
   float extSlip = driftNoise(extBed * vec2(2.6, 8.2) + vec2(2.6 * moundVar, 3.1 * moundVar));
   float extGrit = (driftNoise(extSurf * 44.) - .5) * visibleBand(vDriftPoint * 44.);
   float extSlopeMask = smoothstep(-.78, -.22, vDriftPoint.y);
-  driftSlipHeight = extSlopeMask * (.0046 * extSlip + .0042 * extGrit);
+  driftSlipHeight = extSlopeMask * (.0064 * extSlip + .0046 * extGrit);
 
   // Rubble-to-sand contact shadows where doorway masonry blocks seat into the mound
   float dR0 = length((vDriftPoint.xz - vec2(-.85, 2.25)) * vec2(.95, 1.35));
@@ -175,16 +175,16 @@ if (vGalleryDrift > .5) {
   float backPocket = mix(.60, 1., smoothstep(1.55, 2.85, vDriftPoint.z));
   // Grounded perimeter toe shadow where the sand skirt meets the moonlit stone court
   float toeNoise = (moundVar - .5) * .14;
-  float toeBlend = mix(.58, 1., smoothstep(-.92 + toeNoise, .08, vDriftPoint.y));
+  float toeBlend = mix(.38, 1., smoothstep(-.95 + toeNoise, .22, vDriftPoint.y));
 
   // Warm-neutral weathered desert-sandstone albedo so cool moonlight shades it into
   // natural taupe-silver dune sand matching the surrounding s13a rippled court
   // without harsh diagonal corduroy stripes or cobalt saturation (SR4 13a)
   float baseLum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
   float softTex = mix(.78, baseLum, .42);
-  vec3 moonSand = mix(vec3(.25, .23, .21), vec3(.38, .35, .32), moundVar * .55 + extSlip * .45);
-  vec3 contactTint = mix(vec3(.86, .87, .90), vec3(1.), rubbleAO * toeBlend);
-  float grainMod = 1. + extSlopeMask * (.16 * (extSlip - .5) + .38 * extGrit);
+  vec3 moonSand = mix(vec3(.26, .225, .185), vec3(.39, .34, .285), moundVar * .55 + extSlip * .45);
+  vec3 contactTint = mix(vec3(.84, .85, .88), vec3(1.), rubbleAO * toeBlend);
+  float grainMod = 1. + extSlopeMask * (.24 * (extSlip - .5) + .42 * extGrit);
   diffuseColor.rgb = vec3(softTex) * moonSand * contactTint * rubbleAO * backPocket * toeBlend * grainMod;
 }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = vGalleryDrift > .5 ? .97 : .96;`)
