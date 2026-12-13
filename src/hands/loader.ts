@@ -797,6 +797,16 @@ function applyWristCuffOcclusion(
               g *= (1.0 - 0.14 * radialTan) * (1.0 - 0.26 * wrinkleShade);
               b *= (1.0 - 0.18 * radialTan) * (1.0 - 0.32 * wrinkleShade);
             }
+            // Q3 Trial 140 (Re-Judge 203 Gap #1): warm overhead-flame subsurface bounce on the shadowed
+            // underside of the left thumb knuckle wrapping the torch shaft
+            const thumbUndersideSSS =
+              Math.min(1, (wT1 * 0.65 + wT2 * 1.0 + wT3 * 0.85) * palmarFace) *
+              (1.0 - cuffShadow * 0.85);
+            if (thumbUndersideSSS > 0.005) {
+              r *= 1.0 + 0.34 * thumbUndersideSSS;
+              g *= 1.0 + 0.12 * thumbUndersideSSS;
+              b *= 1.0 - 0.06 * thumbUndersideSSS;
+            }
           }
           // Subtle dorsal extensor-tendon & weathered sun-tanned skin-tone modeling across the back of the left hand (Trial 92 + 113)
           const dorsalSpanL = smooth01((0.022 - z) / 0.032) * smooth01((z + 0.094) / 0.028) * (1.0 - cuffShadow * 0.90);
@@ -836,6 +846,18 @@ function applyWristCuffOcclusion(
             r *= 1.0 - fingerCreaseAO * 0.62;
             g *= 1.0 - fingerCreaseAO * 0.76;
             b *= 1.0 - fingerCreaseAO * 0.86;
+
+            // Q3 Trial 140 (Re-Judge 203 Gap #1): warm overhead-flame subsurface bounce on the shadowed
+            // underside of the left index finger wrapping the torch shaft
+            const indexWrapSSS =
+              wIdx *
+              smooth01((-ny * 0.80 + 0.35) / 0.85) *
+              (1.0 - fingerCreaseAO * 0.55);
+            if (indexWrapSSS > 0.005) {
+              r *= 1.0 + 0.32 * indexWrapSSS;
+              g *= 1.0 + 0.11 * indexWrapSSS;
+              b *= 1.0 - 0.08 * indexWrapSSS;
+            }
 
             // Q3 Trial 128: subtle warm capillary fingertip blush, crisp DIP/cuticle-fold rim shading,
             // and natural weathered keratin tone on left-hand dorsal distal fingernail plates (matching right hand)
