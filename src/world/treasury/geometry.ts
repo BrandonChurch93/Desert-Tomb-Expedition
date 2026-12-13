@@ -472,39 +472,68 @@ export function buildTreasuryGeometry(
   );
   meshes.push(wallsMesh);
 
-  // Beveled/sloped carved limestone threshold ramp spanning the doorway passage (x = 4.97..5.68)
+  // Beveled/sloped carved limestone threshold ramp spanning the doorway passage (x = 4.97..5.88)
   // bridging the ~12 cm floor elevation offset between hall_pillars.glb (y ≈ -3.38) and
-  // treasury.glb (y = -3.500) without an abrupt vertical riser step or floor-seam gap, tucked
-  // flush between the doorway pilasters with world-scale flagstone UVs.
+  // treasury.glb (y = -3.500). Extending the gentle apron to x = 5.88 keeps the ramp above
+  // the two stray yellow doorway corner triangles (x ≈ 5.58..5.66, y ≈ -3.42) so they never poke
+  // through, while feathering to a 2 mm flush limestone edge on the Treasury floor.
+  // Uses organic roughRockCeiling stone texture (no bathroom tile-grid lines) + vertex-colour blend
+  // from warm Hall sandstone (west) to weathered Treasury limestone (east).
   // Kept outside TREASURY_ASSET.replaces so it seals the threshold on both rough and film tiers.
-  const thresholdGeom = new THREE.BoxGeometry(0.71, 0.12, TREASURY_DOOR.width + 0.08, 8, 1, 1);
-  thresholdGeom.translate(5.325, floorLevel + 0.06, TREASURY_DOOR.centre[2]);
+  const thresholdGeom = new THREE.BoxGeometry(0.91, 0.12, TREASURY_DOOR.width + 0.06, 10, 1, 1);
+  thresholdGeom.translate(5.425, floorLevel + 0.06, TREASURY_DOOR.centre[2]);
   {
     const pos = thresholdGeom.attributes.position as THREE.BufferAttribute;
     const uv = thresholdGeom.attributes.uv as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
     const topThreshold = floorLevel + 0.06;
+    const westCol = new THREE.Color(0x9e8156);
+    const eastCol = new THREE.Color(0x52493f);
+    const tmpCol = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const vx = pos.getX(i);
       const vy = pos.getY(i);
+      const t = Math.max(0, Math.min(1, (vx - 5.10) / (5.88 - 5.10)));
+      const smoothT = t * t * (3 - 2 * t);
       if (vy > topThreshold) {
-        // Level at Hall of Pillars sill (x <= 5.06, y = -3.38), smooth ramp down to 2 mm flush lip at x = 5.68
-        const t = Math.max(0, Math.min(1, (vx - 5.06) / (5.68 - 5.06)));
-        const smoothT = t * t * (3 - 2 * t);
+        // Level at Hall of Pillars sill (x <= 5.10, y = -3.38), gentle ramp down to 2 mm flush lip at x = 5.88
         pos.setY(i, floorLevel + 0.12 * (1 - smoothT) + 0.002 * smoothT);
       } else {
         // Sink base 1 cm below floorLevel so no dark hairline gap can show along the seam
         pos.setY(i, floorLevel - 0.01);
       }
-      uv.setXY(i, uv.getX(i) * 0.18, uv.getY(i) * 0.25);
+      uv.setXY(i, uv.getX(i) * 1.8, uv.getY(i) * 2.4);
+      tmpCol.copy(westCol).lerp(eastCol, smoothT);
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
     }
+    thresholdGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     pos.needsUpdate = true;
     uv.needsUpdate = true;
     thresholdGeom.computeVertexNormals();
   }
   disposables.push(thresholdGeom);
+  const thresholdMat = tier === 'rough'
+    ? new THREE.MeshLambertMaterial({
+        name: 'treasury_doorway_threshold_mat',
+        map: materials.sandDrift.map,
+        vertexColors: true,
+      })
+    : new THREE.MeshStandardMaterial({
+        name: 'treasury_doorway_threshold_mat',
+        map: materials.sandDrift.map,
+        roughnessMap: materials.sandDrift.roughnessMap,
+        bumpMap: materials.sandDrift.bumpMap,
+        bumpScale: 0.025,
+        roughness: 0.92,
+        metalness: 0.03,
+        vertexColors: true,
+      });
+  disposables.push(thresholdMat);
   meshes.push(
     tagMesh(
-      new THREE.Mesh(thresholdGeom, materials.limestoneFloor),
+      new THREE.Mesh(thresholdGeom, thresholdMat),
       'treasury_doorway_threshold',
       'floor',
     ),
