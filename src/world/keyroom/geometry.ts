@@ -1197,36 +1197,46 @@ export function buildKeyroomGeometry(
     tierCfg.chainLinkSegments,
   );
 
-  // Four corner iron suspension chains & ceiling pulleys anchoring the spiked slab
-  const cornerAnchors: Array<[number, number]> = [
-    [-1.92, -66.9],
-    [0.72, -66.9],
-    [-1.92, -69.1],
-    [0.72, -69.1],
+  // Four corner iron suspension chains anchored directly to the top of the spiked ceiling slab
+  // (local to spikedCeiling so they tuck into the overhead trap shaft at rest and descend solidly
+  // with the slab instead of dangling loose in mid-air).
+  const slabChainParts: GeometryPart[] = [];
+  const slabCornerAnchors: Array<[number, number]> = [
+    [-1.02, -0.78],
+    [1.02, -0.78],
+    [-1.02, 0.78],
+    [1.02, 0.78],
   ];
-  for (const [cx, cz] of cornerAnchors) {
-    // Pulley housing & sheave wheel bolted to fixed ceiling
-    chainParts.push({
-      geometry: new THREE.BoxGeometry(0.14, 0.1, 0.14),
-      matrix: makeTransform(cx, -0.09, cz),
+  for (const [lx, lz] of slabCornerAnchors) {
+    // Forged anchor plate & shackle ring bolted into the top corners of the stone slab
+    slabChainParts.push({
+      geometry: new THREE.BoxGeometry(0.14, 0.06, 0.14),
+      matrix: makeTransform(lx, 0.45, lz),
     });
-    chainParts.push({
-      geometry: new THREE.CylinderGeometry(0.065, 0.065, 0.05, 10),
-      matrix: makeTransform(cx, -0.14, cz, 0, 0, Math.PI / 2),
+    slabChainParts.push({
+      geometry: new THREE.TorusGeometry(0.048, 0.013, 5, 8),
+      matrix: makeTransform(lx, 0.50, lz),
     });
-    // Vertical chain links descending from fixed ceiling pulley
+    // Vertical chain links rising from slab anchor into the recessed overhead ceiling pulley shaft
     appendChainParts(
-      chainParts,
-      cx,
-      cz,
-      -0.14,
-      -1.2,
+      slabChainParts,
+      lx,
+      lz,
+      1.66,
+      0.52,
       0.075,
       0.032,
       0.009,
       tierCfg.chainLinkSegments,
     );
   }
+  const slabChainsMesh = registerMesh(
+    'keyroom_slab_chains_iron',
+    mergeGeometryParts(slabChainParts),
+    materials.forgedIron,
+    { solidName: 'Spiked ceiling suspension chains', kind: 'prop', moves: true },
+  );
+  spikedCeiling.add(slabChainsMesh);
   // (Corner counterweight guide rods removed: they read as stray black vertical poles in the corner.)
   // Static wall torch iron brackets are appended to chainParts below so all static forged iron renders in one draw call.
 
