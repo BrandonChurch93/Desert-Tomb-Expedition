@@ -545,17 +545,24 @@ function createRampEntranceDaylightPortal(): {
         b = b * (1 - edge) + mb * edge;
       }
 
-      // 3. Sunlit golden desert sand courtyard / canyon floor (v = 0 .. 0.34, smooth transition)
+      // 3. Sunlit golden desert sand courtyard / canyon floor (v = 0 .. 0.34, smooth perspective-foreshortened dune ripples)
       const sandHeight = 0.33 + 0.015 * Math.sin(u * Math.PI * 3.0 + 0.6);
       if (v < sandHeight) {
         const edge = Math.min(1, (sandHeight - v) / 0.035);
         const sandT = v / sandHeight; // 0 = near tomb threshold, 1 = distant horizon sand
-        const ripple = 0.94 + 0.06 * Math.sin(v * 110.0 + u * 8.0);
-        // Warm threshold shadow at bottom sill (v < 0.10) grounding the interior flagstones
-        const threshShade = 0.64 + 0.36 * Math.min(1, v / 0.10);
-        const sr = (158 + 50 * sandT) * ripple * threshShade;
-        const sg = (112 + 42 * sandT) * ripple * threshShade;
-        const sb = (64 + 32 * sandT) * ripple * threshShade;
+        // Perspective-foreshortened organic wind ripples (wider near threshold, finer toward distant horizon)
+        const perspY = Math.pow(sandT, 0.72) * 34.0;
+        const duneWave =
+          0.55 * Math.sin(perspY + Math.sin(u * 9.5 + sandT * 4.0) * 1.15) +
+          0.30 * Math.cos(perspY * 1.85 - u * 14.0 + 0.8) +
+          0.15 * Math.sin(perspY * 3.1 + u * 23.0);
+        const ripple = 0.96 + 0.045 * duneWave * (1.0 - 0.35 * sandT);
+        // Subtle sunlit dune-bank swells across left/right courtyard edges + warm threshold dust transition (v < 0.14)
+        const sideSwell = 1.0 + 0.055 * Math.sin(u * Math.PI * 2.0 - 0.4) * (1.0 - sandT * 0.6);
+        const threshShade = 0.68 + 0.32 * Math.min(1, v / 0.13);
+        const sr = Math.min(246, (164 + 48 * sandT) * ripple * sideSwell * threshShade);
+        const sg = Math.min(218, (118 + 42 * sandT) * ripple * sideSwell * threshShade);
+        const sb = Math.min(168, (68 + 34 * sandT) * ripple * sideSwell * threshShade);
         r = r * (1 - edge) + sr * edge;
         g = g * (1 - edge) + sg * edge;
         b = b * (1 - edge) + sb * edge;
