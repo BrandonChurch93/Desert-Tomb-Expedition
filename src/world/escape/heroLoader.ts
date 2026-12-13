@@ -424,7 +424,7 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v6';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v7';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -471,6 +471,13 @@ vec3 tcWarmSand = diffuseColor.rgb * vec3(1.20, 0.98, 0.66);
 // Ground bleached/chalky pale limestone and smooth break-face texels into weathered ochre sandstone
 float tcBleach = smoothstep(0.18, 0.44, tcLum) * (0.55 + 0.45 * tcDesat);
 tcWarmSand = mix(tcWarmSand, vec3(0.30, 0.19, 0.09), tcBleach * 0.80);
+// Fractured limestone cleavage striations and stress-crack crevices on the snapped shaft break face
+float tcShaftBreak = (1.0 - smoothstep(1.88, 2.02, vTcLocalPos.y)) * smoothstep(0.22, 0.56, tcLum);
+float tcCleav = 0.5 + 0.5 * sin(vTcLocalPos.y * 19.0 + vTcLocalPos.x * 13.0 + sin(vTcLocalPos.z * 11.0) * 1.4);
+float tcCrack = smoothstep(0.90, 0.99, abs(sin(vTcLocalPos.x * 9.5 - vTcLocalPos.y * 7.2 + vTcLocalPos.z * 8.4)));
+vec3 tcBreakTint = mix(vec3(0.21, 0.13, 0.06), vec3(0.38, 0.25, 0.12), tcCleav);
+tcBreakTint = mix(tcBreakTint, vec3(0.10, 0.06, 0.025), tcCrack * 0.72);
+tcWarmSand = mix(tcWarmSand, tcBreakTint, tcShaftBreak * 0.76);
 // Object-space axial painted Egyptian capital: neck collar (1.94..2.40), lotus bell (2.40..2.74), abacus (2.74..3.25)
 float tcY = vTcLocalPos.y;
 float tcAng = atan(vTcLocalPos.z, vTcLocalPos.x);
@@ -500,7 +507,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.78);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);
 // Fine settled golden collapse dust on upward-facing capital ledges, fluted grooves, and broken shaft bevels
 float tcDustGrain = 0.5 + 0.5 * sin(vTcLocalPos.x * 29.0 + vTcLocalPos.z * 23.0) * cos(tcY * 37.0 - vTcLocalPos.x * 17.0);
-float tcSettleMask = clamp(vTcUpDust * (0.42 + 0.34 * tcDustGrain) + tcGroove * (tcBandBell + tcBandAbacus) * 0.22 * vTcUpDust, 0.0, 0.62);
+float tcSettleMask = clamp(vTcUpDust * (0.42 + 0.34 * tcDustGrain) + tcGroove * (tcBandBell + tcBandAbacus) * 0.22 * vTcUpDust, 0.0, 0.62) * (1.0 - tcShaftBreak * 0.55);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.44, 0.31, 0.15), tcSettleMask * 0.62);`,
       )
       .replace(
