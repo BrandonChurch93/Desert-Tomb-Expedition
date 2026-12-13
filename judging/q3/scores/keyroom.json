@@ -1,44 +1,59 @@
 {
   "unit": "keyroom",
+  "unit_name": "Key Room",
   "branch": "quality3/keyroom",
-  "commit": "d70c68def2ef9cba7ed9fa383a481f0bcbbc2903",
+  "commit": "b8288e74c9528e6ee91d0598781187fb410aa0df",
+  "trial_covered": "Trials 195-204 (remove flat pedestal coaster, exit doorway box-projected sandstone UVs & flush sill, crisp chiselled ashlar pedestal, warm gear-recess back masonry bounce, crisp bronze rings normal/roughness, anchored corner chains, remove entry sand-drift wedges, dark matte PBR exit reveal, matte PBR gear-recess jambs, T204 counterweight chain attached cleanly to counterweight drum)",
+  "rejudge": 228,
   "score": 9.9,
   "verdict": "PASS",
-  "rejudge": 213,
-  "timestamp_mt": "2026-12-13 01:34 AM MST",
+  "previous_score": 9.9,
+  "previous_commit": "d70c68de",
+  "scope_note": "Score covers fixed judged views only (keyroom.test, rough & film).",
+  "off_judged_views_note": "Close-up of the left gear recess confirms Trial 204's wrought-iron counterweight chain drops straight into the counterweight drum with zero gap and Trial 203's matte PBR jambs read cleanly; close-up of the exit doorway confirms Trial 202's dark matte PBR inner reveal eliminates torch blowout and Trial 199's bronze rings read crisply.",
+  "known_player_path_defects": [
+    "Follow-up commits on top of b8288e74 (ceiling slab and doorway stone) are pending as a separate follow-up batch."
+  ],
+  "sheet": "judging/q3/sheets/keyroom-b8288e74-sheet.jpg",
+  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit_on_branch": "8de6364f4",
-    "still_fresh_diff_pixels": 0
+    "still_fresh_diff_px": 0
   },
-  "reopened_surfaces": "Trials 175-186 reopened already-passed Key Room surfaces (gear-recess counterweight drum, gear teeth/spokes & cobwebs; ceiling spike collars & slab front lip; entry & exit doorway lintel/jambs; pouring sand curtain & floor seam catchlight; dust motes; forged iron sconce & chain); at normal size, replacing the snow-dot sand curtain with streaked limestone trickles and balancing the ceiling slab front lip/soffit shadow show clearly, while the counterweight oil streaks, gear verdigris, and sconce patina are subtle.",
+  "reopened_surfaces": "Trials 195-204 reopened the floor rubble/coaster, pedestal sandstone, left gear-recess interior masonry/jambs/counterweight chain, spiked-slab corner chains, entry threshold wedges, and exit doorway inner reveals & bronze rings; all read cleanly at normal size on keyroom.test (rough & film) and on close-up checks, holding 9.9.",
   "timing": {
+    "view": "keyroom.test",
     "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "target_pct": 1.5,
     "ceiling_pct": 2.0,
-    "views": {
-      "keyroom.test": {
-        "draws_per_leg": 30,
-        "base_legs_ms": [1950.8, 1963.0, 1955.8],
-        "base_median_ms": 1955.8,
-        "base_spread_pct": 0.62,
-        "trial_legs_ms": [1934.9, 1901.4],
-        "trial_mean_ms": 1918.15,
-        "delta_pct": -1.93,
-        "pass": true
-      }
-    }
+    "loadavg_before": "0.70 1.70 2.29",
+    "loadavg_after": "3.85 2.92 2.65",
+    "method": "3-leg 30-draw A/B/A",
+    "legs_ms": { "A1": 1988.3, "B1": 1951.6, "A2": 1989.5 },
+    "base_midpoint_ms": 1988.9,
+    "base_spread_pct": 0.06,
+    "trial_median_ms": 1951.6,
+    "delta_pct": -1.88,
+    "draw_calls": 180,
+    "triangles": 1124401,
+    "base_draw_calls": 170,
+    "base_triangles": 1119186,
+    "verdict": "PASS (-1.88% <= +1.5% target, readable base spread 0.06% <= 1.5%)"
   },
   "tests": {
+    "command": "npx vitest run --maxWorkers=1",
     "files_passed": 104,
     "files_total": 104,
     "tests_passed": 687,
     "tests_total": 687,
-    "still_fresh": "PASS (0 diff px)"
+    "still_fresh": "PASS (0 diff px, 211.8 s)",
+    "verdict": "PASS"
   },
-  "sheet": "judging/q3/sheets/keyroom-d70c68de-sheet.jpg",
-  "top_three_gaps": [
-    "Pedestal body sandstone face in keyroom.test still reads slightly mottled-soft compared to the crisply chiselled ashlar courses on the surrounding walls.",
-    "The left gear-recess interior behind the bronze gear sits slightly dark in keyroom.test, muting the verdigris spoke and counterweight drum silhouette at normal viewing distance.",
-    "In the close-up view, the exit door concentric bronze rings read slightly flat in grazing light compared to the sharper relief of the flanking stone jambs."
-  ]
+  "lowest_resources": {
+    "root_free_mb": 1616,
+    "shm_free_mb": 1153,
+    "mem_available_mb": 4422
+  },
+  "timestamp_mst": "2026-12-13 06:45 AM MST"
 }
