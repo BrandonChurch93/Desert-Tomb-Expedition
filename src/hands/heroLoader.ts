@@ -488,24 +488,33 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       // subtle worn-twine / desert-dust lift while recessed overlap valleys stay deep tarred charcoal
       const overlapCrown = smoothstep01((r - 0.0122) / 0.0020);
       const overlapCrevice = smoothstep01((0.0124 - r) / 0.0014);
-      // Subtle palm-oil darkening in the finger-grip zone and crisp shadow at top/bottom wrap terminations
+      // Crisp whipped-lashing shadow at top/bottom wrap terminations and palm-oiled grip darkening between fingers (Trial 132)
       const wrapEndAO =
         1.0 -
-        0.32 * Math.exp(-Math.pow((y - 0.074) / 0.007, 2)) -
-        0.24 * Math.exp(-Math.pow((y + 0.094) / 0.008, 2));
-      const palmOil = 1.0 - 0.16 * Math.exp(-Math.pow((y - 0.028) / 0.036, 2));
-      // Q3 Trial 105 + 118: frayed hemp-cord ridge dust & twisted-strand micro-sheen on exposed lower wrap bands
-      const lowerExposed = smoothstep01((0.015 - y) / 0.035);
+        0.54 * Math.exp(-Math.pow((y - 0.074) / 0.0085, 2)) -
+        0.44 * Math.exp(-Math.pow((y + 0.094) / 0.0095, 2));
+      const palmOil = 1.0 - 0.34 * Math.exp(-Math.pow((y - 0.026) / 0.036, 2));
+      // Q3 Trial 105 + 118 + 132: frayed hemp-cord ridge dust, twisted-strand diagonal weave & deep tarred crevices
+      const lowerExposed = smoothstep01((0.012 - y) / 0.038);
       const frayFiber = Math.pow(0.5 + 0.5 * Math.sin(y * 920.0 + wrapAngle * 2.0 + strandJitter) * Math.cos(wrapAngle * 21.0 + y * 190.0), 2.0);
+      const strandWeave = 0.68 + 0.32 * Math.cos(wrapAngle * 11.0 + y * 310.0);
       const twineShade =
-        (0.46 + 0.64 * cordCrest * (0.68 + 0.32 * cordTwist) + 0.42 * overlapCrown - 0.26 * overlapCrevice - 0.18 * cordGroove) *
+        Math.max(
+          0.16,
+          0.34 + 0.82 * cordCrest * (0.58 + 0.42 * cordTwist) * strandWeave + 0.54 * overlapCrown - 0.38 * overlapCrevice - 0.34 * cordGroove
+        ) *
         wrapEndAO *
         palmOil;
-      // Subtle warm desert-dust tint on the highest worn cord crowns while keeping crevices deep tarred charcoal
-      const dustWarm = (0.052 + 0.054 * lowerExposed) * overlapCrown * (0.55 * cordCrest + 0.45 * frayFiber) * (1.0 - 0.65 * cordGroove);
-      cr = cr * (1 - wrapMask) + (0.145 * twineShade + dustWarm * 1.24) * wrapMask;
-      cg = cg * (1 - wrapMask) + (0.166 * twineShade + dustWarm * 1.00) * wrapMask;
-      cb = cb * (1 - wrapMask) + (0.210 * twineShade + dustWarm * 0.62) * wrapMask;
+      // Warm dusty-hemp lift on worn exposed cord crowns while keeping crevices & palm grip deep tarred charcoal
+      const dustWarm =
+        (0.085 + 0.115 * lowerExposed) *
+        overlapCrown *
+        (0.50 * cordCrest * strandWeave + 0.50 * frayFiber) *
+        (1.0 - 0.78 * cordGroove) *
+        wrapEndAO;
+      cr = cr * (1 - wrapMask) + (0.145 * twineShade + dustWarm * 1.28) * wrapMask;
+      cg = cg * (1 - wrapMask) + (0.166 * twineShade + dustWarm * 1.02) * wrapMask;
+      cb = cb * (1 - wrapMask) + (0.210 * twineShade + dustWarm * 0.60) * wrapMask;
     }
 
     colors[i * 3] = cr;
