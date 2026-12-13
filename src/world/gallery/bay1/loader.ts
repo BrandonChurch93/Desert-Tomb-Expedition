@@ -307,8 +307,9 @@ export async function loadGalleryBay1(
     gltf.scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.material = mat;
-        child.castShadow = true;
-        child.receiveShadow = true;
+        child.castShadow = false;
+        child.receiveShadow = false;
+        child.renderOrder = -2;
         const bayPartStandIn = isPartStandIn(part.partId);
         child.userData = {
           standin: bayPartStandIn,

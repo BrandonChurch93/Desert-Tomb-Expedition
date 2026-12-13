@@ -6,7 +6,7 @@
  * surface in their own maps (pipeline/kings/polish_maps.py), so they multiply that scale here and
  * leave the shared number alone.
  */
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { GALLERY_LIGHTING_CONFIG } from '../lighting';
 
 /** Kings-only multiplier on the shared gold relief scale. */
@@ -331,7 +331,15 @@ export function applyKingSatinGold(
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.() ?? material.type;
   const southExp = tune.southFaceExposure ?? (tune.scepterDetail ? 0.58 : 1);
-  const tuneKey = [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, tune.scepterDetail ? 1 : 0, southExp].join('_');
+  const hasScepterFlag = Boolean(tune.scepterDetail);
+  const hasSouthFlag = Math.abs(southExp - 1) > 1e-4;
+  const hasBeltFlag = (tune.beltChamfer ?? 0) > 1e-4;
+  // Share one uniform-driven WebGL program across all standard mid/far kings (16 -> 4 programs total),
+  // keeping the literal key/code path on left_2 (exposure 0.36) and Bay 1 hero kings.
+  const useUniformTune = !hasScepterFlag && !hasSouthFlag && !hasBeltFlag && tune !== KING_TUNE_BY_SLOT.left_2;
+  const tuneKey = useUniformTune
+    ? 'shared_u1'
+    : [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, hasScepterFlag ? 1 : 0, southExp].join('_');
   material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
@@ -345,12 +353,30 @@ export function applyKingSatinGold(
     ] as const;
     const lp = tune.blueTint ?? KING_SATIN.lapisLift;
     const hasVertex = typeof shader.vertexShader === 'string' && shader.vertexShader.includes('#include <project_vertex>');
-    const hasScepterDetail = hasVertex && Boolean(tune.scepterDetail);
-    const hasSouthFace = hasVertex && Math.abs(southExp - 1) > 1e-4;
+    const hasScepterDetail = hasVertex && hasScepterFlag;
+    const hasSouthFace = hasVertex && hasSouthFlag;
+    if (useUniformTune) {
+      shader.uniforms.uKingTuneA = {
+        value: new THREE.Vector4(tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap),
+      };
+      shader.uniforms.uKingTuneB = {
+        value: new THREE.Vector4(
+          tune.contrast - 1,
+          tune.blueLift,
+          KING_SATIN.outSaturation * tune.saturation,
+          tune.shoulderRim ?? 0,
+        ),
+      };
+      shader.uniforms.uKingWarmTint = { value: new THREE.Vector3(t[0], t[1], t[2]) };
+      shader.uniforms.uKingLapisTint = { value: new THREE.Vector3(lp[0], lp[1], lp[2]) };
+    }
+    const uniformDecls = useUniformTune
+      ? '\nuniform vec4 uKingTuneA;\nuniform vec4 uKingTuneB;\nuniform vec3 uKingWarmTint;\nuniform vec3 uKingLapisTint;'
+      : '';
     if (hasVertex) {
       const extraVaryings = `${hasScepterDetail ? '\nvarying vec3 vKingWorldPos;' : ''}${hasSouthFace ? '\nvarying float vKingWorldNormalZ;' : ''}`;
       const southNormalStmt = hasSouthFace
-        ? '\nvKingWorldNormalZ = normalize( mat3( modelMatrix ) * objectNormal ).z;'
+        ? '\nvKingWorldNormalZ = dot( vec3( modelMatrix[0].z, modelMatrix[1].z, modelMatrix[2].z ), objectNormal ) / length( modelMatrix[0].xyz );'
         : '';
       shader.vertexShader = shader.vertexShader
         .replace(
@@ -365,8 +391,10 @@ export function applyKingSatinGold(
         );
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <common>',
-        `#include <common>\nvarying float vKingWorldY;${extraVaryings}`,
+        `#include <common>\nvarying float vKingWorldY;${extraVaryings}${uniformDecls}`,
       );
+    } else if (useUniformTune) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>${uniformDecls}`);
     }
     const scepterDetailCode = hasScepterDetail
       ? `
@@ -414,15 +442,15 @@ export function applyKingSatinGold(
       : '';
     const shoulderRimStrength = tune.shoulderRim ?? 0;
     const shoulderRimCode =
-      hasVertex && shoulderRimStrength > 1e-4
+      hasVertex && (useUniformTune || shoulderRimStrength > 1e-4)
         ? `
         // quality3 trial 115 (Re-Judge 196 gap 3): subtle warm torch-graze Fresnel edge along the upper shoulder crest
-        if ( vKingWorldY > -0.72 && vKingWorldY < 0.12 ) {
+        if ( ${useUniformTune ? 'uKingTuneB.w > 0.0001 && ' : ''}vKingWorldY > -0.72 && vKingWorldY < 0.12 ) {
           float kingShoulderBand = smoothstep( -0.72, -0.40, vKingWorldY ) * ( 1.0 - smoothstep( -0.06, 0.12, vKingWorldY ) );
           float kingSRim = 1.0 - abs( dot( geometryNormal, geometryViewDir ) );
           kingSRim *= kingSRim;
           kingSRim *= kingSRim;
-          vec3 kingShoulderGraze = galleryLight * uGalleryGain * vec3( 1.55, 0.94, 0.38 ) * ( kingShoulderBand * kingSRim * ${shoulderRimStrength.toFixed(3)} );
+          vec3 kingShoulderGraze = galleryLight * uGalleryGain * vec3( 1.55, 0.94, 0.38 ) * ( kingShoulderBand * kingSRim * ${useUniformTune ? 'uKingTuneB.w' : shoulderRimStrength.toFixed(3)} );
           irradiance += kingShoulderGraze * 1.2;
           reflectedLight.indirectSpecular += kingShoulderGraze * 0.16;
         }`
@@ -455,15 +483,28 @@ export function applyKingSatinGold(
         }${shoulderRimCode}${beltChamferCode}`
       : '';
     const grainGuard = hasVertex ? 'metalnessFactor > 0.001 || vKingWorldY < -2.64' : 'metalnessFactor > 0.001';
-    const exposureCode =
-      (Math.abs(tune.exposure - 1) > 1e-4 ? `\n          outgoingLight *= ${tune.exposure.toFixed(3)};` : '') +
-      (hasSouthFace
-        ? `\n          outgoingLight *= mix( 1.0, ${southExp.toFixed(3)}, smoothstep( 0.05, 0.50, -vKingWorldNormalZ ) );`
-        : '');
-    const contrastCode = Math.abs(tune.contrast - 1) > 1e-4
-      ? `\n          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
+    const exposureCode = useUniformTune
+      ? '\n          outgoingLight *= uKingTuneA.x;'
+      : (Math.abs(tune.exposure - 1) > 1e-4 ? `\n          outgoingLight *= ${tune.exposure.toFixed(3)};` : '') +
+        (hasSouthFace
+          ? `\n          outgoingLight *= mix( 1.0, ${southExp.toFixed(3)}, smoothstep( 0.05, 0.50, -vKingWorldNormalZ ) );`
+          : '');
+    const contrastCode = useUniformTune
+      ? `\n          if ( abs( uKingTuneB.x ) > 0.0001 ) {
+            outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, uKingTuneB.x );
+            kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );
+          }`
+      : Math.abs(tune.contrast - 1) > 1e-4
+        ? `\n          outgoingLight *= pow( max( kingMax, 1e-4 ) / ${KING_SATIN.kneeStart.toFixed(3)}, ${(tune.contrast - 1).toFixed(3)} );
           kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );`
-      : '';
+        : '';
+    const enamelSatExpr = useUniformTune ? 'uKingTuneA.y' : tune.enamelSaturation.toFixed(3);
+    const enamelGainExpr = useUniformTune ? 'uKingTuneA.z' : tune.enamelGain.toFixed(3);
+    const enamelRoughExpr = useUniformTune ? 'uKingTuneA.w' : tune.enamelRoughnessCap.toFixed(3);
+    const blueLiftExpr = useUniformTune ? 'uKingTuneB.y' : tune.blueLift.toFixed(3);
+    const outSatExpr = useUniformTune ? 'uKingTuneB.z' : (KING_SATIN.outSaturation * tune.saturation).toFixed(3);
+    const warmTintExpr = useUniformTune ? 'uKingWarmTint' : `vec3( ${t[0].toFixed(3)}, ${t[1].toFixed(3)}, ${t[2].toFixed(3)} )`;
+    const lapisTintExpr = useUniformTune ? 'uKingLapisTint' : `vec3( ${lp[0].toFixed(3)}, ${lp[1].toFixed(3)}, ${lp[2].toFixed(3)} )`;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <metalnessmap_fragment>',
@@ -486,18 +527,18 @@ export function applyKingSatinGold(
         {
           float kingPaint = 1.0 - metalnessFactor;
           float kingLuma = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
-          vec3 kingEnamel = max( vec3( 0.0 ), mix( vec3( kingLuma ), diffuseColor.rgb, ${tune.enamelSaturation.toFixed(3)} ) ) * ${tune.enamelGain.toFixed(3)};
+          vec3 kingEnamel = max( vec3( 0.0 ), mix( vec3( kingLuma ), diffuseColor.rgb, ${enamelSatExpr} ) ) * ${enamelGainExpr};
           float kingBlueRaw = smoothstep( 0.0, 0.12, diffuseColor.b - 0.9 * max( diffuseColor.r, diffuseColor.g ) );
-          float kingBlue = kingBlueRaw * ${tune.blueLift.toFixed(3)};
+          float kingBlue = kingBlueRaw * ${blueLiftExpr};
           // blue or purple is never gold: it takes the paint path whatever the map's metalness says
           kingPaint = max( kingPaint, kingBlueRaw );
-          kingEnamel = mix( kingEnamel, kingEnamel * vec3( ${lp[0].toFixed(3)}, ${lp[1].toFixed(3)}, ${lp[2].toFixed(3)} ), kingBlue );
-          vec3 kingGold = diffuseColor.rgb * vec3( ${t[0].toFixed(3)}, ${t[1].toFixed(3)}, ${t[2].toFixed(3)} );
+          kingEnamel = mix( kingEnamel, kingEnamel * ${lapisTintExpr}, kingBlue );
+          vec3 kingGold = diffuseColor.rgb * ${warmTintExpr};
           kingGold *= mix( ${KING_SATIN.ridgeGain.toFixed(3)}, ${KING_SATIN.cavityFloor.toFixed(3)}, kingCavity ) * ( 1.0 + ${(KING_SATIN.grainColour * 2).toFixed(3)} * kingGrain );
           roughnessFactor = clamp( roughnessFactor + ${KING_SATIN.cavityRoughness.toFixed(3)} * kingCavity + ${(KING_SATIN.grainRoughness * 2).toFixed(3)} * kingGrain * ( 1.0 - kingPaint ), 0.0, 1.0 );
           diffuseColor.rgb = mix( kingGold, kingEnamel, kingPaint );
           roughnessFactor = max( roughnessFactor, ${KING_SATIN.roughnessFloor.toFixed(3)} );
-          roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${tune.enamelRoughnessCap.toFixed(3)} ), kingPaint );${footDustCode}
+          roughnessFactor = mix( roughnessFactor, min( roughnessFactor, ${enamelRoughExpr} ), kingPaint );${footDustCode}
         }
         metalnessFactor *= ${KING_SATIN.metalness.toFixed(3)};`,
       )
@@ -506,7 +547,7 @@ export function applyKingSatinGold(
         `{
           // all three channels scaled alike, so the gold rolls off as gold, not to pale yellow
           float kingLuma2 = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
-          outgoingLight = mix( vec3( kingLuma2 ), outgoingLight, ${(KING_SATIN.outSaturation * tune.saturation).toFixed(3)} );
+          outgoingLight = mix( vec3( kingLuma2 ), outgoingLight, ${outSatExpr} );
           outgoingLight = max( outgoingLight, vec3( 0.0 ) );${exposureCode}
           float kingMax = max( max( outgoingLight.r, outgoingLight.g ), outgoingLight.b );${contrastCode}
           if ( kingMax > ${KING_SATIN.kneeStart.toFixed(3)} ) {
