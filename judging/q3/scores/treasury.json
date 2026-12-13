@@ -17,24 +17,46 @@
     "views": {
       "walk": {
         "setup_view": "treasury.s05",
-        "pos": [6.2, -1.85, -39.5],
-        "lookAt": [10.5, -2.3, -40.5],
+        "pos": [
+          6.2,
+          -1.85,
+          -39.5
+        ],
+        "lookAt": [
+          10.5,
+          -2.3,
+          -40.5
+        ],
         "vfov": 43,
         "draws_per_leg": 30,
-        "base_legs_ms": [871.6, 872.8, 868.2],
+        "base_legs_ms": [
+          871.6,
+          872.8,
+          868.2
+        ],
         "base_median_ms": 871.6,
         "base_spread_pct": 0.53,
-        "trial_legs_ms": [836.1, 838.4],
+        "trial_legs_ms": [
+          836.1,
+          838.4
+        ],
         "trial_mean_ms": 837.25,
         "delta_pct": -3.94,
         "pass": true
       },
       "treasury.s05": {
         "draws_per_leg": 30,
-        "base_legs_ms": [1067.3, 1074.8, 1064.4],
+        "base_legs_ms": [
+          1067.3,
+          1074.8,
+          1064.4
+        ],
         "base_median_ms": 1067.3,
         "base_spread_pct": 0.97,
-        "trial_legs_ms": [876.5, 870.4],
+        "trial_legs_ms": [
+          876.5,
+          870.4
+        ],
         "trial_mean_ms": 873.45,
         "delta_pct": -18.16,
         "pass": true
@@ -53,5 +75,71 @@
     "Reverse doorway view shows a faint rectangular shading edge around the west archway jamb plane on the adjacent sandstone wall.",
     "Upper ceiling plank seams remain slightly dark and low-contrast compared to the well-lit floor flagstones and mid-wall hieroglyphs.",
     "Minor specular flatness on the far-left gold offering vessels' undersides where torchlight grazes the sand mound."
-  ]
+  ],
+  "scope_note": "Passed score 9.9 at ac95950e covers fixed judged views only (treasury.s05). Re-Judge 221 on 6db54856 FAILED timing on the walking camera (+5.37% > +2.0% ceiling, base spread 1.02%); passed head remains ac95950e. Newer head 32d54b9fd sits on top and is unjudged.",
+  "known_player_path_defects": [
+    "Walking camera ([7.6,-1.85,-39.75]->[12.0,-1.85,-39.75], vfov 43) regressed +5.37% vs baseline 242c116b at 6db54856.",
+    "Doorway threshold step / west arch shading changes on newer head 32d54b9fd pending judge verification."
+  ],
+  "rejudge_221_attempt": {
+    "commit": "6db548565",
+    "verdict": "FAIL (timing on walking camera)",
+    "look_check": "9.9 look HELD cleanly on treasury.s05 and walking camera (13-stave coopered vaulted chest lid with bronze bindings & lockplate hasp, silvery cobwebs, gold vessel bounce, scorpion jewel lapis contrast).",
+    "freshness_fix_826e6355": {
+      "present": true,
+      "commit": "c9777eba3"
+    },
+    "sheet": "judging/q3/sheets/treasury-6db54856-sheet.jpg",
+    "frametime": {
+      "method": "5-leg 30-draw A/B/A/B/A",
+      "treasury.s05": {
+        "A1": 1073.0,
+        "B1": 870.1,
+        "A2": 1099.4,
+        "B2": 901.4,
+        "A3": 1100.4,
+        "base_median_ms": 1099.4,
+        "base_spread_pct": 2.49,
+        "trial_mean_ms": 885.75,
+        "delta_vs_base_median_pct": -19.43,
+        "spread_note": "Base spread 2.49% > 1.5%; trial ran faster than every individual base leg.",
+        "draw_calls": 50,
+        "triangles": 80999,
+        "base_draw_calls": 50,
+        "base_triangles": 80850,
+        "verdict": "PASS"
+      },
+      "treasury.walk": {
+        "camera": {
+          "pos": [
+            7.6,
+            -1.85,
+            -39.75
+          ],
+          "lookAt": [
+            12.0,
+            -1.85,
+            -39.75
+          ],
+          "vfov": 43
+        },
+        "A1": 699.2,
+        "B1": 744.0,
+        "A2": 699.1,
+        "B2": 729.3,
+        "A3": 692.1,
+        "base_median_ms": 699.1,
+        "base_spread_pct": 1.02,
+        "trial_mean_ms": 736.65,
+        "delta_vs_base_median_pct": 5.37,
+        "draw_calls": 44,
+        "triangles": 75915,
+        "base_draw_calls": 43,
+        "base_triangles": 73614,
+        "verdict": "FAIL (> +2.0% ceiling)"
+      }
+    },
+    "tests": "not run after walking-camera timing FAIL",
+    "timestamp_mst": "2026-12-13 04:15 MST"
+  }
 }
