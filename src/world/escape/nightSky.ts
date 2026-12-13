@@ -402,6 +402,11 @@ interface SavedMaterialColor {
   color: THREE.Color;
 }
 
+interface SavedBasicMaterialColor {
+  mat: THREE.MeshBasicMaterial;
+  color: THREE.Color;
+}
+
 interface SavedHorizonMaterial {
   mat: THREE.MeshStandardMaterial;
   color: THREE.Color;
@@ -773,6 +778,7 @@ interface SavedSceneState {
   lampDecay: number | null;
   lampColor: THREE.Color | null;
   savedGroundColors: SavedMaterialColor[];
+  savedUnlitRockColors: SavedBasicMaterialColor[];
   savedHorizonMats: SavedHorizonMaterial[];
   savedHorizonNormals: SavedHorizonNormals[];
   savedDaytimeHaze: SavedDaytimeHaze[];
@@ -806,6 +812,7 @@ export class EscapeNightAtmosphereController {
   private readonly tmpNightHemiGround = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiGroundHex);
   private readonly tmpNightLampColor = new THREE.Color(ESCAPE_NIGHT_SPEC.campLampColorHex);
   private readonly tmpNightGroundColor = new THREE.Color(0x6d788b);
+  private readonly tmpNightUnlitRockColor = new THREE.Color(0x365ce0);
   private readonly tmpNightHorizonColor = new THREE.Color(0x647ca4);
   private readonly tmpDayBgFallback = new THREE.Color(0xd8b88c);
 
@@ -872,6 +879,28 @@ export class EscapeNightAtmosphereController {
         }
       });
 
+      // Cool & darken unlit MeshBasicMaterial slot-canyon rock walls (Front 177230b2+)
+      // during night escape so warm daytime vertex-lit canyon rock matches the moonlit
+      // exterior slate without altering daylight or standalone MeshStandardMaterial builds.
+      const savedUnlitRockColors: SavedBasicMaterialColor[] = [];
+      const seenBasicRockMats = new Set<THREE.MeshBasicMaterial>();
+      const registerUnlitRockMesh = (node: THREE.Object3D): void => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshBasicMaterial && !seenBasicRockMats.has(m)) {
+            seenBasicRockMats.add(m);
+            savedUnlitRockColors.push({ mat: m, color: m.color.clone() });
+          }
+        }
+      };
+      for (const rockName of ['front_slot_canyon_walls', 'front_cliff_tie_ins']) {
+        const rockObj = scene.getObjectByName(rockName);
+        if (rockObj) {
+          rockObj.traverse(registerUnlitRockMesh);
+        }
+      }
+
       // Fade out sunlit daytime desert haze wisps & motes during night escape so
       // the 32x32 golden sunset haze ribbons never paint vertical bands across s13b sand.
       const savedDaytimeHaze: SavedDaytimeHaze[] = [];
@@ -913,6 +942,7 @@ export class EscapeNightAtmosphereController {
         lampDecay: lampLight ? lampLight.decay : null,
         lampColor: lampLight ? lampLight.color.clone() : null,
         savedGroundColors,
+        savedUnlitRockColors,
         savedHorizonMats: [],
         savedHorizonNormals: [],
         savedDaytimeHaze,
@@ -1040,6 +1070,9 @@ export class EscapeNightAtmosphereController {
     for (const entry of s.savedGroundColors) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightGroundColor, blend);
     }
+    for (const entry of s.savedUnlitRockColors) {
+      entry.mat.color.lerpColors(entry.color, this.tmpNightUnlitRockColor, blend);
+    }
     for (const entry of s.savedHorizonMats) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightHorizonColor, blend);
       entry.mat.normalScale.set(
@@ -1108,6 +1141,9 @@ export class EscapeNightAtmosphereController {
       s.scene.remove(this.framing.group);
     }
     for (const entry of s.savedGroundColors) {
+      entry.mat.color.copy(entry.color);
+    }
+    for (const entry of s.savedUnlitRockColors) {
       entry.mat.color.copy(entry.color);
     }
     for (const entry of s.savedHorizonMats) {
