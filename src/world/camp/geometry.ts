@@ -1012,8 +1012,8 @@ export function buildCanyonCliffsGeometry(
       : Math.max(10, cfg.cliffSubdiv + 6);
     const segZ = isVisibleMouthCliff
       ? tier === 'film'
-        ? 6
-        : 4
+        ? 12
+        : 10
       : isBendFillCliff
         ? 6
         : tier === 'film'
@@ -1067,7 +1067,33 @@ export function buildCanyonCliffsGeometry(
       // Soften high-frequency horizontal/vertical crack pinching near the upper rim so the skyline reads as
       // weathered layered sandstone bluffs rather than sharp low-poly triangular zig-zags against the far haze.
       const rimSmooth = 1 - smoothstep(0.76, 1.0, hNorm) * 0.72;
-      const insetX = 1 - (strataLedge * 0.030 + crevice * 0.042 * rimSmooth) * faceMask;
+      // Sculpt the canyon-mouth cheek faces (cliff_bent_left +X end & cliff_bent_right -X end) with
+      // strictly inward-only (>= 0) Z-varying sedimentary strata ledges and crevices that fade cleanly at the
+      // front/back Z edges so the walkable opening never narrows and the mouth silhouette stays preserved.
+      const cheekMask =
+        spec.id === 'cliff_bent_left'
+          ? smoothstep(0.92, 1.0, uAlong)
+          : spec.id === 'cliff_bent_right'
+            ? smoothstep(0.08, 0.0, uAlong)
+            : 0;
+      let cheekInset = 0;
+      let cheekCrevice = 0;
+      let cheekStrataVal = 0;
+      if (cheekMask > 0) {
+        const zEdge = Math.abs(z) / (sz * 0.5);
+        const zInterior = 1 - smoothstep(0.75, 1.0, zEdge);
+        const cheekPillar = Math.sin(z * 1.35 + Math.sin(y * 0.24 + phase) * 0.55 + phase) * 0.5 + 0.5;
+        const cheekWarp = Math.sin(z * 0.42 + phase) * 0.025;
+        const cheekShelf = Math.sin((hNorm + cheekWarp) * 8.5 * Math.PI) * 0.5 + 0.5;
+        cheekStrataVal = smoothstep(0.22, 0.78, cheekShelf);
+        cheekCrevice = Math.min(
+          1,
+          Math.pow(1 - Math.abs(Math.sin(z * 1.45 - Math.cos(y * 0.34 + phase) * 0.38 + phase * 1.7)), 3.2),
+        );
+        // Strictly inward-only (0..~19 cm recess) in the cheek interior (0 at front/back Z edges)
+        cheekInset = (cheekPillar * 0.004 + cheekStrataVal * 0.004 + cheekCrevice * 0.005 * rimSmooth) * cheekMask * zInterior;
+      }
+      const insetX = 1 - (strataLedge * 0.030 + crevice * 0.042 * rimSmooth + cheekInset) * faceMask;
       const insetZ =
         1 -
         (buttress * 0.20 + strataLedge * 0.095 + crevice * 0.22 * rimSmooth) * faceMask;
@@ -1141,8 +1167,8 @@ export function buildCanyonCliffsGeometry(
       const sunlitCrest = smoothstep(0.44, 0.94, hNorm);
       const footDust = isInteriorGorgeCliff ? 0 : 1 - smoothstep(0.0, 0.22, hNorm);
       const footShadow = isInteriorGorgeCliff ? 0.56 + 0.44 * smoothstep(0.0, 0.24, hNorm) : 1.0;
-      const recessDark = crevice * 0.58 + (1 - buttress) * 0.30;
-      const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.22);
+      const recessDark = Math.min(0.88, crevice * 0.58 + (1 - buttress) * 0.30 + cheekCrevice * cheekMask * 0.46);
+      const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.22) + cheekStrataVal * cheekMask * 0.16;
       const gorgeShade = (isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0) * footShadow;
       const vR = Math.max(
         0.18,
