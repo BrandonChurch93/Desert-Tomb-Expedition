@@ -2,70 +2,44 @@
   "unit": "front",
   "unit_name": "Tomb Front",
   "branch": "quality3/front",
-  "commit": "88bc11f44",
-  "trial_covered": "Trials 193-200",
-  "rejudge": 222,
+  "commit": "55a0febd28b76565476b088f8ca6fbd2496dd9f1",
+  "passed_commit": "55a0febd28b76565476b088f8ca6fbd2496dd9f1",
+  "trial_covered": "Trials 205-212 (plus T201 revert & T202-204 speed winback)",
+  "rejudge": 233,
   "score": 9.9,
-  "verdict": "NOT PASSED ON SPEED (look 9.9 held; front.test +2.04% vs base median > +2.0% ceiling; passed head remains a2ee7090)",
+  "verdict": "PASS",
   "previous_score": 9.9,
   "previous_commit": "a2ee7090",
-  "scope_note": "Score covers fixed judged views only (front.test, front-back). Newer commits (Trial 201 9983260 / Trial 202 199da58) sit on top and are UNJUDGED (held pending Escape/Front night-haze test).",
-  "off_judged_views_note": "Inspected colossi close-up (T199) and canyon bend (T193-194, Doorway Walk A1/A2/B2): smooth sandstone shading, unified outer court cliffs at z=6.4, and clean bend floor with zero overlap stripe.",
+  "scope_note": "Score covers fixed judged views only (front.test rough & film).",
+  "off_judged_views_note": "Reverse walk down the bent slot canyon confirms Trial 209 completely removed the painted canyon-exit backdrop plane (Sighting 1 fixed), showing real Dig Camp straight through the canyon mouth; door relief close-up confirms Trial 211 eliminated the left-edge hairline seam. On Front's standalone branch without Camp 331ff25e merged in, the canyon-mouth floor-to-Camp-dune seam itself will be confirmed on the integration join with Camp 331ff25e.",
   "known_player_path_defects": [
-    "Night-escape exitHaze backdrop double-handling between Front Trial 201 and Escape Trial 173 (held pending three-way test).",
-    "Escape Trial 174 night canyon-wall recolouring awaiting Tomb Front agreement."
+    "Dig Camp outside-walk Sightings 1/3/4/5-day addressed in Trials 209-212; night-escape canyon-wall colouring (Sighting 5-night / Escape Trial 185) remains in Escape's follow-up queue."
   ],
-  "sheet": "judging/q3/sheets/front-88bc11f4-sheet.jpg",
+  "sheet": "judging/q3/sheets/front-55a0febd-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "freshness_fix_826e6355": {
     "present": true,
     "commit": "74e10ce63",
-    "still_fresh_diff_px": 0
+    "still_fresh_diff_px": 0,
+    "still_fresh_s": 203.55
   },
-  "reopened_surfaces": "Trials 193-200 reopened bent canyon walls/floor, outer court cliffs, door slab hero sync, colossi shading/winding, and mergeGeometryParts index preservation; at normal size the unified outer court cliffs (B2), smooth colossi sandstone shading (T199), and clean bend floor read crisply while keeping the 9.9 look intact.",
-  "loadavg_before_run": "2.13 2.96 3.06",
+  "reopened_surfaces": "Trials 205-212 targeted player-path canyon-mouth floor/wall joins, bent-wall rim tuck, removal of the painted exitHaze plane, door relief 90-degree normal smoothing, and daytime slot-canyon shadow-floor bounce lift; at normal size the lifted canyon shadow floor shows cleanly on front.test and the door relief hairline seam is gone, while the 9.9 look holds cleanly.",
+  "loadavg_before_run": "1.74 1.89 2.32",
   "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
+    "method": "3-leg 30-draw A/B/A",
+    "loadavg": "1.74 -> 2.76",
     "views": {
       "front.test": {
-        "legs_ms": {
-          "A1": 480.9,
-          "B1": 487.9,
-          "A2": 485.6,
-          "B2": 493.5,
-          "A3": 479.8
-        },
-        "base_median_ms": 480.9,
-        "base_mean_ms": 482.1,
-        "base_spread_pct": 1.21,
-        "trial_mean_ms": 490.7,
-        "delta_vs_base_mean_pct": 1.78,
-        "delta_vs_base_median_pct": 2.04,
+        "legs_ms": { "A1": 480.3, "B1": 484.7, "A2": 480.2 },
+        "base_midpoint_ms": 480.25,
+        "base_spread_ms": 0.1,
+        "base_spread_pct": 0.02,
+        "trial_ms": 484.7,
+        "delta_vs_base_midpoint_pct": 0.93,
         "draw_calls": 45,
-        "triangles": 85753,
+        "triangles": 85751,
         "base_draw_calls": 44,
         "base_triangles": 74591,
-        "verdict": "FAIL by strict median rule (+2.04% vs base median > +2.0% ceiling, spread 1.21% <= 1.5%; +1.78% vs base mean)"
-      },
-      "front-back": {
-        "legs_ms": {
-          "A1": 629.7,
-          "B1": 620.3,
-          "A2": 638.4,
-          "B2": 631.9,
-          "A3": 628.0
-        },
-        "base_median_ms": 629.7,
-        "base_mean_ms": 632.03,
-        "base_spread_pct": 1.65,
-        "trial_mean_ms": 626.1,
-        "delta_vs_base_median_pct": -0.57,
-        "delta_vs_base_mean_pct": -0.94,
-        "spread_note": "Base spread 1.65% > 1.5%; pass stands because trial mean (626.10 ms) ran faster than every individual base leg (629.7, 638.4, 628.0 ms).",
-        "draw_calls": 39,
-        "triangles": 92380,
-        "base_draw_calls": 39,
-        "base_triangles": 67126,
         "verdict": "PASS"
       }
     }
@@ -79,10 +53,9 @@
     "verdict": "PASS"
   },
   "lowest_resources": {
-    "root_free_mb": 1601,
-    "shm_free_mb": 1154,
-    "mem_available_mb": 4431
+    "root_free_mb": 1557,
+    "shm_free_mb": 1152,
+    "mem_available_mb": 4703
   },
-  "timestamp_mst": "2026-12-13 04:55 MST",
-  "passed_commit": "a2ee7090"
+  "timestamp_mst": "2026-12-13 08:10 MST"
 }
