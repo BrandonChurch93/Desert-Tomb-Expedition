@@ -3556,6 +3556,14 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float dadoStar = dadoZone * smoothstep( 0.34, 0.52, wLum );
                 diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 0.82, 0.42 ), dadoStar );
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.28, 0.19, 0.10 ), dadoDust );
+                // Warm sun-baked limestone masonry grain on the lower side-wall dado right beside the sunlit entrance threshold
+                // (z = 0..-7.2, Re-Judge 200 Gap #3) fading naturally into the darker interior ramp walls.
+                float threshProx = smoothstep( -7.2, -0.4, vRampWallZY.x );
+                float dadoCourse = smoothstep( 0.04, 0.10, abs( fract( vRampWallZY.y * 3.1 ) - 0.5 ) );
+                float dadoGrain = 0.5 + 0.5 * sin( vRampWallZY.x * 24.0 + vRampWallZY.y * 9.0 + sin( vRampWallZY.y * 32.0 ) * 0.9 ) * cos( vRampWallZY.x * 13.0 - vRampWallZY.y * 38.0 );
+                float dadoStrata = 0.5 + 0.5 * sin( vRampWallZY.y * 18.0 + sin( vRampWallZY.x * 3.8 ) * 0.55 );
+                float threshMasonry = dadoZone * threshProx * ( 0.45 + 0.55 * dadoGrain ) * ( 0.62 + 0.38 * dadoStrata ) * ( 0.72 + 0.28 * dadoCourse );
+                diffuseColor.rgb += vec3( 0.115, 0.078, 0.038 ) * threshMasonry * ( 0.74 + 0.26 * notGoldStar );
                 // Weather & deepen the bright pale rings around the recessed wall dart-holes (just above the dado frieze)
                 // into dusty carved sandstone bevels so they read as recessed stone arrow-ports rather than painted rings (S03).
                 float dartBandY = smoothstep( 1.14, 1.24, vRampWallZY.y ) * ( 1.0 - smoothstep( 1.48, 1.60, vRampWallZY.y ) );
@@ -3566,7 +3574,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.wall.v9';
+        mat.customProgramCacheKey = () => 'ramp.baked.wall.v10';
       }
       materials.set(name, mat);
     }),
