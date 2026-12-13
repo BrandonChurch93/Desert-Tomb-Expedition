@@ -2407,8 +2407,20 @@ export function buildCourtFlagstonePaving(
     const centerSandY = sampleSandY(cx, cz);
     const centerTopY = centerSandY + slab.lift;
 
-    // Center vertex of top face
-    const cIdx = pushVert(cx, centerTopY, cz, tiltX * 0.6, 1.0, tiltZ * 0.6, baseR, baseG, baseB);
+    // Subtle center-slab foot-worn sandstone highlight on proud aisle slabs vs wind-dusted outer stones
+    const centerWear = 1.0 + (1.0 - slab.outerFade) * 0.045;
+    const dustTint = slab.outerFade * 0.035;
+    const cIdx = pushVert(
+      cx,
+      centerTopY,
+      cz,
+      tiltX * 0.6,
+      1.0,
+      tiltZ * 0.6,
+      baseR * centerWear + dustTint,
+      baseG * centerWear + dustTint * 0.85,
+      baseB * centerWear + dustTint * 0.55,
+    );
 
     const topRing: number[] = [];
     const botRing: number[] = [];
@@ -2430,27 +2442,37 @@ export function buildCourtFlagstonePaving(
 
       // Top bevel edge normal tilts slightly outward for raking-sun bevel catchlights
       const outLen = Math.max(1e-4, Math.hypot(ox, oz));
-      const enx = (ox / outLen) * 0.28 + tiltX * 0.4;
-      const enz = (oz / outLen) * 0.28 + tiltZ * 0.4;
-      const thresholdAO = tz < 0.62 ? 0.52 + 0.48 * Math.max(0, Math.min(1, (tz - 0.46) / 0.16)) : 1.0;
-      const edgeDark = (0.93 + (hash(slab.seed * 23 + i) - 0.5) * 0.06) * thresholdAO;
+      const dirX = ox / outLen;
+      const dirZ = oz / outLen;
+      const enx = dirX * 0.28 + tiltX * 0.4;
+      const enz = dirZ * 0.28 + tiltZ * 0.4;
+      // Raking sun from upper-left (-X, -Z) catches sun-facing chipped stone bevels and shades lee edges
+      const sunBevel = -(dirX * 0.68 + dirZ * 0.58);
+      const bevelLight = 1.0 + sunBevel * 0.085;
+      // Contact shadow tucked along the tomb threshold (z < 0.62) and flanking colossi plinth bases (|x| > 0.52)
+      const thresholdAO = tz < 0.62 ? 0.50 + 0.50 * Math.max(0, Math.min(1, (tz - 0.46) / 0.16)) : 1.0;
+      const aisleMask = tz < 2.18 ? Math.max(0, Math.min(1, (2.18 - tz) / 0.34)) : 0;
+      const plinthEdge = Math.max(0, Math.min(1, (Math.abs(tx) - 0.52) / 0.24));
+      const plinthAO = 1.0 - aisleMask * plinthEdge * 0.28;
+      const edgeDark = (0.91 + (hash(slab.seed * 23 + i) - 0.5) * 0.06) * thresholdAO * plinthAO * bevelLight;
       topRing.push(pushVert(tx, topY, tz, enx, 0.94, enz, baseR * edgeDark, baseG * edgeDark, baseB * edgeDark));
 
-      // Lower chamfered skirt flares 0.032 m outward and sinks 0.085 m into the sand
-      const sx = tx + (ox / outLen) * 0.032;
-      const sz = tz + (oz / outLen) * 0.032;
+      // Lower chamfered skirt flares 0.032 m outward and sinks 0.085 m into the sand with deep joint crevice AO
+      const sx = tx + dirX * 0.032;
+      const sz = tz + dirZ * 0.032;
       const botY = sandAtEdge - 0.085;
+      const jointShadow = (0.50 + Math.max(0, sunBevel) * 0.12) * thresholdAO * plinthAO;
       botRing.push(
         pushVert(
           sx,
           botY,
           sz,
-          (ox / outLen) * 0.86,
+          dirX * 0.86,
           0.42,
-          (oz / outLen) * 0.86,
-          baseR * 0.78,
-          baseG * 0.74,
-          baseB * 0.68,
+          dirZ * 0.86,
+          baseR * jointShadow,
+          baseG * jointShadow * 0.92,
+          baseB * jointShadow * 0.82,
         ),
       );
     }
