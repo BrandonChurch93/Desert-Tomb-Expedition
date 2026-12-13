@@ -855,7 +855,7 @@ export function buildKeyroomGeometry(
       // Underside around spike collars: keep sockets deeply shadowed while rough-hewn stone ribs between collars
       // catch warm upward torch bounce from the far-wall and right-wall torches (Re-Judge 133 Gap #3)
       const underFactor = Math.max(0, 1 - Math.max(0, my) / 0.11);
-      const underDark = underFactor * 0.25;
+      const underDark = underFactor * 0.30;
       // Localized dark socket shadows where each bronze spike collar seats into the limestone underside
       let socketDark = 0;
       if (my < 0.09) {
@@ -925,7 +925,7 @@ export function buildKeyroomGeometry(
         Math.max(0, Math.min(1, (mz - (frontFaceZ - 0.28)) / 0.28)) *
         Math.exp(-Math.pow((my - 0.075) / 0.13, 2)) *
         (0.45 + 0.55 * rightEdgeSmooth) *
-        0.26;
+        0.32;
       const rearSoffitDepth = underFactor * Math.max(0, Math.min(1, ((frontFaceZ - 0.20) - mz) / 1.25)) * 0.24;
       // Dark seepage streaks & pale limestone dust trail where the left sand curtain pours off the front-left monolith face (S07)
       const frontMask = Math.max(0, Math.min(1, (mz - (frontFaceZ - 0.24)) / 0.24));
@@ -940,11 +940,11 @@ export function buildKeyroomGeometry(
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.16;
       const shade = Math.max(
         0.08,
-        Math.min(1.62, (1.0 - underDark - rearSoffitDepth - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark - seepageDark) + rightTorchRim + frontLipCatch + underWarmBounce + chiselScar + soffitDust + dustStreak + strata + grit),
+        Math.min(1.58, (1.0 - underDark - rearSoffitDepth - socketDark - crackDark - jointDark - seamDark - upperDark - leftSideDark - seepageDark) + rightTorchRim + frontLipCatch + underWarmBounce + chiselScar + soffitDust + dustStreak + strata + grit),
       );
-      mCol[i * 3] = shade * (1.0 + rightTorchRim * 0.38 + underWarmBounce * 0.42 + soffitDust * 0.14 + dustStreak * 0.10 + frontLipCatch * 0.18 - socketDark * 0.14);
-      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.15 + underWarmBounce * 0.18 + soffitDust * 0.16 + dustStreak * 0.12 + frontLipCatch * 0.18 - socketDark * 0.18);
-      mCol[i * 3 + 2] = shade * (0.90 - rightTorchRim * 0.18 - underWarmBounce * 0.14 + soffitDust * 0.22 + dustStreak * 0.16 + frontLipCatch * 0.24 - socketDark * 0.20);
+      mCol[i * 3] = shade * (0.98 + rightTorchRim * 0.20 + underWarmBounce * 0.32 + soffitDust * 0.14 + dustStreak * 0.12 + frontLipCatch * 0.18 - socketDark * 0.14);
+      mCol[i * 3 + 1] = shade * (0.96 + rightTorchRim * 0.17 + underWarmBounce * 0.18 + soffitDust * 0.16 + dustStreak * 0.14 + frontLipCatch * 0.19 - socketDark * 0.18);
+      mCol[i * 3 + 2] = shade * (0.94 + rightTorchRim * 0.06 - underWarmBounce * 0.08 + soffitDust * 0.22 + dustStreak * 0.20 + frontLipCatch * 0.26 - socketDark * 0.20);
     }
     slabMonolithGeo.setAttribute('color', new THREE.BufferAttribute(mCol, 3));
   }
