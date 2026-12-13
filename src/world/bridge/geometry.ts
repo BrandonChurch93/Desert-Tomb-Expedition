@@ -605,7 +605,7 @@ export function buildBridgeGeometry(
   }
 
   // 7. Gilded doorway surround + stepped torus moulding + cavetto cornice + sculpted rayed gold sun disc (S06)
-  //    plus rear gilded doorway trim at z = -65.96 so the gallery-looking-back view sees a finished gilded frame.
+  //    (Key Room owns its own entry frame at z = -66.0 and corridors_portals_minor lines the z = -65..-66 throat.)
   {
     const parts: GeometryPart[] = [];
     // Primary front gilded surround (bridge side, z = -64.96)
@@ -628,10 +628,6 @@ export function buildBridgeGeometry(
     addBox(parts, [-0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
     addBox(parts, [0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
     addBox(parts, [0, -1.24, -64.91], [1.46, 0.16, 0.14]);
-    // Recessed 0.88 m doorway jamb returns & soffit stepping back into the Key Room passage (z = -65.00..-65.88)
-    addBox(parts, [-0.61, -2.37, -65.44], [0.06, 2.26, 0.88]);
-    addBox(parts, [0.61, -2.37, -65.44], [0.06, 2.26, 0.88]);
-    addBox(parts, [0, -1.27, -65.44], [1.26, 0.06, 0.88]);
     // Recessed decorative Egyptian frieze fillets & torus roll moulding catching specular highlights
     addBox(parts, [-0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
     addBox(parts, [0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
@@ -646,11 +642,6 @@ export function buildBridgeGeometry(
     });
     addBox(parts, [0, -0.82, -64.86], [2.28, 0.18, 0.24]);
     addBox(parts, [0, -0.66, -64.79], [2.48, 0.14, 0.34]);
-    // Rear gilded surround trim (keyroom/gallery-looking-back side, z = -65.96)
-    addBox(parts, [-0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
-    addBox(parts, [0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
-    addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
-    addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
 
     // Large sculpted hammered-gold sun disc on the lintel with 18 bold short wavy rays (matching S06)
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
@@ -1144,6 +1135,10 @@ export function buildBridgeGeometry(
         matrix: makeTransform(r.pos[0], r.pos[1], r.pos[2], r.rot[0], r.rot[1], r.rot[2]),
       });
     }
+    // Dressed sandstone threshold sill slab across the bridge-to-keyroom doorway throat
+    // (z in [-65.998, -65.002], top at y = -3.496 = +4 mm above -3.500, < 5 mm step, 0 extra draw calls)
+    // so bk_bridge_shell (-3.500) and corridors_portals_minor (-3.516..-3.499) do not slice into bright triangles.
+    addBox(parts, [0, -3.508, -65.50], [1.2, 0.024, 0.996]);
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
     const brinkMesh = tagMesh(new THREE.Mesh(geo, materials.entryBrink), 'bridge_entry_brink', {
