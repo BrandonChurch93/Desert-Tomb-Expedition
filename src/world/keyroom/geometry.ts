@@ -43,6 +43,7 @@ export interface BuiltKeyroomGeometry {
   readonly largeGearMesh: THREE.Mesh;
   readonly smallGearMesh: THREE.Mesh;
   readonly counterweightsMesh: THREE.Mesh;
+  readonly recessChainMesh: THREE.Mesh;
   readonly entryDoorMesh: THREE.Mesh;
   readonly exitDoorMesh: THREE.Mesh;
   readonly flameCoreMeshes: THREE.Mesh[];
@@ -1184,17 +1185,26 @@ export function buildKeyroomGeometry(
   // 7. Iron Chains, Pulleys, and Movable Counterweights
   // ---------------------------------------------------------------------------
   const chainParts: GeometryPart[] = [];
-  // Hanging chain inside the gear recess (0.75 m visible from recess top down to gear teeth)
+  // Counterweight suspension chain inside the gear recess (runs from recess top -1.30 down to the
+  // counterweight top shackle at -2.665 and moves upward synchronously with the counterweight by
+  // +descentM * 0.78 so no link ever cuts into or dangles below the counterweight at any ceiling height)
+  const recessChainParts: GeometryPart[] = [];
   appendChainParts(
-    chainParts,
+    recessChainParts,
     KEYROOM_GEAR_RECESS.chainX,
     KEYROOM_GEAR_RECESS.chainZ,
-    KEYROOM_GEAR_RECESS.topY - 0.02,
-    KEYROOM_GEAR_RECESS.topY - 0.78,
+    KEYROOM_GEAR_RECESS.topY,
+    -2.705,
     0.055,
     0.028,
     0.008,
     tierCfg.chainLinkSegments,
+  );
+  const recessChainMesh = registerMesh(
+    'keyroom_recess_chain_iron',
+    mergeGeometryParts(recessChainParts),
+    materials.forgedIron,
+    { solidName: 'Gear recess counterweight suspension chain', kind: 'prop', moves: true },
   );
 
   // Four corner iron suspension chains anchored directly to the top of the spiked ceiling slab
@@ -1976,6 +1986,7 @@ export function buildKeyroomGeometry(
     largeGearMesh,
     smallGearMesh,
     counterweightsMesh,
+    recessChainMesh,
     entryDoorMesh,
     exitDoorMesh,
     flameCoreMeshes,

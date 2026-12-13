@@ -200,6 +200,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const smMidZ = 0.5 * (smMinZ + smMaxZ);
       const smRad = Math.max(0.05, 0.5 * Math.max(smMaxY - smMinY, smMaxZ - smMinZ));
 
+      // Hide the stationary neutral_bone chain triangles (and any stray triangles bridging neutral_bone
+      // to gear_small or counterweight_chain) in the index buffer without modifying the shared GLB.
+      // Key Room's own recessChainMesh supplies the synchronized vertical chain attached cleanly to
+      // the top of the counterweight drum so no link ever cuts into or dangles below the drum.
+      const idxAttr = geo.getIndex();
+      if (idxAttr) {
+        const kept: number[] = [];
+        for (let t = 0; t + 2 < idxAttr.count; t += 3) {
+          const a = idxAttr.getX(t);
+          const b = idxAttr.getX(t + 1);
+          const c = idxAttr.getX(t + 2);
+          if (boneRole[a] !== 0 && boneRole[b] !== 0 && boneRole[c] !== 0) {
+            kept.push(a, b, c);
+          }
+        }
+        if (kept.length > 0 && kept.length < idxAttr.count) {
+          geo.setIndex(kept);
+          geo.computeBoundingSphere();
+        }
+      }
+
       const cwSpanY = Math.max(0.05, cwMaxY - cwMinY);
 
       const colors = new Float32Array(pos.count * 3);
@@ -367,8 +388,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     built.spikedCeiling.position.y = clamped;
 
     const descentM = KEYROOM_SPIKED_CEILING.restUndersideY - clamped;
-    // Counterweights rise inversely along their vertical guide rods as the slab descends
+    // Counterweights and their upper recess chain rise inversely as the slab descends
     built.counterweightsMesh.position.y = -2.9 + descentM * 0.78;
+    built.recessChainMesh.position.y = descentM * 0.78;
     // Interlocking bronze gears counter-rotate proportionally to slab travel
     const largeAngle = descentM * 2.5;
     built.largeGearMesh.rotation.x = largeAngle;
