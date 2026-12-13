@@ -221,12 +221,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const hammerPatina = 0.5 + 0.5 * Math.sin(ang * 7.0 + yFrac * 11.0) * Math.cos(ang * 5.0 - yFrac * 8.5);
           const oilStreak = Math.max(0, Math.sin(ang * 6.0 + 1.1)) * Math.exp(-Math.pow((1 - yFrac) / 0.55, 2));
           const roomEdge = Math.max(0, Math.min(1, Math.max(0, nx) * 0.72 + Math.max(0, ny) * 0.54 + Math.abs(nz) * 0.30));
-          const bodyRim = (0.09 + 0.36 * roomEdge * roomEdge) * (0.82 + 0.36 * hammerPatina) * (1 - 0.32 * oilStreak);
-          const hoopGraze = hoopBand * Math.pow(roomEdge, 1.55) * 0.54;
-          const fireGraze = bevelLip * Math.pow(roomEdge, 1.75) * 0.92;
-          colors[i * 3] = 0.055 + bodyRim * 0.18 + hoopGraze * 0.78 + fireGraze * 0.86;
-          colors[i * 3 + 1] = 0.058 + bodyRim * 0.16 + hoopGraze * 0.56 + fireGraze * 0.60;
-          colors[i * 3 + 2] = 0.064 + bodyRim * 0.15 + hoopGraze * 0.28 + fireGraze * 0.26;
+          const bodyRim = (0.06 + 0.22 * roomEdge * roomEdge) * (0.78 + 0.44 * hammerPatina) * (1 - 0.45 * oilStreak);
+          const hoopGraze = hoopBand * Math.pow(roomEdge, 1.75) * 0.24;
+          const fireGraze = bevelLip * Math.pow(roomEdge, 2.05) * 0.34;
+          colors[i * 3] = 0.034 + bodyRim * 0.14 + hoopGraze * 0.42 + fireGraze * 0.48;
+          colors[i * 3 + 1] = 0.036 + bodyRim * 0.13 + hoopGraze * 0.35 + fireGraze * 0.38;
+          colors[i * 3 + 2] = 0.042 + bodyRim * 0.13 + hoopGraze * 0.26 + fireGraze * 0.26;
         } else if (role === 0) {
           // Subtle warm grazing rim-catch along the forged-iron chain links
           const linkFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.45));
