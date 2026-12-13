@@ -411,7 +411,7 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v5';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v6';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -419,7 +419,8 @@ function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
         `#include <common>
 varying vec3 vTcLocalPos;
 varying float vTcLowerBounce;
-varying float vTcCapBounce;`,
+varying float vTcCapBounce;
+varying float vTcUpDust;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -433,6 +434,7 @@ vTcLocalPos = transformed;
   float tcUpperCap = smoothstep(2.15, 2.55, transformed.y);
   float tcUnderFace = clamp(0.32 - tcWn.y * 0.78, 0.0, 1.0);
   vTcCapBounce = tcUpperCap * tcUnderFace;
+  vTcUpDust = smoothstep(0.22, 0.88, tcWn.y);
 }`,
       );
     s.fragmentShader = s.fragmentShader
@@ -441,7 +443,8 @@ vTcLocalPos = transformed;
         `#include <common>
 varying vec3 vTcLocalPos;
 varying float vTcLowerBounce;
-varying float vTcCapBounce;`,
+varying float vTcCapBounce;
+varying float vTcUpDust;`,
       )
       .replace(
         '#include <map_fragment>',
@@ -481,7 +484,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, tcWarmSand, 0.88);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * 0.88);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcAbacusColor, tcBandAbacus * 0.78);
 diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.78);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);`,
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);
+// Fine settled golden collapse dust on upward-facing capital ledges, fluted grooves, and broken shaft bevels
+float tcDustGrain = 0.5 + 0.5 * sin(vTcLocalPos.x * 29.0 + vTcLocalPos.z * 23.0) * cos(tcY * 37.0 - vTcLocalPos.x * 17.0);
+float tcSettleMask = clamp(vTcUpDust * (0.42 + 0.34 * tcDustGrain) + tcGroove * (tcBandBell + tcBandAbacus) * 0.22 * vTcUpDust, 0.0, 0.62);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.44, 0.31, 0.15), tcSettleMask * 0.62);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
