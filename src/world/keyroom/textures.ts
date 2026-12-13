@@ -901,18 +901,21 @@ export function createKeyroomTextureAtlas(seed: number, tier: KeyroomTier = 'rou
         alpha = Math.min(0.92, baseFeather * (0.82 + 0.24 * midNoise) + grainDust);
       }
 
-      // Pale chalky desert limestone sand grains + occasional dark pebble specks
+      // Pale chalky desert limestone sand grains + fine golden catchlight quartz specks + occasional dark pebble specks (Re-Judge 204 Gap #1)
       const isPebble = fineGrain > 0.965 && rEff < 0.82;
-      const isBrightGrain = fineGrain < 0.12;
+      const isSparkleGrain = fineGrain < 0.06 && rEff < 0.88;
+      const isBrightGrain = fineGrain < 0.20;
       const tone = isPebble
         ? 0.54
-        : isBrightGrain
-          ? 1.08
-          : 0.86 + midNoise * 0.18 + (fineGrain - 0.5) * 0.12;
+        : isSparkleGrain
+          ? 1.32
+          : isBrightGrain
+            ? 1.18
+            : 0.88 + midNoise * 0.20 + (fineGrain - 0.5) * 0.12;
 
       const idx = (y * moundSize + x) * 4;
-      moundBytes[idx] = clampByte(196 * tone);
-      moundBytes[idx + 1] = clampByte(184 * tone);
+      moundBytes[idx] = clampByte(208 * tone);
+      moundBytes[idx + 1] = clampByte(192 * tone);
       moundBytes[idx + 2] = clampByte(164 * tone);
       moundBytes[idx + 3] = clampByte(alpha * 255);
     }

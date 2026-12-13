@@ -635,10 +635,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const pedApron = Math.exp(-(dFrontPed * dFrontPed) / (0.78 * 0.78));
                         const wear = Math.min(1, pathBand * 0.92 + pedApron * 0.55) * (1 - pedFloorContact * 0.45) * (1 - floorWallContact * 0.65);
                         // Subtle contrast: gently lift the worn warm-sand walking track and feather dust drift around the pedestal foot
-                        shade *= (0.88 + wear * 0.44 + pedDustDrift * 0.16);
-                        rTint = 1.03 + wear * 0.09 + pedDustDrift * 0.10;
-                        gTint = 0.95 + wear * 0.05 + pedDustDrift * 0.06;
-                        bTint = 0.82 + wear * 0.02 - pedDustDrift * 0.04;
+                        // Plus a soft warm sand-grain catchlight where the right-hand golden sunbeam dust curtain hits the lower floor slab seam (Re-Judge 204 Gap #1)
+                        const dShaftHit = Math.hypot((vx - 0.86) / 0.62, (vz - -68.92) / 0.72);
+                        const shaftCatch = Math.exp(-(dShaftHit * dShaftHit)) * (1 - floorWallContact * 0.45);
+                        shade *= (0.88 + wear * 0.44 + pedDustDrift * 0.16 + shaftCatch * 0.28);
+                        rTint = 1.03 + wear * 0.09 + pedDustDrift * 0.10 + shaftCatch * 0.14;
+                        gTint = 0.95 + wear * 0.05 + pedDustDrift * 0.06 + shaftCatch * 0.10;
+                        bTint = 0.82 + wear * 0.02 - pedDustDrift * 0.04 + shaftCatch * 0.02;
                         // Warm torchlit sandstone grounding, deeper +x wall-floor corner occlusion & heel-track patina across the reverse entry doorway threshold (z near -66)
                         if (vz > -67.80) {
                           const zEntry = Math.max(0, Math.min(1, (vz - -67.80) / 1.45));
