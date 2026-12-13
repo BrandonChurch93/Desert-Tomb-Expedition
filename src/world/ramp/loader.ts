@@ -2581,9 +2581,10 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
         const t = tone * sideWarm;
         addLitBox(side * 2.065, cy, -27.64, 0.37, ch, 0.57, djR * t, djG * t * 0.95, djB * t * 0.89, 0.98);
       }
-      // Crisp dark recessed horizontal mortar-joint shadow seams across each pilaster front face (matching T159 lintel joints)
+      // Crisp dark recessed horizontal mortar-joint shadow seams tucked cleanly inside each pilaster face
+      // (|x| = 1.886..2.250, flush at z = -27.356 so no black tabs protrude past the jamb throat when viewed from Hall of Pillars)
       for (const jy of [-3.14, -2.335, -1.525, -0.72, 0.035]) {
-        addLitBox(side * 2.065, jy, -27.348, 0.382, 0.052, 0.032, djR * 0.060, djG * 0.044, djB * 0.028, 0.36);
+        addLitBox(side * 2.068, jy, -27.356, 0.364, 0.052, 0.012, djR * 0.060, djG * 0.044, djB * 0.028, 0.36);
       }
       // Inner recessed reveal jamb step (|x| = 1.76..1.90, y = -3.48..+0.18, deeper in doorway throat)
       addLitBox(side * 1.83, -1.65, -27.80, 0.14, 3.66, 0.44, djR * 0.62, djG * 0.58, djB * 0.54, 0.72);
