@@ -637,16 +637,19 @@ export function buildKeyroomGeometry(
       const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.19) / 0.18));
       const rightBias = 0.36 + 0.64 * rightGrad;
       const topLift = topFace * (0.55 + rimBand * 0.34 * rightBias + Math.pow(rightGrad, 1.45) * 0.30);
-      // Crisp contact AO directly beneath the resting bronze key + faint centuries-old verdigris-bronze mineral stain halo in the porous limestone top
-      const keyDx = (px - 0.01) / 0.23;
-      const keyDz = (pz - 0.005) / 0.072;
-      const keyDist2 = keyDx * keyDx + keyDz * keyDz;
-      const keyContactAO = topFace * (py > 0.99 ? Math.exp(-keyDist2 * 1.85) * 0.54 : 0);
+      // Shaped contact AO directly beneath the resting bronze key (shaft + circular spiked bow + bit) & centuries-old verdigris mineral stain halo in the porous limestone top
+      const keyDx = (px - 0.01) / 0.21;
+      const keyDz = (pz - 0.005) / 0.058;
+      const shaftDist2 = keyDx * keyDx + keyDz * keyDz;
+      const bowDist2 = Math.pow((px + 0.14) / 0.105, 2) + Math.pow((pz - 0.005) / 0.095, 2);
+      const bitDist2 = Math.pow((px - 0.16) / 0.068, 2) + Math.pow((pz + 0.01) / 0.065, 2);
+      const keyFootprint = Math.min(1, Math.exp(-shaftDist2 * 1.95) * 0.92 + Math.exp(-bowDist2 * 1.65) * 0.88 + Math.exp(-bitDist2 * 1.75) * 0.76);
+      const keyContactAO = topFace * (py > 0.99 ? keyFootprint * 0.66 : 0);
       const dustWave = 0.5 + 0.5 * Math.sin(px * 15.7 + pz * 19.3) * Math.cos(px * 11.2 - pz * 13.8);
-      const keyMineralStain = topFace * (py > 0.99 ? Math.exp(-keyDist2 * 0.68) * (0.68 + 0.32 * dustWave) : 0);
+      const keyMineralStain = topFace * (py > 0.99 ? Math.min(1, Math.exp(-shaftDist2 * 0.68) + Math.exp(-bowDist2 * 0.72) * 0.85) * (0.68 + 0.32 * dustWave) : 0);
       // Patchy chalky limestone dust pockets & brighter spall chips gathered along the top rim
       const isChip = py > 1.0015;
-      const rimDust = isChip ? 0.22 : topFace * rimBand * Math.max(0, dustWave - 0.32) * 0.24;
+      const rimDust = isChip ? 0.22 : topFace * rimBand * Math.max(0, dustWave - 0.32) * 0.26;
       const hNoise = Math.sin(px * 27.1 + py * 19.3 + pz * 31.7) * 43758.5453;
       const grit = (hNoise - Math.floor(hNoise) - 0.5) * 0.14;
       const shade = Math.max(
