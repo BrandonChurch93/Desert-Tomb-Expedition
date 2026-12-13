@@ -159,6 +159,21 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
             pos.setX(i, Math.sign(vx) * (isInteriorCap ? 2.195 : 2.19));
             changed = true;
           }
+          // Portal id 2 (hall_to_bridge, z in [-54.05, -53.27], inner passage reveals |x| ~ 1.270 and ~ 1.340):
+          // Snap both jittered ashlar course reveal bands to flush planes (1.270 and 1.340) and tuck interior
+          // horizontal course caps 5 mm behind (1.275 and 1.345) to eliminate 1-px dotted step seams.
+          // Strictly gated to Portal id 2 inner reveal bounds; Hall of Pillars and all other portals are untouched.
+          if (vy >= -3.51 && vy <= 1.41 && vz >= -54.055 && vz <= -53.265) {
+            if (ax >= 1.264 && ax <= 1.276) {
+              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.4 && vy < 1.39 : false;
+              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 1.275 : 1.27));
+              changed = true;
+            } else if (ax >= 1.334 && ax <= 1.346) {
+              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < 1.33 : false;
+              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 1.345 : 1.34));
+              changed = true;
+            }
+          }
         }
         if (changed) pos.needsUpdate = true;
       }
