@@ -503,24 +503,27 @@ function buildGroundAndDrifts(
   const bfPos = bentFloor.attributes.position as THREE.BufferAttribute;
   const bfUv = bentFloor.attributes.uv as THREE.BufferAttribute;
   const bfCols = new Float32Array(bfPos.count * 3);
-  // Flush-trim visual bent canyon floor to Camp's 35-deg sand-ground edge at s = 4.40 ([4.589, 28.553])
-  // so no void gap opens in the mouth throat while zero slab protrudes onto Camp's sand apron.
-  const bfMaxZLocal = 4.40;
+  // Redistribute existing Z rows non-uniformly so the feathered sand tongue bridges Camp's straight
+  // 35-deg edge (z_local = 4.40 -> [4.589, 28.553]) and tucks beneath Camp's sand apron along an
+  // organic wind-ripple contour (z_local up to 5.45) with zero added vertices/triangles.
+  const bfMaxZLocal = 5.45;
   const bfSin = Math.sin(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
   const bfCos = Math.cos(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
   const bfCx = FRONT_SOLIDS.canyonBentGround.centre[0];
   const bfCz = FRONT_SOLIDS.canyonBentGround.centre[2];
+  const smoothstep01 = (e0: number, e1: number, v: number): number => {
+    const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
   for (let i = 0; i < bfPos.count; i++) {
     let x = bfPos.getX(i);
-    const y = bfPos.getY(i);
-    let z = bfPos.getZ(i);
-    if (z > bfMaxZLocal) {
-      z = bfMaxZLocal;
-      bfPos.setZ(i, z);
-    }
+    let y = bfPos.getY(i);
+    const zOrig = bfPos.getZ(i);
+    const uZ = Math.max(0, Math.min(1, (zOrig + 4.8) / 9.6));
+    const z = -4.8 + (bfMaxZLocal + 4.8) * (1 - Math.pow(1 - uZ, 1.45));
+    bfPos.setZ(i, z);
     // Widen inner-bend apron (z_local <= -0.5) so bentFloor tucks behind the inner-bend walls without exposing a pale side triangle
-    const innerFlareU = Math.max(0, Math.min(1, (-0.5 - z) / 2.5));
-    const innerFlare = innerFlareU * innerFlareU * (3 - 2 * innerFlareU);
+    const innerFlare = smoothstep01(0, 1, (-0.5 - z) / 2.5);
     if (innerFlare > 0) {
       x = x * (1 + innerFlare * 0.52);
       bfPos.setX(i, x);
@@ -528,37 +531,45 @@ function buildGroundAndDrifts(
     // Gently taper bentFloor's -z_local lip (z = -4.8..-3.8) 4 mm under straightFloor (-1.202) to eliminate the diagonal step
     if (y > 0 && z < -3.8) {
       const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
-      bfPos.setY(i, y - lipT * 0.004);
+      y -= lipT * 0.004;
     }
-    // World-space UVs matching straightFloor so sand ripples flow seamlessly across the 35° inner bend
+    // Smooth wind-blown sand swell across z = 3.0..4.5 bridging Camp's straight 35-deg edge (z=4.40),
+    // then organically feathering beneath Camp's sand apron along a wavy contour (z = 4.35..5.45)
+    // with zero UV stretching and zero added vertices/triangles.
+    const mouthBlend = smoothstep01(2.4, 4.2, z);
+    if (y > 0 && z > 2.4) {
+      const edgeWave = 0.25 * Math.sin(x * 2.1 + 0.5) + 0.12 * Math.cos(x * 4.2 - 0.3);
+      const diveT = smoothstep01(4.30 + edgeWave, 5.25 + edgeWave, z);
+      const sideT = smoothstep01(0.90, 1.25, Math.abs(x)) * smoothstep01(4.15, 4.65, z);
+      const yLift = mouthBlend * 0.012 - diveT * 0.038 - sideT * 0.028;
+      y += yLift;
+    }
+    bfPos.setY(i, y);
+    // World-space UVs matching straightFloor with uniform scale so sand ripples stay crisp with zero stretching
     const wx = bfCx + x * bfCos + z * bfSin;
     const wz = bfCz - x * bfSin + z * bfCos;
     bfUv.setXY(i, wx / 2.6, wz / 2.6);
     // Shaded bend (-z_local) warming smoothly into golden sunlit desert sand at the canyon mouth (+z_local)
-    const mouthU = Math.max(0, Math.min(1, (z + 4.8) / 9.6));
-    const mouthS = mouthU * mouthU * (3 - 2 * mouthU);
+    const mouthS = smoothstep01(-4.8, 4.8, z);
     // Grounding contact AO hugging both flanking bent canyon cliff bases (|x| ~ 1.10 m), eased at the inner bend join
-    // so bentFloor matches straightFloor's wallAo cleanly across z_local = -4.8..-2.2
-    const joinFadeU = Math.max(0, Math.min(1, (z + 4.8) / 2.6));
-    const joinFade = joinFadeU * joinFadeU * (3 - 2 * joinFadeU);
-    const wallU = Math.max(0, Math.min(1, (Math.abs(x) - 0.28) / 0.88));
-    const wallS = wallU * wallU * (3 - 2 * wallU);
+    // and eased out past z = 4.35 where the feathered tongue meets Camp's open sand apron
+    const joinFade = smoothstep01(-4.8, -2.2, z);
+    const openMouthEase = 1 - smoothstep01(3.8, 4.8, z) * 0.72;
+    const wallS = smoothstep01(0.28, 1.16, Math.abs(x));
     const straightWallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(wx) - 0.65) * 0.22);
-    const bentWallAo = 1.0 - wallS * (0.58 - mouthS * 0.14);
+    const bentWallAo = 1.0 - wallS * (0.58 - mouthS * 0.14) * openMouthEase;
     const wallAo = straightWallAo * (1 - joinFade) + bentWallAo * joinFade;
     // Subtle wind-scoured sand drift variation along the corridor floor (eased at inner bend join)
     const drift = (Math.sin(z * 0.85 + x * 1.1) * 0.032 + Math.cos(z * 1.9 - x * 0.7) * 0.018) * joinFade;
-    // Gentle monotonic brightness & warm golden-ochre feather from inner bend (z=-1.6) to mouth edge (z=4.40)
-    // so bentFloor matches Camp's rippled golden-ochre sand at [4.589, -1.2, 28.553] without a pale cream hump or reddish step.
-    const s = Math.max(0.18, (0.48 + mouthS * 0.16 + drift) * wallAo);
+    // Continuous warm golden-ochre feather from inner canyon throat (z=-2.8) to Camp's sand apron (z=4.5+)
+    const s = Math.max(0.18, (0.45 + mouthS * 0.15 + drift) * wallAo);
     const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04 * joinFade;
     const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06 * joinFade;
     const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07 * joinFade;
-    const seamU = Math.max(0, Math.min(1, (z + 1.6) / (bfMaxZLocal + 1.6)));
-    const seamS = seamU * seamU * (3 - 2 * seamU);
-    const rFea = 1.0 + (0.445 - 1.0) * seamS;
-    const gFea = 1.0 + (0.275 - 1.0) * seamS;
-    const bFea = 1.0 + (0.215 - 1.0) * seamS;
+    const seamS = smoothstep01(-2.8, 4.50, z);
+    const rFea = 1.0 + (0.455 - 1.0) * seamS;
+    const gFea = 1.0 + (0.270 - 1.0) * seamS;
+    const bFea = 1.0 + (0.195 - 1.0) * seamS;
     bfCols[i * 3] = Math.min(1.0, s * rTint * rFea);
     bfCols[i * 3 + 1] = Math.min(0.95, s * gTint * gFea);
     bfCols[i * 3 + 2] = Math.min(0.85, s * bTint * bFea);
