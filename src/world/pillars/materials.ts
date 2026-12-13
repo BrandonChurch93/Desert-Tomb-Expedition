@@ -69,7 +69,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       if (dMirror < 0.36) {
         float mirrorCrevice = 1.0 - smoothstep(0.0, 0.13, dMirror);
         float mirrorSoft    = 1.0 - smoothstep(0.0, 0.36, dMirror);
-        mirrorAo = 1.0 - (0.64 * mirrorCrevice + 0.22 * mirrorSoft);
+        mirrorAo = 1.0 - (0.68 * mirrorCrevice + 0.23 * mirrorSoft);
       }
 
       return min(troughAo, mirrorAo);
@@ -80,7 +80,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       if (xz.y < -48.2 && xz.y > -53.2 && abs(xz.x) < 2.15) {
         vec2 p4 = xz - vec2(0.0, -51.25);
         float d4 = length(p4 / vec2(1.48, 1.42));
-        return (1.0 - smoothstep(0.12, 1.0, d4)) * 0.62;
+        return (1.0 - smoothstep(0.12, 1.0, d4)) * 0.68;
       }
       if (xz.x < -0.40 || xz.y < -44.6) return 0.0;
       // Organic jagged-oculus edge ripple
@@ -89,16 +89,16 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
       vec2 p1 = xz - vec2(1.22, -31.82);
       vec2 r1 = vec2(p1.x * 0.88 - p1.y * 0.47, p1.x * 0.47 + p1.y * 0.88);
       float d1 = length(r1 / vec2(0.82, 0.50)) + edgeWobble;
-      float pool1 = (1.0 - smoothstep(0.38, 1.02, d1)) * 0.98;
+      float pool1 = (1.0 - smoothstep(0.42, 0.98, d1)) * 1.08;
       // 2. Mid-aisle dappled mirror-bounce oval
       vec2 p2 = xz - vec2(0.58, -38.65);
       float d2 = length(p2 / vec2(0.88, 0.42)) + edgeWobble * 0.7;
-      float pool2 = (1.0 - smoothstep(0.30, 1.04, d2)) * 0.56;
+      float pool2 = (1.0 - smoothstep(0.34, 1.00, d2)) * 0.66;
       // 3. Far-aisle subtle bounce pool
       vec2 p3 = xz - vec2(0.95, -43.90);
       float d3 = length(p3 / vec2(0.65, 0.34)) + edgeWobble * 0.6;
-      float pool3 = (1.0 - smoothstep(0.28, 1.04, d3)) * 0.42;
-      return clamp(pool1 + pool2 + pool3, 0.0, 1.0);
+      float pool3 = (1.0 - smoothstep(0.30, 1.00, d3)) * 0.48;
+      return clamp(pool1 + pool2 + pool3, 0.0, 1.08);
     }
   `;
   const applyFloorContactAo = (mat: THREE.Material) => {
@@ -119,7 +119,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
           float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
           float farSealZone = step(vContactWorldPos.z, -48.0);
-          vec3 poolDiffTint = mix(vec3(0.75, 0.82, 0.92), vec3(0.96, 0.78, 0.46), farSealZone);
+          vec3 poolDiffTint = mix(vec3(0.84, 0.88, 0.94), vec3(0.98, 0.80, 0.48), farSealZone);
           diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
@@ -127,12 +127,12 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          vec3 poolEmTint = mix(vec3(0.34, 0.31, 0.25), vec3(0.46, 0.34, 0.18), farSealZone);
+          vec3 poolEmTint = mix(vec3(0.45, 0.40, 0.31), vec3(0.50, 0.37, 0.20), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v3';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v4';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
@@ -140,9 +140,9 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     map: atlas.sandstoneFloor.map,
     roughnessMap: atlas.sandstoneFloor.roughnessMap,
     bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.045,
-    color: new THREE.Color(0xc2ccd6),
-    roughness: 0.88,
+    bumpScale: 0.056,
+    color: new THREE.Color(0xc8d0d8),
+    roughness: 0.86,
     metalness: 0.03,
   });
   applyFloorContactAo(sandstoneFloor);
