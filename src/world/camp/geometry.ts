@@ -1101,6 +1101,18 @@ export function buildCanyonCliffsGeometry(
       x *= topTaper * insetX;
       z *= topTaper * insetZ;
 
+      // Round the 90-degree vertical mouth-facing corners of cliff_bent_left (+X/+Z) and
+      // cliff_bent_right (-X/+Z) strictly inward into the cliff mass so no vertical knife-edge
+      // reads at walking speed (f=28..32) without narrowing the walkable canyon mouth.
+      if (isVisibleMouthCliff && cheekMask > 0 && z > 0) {
+        const frontCornerZ = smoothstep(sz * 0.08, sz * 0.5, z);
+        const cornerMask = cheekMask * frontCornerZ;
+        const rockWave = 0.85 + 0.15 * Math.sin(y * 0.55 + phase);
+        const signX = spec.id === 'cliff_bent_left' ? 1 : -1;
+        x -= signX * cornerMask * 0.42 * rockWave;
+        z -= cornerMask * 0.58 * rockWave;
+      }
+
       // Sculpt S01's weathered stepped sandstone mesa skyline (broad rounded sandstone shoulders & terraced ledges,
       // without high-frequency crevice spikes that create sawtooth triangular silhouettes against the sky/haze)
       const broadRidgeA = Math.sin(x * 0.22 + phase) * 0.5 + 0.5;
@@ -1170,17 +1182,31 @@ export function buildCanyonCliffsGeometry(
       const recessDark = Math.min(0.88, crevice * 0.58 + (1 - buttress) * 0.30 + cheekCrevice * cheekMask * 0.46);
       const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.22) + cheekStrataVal * cheekMask * 0.16;
       const gorgeShade = (isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0) * footShadow;
+      // Blend inner canyon-mouth cheek brightness and strata scale into the adjacent outer cliff
+      // and Tomb Front's shaded slot-canyon rock so neither vertical jamb reads as a bright orange seam.
+      const isCheekFace = isVisibleMouthCliff && Math.abs(onx) > 0.5 ? 1.0 : 0.0;
+      const throatDepth = cheekMask > 0 ? smoothstep(sz * 0.48, -sz * 0.35, z) : 0;
+      const fineCheekStrata =
+        cheekMask > 0
+          ? (Math.sin(y * 3.1 + z * 0.65 + phase) * 0.5 + 0.5) * 0.14 * cheekMask
+          : 0;
+      const cheekShade = Math.max(
+        0.24,
+        1.0 - cheekMask * (0.22 + isCheekFace * 0.34 + throatDepth * 0.20) - fineCheekStrata,
+      );
+      const cheekCoolG = 1.0 - cheekMask * (0.08 + isCheekFace * 0.08 + throatDepth * 0.06);
+      const cheekCoolB = 1.0 - cheekMask * (0.12 + isCheekFace * 0.10 + throatDepth * 0.08);
       const vR = Math.max(
-        0.18,
-        Math.min(1.36, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade),
+        0.14,
+        Math.min(1.36, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade * cheekShade),
       );
       const vG = Math.max(
-        0.15,
-        Math.min(1.26, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade),
+        0.11,
+        Math.min(1.26, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolG),
       );
       const vB = Math.max(
-        0.13,
-        Math.min(1.12, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade),
+        0.09,
+        Math.min(1.12, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolB),
       );
       colArr[i * 3] = vR;
       colArr[i * 3 + 1] = vG;
@@ -1189,6 +1215,39 @@ export function buildCanyonCliffsGeometry(
 
     box.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
     box.computeVertexNormals();
+
+    // Smoothly blend unwelded BoxGeometry vertex normals across the vertical front-to-cheek corner
+    // of cliff_bent_left (+X/+Z) and cliff_bent_right (-X/+Z) so shading wraps around the rounded jamb.
+    if (isVisibleMouthCliff) {
+      const nAttr = box.attributes.normal as THREE.BufferAttribute;
+      const signX = spec.id === 'cliff_bent_left' ? 1 : -1;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vz = pos.getZ(i);
+        const uV = (vx + sx * 0.5) / sx;
+        const cMask =
+          spec.id === 'cliff_bent_left'
+            ? smoothstep(0.92, 1.0, uV)
+            : smoothstep(0.08, 0.0, uV);
+        if (cMask <= 0 || vz <= 0) continue;
+        const zCorner = smoothstep(sz * 0.10, sz * 0.48, vz);
+        const w = cMask * zCorner * 0.78;
+        if (w <= 0.001) continue;
+        const nx = nAttr.getX(i);
+        const ny = nAttr.getY(i);
+        const nz = nAttr.getZ(i);
+        // Target smooth outward-facing bevel normal (between front +Z and cheek +-X)
+        const tx = signX * 0.52;
+        const ty = ny * 0.35;
+        const tz = 0.84;
+        const bx = nx + (tx - nx) * w;
+        const by = ny + (ty - ny) * w;
+        const bz = nz + (tz - nz) * w;
+        const invLen = 1 / Math.max(1e-5, Math.hypot(bx, by, bz));
+        nAttr.setXYZ(i, bx * invLen, by * invLen, bz * invLen);
+      }
+      nAttr.needsUpdate = true;
+    }
 
     parts.push({
       geometry: box,
