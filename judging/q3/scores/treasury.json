@@ -1,73 +1,57 @@
 {
   "unit": "treasury",
-  "unit_name": "Treasury",
   "branch": "quality3/treasury",
-  "commit": "95d2b7a66806a797086a321cd638b5758efa3715",
-  "owner": "/root/treasury_unit_builder",
-  "rejudge": 199,
+  "commit": "ac95950e5a3c3e2296b1a9097970a8bcdbe41915",
   "score": 9.9,
   "verdict": "PASS",
-  "previous_score": 9.9,
-  "previous_commit": "91605050566178f34e919de37761d0a899cc183c",
-  "sheet": "judging/q3/sheets/treasury-95d2b7a6-sheet.jpg",
-  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
+  "rejudge": 209,
+  "timestamp_mt": "2026-12-13 12:08 AM MST",
+  "freshness_fix_826e6355": {
+    "present": true,
+    "commit_on_branch": "c9777eba3",
+    "still_fresh_diff_pixels": 0
+  },
+  "timing": {
+    "baseline_commit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+    "ceiling_pct": 2.0,
     "views": {
       "walk": {
-        "view_spec": "treasury.s05 setup at pos [6.2,-1.85,-39.5], lookAt [10.5,-2.3,-40.5], vfov 43",
-        "legs_ms": { "A1": 868.1, "B1": 817.9, "A2": 868.1, "B2": 815.5, "A3": 872.8 },
-        "base_median_ms": 868.1,
-        "base_mean_ms": 869.67,
-        "base_spread_ms": 4.7,
-        "base_spread_pct": 0.54,
-        "trial_mean_ms": 816.70,
-        "delta_vs_base_median_pct": -5.92,
-        "delta_vs_base_mean_pct": -6.09,
-        "draw_calls": 46,
-        "triangles": 75205,
-        "base_draw_calls": 45,
-        "base_triangles": 74124,
-        "verdict": "PASS"
+        "setup_view": "treasury.s05",
+        "pos": [6.2, -1.85, -39.5],
+        "lookAt": [10.5, -2.3, -40.5],
+        "vfov": 43,
+        "draws_per_leg": 30,
+        "base_legs_ms": [871.6, 872.8, 868.2],
+        "base_median_ms": 871.6,
+        "base_spread_pct": 0.53,
+        "trial_legs_ms": [836.1, 838.4],
+        "trial_mean_ms": 837.25,
+        "delta_pct": -3.94,
+        "pass": true
       },
       "treasury.s05": {
-        "legs_ms": { "A1": 1067.5, "B1": 845.3, "A2": 1069.8, "B2": 842.8, "A3": 1063.3 },
-        "base_median_ms": 1067.5,
-        "base_mean_ms": 1066.87,
-        "base_spread_ms": 6.5,
-        "base_spread_pct": 0.61,
-        "trial_mean_ms": 844.05,
-        "delta_vs_base_median_pct": -20.93,
-        "delta_vs_base_mean_pct": -20.89,
-        "draw_calls": 50,
-        "triangles": 79779,
-        "base_draw_calls": 50,
-        "base_triangles": 80850,
-        "verdict": "PASS",
-        "draws_full_approved_picture": true
+        "draws_per_leg": 30,
+        "base_legs_ms": [1067.3, 1074.8, 1064.4],
+        "base_median_ms": 1067.3,
+        "base_spread_pct": 0.97,
+        "trial_legs_ms": [876.5, 870.4],
+        "trial_mean_ms": 873.45,
+        "delta_pct": -18.16,
+        "pass": true
       }
     }
   },
   "tests": {
-    "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 105,
+    "files_passed": 106,
     "files_total": 106,
-    "tests_passed": 693,
+    "tests_passed": 694,
     "tests_total": 694,
-    "still_fresh_full_suite_diff_px": 1,
-    "still_fresh_standalone_runs": ["1 px diff", "1 px diff", "0 px diff (PASS)"],
-    "verdict": "PASS (Updated Freshness Ruling: 1/3 standalone clean, max 1 px)"
+    "still_fresh": "PASS (0 diff px)"
   },
-  "lowest_resources": {
-    "root_free_mb": 1911,
-    "shm_free_mb": 810,
-    "mem_available_mb": 3985
-  },
-  "notes": "Batch 147-150 (building on 143-146) warms the hero chest lid and stacked chests to weathered walnut with plank seams and base AO, deepens R7 jar linen pleat valley chiaroscuro and hemp cord cinch AO, deepens the doorway lintel recess, and warms the sand mound ochre tint with deeper vessel-contact shadow pockets. Explicitly verified: treasury.s05 at 95d2b7a6 draws everything in the approved picture (50 dc / 79,779 tris vs base 50 dc / 80,850 tris), with -20.93% measured frame-time speedup from cumulative earlier optimizations.",
+  "sheet": "judging/q3/sheets/treasury-ac95950e-sheet.jpg",
   "top_three_gaps": [
-    "In 01-refcam-rough and 05-refcam-film (right foreground), the weathered buff-ochre clay jars, dark hemp tie cords, and flax linen pleat shadows look museum-grade, while the pale stone floor seam directly beneath the two foreground jar bases still reads slightly crisp; a whisper of drifted ochre sand dust hugging the outer base ring of each jar would anchor them even more organically.",
-    "In 02-player-in-rough (center background), the weathered walnut hero chest lid and golden scorpion jewel read cleanly, while the folded cloth cushion directly beneath the scorpion sits slightly dim under the open lid; a touch of warm dusty flax-ivory lift on the top cloth folds would make the golden scorpion silhouette pop even more sharply.",
-    "In 04-player-back-rough (looking back toward the Hall doorway), the deepened doorway lintel recess and flickering wall sconce frame the opening cleanly, while the flat dark masonry jamb pillars flanking the opening could show a touch more chiseled limestone block-course relief to match the carved scorpion wall panels beside them."
-  ],
-  "timestamp_mt": "2026-12-12 20:28:03 MST"
+    "Reverse doorway view shows a faint rectangular shading edge around the west archway jamb plane on the adjacent sandstone wall.",
+    "Upper ceiling plank seams remain slightly dark and low-contrast compared to the well-lit floor flagstones and mid-wall hieroglyphs.",
+    "Minor specular flatness on the far-left gold offering vessels' undersides where torchlight grazes the sand mound."
+  ]
 }
