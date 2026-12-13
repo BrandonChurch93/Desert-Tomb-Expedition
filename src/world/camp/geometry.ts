@@ -3469,7 +3469,9 @@ export function buildDesertHazeGeometry(
           { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
           { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
           // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders & silhouettes in 03-camp-back-rough (frustum-culled in camp.test)
+          { x: 20.5, y: CAMP_BOUNDS.floorLevel + 12.5, z: 66.0, len: 105.0, h: 28.0, yaw: 0.27 },
           { x: 22.0, y: CAMP_BOUNDS.floorLevel + 7.5, z: 72.0, len: 92.0, h: 24.0, yaw: 0.26 },
+          { x: 23.0, y: CAMP_BOUNDS.floorLevel + 16.5, z: 74.0, len: 120.0, h: 34.0, yaw: 0.25 },
           { x: 24.0, y: CAMP_BOUNDS.floorLevel + 15.0, z: 78.0, len: 115.0, h: 34.0, yaw: 0.25 },
           { x: 25.5, y: CAMP_BOUNDS.floorLevel + 10.5, z: 86.0, len: 108.0, h: 29.0, yaw: 0.24 },
           { x: 27.5, y: CAMP_BOUNDS.floorLevel + 19.5, z: 94.0, len: 132.0, h: 40.0, yaw: 0.23 },
@@ -3487,7 +3489,9 @@ export function buildDesertHazeGeometry(
           { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
           { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
           // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders & silhouettes in 03-camp-back-rough (frustum-culled in camp.test)
+          { x: 20.5, y: CAMP_BOUNDS.floorLevel + 12.5, z: 66.0, len: 105.0, h: 28.0, yaw: 0.27 },
           { x: 22.0, y: CAMP_BOUNDS.floorLevel + 7.5, z: 72.0, len: 92.0, h: 24.0, yaw: 0.26 },
+          { x: 23.0, y: CAMP_BOUNDS.floorLevel + 16.5, z: 74.0, len: 120.0, h: 34.0, yaw: 0.25 },
           { x: 24.0, y: CAMP_BOUNDS.floorLevel + 15.0, z: 78.0, len: 115.0, h: 34.0, yaw: 0.25 },
           { x: 25.5, y: CAMP_BOUNDS.floorLevel + 10.5, z: 86.0, len: 108.0, h: 29.0, yaw: 0.24 },
           { x: 27.5, y: CAMP_BOUNDS.floorLevel + 19.5, z: 94.0, len: 132.0, h: 40.0, yaw: 0.23 },
