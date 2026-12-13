@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
   "triangles": 87032,
-  "bytes": 41492740,
+  "bytes": 42020258,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -172,8 +172,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
       "kind": "map albedo",
-      "bytes": 516407,
-      "sha256": "54971afd39e505ef561505d9fd3bb45c113d772bb8b6ea22b9f8e7770bfb49b0"
+      "bytes": 686829,
+      "sha256": "74cc1b5248d31ab772b1c26b477206c90f2cc349041ae268f6dc5c5192e70d05"
     },
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_crack_albedo.png",
@@ -196,8 +196,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_normal.png",
       "kind": "map normal",
-      "bytes": 613194,
-      "sha256": "925793e6998e6a0766ad4db8e85f8582277fc45c49755c984180bc5ade046622"
+      "bytes": 970290,
+      "sha256": "1547a915f8b8c5710ee0b4a2dbb1ac2247dafbec3c3da110c543b6d3ac44bacd"
     },
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_orm.png",
