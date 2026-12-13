@@ -210,7 +210,8 @@ export const KING_TUNE_BY_SLOT: Readonly<Record<string, KingSurfaceTune>> = {
   // quality3 trial 82: refine right_5's low-contrast copper-orange tone (contrast 0.88) into sculpted antique yellow-gold harmonizing with Bay 1 King 7
   // quality3 trial 109: deepen right_5's sculpted satin antique gold contrast and lift ruby-cloisonne scale clarity to harmonize with Bay 1 King 7 (T95)
   // quality3 trial 126: refine right_5 (Bay 5 King 7) satin antique yellow-gold metalTint & subtle shoulderRim (0.45) so its shadowed shoulder separates cleanly from the blue Bay 5 mural
-  right_5: { exposure: 1.08, enamelSaturation: 1.50, enamelGain: 1.08, enamelRoughnessCap: 0.42, contrast: 1.18, blueLift: 0.6, saturation: 1.08, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45 },
+  // quality3 trial 132: add subtle warm beltChamfer (0.55) on right_5 (Bay 5 King 7) matching Bay 1 right_1 so its recessed torso fold bridges cleanly into the ruby-cloisonne scale skirt
+  right_5: { exposure: 1.08, enamelSaturation: 1.50, enamelGain: 1.08, enamelRoughnessCap: 0.42, contrast: 1.18, blueLift: 0.6, saturation: 1.08, metalTint: [0.99, 1.00, 0.93], shoulderRim: 0.45, beltChamfer: 0.55 },
   // quality3 trial 64: far-bay King 2 (right_6, unlit bay 6) inherited bay-2's heavy torch attenuation (exposure 0.62, contrast 1.38)
   // and crushed to a pitch-black cutout behind right_5; calibrate its unlit-bay indirect reflection to dark burnished antique gold in shadow.
   // quality3 trial 89: replace flat low-contrast terracotta-orange look (exposure 1.35, contrast 0.86) with sculpted dark antique hammered gold harmonizing with right_2 in Bay 6 shadow
