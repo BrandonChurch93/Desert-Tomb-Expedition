@@ -232,7 +232,8 @@ function createSculptedSandPlane(
     | 'pillarsEastSkirt'
     | 'bridgeSouthLip'
     | 'bridgeNorthLip'
-    | 'doorwayThreshold' = 'default',
+    | 'doorwayThreshold'
+    | 'doorwayBurialGallery' = 'default',
 ): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
   geo.rotateX(-Math.PI / 2);
@@ -315,6 +316,24 @@ function createSculptedSandPlane(
       colors[i * 3] = 1 - shaftAo * 0.62;
       colors[i * 3 + 1] = 1 - shaftAo * 0.66;
       colors[i * 3 + 2] = 1 - shaftAo * 0.72;
+    } else if (edgeMode === 'doorwayBurialGallery') {
+      // Flush sand threshold tucked strictly inside the Burial-Gallery jambs with deep north/south edge plunge.
+      const ax = Math.abs(nx);
+      const az = Math.abs(nz);
+      const endTuck = Math.max(0, (az - 0.55) / 0.45);
+      const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
+      const jambBank = Math.pow(ax, 2.0) * 0.055 * (1 - tuckSmooth);
+      const dune =
+        (0.025 * Math.sin(z * 1.4 + seedOffset) +
+          0.02 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3)) *
+        (1 - tuckSmooth * 0.65);
+      pos.setY(i, 0.035 + jambBank + dune - tuckSmooth * 0.14);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      const jambProx = Math.max(0, Math.min(1, (ax - 0.62) / 0.38));
+      const ao = jambProx * jambProx * (3 - 2 * jambProx) * (1 - tuckSmooth * 0.5);
+      colors[i * 3] = 1 - ao * 0.34;
+      colors[i * 3 + 1] = 1 - ao * 0.38;
+      colors[i * 3 + 2] = 1 - ao * 0.42;
     } else if (edgeMode === 'doorwayThreshold') {
       // Continuous sand threshold bridging stone doorway jambs without lip seams or Z-fighting.
       const ax = Math.abs(nx);
@@ -383,9 +402,11 @@ function buildInteriorSandFlood(
             ? 'bridgeSouthLip'
             : zSpec.id === 'sand_flood_area5_bridge_south'
               ? 'bridgeNorthLip'
-              : zSpec.id.startsWith('sand_flood_door_')
-                ? 'doorwayThreshold'
-                : 'default',
+              : zSpec.id === 'sand_flood_door_burial_gallery'
+                ? 'doorwayBurialGallery'
+                : zSpec.id.startsWith('sand_flood_door_')
+                  ? 'doorwayThreshold'
+                  : 'default',
     );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
     parts.push({
