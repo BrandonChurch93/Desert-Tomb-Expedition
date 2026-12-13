@@ -89,14 +89,14 @@
     "Far-corner bronze treasure chests beside the dais sit slightly dark in the shadow pockets behind the standing braziers.",
     "Reverse view through the south doorway into the unlit Gallery Hall background shows a high-contrast dark rectangular opening."
   ],
-  "scope_note": "Passed score 9.9 at 973efbe0 covers fixed judged views only (burial.walker, burial.test). Re-Judge 220 on b4d31e91 FAILED timing (+2.94% median of 3 five-leg runs > +2.0% ceiling); passed head remains 973efbe0. Newer head feca0612 (Pass 2 lid seam + cost winback) sits on top and is unjudged.",
+  "scope_note": "Passed score 9.9 at 973efbe0 covers fixed judged views only (burial.walker, burial.test). Re-Judge 220 on b4d31e91 is NOT PASSED (overrun size unproven: all 3 runs broke 1.5% base spread); passed head remains 973efbe0. Newer head feca0612 supersedes b4d31e91 and is queued.",
   "known_player_path_defects": [
     "Resting scorpion limb protrudes visibly into the lower-left west doorway jamb in burial.walker (confirmed visible on BOTH 973efbe0 and b4d31e91 sheets; owner: Scorpion; fix in progress).",
     "Sarcophagus lid ash-dust & cartouche straight horizontal seam from dais at eye height (Pass 2 commit 5c1b5235 / feca0612 pending judge verification)."
   ],
   "rejudge_220_attempt": {
     "commit": "b4d31e918a25c5e10dee24f41a25a73f564a3c57",
-    "verdict": "FAIL (timing)",
+    "verdict": "NOT PASSED (overrun size unproven: base spread exceeded 1.5% on all three runs \u2014 2.25%, 4.53%, 3.33%)",
     "look_check": "9.9 look HELD on fixed judged views (burial.walker, burial.test); foreground doorway jamb stratification (T171), far-corner chests (T172), bitumen oil pools (T174), and treasure pile contact AO/specular (T175) read cleanly.",
     "scorpion_limb_on_sheet": true,
     "freshness_fix_826e6355": {
@@ -142,6 +142,18 @@
       "verdict": "FAIL (> +2.0% ceiling)"
     },
     "tests": "not run after timing FAIL",
-    "timestamp_mst": "2026-12-13 04:06 MST"
+    "timestamp_mst": "2026-12-13 04:06 MST",
+    "base_vs_base_noise_check": {
+      "view": "burial.walker",
+      "legs_ms": [
+        1081.8,
+        1100.8,
+        1106.7,
+        1130.5,
+        1119.0
+      ],
+      "spread_pct": 4.4,
+      "conclusion": "Noise is intrinsic to the burial.walker scene under SwiftShader (flames, dust/mist, gold specular overdraw), not box jitter."
+    }
   }
 }
