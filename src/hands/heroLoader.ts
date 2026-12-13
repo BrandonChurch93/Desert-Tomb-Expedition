@@ -592,36 +592,39 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const thetaW = Math.atan2(z, x);
         const fluteGrain = 0.5 + 0.5 * Math.sin(thetaW * 16.0 + 0.55 * Math.sin(y * 62.0 + thetaW * 2.0));
         const fineFiber = 0.5 + 0.5 * Math.cos(thetaW * 38.0 - y * 95.0);
-        // Trial 115 + 127: hand-hewn gouge-flute ridge catchlights, seasoned-walnut growth-ring streaks,
-        // soot/oil-darkened flute valleys, & subtle palm-rubbed warm polish near the grip transition
-        const fluteCrest = Math.pow(fluteGrain, 1.50);
-        const fluteValley = Math.pow(1.0 - fluteGrain, 1.75);
-        const adzeScallop = 0.94 + 0.06 * Math.sin(y * 155.0 + thetaW * 7.0) * Math.cos(y * 85.0 - thetaW * 5.0);
-        const growthRing = 0.93 + 0.07 * Math.sin(y * 190.0 + Math.cos(thetaW * 9.0) * 2.2);
-        const palmRub = smoothstep01((0.072 - y) / 0.036) * fluteCrest;
+        // Trial 115 + 127 + 133: deeper hand-hewn gouge-flute relief, seasoned cedar-walnut heartwood crests,
+        // soot/oil-darkened flute valleys, uneven pitch-drip runnels from the collar neck & palm-rubbed grip polish
+        const fluteCrest = Math.pow(fluteGrain, 1.45);
+        const fluteValley = Math.pow(1.0 - fluteGrain, 1.65);
+        const adzeScallop = 0.93 + 0.07 * Math.sin(y * 155.0 + thetaW * 7.0) * Math.cos(y * 85.0 - thetaW * 5.0);
+        const growthRing = 0.92 + 0.08 * Math.sin(y * 190.0 + Math.cos(thetaW * 9.0) * 2.2);
+        const palmRub = smoothstep01((0.074 - y) / 0.036) * fluteCrest;
         const grainShade =
-          (0.83 + (0.31 + 0.08 * palmRub) * fluteCrest * (0.72 + 0.28 * fineFiber) - 0.21 * fluteValley) *
+          (0.81 + (0.37 + 0.10 * palmRub) * fluteCrest * (0.70 + 0.30 * fineFiber) - 0.29 * fluteValley) *
           adzeScallop *
           growthRing;
-        // Warm aged-walnut wood tone (warm heartwood lift on flute crests, deeper soot-umber in carved flute valleys)
-        // Q3 Trial 104: subtle heat-scorched pitch-drip patina & hand-fitted chisel ring wear right under the brass collar neck
+        // Warm aged-cedar/walnut wood tone with heat-scorched pitch-drip runnels & chisel ring wear under the brass collar neck
         const neckScorch =
-          smoothstep01((y - 0.096) / 0.022) *
-          (0.62 + 0.38 * Math.sin(thetaW * 5.0 + y * 48.0));
+          smoothstep01((y - 0.094) / 0.024) *
+          (0.60 + 0.40 * Math.sin(thetaW * 5.0 + y * 48.0));
+        const pitchDrip =
+          smoothstep01((y - 0.076) / 0.042) *
+          Math.pow(Math.max(0, 0.5 + 0.5 * Math.sin(thetaW * 4.0 + 0.8) * Math.cos(thetaW * 7.0 - 0.4)), 2.2) *
+          (0.45 + 0.55 * fluteValley);
         const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
-        const woodShade = grainShade * (1.0 - 0.18 * neckScorch) * (1.0 - 0.16 * chiselRing);
-        const wr = woodShade * (1.08 + 0.10 * fluteCrest + 0.04 * palmRub - 0.06 * fluteValley);
-        const wg = woodShade * (1.00 + 0.05 * fluteCrest + 0.02 * palmRub - 0.09 * fluteValley - 0.03 * neckScorch);
-        const wb = woodShade * (0.85 - 0.11 * fluteValley - 0.06 * neckScorch);
+        const woodShade = grainShade * (1.0 - 0.22 * neckScorch - 0.24 * pitchDrip) * (1.0 - 0.18 * chiselRing);
+        const wr = woodShade * (1.10 + 0.12 * fluteCrest + 0.05 * palmRub - 0.07 * fluteValley);
+        const wg = woodShade * (1.00 + 0.05 * fluteCrest + 0.02 * palmRub - 0.10 * fluteValley - 0.04 * neckScorch);
+        const wb = woodShade * (0.83 - 0.12 * fluteValley - 0.07 * neckScorch);
         cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
         cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
         cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
       }
       // Crisp contact shadow cast directly under the flared brass collar lip onto the carved wooden shaft
-      const collarLipAO = Math.exp(-Math.pow((y - 0.120) / 0.0085, 2)) * smoothstep01((0.0255 - r) / 0.0035);
+      const collarLipAO = Math.exp(-Math.pow((y - 0.120) / 0.0088, 2)) * smoothstep01((0.0255 - r) / 0.0035);
       // Hand-oil & palm-edge contact shadow where the left hand grips the lower-mid wood shaft transition
       const gripEdgeAO = Math.exp(-Math.pow((y - 0.036) / 0.018, 2)) * smoothstep01((0.0250 - r) / 0.0035);
-      const shaftAO = Math.min(1, collarLipAO * 0.48 + gripEdgeAO * 0.24);
+      const shaftAO = Math.min(1, collarLipAO * 0.58 + gripEdgeAO * 0.28);
       if (shaftAO > 0.005) {
         cr *= 1.0 - shaftAO * 0.92;
         cg *= 1.0 - shaftAO * 0.96;
