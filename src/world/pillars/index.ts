@@ -280,6 +280,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     applyLightingAndEffects(lastTime);
   };
 
+  const sealLeftObj = built.farDoorLeftPivot.getObjectByName('pillars_sun_seal_left');
+  const sealRightObj = built.farDoorRightPivot.getObjectByName('pillars_sun_seal_right');
+  const sealBaseZ = PILLARS_FAR_DOOR.sealCentre[2] - PILLARS_FAR_DOOR.leafLeftCentre[2];
+
   const setFarDoorOpen = (progress: number): void => {
     const clamped = Math.max(0, Math.min(1, progress));
     const offset = clamped * PILLARS_FAR_DOOR.slideDistanceM;
@@ -287,6 +291,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     updateSealLight(lastTime);
     built.farDoorLeftPivot.position.x = PILLARS_FAR_DOOR.leafLeftCentre[0] - offset;
     built.farDoorRightPivot.position.x = PILLARS_FAR_DOOR.leafRightCentre[0] + offset;
+    // Tuck retracted seal halves 6 cm deeper inside the pylon pocket piers when open so rays never poke through
+    const sealZ = sealBaseZ - 0.06 * clamped;
+    if (sealLeftObj) sealLeftObj.position.z = sealZ;
+    if (sealRightObj) sealRightObj.position.z = sealZ;
   };
 
   const setMirrorAngle = (index: number, yawRad: number): void => {

@@ -223,8 +223,9 @@ float pillarsWallSootPlume(vec3 wp) {
     float uncharred = uSoot * (0.65 + 0.35 * uSoot);
     totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.15, 0.96, 0.24) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
   }
-  if (vWallWorldPos.z < -52.1 && uSunPoolIntensity > 0.001) {
-    float farWallMask = 1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z);
+  if (vWallWorldPos.z < -52.1 && vWallWorldPos.z > -53.04 && uSunPoolIntensity > 0.001) {
+    float notFarDoorJamb = 1.0 - (1.0 - smoothstep(1.42, 1.48, abs(vWallWorldPos.x))) * (1.0 - smoothstep(1.42, 1.48, vWallWorldPos.y));
+    float farWallMask = (1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z)) * smoothstep(-53.04, -53.005, vWallWorldPos.z) * notFarDoorJamb;
     // Soft dusty sunlit atmospheric veil across the far end wall & upper wall above the door lintel matching S04
     // (warmer & brighter on the right side near the descending sunbeam, gentle cornice shadow just above y=2.7)
     float farX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.34;
@@ -251,7 +252,7 @@ float pillarsWallSootPlume(vec3 wp) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v15';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v16';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
