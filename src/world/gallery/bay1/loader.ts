@@ -21,6 +21,7 @@ import {
   KING_UNLIT_EMISSIVE_FLOOR,
   applyKingSatinGold,
   isKingEscapeMode,
+  onKingEscapeMode,
   kingUnlitShare,
 } from '../kings/surface';
 import { torchFlicker } from '../architecture/loader';
@@ -346,7 +347,7 @@ export async function loadGalleryBay1(
         child.material = mat;
         child.castShadow = false;
         child.receiveShadow = false;
-        child.renderOrder = -2;
+        onKingEscapeMode((esc) => { child.renderOrder = esc ? 0 : -2; });
         const bayPartStandIn = isPartStandIn(part.partId);
         child.userData = {
           standin: bayPartStandIn,

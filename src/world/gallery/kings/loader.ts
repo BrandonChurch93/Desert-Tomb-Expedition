@@ -44,6 +44,7 @@ import {
   KING_UNLIT_EMISSIVE_FLOOR,
   applyKingSatinGold,
   isKingEscapeMode,
+  onKingEscapeMode,
   kingTuneForSlot,
   kingUnlitShare,
 } from './surface';
@@ -697,12 +698,13 @@ function buildFarBayKingClone(
 
   let hookedRenderer = false;
   const slotRenderOrder = spec.slot === 'right_1' ? -2 : spec.slot === 'left_2' || spec.slot === 'right_2' ? -1 : 0;
+  const escRenderOrder = spec.slot === 'left_8' || spec.slot === 'right_8' ? -2 : spec.slot === 'left_7' || spec.slot === 'right_7' ? -1 : 0;
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.material = material;
       obj.castShadow = false;
       obj.receiveShadow = false;
-      obj.renderOrder = slotRenderOrder;
+      onKingEscapeMode((esc) => { obj.renderOrder = esc ? escRenderOrder : slotRenderOrder; });
       obj.userData = {
         standin: true,
         isStandIn: true,
@@ -1059,12 +1061,13 @@ async function loadSingleKing(
 
   let hookedRenderer = false;
   const slotRenderOrder = spec.slot === 'right_1' ? -2 : spec.slot === 'left_2' || spec.slot === 'right_2' ? -1 : 0;
+  const escRenderOrder = spec.slot === 'left_8' || spec.slot === 'right_8' ? -2 : spec.slot === 'left_7' || spec.slot === 'right_7' ? -1 : 0;
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.material = material;
       obj.castShadow = false;
       obj.receiveShadow = false;
-      obj.renderOrder = slotRenderOrder;
+      onKingEscapeMode((esc) => { obj.renderOrder = esc ? escRenderOrder : slotRenderOrder; });
       obj.userData = {
         standin: true,
         isStandIn: true,

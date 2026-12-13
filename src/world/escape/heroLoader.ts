@@ -542,13 +542,50 @@ function attachFallenKingWaistBreak(
   const existing = fallenKingMesh.getObjectByName('escape_fallen_king_waist_break');
   if (existing) fallenKingMesh.remove(existing);
 
-  const breakGroup = new THREE.Group();
-  breakGroup.name = 'escape_fallen_king_waist_break';
+  const tmpMat = new THREE.Matrix4();
+  const tmpQuat = new THREE.Quaternion();
+  const tmpEuler = new THREE.Euler();
+  const tmpPos = new THREE.Vector3();
+  const tmpScale = new THREE.Vector3();
+  const tmpV = new THREE.Vector3();
 
-  // Dark rough faceted charcoal/aged-bronze hollow interior cavity recessed inside the jagged waist break
+  const appendNonIndexed = (dst: number[], src: THREE.BufferGeometry, mat4?: THREE.Matrix4) => {
+    const nonIdx = src.index ? src.toNonIndexed() : src;
+    const p = nonIdx.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      tmpV.set(p.getX(i), p.getY(i), p.getZ(i));
+      if (mat4) tmpV.applyMatrix4(mat4);
+      dst.push(tmpV.x, tmpV.y, tmpV.z);
+    }
+    if (nonIdx !== src) nonIdx.dispose();
+  };
+
+  const makeMergedGeo = (positions: number[]): THREE.BufferGeometry => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.computeVertexNormals();
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    return g;
+  };
+
+  // Merge both dark hollow cavities into 1 draw call (exact cavityMat -> 0 px diff)
+  const cavPositions: number[] = [];
   const cavityGeo = new THREE.CylinderGeometry(0.25, 0.27, 0.34, 9, 1, false);
   cavityGeo.rotateZ(Math.PI * 0.5);
   cavityGeo.scale(1.0, 0.86, 1.02);
+  cavityGeo.translate(-0.52, 0.35, 0.04);
+  appendNonIndexed(cavPositions, cavityGeo);
+  cavityGeo.dispose();
+
+  const northCavityGeo = new THREE.CylinderGeometry(0.18, 0.20, 0.32, 8, 1, false);
+  northCavityGeo.rotateZ(Math.PI * 0.5);
+  northCavityGeo.scale(1.0, 0.72, 0.95);
+  northCavityGeo.translate(-0.18, 0.30, -0.10);
+  appendNonIndexed(cavPositions, northCavityGeo);
+  northCavityGeo.dispose();
+
+  const mergedCavGeo = makeMergedGeo(cavPositions);
   const cavityMat = new THREE.MeshPhongMaterial({
     name: 'escape_fallen_king_cavity',
     color: new THREE.Color(0x20140b),
@@ -558,29 +595,13 @@ function attachFallenKingWaistBreak(
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0.0,
   });
-  const cavityMesh = new THREE.Mesh(cavityGeo, cavityMat);
-  cavityMesh.name = 'escape_fallen_king_cavity';
-  cavityMesh.position.set(-0.52, 0.35, 0.04);
-  cavityMesh.castShadow = false;
-  cavityMesh.receiveShadow = true;
-  cavityMesh.renderOrder = 1;
-  breakGroup.add(cavityMesh);
+  const cavMesh = new THREE.Mesh(mergedCavGeo, cavityMat);
+  cavMesh.name = 'escape_fallen_king_cavity';
+  cavMesh.castShadow = false;
+  cavMesh.receiveShadow = true;
+  cavMesh.renderOrder = 1;
 
-  // Matching dark recessed cavity inside the north-flank (-Z) waist fracture (visible from north-to-south escape bypass)
-  const northCavityGeo = new THREE.CylinderGeometry(0.18, 0.20, 0.32, 8, 1, false);
-  northCavityGeo.rotateZ(Math.PI * 0.5);
-  northCavityGeo.scale(1.0, 0.72, 0.95);
-  const northCavityMesh = new THREE.Mesh(northCavityGeo, cavityMat);
-  northCavityMesh.name = 'escape_fallen_king_cavity_north';
-  northCavityMesh.position.set(-0.18, 0.30, -0.10);
-  northCavityMesh.castShadow = false;
-  northCavityMesh.receiveShadow = true;
-  northCavityMesh.renderOrder = 1;
-  breakGroup.add(northCavityMesh);
-  disposeCallbacks.push(() => northCavityGeo.dispose());
-
-  // Scattered irregular gilded/enamel broken shell chips resting naturally on the sand surface
-  // in front of the broken waist (+Z toward camera)
+  // Merge shards by exact material (gold: 2->1, lapis: 2->1, crimson: 1 -> 0 px diff)
   const shardGeo = new THREE.DodecahedronGeometry(0.055, 0);
   const goldShardMat = new THREE.MeshPhongMaterial({
     name: 'escape_fallen_king_shard_gold',
@@ -609,32 +630,54 @@ function attachFallenKingWaistBreak(
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0.0,
   });
-  const shardSpecs: Array<{ pos: [number, number, number]; rot: [number, number, number]; scale: [number, number, number]; mat: THREE.Material }> = [
-    { pos: [-0.66, 0.34, 0.64], rot: [0.18, 0.52, -0.12], scale: [1.35, 0.28, 0.95], mat: goldShardMat },
-    { pos: [-0.46, 0.34, 0.74], rot: [-0.14, -0.68, 0.16], scale: [1.10, 0.26, 0.85], mat: lapisShardMat },
-    { pos: [-0.28, 0.34, 0.62], rot: [0.12, 0.95, -0.14], scale: [1.15, 0.26, 0.80], mat: crimsonShardMat },
-    { pos: [-0.82, 0.34, 0.54], rot: [-0.15, -0.35, 0.10], scale: [0.95, 0.24, 0.75], mat: lapisShardMat },
-    { pos: [-0.55, 0.34, 0.88], rot: [0.10, 0.34, 0.14], scale: [1.20, 0.25, 0.85], mat: goldShardMat },
-  ];
-  shardSpecs.forEach((s, i) => {
-    const m = new THREE.Mesh(shardGeo, s.mat);
-    m.name = `escape_fallen_king_shard_${i}`;
-    m.position.set(s.pos[0], s.pos[1], s.pos[2]);
-    m.rotation.set(s.rot[0], s.rot[1], s.rot[2]);
-    m.scale.set(s.scale[0], s.scale[1], s.scale[2]);
-    m.castShadow = false;
-    m.renderOrder = 1;
-    breakGroup.add(m);
-  });
 
+  const buckets: Record<'gold' | 'lapis' | 'crimson', number[]> = { gold: [], lapis: [], crimson: [] };
+  const shardSpecs: Array<{ pos: [number, number, number]; rot: [number, number, number]; scale: [number, number, number]; kind: 'gold' | 'lapis' | 'crimson' }> = [
+    { pos: [-0.66, 0.34, 0.64], rot: [0.18, 0.52, -0.12], scale: [1.35, 0.28, 0.95], kind: 'gold' },
+    { pos: [-0.46, 0.34, 0.74], rot: [-0.14, -0.68, 0.16], scale: [1.10, 0.26, 0.85], kind: 'lapis' },
+    { pos: [-0.28, 0.34, 0.62], rot: [0.12, 0.95, -0.14], scale: [1.15, 0.26, 0.80], kind: 'crimson' },
+    { pos: [-0.82, 0.34, 0.54], rot: [-0.15, -0.35, 0.10], scale: [0.95, 0.24, 0.75], kind: 'lapis' },
+    { pos: [-0.55, 0.34, 0.88], rot: [0.10, 0.34, 0.14], scale: [1.20, 0.25, 0.85], kind: 'gold' },
+  ];
+  for (const s of shardSpecs) {
+    tmpPos.set(s.pos[0], s.pos[1], s.pos[2]);
+    tmpEuler.set(s.rot[0], s.rot[1], s.rot[2]);
+    tmpQuat.setFromEuler(tmpEuler);
+    tmpScale.set(s.scale[0], s.scale[1], s.scale[2]);
+    tmpMat.compose(tmpPos, tmpQuat, tmpScale);
+    appendNonIndexed(buckets[s.kind], shardGeo, tmpMat);
+  }
+  shardGeo.dispose();
+
+  const goldGeo = makeMergedGeo(buckets.gold);
+  const lapisGeo = makeMergedGeo(buckets.lapis);
+  const crimsonGeo = makeMergedGeo(buckets.crimson);
+  const goldMesh = new THREE.Mesh(goldGeo, goldShardMat);
+  goldMesh.name = 'escape_fallen_king_shards_gold';
+  goldMesh.castShadow = false;
+  goldMesh.renderOrder = 1;
+  const lapisMesh = new THREE.Mesh(lapisGeo, lapisShardMat);
+  lapisMesh.name = 'escape_fallen_king_shards_lapis';
+  lapisMesh.castShadow = false;
+  lapisMesh.renderOrder = 1;
+  const crimsonMesh = new THREE.Mesh(crimsonGeo, crimsonShardMat);
+  crimsonMesh.name = 'escape_fallen_king_shards_crimson';
+  crimsonMesh.castShadow = false;
+  crimsonMesh.renderOrder = 1;
+
+  const breakGroup = new THREE.Group();
+  breakGroup.name = 'escape_fallen_king_waist_break';
+  breakGroup.add(cavMesh, goldMesh, lapisMesh, crimsonMesh);
   fallenKingMesh.add(breakGroup);
   disposeCallbacks.push(() => {
     fallenKingMesh.remove(breakGroup);
-    cavityGeo.dispose();
+    mergedCavGeo.dispose();
     cavityMat.dispose();
-    shardGeo.dispose();
+    goldGeo.dispose();
     goldShardMat.dispose();
+    lapisGeo.dispose();
     lapisShardMat.dispose();
+    crimsonGeo.dispose();
     crimsonShardMat.dispose();
   });
 }

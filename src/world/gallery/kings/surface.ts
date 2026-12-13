@@ -28,6 +28,12 @@ export function isKingEscapeMode(): boolean {
   return kingEscapeActive;
 }
 
+/** Register a callback invoked immediately and whenever night-escape mode toggles. */
+export function onKingEscapeMode(cb: (active: boolean) => void): void {
+  cb(kingEscapeActive);
+  kingEscapeCallbacks.push(cb);
+}
+
 /**
  * Unlit-gallery floor constants (quality3 Trial 148b):
  * - KING_UNLIT_CLEAR_COLOR clears king sumTarget lightmaps (diffuse channel, cool-weighted against warm uGalleryTint).
@@ -405,7 +411,22 @@ export function applyKingSatinGold(
   const tuneKey = useUniformTune
     ? 'shared_u1'
     : [tune.exposure, tune.enamelSaturation, tune.enamelGain, tune.enamelRoughnessCap, tune.contrast, tune.blueLift, tune.saturation, ...(tune.blueTint ?? []), ...(tune.metalTint ?? []), tune.shoulderRim ?? 0, tune.beltChamfer ?? 0, hasScepterFlag ? 1 : 0, southExp, northExp].join('_');
-  material.customProgramCacheKey = () => `${prevKey}_king_gold_v3_${tuneKey}_r8`;
+  const syncFloorDefine = (active: boolean) => {
+    const defines = (material.defines ??= {});
+    if (active) {
+      if ('KING_UNLIT_EMISSIVE_FLOOR' in defines) {
+        delete defines.KING_UNLIT_EMISSIVE_FLOOR;
+        material.needsUpdate = true;
+      }
+    } else if (!defines.KING_UNLIT_EMISSIVE_FLOOR) {
+      defines.KING_UNLIT_EMISSIVE_FLOOR = 1;
+      material.needsUpdate = true;
+    }
+  };
+  syncFloorDefine(kingEscapeActive);
+  kingEscapeCallbacks.push(syncFloorDefine);
+  material.customProgramCacheKey = () =>
+    `${prevKey}_king_gold_v3_${tuneKey}_${material.defines?.KING_UNLIT_EMISSIVE_FLOOR ? 'ef1' : 'ef0'}_r8`;
   material.userData.kingSatin = KING_SATIN;
   material.userData.kingTune = tune;
   material.onBeforeCompile = (shader, renderer) => {
@@ -654,7 +675,9 @@ export function applyKingSatinGold(
             float kingNew = ${KING_SATIN.kneeStart.toFixed(3)} + kingSpan * ( 1.0 - exp( -kingOver / kingSpan ) );
             outgoingLight *= kingNew / kingMax;
           }
+          #ifdef KING_UNLIT_EMISSIVE_FLOOR
           outgoingLight = max( outgoingLight, totalEmissiveRadiance );
+          #endif
         }
         #include <opaque_fragment>`,
       )
