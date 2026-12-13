@@ -91,7 +91,7 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
 /** Matte sand with fine, distance-filtered grains instead of radial atlas stripes.
  * No added draw or texture. All original map paths remain in use outdoors. */
 export function finishGalleryDrifts(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-interior-drift-v12';
+  m.customProgramCacheKey = () => 'escape-interior-drift-v11';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute float galleryDrift;
@@ -161,15 +161,7 @@ if (vGalleryDrift > .5) {
   float extSlip = driftNoise(extBed * vec2(2.6, 8.2) + vec2(2.6 * moundVar, 3.1 * moundVar));
   float extGrit = (driftNoise(extSurf * 44.) - .5) * visibleBand(vDriftPoint * 44.);
   float extSlopeMask = smoothstep(-.78, -.22, vDriftPoint.y);
-  // Radial avalanche pour-flutes fanning down the mound from the doorway sand pour + wind-rippled lower skirt
-  vec2 extRel = vDriftPoint.xz - vec2(.05, 2.30);
-  float extAng = atan(extRel.y, extRel.x);
-  float extRad = length(extRel);
-  float extFlute = .5 + .5 * sin(extAng * 15. + extRad * 2.4 + moundVar * 2.8);
-  float extSkirtRipple = .5 + .5 * sin(vDriftPoint.z * 19.5 + sin(vDriftPoint.x * 3.1) * 1.15);
-  float extSkirtMask = (1. - smoothstep(-.70, -.12, vDriftPoint.y)) * smoothstep(-1.05, -.80, vDriftPoint.y);
-  driftSlipHeight = extSlopeMask * (.0064 * extSlip + .0046 * extGrit + .0048 * extFlute)
-    + extSkirtMask * .0054 * extSkirtRipple;
+  driftSlipHeight = extSlopeMask * (.0064 * extSlip + .0046 * extGrit);
 
   // Rubble-to-sand contact shadows where doorway masonry blocks seat into the mound
   float dR0 = length((vDriftPoint.xz - vec2(-.85, 2.25)) * vec2(.95, 1.35));
@@ -192,8 +184,7 @@ if (vGalleryDrift > .5) {
   float softTex = mix(.78, baseLum, .42);
   vec3 moonSand = mix(vec3(.26, .225, .185), vec3(.39, .34, .285), moundVar * .55 + extSlip * .45);
   vec3 contactTint = mix(vec3(.84, .85, .88), vec3(1.), rubbleAO * toeBlend);
-  float grainMod = 1. + extSlopeMask * (.24 * (extSlip - .5) + .42 * extGrit + .16 * (extFlute - .5))
-    + extSkirtMask * .14 * (extSkirtRipple - .5);
+  float grainMod = 1. + extSlopeMask * (.24 * (extSlip - .5) + .42 * extGrit);
   diffuseColor.rgb = vec3(softTex) * moonSand * contactTint * rubbleAO * backPocket * toeBlend * grainMod;
 }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = vGalleryDrift > .5 ? .97 : .96;`)
