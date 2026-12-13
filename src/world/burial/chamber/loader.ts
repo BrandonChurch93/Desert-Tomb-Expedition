@@ -871,6 +871,31 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               reflectedLight.indirectDiffuse += vec3( 0.078, 0.039, 0.012 ) * _jInner * ( 1.0 + 0.45 * _jCourseBevel ) * _jMask;
               reflectedLight.indirectSpecular += vec3( 0.115, 0.062, 0.019 ) * ( 0.72 * _jInnerEdge + 0.58 * _jCourseBevel ) * ( 0.74 + 0.26 * ( 1.0 - _jGrain * 3.5 ) ) * _jMask;
             }
+            if ( vBurialWorldPos.y > -3.52 && vBurialWorldPos.y < -2.96 && abs( vBurialWorldPos.x ) < 1.96 && ( abs( vBurialWorldPos.z + 107.50 ) < 0.07 || abs( vBurialWorldPos.z + 108.00 ) < 0.07 ) ) {
+              // Stepped sandstone dais front risers & worn chamfered bullnose nosings: under-lip overhang shadow, ashlar block tone variation, base crease AO, and fire-gated amber nosing sheen (burial-walker-rough, T142; zero when unlit)
+              bool _dsUpper = abs( vBurialWorldPos.z + 108.00 ) < 0.07;
+              float _dsTopY = _dsUpper ? -3.00 : -3.25;
+              float _dsBotY = _dsUpper ? -3.25 : -3.50;
+              float _dsDTop = _dsTopY - vBurialWorldPos.y;
+              float _dsDBot = vBurialWorldPos.y - _dsBotY;
+              // Crisp shadow just beneath the overhanging bullnose tread lip & deeper riser-to-tread base crease
+              float _dsUnderLip = max( 0.0, 1.0 - abs( _dsDTop - 0.036 ) * 30.0 );
+              float _dsBaseSeam = clamp( 1.0 - _dsDBot * 16.0, 0.0, 1.0 );
+              // Hand-dressed ashlar block variation along step width + vertical mortar joints
+              float _dsCell = ( vBurialWorldPos.x + ( _dsUpper ? 0.26 : 0.0 ) ) / 0.54;
+              float _dsF = fract( _dsCell );
+              float _dsJoint = clamp( 1.0 - min( _dsF, 1.0 - _dsF ) * 36.0, 0.0, 1.0 );
+              float _dsTone = 0.08 * sin( floor( _dsCell ) * 4.13 + ( _dsUpper ? 1.7 : 0.0 ) );
+              float _dsAo = clamp( 1.0 - ( 0.44 * _dsUnderLip + 0.48 * _dsBaseSeam * _dsBaseSeam + 0.34 * _dsJoint + _dsTone ), 0.24, 1.0 );
+              _bAo *= _dsAo;
+              // Fire-gated warm amber firelight catch along the worn upper chamfered step bullnose (strongest between & beside the two flaming oil troughs)
+              float _dsLit = step( 0.001, lightMapIntensity );
+              float _dsNose = max( 0.0, 1.0 - abs( _dsDTop - 0.008 ) * 42.0 ) * ( 1.0 - 0.65 * _dsJoint );
+              float _dsFireProx = 0.48 + 0.52 * max( max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.81 ) * 1.15 ), max( 0.0, 1.0 - abs( vBurialWorldPos.x ) * 0.95 ) * 0.72 );
+              float _dsWear = 0.72 + 0.28 * sin( vBurialWorldPos.x * 11.5 + _dsTopY * 7.0 );
+              reflectedLight.indirectDiffuse += vec3( 0.115, 0.056, 0.014 ) * _dsNose * _dsFireProx * _dsLit;
+              reflectedLight.indirectSpecular += vec3( 0.145, 0.078, 0.022 ) * _dsNose * _dsFireProx * _dsWear * _dsLit;
+            }
             if ( vBurialWorldPos.y > -3.48 && vBurialWorldPos.y < -3.08 && vBurialWorldPos.z > -107.58 && vBurialWorldPos.z < -105.42 && abs( abs( vBurialWorldPos.x ) - 0.812 ) < 0.28 ) {
               // Monumental fitted ashlar stone curb-block mortar joints, block-to-block sandstone tone & mineral weathering, organic smoky flame-rim soot staining across the top coping, base-to-floor footing AO, and fire-gated molten-oil inner-channel glow (zero when unlit, T83/T113/T121)
               float _cLit = step( 0.001, lightMapIntensity );
