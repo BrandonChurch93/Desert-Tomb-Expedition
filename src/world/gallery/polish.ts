@@ -1086,8 +1086,12 @@ const STREAM_FRAG = /* glsl */ `
     float low = smoothstep( 0.72, 1.0, down );
     float fw = 0.2 + 0.75 * low * low;
     float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.3 + 0.7 * gFbm( vec2( off * 3.2 + uTimeS * 0.03, down * 26.0 - uTimeS * 0.2 ) ) ) * 0.3;
-    float ends = smoothstep( 0.0, 0.05, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.82, 0.9, abs( vUv.x - 0.5 ) * 2.0 ) );
-    float a = ( trickle + fan ) * ends * uShare;
+    // soft atmospheric dust falloff around the upper sand column against the dark far-end void
+    float upper = smoothstep( 0.58, 0.06, down ) * smoothstep( 0.0, 0.14, down );
+    float hw = mix( 0.44, 0.68, smoothstep( 0.0, 0.58, down ) );
+    float topVeil = exp( - off * off / ( hw * hw ) ) * upper * ( 0.55 + 0.45 * powder ) * 0.052;
+    float ends = smoothstep( 0.0, 0.08, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.80, 0.92, abs( vUv.x - 0.5 ) * 2.0 ) );
+    float a = ( trickle + fan + topVeil ) * ends * uShare;
     if ( a < 0.0015 ) discard;
     gl_FragColor = vec4( vec3( 1.0, 0.68, 0.32 ) * a, a );
   }
