@@ -976,11 +976,13 @@ function buildCliffAndCanyonWalls(
   // Placed at local |x| ≈ 1.16 (in front of camp's 1.25 m bent cliffs) so front-back-rough shows crisp sculpted
   // stratified canyon rock catching warm sunset bounce near the mouth.
   const bendRad = FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD;
-  const bentLen = FRONT_SOLIDS.canyonBentGround.size[2] + 3.2;
+  const bentZStart = -6.0;
+  const bentZEnd = 4.42;
+  const bentLen = bentZEnd - bentZStart;
   for (const side of [-1, 1] as const) {
     const localWall = buildSculptedWallSheet({
-      zStart: -bentLen * 0.5,
-      zEnd: bentLen * 0.5,
+      zStart: bentZStart,
+      zEnd: bentZEnd,
       yMin: -1.8,
       yMax: 11.5,
       segsZ: 14,
@@ -1002,7 +1004,7 @@ function buildCliffAndCanyonWalls(
         const seamRecess = Math.pow(Math.max(0, -Math.sin(y * 3.1 + zLocal * 0.18)), 3.0);
         const strataVal = strataPrimary * 0.15 + strataFine * 0.06 - seamRecess * 0.11;
         // Warm sunlit desert-apron bounce spilling in from the canyon mouth (+zLocal)
-        const mouthU = Math.max(0, Math.min(1, (zLocal + bentLen * 0.42) / (bentLen * 0.92)));
+        const mouthU = Math.max(0, Math.min(1, (zLocal - bentZStart) / bentLen));
         const mouthSpill = mouthU * mouthU * (3 - 2 * mouthU);
         // Zenith sky-slit illumination lifting upper canyon rims
         const topU = Math.max(0, Math.min(1, (y - 2.0) / 6.8));
