@@ -1570,7 +1570,7 @@ varying vec3 vMrEmisAdd;`,
     transparent: true,
     opacity: 0.26,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
   materials.push(mistMat);
 
@@ -1608,7 +1608,7 @@ varying vec3 vMrEmisAdd;`,
     transparent: true,
     opacity: 0.48,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
   });
   materials.push(impactHaloMat);
 
