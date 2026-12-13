@@ -858,7 +858,7 @@ export function buildBridgeGeometry(
     // Horizontal cantilever arm connecting wall plate solidly to the pulley hub
     addBox(parts, [2.44, pulleyY, pcz], [0.56, 0.055, 0.065]);
     // Diagonal forged-iron gusset brace from lower wall plate to underside of cantilever arm
-    addBox(parts, [2.56, pulleyY - 0.13, pcz], [0.36, 0.045, 0.05], 0, 0, 0.62);
+    addBox(parts, [2.545, pulleyY - 0.13, pcz], [0.40, 0.045, 0.05], 0, 0, -0.63);
     // Grooved forged-iron pulley sheave (recessed inner drum + twin cheek flanges + axle boss) at x = pcx (2.2)
     parts.push({
       geometry: new THREE.CylinderGeometry(0.095, 0.095, 0.052, 10),
