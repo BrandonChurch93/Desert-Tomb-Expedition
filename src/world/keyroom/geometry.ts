@@ -630,13 +630,13 @@ export function buildKeyroomGeometry(
       const fluteShade = sideMask * fluteEdgeFade * fluteWave * 0.055;
       // Right-to-left sculptural chiaroscuro on vertical faces (deeply shadowed front-left umber, bright pale-gold torchlit right face & upper-right chamfer arris, S07)
       const rightGrad = Math.max(0, Math.min(1, (px + 0.39) / 0.78));
-      const upperRightCatch = Math.pow(rightGrad, 2.0) * Math.max(0, Math.min(1, (py - 0.30) / 0.68)) * 0.32;
-      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.56 + Math.pow(rightGrad, 1.95) * 0.30 + upperRightCatch);
-      const frontShade = (1 - topFace) * Math.pow(1 - rightGrad * 0.80, 1.18) * 0.68;
+      const upperRightCatch = Math.pow(rightGrad, 1.85) * Math.max(0, Math.min(1, (py - 0.28) / 0.70)) * 0.44;
+      const rightFaceBoost = (1 - topFace) * (Math.max(0, nx) * 0.62 + Math.pow(rightGrad, 1.9) * 0.32 + upperRightCatch);
+      const frontShade = (1 - topFace) * Math.pow(1 - rightGrad * 0.82, 1.15) * 0.78;
       // Dusty buff limestone top face: softer mid-value left bed grading sharply to a luminous pale sandy-gold right-edge torch catch (S07)
-      const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.18) / 0.19));
-      const rightEdgeRim = Math.pow(rightGrad, 1.85) * (0.45 + 0.55 * rimBand);
-      const topLift = topFace * (0.38 + rimBand * 0.24 * (0.25 + 0.75 * rightGrad) + rightEdgeRim * 0.58);
+      const rimBand = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.16) / 0.21));
+      const rightEdgeRim = Math.pow(rightGrad, 1.75) * (0.42 + 0.58 * rimBand);
+      const topLift = topFace * (0.31 + rimBand * 0.26 * (0.22 + 0.78 * rightGrad) + rightEdgeRim * 0.74);
       // Shaped contact AO directly beneath the resting bronze key (shaft + circular spiked bow + bit) & centuries-old verdigris mineral stain halo in the porous limestone top
       const keyDx = (px - 0.01) / 0.21;
       const keyDz = (pz - 0.005) / 0.058;
