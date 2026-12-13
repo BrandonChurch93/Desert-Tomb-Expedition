@@ -548,16 +548,17 @@ function buildGroundAndDrifts(
     const wallAo = straightWallAo * (1 - joinFade) + bentWallAo * joinFade;
     // Subtle wind-scoured sand drift variation along the corridor floor (eased at inner bend join)
     const drift = (Math.sin(z * 0.85 + x * 1.1) * 0.032 + Math.cos(z * 1.9 - x * 0.7) * 0.018) * joinFade;
-    const s = Math.max(0.18, (0.48 + mouthS * 0.36 + drift) * wallAo);
+    // Gentle monotonic brightness & warm golden-ochre feather from inner bend (z=-1.6) to mouth edge (z=4.40)
+    // so bentFloor matches Camp's rippled golden-ochre sand at [4.589, -1.2, 28.553] without a pale cream hump or reddish step.
+    const s = Math.max(0.18, (0.48 + mouthS * 0.16 + drift) * wallAo);
     const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04 * joinFade;
     const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06 * joinFade;
     const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07 * joinFade;
-    // Feather last 2.60 m of bent canyon floor (s = 1.80..4.40) into Camp's warm ochre sand apron at [4.589, 28.553]
-    const seamU = Math.max(0, Math.min(1, (z - 1.8) / (bfMaxZLocal - 1.8)));
+    const seamU = Math.max(0, Math.min(1, (z + 1.6) / (bfMaxZLocal + 1.6)));
     const seamS = seamU * seamU * (3 - 2 * seamU);
-    const rFea = 1.0 + (0.45 - 1.0) * seamS;
-    const gFea = 1.0 + (0.21 - 1.0) * seamS;
-    const bFea = 1.0 + (0.088 - 1.0) * seamS;
+    const rFea = 1.0 + (0.445 - 1.0) * seamS;
+    const gFea = 1.0 + (0.275 - 1.0) * seamS;
+    const bFea = 1.0 + (0.215 - 1.0) * seamS;
     bfCols[i * 3] = Math.min(1.0, s * rTint * rFea);
     bfCols[i * 3 + 1] = Math.min(0.95, s * gTint * gFea);
     bfCols[i * 3 + 2] = Math.min(0.85, s * bTint * bFea);
