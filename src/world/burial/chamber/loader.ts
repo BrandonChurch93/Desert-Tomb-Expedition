@@ -652,6 +652,32 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 _soot = clamp( _soot + _swJamb * 0.38 + _swCorner * 0.32 + _swCornice * 0.34 + _swDado * 0.18 + _swBrazierPlume * 0.30, 0.0, 0.82 );
               }
               diffuseColor.rgb *= ( 1.06 + 0.14 * _wallH - _soot );
+            } else if ( vBurialWorldPos.y > -2.19 && vBurialWorldPos.z > -111.65 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
+              // Sarcophagus lid top inlaid gold trim, arched cartouche frame, and central royal plaque: chased relief grooves, hammered 22k patina, and engraved plaque register lines (burial-back-rough, T143)
+              vec2 _lgP = vBurialWorldPos.xz;
+              float _lgH1 = 0.5 + 0.5 * ( sin( _lgP.x * 28.0 + sin( _lgP.y * 24.0 ) * 1.3 ) * cos( _lgP.y * 26.0 - sin( _lgP.x * 22.0 ) * 1.2 ) );
+              float _lgH2 = 0.5 + 0.5 * ( sin( _lgP.x * 74.0 - _lgP.y * 68.0 ) * cos( _lgP.y * 78.0 + _lgP.x * 62.0 ) );
+              float _lgHam = _lgH1 * 0.58 + _lgH2 * 0.42;
+              // Fine chased concentric border lines & pharaonic register engraving across the central plaque
+              float _lgInPlaque = step( abs( _lgP.x ), 0.24 ) * step( -110.62, _lgP.y ) * step( _lgP.y, -109.72 );
+              float _lgFrame = max( max( 0.0, 1.0 - abs( abs( _lgP.x ) - 0.165 ) * 62.0 ), max( 0.0, 1.0 - abs( abs( _lgP.y + 110.17 ) - 0.28 ) * 54.0 ) ) * _lgInPlaque;
+              float _lgReg = clamp( 1.0 - abs( fract( ( _lgP.y + 110.17 ) * 14.0 ) - 0.5 ) * 14.0, 0.0, 1.0 ) * step( abs( _lgP.x ), 0.145 ) * step( abs( _lgP.y + 110.17 ), 0.25 ) * _lgInPlaque;
+              float _lgCenter = max( 0.0, 1.0 - abs( _lgP.x ) * 52.0 ) * _lgInPlaque;
+              float _lgChase = clamp( _lgFrame * 0.62 + _lgReg * 0.44 + _lgCenter * 0.46, 0.0, 0.78 );
+              vec3 _lgPatina = mix( vec3( 0.50, 0.36, 0.15 ), vec3( 1.24, 1.02, 0.54 ), _lgHam );
+              diffuseColor.rgb = diffuseColor.rgb * _lgPatina * ( 1.0 - _lgChase ) + vec3( 0.012, 0.008, 0.002 ) * ( 1.0 - _lgChase ) * _lgHam;
+            }`,
+          ).replace(
+            '#include <lights_fragment_end>',
+            `#include <lights_fragment_end>
+            if ( vBurialWorldPos.y > -2.19 && vBurialWorldPos.z > -111.65 && vBurialWorldPos.z < -108.85 && abs( vBurialWorldPos.x ) < 0.80 ) {
+              // Fire-gated raking antique-gold Fresnel catchlight on the sarcophagus lid cartouche & central plaque (zero when unlit, T143)
+              float _lgLit = step( 0.001, lightMapIntensity );
+              float _lgF1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+              float _lgFres = _lgF1 * _lgF1 * _lgF1;
+              float _lgGlint = 0.5 + 0.5 * ( sin( vBurialWorldPos.x * 46.0 + vBurialWorldPos.z * 38.0 ) * cos( vBurialWorldPos.z * 52.0 - vBurialWorldPos.x * 29.0 ) );
+              reflectedLight.indirectDiffuse += vec3( 0.014, 0.008, 0.002 ) * ( 0.40 + 0.60 * _lgGlint ) * _lgLit;
+              reflectedLight.indirectSpecular += vec3( 0.072, 0.044, 0.012 ) * _lgFres * ( 0.45 + 0.55 * _lgGlint ) * _lgLit;
             }`,
           );
         }
