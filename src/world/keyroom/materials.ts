@@ -12,7 +12,7 @@ export interface KeyroomMaterials {
   readonly sandstoneWall: THREE.MeshStandardMaterial;
   readonly sandstoneSlab: THREE.MeshLambertMaterial;
   readonly sandstonePedestal: THREE.MeshLambertMaterial;
-  readonly recessStone: THREE.MeshLambertMaterial;
+  readonly recessStone: THREE.MeshStandardMaterial;
   readonly fixedCeiling: THREE.MeshStandardMaterial;
   readonly ceilingCavity: THREE.MeshLambertMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
@@ -75,12 +75,14 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     vertexColors: true,
   });
 
-  const recessStone = new THREE.MeshLambertMaterial({
+  const recessStone = new THREE.MeshStandardMaterial({
     name: 'keyroom_recess_stone',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.45, 1.45),
-    color: 0xc0bab0,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    color: 0x9e9486,
+    roughness: 0.94,
+    metalness: 0.0,
     vertexColors: true,
   });
 
