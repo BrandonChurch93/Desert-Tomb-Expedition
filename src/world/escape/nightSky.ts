@@ -213,19 +213,23 @@ export function createNightSkyDome(): THREE.Mesh {
         b *= dustKeep;
       }
 
-      // Faint high-altitude desert micro-star dust baked at texel resolution (0 extra draw cost)
-      const starHash = hash2(ix * 3 + 17, iy * 5 + 31);
-      const starThresh = 0.9968 - bandStrength * 0.0115;
-      if (starHash > starThresh && h > 0.03) {
-        const starMag = (starHash - starThresh) / (1.0 - starThresh);
-        const lum = Math.pow(starMag, 1.6) * (0.22 + 0.55 * bandStrength) * dustKeep * smoothstep(0.03, 0.10, h);
-        const tint = hash2(ix + 101, iy + 211);
-        const sr = tint > 0.78 ? 1.0 : tint < 0.30 ? 0.76 : 0.92;
-        const sg = tint > 0.78 ? 0.88 : tint < 0.30 ? 0.88 : 0.96;
-        const sb = tint > 0.78 ? 0.72 : 1.0;
-        r += sr * lum;
-        g += sg * lum;
-        b += sb * lum;
+      // Ultra-subtle faint galactic stardust texture strictly inside the Milky Way band
+      // (avoid bright isolated single-texel stars on the 1024x256 dome that magnify into blurry squares;
+      // crisp pinpoint stars are rendered by `escape_night_stars` THREE.Points).
+      if (bandStrength > 0.22 && h > 0.04) {
+        const starHash = hash2(ix * 3 + 17, iy * 5 + 31);
+        const starThresh = 0.992 - bandStrength * 0.008;
+        if (starHash > starThresh) {
+          const starMag = (starHash - starThresh) / (1.0 - starThresh);
+          const lum = Math.pow(starMag, 2.2) * 0.065 * bandStrength * dustKeep * smoothstep(0.04, 0.12, h);
+          const tint = hash2(ix + 101, iy + 211);
+          const sr = tint > 0.78 ? 1.0 : tint < 0.30 ? 0.78 : 0.92;
+          const sg = tint > 0.78 ? 0.89 : tint < 0.30 ? 0.89 : 0.96;
+          const sb = tint > 0.78 ? 0.74 : 1.0;
+          r += sr * lum;
+          g += sg * lum;
+          b += sb * lum;
+        }
       }
 
       const hVal = Math.sin(ix * 12.9898 + iy * 78.233) * 43758.5453;
@@ -378,8 +382,8 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
         if (d2 > 0.25) discard;
         float t = 1.0 - 4.0 * d2;
         float t2 = t * t;
-        float core = t2 * t2 * t;
-        float halo = t2 * 0.32;
+        float core = t2 * t2 * t2;
+        float halo = t2 * 0.22;
         gl_FragColor = vec4(vColor * (core + halo), 1.0);
       }
     `,
