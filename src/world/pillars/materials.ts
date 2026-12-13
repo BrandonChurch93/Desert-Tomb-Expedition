@@ -443,10 +443,10 @@ float pillarsWallSootPlume(vec3 wp) {
       float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
       float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
       float upperCoffer = smoothstep(5.36, 5.48, vCeilWorldPos.y);
-      float beamWallCrease = mix(1.0, 0.72 + 0.28 * (1.0 - smoothstep(2.4, 4.4, abs(vCeilWorldPos.x))), upperCoffer);
+      float beamWallCrease = mix(1.0, 0.62 + 0.38 * (1.0 - smoothstep(2.4, 4.4, abs(vCeilWorldPos.x))), upperCoffer);
       // Cool weathered desert-limestone beam soffits with subtle warm sandstone firelight bounce on lower mouldings
-      vec3 beamWarm = mix(vec3(0.94, 0.95, 0.98), vec3(1.11, 1.04, 0.93), clamp(beamSoffit * 0.68 + ceilVertFace * 0.42, 0.0, 1.0));
-      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.25);
+      vec3 beamWarm = mix(vec3(0.92, 0.94, 0.98), vec3(1.16, 1.06, 0.92), clamp(beamSoffit * 0.72 + ceilVertFace * 0.44, 0.0, 1.0));
+      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.34);
     `,
       )
       .replace(
@@ -456,16 +456,16 @@ float pillarsWallSootPlume(vec3 wp) {
       // Softly feathered dusty pale-ivory daylight bounce spreading from the ragged roof skylight rim (0, 5.5, -40.0) across surrounding coffers
       vec3 holeDelta = (vCeilWorldPos - vec3(0.28, 5.5, -39.55)) * vec3(0.54, 1.35, 0.44);
       float holeDistSq = dot(holeDelta, holeDelta);
-      float nearHalo = 2.65 / (1.0 + holeDistSq * 0.48);
-      float broadWash = 1.52 / (1.0 + holeDistSq * 0.056);
+      float nearHalo = 2.95 / (1.0 + holeDistSq * 0.46);
+      float broadWash = 1.62 / (1.0 + holeDistSq * 0.054);
       float rimBounce = nearHalo + broadWash;
-      vec3 bounceTint = mix(vec3(0.92, 0.93, 0.94), vec3(1.0, 0.99, 0.97), clamp(nearHalo * 0.42, 0.0, 1.0));
-      float beamBounceBoost = 1.0 + beamSoffit * 0.24 + ceilVertFace * 0.14;
+      vec3 bounceTint = mix(vec3(0.92, 0.93, 0.95), vec3(1.0, 0.99, 0.96), clamp(nearHalo * 0.44, 0.0, 1.0));
+      float beamBounceBoost = 1.0 + beamSoffit * 0.28 + ceilVertFace * 0.16;
       totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.036, 0.036, 0.036)) * bounceTint * rimBounce * beamBounceBoost;
     `,
       );
   };
-  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v8';
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v9';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
