@@ -700,10 +700,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               const minY = Math.min(ay, by, cy), maxY = Math.max(ay, by, cy);
               const minZ = Math.min(az, bz, cz), maxZ = Math.max(az, bz, cz);
               const isSconcePlateBox =
-                maxX > 5.605 && maxX <= 5.81 && minX >= 5.595 &&
-                minY >= -2.36 && maxY <= -1.54 &&
-                minZ >= -38.84 && maxZ <= -38.36 &&
-                !(minY >= -2.038 && maxY <= -2.00 && minZ >= -38.63 && maxZ <= -38.57);
+                ((maxX > 5.605 && maxX <= 5.94 && minX >= 5.595 &&
+                  minY >= -2.36 && maxY <= -1.54) ||
+                 (minX >= 5.60 && minX <= 5.86 && maxX <= 6.04 &&
+                  minY >= -2.18 && maxY <= -1.96)) &&
+                minZ >= -38.84 && maxZ <= -38.36;
               // Remove the blocking smooth right-foreground altar pedestal slab (SR2 05 frames terracotta amphorae there)
               const isRightAltarSlab =
                 minX >= 7.05 && maxX <= 7.85 &&

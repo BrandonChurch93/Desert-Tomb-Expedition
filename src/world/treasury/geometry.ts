@@ -539,6 +539,58 @@ export function buildTreasuryGeometry(
     ),
   );
 
+  // Forged iron wall rosette & bracket strut anchoring the west-wall torch sconce flush into
+  // the carved limestone wall (x = 5.605) at z = -38.60, replacing the floating bar artifact
+  // left after stripping the flat grey backplate box from treasury.glb.
+  {
+    const [bx, by, bz] = TREASURY_SCONCE.bracketPos;
+    const mountParts: GeometryPart[] = [
+      // Wall rosette escutcheon plate seated flush against west wall (x = 5.605)
+      {
+        geometry: new THREE.CylinderGeometry(0.058, 0.066, 0.022, 10),
+        matrix: makeTransform(5.608, by - 0.04, bz, 0, 0, Math.PI / 2),
+      },
+      // Lower wall anchor stud for diagonal brace
+      {
+        geometry: new THREE.CylinderGeometry(0.028, 0.032, 0.02, 8),
+        matrix: makeTransform(5.608, by - 0.16, bz, 0, 0, Math.PI / 2),
+      },
+      // Horizontal forged bracket arm from wall rosette (x = 5.61) to torch shaft (x = 5.95)
+      {
+        geometry: new THREE.BoxGeometry(0.35, 0.026, 0.028),
+        matrix: makeTransform(5.78, by - 0.04, bz),
+      },
+      // Lower diagonal forged brace sloping UP from lower wall stud (5.61, by-0.16) to arm (5.84, by-0.04)
+      {
+        geometry: new THREE.BoxGeometry(0.26, 0.020, 0.022),
+        matrix: makeTransform(5.725, by - 0.10, bz, 0, 0, 0.48),
+      },
+      // Collar clasp hugging the bronze torch shaft at x = 5.95
+      {
+        geometry: new THREE.CylinderGeometry(0.068, 0.064, 0.036, 10),
+        matrix: makeTransform(bx, by - 0.04, bz),
+      },
+    ];
+    const mountGeom = mergeGeometryParts(mountParts);
+    disposables.push(mountGeom);
+    const mountMat = tier === 'rough'
+      ? new THREE.MeshLambertMaterial({ name: 'treasury_sconce_mount_mat', color: 0x221b15 })
+      : new THREE.MeshStandardMaterial({
+          name: 'treasury_sconce_mount_mat',
+          color: 0x221b15,
+          roughness: 0.65,
+          metalness: 0.72,
+        });
+    disposables.push(mountMat);
+    meshes.push(
+      tagMesh(
+        new THREE.Mesh(mountGeom, mountMat),
+        'treasury_sconce_wall_mount',
+        'prop',
+      ),
+    );
+  }
+
   // 5. Drifted sand mound under gold heap + dusty corner sand drifts
   const sandParts: GeometryPart[] = [];
   // Main sand mound under gold vessels at [7.232, -3.5, -41.35]
