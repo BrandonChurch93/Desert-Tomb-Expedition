@@ -527,6 +527,64 @@ totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.r
   m.needsUpdate = true;
 }
 
+/**
+ * Grounds cracked sandstone column drums and floor rubble chips (s12) into the
+ * torchlit gallery sand with warm ochre toning, sand-contact crevice occlusion,
+ * sedimentary bedding grain, and fine settled dust on upper ledges.
+ * 0 extra draw calls, triangles, or textures.
+ */
+function finishBrokenPillarDrums(m: THREE.MeshStandardMaterial): void {
+  m.customProgramCacheKey = () => 'escape-broken-pillar-drums-v1';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBpdWorldPos;
+varying vec3 vBpdWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec4 bpdWp = modelMatrix * vec4(transformed, 1.0);
+vBpdWorldPos = bpdWp.xyz;
+vBpdWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBpdWorldPos;
+varying vec3 vBpdWorldNormal;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+// Warm chalky limestone drums into torchlit gallery ochre sandstone
+float bpdLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+vec3 bpdWarm = diffuseColor.rgb * vec3(1.06, 0.87, 0.62);
+float bpdBleach = smoothstep(0.26, 0.58, bpdLum);
+bpdWarm = mix(bpdWarm, vec3(0.35, 0.23, 0.11), bpdBleach * 0.48);
+// Sedimentary bedding grain & fine fracture crevices
+float bpdStrata = 0.5 + 0.5 * sin(vBpdWorldPos.y * 28.0 + sin(vBpdWorldPos.x * 6.5 + vBpdWorldPos.z * 5.2) * 1.1);
+bpdWarm *= (0.86 + 0.20 * bpdStrata);
+// Darken lower sand-contact collar so drums nestle into the drifting gallery sand
+float bpdFloorAo = smoothstep(-2.02, -1.72, vBpdWorldPos.y);
+bpdWarm *= mix(0.56, 1.0, bpdFloorAo);
+// Fine settled golden collapse dust on upward-facing drum ledges
+float bpdUp = smoothstep(0.32, 0.88, vBpdWorldNormal.y);
+bpdWarm = mix(bpdWarm, vec3(0.46, 0.32, 0.15), bpdUp * 0.24 * bpdFloorAo);
+diffuseColor.rgb = mix(diffuseColor.rgb, bpdWarm, 0.86);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+roughnessFactor = max(roughnessFactor, 0.82);`,
+      );
+  };
+  m.needsUpdate = true;
+}
+
   switch (loaded.spec.id) {
     case 'fractured_lintels':
       targets.brokenLintelsMesh.geometry = loaded.geometry;
@@ -559,6 +617,9 @@ totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.r
       break;
     case 'broken_pillar_drums':
     case 'doorway_frame': {
+      if (loaded.spec.id === 'broken_pillar_drums') {
+        finishBrokenPillarDrums(loaded.material);
+      }
       const name = `escape_hero_${loaded.spec.id}`;
       const existing = targets.group.getObjectByName(name);
       if (existing) targets.group.remove(existing);
