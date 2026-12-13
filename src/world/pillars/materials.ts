@@ -311,10 +311,26 @@ float pillarsWallSootPlume(vec3 wp) {
           diffuseColor.rgb *= (1.0 - csUnderShadow) * (1.0 - csFloorToe);
         }
       }
+      // Treasury doorway Egyptian pylon surround (x in 4.68..5.04, z in -39.75 +- 1.10, y <= -0.58):
+      // matte stone response + highlight roll-off below so close carried-torch firelight never clips the surround
+      float csPylonMask = smoothstep(4.65, 4.72, vCarvedWorldPos.x)
+        * (1.0 - smoothstep(1.06, 1.14, abs(vCarvedWorldPos.z + 39.75)))
+        * (1.0 - smoothstep(-0.62, -0.54, vCarvedWorldPos.y));
     `,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `if (csPylonMask > 0.001) {
+        float pyLum = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+        if (pyLum > 0.32) {
+          float pyRolled = 0.32 + (pyLum - 0.32) / (1.0 + (pyLum - 0.32) * 6.0);
+          outgoingLight *= mix(1.0, pyRolled / pyLum, csPylonMask);
+        }
+      }
+      #include <opaque_fragment>`,
       );
   };
-  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v6';
+  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v7';
 
   // Dedicated pale carved limestone for the monumental far door surround and leaves,
   // with beam-driven radial sunlight bounce radiating softly from the struck sun seal (0 in dark/escape state)
