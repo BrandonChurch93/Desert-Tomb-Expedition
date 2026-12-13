@@ -344,6 +344,10 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
         float sunBleach = clamp((wy - 4.44) * 0.52, 0.0, 1.0) * 0.18;
         float cliffShade = max(0.32, 1.0 - bedSeam - bedUndercut - fineLam - vertFract - diagCrack - rainStreak - crownRecess)
                          * (0.97 + bedTone + (nCliffA - 0.5) * 0.20 + bedLipLit + sunBleach + grainA * 0.11);
+        float cliffVarnish = clamp(vertFract * 0.75 + rainStreak * 1.6 + crownRecess * 0.65, 0.0, 0.85) * upperCliffMask;
+        float cliffLedgeGold = clamp(bedLipLit * 0.85 + sunBleach * 0.65, 0.0, 0.72) * upperCliffMask;
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.86, 0.70, 0.54), cliffVarnish * 0.55);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.13, 1.03, 0.86) + vec3(0.024, 0.017, 0.008), cliffLedgeGold * 0.48);
         stoneMod *= mix(1.0, clamp(cliffShade, 0.32, 1.32), upperCliffMask);
       }
     }
