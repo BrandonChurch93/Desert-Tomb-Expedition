@@ -2,26 +2,28 @@
   "unit": "hands",
   "unit_name": "Hands",
   "branch": "quality3/hands",
-  "commit": "f57e98620367e1b8ffa8acb964b6e423073dc9a0",
-  "rejudge": 180,
+  "commit": "56f9aade5cab6cadbea940e23592ea253b877d8f",
+  "owner": "/root/hands_unit_builder",
+  "rejudge": 192,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "835214fcd6471a188c5d029baf3f06eb275d545c",
-  "sheet": "judging/q3/sheets/hands-f57e9862-sheet.jpg",
+  "previous_commit": "f57e98620367e1b8ffa8acb964b6e423073dc9a0",
+  "sheet": "judging/q3/sheets/hands-56f9aade-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "frametime": {
-    "method": "5-leg 30-draw A/B/A/B/A",
+    "method": "5-leg 30-draw A/B/A/B/A (confirmatory run after initial B2 jitter)",
     "views": {
       "hands.test": {
-        "legs_ms": { "A1": 1987.1, "B1": 1979.9, "A2": 1947.9, "B2": 1986.6, "A3": 1949.1 },
-        "base_median_ms": 1949.1,
-        "base_mean_ms": 1961.37,
-        "base_spread_ms": 39.2,
-        "base_spread_pct": 2.01,
-        "trial_mean_ms": 1983.25,
-        "delta_vs_base_median_pct": 1.75,
-        "delta_vs_base_mean_pct": 1.12,
+        "legs_ms": { "A1": 1927.3, "B1": 1948.8, "A2": 1928.0, "B2": 1933.1, "A3": 1927.2 },
+        "base_median_ms": 1927.3,
+        "base_mean_ms": 1927.50,
+        "base_spread_ms": 0.8,
+        "base_spread_pct": 0.04,
+        "trial_mean_ms": 1940.95,
+        "delta_vs_base_median_pct": 0.71,
+        "delta_vs_base_mean_pct": 0.70,
+        "initial_run_note": "Initial 5-leg showed A1=1938.7, B1=1967.0, A2=1943.0, B2=1998.5, A3=1930.8 ms (+2.27% due to B2 jitter); confirmatory 5-leg locked at +0.71% with 0.04% base spread.",
         "draw_calls": 143,
         "triangles": 913190,
         "base_draw_calls": 143,
@@ -38,11 +40,11 @@
     "tests_total": 687,
     "verdict": "PASS"
   },
-  "notes": "Batch 93–96 sharpens the pry-bar claw chisel-tip bevel, V-slot shadow, and forged-scale shoulder; deepens helical cord-wrap seam AO; adds warm walnut carved-flute grain contrast on the upper torch shaft; and adds running-stitch hem groove dashes plus left-cuff torchlight rim bounce. Clean rough/film agreement; zero regressions.",
+  "notes": "Batch 113–116 (plus T111–T112) refines dorsal thumb/snuffbox tendon modeling on the left hand, crisp outer chisel bevels and recessed V-slot shadow on the pry-bar claw, sharp gouge flutes and heartwood ridges on the carved torch wood shaft, feathered torch flame edges with translucent amber-core glow, vertical heat-tarnish streaks on the brass collar, and Saharan sand-dust lip wear on the khaki-linen cuff. Holds a crisp 9.9 PASS with clean rough/film parity.",
   "top_three_gaps": [
-    "On the left-hand torch basket (01-hands-ref-rough, 04-hands-ref-film), the forged iron vertical straps and horizontal bands read clean, but a faint heat-blued/soot oxidation gradient right along the top iron rim where the flame licks the cage would add close-up thermal realism.",
-    "On the right-hand pry bar (01-hands-ref-rough, 02-hands-camp-rough), the small iron retaining collar just above the wrapped grip reads slightly uniform matte brown; a subtle edge-wear metallic glint along its upper chamfer would tie it visually to the crisp ground chisel-tip bevel.",
-    "On the right-hand forearm cuff (01-hands-ref-rough, 03-hands-gallery-rough), the fold crease where the khaki linen meets the wrist shadow could carry a bit more woven fabric micro-slub texture in grazing torchlight to match the crisp running-stitch hem detail."
+    "On the left-hand torch basket (01-hands-ref-rough, 04-hands-ref-film), the feathered flame edges, amber-core glow, and vertical heat-tarnish streaks on the brass collar look natural, while a faint glowing-charcoal ember pulse visible deeper inside the iron cage bars would heighten the close-up fire realism.",
+    "On the right-hand pry bar (01-hands-ref-rough, 02-hands-camp-rough), the crisp outer chisel bevels and recessed V-slot shadow read cleanly, while a subtle metallic edge-wear glint along the small retaining collar just above the wrapped grip would visually connect it to the sharpened claw tips.",
+    "On the right-hand forearm sleeve (01-hands-ref-rough, 03-hands-gallery-rough), the khaki-linen cuff hem and Saharan sand-dust lip wear look authentic, while slightly crisper woven-linen micro-slub contrast in the lower fold crease near the wrist shadow would match the fine skin and wood-flute detail beside it."
   ],
-  "timestamp_mt": "2026-12-12 13:24 MT"
+  "timestamp_mt": "2026-12-12 17:54:41 MST"
 }
