@@ -46,10 +46,10 @@ export const KING3_RUBBLE = {
   floorSize: [0.094, 0.283] as readonly [number, number],
   /** Large chunks broken from the plinth's inner corner (plinth x -4.25..-2.65, z -83.0..-81.8): [x, z, half-size]. */
   chunks: [
-    [-2.42, -81.62, 0.35],
-    [-2.3, -82.4, 0.31],
-    [-2.8, -81.3, 0.28],
-    [-1.95, -81.95, 0.23],
+    [-2.42, -81.62, 0.4],
+    [-2.3, -82.4, 0.355],
+    [-2.8, -81.3, 0.32],
+    [-1.95, -81.95, 0.26],
   ] as readonly (readonly [number, number, number])[],
   plinthTopY: -2.8,
   /** Wedges on the plinth top beside the base: [x, z, half-size]. */
@@ -79,18 +79,18 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.85] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // q3 Trial 25: warm sandstone limestone + fine settled sandstone dust and deeper crevice contact AO
-  litSrgb: [0.83, 0.62, 0.42] as readonly [number, number, number],
-  shadeSrgb: [0.15, 0.098, 0.064] as readonly [number, number, number],
-  contactSrgb: [0.024, 0.016, 0.01] as readonly [number, number, number],
-  // round 8 + q3 Trial 25: fine settled tomb sand dust on upward rubble facets
-  dustSrgb: [0.87, 0.66, 0.44] as readonly [number, number, number],
+  // round 7: cool-neutral weathered grey-tan limestone, to match the plinths as they now are
+  litSrgb: [0.76, 0.6, 0.42] as readonly [number, number, number],
+  shadeSrgb: [0.19, 0.125, 0.085] as readonly [number, number, number],
+  contactSrgb: [0.045, 0.032, 0.024] as readonly [number, number, number],
+  // round 8: warm tomb sand on what looks up
+  dustSrgb: [0.8, 0.6, 0.38] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
-  contactFadeM: 0.3,
+  contactFadeM: 0.26,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
   fireM: [-3.4, -1.0, -80.85] as readonly [number, number, number],
   /** Most sand dust a block's upward faces carry (the chips carry their own share). */
-  blockDust: 0.62,
+  blockDust: 0.5,
 } as const;
 
 export interface King3RubbleBlock {
