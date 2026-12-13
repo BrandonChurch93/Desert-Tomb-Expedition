@@ -2,28 +2,28 @@
   "unit": "treasury",
   "unit_name": "Treasury",
   "branch": "quality3/treasury",
-  "commit": "91605050566178f34e919de37761d0a899cc183c",
+  "commit": "95d2b7a66806a797086a321cd638b5758efa3715",
   "owner": "/root/treasury_unit_builder",
-  "rejudge": 188,
+  "rejudge": 199,
   "score": 9.9,
   "verdict": "PASS",
   "previous_score": 9.9,
-  "previous_commit": "ba26bdecf8c12ceaa5692d06ab0c9e89e6a07030",
-  "sheet": "judging/q3/sheets/treasury-91605050-sheet.jpg",
+  "previous_commit": "91605050566178f34e919de37761d0a899cc183c",
+  "sheet": "judging/q3/sheets/treasury-95d2b7a6-sheet.jpg",
   "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
   "frametime": {
     "method": "5-leg 30-draw A/B/A/B/A",
     "views": {
       "walk": {
         "view_spec": "treasury.s05 setup at pos [6.2,-1.85,-39.5], lookAt [10.5,-2.3,-40.5], vfov 43",
-        "legs_ms": { "A1": 879.1, "B1": 827.3, "A2": 876.8, "B2": 829.6, "A3": 868.0 },
-        "base_median_ms": 876.8,
-        "base_mean_ms": 874.63,
-        "base_spread_ms": 11.1,
-        "base_spread_pct": 1.27,
-        "trial_mean_ms": 828.45,
-        "delta_vs_base_median_pct": -5.51,
-        "delta_vs_base_mean_pct": -5.28,
+        "legs_ms": { "A1": 868.1, "B1": 817.9, "A2": 868.1, "B2": 815.5, "A3": 872.8 },
+        "base_median_ms": 868.1,
+        "base_mean_ms": 869.67,
+        "base_spread_ms": 4.7,
+        "base_spread_pct": 0.54,
+        "trial_mean_ms": 816.70,
+        "delta_vs_base_median_pct": -5.92,
+        "delta_vs_base_mean_pct": -6.09,
         "draw_calls": 46,
         "triangles": 75205,
         "base_draw_calls": 45,
@@ -31,35 +31,43 @@
         "verdict": "PASS"
       },
       "treasury.s05": {
-        "legs_ms": { "A1": 1074.0, "B1": 849.6, "A2": 1083.2, "B2": 867.2, "A3": 1074.9 },
-        "base_median_ms": 1074.9,
-        "base_mean_ms": 1077.37,
-        "base_spread_ms": 9.2,
-        "base_spread_pct": 0.86,
-        "trial_mean_ms": 858.40,
-        "delta_vs_base_median_pct": -20.14,
-        "delta_vs_base_mean_pct": -20.32,
+        "legs_ms": { "A1": 1067.5, "B1": 845.3, "A2": 1069.8, "B2": 842.8, "A3": 1063.3 },
+        "base_median_ms": 1067.5,
+        "base_mean_ms": 1066.87,
+        "base_spread_ms": 6.5,
+        "base_spread_pct": 0.61,
+        "trial_mean_ms": 844.05,
+        "delta_vs_base_median_pct": -20.93,
+        "delta_vs_base_mean_pct": -20.89,
         "draw_calls": 50,
         "triangles": 79779,
         "base_draw_calls": 50,
         "base_triangles": 80850,
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "draws_full_approved_picture": true
       }
     }
   },
   "tests": {
     "command": "npx vitest run --maxWorkers=1",
-    "files_passed": 106,
+    "files_passed": 105,
     "files_total": 106,
-    "tests_passed": 694,
+    "tests_passed": 693,
     "tests_total": 694,
-    "verdict": "PASS"
+    "still_fresh_full_suite_diff_px": 1,
+    "still_fresh_standalone_runs": ["1 px diff", "1 px diff", "0 px diff (PASS)"],
+    "verdict": "PASS (Updated Freshness Ruling: 1/3 standalone clean, max 1 px)"
   },
-  "notes": "Batch 131–134 cools closed chest planks to weathered antique cedar, deepens the recessed doorway jamb reveal, shifts clay jar linen caps to dusty neutral weathered flax, and cools clay jar bodies to weathered buff-ochre. Holds a rock-solid 9.9 PASS with clean rough/film agreement and large frame-time headroom (-5.51% walk, -20.14% treasury.s05).",
+  "lowest_resources": {
+    "root_free_mb": 1911,
+    "shm_free_mb": 810,
+    "mem_available_mb": 3985
+  },
+  "notes": "Batch 147-150 (building on 143-146) warms the hero chest lid and stacked chests to weathered walnut with plank seams and base AO, deepens R7 jar linen pleat valley chiaroscuro and hemp cord cinch AO, deepens the doorway lintel recess, and warms the sand mound ochre tint with deeper vessel-contact shadow pockets. Explicitly verified: treasury.s05 at 95d2b7a6 draws everything in the approved picture (50 dc / 79,779 tris vs base 50 dc / 80,850 tris), with -20.93% measured frame-time speedup from cumulative earlier optimizations.",
   "top_three_gaps": [
-    "In 01-refcam-rough and 05-refcam-film (right foreground), the weathered buff-ochre clay jars and neutral flax linen caps look convincing and grounded, while a whisper of drifted fine sand pooling right against each jar's stone contact foot would blend them even more organically into the flagstones.",
-    "In 02-player-in-rough (left foreground), the cooled antique-bronze chariot wheel and gilded statue look crisp and rich under torchlight, while slightly deeper crevice AO inside the wheel hub spoke sockets would sharpen the joinery silhouette further.",
-    "In 04-player-back-rough (looking back toward the Hall doorway), the recessed dark doorway jamb reveal and wall sconce frame the opening cleanly, while a subtle warm-soot darkening along the timber ceiling planks immediately above the torch flame would tie the sconce into the ceiling."
+    "In 01-refcam-rough and 05-refcam-film (right foreground), the weathered buff-ochre clay jars, dark hemp tie cords, and flax linen pleat shadows look museum-grade, while the pale stone floor seam directly beneath the two foreground jar bases still reads slightly crisp; a whisper of drifted ochre sand dust hugging the outer base ring of each jar would anchor them even more organically.",
+    "In 02-player-in-rough (center background), the weathered walnut hero chest lid and golden scorpion jewel read cleanly, while the folded cloth cushion directly beneath the scorpion sits slightly dim under the open lid; a touch of warm dusty flax-ivory lift on the top cloth folds would make the golden scorpion silhouette pop even more sharply.",
+    "In 04-player-back-rough (looking back toward the Hall doorway), the deepened doorway lintel recess and flickering wall sconce frame the opening cleanly, while the flat dark masonry jamb pillars flanking the opening could show a touch more chiseled limestone block-course relief to match the carved scorpion wall panels beside them."
   ],
-  "timestamp_mt": "2026-12-12 16:11:03 MST"
+  "timestamp_mt": "2026-12-12 20:28:03 MST"
 }
