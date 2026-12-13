@@ -369,7 +369,7 @@ export const GALLERY_SAND_HEAP = {
   /** Sand thinner than this (m) lets the flagstones show through; under 3 mm it is not drawn. */
   thinM: 0.06,
   /** Outer edge of the grid (m, before the uneven outline) and the grid: turns round, rings out, rings closer near the crown. */
-  rimM: 1.9,
+  rimM: 2.38,
   turns: 120,
   rings: 32,
   ringPower: 1.25,
@@ -464,14 +464,21 @@ export function buildGallerySandHeap(): { geometry: THREE.BufferGeometry; core: 
       0.07 * (sandHeapNoise(th, q, 90, 27, 319) - 0.5) +
       0.03 * sandHeapRuns(q, th);
     const tone = (0.86 + 0.2 * Math.min(1, y / H.crownM) + mottle) * (0.86 + 0.14 * Math.min(1, y / 0.09));
-    rgba[i * 4] = tone;
-    rgba[i * 4 + 1] = tone * (0.985 + 0.03 * Math.min(1, y / H.crownM));
-    rgba[i * 4 + 2] = tone * (0.96 + 0.07 * Math.min(1, y / H.crownM));
+    // faint sunlit contact-dust brightening halo on the outer apron skirt where blown sand settles onto the central paving slabs
+    const dustReach = 0.62 * sandHeapNoise(th, q, 7, 0.85, 353) + 0.38 * sandHeapNoise(th, q, 17, 1.9, 359);
+    const dustOut = Math.min(1, Math.max(0, (H.rimM * (0.74 + 0.24 * dustReach) - q) / (H.rimM * 0.44)));
+    const dustIn = Math.min(1, Math.max(0, (q - 0.85) / 0.45));
+    const dustHalo = dustOut * dustOut * (3 - 2 * dustOut) * dustIn;
+    const dustLift = 1 + 0.28 * dustHalo;
+    rgba[i * 4] = tone * dustLift;
+    rgba[i * 4 + 1] = tone * (0.985 + 0.03 * Math.min(1, y / H.crownM)) * (1 + 0.24 * dustHalo);
+    rgba[i * 4 + 2] = tone * (0.96 + 0.07 * Math.min(1, y / H.crownM)) * (1 + 0.18 * dustHalo);
     // thin sand lets the flagstones show through and the last of it is not drawn, its edge a little ragged: the skirt
     // and the apron run out into the floor with no rim and no foot line
     const edge = H.thinM * (1 + 0.2 * Math.sin(17 * th + 0.6) + 0.12 * Math.sin(29 * th + 2.0));
     const a = Math.min(1, Math.max(0, (y - 0.003) / edge));
-    rgba[i * 4 + 3] = a * a * (3 - 2 * a);
+    const baseAlpha = a * a * (3 - 2 * a);
+    rgba[i * 4 + 3] = Math.min(1, Math.max(baseAlpha, 0.24 * dustHalo));
   };
   put(0, 0, 0);
   for (let k = 1; k <= K; k++) {

@@ -294,11 +294,7 @@ float sandValNoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 float sandEdgeFbm(vec2 p) {
-  float v = 0.0;
-  v += 0.55 * sandValNoise(p);
-  v += 0.30 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
-  v += 0.15 * sandValNoise(p * 7.9 + vec2(3.7, 19.2));
-  return v;
+  return 0.65 * sandValNoise(p) + 0.35 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
 }`,
       )
       .replace(
@@ -306,19 +302,19 @@ float sandEdgeFbm(vec2 p) {
         `#include <alphamap_fragment>
 {
   float sandDriftN = -1.0;
-  // Only evaluate multi-octave edge-feather noise in the thin inner apron (y < 0.048 m); thicker outer drifts are 100% opaque.
+  // Only evaluate edge-feather noise in the thin inner apron (y < 0.048 m); thicker outer drifts are 100% opaque.
   if (vSandLocalPos.y < 0.048) {
     sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
-    float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
+    float sandGrainN = fract(dot(floor(vSandLocalPos.xz * 28.0), vec2(0.37, 0.71)));
     // Feather the sand-drift margin softly across the flagstone joints: scalloped wind tongues (sandDriftN)
     // plus fine blown-sand grain breakup (sandGrainN) over a 25 mm lip, with a thin wind-blown dust wisp
     // extending slightly onto the adjacent paving before fading completely to zero at the mesh rim.
-    float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.30 + (sandGrainN - 0.5) * 0.50;
+    float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.30 + (sandGrainN - 0.5) * 0.45;
     float sandLipH = vSandLocalPos.y * edgeScale;
-    float coreAlpha = smoothstep(0.004, 0.029, sandLipH);
-    float dustWisp = 0.36 * smoothstep(0.0012, 0.014, sandLipH) * smoothstep(0.25, 0.78, sandDriftN * 0.65 + sandGrainN * 0.35);
+    float coreAlpha = clamp((sandLipH - 0.004) * 40.0, 0.0, 1.0);
+    float dustWisp = 0.36 * clamp((sandLipH - 0.0012) * 78.0, 0.0, 1.0) * clamp((sandDriftN * 0.65 + sandGrainN * 0.35 - 0.25) * 1.88, 0.0, 1.0);
     float edgeAlpha = max(coreAlpha, dustWisp);
-    edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
+    edgeAlpha = mix(edgeAlpha, 1.0, clamp((vSandLocalPos.y - 0.034) * 83.3, 0.0, 1.0));
     diffuseColor.a *= edgeAlpha;
   }
   // Sand banked against the plinths' bases (1.6 m x 1.2 m, every 3.5 m, inner faces 2.65 m from the middle line; the
@@ -355,7 +351,7 @@ float sandEdgeFbm(vec2 p) {
 function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r6`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r7`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -378,7 +374,7 @@ vArchNormal = normal;`,
 varying vec3 vArchPos;
 flat varying vec3 vArchNormal;
 float archBand(float a, float b, float x) {
-  return smoothstep(a - 0.004, a + 0.004, x) - smoothstep(b - 0.004, b + 0.004, x);
+  return clamp((x - (a - 0.004)) * 125.0, 0.0, 1.0) - clamp((x - (b - 0.004)) * 125.0, 0.0, 1.0);
 }
 // A moulding's section across its width: d from the opening's arris outward (m), w the stone's width.
 // Returns the slope of its surface (x) and how light or dark its faces read (y).
@@ -386,23 +382,23 @@ vec2 archSection(float d, float w) {
   float slope = 0.0;
   float tone = 1.0;
   // the arris toward the opening is bevelled off, 4 cm
-  float bevel = 1.0 - smoothstep(0.036, 0.044, d);
+  float bevel = 1.0 - clamp((d - 0.036) * 125.0, 0.0, 1.0);
   slope += 0.75 * bevel;
   tone += 0.10 * bevel;
   tone -= 0.20 * archBand(0.040, 0.052, d);
   // a step up to the outer fascia: a dark line in its corner, a light one on its arris
-  float stepped = smoothstep(0.2, 0.3, w);   // the narrow lintel has no room for it
+  float stepped = clamp((w - 0.2) * 10.0, 0.0, 1.0);   // the narrow lintel has no room for it
   tone -= stepped * 0.45 * archBand(0.076, 0.096, d);
   tone += stepped * 0.15 * archBand(0.096, 0.116, d);
-  tone -= stepped * 0.07 * smoothstep(0.112, 0.120, d);
+  tone -= stepped * 0.07 * clamp((d - 0.112) * 125.0, 0.0, 1.0);
   slope += stepped * 0.8 * archBand(0.092, 0.112, d);
   // a roll along the outer edge, in a quirk
   float r = min(0.040, 0.24 * w);
   float c = w - r;
   tone -= 0.48 * archBand(c - r - 0.022, c - r, d);
   float t = clamp((d - c) / r, -1.0, 1.0);
-  float roll = smoothstep(c - r - 0.004, c - r + 0.004, d);
-  slope -= roll * t / sqrt(max(1.0 - t * t, 0.10));
+  float roll = clamp((d - (c - r - 0.004)) * 125.0, 0.0, 1.0);
+  slope -= roll * t * inversesqrt(max(1.0 - t * t, 0.10));
   tone -= roll * 0.28 * t;
   return vec2(slope, tone);
 }`,
@@ -458,8 +454,10 @@ float archStone = 0.0;
     }
     if (archStone > 0.5) {
       // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light;
-      // zero extra texture fetches: lightweight horizontal sedimentary limestone strata + existing diffuseColor glyph cut
-      float grain = 0.88 + 0.07 * sin(ap.y * 21.0 + ap.x * 3.5) + 0.05 * sin(ap.y * 53.0 - ap.z * 11.0);
+      // zero extra texture fetches: lightweight trig-free horizontal sedimentary limestone strata + existing diffuseColor glyph cut
+      float g1 = abs(fract(ap.y * 3.34 + ap.x * 0.56) * 2.0 - 1.0) * 2.0 - 1.0;
+      float g2 = abs(fract(ap.y * 8.43 - ap.z * 1.75) * 2.0 - 1.0) * 2.0 - 1.0;
+      float grain = 0.88 + 0.07 * g1 + 0.05 * g2;
       vec3 stone = vec3(0.094, 0.069, 0.041) * grain;
       if (archGlyph > 0.0) {
         // the jamb's column of signs is cut into the stone: darker in the cut, a trace of gilding left in it
