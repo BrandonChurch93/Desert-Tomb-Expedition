@@ -202,12 +202,23 @@ function createFarDoorReliefTexture(): THREE.DataTexture {
       const vertScrape = Math.pow(0.5 + 0.5 * keyroomNoise3(x * 36.0 + 2.3, y * 3.8 - 1.1, 6.4, 20107), 1.9);
       const threshWear = threshMask * vertScrape * 0.14;
       const threshScuff = threshMask * (1 - vertScrape) * 0.18;
+      // Subtle radial-chisel texture & stone mineral pitting inside the carved solar seal disc, plus dusty silt settling along horizontal rail ledges
+      const discMask = Math.max(0, Math.min(1, (0.195 - rDist) / 0.025));
+      const discAngle = Math.atan2(dyR, dxR);
+      const radialChisel = discMask * (0.5 + 0.5 * Math.sin(discAngle * 28.0 + keyroomNoise3(x * 18.0, y * 18.0, 2.4, 20249) * 3.2)) * (0.45 + 0.55 * grit);
+      const ledgeSilt =
+        (Math.exp(-Math.pow((y - -0.092) / 0.016, 2)) * 0.85
+          + Math.exp(-Math.pow((y - 0.628) / 0.014, 2)) * 0.72
+          + Math.exp(-Math.pow((y - -0.818) / 0.018, 2)) * 0.90)
+        * Math.max(0, Math.min(1, (0.34 - Math.abs(x)) / 0.03))
+        * (0.45 + 0.55 * keyroomNoise3(x * 19.0 + 1.1, y * 14.0 - 0.8, 4.9, 20261));
       // Warm worn bronze-ochre tint on raised edges and ring crests over deeply shadowed matte sandstone recesses
-      const basePatina = base * (1 - 0.28 * outerRingCrevice - 0.22 * innerRingsCrevice - 0.34 * flutePatina - 0.26 * panelCornerPatina + 0.58 * brushGrain) * (1 - threshScuff);
+      const basePatina = base * (1 - 0.28 * outerRingCrevice - 0.22 * innerRingsCrevice - 0.34 * flutePatina - 0.26 * panelCornerPatina + 0.58 * brushGrain + (radialChisel - 0.5) * 0.16) * (1 - threshScuff);
       const totalCrevice = Math.min(1, outerRingCrevice + innerRingsCrevice * 0.85 + flutePatina * 0.88 + panelCornerPatina * 0.65);
-      const rCh = Math.min(1, basePatina * (1 - 0.12 * totalCrevice) + (catchlight + fluteCatch * 0.58) * 0.92 + ringBronze * 0.22 + threshWear * 0.95);
-      const gCh = Math.min(1, basePatina * (1 + 0.14 * totalCrevice) + (catchlight + fluteCatch * 0.58) * 0.66 + ringBronze * 0.15 + threshWear * 0.72 + totalCrevice * 0.024);
-      const bCh = Math.min(1, basePatina * (1 + 0.10 * totalCrevice) + (catchlight + fluteCatch * 0.58) * 0.24 + ringBronze * 0.04 + threshWear * 0.34 + totalCrevice * 0.018);
+      const siltLift = ledgeSilt * 0.042;
+      const rCh = Math.min(1, basePatina * (1 - 0.12 * totalCrevice) + (catchlight + fluteCatch * 0.58) * 0.92 + ringBronze * 0.22 + threshWear * 0.95 + siltLift * 1.12);
+      const gCh = Math.min(1, basePatina * (1 + 0.14 * totalCrevice) + (catchlight + fluteCatch * 0.58) * 0.66 + ringBronze * 0.15 + threshWear * 0.72 + totalCrevice * 0.024 + siltLift * 0.96);
+      const bCh = Math.min(1, basePatina * (1 + 0.10 * totalCrevice) + (catchlight + fluteCatch * 0.58) * 0.24 + ringBronze * 0.04 + threshWear * 0.34 + totalCrevice * 0.018 + siltLift * 0.72);
       const o = (j * w + i) * 4;
       data[o] = Math.round(255 * rCh);
       data[o + 1] = Math.round(255 * gCh);
