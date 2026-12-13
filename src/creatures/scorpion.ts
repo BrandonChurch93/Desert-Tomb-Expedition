@@ -52,6 +52,21 @@ export const SCORPION_REST_FLOOR_POS: readonly [number, number, number] = [
 ];
 export { SCORPION_TRIGGER_Z };
 
+/** Rest-only bay tuck: clears north end wall (z >= -104.35), Burial west jamb (>= 0.15 m),
+ * west wall (x >= -4.40), and doorway centre band (|x| <= 0.70) without moving SCORPION_REST_POS,
+ * reachTick, fight, or fallen pose. Smoothly unfolds to 0 over SCORPION_REST_UNFOLD_TICKS ticks
+ * of emergence so every bone matches base animation from tick 36 on. */
+export const SCORPION_REST_UNFOLD_TICKS = 36;
+const REST_YAW_OFFSET_RAD = (-166 * Math.PI) / 180; // -76 deg at rest (coiled in NW bay, tail east <= -0.715)
+const REST_HEIGHT_OFFSET_M = -0.04;
+const REST_TAIL_CURL = 1.08;
+const REST_FOOT_Y_OFFSET_M = 0;
+const REST_CLAW_POSE: Readonly<Record<'L' | 'R', readonly [number, number, number, number]>> = {
+  // [shoulderYaw, elbowYaw, palmYaw, shoulderLift]
+  L: [1.05, 1.80, 0.85, 0.55],
+  R: [-0.75, 1.75, 0.85, 0.35],
+};
+
 export type ScorpionAction =
   | 'rest'
   | 'emerge'
@@ -202,6 +217,8 @@ interface LegRuntime {
   tibiaMesh: THREE.Mesh;
   footTip: THREE.Object3D;
   plantedWorld: THREE.Vector3;
+  restFootWorld: THREE.Vector3;
+  fromRest: boolean;
   swingStartWorld: THREE.Vector3;
   swingEndWorld: THREE.Vector3;
   inSwing: boolean;
@@ -320,6 +337,9 @@ export class ScorpionRig {
   private bodyPitchVel = 0;
   private bodyRoll = 0;
   private bodyRollVel = 0;
+  private restTuck = 1;
+  private restUnfoldTick = 0;
+  private atRestBay = true;
 
   // Reusable scratch vectors (never leaked)
   private readonly tmpV1 = new THREE.Vector3();
@@ -557,6 +577,8 @@ export class ScorpionRig {
           tibiaMesh,
           footTip,
           plantedWorld: new THREE.Vector3(),
+          restFootWorld: new THREE.Vector3(),
+          fromRest: true,
           swingStartWorld: new THREE.Vector3(),
           swingEndWorld: new THREE.Vector3(),
           inSwing: false,
@@ -921,10 +943,15 @@ export class ScorpionRig {
     this.bodyPitchVel = 0;
     this.bodyRoll = 0;
     this.bodyRollVel = 0;
+    this.restTuck = 1;
+    this.restUnfoldTick = 0;
+    this.atRestBay = true;
 
     this.syncBodyTransform();
     for (const leg of this.legs) {
       this.computeIdealFootWorld(leg, 0, 0, leg.plantedWorld);
+      this.computeRestTuckedFootWorld(leg, leg.restFootWorld);
+      leg.fromRest = true;
       leg.swingStartWorld.copy(leg.plantedWorld);
       leg.swingEndWorld.copy(leg.plantedWorld);
       leg.inSwing = false;
@@ -942,17 +969,30 @@ export class ScorpionRig {
     this.action = cmd.action;
     this.actionElapsedS = 0;
 
+    if (cmd.action !== 'rest' && cmd.action !== 'emerge') {
+      for (const leg of this.legs) leg.fromRest = false;
+    }
     if (cmd.action === 'emerge') {
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
+      if (this.atRestBay) {
+        this.restUnfoldTick = 0;
+        this.restTuck = 1;
+      }
     } else if (cmd.action === 'walk') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
     } else if (cmd.action === 'back_away') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       // Recoil 1.8 m back down the aisle (-z) from fire
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : this.posX;
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : Math.max(-103.0, this.posZ - 1.8);
     } else if (cmd.action === 'strike') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       if (cmd.strikeVariant !== undefined) {
         this.strikeVariant = cmd.strikeVariant;
       } else {
@@ -960,6 +1000,8 @@ export class ScorpionRig {
       }
       this.strikeCount += 1;
     } else if (cmd.action === 'flinch') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       this.hitsTaken += 1;
       // Sharp impulse on body pitch/roll and tail whip follow-through
       const dir = this.hitsTaken % 2 === 1 ? 1 : -1;
@@ -968,8 +1010,13 @@ export class ScorpionRig {
       this.tailCurlVel -= 3.2;
       this.tailSweepVel += dir * 3.0;
     } else if (cmd.action === 'rest' && prevAction !== 'rest') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       this.targetX = this.posX;
       this.targetZ = this.posZ;
+    } else if (cmd.action !== 'rest') {
+      this.atRestBay = false;
+      this.restTuck = 0;
     }
   }
 
@@ -1001,6 +1048,16 @@ export class ScorpionRig {
     this.tick += 1;
     this.elapsedSeconds = this.tick * this.dt;
     this.actionElapsedS += this.dt;
+
+    if (this.action === 'emerge' && this.restTuck > 0) {
+      this.restUnfoldTick += 1;
+      const u = clamp(1 - this.restUnfoldTick / SCORPION_REST_UNFOLD_TICKS, 0, 1);
+      this.restTuck = u * u * (3 - 2 * u);
+      if (this.restUnfoldTick >= SCORPION_REST_UNFOLD_TICKS) {
+        this.restTuck = 0;
+        this.atRestBay = false;
+      }
+    }
 
     // 1. Update body locomotion & posture targets based on current action
     this.stepLocomotion();
@@ -1288,19 +1345,41 @@ export class ScorpionRig {
     return u * u * (3 - 2 * u);
   }
 
+  private visualYawRad(): number {
+    return this.yawRad + REST_YAW_OFFSET_RAD * this.restTuck;
+  }
+
   private syncBodyTransform(): void {
+    const tuck = this.restTuck;
+    const visYaw = this.visualYawRad();
     const bodyY = Math.max(
       GALLERY_FLOOR_Y + (this.action === 'fall' ? this.floorToShellOrigin() : 0.26),
-      GALLERY_FLOOR_Y + SCORPION_HIP_HEIGHT_M + this.bodyHeightOffset,
+      GALLERY_FLOOR_Y + SCORPION_HIP_HEIGHT_M + this.bodyHeightOffset + REST_HEIGHT_OFFSET_M * tuck,
     );
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
-    this.bodyGroup.rotation.set(this.bodyPitch, this.yawRad, this.bodyRoll, 'YXZ');
+    this.bodyGroup.rotation.set(this.bodyPitch, visYaw, this.bodyRoll, 'YXZ');
     this.bodyGroup.updateMatrixWorld(true);
     this.contactShadow.position.set(this.posX, GALLERY_FLOOR_Y + 0.001, this.posZ);
-    this.contactShadow.rotation.set(0, this.yawRad, 0);
+    this.contactShadow.rotation.set(0, visYaw, 0);
+    // Keep contact shadow inside the NW rest bay (z >= -104.35, x <= -0.70) while tucked at rest
+    this.contactShadow.scale.set(1 - 0.74 * tuck, 1, 1 - 0.30 * tuck);
     const shadowMat = this.contactShadow.material as THREE.MeshBasicMaterial;
     const hNorm = clamp((bodyY - GALLERY_FLOOR_Y) / SCORPION_HIP_HEIGHT_M, 0.25, 1.85);
     shadowMat.opacity = clamp(1.0 - Math.max(0, hNorm - 1.0) * 0.22, 0.72, 1.0);
+  }
+
+  private computeRestTuckedFootWorld(leg: LegRuntime, out: THREE.Vector3): THREE.Vector3 {
+    const visYaw = this.visualYawRad();
+    const cosY = Math.cos(visYaw);
+    const sinY = Math.sin(visYaw);
+    const lx = leg.sideSign * (leg.side === 'L' ? 0.62 : 0.95);
+    const lz = leg.restFootOffsetLocal.z * (leg.index >= 2 ? 0.55 : 0.78);
+    out.set(
+      this.posX + lx * cosY + lz * sinY,
+      GALLERY_FLOOR_Y + REST_FOOT_Y_OFFSET_M,
+      this.posZ - lx * sinY + lz * cosY,
+    );
+    return out;
   }
 
   private computeIdealFootWorld(
@@ -1317,6 +1396,72 @@ export class ScorpionRig {
     const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
     out.set(wx, GALLERY_FLOOR_Y, wz);
     return out;
+  }
+
+  private computeMidUnfoldFootWorld(leg: LegRuntime, out: THREE.Vector3): THREE.Vector3 {
+    // Fixed mid-turn world stance (facing south) so stance slide is 0.000 mm during the 166 deg turn
+    const lx = leg.sideSign * 1.35;
+    const lz = leg.restFootOffsetLocal.z * 0.85;
+    out.set(SCORPION_REST_FLOOR_POS[0] + lx, GALLERY_FLOOR_Y, SCORPION_REST_FLOOR_POS[2] + lz);
+    return out;
+  }
+
+  private isLegUnfolding(leg: LegRuntime): boolean {
+    if (!leg.fromRest || this.action !== 'emerge') {
+      return false;
+    }
+    const t = this.restUnfoldTick;
+    if (leg.gaitGroup === 0) {
+      return (t >= 1 && t < 13) || (t >= 25 && t < 36);
+    }
+    return t >= 13 && t < 25;
+  }
+
+  private getVisualFootWorld(leg: LegRuntime, out: THREE.Vector3): THREE.Vector3 {
+    if (!leg.fromRest) {
+      return out.copy(leg.plantedWorld);
+    }
+    if (this.action === 'emerge') {
+      const t = this.restUnfoldTick;
+      if (leg.gaitGroup === 0) {
+        if (t >= 36) {
+          leg.fromRest = false;
+          return out.copy(leg.plantedWorld);
+        }
+        if (t >= 25) {
+          const u = clamp((t - 24) / 12, 0, 1);
+          const smooth = u * u * (3 - 2 * u);
+          this.computeMidUnfoldFootWorld(leg, this.tmpV3);
+          out.lerpVectors(this.tmpV3, leg.plantedWorld, smooth);
+          out.y = GALLERY_FLOOR_Y + Math.sin(Math.PI * u) * 0.24;
+          return out;
+        }
+        if (t >= 13) {
+          return this.computeMidUnfoldFootWorld(leg, out);
+        }
+        if (t >= 1) {
+          const u = clamp(t / 13, 0, 1);
+          const smooth = u * u * (3 - 2 * u);
+          this.computeMidUnfoldFootWorld(leg, this.tmpV3);
+          out.lerpVectors(leg.restFootWorld, this.tmpV3, smooth);
+          out.y = GALLERY_FLOOR_Y + Math.sin(Math.PI * u) * 0.24;
+          return out;
+        }
+      } else {
+        if (t >= 25) {
+          leg.fromRest = false;
+          return out.copy(leg.plantedWorld);
+        }
+        if (t >= 13) {
+          const u = clamp((t - 12) / 13, 0, 1);
+          const smooth = u * u * (3 - 2 * u);
+          out.lerpVectors(leg.restFootWorld, leg.plantedWorld, smooth);
+          out.y = GALLERY_FLOOR_Y + Math.sin(Math.PI * u) * 0.24;
+          return out;
+        }
+      }
+    }
+    return out.copy(leg.restFootWorld);
   }
 
   private stepLegGait(): void {
@@ -1352,6 +1497,7 @@ export class ScorpionRig {
         }
       } else {
         // Stance leg: NEVER move plantedWorld while in stance (0.000 mm slide!).
+        if (this.action === 'rest' && this.atRestBay) continue;
         const ideal = this.computeIdealFootWorld(leg, this.velX * leadTime, this.velZ * leadTime, this.tmpV1);
         const errXZ = Math.hypot(ideal.x - leg.plantedWorld.x, ideal.z - leg.plantedWorld.z);
         const otherGroup = (1 - leg.gaitGroup) as 0 | 1;
@@ -1395,9 +1541,10 @@ export class ScorpionRig {
   private solveAllLegsIK(): void {
     const L1 = SCORPION_FEMUR_LENGTH_M;
     const fall = this.fallBlend();
+    const tuck = this.restTuck;
 
     for (const leg of this.legs) {
-      const footLocal = this.tmpV2.copy(leg.plantedWorld);
+      const footLocal = this.getVisualFootWorld(leg, this.tmpV2);
       this.bodyGroup.worldToLocal(footLocal);
 
       const dx = footLocal.x - leg.hipLocal.x;
@@ -1441,11 +1588,16 @@ export class ScorpionRig {
       leg.jointPastLimitDeg = (pastRad * 180) / Math.PI;
 
       leg.coxaGroup.rotation.set(0, coxaYaw, 0);
-      // Fold the knee out along the flank as weight leaves the legs. Rotate
-      // the bend plane about the hip-to-toe line: neither endpoint slides.
+      // Fold the knee out along the flank as weight leaves the legs (fall) or while crouched in the rest bay.
+      // Rotate the bend plane about the hip-to-toe line: neither endpoint slides.
       if (fall) {
         const angle = leg.sideSign * (leg.index < 2 ? 1 : -1) * (1.23 + 0.045 * (leg.index % 2));
         this.poleTurn.setFromAxisAngle(this.tmpV3.set(dx, dy, dz).normalize(), angle * fall);
+        leg.coxaGroup.quaternion.premultiply(this.poleTurn);
+      } else if (tuck > 0) {
+        const foldSign = leg.side === 'L' ? 1 : (leg.index < 2 ? 1 : -1);
+        const angle = leg.sideSign * foldSign * (leg.side === 'L' ? 1.15 : 0.45);
+        this.poleTurn.setFromAxisAngle(this.tmpV3.set(dx, dy, dz).normalize(), angle * tuck);
         leg.coxaGroup.quaternion.premultiply(this.poleTurn);
       }
       leg.femurGroup.rotation.set(0, 0, femurPitch);
@@ -1468,16 +1620,21 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
-    // Graceful anatomical metasoma arch: rises tall and proud over the carapace so the curved stinger towers cleanly
+    // Graceful anatomical metasoma arch: rises tall and proud over the carapace so the curved stinger towers cleanly.
+    // While tucked at rest, pitch the tail base forward over the carapace so the rear stays clear of |x| <= 0.70.
     const perSegWeights = [-0.12, 0.14, 0.36, 0.45, 0.50, 0.44];
+    const restSegWeights = [0.24, 0.30, 0.38, 0.44, 0.46, 0.42];
     const fall = this.fallBlend();
+    const tuck = this.restTuck;
+    const effectiveTailCurl = THREE.MathUtils.lerp(this.tailCurl, REST_TAIL_CURL, tuck);
     // A tipped base lays the tail behind the body; bends about the
     // subsequent local Z axes curl the chain *along* the paving.
     const downPitch = [-1.52, 0.22, 0.09, 0.05, 0.14, 0.22];
     const sideBend = [0, 0.27, 0.34, 0.39, 0.43, 0.39];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
-      const baseCurl = this.tailCurl * perSegWeights[i];
+      const segW = THREE.MathUtils.lerp(perSegWeights[i], restSegWeights[i], tuck);
+      const baseCurl = effectiveTailCurl * segW;
       const twitch = i >= 4 ? tipTwitch : 0;
       const sweepYaw = this.tailSweep * (i === 0 ? 0.72 : 0.16);
       const sweepRoll = this.tailSweep * (i === 0 ? 0.32 : 0.08);
@@ -1499,22 +1656,27 @@ export class ScorpionRig {
       const c = this.claws[i];
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.12;
+      const [restSh, restEl, restPa, restShLift] = REST_CLAW_POSE[c.side];
 
       // Predatory forward-curving stance (negative yaw * s curves +X/-X arms FORWARD toward +Z and inward)
       // At spread=0.40 (hiss), fold=0.60 -> shoulder ~28°, elbow ~66°, palm ~104° (curved forward & slightly inward).
       // At spread=1.04 (wide sweep strike), fold=-0.04 -> wide open claw sweep (>5.2 m tip-to-tip).
       const fold = 1 - c.springSpread;
-      const shoulderYaw = -s * Math.max(0.02, 0.04 + fold * 0.74);
+      const normalShoulderYaw = -s * Math.max(0.02, 0.04 + fold * 0.74);
+      const shoulderYaw = THREE.MathUtils.lerp(normalShoulderYaw, -s * restSh, tuck);
       // The fallback's palm hangs deeper below its socket than the loaded sculpt.
       const palm = c.palmGroup.children[0] as THREE.Mesh;
       const restLift = palm.userData.heroAsset ? .040 : .103;
-      const shoulderLift = s * THREE.MathUtils.lerp(0.12 + c.springLift * 0.30, restLift, fall) - this.bodyRoll * fall;
+      const normalShoulderLift = s * THREE.MathUtils.lerp(0.12 + c.springLift * 0.30, restLift, fall) - this.bodyRoll * fall;
+      const shoulderLift = THREE.MathUtils.lerp(normalShoulderLift, s * restShLift, tuck);
       c.shoulderGroup.rotation.set(0, shoulderYaw, shoulderLift);
 
-      const elbowYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const normalElbowYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const elbowYaw = THREE.MathUtils.lerp(normalElbowYaw, -s * restEl, tuck);
       c.forearmGroup.rotation.set(0, elbowYaw, s * THREE.MathUtils.lerp(0.08 + c.springLift * 0.14, 0.028, fall));
 
-      const palmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const normalPalmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const palmYaw = THREE.MathUtils.lerp(normalPalmYaw, -s * restPa, tuck);
       c.palmGroup.rotation.set(0, palmYaw, s * THREE.MathUtils.lerp(0.04 + c.springLift * 0.10, 0.012, fall));
 
       c.movableFingerGroup.rotation.set(0, 0, s * (0.42 + (1 - fold * 0.35) * 0.28 + work));
@@ -1529,15 +1691,16 @@ export class ScorpionRig {
 
     for (const leg of this.legs) {
       leg.footTip.getWorldPosition(this.tmpV1);
-      const ikErrorM = this.tmpV1.distanceTo(leg.plantedWorld);
+      const targetFoot = this.getVisualFootWorld(leg, this.tmpV2);
+      const ikErrorM = this.tmpV1.distanceTo(targetFoot);
       if (this.tmpV1.y < lowestY) lowestY = this.tmpV1.y;
 
       legTelemetries.push({
         id: leg.id,
         side: leg.side,
         index: leg.index,
-        stance: !leg.inSwing,
-        targetWorld: [leg.plantedWorld.x, leg.plantedWorld.y, leg.plantedWorld.z],
+        stance: !leg.inSwing && !this.isLegUnfolding(leg),
+        targetWorld: [targetFoot.x, targetFoot.y, targetFoot.z],
         actualFootWorld: [this.tmpV1.x, this.tmpV1.y, this.tmpV1.z],
         ikErrorM,
         coxaYawRad: leg.coxaYawRad,
