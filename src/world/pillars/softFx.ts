@@ -271,12 +271,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float spanDip = 1.0;
     if (isMirrorBeam) {
       // Feathered dusty outer envelope + slender warm sunlit core thread (reads as light in air, never a solid bar)
-      float outerHalo = pow(ndv, uRimPower * 0.52) * mix(0.20, 0.30, nearTight);
-      tightCore = pow(ndv, uRimPower * mix(2.35, 1.85, nearTight)) * 0.85;
+      float outerHalo = pow(ndv, uRimPower * 0.44) * mix(0.26, 0.40, nearTight);
+      tightCore = pow(ndv, uRimPower * mix(2.15, 1.70, nearTight)) * 0.96;
       rim = (outerHalo + tightCore) * smoothstep(0.0, 0.72, ndv);
       // Natural mid-span dissipation: brightest near mirror reflections, airier across the open aisle
       float endBias = abs(vUv.y * 2.0 - 1.0);
-      spanDip = mix(0.52, 1.0, endBias * endBias);
+      spanDip = mix(0.60, 1.0, endBias * endBias);
     } else {
       // Softer, wider-feathered side edges in reverse view so the descending sunbeam dissolves into dusty air
       float effRimPower = mix(uRimPower * 1.48, uRimPower, sunFwd);
@@ -326,7 +326,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Warm golden-amber outer dusty halo, warm sunlit ivory core, warm amber mirror-bounce flare
     float oculusCoreTint = isMirrorBeam ? 0.0 : (1.0 - smoothstep(0.0, 0.40, vUv.y)) * smoothstep(0.35, 1.15, rim) * sunFwd;
     vec3 col = isMirrorBeam
-      ? mix(uColor * vec3(1.08, 0.76, 0.38), uColor * vec3(1.05, 0.96, 0.80), smoothstep(0.08, 0.72, tightCore))
+      ? mix(uColor * vec3(1.06, 0.86, 0.56), uColor * vec3(1.06, 1.01, 0.90), smoothstep(0.08, 0.72, tightCore))
       : mix(
           mix(uColor * vec3(1.06, 0.84, 0.54), mix(uColor * vec3(1.05, 0.86, 0.56), uColor, sunFwd), smoothstep(0.15, 0.85, rim)),
           vec3(1.0, 0.985, 0.935),
@@ -336,7 +336,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
       col = mix(col, vec3(1.0, 0.96, 0.84), clamp(sparkle * 1.4, 0.0, 0.75));
     }
     if (flareAlpha > 0.0005) {
-      vec3 flareCol = uColor * vec3(1.22, 0.88, 0.42);
+      vec3 flareCol = uColor * vec3(1.18, 0.96, 0.64);
       col = mix(col, flareCol, clamp(flareAlpha / max(alpha, 0.001), 0.0, 1.0));
     }
     gl_FragColor = vec4(col, alpha);
