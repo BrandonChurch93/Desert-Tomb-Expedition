@@ -2,10 +2,13 @@
 // Verifies deterministic build, triangle/draw-call/texture budgets, bounding boxes matching
 // world/layout.json Area 2, entrySlab + sealSocket vertical sync, update(t), and stand-in flags.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import layoutData from '../../../world/layout.json';
 import showcaseConfig from '../../../config/showcase.json';
+import { BlockoutScene } from '../../scenes/blockout';
+import { createInitialMechanismState } from '../../scenes/mechanisms';
+import * as campLoader from '../camp/loader';
 import {
   buildFrontUnit,
   FRONT_AREA_ID,
@@ -192,5 +195,63 @@ describe('src/world/front (Phase 4 · Area 2 Tomb Entrance / Front)', () => {
     expect(y1).not.toBe(y0);
 
     expect(() => unit.dispose()).not.toThrow();
+  });
+
+  it('keeps front_door_slab_hero y synced to entrySlab y on syncFromMechanisms() at 0, 0.5 and 1', async () => {
+    const heroGroup = new THREE.Group();
+    const heroDoorMat = new THREE.MeshStandardMaterial();
+    const heroDoorGeo = new THREE.BoxGeometry(1.2, 3.2, 0.3);
+    const heroDoorSlab = new THREE.Mesh(heroDoorGeo, heroDoorMat);
+    heroDoorSlab.name = 'front_door_slab_hero';
+    heroDoorSlab.position.set(0, FRONT_SOLIDS.entrySlab.centre[1], FRONT_SOLIDS.entrySlab.centre[2]);
+    heroGroup.add(heroDoorSlab);
+
+    const stubHero: campLoader.LoadedCampHeroUnit = {
+      unit: 'front',
+      group: heroGroup,
+      meshesByName: new Map([['front_door_slab_hero', heroDoorSlab]]),
+      dispose: () => {
+        heroDoorGeo.dispose();
+        heroDoorMat.dispose();
+      },
+    };
+
+    const hadWindow = 'window' in globalThis;
+    const prevWindow = (globalThis as Record<string, unknown>).window;
+    if (!hadWindow) {
+      (globalThis as Record<string, unknown>).window = { location: { search: '' } };
+    }
+    const spy = vi.spyOn(campLoader, 'loadCampAreaHero').mockImplementation(async (unit) => {
+      if (unit === 'front') return stubHero;
+      return {
+        unit,
+        group: new THREE.Group(),
+        meshesByName: new Map(),
+        dispose: () => {},
+      };
+    });
+
+    const blockout = new BlockoutScene(1);
+    try {
+      await blockout.frontUnit.assetsReady;
+      const mech = createInitialMechanismState(1);
+      for (const progress of [0, 0.5, 1]) {
+        mech.tombDoorOpenProgress = progress;
+        blockout.syncFromMechanisms(mech);
+        expect(heroDoorSlab.position.y).toBeCloseTo(blockout.frontUnit.entrySlab.position.y, 6);
+        expect(heroDoorSlab.position.y).toBeCloseTo(
+          FRONT_SOLIDS.entrySlab.centre[1] - progress * FRONT_SOLIDS.entrySlab.travelDownM,
+          6,
+        );
+      }
+    } finally {
+      blockout.dispose();
+      spy.mockRestore();
+      if (!hadWindow) {
+        delete (globalThis as Record<string, unknown>).window;
+      } else {
+        (globalThis as Record<string, unknown>).window = prevWindow;
+      }
+    }
   });
 });
