@@ -4609,7 +4609,7 @@
           },
           "note": "Built in Blender (432 tris, 234 verts, 1 draw call, Cycles-baked 512px albedo/normal/ORM maps) by pipeline/blender/escape/build_fallen_king_waist_break.py; replaces 7 code-drawn Three.js primitives and 4 MeshPhongMaterials in attachFallenKingWaistBreak() (src/world/escape/heroLoader.ts).",
           "sourceBranch": "candidate/fallen-king-break-489",
-          "sourceCommit": "fd5ee80acd709ac82574f5fd0223ce2a9903bbfa",
+          "sourceCommit": "f15a14925367a505e54059478cc58ee137e7f831",
           "script": "pipeline/blender/escape/build_fallen_king_waist_break.py",
           "mapScripts": [
             "pipeline/blender/escape/build_fallen_king_waist_break.py"
@@ -4737,7 +4737,7 @@
             "pipeline/blender/shared/build_falling_sand_maps.py",
             "pipeline/blender/escape/build_sand_flood_maps.py"
           ],
-          "sourceCommit": "fa45114a8477ec96807302c542a6d4bf1634c16a",
+          "sourceCommit": "d53ab9618e1d6016086907744080bdc03c19d120",
           "sharedMaps": [
             {
               "path": "public/assets/shared/falling_sand/curtain_rgba.png",
