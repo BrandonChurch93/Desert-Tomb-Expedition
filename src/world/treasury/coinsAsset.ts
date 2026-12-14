@@ -1,0 +1,194 @@
+/**
+ * Procedural Blender GLB + PBR map drop-in for `treasury.coins`.
+ *
+ * Replaces the 24 code-built cylinder coins (merged in `treasury_gold_offerings` at
+ * `y = -3.495 +/- 0.003`, `z < -40.0`) with 28 hand-struck ancient Egyptian gold coins
+ * with raised rims, embossed sun-disc/beaded-rim normal map, and Cycles AO.
+ * Keeps safe fallback if any file fails to load, and restores stripped triangles on dispose().
+ */
+import * as THREE from 'three';
+import { defaultBlenderAssetIo, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import type { TreasuryTextureAtlas } from './textures';
+
+export const TREASURY_COINS_GLB = 'assets/treasury/coins.glb';
+export const TREASURY_COINS_ALBEDO = 'assets/treasury/coins_albedo.png';
+export const TREASURY_COINS_NORMAL = 'assets/treasury/coins_normal.png';
+export const TREASURY_COINS_ORM = 'assets/treasury/coins_orm.png';
+
+export interface TreasuryCoinsHandle {
+  readonly object: THREE.Object3D;
+  dispose(): void;
+}
+
+/**
+ * Strip only the 24 code-built floor coins from `treasury_gold_offerings`:
+ *   - 24 coins sit at `y = -3.495 +/- 0.003` (`cy < -3.491`) and `z < -40.0`.
+ *   - 6 bangles sit higher at `y = -3.482` (`cy > -3.490`), so they remain untouched.
+ *   - Bowls/ewers/goblets/jar sit on the sand heap (`y >= -3.38`) or south wall (`z > -38.5`).
+ */
+function stripCodeCoinsFromGold(goldMesh: THREE.Mesh): (() => void) | null {
+  const geom = goldMesh.geometry;
+  const pos = geom.getAttribute('position');
+  if (!pos) return null;
+
+  const origIndex = geom.getIndex();
+  if (origIndex) {
+    const arr = origIndex.array;
+    const kept: number[] = [];
+    for (let i = 0; i < arr.length; i += 3) {
+      const a = arr[i]!;
+      const b = arr[i + 1]!;
+      const c = arr[i + 2]!;
+      const cy = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
+      const cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+      const isCodeCoin = cz < -40.0 && cy < -3.491;
+      if (!isCodeCoin) {
+        kept.push(a, b, c);
+      }
+    }
+    if (kept.length === arr.length) return null;
+    const nextIdx = arr instanceof Uint32Array ? new Uint32Array(kept) : new Uint16Array(kept);
+    geom.setIndex(new THREE.BufferAttribute(nextIdx, 1));
+    return () => {
+      geom.setIndex(origIndex);
+    };
+  }
+
+  const nVerts = pos.count;
+  const kept: number[] = [];
+  for (let i = 0; i + 2 < nVerts; i += 3) {
+    const cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3;
+    const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+    const isCodeCoin = cz < -40.0 && cy < -3.491;
+    if (!isCodeCoin) {
+      kept.push(i, i + 1, i + 2);
+    }
+  }
+  if (kept.length === nVerts) return null;
+  const nextIdx = nVerts > 65535 ? new Uint32Array(kept) : new Uint16Array(kept);
+  geom.setIndex(new THREE.BufferAttribute(nextIdx, 1));
+  return () => {
+    geom.setIndex(null);
+  };
+}
+
+export async function attachTreasuryCoins(
+  group: THREE.Group,
+  _atlas: TreasuryTextureAtlas,
+  io: BlenderAssetIo | null | undefined,
+  isCurrent: () => boolean,
+): Promise<TreasuryCoinsHandle | null> {
+  const activeIo = io ?? defaultBlenderAssetIo();
+  if (!activeIo) return null;
+
+  let root: THREE.Object3D | null = null;
+  let albedo: THREE.Texture | null = null;
+  let normal: THREE.Texture | null = null;
+  let orm: THREE.Texture | null = null;
+
+  try {
+    [root, albedo, normal, orm] = await Promise.all([
+      activeIo.loadGlb(TREASURY_COINS_GLB),
+      activeIo.loadTexture(TREASURY_COINS_ALBEDO),
+      activeIo.loadTexture(TREASURY_COINS_NORMAL),
+      activeIo.loadTexture(TREASURY_COINS_ORM),
+    ]);
+  } catch (err) {
+    console.warn('[treasury] Coins asset not loaded; stand-in stays visible.', err);
+    albedo?.dispose();
+    normal?.dispose();
+    orm?.dispose();
+    return null;
+  }
+
+  if (!isCurrent() || !root || !albedo || !normal || !orm) {
+    albedo?.dispose();
+    normal?.dispose();
+    orm?.dispose();
+    return null;
+  }
+
+  albedo.colorSpace = THREE.SRGBColorSpace;
+  albedo.flipY = false;
+  normal.flipY = false;
+  orm.flipY = false;
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'treasury_coins_pbr',
+    map: albedo,
+    normalMap: normal,
+    normalScale: new THREE.Vector2(0.9, 0.9),
+    aoMap: orm,
+    aoMapIntensity: 0.85,
+    roughnessMap: orm,
+    roughness: 1.0,
+    metalnessMap: orm,
+    metalness: 1.0,
+  });
+
+  let meshCount = 0;
+  const geometries: THREE.BufferGeometry[] = [];
+  root.traverse((node) => {
+    if (node instanceof THREE.Mesh) {
+      meshCount++;
+      const geom = node.geometry;
+      if (geom instanceof THREE.BufferGeometry) {
+        geometries.push(geom);
+        const uv = geom.getAttribute('uv');
+        if (uv && !geom.getAttribute('uv2')) {
+          geom.setAttribute('uv2', uv);
+        }
+      }
+      if (Array.isArray(node.material)) {
+        for (const m of node.material) m.dispose();
+      } else if (node.material) {
+        node.material.dispose();
+      }
+      node.material = mat;
+      node.castShadow = false;
+      node.receiveShadow = true;
+      node.userData.unit = 'treasury';
+      node.userData.partId = 'treasury.coins';
+      node.userData.isStandIn = false;
+    }
+  });
+
+  if (meshCount === 0) {
+    mat.dispose();
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+    return null;
+  }
+
+  root.name = 'treasury_coins_blender';
+  root.userData.unit = 'treasury';
+  root.userData.partId = 'treasury.coins';
+  root.userData.isStandIn = false;
+
+  let restoreGold: (() => void) | null = null;
+  group.traverse((node) => {
+    if (node instanceof THREE.Mesh && node.name === 'treasury_gold_offerings') {
+      restoreGold = stripCodeCoinsFromGold(node);
+    }
+  });
+
+  group.add(root);
+
+  let disposed = false;
+  return {
+    object: root,
+    dispose(): void {
+      if (disposed) return;
+      disposed = true;
+      group.remove(root!);
+      restoreGold?.();
+      restoreGold = null;
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedo?.dispose();
+      normal?.dispose();
+      orm?.dispose();
+    },
+  };
+}

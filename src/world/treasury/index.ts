@@ -27,6 +27,7 @@ import {
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
 import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
+import { attachTreasuryCoins, type TreasuryCoinsHandle } from './coinsAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -934,9 +935,23 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
   if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
 
+  let coins: TreasuryCoinsHandle | null = null;
+  const coinsReady: Promise<boolean> =
+    options.blenderAssets !== false && options.figureTier !== false
+      ? attachTreasuryCoins(group, atlas, blenderIo, () => !disposed).then((handle) => {
+          if (disposed) {
+            handle?.dispose();
+            return false;
+          }
+          coins = handle;
+          return handle !== null;
+        })
+      : Promise.resolve(false);
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    coins?.dispose(); coins = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -956,7 +971,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
-    get blenderReady() { return Promise.all([shellReady, figureReady]).then(([shell]) => shell); },
+    get blenderReady() { return Promise.all([shellReady, figureReady, coinsReady]).then(([shell]) => shell); },
     getBlenderAsset: () => blenderAsset,
     getFallenFigureAsset: () => figure,
     setFigureTier,
