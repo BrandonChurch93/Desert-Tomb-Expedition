@@ -572,13 +572,15 @@ function buildGroundAndDrifts(
     const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04 * joinFade;
     const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06 * joinFade;
     const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07 * joinFade;
-    const seamS = smoothstep01(-2.8, 4.50, z);
-    // Trial 218: gently deepen & warm the outer mouth sand-floor lip (z = 3.0..4.7) into Camp's
-    // darker warm amber-ochre rippled sand instead of brightening at the crossing curve.
-    const lipTone = smoothstep01(3.0, 4.7, z);
-    const rFea = (1.0 + (0.455 - 1.0) * seamS) * (1.0 - 0.08 * lipTone);
-    const gFea = (1.0 + (0.270 - 1.0) * seamS) * (1.0 - 0.12 * lipTone);
-    const bFea = (1.0 + (0.195 - 1.0) * seamS) * (1.0 - 0.16 * lipTone);
+    const seamS = smoothstep01(-2.8, 4.40, z);
+    // Trial 220 (Proposal B): blend outer mouth vertex colour over z = 3.55..4.40 toward Camp's
+    // sand albedo at front_canyon_entry (~0.895 R, 0.915 G, 0.935 B of Trial 219) to eliminate
+    // the remaining ~6-level daytime and ~4.6-level nighttime luminance step across the seam.
+    const lipTone = smoothstep01(3.0, 4.40, z);
+    const campMatch = smoothstep01(3.55, 4.40, z);
+    const rFea = (1.0 + (0.455 - 1.0) * seamS) * (1.0 - 0.08 * lipTone) * (1.0 - 0.105 * campMatch);
+    const gFea = (1.0 + (0.270 - 1.0) * seamS) * (1.0 - 0.12 * lipTone) * (1.0 - 0.085 * campMatch);
+    const bFea = (1.0 + (0.195 - 1.0) * seamS) * (1.0 - 0.16 * lipTone) * (1.0 - 0.065 * campMatch);
     bfCols[i * 3] = Math.min(1.0, s * rTint * rFea);
     bfCols[i * 3 + 1] = Math.min(0.95, s * gTint * gFea);
     bfCols[i * 3 + 2] = Math.min(0.85, s * bTint * bFea);
