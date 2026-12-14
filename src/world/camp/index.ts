@@ -25,7 +25,7 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
-import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
+import { loadCampAreaHero, loadCampMapStones, type LoadedCampHeroUnit, type LoadedCampPropAsset } from './loader';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -699,6 +699,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
+  let loadedMapStones: LoadedCampPropAsset | null = null;
   const REPLACED_STANDIN_NAMES = new Set<string>([]);
   // Hide broken/duplicate hero meshes so our wind-rippled sand, jagged stratified cliffs,
   // draped canvas tent + thin guy-lines, rough-sawn plank crates + 3D crisscrossed straw,
@@ -717,33 +718,54 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp_parchment_map_hero',
     'camp_oil_lantern_hero',
   ]);
-  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+  const mapStonesReady: Promise<LoadedCampPropAsset | null> =
     typeof window !== 'undefined'
-      ? loadCampAreaHero('camp')
-          .then((hero) => {
+      ? loadCampMapStones()
+          .then((stones) => {
             if (disposed) {
-              hero.dispose();
+              stones.dispose();
               return null;
             }
-            loadedHero = hero;
-            group.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
-                obj.visible = false;
-              }
-            });
-            hero.group.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
-                obj.visible = false;
-              }
-            });
-            group.add(hero.group);
-            hideDuplicateMapLantern();
-            return hero;
+            loadedMapStones = stones;
+            mapStonesMesh.visible = false;
+            group.add(stones.group);
+            return stones;
           })
           .catch((err) => {
-            console.warn('[camp.assets] hero load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] map stones load failed, keeping stand-in fallback:', err);
             return null;
           })
+      : Promise.resolve(null);
+  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+    typeof window !== 'undefined'
+      ? Promise.all([
+          loadCampAreaHero('camp')
+            .then((hero) => {
+              if (disposed) {
+                hero.dispose();
+                return null;
+              }
+              loadedHero = hero;
+              group.traverse((obj) => {
+                if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
+                  obj.visible = false;
+                }
+              });
+              hero.group.traverse((obj) => {
+                if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
+                  obj.visible = false;
+                }
+              });
+              group.add(hero.group);
+              hideDuplicateMapLantern();
+              return hero;
+            })
+            .catch((err) => {
+              console.warn('[camp.assets] hero load failed, keeping stand-in fallback:', err);
+              return null;
+            }),
+          mapStonesReady,
+        ]).then(([hero]) => hero)
       : Promise.resolve(null);
 
   const dispose = (): void => {
@@ -754,6 +776,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       prevSceneBeforeRender = null;
     }
     loadedHero?.dispose();
+    loadedMapStones?.dispose();
     for (const g of geometries) {
       g.dispose();
     }

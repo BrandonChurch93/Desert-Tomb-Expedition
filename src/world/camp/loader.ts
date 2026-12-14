@@ -288,3 +288,82 @@ export async function loadCampAreaHero(
     },
   };
 }
+
+export interface LoadedCampPropAsset {
+  readonly group: THREE.Group;
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the Blender-authored map paperweight stones (`camp.stones-holding-the-map-down`)
+ * and their baked 256px Cycles PBR maps from `public/assets/camp/`.
+ */
+export async function loadCampMapStones(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampPropAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_map_stones.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_orm.png`, false),
+  ]);
+
+  const stoneMat = new THREE.MeshStandardMaterial({
+    name: 'camp_map_stones_pbr',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(1.0, 1.0),
+    aoMap: ormTex,
+    aoMapIntensity: 0.72,
+    roughnessMap: ormTex,
+    roughness: 1.0,
+    metalness: 0.0,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_map_stones_blender';
+  group.userData = {
+    unit: 'camp',
+    areaId: '1',
+    partId: 'camp.stones-holding-the-map-down',
+    blenderAsset: true,
+  };
+
+  const geometries: THREE.BufferGeometry[] = [];
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.name = 'camp_map_stones_hero';
+      obj.material = stoneMat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: false,
+        standin: false,
+        blenderAsset: true,
+        unit: 'camp',
+        areaId: '1',
+        partId: 'camp.stones-holding-the-map-down',
+      };
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      stoneMat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
