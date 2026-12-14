@@ -445,10 +445,10 @@ export const PROPOSED_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring
     proposedCamera: {
       startPos: [-1.5, -1.85, -83.5],
       endPos: [-1.2, -1.85, -89.5],
-      startLookAt: [1.4, -1.6, -89.5],
-      endLookAt: [1.0, -1.6, -95.0],
+      startLookAt: [1.9, -1.85, -89.5],
+      endLookAt: [1.6, -1.85, -95.0],
       vfovDeg: 56,
-      basis: 'Turn 482 proposal: 1.65 m eye height (y=-1.85), walker-lit Pillars 2-7 L/R (12 torches, pre-scorpion)',
+      basis: 'Turn 484 unmerged reframe proposal: 1.65 m eye height (y=-1.85), slight right/down aim shift onto lit kings & floor (12 torches, pre-scorpion)',
     },
     areaId: '7',
     escapeState: false,
