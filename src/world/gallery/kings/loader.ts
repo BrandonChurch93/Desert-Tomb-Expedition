@@ -38,7 +38,7 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
-import { KING_NORMAL_SCALE, applyKingSatinGold, kingTuneForSlot } from './surface';
+import { KING_NORMAL_SCALE } from './surface';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
@@ -244,12 +244,12 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king7-mpfb',
     sourceCommit: '9815250',
     glb: 'king7/king7.glb',
-    albedo: 'king7/king7_albedo.png',
-    normal: 'king7/king7_normal.png',
-    orm: 'king7/king7_orm.png',
+    albedo: 'king7/king7_albedo.webp',
+    normal: 'king7/king7_normal.webp',
+    orm: 'king7/king7_orm.webp',
     fireSheets: [
-      { file: 'king7/king7_fires_left2.png', metaFile: 'king7/king7_fires_left2.json', torchIndex: 0 },
-      { file: 'king7/king7_fires_right2.png', metaFile: 'king7/king7_fires_right2.json', torchIndex: 8 },
+      { file: 'king7/king7_fires_left2.webp', metaFile: 'king7/king7_fires_left2.json', torchIndex: 0 },
+      { file: 'king7/king7_fires_right2.webp', metaFile: 'king7/king7_fires_right2.json', torchIndex: 8 },
     ],
     captureCenter: [3.7, -1.05, -75.4],
     stagingClipBox: [3.05, 4.45, -2.85, 0.9, -76.1, -74.7],
@@ -261,12 +261,12 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king6-mpfb',
     sourceCommit: '1e65f4e',
     glb: 'king6/king6.glb',
-    albedo: 'king6/king6_albedo.png',
-    normal: 'king6/king6_normal.png',
-    orm: 'king6/king6_orm.png',
+    albedo: 'king6/king6_albedo.webp',
+    normal: 'king6/king6_normal.webp',
+    orm: 'king6/king6_orm.webp',
     fireSheets: [
-      { file: 'king6/king6_fires_left2.png', metaFile: 'king6/king6_fires_left2.json', torchIndex: 0 },
-      { file: 'king6/king6_fires_left3.png', metaFile: 'king6/king6_fires_left3.json', torchIndex: 1 },
+      { file: 'king6/king6_fires_left2.webp', metaFile: 'king6/king6_fires_left2.json', torchIndex: 0 },
+      { file: 'king6/king6_fires_left3.webp', metaFile: 'king6/king6_fires_left3.json', torchIndex: 1 },
     ],
     captureCenter: [-3.7, -1.05, -78.9],
     stagingClipBox: [-4.45, -3.05, -2.85, 0.9, -79.6, -78.2],
@@ -278,12 +278,12 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king2-mpfb',
     sourceCommit: '65ce467',
     glb: 'king2/king2.glb',
-    albedo: 'king2/king2_albedo.png',
-    normal: 'king2/king2_normal.png',
-    orm: 'king2/king2_orm.png',
+    albedo: 'king2/king2_albedo.webp',
+    normal: 'king2/king2_normal.webp',
+    orm: 'king2/king2_orm.webp',
     fireSheets: [
-      { file: 'king2/king2_fire_right2.png', metaFile: 'king2/king2_fire_right2.json', torchIndex: 8 },
-      { file: 'king2/king2_fire_right3.png', metaFile: 'king2/king2_fire_right3.json', torchIndex: 9 },
+      { file: 'king2/king2_fire_right2.webp', metaFile: 'king2/king2_fire_right2.json', torchIndex: 8 },
+      { file: 'king2/king2_fire_right3.webp', metaFile: 'king2/king2_fire_right3.json', torchIndex: 9 },
     ],
     captureCenter: [3.7, -1.05, -78.9],
     stagingClipBox: [3.05, 4.45, -2.85, 0.9, -79.6, -78.2],
@@ -295,14 +295,14 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king3-mpfb',
     sourceCommit: 'de37ed9',
     glb: 'king3/king3.glb',
-    albedo: 'king3/maps/king3_albedo.png',
-    normal: 'king3/maps/king3_normal.png',
-    orm: 'king3/maps/king3_orm.png',
+    albedo: 'king3/maps/king3_albedo.webp',
+    normal: 'king3/maps/king3_normal.webp',
+    orm: 'king3/maps/king3_orm.webp',
     fireSheets: [
-      { file: 'king3/fires_left_3.png', metaFile: 'king3/fires_left_3.json', torchIndex: 1 },
-      { file: 'king3/fires_left_4.png', metaFile: 'king3/fires_left_4.json', torchIndex: 2 },
-      { file: 'king3/fires_right_3.png', metaFile: 'king3/fires_right_3.json', torchIndex: 9 },
-      { file: 'king3/fires_right_4.png', metaFile: 'king3/fires_right_4.json', torchIndex: 10 },
+      { file: 'king3/fires_left_3.webp', metaFile: 'king3/fires_left_3.json', torchIndex: 1 },
+      { file: 'king3/fires_left_4.webp', metaFile: 'king3/fires_left_4.json', torchIndex: 2 },
+      { file: 'king3/fires_right_3.webp', metaFile: 'king3/fires_right_3.json', torchIndex: 9 },
+      { file: 'king3/fires_right_4.webp', metaFile: 'king3/fires_right_4.json', torchIndex: 10 },
     ],
     captureCenter: [-3.7, -1.05, -82.25],
     stagingClipBox: [-4.55, -2.95, -2.85, 0.9, -83.4, -80.9],
@@ -321,14 +321,14 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king4-mpfb',
     sourceCommit: 'dd85b59',
     glb: 'king4/king4.glb',
-    albedo: 'king4/maps/king4_albedo.png',
-    normal: 'king4/maps/king4_normal.png',
-    orm: 'king4/maps/king4_orm.png',
+    albedo: 'king4/maps/king4_albedo.webp',
+    normal: 'king4/maps/king4_normal.webp',
+    orm: 'king4/maps/king4_orm.webp',
     fireSheets: [
-      { file: 'king4/fires_left_4.png', metaFile: 'king4/fires_left_4.json', torchIndex: 2 },
-      { file: 'king4/fires_left_5.png', metaFile: 'king4/fires_left_5.json', torchIndex: 3 },
-      { file: 'king4/fires_right_4.png', metaFile: 'king4/fires_right_4.json', torchIndex: 10 },
-      { file: 'king4/fires_right_5.png', metaFile: 'king4/fires_right_5.json', torchIndex: 11 },
+      { file: 'king4/fires_left_4.webp', metaFile: 'king4/fires_left_4.json', torchIndex: 2 },
+      { file: 'king4/fires_left_5.webp', metaFile: 'king4/fires_left_5.json', torchIndex: 3 },
+      { file: 'king4/fires_right_4.webp', metaFile: 'king4/fires_right_4.json', torchIndex: 10 },
+      { file: 'king4/fires_right_5.webp', metaFile: 'king4/fires_right_5.json', torchIndex: 11 },
     ],
     captureCenter: [-3.7, -1.05, -85.9],
     stagingClipBox: [-4.45, -3.05, -2.85, 0.9, -86.6, -85.2],
@@ -346,14 +346,14 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king8-mpfb',
     sourceCommit: '7062ae9',
     glb: 'king8/king8.glb',
-    albedo: 'king8/king8_albedo.png',
-    normal: 'king8/king8_normal.png',
-    orm: 'king8/king8_orm.png',
+    albedo: 'king8/king8_albedo.webp',
+    normal: 'king8/king8_normal.webp',
+    orm: 'king8/king8_orm.webp',
     fireSheets: [
-      { file: 'king8/king8_fires_left3.png', metaFile: 'king8/king8_fires_left3.json', torchIndex: 1 },
-      { file: 'king8/king8_fires_left4.png', metaFile: 'king8/king8_fires_left4.json', torchIndex: 2 },
-      { file: 'king8/king8_fires_right3.png', metaFile: 'king8/king8_fires_right3.json', torchIndex: 9 },
-      { file: 'king8/king8_fires_right4.png', metaFile: 'king8/king8_fires_right4.json', torchIndex: 10 },
+      { file: 'king8/king8_fires_left3.webp', metaFile: 'king8/king8_fires_left3.json', torchIndex: 1 },
+      { file: 'king8/king8_fires_left4.webp', metaFile: 'king8/king8_fires_left4.json', torchIndex: 2 },
+      { file: 'king8/king8_fires_right3.webp', metaFile: 'king8/king8_fires_right3.json', torchIndex: 9 },
+      { file: 'king8/king8_fires_right4.webp', metaFile: 'king8/king8_fires_right4.json', torchIndex: 10 },
     ],
     captureCenter: [3.7, -1.05, -82.4],
     stagingClipBox: [3.05, 4.45, -2.85, 0.9, -83.1, -81.7],
@@ -365,14 +365,14 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king5-mpfb',
     sourceCommit: '91bca6b',
     glb: 'king5/king5.glb',
-    albedo: 'king5/maps/king5_albedo.png',
-    normal: 'king5/maps/king5_normal.png',
-    orm: 'king5/maps/king5_orm.png',
+    albedo: 'king5/maps/king5_albedo.webp',
+    normal: 'king5/maps/king5_normal.webp',
+    orm: 'king5/maps/king5_orm.webp',
     fireSheets: [
-      { file: 'king5/fires_right_4.png', metaFile: 'king5/fires_right_4.json', torchIndex: 10 },
-      { file: 'king5/fires_right_5.png', metaFile: 'king5/fires_right_5.json', torchIndex: 11 },
-      { file: 'king5/fires_left_4.png', metaFile: 'king5/fires_left_4.json', torchIndex: 2 },
-      { file: 'king5/fires_left_5.png', metaFile: 'king5/fires_left_5.json', torchIndex: 3 },
+      { file: 'king5/fires_right_4.webp', metaFile: 'king5/fires_right_4.json', torchIndex: 10 },
+      { file: 'king5/fires_right_5.webp', metaFile: 'king5/fires_right_5.json', torchIndex: 11 },
+      { file: 'king5/fires_left_4.webp', metaFile: 'king5/fires_left_4.json', torchIndex: 2 },
+      { file: 'king5/fires_left_5.webp', metaFile: 'king5/fires_left_5.json', torchIndex: 3 },
     ],
     captureCenter: [3.7, -1.05, -85.9],
     stagingClipBox: [3.05, 4.45, -2.85, 0.9, -86.6, -85.2],
@@ -408,6 +408,11 @@ async function loadTexture(
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
   const tex = await loader.loadAsync(url);
+  const img = tex.image as { width?: number; height?: number } | undefined;
+  if (!img || !(img.width && img.width > 0 && img.height && img.height > 0)) {
+    tex.dispose();
+    throw new Error(`[gallery.kings] texture decoded empty/invalid: ${url}`);
+  }
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;
@@ -630,7 +635,7 @@ function buildFarBayKingClone(
     instanced: false,
     decodeRgbmPow4: false,
   });
-  applyKingSatinGold(material, kingTuneForSlot(cloneSpec.slot));
+  // Rule 56: All 8 kings' surface tuning is baked offline into their albedo/ORM/firelight maps.
   applyGalleryKingClamp(material);
   disposables.push(material);
 
@@ -781,8 +786,8 @@ export async function acquireSharedKing2Assets(
       resolved: null,
       promise: Promise.all([
         gltfLoader.loadAsync(`${baseUrl}/king2/king2.glb`),
-        loadTexture(texLoader, `${baseUrl}/king2/king2_albedo.png`, THREE.SRGBColorSpace),
-        loadTexture(texLoader, `${baseUrl}/king2/king2_orm.png`, THREE.NoColorSpace),
+        loadTexture(texLoader, `${baseUrl}/king2/king2_albedo.webp`, THREE.SRGBColorSpace),
+        loadTexture(texLoader, `${baseUrl}/king2/king2_orm.webp`, THREE.NoColorSpace),
       ]).then(([gltf, albedo, orm]) => {
         const res = { gltf, albedo, orm };
         if (entry) entry.resolved = res;
@@ -984,7 +989,7 @@ async function loadSingleKing(
     instanced: false,
     decodeRgbmPow4: false,
   });
-  applyKingSatinGold(material, kingTuneForSlot(spec.slot));
+  // Rule 56: All 8 kings' surface tuning is baked offline into their albedo/ORM/firelight maps.
   applyGalleryKingClamp(material);
   disposables.push(material);
 
@@ -1093,89 +1098,13 @@ function rubbleHash(a: number, b: number, c: number, seed: number): number {
 }
 
 /**
- * Deterministic tileable 512x512 weathered limestone/sandstone texture for King 3's broken plinth rubble.
- * Pure typed-array synthesis so it runs identically in browser and headless Node tests.
- */
-function createRubbleStoneTexture(seed: number): THREE.DataTexture {
-  const S = 512;
-  const data = new Uint8Array(S * S * 4);
-
-  const periodicNoise = (x: number, y: number, freq: number, salt: number): number => {
-    const fx = (x / S) * freq;
-    const fy = (y / S) * freq;
-    const x0 = Math.floor(fx) % freq;
-    const y0 = Math.floor(fy) % freq;
-    const x1 = (x0 + 1) % freq;
-    const y1 = (y0 + 1) % freq;
-    const tx = fx - Math.floor(fx);
-    const ty = fy - Math.floor(fy);
-    const ux = tx * tx * (3 - 2 * tx);
-    const uy = ty * ty * (3 - 2 * ty);
-    const a = rubbleHash(x0, y0, salt, seed);
-    const b = rubbleHash(x1, y0, salt, seed);
-    const c = rubbleHash(x0, y1, salt, seed);
-    const d = rubbleHash(x1, y1, salt, seed);
-    return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + d * ux) * uy;
-  };
-
-  for (let y = 0; y < S; y++) {
-    for (let x = 0; x < S; x++) {
-      const n1 = periodicNoise(x, y, 8, 1);
-      const n2 = periodicNoise(x, y, 16, 2);
-      const n3 = periodicNoise(x, y, 32, 3);
-      const n4 = periodicNoise(x, y, 64, 4);
-      const n5 = periodicNoise(x, y, 128, 5);
-      const grain = 0.24 * n1 + 0.26 * n2 + 0.22 * n3 + 0.16 * n4 + 0.12 * n5;
-
-      // Subtle sedimentary limestone strata bands
-      const strataPhase = ((y / S) * 7.0 + (n1 - 0.5) * 1.4 + (n2 - 0.5) * 0.5) * Math.PI * 2;
-      const strata = 0.5 + 0.5 * Math.sin(strataPhase);
-
-      // Crisp weathered hairline fractures (warped zero-crossings)
-      const f1 = (periodicNoise(x, y, 10, 11) - 0.5) + 0.32 * (n2 - 0.5) + 0.14 * (n3 - 0.5);
-      const f2 = (periodicNoise(x, y, 18, 17) - 0.5) + 0.28 * (n3 - 0.5);
-      const crack1 = Math.max(0, 1 - Math.abs(f1) / 0.022);
-      const crack2 = Math.max(0, 1 - Math.abs(f2) / 0.017) * 0.72;
-      const crack = Math.min(1, Math.max(crack1 * crack1, crack2 * crack2));
-
-      // Fine sandstone pits & mineral pores
-      const pit = n5 < 0.22 ? (0.22 - n5) * 2.1 : 0;
-      const fleck = n5 > 0.88 ? (n5 - 0.88) * 1.1 : 0;
-
-      // Combine into neutral-warm high-detail stone albedo multiplier (~0.42..1.0)
-      let base = 0.76 + 0.24 * grain + 0.07 * (strata - 0.5) - 0.34 * pit + 0.09 * fleck;
-      base = base * (1 - 0.56 * crack);
-      const r = Math.max(0.28, Math.min(1.0, base * 1.03));
-      const g = Math.max(0.25, Math.min(1.0, base * 0.99));
-      const b = Math.max(0.21, Math.min(1.0, base * 0.93));
-
-      const idx = (y * S + x) * 4;
-      data[idx] = Math.round(r * 255);
-      data[idx + 1] = Math.round(g * 255);
-      data[idx + 2] = Math.round(b * 255);
-      data[idx + 3] = 255;
-    }
-  }
-
-  const tex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
  * The broken stone around King 3's leaning base: one merged mesh of weathered sandstone blocks and a gravel apron.
  * The hall has no scene lights (its firelight is baked sheets), so every vertex carries a fixed colour worked out
  * here: shade toward the pillar-3 torch's fire point and upward, a dark dusty contact at the bottom, sand dust on
- * what looks up, and pits, multiplied by a procedural weathered limestone texture projected in world space.
+ * what looks up, and pits, multiplied by the offline-baked weathered limestone map (shared/rubble_stone_albedo.png).
  * Unlit vertex colours + stone map, no emissive, no light of its own; it does not flicker.
  */
-export function buildKing3Rubble(): THREE.Mesh {
+export function buildKing3Rubble(stoneMap: THREE.Texture | null = null): THREE.Mesh {
   const R = KING3_RUBBLE;
   const blocks = king3RubbleBlocks();
   const chips = king3GravelChips();
@@ -1378,11 +1307,10 @@ export function buildKing3Rubble(): THREE.Mesh {
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geometry.computeBoundingSphere();
-  const stoneMap = createRubbleStoneTexture(R.seed);
   const material = new THREE.MeshBasicMaterial({
     name: 'king3_rubble_mat',
     vertexColors: true,
-    map: stoneMap,
+    ...(stoneMap ? { map: stoneMap } : {}),
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_king3_rubble';
@@ -1410,121 +1338,17 @@ const KING1_FOOT_SEAT: GallerySeatResult = {
   wider: false,
 };
 
-/** Deterministic 2D smooth value noise for plinth-top sand drift & edge-wear weathering. */
-function plinthHash2(ix: number, iy: number): number {
-  const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
-  return n - Math.floor(n);
-}
-
-function plinthNoise2(x: number, y: number): number {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uy = fy * fy * (3 - 2 * fy);
-  const a = plinthHash2(ix, iy);
-  const b = plinthHash2(ix + 1, iy);
-  const c = plinthHash2(ix, iy + 1);
-  const d = plinthHash2(ix + 1, iy + 1);
-  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-}
-
-/**
- * Procedural 512x256 2-tile atlas (1 draw call):
- * - Left tile  (u in [0, 0.5]): tight, deep foot-sole & pedestal-lip contact AO (smooth falloff to 0 at border).
- * - Right tile (u in [0.5, 1]): plinth-top weathered stone bevel-wear, fine sand-grain pitting & drifted warm tomb sand.
- */
-function createFootContactAoTexture(): THREE.DataTexture {
-  const H = 256;
-  const W = 512;
-  const data = new Uint8Array(W * H * 4);
-
-  for (let y = 0; y < H; y++) {
-    const v = ((y + 0.5) / H) * 2 - 1;
-    for (let x = 0; x < H; x++) {
-      const u = ((x + 0.5) / H) * 2 - 1;
-
-      // Left tile: deeper, tighter foot-sole & pedestal-lip contact occlusion + soft outer penumbra
-      const r = Math.pow(Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6), 1 / 2.6);
-      let a = 0;
-      if (r < 1) {
-        const contactCore = Math.exp(-5.4 * r * r) * 0.96;
-        const innerRing = Math.exp(-2.6 * r * r) * 0.28;
-        const penumbra = Math.exp(-1.55 * r * r) * 0.16;
-        const t = Math.min(1, Math.max(0, (1 - r) / 0.24));
-        const edge = t * t * (3 - 2 * t);
-        a = Math.min(0.96, (contactCore + innerRing + penumbra) * edge);
-      }
-      const lIdx = (y * W + x) * 4;
-      data[lIdx] = 6;
-      data[lIdx + 1] = 4;
-      data[lIdx + 2] = 2;
-      data[lIdx + 3] = Math.round(a * 255);
-
-      // Right tile: plinth-top weathered edge-wear darkening, fine drifted tomb sand & stone micro-grit
-      const edgeDist = Math.min(1 - Math.abs(u), 1 - Math.abs(v)); // 0 at outer border, 1 at center
-      const outerFade = Math.min(1, Math.max(0, edgeDist / 0.065));
-      const smoothOuter = outerFade * outerFade * (3 - 2 * outerFade);
-
-      const n1 = plinthNoise2(u * 3.4 + 5.1, v * 3.4 + 2.7);
-      const n2 = plinthNoise2(u * 9.2 + 11.3, v * 9.2 + 7.9);
-      const n3 = plinthNoise2(u * 26.0 + 19.7, v * 26.0 + 31.3); // fine drifted sand grain & micro-pitting
-      const fbm = n1 * 0.56 + n2 * 0.30 + n3 * 0.14;
-
-      // Weathered warm-dark stone bevel wear hugging the outer perimeter (edgeDist in 0.03..0.26)
-      const rimBand = Math.exp(-Math.pow((edgeDist - 0.11) / 0.10, 2)) * (0.48 + 0.52 * fbm);
-      const wearA = rimBand * 0.44 * smoothOuter;
-
-      // Drifted warm ochre tomb-sand wisps & fine grains collecting in corners and along stone bevels
-      const cornerFactor = Math.pow(Math.min(1, Math.hypot(u, v) / 1.12), 1.45);
-      const sandPatch = Math.max(0, fbm - 0.34) / 0.66;
-      const grainSpark = Math.max(0, n3 - 0.65) / 0.35;
-      const sandA = Math.min(
-        0.46,
-        ((0.12 + cornerFactor * 0.38) * sandPatch + grainSpark * (0.05 + cornerFactor * 0.08)) * smoothOuter,
-      );
-
-      // Composite weathered dark limestone bevel + warm drifted desert sand ochre cleanly
-      // Keep sand ochre muted (unlit MeshBasicMaterial) so dim far-bay plinths never glow pale
-      const totalA = Math.min(0.60, wearA + sandA * (1 - wearA));
-      let sr = 36;
-      let sg = 24;
-      let sb = 15;
-      if (totalA > 1e-4) {
-        const wSand = (sandA * (1 - wearA)) / totalA;
-        const wWear = wearA / totalA;
-        const gLift = grainSpark * 12;
-        sr = Math.min(255, Math.round(wWear * 28 + wSand * (126 + gLift)));
-        sg = Math.min(255, Math.round(wWear * 19 + wSand * (94 + gLift * 0.78)));
-        sb = Math.min(255, Math.round(wWear * 12 + wSand * (58 + gLift * 0.52)));
-      }
-
-      const rIdx = (y * W + (x + H)) * 4;
-      data[rIdx] = sr;
-      data[rIdx + 1] = sg;
-      data[rIdx + 2] = sb;
-      data[rIdx + 3] = Math.round(totalA * 255);
-    }
-  }
-  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  return tex;
-}
-
 /**
  * Single merged mesh (1 draw call) placing:
  * 1) subtle drifted tomb sand & weathered edge-wear overlays on every upright king's plinth top,
  * 2) tight, deep foot-contact AO quads directly beneath every upright king's gilded feet, and
  * 3) floor-level crevice AO pads beneath King 3's fallen limestone rubble chunks.
+ * Uses the offline-baked 512x256 2-tile atlas (shared/foot_contact_ao.png).
  */
-function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mesh | null {
+function buildKingsFootContactAO(
+  kings: readonly LoadedGalleryKing[],
+  aoMap: THREE.Texture | null = null,
+): THREE.Mesh | null {
   const seats: GallerySeatResult[] = [KING1_FOOT_SEAT];
   for (const k of kings) {
     const seat = k.root.userData.seat as GallerySeatResult | null | undefined;
@@ -1653,10 +1477,9 @@ function buildKingsFootContactAO(kings: readonly LoadedGalleryKing[]): THREE.Mes
   geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geometry.computeBoundingSphere();
 
-  const aoMap = createFootContactAoTexture();
   const material = new THREE.MeshBasicMaterial({
     name: 'kings_foot_contact_ao_mat',
-    map: aoMap,
+    ...(aoMap ? { map: aoMap } : {}),
     transparent: true,
     depthWrite: false,
   });
@@ -1721,10 +1544,37 @@ export async function loadGalleryKings(
     group.add(k.root);
   }
 
-  const king3Rubble = byId.has('king3') ? buildKing3Rubble() : null;
+  const [rubbleStoneMap, footAoMap] = await Promise.all([
+    byId.has('king3')
+      ? loadTexture(texLoader, `${baseUrl}/shared/rubble_stone_albedo.png`, THREE.SRGBColorSpace)
+          .then((tex) => {
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.magFilter = THREE.LinearFilter;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.generateMipmaps = true;
+            tex.needsUpdate = true;
+            return tex;
+          })
+          .catch(() => null)
+      : Promise.resolve(null),
+    loadTexture(texLoader, `${baseUrl}/shared/foot_contact_ao.png`, THREE.SRGBColorSpace)
+      .then((tex) => {
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.magFilter = THREE.LinearFilter;
+        tex.minFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        return tex;
+      })
+      .catch(() => null),
+  ]);
+
+  const king3Rubble = byId.has('king3') ? buildKing3Rubble(rubbleStoneMap) : null;
   if (king3Rubble) group.add(king3Rubble);
 
-  const footContactAo = buildKingsFootContactAO(kings);
+  const footContactAo = buildKingsFootContactAO(kings, footAoMap);
   if (footContactAo) group.add(footContactAo);
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
