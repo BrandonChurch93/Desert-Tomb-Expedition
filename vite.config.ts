@@ -175,6 +175,7 @@ export default defineConfig({
   server: { host: '127.0.0.1' },
   test: {
     include: ['src/**/*.test.ts', 'parts/**/*.test.ts', 'tools/**/*.test.mjs', 'tests/**/*.test.mjs', 'tests/**/*.test.ts'],
+    setupFiles: ['tools/lib/vitest-eventloop-probe.mjs'],
     environment: 'node',
     testTimeout: 120000,
   },
