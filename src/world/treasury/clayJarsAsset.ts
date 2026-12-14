@@ -153,14 +153,16 @@ export async function attachTreasuryClayJars(
   });
 
   const replaceSet = new Set<string>(TREASURY_CLAY_JARS_REPLACES);
-  const hidden: THREE.Object3D[] = [];
+  const removed: Array<{ obj: THREE.Object3D; parent: THREE.Object3D }> = [];
   group.traverse((o) => {
-    if (replaceSet.has(o.name) && o.visible) {
-      o.visible = false;
-      o.userData = { ...o.userData, replacedByBlenderAsset: TREASURY_CLAY_JARS_ID };
-      hidden.push(o);
+    if (replaceSet.has(o.name) && o.parent) {
+      removed.push({ obj: o, parent: o.parent });
     }
   });
+  for (const entry of removed) {
+    entry.parent.remove(entry.obj);
+  }
+  const hidden: THREE.Object3D[] = removed.map((e) => e.obj);
 
   group.add(root);
 
@@ -169,11 +171,8 @@ export async function attachTreasuryClayJars(
     if (disposed) return;
     disposed = true;
     if (root.parent === group) group.remove(root);
-    for (const o of hidden) {
-      if (o.userData.replacedByBlenderAsset === TREASURY_CLAY_JARS_ID) {
-        delete o.userData.replacedByBlenderAsset;
-        o.visible = true;
-      }
+    for (const entry of removed) {
+      if (!entry.obj.parent) entry.parent.add(entry.obj);
     }
     for (const g of geometries) g.dispose();
     material.dispose();

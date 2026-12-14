@@ -73,21 +73,18 @@ describe('treasury clay jars drop-in', () => {
     expect(jars!.material.aoMap).toBe(jars!.material.roughnessMap);
     expect(jars!.material.map!.flipY).toBe(false);
 
-    expect(jars!.hidden.map((o) => o.name).sort()).toEqual([...TREASURY_CLAY_JARS_REPLACES].sort());
+    // Rule 56 / Order 483: code stand-ins are not built in the runtime blender-asset path
     for (const name of TREASURY_CLAY_JARS_REPLACES) {
-      expect(u.group.getObjectByName(name)!.visible).toBe(false);
+      expect(u.group.getObjectByName(name)).toBeUndefined();
     }
     expect(u.group.getObjectByName('treasury_amphora_dust_drifts')!.visible).toBe(true);
 
     u.dispose();
     u.dispose();
-    for (const name of TREASURY_CLAY_JARS_REPLACES) {
-      expect(u.group.getObjectByName(name)!.visible).toBe(true);
-    }
     for (const m of f.maps) expect(m.dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back safely when a jar map fails to load', async () => {
+  it('fails cleanly when a jar map fails to load without leaving hidden code duplicates', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const f = makeIo(TREASURY_CLAY_JARS_URLS.orm);
     const u = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: f.io });
@@ -95,7 +92,7 @@ describe('treasury clay jars drop-in', () => {
 
     expect(u.getClayJarsAsset()).toBeNull();
     for (const name of TREASURY_CLAY_JARS_REPLACES) {
-      expect(u.group.getObjectByName(name)!.visible).toBe(true);
+      expect(u.group.getObjectByName(name)).toBeUndefined();
     }
     u.dispose();
     warn.mockRestore();

@@ -40,6 +40,15 @@ export interface DustMoteSeed {
   readonly size: number;
 }
 
+export interface TreasuryOmitStandIns {
+  readonly clayJars?: boolean;
+  readonly spokedWheel?: boolean;
+  readonly banglesBeads?: boolean;
+  readonly smallScorpions?: boolean;
+  readonly coins?: boolean;
+  readonly scarabs?: boolean;
+}
+
 export interface TreasuryGeometryBuild {
   readonly meshes: THREE.Mesh[];
   readonly heroChestLidPivot: THREE.Group;
@@ -49,8 +58,8 @@ export interface TreasuryGeometryBuild {
   readonly flameOuterMesh: THREE.Mesh;
   readonly dustMotesMesh: THREE.InstancedMesh;
   readonly dustMoteSeeds: readonly DustMoteSeed[];
-  readonly smallScorpionsMesh: THREE.InstancedMesh;
-  readonly scarabsMesh: THREE.InstancedMesh;
+  readonly smallScorpionsMesh: THREE.InstancedMesh | null;
+  readonly scarabsMesh: THREE.InstancedMesh | null;
   readonly disposables: Array<{ dispose(): void }>;
 }
 
@@ -299,6 +308,7 @@ export function buildTreasuryGeometry(
   materials: TreasuryMaterials,
   rng: SeededRandom,
   tier: TreasuryTier,
+  omitStandIns: TreasuryOmitStandIns = {},
 ): TreasuryGeometryBuild {
   const cfg = TREASURY_TIER_CONFIG[tier];
   const seg = cfg.radialSegments;
@@ -1529,33 +1539,44 @@ export function buildTreasuryGeometry(
   meshes.push(statueMesh);
 
   // 10. Three hand-turned clay offering jars with tied linen cloth mouths and sculpted dusty-sand foot collars
-  const jarBundle = buildClayOfferingJars({
-    specs: TREASURY_AMPHORAE,
-    floorLevel,
-    tier,
-    seed: Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff),
-    treatment: ACTIVE_CLAY_JAR_TREATMENT,
-  });
-  const amphoraGeom = jarBundle.jarsGeometry;
-  const amphoraClothGeom = jarBundle.clothsGeometry;
-  const amphoraDriftGeom = jarBundle.contactShadowGeometry;
-  disposables.push(amphoraGeom, amphoraClothGeom, amphoraDriftGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
-    tagMesh(
-      new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
-      'treasury_amphora_cloths',
-      'prop',
-    ),
-  );
-  if (tier !== 'rough') {
-    meshes.push(
-      tagMesh(
-        new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
-        'treasury_amphora_dust_drifts',
-        'prop',
-      ),
-    );
+  const jarSeed = Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff);
+  if (!omitStandIns.clayJars || tier !== 'rough') {
+    const jarBundle = buildClayOfferingJars({
+      specs: TREASURY_AMPHORAE,
+      floorLevel,
+      tier,
+      seed: jarSeed,
+      treatment: ACTIVE_CLAY_JAR_TREATMENT,
+    });
+    const amphoraGeom = jarBundle.jarsGeometry;
+    const amphoraClothGeom = jarBundle.clothsGeometry;
+    const amphoraDriftGeom = jarBundle.contactShadowGeometry;
+    if (omitStandIns.clayJars) {
+      amphoraGeom.dispose();
+      amphoraClothGeom.dispose();
+    } else {
+      disposables.push(amphoraGeom, amphoraClothGeom);
+      meshes.push(
+        tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
+        tagMesh(
+          new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
+          'treasury_amphora_cloths',
+          'prop',
+        ),
+      );
+    }
+    if (tier !== 'rough') {
+      disposables.push(amphoraDriftGeom);
+      meshes.push(
+        tagMesh(
+          new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
+          'treasury_amphora_dust_drifts',
+          'prop',
+        ),
+      );
+    } else {
+      amphoraDriftGeom.dispose();
+    }
   }
 
   // 11. Delicate gossamer cobweb veils across upper wall corners, chariot wheel, vessels, and amphorae (never floating across hero chest)

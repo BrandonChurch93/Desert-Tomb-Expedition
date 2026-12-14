@@ -82,10 +82,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const seed = options.seed ?? TREASURY_DEFAULT_SEED;
   const tier: TreasuryTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
+  const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  const omitStandIns = blenderIo !== null && options.figureTier !== false ? { clayJars: true } : {};
 
   const atlas = createTreasuryTextureAtlas(seed, tier);
   const materials = createTreasuryMaterials(atlas, tier);
-  const built = buildTreasuryGeometry(materials, rng, tier);
+  const built = buildTreasuryGeometry(materials, rng, tier, omitStandIns);
 
   const group = new THREE.Group();
   group.name = `area_${TREASURY_AREA_ID}_${TREASURY_UNIT}`;
@@ -204,9 +206,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           s.scale,
         ),
       );
-      built.smallScorpionsMesh.setMatrixAt(i, tmpMatrix);
+      built.smallScorpionsMesh?.setMatrixAt(i, tmpMatrix);
     }
-    built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
+    if (built.smallScorpionsMesh) built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
 
     for (let i = 0; i < scarabSpecs.length; i++) {
       const s = scarabSpecs[i];
@@ -225,9 +227,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           s.scale,
         ),
       );
-      built.scarabsMesh.setMatrixAt(i, tmpMatrix);
+      built.scarabsMesh?.setMatrixAt(i, tmpMatrix);
     }
-    built.scarabsMesh.instanceMatrix.needsUpdate = true;
+    if (built.scarabsMesh) built.scarabsMesh.instanceMatrix.needsUpdate = true;
   };
 
   // Initialize deterministic t = 0 state
@@ -281,7 +283,6 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
 
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
-  const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial, isHeroProp = false): void => {
     mat.onBeforeCompile = (shader) => {
       if (isHeroProp) {
