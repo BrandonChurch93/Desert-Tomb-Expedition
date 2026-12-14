@@ -9,8 +9,11 @@ import { writeFileSync } from 'node:fs';
 import { launch } from '../../../tools/lib/browser.mjs';
 let n = '0'; try { n = execSync('pgrep -fc "[c]hrom"', { encoding: 'utf8' }).trim(); } catch (e) { n = String(e.stdout ?? '0').trim() || '0'; }
 if (n !== '0') { console.log('REFUSED: a Chromium is running'); process.exit(2); }
-const X0 = -128, Y0 = -64, W = 384, H = 192;
-const seeds = [-26, -25, -24, -9, -8, -7];
+// (with X0 Y0 W H after OUT.json another stretch of whole-number points is read and no others: make_floor_mist.py's table is
+// read with -32 -240 704 736)
+const own = process.argv.slice(3, 7).map(Number);
+const [X0, Y0, W, H] = own.length === 4 ? own : [-128, -64, 384, 192];
+const seeds = own.length === 4 ? [] : [-26, -25, -24, -9, -8, -7];
 const pts = []; for (const s of seeds) for (let j = 1; j < 8; j++) pts.push([(j / 8) * 13, s]);
 const b = await launch({ width: 640, height: 360 });
 const out = await b.page.evaluate(([X0, Y0, W, H, pts]) => {
