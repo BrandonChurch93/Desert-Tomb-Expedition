@@ -99,7 +99,7 @@ export const ESCAPE_NIGHT_SPEC = {
   facadeSpotTarget: [0.0, 4.8, 1.0] as readonly [number, number, number],
   campLampColorHex: 0xffad4e,
   campLampIntensity: 11.5,
-  campLampDistance: 46.0,
+  campLampDistance: 34.0,
   campLampDecay: 0.80,
 } as const;
 

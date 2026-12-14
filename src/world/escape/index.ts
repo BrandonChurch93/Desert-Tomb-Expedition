@@ -244,12 +244,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const applyState = (t: number): void => {
     group.visible = active;
-    // Past the canyon mouth (escape.s13a/s13b, z >= 15 m and progress >= 0.98; or progress >= 0.98
-    // when no eye position is supplied, e.g. unit tests). Gating on z >= 15 m prevents the
-    // doorway boulder heap, sand cones/curtains, and facade spot light from snapping off in one
-    // tick while the player is still at z ~ 8 m looking back at the collapsing doorway, while
-    // keeping escape.s13a (z = 16.98 m) and escape.s13b (z = 23.64 m) bit-for-bit identical.
-    const pastCanyonMouth = progress >= 0.98 && (eyePos === null || eyePos[2] >= 15.0);
+    // Past the canyon mouth (escape.s13b, z >= 20 m and progress >= 0.98; or progress >= 0.98
+    // when no eye position is supplied, e.g. unit tests). Gating on z >= 20 m keeps the
+    // doorway sand mound/rubble heap and cool moonlight facade spot visible in escape.s13a
+    // (z = 16.98 m looking back at the sealed doorway) while culling them in escape.s13b (z = 23.64 m).
+    const pastCanyonMouth = progress >= 0.98 && (eyePos === null || eyePos[2] >= 20.0);
     const deepInteriorEscape = progress < 0.60;
     rescueSpotLight.visible = active && progress > 0.01;
     // Past the canyon mouth (escape.s13b, progress >= 0.98) or deep inside the
@@ -389,6 +388,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const outsideDoorway = eyePos !== null && eyePos[2] > 0.5;
     geom.sandFloodInteriorMesh.visible = showDeepInterior;
     geom.sandFloodRampMesh.visible = showDeepInterior;
+    geom.sandConesMesh.visible = showDeepInterior && !pastCanyonMouth;
+    geom.sandCurtainsMesh.visible = showDeepInterior && !pastCanyonMouth;
     geom.dustSheetsMesh.visible = showDeepInterior;
     geom.ceilingChunksMesh.visible = showDeepInterior;
     geom.rubbleBlocksMesh.visible = showDeepInterior;
