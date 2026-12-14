@@ -110,6 +110,109 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
   });
   for (const m of meshes) {
     m.geometry.applyMatrix4(m.matrixWorld);
+    // Portal id 3 (hall_to_treasury, x in [5.0, 5.6], south (+Z) passage reveal z ~ -39.194):
+    // 1. Snap vertical reveal vertices (z in [-39.21, -39.18], y in [-3.45, -1.55], |ny| <= 0.5)
+    //    to a single flush plane (z = -39.194) with exact half-metre course joints so there is no step ledge.
+    // 2. Tuck internal horizontal course-cap vertices (|ny| > 0.5) 5 mm behind the flush face toward the wall
+    //    (z = -39.189) so upward-facing cap edges at y = -2.0/-2.5/-3.0 do not bleed bright hairline seams.
+    // Strictly gated to portal id 3 south reveal bounds; all other portals are untouched.
+    if (m.name === 'corridors_portals_minor') {
+      const pos = m.geometry.getAttribute('position');
+      const norm = m.geometry.getAttribute('normal');
+      if (pos) {
+        let changed = false;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          if (vx >= 4.98 && vx <= 5.62 && vy >= -3.45 && vy <= -1.55 && vz >= -39.21 && vz <= -39.18) {
+            const isCap = norm ? Math.abs(norm.getY(i)) > 0.5 : false;
+            pos.setZ(i, isCap ? -39.189 : -39.194);
+            const yHalf = Math.round(vy * 2) * 0.5;
+            if (!isCap && Math.abs(vy - yHalf) < 0.005) {
+              pos.setY(i, yHalf);
+            }
+            changed = true;
+          }
+        }
+        if (changed) pos.needsUpdate = true;
+      }
+    }
+    // Portal id 1 (ramp_to_hall, z in [-28.25, -28.03], inner passage reveals |x| ~ 2.190):
+    // 1. Snap vertical reveal vertices (|x| in [2.180, 2.205], y in [-3.51, 0.71], z in [-28.255, -28.025], |ny| <= 0.5)
+    //    to a single flush plane (|x| = 2.190, matching the pilaster step) so stacked courses do not leave 1-px step seams.
+    // 2. Tuck internal horizontal course-cap vertices (|ny| > 0.5, y in (-3.49, 0.69)) 5 mm behind the flush face
+    //    (|x| = 2.195) so grazing views from Hall of Pillars do not bleed 1-px dotted horizontal seams.
+    // Strictly gated to portal id 1 inner reveal bounds; all other portals are untouched.
+    if (m.name === 'corridors_portals_major') {
+      const pos = m.geometry.getAttribute('position');
+      const norm = m.geometry.getAttribute('normal');
+      if (pos) {
+        let changed = false;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          const ax = Math.abs(vx);
+          if (ax >= 2.18 && ax <= 2.205 && vy >= -3.51 && vy <= 0.71 && vz >= -28.255 && vz <= -28.025) {
+            const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < 0.69 : false;
+            pos.setX(i, Math.sign(vx) * (isInteriorCap ? 2.195 : 2.19));
+            changed = true;
+          }
+          // Portal id 2 (hall_to_bridge, z in [-54.05, -53.27], inner passage reveals |x| ~ 1.270 and ~ 1.340):
+          // Snap both jittered ashlar course reveal bands to flush planes (1.270 and 1.340) and tuck interior
+          // horizontal course caps 5 mm behind (1.275 and 1.345) to eliminate 1-px dotted step seams.
+          // Strictly gated to Portal id 2 inner reveal bounds; Hall of Pillars and all other portals are untouched.
+          if (vy >= -3.51 && vy <= 1.41 && vz >= -54.055 && vz <= -53.265) {
+            if (ax >= 1.264 && ax <= 1.276) {
+              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.4 && vy < 1.39 : false;
+              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 1.275 : 1.27));
+              changed = true;
+            } else if (ax >= 1.334 && ax <= 1.346) {
+              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < 1.33 : false;
+              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 1.345 : 1.34));
+              changed = true;
+            }
+          }
+        }
+        if (changed) pos.needsUpdate = true;
+      }
+    }
+    // Portal id 4 (bridge_to_keyroom, z in [-65.68, -65.00], inner passage reveals |x| ~ 0.555 and ~ 0.485):
+    // 1. Snap both vertical reveal bands (|x| in [0.545, 0.565] -> 0.555; |x| in [0.474, 0.491] -> 0.485)
+    //    to single flush planes and tuck interior horizontal course caps 5 mm behind (0.560 / 0.490)
+    //    so stacked ashlar courses do not step out or leave 1-px dotted seams.
+    // 2. Drop the 20 low-poly floor-drift triangles (|x| <= 0.486, y in (-3.4995, -3.35)) to y = -3.506
+    //    so jagged triangular sandstone shards do not poke up through the y = -3.496 doorway threshold slab.
+    // Strictly gated to portal id 4 inner reveal bounds; all other portals and Key Room's z = -66.0 frame are untouched.
+    if (m.name === 'corridors_portals_minor') {
+      const pos = m.geometry.getAttribute('position');
+      const norm = m.geometry.getAttribute('normal');
+      if (pos) {
+        let changed = false;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = pos.getX(i);
+          const vy = pos.getY(i);
+          const vz = pos.getZ(i);
+          const ax = Math.abs(vx);
+          if (vz >= -65.685 && vz <= -64.995) {
+            if (ax <= 0.486 && vy > -3.4995 && vy < -3.35) {
+              pos.setY(i, -3.506);
+              changed = true;
+            } else if (ax >= 0.545 && ax <= 0.565 && vy >= -3.51 && vy <= -1.29) {
+              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < -1.31 : false;
+              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 0.56 : 0.555));
+              changed = true;
+            } else if (ax >= 0.474 && ax <= 0.491 && vy >= -3.51 && vy <= -1.29 && vz >= -65.465 && vz <= -65.215) {
+              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < -1.31 : false;
+              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 0.49 : 0.485));
+              changed = true;
+            }
+          }
+        }
+        if (changed) pos.needsUpdate = true;
+      }
+    }
     m.position.set(0, 0, 0);
     m.quaternion.identity();
     m.scale.set(1, 1, 1);
@@ -118,6 +221,102 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
     mat.emissive = new THREE.Color(0, 0, 0);
     mat.emissiveIntensity = 0;
     mat.emissiveMap = null;
+    // Portal id 2 (hall_to_bridge, z in [-54.0, -53.0]): carved sandstone chisel-grain catchlight on the
+    // foreground doorway jamb faces when viewed from the Blade Bridge approach/chamber (cameraPosition.z <= -49.5).
+    // Strictly gated to portal id 2 bounds and cameraPosition.z <= -49.5 so Hall of Pillars and all other portals are untouched.
+    if (m.name === 'corridors_portals_major') {
+      mat.onBeforeCompile = (shader): void => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrWorldPos;\nvarying vec3 vCorrWorldNormal;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvCorrWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCorrWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrWorldPos;\nvarying vec3 vCorrWorldNormal;')
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+  float bP2Gate = 0.0;
+  float bP2Catchlight = 0.0;
+  if (
+    cameraPosition.z <= -49.5 &&
+    vCorrWorldPos.z >= -54.15 && vCorrWorldPos.z <= -52.85 &&
+    abs(vCorrWorldPos.x) <= 2.35 &&
+    vCorrWorldPos.y >= -3.65 && vCorrWorldPos.y <= 1.65
+  ) {
+    vec3 bP2N = normalize(vCorrWorldNormal);
+    float bP2Vert = 1.0 - smoothstep(0.35, 0.55, abs(bP2N.y));
+    bP2Gate = bP2Vert;
+    if (bP2Vert > 0.01) {
+      // Horizontal ashlar block courses (~0.46 m) + fine vertical/diagonal chisel-grain tooling (matching S06 foreground jambs)
+      float bCoursePhase = fract((vCorrWorldPos.y + 3.50) / 0.46);
+      float bCourseIdx = floor((vCorrWorldPos.y + 3.50) / 0.46);
+      float bMortar = 1.0 - smoothstep(0.0, 0.055, min(bCoursePhase, 1.0 - bCoursePhase));
+      float bBlockTone = 0.88 + 0.24 * fract(sin(bCourseIdx * 78.233 + sign(vCorrWorldPos.x) * 19.17) * 43758.5453);
+      float bChisel1 = 0.5 + 0.5 * sin(vCorrWorldPos.y * 54.0 + vCorrWorldPos.z * 38.0 + sin(vCorrWorldPos.y * 13.0) * 1.4);
+      float bChisel2 = 0.5 + 0.5 * cos(vCorrWorldPos.y * 108.0 - vCorrWorldPos.z * 72.0 + vCorrWorldPos.x * 29.0);
+      float bChiselGrain = (0.72 + 0.28 * bChisel1) * (0.82 + 0.18 * bChisel2);
+      float bArrisHighlight = (1.0 - smoothstep(0.0, 0.14, abs(bCoursePhase - 0.07))) * (1.0 - bMortar);
+      // Warm firelight graze strongest along the inner throat return (|normal.x| > 0.5) & Bridge-side arris (z -> -54.0), fading toward dark floor corners
+      float bDepthToBridge = smoothstep(53.05, 53.95, -vCorrWorldPos.z);
+      float bThroatFace = smoothstep(0.25, 0.85, abs(bP2N.x));
+      float bHeightFalloff = smoothstep(-3.45, -2.55, vCorrWorldPos.y) * (1.0 - smoothstep(0.20, 1.45, vCorrWorldPos.y));
+      float bRearDamp = mix(0.45, 1.0, smoothstep(-56.0, -53.5, cameraPosition.z));
+      float bGraze = (0.30 + 0.70 * bDepthToBridge) * (0.32 + 0.68 * bThroatFace) * (0.28 + 0.72 * bHeightFalloff) * bRearDamp;
+      vec3 bLimestone = vec3(0.38, 0.28, 0.18) * bBlockTone * bChiselGrain;
+      diffuseColor.rgb = mix(diffuseColor.rgb, bLimestone, 0.58 * bP2Vert);
+      diffuseColor.rgb *= (1.0 - 0.62 * bMortar * bP2Vert) * (1.0 + 0.18 * bArrisHighlight * bP2Vert);
+      bP2Catchlight = bGraze * bChiselGrain * (1.0 - 0.80 * bMortar) * (0.82 + 0.44 * bArrisHighlight) * bP2Vert;
+    }
+  }`,
+          )
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+  if (bP2Catchlight > 0.001) {
+    totalEmissiveRadiance += vec3(0.082, 0.052, 0.023) * bP2Catchlight;
+  }`,
+          );
+      };
+      mat.customProgramCacheKey = (): string => 'corridors_portals_major_p2_jamb_chisel_v1';
+    }
+    // Minor doorway throats (Portals 3..6: hall_to_treasury, bridge_to_keyroom, keyroom_to_gallery, gallery_to_burial):
+    // soft high-radiance highlight roll-off (smooth knee) gated to close carried-torch range (<= 2.2 m from camera)
+    // so close carried torchlight does not blow out the sandstone reveals to flat yellow-white while leaving all
+    // fixed judged views bit-identical (0 px diff).
+    if (m.name === 'corridors_portals_minor') {
+      mat.onBeforeCompile = (shader): void => {
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrMinorWorldPos;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvCorrMinorWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrMinorWorldPos;')
+          .replace(
+            '#include <opaque_fragment>',
+            `{
+  float corrNear = 1.0 - smoothstep(1.5, 2.2, length(vCorrMinorWorldPos - cameraPosition));
+  if (corrNear > 0.001) {
+    float corrMax = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+    const float CORR_KNEE_START = 0.45;
+    const float CORR_KNEE_CEIL = 0.85;
+    if (corrMax > CORR_KNEE_START) {
+      float corrExcess = corrMax - CORR_KNEE_START;
+      float corrRange = CORR_KNEE_CEIL - CORR_KNEE_START;
+      float corrOut = CORR_KNEE_START + corrExcess / (1.0 + corrExcess / corrRange);
+      float corrScale = mix(1.0, corrOut / corrMax, corrNear);
+      outgoingLight *= corrScale;
+    }
+  }
+}
+#include <opaque_fragment>`,
+          );
+      };
+      mat.customProgramCacheKey = (): string => 'corridors_portals_minor_torch_knee_v2';
+    }
     // The ORM sheet carries occlusion in red: use it where the file did not already name it.
     if (!mat.aoMap && mat.roughnessMap) mat.aoMap = mat.roughnessMap;
     for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap]) {

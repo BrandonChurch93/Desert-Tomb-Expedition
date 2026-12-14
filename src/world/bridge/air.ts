@@ -12,16 +12,20 @@ import { BRIDGE_AREA_ID, BRIDGE_UNIT } from './spec';
 const BRIDGE_AIR_VERT = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
+  varying float vViewProxFade;
 
   void main() {
     vUv = uv;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     vec4 mvPos = viewMatrix * wp;
-    vNormalView = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPos.xyz);
+    vec3 nView = normalize(normalMatrix * normal);
+    vec3 vDir = normalize(-mvPos.xyz);
+    float ndv = abs(dot(nView, vDir));
+    float viewFade = smoothstep(0.18, 0.72, ndv);
+    float camDist = length(cameraPosition - wp.xyz);
+    float proxFade = smoothstep(1.8, 4.8, camDist);
+    vViewProxFade = viewFade * proxFade;
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -33,37 +37,64 @@ const BRIDGE_AIR_FRAG = /* glsl */ `
   uniform float uOpacity;
   varying vec2 vUv;
   varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
+  varying float vViewProxFade;
 
   void main() {
-    if (uIntensity <= 0.001) discard;
+    if (uIntensity <= 0.001 || vViewProxFade < 0.002) discard;
 
-    // Fade strictly to 0 at grazing angles and close camera proximity (no visible card edges)
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float viewFade = smoothstep(0.18, 0.72, ndv);
-    float camDist = length(cameraPosition - vWorldPos);
-    float proxFade = smoothstep(1.8, 4.8, camDist);
-
-    // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly to edges
-    vec2 centered = vec2((vUv.x - 0.5) * 2.0, (vUv.y - 0.48) * 2.0);
-    float radial = exp(-dot(centered * vec2(1.18, 1.05), centered * vec2(1.18, 1.05)) * 1.45);
-    float borderX = smoothstep(0.0, 0.24, vUv.x) * smoothstep(1.0, 0.76, vUv.x);
-    float borderY = smoothstep(0.0, 0.20, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+    // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly into upper entablature
+    float borderX = smoothstep(0.0, 0.22, vUv.x) * (1.0 - smoothstep(0.78, 1.0, vUv.x));
+    float borderY = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.66, 1.0, vUv.y));
+    float maskBase = borderX * borderY * vViewProxFade;
+    if (maskBase < 0.002) discard;
 
     // Subtle rising firelit dust turbulence (irrational ratios, never loops)
     float t = uTimeS * 0.22;
     vec3 w = vWorldPos * 0.72;
-    float wisp = 0.76
+    float wisp = 0.74
       + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
       + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
 
-    // Pale warm-ivory dusty light shaft above the far doorway & sun disc (matching S06, driven by fire intensity)
-    vec3 lowCol = vec3(0.96, 0.84, 0.66);
-    vec3 highCol = vec3(1.0, 0.96, 0.88);
-    vec3 col = mix(lowCol, highCol, smoothstep(0.20, 0.88, vUv.y));
+    float finalShape;
+    vec3 col;
+    if (vWorldPos.z < -64.9) {
+      // Recessed passage depth inside the far doorway: subtle warm firelit jamb-return spill along the inner edges
+      // plus a dim floor-anchored misty chamber gradient that falls off into deep shadow under the lintel
+      float ax = abs(vUv.x - 0.5) * 2.0; // 0 at centreline, 1 at quad edge
+      float jambReturn = smoothstep(0.32, 0.76, ax) * (1.0 - smoothstep(0.76, 0.96, ax)) * (0.45 + 0.55 * (1.0 - smoothstep(0.25, 0.88, vUv.y)));
+      float floorBounce = exp(-pow((vUv.x - 0.5) * 1.45, 2.0)) * (1.0 - smoothstep(0.08, 0.76, vUv.y));
+      float farChamberMist = exp(-pow((vUv.x - 0.5) * 1.65, 2.0)) * smoothstep(0.10, 0.45, vUv.y) * (1.0 - smoothstep(0.50, 0.94, vUv.y));
+      finalShape = jambReturn * 1.45 + floorBounce * 1.65 + farChamberMist * 1.25;
+      vec3 warmJamb = vec3(0.86, 0.42, 0.13);
+      vec3 coolMist = vec3(0.46, 0.38, 0.28);
+      col = mix(warmJamb, coolMist, clamp(farChamberMist * 1.15 * (1.0 - jambReturn * 0.55), 0.0, 0.68));
+    } else {
+      // Overhead luminous desert-ivory cathedral sunbeam cone with soft diverging crepuscular rays onto the sun-disc portal (S06)
+      float fanX = (vUv.x - 0.5) / (0.50 + 0.78 * (1.0 - vUv.y));
+      float fx = fanX * 1.38;
+      float coneX = exp(-fx * fx);
+      float shaftCoord = fanX * 2.95 + (vUv.y - 0.5) * 0.14;
+      vec4 rv = (shaftCoord + vec4(0.92, 0.36, -0.10, -0.56)) * vec4(3.5, 3.2, 3.0, 3.4);
+      float r5 = (shaftCoord - 0.98) * 3.8;
+      // Soft continuous atmospheric core + distinct, graceful diverging crepuscular ray ribbons (S06)
+      float rays = 0.32
+        + dot(vec4(0.34, 0.50, 0.56, 0.42), exp(-rv * rv * 1.35))
+        + 0.30 * exp(-r5 * r5 * 1.35);
+      // Fine sparkling sunlit dust motes suspended inside the upper sunbeam cone (zero extra geometry)
+      vec2 speckCell = floor(vec2(vWorldPos.x * 15.5, vWorldPos.y * 15.5 - uTimeS * 0.18 + vWorldPos.z * 3.7));
+      vec2 speckFrac = fract(vec2(vWorldPos.x * 15.5, vWorldPos.y * 15.5 - uTimeS * 0.18 + vWorldPos.z * 3.7)) - 0.5;
+      float speckHash = fract(sin(dot(speckCell, vec2(127.1, 311.7)) + uSeed * 7.3) * 43758.5453);
+      float speckMask = smoothstep(0.89, 0.994, speckHash) * exp(-dot(speckFrac, speckFrac) * 44.0);
+      float topAperture = smoothstep(0.22, 0.88, vUv.y);
+      float vertGrad = 0.16 + 0.84 * smoothstep(0.08, 0.84, vUv.y);
+      // Carve contrast around the shadowed doorway aperture (|x| < 0.62, y < -1.25) so the interior recession stays deep
+      float doorHole = (1.0 - smoothstep(0.45, 0.72, abs(vWorldPos.x))) * (1.0 - smoothstep(-1.42, -1.10, vWorldPos.y));
+      finalShape = (coneX * rays * vertGrad * 1.72 + coneX * speckMask * topAperture * 3.6) * (1.0 - 0.72 * doorHole);
+      // Luminous warm desert-ivory daylight at the ceiling shaft warming to pale sunlit gold over the sun disc (S06)
+      col = mix(vec3(1.0, 0.76, 0.38), vec3(1.0, 0.95, 0.80), smoothstep(0.22, 0.88, vUv.y));
+    }
 
-    float alpha = radial * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
+    float alpha = finalShape * maskBase * wisp * uIntensity * uOpacity;
     if (alpha < 0.002) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -77,17 +108,16 @@ export interface BridgeLitAirRig {
 }
 
 /**
- * Creates a single-draw-call merged atmospheric firelit dust-glow volume hovering above the
- * far gilded doorway and two fire bowls (z in [-64.45, -62.2], y in [-2.6, 3.9]).
+ * Creates a single-draw-call merged atmospheric firelit dust-glow volume streaming down over the
+ * far gilded doorway, sun disc, and flanking columns (z in [-65.35, -62.45], y in [-3.5, 2.4]).
  * Driven solely by the far fire bowls' lit state and flicker (`fires` group, zero constant floor).
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
-  // Three gently offset vertical planes merged into one BufferGeometry (1 draw call, 6 triangles)
-  // Concentrated above the far gilded doorway and sun disc (matching S06's central dusty glow)
+  // Two overhead golden dust-shaft planes + one compact threshold haze quad inside the far doorway (1 draw call, 6 triangles)
   const planes: Array<{ z: number; y: number; w: number; h: number }> = [
-    { z: -64.40, y: 1.15, w: 3.6, h: 4.4 },
-    { z: -63.65, y: 1.05, w: 3.3, h: 4.1 },
-    { z: -62.85, y: 0.85, w: 3.0, h: 3.6 },
+    { z: -65.35, y: -2.35, w: 1.55, h: 2.55 },
+    { z: -64.35, y: -0.50, w: 3.7, h: 5.4 },
+    { z: -63.05, y: -0.40, w: 3.3, h: 4.8 },
   ];
 
   const positions: number[] = [];
@@ -131,7 +161,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.137 },
       uIntensity: { value: 0 },
-      uOpacity: { value: 0.52 },
+      uOpacity: { value: 0.34 },
     },
     transparent: true,
     depthWrite: false,
