@@ -125,7 +125,7 @@ export async function loadGalleryBay1(
   const king1LightmapMeta = (await king1MetaRes.json()) as LightmapMeta;
 
   // Load Phase 0 RGBM power 4 lightmap: linear color space, unassociated alpha, top row first (flipY = false for glTF UV1)
-  const king1LmTex = await loadTexture(texLoader, `${baseUrl}/fires_left2_king1.png`, THREE.NoColorSpace, false);
+  const king1LmTex = await loadTexture(texLoader, `${baseUrl}/fires_left2_king1.webp`, THREE.NoColorSpace, false);
   king1LmTex.premultiplyAlpha = false;
   king1LmTex.generateMipmaps = false;
   king1LmTex.minFilter = THREE.LinearFilter;
