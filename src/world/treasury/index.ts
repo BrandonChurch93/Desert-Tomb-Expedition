@@ -27,6 +27,7 @@ import {
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
 import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
+import { attachTreasuryBanglesBeads, type TreasuryBanglesHandle } from './banglesBeadsAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -934,9 +935,23 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
   if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
 
+  let banglesBeads: TreasuryBanglesHandle | null = null;
+  const banglesBeadsReady: Promise<boolean> =
+    options.blenderAssets !== false && options.figureTier !== false
+      ? attachTreasuryBanglesBeads(group, atlas, blenderIo, () => !disposed).then((handle) => {
+          if (disposed) {
+            handle?.dispose();
+            return false;
+          }
+          banglesBeads = handle;
+          return handle !== null;
+        })
+      : Promise.resolve(false);
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    banglesBeads?.dispose(); banglesBeads = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -956,7 +971,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
-    get blenderReady() { return Promise.all([shellReady, figureReady]).then(([shell]) => shell); },
+    get blenderReady() { return Promise.all([shellReady, figureReady, banglesBeadsReady]).then(([shell]) => shell); },
     getBlenderAsset: () => blenderAsset,
     getFallenFigureAsset: () => figure,
     setFigureTier,
