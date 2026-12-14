@@ -288,3 +288,552 @@ export async function loadCampAreaHero(
     },
   };
 }
+
+export interface LoadedCampPropAsset {
+  readonly group: THREE.Group;
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the Blender-authored map paperweight stones (`camp.stones-holding-the-map-down`)
+ * and their baked 256px Cycles PBR maps from `public/assets/camp/`.
+ */
+export async function loadCampMapStones(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampPropAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_map_stones.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_orm.png`, false),
+  ]);
+
+  const stoneMat = new THREE.MeshStandardMaterial({
+    name: 'camp_map_stones_pbr',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(1.0, 1.0),
+    aoMap: ormTex,
+    aoMapIntensity: 0.72,
+    roughnessMap: ormTex,
+    roughness: 1.0,
+    metalness: 0.0,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_map_stones_blender';
+  group.userData = {
+    unit: 'camp',
+    areaId: '1',
+    partId: 'camp.stones-holding-the-map-down',
+    blenderAsset: true,
+  };
+
+  const geometries: THREE.BufferGeometry[] = [];
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.name = 'camp_map_stones_hero';
+      obj.material = stoneMat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: false,
+        standin: false,
+        blenderAsset: true,
+        unit: 'camp',
+        areaId: '1',
+        partId: 'camp.stones-holding-the-map-down',
+      };
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      stoneMat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
+
+export interface LoadedCampSandDunes {
+  readonly group: THREE.Group;
+  readonly mesh: THREE.Mesh | null;
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the Blender-authored Dig Camp dunes and sand ground (`camp.dunes-and-sand-ground`)
+ * and its seamless 384px Cycles-baked PBR maps from `public/assets/camp/`.
+ */
+export async function loadCampSandDunes(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampSandDunes> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_sand_dunes.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_orm.png`, false),
+  ]);
+
+  for (const tex of [albedoTex, normalTex, ormTex]) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+  }
+
+  const sandMat = new THREE.MeshStandardMaterial({
+    name: 'camp_sand_dunes_pbr',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(1.15, 1.15),
+    aoMap: ormTex,
+    aoMapIntensity: 0.65,
+    roughnessMap: ormTex,
+    roughness: 1.0,
+    metalness: 0.0,
+    vertexColors: true,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_sand_dunes_blender';
+  group.userData = {
+    unit: 'camp',
+    areaId: '1',
+    partId: 'camp.dunes-and-sand-ground',
+    blenderAsset: true,
+  };
+
+  let duneMesh: THREE.Mesh | null = null;
+  const geometries: THREE.BufferGeometry[] = [];
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.name = 'camp_sand_dunes_hero';
+      obj.material = sandMat;
+      obj.castShadow = false;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: false,
+        standin: false,
+        blenderAsset: true,
+        unit: 'camp',
+        areaId: '1',
+        partId: 'camp.dunes-and-sand-ground',
+      };
+      duneMesh = obj;
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    mesh: duneMesh,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      sandMat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
+
+export interface LoadedCampAsset {
+  readonly group: THREE.Group;
+  readonly meshes: readonly THREE.Mesh[];
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the offline-authored red sandstone cliffs (`camp.red-rock-cliffs`, Trial 235b)
+ * with smooth horizontal sedimentary strata Albedo, Normal, and ORM maps.
+ */
+export async function loadCampRedRockCliffs(
+  cliffMaterialTemplate: THREE.MeshStandardMaterial,
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_red_rock_cliffs.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_orm.png`, false),
+  ]);
+
+  for (const tex of [albedoTex, normalTex, ormTex]) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.flipY = false;
+    tex.needsUpdate = true;
+  }
+
+  const mat = cliffMaterialTemplate.clone();
+  mat.name = 'camp_red_rock_cliffs_baked';
+  mat.map = albedoTex;
+  mat.normalMap = normalTex;
+  mat.normalScale = new THREE.Vector2(0.45, 0.45);
+  mat.aoMap = ormTex;
+  mat.aoMapIntensity = 0.65;
+  mat.roughnessMap = ormTex;
+  mat.roughness = 0.96;
+  mat.metalness = 0.02;
+  mat.vertexColors = true;
+  mat.onBeforeCompile = cliffMaterialTemplate.onBeforeCompile;
+  mat.customProgramCacheKey = cliffMaterialTemplate.customProgramCacheKey;
+  mat.needsUpdate = true;
+
+  const group = new THREE.Group();
+  group.name = 'camp_red_rock_cliffs_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.red-rock-cliffs';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
+
+
+/**
+ * Loads the Blender-authored rayed sun medallions & brass crate fittings
+ * (`camp.the-rayed-sun-shape-on-smaller-things`) with Cycles-baked bronze/gold PBR maps.
+ */
+export async function loadCampSunShape(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_sun_shape.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_orm.png`, false),
+  ]);
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'camp_sun_shape_baked',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    aoMap: ormTex,
+    aoMapIntensity: 0.72,
+    roughnessMap: ormTex,
+    roughness: 0.72,
+    metalness: 0.52,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_sun_shape_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.the-rayed-sun-shape-on-smaller-things';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = false;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
+
+
+/**
+ * Loads the Blender-authored rolled parchment maps (`camp.rolled-maps`)
+ * with Cycles-baked aged parchment & leather PBR maps.
+ */
+export async function loadCampRolledMaps(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_rolled_maps.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_orm.png`, false),
+  ]);
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'camp_rolled_maps_baked',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.7, 0.7),
+    aoMap: ormTex,
+    aoMapIntensity: 0.7,
+    roughnessMap: ormTex,
+    roughness: 0.92,
+    metalness: 0.0,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_rolled_maps_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.rolled-maps';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = false;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
+
+
+/**
+ * Loads the Blender-authored galvanized expedition metal cans (`camp.metal-cans`)
+ * with Cycles-baked weathered zinc & Sahara dust PBR maps.
+ */
+export async function loadCampMetalCans(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_metal_cans.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_orm.png`, false),
+  ]);
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'camp_metal_cans_baked',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    aoMap: ormTex,
+    aoMapIntensity: 0.7,
+    roughnessMap: ormTex,
+    roughness: 0.85,
+    metalness: 0.42,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_metal_cans_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.metal-cans';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
+
+
+/**
+ * Loads the Blender-authored banded oak barrel in the tent mouth
+ * (`camp.small-barrel-or-box-in-the-tent-mouth`) with Cycles-baked oak & iron PBR maps.
+ */
+export async function loadCampTentBarrel(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_tent_barrel.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_orm.png`, false),
+  ]);
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'camp_tent_barrel_baked',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.8, 0.8),
+    aoMap: ormTex,
+    aoMapIntensity: 0.72,
+    roughnessMap: ormTex,
+    roughness: 0.92,
+    metalnessMap: ormTex,
+    metalness: 0.5,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_tent_barrel_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.small-barrel-or-box-in-the-tent-mouth';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
