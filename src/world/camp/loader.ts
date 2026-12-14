@@ -67,7 +67,7 @@ function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean)
         tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.anisotropy = 4;
+        tex.anisotropy = 1;
         tex.needsUpdate = true;
         resolve(tex);
       },
@@ -316,8 +316,6 @@ export async function loadCampMapStones(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(1.0, 1.0),
-    aoMap: ormTex,
-    aoMapIntensity: 0.72,
     roughnessMap: ormTex,
     roughness: 1.0,
     metalness: 0.0,
@@ -402,10 +400,7 @@ export async function loadCampSandDunes(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(1.15, 1.15),
-    aoMap: ormTex,
-    aoMapIntensity: 0.65,
-    roughnessMap: ormTex,
-    roughness: 1.0,
+    roughness: 0.92,
     metalness: 0.0,
     vertexColors: true,
     emissive: new THREE.Color(0x000000),
@@ -493,8 +488,6 @@ export async function loadCampRedRockCliffs(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.45, 0.45),
-    aoMap: ormTex,
-    aoMapIntensity: 0.65,
     roughnessMap: ormTex,
     roughness: 0.96,
     metalness: 0.02,
@@ -565,8 +558,6 @@ export async function loadCampSunShape(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.85, 0.85),
-    aoMap: ormTex,
-    aoMapIntensity: 0.72,
     roughnessMap: ormTex,
     roughness: 0.72,
     metalness: 0.52,
@@ -638,8 +629,6 @@ export async function loadCampRolledMaps(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.7, 0.7),
-    aoMap: ormTex,
-    aoMapIntensity: 0.7,
     roughnessMap: ormTex,
     roughness: 0.92,
     metalness: 0.0,
@@ -711,8 +700,6 @@ export async function loadCampMetalCans(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.75, 0.75),
-    aoMap: ormTex,
-    aoMapIntensity: 0.7,
     roughnessMap: ormTex,
     roughness: 0.85,
     metalness: 0.42,
@@ -784,8 +771,6 @@ export async function loadCampTentBarrel(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.8, 0.8),
-    aoMap: ormTex,
-    aoMapIntensity: 0.72,
     roughnessMap: ormTex,
     roughness: 0.92,
     metalnessMap: ormTex,
@@ -869,8 +854,6 @@ async function loadCampBakedAsset(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(ns, ns),
-    aoMap: ormTex,
-    aoMapIntensity: opts.aoIntensity ?? 0.72,
     roughnessMap: ormTex,
     roughness: opts.roughness ?? 0.92,
     metalnessMap: opts.useMetalnessMap ? ormTex : null,
