@@ -289,6 +289,8 @@ export function buildGalleryKings(materials: GalleryMaterials): GalleryKingsResu
   };
 
   for (const spec of GALLERY_KINGS) {
+    // Rule 56 pilot: King 7's slots (right_1, right_5) are built offline; code duplicates removed rather than hidden.
+    if (spec.side === 'right' && (spec.bay === 0 || spec.bay === 4)) continue;
     addKingGeometry(spec, buckets);
   }
 
