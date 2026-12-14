@@ -2833,12 +2833,38 @@
               "scriptStatus": "does not reproduce: no script kept"
             }
           ],
+          "sharedMaps": [
+            {
+              "path": "public/assets/shared/falling_sand/curtain_rgba.png",
+              "sha256": "6e6356dc856f17eb647513a1b50b126d49fbc71736a3d56fe2368e94246eda18",
+              "bytes": 111830,
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py",
+              "loader": "src/world/shared/fallingSandMaps.ts",
+              "listedBy": "escape"
+            },
+            {
+              "path": "public/assets/shared/falling_sand/grains_rgba.png",
+              "sha256": "d9d160f79b1e8b66d8fab739f4aa9e5f0af072a0afdd8df8f389361453a9a9f5",
+              "bytes": 52509,
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py",
+              "loader": "src/world/shared/fallingSandMaps.ts",
+              "listedBy": "escape"
+            },
+            {
+              "path": "public/assets/shared/falling_sand/plume_rgba.png",
+              "sha256": "eb758384d4c08b5d262047e6829428bab9c7c503efef434239a1e7dfb8e25f5e",
+              "bytes": 24068,
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py",
+              "loader": "src/world/shared/fallingSandMaps.ts",
+              "listedBy": "escape"
+            }
+          ],
           "keptScripts": [
             "pipeline/blender/gallery_hall/t34_sand_ripples.py",
             "pipeline/blender/gallery_hall/weather_floor_albedo.py",
             "pipeline/blender/gallery_hall/settle_sand_in_floor_joints.py"
           ],
-          "scriptNotes": "Kept scripts (pipeline/blender/gallery_hall/): t34_sand_ripples.py writes sand_albedo.png, sand_normal.png and sand_orm.png from inputs/t34_orig; weather_floor_albedo.py and then settle_sand_in_floor_joints.py write floor_albedo.png (the sheet they start from has no script kept). No script kept for ceiling_crack_albedo.png, ceiling_crack_normal.png, ceiling_crack_orm.png, floor_normal.png and floor_orm.png. The four light sheets (lightmaps/pack_0..3.png) are marked 'does not reproduce: no script kept' (Ruling 486 item 4).",
+          "scriptNotes": "Kept scripts (pipeline/blender/gallery_hall/): t34_sand_ripples.py writes sand_albedo.png, sand_normal.png and sand_orm.png from inputs/t34_orig; weather_floor_albedo.py and then settle_sand_in_floor_joints.py write floor_albedo.png (the sheet they start from has no script kept). No script kept for ceiling_crack_albedo.png, ceiling_crack_normal.png, ceiling_crack_orm.png, floor_normal.png and floor_orm.png. The four light sheets (lightmaps/pack_0..3.png) are marked 'does not reproduce: no script kept' (Ruling 486 item 4). The falling sand under the crack (the stream, its sheet and the puff where it lands) is drawn from the shared falling-sand maps named in sharedMaps (2dbd88e8340705d15f66b34e6bca686471d8569a; rendered by pipeline/blender/shared/build_falling_sand_maps.py; loaded through src/world/shared/fallingSandMaps.ts); they are not in files[] because their owner lists them. Still worked out by a shader in the page, with no map: the light shafts under the crack.",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -3579,9 +3605,15 @@
               "script": "pipeline/blender/gallery/build_soot_arc_map.py"
             },
             {
+              "path": "public/assets/gallery/fire/soot_arc_rgba.png",
+              "sha256": "22504d5ba76e008576176303107215ca1a8619e6ad953afb678666adc24bd8d8",
+              "bytes": 36649,
+              "scriptStatus": "no script kept"
+            },
+            {
               "path": "src/world/gallery/fire/torchFire.ts",
-              "sha256": "5e261de528d093b977175f2bb934d407ae36059e084254b77071413d60ffd92b",
-              "bytes": 28289
+              "sha256": "09a5bba1bc6eb161549df18a4c0d6bf42d7055ceebfff21aafad5145d99c96f9",
+              "bytes": 30818
             },
             {
               "path": "src/world/gallery/bay1/flame.ts",
@@ -3589,11 +3621,37 @@
               "bytes": 9106
             }
           ],
+          "sharedMaps": [
+            {
+              "path": "public/assets/shared/flame/flame_tongue.png",
+              "sha256": "30b8049257bea49e5e7b45ee44c54ed30f3f09e9e13ffcdd1dcfc0049115f27c",
+              "bytes": 123640,
+              "script": "pipeline/shared/bake_flame_maps.py",
+              "loader": "src/hands/flameMaps.ts",
+              "listedBy": "hands"
+            },
+            {
+              "path": "public/assets/shared/flame/flame_glow.png",
+              "sha256": "555cb9fbe83d23f99aea2378e89de23cb03c276127ebb4a8728fbfa0ec2d99d6",
+              "bytes": 51285,
+              "script": "pipeline/shared/bake_flame_maps.py",
+              "loader": "src/hands/flameMaps.ts",
+              "listedBy": "hands"
+            },
+            {
+              "path": "public/assets/shared/flame/flame_smoke.png",
+              "sha256": "a29e3a089781fe7418d1d9f65db2687fc29c68e787eb6043fdd1e815fa17699b",
+              "bytes": 53494,
+              "script": "pipeline/shared/bake_flame_maps.py",
+              "loader": "src/hands/flameMaps.ts",
+              "listedBy": "hands"
+            }
+          ],
           "keptScripts": [
             "pipeline/blender/gallery_hall/t36_torch_forging.py",
             "pipeline/blender/gallery/build_soot_arc_map.py"
           ],
-          "scriptNotes": "Kept scripts: pipeline/blender/gallery_hall/t36_torch_forging.py writes torch_albedo.png, torch_normal.png, torch_orm.png, torch_holder_normal.png and torch_holder_orm.png from inputs/t36_orig; it reads torch_holder_albedo.png and does not write it (no script kept for that map). pipeline/blender/gallery/build_soot_arc_map.py renders fire/soot_arc_rgba.png (the soot arc on the wall over each torch, a8368663e0f8b118ab586b013bf7a384e9ccd612).",
+          "scriptNotes": "Kept scripts: pipeline/blender/gallery_hall/t36_torch_forging.py writes torch_albedo.png, torch_normal.png, torch_orm.png, torch_holder_normal.png and torch_holder_orm.png from inputs/t36_orig; it reads torch_holder_albedo.png and does not write it (no script kept for that map). pipeline/blender/gallery/build_soot_arc_map.py renders fire/soot_arc_rgba.png (the soot arc on the wall over each torch, a8368663e0f8b118ab586b013bf7a384e9ccd612). Flame, glow and smoke over each torch are drawn from the shared flame maps named in sharedMaps (f2f36282de448d3cbcb192edc5c6c3cd2371489a; rendered by pipeline/shared/bake_flame_maps.py; loaded through src/hands/flameMaps.ts); they are not in files[] because their owner lists them.",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
