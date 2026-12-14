@@ -302,6 +302,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     bay1Loaded,
     archReady,
     kingsLoaded,
+    fireAndAir?.ready ?? Promise.resolve(),
   ]).then(([b, a]) => {
     if (a && b) {
       hideBay1Architecture(b.group);

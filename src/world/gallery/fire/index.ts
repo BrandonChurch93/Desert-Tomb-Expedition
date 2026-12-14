@@ -15,6 +15,7 @@ export interface GalleryFireAndAirRig {
   readonly group: THREE.Group;
   readonly fires: GalleryTorchFiresRig;
   readonly air: GalleryLitAirRig;
+  readonly ready: Promise<void>;
   /** Updates all flames, sparks, smoke, heat haze, soot, lit-air fans, dust motes, rolling dust, and synced torch lights. */
   readonly update: (litFlags: readonly boolean[], timeS: number) => readonly TorchFireState[];
   readonly dispose: () => void;
@@ -74,6 +75,7 @@ export function createGalleryFireAndAir(
     group,
     fires,
     air,
+    ready: fires.sootReady,
     update,
     dispose: () => {
       fires.dispose();
