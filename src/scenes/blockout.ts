@@ -258,6 +258,7 @@ export class BlockoutScene {
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
   private lastTorchLit = false;
+  private brushSweepActive = false;
 
   constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
     this.seed = seed >>> 0;
@@ -1216,9 +1217,27 @@ export class BlockoutScene {
 
   /** Sync visible built tool models from ToolSystemState. */
   syncTools(tools: ToolSystemState): void {
-    const leftMount = this.handsPair.left.toolMount;
-    const rightMount = this.handsPair.right.toolMount;
+    const leftHand = this.handsPair.left;
+    const rightHand = this.handsPair.right;
+    const leftMount = leftHand.toolMount;
+    const rightMount = rightHand.toolMount;
     const handsAttached = this.handsPair.root.visible;
+
+    const brushState = tools.inventory.brush;
+    const brushHeldRight = handsAttached && brushState.location === 'main_hand';
+    if (brushHeldRight) {
+      if (rightHand.grip !== 'brush') rightHand.setGrip('brush');
+      const sweepPhase = Math.sin(this.simTimeS * 5.2);
+      // Raise right forearm cleanly into 16:9 mount and add deterministic horizontal sweep arc for m2-s2 sand clearing
+      rightHand.forearm.position.set(-0.04 + sweepPhase * 0.045, 0.075, -0.10);
+      this.brushSweepActive = true;
+    } else if (this.brushSweepActive) {
+      const rightHeldId = ALL_TOOL_IDS.find((id) => tools.inventory[id].location === 'main_hand') ?? null;
+      rightHand.setGrip(rightHeldId ?? 'relaxed');
+      rightHand.forearm.position.set(0, 0, 0);
+      this.brushSweepActive = false;
+    }
+
     for (const id of ALL_TOOL_IDS) {
       const obj = this.toolMeshes.get(id);
       if (!obj) continue;
@@ -1226,17 +1245,22 @@ export class BlockoutScene {
       const inHand = state.location === 'main_hand' || state.location === 'other_hand';
       if (inHand && handsAttached) {
         const targetMount = state.location === 'other_hand' ? leftMount : rightMount;
-        if (obj.parent !== targetMount) {
+        const mountedNow = obj.parent !== targetMount;
+        if (mountedNow) {
           targetMount.add(obj);
+        }
+        if (id === 'brush') {
+          const sweepYaw = Math.sin(this.simTimeS * 5.2) * 0.28;
+          // Bristle-forward angled sweep pose (m2-s2): handle seated in fist, bristles pitched forward toward seal sand
+          obj.position.set(0.0, -0.025, -0.03);
+          obj.rotation.set(-0.78, -0.22 + sweepYaw, 0.16, 'XYZ');
+        } else if (mountedNow) {
           if (id === 'torch') {
             obj.position.set(0, -0.08, 0);
             obj.rotation.set(-0.20, 0.0, 0.08, 'XYZ');
           } else if (id === 'prybar') {
             obj.position.set(0, -0.06, 0);
             obj.rotation.set(-0.24, -0.35, -0.10, 'XYZ');
-          } else if (id === 'brush') {
-            obj.position.set(0, 0, 0);
-            obj.rotation.set(-0.22, -0.28, -0.08, 'XYZ');
           } else {
             obj.position.set(0, 0, 0);
             obj.rotation.set(0, 0, 0, 'XYZ');
