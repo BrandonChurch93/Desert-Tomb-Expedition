@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
 import { createCanvasCuffHemTextures, createCanvasCuffTextures } from './textures';
-import { fitExplorerSleeve } from './sleeve';
+import { fitExplorerSleeve, tuckForearmSkinUnderSleeve } from './sleeve';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
@@ -1254,6 +1254,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         } else {
           shapeRightHandFingers(obj.geometry);
         }
+        tuckForearmSkinUnderSleeve(obj.geometry);
         smoothSkinNormals(obj.geometry, side === 'left' ? 2 : 1, side === 'left' ? 0.30 : 0.22);
         applyWristCuffOcclusion(obj.geometry, 'skin', side);
       }

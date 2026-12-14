@@ -7,6 +7,49 @@ const PANEL_START = 0.15;
 const PANEL_LENGTH = 0.07;
 const EXTRA_LENGTH = 0.16;
 const UV_PER_METRE = 1 / 0.14;
+const SKIN_TUCK_START_Z = 0.115;
+const SKIN_TUCK_RAMP_Z = 0.045;
+const SKIN_TUCK_SCALE = 0.55;
+
+/**
+ * Tuck forearm skin vertices strictly behind the wrist cuff opening (z > 0.115 m)
+ * inward toward the forearm centerline so skin never pokes through the stretched
+ * canvas sleeve panel (left or right) at wide FOV or camp-walk poses.
+ */
+export function tuckForearmSkinUnderSleeve(geometry: BufferGeometry): void {
+  if (geometry.userData.forearmSkinTucked) return;
+  const pos = geometry.getAttribute('position');
+  if (!pos) return;
+  let cx = 0;
+  let cy = 0;
+  let nCount = 0;
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getZ(i) > SKIN_TUCK_START_Z) {
+      cx += pos.getX(i);
+      cy += pos.getY(i);
+      nCount++;
+    }
+  }
+  if (nCount === 0) {
+    geometry.userData.forearmSkinTucked = true;
+    return;
+  }
+  cx /= nCount;
+  cy /= nCount;
+  for (let i = 0; i < pos.count; i++) {
+    const z = pos.getZ(i);
+    if (z <= SKIN_TUCK_START_Z) continue;
+    const t = Math.min(1, (z - SKIN_TUCK_START_Z) / SKIN_TUCK_RAMP_Z);
+    const smooth = t * t * (3 - 2 * t);
+    const scale = 1 - (1 - SKIN_TUCK_SCALE) * smooth;
+    pos.setX(i, cx + (pos.getX(i) - cx) * scale);
+    pos.setY(i, cy + (pos.getY(i) - cy) * scale);
+  }
+  pos.needsUpdate = true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  geometry.userData.forearmSkinTucked = true;
+}
 
 /** Tailor the loaded canvas once, without changing its wrist, topology or skin weights. */
 export function fitExplorerSleeve(geometry: BufferGeometry): void {
