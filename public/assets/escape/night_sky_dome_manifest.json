@@ -1,0 +1,11 @@
+{
+  "asset": "escape.night-sky-dome",
+  "generator": "pipeline/blender/escape/build_night_sky_dome_map.py",
+  "blender_version": "4.5.17 LTS",
+  "engine": "CYCLES",
+  "file": "night_sky_dome.png",
+  "width": 1024,
+  "height": 256,
+  "bytes": 164783,
+  "sha256": "e61a607c02e6dabe800575476b22fcdeba0d863bb85e7c825e017d51dc5d4983"
+}

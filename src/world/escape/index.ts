@@ -33,6 +33,7 @@ import {
   computeEscapeNightBlend,
   ESCAPE_NIGHT_SPEC,
   EscapeNightAtmosphereController,
+  loadEscapeNightSkyDomeTexture,
 } from './nightSky';
 import { EscapeGalleryCollapseController } from './galleryCollapseFx';
 
@@ -527,20 +528,30 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   let disposed = false;
   const heroDisposables: LoadedEscapeHeroAsset[] = [];
-  const escapeReady = upgradeEscapeUnitInBrowser(
-    {
-      group,
-      brokenLintelsMesh: geom.brokenLintelsMesh,
-      ceilingChunksMesh: geom.ceilingChunksMesh,
-      rubbleBlocksMesh: geom.rubbleBlocksMesh,
-      doorwayHeapMesh: geom.doorwayHeapMesh,
-      sandConesMesh: geom.sandConesMesh,
-      fallingKingMesh: geom.fallingKingMesh,
-      fallenKingMesh: geom.fallenKingMesh,
-    },
-    { isDisposed: () => disposed },
-  ).then((loaded) => {
+  const escapeReady = Promise.all([
+    upgradeEscapeUnitInBrowser(
+      {
+        group,
+        brokenLintelsMesh: geom.brokenLintelsMesh,
+        ceilingChunksMesh: geom.ceilingChunksMesh,
+        rubbleBlocksMesh: geom.rubbleBlocksMesh,
+        doorwayHeapMesh: geom.doorwayHeapMesh,
+        sandConesMesh: geom.sandConesMesh,
+        fallingKingMesh: geom.fallingKingMesh,
+        fallenKingMesh: geom.fallenKingMesh,
+      },
+      { isDisposed: () => disposed },
+    ),
+    loadEscapeNightSkyDomeTexture(),
+  ]).then(([loaded, skyTex]) => {
     heroDisposables.push(...loaded);
+    if (skyTex) {
+      if (disposed) {
+        skyTex.dispose();
+      } else {
+        nightAtmosphere.setSkyDomeTexture(skyTex);
+      }
+    }
     return loaded;
   });
 

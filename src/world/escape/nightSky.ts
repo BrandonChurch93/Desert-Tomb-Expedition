@@ -26,6 +26,35 @@ import {
   type ExteriorNightFramingBundle,
 } from './exteriorNightFraming';
 
+export const ESCAPE_NIGHT_SKY_DOME_URL = '/assets/escape/night_sky_dome.png';
+
+/**
+ * Loads the Blender 4.5.17 LTS Cycles equirectangular night-sky dome PNG in the browser.
+ * Returns null cleanly in headless Node tests (zero DOM/fetch dependency).
+ */
+export function loadEscapeNightSkyDomeTexture(): Promise<THREE.Texture | null> {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') {
+    return Promise.resolve(null);
+  }
+  return new Promise<THREE.Texture | null>((resolve) => {
+    new THREE.TextureLoader().load(
+      ESCAPE_NIGHT_SKY_DOME_URL,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      () => resolve(null),
+    );
+  });
+}
+
 export const ESCAPE_NIGHT_BLEND_START = 0.58;
 export const ESCAPE_NIGHT_BLEND_END = 0.90;
 /** Legacy threshold export kept for callers/tests; midpoint of the smooth crossfade. */
@@ -932,6 +961,7 @@ export class EscapeNightAtmosphereController {
   private readonly seed: number;
   private skyBgColor: THREE.Color | null = null;
   private skyDome: THREE.Mesh | null = null;
+  private skyDomeBakedTex: THREE.Texture | null = null;
   private starfield: THREE.Points | null = null;
   private framing: ExteriorNightFramingBundle | null = null;
   private nightFog: THREE.Fog | null = null;
@@ -953,6 +983,22 @@ export class EscapeNightAtmosphereController {
 
   public isApplied(): boolean {
     return this.nightApplied;
+  }
+
+  public setSkyDomeTexture(tex: THREE.Texture | null): void {
+    if (!tex) return;
+    if (this.skyDomeBakedTex && this.skyDomeBakedTex !== tex) {
+      this.skyDomeBakedTex.dispose();
+    }
+    this.skyDomeBakedTex = tex;
+    if (this.skyDome) {
+      const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      if (skyMat.map && skyMat.map !== tex) {
+        skyMat.map.dispose();
+      }
+      skyMat.map = tex;
+      skyMat.needsUpdate = true;
+    }
   }
 
   public getBlend(): number {
@@ -1197,6 +1243,12 @@ export class EscapeNightAtmosphereController {
 
     if (!this.skyDome) {
       this.skyDome = createNightSkyDome();
+      if (this.skyDomeBakedTex) {
+        const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
+        initMat.map?.dispose();
+        initMat.map = this.skyDomeBakedTex;
+        initMat.needsUpdate = true;
+      }
     }
     if (this.skyDome.parent !== scene) {
       scene.add(this.skyDome);
@@ -1378,9 +1430,15 @@ export class EscapeNightAtmosphereController {
     if (this.skyDome) {
       this.skyDome.geometry.dispose();
       const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
-      skyMat.map?.dispose();
+      if (skyMat.map && skyMat.map !== this.skyDomeBakedTex) {
+        skyMat.map.dispose();
+      }
       skyMat.dispose();
       this.skyDome = null;
+    }
+    if (this.skyDomeBakedTex) {
+      this.skyDomeBakedTex.dispose();
+      this.skyDomeBakedTex = null;
     }
     if (this.starfield) {
       this.starfield.geometry.dispose();
