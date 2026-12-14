@@ -4017,19 +4017,34 @@
           "id": "gallery.void-curtain",
           "name": "Gallery far-doorway void curtain scrim",
           "state": "stand-in",
-          "method": "code",
+          "method": "mesh",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "src/world/gallery/polish.ts",
-              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+              "path": "public/assets/gallery/air/void_curtain.glb",
+              "sha256": "fa2976ddc283e0c4c3b4e07bafdbf338299d5e5098d2b0dd8543e0cd33a423d3",
+              "bytes": 944,
+              "script": "pipeline/blender/gallery_hall/make_void_curtain.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/void_curtain_albedo.png",
+              "sha256": "8aac58dfe24f8ab73c721508281de119979ba59c1ad95e541aeaae09cc958b65",
+              "bytes": 195,
+              "script": "pipeline/blender/gallery_hall/make_void_curtain.py"
             }
           ],
+          "class": "light blocker",
+          "keptScripts": [
+            "pipeline/blender/gallery_hall/make_void_curtain.py"
+          ],
+          "scriptNotes": "pipeline/blender/gallery_hall/make_void_curtain.py (Blender 4.5.17) writes void_curtain.glb and its one map. Run again twice on Dec 14 2026: both files came out byte for byte as they stand here. The map is 16 x 16 texels of one colour by intent (0x020203, the dark of the scene's own background): flat by intent, a light blocker.",
           "standInSha256": {
-            "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+            "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6",
+            "public/assets/gallery/air/void_curtain.glb": "fa2976ddc283e0c4c3b4e07bafdbf338299d5e5098d2b0dd8543e0cd33a423d3",
+            "public/assets/gallery/air/maps/void_curtain_albedo.png": "8aac58dfe24f8ab73c721508281de119979ba59c1ad95e541aeaae09cc958b65"
           },
-          "note": "Code-only procedural shader quad in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in",
-          "standInReason": "Stays stand-in (Ruling 489 item 2, Dec 14 2026): the made curtain (candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d) is in the join, but its script make_void_curtain.py is kept only on the work branch agent/gallery-air-made-478-work at 748479dd1625e22372e2f1f47e584b4b67264466, not on a candidate head, so it cannot be named here yet; the file list below is still the code stand-in's."
+          "note": "Light blocker, not a surface (lead's Ruling 490ad item 4b, Dec 14 2026): void_curtain.glb (2 triangles, one four-cornered cloth 9.6 m by 6.6 m across the hall's far end) with its one-colour map, made in Blender 4.5.17 by the script named on each file and hung by src/world/gallery/polish.ts. Made model and map: candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d. The Judge read it at gallery.look and gallery.test, playable and film, on join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec (1:27 PM MT Dec 14 2026): darkness beyond the doorway, no visible flat surface, edge or sheen.",
+          "standInReason": "Class light blocker: counted neither as built art nor as a stand-in (lead's Ruling 490ad item 4b). A one-colour 16 x 16 map is not art under Ruling 486, so the row is not built; the state field still reads stand-in only because this file's list of states has no other word for it."
         },
         {
           "unit": "gallery",
