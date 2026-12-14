@@ -30,6 +30,11 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/lightmaps/pack_2.png',
     '/assets/gallery/architecture/lightmaps/pack_3.png',
   ],
+  'gallery.cobweb-drapes': [
+    '/assets/gallery/air/cobweb_drapes.glb',
+    '/assets/gallery/air/maps/cobweb_drapes_albedo.png',
+    '/assets/gallery/air/maps/cobweb_drapes_film.png',
+  ],
   'gallery.star-painted-ceilings': [
     '/assets/gallery/architecture/ceiling.glb',
     '/assets/gallery/architecture/maps/ceiling_albedo.png',
