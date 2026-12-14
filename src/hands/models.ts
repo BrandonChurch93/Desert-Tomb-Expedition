@@ -1881,10 +1881,13 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
   let loadedMpfb: LoadedMpfbHand | null = null;
   let disposed = false;
 
-  // Collect procedural stand-in meshes so browser mode can hide them once the MPFB GLB loads.
+  // Collect procedural stand-in meshes so browser mode hides them pre-load and removes them once the MPFB GLB loads.
   const standInMeshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
-    if (obj instanceof THREE.Mesh) standInMeshes.push(obj);
+    if (obj instanceof THREE.Mesh) {
+      standInMeshes.push(obj);
+      if (typeof window !== 'undefined') obj.visible = false;
+    }
   });
 
   const setGrip = (pose: HandGripPose): void => {
@@ -1926,8 +1929,10 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
         mpfb.applyPose(currentPose);
         forearm.add(mpfb.group);
         for (const m of standInMeshes) {
-          m.visible = false;
+          m.parent?.remove(m);
+          m.geometry.dispose();
         }
+        standInMeshes.length = 0;
       })
       .catch((err) => {
         console.warn(`[hands] failed to load MPFB hand_${side}.glb; keeping procedural fallback:`, err);
