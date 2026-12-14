@@ -631,7 +631,7 @@ function buildFarBayKingClone(
     decodeRgbmPow4: false,
   });
   // Rule 56 pilot: King 7's surface tuning is baked offline into king7_{albedo,orm,fires_*}.png.
-  if (!['king7_right5', 'king2_right6'].includes(cloneSpec.id)) {
+  if (!['king7_right5', 'king2_right6', 'king3_left7'].includes(cloneSpec.id)) {
     applyKingSatinGold(material, kingTuneForSlot(cloneSpec.slot));
   }
   applyGalleryKingClamp(material);
@@ -988,7 +988,7 @@ async function loadSingleKing(
     decodeRgbmPow4: false,
   });
   // Rule 56 pilot: King 7's surface tuning is baked offline into king7_{albedo,orm,fires_*}.png.
-  if (!['king7', 'king2'].includes(spec.id)) {
+  if (!['king7', 'king2', 'king3'].includes(spec.id)) {
     applyKingSatinGold(material, kingTuneForSlot(spec.slot));
   }
   applyGalleryKingClamp(material);

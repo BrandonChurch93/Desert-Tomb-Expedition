@@ -293,6 +293,7 @@ export function buildGalleryKings(materials: GalleryMaterials): GalleryKingsResu
     if (spec.side === 'right' && (spec.bay === 0 || spec.bay === 4)) continue;
     if (spec.side === 'left' && (spec.bay === 0 || spec.bay === 4)) continue;
     if (spec.side === 'right' && (spec.bay === 1 || spec.bay === 5)) continue;
+    if (spec.side === 'left' && (spec.bay === 2 || spec.bay === 6)) continue;
     addKingGeometry(spec, buckets);
   }
 
