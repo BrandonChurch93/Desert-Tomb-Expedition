@@ -1216,16 +1216,37 @@ export class BlockoutScene {
 
   /** Sync visible built tool models from ToolSystemState. */
   syncTools(tools: ToolSystemState): void {
+    const leftMount = this.handsPair.left.toolMount;
+    const rightMount = this.handsPair.right.toolMount;
+    const handsAttached = this.handsPair.root.visible;
     for (const id of ALL_TOOL_IDS) {
       const obj = this.toolMeshes.get(id);
       if (!obj) continue;
       const state = tools.inventory[id];
-      // The performer already placed this prop relative to its grip. A world-space
-      // inventory coordinate would be applied a second time through that parent.
-      if ((state.location === 'main_hand' || state.location === 'other_hand') &&
-          (obj.parent === this.handsPair.left.toolMount || obj.parent === this.handsPair.right.toolMount)) {
+      const inHand = state.location === 'main_hand' || state.location === 'other_hand';
+      if (inHand && handsAttached) {
+        const targetMount = state.location === 'other_hand' ? leftMount : rightMount;
+        if (obj.parent !== targetMount) {
+          targetMount.add(obj);
+          if (id === 'torch') {
+            obj.position.set(0, -0.08, 0);
+            obj.rotation.set(-0.20, 0.0, 0.08, 'XYZ');
+          } else if (id === 'prybar') {
+            obj.position.set(0, -0.06, 0);
+            obj.rotation.set(-0.24, -0.35, -0.10, 'XYZ');
+          } else if (id === 'brush') {
+            obj.position.set(0, 0, 0);
+            obj.rotation.set(-0.22, -0.28, -0.08, 'XYZ');
+          } else {
+            obj.position.set(0, 0, 0);
+            obj.rotation.set(0, 0, 0, 'XYZ');
+          }
+        }
         obj.visible = true;
         continue;
+      }
+      if (obj.parent === leftMount || obj.parent === rightMount) {
+        this.toolsGroup.add(obj);
       }
       const pos = tools.positions[id];
       obj.position.set(pos[0], pos[1], pos[2]);
