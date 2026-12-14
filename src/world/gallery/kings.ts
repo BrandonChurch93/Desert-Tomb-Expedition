@@ -292,6 +292,7 @@ export function buildGalleryKings(materials: GalleryMaterials): GalleryKingsResu
     // Rule 56: offline-built king slots have code duplicates removed rather than hidden.
     if (spec.side === 'right' && (spec.bay === 0 || spec.bay === 4)) continue;
     if (spec.side === 'left' && (spec.bay === 0 || spec.bay === 4)) continue;
+    if (spec.side === 'right' && (spec.bay === 1 || spec.bay === 5)) continue;
     addKingGeometry(spec, buckets);
   }
 
