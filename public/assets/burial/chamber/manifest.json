@@ -116,8 +116,8 @@
   },
   "totals": {
     "triangles": 5660,
-    "bytes": 6131571,
-    "megabytes": 5.848
+    "bytes": 8366527,
+    "megabytes": 7.979
   },
   "files": [
     {
@@ -155,22 +155,22 @@
     {
       "path": "public/assets/burial/chamber/burial_gold_albedo.png",
       "kind": "albedo",
-      "bytes": 152233,
-      "sha256": "e20a4a00655ff3ec316f8654be5e699c68179a7d2b64d5629af260ffdb79ff5e",
+      "bytes": 175530,
+      "sha256": "ab7fad14487d7190674a912ea9352b6bf16600eca75fb7f81cf8645d8df63277",
       "material": "burial_gold"
     },
     {
       "path": "public/assets/burial/chamber/burial_gold_normal.png",
       "kind": "normal",
-      "bytes": 712293,
-      "sha256": "8637bb205c22d13651db463f8f5984c619dc304825e7edcc4ffca09911484cc9",
+      "bytes": 2305906,
+      "sha256": "90223e896ca94c041eda19ee8b3af6765364e119ad5ae97de22fa44f732bd19c",
       "material": "burial_gold"
     },
     {
       "path": "public/assets/burial/chamber/burial_gold_orm.png",
       "kind": "orm",
-      "bytes": 169219,
-      "sha256": "b7b18bc2ff188329e5ddb156708bbd3ac94652065eea6a8fb31297b819fe4890",
+      "bytes": 787323,
+      "sha256": "42cdf7a486078a79147d1ba5605ecf53e16b8242cd81942b0b690e25a12826d5",
       "material": "burial_gold"
     },
     {
@@ -253,8 +253,8 @@
     {
       "path": "public/assets/burial/chamber/burial_trim_orm.png",
       "kind": "orm",
-      "bytes": 2904,
-      "sha256": "71b338d6358dac69d9d263e4efc12d27afcc199b6e3eb19a9719ac592ba2b333",
+      "bytes": 2846,
+      "sha256": "3a38668e442c14bc3c7f95a3f61ad63a71c663be6eb187f047b2d95b2864d1b5",
       "material": "burial_trim"
     },
     {

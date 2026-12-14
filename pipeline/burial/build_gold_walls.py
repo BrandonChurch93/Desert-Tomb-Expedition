@@ -99,20 +99,23 @@ def bake_gold_maps(size: int = 1024) -> None:
     u = np.linspace(0.0, 1.0, size, endpoint=False)[None, :]
     v = np.linspace(0.0, 1.0, size, endpoint=False)[:, None]
 
-    # Broad warm sheet mottling + multi-scale hand-hammered peen relief
+    # Broad warm sheet mottling + full-spectrum hand-hammered foil micro-relief (4..512 cycles/tile)
     n_broad = tileable_value_noise(size, size, 4, 4, seed=8101)
     n_med = tileable_value_noise(size, size, 12, 12, seed=8102)
-    n_fine = tileable_value_noise(size, size, 48, 48, seed=8103)
+    n_mid = tileable_value_noise(size, size, 32, 32, seed=8107)
+    n_fine = tileable_value_noise(size, size, 64, 64, seed=8103)
     n_micro = tileable_value_noise(size, size, 128, 128, seed=8104)
+    n_ultra = tileable_value_noise(size, size, 256, 256, seed=8108)
+    n_grain = tileable_value_noise(size, size, 512, 512, seed=8109)
     peen_l = tileable_hammer_cells(size, 18, seed=8105)
-    peen_s = tileable_hammer_cells(size, 42, seed=8106)
+    peen_s = tileable_hammer_cells(size, 48, seed=8106)
 
     # Crisp perimeter foil seam groove (~1.1% width, matching existing 1024px burial_gold_albedo)
     edge = np.minimum(np.minimum(u, 1.0 - u), np.minimum(v, 1.0 - v))
     seam = np.clip((0.011 - edge) / 0.011, 0.0, 1.0)
     seam_s = seam * seam * (3.0 - 2.0 * seam)
 
-    # Albedo: match build-of-record mean [220.3, 170.6, 81.1], std [14.5, 11.3, 5.4], seam min [111, 86, 41]
+    # Albedo: match build-of-record mean [220.5, 170.7, 81.0], std [14.5, 11.3, 5.4], seam min [111, 86, 41]
     mottle = 0.68 * n_broad + 0.22 * n_med + 0.10 * n_fine
     sheet_var = (mottle - 0.5) * 0.19
     base_scale = (1.0 + sheet_var) * (1.0 - 0.48 * seam_s)
@@ -122,19 +125,28 @@ def bake_gold_maps(size: int = 1024) -> None:
     alb = Image.fromarray(np.stack([r, g, b], axis=-1).astype(np.uint8), mode="RGB")
     save_png(alb, CHAMBER_DIR / "burial_gold_albedo.png")
 
-    # Normal: hammered peen + fine metal grain + foil seam recess (std ~24 in X/Y matching record)
+    # Normal: full-spectrum hammered foil relief + micro-grain + bevelled foil seam
+    # Matches build-of-record std ~[23.9, 23.9, 7.0], p10 ~98, p90 ~157, hf ~24.2
     height = (
-        0.44 * peen_l
-        + 0.24 * peen_s
-        + 0.16 * n_med
-        + 0.10 * n_fine
-        + 0.06 * n_micro
-        - 0.65 * seam_s
+        0.30 * peen_l
+        + 0.22 * peen_s
+        + 0.18 * n_med
+        + 0.18 * n_mid
+        + 0.18 * n_fine
+        + 0.18 * n_micro
+        + 0.19 * n_ultra
+        + 0.145 * n_grain
+        - 0.30 * seam_s
     )
-    save_png(height_to_normal(height, strength=7.8), CHAMBER_DIR / "burial_gold_normal.png")
+    save_png(height_to_normal(height, strength=8.8), CHAMBER_DIR / "burial_gold_normal.png")
 
-    # ORM: R=255 (AO=1), G=roughness mean ~93 (0.364) std ~21, B=metalness ~255 dipping to 217 in seam
-    rough = np.clip(90.0 + (0.5 - mottle) * 58.0 + (0.5 - peen_l) * 34.0 + 95.0 * seam_s, 51.0, 221.0)
+    # ORM: R=255 (AO=1), G=roughness mean ~92.8 (0.364) std ~21.3 p10 ~64 p90 ~120 hf ~4.2, B=metalness ~255
+    rough_hf = (n_fine - 0.5) * 42.0 + (n_micro - 0.5) * 52.0 + (n_ultra - 0.5) * 48.0 + (n_grain - 0.5) * 32.0
+    rough = np.clip(
+        82.0 + (0.5 - mottle) * 80.0 + (0.5 - peen_l) * 18.0 + rough_hf + 95.0 * seam_s,
+        42.0,
+        221.0,
+    )
     metal = np.clip(255.0 - 38.0 * seam_s, 217.0, 255.0)
     ao = np.full((size, size), 255.0, dtype=np.float64)
     orm = Image.fromarray(np.stack([ao, rough, metal], axis=-1).astype(np.uint8), mode="RGB")
@@ -266,7 +278,8 @@ def bake_trim_maps(w: int = 512, h: int = 256) -> None:
     save_png(height_to_normal(h_map, strength=4.5), CHAMBER_DIR / "burial_trim_normal.png")
 
     ao = np.full((h, w), 255.0, dtype=np.float64)
-    rough = 217.0 * (1.0 - gold_mask) + 92.0 * gold_mask
+    bg_rough = np.where(is_top_indigo, 217.0, 105.0)
+    rough = bg_rough * (1.0 - gold_mask) + 92.0 * gold_mask
     metal = 255.0 * gold_mask
     orm = Image.fromarray(np.clip(np.stack([ao, rough, metal], axis=-1), 0, 255).astype(np.uint8), mode="RGB")
     save_png(orm, CHAMBER_DIR / "burial_trim_orm.png")
