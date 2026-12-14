@@ -3491,7 +3491,7 @@
           "unit": "gallery",
           "id": "gallery.beams-along-the-gallery-with-a-row-of-small-upri",
           "name": "Beams along the gallery with a row of small uprights",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 2; areas: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -3558,12 +3558,33 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/beam.glb": "0b29f88d5014e6c35e3dbad39b01cb3c82c46dfba725489cfe44d0b579e9d783",
+            "public/assets/gallery/architecture/maps/beam_albedo.png": "37c445e49f56179726663eb28d318c1d8ec2657f2e141a3433e6d651fbebe2bd",
+            "public/assets/gallery/architecture/maps/beam_normal.png": "36efc9e8e76c855cf3ae3a4aaabf5745dbae933ec3f9ea152a4c34da526cf410",
+            "public/assets/gallery/architecture/maps/beam_orm.png": "ff6130e92cdb4ac1b27fc7521cff3b60ee8d07982160480290b5c35d38fae03d",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
           },
           "note": "Beam and three maps from the separate 45B beam export. The four light packs and two placements are unchanged. Reproduction: reports/gallery-floor/45b-beams-RECIPE.md.",
-          "sourceBranch": "agent/gallery-r45b-beam",
-          "sourceCommit": "a43b791b6b5a72c2d0ea58a228ab2d5725692ba6",
-          "flipHeld": "Ruling 489 item 1 would set this row back to stand-in (maps with no kept script: lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png). Held: src/parts/register.test.ts names this row as its example of a built row and fails when it is a stand-in; the lead decides."
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "agent/gallery-r45b-beam",
+            "sourceCommit": "a43b791b6b5a72c2d0ea58a228ab2d5725692ba6",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
