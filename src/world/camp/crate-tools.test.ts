@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { CAMP_OPEN_CRATE } from './spec';
-import { buildCratesAndCansGeometry } from './geometry';
-import { SeededRandom } from '../../core/random';
+import { buildCampUnit } from './index';
 import {
   CRATE_TOOL_ROTATIONS,
   INITIAL_TOOL_POSITIONS,
@@ -129,24 +128,25 @@ describe('camp foreground open crate tools — single interactive tool per item,
   });
 
   it('has one shape per tool (no duplicate static tools in camp geometry) and hides each tool when taken', () => {
-    // Verify camp props geometry has zero bronze/gold/iron static tool vertices inside the open crate interior
-    const props = buildCratesAndCansGeometry('rough', new SeededRandom(1922));
+    // Verify synchronous camp unit geometry has zero static tool vertices inside the open crate interior
+    const camp = buildCampUnit({ seed: 1922, tier: 'rough' });
     const v = new THREE.Vector3();
-    for (const [key, geo] of Object.entries(props)) {
-      if (key === 'crateWood' || key === 'straw') continue;
-      const pos = geo?.attributes?.position;
+    camp.group.updateMatrixWorld(true);
+    camp.group.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const pos = obj.geometry.attributes.position;
       let insideCount = 0;
       if (pos) {
         for (let i = 0; i < pos.count; i++) {
-          v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(worldToCrate);
+          v.set(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(obj.matrixWorld).applyMatrix4(worldToCrate);
           if (Math.abs(v.x) < w / 2 - wallT && Math.abs(v.z) < d / 2 - wallT && v.y > -h / 2 + 0.03 && v.y < h / 2 + 0.1) {
             insideCount++;
           }
         }
       }
-      expect(insideCount, `camp props '${key}' must have 0 static tool vertices inside the open crate`).toBe(0);
-    }
-    for (const geo of Object.values(props)) geo.dispose();
+      expect(insideCount, `camp mesh '${obj.name}' must have 0 static tool vertices inside the open crate`).toBe(0);
+    });
+    camp.dispose();
 
     // Verify BlockoutScene shows each tool while in camp_crate and hides it once taken
     const scene = new BlockoutScene(1922);
