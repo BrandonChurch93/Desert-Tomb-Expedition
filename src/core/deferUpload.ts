@@ -62,14 +62,13 @@ function collectTextures(root: THREE.Object3D): THREE.Texture[] {
 }
 
 /**
- * Uploads all unique textures under `root` to WebGL at a fixed count per
- * animation frame (`texturesPerFrame`), preventing multi-second single-frame
- * texture upload stalls when a deferred room mounts.
+ * Uploads all unique textures under `root` to WebGL in small batches separated by
+ * animation-frame yields so background pre-uploads never stall active frames.
  */
 export async function spreadTextureUploads(
   renderer: THREE.WebGLRenderer,
   root: THREE.Object3D,
-  texturesPerFrame = 8,
+  texturesPerFrame = 2,
   isDisposed?: () => boolean,
 ): Promise<void> {
   if (typeof window === 'undefined') return;
