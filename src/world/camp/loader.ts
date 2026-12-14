@@ -58,7 +58,9 @@ export interface LoadedCampHeroUnit {
   readonly dispose: () => void;
 }
 
-function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean): Promise<THREE.Texture> {
+export type CampLoaderTier = 'rough' | 'preview' | 'film';
+
+function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean, tier: CampLoaderTier = 'rough'): Promise<THREE.Texture> {
   return new Promise((resolve, reject) => {
     loader.load(
       url,
@@ -67,7 +69,7 @@ function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean)
         tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
         tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.anisotropy = 1;
+        tex.anisotropy = tier === 'film' ? 4 : 1;
         tex.needsUpdate = true;
         resolve(tex);
       },
@@ -193,6 +195,7 @@ function ensureUv2(geom: THREE.BufferGeometry): void {
 export async function loadCampAreaHero(
   unit: CampAssetUnit,
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampHeroUnit> {
   const spec = CAMP_UNIT_ASSET_SPECS[unit];
   const gltfLoader = new GLTFLoader();
@@ -200,9 +203,9 @@ export async function loadCampAreaHero(
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
-    loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, true),
-    loadTexture(texLoader, `${baseUrl}/${spec.normal}`, false),
-    loadTexture(texLoader, `${baseUrl}/${spec.orm}`, false),
+    loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/${spec.normal}`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/${spec.orm}`, false, tier),
   ]);
 
   const matteMat = new THREE.MeshStandardMaterial({
@@ -300,15 +303,16 @@ export interface LoadedCampPropAsset {
  */
 export async function loadCampMapStones(
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampPropAsset> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/camp_map_stones.glb`),
-    loadTexture(texLoader, `${baseUrl}/camp_map_stones_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/camp_map_stones_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/camp_map_stones_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_map_stones_orm.png`, false, tier),
   ]);
 
   const stoneMat = new THREE.MeshStandardMaterial({
@@ -316,6 +320,7 @@ export async function loadCampMapStones(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(1.0, 1.0),
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.72 } : {}),
     roughnessMap: ormTex,
     roughness: 1.0,
     metalness: 0.0,
@@ -378,15 +383,16 @@ export interface LoadedCampSandDunes {
  */
 export async function loadCampSandDunes(
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampSandDunes> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/camp_sand_dunes.glb`),
-    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_orm.png`, false, tier),
   ]);
 
   for (const tex of [albedoTex, normalTex, ormTex]) {
@@ -400,7 +406,7 @@ export async function loadCampSandDunes(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(1.15, 1.15),
-    roughness: 0.92,
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.65, roughnessMap: ormTex, roughness: 1.0 } : { roughness: 0.92 }),
     metalness: 0.0,
     vertexColors: true,
     emissive: new THREE.Color(0x000000),
@@ -465,15 +471,16 @@ export interface LoadedCampAsset {
  */
 export async function loadCampRedRockCliffs(
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampAsset> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/camp_red_rock_cliffs.glb`),
-    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_orm.png`, false, tier),
   ]);
 
   for (const tex of [albedoTex, normalTex, ormTex]) {
@@ -488,6 +495,7 @@ export async function loadCampRedRockCliffs(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.45, 0.45),
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.65 } : {}),
     roughnessMap: ormTex,
     roughness: 0.96,
     metalness: 0.02,
@@ -542,15 +550,16 @@ export async function loadCampRedRockCliffs(
  */
 export async function loadCampSunShape(
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampAsset> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/camp_sun_shape.glb`),
-    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_sun_shape_orm.png`, false, tier),
   ]);
 
   const mat = new THREE.MeshStandardMaterial({
@@ -558,6 +567,7 @@ export async function loadCampSunShape(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.85, 0.85),
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.72 } : {}),
     roughnessMap: ormTex,
     roughness: 0.72,
     metalness: 0.52,
@@ -613,15 +623,16 @@ export async function loadCampSunShape(
  */
 export async function loadCampRolledMaps(
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampAsset> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/camp_rolled_maps.glb`),
-    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_orm.png`, false, tier),
   ]);
 
   const mat = new THREE.MeshStandardMaterial({
@@ -629,6 +640,7 @@ export async function loadCampRolledMaps(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.7, 0.7),
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.7 } : {}),
     roughnessMap: ormTex,
     roughness: 0.92,
     metalness: 0.0,
@@ -684,15 +696,16 @@ export async function loadCampRolledMaps(
  */
 export async function loadCampMetalCans(
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampAsset> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/camp_metal_cans.glb`),
-    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_orm.png`, false, tier),
   ]);
 
   const mat = new THREE.MeshStandardMaterial({
@@ -700,6 +713,7 @@ export async function loadCampMetalCans(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.75, 0.75),
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.7 } : {}),
     roughnessMap: ormTex,
     roughness: 0.85,
     metalness: 0.42,
@@ -755,15 +769,16 @@ export async function loadCampMetalCans(
  */
 export async function loadCampTentBarrel(
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampAsset> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/camp_tent_barrel.glb`),
-    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/camp_tent_barrel_orm.png`, false, tier),
   ]);
 
   const mat = new THREE.MeshStandardMaterial({
@@ -771,6 +786,7 @@ export async function loadCampTentBarrel(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(0.8, 0.8),
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.72 } : {}),
     roughnessMap: ormTex,
     roughness: 0.92,
     metalnessMap: ormTex,
@@ -837,15 +853,16 @@ interface CampBakedAssetOptions {
 async function loadCampBakedAsset(
   opts: CampBakedAssetOptions,
   baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
 ): Promise<LoadedCampAsset> {
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
   const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/${opts.prefix}.glb`),
-    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_albedo.png`, true),
-    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_normal.png`, false),
-    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_orm.png`, false),
+    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_albedo.png`, true, tier),
+    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_normal.png`, false, tier),
+    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_orm.png`, false, tier),
   ]);
 
   const ns = opts.normalScale ?? 0.85;
@@ -854,6 +871,7 @@ async function loadCampBakedAsset(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(ns, ns),
+    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: opts.aoIntensity ?? 0.72 } : {}),
     roughnessMap: ormTex,
     roughness: opts.roughness ?? 0.92,
     metalnessMap: opts.useMetalnessMap ? ormTex : null,
@@ -903,7 +921,7 @@ async function loadCampBakedAsset(
   };
 }
 
-export function loadCampCanvasTent(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampCanvasTent(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_canvas_tent',
@@ -918,10 +936,11 @@ export function loadCampCanvasTent(baseUrl = CAMP_ASSETS_BASE_URL): Promise<Load
       doubleSided: true,
     },
     baseUrl,
+    tier,
   );
 }
 
-export function loadCampClosedCrates(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampClosedCrates(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_closed_crates',
@@ -935,10 +954,11 @@ export function loadCampClosedCrates(baseUrl = CAMP_ASSETS_BASE_URL): Promise<Lo
       receiveShadow: true,
     },
     baseUrl,
+    tier,
   );
 }
 
-export function loadCampMapTable(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampMapTable(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_map_table',
@@ -952,10 +972,11 @@ export function loadCampMapTable(baseUrl = CAMP_ASSETS_BASE_URL): Promise<Loaded
       receiveShadow: true,
     },
     baseUrl,
+    tier,
   );
 }
 
-export function loadCampOpenCrate(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampOpenCrate(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_open_crate',
@@ -970,10 +991,11 @@ export function loadCampOpenCrate(baseUrl = CAMP_ASSETS_BASE_URL): Promise<Loade
       receiveShadow: true,
     },
     baseUrl,
+    tier,
   );
 }
 
-export function loadCampFlatMap(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampFlatMap(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_flat_map',
@@ -988,10 +1010,11 @@ export function loadCampFlatMap(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedC
       doubleSided: true,
     },
     baseUrl,
+    tier,
   );
 }
 
-export function loadCampOilLamp(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampOilLamp(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_oil_lamp',
@@ -1006,10 +1029,11 @@ export function loadCampOilLamp(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedC
       receiveShadow: true,
     },
     baseUrl,
+    tier,
   );
 }
 
-export function loadCampShovel(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampShovel(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_shovel',
@@ -1025,10 +1049,11 @@ export function loadCampShovel(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCa
       doubleSided: true,
     },
     baseUrl,
+    tier,
   );
 }
 
-export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
   return loadCampBakedAsset(
     {
       prefix: 'camp_desert_pebbles',
@@ -1042,5 +1067,6 @@ export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL): Promise<L
       receiveShadow: true,
     },
     baseUrl,
+    tier,
   );
 }
