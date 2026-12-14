@@ -1108,6 +1108,22 @@ const AIR_VERT = /* glsl */ `
   }
 `;
 
+/**
+ * The air's made pieces: Blender models and their maps, read by the gallery's loader before the air is built. A made
+ * piece is written where its own shader stands: there it adds its field to GalleryAirMade and its reader to this list.
+ */
+export interface GalleryAirMadeFiles {
+  /** A model of the gallery's architecture folder, as read (its scene). */
+  readonly model: (file: string) => Promise<THREE.Object3D>;
+  /** A map of that folder. colour: true for a colour map (sRGB), false for plain numbers. */
+  readonly map: (file: string, colour: boolean) => Promise<THREE.Texture>;
+}
+const AIR_MADE_READERS: Array<(files: GalleryAirMadeFiles) => Promise<GalleryAirMade>> = [];
+/** Reads every made piece of the air. */
+export async function readGalleryAirMade(files: GalleryAirMadeFiles): Promise<GalleryAirMade> {
+  return Object.assign({}, ...(await Promise.all(AIR_MADE_READERS.map((read) => read(files))))) as GalleryAirMade;
+}
+
 const AIR_NOISE = /* glsl */ `
   float gHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
   float gNoise( vec2 p ) {
@@ -1116,6 +1132,44 @@ const AIR_NOISE = /* glsl */ `
   }
   float gFbm( vec2 p ) { return 0.55 * gNoise( p ) + 0.3 * gNoise( p * 2.1 + 3.7 ) + 0.15 * gNoise( p * 4.3 + 9.1 ); }
 `;
+
+/**
+ * The far void's curtain as it was made in Blender (parts row gallery.void-curtain): the cloth (void_curtain.glb), where
+ * the model hangs it, and the map of its colour (maps/void_curtain_albedo.png).
+ */
+export interface GalleryVoidCurtain {
+  readonly geometry: THREE.BufferGeometry;
+  readonly position: THREE.Vector3;
+  readonly map: THREE.Texture;
+}
+
+/** What the made model holds (pipeline/blender/gallery_hall/make_void_curtain.py): any other is refused. */
+export const GALLERY_VOID_CURTAIN = {
+  // (beside the architecture folder the loader reads from, in the air's own: public/assets/gallery/air)
+  glb: '../air/void_curtain.glb',
+  map: '../air/maps/void_curtain_albedo.png',
+  triangles: 2,
+} as const;
+
+export interface GalleryAirMade {
+  readonly curtain?: GalleryVoidCurtain;
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, map] = await Promise.all([files.model(GALLERY_VOID_CURTAIN.glb), files.map(GALLERY_VOID_CURTAIN.map, true)]);
+  const found: THREE.Mesh[] = [];
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) found.push(child);
+  });
+  if (found.length !== 1) throw new Error(`gallery air: ${GALLERY_VOID_CURTAIN.glb} holds ${found.length} meshes, not 1`);
+  const geometry = found[0].geometry as THREE.BufferGeometry;
+  const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+  if (triangles !== GALLERY_VOID_CURTAIN.triangles) {
+    throw new Error(`gallery air: ${GALLERY_VOID_CURTAIN.glb} holds ${triangles} triangles, not ${GALLERY_VOID_CURTAIN.triangles}`);
+  }
+  scene.updateMatrixWorld(true);
+  return { curtain: { geometry, position: found[0].getWorldPosition(new THREE.Vector3()), map } };
+});
 
 const STREAM_FRAG = /* glsl */ `
   uniform float uTimeS;
@@ -1157,51 +1211,32 @@ const STREAM_FRAG = /* glsl */ `
   }
 `;
 
-// flat sheets of haze low over the flagstones: wisps drawn in the floor's own plan, so they lie along it
-const MIST_FRAG = /* glsl */ `
+// the floor mist: flat sheets of haze low over the flagstones, billows standing on the floor and banks rolling across
+// the aisle. Every card's shape and the mist in it are the made maps' (floor_mist_shape.png and floor_mist_density.png,
+// baked in Blender by pipeline/blender/gallery_hall/make_floor_mist.py); here is only how the mist drifts (the card's
+// window sliding along its strip of the density map), how it thins with distance and how it is lit
+const MADE_MIST_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uShare;
-  uniform float uSeed;
-  uniform vec2 uMid;
+  uniform sampler2D uShape;
+  uniform sampler2D uDensity;
+  uniform vec4 uShapeAt;
+  uniform vec4 uDensityAt;
+  uniform vec4 uAlong;
+  uniform vec3 uAcross;
+  uniform float uFull;
+  uniform float uFar;
+  uniform vec3 uColor;
   varying vec2 vUv;
   varying float vDepth;
-  varying vec3 vWorld;
-  ${AIR_NOISE}
   void main() {
-    vec2 p = vWorld.xz;
-    vec2 warp = vec2( gFbm( p * 0.33 + uSeed * 5.0 + vec2( uTimeS * 0.012, 0.0 ) ), gFbm( p * 0.33 + uSeed * 9.0 + 4.0 ) );
-    float n = gFbm( p * vec2( 0.75, 0.5 ) + warp * 2.4 + uSeed * 13.0 + vec2( 0.0, uTimeS * 0.008 ) );
-    float wisp = smoothstep( 0.3, 0.7, n ) * ( 0.6 + 0.8 * smoothstep( 0.5, 0.85, n ) );
-    float side = 1.0 - smoothstep( 1.3, 3.0, abs( p.x ) );
-    float along = exp( - pow( ( p.y - uMid.x ) / uMid.y, 2.0 ) );
-    float edge = smoothstep( 0.0, 0.15, vUv.y ) * smoothstep( 1.0, 0.85, vUv.y ) * smoothstep( 0.0, 0.12, vUv.x ) * smoothstep( 1.0, 0.88, vUv.x );
-    float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
-    float a = wisp * side * along * edge * fade * uShare;
+    float shape = texture2D( uShape, uShapeAt.xy + vUv * uShapeAt.zw ).r;
+    vec2 at = vec2( fract( uAlong.x + dot( vUv, uAlong.yz ) + uAlong.w * uTimeS ), uAcross.x + dot( vUv, uAcross.yz ) );
+    float density = texture2D( uDensity, uDensityAt.xy + at * uDensityAt.zw ).r * uFull;
+    float fade = exp( - pow( uFar * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
+    float a = shape * density * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.96, 0.65, 0.34 ) * a, a );
-  }
-`;
-
-// banks rolling across the aisle: dense at the floor, a torn billowing top, no straight edge
-const BANK_FRAG = /* glsl */ `
-  uniform float uTimeS;
-  uniform float uShare;
-  uniform float uSeed;
-  varying vec2 vUv;
-  varying float vDepth;
-  varying vec3 vWorld;
-  ${AIR_NOISE}
-  void main() {
-    float x = vWorld.x;
-    float top = 0.28 + 0.62 * gFbm( vec2( x * 0.55 + uSeed * 7.0 + uTimeS * 0.014, uSeed * 3.0 ) );
-    float body = 1.0 - smoothstep( top * 0.25, top, vUv.y );
-    float inner = 0.45 + 0.55 * gFbm( vec2( x * 1.2 + uSeed * 11.0 - uTimeS * 0.01, vUv.y * 3.4 + uSeed ) );
-    float side = 1.0 - smoothstep( 2.4, 3.7, abs( x ) );
-    float foot = smoothstep( 0.0, 0.05, vUv.y );
-    float fade = smoothstep( 1.5, 4.5, vDepth );
-    float a = body * inner * side * foot * fade * uShare;
-    if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.96, 0.65, 0.34 ) * a, a );
+    gl_FragColor = vec4( uColor * a, a );
   }
 `;
 
@@ -1227,74 +1262,236 @@ const PUFF_FRAG = /* glsl */ `
   }
 `;
 
+/** One card of the floor mist as it was made in Blender: where its tiles lie in the two maps and how its mist drifts. */
+export interface GalleryFloorMistCard {
+  readonly kind: 'sheet' | 'billow' | 'bank';
+  readonly geometry: THREE.BufferGeometry;
+  /** x, y, width, height of its tile in the shape map and in the density map, as shares of the map. */
+  readonly shapeAt: readonly number[];
+  readonly densityAt: readonly number[];
+  /** How far along its strip of the density map a point of the card reads: start, per u, per v, per second. */
+  readonly along: readonly number[];
+  /** How far across the strip: start, per u, per v. */
+  readonly across: readonly number[];
+  /** The amount of mist the density map writes as white. */
+  readonly full: number;
+  /** Where the card stands along the hall (m). */
+  readonly z: number;
+}
+
+/**
+ * The floor mist as it was made in Blender (parts row gallery.floor-mist): the model's cards by name (floor_mist.glb),
+ * the map of their shapes (maps/floor_mist_shape.png) and the map of the mist in them (maps/floor_mist_density.png).
+ */
+export interface GalleryFloorMist {
+  readonly cards: ReadonlyMap<string, GalleryFloorMistCard>;
+  readonly shape: THREE.Texture;
+  readonly density: THREE.Texture;
+}
+
+/**
+ * The floor mist's one table: what the made model and maps hold (pipeline/blender/gallery_hall/make_floor_mist.py; any
+ * other is refused), how each kind of card is lit, and what the three files may weigh. Its own test
+ * (floorMist.test.ts) reads every number from here.
+ */
+export const GALLERY_FLOOR_MIST = {
+  /** The three files, from the hall's own folder of made parts: the mist has a folder of its own beside it. */
+  glb: '../air/floor_mist.glb',
+  shape: '../air/maps/floor_mist_shape.png',
+  density: '../air/maps/floor_mist_density.png',
+  /** How many of each: the sheets and billows as the hall's own numbers have them (GALLERY_POLISH), the banks here. */
+  sheets: GALLERY_POLISH.mistCards,
+  billows: GALLERY_POLISH.mistPuffs,
+  banks: 7,
+  trianglesACard: 2,
+  /** How each kind of card is lit: how soon it thins with distance (0: it does not) and its colour. */
+  lit: {
+    sheet: { far: 0.036, color: [0.96, 0.65, 0.34] },
+    billow: { far: 0.036, color: [0.96, 0.66, 0.35] },
+    bank: { far: 0, color: [0.96, 0.65, 0.34] },
+  },
+  /** The model and its two maps together weigh no more than this (bytes). */
+  bytesAtMost: 500_000,
+} as const;
+
+export interface GalleryAirMade {
+  readonly mist?: GalleryFloorMist;
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, shape, density] = await Promise.all([
+    files.model(GALLERY_FLOOR_MIST.glb),
+    files.map(GALLERY_FLOOR_MIST.shape, false),
+    files.map(GALLERY_FLOOR_MIST.density, false),
+  ]);
+  // a card's tile lies among the others' and its strip goes round: the maps are read as they stand, never from a
+  // smaller copy
+  for (const map of [shape, density]) {
+    map.generateMipmaps = false;
+    map.minFilter = THREE.LinearFilter;
+    map.magFilter = THREE.LinearFilter;
+    map.anisotropy = 1;
+    map.needsUpdate = true;
+  }
+  const cards = new Map<string, GalleryFloorMistCard>();
+  const count = { sheet: 0, billow: 0, bank: 0 };
+  scene.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const geometry = child.geometry as THREE.BufferGeometry;
+    const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+    const u = child.userData as Partial<Omit<GalleryFloorMistCard, 'geometry'>>;
+    const whole = (list: readonly number[] | undefined, n: number): list is readonly number[] =>
+      Array.isArray(list) && list.length === n && list.every((q) => Number.isFinite(q));
+    if (
+      (u.kind !== 'sheet' && u.kind !== 'billow' && u.kind !== 'bank') ||
+      triangles !== GALLERY_FLOOR_MIST.trianglesACard ||
+      !whole(u.shapeAt, 4) ||
+      !whole(u.densityAt, 4) ||
+      !whole(u.along, 4) ||
+      !whole(u.across, 3) ||
+      typeof u.full !== 'number' ||
+      typeof u.z !== 'number'
+    ) {
+      throw new Error(`gallery air: ${GALLERY_FLOOR_MIST.glb}: the card ${child.name} is not as it was made`);
+    }
+    count[u.kind]++;
+    cards.set(child.name, {
+      kind: u.kind,
+      geometry,
+      shapeAt: u.shapeAt,
+      densityAt: u.densityAt,
+      along: u.along,
+      across: u.across,
+      full: u.full,
+      z: u.z,
+    });
+  });
+  if (count.sheet !== GALLERY_FLOOR_MIST.sheets || count.billow !== GALLERY_FLOOR_MIST.billows || count.bank !== GALLERY_FLOOR_MIST.banks) {
+    throw new Error(
+      `gallery air: ${GALLERY_FLOOR_MIST.glb} holds ${count.sheet} sheets, ${count.billow} billows, ${count.bank} banks, not ${GALLERY_FLOOR_MIST.sheets}, ${GALLERY_FLOOR_MIST.billows}, ${GALLERY_FLOOR_MIST.banks}`,
+    );
+  }
+  return { mist: { cards, shape, density } };
+});
+
 // gossamer: hair-fine threads one or two pixels wide whatever the distance, broken and torn, nothing between them
 const WEB_FRAG = /* glsl */ `
   uniform float uShare;
-  uniform vec3 uColor;
   uniform vec2 uGlow;
+  uniform sampler2D uMap;
+  uniform sampler2D uFilm;
+  uniform vec2 uFilmScale;
+  uniform vec4 uSeen;
   varying vec2 vUv;
   varying float vDepth;
-  varying float vKind;
   varying vec3 vWorld;
-  ${AIR_NOISE}
-  float gThread( float x, float w ) {
-    float d = abs( fract( x ) - 0.5 ) / max( fwidth( x ), 1e-5 );
-    return 1.0 - smoothstep( w * 0.5, w * 1.5, d );
-  }
   void main() {
-    float a = 0.0;
-    float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
-    if ( vKind < 0.5 ) {
-      // strands hung from capital to capital, each with its own sag, a few short filaments between them
-      float u = vUv.x;
-      float v = 1.0 - vUv.y;
-      float sag = 4.0 * u * ( 1.0 - u );
-      float pv = max( fwidth( v ), 1e-5 );
-      for ( int j = 0; j < 9; j ++ ) {
-        float fj = float( j ) / 8.0;
-        float h = gHash( vec2( fj * 13.0, seed ) );
-        float vj = 0.04 + 0.1 * fj + ( 0.1 + 0.5 * fj ) * sag * ( 0.75 + 0.5 * h ) + 0.012 * sin( u * 31.0 + h * 40.0 )
-          + 0.035 * sag * sin( u * 6.3 + h * 20.0 ) + 0.02 * sin( u * 13.0 + h * 9.0 + seed );
-        float d = abs( v - vj ) / pv;
-        float broken = smoothstep( 0.3, 0.55, gNoise( vec2( u * 9.0 + h * 50.0, fj * 7.0 + seed ) ) );
-        a += ( 0.7 * exp( - d * d * 0.22 ) + 0.1 * exp( - d * d * 0.014 ) ) * broken * ( 0.45 + 0.55 * h );
-      }
-      float cell = floor( u * 90.0 );
-      float gate = step( 0.62, gHash( vec2( cell, seed + 3.0 ) ) );
-      float top = 0.04 + 0.1 * sag;
-      float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
-      // the short filaments hang crooked, never ruled
-      a += gate * gThread( ( u + 0.005 * sin( v * 31.0 + cell * 1.7 ) + 0.004 * sin( v * 67.0 + cell ) ) * 90.0, 2.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.08, low, v ) ) * 0.22;
-      // the dusty film hung between the strands
-      a += 0.34 * smoothstep( 0.3, 0.62, gFbm( vec2( u * 19.0 + seed, v * 15.0 ) ) + 0.12 ) * smoothstep( top, top + 0.09, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
-      a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
-      // whole lengths gone, and each span hangs to its own side
-      a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
-      // up between the capitals (never nearer the eye than about 4.5 m) a thread finer than a pixel shows dimmer, not
-      // wider: held at two pixels each, the bunched strands added up to a pale solid blade behind the bells
-      a *= mix( 1.0, clamp( 0.005 / pv, 0.0, 1.0 ), step( 0.5, vWorld.y ) );
-    } else {
-      // a torn fan of threads from a corner, a few sagging arcs across it, fading out before any edge
-      float r = vUv.x;
-      float sp0 = clamp( ( vUv.y - 0.5 ) / max( r, 0.001 ) + 0.5, 0.0, 1.0 );
-      // threads that bow and sag instead of running straight from the corner
-      float sp = clamp( sp0 + 0.07 * r * sin( r * 6.5 + seed * 1.3 + sp0 * 4.0 ) + 0.09 * r * r, 0.0, 1.0 );
-      float radial = gThread( sp * 15.0 + 0.5, 2.0 ) * step( 0.3, gHash( vec2( floor( sp * 15.0 + 0.5 ), seed ) ) );
-      float q = r * 17.0 * ( 1.0 + 0.2 * abs( sin( sp * 15.0 * 3.14159 ) ) ) + 0.5 * sin( sp * 9.0 + seed );
-      float arcs = gThread( q, 2.0 ) * step( 0.45, gHash( vec2( floor( q ), floor( sp * 15.0 ) + seed ) ) );
-      float torn = smoothstep( 0.36, 0.66, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.14 ) * ( 0.65 + 0.35 * gHash( vec2( seed, 11.0 ) ) );
-      float hold = smoothstep( 0.06, 0.22, r ) * ( 1.0 - smoothstep( 0.62, 0.96, r + 0.25 * gNoise( vec2( sp * 9.0, seed ) ) ) )
-        * smoothstep( 0.0, 0.14, sp ) * smoothstep( 1.0, 0.86, sp );
-      a = ( 0.6 * radial + 0.42 * arcs + 0.18 * gFbm( vec2( sp * 7.0 + seed, r * 9.0 ) ) ) * torn * hold;
+    // every thread and the film between them are the made maps' (cobweb_drapes_albedo.png and cobweb_drapes_film.png,
+    // baked in Blender by pipeline/blender/gallery_hall/make_cobweb_drapes.py); here is only how they are lit and seen
+    float high = step( 0.5, vWorld.y );
+    // up between the capitals (never nearer the eye than about 4.5 m) the map's threads are finer than a pixel: each is
+    // read soft twice, once for its glint (uSeen.x pixels each way) and once for the glow round it (uSeen.y pixels, at
+    // uSeen.z of the glint), so a thread finer than a pixel shows dimmer, not wider
+    vec2 px = dFdx( vUv );
+    vec2 py = dFdy( vUv );
+    // (a sheet hung on the slant of the picture is read up to 1.41 times softer, as it always was)
+    float slant = ( abs( px.y ) + abs( py.y ) ) / max( length( vec2( px.y, py.y ) ), 1e-7 );
+    // one reading of the map serves both kinds of sheet: the low nets as they lie (the picture's own slopes), the high
+    // sheets at their glint's softness; the glow is read only where it is used (three readings a pixel at most, not four)
+    float soft = mix( 1.0, uSeen.x * slant, high );
+    vec4 web = texture2DGradEXT( uMap, vUv, px * soft, py * soft );
+    float threads = web.a;
+    if ( high > 0.5 ) {
+      float glow = texture2DGradEXT( uMap, vUv, px * uSeen.y * slant, py * uSeen.y * slant ).a;
+      threads = ( web.a + uSeen.z * glow ) * uSeen.w;
     }
+    // and the dusty film thins out as its sheet is drawn smaller (as it always has)
+    float film = texture2D( uFilm, vUv ).r * uFilmScale.x;
+    float pv = max( fwidth( vUv.y ) / uFilmScale.y, 1e-5 );
+    film *= mix( 1.0, clamp( 0.005 / pv, 0.0, 1.0 ), high );
     float lightHere = uShare * ( 0.45 + 0.55 * exp( - pow( ( vWorld.z - uGlow.x ) / uGlow.y, 2.0 ) ) );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
-    a = clamp( a, 0.0, 1.0 ) * fade * lightHere;
+    float a = clamp( threads + film, 0.0, 1.0 ) * fade * lightHere;
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim
-    gl_FragColor = vec4( uColor * a * ( 0.9 + 0.2 * a ), a );
+    // the thread map's colour is one colour on every texel (GALLERY_COBWEB_DRAPES.threadColourFlat), so a soft reading
+    // of it returns that colour as the file writes it (sRGB numbers): it is turned to light here, once a pixel, and
+    // not on the card at each of the many texels a soft reading takes (the card holds the map as plain numbers)
+    vec3 thread = mix(
+      pow( web.rgb * 0.9478672986 + vec3( 0.0521327014 ), vec3( 2.4 ) ),
+      web.rgb * 0.0773993808,
+      vec3( lessThanEqual( web.rgb, vec3( 0.04045 ) ) )
+    );
+    gl_FragColor = vec4( thread * a * ( 0.9 + 0.2 * a ), a );
   }
 `;
+
+/**
+ * The hung webs as they were made in Blender (parts row gallery.cobweb-drapes): the model's sheets (cobweb_drapes.glb),
+ * the map of their threads (maps/cobweb_drapes_albedo.png) and the map of the dusty film between them
+ * (maps/cobweb_drapes_film.png).
+ */
+export interface GalleryCobwebDrapes {
+  readonly geometry: THREE.BufferGeometry;
+  readonly map: THREE.Texture;
+  readonly film: THREE.Texture;
+}
+
+/** What the made model holds (pipeline/blender/gallery_hall/make_cobweb_drapes.py): any other is refused. */
+export const GALLERY_COBWEB_DRAPES = {
+  // (beside the architecture folder the loader reads from, in the air's own: public/assets/gallery/air)
+  glb: '../air/cobweb_drapes.glb',
+  map: '../air/maps/cobweb_drapes_albedo.png',
+  film: '../air/maps/cobweb_drapes_film.png',
+  /**
+   * The thread map's colour is ONE colour on every texel (the Blender script writes it so; cobwebDrapes.test.ts reads
+   * the file and holds it to that): the card holds the map as plain numbers and the shader turns the colour to light
+   * after its soft reading (the same colour whichever comes first, only when it is one colour).
+   */
+  threadColourFlat: true,
+  /** The film map's white (FILM_FULL in the Blender script). */
+  filmFull: 0.6,
+  /** A run of strands between two capitals: its height in the maps, as a share of the maps' height. */
+  highSheetV: 304 / 2048,
+  /** A run of strands: the thread map's white (THREAD_FULL in the Blender script). */
+  threadFull: 4.0,
+  /** A run of strands, how its fine threads are read: the glint over this many pixels each way... */
+  glintPx: 3.0,
+  /** ...and the glow round it over this many, at this share of the glint. */
+  glowPx: 12.0,
+  glowShare: 0.6 / 1.05,
+  triangles: 22,
+  /** 3 runs of strands and 2 fans a side. */
+  sheets: 10,
+  /** 1 low net and 1 low fan a side. */
+  lowDrapes: 4,
+} as const;
+
+export interface GalleryAirMade {
+  readonly drapes?: GalleryCobwebDrapes;
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, map, film] = await Promise.all([
+    files.model(GALLERY_COBWEB_DRAPES.glb),
+    files.map(GALLERY_COBWEB_DRAPES.map, false),
+    files.map(GALLERY_COBWEB_DRAPES.film, false),
+  ]);
+  const found: THREE.BufferGeometry[] = [];
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) found.push(child.geometry as THREE.BufferGeometry);
+  });
+  if (found.length !== 1) throw new Error(`gallery air: ${GALLERY_COBWEB_DRAPES.glb} holds ${found.length} meshes, not 1`);
+  const geometry = found[0];
+  const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+  if (triangles !== GALLERY_COBWEB_DRAPES.triangles) {
+    throw new Error(`gallery air: ${GALLERY_COBWEB_DRAPES.glb} holds ${triangles} triangles, not ${GALLERY_COBWEB_DRAPES.triangles}`);
+  }
+  // the film map is read in its red only: one channel on the card, not four
+  film.format = THREE.RedFormat;
+  film.needsUpdate = true;
+  return { drapes: { geometry, map, film } };
+});
 
 /**
  * The air low over the floor and the webs: flat wispy sheets and billows of golden haze over the midground
@@ -1302,7 +1499,7 @@ const WEB_FRAG = /* glsl */ `
  * both sides, and torn fans of thread from the Bay 1 plinths up to the columns beside them. All of it follows the
  * lit torches: none lit, none of it shows.
  */
-export function createGalleryAir(seed: number): GalleryAirRig {
+export function createGalleryAir(seed: number, made: GalleryAirMade = {}): GalleryAirRig {
   const P = GALLERY_POLISH;
   const group = new THREE.Group();
   group.name = 'gallery_air';
@@ -1311,72 +1508,64 @@ export function createGalleryAir(seed: number): GalleryAirRig {
   const gains: number[] = [];
   const base = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide } as const;
 
-  // flat sheets
-  const sheetGeo = new THREE.PlaneGeometry(7.0, 21);
-  sheetGeo.rotateX(-Math.PI / 2);
-  for (let k = 0; k < P.mistCards; k++) {
-    const f = P.mistCards > 1 ? k / (P.mistCards - 1) : 0;
+  // the floor mist: every card, its shape and the mist in it are the made model's and maps' (floor_mist.glb,
+  // maps/floor_mist_shape.png, maps/floor_mist_density.png, made in Blender by
+  // pipeline/blender/gallery_hall/make_floor_mist.py); here is only how strongly each is lit. A card that was not
+  // handed in is empty: nothing lies there
+  const madeMist = made.mist;
+  const sheetGeo = new THREE.BufferGeometry();
+  const mistCard = (name: string, gain: number): void => {
+    const card = madeMist?.cards.get(name);
+    const lit = GALLERY_FLOOR_MIST.lit[card?.kind ?? 'sheet'];
     const mat = new THREE.ShaderMaterial({
       ...base,
       vertexShader: AIR_VERT,
-      fragmentShader: MIST_FRAG,
+      fragmentShader: MADE_MIST_FRAG,
       uniforms: {
         uTimeS: { value: 0 },
         uShare: { value: 0 },
-        uSeed: { value: hash01(seed, k, 91) * 10 },
-        uMid: { value: new THREE.Vector2(P.mistMidZ, P.mistSpreadZ) },
+        uShape: { value: madeMist?.shape ?? null },
+        uDensity: { value: madeMist?.density ?? null },
+        uShapeAt: { value: new THREE.Vector4().fromArray(card?.shapeAt ?? [0, 0, 0, 0]) },
+        uDensityAt: { value: new THREE.Vector4().fromArray(card?.densityAt ?? [0, 0, 0, 0]) },
+        uAlong: { value: new THREE.Vector4().fromArray(card?.along ?? [0, 0, 0, 0]) },
+        uAcross: { value: new THREE.Vector3().fromArray(card?.across ?? [0, 0, 0]) },
+        uFull: { value: card?.full ?? 0 },
+        uFar: { value: lit.far },
+        uColor: { value: new THREE.Vector3().fromArray(lit.color) },
       },
     });
-    const sheet = new THREE.Mesh(sheetGeo, mat);
-    sheet.name = `gallery_floor_mist_${k}`;
-    sheet.position.set(0, floorY + P.mistLowM + 0.05 + f * f * (P.mistHighM - P.mistLowM) * 0.6, P.mistMidZ);
-    sheet.renderOrder = 7;
-    sheet.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(sheet);
+    const mesh = new THREE.Mesh(card?.geometry ?? sheetGeo, mat);
+    mesh.name = name;
+    mesh.renderOrder = 7;
+    mesh.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
+    group.add(mesh);
     mats.push(mat);
-    gains.push(P.mistPeak * (1 - 0.5 * f));
+    gains.push(gain);
+  };
+  // flat sheets: the higher, the thinner
+  for (let k = 0; k < P.mistCards; k++) {
+    const f = P.mistCards > 1 ? k / (P.mistCards - 1) : 0;
+    mistCard(`gallery_floor_mist_${k}`, P.mistPeak * (1 - 0.5 * f));
   }
-  // billows
+  // billows: thinner the farther from the middle of the mist
   const puffGeo = new THREE.PlaneGeometry(1, 1);
   for (let k = 0; k < P.mistPuffs; k++) {
-    const z = P.mistMidZ + (hash01(seed, k, 96) - 0.45) * 2.6 * P.mistSpreadZ;
-    const wide = 2.0 + 2.0 * hash01(seed, k, 97);
-    const tall = 0.7 + 0.8 * hash01(seed, k, 98);
-    const mat = new THREE.ShaderMaterial({
-      ...base,
-      vertexShader: AIR_VERT,
-      fragmentShader: PUFF_FRAG,
-      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: hash01(seed, k, 99) * 10 } },
-    });
-    const puff = new THREE.Mesh(puffGeo, mat);
-    puff.name = `gallery_floor_billow_${k}`;
-    puff.scale.set(wide, tall, 1);
-    puff.position.set((hash01(seed, k, 92) - 0.5) * 4.4, floorY + P.mistLowM + tall * 0.42, z);
-    puff.renderOrder = 7;
-    puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(puff);
-    mats.push(mat);
-    gains.push(P.mistPuffPeak * Math.exp(-(((z - P.mistMidZ) / (1.4 * P.mistSpreadZ)) ** 2)) * (0.6 + 0.4 * hash01(seed, k, 100)));
+    const z = madeMist?.cards.get(`gallery_floor_billow_${k}`)?.z ?? P.mistMidZ;
+    mistCard(
+      `gallery_floor_billow_${k}`,
+      P.mistPuffPeak * Math.exp(-(((z - P.mistMidZ) / (1.4 * P.mistSpreadZ)) ** 2)) * (0.6 + 0.4 * hash01(seed, k, 100)),
+    );
   }
 
-  // rolling banks across the aisle, Bays 3-5: dense low, torn tops, thinning towards the dark end
-  const bankGeo = new THREE.PlaneGeometry(7.6, 1.5);
-  const bankZ = [-81.6, -83.6, -85.6, -87.4, -89.2, -91.0, -92.6];
-  bankZ.forEach((z, k) => {
-    const mat = new THREE.ShaderMaterial({
-      ...base,
-      vertexShader: AIR_VERT,
-      fragmentShader: BANK_FRAG,
-      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: hash01(seed, k, 121) * 10 } },
-    });
-    const bank = new THREE.Mesh(bankGeo, mat);
-    bank.name = `gallery_floor_bank_${k}`;
-    bank.position.set(0, floorY + 0.75, z);
-    bank.renderOrder = 7;
-    bank.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(bank);
-    mats.push(mat);
-    gains.push(0.18 * (1 - 0.62 * (k / (bankZ.length - 1))));
+  // rolling banks across the aisle, Bays 3-5: thinning towards the dark end (where each stands is the model's)
+  const bankGeo = sheetGeo;
+  const bankZ = Array.from(
+    { length: GALLERY_FLOOR_MIST.banks },
+    (_, k) => madeMist?.cards.get(`gallery_floor_bank_${k}`)?.z ?? P.mistMidZ,
+  );
+  bankZ.forEach((_z, k) => {
+    mistCard(`gallery_floor_bank_${k}`, 0.18 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
   // the dust the falling sand throws up round the mound
   {
@@ -1398,81 +1587,28 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     gains.push(0.22);
   }
 
-  // webs
-  const pos: number[] = [];
-  const uv: number[] = [];
-  const kind: number[] = [];
-  let sheets = 0;
-  let lowDrapes = 0;
-  const pillarZ = [-73.85, -77.35, -80.85, -84.35];
-  for (const side of [-1, 1] as const) {
-    const x = side * 3.38;
-    // strands between the capitals, Bays 1-3
-    for (let b = 0; b < 3; b++) {
-      const zA = pillarZ[b] - 0.3;
-      const zB = pillarZ[b + 1] + 0.3;
-      const yT = 2.3 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
-      // round 18 take 3: the strands stay up between capital and beam; their lowest thread hangs clear of the kings' crowns
-      const yB = yT - 0.95 - 0.2 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
-      const xi = x - side * 0.14 * hash01(seed, b, 95);
-      pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
-      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      kind.push(0, 0, 0, 0, 0, 0);
-      sheets++;
-    }
-    // low net by the Bay 1 plinth, in the corner between plinth and floor: from its far face to the foot of the
-    // column behind. Round 18 take 3: all low webs lie below the plinth's top, so no thread crosses a king from
-    // either judged view (measured by sight lines)
-    {
-      const pzF = GALLERY_PLINTH_GRID.z0 - GALLERY_PLINTH_GRID.halfZ;
-      const xo = side * 3.46;
-      const xin = side * 3.2;
-      const netTop = P.plinthTopY - 0.07;
-      const netFoot = floorY + 0.05;
-      // (the net from the column in front to the plinth's near face is gone: from the judged views it lay across
-      // the foreground plinths' front faces as a loose scribble, not in a corner)
-      pos.push(xo, netTop, pzF - 0.03, xin, netFoot, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pillarZ[1] + 0.38);
-      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      kind.push(0, 0, 0, 0, 0, 0);
-      lowDrapes++;
-    }
-    // fans from the Bay 1 plinth: its front outer corner to the column in front, its back corner to the column behind
-    const px = side * GALLERY_PLINTH_GRID.x;
-    const pz = GALLERY_PLINTH_GRID.z0 + GALLERY_PLINTH_GRID.halfZ;
-    const top = P.plinthTopY;
-    const colX = side * (3.95 - 0.4);
-    const colZ = pillarZ[0] - 0.28;
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz + 0.01, colX + side * 0.2, top - 0.1, colZ, colX + side * 0.3, floorY + 0.06, colZ);
-    uv.push(0, 0.5, 1, 0, 1, 1);
-    kind.push(1, 1, 1);
-    sheets++;
-    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, top - 0.1, pillarZ[1] + 0.3, side * 3.5, floorY + 0.06, pillarZ[1] + 0.3);
-    uv.push(0, 0.5, 1, 0, 1, 1);
-    kind.push(1, 1, 1);
-    sheets++;
-    // low dusty net: the Bay 2 plinth's front outer corner down to the column foot in front of it
-    // (the small net beside the foot of the Bay 1 column is gone: it touched neither the column nor the wall, and
-    // from the walk toward the Key Room door it stood in the picture's bottom corners as a pale striped wedge)
-    const pz2 = pz - (pillarZ[0] - pillarZ[1]);
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz2 + 0.01, side * 3.52, top - 0.1, pillarZ[1] - 0.3, side * 3.56, floorY + 0.06, pillarZ[1] - 0.3);
-    uv.push(0, 0.5, 1, 0, 1, 1);
-    kind.push(1, 1, 1);
-    lowDrapes++;
-  }
-  const webGeo = new THREE.BufferGeometry();
-  webGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  webGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  webGeo.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 1));
-  webGeo.computeBoundingBox();
-  webGeo.computeBoundingSphere();
+  // webs: the made sheets and their map (none handed in: an empty mesh, as before the model has arrived)
+  const drapes = made.drapes;
+  const webGeo = drapes?.geometry ?? new THREE.BufferGeometry();
+  const webTriangles = drapes ? (webGeo.index ? webGeo.index.count : webGeo.getAttribute('position').count) / 3 : 0;
   const webMat = new THREE.ShaderMaterial({
     ...base,
     vertexShader: AIR_VERT,
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0xe6b872) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
+      uMap: { value: drapes?.map ?? null },
+      uFilm: { value: drapes?.film ?? null },
+      uFilmScale: { value: new THREE.Vector2(GALLERY_COBWEB_DRAPES.filmFull, GALLERY_COBWEB_DRAPES.highSheetV) },
+      uSeen: {
+        value: new THREE.Vector4(
+          GALLERY_COBWEB_DRAPES.glintPx,
+          GALLERY_COBWEB_DRAPES.glowPx,
+          GALLERY_COBWEB_DRAPES.glowShare,
+          GALLERY_COBWEB_DRAPES.threadFull,
+        ),
+      },
     },
   });
   const webs = new THREE.Mesh(webGeo, webMat);
@@ -1483,25 +1619,31 @@ export function createGalleryAir(seed: number): GalleryAirRig {
 
   // the far void: a black curtain that closes only from far off, so nothing unfogged shows as a line in the dark;
   // the air (fans, motes, sand) is drawn after it and stays
+  // the cloth and its colour are the made model's and map's (void_curtain.glb, maps/void_curtain_albedo.png, made in
+  // Blender by pipeline/blender/gallery_hall/make_void_curtain.py; none handed in: nothing hangs)
+  const madeCurtain = made.curtain;
   const curtainMat = new THREE.ShaderMaterial({
     vertexShader: AIR_VERT,
+    uniforms: { uMap: { value: madeCurtain?.map ?? null } },
     fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      varying vec2 vUv;
       varying float vDepth;
       void main() {
         float a = smoothstep( ${P.voidCurtainFromM.toFixed(2)}, ${P.voidCurtainToM.toFixed(2)}, vDepth );
         if ( a < 0.002 ) discard;
-        // the scene's own background (0x020203) in linear light, so the curtain cannot be told from the dark
-        gl_FragColor = vec4( 0.000607, 0.000607, 0.000911, a );
+        // the map holds the scene's own background (0x020203), so the curtain cannot be told from the dark
+        gl_FragColor = vec4( texture2D( uMap, vUv ).rgb, a );
       }
     `,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const curtainGeo = new THREE.PlaneGeometry(9.6, 6.6);
+  const curtainGeo = madeCurtain?.geometry ?? new THREE.BufferGeometry();
   const curtain = new THREE.Mesh(curtainGeo, curtainMat);
   curtain.name = 'gallery_void_curtain';
-  curtain.position.set(0, -0.25, P.voidCurtainZ);
+  if (madeCurtain) curtain.position.copy(madeCurtain.position);
   curtain.renderOrder = -5;
   curtain.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'void_curtain', state: 'in work' };
   group.add(curtain);
@@ -1520,11 +1662,11 @@ export function createGalleryAir(seed: number): GalleryAirRig {
   update(0, 0);
   return {
     group,
-    triangles: (P.mistCards + P.mistPuffs + bankZ.length + 2) * 2 + pos.length / 9,
+    triangles: (P.mistCards + P.mistPuffs + bankZ.length + 2) * 2 + webTriangles,
     mistCards: P.mistCards,
     mistPuffs: P.mistPuffs,
-    webSheets: sheets,
-    lowDrapes,
+    webSheets: GALLERY_COBWEB_DRAPES.sheets,
+    lowDrapes: GALLERY_COBWEB_DRAPES.lowDrapes,
     update,
     dispose: () => {
       sheetGeo.dispose();

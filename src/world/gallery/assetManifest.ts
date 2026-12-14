@@ -3,6 +3,10 @@
 // loaded at runtime by src/world/gallery/architecture/loader.ts, bay1/loader.ts, and kings/loader.ts.
 
 export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
+  'gallery.void-curtain': [
+    '/assets/gallery/air/void_curtain.glb',
+    '/assets/gallery/air/maps/void_curtain_albedo.png',
+  ],
   'gallery.broken-plinth-and-rubble-under-the-toppled-king': [
     '/assets/gallery/architecture/plinth_broken.glb',
     '/assets/gallery/architecture/maps/plinth_albedo.png',
@@ -30,6 +34,11 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/lightmaps/pack_2.png',
     '/assets/gallery/architecture/lightmaps/pack_3.png',
   ],
+  'gallery.cobweb-drapes': [
+    '/assets/gallery/air/cobweb_drapes.glb',
+    '/assets/gallery/air/maps/cobweb_drapes_albedo.png',
+    '/assets/gallery/air/maps/cobweb_drapes_film.png',
+  ],
   'gallery.star-painted-ceilings': [
     '/assets/gallery/architecture/ceiling.glb',
     '/assets/gallery/architecture/maps/ceiling_albedo.png',
@@ -39,6 +48,11 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/lightmaps/pack_1.png',
     '/assets/gallery/architecture/lightmaps/pack_2.png',
     '/assets/gallery/architecture/lightmaps/pack_3.png',
+  ],
+  'gallery.floor-mist': [
+    '/assets/gallery/air/floor_mist.glb',
+    '/assets/gallery/air/maps/floor_mist_shape.png',
+    '/assets/gallery/air/maps/floor_mist_density.png',
   ],
   'gallery.gold-kings-eight-designs': [
     '/assets/gallery/bay1/king_left1.glb',
