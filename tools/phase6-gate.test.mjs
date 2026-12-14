@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
+  checkDistBudgets,
   checkPartsZeroStandins,
   evaluatePreviewProbe,
+  evaluateRoughTierBudgetNote,
   findFreezeRecord,
 } from './gates/phase-6.mjs';
 
@@ -44,5 +49,26 @@ describe('tools/gates/phase-6.mjs helpers', () => {
     expect(findFreezeRecord('- Freeze: frozen on commit 0cd69f7a9ded').found).toBe(true);
     expect(findFreezeRecord('- Freeze: not reached').found).toBe(false);
     expect(findFreezeRecord('- Keep uninstalled bronze a1df7c91. no retry on frozen host.').found).toBe(false);
+  });
+
+  it('compares dist/ budgets in decimal MB (1,000,000) and records rough-tier overs as NOTE', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dte-p6-dist-'));
+    try {
+      mkdirSync(join(dir, 'dist'), { recursive: true });
+      writeFileSync(join(dir, 'dist', 'index.html'), '<html></html>');
+      writeFileSync(join(dir, 'dist', 'big.bin'), Buffer.alloc(10_200_000, 65)); // 10.20 MB decimal (>10), 9.73 MiB (<10)
+      const cfg = { budgets: { site: { totalMb: 400, largestFileMb: 10 }, rough: { triangles: 200000, drawCalls: 100, textureMb: 256 } }, repo: { hostedFileMaxMb: 10 } };
+      const res = checkDistBudgets(dir, cfg);
+      expect(res.ok).toBe(false);
+      expect(res.largestMb).toBeCloseTo(10.2, 4);
+      expect(res.largestMib).toBeLessThan(10);
+
+      const roughNote = evaluateRoughTierBudgetNote({ triangles: 350000, drawCalls: 140, textureMb: 300 }, cfg);
+      expect(roughNote.kind).toBe('NOTE');
+      expect(roughNote.hasOvers).toBe(true);
+      expect(roughNote.overs.length).toBe(3);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

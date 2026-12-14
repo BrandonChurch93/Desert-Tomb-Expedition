@@ -8,7 +8,12 @@ import { join, relative } from 'node:path';
 import { exists, git, readText } from '../lib/checks.mjs';
 import { validateBuiltParts } from './phase-3.mjs';
 
-const MB = 1024 * 1024;
+const MB_DECIMAL = 1_000_000;
+const MIB = 1024 * 1024;
+
+function fmtTriple(bytes) {
+  return `${bytes} B (${(bytes / MB_DECIMAL).toFixed(2)} MB decimal, ${(bytes / MIB).toFixed(2)} MiB)`;
+}
 
 function findLineNumber(text, pattern) {
   const lines = text.split(/\r?\n/);
@@ -52,33 +57,57 @@ export function checkDistBudgets(root, config) {
   const totalMbLimit = config?.budgets?.site?.totalMb;
   const largestMbLimit = config?.budgets?.site?.largestFileMb;
   const hostedMaxMb = config?.repo?.hostedFileMaxMb;
-  const totalMb = totalBytes / MB;
-  const largestMb = largest.bytes / MB;
+  const totalMb = totalBytes / MB_DECIMAL;
+  const totalMib = totalBytes / MIB;
+  const largestMb = largest.bytes / MB_DECIMAL;
+  const largestMib = largest.bytes / MIB;
   const errors = [];
   if (typeof totalMbLimit !== 'number' || typeof largestMbLimit !== 'number' || typeof hostedMaxMb !== 'number') {
     errors.push('missing numeric budgets.site.totalMb / largestFileMb / repo.hostedFileMaxMb in config/showcase.json');
   } else {
     if (largestMbLimit !== hostedMaxMb) {
-      errors.push(`budgets.site.largestFileMb (${largestMbLimit}) !== repo.hostedFileMaxMb (${hostedMaxMb})`);
+      errors.push(`budgets.site.largestFileMb (${largestMbLimit} MB decimal) !== repo.hostedFileMaxMb (${hostedMaxMb} MB decimal)`);
     }
     if (totalMb > totalMbLimit) {
-      errors.push(`dist/ total ${totalMb.toFixed(2)} MB exceeds budgets.site.totalMb (${totalMbLimit} MB)`);
+      errors.push(`dist/ total ${fmtTriple(totalBytes)} > budgets.site.totalMb (${totalMbLimit} MB decimal)`);
     }
     if (largestMb > hostedMaxMb) {
-      errors.push(`dist/${largest.rel} is ${largestMb.toFixed(2)} MB, exceeds repo.hostedFileMaxMb (${hostedMaxMb} MB)`);
+      errors.push(`dist/${largest.rel} is ${fmtTriple(largest.bytes)} > repo.hostedFileMaxMb (${hostedMaxMb} MB decimal)`);
     }
   }
   return {
     present: true,
     ok: errors.length === 0,
     fileCount: files.length,
+    totalBytes,
     totalMb,
+    totalMib,
     largest,
     largestMb,
+    largestMib,
     totalMbLimit,
     hostedMaxMb,
     errors,
   };
+}
+
+/**
+ * Evaluates a measured rough-tier budget record against config.budgets.rough.
+ * Rough-tier overs are recorded as NOTE (never FAIL / never gated).
+ */
+export function evaluateRoughTierBudgetNote(measuredRough, config) {
+  const rough = config?.budgets?.rough ?? {};
+  const overs = [];
+  if (typeof measuredRough?.triangles === 'number' && typeof rough.triangles === 'number' && measuredRough.triangles > rough.triangles) {
+    overs.push(`triangles ${measuredRough.triangles} > ${rough.triangles}`);
+  }
+  if (typeof measuredRough?.drawCalls === 'number' && typeof rough.drawCalls === 'number' && measuredRough.drawCalls > rough.drawCalls) {
+    overs.push(`drawCalls ${measuredRough.drawCalls} > ${rough.drawCalls}`);
+  }
+  if (typeof measuredRough?.textureMb === 'number' && typeof rough.textureMb === 'number' && measuredRough.textureMb > rough.textureMb) {
+    overs.push(`textureMb ${measuredRough.textureMb} MB decimal > ${rough.textureMb} MB decimal`);
+  }
+  return { kind: 'NOTE', hasOvers: overs.length > 0, overs };
 }
 
 /** Checks parts/PARTS.json for zero remaining stand-ins across all units in config.units. */
@@ -243,18 +272,38 @@ export default async function phase6({ root, config, L }) {
     }
   }
 
-  // 3. Shipped site budgets (read-only on dist/ if present; thresholds from config/showcase.json) (kit/08-BUILD-ORDER.md:212)
+  // 3. Shipped site budgets (read-only on dist/ if present; thresholds from config/showcase.json in MB decimal) (kit/08-BUILD-ORDER.md:212)
   const distCheck = checkDistBudgets(root, config);
   if (!distCheck.present) {
     emitUnknown(
-      `dist/index.html:1 not present on disk; budgets.site.totalMb (${config?.budgets?.site?.totalMb} MB) and repo.hostedFileMaxMb (${config?.repo?.hostedFileMaxMb} MB) unmeasured in read-only gate [kit/08-BUILD-ORDER.md:212]`,
+      `dist/index.html:1 not present on disk; budgets.site.totalMb (${config?.budgets?.site?.totalMb} MB decimal) and repo.hostedFileMaxMb (${config?.repo?.hostedFileMaxMb} MB decimal) unmeasured in read-only gate [kit/08-BUILD-ORDER.md:212]`,
     );
   } else if (distCheck.ok) {
     L.pass(
-      `dist/index.html:1 total ${distCheck.totalMb.toFixed(2)} MB <= ${distCheck.totalMbLimit} MB, largest ${distCheck.largest.rel} (${distCheck.largestMb.toFixed(2)} MB <= ${distCheck.hostedMaxMb} MB) across ${distCheck.fileCount} files [kit/08-BUILD-ORDER.md:212]`,
+      `dist/index.html:1 total ${fmtTriple(distCheck.totalBytes)} <= ${distCheck.totalMbLimit} MB decimal, largest ${distCheck.largest.rel} (${fmtTriple(distCheck.largest.bytes)} <= ${distCheck.hostedMaxMb} MB decimal) across ${distCheck.fileCount} files [kit/08-BUILD-ORDER.md:212]`,
     );
   } else {
     L.fail(`dist/index.html:1 ${distCheck.errors.join('; ')} [kit/08-BUILD-ORDER.md:212]`);
+  }
+
+  // 3b. Rough-tier budget overs are recorded as NOTE (never gated)
+  const budgetJsonPath = join(root, 'out', 'work', 'budget', 'budget.json');
+  if (existsSync(budgetJsonPath)) {
+    try {
+      const bDoc = JSON.parse(readFileSync(budgetJsonPath, 'utf8'));
+      const rNote = evaluateRoughTierBudgetNote(bDoc?.rough ?? bDoc, config);
+      L.note(
+        rNote.hasOvers
+          ? `out/work/budget/budget.json:1 rough-tier budget over(s) recorded, not gated: ${rNote.overs.join('; ')} [config/showcase.json budgets.rough]`
+          : `out/work/budget/budget.json:1 rough-tier budgets within config.budgets.rough (recorded, not gated) [config/showcase.json budgets.rough]`,
+      );
+    } catch {
+      L.note('out/work/budget/budget.json:1 unreadable; rough-tier overs are recorded as notes, not gated [config/showcase.json budgets.rough]');
+    }
+  } else {
+    L.note(
+      `config/showcase.json:1 rough-tier budgets (triangles=${config?.budgets?.rough?.triangles}, drawCalls=${config?.budgets?.rough?.drawCalls}, textureMb=${config?.budgets?.rough?.textureMb} MB decimal) are recorded as notes when over, not gated`,
+    );
   }
 
   // 4. Progress & Review stops 1, 2, 3 + freeze + performer play length (kit/08-BUILD-ORDER.md:212-257)
