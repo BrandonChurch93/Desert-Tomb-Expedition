@@ -4685,29 +4685,47 @@
           "unit": "escape",
           "id": "escape.sand-streams",
           "name": "Sand streams",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 2 wisps off the cliff in area 2; 1 from the ceiling crack in area 7; 5 or more in the gallery and thin falls over the blocks in the doorway of the fallen front in area 9; areas: 2, 7, 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/escape/geometry.ts",
-              "sha256": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5"
+              "path": "pipeline/blender/shared/build_falling_sand_maps.py",
+              "sha256": "711d53868aa276d18abfc1babf000f4b6bb7d1837f2c08b66e99614d39c24d4c"
             },
             {
-              "path": "src/world/escape/index.ts",
-              "sha256": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86"
+              "path": "public/assets/shared/falling_sand/curtain_rgba.png",
+              "sha256": "6e6356dc856f17eb647513a1b50b126d49fbc71736a3d56fe2368e94246eda18",
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py"
             },
             {
-              "path": "src/world/escape/materials.ts",
-              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+              "path": "public/assets/shared/falling_sand/grains_rgba.png",
+              "sha256": "d9d160f79b1e8b66d8fab739f4aa9e5f0af072a0afdd8df8f389361453a9a9f5",
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py"
             },
             {
-              "path": "src/world/escape/spec.ts",
-              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+              "path": "public/assets/shared/falling_sand/plume_rgba.png",
+              "sha256": "eb758384d4c08b5d262047e6829428bab9c7c503efef434239a1e7dfb8e25f5e",
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py"
             },
             {
-              "path": "src/world/escape/textures.ts",
-              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+              "path": "pipeline/blender/escape/build_sand_flood_maps.py",
+              "sha256": "5fb3b4aa23cc149b840ea0b14b6caf4ffa9a518d9ffea0f34aafb9e21f45bb26"
+            },
+            {
+              "path": "public/assets/escape/maps/sand_flood_albedo.webp",
+              "sha256": "8d74065089475ea2feb15ae3d4e67bec357bbcc12738e804a9a2a376ffcd60f2",
+              "script": "pipeline/blender/escape/build_sand_flood_maps.py"
+            },
+            {
+              "path": "public/assets/escape/maps/sand_flood_roughness.webp",
+              "sha256": "6d60fd439496c61cd8ead6f01f4131278991fcdf3dc5515dbf010c72c9d303a7",
+              "script": "pipeline/blender/escape/build_sand_flood_maps.py"
+            },
+            {
+              "path": "public/assets/escape/maps/sand_flood_bump.webp",
+              "sha256": "5e9b6b0ca5dc628eccac98bcdd8dd506bdbaf5a6a50516644defa0d263007afd",
+              "script": "pipeline/blender/escape/build_sand_flood_maps.py"
             }
           ],
           "standInSha256": {
@@ -4721,7 +4739,14 @@
             "front",
             "gallery"
           ],
-          "note": "Staging in code, a stand-in: rule 55 lists shapes and surfaces written in code as stand-ins and does not include sand; kit/03-METHOD.md (Rooms that break) plans rising sand streams stepped on the fixed clock and written into the take with streams from every seam, cones where they land, and dust clouds as particles from the tick and the seed, whereas what stands is eleven pairs of crossed planes on fixed vents."
+          "note": "Pouring sand curtains & dust plumes backed by Blender Cycles shared falling-sand maps (pipeline/blender/shared/build_falling_sand_maps.py, joined in 2dbd88e8); rising sand-flood interior/ramp surfaces backed by seamless 512x512 Blender Cycles WebP PBR maps (pipeline/blender/escape/build_sand_flood_maps.py); sand cones backed by public/assets/escape/sand_mounds.glb.",
+          "sourceBranch": "candidate/escape-sand-flood-489",
+          "script": "pipeline/blender/escape/build_sand_flood_maps.py",
+          "mapScripts": [
+            "pipeline/blender/shared/build_falling_sand_maps.py",
+            "pipeline/blender/escape/build_sand_flood_maps.py"
+          ],
+          "sourceCommit": "fa45114a8477ec96807302c542a6d4bf1634c16a"
         },
         {
           "unit": "escape",
