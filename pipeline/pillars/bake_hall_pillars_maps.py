@@ -319,15 +319,16 @@ def main() -> None:
     assets_dir = repo_root / "public/assets/pillars_treasury"
     glb_path = assets_dir / "hall_pillars.glb"
 
-    # Read original unbaked source maps from join/candidate-480 (a760263d) so re-running is 100% idempotent
+    # Read original unbaked source maps from pinned immutable git blob hashes (not a moving ref)
     import io
-    base_rev = "a760263d9be7d0aa136104acc9a7ecb6cc00e9ee"
+    base_albedo_blob = "b2b7f3164e49630c0260ebf0eea9a3000cf974dd"
+    base_orm_blob = "e3264ec908a4b3b08d3d608f6bc18c6542d02f98"
     raw_albedo = subprocess.check_output(
-        ["git", "show", f"{base_rev}:public/assets/pillars_treasury/hall_pillars_albedo.png"],
+        ["git", "cat-file", "blob", base_albedo_blob],
         cwd=repo_root,
     )
     raw_orm = subprocess.check_output(
-        ["git", "show", f"{base_rev}:public/assets/pillars_treasury/hall_pillars_orm.png"],
+        ["git", "cat-file", "blob", base_orm_blob],
         cwd=repo_root,
     )
 
