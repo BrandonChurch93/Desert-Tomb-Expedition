@@ -20,6 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
+import { gallerySandMoundDustMapWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hideStaging';
@@ -224,6 +225,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
   const fireAndAir =
     typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
+  // The lit dust's, motes' and embers' made map (GALLERY_LIT_AIR_MAP in fire/litAir.ts): stills wait for it, below.
+  const litAirMapReady: Promise<void> = fireAndAir ? fireAndAir.air.mapsReady : Promise.resolve();
   if (fireAndAir) {
     for (const m of torches.meshes) {
       if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
@@ -338,7 +341,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       hideBay1Architecture(b.group);
     }
     envCapture?.markDirty();
-    return b;
+    // ...and for the made maps the lit dust and the mound's dust puff are drawn from (the crack's air is made by the
+    // architecture's loader, which has ended by now, so its map's wiring is among those waited for)
+    return Promise.all([litAirMapReady, gallerySandMoundDustMapWired()]).then(() => {
+      envCapture?.markDirty();
+      return b;
+    });
   });
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
