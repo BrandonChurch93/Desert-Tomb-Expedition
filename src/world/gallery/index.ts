@@ -20,6 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
+import { galleryFallingSandMapsWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hideStaging';
@@ -224,6 +225,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
   const fireAndAir =
     typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
+  // The wall torches' shared flame-and-glow maps (src/hands/flameMaps.ts): stills wait for them, below.
+  const flameMapsReady: Promise<void> = fireAndAir ? fireAndAir.fires.flameMapsReady : Promise.resolve();
   if (fireAndAir) {
     for (const m of torches.meshes) {
       if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
@@ -338,7 +341,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       hideBay1Architecture(b.group);
     }
     envCapture?.markDirty();
-    return b;
+    // ...and for the shared maps the wall torches and the ceiling crack's falling sand are drawn from (the crack is
+    // made by the architecture's loader, which has ended by now, so its maps' wiring is among those waited for)
+    return Promise.all([flameMapsReady, galleryFallingSandMapsWired()]).then(() => {
+      envCapture?.markDirty();
+      return b;
+    });
   });
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {

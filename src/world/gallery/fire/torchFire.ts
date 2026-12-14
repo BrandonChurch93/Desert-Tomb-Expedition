@@ -1,10 +1,14 @@
 // True procedural wall-torch fire for Area 7 (The gallery of kings):
 // Multi-layer 3D licking flame tongues, rising ember sparks, soft smoke thread, heat shimmer haze,
 // and pillar-hugging soot behind each torch — all driven by evaluateGalleryTorchFire(tick, seed, torchIndex).
+// The flame, glow, smoke, haze and spark pixels are read from the ONE shared flame-and-glow map set
+// (public/assets/shared/flame, rendered in Blender by pipeline/shared/bake_flame_maps.py, loaded once per page by
+// src/hands/flameMaps.ts and shared with the carried torch); the shaders here only move, tint and blend those maps.
 // Zero Math.random, zero wall clock, zero filmed-flame textures, zero constant light floor.
 // (kit/03-METHOD.md, Fire gold and dust; kit/04-LOOK.md, 2, line 6)
 
 import * as THREE from 'three';
+import { getSharedFlameMaps } from '../../../hands/flameMaps';
 import { GALLERY_LIGHTING_CONFIG } from '../lighting';
 import { GALLERY_AREA_ID, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { evaluateGalleryTorchFire, hash01, TORCH_CATCH_TICKS, type TorchFireState } from './flicker';
@@ -105,6 +109,8 @@ const FLAME_FRAG = /* glsl */ `
   uniform float uOpacity;
   uniform float uHeat;
   uniform float uIntensityScale;
+  uniform sampler2D uFlameMap;
+  uniform sampler2D uGlowMap;
   varying float vH;
   varying float vAngle;
   varying vec3 vNormalView;
@@ -112,39 +118,41 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vLocalPos;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewDir);
+    float ndv = abs(dot(N, V));
+    // across the tongue as the camera sees it: -1 at one silhouette edge, +1 at the other
+    vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+    float side = clamp(dot(N, rightV), -1.0, 1.0);
 
-    // Rising turbulent wisps & distinctly separated licking flame fingers
+    // The flame is the shared tongue map (base at v = 0.06, tip at v = 0.88), seen through two windows that sway and
+    // lift at rates with irrational ratios (never loops), with the shared glow map over its heart
     float ph = uPhase * 1.45 + uSeed * 2.11;
-    float w1 = sin(vH * 14.5 - ph * 1.4142 + vAngle * 3.0 + vLocalPos.x * 24.0);
-    float w2 = cos(vH * 23.0 - ph * 2.2361 - vAngle * 4.0 + vLocalPos.z * 26.0);
-    float w3 = sin(vH * 33.0 - ph * 3.1416 + (vLocalPos.x - vLocalPos.z) * 30.0);
-    float wisp = clamp(0.5 + 0.34 * w1 + 0.2 * w2 + 0.1 * w3, 0.0, 1.0);
-    float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
+    float swayA = 0.050 * sin(ph * 1.4142 + vH * 4.5) * vH;
+    float swayB = 0.042 * cos(ph * 2.2361 + vH * 6.2 + uSeed) * vH;
+    float liftA = 0.030 * sin(ph * 1.7321);
+    float liftB = 0.026 * cos(ph * 2.6458 + uSeed * 1.3);
+    vec2 uvA = vec2(clamp(0.5 + side * 0.30 + swayA, 0.02, 0.98), clamp(vH * 0.84 + 0.055 - liftA, 0.02, 0.98));
+    vec2 uvB = vec2(clamp(0.5 - side * 0.27 + swayB, 0.02, 0.98), clamp(vH * 0.78 + 0.075 - liftB, 0.02, 0.98));
+    vec2 uvG = vec2(clamp(0.5 + side * 0.40, 0.02, 0.98), clamp(0.5 + (vH - 0.36) * 0.85, 0.02, 0.98));
+    vec4 tongueA = texture2D(uFlameMap, uvA);
+    vec4 tongueB = texture2D(uFlameMap, uvB);
+    vec4 glow = texture2D(uGlowMap, uvG);
+
+    vec3 mapRgb = mix(tongueA.rgb, tongueB.rgb, 0.35) + glow.rgb * glow.a * 0.25;
+    float mapAlpha = clamp(max(tongueA.a, tongueB.a * 0.85) + glow.a * 0.20, 0.0, 1.0);
 
     // Soft feathered organic Fresnel contour with AdditiveBlending -> zero hard petal silhouettes
-    // round 15: tongues with an edge to them, bright bands of flame with darker air between
-    float tongue = smoothstep(0.34, 0.62, wisp);
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.5) * (0.7 + 0.5 * wisp);
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.5);
 
-    // Yellow-white heart -> luminous orange mid-body -> red ONLY at the tips (thermalH > 0.64)
-    float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.10, 0.44, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.4, 0.76, thermalH));
-    // the heat falls off up the tongue, so the tips keep their orange-red and never add up to white
-    col *= mix(1.0, 0.5, smoothstep(0.34, 0.9, vH));
-    col *= (0.88 + 0.24 * uHeat) * (0.58 + 0.62 * tongue) * uIntensityScale;
-    // the rim of every tongue burns orange and amber; only the heart of the flame is pale
-    col = mix(vec3(1.0, 0.36, 0.06) * (0.7 + 0.5 * wisp), col, smoothstep(0.18, 0.8, ndv));
+    // The layer's own tint (pale heart -> orange body -> red ONLY at the tips) and the torch's heat scale what the
+    // maps hold; they draw nothing of their own
+    vec3 tint = mix(uColorBase, uColorMid, smoothstep(0.10, 0.44, vH));
+    tint = mix(tint, uColorTip, smoothstep(0.4, 0.76, vH));
+    vec3 col = mapRgb * tint * (0.88 + 0.24 * uHeat) * uIntensityScale;
 
-    // Carved flame-tongue tips so individual licking flames separate cleanly into soft luminous wisps
-    // a ragged crown: uneven tongues round the flame, each with its own reach, shifting as it burns
-    float jag = abs(sin(vAngle * 2.5 + uSeed * 3.1 + ph * 0.62)) - 0.55 + 0.35 * sin(vAngle * 5.0 - uSeed * 1.9 - ph * 1.13)
-      + 0.26 * sin(vAngle * 9.0 + vH * 6.5 + uSeed * 4.7 - ph * 2.3);
-    float tipCut = vH + (wisp - 0.5) * 0.56 - (finger - 0.5) * 0.4 + jag * 0.62 * smoothstep(0.1, 0.6, vH);
     float baseFade = smoothstep(0.0, 0.10, vH);
-    float tipFade = 1.0 - smoothstep(0.42, 0.66, tipCut);
-    float alpha = edgeSoft * baseFade * tipFade * uOpacity * (0.34 + 0.86 * tongue);
+    float alpha = edgeSoft * baseFade * mapAlpha * uOpacity;
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -179,21 +187,31 @@ const SMOKE_FRAG = /* glsl */ `
   uniform float uPhase;
   uniform float uSeed;
   uniform float uOpacity;
+  uniform sampler2D uSmokeMap;
   varying float vH;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewDir);
+    float ndv = abs(dot(N, V));
     float edge = pow(clamp(ndv, 0.0, 1.0), 1.45);
+    vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+    float side = clamp(dot(N, rightV), -1.0, 1.0);
+    // The smoke is the shared smoke map, seen through two windows that slide over it as the thread rises
     float ph = uPhase * 0.70 + uSeed * 2.3;
-    float curl = 0.5 + 0.34 * sin(vH * 10.5 - ph * 1.414) + 0.16 * cos(vH * 17.0 - ph * 2.236);
+    vec2 uvA = vec2(0.5 + side * 0.30 + 0.05 * sin(ph * 1.414 + vH * 3.0), 0.5 + (vH - 0.5) * 0.62 - 0.07 * sin(ph * 0.618));
+    vec2 uvB = vec2(0.5 - side * 0.24 + 0.04 * cos(ph * 2.236 + uSeed), 0.5 + (vH - 0.42) * 0.48 + 0.06 * cos(ph * 0.414 + 1.7));
+    vec4 smokeA = texture2D(uSmokeMap, uvA);
+    vec4 smokeB = texture2D(uSmokeMap, uvB);
+    float wisp = clamp(smokeA.a * 1.9 + smokeB.a * 1.4, 0.0, 1.0);
     float fadeIn = smoothstep(0.0, 0.15, vH);
     float fadeOut = 1.0 - smoothstep(0.32, 1.0, vH);
-    float alpha = edge * fadeIn * fadeOut * curl * uOpacity;
+    float alpha = edge * fadeIn * fadeOut * wisp * uOpacity;
     if (alpha < 0.005) discard;
-    // Warm fire-underlit soot-grey near flame tip, cooling to dark charcoal smoke above
-    vec3 col = mix(vec3(0.26, 0.14, 0.07), vec3(0.045, 0.04, 0.04), smoothstep(0.0, 0.42, vH));
+    // Warm fire-underlit near the flame tip, cooling to dark charcoal above: a tint over the map's own soot colour
+    vec3 col = mix(smokeA.rgb, smokeB.rgb, 0.4) * mix(vec3(0.62, 0.38, 0.22), vec3(0.12, 0.12, 0.13), smoothstep(0.0, 0.42, vH));
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -225,20 +243,27 @@ const HEAT_HAZE_FRAG = /* glsl */ `
   uniform float uPhase;
   uniform float uSeed;
   uniform float uOpacity;
+  uniform sampler2D uGlowMap;
   varying float vH;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewDir);
+    float ndv = abs(dot(N, V));
     // Subtle shimmering thermal convection rim directly above the flame
     float rim = pow(1.0 - clamp(ndv, 0.0, 1.0), 1.35) * pow(clamp(ndv, 0.0, 1.0), 0.75);
+    vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+    float side = clamp(dot(N, rightV), -1.0, 1.0);
+    // The shimmer is the shared glow map, its window rippling up and down with the heat
     float ph = uPhase * 2.5 + uSeed * 3.1;
-    float wave = 0.5 + 0.5 * sin(vH * 26.0 - ph * 2.236 + ndv * 8.0);
+    vec2 uvG = vec2(0.5 + side * 0.20, 0.5 + (vH - 0.5) * 0.34 + 0.07 * sin(ph * 0.7071 + ndv * 3.0));
+    vec4 glow = texture2D(uGlowMap, uvG);
     float env = smoothstep(0.0, 0.20, vH) * (1.0 - smoothstep(0.45, 1.0, vH));
-    float alpha = rim * env * wave * uOpacity;
+    float alpha = rim * env * glow.a * 1.3 * uOpacity;
     if (alpha < 0.003) discard;
-    vec3 col = vec3(0.95, 0.48, 0.16);
+    vec3 col = glow.rgb * vec3(1.0, 0.72, 0.42);
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -292,6 +317,7 @@ const SPARK_VERT = /* glsl */ `
 `;
 
 const SPARK_FRAG = /* glsl */ `
+  uniform sampler2D uGlowMap;
   varying float vLife;
   varying float vHot;
 
@@ -299,14 +325,16 @@ const SPARK_FRAG = /* glsl */ `
     vec2 d = gl_PointCoord * 2.0 - 1.0;
     float r2 = dot(d, d);
     if (r2 >= 1.0) discard;
-    // Exact zero-at-boundary falloff so torch sparks stay soft luminous points even at close cameras
+    // Each spark is the heart of the shared glow map; the mask keeps an exact zero at the point's boundary so
+    // torch sparks stay soft luminous points even at close cameras
+    vec4 glow = texture2D(uGlowMap, vec2(0.5) + d * 0.2);
     float edge = pow(max(0.0, 1.0 - r2), 2.4);
-    float core = exp(-r2 * 5.2) * edge;
+    float core = glow.a * edge;
     float fade = smoothstep(0.0, 0.07, vLife) * (1.0 - smoothstep(0.45, 1.0, vLife));
-    // Hot yellow-gold ember -> vivid orange -> deep crimson fade
-    vec3 col = mix(vec3(2.4, 1.75, 0.75), vec3(1.75, 0.48, 0.05), smoothstep(0.05, 0.52, vLife));
-    col = mix(col, vec3(0.85, 0.12, 0.02), smoothstep(0.48, 0.95, vLife));
-    gl_FragColor = vec4(col * vHot, core * fade);
+    // Hot yellow-gold ember -> vivid orange -> deep crimson fade: a tint over the map's own colour
+    vec3 tint = mix(vec3(2.4, 1.75, 0.75), vec3(1.75, 0.48, 0.05), smoothstep(0.05, 0.52, vLife));
+    tint = mix(tint, vec3(0.85, 0.12, 0.02), smoothstep(0.48, 0.95, vLife));
+    gl_FragColor = vec4(glow.rgb * tint * vHot, core * fade);
   }
 `;
 
@@ -332,6 +360,8 @@ export interface GalleryTorchFiresRig {
     litSinceTicks?: readonly number[],
   ) => readonly TorchFireState[];
   readonly dispose: () => void;
+  /** Resolves once the shared flame-and-glow maps have loaded (at once where there is no browser). */
+  readonly flameMapsReady: Promise<void>;
 }
 
 /**
@@ -345,6 +375,8 @@ export function createGalleryTorchFires(
 ): GalleryTorchFiresRig {
   const group = new THREE.Group();
   group.name = 'gallery_true_torch_fires';
+  // The one shared flame-and-glow set, cached for the page and owned by src/hands/flameMaps.ts (never disposed here)
+  const flameMaps = getSharedFlameMaps();
 
   const disposables: Array<{ dispose(): void }> = [];
   const torchNodes: SingleTorchNodes[] = [];
@@ -503,6 +535,8 @@ export function createGalleryTorchFires(
           uOpacity: { value: sp.opacity },
           uHeat: { value: 0.5 },
           uIntensityScale: { value: sp.intensityScale },
+          uFlameMap: { value: flameMaps.tongue },
+          uGlowMap: { value: flameMaps.glow },
         },
         transparent: true,
         depthWrite: false,
@@ -533,17 +567,25 @@ export function createGalleryTorchFires(
       `,
       fragmentShader: /* glsl */ `
         uniform float uOpacity;
+        uniform sampler2D uGlowMap;
         varying vec3 vNormalView;
         varying vec3 vViewDir;
         void main() {
-          float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-          float halo = pow(clamp(ndv, 0.0, 1.0), 1.9) * uOpacity * 1.75;
+          vec3 N = normalize(vNormalView);
+          vec3 V = normalize(vViewDir);
+          float ndv = abs(dot(N, V));
+          // the halo is the shared glow map laid across the ball as the camera sees it (its middle where the ball
+          // faces the camera), faded out at the rim; the amber is a tint over the map's own colour
+          vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+          vec3 upV = cross(V, rightV);
+          vec4 glow = texture2D(uGlowMap, vec2(0.5) + vec2(dot(N, rightV), dot(N, upV)) * 0.15);
+          float halo = glow.a * smoothstep(0.0, 0.3, ndv) * uOpacity * 1.75;
           if (halo < 0.002) discard;
-          vec3 col = vec3(1.0, 0.5, 0.11) * halo;
+          vec3 col = glow.rgb * vec3(1.0, 0.56, 0.17) * halo;
           gl_FragColor = vec4(col, halo);
         }
       `,
-      uniforms: { uOpacity: { value: 0.36 } },
+      uniforms: { uOpacity: { value: 0.36 }, uGlowMap: { value: flameMaps.glow } },
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -567,6 +609,7 @@ export function createGalleryTorchFires(
         uHeight: { value: 1.10 },
         uSway: { value: new THREE.Vector2(0, 0) },
         uOpacity: { value: 0.34 },
+        uSmokeMap: { value: flameMaps.smoke },
       },
       transparent: true,
       depthWrite: false,
@@ -589,6 +632,7 @@ export function createGalleryTorchFires(
         uSeed: { value: tSeed + 14.7 },
         uHeight: { value: 0.85 },
         uOpacity: { value: 0.14 },
+        uGlowMap: { value: flameMaps.glow },
       },
       transparent: true,
       depthWrite: false,
@@ -673,6 +717,7 @@ export function createGalleryTorchFires(
       uSeed: { value: (seed % 1000) * 0.7319 + 1.17 },
       uLit: { value: litArray },
       uFlicker: { value: flickerArray },
+      uGlowMap: { value: flameMaps.glow },
     },
     transparent: true,
     depthWrite: false,
@@ -761,5 +806,6 @@ export function createGalleryTorchFires(
       sootTex = null;
       for (const d of disposables) d.dispose();
     },
+    flameMapsReady: flameMaps.ready,
   };
 }
