@@ -45,25 +45,146 @@ function triangleCount(g: THREE.BufferGeometry): number {
   return pos ? pos.count / 3 : 0;
 }
 
-/** Fixed world-up dust: a less mirror-like gold on shoulders and upturned pleats.
- * The existing hammered maps remain shared. No extra light, texture, batch or time input. */
+/** Fixed world-up dust, chiselled antique-gold patina, and floor/wall contact occlusion:
+ * computed per-vertex into a single vec4 varying for zero SwiftShader fragment overhead.
+ * No extra light, texture, batch or time input. */
 function dustFallenGold(m: THREE.MeshStandardMaterial): void {
   m.onBeforeCompile = shader => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vGoldDust;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vGoldData;')
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-        float upGold = normalize(mat3(modelMatrix) * objectNormal).y;
-        float brokenGold = 0.87 + 0.13 * sin(position.y*26.0 + position.z*19.0) * sin(position.x*31.0 - position.z*13.0);
-        vGoldDust = smoothstep(-0.20, 0.80, upGold) * brokenGold;`);
+        vec3 _wnGold = normalize(mat3(modelMatrix) * objectNormal);
+        float _upGold = _wnGold.y;
+        float _brokenGold = 0.84 + 0.16 * sin(position.y * 26.0 + position.z * 19.0) * sin(position.x * 31.0 - position.z * 13.0);
+        float _vDust = smoothstep(-0.20, 0.78, _upGold) * _brokenGold;
+        float _vChisel = 0.5 + 0.30 * sin(position.y * 56.0 + sin(position.x * 38.0 + position.z * 32.0) * 1.4)
+          + 0.20 * cos(position.x * 68.0 - position.z * 58.0 + position.y * 29.0);
+        float _vPatina = 0.5 + 0.32 * sin(position.y * 11.0 + position.x * 9.0) * cos(position.z * 13.0 - position.y * 7.0)
+          + 0.18 * sin((position.x - position.y) * 23.0 + position.z * 17.0);
+        float _vUnder = smoothstep(0.22, -0.55, _upGold);
+        float _vSide = 1.0 - abs(_wnGold.z);
+        float _vTarnish = clamp(_vUnder * 0.50 + (1.0 - _vPatina) * 0.48 + _vSide * 0.22 * (1.0 - _vChisel), 0.0, 1.0);`)
+      .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+        vec3 _gwp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        float _floorAo = 1.0 - smoothstep(-3.50, -3.22, _gwp.y);
+        float _wallAo = 1.0 - smoothstep(-42.25, -41.94, _gwp.z);
+        float _bustMask = smoothstep(-2.82, -2.18, _gwp.y);
+        float _keyDot = clamp(dot(_wnGold, normalize(vec3(-0.56, 0.44, 0.70))), 0.0, 1.0);
+        float _k2 = _keyDot * _keyDot;
+        float _vCatch = _bustMask * (_k2 * _k2 * _keyDot * 0.86 + _k2 * 0.24);
+        float _contactAo = clamp(_floorAo * 0.64 + _wallAo * 0.60 * (1.0 - 0.36 * _vCatch), 0.0, 0.76);
+        vGoldData = vec4(_vDust * (1.0 - 0.62 * _vCatch), _vTarnish * (1.0 - 0.76 * _vCatch), _vChisel + 1.65 * _vCatch, _contactAo);`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vGoldDust;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vGoldData;')
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = min(1.0, max(0.285, roughnessFactor) + 0.25 * vGoldDust);
-        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.29,0.225,0.135),0.23 * vGoldDust);`)
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - 0.30 * vGoldDust;');
+        float _gDust = vGoldData.x;
+        float _gTarnish = vGoldData.y;
+        float _gChisel = min(vGoldData.z, 1.0);
+        float _gBurnish = clamp((1.0 - _gTarnish) * (0.58 + 0.42 * _gChisel), 0.0, 1.0);
+        roughnessFactor = clamp(mix(0.68, 0.19, _gBurnish) + 0.09 * _gDust + 0.10 * _gTarnish, 0.18, 0.88);
+        vec3 _patinaTint = mix(vec3(0.11, 0.08, 0.04), vec3(0.13, 0.14, 0.08), _gTarnish * 0.40);
+        diffuseColor.rgb = mix(diffuseColor.rgb, _patinaTint, 0.62 * _gTarnish);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.28, 0.24, 0.17), 0.14 * _gDust);`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = clamp(metalnessFactor * (1.18 - 0.26 * vGoldData.x - 0.30 * vGoldData.y), 0.28, 0.96);')
+      .replace('#include <opaque_fragment>', `
+        float _fl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+        float _relief = clamp((-dFdx(_fl) * 2.25 - dFdy(_fl) * 1.80) * 6.8, -0.44, 0.58);
+        vec3 _agedBrass = vec3(_fl * 1.38, _fl * 0.94, _fl * 0.34);
+        outgoingLight = mix(outgoingLight, _agedBrass, 0.58) * (1.0 + _relief);
+        outgoingLight *= (0.76 + 0.46 * min(vGoldData.z, 1.0));
+        outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.32, 0.28, 0.18), vGoldData.y * 0.56);
+        outgoingLight = mix(outgoingLight, vec3(_fl * 0.82, _fl * 0.74, _fl * 0.58), 0.09 * vGoldData.x);
+        outgoingLight *= (1.0 - vGoldData.w);
+        float _f0 = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+        float _rimGlint = _f0 * _f0 * _f0 * (1.0 - vGoldData.w) * (0.50 + 0.50 * min(vGoldData.z, 1.0)) * clamp(_fl * 5.8, 0.0, 1.0);
+        outgoingLight += vec3(0.25, 0.145, 0.028) * max(vGoldData.z - 1.0, 0.0) + vec3(0.46, 0.28, 0.062) * _rimGlint;
+        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.52);
+        #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'treasury-fallen-gold-dust-v1';
   m.needsUpdate = true;
+}
+
+/** Builds a single 2-quad (4-triangle) soft contact-shadow mesh grounding the leaning statue
+ * on the stone floor (y = -3.495) and carved north wall (z = -42.244) with zero room-shader overhead. */
+function buildFallenFigureContactShadow(): {
+  mesh: THREE.Mesh;
+  dispose: () => void;
+} {
+  const sz = 32;
+  const data = new Uint8Array(sz * sz * 4);
+  for (let y = 0; y < sz; y++) {
+    const v = ((y + 0.5) / sz) * 2 - 1;
+    for (let x = 0; x < sz; x++) {
+      const u = ((x + 0.5) / sz) * 2 - 1;
+      const r2 = u * u + v * v;
+      const a = Math.max(0, 1 - r2);
+      const val = Math.round(a * a * 255);
+      const idx = (y * sz + x) * 4;
+      data[idx] = val;
+      data[idx + 1] = val;
+      data[idx + 2] = val;
+      data[idx + 3] = 255;
+    }
+  }
+  const alphaMap = new THREE.DataTexture(data, sz, sz, THREE.RGBAFormat);
+  alphaMap.minFilter = THREE.LinearFilter;
+  alphaMap.magFilter = THREE.LinearFilter;
+  alphaMap.needsUpdate = true;
+
+  // Quad 1: floor contact under heels/ankles & cast toward north-west base (y = -3.495)
+  // Quad 2: north-wall contact along leaning spine/shoulders (z = -42.244)
+  const positions = new Float32Array([
+    // Floor quad (centered ~ 9.70, -3.495, -41.86; half-extents 0.44 x 0.38)
+    9.26, -3.495, -42.24,
+    10.14, -3.495, -42.24,
+    10.14, -3.495, -41.48,
+    9.26, -3.495, -41.48,
+    // Wall quad (leaning diagonally from bottom [9.68, -3.12] to top [9.32, -1.96], half-width 0.30)
+    9.38, -3.12, -42.244,
+    9.98, -3.12, -42.244,
+    9.62, -1.96, -42.244,
+    9.02, -1.96, -42.244,
+  ]);
+  const uvs = new Float32Array([
+    0, 0, 1, 0, 1, 1, 0, 1,
+    0, 0, 1, 0, 1, 1, 0, 1,
+  ]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex([0, 3, 2, 0, 2, 1, 4, 5, 6, 4, 6, 7]);
+
+  const mat = new THREE.MeshBasicMaterial({
+    name: `${TREASURY_FALLEN_FIGURE_ID}_contact_shadow`,
+    color: 0x090603,
+    alphaMap,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = `${TREASURY_FALLEN_FIGURE_ID}_contact_shadow`;
+  mesh.renderOrder = 1;
+  mesh.userData = {
+    unit: 'treasury',
+    areaId: '4a',
+    kind: 'blender-asset',
+    blenderAsset: TREASURY_FALLEN_FIGURE_ID,
+    partId: TREASURY_FALLEN_FIGURE_PART_ID,
+    standin: isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID),
+    isStandIn: isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID),
+  };
+
+  return {
+    mesh,
+    dispose: () => {
+      geo.dispose();
+      mat.dispose();
+      alphaMap.dispose();
+    },
+  };
 }
 
 /**
@@ -80,6 +201,7 @@ export async function attachTreasuryFallenFigure(
   io: BlenderAssetIo | null,
   tier: TreasuryTier = 'film',
   stillWanted: () => boolean = () => true,
+  onBeforeAttach?: () => void,
 ): Promise<LoadedTreasuryFallenFigure | null> {
   if (!io) return null;
 
@@ -116,16 +238,17 @@ export async function attachTreasuryFallenFigure(
     return null;
   }
 
-  // Localized antique yellow-gold finish tuned to match adjacent yellow vessels under existing room light.
+  // Localized aged, dusted antique brass/gold finish tuned to SR2 05 under existing room light.
+  const isRough = tier === 'rough';
   const material = new THREE.MeshStandardMaterial({
     name: `${TREASURY_FALLEN_FIGURE_ID}_antique_gold`,
     map: atlas.hammeredGold.map,
-    roughnessMap: atlas.hammeredGold.roughnessMap,
-    bumpMap: atlas.hammeredGold.bumpMap,
+    roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
+    bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
     bumpScale: 0.024,
-    color: new THREE.Color('#dedcb5'),
-    roughness: 0.65,
-    metalness: 0.62,
+    color: new THREE.Color('#bc984c'),
+    roughness: 0.36,
+    metalness: 0.86,
     vertexColors: hasVertexColors,
   });
 
@@ -150,9 +273,13 @@ export async function attachTreasuryFallenFigure(
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     mesh.material = material;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    mesh.castShadow = tier !== 'rough';
+    mesh.receiveShadow = tier !== 'rough';
   });
+
+  // Dispose any previously mounted tier figure right before re-hiding the stand-in and adding the new root,
+  // so there are zero frames with the stand-in visible and never two figures in the group at once.
+  onBeforeAttach?.();
 
   // Replace ONLY the original treasury-figure stand-in after clean load.
   const hidden: THREE.Object3D[] = [];
@@ -164,13 +291,17 @@ export async function attachTreasuryFallenFigure(
     }
   });
 
+  const contactShadow = buildFallenFigureContactShadow();
   group.add(root);
+  group.add(contactShadow.mesh);
 
   let disposed = false;
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
     if (root.parent === group) group.remove(root);
+    if (contactShadow.mesh.parent === group) group.remove(contactShadow.mesh);
+    contactShadow.dispose();
     for (const o of hidden) {
       if (o.userData.replacedByBlenderAsset === TREASURY_FALLEN_FIGURE_ID) {
         delete o.userData.replacedByBlenderAsset;
