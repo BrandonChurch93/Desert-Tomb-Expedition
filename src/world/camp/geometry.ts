@@ -2855,6 +2855,7 @@ export function buildMapTableAndPropsGeometry(
 ): {
   tableWood: THREE.BufferGeometry;
   parchment: THREE.BufferGeometry;
+  rolledMaps: THREE.BufferGeometry;
   journalLeather: THREE.BufferGeometry;
   journalPages: THREE.BufferGeometry;
   stones: THREE.BufferGeometry;
@@ -2873,6 +2874,7 @@ export function buildMapTableAndPropsGeometry(
 
   const woodParts: GeometryPart[] = [];
   const parchmentParts: GeometryPart[] = [];
+  const rolledMapParts: GeometryPart[] = [];
   const leatherParts: GeometryPart[] = [];
   const pageParts: GeometryPart[] = [];
   const stoneParts: GeometryPart[] = [];
@@ -3156,7 +3158,7 @@ export function buildMapTableAndPropsGeometry(
       }
       outerGeo.setAttribute('color', new THREE.BufferAttribute(oCols, 3));
     }
-    parchmentParts.push({
+    rolledMapParts.push({
       geometry: outerGeo,
       matrix: scrollMat,
     });
@@ -3181,7 +3183,7 @@ export function buildMapTableAndPropsGeometry(
         iCols[i * 3 + 2] = shade * 0.86;
       }
       innerGeo.setAttribute('color', new THREE.BufferAttribute(iCols, 3));
-      parchmentParts.push({
+      rolledMapParts.push({
         geometry: innerGeo,
         matrix: scrollMat,
       });
@@ -3198,7 +3200,7 @@ export function buildMapTableAndPropsGeometry(
       }
       coreGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
     }
-    parchmentParts.push({
+    rolledMapParts.push({
       geometry: coreGeo,
       matrix: scrollMat,
     });
@@ -3224,7 +3226,7 @@ export function buildMapTableAndPropsGeometry(
           rCols[i * 3 + 2] = Math.min(1.34, sh * 0.94);
         }
         ringGeo.setAttribute('color', new THREE.BufferAttribute(rCols, 3));
-        parchmentParts.push({
+        rolledMapParts.push({
           geometry: ringGeo,
           matrix: new THREE.Matrix4().multiplyMatrices(
             scrollMat,
@@ -3512,6 +3514,7 @@ export function buildMapTableAndPropsGeometry(
   return {
     tableWood: mergeGeometryParts(woodParts),
     parchment: mergeGeometryParts(parchmentParts),
+    rolledMaps: mergeGeometryParts(rolledMapParts),
     journalLeather: mergeGeometryParts(leatherParts),
     journalPages: mergeGeometryParts(pageParts),
     stones: mergeGeometryParts(stoneParts),

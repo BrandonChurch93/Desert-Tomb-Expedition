@@ -288,3 +288,81 @@ export async function loadCampAreaHero(
     },
   };
 }
+
+export interface LoadedCampAsset {
+  readonly group: THREE.Group;
+  readonly meshes: readonly THREE.Mesh[];
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the Blender-authored rolled parchment maps (`camp.rolled-maps`)
+ * with Cycles-baked aged parchment & leather PBR maps.
+ */
+export async function loadCampRolledMaps(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_rolled_maps.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_rolled_maps_orm.png`, false),
+  ]);
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'camp_rolled_maps_baked',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.7, 0.7),
+    aoMap: ormTex,
+    aoMapIntensity: 0.7,
+    roughnessMap: ormTex,
+    roughness: 0.92,
+    metalness: 0.0,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_rolled_maps_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.rolled-maps';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = false;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
