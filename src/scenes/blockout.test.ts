@@ -9,7 +9,7 @@ import config from '../../config/showcase.json';
 import { WalkSimulation, buildFullRouteScript } from '../walk/simulation';
 import { PILLARS_OPENINGS } from '../world/pillars/spec';
 import { ALL_UNIT_IDS, BlockoutScene } from './blockout';
-import { isPartStandIn, resolveObjectPartId } from '../parts/register';
+import { isDrawnAsStandIn, resolveObjectPartId } from '../parts/register';
 import { LAYOUT_AREAS, floorHeightAt, resolveHorizontalCollision } from './colliders';
 import { createInitialMechanismState, stepMechanisms } from './mechanisms';
 import { KEYROOM_SPIKED_CEILING } from '../world/keyroom';
@@ -29,7 +29,7 @@ describe('src/scenes/blockout.ts', () => {
       totalLayoutSolids += area.solids.length;
 
       for (const mesh of built.meshes) {
-        const expectedStandIn = isPartStandIn(resolveObjectPartId(mesh));
+        const expectedStandIn = isDrawnAsStandIn(mesh, resolveObjectPartId(mesh));
         expect(mesh.userData.standin).toBe(expectedStandIn);
         expect(mesh.userData.isStandIn).toBe(expectedStandIn);
       }

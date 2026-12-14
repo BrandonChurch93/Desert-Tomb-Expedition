@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { isDrawnAsStandIn, resolveObjectPartId } from '../../parts/register';
 import layoutData from '../../../world/layout.json';
 import showcaseConfig from '../../../config/showcase.json';
 import { BlockoutScene } from '../../scenes/blockout';
@@ -138,7 +138,7 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     expect(builtGallery).toBeDefined();
     expect(builtGallery.meshes.length).toBeGreaterThan(0);
     for (const mesh of builtGallery.meshes) {
-      const expectedStandIn = isPartStandIn(resolveObjectPartId(mesh));
+      const expectedStandIn = isDrawnAsStandIn(mesh, resolveObjectPartId(mesh));
       expect(mesh.userData.standin).toBe(expectedStandIn);
       expect(mesh.userData.isStandIn).toBe(expectedStandIn);
     }

@@ -16,17 +16,38 @@ export interface PartRegisterEntry {
   readonly unit: string;
   readonly state: PartState;
   readonly name: string;
+  readonly method: string;
+  readonly codeMethodKind?: string;
+  readonly methodSection?: string;
 }
+
+const RULE_55_CODE_KINDS: ReadonlySet<string> = new Set([
+  'carried-light',
+  'creature-gait',
+  'broken-piece-fall',
+  'performer',
+  'words-in-the-world',
+]);
+
+const CODE_PLANNED_METHODS: ReadonlySet<string> = new Set([
+  'particle-fx',
+  'sky-dome',
+  'world-text',
+]);
 
 const registerMap = new Map<string, PartRegisterEntry>();
 
 for (const [unit, unitData] of Object.entries(partsDoc.units)) {
   for (const part of unitData.parts) {
+    const raw = part as Record<string, unknown>;
     registerMap.set(part.id, {
       id: part.id,
       unit,
       state: part.state as PartState,
       name: part.name ?? part.id,
+      method: typeof raw.method === 'string' ? raw.method : 'mesh',
+      ...(typeof raw.codeMethodKind === 'string' ? { codeMethodKind: raw.codeMethodKind } : {}),
+      ...(typeof raw.methodSection === 'string' ? { methodSection: raw.methodSection } : {}),
     });
   }
 }
@@ -374,9 +395,78 @@ export function resolveObjectPartId(
   return null;
 }
 
+function isLoadedImageTexture(tex: unknown): boolean {
+  if (!(tex instanceof THREE.Texture)) return false;
+  if (tex instanceof THREE.DataTexture || tex instanceof THREE.CanvasTexture) return false;
+  const img = (tex as THREE.Texture & { image?: unknown }).image as
+    | { width?: number; height?: number; src?: string }
+    | null
+    | undefined;
+  if (!img || typeof img !== 'object') return false;
+  if (typeof img.src === 'string' && img.src.length > 0) return true;
+  if (typeof img.width === 'number' && img.width > 0 && typeof img.height === 'number' && img.height > 0) {
+    return true;
+  }
+  return false;
+}
+
+function materialHasLoadedImageMap(mat: THREE.Material | null | undefined): boolean {
+  if (!mat) return false;
+  const m = mat as unknown as Record<string, unknown>;
+  const slots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'emissiveMap'];
+  for (const slot of slots) {
+    if (isLoadedImageTexture(m[slot])) return true;
+  }
+  if (mat instanceof THREE.ShaderMaterial && mat.uniforms) {
+    for (const u of Object.values(mat.uniforms)) {
+      if (isLoadedImageTexture(u?.value)) return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Walk `root` and stamp `userData.isStandIn` and `userData.standin` on every Mesh/Sprite
- * strictly from `parts/PARTS.json` (skipping collider debug wireframes).
+ * Rule-56 drawn-object check: inspects what is actually drawn on `obj` rather than trusting
+ * the `parts/PARTS.json` mark alone.
+ *
+ * Returns `true` (stand-in) if:
+ * - the register row is not `built`/`fallback` (or unmapped), OR
+ * - for visual asset rows (non-rule-55), `obj` is not a `THREE.Mesh`, its geometry is a
+ *   Three.js primitive (`geometry.type !== 'BufferGeometry'`), it lacks `position` or `uv`
+ *   attributes, or none of its drawn materials carry a real loaded image texture (excluding
+ *   procedural `DataTexture` and `CanvasTexture`).
+ */
+export function isDrawnAsStandIn(
+  obj: THREE.Object3D,
+  partId: string | null | undefined,
+): boolean {
+  if (isPartStandIn(partId)) return true;
+  const entry = partId ? registerMap.get(partId) : undefined;
+  if (!entry) return true;
+
+  const isRule55Code =
+    CODE_PLANNED_METHODS.has(entry.method) ||
+    (typeof entry.codeMethodKind === 'string' &&
+      RULE_55_CODE_KINDS.has(entry.codeMethodKind) &&
+      typeof entry.methodSection === 'string' &&
+      entry.methodSection.trim().length > 0);
+  if (isRule55Code) return false;
+
+  if (!(obj instanceof THREE.Mesh)) return true;
+  const geo = obj.geometry;
+  if (!geo || geo.type !== 'BufferGeometry') return true;
+  const pos = geo.getAttribute('position');
+  const uv = geo.getAttribute('uv');
+  if (!pos || pos.count <= 0 || !uv || uv.count <= 0) return true;
+
+  const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+  return !mats.some((m) => materialHasLoadedImageMap(m));
+}
+
+/**
+ * Walk `root` and stamp `userData.isStandIn` and `userData.standin` on every Mesh/Sprite/Points
+ * by inspecting what is actually drawn (rule 56) together with `parts/PARTS.json`
+ * (skipping collider debug wireframes).
  */
 export function syncStandInFlags(root: THREE.Object3D, skipRoot?: THREE.Object3D): void {
   const visit = (obj: THREE.Object3D, ancestorPartId: string): void => {
@@ -393,7 +483,7 @@ export function syncStandInFlags(root: THREE.Object3D, skipRoot?: THREE.Object3D
 
     if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite || obj instanceof THREE.Points) {
       const canonical = resolvedHere;
-      const standin = isPartStandIn(canonical);
+      const standin = isDrawnAsStandIn(obj, canonical);
       obj.userData = {
         ...obj.userData,
         ...(canonical ? { partId: canonical } : {}),
