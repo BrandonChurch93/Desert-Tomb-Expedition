@@ -4213,7 +4213,8 @@
           ],
           "note": "Built in Blender (tools/torch/torch.glb + PBR maps), loaded by src/hands/heroLoader.ts; passed Q3 judgment at 71dec701b",
           "sourceBranch": "quality3/hands",
-          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8",
+          "script": "pipeline/hands/bake_torch_maps.py"
         },
         {
           "unit": "hands",
@@ -4252,7 +4253,8 @@
           ],
           "note": "Built in Blender (tools/prybar/prybar.glb + PBR maps), loaded by src/hands/heroLoader.ts; passed Q3 judgment at 71dec701b",
           "sourceBranch": "quality3/hands",
-          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8",
+          "script": "pipeline/hands/bake_prybar_maps.py"
         },
         {
           "unit": "hands",
@@ -4292,7 +4294,8 @@
           ],
           "note": "Built in Blender (tools/disc/disc.glb + PBR maps), loaded by src/hands/heroLoader.ts; passed Q3 judgment at 71dec701b",
           "sourceBranch": "quality3/hands",
-          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8",
+          "script": "pipeline/hands/bake_disc_maps.py"
         },
         {
           "unit": "hands",
@@ -4542,7 +4545,8 @@
           },
           "note": "Built in Blender/MPFB (hand_left.glb, hand_right.glb + 2048px PBR maps), loaded by src/hands/loader.ts; passed Q3 judgment at 71dec701b",
           "sourceBranch": "quality3/hands",
-          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8",
+          "script": "pipeline/rstop1/retune_hands_maps.py + pipeline/hands/bake_hands_nails_maps.py"
         },
         {
           "unit": "hands",
