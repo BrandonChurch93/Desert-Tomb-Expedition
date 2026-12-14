@@ -115,14 +115,30 @@ export const PHASE4_CAMERAS = {
   },
 } as const;
 
-/** Test views of the blade bridge and the key room (config/showcase.json: `bridge.test`, `keyroom.test`). */
-export type UnitTestViewName = 'bridge.test' | 'keyroom.test';
-export const UNIT_TEST_VIEWS: readonly UnitTestViewName[] = ['bridge.test', 'keyroom.test'] as const;
+/** Test views of the underground units (`pillars.test`, `treasury.test`, `bridge.test`, `keyroom.test`, `escape.test`). */
+export type UnitTestViewName = 'pillars.test' | 'treasury.test' | 'bridge.test' | 'keyroom.test' | 'escape.test';
+export const UNIT_TEST_VIEWS: readonly UnitTestViewName[] = [
+  'pillars.test',
+  'treasury.test',
+  'bridge.test',
+  'keyroom.test',
+  'escape.test',
+] as const;
 export function isUnitTestView(view: string): view is UnitTestViewName {
   return (UNIT_TEST_VIEWS as readonly string[]).includes(view);
 }
-/** The cameras of S06 and S07, as world/layout.json gives them. */
+/** The cameras of S04, S05, S06, S07, and S12, as world/layout.json gives them. */
 export const UNIT_TEST_CAMERAS = {
+  'pillars.test': {
+    p: [-0.003, -2.114, -27.067] as readonly [number, number, number],
+    lookAt: [0.016, -1.109, -37.017] as readonly [number, number, number],
+    vfovDeg: 53.27,
+  },
+  'treasury.test': {
+    p: [6, -2.124, -38.004] as readonly [number, number, number],
+    lookAt: [13.868, -2.733, -44.146] as readonly [number, number, number],
+    vfovDeg: 50,
+  },
   'bridge.test': {
     p: [0.023, -1.817, -50.4] as readonly [number, number, number],
     lookAt: [0.006, -2.762, -60.355] as readonly [number, number, number],
@@ -132,6 +148,11 @@ export const UNIT_TEST_CAMERAS = {
     p: [-0.081, -1.973, -65.749] as readonly [number, number, number],
     lookAt: [-2.651, -2.565, -75.395] as readonly [number, number, number],
     vfovDeg: 48.59,
+  },
+  'escape.test': {
+    p: [0.023, -1.479, -105.392] as readonly [number, number, number],
+    lookAt: [-0.052, -1.542, -95.393] as readonly [number, number, number],
+    vfovDeg: 57.59,
   },
 } as const;
 /** How far the spiked slab is down in S07 (config/showcase.json, keyroom.test). */
@@ -1568,9 +1589,18 @@ export class Engine {
     const s = this.walkSim.state;
     s.tick = PHASE3_STILL_TICK;
     this.clock.tick = PHASE3_STILL_TICK;
-    s.areaId = view === 'bridge.test' ? '5' : '6';
+    s.areaId =
+      view === 'pillars.test'
+        ? '4'
+        : view === 'treasury.test'
+          ? '4a'
+          : view === 'bridge.test'
+            ? '5'
+            : view === 'keyroom.test'
+              ? '6'
+              : '9';
     const m = s.mechanisms;
-    m.escapeActive = false;
+    m.escapeActive = view === 'escape.test';
     m.bridgeSwingProgress = 1;
     m.bladeFallen = [false, false, false, false];
     m.bridgeOilBasinLit = true;
@@ -1579,8 +1609,12 @@ export class Engine {
     m.keyRoomWallTorchesLit = [true, true];
     m.keyRoomCeilingDropM = view === 'keyroom.test' ? KEYROOM_TEST_CEILING_DROP_M : 0;
     m.keyRoomDoorDropProgress = 0;
-    // S06 is seen from the hall of pillars through its far door: the leaves stand open
-    m.pillarsFarDoorOpenProgress = 1;
+    // S06 is seen from the hall of pillars through its far door: the leaves stand open;
+    // S04 (pillars.test) sees the closed carved far door at the end of the hall.
+    m.pillarsFarDoorOpenProgress = view === 'bridge.test' ? 1 : 0;
+    if (view === 'escape.test') {
+      m.galleryTorchesLit = [true, true, true, true, true, true, true, true];
+    }
 
     // underground: no daylight; the rooms' own fires light them
     this.blockout.setReadingTestLighting('dark');
