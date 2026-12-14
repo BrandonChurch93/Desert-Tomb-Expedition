@@ -7,11 +7,11 @@ import os, sys, numpy as np, cv2
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import remake_maps_util as U
-from remake_floor_orm import floor_geometry
+from remake_floor_orm import DEFAULT_COURSE_YS, DEFAULT_COURSE_XS, floor_geometry
 
 
-def generate():
-    joint, crk, injoint, sm, n, ax, rng = floor_geometry()
+def generate(course_ys=DEFAULT_COURSE_YS, course_xs=DEFAULT_COURSE_XS):
+    joint, crk, injoint, sm, n, ax, rng = floor_geometry(course_ys=course_ys, course_xs=course_xs)
     Hh, W = joint.shape
     stone_h = 0.65 * U.fbm(Hh, W, 1.7, 49) + 0.35 * U.fbm(Hh, W, 0.9, 50)
     sand_h = 0.60 * U.fbm(Hh, W, 1.6, 51) + 0.40 * U.fbm(Hh, W, 0.85, 52)
