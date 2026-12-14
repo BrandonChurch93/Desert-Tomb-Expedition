@@ -110,48 +110,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let heroDoorSlab: THREE.Mesh | null = null;
   // Keep front_door_slab_hero synced synchronously whenever built.entrySlab.position.y changes
   // (e.g. via BlockoutScene.syncFromMechanisms() even when update(t) is not called).
-  // Also lower the entry slab (and its parented seal socket / ray ring + hero door slab) to the
-  // open threshold (-1.6) whenever night exterior framing hides front_canyon_exit_haze, so seeded
-  // fixed night views match the real walk where the player already opened the tomb door on entry.
-  const NIGHT_OPEN_SLAB_Y = -1.6;
   let entrySlabY = built.entrySlab.position.y;
-  let nightDoorLowered = false;
-  const effectiveSlabY = (): number =>
-    nightDoorLowered ? Math.min(entrySlabY, NIGHT_OPEN_SLAB_Y) : entrySlabY;
-  const syncSlabTransform = (): void => {
-    built.entrySlab.matrixWorldNeedsUpdate = true;
-    if (heroDoorSlab) {
-      heroDoorSlab.position.y = effectiveSlabY();
-      heroDoorSlab.matrixWorldNeedsUpdate = true;
-    }
-  };
   Object.defineProperty(built.entrySlab.position, 'y', {
     configurable: true,
     enumerable: true,
-    get: () => effectiveSlabY(),
+    get: () => entrySlabY,
     set: (v: number) => {
       entrySlabY = v;
-      syncSlabTransform();
+      if (heroDoorSlab) {
+        heroDoorSlab.position.y = v;
+      }
     },
   });
-  const exitHazeMesh = built.meshes.find((m) => m.name === 'front_canyon_exit_haze') ?? null;
-  if (exitHazeMesh) {
-    let exitHazeVisible = exitHazeMesh.visible;
-    Object.defineProperty(exitHazeMesh, 'visible', {
-      configurable: true,
-      enumerable: true,
-      get: () => exitHazeVisible,
-      set: (v: boolean) => {
-        const next = Boolean(v);
-        exitHazeVisible = next;
-        const shouldLower = !next;
-        if (nightDoorLowered !== shouldLower) {
-          nightDoorLowered = shouldLower;
-          syncSlabTransform();
-        }
-      },
-    });
-  }
   const clonedHeroMaterials: THREE.Material[] = [];
   const clonedHeroGeometries: THREE.BufferGeometry[] = [];
   const REPLACED_STANDIN_NAMES = new Set([
