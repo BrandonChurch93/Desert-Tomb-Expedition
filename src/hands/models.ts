@@ -15,6 +15,7 @@ import {
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
 import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
+import { getSharedFlameMaps } from './flameMaps';
 import {
   computeHandWallTuck,
   computeTorchOutdoorDaylightFactor,
@@ -422,8 +423,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     }
   `;
 
+  const flameMaps = getSharedFlameMaps();
+
   const FLAME_FRAG = /* glsl */ `
     uniform float uTimeS;
+    uniform sampler2D uFlameMap;
+    uniform sampler2D uGlowMap;
     uniform vec3 uColBase;
     uniform vec3 uColMid;
     uniform vec3 uColTip;
@@ -435,96 +440,45 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     varying vec3 vViewPos;
     varying vec3 vLocalPos;
 
-    float hash31(vec3 p) {
-      p = fract(p * 0.1031);
-      p += dot(p, p.yzx + 33.33);
-      return fract((p.x + p.y) * p.z);
-    }
-
-    float vnoise(vec3 x) {
-      vec3 i = floor(x);
-      vec3 f = fract(x);
-      f = f * f * (3.0 - 2.0 * f);
-      float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
-      float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
-      float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
-      float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
-      float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
-      float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
-      float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
-      float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
-      float nx00 = mix(n000, n100, f.x);
-      float nx10 = mix(n010, n110, f.x);
-      float nx01 = mix(n001, n101, f.x);
-      float nx11 = mix(n011, n111, f.x);
-      float nxy0 = mix(nx00, nx10, f.y);
-      float nxy1 = mix(nx01, nx11, f.y);
-      return mix(nxy0, nxy1, f.z);
-    }
-
-    float fbm3(vec3 p) {
-      float v = 0.0;
-      float a = 0.54;
-      for (int i = 0; i < 3; i++) {
-        v += a * vnoise(p);
-        p = p * 2.08 + vec3(1.7, -2.3, 1.1);
-        a *= 0.5;
-      }
-      return v;
-    }
-
-    float fbm(vec3 p) {
-      float v = 0.0;
-      float a = 0.52;
-      for (int i = 0; i < 4; i++) {
-        v += a * vnoise(p);
-        p = p * 2.08 + vec3(1.7, -2.3, 1.1);
-        a *= 0.5;
-      }
-      return v;
-    }
-
     void main() {
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
       float ndotv = abs(dot(N, V));
-      if (ndotv <= 0.34) discard;
+      if (ndotv <= 0.22) discard;
 
-      // Domain-warped 3D FBM turbulence scrolling upward along the flame for crisp, licking tongues (DS T1)
-      float tSpd = 2.6 + fract(vPhase * 0.37) * 0.8;
-      vec3 q = vLocalPos * vec3(30.0, 14.5, 30.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
-      vec3 warp = vec3(
-        fbm3(q + vec3(0.0, 0.0, 0.0)) - 0.5,
-        fbm3(q + vec3(5.2, 1.3, 2.8)) - 0.5,
-        fbm3(q + vec3(2.1, 4.7, 6.3)) - 0.5
-      );
-      float n = fbm(q + warp * 1.95);
-      float nFine = fbm3(q * 2.35 - warp * 1.25);
-      float turbVal = n * 0.62 + nFine * 0.38;
+      // View-aligned horizontal coordinate across the 3D tongue silhouette (-1..+1 -> 0..1)
+      vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+      float side = clamp(dot(N, rightV), -1.0, 1.0);
 
-      // Translucent torn licking silhouette: crisp tapered tongues rising tall with feathered amber-gold edges (DS T1, Trial 116)
-      float edgeErode = smoothstep(
-        mix(0.34, 0.36, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.34 + 0.66 * vH),
-        0.94,
-        ndotv
-      );
-      float fresnelSoft = pow(edgeErode, mix(1.48, 1.62, uCoreMode));
+      // Non-looping animated sway and upward drift driving Blender-rendered flame_tongue.png + flame_glow.png
+      float tSpd = 1.65 + fract(vPhase * 0.37) * 0.55;
+      float sway1 = sin(vH * 5.2 - uTimeS * tSpd * 2.1 + vPhase * 1.9) * (0.045 + 0.075 * vH);
+      float sway2 = cos(vH * 8.4 - uTimeS * tSpd * 3.1 + vPhase * 3.3) * (0.025 + 0.045 * vH);
 
-      float tornH = vH + (turbVal - 0.46) * (0.44 + 0.42 * vH);
-      float baseFade = smoothstep(0.0, 0.18, vH + (turbVal - 0.45) * 0.14);
-      float tipFade = pow(1.0 - smoothstep(mix(0.42, 0.22, uCoreMode), mix(0.99, 0.82, uCoreMode), tornH), mix(1.18, 1.65, uCoreMode));
-      float wispBreak = smoothstep(0.30 + 0.36 * vH, 0.84, turbVal + (1.0 - vH) * 0.22);
+      float u1 = clamp(0.5 + side * mix(0.38, 0.32, uCoreMode) + sway1, 0.02, 0.98);
+      float v1 = clamp(vH * 0.92 + 0.04 - fract(uTimeS * 0.32 + vPhase * 0.19) * 0.06, 0.02, 0.98);
+      vec4 texA = texture2D(uFlameMap, vec2(u1, v1));
 
-      // Q3 Trial 36 + 59 + 148: crisper translucent ribbon separation with taller wispy amber-orange licking tips (DS T1)
-      float flickerSep = mix(0.68, 1.18, smoothstep(0.24, 0.78, nFine));
-      float tipStretch = mix(1.0 + 0.14 * smoothstep(0.45, 0.92, vH), 1.0, uCoreMode);
-      float alpha = fresnelSoft * baseFade * tipFade * tipStretch * mix(0.05 + 0.95 * wispBreak, 0.20 + 0.80 * wispBreak, uCoreMode) * flickerSep;
-      if (alpha < 0.003) discard;
+      float u2 = clamp(0.5 - side * mix(0.34, 0.28, uCoreMode) + sway2, 0.02, 0.98);
+      float v2 = clamp(vH * 0.86 + 0.06 + sin(uTimeS * 2.3 + vPhase * 2.7) * 0.035, 0.02, 0.98);
+      vec4 texB = texture2D(uFlameMap, vec2(u2, v2));
 
-      // Continuous thermal gradient: incandescent yellow-white heart -> translucent amber-orange flicker -> rich deep ember-orange wispy tips
-      float thermal = clamp(vH * 1.12 - (turbVal - 0.48) * 0.58 + (1.0 - fresnelSoft) * 0.56 + (0.5 - nFine) * 0.30, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.42, thermal));
-      col = mix(col, uColTip, smoothstep(0.38, 0.84, thermal));
+      vec2 glowUv = clamp(vec2(0.5 + side * 0.42, 0.34 + vH * 0.44), 0.02, 0.98);
+      vec4 glowTex = texture2D(uGlowMap, glowUv);
+
+      vec3 mapCol = mix(texA.rgb, texB.rgb, 0.38) + glowTex.rgb * mix(0.45, 0.65, uCoreMode);
+      float mapAlpha = max(texA.a * 0.72 + texB.a * 0.38, glowTex.a * 0.45);
+
+      float fresnelSoft = pow(smoothstep(0.22, 0.90, ndotv), mix(1.35, 1.45, uCoreMode));
+      float baseFade = smoothstep(0.0, 0.14, vH);
+      float tipFade = 1.0 - smoothstep(mix(0.68, 0.56, uCoreMode), 1.0, vH);
+      float alpha = mapAlpha * fresnelSoft * baseFade * tipFade;
+      if (alpha < 0.004) discard;
+
+      float thermal = clamp(vH * 1.05 + (1.0 - mapAlpha) * 0.35, 0.0, 1.0);
+      vec3 tint = mix(uColBase, uColMid, smoothstep(0.10, 0.48, thermal));
+      tint = mix(tint, uColTip, smoothstep(0.44, 0.88, thermal));
+      vec3 col = mapCol * mix(vec3(1.0), tint, 0.55);
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -536,10 +490,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniforms: {
       uTimeS: { value: 0 },
       uHeightScale: { value: 1.05 },
+      uFlameMap: { value: flameMaps.tongue },
+      uGlowMap: { value: flameMaps.glow },
       uColBase: { value: new THREE.Color('#ffe48e') },
       uColMid: { value: new THREE.Color('#ff6a0c') },
       uColTip: { value: new THREE.Color('#d83204') },
-      uStrength: { value: 2.18 },
+      uStrength: { value: 1.85 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -564,10 +520,12 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniforms: {
       uTimeS: { value: 0 },
       uHeightScale: { value: 0.92 },
+      uFlameMap: { value: flameMaps.tongue },
+      uGlowMap: { value: flameMaps.glow },
       uColBase: { value: new THREE.Color('#fffce6') },
       uColMid: { value: new THREE.Color('#ffaa2c') },
       uColTip: { value: new THREE.Color('#df4608') },
-      uStrength: { value: 2.95 },
+      uStrength: { value: 2.35 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -583,7 +541,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Delicate translucent curling silver-grey smoke wisps rising above the leaning flame tip (Q3 Trial 59 matching DS T1)
+  // Delicate translucent curling silver-grey smoke wisps rising above the leaning flame tip (driven by Blender-rendered flame_smoke.png)
   const smokeTongues = [
     createFlameEnvelope(0.046, 0.255, -0.032, 0.008, 0.7, 2.05, 22, 24, 0.52),
     createFlameEnvelope(0.036, 0.230, 0.018, -0.006, 2.9, -2.15, 20, 22, 0.48),
@@ -595,62 +553,55 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     vertexShader: FLAME_VERT,
     fragmentShader: /* glsl */ `
       uniform float uTimeS;
+      uniform sampler2D uSmokeMap;
+      uniform sampler2D uGlowMap;
       varying float vH;
       varying float vPhase;
       varying vec3 vNormalV;
       varying vec3 vViewPos;
       varying vec3 vLocalPos;
-      float hash31(vec3 p) {
-        p = fract(p * 0.1031);
-        p += dot(p, p.yzx + 33.33);
-        return fract((p.x + p.y) * p.z);
-      }
-      float vnoise(vec3 x) {
-        vec3 i = floor(x);
-        vec3 f = fract(x);
-        f = f * f * (3.0 - 2.0 * f);
-        float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
-        float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
-        float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
-        float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
-        float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
-        float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
-        float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
-        float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
-        return mix(
-          mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
-          mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
-          f.z
-        );
-      }
+
       void main() {
         if (vH <= 0.04 || vH >= 0.88) discard;
-        float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        if (ndotv <= 0.24) discard;
-        float edge = smoothstep(0.24, 0.92, ndotv);
+        vec3 N = normalize(vNormalV);
+        vec3 V = normalize(vViewPos);
+        float ndotv = abs(dot(N, V));
+        if (ndotv <= 0.22) discard;
+        float edge = smoothstep(0.22, 0.90, ndotv);
         edge *= edge;
-        vec3 p = vLocalPos * vec3(42.0, 20.0, 42.0) - vec3(0.0, uTimeS * 1.15, 0.0) + vec3(vPhase * 2.3);
-        // Sinuous domain-warped curl ribbons so smoke reads as DS T1's delicate translucent grey tendrils, not a brown smudge
-        float swirlX = (vnoise(p * 0.80 + vec3(1.7, 0.4, -2.1)) - 0.5) * 1.65;
-        float swirlZ = (vnoise(p * 0.80 + vec3(-2.3, 1.1, 1.9)) - 0.5) * 1.65;
-        vec3 pw = p + vec3(swirlX, 0.0, swirlZ);
-        float w1 = vnoise(pw);
-        float w2 = vnoise(pw * 2.25 + vec3(2.4, -1.7, 3.1));
-        float ribbon = 1.0 - abs(sin(pw.x * 2.1 + pw.z * 1.8 + w1 * 4.2));
-        ribbon *= ribbon;
-        float wisp = ribbon * smoothstep(0.26, 0.78, w1 * 0.55 + w2 * 0.45);
-        float fade = smoothstep(0.04, 0.20, vH) * (1.0 - smoothstep(0.28, 0.88, vH));
-        fade *= fade;
-        float a = edge * wisp * fade * 0.21;
-        if (a < 0.002) discard;
-        // Q3 Trial 87 + 148: warmer charcoal-soot translucent wisps catching firelit amber under-glow at the base (DS T1)
-        float warmUnder = (1.0 - smoothstep(0.02, 0.42, vH)) * (0.45 + 0.55 * w2);
-        vec3 smokeCol = mix(vec3(0.16, 0.145, 0.135), vec3(0.085, 0.08, 0.085), smoothstep(0.16, 0.84, vH));
-        vec3 col = mix(smokeCol, vec3(0.92, 0.44, 0.10), warmUnder * 0.68);
+
+        vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+        float side = clamp(dot(N, rightV), -1.0, 1.0);
+        float swirl1 = sin(vH * 4.5 - uTimeS * 1.15 + vPhase * 1.9) * 0.08;
+        float swirl2 = cos(vH * 6.2 - uTimeS * 1.55 + vPhase * 2.8) * 0.06;
+
+        float u1 = clamp(0.5 + side * 0.42 + swirl1, 0.02, 0.98);
+        float v1 = clamp(vH * 0.78 + 0.11 - fract(uTimeS * 0.18 + vPhase * 0.23) * 0.14, 0.02, 0.98);
+        vec4 sA = texture2D(uSmokeMap, vec2(u1, v1));
+
+        float u2 = clamp(0.5 - side * 0.38 + swirl2, 0.02, 0.98);
+        float v2 = clamp(vH * 0.74 + 0.14 - fract(uTimeS * 0.18 + vPhase * 0.23 + 0.5) * 0.14, 0.02, 0.98);
+        vec4 sB = texture2D(uSmokeMap, vec2(u2, v2));
+
+        vec4 underGlow = texture2D(uGlowMap, clamp(vec2(0.5 + side * 0.35, 0.25 + vH * 0.5), 0.02, 0.98));
+
+        float fade = smoothstep(0.04, 0.20, vH) * (1.0 - smoothstep(0.32, 0.88, vH));
+        float wisp = sA.a * 0.62 + sB.a * 0.48;
+        float a = edge * wisp * fade * 0.52;
+        if (a < 0.003) discard;
+
+        float warmUnder = (1.0 - smoothstep(0.02, 0.42, vH)) * underGlow.a;
+        vec3 smokeCol = mix(sA.rgb, sB.rgb, 0.45) * 1.15;
+        vec3 col = mix(smokeCol, underGlow.rgb * vec3(1.15, 0.62, 0.22), warmUnder * 0.75);
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.14 } },
+    uniforms: {
+      uTimeS: { value: 0 },
+      uHeightScale: { value: 1.14 },
+      uSmokeMap: { value: flameMaps.smoke },
+      uGlowMap: { value: flameMaps.glow },
+    },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,
@@ -662,7 +613,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   smokePlumeMesh.receiveShadow = false;
   flameGroup.add(smokePlumeMesh);
 
-  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip
+  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip (mapped with flame_glow.png)
   const sparksMesh = new THREE.Group();
   sparksMesh.name = 'torch_sparks';
   const sparkSalt = hashInts(seed >>> 0, hashString('torch.sparks.r3'));
@@ -678,6 +629,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const spGeo = new THREE.SphereGeometry(sz, 6, 5);
     const spMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(1.45 * fade, 0.56 * fade * fade, 0.06 * fade),
+      map: flameMaps.glow,
       transparent: true,
       opacity: 0.92 * fade,
       blending: THREE.AdditiveBlending,

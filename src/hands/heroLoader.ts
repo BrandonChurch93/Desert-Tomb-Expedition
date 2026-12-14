@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { isPartStandIn } from '../parts/register';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { waitForSharedFlameMaps } from './flameMaps';
 import type { ToolId } from '../walk/state-table';
 
 export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush';
@@ -1054,7 +1055,10 @@ export async function upgradeBlockoutToolsInBrowser(
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return [];
   }
-  const loaded = await loadHeroTools(options);
+  const [loaded] = await Promise.all([
+    loadHeroTools(options),
+    waitForSharedFlameMaps(),
+  ]);
   if (options.isDisposed?.()) {
     for (const item of loaded) item.dispose();
     return [];

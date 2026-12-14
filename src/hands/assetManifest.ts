@@ -12,6 +12,9 @@ export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
     '/assets/tools/torch/maps/torch_albedo.png',
     '/assets/tools/torch/maps/torch_normal.png',
     '/assets/tools/torch/maps/torch_orm.png',
+    '/assets/shared/flame/flame_tongue.png',
+    '/assets/shared/flame/flame_glow.png',
+    '/assets/shared/flame/flame_smoke.png',
   ],
   'hands.in-the-hand-pry-bar': [
     '/assets/tools/prybar/prybar.glb',
