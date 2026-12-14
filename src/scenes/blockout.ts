@@ -249,9 +249,14 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
     id: 'door4_gallery_south',
     label: 'Gallery South Door',
     gateZ: -71.5,
-    requiredGroups: ['gallery_hall', 'gallery_kings_near', 'gallery_kings_far', 'gallery_scorpion'],
+    requiredGroups: ['gallery_hall', 'gallery_kings_near'],
   },
-  { id: 'door5_burial_seal', label: 'Burial Chamber Seal', gateZ: -103.5, requiredGroups: ['burial_escape'] },
+  {
+    id: 'door5_burial_seal',
+    label: 'Burial Chamber Seal',
+    gateZ: -103.5,
+    requiredGroups: ['gallery_kings_far', 'gallery_scorpion', 'burial_escape'],
+  },
 ] as const;
 
 export class BlockoutScene {
