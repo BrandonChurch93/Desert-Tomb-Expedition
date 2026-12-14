@@ -47,6 +47,7 @@ import {
   kingTuneForSlot,
   kingUnlitShare,
 } from './surface';
+import { registerKingLod } from './lod';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
@@ -100,6 +101,10 @@ export interface InWorkKingSpec {
   readonly sourceBranch: string;
   readonly sourceCommit: string;
   readonly glb: string;
+  /** Optional rough-tier decimated GLB for distance-switched LOD (Trial 149). */
+  readonly roughGlb?: string;
+  /** [switchToFullM, switchToLowM] hysteresis band in meters for rough-tier LOD. */
+  readonly lodSwitchM?: readonly [number, number];
   readonly albedo: string;
   readonly normal: string;
   readonly orm: string;
@@ -252,6 +257,8 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king7-mpfb',
     sourceCommit: '9815250',
     glb: 'king7/king7.glb',
+    roughGlb: 'king7/king7_rough.glb',
+    lodSwitchM: [10.0, 11.5],
     albedo: 'king7/king7_albedo.png',
     normal: 'king7/king7_normal.png',
     orm: 'king7/king7_orm.png',
@@ -532,6 +539,8 @@ interface LoadedPrimaryKing extends LoadedGalleryKing {
     readonly orm: THREE.Texture;
     readonly fireLayers: readonly LoadedKingFireLayer[];
     readonly lampColor: readonly [number, number, number];
+    readonly lowGeom?: THREE.BufferGeometry;
+    readonly lodSwitchM?: readonly [number, number];
   };
 }
 
@@ -697,6 +706,7 @@ function buildFarBayKingClone(
 
   let hookedRenderer = false;
   const slotRenderOrder = spec.slot === 'right_1' ? -2 : spec.slot === 'left_2' || spec.slot === 'right_2' ? -1 : 0;
+  let cloneLodRegistered = false;
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.material = material;
@@ -717,6 +727,19 @@ function buildFarBayKingClone(
         sourceBranch: spec.sourceBranch,
         sourceCommit: spec.sourceCommit,
       };
+      if (!cloneLodRegistered && source.shared.lowGeom && source.shared.lodSwitchM) {
+        cloneLodRegistered = true;
+        const unregister = registerKingLod({
+          id: spec.id,
+          mesh: obj,
+          fullGeom: obj.geometry,
+          lowGeom: source.shared.lowGeom,
+          worldCenter: spec.captureCenter,
+          switchToFullM: source.shared.lodSwitchM[0],
+          switchToLowM: source.shared.lodSwitchM[1],
+        });
+        disposables.push({ dispose: unregister });
+      }
       if (!hookedRenderer) {
         hookedRenderer = true;
         obj.onBeforeRender = function (renderer) {
@@ -886,8 +909,15 @@ async function loadSingleKing(
       ])
     : [null, null, null];
 
-  const [gltf, albedo, normalMap, orm, resolvedFireLayers] = usesSharedKing2
-    ? [sharedKing2!.gltf, sharedKing2!.albedo, normal!, sharedKing2!.orm, fireLayers!]
+  const roughGlbPromise = spec.roughGlb
+    ? gltfLoader.loadAsync(`${baseUrl}/${spec.roughGlb}`).catch((err) => {
+        console.warn(`[gallery.kings] rough LOD load failed for ${spec.id}:`, err);
+        return null;
+      })
+    : Promise.resolve(null);
+
+  const [gltf, albedo, normalMap, orm, resolvedFireLayers, roughGltf] = usesSharedKing2
+    ? [sharedKing2!.gltf, sharedKing2!.albedo, normal!, sharedKing2!.orm, fireLayers!, await roughGlbPromise]
     : await Promise.all([
         gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
         loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
@@ -912,7 +942,18 @@ async function loadSingleKing(
             };
           }),
         ),
+        roughGlbPromise,
       ]);
+
+  let lowGeom: THREE.BufferGeometry | undefined;
+  if (roughGltf) {
+    roughGltf.scene.traverse((obj) => {
+      if (!lowGeom && obj instanceof THREE.Mesh && obj.geometry) {
+        lowGeom = obj.geometry;
+      }
+    });
+    if (lowGeom) disposables.push(lowGeom);
+  }
 
   if (usesSharedKing2) {
     disposables.push({ dispose: sharedKing2!.release }, normalMap);
@@ -1058,6 +1099,7 @@ async function loadSingleKing(
   }
 
   let hookedRenderer = false;
+  let primaryLodRegistered = false;
   const slotRenderOrder = spec.slot === 'right_1' ? -2 : spec.slot === 'left_2' || spec.slot === 'right_2' ? -1 : 0;
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
@@ -1078,6 +1120,19 @@ async function loadSingleKing(
         sourceBranch: spec.sourceBranch,
         sourceCommit: spec.sourceCommit,
       };
+      if (!primaryLodRegistered && lowGeom && spec.lodSwitchM) {
+        primaryLodRegistered = true;
+        const unregister = registerKingLod({
+          id: spec.id,
+          mesh: obj,
+          fullGeom: obj.geometry,
+          lowGeom,
+          worldCenter: spec.captureCenter,
+          switchToFullM: spec.lodSwitchM[0],
+          switchToLowM: spec.lodSwitchM[1],
+        });
+        disposables.push({ dispose: unregister });
+      }
       if (!hookedRenderer) {
         hookedRenderer = true;
         const prevRender = obj.onBeforeRender;
@@ -1135,6 +1190,8 @@ async function loadSingleKing(
       orm,
       fireLayers: resolvedFireLayers,
       lampColor,
+      ...(lowGeom ? { lowGeom } : {}),
+      ...(spec.lodSwitchM ? { lodSwitchM: spec.lodSwitchM } : {}),
     },
   };
 }
