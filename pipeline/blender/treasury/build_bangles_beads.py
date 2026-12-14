@@ -272,16 +272,17 @@ def build_geometry() -> bpy.types.Object:
         (-0.005, 0.000),
     ]
 
-    # 6 gold bangles placed around the front & sides of the gold heap, seated flush on floor (-3.500)
+    # 6 gold bangles placed along the visible stone floor skirting the front/right edge
+    # of the sand drift (clear of treasury.glb sand skirt), seated flush on floor (-3.500)
     # UV gold region: u in [0.02, 0.48], v split into 6 non-overlapping strips in [0.02, 0.86]
     bangle_specs = [
         # (dx, dz, y_center, major_r, profile, n_seg, tilt_x, tilt_y, rot_z, twist, gap)
-        (-0.62, 0.42, FLOOR_Y + 0.016, 0.052, prof_cuff, 16, 0.04, -0.03, 0.3, 0.0, 0.0),
-        (-0.48, 0.56, FLOOR_Y + 0.011, 0.046, prof_cable, 16, -0.05, 0.06, 1.1, 3.0, 0.0),
-        (-0.14, 0.62, FLOOR_Y + 0.013, 0.054, prof_ridge, 16, 0.03, 0.04, 2.0, 0.0, 0.42),
-        (0.24, 0.58, FLOOR_Y + 0.011, 0.048, prof_fluted, 16, -0.04, -0.03, 0.8, 0.0, 0.0),
-        (0.64, 0.40, FLOOR_Y + 0.016, 0.050, prof_cuff, 16, 0.05, -0.05, 1.7, 0.0, 0.35),
-        (0.76, 0.08, FLOOR_Y + 0.011, 0.045, prof_cable, 16, -0.03, 0.04, 2.6, 4.0, 0.0),
+        (0.15, 0.98, FLOOR_Y + 0.017, 0.056, prof_cuff, 16, 0.03, -0.02, 0.3, 0.0, 0.0),
+        (0.32, 1.06, FLOOR_Y + 0.012, 0.050, prof_cable, 16, -0.04, 0.05, 1.1, 3.0, 0.0),
+        (0.54, 0.96, FLOOR_Y + 0.014, 0.058, prof_ridge, 16, 0.03, 0.04, 2.0, 0.0, 0.42),
+        (0.76, 0.82, FLOOR_Y + 0.012, 0.052, prof_fluted, 16, -0.04, -0.03, 0.8, 0.0, 0.0),
+        (0.92, 0.62, FLOOR_Y + 0.017, 0.054, prof_cuff, 16, 0.05, -0.04, 1.7, 0.0, 0.35),
+        (1.02, 0.36, FLOOR_Y + 0.012, 0.048, prof_cable, 16, -0.03, 0.04, 2.6, 4.0, 0.0),
     ]
     for idx, (dx, dz, cy, mr, prof, nseg, tx, ty, rz, tw, gap) in enumerate(bangle_specs):
         v0 = 0.02 + idx * 0.14
@@ -303,12 +304,12 @@ def build_geometry() -> bpy.types.Object:
         )
 
     # 3 draped strings of lapis lazuli, carnelian & gold spacer beads on the stone floor
-    # Positioned in front of the gold heap where s05 catches them clearly
+    # Positioned clearly on the stone floor just outside the sand drift rim in s05
     strand_configs = [
         # (start_dx, start_dz, end_dx, end_dz, arch_dz, n_beads)
-        (-0.56, 0.54, -0.18, 0.50, 0.14, 11),
-        (-0.08, 0.56, 0.32, 0.50, 0.13, 11),
-        (0.38, 0.46, 0.72, 0.24, 0.12, 9),
+        (0.06, 1.06, 0.46, 0.98, 0.14, 11),
+        (0.52, 0.92, 0.86, 0.68, 0.13, 11),
+        (0.86, 0.56, 1.08, 0.24, 0.11, 9),
     ]
 
     lapis_tile_idx = 0
