@@ -624,38 +624,46 @@
           "unit": "camp",
           "id": "exterior.desert-horizon",
           "name": "360-degree desert valley horizon and distant stratified mesas",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
-          "notes": "area: 1; mounted under area_1_camp by src/world/exterior/horizonLoader.ts; downgraded to stand-in per Rule 56 / Ruling 489 because no committed script generates desert_horizon.glb or its 3 PBR maps (pipeline/blender/exterior/ is absent from the repo)",
+          "script": "pipeline/blender/exterior/build_desert_horizon.py",
+          "mapScripts": {
+            "public/assets/exterior/maps/desert_horizon_albedo.png": "pipeline/blender/exterior/build_desert_horizon.py",
+            "public/assets/exterior/maps/desert_horizon_normal.png": "pipeline/blender/exterior/build_desert_horizon.py",
+            "public/assets/exterior/maps/desert_horizon_orm.png": "pipeline/blender/exterior/build_desert_horizon.py"
+          },
+          "notes": "area: 1; mounted under area_1_camp by src/world/exterior/horizonLoader.ts; deterministically generated (fixed seed 1922, numpy+PIL, no network, two-run sha256 identical) by pipeline/blender/exterior/build_desert_horizon.py",
           "files": [
             {
               "path": "public/assets/exterior/desert_horizon.glb",
-              "sha256": "113e97a81ee5eba19e5fdfe804f0dece7a0c545009885f6224b48230e82ac9e6",
-              "bytes": 876656
+              "sha256": "31253f7abc8059dc9bb9c3ca6c50ae6702b45a9ac66ba5a984c455f10d5027dc",
+              "bytes": 280932
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_albedo.png",
-              "sha256": "614bd3510a7bc38c3808747824f5c7053d2666c5154f3335377e200d7a25a410",
-              "bytes": 4080045
+              "sha256": "0d80f4d77eda0ec500572bca6087605a4a9b3efb41b62ee2055c947b288e8e96",
+              "bytes": 1788847
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_normal.png",
-              "sha256": "22f7a00141f695e4fcff3b99e24541fc878eeff06c11297dbf645039e0228f81",
-              "bytes": 5061911
+              "sha256": "7da4dc91943cced7ff78ed675bc946c1fa907ca3096dff3f0c74b87594685118",
+              "bytes": 3269348
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_orm.png",
-              "sha256": "e76def644849336b4cee69c6327b24694c12987e06870f8ab3aedad8f930a734",
-              "bytes": 1274348
+              "sha256": "af00b8a72ce964a150c93095cc9f415058b7dafaa6ba1737adbf2cc9e566b148",
+              "bytes": 1536408
             }
           ],
+          "note": "Built per Rule 56 / Ruling 492a: desert_horizon.glb and its 3 2048px PBR maps generated deterministically by pipeline/blender/exterior/build_desert_horizon.py",
+          "sourceBranch": "candidate/camp-horizon-492a",
+          "sourceCommit": "14548a15fc921fdecd9bee4efc0e618a31124367",
           "standInSha256": {
             "public/assets/exterior/desert_horizon.glb": "113e97a81ee5eba19e5fdfe804f0dece7a0c545009885f6224b48230e82ac9e6",
             "public/assets/exterior/maps/desert_horizon_albedo.png": "614bd3510a7bc38c3808747824f5c7053d2666c5154f3335377e200d7a25a410",
             "public/assets/exterior/maps/desert_horizon_normal.png": "22f7a00141f695e4fcff3b99e24541fc878eeff06c11297dbf645039e0228f81",
             "public/assets/exterior/maps/desert_horizon_orm.png": "e76def644849336b4cee69c6327b24694c12987e06870f8ab3aedad8f930a734"
-          },
-          "note": "Stand-in per Rule 56 / Ruling 489: desert_horizon.glb and its 3 PBR maps have no committed generator script in the repo (pipeline/blender/exterior/ is absent)"
+          }
         }
       ]
     },
