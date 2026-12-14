@@ -14,7 +14,7 @@ import {
   transformGeometry,
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
-import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
+import { loadMpfbHandModel, type HandMapDetail, type LoadedMpfbHand } from './loader';
 import {
   computeHandWallTuck,
   computeTorchOutdoorDaylightFactor,
@@ -31,6 +31,8 @@ export interface HandsBuildOptions {
   textureSize?: number;
   /** When true, defer browser MPFB GLB/texture fetches until `startMpfbLoad()` is called. */
   deferMpfbLoad?: boolean;
+  /** Hand skin map detail tier: 'playable' uses compact maps (<=3.5 MB folder), 'film' keeps full 2048px maps. */
+  handMapDetail?: HandMapDetail;
 }
 
 export type HandSide = 'left' | 'right';
@@ -120,6 +122,7 @@ export interface ExplorerHandAsset extends BaseBuiltAsset {
   readonly grip: HandGripPose;
   readonly mpfbReady?: Promise<void>;
   readonly startMpfbLoad?: () => Promise<void>;
+  readonly setDetail?: (detail: HandMapDetail) => Promise<void>;
 }
 
 export interface ExplorerHandsPair {
@@ -130,6 +133,7 @@ export interface ExplorerHandsPair {
   ownsMaterials: boolean;
   readonly handsReady?: Promise<void>;
   readonly startMpfbLoad?: () => Promise<void>;
+  readonly setDetail?: (detail: HandMapDetail) => Promise<void>;
   dispose: () => void;
 }
 
@@ -1916,10 +1920,11 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
   markBuilt(root, `explorer_hand_${side}`, { side });
 
   let mpfbReady: Promise<void> | undefined;
+  let desiredDetail: HandMapDetail = options.handMapDetail ?? 'film';
   const startMpfbLoad = (): Promise<void> => {
     if (mpfbReady) return mpfbReady;
     if (typeof window === 'undefined') return Promise.resolve();
-    mpfbReady = loadMpfbHandModel(side)
+    mpfbReady = loadMpfbHandModel(side, desiredDetail)
       .then((mpfb) => {
         if (disposed) {
           mpfb.dispose();
@@ -1933,11 +1938,23 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
           m.geometry.dispose();
         }
         standInMeshes.length = 0;
+        void mpfb.setDetail(desiredDetail);
       })
       .catch((err) => {
         console.warn(`[hands] failed to load MPFB hand_${side}.glb; keeping procedural fallback:`, err);
       });
     return mpfbReady;
+  };
+  const setDetail = async (detail: HandMapDetail): Promise<void> => {
+    desiredDetail = detail;
+    if (loadedMpfb) {
+      await loadedMpfb.setDetail(detail);
+    } else if (mpfbReady) {
+      await mpfbReady;
+      if (loadedMpfb && !disposed) {
+        await (loadedMpfb as LoadedMpfbHand).setDetail(desiredDetail);
+      }
+    }
   };
   if (typeof window !== 'undefined' && !options?.deferMpfbLoad) {
     startMpfbLoad();
@@ -1956,6 +1973,7 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     get grip() { return currentPose; },
     ...(mpfbReady ? { mpfbReady } : {}),
     startMpfbLoad,
+    setDetail,
     dispose: () => {
       disposed = true;
       loadedMpfb?.dispose();
@@ -1971,8 +1989,8 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   const root = new THREE.Group();
   root.name = 'explorer_hands_pair';
 
-  const left = buildExplorerHand({ seed, materials, side: 'left', initialPose: 'torch', deferMpfbLoad: options?.deferMpfbLoad });
-  const right = buildExplorerHand({ seed, materials, side: 'right', initialPose: 'prybar', deferMpfbLoad: options?.deferMpfbLoad });
+  const left = buildExplorerHand({ seed, materials, side: 'left', initialPose: 'torch', deferMpfbLoad: options?.deferMpfbLoad, handMapDetail: options?.handMapDetail });
+  const right = buildExplorerHand({ seed, materials, side: 'right', initialPose: 'prybar', deferMpfbLoad: options?.deferMpfbLoad, handMapDetail: options?.handMapDetail });
 
   // Natural first-person framing offsets in camera-local space
   left.root.position.set(-0.24, -0.22, -0.36);
@@ -2051,6 +2069,9 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   const startMpfbLoad = (): Promise<void> =>
     Promise.all([left.startMpfbLoad?.(), right.startMpfbLoad?.()]).then(() => undefined);
 
+  const setDetail = (detail: HandMapDetail): Promise<void> =>
+    Promise.all([left.setDetail?.(detail), right.setDetail?.(detail)]).then(() => undefined);
+
   return {
     root,
     left,
@@ -2059,6 +2080,7 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
     ownsMaterials,
     ...(handsReady ? { handsReady } : {}),
     startMpfbLoad,
+    setDetail,
     dispose: () => {
       left.dispose();
       right.dispose();

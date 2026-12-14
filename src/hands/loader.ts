@@ -12,12 +12,20 @@ import { fitExplorerSleeve, tuckForearmSkinUnderSleeve } from './sleeve';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
 
+export type HandMapDetail = 'playable' | 'film';
+
 export const HANDS_ASSET_URLS = {
   left: `${HANDS_ASSETS_BASE_URL}/hand_left.glb`,
   right: `${HANDS_ASSETS_BASE_URL}/hand_right.glb`,
   albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo.png`,
   normal: `${HANDS_ASSETS_BASE_URL}/hands_normal.png`,
   orm: `${HANDS_ASSETS_BASE_URL}/hands_orm.png`,
+} as const;
+
+export const HANDS_PLAYABLE_MAP_URLS = {
+  albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo_playable.png`,
+  normal: `${HANDS_ASSETS_BASE_URL}/hands_normal_playable.png`,
+  orm: `${HANDS_ASSETS_BASE_URL}/hands_orm_playable.png`,
 } as const;
 
 interface MpfbGripSpec {
@@ -89,6 +97,7 @@ export interface LoadedMpfbHand {
   readonly group: THREE.Group;
   readonly bones: ReadonlyMap<string, THREE.Bone>;
   readonly applyPose: (pose: HandGripPose) => void;
+  readonly setDetail: (detail: HandMapDetail) => Promise<void>;
   readonly dispose: () => void;
 }
 
@@ -99,7 +108,7 @@ interface SharedHandsPbrBundle {
   textures: THREE.Texture[];
 }
 
-let sharedMaterialPromise: Promise<SharedHandsPbrBundle> | null = null;
+const sharedMaterialPromises: Partial<Record<HandMapDetail, Promise<SharedHandsPbrBundle>>> = {};
 
 function loadTexture(
   loader: THREE.TextureLoader,
@@ -125,13 +134,14 @@ function loadTexture(
   });
 }
 
-function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
-  if (!sharedMaterialPromise) {
+function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedHandsPbrBundle> {
+  if (!sharedMaterialPromises[detail]) {
     const texLoader = new THREE.TextureLoader();
-    sharedMaterialPromise = Promise.all([
-      loadTexture(texLoader, HANDS_ASSET_URLS.albedo, THREE.SRGBColorSpace, 8),
-      loadTexture(texLoader, HANDS_ASSET_URLS.normal, THREE.NoColorSpace, 4),
-      loadTexture(texLoader, HANDS_ASSET_URLS.orm, THREE.NoColorSpace, 4),
+    const mapUrls = detail === 'playable' ? HANDS_PLAYABLE_MAP_URLS : HANDS_ASSET_URLS;
+    sharedMaterialPromises[detail] = Promise.all([
+      loadTexture(texLoader, mapUrls.albedo, THREE.SRGBColorSpace, 8),
+      loadTexture(texLoader, mapUrls.normal, THREE.NoColorSpace, 4),
+      loadTexture(texLoader, mapUrls.orm, THREE.NoColorSpace, 4),
     ]).then(([albedo, normal, orm]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
@@ -224,7 +234,7 @@ function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {
       return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };
     });
   }
-  return sharedMaterialPromise;
+  return sharedMaterialPromises[detail]!;
 }
 
 function smoothSkinNormals(geometry: THREE.BufferGeometry, passes = 2, blend = 0.45): void {
@@ -1202,7 +1212,10 @@ function applyWristCuffOcclusion(
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
-export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand> {
+export async function loadMpfbHandModel(
+  side: HandSide,
+  detail: HandMapDetail = 'film',
+): Promise<LoadedMpfbHand> {
   const gltfLoader = new GLTFLoader();
   const url = side === 'left' ? HANDS_ASSET_URLS.left : HANDS_ASSET_URLS.right;
   const suffix = side === 'left' ? 'l' : 'r';
@@ -1210,7 +1223,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
 
   const [gltf, pbr] = await Promise.all([
     gltfLoader.loadAsync(url),
-    getSharedHandsMaterial(),
+    getSharedHandsMaterial(detail),
   ]);
 
   const group = new THREE.Group();
@@ -1219,6 +1232,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
 
   const bones = new Map<string, THREE.Bone>();
   const restQuats = new Map<string, THREE.Quaternion>();
+  const skinMeshes: THREE.Mesh[] = [];
 
   const handStandIn = isPartStandIn('hands.walker-hands');
   group.traverse((obj) => {
@@ -1248,6 +1262,7 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
         applyWristCuffOcclusion(obj.geometry, 'cuff_sleeve');
       } else {
         obj.material = pbr.material;
+        skinMeshes.push(obj);
         if (side === 'left') {
           shapeLeftThumbSilhouette(obj.geometry);
           shapeLeftHandFingers(obj.geometry);
@@ -1336,11 +1351,23 @@ export async function loadMpfbHandModel(side: HandSide): Promise<LoadedMpfbHand>
     setBoneDelta(`thumb_03_${suffix}`, t3x, 0, 0);
   };
 
+  let activeDetail: HandMapDetail = detail;
+  const setDetail = async (nextDetail: HandMapDetail): Promise<void> => {
+    if (nextDetail === activeDetail) return;
+    activeDetail = nextDetail;
+    const nextPbr = await getSharedHandsMaterial(nextDetail);
+    if (activeDetail !== nextDetail) return;
+    for (const mesh of skinMeshes) {
+      mesh.material = nextPbr.material;
+    }
+  };
+
   return {
     side,
     group,
     bones,
     applyPose,
+    setDetail,
     dispose: () => {
       group.traverse((obj) => {
         if (obj instanceof THREE.Mesh) {
