@@ -54,7 +54,7 @@ describe('burial chamber trench fire', () => {
       expect(size.z).toBeGreaterThan(0.5);
       expect((f.material as THREE.ShaderMaterial).blending).toBe(THREE.AdditiveBlending);
     }
-    for (const h of haze) expect((h.material as THREE.ShaderMaterial).fragmentShader).toContain('smoothstep(0.15, 0.92, r)');
+    for (const h of haze) expect((h.material as THREE.ShaderMaterial).fragmentShader).toContain('smoothstep(0.32, 0.96, r)');
     rig.setLit(false);
     expect(rig.group.visible).toBe(false);
     rig.setLit(true, 1.1);

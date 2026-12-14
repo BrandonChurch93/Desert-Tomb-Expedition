@@ -1,0 +1,47 @@
+{
+  "batch": "T172-T175",
+  "recordedAtMT": "2026-12-13T02:23:00-07:00",
+  "baselineCommit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "bundleCode": "b9e5285bb655",
+  "bundleHash": "e910013e2421",
+  "view": "burial.walker",
+  "drawsPerLeg": 30,
+  "legs": {
+    "A1_baseline_242c116b": {
+      "medianMs": 1101.0,
+      "meanMs": 1104.8,
+      "minMs": 1037.5,
+      "maxMs": 1193.7,
+      "drawCalls": 62,
+      "triangles": 206022
+    },
+    "B_current_T175": {
+      "medianMs": 1086.4,
+      "meanMs": 1097.9,
+      "minMs": 1022.7,
+      "maxMs": 1238.6,
+      "drawCalls": 64,
+      "triangles": 167976
+    },
+    "A2_baseline_242c116b": {
+      "medianMs": 1089.9,
+      "meanMs": 1092.5,
+      "minMs": 1017.5,
+      "maxMs": 1175.2,
+      "drawCalls": 62,
+      "triangles": 206022
+    }
+  },
+  "summary": {
+    "baseMeanOfMediansMs": 1095.45,
+    "baseLegSpreadPct": 1.01,
+    "currentMedianMs": 1086.4,
+    "deltaMedianPct": -0.83
+  },
+  "trials": [
+    "T172 (897fd507): Re-Judge 210 Gap #2 far-corner cedar-and-bronze treasure chests firelight lift",
+    "T173 (bd3bc3ce): Re-Judge 210 Gap #3 reverse south doorway warm threshold haze",
+    "T174 (8ec5f5ca): untouched burial_oil_basins liquid bitumen pool & fire-gated reflections",
+    "T175: untouched burial_treasure_piles_loaded floor-contact AO & fire-gated antique gold/bronze specular"
+  ]
+}
