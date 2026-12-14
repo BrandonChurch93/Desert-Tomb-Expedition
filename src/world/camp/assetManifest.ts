@@ -2,9 +2,9 @@
 export const CAMP_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
   'camp.hero': [
     '/assets/camp/camp_hero.glb',
-    '/assets/camp/camp_albedo.png',
-    '/assets/camp/camp_normal.png',
-    '/assets/camp/camp_orm.png',
+    '/assets/camp/camp_albedo.webp',
+    '/assets/camp/camp_normal.webp',
+    '/assets/camp/camp_orm.webp',
   ],
   'camp.oil-lamp-on-the-table': [
     '/assets/props/camp_journal_lantern.glb',

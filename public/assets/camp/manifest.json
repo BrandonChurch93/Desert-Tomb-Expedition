@@ -11,9 +11,9 @@
     "camp": {
       "glb": "camp_hero.glb",
       "textures": {
-        "albedo": "camp_albedo.png",
-        "normal": "camp_normal.png",
-        "orm": "camp_orm.png"
+        "albedo": "camp_albedo.webp",
+        "normal": "camp_normal.webp",
+        "orm": "camp_orm.webp"
       },
       "triangles": 29028,
       "drawCalls": 11,
@@ -34,9 +34,9 @@
     "front": {
       "glb": "tomb_front_hero.glb",
       "textures": {
-        "albedo": "front_albedo.png",
-        "normal": "front_normal.png",
-        "orm": "front_orm.png"
+        "albedo": "front_albedo.webp",
+        "normal": "front_normal.webp",
+        "orm": "front_orm.webp"
       },
       "triangles": 20874,
       "drawCalls": 5,
