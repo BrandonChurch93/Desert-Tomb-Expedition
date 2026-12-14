@@ -327,11 +327,11 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
-    color: 0xc2ab7e,
-    roughness: 0.22,
-    metalness: 0.78,
-    emissive: new THREE.Color(0xfff2cc),
-    emissiveIntensity: 0.0,
+    color: 0xe6cfa0,
+    roughness: 0.24,
+    metalness: 0.42,
+    emissive: new THREE.Color(0xd8a85c),
+    emissiveIntensity: 0.34,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({

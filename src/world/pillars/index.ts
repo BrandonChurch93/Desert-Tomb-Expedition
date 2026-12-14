@@ -187,7 +187,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // Reflected mirror beam, sunlit mirror plates & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
     built.mirrorBeamMesh.visible = showBeam;
-    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 2.15 : 0.0;
+    materials.polishedMirrorBronze.emissive.setHex(showBeam ? 0xfff2cc : isEscapeNight ? 0x6a7890 : 0xd8a85c);
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 2.15 : isEscapeNight ? 0.06 : 0.34;
     materials.farDoorSurround.emissiveIntensity = showBeam ? 0.86 : 0.0;
     updateSealLight(t);
 
