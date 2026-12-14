@@ -15,21 +15,21 @@
     "innerRadiusM": 68.0,
     "outerRadiusM": 154.0,
     "metrics": {
-      "triangles": 9744,
-      "vertices": 5184,
+      "triangles": 9792,
+      "vertices": 5075,
       "drawCalls": 1,
       "emissive": false,
-      "glbBytes": 876656,
-      "mapsBytes": 12953734,
+      "glbBytes": 280932,
+      "mapsBytes": 6594603,
       "resolution": 2048
     }
   },
   "totals": {
     "assets": 1,
-    "triangles": 9744,
+    "triangles": 9792,
     "drawCalls": 1,
     "emissive": false,
-    "glbMb": 0.836,
-    "textureMb": 12.354
+    "glbMb": 0.268,
+    "textureMb": 6.289
   }
 }
