@@ -5,8 +5,38 @@ export const PILLARS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/pillars_treasury/hall_pillars_albedo.png',
     '/assets/pillars_treasury/hall_pillars_normal.png',
     '/assets/pillars_treasury/hall_pillars_orm.png',
+  ],
+  'pillars.sandstone-block-walls': [
     '/assets/pillars_treasury/hall_walls.glb',
     '/assets/pillars_treasury/hall_walls_soot_mask.png',
     '/assets/pillars_treasury/hall_ceiling_mask.png',
+  ],
+  'pillars.round-stone-blocks-under-the-hall-columns': [
+    '/assets/pillars_treasury/hall_stonework.glb',
+    '/assets/pillars_treasury/hall_stonework_albedo.png',
+    '/assets/pillars_treasury/hall_stonework_roughness.png',
+    '/assets/pillars_treasury/hall_stonework_bump.png',
+  ],
+  'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame': [
+    '/assets/pillars_treasury/hall_far_door.glb',
+    '/assets/pillars_treasury/hall_far_door_surround_albedo.png',
+    '/assets/pillars_treasury/hall_far_door_surround_emissive.png',
+    '/assets/pillars_treasury/hall_far_door_surround_bump.png',
+    '/assets/pillars_treasury/hall_far_door_slab_albedo.png',
+    '/assets/pillars_treasury/hall_far_door_slab_bump.png',
+    '/assets/pillars_treasury/hall_sun_seal_albedo.png',
+  ],
+  'pillars.bronze-mirrors-on-stands': [
+    '/assets/pillars_treasury/hall_mirrors_props.glb',
+    '/assets/pillars_treasury/hall_bronze_albedo.png',
+    '/assets/pillars_treasury/hall_bronze_roughness.png',
+    '/assets/pillars_treasury/hall_bronze_bump.png',
+    '/assets/pillars_treasury/hall_mirror_face_albedo.png',
+    '/assets/pillars_treasury/hall_mirror_face_emissive.png',
+  ],
+  'pillars.oil-troughs': [
+    '/assets/pillars_treasury/hall_oil_beds.glb',
+    '/assets/pillars_treasury/hall_oil_bed_emissive.png',
+    '/assets/pillars_treasury/hall_oil_bed_roughness.png',
   ],
 } as const;
