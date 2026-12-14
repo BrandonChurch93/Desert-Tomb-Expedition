@@ -8,10 +8,10 @@ Usage:
     blender --background --python pipeline/blender/front/build_slot_canyon.py -- [OUT_DIR]
 
 Outputs (default OUT_DIR = public/assets/front):
-  slot_canyon.glb          (3,862 verts, 5,850 tris, POSITION/NORMAL/TEXCOORD_0/COLOR_0)
-  slot_canyon_albedo.png   (512x512 RGB sRGB stratified red-ochre sandstone)
-  slot_canyon_normal.png   (512x512 RGB linear tangent-space normal)
-  slot_canyon_orm.png      (512x512 RGB linear R=AO, G=Roughness, B=Metalness=0)
+  slot_canyon.glb          (3,862 verts, 5,850 tris, POSITION/NORMAL/TEXCOORD_0/COLOR_0 with baked canyon bounce/shadow/cheek lighting)
+  slot_canyon_albedo.png   (1024x1024 RGB sRGB stratified umber/sandstone/ochre sedimentary strata + crevice AO + spall grain)
+  slot_canyon_normal.png   (1024x1024 RGB linear tangent-space normal)
+  slot_canyon_orm.png      (1024x1024 RGB linear R=AO, G=Roughness, B=Metalness=0)
 
 Geometry matches Area 2 world seed 1922 (config/showcase.json) exactly:
   - Upper back cliff massif above the tomb front (y = 3.75..5.35, x = -16..16)
@@ -464,7 +464,133 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
         all_idx_list.append(p[4] + v_off)
         v_off += p[0].shape[0]
     all_idx = np.concatenate(all_idx_list, axis=0).astype(np.uint16)
+    all_col = bake_macro_canyon_lighting(all_pos, all_nrm, all_col)
     return all_pos, all_nrm, all_uv, all_col, all_idx
+
+
+def bake_macro_canyon_lighting(
+    pos: np.ndarray,
+    nrm: np.ndarray,
+    base_col: np.ndarray,
+) -> np.ndarray:
+    """Bake directional court bounce, canyon shadow depth, zenith sky-slit lift,
+    exit aperture spill, and Camp terracotta-ochre mouth cheek feathering directly into
+    linear vertex colors (COLOR_0), eliminating any run-time surface pass (Rule 56(iv))."""
+    rwx = pos[:, 0].astype(np.float64)
+    rwy = pos[:, 1].astype(np.float64)
+    rwz = pos[:, 2].astype(np.float64)
+    rn = nrm.astype(np.float64)
+    r_len = np.linalg.norm(rn, axis=1, keepdims=True)
+    rn = rn / np.where(r_len > 1e-12, r_len, 1.0)
+    rnx, rny, rnz = rn[:, 0], rn[:, 1], rn[:, 2]
+
+    r_side = np.where(rwx >= 0.0, 1.0, -1.0)
+    court_prox = np.clip((13.5 - rwz) * 0.107527, 0.0, 1.0)
+    exit_glow = np.clip((rwz - 7.0) * 0.238095, 0.0, 1.0) * (
+        1.0 - np.clip((rwz - 11.6) * 0.384615, 0.0, 1.0) * 0.72
+    )
+    court_face = np.maximum(0.0, -rnz)
+    exit_face = np.maximum(0.0, rnz)
+    inward_face = np.clip(-rnx * r_side * 0.55 + court_face * 0.45, 0.0, 1.0)
+    sky_fill = np.clip(
+        np.maximum(0.0, rny) * 0.62 + np.clip((rwy + 0.6) * 0.172414, 0.0, 1.0) * 0.38,
+        0.0,
+        1.0,
+    )
+    rim_angle = np.clip(court_face * 0.88 + np.maximum(0.0, rny) * 0.20 + inward_face * 0.18, 0.0, 1.0)
+    mouth_rim = np.clip((9.4 - rwz) * 0.21, 0.0, 1.0) * np.clip(court_face * 0.92 + 0.14, 0.0, 1.0)
+    court_edge_rim = np.clip((8.2 - rwz) * 0.34, 0.0, 1.0) * np.clip(
+        court_face * 0.86 + inward_face * 0.42 + np.maximum(0.0, rny) * 0.22,
+        0.0,
+        1.0,
+    )
+    exit_mouth_rim = (
+        np.clip((rwz - 8.2) * 0.38, 0.0, 1.0)
+        * (1.0 - np.clip((rwz - 11.6) * 0.42, 0.0, 1.0))
+        * np.clip(exit_face * 0.86 + inward_face * 0.32, 0.0, 1.0)
+    )
+    exit_aperture = np.clip((rwz - 11.2) * 0.30, 0.0, 1.0) * np.clip(
+        inward_face * 0.75 + exit_face * 0.35 + np.maximum(0.0, rny) * 0.25,
+        0.0,
+        1.0,
+    )
+    floor_cove = np.clip((0.75 - rwy) * 0.85, 0.0, 1.0) * np.clip((rwz - 4.2) * 0.35, 0.0, 1.0) * 0.06
+    deep_walk = np.clip((rwz - 7.2) * 0.36, 0.0, 1.0)
+    sand_bounce = np.clip((1.8 - rwy) * 0.58, 0.0, 1.0) * deep_walk
+    upper_sky_rim = np.clip((rwy - 2.6) * 0.38, 0.0, 1.0) * np.clip(
+        np.maximum(0.0, rny) * 0.85 + inward_face * 0.25,
+        0.0,
+        1.0,
+    )
+    rim_light = np.clip(
+        court_prox * (0.09 + rim_angle * 0.80)
+        + mouth_rim * 0.56
+        + court_edge_rim * 0.44
+        + upper_sky_rim * 0.16
+        + exit_glow * (0.08 + exit_face * 0.26 + np.maximum(0.0, rny) * 0.10)
+        + exit_mouth_rim * 0.34
+        + exit_aperture * 0.26,
+        0.0,
+        1.0,
+    )
+
+    def _mix3(a: np.ndarray, b: np.ndarray, t: np.ndarray) -> np.ndarray:
+        return a + (b - a) * t[:, None]
+
+    base_shadow_floor = _mix3(
+        np.array([0.118, 0.080, 0.064]),
+        np.array([0.460, 0.295, 0.195]),
+        deep_walk,
+    ) + np.array([0.16, 0.10, 0.06]) * sand_bounce[:, None]
+
+    shadow_tone = (
+        base_shadow_floor
+        + np.array([0.068, 0.046, 0.033]) * sky_fill[:, None]
+        + np.array([0.052, 0.034, 0.022]) * upper_sky_rim[:, None]
+        + np.array([0.046, 0.030, 0.020]) * (inward_face * (1.0 - sky_fill * 0.45))[:, None]
+        + np.array([0.044, 0.028, 0.016]) * (exit_glow * (0.40 + exit_face * 0.60))[:, None]
+        + np.array([0.072, 0.044, 0.022]) * exit_aperture[:, None]
+    ) * (1.0 - floor_cove)[:, None]
+
+    bounce_mix_t = np.clip(exit_glow * 0.65 + exit_mouth_rim * 0.45 + exit_aperture * 0.55, 0.0, 1.0)
+    bounce_tone = (
+        _mix3(np.array([0.62, 0.40, 0.24]), np.array([0.78, 0.49, 0.26]), bounce_mix_t)
+        + np.array([0.30, 0.18, 0.08]) * court_edge_rim[:, None]
+        + np.array([0.16, 0.10, 0.05]) * upper_sky_rim[:, None]
+        + np.array([0.20, 0.12, 0.05]) * exit_mouth_rim[:, None]
+        + np.array([0.18, 0.11, 0.05]) * exit_aperture[:, None]
+    ) * (1.0 - floor_cove * 0.65)[:, None]
+
+    base_shade = _mix3(shadow_tone, bounce_tone, rim_light)
+    rim_weight = (
+        rim_light * rim_light
+        + 0.10
+        + sky_fill * 0.055
+        + court_edge_rim * 0.34
+        + upper_sky_rim * 0.16
+        + exit_mouth_rim * 0.22
+        + exit_aperture * 0.20
+    ) * 0.46
+    rim_scale = np.array([1.52, 1.04, 0.62]) * rim_weight[:, None]
+
+    # Feather last 2.40 m of bent canyon walls into Camp's warm terracotta-ochre mouth cheeks
+    bent_s = (rwx - BENT_CENTRE_X) * 0.573576 + (rwz - BENT_CENTRE_Z) * 0.819152
+    cheek_u = np.clip((bent_s - 0.75) * 0.416667, 0.0, 1.0)
+    cheek_s = cheek_u * cheek_u * (3.0 - 2.0 * cheek_u)
+    is_right_cheek = np.where(
+        (rwx - BENT_CENTRE_X) * 0.819152 - (rwz - BENT_CENTRE_Z) * 0.573576 >= 0.0,
+        1.0,
+        0.0,
+    )
+    cheek_target = _mix3(
+        np.array([1.55, 0.92, 0.36]),
+        np.array([0.92, 0.55, 0.26]),
+        is_right_cheek,
+    )
+    macro_shade = _mix3(base_shade + rim_scale * 0.52, cheek_target, cheek_s)
+    # Apply to base vertex color; keep linear float32 values calibrated for MeshBasicMaterial + sRGB albedo
+    out = base_col.astype(np.float64) * macro_shade * 1.18
+    return np.clip(out, 0.03, 1.35).astype(np.float32)
 
 
 def write_glb(
@@ -576,50 +702,92 @@ def _tile_noise(size: int, freq_x: int, freq_y: int, seed: int) -> np.ndarray:
     return top * (1.0 - fy[:, None]) + bot * fy[:, None]
 
 
-def build_sandstone_maps(out_dir: Path, size: int = 512) -> None:
+def build_sandstone_maps(out_dir: Path, size: int = 1024) -> None:
     u = np.linspace(0.0, 1.0, size, endpoint=False)[None, :]
     v = np.linspace(0.0, 1.0, size, endpoint=False)[:, None]
 
-    # Multi-octave tileable sedimentary strata + vertical water-worn flutes + fracture fissures
+    # Multi-octave tileable sedimentary strata (~9 deg geological dip), angular shelves,
+    # recessed dark iron-oxide shale seams, water-worn flutes, and fine sandstone spall grain
     warp = (
-        _tile_noise(size, 4, 4, 192201) * 0.06
-        + _tile_noise(size, 8, 8, 192202) * 0.025
-        + _tile_noise(size, 16, 16, 192203) * 0.01
+        _tile_noise(size, 4, 4, 192201) * 0.065
+        + _tile_noise(size, 8, 8, 192202) * 0.028
+        + _tile_noise(size, 16, 16, 192203) * 0.012
     )
-    vs = v + warp
-    strata_broad = 0.5 + 0.5 * np.sin(2.0 * math.pi * (vs * 6.0 + 0.15 * np.sin(2.0 * math.pi * u)))
-    strata_mid = 0.5 + 0.5 * np.sin(2.0 * math.pi * (vs * 14.0 - 0.10 * np.cos(2.0 * math.pi * u * 2.0)))
-    strata_fine = 0.5 + 0.5 * np.sin(2.0 * math.pi * (vs * 31.0))
+    # Tileable diagonal bedding (~1 cycle vertical per 6 cycles horizontal -> ~9.5 deg dip)
+    vs = v + u * (1.0 / 6.0) + warp
+    n_beds = _tile_noise(size, 6, 14, 192208)
+    n_ledge = _tile_noise(size, 12, 24, 192209)
+    strata_broad = 0.5 + 0.5 * np.sin(2.0 * math.pi * (vs * 6.0 + n_beds * 0.30))
+    strata_mid = 0.5 + 0.5 * np.sin(2.0 * math.pi * (vs * 14.0 - n_ledge * 0.22))
+    strata_fine = 0.5 + 0.5 * np.sin(2.0 * math.pi * (vs * 34.0 + n_beds * 0.45))
 
-    # Recessed dark shale bedding seams
-    seam_raw = np.maximum(0.0, -np.sin(2.0 * math.pi * (vs * 6.0 + 0.08)))
-    seam = np.power(seam_raw, 5.0)
+    # Recessed dark iron-oxide shale bedding seams + undercut crevices
+    bed_wave = np.sin(2.0 * math.pi * (vs * 6.0 + 0.08 + n_beds * 0.25))
+    seam_raw = np.maximum(0.0, -bed_wave)
+    seam = np.power(seam_raw, 4.0)
+    shelf_a = np.clip((n_beds - 0.26) * 2.94, 0.0, 1.0)
+    shelf_b = np.clip((n_ledge - 0.30) * 2.78, 0.0, 1.0)
+    undercut = (
+        np.clip((0.36 - n_beds) * 4.55, 0.0, 1.0) * 0.45
+        + np.clip((0.30 - n_ledge) * 5.0, 0.0, 1.0) * 0.20
+        + seam * 0.50
+    )
+    shelf_lip = (
+        np.clip((n_beds - 0.45) * 6.67, 0.0, 1.0) * (1.0 - np.clip((n_beds - 0.60) * 6.25, 0.0, 1.0))
+        + np.clip(bed_wave - 0.30, 0.0, 1.0) * 0.42
+    )
 
     # Fine sandstone grain + vertical wind/water erosion streaks
     grain = (
-        _tile_noise(size, 32, 32, 192204) * 0.55
-        + _tile_noise(size, 64, 64, 192205) * 0.30
-        + _tile_noise(size, 128, 128, 192206) * 0.15
+        _tile_noise(size, 32, 32, 192204) * 0.50
+        + _tile_noise(size, 64, 64, 192205) * 0.32
+        + _tile_noise(size, 128, 128, 192206) * 0.18
     )
     flutes = _tile_noise(size, 24, 4, 192207)
+    micro_grain = (strata_fine * 2.0 - 1.0) * 0.55 + (grain * 2.0 - 1.0) * 0.45
 
-    # Height field for normal & AO
+    # Height field for normal, ledge derivative, & AO
     height = (
-        strata_broad * 0.40
-        + strata_mid * 0.24
-        + strata_fine * 0.08
-        + grain * 0.18
-        + flutes * 0.10
-        - seam * 0.38
+        strata_broad * 0.34
+        + strata_mid * 0.20
+        + shelf_a * 0.16
+        + shelf_b * 0.12
+        + grain * 0.14
+        + flutes * 0.08
+        + micro_grain * 0.05
+        - undercut * 0.36
     )
     height = (height - height.min()) / max(1e-6, height.max() - height.min())
 
-    # Albedo: neutral-warm pale sandstone (multiplies with canyonRock color 0xb49c88 and COLOR_0 vertex shading)
-    base_r = 0.90 + strata_broad * 0.07 + strata_mid * 0.04 + (grain - 0.5) * 0.09 - seam * 0.16
-    base_g = 0.87 + strata_broad * 0.06 + strata_mid * 0.03 + (grain - 0.5) * 0.08 - seam * 0.15
-    base_b = 0.82 + strata_broad * 0.05 + strata_mid * 0.03 + (grain - 0.5) * 0.07 - seam * 0.13
+    # Vertical strata derivative (highlights upper sandstone ledges, shadows undercuts)
+    dy_h = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5
+    bump_slope = np.clip(-dy_h * 18.0, -0.55, 0.72)
+
+    # Rich stratified sandstone hues: umber beds -> terracotta sandstone -> warm ochre crests
+    umber_r, umber_g, umber_b = 0.44, 0.33, 0.29
+    sand_r, sand_g, sand_b = 0.76, 0.59, 0.47
+    ochre_r, ochre_g, ochre_b = 1.04, 0.86, 0.66
+    t_mid = np.clip(strata_broad * 0.55 + shelf_a * 0.45, 0.0, 1.0)
+    t_top = np.clip(shelf_b * (0.40 + shelf_a * 0.56) * 0.75 + strata_mid * 0.25, 0.0, 1.0)
+    hue_r = (umber_r + (sand_r - umber_r) * t_mid)
+    hue_g = (umber_g + (sand_g - umber_g) * t_mid)
+    hue_b = (umber_b + (sand_b - umber_b) * t_mid)
+    hue_r = hue_r + (ochre_r - hue_r) * t_top
+    hue_g = hue_g + (ochre_g - hue_g) * t_top
+    hue_b = hue_b + (ochre_b - hue_b) * t_top
+
+    crevice_ao = 1.0 - np.minimum(0.62, undercut * 0.48)
+    ledge_light = np.clip(0.86 + bump_slope * 0.45 + shelf_lip * 0.28, 0.32, 1.38)
+    grit_pit = np.clip((0.26 - grain) * 4.8, 0.0, 1.0) * (0.28 + seam * 0.16)
+    grit_mod = (0.92 + (grain - 0.5) * 0.36 + micro_grain * 0.12) * (1.0 - grit_pit)
+    detail_mod = np.clip(ledge_light * crevice_ao * grit_mod, 0.22, 1.35)
+
+    lin_r = np.clip(hue_r * detail_mod, 0.04, 0.99)
+    lin_g = np.clip(hue_g * detail_mod, 0.03, 0.97)
+    lin_b = np.clip(hue_b * detail_mod, 0.025, 0.94)
+    # Encode linear albedo to sRGB PNG (Three.js decodes sRGB -> linear on upload)
     albedo = np.stack(
-        [np.clip(base_r, 0.45, 0.99), np.clip(base_g, 0.42, 0.97), np.clip(base_b, 0.38, 0.94)],
+        [np.power(lin_r, 1.0 / 2.2), np.power(lin_g, 1.0 / 2.2), np.power(lin_b, 1.0 / 2.2)],
         axis=-1,
     )
     Image.fromarray((albedo * 255.0 + 0.5).astype(np.uint8), mode="RGB").save(
@@ -627,7 +795,7 @@ def build_sandstone_maps(out_dir: Path, size: int = 512) -> None:
     )
 
     # Tangent-space normal map from wrapped finite differences
-    strength = 2.6
+    strength = 3.2
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5 * strength
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5 * strength
     nx = -dx
@@ -639,8 +807,8 @@ def build_sandstone_maps(out_dir: Path, size: int = 512) -> None:
         out_dir / "slot_canyon_normal.png", optimize=True
     )
 
-    # ORM map: R = AO (crevices darkened in seams), G = Roughness (0.80..0.96 matte sandstone), B = Metalness (0)
-    ao = np.clip(0.86 + height * 0.14 - seam * 0.32, 0.35, 1.0)
+    # ORM map: R = AO (crevices darkened in seams/undercuts), G = Roughness (0.80..0.98 matte sandstone), B = Metalness (0)
+    ao = np.clip(0.84 + height * 0.16 - undercut * 0.42, 0.28, 1.0)
     rough = np.clip(0.84 + (1.0 - strata_broad) * 0.07 + grain * 0.05 + seam * 0.04, 0.78, 0.98)
     metal = np.zeros_like(ao)
     orm = np.stack([ao, rough, metal], axis=-1)
