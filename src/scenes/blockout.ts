@@ -258,7 +258,13 @@ export class BlockoutScene {
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
   private lastTorchLit = false;
-  private activeTwoHandHold: 'none' | 'disc' | 'mask' | 'mask_one_hand' = 'none';
+  private activeTwoHandHold: 'none' | 'disc' | 'mask' | 'mask_lift' | 'mask_one_hand' = 'none';
+  private maskLiftOverride = false;
+
+  /** Toggle the daylight ending two-handed mask inspection lift pose (never held backward). */
+  setMaskLiftPose(active: boolean): void {
+    this.maskLiftOverride = active;
+  }
 
   constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
     this.seed = seed >>> 0;
@@ -1227,14 +1233,18 @@ export class BlockoutScene {
     const rightHeldId = ALL_TOOL_IDS.find((id) => tools.inventory[id].location === 'main_hand') ?? null;
     const discTwoHanded = handsAttached && rightHeldId === 'disc' && leftHeldId === null;
     const maskTwoHanded = handsAttached && rightHeldId === 'mask' && leftHeldId === null;
+    const maskLiftTwoHanded =
+      maskTwoHanded && (this.maskLiftOverride || this.handsPair.root.position.z > 30);
     const maskOneHanded = handsAttached && rightHeldId === 'mask' && leftHeldId !== null;
-    const nextHold: 'none' | 'disc' | 'mask' | 'mask_one_hand' = discTwoHanded
+    const nextHold: 'none' | 'disc' | 'mask' | 'mask_lift' | 'mask_one_hand' = discTwoHanded
       ? 'disc'
-      : maskTwoHanded
-        ? 'mask'
-        : maskOneHanded
-          ? 'mask_one_hand'
-          : 'none';
+      : maskLiftTwoHanded
+        ? 'mask_lift'
+        : maskTwoHanded
+          ? 'mask'
+          : maskOneHanded
+            ? 'mask_one_hand'
+            : 'none';
 
     if (nextHold !== this.activeTwoHandHold || nextHold !== 'none') {
       if (nextHold === 'disc') {
@@ -1243,6 +1253,12 @@ export class BlockoutScene {
         // Bring both hands up and inward onto the 0.30 m sun disc's left & right notched rims (full disc + both hands in 16:9 frame)
         leftHand.forearm.position.set(0.115, 0.095, -0.10);
         rightHand.forearm.position.set(-0.085, 0.095, -0.10);
+      } else if (nextHold === 'mask_lift') {
+        if (leftHand.grip !== 'mask') leftHand.setGrip('mask');
+        if (rightHand.grip !== 'mask') rightHand.setGrip('mask');
+        // Ending daylight two-handed inspection lift: raised eye-level collar hold framing gold royal face squarely toward camera
+        leftHand.forearm.position.set(0.13, 0.085, -0.11);
+        rightHand.forearm.position.set(-0.105, 0.085, -0.11);
       } else if (nextHold === 'mask') {
         if (leftHand.grip !== 'mask') leftHand.setGrip('mask');
         if (rightHand.grip !== 'mask') rightHand.setGrip('mask');
@@ -1288,7 +1304,11 @@ export class BlockoutScene {
             obj.rotation.set(-0.16, 0.20, 0, 'XYZ');
           }
         } else if (id === 'mask') {
-          if (maskTwoHanded) {
+          if (maskLiftTwoHanded) {
+            // Ending daylight two-handed lift: dead-center upright gold face pitched cleanly toward camera (never held backward)
+            obj.position.set(-0.145, 0.115, -0.07);
+            obj.rotation.set(-0.82, 0.0, 0.0, 'XYZ');
+          } else if (maskTwoHanded) {
             // Centered between both collar-gripping hands; negative X tilts crown back & gold royal face UP into light toward camera
             obj.position.set(-0.145, 0.095, -0.06);
             obj.rotation.set(-0.78, 0.16, 0, 'XYZ');
