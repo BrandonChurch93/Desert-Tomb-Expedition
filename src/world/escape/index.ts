@@ -35,6 +35,10 @@ import {
   EscapeNightAtmosphereController,
 } from './nightSky';
 import { EscapeGalleryCollapseController } from './galleryCollapseFx';
+import {
+  acquireSharedFallingSandMaps,
+  type OwnedSharedFallingSandMaps,
+} from '../shared/fallingSandMaps';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -266,7 +270,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     setEscapeSandGrowth(geom.sandConesMesh, progress);
 
     // 3. Pouring sand curtains scroll vertically and thicken with escapeProgress
-    atlas.sandCurtain.offset.y = (t * 0.95) % 1;
+    if (materials.sandCurtain.map) {
+      materials.sandCurtain.map.offset.y = (t * 0.95) % 1;
+    }
     materials.sandCurtain.opacity = 0.14 + 0.64 * progress;
 
     // 4. Toppling gallery king pivots smoothly from upright (0 deg) through 45 deg (p=0.5) to 76 deg (p=1)
@@ -527,20 +533,38 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   let disposed = false;
   const heroDisposables: LoadedEscapeHeroAsset[] = [];
-  const escapeReady = upgradeEscapeUnitInBrowser(
-    {
-      group,
-      brokenLintelsMesh: geom.brokenLintelsMesh,
-      ceilingChunksMesh: geom.ceilingChunksMesh,
-      rubbleBlocksMesh: geom.rubbleBlocksMesh,
-      doorwayHeapMesh: geom.doorwayHeapMesh,
-      sandConesMesh: geom.sandConesMesh,
-      fallingKingMesh: geom.fallingKingMesh,
-      fallenKingMesh: geom.fallenKingMesh,
-    },
-    { isDisposed: () => disposed },
-  ).then((loaded) => {
+  let sharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  const escapeReady = Promise.all([
+    upgradeEscapeUnitInBrowser(
+      {
+        group,
+        brokenLintelsMesh: geom.brokenLintelsMesh,
+        ceilingChunksMesh: geom.ceilingChunksMesh,
+        rubbleBlocksMesh: geom.rubbleBlocksMesh,
+        doorwayHeapMesh: geom.doorwayHeapMesh,
+        sandConesMesh: geom.sandConesMesh,
+        fallingKingMesh: geom.fallingKingMesh,
+        fallenKingMesh: geom.fallenKingMesh,
+      },
+      { isDisposed: () => disposed },
+    ),
+    acquireSharedFallingSandMaps(),
+  ]).then(([loaded, sandMaps]) => {
     heroDisposables.push(...loaded);
+    if (sandMaps) {
+      if (disposed) {
+        sandMaps.dispose();
+      } else {
+        sharedSandMaps = sandMaps;
+        sandMaps.curtain.repeat.set(1, 2);
+        materials.sandCurtain.map = sandMaps.curtain;
+        materials.sandCurtain.needsUpdate = true;
+        geom.sandCurtainsMesh.userData.standin = false;
+        geom.sandCurtainsMesh.userData.isStandIn = false;
+        materials.dustHazeSheet.map = sandMaps.plume;
+        materials.dustHazeSheet.needsUpdate = true;
+      }
+    }
     return loaded;
   });
 
@@ -548,6 +572,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     disposed = true;
     nightAtmosphere.dispose();
     galleryCollapseFx.dispose();
+    sharedSandMaps?.dispose();
+    sharedSandMaps = null;
     for (const h of heroDisposables) h.dispose();
     heroDisposables.length = 0;
     for (const d of geom.disposables) d.dispose();
