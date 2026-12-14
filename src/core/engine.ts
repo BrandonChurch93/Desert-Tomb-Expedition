@@ -413,7 +413,7 @@ export class Engine {
         this.tier,
         this.mode === 'live',
         this.mode === 'live'
-          ? (obj: THREE.Object3D) => spreadTextureUploads(r, obj, 8)
+          ? (obj: THREE.Object3D) => spreadTextureUploads(r, obj, 2)
           : undefined,
       );
       this.scene.add(this.blockout.root);

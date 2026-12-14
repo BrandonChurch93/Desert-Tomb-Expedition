@@ -284,17 +284,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 loaded.dispose();
                 return null;
               }
-              if (prepareGroup) await prepareGroup(loaded.group);
-              if (disposed) {
-                loaded.dispose();
-                return null;
-              }
               builtArch = loaded;
               hideArchitectureStaging(meshes);
               loaded.setLitTorches(lastLit, lastTimeS);
               group.add(loaded.group);
               if (builtBay1) hideBay1Architecture(builtBay1.group);
               envCapture?.markDirty();
+              if (prepareGroup) void prepareGroup(loaded.group);
               return loaded;
             })
             .catch((err) => {
@@ -316,11 +312,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 loaded.dispose();
                 return null;
               }
-              if (prepareGroup) await prepareGroup(loaded.group);
-              if (disposed) {
-                loaded.dispose();
-                return null;
-              }
               builtBay1 = loaded;
               hideBay1CodeStaging(meshes, torches.lights);
               loaded.setTorchLit(lastBay1Lit, Math.round(lastTimeS * 60));
@@ -333,6 +324,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               if (builtArch) hideBay1Architecture(loaded.group);
               group.add(loaded.group);
               envCapture?.markDirty();
+              if (prepareGroup) void prepareGroup(loaded.group);
               return loaded;
             })
             .catch((err) => {
@@ -359,11 +351,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               loaded.dispose();
               return null;
             }
-            if (prepareGroup) await prepareGroup(loaded.group);
-            if (disposed) {
-              loaded.dispose();
-              return null;
-            }
             builtKingsList.push(loaded);
             hideLoadedKingsStaging(
               meshes,
@@ -372,6 +359,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             loaded.setLitTorches(lastLit, lastTimeS);
             group.add(loaded.group);
             envCapture?.markDirty();
+            if (prepareGroup) void prepareGroup(loaded.group);
             return loaded;
           })
           .catch((err) => {
@@ -381,21 +369,20 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       : Promise.resolve(null);
 
   const loadHallAndBay1 = async (): Promise<void> => {
-    await startArchLoad();
-    await startBay1Load();
+    await Promise.all([startArchLoad(), startBay1Load()]);
     await Promise.all([flameMapsReady, galleryFallingSandMapsWired()]);
   };
 
   const loadNearKings = async (): Promise<void> => {
     if (!nearKingsPromise) {
-      nearKingsPromise = startKingsSubset(['king7', 'king6', 'king2'], true);
+      nearKingsPromise = startKingsSubset(['king7', 'king6', 'king2'], false);
     }
     await nearKingsPromise;
   };
 
   const loadFarKings = async (): Promise<void> => {
     if (!farKingsPromise) {
-      farKingsPromise = startKingsSubset(['king3', 'king8', 'king4', 'king5'], true);
+      farKingsPromise = startKingsSubset(['king3', 'king8', 'king4', 'king5'], false);
     }
     await farKingsPromise;
   };
