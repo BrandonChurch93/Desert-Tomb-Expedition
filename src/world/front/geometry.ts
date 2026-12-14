@@ -533,18 +533,18 @@ function buildGroundAndDrifts(
       const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
       y -= lipT * 0.004;
     }
-    // Gentle wind-blown sand swell across z = 2.4..4.4 bridging Camp's straight 35-deg edge (z=4.40),
-    // then organically feathering beneath Camp's flat sand apron along a multi-harmonic wind contour
-    // (z = 4.15..5.45) with zero UV stretching and zero added vertices/triangles.
-    const mouthBlend = smoothstep01(2.4, 4.2, z);
-    if (y > 0 && z > 2.4) {
+    // Trial 218: gentler sand-floor swell peaking at +3 mm and feathering earlier (z = 3.55..4.95)
+    // smoothly beneath Camp's rippled sand apron along an organic wind contour so no proud step line
+    // reads at walk frames 30-32 (0 extra vertices/triangles/draw calls).
+    const mouthBlend = smoothstep01(2.2, 3.8, z);
+    if (y > 0 && z > 2.2) {
       const edgeWave =
-        0.22 * Math.sin(x * 2.3 + 0.4) +
-        0.14 * Math.cos(x * 4.7 - 0.8) +
-        0.08 * Math.sin(x * 7.1 + 1.2);
-      const diveT = smoothstep01(4.15 + edgeWave, 5.35 + edgeWave, z);
-      const sideT = smoothstep01(0.90, 1.25, Math.abs(x)) * smoothstep01(4.10, 4.65, z);
-      const yLift = mouthBlend * 0.006 - diveT * 0.020 - sideT * 0.022;
+        0.26 * Math.sin(x * 2.3 + 0.4) +
+        0.16 * Math.cos(x * 4.7 - 0.8) +
+        0.09 * Math.sin(x * 7.1 + 1.2);
+      const diveT = smoothstep01(3.55 + edgeWave, 4.95 + edgeWave, z);
+      const sideT = smoothstep01(0.85, 1.25, Math.abs(x)) * smoothstep01(3.60, 4.45, z);
+      const yLift = mouthBlend * 0.003 - diveT * 0.018 - sideT * 0.022;
       y += yLift;
     }
     bfPos.setY(i, y);
@@ -577,10 +577,12 @@ function buildGroundAndDrifts(
     const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06 * joinFade;
     const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07 * joinFade;
     const seamS = smoothstep01(-2.8, 4.50, z);
-    const lipBoost = smoothstep01(3.85, 4.75, z);
-    const rFea = (1.0 + (0.455 - 1.0) * seamS) * (1.0 + 0.055 * lipBoost);
-    const gFea = (1.0 + (0.270 - 1.0) * seamS) * (1.0 + 0.095 * lipBoost);
-    const bFea = (1.0 + (0.195 - 1.0) * seamS) * (1.0 + 0.140 * lipBoost);
+    // Trial 218: gently deepen & warm the outer mouth sand-floor lip (z = 3.0..4.7) into Camp's
+    // darker warm amber-ochre rippled sand instead of brightening at the crossing curve.
+    const lipTone = smoothstep01(3.0, 4.7, z);
+    const rFea = (1.0 + (0.455 - 1.0) * seamS) * (1.0 - 0.08 * lipTone);
+    const gFea = (1.0 + (0.270 - 1.0) * seamS) * (1.0 - 0.12 * lipTone);
+    const bFea = (1.0 + (0.195 - 1.0) * seamS) * (1.0 - 0.16 * lipTone);
     bfCols[i * 3] = Math.min(1.0, s * rTint * rFea);
     bfCols[i * 3 + 1] = Math.min(0.95, s * gTint * gFea);
     bfCols[i * 3 + 2] = Math.min(0.85, s * bTint * bFea);
