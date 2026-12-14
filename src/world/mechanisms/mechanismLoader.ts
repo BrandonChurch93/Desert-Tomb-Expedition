@@ -149,7 +149,7 @@ function mountGildedDoors(
     const sealRelY = PILLARS_FAR_DOOR.sealCentre[1] - PILLARS_FAR_DOOR.leafLeftCentre[1];
     const sealRadius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
 
-    if (leftPivot) {
+    if (leftPivot && !leftPivot.userData.bakedDoorLeafLoaded) {
       for (const child of leftPivot.children) {
         if (child.name === 'pillars_far_door_left_leaf' || child.name === 'hero_gilded_tomb_door_pillars_left') {
           child.visible = false;
@@ -167,7 +167,7 @@ function mountGildedDoors(
       count++;
     }
 
-    if (rightPivot) {
+    if (rightPivot && !rightPivot.userData.bakedDoorLeafLoaded) {
       for (const child of rightPivot.children) {
         if (child.name === 'pillars_far_door_right_leaf' || child.name === 'hero_gilded_tomb_door_pillars_right') {
           child.visible = false;

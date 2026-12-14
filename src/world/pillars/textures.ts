@@ -16,8 +16,6 @@ export interface PbrTextureSet {
 
 export interface PillarsTextureAtlas {
   readonly sandstoneFloor: PbrTextureSet;
-  readonly hammeredGold: PbrTextureSet;
-  readonly patinatedBronze: PbrTextureSet;
   readonly totalBytes: number;
   readonly dispose: () => void;
 }
@@ -180,8 +178,6 @@ export function createPillarsTextureAtlas(
   const size = PILLARS_TIER_CONFIG[tier].textureSize;
 
   const hFloor = hashString('pillars.sandstoneFloor');
-  const hGold = hashString('pillars.hammeredGold');
-  const hBronze = hashString('pillars.patinatedBronze');
 
   // 1. Pale buff sandstone flagstones with sand-filled recessed joints and grit
   const sandstoneFloor = buildPbrSet(size, size, 6, 14, (u, v, out) => {
@@ -216,56 +212,13 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.84 + grit * 0.12, height: 0.62 + n * 0.24 + grit * 0.08 };
   });
 
-  // 5. Hammered polished gold (sun seal and decorative trim)
-  const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const n = fbmTiled(seed, hGold, u, v, 12);
-    const fine = tiledNoise2D(seed, hGold ^ 0x3371, u, v, 32);
-    out[0] = 240 + n * 15;
-    out[1] = 192 + n * 18;
-    out[2] = 74 + n * 14;
-    return { roughness: 0.18 + fine * 0.14, height: 0.56 + n * 0.28 };
-  });
-
-  // 6. Weathered antique bronze with oxidized verdigris-green patina (mirror stands, frames, backs, braziers, sconces)
-  const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
-    const n = fbmTiled(seed, hBronze, u, v, 8);
-    const fine = fbmTiled(seed, hBronze ^ 0x51a3, u * 3.0, v * 3.0, 5);
-    const pits = fbmTiled(seed, hBronze ^ 0x9b4d, u * 6.0, v * 6.0, 4);
-    // Authentic aged temple bronze with muted olive-verdigris patina in recesses and warm burnished crests
-    const patRaw = Math.max(0, Math.min(1, (n - 0.36) / 0.36));
-    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.58;
-    const chalk = Math.max(0, Math.min(1, (n - 0.58) / 0.30)) * 0.36;
-    // Deep dark-bronze tarnish in hammered pits and streaks
-    const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.42;
-    const pitDark = pits < 0.28 ? (0.28 - pits) * 1.1 : 0;
-    // Warm burnished antique bronze (#a88048 -> #4e3a22) blended with aged olive-verdigris (#4e8c72 -> dusty #78a890)
-    const bronzeR = 168 * (1 - tarnish) + 78 * tarnish;
-    const bronzeG = 128 * (1 - tarnish) + 58 * tarnish;
-    const bronzeB = 72 * (1 - tarnish) + 34 * tarnish;
-    const verdR = 78 * (1 - chalk) + 116 * chalk;
-    const verdG = 138 * (1 - chalk) + 166 * chalk;
-    const verdB = 108 * (1 - chalk) + 136 * chalk;
-    const shade = 0.92 + fine * 0.16 - pitDark * 0.24;
-    out[0] = (bronzeR * (1 - patina) + verdR * patina) * shade;
-    out[1] = (bronzeG * (1 - patina) + verdG * patina) * shade;
-    out[2] = (bronzeB * (1 - patina) + verdB * patina) * shade;
-    return {
-      roughness: Math.min(0.95, 0.26 + patina * 0.58 + tarnish * 0.14 + pitDark * 0.16),
-      height: Math.max(0.08, 0.52 + fine * 0.22 - pitDark * 0.34 + patina * 0.10),
-    };
-  });
-
   const allSets = [
     sandstoneFloor,
-    hammeredGold,
-    patinatedBronze,
   ];
   const totalBytes = allSets.reduce((sum, s) => sum + s.byteSize, 0);
 
   return {
     sandstoneFloor,
-    hammeredGold,
-    patinatedBronze,
     totalBytes,
     dispose: () => {
       for (const s of allSets) {

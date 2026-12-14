@@ -194,7 +194,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;
     built.flameOuterMesh.visible = isTroughsLit;
-    materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.40 : 0.0;
+    materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.02 : 0.0;
     materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.58 : 0.0;
 
     for (let i = 0; i < troughLights.length; i++) {
@@ -281,8 +281,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     applyLightingAndEffects(lastTime);
   };
 
-  const sealLeftObj = built.farDoorLeftPivot.getObjectByName('pillars_sun_seal_left');
-  const sealRightObj = built.farDoorRightPivot.getObjectByName('pillars_sun_seal_right');
+  let sealLeftObj = built.farDoorLeftPivot.getObjectByName('pillars_sun_seal_left');
+  let sealRightObj = built.farDoorRightPivot.getObjectByName('pillars_sun_seal_right');
   const sealBaseZ = PILLARS_FAR_DOOR.sealCentre[2] - PILLARS_FAR_DOOR.leafLeftCentre[2];
 
   const setFarDoorOpen = (progress: number): void => {
@@ -504,6 +504,339 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }
   };
 
+  const extraDisposables: Array<() => void> = [];
+
+  const loadHallFarDoor = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io) return;
+    try {
+      const [
+        doorGlb,
+        surrAlbedo,
+        surrEmissive,
+        surrBump,
+        slabAlbedo,
+        slabBump,
+        sealAlbedo,
+      ] = await Promise.all([
+        io.loadGlb('/assets/pillars_treasury/hall_far_door.glb'),
+        io.loadTexture('/assets/pillars_treasury/hall_far_door_surround_albedo.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_far_door_surround_emissive.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_far_door_surround_bump.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_far_door_slab_albedo.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_far_door_slab_bump.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_sun_seal_albedo.png'),
+      ]);
+      const allTex = [surrAlbedo, surrEmissive, surrBump, slabAlbedo, slabBump, sealAlbedo];
+      if (disposed) {
+        for (const t of allTex) t.dispose();
+        doorGlb.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+        return;
+      }
+      for (const t of [surrAlbedo, surrEmissive, slabAlbedo, sealAlbedo]) {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.flipY = false;
+      }
+      for (const t of [surrBump, slabBump]) {
+        t.colorSpace = THREE.NoColorSpace;
+        t.flipY = false;
+      }
+      sealAlbedo.wrapS = sealAlbedo.wrapT = THREE.RepeatWrapping;
+
+      materials.farDoorSurround.map = surrAlbedo;
+      materials.farDoorSurround.emissiveMap = surrEmissive;
+      materials.farDoorSurround.bumpMap = surrBump;
+      materials.farDoorSurround.needsUpdate = true;
+
+      materials.sunSealGold.map = sealAlbedo;
+      materials.sunSealGold.emissiveMap = sealAlbedo;
+      materials.sunSealGold.needsUpdate = true;
+
+      const slabMat = new THREE.MeshStandardMaterial({
+        name: 'pillars_far_door_slab_baked',
+        map: slabAlbedo,
+        bumpMap: slabBump,
+        bumpScale: 0.042,
+        roughness: 0.86,
+        metalness: 0.02,
+      });
+
+      const byName = new Map<string, THREE.Mesh>();
+      const geoms: THREE.BufferGeometry[] = [];
+      doorGlb.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        const orig = Array.isArray(m.material) ? m.material : [m.material];
+        for (const om of orig) om?.dispose?.();
+        geoms.push(m.geometry);
+        byName.set(m.name, m);
+      });
+
+      const added: Array<{ parent: THREE.Object3D; child: THREE.Object3D }> = [];
+      const tagBaked = (m: THREE.Mesh, name: string) => {
+        m.name = name;
+        m.userData = {
+          unit: PILLARS_UNIT,
+          areaId: PILLARS_AREA_ID,
+          kind: 'blender-asset',
+          partId: 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame',
+          standin: false,
+          isStandIn: false,
+        };
+      };
+
+      const surrMesh = byName.get('far_door_surround');
+      if (surrMesh) {
+        surrMesh.material = materials.farDoorSurround;
+        surrMesh.receiveShadow = true;
+        tagBaked(surrMesh, 'pillars_far_door_surround_baked');
+        const oldSurr = group.getObjectByName('pillars_far_door_surround');
+        if (oldSurr) oldSurr.visible = false;
+        group.add(surrMesh);
+        added.push({ parent: group, child: surrMesh });
+      }
+
+      const sealRelY = PILLARS_FAR_DOOR.sealCentre[1] - PILLARS_FAR_DOOR.leafLeftCentre[1];
+      const leafL = byName.get('far_door_leaf_left');
+      const leafR = byName.get('far_door_leaf_right');
+      const sealL = byName.get('sun_seal_left');
+      const sealR = byName.get('sun_seal_right');
+
+      if (leafL) {
+        leafL.material = slabMat;
+        tagBaked(leafL, 'pillars_far_door_left_leaf_baked');
+        built.farDoorLeftPivot.userData.bakedDoorLeafLoaded = true;
+        for (const c of built.farDoorLeftPivot.children) {
+          if (c.name === 'pillars_far_door_left_leaf' || c.name === 'hero_gilded_tomb_door_pillars_left') c.visible = false;
+        }
+        built.farDoorLeftPivot.add(leafL);
+        added.push({ parent: built.farDoorLeftPivot, child: leafL });
+      }
+      if (leafR) {
+        leafR.material = slabMat;
+        tagBaked(leafR, 'pillars_far_door_right_leaf_baked');
+        built.farDoorRightPivot.userData.bakedDoorLeafLoaded = true;
+        for (const c of built.farDoorRightPivot.children) {
+          if (c.name === 'pillars_far_door_right_leaf' || c.name === 'hero_gilded_tomb_door_pillars_right') c.visible = false;
+        }
+        built.farDoorRightPivot.add(leafR);
+        added.push({ parent: built.farDoorRightPivot, child: leafR });
+      }
+      if (sealL) {
+        sealL.material = materials.sunSealGold;
+        tagBaked(sealL, 'pillars_sun_seal_left_baked');
+        sealL.position.set(PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealBaseZ);
+        const oldSL = built.farDoorLeftPivot.getObjectByName('pillars_sun_seal_left');
+        if (oldSL) oldSL.visible = false;
+        built.farDoorLeftPivot.add(sealL);
+        sealLeftObj = sealL;
+        added.push({ parent: built.farDoorLeftPivot, child: sealL });
+      }
+      if (sealR) {
+        sealR.material = materials.sunSealGold;
+        tagBaked(sealR, 'pillars_sun_seal_right_baked');
+        sealR.position.set(-PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealBaseZ);
+        const oldSR = built.farDoorRightPivot.getObjectByName('pillars_sun_seal_right');
+        if (oldSR) oldSR.visible = false;
+        built.farDoorRightPivot.add(sealR);
+        sealRightObj = sealR;
+        added.push({ parent: built.farDoorRightPivot, child: sealR });
+      }
+
+      extraDisposables.push(() => {
+        for (const { parent, child } of added) parent.remove(child);
+        for (const g of geoms) g.dispose();
+        for (const t of allTex) t.dispose();
+        slabMat.dispose();
+      });
+    } catch {
+      // Under custom mock-IO unit tests that only serve hall_pillars, leave code fallback intact.
+    }
+  };
+
+  const loadHallMirrorsProps = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io) return;
+    try {
+      const [
+        propsGlb,
+        bzAlbedo,
+        bzRough,
+        bzBump,
+        faceAlbedo,
+        faceEmissive,
+      ] = await Promise.all([
+        io.loadGlb('/assets/pillars_treasury/hall_mirrors_props.glb'),
+        io.loadTexture('/assets/pillars_treasury/hall_bronze_albedo.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_bronze_roughness.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_bronze_bump.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_mirror_face_albedo.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_mirror_face_emissive.png'),
+      ]);
+      const allTex = [bzAlbedo, bzRough, bzBump, faceAlbedo, faceEmissive];
+      if (disposed) {
+        for (const t of allTex) t.dispose();
+        propsGlb.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+        return;
+      }
+      for (const t of [bzAlbedo, bzRough, bzBump]) {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(2, 2);
+        t.flipY = false;
+      }
+      bzAlbedo.colorSpace = THREE.SRGBColorSpace;
+      bzRough.colorSpace = THREE.NoColorSpace;
+      bzBump.colorSpace = THREE.NoColorSpace;
+      for (const t of [faceAlbedo, faceEmissive]) {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.flipY = false;
+      }
+
+      materials.patinatedBronze.map = bzAlbedo;
+      materials.patinatedBronze.roughnessMap = bzRough;
+      materials.patinatedBronze.bumpMap = bzBump;
+      materials.patinatedBronze.needsUpdate = true;
+
+      materials.polishedMirrorBronze.map = faceAlbedo;
+      materials.polishedMirrorBronze.emissiveMap = faceEmissive;
+      materials.polishedMirrorBronze.needsUpdate = true;
+
+      const byName = new Map<string, THREE.Mesh>();
+      const geoms: THREE.BufferGeometry[] = [];
+      propsGlb.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        const orig = Array.isArray(m.material) ? m.material : [m.material];
+        for (const om of orig) om?.dispose?.();
+        geoms.push(m.geometry);
+        byName.set(m.name, m);
+      });
+
+      const bezelSrc = byName.get('mirror_bezel_unit');
+      if (bezelSrc) {
+        built.mirrorBezelsMesh.geometry = bezelSrc.geometry;
+        built.mirrorBezelsMesh.userData = { ...built.mirrorBezelsMesh.userData, standin: false, isStandIn: false };
+      }
+      const faceSrc = byName.get('mirror_face_unit');
+      if (faceSrc) {
+        built.mirrorFacesMesh.geometry = faceSrc.geometry;
+        built.mirrorFacesMesh.userData = { ...built.mirrorFacesMesh.userData, standin: false, isStandIn: false };
+      }
+
+      const added: THREE.Object3D[] = [];
+      const stands = byName.get('mirror_stands_and_sconce_cups');
+      if (stands) {
+        stands.name = 'pillars_bronze_stands_baked';
+        stands.material = materials.patinatedBronze;
+        stands.userData = {
+          unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, kind: 'blender-asset',
+          partId: 'pillars.bronze-mirrors-on-stands', standin: false, isStandIn: false,
+        };
+        const oldStands = group.getObjectByName('pillars_bronze_stands_and_braziers');
+        if (oldStands) oldStands.visible = false;
+        group.add(stands);
+        added.push(stands);
+      }
+      const sconces = byName.get('iron_sconces');
+      if (sconces) {
+        sconces.name = 'pillars_iron_sconces_baked';
+        sconces.material = materials.forgedIron;
+        sconces.userData = {
+          unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, kind: 'blender-asset',
+          partId: 'pillars.bronze-mirrors-on-stands', standin: false, isStandIn: false,
+        };
+        const oldIron = group.getObjectByName('pillars_iron_sconces');
+        if (oldIron) oldIron.visible = false;
+        group.add(sconces);
+        added.push(sconces);
+      }
+
+      extraDisposables.push(() => {
+        for (const c of added) group.remove(c);
+        for (const g of geoms) g.dispose();
+        for (const t of allTex) t.dispose();
+      });
+    } catch {
+      // Leave code fallback intact under custom mock-IO tests.
+    }
+  };
+
+  const loadHallOilBeds = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io) return;
+    try {
+      const [oilGlb, oilEmissive, oilRough] = await Promise.all([
+        io.loadGlb('/assets/pillars_treasury/hall_oil_beds.glb'),
+        io.loadTexture('/assets/pillars_treasury/hall_oil_bed_emissive.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_oil_bed_roughness.png'),
+      ]);
+      const allTex = [oilEmissive, oilRough];
+      if (disposed) {
+        for (const t of allTex) t.dispose();
+        oilGlb.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+        return;
+      }
+      oilEmissive.colorSpace = THREE.SRGBColorSpace;
+      oilEmissive.flipY = false;
+      oilRough.colorSpace = THREE.NoColorSpace;
+      oilRough.flipY = false;
+
+      materials.darkOilBed.emissiveMap = oilEmissive;
+      materials.darkOilBed.roughnessMap = oilRough;
+      materials.darkOilBed.needsUpdate = true;
+
+      const byName = new Map<string, THREE.Mesh>();
+      const geoms: THREE.BufferGeometry[] = [];
+      oilGlb.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        const orig = Array.isArray(m.material) ? m.material : [m.material];
+        for (const om of orig) om?.dispose?.();
+        geoms.push(m.geometry);
+        byName.set(m.name, m);
+      });
+
+      const added: THREE.Object3D[] = [];
+      const oilMesh = byName.get('oil_beds');
+      if (oilMesh) {
+        oilMesh.name = 'pillars_oil_beds_baked';
+        oilMesh.material = materials.darkOilBed;
+        oilMesh.userData = {
+          unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, kind: 'blender-asset',
+          partId: 'pillars.oil-troughs', standin: false, isStandIn: false,
+        };
+        const oldOil = group.getObjectByName('pillars_oil_beds');
+        if (oldOil) oldOil.visible = false;
+        group.add(oilMesh);
+        added.push(oilMesh);
+      }
+      const sandMesh = byName.get('sand_drifts');
+      if (sandMesh) {
+        sandMesh.name = 'pillars_sand_drifts_baked';
+        sandMesh.material = materials.sandDrift;
+        sandMesh.userData = {
+          unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, kind: 'blender-asset',
+          partId: 'pillars.oil-troughs', standin: false, isStandIn: false,
+        };
+        const oldSand = group.getObjectByName('pillars_sand_drifts');
+        if (oldSand) oldSand.visible = false;
+        group.add(sandMesh);
+        added.push(sandMesh);
+      }
+      const debrisSrc = byName.get('floor_debris_unit');
+      const oldDebris = group.getObjectByName('pillars_floor_debris') as THREE.InstancedMesh | undefined;
+      if (debrisSrc && oldDebris && oldDebris.isInstancedMesh) {
+        oldDebris.geometry = debrisSrc.geometry;
+        oldDebris.userData = { ...oldDebris.userData, standin: false, isStandIn: false };
+      }
+
+      extraDisposables.push(() => {
+        for (const c of added) group.remove(c);
+        for (const g of geoms) g.dispose();
+        for (const t of allTex) t.dispose();
+      });
+    } catch {
+      // Leave code fallback intact under custom mock-IO tests.
+    }
+  };
+
   const blenderReady = Promise.all([
     attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
       if (asset && disposed) {
@@ -516,10 +849,15 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }),
     loadHallWalls(blenderIo),
     loadHallStonework(blenderIo),
+    loadHallFarDoor(blenderIo),
+    loadHallMirrorsProps(blenderIo),
+    loadHallOilBeds(blenderIo),
   ]).then(([pillarsOk]) => pillarsOk);
 
   const dispose = (): void => {
     disposed = true;
+    for (const fn of extraDisposables) fn();
+    extraDisposables.length = 0;
     stoneworkDispose?.();
     stoneworkDispose = null;
     blenderAsset?.dispose();

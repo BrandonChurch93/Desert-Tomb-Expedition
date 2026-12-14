@@ -233,108 +233,17 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.03,
   });
 
-  // Dedicated pale carved limestone for the monumental far door surround and leaves,
-  // with beam-driven radial sunlight bounce radiating softly from the struck sun seal (0 in dark/escape state)
+  // Dedicated pale carved limestone for the monumental far door surround:
+  // baked offline maps (hall_far_door_surround_{albedo,emissive,bump}.png) bound at load.
   const farDoorSurround = new THREE.MeshStandardMaterial({
     name: 'pillars_far_door_surround_mat',
-    map: atlas.sandstoneFloor.map,
-    roughnessMap: atlas.sandstoneFloor.roughnessMap,
-    bumpMap: atlas.sandstoneFloor.bumpMap,
     bumpScale: 0.08,
-    color: 0xc8c0b2,
+    color: 0xffffff,
     roughness: 0.80,
     metalness: 0.03,
     emissive: new THREE.Color(0xf6e6c4),
-    emissiveMap: atlas.sandstoneFloor.map,
     emissiveIntensity: 0.0,
   });
-  farDoorSurround.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vFarDoorWorldPos;\nvarying vec3 vFarDoorWorldNorm;')
-      .replace(
-        '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvFarDoorWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvFarDoorWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vFarDoorWorldPos;\nvarying vec3 vFarDoorWorldNorm;')
-      .replace(
-        '#include <map_fragment>',
-        `
-      #include <map_fragment>
-      // Architectural recessed door-jamb contact AO and firelit bevel relief on the far portal surround
-      float fdAx = abs(vFarDoorWorldPos.x);
-      float fdY = vFarDoorWorldPos.y;
-      float fdZ = vFarDoorWorldPos.z;
-      vec3 fdN = normalize(vFarDoorWorldNorm);
-      // 1. Deep recessed jamb & lintel-soffit contact AO where the surround meets the recessed door leaves
-      //    (inner reveal return faces at |x| ~ 1.40, lintel soffit at y ~ 1.40, and stepped pilaster seam at |x| ~ 1.62)
-      float jambDepthAo = 1.0 - smoothstep(-52.95, -52.68, fdZ);
-      float jambPerimeter = max(smoothstep(0.92, 1.38, fdAx), smoothstep(0.85, 1.40, fdY));
-      float jambRevealAo = 1.0 - jambDepthAo * (0.44 * jambPerimeter + 0.24);
-      float centerSeamAo = 1.0 - jambDepthAo * (1.0 - smoothstep(0.015, 0.07, fdAx)) * 0.40;
-      float pilasterSeam = (1.0 - smoothstep(0.0, 0.14, abs(fdAx - 1.62))) * step(fdY, 1.42) * smoothstep(-52.78, -52.70, fdZ) * (1.0 - smoothstep(-52.70, -52.66, fdZ));
-      // 2. Crisp architectural overhang shadows under cavetto cornice (y < 2.46) and under architrave (y < 1.42)
-      float underCornice = (1.0 - smoothstep(0.0, 0.44, 2.45 - fdY)) * step(fdY, 2.45) * (1.0 - smoothstep(-52.71, -52.58, fdZ));
-      float corniceShadowLine = exp(-pow((fdY - 2.35) / 0.065, 2.0)) * step(fdAx, 2.96) * smoothstep(0.5, 0.9, fdN.z);
-      float underArch = (1.0 - smoothstep(0.0, 0.28, 1.42 - fdY)) * step(fdY, 1.42) * (1.0 - smoothstep(-52.70, -52.64, fdZ));
-      float underLintelSoffit = smoothstep(0.35, 0.85, -fdN.y) * (1.0 - smoothstep(0.0, 0.18, abs(fdY - 1.40)));
-      float sillAo = 1.0 - (1.0 - smoothstep(-3.52, -2.96, fdY)) * 0.38;
-      // 2b. Carved Egyptian winged-sun bas-relief & cavetto-cornice reed fluting on the upper lintel frieze (y ~ 2.02)
-      float frontLintelFace = smoothstep(0.5, 0.9, fdN.z) * smoothstep(1.66, 1.72, fdY) * (1.0 - smoothstep(2.36, 2.42, fdY));
-      float dSunDisk = length(vec2(fdAx, fdY - 2.02));
-      float sunDiskFill = smoothstep(0.17, 0.125, dSunDisk) * frontLintelFace;
-      float sunDiskGroove = exp(-pow((dSunDisk - 0.172) / 0.028, 2.0)) * frontLintelFace;
-      float wingT = clamp((fdAx - 0.18) / 1.66, 0.0, 1.0);
-      float wingMidY = 2.03 + 0.055 * sin(wingT * 3.14159) - 0.03 * wingT;
-      float wingHalfH = mix(0.135, 0.032, pow(wingT, 0.85));
-      float dyWing = (fdY - wingMidY) / max(wingHalfH, 0.01);
-      float wingSpan = smoothstep(0.16, 0.22, fdAx) * (1.0 - smoothstep(1.62, 1.84, fdAx)) * frontLintelFace;
-      float wingFill = wingSpan * (1.0 - smoothstep(0.76, 1.02, abs(dyWing)));
-      float wingGroove = wingSpan * exp(-pow((abs(dyWing) - 1.02) / 0.22, 2.0));
-      float featherFlute = (0.5 + 0.5 * sin(fdAx * 17.0 - (fdY - 2.02) * 11.0)) * (0.65 + 0.35 * sin(dyWing * 6.28318));
-      float cavettoFlute = smoothstep(2.50, 2.55, fdY) * (1.0 - smoothstep(2.74, 2.82, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * (0.5 + 0.5 * sin(fdAx * 18.0));
-      float reliefShadow = clamp(sunDiskGroove * 0.50 + wingGroove * 0.46 + corniceShadowLine * 0.48 + cavettoFlute * 0.17, 0.0, 0.68);
-      float reliefHighlight = clamp(sunDiskFill * 0.36 + wingFill * (0.19 + 0.17 * featherFlute) + (1.0 - cavettoFlute) * smoothstep(2.52, 2.58, fdY) * (1.0 - smoothstep(2.74, 2.80, fdY)) * step(fdAx, 3.04) * smoothstep(0.4, 0.9, fdN.z) * 0.15, 0.0, 0.42);
-      float portalAo = jambRevealAo * centerSeamAo * (1.0 - pilasterSeam * 0.46) * (1.0 - underCornice * 0.68) * (1.0 - underArch * 0.46) * (1.0 - underLintelSoffit * 0.50) * sillAo * (1.0 - reliefShadow);
-      // 3. Firelit warm bevel relief catching the stepped reveal pilasters, architrave lip, torus roll, cavetto bevel & winged-sun carving
-      float fireWarmthY = 1.0 - smoothstep(-3.4, 2.2, fdY);
-      float sideBevel = smoothstep(0.30, 0.85, abs(fdN.x));
-      float underBevel = smoothstep(0.18, 0.72, -fdN.y) * smoothstep(2.35, 2.48, fdY);
-      float pilasterFrontEdge = (1.0 - smoothstep(0.0, 0.09, abs(fdAx - 1.44))) * step(fdY, 1.42) * smoothstep(-52.70, -52.66, fdZ);
-      float archEdge = (1.0 - smoothstep(0.0, 0.08, abs(fdY - 1.44))) * smoothstep(-52.68, -52.64, fdZ);
-      float torusBand = (1.0 - smoothstep(0.0, 0.11, abs(fdY - 2.45))) * smoothstep(-52.68, -52.62, fdZ);
-      float bevelCatch = clamp(sideBevel * (0.55 + 0.45 * fireWarmthY) + underBevel * 0.88 + pilasterFrontEdge * (0.55 + 0.45 * fireWarmthY) + archEdge * 0.65 + torusBand * 0.82 + reliefHighlight * 1.15, 0.0, 1.0);
-      vec3 fireTint = mix(vec3(1.0), vec3(1.22, 1.12, 0.96), bevelCatch * 0.65);
-      // Warm-dark tonal separation on outer pylon piers so the inner reveal pilasters & sun seal read with monumental contrast
-      float outerPierTone = 1.0 - smoothstep(1.58, 1.72, fdAx) * step(fdY, 1.40) * 0.22;
-      // Recessed far door leaves (front face at z ~ -53.00): pale dusty sandstone slab lift in the middle
-      // while preserving crisp jamb perimeter AO, center meeting seam, and weathered threshold darkening
-      float doorLeafMask = (1.0 - smoothstep(-52.98, -52.92, fdZ)) * (1.0 - smoothstep(1.36, 1.44, fdAx)) * (1.0 - smoothstep(1.36, 1.44, fdY));
-      float leafCenterField = doorLeafMask * (1.0 - jambPerimeter * 0.72) * smoothstep(-3.48, -2.85, fdY);
-      vec3 leafSandLift = mix(vec3(1.0), vec3(1.52, 1.50, 1.46), leafCenterField * 0.88);
-      diffuseColor.rgb *= portalAo * outerPierTone * fireTint * leafSandLift * (1.0 + reliefHighlight * 0.55);
-    `,
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        `
-      #include <emissivemap_fragment>
-      // Soft radial sunlight bounce from the blazing sun seal impact point (0, -1.65, -52.85)
-      // with tighter pylon falloff so the outer sandstone piers stay weathered and monumental (matching S04)
-      vec3 sealDelta = vFarDoorWorldPos - vec3(0.0, -1.65, -52.85);
-      float sealDist = length(sealDelta * vec3(0.82, 0.68, 1.0));
-      float sealHalo = exp(-sealDist * 0.65) * 1.15;
-      float pylonFill = exp(-sealDist * 0.26) * 0.38;
-      // Broad luminous golden-sandstone bounce across the recessed door leaves around the struck sun seal (S04 centerpiece)
-      float leafSealDist = length((vFarDoorWorldPos.xy - vec2(0.0, -1.65)) * vec2(0.78, 0.56));
-      float leafSealBounce = doorLeafMask * (exp(-leafSealDist * 0.85) * 1.42 + exp(-leafSealDist * 0.34) * 0.62) * (1.0 - jambPerimeter * 0.48);
-      // Modulate bounce by jamb recess AO & warm firelit bevel catch so the portal frame reads with sculpted depth
-      float baseGround = smoothstep(-3.55, -2.95, vFarDoorWorldPos.y);
-      totalEmissiveRadiance *= (sealHalo + pylonFill + leafSealBounce) * (0.62 + 0.38 * baseGround) * portalAo * (1.0 + bevelCatch * 0.62 + reliefHighlight * 0.85);
-    `,
-      );
-  };
-  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v8';
 
   // Ceiling material bound at load to existing image-file stone maps (bridge_keyroom/slab_{albedo,normal,orm}.png)
   // plus offline-script-made second-UV mask (hall_ceiling_mask.png). Only roof-hole daylight bounce stays in code.
@@ -393,173 +302,37 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     metalness: 0.72,
   });
 
-  // Sun seal gold: rich burnished antique hammered gold with crisp 3D relief and beam-driven solar glint (starts 0 in dark state)
+  // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
     name: 'pillars_sun_seal_gold',
-    map: atlas.hammeredGold.map,
-    roughnessMap: atlas.hammeredGold.roughnessMap,
-    bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.048,
     color: 0xffd572,
     roughness: 0.17,
     metalness: 0.58,
     emissive: new THREE.Color(0xffdc7c),
-    emissiveMap: atlas.hammeredGold.map,
     emissiveIntensity: 0.0,
   });
 
-  // Sculpted 3D relief contrast in both unaligned and beam-lit states:
-  // raised sun-boss and ring crests gleam bright burnished gold against dark recessed starburst flanks,
-  // while the reflected solar shaft concentrates a radiant ivory-gold strike core on the convex central orb.
-  sunSealGold.onBeforeCompile = shader => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSealLocal;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSealLocal = position;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSealLocal;')
-      .replace('#include <map_fragment>', `
-        #include <map_fragment>
-        float sealR = length(vSealLocal.xy);
-        float sealDome = 1.0 - smoothstep(0.06, 0.32, sealR);
-        float sealCollarAo = 1.0 - exp(-pow((sealR - 0.355) / 0.042, 2.0)) * 0.72;
-        float sealCrest = pow(clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0), 1.40);
-        diffuseColor.rgb *= mix(vec3(0.32, 0.21, 0.08), vec3(1.76, 1.48, 0.96), sealCrest) * sealCollarAo;
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.24, 1.16, 0.94), sealDome * 0.58);
-      `)
-      .replace('#include <emissivemap_fragment>', `
-        #include <emissivemap_fragment>
-        vec3 toMirror = normalize(mat3(viewMatrix) * vec3(2.0, -0.49, 7.93));
-        vec3 halfway = normalize(toMirror + normalize(vViewPosition));
-        float incidence = max(dot(normal, toMirror), 0.0);
-        float glint = pow(max(dot(normal, halfway), 0.0), 14.0);
-        float strikeDome = 1.0 - smoothstep(0.03, 0.30, sealR);
-        float rayScale = mix(0.42 + 0.88 * incidence + 2.65 * glint, 1.00 + 1.54 * incidence + 5.35 * glint, strikeDome);
-        totalEmissiveRadiance *= rayScale * sealCollarAo;
-        float hotCore = strikeDome * (0.44 + 0.56 * clamp(incidence * 0.62 + glint * 1.25, 0.0, 1.0));
-        totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(1.0, 0.95, 0.74) * max(totalEmissiveRadiance.r, 0.0) * 1.60, hotCore * 0.76);
-      `);
-  };
-  sunSealGold.customProgramCacheKey = () => 'pillars-sun-seal-gold-v8';
-
+  // Patinated bronze: baked offline maps (hall_bronze_{albedo,roughness,bump}.png) + baked vertex colors
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
-    map: atlas.patinatedBronze.map,
-    roughnessMap: atlas.patinatedBronze.roughnessMap,
-    bumpMap: atlas.patinatedBronze.bumpMap,
     bumpScale: 0.048,
-    color: 0x7c6850,
-    roughness: 0.54,
-    metalness: 0.52,
+    color: 0xa68964,
+    roughness: 0.46,
+    metalness: 0.56,
     emissive: new THREE.Color(0xc89a5c),
     emissiveIntensity: 0.0,
     vertexColors: true,
   });
-  // Aged dark temple bronze with restrained verdigris patina on pedestals, mirror backs & collars (matching S04),
-  // grounded floor-contact AO, and warm antique-bronze rim glint without chartreuse/olive-yellow shift under torchlight
-  patinatedBronze.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBronzeWorldPos;\nvarying vec3 vBronzeWorldNorm;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvBronzeWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBronzeWorldNorm = normalize(mat3(modelMatrix) * objectNormal);');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBronzeWorldPos;\nvarying vec3 vBronzeWorldNorm;')
-      .replace('#include <map_fragment>', `
-        #include <map_fragment>
-        float bzFacing = clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0.0, 1.0);
-        float bzBezelZone = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
-        float bzPatina = smoothstep(0.14, 0.72, bzFacing) * mix(0.42, 0.14, bzBezelZone);
-        vec3 bzVerdigris = mix(diffuseColor.rgb * vec3(0.56, 0.74, 0.62), vec3(0.08, 0.13, 0.10), 0.58);
-        diffuseColor.rgb = mix(diffuseColor.rgb, bzVerdigris, bzPatina);
-        // Dark burnished antique bronze on the mirror bezel and yoke so warm torch/fire light never turns olive-yellow
-        vec3 bzAntique = diffuseColor.rgb * vec3(1.12, 0.80, 0.44);
-        diffuseColor.rgb = mix(diffuseColor.rgb, bzAntique, bzBezelZone * (0.48 + 0.36 * (1.0 - bzFacing)));
-        // Settled desert limestone-sand dust on upward-facing stepped pedestal base ledges (matching S04)
-        float bzUpDust = smoothstep(0.24, 0.76, normalize(vBronzeWorldNorm).y) * (1.0 - smoothstep(-3.32, -2.98, vBronzeWorldPos.y));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.66, 0.61, 0.52), bzUpDust * 0.74);
-        // Tight floor-contact shadow at the bottom rim only so the stepped bell base stays sculpted
-        float bzFootAo = mix(0.26, 1.0, smoothstep(-3.50, -3.37, vBronzeWorldPos.y));
-        diffuseColor.rgb *= bzFootAo;
-      `)
-      .replace('#include <emissivemap_fragment>', `
-        #include <emissivemap_fragment>
-        float bzNdv = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
-        float bzRim = 1.0 - bzNdv;
-        float bzRim2 = bzRim * bzRim;
-        float bzHairline = bzRim2 * bzRim;
-        float bzBurnish = clamp(1.25 - roughnessFactor * 1.45, 0.0, 1.0);
-        float bzBezelEm = smoothstep(-2.58, -2.28, vBronzeWorldPos.y);
-        // Keep the dusty stepped pedestal base matte and grounded while letting the stem & mirror bezel catch warm bronze rim glint
-        float bzUpMask = smoothstep(0.32, 0.76, normalize(vBronzeWorldNorm).y) * (1.0 - bzBezelEm);
-        float bzFootRimFade = smoothstep(-3.34, -2.92, vBronzeWorldPos.y) * (1.0 - bzUpMask * 0.85);
-        float bzEdgeGate = smoothstep(0.38, 0.84, bzRim);
-        vec3 bzRimTint = mix(vec3(0.92, 0.66, 0.34), mix(vec3(1.12, 0.74, 0.34), vec3(1.18, 0.72, 0.30), bzBezelEm), smoothstep(0.40, 0.88, bzRim));
-        totalEmissiveRadiance *= bzFootRimFade * (0.30 + 0.70 * bzEdgeGate) * (1.0 + 0.22 * bzBezelEm * bzEdgeGate) * bzRimTint * (bzRim2 * (0.24 + 0.96 * bzRim2) * (0.30 + 0.85 * bzBurnish) + bzHairline * 1.25);
-      `);
-  };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-glint-v16';
 
+  // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
-    map: atlas.hammeredGold.map,
-    roughnessMap: atlas.hammeredGold.roughnessMap,
-    bumpMap: atlas.hammeredGold.bumpMap,
-    bumpScale: 0.008,
     color: 0xc2ab7e,
     roughness: 0.22,
     metalness: 0.78,
     emissive: new THREE.Color(0xfff2cc),
     emissiveIntensity: 0.0,
   });
-  // Polished antique bronze mirror plate reflecting warm firelight & blazing white-gold sunlight:
-  // true metallic burnished bronze when unlit/unsolved (no flat matte orange),
-  // intense sunlit white-gold core when aligned, diagonal hammered-bronze sheen gradient,
-  // and a subtle antique olive-bronze tarnish ring tucked right inside the bezel lip.
-  polishedMirrorBronze.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <map_fragment>', `
-        #include <map_fragment>
-        #ifdef USE_MAP
-          vec2 mDiffPos = (vMapUv - vec2(0.5)) * 2.0;
-          float mDiffRad = clamp(length(mDiffPos), 0.0, 1.0);
-          float mDiffAng = atan(mDiffPos.y, mDiffPos.x);
-          float mLipWobble = 0.055 * sin(mDiffAng * 7.0 + mDiffRad * 11.0) + 0.035 * cos(mDiffAng * 13.0 - mDiffRad * 8.0);
-          float mLipTarnish = smoothstep(0.76, 0.995, mDiffRad + mLipWobble * 0.7);
-          float mDiffSheen = 0.76 + 0.42 * smoothstep(-0.80, 0.85, dot(mDiffPos, vec2(0.58, 0.81)));
-          float mDiffCenter = 0.88 + 0.24 * exp(-dot(mDiffPos - vec2(0.05, 0.08), mDiffPos - vec2(0.05, 0.08)) * 1.35);
-          // Cool slightly toward antique tarnished bronze so unlit discs read as burnished metal instead of matte orange
-          vec3 mAntiqueBronze = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))) * vec3(1.06, 0.96, 0.76), 0.38);
-          diffuseColor.rgb = mAntiqueBronze * mDiffSheen * mDiffCenter * mix(vec3(1.0), vec3(0.42, 0.39, 0.28), mLipTarnish * 0.62);
-        #endif
-      `)
-      .replace('#include <emissivemap_fragment>', `
-        #include <emissivemap_fragment>
-        #ifdef USE_MAP
-          vec2 mPos = (vMapUv - vec2(0.5)) * 2.0;
-          float mRad = clamp(length(mPos), 0.0, 1.0);
-          float mAng = atan(mPos.y, mPos.x);
-          float mTarnishWobble = 0.055 * sin(mAng * 7.0 + mRad * 11.0) + 0.035 * cos(mAng * 13.0 - mRad * 8.0);
-          float mTarnishRing = smoothstep(0.81, 0.99, mRad + mTarnishWobble * 0.7);
-          // Broad blazing champagne-ivory solar reflection filling the oval plate into a recessed bronze bezel lip (matching S04)
-          float mCoreDist = length((mPos - vec2(0.04, 0.06)) * vec2(0.96, 0.90));
-          float mHotspot = exp(-mCoreDist * mCoreDist * 1.95);
-          float mHalo = exp(-mCoreDist * mCoreDist * 0.68);
-          float mRimShadow = smoothstep(1.0, 0.42, mRad) * (1.0 - 0.44 * mTarnishRing);
-          float mSpecGrad = 0.90 + 0.24 * smoothstep(-0.8, 0.85, dot(mPos, vec2(0.58, 0.81)));
-          // Tactile hammered-bronze micro-variation from the hammered map
-          float mGrain = 0.92 + 0.16 * dot(diffuseColor.rgb, vec3(0.333));
-          float mView = 0.78 + 0.22 * pow(clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 0.45);
-          // Blazing champagne-ivory solar strike core surrounded by warm burnished-gold halo & recessed antique bronze bezel lip
-          vec3 mTint = mix(vec3(0.98, 0.72, 0.32), vec3(1.28, 1.06, 0.66), mHalo);
-          mTint = mix(mTint, vec3(1.64, 1.50, 1.18), mHotspot);
-          mTint = mix(mTint, vec3(0.48, 0.37, 0.20), mTarnishRing * 0.52);
-          float mFalloff = (0.36 + 0.42 * mHalo + 0.64 * mHotspot) * (0.44 + 0.56 * mRimShadow) * mSpecGrad * mGrain * mView;
-          totalEmissiveRadiance *= mTint * mFalloff;
-        #else
-          float mirrorFace = abs(dot(normalize(normal), normalize(vViewPosition)));
-          totalEmissiveRadiance *= 0.35 + 0.65 * pow(clamp(mirrorFace, 0.0, 1.0), 0.8);
-        #endif
-      `);
-  };
-  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-polished-mirror-bronze-v7';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
@@ -570,73 +343,16 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     emissiveIntensity: 0.14,
   });
 
+  // Dark oil bed: baked molten-ember emissive & crust roughness maps (hall_oil_bed_{emissive,roughness}.png)
   const darkOilBed = new THREE.MeshStandardMaterial({
     name: 'pillars_dark_oil_bed',
     color: 0x0e0906,
     emissive: 0xc85210,
     emissiveIntensity: 0.58,
-    roughness: 0.14,
+    roughness: 0.85,
     metalness: 0.26,
     vertexColors: true,
   });
-  darkOilBed.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying vec3 vOilWorldPos;',
-      )
-      .replace(
-        '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvOilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 vOilWorldPos;
-float oilHash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-float oilNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(oilHash(i), oilHash(i + vec2(1.0, 0.0)), f.x),
-    mix(oilHash(i + vec2(0.0, 1.0)), oilHash(i + vec2(1.0, 1.0)), f.x),
-    f.y
-  );
-}`,
-      )
-      .replace(
-        '#include <roughnessmap_fragment>',
-        `#include <roughnessmap_fragment>
-        {
-          vec2 op = vOilWorldPos.xz * vec2(4.2, 2.8);
-          float crust = oilNoise(op) * 0.65 + oilNoise(op * 2.3 + vec2(7.1, 3.9)) * 0.35;
-          roughnessFactor = mix(0.10, 0.48, smoothstep(0.46, 0.78, crust));
-        }`,
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-        {
-          vec2 op = vOilWorldPos.xz * vec2(4.2, 2.8);
-          float ripple = oilNoise(op) * 0.62 + oilNoise(op * 2.4 + vec2(11.3, 5.7)) * 0.38;
-          // Concentrate molten ember glow in narrow center veins under active flame surges; keep outer oil pitch-dark
-          float centerBand = 1.0 - smoothstep(0.04, 0.24, abs(abs(vOilWorldPos.x) - 2.50));
-          float heatFactor = 1.0;
-          #ifdef USE_COLOR
-          heatFactor = pow(clamp(vColor.r, 0.0, 1.0), 2.1);
-          #endif
-          float emberVein = smoothstep(0.32, 0.76, ripple) * centerBand;
-          float glow = (0.06 + 0.82 * emberVein) * heatFactor;
-          vec3 emberTint = mix(vec3(0.72, 0.22, 0.05), vec3(1.18, 0.62, 0.18), emberVein * heatFactor);
-          totalEmissiveRadiance *= glow * emberTint;
-        }`,
-      );
-  };
-  darkOilBed.customProgramCacheKey = () => 'pillars-dark-oil-bed-v2';
 
   // Single RGBA feathered wind-blown sand drift texture (256x256: warm rippled sand RGB + dense multi-scale desert grit/pebbles + wind-feathered alpha)
   const sandTexSize = 256;
