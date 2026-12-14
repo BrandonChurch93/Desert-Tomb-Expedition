@@ -503,10 +503,10 @@ function buildGroundAndDrifts(
   const bfPos = bentFloor.attributes.position as THREE.BufferAttribute;
   const bfUv = bentFloor.attributes.uv as THREE.BufferAttribute;
   const bfCols = new Float32Array(bfPos.count * 3);
-  // Redistribute existing Z rows non-uniformly so the feathered sand tongue bridges Camp's straight
-  // 35-deg edge (z_local = 4.40 -> [4.589, 28.553]) and tucks beneath Camp's sand apron along an
-  // organic wind-ripple contour (z_local up to 5.45) with zero added vertices/triangles.
-  const bfMaxZLocal = 5.45;
+  // Trial 219 (Proposal A): trim bentFloor at z_local = 4.45 (5 cm past Camp's 4.400 edge) and
+  // feather y smoothly to -1.200 m at z_local = 4.40 (removing the -3.21 mm dip and 1.05 m overhang)
+  // with zero added vertices/triangles.
+  const bfMaxZLocal = 4.45;
   const bfSin = Math.sin(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
   const bfCos = Math.cos(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
   const bfCx = FRONT_SOLIDS.canyonBentGround.centre[0];
@@ -533,18 +533,14 @@ function buildGroundAndDrifts(
       const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
       y -= lipT * 0.004;
     }
-    // Trial 218: gentler sand-floor swell peaking at +3 mm and feathering earlier (z = 3.55..4.95)
-    // smoothly beneath Camp's rippled sand apron along an organic wind contour so no proud step line
-    // reads at walk frames 30-32 (0 extra vertices/triangles/draw calls).
-    const mouthBlend = smoothstep01(2.2, 3.8, z);
+    // Trial 219 (Proposal A): gentle +2 mm sand swell peaking at z = 3.30, feathering cleanly to
+    // y = -1.200 m (0 mm offset) at Camp's z_local = 4.40 boundary and tucking 1.5 mm under Camp
+    // across the final 5 cm lip (4.40..4.45) so no proud step or dip reads at walk steps 28-34.
     if (y > 0 && z > 2.2) {
-      const edgeWave =
-        0.26 * Math.sin(x * 2.3 + 0.4) +
-        0.16 * Math.cos(x * 4.7 - 0.8) +
-        0.09 * Math.sin(x * 7.1 + 1.2);
-      const diveT = smoothstep01(3.55 + edgeWave, 4.95 + edgeWave, z);
-      const sideT = smoothstep01(0.85, 1.25, Math.abs(x)) * smoothstep01(3.60, 4.45, z);
-      const yLift = mouthBlend * 0.003 - diveT * 0.018 - sideT * 0.022;
+      const swellT = smoothstep01(2.2, 3.3, z) * (1 - smoothstep01(3.3, 4.40, z));
+      const tuckT = smoothstep01(4.40, 4.45, z);
+      const sideT = smoothstep01(0.95, 1.25, Math.abs(x)) * smoothstep01(3.60, 4.45, z);
+      const yLift = swellT * 0.002 - tuckT * 0.0015 - sideT * 0.012;
       y += yLift;
     }
     bfPos.setY(i, y);
