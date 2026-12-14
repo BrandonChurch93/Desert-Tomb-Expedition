@@ -3992,20 +3992,33 @@
           "unit": "gallery",
           "id": "gallery.void-curtain",
           "name": "Gallery far-doorway void curtain scrim",
-          "state": "stand-in",
-          "method": "code",
+          "state": "built",
+          "method": "mesh",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "src/world/gallery/polish.ts",
-              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+              "path": "public/assets/gallery/air/void_curtain.glb",
+              "sha256": "fa2976ddc283e0c4c3b4e07bafdbf338299d5e5098d2b0dd8543e0cd33a423d3",
+              "bytes": 944,
+              "script": "pipeline/blender/gallery_hall/make_void_curtain.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/void_curtain_albedo.png",
+              "sha256": "8aac58dfe24f8ab73c721508281de119979ba59c1ad95e541aeaae09cc958b65",
+              "bytes": 195,
+              "script": "pipeline/blender/gallery_hall/make_void_curtain.py"
             }
           ],
+          "keptScripts": [
+            "pipeline/blender/gallery_hall/make_void_curtain.py"
+          ],
+          "scriptNotes": "pipeline/blender/gallery_hall/make_void_curtain.py (Blender 4.5.17) writes void_curtain.glb and its one map. Run again twice on Dec 14 2026: both files came out byte for byte as they stand here. The map is 16 x 16 texels of one colour by design (0x020203, the dark of the scene's own background): the cloth is a plain dark cloth.",
           "standInSha256": {
             "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
           },
-          "note": "Code-only procedural shader quad in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in",
-          "standInReason": "Stays stand-in (Ruling 489 item 2, Dec 14 2026): the made curtain (candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d) is in the join, but its script make_void_curtain.py is kept only on the work branch agent/gallery-air-made-478-work at 748479dd1625e22372e2f1f47e584b4b67264466, not on a candidate head, so it cannot be named here yet; the file list below is still the code stand-in's."
+          "note": "Built in Blender 4.5.17: void_curtain.glb (2 triangles, one four-cornered cloth 9.6 m by 6.6 m across the hall's far end) with its colour map; the page hangs nothing of its own, and how the curtain closes with distance stays with the page's light and air. Was a code-drawn stand-in (src/world/gallery/polish.ts as recorded in standInSha256). Made model and map: candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d.",
+          "sourceBranch": "candidate/gallery-curtain-484b",
+          "sourceCommit": "1fca48d284f293ff61acc4b708d26ae608bdf68d"
         },
         {
           "unit": "gallery",
