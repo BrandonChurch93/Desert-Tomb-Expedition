@@ -73,12 +73,12 @@ describe('Trial 164: held tools follow hand mounts regardless of when hands were
       expect(prybar.parent === scene.toolsGroup, `prybar parent was ${prybar.parent?.name}`).toBe(true);
       expect(prybar.visible).toBe(false);
 
-      // Disc pickup & holster -> covers non-torch/non-prybar tool IDs too
+      // Disc pickup & holster -> covers non-torch/non-prybar tool IDs too (Trial 168: rim-hold offset)
       pickUpTool(tools, 'disc', 'main');
       scene.syncTools(tools);
       expect(disc.parent === rightMount, `disc parent was ${disc.parent?.name}`).toBe(true);
       expect(disc.visible).toBe(true);
-      expect(disc.position.toArray()).toEqual([0, 0, 0]);
+      expect(disc.position.toArray()).toEqual([-0.125, 0.045, -0.02]);
       holsterTool(tools, 'disc');
       scene.syncTools(tools);
       expect(disc.parent === scene.toolsGroup, `disc parent was ${disc.parent?.name}`).toBe(true);
