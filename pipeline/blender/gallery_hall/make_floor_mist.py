@@ -54,16 +54,16 @@ CARDS = json.load(open(os.path.join(HERE, 'floor_mist_cards.json')))['cards']
 T0 = 0.0  # the page's clock at which the mist is laid down (every still stands there)
 
 # ---- the tiles (texels). A density strip is STRIP long; the card's window on it is the share WINDOW of that.
-STRIP = 384
+STRIP = 192  # (every tile at half the size it was first made at: the mist is soft, and the maps weigh a quarter)
 WOVEN = 0.125  # the strip's last eighth is woven into what lies before its start
 GUT = 2  # texels round every tile: the strip's ends carried round, every other edge carried out
 KINDS = {
     #          shape tile (u, v)  density across  window  full   strip's length in the kind's own measure
-    'sheet': {'shape': (64, 160), 'across': 96, 'window': 0.5, 'full': 1.4},  # 42 m down the hall
-    'billow': {'shape': (96, 96), 'across': 96, 'window': 0.25, 'full': 1.0},  # 8 half-widths
-    'bank': {'shape': (160, 128), 'across': 64, 'window': 1.0 / 2.4, 'full': 1.0},  # 18.24 m across the aisle
+    'sheet': {'shape': (32, 80), 'across': 48, 'window': 0.5, 'full': 1.4},  # 42 m down the hall
+    'billow': {'shape': (48, 48), 'across': 48, 'window': 0.25, 'full': 1.0},  # 8 half-widths
+    'bank': {'shape': (80, 64), 'across': 32, 'window': 1.0 / 2.4, 'full': 1.0},  # 18.24 m across the aisle
 }
-DENSITY_W, SHAPE_W = 2048, 1024
+DENSITY_W, SHAPE_W = 1024, 512
 
 # ---- the seed's chance (the hall's hash as the pictures' renderer gives it)
 _CHANCE = np.load(os.path.join(HERE, 'floor_mist_seed_chance.npz'))
