@@ -859,16 +859,20 @@ export class BlockoutScene {
             this.burialUnit?.maskReady,
           ]);
           void this.prepareGroupTree(this.burialUnit?.group);
-          if (!this.disposed) {
-            this.buildEscapeArea();
-            void this.escapeUnit?.escapeReady?.then(() => {
-              if (!this.disposed) void this.prepareGroupTree(this.escapeUnit?.group);
-            });
-          }
         });
       default:
         return Promise.resolve();
     }
+  }
+
+  private startEscapeAfterDoorsReady(): void {
+    if (this.disposed) return;
+    const alreadyBuilt = Boolean(this.escapeUnit);
+    if (alreadyBuilt) return;
+    this.buildEscapeArea();
+    void this.escapeUnit?.escapeReady?.then(() => {
+      if (!this.disposed) void this.prepareGroupTree(this.escapeUnit?.group);
+    });
   }
 
   private static readonly WALK_PREFETCH_ORDER = [
@@ -883,28 +887,31 @@ export class BlockoutScene {
   ] as const;
 
   /**
-   * Starts a strict walk-order prefetch queue immediately after first frame (idempotent).
-   * Loads `ramp_corridors` solo first so Door 1 gets 100% of the pipe, then pipelines
-   * the remaining rooms at concurrency 2 so network fetches overlap CPU decode/GPU upload
-   * without letting far-off rooms starve the next door ahead of the walker.
+   * Starts a 2-worker walk-order prefetch queue immediately after first frame (idempotent):
+   * - Stage 1 (Door 1): `ramp_corridors` solo so Door 1 gets 100% of the pipe.
+   * - Stage 2 (Doors 2-5): 2 workers drain `pillars_treasury`, `bridge_keyroom`, `gallery_hall`,
+   *   `gallery_kings_near`, `gallery_kings_far`, `gallery_scorpion`, `burial_escape` in order
+   *   so `gallery_kings_far` runs before `burial_escape` and the network pipe never stalls idle.
+   * - Stage 3 (post-Door-5): `buildEscapeArea()` starts only after all 5 doors are ready.
    */
   startPrefetchChain(): void {
     if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
     if (typeof window === 'undefined') return;
     this.prefetchChainStarted = true;
-    const queue = BlockoutScene.WALK_PREFETCH_ORDER;
     void (async () => {
       if (this.disposed) return;
-      await this.triggerGroupById(queue[0], null);
+      await this.triggerGroupById('ramp_corridors', null);
       if (this.disposed) return;
-      let cursor = 1;
-      const runWorker = async (): Promise<void> => {
+      const queue = BlockoutScene.WALK_PREFETCH_ORDER.slice(1);
+      let cursor = 0;
+      const worker = async (): Promise<void> => {
         while (!this.disposed && cursor < queue.length) {
-          const id = queue[cursor++];
-          await this.triggerGroupById(id, null);
+          const nextId = queue[cursor++];
+          await this.triggerGroupById(nextId, null);
         }
       };
-      await Promise.all([runWorker(), runWorker()]);
+      await Promise.all([worker(), worker()]);
+      if (!this.disposed) this.startEscapeAfterDoorsReady();
     })();
   }
 
@@ -959,6 +966,13 @@ export class BlockoutScene {
     }
     if (z <= -50.0 && this.earlierGroupsReady('burial_escape')) {
       void this.triggerGroupById('burial_escape', z);
+    }
+    if (
+      z <= -103.5 &&
+      this.deferredGroups.get('gallery_kings_far')?.status.ready === true &&
+      this.deferredGroups.get('burial_escape')?.status.ready === true
+    ) {
+      this.startEscapeAfterDoorsReady();
     }
   }
 
