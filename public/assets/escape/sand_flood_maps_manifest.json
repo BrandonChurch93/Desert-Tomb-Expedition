@@ -1,0 +1,32 @@
+{
+  "partId": "escape.sand-streams",
+  "generator": "pipeline/blender/escape/build_sand_flood_maps.py",
+  "blenderVersion": "4.5.17 LTS",
+  "resolution": [
+    512,
+    512
+  ],
+  "tileable": true,
+  "repeat": [
+    5,
+    10
+  ],
+  "files": {
+    "albedo": {
+      "path": "public/assets/escape/maps/sand_flood_albedo.webp",
+      "bytes": 13938,
+      "sha256": "8d74065089475ea2feb15ae3d4e67bec357bbcc12738e804a9a2a376ffcd60f2"
+    },
+    "roughness": {
+      "path": "public/assets/escape/maps/sand_flood_roughness.webp",
+      "bytes": 7764,
+      "sha256": "6d60fd439496c61cd8ead6f01f4131278991fcdf3dc5515dbf010c72c9d303a7"
+    },
+    "bump": {
+      "path": "public/assets/escape/maps/sand_flood_bump.webp",
+      "bytes": 37504,
+      "sha256": "5e9b6b0ca5dc628eccac98bcdd8dd506bdbaf5a6a50516644defa0d263007afd"
+    }
+  },
+  "totalMapBytes": 59206
+}
