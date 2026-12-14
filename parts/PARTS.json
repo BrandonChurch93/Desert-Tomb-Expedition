@@ -2914,35 +2914,43 @@
             },
             {
               "path": "public/assets/gallery/bay1/maps/king_left1_albedo.webp",
-              "sha256": "71e7b27b77c6801dfdf62fc451a9a87e1ef45351f6662c547cb8b9230ee8beff"
+              "sha256": "71e7b27b77c6801dfdf62fc451a9a87e1ef45351f6662c547cb8b9230ee8beff",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/maps/king_left1_normal.webp",
-              "sha256": "d16fcd3ed19adb8bdfc748293bcb1cd3a5dee2914bb299427cd4518b583dcd5d"
+              "sha256": "d16fcd3ed19adb8bdfc748293bcb1cd3a5dee2914bb299427cd4518b583dcd5d",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/maps/king_left1_orm.webp",
-              "sha256": "8ae71d860e18d2aa42a3d1925c6f2b891c02eef53f7de35fa7204072bc16ae50"
+              "sha256": "8ae71d860e18d2aa42a3d1925c6f2b891c02eef53f7de35fa7204072bc16ae50",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left2_king1.webp",
-              "sha256": "c39e8dc78beb541961a5685d667e437b1df92a89bf024fb3f89099b8a20050b0"
+              "sha256": "c39e8dc78beb541961a5685d667e437b1df92a89bf024fb3f89099b8a20050b0",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left3_king1.webp",
-              "sha256": "8d2fe5e7bdb1096d71f7e39275425aac35ad25e16bb5ad7027a894bc6162aeb5"
+              "sha256": "8d2fe5e7bdb1096d71f7e39275425aac35ad25e16bb5ad7027a894bc6162aeb5",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left4_king1.webp",
-              "sha256": "84a1efef113af8518807c4d23a818cc57e231bcebb53a4fa4dc9d8419c288bc2"
+              "sha256": "84a1efef113af8518807c4d23a818cc57e231bcebb53a4fa4dc9d8419c288bc2",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_right2_king1.webp",
-              "sha256": "0dfd08a7213269320891cb9ac3489a2f4c12da6610e40206673123d6817e667b"
+              "sha256": "0dfd08a7213269320891cb9ac3489a2f4c12da6610e40206673123d6817e667b",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_right3_king1.webp",
-              "sha256": "6921db0ec8e1ee523b2519196a030aedcfd10a9b8c25becb94a42374fa660a3d"
+              "sha256": "6921db0ec8e1ee523b2519196a030aedcfd10a9b8c25becb94a42374fa660a3d",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2.glb",
@@ -2950,23 +2958,28 @@
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_albedo.webp",
-              "sha256": "ef4629792285ed7d3378d70bf412bc9c4abfb7fb8a9d3c69b12ccffbd4e63612"
+              "sha256": "ef4629792285ed7d3378d70bf412bc9c4abfb7fb8a9d3c69b12ccffbd4e63612",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_normal.webp",
-              "sha256": "c91e85a8446290237958293584de7727345d4ee241f132c3c0784ec5c427c29a"
+              "sha256": "c91e85a8446290237958293584de7727345d4ee241f132c3c0784ec5c427c29a",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_orm.webp",
-              "sha256": "7cbcf4c02dbe9f057cdf23e28597dddbafa7a69400451f9e0beeb54885f05614"
+              "sha256": "7cbcf4c02dbe9f057cdf23e28597dddbafa7a69400451f9e0beeb54885f05614",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_fire_right2.webp",
-              "sha256": "e71da4da067de2665a2b0401333b00f3247877ebc520b6e5ed794edf1895de55"
+              "sha256": "e71da4da067de2665a2b0401333b00f3247877ebc520b6e5ed794edf1895de55",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_fire_right3.webp",
-              "sha256": "51c78bfa71ca86865fb54bfd742c654d1ced05e3181d0aa2d592ecd947723054"
+              "sha256": "51c78bfa71ca86865fb54bfd742c654d1ced05e3181d0aa2d592ecd947723054",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king3/king3.glb",
@@ -2974,31 +2987,38 @@
             },
             {
               "path": "public/assets/gallery/kings/king3/maps/king3_albedo.webp",
-              "sha256": "48c685e1260bcab206d2df2b8220b1b08eef664acd506d7fa27a07ebccacf635"
+              "sha256": "48c685e1260bcab206d2df2b8220b1b08eef664acd506d7fa27a07ebccacf635",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king3/maps/king3_normal.webp",
-              "sha256": "bec68ae41273a8d405abb4a32d0cb413b77847becd102444fc5e7cc434af38e7"
+              "sha256": "bec68ae41273a8d405abb4a32d0cb413b77847becd102444fc5e7cc434af38e7",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king3/maps/king3_orm.webp",
-              "sha256": "95bbc0ba9b5da045e45d044e7d585c2c89e5a8aedee61cea7d92f29312246a04"
+              "sha256": "95bbc0ba9b5da045e45d044e7d585c2c89e5a8aedee61cea7d92f29312246a04",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king3/fires_left_3.webp",
-              "sha256": "e3c613f2c41b80f9f1eb998f71b002706c35bdcb9e570a74abf74e94fc4b090a"
+              "sha256": "e3c613f2c41b80f9f1eb998f71b002706c35bdcb9e570a74abf74e94fc4b090a",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king3/fires_left_4.webp",
-              "sha256": "e0eefa6b7b03e719272a8a8451581b216cc3233911322ce8f573acd49a9743ce"
+              "sha256": "e0eefa6b7b03e719272a8a8451581b216cc3233911322ce8f573acd49a9743ce",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king3/fires_right_3.webp",
-              "sha256": "997de0e38f8d8865831ba35b464386f6ac00a97ded190205f0a87e72b5445c8b"
+              "sha256": "997de0e38f8d8865831ba35b464386f6ac00a97ded190205f0a87e72b5445c8b",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king3/fires_right_4.webp",
-              "sha256": "b58f389c02fa7d0df14b524337e1da651e224c28998f94508838ba6069c1b635"
+              "sha256": "b58f389c02fa7d0df14b524337e1da651e224c28998f94508838ba6069c1b635",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king4/king4.glb",
@@ -3006,31 +3026,38 @@
             },
             {
               "path": "public/assets/gallery/kings/king4/maps/king4_albedo.webp",
-              "sha256": "cb60d9f3558799212ad68dd45fcbad0d07bb629c1c8bf1ca0b99dbd5126365ac"
+              "sha256": "cb60d9f3558799212ad68dd45fcbad0d07bb629c1c8bf1ca0b99dbd5126365ac",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king4/maps/king4_normal.webp",
-              "sha256": "f1f11f9f8a029b56fd14a930d0a448d81b7308bb699e4ca902fd1db2cd3f1dd9"
+              "sha256": "f1f11f9f8a029b56fd14a930d0a448d81b7308bb699e4ca902fd1db2cd3f1dd9",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king4/maps/king4_orm.webp",
-              "sha256": "d96b2b9eac1d19900a1bf8ecbd72576ff1536b1d1fba3daae531fdae3edceb78"
+              "sha256": "d96b2b9eac1d19900a1bf8ecbd72576ff1536b1d1fba3daae531fdae3edceb78",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_left_4.webp",
-              "sha256": "21d36bbad87db803171dc9bfd8ce4f8e3c3c9b95e4bd2c3d6f85d45605cad87f"
+              "sha256": "21d36bbad87db803171dc9bfd8ce4f8e3c3c9b95e4bd2c3d6f85d45605cad87f",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_left_5.webp",
-              "sha256": "f325efb4e383078010e6edfa946a48330ceedb30926adac68469aa48f55f35c3"
+              "sha256": "f325efb4e383078010e6edfa946a48330ceedb30926adac68469aa48f55f35c3",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_right_4.webp",
-              "sha256": "deca21e8b843302a75be9ab91ffb61bc5bd7dfe8615af765f9d0257636304359"
+              "sha256": "deca21e8b843302a75be9ab91ffb61bc5bd7dfe8615af765f9d0257636304359",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_right_5.webp",
-              "sha256": "efc55e4affd86bb3e6d3bd519078b34955d15497f88d911fcaf78fa94eb5e59d"
+              "sha256": "efc55e4affd86bb3e6d3bd519078b34955d15497f88d911fcaf78fa94eb5e59d",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king5/king5.glb",
@@ -3038,31 +3065,38 @@
             },
             {
               "path": "public/assets/gallery/kings/king5/maps/king5_albedo.webp",
-              "sha256": "b37575dfd2e0701cecf38700f8daad1599bab39f2e2e112de9b1a29778b52eb1"
+              "sha256": "b37575dfd2e0701cecf38700f8daad1599bab39f2e2e112de9b1a29778b52eb1",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king5/maps/king5_normal.webp",
-              "sha256": "474840a57d1787283b82d16e9527716fda086a9b2e25e21708a4f3ac1f318370"
+              "sha256": "474840a57d1787283b82d16e9527716fda086a9b2e25e21708a4f3ac1f318370",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king5/maps/king5_orm.webp",
-              "sha256": "21b244e557ce949aeda1e20558818b6f255e2f611096702d74a000b2e06221f5"
+              "sha256": "21b244e557ce949aeda1e20558818b6f255e2f611096702d74a000b2e06221f5",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_left_4.webp",
-              "sha256": "1a689232261c43703557fee76817dc3d1b65d03a5adff80856e507678553ed3e"
+              "sha256": "1a689232261c43703557fee76817dc3d1b65d03a5adff80856e507678553ed3e",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_left_5.webp",
-              "sha256": "6538092ccd0488096950eb328709fa3fc864b35efb8f99e88221d4b1e29eab26"
+              "sha256": "6538092ccd0488096950eb328709fa3fc864b35efb8f99e88221d4b1e29eab26",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_right_4.webp",
-              "sha256": "3b74e6ea45330a1c4a2d17266f05a111831ebf83b0dc536177407a8fa7fb61ab"
+              "sha256": "3b74e6ea45330a1c4a2d17266f05a111831ebf83b0dc536177407a8fa7fb61ab",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_right_5.webp",
-              "sha256": "37ebbbffee9520b377c0f6e8d5556a0bf8f63f9b2476e760fc5586445d492a27"
+              "sha256": "37ebbbffee9520b377c0f6e8d5556a0bf8f63f9b2476e760fc5586445d492a27",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king6/king6.glb",
@@ -3070,23 +3104,28 @@
             },
             {
               "path": "public/assets/gallery/kings/king6/king6_albedo.webp",
-              "sha256": "40327e2af58ec97e76b7a8dbfd1450f082f71e9eef519649b5f5890961040258"
+              "sha256": "40327e2af58ec97e76b7a8dbfd1450f082f71e9eef519649b5f5890961040258",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king6/king6_normal.webp",
-              "sha256": "4e578b3126bd5cae324fcf5c51894b256f0875699d4bc47ac56c4d4ce5114d36"
+              "sha256": "4e578b3126bd5cae324fcf5c51894b256f0875699d4bc47ac56c4d4ce5114d36",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king6/king6_orm.webp",
-              "sha256": "ff2cf964238a1bba2610588817060f8af55453642de747a539f91d8a26ba6c11"
+              "sha256": "ff2cf964238a1bba2610588817060f8af55453642de747a539f91d8a26ba6c11",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king6/king6_fires_left2.webp",
-              "sha256": "357b9ff3cdff3791273594873d650505a59edad53324b8155add4b5ad6240d7b"
+              "sha256": "357b9ff3cdff3791273594873d650505a59edad53324b8155add4b5ad6240d7b",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king6/king6_fires_left3.webp",
-              "sha256": "f7eb34eb8017c01eb29f62e4ef7f4097f9800951b04fcf35c50f65e279f765ba"
+              "sha256": "f7eb34eb8017c01eb29f62e4ef7f4097f9800951b04fcf35c50f65e279f765ba",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7.glb",
@@ -3094,23 +3133,28 @@
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_albedo.webp",
-              "sha256": "ab9455ff03a229154235bd552a77cf6b044d5ff91e2c18c4f13d105fb473167f"
+              "sha256": "ab9455ff03a229154235bd552a77cf6b044d5ff91e2c18c4f13d105fb473167f",
+              "script": "pipeline/kings/bake_king7_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_normal.webp",
-              "sha256": "0af7fc83552625516c5a1e8b3a181e4d9986eeca263a60e5282365f73c22f41f"
+              "sha256": "0af7fc83552625516c5a1e8b3a181e4d9986eeca263a60e5282365f73c22f41f",
+              "script": "pipeline/kings/bake_king7_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_orm.webp",
-              "sha256": "352f02553bdd4243377a603a4aa2b2dee3387ed6dc09cb903ae51e6fdab578b4"
+              "sha256": "352f02553bdd4243377a603a4aa2b2dee3387ed6dc09cb903ae51e6fdab578b4",
+              "script": "pipeline/kings/bake_king7_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_fires_left2.webp",
-              "sha256": "db680ec0005dbb8a0beee3870974e66f51a589c8fed76c4d7126663130307af9"
+              "sha256": "db680ec0005dbb8a0beee3870974e66f51a589c8fed76c4d7126663130307af9",
+              "script": "pipeline/kings/bake_king7_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_fires_right2.webp",
-              "sha256": "29b84850a6bed5e149afb759b2b92898305fa4a5182308a556bcc175fff10329"
+              "sha256": "29b84850a6bed5e149afb759b2b92898305fa4a5182308a556bcc175fff10329",
+              "script": "pipeline/kings/bake_king7_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8.glb",
@@ -3118,31 +3162,38 @@
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_albedo.webp",
-              "sha256": "78002b6f2f6e581a50218445b3fe82b4f8ef1b6580cda42a13b8b7bda692d0bb"
+              "sha256": "78002b6f2f6e581a50218445b3fe82b4f8ef1b6580cda42a13b8b7bda692d0bb",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_normal.webp",
-              "sha256": "cf6cb66c9bc11151a1bf32b841cf5cdec54a48065d02f1d74a2b457e4daaf26b"
+              "sha256": "cf6cb66c9bc11151a1bf32b841cf5cdec54a48065d02f1d74a2b457e4daaf26b",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_orm.webp",
-              "sha256": "d783a66545d4ab2ebb77ddf1dbab9654f26d740636b9bc2755427cad65ac1394"
+              "sha256": "d783a66545d4ab2ebb77ddf1dbab9654f26d740636b9bc2755427cad65ac1394",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_left3.webp",
-              "sha256": "6727719bf3ff889a3382b7ee0926edb8d04b3d4f751c8cb1e8ea2c3d04254597"
+              "sha256": "6727719bf3ff889a3382b7ee0926edb8d04b3d4f751c8cb1e8ea2c3d04254597",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_left4.webp",
-              "sha256": "7f4735e3a89ce5c9529797d5d11208a1ddf6c52da12517c45e56434427492caa"
+              "sha256": "7f4735e3a89ce5c9529797d5d11208a1ddf6c52da12517c45e56434427492caa",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_right3.webp",
-              "sha256": "ad99f348fff47e9d25dd69eb63522ab0da48c9db2fe3ad0d6284062e44999380"
+              "sha256": "ad99f348fff47e9d25dd69eb63522ab0da48c9db2fe3ad0d6284062e44999380",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_right4.webp",
-              "sha256": "14f942e54e84e9cdf014af0b7a422c9223ba750dc658f7b101e032ae30857e1e"
+              "sha256": "14f942e54e84e9cdf014af0b7a422c9223ba750dc658f7b101e032ae30857e1e",
+              "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             }
           ],
           "standInSha256": {
@@ -3160,7 +3211,18 @@
           ],
           "note": "Built in Blender (king_left1.glb + king2..king8.glb + PBR maps + per-torch fire sheets), loaded by src/world/gallery/bay1/loader.ts and src/world/gallery/kings/loader.ts; passed Q3 judgment at 140be11e3",
           "sourceBranch": "quality3/gallery-kings",
-          "sourceCommit": "140be11e39dbdfbe4ca29ac4d7dccbd1fec3b0f3"
+          "sourceCommit": "140be11e39dbdfbe4ca29ac4d7dccbd1fec3b0f3",
+          "script": "pipeline/kings/bake_all_kings_rule56_maps.py",
+          "mapScripts": [
+            "pipeline/kings/bake_all_kings_rule56_maps.py",
+            "pipeline/kings/bake_king7_rule56_maps.py",
+            "pipeline/kings/bake_foot_contact_ao_map.py",
+            "pipeline/kings/bake_rubble_stone_map.py",
+            "pipeline/kings/polish_maps.py",
+            "pipeline/kings/sync_manifests.py",
+            "pipeline/kings/measure_gold_clip.py",
+            "pipeline/kings/measure_plinth_fit.py"
+          ]
         },
         {
           "unit": "gallery",
