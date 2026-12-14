@@ -4034,6 +4034,11 @@
             }
           ],
           "class": "light blocker",
+          "class_confirmed_by": {
+            "judge": "Judge (ruling audit and gate builder)",
+            "head": "candidate/gallery-void-curtain-490 @ 2eb57f5f54b5f5cf38498cacb063b71ae527fcd4",
+            "time": "2026-12-14 02:00 PM MST"
+          },
           "keptScripts": [
             "pipeline/blender/gallery_hall/make_void_curtain.py"
           ],
