@@ -68,10 +68,12 @@ describe('treasury clay jars drop-in', () => {
     expect(jars!.triangles).toBeGreaterThan(0);
     expect(jars!.object.userData.partId).toBe(TREASURY_CLAY_JARS_PART_ID);
     expect(jars!.object.userData.standin).toBe(isPartStandIn(TREASURY_CLAY_JARS_PART_ID));
-    expect(jars!.material.map!.colorSpace).toBe(THREE.SRGBColorSpace);
-    expect(jars!.material.normalMap!.colorSpace).toBe(THREE.NoColorSpace);
-    expect(jars!.material.aoMap).toBe(jars!.material.roughnessMap);
-    expect(jars!.material.map!.flipY).toBe(false);
+    expect(jars!.material).toBeInstanceOf(THREE.MeshStandardMaterial);
+    const filmMat = jars!.material as THREE.MeshStandardMaterial;
+    expect(filmMat.map!.colorSpace).toBe(THREE.SRGBColorSpace);
+    expect(filmMat.normalMap!.colorSpace).toBe(THREE.NoColorSpace);
+    expect(filmMat.aoMap).toBe(filmMat.roughnessMap);
+    expect(filmMat.map!.flipY).toBe(false);
 
     // Rule 56 / Order 483: code stand-ins are not built in the runtime blender-asset path
     for (const name of TREASURY_CLAY_JARS_REPLACES) {
@@ -96,5 +98,20 @@ describe('treasury clay jars drop-in', () => {
     }
     u.dispose();
     warn.mockRestore();
+  });
+
+  it('uses MeshLambertMaterial with albedo at rough tier while keeping film tier PBR', async () => {
+    const f = makeIo();
+    const u = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: f.io });
+    expect(await u.blenderReady).toBe(true);
+
+    const jars = u.getClayJarsAsset();
+    expect(jars).not.toBeNull();
+    expect(jars!.material).toBeInstanceOf(THREE.MeshLambertMaterial);
+    expect(jars!.material.map!.colorSpace).toBe(THREE.SRGBColorSpace);
+    expect(jars!.material.map!.flipY).toBe(false);
+
+    u.dispose();
+    for (const m of f.maps) expect(m.dispose).toHaveBeenCalledTimes(1);
   });
 });

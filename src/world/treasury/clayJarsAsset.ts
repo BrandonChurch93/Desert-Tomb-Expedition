@@ -25,7 +25,7 @@ export const TREASURY_CLAY_JARS_REPLACES = [
 export interface LoadedTreasuryClayJars {
   readonly id: string;
   readonly object: THREE.Object3D;
-  readonly material: THREE.MeshStandardMaterial;
+  readonly material: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
   readonly triangles: number;
   readonly drawCalls: number;
   readonly hidden: readonly THREE.Object3D[];
@@ -116,18 +116,24 @@ export async function attachTreasuryClayJars(
     tex.needsUpdate = true;
   }
 
-  const material = new THREE.MeshStandardMaterial({
-    name: `${TREASURY_CLAY_JARS_ID}_mat`,
-    map: albedo,
-    normalMap: normal,
-    normalScale: new THREE.Vector2(1.25, 1.25),
-    aoMap: orm,
-    aoMapIntensity: 0.9,
-    roughnessMap: orm,
-    roughness: 1.0,
-    metalnessMap: orm,
-    metalness: 1.0,
-  });
+  const material =
+    tier === 'rough'
+      ? new THREE.MeshLambertMaterial({
+          name: `${TREASURY_CLAY_JARS_ID}_mat`,
+          map: albedo,
+        })
+      : new THREE.MeshStandardMaterial({
+          name: `${TREASURY_CLAY_JARS_ID}_mat`,
+          map: albedo,
+          normalMap: normal,
+          normalScale: new THREE.Vector2(1.25, 1.25),
+          aoMap: orm,
+          aoMapIntensity: 0.9,
+          roughnessMap: orm,
+          roughness: 1.0,
+          metalnessMap: orm,
+          metalness: 1.0,
+        });
 
   root.name = `blender_asset_${TREASURY_CLAY_JARS_ID}`;
   const standIn = isPartStandIn(TREASURY_CLAY_JARS_PART_ID);
