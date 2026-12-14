@@ -382,3 +382,93 @@ export function installBlenderAsset(group: THREE.Group, asset: LoadedBlenderAsse
   group.add(asset.object);
   return { ...asset, hidden };
 }
+
+export const HALL_WALLS_GLB_URL = `${PILLARS_TREASURY_BASE_URL}/hall_walls.glb`;
+
+export interface LoadedGlbOverride {
+  readonly object: THREE.Object3D;
+  readonly triangles: number;
+  readonly drawCalls: number;
+  readonly hidden: readonly THREE.Object3D[];
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads `hall_walls.glb` (built by `pipeline/pillars/build_hall_walls.py`) and binds the unit's
+ * existing wall and ceiling materials until the shared Hall atlas lands. Hides the code-built
+ * `pillars_walls_relief` and `pillars_ceiling_stone` meshes only after a clean load.
+ */
+export async function attachHallWallsGlb(
+  group: THREE.Group,
+  materials: {
+    readonly sandstoneWallRelief: THREE.Material;
+    readonly ceilingStone: THREE.Material;
+  },
+  io: BlenderAssetIo | null,
+): Promise<LoadedGlbOverride | null> {
+  if (!io) return null;
+  let object: THREE.Object3D;
+  try {
+    object = await io.loadGlb(HALL_WALLS_GLB_URL);
+  } catch (err) {
+    console.warn(`[pillars] Wall GLB "${HALL_WALLS_GLB_URL}" not loaded; code-built walls stay. ${String(err)}`);
+    return null;
+  }
+
+  const geometries = new Set<THREE.BufferGeometry>();
+  const originals = new Set<THREE.Material>();
+  let triangles = 0;
+  let drawCalls = 0;
+  const partId = 'pillars.sandstone-block-walls';
+  const standin = isPartStandIn(partId);
+
+  object.traverse((o) => {
+    o.userData = {
+      ...o.userData,
+      unit: 'pillars',
+      areaId: '4',
+      kind: 'blender-asset',
+      blenderAsset: 'hall_walls',
+      partId,
+      standin,
+      isStandIn: standin,
+    };
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    geometries.add(mesh.geometry);
+    for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (mat) originals.add(mat);
+    }
+    mesh.material =
+      mesh.name === 'hall_ceiling_stone' ? materials.ceilingStone : materials.sandstoneWallRelief;
+    triangles += triangleCount(mesh.geometry);
+    drawCalls += 1;
+  });
+  for (const m of originals) m.dispose();
+  if (!geometries.size) return null;
+
+  object.name = 'blender_asset_hall_walls';
+  const replaces = ['pillars_walls_relief', 'pillars_ceiling_stone'];
+  const hidden: THREE.Object3D[] = [];
+  group.traverse((o) => {
+    if (replaces.includes(o.name)) {
+      o.visible = false;
+      o.userData = { ...o.userData, replacedByBlenderAsset: 'hall_walls' };
+      hidden.push(o);
+    }
+  });
+  group.add(object);
+
+  let disposed = false;
+  return {
+    object,
+    triangles,
+    drawCalls,
+    hidden,
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      for (const g of geometries) g.dispose();
+    },
+  };
+}

@@ -19,10 +19,12 @@ import {
 import { createPillarsTextureAtlas } from './textures';
 import {
   attachBlenderAsset,
+  attachHallWallsGlb,
   defaultBlenderAssetIo,
   HALL_PILLARS_ASSET,
   type BlenderAssetIo,
   type LoadedBlenderAsset,
+  type LoadedGlbOverride,
 } from '../pillarsTreasury/blenderAssets';
 
 const FLICKER_STREAM = hashString('pillars.oilTrough.flicker');
@@ -625,12 +627,18 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
 }
 
   let blenderAsset: LoadedBlenderAsset | null = null;
+  let wallsGlbAsset: LoadedGlbOverride | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
-    if (asset && disposed) {
-      asset.dispose();
+  const blenderReady = Promise.all([
+    attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo),
+    attachHallWallsGlb(group, materials, blenderIo),
+  ]).then(([asset, walls]) => {
+    if (disposed) {
+      asset?.dispose();
+      walls?.dispose();
       blenderAsset = null;
+      wallsGlbAsset = null;
       return false;
     }
     if (asset) {
@@ -639,6 +647,7 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
       toneHallWallPanels(asset);
     }
     blenderAsset = asset;
+    wallsGlbAsset = walls;
     return blenderAsset !== null;
   });
 
@@ -646,6 +655,8 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
+    wallsGlbAsset?.dispose();
+    wallsGlbAsset = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
