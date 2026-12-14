@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { GALLERY_SAND_CONE, GALLERY_TORCHES } from './spec';
 import { hash01 } from './fire/flicker';
+import { acquireSharedFallingSandMaps, type OwnedSharedFallingSandMaps } from '../shared/fallingSandMaps';
 
 export const GALLERY_POLISH = {
   /** Width of a pool of firelight on the floor (m, one sigma) and how far it sits in from its torch toward the aisle. */
@@ -291,6 +292,14 @@ export interface GalleryCeilingOpeningRig {
   /** share: 0 with no torch lit (the hall stays dark), up to 1. */
   readonly update: (timeS: number, share: number) => void;
   readonly dispose: () => void;
+  /** Resolves once the shared falling-sand maps are on the sand and the stream (at once where there is no browser). */
+  readonly ready: Promise<void>;
+}
+
+// Every ceiling opening made so far has its shared falling-sand maps wired when this resolves (stills wait on it).
+let fallingSandMapsWired: Promise<void> = Promise.resolve();
+export function galleryFallingSandMapsWired(): Promise<void> {
+  return fallingSandMapsWired;
 }
 
 const SHAFT_VERT = /* glsl */ `
@@ -325,9 +334,11 @@ const SAND_VERT = /* glsl */ `
   uniform float uDrop;
   attribute vec3 aFall;
   varying float vFade;
+  varying vec2 vTile;
   void main() {
     vec3 p = position;
     float t = fract( aFall.x + uTimeS * aFall.y );
+    vTile = vec2( aFall.z * 7.31 + aFall.x, aFall.x * 5.17 + aFall.z );
     p.y -= t * uDrop;
     p.x += sin( t * 9.0 + aFall.z * 6.28 ) * 0.012;
     vFade = smoothstep( 0.0, 0.04, t ) * ( 1.0 - smoothstep( 0.86, 1.0, t ) );
@@ -339,13 +350,17 @@ const SAND_VERT = /* glsl */ `
 
 const SAND_FRAG = /* glsl */ `
   uniform float uShare;
+  uniform sampler2D uGrainsMap;
   varying float vFade;
+  varying vec2 vTile;
   void main() {
-    vec2 c = gl_PointCoord - 0.5;
-    float r = 1.0 - smoothstep( 0.18, 0.5, length( c ) );
-    float a = r * vFade * uShare;
+    // each point is a small window on the shared grains map (made in Blender), at the point's own place in it;
+    // the map's colour is taken back out of its see-through so a grain keeps its colour however small the point
+    vec4 g = texture2D( uGrainsMap, vTile + ( gl_PointCoord - 0.5 ) * 0.16 );
+    vec3 grain = clamp( g.rgb / max( g.a, 0.05 ), 0.0, 1.0 );
+    float a = clamp( g.a * 6.0, 0.0, 1.0 ) * vFade * uShare;
     if ( a < 0.01 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.74, 0.42 ) * a, a );
+    gl_FragColor = vec4( grain * vec3( 1.0, 0.82, 0.56 ) * a, a );
   }
 `;
 
@@ -678,6 +693,9 @@ export function createGalleryCeilingOpening(
   // dusty light under the gap: cards across the aisle at stations along it (they face the hall's length)
   const shaftMats: THREE.ShaderMaterial[] = [];
   const drop = origin[1] - -3.5;
+  // nothing is drawn of the sand or the stream until the shared falling-sand maps are in: a clear 1 x 1 map stands in
+  const clearMap = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat);
+  clearMap.needsUpdate = true;
   const cardGeo = new THREE.PlaneGeometry(2.2, drop);
   for (let k = 0; k < P.crackShaftCards; k++) {
     const st = stations[Math.round(((k + 0.5) / P.crackShaftCards) * (stations.length - 1))];
@@ -725,7 +743,12 @@ export function createGalleryCeilingOpening(
   const sandMat = new THREE.ShaderMaterial({
     vertexShader: SAND_VERT,
     fragmentShader: SAND_FRAG,
-    uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uDrop: { value: drop - 0.05 } },
+    uniforms: {
+      uTimeS: { value: 0 },
+      uShare: { value: 0 },
+      uDrop: { value: drop - 0.05 },
+      uGrainsMap: { value: clearMap as THREE.Texture },
+    },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -743,7 +766,13 @@ export function createGalleryCeilingOpening(
   const streamMat = new THREE.ShaderMaterial({
     vertexShader: SHAFT_VERT,
     fragmentShader: STREAM_FRAG,
-    uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 } },
+    uniforms: {
+      uTimeS: { value: 0 },
+      uShare: { value: 0 },
+      uCurtainMap: { value: clearMap as THREE.Texture },
+      uGrainsMap: { value: clearMap as THREE.Texture },
+      uPlumeMap: { value: clearMap as THREE.Texture },
+    },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -826,12 +855,36 @@ export function createGalleryCeilingOpening(
   };
   update(0, 0);
 
+  // The shared falling-sand map set (public/assets/shared/falling_sand, rendered in Blender by
+  // pipeline/blender/shared/build_falling_sand_maps.py): the falling grains read the grains map, the stream reads the
+  // curtain, the grains and the plume. Where there is no browser the loader hands back nothing and the clear map stays.
+  let disposed = false;
+  let sandMaps: OwnedSharedFallingSandMaps | null = null;
+  const ready: Promise<void> = acquireSharedFallingSandMaps().then((maps) => {
+    if (!maps) return;
+    if (disposed) {
+      maps.dispose();
+      return;
+    }
+    sandMaps = maps;
+    sandMat.uniforms.uGrainsMap.value = maps.grains;
+    streamMat.uniforms.uCurtainMap.value = maps.curtain;
+    streamMat.uniforms.uGrainsMap.value = maps.grains;
+    streamMat.uniforms.uPlumeMap.value = maps.plume;
+  });
+  fallingSandMapsWired = Promise.all([fallingSandMapsWired, ready]).then(() => undefined);
+
   return {
     group,
     stations,
     triangles: pos.length / 9 + P.crackShaftCards * 2,
     update,
+    ready,
     dispose: () => {
+      disposed = true;
+      sandMaps?.dispose();
+      sandMaps = null;
+      clearMap.dispose();
       stoneGeo.dispose();
       lipGeo.dispose();
       lipMat.dispose();
@@ -1067,33 +1120,40 @@ const AIR_NOISE = /* glsl */ `
 const STREAM_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uShare;
+  uniform sampler2D uCurtainMap;
+  uniform sampler2D uGrainsMap;
+  uniform sampler2D uPlumeMap;
   varying vec2 vUv;
-  ${AIR_NOISE}
   void main() {
     // metres off the stream's line (the card is 1.8 m wide); a powdery trickle, never a line
     float off = ( vUv.x - 0.5 ) * 1.8;
     float down = 1.0 - vUv.y;
-    float sway = 0.06 * ( gNoise( vec2( down * 5.0 - uTimeS * 0.4, 2.0 ) ) - 0.5 );
-    float d = off - sway;
-    float w = mix( 0.07, 0.2, down );
-    float body = exp( - d * d / ( w * w ) );
-    // broken into strands with gaps, falling
-    float strands = smoothstep( 0.42, 0.8, gNoise( vec2( d * 26.0 + 5.0, down * 9.0 - uTimeS * 1.6 ) ) );
-    float gaps = smoothstep( 0.3, 0.7, gFbm( vec2( d * 7.0, down * 15.0 - uTimeS * 2.3 ) ) );
-    float powder = 0.55 + 0.45 * gFbm( vec2( d * 11.0 + 9.0, down * 30.0 - uTimeS * 3.4 ) );
-    float trickle = body * ( 0.6 + 0.4 * strands * gaps ) * powder * 0.27 + exp( - d * d / ( 7.0 * w * w ) ) * 0.085 * powder;
-    // dust fanning out low down where it lands on the cone
+    // the falling sand is the shared curtain map (made in Blender), seen through two windows: a slim one for the
+    // trickle and a wide one for the powder round it, widening as they fall and sliding down the map at two rates
+    float wA = mix( 0.2, 0.5, down );
+    float wB = mix( 0.8, 1.3, down );
+    vec2 uvA = vec2( 0.5 + off / wA, vUv.y * 2.4 + uTimeS * 0.52 );
+    vec2 uvB = vec2( 0.5 - off / wB, vUv.y * 1.3 + uTimeS * 0.31 + 0.43 );
+    vec4 cA = texture2D( uCurtainMap, uvA ) * step( abs( off ), 0.5 * wA );
+    vec4 cB = texture2D( uCurtainMap, uvB ) * step( abs( off ), 0.5 * wB );
+    // broken into strands with gaps: the shared grains map drawn out long down the fall, two layers at two rates
+    vec4 gA = texture2D( uGrainsMap, vec2( off * 2.6 + 0.37, vUv.y * 1.1 + uTimeS * 0.23 ) );
+    vec4 gB = texture2D( uGrainsMap, vec2( off * 4.3 - 0.11, vUv.y * 1.9 + uTimeS * 0.41 ) );
+    float strands = clamp( gA.a * 3.2 + gB.a * 2.4, 0.0, 1.0 );
+    // the dust fanning out low down where it lands on the cone is the shared plume map
     float low = smoothstep( 0.72, 1.0, down );
-    float fw = 0.2 + 0.75 * low * low;
-    float fan = exp( - off * off / ( fw * fw ) ) * low * ( 0.3 + 0.7 * gFbm( vec2( off * 3.2 + uTimeS * 0.03, down * 26.0 - uTimeS * 0.2 ) ) ) * 0.3;
-    // soft atmospheric dust falloff around the upper sand column against the dark far-end void
-    float upper = smoothstep( 0.58, 0.06, down ) * smoothstep( 0.0, 0.14, down );
-    float hw = mix( 0.44, 0.68, smoothstep( 0.0, 0.58, down ) );
-    float topVeil = exp( - off * off / ( hw * hw ) ) * upper * ( 0.55 + 0.45 * powder ) * 0.052;
+    vec2 uvP = vec2( 0.5 + off / 1.7, 0.5 + ( down - 0.9 ) / 0.36 );
+    vec4 pl = texture2D( uPlumeMap, clamp( uvP, 0.0, 1.0 ) );
+    float aA = cA.a * ( 0.06 + 0.3 * strands );
+    float aB = cB.a * 0.08;
+    float aP = pl.a * low * 0.5;
     float ends = smoothstep( 0.0, 0.08, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.80, 0.92, abs( vUv.x - 0.5 ) * 2.0 ) );
-    float a = ( trickle + fan + topVeil ) * ends * uShare;
+    float sum = aA + aB + aP;
+    float a = sum * ends * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 1.0, 0.68, 0.32 ) * a, a );
+    // the maps' own sand colour, weighed by how much of each is seen, under the torches' warm light
+    vec3 sand = ( cA.rgb * aA + cB.rgb * aB + pl.rgb * aP ) / max( sum, 0.0001 );
+    gl_FragColor = vec4( sand * vec3( 1.0, 0.86, 0.62 ) * a, a );
   }
 `;
 
