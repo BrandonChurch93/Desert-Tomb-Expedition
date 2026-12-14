@@ -792,7 +792,7 @@ export class BlockoutScene {
             if (dressed) this.disposables.push(dressed);
           });
           await Promise.all([this.rampUnit?.bakedReady, corrP, urnPropsP]);
-          await this.prepareGroupTree(this.rampUnit?.group);
+          void this.prepareGroupTree(this.rampUnit?.group);
         });
       case 'pillars_treasury':
         return this.triggerDeferredGroup('pillars_treasury', z, async () => {
@@ -811,8 +811,8 @@ export class BlockoutScene {
             if (dressed) this.disposables.push(dressed);
           });
           await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, discToolP, treasuryPropsP]);
-          await this.prepareGroupTree(this.pillarsUnit?.group);
-          await this.prepareGroupTree(this.treasuryUnit?.group);
+          void this.prepareGroupTree(this.pillarsUnit?.group);
+          void this.prepareGroupTree(this.treasuryUnit?.group);
         });
       case 'bridge_keyroom':
         return this.triggerDeferredGroup('bridge_keyroom', z, async () => {
@@ -821,8 +821,8 @@ export class BlockoutScene {
           this.buildKeyroomArea();
           const mechP = this.startMechanismsLoad();
           await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
-          await this.prepareGroupTree(this.bridgeUnit?.group);
-          await this.prepareGroupTree(this.keyroomUnit?.group);
+          void this.prepareGroupTree(this.bridgeUnit?.group);
+          void this.prepareGroupTree(this.keyroomUnit?.group);
         });
       case 'gallery_hall':
         return this.triggerDeferredGroup('gallery_hall', z, async () => {
@@ -843,48 +843,58 @@ export class BlockoutScene {
         return this.triggerDeferredGroup('gallery_scorpion', z, async () => {
           this.buildGalleryArea();
           await this.scorpionRig?.startHeroLoad();
-          await this.prepareGroupTree(this.scorpionRig?.root);
+          void this.prepareGroupTree(this.scorpionRig?.root);
         });
       case 'burial_escape':
         return this.triggerDeferredGroup('burial_escape', z, async () => {
           this.buildBurialArea();
-          this.buildEscapeArea();
           await Promise.all([
             this.burialUnit?.chamberReady,
             this.burialUnit?.mummyReady,
             this.burialUnit?.maskReady,
-            this.escapeUnit?.escapeReady,
           ]);
-          await this.prepareGroupTree(this.burialUnit?.group);
-          await this.prepareGroupTree(this.escapeUnit?.group);
+          void this.prepareGroupTree(this.burialUnit?.group);
+          if (!this.disposed) {
+            this.buildEscapeArea();
+            void this.escapeUnit?.escapeReady?.then(() => {
+              if (!this.disposed) void this.prepareGroupTree(this.escapeUnit?.group);
+            });
+          }
         });
       default:
         return Promise.resolve();
     }
   }
 
-  /** Starts the sequential walk-order prefetch chain at spawn (idempotent). */
+  /**
+   * Starts a strict walk-order concurrency-2 prefetch queue immediately after first frame
+   * (idempotent). Keeping 2 groups in flight saturates bandwidth and decode throughput
+   * without letting far-off rooms starve the next door ahead of the walker.
+   */
   startPrefetchChain(): void {
     if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
     if (typeof window === 'undefined') return;
     this.prefetchChainStarted = true;
-    const walkOrder = [
+    const queue = [
       'ramp_corridors',
       'pillars_treasury',
-      'bridge_keyroom',
       'gallery_hall',
-      'gallery_kings_near',
+      'bridge_keyroom',
       'gallery_kings_far',
+      'gallery_kings_near',
       'gallery_scorpion',
       'burial_escape',
     ] as const;
     void (async () => {
-      for (const id of walkOrder) {
-        if (this.disposed) return;
-        await yieldAnimationFrame();
-        if (this.disposed) return;
-        await this.triggerGroupById(id, null);
-      }
+      if (this.disposed) return;
+      let cursor = 0;
+      const runWorker = async (): Promise<void> => {
+        while (!this.disposed && cursor < queue.length) {
+          const id = queue[cursor++];
+          await this.triggerGroupById(id, null);
+        }
+      };
+      await Promise.all([runWorker(), runWorker()]);
     })();
   }
 
@@ -895,18 +905,18 @@ export class BlockoutScene {
     this.startPrefetchChain();
   }
 
-  /** Live-mode area-gated preloader: guarantees each interior room is triggered ahead of the walker. */
+  /** Live-mode area-gated preloader: safety fallback if the walker nears an untriggered room. */
   ensureUnitsForZ(z: number): void {
     if (!this.deferInterior || !Number.isFinite(z)) return;
     if (z <= 54.0) this.startPostFirstFrameAssets(z);
     if (z <= 45.0) void this.triggerGroupById('ramp_corridors', z);
     if (z <= 12.0) void this.triggerGroupById('pillars_treasury', z);
     if (z <= -16.0) void this.triggerGroupById('bridge_keyroom', z);
-    if (z <= -20.0) void this.triggerGroupById('gallery_hall', z);
-    if (z <= -28.0) void this.triggerGroupById('gallery_kings_near', z);
-    if (z <= -36.0) void this.triggerGroupById('gallery_kings_far', z);
-    if (z <= -42.0) void this.triggerGroupById('gallery_scorpion', z);
-    if (z <= -62.0) void this.triggerGroupById('burial_escape', z);
+    if (z <= -36.0) void this.triggerGroupById('gallery_hall', z);
+    if (z <= -42.0) void this.triggerGroupById('gallery_kings_near', z);
+    if (z <= -62.0) void this.triggerGroupById('gallery_kings_far', z);
+    if (z <= -68.0) void this.triggerGroupById('gallery_scorpion', z);
+    if (z <= -76.0) void this.triggerGroupById('burial_escape', z);
   }
 
   /** Read-only status of live-mode deferred asset groups (empty array in eager/capture mode). */
