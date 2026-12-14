@@ -697,9 +697,16 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     haze.sunbeams,
   ];
 
-  const assetsReady: Promise<LoadedCampHeroUnit | null> = Promise.resolve(null);
+  let disposed = false;
+  const assetsReady: Promise<LoadedCampHeroUnit | null> = Promise.resolve().then(() => {
+    if (!disposed) {
+      hideDuplicateMapLantern();
+    }
+    return null;
+  });
 
   const dispose = (): void => {
+    disposed = true;
     if (hookedScene && prevSceneBeforeRender) {
       hookedScene.onBeforeRender = prevSceneBeforeRender;
       hookedScene = null;
