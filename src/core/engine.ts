@@ -29,6 +29,7 @@ import {
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
+import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
 import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
 import { scorpionFitCamera } from '../capture/filmShots';
@@ -461,6 +462,7 @@ export class Engine {
     const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');
     if (dustSheets) dustSheets.visible = true;
     this.blockout?.escapeUnit?.setActive(false);
+    setKingEscapeMode(false);
     this.blockout?.escapeUnit?.setEscapeProgress(0);
     this.blockout?.burialUnit?.setLidSlide(0);
     this.blockout?.scorpionRig.resetToRest();
@@ -2398,6 +2400,7 @@ export class Engine {
       if (view === 'escape.s12') {
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.blockout?.escapeUnit?.setActive(true);
+        setKingEscapeMode(true);
         this.blockout?.escapeUnit?.setEscapeProgress(0.55);
         this.blockout?.escapeUnit?.update(2.4);
         this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);

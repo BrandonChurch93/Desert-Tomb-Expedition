@@ -46,10 +46,10 @@ export const KING3_RUBBLE = {
   floorSize: [0.094, 0.283] as readonly [number, number],
   /** Large chunks broken from the plinth's inner corner (plinth x -4.25..-2.65, z -83.0..-81.8): [x, z, half-size]. */
   chunks: [
-    [-2.42, -81.62, 0.4],
-    [-2.3, -82.4, 0.355],
-    [-2.8, -81.3, 0.32],
-    [-1.95, -81.95, 0.26],
+    [-2.42, -81.62, 0.35],
+    [-2.3, -82.4, 0.31],
+    [-2.8, -81.3, 0.28],
+    [-1.95, -81.95, 0.23],
   ] as readonly (readonly [number, number, number])[],
   plinthTopY: -2.8,
   /** Wedges on the plinth top beside the base: [x, z, half-size]. */
@@ -58,6 +58,9 @@ export const KING3_RUBBLE = {
     [-2.82, -82.25, 0.085],
     [-3.5, -81.85, 0.075],
     [-2.9, -82.62, 0.07],
+    // q3 Defect A: broken sandstone plinth wedges tucked directly under King 3's raised back heels & south arch
+    [-3.40, -82.32, 0.195],
+    [-3.14, -82.42, 0.135],
   ] as readonly (readonly [number, number, number])[],
   /** Share of a floor block's half-height that sits below the floor line (settled into the sand): least, most. */
   settle: [0.3, 0.85] as readonly [number, number],
@@ -79,18 +82,18 @@ export const KING3_RUBBLE = {
     dust: [0.4, 0.85] as readonly [number, number],
   },
   /** Stone that faces the fire squarely, stone turned away from it, the dusty contact at the bottom, and sand dust (sRGB 0..1). */
-  // round 7: cool-neutral weathered grey-tan limestone, to match the plinths as they now are
-  litSrgb: [0.76, 0.6, 0.42] as readonly [number, number, number],
-  shadeSrgb: [0.19, 0.125, 0.085] as readonly [number, number, number],
-  contactSrgb: [0.045, 0.032, 0.024] as readonly [number, number, number],
-  // round 8: warm tomb sand on what looks up
-  dustSrgb: [0.8, 0.6, 0.38] as readonly [number, number, number],
+  // q3 Trial 139: match warm rose-cream sandstone of Bay 3 broken plinth & soften harsh black sand-contact edge
+  litSrgb: [0.95, 0.68, 0.50] as readonly [number, number, number],
+  shadeSrgb: [0.36, 0.21, 0.14] as readonly [number, number, number],
+  contactSrgb: [0.14, 0.085, 0.055] as readonly [number, number, number],
+  // round 8 + q3 Trial 139: warm sandy-cream limestone dust matching Bay 3 plinth top & floor sand
+  dustSrgb: [0.96, 0.72, 0.53] as readonly [number, number, number],
   /** Height above its base line over which a block's dark contact fades out, metres. */
-  contactFadeM: 0.26,
+  contactFadeM: 0.3,
   /** Pillar-3 torch fire point the faces are shaded toward, metres (x -3.4, y -1.0, z -80.85). */
   fireM: [-3.4, -1.0, -80.85] as readonly [number, number, number],
   /** Most sand dust a block's upward faces carry (the chips carry their own share). */
-  blockDust: 0.5,
+  blockDust: 0.62,
 } as const;
 
 export interface King3RubbleBlock {
