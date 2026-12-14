@@ -116,8 +116,8 @@
   },
   "totals": {
     "triangles": 5660,
-    "bytes": 8870446,
-    "megabytes": 8.68
+    "bytes": 6131571,
+    "megabytes": 5.848
   },
   "files": [
     {
@@ -155,22 +155,22 @@
     {
       "path": "public/assets/burial/chamber/burial_gold_albedo.png",
       "kind": "albedo",
-      "bytes": 112067,
-      "sha256": "b3df0099fe61f1ccc852467f3cc293f372a84c429eb56c30c8cd9af163d0f184",
+      "bytes": 152233,
+      "sha256": "e20a4a00655ff3ec316f8654be5e699c68179a7d2b64d5629af260ffdb79ff5e",
       "material": "burial_gold"
     },
     {
       "path": "public/assets/burial/chamber/burial_gold_normal.png",
       "kind": "normal",
-      "bytes": 2354318,
-      "sha256": "1317dcd44fb89b2e8a6e1539cfadc1a3533dd496a693090b4aafdd8c21164876",
+      "bytes": 712293,
+      "sha256": "8637bb205c22d13651db463f8f5984c619dc304825e7edcc4ffca09911484cc9",
       "material": "burial_gold"
     },
     {
       "path": "public/assets/burial/chamber/burial_gold_orm.png",
       "kind": "orm",
-      "bytes": 869732,
-      "sha256": "77f92b51fbaa23118d4d7ed35ab4869e579f4f42f20af44ec368af8cb6577648",
+      "bytes": 169219,
+      "sha256": "b7b18bc2ff188329e5ddb156708bbd3ac94652065eea6a8fb31297b819fe4890",
       "material": "burial_gold"
     },
     {
@@ -218,43 +218,43 @@
     {
       "path": "public/assets/burial/chamber/burial_star_albedo.png",
       "kind": "albedo",
-      "bytes": 107063,
-      "sha256": "51313533d74ab1a6fe44f0bb16d12f603f017753fe7b61f4c3224e8a38f25426",
+      "bytes": 105322,
+      "sha256": "0aace857c365bb1c2aff4b357b1cf9c28e658abbc9609dc3216c36fce737b810",
       "material": "burial_star"
     },
     {
       "path": "public/assets/burial/chamber/burial_star_normal.png",
       "kind": "normal",
-      "bytes": 334783,
-      "sha256": "1356c41a50cfe68571f5a8e50f8caeaee560bc44f38f13eb9f19c39dce51c60a",
+      "bytes": 52332,
+      "sha256": "898412f30d24027aeebbbff4d4bd501c69da87b25948df2634d66e0add957b14",
       "material": "burial_star"
     },
     {
       "path": "public/assets/burial/chamber/burial_star_orm.png",
       "kind": "orm",
-      "bytes": 23389,
-      "sha256": "55b25f0c7ea60d4880a6b6859d4b2bce4b82f3b977315312e5289ba9327f70be",
+      "bytes": 17980,
+      "sha256": "6496cbafe10c2749784b0825ec6733ce866449b59476b1662303a848c3ae30d3",
       "material": "burial_star"
     },
     {
       "path": "public/assets/burial/chamber/burial_trim_albedo.png",
       "kind": "albedo",
-      "bytes": 41991,
-      "sha256": "d6e933f68799114bb5d6ba87997ef4a7e835e6b48f2878c84a5396df4e3aaea1",
+      "bytes": 33133,
+      "sha256": "2a4bf8a34ff52023968face6af52fe23c4060a603dd5468f7f91bbbb3b662d73",
       "material": "burial_trim"
     },
     {
       "path": "public/assets/burial/chamber/burial_trim_normal.png",
       "kind": "normal",
-      "bytes": 170158,
-      "sha256": "e83ab8b8b82e5b363dfd49519fc4f694c49a0bf30435dc71617f1b67fd8ab3c8",
+      "bytes": 32845,
+      "sha256": "8fc409d92803d69077ca1570a4b1dec5f97170c9d5895d07faa87e1dd0d1c635",
       "material": "burial_trim"
     },
     {
       "path": "public/assets/burial/chamber/burial_trim_orm.png",
       "kind": "orm",
-      "bytes": 3635,
-      "sha256": "edbe0617cd34bed70959c23856e5f6b0cde7da42f9be56c45df4cf982a218b9f",
+      "bytes": 2904,
+      "sha256": "71b338d6358dac69d9d263e4efc12d27afcc199b6e3eb19a9719ac592ba2b333",
       "material": "burial_trim"
     },
     {
