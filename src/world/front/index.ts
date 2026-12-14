@@ -13,6 +13,7 @@ import {
   mergeIndexedGeometryParts,
 } from './geometry';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
+import { loadTombFacadeAsset, type LoadedTombFacadeAsset } from './tombFacadeLoader';
 import {
   FRONT_AREA_ID,
   FRONT_BOUNDS,
@@ -124,6 +125,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   });
   const clonedHeroMaterials: THREE.Material[] = [];
   const clonedHeroGeometries: THREE.BufferGeometry[] = [];
+  let loadedTombFacade: LoadedTombFacadeAsset | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
     'front_entry_steps',
@@ -137,13 +139,21 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   ]);
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
-      ? loadCampAreaHero('front')
-          .then((hero) => {
+      ? Promise.all([
+          loadCampAreaHero('front'),
+          loadTombFacadeAsset().catch((err) => {
+            console.warn('[front.assets] tomb facade load failed, keeping fallback:', err);
+            return null;
+          }),
+        ])
+          .then(([hero, tombFacadeAsset]) => {
             if (disposed) {
               hero.dispose();
+              tombFacadeAsset?.dispose();
               return null;
             }
             loadedHero = hero;
+            loadedTombFacade = tombFacadeAsset;
             heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
             if (heroDoorSlab) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
@@ -347,10 +357,12 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 }
                 facadeGeo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
               }
-              const partsToMerge: Array<{ geo: THREE.BufferGeometry; isSand: number }> = [
-                { geo: facadeGeo, isSand: 0 },
-                { geo: buildFacadeCrownMoulding(), isSand: 0 },
-              ];
+              const partsToMerge: Array<{ geo: THREE.BufferGeometry; isSand: number }> = tombFacadeAsset
+                ? []
+                : [
+                    { geo: facadeGeo, isSand: 0 },
+                    { geo: buildFacadeCrownMoulding(), isSand: 0 },
+                  ];
               if (heroColossi) {
                 const colGeo = heroColossi.geometry.clone();
                 const posAttr = colGeo.getAttribute('position');
@@ -933,14 +945,49 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 heroSandDrifts.visible = false;
               }
 
-              const mergedCourtGeo = mergeIndexedGeometryParts(
-                partsToMerge.map(({ geo, isSand }) => ({ geometry: geo, sandFlag: isSand })),
-                true,
-              );
-              clonedHeroGeometries.push(mergedCourtGeo);
-              heroFacade.geometry = mergedCourtGeo;
-              heroFacade.material = unifiedCourtMat;
-              heroFacade.renderOrder = -1;
+              if (tombFacadeAsset && heroColossi) {
+                const sculptedFacadeGeo = mergeIndexedGeometryParts(
+                  [{ geometry: tombFacadeAsset.geometry.clone(), sandFlag: 0 }],
+                  true,
+                );
+                const tombFacadeMat = new THREE.MeshLambertMaterial({
+                  name: 'front_tomb_facade_lambert',
+                  color: srcFacade.color.clone(),
+                  map: tombFacadeAsset.albedoMap,
+                  normalMap: tombFacadeAsset.normalMap,
+                  normalScale: new THREE.Vector2(0.85, 0.85),
+                  aoMap: tombFacadeAsset.ormMap,
+                  aoMapIntensity: 0.45,
+                  vertexColors: true,
+                });
+                applyFrontCanyonShadow(tombFacadeMat, 'unified');
+                clonedHeroMaterials.push(tombFacadeMat);
+                clonedHeroGeometries.push(sculptedFacadeGeo);
+                heroFacade.geometry = sculptedFacadeGeo;
+                heroFacade.material = tombFacadeMat;
+                heroFacade.renderOrder = -1;
+
+                const mergedCourtGeo = mergeIndexedGeometryParts(
+                  partsToMerge.map(({ geo, isSand }) => ({ geometry: geo, sandFlag: isSand })),
+                  true,
+                );
+                clonedHeroGeometries.push(mergedCourtGeo);
+                heroColossi.geometry = mergedCourtGeo;
+                heroColossi.material = unifiedCourtMat;
+                heroColossi.castShadow = false;
+                heroColossi.receiveShadow = false;
+                heroColossi.renderOrder = -1;
+                heroColossi.visible = true;
+              } else {
+                const mergedCourtGeo = mergeIndexedGeometryParts(
+                  partsToMerge.map(({ geo, isSand }) => ({ geometry: geo, sandFlag: isSand })),
+                  true,
+                );
+                clonedHeroGeometries.push(mergedCourtGeo);
+                heroFacade.geometry = mergedCourtGeo;
+                heroFacade.material = unifiedCourtMat;
+                heroFacade.renderOrder = -1;
+              }
             }
             const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
             const slotCanyonWalls = built.meshes.find((m) => m.name === 'front_slot_canyon_walls') ?? null;
@@ -1003,6 +1050,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       for (const g of clonedHeroGeometries) g.dispose();
       clonedHeroGeometries.length = 0;
       loadedHero?.dispose();
+      loadedTombFacade?.dispose();
       for (const d of built.disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
