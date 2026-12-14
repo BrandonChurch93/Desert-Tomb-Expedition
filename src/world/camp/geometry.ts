@@ -163,7 +163,9 @@ function distToSegment2D(
 export function buildDesertSandGeometry(
   tier: CampTier,
   rng: SeededRandom,
+  options?: { nightLowDetail?: boolean },
 ): { sand: THREE.BufferGeometry; groundShadow: THREE.BufferGeometry; pebbles: THREE.BufferGeometry } {
+  const nightLowDetail = options?.nightLowDetail === true;
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-sand');
   const phaseA = stream.range(0, Math.PI * 2);
@@ -200,7 +202,7 @@ export function buildDesertSandGeometry(
   };
 
   // Top surface plane with dune sculpting outside the flat camp & path corridor
-  const plane = new THREE.PlaneGeometry(sx, sz, cfg.sandSegmentsX, cfg.sandSegmentsZ);
+  const plane = new THREE.PlaneGeometry(sx, sz, nightLowDetail ? 16 : cfg.sandSegmentsX, nightLowDetail ? 14 : cfg.sandSegmentsZ);
   plane.rotateX(-Math.PI / 2);
 
   const mouthCliffs = CAMP_CLIFFS.filter(
@@ -251,6 +253,11 @@ export function buildDesertSandGeometry(
   }
   plane.setAttribute('color', new THREE.BufferAttribute(sandCols, 3));
   plane.computeVertexNormals();
+  if (nightLowDetail) {
+    const sandOnly = mergeGeometryParts([{ geometry: plane, matrix: makeTransform(cx, CAMP_BOUNDS.floorLevel, cz, 0, rotY, 0) }]);
+    const empty = new THREE.BufferGeometry();
+    return { sand: sandOnly, groundShadow: empty, pebbles: empty.clone() };
+  }
 
   // Subtle expedition wheel-rut & boot-scuff trail leading from the camp basin through the mid-left sand corridor
   // toward the canyon mouth (merged into sandParts; 0 extra draw calls, seamlessly feathered at all edges)
@@ -417,9 +424,11 @@ export function buildDesertSandGeometry(
     const guyZ = [-td * 0.5 + 0.12, 0, td * 0.5 - 0.12];
     for (const xSign of [-1, 1]) {
       for (const gz of guyZ) {
-        const lx = xSign * (tw * 0.5 + 0.88);
-        const px = tx + lx * cosY + gz * sinY;
-        const pz = tz - lx * sinY + gz * cosY;
+        const stakeOut = xSign > 0 ? (gz < -0.5 ? 0.56 : gz < 0.5 ? 0.68 : 0.88) : 0.88;
+        const stakeZ = xSign > 0 ? (gz < -0.5 ? gz - 0.24 : gz < 0.5 ? gz + 0.52 : gz) : gz;
+        const lx = xSign * (tw * 0.5 + stakeOut);
+        const px = tx + lx * cosY + stakeZ * sinY;
+        const pz = tz - lx * sinY + stakeZ * cosY;
         const py = CAMP_BOUNDS.floorLevel + evalSandHeightOffset(px, pz) - 0.005;
         // Wind-scoured sand dimple cradling each peg base, rimmed by a low leeward drift lip
         // (feathers seamlessly to -0.006 m below the ground plane at the outer edge; 0 extra draw calls)
@@ -956,6 +965,10 @@ export function buildDesertSandGeometry(
   return { sand, groundShadow, pebbles };
 }
 
+export interface CanyonCliffsOptions {
+  readonly nightLowDetail?: boolean;
+}
+
 /**
  * Builds the 6 red layered sandstone cliff masses framing the canyon mouth and tomb approach.
  * Displaces faces with horizontal sedimentary strata while keeping the canyon gap at [4.589, 6.3, 28.553] clear.
@@ -963,8 +976,10 @@ export function buildDesertSandGeometry(
 export function buildCanyonCliffsGeometry(
   tier: CampTier,
   rng: SeededRandom,
+  options?: CanyonCliffsOptions,
 ): THREE.BufferGeometry {
   const cfg = CAMP_TIER_CONFIG[tier];
+  const nightLowDetail = options?.nightLowDetail === true;
   const stream = rng.stream('camp-cliffs');
   const parts: GeometryPart[] = [];
 
@@ -996,29 +1011,48 @@ export function buildCanyonCliffsGeometry(
               : sy;
     const effCy = CAMP_BOUNDS.floorLevel + effSy * 0.5;
 
-    const segX = isVisibleMouthCliff
-      ? tier === 'film'
-        ? 40
-        : 32
-      : isBendFillCliff
+    // Keep cliff_bent_left at full detail in nightLowDetail because its upper face is directly
+    // visible through the canyon slit when nightBlend crosses 0.99 (prevents any cliff-swap pop).
+    const useLowDetail = nightLowDetail && spec.id !== 'cliff_bent_left';
+    const segX = useLowDetail
+      ? isVisibleMouthCliff
+        ? 20
+        : isBendFillCliff
+          ? 12
+          : 8
+      : isVisibleMouthCliff
         ? tier === 'film'
-          ? 20
-          : 16
-        : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
-    const segY = isVisibleMouthCliff
-      ? tier === 'film'
-        ? 24
-        : 18
-      : Math.max(10, cfg.cliffSubdiv + 6);
-    const segZ = isVisibleMouthCliff
-      ? tier === 'film'
+          ? 40
+          : 32
+        : isBendFillCliff
+          ? tier === 'film'
+            ? 20
+            : 16
+          : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
+    const segY = useLowDetail
+      ? isVisibleMouthCliff
         ? 12
-        : 10
-      : isBendFillCliff
-        ? 6
-        : tier === 'film'
-          ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5))
-          : 3;
+        : isBendFillCliff
+          ? 10
+          : 8
+      : isVisibleMouthCliff
+        ? tier === 'film'
+          ? 24
+          : 18
+        : Math.max(10, cfg.cliffSubdiv + 6);
+    const segZ = useLowDetail
+      ? isVisibleMouthCliff
+        ? 8
+        : 4
+      : isVisibleMouthCliff
+        ? tier === 'film'
+          ? 12
+          : 10
+        : isBendFillCliff
+          ? 6
+          : tier === 'film'
+            ? Math.max(4, Math.round((sz / 10) * cfg.cliffSubdiv * 0.5))
+            : 3;
 
     const box = new THREE.BoxGeometry(sx, effSy, sz, segX, segY, segZ);
     const pos = box.attributes.position as THREE.BufferAttribute;
@@ -1112,6 +1146,9 @@ export function buildCanyonCliffsGeometry(
         x -= signX * cornerMask * 0.42 * rockWave;
         z -= cornerMask * 0.58 * rockWave;
       }
+      if (nightLowDetail && spec.id === 'cliff_bent_right' && cheekMask > 0) {
+        x += cheekMask * 0.45;
+      }
 
       // Sculpt S01's weathered stepped sandstone mesa skyline (broad rounded sandstone shoulders & terraced ledges,
       // without high-frequency crevice spikes that create sawtooth triangular silhouettes against the sky/haze)
@@ -1134,9 +1171,11 @@ export function buildCanyonCliffsGeometry(
       } else if (spec.id === 'cliff_bend_fill_1') {
         // Sculpt upper summit above the mouth rim into a natural stepped red-sandstone mesa ridge
         // (keeping the center peak >20m for layout bounds while dropping the blocky -X/+X corners cleanly)
+        const endTaperScale = nightLowDetail ? 0.55 : 1.0;
         const endTaper =
-          smoothstep(0.32, 0.0, uAlong) * 5.8 +
-          smoothstep(0.68, 1.0, uAlong) * 5.4;
+          (smoothstep(0.32, 0.0, uAlong) * 5.8 +
+            smoothstep(0.68, 1.0, uAlong) * 5.4) *
+          endTaperScale;
         const zEdgeNorm = Math.abs(z) / (sz * 0.5);
         const rimRound = smoothstep(0.45, 1.0, zEdgeNorm) * smoothstep(0.58, 1.0, hNorm) * 1.4;
         crestDrop += endTaper + rimRound;
@@ -1163,14 +1202,12 @@ export function buildCanyonCliffsGeometry(
 
       pos.setXYZ(i, x, y, z);
 
-      if (isVisibleMouthCliff || isBendFillCliff) {
-        if (Math.abs(onz) > 0.5) {
-          uvAttr.setXY(i, (x + sx * 0.5) / nearWallUvSpan, (y + effSy * 0.5) / nearWallUvSpan);
-        } else if (Math.abs(onx) > 0.5) {
-          uvAttr.setXY(i, (z + sz * 0.5) / nearWallUvSpan, (y + effSy * 0.5) / nearWallUvSpan);
-        } else {
-          uvAttr.setXY(i, (x + sx * 0.5) / nearWallUvSpan, (z + sz * 0.5) / nearWallUvSpan);
-        }
+      if (Math.abs(onz) > 0.5) {
+        uvAttr.setXY(i, (x + sx * 0.5) / nearWallUvSpan, (y + effSy * 0.5) / nearWallUvSpan);
+      } else if (Math.abs(onx) > 0.5) {
+        uvAttr.setXY(i, (z + sz * 0.5) / nearWallUvSpan, (y + effSy * 0.5) / nearWallUvSpan);
+      } else {
+        uvAttr.setXY(i, (x + sx * 0.5) / nearWallUvSpan, (z + sz * 0.5) / nearWallUvSpan);
       }
 
       // S01 sculptural sandstone vertex shading:
@@ -1182,31 +1219,40 @@ export function buildCanyonCliffsGeometry(
       const recessDark = Math.min(0.88, crevice * 0.58 + (1 - buttress) * 0.30 + cheekCrevice * cheekMask * 0.46);
       const strataWarm = strataLedge * (isInteriorGorgeCliff ? 0.10 : 0.22) + cheekStrataVal * cheekMask * 0.16;
       const gorgeShade = (isInteriorGorgeCliff ? 0.44 + sunlitCrest * 0.20 : 1.0) * footShadow;
-      // Blend inner canyon-mouth cheek brightness and strata scale into the adjacent outer cliff
-      // and Tomb Front's shaded slot-canyon rock so neither vertical jamb reads as a bright orange seam.
+      // Blend inner canyon-mouth cheek brightness and tone smoothly from Camp's outer cliff wall
+      // at the front corner (z = +sz/2) into Tomb Front's brighter slot-canyon wall tone right at
+      // the visible inner throat seam (z ~ +0.02*sz) so no vertical edge reads at steps 28-32 day or night.
       const isCheekFace = isVisibleMouthCliff && Math.abs(onx) > 0.5 ? 1.0 : 0.0;
-      const throatDepth = cheekMask > 0 ? smoothstep(sz * 0.48, -sz * 0.35, z) : 0;
+      const throatDepth = cheekMask > 0 ? smoothstep(sz * 0.46, sz * 0.02, z) : 0;
       const fineCheekStrata =
         cheekMask > 0
           ? (Math.sin(y * 3.1 + z * 0.65 + phase) * 0.5 + 0.5) * 0.14 * cheekMask
           : 0;
-      const cheekShade = Math.max(
-        0.24,
-        1.0 - cheekMask * (0.22 + isCheekFace * 0.34 + throatDepth * 0.20) - fineCheekStrata,
-      );
-      const cheekCoolG = 1.0 - cheekMask * (0.08 + isCheekFace * 0.08 + throatDepth * 0.06);
-      const cheekCoolB = 1.0 - cheekMask * (0.12 + isCheekFace * 0.10 + throatDepth * 0.08);
+      const isRightJamb = spec.id === 'cliff_bent_right';
+      // Outer corner matches Camp's shaded outer cliff (no bright 90-deg box corner);
+      // inner cheek ramps smoothly toward Tomb Front's brighter, warmer slot-canyon wall.
+      const outerCheekShade = isRightJamb
+        ? 1.0 - cheekMask * (0.08 + isCheekFace * 0.06)
+        : 1.0 - cheekMask * (0.20 + isCheekFace * 0.30);
+      const innerWallBoost = isCheekFace * cheekMask * Math.pow(throatDepth, 1.35);
+      const boostR = isRightJamb ? 2.45 : 1.65;
+      const boostG = isRightJamb ? 2.95 : 2.35;
+      const boostB = isRightJamb ? 2.60 : 2.50;
+      const cheekShadeR = Math.max(0.28, outerCheekShade - fineCheekStrata * (1 - innerWallBoost * 0.5)) * (1 + innerWallBoost * boostR);
+      const cheekShadeG = Math.max(0.24, outerCheekShade * (1 - cheekMask * 0.06 * (1 - throatDepth)) - fineCheekStrata * (1 - innerWallBoost * 0.5)) * (1 + innerWallBoost * boostG);
+      const cheekShadeB = Math.max(0.22, outerCheekShade * (1 - cheekMask * 0.08 * (1 - throatDepth)) - fineCheekStrata * (1 - innerWallBoost * 0.5)) * (1 + innerWallBoost * boostB);
+      const maxCol = isCheekFace > 0.5 && cheekMask > 0 ? 4.2 : 1.36;
       const vR = Math.max(
         0.14,
-        Math.min(1.36, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade * cheekShade),
+        Math.min(maxCol, (0.86 + sunlitCrest * 0.36 + buttress * 0.16 + strataWarm + footDust * 0.26) * (1 - recessDark * (1 - footDust * 0.35)) * gorgeShade * cheekShadeR),
       );
       const vG = Math.max(
         0.11,
-        Math.min(1.26, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolG),
+        Math.min(maxCol, (0.76 + sunlitCrest * 0.33 + buttress * 0.13 + strataWarm * 0.84 + footDust * 0.24) * (1 - recessDark * 1.08 * (1 - footDust * 0.35)) * gorgeShade * cheekShadeG),
       );
       const vB = Math.max(
         0.09,
-        Math.min(1.12, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade * cheekShade * cheekCoolB),
+        Math.min(maxCol, (0.68 + sunlitCrest * 0.29 + buttress * 0.10 + strataWarm * 0.65 + footDust * 0.16) * (1 - recessDark * 1.12 * (1 - footDust * 0.35)) * gorgeShade * cheekShadeB),
       );
       colArr[i * 3] = vR;
       colArr[i * 3 + 1] = vG;
@@ -1284,10 +1330,14 @@ export function buildCanyonCliffsGeometry(
     { x: 22.35, y: -1.14, z: 26.15, rx: 2.40, ry: 1.62, rzScale: 0.90, pitch: -0.12, roll: 0.14, bury: 0.24 },
     { x: 25.05, y: -1.28, z: 27.85, rx: 1.62, ry: 0.96, rzScale: 0.84, pitch: 0.12, roll: -0.15, bury: 0.14 },
   ];
-  for (const t of talusSpecs) {
+  if (!nightLowDetail) for (const t of talusSpecs) {
     const yaw = stream.range(0, Math.PI * 2);
     // Indexed weathered sandstone boulder (smooth normals across eroded shoulders, layered strata cleavage, zero flat origami creases)
-    const slab = new THREE.SphereGeometry(t.rx * 0.92, 9, 6);
+    const slab = new THREE.SphereGeometry(
+      t.rx * 0.92,
+      nightLowDetail ? 5 : 9,
+      nightLowDetail ? 4 : 6,
+    );
     const rp = slab.attributes.position as THREE.BufferAttribute;
     const tCols = new Float32Array(rp.count * 3);
     const phase = stream.range(0, Math.PI * 2);
@@ -1349,8 +1399,10 @@ export function buildCanyonCliffsGeometry(
     [20.95, -1.30, 26.35, 0.38, 0.22],
     [23.70, -1.28, 27.45, 0.48, 0.28],
   ];
-  for (const [sx, sy, sz, sr, sh] of screeSpecs) {
-    const chip = new THREE.DodecahedronGeometry(sr, 0);
+  if (!nightLowDetail) for (const [sx, sy, sz, sr, sh] of screeSpecs) {
+    const chip = nightLowDetail
+      ? new THREE.OctahedronGeometry(sr, 0)
+      : new THREE.DodecahedronGeometry(sr, 0);
     const cp = chip.attributes.position as THREE.BufferAttribute;
     const cCols = new Float32Array(cp.count * 3);
     const stretch = stream.range(0.68, 1.28);
@@ -1400,8 +1452,15 @@ export function buildCanyonCliffsGeometry(
     // Far-left low hazed mesa silhouette visible between the eastern sandstone pillars
     { x: 34.0, z: 178.0, rx: 16.5, rz: 8.0, h: 15.6, yaw: -0.16, capScale: 0.60 },
   ];
-  for (const m of distantMesaSpecs) {
-    const mesa = new THREE.CylinderGeometry(1, 1, m.h, 32, 6, false);
+  if (!nightLowDetail) for (const m of distantMesaSpecs) {
+    const mesa = new THREE.CylinderGeometry(
+      1,
+      1,
+      m.h,
+      nightLowDetail ? 12 : 32,
+      nightLowDetail ? 3 : 6,
+      false,
+    );
     const mp = mesa.attributes.position as THREE.BufferAttribute;
     const mCols = new Float32Array(mp.count * 3);
     const phase = stream.range(0, Math.PI * 2);
@@ -1520,19 +1579,21 @@ export function buildExpeditionTentGeometry(
     });
 
     // Vertical lower side canvas wall with soft vertical draped cloth folds, eave scallop & flared sand skirt
-    const sideWall = new THREE.PlaneGeometry(d, wallH, 12, 6);
+    const sideWallH = wallH + 0.05;
+    const sideWall = new THREE.PlaneGeometry(d + 0.04, sideWallH, 12, 6);
     const swp = sideWall.attributes.position as THREE.BufferAttribute;
     const swCol = new Float32Array(swp.count * 3);
     for (let i = 0; i < swp.count; i++) {
-      const u = swp.getX(i) / halfD; // -1..1 along length
-      const v = swp.getY(i) / (wallH * 0.5); // -1..1 bottom..top
+      const u = Math.max(-1, Math.min(1, swp.getX(i) / (halfD + 0.02))); // -1..1 along length
+      const v = swp.getY(i) / (sideWallH * 0.5); // -1..1 bottom..top
       const hang = 1 - Math.max(0, v) * 0.62;
+      const endPin = smoothstep(1.0, 0.84, Math.abs(u));
       const fold =
         Math.sin(u * Math.PI * 3.5 + side * 0.7) * 0.042 * hang +
         Math.cos(u * Math.PI * 6.5) * 0.016 * hang;
       const billow = -(1 - u * u) * (1 - v * v) * 0.032;
       const skirtFlare = Math.pow(Math.max(0, -v), 2.0) * 0.045;
-      swp.setZ(i, fold + billow + skirtFlare);
+      swp.setZ(i, (fold + skirtFlare) * endPin + billow);
 
       // Subtle warm desert sand-dust gradient rising from the lower canvas hem + gentle sand-seam AO
       const hFrac = (v + 1) * 0.5; // 0 = ground hem, 1 = eave
@@ -1559,7 +1620,7 @@ export function buildExpeditionTentGeometry(
     sideWall.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);
     canvasParts.push({
       geometry: sideWall,
-      matrix: toWorld(makeTransform(side * halfW, -halfH + wallH * 0.5, 0)),
+      matrix: toWorld(makeTransform(side * halfW, -halfH + sideWallH * 0.5, 0)),
     });
   }
 
@@ -1572,11 +1633,11 @@ export function buildExpeditionTentGeometry(
   for (let i = 0; i < rgPos.count; i++) {
     const uH = rgPos.getX(i) + 0.5; // 0 = left eave, 0.5 = center rear pole, 1 = right eave
     const vV = rgPos.getY(i) + 0.5; // 0 = ground hem (-halfH), 1 = catenary-sagged roof gable seam
-    const x = (uH - 0.5) * w;
-    const tSlope = 1 - Math.abs(x) / halfW; // 0 at eaves, 1 at ridge
+    const x = (uH - 0.5) * (w + 0.04);
+    const tSlope = 1 - Math.min(1, Math.abs(x) / halfW); // 0 at eaves, 1 at ridge
     const uSlope = 1 - 2 * tSlope; // +1 at eaves, -1 at ridge
-    const sagY = (1 - uSlope * uSlope) * 0.085 * invCosRoof + 0.015;
-    const topY = eaveY + tSlope * roofRise - sagY;
+    const sagY = (1 - uSlope * uSlope) * 0.085 * invCosRoof;
+    const topY = eaveY + tSlope * roofRise - sagY + 0.025;
     const y = -halfH + vV * (topY + halfH);
     // Pin taut at left/right corner poles, center rear pole, staked hem, and roof seam; soft wind-creased inward billow between
     const halfSpan = Math.sin(Math.min(1, Math.abs(x) / halfW) * Math.PI);
@@ -1674,13 +1735,13 @@ export function buildExpeditionTentGeometry(
     });
   }
 
-  // Shadowed tent interior woven expedition floor mat & deep recessed shadow pocket (01 / 04)
-  // Vertex-colored so the sunlit doorway threshold reveals a faint dusty woven mat that recedes smoothly into velvety cavern shadow.
-  // All interior liners stay strictly below the eave height (wallH) so they never poke through the sloping A-frame roof.
+  // Shadowed tent interior woven expedition floor mat (01 / 04)
+  // Outer tent canvas is DoubleSide and renders the natural woven interior walls directly without
+  // extra flat baffle planes that can poke through folds or create pure-black interior bands.
   {
-    const matW = w * 0.82;
-    const matD = d * 0.94;
-    const innerFloor = new THREE.PlaneGeometry(matW, matD, 8, 10);
+    const matW = w * 0.99;
+    const matD = d * 0.99;
+    const innerFloor = new THREE.PlaneGeometry(matW, matD, 10, 12);
     innerFloor.rotateX(-Math.PI / 2);
     const fp = innerFloor.attributes.position as THREE.BufferAttribute;
     const fCols = new Float32Array(fp.count * 3);
@@ -1689,64 +1750,23 @@ export function buildExpeditionTentGeometry(
       const lz = fp.getZ(i);
       const u = lx / (matW * 0.5); // -1..1 left..right
       const v = lz / (matD * 0.5); // -1 (rear) .. +1 (front doorway)
-      // Gentle sand-contour ripple so the woven mat sits naturally on the desert floor
-      fp.setY(i, Math.sin(lx * 3.1 + lz * 2.4) * 0.005);
-      // Depth shadow gradient: warm bounced threshold light near front doorway (+1) -> deep velvety cavern shadow toward rear (-1)
-      const depthLift = smoothstep(-0.45, 0.98, v);
-      const edgeAO = 1 - Math.pow(Math.abs(u), 2.2) * 0.55;
-      // Faint woven desert-rug border & cross-stripe motif on the expedition mat
-      const borderStripe = Math.abs(u) > 0.68 && Math.abs(u) < 0.84 ? 0.72 : 1.0;
-      const weaveStripe = 0.88 + 0.12 * Math.sin(v * Math.PI * 7.0);
-      const shade = (0.032 + 0.34 * depthLift * edgeAO) * borderStripe * weaveStripe;
-      fCols[i * 3] = shade * 1.24;
-      fCols[i * 3 + 1] = shade * 0.86;
-      fCols[i * 3 + 2] = shade * 0.58;
+      // Sit cleanly above both day and nightLowDetail sand-ripple peaks so sand never bleeds through
+      fp.setY(i, 0.068 + Math.sin(lx * 3.1 + lz * 2.4) * 0.004);
+      // Warm dusty woven canvas groundsheet with subtle border & depth shadow gradient
+      const depthLift = smoothstep(-0.55, 0.98, v);
+      const edgeAO = 1 - Math.pow(Math.abs(u), 2.4) * 0.32;
+      const borderStripe = Math.abs(u) > 0.72 && Math.abs(u) < 0.86 ? 0.78 : 1.0;
+      const weaveStripe = 0.90 + 0.10 * Math.sin(v * Math.PI * 7.0);
+      const shade = (0.18 + 0.28 * depthLift * edgeAO) * borderStripe * weaveStripe;
+      fCols[i * 3] = shade * 1.18;
+      fCols[i * 3 + 1] = shade * 0.96;
+      fCols[i * 3 + 2] = shade * 0.74;
     }
     innerFloor.setAttribute('color', new THREE.BufferAttribute(fCols, 3));
     innerFloor.computeVertexNormals();
     interiorParts.push({
       geometry: innerFloor,
-      matrix: toWorld(makeTransform(0, -halfH + 0.026, 0.12)),
-    });
-
-    // Recessed back shadow curtain strictly below eave height (wallH * 0.94) with warm bounced sand light near the floor
-    const innerBackWall = new THREE.PlaneGeometry(w * 0.82, wallH * 0.94, 4, 3);
-    const bp = innerBackWall.attributes.position as THREE.BufferAttribute;
-    const bCols = new Float32Array(bp.count * 3);
-    for (let i = 0; i < bp.count; i++) {
-      const yNorm = bp.getY(i) / (wallH * 0.94) + 0.5; // 0 bottom .. 1 top
-      const xAbs = Math.abs(bp.getX(i)) / (w * 0.41);
-      const sandBounce = Math.pow(1 - yNorm, 2.4) * 0.048;
-      const cavern = (0.009 + 0.015 * (1 - yNorm) + sandBounce) * (1 - xAbs * 0.28);
-      bCols[i * 3] = cavern * 1.24;
-      bCols[i * 3 + 1] = cavern * 0.88;
-      bCols[i * 3 + 2] = cavern * 0.58;
-    }
-    innerBackWall.setAttribute('color', new THREE.BufferAttribute(bCols, 3));
-    interiorParts.push({
-      geometry: innerBackWall,
-      matrix: toWorld(makeTransform(0, -halfH + wallH * 0.47, -halfD + 0.14)),
-    });
-
-    // Soft recessed interior side-shadow baffle tucked strictly below the left eave with warm bounced sand light on the lower inside wall
-    const innerLeftBaffle = new THREE.PlaneGeometry(d * 0.84, wallH * 0.92, 6, 3);
-    innerLeftBaffle.rotateY(Math.PI / 2);
-    const lp = innerLeftBaffle.attributes.position as THREE.BufferAttribute;
-    const lCols = new Float32Array(lp.count * 3);
-    for (let i = 0; i < lp.count; i++) {
-      const zNorm = (lp.getZ(i) / (d * 0.42)) * 0.5 + 0.5; // 0 rear .. 1 front
-      const yNorm = lp.getY(i) / (wallH * 0.92) + 0.5; // 0 bottom .. 1 top
-      const sandBounce = Math.pow(1 - yNorm, 2.2) * (0.022 + 0.056 * smoothstep(0.25, 1.0, zNorm));
-      const pocket =
-        (0.008 + 0.020 * smoothstep(0.30, 1.0, zNorm)) * (0.65 + 0.35 * (1 - yNorm)) + sandBounce;
-      lCols[i * 3] = pocket * 1.24;
-      lCols[i * 3 + 1] = pocket * 0.88;
-      lCols[i * 3 + 2] = pocket * 0.58;
-    }
-    innerLeftBaffle.setAttribute('color', new THREE.BufferAttribute(lCols, 3));
-    interiorParts.push({
-      geometry: innerLeftBaffle,
-      matrix: toWorld(makeTransform(-halfW + 0.14, -halfH + wallH * 0.46, -0.06)),
+      matrix: toWorld(makeTransform(0, -halfH, 0.0)),
     });
   }
 
@@ -1831,8 +1851,10 @@ export function buildExpeditionTentGeometry(
   const guyZ = [-halfD + 0.12, 0, halfD - 0.12];
   for (const xSign of [-1, 1]) {
     for (const gz of guyZ) {
+      const stakeOut = xSign > 0 ? (gz < -0.5 ? 0.56 : gz < 0.5 ? 0.68 : 0.88) : 0.88;
+      const stakeZ = xSign > 0 ? (gz < -0.5 ? gz - 0.24 : gz < 0.5 ? gz + 0.52 : gz) : gz;
       const p0 = new THREE.Vector3(xSign * halfW, eaveY, gz);
-      const p3 = new THREE.Vector3(xSign * (halfW + 0.88), -halfH + 0.03, gz);
+      const p3 = new THREE.Vector3(xSign * (halfW + stakeOut), -halfH + 0.03, stakeZ);
       const segCount = 3;
       for (let s = 0; s < segCount; s++) {
         const t0 = s / segCount;

@@ -88,6 +88,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   // Build all procedural geometry groups
   const terrain = buildDesertSandGeometry(tier, rng);
+  const sandNightBundle = buildDesertSandGeometry(tier, new SeededRandom(seed), { nightLowDetail: true });
+  const sandNightGeom = sandNightBundle.sand;
+  sandNightBundle.groundShadow.dispose();
+  sandNightBundle.pebbles.dispose();
   const cliffsGeom = buildCanyonCliffsGeometry(tier, rng);
   const tent = buildExpeditionTentGeometry(tier);
   const crates = buildCratesAndCansGeometry(tier, rng);
@@ -520,9 +524,27 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const syncCampDaylightScope = (root: THREE.Object3D, camera?: THREE.Camera): void => {
     const nightBlend = readEscapeNightBlend(root);
+    materials.cliffNightBlendUniform.value = nightBlend;
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
     groundShadowMesh.visible = nightBlend < 0.05;
+    const useNightCliffs = nightBlend > 0.99;
+    cliffsMesh.castShadow = !useNightCliffs;
+    materials.sunsetSky.opacity = Math.max(0, 1 - nightBlend);
+    sunsetSkyMesh.visible = !useNightCliffs;
+    cliffsMesh.visible = true;
+    cliffsMesh.renderOrder = useNightCliffs ? 5 : 0;
+    cliffsMesh.receiveShadow = !useNightCliffs;
+    const targetSandGeom = useNightCliffs ? sandNightGeom : terrain.sand;
+    if (sandMesh.geometry !== targetSandGeom) {
+      sandMesh.geometry = targetSandGeom;
+    }
+    sandMesh.receiveShadow = !useNightCliffs;
+    tentCanvasMesh.castShadow = !useNightCliffs;
+    tentWoodMesh.castShadow = !useNightCliffs;
+    cratesWoodMesh.castShadow = !useNightCliffs;
+    tableWoodMesh.castShadow = !useNightCliffs;
+    metalCansMesh.castShadow = !useNightCliffs;
     // Defer sun/sky lights completely to Escape's nightSky controller during night escape
     if (nightBlend > 0.0001 || !camera) return;
 
@@ -647,6 +669,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     terrain.groundShadow,
     terrain.pebbles,
     cliffsGeom,
+    sandNightGeom,
     tent.canvas,
     tent.interior,
     tent.wood,
