@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 
 BASE = "public/assets/gallery/architecture"
-ORIG = "out/work/hall/t36_orig"
+ORIG = "pipeline/blender/gallery_hall/inputs/t36_orig"
 
 def tile_fbm(H, W, octaves, seed):
     rng = np.random.default_rng(seed)

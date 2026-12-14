@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 
 BASE = "public/assets/gallery/architecture"
-ORIG = "out/work/hall/t37_orig"
+ORIG = "pipeline/blender/gallery_hall/inputs/t37_orig"
 
 def tile_fbm(H, W, octaves, seed):
     rng = np.random.default_rng(seed)
@@ -105,7 +105,39 @@ rough_new = np.clip(
     0.55, 0.98
 )
 metal_new = orm_orig[:, :, 2]
-orm_out = np.stack([np.clip(ao_new, 0.25, 1.0), rough_new, metal_new], axis=-1)
+
+# 4. Trial 40 pass: crisp low-angle edge catchlight on plinth chamfers, vertical corners, and sand-bank foot lip
+yy_t40, xx_t40 = np.mgrid[0:H, 0:W].astype(np.float32)
+top_chamfer = ((((yy_t40 >= 70) & (yy_t40 <= 80)) | ((yy_t40 >= 331) & (yy_t40 <= 341))) & (xx_t40 >= 10) & (xx_t40 <= 1014)).astype(np.float32)
+in_b1 = ((yy_t40 >= 70) & (yy_t40 <= 317)).astype(np.float32)
+in_b2 = ((yy_t40 >= 331) & (yy_t40 <= 578)).astype(np.float32)
+foot_lip = in_b1 * np.exp(-0.5 * ((yy_t40 - 304.5) / 6.0) ** 2) + in_b2 * np.exp(-0.5 * ((yy_t40 - 565.5) / 6.0) ** 2)
+in_vert = (((yy_t40 >= 78) & (yy_t40 <= 317)) | ((yy_t40 >= 339) & (yy_t40 <= 578))).astype(np.float32)
+vert_corners = in_vert * (
+    0.96 * np.exp(-0.5 * ((xx_t40 - 15.5) / 5.5) ** 2)
+    + 1.00 * np.exp(-0.5 * ((xx_t40 - 589.5) / 7.5) ** 2)
+    + 1.00 * np.exp(-0.5 * ((xx_t40 - 1005.5) / 7.0) ** 2)
+)
+edge_lift = np.clip(top_chamfer * 0.55 + foot_lip * 0.90 + vert_corners * 0.95, 0.0, 1.5)
+alb_t40 = np.clip(
+    alb_new + np.stack([edge_lift * 0.068, edge_lift * 0.048, edge_lift * 0.026], axis=-1),
+    0.0, 1.0,
+)
+alb_out = np.clip(alb_t40 * 255.0, 0, 255).astype(np.uint8)
+Image.fromarray(alb_out, mode="RGB").save(f"{BASE}/maps/plinth_albedo.png", optimize=True)
+
+ny_t40 = ny + foot_lip * 0.145
+inv_t40 = 1.0 / np.sqrt(nx * nx + ny_t40 * ny_t40 + nz * nz + 1e-8)
+nrm_out = np.stack([
+    np.clip((nx * inv_t40 * 0.5 + 0.5) * 255.0, 0, 255),
+    np.clip((ny_t40 * inv_t40 * 0.5 + 0.5) * 255.0, 0, 255),
+    np.clip((nz * inv_t40 * 0.5 + 0.5) * 255.0, 0, 255),
+], axis=-1).astype(np.uint8)
+Image.fromarray(nrm_out, mode="RGB").save(f"{BASE}/maps/plinth_normal.png", optimize=True)
+
+ao_t40 = np.clip(ao_new + top_chamfer * 0.055 + foot_lip * 0.084 + vert_corners * 0.118, 0.25, 1.0)
+rough_t40 = np.clip(rough_new - top_chamfer * 0.188 - foot_lip * 0.175 - vert_corners * 0.250, 0.35, 0.98)
+orm_out = np.stack([ao_t40, rough_t40, metal_new], axis=-1)
 orm_out = np.clip(orm_out * 255.0, 0, 255).astype(np.uint8)
 Image.fromarray(orm_out, mode="RGB").save(f"{BASE}/maps/plinth_orm.png", optimize=True)
 

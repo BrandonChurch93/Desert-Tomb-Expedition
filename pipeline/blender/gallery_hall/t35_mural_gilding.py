@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 
 BASE = "public/assets/gallery/architecture"
-ORIG = "out/work/hall/t35_orig"
+ORIG = "pipeline/blender/gallery_hall/inputs/t35_orig"
 
 alb_orig = np.array(Image.open(f"{ORIG}/wall_side_albedo.png"), dtype=np.float32) / 255.0
 nrm_orig = np.array(Image.open(f"{ORIG}/wall_side_normal.png"), dtype=np.float32) / 255.0
