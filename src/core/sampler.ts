@@ -95,6 +95,8 @@ export class Sampler {
   private sumA!: THREE.WebGLRenderTarget;
   private sumB!: THREE.WebGLRenderTarget;
   private out!: THREE.WebGLRenderTarget;
+  /** The linear-light HalfFloat sample target that both desktop live play and capture draw into. */
+  get sampleTarget(): THREE.WebGLRenderTarget { return this.sample; }
   private quadScene = new THREE.Scene();
   private quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quad: THREE.Mesh;

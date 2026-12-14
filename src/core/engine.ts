@@ -406,24 +406,18 @@ export class Engine {
     const initH = fillWindow && container.clientHeight >= 16 ? container.clientHeight : this.format.height;
     this.setFormat(initW, initH, this.format.fps);
     this.reset();
-    if (this.blockout && this.mode === 'live') {
-      this.placeBlockoutCamera();
-      this.camera.updateMatrixWorld(true);
-      this.cullRoomsFor(this.camera);
-      const visibleAreaIds = new Set(
-        (this.lastRoomVisibility?.visible ?? []).map((roomId) => CULL_ROOM_AREA_ID[roomId]),
-      );
-      const detached: Array<{ group: THREE.Object3D; parent: THREE.Object3D }> = [];
-      for (const [areaId, area] of this.blockout.areas.entries()) {
-        if (!visibleAreaIds.has(areaId) && area.group.parent) {
-          detached.push({ group: area.group, parent: area.group.parent });
-          area.group.parent.remove(area.group);
-        }
+    // Both desktop live play and capture draw through Sampler into sampler.sampleTarget (srgb-linear,
+    // HalfFloatType); only an active WebXR session draws to the default srgb framebuffer. For blockout,
+    // init() also runs before async area GLBs and rampUnit.bakedReady resolve (when staging meshes and
+    // ramp daylightLight still exist), so a load-time compile here produces dead srgb / mismatched-light
+    // programs; drop it for blockout and compile heavy-test into sampler.sampleTarget.
+    if (this.sceneKind === 'heavy-test') {
+      r.setRenderTarget(this.sampler.sampleTarget);
+      try {
+        r.compile(this.scene, this.camera);
+      } finally {
+        r.setRenderTarget(null);
       }
-      r.compile(this.scene, this.camera);
-      for (const { group, parent } of detached) parent.add(group);
-    } else {
-      r.compile(this.scene, this.camera);
     }
   }
 
