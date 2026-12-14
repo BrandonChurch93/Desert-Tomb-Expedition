@@ -67,9 +67,28 @@ describe('tools/gates/phase-3.mjs', () => {
     expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('Look lock'))).toBe(true);
     expect(L.lines.some((l) => (l.kind === 'PASS' || l.kind === 'LOOK') && l.text.includes('FAULTS.md'))).toBe(true);
     expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('FAULTS.md has a Phase 3 / gallery entry'))).toBe(true);
-    expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('gallery unit still has 1/7 stand-in part(s)'))).toBe(true);
+    const partsDoc = JSON.parse(readFileSync(join(ROOT, 'parts/PARTS.json'), 'utf8'));
+    const galleryParts = partsDoc.units?.gallery?.parts ?? [];
+    const galleryStandIns = galleryParts.filter((p) => p.state !== 'built').length;
+    const totalBuilt = Object.values(partsDoc.units ?? {})
+      .flatMap((u) => u.parts ?? [])
+      .filter((p) => p.state === 'built').length;
+
+    if (galleryStandIns > 0) {
+      expect(
+        L.lines.some(
+          (l) =>
+            l.kind === 'LOOK' &&
+            l.text.includes(`gallery unit still has ${galleryStandIns}/${galleryParts.length} stand-in part(s)`),
+        ),
+      ).toBe(true);
+    } else {
+      expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('gallery unit'))).toBe(true);
+    }
     expect(
-      L.lines.some((l) => l.kind === 'PASS' && l.text.includes('built parts verified across all units (6 built row(s)')),
+      L.lines.some(
+        (l) => l.kind === 'PASS' && l.text.includes(`built parts verified across all units (${totalBuilt} built row(s)`),
+      ),
     ).toBe(true);
   });
 });
