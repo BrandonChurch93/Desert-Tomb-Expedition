@@ -1009,7 +1009,10 @@ export function buildCanyonCliffsGeometry(
               : sy;
     const effCy = CAMP_BOUNDS.floorLevel + effSy * 0.5;
 
-    const segX = nightLowDetail
+    // Keep cliff_bent_left at full detail in nightLowDetail because its upper face is directly
+    // visible through the canyon slit when nightBlend crosses 0.99 (prevents any cliff-swap pop).
+    const useLowDetail = nightLowDetail && spec.id !== 'cliff_bent_left';
+    const segX = useLowDetail
       ? isVisibleMouthCliff
         ? 8
         : 2
@@ -1022,7 +1025,7 @@ export function buildCanyonCliffsGeometry(
             ? 20
             : 16
           : Math.max(6, Math.round((sx / 12) * cfg.cliffSubdiv * 0.5));
-    const segY = nightLowDetail
+    const segY = useLowDetail
       ? isVisibleMouthCliff
         ? 5
         : 2
@@ -1031,7 +1034,7 @@ export function buildCanyonCliffsGeometry(
           ? 24
           : 18
         : Math.max(10, cfg.cliffSubdiv + 6);
-    const segZ = nightLowDetail
+    const segZ = useLowDetail
       ? isVisibleMouthCliff
         ? 4
         : 2
