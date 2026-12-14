@@ -1,0 +1,36 @@
+{
+  "batch": "T168-T171",
+  "branch": "quality3/burial",
+  "baselineCommit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "view": "burial.walker",
+  "drawsPerLeg": 30,
+  "legs": {
+    "baseline_A1": {
+      "medianMs": 1123.7,
+      "meanMs": 1127.6,
+      "minMs": 1069.8,
+      "maxMs": 1233.4,
+      "drawCalls": 62,
+      "triangles": 206022
+    },
+    "current_B": {
+      "medianMs": 1107.9,
+      "meanMs": 1122.0,
+      "minMs": 1039.9,
+      "maxMs": 1262.5,
+      "drawCalls": 63,
+      "triangles": 167974
+    },
+    "baseline_A2": {
+      "medianMs": 1140.4,
+      "meanMs": 1148.2,
+      "minMs": 1081.5,
+      "maxMs": 1240.6,
+      "drawCalls": 62,
+      "triangles": 206022
+    }
+  },
+  "baseMeanMedianMs": 1132.1,
+  "baseSpreadPct": 1.48,
+  "deltaMedianPct": -2.13
+}

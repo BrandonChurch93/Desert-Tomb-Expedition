@@ -72,8 +72,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const tier: BurialTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
 
+  const vesselFireLitUniform = { value: 0 };
   const atlas = createBurialTextureAtlas(seed, tier);
-  const materials = createBurialMaterials(atlas);
+  const materials = createBurialMaterials(atlas, vesselFireLitUniform);
   const built = buildBurialGeometry(materials, rng, tier);
 
   const group = new THREE.Group();
@@ -143,6 +144,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     builtChamber?.setFiresLit(isFiresLit, meanFlicker);
     trenchFire?.setLit(isFiresLit, meanFlicker);
     trenchFire?.update(t);
+    vesselFireLitUniform.value = isFiresLit ? meanFlicker : 0;
 
     if (!isFiresLit) return;
 
@@ -190,8 +192,177 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     built.flameOuterMesh.instanceMatrix.needsUpdate = true;
   };
 
+  const refinedPropMats: THREE.Material[] = [];
+  let canopicJarsRefined = false;
+  let torchStandRefined = false;
+  const refineDaisCanopicJars = (): void => {
+    if ((canopicJarsRefined && torchStandRefined) || !group.parent) return;
+    let root: THREE.Object3D = group;
+    while (root.parent) root = root.parent;
+    if (!torchStandRefined) {
+      const holdersGroup = root.getObjectByName('iron-torch-holders');
+      const stand = holdersGroup?.getObjectByName('holder_sarcophagus');
+      if (stand) {
+        torchStandRefined = true;
+        const applyTorchStandRimShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+          const cloned = mat.clone();
+          cloned.customProgramCacheKey = () => 'burial.dais.torchStandRim.v2';
+          cloned.onBeforeCompile = (shader) => {
+            shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
+            shader.fragmentShader = shader.fragmentShader
+              .replace('#include <common>', '#include <common>\nuniform float uBurialVesselFireLit;')
+              .replace(
+                '#include <lights_fragment_end>',
+                `#include <lights_fragment_end>
+                if ( uBurialVesselFireLit > 0.001 ) {
+                  // Hairline warm rear-trough firelight cylindrical specular rim on the dais standing torch pole (Re-Judge 156 Gap #2 / T86; zero when unlit)
+                  float _tsNdv = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                  float _tsF1 = 1.0 - _tsNdv;
+                  float _tsVert = 1.0 - smoothstep( 0.42, 0.82, abs( normal.y ) );
+                  float _tsRim = _tsF1 * _tsF1 * sqrt( _tsF1 ) * ( 0.22 + 0.78 * _tsVert );
+                  float _tsHair = _tsRim * _tsF1 * _tsF1;
+                  reflectedLight.indirectSpecular += ( vec3( 0.56, 0.23, 0.042 ) * _tsHair
+                    + vec3( 0.16, 0.068, 0.015 ) * _tsRim ) * uBurialVesselFireLit;
+                  reflectedLight.indirectDiffuse += vec3( 0.048, 0.019, 0.005 ) * _tsRim * uBurialVesselFireLit;
+                }`,
+              );
+          };
+          refinedPropMats.push(cloned);
+          return cloned;
+        };
+        stand.traverse((node) => {
+          const mesh = node as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          if (Array.isArray(mesh.material)) {
+            mesh.material = mesh.material.map((m) =>
+              m instanceof THREE.MeshStandardMaterial ? applyTorchStandRimShader(m) : m,
+            );
+          } else if (mesh.material instanceof THREE.MeshStandardMaterial) {
+            mesh.material = applyTorchStandRimShader(mesh.material);
+          }
+        });
+      }
+    }
+    if (canopicJarsRefined) return;
+    const propsGroup = root.getObjectByName('world_props_dressing');
+    if (!propsGroup) return;
+    const fl = propsGroup.getObjectByName('burial_dais_fl_canopic_jar');
+    const fr = propsGroup.getObjectByName('burial_dais_fr_canopic_jar');
+    const bl = propsGroup.getObjectByName('burial_dais_bl_offering_bowl');
+    const br = propsGroup.getObjectByName('burial_dais_br_urn_terracotta');
+    if (!fl && !fr && !bl && !br) return;
+    canopicJarsRefined = true;
+    const applyAlabasterShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+      const cloned = mat.clone();
+      cloned.roughness = 0.56;
+      cloned.customProgramCacheKey = () => 'burial.canopic.alabasterVeins.v3';
+      cloned.onBeforeCompile = (shader) => {
+        shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlabPos = position;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;\nuniform float uBurialVesselFireLit;')
+          .replace(
+            '#include <map_fragment>',
+            `#include <map_fragment>
+            {
+              // Banded Egyptian calcite/alabaster horizontal strata veining + warm honey depth + dark base contact skirt
+              float _y = vAlabPos.y;
+              float _w = abs( fract( _y * 13.0 + ( vAlabPos.x - vAlabPos.z ) * 2.6 ) * 2.0 - 1.0 );
+              float _v = abs( fract( _y * 29.0 - ( vAlabPos.x + vAlabPos.z ) * 4.0 ) * 2.0 - 1.0 );
+              vec3 _vein = mix( vec3( 0.48, 0.37, 0.25 ), vec3( 0.86, 0.76, 0.58 ), _w * 0.65 + _v * 0.35 );
+              float _baseAo = mix( 0.24, 1.0, smoothstep( 0.0, 0.16, _y ) );
+              diffuseColor.rgb *= _vein * _baseAo;
+            }`,
+          )
+          .replace(
+            '#include <lights_fragment_end>',
+            `#include <lights_fragment_end>
+            if ( uBurialVesselFireLit > 0.001 ) {
+              // Warm oil-flame rim catch on the sculpted dark animal-head canopic lid (zero when fires are out)
+              float _lidMask = smoothstep( 0.265, 0.305, vAlabPos.y );
+              if ( _lidMask > 0.001 ) {
+                float _jf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+                float _jRim = _jf1 * _jf1 * _jf1;
+                reflectedLight.indirectSpecular += ( vec3( 0.16, 0.070, 0.016 ) * _jRim
+                  + vec3( 0.016, 0.007, 0.002 ) * _jf1 ) * _lidMask * uBurialVesselFireLit;
+              }
+            }`,
+          );
+      };
+      refinedPropMats.push(cloned);
+      return cloned;
+    };
+    const applyVesselFireRimShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
+      const cloned = mat.clone();
+      cloned.customProgramCacheKey = () => 'burial.dais.vesselFireRim.v2';
+      cloned.onBeforeCompile = (shader) => {
+        shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vVesselPos;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvVesselPos = position;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vVesselPos;\nuniform float uBurialVesselFireLit;')
+          .replace(
+            '#include <color_fragment>',
+            `#include <color_fragment>
+            // Wheel-thrown terracotta lathe rings, shoulder patina band, and base-to-dais contact shadow (T82)
+            float _vLathe = 0.94 + 0.06 * sin( vVesselPos.y * 92.0 );
+            float _vBaseAo = mix( 0.34, 1.0, smoothstep( 0.0, 0.085, vVesselPos.y ) );
+            float _vBand = 1.0 - 0.18 * exp( -pow( ( vVesselPos.y - 0.34 ) * 22.0, 2.0 ) );
+            diffuseColor.rgb *= _vLathe * _vBaseAo * _vBand;`,
+          )
+          .replace(
+            '#include <lights_fragment_end>',
+            `#include <lights_fragment_end>
+            if ( uBurialVesselFireLit > 0.001 ) {
+              // Crisp warm rear-trough firelight Fresnel rim wrap + glazed terracotta/bronze specular edge catch (zero when fires are out, T82)
+              float _vf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+              float _vRim = _vf1 * _vf1 * _vf1;
+              float _vShoulder = smoothstep( 0.06, 0.24, vVesselPos.y );
+              reflectedLight.indirectDiffuse += ( vec3( 0.56, 0.22, 0.040 ) * _vRim * ( 0.30 + 1.45 * diffuseColor.rgb )
+                + vec3( 0.070, 0.028, 0.007 ) * diffuseColor.rgb * _vShoulder ) * uBurialVesselFireLit;
+              reflectedLight.indirectSpecular += vec3( 0.26, 0.11, 0.024 ) * _vRim * _vShoulder * uBurialVesselFireLit;
+            }`,
+          );
+      };
+      refinedPropMats.push(cloned);
+      return cloned;
+    };
+    for (const jar of [fl, fr]) {
+      if (!jar) continue;
+      jar.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map((m) =>
+            m instanceof THREE.MeshStandardMaterial ? applyAlabasterShader(m) : m,
+          );
+        } else if (mesh.material instanceof THREE.MeshStandardMaterial) {
+          mesh.material = applyAlabasterShader(mesh.material);
+        }
+      });
+    }
+    for (const vessel of [bl, br]) {
+      if (!vessel) continue;
+      vessel.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map((m) =>
+            m instanceof THREE.MeshStandardMaterial ? applyVesselFireRimShader(m) : m,
+          );
+        } else if (mesh.material instanceof THREE.MeshStandardMaterial) {
+          mesh.material = applyVesselFireRimShader(mesh.material);
+        }
+      });
+    }
+  };
+
   const update = (t: number): void => {
     lastTime = t;
+    refineDaisCanopicJars();
     applyFireState(t);
 
     if (isFiresLit) {
@@ -219,15 +390,41 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     }
   };
 
+  // Soft neutral-cool overhead reveal key light inside the open sarcophagus (S11):
+  // zero when the lid is closed so chamber/gallery views are untouched; ramps smoothly with lid slide
+  // so the cobalt lapis headdress tiles, burnished gold face, antique collar, beige linen, and dusty granite read true.
+  const sarcophagusRevealLight = new THREE.PointLight(0xd8e2f8, 0, 2.4, 2.0);
+  sarcophagusRevealLight.name = 'burial_sarcophagus_reveal_key';
+  sarcophagusRevealLight.position.set(-0.18, -1.86, -110.90);
+  sarcophagusRevealLight.visible = false;
+  group.add(sarcophagusRevealLight);
+
+  let lidSlideFrac = 0;
+  let loadedMask: LoadedBurialMask | null = null;
+  let loadedMummy: LoadedBurialMummyProps | null = null;
+  const syncSarcophagusInteriorVisibility = (): void => {
+    const open = lidSlideFrac > 0.001;
+    sarcophagusRevealLight.visible = open;
+    sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
+    if (loadedMummy) loadedMummy.mummy.root.visible = open;
+    if (loadedMask) loadedMask.root.visible = open;
+    const adornments = group.getObjectByName('burial_mummy_garlands_and_beads');
+    if (adornments) adornments.visible = open;
+    const neck = group.getObjectByName('burial_mask_gold_neck');
+    if (neck) neck.visible = open;
+  };
+
   /** Slides the heavy granite sarcophagus lid horizontally along +x (never falls). */
   const setLidSlide = (frac: number): void => {
     const clamped = Math.max(0, Math.min(1, frac));
+    lidSlideFrac = clamped;
     built.sarcophagusLid.position.set(
       BURIAL_SARCOPHAGUS.lidRestCentre[0] + clamped * BURIAL_SARCOPHAGUS.lidMaxSlideX,
       BURIAL_SARCOPHAGUS.lidRestCentre[1],
       BURIAL_SARCOPHAGUS.lidRestCentre[2],
     );
     built.sarcophagusLid.rotation.set(0, 0, 0);
+    syncSarcophagusInteriorVisibility();
   };
 
   /** Detaches/hides the resting hero gold burial mask when picked up by the walker. */
@@ -237,6 +434,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const setFiresLit = (lit: boolean): void => {
     isFiresLit = lit;
+    refineDaisCanopicJars();
     applyFireState(lastTime);
   };
 
@@ -253,6 +451,15 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             builtChamber = loaded;
             hideBurialChamberStaging(built.meshes);
             group.add(loaded.group);
+            loaded.group.traverse((o) => {
+              if ((o as THREE.Mesh).isMesh) {
+                const prev = o.onBeforeRender;
+                o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
+                  if (!canopicJarsRefined || !torchStandRefined) refineDaisCanopicJars();
+                  prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
+                };
+              }
+            });
             built.sarcophagusLid.add(loaded.lid);
             trenchFire = createBurialTrenchFire(seed);
             group.add(trenchFire.group);
@@ -288,7 +495,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   // The in-work mask model (public/assets/burial/mask/) replaces the stand-in's meshes in the browser only;
   // tests and other non-browser runs keep the stand-in built in code.
-  let loadedMask: LoadedBurialMask | null = null;
   const maskReady: Promise<LoadedBurialMask | null> =
     typeof window !== 'undefined'
       ? loadBurialMask(built.maskGroup)
@@ -298,6 +504,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               return null;
             }
             loadedMask = loaded;
+            syncSarcophagusInteriorVisibility();
             return loaded;
           })
           .catch((err) => {
@@ -308,16 +515,16 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   // The in-work wrapped body and offering mounds (public/assets/burial/mummy/) take the place of their stand-ins in the
   // browser only; tests and other non-browser runs keep the stand-ins built in code.
-  let loadedMummy: LoadedBurialMummyProps | null = null;
   const mummyReady: Promise<LoadedBurialMummyProps | null> =
     typeof window !== 'undefined'
-      ? loadBurialMummyProps(group)
+      ? loadBurialMummyProps(group, { fireLitUniform: vesselFireLitUniform })
           .then((loaded) => {
             if (disposed) {
               loaded.dispose();
               return null;
             }
             loadedMummy = loaded;
+            syncSarcophagusInteriorVisibility();
             return loaded;
           })
           .catch((err) => {
@@ -328,6 +535,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const dispose = (): void => {
     disposed = true;
+    for (const m of refinedPropMats) m.dispose();
+    refinedPropMats.length = 0;
     loadedMask?.dispose();
     loadedMask = null;
     builtChamber?.dispose();
