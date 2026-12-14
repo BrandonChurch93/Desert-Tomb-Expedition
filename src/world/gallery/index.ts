@@ -20,7 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
-import { galleryFallingSandMapsWired } from './polish';
+import { galleryFallingSandMapsWired, gallerySandMoundDustMapWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
@@ -219,6 +219,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
   // The wall torches' shared flame-and-glow maps (src/hands/flameMaps.ts): stills wait for them, below.
   const flameMapsReady: Promise<void> = fireAndAir ? fireAndAir.fires.flameMapsReady : Promise.resolve();
+  // The lit dust's, motes' and embers' made map (GALLERY_LIT_AIR_MAP in fire/litAir.ts): stills wait for it too.
+  const litAirMapReady: Promise<void> = fireAndAir ? fireAndAir.air.mapsReady : Promise.resolve();
   if (fireAndAir) {
     for (const m of torches.meshes) {
       if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
@@ -313,7 +315,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     envCapture?.markDirty();
     // ...and for the shared maps the wall torches and the ceiling crack's falling sand are drawn from (the crack is
     // made by the architecture's loader, which has ended by now, so its maps' wiring is among those waited for)
-    return Promise.all([flameMapsReady, galleryFallingSandMapsWired()]).then(() => {
+    return Promise.all([
+      flameMapsReady,
+      litAirMapReady,
+      galleryFallingSandMapsWired(),
+      gallerySandMoundDustMapWired(),
+    ]).then(() => {
       envCapture?.markDirty();
       return b;
     });
