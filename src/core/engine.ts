@@ -17,6 +17,7 @@ import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, ty
 import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '../testscene/scene';
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
+import { computeFilmInfo, computeFilmState, type FilmFrameState, type FilmInfoReport } from '../capture/filmRunner';
 import { BlockoutScene } from '../scenes/blockout';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import { createDeterministicOpaqueSort } from './deterministicOpaqueSort';
@@ -2183,6 +2184,39 @@ export class Engine {
     }
     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);
     return { ...r, index, tick };
+  }
+  filmInfo(): FilmInfoReport {
+    return computeFilmInfo(this.config.film.fps);
+  }
+  filmState(frame: number): FilmFrameState {
+    return computeFilmState(frame);
+  }
+  renderFilmFrame(frame: number): FrameResult & { shotId: string; frame: number; tick: number } {
+    if (this.sceneKind !== 'blockout' || !this.blockout || !this.walkSim) {
+      throw new Error('renderFilmFrame requires scene=blockout');
+    }
+    const st = computeFilmState(frame);
+    this.clock.takeOver();
+    this.reset();
+    const s = this.walkSim.state;
+    s.tick = st.tick;
+    s.elapsedSeconds = st.tick / this.config.clock.tickHz;
+    this.clock.tick = st.tick;
+    s.areaId = st.areaId;
+    Object.assign(s.mechanisms, st.mechanisms);
+    this.blockout.setReadingTestLighting(st.lighting.mode);
+    this.scene.background = new THREE.Color(st.lighting.backgroundHex);
+    this.scene.fog = new THREE.FogExp2(st.lighting.fogHex, st.lighting.fogDensity);
+    this.sampler.exposure = st.lighting.exposure;
+    this.blockout.burialUnit?.setLidSlide(st.lidSlide);
+    this.unmountToolsFromHands();
+    this.carriedTorchActive = st.carriedTorchActive;
+    this.syncBlockoutVisuals();
+    this.blockout.step(st.tick, 1 / this.config.clock.tickHz);
+    this.syncBlockoutVisuals();
+    this.setCamera(st.camera.pos, st.camera.lookAt, st.camera.vfovDeg);
+    const r = this.drawBlockoutFrame(true);
+    return { ...r, shotId: st.shotId, frame: st.frame, tick: st.tick };
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {

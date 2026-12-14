@@ -6,6 +6,7 @@ import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
 import { realNowMs } from './core/realtime';
 import { frameInterface } from './capture/interface';
+import { createDrawnAdapter } from './capture/drawnAdapter';
 import { PRESETS, TIERS, repair } from './capture/presets';
 import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
@@ -115,6 +116,7 @@ async function start() {
   // cull=off draws every room, as before the room culler (for before/after counts)
   if (q.get('cull') === 'off') engine.roomCullingEnabled = false;
   const api = frameInterface(engine);
+  (api as any).__drawnAdapter = createDrawnAdapter(engine, Promise.resolve());
 
   if (mode === 'capture' || mode === 'probe') {
     engine.clock.takeOver();
@@ -280,7 +282,17 @@ async function start() {
 }
 
 const dte: any = { ready: null };
-dte.ready = start().then((api) => { Object.assign(dte, api); return true; }).catch((e) => {
+const drawn: any = { ready: null };
+dte.ready = start().then((api) => {
+  const adapter = (api as any).__drawnAdapter;
+  delete (api as any).__drawnAdapter;
+  Object.assign(dte, api);
+  if (adapter) {
+    drawn.info = adapter.info;
+    drawn.frame = adapter.frame;
+  }
+  return true;
+}).catch((e) => {
   const text = String((e && e.message) || e);
   console.error(text);
   clearLoading();
@@ -288,4 +300,6 @@ dte.ready = start().then((api) => { Object.assign(dte, api); return true; }).cat
   dte.error = text;
   throw e;
 });
+drawn.ready = dte.ready.then(() => undefined);
 (window as any).__DTE__ = dte;
+(window as any).drawn = drawn;
