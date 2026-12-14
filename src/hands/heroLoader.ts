@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../parts/register';
+import { loadPreferredTexture } from '../core/texturePlumbing';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ToolId } from '../walk/state-table';
@@ -157,7 +158,7 @@ async function loadPbrTexture(
   url: string,
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
-  const tex = await loader.loadAsync(url);
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;

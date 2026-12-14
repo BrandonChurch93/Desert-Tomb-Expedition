@@ -16,6 +16,7 @@ import { setEscapeSandGrowth } from './sandGrowth';
 import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
 import { shapeDoorwayMasonry, finishDoorwayMasonry } from './doorwayMasonry';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 import { acquireSharedKing2Assets } from '../gallery/kings/loader';
 
 export type EscapeHeroAssetId =
@@ -156,7 +157,7 @@ async function loadPbrTexture(
   url: string,
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
-  const tex = await loader.loadAsync(url);
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;

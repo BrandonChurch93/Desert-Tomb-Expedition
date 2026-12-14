@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
+import { loadPreferredTexture } from '../../../core/texturePlumbing';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const BURIAL_MASK_BASE_URL = '/assets/burial/mask';
@@ -211,7 +212,7 @@ async function loadMap(
   url: string,
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
-  const tex = await loader.loadAsync(url);
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;

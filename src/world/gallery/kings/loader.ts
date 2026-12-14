@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
+import { loadPreferredTexture } from '../../../core/texturePlumbing';
 import {
   applyGalleryKingClamp,
   GALLERY_PLINTH_GRID,
@@ -407,7 +408,7 @@ async function loadTexture(
   url: string,
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
-  const tex = await loader.loadAsync(url);
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;

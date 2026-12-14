@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../parts/register';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 
 export const EXTERIOR_HORIZON_BASE_URL = '/assets/exterior';
 
@@ -72,26 +73,18 @@ function isBrowserEnv(): boolean {
   return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
 
-function loadTexture(
+async function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.colorSpace = colorSpace;
-        tex.flipY = false;
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      reject,
-    );
-  });
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.colorSpace = colorSpace;
+  tex.flipY = false;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**

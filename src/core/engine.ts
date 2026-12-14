@@ -10,6 +10,7 @@ import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blender
 import { FixedClock } from './clock';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
+import { setSharedKtx2Renderer } from './texturePlumbing';
 import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
 import { sha256Bytes } from './sha256';
 import { Simulation, type Input, type WorldState } from '../walk/state';
@@ -365,6 +366,7 @@ export class Engine {
   async init(container: HTMLElement): Promise<void> {
     this.world = await World.create(container as HTMLDivElement, { xr: false, features: { locomotion: false, grabbing: false, physics: false, sceneUnderstanding: false, spatialUI: false } } as any);
     const r: THREE.WebGLRenderer = this.world.renderer;
+    setSharedKtx2Renderer(r);
     r.setAnimationLoop(null); // the fixed clock steps the world; the SDK's own loop is stopped
     r.setPixelRatio(1);
     r.toneMapping = THREE.NoToneMapping;

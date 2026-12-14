@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 
 export const PROPS_ASSETS_BASE_URL = '/assets/props';
 
@@ -56,28 +57,20 @@ interface CachedPropMaterial {
 
 const materialCache = new Map<TombPropId, Promise<CachedPropMaterial>>();
 
-function loadTexture(
+async function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
   colorSpace: THREE.ColorSpace,
   anisotropy = 4,
 ): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.flipY = false;
-        tex.colorSpace = colorSpace;
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        if (anisotropy > 1) tex.anisotropy = anisotropy;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      (err) => reject(err),
-    );
-  });
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.flipY = false;
+  tex.colorSpace = colorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  if (anisotropy > 1) tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function getPropMaterial(id: TombPropId): Promise<CachedPropMaterial> {

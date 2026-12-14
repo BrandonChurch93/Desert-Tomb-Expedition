@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../parts/register';
+import { loadPreferredTexture } from '../core/texturePlumbing';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
@@ -101,28 +102,20 @@ interface SharedHandsPbrBundle {
 
 let sharedMaterialPromise: Promise<SharedHandsPbrBundle> | null = null;
 
-function loadTexture(
+async function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
   colorSpace: THREE.ColorSpace,
   anisotropy = 1,
 ): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.flipY = false;
-        tex.colorSpace = colorSpace;
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        if (anisotropy > 1) tex.anisotropy = anisotropy;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      (err) => reject(err),
-    );
-  });
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.flipY = false;
+  tex.colorSpace = colorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  if (anisotropy > 1) tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function getSharedHandsMaterial(): Promise<SharedHandsPbrBundle> {

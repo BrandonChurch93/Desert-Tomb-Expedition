@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../parts/register';
+import { loadPreferredTexture } from '../core/texturePlumbing';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const SCORPION_ASSET_BASE_URL = '/assets/creatures/scorpion';
@@ -87,29 +88,21 @@ export interface LoadedScorpionHero {
   readonly dispose: () => void;
 }
 
-function loadTexture(
+async function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.colorSpace = colorSpace;
-        tex.flipY = false; // glTF 2.0 UV convention
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        // Bilinear within the selected mip level avoids 8-tap trilinear & anisotropic overhead in software rendering.
-        tex.minFilter = THREE.LinearMipmapNearestFilter;
-        tex.anisotropy = 1;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      reject,
-    );
-  });
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.colorSpace = colorSpace;
+  tex.flipY = false; // glTF 2.0 UV convention
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  // Bilinear within the selected mip level avoids 8-tap trilinear & anisotropic overhead in software rendering.
+  tex.minFilter = THREE.LinearMipmapNearestFilter;
+  tex.anisotropy = 1;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {

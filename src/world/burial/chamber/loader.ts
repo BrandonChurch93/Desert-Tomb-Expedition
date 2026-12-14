@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn, resolveObjectPartId } from '../../../parts/register';
+import { loadPreferredTexture } from '../../../core/texturePlumbing';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -116,7 +117,7 @@ export interface LoadBurialChamberOptions {
 }
 
 function loadTexture(loader: THREE.TextureLoader, url: string, srgb: boolean): Promise<THREE.Texture> {
-  return loader.loadAsync(url).then((t) => {
+  return loadPreferredTexture(url, { texLoader: loader }).then((t) => {
     t.flipY = false;
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;

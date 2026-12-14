@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 
 export const PILLARS_TREASURY_BASE_URL = '/assets/pillars_treasury';
 
@@ -99,7 +100,7 @@ export function defaultBlenderAssetIo(): BlenderAssetIo | null {
   const tex = new THREE.TextureLoader();
   return {
     loadGlb: async (url) => (await gltf.loadAsync(url)).scene,
-    loadTexture: (url) => tex.loadAsync(url),
+    loadTexture: (url) => loadPreferredTexture(url, { texLoader: tex }),
   };
 }
 

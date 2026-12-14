@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../../parts/register';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BURIAL_BOUNDS, BURIAL_DAIS, BURIAL_SARCOPHAGUS, type Vec3 } from './spec';
 
@@ -386,7 +387,7 @@ export function mountBurialProp(
 }
 
 async function loadMap(loader: THREE.TextureLoader, url: string, colorSpace: THREE.ColorSpace): Promise<THREE.Texture> {
-  const tex = await loader.loadAsync(url);
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;

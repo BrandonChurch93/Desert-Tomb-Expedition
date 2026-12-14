@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 
 export type CampAssetUnit = 'camp' | 'front' | 'ramp';
 
@@ -58,23 +59,15 @@ export interface LoadedCampHeroUnit {
   readonly dispose: () => void;
 }
 
-function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.flipY = false;
-        tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.anisotropy = 4;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      (err) => reject(err instanceof Error ? err : new Error(`Failed to load texture ${url}`)),
-    );
-  });
+async function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean): Promise<THREE.Texture> {
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.flipY = false;
+  tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export const STRAIGHT_CANYON_CORRIDOR = {

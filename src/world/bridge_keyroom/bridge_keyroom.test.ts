@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { resolveManifestTexturePath } from '../../core/texturePlumbing';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -101,24 +102,34 @@ describe('bridge_keyroom: manifest against the files', () => {
     ];
     expect(files.length).toBe(2 + 9);
     for (const f of files) {
-      const path = resolve(DIR, f.file);
-      expect(existsSync(path), f.file).toBe(true);
+      const resolved = resolveManifestTexturePath(DIR, f.file, existsSync) ?? f.file;
+      const path = resolve(DIR, resolved);
+      expect(existsSync(path), resolved).toBe(true);
       const data = readFileSync(path);
-      expect(data.length, f.file).toBe(f.bytes);
-      expect(createHash('sha256').update(data).digest('hex'), f.file).toBe(f.sha256);
-      expect(f.bytes, f.file).toBeLessThan(50 * 1024 * 1024);
+      expect(data.length, resolved).toBe(f.bytes);
+      expect(createHash('sha256').update(data).digest('hex'), resolved).toBe(f.sha256);
+      expect(f.bytes, resolved).toBeLessThan(50 * 1024 * 1024);
     }
   });
 
-  it('holds maps of 1024 to 2048 px, PNG, of the size it states', () => {
+  it('holds maps of 1024 to 2048 px (.ktx2 -> .webp -> .png), of the size it states', () => {
     for (const [name, s] of Object.entries(manifest.sets)) {
       expect(s.size, name).toBeGreaterThanOrEqual(1024);
       expect(s.size, name).toBeLessThanOrEqual(2048);
       for (const f of [s.albedo, s.normal, s.orm]) {
-        const png = readFileSync(resolve(DIR, f.file));
-        expect(png.subarray(1, 4).toString('latin1'), f.file).toBe('PNG');
-        expect(png.readUInt32BE(16), f.file).toBe(s.size);
-        expect(png.readUInt32BE(20), f.file).toBe(s.size);
+        const resolved = resolveManifestTexturePath(DIR, f.file, existsSync);
+        expect(resolved, f.file).not.toBeNull();
+        const buf = readFileSync(resolve(DIR, resolved!));
+        if (resolved!.endsWith('.ktx2')) {
+          expect(buf.subarray(1, 7).toString('latin1'), resolved!).toBe('KTX 20');
+        } else if (resolved!.endsWith('.webp')) {
+          expect(buf.subarray(0, 4).toString('latin1'), resolved!).toBe('RIFF');
+          expect(buf.subarray(8, 12).toString('latin1'), resolved!).toBe('WEBP');
+        } else {
+          expect(buf.subarray(1, 4).toString('latin1'), resolved!).toBe('PNG');
+          expect(buf.readUInt32BE(16), resolved!).toBe(s.size);
+          expect(buf.readUInt32BE(20), resolved!).toBe(s.size);
+        }
       }
     }
   });

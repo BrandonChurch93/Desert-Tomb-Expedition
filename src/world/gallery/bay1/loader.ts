@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../../parts/register';
+import { loadPreferredTexture } from '../../../core/texturePlumbing';
 import {
   applyGalleryFireLight,
   computeBakeTint,
@@ -77,27 +78,19 @@ export interface LoadedGalleryBay1 {
   readonly dispose: () => void;
 }
 
-function loadTexture(
+async function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
   colorSpace: THREE.ColorSpace,
   flipY: boolean,
 ): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.colorSpace = colorSpace;
-        tex.flipY = flipY;
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      reject,
-    );
-  });
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.colorSpace = colorSpace;
+  tex.flipY = flipY;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**

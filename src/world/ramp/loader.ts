@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   RAMP_BOUNDS,
@@ -3253,29 +3254,21 @@ function createRampTorchWoodShafts(): {
   return { group, material, disposables };
 }
 
-function loadTexture(
+async function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
   colorSpace: THREE.ColorSpace,
   wrap: boolean,
   anisotropy = 4,
 ): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.colorSpace = colorSpace;
-        tex.flipY = false;
-        tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-        tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-        tex.anisotropy = anisotropy;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      reject,
-    );
-  });
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.colorSpace = colorSpace;
+  tex.flipY = false;
+  tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Promise<LoadedRampArchitecture> {

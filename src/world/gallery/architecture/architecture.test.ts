@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { resolveManifestTexturePath } from '../../../core/texturePlumbing';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -56,7 +57,12 @@ describe('gallery architecture: placings', () => {
       expect(def, p.part).toBeDefined();
       expect(existsSync(resolve(PUBLIC_DIR, def!.glb))).toBe(true);
       for (const kind of ['albedo', 'normal', 'orm']) {
-        expect(existsSync(resolve(PUBLIC_DIR, 'maps', `${def!.mapsOf ?? p.part}_${kind}.png`)), `${p.part} ${kind}`).toBe(true);
+        const resolved = resolveManifestTexturePath(
+          resolve(PUBLIC_DIR, 'maps'),
+          `${def!.mapsOf ?? p.part}_${kind}.png`,
+          existsSync,
+        );
+        expect(resolved, `${p.part} ${kind}`).not.toBeNull();
       }
     }
   });

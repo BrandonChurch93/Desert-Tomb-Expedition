@@ -289,27 +289,38 @@ function readUnitLoaderLiterals(root, unit) {
   return literals;
 }
 
+const TEXTURE_PREFERRED_EXTS = ['.ktx2', '.webp', '.png'];
+
+function textureVariants(pathStr) {
+  const m = /\.(ktx2|webp|png)$/i.exec(pathStr);
+  if (!m) return [pathStr];
+  const stem = pathStr.slice(0, m.index);
+  return TEXTURE_PREFERRED_EXTS.map((ext) => `${stem}${ext}`);
+}
+
 function isAssetInUnitLoaderLiterals(literals, relPath) {
   const normalized = normalizeRelPath(relPath);
   const withoutPublic = normalized.replace(/^public\//, '');
+  const normVariants = textureVariants(normalized);
+  const noPubVariants = textureVariants(withoutPublic);
   const candidates = new Set([
-    normalized,
-    `/${normalized}`,
-    `./${normalized}`,
-    withoutPublic,
-    `/${withoutPublic}`,
-    `./${withoutPublic}`,
+    ...normVariants,
+    ...normVariants.map((p) => `/${p}`),
+    ...normVariants.map((p) => `./${p}`),
+    ...noPubVariants,
+    ...noPubVariants.map((p) => `/${p}`),
+    ...noPubVariants.map((p) => `./${p}`),
   ]);
   for (const lit of literals) {
     const cleanLit = lit.trim().replace(/\\/g, '/');
     if (candidates.has(cleanLit)) return true;
     // Allow template literal prefix like `${base}assets/gallery/king_01.glb`
-    if (cleanLit.endsWith(withoutPublic) || cleanLit.endsWith(normalized)) {
-      const idx = cleanLit.endsWith(normalized)
-        ? cleanLit.length - normalized.length
-        : cleanLit.length - withoutPublic.length;
-      if (idx === 0 || cleanLit[idx - 1] === '/' || cleanLit[idx - 1] === '}') {
-        return true;
+    for (const suffix of [...noPubVariants, ...normVariants]) {
+      if (cleanLit.endsWith(suffix)) {
+        const idx = cleanLit.length - suffix.length;
+        if (idx === 0 || cleanLit[idx - 1] === '/' || cleanLit[idx - 1] === '}') {
+          return true;
+        }
       }
     }
   }

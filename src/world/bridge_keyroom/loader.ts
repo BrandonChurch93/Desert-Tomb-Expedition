@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadPreferredTexture } from '../../core/texturePlumbing';
 
 export const BK_BASE_URL = '/assets/bridge_keyroom';
 
@@ -315,7 +316,7 @@ async function loadAll(baseUrl: string): Promise<BkLoaded> {
   const texLoader = new THREE.TextureLoader();
   const gltfLoader = new GLTFLoader();
   const loadMap = async (file: string, srgb: boolean, repeat: boolean): Promise<THREE.Texture> => {
-    const tex = await texLoader.loadAsync(`${baseUrl}/${file}`);
+    const tex = await loadPreferredTexture(`${baseUrl}/${file}`, { texLoader });
     tex.flipY = false;
     tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     tex.wrapS = tex.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;

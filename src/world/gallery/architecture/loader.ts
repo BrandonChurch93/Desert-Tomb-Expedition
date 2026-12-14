@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
+import { loadPreferredTexture } from '../../../core/texturePlumbing';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createSouthDoorwayScissor } from './doorwayScissor';
 import { createShellLiner } from './shellLiner';
@@ -548,28 +549,20 @@ if (vGalleryPoolPos.z > -71.25 && abs(vGalleryPoolPos.x) < 1.20) {
   material.needsUpdate = true;
 }
 
-function loadTexture(
+async function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
   colorSpace: THREE.ColorSpace,
   wrap: boolean,
 ): Promise<THREE.Texture> {
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (tex) => {
-        tex.colorSpace = colorSpace;
-        tex.flipY = false;
-        tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-        tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-        tex.anisotropy = 8;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      reject,
-    );
-  });
+  const tex = await loadPreferredTexture(url, { texLoader: loader });
+  tex.colorSpace = colorSpace;
+  tex.flipY = false;
+  tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
