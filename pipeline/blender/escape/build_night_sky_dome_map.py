@@ -443,11 +443,13 @@ def add_galactic_stardust_clusters(scene: bpy.types.Scene):
 
 
 def main():
-    scene = reset_scene(1024, 256, samples=48)
+    # Keep the 1024x256 dome pure volumetric Milky Way + dark dust rift (zero single-texel
+    # bright dots that magnify under s13b's 23 deg telephoto lens; crisp pinpoint stars
+    # are rendered by escape_night_stars THREE.Points).
+    scene = reset_scene(1024, 256, samples=64)
     setup_pano_camera(scene)
     setup_desert_night_world(scene)
     build_milky_way_volume_shell(scene)
-    add_galactic_stardust_clusters(scene)
 
     out_png = os.path.join(OUT_DIR, "night_sky_dome.png")
     scene.render.filepath = out_png
