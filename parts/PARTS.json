@@ -632,32 +632,32 @@
             "public/assets/exterior/maps/desert_horizon_normal.png": "pipeline/blender/exterior/build_desert_horizon.py",
             "public/assets/exterior/maps/desert_horizon_orm.png": "pipeline/blender/exterior/build_desert_horizon.py"
           },
-          "notes": "area: 1; mounted under area_1_camp by src/world/exterior/horizonLoader.ts; deterministically generated (fixed seed 1922, numpy+PIL, no network, two-run sha256 identical) by pipeline/blender/exterior/build_desert_horizon.py",
+          "notes": "area: 1; mounted under area_1_camp by src/world/exterior/horizonLoader.ts; deterministically generated (fixed seed 1922, numpy+PIL, no network, two-run sha256 identical; valley floor + 10 freestanding 3D sculpted undercut mesas, 8,800 tris vs 9,744 stand-in) by pipeline/blender/exterior/build_desert_horizon.py",
           "files": [
             {
               "path": "public/assets/exterior/desert_horizon.glb",
-              "sha256": "31253f7abc8059dc9bb9c3ca6c50ae6702b45a9ac66ba5a984c455f10d5027dc",
-              "bytes": 280932
+              "sha256": "2b91ff19f085c37d31393e1080eda78149f394fb31d84a2e65ccfa06a8125192",
+              "bytes": 258884
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_albedo.png",
-              "sha256": "0d80f4d77eda0ec500572bca6087605a4a9b3efb41b62ee2055c947b288e8e96",
-              "bytes": 1788847
+              "sha256": "71a6f154770fc381dc5a83930fd43ac3e666863521fec13cf267bf259a9a5842",
+              "bytes": 1962214
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_normal.png",
-              "sha256": "7da4dc91943cced7ff78ed675bc946c1fa907ca3096dff3f0c74b87594685118",
-              "bytes": 3269348
+              "sha256": "35687199cc8ec7b25ec87461ab050eabaa6fea40076973d344042bc07e067f20",
+              "bytes": 4290853
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_orm.png",
-              "sha256": "af00b8a72ce964a150c93095cc9f415058b7dafaa6ba1737adbf2cc9e566b148",
-              "bytes": 1536408
+              "sha256": "709c0526ed03bd22e3854f57367f3de4bfad9b630812ef6de16adc799784cab0",
+              "bytes": 1543592
             }
           ],
-          "note": "Built per Rule 56 / Ruling 492a: desert_horizon.glb and its 3 2048px PBR maps generated deterministically by pipeline/blender/exterior/build_desert_horizon.py",
+          "note": "Built per Rule 56 / Ruling 492a (LOOK HOLD fix): desert_horizon.glb (8,800 tris) and its 3 2048px PBR maps generated deterministically by pipeline/blender/exterior/build_desert_horizon.py",
           "sourceBranch": "candidate/camp-horizon-492a",
-          "sourceCommit": "14548a15fc921fdecd9bee4efc0e618a31124367",
+          "sourceCommit": "9b4c0bf1e08bf67804e516bde31fdd340b0e17ea",
           "standInSha256": {
             "public/assets/exterior/desert_horizon.glb": "113e97a81ee5eba19e5fdfe804f0dece7a0c545009885f6224b48230e82ac9e6",
             "public/assets/exterior/maps/desert_horizon_albedo.png": "614bd3510a7bc38c3808747824f5c7053d2666c5154f3335377e200d7a25a410",
