@@ -3,7 +3,7 @@ import { PNG } from 'pngjs';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { launch } from './browser.mjs';
-import { serveDist, ensureBuilt } from './serve.mjs';
+import { serveDist, ensureBuiltAsync } from './serve.mjs';
 import { loadConfig } from './config.mjs';
 import { codeHash, sha256, checkDisk } from './record.mjs';
 
@@ -27,7 +27,7 @@ export async function openSession({ mode = 'capture', tier = 'rough', seed = nul
   const config = loadConfig({ quiet: true });
   const disk = checkDisk(config, 0);
   const code = knownCode ?? codeHash();
-  const rebuilt = ensureBuilt(code, { quiet });
+  const rebuilt = await ensureBuiltAsync(code, { quiet });
   if (rebuilt && !quiet) console.log(`dist/ was rebuilt: build inputs changed (code ${code.slice(0, 12)})`);
   const server = await serveDist({ ensureFresh: false, code });
   const b = await launch({ width: Math.min(width, 1920), height: Math.min(height, 1080) });
