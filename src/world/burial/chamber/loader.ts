@@ -1435,65 +1435,28 @@ varying vec3 vDiskWorldNormal;`,
     diskMat.customProgramCacheKey = () => 'burial.chamber.sideSunDisk.v2';
     disposables.push(diskMat);
 
-    const domeTemplate = new THREE.SphereGeometry(0.24, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
-    domeTemplate.rotateX(Math.PI / 2);
-    domeTemplate.scale(1, 1, 0.34);
-    const outerRingTemplate = new THREE.TorusGeometry(0.255, 0.024, 10, 24);
-    const innerRingTemplate = new THREE.TorusGeometry(0.215, 0.012, 8, 22);
-    const backPlateTemplate = new THREE.CylinderGeometry(0.275, 0.29, 0.022, 22);
-    backPlateTemplate.rotateX(Math.PI / 2);
-    const rayLongTemplate = new THREE.ConeGeometry(0.032, 0.40, 4);
-    rayLongTemplate.scale(1, 1, 0.35);
-    const rayShortTemplate = new THREE.ConeGeometry(0.026, 0.28, 4);
-    rayShortTemplate.scale(1, 1, 0.35);
-
-    const diskGeos: THREE.BufferGeometry[] = [];
-    const tmpObj = new THREE.Object3D();
-    const pushPart = (tpl: THREE.BufferGeometry, side: -1 | 1, lx: number, ly: number, lz: number, rz = 0) => {
-      const g = tpl.index ? tpl.toNonIndexed() : tpl.clone();
-      tmpObj.position.set(lx, ly, lz);
-      tmpObj.rotation.set(0, 0, rz);
-      tmpObj.scale.set(1, 1, 1);
-      tmpObj.updateMatrix();
-      g.applyMatrix4(tmpObj.matrix);
-      // Transform from disk-local into chamber world space
-      tmpObj.position.set(side * 3.035, -1.68, -110.65);
-      tmpObj.rotation.set(0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0);
-      tmpObj.updateMatrix();
-      g.applyMatrix4(tmpObj.matrix);
-      diskGeos.push(g);
-    };
-
-    for (const side of [-1, 1] as const) {
-      pushPart(backPlateTemplate, side, 0, 0, 0.011);
-      pushPart(domeTemplate, side, 0, 0, 0.016);
-      pushPart(outerRingTemplate, side, 0, 0, 0.028);
-      pushPart(innerRingTemplate, side, 0, 0, 0.036);
-      const rayCount = 28;
-      for (let i = 0; i < rayCount; i++) {
-        const ang = (i / rayCount) * Math.PI * 2;
-        const isLong = i % 2 === 0;
-        const len = isLong ? 0.40 : 0.28;
-        const rMid = 0.26 + len * 0.46;
-        pushPart(isLong ? rayLongTemplate : rayShortTemplate, side, Math.cos(ang) * rMid, Math.sin(ang) * rMid, 0.02, ang - Math.PI / 2);
-      }
-    }
-    domeTemplate.dispose();
-    outerRingTemplate.dispose();
-    innerRingTemplate.dispose();
-    backPlateTemplate.dispose();
-    rayLongTemplate.dispose();
-    rayShortTemplate.dispose();
-
-    const mergedDisks = mergeGeometries(diskGeos, false);
-    for (const g of diskGeos) g.dispose();
-    if (mergedDisks) {
-      disposables.push(mergedDisks);
-      const diskMesh = new THREE.Mesh(mergedDisks, diskMat);
-      diskMesh.name = 'burial_side_sun_disks';
-      diskMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-      group.add(diskMesh);
-    }
+    const disksGltf = await gltfLoader.loadAsync(`${base}/burial_side_sun_disks.glb`);
+    disksGltf.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      (m.material as THREE.Material).dispose();
+      m.name = 'burial_side_sun_disks';
+      m.material = diskMat;
+      m.castShadow = false;
+      m.receiveShadow = false;
+      const resolved = resolveObjectPartId(m);
+      const standin = isPartStandIn(resolved);
+      m.userData = {
+        builtBy: 'pipeline/burial/build_gold_walls.py',
+        unit: 'burial',
+        areaId: '8',
+        ...(resolved ? { partId: resolved } : {}),
+        isStandIn: standin,
+        standin,
+      };
+      disposables.push(m.geometry);
+    });
+    group.add(disksGltf.scene);
   }
 
   // Continuous arched midnight-blue starry barrel vault (S10), 1 draw call; covers flat overhead ceiling seam
@@ -1509,53 +1472,28 @@ varying vec3 vDiskWorldNormal;`,
     vaultMatRef = vaultMat;
     disposables.push(vaultMat);
 
-    const segs = 16;
-    const zSegs = 6;
-    const zMin = -112.46;
-    const zMax = -105.04;
-    const positions: number[] = [];
-    const uvs: number[] = [];
-    const colors: number[] = [];
-    const indices: number[] = [];
-    for (let i = 0; i <= segs; i++) {
-      const t = i / segs; // 0 (west wall x=-3.10) -> 0.5 (crown x=0) -> 1 (east wall x=+3.10)
-      const theta = t * Math.PI;
-      const x = -Math.cos(theta) * 3.10;
-      const sinT = Math.sin(theta);
-      // Elliptical barrel-vault arch rising from wall cornice (-0.18) to smooth crown (+0.66, 4 cm below flat panel)
-      const y = -0.18 + Math.pow(sinT, 0.72) * 0.84;
-      // Dark smoky midnight haunches at walls (0.36) brightening smoothly toward cobalt-slate zenith (1.30)
-      const shade = 0.36 + 0.94 * Math.pow(sinT, 1.45);
-      for (let j = 0; j <= zSegs; j++) {
-        const tz = j / zSegs;
-        const z = zMin + (zMax - zMin) * tz;
-        positions.push(x, y, z);
-        uvs.push(t * 2.4, tz * 3.2);
-        colors.push(shade * 0.88, shade * 1.00, shade * 1.24);
-      }
-    }
-    const stride = zSegs + 1;
-    for (let i = 0; i < segs; i++) {
-      for (let j = 0; j < zSegs; j++) {
-        const a = i * stride + j;
-        const b = a + 1;
-        const c = (i + 1) * stride + j;
-        const d = c + 1;
-        // Winding so normals point downward/inward into the chamber
-        indices.push(a, c, b, b, c, d);
-      }
-    }
-    const vaultGeo = new THREE.BufferGeometry();
-    vaultGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    vaultGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    vaultGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    vaultGeo.setIndex(indices);
-    vaultGeo.computeVertexNormals();
-    disposables.push(vaultGeo);
-    const coveMesh = new THREE.Mesh(vaultGeo, vaultMat);
-    coveMesh.name = 'burial_vault_coves';
-    coveMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-    group.add(coveMesh);
+    const vaultGltf = await gltfLoader.loadAsync(`${base}/burial_star_vault_cove.glb`);
+    vaultGltf.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      (m.material as THREE.Material).dispose();
+      m.name = 'burial_vault_coves';
+      m.material = vaultMat;
+      m.castShadow = false;
+      m.receiveShadow = false;
+      const resolved = resolveObjectPartId(m);
+      const standin = isPartStandIn(resolved);
+      m.userData = {
+        builtBy: 'pipeline/burial/build_gold_walls.py',
+        unit: 'burial',
+        areaId: '8',
+        ...(resolved ? { partId: resolved } : {}),
+        isStandIn: standin,
+        standin,
+      };
+      disposables.push(m.geometry);
+    });
+    group.add(vaultGltf.scene);
     setFiresLit(options.lit ?? false);
   }
 
