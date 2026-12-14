@@ -13,6 +13,7 @@ import {
   mergeIndexedGeometryParts,
 } from './geometry';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
+import { loadSeatedColossi, type LoadedSeatedColossi } from './seatedColossiLoader';
 import { loadSlotCanyonAsset, type LoadedSlotCanyonAsset } from './slotCanyonLoader';
 import { loadTombDoor, type LoadedTombDoor } from './tombDoorLoader';
 import { loadTombFacadeAsset, type LoadedTombFacadeAsset } from './tombFacadeLoader';
@@ -141,6 +142,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let loadedSlotCanyon: LoadedSlotCanyonAsset | null = null;
   let loadedTombFacade: LoadedTombFacadeAsset | null = null;
   let loadedTombDoor: LoadedTombDoor | null = null;
+  let loadedSeatedColossi: LoadedSeatedColossi | null = null;
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? Promise.all([
@@ -157,19 +159,25 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             console.warn('[front.assets] tomb door load failed, keeping fallback:', err);
             return null;
           }),
+          loadSeatedColossi().catch((err) => {
+            console.warn('[front.assets] seated colossi load failed, keeping fallback:', err);
+            return null;
+          }),
         ])
-          .then(([hero, slotCanyonAsset, tombFacadeAsset, tombDoor]) => {
+          .then(([hero, slotCanyonAsset, tombFacadeAsset, tombDoor, seatedColossi]) => {
             if (disposed) {
               hero.dispose();
               slotCanyonAsset?.dispose();
               tombFacadeAsset?.dispose();
               tombDoor?.dispose();
+              seatedColossi?.dispose();
               return null;
             }
             loadedHero = hero;
             loadedSlotCanyon = slotCanyonAsset;
             loadedTombFacade = tombFacadeAsset;
             loadedTombDoor = tombDoor;
+            loadedSeatedColossi = seatedColossi;
             const legacyDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
             if (tombDoor) {
               if (legacyDoorSlab) {
@@ -388,7 +396,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                     { geo: facadeGeo, isSand: 0 },
                     { geo: buildFacadeCrownMoulding(), isSand: 0 },
                   ];
-              if (heroColossi) {
+              if (heroColossi && seatedColossi) {
+                heroColossi.removeFromParent();
+              } else if (heroColossi) {
                 const colGeo = heroColossi.geometry.clone();
                 const posAttr = colGeo.getAttribute('position');
                 const idxAttr = colGeo.getIndex();
@@ -1056,6 +1066,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             if (tombDoor) {
               group.add(tombDoor.group);
             }
+            if (seatedColossi) {
+              group.add(seatedColossi.group);
+            }
             return hero;
           })
           .catch((err) => {
@@ -1104,6 +1117,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       loadedTombDoor?.dispose();
       loadedTombDoor = null;
       loadedHero?.dispose();
+      loadedSeatedColossi?.dispose();
+      loadedSeatedColossi = null;
       for (const d of built.disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
