@@ -5,7 +5,8 @@
   "textures": {
     "albedo": "scorpion_albedo.png",
     "normal": "scorpion_normal.png",
-    "orm": "scorpion_orm.png"
+    "orm": "scorpion_orm.png",
+    "dustAtlas": "scorpion_dust_atlas.png"
   },
   "textureResolution": 1024,
   "textureDiskMB": 3.382,
@@ -94,6 +95,15 @@
     "scorpion_leg_tibia_mesh": {
       "triangles": 388,
       "instances": 8
+    }
+  },
+  "files": {
+    "scorpion_dust_atlas.png": {
+      "bytes": 52497,
+      "sha256": "62bb01a40db677e0e57a61fb8a561d9e073ff1e57dbea31921540db1a43d823b",
+      "width": 256,
+      "height": 128,
+      "layout": "2-tile full-RGBA grounded contact shadow (left) + displaced sand-clump collar (right)"
     }
   }
 }
