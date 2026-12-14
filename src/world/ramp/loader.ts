@@ -907,7 +907,12 @@ function createRampEntranceDaylightPortal(): {
   return { group, portalMat, haloMat, disposables };
 }
 
-function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.BufferGeometry | THREE.Material)[] } {
+function mountRampHeroBrazier(
+  brazierScene: THREE.Group,
+  albedo: THREE.Texture,
+  normalMap: THREE.Texture,
+  ormMap: THREE.Texture,
+): { group: THREE.Group; disposables: (THREE.BufferGeometry | THREE.Material)[] } {
   const disposables: (THREE.BufferGeometry | THREE.Material)[] = [];
   const root = new THREE.Group();
   root.name = 'ramp_hero_brazier';
@@ -915,305 +920,48 @@ function createRampHeroBrazier(): { group: THREE.Group; disposables: (THREE.Buff
   root.position.set(bx, by, bz);
   root.rotation.order = 'YXZ';
   root.rotation.x = RAMP_TILT_X_RAD;
-  root.userData = { unit: 'ramp', areaId: '3', baked: true };
+  root.userData = { unit: 'ramp', areaId: '3', partId: 'ramp.braziers-and-fire-bowls', baked: true };
 
-  // Merge entire hero brazier (hammered antique bronze bowl + fire-lit burnished rim & forged-iron tripod) into 1 draw call
   const brazierMat = new THREE.MeshStandardMaterial({
     name: 'ramp_hero_brazier_mat',
-    vertexColors: true,
-    roughness: 0.26,
-    metalness: 0.72,
-    emissive: new THREE.Color(0xffd28c),
-    emissiveIntensity: 0.54,
+    map: albedo,
+    normalMap,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    aoMap: ormMap,
+    aoMapIntensity: 1.0,
+    roughnessMap: ormMap,
+    roughness: 1.0,
+    metalnessMap: ormMap,
+    metalness: 0.35,
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: albedo,
+    emissiveIntensity: 0.42,
   });
-  brazierMat.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBrazierLPos;\nvarying vec3 vBrazierLN;')
-      .replace(
-        '#include <beginnormal_vertex>',
-        `#include <beginnormal_vertex>
-        vBrazierLN = normalize( objectNormal );`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-        vBrazierLPos = transformed;`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBrazierLPos;\nvarying vec3 vBrazierLN;')
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-      {
-        // Subtle soot-darkened firing mottling & oxidation patina on the lower outer brazier bowl curve
-        // near the tripod collar ring (Re-Judge 162 Gap #3).
-        float bAngM = atan( vBrazierLPos.z, vBrazierLPos.x );
-        float bLowBowl = smoothstep( 0.20, 0.27, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.30, 0.43, vBrazierLPos.y ) );
-        float bMottle1 = sin( bAngM * 5.0 + vBrazierLPos.y * 28.0 ) * cos( bAngM * 11.0 - vBrazierLPos.y * 42.0 + 1.1 );
-        float bMottle2 = sin( bAngM * 17.0 + vBrazierLPos.y * 64.0 + 0.6 );
-        float bSootMask = bLowBowl * smoothstep( -0.15, 0.65, bMottle1 * 0.72 + bMottle2 * 0.28 );
-        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.40, 0.35 ), bSootMask * 0.78 );
-        // Hand-hammered antique bronze patina & subtle dimple micro-variation across the upper bowl belly & rolled rim
-        float bUpperBowl = smoothstep( 0.35, 0.44, vBrazierLPos.y );
-        float bDimple = 0.5 + 0.5 * sin( bAngM * 23.0 + vBrazierLPos.y * 92.0 ) * cos( bAngM * 19.0 - vBrazierLPos.y * 78.0 );
-        float bRimTop = smoothstep( 0.495, 0.525, vBrazierLPos.y );
-        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.80, 0.74, 0.66 ) * ( 0.88 + 0.22 * bDimple ), bUpperBowl * 0.72 );
-        diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.84, 0.76, 0.66 ), bRimTop * 0.65 );
-        // Subtle windblown desert sand-dust patina clinging to the sand-planted scroll feet & lower tripod legs
-        float bFootDust = ( 1.0 - smoothstep( -0.35, -0.18, vBrazierLPos.y ) ) * ( 0.65 + 0.35 * sin( bAngM * 9.0 + vBrazierLPos.y * 36.0 ) );
-        diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.34, 0.24, 0.135 ), bFootDust * 0.56 );
-      }`,
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-      vec3 bN = normalize( vNormal );
-      vec3 bV = normalize( vViewPosition );
-      vec3 bLN = normalize( vBrazierLN );
-      float brazierFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.4 );
-      // Burnished metallic firelight & sunbeam specular sheen on the upper bronze lip and -x/+z bowl shoulder
-      vec3 bKeyDir = normalize( vec3( -0.52, 0.72, 0.46 ) );
-      float bSpec = pow( max( 0.0, dot( bLN, bKeyDir ) ), 14.0 );
-      float bUpRim = smoothstep( 0.35, 0.92, bLN.y );
-      float bLipBand = smoothstep( 0.46, 0.52, vBrazierLPos.y ) * bUpRim;
-      float bBowlMask = smoothstep( 0.20, 0.30, vBrazierLPos.y );
-      // Warm sunlit-floor & fire-bounce grazing metallic glint on the forged-iron tripod legs, X-struts & scroll feet
-      // with deeper grounded dark-iron patina near the sand-planted scroll feet and warm specular highlights on upper leg shoulders
-      vec3 bStandKey = normalize( vec3( -0.78, 0.32, 0.54 ) );
-      float bStandMask = 1.0 - bBowlMask;
-      float bStandSpec = pow( max( 0.0, dot( bLN, bStandKey ) ), 9.0 ) * bStandMask;
-      float bFootGround = mix( 0.52, 1.0, smoothstep( -0.36, -0.12, vBrazierLPos.y ) );
-      float bStandGrad = mix( 1.0, bFootGround, bStandMask );
-      float bUpperLegGlint = bStandMask * smoothstep( -0.08, 0.22, vBrazierLPos.y ) * ( 0.45 + 0.55 * brazierFres );
-      float bAng = atan( vBrazierLPos.z, vBrazierLPos.x );
-      float bHam = 0.86 + 0.18 * sin( vBrazierLPos.y * 58.0 + bAng * 11.0 ) * cos( vBrazierLPos.y * 44.0 - bAng * 17.0 );
-      float bLowSootBand = smoothstep( 0.20, 0.27, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.30, 0.43, vBrazierLPos.y ) );
-      float bSootPat = bLowSootBand * smoothstep( -0.15, 0.65, sin( bAng * 5.0 + vBrazierLPos.y * 28.0 ) * cos( bAng * 11.0 - vBrazierLPos.y * 42.0 + 1.1 ) * 0.72 + sin( bAng * 17.0 + vBrazierLPos.y * 64.0 + 0.6 ) * 0.28 );
-      float bSheen = ( 0.46 + 0.54 * brazierFres + ( 0.78 * bSpec + 0.08 * bLipBand ) * bBowlMask ) * bHam * ( 1.0 - 0.52 * bSootPat ) * bStandGrad;
-      // Subtle warm ember-firelight bounce reflected ONLY on the inward-facing inner bowl wall & inner rolled rim
-      float bRad = length( vBrazierLPos.xz );
-      vec2 bOutXZ = vBrazierLPos.xz / max( bRad, 0.001 );
-      float bInward = clamp( -dot( bLN.xz, bOutXZ ), 0.0, 1.0 );
-      float bInnerFace = smoothstep( 0.08, 0.70, bInward );
-      float bInnerBand = smoothstep( 0.40, 0.47, vBrazierLPos.y ) * ( 1.0 - smoothstep( 0.275, 0.312, bRad ) );
-      float bEmberBounce = bInnerBand * bInnerFace * ( 0.88 + 0.12 * sin( bAng * 7.0 ) );
-      totalEmissiveRadiance = totalEmissiveRadiance * vColor.rgb * bSheen
-        + vec3( 0.54, 0.23, 0.042 ) * ( bEmberBounce * bHam )
-        + vec3( 0.28, 0.17, 0.072 ) * ( bStandSpec * ( 0.72 + 0.80 * brazierFres ) * bFootGround + bUpperLegGlint * 0.28 );`,
-      );
-  };
-  brazierMat.customProgramCacheKey = () => 'ramp.brazier.v13';
   disposables.push(brazierMat);
 
-  const tintGeo = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
-    const c = new THREE.Color(hex);
-    const n = g.attributes.position.count;
-    const rgb = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      rgb[i * 3] = c.r;
-      rgb[i * 3 + 1] = c.g;
-      rgb[i * 3 + 2] = c.b;
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-    return g;
-  };
-
-  const tintTripodMetal = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
-    const pos = g.attributes.position;
-    const n = pos.count;
-    const rgb = new Float32Array(n * 3);
-    const cTop = new THREE.Color(0x855a30);
-    const cMid = new THREE.Color(0x5c3c20);
-    const cBot = new THREE.Color(0x382414);
-    const cTmp = new THREE.Color();
-    for (let i = 0; i < n; i++) {
-      const px = pos.getX(i);
-      const py = pos.getY(i);
-      const pz = pos.getZ(i);
-      const pr = Math.hypot(px, pz);
-      const hT = Math.max(0, Math.min(1, (py + 0.52) / 0.86));
-      if (hT < 0.5) {
-        cTmp.copy(cBot).lerp(cMid, hT * 2.0);
-      } else {
-        cTmp.copy(cMid).lerp(cTop, (hT - 0.5) * 2.0);
+  brazierScene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.name = 'ramp_hero_brazier_body';
+      obj.material = brazierMat;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      obj.userData = {
+        unit: 'ramp',
+        areaId: '3',
+        partId: 'ramp.braziers-and-fire-bowls',
+        baked: true,
+        standin: false,
+      };
+      if (obj.geometry) {
+        const uv = obj.geometry.getAttribute('uv');
+        if (uv && !obj.geometry.getAttribute('uv1')) {
+          obj.geometry.setAttribute('uv1', uv);
+        }
+        disposables.push(obj.geometry);
       }
-      // Subtle warm corridor sunlight + fire-bounce catch on the camera-facing (-x/+z) sides of the rods
-      const keyCatch = 0.86 + 0.34 * Math.max(0, (-px * 0.72 + pz * 0.69) / Math.max(0.06, pr));
-      cTmp.multiplyScalar(keyCatch);
-      rgb[i * 3] = Math.min(1.15, cTmp.r);
-      rgb[i * 3 + 1] = Math.min(1.05, cTmp.g);
-      rgb[i * 3 + 2] = Math.min(0.95, cTmp.b);
     }
-    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-    return g;
-  };
-
-  const bowlProfile = [
-    new THREE.Vector2(0.0, 0.22),
-    new THREE.Vector2(0.095, 0.225),
-    new THREE.Vector2(0.135, 0.26),
-    new THREE.Vector2(0.195, 0.315),
-    new THREE.Vector2(0.245, 0.385),
-    new THREE.Vector2(0.28, 0.445),
-    new THREE.Vector2(0.294, 0.482),
-    new THREE.Vector2(0.292, 0.496),
-    new THREE.Vector2(0.276, 0.502),
-    new THREE.Vector2(0.252, 0.495),
-    new THREE.Vector2(0.225, 0.455),
-    new THREE.Vector2(0.17, 0.38),
-    new THREE.Vector2(0.0, 0.365),
-  ];
-  const bowlGeo = new THREE.LatheGeometry(bowlProfile, 32);
-  {
-    // Burnished antique bronze belly with warm fire-kissed upper shoulder and sunlit left-front sheen (matches S03)
-    const pos = bowlGeo.attributes.position;
-    const n = pos.count;
-    const rgb = new Float32Array(n * 3);
-    const cLip = new THREE.Color(0xa87836);
-    const cBelly = new THREE.Color(0x6e4e2a);
-    const cBase = new THREE.Color(0x261a0e);
-    const cInner = new THREE.Color(0xb46822);
-    const cTmp = new THREE.Color();
-    for (let i = 0; i < n; i++) {
-      const px = pos.getX(i);
-      const py = pos.getY(i);
-      const pz = pos.getZ(i);
-      const pr = Math.hypot(px, pz);
-      const ang = Math.atan2(pz, px);
-      // Subtle hammered-bronze sheen + warm corridor key catch on the -x/+z shoulder
-      const hammer = 0.94 + 0.06 * Math.sin(ang * 8.0 + py * 30.0);
-      const keySide = 0.62 + 0.64 * Math.max(0, (-px * 0.78 + pz * 0.63) / Math.max(0.05, pr));
-      const lipT = Math.max(0, Math.min(1, (py - 0.455) / 0.048));
-      const baseT = Math.max(0, Math.min(1, (0.37 - py) / 0.14));
-      const innerT = py > 0.36 && pr < 0.255 ? 0.8 : 0;
-      cTmp.copy(cBelly).lerp(cBase, baseT).lerp(cLip, lipT * (1 - innerT * 0.5));
-      if (innerT > 0) cTmp.lerp(cInner, innerT * (1 - lipT * 0.6));
-      cTmp.multiplyScalar(hammer * keySide);
-      rgb[i * 3] = Math.min(1.30, cTmp.r);
-      rgb[i * 3 + 1] = Math.min(1.12, cTmp.g);
-      rgb[i * 3 + 2] = Math.min(0.88, cTmp.b);
-    }
-    bowlGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-  }
-  const rimGeo = new THREE.TorusGeometry(0.292, 0.021, 10, 32);
-  rimGeo.rotateX(Math.PI / 2);
-  rimGeo.translate(0, 0.506, 0);
-  {
-    // Burnished dark antique-bronze rolled rim with directional golden fire-kissed inner lip & sunlit -x/+z curve
-    const pos = rimGeo.attributes.position;
-    const n = pos.count;
-    const rgb = new Float32Array(n * 3);
-    const cTopFire = new THREE.Color(0x965e24);
-    const cOuterRim = new THREE.Color(0x5c3615);
-    const cUnderRim = new THREE.Color(0x1f1006);
-    const cTmp = new THREE.Color();
-    for (let i = 0; i < n; i++) {
-      const px = pos.getX(i);
-      const py = pos.getY(i);
-      const pz = pos.getZ(i);
-      const pr = Math.hypot(px, pz);
-      const topT = Math.max(0, Math.min(1, (py - 0.494) / 0.032));
-      const topPow = topT * topT;
-      const innerGlow = Math.max(0, Math.min(1, (0.312 - pr) / 0.042));
-      const rimKey = 0.68 + 0.46 * Math.max(0, (-px * 0.78 + pz * 0.63) / Math.max(0.05, pr));
-      cTmp.copy(cUnderRim).lerp(cOuterRim, topT).lerp(cTopFire, topPow * (0.28 + 0.72 * innerGlow));
-      cTmp.multiplyScalar(rimKey);
-      rgb[i * 3] = Math.min(1.40, cTmp.r);
-      rgb[i * 3 + 1] = Math.min(1.18, cTmp.g);
-      rgb[i * 3 + 2] = Math.min(0.84, cTmp.b);
-    }
-    rimGeo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-  }
-  const collarGeo = new THREE.TorusGeometry(0.232, 0.013, 8, 24);
-  collarGeo.rotateX(Math.PI / 2);
-  collarGeo.translate(0, 0.385, 0);
-  tintGeo(collarGeo, 0x6c4220);
-
-  const legProto = new THREE.CylinderGeometry(0.014, 0.017, 0.88, 6);
-  const strutProto = new THREE.CylinderGeometry(0.0085, 0.0085, 0.56, 5);
-  const footRadius = 0.028;
-  const footProto = new THREE.TorusGeometry(footRadius, 0.010, 6, 10, Math.PI * 0.95);
-  const ringGeo = new THREE.TorusGeometry(0.195, 0.011, 6, 16);
-  ringGeo.rotateX(Math.PI / 2);
-  ringGeo.translate(0, -0.24, 0);
-  tintTripodMetal(ringGeo);
-
-  const allGeos: THREE.BufferGeometry[] = [bowlGeo, rimGeo, collarGeo, ringGeo];
-  const upVec = new THREE.Vector3(0, 1, 0);
-  const mat4 = new THREE.Matrix4();
-  const quat = new THREE.Quaternion();
-
-  const topPts: THREE.Vector3[] = [];
-  const botPts: THREE.Vector3[] = [];
-  const sandLiftAt = (wx: number, wz: number): number => {
-    const tx = Math.max(0, Math.min(1, (wx - 0.96) / (2.02 - 0.96)));
-    return 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(wz * 0.75 + 4.10));
-  };
-  const tripodBaseAngle = 0.85;
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + tripodBaseAngle;
-    const fx = Math.cos(a) * 0.275;
-    const fz = Math.sin(a) * 0.275;
-    // Land each tripod leg flush on the sloped ramp sand surface instead of a flat y plane
-    const groundYLocal = 0.125 * (bz + fz) + sandLiftAt(bx + fx, bz + fz) - by;
-    const pTop = new THREE.Vector3(Math.cos(a) * 0.165, 0.33, Math.sin(a) * 0.165);
-    const pBot = new THREE.Vector3(fx, groundYLocal + 0.010, fz);
-    topPts.push(pTop);
-    botPts.push(pBot);
-
-    const legDir = pTop.clone().sub(pBot);
-    const legLen = legDir.length();
-    const leg = legProto.clone();
-    quat.setFromUnitVectors(upVec, legDir.normalize());
-    mat4.compose(pTop.clone().add(pBot).multiplyScalar(0.5), quat, new THREE.Vector3(1, legLen / 0.88, 1));
-    leg.applyMatrix4(mat4);
-    allGeos.push(tintTripodMetal(leg));
-
-    // Outward-curled forged-bronze scroll foot resting visibly on the sand and curling upward (matches S03)
-    const foot = footProto.clone();
-    foot.rotateZ(-Math.PI * 0.95);
-    foot.rotateY(-a);
-    foot.translate(
-      pBot.x + Math.cos(a) * footRadius,
-      pBot.y + footRadius,
-      pBot.z + Math.sin(a) * footRadius,
-    );
-    allGeos.push(tintTripodMetal(foot));
-  }
-
-  for (let i = 0; i < 3; i++) {
-    const j = (i + 1) % 3;
-    const aHi = topPts[i].clone().lerp(botPts[i], 0.14);
-    const bLo = topPts[j].clone().lerp(botPts[j], 0.72);
-    const bHi = topPts[j].clone().lerp(botPts[j], 0.14);
-    const aLo = topPts[i].clone().lerp(botPts[i], 0.72);
-    for (const [p1, p2] of [
-      [aHi, bLo],
-      [bHi, aLo],
-    ]) {
-      const dir = p2.clone().sub(p1);
-      const len = dir.length();
-      const bar = strutProto.clone();
-      quat.setFromUnitVectors(upVec, dir.normalize());
-      mat4.compose(p1.clone().add(p2).multiplyScalar(0.5), quat, new THREE.Vector3(1, len / 0.56, 1));
-      bar.applyMatrix4(mat4);
-      allGeos.push(tintTripodMetal(bar));
-    }
-  }
-  legProto.dispose();
-  strutProto.dispose();
-  footProto.dispose();
-
-  const mergedBrazier = mergeGeometries(allGeos, false);
-  for (const g of allGeos) g.dispose();
-  if (mergedBrazier) {
-    disposables.push(mergedBrazier);
-    const body = new THREE.Mesh(mergedBrazier, brazierMat);
-    body.name = 'ramp_hero_brazier_body';
-    body.userData = { unit: 'ramp', areaId: '3', baked: true };
-    root.add(body);
-  }
-
+  });
+  root.add(brazierScene);
   return { group: root, disposables };
 }
 
@@ -1894,141 +1642,29 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
  * warm lit far-cheek tunnel thickness, chiseled plaster bevel lip, and soft outer AO feather
  * tinted per hole to match the baked corridor lighting along z (28 tris, 1 draw call).
  */
-function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ dispose(): void }> } {
+function mountRampDartBezels(
+  scene: THREE.Group,
+  albedo: THREE.Texture,
+  normalMap: THREE.Texture,
+  ormMap: THREE.Texture,
+): { group: THREE.Group; disposables: Array<{ dispose(): void }> } {
   const group = new THREE.Group();
   group.name = 'ramp_dart_bezels';
   const disposables: Array<{ dispose(): void }> = [];
 
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
-  const half = (size - 1) * 0.5;
-  for (let py = 0; py < size; py++) {
-    const ny = (py - half) / half; // -1 (bottom) .. +1 (top) with flipY=false? DataTexture y=0 is bottom
-    for (let px = 0; px < size; px++) {
-      // u = 0 is -z (deeper down ramp), u = 1 is +z (toward entrance)
-      const nx = (px - half) / half; // -1 (-z) .. +1 (+z)
-      const a = Math.atan2(ny, nx);
-      const chip = 1.0 + 0.045 * Math.sin(3 * a + 0.7) + 0.03 * Math.cos(5 * a - 1.1);
-      const r = Math.hypot(nx, ny) / chip;
-
-      let R = 0;
-      let G = 0;
-      let B = 0;
-      let A = 0;
-
-      if (r < 0.46) {
-        // Deep recessed stone bore with warm-ochre cylindrical bounce on far (-z) tunnel wall like S03
-        const cheek = Math.max(0, -nx * 0.76 - ny * 0.28) * Math.max(0, (r - 0.22) / 0.24);
-        R = 0.012 + 0.125 * cheek;
-        G = 0.009 + 0.088 * cheek;
-        B = 0.006 + 0.048 * cheek;
-        A = 1.0;
-      } else if (r < 0.68) {
-        // Warm recessed carved limestone bevel cheek: shadowed near (+z) & upper (+y) cheek,
-        // warm ochre sandstone bounce on far (-z) & lower (-y) inner lip matching S03
-        const t = (r - 0.46) / 0.22; // 0 = bore edge, 1 = outer lip
-        const litCheek = 0.5 + 0.5 * (-nx * 0.78 - ny * 0.48);
-        const base = 0.07 + 0.52 * Math.pow(t, 0.85) * (0.22 + 0.78 * litCheek);
-        R = base * 1.05;
-        G = base * 0.79;
-        B = base * 0.46;
-        A = 1.0;
-      } else if (r < 0.82) {
-        // Chiseled stucco rim transitioning smoothly into weathered plaster
-        const t = (r - 0.68) / 0.14;
-        const rimHi = Math.max(0, -nx * 0.58 - ny * 0.52) * (1 - t);
-        const shadow = 0.28 + 0.28 * rimHi;
-        R = shadow * 1.04;
-        G = shadow * 0.78;
-        B = shadow * 0.46;
-        A = 1.0 - 0.52 * t * t;
-      } else if (r < 0.98) {
-        // Soft outer feathered AO collar — dissolves cleanly into the mural plaster with zero dark ring
-        const t = (r - 0.82) / 0.16;
-        const smooth = (1 - t) * (1 - t);
-        R = 0.30;
-        G = 0.22;
-        B = 0.13;
-        A = 0.36 * smooth;
-      }
-
-      const idx = (py * size + px) * 4;
-      data[idx] = Math.round(Math.min(1, Math.max(0, R)) * 255);
-      data[idx + 1] = Math.round(Math.min(1, Math.max(0, G)) * 255);
-      data[idx + 2] = Math.round(Math.min(1, Math.max(0, B)) * 255);
-      data[idx + 3] = Math.round(Math.min(1, Math.max(0, A)) * 255);
-    }
-  }
-
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
-  disposables.push(tex);
-
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const colors: number[] = [];
-  const indices: number[] = [];
-
-  const count = RAMP_DART_HOLES.holeCountPerWall;
-  const z0 = -6.312;
-  const y0 = 0.608;
-  const dz = -0.6;
-  const dy = -0.075;
-  const halfSize = 0.098;
-
-  let vBase = 0;
-  for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
-    const side = sideIdx === 0 ? -1 : 1; // -1 = left wall, +1 = right wall
-    const xPos = side * 2.240;
-    for (let i = 0; i < count; i++) {
-      const cz = z0 + i * dz;
-      const cy = y0 + i * dy;
-
-      // Match baked corridor wall luminance at (side, cz): warm sunbeam + brazier spill + depth falloff
-      const sunBoost = Math.exp(-((cz + 7.2) ** 2) / 14.0) * (side > 0 ? 0.34 : 0.18);
-      const brazierBoost = side > 0 ? Math.exp(-((cz + 5.6) ** 2) / 6.0) * 0.32 : Math.exp(-((cz + 5.6) ** 2) / 9.0) * 0.10;
-      const depthDim = 0.92 - 0.24 * (i / Math.max(1, count - 1));
-      const rCol = Math.min(1.12, (0.76 + sunBoost + brazierBoost * 1.15) * depthDim);
-      const gCol = Math.min(1.02, (0.70 + sunBoost * 0.92 + brazierBoost * 0.78) * depthDim);
-      const bCol = Math.min(0.90, (0.62 + sunBoost * 0.78 + brazierBoost * 0.40) * depthDim);
-
-      // 4 corners: u=0 is -z (cz - halfSize), u=1 is +z (cz + halfSize); v=0 is bottom, v=1 is top
-      const corners: Array<[number, number, number, number]> = [
-        [cy - halfSize, cz - halfSize, 0, 0],
-        [cy - halfSize, cz + halfSize, 1, 0],
-        [cy + halfSize, cz + halfSize, 1, 1],
-        [cy + halfSize, cz - halfSize, 0, 1],
-      ];
-      for (const [py, pz, u, v] of corners) {
-        positions.push(xPos, py, pz);
-        uvs.push(u, v);
-        colors.push(rCol, gCol, bCol);
-      }
-      if (side < 0) {
-        // Left wall faces +x: (v2 - v0) x (v1 - v0) = (0, +1, +1) x (0, 0, +1) = (+1, 0, 0)
-        indices.push(vBase, vBase + 2, vBase + 1, vBase, vBase + 3, vBase + 2);
-      } else {
-        // Right wall faces -x: (v1 - v0) x (v2 - v0) = (0, 0, +1) x (0, +1, +1) = (-1, 0, 0)
-        indices.push(vBase, vBase + 1, vBase + 2, vBase, vBase + 2, vBase + 3);
-      }
-      vBase += 4;
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geo.setIndex(indices);
-  disposables.push(geo);
-
-  const mat = new THREE.MeshBasicMaterial({
+  const mat = new THREE.MeshStandardMaterial({
     name: 'ramp_dart_bezels_mat',
-    map: tex,
+    map: albedo,
+    normalMap,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    aoMap: ormMap,
+    roughnessMap: ormMap,
+    roughness: 1.0,
+    metalnessMap: ormMap,
+    metalness: 0.0,
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: albedo,
+    emissiveIntensity: 0.92,
     vertexColors: true,
     transparent: true,
     depthWrite: false,
@@ -2039,21 +1675,23 @@ function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ disp
   });
   disposables.push(mat);
 
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = 'ramp_dart_bezels_mesh';
-  mesh.renderOrder = 1;
-  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(mesh);
-
+  scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.name = 'ramp_dart_bezels_mesh';
+      obj.material = mat;
+      obj.renderOrder = 1;
+      obj.userData = { unit: 'ramp', areaId: '3', partId: 'ramp.dart-holes', baked: true, standin: false };
+      if (obj.geometry) {
+        const uv = obj.geometry.getAttribute('uv');
+        if (uv && !obj.geometry.getAttribute('uv1')) obj.geometry.setAttribute('uv1', uv);
+        disposables.push(obj.geometry);
+      }
+    }
+  });
+  group.add(scene);
   return { group, disposables };
 }
 
-/**
- * Layered warm atmospheric tomb-mist veils along the far half of the corridor
- * (`z = -15.5 .. -27.5`), facing `+Z` (`FrontSide`) so they dissolve the sharp
- * black rectangular doorway cut-out into S03's smooth depth fade when descending,
- * while remaining completely invisible when looking back up the ramp (`ramp-back-rough`).
- */
 function createRampDepthHaze(): {
   group: THREE.Group;
   disposables: Array<{ dispose(): void }>;
@@ -2372,135 +2010,53 @@ function createRampDepthHaze(): {
  * Delicate corner-draped gossamer cobwebs tucked tightly into the upper wall-to-ceiling corners (matching S03),
  * merged into a single draw call (8 tris) using a corner-anchored catenary silk shader (zero circular bullseyes).
  */
-function createRampCornerCobwebs(): {
-  group: THREE.Group;
-  disposables: (THREE.BufferGeometry | THREE.Material)[];
-} {
+function mountRampCornerCobwebs(
+  scene: THREE.Group,
+  albedo: THREE.Texture,
+  normalMap: THREE.Texture,
+  ormMap: THREE.Texture,
+): { group: THREE.Group; disposables: (THREE.BufferGeometry | THREE.Material)[] } {
   const disposables: (THREE.BufferGeometry | THREE.Material)[] = [];
   const group = new THREE.Group();
   group.name = 'ramp_corner_cobwebs';
-  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.userData = { unit: 'ramp', areaId: '3', partId: 'ramp.cobwebs', baked: true };
 
-  const mat = new THREE.ShaderMaterial({
+  const mat = new THREE.MeshStandardMaterial({
     name: 'ramp_baked_cobwebs_mat',
+    map: albedo,
+    normalMap,
+    aoMap: ormMap,
+    roughnessMap: ormMap,
+    roughness: 1.0,
+    metalnessMap: ormMap,
+    metalness: 0.0,
+    emissive: new THREE.Color(0xc8ae84),
+    emissiveIntensity: 0.85,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: {
-      uColor: { value: new THREE.Color(0xc8ae84) },
-      uOpacity: { value: 0.17 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      varying vec2 vUv;
-
-      void main() {
-        // Corner anchor sits at UV (0.0, 1.0): u runs inward along ceiling, (1-v) runs downward along wall
-        float cx = vUv.x;
-        float cy = 1.0 - vUv.y;
-        float r = length(vec2(cx, cy));
-        float ang = atan(cy, max(cx, 0.0001)); // 0 along ceiling -> pi/2 along wall
-
-        // Soft triangular corner envelope fading smoothly to zero well before all quad edges
-        float diag = cx + cy;
-        float env = (1.0 - smoothstep(0.42, 0.88, diag))
-          * smoothstep(0.01, 0.09, cx)
-          * smoothstep(0.01, 0.09, cy)
-          * smoothstep(0.03, 0.14, r);
-
-        // Organic torn-silk breakage mask so strands fray asymmetrically rather than forming regular Halloween rings
-        float tatter = smoothstep(
-          0.16,
-          0.76,
-          0.52 + 0.28 * sin(ang * 5.3 + r * 9.0 + 1.1) + 0.24 * cos(ang * 3.1 - r * 14.0 + 2.4)
-        );
-
-        // Hair-fine irregular radial anchor threads radiating from the wall-ceiling corner
-        float spokePhase = ang * (4.3 / 1.5707963) + 0.28 * sin(ang * 3.4 + 0.9);
-        float spokeDist = abs(fract(spokePhase) - 0.5);
-        float spoke = (1.0 - smoothstep(0.0, 0.015 / max(r, 0.14) + 0.016, spokeDist)) * (0.45 + 0.55 * tatter);
-
-        // Wispy, broken sagging catenary cross-strands draped unevenly between wall and ceiling
-        float sag = 0.095 * sin(ang * 2.0) + 0.032 * sin(ang * 7.0 + 0.6);
-        float catR = r + sag;
-        float ringPhase = catR * 4.3 + 0.22 * sin(ang * 3.2);
-        float ringDist = abs(fract(ringPhase) - 0.5);
-        float ring = (1.0 - smoothstep(0.0, 0.036, ringDist)) * smoothstep(0.14, 0.26, r) * tatter;
-
-        // Soft dusty gossamer veil tucked into the ceiling-wall shadow pocket
-        float veil = 0.18 * (1.0 - smoothstep(0.06, 0.62, r)) * (0.65 + 0.35 * tatter);
-        float alpha = clamp((veil + spoke * 0.44 + ring * 0.54) * env * uOpacity, 0.0, 1.0);
-        if (alpha < 0.004) discard;
-        gl_FragColor = vec4(uColor, alpha);
-      }
-    `,
+    alphaTest: 0.004,
   });
   mat.userData.softWeb = true;
   disposables.push(mat);
 
-  const placements: Array<{ side: -1 | 1; z: number; w: number; h: number }> = [
-    { side: -1, z: -8.56, w: 0.88, h: 0.78 },
-    { side: -1, z: -12.06, w: 0.76, h: 0.68 },
-    { side: 1, z: -8.56, w: 0.80, h: 0.72 },
-    { side: 1, z: -15.56, w: 0.72, h: 0.64 },
-  ];
-
-  const geos: THREE.BufferGeometry[] = [];
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler(0, 0, 0, 'YXZ');
-  const s = new THREE.Vector3(1, 1, 1);
-
-  for (const p of placements) {
-    // Pin UV (0, 1) directly into the wall-ceiling corner (x = ±2.25, y = 4.18 above floor)
-    const [wx, wy, wz] = rampSurfacePoint(
-      p.side * (RAMP_BOUNDS.halfWidth - p.w * 0.48),
-      p.z,
-      4.18 - p.h * 0.48,
-    );
-    const geo = new THREE.PlaneGeometry(p.w, p.h);
-    // For right-side webs (side === +1), flip U so u=0 sits against the +X wall
-    if (p.side === 1) {
-      const uvAttr = geo.attributes.uv as THREE.BufferAttribute;
-      for (let i = 0; i < uvAttr.count; i++) {
-        uvAttr.setX(i, 1.0 - uvAttr.getX(i));
+  scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.name = 'ramp_corner_cobwebs_merged';
+      obj.material = mat;
+      obj.renderOrder = 2;
+      obj.userData = { unit: 'ramp', areaId: '3', partId: 'ramp.cobwebs', baked: true, standin: false };
+      if (obj.geometry) {
+        const uv = obj.geometry.getAttribute('uv');
+        if (uv && !obj.geometry.getAttribute('uv1')) obj.geometry.setAttribute('uv1', uv);
+        disposables.push(obj.geometry);
       }
-      uvAttr.needsUpdate = true;
     }
-    e.set(RAMP_TILT_X_RAD, -p.side * 0.10, 0, 'YXZ');
-    q.setFromEuler(e);
-    m.compose(new THREE.Vector3(wx, wy, wz), q, s);
-    geo.applyMatrix4(m);
-    geos.push(geo);
-  }
-
-  const merged = mergeGeometries(geos, false);
-  for (const g of geos) g.dispose();
-  if (merged) {
-    disposables.push(merged);
-    const mesh = new THREE.Mesh(merged, mat);
-    mesh.name = 'ramp_corner_cobwebs_merged';
-    mesh.renderOrder = 5;
-    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-    group.add(mesh);
-  }
-
+  });
+  group.add(scene);
   return { group, disposables };
 }
 
-/**
- * Carved two-step sandstone corbel brackets seated at the 12 ceiling beam-to-wall joints
- * (`z = -4, -8, -12, -16, -20, -24`, left & right walls) plus shallow soffit shadow-reveal lips,
- * merged into a single draw call to give the overhead stone beams crisp architectural weight.
- */
 function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
   group: THREE.Group;
   disposables: Array<{ dispose(): void }>;
@@ -2954,303 +2510,113 @@ export interface LoadedRampArchitecture {
  * and forged rivet bosses of the 3 wall-torch iron brackets so they catch firelight and separate
  * cleanly from the bright ochre mural walls (1 merged draw call, modulated by live wall-torch light).
  */
-function createRampTorchCollarRims(): {
+function mountRampWallTorches(
+  scene: THREE.Group,
+  albedo: THREE.Texture,
+  normalMap: THREE.Texture,
+  ormMap: THREE.Texture,
+): {
   group: THREE.Group;
-  material: THREE.MeshBasicMaterial;
+  collarMaterial: THREE.MeshStandardMaterial;
+  shaftMaterial: THREE.MeshStandardMaterial;
   disposables: { dispose(): void }[];
 } {
-  const group = new THREE.Group();
-  group.name = 'ramp_torch_collar_rims_group';
   const disposables: { dispose(): void }[] = [];
+  const group = new THREE.Group();
+  group.name = 'ramp_wall_torches_baked';
+  group.userData = { unit: 'ramp', areaId: '3', partId: 'ramp.wall-torches-in-holders', baked: true };
 
-  const parts: THREE.BufferGeometry[] = [];
-  const tmpColor = new THREE.Color();
-
-  const colorCopperPart = (
-    geo: THREE.BufferGeometry,
-    highlightHex: number,
-    midHex: number,
-    shadowHex: number,
-    inwardX: number,
-  ): THREE.BufferGeometry => {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
-    g.computeVertexNormals();
-    const norm = g.attributes.normal as THREE.BufferAttribute;
-    const cols = new Float32Array(norm.count * 3);
-    const cHi = new THREE.Color(highlightHex);
-    const cMid = new THREE.Color(midHex);
-    const cLo = new THREE.Color(shadowHex);
-    for (let i = 0; i < norm.count; i++) {
-      const nx = norm.getX(i);
-      const ny = norm.getY(i);
-      // Upward-facing top edge catches brightest copper-iron firelight specular;
-      // inward-facing lip catches warm burnished bronze-iron; underside fades into dark wrought iron.
-      const up = Math.max(0, Math.min(1, ny * 0.72 + 0.36));
-      const inwardBias = Math.max(0, nx * inwardX) * 0.25;
-      const t = Math.max(0, Math.min(1, up + inwardBias));
-      if (t >= 0.5) {
-        tmpColor.copy(cMid).lerp(cHi, (t - 0.5) * 2.0);
-      } else {
-        tmpColor.copy(cLo).lerp(cMid, t * 2.0);
-      }
-      cols[i * 3] = tmpColor.r;
-      cols[i * 3 + 1] = tmpColor.g;
-      cols[i * 3 + 2] = tmpColor.b;
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    return g;
-  };
-
-  for (const torch of RAMP_WALL_TORCHES) {
-    const [fx, fy, fz] = torch.firePoint;
-    const isLeft = torch.side === 'left';
-    const inward = isLeft ? 1 : -1;
-    const wallX = isLeft ? -2.25 : 2.25;
-
-    // 1. Hairline warm copper-iron top collar ring rim hugging the upper outer lip of the sconce collar
-    const collarRim = new THREE.TorusGeometry(0.1355, 0.0064, 6, 20);
-    collarRim.rotateX(Math.PI / 2);
-    collarRim.translate(fx, fy - 0.4195, fz);
-    parts.push(colorCopperPart(collarRim, 0xe89e56, 0xa8612e, 0x2c1a0e, inward));
-    collarRim.dispose();
-
-    // 1b. Subtle hammered bronze-iron mid-band rib & lower collar bevel so close-up reverse views
-    // read the semicircular collar band as forged 3D metalwork rather than a flat black silhouette
-    const collarMidRib = new THREE.TorusGeometry(0.1372, 0.0036, 5, 20);
-    collarMidRib.rotateX(Math.PI / 2);
-    collarMidRib.translate(fx, fy - 0.4525, fz);
-    parts.push(colorCopperPart(collarMidRib, 0x9e5e2e, 0x623718, 0x201209, inward));
-    collarMidRib.dispose();
-
-    const collarBotRim = new THREE.TorusGeometry(0.1355, 0.0052, 5, 20);
-    collarBotRim.rotateX(Math.PI / 2);
-    collarBotRim.translate(fx, fy - 0.4855, fz);
-    parts.push(colorCopperPart(collarBotRim, 0x9a592b, 0x5c3316, 0x1e1108, inward));
-    collarBotRim.dispose();
-
-    // 2. Subtle hairline chamfer catchlights along the top cap, vertical side edges, and foot of the wall backplate
-    const capLip = new THREE.BoxGeometry(0.018, 0.0065, 0.122);
-    capLip.translate(wallX + inward * 0.009, fy - 0.1995, fz);
-    parts.push(colorCopperPart(capLip, 0xd88e4a, 0x8f5226, 0x2a180d, inward));
-    capLip.dispose();
-
-    for (const sgn of [-1, 1]) {
-      const sideBevel = new THREE.BoxGeometry(0.0062, 0.454, 0.0054);
-      sideBevel.translate(wallX + inward * 0.0175, fy - 0.430, fz + sgn * 0.0605);
-      parts.push(colorCopperPart(sideBevel, 0x9e5e2e, 0x5e3416, 0x1e1108, inward));
-      sideBevel.dispose();
-    }
-
-    const footLip = new THREE.BoxGeometry(0.018, 0.0055, 0.122);
-    footLip.translate(wallX + inward * 0.009, fy - 0.6605, fz);
-    parts.push(colorCopperPart(footLip, 0x864d24, 0x4e2b13, 0x1b0f07, inward));
-    footLip.dispose();
-
-    // 3. Forged iron rivet boss glints on upper & lower backplate studs
-    for (const dy of [-0.26, -0.60]) {
-      const rivet = new THREE.SphereGeometry(0.0115, 6, 5);
-      rivet.translate(wallX + inward * 0.021, fy + dy, fz);
-      parts.push(colorCopperPart(rivet, 0xda904c, 0x8a4e24, 0x26160b, inward));
-      rivet.dispose();
-    }
-
-    // 4. Forged bronze-iron bevel highlight along the diagonal lower support strut beneath the collar
-    const strutDx = inward * 0.104;
-    const strutDy = 0.124;
-    const strutLen = Math.hypot(strutDx, strutDy);
-    const strutSpine = new THREE.BoxGeometry(0.0085, strutLen, 0.014);
-    strutSpine.rotateZ(-inward * Math.atan2(Math.abs(strutDx), strutDy));
-    strutSpine.translate(wallX + inward * 0.022 + strutDx * 0.5, fy - 0.608 + strutDy * 0.5, fz);
-    parts.push(colorCopperPart(strutSpine, 0x8f5226, 0x552f14, 0x1d1007, inward));
-    strutSpine.dispose();
-  }
-
-  let totalVerts = 0;
-  for (const g of parts) totalVerts += (g.attributes.position as THREE.BufferAttribute).count;
-  const positions = new Float32Array(totalVerts * 3);
-  const colors = new Float32Array(totalVerts * 3);
-  let vOff = 0;
-  for (const g of parts) {
-    const p = g.attributes.position as THREE.BufferAttribute;
-    const c = g.attributes.color as THREE.BufferAttribute;
-    positions.set(p.array as Float32Array, vOff * 3);
-    colors.set(c.array as Float32Array, vOff * 3);
-    vOff += p.count;
-    g.dispose();
-  }
-
-  const mergedGeo = new THREE.BufferGeometry();
-  mergedGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  mergedGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  disposables.push(mergedGeo);
-
-  const material = new THREE.MeshBasicMaterial({
+  const collarMaterial = new THREE.MeshStandardMaterial({
+    name: 'ramp_torch_collar_rims_mat',
+    map: albedo,
+    normalMap,
+    aoMap: ormMap,
+    roughnessMap: ormMap,
+    roughness: 1.0,
+    metalnessMap: ormMap,
+    metalness: 0.25,
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: albedo,
+    emissiveIntensity: 0.85,
     vertexColors: true,
     toneMapped: true,
   });
-  disposables.push(material);
+  const shaftMaterial = new THREE.MeshStandardMaterial({
+    name: 'ramp_torch_wood_shafts_mat',
+    map: albedo,
+    normalMap,
+    aoMap: ormMap,
+    roughnessMap: ormMap,
+    roughness: 1.0,
+    metalnessMap: ormMap,
+    metalness: 0.10,
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: albedo,
+    emissiveIntensity: 0.90,
+    vertexColors: true,
+    toneMapped: true,
+  });
+  disposables.push(collarMaterial, shaftMaterial);
 
-  const mesh = new THREE.Mesh(mergedGeo, material);
-  mesh.name = 'ramp_torch_collar_rims';
-  mesh.renderOrder = 1;
-  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(mesh);
-
-  return { group, material, disposables };
+  scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      const isCollar = obj.name.includes('collar');
+      obj.material = isCollar ? collarMaterial : shaftMaterial;
+      if (isCollar) obj.renderOrder = 1;
+      obj.userData = { unit: 'ramp', areaId: '3', partId: 'ramp.wall-torches-in-holders', baked: true, standin: false };
+      if (obj.geometry) {
+        const uv = obj.geometry.getAttribute('uv');
+        if (uv && !obj.geometry.getAttribute('uv1')) obj.geometry.setAttribute('uv1', uv);
+        disposables.push(obj.geometry);
+      }
+    }
+  });
+  group.add(scene);
+  return { group, collarMaterial, shaftMaterial, disposables };
 }
 
-/**
- * Charred-cedar wooden wall-torch shafts with pitch-soaked linen grip wraps,
- * upper bronze-socket neck cuff, and tapered forged-iron butt finials connecting
- * each wall-torch fire cup down through its wrought-iron sconce collar.
- * CPU-baked texture + vertex colors (1 draw call, zero runtime shader cost).
- */
-function createRampTorchWoodShafts(): {
-  group: THREE.Group;
-  material: THREE.MeshBasicMaterial;
-  disposables: { dispose(): void }[];
-} {
-  const group = new THREE.Group();
-  group.name = 'ramp_torch_wood_shafts_group';
+function mountRampBakedProp(
+  groupName: string,
+  partId: string,
+  scene: THREE.Group,
+  albedo: THREE.Texture,
+  normalMap: THREE.Texture,
+  ormMap: THREE.Texture,
+): { group: THREE.Group; disposables: { dispose(): void }[] } {
   const disposables: { dispose(): void }[] = [];
+  const group = new THREE.Group();
+  group.name = groupName;
+  group.userData = { unit: 'ramp', areaId: '3', partId, baked: true };
 
-  // CPU-baked 64x128 charred cedar wood grain + diagonal pitch-soaked linen grip wraps
-  const w = 64;
-  const h = 128;
-  const data = new Uint8Array(w * h * 4);
-  for (let y = 0; y < h; y++) {
-    const v = y / (h - 1); // 0 = butt finial, 1 = upper socket under bronze cup
-    for (let x = 0; x < w; x++) {
-      const u = x / (w - 1);
-      // Longitudinal split-cedar grain fibers + subtle knot waviness
-      const fiber =
-        0.52 +
-        0.24 * Math.sin(u * Math.PI * 16.0 + Math.sin(v * Math.PI * 4.0) * 1.1) +
-        0.14 * Math.cos(u * Math.PI * 34.0 + v * 5.0) +
-        0.10 * Math.sin(u * Math.PI * 62.0 - v * 9.0);
-      // Heat charring near the top socket (v > 0.78)
-      const charT = Math.max(0, Math.min(1, (v - 0.76) / 0.24));
-      let r = (108 + 38 * fiber) * (1.0 - 0.48 * charT);
-      let g = (68 + 26 * fiber) * (1.0 - 0.56 * charT);
-      let b = (36 + 15 * fiber) * (1.0 - 0.64 * charT);
-
-      // Pitch-soaked diagonal linen grip wrap bands along the middle shaft (v = 0.28..0.68)
-      if (v >= 0.26 && v <= 0.70) {
-        const bandPhase = (v * 14.0 + u * 2.0) % 1.0;
-        const seam = Math.exp(-(((bandPhase - 0.08) / 0.055) ** 2)) + Math.exp(-(((bandPhase - 0.94) / 0.055) ** 2));
-        const weave = 0.92 + 0.08 * Math.sin(u * Math.PI * 28.0) * Math.cos(v * Math.PI * 44.0);
-        const wrapFade = Math.min(1, (v - 0.26) / 0.04, (0.70 - v) / 0.04);
-        const wr = (82 * weave) * (1.0 - 0.55 * seam);
-        const wg = (58 * weave) * (1.0 - 0.58 * seam);
-        const wb = (35 * weave) * (1.0 - 0.60 * seam);
-        r = r * (1 - wrapFade) + wr * wrapFade;
-        g = g * (1 - wrapFade) + wg * wrapFade;
-        b = b * (1 - wrapFade) + wb * wrapFade;
-      }
-
-      // Dark forged-iron finial sleeve at the very bottom (v < 0.14) and upper bronze cuff (v > 0.90)
-      if (v < 0.14) {
-        const ironFade = Math.min(1, (0.14 - v) / 0.03);
-        const sheen = 0.85 + 0.25 * Math.sin(u * Math.PI * 8.0);
-        r = r * (1 - ironFade) + 52 * sheen * ironFade;
-        g = g * (1 - ironFade) + 42 * sheen * ironFade;
-        b = b * (1 - ironFade) + 34 * sheen * ironFade;
-      } else if (v > 0.89) {
-        const cuffFade = Math.min(1, (v - 0.89) / 0.03);
-        const sheen = 0.88 + 0.22 * Math.cos(u * Math.PI * 10.0);
-        r = r * (1 - cuffFade) + 118 * sheen * cuffFade;
-        g = g * (1 - cuffFade) + 76 * sheen * cuffFade;
-        b = b * (1 - cuffFade) + 40 * sheen * cuffFade;
-      }
-
-      const idx = (y * w + x) * 4;
-      data[idx] = Math.max(0, Math.min(255, Math.round(r)));
-      data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
-      data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
-      data[idx + 3] = 255;
-    }
-  }
-  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.needsUpdate = true;
-  disposables.push(tex);
-
-  const parts: THREE.BufferGeometry[] = [];
-  for (const torch of RAMP_WALL_TORCHES) {
-    const [cx, , cz] = torch.centre;
-    const fy = torch.firePoint[1];
-    const inward = torch.side === 'left' ? 1 : -1;
-
-    // Tapered lathe profile from butt finial (fy - 0.675) up into the bronze cup socket (fy - 0.188)
-    const pts = [
-      new THREE.Vector2(0.004, fy - 0.675), // pointed forged-iron butt finial tip
-      new THREE.Vector2(0.022, fy - 0.635), // finial shoulder
-      new THREE.Vector2(0.026, fy - 0.610), // iron butt ring
-      new THREE.Vector2(0.024, fy - 0.595), // lower cedar stave
-      new THREE.Vector2(0.032, fy - 0.490), // below iron collar
-      new THREE.Vector2(0.038, fy - 0.415), // linen-wrapped mid shaft
-      new THREE.Vector2(0.044, fy - 0.275), // upper wrapped grip
-      new THREE.Vector2(0.049, fy - 0.235), // charred neck below cup
-      new THREE.Vector2(0.060, fy - 0.190), // flared bronze-socket collar tucked into cup base
-    ];
-    const raw = new THREE.LatheGeometry(pts, 12);
-    raw.translate(cx, 0, cz);
-    const geo = raw.index ? raw.toNonIndexed() : raw.clone();
-    raw.dispose();
-    geo.computeVertexNormals();
-
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const norm = geo.attributes.normal as THREE.BufferAttribute;
-    const cols = new Float32Array(pos.count * 3);
-    const yMin = fy - 0.675;
-    const ySpan = 0.485;
-    for (let i = 0; i < pos.count; i++) {
-      const py = pos.getY(i);
-      const nx = norm.getX(i);
-      const ny = norm.getY(i);
-      const hNorm = Math.max(0, Math.min(1, (py - yMin) / ySpan));
-      // Warm downward firelight bounce from the flame above + inward-facing corridor fill vs wall-side shadow
-      const fireWarm = 0.46 + 0.68 * Math.pow(hNorm, 1.35);
-      const faceFill = 0.62 + 0.38 * Math.max(0, nx * inward * 0.75 + ny * 0.45 + 0.25);
-      // Slight shadow pinch right where the iron collar grips the shaft (fy - 0.452)
-      const collarOcc = 1.0 - 0.32 * Math.exp(-(((py - (fy - 0.452)) / 0.045) ** 2));
-      const m = fireWarm * faceFill * collarOcc;
-      cols[i * 3] = Math.min(1.15, m * 1.10);
-      cols[i * 3 + 1] = Math.min(1.05, m * 0.90);
-      cols[i * 3 + 2] = Math.min(0.95, m * 0.66);
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    parts.push(geo);
-  }
-
-  const mergedGeo = mergeGeometries(parts, false);
-  for (const p of parts) p.dispose();
-  if (!mergedGeo) {
-    const emptyMat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true });
-    disposables.push(emptyMat);
-    return { group, material: emptyMat, disposables };
-  }
-  disposables.push(mergedGeo);
-
-  const material = new THREE.MeshBasicMaterial({
-    name: 'ramp_torch_wood_shafts_mat',
-    map: tex,
-    vertexColors: true,
-    toneMapped: true,
+  const mat = new THREE.MeshStandardMaterial({
+    name: `${groupName}_mat`,
+    map: albedo,
+    normalMap,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    aoMap: ormMap,
+    aoMapIntensity: 1.0,
+    roughnessMap: ormMap,
+    roughness: 1.0,
+    metalnessMap: ormMap,
+    metalness: 1.0,
   });
-  disposables.push(material);
+  disposables.push(mat);
 
-  const mesh = new THREE.Mesh(mergedGeo, material);
-  mesh.name = 'ramp_torch_wood_shafts';
-  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(mesh);
-
-  return { group, material, disposables };
+  scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      obj.material = mat;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      obj.userData = { unit: 'ramp', areaId: '3', partId, baked: true, standin: false };
+      if (obj.geometry) {
+        const uv = obj.geometry.getAttribute('uv');
+        if (uv && !obj.geometry.getAttribute('uv1')) obj.geometry.setAttribute('uv1', uv);
+        disposables.push(obj.geometry);
+      }
+    }
+  });
+  group.add(scene);
+  return { group, disposables };
 }
 
 function loadTexture(
@@ -3289,10 +2655,31 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     textures.push(t);
     return t;
   };
-  const [gltf, pack0, pack1] = await Promise.all([
-    new GLTFLoader().loadAsync(`${baseUrl}/${manifest.mesh}`),
+  const gltfLoader = new GLTFLoader();
+  const loadPropPack = (prefix: string) =>
+    Promise.all([
+      gltfLoader.loadAsync(`${baseUrl}/${prefix}.glb`),
+      loadTexture(texLoader, `${baseUrl}/${prefix}_albedo.png`, THREE.SRGBColorSpace, false, 1).then(keep),
+      loadTexture(texLoader, `${baseUrl}/${prefix}_normal.png`, THREE.NoColorSpace, false, 1).then(keep),
+      loadTexture(texLoader, `${baseUrl}/${prefix}_orm.png`, THREE.NoColorSpace, false, 1).then(keep),
+    ]);
+
+  const [
+    gltf, pack0, pack1,
+    [brazierGltf, brazierAlbedo, brazierNormal, brazierOrm],
+    [dartHolesGltf, dartHolesAlbedo, dartHolesNormal, dartHolesOrm],
+    [wallTorchesGltf, wallTorchesAlbedo, wallTorchesNormal, wallTorchesOrm],
+    [cobwebsGltf, cobwebsAlbedo, cobwebsNormal, cobwebsOrm],
+    [dartsGltf, dartsAlbedo, dartsNormal, dartsOrm],
+  ] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/${manifest.mesh}`),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false, 1).then(keep),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false, 1).then(keep),
+    loadPropPack('brazier'),
+    loadPropPack('dart_holes'),
+    loadPropPack('wall_torches'),
+    loadPropPack('cobwebs'),
+    loadPropPack('darts'),
   ]);
 
   const uniforms = createRampLightUniforms();
@@ -4069,7 +3456,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const entrancePortal = createRampEntranceDaylightPortal();
   group.add(entrancePortal.group);
 
-  const heroBrazier = createRampHeroBrazier();
+  const heroBrazier = mountRampHeroBrazier(brazierGltf.scene, brazierAlbedo, brazierNormal, brazierOrm);
   group.add(heroBrazier.group);
 
   const getSandWallCrest = extractSandWallCrest(gltf.scene);
@@ -4077,23 +3464,24 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const sandFeather = createRampSandFeatherStrips(getSandWallCrest);
   group.add(sandFeather.group);
 
-  const dartBezels = createRampDartBezels();
+  const dartBezels = mountRampDartBezels(dartHolesGltf.scene, dartHolesAlbedo, dartHolesNormal, dartHolesOrm);
   group.add(dartBezels.group);
 
   const depthHaze = createRampDepthHaze();
   group.add(depthHaze.group);
 
-  const cornerCobwebs = createRampCornerCobwebs();
+  const cornerCobwebs = mountRampCornerCobwebs(cobwebsGltf.scene, cobwebsAlbedo, cobwebsNormal, cobwebsOrm);
   group.add(cornerCobwebs.group);
 
   const ceilingCorbels = createRampCeilingCorbels(getSandWallCrest);
   group.add(ceilingCorbels.group);
 
-  const torchCollarRims = createRampTorchCollarRims();
-  group.add(torchCollarRims.group);
+  const wallTorches = mountRampWallTorches(wallTorchesGltf.scene, wallTorchesAlbedo, wallTorchesNormal, wallTorchesOrm);
+  group.add(wallTorches.group);
 
-  const torchWoodShafts = createRampTorchWoodShafts();
-  group.add(torchWoodShafts.group);
+  const trapDarts = mountRampBakedProp('ramp_darts_baked', 'ramp.darts', dartsGltf.scene, dartsAlbedo, dartsNormal, dartsOrm);
+  group.add(trapDarts.group);
+
 
   // Night-escape-only dark shadowed stone seal tucked between the top of the bottom doorway lintel
   // (z = -27.5..-27.96) and the sloped ramp ceiling (seals the thin light-grey gap lit by escape ambient fill
@@ -4129,8 +3517,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     uniforms.uRampB.value.set(w[3], w[4], w[5]);
     const torchAvg = Math.max(0, Math.min(1.15, ((fireStrengths[1] ?? 0) + (fireStrengths[2] ?? 0) + (fireStrengths[3] ?? 0)) / 3));
     const rimScale = 0.18 + 0.82 * torchAvg;
-    torchCollarRims.material.color.setRGB(rimScale, rimScale, rimScale);
-    torchWoodShafts.material.color.setRGB(rimScale, rimScale, rimScale);
+    wallTorches.collarMaterial.color.setRGB(rimScale, rimScale, rimScale);
+    wallTorches.shaftMaterial.color.setRGB(rimScale, rimScale, rimScale);
   };
   const setTrapPressed = (pressed01: number): void => {
     if (!trapStone) return;
@@ -4154,8 +3542,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of depthHaze.disposables) d.dispose();
     for (const d of cornerCobwebs.disposables) d.dispose();
     for (const d of ceilingCorbels.disposables) d.dispose();
-    for (const d of torchCollarRims.disposables) d.dispose();
-    for (const d of torchWoodShafts.disposables) d.dispose();
+    for (const d of wallTorches.disposables) d.dispose();
+    for (const d of trapDarts.disposables) d.dispose();
     nightLintelGeo.dispose();
     nightLintelMat.dispose();
   };
