@@ -926,7 +926,12 @@ async function loadSingleKing(
         lowGeom = obj.geometry;
       }
     });
-    if (lowGeom) disposables.push(lowGeom);
+    if (lowGeom) {
+      if (!lowGeom.attributes.uv1 && lowGeom.attributes.uv) {
+        lowGeom.setAttribute('uv1', lowGeom.attributes.uv);
+      }
+      disposables.push(lowGeom);
+    }
   }
 
   if (usesSharedKing2) {
