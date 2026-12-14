@@ -175,9 +175,9 @@
   },
   "keyroom": {
    "file": "keyroom.glb",
-   "bytes": 126160,
-   "mb": 0.12,
-   "sha256": "f78c77738184514a46da4f3d2f7e66c20b56b971d4f3867634afdf310982ebfb",
+   "bytes": 188300,
+   "mb": 0.18,
+   "sha256": "241787efae4e97df028587e247a5a5c3bb682b68fc1d516fb00ad576c303dd05",
    "parts": [
     {
      "node": "bk_keyroom_shell",
@@ -220,15 +220,31 @@
      "materials": [
       "bk_bronze_spike"
      ]
+    },
+    {
+     "node": "bk_keyroom_door_entry",
+     "triangles": 984,
+     "drawCalls": 1,
+     "materials": [
+      "bk_sandstone_slab"
+     ]
+    },
+    {
+     "node": "bk_keyroom_door_exit",
+     "triangles": 720,
+     "drawCalls": 1,
+     "materials": [
+      "bk_sandstone_slab"
+     ]
     }
    ],
    "instances": {
     "bk_keyroom_spike": 45
    },
-   "triangles": 9344,
-   "drawCalls": 7
+   "triangles": 11048,
+   "drawCalls": 9
   }
  },
  "textureMb": 14.734,
- "glbMb": 0.279
+ "glbMb": 0.339
 }

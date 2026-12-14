@@ -645,6 +645,26 @@ for k in range(len(prof) - 1):
         m.face(ps, uvs, M_SPIKE)
 spike = m.finish(smooth=True)
 
+# -- the two drop-door slabs (entry: 1.2 x 2.2 x 0.30, exit: 1.0 x 2.0 x 0.30), centred at origin as the runtime moves them
+def build_door_slab(name, w, h, d, z_ref, seed):
+    dm = Mesh(name)
+    hw, hh, hd = w / 2, h / 2, d / 2
+    door_shade = lambda p: sk((p[0], FLOOR + hh + p[1], z_ref + p[2]))
+    # Main carved sandstone slab
+    dm.box((-hw, -hh, -hd), (hw, hh, hd), M_SLAB, TS, 0.14, door_shade)
+    # Two proud horizontal stone relief bands matching the key room drop-door profile
+    bw, bh, bd = (w - 0.12) / 2, 0.04, (d + 0.03) / 2
+    for sy in (0.28 * h, -0.28 * h):
+        dm.box((-bw, sy - bh, -bd), (bw, sy + bh, bd), M_SLAB, TS, 0.14, door_shade)
+    ob = dm.finish(weld=True)
+    rough(ob, 0.007, 3.2, seed=seed)
+    for poly in ob.data.polygons:
+        poly.use_smooth = True
+    return ob
+
+door_entry = build_door_slab("bk_keyroom_door_entry", DOOR6_IN["width"], DOOR6_IN["height"], 0.30, K_Z0, seed=11.1)
+door_exit = build_door_slab("bk_keyroom_door_exit", DOOR6_OUT["width"], DOOR6_OUT["height"], 0.30, K_Z1, seed=12.7)
+
 # ---- bakes -----------------------------------------------------------------------------------------------------
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
@@ -738,7 +758,7 @@ def tris(ob):
 
 
 bridge_objs = [bridge_shell, blade] + planks
-keyroom_objs = [keyroom_shell, keyroom_frames, pedestal, slab, spike]
+keyroom_objs = [keyroom_shell, keyroom_frames, pedestal, slab, spike, door_entry, door_exit]
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, "bk.blend"))
 export(os.path.join(OUT, "bridge.glb"), bridge_objs)
 export(os.path.join(OUT, "keyroom.glb"), keyroom_objs)
