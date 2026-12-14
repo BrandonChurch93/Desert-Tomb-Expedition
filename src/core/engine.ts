@@ -2302,6 +2302,7 @@ export class Engine {
     inv.brush.location = 'rides_at';
     inv.prybar.location = 'rides_at';
     inv.disc.location = 'door_slab_embedded';
+    s.tools.positions.disc = [0, 0.9, 0.32];
     inv.key.location = 'sarcophagus';
     this.syncBlockoutVisuals();
   }
