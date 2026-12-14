@@ -288,3 +288,81 @@ export async function loadCampAreaHero(
     },
   };
 }
+
+export interface LoadedCampAsset {
+  readonly group: THREE.Group;
+  readonly meshes: readonly THREE.Mesh[];
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the Blender-authored galvanized expedition metal cans (`camp.metal-cans`)
+ * with Cycles-baked weathered zinc & Sahara dust PBR maps.
+ */
+export async function loadCampMetalCans(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_metal_cans.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_metal_cans_orm.png`, false),
+  ]);
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'camp_metal_cans_baked',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    aoMap: ormTex,
+    aoMapIntensity: 0.7,
+    roughnessMap: ormTex,
+    roughness: 0.85,
+    metalness: 0.42,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_metal_cans_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.metal-cans';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
