@@ -30,54 +30,6 @@ function clampByte(v: number): number {
   return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
 }
 
-/** Smooth 2D value noise tiled on [0, periodX) x [0, periodY) using stateless integer hashing. */
-function tiledNoise2DAniso(
-  seed: number,
-  streamHash: number,
-  u: number,
-  v: number,
-  periodX: number,
-  periodY: number,
-): number {
-  const x = u * periodX;
-  const y = v * periodY;
-  const x0 = Math.floor(x);
-  const y0 = Math.floor(y);
-  const fx = x - x0;
-  const fy = y - y0;
-  const sx = fx * fx * (3 - 2 * fx);
-  const sy = fy * fy * (3 - 2 * fy);
-
-  const ix0 = ((x0 % periodX) + periodX) % periodX;
-  const iy0 = ((y0 % periodY) + periodY) % periodY;
-  const ix1 = (ix0 + 1) % periodX;
-  const iy1 = (iy0 + 1) % periodY;
-
-  const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
-  const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
-  const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
-  const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
-
-  const nx0 = n00 + (n10 - n00) * sx;
-  const nx1 = n01 + (n11 - n01) * sx;
-  return nx0 + (nx1 - nx0) * sy;
-}
-
-/** 3-octave anisotropically tiled fractal noise in [0, 1] (seamless on [0, 1] in both u and v). */
-function fbmTiledAniso(
-  seed: number,
-  streamHash: number,
-  u: number,
-  v: number,
-  periodX: number,
-  periodY: number,
-): number {
-  const n1 = tiledNoise2DAniso(seed, streamHash, u, v, periodX, periodY);
-  const n2 = tiledNoise2DAniso(seed, streamHash ^ 0x2f6e2b1, u, v, periodX * 2, periodY * 2);
-  const n3 = tiledNoise2DAniso(seed, streamHash ^ 0x517cc1b, u, v, periodX * 4, periodY * 4);
-  return n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
-}
-
 /** Smooth 2D value noise tiled on [0, period) using stateless integer hashing. */
 function tiledNoise2D(
   seed: number,
@@ -247,6 +199,27 @@ function buildRgbaTexture(
   };
 }
 
+export const SAND_STREAM_SPRITE_TEXTURE_URL = '/assets/escape/maps/sand_stream_sprite.png';
+
+function loadSandStreamSpriteTexture(): { texture: THREE.Texture; byteSize: number } {
+  let tex: THREE.Texture;
+  if (typeof document !== 'undefined') {
+    tex = new THREE.TextureLoader().load(SAND_STREAM_SPRITE_TEXTURE_URL);
+  } else {
+    // Headless Node test fallback (1x1 golden-ochre texel; no DOM Image available)
+    const fallbackData = new Uint8Array([224, 188, 132, 200]);
+    tex = new THREE.DataTexture(fallbackData, 1, 1, THREE.RGBAFormat);
+    tex.needsUpdate = true;
+  }
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  return { texture: tex, byteSize: 512 * 512 * 4 };
+}
+
 export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): EscapeTextureAtlas {
   const { textureSize } = getEscapeTierConfig(tier);
   const s = textureSize;
@@ -255,7 +228,6 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
   const hStone = hashString('escape.tex.crackedSandstone');
   const hCeiling = hashString('escape.tex.starCeilingChunk');
   const hGold = hashString('escape.tex.gildedKing');
-  const hCurtain = hashString('escape.tex.sandCurtain');
   const hDust = hashString('escape.tex.dustHaze');
   const hShaft = hashString('escape.tex.daylightShaft');
 
@@ -361,53 +333,8 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     return { roughness: 0.2 + scratch * 0.16, height: 0.65 + scratch * 0.25 };
   });
 
-  // 5. Pouring sand curtain: volumetric cascading sand filaments with feathered Gaussian dust edges
-  const sandCurtainRes = buildRgbaTexture(
-    s,
-    s,
-    1,
-    2,
-    THREE.ClampToEdgeWrapping,
-    THREE.RepeatWrapping,
-    (u, v, out) => {
-      const du = Math.abs(Math.min(1, Math.max(0, u)) - 0.5) * 2;
-      // Wide feathered outer dust halo reaching strict 0 well before quad edge (zero ribbon seam)
-      const outerFade = du >= 0.94 ? 0 : Math.pow(1 - Math.pow(du / 0.94, 2.2), 1.35);
-      const dustEnvelope = Math.exp(-du * du * 2.5) * outerFade;
-      // Fuller multi-strand inner cascade core for silky sunlit volume (SR3 12)
-      const coreEnvelope = Math.exp(-du * du * 6.8) * outerFade;
-
-      const warpU = (fbmTiledAniso(seed, hCurtain ^ 0x31a9, u, v, 8, 2) - 0.5) * 0.11;
-      const streaks = fbmTiledAniso(seed, hCurtain, u + warpU, v, 43, 4);
-      const fineFall = tiledNoise2DAniso(seed, hCurtain ^ 0x6b22c1, u, v, 134, 45);
-      const grainFall = tiledNoise2DAniso(seed, hCurtain ^ 0x4e7a, u + warpU * 0.5, v, 640, 240);
-      const wispBreakup = fbmTiledAniso(seed, hCurtain ^ 0x94d3, u, v, 19, 7);
-      // Multi-frequency braided vertical sand filaments catching desert sunlight down the cascade
-      const braidWide = 0.5 + 0.5 * Math.sin(((u + warpU * 0.9) * 7.0 + streaks * 0.85) * Math.PI * 2);
-      const braidFine = 0.5 + 0.5 * Math.sin(((u - warpU * 0.7) * 16.0 + fineFall * 0.95) * Math.PI * 2);
-      const braidMix = braidWide * 0.64 + braidFine * 0.36;
-      const filamentBoost = 0.40 + braidMix * 0.60;
-
-      const coreFilaments =
-        coreEnvelope * filamentBoost * (0.44 + streaks * 0.42 + fineFall * 0.22 + grainFall * 0.18);
-      const outerDustVeil =
-        dustEnvelope * (0.20 + wispBreakup * 0.46 + fineFall * 0.16 + grainFall * 0.10);
-      const density = Math.min(1, coreFilaments * 0.88 + outerDustVeil * 0.58);
-
-      // Sunlit ivory-gold sand threads contrasting over warm golden-ochre shadow troughs (SR3 12)
-      const coreLit = Math.min(
-        1,
-        Math.pow(
-          Math.max(0, coreEnvelope * (0.34 + braidMix * 0.44 + streaks * 0.28 + grainFall * 0.18)),
-          1.15,
-        ),
-      );
-      out[0] = Math.round(186 + coreLit * 68);
-      out[1] = Math.round(138 + coreLit * 100);
-      out[2] = Math.round(78 + coreLit * 120);
-      out[3] = Math.min(255, Math.round(density * 244));
-    },
-  );
+  // 5. Pouring sand curtain: pre-baked 512x512 RGBA sprite from pipeline/escape/build_sand_stream_sprite.mjs
+  const sandCurtainRes = loadSandStreamSpriteTexture();
 
   // 6. Billowing collapse dust/haze sheet alpha (turbulent golden-ochre plumes, soft radial falloff)
   const dustHazeRes = buildRgbaTexture(
