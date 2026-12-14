@@ -39,9 +39,9 @@ JARS = [
         "tilt_x": 0.022,
         "tilt_z": -0.015,
         "phase": 0.4,
-        "base_rgb": (0.76, 0.65, 0.52),
-        "blush_rgb": (0.62, 0.49, 0.37),
-        "cloth_rgb": (0.82, 0.78, 0.69),
+        "base_rgb": (0.48, 0.40, 0.31),
+        "blush_rgb": (0.37, 0.29, 0.22),
+        "cloth_rgb": (0.58, 0.54, 0.46),
         "u_jar": (0.01, 0.32),
         "u_cloth": (0.01, 0.22),
         "seed": 101,
@@ -59,9 +59,9 @@ JARS = [
         "tilt_x": -0.018,
         "tilt_z": 0.020,
         "phase": 2.35,
-        "base_rgb": (0.66, 0.44, 0.30),
-        "blush_rgb": (0.50, 0.30, 0.20),
-        "cloth_rgb": (0.77, 0.73, 0.64),
+        "base_rgb": (0.41, 0.29, 0.21),
+        "blush_rgb": (0.30, 0.20, 0.14),
+        "cloth_rgb": (0.53, 0.49, 0.42),
         "u_jar": (0.34, 0.65),
         "u_cloth": (0.24, 0.45),
         "seed": 202,
@@ -79,9 +79,9 @@ JARS = [
         "tilt_x": 0.014,
         "tilt_z": 0.018,
         "phase": 4.15,
-        "base_rgb": (0.57, 0.53, 0.48),
-        "blush_rgb": (0.44, 0.40, 0.35),
-        "cloth_rgb": (0.72, 0.69, 0.62),
+        "base_rgb": (0.39, 0.35, 0.30),
+        "blush_rgb": (0.29, 0.26, 0.22),
+        "cloth_rgb": (0.49, 0.46, 0.40),
         "u_jar": (0.67, 0.98),
         "u_cloth": (0.47, 0.68),
         "seed": 303,
@@ -358,25 +358,25 @@ def paint_maps(albedo_px: int = 512, detail_px: int = 256) -> np.ndarray:
         col = base[None, None, :] * (1.0 - blush_w[:, :, None]) + blush[None, None, :] * blush_w[:, :, None]
 
         throw = np.sin(lv * 180.0 + 1.5 * n2) * 0.5 + 0.5
-        col *= (0.94 + 0.09 * throw[:, :, None]) * (0.90 + 0.18 * n2[:, :, None])
+        col *= (0.97 + 0.035 * throw[:, :, None]) * (0.86 + 0.24 * n2[:, :, None])
 
-        sand_dust = np.clip((0.18 - lv) / 0.18, 0.0, 1.0) ** 1.6
-        sand_rgb = np.array([0.74, 0.64, 0.49], dtype=np.float32)
-        col = col * (1.0 - 0.45 * sand_dust[:, :, None]) + sand_rgb[None, None, :] * (0.45 * sand_dust[:, :, None])
+        sand_dust = np.clip((0.20 - lv) / 0.20, 0.0, 1.0) ** 1.5
+        sand_rgb = np.array([0.46, 0.39, 0.30], dtype=np.float32)
+        col = col * (1.0 - 0.50 * sand_dust[:, :, None]) + sand_rgb[None, None, :] * (0.50 * sand_dust[:, :, None])
 
         crack = np.zeros((S, S), dtype=np.float32)
         jr = np.random.default_rng(spec["seed"])
-        for _ in range(3):
-            cu = jr.uniform(0.15, 0.85)
-            cv0 = jr.uniform(0.18, 0.45)
-            cv1 = min(0.88, cv0 + jr.uniform(0.22, 0.38))
-            wiggle = 0.025 * np.sin(lv * 26.0 + jr.uniform(0, 6.28)) + 0.012 * np.cos(lv * 62.0)
+        for _ in range(2):
+            cu = jr.uniform(0.18, 0.82)
+            cv0 = jr.uniform(0.22, 0.48)
+            cv1 = min(0.84, cv0 + jr.uniform(0.16, 0.28))
+            wiggle = 0.014 * np.sin(lv * 28.0 + jr.uniform(0, 6.28)) + 0.006 * np.cos(lv * 68.0)
             dist = np.abs(lu - (cu + wiggle))
             seg = (lv >= cv0) & (lv <= cv1)
-            crack = np.maximum(crack, np.where(seg, np.clip(1.0 - dist / 0.009, 0.0, 1.0), 0.0))
+            crack = np.maximum(crack, np.where(seg, np.clip(1.0 - dist / 0.0042, 0.0, 1.0), 0.0))
 
-        col *= (1.0 - 0.48 * crack[:, :, None])
-        h = 0.52 + 0.08 * throw + 0.06 * (n2 - 0.5) - 0.38 * crack
+        col *= (1.0 - 0.32 * crack[:, :, None])
+        h = 0.52 + 0.035 * throw + 0.08 * (n2 - 0.5) - 0.24 * crack
         rg = np.clip(0.86 + 0.08 * (n1 - 0.5) + 0.08 * sand_dust, 0.76, 0.96)
 
         for c in range(3):
@@ -402,7 +402,7 @@ def paint_maps(albedo_px: int = 512, detail_px: int = 256) -> np.ndarray:
 
     mask = (U >= 0.70) & (V >= 0.53)
     twist = np.sin((U * 85.0 + V * 140.0)) * 0.5 + 0.5
-    hemp = np.array([0.46, 0.34, 0.21], dtype=np.float32)
+    hemp = np.array([0.28, 0.21, 0.13], dtype=np.float32)
     col = hemp[None, None, :] * (0.78 + 0.34 * twist[:, :, None]) * (0.90 + 0.16 * n2[:, :, None])
     for c in range(3):
         alb[:, :, c] = np.where(mask, col[:, :, c], alb[:, :, c])
