@@ -121,4 +121,51 @@ describe('Phase 6 film shot table, Hands T164 tool seeds, and kit limits (Turn 4
       }
     }
   });
+
+  it('wires m3-s1, m3-s2, m7-s5..m7-s7, m9-s1, m9-s2 to exact real recorded walk states', () => {
+    const mid = (id: string) => {
+      const row = getFilmShotRow(id);
+      return computeFilmState(Math.floor(row.frames / 2), id);
+    };
+    const litIndices = (flags: readonly boolean[] | undefined) =>
+      (flags ?? []).map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
+
+    // Ramp shots: brazier lit by mid-frame, ramp wall torches still unlit at ramp_dart_trap->ramp_past_trap
+    const sM3s1 = mid('m3-s1');
+    expect(sM3s1.realWalkTick).toBe(5823);
+    expect(sM3s1.mechanisms.rampBrazierLit).toBe(true);
+    expect(sM3s1.mechanisms.rampWallTorchesLit).toEqual([false, false, false]);
+
+    const sM3s2 = mid('m3-s2');
+    expect(sM3s2.realWalkTick).toBe(6361);
+    expect(sM3s2.mechanisms.rampBrazierLit).toBe(true);
+    expect(sM3s2.mechanisms.rampWallTorchesLit).toEqual([false, false, false]);
+    expect(sM3s2.mechanisms.dartStonePressed).toBe(true);
+
+    // Scorpion shots: exact real walk has 6/16 gallery torches lit ([0, 2, 4, 9, 11, 13])
+    for (const [id, expectedTick, expectedDefeated] of [
+      ['m7-s5', 16242, false],
+      ['m7-s6', 16425, false],
+      ['m7-s7', 16720, true],
+    ] as const) {
+      const st = mid(id);
+      expect(st.realWalkTick).toBe(expectedTick);
+      expect(litIndices(st.mechanisms.galleryTorchesLit)).toEqual([0, 2, 4, 9, 11, 13]);
+      expect(st.mechanisms.scorpionDefeated).toBe(expectedDefeated);
+    }
+
+    // Escape shots: m9-s1 has 8/16 gallery torches lit; m9-s2 has pillars oil + ramp brazier + 3 ramp torches lit
+    const sM9s1 = mid('m9-s1');
+    expect(sM9s1.realWalkTick).toBe(18686);
+    expect(litIndices(sM9s1.mechanisms.galleryTorchesLit)).toEqual([0, 2, 4, 6, 9, 11, 13, 15]);
+    expect(sM9s1.mechanisms.burialOilLit).toBe(true);
+    expect(sM9s1.mechanisms.escapeActive).toBe(true);
+
+    const sM9s2 = mid('m9-s2');
+    expect(sM9s2.realWalkTick).toBe(20168);
+    expect(sM9s2.mechanisms.pillarsOilLit).toBe(true);
+    expect(sM9s2.mechanisms.rampBrazierLit).toBe(true);
+    expect(sM9s2.mechanisms.rampWallTorchesLit).toEqual([true, true, true]);
+    expect(sM9s2.mechanisms.escapeActive).toBe(true);
+  });
 });

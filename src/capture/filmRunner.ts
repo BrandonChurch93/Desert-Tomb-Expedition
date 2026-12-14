@@ -39,6 +39,9 @@ export interface FilmLightingState {
 
 export interface FilmMechanismSnapshot {
   readonly tombDoorOpenProgress?: number;
+  readonly rampBrazierLit?: boolean;
+  readonly rampWallTorchesLit?: readonly [boolean, boolean, boolean];
+  readonly dartStonePressed?: boolean;
   readonly pillarsOilLit?: boolean;
   readonly pillarsBeamAligned?: boolean;
   readonly pillarsDoorOpen?: boolean;
@@ -50,6 +53,7 @@ export interface FilmMechanismSnapshot {
   readonly bridgeSwingProgress?: number;
   readonly bridgeOilBasinLit?: boolean;
   readonly bridgeFarBowlsLit?: boolean;
+  readonly keyRoomWallTorchesLit?: readonly [boolean, boolean];
   readonly galleryTorchesLit?: readonly boolean[];
   readonly scorpionDefeated?: boolean;
   readonly burialOilLit?: boolean;
@@ -99,6 +103,7 @@ export interface FilmFrameState {
   readonly cameraProposal: boolean;
   readonly frame: number;
   readonly tick: number;
+  readonly realWalkTick?: number;
   readonly globalFrame: number;
   readonly globalTick: number;
   readonly t: number;
@@ -762,6 +767,117 @@ function getGalleryWalkLegs(): Readonly<Record<string, readonly GalleryWalkTickS
   return cachedGalleryWalkLegs;
 }
 
+interface RealWalkShotSnapshot {
+  readonly tick: number;
+  readonly mechanisms: FilmMechanismSnapshot;
+}
+
+type RealWalkWiredShotId = 'm3-s1' | 'm3-s2' | 'm7-s5' | 'm7-s6' | 'm7-s7' | 'm9-s1' | 'm9-s2';
+
+const REAL_WALK_WIRED_SHOTS = new Set<string>([
+  'm3-s1',
+  'm3-s2',
+  'm7-s5',
+  'm7-s6',
+  'm7-s7',
+  'm9-s1',
+  'm9-s2',
+]);
+
+let cachedRealWalkShotLegs: Readonly<Record<RealWalkWiredShotId, readonly RealWalkShotSnapshot[]>> | null = null;
+
+/**
+ * Runs the real recorded walk (`WalkSimulation(1922, 60)` executing `buildFullRouteScript({ includeTreasury: false, escapeRun: true })`)
+ * once and captures the exact per-tick mechanism/fire state for the 7 shots whose prior wiring showed
+ * states the real walk never produces:
+ * - Two ramp shots: m3-s1 (ramp_top -> ramp_brazier_lit + wait), m3-s2 (ramp_dart_trap -> ramp_past_trap)
+ * - Three scorpion shots: m7-s5, m7-s6 (gallery_scorpion_fight), m7-s7 (gallery_scorpion_defeated)
+ * - Two escape shots: m9-s1 (escape_gallery_start -> escape_gallery_run), m9-s2 (escape_bridge_span_run -> escape_ramp_run)
+ */
+function getRealWalkShotLegs(): Readonly<Record<RealWalkWiredShotId, readonly RealWalkShotSnapshot[]>> {
+  if (cachedRealWalkShotLegs) return cachedRealWalkShotLegs;
+  const sim = new WalkSimulation(1922, FILM_TICK_HZ);
+  const fullScript = buildFullRouteScript({ includeTreasury: false, escapeRun: true });
+  const byTick: RealWalkShotSnapshot[] = [];
+
+  const captureSnap = (): RealWalkShotSnapshot => {
+    const m = sim.state.mechanisms;
+    return {
+      tick: sim.state.tick,
+      mechanisms: {
+        tombDoorOpenProgress: m.tombDoorOpenProgress,
+        rampBrazierLit: m.rampBrazierLit,
+        rampWallTorchesLit: [m.rampWallTorchesLit[0], m.rampWallTorchesLit[1], m.rampWallTorchesLit[2]],
+        dartStonePressed: m.dartStonePressed,
+        pillarsOilLit: m.pillarsOilLit,
+        sunBeamHitsSeal: m.sunBeamHitsSeal,
+        pillarsFarDoorOpenProgress: m.pillarsFarDoorOpenProgress,
+        mirrorsAligned: [m.mirrorsAligned[0], m.mirrorsAligned[1], m.mirrorsAligned[2], m.mirrorsAligned[3]],
+        bridgeSwingProgress: m.bridgeSwingProgress,
+        bridgeOilBasinLit: m.bridgeOilBasinLit,
+        bridgeFarBowlsLit: m.bridgeFarBowlsLit,
+        keyRoomWallTorchesLit: [m.keyRoomWallTorchesLit[0], m.keyRoomWallTorchesLit[1]],
+        galleryTorchesLit: [...m.galleryTorchesLit],
+        scorpionDefeated: m.scorpionDefeated,
+        burialOilLit: m.burialOilLit,
+        sarcophagusLidOpenProgress: m.sarcophagusLidOpenProgress,
+        maskLifted: m.maskLifted,
+        escapeActive: m.escapeActive,
+      },
+    };
+  };
+
+  byTick.push(captureSnap());
+  sim.onTick = () => {
+    byTick.push(captureSnap());
+  };
+
+  const cmdEndTick: number[] = [];
+  for (let i = 0; i < fullScript.length; i++) {
+    sim.runScript([fullScript[i]]);
+    cmdEndTick.push(sim.state.tick);
+  }
+  sim.onTick = undefined;
+
+  const findCmdIdx = (pred: (c: (typeof fullScript)[number], i: number) => boolean): number => {
+    const idx = fullScript.findIndex(pred);
+    if (idx < 0) throw new Error('Real walk script missing expected command for film state wiring');
+    return idx;
+  };
+
+  const rampTopIdx = findCmdIdx((c) => c.targetStateId === 'ramp_top');
+  const rampBrazierIdx = findCmdIdx((c) => c.targetStateId === 'ramp_brazier_lit');
+  const rampDartIdx = findCmdIdx((c) => c.targetStateId === 'ramp_dart_trap');
+  const rampPastIdx = findCmdIdx((c) => c.targetStateId === 'ramp_past_trap');
+  const scorpFightIdx = findCmdIdx((c) => c.targetStateId === 'gallery_scorpion_fight');
+  const scorpDefeatedIdx = findCmdIdx((c) => c.targetStateId === 'gallery_scorpion_defeated');
+  const escGalleryStartIdx = findCmdIdx((c) => c.targetStateId === 'escape_gallery_start');
+  const escGalleryRunIdx = findCmdIdx((c) => c.targetStateId === 'escape_gallery_run');
+  const escBridgeSpanIdx = findCmdIdx((c) => c.targetStateId === 'escape_bridge_span_run');
+  const escRampRunIdx = findCmdIdx((c) => c.targetStateId === 'escape_ramp_run');
+
+  const sliceTicks = (startTick: number, endTick: number): readonly RealWalkShotSnapshot[] =>
+    byTick.slice(startTick, endTick + 1);
+
+  cachedRealWalkShotLegs = {
+    // m3-s1: ramp_top -> end of 4s wait after light_ramp_brazier
+    'm3-s1': sliceTicks(cmdEndTick[rampTopIdx], cmdEndTick[rampBrazierIdx + 1]),
+    // m3-s2: ramp_dart_trap -> ramp_past_trap (brazier lit, ramp wall torches still unlit)
+    'm3-s2': sliceTicks(cmdEndTick[rampDartIdx], cmdEndTick[rampPastIdx]),
+    // m7-s5: gallery_scorpion_fight arrival -> end of wait after strike 1 (6/16 torches lit)
+    'm7-s5': sliceTicks(cmdEndTick[scorpFightIdx], cmdEndTick[scorpFightIdx + 2]),
+    // m7-s6: strike 2 -> end of wait after strike 3 (6/16 torches lit)
+    'm7-s6': sliceTicks(cmdEndTick[scorpFightIdx + 2] + 1, cmdEndTick[scorpDefeatedIdx - 1]),
+    // m7-s7: gallery_scorpion_defeated -> approach to far end before lighting [6, 15] (6/16 torches lit)
+    'm7-s7': sliceTicks(cmdEndTick[scorpDefeatedIdx], cmdEndTick[scorpDefeatedIdx + 1]),
+    // m9-s1: escape_gallery_start -> escape_gallery_run (8/16 torches lit)
+    'm9-s1': sliceTicks(cmdEndTick[escGalleryStartIdx], cmdEndTick[escGalleryRunIdx]),
+    // m9-s2: escape_bridge_span_run -> escape_ramp_run (pillars oil + ramp brazier + 3 ramp torches lit)
+    'm9-s2': sliceTicks(cmdEndTick[escBridgeSpanIdx], cmdEndTick[escRampRunIdx]),
+  };
+  return cachedRealWalkShotLegs;
+}
+
 /**
  * Derive the complete world state for shot frame n (0 <= n < row.frames)
  * purely from tick = 2 * n (closed form; zero dependence on prior frames).
@@ -784,6 +900,13 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
       : undefined;
   const gallerySnap = galleryLeg
     ? galleryLeg[Math.min(galleryLeg.length - 1, Math.round(t * (galleryLeg.length - 1)))]
+    : undefined;
+
+  const realWalkLeg = REAL_WALK_WIRED_SHOTS.has(row.id)
+    ? getRealWalkShotLegs()[row.id as RealWalkWiredShotId]
+    : undefined;
+  const realWalkSnap = realWalkLeg
+    ? realWalkLeg[Math.min(realWalkLeg.length - 1, Math.round(t * (realWalkLeg.length - 1)))]
     : undefined;
 
   const tick = frame * TICKS_PER_FILM_FRAME;
@@ -811,7 +934,24 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
 
   const mechanisms: FilmMechanismSnapshot = gallerySnap
     ? { ...wiring.mechanisms, galleryTorchesLit: [...gallerySnap.galleryTorchesLit] }
-    : { ...wiring.mechanisms };
+    : realWalkSnap
+      ? {
+          ...wiring.mechanisms,
+          ...realWalkSnap.mechanisms,
+          rampWallTorchesLit: realWalkSnap.mechanisms.rampWallTorchesLit
+            ? ([...realWalkSnap.mechanisms.rampWallTorchesLit] as [boolean, boolean, boolean])
+            : undefined,
+          mirrorsAligned: realWalkSnap.mechanisms.mirrorsAligned
+            ? ([...realWalkSnap.mechanisms.mirrorsAligned] as [boolean, boolean, boolean, boolean])
+            : undefined,
+          keyRoomWallTorchesLit: realWalkSnap.mechanisms.keyRoomWallTorchesLit
+            ? ([...realWalkSnap.mechanisms.keyRoomWallTorchesLit] as [boolean, boolean])
+            : undefined,
+          galleryTorchesLit: realWalkSnap.mechanisms.galleryTorchesLit
+            ? [...realWalkSnap.mechanisms.galleryTorchesLit]
+            : undefined,
+        }
+      : { ...wiring.mechanisms };
 
   return {
     built: true,
@@ -820,6 +960,7 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
     cameraProposal: row.cameraProposal,
     frame,
     tick,
+    ...(realWalkSnap ? { realWalkTick: realWalkSnap.tick } : {}),
     globalFrame,
     globalTick,
     t,
