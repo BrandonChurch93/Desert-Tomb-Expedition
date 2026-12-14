@@ -29,7 +29,9 @@ def max_dim_for(rel: str) -> int:
     name = rel.rsplit("/", 1)[-1].lower()
     if "fire" in name and rel.startswith("gallery/"):
         return 256
-    if name.endswith("_orm.png") and (rel.startswith("gallery/") or rel.startswith("escape/")):
+    if (name.endswith("_orm.png") or name.endswith("_orm.webp")) and (
+        rel.startswith("gallery/") or rel.startswith("escape/")
+    ):
         return 512
     for prefix in SMALL_PROP_PREFIXES:
         if rel.startswith(prefix):
@@ -52,7 +54,7 @@ def main() -> None:
 
     for root, _, files in os.walk(SRC_ROOT):
         for fname in sorted(files):
-            if not fname.endswith(".png"):
+            if not (fname.endswith(".png") or fname.endswith(".webp")):
                 continue
             src = Path(root) / fname
             rel = src.relative_to(SRC_ROOT).as_posix()
@@ -72,7 +74,7 @@ def main() -> None:
                 new_w = max(1, int(round(im.width * scale)))
                 new_h = max(1, int(round(im.height * scale)))
                 im = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
-            im.save(dst, format="WEBP", quality=88, method=4)
+            im.save(dst, format="WEBP", quality=82, method=4)
 
             wsz = dst.stat().st_size
             if wsz >= sz:
