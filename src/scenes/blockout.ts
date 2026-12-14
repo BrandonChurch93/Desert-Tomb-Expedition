@@ -1120,11 +1120,13 @@ export class BlockoutScene {
    * (4 bits per channel, step 17/255) per unique `(unit, part)` stand-in key and pure black
    * for non-stand-ins, returning the ID table and a restore callback.
    */
-  applyStandInIdMaterials(): {
+  applyStandInIdMaterials(options?: { opaqueOnly?: boolean }): {
     entries: Array<{ id: number; unit: string; part: string }>;
     restore: () => void;
   } {
     syncStandInFlags(this.root, this.colliderHelpersGroup);
+    const opaqueOnly = options?.opaqueOnly === true;
+    const hiddenTransparent: THREE.Object3D[] = [];
     const savedMeshes = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     const savedSprites = new Map<THREE.Sprite, THREE.SpriteMaterial>();
     const savedPoints = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
@@ -1188,6 +1190,14 @@ export class BlockoutScene {
 
       const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
       if (obj instanceof THREE.Mesh) {
+        if (opaqueOnly && obj.visible) {
+          const m0 = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+          if (m0 && (m0 as THREE.Material).transparent) {
+            hiddenTransparent.push(obj);
+            obj.visible = false;
+            return;
+          }
+        }
         savedMeshes.set(obj, obj.material);
         if (isStandIn) {
           const partLabel =
@@ -1201,6 +1211,11 @@ export class BlockoutScene {
           obj.material = blackMeshMat;
         }
       } else if (obj instanceof THREE.Sprite) {
+        if (opaqueOnly && obj.visible && obj.material.transparent) {
+          hiddenTransparent.push(obj);
+          obj.visible = false;
+          return;
+        }
         savedSprites.set(obj, obj.material);
         if (isStandIn) {
           const partLabel =

@@ -2625,7 +2625,7 @@ export class Engine {
    * Renders a 1-sample ungraded ID buffer of the current blockout camera view and returns
    * exact occlusion-accurate pixel counts per flagged `(unit, part)` stand-in.
    */
-  standinsPixelBreakdown(): {
+  standinsPixelBreakdown(options?: { opaqueOnly?: boolean }): {
     width: number;
     height: number;
     totalPixels: number;
@@ -2638,7 +2638,7 @@ export class Engine {
     if (this.sceneKind !== 'blockout' || !this.blockout) {
       return { width: w, height: h, totalPixels, flaggedPixels: 0, parts: [] };
     }
-    const { entries, restore } = this.blockout.applyStandInIdMaterials();
+    const { entries, restore } = this.blockout.applyStandInIdMaterials(options);
     const prevBg = this.scene.background;
     const prevFog = this.scene.fog;
     const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
