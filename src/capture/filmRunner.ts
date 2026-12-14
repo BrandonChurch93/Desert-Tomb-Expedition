@@ -11,6 +11,7 @@
 // for tick 2n, never from frames drawn before it.
 
 import { IRON_TORCH_HOLDERS, type ToolLocation, type ToolSystemState } from '../hands/tools';
+import { WalkSimulation, buildFullRouteScript } from '../walk/simulation';
 import { getFilmShotById, sampleFilmShotCamera, type FilmShotId, type SampledFilmCamera } from './filmShots';
 import {
   FILM_SHOT_TABLE,
@@ -49,6 +50,7 @@ export interface FilmMechanismSnapshot {
   readonly bridgeSwingProgress?: number;
   readonly bridgeOilBasinLit?: boolean;
   readonly bridgeFarBowlsLit?: boolean;
+  readonly galleryTorchesLit?: readonly boolean[];
   readonly scorpionDefeated?: boolean;
   readonly burialOilLit?: boolean;
   readonly burialKeyUsed?: boolean;
@@ -140,12 +142,12 @@ export const KNOWN_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring>> 
     shotId: 'm1-s5',
     cameraShotId: 'S01',
     proposedCamera: {
-      startPos: [23.6, 0.25, 53.6],
-      endPos: [20.8, 0.25, 50.4],
-      startLookAt: [21.6, -0.35, 51.0],
-      endLookAt: [14.0, 0.35, 42.5],
-      vfovDeg: 50,
-      basis: 'Turn 479 camera fix: map-table oil lamp lighting turning toward slot canyon',
+      startPos: [22.15, 0.12, 53.75],
+      endPos: [22.75, 0.05, 53.55],
+      startLookAt: [24.05, -0.55, 52.35],
+      endLookAt: [24.18, -0.50, 52.28],
+      vfovDeg: 52,
+      basis: 'Turn 481 camera fix: folding trestle map table & lit oil lamp framed in foreground',
     },
     areaId: '1',
     escapeState: false,
@@ -277,16 +279,16 @@ export const KNOWN_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring>> 
     shotId: 'm8-s3',
     cameraShotId: 'S11',
     proposedCamera: {
-      startPos: [-0.92, -1.35, -109.75],
-      endPos: [-0.62, -1.55, -110.55],
-      startLookAt: [0.0, -2.42, -110.85],
-      endLookAt: [0.0, -2.52, -111.15],
-      vfovDeg: 48,
-      basis: 'Turn 479 camera fix: open-side look down into half-slid sarcophagus cavity & gold mask',
+      startPos: [-0.48, -1.82, -110.50],
+      endPos: [-0.34, -2.00, -110.90],
+      startLookAt: [-0.04, -2.46, -111.10],
+      endLookAt: [0.0, -2.47, -111.18],
+      vfovDeg: 50,
+      basis: 'Turn 481 camera fix: open -x cavity side looking straight down at gold burial mask',
     },
     areaId: '8',
     escapeState: false,
-    lidSlideRange: [0.25, 0.72],
+    lidSlideRange: [0.75, 1.0],
     lighting: INTERIOR_DARK,
     mechanisms: { escapeActive: false, scorpionDefeated: true, burialOilLit: true, burialKeyUsed: true, sarcophagusOpen: true, maskLifted: false },
   },
@@ -660,6 +662,84 @@ export function computeFilmInfo(fps = FILM_FPS, shotId: string = ACTIVE_FILM_SHO
   };
 }
 
+interface GalleryWalkTickSnapshot {
+  readonly tick: number;
+  readonly galleryTorchesLit: readonly boolean[];
+  readonly carriedTorchLit: boolean;
+}
+
+let cachedGalleryWalkLegs: Readonly<Record<string, readonly GalleryWalkTickSnapshot[]>> | null = null;
+
+/**
+ * Runs the real WalkSimulation up to Area 7 entry (`gallery_entry`), then steps the performer's
+ * real walk down the Gallery of Kings across shots `m7-s1`..`m7-s4`.
+ * Every wall torch that ignites does so solely by real performer touch inside WalkSimulation.stepOneTick()
+ * — zero hand-set fire counts and zero borrowed Look Pick state.
+ */
+function getGalleryWalkLegs(): Readonly<Record<string, readonly GalleryWalkTickSnapshot[]>> {
+  if (cachedGalleryWalkLegs) return cachedGalleryWalkLegs;
+  const sim = new WalkSimulation(1922, FILM_TICK_HZ);
+  const fullScript = buildFullRouteScript({ includeTreasury: false });
+  const entryIdx = fullScript.findIndex((c) => c.targetStateId === 'gallery_entry');
+  const prefix = entryIdx >= 0 ? fullScript.slice(0, entryIdx + 1) : fullScript;
+  sim.runScript(prefix);
+
+  const recordLeg = (runLeg: () => void): GalleryWalkTickSnapshot[] => {
+    const snaps: GalleryWalkTickSnapshot[] = [];
+    const pushSnap = () => {
+      const torch = sim.state.tools.inventory.torch;
+      snaps.push({
+        tick: sim.state.tick,
+        galleryTorchesLit: [...sim.state.mechanisms.galleryTorchesLit],
+        carriedTorchLit:
+          torch.lit && (torch.location === 'other_hand' || torch.location === 'main_hand'),
+      });
+    };
+    pushSnap();
+    sim.onTick = () => pushSnap();
+    runLeg();
+    sim.onTick = undefined;
+    return snaps;
+  };
+
+  // m7-s1: enters dark gallery (0/16 lit), touches Pillar 2 L & R wall torches, returns to center aisle
+  const m7s1 = recordLeg(() => {
+    sim.moveTo([-2.6, -3.5, -77.35]);
+    sim.moveTo([2.6, -3.5, -77.35]);
+    sim.moveTo([0.0, -3.5, -78.2]);
+  });
+
+  // m7-s2: continues from m7-s1 state, walks down aisle touching Pillar 3 L/R and Pillar 4 L
+  const m7s2 = recordLeg(() => {
+    sim.moveTo([-2.6, -3.5, -80.85]);
+    sim.moveTo([2.6, -3.5, -80.85]);
+    sim.moveTo([-2.6, -3.5, -84.35]);
+  });
+
+  // m7-s3: continues from m7-s2 state, advances past mid-hall pillars touching Pillar 4 R, 5 L/R, 6 L/R, 7 L
+  const m7s3 = recordLeg(() => {
+    sim.moveTo([2.6, -3.5, -84.35]);
+    sim.moveTo([-2.6, -3.5, -87.85]);
+    sim.moveTo([2.6, -3.5, -87.85]);
+    sim.moveTo([-2.6, -3.5, -91.35]);
+    sim.moveTo([2.6, -3.5, -91.35]);
+    sim.moveTo([-2.6, -3.5, -94.85]);
+  });
+
+  // m7-s4: continues from m7-s3 state, pauses mid-aisle looking down the lit gallery of kings
+  const m7s4 = recordLeg(() => {
+    sim.waitSeconds(2.0);
+  });
+
+  cachedGalleryWalkLegs = {
+    'm7-s1': m7s1,
+    'm7-s2': m7s2,
+    'm7-s3': m7s3,
+    'm7-s4': m7s4,
+  };
+  return cachedGalleryWalkLegs;
+}
+
 /**
  * Derive the complete world state for shot frame n (0 <= n < row.frames)
  * purely from tick = 2 * n (closed form; zero dependence on prior frames).
@@ -675,10 +755,18 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
       `filmState(${frame}, "${row.id}") out of range: valid frames are 0..${row.frames - 1}`,
     );
   }
+  const t = row.frames > 1 ? frame / (row.frames - 1) : 0;
+  const galleryLeg =
+    row.id === 'm7-s1' || row.id === 'm7-s2' || row.id === 'm7-s3' || row.id === 'm7-s4'
+      ? getGalleryWalkLegs()[row.id]
+      : undefined;
+  const gallerySnap = galleryLeg
+    ? galleryLeg[Math.min(galleryLeg.length - 1, Math.round(t * (galleryLeg.length - 1)))]
+    : undefined;
+
   const tick = frame * TICKS_PER_FILM_FRAME;
   const globalFrame = row.startFrame + frame;
   const globalTick = globalFrame * TICKS_PER_FILM_FRAME;
-  const t = row.frames > 1 ? frame / (row.frames - 1) : 0;
   const camera = wiring.proposedCamera
     ? sampleProposedCamera(wiring.proposedCamera, t)
     : sampleFilmShotCamera(getFilmShotById(wiring.cameraShotId!), t);
@@ -691,11 +779,17 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
 
   const handsInFrame = row.handsInFrame === 'yes';
   const toolSeed = handsInFrame ? (SHOT_TOOL_SEEDS[row.id] ?? null) : null;
-  const carriedTorchActive = Boolean(
-    toolSeed &&
-      toolSeed.torch.lit &&
-      (toolSeed.torch.location === 'other_hand' || toolSeed.torch.location === 'main_hand'),
-  );
+  const carriedTorchActive = gallerySnap
+    ? gallerySnap.carriedTorchLit
+    : Boolean(
+        toolSeed &&
+          toolSeed.torch.lit &&
+          (toolSeed.torch.location === 'other_hand' || toolSeed.torch.location === 'main_hand'),
+      );
+
+  const mechanisms: FilmMechanismSnapshot = gallerySnap
+    ? { ...wiring.mechanisms, galleryTorchesLit: [...gallerySnap.galleryTorchesLit] }
+    : { ...wiring.mechanisms };
 
   return {
     built: true,
@@ -715,7 +809,7 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
     lidSlide,
     carriedTorchActive,
     camera,
-    mechanisms: { ...wiring.mechanisms },
+    mechanisms,
     lighting: wiring.lighting,
   };
 }

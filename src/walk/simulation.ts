@@ -33,6 +33,10 @@ import {
   type WorldMessagePlacement,
   ALL_TOOL_IDS,
 } from '../hands/tools';
+import { GALLERY_TORCHES } from '../world/gallery/spec';
+
+/** Arm-plus-torch horizontal reach (m) for lighting Gallery of Kings wall torches by performer touch. */
+export const GALLERY_TORCH_TOUCH_RADIUS_M = 1.65;
 import {
   CEILING_SPIKE_REST_HEIGHT_M,
   ESCAPE_BRIDGE_STALL_FALL_S,
@@ -367,6 +371,21 @@ export class WalkSimulation {
 
     // Advance mechanisms
     stepMechanisms(m, this.dt, s.elapsedSeconds, walkerPos, s.walker.movingTowardExit, onBridgeSpan);
+
+    // Real performer touch-lighting of Gallery of Kings wall torches (Area 7, SP5/SP18):
+    // when the performer carries a lit torch within arm's reach of an unlit pillar bracket, it ignites.
+    const carriedTorch = s.tools.inventory.torch;
+    const holdingLitTorch =
+      carriedTorch.lit && (carriedTorch.location === 'other_hand' || carriedTorch.location === 'main_hand');
+    if (holdingLitTorch && s.walker.z <= -70.0 && s.walker.z >= -104.5) {
+      for (let i = 0; i < GALLERY_TORCHES.length; i++) {
+        if (m.galleryTorchesLit[i]) continue;
+        const t = GALLERY_TORCHES[i];
+        if (Math.hypot(s.walker.x - t.x, s.walker.z - t.z) <= GALLERY_TORCH_TOUCH_RADIUS_M) {
+          m.galleryTorchesLit[i] = true;
+        }
+      }
+    }
 
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.

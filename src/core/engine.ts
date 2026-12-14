@@ -2240,7 +2240,7 @@ export class Engine {
       this.applyHandsMotionPose(this.handsMotionPhaseS);
       this.carriedTorchActive = st.carriedTorchActive;
     } else {
-      this.carriedTorchActive = false;
+      this.carriedTorchActive = st.carriedTorchActive;
     }
     this.setCamera(st.camera.pos, st.camera.lookAt, st.camera.vfovDeg);
     this.syncBlockoutVisuals();
