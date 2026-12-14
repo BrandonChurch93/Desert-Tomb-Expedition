@@ -646,7 +646,7 @@ export function createGalleryTorchFires(
     mesh.visible = false;
     mesh.frustumCulled = false;
     mesh.renderOrder = 10 + li;
-    mesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'ramp.wall-torches-in-holders' };
+    mesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'gallery.wall-torches-in-holders' };
     mesh.onBeforeRender = (_renderer, _scene, camera) => {
       const n = mesh.count;
       const viewMat = camera.matrixWorldInverse;
