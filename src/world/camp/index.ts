@@ -5,7 +5,6 @@
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import {
-  buildCanyonCliffsGeometry,
   buildCratesAndCansGeometry,
   buildDesertHazeGeometry,
   buildDesertSandGeometry,
@@ -99,13 +98,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const atlas = createCampTextureAtlas(seed, tier);
   const materials = createCampMaterials(atlas);
 
-  // Build all procedural geometry groups
+  // Build remaining procedural geometry groups (replaced 7 parts load exclusively from GLB + baked maps)
   const terrain = buildDesertSandGeometry(tier, rng);
-  const sandNightBundle = buildDesertSandGeometry(tier, new SeededRandom(seed), { nightLowDetail: true });
-  const sandNightGeom = sandNightBundle.sand;
-  sandNightBundle.groundShadow.dispose();
-  sandNightBundle.pebbles.dispose();
-  const cliffsGeom = buildCanyonCliffsGeometry(tier, rng);
   const tent = buildExpeditionTentGeometry(tier);
   const crates = buildCratesAndCansGeometry(tier, rng);
   const tableProps = buildMapTableAndPropsGeometry(tier);
@@ -122,15 +116,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     tier,
   };
 
-  // Assemble low-draw-call merged staging meshes (stand-ins)
-  const sandMesh = tagCampMesh(
-    terrain.sand,
-    materials.sandGround,
-    'camp_sand_ground',
-    'camp.dunes-and-sand-ground',
-    false,
-    true,
-  );
+  // Assemble low-draw-call merged staging meshes (remaining stand-ins)
   const groundShadowMesh = tagCampMesh(
     terrain.groundShadow,
     materials.groundShadow,
@@ -146,14 +132,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp_desert_pebbles',
     'camp.dunes-and-sand-ground',
     false,
-    true,
-  );
-  const cliffsMesh = tagCampMesh(
-    cliffsGeom,
-    materials.cliffRock,
-    'camp_red_rock_cliffs',
-    'camp.red-rock-cliffs',
-    true,
     true,
   );
   const tentCanvasMesh = tagCampMesh(
@@ -220,36 +198,12 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     true,
   );
-  const metalCansMesh = tagCampMesh(
-    crates.metalCans,
-    materials.metalCan,
-    'camp_metal_cans',
-    'camp.metal-cans',
-    true,
-    true,
-  );
   const ironToolsMesh = tagCampMesh(
     crates.ironTools,
     materials.ironTool,
     'camp_crate_iron_tools',
     'camp.open-crate-lined-with-straw',
     true,
-    true,
-  );
-  const bronzeDiscMesh = tagCampMesh(
-    crates.bronzeDisc,
-    materials.bronzeDisc,
-    'camp_bronze_sun_disc',
-    'camp.the-rayed-sun-shape-on-smaller-things',
-    false,
-    true,
-  );
-  const goldBossMesh = tagCampMesh(
-    crates.goldBoss,
-    materials.goldBoss,
-    'camp_sun_disc_gold_boss',
-    'camp.the-rayed-sun-shape-on-smaller-things',
-    false,
     true,
   );
   const tableWoodMesh = tagCampMesh(
@@ -268,14 +222,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
     true,
   );
-  const rolledMapsMesh = tagCampMesh(
-    tableProps.rolledMaps,
-    materials.parchmentMap,
-    'camp_rolled_maps',
-    'camp.rolled-maps',
-    false,
-    true,
-  );
   const journalLeatherMesh = tagCampMesh(
     tableProps.journalLeather,
     materials.journalLeather,
@@ -289,14 +235,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.journalPages,
     'camp_field_journal_pages',
     'camp.folding-trestle-map-table',
-    false,
-    true,
-  );
-  const mapStonesMesh = tagCampMesh(
-    tableProps.stones,
-    materials.mapStone,
-    'camp_map_stones',
-    'camp.stones-holding-the-map-down',
     false,
     true,
   );
@@ -383,10 +321,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   sunbeamsMesh.renderOrder = 3;
 
   const meshes: THREE.Mesh[] = [
-    sandMesh,
     groundShadowMesh,
     pebblesMesh,
-    cliffsMesh,
     tentCanvasMesh,
     tentInteriorMesh,
     tentWoodMesh,
@@ -395,16 +331,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     cratesWoodMesh,
     strawMesh,
     crateRopesMesh,
-    metalCansMesh,
     ironToolsMesh,
-    bronzeDiscMesh,
-    goldBossMesh,
     tableWoodMesh,
     parchmentMesh,
-    rolledMapsMesh,
     journalLeatherMesh,
     journalPagesMesh,
-    mapStonesMesh,
     brassLampMesh,
     lampGlassMesh,
     flameCoreMesh,
@@ -546,17 +477,12 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const syncCampDaylightScope = (root: THREE.Object3D, camera?: THREE.Camera): void => {
     const nightBlend = readEscapeNightBlend(root);
-    materials.cliffNightBlendUniform.value = nightBlend;
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
     groundShadowMesh.visible = nightBlend < 0.05;
     const useNightCliffs = nightBlend > 0.99;
-    cliffsMesh.castShadow = !useNightCliffs;
     materials.sunsetSky.opacity = Math.max(0, 1 - nightBlend);
     sunsetSkyMesh.visible = !useNightCliffs;
-    cliffsMesh.visible = loadedCliffs === null;
-    cliffsMesh.renderOrder = useNightCliffs ? 5 : 0;
-    cliffsMesh.receiveShadow = !useNightCliffs;
     if (loadedCliffs) {
       for (const m of loadedCliffs.meshes) {
         m.castShadow = !useNightCliffs;
@@ -564,11 +490,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         m.receiveShadow = !useNightCliffs;
       }
     }
-    const targetSandGeom = useNightCliffs ? sandNightGeom : terrain.sand;
-    if (sandMesh.geometry !== targetSandGeom) {
-      sandMesh.geometry = targetSandGeom;
-    }
-    sandMesh.receiveShadow = !useNightCliffs;
     if (loadedSandDunes?.mesh) {
       loadedSandDunes.mesh.receiveShadow = !useNightCliffs;
     }
@@ -576,7 +497,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     tentWoodMesh.castShadow = !useNightCliffs;
     cratesWoodMesh.castShadow = !useNightCliffs;
     tableWoodMesh.castShadow = !useNightCliffs;
-    metalCansMesh.castShadow = !useNightCliffs;
     if (loadedMetalCans) {
       for (const m of loadedMetalCans.meshes) {
         m.castShadow = !useNightCliffs;
@@ -707,11 +627,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   update(0);
 
   const geometries: THREE.BufferGeometry[] = [
-    terrain.sand,
     terrain.groundShadow,
     terrain.pebbles,
-    cliffsGeom,
-    sandNightGeom,
     tent.canvas,
     tent.interior,
     tent.wood,
@@ -720,16 +637,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     crates.crateWood,
     crates.straw,
     crates.ropes,
-    crates.metalCans,
     crates.ironTools,
-    crates.bronzeDisc,
-    crates.goldBoss,
     tableProps.tableWood,
     tableProps.parchment,
-    tableProps.rolledMaps,
     tableProps.journalLeather,
     tableProps.journalPages,
-    tableProps.stones,
     tableProps.brassLamp,
     tableProps.lampGlass,
     tableProps.flameCore,
@@ -782,24 +694,24 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             console.warn('[camp.assets] sand dunes load failed, keeping stand-in fallback:', err);
             return null;
           }),
-          loadCampRedRockCliffs(materials.cliffRock).catch((err) => {
-            console.warn('[camp.assets] red-rock cliffs load failed, keeping stand-in fallback:', err);
+          loadCampRedRockCliffs().catch((err) => {
+            console.warn('[camp.assets] red-rock cliffs load failed:', err);
             return null;
           }),
           loadCampSunShape().catch((err) => {
-            console.warn('[camp.assets] sun shape load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] sun shape load failed:', err);
             return null;
           }),
           loadCampRolledMaps().catch((err) => {
-            console.warn('[camp.assets] rolled maps load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] rolled maps load failed:', err);
             return null;
           }),
           loadCampMetalCans().catch((err) => {
-            console.warn('[camp.assets] metal cans load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] metal cans load failed:', err);
             return null;
           }),
           loadCampTentBarrel().catch((err) => {
-            console.warn('[camp.assets] tent barrel load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] tent barrel load failed:', err);
             return null;
           }),
         ]).then(([hero, mapStones, sandDunes, cliffs, sunShape, rolledMaps, metalCans, tentBarrel]) => {
@@ -816,33 +728,26 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           }
           if (mapStones) {
             loadedMapStones = mapStones;
-            mapStonesMesh.visible = false;
             group.add(mapStones.group);
           }
           if (sandDunes) {
             loadedSandDunes = sandDunes;
-            sandMesh.visible = false;
             group.add(sandDunes.group);
           }
           if (cliffs) {
             loadedCliffs = cliffs;
-            cliffsMesh.visible = false;
             group.add(cliffs.group);
           }
           if (sunShape) {
             loadedSunShape = sunShape;
-            bronzeDiscMesh.visible = false;
-            goldBossMesh.visible = false;
             group.add(sunShape.group);
           }
           if (rolledMaps) {
             loadedRolledMaps = rolledMaps;
-            rolledMapsMesh.visible = false;
             group.add(rolledMaps.group);
           }
           if (metalCans) {
             loadedMetalCans = metalCans;
-            metalCansMesh.visible = false;
             group.add(metalCans.group);
           }
           if (tentBarrel) {

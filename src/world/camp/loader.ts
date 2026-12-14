@@ -469,7 +469,6 @@ export interface LoadedCampAsset {
  * with smooth horizontal sedimentary strata Albedo, Normal, and ORM maps.
  */
 export async function loadCampRedRockCliffs(
-  cliffMaterialTemplate: THREE.MeshStandardMaterial,
   baseUrl = CAMP_ASSETS_BASE_URL,
 ): Promise<LoadedCampAsset> {
   const gltfLoader = new GLTFLoader();
@@ -489,20 +488,18 @@ export async function loadCampRedRockCliffs(
     tex.needsUpdate = true;
   }
 
-  const mat = cliffMaterialTemplate.clone();
-  mat.name = 'camp_red_rock_cliffs_baked';
-  mat.map = albedoTex;
-  mat.normalMap = normalTex;
-  mat.normalScale = new THREE.Vector2(0.45, 0.45);
-  mat.aoMap = ormTex;
-  mat.aoMapIntensity = 0.65;
-  mat.roughnessMap = ormTex;
-  mat.roughness = 0.96;
-  mat.metalness = 0.02;
-  mat.vertexColors = true;
-  mat.onBeforeCompile = cliffMaterialTemplate.onBeforeCompile;
-  mat.customProgramCacheKey = cliffMaterialTemplate.customProgramCacheKey;
-  mat.needsUpdate = true;
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'camp_red_rock_cliffs_baked',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(0.45, 0.45),
+    aoMap: ormTex,
+    aoMapIntensity: 0.65,
+    roughnessMap: ormTex,
+    roughness: 0.96,
+    metalness: 0.02,
+    vertexColors: true,
+  });
 
   const group = new THREE.Group();
   group.name = 'camp_red_rock_cliffs_asset';

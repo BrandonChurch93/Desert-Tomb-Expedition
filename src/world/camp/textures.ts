@@ -24,9 +24,7 @@ export interface CampPbrTextureSet {
 }
 
 export interface CampTextureAtlas {
-  readonly sandGround: CampPbrTextureSet;
   readonly groundShadowMap: THREE.Texture;
-  readonly cliffSandstone: CampPbrTextureSet;
   readonly tentCanvas: CampPbrTextureSet;
   readonly weatheredWood: CampPbrTextureSet;
   readonly strawBed: CampPbrTextureSet;
@@ -733,131 +731,13 @@ function buildCampGroundShadowMap(size: number): { tex: THREE.Texture; byteSize:
 export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): CampTextureAtlas {
   const size = CAMP_TIER_CONFIG[tier].textureSize;
 
-  const hSand = hashString('camp-sand-ground');
-  const hCliff = hashString('camp-cliff-sandstone');
   const hCanvas = hashString('camp-tent-canvas');
   const hWood = hashString('camp-weathered-wood');
   const hStraw = hashString('camp-straw-bed');
   const hMap = hashString('camp-parchment-map');
 
-  // 1. Fine wind-rippled golden desert sand with asymmetric ridge/trough shading, soft sunlit crest highlights, and normal/roughness maps
-  const sandGround = buildPbrSet(
-    size,
-    size,
-    22,
-    20,
-    (u, v, out) => {
-      const warp = fbmTiled(seed, hSand, u, v, 4) * 0.26;
-      const crossWarp = fbmTiled(seed, hSand ^ 0x18e3, u, v, 6) * 0.14;
-      const microWarp = tiledNoise2D(seed, hSand ^ 0x5c29, u, v, 12) * 0.06;
-
-      // Primary fine wind-carved sand ripples (~18 cm wavelength): gentle windward climb, crisp leeward slip-face
-      const finePhase = ((v * 17 + u * 4 + warp * 5.8 + crossWarp * 2.6 + microWarp * 2.0) % 1 + 1) % 1;
-      const fineAsym = finePhase < 0.74 ? finePhase / 0.74 : (1 - finePhase) / 0.26;
-      const fineRidge = Math.pow(fineAsym, 1.25);
-
-      // Soft sunlit crest highlight hugging the upper windward lip of each fine ripple
-      const crestLipDist = Math.abs(finePhase - 0.71) / 0.17;
-      const crestHighlight = crestLipDist < 1 ? Math.pow(1 - crestLipDist, 2.1) : 0;
-
-      // Leeward trough micro-shadow just past the slip-face
-      const troughDist = Math.abs(finePhase - 0.88) / 0.14;
-      const leeShadow = troughDist < 1 ? Math.pow(1 - troughDist, 1.8) : 0;
-
-      // Broader underlying dune-flat undulation so ripples read as natural wind-swept sheets
-      const broadPhase = ((v * 7 + u * 2 + warp * 3.8 + crossWarp * 1.8) % 1 + 1) % 1;
-      const broadAsym = broadPhase < 0.70 ? broadPhase / 0.70 : (1 - broadPhase) / 0.30;
-      const broadRidge = Math.pow(broadAsym, 1.1);
-
-      const grain = tiledNoise2D(seed, hSand ^ 0x913a, u, v, 48);
-      const gritSpot = tiledNoise2D(seed, hSand ^ 0x4b77, u, v, 24);
-      const pebbleFleck = gritSpot > 0.87 ? (gritSpot - 0.87) / 0.13 : 0;
-
-      // S01 palette: dusty warm apricot-beige sand trough -> sun-baked desert tan -> crisp sunlit wind-ripple crest
-      const crest = fineRidge * 0.58 + broadRidge * 0.42;
-      const r = 211 + crest * 20 + crestHighlight * 19 - leeShadow * 15 + (grain - 0.5) * 16 - pebbleFleck * 52;
-      const g = 177 + crest * 18 + crestHighlight * 16 - leeShadow * 16 + (grain - 0.5) * 14 - pebbleFleck * 44;
-      const b = 150 + crest * 16 + crestHighlight * 13 - leeShadow * 15 + (grain - 0.5) * 12 - pebbleFleck * 34;
-      out[0] = r;
-      out[1] = g;
-      out[2] = b;
-      return {
-        // Matte troughs (~0.96) with softly grazing sheen on fine wind-ripple crests (~0.76)
-        roughness: Math.max(0.72, Math.min(0.98, 0.95 - crestHighlight * 0.18 - fineRidge * 0.04 + pebbleFleck * 0.04)),
-        height: Math.max(
-          0.02,
-          Math.min(0.98, 0.22 + fineRidge * 0.38 + broadRidge * 0.22 + crestHighlight * 0.05 + (grain - 0.5) * 0.08),
-        ),
-      };
-    },
-    3.1,
-  );
-
   // 1b. Projected sunset cast-shadow + contact AO map for camp apron
   const groundShadow = buildCampGroundShadowMap(Math.max(size, 512));
-
-  // 2. Monumental sunlit terracotta/ochre Petra/Wadi Rum fractured sandstone cliffs — 100% seamless domain-warped organic strata & soft fissures
-  const cliffSandstone = buildPbrSet(
-    size,
-    size,
-    2,
-    2,
-    (u, v, out) => {
-      // Strictly seamless multi-scale sandstone rock body
-      const macroRock = fbmTiled(seed, hCliff, u, v, 4);
-      const fineTooth = fbmTiled(seed, hCliff ^ 0x772c, u, v, 12);
-      const microGrit = tiledNoise2D(seed, hCliff ^ 0x51a7, u, v, 32);
-
-      // Continuous organic domain warp so strata and vertical weathering never form a 90-degree square grid
-      const warpU = (fbmTiled(seed, hCliff ^ 0x319a, u, v, 3) - 0.5) * 0.14;
-      const warpV =
-        (fbmTiled(seed, hCliff ^ 0x628b, u, v, 3) - 0.5) * 0.08 +
-        (fbmTiled(seed, hCliff ^ 0x841c, u, v, 6) - 0.5) * 0.03;
-      const wu = u + warpU;
-      const wv = v + warpV;
-
-      // Soft, organic vertical sandstone erosion channels (no hard orthogonal brick-grid lines)
-      const vRibA = tiledNoiseAniso(seed, hCliff ^ 0x441b, wu, v + warpV * 0.4, 5, 1);
-      const vRibB = tiledNoiseAniso(seed, hCliff ^ 0x62d4, wu, v + warpV * 0.6, 11, 2);
-      const vCrack =
-        Math.pow(Math.max(0, 1 - vRibA * 1.65), 1.8) * 0.24 +
-        Math.pow(Math.max(0, 1 - vRibB * 1.85), 2.0) * 0.14;
-
-      // Smooth undulating horizontal sedimentary sandstone beds (natural thickness, continuous transitions)
-      const bedBroad = tiledNoiseAniso(seed, hCliff ^ 0x91c3, wu, wv, 2, 7);
-      const bedFine = tiledNoiseAniso(seed, hCliff ^ 0xa41d, wu, wv, 3, 16);
-      const bedFace = bedBroad * 0.64 + bedFine * 0.36;
-      // Softly shaded bedding-plane undercuts without sharp stair-stepped black seams
-      const ledgeShadow =
-        Math.pow(Math.max(0, 1 - bedFine * 2.10), 2.0) * (0.36 + vRibA * 0.40) * 0.52 +
-        Math.pow(Math.max(0, 1 - bedBroad * 1.95), 2.0) * 0.28;
-
-      // Broad weathered red-brown / dusty sandstone mineral variation
-      const warmOchre = macroRock * 0.46 + bedBroad * 0.36 + vRibA * 0.18;
-      const rockRelief =
-        bedFace * 0.42 +
-        macroRock * 0.26 +
-        vRibA * 0.12 +
-        fineTooth * 0.14 +
-        microGrit * 0.06;
-      const crevice = Math.min(0.85, vCrack * 0.52 + ledgeShadow * 0.66);
-
-      // S01 palette: deeper weathered red-brown / dusty terracotta-umber sandstone (less orange saturation so golden sunbeams & haze pop)
-      const shade = (0.64 + rockRelief * 0.40 + (microGrit - 0.5) * 0.09) * (1 - crevice * 0.54);
-      out[0] = (172 + warmOchre * 36) * shade;
-      out[1] = (122 + warmOchre * 30) * shade;
-      out[2] = (94 + warmOchre * 24) * shade;
-
-      return {
-        roughness: 0.90 + crevice * 0.08 + (1 - fineTooth) * 0.04,
-        height: Math.max(
-          0.04,
-          Math.min(0.96, 0.36 + rockRelief * 0.44 + (microGrit - 0.5) * 0.07 - crevice * 0.42),
-        ),
-      };
-    },
-    2.6,
-  );
 
   // 3. Taut sun-bleached woven expedition tent canvas with stitched panel seams, crisp taut drape folds, and weathered desert grime (S01)
   const tentCanvas = buildPbrSet(
@@ -1172,8 +1052,6 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   });
 
   const sets = [
-    sandGround,
-    cliffSandstone,
     tentCanvas,
     weatheredWood,
     strawBed,
@@ -1182,9 +1060,7 @@ export function createCampTextureAtlas(seed: number, tier: CampTier = 'rough'): 
   const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0) + groundShadow.byteSize;
 
   return {
-    sandGround,
     groundShadowMap: groundShadow.tex,
-    cliffSandstone,
     tentCanvas,
     weatheredWood,
     strawBed,

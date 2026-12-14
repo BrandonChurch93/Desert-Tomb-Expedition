@@ -149,17 +149,19 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(lampLight.position.z).toBeCloseTo(area1.fires[0].p[2], 3);
     expect(lampLight.position.x).toBeCloseTo(CAMP_OIL_LAMP.firePoint[0], 3);
 
-    // Red rock cliffs span the canyon mouth backdrop without enclosing the camp apron
-    const cliffsMesh = camp.group.getObjectByName('camp_red_rock_cliffs') as THREE.Mesh;
-    const cliffsBox = new THREE.Box3().setFromObject(cliffsMesh);
-    expect(cliffsBox.max.y).toBeGreaterThan(20);
-    expect(cliffsBox.min.x).toBeLessThan(CAMP_CANYON_OPENING.centre[0]);
-    expect(cliffsBox.max.x).toBeGreaterThan(CAMP_CANYON_OPENING.centre[0]);
+    // Replaced code-staged stand-ins (cliffs, dunes, stones, sun shape, rolled maps, metal cans) are removed (Rule 56)
+    expect(camp.group.getObjectByName('camp_red_rock_cliffs')).toBeUndefined();
+    expect(camp.group.getObjectByName('camp_sand_ground')).toBeUndefined();
+    expect(camp.group.getObjectByName('camp_map_stones')).toBeUndefined();
+    expect(camp.group.getObjectByName('camp_bronze_sun_disc')).toBeUndefined();
+    expect(camp.group.getObjectByName('camp_sun_disc_gold_boss')).toBeUndefined();
+    expect(camp.group.getObjectByName('camp_rolled_maps')).toBeUndefined();
+    expect(camp.group.getObjectByName('camp_metal_cans')).toBeUndefined();
 
     camp.dispose();
   });
 
-  it('tags every code-staged mesh as a stand-in with unit = camp', () => {
+  it('tags every remaining code-staged mesh as a stand-in with unit = camp', () => {
     const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
     const meshes = collectMeshes(camp.group);
     expect(meshes.length).toBeGreaterThanOrEqual(20);

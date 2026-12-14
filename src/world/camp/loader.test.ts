@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
-import { SeededRandom } from '../../core/random';
-import { buildCanyonCliffsGeometry } from './geometry';
+import { buildCampUnit } from './index';
 import {
   CAMP_ASSETS_BASE_URL,
   CAMP_UNIT_ASSET_SPECS,
@@ -117,17 +116,11 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     nonIdx.dispose();
   });
 
-  it('code-built canyon cliffs have zero triangles touching or crossing the Tomb Front straight canyon corridor', () => {
+  it('removed code-staged canyon cliffs stand-in so cliffs load solely from baked GLB asset (Rule 56)', () => {
     for (const tier of ['rough', 'film'] as const) {
-      const cliffs = buildCanyonCliffsGeometry(tier, new SeededRandom(101));
-      const remainingIntersections = clearStraightCanyonCorridor(
-        cliffs,
-        undefined,
-        STRAIGHT_CANYON_CORRIDOR.halfWidthX,
-        STRAIGHT_CANYON_CORRIDOR.maxZ,
-      );
-      expect(remainingIntersections).toBe(0);
-      cliffs.dispose();
+      const camp = buildCampUnit({ tier });
+      expect(camp.group.getObjectByName('camp_red_rock_cliffs')).toBeUndefined();
+      camp.dispose();
     }
   });
 });
