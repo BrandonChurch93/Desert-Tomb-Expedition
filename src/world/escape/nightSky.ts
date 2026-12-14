@@ -1394,6 +1394,10 @@ export class EscapeNightAtmosphereController {
     this.currentBlend = 0;
   }
 
+  public isDoorwaySealLatched(): boolean {
+    return this.framing?.isDoorwaySealLatched() ?? false;
+  }
+
   public dispose(): void {
     this.restore();
     if (this.skyDome) {

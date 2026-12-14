@@ -200,13 +200,20 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
 
     // Settled (>= 0.96, s13a / s13b): seal stays latched, dust cleared for zero extra overdraw
     escape.setEscapeProgress(0.98);
+    expect(escape.isDoorwaySealLatched()).toBe(true);
     expect(seal!.visible).toBe(true);
     expect(seal!.position.y).toBeCloseTo(0, 5);
     expect(rubble!.visible).toBe(false);
     expect(dust!.visible).toBe(false);
 
-    // Resetting escape cleanly hides the seal again
+    // Monotonic latch: a lower non-zero progress value never unlatches while escape stays active
+    escape.setEscapeProgress(0.72);
+    expect(escape.isDoorwaySealLatched()).toBe(true);
+    expect(seal!.visible).toBe(true);
+
+    // Resetting escape cleanly hides the seal and clears the latch
     escape.setActive(false);
+    expect(escape.isDoorwaySealLatched()).toBe(false);
     expect(seal!.visible).toBe(false);
     expect(scene.onBeforeRender).toBe(originalOnBeforeRender);
 
