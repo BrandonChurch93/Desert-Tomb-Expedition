@@ -15,10 +15,11 @@ describe('Hero Giant Scorpion Blender asset contract', () => {
     expect(m.emissiveIntensity).toBe(0);
     expect(m.metalness).toBe(0);
     expect(m.clearcoatRoughness).toBeGreaterThan(0.25);
-    expect(m.clearcoat).toBeLessThan(0.3);
+    expect(m.clearcoat).toBe(0);
     const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as Parameters<typeof m.onBeforeCompile>[0];
     m.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
-    expect(shader.fragmentShader).toContain('#include <roughnessmap_fragment>\nroughnessFactor = mix(0.29, 0.87, roughnessFactor);');
+    expect(shader.fragmentShader).toContain('#include <roughnessmap_fragment>\nroughnessFactor = mix(0.14, 0.72, smoothstep(0.18, 0.82, roughnessFactor));');
+    expect(shader.fragmentShader).toContain('warmRim');
     expect(m.customProgramCacheKey()).not.toBe(new THREE.MeshPhysicalMaterial().customProgramCacheKey());
     m.dispose(); [color, normal, orm].forEach(t => t.dispose());
   });
@@ -51,10 +52,11 @@ describe('Hero Giant Scorpion Blender asset contract', () => {
     expect(manifest.drawCalls).toBeLessThanOrEqual(35);
     expect(manifest.textureDiskMB).toBeLessThanOrEqual(4.0);
 
-    // Every runtime mesh in ScorpionRig must resolve to an exported GLB part
+    // Every articulated body/limb mesh in ScorpionRig must resolve to an exported GLB part
     let meshCount = 0;
     rig.root.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
+      if (obj.userData.scorpionFx) return;
       meshCount += 1;
       const partName = resolveScorpionPartName(obj.name);
       expect(partName, `Unmapped ScorpionRig mesh: ${obj.name}`).not.toBeNull();
@@ -88,13 +90,13 @@ describe('Hero Giant Scorpion Blender asset contract', () => {
     expect(claw.metalness).toBe(0);
     expect(claw.emissiveIntensity).toBe(0);
     expect(claw.specularIntensity).toBeLessThan(body.specularIntensity);
-    expect(claw.clearcoat).toBeLessThan(body.clearcoat);
+    expect(claw.clearcoat).toBe(0);
     expect(claw.customProgramCacheKey()).not.toBe(body.customProgramCacheKey());
     const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as Parameters<typeof claw.onBeforeCompile>[0];
     claw.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
-    expect(shader.fragmentShader).toContain('smoothstep(0.22, 0.80, roughnessFactor)');
-    expect(body.color.toArray()).toEqual([2.6, 2.5, 2.4]);
-    expect(body.clearcoat).toBe(0.22);
+    expect(shader.fragmentShader).toContain('smoothstep(0.20, 0.82, roughnessFactor)');
+    expect(body.color.toArray()).toEqual([0.64, 0.64, 0.66]);
+    expect(body.clearcoat).toBe(0);
     claw.dispose(); body.dispose(); maps.forEach(t => t.dispose());
   });
 });
