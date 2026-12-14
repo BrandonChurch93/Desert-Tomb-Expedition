@@ -441,3 +441,14 @@ The doorway uses stepped, UV-mapped stone piers and a cornice around the existin
 Status 167, Work in Progress 2915–2923: these are lossless views of renderer pixels, not new artwork or a visual grade. The original `*.rgba` members and their records remain unaltered in `proof/keyroom/round22/diag/{diag-runs-r22,late-r22}.tar.gz` at `a865b832d5d416316b86a940d5c30046e801d44e`. The ordinary runs are 128 × 72; the two late runs are 1280 × 720.
 
 To reproduce a view, take the member bytes in order, confirm their SHA-256 against the companion `record.json`, and require exactly width × height × 4 bytes. Open as unsigned 8-bit RGBA with Pillow `Image.frombytes("RGBA", (width, height), raw)`, then save as PNG with `compress_level=4`. No flip, resizing, color change, overlay, or extra processing. Reopen the PNG and compare its RGBA bytes with the original member. Identical readbacks share a picture; differing ones are kept, including both large runs.
+
+### Burial Chamber Gold Sheet Walls, Star Vault & Trim (`burial.gold-sheet-walls-of-the-burial-chamber`)
+
+- Script: `pipeline/burial/build_gold_walls.py` (pure Python, zero `bpy`, deterministic two-run byte-identical SHA-256).
+- Outputs under `public/assets/burial/chamber/`:
+  - `burial_gold_{albedo,normal,orm}.png` (1024×1024, 617.5 texels/m)
+  - `burial_star_{albedo,normal,orm}.png` (1024×1024, 409.6 texels/m)
+  - `burial_trim_{albedo,normal,orm}.png` (512×256, 914.1 texels/m)
+  - `burial_side_sun_disks.glb` (2,800 tris, 1 draw call)
+  - `burial_star_vault_cove.glb` (192 tris, 1 draw call)
+- Loaded by `src/world/burial/chamber/loader.ts`. Held `stand-in` in `parts/PARTS.json` pending Judge look pass (playable & film) and non-builder timing.
