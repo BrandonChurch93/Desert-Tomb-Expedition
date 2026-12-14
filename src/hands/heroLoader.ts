@@ -17,10 +17,12 @@ import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee }
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ToolId } from '../walk/state-table';
 
-export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush';
+export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' | 'jewel';
 
 export const HERO_TOOLS_BASE_URL = '/assets/tools';
 export const HERO_PROPS_BASE_URL = '/assets/props';
+export const HERO_MECHANISMS_BASE_URL = '/assets/mechanisms';
+export const HERO_BURIAL_MASK_BASE_URL = '/assets/burial/mask';
 
 export interface HeroToolSpec {
   readonly id: HeroToolId;
@@ -28,14 +30,18 @@ export interface HeroToolSpec {
   /** Optional base URL override when the asset lives outside HERO_TOOLS_BASE_URL (e.g. /assets/props). */
   readonly baseUrl?: string;
   readonly glb: string;
-  readonly albedo: string;
-  readonly normal: string;
-  readonly orm: string;
+  /** When true, PBR maps are embedded inside the GLB material rather than loaded as external PNGs. */
+  readonly embeddedMaps?: boolean;
+  readonly albedo?: string;
+  readonly normal?: string;
+  readonly orm?: string;
   readonly manifest: string;
   /** Optional local alignment offset applied to the mounted GLB root to match the stand-in grip/crate origin. */
   readonly localPosition?: readonly [number, number, number];
-  /** Optional local Y rotation (radians) applied to the mounted GLB root to orient hero profile features. */
+  /** Optional local X/Y/Z rotations (radians) applied to the mounted GLB root to orient hero profile features. */
+  readonly localRotationX?: number;
   readonly localRotationY?: number;
+  readonly localRotationZ?: number;
   /** Optional uniform local scale applied to the mounted GLB root. */
   readonly localScale?: number;
   /** Static stand-in child mesh names hidden when the Blender hero GLB mounts (keeps dynamic flames/lights/anchors). */
@@ -109,6 +115,52 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
       'brush_iron_ferrule',
       'brush_bristles',
     ],
+  },
+  {
+    id: 'key',
+    label: 'Ancient Bronze Tomb Key (S07)',
+    baseUrl: HERO_MECHANISMS_BASE_URL,
+    glb: 'tomb_key.glb',
+    embeddedMaps: true,
+    manifest: 'manifest.json',
+    // Aligns tomb_key.glb 0.369 m X-length upright along Y to match buildBronzeKey
+    localRotationZ: Math.PI / 2,
+    standInMeshNames: [
+      'key_verdigris_bronze',
+      'key_burnished_highlights',
+    ],
+  },
+  {
+    id: 'mask',
+    label: 'Solid Gold Funerary Mask (T-F)',
+    baseUrl: HERO_BURIAL_MASK_BASE_URL,
+    glb: 'mask.glb',
+    albedo: 'mask_albedo.png',
+    normal: 'mask_normal.png',
+    orm: 'mask_orm.png',
+    manifest: 'manifest.json',
+    // burial/mask/mask.glb lies face-up (+Y), crown -Z, collar +Z; +90 deg X stands it upright face +Z
+    localRotationX: Math.PI / 2,
+    standInMeshNames: [
+      'mask_hammered_gold',
+      'mask_lapis_star_headdress',
+      'mask_lapis_inlay',
+      'mask_turquoise_inlay',
+      'mask_carnelian_inlay',
+      'mask_eye_sclera',
+      'mask_eye_obsidian',
+    ],
+  },
+  {
+    id: 'jewel',
+    label: 'Gold & Lapis Scarab Jewel (SR2 05)',
+    baseUrl: HERO_PROPS_BASE_URL,
+    glb: 'scarab_relic.glb',
+    albedo: 'scarab_relic_albedo.png',
+    normal: 'scarab_relic_normal.png',
+    orm: 'scarab_relic_orm.png',
+    manifest: 'manifest.json',
+    standInMeshNames: [],
   },
 ] as const;
 
@@ -885,69 +937,95 @@ export async function loadHeroTool(
   const disposables: Array<{ dispose(): void }> = [];
   const resolvedBase = spec.baseUrl ?? baseUrl;
 
-  const [gltf, albedo, normal, orm] = await Promise.all([
-    gltfLoader.loadAsync(`${resolvedBase}/${spec.glb}`),
-    loadPbrTexture(texLoader, `${resolvedBase}/${spec.albedo}`, THREE.SRGBColorSpace),
-    loadPbrTexture(texLoader, `${resolvedBase}/${spec.normal}`, THREE.NoColorSpace),
-    loadPbrTexture(texLoader, `${resolvedBase}/${spec.orm}`, THREE.NoColorSpace),
-  ]);
-  disposables.push(albedo, normal, orm);
+  const gltf = await gltfLoader.loadAsync(`${resolvedBase}/${spec.glb}`);
+  let material: THREE.MeshStandardMaterial;
+  if (spec.embeddedMaps) {
+    let embedded: THREE.MeshStandardMaterial | null = null;
+    gltf.scene.traverse((obj) => {
+      if (!embedded && obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
+        embedded = obj.material;
+      }
+    });
+    material =
+      embedded ??
+      new THREE.MeshStandardMaterial({
+        name: `hero_tool_${spec.id}_pbr`,
+        color: new THREE.Color('#ffffff'),
+      });
+    material.emissive.setHex(0x000000);
+    material.emissiveIntensity = 0.0;
+    applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
+    disposables.push(material);
+  } else {
+    const [albedo, normal, orm] = await Promise.all([
+      loadPbrTexture(texLoader, `${resolvedBase}/${spec.albedo!}`, THREE.SRGBColorSpace),
+      loadPbrTexture(texLoader, `${resolvedBase}/${spec.normal!}`, THREE.NoColorSpace),
+      loadPbrTexture(texLoader, `${resolvedBase}/${spec.orm!}`, THREE.NoColorSpace),
+    ]);
+    disposables.push(albedo, normal, orm);
 
-  const material =
-    spec.id === 'torch' || spec.id === 'prybar'
-      ? new THREE.MeshPhysicalMaterial({
-          name: `hero_tool_${spec.id}_pbr`,
-          // Neutral #ffffff tint so calibrated >=0.03 linear baked albedos are never secretly crushed;
-          // forge scale & char are baked as rough non-metals while brass & worn steel edges carry metallic reflections.
-          color: new THREE.Color('#ffffff'),
-          map: albedo,
-          normalMap: normal,
-          normalScale: spec.id === 'torch' ? new THREE.Vector2(0.85, 0.85) : new THREE.Vector2(1.15, 1.15),
-          aoMap: orm,
-          aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
-          roughnessMap: orm,
-          roughness: 1.0,
-          metalnessMap: orm,
-          metalness: 1.0,
-          vertexColors: spec.id === 'prybar' || spec.id === 'torch',
-          specularIntensity: spec.id === 'prybar' ? 0.85 : 0.42,
-          envMapIntensity: spec.id === 'prybar' ? 1.05 : 0.82,
-          emissive: new THREE.Color(0x000000),
-          emissiveIntensity: 0.0,
-        })
-      : new THREE.MeshStandardMaterial({
-          name: `hero_tool_${spec.id}_pbr`,
-          color: new THREE.Color('#ffffff'),
-          map: albedo,
-          normalMap: normal,
-          normalScale: new THREE.Vector2(1.0, 1.0),
-          aoMap: orm,
-          aoMapIntensity: 0.85,
-          roughnessMap: orm,
-          roughness: 1.0,
-          metalnessMap: orm,
-          metalness: 1.0,
-          emissive: new THREE.Color(0x000000),
-          emissiveIntensity: 0.0,
-        });
-  // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
-  // torch uses a 0.50 knee ceiling; prybar uses 0.82 ceiling & 0.65 chromaKeep so bright scraped steel highlights & brass rivets read clearly.
-  applyNearLightKnee(
-    material,
-    spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.82 : NEAR_LIGHT_KNEE_CEILING,
-    TOOLS_BESIDE_FLAME_SHARE,
-    spec.id === 'torch' ? 'torch' : 'tool',
-    spec.id === 'prybar' ? 0.65 : spec.id === 'torch' ? 0.78 : 1.0,
-  );
-  disposables.push(material);
+    material =
+      spec.id === 'torch' || spec.id === 'prybar'
+        ? new THREE.MeshPhysicalMaterial({
+            name: `hero_tool_${spec.id}_pbr`,
+            // Neutral #ffffff tint so calibrated >=0.03 linear baked albedos are never secretly crushed;
+            // forge scale & char are baked as rough non-metals while brass & worn steel edges carry metallic reflections.
+            color: new THREE.Color('#ffffff'),
+            map: albedo,
+            normalMap: normal,
+            normalScale: spec.id === 'torch' ? new THREE.Vector2(0.85, 0.85) : new THREE.Vector2(1.15, 1.15),
+            aoMap: orm,
+            aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
+            roughnessMap: orm,
+            roughness: 1.0,
+            metalnessMap: orm,
+            metalness: 1.0,
+            vertexColors: spec.id === 'prybar' || spec.id === 'torch',
+            specularIntensity: spec.id === 'prybar' ? 0.85 : 0.42,
+            envMapIntensity: spec.id === 'prybar' ? 1.05 : 0.82,
+            emissive: new THREE.Color(0x000000),
+            emissiveIntensity: 0.0,
+          })
+        : new THREE.MeshStandardMaterial({
+            name: `hero_tool_${spec.id}_pbr`,
+            color: new THREE.Color('#ffffff'),
+            map: albedo,
+            normalMap: normal,
+            normalScale: new THREE.Vector2(1.0, 1.0),
+            aoMap: orm,
+            aoMapIntensity: 0.85,
+            roughnessMap: orm,
+            roughness: 1.0,
+            metalnessMap: orm,
+            metalness: 1.0,
+            emissive: new THREE.Color(0x000000),
+            emissiveIntensity: 0.0,
+          });
+    // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
+    // torch uses a 0.50 knee ceiling; prybar uses 0.82 ceiling & 0.65 chromaKeep so bright scraped steel highlights & brass rivets read clearly.
+    applyNearLightKnee(
+      material,
+      spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.82 : NEAR_LIGHT_KNEE_CEILING,
+      TOOLS_BESIDE_FLAME_SHARE,
+      spec.id === 'torch' ? 'torch' : 'tool',
+      spec.id === 'prybar' ? 0.65 : spec.id === 'torch' ? 0.78 : 1.0,
+    );
+    disposables.push(material);
+  }
 
   const root = gltf.scene;
   root.name = `hero_tool_${spec.id}`;
   if (spec.localPosition) {
     root.position.set(spec.localPosition[0], spec.localPosition[1], spec.localPosition[2]);
   }
+  if (spec.localRotationX !== undefined) {
+    root.rotation.x = spec.localRotationX;
+  }
   if (spec.localRotationY !== undefined) {
     root.rotation.y = spec.localRotationY;
+  }
+  if (spec.localRotationZ !== undefined) {
+    root.rotation.z = spec.localRotationZ;
   }
   if (spec.localScale !== undefined) {
     root.scale.setScalar(spec.localScale);
@@ -1060,6 +1138,7 @@ export async function upgradeBlockoutToolsInBrowser(
     return [];
   }
   for (const item of loaded) {
+    if (item.spec.id === 'jewel') continue;
     const targetRoot = toolMeshes.get(item.spec.id);
     if (targetRoot) {
       upgradeToolRootWithHero(targetRoot, item);
