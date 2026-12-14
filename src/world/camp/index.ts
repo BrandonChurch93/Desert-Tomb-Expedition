@@ -537,7 +537,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     }
     cliffsMesh.castShadow = !useNightCliffs;
     sunsetSkyMesh.visible = !useNightCliffs;
-    const isNightMouthView = useNightCliffs;
     cliffsMesh.visible = true;
     cliffsMesh.renderOrder = useNightCliffs ? 5 : 0;
     cliffsMesh.receiveShadow = !useNightCliffs;
@@ -551,18 +550,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     cratesWoodMesh.castShadow = !useNightCliffs;
     tableWoodMesh.castShadow = !useNightCliffs;
     metalCansMesh.castShadow = !useNightCliffs;
-    tentInteriorMesh.visible = !useNightCliffs;
-    tentIronMesh.visible = !useNightCliffs;
-    pebblesMesh.visible = !isNightMouthView;
-    strawMesh.visible = !isNightMouthView;
-    tentRopesMesh.visible = !isNightMouthView;
-    crateRopesMesh.visible = !isNightMouthView;
-    ironToolsMesh.visible = !isNightMouthView;
-    bronzeDiscMesh.visible = !isNightMouthView;
-    goldBossMesh.visible = !isNightMouthView;
-    mapStonesMesh.visible = !isNightMouthView;
-    journalLeatherMesh.visible = !isNightMouthView;
-    journalPagesMesh.visible = !isNightMouthView;
     // Defer sun/sky lights completely to Escape's nightSky controller during night escape
     if (nightBlend > 0.0001 || !camera) return;
 
