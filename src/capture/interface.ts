@@ -76,6 +76,7 @@ export function frameInterface(engine: Engine) {
     sessionTurn: (mode: 'snap' | 'smooth') => engine.setSessionTurn(mode),
     sessionReport: () => engine.sessionReport(),
     deferredLoadStatus: () => engine.blockout?.getDeferredLoadStatus() ?? [],
+    doorHoldStats: () => engine.blockout?.getDoorHoldStats() ?? [],
     ensureDeferredForZ: (z: number) => { engine.blockout?.ensureUnitsForZ(z); },
     waitForDeferredLoads: () => engine.blockout?.waitForTriggeredDeferredLoads() ?? Promise.resolve(),
     drop: () => engine.dropHeldBlockout(),

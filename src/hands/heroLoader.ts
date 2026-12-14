@@ -150,6 +150,7 @@ export interface LoadedHeroTool {
 
 export interface LoadHeroToolsOptions {
   readonly baseUrl?: string;
+  readonly toolIds?: readonly ToolId[];
 }
 
 async function loadPbrTexture(
@@ -1010,8 +1011,12 @@ export async function loadHeroTools(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
+  const specs = options.toolIds
+    ? HERO_TOOL_SPECS.filter((spec) => options.toolIds!.includes(spec.id))
+    : HERO_TOOL_SPECS;
+
   const results = await Promise.all(
-    HERO_TOOL_SPECS.map((spec) =>
+    specs.map((spec) =>
       loadHeroTool(spec, baseUrl, gltfLoader, texLoader).catch((err) => {
         console.warn(`[hands.heroLoader] failed to load ${spec.id}:`, err);
         return null;

@@ -86,6 +86,7 @@ import {
 import { buildEscapeUnit, type EscapeUnitResult } from '../world/escape';
 import {
   dressWorldWithPropsInBrowser,
+  WORLD_PROP_PLACEMENTS,
   type DressedWorldProps,
 } from '../world/props/dressWorld';
 import {
@@ -219,6 +220,40 @@ export interface DeferredLoadGroupStatus {
   readyAtMs: number | null;
 }
 
+export interface DoorHoldSpec {
+  readonly id: string;
+  readonly label: string;
+  readonly gateZ: number;
+  readonly requiredGroups: readonly string[];
+}
+
+export interface DoorHoldStat {
+  id: string;
+  label: string;
+  gateZ: number;
+  requiredGroups: readonly string[];
+  holdMs: number;
+  holdTicks: number;
+}
+
+/**
+ * Five in-world architectural thresholds that act purely as a safety net when a deferred room
+ * has not finished streaming yet. On a 25 Mbps link every group finishes ahead of arrival and
+ * each door costs 0 ms.
+ */
+export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
+  { id: 'door1_tomb_entrance', label: 'Tomb Entrance', gateZ: 12.0, requiredGroups: ['ramp_corridors'] },
+  { id: 'door2_pillars_arch', label: 'Pillars Hall Entry', gateZ: -18.0, requiredGroups: ['pillars_treasury'] },
+  { id: 'door3_bridge_keyroom', label: 'Bridge & Key Room', gateZ: -56.0, requiredGroups: ['bridge_keyroom'] },
+  {
+    id: 'door4_gallery_south',
+    label: 'Gallery South Door',
+    gateZ: -71.5,
+    requiredGroups: ['gallery_hall', 'gallery_kings_near', 'gallery_kings_far', 'gallery_scorpion'],
+  },
+  { id: 'door5_burial_seal', label: 'Burial Chamber Seal', gateZ: -103.5, requiredGroups: ['burial_escape'] },
+] as const;
+
 export class BlockoutScene {
   readonly seed: number;
   readonly root = new THREE.Group();
@@ -271,6 +306,9 @@ export class BlockoutScene {
   private lastTorchLit = false;
   private readonly areaById: Map<string, LayoutArea>;
   private readonly deferredGroups = new Map<string, { status: DeferredLoadGroupStatus; promise: Promise<void> | null }>();
+  private readonly doorHoldStats = new Map<string, DoorHoldStat>(
+    DOOR_HOLD_SPECS.map((s) => [s.id, { ...s, holdMs: 0, holdTicks: 0 }]),
+  );
   private prefetchChainStarted = false;
   readonly firstCampReady: Promise<void>;
 
@@ -703,6 +741,7 @@ export class BlockoutScene {
     if (!this.deferInterior) return Promise.resolve();
     return this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
       const toolsP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
+        toolIds: ['torch', 'prybar', 'brush'],
         isDisposed: () => this.disposed,
       }).then((loaded) => {
         for (const item of loaded) this.disposables.push(item);
@@ -712,12 +751,7 @@ export class BlockoutScene {
 
       const handsP = this.handsPair.startMpfbLoad ? this.handsPair.startMpfbLoad() : Promise.resolve();
 
-      const propsP = dressWorldWithPropsInBrowser(this.root, {
-        isDisposed: () => this.disposed,
-      }).then((dressed) => {
-        if (dressed) this.disposables.push(dressed);
-        return dressed;
-      });
+      const propsP = Promise.resolve<DressedWorldProps | null>(null);
       (this as { worldPropsReady: Promise<DressedWorldProps | null> }).worldPropsReady = propsP;
 
       const horizonParent = this.areas.get(CULL_ROOM_AREA_ID.camp)?.group ?? this.root;
@@ -746,14 +780,32 @@ export class BlockoutScene {
         return this.triggerDeferredGroup('ramp_corridors', z, async () => {
           this.buildRampArea();
           const corrP = this.startCorridorsLoad();
-          await Promise.all([this.rampUnit?.bakedReady, corrP]);
+          const urnPropsP = dressWorldWithPropsInBrowser(this.root, {
+            placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId === 'urn_terracotta'),
+            isDisposed: () => this.disposed,
+          }).then((dressed) => {
+            if (dressed) this.disposables.push(dressed);
+          });
+          await Promise.all([this.rampUnit?.bakedReady, corrP, urnPropsP]);
           await this.prepareGroupTree(this.rampUnit?.group);
         });
       case 'pillars_treasury':
         return this.triggerDeferredGroup('pillars_treasury', z, async () => {
           this.buildPillarsArea();
           this.buildTreasuryArea();
-          await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady]);
+          const discToolP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
+            toolIds: ['disc'],
+            isDisposed: () => this.disposed,
+          }).then((loaded) => {
+            for (const item of loaded) this.disposables.push(item);
+          });
+          const treasuryPropsP = dressWorldWithPropsInBrowser(this.root, {
+            placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId !== 'urn_terracotta'),
+            isDisposed: () => this.disposed,
+          }).then((dressed) => {
+            if (dressed) this.disposables.push(dressed);
+          });
+          await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, discToolP, treasuryPropsP]);
           await this.prepareGroupTree(this.pillarsUnit?.group);
           await this.prepareGroupTree(this.treasuryUnit?.group);
         });
@@ -855,6 +907,39 @@ export class BlockoutScene {
   /** Read-only status of live-mode deferred asset groups (empty array in eager/capture mode). */
   getDeferredLoadStatus(): DeferredLoadGroupStatus[] {
     return [...this.deferredGroups.values()].map((e) => ({ ...e.status }));
+  }
+
+  /**
+   * Safety-net door hold for live mode: if the walker tries to cross one of the 5 architectural
+   * thresholds before its deferred group(s) are ready, gently hold at the threshold and record
+   * hold duration. Costs 0 ms whenever every group finishes ahead of arrival.
+   */
+  clampWalkerZForDoorHolds(prevZ: number, nextZ: number, dtMs: number): number {
+    if (!this.deferInterior || !Number.isFinite(nextZ)) return nextZ;
+    let clamped = nextZ;
+    for (const spec of DOOR_HOLD_SPECS) {
+      if (clamped < spec.gateZ && prevZ >= spec.gateZ - 0.06) {
+        const allReady = spec.requiredGroups.every((id) => this.deferredGroups.get(id)?.status.ready === true);
+        if (!allReady) {
+          clamped = spec.gateZ;
+          const stat = this.doorHoldStats.get(spec.id);
+          if (stat) {
+            stat.holdMs = Math.round((stat.holdMs + Math.max(0, dtMs)) * 100) / 100;
+            stat.holdTicks += 1;
+          }
+          for (const id of spec.requiredGroups) {
+            void this.triggerGroupById(id, clamped);
+          }
+          break;
+        }
+      }
+    }
+    return clamped;
+  }
+
+  /** Read-only hold time stats for the 5 safety-net doors. */
+  getDoorHoldStats(): DoorHoldStat[] {
+    return [...this.doorHoldStats.values()].map((s) => ({ ...s }));
   }
 
   /** Resolves once every currently-triggered deferred group has finished loading. */
