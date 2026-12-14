@@ -905,9 +905,14 @@ export default async function phase3({
     if (tc.code === 0) L.pass('npm run typecheck green');
     else L.fail(formatRunFailure('npm run typecheck', tc));
 
-    const t = run(root, 'npm', ['test'], GATE_LONG_TIMEOUT_MS);
-    if (t.code === 0) L.pass('npm test green');
-    else L.fail(formatRunFailure('npm test', t));
+    const t = run(
+      root,
+      'npm',
+      ['test', '--', '--fileParallelism=false', '--maxWorkers=1'],
+      GATE_LONG_TIMEOUT_MS,
+    );
+    if (t.code === 0) L.pass('npm test green (serial, 1 worker)');
+    else L.fail(formatRunFailure('npm test -- --fileParallelism=false --maxWorkers=1', t));
 
     const { codeHash } = await import('../lib/record.mjs');
     const { readDistCodeHash } = await import('../lib/serve.mjs');
