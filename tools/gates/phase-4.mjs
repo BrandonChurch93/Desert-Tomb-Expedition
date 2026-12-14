@@ -127,7 +127,7 @@ export default async function phase4({ root, config, L }) {
       }
       const r56 = validateBuiltParts(root, config);
       if (r56.ok) {
-        L.pass(`parts/PARTS.json:1 rule-56 built-parts validation green (${r56.builtCount} built row(s)) [kit/08-BUILD-ORDER.md:176]`);
+        L.pass(`parts/PARTS.json:1 rule-56 built-parts validation green (${r56.checked} built row(s)) [kit/08-BUILD-ORDER.md:176]`);
       } else {
         L.fail(`parts/PARTS.json:1 rule-56 built-parts validation failed (${r56.errors.length} error(s): ${r56.errors[0]}) [kit/08-BUILD-ORDER.md:176]`);
       }
