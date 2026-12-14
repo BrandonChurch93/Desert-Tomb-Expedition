@@ -837,6 +837,83 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }
   };
 
+  const loadHallSunShaft = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io) return;
+    try {
+      const [shaftGlb, shaftAlpha, dustAtlas] = await Promise.all([
+        io.loadGlb('/assets/pillars_treasury/hall_sun_shaft.glb'),
+        io.loadTexture('/assets/pillars_treasury/hall_sun_shaft_alpha.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_sun_dust_atlas.png'),
+      ]);
+      const allTex = [shaftAlpha, dustAtlas];
+      if (disposed) {
+        for (const t of allTex) t.dispose();
+        shaftGlb.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+        return;
+      }
+      shaftAlpha.wrapS = THREE.RepeatWrapping;
+      shaftAlpha.wrapT = THREE.ClampToEdgeWrapping;
+      shaftAlpha.colorSpace = THREE.NoColorSpace;
+      shaftAlpha.flipY = false;
+      shaftAlpha.needsUpdate = true;
+
+      dustAtlas.wrapS = dustAtlas.wrapT = THREE.ClampToEdgeWrapping;
+      dustAtlas.colorSpace = THREE.SRGBColorSpace;
+      dustAtlas.flipY = false;
+      dustAtlas.needsUpdate = true;
+
+      materials.sunShaft.uniforms.uAlphaMap.value = shaftAlpha;
+      materials.sunShaft.uniforms.uHasAlphaMap.value = 1.0;
+      materials.dustMote.map = dustAtlas;
+      materials.dustMote.needsUpdate = true;
+
+      const byName = new Map<string, THREE.Mesh>();
+      const geoms: THREE.BufferGeometry[] = [];
+      shaftGlb.traverse((o) => {
+        if (!(o as THREE.Mesh).isMesh) return;
+        const m = o as THREE.Mesh;
+        const orig = Array.isArray(m.material) ? m.material : [m.material];
+        for (const om of orig) om?.dispose?.();
+        geoms.push(m.geometry);
+        byName.set(m.name, m);
+      });
+
+      const shaftMesh = byName.get('sun_shaft_cone');
+      if (shaftMesh) {
+        built.sunShaftMesh.geometry = shaftMesh.geometry;
+        built.sunShaftMesh.userData = {
+          ...built.sunShaftMesh.userData,
+          kind: 'blender-asset',
+          partId: 'pillars.hole-in-the-roof-with-its-sun-shaft',
+          standin: false,
+          isStandIn: false,
+        };
+      }
+
+      const moteSrc = byName.get('dust_mote_unit');
+      if (moteSrc && built.dustMotesMesh.isInstancedMesh) {
+        built.dustMotesMesh.geometry = moteSrc.geometry;
+        built.dustMotesMesh.userData = {
+          ...built.dustMotesMesh.userData,
+          kind: 'blender-asset',
+          partId: 'pillars.hole-in-the-roof-with-its-sun-shaft',
+          standin: false,
+          isStandIn: false,
+        };
+      }
+
+      extraDisposables.push(() => {
+        materials.sunShaft.uniforms.uAlphaMap.value = null;
+        materials.sunShaft.uniforms.uHasAlphaMap.value = 0.0;
+        materials.dustMote.map = null;
+        for (const g of geoms) g.dispose();
+        for (const t of allTex) t.dispose();
+      });
+    } catch {
+      // Leave code fallback intact under custom mock-IO tests.
+    }
+  };
+
   const blenderReady = Promise.all([
     attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
       if (asset && disposed) {
@@ -852,6 +929,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     loadHallFarDoor(blenderIo),
     loadHallMirrorsProps(blenderIo),
     loadHallOilBeds(blenderIo),
+    loadHallSunShaft(blenderIo),
   ]).then(([pillarsOk]) => pillarsOk);
 
   const dispose = (): void => {
