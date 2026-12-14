@@ -1,9 +1,9 @@
-// Phase 6 film runner (FR-1 / Round 475): closed-form, order-independent film() and filmState(n)
-// wired for all 23 known-camera shots from cut/cut-list.json.
+// Phase 6 film runner (FR-1 / Round 475 / Turn 476): closed-form, order-independent film() and filmState(n)
+// wired for all 23 known-camera shots + 9 Turn 476 camera proposals (proposals only, no takes kept).
 //
 // Hold enforcement:
-// - The 20 known-camera shots with handsInFrame='yes' stay HELD ('held_hands_t164') until Hands Trial 164 lands.
-// - The 9 unknown-camera shots stay HELD ('held_unknown_camera').
+// - The 20 known-camera + 7 proposed-camera shots with handsInFrame='yes' (27 total) stay HELD ('held_hands_t164') until Hands Trial 164 passes.
+// - The 2 no-hands proposed-camera shots (m7-s3, m7-s4) carry status 'proposed_camera' (proposal only, not approved takes).
 // - The 3 no-hands known-camera shots (m1-s1, m8-s2, m9-s3) are 'ready'.
 //
 // Determinism rule (kit/05-ARCHITECTURE.md "Recording and rendering"):
@@ -50,9 +50,20 @@ export interface FilmMechanismSnapshot {
   readonly escapeActive?: boolean;
 }
 
+export interface ProposedCameraPath {
+  readonly startPos: readonly [number, number, number];
+  readonly endPos: readonly [number, number, number];
+  readonly startLookAt: readonly [number, number, number];
+  readonly endLookAt: readonly [number, number, number];
+  readonly vfovDeg: number;
+  readonly basis: string;
+}
+
 export interface FilmShotWiring {
   readonly shotId: string;
-  readonly cameraShotId: FilmShotId;
+  readonly cameraShotId: FilmShotId | null;
+  readonly proposedCamera?: ProposedCameraPath;
+  readonly cameraProposal?: boolean;
   readonly areaId: string;
   readonly escapeState: boolean;
   readonly escapeProgressRange?: readonly [number, number];
@@ -65,6 +76,7 @@ export interface FilmFrameState {
   readonly built: true;
   readonly shotId: string;
   readonly status: FilmShotStatus;
+  readonly cameraProposal: boolean;
   readonly frame: number;
   readonly tick: number;
   readonly globalFrame: number;
@@ -131,6 +143,185 @@ export const KNOWN_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring>> 
 
 export const WIRED_KNOWN_CAMERA_SHOT_IDS: readonly string[] = Object.keys(KNOWN_CAMERA_SHOT_WIRING);
 
+/** Turn 476 camera proposals ONLY (no takes kept, nothing merged): 9 shots built from existing fixed views / walk ticks. */
+export const PROPOSED_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring>> = {
+  'm1-s2': {
+    shotId: 'm1-s2',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [22.987, 0.45, 54.946],
+      endPos: [22.96, 0.44, 54.91],
+      startLookAt: [22.4, -0.55, 54.1],
+      endLookAt: [22.42, -0.56, 54.12],
+      vfovDeg: 52,
+      basis: 'walk_tick [22.987,-1.2,54.946] take_tool(torch)',
+    },
+    areaId: '1',
+    escapeState: false,
+    lighting: CAMP_LIGHTING,
+    mechanisms: { escapeActive: false },
+  },
+  'm1-s3': {
+    shotId: 'm1-s3',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [22.96, 0.44, 54.91],
+      endPos: [22.94, 0.43, 54.88],
+      startLookAt: [22.42, -0.56, 54.12],
+      endLookAt: [22.46, -0.58, 54.14],
+      vfovDeg: 52,
+      basis: 'walk_tick [22.987,-1.2,54.946] take_tool(prybar)',
+    },
+    areaId: '1',
+    escapeState: false,
+    lighting: CAMP_LIGHTING,
+    mechanisms: { escapeActive: false },
+  },
+  'm1-s4': {
+    shotId: 'm1-s4',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [22.94, 0.43, 54.88],
+      endPos: [22.90, 0.46, 54.85],
+      startLookAt: [22.46, -0.58, 54.14],
+      endLookAt: [22.50, -0.52, 54.15],
+      vfovDeg: 52,
+      basis: 'walk_tick [22.987,-1.2,54.946] take_tool(disc)->camp_tools_taken',
+    },
+    areaId: '1',
+    escapeState: false,
+    lighting: CAMP_LIGHTING,
+    mechanisms: { escapeActive: false },
+  },
+  'm7-s2': {
+    shotId: 'm7-s2',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [0.0, -1.85, -70.2],
+      endPos: [-2.2, -1.85, -77.35],
+      startLookAt: [-0.4, -1.65, -84.0],
+      endLookAt: [0.6, -1.65, -88.0],
+      vfovDeg: 58,
+      basis: 'walk_ticks gallery_entry [0,-3.5,-70.2]->[-2.6,-77.35]',
+    },
+    areaId: '7',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, scorpionDefeated: false },
+  },
+  'm7-s3': {
+    shotId: 'm7-s3',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [-2.2, -1.85, -84.35],
+      endPos: [-1.8, -1.85, -91.35],
+      startLookAt: [1.8, -1.55, -90.5],
+      endLookAt: [1.2, -1.55, -96.5],
+      vfovDeg: 56,
+      basis: 'walk_ticks [-2.6,-3.5,-84.35]->[-2.6,-3.5,-91.35] gallery_approaching',
+    },
+    areaId: '7',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, scorpionDefeated: false },
+  },
+  'm7-s4': {
+    shotId: 'm7-s4',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [0.0, -2.014, -71.277],
+      endPos: [0.0, -2.014, -72.0],
+      startLookAt: [0.0, -0.918, -81.217],
+      endLookAt: [0.0, -0.95, -82.0],
+      vfovDeg: 61.84,
+      basis: 'fixed_view gallery.look (world/layout.json LOOK)',
+    },
+    areaId: '7',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, scorpionDefeated: false },
+  },
+  'm7-s6': {
+    shotId: 'm7-s6',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [0.0, -1.85, -96.0],
+      endPos: [0.35, -1.85, -95.6],
+      startLookAt: [0.0, -2.35, -101.5],
+      endLookAt: [0.0, -2.35, -101.5],
+      vfovDeg: 54,
+      basis: 'fixed_view scorpion.test / walk_tick [0,-3.5,-96] gallery_scorpion_fight',
+    },
+    areaId: '7',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, scorpionDefeated: false },
+  },
+  'm7-s7': {
+    shotId: 'm7-s7',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [0.35, -1.85, -95.6],
+      endPos: [0.0, -1.85, -96.2],
+      startLookAt: [0.0, -2.55, -101.5],
+      endLookAt: [0.0, -2.85, -101.5],
+      vfovDeg: 54,
+      basis: 'walk_tick [0,-3.5,-96] strike_scorpion -> gallery_scorpion_defeated',
+    },
+    areaId: '7',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, scorpionDefeated: true },
+  },
+  'm8-s4': {
+    shotId: 'm8-s4',
+    cameraShotId: null,
+    cameraProposal: true,
+    proposedCamera: {
+      startPos: [-1.312, -1.35, -111.125],
+      endPos: [-1.25, -1.32, -111.08],
+      startLookAt: [0.0, -2.15, -111.125],
+      endLookAt: [0.0, -2.05, -111.125],
+      vfovDeg: 48,
+      basis: 'walk_tick [-1.312,-3,-111.125] lift_mask -> escape_burial_start',
+    },
+    areaId: '8',
+    escapeState: true,
+    escapeProgressRange: [0.0, 0.08],
+    lidSlideRange: [0.55, 0.55],
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: true, scorpionDefeated: true, burialOilLit: true, burialKeyUsed: true, sarcophagusOpen: true, maskLifted: true },
+  },
+};
+
+export const PROPOSED_CAMERA_SHOT_IDS: readonly string[] = Object.keys(PROPOSED_CAMERA_SHOT_WIRING);
+export const ALL_WIRED_SHOT_IDS: readonly string[] = [...WIRED_KNOWN_CAMERA_SHOT_IDS, ...PROPOSED_CAMERA_SHOT_IDS];
+
+function sampleProposedCamera(p: ProposedCameraPath, t: number): SampledFilmCamera {
+  const lerp3 = (
+    a: readonly [number, number, number],
+    b: readonly [number, number, number],
+  ): [number, number, number] => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ];
+  return {
+    t,
+    pos: lerp3(p.startPos, p.endPos),
+    lookAt: lerp3(p.startLookAt, p.endLookAt),
+    vfovDeg: p.vfovDeg,
+  };
+}
+
 export function computeFilmInfo(fps = FILM_FPS, shotId: string = ACTIVE_FILM_SHOT_ID): FilmInfoReport {
   const row = getFilmShotRow(shotId);
   return {
@@ -141,11 +332,11 @@ export function computeFilmInfo(fps = FILM_FPS, shotId: string = ACTIVE_FILM_SHO
     tickHz: FILM_TICK_HZ,
     ticksPerFrame: TICKS_PER_FILM_FRAME,
     totalCutFrames: FILM_SHOT_TABLE_TOTAL_FRAMES,
-    wiredShotIds: WIRED_KNOWN_CAMERA_SHOT_IDS,
+    wiredShotIds: ALL_WIRED_SHOT_IDS,
     limits: validateFilmLimits(),
     shots: FILM_SHOT_TABLE,
     openItems: FILM_SHOT_TABLE_OPEN_ITEMS,
-    note: 'Round 475: all 23 known-camera shots wired (3 ready, 20 HELD until Hands Trial 164 lands; 9 unknown-camera shots held). Full film recording remains held by Review stop 1.',
+    note: 'Turn 476: 23 known-camera shots + 9 proposed cameras wired as proposals only (3 ready, 2 non-hands proposed_camera, 27 hands HELD until Hands Trial 164 passes). No film recording until Brandon releases Review stop 1.',
   };
 }
 
@@ -155,9 +346,9 @@ export function computeFilmInfo(fps = FILM_FPS, shotId: string = ACTIVE_FILM_SHO
  */
 export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHOT_ID): FilmFrameState {
   const row = getFilmShotRow(shotId);
-  const wiring = KNOWN_CAMERA_SHOT_WIRING[row.id];
+  const wiring = KNOWN_CAMERA_SHOT_WIRING[row.id] ?? PROPOSED_CAMERA_SHOT_WIRING[row.id];
   if (!wiring) {
-    throw new Error(`filmState(${frame}, "${row.id}"): shot has UNKNOWN camera source (${row.picture})`);
+    throw new Error(`filmState(${frame}, "${row.id}"): shot has no wired camera (${row.picture})`);
   }
   if (!Number.isInteger(frame) || frame < 0 || frame >= row.frames) {
     throw new Error(
@@ -168,7 +359,9 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
   const globalFrame = row.startFrame + frame;
   const globalTick = globalFrame * TICKS_PER_FILM_FRAME;
   const t = row.frames > 1 ? frame / (row.frames - 1) : 0;
-  const camera = sampleFilmShotCamera(getFilmShotById(wiring.cameraShotId), t);
+  const camera = wiring.cameraShotId
+    ? sampleFilmShotCamera(getFilmShotById(wiring.cameraShotId), t)
+    : sampleProposedCamera(wiring.proposedCamera!, t);
   const escapeProgress = wiring.escapeProgressRange
     ? wiring.escapeProgressRange[0] + (wiring.escapeProgressRange[1] - wiring.escapeProgressRange[0]) * t
     : 0;
@@ -180,6 +373,7 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
     built: true,
     shotId: row.id,
     status: row.status,
+    cameraProposal: row.cameraProposal,
     frame,
     tick,
     globalFrame,

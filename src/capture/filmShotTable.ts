@@ -8,7 +8,7 @@ import cutList from '../../cut/cut-list.json';
 import { FILM_SHOTS, type FilmShotId } from './filmShots';
 
 export type HandsInFrame = 'yes' | 'no' | 'UNKNOWN';
-export type FilmShotStatus = 'ready' | 'held_hands_t164' | 'held_unknown_camera';
+export type FilmShotStatus = 'ready' | 'proposed_camera' | 'held_hands_t164';
 
 export interface FilmShotTableRow {
   readonly id: string;
@@ -23,6 +23,7 @@ export interface FilmShotTableRow {
   readonly frames: number;
   readonly cameraSource: string;
   readonly cameraShotId: FilmShotId | null;
+  readonly cameraProposal: boolean;
   readonly stateSource: string;
   readonly handsInFrame: HandsInFrame;
   readonly status: FilmShotStatus;
@@ -39,9 +40,10 @@ export interface FilmLimitsCheck {
   readonly ticksPerFrame: number;
   readonly momentCount: number;
   readonly wiredKnownCameraCount: number;
+  readonly proposedCameraCount: number;
   readonly readyCount: number;
+  readonly proposedRenderableCount: number;
   readonly heldHandsCount: number;
-  readonly heldUnknownCameraCount: number;
   readonly errors: readonly string[];
 }
 
@@ -140,6 +142,18 @@ const SHOT_HANDS_IN_FRAME: Record<string, HandsInFrame> = {
 const FRAMES_PER_BAR = cutList.grid.framesPerBar;
 const TICKS_PER_FRAME = showcaseConfig.clock.tickHz / showcaseConfig.film.fps;
 
+const PROPOSED_CAMERA_SOURCE: Record<string, string> = {
+  'm1-s2': 'PROPOSAL:walk_tick:camp_crate_torch',
+  'm1-s3': 'PROPOSAL:walk_tick:camp_crate_prybar',
+  'm1-s4': 'PROPOSAL:walk_tick:camp_crate_disc',
+  'm7-s2': 'PROPOSAL:walk_tick:gallery_near_pillars',
+  'm7-s3': 'PROPOSAL:walk_tick:gallery_mid_kings',
+  'm7-s4': 'PROPOSAL:fixed_view:gallery.look',
+  'm7-s6': 'PROPOSAL:fixed_view:scorpion.test',
+  'm7-s7': 'PROPOSAL:walk_tick:scorpion_defeated',
+  'm8-s4': 'PROPOSAL:walk_tick:burial_lift_mask',
+};
+
 function buildFilmShotTable(): readonly FilmShotTableRow[] {
   const rows: FilmShotTableRow[] = [];
   let cursorFrame = 0;
@@ -148,12 +162,13 @@ function buildFilmShotTable(): readonly FilmShotTableRow[] {
     const startFrame = cursorFrame;
     const endFrame = cursorFrame + frames - 1;
     const cameraShotId = resolveCameraShotId(shot.picture);
+    const cameraProposal = cameraShotId === null;
     const handsInFrame = SHOT_HANDS_IN_FRAME[shot.id] ?? 'UNKNOWN';
     const status: FilmShotStatus =
-      cameraShotId === null
-        ? 'held_unknown_camera'
-        : handsInFrame === 'yes'
-          ? 'held_hands_t164'
+      handsInFrame === 'yes'
+        ? 'held_hands_t164'
+        : cameraProposal
+          ? 'proposed_camera'
           : 'ready';
     rows.push({
       id: shot.id,
@@ -166,8 +181,11 @@ function buildFilmShotTable(): readonly FilmShotTableRow[] {
       startTick: startFrame * TICKS_PER_FRAME,
       endTick: endFrame * TICKS_PER_FRAME,
       frames,
-      cameraSource: cameraShotId ? `FILM_SHOTS.${cameraShotId}` : 'UNKNOWN',
+      cameraSource: cameraShotId
+        ? `FILM_SHOTS.${cameraShotId}`
+        : (PROPOSED_CAMERA_SOURCE[shot.id] ?? 'UNKNOWN'),
       cameraShotId,
+      cameraProposal,
       stateSource: SHOT_STATE_SOURCE[shot.id] ?? 'UNKNOWN',
       handsInFrame,
       status,
@@ -182,7 +200,7 @@ export const FILM_SHOT_TABLE_TOTAL_FRAMES = FILM_SHOT_TABLE.reduce((sum, r) => s
 
 export const FILM_SHOT_TABLE_OPEN_ITEMS: readonly string[] = [
   'Music timing: cut/cut-list.json uses temporary 120 BPM grid (82 bars = 164 s = 4,920 frames) vs config/showcase.json film.timing sum 165 s (m9=19 s); final bar-aligned timings are UNKNOWN until Brandon supplies music.',
-  'Camera sources UNKNOWN for 9 shots (m1-s2 T-A, m1-s3 T-B, m1-s4 T-C, m7-s2 T-D, m7-s3 T-E, m7-s4 LOOK, m7-s6 T-H, m7-s7 T-G, m8-s4 T-F): no camera path in src/capture/filmShots.ts or world/layout.json.',
+  'Camera proposals wired (Turn 476, proposals only — not approved takes): 9 shots (m1-s2 T-A, m1-s3 T-B, m1-s4 T-C, m7-s2 T-D, m7-s3 T-E, m7-s4 LOOK, m7-s6 T-H, m7-s7 T-G, m8-s4 T-F) wired from existing fixed views / walk ticks; 7 hands shots remain HELD for Hands Trial 164.',
   'Whole-walk performer tick offsets for each shot are UNKNOWN until Phase 6 per-shot performer takes are recorded (held by Review stop 1). Table startTick/endTick are film-timeline ticks (tick = 2 * frame).',
   'Omitted areas: FILM_SHOTS.S05 (treasury) and FILM_SHOTS.S07 (keyroom) exist in src/capture/filmShots.ts and state-table.json, but have no rows in cut/cut-list.json (see kit/01-BRIEF.md:110).',
   'With Prompt opening: config/showcase.json film.promptText is "asked at the rough cut"; exact prompt opening length (<= 15 s) and frame count are UNKNOWN.',
@@ -248,8 +266,10 @@ export function validateFilmLimits(): FilmLimitsCheck {
   }
 
   const readyCount = FILM_SHOT_TABLE.filter((r) => r.status === 'ready').length;
+  const proposedRenderableCount = FILM_SHOT_TABLE.filter((r) => r.status === 'proposed_camera').length;
   const heldHandsCount = FILM_SHOT_TABLE.filter((r) => r.status === 'held_hands_t164').length;
-  const heldUnknownCameraCount = FILM_SHOT_TABLE.filter((r) => r.status === 'held_unknown_camera').length;
+  const wiredKnownCameraCount = FILM_SHOT_TABLE.filter((r) => !r.cameraProposal).length;
+  const proposedCameraCount = FILM_SHOT_TABLE.filter((r) => r.cameraProposal).length;
 
   return {
     passed: errors.length === 0,
@@ -261,10 +281,11 @@ export function validateFilmLimits(): FilmLimitsCheck {
     tickHz,
     ticksPerFrame,
     momentCount: seenMoments.size,
-    wiredKnownCameraCount: readyCount + heldHandsCount,
+    wiredKnownCameraCount,
+    proposedCameraCount,
     readyCount,
+    proposedRenderableCount,
     heldHandsCount,
-    heldUnknownCameraCount,
     errors,
   };
 }
