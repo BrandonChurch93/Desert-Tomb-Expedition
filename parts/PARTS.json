@@ -2661,7 +2661,7 @@
           "unit": "gallery",
           "id": "gallery.broken-plinth-and-rubble-under-the-toppled-king",
           "name": "Broken plinth and rubble under the toppled king",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -2729,17 +2729,39 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/plinth_broken.glb": "155418905152e7ec1933f2b5c93e6572eedec0e90034cf8a03e1e29eed0692fe",
+            "public/assets/gallery/architecture/maps/plinth_albedo.png": "e97023772ecbc54fbd5f5b446de07e770953b8975f660b49615995f457377b6e",
+            "public/assets/gallery/architecture/maps/plinth_normal.png": "35647cb7cda261d2363d60921ae4c00bc518502e6775c03297c940447454abd0",
+            "public/assets/gallery/architecture/maps/plinth_orm.png": "fd06c27e768bf7cb88d36662c2bd2a6ccb49b46fa5c3c1c424efce57bbccf0af",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
           },
           "note": "Built in Blender 4.5.17 (plinth_broken.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "sourceBranch": "agent/gallery-architecture",
-          "sourceCommit": "1f4563c3"
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. Also maps/plinth_albedo.png, maps/plinth_normal.png, maps/plinth_orm.png: their kept script t37_plinth_faces.py is marked in its own header 'does not reproduce: seed not saved - remake differs from the asset of record'. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "agent/gallery-architecture",
+            "sourceCommit": "1f4563c3",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
           "id": "gallery.the-long-crack-in-the-gallery-ceiling-with-its-s",
           "name": "The long crack in the gallery ceiling, with its sand stream and sand cone",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -2847,17 +2869,46 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/ceiling_crack.glb": "c726284cf5e4fe955e44799c6b03dd2e218886667d48df1be3d56540aeb3a9f2",
+            "public/assets/gallery/architecture/maps/ceiling_crack_albedo.png": "cde3daebcbcf5239abb9a7dfdd182bae7ab7b16a090ae7c094eee871fffa10c7",
+            "public/assets/gallery/architecture/maps/ceiling_crack_normal.png": "b8e871ad80427c679edeb3e0d690a38638bd2ea14a215edc97123505255014e4",
+            "public/assets/gallery/architecture/maps/ceiling_crack_orm.png": "e7353f84da2fc823e812c4be87117eff982a61cf8d7f76d56d96b46f8ffe09d3",
+            "public/assets/gallery/architecture/sand.glb": "47dec37d08fdd8a28f85bdd20185a5990f69c559ce82f87f65e9e022236eb401",
+            "public/assets/gallery/architecture/maps/sand_albedo.png": "fe4cdfe8ce3d36e2acb9818d9a8c67900639629f945e5cde215f3222595f7d22",
+            "public/assets/gallery/architecture/maps/sand_normal.png": "809bdac6809291876b3d42bdf5c03e3a0b241cc886ea5a54cb73a5d31f499a29",
+            "public/assets/gallery/architecture/maps/sand_orm.png": "1d0e3dca1cd1940ff6f72026a0fa6718898f152dadb09e4c88c7e57fea656e77",
+            "public/assets/gallery/architecture/maps/floor_albedo.png": "17ba4ac38e4d75ac216f312579755791a4aa5af70ca80e60a6e72181a33387fe",
+            "public/assets/gallery/architecture/maps/floor_normal.png": "58b1c5649685c1c5c5e8169a01d0c265de1bb9ac9ac4bc77b3913a8ab53e273b",
+            "public/assets/gallery/architecture/maps/floor_orm.png": "72da880c3e29343ce5d8d5cf41a67623697c0864efa6b99e4705c0ad41e37451",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
           },
           "note": "Built in Blender 4.5.17 (ceiling_crack.glb + sand.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "sourceBranch": "agent/gallery-architecture",
-          "sourceCommit": "1f4563c3"
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: maps/ceiling_crack_albedo.png, maps/ceiling_crack_normal.png, maps/ceiling_crack_orm.png, maps/floor_normal.png, maps/floor_orm.png, lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "agent/gallery-architecture",
+            "sourceCommit": "1f4563c3",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
           "id": "gallery.star-painted-ceilings",
           "name": "Star-painted ceilings",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 2: the gallery (cracked) and the burial chamber; areas: 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -2921,14 +2972,36 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/ceiling.glb": "7d32d095079429482d4a78804f31d37b9dff15d48a5627f21fcb41aafa8bb9b4",
+            "public/assets/gallery/architecture/maps/ceiling_albedo.png": "f3937ab131139a9bb9c013af0295b3984b7343299b76062e6cf5822c43fcc54e",
+            "public/assets/gallery/architecture/maps/ceiling_normal.png": "1547a915f8b8c5710ee0b4a2dbb1ac2247dafbec3c3da110c543b6d3ac44bacd",
+            "public/assets/gallery/architecture/maps/ceiling_orm.png": "df43f1031ad4e935c238d344e795b664b9e667eaee1b0b842b4d11829ba0031a",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
           },
           "usedBy": [
             "burial"
           ],
           "note": "Built in Blender 4.5.17 (ceiling.glb + star-painted PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "sourceBranch": "agent/gallery-architecture",
-          "sourceCommit": "1f4563c3"
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: maps/ceiling_orm.png, lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "agent/gallery-architecture",
+            "sourceCommit": "1f4563c3",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
@@ -3196,7 +3269,7 @@
           "unit": "gallery",
           "id": "gallery.plinths-under-the-kings",
           "name": "Plinths under the kings",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 8 visible; one under each king; areas: 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -3264,20 +3337,42 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/plinth.glb": "e5216a037bfc60dfb696813489bd3133ecd2864181bdd2e22a3ffc18b68ec825",
+            "public/assets/gallery/architecture/maps/plinth_albedo.png": "e97023772ecbc54fbd5f5b446de07e770953b8975f660b49615995f457377b6e",
+            "public/assets/gallery/architecture/maps/plinth_normal.png": "35647cb7cda261d2363d60921ae4c00bc518502e6775c03297c940447454abd0",
+            "public/assets/gallery/architecture/maps/plinth_orm.png": "fd06c27e768bf7cb88d36662c2bd2a6ccb49b46fa5c3c1c424efce57bbccf0af",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
           },
           "usedBy": [
             "escape"
           ],
           "note": "Built in Blender 4.5.17 (plinth.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "sourceBranch": "agent/gallery-architecture",
-          "sourceCommit": "1f4563c3"
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. Also maps/plinth_albedo.png, maps/plinth_normal.png, maps/plinth_orm.png: their kept script t37_plinth_faces.py is marked in its own header 'does not reproduce: seed not saved - remake differs from the asset of record'. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "agent/gallery-architecture",
+            "sourceCommit": "1f4563c3",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
           "id": "gallery.painted-side-walls-of-the-gallery",
           "name": "Painted side walls of the gallery",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 2; areas: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -3361,17 +3456,42 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/wall_side.glb": "b9bcd1960f5801445fbda024293b7f95c5200f1abdc308c236026845b11fa370",
+            "public/assets/gallery/architecture/maps/wall_side_albedo.png": "b76eefd61c04560215999f6153d94920d14eb0c4d6ba4cc7c893772c112111a0",
+            "public/assets/gallery/architecture/maps/wall_side_normal.png": "cefd7d37b58a33849d5a7a3bfd60190e530e5f1d60ffde71d0de9718fb0ae7a1",
+            "public/assets/gallery/architecture/maps/wall_side_orm.png": "7e7d0e2b34015c74662ac3b9987bed2b7220f1292fdf1d3124bd048d1f3ef180",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9",
+            "public/assets/gallery/architecture/end_wall.glb": "83d97fdcc97bd6bf319c78963a8c8d5da22d9cdbed44e99fd11710667d47e7f7",
+            "public/assets/gallery/architecture/end_wall_south.glb": "5d154be8376966e54c04bfa91db9e4b7c6447f07bbb44a1a7382f9b0469bc712",
+            "src/world/gallery/architecture/shellLiner.ts": "d6d8f30c6b7adb8778f5a4d9f050db9b774b2cc06a81885146841e677c6cc65d"
           },
           "note": "Built in Blender 4.5.17 (wall_side.glb + painted plaster PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "sourceBranch": "agent/gallery-architecture",
-          "sourceCommit": "1f4563c3"
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "agent/gallery-architecture",
+            "sourceCommit": "1f4563c3",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
           "id": "gallery.beams-along-the-gallery-with-a-row-of-small-upri",
           "name": "Beams along the gallery with a row of small uprights",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 2; areas: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -3438,17 +3558,39 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/beam.glb": "0b29f88d5014e6c35e3dbad39b01cb3c82c46dfba725489cfe44d0b579e9d783",
+            "public/assets/gallery/architecture/maps/beam_albedo.png": "37c445e49f56179726663eb28d318c1d8ec2657f2e141a3433e6d651fbebe2bd",
+            "public/assets/gallery/architecture/maps/beam_normal.png": "36efc9e8e76c855cf3ae3a4aaabf5745dbae933ec3f9ea152a4c34da526cf410",
+            "public/assets/gallery/architecture/maps/beam_orm.png": "ff6130e92cdb4ac1b27fc7521cff3b60ee8d07982160480290b5c35d38fae03d",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
           },
           "note": "Beam and three maps from the separate 45B beam export. The four light packs and two placements are unchanged. Reproduction: reports/gallery-floor/45b-beams-RECIPE.md.",
-          "sourceBranch": "agent/gallery-r45b-beam",
-          "sourceCommit": "a43b791b6b5a72c2d0ea58a228ab2d5725692ba6"
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "agent/gallery-r45b-beam",
+            "sourceCommit": "a43b791b6b5a72c2d0ea58a228ab2d5725692ba6",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
           "id": "gallery.gilded-pillars",
           "name": "Gilded pillars of the gallery of kings",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "area: 7; built by Gallery architecture loader (pillar.glb), split from pillars.painted-gilded-columns-and-pillars",
           "files": [
@@ -3512,17 +3654,39 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/pillar.glb": "133e8977afd69f38bb769f66914e7ac6e77b1589f889476f3abf8cf94ce55e38",
+            "public/assets/gallery/architecture/maps/pillar_albedo.png": "5dbd9db40df0dae594cbde8d2dd6b1351d77aff70d4d81c151fcc423d568c91f",
+            "public/assets/gallery/architecture/maps/pillar_normal.png": "5054b422f948dcb06c147a336994a2765fc6ced984fedee8266b9028c5c57f03",
+            "public/assets/gallery/architecture/maps/pillar_orm.png": "f8de5b7c11db73fdcf69c602d0530eabf473b2b5e02306cf1622f50c5ea1b723",
+            "public/assets/gallery/architecture/lightmaps/pack_0.png": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476",
+            "public/assets/gallery/architecture/lightmaps/pack_1.png": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a",
+            "public/assets/gallery/architecture/lightmaps/pack_2.png": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d",
+            "public/assets/gallery/architecture/lightmaps/pack_3.png": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
           },
-          "sourceBranch": "quality3/gallery-hall",
-          "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
-          "note": "Built in Blender (pillar.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de"
+          "note": "Built in Blender (pillar.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de",
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: lightmaps/pack_0.png, lightmaps/pack_1.png, lightmaps/pack_2.png, lightmaps/pack_3.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "quality3/gallery-hall",
+            "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
           "id": "gallery.wall-torches-in-holders",
           "name": "Wall torches and holders of the gallery of kings",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "area: 7; built by Gallery architecture loader (torch.glb, torch_holder.glb) and torchFire.ts, split from ramp.wall-torches-in-holders",
           "files": [
@@ -3573,6 +3737,12 @@
               "script": "pipeline/blender/gallery_hall/t36_torch_forging.py"
             },
             {
+              "path": "public/assets/gallery/fire/soot_arc_rgba.png",
+              "sha256": "22504d5ba76e008576176303107215ca1a8619e6ad953afb678666adc24bd8d8",
+              "bytes": 36649,
+              "script": "pipeline/blender/gallery/build_soot_arc_map.py"
+            },
+            {
               "path": "src/world/gallery/fire/torchFire.ts",
               "sha256": "5e261de528d093b977175f2bb934d407ae36059e084254b77071413d60ffd92b",
               "bytes": 28289
@@ -3584,9 +3754,10 @@
             }
           ],
           "keptScripts": [
-            "pipeline/blender/gallery_hall/t36_torch_forging.py"
+            "pipeline/blender/gallery_hall/t36_torch_forging.py",
+            "pipeline/blender/gallery/build_soot_arc_map.py"
           ],
-          "scriptNotes": "Kept scripts: pipeline/blender/gallery_hall/t36_torch_forging.py writes torch_albedo.png, torch_normal.png, torch_orm.png, torch_holder_normal.png and torch_holder_orm.png from inputs/t36_orig; it reads torch_holder_albedo.png and does not write it (no script kept for that map).",
+          "scriptNotes": "Kept scripts: pipeline/blender/gallery_hall/t36_torch_forging.py writes torch_albedo.png, torch_normal.png, torch_orm.png, torch_holder_normal.png and torch_holder_orm.png from inputs/t36_orig; it reads torch_holder_albedo.png and does not write it (no script kept for that map). pipeline/blender/gallery/build_soot_arc_map.py renders fire/soot_arc_rgba.png (the soot arc on the wall over each torch, a8368663e0f8b118ab586b013bf7a384e9ccd612).",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -3595,17 +3766,42 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/torch.glb": "d7878705992200675328b1418b32cffcda6c3360a347c2e0e468fb3905f1abd3",
+            "public/assets/gallery/architecture/torch_holder.glb": "1fba71c63aee8aa9f39b386e97e3ffd79cf75da9c250764b83392b9f89307af8",
+            "public/assets/gallery/architecture/maps/torch_albedo.png": "ea5bad1542d267f8533f5e3f659bcdd6c6a345cbd000f47685799c1becc49720",
+            "public/assets/gallery/architecture/maps/torch_normal.png": "53f58df4f193bcde6e92cf9b69403105b72a0fe339f4ce080659abd61645f402",
+            "public/assets/gallery/architecture/maps/torch_orm.png": "72ce6bb86536bfa96776512061cf2e68d917e83d4c9da96786319208837b0d33",
+            "public/assets/gallery/architecture/maps/torch_holder_albedo.png": "502be95af9e1455b1fb288d44fb2e104cf909a0a1549b1e1e63746423c0c5710",
+            "public/assets/gallery/architecture/maps/torch_holder_normal.png": "d59f2b850000d7d2afccdc9176bc4d30c203d9c96bf0f2140e6ed54c0e11eff2",
+            "public/assets/gallery/architecture/maps/torch_holder_orm.png": "2a16acd0d367b5f2c60da8b6daa09dbf97904adfc6dd92aef7a02460c09cda36",
+            "public/assets/gallery/fire/soot_arc_rgba.png": "22504d5ba76e008576176303107215ca1a8619e6ad953afb678666adc24bd8d8",
+            "src/world/gallery/fire/torchFire.ts": "5e261de528d093b977175f2bb934d407ae36059e084254b77071413d60ffd92b",
+            "src/world/gallery/bay1/flame.ts": "fc044ce329ce4cebb6dc82d80b953090089c01d33f625f6764f344c206e82af3"
           },
-          "sourceBranch": "quality3/gallery-hall",
-          "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
-          "note": "Built in Blender (torch.glb, torch_holder.glb + PBR maps) with live flame shaders, loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de"
+          "note": "Built in Blender (torch.glb, torch_holder.glb + PBR maps) with live flame shaders, loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de",
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: maps/torch_holder_albedo.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "quality3/gallery-hall",
+            "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
           "id": "gallery.cobwebs",
           "name": "Cobwebs of the gallery of kings",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "area: 7; built by Gallery architecture loader (cobweb.glb), split from ramp.cobwebs",
           "files": [
@@ -3634,11 +3830,29 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
+            "public/assets/gallery/architecture/cobweb.glb": "385629af492674620f797ecd0dbd78902be09c8286db42bbd3dd9e13736cf85a",
+            "public/assets/gallery/architecture/maps/cobweb_albedo.png": "f6a88b648a49a46fcdc3469677a843706af7fdd6b3b98e0a522c7f20753f538f",
+            "public/assets/gallery/architecture/maps/cobweb_normal.png": "b8e871ad80427c679edeb3e0d690a38638bd2ea14a215edc97123505255014e4",
+            "public/assets/gallery/architecture/maps/cobweb_orm.png": "6b832dd9ff20b9dd80d3ff6e40f1b84e3e479522ec98f47149d5a1bfb6f29ee6"
           },
-          "sourceBranch": "quality3/gallery-hall",
-          "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
-          "note": "Built in Blender (cobweb.glb + PBR maps), loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de"
+          "note": "Built in Blender (cobweb.glb + PBR maps), loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de",
+          "standInReason": "Stand-in again by Ruling 489 item 1 (Dec 14 2026): this row holds maps with no kept script: maps/cobweb_albedo.png, maps/cobweb_normal.png, maps/cobweb_orm.png. The model, the maps and the scripts named on the other maps are unchanged; the row goes back to built when a kept script writes every map.",
+          "builtRecord": {
+            "sourceBranch": "quality3/gallery-hall",
+            "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
+            "stateBefore": "built",
+            "standInSha256Before": {
+              "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+              "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+              "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+              "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+              "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+              "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+              "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+              "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+            }
+          }
         },
         {
           "unit": "gallery",
@@ -3656,7 +3870,8 @@
           "standInSha256": {
             "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
           },
-          "note": "Code-only procedural shader quad in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in"
+          "note": "Code-only procedural shader quad in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in",
+          "standInReason": "Stays stand-in (Ruling 489 item 2, Dec 14 2026): the made curtain (candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d) is in the join, but its script make_void_curtain.py is kept only on the work branch agent/gallery-air-made-478-work at 748479dd1625e22372e2f1f47e584b4b67264466, not on a candidate head, so it cannot be named here yet; the file list below is still the code stand-in's."
         },
         {
           "unit": "gallery",
@@ -3769,20 +3984,42 @@
         {
           "unit": "gallery",
           "id": "gallery.cobweb-drapes",
-          "name": "Gallery procedural cobweb drapes",
-          "state": "stand-in",
-          "method": "code",
+          "name": "Gallery cobweb drapes",
+          "state": "built",
+          "method": "mesh",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "src/world/gallery/polish.ts",
-              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+              "path": "public/assets/gallery/air/cobweb_drapes.glb",
+              "sha256": "b6219ed94bcb86849666b443c43b581876dc7da83fdeacc822a266b68500d4f3",
+              "bytes": 2004,
+              "script": "pipeline/blender/gallery_hall/make_cobweb_drapes.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/cobweb_drapes_albedo.png",
+              "sha256": "223bdcf04b5d20cb8ed9ad82722398d3c26de71a82dd7c75f81efe474b324605",
+              "bytes": 269359,
+              "script": "pipeline/blender/gallery_hall/make_cobweb_drapes.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/cobweb_drapes_film.png",
+              "sha256": "9b3193ed3cbd3d38573f7aaa2cb647e1f2316370add27b834ac98785b57f4b26",
+              "bytes": 238970,
+              "script": "pipeline/blender/gallery_hall/make_cobweb_drapes.py"
             }
           ],
+          "keptScripts": [
+            "pipeline/blender/gallery_hall/make_cobweb_drapes.py",
+            "pipeline/blender/gallery_hall/make_seed_chance_table.py",
+            "pipeline/blender/gallery_hall/read_seed_chance.mjs"
+          ],
+          "scriptNotes": "pipeline/blender/gallery_hall/make_cobweb_drapes.py (Blender 4.5.17, Cycles) makes cobweb_drapes.glb and both maps; it reads pipeline/blender/gallery_hall/cobweb_drapes_seed_chance.npz, a table of plain numbers (written by make_seed_chance_table.py from what read_seed_chance.mjs read in the page).",
           "standInSha256": {
             "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
           },
-          "note": "Code-only procedural shader mesh in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in"
+          "note": "Built in Blender 4.5.17: cobweb_drapes.glb (22 triangles, 14 sheets) with a thread map and a dust-film map, listed in src/world/gallery/assetManifest.ts and drawn by src/world/gallery/polish.ts with those maps; the threads' shape and the film's pattern are in the maps, not in the page's code. Was a code-drawn stand-in (src/world/gallery/polish.ts as recorded in standInSha256). Made model and maps: candidate/gallery-drapes-483b at bb5303c793c0c0706d64f72bcdd182077dbae26d.",
+          "sourceBranch": "candidate/gallery-drapes-483b",
+          "sourceCommit": "bb5303c793c0c0706d64f72bcdd182077dbae26d"
         }
       ]
     },
