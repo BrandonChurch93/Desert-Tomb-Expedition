@@ -13,6 +13,7 @@ import {
   mergeIndexedGeometryParts,
 } from './geometry';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
+import { loadSeatedColossi, type LoadedSeatedColossi } from './seatedColossiLoader';
 import {
   FRONT_AREA_ID,
   FRONT_BOUNDS,
@@ -135,15 +136,24 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     'front_seal_socket_ray_ring',
     'front_loose_rocks',
   ]);
+  let loadedSeatedColossi: LoadedSeatedColossi | null = null;
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
-      ? loadCampAreaHero('front')
-          .then((hero) => {
+      ? Promise.all([
+          loadCampAreaHero('front'),
+          loadSeatedColossi().catch((err) => {
+            console.warn('[front.assets] seated colossi load failed, keeping fallback:', err);
+            return null;
+          }),
+        ])
+          .then(([hero, seatedColossi]) => {
             if (disposed) {
               hero.dispose();
+              seatedColossi?.dispose();
               return null;
             }
             loadedHero = hero;
+            loadedSeatedColossi = seatedColossi;
             heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
             if (heroDoorSlab) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
@@ -351,7 +361,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 { geo: facadeGeo, isSand: 0 },
                 { geo: buildFacadeCrownMoulding(), isSand: 0 },
               ];
-              if (heroColossi) {
+              if (heroColossi && seatedColossi) {
+                heroColossi.removeFromParent();
+              } else if (heroColossi) {
                 const colGeo = heroColossi.geometry.clone();
                 const posAttr = colGeo.getAttribute('position');
                 const idxAttr = colGeo.getIndex();
@@ -961,6 +973,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               }
             });
             group.add(hero.group);
+            if (seatedColossi) {
+              group.add(seatedColossi.group);
+            }
             return hero;
           })
           .catch((err) => {
@@ -1003,6 +1018,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       for (const g of clonedHeroGeometries) g.dispose();
       clonedHeroGeometries.length = 0;
       loadedHero?.dispose();
+      loadedSeatedColossi?.dispose();
+      loadedSeatedColossi = null;
       for (const d of built.disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
