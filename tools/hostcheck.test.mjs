@@ -148,4 +148,37 @@ describe('tools/hostcheck.mjs', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('fails 400 MB decimal cap at 409,706,197 bytes (390.73 MiB)', () => {
+    const bytes = 409_706_197;
+    const measured = {
+      fileCount: 315,
+      totalBytes: bytes,
+      totalMb: bytes / 1_000_000,
+      totalMib: bytes / (1024 * 1024),
+      firstLoadBytes: 8_870_234,
+      firstLoadMb: 8_870_234 / 1_000_000,
+      largestFile: { rel: 'a.bin', bytes: 7_703_277, mb: 7_703_277 / 1_000_000 },
+      files: [{ rel: 'a.bin', bytes: 7_703_277, mb: 7_703_277 / 1_000_000 }],
+    };
+    expect(measured.totalMib).toBeLessThan(400);
+    const res = evaluateSiteBudgets(measured, SAMPLE_CONFIG);
+    expect(res.totalOk).toBe(false);
+  });
+
+  it('passes 400 MB decimal cap at 399,999,999 bytes', () => {
+    const bytes = 399_999_999;
+    const measured = {
+      fileCount: 315,
+      totalBytes: bytes,
+      totalMb: bytes / 1_000_000,
+      totalMib: bytes / (1024 * 1024),
+      firstLoadBytes: 8_870_234,
+      firstLoadMb: 8_870_234 / 1_000_000,
+      largestFile: { rel: 'a.bin', bytes: 7_703_277, mb: 7_703_277 / 1_000_000 },
+      files: [{ rel: 'a.bin', bytes: 7_703_277, mb: 7_703_277 / 1_000_000 }],
+    };
+    const res = evaluateSiteBudgets(measured, SAMPLE_CONFIG);
+    expect(res.totalOk).toBe(true);
+  });
 });
