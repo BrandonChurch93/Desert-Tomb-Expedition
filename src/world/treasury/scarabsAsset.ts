@@ -1,14 +1,12 @@
 /**
- * Rigged Blender GLB + PBR map drop-in for `treasury.scarabs` (`rigged-mesh`).
+ * Instanced Blender GLB + PBR map drop-in for `treasury.scarabs`.
  *
- * Loads the 5-bone rigged tomb scarab prototype (`scarab.glb` + 3 PBR maps), clones
- * 5 independent rigged instances via SkeletonUtils.clone placed at the exact
- * `TREASURY_SMALL_CREATURES` scarab specs, hides `treasury_scarabs`, and drives
- * deterministic skitter + live head/elytra micro-articulation via `update(t)`.
- * Restores the stand-in cleanly on `dispose()`.
+ * Loads the Blender-authored tomb scarab mesh (`scarab.glb` + 3 PBR maps) and renders
+ * all 5 scarabs in a single `THREE.InstancedMesh` (1 draw call) placed at the exact
+ * `TREASURY_SMALL_CREATURES` scarab specs, driving deterministic skitter and heading
+ * sway via `update(t)`. Removes any code stand-in rather than hiding it (Rule 56).
  */
 import * as THREE from 'three';
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { defaultBlenderAssetIo, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 import { TREASURY_SMALL_CREATURES } from './spec';
 import type { TreasuryTextureAtlas } from './textures';
@@ -22,19 +20,6 @@ export interface TreasuryScarabsHandle {
   readonly object: THREE.Group;
   update(t: number): void;
   dispose(): void;
-}
-
-interface RiggedScarabSlot {
-  readonly root: THREE.Object3D;
-  readonly homePos: readonly [number, number, number];
-  readonly headingRad: number;
-  readonly scale: number;
-  readonly head?: THREE.Object3D;
-  readonly elytronL?: THREE.Object3D;
-  readonly elytronR?: THREE.Object3D;
-  readonly baseHeadY: number;
-  readonly baseElytronLZ: number;
-  readonly baseElytronRZ: number;
 }
 
 export async function attachTreasuryScarabs(
@@ -91,32 +76,21 @@ export async function attachTreasuryScarabs(
     metalness: 1.0,
   });
 
-  let meshCount = 0;
-  const sharedGeoms = new Set<THREE.BufferGeometry>();
+  let sourceGeom: THREE.BufferGeometry | null = null;
+  const origMaterials = new Set<THREE.Material>();
   proto.traverse((node) => {
     if (node instanceof THREE.Mesh) {
-      meshCount++;
-      const geom = node.geometry;
-      if (geom instanceof THREE.BufferGeometry) {
-        sharedGeoms.add(geom);
-        const uv = geom.getAttribute('uv');
-        if (uv && !geom.getAttribute('uv2')) {
-          geom.setAttribute('uv2', uv);
-        }
+      if (!sourceGeom && node.geometry instanceof THREE.BufferGeometry) {
+        sourceGeom = node.geometry;
       }
-      if (Array.isArray(node.material)) {
-        for (const m of node.material) m.dispose();
-      } else if (node.material) {
-        node.material.dispose();
+      for (const m of Array.isArray(node.material) ? node.material : [node.material]) {
+        if (m) origMaterials.add(m);
       }
-      node.material = mat;
-      node.castShadow = false;
-      node.receiveShadow = true;
-      node.frustumCulled = false;
     }
   });
+  for (const m of origMaterials) m.dispose();
 
-  if (meshCount === 0) {
+  if (!sourceGeom) {
     mat.dispose();
     albedo.dispose();
     normal.dispose();
@@ -124,70 +98,51 @@ export async function attachTreasuryScarabs(
     return null;
   }
 
+  const geom = sourceGeom as THREE.BufferGeometry;
+  const uv = geom.getAttribute('uv');
+  if (uv && !geom.getAttribute('uv2')) {
+    geom.setAttribute('uv2', uv);
+  }
+
+  const scarabSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scarab');
+  const instanced = new THREE.InstancedMesh(geom, mat, scarabSpecs.length);
+  instanced.name = 'treasury_scarabs_instanced';
+  instanced.castShadow = false;
+  instanced.receiveShadow = true;
+  instanced.frustumCulled = false;
+  instanced.userData.unit = 'treasury';
+  instanced.userData.partId = 'treasury.scarabs';
+  instanced.userData.isStandIn = false;
+
   const container = new THREE.Group();
   container.name = 'treasury_scarabs_blender';
   container.userData.unit = 'treasury';
   container.userData.partId = 'treasury.scarabs';
   container.userData.isStandIn = false;
+  container.add(instanced);
 
-  const scarabSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scarab');
-  const slots: RiggedScarabSlot[] = [];
-
-  for (let i = 0; i < scarabSpecs.length; i++) {
-    const spec = scarabSpecs[i]!;
-    const inst = i === 0 ? proto : cloneSkinned(proto);
-    inst.name = `treasury_${spec.id}_rig`;
-    inst.userData.unit = 'treasury';
-    inst.userData.partId = 'treasury.scarabs';
-    inst.userData.isStandIn = false;
-    inst.traverse((n) => {
-      if (n instanceof THREE.Mesh) {
-        n.material = mat;
-        n.frustumCulled = false;
-        n.userData.unit = 'treasury';
-        n.userData.partId = 'treasury.scarabs';
-        n.userData.isStandIn = false;
-      }
-    });
-
-    const head = inst.getObjectByName('head');
-    const elytronL = inst.getObjectByName('elytron_L');
-    const elytronR = inst.getObjectByName('elytron_R');
-
-    slots.push({
-      root: inst,
-      homePos: spec.homePos,
-      headingRad: spec.headingRad,
-      scale: spec.scale,
-      head,
-      elytronL,
-      elytronR,
-      baseHeadY: head?.rotation.y ?? 0,
-      baseElytronLZ: elytronL?.rotation.z ?? 0,
-      baseElytronRZ: elytronR?.rotation.z ?? 0,
-    });
-    container.add(inst);
-  }
+  const tmpPos = new THREE.Vector3();
+  const tmpQuat = new THREE.Quaternion();
+  const tmpScale = new THREE.Vector3();
+  const tmpMat = new THREE.Matrix4();
+  const yAxis = new THREE.Vector3(0, 1, 0);
 
   const update = (t: number): void => {
-    for (let i = 0; i < slots.length; i++) {
-      const s = slots[i]!;
+    for (let i = 0; i < scarabSpecs.length; i++) {
+      const s = scarabSpecs[i]!;
       const skitter = Math.sin(t * (2.6 + i * 0.35) + i * 1.5) * 0.035;
       const yaw = s.headingRad + Math.cos(t * 1.4 + i) * 0.18;
-      s.root.position.set(
+      tmpPos.set(
         s.homePos[0] + Math.cos(s.headingRad) * skitter,
         -3.5,
         s.homePos[2] + Math.sin(s.headingRad) * skitter,
       );
-      s.root.rotation.set(0, yaw, 0);
-      s.root.scale.setScalar(s.scale);
-
-      // Subtle deterministic head search & wing-cover flutter
-      if (s.head) s.head.rotation.y = s.baseHeadY + Math.sin(t * (3.2 + i * 0.4) + i) * 0.12;
-      const flutter = Math.max(0, Math.sin(t * (4.0 + i * 0.5) + i * 2.3)) * 0.06;
-      if (s.elytronL) s.elytronL.rotation.z = s.baseElytronLZ - flutter;
-      if (s.elytronR) s.elytronR.rotation.z = s.baseElytronRZ + flutter;
+      tmpQuat.setFromAxisAngle(yAxis, yaw);
+      tmpScale.setScalar(s.scale);
+      tmpMat.compose(tmpPos, tmpQuat, tmpScale);
+      instanced.setMatrixAt(i, tmpMat);
     }
+    instanced.instanceMatrix.needsUpdate = true;
   };
   update(0);
 
@@ -215,7 +170,8 @@ export async function attachTreasuryScarabs(
       }
       standInMesh = null;
       standInParent = null;
-      for (const g of sharedGeoms) g.dispose();
+      instanced.dispose();
+      geom.dispose();
       mat.dispose();
       albedo?.dispose();
       normal?.dispose();
