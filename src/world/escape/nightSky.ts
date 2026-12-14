@@ -97,10 +97,10 @@ export const ESCAPE_NIGHT_SPEC = {
   facadeSpotIntensity: 11.5,
   facadeSpotPosition: [-2.2, 6.2, 10.5] as readonly [number, number, number],
   facadeSpotTarget: [0.0, 4.8, 1.0] as readonly [number, number, number],
-  campLampColorHex: 0xffa846,
-  campLampIntensity: 24.0,
-  campLampDistance: 46.0,
-  campLampDecay: 1.38,
+  campLampColorHex: 0xffad4e,
+  campLampIntensity: 11.5,
+  campLampDistance: 34.0,
+  campLampDecay: 0.80,
 } as const;
 
 function mulberry32(seed: number): () => number {
@@ -1005,7 +1005,12 @@ export class EscapeNightAtmosphereController {
     return this.currentBlend;
   }
 
-  public apply(anchor: THREE.Object3D, enableOrBlend: boolean | number, t = 0): void {
+  public apply(
+    anchor: THREE.Object3D,
+    enableOrBlend: boolean | number,
+    t = 0,
+    escapeProgress?: number,
+  ): void {
     const raw = typeof enableOrBlend === 'boolean' ? (enableOrBlend ? 1 : 0) : enableOrBlend;
     const blend = Math.max(0, Math.min(1, raw));
     if (blend <= 0.001) {
@@ -1014,6 +1019,10 @@ export class EscapeNightAtmosphereController {
     }
     if (this.nightApplied && Math.abs(blend - this.currentBlend) < 1e-4) {
       this.framing?.update(t);
+      if (this.framing) {
+        const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
+        this.framing.setDoorwayCollapseProgress(progressForSeal);
+      }
       return;
     }
 
@@ -1283,6 +1292,10 @@ export class EscapeNightAtmosphereController {
       if (!(node instanceof THREE.Mesh)) return;
       const mat = node.material;
       if (!(mat instanceof THREE.Material)) return;
+      if (node.name.includes('collapse_dust')) {
+        // Opacity & transparency owned exclusively by setDoorwayCollapseProgress().
+        return;
+      }
       if (node.name.includes('mist') || node.name.includes('shadow')) {
         if (mat.userData.baseOpacity === undefined) {
           mat.userData.baseOpacity = mat.opacity;
@@ -1352,9 +1365,17 @@ export class EscapeNightAtmosphereController {
 
     for (const entry of s.savedDaytimeHaze) {
       if (entry.mat) {
-        entry.mat.opacity = entry.opacity * (1 - blend);
+        // Ramp daytime haze cleanly to 0 before blend = 0.95 so the visibility
+        // cutoff never drops a visible haze layer in one tick.
+        const hazeFade = Math.max(0, Math.min(1, 1 - blend / 0.95));
+        entry.mat.opacity = entry.opacity * hazeFade;
       }
       entry.obj.visible = entry.visible && blend < 0.95;
+    }
+
+    if (this.framing) {
+      const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
+      this.framing.setDoorwayCollapseProgress(progressForSeal);
     }
 
     this.nightApplied = true;
@@ -1420,9 +1441,16 @@ export class EscapeNightAtmosphereController {
         entry.mat.opacity = entry.opacity;
       }
     }
+    if (this.framing) {
+      this.framing.setDoorwayCollapseProgress(0);
+    }
     this.saved = null;
     this.nightApplied = false;
     this.currentBlend = 0;
+  }
+
+  public isDoorwaySealLatched(): boolean {
+    return this.framing?.isDoorwaySealLatched() ?? false;
   }
 
   public dispose(): void {

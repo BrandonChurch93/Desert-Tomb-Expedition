@@ -1,0 +1,45 @@
+{
+  "id": "fallen_king_waist_break",
+  "partId": "escape.king-lying-broken-across-the-aisle",
+  "generator": "pipeline/blender/escape/build_fallen_king_waist_break.py",
+  "blenderVersion": "4.5.17 LTS",
+  "seed": 48801,
+  "triangles": 432,
+  "vertices": 234,
+  "drawCalls": 1,
+  "bboxThreeMeters": {
+    "min": [
+      -0.8678,
+      0.0957,
+      -0.2915
+    ],
+    "max": [
+      0.0185,
+      0.5901,
+      0.9305
+    ]
+  },
+  "files": {
+    "glb": {
+      "path": "public/assets/escape/fallen_king_waist_break.glb",
+      "bytes": 45348,
+      "sha256": "58517c3b22e5ef4a4d2e3939c40384c26b14a3265392b3fe03fda914cec36de5"
+    },
+    "albedo": {
+      "path": "public/assets/escape/maps/fallen_king_waist_break_albedo.png",
+      "bytes": 73268,
+      "sha256": "c3f856e2c7d1d6672d6a1d09baa13ccd9efbd9ec4e987e34b18120285f3824ad"
+    },
+    "normal": {
+      "path": "public/assets/escape/maps/fallen_king_waist_break_normal.png",
+      "bytes": 116189,
+      "sha256": "f7f34314af742679f68bb984bff0f589f592aff9ddf99210cd9daf6082603d8c"
+    },
+    "orm": {
+      "path": "public/assets/escape/maps/fallen_king_waist_break_orm.png",
+      "bytes": 114831,
+      "sha256": "bc0e36fb90061bb1a5784f228f8d33409b435c10972d09bc397c0d5f378787a2"
+    }
+  },
+  "totalAssetBytes": 349636
+}

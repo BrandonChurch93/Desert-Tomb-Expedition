@@ -485,6 +485,8 @@ export class Engine {
     this.blockout?.escapeUnit?.setActive(false);
     setKingEscapeMode(false);
     this.blockout?.escapeUnit?.setEscapeProgress(0);
+    this.blockout?.escapeUnit?.setEyePosition(null);
+    this.blockout?.escapeUnit?.update(0);
     this.blockout?.burialUnit?.setLidSlide(0);
     this.blockout?.scorpionRig?.resetToRest();
     this.blockout?.galleryUnit?.markEnvDirty();
@@ -536,6 +538,10 @@ export class Engine {
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    if ((mechanisms ?? s.mechanisms).escapeActive) {
+      this.blockout.escapeUnit.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
+      this.blockout.escapeUnit.update(s.elapsedSeconds);
+    }
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -1927,12 +1933,14 @@ export class Engine {
   private cullRoomsFor(camera: THREE.Camera): void {
     if (!this.blockout) return;
     this.cullEye.setFromMatrixPosition(camera.matrixWorld);
-    // A door ends the sight line only while it stands fully shut; in the escape the doors count as open.
+    // A door ends the sight line while shut; in escape, the tomb doorway counts as shut once the rubble seal latches.
     const m = this.walkSim?.state.mechanisms;
     const gates =
       m && !m.escapeActive
         ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
-        : {};
+        : m && m.escapeActive && this.blockout.escapeUnit?.isDoorwaySealLatched()
+          ? { tombDoorShut: true }
+          : {};
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],
       this.roomCullingEnabled,
@@ -2202,6 +2210,7 @@ export class Engine {
       w.yaw = snap.yaw;
       this.walkSim.state.areaId = snap.areaId;
       this.walkSim.state.tick = snap.tick;
+      this.walkSim.state.elapsedSeconds = snap.tick / this.config.clock.tickHz;
       this.walkSim.state.mechanisms = cloneMechanismState(snap.mechanisms);
       // Pin post-mask-lifted tool inventory so frame(index) is 100% independent of prior frames
       const inv = this.walkSim.state.tools.inventory;
@@ -2220,6 +2229,7 @@ export class Engine {
     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);
     return { ...r, index, tick };
   }
+
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
       if (!this.clayDrawActive) {
@@ -2436,26 +2446,32 @@ export class Engine {
         return { ...r, view };
       }
       if (view === 'escape.s12') {
+        if (this.walkSim) this.walkSim.state.mechanisms.escapeActive = true;
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.blockout?.escapeUnit?.setActive(true);
         setKingEscapeMode(true);
         this.blockout?.escapeUnit?.setEscapeProgress(0.55);
+        this.blockout?.escapeUnit?.setEyePosition([0.023, -1.479, -105.392]);
         this.blockout?.escapeUnit?.update(2.4);
         this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
       if (view === 'escape.s13a') {
+        if (this.walkSim) this.walkSim.state.mechanisms.escapeActive = true;
         this.blockout?.escapeUnit?.setActive(true);
         this.blockout?.escapeUnit?.setEscapeProgress(0.92);
+        this.blockout?.escapeUnit?.setEyePosition([0.052, 0.45, 16.984]);
         this.blockout?.escapeUnit?.update(4.2);
         this.setCamera([0.052, 0.45, 16.984], [-0.108, 0.571, 6.986], 32.45);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
       if (view === 'escape.s13b') {
+        if (this.walkSim) this.walkSim.state.mechanisms.escapeActive = true;
         this.blockout?.escapeUnit?.setActive(true);
         this.blockout?.escapeUnit?.setEscapeProgress(1.0);
+        this.blockout?.escapeUnit?.setEyePosition([1.147, 0.45, 23.638]);
         this.blockout?.escapeUnit?.update(5.0);
         this.setCamera([1.147, 0.45, 23.638], [7.055, 0.545, 31.706], 23.21);
         const r = this.drawBlockoutFrame(true);

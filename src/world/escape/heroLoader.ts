@@ -550,6 +550,34 @@ totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.r
   m.needsUpdate = true;
 }
 
+/**
+ * Strips the interior Gallery->Key Room doorway cluster (z in [-70.96, -70.15]) from
+ * doorway_frame.glb so it never protrudes in front of Gallery Hall's real end_wall.glb
+ * doorway as flat yellow jamb blocks, while leaving the Tomb Front doorway cluster
+ * (z in [-0.50, +0.68]) untouched.
+ */
+function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.attributes.position as THREE.BufferAttribute | undefined;
+  if (!pos) return;
+  const idx = geometry.getIndex();
+  if (idx) {
+    const arr = idx.array;
+    const kept: number[] = [];
+    for (let i = 0; i < arr.length; i += 3) {
+      const a = arr[i];
+      const b = arr[i + 1];
+      const c = arr[i + 2];
+      if (pos.getZ(a) < -40.0 || pos.getZ(b) < -40.0 || pos.getZ(c) < -40.0) continue;
+      kept.push(a, b, c);
+    }
+    if (kept.length !== arr.length) {
+      geometry.setIndex(kept);
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    }
+  }
+}
+
   switch (loaded.spec.id) {
     case 'fractured_lintels':
       targets.brokenLintelsMesh.geometry = loaded.geometry;
@@ -582,6 +610,9 @@ totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.r
       break;
     case 'broken_pillar_drums':
     case 'doorway_frame': {
+      if (loaded.spec.id === 'doorway_frame') {
+        stripInteriorDoorwayFrame(loaded.geometry);
+      }
       const name = `escape_hero_${loaded.spec.id}`;
       const existing = targets.group.getObjectByName(name);
       if (existing) targets.group.remove(existing);
@@ -665,7 +696,16 @@ export async function upgradeEscapeUnitInBrowser(
         targets.fallenKingMesh.material = fallenKing.material;
         targets.fallenKingMesh.castShadow = false;
         targets.fallenKingMesh.renderOrder = 1;
-        attachFallenKingWaistBreak(targets.fallenKingMesh, fallenKing.disposeCallbacks);
+        await attachFallenKingWaistBreak(
+          targets.fallenKingMesh,
+          baseUrl,
+          gltfLoader,
+          texLoader,
+          fallenKing.disposeCallbacks,
+          options.isDisposed,
+        ).catch((err) => {
+          console.warn('[escape.heroLoader] failed to load fallen_king_waist_break GLB:', err);
+        });
         if (fallenKing.lowGeometry) {
           targets.fallenKingMesh.updateWorldMatrix(true, false);
           const worldCenter = new THREE.Vector3();
@@ -836,110 +876,113 @@ async function loadFallenKingHeroAsset(
   };
 }
 
+export const FALLEN_KING_WAIST_BREAK_ASSETS = {
+  glb: '/assets/escape/fallen_king_waist_break.glb',
+  albedo: '/assets/escape/maps/fallen_king_waist_break_albedo.png',
+  normal: '/assets/escape/maps/fallen_king_waist_break_normal.png',
+  orm: '/assets/escape/maps/fallen_king_waist_break_orm.png',
+} as const;
+
 /**
- * Adds the dark hollow interior cavity, jagged fractured bronze rim, and scattered enamel/gold
- * floor shards to the broken-open waist of escape_fallen_king (SR3 12 Escape Inside B).
+ * Attaches the Blender-sculpted, Cycles-baked hollow waist fracture cavity and fractured
+ * gilded/lapis/crimson enamel shell shards (`fallen_king_waist_break.glb` + PBR maps,
+ * built by `pipeline/blender/escape/build_fallen_king_waist_break.py`) as a single draw call.
  */
-function attachFallenKingWaistBreak(
+async function attachFallenKingWaistBreak(
   fallenKingMesh: THREE.Mesh,
+  baseUrl: string,
+  gltfLoader: GLTFLoader,
+  texLoader: THREE.TextureLoader,
   disposeCallbacks: Array<() => void>,
-): void {
+  isDisposed?: () => boolean,
+): Promise<void> {
+  const assetUrl = (canonical: string): string =>
+    baseUrl === ESCAPE_HERO_BASE_URL
+      ? canonical
+      : `${baseUrl}/${canonical.replace(/^\/assets\/escape\//, '')}`;
+  const [gltf, albedo, normal, orm] = await Promise.all([
+    gltfLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.glb)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.albedo)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.normal)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.orm)),
+  ]);
+
+  if (isDisposed?.()) {
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+    return;
+  }
+
+  let sourceGeom: THREE.BufferGeometry | null = null;
+  gltf.scene.traverse((obj) => {
+    if (!sourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
+      sourceGeom = obj.geometry;
+    }
+  });
+  if (!sourceGeom) {
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+    return;
+  }
+
+  const geom = (sourceGeom as THREE.BufferGeometry).clone();
+  const uvAttr = geom.getAttribute('uv');
+  if (uvAttr && !geom.getAttribute('uv1')) {
+    geom.setAttribute('uv1', uvAttr.clone());
+  }
+
+  albedo.colorSpace = THREE.SRGBColorSpace;
+  albedo.flipY = false;
+  albedo.needsUpdate = true;
+  normal.colorSpace = THREE.NoColorSpace;
+  normal.flipY = false;
+  normal.needsUpdate = true;
+  orm.colorSpace = THREE.NoColorSpace;
+  orm.flipY = false;
+  orm.needsUpdate = true;
+
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'escape_fallen_king_waist_break_pbr',
+    map: albedo,
+    normalMap: normal,
+    normalScale: new THREE.Vector2(1.0, 1.0),
+    aoMap: orm,
+    aoMapIntensity: 0.9,
+    roughnessMap: orm,
+    roughness: 1.0,
+    metalnessMap: orm,
+    metalness: 1.0,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+
   const existing = fallenKingMesh.getObjectByName('escape_fallen_king_waist_break');
   if (existing) fallenKingMesh.remove(existing);
 
-  const breakGroup = new THREE.Group();
-  breakGroup.name = 'escape_fallen_king_waist_break';
+  const breakMesh = new THREE.Mesh(geom, mat);
+  breakMesh.name = 'escape_fallen_king_waist_break';
+  breakMesh.castShadow = false;
+  breakMesh.receiveShadow = true;
+  breakMesh.renderOrder = 1;
+  const partId = 'escape.king-lying-broken-across-the-aisle';
+  const standIn = isPartStandIn(partId);
+  breakMesh.userData = {
+    isStandIn: standIn,
+    standin: standIn,
+    partId,
+    unit: ESCAPE_UNIT,
+    areaId: ESCAPE_AREA_ID,
+  };
 
-  // Dark rough faceted charcoal/aged-bronze hollow interior cavity recessed inside the jagged waist break
-  const cavityGeo = new THREE.CylinderGeometry(0.25, 0.27, 0.34, 9, 1, false);
-  cavityGeo.rotateZ(Math.PI * 0.5);
-  cavityGeo.scale(1.0, 0.86, 1.02);
-  const cavityMat = new THREE.MeshPhongMaterial({
-    name: 'escape_fallen_king_cavity',
-    color: new THREE.Color(0x20140b),
-    specular: new THREE.Color(0x362413),
-    shininess: 12,
-    flatShading: true,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0.0,
-  });
-  const cavityMesh = new THREE.Mesh(cavityGeo, cavityMat);
-  cavityMesh.name = 'escape_fallen_king_cavity';
-  cavityMesh.position.set(-0.52, 0.35, 0.04);
-  cavityMesh.castShadow = false;
-  cavityMesh.receiveShadow = true;
-  cavityMesh.renderOrder = 1;
-  breakGroup.add(cavityMesh);
-
-  // Matching dark recessed cavity inside the north-flank (-Z) waist fracture (visible from north-to-south escape bypass)
-  const northCavityGeo = new THREE.CylinderGeometry(0.18, 0.20, 0.32, 8, 1, false);
-  northCavityGeo.rotateZ(Math.PI * 0.5);
-  northCavityGeo.scale(1.0, 0.72, 0.95);
-  const northCavityMesh = new THREE.Mesh(northCavityGeo, cavityMat);
-  northCavityMesh.name = 'escape_fallen_king_cavity_north';
-  northCavityMesh.position.set(-0.18, 0.30, -0.10);
-  northCavityMesh.castShadow = false;
-  northCavityMesh.receiveShadow = true;
-  northCavityMesh.renderOrder = 1;
-  breakGroup.add(northCavityMesh);
-  disposeCallbacks.push(() => northCavityGeo.dispose());
-
-  // Scattered irregular gilded/enamel broken shell chips resting naturally on the sand surface
-  // in front of the broken waist (+Z toward camera)
-  const shardGeo = new THREE.DodecahedronGeometry(0.055, 0);
-  const goldShardMat = new THREE.MeshPhongMaterial({
-    name: 'escape_fallen_king_shard_gold',
-    color: new THREE.Color(0x9a6e24),
-    specular: new THREE.Color(0xd2a852),
-    shininess: 38,
-    flatShading: true,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0.0,
-  });
-  const lapisShardMat = new THREE.MeshPhongMaterial({
-    name: 'escape_fallen_king_shard_lapis',
-    color: new THREE.Color(0x1b3054),
-    specular: new THREE.Color(0x4c6b9e),
-    shininess: 28,
-    flatShading: true,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0.0,
-  });
-  const crimsonShardMat = new THREE.MeshPhongMaterial({
-    name: 'escape_fallen_king_shard_crimson',
-    color: new THREE.Color(0x6b2518),
-    specular: new THREE.Color(0x9e4b38),
-    shininess: 24,
-    flatShading: true,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0.0,
-  });
-  const shardSpecs: Array<{ pos: [number, number, number]; rot: [number, number, number]; scale: [number, number, number]; mat: THREE.Material }> = [
-    { pos: [-0.66, 0.34, 0.64], rot: [0.18, 0.52, -0.12], scale: [1.35, 0.28, 0.95], mat: goldShardMat },
-    { pos: [-0.46, 0.34, 0.74], rot: [-0.14, -0.68, 0.16], scale: [1.10, 0.26, 0.85], mat: lapisShardMat },
-    { pos: [-0.28, 0.34, 0.62], rot: [0.12, 0.95, -0.14], scale: [1.15, 0.26, 0.80], mat: crimsonShardMat },
-    { pos: [-0.82, 0.34, 0.54], rot: [-0.15, -0.35, 0.10], scale: [0.95, 0.24, 0.75], mat: lapisShardMat },
-    { pos: [-0.55, 0.34, 0.88], rot: [0.10, 0.34, 0.14], scale: [1.20, 0.25, 0.85], mat: goldShardMat },
-  ];
-  shardSpecs.forEach((s, i) => {
-    const m = new THREE.Mesh(shardGeo, s.mat);
-    m.name = `escape_fallen_king_shard_${i}`;
-    m.position.set(s.pos[0], s.pos[1], s.pos[2]);
-    m.rotation.set(s.rot[0], s.rot[1], s.rot[2]);
-    m.scale.set(s.scale[0], s.scale[1], s.scale[2]);
-    m.castShadow = false;
-    m.renderOrder = 1;
-    breakGroup.add(m);
-  });
-
-  fallenKingMesh.add(breakGroup);
+  fallenKingMesh.add(breakMesh);
   disposeCallbacks.push(() => {
-    fallenKingMesh.remove(breakGroup);
-    cavityGeo.dispose();
-    cavityMat.dispose();
-    shardGeo.dispose();
-    goldShardMat.dispose();
-    lapisShardMat.dispose();
-    crimsonShardMat.dispose();
+    fallenKingMesh.remove(breakMesh);
+    geom.dispose();
+    mat.dispose();
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
   });
 }
