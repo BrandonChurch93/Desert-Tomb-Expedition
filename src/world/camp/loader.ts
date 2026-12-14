@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
-export type CampAssetUnit = 'camp' | 'front' | 'ramp';
+export type CampAssetUnit = 'front' | 'ramp';
 
 export const CAMP_ASSETS_BASE_URL = '/assets/camp';
 
@@ -22,15 +22,6 @@ export interface CampUnitAssetSpec {
 }
 
 export const CAMP_UNIT_ASSET_SPECS: Record<CampAssetUnit, CampUnitAssetSpec> = {
-  camp: {
-    unit: 'camp',
-    areaId: '1',
-    glb: 'camp_hero.glb',
-    albedo: 'camp_albedo.png',
-    normal: 'camp_normal.png',
-    orm: 'camp_orm.png',
-    metallicParts: ['camp_metal_cans_hero', 'camp_oil_lantern_hero', 'camp_spade_blade_hero'],
-  },
   front: {
     unit: 'front',
     areaId: '2',
@@ -250,9 +241,6 @@ export async function loadCampAreaHero(
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
-      if (unit === 'camp' && obj.name === 'camp_canyon_cliffs_hero') {
-        clearStraightCanyonCorridor(obj.geometry, obj.matrixWorld);
-      }
       ensureUv2(obj.geometry);
       geometries.push(obj.geometry);
       const isMetal = metallicSet.has(obj.name);

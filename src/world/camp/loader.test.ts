@@ -45,7 +45,7 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     expect(manifest.emissive).toBe(false);
     expect(manifest.textureResolution).toBeGreaterThanOrEqual(1024);
 
-    for (const unitKey of ['camp', 'front', 'ramp'] as const) {
+    for (const unitKey of ['front', 'ramp'] as const) {
       const spec = CAMP_UNIT_ASSET_SPECS[unitKey];
       const unit = manifest.units[unitKey];
       expect(unit).toBeDefined();

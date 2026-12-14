@@ -123,30 +123,6 @@
         "y": 0.056,
         "z": 0.1626
       }
-    },
-    "camp_journal_lantern": {
-      "id": "camp_journal_lantern",
-      "glb": "camp_journal_lantern.glb",
-      "bytes": 96080,
-      "textures": {
-        "albedo": "camp_journal_lantern_albedo.png",
-        "normal": "camp_journal_lantern_normal.png",
-        "orm": "camp_journal_lantern_orm.png",
-        "resolution": [
-          1024,
-          1024
-        ]
-      },
-      "vertices": 1073,
-      "polygons": 1092,
-      "triangles": 2032,
-      "drawCalls": 1,
-      "emissive": false,
-      "dimensionsM": {
-        "x": 0.3515,
-        "y": 0.295,
-        "z": 0.2474
-      }
     }
   }
 }
