@@ -1137,6 +1137,9 @@ export function buildCanyonCliffsGeometry(
         x -= signX * cornerMask * 0.42 * rockWave;
         z -= cornerMask * 0.58 * rockWave;
       }
+      if (nightLowDetail && spec.id === 'cliff_bent_right' && cheekMask > 0) {
+        x += cheekMask * 0.45;
+      }
 
       // Sculpt S01's weathered stepped sandstone mesa skyline (broad rounded sandstone shoulders & terraced ledges,
       // without high-frequency crevice spikes that create sawtooth triangular silhouettes against the sky/haze)
