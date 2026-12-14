@@ -195,66 +195,90 @@ def build_maps():
     ao = np.full((size, size), 0.92, dtype=np.float32)
     metal = np.full((size, size), 0.0, dtype=np.float32)
 
-    # Fine woven heavy duck canvas grain (high-frequency subtle weave, zero medium-frequency plaid!)
-    weave_fine = (np.sin(uu * 240.0 * math.pi) * 0.5 + np.sin(vv * 240.0 * math.pi) * 0.5) * 0.022
-    weave = weave_fine
+    # Deterministic organic dirt/dust & sun-fading mottling matching 3d068223
+    rng = np.random.default_rng(192203)
+    def smooth_n(grid_n):
+        raw = rng.uniform(0.0, 1.0, (grid_n, grid_n)).astype(np.float32)
+        return np.asarray(Image.fromarray((raw * 255).astype(np.uint8)).resize((size, size), Image.BILINEAR), dtype=np.float32) / 255.0
 
-    # Organic cloth blotch / sun-aging & windblown desert dust mottling
-    mottle = (
-        0.5
-        + 0.22 * np.sin(tau * (2.0 * uu + 1.0 * vv) + 0.7)
-        + 0.16 * np.cos(tau * (4.0 * uu - 3.0 * vv) + 1.9)
-        + 0.12 * np.sin(tau * (7.0 * uu + 5.0 * vv) + 0.4)
+    patch = 0.60 * smooth_n(8) + 0.40 * smooth_n(16)
+    dirt = 0.55 * smooth_n(16) + 0.45 * smooth_n(32)
+    streak = smooth_n(24)
+
+    # Crisp heavy expedition duck-linen cross-weave cleanly resolved at 512x512
+    weave_u = np.sin(uu * 96.0 * tau) * 0.5 + 0.5
+    weave_v = np.sin(vv * 96.0 * tau) * 0.5 + 0.5
+    weave = (weave_u + weave_v) * 0.5
+    slub = (np.sin(uu * 38.0 * tau + (dirt - 0.5) * 4.0) * 0.5 + 0.5) * 0.55 + (np.sin(vv * 48.0 * tau + (patch - 0.5) * 3.5) * 0.5 + 0.5) * 0.45
+    weave_var = (weave - 0.5) * 0.065 + (slub - 0.5) * 0.045
+
+    # Pronounced taut cloth drape folds & diagonal wind-tension creases
+    drape_a = np.sin((uu * 3.5 + (patch - 0.5) * 0.55) * tau)
+    drape_b = np.sin((uu * 7.0 + vv * 0.8 + (dirt - 0.5) * 0.45) * tau)
+    wind_crease = np.sin((uu * 5.0 + vv * 6.5 + (patch - 0.5) * 0.75) * tau)
+    fold_crease = (
+        np.clip(-drape_a, 0.0, 1.0) ** 2.0 * 0.24
+        + np.clip(-drape_b, 0.0, 1.0) ** 2.1 * 0.14
+        + np.clip(-wind_crease, 0.0, 1.0) ** 2.2 * 0.11
+    )
+    fold_ridge = (
+        np.clip(drape_a, 0.0, 1.0) * 0.20
+        + np.clip(drape_b, 0.0, 1.0) * 0.12
+        + np.clip(wind_crease, 0.0, 1.0) * 0.09
     )
 
-    # Vertical stitched canvas panel seams (4 panels along tent length)
-    seams = np.exp(-((np.mod(uu * 4.0 + 0.5, 1.0) - 0.5) / 0.016) ** 2)
-    # Soft vertical draped cloth fold shading aligned with mesh folds
-    fold_shade = np.sin(uu * math.pi * 6.0 + 0.5) * 0.065 + np.sin(uu * math.pi * 12.0) * 0.025
+    # Felled stitched canvas panel seams (4 panels along tent length)
+    panel_pos = np.mod(uu * 4.0, 1.0)
+    seam_off = panel_pos - 0.5
+    seam_shadow = np.exp(-((seam_off + 0.016) / 0.015) ** 2) * 0.34
+    seam_hl = np.exp(-((seam_off - 0.014) / 0.016) ** 2) * 0.18
+    stitch = (
+        np.exp(-((seam_off - 0.022) / 0.006) ** 2) * 0.24 * (0.5 + 0.5 * np.sin(vv * 84.0 * tau))
+        + np.exp(-((seam_off + 0.004) / 0.006) ** 2) * 0.20 * (0.5 + 0.5 * np.sin(vv * 84.0 * tau))
+    )
+    panel_idx = np.floor(uu * 4.0).astype(np.int32) % 4
+    panel_tint = np.where(panel_idx % 2 == 0, 0.018, -0.018)
 
-    # 1. Outer ROOF canvas (v < 0.34): sun-bleached expedition khaki-cream with stitched seams & ridge/eave wear
+    # 1. Outer ROOF canvas (v < 0.34): sun-bleached cream-linen with drape folds, weave & dusty eave patina
     m_roof = vv < 0.34
     v_roof = np.clip(vv / 0.34, 0.0, 1.0)  # 0=ridge, 1=eave
-    eave_wear = np.clip((v_roof - 0.65) / 0.35, 0.0, 1.0) * (0.65 + 0.35 * mottle)
-    ridge_wear = np.clip((0.18 - v_roof) / 0.18, 0.0, 1.0) * 0.45
-    r_r = np.clip(0.80 - eave_wear * 0.16 - ridge_wear * 0.10 - seams * 0.14 + fold_shade + weave + (mottle - 0.5) * 0.08, 0.28, 0.92)
-    r_g = np.clip(0.71 - eave_wear * 0.20 - ridge_wear * 0.12 - seams * 0.14 + fold_shade * 0.9 + weave + (mottle - 0.5) * 0.08, 0.22, 0.85)
-    r_b = np.clip(0.51 - eave_wear * 0.22 - ridge_wear * 0.13 - seams * 0.12 + fold_shade * 0.7 + weave + (mottle - 0.5) * 0.06, 0.14, 0.68)
+    eave_dust = np.clip((v_roof - 0.58) / 0.42, 0.0, 1.0) ** 1.35 * (0.65 + 0.35 * patch)
+    ridge_wear = np.clip((0.18 - v_roof) / 0.18, 0.0, 1.0) * 0.38
+    grime = np.clip((patch - 0.38) * 1.85, 0.0, 1.0) ** 1.4 * 0.45
+    stain_r = (dirt - 0.45) * 0.38 + grime + (streak - 0.47) * 0.22 + eave_dust * 0.72 + ridge_wear * 0.35 + seam_shadow + stitch * 0.65 + fold_crease * 0.58
+    bleach_r = fold_ridge * 0.08 - fold_crease * 0.08 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.07
+    r_r = np.clip(0.82 * (1.0 - stain_r * 0.40) + bleach_r + eave_dust * 0.08, 0.24, 0.94)
+    r_g = np.clip(0.75 * (1.0 - stain_r * 0.44) + bleach_r * 0.96 + eave_dust * 0.03, 0.20, 0.88)
+    r_b = np.clip(0.64 * (1.0 - stain_r * 0.50) + bleach_r * 0.90 - eave_dust * 0.05, 0.14, 0.78)
     albedo[m_roof] = np.stack([r_r, r_g, r_b], axis=-1)[m_roof]
-    height[m_roof] = np.clip(0.55 + weave * 3.8 - seams * 0.24 + fold_shade * 1.4, 0.0, 1.0)[m_roof]
-    ao[m_roof] = np.clip(0.92 - seams * 0.28 - eave_wear * 0.16 + fold_shade * 0.6, 0.52, 1.0)[m_roof]
-    rough[m_roof] = np.clip(0.93 + eave_wear * 0.04, 0.88, 0.98)[m_roof]
+    height[m_roof] = np.clip(0.50 + fold_ridge * 0.26 - fold_crease * 0.30 + weave * 0.22 + seam_hl * 0.18 - seam_shadow * 0.18 - stitch * 0.14 + (dirt - 0.5) * 0.12, 0.04, 0.96)[m_roof]
+    ao[m_roof] = np.clip(0.92 - seam_shadow * 0.35 - eave_dust * 0.20 - fold_crease * 0.25, 0.46, 1.0)[m_roof]
+    rough[m_roof] = np.clip(0.89 + eave_dust * 0.07 + weave * 0.05, 0.86, 0.99)[m_roof]
 
-    # 2. Outer WALL & GABLE canvas (0.34 <= v < 0.69): woven khaki canvas with strong sand-stained lower hem
+    # 2. Outer WALL & GABLE canvas (0.34 <= v < 0.69): woven linen with rich weathered umber lower hem
     m_wall = (vv >= 0.34) & (vv < 0.69)
     v_wall = np.clip((vv - 0.34) / 0.35, 0.0, 1.0)  # 0=eave/ridge, 1=sand hem
-    # Uneven desert-dust & damp sand-stain climbing 45% up from the lower hem
-    hem_wave = 0.08 * np.sin(uu * tau * 3.0 + 0.8) + 0.05 * np.cos(uu * tau * 7.0 - 0.3) + 0.06 * (mottle - 0.5)
-    sand_stain = np.clip((v_wall - 0.48 + hem_wave) / 0.52, 0.0, 1.0) ** 1.35
-    deep_hem = np.clip((v_wall - 0.78 + hem_wave * 0.6) / 0.22, 0.0, 1.0)
-    # Blend clean weathered canvas -> warm desert umber/ochre sand-stained lower hem
-    base_r = 0.78 - seams * 0.15 + fold_shade + weave + (mottle - 0.5) * 0.09
-    base_g = 0.69 - seams * 0.15 + fold_shade * 0.9 + weave + (mottle - 0.5) * 0.09
-    base_b = 0.50 - seams * 0.12 + fold_shade * 0.7 + weave + (mottle - 0.5) * 0.07
-    stain_r = 0.46 + (mottle - 0.5) * 0.08 + weave
-    stain_g = 0.33 + (mottle - 0.5) * 0.06 + weave
-    stain_b = 0.19 + (mottle - 0.5) * 0.04 + weave
-    w_r = np.clip(base_r * (1.0 - sand_stain * 0.75) + stain_r * (sand_stain * 0.75) - deep_hem * 0.10, 0.18, 0.90)
-    w_g = np.clip(base_g * (1.0 - sand_stain * 0.80) + stain_g * (sand_stain * 0.80) - deep_hem * 0.09, 0.13, 0.82)
-    w_b = np.clip(base_b * (1.0 - sand_stain * 0.85) + stain_b * (sand_stain * 0.85) - deep_hem * 0.06, 0.08, 0.66)
+    hem_wave = 0.09 * np.sin(uu * tau * 3.0 + 0.8) + 0.06 * np.cos(uu * tau * 7.0 - 0.3) + 0.08 * (patch - 0.5)
+    sand_stain = np.clip((v_wall - 0.42 + hem_wave) / 0.58, 0.0, 1.0) ** 1.30
+    deep_hem = np.clip((v_wall - 0.76 + hem_wave * 0.6) / 0.24, 0.0, 1.0)
+    stain_w = (dirt - 0.45) * 0.36 + grime * 0.85 + (streak - 0.47) * 0.20 + sand_stain * 0.72 + seam_shadow + stitch * 0.62 + fold_crease * 0.56
+    bleach_w = fold_ridge * 0.08 - fold_crease * 0.08 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.07
+    w_r = np.clip(0.82 * (1.0 - stain_w * 0.38) + bleach_w + sand_stain * 0.08 - deep_hem * 0.06, 0.22, 0.93)
+    w_g = np.clip(0.75 * (1.0 - stain_w * 0.43) + bleach_w * 0.96 + sand_stain * 0.02 - deep_hem * 0.06, 0.17, 0.87)
+    w_b = np.clip(0.64 * (1.0 - stain_w * 0.50) + bleach_w * 0.90 - sand_stain * 0.06 - deep_hem * 0.05, 0.11, 0.77)
     albedo[m_wall] = np.stack([w_r, w_g, w_b], axis=-1)[m_wall]
-    height[m_wall] = np.clip(0.55 + weave * 4.0 - seams * 0.25 + fold_shade * 1.6, 0.0, 1.0)[m_wall]
-    ao[m_wall] = np.clip(0.90 - seams * 0.30 - sand_stain * 0.26 - deep_hem * 0.12 + fold_shade * 0.7, 0.42, 1.0)[m_wall]
-    rough[m_wall] = np.clip(0.94 + sand_stain * 0.04, 0.90, 0.99)[m_wall]
+    height[m_wall] = np.clip(0.50 + fold_ridge * 0.28 - fold_crease * 0.32 + weave * 0.24 + seam_hl * 0.18 - seam_shadow * 0.20 - stitch * 0.14 + (dirt - 0.5) * 0.12, 0.04, 0.96)[m_wall]
+    ao[m_wall] = np.clip(0.90 - seam_shadow * 0.35 - sand_stain * 0.30 - deep_hem * 0.16 - fold_crease * 0.26, 0.38, 1.0)[m_wall]
+    rough[m_wall] = np.clip(0.90 + sand_stain * 0.08 + weave * 0.04, 0.88, 0.99)[m_wall]
 
     # 3. Inner liner region (0.69 <= v < 0.84): warm shadowed ochre canvas interior
     m_inner = (vv >= 0.69) & (vv < 0.84)
     albedo[m_inner] = np.stack([
-        np.clip(0.38 + weave * 0.7 + (mottle - 0.5) * 0.06, 0.16, 0.52),
-        np.clip(0.30 + weave * 0.6 + (mottle - 0.5) * 0.05, 0.12, 0.42),
-        np.clip(0.20 + weave * 0.4 + (mottle - 0.5) * 0.04, 0.08, 0.30),
+        np.clip(0.38 + weave_var * 0.7 + (patch - 0.5) * 0.06, 0.16, 0.52),
+        np.clip(0.30 + weave_var * 0.6 + (patch - 0.5) * 0.05, 0.12, 0.42),
+        np.clip(0.20 + weave_var * 0.4 + (patch - 0.5) * 0.04, 0.08, 0.30),
     ], axis=-1)[m_inner]
-    height[m_inner] = np.clip(0.45 + weave * 2.5, 0.0, 1.0)[m_inner]
+    height[m_inner] = np.clip(0.45 + weave * 0.20, 0.0, 1.0)[m_inner]
     rough[m_inner] = 0.96
     ao[m_inner] = 0.62
 
@@ -283,14 +307,10 @@ def build_maps():
     ao[m_rope] = 0.82
 
     save_png_rgb(albedo, ALBEDO_PATH)
-    h_256 = np.asarray(
-        Image.fromarray((np.clip(height, 0, 1) * 255).astype(np.uint8)).resize((256, 256), Image.BILINEAR),
-        dtype=np.float32,
-    ) / 255.0
-    save_png_rgb(normal_from_height(h_256, 3.2, 3.2), NORMAL_PATH)
+    # Full 512x512 normal & ORM so canvas weave, seams, and cloth drape folds stay crisp!
+    save_png_rgb(normal_from_height(height, 4.6, 4.6), NORMAL_PATH)
     orm_512 = np.stack([ao, rough, metal], axis=-1)
-    orm_256 = Image.fromarray((np.clip(orm_512, 0, 1) * 255).astype(np.uint8), mode="RGB").resize((256, 256), Image.BILINEAR)
-    orm_256.save(ORM_PATH, optimize=True)
+    save_png_rgb(orm_512, ORM_PATH)
 
 
 def main():

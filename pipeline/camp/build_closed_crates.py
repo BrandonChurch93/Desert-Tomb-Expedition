@@ -122,10 +122,21 @@ def build_geometry():
 
 
 def build_maps():
-    size = 384
+    """
+    Synthesise crisp 512x512 weathered sun-bleached expedition pine crate PBR maps
+    matching 3d068223's rustic drift-brown wood planks, grain fibers, knots, splits,
+    dusty patina, sun-bleached framing battens, and hemp rope handles.
+    """
+    size = 512
     u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     uu, vv = np.meshgrid(u, v)
+    tau = 2.0 * math.pi
+
+    rng = np.random.default_rng(192205)
+    def smooth_n(gx, gy):
+        raw = rng.uniform(0.0, 1.0, (gy, gx)).astype(np.float32)
+        return np.asarray(Image.fromarray((raw * 255).astype(np.uint8)).resize((size, size), Image.BILINEAR), dtype=np.float32) / 255.0
 
     albedo = np.zeros((size, size, 3), dtype=np.float32)
     height = np.full((size, size), 0.55, dtype=np.float32)
@@ -133,54 +144,68 @@ def build_maps():
     rough = np.full((size, size), 0.88, dtype=np.float32)
     metal = np.full((size, size), 0.01, dtype=np.float32)
 
-    # 4 distinct weathered rough-sawn pine plank strips (v < 0.62)
+    # 4 distinct weathered rough-sawn expedition pine plank strips (v < 0.62)
     m_wood = vv < 0.62
-    band_idx = np.floor(vv / 0.155)
-    v_local = np.mod(vv / 0.155, 1.0)
-    phase = band_idx * 1.91
-    tone = 0.90 + 0.12 * np.sin(band_idx * 2.1 + 0.4)
-    grain_broad = np.sin(v_local * 12.0 * math.pi + np.sin(uu * 4.0 * math.pi + phase) * 1.4 + phase) * 0.070
-    grain_fine = np.sin(v_local * 36.0 * math.pi + np.cos(uu * 9.0 * math.pi - phase) * 0.9) * 0.035
-    edge_bevel = np.exp(-((np.minimum(v_local, 1.0 - v_local)) / 0.08) ** 2) * 0.26
-    knot = np.exp(-(((uu - 0.36) / 0.045) ** 2 + ((v_local - 0.48) / 0.16) ** 2)) * 0.16
-    grain = grain_broad + grain_fine
+    v_norm = np.clip(vv / 0.62, 0.0, 1.0)
+    band_idx = np.floor(v_norm * 4.0).astype(np.int32)
+    v_local = np.mod(v_norm * 4.0, 1.0)
+    seam_dist = np.minimum(v_local, 1.0 - v_local)
+    seam = np.where(seam_dist < 0.055, np.maximum(0.0, 1.0 - seam_dist / 0.055) ** 1.45, 0.0)
+    bevel = np.where((seam_dist >= 0.055) & (seam_dist < 0.11), 1.0 - (seam_dist - 0.055) / 0.055, 0.0)
 
+    plank_tones = np.array([0.08, -0.09, 0.06, -0.06], dtype=np.float32)
+    tone = plank_tones[np.clip(band_idx, 0, 3)]
+    phase = band_idx.astype(np.float32) * 1.91
+    warp = (smooth_n(6, 16) - 0.5) * 0.24 + 0.06 * np.sin(uu * 3.0 * tau + phase)
+    fibers = 0.5 + 0.5 * np.sin((v_local * 13.0 + warp * 8.0 + phase) * tau)
+    fine_fibers = 0.5 + 0.5 * np.sin((v_local * 38.0 + warp * 12.0 - phase) * tau)
+    grain_n = smooth_n(12, 96)
+    dust_n = smooth_n(12, 12)
+    split_n = smooth_n(8, 100)
+    split = np.clip(1.0 - np.abs(split_n - 0.5) * 18.0, 0.0, 1.0) ** 2.2 * 0.24
+    knot = np.exp(-(((uu - 0.36) / 0.045) ** 2 + ((v_local - 0.48) / 0.16) ** 2)) * 0.26
+
+    # Warm sun-bleached expedition pine matching 3d068223's light-medium honey/driftwood crates
+    wood_val = 0.80 + tone + (fibers - 0.5) * 0.26 + (fine_fibers - 0.5) * 0.12 + (grain_n - 0.5) * 0.16
+    shade = np.clip(wood_val * (1.0 - seam * 0.62 - split * 0.34 - knot * 0.44) + bevel * 0.06, 0.16, 1.12)
+    dust = np.clip((dust_n - 0.50) * 0.88 + seam * 0.22, 0.0, 0.30)
     albedo[m_wood] = np.stack([
-        np.clip((0.52 * tone) + grain - edge_bevel * 0.30 - knot, 0.14, 0.72),
-        np.clip((0.37 * tone) + grain * 0.78 - edge_bevel * 0.24 - knot * 0.85, 0.09, 0.56),
-        np.clip((0.20 * tone) + grain * 0.52 - edge_bevel * 0.16 - knot * 0.65, 0.04, 0.36),
+        np.clip((204.0 * shade + dust * 48.0) / 255.0, 0.12, 0.92),
+        np.clip((166.0 * shade + dust * 44.0) / 255.0, 0.09, 0.84),
+        np.clip((116.0 * shade + dust * 38.0) / 255.0, 0.06, 0.72),
     ], axis=-1)[m_wood]
-    height[m_wood] = np.clip(0.58 + grain * 3.8 - edge_bevel * 1.7 - knot * 0.7, 0.0, 1.0)[m_wood]
-    ao[m_wood] = np.clip(0.92 - edge_bevel * 0.55 - knot * 0.35, 0.35, 1.0)[m_wood]
+    height[m_wood] = np.clip(0.56 + (fibers - 0.5) * 0.24 + (fine_fibers - 0.5) * 0.10 + (grain_n - 0.5) * 0.12 - seam * 0.48 - split * 0.22 - knot * 0.18, 0.04, 0.96)[m_wood]
+    ao[m_wood] = np.clip(0.92 - seam * 0.46 - split * 0.20 - knot * 0.24, 0.38, 1.0)[m_wood]
+    rough[m_wood] = np.clip(0.86 + seam * 0.10 + dust * 0.16 - fibers * 0.06, 0.76, 0.98)[m_wood]
 
     # Sun-bleached lighter framing battens (v >= 0.62, u < 0.66)
     m_bat = (vv >= 0.62) & (uu < 0.66)
-    bat_grain = np.sin(uu * 72.0 * math.pi + np.sin(vv * 16.0 * math.pi) * 1.4) * 0.065 + np.sin(vv * 48.0 * math.pi) * 0.03
+    bat_fibers = 0.5 + 0.5 * np.sin((uu * 42.0 + (smooth_n(16, 8) - 0.5) * 3.0) * tau)
+    bat_shade = np.clip(0.90 + (bat_fibers - 0.5) * 0.24 + (grain_n - 0.5) * 0.14, 0.42, 1.12)
     albedo[m_bat] = np.stack([
-        np.clip(0.60 + bat_grain, 0.22, 0.78),
-        np.clip(0.45 + bat_grain * 0.78, 0.15, 0.62),
-        np.clip(0.25 + bat_grain * 0.52, 0.08, 0.40),
+        np.clip((214.0 * bat_shade + dust * 42.0) / 255.0, 0.22, 0.95),
+        np.clip((178.0 * bat_shade + dust * 38.0) / 255.0, 0.17, 0.88),
+        np.clip((126.0 * bat_shade + dust * 32.0) / 255.0, 0.11, 0.76),
     ], axis=-1)[m_bat]
-    height[m_bat] = np.clip(0.62 + bat_grain * 3.4, 0.0, 1.0)[m_bat]
+    height[m_bat] = np.clip(0.60 + (bat_fibers - 0.5) * 0.24 + (grain_n - 0.5) * 0.10, 0.04, 0.96)[m_bat]
     ao[m_bat] = 0.88
+    rough[m_bat] = 0.88
 
     # Dark inner shadow liner & hemp rope handles (v >= 0.62, u >= 0.66)
     m_rope = (vv >= 0.62) & (uu >= 0.66)
     twist = np.sin((uu * 65.0 + vv * 65.0) * math.pi) * 0.06
     albedo[m_rope] = np.stack([
-        np.clip(0.16 + twist * 0.5, 0.06, 0.30),
-        np.clip(0.12 + twist * 0.4, 0.04, 0.24),
-        np.clip(0.08 + twist * 0.3, 0.03, 0.16),
+        np.clip(0.18 + twist * 0.5, 0.06, 0.32),
+        np.clip(0.14 + twist * 0.4, 0.04, 0.26),
+        np.clip(0.10 + twist * 0.3, 0.03, 0.18),
     ], axis=-1)[m_rope]
     height[m_rope] = np.clip(0.48 + twist * 3.2, 0.0, 1.0)[m_rope]
     rough[m_rope] = 0.96
     ao[m_rope] = 0.65
 
     save_png_rgb(albedo, ALBEDO_PATH)
-    h_256 = np.asarray(Image.fromarray((height * 255).astype(np.uint8)).resize((256, 256), Image.BILINEAR), dtype=np.float32) / 255.0
-    save_png_rgb(normal_from_height(h_256, 3.4, 3.4), NORMAL_PATH)
-    orm_256 = Image.fromarray((np.clip(np.stack([ao, rough, metal], axis=-1), 0, 1) * 255).astype(np.uint8), mode="RGB").resize((256, 256), Image.BILINEAR)
-    orm_256.save(ORM_PATH, optimize=True)
+    save_png_rgb(normal_from_height(height, 3.2, 3.2), NORMAL_PATH)
+    save_png_rgb(np.clip(np.stack([ao, rough, metal], axis=-1), 0.0, 1.0), ORM_PATH)
 
 
 def main():

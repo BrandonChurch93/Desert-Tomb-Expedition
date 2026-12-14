@@ -140,10 +140,21 @@ def build_geometry():
 
 
 def build_maps():
-    size = 384
+    """
+    Synthesise crisp 512x512 weathered sun-bleached expedition pine open-crate PBR maps
+    matching 3d068223's rustic drift-brown wood slats, grain fibers, knots, splits,
+    desert dust patina, golden dry straw, and forged iron nails.
+    """
+    size = 512
     u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     uu, vv = np.meshgrid(u, v)
+    tau = 2.0 * math.pi
+
+    rng = np.random.default_rng(192206)
+    def smooth_n(gx, gy):
+        raw = rng.uniform(0.0, 1.0, (gy, gx)).astype(np.float32)
+        return np.asarray(Image.fromarray((raw * 255).astype(np.uint8)).resize((size, size), Image.BILINEAR), dtype=np.float32) / 255.0
 
     albedo = np.zeros((size, size, 3), dtype=np.float32)
     height = np.full((size, size), 0.55, dtype=np.float32)
@@ -153,41 +164,56 @@ def build_maps():
 
     # Rough-sawn weathered expedition pine slats (v < 0.50, 4 distinct plank bands)
     m_wood = vv < 0.50
-    band_idx = np.floor(vv * 8.0)  # 0..3
-    v_local = np.mod(vv * 8.0, 1.0)
-    # Per-plank phase shift & tonal variation
-    phase = band_idx * 1.73
-    tone = 0.92 + 0.10 * np.sin(band_idx * 2.4 + 0.5)
-    # Rich multi-frequency horizontal rough-sawn pine wood grain + dark plank bevels + wood knots (no vertical plaid)
-    grain_broad = np.sin(v_local * 12.0 * math.pi + np.sin(uu * 4.0 * math.pi + phase) * 1.4 + phase) * 0.070
-    grain_fine = np.sin(v_local * 36.0 * math.pi + np.cos(uu * 9.0 * math.pi - phase) * 0.9) * 0.035
-    edge_bevel = np.exp(-((np.minimum(v_local, 1.0 - v_local)) / 0.08) ** 2) * 0.26
-    knot1 = np.exp(-(((uu - 0.28) / 0.045) ** 2 + ((v_local - 0.45) / 0.16) ** 2)) * 0.16
-    knot2 = np.exp(-(((uu - 0.74) / 0.040) ** 2 + ((v_local - 0.60) / 0.14) ** 2)) * 0.14
-    grain = grain_broad + grain_fine
+    v_norm = np.clip(vv / 0.50, 0.0, 1.0)
+    band_idx = np.floor(v_norm * 4.0).astype(np.int32)
+    v_local = np.mod(v_norm * 4.0, 1.0)
+    seam_dist = np.minimum(v_local, 1.0 - v_local)
+    seam = np.where(seam_dist < 0.055, np.maximum(0.0, 1.0 - seam_dist / 0.055) ** 1.45, 0.0)
+    bevel = np.where((seam_dist >= 0.055) & (seam_dist < 0.11), 1.0 - (seam_dist - 0.055) / 0.055, 0.0)
+
+    plank_tones = np.array([0.08, -0.07, 0.06, -0.06], dtype=np.float32)
+    tone = plank_tones[np.clip(band_idx, 0, 3)]
+    phase = band_idx.astype(np.float32) * 1.73
+    warp = (smooth_n(6, 16) - 0.5) * 0.24 + 0.06 * np.sin(uu * 3.0 * tau + phase)
+    fibers = 0.5 + 0.5 * np.sin((v_local * 13.0 + warp * 8.0 + phase) * tau)
+    fine_fibers = 0.5 + 0.5 * np.sin((v_local * 38.0 + warp * 12.0 - phase) * tau)
+    grain_n = smooth_n(12, 96)
+    dust_n = smooth_n(12, 12)
+    split_n = smooth_n(8, 100)
+    split = np.clip(1.0 - np.abs(split_n - 0.5) * 18.0, 0.0, 1.0) ** 2.2 * 0.24
+    knot1 = np.exp(-(((uu - 0.28) / 0.045) ** 2 + ((v_local - 0.45) / 0.16) ** 2)) * 0.26
+    knot2 = np.exp(-(((uu - 0.74) / 0.040) ** 2 + ((v_local - 0.60) / 0.14) ** 2)) * 0.22
+    knot = knot1 + knot2
+
+    # Warm sun-bleached expedition pine matching 3d068223's light-medium honey/driftwood open crate
+    wood_val = 0.82 + tone + (fibers - 0.5) * 0.26 + (fine_fibers - 0.5) * 0.12 + (grain_n - 0.5) * 0.16
+    shade = np.clip(wood_val * (1.0 - seam * 0.62 - split * 0.34 - knot * 0.44) + bevel * 0.06, 0.16, 1.12)
+    dust = np.clip((dust_n - 0.50) * 0.88 + seam * 0.22, 0.0, 0.30)
     albedo[m_wood] = np.stack([
-        np.clip((0.55 * tone) + grain - edge_bevel * 0.30 - knot1 - knot2, 0.16, 0.76),
-        np.clip((0.40 * tone) + grain * 0.78 - edge_bevel * 0.24 - (knot1 + knot2) * 0.85, 0.10, 0.58),
-        np.clip((0.21 * tone) + grain * 0.52 - edge_bevel * 0.16 - (knot1 + knot2) * 0.65, 0.05, 0.36),
+        np.clip((208.0 * shade + dust * 48.0) / 255.0, 0.12, 0.94),
+        np.clip((170.0 * shade + dust * 44.0) / 255.0, 0.09, 0.85),
+        np.clip((120.0 * shade + dust * 38.0) / 255.0, 0.06, 0.74),
     ], axis=-1)[m_wood]
-    height[m_wood] = np.clip(0.58 + grain * 3.8 - edge_bevel * 1.6 - (knot1 + knot2) * 0.7, 0.0, 1.0)[m_wood]
-    ao[m_wood] = np.clip(0.92 - edge_bevel * 0.55 - (knot1 + knot2) * 0.35, 0.35, 1.0)[m_wood]
-    rough[m_wood] = np.clip(0.86 + edge_bevel * 0.10 - grain_broad * 0.3, 0.76, 0.96)[m_wood]
+    height[m_wood] = np.clip(0.56 + (fibers - 0.5) * 0.24 + (fine_fibers - 0.5) * 0.10 + (grain_n - 0.5) * 0.12 - seam * 0.48 - split * 0.22 - knot * 0.18, 0.04, 0.96)[m_wood]
+    ao[m_wood] = np.clip(0.92 - seam * 0.46 - split * 0.20 - knot * 0.24, 0.38, 1.0)[m_wood]
+    rough[m_wood] = np.clip(0.86 + seam * 0.10 + dust * 0.16 - fibers * 0.06, 0.76, 0.98)[m_wood]
 
     # Golden dry wheat straw (v >= 0.50, u < 0.75)
+    straw_n = smooth_n(32, 32)
     stalks = (
         np.sin((uu * 42.0 + vv * 28.0) * math.pi) * 0.07
         + np.sin((uu * 24.0 - vv * 52.0) * math.pi) * 0.06
+        + (straw_n - 0.5) * 0.08
     )
     m_straw = (vv >= 0.50) & (uu < 0.75)
     albedo[m_straw] = np.stack([
-        np.clip(0.80 + stalks, 0.48, 0.95),
-        np.clip(0.67 + stalks * 0.85, 0.38, 0.84),
-        np.clip(0.32 + stalks * 0.55, 0.16, 0.50),
+        np.clip(0.78 + stalks, 0.44, 0.94),
+        np.clip(0.65 + stalks * 0.85, 0.36, 0.82),
+        np.clip(0.32 + stalks * 0.55, 0.15, 0.48),
     ], axis=-1)[m_straw]
-    height[m_straw] = np.clip(0.55 + stalks * 3.6, 0.0, 1.0)[m_straw]
+    height[m_straw] = np.clip(0.55 + stalks * 3.4, 0.0, 1.0)[m_straw]
     rough[m_straw] = 0.94
-    ao[m_straw] = np.clip(0.84 + stalks * 1.2, 0.50, 1.0)[m_straw]
+    ao[m_straw] = np.clip(0.84 + stalks * 1.1, 0.50, 1.0)[m_straw]
 
     # Dark interior liner & forged iron nails (v >= 0.50, u >= 0.75)
     m_iron = (vv >= 0.50) & (uu >= 0.75)
@@ -197,10 +223,8 @@ def build_maps():
     metal[m_iron] = 0.35
 
     save_png_rgb(albedo, ALBEDO_PATH)
-    h_256 = np.asarray(Image.fromarray((height * 255).astype(np.uint8)).resize((256, 256), Image.BILINEAR), dtype=np.float32) / 255.0
-    save_png_rgb(normal_from_height(h_256, 3.4, 3.4), NORMAL_PATH)
-    orm_256 = Image.fromarray((np.clip(np.stack([ao, rough, metal], axis=-1), 0, 1) * 255).astype(np.uint8), mode="RGB").resize((256, 256), Image.BILINEAR)
-    orm_256.save(ORM_PATH, optimize=True)
+    save_png_rgb(normal_from_height(height, 3.2, 3.2), NORMAL_PATH)
+    save_png_rgb(np.clip(np.stack([ao, rough, metal], axis=-1), 0.0, 1.0), ORM_PATH)
 
 
 def main():

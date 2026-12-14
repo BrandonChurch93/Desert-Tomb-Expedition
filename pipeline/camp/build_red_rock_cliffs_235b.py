@@ -432,96 +432,93 @@ def write_glb(pos_arr, nrm_arr, uv_arr, col_arr, idx_arr, path: str):
 
 def build_smooth_strata_maps():
     """
-    Synthesise crisp, tileable 384x384 horizontal red-sandstone sedimentary strata PBR maps.
-    Features sharp stepped sedimentary bedding ledges, varied bed thicknesses, fine horizontal
-    laminations, and subtle vertical sandstone joint cracks (no blurry airbrushed stripes).
+    Synthesise seamless 512x512 weathered Petra / Wadi Rum terracotta-umber desert sandstone
+    PBR maps matching 3d068223's natural muted rock palette, domain-warped organic strata,
+    soft vertical erosion fissures, and rocky surface tooth (zero cartoon-orange stripes).
     """
-    size = TEX_SIZE
+    size = 512
     u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     uu, vv = np.meshgrid(u, v)
     tau = 2.0 * math.pi
 
-    # Gentle tileable bedding undulation along U
-    warp = (
-        0.018 * np.sin(tau * (1.0 * uu + 0.15) + 0.3 * np.cos(tau * 1.0 * vv))
-        + 0.010 * np.cos(tau * (2.0 * uu - 0.30) + 0.25 * np.sin(tau * 2.0 * vv))
-        + 0.005 * np.sin(tau * (4.0 * uu + 0.65))
+    # Deterministic multi-scale rock noise (tileable via periodic FFT/interpolated base)
+    rng = np.random.default_rng(192202)
+    def tile_noise(grid_n):
+        raw = rng.uniform(0.0, 1.0, (grid_n, grid_n)).astype(np.float32)
+        tiled = np.tile(raw, (3, 3))
+        im = Image.fromarray((tiled * 255).astype(np.uint8)).resize((size * 3, size * 3), Image.BILINEAR)
+        return np.asarray(im, dtype=np.float32)[size : 2 * size, size : 2 * size] / 255.0
+
+    macro_rock = 0.58 * tile_noise(8) + 0.28 * tile_noise(16) + 0.14 * tile_noise(32)
+    fine_tooth = 0.60 * tile_noise(32) + 0.40 * tile_noise(64)
+    micro_grit = tile_noise(128)
+
+    # Organic domain warp so strata and vertical weathering never form artificial stripes or grids
+    warp_u = (0.045 * np.sin(tau * (1.0 * uu + 1.0 * vv) + 0.6) + 0.030 * (macro_rock - 0.5))
+    warp_v = (
+        0.032 * np.sin(tau * (1.0 * uu + 0.2) + 0.5 * np.cos(tau * 1.0 * vv))
+        + 0.018 * np.cos(tau * (2.0 * uu - 0.4) + 0.4 * np.sin(tau * 2.0 * vv))
+        + 0.025 * (macro_rock - 0.5)
     )
-    vw = np.mod(vv + warp, 1.0)
+    wu = np.mod(uu + warp_u, 1.0)
+    wv = np.mod(vv + warp_v, 1.0)
 
-    # Multi-scale crisp stepped sedimentary beds (sharp horizontal bedding planes, NOT blurred sine bands)
-    def sharp_step(phase, sharpness=0.14):
-        f = np.mod(phase, 1.0)
-        up = np.clip(f / sharpness, 0.0, 1.0)
-        down = np.clip((1.0 - f) / (sharpness * 1.4), 0.0, 1.0)
-        return up * up * (3.0 - 2.0 * up) * np.minimum(1.0, down * 1.4)
-
-    bed_major = sharp_step(vw * 6.0 + 0.18 * np.sin(tau * 2.0 * vw), 0.12)
-    bed_med = sharp_step(vw * 13.0 + 0.12 * np.cos(tau * 1.0 * uu + tau * 3.0 * vw), 0.16)
-    bed_fine = 0.5 + 0.5 * np.sin(tau * 29.0 * vw + 0.35 * np.sin(tau * 3.0 * uu))
-    # Crisp dark sedimentary bedding-plane clefts between major sandstone layers
-    cleft_major = np.exp(-((np.mod(vw * 6.0 + 0.18 * np.sin(tau * 2.0 * vw) + 0.5, 1.0) - 0.5) / 0.035) ** 2)
-    cleft_med = np.exp(-((np.mod(vw * 13.0 + 0.12 * np.cos(tau * 1.0 * uu) + 0.5, 1.0) - 0.5) / 0.030) ** 2)
-    clefts = np.clip(cleft_major * 0.72 + cleft_med * 0.38, 0.0, 1.0)
-
-    # Clean natural sandstone rock-face variation (no artificial braided vertical loops)
-    joints = np.zeros_like(clefts)
-
-    # Rock-face broad mineral variation (clean, non-speckled)
-    mineral = (
-        0.5
-        + 0.22 * np.sin(tau * (2.0 * uu + 3.0 * vv) + 0.5)
-        + 0.16 * np.cos(tau * (5.0 * uu - 2.0 * vv) + 1.8)
-        + 0.12 * np.sin(tau * (9.0 * uu + 7.0 * vv) + 0.2)
+    # Soft organic vertical sandstone erosion channels & weathering flutes
+    v_rib_a = 0.5 + 0.5 * np.sin(tau * (5.0 * wu) + 0.9 * np.sin(tau * 1.0 * wv) + 0.7)
+    v_rib_b = 0.5 + 0.5 * np.cos(tau * (11.0 * wu) - 0.7 * np.cos(tau * 2.0 * wv) + 1.4)
+    v_crack = (
+        np.clip(1.0 - v_rib_a * 1.65, 0.0, 1.0) ** 1.8 * 0.26
+        + np.clip(1.0 - v_rib_b * 1.85, 0.0, 1.0) ** 2.0 * 0.16
     )
 
-    h_crisp = np.clip(
-        0.48 * bed_major + 0.28 * bed_med + 0.14 * bed_fine + 0.10 * mineral - clefts * 0.34 - joints * 0.22,
-        0.0,
-        1.0,
+    # Undulating natural sedimentary sandstone beds (continuous transitions, no black zebra lines)
+    bed_broad = 0.5 + 0.5 * np.sin(tau * (6.0 * wv) + 0.6 * np.sin(tau * 2.0 * wu) + 0.3)
+    bed_fine = 0.5 + 0.5 * np.sin(tau * (15.0 * wv) + 0.8 * np.cos(tau * 3.0 * wu) + 1.8)
+    bed_face = bed_broad * 0.64 + bed_fine * 0.36
+
+    ledge_shadow = (
+        np.clip(1.0 - bed_fine * 2.05, 0.0, 1.0) ** 2.0 * (0.36 + v_rib_a * 0.40) * 0.48
+        + np.clip(1.0 - bed_broad * 1.95, 0.0, 1.0) ** 2.0 * 0.26
     )
 
-    # Rich Petra / Wadi Rum terracotta-ochre stratified sandstone albedo
-    stops = np.array([0.08, 0.34, 0.62, 0.88], dtype=np.float32)
-    cols = np.array(
-        [
-            [0.24, 0.10, 0.055],  # deep iron-oxide bedding cleft & fracture
-            [0.49, 0.22, 0.115],  # rich red-terracotta sandstone layer
-            [0.66, 0.35, 0.185],  # warm weathered desert sandstone
-            [0.79, 0.48, 0.275],  # sunlit ochre sandstone ledge
-        ],
-        dtype=np.float32,
+    warm_ochre = macro_rock * 0.46 + bed_broad * 0.36 + v_rib_a * 0.18
+    rock_relief = (
+        bed_face * 0.42
+        + macro_rock * 0.26
+        + v_rib_a * 0.12
+        + fine_tooth * 0.14
+        + micro_grit * 0.06
     )
-    albedo = np.zeros((size, size, 3), dtype=np.float32)
-    for c in range(3):
-        albedo[..., c] = np.interp(h_crisp, stops, cols[:, c])
-    # Darken bedding clefts and vertical joints slightly for crisp rock stratification
-    shade_mod = np.clip(1.0 - clefts * 0.26 - joints * 0.18 + (mineral - 0.5) * 0.08, 0.55, 1.08)
-    albedo = np.clip(albedo * shade_mod[..., None], 0.0, 1.0)
+    crevice = np.clip(v_crack * 0.52 + ledge_shadow * 0.64, 0.0, 0.85)
+
+    # S01 palette matching 3d068223: deeper weathered red-brown / dusty terracotta-umber sandstone
+    shade = (0.64 + rock_relief * 0.40 + (micro_grit - 0.5) * 0.09) * (1.0 - crevice * 0.52)
+    r = np.clip((172.0 + warm_ochre * 36.0) * shade / 255.0, 0.0, 1.0)
+    g = np.clip((122.0 + warm_ochre * 30.0) * shade / 255.0, 0.0, 1.0)
+    b = np.clip((94.0 + warm_ochre * 24.0) * shade / 255.0, 0.0, 1.0)
+    albedo = np.stack([r, g, b], axis=-1)
     Image.fromarray((albedo * 255.0).astype(np.uint8), mode="RGB").save(ALBEDO_PATH, optimize=True)
 
-    # Crisp tangent-space normal map from seamless circular central differences (NO heavy blur!)
+    # Crisp rocky tangent-space normal map
+    h_crisp = np.clip(0.36 + rock_relief * 0.44 + (micro_grit - 0.5) * 0.07 - crevice * 0.42, 0.04, 0.96)
     dh_du = (np.roll(h_crisp, -1, axis=1) - np.roll(h_crisp, 1, axis=1)) * 0.5
     dh_dv = (np.roll(h_crisp, -1, axis=0) - np.roll(h_crisp, 1, axis=0)) * 0.5
-    nx = -dh_du * 3.2
-    ny = -dh_dv * 5.2
+    nx = -dh_du * 4.0
+    ny = -dh_dv * 4.8
     nz = np.ones_like(h_crisp)
     nlen = np.sqrt(nx * nx + ny * ny + nz * nz)
-    nx /= nlen
-    ny /= nlen
-    nz /= nlen
-    nrm_rgb = np.stack([nx * 0.5 + 0.5, ny * 0.5 + 0.5, nz * 0.5 + 0.5], axis=-1)
+    nrm_rgb = np.stack([(nx / nlen) * 0.5 + 0.5, (ny / nlen) * 0.5 + 0.5, (nz / nlen) * 0.5 + 0.5], axis=-1)
     Image.fromarray(np.clip(nrm_rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB").save(
         NORMAL_PATH, optimize=True
     )
 
-    # ORM: R = crisp cleft/joint AO, G = matte sandstone roughness (0.85..0.97), B = metallic (0.01)
-    ao = np.clip(0.55 + 0.45 * h_crisp - clefts * 0.20 - joints * 0.14, 0.35, 1.0)
-    rough = np.clip(0.96 - 0.11 * h_crisp, 0.84, 0.98)
+    # ORM: crevice AO, matte weathered sandstone roughness (0.90..0.98), 0.01 metallic
+    ao = np.clip(0.58 + 0.42 * h_crisp - crevice * 0.24, 0.36, 1.0)
+    rough = np.clip(0.90 + crevice * 0.08 + (1.0 - fine_tooth) * 0.04, 0.88, 0.99)
     metal = np.full_like(h_crisp, 0.01)
     orm_rgb = np.stack([ao, rough, metal], axis=-1)
-    Image.fromarray(np.clip(orm_rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB").resize((256, 256), Image.BILINEAR).save(
+    Image.fromarray(np.clip(orm_rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB").save(
         ORM_PATH, optimize=True
     )
 

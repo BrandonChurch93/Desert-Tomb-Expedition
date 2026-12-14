@@ -226,87 +226,74 @@ def build_geometry():
 
 def build_maps():
     """
-    Synthesise seamless 384x384 organic wind-rippled Sahara desert sand PBR maps.
-    Uses multi-scale, gently curving, naturally bifurcating wind ripples with ZERO
-    uniform corduroy regularity and ZERO noisy foreground speckling.
+    Synthesise seamless 512x512 wind-rippled golden Sahara desert sand PBR maps
+    matching 3d068223's crisp asymmetric wind-carved ripples, leeward micro-shadows,
+    sunlit crest highlights, and fine desert mineral grit.
     """
-    size = 384
+    size = 512
     u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     v = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
     uu, vv = np.meshgrid(u, v)
     tau = 2.0 * math.pi
 
-    # Strong organic domain-warp so ripples bend, merge, and breathe naturally across the sand
-    warp_a = (
-        0.24 * np.sin(tau * (1.0 * uu + 0.0) + 0.5 * np.cos(tau * 1.0 * vv))
-        + 0.14 * np.cos(tau * (2.0 * uu - 1.0 * vv) + 1.1)
-        + 0.08 * np.sin(tau * (3.0 * uu + 1.0 * vv) - 0.6)
+    # Organic tileable domain warp so wind ripples curve and bifurcate naturally
+    warp = (
+        0.16 * np.sin(tau * (1.0 * uu + 0.0) + 0.5 * np.cos(tau * 1.0 * vv))
+        + 0.10 * np.cos(tau * (2.0 * uu - 1.0 * vv) + 1.1)
+        + 0.06 * np.sin(tau * (3.0 * uu + 2.0 * vv) - 0.6)
+        + 0.03 * np.cos(tau * (5.0 * uu - 3.0 * vv) + 1.9)
     )
-    warp_b = (
-        0.18 * np.cos(tau * (1.0 * uu + 1.0 * vv) + 0.8)
-        + 0.11 * np.sin(tau * (2.0 * uu + 2.0 * vv) - 1.4)
+    cross_warp = (
+        0.09 * np.cos(tau * (1.0 * uu + 1.0 * vv) + 0.8)
+        + 0.05 * np.sin(tau * (3.0 * uu + 2.0 * vv) - 1.4)
     )
 
-    # Blend two slightly angled ripple wave systems (5 and 7 waves per 8m tile -> ~1.1-1.6m natural spacing)
-    # with smooth spatial amplitude envelope so some patches are gently wind-swept smooth!
-    p1 = tau * (5.0 * vv + 1.0 * uu) + warp_a * tau * 0.42
-    p2 = tau * (7.0 * vv - 1.0 * uu) + warp_b * tau * 0.36
-    # Asymmetric wind-blown sand-ripple profile (gentle windward slope, steeper lee crest)
-    rip1 = np.sin(p1) + 0.24 * np.sin(2.0 * p1 + 0.35)
-    rip2 = np.sin(p2) + 0.20 * np.sin(2.0 * p2 + 0.25)
+    # Primary crisp wind-carved sand ripples (~24-28 cm wavelength on 8m tile -> ~28 waves/tile)
+    fine_phase = np.mod(vv * 26.0 + uu * 5.0 + warp * 4.8 + cross_warp * 2.2, 1.0)
+    fine_asym = np.where(fine_phase < 0.74, fine_phase / 0.74, (1.0 - fine_phase) / 0.26)
+    fine_ridge = fine_asym ** 1.25
 
-    # Smooth organic patch blend (eliminates uniform corduroy repetition!)
-    patch = 0.5 + 0.30 * np.sin(tau * (1.0 * uu + 1.0 * vv) + 0.4) + 0.20 * np.cos(tau * (2.0 * uu - 1.0 * vv) + 1.7)
-    patch = np.clip(patch, 0.15, 0.85)
-    ripple = (rip1 * patch + rip2 * (1.0 - patch)) / 1.24  # roughly -1..1
+    # Soft sunlit crest highlight hugging the upper windward lip of each ripple
+    crest_lip = np.clip(1.0 - np.abs(fine_phase - 0.71) / 0.17, 0.0, 1.0) ** 2.1
+    # Leeward trough micro-shadow just past the slip-face
+    lee_shadow = np.clip(1.0 - np.abs(fine_phase - 0.88) / 0.14, 0.0, 1.0) ** 1.8
 
-    # Broad gentle wind-drift undulation (soft Sahara swells, zero grainy noise)
-    swell = (
-        0.5
-        + 0.28 * np.sin(tau * (1.0 * uu + 2.0 * vv) + 0.9)
-        + 0.16 * np.cos(tau * (2.0 * uu - 1.0 * vv) + 2.1)
-    )
-    # Modulate ripple depth softly by swell so foreground & mid-ground feel natural and organic
-    amp_env = 0.55 + 0.45 * swell
-    h = np.clip(0.50 + 0.34 * ripple * amp_env + 0.14 * (swell - 0.5), 0.0, 1.0)
+    # Broader secondary wind-swept sand undulation (~9 waves/tile)
+    broad_phase = np.mod(vv * 9.0 + uu * 2.0 + warp * 3.2 + cross_warp * 1.5, 1.0)
+    broad_asym = np.where(broad_phase < 0.70, broad_phase / 0.70, (1.0 - broad_phase) / 0.30)
+    broad_ridge = broad_asym ** 1.1
 
-    # Gentle seamless 3x3 Gaussian polish (radius=1.0) for silky wind-blown sand crests
-    tiled = np.tile(h, (3, 3))
-    tiled_blur = Image.fromarray(np.clip(tiled * 255.0, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius=1.0))
-    h_smooth = np.asarray(tiled_blur, dtype=np.float32)[size : 2 * size, size : 2 * size] / 255.0
+    # Deterministic fine desert sand grain & occasional dark mineral grit flecks
+    rng = np.random.default_rng(192201)
+    grain_raw = rng.uniform(0.0, 1.0, (256, 256)).astype(np.float32)
+    grain = np.asarray(Image.fromarray((grain_raw * 255).astype(np.uint8)).resize((size, size), Image.BILINEAR), dtype=np.float32) / 255.0
+    grit_raw = rng.uniform(0.0, 1.0, (128, 128)).astype(np.float32)
+    grit = np.asarray(Image.fromarray((grit_raw * 255).astype(np.uint8)).resize((size, size), Image.BILINEAR), dtype=np.float32) / 255.0
+    pebble_fleck = np.clip((grit - 0.86) / 0.14, 0.0, 1.0)
 
-    # Warm golden Sahara sand ramp matching a760263d's clean desert palette
-    stops = np.array([0.08, 0.48, 0.92], dtype=np.float32)
-    cols = np.array(
-        [
-            [0.64, 0.47, 0.26],  # soft warm ochre ripple trough
-            [0.78, 0.62, 0.38],  # clean sunlit golden Sahara sand
-            [0.88, 0.74, 0.49],  # bright wind-swept sand crest
-        ],
-        dtype=np.float32,
-    )
-    albedo = np.zeros((size, size, 3), dtype=np.float32)
-    for c in range(3):
-        albedo[..., c] = np.interp(h_smooth, stops, cols[:, c])
+    # S01 palette matching 3d068223: dusty warm apricot-beige trough -> sun-baked desert tan -> crisp sunlit crest
+    crest = fine_ridge * 0.60 + broad_ridge * 0.40
+    r = np.clip((211.0 + crest * 20.0 + crest_lip * 19.0 - lee_shadow * 16.0 + (grain - 0.5) * 16.0 - pebble_fleck * 50.0) / 255.0, 0.0, 1.0)
+    g = np.clip((177.0 + crest * 18.0 + crest_lip * 16.0 - lee_shadow * 17.0 + (grain - 0.5) * 14.0 - pebble_fleck * 42.0) / 255.0, 0.0, 1.0)
+    b = np.clip((150.0 + crest * 16.0 + crest_lip * 13.0 - lee_shadow * 16.0 + (grain - 0.5) * 12.0 - pebble_fleck * 34.0) / 255.0, 0.0, 1.0)
+    albedo = np.stack([r, g, b], axis=-1)
     Image.fromarray(np.clip(albedo * 255.0, 0, 255).astype(np.uint8), mode="RGB").save(ALBEDO_PATH, optimize=True)
 
-    # Soft, natural tangent-space normal map (gentle ripple relief, zero harsh corduroy contrast)
-    dh_du = (np.roll(h_smooth, -1, axis=1) - np.roll(h_smooth, 1, axis=1)) * 0.5
-    dh_dv = (np.roll(h_smooth, -1, axis=0) - np.roll(h_smooth, 1, axis=0)) * 0.5
-    nx = -dh_du * 2.2
-    ny = -dh_dv * 2.6
-    nz = np.ones_like(h_smooth)
+    # Crisp tangent-space normal map with strong wind-ripple relief & fine sand tooth
+    h = np.clip(0.22 + fine_ridge * 0.40 + broad_ridge * 0.22 + crest_lip * 0.05 + (grain - 0.5) * 0.08, 0.02, 0.98)
+    dh_du = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 0.5
+    dh_dv = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 0.5
+    nx = -dh_du * 4.2
+    ny = -dh_dv * 5.0
+    nz = np.ones_like(h)
     nlen = np.sqrt(nx * nx + ny * ny + nz * nz)
-    nx /= nlen
-    ny /= nlen
-    nz /= nlen
-    nrm_rgb = np.stack([nx * 0.5 + 0.5, ny * 0.5 + 0.5, nz * 0.5 + 0.5], axis=-1)
+    nrm_rgb = np.stack([(nx / nlen) * 0.5 + 0.5, (ny / nlen) * 0.5 + 0.5, (nz / nlen) * 0.5 + 0.5], axis=-1)
     Image.fromarray(np.clip(nrm_rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB").save(NORMAL_PATH, optimize=True)
 
-    # ORM: soft ripple AO, matte dry desert sand roughness (0.86..0.95), 0 metallic
-    ao = np.clip(0.84 + 0.16 * h_smooth, 0.80, 1.0)
-    rough = np.clip(0.95 - 0.09 * h_smooth, 0.85, 0.96)
-    metal = np.zeros_like(h_smooth)
+    # ORM: ripple trough AO, matte dry sand troughs (~0.96) with subtle sunlit crest sheen (~0.78), 0 metallic
+    ao = np.clip(0.76 + 0.24 * crest - lee_shadow * 0.10, 0.65, 1.0)
+    rough = np.clip(0.95 - crest_lip * 0.16 - fine_ridge * 0.04 + pebble_fleck * 0.04, 0.74, 0.98)
+    metal = np.zeros_like(h)
     orm_rgb = np.stack([ao, rough, metal], axis=-1)
     Image.fromarray(np.clip(orm_rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB").save(ORM_PATH, optimize=True)
 
