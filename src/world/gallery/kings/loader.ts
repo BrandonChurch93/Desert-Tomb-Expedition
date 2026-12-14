@@ -465,37 +465,55 @@ export function hideLoadedKingsStaging(
 ): void {
   if (loadedSpecs.length === 0) return;
 
-  // When all 15 non-King-1 bays (near 7 + far 8) are loaded with real MPFB kings
-  // (King 1 is hidden by hideBay1CodeStaging), hide every staging king mesh outright.
-  if (loadedSpecs.length >= IN_WORK_KINGS.length + FAR_BAY_KING_CLONES.length) {
-    for (const mesh of stagingMeshes) {
-      if (mesh.name.startsWith('gallery_kings_')) {
-        mesh.visible = false;
-      }
-    }
-    return;
-  }
+  const totalNonBay1Kings = IN_WORK_KINGS.length + FAR_BAY_KING_CLONES.length;
 
-  const clipExpr = loadedSpecs
-    .map((spec, i) => {
-      const [minX, maxX, minY, maxY, minZ, maxZ] = spec.stagingClipBox;
-      return `bool inLoadedKing${i} = vKingsClipWorldPos.x >= ${minX.toFixed(3)} && vKingsClipWorldPos.x <= ${maxX.toFixed(3)} && vKingsClipWorldPos.y >= ${minY.toFixed(3)} && vKingsClipWorldPos.y <= ${maxY.toFixed(3)} && vKingsClipWorldPos.z >= ${minZ.toFixed(3)} && vKingsClipWorldPos.z <= ${maxZ.toFixed(3)};`;
-    })
-    .join('\n');
-  const anyHit = loadedSpecs.map((_, i) => `inLoadedKing${i}`).join(' || ');
-
+  // Merge newly loaded specs with any previously clipped specs on each shared staging material
+  // so split loading (gallery_kings_near followed by gallery_kings_far) never double-wraps
+  // mat.onBeforeCompile or redeclares vKingsClipWorldPos / inLoadedKing0..N.
   const patched = new Set<THREE.Material>();
+  let allHidden = loadedSpecs.length >= totalNonBay1Kings;
+
   for (const mesh of stagingMeshes) {
     if (!mesh.name.startsWith('gallery_kings_')) continue;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const mat of mats) {
       if (!mat || patched.has(mat)) continue;
       patched.add(mat);
-      const prevCompile = mat.onBeforeCompile;
-      const prevKey = mat.customProgramCacheKey?.() ?? mat.type;
-      mat.customProgramCacheKey = () => `${prevKey}_hide_kings_${loadedSpecs.map((s) => s.id).join('_')}`;
+
+      const prevSpecs = (mat.userData.__kingsClipSpecs as Map<string, InWorkKingSpec> | undefined) ?? new Map<string, InWorkKingSpec>();
+      for (const spec of loadedSpecs) {
+        prevSpecs.set(spec.id, spec);
+      }
+      mat.userData.__kingsClipSpecs = prevSpecs;
+
+      if (mat.userData.__kingsClipBaseCompile === undefined) {
+        mat.userData.__kingsClipBaseCompile = mat.onBeforeCompile;
+        mat.userData.__kingsClipBaseKey = mat.customProgramCacheKey;
+      }
+
+      if (prevSpecs.size >= totalNonBay1Kings) {
+        allHidden = true;
+        mat.onBeforeCompile = mat.userData.__kingsClipBaseCompile as THREE.Material['onBeforeCompile'];
+        mat.customProgramCacheKey = mat.userData.__kingsClipBaseKey as THREE.Material['customProgramCacheKey'];
+        mat.needsUpdate = true;
+        continue;
+      }
+
+      const mergedSpecs = Array.from(prevSpecs.values());
+      const clipExpr = mergedSpecs
+        .map((spec, i) => {
+          const [minX, maxX, minY, maxY, minZ, maxZ] = spec.stagingClipBox;
+          return `bool inLoadedKing${i} = vKingsClipWorldPos.x >= ${minX.toFixed(3)} && vKingsClipWorldPos.x <= ${maxX.toFixed(3)} && vKingsClipWorldPos.y >= ${minY.toFixed(3)} && vKingsClipWorldPos.y <= ${maxY.toFixed(3)} && vKingsClipWorldPos.z >= ${minZ.toFixed(3)} && vKingsClipWorldPos.z <= ${maxZ.toFixed(3)};`;
+        })
+        .join('\n');
+      const anyHit = mergedSpecs.map((_, i) => `inLoadedKing${i}`).join(' || ');
+
+      const baseCompile = mat.userData.__kingsClipBaseCompile as THREE.Material['onBeforeCompile'] | undefined;
+      const baseKeyFn = mat.userData.__kingsClipBaseKey as (() => string) | undefined;
+      const baseKey = baseKeyFn ? baseKeyFn.call(mat) : mat.type;
+      mat.customProgramCacheKey = () => `${baseKey}_hide_kings_${mergedSpecs.map((s) => s.id).join('_')}`;
       mat.onBeforeCompile = (shader, renderer) => {
-        if (prevCompile) prevCompile(shader, renderer);
+        if (baseCompile) baseCompile.call(mat, shader, renderer);
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
@@ -523,6 +541,16 @@ export function hideLoadedKingsStaging(
           );
       };
       mat.needsUpdate = true;
+    }
+  }
+
+  // When all 15 non-King-1 bays (near 7 + far 8) are loaded with real MPFB kings
+  // (King 1 is hidden by hideBay1CodeStaging), hide every staging king mesh outright.
+  if (allHidden) {
+    for (const mesh of stagingMeshes) {
+      if (mesh.name.startsWith('gallery_kings_')) {
+        mesh.visible = false;
+      }
     }
   }
 }
