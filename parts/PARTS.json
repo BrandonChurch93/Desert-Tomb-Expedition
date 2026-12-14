@@ -3573,6 +3573,12 @@
               "script": "pipeline/blender/gallery_hall/t36_torch_forging.py"
             },
             {
+              "path": "public/assets/gallery/fire/soot_arc_rgba.png",
+              "sha256": "22504d5ba76e008576176303107215ca1a8619e6ad953afb678666adc24bd8d8",
+              "bytes": 36649,
+              "script": "pipeline/blender/gallery/build_soot_arc_map.py"
+            },
+            {
               "path": "src/world/gallery/fire/torchFire.ts",
               "sha256": "5e261de528d093b977175f2bb934d407ae36059e084254b77071413d60ffd92b",
               "bytes": 28289
@@ -3584,9 +3590,10 @@
             }
           ],
           "keptScripts": [
-            "pipeline/blender/gallery_hall/t36_torch_forging.py"
+            "pipeline/blender/gallery_hall/t36_torch_forging.py",
+            "pipeline/blender/gallery/build_soot_arc_map.py"
           ],
-          "scriptNotes": "Kept scripts: pipeline/blender/gallery_hall/t36_torch_forging.py writes torch_albedo.png, torch_normal.png, torch_orm.png, torch_holder_normal.png and torch_holder_orm.png from inputs/t36_orig; it reads torch_holder_albedo.png and does not write it (no script kept for that map).",
+          "scriptNotes": "Kept scripts: pipeline/blender/gallery_hall/t36_torch_forging.py writes torch_albedo.png, torch_normal.png, torch_orm.png, torch_holder_normal.png and torch_holder_orm.png from inputs/t36_orig; it reads torch_holder_albedo.png and does not write it (no script kept for that map). pipeline/blender/gallery/build_soot_arc_map.py renders fire/soot_arc_rgba.png (the soot arc on the wall over each torch, a8368663e0f8b118ab586b013bf7a384e9ccd612).",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -3769,20 +3776,42 @@
         {
           "unit": "gallery",
           "id": "gallery.cobweb-drapes",
-          "name": "Gallery procedural cobweb drapes",
-          "state": "stand-in",
-          "method": "code",
+          "name": "Gallery cobweb drapes",
+          "state": "built",
+          "method": "mesh",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "src/world/gallery/polish.ts",
-              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+              "path": "public/assets/gallery/air/cobweb_drapes.glb",
+              "sha256": "b6219ed94bcb86849666b443c43b581876dc7da83fdeacc822a266b68500d4f3",
+              "bytes": 2004,
+              "script": "pipeline/blender/gallery_hall/make_cobweb_drapes.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/cobweb_drapes_albedo.png",
+              "sha256": "223bdcf04b5d20cb8ed9ad82722398d3c26de71a82dd7c75f81efe474b324605",
+              "bytes": 269359,
+              "script": "pipeline/blender/gallery_hall/make_cobweb_drapes.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/cobweb_drapes_film.png",
+              "sha256": "9b3193ed3cbd3d38573f7aaa2cb647e1f2316370add27b834ac98785b57f4b26",
+              "bytes": 238970,
+              "script": "pipeline/blender/gallery_hall/make_cobweb_drapes.py"
             }
           ],
+          "keptScripts": [
+            "pipeline/blender/gallery_hall/make_cobweb_drapes.py",
+            "pipeline/blender/gallery_hall/make_seed_chance_table.py",
+            "pipeline/blender/gallery_hall/read_seed_chance.mjs"
+          ],
+          "scriptNotes": "pipeline/blender/gallery_hall/make_cobweb_drapes.py (Blender 4.5.17, Cycles) makes cobweb_drapes.glb and both maps; it reads pipeline/blender/gallery_hall/cobweb_drapes_seed_chance.npz, a table of plain numbers (written by make_seed_chance_table.py from what read_seed_chance.mjs read in the page).",
           "standInSha256": {
             "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
           },
-          "note": "Code-only procedural shader mesh in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in"
+          "note": "Built in Blender 4.5.17: cobweb_drapes.glb (22 triangles, 14 sheets) with a thread map and a dust-film map, listed in src/world/gallery/assetManifest.ts and drawn by src/world/gallery/polish.ts with those maps; the threads' shape and the film's pattern are in the maps, not in the page's code. Was a code-drawn stand-in (src/world/gallery/polish.ts as recorded in standInSha256). Made model and maps: candidate/gallery-drapes-483b at bb5303c793c0c0706d64f72bcdd182077dbae26d.",
+          "sourceBranch": "candidate/gallery-drapes-483b",
+          "sourceCommit": "bb5303c793c0c0706d64f72bcdd182077dbae26d"
         }
       ]
     },
