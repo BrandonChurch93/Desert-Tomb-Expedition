@@ -516,6 +516,7 @@ export class Engine {
       this.renderer.shadowMap.enabled = false;
       void this.blockout?.treasuryUnit?.setFigureTier(t, { keepCurrent: true });
       void this.blockout?.treasuryUnit?.setShellTier(t);
+      void this.blockout?.handsPair?.setDetail?.(t === 'film' ? 'film' : 'playable');
     }
     return t;
   }

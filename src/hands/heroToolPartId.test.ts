@@ -12,6 +12,9 @@ const EXPECTED_PART_IDS: Record<HeroToolId, string> = {
   prybar: 'hands.in-the-hand-pry-bar',
   disc: 'hands.in-the-hand-bronze-sun-disc',
   brush: 'hands.in-the-hand-brush',
+  key: 'hands.in-the-hand-key',
+  mask: 'hands.in-the-hand-gold-burial-mask',
+  jewel: 'hands.in-the-hand-gold-scorpion-jewel',
 };
 
 function makeStubGltfLoader(meshName: string): GLTFLoader {
@@ -34,8 +37,16 @@ function makeStubTextureLoader(): THREE.TextureLoader {
 }
 
 describe('loadHeroTool() partId and stand-in metadata', () => {
-  it('assigns hands.in-the-hand-bronze-sun-disc to disc and preserves mappings for torch, prybar, and brush', async () => {
-    expect(HERO_TOOL_SPECS.map((s) => s.id)).toEqual(['torch', 'prybar', 'disc', 'brush']);
+  it('assigns hands.in-the-hand-* partIds for all seven hero tools (torch, prybar, disc, brush, key, mask, jewel)', async () => {
+    expect(HERO_TOOL_SPECS.map((s) => s.id)).toEqual([
+      'torch',
+      'prybar',
+      'disc',
+      'brush',
+      'key',
+      'mask',
+      'jewel',
+    ]);
 
     for (const spec of HERO_TOOL_SPECS) {
       const loaded = await loadHeroTool(

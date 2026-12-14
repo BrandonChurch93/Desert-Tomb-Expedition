@@ -25,4 +25,25 @@ export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
     '/assets/tools/disc/maps/disc_normal.png',
     '/assets/tools/disc/maps/disc_orm.png',
   ],
+  'hands.in-the-hand-brush': [
+    '/assets/props/brush.glb',
+    '/assets/props/brush_albedo.png',
+    '/assets/props/brush_normal.png',
+    '/assets/props/brush_orm.png',
+  ],
+  'hands.in-the-hand-key': [
+    '/assets/mechanisms/tomb_key.glb',
+  ],
+  'hands.in-the-hand-gold-burial-mask': [
+    '/assets/burial/mask/mask.glb',
+    '/assets/burial/mask/mask_albedo.png',
+    '/assets/burial/mask/mask_normal.png',
+    '/assets/burial/mask/mask_orm.png',
+  ],
+  'hands.in-the-hand-gold-scorpion-jewel': [
+    '/assets/props/scarab_relic.glb',
+    '/assets/props/scarab_relic_albedo.png',
+    '/assets/props/scarab_relic_normal.png',
+    '/assets/props/scarab_relic_orm.png',
+  ],
 } as const;
