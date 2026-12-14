@@ -577,6 +577,7 @@ export class Engine {
         if (dist <= stepDist) {
           this.walkSim.stepOneTick({ dx, dz, running: Boolean(cmd.run), speedScale: cmd.speedScale ?? 1, movingTowardExit: dz > 0 });
           w.x = cmd.to[0]; w.y = cmd.to[1]; w.z = cmd.to[2]; w.eyeY = w.y + this.config.walk.eyeHeightM;
+          this.walkSim.recordTargetState(cmd.targetStateId);
           this.autopilotQueue.shift();
         } else {
           this.walkSim.stepOneTick({
