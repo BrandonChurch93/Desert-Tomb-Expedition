@@ -12,7 +12,7 @@
   "triangles": 20668,
   "drawCalls": 2,
   "glbMb": 0.645,
-  "textureMb": 17.995
+  "textureMb": 14.864
  },
  "assets": [
   {
@@ -29,26 +29,26 @@
     "albedo": {
      "file": "hall_pillars_albedo.png",
      "px": 2048,
-     "bytes": 2996091,
-     "mb": 2.996,
-     "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
+     "bytes": 2438236,
+     "mb": 2.438,
+     "sha256": "73cd2be73f0609154108122e95d2730de7f7c7aaa166709f2fc004200c6db6a5"
     },
     "normal": {
      "file": "hall_pillars_normal.png",
      "px": 2048,
-     "bytes": 4678681,
-     "mb": 4.679,
-     "sha256": "1fa9b196b0f13a357f3c9b00970fe5d47604c684205e3884fb2fd998de748200"
+     "bytes": 3637984,
+     "mb": 3.638,
+     "sha256": "f0ad7f1a5201974040332fd372e3d8033ed2e8d4b05630147093cddba2e5559e"
     },
     "orm": {
      "file": "hall_pillars_orm.png",
-     "px": 2048,
-     "bytes": 2093097,
-     "mb": 2.093,
-     "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
+     "px": 1024,
+     "bytes": 829248,
+     "mb": 0.829,
+     "sha256": "e1ce5a36c8ef85a0a80e38a8398d21ac9221cbdd3783fa8597577e41fa8e72a1"
     }
    },
-   "textureMb": 9.768,
+   "textureMb": 6.905,
    "emissive": false,
    "emissiveNote": "matte sandstone, pigment and gold leaf: no emissive map, nothing glows of itself",
    "replaces": [
@@ -99,19 +99,19 @@
     "normal": {
      "file": "treasury_normal.png",
      "px": 2048,
-     "bytes": 3518733,
-     "mb": 3.519,
-     "sha256": "9e58c84e0242a3f6384efbb8620e6d5b0fbe235f684c649882310c323ae619d4"
+     "bytes": 3517890,
+     "mb": 3.518,
+     "sha256": "44b0f7d888fa63fbf64d3e06bafa14bc3e1ecb07dd6bda53c9cb3b4cb15a0977"
     },
     "orm": {
      "file": "treasury_orm.png",
      "px": 2048,
-     "bytes": 2583217,
-     "mb": 2.583,
-     "sha256": "5f1f1920ae94a4f6169ad17067dca29a39172ad445c4a6d2eb179873b854cded"
+     "bytes": 2316168,
+     "mb": 2.316,
+     "sha256": "9446cc2424298ae74f5855a99823ddbd0027035964cb602307637d6c0e7c3513"
     }
    },
-   "textureMb": 8.227,
+   "textureMb": 7.959,
    "emissive": false,
    "emissiveNote": "matte stone and wood, bronze and gold leaf: no emissive map; the sconce flame and its light stay the runtime unit's",
    "replaces": [

@@ -137,15 +137,10 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_floor',
-    map: atlas.sandstoneFloor.map,
-    roughnessMap: atlas.sandstoneFloor.roughnessMap,
-    bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.045,
     color: new THREE.Color(0xc2ccd6),
     roughness: 0.88,
     metalness: 0.03,
   });
-  applyFloorContactAo(sandstoneFloor);
 
   const sandstoneWallRelief = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_wall_relief',
@@ -495,10 +490,6 @@ float pillarsWallSootPlume(vec3 wp) {
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
-    map: atlas.gildedColumn.map,
-    roughnessMap: atlas.gildedColumn.roughnessMap,
-    bumpMap: atlas.gildedColumn.bumpMap,
-    bumpScale: 0.05,
     roughness: 0.42,
     metalness: 0.72,
   });
