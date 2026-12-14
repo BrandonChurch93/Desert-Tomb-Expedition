@@ -485,6 +485,7 @@ export class Engine {
     this.blockout?.escapeUnit?.setActive(false);
     setKingEscapeMode(false);
     this.blockout?.escapeUnit?.setEscapeProgress(0);
+    this.blockout?.escapeUnit?.update(0);
     this.blockout?.burialUnit?.setLidSlide(0);
     this.blockout?.scorpionRig?.resetToRest();
     this.blockout?.galleryUnit?.markEnvDirty();
@@ -536,6 +537,9 @@ export class Engine {
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    if ((mechanisms ?? s.mechanisms).escapeActive) {
+      this.blockout.escapeUnit.update(s.elapsedSeconds);
+    }
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -2202,6 +2206,7 @@ export class Engine {
       w.yaw = snap.yaw;
       this.walkSim.state.areaId = snap.areaId;
       this.walkSim.state.tick = snap.tick;
+      this.walkSim.state.elapsedSeconds = snap.tick / this.config.clock.tickHz;
       this.walkSim.state.mechanisms = cloneMechanismState(snap.mechanisms);
       // Pin post-mask-lifted tool inventory so frame(index) is 100% independent of prior frames
       const inv = this.walkSim.state.tools.inventory;
@@ -2226,8 +2231,10 @@ export class Engine {
     const s = this.walkSim.state;
     const m = s.mechanisms;
     const outside = view !== 'escape.s12';
+    const tickHz = this.config.clock.tickHz || 60;
     s.areaId = '9';
     s.tick = view === 'escape.s12' ? 21195 : view === 'escape.s13a' ? 24060 : 24255;
+    s.elapsedSeconds = s.tick / tickHz;
     s.walker.x = view === 'escape.s12' ? 0.023 : view === 'escape.s13a' ? 0.052 : 1.147;
     s.walker.y = outside ? -1.2 : -3.5;
     s.walker.z = view === 'escape.s12' ? -105.392 : view === 'escape.s13a' ? 16.984 : 23.638;
@@ -2280,8 +2287,13 @@ export class Engine {
       ? { burial: 0.1401, gallery: 0.2727, keyroom: 0.0390, bridge: 0.0350, pillars: 0.1923, ramp: 0.2160 }
       : { burial: 0.13376666666666692, gallery: 0, keyroom: 0, bridge: 0, pillars: 0, ramp: 0 };
     const inv = s.tools.inventory;
-    inv.torch.location = 'other_hand';
+    inv.torch.location = outside ? 'other_hand' : 'rides_at';
     inv.torch.lit = true;
+    if (!outside) {
+      s.tools.torchHolderId = 'holder_sarcophagus';
+      s.tools.positions.torch = [-1.85, -1.8, -110.25];
+    }
+    s.tools.activeMessages = [];
     inv.mask.location = 'main_hand';
     inv.brush.location = 'rides_at';
     inv.prybar.location = 'rides_at';
