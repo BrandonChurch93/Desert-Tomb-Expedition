@@ -268,34 +268,7 @@ const HEAT_HAZE_FRAG = /* glsl */ `
   }
 `;
 
-const SOOT_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const SOOT_FRAG = /* glsl */ `
-  uniform float uSeed;
-  uniform float uSootOpacity;
-  varying vec2 vUv;
-
-  void main() {
-    // Organic upward-tapering teardrop soot plume hugging the pillar shaft behind & above the torch
-    vec2 p = vUv * 2.0 - 1.0;
-    float yNorm = clamp(vUv.y, 0.0, 1.0);
-    float halfW = mix(0.65, 0.22, pow(yNorm, 0.80));
-    float dx = p.x / max(halfW, 0.05);
-    float dy = (vUv.y - 0.30) / 0.66;
-    float n = 0.09 * sin(vUv.y * 16.0 + uSeed * 3.1) + 0.07 * cos(vUv.x * 21.0 - uSeed * 1.7);
-    float dist = sqrt(dx * dx + dy * dy * 0.85) + n;
-    float mask = (1.0 - smoothstep(0.20, 0.98, dist)) * smoothstep(0.0, 0.14, yNorm);
-    float alpha = mask * uSootOpacity;
-    if (alpha < 0.01) discard;
-    gl_FragColor = vec4(0.012, 0.010, 0.008, alpha);
-  }
-`;
+const SOOT_ARC_MAP_URL = '/assets/gallery/fire/soot_arc_rgba.png';
 
 const SPARK_VERT = /* glsl */ `
   attribute vec3 aOrigin;
@@ -378,6 +351,8 @@ interface SingleTorchNodes {
 export interface GalleryTorchFiresRig {
   readonly group: THREE.Group;
   readonly states: TorchFireState[];
+  /** Resolves once the Blender-rendered pillar soot-arc RGBA map has loaded (immediate in Node). */
+  readonly sootReady: Promise<void>;
   /** Updates all 16 torches from (litFlags, tick, litSinceTick?) and returns per-torch fire states. */
   readonly update: (
     litFlags: readonly boolean[],
@@ -419,7 +394,48 @@ export function createGalleryTorchFires(
   const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
   const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
   const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
-  disposables.push(outerGeo, midGeo, lickGeo, lick2Geo, coreGeo, glowGeo, smokeGeo, hazeGeo, sootGeo);
+  // Shared MeshBasicMaterial driven by the Blender Cycles volumetric soot-arc RGBA map
+  const sharedSootMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    blending: THREE.NormalBlending,
+    side: THREE.FrontSide,
+  });
+  let disposed = false;
+  let sootTex: THREE.Texture | null = null;
+  const sootReady: Promise<void> =
+    typeof window !== 'undefined' && typeof Image !== 'undefined'
+      ? new Promise<void>((resolve) => {
+          new THREE.TextureLoader().load(
+            SOOT_ARC_MAP_URL,
+            (tex) => {
+              if (disposed) {
+                tex.dispose();
+                resolve();
+                return;
+              }
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.wrapS = THREE.ClampToEdgeWrapping;
+              tex.wrapT = THREE.ClampToEdgeWrapping;
+              tex.minFilter = THREE.LinearMipmapLinearFilter;
+              tex.magFilter = THREE.LinearFilter;
+              tex.needsUpdate = true;
+              sootTex = tex;
+              sharedSootMat.map = tex;
+              sharedSootMat.opacity = GALLERY_LIGHTING_CONFIG.pillarSootOpacity;
+              sharedSootMat.needsUpdate = true;
+              resolve();
+            },
+            undefined,
+            () => resolve(),
+          );
+        })
+      : Promise.resolve();
+  disposables.push(outerGeo, midGeo, lickGeo, lick2Geo, coreGeo, glowGeo, smokeGeo, hazeGeo, sootGeo, sharedSootMat);
 
   // Follow-Up 28 Item 2: additive luminous flames (brightest thing in the hall) with soft edges, yellow-white heart (~28%,
   // fullWhite <= 2.5%), luminous orange body, red ONLY at the tips, and a soft amber glow spilling onto air & column.
@@ -631,21 +647,7 @@ export function createGalleryTorchFires(
     disposables.push(hazeMat);
 
     // Pillar-hugging curved soot smudge centered on the pillar axis (x = +/-3.95) facing inward toward the torch
-    const sootMat = new THREE.ShaderMaterial({
-      vertexShader: SOOT_VERT,
-      fragmentShader: SOOT_FRAG,
-      uniforms: {
-        uSeed: { value: tSeed },
-        uSootOpacity: { value: GALLERY_LIGHTING_CONFIG.pillarSootOpacity },
-      },
-      transparent: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      blending: THREE.NormalBlending,
-      side: THREE.FrontSide,
-    });
-    const sootMesh = new THREE.Mesh(sootGeo, sootMat);
+    const sootMesh = new THREE.Mesh(sootGeo, sharedSootMat);
     const pillarCenterX = t.side === 'left' ? -3.95 : 3.95;
     sootMesh.position.set(pillarCenterX, t.firePoint[1] - 0.12, t.firePoint[2]);
     // CylinderGeometry theta=0 faces +Z; rotate +PI/2 for left pillar (+X toward aisle) or -PI/2 for right (-X)
@@ -653,7 +655,6 @@ export function createGalleryTorchFires(
     sootMesh.renderOrder = 3;
     sootMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     group.add(sootMesh);
-    disposables.push(sootMat);
 
     root.visible = false;
     group.add(root);
@@ -797,8 +798,12 @@ export function createGalleryTorchFires(
   return {
     group,
     states,
+    sootReady,
     update,
     dispose: () => {
+      disposed = true;
+      sootTex?.dispose();
+      sootTex = null;
       for (const d of disposables) d.dispose();
     },
     flameMapsReady: flameMaps.ready,
