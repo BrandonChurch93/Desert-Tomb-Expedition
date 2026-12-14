@@ -59,9 +59,9 @@ export const BAY1_PARTS: readonly Bay1PartDef[] = [
     id: 'king_left1',
     partId: 'gallery.gold-kings-eight-designs',
     glb: `${BAY1_BASE_URL}/king_left1.glb`,
-    albedo: `${BAY1_BASE_URL}/maps/king_left1_albedo.png`,
-    normal: `${BAY1_BASE_URL}/maps/king_left1_normal.png`,
-    orm: `${BAY1_BASE_URL}/maps/king_left1_orm.png`,
+    albedo: `${BAY1_BASE_URL}/maps/king_left1_albedo.webp`,
+    normal: `${BAY1_BASE_URL}/maps/king_left1_normal.webp`,
+    orm: `${BAY1_BASE_URL}/maps/king_left1_orm.webp`,
   },
 ] as const;
 
@@ -87,6 +87,12 @@ function loadTexture(
     loader.load(
       url,
       (tex) => {
+        const img = tex.image as { width?: number; height?: number } | undefined;
+        if (!img || !(img.width && img.width > 0 && img.height && img.height > 0)) {
+          tex.dispose();
+          reject(new Error(`[gallery.bay1] texture decoded empty/invalid: ${url}`));
+          return;
+        }
         tex.colorSpace = colorSpace;
         tex.flipY = flipY;
         tex.wrapS = THREE.ClampToEdgeWrapping;
@@ -95,7 +101,7 @@ function loadTexture(
         resolve(tex);
       },
       undefined,
-      reject,
+      (err) => reject(err instanceof Error ? err : new Error(`[gallery.bay1] failed to load texture: ${url}`)),
     );
   });
 }
@@ -119,7 +125,7 @@ export async function loadGalleryBay1(
   const king1LightmapMeta = (await king1MetaRes.json()) as LightmapMeta;
 
   // Load Phase 0 RGBM power 4 lightmap: linear color space, unassociated alpha, top row first (flipY = false for glTF UV1)
-  const king1LmTex = await loadTexture(texLoader, `${baseUrl}/fires_left2_king1.png`, THREE.NoColorSpace, false);
+  const king1LmTex = await loadTexture(texLoader, `${baseUrl}/fires_left2_king1.webp`, THREE.NoColorSpace, false);
   king1LmTex.premultiplyAlpha = false;
   king1LmTex.generateMipmaps = false;
   king1LmTex.minFilter = THREE.LinearFilter;

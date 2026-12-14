@@ -21,33 +21,33 @@
       "triangles": 39816
     },
     {
-      "path": "public/assets/gallery/kings/king5/maps/king5_albedo.png",
+      "path": "public/assets/gallery/kings/king5/maps/king5_albedo.webp",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "albedo",
-      "bytes": 5229293,
-      "sha256": "b8438c6d5c8e2256fdf2c81ace1f07e9e855d70f366d31c0129a0608661c249c",
+      "bytes": 4417410,
+      "sha256": "b37575dfd2e0701cecf38700f8daad1599bab39f2e2e112de9b1a29778b52eb1",
       "size": [
         2048,
         2048
       ]
     },
     {
-      "path": "public/assets/gallery/kings/king5/maps/king5_normal.png",
+      "path": "public/assets/gallery/kings/king5/maps/king5_normal.webp",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "normal",
-      "bytes": 4841323,
-      "sha256": "f5f906128e85bb48b30586032a59fc3f4fbf46736b22d765cc81a45ac78d8ccf",
+      "bytes": 4189646,
+      "sha256": "474840a57d1787283b82d16e9527716fda086a9b2e25e21708a4f3ac1f318370",
       "size": [
         2048,
         2048
       ]
     },
     {
-      "path": "public/assets/gallery/kings/king5/maps/king5_orm.png",
+      "path": "public/assets/gallery/kings/king5/maps/king5_orm.webp",
       "partId": "gallery.gold-kings-eight-designs",
       "kind": "orm",
-      "bytes": 3928928,
-      "sha256": "d783ca104cd751b6599aa8ac56d452a25a4ff31b08761af18afaf432ee37b441",
+      "bytes": 3576208,
+      "sha256": "21b244e557ce949aeda1e20558818b6f255e2f611096702d74a000b2e06221f5",
       "size": [
         2048,
         2048
@@ -55,13 +55,13 @@
       "channels": "R occlusion, G roughness, B metal"
     },
     {
-      "path": "public/assets/gallery/kings/king5/fires_right_4.png",
+      "path": "public/assets/gallery/kings/king5/fires_right_4.webp",
       "partId": "ramp.wall-torches-in-holders",
       "kind": "lightmap",
       "group": "fires",
       "fireId": "right_4",
-      "bytes": 1714773,
-      "sha256": "19d040fa639507dc5795182d9afe54f925d549197a23f2bc59c98ead2b0f0cdc",
+      "bytes": 1373750,
+      "sha256": "3b74e6ea45330a1c4a2d17266f05a111831ebf83b0dc536177407a8fa7fb61ab",
       "encoding": "rgbm_pow4",
       "colorSpace": "linear",
       "width": 1024,
@@ -77,13 +77,13 @@
       "sha256": "5c7b08e0a60ae7f608182c58e2ed41322eaad1500c4d2e3983eb95a2fe91997f"
     },
     {
-      "path": "public/assets/gallery/kings/king5/fires_right_5.png",
+      "path": "public/assets/gallery/kings/king5/fires_right_5.webp",
       "partId": "ramp.wall-torches-in-holders",
       "kind": "lightmap",
       "group": "fires",
       "fireId": "right_5",
-      "bytes": 1712879,
-      "sha256": "140c7aad13b9840bb7ba0bb9a9ca82ab695e9de9f7aa8e90c087b62dd8a5ecd6",
+      "bytes": 1374476,
+      "sha256": "37ebbbffee9520b377c0f6e8d5556a0bf8f63f9b2476e760fc5586445d492a27",
       "encoding": "rgbm_pow4",
       "colorSpace": "linear",
       "width": 1024,
@@ -99,13 +99,13 @@
       "sha256": "075cd61aecd0528b4ad0d593204ba9f066a4ce3a9b58b4f591027177faa0d32d"
     },
     {
-      "path": "public/assets/gallery/kings/king5/fires_left_4.png",
+      "path": "public/assets/gallery/kings/king5/fires_left_4.webp",
       "partId": "ramp.wall-torches-in-holders",
       "kind": "lightmap",
       "group": "fires",
       "fireId": "left_4",
-      "bytes": 1902483,
-      "sha256": "288a33fd760802c1009bbb13cb7ef8ae8c48aca9db0ee057661fc875e06b519c",
+      "bytes": 1543708,
+      "sha256": "1a689232261c43703557fee76817dc3d1b65d03a5adff80856e507678553ed3e",
       "encoding": "rgbm_pow4",
       "colorSpace": "linear",
       "width": 1024,
@@ -121,13 +121,13 @@
       "sha256": "98fa5bee6c50a69047218a869535781baabcec859517db6800300a222d245ab0"
     },
     {
-      "path": "public/assets/gallery/kings/king5/fires_left_5.png",
+      "path": "public/assets/gallery/kings/king5/fires_left_5.webp",
       "partId": "ramp.wall-torches-in-holders",
       "kind": "lightmap",
       "group": "fires",
       "fireId": "left_5",
-      "bytes": 1931517,
-      "sha256": "f61d44a5980f22e413d345edd2546bc24dd80e1f8f4d783bf2a9108564b6b708",
+      "bytes": 1560908,
+      "sha256": "6538092ccd0488096950eb328709fa3fc864b35efb8f99e88221d4b1e29eab26",
       "encoding": "rgbm_pow4",
       "colorSpace": "linear",
       "width": 1024,
