@@ -29,25 +29,29 @@
           "unit": "camp",
           "id": "camp.canvas-ridge-tent",
           "name": "Canvas ridge tent",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -57,33 +61,35 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
           "id": "camp.open-crate-lined-with-straw",
           "name": "Open crate lined with straw (holds the three tools)",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -93,33 +99,35 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
           "id": "camp.folding-trestle-map-table",
           "name": "Folding trestle map table",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -129,33 +137,35 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
           "id": "camp.map-laid-flat-on-the-table",
           "name": "Map laid flat on the table",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -165,49 +175,35 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
           "id": "camp.oil-lamp-on-the-table",
           "name": "Oil lamp on the table (seen again, lit, from the canyon mouth in area 9)",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
             },
             {
-              "path": "public/assets/props/camp_journal_lantern.glb",
-              "sha256": "eada2a582bb2b671ca6cfc283114257c26c0d770a50533b2c2c4a0b51b1bd936"
-            },
-            {
-              "path": "public/assets/props/camp_journal_lantern_albedo.png",
-              "sha256": "d7142ff37380559f8e3c8013367b883d754e96f1bb93b66254b06dbb9d2a04a9"
-            },
-            {
-              "path": "public/assets/props/camp_journal_lantern_normal.png",
-              "sha256": "f649c5cbbff17d43ec78759e7fb1f21bd704e8f70e89231fac3c9edde0850fad"
-            },
-            {
-              "path": "public/assets/props/camp_journal_lantern_orm.png",
-              "sha256": "ac5c9dd4a92fcf868d9e86267c22ad024caaad2a1145386a5eb99f07e6b317da"
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -217,33 +213,35 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
           "id": "camp.shovel",
           "name": "Shovel",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -253,9 +251,7 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
@@ -299,25 +295,29 @@
           "unit": "camp",
           "id": "camp.closed-camp-crates",
           "name": "Closed camp crates",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 5 in P01; P13b shows 3 of them from the canyon mouth (2 stacked by the tent, 1 by the table); areas: 1, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -330,9 +330,7 @@
           "usedBy": [
             "escape"
           ],
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
@@ -452,25 +450,29 @@
           "unit": "camp",
           "id": "camp.red-rock-cliffs",
           "name": "Red rock cliffs",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 2 masses behind the camp; the canyon walls (by day in P02, at night in P13 and P13b); the cliff with the fallen front at night; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -484,33 +486,35 @@
             "front",
             "escape"
           ],
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
           "id": "camp.dunes-and-sand-ground",
           "name": "Dunes and sand ground",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: all the ground outside; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -524,9 +528,7 @@
             "front",
             "escape"
           ],
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Reverted to stand-in in register/candidate-481 (Turn 481: Dig Camp code-staging row; replacement Blender candidates in progress)."
         },
         {
           "unit": "camp",
@@ -577,25 +579,29 @@
           "unit": "camp",
           "id": "exterior.desert-horizon",
           "name": "360-degree desert valley horizon and distant stratified mesas",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "area: 1; mounted under area_1_camp by src/world/exterior/horizonLoader.ts; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "public/assets/exterior/desert_horizon.glb",
-              "sha256": "113e97a81ee5eba19e5fdfe804f0dece7a0c545009885f6224b48230e82ac9e6"
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
             },
             {
-              "path": "public/assets/exterior/maps/desert_horizon_albedo.png",
-              "sha256": "c1bdfb474194938666f71600fb8531282d611ae774ec25062b577683e48caab0"
+              "path": "src/world/camp/index.ts",
+              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
             },
             {
-              "path": "public/assets/exterior/maps/desert_horizon_normal.png",
-              "sha256": "5e413ed52b12a9692d74d59b40cb12eba547a02443e890779574c9c2fc476139"
+              "path": "src/world/camp/materials.ts",
+              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
             },
             {
-              "path": "public/assets/exterior/maps/desert_horizon_orm.png",
-              "sha256": "1acf98bfbcf0d861edcce0a974ed69cb77755d9cfe47fdc6ddb30feb6e315b72"
+              "path": "src/world/camp/spec.ts",
+              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
             }
           ],
           "standInSha256": {
@@ -605,9 +611,7 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74",
-          "note": "Built in Blender (desert_horizon.glb + 2048px PBR maps), loaded by src/world/exterior/horizonLoader.ts; passed Q3 judgment at 8f64a29c9"
+          "note": "Reverted to stand-in in register/candidate-481 (files on main, no regenerating script recorded under pipeline/)."
         }
       ]
     },
@@ -772,25 +776,29 @@
           "unit": "front",
           "id": "front.sand-drifts-heaps-and-cones",
           "name": "Sand drifts, heaps and cones",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1 large drift in area 2; drifts along the walls in areas 3 and 7; a heap under the vessels in area 4a; 1 cone in area 7; 3 cones in area 9; areas: 2, 3, 4a, 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/tomb_front_hero.glb",
-              "sha256": "18d28aee341567dad8687acc2e7ffac648e134215d416355541161331459269d"
+              "path": "src/world/front/geometry.ts",
+              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
             },
             {
-              "path": "public/assets/camp/front_albedo.png",
-              "sha256": "29574c9972e1cc9a14f79d15b1c48151c615598883f9dbcc56e9d3b8c3ffa9df"
+              "path": "src/world/front/index.ts",
+              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
             },
             {
-              "path": "public/assets/camp/front_normal.png",
-              "sha256": "4e789e490457c0fb8a6dcca0c6c4c5b193ddb816c683a06cce64fcc6a2cc0b8d"
+              "path": "src/world/front/materials.ts",
+              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
             },
             {
-              "path": "public/assets/camp/front_orm.png",
-              "sha256": "ec2395a0bbc0d9262ab0eb34ca9e7953ebd3712e6963d627ebe6ba736a5c5bcb"
+              "path": "src/world/front/spec.ts",
+              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
+            },
+            {
+              "path": "src/world/front/textures.ts",
+              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
             }
           ],
           "standInSha256": {
@@ -806,9 +814,7 @@
             "gallery",
             "escape"
           ],
-          "note": "Built in Blender (tomb_front_hero.glb node front_sand_drifts_hero + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at e05a0b55d",
-          "sourceBranch": "quality3/front",
-          "sourceCommit": "e05a0b55d32bab5d61f3200ae3ee7f1da9b09fb3"
+          "note": "Reverted to stand-in in register/candidate-481 (files on main, no regenerating script under pipeline/blender/ per Front Turn 481)."
         },
         {
           "unit": "front",
@@ -1595,35 +1601,32 @@
           ],
           "note": "Built in Blender (hall_pillars.glb + PBR maps), loaded by src/world/pillarsTreasury/blenderAssets.ts; passed Q3 judgment at 24498787b",
           "sourceBranch": "quality3/pillars",
-          "sourceCommit": "24498787b1d0b140b410a29fffa73a10984f653c"
+          "sourceCommit": "24498787b1d0b140b410a29fffa73a10984f653c",
+          "script": "pipeline/blender/pillars_treasury/build_hall.py"
         },
         {
           "unit": "pillars",
           "id": "pillars.round-stone-blocks-under-the-hall-columns",
           "name": "Round stone blocks under the hall columns",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 8 visible; areas: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_pillars.glb",
+              "sha256": "6761e2585cd994514c6ed5380f04dd87a46e0d2df6038cbbcd99d78f6bd766ff"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_pillars_albedo.png",
+              "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_pillars_normal.png",
+              "sha256": "1fa9b196b0f13a357f3c9b00970fe5d47604c684205e3884fb2fd998de748200"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
-            },
-            {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "public/assets/pillars_treasury/hall_pillars_orm.png",
+              "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
             }
           ],
           "standInSha256": {
@@ -1633,7 +1636,10 @@
             "src/world/pillars/spec.ts": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8",
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Round stone plinth blocks under the 8 hall columns built inside hall_pillars.glb by pipeline/blender/pillars_treasury/build_hall.py (agent/pillars-treasury-blender @ 72623628), on main.",
+          "sourceBranch": "agent/pillars-treasury-blender",
+          "sourceCommit": "72623628d5d87124779cac9310c8564f11d557c3",
+          "script": "pipeline/blender/pillars_treasury/build_hall.py"
         },
         {
           "unit": "pillars",
@@ -1722,29 +1728,37 @@
           "unit": "treasury",
           "id": "treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s",
           "name": "Carved wall of about 6 panels: stars, a sun disc, scorpions, one scorpion painted blue and gold",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/pillars_treasury/treasury.glb",
+              "sha256": "f5d2fee354f3093aaabd0fcc4b3daa12f023c304237b714f36bc5ad61968de6a"
             },
             {
-              "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
+              "path": "public/assets/pillars_treasury/treasury_albedo.png",
+              "sha256": "561f1071149907ec7c38b1ab51a82b764f2cbe776f27d1abef093889060b50ee"
             },
             {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+              "path": "public/assets/pillars_treasury/treasury_normal.png",
+              "sha256": "9e58c84e0242a3f6384efbb8620e6d5b0fbe235f684c649882310c323ae619d4"
             },
             {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+              "path": "public/assets/pillars_treasury/treasury_orm.png",
+              "sha256": "5f1f1920ae94a4f6169ad17067dca29a39172ad445c4a6d2eb179873b854cded"
             },
             {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "path": "public/assets/pillars_treasury/treasury_rough_albedo.png",
+              "sha256": "c4e9485bb69a89f39368229f13d447d0a2f50cdafae783cc25c822a9b3179566"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_normal.png",
+              "sha256": "5ba331c0880adacbc0b6895f2efd8818533749bdecb4d69c1304b3b19b2bfde2"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_orm.png",
+              "sha256": "f8516fdfa1bd3dc7b3dd4a58b1fa8a91402a355bbd60ead419c6d06cf608fd7d"
             }
           ],
           "standInSha256": {
@@ -1754,7 +1768,10 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (treasury.glb + PBR maps) via pipeline/blender/pillars_treasury/build_treasury.py (agent/pillars-treasury-blender @ 72623628), on main.",
+          "sourceBranch": "agent/pillars-treasury-blender",
+          "sourceCommit": "72623628d5d87124779cac9310c8564f11d557c3",
+          "script": "pipeline/blender/pillars_treasury/build_treasury.py"
         },
         {
           "unit": "treasury",
@@ -1836,29 +1853,37 @@
           "unit": "treasury",
           "id": "treasury.rough-rock-ceiling-of-the-treasury",
           "name": "Rough rock ceiling of the treasury",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/pillars_treasury/treasury.glb",
+              "sha256": "f5d2fee354f3093aaabd0fcc4b3daa12f023c304237b714f36bc5ad61968de6a"
             },
             {
-              "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
+              "path": "public/assets/pillars_treasury/treasury_albedo.png",
+              "sha256": "561f1071149907ec7c38b1ab51a82b764f2cbe776f27d1abef093889060b50ee"
             },
             {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+              "path": "public/assets/pillars_treasury/treasury_normal.png",
+              "sha256": "9e58c84e0242a3f6384efbb8620e6d5b0fbe235f684c649882310c323ae619d4"
             },
             {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+              "path": "public/assets/pillars_treasury/treasury_orm.png",
+              "sha256": "5f1f1920ae94a4f6169ad17067dca29a39172ad445c4a6d2eb179873b854cded"
             },
             {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "path": "public/assets/pillars_treasury/treasury_rough_albedo.png",
+              "sha256": "c4e9485bb69a89f39368229f13d447d0a2f50cdafae783cc25c822a9b3179566"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_normal.png",
+              "sha256": "5ba331c0880adacbc0b6895f2efd8818533749bdecb4d69c1304b3b19b2bfde2"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_orm.png",
+              "sha256": "f8516fdfa1bd3dc7b3dd4a58b1fa8a91402a355bbd60ead419c6d06cf608fd7d"
             }
           ],
           "standInSha256": {
@@ -1868,7 +1893,10 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (treasury.glb + PBR maps) via pipeline/blender/pillars_treasury/build_treasury.py (agent/pillars-treasury-blender @ 72623628), on main.",
+          "sourceBranch": "agent/pillars-treasury-blender",
+          "sourceCommit": "72623628d5d87124779cac9310c8564f11d557c3",
+          "script": "pipeline/blender/pillars_treasury/build_treasury.py"
         },
         {
           "unit": "treasury",
@@ -1956,29 +1984,37 @@
           "unit": "treasury",
           "id": "treasury.gold-bowls-and-vessels",
           "name": "Gold bowls and vessels",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 18: about 12 in area 4a, about 6 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/pillars_treasury/treasury.glb",
+              "sha256": "f5d2fee354f3093aaabd0fcc4b3daa12f023c304237b714f36bc5ad61968de6a"
             },
             {
-              "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
+              "path": "public/assets/pillars_treasury/treasury_albedo.png",
+              "sha256": "561f1071149907ec7c38b1ab51a82b764f2cbe776f27d1abef093889060b50ee"
             },
             {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+              "path": "public/assets/pillars_treasury/treasury_normal.png",
+              "sha256": "9e58c84e0242a3f6384efbb8620e6d5b0fbe235f684c649882310c323ae619d4"
             },
             {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+              "path": "public/assets/pillars_treasury/treasury_orm.png",
+              "sha256": "5f1f1920ae94a4f6169ad17067dca29a39172ad445c4a6d2eb179873b854cded"
             },
             {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "path": "public/assets/pillars_treasury/treasury_rough_albedo.png",
+              "sha256": "c4e9485bb69a89f39368229f13d447d0a2f50cdafae783cc25c822a9b3179566"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_normal.png",
+              "sha256": "5ba331c0880adacbc0b6895f2efd8818533749bdecb4d69c1304b3b19b2bfde2"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_orm.png",
+              "sha256": "f8516fdfa1bd3dc7b3dd4a58b1fa8a91402a355bbd60ead419c6d06cf608fd7d"
             }
           ],
           "standInSha256": {
@@ -1991,7 +2027,10 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (treasury.glb + PBR maps) via pipeline/blender/pillars_treasury/build_treasury.py (agent/pillars-treasury-blender @ 72623628), on main.",
+          "sourceBranch": "agent/pillars-treasury-blender",
+          "sourceCommit": "72623628d5d87124779cac9310c8564f11d557c3",
+          "script": "pipeline/blender/pillars_treasury/build_treasury.py"
         },
         {
           "unit": "treasury",
@@ -2194,29 +2233,37 @@
           "unit": "bridge",
           "id": "bridge.shaft",
           "name": "Shaft",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge.glb",
+              "sha256": "92289d68bde7d8fa35ca7a54d86a9736edbc9d552db9841404e86d560bb6afdd"
             },
             {
-              "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
+              "path": "public/assets/bridge_keyroom/blocks_albedo.png",
+              "sha256": "8f2c451dccbec40783625024daa35496815c76777cfa68049ed571d1bc69740b"
             },
             {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+              "path": "public/assets/bridge_keyroom/blocks_normal.png",
+              "sha256": "d94c5cf1492f08cc7f9a9dd297e668ef38e2e37a0f4d9ade93b2f8147ebe5afc"
             },
             {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+              "path": "public/assets/bridge_keyroom/blocks_orm.png",
+              "sha256": "493234fb860e3cd056e39528f8c320cbf436b967d87f0c2be22083546e10aecd"
             },
             {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "path": "public/assets/bridge_keyroom/slab_albedo.png",
+              "sha256": "90af4c03f2d490f621415e44bc32e5fa3fca38af412416118de962cf4c0921d1"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_normal.png",
+              "sha256": "d8c5859808b07d073afec28c32f513460f3841ae8a94fe50b547eab36156bcad"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_orm.png",
+              "sha256": "618ac05df1100bfd4801e1dbd1110b4cdac0d213f01b4e85c92bfc11505b8d6c"
             }
           ],
           "standInSha256": {
@@ -2226,7 +2273,10 @@
             "src/world/bridge/spec.ts": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5",
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (bridge.glb bk_bridge_shell + PBR maps) via pipeline/blender/bridge_keyroom/build_bridge_keyroom.py (agent/bridge-keyroom-blender @ 48b9a45c), on main.",
+          "sourceBranch": "agent/bridge-keyroom-blender",
+          "sourceCommit": "48b9a45c7140c2710af69b285c6779b0e21d1d56",
+          "script": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py"
         },
         {
           "unit": "bridge",
@@ -2308,29 +2358,37 @@
           "unit": "bridge",
           "id": "bridge.ledges-at-the-two-ends-of-the-bridge",
           "name": "Ledges at the two ends of the bridge",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge.glb",
+              "sha256": "92289d68bde7d8fa35ca7a54d86a9736edbc9d552db9841404e86d560bb6afdd"
             },
             {
-              "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
+              "path": "public/assets/bridge_keyroom/blocks_albedo.png",
+              "sha256": "8f2c451dccbec40783625024daa35496815c76777cfa68049ed571d1bc69740b"
             },
             {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+              "path": "public/assets/bridge_keyroom/blocks_normal.png",
+              "sha256": "d94c5cf1492f08cc7f9a9dd297e668ef38e2e37a0f4d9ade93b2f8147ebe5afc"
             },
             {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+              "path": "public/assets/bridge_keyroom/blocks_orm.png",
+              "sha256": "493234fb860e3cd056e39528f8c320cbf436b967d87f0c2be22083546e10aecd"
             },
             {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "path": "public/assets/bridge_keyroom/slab_albedo.png",
+              "sha256": "90af4c03f2d490f621415e44bc32e5fa3fca38af412416118de962cf4c0921d1"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_normal.png",
+              "sha256": "d8c5859808b07d073afec28c32f513460f3841ae8a94fe50b547eab36156bcad"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_orm.png",
+              "sha256": "618ac05df1100bfd4801e1dbd1110b4cdac0d213f01b4e85c92bfc11505b8d6c"
             }
           ],
           "standInSha256": {
@@ -2340,7 +2398,10 @@
             "src/world/bridge/spec.ts": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5",
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (bridge.glb bk_bridge_shell + PBR maps) via pipeline/blender/bridge_keyroom/build_bridge_keyroom.py (agent/bridge-keyroom-blender @ 48b9a45c), on main.",
+          "sourceBranch": "agent/bridge-keyroom-blender",
+          "sourceCommit": "48b9a45c7140c2710af69b285c6779b0e21d1d56",
+          "script": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py"
         },
         {
           "unit": "bridge",
@@ -2467,29 +2528,37 @@
           "unit": "keyroom",
           "id": "keyroom.pedestal",
           "name": "Pedestal",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/bridge_keyroom/keyroom.glb",
+              "sha256": "f78c77738184514a46da4f3d2f7e66c20b56b971d4f3867634afdf310982ebfb"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/bridge_keyroom/slab_albedo.png",
+              "sha256": "90af4c03f2d490f621415e44bc32e5fa3fca38af412416118de962cf4c0921d1"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+              "path": "public/assets/bridge_keyroom/slab_normal.png",
+              "sha256": "d8c5859808b07d073afec28c32f513460f3841ae8a94fe50b547eab36156bcad"
             },
             {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
+              "path": "public/assets/bridge_keyroom/slab_orm.png",
+              "sha256": "618ac05df1100bfd4801e1dbd1110b4cdac0d213f01b4e85c92bfc11505b8d6c"
             },
             {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/bridge_keyroom/metal_albedo.png",
+              "sha256": "a4b602a0f1c5773e0eea1031813dca417e7b50892ec5f05c92dfd09430f97b66"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/metal_normal.png",
+              "sha256": "d5157f724e5ecc0787654c0d9a044c2362f60f4019a586650f800be80e4a1b4c"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/metal_orm.png",
+              "sha256": "55974f5b86d91e793cc113b52bd63d6dbd90372d5228e40a370c35a979374190"
             }
           ],
           "standInSha256": {
@@ -2499,35 +2568,34 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (keyroom.glb + slab/metal PBR maps) via pipeline/blender/bridge_keyroom/build_bridge_keyroom.py (agent/bridge-keyroom-blender @ 48b9a45c), on main.",
+          "sourceBranch": "agent/bridge-keyroom-blender",
+          "sourceCommit": "48b9a45c7140c2710af69b285c6779b0e21d1d56",
+          "script": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py"
         },
         {
           "unit": "keyroom",
           "id": "keyroom.spiked-ceiling-slab",
           "name": "Spiked ceiling slab",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/bridge_keyroom/keyroom.glb",
+              "sha256": "f78c77738184514a46da4f3d2f7e66c20b56b971d4f3867634afdf310982ebfb"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/bridge_keyroom/slab_albedo.png",
+              "sha256": "90af4c03f2d490f621415e44bc32e5fa3fca38af412416118de962cf4c0921d1"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+              "path": "public/assets/bridge_keyroom/slab_normal.png",
+              "sha256": "d8c5859808b07d073afec28c32f513460f3841ae8a94fe50b547eab36156bcad"
             },
             {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/bridge_keyroom/slab_orm.png",
+              "sha256": "618ac05df1100bfd4801e1dbd1110b4cdac0d213f01b4e85c92bfc11505b8d6c"
             }
           ],
           "standInSha256": {
@@ -2537,35 +2605,22 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (keyroom.glb + slab PBR maps) via pipeline/blender/bridge_keyroom/build_bridge_keyroom.py (agent/bridge-keyroom-blender @ 48b9a45c), on main.",
+          "sourceBranch": "agent/bridge-keyroom-blender",
+          "sourceCommit": "48b9a45c7140c2710af69b285c6779b0e21d1d56",
+          "script": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py"
         },
         {
           "unit": "keyroom",
           "id": "keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece",
           "name": "Gear pair, one large and one small, in a wall recess",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
-            },
-            {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
-            },
-            {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
-            },
-            {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/mechanisms/keyroom_gears.glb",
+              "sha256": "4792c4bd5076db0170baa9a34458bf4e0806091ccecfad4cf1b6855b4cf4d2e5"
             }
           ],
           "standInSha256": {
@@ -2575,35 +2630,34 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (gear_pair.glb) via pipeline/blender/mechanisms/build_mechanisms.py (agent/doors-mechanisms-blender @ 5cd82107), on main.",
+          "sourceBranch": "agent/doors-mechanisms-blender",
+          "sourceCommit": "5cd82107ec8fb8d0e2c707ce2be64f888bcf7108",
+          "script": "pipeline/blender/mechanisms/build_mechanisms.py"
         },
         {
           "unit": "keyroom",
           "id": "keyroom.ceiling-spikes",
           "name": "Ceiling spikes",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 45; areas: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/bridge_keyroom/keyroom.glb",
+              "sha256": "f78c77738184514a46da4f3d2f7e66c20b56b971d4f3867634afdf310982ebfb"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/bridge_keyroom/metal_albedo.png",
+              "sha256": "a4b602a0f1c5773e0eea1031813dca417e7b50892ec5f05c92dfd09430f97b66"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+              "path": "public/assets/bridge_keyroom/metal_normal.png",
+              "sha256": "d5157f724e5ecc0787654c0d9a044c2362f60f4019a586650f800be80e4a1b4c"
             },
             {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/bridge_keyroom/metal_orm.png",
+              "sha256": "55974f5b86d91e793cc113b52bd63d6dbd90372d5228e40a370c35a979374190"
             }
           ],
           "standInSha256": {
@@ -2613,7 +2667,10 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (keyroom.glb + metal PBR maps) via pipeline/blender/bridge_keyroom/build_bridge_keyroom.py (agent/bridge-keyroom-blender @ 48b9a45c), on main.",
+          "sourceBranch": "agent/bridge-keyroom-blender",
+          "sourceCommit": "48b9a45c7140c2710af69b285c6779b0e21d1d56",
+          "script": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py"
         },
         {
           "unit": "keyroom",
@@ -3113,7 +3170,8 @@
           ],
           "note": "Built in Blender (king_left1.glb + king2..king8.glb + PBR maps + per-torch fire sheets), loaded by src/world/gallery/bay1/loader.ts and src/world/gallery/kings/loader.ts; passed Q3 judgment at 140be11e3",
           "sourceBranch": "quality3/gallery-kings",
-          "sourceCommit": "140be11e39dbdfbe4ca29ac4d7dccbd1fec3b0f3"
+          "sourceCommit": "140be11e39dbdfbe4ca29ac4d7dccbd1fec3b0f3",
+          "script": "pipeline/blender/gallery/build_king_mpfb.py + pipeline/blender/gallery/kings/king{2,3,6,7}/build_king*.py + pipeline/blender/king{4,5,8}/build_king*.py"
         },
         {
           "unit": "gallery",
@@ -3514,29 +3572,53 @@
           "unit": "burial",
           "id": "burial.sarcophagus-box",
           "name": "Sarcophagus box",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_sarcophagus_base.glb",
+              "sha256": "faf3838660254f4493c703c76f09c5b1bab26a1dd0708e6390029a8dd8bb0408"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_granite_albedo.png",
+              "sha256": "5e5bf14435e8c45d1e10b5134cbaf26af2546edc99c9cbbf76d4ae33352bf991"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_granite_normal.png",
+              "sha256": "02495a714fafe6dd256928d890ebd450c8cb198d1c322ef09befd70107eef495"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_granite_orm.png",
+              "sha256": "97d306f8b25c3ca21ebd3b556902225633c44c069014761b5a93d2c43aacfbff"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_gold_albedo.png",
+              "sha256": "b3df0099fe61f1ccc852467f3cc293f372a84c429eb56c30c8cd9af163d0f184"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_gold_normal.png",
+              "sha256": "cc9b9bea707287a4d9f73ff38eb33729c36663e0e3b064d88381e2fd5558b2dd"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_gold_orm.png",
+              "sha256": "01a4733c2aa3bfb96db142851115d1b8ab899b3e54e33a72f10d7006a5c64d54"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_albedo.png",
+              "sha256": "d6e933f68799114bb5d6ba87997ef4a7e835e6b48f2878c84a5396df4e3aaea1"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_normal.png",
+              "sha256": "3ee9fadcd07add90dcba7b3edd7b226e6eab24a695eb3045e10232b93c08736e"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_orm.png",
+              "sha256": "edbe0617cd34bed70959c23856e5f6b0cde7da42f9be56c45df4cf982a218b9f"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_light_fires.png",
+              "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
             }
           ],
           "standInSha256": {
@@ -3546,35 +3628,62 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/burial/build_burial.py (agent/burial-blender @ 4448d1bd), on main.",
+          "sourceBranch": "agent/burial-blender",
+          "sourceCommit": "4448d1bdd3b4bc26e2fcb47424e48bda3731ab7d",
+          "script": "pipeline/blender/burial/build_burial.py"
         },
         {
           "unit": "burial",
           "id": "burial.sarcophagus-lid",
           "name": "Sarcophagus lid",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_sarcophagus_lid.glb",
+              "sha256": "e7f98cb58155319f9546714f0461fc675195ef6bd2237800d87816f53277559d"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_granite_albedo.png",
+              "sha256": "5e5bf14435e8c45d1e10b5134cbaf26af2546edc99c9cbbf76d4ae33352bf991"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_granite_normal.png",
+              "sha256": "02495a714fafe6dd256928d890ebd450c8cb198d1c322ef09befd70107eef495"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_granite_orm.png",
+              "sha256": "97d306f8b25c3ca21ebd3b556902225633c44c069014761b5a93d2c43aacfbff"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_gold_albedo.png",
+              "sha256": "b3df0099fe61f1ccc852467f3cc293f372a84c429eb56c30c8cd9af163d0f184"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_gold_normal.png",
+              "sha256": "cc9b9bea707287a4d9f73ff38eb33729c36663e0e3b064d88381e2fd5558b2dd"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_gold_orm.png",
+              "sha256": "01a4733c2aa3bfb96db142851115d1b8ab899b3e54e33a72f10d7006a5c64d54"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_albedo.png",
+              "sha256": "d6e933f68799114bb5d6ba87997ef4a7e835e6b48f2878c84a5396df4e3aaea1"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_normal.png",
+              "sha256": "3ee9fadcd07add90dcba7b3edd7b226e6eab24a695eb3045e10232b93c08736e"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_orm.png",
+              "sha256": "edbe0617cd34bed70959c23856e5f6b0cde7da42f9be56c45df4cf982a218b9f"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_light_fires.png",
+              "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
             }
           ],
           "standInSha256": {
@@ -3584,35 +3693,38 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/burial/build_burial.py (agent/burial-blender @ 4448d1bd), on main.",
+          "sourceBranch": "agent/burial-blender",
+          "sourceCommit": "4448d1bdd3b4bc26e2fcb47424e48bda3731ab7d",
+          "script": "pipeline/blender/burial/build_burial.py"
         },
         {
           "unit": "burial",
           "id": "burial.platform-with-two-steps",
           "name": "Platform with two steps",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_chamber.glb",
+              "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_stone_albedo.png",
+              "sha256": "54e5571dc108a21242fb6588663b8d6188f25c145853632bb68d4253d2d5470d"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_stone_normal.png",
+              "sha256": "1004713977f2819ec3194c11e2083f1f505684dd8d74db4de3502d607fca77e2"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_stone_orm.png",
+              "sha256": "d15bafcf5175ac2c37fd6f2be039589733dfccfede8cbc45d690a1594b4af44d"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_light_fires.png",
+              "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
             }
           ],
           "standInSha256": {
@@ -3622,35 +3734,34 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/burial/build_burial.py (agent/burial-blender @ 4448d1bd), on main.",
+          "sourceBranch": "agent/burial-blender",
+          "sourceCommit": "4448d1bdd3b4bc26e2fcb47424e48bda3731ab7d",
+          "script": "pipeline/blender/burial/build_burial.py"
         },
         {
           "unit": "burial",
           "id": "burial.wrapped-body",
           "name": "Wrapped body",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/mummy/mummy.glb",
+              "sha256": "b2ec1a390b85dd4ddadddbfe88e7941137739f06ad0f11221d899c2c33bbfdb7"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/mummy/mummy_albedo.png",
+              "sha256": "148a0fab7d6a1ca38fab97a11a8a76dacd55369fe73ccacf7bb723b2f8c178c2"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/mummy/mummy_normal.png",
+              "sha256": "6ca34c107a7cf9175ffbeae46ce3bc5d2238bc799c166af3aeb947e41225ffd5"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
-            },
-            {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/mummy/mummy_orm.png",
+              "sha256": "206417bd413deb63a5f67c90bc09bbcd4aa0098f265a2b3a2abf6fee63e2e22b"
             }
           ],
           "standInSha256": {
@@ -3660,35 +3771,38 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/mummy/build_mummy.py (agent/mummy-burial-props @ a7fe260f), on main.",
+          "sourceBranch": "agent/mummy-burial-props",
+          "sourceCommit": "a7fe260f6b3961659311a2f18377bb0b9c10cc59",
+          "script": "pipeline/blender/mummy/build_mummy.py"
         },
         {
           "unit": "burial",
           "id": "burial.doorway-of-the-burial-chamber",
           "name": "Doorway of the burial chamber (two jambs)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_chamber.glb",
+              "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_stone_albedo.png",
+              "sha256": "54e5571dc108a21242fb6588663b8d6188f25c145853632bb68d4253d2d5470d"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_stone_normal.png",
+              "sha256": "1004713977f2819ec3194c11e2083f1f505684dd8d74db4de3502d607fca77e2"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_stone_orm.png",
+              "sha256": "d15bafcf5175ac2c37fd6f2be039589733dfccfede8cbc45d690a1594b4af44d"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_light_fires.png",
+              "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
             }
           ],
           "standInSha256": {
@@ -3698,7 +3812,10 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/burial/build_burial.py (agent/burial-blender @ 4448d1bd), on main.",
+          "sourceBranch": "agent/burial-blender",
+          "sourceCommit": "4448d1bdd3b4bc26e2fcb47424e48bda3731ab7d",
+          "script": "pipeline/blender/burial/build_burial.py"
         },
         {
           "unit": "burial",
@@ -3742,29 +3859,53 @@
           "unit": "burial",
           "id": "burial.gold-sheet-walls-of-the-burial-chamber",
           "name": "Gold sheet walls of the burial chamber",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 3 visible; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_chamber.glb",
+              "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_gold_albedo.png",
+              "sha256": "b3df0099fe61f1ccc852467f3cc293f372a84c429eb56c30c8cd9af163d0f184"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_gold_normal.png",
+              "sha256": "cc9b9bea707287a4d9f73ff38eb33729c36663e0e3b064d88381e2fd5558b2dd"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_gold_orm.png",
+              "sha256": "01a4733c2aa3bfb96db142851115d1b8ab899b3e54e33a72f10d7006a5c64d54"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_star_albedo.png",
+              "sha256": "e5de8438efba622b08b4dbc757a01a782aef18a80fd1475c7a3fe3a23e5e6c89"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_star_normal.png",
+              "sha256": "1356c41a50cfe68571f5a8e50f8caeaee560bc44f38f13eb9f19c39dce51c60a"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_star_orm.png",
+              "sha256": "6ae108cf48f9a63e87eae0eae4d621b8ab9741ab6395fdc38281c8c470ecfef4"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_albedo.png",
+              "sha256": "d6e933f68799114bb5d6ba87997ef4a7e835e6b48f2878c84a5396df4e3aaea1"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_normal.png",
+              "sha256": "3ee9fadcd07add90dcba7b3edd7b226e6eab24a695eb3045e10232b93c08736e"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_orm.png",
+              "sha256": "edbe0617cd34bed70959c23856e5f6b0cde7da42f9be56c45df4cf982a218b9f"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_light_fires.png",
+              "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
             }
           ],
           "standInSha256": {
@@ -3774,35 +3915,38 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/burial/build_burial.py (agent/burial-blender @ 4448d1bd), on main.",
+          "sourceBranch": "agent/burial-blender",
+          "sourceCommit": "4448d1bdd3b4bc26e2fcb47424e48bda3731ab7d",
+          "script": "pipeline/blender/burial/build_burial.py"
         },
         {
           "unit": "burial",
           "id": "burial.tall-stands",
           "name": "Tall stands",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_chamber.glb",
+              "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_bronze_albedo.png",
+              "sha256": "2c643d68803a7c8649f832b0e3646f24149af5884f5a129f6877c584106c9c10"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_bronze_normal.png",
+              "sha256": "b3a4434cdd661db047a2166c8076b055135a6e2090fa4ba6550c7f89e1013233"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_bronze_orm.png",
+              "sha256": "a6e257e09d0398a468876db11d97dccdecc864857983eb2b180a8af230f2d167"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_light_fires.png",
+              "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
             }
           ],
           "standInSha256": {
@@ -3812,35 +3956,34 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/burial/build_burial.py (agent/burial-blender @ 4448d1bd), on main.",
+          "sourceBranch": "agent/burial-blender",
+          "sourceCommit": "4448d1bdd3b4bc26e2fcb47424e48bda3731ab7d",
+          "script": "pipeline/blender/burial/build_burial.py"
         },
         {
           "unit": "burial",
           "id": "burial.dark-heaps-of-small-pieces-beside-the-platform",
           "name": "Dark heaps of small pieces beside the platform (coins or rubble, not readable)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/mummy/treasure_piles.glb",
+              "sha256": "18491de7f66f491a147a82fc31909803001b0169b8d0170a5c1bcd4a0ab2a798"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/mummy/treasure_piles_albedo.png",
+              "sha256": "28c6fd0a1b6b3c905e5064ef1eec5bd045fd44ec97c17dfe703d120c23ac9269"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/mummy/treasure_piles_normal.png",
+              "sha256": "e2794253e44e98a3b3e260ee5b751fd2a0bcb9e02ac859001b199b5334756f8e"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
-            },
-            {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/mummy/treasure_piles_orm.png",
+              "sha256": "b33cd16c81ae90fa2ebffa19ebfa2eba3484495882f2146c019a0f737f57c326"
             }
           ],
           "standInSha256": {
@@ -3850,35 +3993,34 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/mummy/build_mummy.py (agent/mummy-burial-props @ a7fe260f), on main.",
+          "sourceBranch": "agent/mummy-burial-props",
+          "sourceCommit": "a7fe260f6b3961659311a2f18377bb0b9c10cc59",
+          "script": "pipeline/blender/mummy/build_mummy.py"
         },
         {
           "unit": "burial",
           "id": "burial.dried-flower-garlands",
           "name": "Dried flower garlands",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/mummy/mummy.glb",
+              "sha256": "b2ec1a390b85dd4ddadddbfe88e7941137739f06ad0f11221d899c2c33bbfdb7"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/mummy/mummy_albedo.png",
+              "sha256": "148a0fab7d6a1ca38fab97a11a8a76dacd55369fe73ccacf7bb723b2f8c178c2"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/mummy/mummy_normal.png",
+              "sha256": "6ca34c107a7cf9175ffbeae46ce3bc5d2238bc799c166af3aeb947e41225ffd5"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
-            },
-            {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/mummy/mummy_orm.png",
+              "sha256": "206417bd413deb63a5f67c90bc09bbcd4aa0098f265a2b3a2abf6fee63e2e22b"
             }
           ],
           "standInSha256": {
@@ -3888,7 +4030,10 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/mummy/build_mummy.py (agent/mummy-burial-props @ a7fe260f), on main.",
+          "sourceBranch": "agent/mummy-burial-props",
+          "sourceCommit": "a7fe260f6b3961659311a2f18377bb0b9c10cc59",
+          "script": "pipeline/blender/mummy/build_mummy.py"
         }
       ]
     },
@@ -3898,29 +4043,25 @@
           "unit": "escape",
           "id": "escape.king-lying-broken-across-the-aisle",
           "name": "King lying broken across the aisle (a second state of King 2)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/escape/geometry.ts",
-              "sha256": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5"
+              "path": "public/assets/escape/toppling_column.glb",
+              "sha256": "1e5fcc4af40c588ab216428a095a1d8505bcaa97753f07d9834b635ade80f93c"
             },
             {
-              "path": "src/world/escape/index.ts",
-              "sha256": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86"
+              "path": "public/assets/escape/maps/toppling_column_albedo.png",
+              "sha256": "6c36ec7fb3c1611e1c99649a518f66ecad5392e287c4eca92313edb3d818ee42"
             },
             {
-              "path": "src/world/escape/materials.ts",
-              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+              "path": "public/assets/escape/maps/toppling_column_normal.png",
+              "sha256": "75356da701f017446e84cfe7e3a2a9997da73ad9df76ba7b16797296922aeaa3"
             },
             {
-              "path": "src/world/escape/spec.ts",
-              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
-            },
-            {
-              "path": "src/world/escape/textures.ts",
-              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+              "path": "public/assets/escape/maps/toppling_column_orm.png",
+              "sha256": "75f852792d4ade25b1cdc8bfe47c1fe7ccacea3ab6cc80efd0dc22a9c8ecd327"
             }
           ],
           "standInSha256": {
@@ -3930,35 +4071,50 @@
             "src/world/escape/spec.ts": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01",
             "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/escape/build_escape.py (agent/escape-blender @ 9b7c3675), on main.",
+          "sourceBranch": "agent/escape-blender",
+          "sourceCommit": "9b7c3675fb5dc7bd25e464f53b8672bf0111229e",
+          "script": "pipeline/blender/escape/build_escape.py"
         },
         {
           "unit": "escape",
           "id": "escape.doorway-at-the-end-of-the-gallery",
           "name": "Doorway at the end of the gallery",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/escape/geometry.ts",
-              "sha256": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5"
+              "path": "public/assets/escape/doorway_frame.glb",
+              "sha256": "f3f960e8de188ef65441593344e5bdabb2c985657336ff9f9c6251a0f586547e"
             },
             {
-              "path": "src/world/escape/index.ts",
-              "sha256": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86"
+              "path": "public/assets/escape/doorway_masonry.glb",
+              "sha256": "6ad05415daf33acb0a22072794a977eb5101fe3f0427782dee3cb8aa81ea65e2"
             },
             {
-              "path": "src/world/escape/materials.ts",
-              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+              "path": "public/assets/escape/maps/doorway_frame_albedo.png",
+              "sha256": "d80903b25980d24f71aa77aa382b8317ca227d5de94a7876eb64e31a948858ad"
             },
             {
-              "path": "src/world/escape/spec.ts",
-              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+              "path": "public/assets/escape/maps/doorway_frame_normal.png",
+              "sha256": "e06ae0effbb3a3299e81f7935eeedaffec1893077b412dd26792b9913be4d74e"
             },
             {
-              "path": "src/world/escape/textures.ts",
-              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+              "path": "public/assets/escape/maps/doorway_frame_orm.png",
+              "sha256": "e603b425c2def4bef56264b105a43e880c9933144596cb8925a0f3a11276d90d"
+            },
+            {
+              "path": "public/assets/escape/maps/doorway_masonry_albedo.png",
+              "sha256": "6b2e9cc0cad6e0c2675d14380d21f3e1b1fcc7b5c3b985d2706353935ea80eaf"
+            },
+            {
+              "path": "public/assets/escape/maps/doorway_masonry_normal.png",
+              "sha256": "e5e4a301904ab02716b358f478882a0a955c45383110ae2e2f65f52b839282cc"
+            },
+            {
+              "path": "public/assets/escape/maps/doorway_masonry_orm.png",
+              "sha256": "5c1d4513375be635414e0549c22273b3cdfbeacb3a30e0f11912417bbcf60c9a"
             }
           ],
           "standInSha256": {
@@ -3968,7 +4124,10 @@
             "src/world/escape/spec.ts": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01",
             "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/escape/build_escape.py (agent/escape-blender @ 9b7c3675), on main.",
+          "sourceBranch": "agent/escape-blender",
+          "sourceCommit": "9b7c3675fb5dc7bd25e464f53b8672bf0111229e",
+          "script": "pipeline/blender/escape/build_escape.py"
         },
         {
           "unit": "escape",
@@ -4054,29 +4213,25 @@
           "unit": "escape",
           "id": "escape.falling-ceiling-pieces",
           "name": "Falling ceiling pieces",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 5; areas: 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/escape/geometry.ts",
-              "sha256": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5"
+              "path": "public/assets/escape/falling_blocks.glb",
+              "sha256": "724869fbcf785692a142a7d7e317b796598e59bddaff9e6d5b8588fcb8e4ecaa"
             },
             {
-              "path": "src/world/escape/index.ts",
-              "sha256": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86"
+              "path": "public/assets/escape/maps/falling_blocks_albedo.png",
+              "sha256": "52c05af8f410b9bcea714b14d7ebad79be513100cfa94d7bbe6da9580fd8d8de"
             },
             {
-              "path": "src/world/escape/materials.ts",
-              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+              "path": "public/assets/escape/maps/falling_blocks_normal.png",
+              "sha256": "2b449257e855da297aae3ae176f884a8173d9f37ba1b04c69806f6f2c435014e"
             },
             {
-              "path": "src/world/escape/spec.ts",
-              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
-            },
-            {
-              "path": "src/world/escape/textures.ts",
-              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+              "path": "public/assets/escape/maps/falling_blocks_orm.png",
+              "sha256": "f7c22fe0771cafbe1893b9e652726e882495450656a50060f065dcb87abc38fc"
             }
           ],
           "standInSha256": {
@@ -4086,35 +4241,66 @@
             "src/world/escape/spec.ts": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01",
             "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/escape/build_escape.py (agent/escape-blender @ 9b7c3675), on main.",
+          "sourceBranch": "agent/escape-blender",
+          "sourceCommit": "9b7c3675fb5dc7bd25e464f53b8672bf0111229e",
+          "script": "pipeline/blender/escape/build_escape.py"
         },
         {
           "unit": "escape",
           "id": "escape.broken-lintel-pieces-over-the-blocked-doorway",
           "name": "Broken lintel pieces over the blocked doorway",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 9; ref: Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
           "files": [
             {
-              "path": "src/world/escape/geometry.ts",
-              "sha256": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5"
+              "path": "public/assets/escape/fractured_lintels.glb",
+              "sha256": "908678ae674648e1b9de4413b2b632534b662d5a849935b7e67366ad1cc02eea"
             },
             {
-              "path": "src/world/escape/index.ts",
-              "sha256": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86"
+              "path": "public/assets/escape/broken_pillar_drums.glb",
+              "sha256": "5f3b6a8a91952f01d31a122fcb2912351a70d3a4aa9935f5f3920e1075e3e431"
             },
             {
-              "path": "src/world/escape/materials.ts",
-              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+              "path": "public/assets/escape/sand_mounds.glb",
+              "sha256": "2bf062d382bd8df2fd49729455e337cc8fb588259d21a497157bc38170d1375d"
             },
             {
-              "path": "src/world/escape/spec.ts",
-              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+              "path": "public/assets/escape/maps/fractured_lintels_albedo.png",
+              "sha256": "4308f998dd409040245279f677e343950319ee6ca4fc27c018181c633c93067a"
             },
             {
-              "path": "src/world/escape/textures.ts",
-              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+              "path": "public/assets/escape/maps/fractured_lintels_normal.png",
+              "sha256": "f13e55af9ea31ca8c963d7620e7920f28e27519b229ab9f7fd93981e41124d34"
+            },
+            {
+              "path": "public/assets/escape/maps/fractured_lintels_orm.png",
+              "sha256": "706e7d9b4decd57c02bdf35c37032e7891e14e21dc5d8723eb80e018003117e2"
+            },
+            {
+              "path": "public/assets/escape/maps/broken_pillar_drums_albedo.png",
+              "sha256": "de50f64fee5762b42eb04161a09db8f12137edf666166cbffeeffea4742f68a2"
+            },
+            {
+              "path": "public/assets/escape/maps/broken_pillar_drums_normal.png",
+              "sha256": "2854f69062e669faa06563ec3918599b71d4510f83a5231e79e81e6af0d51078"
+            },
+            {
+              "path": "public/assets/escape/maps/broken_pillar_drums_orm.png",
+              "sha256": "aea762cd82b9e1140961e35ff069ee621429cc83f8ca0b96754d2b679645954e"
+            },
+            {
+              "path": "public/assets/escape/maps/sand_mounds_albedo.png",
+              "sha256": "77f6c4eecff80c78214eb9e4f125975fd6b307ee5fbc34c7d1d1dcdbf3da26cd"
+            },
+            {
+              "path": "public/assets/escape/maps/sand_mounds_normal.png",
+              "sha256": "952adf45082428515299dbf5caf7c29953086d42cd462a3b9223b0ba3884fe1c"
+            },
+            {
+              "path": "public/assets/escape/maps/sand_mounds_orm.png",
+              "sha256": "40cb8d254cafc8590efacbbbf842c3f654d7e70348698e3253dfce6578a711c6"
             }
           ],
           "standInSha256": {
@@ -4124,7 +4310,10 @@
             "src/world/escape/spec.ts": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01",
             "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender via pipeline/blender/escape/build_escape.py (agent/escape-blender @ 9b7c3675), on main.",
+          "sourceBranch": "agent/escape-blender",
+          "sourceCommit": "9b7c3675fb5dc7bd25e464f53b8672bf0111229e",
+          "script": "pipeline/blender/escape/build_escape.py"
         }
       ]
     },
@@ -4134,13 +4323,25 @@
           "unit": "scorpion",
           "id": "scorpion.giant-scorpion",
           "name": "Giant scorpion",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
           "files": [
             {
-              "path": "src/creatures/scorpion.ts",
-              "sha256": "daf0dad95dcfba3de17be5519974a67f27e6748a6ccdda6fd441150c5d68c06c"
+              "path": "public/assets/creatures/scorpion/scorpion.glb",
+              "sha256": "0cab5e9c3e43b5150cbbfc3d392ace574bac679f811f34be88a2e6d48b6117f7"
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_albedo.png",
+              "sha256": "9f0802d5319f575527003789cc989ead14f3115e4e54995dab460ff7ca0d81ee"
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_normal.png",
+              "sha256": "1217e127fdd2a582f5c19a5cfe2bd2aaab20a14d37dd6dd2de3426eda945cf79"
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_orm.png",
+              "sha256": "1af5621bd0e4f1e68a6607daf9850f4b329509f6bafcb10773d2938aa1b61a1a"
             }
           ],
           "standInSha256": {
@@ -4149,7 +4350,10 @@
           "usedBy": [
             "gallery"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (scorpion.glb + PBR maps) via pipeline/blender/scorpion/build_scorpion.py & bake_scorpion.py (agent/scorpion-blender @ 768eece9), on main.",
+          "sourceBranch": "agent/scorpion-blender",
+          "sourceCommit": "768eece9ff2399a6d102fd5c63d11968598d2a07",
+          "script": "pipeline/blender/scorpion/build_scorpion.py + bake_scorpion.py"
         },
         {
           "unit": "scorpion",
@@ -4298,29 +4502,25 @@
           "unit": "hands",
           "id": "hands.in-the-hand-brush",
           "name": "In the hand: brush (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2 and 4a; outline only",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/props/brush.glb",
+              "sha256": "db17ccf524c10bcb99bbfecda76e241c890664203967c2ef7786e5a0fb8a64a3"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/props/brush_albedo.png",
+              "sha256": "2b65919f7dfec875f403e8bc35d82cc1033eb36568763152ba0c7bf015a5b18a"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/props/brush_normal.png",
+              "sha256": "63bb4b6575f67101db39150aa0233a1cc672eb51ce7edc40cb93de29e85512d9"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/props/brush_orm.png",
+              "sha256": "6da35b017fb5cd14b4b1d74c39ee8cd4c829ba0263aec11d5bf8223824627687"
             }
           ],
           "standInSha256": {
@@ -4335,7 +4535,10 @@
             "pillars",
             "treasury"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (brush.glb + PBR maps) via pipeline/blender/props/build_props.py (agent/props-blender @ 3a10480b), on main.",
+          "sourceBranch": "agent/props-blender",
+          "sourceCommit": "3a10480bf53ff4596f98ff42f5bb77f668711552",
+          "script": "pipeline/blender/props/build_props.py"
         },
         {
           "unit": "hands",
@@ -4382,29 +4585,25 @@
           "unit": "hands",
           "id": "hands.in-the-hand-gold-scorpion-jewel",
           "name": "In the hand: gold scorpion jewel (outline: gold scarab)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png. World pickup only: gold and lapis from agent/treasury-r4 at fcb15e34. The carried item is not replaced.",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/props/scarab_relic.glb",
+              "sha256": "175d5611f0757f04fac6ae3470cb637d693326bb83d5779d1d2b7e3cec444ac8"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/props/scarab_relic_albedo.png",
+              "sha256": "fe4fc69782e2553ea98ea5e888146ed81dac6184ee62ed532873786f91d85045"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/props/scarab_relic_normal.png",
+              "sha256": "942373d8ab5fdec53d0d2a73e185f00833c3794ed52f806ce9f75e40d8bf2d36"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/props/scarab_relic_orm.png",
+              "sha256": "14eefc4c366af265436d258e6404c74ea37f9cef90d00b8c10bd52a3ca7c3447"
             }
           ],
           "standInSha256": {
@@ -4418,35 +4617,22 @@
             "pillars",
             "treasury"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (scarab_relic.glb + PBR maps) via pipeline/blender/props/build_props.py (agent/props-blender @ 3a10480b), on main.",
+          "sourceBranch": "agent/props-blender",
+          "sourceCommit": "3a10480bf53ff4596f98ff42f5bb77f668711552",
+          "script": "pipeline/blender/props/build_props.py"
         },
         {
           "unit": "hands",
           "id": "hands.in-the-hand-key",
           "name": "In the hand: key",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6 and 8; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
-            },
-            {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
-            },
-            {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
-            },
-            {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/mechanisms/tomb_key.glb",
+              "sha256": "6bfca00227da655fc87d18f87c04b3358f7c862e44c3e7a50a579561e477b814"
             }
           ],
           "standInSha256": {
@@ -4460,35 +4646,34 @@
             "keyroom",
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (tomb_key.glb with embedded 1024px PBR maps) via pipeline/blender/mechanisms/build_mechanisms.py (agent/doors-mechanisms-blender @ 5cd82107), on main.",
+          "sourceBranch": "agent/doors-mechanisms-blender",
+          "sourceCommit": "5cd82107ec8fb8d0e2c707ce2be64f888bcf7108",
+          "script": "pipeline/blender/mechanisms/build_mechanisms.py"
         },
         {
           "unit": "hands",
           "id": "hands.in-the-hand-gold-burial-mask",
           "name": "In the hand: gold burial mask",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8 and 9; ref: Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/burial/mask/mask.glb",
+              "sha256": "036a26291e9b5fe4146d9e7561cca23fad46ccfc6e5d09c1fa5f0e6f3c03e577"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/burial/mask/mask_albedo.png",
+              "sha256": "49352496ef51b4dc028a6411834dda8bab9bf10cc540e481e82a8f14b70254ad"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/burial/mask/mask_normal.png",
+              "sha256": "24d05843cf252fd21b5aace76d7624c1fa2fc63942150f927d5029824fd5e139"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/burial/mask/mask_orm.png",
+              "sha256": "201a389fe5c112c3a8338e07f970ca0e6e9257ddf4e2ea7db2e2588529c05485"
             }
           ],
           "standInSha256": {
@@ -4502,7 +4687,10 @@
             "burial",
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (mask.glb + PBR maps, MPFB CC0 base mesh) via pipeline/blender/mask/build_mask.py (agent/mask-blender @ d0be1d6f), on main.",
+          "sourceBranch": "agent/mask-blender",
+          "sourceCommit": "d0be1d6f28737b85078943cc591a098bd8b753a2",
+          "script": "pipeline/blender/mask/build_mask.py"
         },
         {
           "unit": "hands",
