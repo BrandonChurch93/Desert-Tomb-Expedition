@@ -3,6 +3,7 @@
 // (kit/03-METHOD.md, Fire gold and dust).
 
 import * as THREE from 'three';
+import { getSharedFlameMaps } from '../../../hands/flameMaps';
 import { GALLERY_LIGHTING_CONFIG } from '../lighting';
 
 export interface ProceduralFlameState {
@@ -97,31 +98,60 @@ const FLAME_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uColorMid;
   uniform vec3 uColorTip;
   uniform float uOpacity;
+  uniform sampler2D uFlameMap;
+  uniform sampler2D uGlowMap;
   varying float vH;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vLocalPos;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewDir);
+    float ndv = abs(dot(N, V));
     // Soft organic Fresnel edge so the flame never reads as a hard geometric cone
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.35);
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.15);
 
-    // Animated rising fire wisps
-    float phase = uTime * 4.2 + uSeed * 2.17;
-    float wisp =
-      0.5 +
-      0.28 * sin(vH * 11.0 - phase * 1.414 + vLocalPos.x * 24.0) +
-      0.22 * cos(vH * 17.0 - phase * 2.236 + vLocalPos.z * 26.0);
+    // Project view-space lateral coordinate onto the shared Blender flame tongue & glow maps
+    vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+    float side = clamp(dot(N, rightV), -1.0, 1.0);
 
-    // Rich vertical thermal gradient: bright incandescent core -> saturated amber -> deep crimson-orange tip
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.08, 0.52, vH));
-    col = mix(col, uColorTip, smoothstep(0.45, 0.94, vH));
-    col *= 0.85 + 0.35 * wisp;
+    // Non-looping multi-frequency UV sway & upward drift (irrational ratios)
+    float phase = uTime * 3.8 + uSeed * 2.17;
+    float swayA = 0.055 * sin(phase * 1.414 + vH * 4.5) * vH;
+    float swayB = 0.045 * cos(phase * 2.236 + vH * 6.2 + uSeed) * vH;
+    float driftA = 0.045 * sin(phase * 1.732);
+    float driftB = 0.035 * cos(phase * 2.645 + uSeed * 1.3);
 
-    float baseFade = smoothstep(0.0, 0.14, vH);
-    float tipFade = 1.0 - smoothstep(0.62, 1.0, vH + (wisp - 0.5) * 0.22);
-    float alpha = edgeSoft * baseFade * tipFade * uOpacity;
+    vec2 uvA = vec2(
+      clamp(0.5 + side * 0.38 + swayA, 0.02, 0.98),
+      clamp(vH * 0.92 + 0.04 - driftA, 0.02, 0.98)
+    );
+    vec2 uvB = vec2(
+      clamp(0.5 - side * 0.34 + swayB, 0.02, 0.98),
+      clamp(vH * 0.86 + 0.07 - driftB, 0.02, 0.98)
+    );
+    vec2 glowUv = vec2(
+      clamp(0.5 + side * 0.42, 0.02, 0.98),
+      clamp(0.5 + (vH - 0.38) * 0.85, 0.02, 0.98)
+    );
+
+    vec4 sampA = texture2D(uFlameMap, uvA);
+    vec4 sampB = texture2D(uFlameMap, uvB);
+    vec4 glowSamp = texture2D(uGlowMap, glowUv);
+
+    float flameAlpha = clamp(max(sampA.a, sampB.a * 0.85) + glowSamp.a * 0.28, 0.0, 1.0);
+    float coreHeat = clamp(0.65 * sampA.r + 0.35 * sampB.r + 0.25 * glowSamp.r, 0.0, 1.35);
+
+    // Rich vertical thermal gradient tinted by the shared Blender flame & glow maps
+    vec3 grad = mix(uColorBase, uColorMid, smoothstep(0.08, 0.52, vH));
+    grad = mix(grad, uColorTip, smoothstep(0.45, 0.94, vH));
+    vec3 texTint = mix(sampA.rgb, sampB.rgb, 0.35) + glowSamp.rgb * 0.30;
+    vec3 col = grad * (0.55 + 0.70 * texTint) * (0.85 + 0.25 * coreHeat);
+
+    float baseFade = smoothstep(0.0, 0.12, vH);
+    float tipFade = 1.0 - smoothstep(0.72, 1.0, vH);
+    float alpha = edgeSoft * flameAlpha * baseFade * tipFade * uOpacity;
     if (alpha < 0.01) discard;
 
     gl_FragColor = vec4(col, alpha);
@@ -145,6 +175,7 @@ export function createBay1TorchFlame(
   group.position.set(firePosition[0], firePosition[1] - 0.04, firePosition[2]);
 
   const sVal = (seed % 1000) * 0.7319 + 1.17;
+  const flameMaps = getSharedFlameMaps();
   const geos: THREE.BufferGeometry[] = [];
   const mats: THREE.ShaderMaterial[] = [];
 
@@ -214,6 +245,8 @@ export function createBay1TorchFlame(
         uColorMid: { value: new THREE.Color(cfg.mid) },
         uColorTip: { value: new THREE.Color(cfg.tip) },
         uOpacity: { value: cfg.opacity },
+        uFlameMap: { value: flameMaps.tongue },
+        uGlowMap: { value: flameMaps.glow },
       },
       transparent: true,
       depthWrite: false,
