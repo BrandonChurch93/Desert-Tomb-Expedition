@@ -1572,7 +1572,8 @@
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
           "note": "Built monumental far door surround, twin sliding stone leaves & split gold sun seal GLB + baked maps via pipeline/pillars/build_hall_far_door.mjs",
-          "sourceBranch": "candidate/pillars-stack-487"
+          "sourceBranch": "candidate/pillars-stack-488",
+          "sourceCommit": "c7438f2c91f02058c930caea8aa20f78ad9650cb"
         },
         {
           "unit": "pillars",
@@ -1611,7 +1612,8 @@
             "keyroom"
           ],
           "note": "Built hall walls & ceiling GLB + soot/ceiling masks via pipeline/pillars/build_hall_walls.py (joined in join/candidate-486)",
-          "sourceBranch": "candidate/pillars-stack-487"
+          "sourceBranch": "candidate/pillars-stack-488",
+          "sourceCommit": "808dd3e833ea5fd905d42f1ad947040c2f6f0bf5"
         },
         {
           "unit": "pillars",
@@ -1695,7 +1697,8 @@
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
           "note": "Built plinths, curbs, benches & stonework GLB + baked sandstone maps via pipeline/pillars/build_hall_stonework.mjs (LOOK PASS both details at 46bb9596)",
-          "sourceBranch": "candidate/pillars-stack-487"
+          "sourceBranch": "candidate/pillars-stack-488",
+          "sourceCommit": "e69cabce6493f33f7bb54f4834655d36444be354"
         },
         {
           "unit": "pillars",
@@ -1723,6 +1726,10 @@
             }
           ],
           "standInSha256": {
+            "public/assets/pillars_treasury/hall_oil_beds.glb": "252aac903861ac2165280980b5de54707c94ba1592f8f111bfded946022194da",
+            "public/assets/pillars_treasury/hall_oil_bed_emissive.png": "fc7224158fbaf0f8420510f76c04b509dafadef3118808b9b1be5cdeeaa043f9",
+            "public/assets/pillars_treasury/hall_oil_bed_roughness.png": "5a90f3ba3b304f455cf55c024ddc5690c44a2f9f93f595cf7292a11f4d1b498a",
+            "pipeline/pillars/build_hall_oil_beds.mjs": "e4b72180b5b17525d90d8f7f619770f11d1a3c4e1bcfc4c8ee0c6896281746fe",
             "src/world/pillars/geometry.ts": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59",
             "src/world/pillars/index.ts": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064",
             "src/world/pillars/materials.ts": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a",
@@ -1732,8 +1739,7 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Oil-trough masonry, molten oil beds, sand drifts & floor chips built via pipeline/pillars/build_hall_oil_beds.mjs; row stays stand-in until shared flame maps (candidate/shared-flame-maps-486) join per Ruling 487",
-          "sourceBranch": "candidate/pillars-stack-487"
+          "note": "Oil-trough masonry, molten oil beds, sand drifts & floor chips built via pipeline/pillars/build_hall_oil_beds.mjs; row stays stand-in until shared flame maps (candidate/shared-flame-maps-486) join per Ruling 487"
         },
         {
           "unit": "pillars",
@@ -1780,7 +1786,8 @@
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
           "note": "Built 4 bronze mirror heads/stands, bronze sconce cups & forged iron sconce brackets GLB + baked bronze/mirror maps via pipeline/pillars/build_hall_mirrors_props.mjs",
-          "sourceBranch": "candidate/pillars-stack-487"
+          "sourceBranch": "candidate/pillars-stack-488",
+          "sourceCommit": "c7438f2c91f02058c930caea8aa20f78ad9650cb"
         }
       ]
     },
