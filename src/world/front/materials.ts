@@ -26,9 +26,10 @@ export interface FrontMaterials {
  */
 export function applyFrontCanyonShadow(
   mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial,
-  mode: 'unified' | 'door' = 'door',
+  mode: 'unified' | 'door' | 'canyonShadowOnly' = 'door',
 ): void {
   const isUnified = mode === 'unified';
+  const isDoor = mode === 'door';
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
   const tag = `_front_canyon_${mode}_v2`;
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
@@ -353,7 +354,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       }
     }
   }`
-      : `  if (wz < 0.65 && abs(wx) < 0.82) {
+      : isDoor
+        ? `  if (wz < 0.65 && abs(wx) < 0.82) {
     vec2 sd = vec2(wx, wy - 0.96);
     float sunDist = length(sd);
     // Crisp chiseled inner hub ring & clean undercut outer rim groove of the carved sandstone solar wheel (SR2 02)
@@ -444,7 +446,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     gl_FragColor.rgb = mix(gl_FragColor.rgb, sandCoat, clamp(sandCollar * 0.78 + shinDust * 0.30 + ledgeDust * 0.38, 0.0, 0.86));
     gl_FragColor.rgb += vec3(0.055, 0.038, 0.014) * crownRim * (0.55 + 0.45 * sunlitWarm) + vec3(0.042, 0.026, 0.008) * rayTipGlow * (0.60 + 0.40 * sunlitWarm);
     stoneMod *= clamp(0.97 - sunlitWarm * 0.07 - plinthAO - lapCrease - underArmAO - chinShadow - browAO - collarAO - rayRootAO + crownRim + chiselGrain + sandCollar * 0.16 + shinDust * 0.05 + ledgeDust * 0.06, 0.52, 1.24);
-  }`;
+  }`
+        : '';
 
     const sandRippleApply = isUnified
       ? `  if (vFrontSand > 0.5 && vFrontSand < 1.5) {
