@@ -650,12 +650,12 @@ export class BlockoutScene {
     if (!entry || entry.status.triggered) return;
     entry.status.triggered = true;
     entry.status.triggeredAtZ = walkerZ;
-    entry.status.triggeredAtMs = typeof performance !== 'undefined' ? Math.round(performance.now()) : Date.now();
+    entry.status.triggeredAtMs = Math.round(this.simTimeS * 1000);
     entry.promise = start()
       .catch(() => {})
       .then(() => {
         entry.status.ready = true;
-        entry.status.readyAtMs = typeof performance !== 'undefined' ? Math.round(performance.now()) : Date.now();
+        entry.status.readyAtMs = Math.round(this.simTimeS * 1000);
       });
   }
 

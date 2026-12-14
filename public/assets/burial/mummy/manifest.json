@@ -97,8 +97,8 @@
       "sha256": "28c6fd0a1b6b3c905e5064ef1eec5bd045fd44ec97c17dfe703d120c23ac9269"
     },
     "treasure_piles_normal.png": {
-      "bytes": 7703277,
-      "sha256": "e2794253e44e98a3b3e260ee5b751fd2a0bcb9e02ac859001b199b5334756f8e"
+      "bytes": 7672229,
+      "sha256": "e2dbe96b5ebc26d543daa78a6ad6eb322f493795ea06968ef5316083e8792729"
     },
     "treasure_piles_orm.png": {
       "bytes": 4325024,
@@ -121,5 +121,5 @@
       "sha256": "206417bd413deb63a5f67c90bc09bbcd4aa0098f265a2b3a2abf6fee63e2e22b"
     }
   },
-  "totalBytes": 22122254
+  "totalBytes": 22091206
 }
