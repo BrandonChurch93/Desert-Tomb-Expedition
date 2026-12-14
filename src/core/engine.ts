@@ -17,6 +17,14 @@ import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, ty
 import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '../testscene/scene';
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
+import {
+  applyFilmToolSeed,
+  computeFilmInfo,
+  computeFilmState,
+  requireFilmToolSeed,
+  type FilmFrameState,
+  type FilmInfoReport,
+} from '../capture/filmRunner';
 import { BlockoutScene } from '../scenes/blockout';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import {
@@ -295,6 +303,11 @@ export function verticalFovFromHorizontal(horizontalFovDeg: number, aspect: numb
 
 /** What a session's draw blends between two ticks: where the floor space stands, and each moving thing's progress. */
 interface SessionDrawn { x: number; y: number; z: number; yaw: number; progress: Record<string, number> }
+
+export interface RenderFilmFrameOptions {
+  /** Diagnostic-only: allows testing non-hands world/camera determinism of a hands-held shot with hands unmounted. */
+  readonly allowHeldWithoutHands?: boolean;
+}
 
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
@@ -2184,6 +2197,60 @@ export class Engine {
     }
     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);
     return { ...r, index, tick };
+  }
+  filmInfo(shotId?: string): FilmInfoReport {
+    return computeFilmInfo(this.config.film.fps, shotId);
+  }
+  filmState(frame: number, shotId?: string): FilmFrameState {
+    return computeFilmState(frame, shotId);
+  }
+  renderFilmFrame(
+    frame: number,
+    shotId?: string,
+    _options?: RenderFilmFrameOptions,
+  ): FrameResult & { shotId: string; frame: number; tick: number } {
+    if (this.sceneKind !== 'blockout' || !this.blockout || !this.walkSim) {
+      throw new Error('renderFilmFrame requires scene=blockout');
+    }
+    const st = computeFilmState(frame, shotId);
+    this.clock.takeOver();
+    this.reset();
+    const s = this.walkSim.state;
+    s.tick = st.tick;
+    s.elapsedSeconds = st.tick / this.config.clock.tickHz;
+    this.clock.tick = st.tick;
+    s.areaId = st.areaId;
+    Object.assign(s.mechanisms, st.mechanisms);
+    s.mechanisms.sarcophagusLidOpenProgress = st.lidSlide;
+    this.blockout.setReadingTestLighting(st.lighting.mode);
+    this.scene.background = new THREE.Color(st.lighting.backgroundHex);
+    this.scene.fog = new THREE.FogExp2(st.lighting.fogHex, st.lighting.fogDensity);
+    this.sampler.exposure = st.lighting.exposure;
+    this.blockout.burialUnit?.setLidSlide(st.lidSlide);
+    this.blockout.escapeUnit?.setActive(st.escapeState);
+    if (st.escapeState) {
+      this.blockout.escapeUnit?.setEscapeProgress(st.escapeProgress);
+    }
+    this.unmountToolsFromHands();
+    if (st.handsInFrame) {
+      const seed = requireFilmToolSeed(st);
+      applyFilmToolSeed(s.tools, seed);
+      this.mountedToolsInHands = true;
+      this.handsMotionPhaseS = st.tick / this.config.clock.tickHz;
+      this.blockout.handsPair.root.visible = true;
+      this.applyHandsMotionPose(this.handsMotionPhaseS);
+      this.carriedTorchActive = st.carriedTorchActive;
+    } else {
+      this.carriedTorchActive = st.carriedTorchActive;
+    }
+    this.setCamera(st.camera.pos, st.camera.lookAt, st.camera.vfovDeg);
+    this.syncBlockoutVisuals();
+    this.blockout.step(st.tick, 1 / this.config.clock.tickHz);
+    this.syncBlockoutVisuals();
+    this.syncCarriedTorchAndHands();
+    this.blockout.syncTools(s.tools);
+    const r = this.drawBlockoutFrame(true);
+    return { ...r, shotId: st.shotId, frame: st.frame, tick: st.tick };
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
