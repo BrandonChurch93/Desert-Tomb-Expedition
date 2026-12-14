@@ -13,6 +13,7 @@ import {
   mergeIndexedGeometryParts,
 } from './geometry';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
+import { loadTombDoor, type LoadedTombDoor } from './tombDoorLoader';
 import {
   FRONT_AREA_ID,
   FRONT_BOUNDS,
@@ -135,17 +136,35 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     'front_seal_socket_ray_ring',
     'front_loose_rocks',
   ]);
+  let loadedTombDoor: LoadedTombDoor | null = null;
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
-      ? loadCampAreaHero('front')
-          .then((hero) => {
+      ? Promise.all([
+          loadCampAreaHero('front'),
+          loadTombDoor().catch((err) => {
+            console.warn('[front.assets] tomb door load failed, keeping fallback:', err);
+            return null;
+          }),
+        ])
+          .then(([hero, tombDoor]) => {
             if (disposed) {
               hero.dispose();
+              tombDoor?.dispose();
               return null;
             }
             loadedHero = hero;
-            heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
-            if (heroDoorSlab) {
+            loadedTombDoor = tombDoor;
+            const legacyDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
+            if (tombDoor) {
+              if (legacyDoorSlab) {
+                legacyDoorSlab.removeFromParent();
+              }
+              heroDoorSlab = tombDoor.mesh;
+              heroDoorSlab.position.y = built.entrySlab.position.y;
+            } else {
+              heroDoorSlab = legacyDoorSlab;
+            }
+            if (heroDoorSlab && !tombDoor) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
               // Flatten the protruding 3D spiky star-ball into S02's shallow carved recessed solar wheel
               const doorGeo = heroDoorSlab.geometry.clone();
@@ -232,7 +251,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             const heroFacade = hero.meshesByName.get('front_facade_hero') ?? null;
             const heroColossi = hero.meshesByName.get('front_colossi_hero') ?? null;
             const heroSandDrifts = hero.meshesByName.get('front_sand_drifts_hero') ?? null;
-            if (heroDoorSlab && heroDoorSlab.material instanceof THREE.MeshStandardMaterial) {
+            if (!tombDoor && heroDoorSlab && heroDoorSlab.material instanceof THREE.MeshStandardMaterial) {
               const srcDoor = heroDoorSlab.material;
               const doorShadowMat = new THREE.MeshLambertMaterial({
                 name: srcDoor.name || 'front_door_slab_lambert',
@@ -961,6 +980,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               }
             });
             group.add(hero.group);
+            if (tombDoor) {
+              group.add(tombDoor.group);
+            }
             return hero;
           })
           .catch((err) => {
@@ -1003,6 +1025,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       for (const g of clonedHeroGeometries) g.dispose();
       clonedHeroGeometries.length = 0;
       loadedHero?.dispose();
+      loadedTombDoor?.dispose();
+      loadedTombDoor = null;
       for (const d of built.disposables) d.dispose();
       materials.dispose();
       atlas.dispose();
