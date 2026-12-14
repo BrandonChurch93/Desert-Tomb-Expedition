@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // The gate of Phase 3, The look sample (kit/08-BUILD-ORDER.md, Phase 3, "Done when").
 // Run by tools/gate.mjs, after the start check and the picture check.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -453,6 +454,114 @@ function flattenPartsRows(partsDocOrRows) {
  *    explicit warning when branch is not fetched).
  * 6. Every non-code file of a `built` row is named in a row of `ASSETS.md`.
  */
+
+const IMAGE_MAP_EXT = /\.(png|jpg|jpeg|webp|ktx2)$/i;
+const SCRIPT_EXT = /\.(py|mjs|js|ts)$/i;
+const RUNTIME_SURFACE_RE = /(?:new\s+THREE\.(?:CanvasTexture|DataTexture)|onBeforeCompile\s*=|softenHallFloorCracks|temperHallColumnHighlights|toneHallWallPanels|applyHallPillarsDistressedGoldShader|applyGalleryUpperShade|bridge_bk_sandstone_weather)/;
+const HIDDEN_DUP_RE = /(?:hideStaging|\.visible\s*=\s*false\s*;?\s*\/\/.*stand-?in|standin\s*:\s*true)/i;
+
+/**
+ * Status 483 Order 1 — Rule 56 content reading across every state: "built" row.
+ * Reads what each built part is actually made of (never trusting its mark alone) and
+ * returns three plain counts:
+ *  - withMatchingFileList: every file in files[] exists and matches declared size + sha256
+ *  - withCommittedMapScript: every generated map has a committed script path in git
+ *  - withCodeDupOrSurfacePass: built parts with a hidden code duplicate or run-time surface pass (must be 0)
+ */
+export function summarizeRule56BuiltParts(root, partsDocOrRows) {
+  const allRows = flattenPartsRows(partsDocOrRows);
+  const builtRows = allRows.filter((r) => r && r.state === 'built');
+  let withMatchingFileList = 0;
+  let withCommittedMapScript = 0;
+  let withCodeDupOrSurfacePass = 0;
+  const details = [];
+
+  for (const part of builtRows) {
+    const id = part.id ?? '(unknown)';
+    const rawFiles = Array.isArray(part.files) ? part.files : [];
+    let fileListOk = rawFiles.length > 0;
+    const mapFiles = [];
+    const codeFiles = [];
+
+    for (const entry of rawFiles) {
+      const rel = typeof entry === 'string' ? entry : entry?.path;
+      if (typeof rel !== 'string' || !rel.trim()) { fileListOk = false; continue; }
+      const norm = normalizeRelPath(rel);
+      const abs = join(root, norm);
+      if (!existsSync(abs)) { fileListOk = false; continue; }
+      const buf = readFileSync(abs);
+      if (buf.length === 0) { fileListOk = false; continue; }
+      if (typeof entry === 'object' && entry !== null) {
+        const expectedBytes = entry.bytes ?? entry.size;
+        if (typeof expectedBytes === 'number' && buf.length !== expectedBytes) fileListOk = false;
+        if (typeof entry.sha256 === 'string' && entry.sha256.trim().length > 0) {
+          const actualSha = createHash('sha256').update(buf).digest('hex');
+          if (actualSha.toLowerCase() !== entry.sha256.trim().toLowerCase()) fileListOk = false;
+        }
+      } else {
+        fileListOk = false;
+      }
+      if (IMAGE_MAP_EXT.test(norm)) mapFiles.push(entry);
+      if (CODE_EXT.test(norm)) codeFiles.push(norm);
+    }
+
+    const rowScripts = [];
+    if (typeof part.script === 'string' && part.script.trim() && part.script.trim() !== 'none') {
+      rowScripts.push(...part.script.split(/\s*\+\s*/).map((x) => x.trim()).filter(Boolean));
+    }
+    if (Array.isArray(part.mapScripts)) rowScripts.push(...part.mapScripts.filter((x) => typeof x === 'string'));
+    const hasCommittedScript = (sp) => {
+      if (!sp || !SCRIPT_EXT.test(sp)) return false;
+      const norm = normalizeRelPath(sp);
+      if (existsSync(join(root, norm))) return true;
+      try {
+        const out = execFileSync('git', ['-C', root, 'ls-files', '--', norm], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+        return out.length > 0;
+      } catch { return false; }
+    };
+
+    let mapScriptOk = false;
+    if (mapFiles.length === 0) {
+      mapScriptOk = rowScripts.length > 0 && rowScripts.every(hasCommittedScript);
+    } else {
+      mapScriptOk = mapFiles.every((m) => {
+        const ms = typeof m === 'object' && m !== null ? m.script : undefined;
+        if (typeof ms === 'string' && ms.trim()) return hasCommittedScript(ms.trim());
+        return rowScripts.length > 0 && rowScripts.every(hasCommittedScript);
+      });
+    }
+
+    let hasDupOrSurface = false;
+    if (Array.isArray(part.hiddenDuplicates) && part.hiddenDuplicates.length > 0) hasDupOrSurface = true;
+    if (Array.isArray(part.runtimeSurfacePasses) && part.runtimeSurfacePasses.length > 0) hasDupOrSurface = true;
+    if (part.hasHiddenDuplicate === true || part.hasRuntimeSurfacePass === true) hasDupOrSurface = true;
+    if (!hasDupOrSurface) {
+      for (const cf of codeFiles) {
+        const abs = join(root, cf);
+        if (!existsSync(abs)) continue;
+        const src = readFileSync(abs, 'utf8');
+        if (RUNTIME_SURFACE_RE.test(src) || HIDDEN_DUP_RE.test(src)) {
+          hasDupOrSurface = true;
+          break;
+        }
+      }
+    }
+
+    if (fileListOk) withMatchingFileList++;
+    if (mapScriptOk) withCommittedMapScript++;
+    if (hasDupOrSurface) withCodeDupOrSurfacePass++;
+    details.push({ id, fileListOk, mapScriptOk, hasDupOrSurface });
+  }
+
+  return {
+    totalBuilt: builtRows.length,
+    withMatchingFileList,
+    withCommittedMapScript,
+    withCodeDupOrSurfacePass,
+    details,
+  };
+}
+
 export function validateBuiltParts(root, partsDocOrRows, options = {}) {
   const errors = [];
   const warnings = [];
@@ -800,6 +909,14 @@ export default async function phase3({
         );
       }
 
+      const r56Summary = summarizeRule56BuiltParts(root, partsDoc);
+      L.look(`rule-56 reading: built parts with a matching file list: ${r56Summary.withMatchingFileList}/${r56Summary.totalBuilt}`);
+      L.look(`rule-56 reading: built parts with a committed script for every generated map: ${r56Summary.withCommittedMapScript}/${r56Summary.totalBuilt}`);
+      if (r56Summary.withCodeDupOrSurfacePass === 0) {
+        L.pass(`rule-56 reading: built parts with a hidden code duplicate or a run-time surface pass: 0/${r56Summary.totalBuilt} (must be 0)`);
+      } else {
+        L.fail(`rule-56 reading: built parts with a hidden code duplicate or a run-time surface pass: ${r56Summary.withCodeDupOrSurfacePass}/${r56Summary.totalBuilt} (must be 0)`);
+      }
       const builtCheck = validateBuiltParts(root, partsDoc, { config });
       for (const row of builtCheck.codeBuiltRows) {
         L.look(
