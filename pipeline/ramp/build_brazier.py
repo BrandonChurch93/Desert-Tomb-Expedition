@@ -366,10 +366,10 @@ def build_maps(size: int = 512) -> None:
     base_t = smoothstep(0.37, 0.23, y)
 
     # Tripod iron-bronze dark tone vs bowl antique bronze vs burnished golden lip
-    tripod_col = np.array([0.22, 0.16, 0.11], dtype=np.float32)
-    belly_col = np.array([0.46, 0.32, 0.17], dtype=np.float32)
-    base_col = np.array([0.17, 0.11, 0.06], dtype=np.float32)
-    lip_col = np.array([0.70, 0.49, 0.22], dtype=np.float32)
+    tripod_col = np.array([0.055, 0.036, 0.020], dtype=np.float32)
+    belly_col = np.array([0.160, 0.095, 0.038], dtype=np.float32)
+    base_col = np.array([0.040, 0.024, 0.012], dtype=np.float32)
+    lip_col = np.array([0.340, 0.210, 0.075], dtype=np.float32)
 
     bowl_rgb = (
         belly_col * (1.0 - base_t[..., None]) + base_col * base_t[..., None]
@@ -391,7 +391,7 @@ def build_maps(size: int = 512) -> None:
 
     # Windblown desert sand-dust patina on scroll feet & lower tripod legs (baked into map!)
     foot_dust = (1.0 - smoothstep(-0.35, -0.18, y)) * (0.65 + 0.35 * np.sin(ang * 9.0 + y * 36.0))
-    dust_col = np.array([0.38, 0.27, 0.15], dtype=np.float32)
+    dust_col = np.array([0.160, 0.110, 0.055], dtype=np.float32)
     rgb = rgb * (1.0 - foot_dust[..., None] * 0.56) + dust_col * (foot_dust[..., None] * 0.56)
 
     # Encode sRGB albedo
