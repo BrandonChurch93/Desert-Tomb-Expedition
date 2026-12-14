@@ -2220,6 +2220,7 @@ export class Engine {
     this.clock.tick = st.tick;
     s.areaId = st.areaId;
     Object.assign(s.mechanisms, st.mechanisms);
+    s.mechanisms.sarcophagusLidOpenProgress = st.lidSlide;
     this.blockout.setReadingTestLighting(st.lighting.mode);
     this.scene.background = new THREE.Color(st.lighting.backgroundHex);
     this.scene.fog = new THREE.FogExp2(st.lighting.fogHex, st.lighting.fogDensity);

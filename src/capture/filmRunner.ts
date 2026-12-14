@@ -41,12 +41,19 @@ export interface FilmMechanismSnapshot {
   readonly pillarsOilLit?: boolean;
   readonly pillarsBeamAligned?: boolean;
   readonly pillarsDoorOpen?: boolean;
+  readonly sunBeamHitsSeal?: boolean;
+  readonly pillarsFarDoorOpenProgress?: number;
+  readonly mirrorsAligned?: readonly [boolean, boolean, boolean, boolean];
   readonly bridgeOilLit?: boolean;
   readonly bridgeExtended?: boolean;
+  readonly bridgeSwingProgress?: number;
+  readonly bridgeOilBasinLit?: boolean;
+  readonly bridgeFarBowlsLit?: boolean;
   readonly scorpionDefeated?: boolean;
   readonly burialOilLit?: boolean;
   readonly burialKeyUsed?: boolean;
   readonly sarcophagusOpen?: boolean;
+  readonly sarcophagusLidOpenProgress?: number;
   readonly maskLifted?: boolean;
   readonly escapeActive?: boolean;
 }
@@ -129,28 +136,212 @@ const NIGHT_MOONLIT: FilmLightingState = { mode: 'dark', backgroundHex: 0x060912
 /** Closed-form wiring for all 23 known-camera shots in cut/cut-list.json. */
 export const KNOWN_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring>> = {
   'm1-s1': { shotId: 'm1-s1', cameraShotId: 'S01', areaId: '1', escapeState: false, lighting: CAMP_LIGHTING, mechanisms: { escapeActive: false } },
-  'm1-s5': { shotId: 'm1-s5', cameraShotId: 'S01', areaId: '1', escapeState: false, lighting: CAMP_LIGHTING, mechanisms: { escapeActive: false } },
+  'm1-s5': {
+    shotId: 'm1-s5',
+    cameraShotId: 'S01',
+    proposedCamera: {
+      startPos: [23.6, 0.25, 53.6],
+      endPos: [20.8, 0.25, 50.4],
+      startLookAt: [21.6, -0.35, 51.0],
+      endLookAt: [14.0, 0.35, 42.5],
+      vfovDeg: 50,
+      basis: 'Turn 479 camera fix: map-table oil lamp lighting turning toward slot canyon',
+    },
+    areaId: '1',
+    escapeState: false,
+    lighting: CAMP_LIGHTING,
+    mechanisms: { escapeActive: false },
+  },
   'm2-s1': { shotId: 'm2-s1', cameraShotId: 'S02', areaId: '2', escapeState: false, lighting: FRONT_LIGHTING, mechanisms: { escapeActive: false, tombDoorOpenProgress: 0 } },
   'm2-s2': { shotId: 'm2-s2', cameraShotId: 'S02', areaId: '2', escapeState: false, lighting: FRONT_LIGHTING, mechanisms: { escapeActive: false, tombDoorOpenProgress: 0 } },
   'm2-s3': { shotId: 'm2-s3', cameraShotId: 'S02', areaId: '2', escapeState: false, lighting: FRONT_LIGHTING, mechanisms: { escapeActive: false, tombDoorOpenProgress: 0.65 } },
-  'm3-s1': { shotId: 'm3-s1', cameraShotId: 'S03', areaId: '3', escapeState: false, lighting: RAMP_DARK, mechanisms: { escapeActive: false, tombDoorOpenProgress: 1 } },
-  'm3-s2': { shotId: 'm3-s2', cameraShotId: 'S03', areaId: '3', escapeState: false, lighting: RAMP_DARK, mechanisms: { escapeActive: false, tombDoorOpenProgress: 1 } },
+  'm3-s1': {
+    shotId: 'm3-s1',
+    cameraShotId: 'S03',
+    proposedCamera: {
+      startPos: [-0.095, 1.55, -1.645],
+      endPos: [0.0, 0.65, -9.2],
+      startLookAt: [0.45, -0.55, -11.4],
+      endLookAt: [0.0, -1.55, -18.5],
+      vfovDeg: 45.83,
+      basis: 'Turn 479 camera fix: upper ramp descent and torch lighting',
+    },
+    areaId: '3',
+    escapeState: false,
+    lighting: RAMP_DARK,
+    mechanisms: { escapeActive: false, tombDoorOpenProgress: 1 },
+  },
+  'm3-s2': {
+    shotId: 'm3-s2',
+    cameraShotId: 'S03',
+    proposedCamera: {
+      startPos: [0.0, -0.55, -14.2],
+      endPos: [0.0, -1.65, -20.8],
+      startLookAt: [0.0, -2.35, -22.0],
+      endLookAt: [0.0, -2.55, -26.5],
+      vfovDeg: 48,
+      basis: 'Turn 479 camera fix: lower ramp dart-trap floor stone progression',
+    },
+    areaId: '3',
+    escapeState: false,
+    lighting: RAMP_DARK,
+    mechanisms: { escapeActive: false, tombDoorOpenProgress: 1 },
+  },
   'm4-s1': { shotId: 'm4-s1', cameraShotId: 'S04', areaId: '4', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, pillarsOilLit: false } },
   'm4-s2': { shotId: 'm4-s2', cameraShotId: 'S04', areaId: '4', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, pillarsOilLit: true } },
-  'm5-s1': { shotId: 'm5-s1', cameraShotId: 'S04', areaId: '4', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, pillarsOilLit: true, pillarsBeamAligned: false } },
-  'm5-s2': { shotId: 'm5-s2', cameraShotId: 'S04', areaId: '4', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, pillarsOilLit: true, pillarsBeamAligned: true, pillarsDoorOpen: true } },
-  'm6-s1': { shotId: 'm6-s1', cameraShotId: 'S06', areaId: '5', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, bridgeOilLit: true, bridgeExtended: true } },
-  'm6-s2': { shotId: 'm6-s2', cameraShotId: 'S06', areaId: '5', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, bridgeOilLit: true, bridgeExtended: true } },
-  'm6-s3': { shotId: 'm6-s3', cameraShotId: 'S06', areaId: '5', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, bridgeOilLit: true, bridgeExtended: true } },
+  'm5-s1': {
+    shotId: 'm5-s1',
+    cameraShotId: 'S04',
+    proposedCamera: {
+      startPos: [-0.65, -1.85, -35.2],
+      endPos: [0.55, -1.85, -39.5],
+      startLookAt: [1.8, -1.7, -38.5],
+      endLookAt: [-1.4, -1.5, -45.0],
+      vfovDeg: 50,
+      basis: 'Turn 479 camera fix: Hall of Pillars bronze mirror alignment & beam bounce',
+    },
+    areaId: '4',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, pillarsOilLit: true, pillarsBeamAligned: false, mirrorsAligned: [true, true, false, false], sunBeamHitsSeal: false, pillarsFarDoorOpenProgress: 0 },
+  },
+  'm5-s2': {
+    shotId: 'm5-s2',
+    cameraShotId: 'S04',
+    proposedCamera: {
+      startPos: [0.0, -1.85, -43.5],
+      endPos: [0.0, -1.85, -48.0],
+      startLookAt: [0.0, -1.55, -53.0],
+      endLookAt: [0.0, -1.55, -53.2],
+      vfovDeg: 46,
+      basis: 'Turn 479 camera fix: glowing far-door sun seal & sliding stone leaves opening to Bridge',
+    },
+    areaId: '4',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, pillarsOilLit: true, pillarsBeamAligned: true, pillarsDoorOpen: true, mirrorsAligned: [true, true, true, true], sunBeamHitsSeal: true, pillarsFarDoorOpenProgress: 0.72 },
+  },
+  'm6-s1': {
+    shotId: 'm6-s1',
+    cameraShotId: 'S06',
+    proposedCamera: {
+      startPos: [-0.55, -1.75, -54.3],
+      endPos: [0.0, -1.85, -54.8],
+      startLookAt: [0.25, -3.4, -58.5],
+      endLookAt: [0.0, -2.35, -62.5],
+      vfovDeg: 44,
+      basis: 'Turn 479 camera fix: Bridge near ledge, oil gutter & chasm glance',
+    },
+    areaId: '5',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, bridgeOilLit: true, bridgeExtended: true, bridgeOilBasinLit: true, bridgeFarBowlsLit: true, bridgeSwingProgress: 0.65 },
+  },
+  'm6-s2': {
+    shotId: 'm6-s2',
+    cameraShotId: 'S06',
+    proposedCamera: {
+      startPos: [0.0, -1.85, -55.6],
+      endPos: [0.0, -1.85, -58.8],
+      startLookAt: [0.0, -2.15, -64.5],
+      endLookAt: [0.0, -2.0, -65.2],
+      vfovDeg: 42,
+      basis: 'Turn 479 camera fix: mid-bridge crossing cleanly between swinging blade chains',
+    },
+    areaId: '5',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, bridgeOilLit: true, bridgeExtended: true, bridgeOilBasinLit: true, bridgeFarBowlsLit: true, bridgeSwingProgress: 1.0 },
+  },
+  'm6-s3': {
+    shotId: 'm6-s3',
+    cameraShotId: 'S06',
+    proposedCamera: {
+      startPos: [0.0, -1.85, -61.2],
+      endPos: [0.0, -1.85, -64.2],
+      startLookAt: [0.0, -1.9, -66.5],
+      endLookAt: [0.0, -1.95, -68.0],
+      vfovDeg: 46,
+      basis: 'Turn 479 camera fix: far ledge between fire bowls entering gilded Key Room doorway',
+    },
+    areaId: '5',
+    escapeState: false,
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, bridgeOilLit: true, bridgeExtended: true, bridgeOilBasinLit: true, bridgeFarBowlsLit: true, bridgeSwingProgress: 1.0 },
+  },
   'm7-s1': { shotId: 'm7-s1', cameraShotId: 'S08', areaId: '7', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, scorpionDefeated: false } },
   'm7-s5': { shotId: 'm7-s5', cameraShotId: 'S09', areaId: '7', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, scorpionDefeated: false } },
   'm8-s1': { shotId: 'm8-s1', cameraShotId: 'S10', areaId: '8', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, scorpionDefeated: true, burialOilLit: false } },
   'm8-s2': { shotId: 'm8-s2', cameraShotId: 'S10', areaId: '8', escapeState: false, lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, scorpionDefeated: true, burialOilLit: true, burialKeyUsed: false, sarcophagusOpen: false, maskLifted: false } },
-  'm8-s3': { shotId: 'm8-s3', cameraShotId: 'S11', areaId: '8', escapeState: false, lidSlideRange: [0, 0.55], lighting: INTERIOR_DARK, mechanisms: { escapeActive: false, scorpionDefeated: true, burialOilLit: true, burialKeyUsed: true, sarcophagusOpen: true, maskLifted: false } },
-  'm9-s1': { shotId: 'm9-s1', cameraShotId: 'S12', areaId: '9', escapeState: true, escapeProgressRange: [0.15, 0.40], lighting: INTERIOR_DARK, mechanisms: { escapeActive: true, scorpionDefeated: true, burialOilLit: true, maskLifted: true } },
-  'm9-s2': { shotId: 'm9-s2', cameraShotId: 'S12', areaId: '9', escapeState: true, escapeProgressRange: [0.45, 0.78], lighting: INTERIOR_DARK, mechanisms: { escapeActive: true, scorpionDefeated: true, burialOilLit: true, maskLifted: true } },
+  'm8-s3': {
+    shotId: 'm8-s3',
+    cameraShotId: 'S11',
+    proposedCamera: {
+      startPos: [-0.92, -1.35, -109.75],
+      endPos: [-0.62, -1.55, -110.55],
+      startLookAt: [0.0, -2.42, -110.85],
+      endLookAt: [0.0, -2.52, -111.15],
+      vfovDeg: 48,
+      basis: 'Turn 479 camera fix: open-side look down into half-slid sarcophagus cavity & gold mask',
+    },
+    areaId: '8',
+    escapeState: false,
+    lidSlideRange: [0.25, 0.72],
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: false, scorpionDefeated: true, burialOilLit: true, burialKeyUsed: true, sarcophagusOpen: true, maskLifted: false },
+  },
+  'm9-s1': {
+    shotId: 'm9-s1',
+    cameraShotId: 'S12',
+    proposedCamera: {
+      startPos: [0.45, -1.65, -103.5],
+      endPos: [0.35, -1.65, -95.5],
+      startLookAt: [0.0, -1.75, -88.0],
+      endLookAt: [0.0, -1.75, -82.0],
+      vfovDeg: 57,
+      basis: 'Turn 479 camera fix: collapsing Gallery of Kings sprint past fallen king',
+    },
+    areaId: '9',
+    escapeState: true,
+    escapeProgressRange: [0.15, 0.40],
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: true, scorpionDefeated: true, burialOilLit: true, maskLifted: true },
+  },
+  'm9-s2': {
+    shotId: 'm9-s2',
+    cameraShotId: 'S12',
+    proposedCamera: {
+      startPos: [0.0, -1.75, -49.0],
+      endPos: [0.0, -1.75, -34.0],
+      startLookAt: [0.0, -1.45, -28.0],
+      endLookAt: [0.0, -0.5, -18.0],
+      vfovDeg: 56,
+      basis: 'Turn 479 camera fix: escape run through falling Hall of Pillars toward entry ramp & night exit',
+    },
+    areaId: '9',
+    escapeState: true,
+    escapeProgressRange: [0.45, 0.78],
+    lighting: INTERIOR_DARK,
+    mechanisms: { escapeActive: true, scorpionDefeated: true, pillarsOilLit: true, burialOilLit: true, maskLifted: true },
+  },
   'm9-s3': { shotId: 'm9-s3', cameraShotId: 'S13a', areaId: '9', escapeState: true, escapeProgressRange: [0.85, 0.96], lighting: NIGHT_MOONLIT, mechanisms: { escapeActive: true, scorpionDefeated: true, burialOilLit: true, maskLifted: true } },
-  'ending-s1': { shotId: 'ending-s1', cameraShotId: 'S13b', areaId: '9', escapeState: true, escapeProgressRange: [0.98, 1.0], lighting: NIGHT_MOONLIT, mechanisms: { escapeActive: true, scorpionDefeated: true, burialOilLit: true, maskLifted: true } },
+  'ending-s1': {
+    shotId: 'ending-s1',
+    cameraShotId: 'S13b',
+    proposedCamera: {
+      startPos: [4.2, 0.45, 29.2],
+      endPos: [5.8, 0.45, 31.8],
+      startLookAt: [14.0, 0.25, 42.0],
+      endLookAt: [23.8, -0.25, 52.0],
+      vfovDeg: 36,
+      basis: 'Turn 479 camera fix: advanced past canyon mouth throat to clear left-edge stone jamb clipping',
+    },
+    areaId: '9',
+    escapeState: true,
+    escapeProgressRange: [0.98, 1.0],
+    lighting: NIGHT_MOONLIT,
+    mechanisms: { escapeActive: true, scorpionDefeated: true, burialOilLit: true, maskLifted: true },
+  },
 };
 
 export const WIRED_KNOWN_CAMERA_SHOT_IDS: readonly string[] = Object.keys(KNOWN_CAMERA_SHOT_WIRING);
@@ -264,12 +455,12 @@ export const PROPOSED_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring
     cameraShotId: null,
     cameraProposal: true,
     proposedCamera: {
-      startPos: [0.0, -1.85, -96.0],
-      endPos: [0.35, -1.85, -95.6],
-      startLookAt: [0.0, -2.35, -101.5],
-      endLookAt: [0.0, -2.35, -101.5],
-      vfovDeg: 54,
-      basis: 'fixed_view scorpion.test / walk_tick [0,-3.5,-96] gallery_scorpion_fight',
+      startPos: [0.55, -1.85, -95.6],
+      endPos: [0.65, -1.85, -95.2],
+      startLookAt: [-1.15, -2.35, -101.0],
+      endLookAt: [-1.15, -2.35, -101.0],
+      vfovDeg: 52,
+      basis: 'Turn 479 camera fix: offset right & aim slightly left so scorpion sits center-right clear of left torch',
     },
     areaId: '7',
     escapeState: false,
@@ -281,12 +472,12 @@ export const PROPOSED_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring
     cameraShotId: null,
     cameraProposal: true,
     proposedCamera: {
-      startPos: [0.35, -1.85, -95.6],
-      endPos: [0.0, -1.85, -96.2],
-      startLookAt: [0.0, -2.55, -101.5],
-      endLookAt: [0.0, -2.85, -101.5],
-      vfovDeg: 54,
-      basis: 'walk_tick [0,-3.5,-96] strike_scorpion -> gallery_scorpion_defeated',
+      startPos: [0.55, -1.85, -95.6],
+      endPos: [0.45, -1.85, -96.2],
+      startLookAt: [-1.15, -2.75, -101.0],
+      endLookAt: [-1.15, -2.95, -101.0],
+      vfovDeg: 52,
+      basis: 'Turn 479 camera fix: offset right & aim slightly left/down so collapsed scorpion sits clear of left torch',
     },
     areaId: '7',
     escapeState: false,
@@ -488,9 +679,9 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
   const globalFrame = row.startFrame + frame;
   const globalTick = globalFrame * TICKS_PER_FILM_FRAME;
   const t = row.frames > 1 ? frame / (row.frames - 1) : 0;
-  const camera = wiring.cameraShotId
-    ? sampleFilmShotCamera(getFilmShotById(wiring.cameraShotId), t)
-    : sampleProposedCamera(wiring.proposedCamera!, t);
+  const camera = wiring.proposedCamera
+    ? sampleProposedCamera(wiring.proposedCamera, t)
+    : sampleFilmShotCamera(getFilmShotById(wiring.cameraShotId!), t);
   const escapeProgress = wiring.escapeProgressRange
     ? wiring.escapeProgressRange[0] + (wiring.escapeProgressRange[1] - wiring.escapeProgressRange[0]) * t
     : 0;
