@@ -175,10 +175,15 @@ export async function main() {
   const a = args();
   const tier = a.tier || 'rough';
   const seed = a.seed !== undefined ? Number(a.seed) : null;
+  const clipsOnly = Boolean(a['clips-only'] || a.clipsOnly);
   mkdirSync(PHASE3_OUT, { recursive: true });
 
   const showcaseConfig = JSON.parse(readFileSync(join(ROOT, 'config/showcase.json'), 'utf8'));
-  const { clipSeconds, fps, tickHz, clipFrames } = readCaptureSettings(showcaseConfig);
+  const baseSettings = readCaptureSettings(showcaseConfig);
+  const clipSeconds = baseSettings.clipSeconds;
+  const fps = a.fps !== undefined && Number.isFinite(Number(a.fps)) && Number(a.fps) > 0 ? Number(a.fps) : baseSettings.fps;
+  const tickHz = baseSettings.tickHz;
+  const clipFrames = Math.round(clipSeconds * fps);
 
   const lookRefPath = join(
     ROOT,
@@ -205,7 +210,7 @@ export async function main() {
   const outputs = [];
   try {
     // 1..2: Stills beside approved pictures rendered at each reference PNG's exact pixel dimensions on disk
-    const besideStills = [
+    const besideStills = clipsOnly ? [] : [
       {
         view: 'gallery.look',
         dims: lookDims,
@@ -244,7 +249,7 @@ export async function main() {
       { view: 'hands.test', file: `hands-test-${CLIP_WIDTH}x${CLIP_HEIGHT}.png` },
       { view: 'scorpion.test', file: `scorpion-test-${CLIP_WIDTH}x${CLIP_HEIGHT}.png` },
     ];
-    for (const st of otherStills) {
+    for (const st of clipsOnly ? [] : otherStills) {
       const t0 = nowS();
       await session.call('still', st.view);
       const px = await session.pixels();
