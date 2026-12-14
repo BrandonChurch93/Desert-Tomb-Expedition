@@ -157,6 +157,11 @@ async function loadPbrTexture(
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
   const tex = await loader.loadAsync(url);
+  const img = tex.image as { width?: number; height?: number } | undefined;
+  if (!img || !(img.width && img.width > 0 && img.height && img.height > 0)) {
+    tex.dispose();
+    throw new Error(`[escape.hero] texture decoded empty/invalid: ${url}`);
+  }
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;
@@ -671,9 +676,9 @@ export async function upgradeEscapeUnitInBrowser(
 const FALLEN_KING_SPEC: EscapeHeroAssetSpec = {
   id: 'toppling_column',
   glb: 'king2/king2.glb',
-  albedo: 'king2/king2_albedo.png',
-  normal: 'king2/king2_normal.png',
-  orm: 'king2/king2_orm.png',
+  albedo: 'king2/king2_albedo.webp',
+  normal: 'king2/king2_normal.webp',
+  orm: 'king2/king2_orm.webp',
 };
 
 async function loadFallenKingHeroAsset(
