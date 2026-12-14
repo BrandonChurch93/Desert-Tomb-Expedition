@@ -21,6 +21,7 @@ import {
   createGalleryCeilingOpening,
   createGalleryPolishUniforms,
   GALLERY_POLISH,
+  readGalleryAirMade,
   setGalleryPolishLit,
   type GalleryCeilingOpeningRig,
 } from '../polish';
@@ -1018,7 +1019,17 @@ export async function loadGalleryArchitecture(
     disposables.push(opening);
   }
   setWebLight(startLit);
-  const air = createGalleryAir(GALLERY_CRACK_SEED);
+  const air = createGalleryAir(
+    GALLERY_CRACK_SEED,
+    await readGalleryAirMade({
+      model: async (file) => (await gltfLoader.loadAsync(`${baseUrl}/${file}`)).scene,
+      map: async (file, colour) => {
+        const tex = await loadTexture(texLoader, `${baseUrl}/${file}`, colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, false);
+        disposables.push(tex);
+        return tex;
+      },
+    }),
+  );
   group.add(air.group);
   triangles += air.triangles;
   air.update(0, openingShare(startLit));

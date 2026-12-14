@@ -1055,6 +1055,22 @@ const AIR_VERT = /* glsl */ `
   }
 `;
 
+/**
+ * The air's made pieces: Blender models and their maps, read by the gallery's loader before the air is built. A made
+ * piece is written where its own shader stands: there it adds its field to GalleryAirMade and its reader to this list.
+ */
+export interface GalleryAirMadeFiles {
+  /** A model of the gallery's architecture folder, as read (its scene). */
+  readonly model: (file: string) => Promise<THREE.Object3D>;
+  /** A map of that folder. colour: true for a colour map (sRGB), false for plain numbers. */
+  readonly map: (file: string, colour: boolean) => Promise<THREE.Texture>;
+}
+const AIR_MADE_READERS: Array<(files: GalleryAirMadeFiles) => Promise<GalleryAirMade>> = [];
+/** Reads every made piece of the air. */
+export async function readGalleryAirMade(files: GalleryAirMadeFiles): Promise<GalleryAirMade> {
+  return Object.assign({}, ...(await Promise.all(AIR_MADE_READERS.map((read) => read(files))))) as GalleryAirMade;
+}
+
 const AIR_NOISE = /* glsl */ `
   float gHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
   float gNoise( vec2 p ) {
@@ -1170,71 +1186,98 @@ const PUFF_FRAG = /* glsl */ `
 // gossamer: hair-fine threads one or two pixels wide whatever the distance, broken and torn, nothing between them
 const WEB_FRAG = /* glsl */ `
   uniform float uShare;
-  uniform vec3 uColor;
   uniform vec2 uGlow;
+  uniform sampler2D uMap;
+  uniform sampler2D uFilm;
+  uniform vec2 uFilmScale;
+  uniform vec4 uSeen;
   varying vec2 vUv;
   varying float vDepth;
-  varying float vKind;
   varying vec3 vWorld;
-  ${AIR_NOISE}
-  float gThread( float x, float w ) {
-    float d = abs( fract( x ) - 0.5 ) / max( fwidth( x ), 1e-5 );
-    return 1.0 - smoothstep( w * 0.5, w * 1.5, d );
-  }
   void main() {
-    float a = 0.0;
-    float seed = floor( vWorld.z * 0.31 ) + step( 0.0, vWorld.x ) * 17.0;
-    if ( vKind < 0.5 ) {
-      // strands hung from capital to capital, each with its own sag, a few short filaments between them
-      float u = vUv.x;
-      float v = 1.0 - vUv.y;
-      float sag = 4.0 * u * ( 1.0 - u );
-      float pv = max( fwidth( v ), 1e-5 );
-      for ( int j = 0; j < 9; j ++ ) {
-        float fj = float( j ) / 8.0;
-        float h = gHash( vec2( fj * 13.0, seed ) );
-        float vj = 0.04 + 0.1 * fj + ( 0.1 + 0.5 * fj ) * sag * ( 0.75 + 0.5 * h ) + 0.012 * sin( u * 31.0 + h * 40.0 )
-          + 0.035 * sag * sin( u * 6.3 + h * 20.0 ) + 0.02 * sin( u * 13.0 + h * 9.0 + seed );
-        float d = abs( v - vj ) / pv;
-        float broken = smoothstep( 0.3, 0.55, gNoise( vec2( u * 9.0 + h * 50.0, fj * 7.0 + seed ) ) );
-        a += ( 0.7 * exp( - d * d * 0.22 ) + 0.1 * exp( - d * d * 0.014 ) ) * broken * ( 0.45 + 0.55 * h );
-      }
-      float cell = floor( u * 90.0 );
-      float gate = step( 0.62, gHash( vec2( cell, seed + 3.0 ) ) );
-      float top = 0.04 + 0.1 * sag;
-      float low = 0.14 + 0.6 * sag * gHash( vec2( cell, seed + 5.0 ) );
-      // the short filaments hang crooked, never ruled
-      a += gate * gThread( ( u + 0.005 * sin( v * 31.0 + cell * 1.7 ) + 0.004 * sin( v * 67.0 + cell ) ) * 90.0, 2.0 ) * step( top, v ) * ( 1.0 - smoothstep( low - 0.08, low, v ) ) * 0.22;
-      // the dusty film hung between the strands
-      a += 0.34 * smoothstep( 0.3, 0.62, gFbm( vec2( u * 19.0 + seed, v * 15.0 ) ) + 0.12 ) * smoothstep( top, top + 0.09, v ) * ( 1.0 - smoothstep( 0.08 + 0.3 * sag, 0.14 + 0.58 * sag, v ) ) * gFbm( vec2( u * 11.0 + seed, v * 7.0 ) );
-      a *= smoothstep( 0.28, 0.6, gFbm( vec2( u * 6.0 + seed, v * 4.0 ) ) + 0.2 );
-      // whole lengths gone, and each span hangs to its own side
-      a *= smoothstep( 0.2, 0.42, gNoise( vec2( u * 2.3 + seed * 1.7, seed ) ) ) * ( 0.6 + 0.4 * gHash( vec2( seed, 7.0 ) ) );
-      // up between the capitals (never nearer the eye than about 4.5 m) a thread finer than a pixel shows dimmer, not
-      // wider: held at two pixels each, the bunched strands added up to a pale solid blade behind the bells
-      a *= mix( 1.0, clamp( 0.005 / pv, 0.0, 1.0 ), step( 0.5, vWorld.y ) );
-    } else {
-      // a torn fan of threads from a corner, a few sagging arcs across it, fading out before any edge
-      float r = vUv.x;
-      float sp0 = clamp( ( vUv.y - 0.5 ) / max( r, 0.001 ) + 0.5, 0.0, 1.0 );
-      // threads that bow and sag instead of running straight from the corner
-      float sp = clamp( sp0 + 0.07 * r * sin( r * 6.5 + seed * 1.3 + sp0 * 4.0 ) + 0.09 * r * r, 0.0, 1.0 );
-      float radial = gThread( sp * 15.0 + 0.5, 2.0 ) * step( 0.3, gHash( vec2( floor( sp * 15.0 + 0.5 ), seed ) ) );
-      float q = r * 17.0 * ( 1.0 + 0.2 * abs( sin( sp * 15.0 * 3.14159 ) ) ) + 0.5 * sin( sp * 9.0 + seed );
-      float arcs = gThread( q, 2.0 ) * step( 0.45, gHash( vec2( floor( q ), floor( sp * 15.0 ) + seed ) ) );
-      float torn = smoothstep( 0.36, 0.66, gFbm( vec2( sp * 5.0 + seed, r * 6.0 ) ) + 0.14 ) * ( 0.65 + 0.35 * gHash( vec2( seed, 11.0 ) ) );
-      float hold = smoothstep( 0.06, 0.22, r ) * ( 1.0 - smoothstep( 0.62, 0.96, r + 0.25 * gNoise( vec2( sp * 9.0, seed ) ) ) )
-        * smoothstep( 0.0, 0.14, sp ) * smoothstep( 1.0, 0.86, sp );
-      a = ( 0.6 * radial + 0.42 * arcs + 0.18 * gFbm( vec2( sp * 7.0 + seed, r * 9.0 ) ) ) * torn * hold;
-    }
+    // every thread and the film between them are the made maps' (cobweb_drapes_albedo.png and cobweb_drapes_film.png,
+    // baked in Blender by pipeline/blender/gallery_hall/make_cobweb_drapes.py); here is only how they are lit and seen
+    vec4 web = texture2D( uMap, vUv );
+    float high = step( 0.5, vWorld.y );
+    // up between the capitals (never nearer the eye than about 4.5 m) the map's threads are finer than a pixel: each is
+    // read soft twice, once for its glint (uSeen.x pixels each way) and once for the glow round it (uSeen.y pixels, at
+    // uSeen.z of the glint), so a thread finer than a pixel shows dimmer, not wider
+    vec2 px = dFdx( vUv );
+    vec2 py = dFdy( vUv );
+    // (a sheet hung on the slant of the picture is read up to 1.41 times softer, as it always was)
+    float slant = ( abs( px.y ) + abs( py.y ) ) / max( length( vec2( px.y, py.y ) ), 1e-7 );
+    float glint = texture2DGradEXT( uMap, vUv, px * uSeen.x * slant, py * uSeen.x * slant ).a;
+    float glow = texture2DGradEXT( uMap, vUv, px * uSeen.y * slant, py * uSeen.y * slant ).a;
+    float threads = mix( web.a, ( glint + uSeen.z * glow ) * uSeen.w, high );
+    // and the dusty film thins out as its sheet is drawn smaller (as it always has)
+    float film = texture2D( uFilm, vUv ).r * uFilmScale.x;
+    float pv = max( fwidth( vUv.y ) / uFilmScale.y, 1e-5 );
+    film *= mix( 1.0, clamp( 0.005 / pv, 0.0, 1.0 ), high );
     float lightHere = uShare * ( 0.45 + 0.55 * exp( - pow( ( vWorld.z - uGlow.x ) / uGlow.y, 2.0 ) ) );
     float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
-    a = clamp( a, 0.0, 1.0 ) * fade * lightHere;
+    float a = clamp( threads + film, 0.0, 1.0 ) * fade * lightHere;
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim
-    gl_FragColor = vec4( uColor * a * ( 0.9 + 0.2 * a ), a );
+    gl_FragColor = vec4( web.rgb * a * ( 0.9 + 0.2 * a ), a );
   }
 `;
+
+/**
+ * The hung webs as they were made in Blender (parts row gallery.cobweb-drapes): the model's sheets (cobweb_drapes.glb),
+ * the map of their threads (maps/cobweb_drapes_albedo.png) and the map of the dusty film between them
+ * (maps/cobweb_drapes_film.png).
+ */
+export interface GalleryCobwebDrapes {
+  readonly geometry: THREE.BufferGeometry;
+  readonly map: THREE.Texture;
+  readonly film: THREE.Texture;
+}
+
+/** What the made model holds (pipeline/blender/gallery_hall/make_cobweb_drapes.py): any other is refused. */
+export const GALLERY_COBWEB_DRAPES = {
+  glb: 'cobweb_drapes.glb',
+  map: 'maps/cobweb_drapes_albedo.png',
+  film: 'maps/cobweb_drapes_film.png',
+  /** The film map's white (FILM_FULL in the Blender script). */
+  filmFull: 0.6,
+  /** A run of strands between two capitals: its height in the maps, as a share of the maps' height. */
+  highSheetV: 304 / 2048,
+  /** A run of strands: the thread map's white (THREAD_FULL in the Blender script). */
+  threadFull: 4.0,
+  /** A run of strands, how its fine threads are read: the glint over this many pixels each way... */
+  glintPx: 3.0,
+  /** ...and the glow round it over this many, at this share of the glint. */
+  glowPx: 12.0,
+  glowShare: 0.6 / 1.05,
+  triangles: 22,
+  /** 3 runs of strands and 2 fans a side. */
+  sheets: 10,
+  /** 1 low net and 1 low fan a side. */
+  lowDrapes: 4,
+} as const;
+
+export interface GalleryAirMade {
+  readonly drapes?: GalleryCobwebDrapes;
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, map, film] = await Promise.all([
+    files.model(GALLERY_COBWEB_DRAPES.glb),
+    files.map(GALLERY_COBWEB_DRAPES.map, true),
+    files.map(GALLERY_COBWEB_DRAPES.film, false),
+  ]);
+  const found: THREE.BufferGeometry[] = [];
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) found.push(child.geometry as THREE.BufferGeometry);
+  });
+  if (found.length !== 1) throw new Error(`gallery air: ${GALLERY_COBWEB_DRAPES.glb} holds ${found.length} meshes, not 1`);
+  const geometry = found[0];
+  const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+  if (triangles !== GALLERY_COBWEB_DRAPES.triangles) {
+    throw new Error(`gallery air: ${GALLERY_COBWEB_DRAPES.glb} holds ${triangles} triangles, not ${GALLERY_COBWEB_DRAPES.triangles}`);
+  }
+  return { drapes: { geometry, map, film } };
+});
 
 /**
  * The air low over the floor and the webs: flat wispy sheets and billows of golden haze over the midground
@@ -1242,7 +1285,7 @@ const WEB_FRAG = /* glsl */ `
  * both sides, and torn fans of thread from the Bay 1 plinths up to the columns beside them. All of it follows the
  * lit torches: none lit, none of it shows.
  */
-export function createGalleryAir(seed: number): GalleryAirRig {
+export function createGalleryAir(seed: number, made: GalleryAirMade = {}): GalleryAirRig {
   const P = GALLERY_POLISH;
   const group = new THREE.Group();
   group.name = 'gallery_air';
@@ -1338,81 +1381,28 @@ export function createGalleryAir(seed: number): GalleryAirRig {
     gains.push(0.22);
   }
 
-  // webs
-  const pos: number[] = [];
-  const uv: number[] = [];
-  const kind: number[] = [];
-  let sheets = 0;
-  let lowDrapes = 0;
-  const pillarZ = [-73.85, -77.35, -80.85, -84.35];
-  for (const side of [-1, 1] as const) {
-    const x = side * 3.38;
-    // strands between the capitals, Bays 1-3
-    for (let b = 0; b < 3; b++) {
-      const zA = pillarZ[b] - 0.3;
-      const zB = pillarZ[b + 1] + 0.3;
-      const yT = 2.3 - 0.12 * hash01(seed, b + (side > 0 ? 10 : 0), 93);
-      // round 18 take 3: the strands stay up between capital and beam; their lowest thread hangs clear of the kings' crowns
-      const yB = yT - 0.95 - 0.2 * hash01(seed, b + (side > 0 ? 10 : 0), 94);
-      const xi = x - side * 0.14 * hash01(seed, b, 95);
-      pos.push(x, yT, zA, xi, yB, zA, xi, yB, zB, x, yT, zA, xi, yB, zB, x, yT, zB);
-      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      kind.push(0, 0, 0, 0, 0, 0);
-      sheets++;
-    }
-    // low net by the Bay 1 plinth, in the corner between plinth and floor: from its far face to the foot of the
-    // column behind. Round 18 take 3: all low webs lie below the plinth's top, so no thread crosses a king from
-    // either judged view (measured by sight lines)
-    {
-      const pzF = GALLERY_PLINTH_GRID.z0 - GALLERY_PLINTH_GRID.halfZ;
-      const xo = side * 3.46;
-      const xin = side * 3.2;
-      const netTop = P.plinthTopY - 0.07;
-      const netFoot = floorY + 0.05;
-      // (the net from the column in front to the plinth's near face is gone: from the judged views it lay across
-      // the foreground plinths' front faces as a loose scribble, not in a corner)
-      pos.push(xo, netTop, pzF - 0.03, xin, netFoot, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pzF - 0.03, xin, netFoot, pillarZ[1] + 0.38, xo, netTop, pillarZ[1] + 0.38);
-      uv.push(0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1);
-      kind.push(0, 0, 0, 0, 0, 0);
-      lowDrapes++;
-    }
-    // fans from the Bay 1 plinth: its front outer corner to the column in front, its back corner to the column behind
-    const px = side * GALLERY_PLINTH_GRID.x;
-    const pz = GALLERY_PLINTH_GRID.z0 + GALLERY_PLINTH_GRID.halfZ;
-    const top = P.plinthTopY;
-    const colX = side * (3.95 - 0.4);
-    const colZ = pillarZ[0] - 0.28;
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz + 0.01, colX + side * 0.2, top - 0.1, colZ, colX + side * 0.3, floorY + 0.06, colZ);
-    uv.push(0, 0.5, 1, 0, 1, 1);
-    kind.push(1, 1, 1);
-    sheets++;
-    pos.push(px - side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz - 2 * GALLERY_PLINTH_GRID.halfZ, side * 3.5, top - 0.1, pillarZ[1] + 0.3, side * 3.5, floorY + 0.06, pillarZ[1] + 0.3);
-    uv.push(0, 0.5, 1, 0, 1, 1);
-    kind.push(1, 1, 1);
-    sheets++;
-    // low dusty net: the Bay 2 plinth's front outer corner down to the column foot in front of it
-    // (the small net beside the foot of the Bay 1 column is gone: it touched neither the column nor the wall, and
-    // from the walk toward the Key Room door it stood in the picture's bottom corners as a pale striped wedge)
-    const pz2 = pz - (pillarZ[0] - pillarZ[1]);
-    pos.push(px + side * GALLERY_PLINTH_GRID.halfX * 0.96, top - 0.07, pz2 + 0.01, side * 3.52, top - 0.1, pillarZ[1] - 0.3, side * 3.56, floorY + 0.06, pillarZ[1] - 0.3);
-    uv.push(0, 0.5, 1, 0, 1, 1);
-    kind.push(1, 1, 1);
-    lowDrapes++;
-  }
-  const webGeo = new THREE.BufferGeometry();
-  webGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  webGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  webGeo.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 1));
-  webGeo.computeBoundingBox();
-  webGeo.computeBoundingSphere();
+  // webs: the made sheets and their map (none handed in: an empty mesh, as before the model has arrived)
+  const drapes = made.drapes;
+  const webGeo = drapes?.geometry ?? new THREE.BufferGeometry();
+  const webTriangles = drapes ? (webGeo.index ? webGeo.index.count : webGeo.getAttribute('position').count) / 3 : 0;
   const webMat = new THREE.ShaderMaterial({
     ...base,
     vertexShader: AIR_VERT,
     fragmentShader: WEB_FRAG,
     uniforms: {
       uShare: { value: 0 },
-      uColor: { value: new THREE.Color(0xe6b872) },
       uGlow: { value: new THREE.Vector2(-80.0, 6.5) },
+      uMap: { value: drapes?.map ?? null },
+      uFilm: { value: drapes?.film ?? null },
+      uFilmScale: { value: new THREE.Vector2(GALLERY_COBWEB_DRAPES.filmFull, GALLERY_COBWEB_DRAPES.highSheetV) },
+      uSeen: {
+        value: new THREE.Vector4(
+          GALLERY_COBWEB_DRAPES.glintPx,
+          GALLERY_COBWEB_DRAPES.glowPx,
+          GALLERY_COBWEB_DRAPES.glowShare,
+          GALLERY_COBWEB_DRAPES.threadFull,
+        ),
+      },
     },
   });
   const webs = new THREE.Mesh(webGeo, webMat);
@@ -1460,11 +1450,11 @@ export function createGalleryAir(seed: number): GalleryAirRig {
   update(0, 0);
   return {
     group,
-    triangles: (P.mistCards + P.mistPuffs + bankZ.length + 2) * 2 + pos.length / 9,
+    triangles: (P.mistCards + P.mistPuffs + bankZ.length + 2) * 2 + webTriangles,
     mistCards: P.mistCards,
     mistPuffs: P.mistPuffs,
-    webSheets: sheets,
-    lowDrapes,
+    webSheets: GALLERY_COBWEB_DRAPES.sheets,
+    lowDrapes: GALLERY_COBWEB_DRAPES.lowDrapes,
     update,
     dispose: () => {
       sheetGeo.dispose();
