@@ -104,9 +104,11 @@ describe('human-motion performer (Phase 2, step 6)', () => {
     const clip = buildHumanMotionClip(showcaseConfig.seed, showcaseConfig.quality.clipSeconds);
     expect(clip.durationSeconds).toBe(showcaseConfig.quality.clipSeconds);
     expect(clip.totalTicks).toBe(Math.round(showcaseConfig.quality.clipSeconds * showcaseConfig.clock.tickHz));
+    expect(clip.startPos[2]).toBeLessThanOrEqual(-70.2);
+    expect(clip.startPos[2]).toBeGreaterThan(-94.85);
+    expect(clip.frames.every((f) => f.position[2] > -94.85)).toBe(true);
     expect(clip.walkCommands.some((c) => c.kind === 'move_to')).toBe(true);
-    expect(clip.walkCommands.some((c) => c.kind === 'action' && c.action === 'take_tool' && c.toolId === 'torch')).toBe(true);
-    expect(clip.walkCommands.some((c) => c.kind === 'action' && c.action === 'take_tool' && c.toolId === 'prybar')).toBe(true);
+    expect(clip.walkCommands.some((c) => c.kind === 'action' && c.action === 'take_torch_holder')).toBe(true);
     expect(clip.walkSummary.setBacks.length).toBe(0);
     expect(clip.checks.passed).toBe(true);
   });
