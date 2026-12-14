@@ -1,83 +1,36 @@
 {
-  "unit": "kings",
-  "unit_name": "Gallery Kings",
-  "branch": "quality3/kings",
-  "commit": "84b65d2680bbe1ba27d337c5cedc2cbc68d4a143",
-  "trials_covered": "Trial 148b (84b65d268 judged inside ONE Gallery Group join with Hall 46, Burial 180, Scorpion 85)",
-  "rejudge": 247,
-  "score": 9.9,
-  "verdict": "NOT PASSED (frame time on escape.s12: +1.77% > +1.0% cap and outside 1.34% baseline spread; visuals 9.9)",
-  "previous_score": 9.9,
-  "previous_commit": "140be11e39dbdfbe4ca29ac4d7dccbd1fec3b0f3",
-  "sheet": "judging/q3/sheets/kings-84b65d26-sheet.jpg",
-  "baseline": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
-  "judging_views": {
-    "fixed_views_for_score": [
-      "gallery.look (rough)",
-      "escape.s12 (rough)"
-    ],
-    "off_judged_views_observation": "Visuals in gallery.look, escape.s12, and walk frames 184-192 & 214-217 hold 9.9. However, on escape.s12 against baseline 242c116b, Gallery Kings 148b exceeds Lead's +1.0% cap AND exceeds our own readable baseline spread on a clean 3-leg A/B/A run (+1.77%, base spread 1.34% <= 1.5%, drawCalls 208 -> 215, tris 1,183,130 -> 1,209,061).",
-    "known_player_path_defects": "escape.s12 frame time regression (+1.77%, +31.0 ms vs baseline midpoint, +25,931 tris, +7 draw calls)."
-  },
-  "frametime": {
-    "method": "3-leg 30-draw A/B/A",
-    "views": {
-      "gallery.look": {
-        "loadavg_before": "2.99 2.72 2.53",
-        "legs_ms": { "A1": 2293.5, "B1": 2248.5, "A2": 2341.6 },
-        "base_midpoint_ms": 2317.55,
-        "base_spread_pct": 2.08,
-        "trial_median_ms": 2248.5,
-        "delta_vs_base_midpoint_pct": -2.98,
-        "delta_vs_fastest_base_pct": -1.96,
-        "draw_calls": 250,
-        "triangles": 1107515,
-        "base_draw_calls": 251,
-        "base_triangles": 1138724,
-        "verdict": "PASS"
-      },
-      "escape.s12_run1_noisy": {
-        "loadavg_before": "3.66 3.46 3.00",
-        "legs_ms": { "A1": 1727.9, "B1": 1781.6, "A2": 1759.7 },
-        "base_midpoint_ms": 1743.8,
-        "base_spread_pct": 1.82,
-        "trial_median_ms": 1781.6,
-        "delta_vs_base_midpoint_pct": 2.17,
-        "delta_vs_fastest_base_pct": 3.11,
-        "verdict": "NOISY_BASE_RERUN"
-      },
-      "escape.s12_run2_clean": {
-        "loadavg_before": "3.49 3.37 3.08",
-        "legs_ms": { "A1": 1744.5, "B1": 1787.3, "A2": 1768.1 },
-        "base_midpoint_ms": 1756.3,
-        "base_spread_pct": 1.34,
-        "trial_median_ms": 1787.3,
-        "delta_vs_base_midpoint_pct": 1.77,
-        "delta_vs_fastest_base_pct": 2.45,
-        "draw_calls": 215,
-        "triangles": 1209061,
-        "base_draw_calls": 208,
-        "base_triangles": 1183130,
-        "verdict": "NOT PASSED (+1.77% > +1.0% cap and outside 1.34% readable baseline spread)"
-      }
+  "area": "kings",
+  "rejudge": 249,
+  "trial": "148c",
+  "head": "9e1921240e45fd27bf234c7deb06381fed44812f",
+  "verdict": "HOLD",
+  "push_allowed": false,
+  "pass_list_head": "147",
+  "timestamp_mst": "2026-12-13 18:06 MST",
+  "look_check": {
+    "classification": "disclosed small look change (1-12 px single-pixel silhouette/raster-order edge diffs on fallen-king/escape views; 0 px on gallery.look, gallery.test, burial.test)",
+    "diffs_vs_148b": {
+      "gallery.look": { "px": 0, "gt5": 0, "maxD": 0 },
+      "gallery.test": { "px": 0, "gt5": 0, "maxD": 0 },
+      "burial.test": { "px": 0, "gt5": 0, "maxD": 0 },
+      "escape.s12": { "px": 8, "gt5": 1, "maxD": 148, "maxPos": [194, 490] },
+      "fk_approach": { "px": 12, "gt5": 1, "maxD": 144, "maxPos": [1160, 265] },
+      "fk_side_turn": { "px": 0, "gt5": 0, "maxD": 0 },
+      "fk_look_back": { "px": 5, "gt5": 0, "maxD": 1 }
     }
   },
-  "tests": {
-    "command": "npx vitest run --maxWorkers=1 (still-fresh solo + remaining 107 files)",
-    "files_passed": 108,
-    "files_total": 108,
-    "tests_passed": 729,
-    "tests_total": 729,
-    "still_fresh_s": 216.356,
-    "still_fresh_loadavg": "3.07 3.30 3.15",
-    "still_fresh_within_30s_of_300s": false,
-    "verdict": "PASS"
+  "reconciliation_escape_s12": {
+    "baseline_242c116b": { "drawCallsASample": 208, "trianglesASample": 1183130 },
+    "trial_148b_84b65d26": { "drawCallsASample": 211, "trianglesASample": 1215087 },
+    "trial_148c_9e192124": { "drawCallsASample": 208, "trianglesASample": 1215087 }
   },
-  "resources": {
-    "root_free_mb": 1532,
-    "dev_shm_free_mb": 1529,
-    "mem_available_mb": 4741
+  "timing_escape_s12": {
+    "rule": "interleaved A/B/A (A=242c116b baseline, B=148c 9e192124), strict baseline spread <= 0.50%, 18-round ceiling, cap +1.0%, aim +0.5%, HOLD if <3 counting rounds or counted/all medians on opposite sides of +1.0%",
+    "rounds_total": 18,
+    "counting_rounds": 2,
+    "counted_median_pct": 3.15,
+    "all18_median_pct": 0.82,
+    "all18_mean_pct": 0.86
   },
-  "notes": "Visuals hold 9.9, full test suite 108/108 files 729/729 tests PASS, solo still-fresh 216.356 s. However, escape.s12 fails Lead's +1.0% cap on clean readable A/B/A (+1.77%, base spread 1.34%, +7 draw calls, +25,931 tris). NOT PASSED on frame time.",
-  "timestamp_mt": "2026-12-13 12:54:22 MST"
+  "sheet": "judging/q3/sheets/kings-9e192124-sheet.jpg"
 }
