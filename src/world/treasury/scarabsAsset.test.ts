@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { buildTreasuryUnit } from './index';
 import {
@@ -9,40 +11,50 @@ import {
 } from './scarabsAsset';
 import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 
-function makeDummyTexture(): THREE.Texture {
-  const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-  tex.needsUpdate = true;
-  return tex;
-}
-
-function makeDummyRiggedGlb(): THREE.Object3D {
-  const root = new THREE.Group();
-  const bRoot = new THREE.Bone();
-  bRoot.name = 'root';
-  const bHead = new THREE.Bone();
-  bHead.name = 'head';
-  bRoot.add(bHead);
-  const bEl = new THREE.Bone();
-  bEl.name = 'elytron_L';
-  bRoot.add(bEl);
-  root.add(bRoot);
-
-  const geom = new THREE.SphereGeometry(0.02, 6, 5);
+function loadGlbMeshFromDisk(relUrl: string): THREE.Object3D {
+  const buf = readFileSync(resolve(process.cwd(), 'public', relUrl));
+  expect(buf.toString('ascii', 0, 4)).toBe('glTF');
+  const jsonLen = buf.readUInt32LE(12);
+  const gltf = JSON.parse(buf.toString('utf8', 20, 20 + jsonLen)) as {
+    meshes?: Array<{ name?: string; primitives?: Array<{ attributes?: Record<string, number>; indices?: number }> }>;
+    accessors?: Array<{ count: number }>;
+  };
+  const prim = gltf.meshes?.[0]?.primitives?.[0];
+  expect(prim).toBeDefined();
+  const posCount = gltf.accessors?.[prim!.attributes!.POSITION!]?.count ?? 0;
+  expect(posCount).toBeGreaterThan(20);
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(posCount * 3), 3));
+  geom.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(posCount * 2), 2));
   const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial());
-  mesh.name = 'treasury_scarab';
+  mesh.name = gltf.meshes?.[0]?.name ?? 'treasury_scarab';
+  const root = new THREE.Group();
   root.add(mesh);
   return root;
 }
 
-describe('treasury rigged scarabs drop-in', () => {
-  it('loads GLB + 3 maps, mounts 5 rigged instances, hides stand-in, animates deterministically, and restores on dispose', async () => {
+function loadPngTextureFromDisk(relUrl: string): THREE.Texture {
+  const buf = readFileSync(resolve(process.cwd(), 'public', relUrl));
+  expect(buf.readUInt32BE(0)).toBe(0x89504e47);
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  expect(w).toBeGreaterThanOrEqual(128);
+  expect(h).toBeGreaterThanOrEqual(128);
+  const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  tex.name = relUrl;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+describe('treasury instanced scarabs drop-in', () => {
+  it('reads actual GLB + 3 PNG maps from disk, mounts 1 InstancedMesh (5 scarabs), animates deterministically, and disposes cleanly', async () => {
     const requestedGlbs: string[] = [];
     const requestedTextures: string[] = [];
 
     const io: BlenderAssetIo = {
       loadGlb: async (url) => {
         requestedGlbs.push(url);
-        if (url === TREASURY_SCARAB_GLB) return makeDummyRiggedGlb();
+        if (url === TREASURY_SCARAB_GLB) return loadGlbMeshFromDisk(url);
         throw new Error(`skip ${url}`);
       },
       loadTexture: async (url) => {
@@ -52,14 +64,13 @@ describe('treasury rigged scarabs drop-in', () => {
           url === TREASURY_SCARAB_NORMAL ||
           url === TREASURY_SCARAB_ORM
         ) {
-          return makeDummyTexture();
+          return loadPngTextureFromDisk(url);
         }
         throw new Error(`skip ${url}`);
       },
     };
 
     const unit = buildTreasuryUnit({ tier: 'rough', blenderAssets: io });
-    // Rule 56 / Order 483: code stand-in is omitted from the runtime blender-asset build
     expect(unit.group.getObjectByName('treasury_scarabs')).toBeUndefined();
 
     await unit.blenderReady;
@@ -71,21 +82,23 @@ describe('treasury rigged scarabs drop-in', () => {
 
     const mounted = unit.group.getObjectByName('treasury_scarabs_blender');
     expect(mounted).toBeTruthy();
-    expect(mounted?.children.length).toBe(5);
+    const inst = mounted!.getObjectByName('treasury_scarabs_instanced') as THREE.InstancedMesh;
+    expect(inst).toBeInstanceOf(THREE.InstancedMesh);
+    expect(inst.count).toBe(5);
     expect(mounted?.userData.partId).toBe('treasury.scarabs');
     expect(mounted?.userData.isStandIn).toBe(false);
-    expect(unit.group.getObjectByName('treasury_scarabs')).toBeUndefined();
 
-    // Deterministic head articulation via update(t)
-    const first = mounted!.children[0]!;
-    const head = first.getObjectByName('head')!;
+    const m1 = new THREE.Matrix4();
+    const m2 = new THREE.Matrix4();
+    const m3 = new THREE.Matrix4();
     unit.update(0.4);
-    const ry1 = head.rotation.y;
+    inst.getMatrixAt(0, m1);
     unit.update(1.1);
-    const ry2 = head.rotation.y;
-    expect(ry2).not.toBeCloseTo(ry1, 5);
+    inst.getMatrixAt(0, m2);
+    expect(m2.elements[12]).not.toBeCloseTo(m1.elements[12]!, 5);
     unit.update(0.4);
-    expect(head.rotation.y).toBeCloseTo(ry1, 6);
+    inst.getMatrixAt(0, m3);
+    expect(m3.elements[12]).toBeCloseTo(m1.elements[12]!, 6);
 
     unit.dispose();
     expect(unit.group.getObjectByName('treasury_scarabs_blender')).toBeUndefined();
@@ -94,7 +107,7 @@ describe('treasury rigged scarabs drop-in', () => {
   it('fails cleanly when a map fails to load without leaving hidden code duplicates', async () => {
     const io: BlenderAssetIo = {
       loadGlb: async (url) => {
-        if (url === TREASURY_SCARAB_GLB) return makeDummyRiggedGlb();
+        if (url === TREASURY_SCARAB_GLB) return loadGlbMeshFromDisk(url);
         throw new Error(`skip ${url}`);
       },
       loadTexture: async () => {

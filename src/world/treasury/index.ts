@@ -917,6 +917,20 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           asset.material.normalScale.set(2.35, 2.35);
           applyTreasuryDepthLighting(asset.material);
           blenderAsset = installBlenderAsset(group, asset);
+          // Ruling 488: remove hidden never-drawn code fallbacks replaced by treasury.glb
+          // in normal runtime builds (shell-only unit tests pass figureTier: false to assert
+          // installBlenderAsset's hidden-stand-in contract on TREASURY_ASSET.replaces).
+          if (options.figureTier !== false) {
+            for (const dupName of TREASURY_ASSET.replaces) {
+              const dup = group.getObjectByName(dupName);
+              if (dup) {
+                dup.removeFromParent();
+                if ((dup as THREE.Mesh).isMesh) {
+                  (dup as THREE.Mesh).geometry.dispose();
+                }
+              }
+            }
+          }
         }
         return current();
       } catch (e) {
