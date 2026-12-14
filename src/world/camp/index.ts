@@ -93,9 +93,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   sandNightBundle.groundShadow.dispose();
   sandNightBundle.pebbles.dispose();
   const cliffsGeom = buildCanyonCliffsGeometry(tier, rng);
-  const cliffsNightGeom = buildCanyonCliffsGeometry(tier, new SeededRandom(seed), {
-    nightLowDetail: true,
-  });
   const tent = buildExpeditionTentGeometry(tier);
   const crates = buildCratesAndCansGeometry(tier, rng);
   const tableProps = buildMapTableAndPropsGeometry(tier);
@@ -527,14 +524,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const syncCampDaylightScope = (root: THREE.Object3D, camera?: THREE.Camera): void => {
     const nightBlend = readEscapeNightBlend(root);
+    materials.cliffNightBlendUniform.value = nightBlend;
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
     groundShadowMesh.visible = nightBlend < 0.05;
     const useNightCliffs = nightBlend > 0.99;
-    const targetCliffsGeom = useNightCliffs ? cliffsNightGeom : cliffsGeom;
-    if (cliffsMesh.geometry !== targetCliffsGeom) {
-      cliffsMesh.geometry = targetCliffsGeom;
-    }
     cliffsMesh.castShadow = !useNightCliffs;
     materials.sunsetSky.opacity = Math.max(0, 1 - nightBlend);
     sunsetSkyMesh.visible = !useNightCliffs;
@@ -675,7 +669,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     terrain.groundShadow,
     terrain.pebbles,
     cliffsGeom,
-    cliffsNightGeom,
     sandNightGeom,
     tent.canvas,
     tent.interior,

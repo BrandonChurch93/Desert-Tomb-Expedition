@@ -11,6 +11,7 @@ export interface CampMaterials {
   readonly sunbeam: THREE.MeshBasicMaterial;
   readonly pebbleStone: THREE.MeshStandardMaterial;
   readonly cliffRock: THREE.MeshStandardMaterial;
+  readonly cliffNightBlendUniform: { value: number };
   readonly tentCanvas: THREE.MeshStandardMaterial;
   readonly tentInterior: THREE.MeshStandardMaterial;
   readonly woodPole: THREE.MeshStandardMaterial;
@@ -293,8 +294,10 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     metalness: 0.02,
     vertexColors: true,
   });
-  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v12';
+  const cliffNightBlendUniform = { value: 0 };
+  cliffRock.customProgramCacheKey = () => 'camp_cliff_sandstone_rear_strata_v13';
   cliffRock.onBeforeCompile = (shader) => {
+    shader.uniforms.uCampNightBlend = cliffNightBlendUniform;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -314,6 +317,7 @@ vCampWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
       .replace(
         '#include <common>',
         `#include <common>
+uniform float uCampNightBlend;
 varying vec3 vCampWorldPos;
 varying vec3 vCampWorldNormal;
 
@@ -416,7 +420,7 @@ float campRockNoise(vec2 p) {
     float sunGlowZone = smoothstep(10.0, 26.0, wx) * smoothstep(3.0, 12.0, wy);
     vec3 coolMist = vec3(0.145, 0.105, 0.115);
     vec3 warmSunMist = vec3(0.46, 0.30, 0.18);
-    vec3 atmoCol = mix(coolMist, warmSunMist, sunGlowZone * 0.82);
+    vec3 atmoCol = mix(mix(coolMist, warmSunMist, sunGlowZone * 0.82), vec3(0.032, 0.038, 0.062), uCampNightBlend);
     // Rich shadowed sandstone strata, vertical fissure cracks, and deep canyon-floor recess inside the central cleft
     float cleftWall = smoothstep(27.0, 22.5, mouthPlane) * campSide;
     if (cleftWall > 0.001) {
@@ -427,9 +431,17 @@ float campRockNoise(vec2 p) {
       float cleftSeam = smoothstep(0.18, 0.02, abs(fract(cleftBedY * 0.62 + cleftN1 * 0.36) - 0.5));
       float cleftJoint = smoothstep(0.11, 0.015, abs(fract((wx * 0.48 - wz * 0.36) + cleftN1 * 0.32 + wy * 0.04) - 0.5));
       float cleftRelief = mix(0.56, 1.18, cleftLedge) * (1.0 - cleftSeam * 0.54) * (1.0 - cleftJoint * 0.44);
-      float cleftDepthShade = mix(0.32, 0.82, smoothstep(-1.0, 10.5, wy));
-      vec3 cleftTint = mix(vec3(0.74, 0.63, 0.68), vec3(0.98, 0.81, 0.68), smoothstep(1.5, 11.5, wy));
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * cleftRelief * cleftDepthShade * cleftTint, cleftWall * 0.92);
+      float cleftDepthShade = mix(
+        mix(0.32, 0.82, smoothstep(-1.0, 10.5, wy)),
+        mix(0.80, 1.0, smoothstep(-1.0, 10.5, wy)),
+        uCampNightBlend
+      );
+      vec3 cleftTint = mix(
+        mix(vec3(0.74, 0.63, 0.68), vec3(0.98, 0.81, 0.68), smoothstep(1.5, 11.5, wy)),
+        vec3(1.0, 1.0, 1.04),
+        uCampNightBlend
+      );
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * cleftRelief * cleftDepthShade * cleftTint, cleftWall * (0.92 - 0.30 * uCampNightBlend));
     }
 
     // Continuous per-pixel world-space horizontal sandstone strata, crisp micro-strata ledges,
@@ -501,6 +513,26 @@ float campRockNoise(vec2 p) {
 
     gl_FragColor.rgb = mix(gl_FragColor.rgb, atmoCol, atmoAmt);
   }
+
+  // 3) Night close-range canyon-mouth passage strata (z in 22..40): gives cheek walls crisp
+  //    layered sandstone beds at eye height without affecting daytime camp.test or Tomb Front.
+  float passageMask =
+    uCampNightBlend *
+    (1.0 - bendMask) *
+    smoothstep(22.0, 25.5, cameraPosition.z) *
+    (1.0 - smoothstep(35.0, 42.0, cameraPosition.z));
+  if (passageMask > 0.001) {
+    float pAlong = wz * 0.82 + wx * 0.57;
+    float pBedY = wy + (campWave(pAlong * 0.24) - 0.5) * 0.36;
+    float pN1 = campRockNoise(vec2(pAlong * 0.38, pBedY * 2.4));
+    float pN2 = campWave(pAlong * 1.9 + pN1 * 4.2 + pBedY * 5.8);
+    float pSeam = smoothstep(0.15, 0.02, abs(fract(pBedY * 1.15 + pN1 * 0.45) - 0.5));
+    float pLip = smoothstep(0.16, 0.03, abs(fract(pBedY * 1.15 + pN1 * 0.45) - 0.35));
+    float pCrack = smoothstep(0.08, 0.015, abs(fract(pAlong * 0.42 + pN1 * 0.35) - 0.5));
+    float pRelief = mix(0.62, 1.32, smoothstep(0.22, 0.78, pN1) * 0.65 + pN2 * 0.35)
+      * (1.0 - pSeam * 0.48) * (1.0 + pLip * 0.26) * (1.0 - pCrack * 0.30);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * pRelief, passageMask * 0.85);
+  }
 }
 #include <tonemapping_fragment>`,
       );
@@ -556,13 +588,15 @@ varying vec3 vTentInner;`,
       )
       .replace(
         '#include <tonemapping_fragment>',
-        `gl_FragColor.rgb = gl_FrontFacing ? (gl_FragColor.rgb + vTentAdd) * vTentHem : gl_FragColor.rgb * vTentInner;
+        `vec3 innerCol = gl_FragColor.rgb * vTentInner;
+gl_FragColor.rgb = gl_FrontFacing ? (gl_FragColor.rgb + vTentAdd) * vTentHem : innerCol / (vec3(1.0) + innerCol * 1.25);
 #include <tonemapping_fragment>`,
       );
   };
 
   const tentInterior = new THREE.MeshStandardMaterial({
     name: 'camp_tent_interior',
+    map: atlas.tentCanvas.map,
     color: 0xffffff,
     roughness: 0.96,
     metalness: 0.0,
@@ -854,6 +888,7 @@ varying vec3 vStrawRim;`,
     sunbeam,
     pebbleStone,
     cliffRock,
+    cliffNightBlendUniform,
     tentCanvas,
     tentInterior,
     woodPole,
