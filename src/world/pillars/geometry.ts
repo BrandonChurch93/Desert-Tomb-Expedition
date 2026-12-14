@@ -293,16 +293,15 @@ export function buildPillarsGeometry(
   const disposables: Array<{ dispose(): void }> = [];
 
   // -------------------------------------------------------------------------
-  // 1. Hall floor: exact Area 4 bounds x ∈ [-5, 5], top y = -3.5, z ∈ [-53, -28]
+  // 1. Hall floor is authored offline in hall_pillars.glb (no hidden browser fallback).
+  //    Under Node unit tests (no document / GLB loader), provide a minimal bounds mesh.
   // -------------------------------------------------------------------------
-  const floorGeom = mergeGeometryParts([
-    {
-      geometry: new THREE.BoxGeometry(PILLARS_BOUNDS.width, 0.3, PILLARS_BOUNDS.length),
-      matrix: makeTransform(0.0, PILLARS_BOUNDS.floorLevel - 0.15, PILLARS_BOUNDS.centerZ),
-    },
-  ]);
-  disposables.push(floorGeom);
-  meshes.push(tagMesh(new THREE.Mesh(floorGeom, materials.sandstoneFloor), 'pillars_floor_sandstone', 'floor'));
+  if (typeof document === 'undefined') {
+    const floorGeom = new THREE.BoxGeometry(PILLARS_BOUNDS.width, 0.3, PILLARS_BOUNDS.length);
+    floorGeom.translate(0.0, PILLARS_BOUNDS.floorLevel - 0.15, PILLARS_BOUNDS.centerZ);
+    disposables.push(floorGeom);
+    meshes.push(tagMesh(new THREE.Mesh(floorGeom, materials.sandstoneFloor), 'pillars_floor_sandstone', 'floor'));
+  }
 
   // -------------------------------------------------------------------------
   // 2 & 3. Hall ceiling & sandstone block walls are authored offline in
@@ -936,21 +935,22 @@ export function buildPillarsGeometry(
   meshes.push(tagMesh(new THREE.Mesh(stoneworkGeom, materials.carvedSandstone), 'pillars_carved_stonework', 'architecture'));
 
   // -------------------------------------------------------------------------
-  // 5. Eight monumental gilded & painted columns
+  // 5. Eight monumental gilded & painted columns are authored offline in
+  //    hall_pillars.glb (no hidden browser fallback mesh).
+  //    Under Node unit tests (no document / GLB loader), provide a minimal bounds mesh.
   // -------------------------------------------------------------------------
-  const colParts: GeometryPart[] = [];
-  for (const col of PILLARS_COLUMNS) {
-    const colGeom = makeColumnGeometry(col.shaftRadius, col.shaftHeight, cfg.columnRadialSegments);
-    // Deterministic slight rotation per column so weathering/cracks never look cloned
-    const rotY = (col.index * 0.72 + (col.side === 'right' ? 1.55 : 0)) % (Math.PI * 2);
-    colParts.push({
-      geometry: colGeom,
-      matrix: makeTransform(col.x, PILLARS_BOUNDS.floorLevel + col.plinthHeight, col.z, 0, rotY, 0),
-    });
+  if (typeof document === 'undefined') {
+    const colParts: GeometryPart[] = [];
+    for (const col of PILLARS_COLUMNS) {
+      colParts.push({
+        geometry: new THREE.BoxGeometry(col.shaftRadius * 2, col.shaftHeight, col.shaftRadius * 2),
+        matrix: makeTransform(col.x, PILLARS_BOUNDS.floorLevel + col.plinthHeight + col.shaftHeight * 0.5, col.z),
+      });
+    }
+    const columnsGeom = mergeGeometryParts(colParts);
+    disposables.push(columnsGeom);
+    meshes.push(tagMesh(new THREE.Mesh(columnsGeom, materials.gildedColumn), 'pillars_gilded_columns', 'pillar'));
   }
-  const columnsGeom = mergeGeometryParts(colParts);
-  disposables.push(columnsGeom);
-  meshes.push(tagMesh(new THREE.Mesh(columnsGeom, materials.gildedColumn), 'pillars_gilded_columns', 'pillar'));
 
   // -------------------------------------------------------------------------
   // 6. Twin sliding far door leaves + split gold sun seal

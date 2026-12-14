@@ -141,15 +141,10 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_floor',
-    map: atlas.sandstoneFloor.map,
-    roughnessMap: atlas.sandstoneFloor.roughnessMap,
-    bumpMap: atlas.sandstoneFloor.bumpMap,
-    bumpScale: 0.045,
     color: new THREE.Color(0xc2ccd6),
     roughness: 0.88,
     metalness: 0.03,
   });
-  applyFloorContactAo(sandstoneFloor);
 
   // Wall material bound at load to existing image-file stone maps (bridge_keyroom/blocks_{albedo,normal,orm}.png)
   // plus offline-script-made second-UV mask (hall_walls_soot_mask.png). Only bounce light & atmospheric veil stay in code.
@@ -464,10 +459,6 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
-    map: atlas.gildedColumn.map,
-    roughnessMap: atlas.gildedColumn.roughnessMap,
-    bumpMap: atlas.gildedColumn.bumpMap,
-    bumpScale: 0.05,
     roughness: 0.42,
     metalness: 0.72,
   });

@@ -17,7 +17,6 @@ export interface PbrTextureSet {
 export interface PillarsTextureAtlas {
   readonly sandstoneFloor: PbrTextureSet;
   readonly carvedSandstone: PbrTextureSet;
-  readonly gildedColumn: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
   readonly totalBytes: number;
@@ -183,7 +182,6 @@ export function createPillarsTextureAtlas(
 
   const hFloor = hashString('pillars.sandstoneFloor');
   const hCarved = hashString('pillars.carvedSandstone');
-  const hCol = hashString('pillars.gildedColumn');
   const hGold = hashString('pillars.hammeredGold');
   const hBronze = hashString('pillars.patinatedBronze');
 
@@ -298,137 +296,6 @@ export function createPillarsTextureAtlas(
     return { roughness, height: Math.max(0.05, Math.min(1.0, height)) };
   });
 
-  // 3. Warm dusty desert sandstone ceiling slabs with weathered coffer seams and chipped stone grain
-  // 4. Monumental gilded & painted column wrap (matching S04 bands from base to capital)
-  const gildedColumn = buildPbrSet(size, size, 1, 1, (u, v, out) => {
-    const n = fbmTiled(seed, hCol, u, v, 10);
-    const scratch = tiledNoise2D(seed, hCol ^ 0x8831, u, v, 36);
-    const flake = fbmTiled(seed, hCol ^ 0x1197, u, v, 16);
-    const goldR = 236 + n * 18;
-    const goldG = 186 + n * 16;
-    const goldB = 68 + n * 14;
-
-    // Subtle vertical fluting / ribbing around circumference (20 flutes)
-    const fluteWave = Math.cos(u * Math.PI * 2 * 20);
-    const fluteHeight = 0.55 + fluteWave * 0.14;
-
-    // Base lotus chevron leaves (v ∈ [0.0, 0.16])
-    if (v < 0.16) {
-      const localV = v / 0.16;
-      const petalU = (u * 10) % 1;
-      const distFromMid = Math.abs(petalU - 0.5) * 2;
-      const chevronEdge = 1.0 - localV;
-      const bandVal = Math.abs(distFromMid - chevronEdge);
-      if (bandVal < 0.08) {
-        // Gold outline rib
-        out[0] = goldR * 0.92;
-        out[1] = goldG * 0.92;
-        out[2] = goldB * 0.92;
-        return { roughness: 0.34, height: 0.85 };
-      }
-      const stripeIdx = Math.floor((distFromMid + localV * 1.6) * 3) % 3;
-      if (stripeIdx === 0) {
-        // Carnelian red
-        out[0] = 132 + n * 20;
-        out[1] = 36 + n * 12;
-        out[2] = 28 + n * 10;
-      } else if (stripeIdx === 1) {
-        // Lapis blue
-        out[0] = 22 + n * 12;
-        out[1] = 48 + n * 16;
-        out[2] = 92 + n * 20;
-      } else {
-        // Malachite green
-        out[0] = 30 + n * 14;
-        out[1] = 82 + n * 18;
-        out[2] = 60 + n * 14;
-      }
-      return { roughness: 0.72 + scratch * 0.12, height: 0.56 + n * 0.15 };
-    }
-
-    // Gold overlapping scale register (v ∈ [0.16, 0.25])
-    if (v < 0.25) {
-      const row = Math.floor(((v - 0.16) / 0.09) * 4);
-      const su = (u * 14 + (row % 2) * 0.5) % 1;
-      const sv = (((v - 0.16) / 0.09) * 4) % 1;
-      const d = Math.hypot(su - 0.5, sv - 0.15);
-      const isRim = Math.abs(d - 0.46) < 0.07;
-      const mul = isRim ? 0.42 : 0.86 + n * 0.14;
-      out[0] = goldR * mul;
-      out[1] = goldG * mul;
-      out[2] = goldB * mul;
-      return { roughness: isRim ? 0.75 : 0.32 + scratch * 0.08, height: isRim ? 0.3 : 0.76 };
-    }
-
-    // Lower & upper deep lapis blue star bands (v ∈ [0.25, 0.31] and [0.78, 0.84])
-    if ((v >= 0.25 && v < 0.31) || (v >= 0.78 && v < 0.84)) {
-      const bandStart = v < 0.5 ? 0.25 : 0.78;
-      const bv = (v - bandStart) / 0.06;
-      const isBorder = bv < 0.11 || bv > 0.89;
-      if (isBorder) {
-        out[0] = goldR;
-        out[1] = goldG;
-        out[2] = goldB;
-        return { roughness: 0.28, height: 0.86 };
-      }
-      const starU = (u * 10) % 1;
-      if (isInsideStar(starU, bv, 0.34, 0.14)) {
-        out[0] = goldR;
-        out[1] = goldG;
-        out[2] = goldB;
-        return { roughness: 0.24, height: 0.88 };
-      }
-      // Deep lapis blue field
-      out[0] = 20 + n * 14;
-      out[1] = 44 + n * 18;
-      out[2] = 88 + n * 24;
-      return { roughness: 0.76 + scratch * 0.1, height: 0.46 + n * 0.1 };
-    }
-
-    // Upper painted collar & capital panels (v >= 0.84)
-    if (v >= 0.84) {
-      const panelIdx = Math.floor(u * 16) % 3;
-      const pu = (u * 16) % 1;
-      const isRib = pu < 0.12 || pu > 0.88 || v > 0.975 || v < 0.855;
-      if (isRib) {
-        out[0] = goldR * 0.94;
-        out[1] = goldG * 0.94;
-        out[2] = goldB * 0.94;
-        return { roughness: 0.3, height: 0.86 };
-      }
-      if (panelIdx === 0) {
-        out[0] = 24 + n * 12;
-        out[1] = 52 + n * 16;
-        out[2] = 96 + n * 20;
-      } else if (panelIdx === 1) {
-        out[0] = 136 + n * 18;
-        out[1] = 38 + n * 10;
-        out[2] = 30 + n * 10;
-      } else {
-        out[0] = 34 + n * 12;
-        out[1] = 86 + n * 16;
-        out[2] = 64 + n * 14;
-      }
-      return { roughness: 0.7 + scratch * 0.1, height: 0.58 + n * 0.12 };
-    }
-
-    // Main hammered gold shaft (v ∈ [0.31, 0.78]) with weathered plaster/stone cracks
-    const isChipped = flake > 0.77;
-    if (isChipped) {
-      // Exposed dark sandstone under cracked gold leaf
-      out[0] = 98 + n * 20;
-      out[1] = 80 + n * 16;
-      out[2] = 56 + n * 12;
-      return { roughness: 0.88, height: 0.34 };
-    }
-
-    const shimmer = 0.9 + scratch * 0.14;
-    out[0] = goldR * shimmer;
-    out[1] = goldG * shimmer;
-    out[2] = goldB * shimmer;
-    return { roughness: 0.22 + scratch * 0.14, height: fluteHeight + n * 0.14 };
-  });
-
   // 5. Hammered polished gold (sun seal and decorative trim)
   const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hGold, u, v, 12);
@@ -471,7 +338,6 @@ export function createPillarsTextureAtlas(
   const allSets = [
     sandstoneFloor,
     carvedSandstone,
-    gildedColumn,
     hammeredGold,
     patinatedBronze,
   ];
@@ -480,7 +346,6 @@ export function createPillarsTextureAtlas(
   return {
     sandstoneFloor,
     carvedSandstone,
-    gildedColumn,
     hammeredGold,
     patinatedBronze,
     totalBytes,
