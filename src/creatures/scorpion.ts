@@ -347,7 +347,11 @@ export class ScorpionRig {
   private readonly tmpV2 = new THREE.Vector3();
   private readonly tmpV3 = new THREE.Vector3();
 
-  constructor(seed: number = showcaseConfig.seed, tickHz: number = showcaseConfig.clock.tickHz) {
+  constructor(
+    seed: number = showcaseConfig.seed,
+    tickHz: number = showcaseConfig.clock.tickHz,
+    deferHeroLoad = false,
+  ) {
     this.seed = seed >>> 0;
     this.tickHz = tickHz;
     this.dt = 1 / tickHz;
@@ -921,19 +925,34 @@ export class ScorpionRig {
     // In browser runtime, asynchronously upgrade procedural fallback meshes to the
     // Blender-sculpted hero GLB + baked 1024x1024 PBR maps (isStandIn = false).
     // In headless Node/Vitest, stay synchronous on the deterministic stand-in meshes.
-    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-      this.heroReady = loadScorpionHeroIntoRig(this.root)
-        .then((loaded) => {
-          this.disposables.push(loaded);
-          return loaded;
-        })
-        .catch((err) => {
-          console.warn('[scorpion] hero GLB load failed, keeping procedural fallback:', err);
-          return null;
-        });
+    if (!deferHeroLoad && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      this.heroReady = this.startHeroLoad();
     } else {
       this.heroReady = Promise.resolve(null);
     }
+  }
+
+  private heroLoadStarted = false;
+
+  /** Triggers async loading of the Blender-sculpted hero GLB + maps (idempotent). */
+  public startHeroLoad(): Promise<LoadedScorpionHero | null> {
+    if (this.heroLoadStarted) return this.heroReady;
+    this.heroLoadStarted = true;
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      (this as { heroReady: Promise<LoadedScorpionHero | null> }).heroReady = Promise.resolve(null);
+      return this.heroReady;
+    }
+    const p = loadScorpionHeroIntoRig(this.root)
+      .then((loaded) => {
+        this.disposables.push(loaded);
+        return loaded;
+      })
+      .catch((err) => {
+        console.warn('[scorpion] hero GLB load failed, keeping procedural fallback:', err);
+        return null;
+      });
+    (this as { heroReady: Promise<LoadedScorpionHero | null> }).heroReady = p;
+    return p;
   }
 
   /** True only when the defeated (upside-down) scorpion shares the Gallery with an active visible escape fallen king. */
