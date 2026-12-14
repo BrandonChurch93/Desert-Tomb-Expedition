@@ -47,6 +47,7 @@ export interface TreasuryOmitStandIns {
   readonly smallScorpions?: boolean;
   readonly coins?: boolean;
   readonly scarabs?: boolean;
+  readonly heroChest?: boolean;
 }
 
 export interface TreasuryGeometryBuild {
@@ -635,8 +636,10 @@ export function buildTreasuryGeometry(
   const chestBronzeParts: GeometryPart[] = [];
   const chestIronParts: GeometryPart[] = [];
 
+  const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
   const heroChestLidPivot = new THREE.Group();
   heroChestLidPivot.name = 'treasury_hero_chest_lid_pivot';
+  heroChestLidPivot.position.set(11.14, -2.685, heroChest.centre[2]);
   heroChestLidPivot.userData = {
     isStandIn: true,
     standin: true,
@@ -645,6 +648,7 @@ export function buildTreasuryGeometry(
     kind: 'mechanism',
   };
 
+  if (!omitStandIns.heroChest) {
   for (const chest of TREASURY_CHESTS) {
     const [cx, cy, cz] = chest.centre;
     const [sx, sy, sz] = chest.size;
@@ -861,12 +865,9 @@ export function buildTreasuryGeometry(
       meshes.push(lidBronzeMesh);
     }
   }
+  }
 
   // Sculpted rumpled dark burlap/linen cushion tucked softly inside the hero chest rim (S05)
-  const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
-
-  // Visible thick wooden inner rim & bevelled chest wall collar (stays visible with treasury.glb)
-  const rimParts: GeometryPart[] = [];
   const rimCx = 10.865;
   const rimCz = heroChest.centre[2];
   const rimOuterX = 0.54;
@@ -874,6 +875,10 @@ export function buildTreasuryGeometry(
   const rimThick = 0.048;
   const rimH = 0.052;
   const rimY = -2.705;
+
+  if (!omitStandIns.heroChest) {
+  // Visible thick wooden inner rim & bevelled chest wall collar (stays visible with treasury.glb)
+  const rimParts: GeometryPart[] = [];
   // Front (-x) & back (+x) thick cedar rim walls
   rimParts.push(
     {
@@ -899,6 +904,7 @@ export function buildTreasuryGeometry(
   meshes.push(
     tagMesh(new THREE.Mesh(rimGeom, materials.heroChestWood), 'treasury_hero_chest_rim_wood', 'prop'),
   );
+  }
 
   // Draped folded linen cushion billowing softly above the rim under the golden scorpion (S05)
   const clothW = rimOuterX - rimThick * 2; // 0.444 m exact inner width
@@ -935,6 +941,7 @@ export function buildTreasuryGeometry(
     return { y, crease, cornerAO };
   };
 
+  if (!omitStandIns.heroChest) {
   const clothGeom = new THREE.PlaneGeometry(clothW, clothD, 32, 48);
   clothGeom.rotateX(-Math.PI / 2);
   const cPos = clothGeom.attributes.position as THREE.BufferAttribute;
@@ -959,6 +966,7 @@ export function buildTreasuryGeometry(
   );
   clothMesh.position.set(rimCx, clothBaseY, rimCz);
   meshes.push(clothMesh);
+  }
 
   // Crafted gold & lapis scorpion jewel: tapered overlapping armor plates, linked claws, 3-jointed bent legs,
   // and subtle antique seam wear where lapis meets gold (S05 & kit/04-LOOK.md)
@@ -1233,8 +1241,9 @@ export function buildTreasuryGeometry(
   const jewelMeshes: readonly THREE.Mesh[] = [jewelGoldMesh, jewelLapisMesh];
   meshes.push(...jewelMeshes);
 
-  // Add iron wall sconce bracket to chestIronParts
   const [bx, by, bz] = TREASURY_SCONCE.bracketPos;
+  if (!omitStandIns.heroChest) {
+  // Add iron wall sconce bracket to chestIronParts
   chestIronParts.push({
     geometry: new THREE.BoxGeometry(0.05, 0.34, 0.14),
     matrix: makeTransform(bx - 0.22, by, bz),
@@ -1267,6 +1276,7 @@ export function buildTreasuryGeometry(
     ),
     tagMesh(new THREE.Mesh(chestIronGeom, materials.forgedIron), 'treasury_chests_iron', 'prop'),
   );
+  }
 
   // 7. Bronze artifacts: Pedestal Bronze Sun Disc, Spoked Wheel, Bronze Offering Goblet, Wall Sconce Cone
   const bronzeArtifactParts: GeometryPart[] = [];
