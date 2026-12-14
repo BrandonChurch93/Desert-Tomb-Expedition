@@ -13,6 +13,7 @@
     "dev": "vite",
     "build": "node tools/build.mjs",
     "dist-check": "node tools/dist-check.mjs",
+    "hostcheck": "node tools/hostcheck.mjs",
     "caps": "node tools/caps.mjs",
     "still": "node tools/still.mjs",
     "budget": "node tools/budget.mjs",
