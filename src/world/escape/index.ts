@@ -33,6 +33,7 @@ import {
   computeEscapeNightBlend,
   ESCAPE_NIGHT_SPEC,
   EscapeNightAtmosphereController,
+  loadEscapeNightSkyDomeTexture,
 } from './nightSky';
 import { EscapeGalleryCollapseController } from './galleryCollapseFx';
 import {
@@ -549,7 +550,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       { isDisposed: () => disposed },
     ),
     acquireSharedFallingSandMaps(),
-  ]).then(([loaded, sandMaps]) => {
+    loadEscapeNightSkyDomeTexture(),
+  ]).then(([loaded, sandMaps, skyTex]) => {
     heroDisposables.push(...loaded);
     if (sandMaps) {
       if (disposed) {
@@ -563,6 +565,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         geom.sandCurtainsMesh.userData.isStandIn = false;
         materials.dustHazeSheet.map = sandMaps.plume;
         materials.dustHazeSheet.needsUpdate = true;
+      }
+    }
+    if (skyTex) {
+      if (disposed) {
+        skyTex.dispose();
+      } else {
+        nightAtmosphere.setSkyDomeTexture(skyTex);
       }
     }
     return loaded;
