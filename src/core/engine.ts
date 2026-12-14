@@ -462,6 +462,7 @@ export class Engine {
     if (dustSheets) dustSheets.visible = true;
     this.blockout?.escapeUnit?.setActive(false);
     this.blockout?.escapeUnit?.setEscapeProgress(0);
+    this.blockout?.escapeUnit?.setEyePosition(null);
     this.blockout?.escapeUnit?.update(0);
     this.blockout?.burialUnit?.setLidSlide(0);
     this.blockout?.scorpionRig.resetToRest();
@@ -513,6 +514,7 @@ export class Engine {
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
     if ((mechanisms ?? s.mechanisms).escapeActive) {
+      this.blockout.escapeUnit.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
       this.blockout.escapeUnit.update(s.elapsedSeconds);
     }
     this.blockout.syncTools(s.tools);

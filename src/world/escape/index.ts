@@ -16,6 +16,7 @@ import {
   ESCAPE_BOUNDS,
   ESCAPE_BUDGET,
   ESCAPE_DEFAULT_SEED,
+  ESCAPE_DOORWAY_HEAP,
   ESCAPE_FALLING_KING,
   ESCAPE_LIGHTING,
   ESCAPE_RAMP_SAND_ZONE,
@@ -24,6 +25,22 @@ import {
   type EscapeBudgetStats,
   type EscapeTier,
 } from './spec';
+
+export const ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M = 0.25;
+
+/** Shortest 3D Euclidean clearance from the eye to the ESCAPE_DOORWAY_HEAP box (0 if inside). */
+export function computeDoorwayHeapEyeClearance(
+  eyeX: number,
+  eyeY: number,
+  eyeZ: number,
+): number {
+  const [cx, cy, cz] = ESCAPE_DOORWAY_HEAP.centre;
+  const [sx, sy, sz] = ESCAPE_DOORWAY_HEAP.size;
+  const dx = Math.max(0, Math.abs(eyeX - cx) - sx * 0.5);
+  const dy = Math.max(0, Math.abs(eyeY - cy) - sy * 0.5);
+  const dz = Math.max(0, Math.abs(eyeZ - cz) - sz * 0.5);
+  return Math.hypot(dx, dy, dz);
+}
 import { createEscapeTextureAtlas } from './textures';
 import {
   upgradeEscapeUnitInBrowser,
@@ -63,6 +80,7 @@ export interface EscapeUnitResult {
   readonly daylightShaftCoreMesh: THREE.Mesh;
   readonly escapeReady: Promise<LoadedEscapeHeroAsset[]>;
   readonly setEscapeProgress: (p: number) => void;
+  readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
   readonly setActive: (active: boolean) => void;
   readonly isActive: () => boolean;
@@ -175,6 +193,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   let progress = clamp01(options.initialProgress ?? 0.5);
   let active = options.initialActive ?? true;
   let lastTime = 0;
+  let eyePos: readonly [number, number, number] | null = null;
 
   const dummyMat = new THREE.Matrix4();
   const tmpPos = new THREE.Vector3();
@@ -236,7 +255,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     geom.sandConesMesh.visible = !pastCanyonMouth;
     geom.sandCurtainsMesh.visible = !pastCanyonMouth;
     geom.fallingKingMesh.visible = !pastCanyonMouth;
-    geom.doorwayHeapMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
+    const heapEyeClearance = eyePos
+      ? computeDoorwayHeapEyeClearance(eyePos[0], eyePos[1], eyePos[2])
+      : Infinity;
+    geom.doorwayHeapMesh.visible =
+      !pastCanyonMouth &&
+      !deepInteriorEscape &&
+      heapEyeClearance >= ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M;
     geom.brokenLintelsMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
     geom.ceilingChunksMesh.visible = !pastCanyonMouth;
     geom.rubbleBlocksMesh.visible = !pastCanyonMouth;
@@ -493,6 +518,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     applyState(lastTime);
   };
 
+  const setEyePosition = (pos: readonly [number, number, number] | null): void => {
+    eyePos = pos;
+  };
+
   const setActive = (nextActive: boolean): void => {
     active = Boolean(nextActive);
     applyState(lastTime);
@@ -570,6 +599,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     daylightShaftCoreMesh: geom.daylightShaftCoreMesh,
     escapeReady,
     setEscapeProgress,
+    setEyePosition,
     getEscapeProgress: () => progress,
     setActive,
     isActive: () => active,
