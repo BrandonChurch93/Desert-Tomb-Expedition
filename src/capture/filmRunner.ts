@@ -10,6 +10,7 @@
 // filmState(n) derives the complete world state for frame n purely from saved/closed-form data
 // for tick 2n, never from frames drawn before it.
 
+import { IRON_TORCH_HOLDERS, type ToolLocation, type ToolSystemState } from '../hands/tools';
 import { getFilmShotById, sampleFilmShotCamera, type FilmShotId, type SampledFilmCamera } from './filmShots';
 import {
   FILM_SHOT_TABLE,
@@ -72,6 +73,16 @@ export interface FilmShotWiring {
   readonly mechanisms: FilmMechanismSnapshot;
 }
 
+export interface FilmToolSeed {
+  readonly torch: { readonly location: ToolLocation; readonly lit: boolean };
+  readonly prybar: { readonly location: ToolLocation };
+  readonly disc: { readonly location: ToolLocation };
+  readonly brush?: { readonly location: ToolLocation };
+  readonly key?: { readonly location: ToolLocation };
+  readonly mask?: { readonly location: ToolLocation };
+  readonly torchHolderId: string | null;
+}
+
 export interface FilmFrameState {
   readonly built: true;
   readonly shotId: string;
@@ -84,10 +95,11 @@ export interface FilmFrameState {
   readonly t: number;
   readonly areaId: string;
   readonly handsInFrame: boolean;
+  readonly toolSeed: FilmToolSeed | null;
   readonly escapeState: boolean;
   readonly escapeProgress: number;
   readonly lidSlide: number;
-  readonly carriedTorchActive: false;
+  readonly carriedTorchActive: boolean;
   readonly camera: SampledFilmCamera;
   readonly mechanisms: FilmMechanismSnapshot;
   readonly lighting: FilmLightingState;
@@ -305,6 +317,123 @@ export const PROPOSED_CAMERA_SHOT_WIRING: Readonly<Record<string, FilmShotWiring
 export const PROPOSED_CAMERA_SHOT_IDS: readonly string[] = Object.keys(PROPOSED_CAMERA_SHOT_WIRING);
 export const ALL_WIRED_SHOT_IDS: readonly string[] = [...WIRED_KNOWN_CAMERA_SHOT_IDS, ...PROPOSED_CAMERA_SHOT_IDS];
 
+const SEED_LIT_TORCH_AND_PRYBAR: FilmToolSeed = {
+  torch: { location: 'other_hand', lit: true },
+  prybar: { location: 'main_hand' },
+  disc: { location: 'rides_at' },
+  torchHolderId: null,
+};
+
+const SEED_ESCAPE_MASK_AND_TORCH: FilmToolSeed = {
+  torch: { location: 'other_hand', lit: true },
+  prybar: { location: 'rides_at' },
+  disc: { location: 'rides_at' },
+  mask: { location: 'main_hand' },
+  torchHolderId: null,
+};
+
+/**
+ * Per-shot tool seeds for every shot with handsInFrame='yes' (Turn 477 follow-up).
+ * Shots without handsInFrame carry toolSeed=null; mounting hands without a seed throws.
+ */
+export const SHOT_TOOL_SEEDS: Readonly<Record<string, FilmToolSeed>> = {
+  // 7 Turn 477 hands proposal shots (exact per-moment tool states):
+  'm1-s2': {
+    torch: { location: 'other_hand', lit: false },
+    prybar: { location: 'camp_crate' },
+    disc: { location: 'camp_crate' },
+    torchHolderId: null,
+  },
+  'm1-s3': {
+    torch: { location: 'other_hand', lit: false },
+    prybar: { location: 'main_hand' },
+    disc: { location: 'camp_crate' },
+    torchHolderId: null,
+  },
+  'm1-s4': {
+    torch: { location: 'rides_at', lit: false },
+    prybar: { location: 'rides_at' },
+    disc: { location: 'main_hand' },
+    torchHolderId: null,
+  },
+  'm7-s2': SEED_LIT_TORCH_AND_PRYBAR,
+  'm7-s6': SEED_LIT_TORCH_AND_PRYBAR,
+  'm7-s7': SEED_LIT_TORCH_AND_PRYBAR,
+  'm8-s4': {
+    torch: { location: 'rides_at', lit: true },
+    prybar: { location: 'rides_at' },
+    disc: { location: 'rides_at' },
+    mask: { location: 'main_hand' },
+    torchHolderId: 'holder_sarcophagus',
+  },
+  // 20 known-camera hands shots:
+  'm1-s5': SEED_LIT_TORCH_AND_PRYBAR,
+  'm2-s1': SEED_LIT_TORCH_AND_PRYBAR,
+  'm2-s2': {
+    torch: { location: 'door_seal_holder', lit: true },
+    prybar: { location: 'rides_at' },
+    disc: { location: 'rides_at' },
+    brush: { location: 'main_hand' },
+    torchHolderId: 'holder_door_seal',
+  },
+  'm2-s3': {
+    torch: { location: 'door_seal_holder', lit: true },
+    prybar: { location: 'rides_at' },
+    disc: { location: 'main_hand' },
+    torchHolderId: 'holder_door_seal',
+  },
+  'm3-s1': SEED_LIT_TORCH_AND_PRYBAR,
+  'm3-s2': SEED_LIT_TORCH_AND_PRYBAR,
+  'm4-s1': SEED_LIT_TORCH_AND_PRYBAR,
+  'm4-s2': SEED_LIT_TORCH_AND_PRYBAR,
+  'm5-s1': SEED_LIT_TORCH_AND_PRYBAR,
+  'm5-s2': SEED_LIT_TORCH_AND_PRYBAR,
+  'm6-s1': SEED_LIT_TORCH_AND_PRYBAR,
+  'm6-s2': SEED_LIT_TORCH_AND_PRYBAR,
+  'm6-s3': SEED_LIT_TORCH_AND_PRYBAR,
+  'm7-s1': SEED_LIT_TORCH_AND_PRYBAR,
+  'm7-s5': SEED_LIT_TORCH_AND_PRYBAR,
+  'm8-s1': SEED_LIT_TORCH_AND_PRYBAR,
+  'm8-s3': {
+    torch: { location: 'rides_at', lit: true },
+    prybar: { location: 'rides_at' },
+    disc: { location: 'rides_at' },
+    torchHolderId: 'holder_sarcophagus',
+  },
+  'm9-s1': SEED_ESCAPE_MASK_AND_TORCH,
+  'm9-s2': SEED_ESCAPE_MASK_AND_TORCH,
+  'ending-s1': SEED_ESCAPE_MASK_AND_TORCH,
+};
+
+/** Throws if a shot mounts hands without a per-shot tool seed. */
+export function requireFilmToolSeed(state: Pick<FilmFrameState, 'shotId' | 'handsInFrame' | 'toolSeed'>): FilmToolSeed {
+  if (!state.handsInFrame) {
+    throw new Error(`Shot "${state.shotId}" does not mount hands (handsInFrame=false)`);
+  }
+  if (!state.toolSeed) {
+    throw new Error(`Shot "${state.shotId}" mounts hands without a per-shot tool seed`);
+  }
+  return state.toolSeed;
+}
+
+/** Apply a closed-form per-shot tool seed to ToolSystemState before calling BlockoutScene.syncTools(). */
+export function applyFilmToolSeed(tools: ToolSystemState, seed: FilmToolSeed): void {
+  tools.inventory.torch.location = seed.torch.location;
+  tools.inventory.torch.lit = seed.torch.lit;
+  tools.inventory.prybar.location = seed.prybar.location;
+  tools.inventory.disc.location = seed.disc.location;
+  if (seed.brush) tools.inventory.brush.location = seed.brush.location;
+  if (seed.key) tools.inventory.key.location = seed.key.location;
+  if (seed.mask) tools.inventory.mask.location = seed.mask.location;
+  tools.torchHolderId = seed.torchHolderId;
+  if (seed.torchHolderId) {
+    const holder = IRON_TORCH_HOLDERS.find((h) => h.id === seed.torchHolderId);
+    if (holder) {
+      tools.positions.torch = [holder.position[0], holder.position[1], holder.position[2]];
+    }
+  }
+}
+
 function sampleProposedCamera(p: ProposedCameraPath, t: number): SampledFilmCamera {
   const lerp3 = (
     a: readonly [number, number, number],
@@ -369,6 +498,14 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
     ? wiring.lidSlideRange[0] + (wiring.lidSlideRange[1] - wiring.lidSlideRange[0]) * t
     : 0;
 
+  const handsInFrame = row.handsInFrame === 'yes';
+  const toolSeed = handsInFrame ? (SHOT_TOOL_SEEDS[row.id] ?? null) : null;
+  const carriedTorchActive = Boolean(
+    toolSeed &&
+      toolSeed.torch.lit &&
+      (toolSeed.torch.location === 'other_hand' || toolSeed.torch.location === 'main_hand'),
+  );
+
   return {
     built: true,
     shotId: row.id,
@@ -380,11 +517,12 @@ export function computeFilmState(frame: number, shotId: string = ACTIVE_FILM_SHO
     globalTick,
     t,
     areaId: wiring.areaId,
-    handsInFrame: row.handsInFrame === 'yes',
+    handsInFrame,
+    toolSeed,
     escapeState: wiring.escapeState,
     escapeProgress,
     lidSlide,
-    carriedTorchActive: false,
+    carriedTorchActive,
     camera,
     mechanisms: { ...wiring.mechanisms },
     lighting: wiring.lighting,

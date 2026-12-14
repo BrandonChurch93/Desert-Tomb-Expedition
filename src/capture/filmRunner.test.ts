@@ -5,9 +5,11 @@ import {
   KNOWN_CAMERA_SHOT_WIRING,
   PROPOSED_CAMERA_SHOT_IDS,
   PROPOSED_CAMERA_SHOT_WIRING,
+  SHOT_TOOL_SEEDS,
   WIRED_KNOWN_CAMERA_SHOT_IDS,
   computeFilmInfo,
   computeFilmState,
+  requireFilmToolSeed,
 } from './filmRunner';
 import {
   FILM_SHOT_TABLE,
@@ -16,7 +18,7 @@ import {
   validateFilmLimits,
 } from './filmShotTable';
 
-describe('Phase 6 film shot table, 23 known + 9 proposed cameras, holds, and kit limits (Turn 476)', () => {
+describe('Phase 6 film shot table, Hands T164 tool seeds, and kit limits (Turn 477 follow-up)', () => {
   it('enforces kit limits: 180 s max, 30 fps, 9 moments, 0 gaps/overlaps', () => {
     const limits = validateFilmLimits();
     expect(limits.passed).toBe(true);
@@ -30,27 +32,22 @@ describe('Phase 6 film shot table, 23 known + 9 proposed cameras, holds, and kit
     expect(limits.momentCount).toBe(9);
     expect(limits.wiredKnownCameraCount).toBe(23);
     expect(limits.proposedCameraCount).toBe(9);
-    expect(limits.readyCount).toBe(3);
-    expect(limits.proposedRenderableCount).toBe(2);
-    expect(limits.heldHandsCount).toBe(27);
+    expect(limits.readyCount).toBe(23);
+    expect(limits.proposedRenderableCount).toBe(9);
+    expect(limits.heldHandsCount).toBe(0);
     expect(FILM_SHOT_TABLE.length).toBe(32);
     expect(FILM_SHOT_TABLE_TOTAL_FRAMES).toBe(4920);
   });
 
-  it('wires 23 known-camera shots + 9 proposals only, keeping all 27 hands shots HELD for T164', () => {
+  it('wires 23 known-camera shots + 9 proposals and fails if any hands shot lacks a tool seed', () => {
     expect(WIRED_KNOWN_CAMERA_SHOT_IDS.length).toBe(23);
     expect(PROPOSED_CAMERA_SHOT_IDS.length).toBe(9);
     expect(ALL_WIRED_SHOT_IDS.length).toBe(32);
 
-    const ready = FILM_SHOT_TABLE.filter((r) => r.status === 'ready');
-    const proposedNoHands = FILM_SHOT_TABLE.filter((r) => r.status === 'proposed_camera');
-    const heldKnownHands = FILM_SHOT_TABLE.filter((r) => !r.cameraProposal && r.status === 'held_hands_t164');
-    const heldProposedHands = FILM_SHOT_TABLE.filter((r) => r.cameraProposal && r.status === 'held_hands_t164');
-
-    expect(ready.map((r) => r.id)).toEqual(['m1-s1', 'm8-s2', 'm9-s3']);
-    expect(proposedNoHands.map((r) => r.id)).toEqual(['m7-s3', 'm7-s4']);
-    expect(heldKnownHands.length).toBe(20);
-    expect(heldProposedHands.length).toBe(7);
+    // Must fail if a shot attempts to mount hands without a per-shot tool seed:
+    expect(() =>
+      requireFilmToolSeed({ shotId: 'unseeded-hands-shot', handsInFrame: true, toolSeed: null }),
+    ).toThrow(/mounts hands without a per-shot tool seed/);
 
     for (const id of ALL_WIRED_SHOT_IDS) {
       const row = getFilmShotRow(id);
@@ -62,7 +59,48 @@ describe('Phase 6 film shot table, 23 known + 9 proposed cameras, holds, and kit
       expect(sLast.tick).toBe((row.frames - 1) * 2);
       expect(s0.status).toBe(row.status);
       expect(s0.cameraProposal).toBe(isProp);
+      if (s0.handsInFrame) {
+        expect(s0.toolSeed).not.toBeNull();
+        expect(requireFilmToolSeed(s0)).toEqual(SHOT_TOOL_SEEDS[id]);
+      } else {
+        expect(s0.toolSeed).toBeNull();
+      }
     }
+
+    // Exact Turn 477 per-shot seeds for the 7 hands proposal shots:
+    expect(SHOT_TOOL_SEEDS['m1-s2']).toEqual({
+      torch: { location: 'other_hand', lit: false },
+      prybar: { location: 'camp_crate' },
+      disc: { location: 'camp_crate' },
+      torchHolderId: null,
+    });
+    expect(SHOT_TOOL_SEEDS['m1-s3']).toEqual({
+      torch: { location: 'other_hand', lit: false },
+      prybar: { location: 'main_hand' },
+      disc: { location: 'camp_crate' },
+      torchHolderId: null,
+    });
+    expect(SHOT_TOOL_SEEDS['m1-s4']).toEqual({
+      torch: { location: 'rides_at', lit: false },
+      prybar: { location: 'rides_at' },
+      disc: { location: 'main_hand' },
+      torchHolderId: null,
+    });
+    for (const id of ['m7-s2', 'm7-s6', 'm7-s7'] as const) {
+      expect(SHOT_TOOL_SEEDS[id]).toEqual({
+        torch: { location: 'other_hand', lit: true },
+        prybar: { location: 'main_hand' },
+        disc: { location: 'rides_at' },
+        torchHolderId: null,
+      });
+    }
+    expect(SHOT_TOOL_SEEDS['m8-s4']).toEqual({
+      torch: { location: 'rides_at', lit: true },
+      prybar: { location: 'rides_at' },
+      disc: { location: 'rides_at' },
+      mask: { location: 'main_hand' },
+      torchHolderId: 'holder_sarcophagus',
+    });
   });
 
   it('returns closed-form stateless filmState(n) independent of call order across known and proposed shots', () => {

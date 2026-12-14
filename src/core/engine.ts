@@ -17,7 +17,14 @@ import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, ty
 import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '../testscene/scene';
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
-import { computeFilmInfo, computeFilmState, type FilmFrameState, type FilmInfoReport } from '../capture/filmRunner';
+import {
+  applyFilmToolSeed,
+  computeFilmInfo,
+  computeFilmState,
+  requireFilmToolSeed,
+  type FilmFrameState,
+  type FilmInfoReport,
+} from '../capture/filmRunner';
 import { BlockoutScene } from '../scenes/blockout';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import { createDeterministicOpaqueSort } from './deterministicOpaqueSort';
@@ -2199,15 +2206,12 @@ export class Engine {
   renderFilmFrame(
     frame: number,
     shotId?: string,
-    options?: RenderFilmFrameOptions,
+    _options?: RenderFilmFrameOptions,
   ): FrameResult & { shotId: string; frame: number; tick: number } {
     if (this.sceneKind !== 'blockout' || !this.blockout || !this.walkSim) {
       throw new Error('renderFilmFrame requires scene=blockout');
     }
     const st = computeFilmState(frame, shotId);
-    if (st.status === 'held_hands_t164' && !options?.allowHeldWithoutHands) {
-      throw new Error(`shot "${st.shotId}" is HELD until Hands Trial 164 lands (handsInFrame=yes)`);
-    }
     this.clock.takeOver();
     this.reset();
     const s = this.walkSim.state;
@@ -2226,11 +2230,23 @@ export class Engine {
       this.blockout.escapeUnit?.setEscapeProgress(st.escapeProgress);
     }
     this.unmountToolsFromHands();
-    this.carriedTorchActive = st.carriedTorchActive;
+    if (st.handsInFrame) {
+      const seed = requireFilmToolSeed(st);
+      applyFilmToolSeed(s.tools, seed);
+      this.mountedToolsInHands = true;
+      this.handsMotionPhaseS = st.tick / this.config.clock.tickHz;
+      this.blockout.handsPair.root.visible = true;
+      this.applyHandsMotionPose(this.handsMotionPhaseS);
+      this.carriedTorchActive = st.carriedTorchActive;
+    } else {
+      this.carriedTorchActive = false;
+    }
+    this.setCamera(st.camera.pos, st.camera.lookAt, st.camera.vfovDeg);
     this.syncBlockoutVisuals();
     this.blockout.step(st.tick, 1 / this.config.clock.tickHz);
     this.syncBlockoutVisuals();
-    this.setCamera(st.camera.pos, st.camera.lookAt, st.camera.vfovDeg);
+    this.syncCarriedTorchAndHands();
+    this.blockout.syncTools(s.tools);
     const r = this.drawBlockoutFrame(true);
     return { ...r, shotId: st.shotId, frame: st.frame, tick: st.tick };
   }

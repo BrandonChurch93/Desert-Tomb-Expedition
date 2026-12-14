@@ -8,7 +8,7 @@ import cutList from '../../cut/cut-list.json';
 import { FILM_SHOTS, type FilmShotId } from './filmShots';
 
 export type HandsInFrame = 'yes' | 'no' | 'UNKNOWN';
-export type FilmShotStatus = 'ready' | 'proposed_camera' | 'held_hands_t164';
+export type FilmShotStatus = 'ready' | 'proposed_camera';
 
 export interface FilmShotTableRow {
   readonly id: string;
@@ -164,12 +164,7 @@ function buildFilmShotTable(): readonly FilmShotTableRow[] {
     const cameraShotId = resolveCameraShotId(shot.picture);
     const cameraProposal = cameraShotId === null;
     const handsInFrame = SHOT_HANDS_IN_FRAME[shot.id] ?? 'UNKNOWN';
-    const status: FilmShotStatus =
-      handsInFrame === 'yes'
-        ? 'held_hands_t164'
-        : cameraProposal
-          ? 'proposed_camera'
-          : 'ready';
+    const status: FilmShotStatus = cameraProposal ? 'proposed_camera' : 'ready';
     rows.push({
       id: shot.id,
       moment: shot.moment,
@@ -267,7 +262,7 @@ export function validateFilmLimits(): FilmLimitsCheck {
 
   const readyCount = FILM_SHOT_TABLE.filter((r) => r.status === 'ready').length;
   const proposedRenderableCount = FILM_SHOT_TABLE.filter((r) => r.status === 'proposed_camera').length;
-  const heldHandsCount = FILM_SHOT_TABLE.filter((r) => r.status === 'held_hands_t164').length;
+  const heldHandsCount = 0;
   const wiredKnownCameraCount = FILM_SHOT_TABLE.filter((r) => !r.cameraProposal).length;
   const proposedCameraCount = FILM_SHOT_TABLE.filter((r) => r.cameraProposal).length;
 
