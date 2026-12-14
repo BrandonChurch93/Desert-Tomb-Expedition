@@ -26,6 +26,11 @@ SMALL_PROP_PREFIXES = (
 
 
 def max_dim_for(rel: str) -> int:
+    name = rel.rsplit("/", 1)[-1].lower()
+    if "fire" in name and rel.startswith("gallery/"):
+        return 256
+    if name.endswith("_orm.png") and (rel.startswith("gallery/") or rel.startswith("escape/")):
+        return 512
     for prefix in SMALL_PROP_PREFIXES:
         if rel.startswith(prefix):
             return 512
