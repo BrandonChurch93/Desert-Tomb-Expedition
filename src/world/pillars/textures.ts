@@ -17,6 +17,7 @@ export interface PbrTextureSet {
 export interface PillarsTextureAtlas {
   readonly sandstoneFloor: PbrTextureSet;
   readonly sandstoneWallRelief: PbrTextureSet;
+  readonly carvedSandstone: PbrTextureSet;
   readonly ceilingStone: PbrTextureSet;
   readonly gildedColumn: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
@@ -184,6 +185,7 @@ export function createPillarsTextureAtlas(
 
   const hFloor = hashString('pillars.sandstoneFloor');
   const hWall = hashString('pillars.sandstoneWallRelief');
+  const hCarved = hashString('pillars.carvedSandstone');
   const hCeil = hashString('pillars.ceilingStone');
   const hCol = hashString('pillars.gildedColumn');
   const hGold = hashString('pillars.hammeredGold');
@@ -222,10 +224,10 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.84 + grit * 0.12, height: 0.62 + n * 0.24 + grit * 0.08 };
   });
 
-  // 2. Carved sandstone ashlar wall with hieroglyphic relief registers & vertical soot darkening
-  const sandstoneWallRelief = buildPbrSet(size, size, 5, 2, (u, v, out) => {
+  // 2. Carved sandstone ashlar wall with hieroglyphic relief registers & rising vertical soot plumes behind flames
+  const sandstoneWallRelief = buildPbrSet(size, size, 5, 1, (u, v, out) => {
     const cols = 6;
-    const rows = 8;
+    const rows = 16;
     const rowIdx = Math.floor(v * rows);
     const stagger = (rowIdx % 2) * 0.5;
     const fu = (u * cols + stagger) % 1;
@@ -237,12 +239,13 @@ export function createPillarsTextureAtlas(
     const inJoint = fu < 0.028 || fu > 0.972 || fv < 0.036 || fv > 0.964;
 
     // Horizontal carved hieroglyphic frieze registers (invented geometric marks)
-    const inReliefBand = (v > 0.26 && v < 0.44) || (v > 0.58 && v < 0.74);
+    const vBand = (v * 2) % 1;
+    const inReliefBand = (vBand > 0.26 && vBand < 0.44) || (vBand > 0.58 && vBand < 0.74);
     let glyphDepth = 0;
     if (inReliefBand && !inJoint) {
       const gx = (u * 18) % 1;
-      const gy = ((v * 10) % 1);
-      const cellIdx = Math.floor(u * 18) + Math.floor(v * 10) * 31;
+      const gy = (v * 20) % 1;
+      const cellIdx = Math.floor(u * 18) + Math.floor(v * 20) * 31;
       const kind = hashInts(seed, hWall ^ 0x7711, cellIdx, 0) % 4;
       if (kind === 0) {
         // Stylized sun disc + bar
@@ -263,15 +266,25 @@ export function createPillarsTextureAtlas(
       }
     }
 
-    // Soot darkening rising from lower oil troughs (strongest v in [0.12, 0.65])
-    const sootPlume = Math.exp(-Math.pow((v - 0.36) / 0.28, 2)) * (0.38 + 0.32 * tiledNoise2D(seed, hWall ^ 0x2201, u, v, 6));
-    const sootMul = 1.0 - sootPlume * 0.68;
+    // Rising vertical charcoal soot plumes from oil-trough flames (CanvasTexture flipY=true: v=1 is floor, v=0 is ceiling)
+    const rise = Math.max(0, Math.min(1, (v - 0.14) / 0.84)); // 0 near upper wall/ceiling, 1 at floor/flame line
+    // Distinct billowing vertical smoke tongues along U so dark soot plumes alternate with firelit stone masonry (matching S04)
+    const tongueA = tiledNoise2D(seed, hWall ^ 0x2201, u, v * 0.14, 3);
+    const tongueB = tiledNoise2D(seed, hWall ^ 0x61a9, u, v * 0.24, 7);
+    const wisp = fbmTiled(seed, hWall ^ 0x3b47, u, v * 0.45, 6);
+    const tongueMask = Math.max(0, Math.min(1, (tongueA * 0.65 + tongueB * 0.35 - 0.18) / 0.68));
+    const plumeHeight = 0.34 + 0.66 * Math.pow(tongueMask, 1.35);
+    const heightEnvelope = Math.max(0, Math.min(1, (rise - (1.0 - plumeHeight) * 0.72) / (0.28 + 0.44 * plumeHeight)));
+    const baseChar = Math.pow(rise, 2.8) * 0.68; // continuous char right along the oil-flame line
+    const plumeChar = Math.pow(heightEnvelope, 1.25) * (0.48 + 0.52 * tongueMask) * (0.76 + 0.32 * wisp);
+    const sootIntensity = Math.max(0, Math.min(0.92, Math.max(baseChar, plumeChar)));
+    const sootMul = 1.0 - sootIntensity;
 
     let r = (128 + n * 24) * blockTint;
     let g = (104 + n * 20) * blockTint;
     let b = (76 + n * 15) * blockTint;
     let height = 0.66 + n * 0.18 + fine * 0.06;
-    let roughness = 0.88 + fine * 0.08;
+    let roughness = Math.min(0.98, 0.88 + fine * 0.08 + sootIntensity * 0.09);
 
     if (inJoint) {
       r *= 0.48;
@@ -287,24 +300,111 @@ export function createPillarsTextureAtlas(
       roughness = 0.92;
     }
 
-    out[0] = r * sootMul;
-    out[1] = g * sootMul;
-    out[2] = b * sootMul;
+    // Blend toward warm charcoal soot (slightly cooler/darker than stone so soot reads as burnt carbon, not brown mud)
+    out[0] = r * sootMul + 18 * sootIntensity;
+    out[1] = g * sootMul + 15 * sootIntensity;
+    out[2] = b * sootMul + 12 * sootIntensity;
     return { roughness, height };
   });
 
-  // 3. Dark carved sandstone ceiling slabs with subtle coffer seams and weathered paint
+  // 2b. Chiseled weathered desert limestone for oil-trough curbs, column plinths, and carved stonework (1:1 world-scaled UV)
+  const carvedSandstone = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+    const n = fbmTiled(seed, hCarved, u, v, 6);
+    const fine = tiledNoise2D(seed, hCarved ^ 0x3a71, u, v, 24);
+    const pits = tiledNoise2D(seed, hCarved ^ 0x7c19, u, v, 32);
+    // Horizontal sedimentary strata + fine mason chisel tooling striations
+    const strata = tiledNoise2D(seed, hCarved ^ 0x1e55, u * 0.5, v * 3.0, 6);
+    const chisel = tiledNoise2D(seed, hCarved ^ 0x92b3, u * 2.0, v * 8.0, 8);
+
+    // 2 dressed limestone blocks per U repeat (~0.58 m per slab along oil troughs) with hand-chiseled joint wobble
+    const blockCols = 2;
+    const wobble = (tiledNoise2D(seed, hCarved ^ 0x5521, u, v, 12) - 0.5) * 0.018;
+    const uShifted = (((u * blockCols + wobble) % 1) + 1) % 1;
+    const blockIdx = Math.floor((((u * blockCols + wobble) % blockCols) + blockCols) % blockCols);
+    const blockTone = 0.91 + toUnit(hashInts(seed, hCarved, blockIdx, 3)) * 0.16;
+
+    // Distance to nearest vertical mortar seam
+    const seamDist = Math.min(uShifted, 1 - uShifted);
+    const jointHalfW = 0.022;
+    const bevelW = 0.056;
+    const inJoint = seamDist < jointHalfW;
+    const inBevel = !inJoint && seamDist < bevelW;
+
+    // Subtle weathered horizontal hairline bedding crack across some blocks
+    const crackWave = Math.abs(v - (0.52 + 0.08 * (n - 0.5)));
+    const inCrack = !inJoint && crackWave < 0.010 && fine > 0.48;
+
+    // Pale weathered desert limestone base (balanced creamy-buff with cool mineral grain so firelight doesn't turn it terracotta)
+    let r = (206 + n * 24 + (strata - 0.5) * 16 + (chisel - 0.5) * 10) * blockTone;
+    let g = (196 + n * 22 + (strata - 0.5) * 14 + (chisel - 0.5) * 9) * blockTone;
+    let b = (176 + n * 18 + (strata - 0.5) * 12 + (chisel - 0.5) * 8) * blockTone;
+    let height = 0.64 + n * 0.16 + (chisel - 0.5) * 0.14;
+    let roughness = 0.84 + fine * 0.10;
+
+    // Limestone micro-pitting
+    if (pits < 0.24) {
+      const pitAmt = (0.24 - pits) / 0.24;
+      const pitDark = 1.0 - pitAmt * 0.28;
+      r *= pitDark;
+      g *= pitDark;
+      b *= pitDark;
+      height -= pitAmt * 0.28;
+      roughness = Math.min(0.98, roughness + pitAmt * 0.10);
+    }
+
+    if (inJoint) {
+      // Deep recessed chiseled mortar seam
+      const depth = 1.0 - seamDist / jointHalfW;
+      const mul = 0.32 + (1 - depth) * 0.22;
+      r *= mul;
+      g *= mul;
+      b *= mul;
+      height = 0.08 + (1 - depth) * 0.14;
+      roughness = 0.98;
+    } else if (inBevel) {
+      // Slightly chipped/worn pale stone shoulder catching grazing firelight beside the joint
+      const t = (seamDist - jointHalfW) / (bevelW - jointHalfW);
+      const chip = fine > 0.65 ? -0.14 : 0.09 * (1 - t);
+      r *= 1.0 + chip;
+      g *= 1.0 + chip;
+      b *= 1.0 + chip;
+      height = Math.max(0.28, height + (chip > 0 ? 0.16 * (1 - t) : -0.18));
+      roughness = chip > 0 ? 0.74 : 0.94;
+    } else if (inCrack) {
+      r *= 0.68;
+      g *= 0.66;
+      b *= 0.64;
+      height *= 0.52;
+      roughness = 0.96;
+    }
+
+    out[0] = r;
+    out[1] = g;
+    out[2] = b;
+    return { roughness, height: Math.max(0.05, Math.min(1.0, height)) };
+  });
+
+  // 3. Warm dusty desert sandstone ceiling slabs with weathered coffer seams and chipped stone grain
   const ceilingStone = buildPbrSet(size, size, 4, 8, (u, v, out) => {
     const n = fbmTiled(seed, hCeil, u, v, 8);
+    const fine = tiledNoise2D(seed, hCeil ^ 0x51a7, u, v, 32);
+    const colIdx = Math.floor(u * 3);
+    const rowIdx = Math.floor(v * 5);
+    const blockHash = ((colIdx * 73 + rowIdx * 199 + 17) % 29) / 29;
     const fu = (u * 3) % 1;
     const fv = (v * 5) % 1;
-    const seam = fu < 0.04 || fu > 0.96 || fv < 0.04 || fv > 0.96;
-    const mul = seam ? 0.55 : 1.0;
+    const seam = fu < 0.042 || fu > 0.958 || fv < 0.042 || fv > 0.958;
+    const bevel = !seam && (fu < 0.08 || fu > 0.92 || fv < 0.08 || fv > 0.92);
+    const mul = seam ? 0.46 : bevel ? 0.86 : 1.0;
+    const tone = 0.88 + blockHash * 0.22;
 
-    out[0] = (74 + n * 22) * mul;
-    out[1] = (64 + n * 18) * mul;
-    out[2] = (54 + n * 15) * mul;
-    return { roughness: seam ? 0.96 : 0.9, height: seam ? 0.25 : 0.65 + n * 0.22 };
+    out[0] = (118 + n * 28 + fine * 12) * tone * mul;
+    out[1] = (96 + n * 23 + fine * 10) * tone * mul;
+    out[2] = (72 + n * 18 + fine * 8) * tone * mul;
+    return {
+      roughness: seam ? 0.97 : 0.88 + fine * 0.06,
+      height: seam ? 0.2 : bevel ? 0.52 : 0.66 + n * 0.22 + fine * 0.08,
+    };
   });
 
   // 4. Monumental gilded & painted column wrap (matching S04 bands from base to capital)
@@ -447,20 +547,39 @@ export function createPillarsTextureAtlas(
     return { roughness: 0.18 + fine * 0.14, height: 0.56 + n * 0.28 };
   });
 
-  // 6. Green-patinated aged bronze (mirror stands, frames, braziers, sconces)
+  // 6. Weathered antique bronze with oxidized verdigris-green patina (mirror stands, frames, backs, braziers, sconces)
   const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hBronze, u, v, 8);
-    const patina = Math.max(0, Math.min(1, (n - 0.38) * 1.9));
-    // Blend dark bronze (#6e5434) with verdigris patina (#3e6452)
-    out[0] = 110 * (1 - patina) + 62 * patina;
-    out[1] = 84 * (1 - patina) + 102 * patina;
-    out[2] = 52 * (1 - patina) + 82 * patina;
-    return { roughness: 0.34 + patina * 0.32, height: 0.5 + n * 0.28 };
+    const fine = fbmTiled(seed, hBronze ^ 0x51a3, u * 3.0, v * 3.0, 5);
+    const pits = fbmTiled(seed, hBronze ^ 0x9b4d, u * 6.0, v * 6.0, 4);
+    // Authentic aged temple bronze with muted olive-verdigris patina in recesses and warm burnished crests
+    const patRaw = Math.max(0, Math.min(1, (n - 0.36) / 0.36));
+    const patina = patRaw * patRaw * (3 - 2 * patRaw) * 0.58;
+    const chalk = Math.max(0, Math.min(1, (n - 0.58) / 0.30)) * 0.36;
+    // Deep dark-bronze tarnish in hammered pits and streaks
+    const tarnish = Math.max(0, Math.min(1, (0.44 - fine) * 2.2)) * 0.42;
+    const pitDark = pits < 0.28 ? (0.28 - pits) * 1.1 : 0;
+    // Warm burnished antique bronze (#a88048 -> #4e3a22) blended with aged olive-verdigris (#4e8c72 -> dusty #78a890)
+    const bronzeR = 168 * (1 - tarnish) + 78 * tarnish;
+    const bronzeG = 128 * (1 - tarnish) + 58 * tarnish;
+    const bronzeB = 72 * (1 - tarnish) + 34 * tarnish;
+    const verdR = 78 * (1 - chalk) + 116 * chalk;
+    const verdG = 138 * (1 - chalk) + 166 * chalk;
+    const verdB = 108 * (1 - chalk) + 136 * chalk;
+    const shade = 0.92 + fine * 0.16 - pitDark * 0.24;
+    out[0] = (bronzeR * (1 - patina) + verdR * patina) * shade;
+    out[1] = (bronzeG * (1 - patina) + verdG * patina) * shade;
+    out[2] = (bronzeB * (1 - patina) + verdB * patina) * shade;
+    return {
+      roughness: Math.min(0.95, 0.26 + patina * 0.58 + tarnish * 0.14 + pitDark * 0.16),
+      height: Math.max(0.08, 0.52 + fine * 0.22 - pitDark * 0.34 + patina * 0.10),
+    };
   });
 
   const allSets = [
     sandstoneFloor,
     sandstoneWallRelief,
+    carvedSandstone,
     ceilingStone,
     gildedColumn,
     hammeredGold,
@@ -471,6 +590,7 @@ export function createPillarsTextureAtlas(
   return {
     sandstoneFloor,
     sandstoneWallRelief,
+    carvedSandstone,
     ceilingStone,
     gildedColumn,
     hammeredGold,

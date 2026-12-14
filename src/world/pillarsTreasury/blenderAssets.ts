@@ -136,6 +136,137 @@ function bindMaps(m: THREE.MeshStandardMaterial, [albedo, normal, orm]: Maps): v
   m.needsUpdate = true;
 }
 
+/**
+ * Distressed antique gold-leaf and aged-pigment shader pass for the Hall of Pillars column UV strip (u < 0.312).
+ * Replaces the uniform plastic ORM (constant roughness 0.40, metalness 0.25) with broken hammered-gold highlights,
+ * oxidized tarnish, chipped patches revealing matte weathered sandstone, desaturated aged pigments, and base soot.
+ */
+function applyHallPillarsDistressedGoldShader(material: THREE.MeshStandardMaterial): void {
+  material.customProgramCacheKey = () => 'hall_pillars_distressed_gold_v1';
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vPillarWorldPos;`,
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+vPillarWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vPillarWorldPos;
+
+float hpHash3(vec3 p) {
+  p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.23));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float hpNoise3(vec3 x) {
+  vec3 i = floor(x);
+  vec3 f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hpHash3(i + vec3(0,0,0)), hpHash3(i + vec3(1,0,0)), f.x),
+        mix(hpHash3(i + vec3(0,1,0)), hpHash3(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(hpHash3(i + vec3(0,0,1)), hpHash3(i + vec3(1,0,1)), f.x),
+        mix(hpHash3(i + vec3(0,1,1)), hpHash3(i + vec3(1,1,1)), f.x), f.y),
+    f.z
+  );
+}
+
+float hpFbm(vec3 p) {
+  float v = 0.0;
+  float a = 0.52;
+  for (int k = 0; k < 4; k++) {
+    v += a * hpNoise3(p);
+    p = p * 2.07 + vec3(3.1, -1.7, 2.3);
+    a *= 0.48;
+  }
+  return v;
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+float hpIsCol = step(vMapUv.x, 0.3120);
+float hpGoldMask = 0.0;
+float hpChipMask = 0.0;
+float hpTarnish = 0.0;
+float hpHammer = 0.0;
+if (hpIsCol > 0.5) {
+  vec3 wp = vPillarWorldPos;
+  // Detect intact gold-leaf pixels vs painted pigment bands / pre-baked stone chips
+  float cMax = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+  float cMin = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+  float chroma = cMax - cMin;
+  hpGoldMask = smoothstep(0.18, 0.38, diffuseColor.r) *
+               smoothstep(0.10, 0.24, diffuseColor.g) *
+               smoothstep(1.5, 2.4, diffuseColor.r / max(diffuseColor.b, 0.02)) *
+               smoothstep(0.12, 0.26, chroma);
+
+  // Multi-scale world-space distress unique to each of the 8 columns
+  float broad = hpFbm(wp * 0.95 + vec3(1.3, 0.4, -2.1));
+  float med = hpFbm(wp * 3.1 + vec3(-4.2, 2.7, 1.9));
+  hpHammer = hpFbm(wp * 11.5 + vec3(0.7, -3.3, 5.1));
+  float streaks = hpFbm(vec3(wp.x * 4.5, wp.y * 0.7, wp.z * 4.5));
+  hpTarnish = clamp((broad * 0.65 + streaks * 0.55 - 0.32) * 1.45, 0.0, 1.0);
+
+  // Chipped/flaking patches revealing matte weathered sandstone underneath
+  float chipField = broad * 0.58 + med * 0.42;
+  hpChipMask = smoothstep(0.62, 0.69, chipField) * (0.45 + 0.55 * smoothstep(-3.4, 2.5, wp.y));
+
+  // Desaturate all column pigments & gold so they read as aged temple finishes, not bright plastic
+  float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), mix(0.30, 0.36, hpGoldMask));
+
+  // Shift gold leaf from saturated orange-yellow to antique hammered brass-gold with oxidized mottling
+  vec3 antiqueGold = diffuseColor.rgb * vec3(0.86, 0.84, 0.78);
+  antiqueGold *= mix(1.06, 0.54, hpTarnish);
+  antiqueGold *= 0.88 + 0.24 * hpHammer;
+  diffuseColor.rgb = mix(diffuseColor.rgb, antiqueGold, hpGoldMask);
+
+  // Subtle grime & dust on painted pigment bands
+  diffuseColor.rgb *= mix(0.84 + 0.24 * med, 1.0, hpGoldMask);
+
+  // Exposed weathered pale-tan sandstone in chipped patches
+  vec3 bareStone = vec3(0.26, 0.20, 0.13) * (0.78 + 0.42 * hpHammer);
+  diffuseColor.rgb = mix(diffuseColor.rgb, bareStone, hpChipMask * 0.92);
+
+  // Subtle fire soot rising from the oil troughs along the lower column shaft
+  float sootZone = smoothstep(-0.9, -3.2, wp.y) * smoothstep(0.32, 0.72, streaks);
+  diffuseColor.rgb *= mix(1.0, 0.56, sootZone * 0.75);
+}`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+if (hpIsCol > 0.5) {
+  // Break up uniform plastic specular: burnished gold flecks vs tarnished gold vs matte pigment & bare stone
+  float goldRough = clamp(0.22 + 0.42 * hpTarnish + 0.26 * (1.0 - hpHammer), 0.18, 0.76);
+  float paintRough = clamp(0.78 + 0.14 * (1.0 - hpHammer), 0.72, 0.94);
+  roughnessFactor = mix(paintRough, goldRough, hpGoldMask);
+  roughnessFactor = mix(roughnessFactor, 0.93, hpChipMask);
+}`,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
+if (hpIsCol > 0.5) {
+  float goldMetal = clamp(0.86 - 0.38 * hpTarnish - 0.12 * (1.0 - hpHammer), 0.35, 0.90);
+  metalnessFactor = mix(0.03, goldMetal, hpGoldMask);
+  metalnessFactor *= (1.0 - hpChipMask * 0.95);
+}`,
+      );
+  };
+}
+
 /** Reads one asset whole. Partial/late reads never replace the visible room. */
 export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
   const [model, maps] = await Promise.allSettled([io.loadGlb(d.glb), readMaps(d, io)] as const);
@@ -166,6 +297,9 @@ export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): 
     metalness: 1.0,
   });
   bindMaps(material, owned);
+  if (d.id === 'hall_pillars') {
+    applyHallPillarsDistressedGoldShader(material);
+  }
 
   let triangles = 0;
   let drawCalls = 0;
