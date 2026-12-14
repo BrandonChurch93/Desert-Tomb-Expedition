@@ -1,6 +1,6 @@
 // Test-only Vitest setup file: records the longest event-loop block per test file
 // to out/work/gates/eventloop-490.jsonl. Never throws, skips, or slows tests.
-import { afterAll, beforeAll, beforeEach, expect } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LOG_PATH = join(ROOT, 'out', 'work', 'gates', 'eventloop-490.jsonl');
 const BEAT_MS = 25;
+// Capture real setTimeout at module load so vi.useFakeTimers() in any test cannot stall the yield.
+const realSetTimeout = globalThis.setTimeout;
 
 let maxBlockMs = 0;
 let lastBeat = performance.now();
@@ -50,6 +52,12 @@ beforeAll(() => {
 
 beforeEach(() => {
   if (!testFile) captureTestFile();
+});
+
+// Yield one macrotask turn after every test so consecutive synchronous CPU-heavy tests
+// (e.g. multi-scene Three.js builds) let Node's IPC loop service Vitest birpc heartbeats.
+afterEach(async () => {
+  await new Promise((resolve) => realSetTimeout(resolve, 0));
 });
 
 afterAll(() => {
