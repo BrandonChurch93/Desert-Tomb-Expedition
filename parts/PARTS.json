@@ -707,29 +707,25 @@
           "unit": "front",
           "id": "front.tomb-front-carved-face-in-the-cliff-with-a-star-",
           "name": "Tomb front: carved face in the cliff with a star frieze (seen again fallen in area 9)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/front/geometry.ts",
-              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
+              "path": "public/assets/front/tomb_facade.glb",
+              "sha256": "24ebaf24f742db1fd8cb4711c8706ae54bf8a4ab7f917bf5d596045bf67ee8d8"
             },
             {
-              "path": "src/world/front/index.ts",
-              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
+              "path": "public/assets/front/tomb_facade_albedo.png",
+              "sha256": "2493a593ccf7808e483da28aad87c1263bb05b25daa026311296d8ab55989ff0"
             },
             {
-              "path": "src/world/front/materials.ts",
-              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+              "path": "public/assets/front/tomb_facade_normal.png",
+              "sha256": "f0379bc0669412920e936b5891a468c29d91538c9edb7be59969bda0400df0a2"
             },
             {
-              "path": "src/world/front/spec.ts",
-              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
-            },
-            {
-              "path": "src/world/front/textures.ts",
-              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+              "path": "public/assets/front/tomb_facade_orm.png",
+              "sha256": "6512fe21f5138bac216a943d87e943d32fef0c9d4a7f4af9bba522d44fd54de0"
             }
           ],
           "standInSha256": {
@@ -739,7 +735,15 @@
             "src/world/front/spec.ts": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73",
             "src/world/front/textures.ts": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender/Python (public/assets/front/tomb_facade.glb + 1024px warm sandstone PBR maps written by pipeline/blender/front/build_tomb_facade.py with battered rock-cut cliff cheeks, monolithic dressed portal wall, 11-star 3D frieze, brow overhang, and stratified upper cliff; procedural duplicate and runtime surface pass removed per Rule 56), loaded by src/world/front/tombFacadeLoader.ts",
+          "script": "pipeline/blender/front/build_tomb_facade.py",
+          "mapScripts": {
+            "public/assets/front/tomb_facade_albedo.png": "pipeline/blender/front/build_tomb_facade.py",
+            "public/assets/front/tomb_facade_normal.png": "pipeline/blender/front/build_tomb_facade.py",
+            "public/assets/front/tomb_facade_orm.png": "pipeline/blender/front/build_tomb_facade.py"
+          },
+          "sourceBranch": "candidate/front-face-493",
+          "sourceCommit": "71145a3f5a6227484e8850850020d6263d2448dc"
         },
         {
           "unit": "front",
@@ -1675,7 +1679,7 @@
             "gallery",
             "escape"
           ],
-          "note": "hall_pillars_albedo.png and hall_pillars_orm.png are written by pipeline/pillars/bake_hall_pillars_maps.py; hall_pillars.glb and hall_pillars_normal.png were built in Blender in Integration 14 (e409d78c6, bpy scripts left out) and are not written by bake_hall_pillars_maps.py \u2014 set to stand-in per Ruling 489 item 3"
+          "note": "hall_pillars_albedo.png and hall_pillars_orm.png are written by pipeline/pillars/bake_hall_pillars_maps.py; hall_pillars.glb and hall_pillars_normal.png were built in Blender in Integration 14 (e409d78c6, bpy scripts left out) and are not written by bake_hall_pillars_maps.py — set to stand-in per Ruling 489 item 3"
         },
         {
           "unit": "pillars",
