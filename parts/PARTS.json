@@ -1618,13 +1618,13 @@
           "unit": "pillars",
           "id": "pillars.painted-gilded-columns-and-pillars",
           "name": "Painted gilded columns and pillars (three sizes)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 22 visible: 8 in area 4, 2 in area 5, about 12 in area 7; areas: 4, 5, 7, 9; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
               "path": "public/assets/pillars_treasury/hall_pillars.glb",
-              "sha256": "6761e2585cd994514c6ed5380f04dd87a46e0d2df6038cbbcd99d78f6bd766ff"
+              "sha256": "547bb8ff064d4c4d460acb040475f205bd486f50cb91d58ff1031796f93f2efb"
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_albedo.png",
@@ -1632,7 +1632,7 @@
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_normal.png",
-              "sha256": "f0ad7f1a5201974040332fd372e3d8033ed2e8d4b05630147093cddba2e5559e"
+              "sha256": "ef6bfe434137366f1c8fb6c004c5637dfd4cc200b9512d6ae750aef6f1a2955c"
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_orm.png",
@@ -1640,6 +1640,8 @@
             }
           ],
           "mapScripts": {
+            "public/assets/pillars_treasury/hall_pillars.glb": "pipeline/pillars/build_hall_pillars.py",
+            "public/assets/pillars_treasury/hall_pillars_normal.png": "pipeline/pillars/build_hall_pillars.py",
             "public/assets/pillars_treasury/hall_pillars_albedo.png": "pipeline/pillars/bake_hall_pillars_maps.py",
             "public/assets/pillars_treasury/hall_pillars_orm.png": "pipeline/pillars/bake_hall_pillars_maps.py"
           },
@@ -1659,7 +1661,10 @@
             "gallery",
             "escape"
           ],
-          "note": "hall_pillars_albedo.png and hall_pillars_orm.png are written by pipeline/pillars/bake_hall_pillars_maps.py; hall_pillars.glb and hall_pillars_normal.png were built in Blender in Integration 14 (e409d78c6, bpy scripts left out) and are not written by bake_hall_pillars_maps.py — set to stand-in per Ruling 489 item 3"
+          "note": "hall_pillars.glb and hall_pillars_normal.png rebuilt from scratch by deterministic zero-bpy script pipeline/pillars/build_hall_pillars.py; albedo and ORM baked by pipeline/pillars/bake_hall_pillars_maps.py",
+          "script": "pipeline/pillars/build_hall_pillars.py",
+          "sourceBranch": "candidate/pillars-columns-490",
+          "sourceCommit": "1be9531369ea6f137641643235eb8fcfa2dd95c5"
         },
         {
           "unit": "pillars",
