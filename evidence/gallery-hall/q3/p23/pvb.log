@@ -1,0 +1,12 @@
+SERVED FROM /dev/shm/q3/dist_p23b code b0ec6a15772a
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"fwd-out","sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"back-out","sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"near-out","sha":"210fb58ed2a8"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"s08-rough","sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"near-lit","median":1110.8,"least":1110.8,"greatest":1110.8,"draws":1,"drawCalls":147,"triangles":356313,"sha":"983f9e3a7729"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"back-lit","sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"fwd-lit","sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"look-rough-draw","median":2331.9,"least":2331.9,"greatest":2331.9,"draws":1,"drawCalls":255,"triangles":1129768,"sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"s08-film","sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"b0ec6a15772a","view":"look-film","sha":"skipped"}
+W1_DONE out/work/q3/p23/pvb

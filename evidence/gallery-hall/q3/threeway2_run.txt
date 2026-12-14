@@ -1,0 +1,12 @@
+SERVED FROM /dev/shm/q3/dist code 0b2f3ed1edd7
+WALL SCENE LIGHTS {"rootType":"Scene","rootName":"","lightsInScene":48,"shownLights":[["DirectionalLight","camp_sunset_sun",2.6,0,true,[71,35.1,72.7]],["HemisphereLight","camp_open_sky",1.05,0,false,[0,1,0]],["PointLight","camp_oil_lamp_light",0.936,4.2,false,[24.4,-0.2,52.2]],["PointLight","pillars_roof_hole_light",3.4,18,false,[0,4.9,-40]],["PointLight","treasury_wall_sconce_light",9.266,5.65,false,[6,-1.7,-38.6]]]}
+LEG gallery-fwd-rough asis null meshes swapped 0 calls 134 {"patched":0,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{}} c062cf71084b
+LEG gallery-fwd-rough halltorch {"color":"#ffae54","intensity":10.5,"distance":16,"decay":1.65,"at":[0.28,-1.96,-73.45]} meshes swapped 360 calls 134 {"patched":64,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{"MeshBasicMaterial":23,"ShaderMaterial":251}} ffaa2888542e
+LEG gallery-fwd-rough asistorch {"color":"#ffae54","intensity":10.5,"distance":16,"decay":1.65,"at":[0.28,-1.96,-73.45]} meshes swapped 0 calls 134 {"patched":64,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{"MeshBasicMaterial":23,"ShaderMaterial":251}} ab3e8e8299d1
+LEG gallery-fwd-rough asis null meshes swapped 0 calls 134 {"patched":64,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{"MeshBasicMaterial":23,"ShaderMaterial":251}} c062cf71084b
+LEG gallery-back-rough asis null meshes swapped 0 calls 159 {"patched":64,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{"MeshBasicMaterial":23,"ShaderMaterial":251}} 0f85c112684f
+LEG gallery-back-rough halltorch {"color":"#ffae54","intensity":10.5,"distance":16,"decay":1.65,"at":[-0.28,-1.97,-95.55]} meshes swapped 360 calls 159 {"patched":69,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{"MeshBasicMaterial":23,"ShaderMaterial":251}} 81761f1bdf23
+LEG gallery-back-rough asistorch {"color":"#ffae54","intensity":10.5,"distance":16,"decay":1.65,"at":[-0.28,-1.97,-95.55]} meshes swapped 0 calls 159 {"patched":69,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{"MeshBasicMaterial":23,"ShaderMaterial":251}} 237602645256
+LEG gallery-back-rough asis null meshes swapped 0 calls 159 {"patched":69,"missedDir":0,"missedHemi":0,"shaderLit":{},"otherTypes":{"MeshBasicMaterial":23,"ShaderMaterial":251}} 0f85c112684f
+console lines of concern 0 []
+THREEWAY_DONE /dev/shm/q3/threeway2

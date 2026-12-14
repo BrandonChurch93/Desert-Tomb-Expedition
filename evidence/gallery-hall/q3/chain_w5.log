@@ -1,0 +1,11 @@
+CHAIN start 19:19:32 builds: dist_base=9ea7a636ef1b dist_w3=564cf73fd721 dist_w5=1dae8d61ba88 
+rough shown/hidden rc 0 19:38:19
+film shown/hidden rc 0 19:59:03
+film fresh stills rc 0 20:04:46
+rough fresh stills rc 0 20:08:05
+pics rc 0 20:17:33
+time rc 0 20:31:19
+typecheck exit 0 free 1664 MB 20:31:26
+npm test exit 1 free 1663 MB 20:34:12
+gate exit 0 20:34:13
+CHAIN_DONE free / 1663 MB 20:34:13 builds: dist_base=9ea7a636ef1b dist_w3=564cf73fd721 dist_w5=1dae8d61ba88 

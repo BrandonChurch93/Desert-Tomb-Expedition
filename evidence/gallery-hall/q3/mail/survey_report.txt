@@ -1,0 +1,37 @@
+Gallery Hall builder to lead - Sat Dec 12 2026, 2:13 AM MT. ONE-PAGE TOGGLE COST SURVEY at the near-door view (your order of Dec 11, 9:16 PM). In work. Diagnostic only: nothing committed, nothing written to the tree, no hide kept. Head unchanged: quality3/hall 4301757127cebe8b3b988dd84c45c07d9cb7fe1a.
+
+METHOD (MEASURED unless marked). One page per pass, same host, rough tier 1280x720, fires lit, near-door view [0,-1.85,-78.0] -> [0,-1.6,-70.3] vfov 43, 30 draws per leg, base leg / row hidden / base leg for every row; saving = mean of the two base legs minus the row's median. Served from /dev/shm/q3/dist_t12 (a WHOLE build of the head, code a6c14b992813). After each pass everything was put back and the picture was byte-equal to the first (9d3bea9a both times).
+- Pass 1 (36 rows, 1:10-1:50 AM): base 964.7 ms, 147 draw calls, 356,313 triangles.
+- Pass 2a (7 shell rows, 1:51-2:04 AM): hiding any piece of the hall's shell makes the step 6 doorway clip stand down (as designed), which alone adds about 680 ms, so in pass 1 those rows read minus 48 to minus 72 percent and are NOT usable. They were measured again with the clip held down in EVERY leg (shell liner hidden throughout): base 1,642.4 ms, 146 calls, 356,297 triangles. Their percent is of that 1,642 ms frame, not of 965 ms.
+- Pass 2b (2:05-2:09 AM): the four rows whose base legs were more than 2 percent apart in pass 1 were measured again; base 968.7 ms.
+- Noise: rows that cannot save anything read between minus 11.6 and plus 9 ms, so anything under about 12 ms (1.2 percent) is noise (STATED from those rows).
+
+RANKED, largest saving first (ms saved | percent of the near-door frame | draw calls removed | triangles removed):
+ 1. End wall south and door hood (clip down): 225.1 ms | 13.57 % of 1,642 | 1 | 54
+ 2. Fill lamps, all four (gallery_foreground_bounce_fill and its three children): 133.1 ms | 13.86 % | 0 | 0
+    singly: side_bounce_fill_left 46.4 ms (4.82 %), side_bounce_fill_right 40.8 ms (4.23 %), foot_amber_glow 23.8 ms (2.48 %)
+ 3. Floor paving (clip down): 126.3 ms | 7.61 % of 1,642 | 1 | 2
+ 4. Sand heaps and drifts, all: 115.7 ms | 11.80 % | 2 | 1,722 - of which the drifts alone (arch_sand): 110.6 ms | 11.28 % | 1 | 1,722
+ 5. Lit air, all of it: 114.1 ms | 11.68 % | 20 | 10 - of which rolling floor dust and dust banks: 97.0 ms | 9.83 % | 8 | 10; light fans by the torches 9.4 ms (0.96 %, 8 calls); haze veils 3.8 ms; motes and embers minus 7.3 ms (second reading; the first, 17.5 ms, had base legs 3.0 % apart)
+ 6. Side wall murals (clip down): 97.5 ms | 5.85 % of 1,642 | 1 | 4
+ 7. Torch lamp left_3: 35.0 ms | 3.58 %; left_4: 23.8 ms | 2.43 % (second reading; first minus 9.5 with legs 2.2 % apart); right_4: 20.2 ms | 2.09 % (second reading; first 15.0 with legs 5.5 % apart); left_2: 8.6 ms; right_3: 7.0 and 8.4 ms (both readings had base legs 2.0-2.2 % apart: UNKNOWN beyond "small"); right_2: 3.9 ms
+ 8. Ceiling and beams (clip down): 21.7 ms | 1.32 % of 1,642 | 2 | 17,418 - beams alone 21.1 ms, ceiling alone 7.4 ms
+ 9. Pillars: 12.4 ms | 1.28 % | 1 | 54,720
+ In the noise (no measurable saving): flames and sparks minus 1.3; void curtain minus 1.4; wall torches with holders and flames minus 2.6 (3 calls, 9,634 tris); plinths minus 4.0 (2 calls, 2,470 tris); cobwebs minus 6.3 (3 calls, 1,942 tris); shadow casting off on the one light that casts (camp_sunset_sun, 512 map; no hall light casts) minus 6.4; floor mist, billows and banks of the polish file minus 10.2 (12 calls); mirror, the hall's room capture skipped, minus 10.4; far end wall (clip down) minus 6.5.
+ Not mine, for scale only (light-culling stays closed, I touch none of it): other rooms' point lamps (camp oil lamp, pillars roof hole, treasury sconce) 51.5 ms (5.31 %); the kings 13.9 ms (146,154 tris in view); the scorpion minus 11.6 (noise).
+ Cannot be measured by hiding: the shell liner (16 triangles; hiding it is what stands the clip down). "Light shafts": no such object exists at this head (the shaft trial is parked).
+
+WHAT IT SAYS (STATED). The cost at this view is shading area, not geometry: 54 triangles of end wall cost 225 ms, 54,720 of pillars cost 12 ms. With the clip at work, about 43 % of the frame that remains is: fill lamps 13.9 %, sand drifts 11.3 %, floor dust 9.8 %, torch lamps left_3 + left_4 + right_4 about 8 %.
+
+WIN-BACK STEPS I WOULD NAME, largest cost with least visible change:
+ A. Floor dust (97 ms): its three floor layers are 7.2 x 24 m sheets and the banks are 7.6 m wide; each pixel runs the full noise and the torch loop even where the card's own fades already make it zero. Step: test the cheap fades first and skip the rest where they are zero, or trim the sheets to where they can be non-zero. No change of look intended (0 px to be proven). Gain UNKNOWN until measured; ceiling 97 ms.
+ B. Sand drifts (110 ms): the drift is a blended sheet drawn over floor that was already shaded under it. Step: where the drift is fully opaque, let it hide the floor instead of blending over it (drift's opaque body first, floor after, feathered rim as now). No change of look intended (0 px to be proven); needs care at the rim. Gain UNKNOWN; part of the 126 ms floor and part of the 110 ms drift.
+ C. Fill lamps (133 ms for four): moving the two side fills and the foot glow into the baked sheets of the stone would save most of it, but kings, scorpion and sand answer those lamps live, so it CHANGES THE LOOK and reaches other units. Not started; I would send a picture and figures and wait for your word.
+ D. End wall (225 ms with the clip down): already cut in steps 1 and 3; what is left is its lit paint over about 70 % of the frame. No further step proposed.
+ Standing: the near-door view is at minus 38.61 % against 242c116b on the judge's host with the clip (Re-Judge 134), so no win-back is owed today; A and B matter if the clip hook is not carried into integration (my host: 1,642 ms clip down against about 1,540 ms for 242c116b, STATED from step 5, so about 100 ms would be needed). I do NOT start A or B now: by your 1:38 AM order the three gap trials come next. Say the word if you want A or B first.
+
+Escape states and the shell liner: no new measurement in this survey; what I sent with the escape-take run after step 6 stands.
+
+Linked builds: your five conditions of 1:38 AM are read and saved (mail 47); the proof run comes before the first gap trial build and is reported with it.
+Next: gap 1 (pale slivers behind the upper capitals). A read-only probe is running now to name the owner by code before anything is changed.
+Free space (MEASURED 2:10 AM MT): / 1,608 MB, /dev/shm 820 MB. Nothing deleted, nothing moved. Logs: out/work/q3/survey_near.log, survey_shell.log, survey_rerun.log (scratch, uncommitted).

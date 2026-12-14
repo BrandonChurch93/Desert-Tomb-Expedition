@@ -1,0 +1,11 @@
+SERVED FROM /dev/shm/q3/dist_t12 code a6c14b992813
+WALL lit-as-is {"mural-left":"36.4/23.2/30.4","mural-right":"50.1/35.8/45","dado-left":"40.5/13.7/6.1","dado-right":"54.2/21.7/10.8","jamb-left":"38.7/27.3/42.7","jamb-right":"40.1/27.6/39.6","hood":"49.9/30.3/37"}
+WALL off 4 gallery_foreground_bounce_fill,gallery_side_bounce_fill_left,gallery_side_bounce_fill_right,gallery_foot_amber_glow
+WALL fills-off {"mural-left":"24.6/14.4/21.6","mural-right":"24.5/14.6/22.4","dado-left":"27.8/8.2/3.8","dado-right":"27.6/8.2/3.9","jamb-left":"24.9/18.1/33.9","jamb-right":"23.9/16.3/28.2","hood":"32.6/19.5/28"}
+WALL off 6 gallery_torch_light_left_2,gallery_torch_light_left_3,gallery_torch_light_left_4,gallery_torch_light_right_2,gallery_torch_light_right_3,gallery_torch_light_right_4
+WALL fills-and-torch-lamps-off {"mural-left":"24.6/14.4/21.6","mural-right":"24.5/14.6/22.4","dado-left":"27.8/8.2/3.8","dado-right":"27.6/8.2/3.9","jamb-left":"24.9/18.1/33.9","jamb-right":"23.9/16.3/28.2","hood":"32.6/19.5/28"}
+WALL off 3 camp_sunset_sun,camp_open_sky,camp_oil_lamp_light
+WALL only-baked-left {"mural-left":"24.1/13.9/20.8","mural-right":"24.1/14.2/21.6","dado-left":"27.1/7.9/3.7","dado-right":"26.9/7.9/3.8","jamb-left":"24.6/17.7/33","jamb-right":"23.7/15.9/27.4","hood":"32.2/19/27.4"}
+WALL lit-as-is2 {"mural-left":"36.4/23.2/30.4","mural-right":"50.1/35.8/45","dado-left":"40.5/13.7/6.1","dado-right":"54.2/21.7/10.8","jamb-left":"38.7/27.3/42.7","jamb-right":"40.1/27.6/39.6","hood":"49.9/30.3/37"}
+WALL lights shown camp_sunset_sun:DirectionalLight:0.04 | camp_open_sky:HemisphereLight:0.06 | camp_oil_lamp_light:PointLight:0.94 | pillars_roof_hole_light:PointLight:3.40 | treasury_wall_sconce_light:PointLight:9.27 | gallery_torch_light_left_2:PointLight:2.75 | gallery_torch_light_left_3:PointLight:2.96 | gallery_torch_light_left_4:PointLight:2.77 | gallery_torch_light_right_2:PointLight:2.69 | gallery_torch_light_right_3:PointLight:3.10 | gallery_torch_light_right_4:PointLight:2.91 | gallery_foreground_bounce_fill:PointLight:2.60 | gallery_side_bounce_fill_left:PointLight:5.00 | gallery_side_bounce_fill_right:PointLight:1.50 | gallery_foot_amber_glow:PointLight:2.40 | phase3_carried_torch_light:PointLight:16.53
+WALL_DONE

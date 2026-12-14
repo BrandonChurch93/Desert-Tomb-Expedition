@@ -1,0 +1,7 @@
+SERVED FROM /dev/shm/q3/dist_p22a code a483ba9ae55c
+W1 {"leg":1,"mode":"trial","code":"a483ba9ae55c","view":"s08-rough","sha":"f848fc417a5b"}
+W1 {"leg":1,"mode":"trial","code":"a483ba9ae55c","view":"near-lit","median":1003.5,"least":1003.5,"greatest":1003.5,"draws":1,"drawCalls":147,"triangles":356313,"sha":"skipped"}
+W1 {"leg":1,"mode":"trial","code":"a483ba9ae55c","view":"back-lit","sha":"1514cab58a3b"}
+W1 {"leg":1,"mode":"trial","code":"a483ba9ae55c","view":"fwd-lit","sha":"e0c6b39ca405"}
+W1 {"leg":1,"mode":"trial","code":"a483ba9ae55c","view":"look-rough-draw","median":2330.1,"least":2330.1,"greatest":2330.1,"draws":1,"drawCalls":255,"triangles":1129768,"sha":"9d3a3c9152d5"}
+W1_DONE out/work/q3/p22/pv

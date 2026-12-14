@@ -1,0 +1,8 @@
+CHAIN start 04:19:22 builds: dist_t15=330098ff1e83 dist_t16=4b88134d5f4d 
+pics rc 0 04:28:54
+time rc 0 04:40:48
+extra rc 0 04:42:32
+typecheck exit 0 free 1441 MB 04:42:40
+npm test exit 0 free 1441 MB 04:47:00
+gate exit 0 04:47:01
+CHAIN_DONE free / 1441 MB /dev/shm 1010 MB 04:47:01 builds: dist_t15=330098ff1e83 dist_t16=4b88134d5f4d 

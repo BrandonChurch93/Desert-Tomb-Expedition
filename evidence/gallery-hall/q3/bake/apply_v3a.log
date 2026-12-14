@@ -1,0 +1,24 @@
+/home/user/workspace/dte/out/work/q3/bake/apply_south_v2.py:69: RuntimeWarning: All-NaN slice encountered
+  med = np.nanmedian(shifts(vv, MEDR), axis=0)                      # among the surface's own texels only
+texels: {'face': 44993, 'jamb_l': 731, 'jamb_r': 731, 'hood': 3456, 'reveal_l': 600, 'reveal_r': 600, 'jamb_side_l': 360, 'jamb_side_r': 420, 'hood_side_l': 320, 'hood_side_r': 320, 'head': 270, 'hood_top': 144, 'sill': 180}
+  torch_left_2   face mean baked 0.1619 cleaned 0.1619, largest 0.341
+  torch_left_3   face mean baked 0.0592 cleaned 0.0592, largest 0.103
+  torch_left_4   face mean baked 0.0320 cleaned 0.0320, largest 0.054
+  torch_right_2  face mean baked 0.1629 cleaned 0.1629, largest 0.341
+pack_0.png layers ['torch_left_2', 'torch_left_3', 'torch_left_4', 'torch_right_2'] texels changed 57461 outside the window 0 bytes 898713 -> 885897 side chunks ['gAMA', 'eXIf', 'oFFs', 'tEXt']
+  torch_left_5   face mean baked 0.0189 cleaned 0.0189, largest 0.035
+  torch_right_3  face mean baked 0.0590 cleaned 0.0590, largest 0.099
+  torch_right_4  face mean baked 0.0322 cleaned 0.0322, largest 0.058
+  torch_right_5  face mean baked 0.0188 cleaned 0.0188, largest 0.033
+pack_1.png layers ['torch_left_5', 'torch_right_3', 'torch_right_4', 'torch_right_5'] texels changed 57461 outside the window 0 bytes 969995 -> 951245 side chunks ['gAMA', 'eXIf', 'oFFs', 'tEXt']
+  torch_left_6   face mean baked 0.0118 cleaned 0.0118, largest 0.024
+  torch_left_7   face mean baked 0.0082 cleaned 0.0063, largest 0.014
+  torch_right_6  face mean baked 0.0120 cleaned 0.0120, largest 0.025
+  torch_right_7  face mean baked 0.0080 cleaned 0.0063, largest 0.014
+pack_2.png layers ['torch_left_6', 'torch_left_7', 'torch_right_6', 'torch_right_7'] texels changed 57458 outside the window 0 bytes 914629 -> 906904 side chunks ['gAMA', 'eXIf', 'oFFs', 'tEXt']
+  torch_left_8   face mean baked 0.0060 cleaned 0.0040, largest 0.009
+  torch_left_9   face mean baked 0.0053 cleaned 0.0044, largest 0.008
+  torch_right_8  face mean baked 0.0060 cleaned 0.0041, largest 0.009
+  torch_right_9  face mean baked 0.0053 cleaned 0.0043, largest 0.009
+pack_3.png layers ['torch_left_8', 'torch_left_9', 'torch_right_8', 'torch_right_9'] texels changed 55170 outside the window 0 bytes 770008 -> 766934 side chunks ['gAMA', 'eXIf', 'oFFs', 'tEXt']
+APPLY_SOUTH_END

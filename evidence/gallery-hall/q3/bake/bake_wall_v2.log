@@ -1,0 +1,628 @@
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node pillar
+08:56:48 | INFO: glTF import finished in 0.01s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node plinth
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node plinth_broken
+08:56:48 | INFO: glTF import finished in 0.01s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node torch
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node wall_side
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node floor
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node ceiling
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node ceiling_crack
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node beam
+08:56:48 | INFO: glTF import finished in 0.02s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node end_wall
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node end_wall_south
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node torch_holder
+08:56:48 | INFO: glTF import finished in 0.00s
+08:56:48 | INFO: Data are loaded, start creating Blender stuff
+08:56:48 | INFO: Blender create Mesh node sand
+08:56:48 | INFO: glTF import finished in 0.01s
+baking alone: end_wall_south polygons 130
+hall: polygons 86018 bounds (blender) [-4.8  70.2  -3.54] [  4.8 105.    3. ] materials 12
+king stand-ins in the bake: 16
+Blender 4.5.17 LTS (hash 2f5ec98689b8 built 2026-11-24 01:31:29)
+Fra:1 Mem:101.41M (Peak 101.41M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:101.41M (Peak 101.41M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:101.57M (Peak 101.57M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:101.63M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:101.63M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:101.58M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:101.59M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:101.59M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:101.59M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:101.59M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:101.59M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:101.59M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:101.61M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:101.61M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:101.61M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:101.62M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:101.62M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:101.60M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:101.60M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:101.60M (Peak 101.63M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:101.66M (Peak 101.66M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:101.66M (Peak 101.66M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:101.66M (Peak 101.66M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:101.66M (Peak 101.66M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:101.66M (Peak 101.66M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:101.67M (Peak 101.67M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:101.67M (Peak 101.67M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:101.67M (Peak 101.67M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:101.68M (Peak 101.68M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:101.64M (Peak 101.68M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:101.66M (Peak 101.68M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:101.66M (Peak 101.68M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:101.66M (Peak 101.68M) | Time:499160:56:48.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:110.64M (Peak 120.98M) | Time:499160:56:48.55 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 120.98M) | Time:499160:56:48.55 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_2 torchIndex 0 fire [-3.4, -1.0, -77.35] mean 0.008587 seconds 44.0
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:57:32.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499160:57:32.50 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499160:57:32.50 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_3 torchIndex 1 fire [-3.4, -1.0, -80.85] mean 0.003022 seconds 41.6
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:14.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499160:58:14.07 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499160:58:14.07 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_4 torchIndex 2 fire [-3.4, -1.0, -84.35] mean 0.001616 seconds 41.8
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.22M (Peak 300.85M) | Time:499160:58:55.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499160:58:55.89 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499160:58:55.89 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_5 torchIndex 3 fire [-3.4, -1.0, -87.85] mean 0.000941 seconds 40.7
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.96M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.22M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.22M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.22M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.22M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.23M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.23M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.22M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.73M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.73M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.73M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.74M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.74M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.74M (Peak 300.85M) | Time:499160:59:36.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499160:59:36.59 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499160:59:36.59 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_6 torchIndex 4 fire [-3.4, -1.0, -91.35] mean 0.00059 seconds 41.5
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:00:18.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:00:18.11 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:00:18.11 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_7 torchIndex 5 fire [-3.4, -1.0, -94.85] mean 0.000408 seconds 40.3
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:00:58.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:00:58.43 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:00:58.43 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_8 torchIndex 6 fire [-3.4, -1.0, -98.35] mean 0.000291 seconds 40.3
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.67 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:01:38.68 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:01:38.70 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:01:38.70 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_9 torchIndex 7 fire [-3.4, -1.0, -101.85] mean 0.000261 seconds 40.6
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.11M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.23M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.73M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.73M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.73M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.73M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.74M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.74M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.74M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:104.74M (Peak 300.85M) | Time:499161:02:19.31 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:02:19.33 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:02:19.33 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_2 torchIndex 8 fire [3.4, -1.0, -77.35] mean 0.008604 seconds 44.2
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:03:03.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:03:03.58 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:03:03.58 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_3 torchIndex 9 fire [3.4, -1.0, -80.85] mean 0.002999 seconds 42.0
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:03:45.57 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:03:45.60 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:03:45.60 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_4 torchIndex 10 fire [3.4, -1.0, -84.35] mean 0.001602 seconds 42.1
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.17M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:04:27.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:04:27.65 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:04:27.65 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_5 torchIndex 11 fire [3.4, -1.0, -87.85] mean 0.000967 seconds 41.5
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:05:09.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:05:09.13 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:05:09.13 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_6 torchIndex 12 fire [3.4, -1.0, -91.35] mean 0.000583 seconds 41.0
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:104.20M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.21M (Peak 300.85M) | Time:499161:05:50.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:05:50.12 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:05:50.12 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_7 torchIndex 13 fire [3.4, -1.0, -94.85] mean 0.0004 seconds 41.0
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:06:31.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:06:31.07 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:06:31.07 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_8 torchIndex 14 fire [3.4, -1.0, -98.35] mean 0.000303 seconds 40.7
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:103.95M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:104.12M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:104.16M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:104.13M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.007
+Fra:1 Mem:104.14M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:104.15M (Peak 300.85M) | Time:499161:07:11.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:110.64M (Peak 300.85M) | Time:499161:07:11.77 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:110.63M (Peak 300.85M) | Time:499161:07:11.77 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_right_9 torchIndex 15 fire [3.4, -1.0, -101.85] mean 0.000263 seconds 41.1
+SOUTH_BAKE_DONE
+
+Blender quit

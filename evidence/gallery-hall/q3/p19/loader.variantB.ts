@@ -1,0 +1,911 @@
+// Loader for the hall of the Gallery of Kings (Area 7): pillars, plinths, walls, ceiling, beams, floor,
+// wall torches and the walker's torch holder. The meshes, maps and sheets of baked light lie under
+// public/assets/gallery/architecture/. Nothing is fetched from another host.
+//
+// Uses the unified Gallery lighting law (src/world/gallery/lighting.ts):
+// - Each torch's light is a sheet of its own (lightmaps/torch_<side>_<n>.png, Phase 0 RGBM power 4).
+// - The sheets of lit torches are summed into one half-float sheet, tinted by look.file / lightmaps.json.
+// - Gold and glazed stone mirror the shared room capture (GalleryEnvCapture), re-made when fires change.
+
+import * as THREE from 'three';
+import { isPartStandIn } from '../../../parts/register';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createSouthDoorwayScissor } from './doorwayScissor';
+import { createShellLiner } from './shellLiner';
+import {
+  applyGalleryGrounding,
+  applyGalleryCeilingBounce,
+  applyGalleryUpperShade,
+  createGalleryForeFill,
+  createGalleryAir,
+  createGalleryCeilingOpening,
+  createGalleryPolishUniforms,
+  GALLERY_POLISH,
+  setGalleryPolishLit,
+  type GalleryCeilingOpeningRig,
+} from '../polish';
+import {
+  applyGalleryFireLight,
+  computeBakeTint,
+  createGalleryEnvCapture,
+  createGalleryLampList,
+  createGalleryLightUniforms,
+  GALLERY_LIGHTING_CONFIG,
+  GALLERY_NO_LIGHT_CAP,
+  type GalleryEnvCapture,
+  type GalleryLampList,
+  type GalleryLightUniforms,
+} from '../lighting';
+import { buildPlinthRubbleMesh } from './rubble';
+
+export const ARCH_BASE_URL = '/assets/gallery/architecture';
+/** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
+export const GALLERY_CRACK_SEED = 7;
+export const ARCH_RGBM_POWER = 4;
+
+/** Distances of the fixed torches' live lights in the scene (all torches share look.file distance 14.5 m). */
+export const ARCH_FIXED_LIGHT_DISTANCES: readonly [number, number] = [
+  GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+  GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+];
+/** All fixed torches share the common live specular scale from config/look.json. */
+export const ARCH_BAY1_GLINT_SCALE = GALLERY_LIGHTING_CONFIG.torchLiveSpecularScale;
+
+export interface ArchPartDef {
+  readonly glb: string;
+  readonly triangles: number;
+  readonly maps: readonly [number, number];
+  readonly wrap: boolean;
+  /** The part whose maps this part reads (itself, unless it shares another part's set). */
+  readonly mapsOf?: string;
+  /** The albedo carries alpha (cobwebs): drawn see-through, from both sides, after the solid parts. */
+  readonly alpha?: boolean;
+}
+
+export interface ArchPlacement {
+  readonly id: string;
+  readonly part: string;
+  readonly position: readonly [number, number, number];
+  readonly turnYDeg: number;
+  /** x, y, w, h in the sheet of baked light, v up. */
+  readonly lightmapRect: readonly [number, number, number, number];
+  /** Shift of the first UV set for this placing (the right wall's painting is slid to its own pillars). */
+  readonly uvOffset?: readonly [number, number];
+  /** Set where the placing has no rectangle of its own and reads the baked light of a neighbour of this part. */
+  readonly lightFrom?: string;
+}
+
+export interface ArchPlacementFile {
+  readonly parts: Record<string, ArchPartDef>;
+  readonly placements: readonly ArchPlacement[];
+}
+
+export interface ArchLightLayer {
+  readonly id: string;
+  readonly name: string;
+  /** Index in the gallery's sixteen torches (left 2..9 are 0..7, right 2..9 are 8..15). */
+  readonly torchIndex: number;
+  readonly firePosition: readonly [number, number, number];
+  readonly file: string;
+  readonly range: number;
+  /** packed4_pow4: channel index (0..3 = r, g, b, a) holding this torch. */
+  readonly channel?: number;
+}
+
+export interface ArchLightFile {
+  readonly encoding: 'rgbm_pow4' | 'packed4_pow4';
+  readonly power: number;
+  readonly premultiplyAlpha: boolean;
+  readonly width: number;
+  readonly height: number;
+  readonly lightColor?: readonly [number, number, number];
+  readonly layers: readonly ArchLightLayer[];
+}
+
+/** No cap on the baked light of a part, and the cap on the torch's own body (linear, after the tint). */
+export const ARCH_NO_LIGHT_CAP = GALLERY_NO_LIGHT_CAP;
+export const ARCH_TORCH_LIGHT_CAP = GALLERY_LIGHTING_CONFIG.torchLightCap;
+
+/** From this far before the south end wall's front (m) its list leaves the fixed torches' glint out; nearer, and behind, it is kept. */
+export const ARCH_WALL_GLINT_FROM_M = 0.3;
+
+/** Where the zone picture that the gold mirrors is taken: the aisle, among the six torches LOOK has lit. */
+export const ARCH_MIRROR_AT: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.zoneMirrorAt;
+
+/** Which of the kit's parts each mesh serves (parts/PARTS.json ids, as the first bay names them). */
+export const ARCH_PART_IDS: Record<string, string> = {
+  pillar: 'pillars.painted-gilded-columns-and-pillars',
+  plinth: 'gallery.plinths-under-the-kings',
+  plinth_broken: 'gallery.plinths-under-the-kings',
+  sand: 'ramp.stone-floor-slabs',
+  wall_side: 'gallery.painted-side-walls-of-the-gallery',
+  end_wall: 'gallery.painted-side-walls-of-the-gallery',
+  end_wall_south: 'gallery.painted-side-walls-of-the-gallery',
+  beam: 'gallery.beams-along-the-gallery-with-a-row-of-small-upri',
+  ceiling: 'gallery.star-painted-ceilings',
+  ceiling_crack: 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s',
+  floor: 'ramp.stone-floor-slabs',
+  torch: 'ramp.wall-torches-in-holders',
+  torch_holder: 'ramp.wall-torches-in-holders',
+  cobweb: 'ramp.cobwebs',
+};
+
+/** Where a point of a placing's second UV set (glTF, v down) lies in the summed sheet (texture space, v down). */
+export function lightmapUv(
+  uv1: readonly [number, number],
+  rect: readonly [number, number, number, number],
+): [number, number] {
+  const u = rect[0] + uv1[0] * rect[2];
+  const vUp = rect[1] + (1 - uv1[1]) * rect[3];
+  return [u, 1 - vUp];
+}
+
+/** The matrix of one placing: turned about y, then moved to its place. */
+export function placementMatrix(p: ArchPlacement): THREE.Matrix4 {
+  const m = new THREE.Matrix4().makeRotationY((p.turnYDeg * Math.PI) / 180);
+  m.setPosition(p.position[0], p.position[1], p.position[2]);
+  return m;
+}
+
+/** Deterministic flicker of one torch's baked light (never Math.random, never the wall clock). */
+export function torchFlicker(torchIndex: number, timeS: number): number {
+  const a = Math.sin(timeS * 9.7 + torchIndex * 2.399) * 0.045;
+  const b = Math.sin(timeS * 23.1 + torchIndex * 1.618) * 0.025;
+  return 1 + a + b;
+}
+
+export interface ArchLightUniforms {
+  uArchLight: { value: THREE.Texture | null };
+  uArchGain: { value: number };
+  uArchGlow: { value: number };
+  uArchFixed: { value: THREE.Vector3 };
+  uArchEnv: { value: number };
+  uArchTint: { value: THREE.Vector3 };
+}
+
+/**
+ * Compatibility wrapper around the unified `applyGalleryFireLight` for architecture instanced meshes
+ * and unit tests that construct `ArchLightUniforms`.
+ */
+export function applyArchLight(
+  material: THREE.MeshStandardMaterial,
+  uniforms: ArchLightUniforms,
+  maxLight = ARCH_NO_LIGHT_CAP,
+): void {
+  const unified: GalleryLightUniforms = {
+    uGalleryLight: uniforms.uArchLight,
+    uGalleryRange: { value: 1.0 },
+    uGalleryIntensity: { value: 1.0 },
+    uGalleryGain: uniforms.uArchGain,
+    uGalleryGlow: uniforms.uArchGlow,
+    uGalleryGoldGlowScale: { value: GALLERY_LIGHTING_CONFIG.goldGlowScale },
+    uGalleryEnv: uniforms.uArchEnv,
+    uGalleryLocalCapture: { value: 0.0 },
+    uGalleryTint: uniforms.uArchTint,
+    uGalleryFixed: uniforms.uArchFixed,
+  };
+  applyGalleryFireLight(material, {
+    uniforms: unified,
+    maxLight,
+    instanced: true,
+    decodeRgbmPow4: false,
+  });
+}
+
+const SUM_VERTEX = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4( position.xy, 0.0, 1.0 );
+}`;
+
+const SUM_FRAGMENT = `
+uniform sampler2D tLayer;
+uniform float uScale;
+uniform vec4 uChan;
+uniform vec3 uColor;
+varying vec2 vUv;
+void main() {
+  vec4 t = texture2D( tLayer, vUv );
+  if ( dot( uChan, uChan ) > 0.5 ) {
+    float c = dot( t, uChan );
+    float c2 = c * c;
+    gl_FragColor = vec4( uColor * ( c2 * c2 * uScale ), 1.0 );
+  } else {
+    float a2 = t.a * t.a;
+    gl_FragColor = vec4( t.rgb * a2 * a2 * uScale, 1.0 );
+  }
+}`;
+
+const PACKED_CHANNELS: readonly [number, number, number, number][] = [
+  [1, 0, 0, 0],
+  [0, 1, 0, 0],
+  [0, 0, 1, 0],
+  [0, 0, 0, 1],
+];
+
+export interface LoadedGalleryArchitecture {
+  readonly group: THREE.Group;
+  readonly meshes: THREE.InstancedMesh[];
+  readonly placement: ArchPlacementFile;
+  readonly layers: readonly ArchLightLayer[];
+  readonly uniforms: ArchLightUniforms;
+  readonly triangles: number;
+  /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
+  readonly preloadAllLayers: () => Promise<void>;
+  readonly dispose: () => void;
+}
+
+/**
+ * Smooth, noise-modulated height/edge alpha feather for the flanking sand-drift mesh (`arch_sand`).
+ * Lifts the thin inner edge slightly above the flat flagstone plane (`y = 0`) so it never creates
+ * a hard 1-pixel z-buffer intersection seam, then fades fragment alpha across `y in [0, 0.075m]`
+ * modulated by multi-octave wind-drift and sand-grain noise while keeping thicker outer drifts
+ * (`y > 0.085m`, where floor lightmaps are dark) 100% opaque.
+ */
+function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
+  material.transparent = true;
+  material.depthWrite = false;
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = -1;
+  material.polygonOffsetUnits = -2;
+  const prevCompile = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r11`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prevCompile(shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vSandLocalPos;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vSandLocalPos = position;
+// Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
+// and float it slightly above y=0 so the feathered alpha apron blends over bright stone
+// while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
+float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+transformed.x -= sign(position.x) * 0.52 * sandLipT;
+transformed.y = max(transformed.y, 0.005 * sandLipT);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vSandLocalPos;
+float sandHash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float sandValNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = sandHash21(i);
+  float b = sandHash21(i + vec2(1.0, 0.0));
+  float c = sandHash21(i + vec2(0.0, 1.0));
+  float d = sandHash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float sandEdgeFbm(vec2 p) {
+  float v = 0.0;
+  v += 0.55 * sandValNoise(p);
+  v += 0.30 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
+  v += 0.15 * sandValNoise(p * 7.9 + vec2(3.7, 19.2));
+  return v;
+}`,
+      )
+      .replace(
+        '#include <alphamap_fragment>',
+        `#include <alphamap_fragment>
+{
+  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
+  float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
+  // A drift ends in a lip, not a haze: the sand comes in over 7 mm of its height (it was 35 mm), along a line the
+  // wind noise scallops. The noise scales the height instead of adding to it, so at the mesh's own rim (height 0,
+  // give or take 4 mm; the scale is under 1.73) the sand is never there and the rim's straight runs never show.
+  float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.1 + (sandGrainN - 0.5) * 0.35;
+  // With the fires out the 7 mm lip read as a cut line against the darker slabs. It now comes in over 14 mm
+  // (0.006 to 0.020 m; the old haze was 35 mm), so the edge is a few centimetres of floor wide, still a lip.
+  float sandLipH = vSandLocalPos.y * edgeScale;
+  float edgeAlpha = smoothstep(0.006, 0.020, sandLipH);
+  // A thin veil of dust on the paving just outside the lip (a tenth to a quarter, grainy, gone at the mesh's rim).
+  edgeAlpha = max(edgeAlpha, 0.18 * smoothstep(0.0005, 0.006, sandLipH) * (0.55 + 0.9 * sandGrainN));
+  // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
+  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
+  diffuseColor.a *= edgeAlpha;
+  // Sand banked against the plinths' bases (1.6 m x 1.2 m, every 3.5 m, inner faces 2.65 m from the middle line; the
+  // broken one on the left is left alone): a dark crease where sand meets stone, a pale crest the wind has banked
+  // just out from it, strongest at the corners, and fine ripples that follow the base round and die out by 0.34 m.
+  float plinthZ = vSandLocalPos.z - 1.45;
+  float plinthK = clamp(floor(plinthZ / 3.5 + 0.5), -4.0, 3.0);
+  vec2 plinthD = max(abs(vec2(abs(vSandLocalPos.x) - 3.45, plinthZ - 3.5 * plinthK)) - vec2(0.8, 0.6), 0.0);
+  float bankD = length(plinthD);
+  if (bankD < 0.42 && !(vSandLocalPos.x < 0.0 && plinthK == 1.0)) {
+    float bankCrest = (bankD - 0.045 - 0.06 * sandDriftN) / 0.035;
+    float bankCorner = 1.0 + 0.55 * clamp(min(plinthD.x, plinthD.y) * 25.0, 0.0, 1.0);
+    float bank = -0.36 * exp(-bankD / 0.022)
+      + 0.16 * exp(-bankCrest * bankCrest) * bankCorner
+      + 0.05 * sin(bankD * 174.5 + 6.0 * sandDriftN) * clamp(1.0 - bankD / 0.34, 0.0, 1.0) * clamp(bankD * 10.0, 0.0, 1.0);
+    diffuseColor.rgb *= 1.0 + bank * clamp((0.42 - bankD) * 12.5, 0.0, 1.0);
+  }
+}`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
+function loadTexture(
+  loader: THREE.TextureLoader,
+  url: string,
+  colorSpace: THREE.ColorSpace,
+  wrap: boolean,
+): Promise<THREE.Texture> {
+  return new Promise((resolve, reject) => {
+    loader.load(
+      url,
+      (tex) => {
+        tex.colorSpace = colorSpace;
+        tex.flipY = false;
+        tex.wrapS = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+        tex.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      reject,
+    );
+  });
+}
+
+async function fetchJson<T>(url: string): Promise<T | null> {
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  return (await res.json()) as T;
+}
+
+/** Loads the hall from the site's own public/ folder. */
+export async function loadGalleryArchitecture(
+  options: {
+    baseUrl?: string;
+    gain?: number;
+    glow?: number;
+    mirror?: number;
+    mirrorAt?: readonly [number, number, number];
+    lit?: readonly boolean[];
+    envCapture?: GalleryEnvCapture;
+  } = {},
+): Promise<LoadedGalleryArchitecture> {
+  const baseUrl = options.baseUrl ?? ARCH_BASE_URL;
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const placement = await fetchJson<ArchPlacementFile>(`${baseUrl}/placement.json`);
+  if (!placement) throw new Error('gallery architecture: placement.json did not load');
+  const lightFile = await fetchJson<ArchLightFile>(`${baseUrl}/lightmaps/lightmaps.json`);
+  const layers = lightFile?.layers ?? [];
+
+  const disposables: Array<{ dispose(): void }> = [];
+
+  // The sheets of baked light, one a torch, and the sheet they are summed into.
+  const sumW = lightFile?.width ?? 4;
+  const sumH = lightFile?.height ?? 4;
+  const sumTarget = new THREE.WebGLRenderTarget(sumW, sumH, {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBAFormat,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    depthBuffer: false,
+    stencilBuffer: false,
+    generateMipmaps: false,
+  });
+  sumTarget.texture.colorSpace = THREE.NoColorSpace;
+  disposables.push(sumTarget);
+
+  const sumScene = new THREE.Scene();
+  const sumCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const sumGeometry = new THREE.PlaneGeometry(2, 2);
+  disposables.push(sumGeometry);
+  const layerMaterials: THREE.ShaderMaterial[] = [];
+  const layerWanted: (Promise<void> | null)[] = layers.map(() => null);
+  const layerHere: boolean[] = layers.map(() => false);
+  const sheetWanted = new Map<string, Promise<THREE.Texture>>();
+  const bakeLampColor = lightFile?.lightColor ?? [1.0, 0.6, 0.27];
+  let onLayerHere: () => void = () => undefined;
+
+  const fetchLayer = (i: number): Promise<void> => {
+    const known = layerWanted[i];
+    if (known) return known;
+    const file = layers[i]!.file;
+    let sheet = sheetWanted.get(file);
+    if (!sheet) {
+      sheet = loadTexture(texLoader, `${baseUrl}/lightmaps/${file}`, THREE.NoColorSpace, false).then((tex) => {
+        tex.premultiplyAlpha = false;
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = 1;
+        tex.needsUpdate = true;
+        disposables.push(tex);
+        return tex;
+      });
+      sheetWanted.set(file, sheet);
+    }
+    const p = sheet
+      .then((tex) => {
+        layerMaterials[i]!.uniforms.tLayer!.value = tex;
+        layerHere[i] = true;
+        onLayerHere();
+      })
+      .catch((err) => console.warn(`[gallery.architecture] no sheet of light for ${layers[i]!.id}:`, err));
+    layerWanted[i] = p;
+    return p;
+  };
+
+  layers.forEach((layer) => {
+    const chan =
+      layer.channel === undefined ? [0, 0, 0, 0] : (PACKED_CHANNELS[layer.channel] ?? [0, 0, 0, 0]);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        tLayer: { value: null },
+        uScale: { value: 0 },
+        uChan: { value: new THREE.Vector4(chan[0], chan[1], chan[2], chan[3]) },
+        uColor: { value: new THREE.Vector3(bakeLampColor[0], bakeLampColor[1], bakeLampColor[2]) },
+      },
+      vertexShader: SUM_VERTEX,
+      fragmentShader: SUM_FRAGMENT,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    });
+    mat.name = `arch_light_${layer.id}`;
+    const quad = new THREE.Mesh(sumGeometry, mat);
+    quad.frustumCulled = false;
+    mat.visible = false;
+    sumScene.add(quad);
+    layerMaterials.push(mat);
+    disposables.push(mat);
+  });
+
+  const startLit = options.lit ?? [];
+  await Promise.all(layers.map((layer, i) => (startLit[layer.torchIndex] ? fetchLayer(i) : Promise.resolve())));
+
+  // Divide out lightmaps.json's bake lamp colour and apply config/look.json's flame colour
+  const unifiedUniforms = createGalleryLightUniforms({
+    lightTex: sumTarget.texture,
+    bakeLampColor,
+    fixedLightDistances: ARCH_FIXED_LIGHT_DISTANCES,
+    secondFixedGlintScale: ARCH_BAY1_GLINT_SCALE,
+  });
+  if (options.gain !== undefined) unifiedUniforms.uGalleryGain.value = options.gain;
+  if (options.glow !== undefined) unifiedUniforms.uGalleryGlow.value = options.glow;
+  unifiedUniforms.uGalleryTint.value.copy(
+    computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, bakeLampColor),
+  );
+
+  const uniforms: ArchLightUniforms = {
+    uArchLight: unifiedUniforms.uGalleryLight,
+    uArchGain: unifiedUniforms.uGalleryGain,
+    uArchGlow: unifiedUniforms.uGalleryGlow,
+    uArchEnv: unifiedUniforms.uGalleryEnv,
+    uArchTint: unifiedUniforms.uGalleryTint,
+    uArchFixed: unifiedUniforms.uGalleryFixed,
+  };
+
+  let sumDirty = true;
+  const sumLayers = (renderer: THREE.WebGLRenderer): void => {
+    if (!sumDirty) return;
+    sumDirty = false;
+    const prevTarget = renderer.getRenderTarget();
+    const prevXr = renderer.xr.enabled;
+    const prevShadow = renderer.shadowMap.autoUpdate;
+    const prevAutoClear = renderer.autoClear;
+    const prevClear = new THREE.Color();
+    renderer.getClearColor(prevClear);
+    const prevAlpha = renderer.getClearAlpha();
+    renderer.xr.enabled = false;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.autoClear = true;
+    renderer.setRenderTarget(sumTarget);
+    renderer.setClearColor(0x000000, 1);
+    renderer.clear();
+    renderer.render(sumScene, sumCamera);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setClearColor(prevClear, prevAlpha);
+    renderer.autoClear = prevAutoClear;
+    renderer.shadowMap.autoUpdate = prevShadow;
+    renderer.xr.enabled = prevXr;
+  };
+
+  const ownsEnvCapture = !options.envCapture;
+  const envCapture =
+    options.envCapture ??
+    createGalleryEnvCapture({
+      ...GALLERY_LIGHTING_CONFIG,
+      mirror: options.mirror ?? GALLERY_LIGHTING_CONFIG.mirror,
+      zoneMirrorAt: options.mirrorAt ?? GALLERY_LIGHTING_CONFIG.zoneMirrorAt,
+    });
+
+  const group = new THREE.Group();
+  group.name = 'gallery_architecture';
+  group.userData = { standin: false, builtBy: 'blender', areaId: '7', unit: 'gallery', state: 'in work' };
+
+  const meshes: THREE.InstancedMesh[] = [];
+  let triangles = 0;
+  // Polish (src/world/gallery/polish.ts): pools of firelight and contact shade, from the plinths' own places.
+  const polishUniforms = createGalleryPolishUniforms(
+    placement.placements
+      .filter((p) => p.part === 'plinth' || p.part === 'plinth_broken')
+      .map((p) => ({ x: p.position[0], z: p.position[2], halfX: 0.8, halfZ: 0.6 })),
+  );
+  setGalleryPolishLit(polishUniforms, startLit);
+  const crackPlacing = placement.placements.find((p) => p.part === 'ceiling_crack');
+  const opening: GalleryCeilingOpeningRig | null = crackPlacing
+    ? createGalleryCeilingOpening(GALLERY_CRACK_SEED, crackPlacing.position)
+    : null;
+  const openingShare = (flags: readonly boolean[]): number =>
+    Math.min(1, flags.filter(Boolean).length / 6);
+  const webMaterials: THREE.MeshBasicMaterial[] = [];
+  const setWebLight = (flags: readonly boolean[]): void => {
+    const share = openingShare(flags);
+    const k = share > 0 ? GALLERY_POLISH.cobwebFloorShare + (1 - GALLERY_POLISH.cobwebFloorShare) * share : 0;
+    const c = GALLERY_POLISH.cobwebColor;
+    for (const m of webMaterials) m.color.setRGB(c[0] * k, c[1] * k, c[2] * k);
+  };
+  const byPart = new Map<string, ArchPlacement[]>();
+  for (const p of placement.placements) {
+    const list = byPart.get(p.part) ?? [];
+    list.push(p);
+    byPart.set(p.part, list);
+  }
+
+  // The south end wall and the sand read their live lamps from a list (lighting.ts, createGalleryLampList) instead of
+  // three's loop, which is written out once for every point light of the whole world. On these two the fixed wall
+  // torches' glint is nothing that shows from the hall (measured: at most 1 of 255 at every judged view and along the
+  // walk to the doorway, reports/gallery, quality 3, win-back 1), so the list leaves it out; the torches' light
+  // itself is in the baked sheets. Seen from the doorway or the Key Room the wall's door reveals do catch the glint
+  // (up to 12 of 255), so there the wall's list keeps it. All other stone keeps three's loop, glint and all.
+  const wallFront = { ready: false, axis: 2, sign: -1, plane: 0 };
+  const cameraBeforeWall = (camera: THREE.Camera): boolean =>
+    wallFront.ready &&
+    (camera.matrixWorld.elements[12 + wallFront.axis] - wallFront.plane) * wallFront.sign > ARCH_WALL_GLINT_FROM_M;
+  const lampLists: Readonly<Record<string, GalleryLampList>> = {
+    end_wall_south: createGalleryLampList({
+      fixed: unifiedUniforms.uGalleryFixed,
+      fixedGlint: (camera) => !cameraBeforeWall(camera),
+    }),
+    sand: createGalleryLampList({ fixed: unifiedUniforms.uGalleryFixed, fixedGlint: false }),
+  };
+  const lampListOfMaterial = new Map<THREE.Material, GalleryLampList>();
+  const lampListFor = (partName: string): GalleryLampList | undefined =>
+    Object.prototype.hasOwnProperty.call(lampLists, partName) ? lampLists[partName] : undefined;
+
+  // The parts' files are fetched all at once, but the parts are BUILT in one fixed order, the placement file's.
+  // Solid things are drawn in the order their materials were made, and where two parts of the stone meet at one
+  // depth in a pixel the later one wins it: built as each file arrived, single pixels at the stone's joints changed
+  // from page to page with the order of arrival (measured in reports/gallery, quality 3, stone build order).
+  const partEntries = [...byPart.entries()];
+  const partFiles = await Promise.all(
+    partEntries.map(([partName]) => {
+      const def = placement.parts[partName];
+      if (!def) throw new Error(`gallery architecture: no part ${partName}`);
+      const mapsOf = def.mapsOf ?? partName;
+      return Promise.all([
+        gltfLoader.loadAsync(`${baseUrl}/${def.glb}`),
+        loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_albedo.png`, THREE.SRGBColorSpace, def.wrap),
+        loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_normal.png`, THREE.NoColorSpace, def.wrap),
+        loadTexture(texLoader, `${baseUrl}/maps/${mapsOf}_orm.png`, THREE.NoColorSpace, def.wrap),
+      ]);
+    }),
+  );
+  partEntries.forEach(([partName, placings], at) => {
+    {
+      const def = placement.parts[partName]!;
+      const [gltf, albedo, normal, orm] = partFiles[at]!;
+      disposables.push(albedo, normal, orm);
+      let geometry: THREE.BufferGeometry | null = null;
+      gltf.scene.traverse((child) => {
+        if (!geometry && child instanceof THREE.Mesh) geometry = child.geometry as THREE.BufferGeometry;
+      });
+      if (!geometry) throw new Error(`gallery architecture: ${def.glb} holds no mesh`);
+      const geom = geometry as THREE.BufferGeometry;
+      disposables.push(geom);
+
+      const material = new THREE.MeshStandardMaterial({
+        name: `arch_${partName}_mat`,
+        map: albedo,
+        normalMap: normal,
+        aoMap: orm,
+        aoMapIntensity: 1.0,
+        roughnessMap: orm,
+        roughness: 1.0,
+        metalnessMap: orm,
+        metalness: 1.0,
+      });
+      if (partName === 'pillar') {
+        material.normalScale.set(
+          GALLERY_LIGHTING_CONFIG.pillarNormalScale,
+          GALLERY_LIGHTING_CONFIG.pillarNormalScale,
+        );
+      }
+      if (def.alpha) {
+        material.transparent = true;
+        material.opacity = GALLERY_LIGHTING_CONFIG.cobwebOpacity;
+        material.color.setScalar(GALLERY_LIGHTING_CONFIG.cobwebLift);
+        material.depthWrite = false;
+        material.side = THREE.DoubleSide;
+        material.alphaTest = 0.05;
+        material.envMapIntensity = 0.0;
+      }
+      applyGalleryFireLight(material, {
+        uniforms: unifiedUniforms,
+        maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
+        instanced: true,
+        decodeRgbmPow4: false,
+        // The hall's stone reads the room mirror only where the baked firelight gives it weight: the same pixels,
+        // less time (measured in reports/gallery, quality 3, trial 3).
+        mirrorOnlyWhereUsed: true,
+        lampList: lampListFor(partName),
+        // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
+        // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
+        inpaintUv1Rect:
+          partName === 'plinth_broken'
+            ? [0.035, 0.65, 0.255, 0.91]
+            : partName === 'plinth'
+              ? [0.045, 0.645, 0.245, 0.925]
+              : undefined,
+      });
+      if (partName === 'wall_side' || partName === 'end_wall' || partName === 'end_wall_south' || partName === 'floor') {
+        // deeper relief: the walls' carved figures and the floor's joints and chips stand out more
+        material.normalScale.set(GALLERY_POLISH.reliefNormalScale, GALLERY_POLISH.reliefNormalScale);
+      }
+      if (partName === 'floor' || partName === 'sand') {
+        const tint = partName === 'floor' ? GALLERY_POLISH.floorTint : GALLERY_POLISH.sandTint;
+        material.color.setRGB(tint[0], tint[1], tint[2]);
+        applyGalleryGrounding(material, polishUniforms, 'floor');
+        if (partName === 'sand') {
+          applySandEdgeFeather(material);
+        }
+      } else if (partName === 'plinth' || partName === 'plinth_broken') {
+        applyGalleryGrounding(material, polishUniforms, 'plinth');
+      }
+      if (def.alpha) {
+        // cobwebs: fully there and lifted, so they read against the dark between pillars
+        material.opacity = 1.0;
+        material.color.setScalar(Math.max(GALLERY_LIGHTING_CONFIG.cobwebLift, 3.4));
+      }
+      // Cobwebs read as pale thread in the firelight: their own plain material over the same map, its colour
+      // following how many torches burn (none lit: black). The baked sheets leave them unseen at gallery.look.
+      let drawMaterial: THREE.Material = material;
+      if (partName === 'ceiling') {
+        applyGalleryCeilingBounce(material, polishUniforms);
+      } else if (
+        partName === 'beam' ||
+        partName === 'wall_side' ||
+        partName === 'end_wall' ||
+        partName === 'end_wall_south' ||
+        partName === 'pillar'
+      ) {
+        applyGalleryUpperShade(material);
+      }
+      if (def.alpha) {
+        const web = new THREE.MeshBasicMaterial({
+          name: `arch_${partName}_thread_mat`,
+          map: albedo,
+          transparent: true,
+          alphaTest: 0.03,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          color: new THREE.Color(0, 0, 0),
+        });
+        webMaterials.push(web);
+        disposables.push(web);
+        drawMaterial = web;
+      }
+      if (!def.alpha) {
+        envCapture.registerMaterial(material);
+      }
+      const lampList = lampListFor(partName);
+      if (lampList) lampListOfMaterial.set(material, lampList);
+      disposables.push(material);
+
+      const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
+      mesh.name = `arch_${partName}`;
+      const rects = new Float32Array(placings.length * 4);
+      const offs = new Float32Array(placings.length * 2);
+      placings.forEach((p, i) => {
+        mesh.setMatrixAt(i, placementMatrix(p));
+        rects.set(p.lightmapRect, i * 4);
+        offs.set(p.uvOffset ?? [0, 0], i * 2);
+      });
+      geom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
+      geom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.frustumCulled = false;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      if (def.alpha) mesh.renderOrder = 5;
+      else if (partName === 'sand') mesh.renderOrder = 2;
+      // the flat crack line gives way to the opening with depth (polish.ts)
+      if (partName === 'ceiling_crack' && opening) mesh.visible = false;
+      const archPartId = ARCH_PART_IDS[partName] ?? null;
+      const archStandIn = isPartStandIn(archPartId);
+      mesh.userData = {
+        standin: archStandIn,
+        isStandIn: archStandIn,
+        builtBy: 'blender',
+        areaId: '7',
+        unit: 'gallery',
+        part: partName,
+        partId: archPartId,
+        placings: placings.map((p) => p.id),
+      };
+      triangles += def.triangles * placings.length;
+      meshes.push(mesh);
+      group.add(mesh);
+    }
+  });
+
+  if (opening) {
+    group.add(opening.group);
+    triangles += opening.triangles;
+    opening.update(0, openingShare(startLit));
+    disposables.push(opening);
+  }
+  setWebLight(startLit);
+  const air = createGalleryAir(GALLERY_CRACK_SEED);
+  group.add(air.group);
+  triangles += air.triangles;
+  air.update(0, openingShare(startLit));
+  const foreFill = createGalleryForeFill();
+  group.add(foreFill.light);
+  foreFill.update(openingShare(startLit));
+  disposables.push(air);
+
+  // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
+  // sharing the plinth material & baked firelight rectangles.
+  const plinthMesh = meshes.find((m) => m.name === 'arch_plinth');
+  if (plinthMesh && !Array.isArray(plinthMesh.material)) {
+    const rubbleMesh = buildPlinthRubbleMesh(placement.placements, plinthMesh.material);
+    if (rubbleMesh) {
+      disposables.push(rubbleMesh.geometry);
+      triangles += (rubbleMesh.geometry.getAttribute('position').count / 3) * rubbleMesh.count;
+      meshes.push(rubbleMesh);
+      group.add(rubbleMesh);
+    }
+  }
+
+  // A plain dark liner just outside the hall's stone (shellLiner.ts): a pin-hole where two sheets of stone meet
+  // shows dark, not another room's stone or the bare background.
+  // It is left out of the room capture, so the mirror the gold and stone read is what it was before the liner stood.
+  const shellLiner = createShellLiner({ leftOutWhile: () => envCapture.isCapturing() });
+  group.add(shellLiner.mesh);
+  disposables.push(shellLiner);
+
+  envCapture.registerFlush((renderer) => sumLayers(renderer));
+  // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
+  // The world boxes of the listed stone: taken at the first draw, when the hall stands where it is placed.
+  // Which list a mesh reads is settled here, from the material it was built with: a view that swaps the materials
+  // for its own (the clay view) must not change which stone is listed.
+  const lampListOfMesh = new Map<THREE.InstancedMesh, GalleryLampList>();
+  for (const mesh of meshes) {
+    const list = Array.isArray(mesh.material) ? undefined : lampListOfMaterial.get(mesh.material);
+    if (list) lampListOfMesh.set(mesh, list);
+  }
+  let stoneBoxTaken = false;
+  const takeStoneBox = (): void => {
+    stoneBoxTaken = true;
+    const hall = new THREE.Box3();
+    const one = new THREE.Box3();
+    const placed = new THREE.Matrix4();
+    for (const mesh of meshes) {
+      const list = lampListOfMesh.get(mesh);
+      const geometryBox = new THREE.Box3().setFromBufferAttribute(
+        mesh.geometry.getAttribute('position') as THREE.BufferAttribute,
+      );
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, placed);
+        one.copy(geometryBox).applyMatrix4(placed).applyMatrix4(mesh.matrixWorld);
+        hall.union(one);
+        list?.box.union(one);
+      }
+    }
+    // the wall's front: its face on the hall's side, along its thin level axis
+    const wall = lampLists.end_wall_south.box;
+    if (!wall.isEmpty()) {
+      const size = wall.getSize(new THREE.Vector3());
+      const axis = size.x < size.z ? 0 : 2;
+      const sign = hall.getCenter(new THREE.Vector3()).getComponent(axis) >= wall.getCenter(new THREE.Vector3()).getComponent(axis) ? 1 : -1;
+      wallFront.axis = axis;
+      wallFront.sign = sign;
+      wallFront.plane = sign > 0 ? wall.max.getComponent(axis) : wall.min.getComponent(axis);
+      wallFront.ready = true;
+    }
+  };
+  // What stands beyond the south end wall is drawn only inside the Key Room doorway's rectangle while the camera
+  // stands in the hall and the hall is closed: its own stone, and the liner behind the stone's seams
+  // (doorwayScissor.ts).
+  const shellParts = new Set(['arch_end_wall_south', 'arch_wall_side', 'arch_floor', 'arch_ceiling', 'arch_beam', 'arch_end_wall']);
+  const doorwayScissor = createSouthDoorwayScissor([...meshes.filter((mesh) => shellParts.has(mesh.name)), shellLiner.mesh]);
+  disposables.push(doorwayScissor);
+  for (const mesh of meshes) {
+    const lampList = lampListOfMesh.get(mesh);
+    mesh.onBeforeRender = (renderer, scene, camera) => {
+      doorwayScissor.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
+        sumLayers(renderer as THREE.WebGLRenderer);
+        envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      }
+      if (lampList) {
+        // Every draw, room captures too: the lamps stand in view space, so each camera needs its own. LAST, after the
+        // room capture above: a capture draws this same stone through its own cameras and leaves their lamps in
+        // the list, so the list is filled again for the camera of the draw that is about to be made.
+        if (!stoneBoxTaken) takeStoneBox();
+        lampList.update(renderer as THREE.WebGLRenderer, scene, camera);
+      }
+    };
+  }
+
+  const scales = layers.map(() => -1);
+  let litKey = '';
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
+    if (key !== litKey) {
+      litKey = key;
+      envCapture.markDirty();
+    }
+    layers.forEach((layer, i) => {
+      const lit = litFlags[layer.torchIndex] ?? false;
+      if (lit && !layerHere[i]) void fetchLayer(i);
+      const scale = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      if (scale !== scales[i]) {
+        scales[i] = scale;
+        const mat = layerMaterials[i]!;
+        mat.uniforms.uScale!.value = scale;
+        mat.visible = scale > 0;
+        sumDirty = true;
+      }
+    });
+  };
+  let lastFlags: readonly boolean[] = startLit;
+  let lastTime = 0;
+  const setLit = (litFlags: readonly boolean[], timeS = 0): void => {
+    lastFlags = litFlags;
+    lastTime = timeS;
+    setLitTorches(litFlags, timeS);
+    setGalleryPolishLit(polishUniforms, litFlags);
+    opening?.update(timeS, openingShare(litFlags));
+    air.update(timeS, openingShare(litFlags));
+    foreFill.update(openingShare(litFlags));
+    setWebLight(litFlags);
+  };
+  onLayerHere = () => {
+    envCapture.markDirty();
+    setLitTorches(lastFlags, lastTime);
+  };
+
+  return {
+    group,
+    meshes,
+    placement,
+    layers,
+    uniforms,
+    triangles,
+    setLitTorches: setLit,
+    preloadAllLayers: async () => {
+      await Promise.all(layers.map((_, i) => fetchLayer(i)));
+    },
+    dispose: () => {
+      if (ownsEnvCapture) envCapture.dispose();
+      for (const d of disposables) d.dispose();
+    },
+  };
+}

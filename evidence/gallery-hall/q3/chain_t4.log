@@ -1,0 +1,5 @@
+typecheck exit 0 free 1419 MB 07:56:09
+npm test exit 0 free 1415 MB 08:01:01
+still-fresh alone exit 1 free 1415 MB 08:03:03
+gate exit 0 08:03:03
+code now 6b8eadf7068a CHAIN_T4_DONE free 1415 MB 08:03:03

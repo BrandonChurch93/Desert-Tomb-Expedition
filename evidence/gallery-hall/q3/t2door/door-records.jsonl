@@ -1,0 +1,12 @@
+{"view":"key-inside","state":"open","slabSet":true,"slabCentreYZDrawn":[-0.5,-70.15],"drawCalls":164,"trianglesASample":1117694,"pixelsSha256":"8d6a12d1acf9ca6a377b02f805de70e1b1eead86e00305eb0334ba17c55011ef"}
+{"view":"key-inside-jamb","state":"open","slabSet":true,"slabCentreYZDrawn":[-0.5,-70.15],"drawCalls":90,"trianglesASample":668090,"pixelsSha256":"d1d01152bc59fc2ff1d36ec7b1937206f79c3eda7540b3e45c7d0481308dedf1"}
+{"view":"hall-door-close","state":"open","slabSet":true,"slabCentreYZDrawn":[-0.5,-70.15],"drawCalls":117,"trianglesASample":207431,"pixelsSha256":"67f87b8382f58571e9adac7ec74daf00489793b9a69fb90b4f4f6275203fe6f3"}
+{"view":"hall-door-jamb","state":"open","slabSet":true,"slabCentreYZDrawn":[-0.5,-70.15],"drawCalls":107,"trianglesASample":204977,"pixelsSha256":"1ca5873dcb8b25b9d92f63a323eeb8ac6f9c9b37089a8d53bd67e91cc196cfa7"}
+{"view":"key-inside","state":"half","slabSet":true,"slabCentreYZDrawn":[-1.5,-70.15],"drawCalls":164,"trianglesASample":1117694,"pixelsSha256":"cc351c902aaff887771160aca56ceb7a366d63fc5b115d569a971dddab6b9a4c"}
+{"view":"key-inside-jamb","state":"half","slabSet":true,"slabCentreYZDrawn":[-1.5,-70.15],"drawCalls":93,"trianglesASample":668138,"pixelsSha256":"6b16674be757078eb873580c18094ca04ecdb0450fdccca59c580f0307f70a0b"}
+{"view":"hall-door-close","state":"half","slabSet":true,"slabCentreYZDrawn":[-1.5,-70.15],"drawCalls":117,"trianglesASample":207431,"pixelsSha256":"bb9ba126e61bad2b284815ed96bbdb9f310f2b59c0cfb960dcf5f38fc83fe507"}
+{"view":"hall-door-jamb","state":"half","slabSet":true,"slabCentreYZDrawn":[-1.5,-70.15],"drawCalls":107,"trianglesASample":204977,"pixelsSha256":"95b0487a2975ebb2c52ec33978c7f1a4b2aa1a163fde6880283b6182a5e751ec"}
+{"view":"key-inside","state":"shut","slabSet":true,"slabCentreYZDrawn":[-2.5,-70.15],"drawCalls":164,"trianglesASample":1117694,"pixelsSha256":"decfc533d7002117107e767ecb6b73454a134cca2ed3127fc3e5be5f80916aa6"}
+{"view":"key-inside-jamb","state":"shut","slabSet":true,"slabCentreYZDrawn":[-2.5,-70.15],"drawCalls":93,"trianglesASample":668138,"pixelsSha256":"0c513ed192ba75297c2d03fd9d044eddd712d0aa5e531ed61e7dd77bb22843db"}
+{"view":"hall-door-close","state":"shut","slabSet":true,"slabCentreYZDrawn":[-2.5,-70.15],"drawCalls":117,"trianglesASample":207431,"pixelsSha256":"6d178e50865d7d7f93cdf07a85bfc19bc4e43873ddb08a25b3977e08d7ac45c7"}
+{"view":"hall-door-jamb","state":"shut","slabSet":true,"slabCentreYZDrawn":[-2.5,-70.15],"drawCalls":107,"trianglesASample":204977,"pixelsSha256":"8083d192cff50e100ca839610e060bc039d47531ba488a742dd9c81023c85171"}

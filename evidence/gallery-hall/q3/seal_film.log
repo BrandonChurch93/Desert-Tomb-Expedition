@@ -1,0 +1,32 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+SEAL liner in the scene true
+SEAL film tier 19:38:25
+SEAL film lit still gallery.test calls 9187 4194 px changed by the liner 207 max 163 pale dot made dark 11 other 196 made brighter 0
+SEAL_AT film lit still gallery.test (x,row: without liner > with liner) 794,2:110.76.70>29.21.47 792,7:71.46.42>21.12.28 482,10:68.43.34>16.8.18 1073,10:62.37.17>5.2.1 786,20:140.90.45>117.69.31 488,24:102.67.40>13.5.7 489,25:71.46.47>21.13.33 784,25:69.43.31>17.8.15 490,29:67.41.23>13.5.6 491,30:72.48.47>23.15.33 782,30:67.41.22>13.5.5 780,33:69.45.41>18.10.26 779,37:67.41.20>14.5.3 777,39:71.47.50>20.13.37 777,40:70.45.36>20.11.20 496,41:194.141.56>186.130.43 776,42:202.161.89>157.101.31 776,43:164.116.57>103.57.14 775,44:162.118.71>99.60.34 776,44:66.40.20>13.5.3 775,45:129.90.58>13.7.14 774,46:131.93.70>21.13.33 775,46:127.88.48>9.3.2 774,47:175.135.90>12.6.16 773,48:73.49.54>24.16.41 774,48:162.121.73>8.3.4 773,49:175.136.92>13.7.20 773,50:163.122.73>9.4.4 772,51:175.136.91>13.7.19 772,52:129.90.55>14.6.10 771,53:149.109.75>16.10.24 771,54:104.69.43>16.7.12 770,55:72.46.44>22.13.30 770,56:70.43.31>18.9.15 503,57:79.53.57>33.22.44 770,57:69.42.21>17.6.4 503,58:72.45.30>22.10.14 504,59:81.55.64>36.25.52 768,59:77.52.59>30.21.47 768,60:72.47.41>23.13.27
+19:40:13
+SEAL film lit still gallery.look calls 9027 4034 px changed by the liner 241 max 174 pale dot made dark 7 other 234 made brighter 0
+SEAL film lit near-door calls 2322 2306 px changed by the liner 6 max 6 pale dot made dark 0 other 6 made brighter 0
+SEAL_AT film lit near-door (x,row: without liner > with liner) 581,583:18.6.2>15.5.2 639,583:60.27.7>54.24.6 640,583:44.16.3>39.14.3 698,583:19.6.2>18.6.2 640,584:33.11.3>31.10.2 698,584:27.11.3>23.8.2
+SEAL film lit gallery-fwd calls 3922 3906 px changed by the liner 221 max 160 pale dot made dark 5 other 216 made brighter 0
+SEAL film lit gallery-back z-96.0 calls 4322 4306 px changed by the liner 168 max 183 pale dot made dark 10 other 158 made brighter 0
+SEAL film lit hall-door-close calls 1858 1842 px changed by the liner 174 max 6 pale dot made dark 0 other 174 made brighter 0
+SEAL film lit obl_left calls 1138 1122 px changed by the liner 39 max 223 pale dot made dark 20 other 19 made brighter 0
+SEAL film lit key-inside calls 4402 4386 px changed by the liner 575 max 223 pale dot made dark 342 other 233 made brighter 0
+SEAL film lit walk in_72.00 calls 1826 1810 px changed by the liner 0 max 0 pale dot made dark 0 other 0 made brighter 0
+SEAL film still scorpion.test calls 15731 2706 px changed by the liner 0 max 0 pale dot made dark 0 other 0 made brighter 0
+SEAL film scorpion-state near-door calls 2322 2306 px changed by the liner 5 max 6 pale dot made dark 0 other 5 made brighter 0
+SEAL film still keyroom.test calls 5026 2706 px changed by the liner 42 max 219 pale dot made dark 10 other 32 made brighter 0
+SEAL film keyroom-state key-inside calls 2690 2674 px changed by the liner 56 max 223 pale dot made dark 24 other 32 made brighter 0
+SEAL film keyroom-state key-far calls 2866 2850 px changed by the liner 6 max 187 pale dot made dark 2 other 4 made brighter 0
+SEAL film still burial.test calls 4864 962 px changed by the liner 0 max 0 pale dot made dark 0 other 0 made brighter 0
+SEAL film burial-state burial-side-107 calls 3170 3154 px changed by the liner 128 max 160 pale dot made dark 4 other 124 made brighter 0
+SEAL_SUM film views 16 views the liner changes 13 px in all 1868 pale dots made dark 435 other px 1433 px made brighter 0 worst 223 19:59:03
+SEAL_MANY film lit still gallery.test px 207 max 163
+SEAL_MANY film lit still gallery.look px 241 max 174
+SEAL_MANY film lit gallery-fwd px 221 max 160
+SEAL_MANY film lit gallery-back z-96.0 px 168 max 183
+SEAL_MANY film lit hall-door-close px 174 max 6
+SEAL_MANY film lit key-inside px 575 max 223
+SEAL_MANY film burial-state burial-side-107 px 128 max 160
+console lines of concern 0 []
+SEAL_DONE film

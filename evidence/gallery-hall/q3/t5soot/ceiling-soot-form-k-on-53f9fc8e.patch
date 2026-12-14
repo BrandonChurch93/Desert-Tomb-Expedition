@@ -1,0 +1,165 @@
+diff --git a/src/world/gallery/polish.test.ts b/src/world/gallery/polish.test.ts
+index 7ac61ef5..62f87eb3 100644
+--- a/src/world/gallery/polish.test.ts
++++ b/src/world/gallery/polish.test.ts
+@@ -1,13 +1,16 @@
+ import { describe, expect, it } from 'vitest';
+ import * as THREE from 'three';
+ import {
++  applyGalleryCeilingBounce,
+   buildGallerySandHeap,
+   createGalleryAir,
+   createGalleryCeilingOpening,
+   createGalleryPolishUniforms,
++  GALLERY_CEILING_SOOT,
+   GALLERY_PLINTH_GRID,
+   GALLERY_POLISH,
+   GALLERY_SAND_HEAP,
++  galleryCeilingSootCover,
+   galleryCrackStations,
+   galleryPoolGainAt,
+   gallerySandHeapHeight,
+@@ -177,6 +180,57 @@ describe('gallery light and air polish (in work)', () => {
+     again.core.dispose();
+   });
+ 
++  it('lays soot over the starry ceiling: most of the paint hidden, some always left, thicker along the beams, after the bounce', () => {
++    const S = GALLERY_CEILING_SOOT;
++    // The soot is a dull warm grey, far darker than the stars and not blue.
++    expect(S.albedo[0]).toBeGreaterThan(S.albedo[2]);
++    expect(Math.max(...S.albedo)).toBeLessThan(0.06);
++    // Its cover: within the blotches' swing of the stated share along the middle, never whole, never none.
++    let least = 1;
++    let most = 0;
++    let midSum = 0;
++    let edgeSum = 0;
++    let n = 0;
++    for (let z = -104; z <= -70.5; z += 0.25) {
++      for (let x = -1.95; x <= 1.95; x += 0.15) {
++        const c = galleryCeilingSootCover(x, z);
++        least = Math.min(least, c);
++        most = Math.max(most, c);
++      }
++      midSum += galleryCeilingSootCover(0, z);
++      edgeSum += galleryCeilingSootCover(1.95, z);
++      n += 1;
++    }
++    expect(least).toBeGreaterThanOrEqual(S.cover - S.blotch - 1e-9);
++    expect(most).toBeLessThanOrEqual(Math.min(S.most, S.cover + S.blotch + S.edge) + 1e-9);
++    expect(most).toBeLessThan(1);
++    expect(Math.abs(midSum / n - S.cover)).toBeLessThan(S.blotch * 0.5);
++    expect(edgeSum / n - midSum / n).toBeGreaterThan(S.edge * 0.6);
++    // The ceiling's program: the soot's two uniforms are declared and set, and the soot step stands after the bounce
++    // and before the picture is written, so it lies over the baked firelight and the bounce alike.
++    const material = new THREE.MeshStandardMaterial();
++    applyGalleryCeilingBounce(material, createGalleryPolishUniforms([]));
++    const shader = {
++      uniforms: {} as Record<string, { value: unknown }>,
++      vertexShader: '#include <common>\n#include <project_vertex>',
++      fragmentShader: '#include <common>\n#include <opaque_fragment>',
++    };
++    (material.onBeforeCompile as unknown as (s: typeof shader, r: unknown) => void)(shader, null);
++    const f = shader.fragmentShader;
++    expect(f).toContain('uniform vec4 uSoot;');
++    expect(f).toContain('uniform vec4 uSootShape;');
++    const bounceAt = f.indexOf('outgoingLight +=');
++    const sootAt = f.indexOf('outgoingLight = mix( outgoingLight');
++    expect(bounceAt).toBeGreaterThan(0);
++    expect(sootAt).toBeGreaterThan(bounceAt);
++    expect(f.indexOf('#include <opaque_fragment>')).toBeGreaterThan(sootAt);
++    const soot = shader.uniforms.uSoot?.value as THREE.Vector4;
++    expect(soot.toArray()).toEqual([S.albedo[0], S.albedo[1], S.albedo[2], S.cover]);
++    expect((shader.uniforms.uSootShape?.value as THREE.Vector4).toArray()).toEqual([S.blotch, S.edge, S.edgeFromM, S.edgeToM]);
++    expect(material.customProgramCacheKey()).toContain('ceilbounce_soot');
++    material.dispose();
++  });
++
+   it('hangs the low mist and the webs on the lit torches: none lit, none shows', () => {
+     const air = createGalleryAir(7);
+     expect(air.mistCards).toBe(GALLERY_POLISH.mistCards);
+diff --git a/src/world/gallery/polish.ts b/src/world/gallery/polish.ts
+index 078d0235..a05420a8 100644
+--- a/src/world/gallery/polish.ts
++++ b/src/world/gallery/polish.ts
+@@ -914,6 +914,7 @@ function wrapWorldPos(
+   varying: string,
+   fragment: string,
+   uniforms?: Record<string, { value: unknown }>,
++  declare = '',
+ ): void {
+   const prev = material.onBeforeCompile;
+   const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
+@@ -933,7 +934,7 @@ function wrapWorldPos(
+         ${varying} = ( modelMatrix * ${varying}W ).xyz;`,
+       );
+     shader.fragmentShader = shader.fragmentShader
+-      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};\nuniform float uBounce;`)
++      .replace('#include <common>', `#include <common>\nvarying vec3 ${varying};\nuniform float uBounce;${declare}`)
+       .replace('#include <opaque_fragment>', `${fragment}\n#include <opaque_fragment>`);
+   };
+   material.needsUpdate = true;
+@@ -951,15 +952,60 @@ export function applyGalleryUpperShade(material: THREE.MeshStandardMaterial): vo
+   );
+ }
+ 
+-/** The torches' warm light thrown up onto the starry ceiling: strongest over the lit bays, none at the far end. */
++/**
++ * The soot of three thousand years of torch smoke on the starry ceiling (in work). The paint is still there under it,
++ * blue field and gold stars, but well over half of what the eye gets back is the soot's own dull warm grey: the royal
++ * blue goes to a dark slate blue and the stars dim, yet stay stars. It lies a little unevenly (broad blotches) and
++ * thicker along the beams. It is on the stone, so it is there with the fires lit and with the fires out.
++ */
++export const GALLERY_CEILING_SOOT = {
++  /** What soot gives back of the light that falls on it (linear r, g, b). */
++  albedo: [0.037, 0.031, 0.025] as readonly [number, number, number],
++  /** Share of the paint the soot hides, before the blotches and the beam edges. */
++  cover: 0.63,
++  /** The blotches add or take this much cover. */
++  blotch: 0.04,
++  /** Along the beams (|x| from, to, in m) the cover grows by this much. */
++  edge: 0.08,
++  edgeFromM: 1.0,
++  edgeToM: 1.95,
++  /** The cover never passes this: a little paint always shows. */
++  most: 0.96,
++} as const;
++
++/** The soot's cover at a point of the ceiling (world x, z): the same law the ceiling's program follows. */
++export function galleryCeilingSootCover(x: number, z: number): number {
++  const S = GALLERY_CEILING_SOOT;
++  const n = (Math.sin(x * 1.7 + z * 0.9 + 1.3) * Math.sin(z * 1.3 - x * 0.6 + 0.4) + 0.5 * Math.sin(x * 4.1 + 2.0) * Math.sin(z * 3.7 + 0.7)) / 1.5;
++  const t = Math.min(1, Math.max(0, (Math.abs(x) - S.edgeFromM) / (S.edgeToM - S.edgeFromM)));
++  return Math.min(S.most, Math.max(0, S.cover + S.blotch * n + S.edge * t * t * (3 - 2 * t)));
++}
++
++/**
++ * The torches' warm light thrown up onto the starry ceiling (strongest over the lit bays, none at the far end), and
++ * then the soot over the paint. The soot takes the light that falls there (the paint's own lit colour over the
++ * paint's colour, glints left out) and gives back its own share of it.
++ */
+ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, uniforms: GalleryPolishUniforms): void {
+   const P = GALLERY_POLISH;
++  const S = GALLERY_CEILING_SOOT;
++  const soot = {
++    uSoot: { value: new THREE.Vector4(S.albedo[0], S.albedo[1], S.albedo[2], S.cover) },
++    uSootShape: { value: new THREE.Vector4(S.blotch, S.edge, S.edgeFromM, S.edgeToM) },
++  };
+   wrapWorldPos(
+     material,
+-    'ceilbounce',
++    'ceilbounce_soot',
+     'vGalleryCeil',
+-    `outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * ( exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) + 0.55 * exp( - ( pow( vGalleryCeil.x - ( ${GALLERY_SAND_CONE.centre[0].toFixed(3)} ), 2.0 ) + pow( vGalleryCeil.z - ( ${GALLERY_SAND_CONE.centre[2].toFixed(3)} ), 2.0 ) ) / 5.5 ) ) );`,
+-    { uBounce: uniforms.uBounce },
++    `outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * ( exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) + 0.55 * exp( - ( pow( vGalleryCeil.x - ( ${GALLERY_SAND_CONE.centre[0].toFixed(3)} ), 2.0 ) + pow( vGalleryCeil.z - ( ${GALLERY_SAND_CONE.centre[2].toFixed(3)} ), 2.0 ) ) / 5.5 ) ) );
++    {
++      float gsN = ( sin( vGalleryCeil.x * 1.7 + vGalleryCeil.z * 0.9 + 1.3 ) * sin( vGalleryCeil.z * 1.3 - vGalleryCeil.x * 0.6 + 0.4 ) + 0.5 * sin( vGalleryCeil.x * 4.1 + 2.0 ) * sin( vGalleryCeil.z * 3.7 + 0.7 ) ) / 1.5;
++      float gsA = clamp( uSoot.a + uSootShape.x * gsN + uSootShape.y * smoothstep( uSootShape.z, uSootShape.w, abs( vGalleryCeil.x ) ), 0.0, ${S.most.toFixed(3)} );
++      float gsE = dot( outgoingLight - totalSpecular, vec3( 0.3333 ) ) / max( dot( diffuseColor.rgb, vec3( 0.3333 ) ), 1e-4 );
++      outgoingLight = mix( outgoingLight, gsE * uSoot.rgb, gsA );
++    }`,
++    { uBounce: uniforms.uBounce, ...soot },
++    '\nuniform vec4 uSoot;\nuniform vec4 uSootShape;',
+   );
+ }
+ 

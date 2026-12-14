@@ -1,0 +1,19 @@
+SERVED FROM /dev/shm/q3/dist_t12 code a6c14b992813
+SURVEY_BASEHIDE held hidden through every leg: gallery_shell_liner {"objects":1,"hiddenTris":16,"lights":0,"missing":[]}
+SURVEY_BASE 0 {"median":1642.4,"least":1577.4,"greatest":1709.2,"calls":146,"tris":356297} picture 9d3bea9a 01:51:52
+SURVEY {"label":"ceiling and beams (arch_ceiling, arch_beam, ceiling opening stone and lip), clip held down","savedMs":21.7,"pctOfFrame":1.32,"callsRemoved":2,"trisRemoved":17418,"median":1620.9,"baseBefore":1642.4,"baseAfter":1642.8,"baseApartPct":0.02,"objects":4,"lights":0,"trisOfHidden":17850,"missing":[]} 01:53:37
+SURVEY {"label":"beams alone (arch_beam), clip held down","savedMs":21.1,"pctOfFrame":1.28,"callsRemoved":1,"trisRemoved":17416,"median":1626.2,"baseBefore":1642.8,"baseAfter":1651.8,"baseApartPct":0.55,"objects":1,"lights":0,"trisOfHidden":17416,"missing":[]} 01:55:22
+SURVEY {"label":"ceiling alone (arch_ceiling), clip held down","savedMs":7.4,"pctOfFrame":0.45,"callsRemoved":1,"trisRemoved":2,"median":1648,"baseBefore":1651.8,"baseAfter":1659.1,"baseApartPct":0.44,"objects":1,"lights":0,"trisOfHidden":2,"missing":[]} 01:57:08
+SURVEY {"label":"floor paving (arch_floor), clip held down","savedMs":126.3,"pctOfFrame":7.61,"callsRemoved":1,"trisRemoved":2,"median":1535,"baseBefore":1659.1,"baseAfter":1663.6,"baseApartPct":0.27,"objects":1,"lights":0,"trisOfHidden":2,"missing":[]} 01:58:50
+SURVEY {"label":"side wall murals (arch_wall_side), clip held down","savedMs":97.5,"pctOfFrame":5.85,"callsRemoved":1,"trisRemoved":4,"median":1568.6,"baseBefore":1663.6,"baseAfter":1668.6,"baseApartPct":0.3,"objects":1,"lights":0,"trisOfHidden":4,"missing":[]} 02:00:34
+SURVEY {"label":"near end wall and door hood (arch_end_wall_south), clip held down","savedMs":225.1,"pctOfFrame":13.57,"callsRemoved":1,"trisRemoved":54,"median":1434.2,"baseBefore":1668.6,"baseAfter":1650,"baseApartPct":1.12,"objects":1,"lights":0,"trisOfHidden":54,"missing":[]} 02:02:12
+SURVEY {"label":"far end wall (arch_end_wall), clip held down","savedMs":-6.5,"pctOfFrame":-0.4,"callsRemoved":1,"trisRemoved":20,"median":1650.6,"baseBefore":1650,"baseAfter":1638.1,"baseApartPct":0.72,"objects":1,"lights":0,"trisOfHidden":20,"missing":[]} 02:03:58
+SURVEY_END picture after all rows put back 9d3bea9a EQUAL to the first 02:03:58
+RANK   225.1 ms  13.57 % calls    1 tris      54 | near end wall and door hood (arch_end_wall_south), clip held down 
+RANK   126.3 ms   7.61 % calls    1 tris       2 | floor paving (arch_floor), clip held down 
+RANK    97.5 ms   5.85 % calls    1 tris       4 | side wall murals (arch_wall_side), clip held down 
+RANK    21.7 ms   1.32 % calls    2 tris   17418 | ceiling and beams (arch_ceiling, arch_beam, ceiling opening stone and lip), clip held down 
+RANK    21.1 ms   1.28 % calls    1 tris   17416 | beams alone (arch_beam), clip held down 
+RANK     7.4 ms   0.45 % calls    1 tris       2 | ceiling alone (arch_ceiling), clip held down 
+RANK    -6.5 ms   -0.4 % calls    1 tris      20 | far end wall (arch_end_wall), clip held down 
+SURVEY_DONE 02:03:58

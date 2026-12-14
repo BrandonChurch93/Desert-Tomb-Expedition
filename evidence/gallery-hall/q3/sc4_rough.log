@@ -1,0 +1,234 @@
+SERVED FROM /dev/shm/q3/dist_w4 code 41c1a3816989
+SC4 gl contexts wrapped 1 17:48:59
+SC4 rough lit still gallery.test objects clipped 1 (held off: 0) calls 1087 264 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+SC4 rough lit still gallery.look objects clipped 1 (held off: 0) calls 1077 254 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+SC4 rough lit near-door objects clipped 71 (held off: 71) calls 146 146 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+SC4 rough lit gallery-fwd objects clipped 0 (held off: 0) calls 246 246 px differing 0 max 0
+SC4 rough lit gallery-back z-96.0 objects clipped 73 (held off: 73) calls 271 271 px differing 0 max 0
+SC4_HOOKED total 434 materials {"MeshStandardMaterial":229,"MeshBasicMaterial":167,"ShaderMaterial":36,"MeshPhysicalMaterial":2}
+SC4_HOOKED 134 desert-tomb-blockout / blockout-colliders
+SC4_HOOKED 49 desert-tomb-blockout / area_3_ramp [unit ramp]
+SC4_HOOKED 35 desert-tomb-blockout / hands-tools [unit hands]
+SC4_HOOKED 34 desert-tomb-blockout / area_1_camp [unit camp]
+SC4_HOOKED 32 desert-tomb-blockout / area_5_bridge [unit bridge]
+SC4_HOOKED 29 desert-tomb-blockout / area_4a_treasury [unit treasury]
+SC4_HOOKED 26 desert-tomb-blockout / explorer-hands [unit hands]
+SC4_HOOKED 25 desert-tomb-blockout / area_2_front [unit front]
+SC4_HOOKED 25 desert-tomb-blockout / area_4_pillars [unit pillars]
+SC4_HOOKED 21 desert-tomb-blockout / area_6_keyroom [unit keyroom]
+SC4_HOOKED 7 desert-tomb-blockout / iron-torch-holders [unit hands]
+SC4_HOOKED 5 desert-tomb-blockout / area_6_keyroom [unit bridge_keyroom]
+SC4_HOOKED 5 desert-tomb-blockout / area_9_escape [unit escape]
+SC4_HOOKED 4 desert-tomb-blockout / world_props_dressing [unit props]
+SC4_HOOKED 2 desert-tomb-blockout / area_5_bridge [unit bridge_keyroom]
+SC4_HOOKED 1 desert-tomb-blockout / corridors_built [unit corridors]
+SC4 rough lit walk in_77.00 objects clipped 71 (held off: 71) calls 136 136 px differing 0 max 0
+SC4 rough lit walk in_76.50 objects clipped 71 (held off: 71) calls 133 133 px differing 0 max 0
+SC4 rough lit walk in_76.00 objects clipped 71 (held off: 71) calls 132 132 px differing 0 max 0
+SC4 rough lit walk in_75.50 objects clipped 70 (held off: 70) calls 130 130 px differing 0 max 0
+SC4 rough lit walk in_75.00 objects clipped 70 (held off: 70) calls 130 130 px differing 0 max 0
+SC4 rough lit walk in_74.50 objects clipped 70 (held off: 70) calls 128 128 px differing 0 max 0
+SC4 rough lit walk in_74.00 objects clipped 70 (held off: 70) calls 122 122 px differing 0 max 0
+SC4 rough lit walk in_73.50 objects clipped 70 (held off: 70) calls 118 118 px differing 0 max 0
+SC4 rough lit walk in_73.00 objects clipped 70 (held off: 70) calls 118 118 px differing 0 max 0
+SC4 rough lit walk in_72.50 objects clipped 70 (held off: 70) calls 117 117 px differing 0 max 0
+SC4 rough lit walk in_72.00 objects clipped 69 (held off: 69) calls 115 115 px differing 0 max 0
+SC4 rough lit walk in_71.50 objects clipped 68 (held off: 68) calls 113 113 px differing 0 max 0
+SC4 rough lit walk in_71.00 objects clipped 0 (held off: 0) calls 112 112 px differing 0 max 0
+SC4 rough lit walk in_70.50 objects clipped 0 (held off: 0) calls 110 110 px differing 0 max 0
+SC4 rough lit walk in_70.00 objects clipped 0 (held off: 0) calls 109 109 px differing 0 max 0
+SC4 rough lit walk in_69.50 objects clipped 0 (held off: 0) calls 109 109 px differing 0 max 0
+SC4 rough lit walk in_69.00 objects clipped 0 (held off: 0) calls 104 104 px differing 0 max 0
+SC4 rough lit walk in_68.50 objects clipped 0 (held off: 0) calls 101 101 px differing 0 max 0
+SC4 rough lit walk out_68.50 objects clipped 0 (held off: 0) calls 268 268 px differing 0 max 0
+SC4 rough lit walk out_69.00 objects clipped 0 (held off: 0) calls 267 267 px differing 0 max 0
+SC4 rough lit walk out_69.50 objects clipped 0 (held off: 0) calls 265 265 px differing 0 max 0
+SC4 rough lit walk out_70.00 objects clipped 0 (held off: 0) calls 262 262 px differing 0 max 0
+SC4 rough lit walk out_70.50 objects clipped 0 (held off: 0) calls 262 262 px differing 0 max 0
+SC4 rough lit walk out_71.00 objects clipped 0 (held off: 0) calls 251 251 px differing 0 max 0
+SC4 rough lit walk out_71.50 objects clipped 0 (held off: 0) calls 247 247 px differing 0 max 0
+SC4 rough lit walk out_72.00 objects clipped 0 (held off: 0) calls 246 246 px differing 0 max 0
+SC4 rough lit walk out_72.50 objects clipped 0 (held off: 0) calls 246 246 px differing 0 max 0
+SC4 rough lit walk out_73.00 objects clipped 0 (held off: 0) calls 246 246 px differing 0 max 0
+SC4 rough lit walk out_73.50 objects clipped 0 (held off: 0) calls 232 232 px differing 0 max 0
+SC4 rough lit walk out_74.00 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit walk out_74.50 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit walk out_75.00 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit walk out_75.50 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit walk out_76.00 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit walk out_76.50 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit walk out_77.00 objects clipped 0 (held off: 0) calls 213 213 px differing 0 max 0
+SC4 rough lit walk tin_71.20 objects clipped 68 (held off: 68) calls 113 113 px differing 0 max 0
+SC4 rough lit walk tout_71.20 objects clipped 0 (held off: 0) calls 250 250 px differing 0 max 0
+SC4 rough lit walk tin_71.10 objects clipped 0 (held off: 0) calls 112 112 px differing 0 max 0
+SC4 rough lit walk tout_71.10 objects clipped 0 (held off: 0) calls 250 250 px differing 0 max 0
+SC4 rough lit walk tin_71.00 objects clipped 0 (held off: 0) calls 112 112 px differing 0 max 0
+SC4 rough lit walk tout_71.00 objects clipped 0 (held off: 0) calls 251 251 px differing 0 max 0
+SC4 rough lit walk tin_70.90 objects clipped 0 (held off: 0) calls 112 112 px differing 0 max 0
+SC4 rough lit walk tout_70.90 objects clipped 0 (held off: 0) calls 253 253 px differing 0 max 0
+SC4 rough lit walk tin_70.80 objects clipped 0 (held off: 0) calls 112 112 px differing 0 max 0
+SC4 rough lit walk tout_70.80 objects clipped 0 (held off: 0) calls 254 254 px differing 0 max 0
+SC4 rough lit walk tin_70.70 objects clipped 0 (held off: 0) calls 112 112 px differing 0 max 0
+SC4 rough lit walk tout_70.70 objects clipped 0 (held off: 0) calls 257 257 px differing 0 max 0
+SC4 rough lit walk tin_70.60 objects clipped 0 (held off: 0) calls 112 112 px differing 0 max 0
+SC4 rough lit walk tout_70.60 objects clipped 0 (held off: 0) calls 260 260 px differing 0 max 0
+SC4 rough lit walk tin_70.50 objects clipped 0 (held off: 0) calls 110 110 px differing 0 max 0
+SC4 rough lit walk tout_70.50 objects clipped 0 (held off: 0) calls 262 262 px differing 0 max 0
+SC4 rough lit walk tin_70.40 objects clipped 0 (held off: 0) calls 109 109 px differing 0 max 0
+SC4 rough lit walk tout_70.40 objects clipped 0 (held off: 0) calls 262 262 px differing 0 max 0
+SC4 rough lit walk tin_70.30 objects clipped 0 (held off: 0) calls 109 109 px differing 0 max 0
+SC4 rough lit walk tout_70.30 objects clipped 0 (held off: 0) calls 262 262 px differing 0 max 0
+SC4 rough lit obl_left objects clipped 29 (held off: 29) calls 72 72 px differing 0 max 0
+SC4 rough lit obl_right objects clipped 54 (held off: 54) calls 98 98 px differing 0 max 0
+SC4 rough lit graze_wall objects clipped 0 (held off: 0) calls 74 74 px differing 0 max 0
+SC4 rough lit jamb_close objects clipped 51 (held off: 51) calls 90 90 px differing 0 max 0
+SC4 rough lit low_floor objects clipped 70 (held off: 70) calls 127 127 px differing 0 max 0
+SC4 rough lit high_up objects clipped 73 (held off: 73) calls 151 151 px differing 0 max 0
+SC4 rough lit corner_up_w objects clipped 36 (held off: 36) calls 95 95 px differing 0 max 0
+SC4 rough lit corner_up_e objects clipped 36 (held off: 36) calls 91 91 px differing 0 max 0
+SC4 rough lit corner_down_w objects clipped 51 (held off: 51) calls 115 115 px differing 0 max 0
+SC4 rough lit corner_down_e objects clipped 56 (held off: 56) calls 114 114 px differing 0 max 0
+SC4 rough lit ceiling_south objects clipped 68 (held off: 68) calls 177 177 px differing 0 max 0
+SC4 rough lit ceiling_crack objects clipped 10 (held off: 10) calls 121 121 px differing 0 max 0
+SC4 rough lit wide_door objects clipped 72 (held off: 72) calls 119 119 px differing 0 max 0
+SC4 rough lit side_w_wall objects clipped 43 (held off: 43) calls 108 108 px differing 0 max 0
+SC4 rough lit side_e_wall objects clipped 45 (held off: 45) calls 104 104 px differing 0 max 0
+SC4 rough lit nose_to_wall objects clipped 65 (held off: 65) calls 106 106 px differing 0 max 0
+SC4 rough lit nose_to_door objects clipped 0 (held off: 0) calls 109 109 px differing 0 max 0
+SC4 rough lit hall north_72.00 objects clipped 0 (held off: 0) calls 246 246 px differing 0 max 0
+SC4 rough lit hall north_73.00 objects clipped 0 (held off: 0) calls 246 246 px differing 0 max 0
+SC4 rough lit hall north_74.00 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit hall north_75.00 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit hall north_76.00 objects clipped 0 (held off: 0) calls 226 226 px differing 0 max 0
+SC4 rough lit hall north_77.00 objects clipped 0 (held off: 0) calls 213 213 px differing 0 max 0
+SC4 rough lit hall north_78.00 objects clipped 0 (held off: 0) calls 205 205 px differing 0 max 0
+SC4 rough lit hall north_79.00 objects clipped 0 (held off: 0) calls 200 200 px differing 0 max 0
+SC4 rough lit hall north_80.00 objects clipped 0 (held off: 0) calls 197 197 px differing 0 max 0
+SC4 rough lit hall north_81.00 objects clipped 0 (held off: 0) calls 172 172 px differing 0 max 0
+SC4 rough lit hall north_82.00 objects clipped 0 (held off: 0) calls 166 166 px differing 0 max 0
+SC4 rough lit hall north_83.00 objects clipped 0 (held off: 0) calls 162 162 px differing 0 max 0
+SC4 rough lit hall north_84.00 objects clipped 0 (held off: 0) calls 158 158 px differing 0 max 0
+SC4 rough lit hall north_85.00 objects clipped 0 (held off: 0) calls 149 149 px differing 0 max 0
+SC4 rough lit hall north_86.00 objects clipped 0 (held off: 0) calls 144 144 px differing 0 max 0
+SC4 rough lit hall north_87.00 objects clipped 0 (held off: 0) calls 138 138 px differing 0 max 0
+SC4 rough lit hall north_88.00 objects clipped 0 (held off: 0) calls 128 128 px differing 0 max 0
+SC4 rough lit hall north_89.00 objects clipped 0 (held off: 0) calls 125 125 px differing 0 max 0
+SC4 rough lit hall north_90.00 objects clipped 0 (held off: 0) calls 123 123 px differing 0 max 0
+SC4 rough lit hall north_91.00 objects clipped 0 (held off: 0) calls 117 117 px differing 0 max 0
+SC4 rough lit hall north_92.00 objects clipped 0 (held off: 0) calls 114 114 px differing 0 max 0
+SC4 rough lit hall north_93.00 objects clipped 0 (held off: 0) calls 110 110 px differing 0 max 0
+SC4 rough lit hall north_94.00 objects clipped 0 (held off: 0) calls 103 103 px differing 0 max 0
+SC4 rough lit hall north_95.00 objects clipped 0 (held off: 0) calls 100 100 px differing 0 max 0
+SC4 rough lit hall north_96.00 objects clipped 0 (held off: 0) calls 100 100 px differing 0 max 0
+SC4 rough lit hall north_97.00 objects clipped 0 (held off: 0) calls 93 93 px differing 0 max 0
+SC4 rough lit hall north_98.00 objects clipped 0 (held off: 0) calls 92 92 px differing 0 max 0
+SC4 rough lit hall north_99.00 objects clipped 0 (held off: 0) calls 86 86 px differing 0 max 0
+SC4 rough lit hall north_100.00 objects clipped 0 (held off: 0) calls 83 83 px differing 0 max 0
+SC4 rough lit hall north_101.00 objects clipped 0 (held off: 0) calls 77 77 px differing 0 max 0
+SC4 rough lit hall north_102.00 objects clipped 0 (held off: 0) calls 68 68 px differing 0 max 0
+SC4 rough lit hall north_103.00 objects clipped 0 (held off: 0) calls 63 63 px differing 0 max 0
+SC4 rough lit hall south_103.00 objects clipped 73 (held off: 73) calls 278 278 px differing 1 max 222
+SC4 rough lit hall south_102.00 objects clipped 73 (held off: 73) calls 275 275 px differing 1 max 222
+SC4 rough lit hall south_101.00 objects clipped 73 (held off: 73) calls 273 273 px differing 1 max 222
+SC4 rough lit hall south_100.00 objects clipped 73 (held off: 73) calls 273 273 px differing 0 max 0
+SC4 rough lit hall south_99.00 objects clipped 73 (held off: 73) calls 273 273 px differing 0 max 0
+SC4 rough lit hall south_98.00 objects clipped 73 (held off: 73) calls 271 271 px differing 1 max 222
+SC4 rough lit hall south_97.00 objects clipped 73 (held off: 73) calls 271 271 px differing 0 max 0
+SC4 rough lit hall south_96.00 objects clipped 73 (held off: 73) calls 271 271 px differing 1 max 222
+SC4 rough lit hall south_95.00 objects clipped 73 (held off: 73) calls 270 270 px differing 1 max 222
+SC4 rough lit hall south_94.00 objects clipped 73 (held off: 73) calls 269 269 px differing 1 max 222
+SC4 rough lit hall south_93.00 objects clipped 73 (held off: 73) calls 269 269 px differing 0 max 0
+SC4 rough lit hall south_92.00 objects clipped 73 (held off: 73) calls 269 269 px differing 2 max 220
+SC4 rough lit hall south_91.00 objects clipped 73 (held off: 73) calls 267 267 px differing 1 max 214
+SC4 rough lit hall south_90.00 objects clipped 73 (held off: 73) calls 263 263 px differing 0 max 0
+SC4 rough lit hall south_89.00 objects clipped 73 (held off: 73) calls 262 262 px differing 0 max 0
+SC4 rough lit hall south_88.00 objects clipped 73 (held off: 73) calls 241 241 px differing 0 max 0
+SC4 rough lit hall south_87.00 objects clipped 73 (held off: 73) calls 233 233 px differing 0 max 0
+SC4 rough lit hall south_86.00 objects clipped 73 (held off: 73) calls 232 232 px differing 0 max 0
+SC4 rough lit hall south_85.00 objects clipped 73 (held off: 73) calls 227 227 px differing 0 max 0
+SC4 rough lit hall south_84.00 objects clipped 72 (held off: 72) calls 207 207 px differing 0 max 0
+SC4 rough lit hall south_83.00 objects clipped 72 (held off: 72) calls 203 203 px differing 0 max 0
+SC4 rough lit hall south_82.00 objects clipped 72 (held off: 72) calls 196 196 px differing 0 max 0
+SC4 rough lit hall south_81.00 objects clipped 72 (held off: 72) calls 172 172 px differing 0 max 0
+SC4 rough lit hall south_80.00 objects clipped 71 (held off: 71) calls 160 160 px differing 0 max 0
+SC4 rough lit hall south_79.00 objects clipped 71 (held off: 71) calls 151 151 px differing 0 max 0
+SC4 rough lit hall south_78.00 objects clipped 71 (held off: 71) calls 146 146 px differing 0 max 0
+SC4 rough lit hall south_77.00 objects clipped 71 (held off: 71) calls 137 137 px differing 0 max 0
+SC4 rough lit hall south_76.00 objects clipped 71 (held off: 71) calls 131 131 px differing 5 max 35
+SC4 rough lit hall south_75.00 objects clipped 70 (held off: 70) calls 130 130 px differing 1 max 182
+SC4 rough lit hall south_74.00 objects clipped 70 (held off: 70) calls 120 120 px differing 0 max 0
+SC4 rough lit hall south_73.00 objects clipped 70 (held off: 70) calls 118 118 px differing 0 max 0
+SC4 rough lit hall south_72.00 objects clipped 69 (held off: 69) calls 115 115 px differing 0 max 0
+SC4 rough lit hall west-aisle south_100.00 objects clipped 73 (held off: 73) calls 273 273 px differing 0 max 0
+SC4 rough lit hall east-aisle south_100.00 objects clipped 73 (held off: 73) calls 273 273 px differing 0 max 0
+SC4 rough lit hall west-aisle south_96.00 objects clipped 73 (held off: 73) calls 271 271 px differing 0 max 0
+SC4 rough lit hall east-aisle south_96.00 objects clipped 73 (held off: 73) calls 271 271 px differing 0 max 0
+SC4 rough lit hall west-aisle south_92.00 objects clipped 73 (held off: 73) calls 266 266 px differing 0 max 0
+SC4 rough lit hall east-aisle south_92.00 objects clipped 73 (held off: 73) calls 266 266 px differing 0 max 0
+SC4 rough lit hall west-aisle south_88.00 objects clipped 73 (held off: 73) calls 244 244 px differing 0 max 0
+SC4 rough lit hall east-aisle south_88.00 objects clipped 73 (held off: 73) calls 243 243 px differing 0 max 0
+SC4 rough lit hall west-aisle south_84.00 objects clipped 73 (held off: 73) calls 205 205 px differing 0 max 0
+SC4 rough lit hall east-aisle south_84.00 objects clipped 73 (held off: 73) calls 205 205 px differing 0 max 0
+SC4 rough lit hall west-aisle south_80.00 objects clipped 72 (held off: 72) calls 161 161 px differing 0 max 0
+SC4 rough lit hall east-aisle south_80.00 objects clipped 72 (held off: 72) calls 158 158 px differing 0 max 0
+SC4 rough lit hall west-aisle south_76.00 objects clipped 71 (held off: 71) calls 135 135 px differing 1 max 169
+SC4 rough lit hall east-aisle south_76.00 objects clipped 63 (held off: 63) calls 125 125 px differing 1 max 201
+SC4 rough lit hall west-aisle south_72.00 objects clipped 37 (held off: 37) calls 79 79 px differing 0 max 0
+SC4 rough lit hall east-aisle south_72.00 objects clipped 36 (held off: 36) calls 79 79 px differing 0 max 0
+SC4 rough lit slab-open key-inside objects clipped 0 (held off: 0) calls 276 276 px differing 0 max 0
+SC4 rough lit slab-open key-inside-jamb objects clipped 0 (held off: 0) calls 170 170 px differing 0 max 0
+SC4 rough lit slab-open key-far objects clipped 0 (held off: 0) calls 285 285 px differing 0 max 0
+SC4 rough lit slab-open key-threshold objects clipped 0 (held off: 0) calls 262 262 px differing 0 max 0
+SC4 rough lit slab-open hall-door-close objects clipped 69 (held off: 69) calls 117 117 px differing 0 max 0
+SC4 rough lit slab-open hall-door-jamb objects clipped 63 (held off: 63) calls 106 106 px differing 0 max 0
+SC4 rough lit slab-open near-door objects clipped 71 (held off: 71) calls 146 146 px differing 0 max 0
+SC4 rough lit slab-open gallery-back objects clipped 73 (held off: 73) calls 271 271 px differing 0 max 0
+SC4 rough lit slab-half key-inside objects clipped 0 (held off: 0) calls 276 276 px differing 0 max 0
+SC4 rough lit slab-half key-inside-jamb objects clipped 0 (held off: 0) calls 173 173 px differing 0 max 0
+SC4 rough lit slab-half key-far objects clipped 0 (held off: 0) calls 285 285 px differing 0 max 0
+SC4 rough lit slab-half key-threshold objects clipped 0 (held off: 0) calls 265 265 px differing 0 max 0
+SC4 rough lit slab-half hall-door-close objects clipped 69 (held off: 69) calls 117 117 px differing 0 max 0
+SC4 rough lit slab-half hall-door-jamb objects clipped 63 (held off: 63) calls 106 106 px differing 0 max 0
+SC4 rough lit slab-half near-door objects clipped 71 (held off: 71) calls 146 146 px differing 0 max 0
+SC4 rough lit slab-half gallery-back objects clipped 73 (held off: 73) calls 271 271 px differing 0 max 0
+SC4 rough lit slab-shut key-inside objects clipped 0 (held off: 0) calls 276 276 px differing 0 max 0
+SC4 rough lit slab-shut key-inside-jamb objects clipped 0 (held off: 0) calls 173 173 px differing 0 max 0
+SC4 rough lit slab-shut key-far objects clipped 0 (held off: 0) calls 285 285 px differing 0 max 0
+SC4 rough lit slab-shut key-threshold objects clipped 0 (held off: 0) calls 265 265 px differing 0 max 0
+SC4 rough lit slab-shut hall-door-close objects clipped 69 (held off: 69) calls 117 117 px differing 0 max 0
+SC4 rough lit slab-shut hall-door-jamb objects clipped 63 (held off: 63) calls 106 106 px differing 0 max 0
+SC4 rough lit slab-shut near-door objects clipped 71 (held off: 71) calls 146 146 px differing 0 max 0
+SC4 rough lit slab-shut gallery-back objects clipped 73 (held off: 73) calls 271 271 px differing 0 max 0
+SC4 rough still keyroom.test objects clipped 1 (held off: 0) calls 646 171 px differing 0 max 0
+SC4 rough keyroom-state key-inside objects clipped 0 (held off: 0) calls 169 169 px differing 0 max 0
+SC4 rough keyroom-state key-inside-jamb objects clipped 0 (held off: 0) calls 94 94 px differing 0 max 0
+SC4 rough keyroom-state key-far objects clipped 0 (held off: 0) calls 180 180 px differing 0 max 0
+SC4 rough keyroom-state key-threshold objects clipped 0 (held off: 0) calls 154 154 px differing 0 max 0
+SC4 rough keyroom-state hall-door-close objects clipped 86 (held off: 86) calls 142 142 px differing 0 max 0
+SC4 rough keyroom-state hall-door-jamb objects clipped 75 (held off: 75) calls 124 124 px differing 0 max 0
+SC4 rough still burial.test objects clipped 1 (held off: 0) calls 530 62 px differing 0 max 0
+SC4 rough burial-state gallery-back objects clipped 73 (held off: 73) calls 159 159 px differing 0 max 0
+SC4 rough still scorpion.test objects clipped 1 (held off: 0) calls 1204 171 px differing 0 max 0
+SC4 rough scorpion-state near-door objects clipped 71 (held off: 71) calls 146 146 px differing 0 max 0
+SC4 rough scorpion-state gallery-fwd objects clipped 0 (held off: 0) calls 356 356 px differing 0 max 0
+SC4 rough scorpion-state gallery-back objects clipped 73 (held off: 73) calls 323 323 px differing 0 max 0
+SC4 rough scorpion-state hall-door-close objects clipped 69 (held off: 69) calls 117 117 px differing 0 max 0
+SC4 rough still scorpion.fit objects clipped 1 (held off: 0) calls 1232 199 px differing 0 max 0
+SC4 rough scorpion-fit-state gallery-back objects clipped 73 (held off: 73) calls 323 323 px differing 0 max 0
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: no blockout view named "escape.test"; supported views are: msg-bright, msg-dark, ramp.s03, gallery.look, gallery.test, hands.test, scorpion.test, bridge.test, keyroom.test, camp.test, front.test, ramp.test, corridors.pillars, corridors.gallery, burial.test, burial.walker
+    at Sw.still (http://127.0.0.1:36807/assets/index-D2NuSjf7.js:2121:34150)
+    at Object.still (http://127.0.0.1:36807/assets/index-D2NuSjf7.js:2121:40889)
+    at eval (eval at evaluate (:370:30), <anonymous>:3:43)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at shot (/home/user/workspace/dte/out/work/q3/t/sc4.mjs:43:24)
+    at pair (/home/user/workspace/dte/out/work/q3/t/sc4.mjs:53:19)
+    at /home/user/workspace/dte/out/work/q3/t/sc4.mjs:125:9 {
+  log: []
+}
+
+Node.js v20.20.2

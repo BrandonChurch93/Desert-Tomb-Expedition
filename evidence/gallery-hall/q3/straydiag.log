@@ -1,0 +1,116 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+PAGE 1 head {"hooked":0,"meshes":990,"ms":33609} 23:09:45
+REF near from page 1 head
+REF fwd from page 1 head
+REF back from page 1 head
+DIAG 1 head round 2 near clipped 0 px 0  23:10:04
+DIAG 1 head round 2 fwd clipped 0 px 0  23:10:09
+DIAG 1 head round 2 back clipped 0 px 0  23:10:14
+DIAG 1 head round 3 near clipped 0 px 0  23:10:18
+DIAG 1 head round 3 fwd clipped 0 px 0  23:10:23
+DIAG 1 head round 3 back clipped 0 px 0  23:10:28
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+PAGE 2 t1 {"hooked":0,"meshes":990,"ms":34325} 23:11:03
+DIAG 2 t1 round 1 near clipped 78 px 0  23:11:07
+DIAG 2 t1 round 1 fwd clipped 0 px 0  23:11:12
+DIAG 2 t1 round 1 back clipped 146 px 0  23:11:17
+DIAG 2 t1 round 2 near clipped 142 px 0  23:11:19
+DIAG 2 t1 round 2 fwd clipped 0 px 0  23:11:24
+DIAG 2 t1 round 2 back clipped 146 px 0  23:11:29
+DIAG 2 t1 round 3 near clipped 142 px 0  23:11:31
+DIAG 2 t1 round 3 fwd clipped 0 px 0  23:11:36
+DIAG 2 t1 round 3 back clipped 146 px 0  23:11:41
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+PAGE 3 t2 {"hooked":0,"meshes":990,"ms":34116} 23:12:15
+DIAG 3 t2 round 1 near clipped 78 px 0  23:12:19
+DIAG 3 t2 round 1 fwd clipped 0 px 0  23:12:25
+DIAG 3 t2 round 1 back clipped 146 px 0  23:12:29
+DIAG 3 t2 round 2 near clipped 142 px 0  23:12:32
+DIAG 3 t2 round 2 fwd clipped 0 px 0  23:12:37
+DIAG 3 t2 round 2 back clipped 146 px 0  23:12:41
+DIAG 3 t2 round 3 near clipped 142 px 0  23:12:43
+DIAG 3 t2 round 3 fwd clipped 0 px 0  23:12:49
+DIAG 3 t2 round 3 back clipped 146 px 0  23:12:53
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+PAGE 4 t3 {"hooked":0,"meshes":990,"ms":34100} 23:13:28
+DIAG 4 t3 round 1 near clipped 78 px 0  23:13:32
+DIAG 4 t3 round 1 fwd clipped 0 px 0  23:13:37
+DIAG 4 t3 round 1 back clipped 146 px 0  23:13:42
+DIAG 4 t3 round 2 near clipped 142 px 0  23:13:44
+DIAG 4 t3 round 2 fwd clipped 0 px 0  23:13:49
+DIAG 4 t3 round 2 back clipped 146 px 0  23:13:54
+DIAG 4 t3 round 3 near clipped 142 px 0  23:13:56
+DIAG 4 t3 round 3 fwd clipped 0 px 0  23:14:01
+DIAG 4 t3 round 3 back clipped 146 px 0  23:14:05
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+PAGE 5 t4 {"hooked":0,"meshes":990,"ms":34213} 23:14:40
+DIAG 5 t4 round 1 near clipped 78 px 1 (1157,300) 20.20.41>25.14.11 23:14:44
+NEIGH near (1157,300) reference>page, 3x3 rows: 25.25.46>25.25.46 24.14.12>24.14.12 15.15.31>15.15.31 26.26.48>26.26.48 20.20.41>25.14.11 16.17.34>16.17.34 27.25.45>27.25.45 20.20.40>20.20.40 16.17.35>16.17.35
+AGAIN near drawn again: px against the reference 1 | against the draw before 0
+HELDOFF near scissor held off: px against the reference 1 | against as built 0
+OWNER near depth 0 tried 2 base 25.14.11 | hiding changes the px: desert-tomb-blockout -> 223.198.147
+OWNER near depth 1 tried 15 base 25.14.11 | hiding changes the px: area_1_camp -> 23.12.10 ; area_7_gallery -> 223.198.147
+OWNER near depth 2 tried 38 base 25.14.11 | hiding changes the px: camp_sunset_sun -> 24.13.11 ; camp_open_sky -> 24.13.11 ; gallery_architecture -> 223.198.147
+OWNER near depth 3 tried 17 base 25.14.11 | hiding changes the px: arch_wall_side -> 20.20.41 ; gallery_foreground_bounce_fill -> 9.4.3
+RESTORED near px against the draw before the probe 0
+RESTILL near after the still is retaken: px against the reference 1 23:17:58
+DIAG 5 t4 round 1 fwd clipped 0 px 1 (947,48) 7.4.1>31.12.2 23:18:03
+NEIGH fwd (947,48) reference>page, 3x3 rows: 8.4.1>8.4.1 8.4.1>8.4.1 8.4.1>8.4.1 7.4.1>7.4.1 7.4.1>31.12.2 29.11.2>29.11.2 63.21.2>63.21.2 53.19.2>53.19.2 42.13.2>42.13.2
+AGAIN fwd drawn again: px against the reference 1 | against the draw before 0
+HELDOFF fwd scissor held off: px against the reference 1 | against as built 0
+OWNER fwd depth 0 tried 2 base 31.12.2 | hiding changes the px: desert-tomb-blockout -> 223.198.147
+OWNER fwd depth 1 tried 15 base 31.12.2 | hiding changes the px: area_7_gallery -> 223.198.147
+OWNER fwd depth 2 tried 11 base 31.12.2 | hiding changes the px: gallery_architecture -> 223.198.147
+OWNER fwd depth 3 tried 17 base 31.12.2 | hiding changes the px: arch_pillar -> 7.4.1 ; gallery_air -> 24.7.1
+RESTORED fwd px against the draw before the probe 0
+RESTILL fwd after the still is retaken: px against the reference 1 23:22:13
+DIAG 5 t4 round 1 back clipped 146 px 0  23:22:17
+DIAG 5 t4 round 2 near clipped 142 px 1 (1157,300) 20.20.41>25.14.11 23:22:19
+DIAG 5 t4 round 2 fwd clipped 0 px 1 (947,48) 7.4.1>31.12.2 23:22:24
+DIAG 5 t4 round 2 back clipped 146 px 0  23:22:29
+DIAG 5 t4 round 3 near clipped 142 px 1 (1157,300) 20.20.41>25.14.11 23:22:31
+DIAG 5 t4 round 3 fwd clipped 0 px 1 (947,48) 7.4.1>31.12.2 23:22:36
+DIAG 5 t4 round 3 back clipped 146 px 0  23:22:41
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+PAGE 6 t5 {"hooked":0,"meshes":990,"ms":33930} 23:23:15
+DIAG 6 t5 round 1 near clipped 78 px 0  23:23:19
+DIAG 6 t5 round 1 fwd clipped 0 px 0  23:23:25
+DIAG 6 t5 round 1 back clipped 146 px 0  23:23:29
+DIAG 6 t5 round 2 near clipped 142 px 0  23:23:31
+DIAG 6 t5 round 2 fwd clipped 0 px 0  23:23:37
+DIAG 6 t5 round 2 back clipped 146 px 0  23:23:41
+DIAG 6 t5 round 3 near clipped 142 px 0  23:23:43
+DIAG 6 t5 round 3 fwd clipped 0 px 0  23:23:48
+DIAG 6 t5 round 3 back clipped 146 px 0  23:23:53
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+PAGE 7 t6 {"hooked":0,"meshes":990,"ms":33836} 23:24:27
+DIAG 7 t6 round 1 near clipped 78 px 1 (1157,300) 20.20.41>25.14.11 23:24:31
+NEIGH near (1157,300) reference>page, 3x3 rows: 25.25.46>25.25.46 24.14.12>24.14.12 15.15.31>15.15.31 26.26.48>26.26.48 20.20.41>25.14.11 16.17.34>16.17.34 27.25.45>27.25.45 20.20.40>20.20.40 16.17.35>16.17.35
+AGAIN near drawn again: px against the reference 1 | against the draw before 0
+HELDOFF near scissor held off: px against the reference 1 | against as built 0
+OWNER near depth 0 tried 2 base 25.14.11 | hiding changes the px: desert-tomb-blockout -> 223.198.147
+OWNER near depth 1 tried 15 base 25.14.11 | hiding changes the px: area_1_camp -> 23.12.10 ; area_7_gallery -> 223.198.147
+OWNER near depth 2 tried 38 base 25.14.11 | hiding changes the px: camp_sunset_sun -> 24.13.11 ; camp_open_sky -> 24.13.11 ; gallery_architecture -> 223.198.147
+OWNER near depth 3 tried 17 base 25.14.11 | hiding changes the px: arch_wall_side -> 20.20.41 ; gallery_foreground_bounce_fill -> 9.4.3
+RESTORED near px against the draw before the probe 0
+RESTILL near after the still is retaken: px against the reference 1 23:27:46
+DIAG 7 t6 round 1 fwd clipped 0 px 0  23:27:51
+DIAG 7 t6 round 1 back clipped 146 px 0  23:27:56
+DIAG 7 t6 round 2 near clipped 142 px 1 (1157,300) 20.20.41>25.14.11 23:27:58
+DIAG 7 t6 round 2 fwd clipped 0 px 0  23:28:03
+DIAG 7 t6 round 2 back clipped 146 px 0  23:28:07
+DIAG 7 t6 round 3 near clipped 142 px 1 (1157,300) 20.20.41>25.14.11 23:28:09
+DIAG 7 t6 round 3 fwd clipped 0 px 0  23:28:15
+DIAG 7 t6 round 3 back clipped 146 px 0  23:28:19
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+PAGE 8 t7 {"hooked":0,"meshes":990,"ms":33726} 23:28:54
+DIAG 8 t7 round 1 near clipped 78 px 0  23:28:58
+DIAG 8 t7 round 1 fwd clipped 0 px 0  23:29:03
+DIAG 8 t7 round 1 back clipped 146 px 0  23:29:08
+DIAG 8 t7 round 2 near clipped 142 px 0  23:29:10
+DIAG 8 t7 round 2 fwd clipped 0 px 0  23:29:15
+DIAG 8 t7 round 2 back clipped 146 px 0  23:29:20
+DIAG 8 t7 round 3 near clipped 142 px 0  23:29:22
+DIAG 8 t7 round 3 fwd clipped 0 px 0  23:29:27
+DIAG 8 t7 round 3 back clipped 146 px 0  23:29:31
+DIAG_DONE

@@ -1,0 +1,22 @@
+Gallery hall: the near end wall's scripts and recipe (no change to what is drawn)
+
+The four scripts that make public/assets/gallery/architecture/end_wall_south.glb
+and its baked light, and the recipe, as the lead allowed (Dec 11, 3:53 and
+4:07 AM MT). No asset, no code of the game, no test changes.
+
+pipeline/blender/gallery_hall/
+  make_end_wall_south.py         the glb (numpy); --hood = the file as committed
+  bake_end_wall_south.py         the torches' light on it (Blender 4.5)
+  write_end_wall_south_light.py  cleans the bake and writes it into the packs
+  place_end_wall_south.py        glb, packs, placement.json, loader.ts lists
+reports/gallery/q3-end-wall-south-RECIPE.md   steps, checks, cost
+
+MEASURED: the generator with --hood gives the committed glb byte for byte
+(sha256 5d154be8...; 54 triangles); without it the glb of f1b2b3f4 (50
+triangles). The light writer, fed the raw sheets of the commit's own bake,
+gives the four committed packs byte for byte. The placer changes no tracked
+file on this tree.
+STATED: the bake script differs from the one that was run only in its header
+and in the line that finds the repo's root; it was not run again from here.
+
+Co-authored-by: Perplexity <noreply@perplexity.ai>

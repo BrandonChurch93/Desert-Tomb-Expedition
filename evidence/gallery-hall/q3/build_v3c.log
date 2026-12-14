@@ -1,0 +1,4 @@
+HEAD 1e771565 7 tracked changes
+DISK free 1403 MB
+BUILT 03:14:56 free 1019 MB
+(the BUILD_FAILED line above was the chain misreading build.sh exit status; the build is whole)

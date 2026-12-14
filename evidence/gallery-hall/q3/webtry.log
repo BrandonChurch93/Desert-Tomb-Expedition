@@ -1,0 +1,18 @@
+SERVED FROM /dev/shm/q3/dist_t12 code a6c14b992813
+WEBTRY as-is pale px in boxes (look): 1069
+WEBTRY thin5 set
+WEBTRY thin5 gallery.look px>2: 10320 max 206 mean 67.6 darker 10320 inBoxes 6021 pale-in-boxes 0
+WEBTRY thin5 gallery.test px>2: 9238 max 200 mean 64.7 darker 9238 inBoxes 0 
+WEBTRY thin5 gallery-back px>2: 4771 max 189 mean 57.5 darker 4771 inBoxes 0 
+WEBTRY thin5 walk-up px>2: 23206 max 173 mean 46.6 darker 23206 inBoxes 0 
+WEBTRY thin5_nofilm set
+WEBTRY thin5_nofilm gallery.look px>2: 10327 max 206 mean 68.3 darker 10327 inBoxes 6021 pale-in-boxes 0
+WEBTRY thin5_nofilm gallery.test px>2: 9247 max 200 mean 65.4 darker 9247 inBoxes 0 
+WEBTRY thin5_nofilm gallery-back px>2: 4772 max 189 mean 57.9 darker 4772 inBoxes 0 
+WEBTRY thin5_nofilm walk-up px>2: 23385 max 177 mean 49.3 darker 23385 inBoxes 0 
+WEBTRY thin3_sq set
+WEBTRY thin3_sq gallery.look px>2: 10401 max 226 mean 73.2 darker 10401 inBoxes 6045 pale-in-boxes 0
+WEBTRY thin3_sq gallery.test px>2: 9330 max 223 mean 70.1 darker 9330 inBoxes 0 
+WEBTRY thin3_sq gallery-back px>2: 4810 max 197 mean 59.8 darker 4810 inBoxes 0 
+WEBTRY thin3_sq walk-up px>2: 23709 max 212 mean 56.6 darker 23709 inBoxes 0 
+WEBTRY_DONE

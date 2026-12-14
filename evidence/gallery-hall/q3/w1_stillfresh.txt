@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 1.6 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 1.6 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+ ✓ tools/still-fresh.test.mjs (1 test) 212837ms
+   ✓ Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel  212835ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:55:34
+   Duration  213.52s (transform 48ms, setup 0ms, collect 427ms, tests 212.84s, environment 0ms, prepare 58ms)
+
+exit 0

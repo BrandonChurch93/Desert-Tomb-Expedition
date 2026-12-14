@@ -1,0 +1,23 @@
+SERVED FROM /dev/shm/q3/dist_p19a code e49d8c09361b
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"fwd-out","sha":"58e68f984783"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"back-out","sha":"skipped"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"near-out","sha":"200475c1f678"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"s08-rough","sha":"skipped"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"near-lit","median":1008.2,"least":966.1,"greatest":1018.5,"draws":3,"drawCalls":147,"triangles":356313,"sha":"skipped"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"back-lit","sha":"skipped"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"fwd-lit","sha":"eb9f92db3bc1"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"look-rough-draw","median":2274.3,"least":2225.3,"greatest":2281.4,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"f21d0fb1ea71"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"s08-film","sha":"skipped"}
+W1 {"leg":1,"mode":"a","code":"e49d8c09361b","view":"look-film","sha":"skipped"}
+SERVED FROM /dev/shm/q3/dist_p19b code ad797743e7df
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"fwd-out","sha":"0e944d477565"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"back-out","sha":"skipped"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"near-out","sha":"d05999365800"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"s08-rough","sha":"skipped"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"near-lit","median":976.5,"least":930.4,"greatest":997.1,"draws":3,"drawCalls":147,"triangles":356313,"sha":"skipped"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"back-lit","sha":"skipped"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"fwd-lit","sha":"44dc7326c7a0"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"look-rough-draw","median":2252.9,"least":2248.7,"greatest":2256.4,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"20bc9f902234"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"s08-film","sha":"skipped"}
+W1 {"leg":2,"mode":"b","code":"ad797743e7df","view":"look-film","sha":"skipped"}
+W1_DONE /dev/shm/q3/pics/p19

@@ -1,0 +1,44 @@
+SERVED FROM /dev/shm/q3/dist_t18 code edb8d5db8c10
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"fwd-out","sha":"327fdc4e9fcc"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"back-out","sha":"1e17408830b9"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"near-out","sha":"99dbb40a16f7"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"s08-rough","sha":"6f6b4c74f876"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"near-lit","median":990.1,"least":956.6,"greatest":1012.4,"draws":3,"drawCalls":147,"triangles":356313,"sha":"a3b1e1b95549"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"back-lit","sha":"56762c1fb802"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"fwd-lit","sha":"8d79a81b9082"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"look-rough-draw","median":2255.9,"least":2204.3,"greatest":2309.8,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"d27d0cd21a2d"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"s08-film","sha":"0ac3d939682f"}
+W1 {"leg":1,"mode":"head","code":"edb8d5db8c10","view":"look-film","sha":"cbc893acb203"}
+SERVED FROM /dev/shm/q3/dist_p19a code e49d8c09361b
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"fwd-out","sha":"58e68f984783"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"back-out","sha":"f72b3d5e5fb7"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"near-out","sha":"200475c1f678"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"s08-rough","sha":"a861231f8a21"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"near-lit","median":1050.4,"least":1034.8,"greatest":1055.9,"draws":3,"drawCalls":147,"triangles":356313,"sha":"399c7f1f899b"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"back-lit","sha":"54d368f67fae"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"fwd-lit","sha":"eb9f92db3bc1"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"look-rough-draw","median":2340.4,"least":2315.7,"greatest":2418.5,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"f21d0fb1ea71"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"s08-film","sha":"9d4a128f2a91"}
+W1 {"leg":2,"mode":"trial","code":"e49d8c09361b","view":"look-film","sha":"76dcb86f5607"}
+SERVED FROM /dev/shm/q3/dist_t18 code edb8d5db8c10
+W1S not saved (0 changed pixels against leg 1) fwd-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"fwd-out","sha":"327fdc4e9fcc"}
+W1S not saved (0 changed pixels against leg 1) back-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"back-out","sha":"1e17408830b9"}
+W1S not saved (0 changed pixels against leg 1) near-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"near-out","sha":"99dbb40a16f7"}
+W1S not saved (0 changed pixels against leg 1) s08-rough 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"s08-rough","sha":"6f6b4c74f876"}
+W1S not saved (0 changed pixels against leg 1) near-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"near-lit","median":975.2,"least":931.9,"greatest":1028.9,"draws":3,"drawCalls":147,"triangles":356313,"sha":"a3b1e1b95549"}
+W1S not saved (0 changed pixels against leg 1) back-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"back-lit","sha":"56762c1fb802"}
+W1S not saved (0 changed pixels against leg 1) fwd-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"fwd-lit","sha":"8d79a81b9082"}
+W1S not saved (0 changed pixels against leg 1) look-rough 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"look-rough-draw","median":2365.4,"least":2255.5,"greatest":2410.6,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"d27d0cd21a2d"}
+W1S not saved (0 changed pixels against leg 1) s08-film 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"s08-film","sha":"0ac3d939682f"}
+W1S not saved (0 changed pixels against leg 1) look-film 3-head2
+W1 {"leg":3,"mode":"head2","code":"edb8d5db8c10","view":"look-film","sha":"cbc893acb203"}
+W1_DONE /dev/shm/q3/pics/t19h

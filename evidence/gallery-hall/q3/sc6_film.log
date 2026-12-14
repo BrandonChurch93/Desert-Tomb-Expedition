@@ -1,0 +1,29 @@
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+SC4 film tier 21:17:11
+SC4 film lit still gallery.test objects clipped 7 (held off: 0) calls 9187 4210 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+21:19:33
+SC4 film lit still gallery.look objects clipped 7 (held off: 0) calls 9027 4050 px differing 0 max 0
+SC4 film lit near-door objects clipped 1136 (held off: 1136) calls 2322 2322 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+SC4 film lit gallery-fwd objects clipped 0 (held off: 0) calls 3922 3922 px differing 0 max 0
+SC4 film lit gallery-back z-96.0 objects clipped 1168 (held off: 1168) calls 4322 4322 px differing 0 max 0
+SC4 film lit hall-door-close objects clipped 1104 (held off: 1104) calls 1858 1858 px differing 0 max 0
+SC4 film lit obl_left objects clipped 464 (held off: 464) calls 1138 1138 px differing 0 max 0
+SC4 film lit key-inside objects clipped 0 (held off: 0) calls 4402 4402 px differing 0 max 0
+SC4 film lit walk in_72.00 objects clipped 1104 (held off: 1104) calls 1826 1826 px differing 0 max 0
+SC4 film still scorpion.test objects clipped 15 (held off: 0) calls 15731 2722 px differing 0 max 0
+SC4 film scorpion-state near-door objects clipped 1136 (held off: 1136) calls 2322 2322 px differing 0 max 0
+SC4 film scorpion-state gallery-back objects clipped 1168 (held off: 1168) calls 5154 5154 px differing 0 max 0
+SC4 film still keyroom.test objects clipped 5 (held off: 0) calls 5026 2722 px differing 0 max 0
+SC4 film keyroom-state hall-door-jamb objects clipped 1200 (held off: 1200) calls 1970 1970 px differing 0 max 0
+SC4 film keyroom-state near-door objects clipped 1392 (held off: 1392) calls 2386 2386 px differing 0 max 0
+SC4 film keyroom-state corner_up_e objects clipped 608 (held off: 608) calls 1394 1394 px differing 0 max 0
+SC4 film keyroom-state ceiling_south objects clipped 1392 (held off: 1392) calls 2530 2530 px differing 0 max 0
+SC4 film keyroom-state walk in_76.00 objects clipped 1392 (held off: 1392) calls 2306 2306 px differing 0 max 0
+SC4 film keyroom-state walk in_75.00 objects clipped 1392 (held off: 1392) calls 2306 2306 px differing 0 max 0
+SC4 film keyroom-state walk in_74.00 objects clipped 1392 (held off: 1392) calls 2274 2274 px differing 0 max 0
+SC4 film keyroom-state walk in_73.00 objects clipped 1392 (held off: 1392) calls 2274 2274 px differing 0 max 0
+SC4 film keyroom-state walk in_72.00 objects clipped 1376 (held off: 1376) calls 2226 2226 px differing 0 max 0
+SC4 film keyroom-state walk in_71.00 objects clipped 0 (held off: 0) calls 2178 2178 px differing 0 max 0
+SC4_SUM film views 23 views with any differing px 0 worst 0 views where objects were clipped 20 most objects clipped in a view 1392 21:41:14
+console lines of concern 0 []
+SC4_DONE film

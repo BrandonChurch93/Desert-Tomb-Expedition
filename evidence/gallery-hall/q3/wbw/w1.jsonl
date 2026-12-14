@@ -1,0 +1,10 @@
+{"leg":1,"mode":"base","code":"4b88134d5f4d","view":"near-lit","median":953.4,"least":911.2,"greatest":1020.1,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+{"leg":1,"mode":"base","code":"4b88134d5f4d","view":"look-rough-draw","median":2211,"least":2151.7,"greatest":2346.2,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+{"leg":2,"mode":"trial","code":"d1d4599255ed","view":"near-lit","median":964.4,"least":915.3,"greatest":1032.7,"draws":30,"drawCalls":149,"triangles":358037,"sha":null}
+{"leg":2,"mode":"trial","code":"d1d4599255ed","view":"look-rough-draw","median":2197.6,"least":2121.3,"greatest":2287.6,"draws":30,"drawCalls":257,"triangles":1131492,"sha":null}
+{"leg":3,"mode":"base","code":"4b88134d5f4d","view":"near-lit","median":971.4,"least":919,"greatest":1014.3,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+{"leg":3,"mode":"base","code":"4b88134d5f4d","view":"look-rough-draw","median":2224.6,"least":2138,"greatest":2295.9,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+{"leg":4,"mode":"trial","code":"d1d4599255ed","view":"near-lit","median":979.2,"least":912.5,"greatest":1076.4,"draws":30,"drawCalls":149,"triangles":358037,"sha":null}
+{"leg":4,"mode":"trial","code":"d1d4599255ed","view":"look-rough-draw","median":2199.1,"least":2147.2,"greatest":2271.7,"draws":30,"drawCalls":257,"triangles":1131492,"sha":null}
+{"leg":5,"mode":"base","code":"4b88134d5f4d","view":"near-lit","median":979.9,"least":928.1,"greatest":1030.9,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+{"leg":5,"mode":"base","code":"4b88134d5f4d","view":"look-rough-draw","median":2226.6,"least":2175.3,"greatest":2374.6,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}

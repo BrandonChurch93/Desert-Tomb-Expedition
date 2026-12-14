@@ -1,0 +1,18 @@
+SERVED FROM /dev/shm/q3/dist code d63fa5f8ee20
+WALL SCENE LIGHTS {"rootType":"Scene","rootName":"","lightsInScene":48,"shownLights":[["DirectionalLight","camp_sunset_sun",2.6,0,true,[71,35.1,72.7]],["HemisphereLight","camp_open_sky",1.05,0,false,[0,1,0]],["PointLight","camp_oil_lamp_light",0.936,4.2,false,[24.4,-0.2,52.2]],["PointLight","pillars_roof_hole_light",3.4,18,false,[0,4.9,-40]],["PointLight","treasury_wall_sconce_light",9.266,5.65,false,[6,-1.7,-38.6]]]}
+LEG walk-back-near shown median 1169.7 min 1125.0 max 1267.8 calls 126 arch meshes 13 guard patched 0 95bbac122a21
+LEG walk-back-near guard median 1141.7 min 1098.3 max 1186.9 calls 126 arch meshes 13 guard patched 12 95bbac122a21
+LEG walk-back-near noenvwall median 1113.3 min 1080.9 max 1184.1 calls 126 arch meshes 13 guard patched 12 d88998fa5d4b
+LEG walk-back-near noenvall median 1073.7 min 1037.6 max 1119.0 calls 126 arch meshes 13 guard patched 12 95bbac122a21
+LEG walk-back-near shown median 1171.8 min 1128.8 max 1203.9 calls 126 arch meshes 13 guard patched 12 95bbac122a21
+LEG walk-back-near guard median 1136.7 min 1090.6 max 1185.1 calls 126 arch meshes 13 guard patched 12 95bbac122a21
+LEG gallery-back shown median 1697.4 min 1636.6 max 1748.4 calls 159 arch meshes 13 guard patched 12 1145e6cd4294
+LEG gallery-back guard median 1663.9 min 1563.0 max 1770.3 calls 159 arch meshes 13 guard patched 12 1145e6cd4294
+LEG gallery-back noenvwall median 1744.2 min 1653.8 max 1877.8 calls 159 arch meshes 13 guard patched 12 1145e6cd4294
+LEG gallery-back noenvall median 1533.0 min 1467.0 max 1596.7 calls 159 arch meshes 13 guard patched 12 1145e6cd4294
+LEG gallery-back shown median 1710.2 min 1653.9 max 1783.6 calls 159 arch meshes 13 guard patched 12 1145e6cd4294
+LEG gallery-back guard median 1650.4 min 1575.1 max 1709.4 calls 159 arch meshes 13 guard patched 12 1145e6cd4294
+STILL gallery.test rough shown 391e30932e39
+STILL gallery.test rough nocamp e6100d35f2da
+console lines of concern 0 []
+EXP8_DONE /dev/shm/q3/exp8

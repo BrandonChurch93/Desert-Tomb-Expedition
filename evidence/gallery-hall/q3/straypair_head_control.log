@@ -1,0 +1,120 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 1 h1 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:37:53
+STRAY 1 h1 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:38:04
+STRAY 1 h1 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:38:14
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 2 h2 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:38:54
+STRAY 2 h2 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:39:04
+STRAY 2 h2 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:39:15
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 3 h3 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:39:55
+STRAY 3 h3 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:40:06
+STRAY 3 h3 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:40:16
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 4 h4 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:40:59
+STRAY 4 h4 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:41:10
+STRAY 4 h4 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:41:20
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 5 h5 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:42:02
+STRAY 5 h5 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:42:13
+STRAY 5 h5 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:42:23
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 6 h6 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:43:04
+STRAY 6 h6 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:43:14
+STRAY 6 h6 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:43:24
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 7 h7 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:44:07
+STRAY 7 h7 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:44:17
+STRAY 7 h7 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:44:28
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 8 h8 near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:45:11
+STRAY 8 h8 fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:45:22
+STRAY 8 h8 back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:45:32
+PAIR near 1 2 px 0
+PAIR near 1 3 px 0
+PAIR near 1 4 px 0
+PAIR near 1 5 px 0
+PAIR near 1 6 px 0
+PAIR near 1 7 px 0
+PAIR near 1 8 px 0
+PAIR near 2 3 px 0
+PAIR near 2 4 px 0
+PAIR near 2 5 px 0
+PAIR near 2 6 px 0
+PAIR near 2 7 px 0
+PAIR near 2 8 px 0
+PAIR near 3 4 px 0
+PAIR near 3 5 px 0
+PAIR near 3 6 px 0
+PAIR near 3 7 px 0
+PAIR near 3 8 px 0
+PAIR near 4 5 px 0
+PAIR near 4 6 px 0
+PAIR near 4 7 px 0
+PAIR near 4 8 px 0
+PAIR near 5 6 px 0
+PAIR near 5 7 px 0
+PAIR near 5 8 px 0
+PAIR near 6 7 px 0
+PAIR near 6 8 px 0
+PAIR near 7 8 px 0
+PAIRSUM near pages 8 pairs 28 pairs that differ 0 coordinates ever differing []
+PAIR fwd 1 2 px 0
+PAIR fwd 1 3 px 0
+PAIR fwd 1 4 px 0
+PAIR fwd 1 5 px 0
+PAIR fwd 1 6 px 0
+PAIR fwd 1 7 px 0
+PAIR fwd 1 8 px 0
+PAIR fwd 2 3 px 0
+PAIR fwd 2 4 px 0
+PAIR fwd 2 5 px 0
+PAIR fwd 2 6 px 0
+PAIR fwd 2 7 px 0
+PAIR fwd 2 8 px 0
+PAIR fwd 3 4 px 0
+PAIR fwd 3 5 px 0
+PAIR fwd 3 6 px 0
+PAIR fwd 3 7 px 0
+PAIR fwd 3 8 px 0
+PAIR fwd 4 5 px 0
+PAIR fwd 4 6 px 0
+PAIR fwd 4 7 px 0
+PAIR fwd 4 8 px 0
+PAIR fwd 5 6 px 0
+PAIR fwd 5 7 px 0
+PAIR fwd 5 8 px 0
+PAIR fwd 6 7 px 0
+PAIR fwd 6 8 px 0
+PAIR fwd 7 8 px 0
+PAIRSUM fwd pages 8 pairs 28 pairs that differ 0 coordinates ever differing []
+PAIR back 1 2 px 0
+PAIR back 1 3 px 0
+PAIR back 1 4 px 0
+PAIR back 1 5 px 0
+PAIR back 1 6 px 0
+PAIR back 1 7 px 0
+PAIR back 1 8 px 0
+PAIR back 2 3 px 0
+PAIR back 2 4 px 0
+PAIR back 2 5 px 0
+PAIR back 2 6 px 0
+PAIR back 2 7 px 0
+PAIR back 2 8 px 0
+PAIR back 3 4 px 0
+PAIR back 3 5 px 0
+PAIR back 3 6 px 0
+PAIR back 3 7 px 0
+PAIR back 3 8 px 0
+PAIR back 4 5 px 0
+PAIR back 4 6 px 0
+PAIR back 4 7 px 0
+PAIR back 4 8 px 0
+PAIR back 5 6 px 0
+PAIR back 5 7 px 0
+PAIR back 5 8 px 0
+PAIR back 6 7 px 0
+PAIR back 6 8 px 0
+PAIR back 7 8 px 0
+PAIRSUM back pages 8 pairs 28 pairs that differ 0 coordinates ever differing []
+STRAY_DONE

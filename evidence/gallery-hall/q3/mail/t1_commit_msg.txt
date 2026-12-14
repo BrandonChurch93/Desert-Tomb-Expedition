@@ -1,0 +1,32 @@
+Gallery hall trial 1: near end wall round the Key Room doorway
+
+The hall had no wall at its near end (z -70.2): past the Key Room's shell the
+scene background showed as cream holes either side of the doorway in the
+judge's gallery-back view and in every walking view that looks back.
+
+One change: a new placed part end_wall_south (50 triangles, 5,520 bytes) at
+[0, -3.5, -70.32], turned 180 degrees. Painted wall at z -70.25 wearing the
+side walls' maps (wall_side: no new texture), a door pier with jambs 0.4 m
+wide whose fronts stand at z -70.32, a flush panel over the door, reveals
+0.32 m deep back to the Key Room's shell at z -70.0. Opening 1.0 x 2.005 m.
+No sill: the doorway's drawn threshold is left as it was. The baked torch
+light of the wall is written into an empty rectangle of pack_0..3.png
+([0.55, 0.25, 0.30, 0.19168], 30 texels a metre); every texel past that
+rectangle and its 2-texel sampler margin is unchanged. Looks only: no
+collision, layout, route, timing, sound or camera file is touched.
+
+Frame time, software renderer, 1280x720 rough, 15 draws a round, wall
+hidden / shown / hidden / shown / hidden in one page (medians, ms):
+  judge view gallery-back  1662.2 / 1683.0 / 1656.6 / 1695.6 / 1680.6  +1.4 %
+  walking, near the door   1014.9 / 1182.1 / 1013.7 / 1172.4 /  987.1  +17.1 %
+  walking, mid hall        1753.8 / 1837.6 / 1757.9 / 1802.1 / 1773.1  +3.3 %
+  draw calls +1 (158 to 159 at the judge view); placed triangles 86,978 to 87,028.
+
+Kept under lead ruling C (Dec 11, 2:36 AM MT): the 2 percent rule is judged
+at the judge views, where the first cut measured +0.8 percent; the two
+walking views are reported but not gated this once: near the door +17
+percent (1013.6 to 1178.0 ms) and mid hall +3.3 percent (1768.8 to
+1833.1 ms). A cost-recovery trial is owed. If overruled this is a plain
+revert of this one commit.
+
+Co-authored-by: Perplexity <noreply@perplexity.ai>

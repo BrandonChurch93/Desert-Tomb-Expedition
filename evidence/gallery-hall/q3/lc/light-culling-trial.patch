@@ -1,0 +1,192 @@
+diff --git a/src/scene/roomCulling.test.ts b/src/scene/roomCulling.test.ts
+index be270c21..c36b3210 100644
+--- a/src/scene/roomCulling.test.ts
++++ b/src/scene/roomCulling.test.ts
+@@ -8,6 +8,8 @@ import {
+   CULL_ROOM_AREA_ID,
+   CULL_ROOM_BOUNDS,
+   CULL_ROOM_IDS,
++  lightFollowsRoom,
++  LIGHTS_KEPT_ON,
+   OUTDOOR_VISIBILITY,
+   ROOM_MARGIN_M,
+   passesGates,
+@@ -143,20 +145,36 @@ describe('room culling: which rooms are drawn from where', () => {
+ });
+ 
+ describe('room culling: applying it to a scene', () => {
+-  it('takes meshes out by layer, leaves lights and visible flags alone, and puts everything back', () => {
++  it('takes meshes and the lamps out by layer, leaves the sun, the sky and the visible flags alone, and puts everything back', () => {
+     const room = new THREE.Group();
+     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+     const hiddenStandIn = new THREE.Mesh(mesh.geometry, mesh.material);
+     hiddenStandIn.visible = false;
+     const light = new THREE.PointLight(0xffffff, 1);
++    const spot = new THREE.SpotLight(0xffffff, 1);
++    const unlitLamp = new THREE.PointLight(0xffffff, 1);
++    unlitLamp.visible = false;
++    const sun = new THREE.DirectionalLight(0xffffff, 1);
++    const sky = new THREE.HemisphereLight(0xffffff, 0x000000, 1);
++    const ambient = new THREE.AmbientLight(0xffffff, 1);
+     const onLayer2 = new THREE.Mesh(mesh.geometry, mesh.material);
+     onLayer2.layers.set(2);
+-    room.add(mesh, hiddenStandIn, light, onLayer2);
++    room.add(mesh, hiddenStandIn, light, spot, unlitLamp, sun, sky, ambient, onLayer2);
+ 
+     setSubtreeDrawn(room, false);
+     expect(mesh.layers.mask).toBe(0);
+     expect(onLayer2.layers.mask).toBe(0);
+-    expect(light.layers.mask).toBe(1);
++    // the lamps go out with their room; the renderer does not count a light whose layer mask is 0
++    expect(light.layers.mask).toBe(0);
++    expect(spot.layers.mask).toBe(0);
++    expect(unlitLamp.layers.mask).toBe(0);
++    // directional, hemisphere and ambient lights are never switched
++    expect(sun.layers.mask).toBe(1);
++    expect(sky.layers.mask).toBe(1);
++    expect(ambient.layers.mask).toBe(1);
++    // the visible flags are not touched: a lamp that was lit is lit, one that was out is out
++    expect(light.visible).toBe(true);
++    expect(unlitLamp.visible).toBe(false);
+     expect(mesh.visible).toBe(true);
+     expect(hiddenStandIn.visible).toBe(false);
+     expect(room.visible).toBe(true);
+@@ -171,12 +189,35 @@ describe('room culling: applying it to a scene', () => {
+     expect(mesh.layers.mask).toBe(1);
+     expect(late.layers.mask).toBe(1);
+     expect(onLayer2.layers.mask).toBe(4);
++    expect(light.layers.mask).toBe(1);
++    expect(spot.layers.mask).toBe(1);
++    expect(unlitLamp.layers.mask).toBe(1);
++    expect(unlitLamp.visible).toBe(false);
++    expect(sun.layers.mask).toBe(1);
+     expect(hiddenStandIn.visible).toBe(false);
+     expect(setSubtreeDrawn(room, true)).toBe(0);
+     mesh.geometry.dispose();
+     (mesh.material as THREE.Material).dispose();
+   });
+ 
++  it('only point and spot lights follow their room, and a lamp named in LIGHTS_KEPT_ON stays on', () => {
++    expect(lightFollowsRoom(new THREE.PointLight())).toBe(true);
++    expect(lightFollowsRoom(new THREE.SpotLight())).toBe(true);
++    expect(lightFollowsRoom(new THREE.DirectionalLight())).toBe(false);
++    expect(lightFollowsRoom(new THREE.HemisphereLight())).toBe(false);
++    expect(lightFollowsRoom(new THREE.AmbientLight())).toBe(false);
++    expect(lightFollowsRoom(new THREE.Mesh())).toBe(false);
++    for (const name of LIGHTS_KEPT_ON) {
++      const kept = new THREE.PointLight();
++      kept.name = name;
++      expect(lightFollowsRoom(kept)).toBe(false);
++      const room = new THREE.Group();
++      room.add(kept);
++      setSubtreeDrawn(room, false);
++      expect(kept.layers.mask).toBe(1);
++    }
++  });
++
+   it('enabled = false draws every room', () => {
+     const groups = Object.fromEntries(CULL_ROOM_IDS.map((id) => [id, new THREE.Group()])) as Record<CullRoomId, THREE.Group>;
+     for (const id of CULL_ROOM_IDS) groups[id].add(new THREE.Object3D());
+@@ -436,15 +477,41 @@ describe('room culling: counts before and after (code-built scene)', () => {
+     scene.dispose();
+   });
+ 
+-  it('no light is taken out', () => {
++  it('the lamps follow their own room: out with it, back with it; the sun and the sky are never taken out', () => {
+     const scene = new BlockoutScene(1);
++    const roomOf = new Map<THREE.Light, CullRoomId>();
++    for (const id of CULL_ROOM_IDS) {
++      scene.areas.get(CULL_ROOM_AREA_ID[id])?.group.traverse((o) => {
++        if ((o as THREE.Light).isLight) roomOf.set(o as THREE.Light, id);
++      });
++    }
+     const lights: THREE.Light[] = [];
+     scene.root.traverse((o) => {
+       if ((o as THREE.Light).isLight) lights.push(o as THREE.Light);
+     });
+-    scene.applyRoomCulling([21.5, 0.4, 51.0], true);
+     expect(lights.length).toBeGreaterThan(0);
+-    for (const l of lights) expect(l.layers.mask).toBe(1);
++    const lamps = lights.filter((l) => lightFollowsRoom(l) && roomOf.has(l));
++    expect(lamps.length).toBeGreaterThan(0);
++    const before = new Map(lights.map((l) => [l, { mask: l.layers.mask, visible: l.visible }]));
++    let wentOut = 0;
++    for (const place of places) {
++      const r = scene.applyRoomCulling(place.eye, true, place.gates);
++      for (const l of lights) {
++        const was = before.get(l)!;
++        const room = roomOf.get(l);
++        const out = lightFollowsRoom(l) && room !== undefined && !r.visible.includes(room);
++        expect(l.layers.mask, `${l.name || l.type} at ${place.name}`).toBe(out ? 0 : was.mask);
++        expect(l.visible).toBe(was.visible);
++        if (out) wentOut += 1;
++      }
++    }
++    expect(wentOut).toBeGreaterThan(0);
++    // culling off, and a camera in no room: every light is as it was
++    scene.applyRoomCulling([0, -1.85, -87], false);
++    for (const l of lights) expect(l.layers.mask).toBe(before.get(l)!.mask);
++    scene.applyRoomCulling([0, -1.85, -87], true);
++    scene.applyRoomCulling([0, 60, -50], true);
++    for (const l of lights) expect(l.layers.mask).toBe(before.get(l)!.mask);
+     scene.dispose();
+   });
+ 
+diff --git a/src/scene/roomCulling.ts b/src/scene/roomCulling.ts
+index ad1b0f41..416d8f97 100644
+--- a/src/scene/roomCulling.ts
++++ b/src/scene/roomCulling.ts
+@@ -207,18 +207,40 @@ export function computeRoomVisibility(p: CullVec3, gates: CullGates = {}): RoomV
+ 
+ /** The least of a scene object this file needs (a THREE.Object3D fits). */
+ export interface CullNode {
++  readonly name?: string;
+   readonly isLight?: boolean;
++  readonly isPointLight?: boolean;
++  readonly isSpotLight?: boolean;
+   readonly layers: { mask: number };
+   readonly children: readonly CullNode[];
+ }
+ 
++/**
++ * Point and spot lights that stay on while their own room is not drawn, by name (in work, trial on
++ * quality3/light-culling).  A lamp belongs here when a judged picture of another room changes without it.
++ */
++export const LIGHTS_KEPT_ON: readonly string[] = [];
++
++/**
++ * Whether a light goes out and comes back with its own room.  Only the lamps do (point and spot lights): each has a
++ * place in its room.  The sun, the sky and any other light without a place (directional, hemisphere, ambient)
++ * are never switched here.
++ */
++export function lightFollowsRoom(node: CullNode): boolean {
++  if (!node.isLight) return false;
++  if (node.isPointLight !== true && node.isSpotLight !== true) return false;
++  return !(node.name !== undefined && LIGHTS_KEPT_ON.includes(node.name));
++}
++
+ const savedMasks = new WeakMap<object, number>();
+ 
+ /**
+- * Takes every drawable thing under `root` out of the drawing (or puts it back) by its layer mask.  Lights are left
+- * alone: a fire in a room that is not drawn still lights its neighbours exactly as before.  The `visible` flags are
+- * never touched, so whatever else switches them (mechanisms, stand-ins, loaders) goes on working while a room is
+- * out, and comes back as it then stands.  Safe to call again and again: parts loaded later are caught the next time.
++ * Takes every drawable thing under `root` out of the drawing (or puts it back) by its layer mask.  The lamps of the
++ * room (point and spot lights, see lightFollowsRoom) go out and come back with it, the same way: a light whose
++ * layer mask is 0 is not counted by the renderer, so nothing pays for it while its room is out.  Directional and
++ * hemisphere lights are left alone.  The `visible` flags are never touched, so whatever else switches them
++ * (mechanisms, stand-ins, loaders, a fire being lit) goes on working while a room is out, and comes back as it then
++ * stands.  Safe to call again and again: parts loaded later are caught the next time.
+  */
+ export function setSubtreeDrawn(root: CullNode, drawn: boolean): number {
+   let changed = 0;
+@@ -226,7 +248,7 @@ export function setSubtreeDrawn(root: CullNode, drawn: boolean): number {
+   while (stack.length > 0) {
+     const node = stack.pop() as CullNode;
+     for (const child of node.children) stack.push(child);
+-    if (node.isLight) continue;
++    if (node.isLight && !lightFollowsRoom(node)) continue;
+     if (drawn) {
+       const saved = savedMasks.get(node);
+       if (saved !== undefined) {

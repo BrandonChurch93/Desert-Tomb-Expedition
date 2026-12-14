@@ -1,0 +1,17 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+API ready info setFormat setTier setDiagnostic standinsInView standinsPixelBreakdown meshInventory loadTake takeText frame still setRoomCulling roomVisibility step state inputs parts lookAt draw setCamera setHandsMotion setHandsMounted startPerformerClip stepPerformerClip messageMetrics setReadingTestView interact sessionTestStart sessionStep sessionPace sessionPlace sessionMechanisms sessionTurn sessionReport drop events film filmState pixels
+LINER Scene > desert-tomb-blockout > area_7_gallery > gallery_architecture > gallery_shell_liner {"castShadow":false,"receiveShadow":false,"layers":1,"renderOrder":0,"mat":"MeshBasicMaterial","color":"000000","side":0,"fog":false,"toneMapped":false,"transparent":false,"depthWrite":true,"tris":16} world matrix is identity true 20:05:19
+STILL rough gallery.test hidden vs hidden again px 0 | shown vs hidden px 24 of which background dot before 24 other 0 worst 223 20:05:35
+STILL rough gallery.look hidden vs hidden again px 0 | shown vs hidden px 26 of which background dot before 26 other 0 worst 223 20:05:51
+STILL rough keyroom.test hidden vs hidden again px 0 | shown vs hidden px 13 of which background dot before 13 other 0 worst 223 20:06:13
+STILL rough burial.test hidden vs hidden again px 0 | shown vs hidden px 0 of which background dot before 0 other 0 worst 0 20:06:31
+STILL rough scorpion.test hidden vs hidden again px 0 | shown vs hidden px 0 of which background dot before 0 other 0 worst 0 20:07:03
+STILL rough bridge.test hidden vs hidden again px 0 | shown vs hidden px 0 of which background dot before 0 other 0 worst 0 20:07:17
+STILL rough scorpion.fit hidden vs hidden again px 0 | shown vs hidden px 7 of which background dot before 7 other 0 worst 223 20:07:35
+PIC key-inside changed px 344 box x 543 851 rows 583 615 20:07:45
+PIC bridge-mid changed px 66 box x 613 677 rows 487 488 20:07:50
+PIC hall-door-jamb changed px 75 box x 640 661 rows 687 701 20:07:54
+PIC ceiling_crack changed px 93 box x 382 894 rows 2 680 20:07:56
+PIC gallery-back changed px 18 box x 495 776 rows 19 169 20:08:01
+PIC near-door changed px 0 box x 1000000000 -1 rows 1000000000 -1 20:08:05
+SEALSTILL_DONE 20:08:05

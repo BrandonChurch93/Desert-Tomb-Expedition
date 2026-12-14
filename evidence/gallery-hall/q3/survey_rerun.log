@@ -1,0 +1,13 @@
+SERVED FROM /dev/shm/q3/dist_t12 code a6c14b992813
+SURVEY_BASE 0 {"median":968.7,"least":934.5,"greatest":1062.5,"calls":147,"tris":356313} picture 9d3bea9a 02:05:07
+SURVEY {"label":"motes and near embers (gallery_lit_air_motes, gallery_near_field_embers)","savedMs":-7.3,"pctOfFrame":-0.76,"callsRemoved":2,"trisRemoved":0,"median":980,"baseBefore":968.7,"baseAfter":976.6,"baseApartPct":0.81,"objects":2,"lights":0,"trisOfHidden":333,"missing":[]} 02:06:10
+SURVEY {"label":"lamp: gallery_torch_light_left_4","savedMs":23.8,"pctOfFrame":2.43,"callsRemoved":0,"trisRemoved":0,"median":955.4,"baseBefore":976.6,"baseAfter":981.7,"baseApartPct":0.52,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 02:07:17
+SURVEY {"label":"lamp: gallery_torch_light_right_3","savedMs":7,"pctOfFrame":0.72,"callsRemoved":0,"trisRemoved":0,"median":964.8,"baseBefore":981.7,"baseAfter":961.9,"baseApartPct":2.04,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 02:08:19
+SURVEY {"label":"lamp: gallery_torch_light_right_4","savedMs":20.2,"pctOfFrame":2.09,"callsRemoved":0,"trisRemoved":0,"median":946.8,"baseBefore":961.9,"baseAfter":972.1,"baseApartPct":1.05,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 02:09:21
+SURVEY_END picture after all rows put back 9d3bea9a EQUAL to the first 02:09:21
+RANK    23.8 ms   2.43 % calls    0 tris       0 | lamp: gallery_torch_light_left_4 
+RANK    20.2 ms   2.09 % calls    0 tris       0 | lamp: gallery_torch_light_right_4 
+RANK       7 ms   0.72 % calls    0 tris       0 | lamp: gallery_torch_light_right_3 (base legs 2.04% apart: OVER 2%)
+RANK    -7.3 ms  -0.76 % calls    2 tris       0 | motes and near embers (gallery_lit_air_motes, gallery_near_field_embers) 
+SURVEY_DONE 02:09:21
+PASS2_DONE

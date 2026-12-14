@@ -1,0 +1,6 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+API ready info setFormat setTier setDiagnostic standinsInView standinsPixelBreakdown meshInventory loadTake takeText frame still setRoomCulling roomVisibility step state inputs parts lookAt draw setCamera setHandsMotion setHandsMounted startPerformerClip stepPerformerClip messageMetrics setReadingTestView interact sessionTestStart sessionStep sessionPace sessionPlace sessionMechanisms sessionTurn sessionReport drop events film filmState pixels
+LINER Scene > desert-tomb-blockout > area_7_gallery > gallery_architecture > gallery_shell_liner {"castShadow":false,"receiveShadow":false,"layers":1,"renderOrder":0,"mat":"MeshBasicMaterial","color":"000000","side":0,"fog":false,"toneMapped":false,"transparent":false,"depthWrite":true,"tris":16} world matrix is identity true 19:59:38
+STILL film gallery.test hidden vs hidden again px 0 | shown vs hidden px 207 of which background dot before 0 other 207 worst 163 20:02:12
+STILL film gallery.look hidden vs hidden again px 0 | shown vs hidden px 241 of which background dot before 0 other 241 worst 174 20:04:46
+SEALSTILL_DONE 20:04:46

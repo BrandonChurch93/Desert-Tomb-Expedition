@@ -1,0 +1,3 @@
+{"thin5": {"after": "a *= clamp( 0.005 / pv, 0.0, 1.0 );"},
+ "thin5_nofilm": {"after": "a *= clamp( 0.005 / pv, 0.0, 1.0 );", "swap": [["a += 0.34 * smoothstep( 0.3, 0.62,", "a += 0.0 * smoothstep( 0.3, 0.62,"]]},
+ "thin3_sq": {"after": "a *= pow( clamp( 0.004 / pv, 0.0, 1.0 ), 1.5 );"}}

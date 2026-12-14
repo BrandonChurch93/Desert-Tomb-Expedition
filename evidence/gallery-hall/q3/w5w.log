@@ -1,0 +1,16 @@
+SERVED FROM /dev/shm/q3/dist_base code 9ea7a636ef1b
+W1 {"leg":1,"mode":"base","code":"9ea7a636ef1b","view":"near-lit","median":1542.5,"least":1487.3,"greatest":1656.6,"draws":30,"drawCalls":145,"triangles":356271,"sha":null}
+W1 {"leg":1,"mode":"base","code":"9ea7a636ef1b","view":"look-rough-draw","median":2246.8,"least":2187.5,"greatest":2362.4,"draws":30,"drawCalls":254,"triangles":1138724,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+W1 {"leg":2,"mode":"trial","code":"1dae8d61ba88","view":"near-lit","median":1661.9,"least":1605.3,"greatest":1733.8,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":2,"mode":"trial","code":"1dae8d61ba88","view":"look-rough-draw","median":2168.4,"least":2101.7,"greatest":2292.2,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w3 code 564cf73fd721
+W1 {"leg":3,"mode":"head","code":"564cf73fd721","view":"near-lit","median":1638.5,"least":1587.2,"greatest":1691.4,"draws":30,"drawCalls":146,"triangles":356299,"sha":null}
+W1 {"leg":3,"mode":"head","code":"564cf73fd721","view":"look-rough-draw","median":2212.8,"least":2160.6,"greatest":2301.3,"draws":30,"drawCalls":254,"triangles":1129754,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+W1 {"leg":4,"mode":"trial","code":"1dae8d61ba88","view":"near-lit","median":1673.9,"least":1614.3,"greatest":1735.5,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":4,"mode":"trial","code":"1dae8d61ba88","view":"look-rough-draw","median":2209.2,"least":2119.1,"greatest":2304.1,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_base code 9ea7a636ef1b
+W1 {"leg":5,"mode":"base","code":"9ea7a636ef1b","view":"near-lit","median":1532,"least":1490.4,"greatest":1663.1,"draws":30,"drawCalls":145,"triangles":356271,"sha":null}
+W1 {"leg":5,"mode":"base","code":"9ea7a636ef1b","view":"look-rough-draw","median":2289.3,"least":2216.9,"greatest":2420.2,"draws":30,"drawCalls":254,"triangles":1138724,"sha":null}
+W1_DONE /dev/shm/q3/w5w

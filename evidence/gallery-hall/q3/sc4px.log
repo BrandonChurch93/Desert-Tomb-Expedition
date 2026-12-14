@@ -1,0 +1,23 @@
+SERVED FROM /dev/shm/q3/dist_w4 code 41c1a3816989
+PX south_96.00 doorway rect in the picture (x0,y0,x1,y1; y from the top, no pad) [571.4,376.2,608.7,449.4] differing 0
+PX south_103.00 doorway rect in the picture (x0,y0,x1,y1; y from the top, no pad) [570.9,379.1,600.2,436.5] differing 1
+PX   south_103.00 x 645 row 247 (720-1-row 472) clip on rgb 223 198 147 held off rgb 1 1 1
+PX   south_103.00 hiding group area_5_bridge (28 shown hooked meshes) gives the clip-on value 223,198,147
+PX     the one mesh: Scene>desert-tomb-blockout>area_5_bridge>bk_bridge_shell>bk_bridge_shell_1 {"type":"Mesh","mat":"MeshStandardMaterial","matName":"bk_sandstone_blocks","transparent":false,"blending":1,"depthTest":true,"depthWrite":true,"side":0,"box":[[-2.75,-15.5,-65],[2.75,4.5,-54]]}
+PX south_76.00 doorway rect in the picture (x0,y0,x1,y1; y from the top, no pad) [580.5,329.2,748.4,661.7] differing 5
+PX   south_76.00 x 552 row 331 (720-1-row 388) clip on rgb 0 0 1 held off rgb 34 9 1
+PX   south_76.00 x 553 row 331 (720-1-row 388) clip on rgb 0 0 1 held off rgb 34 9 1
+PX   south_76.00 x 554 row 331 (720-1-row 388) clip on rgb 0 0 1 held off rgb 34 9 1
+PX   south_76.00 x 555 row 331 (720-1-row 388) clip on rgb 0 0 1 held off rgb 35 9 1
+PX   south_76.00 x 556 row 331 (720-1-row 388) clip on rgb 0 0 1 held off rgb 35 10 1
+PX south_75.00 doorway rect in the picture (x0,y0,x1,y1; y from the top, no pad) [582.9,316.3,786.5,720.4] differing 1
+PX   south_75.00 x 817 row 320 (720-1-row 399) clip on rgb 223 198 147 held off rgb 46 16 2
+PX west-aisle_76 doorway rect in the picture (x0,y0,x1,y1; y from the top, no pad) [581,259.1,720.7,546.8] differing 1
+PX   west-aisle_76 x 576 row 265 (720-1-row 454) clip on rgb 223 198 147 held off rgb 72 29 5
+PX   west-aisle_76 hiding group area_6_keyroom (16 shown hooked meshes) gives the clip-on value 223,198,147
+PX     the one mesh: Scene>desert-tomb-blockout>area_6_keyroom>bk_keyroom_shell>bk_keyroom_shell_1 {"type":"Mesh","mat":"MeshStandardMaterial","matName":"bk_sandstone_blocks","transparent":false,"blending":1,"depthTest":true,"depthWrite":true,"side":0,"box":[[-2.6,-3.5,-70],[1.4,-0.05,-66]]}
+PX east-aisle_76 doorway rect in the picture (x0,y0,x1,y1; y from the top, no pad) [559.3,259.1,699,546.8] differing 1
+PX   east-aisle_76 x 703 row 265 (720-1-row 454) clip on rgb 223 198 147 held off rgb 22 6 1
+PX   east-aisle_76 hiding group area_6_keyroom (16 shown hooked meshes) gives the clip-on value 223,198,147
+PX     the one mesh: Scene>desert-tomb-blockout>area_6_keyroom>bk_keyroom_shell>bk_keyroom_shell_1 {"type":"Mesh","mat":"MeshStandardMaterial","matName":"bk_sandstone_blocks","transparent":false,"blending":1,"depthTest":true,"depthWrite":true,"side":0,"box":[[-2.6,-3.5,-70],[1.4,-0.05,-66]]}
+SC4PX_DONE

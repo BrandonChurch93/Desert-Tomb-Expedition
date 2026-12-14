@@ -1,0 +1,19 @@
+Gallery hall trial 5: the sand heap runs out into the floor (hollow skirt, thin apron)
+
+Seen from the far end at walking height, in the game's own light with
+the torches lit and with the fires out, the heap of trial 4 read as a
+small hard-edged pyramid with a foot line on the flagstones.
+
+The slope of rest now bends out hollow into a long low skirt, a thin
+uneven apron lies on the flagstones beyond it, and sand thinner than
+6 cm lets the floor show through, so there is no foot line. Crown
+(0.652 m) and slope are as before. Same grid, same one draw; the
+depth-only core is shorter (1,200 fewer triangles where the heap is in
+view).
+
+Only the heap's own pixels change at every view. Frame time against
+trial 4 over 30 draws a leg: back +0.57 %, forward +0.20 %, near
+-1.07 %, mid -0.78 %.
+Readings and what is not measured: reports/gallery/q3-trial5-heap-skirt.md
+
+Co-authored-by: Perplexity <noreply@perplexity.ai>

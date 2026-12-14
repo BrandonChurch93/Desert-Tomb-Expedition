@@ -1,0 +1,16 @@
+SERVED FROM /dev/shm/q3/dist code d63fa5f8ee20
+WALL SCENE LIGHTS {"rootType":"Scene","rootName":"","lightsInScene":48,"shownLights":[["DirectionalLight","camp_sunset_sun",2.6,0,true,[71,35.1,72.7]],["HemisphereLight","camp_open_sky",1.05,0,false,[0,1,0]],["PointLight","camp_oil_lamp_light",0.936,4.2,false,[24.4,-0.2,52.2]],["PointLight","pillars_roof_hole_light",3.4,18,false,[0,4.9,-40]],["PointLight","treasury_wall_sconce_light",9.266,5.65,false,[6,-1.7,-38.6]]]}
+PIC gallery-back shown 0f85c112684f
+PIC gallery-back noenv 0f85c112684f
+PIC gallery-back shown 0f85c112684f
+PIC walk-back-near shown d88998fa5d4b
+PIC walk-back-near noenv d88998fa5d4b
+PIC walk-back-near shown d88998fa5d4b
+PIC walk-door-close shown 67f87b8382f5
+PIC walk-door-close noenv 67f87b8382f5
+PIC walk-door-close shown 67f87b8382f5
+PIC walk-back-mid shown e05cfb953a6e
+PIC walk-back-mid noenv e05cfb953a6e
+PIC walk-back-mid shown e05cfb953a6e
+console lines of concern 0 []
+EXP4_DONE /dev/shm/q3/exp4

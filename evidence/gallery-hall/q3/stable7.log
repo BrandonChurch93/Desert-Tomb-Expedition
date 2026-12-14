@@ -1,0 +1,61 @@
+SERVED FROM /dev/shm/q3/dist_w7 code 131eb46c4eee
+PAGE 1 plain /dev/shm/q3/dist_w7 held back [] 00:20:48
+   rough:gallery.test reference
+   rough:gallery.test:near reference
+   rough:gallery.test:fwd reference
+   rough:gallery.test:back reference
+   rough:gallery.look reference
+   rough:gallery.look:near reference
+   rough:gallery.look:fwd reference
+   rough:gallery.look:back reference
+   film:gallery.look reference
+   film:gallery.test reference
+SERVED FROM /dev/shm/q3/dist_w7 code 131eb46c4eee
+PAGE 2 pillar-late /dev/shm/q3/dist_w7 held back [["pillar.glb","4000"]] 00:23:41
+   rough:gallery.test px 0 max 0
+   rough:gallery.test:near px 0 max 0
+   rough:gallery.test:fwd px 0 max 0
+   rough:gallery.test:back px 0 max 0
+   rough:gallery.look px 0 max 0
+   rough:gallery.look:near px 0 max 0
+   rough:gallery.look:fwd px 0 max 0
+   rough:gallery.look:back px 0 max 0
+   film:gallery.look px 0 max 0
+   film:gallery.test px 0 max 0
+SERVED FROM /dev/shm/q3/dist_w7 code 131eb46c4eee
+PAGE 3 walls-beam-late /dev/shm/q3/dist_w7 held back [["wall_side.glb","4000"],["beam.glb","3000"]] 00:26:36
+   rough:gallery.test px 0 max 0
+   rough:gallery.test:near px 0 max 0
+   rough:gallery.test:fwd px 0 max 0
+   rough:gallery.test:back px 0 max 0
+   rough:gallery.look px 0 max 0
+   rough:gallery.look:near px 0 max 0
+   rough:gallery.look:fwd px 0 max 0
+   rough:gallery.look:back px 0 max 0
+   film:gallery.look px 0 max 0
+   film:gallery.test px 0 max 0
+SERVED FROM /dev/shm/q3/dist_w7 code 131eb46c4eee
+PAGE 4 floor-ceiling-southwall-late /dev/shm/q3/dist_w7 held back [["floor.glb","3000"],["ceiling.glb","4000"],["end_wall_south.glb","2000"]] 00:29:33
+   rough:gallery.test px 0 max 0
+   rough:gallery.test:near px 0 max 0
+   rough:gallery.test:fwd px 0 max 0
+   rough:gallery.test:back px 0 max 0
+   rough:gallery.look px 0 max 0
+   rough:gallery.look:near px 0 max 0
+   rough:gallery.look:fwd px 0 max 0
+   rough:gallery.look:back px 0 max 0
+   film:gallery.look px 0 max 0
+   film:gallery.test px 0 max 0
+SERVED FROM /dev/shm/q3/dist_w7 code 131eb46c4eee
+PAGE 5 plain2 /dev/shm/q3/dist_w7 held back [] 00:32:29
+   rough:gallery.test px 0 max 0
+   rough:gallery.test:near px 0 max 0
+   rough:gallery.test:fwd px 0 max 0
+   rough:gallery.test:back px 0 max 0
+   rough:gallery.look px 0 max 0
+   rough:gallery.look:near px 0 max 0
+   rough:gallery.look:fwd px 0 max 0
+   rough:gallery.look:back px 0 max 0
+   film:gallery.look px 0 max 0
+   film:gallery.test px 0 max 0
+STABLE_DONE views that differ from the first page: 0 00:35:19

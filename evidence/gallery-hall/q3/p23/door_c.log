@@ -1,0 +1,15 @@
+SERVED FROM /dev/shm/q3/dist_p22a code a483ba9ae55c
+DOORW_LEG head /dev/shm/q3/dist_p22a console errors 0 
+SERVED FROM /dev/shm/q3/dist_p23c code 372e95bbabbd
+DOORW near-out trial changed px 33198 max 122,75,36 mean 0.777,0.326,0.317 box 527,91,752,587
+DOORW door-oblique-out trial changed px 151322 max 123,74,52 mean 3.746,1.716,1.571 box 374,0,855,693
+DOORW keyroom-side-out trial changed px 23298 max 86,64,25 mean 0.663,0.557,0.177 box 472,101,781,699
+DOORW near-lit trial changed px 49175 max 138,137,133 mean 2.291,0.972,1.671 box 0,0,1279,719
+DOORW door-front trial changed px 255336 max 148,147,142 mean 16.716,8.009,13.515 box 16,0,1273,719
+DOORW door-oblique trial changed px 153611 max 146,150,139 mean 9.957,4.496,7.776 box 15,0,1279,719
+DOORW door-head trial changed px 220474 max 125,138,138 mean 8.166,5.417,11.266 box 0,4,1279,719
+DOORW keyroom-side trial changed px 26786 max 71,34,6 mean 0.406,0.225,0.039 box 472,101,781,699
+DOORW corner-left trial changed px 20524 max 8,3,2 mean 0.023,0.008,0.009 box 140,0,1279,719
+DOORW corner-right trial changed px 25456 max 9,3,2 mean 0.022,0.008,0.010 box 0,0,1230,719
+DOORW_LEG trial /dev/shm/q3/dist_p23c console errors 0 
+DOORW_DONE

@@ -1,0 +1,18 @@
+SERVED FROM /dev/shm/q3/dist_t12 code a6c14b992813
+SLIVER as-is pale px in boxes (look): 1069
+SLIVER switch high_strands collapsed 12 of 22
+SLIVER high_strands gallery.look px>2: 10064 max 227 mean 74.6 darker 10064 inBoxes 6045 pale-in-boxes 0
+SLIVER high_strands gallery.test px>2: 8860 max 226 mean 71.2 darker 8860 inBoxes 0 
+SLIVER high_strands gallery-back px>2: 4781 max 198 mean 60.4 darker 4781 inBoxes 0 
+SLIVER switch arch_cobweb arch_cobweb visible false
+SLIVER arch_cobweb gallery.look px>2: 1824 max 24 mean 5.1 darker 669 inBoxes 21 pale-in-boxes 1069
+SLIVER arch_cobweb gallery.test px>2: 1795 max 15 mean 5.1 darker 662 inBoxes 0 
+SLIVER arch_cobweb gallery-back px>2: 1639 max 23 mean 6.8 darker 1220 inBoxes 0 
+SLIVER switch gallery_cobweb_drapes gallery_cobweb_drapes visible false
+SLIVER gallery_cobweb_drapes gallery.look px>2: 0 max 0 mean 0 darker 0 inBoxes 0 pale-in-boxes 1069
+SLIVER gallery_cobweb_drapes gallery.test px>2: 0 max 0 mean 0 darker 0 inBoxes 0 
+SLIVER gallery_cobweb_drapes gallery-back px>2: 0 max 0 mean 0 darker 0 inBoxes 0 
+SLIVER as-is against as-is2 gallery.look px>2: 0 max 0 mean 0 darker 0 inBoxes 0
+SLIVER as-is against as-is2 gallery.test px>2: 0 max 0 mean 0 darker 0 inBoxes 0
+SLIVER as-is against as-is2 gallery-back px>2: 0 max 0 mean 0 darker 0 inBoxes 0
+SLIVER_DONE

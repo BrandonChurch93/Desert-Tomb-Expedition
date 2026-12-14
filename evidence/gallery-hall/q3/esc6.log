@@ -1,0 +1,114 @@
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+SHELL before the escape: 7 pieces arch_beam shown | arch_ceiling shown | arch_end_wall shown | arch_end_wall_south shown | arch_floor shown | arch_wall_side shown | gallery_shell_liner shown
+TAKE {"sha256":"31a7af1bd303db7ff640fbc48a869db4f1e4b6389afc4a28d0e4bc9527bb6d34","ticks":3536,"frames":1769,"preset":"escape.walk","seed":1922} 22:48:11
+ESC frame 0 area 9 walker -1.31,-111.13 escape true gallery sand 0.00 kings down 0 | objects clipped 1 (held off: 0) calls 995 51 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 22 area 9 walker -1.31,-111.13 escape true gallery sand 0.00 kings down 0 | objects clipped 1 (held off: 0) calls 995 51 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 44 area 9 walker -0.91,-109.98 escape true gallery sand 0.00 kings down 0 | objects clipped 1 (held off: 0) calls 1364 447 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 66 area 9 walker -0.28,-108.18 escape true gallery sand 0.00 kings down 0 | objects clipped 1 (held off: 0) calls 1358 441 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 88 area 9 walker 0.00,-106.33 escape true gallery sand 0.00 kings down 0 | objects clipped 1 (held off: 0) calls 1355 438 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 110 area 9 walker -0.03,-104.47 escape true gallery sand 0.00 kings down 1 | objects clipped 1 (held off: 0) calls 1211 282 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 3 max 218, px brighter with the liner 0
+ESC frame 132 area 9 walker -1.22,-102.98 escape true gallery sand 0.02 kings down 1 | objects clipped 11 (held off: 41) calls 1163 234 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 0 max 0, px brighter with the liner 0
+ESC frame 154 area 9 walker -1.60,-101.24 escape true gallery sand 0.03 kings down 2 | objects clipped 90 (held off: 89) calls 1305 386 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 7 max 214, px brighter with the liner 0
+ESC frame 176 area 9 walker -1.55,-99.38 escape true gallery sand 0.04 kings down 2 | objects clipped 90 (held off: 89) calls 1295 374 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 7 max 218, px brighter with the liner 0
+ESC frame 198 area 9 walker -0.89,-97.59 escape true gallery sand 0.06 kings down 2 | objects clipped 90 (held off: 89) calls 1273 350 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 7 max 217, px brighter with the liner 0
+ESC frame 220 area 9 walker -0.30,-95.83 escape true gallery sand 0.07 kings down 2 | objects clipped 90 (held off: 89) calls 1272 347 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 7 max 215, px brighter with the liner 0
+ESC frame 242 area 9 walker -0.28,-93.92 escape true gallery sand 0.09 kings down 2 | objects clipped 90 (held off: 89) calls 1259 331 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 8 max 215, px brighter with the liner 0
+ESC frame 264 area 9 walker -0.25,-92.01 escape true gallery sand 0.10 kings down 2 | objects clipped 90 (held off: 89) calls 1251 323 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 5 max 216, px brighter with the liner 0
+ESC frame 286 area 9 walker -0.23,-90.11 escape true gallery sand 0.12 kings down 2 | objects clipped 90 (held off: 89) calls 1241 311 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 3 max 214, px brighter with the liner 0
+ESC frame 308 area 9 walker -0.21,-88.20 escape true gallery sand 0.13 kings down 2 | objects clipped 90 (held off: 89) calls 1228 296 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 1 max 201, px brighter with the liner 0
+ESC frame 330 area 9 walker -0.19,-86.29 escape true gallery sand 0.15 kings down 2 | objects clipped 90 (held off: 89) calls 1220 286 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 0 max 0, px brighter with the liner 0
+ESC frame 352 area 9 walker -0.17,-84.39 escape true gallery sand 0.16 kings down 2 | objects clipped 90 (held off: 89) calls 1205 269 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 0 max 0, px brighter with the liner 0
+ESC frame 374 area 9 walker -0.14,-82.48 escape true gallery sand 0.18 kings down 2 | objects clipped 90 (held off: 89) calls 1193 257 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 1 max 228, px brighter with the liner 0
+ESC frame 396 area 9 walker -0.12,-80.57 escape true gallery sand 0.19 kings down 2 | objects clipped 90 (held off: 89) calls 1168 228 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 1 max 10, px brighter with the liner 0
+ESC frame 418 area 9 walker -0.10,-78.67 escape true gallery sand 0.21 kings down 2 | objects clipped 90 (held off: 89) calls 1160 220 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 3 max 205, px brighter with the liner 0
+ESC frame 440 area 9 walker -0.08,-76.76 escape true gallery sand 0.22 kings down 2 | objects clipped 90 (held off: 89) calls 1144 200 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 6 max 207, px brighter with the liner 0
+ESC frame 462 area 9 walker -0.06,-74.85 escape true gallery sand 0.24 kings down 2 | objects clipped 90 (held off: 89) calls 1139 195 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 13 max 205, px brighter with the liner 0
+ESC frame 484 area 9 walker -0.03,-72.95 escape true gallery sand 0.25 kings down 2 | objects clipped 90 (held off: 89) calls 1129 185 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 0 max 0, px brighter with the liner 0
+ESC frame 506 area 9 walker -0.01,-71.04 escape true gallery sand 0.26 kings down 2 | objects clipped 1 (held off: 0) calls 1122 178 | px differing 0 max 0 | shell pieces moved or hidden: none  | liner hidden against shown (clip held off both): px 0 max 0, px brighter with the liner 0
+ESC frame 528 area 9 walker 0.00,-69.18 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1117 173 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 550 area 9 walker 0.00,-67.31 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1107 163 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 572 area 9 walker 0.00,-65.40 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1101 157 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 594 area 9 walker 0.00,-63.57 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1090 146 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 616 area 9 walker 0.00,-61.66 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1084 140 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 638 area 9 walker 0.00,-59.75 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1078 134 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 660 area 9 walker 0.00,-57.85 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1073 129 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 682 area 9 walker 0.00,-55.95 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1071 127 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 704 area 9 walker 0.00,-54.04 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1065 121 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 726 area 9 walker 0.00,-52.13 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1081 137 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 748 area 9 walker 0.00,-50.23 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1079 135 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 770 area 9 walker 0.00,-48.32 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1072 128 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 792 area 9 walker 0.00,-46.41 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1068 124 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 814 area 9 walker 0.00,-44.51 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1063 119 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 836 area 9 walker 0.00,-42.60 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1061 117 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 858 area 9 walker 0.00,-40.69 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1061 117 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 880 area 9 walker 0.00,-38.79 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1061 117 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 902 area 9 walker 0.00,-36.88 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1061 117 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 924 area 9 walker 0.00,-34.97 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1061 117 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 946 area 9 walker 0.00,-33.07 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1060 116 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 968 area 9 walker 0.00,-31.16 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1058 114 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 990 area 9 walker 0.00,-29.25 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1046 102 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1012 area 9 walker 0.00,-27.35 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1072 128 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1034 area 9 walker 0.00,-25.44 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1064 120 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1056 area 9 walker 0.00,-23.54 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1064 120 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1078 area 9 walker 0.00,-21.63 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1064 120 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1100 area 9 walker 0.00,-19.72 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1058 114 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1122 area 9 walker 0.00,-17.82 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1058 114 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1144 area 9 walker 0.00,-15.91 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1058 114 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1166 area 9 walker 0.00,-14.00 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1057 113 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1188 area 9 walker 0.00,-12.14 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1057 113 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1210 area 9 walker 0.00,-10.23 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1057 113 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1232 area 9 walker 0.00,-8.32 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1056 112 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1254 area 9 walker 0.00,-6.42 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1050 106 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1276 area 9 walker 0.00,-4.51 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1046 102 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1298 area 9 walker 0.00,-2.60 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1046 102 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1320 area 9 walker 0.00,-0.70 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1038 94 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1342 area 9 walker 0.00,1.17 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1029 85 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1364 area 9 walker 0.01,3.08 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1025 81 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1386 area 9 walker 0.01,4.98 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1023 79 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1408 area 9 walker 0.02,6.89 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1022 78 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1430 area 9 walker 0.02,8.80 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1021 77 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1452 area 9 walker 0.03,10.70 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1020 76 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1474 area 9 walker 0.03,12.61 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1020 76 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1496 area 9 walker 0.04,14.52 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1017 73 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1518 area 9 walker 0.04,16.42 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1017 73 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1540 area 9 walker 0.03,18.31 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1011 67 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1562 area 9 walker 0.01,20.22 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1004 60 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1584 area 9 walker 0.02,22.04 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1606 area 9 walker 0.57,22.82 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1628 area 9 walker 1.12,23.60 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1650 area 9 walker 1.67,24.38 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1672 area 9 walker 2.21,25.16 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1694 area 9 walker 2.76,25.94 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1716 area 9 walker 3.31,26.72 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1738 area 9 walker 3.85,27.50 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1016 72 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC frame 1760 area 9 walker 4.40,28.28 escape true gallery sand 0.27 kings down 2 | objects clipped 1 (held off: 0) calls 1014 70 | px differing 0 max 0 | shell pieces moved or hidden: none 
+ESC_SUM frames drawn 81 of 1769 step 22 | with any differing px 0 [] | frames where objects were clipped 81 most 90 | frames in the gallery 19 | liner: frames 19 px changed in all 72 px brighter 0 | frames where a shell piece had moved or was hidden 0 23:03:11
+ESCCAM state of frame 110 near-door objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 2 max 8 brighter with the liner 0
+ESCCAM state of frame 110 gallery-fwd objects clipped 0 (held off: 0) px differing 0 max 0 | liner hidden against shown: px 20 max 216 brighter with the liner 0
+ESCCAM state of frame 110 gallery-back objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 18 max 216 brighter with the liner 0
+ESCCAM state of frame 110 S12-start objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 26 max 219 brighter with the liner 0
+ESCCAM state of frame 110 S12-end objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 7 max 215 brighter with the liner 0
+ESCCAM state of frame 110 door-walk-in-74 objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 4 max 192 brighter with the liner 0
+ESCCAM state of frame 110 door-walk-in-71.5 objects clipped 88 (held off: 88) px differing 0 max 0 | liner hidden against shown: px 0 max 0 brighter with the liner 0
+ESCCAM state of frame 110 key-side-out objects clipped 0 (held off: 0) px differing 0 max 0 | liner hidden against shown: px 0 max 0 brighter with the liner 0
+ESCCAM state of frame 308 near-door objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 2 max 8 brighter with the liner 0
+ESCCAM state of frame 308 gallery-fwd objects clipped 0 (held off: 0) px differing 0 max 0 | liner hidden against shown: px 20 max 216 brighter with the liner 0
+ESCCAM state of frame 308 gallery-back objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 18 max 216 brighter with the liner 0
+ESCCAM state of frame 308 S12-start objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 26 max 219 brighter with the liner 0
+ESCCAM state of frame 308 S12-end objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 7 max 215 brighter with the liner 0
+ESCCAM state of frame 308 door-walk-in-74 objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 4 max 197 brighter with the liner 0
+ESCCAM state of frame 308 door-walk-in-71.5 objects clipped 88 (held off: 88) px differing 0 max 0 | liner hidden against shown: px 0 max 0 brighter with the liner 0
+ESCCAM state of frame 308 key-side-out objects clipped 0 (held off: 0) px differing 0 max 0 | liner hidden against shown: px 0 max 0 brighter with the liner 0
+ESCCAM state of frame 506 near-door objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 0 max 0 brighter with the liner 0
+ESCCAM state of frame 506 gallery-fwd objects clipped 0 (held off: 0) px differing 0 max 0 | liner hidden against shown: px 20 max 216 brighter with the liner 0
+ESCCAM state of frame 506 gallery-back objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 18 max 216 brighter with the liner 0
+ESCCAM state of frame 506 S12-start objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 26 max 219 brighter with the liner 0
+ESCCAM state of frame 506 S12-end objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 7 max 215 brighter with the liner 0
+ESCCAM state of frame 506 door-walk-in-74 objects clipped 89 (held off: 89) px differing 0 max 0 | liner hidden against shown: px 4 max 191 brighter with the liner 0
+ESCCAM state of frame 506 door-walk-in-71.5 objects clipped 88 (held off: 88) px differing 0 max 0 | liner hidden against shown: px 0 max 0 brighter with the liner 0
+ESCCAM state of frame 506 key-side-out objects clipped 0 (held off: 0) px differing 0 max 0 | liner hidden against shown: px 0 max 0 brighter with the liner 0
+STANDDOWN arch_ceiling moved 2 cm: objects clipped 0 (before the move 89, after putting it back 89) | moved, clip as built against held off: px 0 max 0 | put back equals before: true
+STANDDOWN arch_end_wall_south moved 2 cm: objects clipped 0 (before the move 89, after putting it back 89) | moved, clip as built against held off: px 0 max 0 | put back equals before: true
+STANDDOWN gallery_shell_liner moved 2 cm: objects clipped 0 (before the move 89, after putting it back 89) | moved, clip as built against held off: px 0 max 0 | put back equals before: true
+STANDDOWN arch_wall_side hidden: objects clipped 0 | shown again 89 | equals before: true
+ESC_DONE 23:08:45

@@ -1,0 +1,18 @@
+MATERIAL IDS [["keyroom_spiked_slab",608,0,false],["keyroom_bronze_spikes",612,0,false],["keyroom_pedestal_stone",169,0,false],["keyroom_pedestal_mechanism",172,0,false],["keyroom_bronze_key",845,0,true],["keyroom_floor_sandstone",166,0,false],["keyroom_fixed_ceiling",170,0,false],["keyroom_walls_sandstone",167,0,false],["keyroom_gear_large",172,0,false],["keyroom_gear_small",172,0,false],["keyroom_chains_iron",174,0,false],["keyroom_counterweights_iron",174,0,false],["keyroom_recess_grease",175,0,false],["keyroom_door_entry",840,0,true],["keyroom_door_exit",844,0,true],["keyroom_torch_flame_core_0",181,0,true],["keyroom_torch_flame_outer_0",182,0,true],["keyroom_torch_flame_core_1",181,0,true],["keyroom_torch_flame_outer_1",182,0,true],["keyroom_torch_brackets_iron",174,0,false],["keyroom_torch_shafts_wood",176,0,false],["keyroom_rubble_and_sand",177,0,false],["keyroom_cobwebs",178,0,true],["keyroom_dust_motes",180,0,true],["bk_keyroom_shell_1",607,0,false],["bk_keyroom_shell_2",608,0,false],["bk_keyroom_doorframes",608,0,false],["bk_keyroom_pedestal_1",608,0,false],["bk_keyroom_pedestal_2",612,0,false],["keyroom_gears",825,0,false],["arch_wall_side",729,0,false],["arch_floor",732,0,false],["arch_end_wall_south",747,0,false]]
+TIME walk-back-near hidden median 1011.0 min 962.2 max 1054.7 calls a sample 122 tris a sample 356219
+TIME walk-back-near shown median 1185.5 min 1127.1 max 1253.9 calls a sample 123 tris a sample 356301
+TIME walk-back-near first median 1176.9 min 1123.2 max 1358.7 calls a sample 123 tris a sample 356301
+TIME walk-back-near hidden median 1010.6 min 955.0 max 1083.1 calls a sample 122 tris a sample 356219
+TIME walk-back-near first median 1171.3 min 1125.8 max 1477.1 calls a sample 123 tris a sample 356301
+TIME walk-back-near first-basic median 1154.5 min 1093.7 max 1365.2 calls a sample 123 tris a sample 356301
+TIME walk-back-near hidden median 1007.2 min 958.6 max 1058.2 calls a sample 122 tris a sample 356219
+TIME walk-back-near shown median 1165.2 min 1118.0 max 1198.4 calls a sample 123 tris a sample 356301
+TIME walk-door-close hidden median 1092.4 min 1043.3 max 1120.7 calls a sample 113 tris a sample 207377
+TIME walk-door-close shown median 1336.9 min 1283.9 max 1400.6 calls a sample 114 tris a sample 207459
+TIME walk-door-close first median 1354.2 min 1295.1 max 1463.0 calls a sample 114 tris a sample 207459
+TIME walk-door-close hidden median 1118.8 min 1058.8 max 1507.9 calls a sample 113 tris a sample 207377
+TIME walk-door-close first median 1326.9 min 1284.0 max 1376.3 calls a sample 114 tris a sample 207459
+TIME walk-door-close first-basic median 1266.4 min 1230.2 max 1385.8 calls a sample 114 tris a sample 207459
+TIME walk-door-close hidden median 1118.6 min 1053.3 max 1194.8 calls a sample 113 tris a sample 207377
+TIME walk-door-close shown median 1298.8 min 1250.9 max 1371.2 calls a sample 114 tris a sample 207459
+EXP_DONE out/work/q3/t1exp

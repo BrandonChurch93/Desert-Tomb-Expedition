@@ -1,0 +1,7 @@
+SERVED FROM /dev/shm/q3/dist_t14 code baf33f5665b8
+VC on {"median":1019.5,"least":991.5,"calls":147,"tris":null} arch_end_wall_south_mat vertexColors true index 22992
+VC few {"median":1448,"least":1389.5,"calls":147,"tris":null} arch_end_wall_south_mat vertexColors true index 22992
+VC on {"median":1012.6,"least":978.3,"calls":147,"tris":null} arch_end_wall_south_mat vertexColors true index 22992
+VC few {"median":1453,"least":1393.7,"calls":147,"tris":null} arch_end_wall_south_mat vertexColors true index 22992
+VC on {"median":1017.6,"least":973.3,"calls":147,"tris":null} arch_end_wall_south_mat vertexColors true index 22992
+VC_DONE

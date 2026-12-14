@@ -1,0 +1,18 @@
+WALL {"type":"Mesh","vertices":108,"proud":16,"triangles":54}
+TIME walk-back-near flush median 1169.9 min 1119.2 max 1236.5 calls 126 calls a sample 123 tris a sample 356273
+TIME walk-back-near hood median 1164.7 min 1122.7 max 1210.5 calls 126 calls a sample 123 tris a sample 356273
+TIME walk-back-near flush median 1174.1 min 1113.7 max 1235.5 calls 126 calls a sample 123 tris a sample 356273
+TIME walk-back-near hood median 1204.2 min 1163.8 max 1314.5 calls 126 calls a sample 123 tris a sample 356273
+TIME walk-back-near flush median 1188.4 min 1159.9 max 1254.6 calls 126 calls a sample 123 tris a sample 356273
+TIME walk-back-mid flush median 1818.9 min 1771.8 max 1910.5 calls 151 calls a sample 148 tris a sample 628613
+TIME walk-back-mid hood median 1859.2 min 1802.9 max 1928.0 calls 151 calls a sample 148 tris a sample 628613
+TIME walk-back-mid flush median 1876.9 min 1804.4 max 2059.1 calls 151 calls a sample 148 tris a sample 628613
+TIME walk-back-mid hood median 1842.6 min 1794.0 max 1879.9 calls 151 calls a sample 148 tris a sample 628613
+TIME walk-back-mid flush median 1813.5 min 1749.0 max 1882.1 calls 151 calls a sample 148 tris a sample 628613
+TIME gallery-back flush median 1682.7 min 1623.1 max 2141.8 calls 159 calls a sample 156 tris a sample 922977
+TIME gallery-back hood median 1677.5 min 1626.3 max 1729.8 calls 159 calls a sample 156 tris a sample 922977
+TIME gallery-back flush median 1680.5 min 1623.5 max 1744.5 calls 159 calls a sample 156 tris a sample 922977
+TIME gallery-back hood median 1696.6 min 1662.3 max 1751.9 calls 159 calls a sample 156 tris a sample 922977
+TIME gallery-back flush median 1694.9 min 1628.6 max 1724.9 calls 159 calls a sample 156 tris a sample 922977
+console lines of concern 0 []
+HOODTIME_DONE out/work/q3/t2door

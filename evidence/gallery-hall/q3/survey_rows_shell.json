@@ -1,0 +1,9 @@
+[
+ {"label":"ceiling and beams (arch_ceiling, arch_beam, ceiling opening stone and lip), clip held down","hide":["arch_ceiling","arch_beam","gallery_ceiling_opening_stone","gallery_ceiling_opening_lip"]},
+ {"label":"beams alone (arch_beam), clip held down","hide":["arch_beam"]},
+ {"label":"ceiling alone (arch_ceiling), clip held down","hide":["arch_ceiling"]},
+ {"label":"floor paving (arch_floor), clip held down","hide":["arch_floor"]},
+ {"label":"side wall murals (arch_wall_side), clip held down","hide":["arch_wall_side"]},
+ {"label":"near end wall and door hood (arch_end_wall_south), clip held down","hide":["arch_end_wall_south"]},
+ {"label":"far end wall (arch_end_wall), clip held down","hide":["arch_end_wall"]}
+]

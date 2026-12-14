@@ -1,0 +1,5 @@
+CHAIN start 10:56:23 builds: dist_p22a=a483ba9ae55c dist_p23d=2d8fd49e968f  free / 1250616 KB shm 722056 KB
+pics rc 0 11:02:43 free / 1239024
+time rc 0 11:15:10
+walk rc 0 11:17:48 free / 1235300
+typecheck exit 0 free 1235300 KB 11:17:55

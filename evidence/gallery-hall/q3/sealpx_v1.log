@@ -1,0 +1,117 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 8020d6ba5343
+API ready info setFormat setTier setDiagnostic standinsInView standinsPixelBreakdown meshInventory loadTake takeText frame still setRoomCulling roomVisibility step state inputs parts lookAt draw setCamera setHandsMotion setHandsMounted startPerformerClip stepPerformerClip messageMetrics setReadingTestView interact sessionTestStart sessionStep sessionPace sessionPlace sessionMechanisms sessionTurn sessionReport drop events film filmState pixels
+LINER Scene > desert-tomb-blockout > area_7_gallery > gallery_architecture > gallery_shell_liner {"castShadow":false,"receiveShadow":false,"layers":1,"renderOrder":0,"mat":"MeshBasicMaterial","color":"000000","side":0,"fog":false,"toneMapped":false,"transparent":false,"depthWrite":true,"tris":16} world matrix is identity true 18:50:11
+STILL gallery.test hidden vs hidden again px 0 | shown vs hidden px 1160 of which background dot before 24 other 1136 18:50:28
+STILL gallery.look hidden vs hidden again px 0 | shown vs hidden px 911 of which background dot before 26 other 885 18:50:43
+WHERE near-door changed px 0 background dot before 0 other before 0 {} after {} sight line meets no liner face 0 
+     18:50:53
+WHERE gallery-fwd changed px 20 background dot before 18 other before 2 {"38,22,10":2} after {"0,0,0":18,"0,0,1":2} sight line meets no liner face 0 
+    lid y+3.1: 20 px, met at x -2.04..2.04 y 3.10..3.10 z -98.71..-85.42 |x| where the sight line passes ceiling height y 3.0: {"2.0":20} 18:50:59
+WHERE gallery-back changed px 18 background dot before 18 other before 0 {} after {"0,0,0":18} sight line meets no liner face 0 
+    lid y+3.1: 18 px, met at x -2.04..2.04 y 3.10..3.10 z -83.13..-73.43 |x| where the sight line passes ceiling height y 3.0: {"2.0":18} 18:51:04
+WHERE walk in_76.50 changed px 1 background dot before 0 other before 1 {"51,19,3":1} after {"0,0,0":1} sight line meets no liner face 0 
+    sill strip: 1 px, met at x -0.00..-0.00 y -3.51..-3.51 z -70.11..-70.11 18:51:07
+WHERE walk in_75.50 changed px 2 background dot before 0 other before 2 {"70,31,8":1,"58,21,4":1} after {"0,0,0":2} sight line meets no liner face 0 
+    sill strip: 2 px, met at x -0.00..0.00 y -3.51..-3.51 z -70.11..-70.11 18:51:11
+WHERE walk in_74.00 changed px 8 background dot before 0 other before 8 {"59,16,1":1,"70,24,3":3,"59,17,1":2,"88,34,5":1,"94,39,6":1} after {"0,0,0":8} sight line meets no liner face 0 
+    south plate east: 4 px, met at x 0.53..0.53 y -3.06..-2.09 z -70.12..-70.12
+    south plate west: 4 px, met at x -0.53..-0.53 y -3.06..-2.09 z -70.12..-70.12 18:51:15
+WHERE walk in_73.00 changed px 13 background dot before 0 other before 13 {"82,25,2":2,"84,28,3":1,"73,22,2":1,"74,22,2":2,"168,79,14":1,"168,79,13":2,"75,23,2":1,"72,22,2":1,"167,79,13":1,"89,34,4":1} after {"0,0,0":13} sight line meets no liner face 0 
+    south plate east: 8 px, met at x 0.54..0.54 y -2.81..-1.79 z -70.12..-70.12 |x| where the sight line passes ceiling height y 3.0: {"45.5":1,"48.2":1}
+    south plate west: 5 px, met at x -0.54..-0.54 y -2.32..-1.80 z -70.12..-70.12 |x| where the sight line passes ceiling height y 3.0: {"48.2":1} 18:51:19
+WHERE walk in_72.50 changed px 10 background dot before 0 other before 10 {"40,12,1":1,"94,32,3":1,"38,11,1":1,"88,29,2":2,"38,10,1":1,"28,7,1":1,"43,15,2":1,"27,7,1":1,"45,16,2":1} after {"0,0,0":10} sight line meets no liner face 0 
+    south plate east: 5 px, met at x 0.55..0.55 y -2.47..-1.77 z -70.12..-70.12 |x| where the sight line passes ceiling height y 3.0: {"33.7":1}
+    south plate west: 5 px, met at x -0.55..-0.55 y -2.47..-1.77 z -70.12..-70.12 |x| where the sight line passes ceiling height y 3.0: {"33.7":1} 18:51:24
+WHERE walk out_70.00 changed px 22 background dot before 22 other before 0 {} after {"0,0,0":22} sight line meets no liner face 0 
+    lid y+3.1: 22 px, met at x -2.04..2.04 y 3.10..3.10 z -95.26..-81.48 |x| where the sight line passes ceiling height y 3.0: {"2.0":22} 18:51:29
+WHERE walk out_73.00 changed px 19 background dot before 14 other before 5 {"33,19,8":3,"34,20,9":2} after {"0,0,0":14,"0,0,1":5} sight line meets no liner face 0 
+    lid y+3.1: 19 px, met at x -2.05..2.04 y 3.10..3.10 z -103.20..-85.41 |x| where the sight line passes ceiling height y 3.0: {"2.0":19} 18:51:34
+WHERE obl_left changed px 22 background dot before 22 other before 0 {} after {"0,0,0":22} sight line meets no liner face 0 
+    south plate east: 19 px, met at x 0.52..0.72 y -3.60..-3.51 z -70.12..-70.12
+    sill strip: 2 px, met at x 0.52..0.53 y -3.52..-3.51 z -70.11..-70.11
+    floor y-3.6: 1 px, met at x 0.72..0.72 y -3.60..-3.60 z -70.12..-70.12 18:51:37
+WHERE graze_wall changed px 10 background dot before 10 other before 0 {} after {"0,0,0":10} sight line meets no liner face 0 
+    east x+4.5: 1 px, met at x 4.50..4.50 y 2.04..2.04 z -70.72..-70.72 |x| where the sight line passes ceiling height y 3.0: {"6.7":1}
+    floor y-3.6: 9 px, met at x 0.77..0.79 y -3.60..-3.60 z -70.16..-70.13 18:51:39
+WHERE jamb_close changed px 1 background dot before 0 other before 1 {"211,119,15":1} after {"0,0,0":1} sight line meets no liner face 0 
+    south plate east: 1 px, met at x 0.74..0.74 y -2.43..-2.43 z -70.12..-70.12 18:51:42
+WHERE low_floor changed px 4 background dot before 0 other before 4 {"59,16,1":1,"63,18,2":1,"1,1,0":2} after {"0,0,0":4} sight line meets no liner face 0 
+    south plate east: 2 px, met at x 0.52..0.52 y -2.60..-2.25 z -70.12..-70.12 |x| where the sight line passes ceiling height y 3.0: {"2.1":1,"3.1":1}
+    south plate west: 2 px, met at x -0.51..-0.51 y -3.50..-3.50 z -70.12..-70.12 18:51:46
+WHERE high_up changed px 1 background dot before 0 other before 1 {"50,22,6":1} after {"0,0,0":1} sight line meets no liner face 0 
+    sill strip: 1 px, met at x 0.00..0.00 y -3.51..-3.51 z -70.11..-70.11 18:51:50
+WHERE corner_up_e changed px 68 background dot before 68 other before 0 {} after {"0,0,0":68} sight line meets no liner face 0 
+    lid y+3.1: 66 px, met at x 2.09..2.10 y 3.10..3.10 z -76.79..-71.13 |x| where the sight line passes ceiling height y 3.0: {"2.0":66}
+    east x+4.5: 2 px, met at x 4.50..4.50 y 2.06..2.06 z -75.57..-75.34 |x| where the sight line passes ceiling height y 3.0: {"6.2":2} 18:51:52
+WHERE corner_down_w changed px 7 background dot before 7 other before 0 {} after {"0,0,0":7} sight line meets no liner face 0 
+    sill strip: 1 px, met at x -0.51..-0.51 y -3.52..-3.52 z -70.11..-70.11
+    south plate west: 6 px, met at x -0.55..-0.51 y -3.53..-3.51 z -70.12..-70.12 18:51:56
+WHERE ceiling_south changed px 61 background dot before 61 other before 0 {} after {"0,0,0":61} sight line meets no liner face 0 
+    lid y+3.1: 59 px, met at x -2.04..2.05 y 3.10..3.10 z -77.72..-70.54 |x| where the sight line passes ceiling height y 3.0: {"2.0":59}
+    east x+4.5: 1 px, met at x 4.50..4.50 y 2.09..2.09 z -75.14..-75.14 |x| where the sight line passes ceiling height y 3.0: {"5.5":1}
+    west x-4.5: 1 px, met at x -4.50..-4.50 y 2.09..2.09 z -75.14..-75.14 |x| where the sight line passes ceiling height y 3.0: {"5.5":1} 18:51:59
+WHERE ceiling_crack changed px 93 background dot before 93 other before 0 {} after {"0,0,0":93} sight line meets no liner face 0 
+    lid y+3.1: 93 px, met at x -2.04..2.05 y 3.10..3.10 z -87.59..-73.25 |x| where the sight line passes ceiling height y 3.0: {"2.0":93} 18:52:01
+WHERE west-aisle south_96 changed px 14 background dot before 12 other before 2 {"224,201,151":1,"224,199,149":1} after {"0,0,0":11,"1,1,0":1,"44,31,14":1,"22,15,5":1} sight line meets no liner face 0 
+    lid y+3.1: 12 px, met at x 2.12..2.12 y 3.10..3.10 z -83.18..-72.06 |x| where the sight line passes ceiling height y 3.0: {"2.0":12}
+    east x+4.5: 2 px, met at x 4.50..4.50 y 2.05..2.05 z -84.81..-78.06 |x| where the sight line passes ceiling height y 3.0: {"6.5":2} 18:52:07
+WHERE west-aisle south_76 changed px 11 background dot before 2 other before 9 {"72,29,5":1,"66,26,4":2,"67,26,4":1,"66,25,4":3,"65,25,4":2} after {"0,0,0":11} sight line meets no liner face 0 
+    south plate east: 11 px, met at x 0.52..0.71 y -3.51..-1.48 z -70.12..-70.12 |x| where the sight line passes ceiling height y 3.0: {"52.5":1} 18:52:11
+WHERE east-aisle south_80 changed px 2 background dot before 0 other before 2 {"1,0,0":2} after {"0,0,0":2} sight line meets no liner face 0 
+    south plate west: 2 px, met at x -0.52..-0.51 y -3.51..-3.51 z -70.12..-70.12 18:52:17
+WHERE east-aisle south_72 changed px 24 background dot before 24 other before 0 {} after {"0,0,0":24} sight line meets no liner face 0 
+    south plate west: 23 px, met at x -0.67..-0.51 y -3.57..-3.50 z -70.12..-70.12
+    sill strip: 1 px, met at x -0.52..-0.52 y -3.51..-3.51 z -70.11..-70.11 18:52:20
+WHERE key-inside (slab open) changed px 344 background dot before 344 other before 0 {} after {"0,0,0":344} sight line meets no liner face 0 
+    floor y-3.6: 344 px, met at x -0.55..1.01 y -3.60..-3.60 z -70.40..-70.19 18:52:24
+WHERE key-far (bridge side, slab open) changed px 110 background dot before 110 other before 0 {} after {"0,0,0":110} sight line meets no liner face 0 
+    floor y-3.6: 110 px, met at x -0.42..0.53 y -3.60..-3.60 z -70.64..-70.48 18:52:31
+WHERE key-threshold changed px 10 background dot before 10 other before 0 {} after {"0,0,0":10} sight line meets no liner face 0 
+    lid y+3.1: 10 px, met at x -2.04..2.04 y 3.10..3.10 z -94.96..-81.99 |x| where the sight line passes ceiling height y 3.0: {"2.0":10} 18:52:36
+WHERE hall-door-jamb changed px 75 background dot before 75 other before 0 {} after {"0,0,0":75} sight line meets no liner face 0 
+    sill strip: 13 px, met at x 0.50..0.52 y -3.53..-3.51 z -70.11..-70.11
+    south plate east: 50 px, met at x 0.51..0.58 y -3.60..-3.51 z -70.12..-70.12
+    floor y-3.6: 12 px, met at x 0.57..0.58 y -3.60..-3.60 z -70.13..-70.12 18:52:39
+WHERE bridge-mid changed px 66 background dot before 66 other before 0 {} after {"0,0,0":66} sight line meets no liner face 0 
+    floor y-3.6: 66 px, met at x -0.37..0.53 y -3.60..-3.60 z -70.93..-70.82 18:52:44
+WHERE bridge-far changed px 0 background dot before 0 other before 0 {} after {} sight line meets no liner face 0 
+     18:52:49
+WHERE burial-side-107 changed px 18 background dot before 18 other before 0 {} after {"0,0,0":18} sight line meets no liner face 0 
+    lid y+3.1: 14 px, met at x -2.04..2.05 y 3.10..3.10 z -93.27..-75.72 |x| where the sight line passes ceiling height y 3.0: {"2.0":14}
+    east x+4.5: 2 px, met at x 4.50..4.50 y 2.09..2.09 z -95.32..-95.04 |x| where the sight line passes ceiling height y 3.0: {"5.5":2}
+    west x-4.5: 2 px, met at x -4.50..-4.50 y 2.09..2.09 z -95.32..-95.04 |x| where the sight line passes ceiling height y 3.0: {"5.5":2} 18:52:55
+WHERE burial-side-110 changed px 3 background dot before 3 other before 0 {} after {"0,0,0":3} sight line meets no liner face 0 
+    lid y+3.1: 3 px, met at x -2.05..2.04 y 3.10..3.10 z -79.75..-74.65 |x| where the sight line passes ceiling height y 3.0: {"2.0":3} 18:53:01
+WHERE burial-back-wall changed px 0 background dot before 0 other before 0 {} after {} sight line meets no liner face 0 
+     18:53:05
+BEHIND gallery-fwd px 714 191 without liner 38,22,10 with 0,0,1 [{"rgb":"38,22,10","name":"gallery_void_curtain","chain":"area_7_gallery > gallery_architecture > gallery_air > gallery_void_curtain","unit":"gallery","part":"void_curtain","mat":"ShaderMaterial ","transparent":true,"tris":2},{"rgb":"223,198,147","name":"","chain":"Scene > Mesh","mat":"RawShaderMaterial ","transparent":false,"tris":1}] 18:53:50
+BEHIND gallery-fwd px 567 196 without liner 38,22,10 with 0,0,1 [{"rgb":"38,22,10","name":"gallery_void_curtain","chain":"area_7_gallery > gallery_architecture > gallery_air > gallery_void_curtain","unit":"gallery","part":"void_curtain","mat":"ShaderMaterial ","transparent":true,"tris":2},{"rgb":"223,198,147","name":"","chain":"Scene > Mesh","mat":"RawShaderMaterial ","transparent":false,"tris":1}] 18:54:35
+BEHIND walk in_76.50 px 640 629 without liner 51,19,3 with 0,0,0 [{"rgb":"51,19,3","name":"corridors_portals_minor","chain":"Scene > desert-tomb-blockout > corridors_built > corridors_portals_minor","unit":"corridors","mat":"MeshStandardMaterial corridors_portals_minor","transparent":false,"tris":1380},{"rgb":"0,0,0","name":"(nothing more: hiding every other object leaves it)"}] 18:54:52
+BEHIND walk in_75.50 px 639 674 without liner 70,31,8 with 0,0,0 [{"rgb":"70,31,8","name":"corridors_portals_minor","chain":"Scene > desert-tomb-blockout > corridors_built > corridors_portals_minor","unit":"corridors","mat":"MeshStandardMaterial corridors_portals_minor","transparent":false,"tris":1380},{"rgb":"3,2,1","name":"bridge_deck_plank_3","chain":"desert-tomb-blockout > area_5_bridge > bridge_breakable_deck > bridge_deck_plank_3","unit":"bridge","mat":"MeshStandardMaterial bridge_deck_stone","transparent":false,"tris":48}] 18:55:22
+BEHIND walk in_75.50 px 640 674 without liner 58,21,4 with 0,0,0 [{"rgb":"58,21,4","name":"corridors_portals_minor","chain":"Scene > desert-tomb-blockout > corridors_built > corridors_portals_minor","unit":"corridors","mat":"MeshStandardMaterial corridors_portals_minor","transparent":false,"tris":1380},{"rgb":"3,2,1","name":"bridge_deck_plank_3","chain":"desert-tomb-blockout > area_5_bridge > bridge_breakable_deck > bridge_deck_plank_3","unit":"bridge","mat":"MeshStandardMaterial bridge_deck_stone","transparent":false,"tris":48}] 18:55:51
+BEHIND walk in_74.00 px 515 446 without liner 59,16,1 with 0,0,0 [{"rgb":"59,16,1","name":"bk_keyroom_shell_1","chain":"desert-tomb-blockout > area_6_keyroom > bk_keyroom_shell > bk_keyroom_shell_1","unit":"bridge_keyroom","mat":"MeshStandardMaterial bk_sandstone_blocks","transparent":false,"tris":528},{"rgb":"3,0,0","name":"bridge_far_pillars_painted","chain":"Scene > desert-tomb-blockout > area_5_bridge > bridge_far_pillars_painted","unit":"bridge","mat":"MeshStandardMaterial bridge_painted_pillar","transparent":false,"tris":240}] 18:56:21
+BEHIND walk in_74.00 px 764 446 without liner 70,24,3 with 0,0,0 [{"rgb":"70,24,3","name":"bk_keyroom_shell_1","chain":"desert-tomb-blockout > area_6_keyroom > bk_keyroom_shell > bk_keyroom_shell_1","unit":"bridge_keyroom","mat":"MeshStandardMaterial bk_sandstone_blocks","transparent":false,"tris":528},{"rgb":"4,1,0","name":"bridge_far_pillars_painted","chain":"Scene > desert-tomb-blockout > area_5_bridge > bridge_far_pillars_painted","unit":"bridge","mat":"MeshStandardMaterial bridge_painted_pillar","transparent":false,"tris":240}] 18:56:49
+BEHIND walk in_73.00 px 469 371 without liner 82,25,2 with 0,0,0 [{"rgb":"82,25,2","name":"bk_keyroom_shell_1","chain":"desert-tomb-blockout > area_6_keyroom > bk_keyroom_shell > bk_keyroom_shell_1","unit":"bridge_keyroom","mat":"MeshStandardMaterial bk_sandstone_blocks","transparent":false,"tris":528},{"rgb":"145,30,0","name":"bridge_far_pillars_gold","chain":"Scene > desert-tomb-blockout > area_5_bridge > bridge_far_pillars_gold","unit":"bridge","mat":"MeshStandardMaterial bridge_hammered_gold","transparent":false,"tris":264}] 18:57:18
+BEHIND walk in_73.00 px 469 372 without liner 82,25,2 with 0,0,0 [{"rgb":"82,25,2","name":"bk_keyroom_shell_1","chain":"desert-tomb-blockout > area_6_keyroom > bk_keyroom_shell > bk_keyroom_shell_1","unit":"bridge_keyroom","mat":"MeshStandardMaterial bk_sandstone_blocks","transparent":false,"tris":528},{"rgb":"147,30,0","name":"bridge_far_pillars_gold","chain":"Scene > desert-tomb-blockout > area_5_bridge > bridge_far_pillars_gold","unit":"bridge","mat":"MeshStandardMaterial bridge_hammered_gold","transparent":false,"tris":264}] 18:57:47
+BEHIND walk in_72.50 px 430 359 without liner 40,12,1 with 0,0,0 [{"rgb":"40,12,1","name":"bk_keyroom_shell_1","chain":"desert-tomb-blockout > area_6_keyroom > bk_keyroom_shell > bk_keyroom_shell_1","unit":"bridge_keyroom","mat":"MeshStandardMaterial bk_sandstone_blocks","transparent":false,"tris":528},{"rgb":"2,0,0","name":"bridge_far_pillars_gold","chain":"Scene > desert-tomb-blockout > area_5_bridge > bridge_far_pillars_gold","unit":"bridge","mat":"MeshStandardMaterial bridge_hammered_gold","transparent":false,"tris":264}] 18:58:17
+BEHIND walk in_72.50 px 849 359 without liner 94,32,3 with 0,0,0 [{"rgb":"94,32,3","name":"bk_keyroom_shell_1","chain":"desert-tomb-blockout > area_6_keyroom > bk_keyroom_shell > bk_keyroom_shell_1","unit":"bridge_keyroom","mat":"MeshStandardMaterial bk_sandstone_blocks","transparent":false,"tris":528},{"rgb":"2,0,0","name":"bridge_far_pillars_gold","chain":"Scene > desert-tomb-blockout > area_5_bridge > bridge_far_pillars_gold","unit":"bridge","mat":"MeshStandardMaterial bridge_hammered_gold","transparent":false,"tris":264}] 18:58:47
+BEHIND walk out_73.00 px 715 206 without liner 33,19,8 with 0,0,1 [{"rgb":"33,19,8","name":"gallery_void_curtain","chain":"area_7_gallery > gallery_architecture > gallery_air > gallery_void_curtain","unit":"gallery","part":"void_curtain","mat":"ShaderMaterial ","transparent":true,"tris":2},{"rgb":"223,198,147","name":"","chain":"Scene > Mesh","mat":"RawShaderMaterial ","transparent":false,"tris":1}] 18:59:32
+BEHIND walk out_73.00 px 568 216 without liner 33,19,8 with 0,0,1 [{"rgb":"33,19,8","name":"gallery_void_curtain","chain":"area_7_gallery > gallery_architecture > gallery_air > gallery_void_curtain","unit":"gallery","part":"void_curtain","mat":"ShaderMaterial ","transparent":true,"tris":2},{"rgb":"223,198,147","name":"","chain":"Scene > Mesh","mat":"RawShaderMaterial ","transparent":false,"tris":1}] 19:00:17
+BEHIND jamb_close px 571 456 without liner 211,119,15 with 0,0,0 [{"rgb":"211,119,15","name":"bk_keyroom_shell_1","chain":"desert-tomb-blockout > area_6_keyroom > bk_keyroom_shell > bk_keyroom_shell_1","unit":"bridge_keyroom","mat":"MeshStandardMaterial bk_sandstone_blocks","transparent":false,"tris":528},{"rgb":"223,198,147","name":"","chain":"Scene > Mesh","mat":"RawShaderMaterial ","transparent":false,"tris":1}] 19:00:33
+CORNER near-door px 12 688 [{"rgb":"135,92,41","name":"arch_sand","chain":"desert-tomb-blockout > area_7_gallery > gallery_architecture > arch_sand","unit":"gallery","part":"sand","mat":"MeshStandardMaterial arch_sand_mat","transparent":true,"tris":1722},{"rgb":"124,86,37","name":"gallery_floor_dust_bank_1","chain":"area_7_gallery > gallery_fire_and_air > gallery_lit_air_and_dust > gallery_floor_dust_bank_1","unit":"gallery","mat":"ShaderMaterial ","transparent":true,"tris":2}] 19:01:00
+CORNER near-door px 1265 688 [{"rgb":"183,143,74","name":"arch_sand","chain":"desert-tomb-blockout > area_7_gallery > gallery_architecture > arch_sand","unit":"gallery","part":"sand","mat":"MeshStandardMaterial arch_sand_mat","transparent":true,"tris":1722},{"rgb":"177,138,69","name":"arch_floor","chain":"desert-tomb-blockout > area_7_gallery > gallery_architecture > arch_floor","unit":"gallery","part":"floor","mat":"MeshStandardMaterial arch_floor_mat","transparent":false,"tris":2}] 19:01:27
+CORNER near-door px 4 700 [{"rgb":"118,72,30","name":"arch_sand","chain":"desert-tomb-blockout > area_7_gallery > gallery_architecture > arch_sand","unit":"gallery","part":"sand","mat":"MeshStandardMaterial arch_sand_mat","transparent":true,"tris":1722},{"rgb":"90,57,22","name":"gallery_floor_dust_bank_1","chain":"area_7_gallery > gallery_fire_and_air > gallery_lit_air_and_dust > gallery_floor_dust_bank_1","unit":"gallery","mat":"ShaderMaterial ","transparent":true,"tris":2}] 19:01:55
+CORNER near-door px 20 680 [{"rgb":"65,26,8","name":"arch_sand","chain":"desert-tomb-blockout > area_7_gallery > gallery_architecture > arch_sand","unit":"gallery","part":"sand","mat":"MeshStandardMaterial arch_sand_mat","transparent":true,"tris":1722},{"rgb":"28,10,3","name":"arch_floor","chain":"desert-tomb-blockout > area_7_gallery > gallery_architecture > arch_floor","unit":"gallery","part":"floor","mat":"MeshStandardMaterial arch_floor_mat","transparent":false,"tris":2}] 19:02:22
+LILAC gallery-back px 840 240 [{"rgb":"165,122,130","name":"king6","chain":"area_7_gallery > gallery_in_work_kings > gallery_built_king6 > king6","unit":"gallery","mat":"MeshStandardMaterial king6_mat","transparent":false,"tris":48200}] 19:02:41
+LILAC gallery-back px 834 236 [{"rgb":"163,128,143","name":"king6","chain":"area_7_gallery > gallery_in_work_kings > gallery_built_king6 > king6","unit":"gallery","mat":"MeshStandardMaterial king6_mat","transparent":false,"tris":48200}] 19:03:01
+LILAC gallery-back px 846 244 [{"rgb":"139,102,114","name":"","chain":"gallery_fire_and_air > gallery_true_torch_fires > gallery_fire_left_3 > Mesh","unit":"gallery","mat":"ShaderMaterial ","transparent":true,"tris":504}] 19:03:24
+LILAC gallery-back px 840 232 [{"rgb":"159,123,138","name":"king6","chain":"area_7_gallery > gallery_in_work_kings > gallery_built_king6 > king6","unit":"gallery","mat":"MeshStandardMaterial king6_mat","transparent":false,"tris":48200}] 19:03:44
+LILAC gallery-back px 840 248 [{"rgb":"84,46,26","name":"","chain":"gallery_fire_and_air > gallery_true_torch_fires > gallery_fire_left_3 > Mesh","unit":"gallery","mat":"ShaderMaterial ","transparent":true,"tris":504}] 19:04:08
+ROOM still bridge.test changed px 0 background dot before 0 other 0 19:04:25
+ROOM still corridors.gallery changed px 0 background dot before 0 other 0 19:04:51
+ROOM still corridors.pillars changed px 0 background dot before 0 other 0 19:05:01
+ROOM still burial.walker changed px 0 background dot before 0 other 0 19:05:12
+ROOM still burial.test changed px 0 background dot before 0 other 0 19:05:18
+ROOM still hands.test changed px 18 background dot before 15 other 3 19:05:30
+ROOM still msg-dark changed px 0 background dot before 0 other 0 19:05:39
+SEALPX_DONE 19:05:40

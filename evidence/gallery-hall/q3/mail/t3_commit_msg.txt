@@ -1,0 +1,20 @@
+Read the room mirror on hall stone only where it has weight
+
+The hall's stone read the room mirror twice a pixel: once for diffuse
+light, which the gallery's light law throws away, and once for the
+specular glint, which is weighted by the baked firelight and so is
+exactly nothing wherever no firelight falls. With no fire lit that was
+the whole hall.
+
+applyGalleryFireLight takes a new option, mirrorOnlyWhereUsed, set by
+the architecture loader only. With it the diffuse read is left out and
+the specular read runs only where its weight is above 0. The kings and
+bay 1 keep the program they had.
+
+All eight judge and walking views and 11 of 12 doorway pictures come
+out pixel for pixel as before (2 pixels differ in one Key Room view).
+Frame time on the software renderer, same page, 15 draws a leg:
+gallery-back -8.3 %, near the south door -7.0 %, mid hall -7.5 %.
+Readings and what is not measured: reports/gallery/q3-trial3-mirror-where-used.md
+
+Co-authored-by: Perplexity <noreply@perplexity.ai>

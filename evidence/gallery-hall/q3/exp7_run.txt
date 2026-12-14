@@ -1,0 +1,16 @@
+SERVED FROM /dev/shm/q3/dist code d63fa5f8ee20
+WALL SCENE LIGHTS {"rootType":"Scene","rootName":"","lightsInScene":48,"shownLights":[["DirectionalLight","camp_sunset_sun",2.6,0,true,[71,35.1,72.7]],["HemisphereLight","camp_open_sky",1.05,0,false,[0,1,0]],["PointLight","camp_oil_lamp_light",0.936,4.2,false,[24.4,-0.2,52.2]],["PointLight","pillars_roof_hole_light",3.4,18,false,[0,4.9,-40]],["PointLight","treasury_wall_sconce_light",9.266,5.65,false,[6,-1.7,-38.6]]]}
+LEG walk-back-near shown median 1177.9 min 1148.6 max 1272.5 calls 126 stayed off true d88998fa5d4b
+LEG walk-back-near nosun median 1146.5 min 1083.3 max 1243.0 calls 126 stayed off true 86f7b6cf2e46
+LEG walk-back-near nohemi median 1198.1 min 1135.5 max 1269.1 calls 126 stayed off true 35dc50c5a68f
+LEG walk-back-near nopoints median 1002.2 min 966.7 max 1049.4 calls 126 stayed off true 57a153aff445
+LEG walk-back-near none median 888.2 min 851.1 max 926.9 calls 126 stayed off true 771fa16b358e
+LEG walk-back-near shown median 1204.6 min 1137.2 max 1447.8 calls 126 stayed off true d88998fa5d4b
+LEG gallery-back shown median 1705.2 min 1633.9 max 1822.3 calls 159 stayed off true 0f85c112684f
+LEG gallery-back nosun median 1657.7 min 1535.5 max 1697.2 calls 159 stayed off true 611b6a8b9e01
+LEG gallery-back nohemi median 1723.7 min 1659.1 max 1815.4 calls 159 stayed off true 5189adf12c8d
+LEG gallery-back nopoints median 1495.2 min 1450.0 max 1537.9 calls 159 stayed off true 07bc8b51cb04
+LEG gallery-back none median 1397.6 min 1326.3 max 1472.2 calls 159 stayed off true 65bb1fb59dc1
+LEG gallery-back shown median 1714.3 min 1659.7 max 1786.1 calls 159 stayed off true 0f85c112684f
+console lines of concern 0 []
+EXP7_DONE /dev/shm/q3/exp7

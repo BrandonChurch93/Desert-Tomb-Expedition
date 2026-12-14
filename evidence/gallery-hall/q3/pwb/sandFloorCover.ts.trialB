@@ -1,0 +1,258 @@
+import * as THREE from 'three';
+
+/**
+ * The hall's sand over its floor, with no pixel changed and less to draw (quality 3, win-back B).
+ *
+ * The sand is drawn late, blended, and writes no depth; from local height 0.046 m up its alpha is exactly 1
+ * (`applySandEdgeFeather`), so the floor behind that part of it never shows. The floor was still lit there in full.
+ *
+ * Three draws at the very start of a picture change that and nothing else:
+ *   1. the cover: the sand's own surface, depth only, kept only where the sand is fully opaque AND the floor lies
+ *      behind it on the same ray;
+ *   2. the floor itself: its pixels behind the cover fail the depth test and are not lit;
+ *   3. the restore: the floor again, depth only, written only where it lies behind what is there (the cover).
+ * After the third the depth is what the floor alone would have left, so everything drawn later (the low dust that
+ * lies inside the drifts too) meets the same depth as before. The three stand before every other solid thing, so the
+ * depth they meet is the cleared one.
+ */
+
+/** The sand's alpha is exactly 1 from local y 0.046 m up; the cover starts 1 mm higher. */
+export const SAND_COVER_FROM_Y = 0.047;
+/** The cover is kept only where the ray reaches the floor at least this far inside its rectangle. */
+export const SAND_COVER_FLOOR_SPARE_M = 0.02;
+/** Before every other solid thing of the picture, in this order. */
+export const SAND_COVER_ORDER = { cover: -1002, floor: -1001, restore: -1000 } as const;
+
+/**
+ * The slide of the sand's thin inner lip, shared word for word by the sand's own material and the cover, so the two
+ * surfaces are one. Needs `position` and `transformed`.
+ */
+export const SAND_LIP_VERTEX_GLSL = /* glsl */ `
+// Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
+// and float it slightly above y=0 so the feathered alpha apron blends over bright stone
+// while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
+float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+transformed.x -= sign(position.x) * 0.52 * sandLipT;
+transformed.y = max(transformed.y, 0.005 * sandLipT);`;
+
+const COVER_VERT = /* glsl */ `
+  uniform mat4 uFloorInv;
+  varying float vSandY;
+  varying vec3 vInFloor;
+  void main() {
+    vec3 transformed = vec3(position);
+    vSandY = position.y;
+    ${SAND_LIP_VERTEX_GLSL}
+    vec4 mvPosition = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      mvPosition = instanceMatrix * mvPosition;
+    #endif
+    vInFloor = (uFloorInv * (modelMatrix * mvPosition)).xyz;
+    mvPosition = modelViewMatrix * mvPosition;
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const COVER_FRAG = /* glsl */ `
+  uniform vec3 uCamInFloor;
+  uniform vec2 uFloorMin;
+  uniform vec2 uFloorMax;
+  varying float vSandY;
+  varying vec3 vInFloor;
+  void main() {
+    if (vSandY < ${SAND_COVER_FROM_Y.toFixed(3)}) discard;
+    // the floor's own frame: the floor is the plane y = 0; the eye is above it and this point of the sand too
+    vec3 ray = vInFloor - uCamInFloor;
+    if (uCamInFloor.y <= 0.0 || vInFloor.y <= 0.0 || ray.y >= 0.0) discard;
+    vec2 hit = uCamInFloor.xz + ray.xz * (uCamInFloor.y / -ray.y);
+    if (hit.x < uFloorMin.x || hit.x > uFloorMax.x || hit.y < uFloorMin.y || hit.y > uFloorMax.y) discard;
+    gl_FragColor = vec4(0.0);
+  }
+`;
+
+const RESTORE_VERT = /* glsl */ `
+  void main() {
+    vec4 mvPosition = vec4(position, 1.0);
+    #ifdef USE_INSTANCING
+      mvPosition = instanceMatrix * mvPosition;
+    #endif
+    mvPosition = modelViewMatrix * mvPosition;
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const RESTORE_FRAG = /* glsl */ `
+  void main() {
+    gl_FragColor = vec4(0.0);
+  }
+`;
+
+/** True when the geometry is a flat sheet at local y = 0 that fills its own rectangle (the floor's two triangles). */
+export function flatSheetFillsItsRectangle(geometry: THREE.BufferGeometry): boolean {
+  const position = geometry.getAttribute('position');
+  if (!position || position.count < 3) return false;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < position.count; i++) {
+    if (position.getY(i) !== 0) return false;
+    minX = Math.min(minX, position.getX(i));
+    maxX = Math.max(maxX, position.getX(i));
+    minZ = Math.min(minZ, position.getZ(i));
+    maxZ = Math.max(maxZ, position.getZ(i));
+  }
+  const index = geometry.getIndex();
+  const corners = index ? index.count : position.count;
+  let area = 0;
+  for (let i = 0; i + 2 < corners; i += 3) {
+    const a = index ? index.getX(i) : i;
+    const b = index ? index.getX(i + 1) : i + 1;
+    const c = index ? index.getX(i + 2) : i + 2;
+    area += Math.abs(
+      (position.getX(b) - position.getX(a)) * (position.getZ(c) - position.getZ(a)) -
+        (position.getX(c) - position.getX(a)) * (position.getZ(b) - position.getZ(a)),
+    ) / 2;
+  }
+  const rectangle = (maxX - minX) * (maxZ - minZ);
+  return rectangle > 0 && Math.abs(area - rectangle) <= 1e-6 * rectangle;
+}
+
+export interface SandFloorCover {
+  readonly cover: THREE.InstancedMesh;
+  readonly restore: THREE.InstancedMesh;
+  dispose(): void;
+}
+
+/**
+ * Builds the cover and the restore as children of the sand (hidden with it), and moves the floor to stand between
+ * them. Returns null, changing nothing, when the floor is not one flat filled rectangle or the sand is not the
+ * blended, depth-free, one-sided surface this rests on.
+ */
+export function createSandFloorCover(sand: THREE.InstancedMesh, floor: THREE.InstancedMesh): SandFloorCover | null {
+  const sandMaterial = sand.material as THREE.Material;
+  const floorMaterial = floor.material as THREE.Material;
+  if (Array.isArray(sand.material) || Array.isArray(floor.material)) return null;
+  if (sand.count !== 1 || floor.count !== 1 || sand.parent !== floor.parent) return null;
+  if (!flatSheetFillsItsRectangle(floor.geometry)) return null;
+  if (sandMaterial.side !== THREE.FrontSide || floorMaterial.side !== THREE.FrontSide) return null;
+
+  floor.geometry.computeBoundingBox();
+  const box = floor.geometry.boundingBox!;
+  const spare = SAND_COVER_FLOOR_SPARE_M;
+
+  const coverMaterial = new THREE.ShaderMaterial({
+    name: 'arch_sand_floor_cover_mat',
+    vertexShader: COVER_VERT,
+    fragmentShader: COVER_FRAG,
+    uniforms: {
+      uFloorInv: { value: new THREE.Matrix4() },
+      uCamInFloor: { value: new THREE.Vector3() },
+      uFloorMin: { value: new THREE.Vector2(box.min.x + spare, box.min.z + spare) },
+      uFloorMax: { value: new THREE.Vector2(box.max.x - spare, box.max.z - spare) },
+    },
+    colorWrite: false,
+    depthTest: true,
+    depthWrite: false, // true only for its own draw, see below
+    fog: false,
+    toneMapped: false,
+  });
+  const restoreMaterial = new THREE.ShaderMaterial({
+    name: 'arch_sand_floor_restore_mat',
+    vertexShader: RESTORE_VERT,
+    fragmentShader: RESTORE_FRAG,
+    colorWrite: false,
+    depthTest: true,
+    depthFunc: THREE.GreaterDepth,
+    depthWrite: false, // true only for its own draw, see below
+    fog: false,
+    toneMapped: false,
+  });
+
+  const placing = new THREE.Matrix4();
+  const make = (name: string, geometry: THREE.BufferGeometry, material: THREE.Material, of: THREE.InstancedMesh, order: number) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, 1);
+    of.getMatrixAt(0, placing);
+    mesh.setMatrixAt(0, placing);
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    mesh.renderOrder = order;
+    mesh.userData = { standin: false, isStandIn: false, builtBy: 'code', areaId: '7', unit: 'gallery', part: name, state: 'in work' };
+    return mesh;
+  };
+  const cover = make('arch_sand_floor_cover', sand.geometry, coverMaterial, sand, SAND_COVER_ORDER.cover);
+  const restore = make('arch_sand_floor_restore', floor.geometry, restoreMaterial, floor, SAND_COVER_ORDER.restore);
+  const floorOrderBefore = floor.renderOrder;
+  floor.renderOrder = SAND_COVER_ORDER.floor;
+
+  // Which cameras' pictures have a cover standing in their depth right now (a room capture drawn in between has
+  // its own camera and its own depth).
+  const covered = new WeakSet<THREE.Camera>();
+  const floorWorld = new THREE.Matrix4();
+  const eye = new THREE.Vector3();
+
+  const mayCover = (renderer: THREE.WebGLRenderer, camera: THREE.Camera): boolean =>
+    // the three draws must meet a cleared depth
+    renderer.autoClear &&
+    renderer.autoClearDepth &&
+    // the sand as this rests on it: wholly opaque where the cover is, blended, writing no depth, drawn for this camera
+    sandMaterial.visible &&
+    sandMaterial.transparent &&
+    sandMaterial.opacity === 1 &&
+    !sandMaterial.depthWrite &&
+    sandMaterial.depthTest &&
+    sand.material === sandMaterial &&
+    sand.layers.test(camera.layers) &&
+    // the floor drawn for this camera, between the two, as a solid thing
+    floor.visible &&
+    floor.material === floorMaterial &&
+    floorMaterial.visible &&
+    !floorMaterial.transparent &&
+    floorMaterial.depthTest &&
+    floorMaterial.depthWrite &&
+    floor.layers.test(camera.layers) &&
+    floor.renderOrder === SAND_COVER_ORDER.floor &&
+    floor.parent === sand.parent;
+
+  cover.onBeforeRender = (renderer, _scene, camera) => {
+    const on = mayCover(renderer as THREE.WebGLRenderer, camera);
+    coverMaterial.depthWrite = on;
+    if (on) covered.add(camera);
+    else covered.delete(camera);
+    if (!on) return;
+    floor.getMatrixAt(0, placing);
+    floorWorld.multiplyMatrices(floor.matrixWorld, placing);
+    (coverMaterial.uniforms.uFloorInv!.value as THREE.Matrix4).copy(floorWorld).invert();
+    eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(coverMaterial.uniforms.uFloorInv!.value as THREE.Matrix4);
+    (coverMaterial.uniforms.uCamInFloor!.value as THREE.Vector3).copy(eye);
+    coverMaterial.uniformsNeedUpdate = true;
+  };
+  cover.onAfterRender = () => {
+    coverMaterial.depthWrite = false;
+  };
+  restore.onBeforeRender = (_renderer, _scene, camera) => {
+    restoreMaterial.depthWrite = covered.has(camera);
+    covered.delete(camera);
+  };
+  restore.onAfterRender = () => {
+    restoreMaterial.depthWrite = false;
+  };
+
+  sand.add(cover);
+  sand.add(restore);
+
+  return {
+    cover,
+    restore,
+    dispose(): void {
+      sand.remove(cover);
+      sand.remove(restore);
+      floor.renderOrder = floorOrderBefore;
+      coverMaterial.dispose();
+      restoreMaterial.dispose();
+    },
+  };
+}

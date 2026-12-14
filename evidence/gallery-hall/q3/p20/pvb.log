@@ -1,0 +1,7 @@
+SERVED FROM /dev/shm/q3/dist_t20b code 654629a84770
+W1 {"leg":1,"mode":"b","code":"654629a84770","view":"s08-rough","sha":"515e45ee5ec5"}
+W1 {"leg":1,"mode":"b","code":"654629a84770","view":"near-lit","median":959.1,"least":941.3,"greatest":999.7,"draws":3,"drawCalls":147,"triangles":356313,"sha":"skipped"}
+W1 {"leg":1,"mode":"b","code":"654629a84770","view":"back-lit","sha":"9071a9e1b1a5"}
+W1 {"leg":1,"mode":"b","code":"654629a84770","view":"fwd-lit","sha":"926666cbb5a8"}
+W1 {"leg":1,"mode":"b","code":"654629a84770","view":"look-rough-draw","median":2245.7,"least":2236.5,"greatest":2274.2,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"4f83b463bb18"}
+W1_DONE out/work/q3/p20/pvb

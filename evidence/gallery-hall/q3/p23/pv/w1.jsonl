@@ -1,0 +1,10 @@
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"fwd-out","sha":"skipped"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"back-out","sha":"5f64077b1d88"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"near-out","sha":"5e47729e7e97"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"s08-rough","sha":"skipped"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"near-lit","median":1028.2,"least":1028.2,"greatest":1028.2,"draws":1,"drawCalls":147,"triangles":356313,"sha":"aba9423c2155"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"back-lit","sha":"aba61f501e45"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"fwd-lit","sha":"skipped"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"look-rough-draw","median":2287.7,"least":2287.7,"greatest":2287.7,"draws":1,"drawCalls":255,"triangles":1129768,"sha":"skipped"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"s08-film","sha":"skipped"}
+{"leg":1,"mode":"trial","code":"846c5243a9a3","view":"look-film","sha":"skipped"}

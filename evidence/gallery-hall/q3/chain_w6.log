@@ -1,0 +1,10 @@
+CHAIN start 21:03:38 builds: dist_base=9ea7a636ef1b dist_w5=1dae8d61ba88 dist_w6=5bd153d02412 
+rough clip on/off rc 1 21:17:01
+killed a left-over browser
+film clip on/off rc 0 21:41:14
+pics rc 0 21:50:34
+time rc 0 22:03:43
+typecheck exit 0 free 1657 MB 22:03:50
+npm test exit 1 free 1657 MB 22:06:35
+gate exit 0 22:06:36
+CHAIN_DONE free / 1657 MB 22:06:36 builds: dist_base=9ea7a636ef1b dist_w5=1dae8d61ba88 dist_w6=5bd153d02412 

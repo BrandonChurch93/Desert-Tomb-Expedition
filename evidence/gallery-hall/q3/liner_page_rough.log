@@ -1,0 +1,66 @@
+SERVED FROM /dev/shm/q3/dist_w4 code 41c1a3816989
+LINER made {"ok":true,"tris":16,"hallAt":[0,0,0],"hallParent":"area_7_gallery"}
+SC4 gl contexts wrapped 1 18:23:47
+SC4 rough lit still gallery.test objects clipped 1 calls 1094 265 264 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 24 max 223
+SC4 rough lit still gallery.look objects clipped 1 calls 1084 255 254 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 26 max 223
+SC4 rough lit near-door objects clipped 71 calls 147 147 146 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit gallery-fwd objects clipped 0 calls 247 247 246 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 20 max 223
+SC4 rough lit gallery-back z-96.0 objects clipped 73 calls 272 272 271 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 18 max 223
+SC4_HOOKED total 434 materials {"MeshStandardMaterial":229,"MeshBasicMaterial":167,"ShaderMaterial":36,"MeshPhysicalMaterial":2}
+SC4_HOOKED 134 desert-tomb-blockout / blockout-colliders
+SC4_HOOKED 49 desert-tomb-blockout / area_3_ramp [unit ramp]
+SC4_HOOKED 35 desert-tomb-blockout / hands-tools [unit hands]
+SC4_HOOKED 34 desert-tomb-blockout / area_1_camp [unit camp]
+SC4_HOOKED 32 desert-tomb-blockout / area_5_bridge [unit bridge]
+SC4_HOOKED 29 desert-tomb-blockout / area_4a_treasury [unit treasury]
+SC4_HOOKED 26 desert-tomb-blockout / explorer-hands [unit hands]
+SC4_HOOKED 25 desert-tomb-blockout / area_2_front [unit front]
+SC4_HOOKED 25 desert-tomb-blockout / area_4_pillars [unit pillars]
+SC4_HOOKED 21 desert-tomb-blockout / area_6_keyroom [unit keyroom]
+SC4_HOOKED 7 desert-tomb-blockout / iron-torch-holders [unit hands]
+SC4_HOOKED 5 desert-tomb-blockout / area_6_keyroom [unit bridge_keyroom]
+SC4_HOOKED 5 desert-tomb-blockout / area_9_escape [unit escape]
+SC4_HOOKED 4 desert-tomb-blockout / world_props_dressing [unit props]
+SC4_HOOKED 2 desert-tomb-blockout / area_5_bridge [unit bridge_keyroom]
+SC4_HOOKED 1 desert-tomb-blockout / corridors_built [unit corridors]
+SC4 rough lit walk in_77.00 objects clipped 71 calls 137 137 136 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_76.50 objects clipped 71 calls 134 134 133 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 1 max 51
+SC4 rough lit walk in_76.00 objects clipped 71 calls 133 133 132 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_75.50 objects clipped 70 calls 131 131 130 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 2 max 70
+SC4 rough lit walk in_75.00 objects clipped 70 calls 131 131 130 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_74.50 objects clipped 70 calls 129 129 128 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_74.00 objects clipped 70 calls 123 123 122 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 8 max 94
+SC4 rough lit walk in_73.50 objects clipped 70 calls 119 119 118 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_73.00 objects clipped 70 calls 119 119 118 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 13 max 168
+SC4 rough lit walk in_72.50 objects clipped 70 calls 118 118 117 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 10 max 94
+SC4 rough lit walk in_72.00 objects clipped 69 calls 116 116 115 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_71.50 objects clipped 68 calls 114 114 113 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_71.00 objects clipped 0 calls 113 113 112 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_70.50 objects clipped 0 calls 111 111 110 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_70.00 objects clipped 0 calls 110 110 109 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_69.50 objects clipped 0 calls 110 110 109 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_69.00 objects clipped 0 calls 104 104 104 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk in_68.50 objects clipped 0 calls 101 101 101 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 0 max 0
+SC4 rough lit walk out_68.50 objects clipped 0 calls 269 269 268 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 2 max 223
+SC4 rough lit walk out_69.00 objects clipped 0 calls 268 268 267 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 1 max 223
+SC4 rough lit walk out_69.50 objects clipped 0 calls 266 266 265 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 18 max 223
+SC4 rough lit walk out_70.00 objects clipped 0 calls 263 263 262 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 22 max 223
+SC4 rough lit walk out_70.50 objects clipped 0 calls 263 263 262 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 10 max 223
+SC4 rough lit walk out_71.00 objects clipped 0 calls 252 252 251 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 20 max 223
+SC4 rough lit walk out_71.50 objects clipped 0 calls 248 248 247 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 15 max 223
+SC4 rough lit walk out_72.00 objects clipped 0 calls 247 247 246 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 14 max 223
+SC4 rough lit walk out_72.50 objects clipped 0 calls 247 247 246 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 13 max 223
+SC4 rough lit walk out_73.00 objects clipped 0 calls 247 247 246 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 19 max 223
+SC4 rough lit walk out_73.50 objects clipped 0 calls 233 233 232 CLIP on vs held off (liner in): px 0 max 0 | LINER in vs out (clip held off): px 20 max 223
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at shot (/home/user/workspace/dte/out/work/q3/t/liner.mjs:81:24)
+    at pair (/home/user/workspace/dte/out/work/q3/t/liner.mjs:93:19)
+    at async file:///home/user/workspace/dte/out/work/q3/t/liner.mjs:134:50 {
+  log: []
+}
+
+Node.js v20.20.2

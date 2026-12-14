@@ -1,0 +1,62 @@
+diff --git a/src/world/gallery/architecture/loader.ts b/src/world/gallery/architecture/loader.ts
+index d2d9b868..781c94b1 100644
+--- a/src/world/gallery/architecture/loader.ts
++++ b/src/world/gallery/architecture/loader.ts
+@@ -618,6 +618,9 @@ export async function loadGalleryArchitecture(
+         // less time (measured in reports/gallery, quality 3, trial 3).
+         mirrorOnlyWhereUsed: true,
+         lampList: lampListFor(partName),
++        // The south end wall fills the near-door walking view; its mirror share is small, so one read is enough
++        // (measured in reports/gallery, quality 3, win-back 2).
++        mirrorOneTap: partName === 'end_wall_south',
+         // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
+         // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
+         inpaintUv1Rect:
+diff --git a/src/world/gallery/lighting.ts b/src/world/gallery/lighting.ts
+index d1f401b1..b4acf45e 100644
+--- a/src/world/gallery/lighting.ts
++++ b/src/world/gallery/lighting.ts
+@@ -191,6 +191,13 @@ export interface ApplyGalleryFireLightOptions {
+    * only where it adds exactly nothing. Kings and bay 1 do not set it and keep their own program.
+    */
+   readonly lampList?: GalleryLampList;
++  /**
++   * With mirrorOnlyWhereUsed: the room mirror is read once, at the blur level nearest to the stone's roughness,
++   * instead of twice (the two levels either side, blended). Same direction, same strength, same weight. Set only
++   * where the picture stays within one step of 255 (measured in reports/gallery, quality 3, win-back 2: the south
++   * end wall, whose mirror share is a few steps at most). Every other stone reads the mirror as three does.
++   */
++  readonly mirrorOneTap?: boolean;
+ }
+ 
+ /** The most live lamps one list holds; the nearest to the stone are kept if the world ever shows more. */
+@@ -375,7 +382,8 @@ export function applyGalleryFireLight(
+   const mirrorOnlyWhereUsed = options.mirrorOnlyWhereUsed ?? false;
+   const lampList = options.lampList;
+   const lampKey = lampList ? (lampList.fixedGlint ? '_lamps' : '_lampsnofixed') : '';
+-  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}${mirrorOnlyWhereUsed ? '_lean' : ''}${lampKey}`;
++  const mirrorOneTap = mirrorOnlyWhereUsed && (options.mirrorOneTap ?? false);
++  const cacheKey = `gallery_fire_light_v2_${instanced ? 'inst' : 'single'}_${decodeRgbmPow4 ? 'rgbm' : 'lin'}_${inpaintKey}${mirrorOnlyWhereUsed ? '_lean' : ''}${lampKey}${mirrorOneTap ? '_onetap' : ''}`;
+   material.customProgramCacheKey = () => cacheKey;
+ 
+   material.onBeforeCompile = (shader) => {
+@@ -527,7 +535,18 @@ export function applyGalleryFireLight(
+       .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '')
+       .replace(
+         'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',
+-        'if ( galleryEnvWeight > 0.0 ) { radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ); }',
++        mirrorOneTap
++          ? // getIBLRadiance and textureCubeUV of three r185, with the one read at the nearest level
++            `if ( galleryEnvWeight > 0.0 ) {
++          #ifdef ENVMAP_TYPE_CUBE_UV
++            vec3 galleryReflect = reflect( - geometryViewDir, geometryNormal );
++            galleryReflect = normalize( mix( galleryReflect, geometryNormal, pow4( material.roughness ) ) );
++            galleryReflect = transformDirectionByInverseViewMatrix( galleryReflect, viewMatrix );
++            float galleryMip = clamp( roughnessToMip( material.roughness ), cubeUV_m0, CUBEUV_MAX_MIP );
++            radiance += bilinearCubeUV( envMap, envMapRotation * galleryReflect, floor( galleryMip + 0.5 ) ) * envMapIntensity;
++          #endif
++        }`
++          : 'if ( galleryEnvWeight > 0.0 ) { radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ); }',
+       );
+ 
+     shader.fragmentShader = shader.fragmentShader

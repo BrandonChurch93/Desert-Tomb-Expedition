@@ -1,0 +1,30 @@
+PROBE {"scenes":20,"names":[{"nm":"keyroom_walls_sandstone","found":[{"name":"keyroom_walls_sandstone","type":"Mesh","visible":false,"shownWithParents":false,"inScene":true,"box":[[-4.4,-3.5,-70.2],[4.4,3,-65.99]],"side":0,"mat":{"name":"keyroom_sandstone_wall","type":"MeshStandardMaterial","depthTest":true,"depthWrite":true,"transparent":false,"polygonOffset":false,"metalness":0.02,"envMapIntensity":1},"renderOrder":0,"layers":1,"count":1,"parent":"area_6_keyroom","position":[0,0,0]}]},{"nm":"keyroom_door_exit","found":[{"name":"keyroom_door_exit","type":"Mesh","visible":true,"shownWithParents":true,"inScene":true,"box":[[-0.5,-1.5,-70.315],[0.5,0.5,-69.985]],"side":0,"mat":{"name":"","type":"MeshBasicMaterial","depthTest":true,"depthWrite":false,"transparent":true,"polygonOffset":false},"renderOrder":0,"layers":1,"count":1,"parent":"area_6_keyroom","position":[0,-0.5,-70.15]}]},{"nm":"keyroom_door_entry","found":[{"name":"keyroom_door_entry","type":"Mesh","visible":true,"shownWithParents":true,"inScene":true,"box":[[-0.6,-1.3,-66.015],[0.6,0.9,-65.685]],"side":0,"mat":{"name":"","type":"MeshBasicMaterial","depthTest":true,"depthWrite":false,"transparent":true,"polygonOffset":false},"renderOrder":0,"layers":1,"count":1,"parent":"area_6_keyroom","position":[0,-0.2,-65.85]}]},{"nm":"bk_keyroom_shell","found":[{"name":"bk_keyroom_shell","type":"Group","visible":true,"shownWithParents":true,"inScene":true,"box":null,"side":null,"mat":null,"renderOrder":0,"layers":1,"count":null,"parent":"area_6_keyroom","position":[0,0,0]}]},{"nm":"bk_keyroom_doorframes","found":[{"name":"bk_keyroom_doorframes","type":"Mesh","visible":true,"shownWithParents":true,"inScene":true,"box":[[-0.981,-3.5,-70],[0.981,-0.877,-66]],"side":0,"mat":{"name":"bk_sandstone_slab","type":"MeshStandardMaterial","depthTest":true,"depthWrite":true,"transparent":false,"polygonOffset":false,"metalness":1,"envMapIntensity":1},"renderOrder":0,"layers":1,"count":1,"parent":"area_6_keyroom","position":[0,0,0]}]},{"nm":"arch_end_wall_south","found":[{"name":"arch_end_wall_south","type":"Mesh","visible":true,"shownWithParents":true,"inScene":true,"box":[[-4.4,0,-0.32],[4.4,6.5,0]],"side":0,"mat":{"name":"arch_end_wall_south_mat","type":"MeshStandardMaterial","depthTest":true,"depthWrite":true,"transparent":false,"polygonOffset":false,"metalness":1,"envMapIntensity":1.05},"renderOrder":0,"layers":1,"count":1,"parent":"gallery_architecture","position":[0,0,0]}]},{"nm":"arch_end_wall","found":[{"name":"arch_end_wall","type":"Mesh","visible":true,"shownWithParents":true,"inScene":true,"box":[[-4.4,-0.045,-0.5],[4.4,6.5,0]],"side":0,"mat":{"name":"arch_end_wall_mat","type":"MeshStandardMaterial","depthTest":true,"depthWrite":true,"transparent":false,"polygonOffset":false,"metalness":1,"envMapIntensity":1.05},"renderOrder":0,"layers":1,"count":1,"parent":"gallery_architecture","position":[0,0,0]}]}]}
+key-inside open slab y,z drawn [-0.5,-70.15] 9e498cdd67f7 calls 164 tris 1117690
+key-inside-jamb open slab y,z drawn [-0.5,-70.15] 62a5135f21a7 calls 90 tris 668086
+hall-door-close open slab y,z drawn [-0.5,-70.15] 7e43744b18ea calls 117 tris 207427
+hall-door-jamb open slab y,z drawn [-0.5,-70.15] 1ca5873dcb8b calls 107 tris 204973
+key-inside half slab y,z drawn [-1.5,-70.15] 94fc43bfd4e2 calls 164 tris 1117690
+key-inside-jamb half slab y,z drawn [-1.5,-70.15] 6b16674be757 calls 93 tris 668134
+hall-door-close half slab y,z drawn [-1.5,-70.15] 198f3e00fd17 calls 117 tris 207427
+hall-door-jamb half slab y,z drawn [-1.5,-70.15] 95b0487a2975 calls 107 tris 204973
+key-inside shut slab y,z drawn [-2.5,-70.15] 1f519d7fcb8b calls 164 tris 1117690
+key-inside-jamb shut slab y,z drawn [-2.5,-70.15] 0c513ed192ba calls 93 tris 668134
+hall-door-close shut slab y,z drawn [-2.5,-70.15] 9c799a651fcc calls 117 tris 207427
+hall-door-jamb shut slab y,z drawn [-2.5,-70.15] 8083d192cff5 calls 107 tris 204973
+TIME walk-back-near hidden median 1014.9 min 960.7 max 1064.4 calls 125 calls a sample 122 tris a sample 356219
+TIME walk-back-near shown median 1182.1 min 1122.7 max 1283.9 calls 126 calls a sample 123 tris a sample 356269
+TIME walk-back-near hidden median 1013.7 min 965.0 max 1086.5 calls 125 calls a sample 122 tris a sample 356219
+TIME walk-back-near shown median 1172.4 min 1125.1 max 1243.7 calls 126 calls a sample 123 tris a sample 356269
+TIME walk-back-near hidden median 987.1 min 956.0 max 1072.4 calls 125 calls a sample 122 tris a sample 356219
+TIME walk-back-mid hidden median 1753.8 min 1726.3 max 1980.1 calls 150 calls a sample 147 tris a sample 628559
+TIME walk-back-mid shown median 1837.6 min 1799.3 max 1886.8 calls 151 calls a sample 148 tris a sample 628609
+TIME walk-back-mid hidden median 1757.9 min 1719.2 max 1881.0 calls 150 calls a sample 147 tris a sample 628559
+TIME walk-back-mid shown median 1802.1 min 1756.7 max 1879.3 calls 151 calls a sample 148 tris a sample 628609
+TIME walk-back-mid hidden median 1773.1 min 1703.7 max 1843.8 calls 150 calls a sample 147 tris a sample 628559
+TIME gallery-back hidden median 1662.2 min 1612.7 max 1713.3 calls 158 calls a sample 155 tris a sample 922923
+TIME gallery-back shown median 1683.0 min 1639.4 max 1760.8 calls 159 calls a sample 156 tris a sample 922973
+TIME gallery-back hidden median 1656.6 min 1630.0 max 1719.9 calls 158 calls a sample 155 tris a sample 922923
+TIME gallery-back shown median 1695.6 min 1644.3 max 1753.8 calls 159 calls a sample 156 tris a sample 922973
+TIME gallery-back hidden median 1680.6 min 1596.3 max 1776.6 calls 158 calls a sample 155 tris a sample 922923
+console lines of concern 0 []
+DOOR_DONE out/work/q3/t1v3cdoor

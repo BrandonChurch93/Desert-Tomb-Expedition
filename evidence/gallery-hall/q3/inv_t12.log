@@ -1,0 +1,372 @@
+SERVED FROM /dev/shm/q3/dist_t12 code a6c14b992813
+INV area_7_gallery [Group] meshes 357 points 4 lights 21 (shadow 0) tris 1131190 hidden-below 73
+INV   gallery_floor_sandstone [Mesh HIDDEN MeshStandardMaterial gallery_floor_sandstone rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 12 hidden-below 1
+INV   gallery_floor_gold_reliefs [Mesh HIDDEN MeshStandardMaterial gallery_floor_gold_relief rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 264 hidden-below 1
+INV   gallery_star_ceiling [Mesh HIDDEN MeshStandardMaterial gallery_star_ceiling rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 12 hidden-below 1
+INV   gallery_painted_walls [Mesh HIDDEN MeshStandardMaterial gallery_painted_wall rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 60 hidden-below 1
+INV   gallery_carved_beams_and_doorways [Mesh HIDDEN MeshStandardMaterial gallery_carved_stone rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 972 hidden-below 1
+INV   gallery_gilded_pillars [Mesh HIDDEN MeshStandardMaterial gallery_pillar_shaft rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 2304 hidden-below 1
+INV   gallery_gilded_trim [Mesh HIDDEN MeshStandardMaterial gallery_hammered_gold rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 1308 hidden-below 1
+INV   gallery_stone_plinths_and_bases [Mesh HIDDEN MeshStandardMaterial gallery_plinth_stone rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 2232 hidden-below 1
+INV   gallery_sand_drifts_and_cone [Mesh HIDDEN MeshStandardMaterial gallery_sand_drift rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 436 hidden-below 1
+INV   gallery_kings_gold [Mesh HIDDEN MeshStandardMaterial gallery_hammered_gold rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 13176 hidden-below 1
+INV   gallery_kings_dust_caps [Mesh HIDDEN MeshStandardMaterial gallery_dust_gold rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 720 hidden-below 1
+INV   gallery_kings_inlay_lapis [Mesh HIDDEN MeshStandardMaterial gallery_inlay_lapis rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 1472 hidden-below 1
+INV   gallery_kings_inlay_carnelian [Mesh HIDDEN MeshStandardMaterial gallery_inlay_carnelian rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 2172 hidden-below 1
+INV   gallery_kings_inlay_turquoise [Mesh HIDDEN MeshStandardMaterial gallery_inlay_turquoise rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 1804 hidden-below 1
+INV   gallery_kings_inlay_obsidian [Mesh HIDDEN MeshStandardMaterial gallery_inlay_obsidian rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 892 hidden-below 1
+INV   gallery_torch_sconces_bronze [Mesh HIDDEN MeshStandardMaterial gallery_bronze_sconce rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 1408 hidden-below 1
+INV   gallery_torch_brackets_iron [Mesh HIDDEN MeshStandardMaterial gallery_iron_bracket rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 1664 hidden-below 1
+INV   gallery_torch_flames_core [Mesh HIDDEN MeshBasicMaterial gallery_flame_core rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 256 hidden-below 1
+INV   gallery_torch_flames_outer [Mesh HIDDEN MeshBasicMaterial transparent gallery_flame_outer rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 256 hidden-below 1
+INV   gallery_torch_light_left_2 [PointLight intensity 2.75] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV   gallery_torch_light_left_3 [PointLight intensity 2.96] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV   gallery_torch_light_left_4 [PointLight intensity 2.77] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV   gallery_torch_light_left_5 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_left_6 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_left_7 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_left_8 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_left_9 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_right_2 [PointLight intensity 2.69] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV   gallery_torch_light_right_3 [PointLight intensity 3.10] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV   gallery_torch_light_right_4 [PointLight intensity 2.91] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV   gallery_torch_light_right_5 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_right_6 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_right_7 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_right_8 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_torch_light_right_9 [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV   gallery_env_capture_fire_points [Group HIDDEN] meshes 16 points 0 lights 0 (shadow 0) tris 2240 hidden-below 11
+INV     (Mesh) [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 0
+INV     (Mesh) [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 0
+INV     (Mesh) [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 0
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 0
+INV     (Mesh) [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 0
+INV     (Mesh) [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 0
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV     (Mesh) [Mesh HIDDEN MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 140 hidden-below 1
+INV   gallery_fire_and_air [Group] meshes 194 points 3 lights 0 (shadow 0) tris 87972 hidden-below 30
+INV     gallery_true_torch_fires [Group] meshes 144 points 1 lights 0 (shadow 0) tris 87872 hidden-below 20
+INV       (Mesh) [Mesh ShaderMaterial transparent rO 3] meshes 1 points 0 lights 0 (shadow 0) tris 336 hidden-below 0
+INV       gallery_fire_left_2 [Group] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       (Mesh) [Mesh ShaderMaterial transparent rO 3] meshes 1 points 0 lights 0 (shadow 0) tris 336 hidden-below 0
+INV       gallery_fire_left_3 [Group] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       (Mesh) [Mesh ShaderMaterial transparent rO 3] meshes 1 points 0 lights 0 (shadow 0) tris 336 hidden-below 0
+INV       gallery_fire_left_4 [Group] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_left_5 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_left_6 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_left_7 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_left_8 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_left_9 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_2 [Group] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_3 [Group] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_4 [Group] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_5 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_6 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_7 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_8 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_fire_right_9 [Group HIDDEN] meshes 8 points 0 lights 0 (shadow 0) tris 5156 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 10] meshes 1 points 0 lights 0 (shadow 0) tris 1012 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 11] meshes 1 points 0 lights 0 (shadow 0) tris 840 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 12] meshes 1 points 0 lights 0 (shadow 0) tris 684 hidden-below 0
+INV         ... 8 in all named like Mesh
+INV       gallery_torch_sparks [Points ShaderMaterial transparent rO 15] meshes 0 points 1 lights 0 (shadow 0) tris 0 hidden-below 0
+INV       ... 16 in all named like Mesh
+INV     gallery_lit_air_and_dust [Group] meshes 50 points 2 lights 0 (shadow 0) tris 100 hidden-below 10
+INV       gallery_air_fan_left_2 [Group] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_left_3 [Group] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_left_4 [Group] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_left_5 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_left_6 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_left_7 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_left_8 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_left_9 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_2 [Group] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_3 [Group] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_4 [Group] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_5 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_6 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_7 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_8 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_air_fan_right_9 [Group HIDDEN] meshes 2 points 0 lights 0 (shadow 0) tris 4 hidden-below 1
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV         (Mesh) [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_lit_air_motes [Points ShaderMaterial transparent rO 8] meshes 0 points 1 lights 0 (shadow 0) tris 0 hidden-below 0
+INV       gallery_rolling_floor_dust_0 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_rolling_floor_dust_1 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_rolling_floor_dust_2 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_dust_bank_0 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_dust_bank_1 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_dust_bank_2 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_shaped_haze_veil_0 [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_shaped_haze_veil_1 [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_shaped_haze_veil_2 [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_near_field_embers [Points ShaderMaterial transparent rO 9] meshes 0 points 1 lights 0 (shadow 0) tris 0 hidden-below 0
+INV       ... 10 in all named like gallery_floor_dust_bank_#
+INV       ... 5 in all named like gallery_shaped_haze_veil_#
+INV   scorpion_root [Group] meshes 34 points 0 lights 0 (shadow 0) tris 15996 hidden-below 0
+INV     scorpion_body [Group] meshes 34 points 0 lights 0 (shadow 0) tris 15996 hidden-below 0
+INV       scorpion_carapace [Mesh MeshPhysicalMaterial scorpion_hero_chitin_pbr rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 3052 hidden-below 0
+INV       scorpion_eyes [Mesh MeshPhysicalMaterial scorpion_hero_chitin_pbr rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 760 hidden-below 0
+INV       scorpion_chelicera_L [Group] meshes 1 points 0 lights 0 (shadow 0) tris 116 hidden-below 0
+INV         scorpion_chelicera_jaw_L [Mesh MeshPhysicalMaterial scorpion_hero_chitin_pbr rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 116 hidden-below 0
+INV       scorpion_chelicera_R [Group] meshes 1 points 0 lights 0 (shadow 0) tris 116 hidden-below 0
+INV         scorpion_chelicera_jaw_R [Mesh MeshPhysicalMaterial scorpion_hero_chitin_pbr rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 116 hidden-below 0
+INV       scorpion_tail_seg_0 [Group] meshes 6 points 0 lights 0 (shadow 0) tris 2240 hidden-below 0
+INV         scorpion_tail_mesh_0 [Mesh MeshPhysicalMaterial scorpion_hero_chitin_pbr rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 388 hidden-below 0
+INV         scorpion_tail_seg_1 [Group] meshes 5 points 0 lights 0 (shadow 0) tris 1852 hidden-below 0
+INV       scorpion_claw_shoulder_L [Group] meshes 4 points 0 lights 0 (shadow 0) tris 1904 hidden-below 0
+INV         scorpion_claw_upper_L [Group] meshes 4 points 0 lights 0 (shadow 0) tris 1904 hidden-below 0
+INV       scorpion_claw_shoulder_R [Group] meshes 4 points 0 lights 0 (shadow 0) tris 1904 hidden-below 0
+INV         scorpion_claw_upper_R [Group] meshes 4 points 0 lights 0 (shadow 0) tris 1904 hidden-below 0
+INV       scorpion_leg_L0_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_L0_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV       scorpion_leg_L1_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_L1_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV       scorpion_leg_L2_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_L2_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV       scorpion_leg_L3_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_L3_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV       scorpion_leg_R0_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_R0_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV       scorpion_leg_R1_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_R1_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV       scorpion_leg_R2_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_R2_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV       scorpion_leg_R3_coxa [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV         scorpion_leg_R3_femur [Group] meshes 2 points 0 lights 0 (shadow 0) tris 738 hidden-below 0
+INV   gallery_in_work_kings [Group] meshes 16 points 0 lights 0 (shadow 0) tris 846554 hidden-below 0
+INV     gallery_built_king7 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 108906 hidden-below 0
+INV       king7 [Mesh MeshStandardMaterial king7_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 108906 hidden-below 0
+INV     gallery_built_king6 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 48200 hidden-below 0
+INV       king6 [Mesh MeshStandardMaterial king6_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 48200 hidden-below 0
+INV     gallery_built_king2 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 42464 hidden-below 0
+INV       king_right2 [Mesh MeshStandardMaterial king2_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 42464 hidden-below 0
+INV     gallery_built_king3 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 44130 hidden-below 0
+INV       king3_form [Mesh MeshStandardMaterial king3_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 44130 hidden-below 0
+INV     gallery_built_king4 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 54544 hidden-below 0
+INV       king4 [Mesh MeshStandardMaterial king4_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 54544 hidden-below 0
+INV     gallery_built_king8 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 57592 hidden-below 0
+INV       king8 [Mesh MeshStandardMaterial king8_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 57592 hidden-below 0
+INV     gallery_built_king5 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 39816 hidden-below 0
+INV       king5 [Mesh MeshStandardMaterial king5_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 39816 hidden-below 0
+INV     gallery_built_king6_left5 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 48200 hidden-below 0
+INV       king6 [Mesh MeshStandardMaterial king6_left5_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 48200 hidden-below 0
+INV     gallery_built_king5_left6 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 39816 hidden-below 0
+INV       king5 [Mesh MeshStandardMaterial king5_left6_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 39816 hidden-below 0
+INV     gallery_built_king3_left7 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 44130 hidden-below 0
+INV       king3_form [Mesh MeshStandardMaterial king3_left7_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 44130 hidden-below 0
+INV     gallery_built_king4_left8 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 54544 hidden-below 0
+INV       king4 [Mesh MeshStandardMaterial king4_left8_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 54544 hidden-below 0
+INV     gallery_built_king7_right5 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 108906 hidden-below 0
+INV       king7 [Mesh MeshStandardMaterial king7_right5_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 108906 hidden-below 0
+INV     gallery_built_king2_right6 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 42464 hidden-below 0
+INV       king_right2 [Mesh MeshStandardMaterial king2_right6_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 42464 hidden-below 0
+INV     gallery_built_king8_right7 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 57592 hidden-below 0
+INV       king8 [Mesh MeshStandardMaterial king8_right7_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 57592 hidden-below 0
+INV     gallery_built_king3_right8 [Group] meshes 1 points 0 lights 0 (shadow 0) tris 44130 hidden-below 0
+INV       king3_form [Mesh MeshStandardMaterial king3_right8_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 44130 hidden-below 0
+INV     gallery_king3_rubble [Mesh MeshBasicMaterial king3_rubble_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 11120 hidden-below 0
+INV   gallery_architecture [Group] meshes 69 points 1 lights 4 (shadow 0) tris 99120 hidden-below 1
+INV     arch_pillar [Mesh MeshStandardMaterial arch_pillar_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 54720 hidden-below 0
+INV     arch_plinth [Mesh MeshStandardMaterial arch_plinth_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 450 hidden-below 0
+INV     arch_plinth_broken [Mesh MeshStandardMaterial arch_plinth_broken_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 2020 hidden-below 0
+INV     arch_torch [Mesh MeshStandardMaterial arch_torch_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 9344 hidden-below 0
+INV     arch_wall_side [Mesh MeshStandardMaterial arch_wall_side_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 4 hidden-below 0
+INV     arch_floor [Mesh MeshStandardMaterial arch_floor_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV     arch_ceiling [Mesh MeshStandardMaterial arch_ceiling_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV     arch_ceiling_crack [Mesh HIDDEN MeshStandardMaterial arch_ceiling_crack_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 28 hidden-below 1
+INV     arch_beam [Mesh MeshStandardMaterial arch_beam_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 17416 hidden-below 0
+INV     arch_end_wall [Mesh MeshStandardMaterial arch_end_wall_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 20 hidden-below 0
+INV     arch_end_wall_south [Mesh MeshStandardMaterial arch_end_wall_south_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 54 hidden-below 0
+INV     arch_torch_holder [Mesh MeshStandardMaterial arch_torch_holder_mat rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 290 hidden-below 0
+INV     arch_sand [Mesh MeshStandardMaterial transparent arch_sand_mat rO 2] meshes 1 points 0 lights 0 (shadow 0) tris 1722 hidden-below 0
+INV     arch_cobweb [Mesh MeshBasicMaterial transparent arch_cobweb_thread_mat rO 5] meshes 1 points 0 lights 0 (shadow 0) tris 960 hidden-below 0
+INV     gallery_ceiling_opening [Group] meshes 5 points 1 lights 0 (shadow 0) tris 11954 hidden-below 0
+INV       gallery_ceiling_opening_stone [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 144 hidden-below 0
+INV       gallery_ceiling_opening_lip [Mesh MeshBasicMaterial rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 288 hidden-below 0
+INV       gallery_ceiling_opening_sand [Points ShaderMaterial transparent rO 9] meshes 0 points 1 lights 0 (shadow 0) tris 0 hidden-below 0
+INV       gallery_sand_stream [Mesh ShaderMaterial transparent rO 8] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_sand_mound [Mesh MeshStandardMaterial transparent rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 7560 hidden-below 0
+INV       gallery_sand_mound_core [Mesh MeshBasicMaterial rO 5] meshes 1 points 0 lights 0 (shadow 0) tris 3960 hidden-below 0
+INV     gallery_air [Group] meshes 49 points 0 lights 0 (shadow 0) tris 118 hidden-below 0
+INV       gallery_floor_mist_0 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_mist_1 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_mist_2 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_billow_0 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_billow_1 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_billow_2 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_bank_0 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_bank_1 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_floor_bank_2 [Mesh ShaderMaterial transparent rO 7] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_sand_mound_dust [Mesh ShaderMaterial transparent rO 8] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       gallery_cobweb_drapes [Mesh ShaderMaterial transparent rO 6] meshes 1 points 0 lights 0 (shadow 0) tris 22 hidden-below 0
+INV       gallery_void_curtain [Mesh ShaderMaterial transparent rO -5] meshes 1 points 0 lights 0 (shadow 0) tris 2 hidden-below 0
+INV       ... 5 in all named like gallery_floor_mist_#
+INV       ... 34 in all named like gallery_floor_billow_#
+INV       ... 7 in all named like gallery_floor_bank_#
+INV     gallery_foreground_bounce_fill [PointLight intensity 2.60] meshes 0 points 0 lights 4 (shadow 0) tris 0 hidden-below 0
+INV       gallery_side_bounce_fill_left [PointLight intensity 5.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV       gallery_side_bounce_fill_right [PointLight intensity 1.50] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV       gallery_foot_amber_glow [PointLight intensity 2.40] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 0
+INV     gallery_shell_liner [Mesh MeshBasicMaterial gallery_shell_liner_dark rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 16 hidden-below 0
+INV   gallery_bay_left_1_built [Group] meshes 9 points 0 lights 1 (shadow 0) tris 47888 hidden-below 2
+INV     bay1_king_left1 [Group] meshes 6 points 0 lights 0 (shadow 0) tris 45608 hidden-below 0
+INV       king_left1 [Group] meshes 6 points 0 lights 0 (shadow 0) tris 45608 hidden-below 0
+INV         king_left1_1 [Mesh MeshStandardMaterial bay1_king_left1_mat rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 37248 hidden-below 0
+INV         king_left1_2 [Mesh MeshStandardMaterial bay1_king_left1_mat rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 3240 hidden-below 0
+INV         king_left1_3 [Mesh MeshStandardMaterial bay1_king_left1_mat rO 0 casts] meshes 1 points 0 lights 0 (shadow 0) tris 3792 hidden-below 0
+INV         ... 6 in all named like king_left#_#
+INV     bay1_torch_left2_flame [Group HIDDEN] meshes 3 points 0 lights 0 (shadow 0) tris 2280 hidden-below 1
+INV       bay1_flame_outer [Mesh ShaderMaterial transparent rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 760 hidden-below 0
+INV       bay1_flame_mid [Mesh ShaderMaterial transparent rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 760 hidden-below 0
+INV       bay1_flame_inner [Mesh ShaderMaterial transparent rO 0] meshes 1 points 0 lights 0 (shadow 0) tris 760 hidden-below 0
+INV     bay1_torch_left2_spec_light [PointLight HIDDEN intensity 0.00] meshes 0 points 0 lights 1 (shadow 0) tris 0 hidden-below 1
+INV LIGHTS 49
+INV   DirectionalLight camp_sunset_sun intensity 0.040 SHADOW 512 on :: desert-tomb-blockout > area_1_camp > camp_sunset_sun
+INV   HemisphereLight camp_open_sky intensity 0.060  on :: desert-tomb-blockout > area_1_camp > camp_open_sky
+INV   PointLight camp_oil_lamp_light intensity 0.936  on :: desert-tomb-blockout > area_1_camp > camp_oil_lamp_light
+INV   SpotLight ramp_daylight_opening intensity 0.000  hidden :: desert-tomb-blockout > area_3_ramp > ramp_daylight_opening
+INV   PointLight ramp_fire_brazier intensity 0.000  hidden :: desert-tomb-blockout > area_3_ramp > ramp_fire_brazier
+INV   PointLight ramp_fire_ramp_torch_left_1 intensity 0.000  hidden :: desert-tomb-blockout > area_3_ramp > ramp_fire_ramp_torch_left_1
+INV   PointLight ramp_fire_ramp_torch_right_1 intensity 0.000  hidden :: desert-tomb-blockout > area_3_ramp > ramp_fire_ramp_torch_right_1
+INV   PointLight ramp_fire_ramp_torch_left_2 intensity 0.000  hidden :: desert-tomb-blockout > area_3_ramp > ramp_fire_ramp_torch_left_2
+INV   PointLight pillars_roof_hole_light intensity 3.400  on :: desert-tomb-blockout > area_4_pillars > pillars_roof_hole_light
+INV   PointLight trough_light_left_near intensity 0.000  hidden :: desert-tomb-blockout > area_4_pillars > trough_light_left_near
+INV   PointLight trough_light_left_far intensity 0.000  hidden :: desert-tomb-blockout > area_4_pillars > trough_light_left_far
+INV   PointLight trough_light_right_near intensity 0.000  hidden :: desert-tomb-blockout > area_4_pillars > trough_light_right_near
+INV   PointLight trough_light_right_far intensity 0.000  hidden :: desert-tomb-blockout > area_4_pillars > trough_light_right_far
+INV   PointLight treasury_wall_sconce_light intensity 9.266  on :: desert-tomb-blockout > area_4a_treasury > treasury_wall_sconce_light
+INV   PointLight bridge_light_oil_basin_near intensity 0.000  hidden :: desert-tomb-blockout > area_5_bridge > bridge_light_oil_basin_near
+INV   PointLight bridge_light_oil_gutter_left intensity 0.000  hidden :: desert-tomb-blockout > area_5_bridge > bridge_light_oil_gutter_left
+INV   PointLight bridge_light_fire_bowl_left intensity 0.000  hidden :: desert-tomb-blockout > area_5_bridge > bridge_light_fire_bowl_left
+INV   PointLight bridge_light_fire_bowl_right intensity 0.000  hidden :: desert-tomb-blockout > area_5_bridge > bridge_light_fire_bowl_right
+INV   PointLight torch_far_wall_light intensity 0.000  hidden :: desert-tomb-blockout > area_6_keyroom > torch_far_wall_light
+INV   PointLight torch_right_wall_light intensity 0.000  hidden :: desert-tomb-blockout > area_6_keyroom > torch_right_wall_light
+INV   PointLight gallery_torch_light_left_2 intensity 2.746  on :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_2
+INV   PointLight gallery_torch_light_left_3 intensity 2.960  on :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_3
+INV   PointLight gallery_torch_light_left_4 intensity 2.774  on :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_4
+INV   PointLight gallery_torch_light_left_5 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_5
+INV   PointLight gallery_torch_light_left_6 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_6
+INV   PointLight gallery_torch_light_left_7 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_7
+INV   PointLight gallery_torch_light_left_8 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_8
+INV   PointLight gallery_torch_light_left_9 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_left_9
+INV   PointLight gallery_torch_light_right_2 intensity 2.685  on :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_2
+INV   PointLight gallery_torch_light_right_3 intensity 3.100  on :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_3
+INV   PointLight gallery_torch_light_right_4 intensity 2.912  on :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_4
+INV   PointLight gallery_torch_light_right_5 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_5
+INV   PointLight gallery_torch_light_right_6 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_6
+INV   PointLight gallery_torch_light_right_7 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_7
+INV   PointLight gallery_torch_light_right_8 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_8
+INV   PointLight gallery_torch_light_right_9 intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_torch_light_right_9
+INV   PointLight gallery_foreground_bounce_fill intensity 2.600  on :: desert-tomb-blockout > area_7_gallery > gallery_architecture
+INV   PointLight gallery_side_bounce_fill_left intensity 5.000  on :: desert-tomb-blockout > area_7_gallery > gallery_architecture
+INV   PointLight gallery_side_bounce_fill_right intensity 1.500  on :: desert-tomb-blockout > area_7_gallery > gallery_architecture
+INV   PointLight gallery_foot_amber_glow intensity 2.400  on :: desert-tomb-blockout > area_7_gallery > gallery_architecture
+INV   PointLight bay1_torch_left2_spec_light intensity 0.000  hidden :: desert-tomb-blockout > area_7_gallery > gallery_bay_left_1_built
+INV   PointLight burial_fire_back_left intensity 0.000  hidden :: desert-tomb-blockout > area_8_burial > burial_fire_back_left
+INV   PointLight burial_fire_back_right intensity 0.000  hidden :: desert-tomb-blockout > area_8_burial > burial_fire_back_right
+INV   PointLight burial_fire_trough_left intensity 0.000  hidden :: desert-tomb-blockout > area_8_burial > burial_fire_trough_left
+INV   PointLight burial_fire_trough_right intensity 0.000  hidden :: desert-tomb-blockout > area_8_burial > burial_fire_trough_right
+INV   SpotLight escape_canyon_daylight_rescue intensity 1.492  hidden :: desert-tomb-blockout > area_9_escape > escape_canyon_daylight_rescue
+INV   DirectionalLight escape_night_moon intensity 0.850  hidden :: desert-tomb-blockout > area_9_escape > escape_night_moon
+INV   PointLight torch_carried_light intensity 0.000  hidden :: desert-tomb-blockout > hands-tools > tool_torch
+INV   PointLight phase3_carried_torch_light intensity 16.529  on :: phase3_carried_torch_light
+INV_DONE

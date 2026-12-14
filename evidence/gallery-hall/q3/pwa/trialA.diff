@@ -1,0 +1,65 @@
+diff --git a/src/world/gallery/fire/litAir.ts b/src/world/gallery/fire/litAir.ts
+index d5907ae3..bd4cf539 100644
+--- a/src/world/gallery/fire/litAir.ts
++++ b/src/world/gallery/fire/litAir.ts
+@@ -224,24 +224,10 @@ const ROLLING_DUST_FRAG = /* glsl */ `
+   }
+ 
+   void main() {
+-    // Accumulate warm side-scatter strictly from active lit torches — ZERO constant floor!
+-    float lightSum = 0.0;
+-    for (int i = 0; i < 16; i++) {
+-      float ti = uTorchInt[i];
+-      if (ti <= 0.001) continue;
+-      vec3 toTorch = uTorchPos[i] - vWorldPos;
+-      float d2 = dot(toTorch, toTorch);
+-      float maxD2 = (uMode > 1.5) ? 100.0 : 64.0;
+-      if (d2 > maxD2) continue; // Strict cutoff -> unlit far end above floor stays pitch black!
+-      vec3 L = toTorch * inversesqrt(max(d2, 0.05));
+-      float sideBoost = mix(0.60, 1.45, clamp(1.0 - abs(L.y), 0.0, 1.0));
+-      float atten = (uMode > 1.5)
+-        ? (1.0 / (1.0 + 0.055 * d2 + 0.0008 * d2 * d2))
+-        : (1.0 / (1.0 + 0.18 * d2 + 0.012 * d2 * d2));
+-      lightSum += ti * atten * sideBoost;
+-    }
+-
+-    if (lightSum <= 0.004) discard;
++    // With every torch out nothing is drawn (the sum below would be zero): leave before any other work.
++    float litMost = 0.0;
++    for (int i = 0; i < 16; i++) litMost = max(litMost, uTorchInt[i]);
++    if (litMost <= 0.001) discard;
+ 
+     float billows = dustBillow(vWorldPos, uTimeS);
+     float edgeX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+@@ -269,6 +255,31 @@ const ROLLING_DUST_FRAG = /* glsl */ `
+       shapeMask = edgeX * botFade * topFade * farVoidMask * pow(clamp(ndv, 0.0, 1.0), 1.05) * proxFade;
+     }
+ 
++    // Win-back A (looks unchanged): the shape comes first. The light's gain is never over 0.92 (0.55 for the veil), so
++    // where the shape alone already leaves alpha under the discard line below, the sixteen torches are not summed.
++    // Every fragment that is drawn gets the same figures as before.
++    float lightGainMost = (uMode > 1.5) ? 0.55 : 0.92;
++    if (billows * shapeMask * lightGainMost * uOpacity < 0.0019) discard;
++
++    // Accumulate warm side-scatter strictly from active lit torches — ZERO constant floor!
++    float lightSum = 0.0;
++    for (int i = 0; i < 16; i++) {
++      float ti = uTorchInt[i];
++      if (ti <= 0.001) continue;
++      vec3 toTorch = uTorchPos[i] - vWorldPos;
++      float d2 = dot(toTorch, toTorch);
++      float maxD2 = (uMode > 1.5) ? 100.0 : 64.0;
++      if (d2 > maxD2) continue; // Strict cutoff -> unlit far end above floor stays pitch black!
++      vec3 L = toTorch * inversesqrt(max(d2, 0.05));
++      float sideBoost = mix(0.60, 1.45, clamp(1.0 - abs(L.y), 0.0, 1.0));
++      float atten = (uMode > 1.5)
++        ? (1.0 / (1.0 + 0.055 * d2 + 0.0008 * d2 * d2))
++        : (1.0 / (1.0 + 0.18 * d2 + 0.012 * d2 * d2));
++      lightSum += ti * atten * sideBoost;
++    }
++
++    if (lightSum <= 0.004) discard;
++
+     float lightGain = (uMode > 1.5) ? clamp(lightSum * 1.85, 0.0, 0.55) : clamp(lightSum * 1.55, 0.0, 0.92);
+     float alpha = billows * shapeMask * lightGain * uOpacity;
+     if (alpha < 0.002) discard;

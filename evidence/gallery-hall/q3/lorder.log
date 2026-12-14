@@ -1,0 +1,13 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+LORDER liner found true
+LORDER near-door hidden median 1660.2 min 1580.5 calls 146 
+LORDER near-door as-is median 1667.9 min 1609.0 calls 147 vs as-is: px 0 max 0
+LORDER near-door last median 1680.9 min 1620.2 calls 147 vs as-is: px 0 max 0
+LORDER near-door first median 1681.5 min 1627.2 calls 147 vs as-is: px 0 max 0
+LORDER near-door hidden median 1663.5 min 1605.2 calls 146 
+LORDER near-door last median 1676.4 min 1618.2 calls 147 vs as-is: px 0 max 0
+LORDER near-door as-is median 1651.8 min 1600.4 calls 147 vs as-is: px 0 max 0
+LORDER near-door first median 1675.2 min 1612.7 calls 147 vs as-is: px 0 max 0
+LORDER near-door hidden median 1658.1 min 1621.7 calls 146 
+LORDER_SUM near-door hidden 1660.6 | as-is 1659.9 | last 1678.6 | first 1678.4
+LORDER_DONE

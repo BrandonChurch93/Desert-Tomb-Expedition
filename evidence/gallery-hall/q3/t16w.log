@@ -1,0 +1,16 @@
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+W1 {"leg":1,"mode":"base","code":"5bd153d02412","view":"near-lit","median":968.7,"least":923.2,"greatest":1073.1,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":1,"mode":"base","code":"5bd153d02412","view":"look-rough-draw","median":2170.5,"least":2139.6,"greatest":2280.5,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_t16 code 4b88134d5f4d
+W1 {"leg":2,"mode":"trial","code":"4b88134d5f4d","view":"near-lit","median":970,"least":920.1,"greatest":1037.1,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":2,"mode":"trial","code":"4b88134d5f4d","view":"look-rough-draw","median":2207,"least":2120.5,"greatest":2337.1,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+W1 {"leg":3,"mode":"base","code":"5bd153d02412","view":"near-lit","median":978.7,"least":916.7,"greatest":1026.2,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":3,"mode":"base","code":"5bd153d02412","view":"look-rough-draw","median":2193.6,"least":2109.7,"greatest":2305.7,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_t16 code 4b88134d5f4d
+W1 {"leg":4,"mode":"trial","code":"4b88134d5f4d","view":"near-lit","median":955.2,"least":915.7,"greatest":1007.5,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":4,"mode":"trial","code":"4b88134d5f4d","view":"look-rough-draw","median":2203.7,"least":2103,"greatest":2295.6,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+W1 {"leg":5,"mode":"base","code":"5bd153d02412","view":"near-lit","median":969.2,"least":922.3,"greatest":1065.3,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":5,"mode":"base","code":"5bd153d02412","view":"look-rough-draw","median":2213,"least":2142.1,"greatest":2358.6,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+W1_DONE out/work/q3/t16w

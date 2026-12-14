@@ -1,0 +1,83 @@
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node pillar
+07:59:09 | INFO: glTF import finished in 0.02s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node plinth
+07:59:09 | INFO: glTF import finished in 0.00s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node plinth_broken
+07:59:09 | INFO: glTF import finished in 0.02s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node torch
+07:59:09 | INFO: glTF import finished in 0.00s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node wall_side
+07:59:09 | INFO: glTF import finished in 0.00s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node floor
+07:59:09 | INFO: glTF import finished in 0.00s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node ceiling
+07:59:09 | INFO: glTF import finished in 0.00s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node ceiling_crack
+07:59:09 | INFO: glTF import finished in 0.00s
+07:59:09 | INFO: Data are loaded, start creating Blender stuff
+07:59:09 | INFO: Blender create Mesh node beam
+07:59:09 | INFO: glTF import finished in 0.03s
+07:59:10 | INFO: Data are loaded, start creating Blender stuff
+07:59:10 | INFO: Blender create Mesh node end_wall
+07:59:10 | INFO: glTF import finished in 0.00s
+07:59:10 | INFO: Data are loaded, start creating Blender stuff
+07:59:10 | INFO: Blender create Mesh node end_wall_south
+07:59:10 | INFO: glTF import finished in 0.00s
+07:59:10 | INFO: Data are loaded, start creating Blender stuff
+07:59:10 | INFO: Blender create Mesh node torch_holder
+07:59:10 | INFO: glTF import finished in 0.00s
+07:59:10 | INFO: Data are loaded, start creating Blender stuff
+07:59:10 | INFO: Blender create Mesh node sand
+07:59:10 | INFO: glTF import finished in 0.01s
+hall: polygons 86100 bounds (blender) [-4.8  70.2  -3.54] [  4.8 105.    3. ] materials 13
+king stand-ins in the bake: 16
+Blender 4.5.17 LTS (hash 2f5ec98689b8 built 2026-11-24 01:31:29)
+Fra:1 Mem:56.33M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | exp_pillar.001
+Fra:1 Mem:56.33M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube
+Fra:1 Mem:56.48M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.015
+Fra:1 Mem:56.48M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.014
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.013
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.012
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.011
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.010
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.009
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.008
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.007
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.006
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.005
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.004
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.003
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.002
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.002
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow.001
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.003
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire_glow
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.003
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.002
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire.001
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fire
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.015
+Fra:1 Mem:56.49M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.005
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.014
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.006
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.013
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.012
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.011
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.010
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.009
+Fra:1 Mem:56.50M (Peak 57.28M) | Time:499159:59:10.22 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.008
+Fra:1 Mem:63.02M (Peak 73.38M) | Time:499159:59:10.30 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:63.01M (Peak 73.38M) | Time:499159:59:10.31 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading light
+Info: Baking map saved to internal image, save it externally or pack it
+baked torch_left_2 torchIndex 0 fire [-3.4, -1.0, -77.35] mean 0.034157 seconds 2.6
+SOUTH_BAKE_DONE
+
+Blender quit

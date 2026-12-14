@@ -1,0 +1,11 @@
+free disk: 1.0 GB; work.freeDiskGb asks 10 GB -- SHORT
+gallery-back-rough 639d41e1aa59 21267 ms frame median 1734.5 least 1664.3 calls 627 triangles undefined
+gallery-fwd-rough c062cf71084b 1964 ms frame median 1841.6 least 1810.7 calls 134 triangles undefined
+walk-back-near-rough 8363b81db84e 1274 ms frame median 1214.5 least 1141.2 calls 126 triangles undefined
+walk-door-close-rough cc314d9e6da8 1510 ms frame median 1334.9 least 1292.2 calls 117 triangles undefined
+walk-back-mid-rough e73db5e0deeb 1857 ms frame median 1833.8 least 1771.9 calls 151 triangles undefined
+gallery-s08-rough 27712ae14b2c 20203 ms frame median - least - calls 1092 triangles undefined
+gallery-s08-film 291bb7dc532a 55706 ms frame median - least - calls 9168 triangles undefined
+gallery-look-film 0c879c052bbb 55176 ms frame median - least - calls 9008 triangles undefined
+console lines of concern 0 []
+VIEWS_DONE out/work/q3/t1v2

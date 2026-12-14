@@ -1,0 +1,16 @@
+SERVED FROM /dev/shm/q3/dist code 0b2f3ed1edd7
+WALL SCENE LIGHTS {"rootType":"Scene","rootName":"","lightsInScene":48,"shownLights":[["DirectionalLight","camp_sunset_sun",2.6,0,true,[71,35.1,72.7]],["HemisphereLight","camp_open_sky",1.05,0,false,[0,1,0]],["PointLight","camp_oil_lamp_light",0.936,4.2,false,[24.4,-0.2,52.2]],["PointLight","pillars_roof_hole_light",3.4,18,false,[0,4.9,-40]],["PointLight","treasury_wall_sconce_light",9.266,5.65,false,[6,-1.7,-38.6]]]}
+LEG gallery-back base median 1698.0 min 1619.6 max 1788.5 calls 159 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 0f85c112684f
+LEG gallery-back trial median 1534.4 min 1506.7 max 1659.5 calls 159 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 0f85c112684f
+LEG gallery-back base median 1679.9 min 1647.2 max 1790.3 calls 159 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 0f85c112684f
+LEG gallery-back trial median 1563.6 min 1506.8 max 1643.3 calls 159 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 0f85c112684f
+LEG walk-back-near base median 1190.6 min 1135.6 max 1260.0 calls 126 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 95bbac122a21
+LEG walk-back-near trial median 1084.3 min 1055.4 max 1173.6 calls 126 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 95bbac122a21
+LEG walk-back-near base median 1186.2 min 1144.2 max 1295.0 calls 126 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 95bbac122a21
+LEG walk-back-near trial median 1125.9 min 1051.7 max 1160.4 calls 126 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 95bbac122a21
+LEG walk-back-mid base median 1849.4 min 1784.1 max 1931.4 calls 151 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 e05cfb953a6e
+LEG walk-back-mid trial median 1715.0 min 1666.5 max 1869.1 calls 151 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 e05cfb953a6e
+LEG walk-back-mid base median 1845.2 min 1772.1 max 1955.8 calls 151 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 e05cfb953a6e
+LEG walk-back-mid trial median 1704.0 min 1637.1 max 1743.7 calls 151 tris undefined arch 13 with mirror 13 applied 0 turned back 12 missed 0 e05cfb953a6e
+console lines of concern 0 []
+T3TIME2_DONE /dev/shm/q3/t3time

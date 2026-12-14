@@ -1,0 +1,22 @@
+Gallery hall trial 2: hood over the Key Room doorway
+
+With the door open the raised slab stood 4 cm proud of the flush panel over
+the doorway and showed from the hall as a flat brown rectangle.
+
+One change: the panel over the door (x +-0.9, y -1.495..+0.65) now stands
+0.075 m before the jambs, at z -70.395, as a hood that houses the raised
+slab; two small undersides close it over the jambs (50 to 54 triangles).
+The wall's baked torch light is baked again for the new shape, in the same
+rectangle. Clear of hero_door_keyroom_exit: 33 mm before its front face,
+150 mm over its raised top, 5 mm from its top and bottom planes; nothing
+shares a plane with the slab or the Key Room shell. Hall files only; looks
+only.
+
+Frame time, software renderer, 1280x720 rough, 15 draws a round, one page,
+panel flush / hood / flush / hood / flush (medians, ms):
+  judge view gallery-back  1682.7 / 1677.5 / 1680.5 / 1696.6 / 1694.9  +0.1 %
+  walking, near the door   1169.9 / 1164.7 / 1174.1 / 1204.2 / 1188.4  +0.6 %
+  walking, mid hall        1818.9 / 1859.2 / 1876.9 / 1842.6 / 1813.5  +0.8 %
+  draw calls unchanged; placed triangles 87,028 to 87,032.
+
+Co-authored-by: Perplexity <noreply@perplexity.ai>

@@ -1,0 +1,82 @@
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+SC4 gl contexts wrapped 1 22:07:23
+SC4 liner in the scene 1
+SC4 rough lit still gallery.test objects clipped 1 (held off: 0) calls 1094 265 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+SC4 rough lit still gallery.look objects clipped 1 (held off: 0) calls 1084 255 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+SC4 rough lit near-door objects clipped 71 (held off: 71) calls 147 147 px differing 0 max 0 | clip drawn again vs first: px 0 max 0
+SC4 rough lit gallery-fwd objects clipped 0 (held off: 0) calls 247 247 px differing 0 max 0
+SC4 rough lit gallery-back z-96.0 objects clipped 73 (held off: 73) calls 272 272 px differing 0 max 0
+SC4_HOOKED total 434 materials {"MeshStandardMaterial":229,"MeshBasicMaterial":167,"ShaderMaterial":36,"MeshPhysicalMaterial":2}
+SC4_HOOKED 134 desert-tomb-blockout / blockout-colliders
+SC4_HOOKED 49 desert-tomb-blockout / area_3_ramp [unit ramp]
+SC4_HOOKED 35 desert-tomb-blockout / hands-tools [unit hands]
+SC4_HOOKED 34 desert-tomb-blockout / area_1_camp [unit camp]
+SC4_HOOKED 32 desert-tomb-blockout / area_5_bridge [unit bridge]
+SC4_HOOKED 29 desert-tomb-blockout / area_4a_treasury [unit treasury]
+SC4_HOOKED 26 desert-tomb-blockout / explorer-hands [unit hands]
+SC4_HOOKED 25 desert-tomb-blockout / area_2_front [unit front]
+SC4_HOOKED 25 desert-tomb-blockout / area_4_pillars [unit pillars]
+SC4_HOOKED 21 desert-tomb-blockout / area_6_keyroom [unit keyroom]
+SC4_HOOKED 7 desert-tomb-blockout / iron-torch-holders [unit hands]
+SC4_HOOKED 5 desert-tomb-blockout / area_6_keyroom [unit bridge_keyroom]
+SC4_HOOKED 5 desert-tomb-blockout / area_9_escape [unit escape]
+SC4_HOOKED 4 desert-tomb-blockout / world_props_dressing [unit props]
+SC4_HOOKED 2 desert-tomb-blockout / area_5_bridge [unit bridge_keyroom]
+SC4_HOOKED 1 desert-tomb-blockout / corridors_built [unit corridors]
+SC4 rough lit slab-shut key-inside objects clipped 0 (held off: 0) calls 277 277 px differing 0 max 0
+SC4 rough lit slab-shut key-inside-jamb objects clipped 0 (held off: 0) calls 174 174 px differing 0 max 0
+SC4 rough lit slab-shut key-far objects clipped 0 (held off: 0) calls 286 286 px differing 0 max 0
+SC4 rough lit slab-shut key-threshold objects clipped 0 (held off: 0) calls 266 266 px differing 0 max 0
+SC4 rough lit slab-shut hall-door-close objects clipped 69 (held off: 69) calls 118 118 px differing 0 max 0
+SC4 rough lit slab-shut hall-door-jamb objects clipped 63 (held off: 63) calls 107 107 px differing 0 max 0
+SC4 rough lit slab-shut near-door objects clipped 71 (held off: 71) calls 147 147 px differing 0 max 0
+SC4 rough lit slab-shut gallery-back objects clipped 73 (held off: 73) calls 272 272 px differing 0 max 0
+SC4 rough still keyroom.test objects clipped 1 (held off: 0) calls 653 172 px differing 0 max 0
+SC4 rough keyroom-state key-inside objects clipped 0 (held off: 0) calls 170 170 px differing 0 max 0
+SC4 rough keyroom-state key-inside-jamb objects clipped 0 (held off: 0) calls 95 95 px differing 0 max 0
+SC4 rough keyroom-state key-far objects clipped 0 (held off: 0) calls 181 181 px differing 0 max 0
+SC4 rough keyroom-state key-threshold objects clipped 0 (held off: 0) calls 155 155 px differing 0 max 0
+SC4 rough keyroom-state hall-door-close objects clipped 86 (held off: 86) calls 143 143 px differing 0 max 0
+SC4 rough keyroom-state hall-door-jamb objects clipped 75 (held off: 75) calls 125 125 px differing 0 max 0
+SC4 rough still burial.test objects clipped 1 (held off: 0) calls 537 63 px differing 0 max 0
+SC4 rough burial-state gallery-back objects clipped 73 (held off: 73) calls 160 160 px differing 0 max 0
+SC4 rough still scorpion.test objects clipped 1 (held off: 0) calls 1211 172 px differing 0 max 0
+SC4 rough scorpion-state near-door objects clipped 71 (held off: 71) calls 147 147 px differing 0 max 0
+SC4 rough scorpion-state gallery-fwd objects clipped 0 (held off: 0) calls 357 357 px differing 0 max 0
+SC4 rough scorpion-state gallery-back objects clipped 73 (held off: 73) calls 324 324 px differing 0 max 0
+SC4 rough scorpion-state hall-door-close objects clipped 69 (held off: 69) calls 118 118 px differing 0 max 0
+SC4 rough still scorpion.fit objects clipped 1 (held off: 0) calls 1239 200 px differing 0 max 0
+SC4 rough scorpion-fit-state gallery-back objects clipped 73 (held off: 73) calls 324 324 px differing 0 max 0
+SC4 rough burial-state burial-side-107 objects clipped 0 (held off: 0) calls 430 430 px differing 0 max 0
+SC4 rough burial-state burial-side-110 objects clipped 0 (held off: 0) calls 439 439 px differing 0 max 0
+SC4 rough burial-state north-door-inside objects clipped 0 (held off: 0) calls 61 61 px differing 0 max 0
+SC4 rough burial-state north-door-oblique objects clipped 0 (held off: 0) calls 78 78 px differing 0 max 0
+SC4 rough burial-state bridge-mid objects clipped 0 (held off: 0) calls 406 406 px differing 0 max 0
+SC4 rough burial-state bridge-far objects clipped 0 (held off: 0) calls 412 412 px differing 0 max 0
+SC4 rough burial-state burial-back-wall objects clipped 0 (held off: 0) calls 444 444 px differing 0 max 0
+SC4 rough still bridge.test objects clipped 1 (held off: 0) calls 689 208 px differing 0 max 0
+SC4 rough still corridors.gallery objects clipped 1 (held off: 0) calls 1127 72 px differing 0 max 0
+SC4 rough still corridors.pillars objects clipped 1 (held off: 0) calls 538 78 px differing 0 max 0
+SC4 rough still burial.walker objects clipped 1 (held off: 0) calls 542 68 px differing 0 max 0
+SC4 rough still hands.test objects clipped 1 (held off: 0) calls 654 147 px differing 0 max 0
+SC4 rough still msg-dark objects clipped 1 (held off: 0) calls 501 43 px differing 0 max 0
+SC4 rough still msg-bright objects clipped 1 (held off: 0) calls 482 24 px differing 0 max 0
+SC4 rough still camp.test objects clipped 1 (held off: 0) calls 537 79 px differing 0 max 0
+SC4 rough still ramp.test objects clipped 1 (held off: 0) calls 591 133 px differing 0 max 0
+SC4 rough still front.test objects clipped 1 (held off: 0) calls 505 47 px differing 0 max 0
+SC4 rough still ramp.s03 objects clipped 1 (held off: 0) calls 591 133 px differing 0 max 0
+SC4 rough last-state bridge-mid objects clipped 0 (held off: 0) calls 182 182 px differing 0 max 0
+SC4 rough last-state near-door objects clipped 71 (held off: 71) calls 126 126 px differing 0 max 0
+SC4 rough last-state gallery-back objects clipped 73 (held off: 73) calls 158 158 px differing 0 max 0
+SC4 rough last-state gallery-fwd objects clipped 0 (held off: 0) calls 133 133 px differing 0 max 0
+SC4 rough 1920x1080 near-door objects clipped 71 (held off: 71) calls 147 147 px differing 0 max 0
+SC4 rough 1920x1080 gallery-back objects clipped 73 (held off: 73) calls 272 272 px differing 0 max 0
+SC4 rough 1920x1080 obl_left objects clipped 29 (held off: 29) calls 73 73 px differing 0 max 0
+SC4 rough 1920x1080 hall-door-jamb objects clipped 63 (held off: 63) calls 107 107 px differing 0 max 0
+SC4 rough 1920x1080 corner_up_e objects clipped 36 (held off: 36) calls 92 92 px differing 0 max 0
+SC4 rough 1080x1920 near-door objects clipped 69 (held off: 69) calls 141 141 px differing 0 max 0
+SC4 rough 1080x1920 gallery-back objects clipped 73 (held off: 73) calls 250 250 px differing 0 max 0
+SC4 rough 1080x1920 obl_left objects clipped 12 (held off: 12) calls 52 52 px differing 0 max 0
+SC4_SUM rough views 59 views with any differing px 0 worst 0 views where objects were clipped 40 most objects clipped in a view 86 22:14:20
+console lines of concern 0 []
+SC4_DONE rough

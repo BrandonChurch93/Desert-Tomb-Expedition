@@ -1,0 +1,45 @@
+SERVED FROM /dev/shm/q3/dist_t21 code 15dac3a5c5e4
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"fwd-out","sha":"58e68f984783"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"back-out","sha":"f72b3d5e5fb7"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"near-out","sha":"200475c1f678"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"s08-rough","sha":"f6e90891edc1"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"near-lit","median":1026.9,"least":992.6,"greatest":1028.6,"draws":3,"drawCalls":147,"triangles":356313,"sha":"ca734bed1976"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"back-lit","sha":"2d4583d508f0"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"fwd-lit","sha":"9e4436e5d4bb"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"look-rough-draw","median":2341.8,"least":2307.3,"greatest":2384.5,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"6a02f0f8dba1"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"s08-film","sha":"baea56b8abdd"}
+W1 {"leg":1,"mode":"head","code":"15dac3a5c5e4","view":"look-film","sha":"335706aa9fe6"}
+SERVED FROM /dev/shm/q3/dist_p22a code a483ba9ae55c
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"fwd-out","sha":"78d8791e9392"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"back-out","sha":"2ad5d5a6b92f"}
+W1S not saved (0 changed pixels against leg 1) near-out 2-trial
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"near-out","sha":"200475c1f678"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"s08-rough","sha":"f848fc417a5b"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"near-lit","median":1021.4,"least":994.1,"greatest":1034,"draws":3,"drawCalls":147,"triangles":356313,"sha":"1fd9ceee902c"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"back-lit","sha":"1514cab58a3b"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"fwd-lit","sha":"e0c6b39ca405"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"look-rough-draw","median":2304,"least":2219.2,"greatest":2354.4,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"9d3a3c9152d5"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"s08-film","sha":"a05bbe974a57"}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"look-film","sha":"31b135d71bed"}
+SERVED FROM /dev/shm/q3/dist_t21 code 15dac3a5c5e4
+W1S not saved (0 changed pixels against leg 1) fwd-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"fwd-out","sha":"58e68f984783"}
+W1S not saved (0 changed pixels against leg 1) back-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"back-out","sha":"f72b3d5e5fb7"}
+W1S not saved (0 changed pixels against leg 1) near-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"near-out","sha":"200475c1f678"}
+W1S not saved (0 changed pixels against leg 1) s08-rough 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"s08-rough","sha":"f6e90891edc1"}
+W1S not saved (0 changed pixels against leg 1) near-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"near-lit","median":1007.1,"least":990.2,"greatest":1011.1,"draws":3,"drawCalls":147,"triangles":356313,"sha":"ca734bed1976"}
+W1S not saved (0 changed pixels against leg 1) back-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"back-lit","sha":"2d4583d508f0"}
+W1S not saved (0 changed pixels against leg 1) fwd-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"fwd-lit","sha":"9e4436e5d4bb"}
+W1S not saved (0 changed pixels against leg 1) look-rough 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"look-rough-draw","median":2321.9,"least":2243.2,"greatest":2417.1,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"6a02f0f8dba1"}
+W1S not saved (0 changed pixels against leg 1) s08-film 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"s08-film","sha":"baea56b8abdd"}
+W1S not saved (0 changed pixels against leg 1) look-film 3-head2
+W1 {"leg":3,"mode":"head2","code":"15dac3a5c5e4","view":"look-film","sha":"335706aa9fe6"}
+W1_DONE /dev/shm/q3/pics/t22h

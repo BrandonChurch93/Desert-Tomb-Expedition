@@ -1,0 +1,23 @@
+Gallery hall trial 4: the sand heap as a cone at rest, in the drifts' colour
+
+The heap under the ceiling crack was a wide bright bell: pale yellow
+with the fires out, dark orange with them lit, smooth, with a skirt
+out to 2.3 m. It is now a small cone at rest (crown 0.652 m as before,
+slopes of about 40 degrees, foot about 0.78 m out) in the colour family
+of the drifts beside it, with a per-point grain and fine channels down
+the slopes.
+
+The heap is not one of the hall's baked stone meshes, so with the fires
+lit it took almost no firelight. Its firelight is now baked per point
+from the wall torches and scaled by the share of torches lit; with no
+torch lit it is exactly 0.
+
+At gallery.test the heap covers 70 x 34 px where it covered 157 x 46;
+the approved picture's cone is about 70 x 34. With the fires out the
+only pixels that change are the heap's own. With them lit, thin glints
+on the frame-edge wall and the gold come out a little brighter, because
+the room mirror sees the heap. One draw instead of two, fewer triangles;
+frame time not above trial 3 at any of four views (30 draws a leg).
+Readings and what is not measured: reports/gallery/q3-trial4-sand-heap.md
+
+Co-authored-by: Perplexity <noreply@perplexity.ai>

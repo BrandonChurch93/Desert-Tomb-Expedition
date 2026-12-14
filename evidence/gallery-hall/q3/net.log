@@ -1,0 +1,12 @@
+SERVED FROM /dev/shm/q3/dist_w7 code 131eb46c4eee
+NET triangles taken away 2 of 24 | first corners -3.38,2.29,-74.15 | -3.38,2.29,-74.15 | -3.38,2.25,-77.65 | -3.38,2.25,-77.65 | -3.38,2.19,-81.15 | -3.38,2.19,-81.15 | -3.46,-2.87,-76.03 | -3.46,-2.87,-76.03 | -4.22,-2.87,-74.79 | -2.68,-2.87,-76 | -4.22,-2.87,-78.29 | -3.05,-3.47,-73.23 | 3.38,2.2,-74.15 | 3.38,2.2,-74.15 | 3.38,2.18,-77.65 | 3.38,2.18,-77.65 | 3.38,2.21,-81.15 | 3.38,2.21,-81.15 | 3.46,-2.87,-76.03 | 3.46,-2.87,-76.03 | 4.22,-2.87,-74.79 | 2.68,-2.87,-76 | 4.22,-2.87,-78.29 | 3.05,-3.47,-73.23
+NET near-door as-is against net gone: px 1917 max 150 brighter 0
+NET net-left-whole as-is against net gone: px 3782 max 149 brighter 0
+NET net-right-whole as-is against net gone: px 3594 max 118 brighter 0
+NET net-left-from-door as-is against net gone: px 210 max 147 brighter 0
+NET gallery-back as-is against net gone: px 0 max 0 brighter 0
+NET gallery-fwd as-is against net gone: px 0 max 0 brighter 0
+NET walk-mid-back as-is against net gone: px 91 max 94 brighter 0
+NET gallery.test as-is against net gone: px 241 max 1 brighter 0
+NET gallery.look as-is against net gone: px 187 max 1 brighter 0
+NET_DONE

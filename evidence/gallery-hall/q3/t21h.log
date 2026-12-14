@@ -1,0 +1,47 @@
+SERVED FROM /dev/shm/q3/dist_t20c code a0cadb0ebd77
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"fwd-out","sha":"58e68f984783"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"back-out","sha":"f72b3d5e5fb7"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"near-out","sha":"200475c1f678"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"s08-rough","sha":"9650962d0a07"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"near-lit","median":1006.1,"least":947,"greatest":1024.2,"draws":3,"drawCalls":147,"triangles":356313,"sha":"968142a7690f"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"back-lit","sha":"8be542e69c5a"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"fwd-lit","sha":"06f8487f9112"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"look-rough-draw","median":2265.6,"least":2262.6,"greatest":2299.1,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"44f41d441c1b"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"s08-film","sha":"966ed2052871"}
+W1 {"leg":1,"mode":"head","code":"a0cadb0ebd77","view":"look-film","sha":"4f142d5e9559"}
+SERVED FROM /dev/shm/q3/dist_t21 code 15dac3a5c5e4
+W1S not saved (0 changed pixels against leg 1) fwd-out 2-trial
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"fwd-out","sha":"58e68f984783"}
+W1S not saved (0 changed pixels against leg 1) back-out 2-trial
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"back-out","sha":"f72b3d5e5fb7"}
+W1S not saved (0 changed pixels against leg 1) near-out 2-trial
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"near-out","sha":"200475c1f678"}
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"s08-rough","sha":"f6e90891edc1"}
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"near-lit","median":1023.6,"least":1021.3,"greatest":1048.4,"draws":3,"drawCalls":147,"triangles":356313,"sha":"ca734bed1976"}
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"back-lit","sha":"2d4583d508f0"}
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"fwd-lit","sha":"9e4436e5d4bb"}
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"look-rough-draw","median":2228.7,"least":2220.4,"greatest":2260,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"6a02f0f8dba1"}
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"s08-film","sha":"baea56b8abdd"}
+W1 {"leg":2,"mode":"trial","code":"15dac3a5c5e4","view":"look-film","sha":"335706aa9fe6"}
+SERVED FROM /dev/shm/q3/dist_t20c code a0cadb0ebd77
+W1S not saved (0 changed pixels against leg 1) fwd-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"fwd-out","sha":"58e68f984783"}
+W1S not saved (0 changed pixels against leg 1) back-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"back-out","sha":"f72b3d5e5fb7"}
+W1S not saved (0 changed pixels against leg 1) near-out 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"near-out","sha":"200475c1f678"}
+W1S not saved (0 changed pixels against leg 1) s08-rough 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"s08-rough","sha":"9650962d0a07"}
+W1S not saved (0 changed pixels against leg 1) near-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"near-lit","median":969.7,"least":945.4,"greatest":1004.7,"draws":3,"drawCalls":147,"triangles":356313,"sha":"968142a7690f"}
+W1S not saved (0 changed pixels against leg 1) back-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"back-lit","sha":"8be542e69c5a"}
+W1S not saved (0 changed pixels against leg 1) fwd-lit 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"fwd-lit","sha":"06f8487f9112"}
+W1S not saved (0 changed pixels against leg 1) look-rough 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"look-rough-draw","median":2299.5,"least":2291.7,"greatest":2305.9,"draws":3,"drawCalls":255,"triangles":1129768,"sha":"44f41d441c1b"}
+W1S not saved (0 changed pixels against leg 1) s08-film 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"s08-film","sha":"966ed2052871"}
+W1S not saved (0 changed pixels against leg 1) look-film 3-head2
+W1 {"leg":3,"mode":"head2","code":"a0cadb0ebd77","view":"look-film","sha":"4f142d5e9559"}
+W1_DONE /dev/shm/q3/pics/t21h

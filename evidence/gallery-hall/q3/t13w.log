@@ -1,0 +1,16 @@
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+W1 {"leg":1,"mode":"base","code":"5bd153d02412","view":"near-lit","median":998.6,"least":940.5,"greatest":1056.5,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":1,"mode":"base","code":"5bd153d02412","view":"look-rough-draw","median":2223.2,"least":2176.6,"greatest":2339.3,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_t13 code eb95e8ce65f7
+W1 {"leg":2,"mode":"trial","code":"eb95e8ce65f7","view":"near-lit","median":962.7,"least":924,"greatest":1036.4,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":2,"mode":"trial","code":"eb95e8ce65f7","view":"look-rough-draw","median":2245.1,"least":2142.1,"greatest":2334.2,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+W1 {"leg":3,"mode":"base","code":"5bd153d02412","view":"near-lit","median":982.3,"least":915,"greatest":1057.8,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":3,"mode":"base","code":"5bd153d02412","view":"look-rough-draw","median":2231.9,"least":2139.6,"greatest":2322.9,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_t13 code eb95e8ce65f7
+W1 {"leg":4,"mode":"trial","code":"eb95e8ce65f7","view":"near-lit","median":973.2,"least":921.9,"greatest":1067.5,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":4,"mode":"trial","code":"eb95e8ce65f7","view":"look-rough-draw","median":2253.7,"least":2137.5,"greatest":2402.9,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+W1 {"leg":5,"mode":"base","code":"5bd153d02412","view":"near-lit","median":976.9,"least":933.1,"greatest":1121.5,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":5,"mode":"base","code":"5bd153d02412","view":"look-rough-draw","median":2196.8,"least":2151.2,"greatest":2331.8,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+W1_DONE out/work/q3/t13w

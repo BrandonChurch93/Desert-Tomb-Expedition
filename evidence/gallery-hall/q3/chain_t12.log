@@ -1,0 +1,7 @@
+CHAIN start 00:40:28 builds: dist_w7=131eb46c4eee dist_t12=a6c14b992813 
+pics rc 0 00:49:45
+time rc 0 01:01:48
+typecheck exit 0 free 1614 MB 01:01:56
+npm test exit 0 free 1614 MB 01:06:18
+gate exit 0 01:06:19
+CHAIN_DONE free / 1614 MB /dev/shm 820 MB 01:06:19 builds: dist_w7=131eb46c4eee dist_t12=a6c14b992813 

@@ -1,0 +1,33 @@
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 1 head near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:15:05
+STRAY 1 head fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:15:16
+STRAY 1 head back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:15:26
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+STRAY 2 trial near clipped 78 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:16:07
+STRAY 2 trial fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:16:18
+STRAY 2 trial back clipped 146 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:16:28
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 3 head near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:17:12
+STRAY 3 head fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:17:22
+STRAY 3 head back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:17:33
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+STRAY 4 trial near clipped 78 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:18:14
+STRAY 4 trial fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:18:24
+STRAY 4 trial back clipped 146 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:18:34
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 5 head near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:19:17
+STRAY 5 head fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:19:28
+STRAY 5 head back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:19:38
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+STRAY 6 trial near clipped 78 | on vs held off: px 0 max 0 | vs first page: px 1 max 30 at 1157,300 | values (1157,300) 25.14.11 22:20:21
+STRAY 6 trial fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:20:32
+STRAY 6 trial back clipped 146 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:20:42
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+STRAY 7 head near clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:21:26
+STRAY 7 head fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (947,48) 7.4.1 (272,91) 8.3.1 (504,230) 1.1.1 22:21:37
+STRAY 7 head back clipped 0 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (991,121) 4.2.1 22:21:47
+SERVED FROM /dev/shm/q3/dist_w6 code 5bd153d02412
+STRAY 8 trial near clipped 77 | on vs held off: px 0 max 0 | vs first page: px 0 max 0 | values (1157,300) 20.20.41 22:22:29
+STRAY 8 trial fwd clipped 0 | on vs held off: px 0 max 0 | vs first page: px 2 max 28 at 947,48 272,91 | values (947,48) 31.12.2 (272,91) 36.9.1 (504,230) 1.1.1 22:22:39
+STRAY 8 trial back clipped 146 | on vs held off: px 0 max 0 | vs first page: px 1 max 2 at 991,121 | values (991,121) 2.1.0 22:22:49
+STRAY_DONE

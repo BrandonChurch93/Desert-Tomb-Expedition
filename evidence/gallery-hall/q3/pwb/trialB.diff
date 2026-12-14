@@ -1,0 +1,42 @@
+diff --git a/src/world/gallery/architecture/loader.ts b/src/world/gallery/architecture/loader.ts
+index 4e2f201f..f588477b 100644
+--- a/src/world/gallery/architecture/loader.ts
++++ b/src/world/gallery/architecture/loader.ts
+@@ -37,6 +37,7 @@ import {
+   type GalleryLightUniforms,
+ } from '../lighting';
+ import { buildPlinthRubbleMesh } from './rubble';
++import { createSandFloorCover, SAND_LIP_VERTEX_GLSL } from './sandFloorCover';
+ 
+ export const ARCH_BASE_URL = '/assets/gallery/architecture';
+ /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
+@@ -265,13 +266,7 @@ varying vec3 vSandLocalPos;`,
+       .replace(
+         '#include <begin_vertex>',
+         `#include <begin_vertex>
+-vSandLocalPos = position;
+-// Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
+-// and float it slightly above y=0 so the feathered alpha apron blends over bright stone
+-// while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
+-float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+-transformed.x -= sign(position.x) * 0.52 * sandLipT;
+-transformed.y = max(transformed.y, 0.005 * sandLipT);`,
++vSandLocalPos = position;${SAND_LIP_VERTEX_GLSL}`,
+       );
+     shader.fragmentShader = shader.fragmentShader
+       .replace(
+@@ -731,6 +726,14 @@ export async function loadGalleryArchitecture(
+     }
+   });
+ 
++  // The floor behind the sand's wholly opaque body is not lit: no pixel changes (sandFloorCover.ts).
++  const sandMesh = meshes.find((m) => m.name === 'arch_sand');
++  const floorMesh = meshes.find((m) => m.name === 'arch_floor');
++  if (sandMesh && floorMesh) {
++    const sandFloorCover = createSandFloorCover(sandMesh, floorMesh);
++    if (sandFloorCover) disposables.push(sandFloorCover);
++  }
++
+   if (opening) {
+     group.add(opening.group);
+     triangles += opening.triangles;

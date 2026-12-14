@@ -1,0 +1,76 @@
+SERVED FROM /dev/shm/q3/dist_t12 code a6c14b992813
+SURVEY_BASE 0 {"median":964.7,"least":917,"greatest":1002.9,"calls":147,"tris":356313} picture 9d3bea9a 01:10:04
+SURVEY {"label":"pillars (arch_pillar)","savedMs":12.4,"pctOfFrame":1.28,"callsRemoved":1,"trisRemoved":54720,"median":950.4,"baseBefore":964.7,"baseAfter":960.8,"baseApartPct":0.41,"objects":1,"lights":0,"trisOfHidden":54720,"missing":[]} 01:11:06
+SURVEY {"label":"plinths (arch_plinth, arch_plinth_broken)","savedMs":-4,"pctOfFrame":-0.42,"callsRemoved":2,"trisRemoved":2470,"median":966.8,"baseBefore":960.8,"baseAfter":964.8,"baseApartPct":0.42,"objects":2,"lights":0,"trisOfHidden":2470,"missing":[]} 01:12:08
+SURVEY {"label":"ceiling and beams (arch_ceiling, arch_beam, ceiling opening stone and lip) [shell: clip stands down]","savedMs":-686.8,"pctOfFrame":-71.11,"callsRemoved":2,"trisRemoved":17418,"median":1652.8,"baseBefore":964.8,"baseAfter":967.1,"baseApartPct":0.24,"objects":4,"lights":0,"trisOfHidden":17850,"missing":[]} 01:13:32
+SURVEY {"label":"beams alone (arch_beam) [shell: clip stands down]","savedMs":-681.3,"pctOfFrame":-70.19,"callsRemoved":1,"trisRemoved":17416,"median":1651.8,"baseBefore":967.1,"baseAfter":974,"baseApartPct":0.71,"objects":1,"lights":0,"trisOfHidden":17416,"missing":[]} 01:14:56
+SURVEY {"label":"floor paving (arch_floor) [shell: clip stands down]","savedMs":-543.1,"pctOfFrame":-55.73,"callsRemoved":1,"trisRemoved":2,"median":1517.6,"baseBefore":974,"baseAfter":975,"baseApartPct":0.1,"objects":1,"lights":0,"trisOfHidden":2,"missing":[]} 01:16:15
+SURVEY {"label":"sand heaps and drifts (arch_sand, sand mound, core, stream, falling sand, mound dust)","savedMs":115.7,"pctOfFrame":11.8,"callsRemoved":2,"trisRemoved":1722,"median":864.5,"baseBefore":975,"baseAfter":985.4,"baseApartPct":1.06,"objects":6,"lights":0,"trisOfHidden":13499,"missing":[]} 01:17:15
+SURVEY {"label":"sand drifts alone (arch_sand)","savedMs":110.6,"pctOfFrame":11.28,"callsRemoved":1,"trisRemoved":1722,"median":869.9,"baseBefore":985.4,"baseAfter":975.6,"baseApartPct":1,"objects":1,"lights":0,"trisOfHidden":1722,"missing":[]} 01:18:14
+SURVEY {"label":"side wall murals (arch_wall_side) [shell: clip stands down]","savedMs":-600,"pctOfFrame":-61.65,"callsRemoved":1,"trisRemoved":4,"median":1573.2,"baseBefore":975.6,"baseAfter":970.8,"baseApartPct":0.49,"objects":1,"lights":0,"trisOfHidden":4,"missing":[]} 01:19:35
+SURVEY {"label":"near end wall and door hood (arch_end_wall_south) [shell: clip stands down]","savedMs":-476.6,"pctOfFrame":-48.6,"callsRemoved":1,"trisRemoved":54,"median":1457.3,"baseBefore":970.8,"baseAfter":990.6,"baseApartPct":2.02,"objects":1,"lights":0,"trisOfHidden":54,"missing":[]} 01:20:53
+SURVEY {"label":"far end wall (arch_end_wall) [shell: clip stands down]","savedMs":-673.9,"pctOfFrame":-68.35,"callsRemoved":1,"trisRemoved":20,"median":1659.7,"baseBefore":990.6,"baseAfter":981.1,"baseApartPct":0.96,"objects":1,"lights":0,"trisOfHidden":20,"missing":[]} 01:22:18
+SURVEY {"label":"shell liner (gallery_shell_liner) [shell: clip stands down]","savedMs":-700.7,"pctOfFrame":-71.77,"callsRemoved":1,"trisRemoved":16,"median":1677.1,"baseBefore":981.1,"baseAfter":971.6,"baseApartPct":0.97,"objects":1,"lights":0,"trisOfHidden":16,"missing":[]} 01:23:43
+SURVEY {"label":"wall torches, holders and flames (arch_torch, arch_torch_holder, gallery_true_torch_fires)","savedMs":-2.6,"pctOfFrame":-0.27,"callsRemoved":3,"trisRemoved":9634,"median":979.5,"baseBefore":971.6,"baseAfter":982.2,"baseApartPct":1.09,"objects":3,"lights":0,"trisOfHidden":97677,"missing":[]} 01:24:46
+SURVEY {"label":"flames and sparks alone (gallery_true_torch_fires)","savedMs":-1.3,"pctOfFrame":-0.14,"callsRemoved":1,"trisRemoved":0,"median":978.8,"baseBefore":982.2,"baseAfter":972.7,"baseApartPct":0.97,"objects":1,"lights":0,"trisOfHidden":88043,"missing":[]} 01:25:49
+SURVEY {"label":"lit air, all of it (gallery_lit_air_and_dust: fans, haze veils, floor dust, motes, embers)","savedMs":114.1,"pctOfFrame":11.68,"callsRemoved":20,"trisRemoved":10,"median":863.2,"baseBefore":972.7,"baseAfter":982,"baseApartPct":0.95,"objects":1,"lights":0,"trisOfHidden":433,"missing":[]} 01:26:48
+SURVEY {"label":"light fans by the torches (gallery_air_fan_*)","savedMs":9.4,"pctOfFrame":0.96,"callsRemoved":8,"trisRemoved":0,"median":971.8,"baseBefore":982,"baseAfter":980.4,"baseApartPct":0.16,"objects":6,"lights":0,"trisOfHidden":24,"missing":[]} 01:27:52
+SURVEY {"label":"haze veils (gallery_shaped_haze_veil_*)","savedMs":3.8,"pctOfFrame":0.38,"callsRemoved":2,"trisRemoved":0,"median":979,"baseBefore":980.4,"baseAfter":985.1,"baseApartPct":0.48,"objects":5,"lights":0,"trisOfHidden":10,"missing":[]} 01:28:54
+SURVEY {"label":"rolling floor dust and dust banks (gallery_rolling_floor_dust_*, gallery_floor_dust_bank_*)","savedMs":97,"pctOfFrame":9.83,"callsRemoved":8,"trisRemoved":10,"median":890,"baseBefore":985.1,"baseAfter":989,"baseApartPct":0.4,"objects":13,"lights":0,"trisOfHidden":26,"missing":[]} 01:29:55
+SURVEY {"label":"motes and near embers (gallery_lit_air_motes, gallery_near_field_embers)","savedMs":17.5,"pctOfFrame":1.79,"callsRemoved":2,"trisRemoved":0,"median":956.9,"baseBefore":989,"baseAfter":959.7,"baseApartPct":3.01,"objects":2,"lights":0,"trisOfHidden":333,"missing":[]} 01:30:56
+SURVEY {"label":"floor mist, billows and banks (gallery_floor_mist_*, gallery_floor_billow_*, gallery_floor_bank_*)","savedMs":-10.2,"pctOfFrame":-1.05,"callsRemoved":12,"trisRemoved":24,"median":978.2,"baseBefore":959.7,"baseAfter":976.3,"baseApartPct":1.71,"objects":46,"lights":0,"trisOfHidden":92,"missing":[]} 01:31:59
+SURVEY {"label":"cobwebs (arch_cobweb, gallery_cobweb_drapes)","savedMs":-6.3,"pctOfFrame":-0.64,"callsRemoved":3,"trisRemoved":1942,"median":983.9,"baseBefore":976.3,"baseAfter":979,"baseApartPct":0.28,"objects":2,"lights":0,"trisOfHidden":982,"missing":[]} 01:33:01
+SURVEY {"label":"void curtain (gallery_void_curtain)","savedMs":-1.4,"pctOfFrame":-0.15,"callsRemoved":0,"trisRemoved":0,"median":979.8,"baseBefore":979,"baseAfter":977.7,"baseApartPct":0.13,"objects":1,"lights":0,"trisOfHidden":2,"missing":[]} 01:34:04
+SURVEY {"label":"lamp: gallery_torch_light_left_2","savedMs":8.6,"pctOfFrame":0.88,"callsRemoved":0,"trisRemoved":0,"median":965.4,"baseBefore":977.7,"baseAfter":970.2,"baseApartPct":0.77,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:35:12
+SURVEY {"label":"lamp: gallery_torch_light_left_3","savedMs":35,"pctOfFrame":3.58,"callsRemoved":0,"trisRemoved":0,"median":941.2,"baseBefore":970.2,"baseAfter":982.1,"baseApartPct":1.22,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:36:14
+SURVEY {"label":"lamp: gallery_torch_light_left_4","savedMs":-9.5,"pctOfFrame":-0.96,"callsRemoved":0,"trisRemoved":0,"median":1002.7,"baseBefore":982.1,"baseAfter":1004.3,"baseApartPct":2.24,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:37:17
+SURVEY {"label":"lamp: gallery_torch_light_right_2","savedMs":3.9,"pctOfFrame":0.39,"callsRemoved":0,"trisRemoved":0,"median":992.7,"baseBefore":1004.3,"baseAfter":988.9,"baseApartPct":1.55,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:38:22
+SURVEY {"label":"lamp: gallery_torch_light_right_3","savedMs":8.4,"pctOfFrame":0.84,"callsRemoved":0,"trisRemoved":0,"median":991.6,"baseBefore":988.9,"baseAfter":1011,"baseApartPct":2.21,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:39:26
+SURVEY {"label":"lamp: gallery_torch_light_right_4","savedMs":15,"pctOfFrame":1.53,"callsRemoved":0,"trisRemoved":0,"median":969.1,"baseBefore":1011,"baseAfter":957.3,"baseApartPct":5.46,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:40:28
+SURVEY {"label":"lamp: gallery_side_bounce_fill_left","savedMs":46.4,"pctOfFrame":4.82,"callsRemoved":0,"trisRemoved":0,"median":917.1,"baseBefore":957.3,"baseAfter":969.7,"baseApartPct":1.29,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:41:28
+SURVEY {"label":"lamp: gallery_side_bounce_fill_right","savedMs":40.8,"pctOfFrame":4.23,"callsRemoved":0,"trisRemoved":0,"median":923.4,"baseBefore":969.7,"baseAfter":958.7,"baseApartPct":1.14,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:42:29
+SURVEY {"label":"lamp: gallery_foot_amber_glow","savedMs":23.8,"pctOfFrame":2.48,"callsRemoved":0,"trisRemoved":0,"median":936.2,"baseBefore":958.7,"baseAfter":961.3,"baseApartPct":0.27,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:43:30
+SURVEY {"label":"lamps: gallery_foreground_bounce_fill with its three child fills (4 lamps)","savedMs":133.1,"pctOfFrame":13.86,"callsRemoved":0,"trisRemoved":0,"median":827,"baseBefore":961.3,"baseAfter":958.9,"baseApartPct":0.25,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:44:32
+SURVEY {"label":"shadow casting off on every light that casts (camp_sunset_sun, 512 map)","savedMs":-6.4,"pctOfFrame":-0.66,"callsRemoved":0,"trisRemoved":0,"median":967.6,"baseBefore":958.9,"baseAfter":963.6,"baseApartPct":0.49,"objects":0,"lights":1,"trisOfHidden":0,"missing":[]} 01:45:41
+SURVEY {"label":"mirror: the hall's room capture skipped (skipEnvCapture)","savedMs":-10.4,"pctOfFrame":-1.07,"callsRemoved":0,"trisRemoved":0,"median":981,"baseBefore":963.6,"baseAfter":977.6,"baseApartPct":1.44,"objects":0,"lights":0,"trisOfHidden":0,"missing":[]} 01:46:43
+SURVEY {"label":"NOT MINE, for scale: other rooms' point lamps (camp oil lamp, pillars roof hole, treasury sconce)","savedMs":51.5,"pctOfFrame":5.31,"callsRemoved":0,"trisRemoved":0,"median":918.7,"baseBefore":977.6,"baseAfter":962.8,"baseApartPct":1.53,"objects":0,"lights":3,"trisOfHidden":0,"missing":[]} 01:47:49
+SURVEY {"label":"NOT MINE, for scale: the kings (gallery_in_work_kings, gallery_bay_left_1_built)","savedMs":13.9,"pctOfFrame":1.44,"callsRemoved":2,"trisRemoved":146154,"median":945.6,"baseBefore":962.8,"baseAfter":956.1,"baseApartPct":0.7,"objects":2,"lights":0,"trisOfHidden":894442,"missing":[]} 01:48:50
+SURVEY {"label":"NOT MINE, for scale: the scorpion (scorpion_root)","savedMs":-11.6,"pctOfFrame":-1.21,"callsRemoved":0,"trisRemoved":0,"median":971.3,"baseBefore":956.1,"baseAfter":963.3,"baseApartPct":0.75,"objects":1,"lights":0,"trisOfHidden":15996,"missing":[]} 01:49:52
+SURVEY_END picture after all rows put back 9d3bea9a EQUAL to the first 01:49:52
+RANK   133.1 ms  13.86 % calls    0 tris       0 | lamps: gallery_foreground_bounce_fill with its three child fills (4 lamps) 
+RANK   115.7 ms   11.8 % calls    2 tris    1722 | sand heaps and drifts (arch_sand, sand mound, core, stream, falling sand, mound dust) 
+RANK   114.1 ms  11.68 % calls   20 tris      10 | lit air, all of it (gallery_lit_air_and_dust: fans, haze veils, floor dust, motes, embers) 
+RANK   110.6 ms  11.28 % calls    1 tris    1722 | sand drifts alone (arch_sand) 
+RANK      97 ms   9.83 % calls    8 tris      10 | rolling floor dust and dust banks (gallery_rolling_floor_dust_*, gallery_floor_dust_bank_*) 
+RANK    51.5 ms   5.31 % calls    0 tris       0 | NOT MINE, for scale: other rooms' point lamps (camp oil lamp, pillars roof hole, treasury sconce) 
+RANK    46.4 ms   4.82 % calls    0 tris       0 | lamp: gallery_side_bounce_fill_left 
+RANK    40.8 ms   4.23 % calls    0 tris       0 | lamp: gallery_side_bounce_fill_right 
+RANK      35 ms   3.58 % calls    0 tris       0 | lamp: gallery_torch_light_left_3 
+RANK    23.8 ms   2.48 % calls    0 tris       0 | lamp: gallery_foot_amber_glow 
+RANK    17.5 ms   1.79 % calls    2 tris       0 | motes and near embers (gallery_lit_air_motes, gallery_near_field_embers) (base legs 3.01% apart: OVER 2%)
+RANK      15 ms   1.53 % calls    0 tris       0 | lamp: gallery_torch_light_right_4 (base legs 5.46% apart: OVER 2%)
+RANK    13.9 ms   1.44 % calls    2 tris  146154 | NOT MINE, for scale: the kings (gallery_in_work_kings, gallery_bay_left_1_built) 
+RANK    12.4 ms   1.28 % calls    1 tris   54720 | pillars (arch_pillar) 
+RANK     9.4 ms   0.96 % calls    8 tris       0 | light fans by the torches (gallery_air_fan_*) 
+RANK     8.6 ms   0.88 % calls    0 tris       0 | lamp: gallery_torch_light_left_2 
+RANK     8.4 ms   0.84 % calls    0 tris       0 | lamp: gallery_torch_light_right_3 (base legs 2.21% apart: OVER 2%)
+RANK     3.9 ms   0.39 % calls    0 tris       0 | lamp: gallery_torch_light_right_2 
+RANK     3.8 ms   0.38 % calls    2 tris       0 | haze veils (gallery_shaped_haze_veil_*) 
+RANK    -1.3 ms  -0.14 % calls    1 tris       0 | flames and sparks alone (gallery_true_torch_fires) 
+RANK    -1.4 ms  -0.15 % calls    0 tris       0 | void curtain (gallery_void_curtain) 
+RANK    -2.6 ms  -0.27 % calls    3 tris    9634 | wall torches, holders and flames (arch_torch, arch_torch_holder, gallery_true_torch_fires) 
+RANK      -4 ms  -0.42 % calls    2 tris    2470 | plinths (arch_plinth, arch_plinth_broken) 
+RANK    -6.3 ms  -0.64 % calls    3 tris    1942 | cobwebs (arch_cobweb, gallery_cobweb_drapes) 
+RANK    -6.4 ms  -0.66 % calls    0 tris       0 | shadow casting off on every light that casts (camp_sunset_sun, 512 map) 
+RANK    -9.5 ms  -0.96 % calls    0 tris       0 | lamp: gallery_torch_light_left_4 (base legs 2.24% apart: OVER 2%)
+RANK   -10.2 ms  -1.05 % calls   12 tris      24 | floor mist, billows and banks (gallery_floor_mist_*, gallery_floor_billow_*, gallery_floor_bank_*) 
+RANK   -10.4 ms  -1.07 % calls    0 tris       0 | mirror: the hall's room capture skipped (skipEnvCapture) 
+RANK   -11.6 ms  -1.21 % calls    0 tris       0 | NOT MINE, for scale: the scorpion (scorpion_root) 
+RANK  -476.6 ms  -48.6 % calls    1 tris      54 | near end wall and door hood (arch_end_wall_south) [shell: clip stands down] (base legs 2.02% apart: OVER 2%)
+RANK  -543.1 ms -55.73 % calls    1 tris       2 | floor paving (arch_floor) [shell: clip stands down] 
+RANK    -600 ms -61.65 % calls    1 tris       4 | side wall murals (arch_wall_side) [shell: clip stands down] 
+RANK  -673.9 ms -68.35 % calls    1 tris      20 | far end wall (arch_end_wall) [shell: clip stands down] 
+RANK  -681.3 ms -70.19 % calls    1 tris   17416 | beams alone (arch_beam) [shell: clip stands down] 
+RANK  -686.8 ms -71.11 % calls    2 tris   17418 | ceiling and beams (arch_ceiling, arch_beam, ceiling opening stone and lip) [shell: clip stands down] 
+RANK  -700.7 ms -71.77 % calls    1 tris      16 | shell liner (gallery_shell_liner) [shell: clip stands down] 
+SURVEY_DONE 01:49:52

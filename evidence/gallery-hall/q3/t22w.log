@@ -1,0 +1,16 @@
+SERVED FROM /dev/shm/q3/dist_t16 code 4b88134d5f4d
+W1 {"leg":1,"mode":"base","code":"4b88134d5f4d","view":"near-lit","median":992.5,"least":944.1,"greatest":1128.3,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":1,"mode":"base","code":"4b88134d5f4d","view":"look-rough-draw","median":2297.5,"least":2211.8,"greatest":2403,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_p22a code a483ba9ae55c
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"near-lit","median":1012.8,"least":957.5,"greatest":1085.4,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":2,"mode":"trial","code":"a483ba9ae55c","view":"look-rough-draw","median":2338.5,"least":2222.5,"greatest":2442.1,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_t16 code 4b88134d5f4d
+W1 {"leg":3,"mode":"base","code":"4b88134d5f4d","view":"near-lit","median":1019.3,"least":954.2,"greatest":1149,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":3,"mode":"base","code":"4b88134d5f4d","view":"look-rough-draw","median":2292.2,"least":2199.6,"greatest":2401.1,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_p22a code a483ba9ae55c
+W1 {"leg":4,"mode":"trial","code":"a483ba9ae55c","view":"near-lit","median":1005,"least":942.3,"greatest":1093.7,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":4,"mode":"trial","code":"a483ba9ae55c","view":"look-rough-draw","median":2280,"least":2207.4,"greatest":2427.3,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+SERVED FROM /dev/shm/q3/dist_t16 code 4b88134d5f4d
+W1 {"leg":5,"mode":"base","code":"4b88134d5f4d","view":"near-lit","median":986.2,"least":945.1,"greatest":1086.6,"draws":30,"drawCalls":147,"triangles":356313,"sha":null}
+W1 {"leg":5,"mode":"base","code":"4b88134d5f4d","view":"look-rough-draw","median":2282.1,"least":2191.4,"greatest":2426.1,"draws":30,"drawCalls":255,"triangles":1129768,"sha":null}
+W1_DONE out/work/q3/t22w

@@ -1,0 +1,19 @@
+SERVED FROM /dev/shm/q3/dist_w3 code 564cf73fd721
+W1 {"leg":1,"mode":"head","code":"564cf73fd721","view":"near-lit","median":1641.3,"least":1585.4,"greatest":1699.4,"draws":30,"drawCalls":146,"triangles":356299,"sha":null}
+W1 {"leg":1,"mode":"head","code":"564cf73fd721","view":"look-rough-draw","median":2210.7,"least":2158.2,"greatest":2344.2,"draws":30,"drawCalls":254,"triangles":1129754,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+W1 {"leg":2,"mode":"trial","code":"1dae8d61ba88","view":"near-lit","median":1634.7,"least":1588.8,"greatest":1671.7,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":2,"mode":"trial","code":"1dae8d61ba88","view":"look-rough-draw","median":2191.5,"least":2138.9,"greatest":2306.4,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w3 code 564cf73fd721
+W1 {"leg":3,"mode":"head","code":"564cf73fd721","view":"near-lit","median":1639.4,"least":1585.5,"greatest":1700.7,"draws":30,"drawCalls":146,"triangles":356299,"sha":null}
+W1 {"leg":3,"mode":"head","code":"564cf73fd721","view":"look-rough-draw","median":2237.3,"least":2150.6,"greatest":2339.2,"draws":30,"drawCalls":254,"triangles":1129754,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+W1 {"leg":4,"mode":"trial","code":"1dae8d61ba88","view":"near-lit","median":1635.9,"least":1582.5,"greatest":1709.9,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":4,"mode":"trial","code":"1dae8d61ba88","view":"look-rough-draw","median":2195.5,"least":2103.3,"greatest":2288.4,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w3 code 564cf73fd721
+W1 {"leg":5,"mode":"head","code":"564cf73fd721","view":"near-lit","median":1640.6,"least":1595.5,"greatest":1755,"draws":30,"drawCalls":146,"triangles":356299,"sha":null}
+W1 {"leg":5,"mode":"head","code":"564cf73fd721","view":"look-rough-draw","median":2198.9,"least":2152.3,"greatest":2307.7,"draws":30,"drawCalls":254,"triangles":1129754,"sha":null}
+SERVED FROM /dev/shm/q3/dist_w5 code 1dae8d61ba88
+W1 {"leg":6,"mode":"trial","code":"1dae8d61ba88","view":"near-lit","median":1655.9,"least":1601,"greatest":1734.7,"draws":30,"drawCalls":147,"triangles":356315,"sha":null}
+W1 {"leg":6,"mode":"trial","code":"1dae8d61ba88","view":"look-rough-draw","median":2198.6,"least":2145.4,"greatest":2283.6,"draws":30,"drawCalls":255,"triangles":1129770,"sha":null}
+W1_DONE /dev/shm/q3/w5x

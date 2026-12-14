@@ -1,0 +1,59 @@
+steps 604
+== there-1: steps 151; whole-leg sum of first frames base 54682 ms trial 58410 ms; steady sum base 32516 trial 30590; worst frame base 18207 trial 18158; pictures same hash 144 of 151
+  i  0 z   53.0 x 21.8 [ca,fr,ra] lamps on base 3 trial 1 | first frame base  18207 trial  18158 (extra over steady: base +18083 trial +18044) | steady base   124 trial   113
+  i 21 z    1.0 x  0.0 [ca,fr,ra,pi,tr,br] lamps on base 3 trial 3 | first frame base   1056 trial   2721 (extra over steady: base  +886 trial +2504) | steady base   170 trial   216
+  i 24 z   -2.0 x  0.0 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    106 trial   1974 (extra over steady: base    +5 trial +1556) | steady base   101 trial   418
+  i 69 z  -39.8 x  6.7 [pi,tr,br] lamps on base 3 trial 2 | first frame base     81 trial     77 (extra over steady: base    +5 trial    +6) | steady base    76 trial    71
+  i 74 z  -39.8 x  5.7 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    119 trial    106 (extra over steady: base    +7 trial    +4) | steady base   113 trial   101
+  i 93 z  -53.0 x  0.0 [fr,ra,pi,tr,br,ke,ga,bu] lamps on base 3 trial 2 | first frame base   2825 trial   3125 (extra over steady: base +2389 trial +2731) | steady base   436 trial   394
+  i 95 z  -55.0 x  0.0 [pi,br,ke,ga,bu] lamps on base 3 trial 1 | first frame base    401 trial   2153 (extra over steady: base    +9 trial +1762) | steady base   392 trial   391
+== back-1: steps 151; whole-leg sum of first frames base 31101 ms trial 30032 ms; steady sum base 28958 trial 26187; worst frame base 1638 trial 1658; pictures same hash 135 of 151
+  i  0 z -110.0 x  0.0 [pi,br,ke,ga,bu] lamps on base 3 trial 1 | first frame base   1638 trial   1658 (extra over steady: base +1114 trial  +988) | steady base   524 trial   670
+  i 56 z  -54.0 x  0.0 [fr,ra,pi,tr,br,ke,ga,bu] lamps on base 3 trial 2 | first frame base    302 trial    727 (extra over steady: base   +61 trial  +469) | steady base   241 trial   258
+  i 58 z  -52.0 x  0.0 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    157 trial    152 (extra over steady: base   +27 trial   +27) | steady base   130 trial   125
+  i 77 z  -39.8 x  6.7 [pi,tr,br] lamps on base 3 trial 2 | first frame base     86 trial     88 (extra over steady: base    +7 trial   +11) | steady base    79 trial    78
+  i 82 z  -39.8 x  5.7 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    116 trial    105 (extra over steady: base    +3 trial   -28) | steady base   113 trial   133
+  i127 z   -1.0 x  0.0 [ca,fr,ra,pi,tr,br] lamps on base 3 trial 3 | first frame base    475 trial   1063 (extra over steady: base  +276 trial  +872) | steady base   199 trial   192
+  i130 z    2.0 x  0.0 [ca,fr,ra] lamps on base 3 trial 1 | first frame base    125 trial    300 (extra over steady: base   -27 trial  +208) | steady base   152 trial    92
+== there-2: steps 151; whole-leg sum of first frames base 33229 ms trial 30965 ms; steady sum base 32552 trial 30495; worst frame base 583 trial 553; pictures same hash 144 of 151
+  i  0 z   53.0 x 21.8 [ca,fr,ra] lamps on base 3 trial 1 | first frame base    102 trial     75 (extra over steady: base   -30 trial    +2) | steady base   132 trial    73
+  i 21 z    1.0 x  0.0 [ca,fr,ra,pi,tr,br] lamps on base 3 trial 3 | first frame base    166 trial    163 (extra over steady: base    +3 trial    +1) | steady base   163 trial   162
+  i 24 z   -2.0 x  0.0 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    136 trial    100 (extra over steady: base   +32 trial    +4) | steady base   104 trial    97
+  i 69 z  -39.8 x  6.7 [pi,tr,br] lamps on base 3 trial 2 | first frame base     84 trial     81 (extra over steady: base    -1 trial    +8) | steady base    84 trial    74
+  i 74 z  -39.8 x  5.7 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    114 trial    116 (extra over steady: base    +1 trial    +6) | steady base   113 trial   110
+  i 93 z  -53.0 x  0.0 [fr,ra,pi,tr,br,ke,ga,bu] lamps on base 3 trial 2 | first frame base    463 trial    469 (extra over steady: base   +56 trial   -38) | steady base   407 trial   507
+  i 95 z  -55.0 x  0.0 [pi,br,ke,ga,bu] lamps on base 3 trial 1 | first frame base    442 trial    410 (extra over steady: base   -39 trial   -63) | steady base   481 trial   472
+== back-2: steps 151; whole-leg sum of first frames base 30106 ms trial 27503 ms; steady sum base 29485 trial 26969; worst frame base 597 trial 528; pictures same hash 135 of 151
+  i  0 z -110.0 x  0.0 [pi,br,ke,ga,bu] lamps on base 3 trial 1 | first frame base    514 trial    424 (extra over steady: base    +0 trial   -55) | steady base   514 trial   480
+  i 56 z  -54.0 x  0.0 [fr,ra,pi,tr,br,ke,ga,bu] lamps on base 3 trial 2 | first frame base    289 trial    252 (extra over steady: base   +17 trial   +19) | steady base   272 trial   233
+  i 58 z  -52.0 x  0.0 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    202 trial    127 (extra over steady: base   +38 trial   -19) | steady base   165 trial   146
+  i 77 z  -39.8 x  6.7 [pi,tr,br] lamps on base 3 trial 2 | first frame base     84 trial     95 (extra over steady: base    +6 trial    +6) | steady base    77 trial    89
+  i 82 z  -39.8 x  5.7 [fr,ra,pi,tr,br] lamps on base 3 trial 2 | first frame base    119 trial    127 (extra over steady: base    -2 trial   -61) | steady base   121 trial   188
+  i127 z   -1.0 x  0.0 [ca,fr,ra,pi,tr,br] lamps on base 3 trial 3 | first frame base    212 trial    216 (extra over steady: base    +6 trial   +21) | steady base   205 trial   195
+  i130 z    2.0 x  0.0 [ca,fr,ra] lamps on base 3 trial 1 | first frame base    124 trial    121 (extra over steady: base   +11 trial   +29) | steady base   112 trial    92
+== extra ms of the first frame over the steady frame, top 12 steps of the trial (any step)
+  there-1 i0 z53.0 trial extra +18044 (base extra +18083) change False lampchange False
+  there-1 i93 z-53.0 trial extra +2731 (base extra +2389) change True lampchange False
+  there-1 i21 z1.0 trial extra +2504 (base extra +886) change True lampchange True
+  there-1 i95 z-55.0 trial extra +1762 (base extra +9) change True lampchange True
+  there-1 i24 z-2.0 trial extra +1556 (base extra +5) change True lampchange True
+  back-1 i0 z-110.0 trial extra +988 (base extra +1114) change False lampchange False
+  back-1 i127 z-1.0 trial extra +872 (base extra +276) change True lampchange True
+  back-1 i56 z-54.0 trial extra +469 (base extra +61) change True lampchange True
+  back-1 i130 z2.0 trial extra +208 (base extra -27) change True lampchange True
+  back-1 i34 z-76.0 trial extra +190 (base extra +105) change False lampchange False
+  back-1 i99 z-29.0 trial extra +145 (base extra +121) change False lampchange False
+  back-1 i12 z-98.0 trial extra +137 (base extra -35) change False lampchange False
+== same, top 12 of the baseline
+  there-1 i0 z53.0 base extra +18083 (trial extra +18044) change False lampchange False
+  there-1 i93 z-53.0 base extra +2389 (trial extra +2731) change True lampchange False
+  back-1 i0 z-110.0 base extra +1114 (trial extra +988) change False lampchange False
+  there-1 i21 z1.0 base extra +886 (trial extra +2504) change True lampchange True
+  back-1 i127 z-1.0 base extra +276 (trial extra +872) change True lampchange True
+  there-1 i111 z-71.0 base extra +129 (trial extra -5) change False lampchange False
+  back-2 i6 z-104.0 base extra +122 (trial extra -124) change False lampchange False
+  back-1 i99 z-29.0 base extra +121 (trial extra +145) change False lampchange False
+  there-2 i66 z-39.8 base extra +115 (trial extra +6) change False lampchange False
+  there-2 i110 z-70.0 base extra +113 (trial extra -36) change False lampchange False
+  there-1 i109 z-69.0 base extra +112 (trial extra +79) change False lampchange False
+  back-2 i28 z-82.0 base extra +109 (trial extra -0) change False lampchange False

@@ -1,0 +1,13 @@
+free disk: 1.4 GB; work.freeDiskGb asks 10 GB -- SHORT
+SERVED FROM /dev/shm/q3/dist code 0b2f3ed1edd7
+gallery-back-rough 0f85c112684f 23582 ms frame median 1609.5 least 1551.5 calls 627 triangles undefined
+gallery-fwd-rough c062cf71084b 1885 ms frame median 1700.4 least 1665.1 calls 134 triangles undefined
+walk-back-near-rough d88998fa5d4b 1097 ms frame median 1093.4 least 1053.1 calls 126 triangles undefined
+walk-door-close-rough 67f87b8382f5 1399 ms frame median 1280.5 least 1213.5 calls 117 triangles undefined
+walk-back-mid-rough e05cfb953a6e 1732 ms frame median 1721.0 least 1669.7 calls 151 triangles undefined
+gallery-s08-rough 391e30932e39 19635 ms frame median - least - calls 1092 triangles undefined
+gallery-s08-film 435bc493abd3 54703 ms frame median - least - calls 9168 triangles undefined
+gallery-look-film 008c0b8929f1 54716 ms frame median - least - calls 9008 triangles undefined
+console lines of concern 0 []
+VIEWS_DONE out/work/q3/t3
+after views / free 1413 MB
