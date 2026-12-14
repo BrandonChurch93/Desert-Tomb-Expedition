@@ -288,3 +288,90 @@ export async function loadCampAreaHero(
     },
   };
 }
+
+export interface LoadedCampAsset {
+  readonly group: THREE.Group;
+  readonly meshes: readonly THREE.Mesh[];
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the Blender-authored red sandstone cliffs (`camp.red-rock-cliffs`)
+ * with seamless Cycles-baked sedimentary strata Albedo, Normal, and ORM maps.
+ */
+export async function loadCampRedRockCliffs(
+  cliffMaterialTemplate: THREE.MeshStandardMaterial,
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_red_rock_cliffs.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_red_rock_cliffs_orm.png`, false),
+  ]);
+
+  for (const tex of [albedoTex, normalTex, ormTex]) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.flipY = false;
+    tex.needsUpdate = true;
+  }
+
+  const mat = cliffMaterialTemplate.clone();
+  mat.name = 'camp_red_rock_cliffs_baked';
+  mat.map = albedoTex;
+  mat.normalMap = normalTex;
+  mat.normalScale = new THREE.Vector2(0.82, 0.82);
+  mat.aoMap = ormTex;
+  mat.aoMapIntensity = 0.65;
+  mat.roughnessMap = ormTex;
+  mat.roughness = 0.96;
+  mat.metalness = 0.02;
+  mat.vertexColors = true;
+  mat.onBeforeCompile = cliffMaterialTemplate.onBeforeCompile;
+  mat.customProgramCacheKey = cliffMaterialTemplate.customProgramCacheKey;
+  mat.needsUpdate = true;
+
+  const group = new THREE.Group();
+  group.name = 'camp_red_rock_cliffs_asset';
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const partId = 'camp.red-rock-cliffs';
+  const standin = isPartStandIn(partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
