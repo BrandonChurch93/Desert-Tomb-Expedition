@@ -1162,9 +1162,11 @@ export function buildCanyonCliffsGeometry(
       } else if (spec.id === 'cliff_bend_fill_1') {
         // Sculpt upper summit above the mouth rim into a natural stepped red-sandstone mesa ridge
         // (keeping the center peak >20m for layout bounds while dropping the blocky -X/+X corners cleanly)
+        const endTaperScale = nightLowDetail ? 0.55 : 1.0;
         const endTaper =
-          smoothstep(0.32, 0.0, uAlong) * 5.8 +
-          smoothstep(0.68, 1.0, uAlong) * 5.4;
+          (smoothstep(0.32, 0.0, uAlong) * 5.8 +
+            smoothstep(0.68, 1.0, uAlong) * 5.4) *
+          endTaperScale;
         const zEdgeNorm = Math.abs(z) / (sz * 0.5);
         const rimRound = smoothstep(0.45, 1.0, zEdgeNorm) * smoothstep(0.58, 1.0, hNorm) * 1.4;
         crestDrop += endTaper + rimRound;

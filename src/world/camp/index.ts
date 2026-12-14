@@ -530,12 +530,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
     groundShadowMesh.visible = nightBlend < 0.05;
-    const useNightCliffs = nightBlend > 0.5;
+    const useNightCliffs = nightBlend > 0.99;
     const targetCliffsGeom = useNightCliffs ? cliffsNightGeom : cliffsGeom;
     if (cliffsMesh.geometry !== targetCliffsGeom) {
       cliffsMesh.geometry = targetCliffsGeom;
     }
     cliffsMesh.castShadow = !useNightCliffs;
+    materials.sunsetSky.opacity = Math.max(0, 1 - nightBlend);
     sunsetSkyMesh.visible = !useNightCliffs;
     cliffsMesh.visible = true;
     cliffsMesh.renderOrder = useNightCliffs ? 5 : 0;
