@@ -18,6 +18,11 @@
       "glb": "burial_sarcophagus_lid.glb",
       "triangles": 838,
       "moves": true
+    },
+    "burial_sarcophagus_lock": {
+      "glb": "burial_sarcophagus_lock.glb",
+      "triangles": 512,
+      "moves": false
     }
   },
   "materials": {
@@ -98,7 +103,7 @@
   "lid": {
     "mesh": "burial_sarcophagus_lid",
     "restCentre": [
-      0.0,
+      0,
       -2.125,
       -110.25
     ],
@@ -110,9 +115,9 @@
     "bytesMax": 15728640
   },
   "totals": {
-    "triangles": 5148,
-    "bytes": 8841370,
-    "megabytes": 13.444
+    "triangles": 5660,
+    "bytes": 9101519,
+    "megabytes": 8.68
   },
   "files": [
     {
@@ -140,6 +145,14 @@
       "triangles": 838
     },
     {
+      "path": "public/assets/burial/chamber/burial_sarcophagus_lock.glb",
+      "kind": "model",
+      "bytes": 29076,
+      "sha256": "9aef28fc0d032bfd31f77841b75e50dabf0c026fa7715487ff6f492b9cfacae0",
+      "mesh": "burial_sarcophagus_lock",
+      "triangles": 512
+    },
+    {
       "path": "public/assets/burial/chamber/burial_gold_albedo.png",
       "kind": "albedo",
       "bytes": 112067,
@@ -149,15 +162,15 @@
     {
       "path": "public/assets/burial/chamber/burial_gold_normal.png",
       "kind": "normal",
-      "bytes": 2354318,
-      "sha256": "1317dcd44fb89b2e8a6e1539cfadc1a3533dd496a693090b4aafdd8c21164876",
+      "bytes": 2432415,
+      "sha256": "cc9b9bea707287a4d9f73ff38eb33729c36663e0e3b064d88381e2fd5558b2dd",
       "material": "burial_gold"
     },
     {
       "path": "public/assets/burial/chamber/burial_gold_orm.png",
       "kind": "orm",
-      "bytes": 869732,
-      "sha256": "77f92b51fbaa23118d4d7ed35ab4869e579f4f42f20af44ec368af8cb6577648",
+      "bytes": 905688,
+      "sha256": "01a4733c2aa3bfb96db142851115d1b8ab899b3e54e33a72f10d7006a5c64d54",
       "material": "burial_gold"
     },
     {
@@ -205,8 +218,8 @@
     {
       "path": "public/assets/burial/chamber/burial_star_albedo.png",
       "kind": "albedo",
-      "bytes": 107063,
-      "sha256": "51313533d74ab1a6fe44f0bb16d12f603f017753fe7b61f4c3224e8a38f25426",
+      "bytes": 109230,
+      "sha256": "e5de8438efba622b08b4dbc757a01a782aef18a80fd1475c7a3fe3a23e5e6c89",
       "material": "burial_star"
     },
     {
@@ -219,8 +232,8 @@
     {
       "path": "public/assets/burial/chamber/burial_star_orm.png",
       "kind": "orm",
-      "bytes": 23389,
-      "sha256": "55b25f0c7ea60d4880a6b6859d4b2bce4b82f3b977315312e5289ba9327f70be",
+      "bytes": 23917,
+      "sha256": "6ae108cf48f9a63e87eae0eae4d621b8ab9741ab6395fdc38281c8c470ecfef4",
       "material": "burial_star"
     },
     {
@@ -233,8 +246,8 @@
     {
       "path": "public/assets/burial/chamber/burial_trim_normal.png",
       "kind": "normal",
-      "bytes": 170158,
-      "sha256": "e83ab8b8b82e5b363dfd49519fc4f694c49a0bf30435dc71617f1b67fd8ab3c8",
+      "bytes": 170792,
+      "sha256": "3ee9fadcd07add90dcba7b3edd7b226e6eab24a695eb3045e10232b93c08736e",
       "material": "burial_trim"
     },
     {
@@ -268,8 +281,8 @@
     {
       "path": "public/assets/burial/chamber/burial_light_fires.png",
       "kind": "lightmap",
-      "bytes": 758709,
-      "sha256": "a4070420863607db14d7997e59652d73138d7ad47faa3bd95713d2e66399e625"
+      "bytes": 872400,
+      "sha256": "0bdde44912ba514a586f165635285710c114fb777ead1c3b603ca270f85715e9"
     }
   ]
 }
