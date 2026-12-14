@@ -277,4 +277,30 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(mat.customProgramCacheKey?.()).toContain('camfade');
     escape.dispose();
   });
+
+  it('eliminates one-tick look-back pops for dust sheets, doorway boulder heap, and interior doorway lintels', () => {
+    const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: true, initialProgress: 0.8767 });
+    const dustMesh = escape.group.getObjectByName('escape_dust_sheets') as THREE.Mesh;
+    const lintelsMesh = escape.group.getObjectByName('escape_broken_lintels') as THREE.Mesh;
+
+    // Looking back from outside doorway at z = 7.6 m (tick 23828): dust sheets already faded near 0
+    // and interior broken lintels do not protrude outside the sealed doorway.
+    escape.setEyePosition([0, 0.72, 7.6]);
+    escape.update(1.0);
+    expect((dustMesh.material as THREE.MeshBasicMaterial).opacity).toBeLessThan(0.02);
+    expect(lintelsMesh.visible).toBe(false);
+
+    // At progress >= 0.98 while still near doorway (z = 8.1 m, tick 23840): doorwayHeapMesh stays visible
+    escape.setEscapeProgress(0.985);
+    escape.setEyePosition([0, 0.72, 8.1]);
+    escape.update(1.1);
+    expect(escape.doorwayHeapMesh.visible).toBe(true);
+
+    // Past the canyon mouth (z >= 18 m, escape.s13b): doorwayHeapMesh culls cleanly
+    escape.setEyePosition([1.15, 0.72, 23.64]);
+    escape.update(1.2);
+    expect(escape.doorwayHeapMesh.visible).toBe(false);
+
+    escape.dispose();
+  });
 });
