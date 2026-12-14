@@ -10,6 +10,8 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { createSouthDoorwayScissor } from './doorwayScissor';
+import { createShellLiner } from './shellLiner';
 import {
   applyGalleryGrounding,
   applyGalleryCeilingBounce,
@@ -26,10 +28,12 @@ import {
   applyGalleryFireLight,
   computeBakeTint,
   createGalleryEnvCapture,
+  createGalleryLampList,
   createGalleryLightUniforms,
   GALLERY_LIGHTING_CONFIG,
   GALLERY_NO_LIGHT_CAP,
   type GalleryEnvCapture,
+  type GalleryLampList,
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
@@ -102,6 +106,9 @@ export interface ArchLightFile {
 export const ARCH_NO_LIGHT_CAP = GALLERY_NO_LIGHT_CAP;
 export const ARCH_TORCH_LIGHT_CAP = GALLERY_LIGHTING_CONFIG.torchLightCap;
 
+/** From this far before the south end wall's front (m) its list leaves the fixed torches' glint out; nearer, and behind, it is kept. */
+export const ARCH_WALL_GLINT_FROM_M = 0.3;
+
 /** Where the zone picture that the gold mirrors is taken: the aisle, among the six torches LOOK has lit. */
 export const ARCH_MIRROR_AT: readonly [number, number, number] = GALLERY_LIGHTING_CONFIG.zoneMirrorAt;
 
@@ -113,6 +120,7 @@ export const ARCH_PART_IDS: Record<string, string> = {
   sand: 'ramp.stone-floor-slabs',
   wall_side: 'gallery.painted-side-walls-of-the-gallery',
   end_wall: 'gallery.painted-side-walls-of-the-gallery',
+  end_wall_south: 'gallery.painted-side-walls-of-the-gallery',
   beam: 'gallery.beams-along-the-gallery-with-a-row-of-small-upri',
   ceiling: 'gallery.star-painted-ceilings',
   ceiling_crack: 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s',
@@ -245,7 +253,7 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r9`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r15`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -262,7 +270,7 @@ vSandLocalPos = position;
 // and float it slightly above y=0 so the feathered alpha apron blends over bright stone
 // while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
 float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
-transformed.x -= sign(position.x) * 0.52 * sandLipT;
+transformed.x -= sign(position.x) * 0.54 * sandLipT;
 transformed.y = max(transformed.y, 0.005 * sandLipT);`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -286,26 +294,256 @@ float sandValNoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 float sandEdgeFbm(vec2 p) {
-  float v = 0.0;
-  v += 0.55 * sandValNoise(p);
-  v += 0.30 * sandValNoise(p * 2.7 + vec2(13.1, 7.4));
-  v += 0.15 * sandValNoise(p * 7.9 + vec2(3.7, 19.2));
-  return v;
+  return sandValNoise(p * 1.15);
 }`,
       )
       .replace(
         '#include <alphamap_fragment>',
         `#include <alphamap_fragment>
 {
-  float sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
-  float sandGrainN = sandValNoise(vSandLocalPos.xz * 28.0);
-  float edgePerturb = (sandDriftN - 0.5) * 0.022 + (sandGrainN - 0.5) * 0.008;
-  float edgeAlpha = smoothstep(0.001, 0.036, vSandLocalPos.y + edgePerturb);
-  // Keep everything above y=0.040m 100% opaque so dark baked floor shadows stay completely covered.
-  edgeAlpha = mix(edgeAlpha, 1.0, smoothstep(0.034, 0.046, vSandLocalPos.y));
-  diffuseColor.a *= edgeAlpha;
+  float sandDriftN = -1.0;
+  // Only evaluate edge-feather noise in the thin inner apron (y < 0.048 m); thicker outer drifts are 100% opaque.
+  if (vSandLocalPos.y < 0.048) {
+    sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
+    float sandGrainN = fract(dot(floor(vSandLocalPos.xz * 28.0), vec2(0.37, 0.71)));
+    // Feather the sand-drift margin softly across the flagstone joints: scalloped wind tongues (sandDriftN)
+    // plus fine blown-sand grain breakup (sandGrainN) over a 25 mm lip, with a thin wind-blown dust wisp
+    // extending slightly onto the adjacent paving before fading completely to zero at the mesh rim.
+    float edgeScale = 1.0 + (sandDriftN - 0.5) * 1.30 + (sandGrainN - 0.5) * 0.45;
+    float sandLipH = vSandLocalPos.y * edgeScale;
+    float coreAlpha = clamp((sandLipH - 0.004) * 40.0, 0.0, 1.0);
+    float dustWisp = 0.36 * clamp((sandLipH - 0.0012) * 78.0, 0.0, 1.0) * clamp((sandDriftN * 0.65 + sandGrainN * 0.35 - 0.25) * 1.88, 0.0, 1.0);
+    float edgeAlpha = max(coreAlpha, dustWisp);
+    edgeAlpha = mix(edgeAlpha, 1.0, clamp((vSandLocalPos.y - 0.034) * 83.3, 0.0, 1.0));
+    diffuseColor.a *= edgeAlpha;
+  }
+  // Sand banked against the plinths' bases (1.6 m x 1.2 m, every 3.5 m, inner faces 2.65 m from the middle line; the
+  // broken one on the left is left alone): only near the plinth zone (|x| > 2.22 m, z < 13.05 m) can bankD < 0.42.
+  if (abs(vSandLocalPos.x) > 2.22 && vSandLocalPos.z < 13.05) {
+    float plinthZ = vSandLocalPos.z - 1.45;
+    float plinthK = clamp(floor(plinthZ / 3.5 + 0.5), -4.0, 3.0);
+    vec2 plinthD = max(abs(vec2(abs(vSandLocalPos.x) - 3.45, plinthZ - 3.5 * plinthK)) - vec2(0.8, 0.6), 0.0);
+    float bankD = length(plinthD);
+    if (bankD < 0.42 && !(vSandLocalPos.x < 0.0 && plinthK == 1.0)) {
+      if (sandDriftN < 0.0) sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
+      float bankCrest = (bankD - 0.045 - 0.06 * sandDriftN) / 0.035;
+      float bankCorner = 1.0 + 0.55 * clamp(min(plinthD.x, plinthD.y) * 25.0, 0.0, 1.0);
+      float bank = -0.36 * exp(-bankD / 0.022)
+        + 0.16 * exp(-bankCrest * bankCrest) * bankCorner
+        + 0.05 * sin(bankD * 174.5 + 6.0 * sandDriftN) * clamp(1.0 - bankD / 0.34, 0.0, 1.0) * clamp(bankD * 10.0, 0.0, 1.0);
+      diffuseColor.rgb *= 1.0 + bank * clamp((0.42 - bankD) * 12.5, 0.0, 1.0);
+    }
+  }
 }`,
       );
+  };
+  material.needsUpdate = true;
+}
+
+/**
+ * The doorway from the key room in the hall's near end wall: its jambs, lintel and reveals are carved limestone, not
+ * blue plaster flush with the mural (quality 3, trial 23). The south wall's two mural panels read every texel of the
+ * side walls' tile, so nothing can be painted into a map for the pier without showing on them; this band is worked
+ * out from the wall's own local position instead (x across, y up from the floor, z toward the hall: jamb fronts at
+ * z 0, the hood over the door at 0.075, the mural 0.07 behind the jambs, the reveals back to -0.32).
+ * No new texture, mesh, triangle or draw call; only this wall's material.
+ */
+function applySouthDoorArchitrave(material: THREE.MeshStandardMaterial): void {
+  const prevCompile = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_architrave_r11`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prevCompile(shader, renderer);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vArchPos;
+flat varying float vArchFace;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vArchPos = position;
+vArchFace = normal.z > 0.5 ? 0.0 : (abs(normal.x) > 0.5 ? 1.0 : (normal.y < -0.5 ? 2.0 : -1.0));`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vArchPos;
+flat varying float vArchFace;
+float archBand(float a, float b, float x) {
+  return clamp((x - (a - 0.004)) * 125.0, 0.0, 1.0) - clamp((x - (b - 0.004)) * 125.0, 0.0, 1.0);
+}
+// A moulding's section across its width: d from the opening's arris outward (m), w the stone's width.
+// Returns the slope of its surface (x) and how light or dark its faces read (y).
+vec2 archSection(float d, float w) {
+  float slope = 0.0;
+  float tone = 1.0;
+  // the arris toward the opening is bevelled off, 4 cm
+  float bevel = 1.0 - clamp((d - 0.036) * 125.0, 0.0, 1.0);
+  slope += 0.75 * bevel;
+  tone += 0.10 * bevel;
+  tone -= 0.20 * archBand(0.040, 0.052, d);
+  // a step up to the outer fascia: a dark line in its corner, a light one on its arris
+  float stepped = clamp((w - 0.2) * 10.0, 0.0, 1.0);   // the narrow lintel has no room for it
+  tone -= stepped * 0.45 * archBand(0.076, 0.096, d);
+  tone += stepped * 0.15 * archBand(0.096, 0.116, d);
+  tone -= stepped * 0.07 * clamp((d - 0.112) * 125.0, 0.0, 1.0);
+  slope += stepped * 0.8 * archBand(0.092, 0.112, d);
+  // a roll along the outer edge, in a quirk
+  float r = min(0.040, 0.24 * w);
+  float c = w - r;
+  tone -= 0.48 * archBand(c - r - 0.022, c - r, d);
+  float t = clamp((d - c) / r, -1.0, 1.0);
+  float roll = clamp((d - (c - r - 0.004)) * 125.0, 0.0, 1.0);
+  slope -= roll * t * inversesqrt(max(1.0 - t * t, 0.10));
+  tone -= roll * 0.28 * t;
+  return vec2(slope, tone);
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+vec2 archSlope = vec2(0.0);
+float archStone = 0.0;
+{
+  vec3 ap = vArchPos;
+  float ax = abs(ap.x);
+  if (ax < 1.0 && ap.y < 4.25) {
+    float archTone = 1.0;
+    float archGlyph = 0.0;
+    if (vArchFace < 0.5 && vArchFace > -0.5) {
+      if (ap.z > 0.04) {
+        // the hood's face: its lowest 0.165 m (the tile's stripes) is the lintel; over it the painted panel
+        float e = ap.y - 2.005;
+        if (e < 0.165) {
+          archStone = 1.0;
+          vec2 sec = archSection(e, 0.165);
+          archSlope.y = sec.x;
+          archTone = sec.y + 0.06 * (1.0 - clamp(e * 20.0, 0.0, 1.0));
+        } else {
+          // the plaster panel lies behind the stone: a line of shade where it meets the lintel
+          archTone = mix(0.50, 1.0, clamp((e - 0.165) * 33.33, 0.0, 1.0));
+        }
+      } else if (ap.z > -0.03) {
+        // the jambs' fronts
+        archStone = 1.0;
+        vec2 sec = archSection(ax - 0.5, 0.4);
+        archSlope.x = sign(ap.x) * sec.x;
+        archTone = sec.y;
+        archTone *= mix(0.78, 1.0, clamp((2.005 - ap.y) * 10.5, 0.0, 1.0));    // under the hood, softened by warm floor bounce
+        archTone *= 1.0 - 0.45 * archBand(1.094, 1.106, ap.y);                // a bed joint: two blocks to a jamb
+        archTone *= ap.y > 1.1 ? 0.93 : 1.0;                                  // the upper block a shade darker
+        archGlyph = archBand(0.140, 0.300, ax - 0.5);                        // the cartouche column, cut into the fascia
+      } else {
+        // the mural beside and over the pier: a line of shade where plaster meets stone
+        float g = max(ax - 0.9, ap.y - 4.15);
+        archTone = mix(0.55, 1.0, clamp(g * 18.18, 0.0, 1.0));
+      }
+    } else if (vArchFace > 0.5 && vArchFace < 1.5 && (ax < 0.7 || ap.y < 2.17)) {
+      // the reveals in the opening darken toward the key room; the jambs' and lintel's thin outer sides are plain
+      // stone, the painted hood's sides above them stay plaster
+      archStone = 1.0;
+      archTone = ax < 0.7 ? mix(0.42, 1.0, clamp((ap.z + 0.32) * 3.226, 0.0, 1.0)) * (1.0 - 0.45 * archBand(1.094, 1.106, ap.y)) : 0.82;
+    } else if (vArchFace > 1.5) {
+      // the head of the opening and the hood's soffit: soft warm indirect bounce from the hall floor sand
+      archStone = 1.0;
+      archTone = mix(0.54, 0.98, clamp((ap.z + 0.32) * 3.125, 0.0, 1.0));
+    }
+    if (archStone > 0.5) {
+      // limestone, toned to sit with the hall's plinths and column shafts under this wall's stronger light;
+      // zero extra texture fetches: lightweight trig-free horizontal sedimentary limestone strata + existing diffuseColor glyph cut
+      float g1 = abs(fract(ap.y * 3.34 + ap.x * 0.56) * 2.0 - 1.0) * 2.0 - 1.0;
+      float g2 = abs(fract(ap.y * 8.43 - ap.z * 1.75) * 2.0 - 1.0) * 2.0 - 1.0;
+      float grain = 0.88 + 0.07 * g1 + 0.05 * g2;
+      vec3 stone = vec3(0.094, 0.069, 0.041) * grain;
+      if (vArchFace > 1.5 || (vArchFace < 0.5 && vArchFace > -0.5 && ap.y > 1.88 && ap.y < 2.06)) {
+        float warmZone = vArchFace > 1.5 ? 1.0 : (1.0 - clamp(abs(ap.y - 2.005) * 10.0, 0.0, 1.0));
+        stone *= mix(vec3(1.0), vec3(1.22, 1.10, 0.90), warmZone);
+      }
+      if (archGlyph > 0.0) {
+        // the jamb's column of signs is cut into the stone: darker in the cut, a trace of gilding left in it
+        float cut = clamp((diffuseColor.r - diffuseColor.b) * 5.0, 0.0, 1.0) * archGlyph;
+        archTone *= 1.0 - 0.52 * cut;
+        stone = mix(stone, diffuseColor.rgb * 0.5, 0.10 * cut);
+      }
+      diffuseColor.rgb = stone * archTone;
+    } else {
+      diffuseColor.rgb *= archTone;
+    }
+  }
+}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+if (archStone > 0.5 && (archSlope.x != 0.0 || archSlope.y != 0.0)) {
+  normal = normalize(normal + archSlope.x * viewMatrix[0].xyz - archSlope.y * viewMatrix[1].xyz);
+}`,
+      )
+      .replace(
+        '#include <lights_fragment_maps>',
+        `#include <lights_fragment_maps>
+#ifdef USE_LIGHTMAP
+if (abs(vArchPos.x) < 1.0 && vArchPos.y < 2.25) {
+  float recessFront = clamp((vArchPos.z + 0.32) * 3.125, 0.0, 1.0);
+  if (vArchFace > 1.5) {
+    // downward-facing lintel soffit: warm indirect bounce from the lit hall floor sand
+    irradiance += vec3(3.10, 1.82, 0.78) * recessFront * lightMapIntensity;
+  } else if (vArchFace > 0.5 && abs(vArchPos.x) < 0.7) {
+    // inner doorway jamb reveals: warm sand-floor bounce strongest near the upper soffit recess
+    float upperReveal = 0.55 + 0.65 * clamp((vArchPos.y - 0.95) * 0.95, 0.0, 1.0);
+    irradiance += vec3(2.45, 1.44, 0.62) * recessFront * upperReveal * lightMapIntensity;
+  } else if (vArchFace < 0.5 && vArchFace > -0.5 && vArchPos.y > 1.86 && vArchPos.y < 2.06) {
+    // shadowed under-lintel overhang lip & lowest bevel: subtle warm bounce from hall floor sand
+    float lipBand = 1.0 - clamp(abs(vArchPos.y - 2.005) * 11.0, 0.0, 1.0);
+    irradiance += vec3(0.95, 0.54, 0.22) * lipBand * lightMapIntensity;
+  }
+}
+#endif`,
+      );
+  };
+  material.needsUpdate = true;
+}
+
+/**
+ * Subtle bevelled limestone threshold sill and wind-blown sand dust along the Key Room doorway
+ * entry lip on the gallery floor (`vGalleryPoolPos.z > -71.30`, `|x| < 1.30` in world space).
+ * Zero added geometry, draw calls, texture fetches, or varyings (reuses `vGalleryPoolPos` from
+ * `applyGalleryGrounding`); gated to the doorway entry band only.
+ */
+function applySouthDoorThreshold(material: THREE.MeshStandardMaterial): void {
+  const prevCompile = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_south_door_threshold_r4`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prevCompile(shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+if (vGalleryPoolPos.z > -71.25 && abs(vGalleryPoolPos.x) < 1.20) {
+  float tx = abs(vGalleryPoolPos.x);
+  float tz = vGalleryPoolPos.z + 87.35;
+  float ripple = fract(dot(floor(vGalleryPoolPos.xz * 22.0), vec2(0.37, 0.71)));
+  float sillX = clamp((0.60 - tx) * 10.0, 0.0, 1.0);
+  float sillZ = clamp((tz - 16.66) * 14.0, 0.0, 1.0);
+  float sillMask = sillX * sillZ;
+  if (sillMask > 0.0) {
+    float bevelCrest = clamp((tz - 16.67) * 16.0, 0.0, 1.0) * clamp((16.86 - tz) * 12.0, 0.0, 1.0);
+    float innerFade = 1.0 - 0.22 * clamp((tz - 16.88) * 4.0, 0.0, 1.0);
+    float jambSeat = 1.0 - 0.24 * clamp((tx - 0.42) * 9.0, 0.0, 1.0);
+    vec3 sillStone = vec3(0.58, 0.44, 0.28) * ((0.94 + 0.12 * ripple) * innerFade * jambSeat * (1.0 + 0.46 * bevelCrest));
+    diffuseColor.rgb = mix(diffuseColor.rgb, sillStone, 0.90 * sillMask);
+  }
+  float stepGroove = sillX * clamp((tz - 16.59) * 16.0, 0.0, 1.0) * clamp((16.71 - tz) * 20.0, 0.0, 1.0);
+  diffuseColor.rgb *= 1.0 - 0.32 * stepGroove;
+  float dustW = clamp((1.15 - tx) * 1.5, 0.0, 1.0);
+  float dustZ = clamp((tz - (16.16 + 0.08 * ripple)) * 2.4, 0.0, 1.0) * clamp((16.86 - tz) * 6.0, 0.0, 1.0);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.50, 0.29), dustW * dustZ * (0.36 + 0.22 * ripple));
+}`,
+    );
   };
   material.needsUpdate = true;
 }
@@ -469,6 +707,46 @@ export async function loadGalleryArchitecture(
     uArchFixed: unifiedUniforms.uGalleryFixed,
   };
 
+  const unlitGalleryClear = new THREE.Color().setRGB(0.024, 0.028, 0.040, THREE.LinearSRGBColorSpace);
+  const unlitEmissiveFloor = new THREE.Color().setRGB(0.0055, 0.0070, 0.0110, THREE.LinearSRGBColorSpace);
+  const clearScratch = new THREE.Color();
+  let baseUnlitShare = 0;
+  let unlitShare = 0;
+  let burialLights: THREE.PointLight[] | null = null;
+  const burialLightPos = new THREE.Vector3();
+  const syncUnlitFloor = (scene?: THREE.Scene): void => {
+    let target = baseUnlitShare;
+    if (target > 0 && scene) {
+      if (!burialLights) {
+        burialLights = [];
+        scene.traverse((o) => {
+          if (o instanceof THREE.PointLight) {
+            o.getWorldPosition(burialLightPos);
+            if (burialLightPos.z < -105.0) burialLights!.push(o);
+          }
+        });
+      }
+      for (const l of burialLights) {
+        if (l.visible && l.intensity > 0.01) {
+          target = 0;
+          break;
+        }
+      }
+    }
+    if (target !== unlitShare) {
+      unlitShare = target;
+      sumDirty = true;
+      emissiveScratch.copy(unlitEmissiveFloor).multiplyScalar(unlitShare);
+      for (const [mat, base] of baseEmissives) {
+        if (unlitShare <= 0) {
+          mat.emissive.copy(base);
+        } else {
+          mat.emissive.copy(base).add(emissiveScratch);
+        }
+      }
+      envCapture.markDirty();
+    }
+  };
   let sumDirty = true;
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty) return;
@@ -484,7 +762,12 @@ export async function loadGalleryArchitecture(
     renderer.shadowMap.autoUpdate = false;
     renderer.autoClear = true;
     renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(0x000000, 1);
+    if (unlitShare <= 0) {
+      renderer.setClearColor(0x000000, 1);
+    } else {
+      clearScratch.copy(unlitGalleryClear).multiplyScalar(unlitShare);
+      renderer.setClearColor(clearScratch, 1);
+    }
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
@@ -535,6 +818,27 @@ export async function loadGalleryArchitecture(
     list.push(p);
     byPart.set(p.part, list);
   }
+
+  // The south end wall and the sand read their live lamps from a list (lighting.ts, createGalleryLampList) instead of
+  // three's loop, which is written out once for every point light of the whole world. On these two the fixed wall
+  // torches' glint is nothing that shows from the hall (measured: at most 1 of 255 at every judged view and along the
+  // walk to the doorway, reports/gallery, quality 3, win-back 1), so the list leaves it out; the torches' light
+  // itself is in the baked sheets. Seen from the doorway or the Key Room the wall's door reveals do catch the glint
+  // (up to 12 of 255), so there the wall's list keeps it. All other stone keeps three's loop, glint and all.
+  const wallFront = { ready: false, axis: 2, sign: -1, plane: 0 };
+  const cameraBeforeWall = (camera: THREE.Camera): boolean =>
+    wallFront.ready &&
+    (camera.matrixWorld.elements[12 + wallFront.axis] - wallFront.plane) * wallFront.sign > ARCH_WALL_GLINT_FROM_M;
+  const lampLists: Readonly<Record<string, GalleryLampList>> = {
+    end_wall_south: createGalleryLampList({
+      fixed: unifiedUniforms.uGalleryFixed,
+      fixedGlint: (camera) => !cameraBeforeWall(camera),
+    }),
+    sand: createGalleryLampList({ fixed: unifiedUniforms.uGalleryFixed, fixedGlint: false }),
+  };
+  const lampListOfMaterial = new Map<THREE.Material, GalleryLampList>();
+  const lampListFor = (partName: string): GalleryLampList | undefined =>
+    Object.prototype.hasOwnProperty.call(lampLists, partName) ? lampLists[partName] : undefined;
 
   // The parts' files are fetched all at once, but the parts are BUILT in one fixed order, the placement file's.
   // Solid things are drawn in the order their materials were made, and where two parts of the stone meet at one
@@ -598,6 +902,10 @@ export async function loadGalleryArchitecture(
         maxLight: partName === 'torch' ? ARCH_TORCH_LIGHT_CAP : ARCH_NO_LIGHT_CAP,
         instanced: true,
         decodeRgbmPow4: false,
+        // The hall's stone reads the room mirror only where the baked firelight gives it weight: the same pixels,
+        // less time (measured in reports/gallery, quality 3, trial 3).
+        mirrorOnlyWhereUsed: true,
+        lampList: lampListFor(partName),
         // Remove the 0.00 upright-layout-solid shadow rectangle baked onto plinth_broken and plinth top faces
         // (pack_0..3, kingsInBake) by bilinearly interpolating each plinth's own surrounding baked firelight.
         inpaintUv1Rect:
@@ -607,7 +915,7 @@ export async function loadGalleryArchitecture(
               ? [0.045, 0.645, 0.245, 0.925]
               : undefined,
       });
-      if (partName === 'wall_side' || partName === 'end_wall' || partName === 'floor') {
+      if (partName === 'wall_side' || partName === 'end_wall' || partName === 'end_wall_south' || partName === 'floor') {
         // deeper relief: the walls' carved figures and the floor's joints and chips stand out more
         material.normalScale.set(GALLERY_POLISH.reliefNormalScale, GALLERY_POLISH.reliefNormalScale);
       }
@@ -617,6 +925,8 @@ export async function loadGalleryArchitecture(
         applyGalleryGrounding(material, polishUniforms, 'floor');
         if (partName === 'sand') {
           applySandEdgeFeather(material);
+        } else {
+          applySouthDoorThreshold(material);
         }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
         applyGalleryGrounding(material, polishUniforms, 'plinth');
@@ -631,8 +941,17 @@ export async function loadGalleryArchitecture(
       let drawMaterial: THREE.Material = material;
       if (partName === 'ceiling') {
         applyGalleryCeilingBounce(material, polishUniforms);
-      } else if (partName === 'beam' || partName === 'wall_side' || partName === 'end_wall' || partName === 'pillar') {
+      } else if (
+        partName === 'beam' ||
+        partName === 'wall_side' ||
+        partName === 'end_wall' ||
+        partName === 'end_wall_south' ||
+        partName === 'pillar'
+      ) {
         applyGalleryUpperShade(material);
+      }
+      if (partName === 'end_wall_south') {
+        applySouthDoorArchitrave(material);
       }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({
@@ -651,6 +970,8 @@ export async function loadGalleryArchitecture(
       if (!def.alpha) {
         envCapture.registerMaterial(material);
       }
+      const lampList = lampListFor(partName);
+      if (lampList) lampListOfMaterial.set(material, lampList);
       disposables.push(material);
 
       const mesh = new THREE.InstancedMesh(geom, drawMaterial, placings.length);
@@ -719,22 +1040,96 @@ export async function loadGalleryArchitecture(
     }
   }
 
+  // A plain dark liner just outside the hall's stone (shellLiner.ts): a pin-hole where two sheets of stone meet
+  // shows dark, not another room's stone or the bare background.
+  // It is left out of the room capture, so the mirror the gold and stone read is what it was before the liner stood.
+  const shellLiner = createShellLiner({ leftOutWhile: () => envCapture.isCapturing() });
+  group.add(shellLiner.mesh);
+  disposables.push(shellLiner);
+
   envCapture.registerFlush((renderer) => sumLayers(renderer));
   // The first mesh that is drawn sums the sheets before the hall reads them, and updates the room capture.
+  // The world boxes of the listed stone: taken at the first draw, when the hall stands where it is placed.
+  // Which list a mesh reads is settled here, from the material it was built with: a view that swaps the materials
+  // for its own (the clay view) must not change which stone is listed.
+  const lampListOfMesh = new Map<THREE.InstancedMesh, GalleryLampList>();
   for (const mesh of meshes) {
+    const list = Array.isArray(mesh.material) ? undefined : lampListOfMaterial.get(mesh.material);
+    if (list) lampListOfMesh.set(mesh, list);
+  }
+  let stoneBoxTaken = false;
+  const takeStoneBox = (): void => {
+    stoneBoxTaken = true;
+    const hall = new THREE.Box3();
+    const one = new THREE.Box3();
+    const placed = new THREE.Matrix4();
+    for (const mesh of meshes) {
+      const list = lampListOfMesh.get(mesh);
+      const geometryBox = new THREE.Box3().setFromBufferAttribute(
+        mesh.geometry.getAttribute('position') as THREE.BufferAttribute,
+      );
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, placed);
+        one.copy(geometryBox).applyMatrix4(placed).applyMatrix4(mesh.matrixWorld);
+        hall.union(one);
+        list?.box.union(one);
+      }
+    }
+    // the wall's front: its face on the hall's side, along its thin level axis
+    const wall = lampLists.end_wall_south.box;
+    if (!wall.isEmpty()) {
+      const size = wall.getSize(new THREE.Vector3());
+      const axis = size.x < size.z ? 0 : 2;
+      const sign = hall.getCenter(new THREE.Vector3()).getComponent(axis) >= wall.getCenter(new THREE.Vector3()).getComponent(axis) ? 1 : -1;
+      wallFront.axis = axis;
+      wallFront.sign = sign;
+      wallFront.plane = sign > 0 ? wall.max.getComponent(axis) : wall.min.getComponent(axis);
+      wallFront.ready = true;
+    }
+  };
+  // What stands beyond the south end wall is drawn only inside the Key Room doorway's rectangle while the camera
+  // stands in the hall and the hall is closed: its own stone, and the liner behind the stone's seams
+  // (doorwayScissor.ts).
+  const shellParts = new Set(['arch_end_wall_south', 'arch_wall_side', 'arch_floor', 'arch_ceiling', 'arch_beam', 'arch_end_wall']);
+  const doorwayScissor = createSouthDoorwayScissor([...meshes.filter((mesh) => shellParts.has(mesh.name)), shellLiner.mesh]);
+  disposables.push(doorwayScissor);
+  for (const mesh of meshes) {
+    const lampList = lampListOfMesh.get(mesh);
     mesh.onBeforeRender = (renderer, scene, camera) => {
-      if (envCapture.isCapturing() || scene.userData?.skipEnvCapture === true) return;
-      sumLayers(renderer as THREE.WebGLRenderer);
-      envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      doorwayScissor.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
+        syncUnlitFloor(scene as THREE.Scene);
+        sumLayers(renderer as THREE.WebGLRenderer);
+        envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
+      }
+      if (lampList) {
+        // Every draw, room captures too: the lamps stand in view space, so each camera needs its own. LAST, after the
+        // room capture above: a capture draws this same stone through its own cameras and leaves their lamps in
+        // the list, so the list is filled again for the camera of the draw that is about to be made.
+        if (!stoneBoxTaken) takeStoneBox();
+        lampList.update(renderer as THREE.WebGLRenderer, scene, camera);
+      }
     };
   }
 
+  const baseEmissives = new Map<THREE.MeshStandardMaterial, THREE.Color>();
+  for (const m of meshes) {
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    for (const mat of mats) {
+      if (mat instanceof THREE.MeshStandardMaterial && !baseEmissives.has(mat)) {
+        baseEmissives.set(mat, mat.emissive.clone());
+      }
+    }
+  }
+  const emissiveScratch = new THREE.Color();
   const scales = layers.map(() => -1);
   let litKey = '';
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
+      baseUnlitShare = 1 - openingShare(litFlags);
+      syncUnlitFloor();
       envCapture.markDirty();
     }
     layers.forEach((layer, i) => {
