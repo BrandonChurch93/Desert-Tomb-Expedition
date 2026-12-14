@@ -16,9 +16,7 @@ export interface PbrTextureSet {
 
 export interface PillarsTextureAtlas {
   readonly sandstoneFloor: PbrTextureSet;
-  readonly sandstoneWallRelief: PbrTextureSet;
   readonly carvedSandstone: PbrTextureSet;
-  readonly ceilingStone: PbrTextureSet;
   readonly gildedColumn: PbrTextureSet;
   readonly hammeredGold: PbrTextureSet;
   readonly patinatedBronze: PbrTextureSet;
@@ -184,9 +182,7 @@ export function createPillarsTextureAtlas(
   const size = PILLARS_TIER_CONFIG[tier].textureSize;
 
   const hFloor = hashString('pillars.sandstoneFloor');
-  const hWall = hashString('pillars.sandstoneWallRelief');
   const hCarved = hashString('pillars.carvedSandstone');
-  const hCeil = hashString('pillars.ceilingStone');
   const hCol = hashString('pillars.gildedColumn');
   const hGold = hashString('pillars.hammeredGold');
   const hBronze = hashString('pillars.patinatedBronze');
@@ -225,88 +221,6 @@ export function createPillarsTextureAtlas(
   });
 
   // 2. Carved sandstone ashlar wall with hieroglyphic relief registers & rising vertical soot plumes behind flames
-  const sandstoneWallRelief = buildPbrSet(size, size, 5, 1, (u, v, out) => {
-    const cols = 6;
-    const rows = 16;
-    const rowIdx = Math.floor(v * rows);
-    const stagger = (rowIdx % 2) * 0.5;
-    const fu = (u * cols + stagger) % 1;
-    const fv = (v * rows) % 1;
-
-    const n = fbmTiled(seed, hWall, u, v, 8);
-    const fine = tiledNoise2D(seed, hWall ^ 0x451d, u, v, 24);
-    const blockTint = 0.86 + toUnit(hashInts(seed, hWall, Math.floor(u * cols + stagger), rowIdx)) * 0.24;
-    const inJoint = fu < 0.028 || fu > 0.972 || fv < 0.036 || fv > 0.964;
-
-    // Horizontal carved hieroglyphic frieze registers (invented geometric marks)
-    const vBand = (v * 2) % 1;
-    const inReliefBand = (vBand > 0.26 && vBand < 0.44) || (vBand > 0.58 && vBand < 0.74);
-    let glyphDepth = 0;
-    if (inReliefBand && !inJoint) {
-      const gx = (u * 18) % 1;
-      const gy = (v * 20) % 1;
-      const cellIdx = Math.floor(u * 18) + Math.floor(v * 20) * 31;
-      const kind = hashInts(seed, hWall ^ 0x7711, cellIdx, 0) % 4;
-      if (kind === 0) {
-        // Stylized sun disc + bar
-        const d = Math.hypot(gx - 0.5, gy - 0.45);
-        if ((d > 0.12 && d < 0.22) || (gy > 0.72 && gy < 0.82 && gx > 0.2 && gx < 0.8)) glyphDepth = 1;
-      } else if (kind === 1) {
-        // Chevron wave mark
-        const wave = Math.abs(gy - (0.5 + 0.18 * Math.sin(gx * Math.PI * 2)));
-        if (wave < 0.075 && gx > 0.15 && gx < 0.85) glyphDepth = 1;
-      } else if (kind === 2) {
-        // Vertical reed bars
-        if ((Math.abs(gx - 0.34) < 0.06 || Math.abs(gx - 0.66) < 0.06) && gy > 0.18 && gy < 0.82) glyphDepth = 1;
-      } else {
-        // Diamond lozenge
-        if (Math.abs(gx - 0.5) + Math.abs(gy - 0.5) < 0.28 && Math.abs(gx - 0.5) + Math.abs(gy - 0.5) > 0.16) {
-          glyphDepth = 1;
-        }
-      }
-    }
-
-    // Rising vertical charcoal soot plumes from oil-trough flames (CanvasTexture flipY=true: v=1 is floor, v=0 is ceiling)
-    const rise = Math.max(0, Math.min(1, (v - 0.14) / 0.84)); // 0 near upper wall/ceiling, 1 at floor/flame line
-    // Distinct billowing vertical smoke tongues along U so dark soot plumes alternate with firelit stone masonry (matching S04)
-    const tongueA = tiledNoise2D(seed, hWall ^ 0x2201, u, v * 0.14, 3);
-    const tongueB = tiledNoise2D(seed, hWall ^ 0x61a9, u, v * 0.24, 7);
-    const wisp = fbmTiled(seed, hWall ^ 0x3b47, u, v * 0.45, 6);
-    const tongueMask = Math.max(0, Math.min(1, (tongueA * 0.65 + tongueB * 0.35 - 0.18) / 0.68));
-    const plumeHeight = 0.34 + 0.66 * Math.pow(tongueMask, 1.35);
-    const heightEnvelope = Math.max(0, Math.min(1, (rise - (1.0 - plumeHeight) * 0.72) / (0.28 + 0.44 * plumeHeight)));
-    const baseChar = Math.pow(rise, 2.8) * 0.68; // continuous char right along the oil-flame line
-    const plumeChar = Math.pow(heightEnvelope, 1.25) * (0.48 + 0.52 * tongueMask) * (0.76 + 0.32 * wisp);
-    const sootIntensity = Math.max(0, Math.min(0.92, Math.max(baseChar, plumeChar)));
-    const sootMul = 1.0 - sootIntensity;
-
-    let r = (128 + n * 24) * blockTint;
-    let g = (104 + n * 20) * blockTint;
-    let b = (76 + n * 15) * blockTint;
-    let height = 0.66 + n * 0.18 + fine * 0.06;
-    let roughness = Math.min(0.98, 0.88 + fine * 0.08 + sootIntensity * 0.09);
-
-    if (inJoint) {
-      r *= 0.48;
-      g *= 0.46;
-      b *= 0.44;
-      height = 0.2;
-      roughness = 0.96;
-    } else if (glyphDepth > 0) {
-      r *= 0.72;
-      g *= 0.7;
-      b *= 0.66;
-      height = 0.36;
-      roughness = 0.92;
-    }
-
-    // Blend toward warm charcoal soot (slightly cooler/darker than stone so soot reads as burnt carbon, not brown mud)
-    out[0] = r * sootMul + 18 * sootIntensity;
-    out[1] = g * sootMul + 15 * sootIntensity;
-    out[2] = b * sootMul + 12 * sootIntensity;
-    return { roughness, height };
-  });
-
   // 2b. Chiseled weathered desert limestone for oil-trough curbs, column plinths, and carved stonework (1:1 world-scaled UV)
   const carvedSandstone = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const n = fbmTiled(seed, hCarved, u, v, 6);
@@ -385,28 +299,6 @@ export function createPillarsTextureAtlas(
   });
 
   // 3. Warm dusty desert sandstone ceiling slabs with weathered coffer seams and chipped stone grain
-  const ceilingStone = buildPbrSet(size, size, 4, 8, (u, v, out) => {
-    const n = fbmTiled(seed, hCeil, u, v, 8);
-    const fine = tiledNoise2D(seed, hCeil ^ 0x51a7, u, v, 32);
-    const colIdx = Math.floor(u * 3);
-    const rowIdx = Math.floor(v * 5);
-    const blockHash = ((colIdx * 73 + rowIdx * 199 + 17) % 29) / 29;
-    const fu = (u * 3) % 1;
-    const fv = (v * 5) % 1;
-    const seam = fu < 0.042 || fu > 0.958 || fv < 0.042 || fv > 0.958;
-    const bevel = !seam && (fu < 0.08 || fu > 0.92 || fv < 0.08 || fv > 0.92);
-    const mul = seam ? 0.46 : bevel ? 0.86 : 1.0;
-    const tone = 0.88 + blockHash * 0.22;
-
-    out[0] = (118 + n * 28 + fine * 12) * tone * mul;
-    out[1] = (96 + n * 23 + fine * 10) * tone * mul;
-    out[2] = (72 + n * 18 + fine * 8) * tone * mul;
-    return {
-      roughness: seam ? 0.97 : 0.88 + fine * 0.06,
-      height: seam ? 0.2 : bevel ? 0.52 : 0.66 + n * 0.22 + fine * 0.08,
-    };
-  });
-
   // 4. Monumental gilded & painted column wrap (matching S04 bands from base to capital)
   const gildedColumn = buildPbrSet(size, size, 1, 1, (u, v, out) => {
     const n = fbmTiled(seed, hCol, u, v, 10);
@@ -578,9 +470,7 @@ export function createPillarsTextureAtlas(
 
   const allSets = [
     sandstoneFloor,
-    sandstoneWallRelief,
     carvedSandstone,
-    ceilingStone,
     gildedColumn,
     hammeredGold,
     patinatedBronze,
@@ -589,9 +479,7 @@ export function createPillarsTextureAtlas(
 
   return {
     sandstoneFloor,
-    sandstoneWallRelief,
     carvedSandstone,
-    ceilingStone,
     gildedColumn,
     hammeredGold,
     patinatedBronze,

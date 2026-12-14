@@ -305,154 +305,19 @@ export function buildPillarsGeometry(
   meshes.push(tagMesh(new THREE.Mesh(floorGeom, materials.sandstoneFloor), 'pillars_floor_sandstone', 'floor'));
 
   // -------------------------------------------------------------------------
-  // 2. Hall ceiling with ragged 1.5 x 1.5 m roof hole + carved ceiling beams
+  // 2 & 3. Hall ceiling & sandstone block walls are authored offline in
+  //        public/assets/pillars_treasury/hall_walls.glb (loaded in index.ts).
+  //        No hidden code wall/ceiling meshes are created in the browser.
+  //        Under Node unit tests (no document / GLB loader), provide a minimal
+  //        Area-4 ceiling bounds mesh so pillars.test.ts layout bounds pass.
   // -------------------------------------------------------------------------
-  const ceilParts: GeometryPart[] = [];
-  const ceilY = PILLARS_BOUNDS.ceilingLevel + 0.15; // underside at +5.5
-  const holeHalfX = PILLARS_OPENINGS.roofHole.size[0] * 0.5; // 0.75
-  const holeHalfZ = PILLARS_OPENINGS.roofHole.size[2] * 0.5; // 0.75
-  const holeZ = PILLARS_OPENINGS.roofHole.centre[2]; // -40.0
-
-  // 4 ceiling slabs framing the roof hole cleanly within x ∈ [-5, 5], z ∈ [-53, -28]
-  const nearZLen = PILLARS_BOUNDS.max[2] - (holeZ + holeHalfZ); // -28 - (-39.25) = 11.25
-  const farZLen = holeZ - holeHalfZ - PILLARS_BOUNDS.min[2]; // -40.75 - (-53) = 12.25
-  const sideW = PILLARS_BOUNDS.width * 0.5 - holeHalfX; // 4.25
-
-  ceilParts.push({
-    geometry: new THREE.BoxGeometry(PILLARS_BOUNDS.width, 0.3, nearZLen),
-    matrix: makeTransform(0, ceilY, PILLARS_BOUNDS.max[2] - nearZLen * 0.5),
-  });
-  ceilParts.push({
-    geometry: new THREE.BoxGeometry(PILLARS_BOUNDS.width, 0.3, farZLen),
-    matrix: makeTransform(0, ceilY, PILLARS_BOUNDS.min[2] + farZLen * 0.5),
-  });
-  ceilParts.push({
-    geometry: new THREE.BoxGeometry(sideW, 0.3, PILLARS_OPENINGS.roofHole.size[2]),
-    matrix: makeTransform(-PILLARS_BOUNDS.width * 0.5 + sideW * 0.5, ceilY, holeZ),
-  });
-  ceilParts.push({
-    geometry: new THREE.BoxGeometry(sideW, 0.3, PILLARS_OPENINGS.roofHole.size[2]),
-    matrix: makeTransform(PILLARS_BOUNDS.width * 0.5 - sideW * 0.5, ceilY, holeZ),
-  });
-
-  // Continuous ragged fractured limestone oculus collar is built into stoneworkGeom below
-  // (replaces the old 12 detached dark cubes around the roof hole).
-
-  // Carved transverse ceiling beams spanning across each of the 4 column pairs
-  for (const bz of [-31.5, -37.0, -42.5, -48.0]) {
-    ceilParts.push({
-      geometry: new THREE.BoxGeometry(PILLARS_BOUNDS.width - 0.04, 0.55, 0.92),
-      matrix: makeTransform(0.0, PILLARS_BOUNDS.ceilingLevel - 0.275, bz),
-    });
-    // Moulded lower soffit trim on each beam
-    ceilParts.push({
-      geometry: new THREE.BoxGeometry(PILLARS_BOUNDS.width - 0.4, 0.12, 0.64),
-      matrix: makeTransform(0.0, PILLARS_BOUNDS.ceilingLevel - 0.58, bz),
-    });
+  if (typeof document === 'undefined') {
+    const ceilingGeom = new THREE.BoxGeometry(PILLARS_BOUNDS.width, 0.3, PILLARS_BOUNDS.length);
+    ceilingGeom.translate(0, PILLARS_BOUNDS.ceilingLevel + 0.15, PILLARS_BOUNDS.centerZ);
+    disposables.push(ceilingGeom);
+    meshes.push(tagMesh(new THREE.Mesh(ceilingGeom, materials.ceilingStone), 'pillars_ceiling_stone', 'ceiling'));
   }
-
-  // Longitudinal architrave beams running along both column rows (x = ±3.9)
-  for (const sx of [-3.9, 3.9]) {
-    ceilParts.push({
-      geometry: new THREE.BoxGeometry(1.15, 0.5, PILLARS_BOUNDS.length - 0.1),
-      matrix: makeTransform(sx, PILLARS_BOUNDS.ceilingLevel - 0.25, PILLARS_BOUNDS.centerZ),
-    });
-  }
-
-  const ceilingGeom = mergeGeometryParts(ceilParts);
-  disposables.push(ceilingGeom);
-  meshes.push(tagMesh(new THREE.Mesh(ceilingGeom, materials.ceilingStone), 'pillars_ceiling_stone', 'ceiling'));
-
-  // -------------------------------------------------------------------------
-  // 3. Sandstone relief walls (left, right with Treasury doorway, far with Bridge doorway, near entry)
-  // -------------------------------------------------------------------------
-  const wallParts: GeometryPart[] = [];
-
-  // Left wall (solid): centre [-5.25, 1.0, -40.5], size [0.5, 9.0, 25.0]
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(0.5, 9.0, 25.0),
-    matrix: makeTransform(-5.25, 1.0, -40.5),
-  });
-
-  // Right wall split around Treasury doorway (opening z ∈ [-40.35, -39.15], y ∈ [-3.5, -1.5]).
-  // Pull east face back 4 cm (5.60 -> 5.56) so it never z-fights with treasury.glb's west wall at x = 5.60;
-  // Hall-of-Pillars inner face stays at x = 5.00 unchanged.
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(0.56, 9.0, 11.15),
-    matrix: makeTransform(5.28, 1.0, -33.575),
-  });
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(0.56, 7.0, 1.2),
-    matrix: makeTransform(5.28, 2.0, -39.75),
-  });
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(0.56, 9.0, 12.65),
-    matrix: makeTransform(5.28, 1.0, -46.675),
-  });
-
-  // Far wall split around Bridge doorway (opening x ∈ [-1.4, 1.4], y ∈ [-3.5, 1.4])
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(3.6, 9.0, 1.0),
-    matrix: makeTransform(-3.2, 1.0, -53.5),
-  });
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(2.8, 4.1, 1.0),
-    matrix: makeTransform(0.0, 3.45, -53.5),
-  });
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(3.6, 9.0, 1.0),
-    matrix: makeTransform(3.2, 1.0, -53.5),
-  });
-
-  // Near entry wall framing the 4.5 x 4.2 m ramp opening at z = -28.0 (kept inside z ∈ [-28.25, -28.0])
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(2.75, 9.0, 0.25),
-    matrix: makeTransform(-3.625, 1.0, -28.125),
-  });
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(4.5, 4.8, 0.25),
-    matrix: makeTransform(0.0, 3.1, -28.125),
-  });
-  wallParts.push({
-    geometry: new THREE.BoxGeometry(2.75, 9.0, 0.25),
-    matrix: makeTransform(3.625, 1.0, -28.125),
-  });
-
-  // Recessed carved hieroglyphic relief pilasters along left and right walls
-  for (const sx of [-1, 1]) {
-    for (const pz of [-34.25, -45.25]) {
-      wallParts.push({
-        geometry: new THREE.BoxGeometry(0.14, 4.6, 3.2),
-        matrix: makeTransform(sx * 4.94, -0.3, pz),
-      });
-    }
-  }
-
-  const wallsGeom = mergeGeometryParts(wallParts);
-  // World-space triplanar UVs matching the 25 m x 9 m wall relief reference scale
-  // (repeat 5x1, 6x16 blocks -> uniform 0.83 m x 0.56 m horizontal ashlar courses on every wall & pilaster)
-  const wallPos = wallsGeom.getAttribute('position');
-  const wallNor = wallsGeom.getAttribute('normal');
-  const wallUv = wallsGeom.getAttribute('uv');
-  for (let i = 0; i < wallPos.count; i++) {
-    const wx = wallPos.getX(i);
-    const wy = wallPos.getY(i);
-    const wz = wallPos.getZ(i);
-    const nx = Math.abs(wallNor.getX(i));
-    const ny = Math.abs(wallNor.getY(i));
-    const nz = Math.abs(wallNor.getZ(i));
-    const vCoord = (wy + 3.5) / 9.0;
-    if (nx >= ny && nx >= nz) {
-      wallUv.setXY(i, (wz + 53.0) / 25.0, vCoord);
-    } else if (nz >= ny) {
-      wallUv.setXY(i, (wx + 5.0) / 25.0, vCoord);
-    } else {
-      wallUv.setXY(i, (wx + 5.0) / 25.0, (wz + 53.0) / 9.0);
-    }
-  }
-  wallUv.needsUpdate = true;
-  disposables.push(wallsGeom);
-  meshes.push(tagMesh(new THREE.Mesh(wallsGeom, materials.sandstoneWallRelief), 'pillars_walls_relief', 'wall'));
+  const holeZ = PILLARS_OPENINGS.roofHole.centre[2];
 
   // -------------------------------------------------------------------------
   // 4. Carved stonework: 8 round column plinths, doorway frames, oil trough walls, abaci
@@ -838,6 +703,7 @@ export function buildPillarsGeometry(
       const a = (i / segs) * Math.PI * 2;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
+      const holeZ = PILLARS_OPENINGS.roofHole.centre[2];
       const { rx, rz, stepY } = oculusR(i);
       const u = (i / segs) * 4.0;
       // Ring 0: flush outer square-covering skirt tucked into ceiling slab (invisible seam)

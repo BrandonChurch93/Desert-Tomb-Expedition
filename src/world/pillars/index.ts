@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import { isPartStandIn } from '../../parts/register';
 import { buildPillarsGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createPillarsMaterials } from './materials';
 import {
@@ -625,27 +626,143 @@ function toneHallWallPanels(asset: LoadedBlenderAsset): void {
 }
 
   let blenderAsset: LoadedBlenderAsset | null = null;
+  let hallWallsObject: THREE.Object3D | null = null;
+  const hallWallsDisposables: Array<{ dispose: () => void }> = [];
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const blenderReady = attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
-    if (asset && disposed) {
-      asset.dispose();
-      blenderAsset = null;
+
+  const loadHallWalls = async (io: BlenderAssetIo | null): Promise<boolean> => {
+    if (!io) return false;
+    try {
+      const [
+        wallsGlb,
+        blocksAlbedo,
+        blocksNormal,
+        blocksOrm,
+        slabAlbedo,
+        slabNormal,
+        slabOrm,
+        wallMask,
+        ceilMask,
+      ] = await Promise.all([
+        io.loadGlb('/assets/pillars_treasury/hall_walls.glb'),
+        io.loadTexture('/assets/bridge_keyroom/blocks_albedo.png'),
+        io.loadTexture('/assets/bridge_keyroom/blocks_normal.png'),
+        io.loadTexture('/assets/bridge_keyroom/blocks_orm.png'),
+        io.loadTexture('/assets/bridge_keyroom/slab_albedo.png'),
+        io.loadTexture('/assets/bridge_keyroom/slab_normal.png'),
+        io.loadTexture('/assets/bridge_keyroom/slab_orm.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_walls_soot_mask.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_ceiling_mask.png'),
+      ]);
+      const allTex = [
+        blocksAlbedo,
+        blocksNormal,
+        blocksOrm,
+        slabAlbedo,
+        slabNormal,
+        slabOrm,
+        wallMask,
+        ceilMask,
+      ];
+      if (disposed) {
+        for (const t of allTex) t.dispose();
+        wallsGlb.traverse((n) => {
+          if (n instanceof THREE.Mesh) n.geometry.dispose();
+        });
+        return false;
+      }
+      for (const t of [blocksAlbedo, blocksNormal, blocksOrm, slabAlbedo, slabNormal, slabOrm]) {
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.flipY = false;
+        t.anisotropy = 8;
+      }
+      blocksAlbedo.colorSpace = THREE.SRGBColorSpace;
+      slabAlbedo.colorSpace = THREE.SRGBColorSpace;
+      for (const t of [blocksNormal, blocksOrm, slabNormal, slabOrm]) {
+        t.colorSpace = THREE.NoColorSpace;
+      }
+      blocksOrm.channel = 0;
+      slabOrm.channel = 0;
+      for (const t of [wallMask, ceilMask]) {
+        t.wrapS = THREE.ClampToEdgeWrapping;
+        t.wrapT = THREE.ClampToEdgeWrapping;
+        t.flipY = false;
+        t.colorSpace = THREE.NoColorSpace;
+        t.generateMipmaps = false;
+        t.minFilter = THREE.LinearFilter;
+        t.magFilter = THREE.LinearFilter;
+      }
+
+      materials.sandstoneWallRelief.map = blocksAlbedo;
+      materials.sandstoneWallRelief.normalMap = blocksNormal;
+      materials.sandstoneWallRelief.roughnessMap = blocksOrm;
+      materials.sandstoneWallRelief.aoMap = blocksOrm;
+      materials.wallMaskUniform.value = wallMask;
+      materials.sandstoneWallRelief.needsUpdate = true;
+
+      materials.ceilingStone.map = slabAlbedo;
+      materials.ceilingStone.normalMap = slabNormal;
+      materials.ceilingStone.roughnessMap = slabOrm;
+      materials.ceilingStone.aoMap = slabOrm;
+      materials.ceilMaskUniform.value = ceilMask;
+      materials.ceilingStone.needsUpdate = true;
+
+      const wallsStandIn = isPartStandIn('pillars.sandstone-block-walls');
+      wallsGlb.name = 'pillars_hall_walls_glb';
+      wallsGlb.traverse((n) => {
+        if (!(n instanceof THREE.Mesh)) return;
+        hallWallsDisposables.push(n.geometry);
+        if (n.name === 'hall_ceiling_stone') {
+          n.material = materials.ceilingStone;
+          n.userData.surfaceRole = 'ceiling';
+        } else {
+          n.material = materials.sandstoneWallRelief;
+          n.userData.surfaceRole = 'wall';
+        }
+        n.userData.partId = 'pillars.sandstone-block-walls';
+        n.userData.standIn = wallsStandIn;
+        n.castShadow = false;
+        n.receiveShadow = false;
+      });
+      for (const t of allTex) hallWallsDisposables.push(t);
+      group.add(wallsGlb);
+      hallWallsObject = wallsGlb;
+      return true;
+    } catch {
       return false;
     }
-    if (asset) {
-      softenHallFloorCracks(asset.material.map);
-      temperHallColumnHighlights(asset.material.map, asset.material.roughnessMap);
-      toneHallWallPanels(asset);
-    }
-    blenderAsset = asset;
-    return blenderAsset !== null;
-  });
+  };
+
+  const blenderReady = Promise.all([
+    attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
+      if (asset && disposed) {
+        asset.dispose();
+        blenderAsset = null;
+        return false;
+      }
+      if (asset) {
+        softenHallFloorCracks(asset.material.map);
+        temperHallColumnHighlights(asset.material.map, asset.material.roughnessMap);
+        toneHallWallPanels(asset);
+      }
+      blenderAsset = asset;
+      return blenderAsset !== null;
+    }),
+    loadHallWalls(blenderIo),
+  ]).then(([pillarsOk]) => pillarsOk);
 
   const dispose = (): void => {
     disposed = true;
     blenderAsset?.dispose();
     blenderAsset = null;
+    if (hallWallsObject) {
+      group.remove(hallWallsObject);
+      hallWallsObject = null;
+    }
+    for (const d of hallWallsDisposables) d.dispose();
+    hallWallsDisposables.length = 0;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
