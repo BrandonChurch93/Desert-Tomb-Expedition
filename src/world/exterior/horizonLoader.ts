@@ -94,6 +94,66 @@ function loadTexture(
   });
 }
 
+/**
+ * Computes area-weighted smooth vertex normals across co-located vertices (within 1 mm)
+ * without welding UVs or altering triangle topology. Eliminates harsh flat-shaded facets
+ * on split-vertex distant horizon mesas while preserving baked 2048px UV islands intact.
+ */
+export function smoothCoLocatedNormals(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  if (!pos || pos.count === 0) return;
+
+  const index = geometry.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(pos.count / 3);
+  if (triCount === 0) return;
+
+  const accum = new Map<string, [number, number, number]>();
+  const keys = new Array<string>(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    const k = `${Math.round(pos.getX(i) * 1000)},${Math.round(pos.getY(i) * 1000)},${Math.round(pos.getZ(i) * 1000)}`;
+    keys[i] = k;
+    if (!accum.has(k)) accum.set(k, [0, 0, 0]);
+  }
+
+  for (let t = 0; t < triCount; t++) {
+    const i0 = index ? index.getX(t * 3) : t * 3;
+    const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+
+    const ax = pos.getX(i0), ay = pos.getY(i0), az = pos.getZ(i0);
+    const e1x = pos.getX(i1) - ax, e1y = pos.getY(i1) - ay, e1z = pos.getZ(i1) - az;
+    const e2x = pos.getX(i2) - ax, e2y = pos.getY(i2) - ay, e2z = pos.getZ(i2) - az;
+
+    // Cross product magnitude is 2x triangle area -> area-weighted normal accumulation
+    const nx = e1y * e2z - e1z * e2y;
+    const ny = e1z * e2x - e1x * e2z;
+    const nz = e1x * e2y - e1y * e2x;
+
+    for (const vi of [i0, i1, i2]) {
+      const sum = accum.get(keys[vi])!;
+      sum[0] += nx;
+      sum[1] += ny;
+      sum[2] += nz;
+    }
+  }
+
+  const normArr = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const sum = accum.get(keys[i])!;
+    const len = Math.hypot(sum[0], sum[1], sum[2]);
+    if (len > 1e-12) {
+      normArr[i * 3] = sum[0] / len;
+      normArr[i * 3 + 1] = sum[1] / len;
+      normArr[i * 3 + 2] = sum[2] / len;
+    } else {
+      normArr[i * 3] = 0;
+      normArr[i * 3 + 1] = 1;
+      normArr[i * 3 + 2] = 0;
+    }
+  }
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
+}
+
 function extractMergedGeometry(root: THREE.Object3D): THREE.BufferGeometry | null {
   root.updateMatrixWorld(true);
   let found: THREE.BufferGeometry | null = null;
@@ -105,6 +165,7 @@ function extractMergedGeometry(root: THREE.Object3D): THREE.BufferGeometry | nul
       if (!cloned.getAttribute('uv2') && cloned.getAttribute('uv')) {
         cloned.setAttribute('uv2', cloned.getAttribute('uv'));
       }
+      smoothCoLocatedNormals(cloned);
       cloned.computeBoundingSphere();
       cloned.computeBoundingBox();
       found = cloned;
@@ -140,9 +201,9 @@ export async function loadExteriorHorizonAsset(
     name: 'mat_desert_horizon_baked',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.0, 1.0),
+    normalScale: new THREE.Vector2(0.65, 0.65),
     aoMap: orm,
-    aoMapIntensity: 0.7,
+    aoMapIntensity: 0.55,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,

@@ -1,9 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import * as THREE from 'three';
+import { SeededRandom } from '../../core/random';
+import { buildCanyonCliffsGeometry } from './geometry';
 import {
   CAMP_ASSETS_BASE_URL,
   CAMP_UNIT_ASSET_SPECS,
+  STRAIGHT_CANYON_CORRIDOR,
+  clearStraightCanyonCorridor,
   type CampAssetUnit,
 } from './loader';
 
@@ -67,5 +72,62 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     expect(manifest.totalTriangles).toBeGreaterThan(1000);
     expect(manifest.glbDiskMB).toBeLessThan(15);
     expect(manifest.textureDiskMB).toBeLessThan(25);
+  });
+
+  it('clearStraightCanyonCorridor strips indexed and non-indexed triangles crossing |x| <= 1.25 for z <= 22.0', () => {
+    const geom = new THREE.BufferGeometry();
+    // Triangle 0: spans across x = 0 inside z < 22 (must be removed)
+    // Triangle 1: vertex inside |x| < 1.25 at z = 18 (must be removed)
+    // Triangle 2: intact canyon wall face right on x = -1.25 (must remain)
+    // Triangle 3: beyond corridor at x = 0, z = 25..27 (must remain)
+    geom.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(
+        [
+          -2.0, 0.0, 15.0, 2.0, 0.0, 15.0, 0.0, 2.0, 15.0,
+          0.2, 0.0, 18.0, 2.5, 0.0, 18.0, 2.5, 2.0, 18.0,
+          -1.25, 0.0, 12.0, -1.25, 0.0, 20.0, -1.25, 8.0, 16.0,
+          -0.5, 0.0, 25.0, 0.5, 0.0, 25.0, 0.0, 2.0, 27.0,
+        ],
+        3,
+      ),
+    );
+    geom.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    const removedIndexed = clearStraightCanyonCorridor(geom);
+    expect(removedIndexed).toBe(2);
+    expect(geom.getIndex()!.count).toBe(6);
+    expect(clearStraightCanyonCorridor(geom)).toBe(0);
+    geom.dispose();
+
+    const nonIdx = new THREE.BufferGeometry();
+    nonIdx.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(
+        [
+          -0.4, 0.0, 12.0, 0.8, 0.0, 19.6, 0.0, 3.0, 16.0,
+          5.0, 0.0, 16.0, 7.0, 0.0, 16.0, 6.0, 3.0, 16.0,
+        ],
+        3,
+      ),
+    );
+    const removedNonIdx = clearStraightCanyonCorridor(nonIdx);
+    expect(removedNonIdx).toBe(1);
+    expect(nonIdx.getAttribute('position').count).toBe(3);
+    expect(clearStraightCanyonCorridor(nonIdx)).toBe(0);
+    nonIdx.dispose();
+  });
+
+  it('code-built canyon cliffs have zero triangles touching or crossing the Tomb Front straight canyon corridor', () => {
+    for (const tier of ['rough', 'film'] as const) {
+      const cliffs = buildCanyonCliffsGeometry(tier, new SeededRandom(101));
+      const remainingIntersections = clearStraightCanyonCorridor(
+        cliffs,
+        undefined,
+        STRAIGHT_CANYON_CORRIDOR.halfWidthX,
+        STRAIGHT_CANYON_CORRIDOR.maxZ,
+      );
+      expect(remainingIntersections).toBe(0);
+      cliffs.dispose();
+    }
   });
 });
