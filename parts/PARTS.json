@@ -824,22 +824,28 @@
           "notes": "count: 1 large drift in area 2; drifts along the walls in areas 3 and 7; a heap under the vessels in area 4a; 1 cone in area 7; 3 cones in area 9; areas: 2, 3, 4a, 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/tomb_front_hero.glb",
-              "sha256": "18d28aee341567dad8687acc2e7ffac648e134215d416355541161331459269d"
+              "path": "public/assets/front/sand_drifts.glb",
+              "sha256": "73930d542174c687cb8d7fa5847bdc01e41563c95fdadca9c1603c418dfa200f"
             },
             {
-              "path": "public/assets/camp/front_albedo.png",
-              "sha256": "37261884454128b80d051a6648e473540d220eeae3b4baec8319d40718539ef4"
+              "path": "public/assets/front/sand_drifts_albedo.png",
+              "sha256": "cd503ec38b26d8f9868e1af6ce2c442a4759550ca7564a8fb098a42f1a814b62"
             },
             {
-              "path": "public/assets/camp/front_normal.png",
-              "sha256": "0e7062efff343cae33fd54d97cde621521cf2751d3b66479deaf3de9409726d3"
+              "path": "public/assets/front/sand_drifts_normal.png",
+              "sha256": "b38066f9fd3bf2c777319778faf658b03bf1b7d124723e3be2b79a8d50028d25"
             },
             {
-              "path": "public/assets/camp/front_orm.png",
-              "sha256": "a4a1958727ea6e8fc8822b0babc557b71f02e69c7175a2702d47712d32c21369"
+              "path": "public/assets/front/sand_drifts_orm.png",
+              "sha256": "4418b81e02c3193faff156eb5a741986b8c01269f8be4409716c896134bcdc96"
             }
           ],
+          "script": "pipeline/blender/front/build_sand_drifts.py",
+          "mapScripts": {
+            "public/assets/front/sand_drifts_albedo.png": "pipeline/blender/front/build_sand_drifts.py",
+            "public/assets/front/sand_drifts_normal.png": "pipeline/blender/front/build_sand_drifts.py",
+            "public/assets/front/sand_drifts_orm.png": "pipeline/blender/front/build_sand_drifts.py"
+          },
           "standInSha256": {
             "src/world/front/geometry.ts": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968",
             "src/world/front/index.ts": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586",
@@ -853,39 +859,41 @@
             "gallery",
             "escape"
           ],
-          "note": "Built in Blender (tomb_front_hero.glb node front_sand_drifts_hero + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at e05a0b55d",
-          "sourceBranch": "quality3/front",
-          "sourceCommit": "e05a0b55d32bab5d61f3200ae3ee7f1da9b09fb3"
+          "note": "Built in Blender (public/assets/front/sand_drifts.glb + 512px PBR maps written by pipeline/blender/front/build_sand_drifts.py), loaded by src/world/front/sandDriftsLoader.ts; LOOK PASS playable & film (bfc1070e / 3a741fd9)",
+          "sourceBranch": "candidate/front-stack-488",
+          "sourceCommit": "3a741fd9e85eaa9eba2b18264c7d966a013a6932"
         },
         {
           "unit": "front",
           "id": "front.loose-rocks-and-boulders",
           "name": "Loose rocks and boulders",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 32: about 8 in area 2; in area 9 a heap of about 15 broken blocks in the doorway and about 9 loose on the canyon floor; areas: 2, 9; ref: Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
           "files": [
             {
-              "path": "src/world/front/geometry.ts",
-              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
+              "path": "public/assets/front/loose_rocks.glb",
+              "sha256": "7f56d602b8abcca701eb256c3228bf3406206b7db4fc84f7bc6dbb91bf7c5182"
             },
             {
-              "path": "src/world/front/index.ts",
-              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
+              "path": "public/assets/front/slot_canyon_albedo.png",
+              "sha256": "afb30bd09928af095632fd89bcc4ee70299f292bd9bb17ebce88bf0d84d6d71f"
             },
             {
-              "path": "src/world/front/materials.ts",
-              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+              "path": "public/assets/front/slot_canyon_normal.png",
+              "sha256": "b35707e50d3f2c1314604cbfa67ad0222a3760c810841b5f101a6ddd36a35e7a"
             },
             {
-              "path": "src/world/front/spec.ts",
-              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
-            },
-            {
-              "path": "src/world/front/textures.ts",
-              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+              "path": "public/assets/front/slot_canyon_orm.png",
+              "sha256": "32c21bec01676c8513a9f24f8d85831f55f5bf4f328905771960a9c64bf55dc7"
             }
           ],
+          "script": "pipeline/blender/front/build_loose_rocks.py",
+          "mapScripts": {
+            "public/assets/front/slot_canyon_albedo.png": "pipeline/blender/front/build_slot_canyon.py",
+            "public/assets/front/slot_canyon_normal.png": "pipeline/blender/front/build_slot_canyon.py",
+            "public/assets/front/slot_canyon_orm.png": "pipeline/blender/front/build_slot_canyon.py"
+          },
           "standInSha256": {
             "src/world/front/geometry.ts": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968",
             "src/world/front/index.ts": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586",
@@ -896,7 +904,9 @@
           "usedBy": [
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (public/assets/front/loose_rocks.glb written by pipeline/blender/front/build_loose_rocks.py), reusing slot_canyon PBR maps written by pipeline/blender/front/build_slot_canyon.py per Ruling 487 Option A; loaded by src/world/front/looseRocksLoader.ts; LOOK PASS playable & film (bfc1070e / 3a741fd9)",
+          "sourceBranch": "candidate/front-stack-488",
+          "sourceCommit": "3a741fd9e85eaa9eba2b18264c7d966a013a6932"
         },
         {
           "unit": "front",
