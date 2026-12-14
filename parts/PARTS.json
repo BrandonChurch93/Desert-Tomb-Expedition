@@ -4130,27 +4130,8 @@
           "notes": "count: 2 wisps off the cliff in area 2; 1 from the ceiling crack in area 7; 5 or more in the gallery and thin falls over the blocks in the doorway of the fallen front in area 9; areas: 2, 7, 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
           "files": [
             {
-              "path": "pipeline/blender/shared/build_falling_sand_maps.py",
-              "sha256": "711d53868aa276d18abfc1babf000f4b6bb7d1837f2c08b66e99614d39c24d4c"
-            },
-            {
-              "path": "public/assets/shared/falling_sand/curtain_rgba.png",
-              "sha256": "6e6356dc856f17eb647513a1b50b126d49fbc71736a3d56fe2368e94246eda18",
-              "script": "pipeline/blender/shared/build_falling_sand_maps.py"
-            },
-            {
-              "path": "public/assets/shared/falling_sand/grains_rgba.png",
-              "sha256": "d9d160f79b1e8b66d8fab739f4aa9e5f0af072a0afdd8df8f389361453a9a9f5",
-              "script": "pipeline/blender/shared/build_falling_sand_maps.py"
-            },
-            {
-              "path": "public/assets/shared/falling_sand/plume_rgba.png",
-              "sha256": "eb758384d4c08b5d262047e6829428bab9c7c503efef434239a1e7dfb8e25f5e",
-              "script": "pipeline/blender/shared/build_falling_sand_maps.py"
-            },
-            {
-              "path": "pipeline/blender/escape/build_sand_flood_maps.py",
-              "sha256": "5fb3b4aa23cc149b840ea0b14b6caf4ffa9a518d9ffea0f34aafb9e21f45bb26"
+              "path": "public/assets/escape/sand_mounds.glb",
+              "sha256": "2bf062d382bd8df2fd49729455e337cc8fb588259d21a497157bc38170d1375d"
             },
             {
               "path": "public/assets/escape/maps/sand_flood_albedo.webp",
@@ -4186,7 +4167,30 @@
             "pipeline/blender/shared/build_falling_sand_maps.py",
             "pipeline/blender/escape/build_sand_flood_maps.py"
           ],
-          "sourceCommit": "fa45114a8477ec96807302c542a6d4bf1634c16a"
+          "sourceCommit": "fa45114a8477ec96807302c542a6d4bf1634c16a",
+          "sharedMaps": [
+            {
+              "path": "public/assets/shared/falling_sand/curtain_rgba.png",
+              "sha256": "6e6356dc856f17eb647513a1b50b126d49fbc71736a3d56fe2368e94246eda18",
+              "bytes": 111830,
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py",
+              "loader": "src/world/shared/fallingSandMaps.ts"
+            },
+            {
+              "path": "public/assets/shared/falling_sand/grains_rgba.png",
+              "sha256": "d9d160f79b1e8b66d8fab739f4aa9e5f0af072a0afdd8df8f389361453a9a9f5",
+              "bytes": 52509,
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py",
+              "loader": "src/world/shared/fallingSandMaps.ts"
+            },
+            {
+              "path": "public/assets/shared/falling_sand/plume_rgba.png",
+              "sha256": "eb758384d4c08b5d262047e6829428bab9c7c503efef434239a1e7dfb8e25f5e",
+              "bytes": 24068,
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py",
+              "loader": "src/world/shared/fallingSandMaps.ts"
+            }
+          ]
         },
         {
           "unit": "escape",

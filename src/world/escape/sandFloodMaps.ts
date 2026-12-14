@@ -3,6 +3,8 @@
 
 import * as THREE from 'three';
 
+export const ESCAPE_SAND_MOUNDS_GLB_URL = '/assets/escape/sand_mounds.glb';
+
 export const ESCAPE_SAND_FLOOD_URLS = {
   albedo: '/assets/escape/maps/sand_flood_albedo.webp',
   roughness: '/assets/escape/maps/sand_flood_roughness.webp',
