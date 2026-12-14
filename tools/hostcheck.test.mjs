@@ -46,12 +46,14 @@ describe('tools/hostcheck.mjs', () => {
         join(dir, 'index.html'),
         '<html><script type="module" src="./assets/app.js"></script></html>',
       );
-      writeFileSync(join(dir, 'assets', 'app.js'), Buffer.alloc(2 * 1024 * 1024, 65));
-      writeFileSync(join(dir, 'assets', 'big.bin'), Buffer.alloc(11 * 1024 * 1024, 66));
+      writeFileSync(join(dir, 'assets', 'app.js'), Buffer.alloc(2_000_000, 65));
+      writeFileSync(join(dir, 'assets', 'big.bin'), Buffer.alloc(10_200_000, 66)); // 10.20 MB decimal (> 10), 9.73 MiB (< 10)
 
       const measured = measureDist(dir);
       expect(measured.fileCount).toBe(3);
       expect(measured.largestFile.rel).toBe('assets/big.bin');
+      expect(measured.largestFile.mb).toBeCloseTo(10.2, 4);
+      expect(measured.largestFile.mib).toBeLessThan(10);
       expect(measured.firstLoadFiles.map((f) => f.rel)).toEqual(['assets/app.js', 'index.html']);
 
       const evalFail = evaluateSiteBudgets(measured, SAMPLE_CONFIG);
@@ -62,8 +64,8 @@ describe('tools/hostcheck.mjs', () => {
 
       const relaxed = {
         ...SAMPLE_CONFIG,
-        budgets: { site: { totalMb: 400, largestFileMb: 12, firstLoadMb: 25 } },
-        repo: { hostedFileMaxMb: 12 },
+        budgets: { site: { totalMb: 400, largestFileMb: 11, firstLoadMb: 25 } },
+        repo: { hostedFileMaxMb: 11 },
       };
       expect(evaluateSiteBudgets(measured, relaxed).largestOk).toBe(true);
     } finally {
@@ -122,11 +124,12 @@ describe('tools/hostcheck.mjs', () => {
     expect(authRes.status).toBe('UNKNOWN');
   });
 
-  it('writes out/work/hostcheck/hostcheck.{txt,json} on runHostcheck', async () => {
+  it('writes out/work/hostcheck/hostcheck.{txt,json} on runHostcheck and prints ">" on FAIL', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'dte-hostcheck-run-'));
     try {
       mkdirSync(join(dir, 'dist'), { recursive: true });
       writeFileSync(join(dir, 'dist', 'index.html'), '<html></html>');
+      writeFileSync(join(dir, 'dist', 'big.bin'), Buffer.alloc(10_200_000, 66));
       const res = await runHostcheck({
         root: dir,
         dist: join(dir, 'dist'),
@@ -134,9 +137,13 @@ describe('tools/hostcheck.mjs', () => {
         noNetwork: true,
         config: SAMPLE_CONFIG,
       });
-      expect(res.ok).toBe(true);
-      expect(res.counts.FAIL).toBe(0);
+      expect(res.ok).toBe(false);
+      expect(res.counts.FAIL).toBe(1);
       expect(res.counts.UNKNOWN).toBe(1);
+      const failLine = res.lines.find((l) => l.kind === 'FAIL');
+      expect(failLine.text).toContain(' > repo.hostedFileMaxMb');
+      expect(failLine.text).toContain('MB decimal');
+      expect(failLine.text).toContain('MiB');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

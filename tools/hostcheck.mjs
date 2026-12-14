@@ -13,7 +13,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadConfig } from './lib/config.mjs';
 import { ROOT, baseRecord, codeHash, writeJson } from './lib/record.mjs';
 
-const MB = 1024 * 1024;
+const MB_DECIMAL = 1_000_000;
+const MIB = 1024 * 1024;
+
+export function formatBytesTriple(bytes) {
+  return `${bytes} B (${(bytes / MB_DECIMAL).toFixed(2)} MB decimal, ${(bytes / MIB).toFixed(2)} MiB)`;
+}
 
 export const KIT_QUOTES = {
   arch221:
@@ -54,7 +59,8 @@ export function measureDist(distDir) {
   const files = rawFiles.map(({ full, bytes }) => ({
     rel: relative(distDir, full).split('\\').join('/'),
     bytes,
-    mb: bytes / MB,
+    mb: bytes / MB_DECIMAL,
+    mib: bytes / MIB,
   }));
   const byRel = new Map(files.map((f) => [f.rel, f]));
   const totalBytes = files.reduce((sum, f) => sum + f.bytes, 0);
@@ -78,11 +84,13 @@ export function measureDist(distDir) {
   return {
     fileCount: files.length,
     totalBytes,
-    totalMb: totalBytes / MB,
+    totalMb: totalBytes / MB_DECIMAL,
+    totalMib: totalBytes / MIB,
     largestFile,
     firstLoadFiles,
     firstLoadBytes,
-    firstLoadMb: firstLoadBytes / MB,
+    firstLoadMb: firstLoadBytes / MB_DECIMAL,
+    firstLoadMib: firstLoadBytes / MIB,
     files,
   };
 }
@@ -324,23 +332,23 @@ export async function runHostcheck(opts = {}) {
     measured = measureDist(distDir);
     budgetEval = evaluateSiteBudgets(measured, config);
 
-    // 2. Site total against budgets.site.totalMb (+ firstLoadMb)
+    // 2. Site total against budgets.site.totalMb (+ firstLoadMb), compared in MB decimal
     add(
       budgetEval.totalOk ? 'PASS' : 'FAIL',
-      `site total: ${measured.totalMb.toFixed(2)} MB (${measured.totalBytes} B across ${measured.fileCount} files) <= budgets.site.totalMb (${budgetEval.totalLimitMb} MB) | verbatim ${KIT_QUOTES.arch221}`,
+      `site total: ${formatBytesTriple(measured.totalBytes)} across ${measured.fileCount} files ${budgetEval.totalOk ? '<=' : '>'} budgets.site.totalMb (${budgetEval.totalLimitMb} MB decimal) | verbatim ${KIT_QUOTES.arch221}`,
     );
     add(
       budgetEval.firstLoadOk ? 'PASS' : 'FAIL',
-      `first load: ${measured.firstLoadMb.toFixed(2)} MB (${measured.firstLoadBytes} B across ${measured.firstLoadFiles.length} entry files) <= budgets.site.firstLoadMb (${budgetEval.firstLoadLimitMb} MB) | verbatim ${KIT_QUOTES.arch221}`,
+      `first load: ${formatBytesTriple(measured.firstLoadBytes)} across ${measured.firstLoadFiles.length} entry files ${budgetEval.firstLoadOk ? '<=' : '>'} budgets.site.firstLoadMb (${budgetEval.firstLoadLimitMb} MB decimal) | verbatim ${KIT_QUOTES.arch221}`,
     );
 
-    // 3. Largest hosted file against repo.hostedFileMaxMb and budgets.site.largestFileMb
+    // 3. Largest hosted file against repo.hostedFileMaxMb and budgets.site.largestFileMb, compared in MB decimal
     const lf = measured.largestFile;
-    const lfDesc = lf ? `${lf.rel} (${lf.mb.toFixed(2)} MB, ${lf.bytes} B)` : 'none';
+    const lfDesc = lf ? `${lf.rel} ${formatBytesTriple(lf.bytes)}` : 'none';
     const fileLimitOk = budgetEval.largestOk && budgetEval.limitsAgree;
     add(
       fileLimitOk ? 'PASS' : 'FAIL',
-      `largest hosted file: ${lfDesc} <= repo.hostedFileMaxMb (${budgetEval.hostedMaxMb} MB) and budgets.site.largestFileMb (${budgetEval.largestLimitMb} MB)${
+      `largest hosted file: ${lfDesc} ${budgetEval.largestOk ? '<=' : '>'} repo.hostedFileMaxMb (${budgetEval.hostedMaxMb} MB decimal) and budgets.site.largestFileMb (${budgetEval.largestLimitMb} MB decimal)${
         budgetEval.oversizedFiles.length ? `; ${budgetEval.oversizedFiles.length} file(s) over limit` : ''
       } | verbatim ${KIT_QUOTES.arch221}`,
     );
@@ -398,14 +406,17 @@ export async function runHostcheck(opts = {}) {
       ? {
           fileCount: measured.fileCount,
           totalBytes: measured.totalBytes,
-          totalMb: Number(measured.totalMb.toFixed(4)),
+          totalMbDecimal: Number(measured.totalMb.toFixed(4)),
+          totalMib: Number(measured.totalMib.toFixed(4)),
           firstLoadBytes: measured.firstLoadBytes,
-          firstLoadMb: Number(measured.firstLoadMb.toFixed(4)),
+          firstLoadMbDecimal: Number(measured.firstLoadMb.toFixed(4)),
+          firstLoadMib: Number(measured.firstLoadMib.toFixed(4)),
           largestFile: measured.largestFile
             ? {
                 rel: measured.largestFile.rel,
                 bytes: measured.largestFile.bytes,
-                mb: Number(measured.largestFile.mb.toFixed(4)),
+                mbDecimal: Number(measured.largestFile.mb.toFixed(4)),
+                mib: Number(measured.largestFile.mib.toFixed(4)),
               }
             : null,
         }
