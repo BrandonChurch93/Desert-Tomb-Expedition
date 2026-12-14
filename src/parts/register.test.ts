@@ -95,7 +95,7 @@ describe('parts/register — single source of truth for isStandIn from parts/PAR
   });
 
   it('refuses to mark a primitive BoxGeometry or DataTexture mesh as built even when its register row is built', () => {
-    const builtRowId = 'gallery.beams-along-the-gallery-with-a-row-of-small-upri';
+    const builtRowId = 'gallery.cobweb-drapes';
     const group = new THREE.Group();
 
     // Case 1: Three.js BoxGeometry primitive + untextured MeshBasicMaterial claiming built
