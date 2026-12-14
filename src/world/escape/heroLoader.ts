@@ -17,6 +17,7 @@ import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
 import { shapeDoorwayMasonry, finishDoorwayMasonry } from './doorwayMasonry';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 import { acquireSharedKing2Assets } from '../gallery/kings/loader';
+import { registerKingLod } from '../gallery/kings/lod';
 
 export type EscapeHeroAssetId =
   | 'fractured_lintels'
@@ -665,6 +666,21 @@ export async function upgradeEscapeUnitInBrowser(
         targets.fallenKingMesh.castShadow = false;
         targets.fallenKingMesh.renderOrder = 1;
         attachFallenKingWaistBreak(targets.fallenKingMesh, fallenKing.disposeCallbacks);
+        if (fallenKing.lowGeometry) {
+          targets.fallenKingMesh.updateWorldMatrix(true, false);
+          const worldCenter = new THREE.Vector3();
+          targets.fallenKingMesh.getWorldPosition(worldCenter);
+          const unregister = registerKingLod({
+            id: 'escape_fallen_king',
+            mesh: targets.fallenKingMesh,
+            fullGeom: fallenKing.geometry,
+            lowGeom: fallenKing.lowGeometry,
+            worldCenter: [worldCenter.x, worldCenter.y, worldCenter.z],
+            switchToFullM: 13.0,
+            switchToLowM: 14.5,
+          });
+          fallenKing.disposeCallbacks.push(unregister);
+        }
         loaded.push(fallenKing as unknown as LoadedEscapeHeroAsset);
       }
     }
@@ -681,37 +697,16 @@ const FALLEN_KING_SPEC: EscapeHeroAssetSpec = {
   orm: 'king2/king2_orm.webp',
 };
 
-async function loadFallenKingHeroAsset(
-  gltfLoader: GLTFLoader,
-  texLoader: THREE.TextureLoader,
-): Promise<{
-  spec: EscapeHeroAssetSpec;
-  geometry: THREE.BufferGeometry;
-  material: THREE.Material;
-  disposeCallbacks: Array<() => void>;
-  dispose: () => void;
-}> {
-  const kingsBase = '/assets/gallery/kings';
-  const sharedKing2 = await acquireSharedKing2Assets(kingsBase, gltfLoader, texLoader);
-  const { gltf, albedo, orm } = sharedKing2;
-
-  let sourceGeom: THREE.BufferGeometry | null = null;
-  gltf.scene.traverse((obj) => {
-    if (!sourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
-      sourceGeom = obj.geometry;
-    }
-  });
-  if (!sourceGeom) {
-    sharedKing2.release();
-    throw new Error('[escape.heroLoader] no mesh geometry found in king2/king2.glb');
-  }
-
-  const geom = (sourceGeom as THREE.BufferGeometry).clone();
+function buildFallenKingGeometry(
+  sourceGeom: THREE.BufferGeometry,
+  centerOverride?: readonly [number, number, number],
+): { geom: THREE.BufferGeometry; center: readonly [number, number, number] } {
+  const geom = sourceGeom.clone();
   geom.computeBoundingBox();
   const bb = geom.boundingBox!;
-  const cx = 0.5 * (bb.min.x + bb.max.x);
-  const cy = 0.5 * (bb.min.y + bb.max.y);
-  const cz = 0.5 * (bb.min.z + bb.max.z);
+  const cx = centerOverride ? centerOverride[0] : 0.5 * (bb.min.x + bb.max.x);
+  const cy = centerOverride ? centerOverride[1] : 0.5 * (bb.min.y + bb.max.y);
+  const cz = centerOverride ? centerOverride[2] : 0.5 * (bb.min.z + bb.max.z);
   // Center king_right2 (standing +Y, front facing -X), flip front to +X, then lay +Y->-X and front +X->+Y (face-up)
   geom.translate(-cx, -cy, -cz);
   geom.rotateY(Math.PI);
@@ -734,10 +729,10 @@ async function loadFallenKingHeroAsset(
       const c = arr[i + 2];
       const ay = posAttr.getY(a);
       const by = posAttr.getY(b);
-      const cy = posAttr.getY(c);
-      if (ay < minVisibleY && by < minVisibleY && cy < minVisibleY) continue;
+      const cyPos = posAttr.getY(c);
+      if (ay < minVisibleY && by < minVisibleY && cyPos < minVisibleY) continue;
       const mx = (posAttr.getX(a) + posAttr.getX(b) + posAttr.getX(c)) / 3;
-      const my = (ay + by + cy) / 3;
+      const my = (ay + by + cyPos) / 3;
       const mz = (posAttr.getZ(a) + posAttr.getZ(b) + posAttr.getZ(c)) / 3;
       // Jagged V-notch torso/waist fracture opening across the unobstructed jewelled scale robe
       // (x around -0.52, camera-facing +Z & top +Y above the sand flood), plus matching north-flank (-Z)
@@ -763,6 +758,55 @@ async function loadFallenKingHeroAsset(
   if (geom.attributes.uv && !geom.attributes.uv1) {
     geom.setAttribute('uv1', geom.attributes.uv);
   }
+  return { geom, center: [cx, cy, cz] };
+}
+
+async function loadFallenKingHeroAsset(
+  gltfLoader: GLTFLoader,
+  texLoader: THREE.TextureLoader,
+): Promise<{
+  spec: EscapeHeroAssetSpec;
+  geometry: THREE.BufferGeometry;
+  lowGeometry: THREE.BufferGeometry | null;
+  material: THREE.Material;
+  disposeCallbacks: Array<() => void>;
+  dispose: () => void;
+}> {
+  const kingsBase = '/assets/gallery/kings';
+  const [sharedKing2, roughGltf] = await Promise.all([
+    acquireSharedKing2Assets(kingsBase, gltfLoader, texLoader),
+    gltfLoader.loadAsync(`${kingsBase}/king2/king2_rough.glb`).catch((err) => {
+      console.warn('[escape.heroLoader] rough LOD load failed for escape_fallen_king:', err);
+      return null;
+    }),
+  ]);
+  const { gltf, albedo, orm } = sharedKing2;
+
+  let sourceGeom: THREE.BufferGeometry | null = null;
+  gltf.scene.traverse((obj) => {
+    if (!sourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
+      sourceGeom = obj.geometry;
+    }
+  });
+  if (!sourceGeom) {
+    sharedKing2.release();
+    throw new Error('[escape.heroLoader] no mesh geometry found in king2/king2.glb');
+  }
+
+  const { geom, center } = buildFallenKingGeometry(sourceGeom);
+
+  let lowGeometry: THREE.BufferGeometry | null = null;
+  if (roughGltf) {
+    let roughSourceGeom: THREE.BufferGeometry | null = null;
+    roughGltf.scene.traverse((obj) => {
+      if (!roughSourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
+        roughSourceGeom = obj.geometry;
+      }
+    });
+    if (roughSourceGeom) {
+      lowGeometry = buildFallenKingGeometry(roughSourceGeom, center).geom;
+    }
+  }
 
   const material = new THREE.MeshPhongMaterial({
     name: 'escape_fallen_king2_phong',
@@ -779,11 +823,13 @@ async function loadFallenKingHeroAsset(
   return {
     spec: FALLEN_KING_SPEC,
     geometry: geom,
+    lowGeometry,
     material,
     disposeCallbacks,
     dispose: () => {
       for (const fn of disposeCallbacks) fn();
       geom.dispose();
+      lowGeometry?.dispose();
       material.dispose();
       sharedKing2.release();
     },
