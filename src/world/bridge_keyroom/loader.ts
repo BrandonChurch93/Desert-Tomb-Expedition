@@ -94,6 +94,8 @@ export const BK_KEYROOM_NODES = {
   pedestal: 'bk_keyroom_pedestal',
   slab: 'bk_keyroom_slab',
   spike: 'bk_keyroom_spike',
+  doorEntry: 'bk_keyroom_door_entry',
+  doorExit: 'bk_keyroom_door_exit',
 } as const;
 
 /**
@@ -233,12 +235,16 @@ export function applyKeyroomBlender(
   const pedestal = nodeOf(model, BK_KEYROOM_NODES.pedestal);
   const slab = firstMesh(model, BK_KEYROOM_NODES.slab);
   const spike = firstMesh(model, BK_KEYROOM_NODES.spike);
+  const doorEntry = firstMesh(model, BK_KEYROOM_NODES.doorEntry);
+  const doorExit = firstMesh(model, BK_KEYROOM_NODES.doorExit);
   const hide = BK_KEYROOM_HIDDEN.map((n) => byName(unit.meshes, n));
   const takenOut = unit.meshes
     .filter((m) => BK_KEYROOM_TAKEN_OUT_IF_PRESENT.includes(m.name) && m.parent)
     .map((m) => ({ mesh: m, parent: m.parent as THREE.Object3D }));
   const slabMesh = byName(unit.meshes, 'keyroom_spiked_slab') as THREE.Mesh;
   const spikesMesh = byName(unit.meshes, 'keyroom_bronze_spikes') as THREE.Mesh;
+  const doorEntryMesh = byName(unit.meshes, 'keyroom_door_entry') as THREE.Mesh;
+  const doorExitMesh = byName(unit.meshes, 'keyroom_door_exit') as THREE.Mesh;
 
   const swaps: Swap[] = [];
   const swap = (mesh: THREE.Mesh, from: THREE.Mesh): void => {
@@ -253,6 +259,8 @@ export function applyKeyroomBlender(
   for (const m of hide) m.visible = false;
   swap(slabMesh, slab);
   swap(spikesMesh, spike);
+  swap(doorEntryMesh, doorEntry);
+  swap(doorExitMesh, doorExit);
   for (const a of added) unit.group.add(a);
   for (const t of takenOut) t.parent.remove(t.mesh);
 
