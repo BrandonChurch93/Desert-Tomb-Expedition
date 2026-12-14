@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { createSouthDoorwayScissor } from './doorwayScissor';
-import { createShellLiner } from './shellLiner';
+import { createShellLinerFromModel, GALLERY_SHELL_LINER } from './shellLiner';
 import {
   applyGalleryGrounding,
   applyGalleryCeilingBounce,
@@ -1054,7 +1054,13 @@ export async function loadGalleryArchitecture(
   // A plain dark liner just outside the hall's stone (shellLiner.ts): a pin-hole where two sheets of stone meet
   // shows dark, not another room's stone or the bare background.
   // It is left out of the room capture, so the mirror the gold and stone read is what it was before the liner stood.
-  const shellLiner = createShellLiner({ leftOutWhile: () => envCapture.isCapturing() });
+  // Its faces and its black are made offline and read here (public/assets/gallery/liner): no mesh of it is written in the page.
+  const [linerModel, linerMap] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/${GALLERY_SHELL_LINER.glb}`),
+    loadTexture(texLoader, `${baseUrl}/${GALLERY_SHELL_LINER.map}`, THREE.SRGBColorSpace, false),
+  ]);
+  disposables.push(linerMap);
+  const shellLiner = createShellLinerFromModel(linerModel.scene, linerMap, { leftOutWhile: () => envCapture.isCapturing() });
   group.add(shellLiner.mesh);
   disposables.push(shellLiner);
 
