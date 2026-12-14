@@ -1617,7 +1617,7 @@
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_albedo.png",
-              "sha256": "72062d0b81c6956d2d62120adae2be5cc8282615077e728d721aa2e34e260368"
+              "sha256": "73cd2be73f0609154108122e95d2730de7f7c7aaa166709f2fc004200c6db6a5"
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_normal.png",
@@ -1625,7 +1625,11 @@
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_orm.png",
-              "sha256": "c8ce84b0872ea7bce7da4598bb5c8f5c9cb5a53b1856ec176da870851566d88e"
+              "sha256": "e1ce5a36c8ef85a0a80e38a8398d21ac9221cbdd3783fa8597577e41fa8e72a1"
+            },
+            {
+              "path": "pipeline/pillars/bake_hall_pillars_maps.py",
+              "sha256": "15c298340add1db6cba9e833e0b0fb201acefbb61a0fc7be078ad4f231cc5d07"
             }
           ],
           "standInSha256": {
@@ -1640,8 +1644,8 @@
             "gallery",
             "escape"
           ],
-          "note": "Built in Blender (hall_pillars.glb + PBR maps), loaded by src/world/pillarsTreasury/blenderAssets.ts; passed Q3 judgment at 24498787b",
-          "sourceBranch": "quality3/pillars",
+          "note": "Built GLB + baked PBR maps (1024 px ORM), SHA-256s refreshed from join/candidate-488 + pipeline/pillars/bake_hall_pillars_maps.py",
+          "sourceBranch": "candidate/pillars-stack-487",
           "sourceCommit": "24498787b1d0b140b410a29fffa73a10984f653c"
         },
         {
