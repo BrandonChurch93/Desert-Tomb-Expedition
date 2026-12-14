@@ -59,14 +59,14 @@ export const CAMP_BUDGET = {
 /** Tier-specific detail settings. Positions, bounds, and silhouettes never change across tiers. */
 export const CAMP_TIER_CONFIG: Record<CampTier, CampTierConfig> = {
   rough: {
-    textureSize: 128,
-    sandSegmentsX: 40,
-    sandSegmentsZ: 36,
+    textureSize: 256,
+    sandSegmentsX: 32,
+    sandSegmentsZ: 28,
     cliffSubdiv: 4,
     radialSegments: 10,
-    pebbleCount: 36,
-    dustMoteCount: 64,
-    hazeRibbonCount: 5,
+    pebbleCount: 44,
+    dustMoteCount: 20,
+    hazeRibbonCount: 3,
   },
   preview: {
     textureSize: 256,
@@ -74,9 +74,9 @@ export const CAMP_TIER_CONFIG: Record<CampTier, CampTierConfig> = {
     sandSegmentsZ: 56,
     cliffSubdiv: 6,
     radialSegments: 14,
-    pebbleCount: 60,
-    dustMoteCount: 96,
-    hazeRibbonCount: 7,
+    pebbleCount: 100,
+    dustMoteCount: 56,
+    hazeRibbonCount: 5,
   },
   film: {
     textureSize: 512,
@@ -84,9 +84,9 @@ export const CAMP_TIER_CONFIG: Record<CampTier, CampTierConfig> = {
     sandSegmentsZ: 84,
     cliffSubdiv: 8,
     radialSegments: 20,
-    pebbleCount: 90,
-    dustMoteCount: 140,
-    hazeRibbonCount: 9,
+    pebbleCount: 140,
+    dustMoteCount: 72,
+    hazeRibbonCount: 6,
   },
 };
 
@@ -255,16 +255,16 @@ export const CAMP_PATH_POINTS: readonly (readonly [number, number, number])[] = 
 /** Area 1 lighting & atmosphere targets for sunlit desert camp & canyon cliffs. */
 export const CAMP_LIGHT_SPEC = {
   sun: {
-    color: 0xffd299,
-    strength: 2.6,
-    elevationDeg: 34.0,
-    azimuthDeg: 68.0,
+    color: 0xffc675,
+    strength: 3.25,
+    elevationDeg: 16.5,
+    azimuthDeg: 126.0,
     shadowBias: -0.0004,
   },
   sky: {
-    color: 0xffe4be,
-    groundColor: 0x9e6e42,
-    strength: 1.05,
+    color: 0xffdfb0,
+    groundColor: 0x6b4322,
+    strength: 0.68,
   },
   campLamp: {
     color: 0xff9f45,
