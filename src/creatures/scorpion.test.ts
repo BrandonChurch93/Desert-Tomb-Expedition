@@ -347,4 +347,41 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
       }
     }
   });
+
+  it('sinks defeated carcass below floor and fallen king only when escape_fallen_king is visible', () => {
+    const rig = new ScorpionRig(showcaseConfig.seed);
+    const scene = new THREE.Scene();
+    const escapeGroup = new THREE.Group();
+    const fallenKing = new THREE.Object3D();
+    fallenKing.name = 'escape_fallen_king';
+    escapeGroup.add(fallenKing);
+    scene.add(rig.root);
+    scene.add(escapeGroup);
+
+    // Defeated state at SCORPION_FIGHT_POS
+    rig.bodyGroup.position.set(0, -2.9, -98.8);
+    rig.bodyGroup.rotation.z = Math.PI;
+
+    // Daytime after defeat (escape hidden): must NOT sink
+    escapeGroup.visible = false;
+    scene.updateMatrixWorld(true);
+    const dayBox = new THREE.Box3().setFromObject(rig.bodyGroup);
+    expect(dayBox.max.y).toBeGreaterThan(-2.8);
+
+    // Escape active (escape_fallen_king visible): must sink cleanly below floor (-3.50) and fallen king (-3.62)
+    escapeGroup.visible = true;
+    scene.updateMatrixWorld(true);
+    const escBox = new THREE.Box3().setFromObject(rig.bodyGroup);
+    expect(escBox.max.y).toBeLessThan(-3.75);
+    // Stored logical position stays unchanged
+    expect(rig.bodyGroup.position.y).toBeCloseTo(-2.9, 6);
+
+    // Non-defeated state during escape: must NOT sink
+    rig.bodyGroup.rotation.z = 0;
+    scene.updateMatrixWorld(true);
+    const aliveBox = new THREE.Box3().setFromObject(rig.bodyGroup);
+    expect(aliveBox.max.y).toBeGreaterThan(-2.8);
+
+    rig.dispose();
+  });
 });
