@@ -13,6 +13,7 @@ import {
   mergeIndexedGeometryParts,
 } from './geometry';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
+import { loadSlotCanyonAsset, type LoadedSlotCanyonAsset } from './slotCanyonLoader';
 import {
   FRONT_AREA_ID,
   FRONT_BOUNDS,
@@ -124,6 +125,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   });
   const clonedHeroMaterials: THREE.Material[] = [];
   const clonedHeroGeometries: THREE.BufferGeometry[] = [];
+  let loadedSlotCanyon: LoadedSlotCanyonAsset | null = null;
   const REPLACED_STANDIN_NAMES = new Set([
     'front_sand_drifts',
     'front_entry_steps',
@@ -137,13 +139,21 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   ]);
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
-      ? loadCampAreaHero('front')
-          .then((hero) => {
+      ? Promise.all([
+          loadCampAreaHero('front'),
+          loadSlotCanyonAsset().catch((err) => {
+            console.warn('[front.assets] slot canyon asset load failed, keeping fallback:', err);
+            return null;
+          }),
+        ])
+          .then(([hero, slotCanyonAsset]) => {
             if (disposed) {
               hero.dispose();
+              slotCanyonAsset?.dispose();
               return null;
             }
             loadedHero = hero;
+            loadedSlotCanyon = slotCanyonAsset;
             heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
             if (heroDoorSlab) {
               heroDoorSlab.position.y = built.entrySlab.position.y;
@@ -944,7 +954,27 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             }
             const heroLooseRocks = hero.meshesByName.get('front_loose_rocks_hero') ?? null;
             const slotCanyonWalls = built.meshes.find((m) => m.name === 'front_slot_canyon_walls') ?? null;
-            if (heroLooseRocks && slotCanyonWalls) {
+            if (slotCanyonWalls && slotCanyonAsset) {
+              if (heroLooseRocks) {
+                const angularRocksGeo = buildAngularDesertBoulders(rng);
+                const mergedCanyonGeo = mergeIndexedGeometryParts([
+                  { geometry: slotCanyonAsset.geometry.clone() },
+                  { geometry: angularRocksGeo },
+                ]);
+                angularRocksGeo.dispose();
+                clonedHeroGeometries.push(mergedCanyonGeo);
+                slotCanyonWalls.geometry = mergedCanyonGeo;
+                heroLooseRocks.visible = false;
+              } else {
+                slotCanyonWalls.geometry = slotCanyonAsset.geometry;
+              }
+              slotCanyonWalls.renderOrder = -2;
+              materials.canyonRock.map = slotCanyonAsset.albedoMap;
+              materials.canyonRock.aoMap = slotCanyonAsset.ormMap;
+              materials.canyonRock.aoMapIntensity = 0.22;
+              materials.canyonRock.userData.normalMap = slotCanyonAsset.normalMap;
+              materials.canyonRock.needsUpdate = true;
+            } else if (heroLooseRocks && slotCanyonWalls) {
               const angularRocksGeo = buildAngularDesertBoulders(rng);
               const mergedCanyonGeo = mergeIndexedGeometryParts([
                 { geometry: slotCanyonWalls.geometry.clone() },
@@ -1002,6 +1032,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       clonedHeroMaterials.length = 0;
       for (const g of clonedHeroGeometries) g.dispose();
       clonedHeroGeometries.length = 0;
+      loadedSlotCanyon?.dispose();
       loadedHero?.dispose();
       for (const d of built.disposables) d.dispose();
       materials.dispose();
