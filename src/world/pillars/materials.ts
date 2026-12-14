@@ -26,11 +26,15 @@ export interface PillarsMaterials {
   readonly mirrorBeam: THREE.ShaderMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly sunPoolUniform: { value: number };
+  readonly wallMaskUniform: { value: THREE.Texture | null };
+  readonly ceilMaskUniform: { value: THREE.Texture | null };
   readonly dispose: () => void;
 }
 
 export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMaterials {
   const sunPoolUniform = { value: 1.0 };
+  const wallMaskUniform: { value: THREE.Texture | null } = { value: null };
+  const ceilMaskUniform: { value: THREE.Texture | null } = { value: null };
 
   // Shared world-space contact-shadow AO + daylight sun-dappled floor pools for the hall floor
   // and trough-side sand drifts: tight dark crevice shadows at oil-trough base plinths & mirror
@@ -147,79 +151,45 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
   });
   applyFloorContactAo(sandstoneFloor);
 
+  // Wall material bound at load to existing image-file stone maps (bridge_keyroom/blocks_{albedo,normal,orm}.png)
+  // plus offline-script-made second-UV mask (hall_walls_soot_mask.png). Only bounce light & atmospheric veil stay in code.
   const sandstoneWallRelief = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_wall_relief',
-    map: atlas.sandstoneWallRelief.map,
-    color: new THREE.Color(0x847666),
-    roughness: 0.94,
+    color: 0xffffff,
+    roughness: 1.0,
     metalness: 0.02,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    aoMapIntensity: 0.65,
   });
-  // World-space rising charcoal oil-fire soot plumes on left & right side walls behind the oil troughs (matching S04)
-  // plus subtle dusty atmospheric ambient bounce on the far end wall (z < -52.2) so it reads as shadowed masonry rather than pitch-black void
   sandstoneWallRelief.onBeforeCompile = (shader) => {
     shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.uniforms.uWallMaskMap = wallMaskUniform;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWallWorldPos;')
+      .replace('#include <common>', '#include <common>\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec3 vWallWorldPos;\nvarying vec2 vWallUv1;')
       .replace(
         '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvWallWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
-      )
-      .replace(
-        '#include <project_vertex>',
-        `#include <project_vertex>
-  // Clip unseen exterior +x face of frozen right-wall boxes (x = 5.60) in vertex stage so it never z-fights Treasury's interior west wall and keeps early-Z intact
-  if ((modelMatrix * vec4(transformed, 1.0)).x > 5.58 && (mat3(modelMatrix) * objectNormal).x > 0.5) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-  }`,
+        '#include <worldpos_vertex>\nvWallWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWallUv1 = uv1;',
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>
-uniform float uSunPoolIntensity;
-varying vec3 vWallWorldPos;
-float pillarsWallSootPlume(vec3 wp) {
-  if (abs(wp.x) < 4.55 || wp.y > 4.55) return 0.0;
-  float sideMask = smoothstep(4.55, 4.78, abs(wp.x));
-  float zBand = smoothstep(-52.2, -50.8, wp.z) * (1.0 - smoothstep(-28.4, -27.6, wp.z));
-  float rightDoorGap = (wp.x > 0.0)
-    ? (1.0 - smoothstep(-40.6, -40.1, wp.z) * (1.0 - smoothstep(-39.4, -38.9, wp.z)))
-    : 1.0;
-  // Asymmetric billowing smoke tongues anchored in the visible bays between columns
-  float zPhase = wp.z + (wp.x > 0.0 ? 0.55 : -0.25);
-  float sway = 0.28 * sin(wp.y * 1.1 + zPhase * 0.65) + 0.14 * sin(wp.y * 2.5 - zPhase * 1.4);
-  float zS = zPhase + sway;
-  // Hero soot plumes aligned with flame bays (period ~4.8m matching column spacing)
-  float p1 = 0.5 + 0.5 * cos((zS + 31.6) * 1.32);
-  float p2 = 0.5 + 0.5 * sin(zS * 2.85 - 0.8 + 0.45 * sin(wp.y * 0.9));
-  float p3 = 0.5 + 0.5 * sin(zS * 5.8 + wp.y * 0.75);
-  float tongue = clamp(p1 * 0.58 + p2 * 0.27 + p3 * 0.15, 0.0, 1.0);
-  float tongueSharp = smoothstep(0.10, 0.80, tongue);
-  float h = clamp((wp.y + 2.85) / 7.4, 0.0, 1.0);
-  float maxH = 0.46 + 0.54 * tongueSharp;
-  float vertFalloff = 1.0 - smoothstep(maxH * 0.30, maxH, h);
-  float baseChar = (1.0 - smoothstep(-2.7, -0.55, wp.y)) * (0.28 + 0.56 * tongueSharp);
-  float plume = vertFalloff * (0.42 + 0.54 * tongueSharp);
-  return clamp(max(baseChar, plume) * sideMask * zBand * rightDoorGap, 0.0, 0.91);
-}`,
+        '#include <common>\nuniform float uSunPoolIntensity;\nuniform sampler2D uWallMaskMap;\nvarying vec3 vWallWorldPos;\nvarying vec2 vWallUv1;',
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-  float wallSoot = pillarsWallSootPlume(vWallWorldPos);
-  float upperWallShadow = mix(1.0, 0.64, smoothstep(-0.2, 4.2, vWallWorldPos.y));
-  diffuseColor.rgb *= upperWallShadow;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.022, 0.017, 0.013), wallSoot);`,
+  vec4 wallMask = texture2D(uWallMaskMap, vWallUv1);
+  diffuseColor.rgb *= wallMask.rgb;`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-  roughnessFactor = mix(roughnessFactor, 0.99, wallSoot * 0.92);`,
+  roughnessFactor = mix(roughnessFactor, 0.99, wallMask.a);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-  // Warm amber firelight bounce grazing lower side-wall ashlar blocks between rising soot plumes (matching S04)
+  // Warm amber firelight bounce grazing lower side-wall ashlar blocks between rising soot plumes (bounce light in code)
   if (abs(vWallWorldPos.x) > 4.55 && vWallWorldPos.y < 0.25 && uSunPoolIntensity > 0.001) {
     float sideW = smoothstep(4.55, 4.78, abs(vWallWorldPos.x));
     float zW = smoothstep(-51.8, -50.2, vWallWorldPos.z) * (1.0 - smoothstep(-28.6, -27.8, vWallWorldPos.z));
@@ -227,15 +197,14 @@ float pillarsWallSootPlume(vec3 wp) {
       ? (1.0 - smoothstep(-40.5, -40.0, vWallWorldPos.z) * (1.0 - smoothstep(-39.5, -39.0, vWallWorldPos.z)))
       : 1.0;
     float fireH = smoothstep(-3.05, -2.55, vWallWorldPos.y) * (1.0 - smoothstep(-2.05, 0.25, vWallWorldPos.y));
-    float uSoot = max(0.0, 1.0 - wallSoot * 0.86);
+    float uSoot = max(0.0, 1.0 - wallMask.a * 0.93);
     float uncharred = uSoot * (0.65 + 0.35 * uSoot);
     totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.15, 0.96, 0.24) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
   }
   if (vWallWorldPos.z < -52.1 && vWallWorldPos.z > -53.04 && uSunPoolIntensity > 0.001) {
     float notFarDoorJamb = 1.0 - (1.0 - smoothstep(1.42, 1.48, abs(vWallWorldPos.x))) * (1.0 - smoothstep(1.42, 1.48, vWallWorldPos.y));
     float farWallMask = (1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z)) * smoothstep(-53.04, -53.005, vWallWorldPos.z) * notFarDoorJamb;
-    // Soft dusty sunlit atmospheric veil across the far end wall & upper wall above the door lintel matching S04
-    // (warmer & brighter on the right side near the descending sunbeam, gentle cornice shadow just above y=2.7)
+    // Dusty sunlit atmospheric veil across the far end wall (veil in code)
     float farX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.34;
     float beamSide = 1.0 + smoothstep(-0.8, 3.2, vWallWorldPos.x) * 0.44;
     float farY = 1.0 - smoothstep(3.8, 5.8, vWallWorldPos.y) * 0.16;
@@ -248,8 +217,7 @@ float pillarsWallSootPlume(vec3 wp) {
   }
   if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
     float nearWallMask = smoothstep(-28.65, -28.15, vWallWorldPos.z);
-    // Warm fire-bounced temple limestone across the near south entry wall (z ~ -28.0) on walk.return,
-    // lifting the south doorway surround with flanking oil-trough warmth while tapering into ceiling shadow
+    // Warm fire-bounced atmospheric veil across the near south entry wall on return view (veil in code)
     float nearX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.30;
     float nearBeamSide = 1.0 + smoothstep(-0.6, 2.8, vWallWorldPos.x) * 0.44;
     float nearCeilAo = 1.0 - smoothstep(3.60, 5.15, vWallWorldPos.y) * 0.56;
@@ -261,7 +229,7 @@ float pillarsWallSootPlume(vec3 wp) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v18';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-image-maps-v1';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_carved_sandstone',
@@ -443,55 +411,56 @@ float pillarsWallSootPlume(vec3 wp) {
   };
   farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-v8';
 
+  // Ceiling material bound at load to existing image-file stone maps (bridge_keyroom/slab_{albedo,normal,orm}.png)
+  // plus offline-script-made second-UV mask (hall_ceiling_mask.png). Only roof-hole daylight bounce stays in code.
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'pillars_ceiling_stone',
-    map: atlas.ceilingStone.map,
-    color: new THREE.Color(0x7d7a76),
-    roughness: 0.94,
+    color: 0xffffff,
+    roughness: 1.0,
     metalness: 0.02,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    aoMapIntensity: 0.65,
     emissive: new THREE.Color(0xf4f0e8),
     emissiveIntensity: 0.0,
   });
   ceilingStone.onBeforeCompile = (shader) => {
+    shader.uniforms.uCeilMaskMap = ceilMaskUniform;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;\nvarying vec3 vCeilWorldNorm;')
+      .replace(
+        '#include <common>',
+        '#include <common>\n#ifndef USE_UV1\nattribute vec2 uv1;\n#endif\nvarying vec3 vCeilWorldPos;\nvarying vec3 vCeilWorldNorm;\nvarying vec2 vCeilUv1;',
+      )
       .replace(
         '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvCeilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCeilWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+        '#include <worldpos_vertex>\nvCeilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCeilWorldNorm = normalize(mat3(modelMatrix) * objectNormal);\nvCeilUv1 = uv1;',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCeilWorldPos;\nvarying vec3 vCeilWorldNorm;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform sampler2D uCeilMaskMap;\nvarying vec3 vCeilWorldPos;\nvarying vec3 vCeilWorldNorm;\nvarying vec2 vCeilUv1;',
+      )
       .replace(
         '#include <map_fragment>',
-        `
-      #include <map_fragment>
-      // Architectural coffer-recess depth and transverse/longitudinal beam soffit relief (ceiling slab at y=5.5, beams y=4.86..5.5)
-      float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
-      float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
-      float upperCoffer = smoothstep(5.36, 5.48, vCeilWorldPos.y);
-      float beamWallCrease = mix(1.0, 0.72 + 0.28 * (1.0 - smoothstep(2.4, 4.4, abs(vCeilWorldPos.x))), upperCoffer);
-      // Cool weathered desert-limestone beam soffits with subtle warm sandstone firelight bounce on lower mouldings
-      vec3 beamWarm = mix(vec3(0.94, 0.95, 0.98), vec3(1.11, 1.04, 0.93), clamp(beamSoffit * 0.68 + ceilVertFace * 0.42, 0.0, 1.0));
-      diffuseColor.rgb *= beamWallCrease * beamWarm * (1.0 - ceilVertFace * 0.25);
-    `,
+        `#include <map_fragment>
+      diffuseColor.rgb *= texture2D(uCeilMaskMap, vCeilUv1).rgb;`,
       )
       .replace(
         '#include <emissivemap_fragment>',
-        `
-      #include <emissivemap_fragment>
-      // Softly feathered dusty pale-ivory daylight bounce spreading from the ragged roof skylight rim (0, 5.5, -40.0) across surrounding coffers
+        `#include <emissivemap_fragment>
+      // Softly feathered dusty pale-ivory daylight bounce spreading from the roof skylight rim (bounce light in code)
       vec3 holeDelta = (vCeilWorldPos - vec3(0.28, 5.5, -39.55)) * vec3(0.54, 1.35, 0.44);
       float holeDistSq = dot(holeDelta, holeDelta);
       float nearHalo = 2.65 / (1.0 + holeDistSq * 0.48);
       float broadWash = 1.52 / (1.0 + holeDistSq * 0.056);
       float rimBounce = nearHalo + broadWash;
       vec3 bounceTint = mix(vec3(0.92, 0.93, 0.94), vec3(1.0, 0.99, 0.97), clamp(nearHalo * 0.42, 0.0, 1.0));
+      float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
+      float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
       float beamBounceBoost = 1.0 + beamSoffit * 0.24 + ceilVertFace * 0.14;
-      totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.036, 0.036, 0.036)) * bounceTint * rimBounce * beamBounceBoost;
-    `,
+      totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.036, 0.036, 0.036)) * bounceTint * rimBounce * beamBounceBoost;`,
       );
   };
-  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-stone-v8';
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-image-maps-v1';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
@@ -1035,6 +1004,8 @@ float oilNoise(vec2 p) {
     mirrorBeam,
     dustMote,
     sunPoolUniform,
+    wallMaskUniform,
+    ceilMaskUniform,
     dispose: () => {
       sandDriftMap.dispose();
       cobwebMap.dispose();
