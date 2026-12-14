@@ -22,7 +22,7 @@ import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting
 import { createGalleryFireAndAir } from './fire';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
-import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
+import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hideStaging';
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import {
@@ -144,7 +144,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const atlas = createGalleryTextureAtlas(seed);
   const materials = createGalleryMaterials(atlas);
-  const arch = buildGalleryArchitecture(materials, rng);
+  // The hall's shell in code (floor, ceiling, walls, beams, columns, plinths, sand: 9 meshes) and the torches' bronze
+  // and iron in code (2 meshes) are stand-ins for the made hall (public/assets/gallery/architecture, read by
+  // loadGalleryArchitecture). Where there is no browser (the tests) they are built and kept, as ever. In the browser
+  // the made hall is loaded and its stand-ins are not in the scene at all: not built (the 9), not added (the 2),
+  // unless that load fails; then they are put in as they would have stood (addArchStandIn, below).
+  const inBrowser = typeof window !== 'undefined';
+  const arch = inBrowser ? null : buildGalleryArchitecture(materials, rng);
   const kings = buildGalleryKings(materials);
   const torches = buildGalleryTorches(
     materials,
@@ -156,10 +162,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const group = new THREE.Group();
   group.name = `area_${GALLERY_AREA_ID}_${GALLERY_UNIT}`;
 
+  const torchStandIns = inBrowser ? torches.meshes.filter((m) => ARCH_STAGING_MESH_NAMES.includes(m.name)) : [];
   const meshes: THREE.Mesh[] = [
-    ...arch.meshes,
+    ...(arch ? arch.meshes : []),
     ...kings.meshes,
-    ...torches.meshes,
+    ...torches.meshes.filter((m) => !torchStandIns.includes(m)),
     scorpion.mesh,
   ];
   for (const m of meshes) {
@@ -188,7 +195,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   };
 
   const disposables: Array<{ dispose(): void }> = [
-    ...arch.disposables,
+    ...(arch ? arch.disposables : []),
     ...kings.disposables,
     ...torches.disposables,
     scorpion.geometry,
@@ -227,6 +234,28 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     disposables.push(fireAndAir);
   }
 
+  // Browser only, and only when the made hall could not be loaded: its stand-ins in code, as they stand in the tests.
+  // (The first bay's cut is put on those of their materials that do not carry it yet, if the first bay is in already.)
+  const addArchStandIn = (): void => {
+    const standIn = buildGalleryArchitecture(materials, new SeededRandom(seed));
+    const added = [...standIn.meshes, ...torchStandIns];
+    for (const m of added) {
+      group.add(m);
+      meshes.push(m);
+    }
+    disposables.push(...standIn.disposables);
+    if (builtBay1) {
+      const cut = (m: THREE.Mesh): boolean =>
+        (Array.isArray(m.material) ? m.material : [m.material]).some((mat) =>
+          (mat.customProgramCacheKey ? mat.customProgramCacheKey() : '').startsWith('staging_hide_bay1'),
+        );
+      hideBay1CodeStaging(
+        added.filter((m) => !cut(m)),
+        [],
+      );
+    }
+  };
+
   const archReady: Promise<LoadedGalleryArchitecture | null> =
     typeof window !== 'undefined'
       ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
@@ -236,13 +265,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               return null;
             }
             builtArch = loaded;
-            hideArchitectureStaging(meshes);
             loaded.setLitTorches(lastLit, lastTimeS);
             group.add(loaded.group);
             return loaded;
           })
           .catch((err) => {
             console.warn('[gallery.architecture] load failed:', err);
+            if (!disposed) addArchStandIn();
             return null;
           })
       : Promise.resolve(null);
