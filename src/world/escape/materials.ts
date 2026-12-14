@@ -57,6 +57,32 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+  sandCurtain.customProgramCacheKey = () => 'MeshLambertMaterial_escape_sand_curtain_camfade_v1';
+  sandCurtain.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEscapeCurtainWorldPos;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vEscapeCurtainWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEscapeCurtainWorldPos;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+float escapeCurtainEyeDist = length(cameraPosition - vEscapeCurtainWorldPos);
+diffuseColor.a *= smoothstep(0.45, 2.20, escapeCurtainEyeDist);`,
+      );
+  };
 
   const crackedSandstone = new THREE.MeshStandardMaterial({
     name: 'escape_cracked_sandstone',
