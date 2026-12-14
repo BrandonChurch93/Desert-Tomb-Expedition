@@ -63,7 +63,7 @@ CLIFF_SPECS = [
         "size": (32.0, 29.8, 8.75),
         "eff_sy": 14.8,
         "turn_y_deg": 35.0,
-        "seg": (28, 18, 10),
+        "seg": (44, 28, 12),
         "phase": 3.72,
     },
     {
@@ -72,7 +72,7 @@ CLIFF_SPECS = [
         "size": (32.0, 29.8, 7.6),
         "eff_sy": 14.8,
         "turn_y_deg": 35.0,
-        "seg": (28, 18, 10),
+        "seg": (44, 28, 12),
         "phase": 4.88,
     },
     {
@@ -143,17 +143,22 @@ def build_cliffs_geometry():
             pillar_b = math.sin(x * 0.72 - y * 0.07 + z * 0.20 + phase * 1.7) * 0.5 + 0.5
             buttress = pillar_a * 0.62 + pillar_b * 0.38
 
+            # Crisp stepped sandstone strata ledges & fractured vertical rock buttresses
             strata_warp = (
-                math.sin(x * 0.15 + phase) * 0.042
-                + math.cos(x * 0.34 - z * 0.19 + phase) * 0.022
+                math.sin(x * 0.14 + phase) * 0.036
+                + math.cos(x * 0.36 - z * 0.19 + phase) * 0.018
             )
             h_warped = h_norm + strata_warp
-            shelf_a = math.sin(h_warped * 6.5 * math.pi + math.sin(h_warped * 2.8 * math.pi) * 0.7) * 0.5 + 0.5
-            shelf_b = math.sin(h_warped * 13.0 * math.pi + math.cos(x * 0.24) * 0.8) * 0.5 + 0.5
-            strata_ledge = smoothstep(0.24, 0.76, shelf_a) * 0.72 + shelf_b * 0.28
+            # Quantized stepped sandstone ledges (sharp sedimentary shelves instead of soft blobs)
+            step_wave = h_warped * 9.5 + math.sin(h_warped * 3.0 * math.pi) * 0.45
+            step_frac = step_wave - math.floor(step_wave)
+            shelf_a = smoothstep(0.08, 0.28, step_frac) * (1.0 - smoothstep(0.76, 0.94, step_frac) * 0.35)
+            shelf_b = math.sin(h_warped * 19.0 * math.pi + math.cos(x * 0.28) * 0.6) * 0.5 + 0.5
+            strata_ledge = shelf_a * 0.76 + shelf_b * 0.24
 
-            crack_a = abs(math.sin(x * 0.38 + math.sin(y * 0.20 + phase) * 0.38 + phase * 1.3))
-            crevice = min(1.0, ((1.0 - crack_a) ** 3.8) * 0.75)
+            crack_a = abs(math.sin(x * 0.42 + math.sin(y * 0.24 + phase) * 0.32 + phase * 1.3))
+            crack_b = abs(math.sin(x * 0.88 - y * 0.16 + phase * 2.1))
+            crevice = min(1.0, ((1.0 - crack_a) ** 4.2) * 0.72 + ((1.0 - crack_b) ** 5.0) * 0.42)
 
             top_taper = 1.0 - smoothstep(0.40, 1.0, h_norm) * 0.17
             face_mask = 1.0 if is_interior_gorge else smoothstep(0.02, 0.14, h_norm)
@@ -302,16 +307,16 @@ def build_cliffs_geometry():
                     indices.extend((a, b, c, a, c, d))
 
         hx, hy, hz = sx * 0.5, eff_sy * 0.5, sz * 0.5
-        # +Z front face (camp-facing)
+        # +Z front face (camp-facing hero face: full detail!)
         add_face_grid(seg_x, seg_y, lambda u, v: (-hx + u * sx, -hy + v * eff_sy, hz), 0.0, 0.0, 1.0)
-        # -Z back face
-        add_face_grid(seg_x, seg_y, lambda u, v: (hx - u * sx, -hy + v * eff_sy, -hz), 0.0, 0.0, -1.0)
-        # +X right cheek
+        # -Z back face (hidden rear face: lightweight)
+        add_face_grid(max(6, seg_x // 4), max(6, seg_y // 3), lambda u, v: (hx - u * sx, -hy + v * eff_sy, -hz), 0.0, 0.0, -1.0)
+        # +X right cheek (full vertical strata detail)
         add_face_grid(seg_z, seg_y, lambda u, v: (hx, -hy + v * eff_sy, hz - u * sz), 1.0, 0.0, 0.0)
-        # -X left cheek
+        # -X left cheek (full vertical strata detail)
         add_face_grid(seg_z, seg_y, lambda u, v: (-hx, -hy + v * eff_sy, -hz + u * sz), -1.0, 0.0, 0.0)
-        # +Y top mesa cap
-        add_face_grid(seg_x, seg_z, lambda u, v: (-hx + u * sx, hy, hz - v * sz), 0.0, 1.0, 0.0)
+        # +Y top mesa cap (full X skyline silhouette, compact Z depth)
+        add_face_grid(seg_x, max(4, seg_z // 2), lambda u, v: (-hx + u * sx, hy, hz - v * sz), 0.0, 1.0, 0.0)
 
     pos_arr = np.asarray(positions, dtype=np.float32)
     uv_arr = np.asarray(uvs, dtype=np.float32)
@@ -427,8 +432,9 @@ def write_glb(pos_arr, nrm_arr, uv_arr, col_arr, idx_arr, path: str):
 
 def build_smooth_strata_maps():
     """
-    Synthesise seamless 384x384 horizontal red-sandstone sedimentary strata PBR maps.
-    Strictly low-frequency horizontal bedding with zero high-frequency vertical grain noise.
+    Synthesise crisp, tileable 384x384 horizontal red-sandstone sedimentary strata PBR maps.
+    Features sharp stepped sedimentary bedding ledges, varied bed thicknesses, fine horizontal
+    laminations, and subtle vertical sandstone joint cracks (no blurry airbrushed stripes).
     """
     size = TEX_SIZE
     u = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)
@@ -436,66 +442,71 @@ def build_smooth_strata_maps():
     uu, vv = np.meshgrid(u, v)
     tau = 2.0 * math.pi
 
-    # Gentle, tileable horizontal bedding warp (low frequency along U only)
+    # Gentle tileable bedding undulation along U
     warp = (
-        0.026 * np.sin(tau * (1.0 * uu + 0.15) + 0.4 * np.cos(tau * 1.0 * vv))
-        + 0.014 * np.cos(tau * (2.0 * uu - 0.30) + 0.3 * np.sin(tau * 2.0 * vv))
-        + 0.007 * np.sin(tau * (3.0 * uu + 0.65))
+        0.018 * np.sin(tau * (1.0 * uu + 0.15) + 0.3 * np.cos(tau * 1.0 * vv))
+        + 0.010 * np.cos(tau * (2.0 * uu - 0.30) + 0.25 * np.sin(tau * 2.0 * vv))
+        + 0.005 * np.sin(tau * (4.0 * uu + 0.65))
     )
-    vw = vv + warp
+    vw = np.mod(vv + warp, 1.0)
 
-    # Broad horizontal sedimentary strata beds (5 primary beds + 10 gentle sub-beds)
-    bed_primary = 0.5 + 0.5 * np.sin(tau * 5.0 * vw + 0.55 * np.sin(tau * 2.0 * vw))
-    bed_secondary = 0.5 + 0.5 * np.sin(tau * 10.0 * vw + 0.45 * np.cos(tau * 1.0 * uu))
-    bed_terrace = np.clip((bed_primary - 0.18) / 0.64, 0.0, 1.0)
-    bed_terrace = bed_terrace * bed_terrace * (3.0 - 2.0 * bed_terrace)
+    # Multi-scale crisp stepped sedimentary beds (sharp horizontal bedding planes, NOT blurred sine bands)
+    def sharp_step(phase, sharpness=0.14):
+        f = np.mod(phase, 1.0)
+        up = np.clip(f / sharpness, 0.0, 1.0)
+        down = np.clip((1.0 - f) / (sharpness * 1.4), 0.0, 1.0)
+        return up * up * (3.0 - 2.0 * up) * np.minimum(1.0, down * 1.4)
 
-    # Very subtle smooth weathering variation (no grainy speckle!)
-    broad_weath = (
+    bed_major = sharp_step(vw * 6.0 + 0.18 * np.sin(tau * 2.0 * vw), 0.12)
+    bed_med = sharp_step(vw * 13.0 + 0.12 * np.cos(tau * 1.0 * uu + tau * 3.0 * vw), 0.16)
+    bed_fine = 0.5 + 0.5 * np.sin(tau * 29.0 * vw + 0.35 * np.sin(tau * 3.0 * uu))
+    # Crisp dark sedimentary bedding-plane clefts between major sandstone layers
+    cleft_major = np.exp(-((np.mod(vw * 6.0 + 0.18 * np.sin(tau * 2.0 * vw) + 0.5, 1.0) - 0.5) / 0.035) ** 2)
+    cleft_med = np.exp(-((np.mod(vw * 13.0 + 0.12 * np.cos(tau * 1.0 * uu) + 0.5, 1.0) - 0.5) / 0.030) ** 2)
+    clefts = np.clip(cleft_major * 0.72 + cleft_med * 0.38, 0.0, 1.0)
+
+    # Clean natural sandstone rock-face variation (no artificial braided vertical loops)
+    joints = np.zeros_like(clefts)
+
+    # Rock-face broad mineral variation (clean, non-speckled)
+    mineral = (
         0.5
-        + 0.25 * np.sin(tau * (1.0 * uu + 2.0 * vv) + 0.7)
-        + 0.15 * np.cos(tau * (2.0 * uu - 1.0 * vv) + 1.9)
-        + 0.10 * np.sin(tau * (3.0 * uu + 3.0 * vv) + 0.3)
+        + 0.22 * np.sin(tau * (2.0 * uu + 3.0 * vv) + 0.5)
+        + 0.16 * np.cos(tau * (5.0 * uu - 2.0 * vv) + 1.8)
+        + 0.12 * np.sin(tau * (9.0 * uu + 7.0 * vv) + 0.2)
     )
 
-    height = np.clip(0.60 * bed_terrace + 0.26 * bed_secondary + 0.14 * broad_weath, 0.0, 1.0)
+    h_crisp = np.clip(
+        0.48 * bed_major + 0.28 * bed_med + 0.14 * bed_fine + 0.10 * mineral - clefts * 0.34 - joints * 0.22,
+        0.0,
+        1.0,
+    )
 
-    # Smooth horizontal heightfield (tileable Gaussian blur via 3x3 tiling)
-    h_img = Image.fromarray((height * 65535.0).astype(np.uint16))
-    # Tile 3x3 to keep Gaussian blur 100% seamless across wrap boundaries
-    h_f = height
-    tiled = np.tile(h_f, (3, 3))
-    tiled_u8 = Image.fromarray(np.clip(tiled * 255.0, 0, 255).astype(np.uint8))
-    tiled_blur = tiled_u8.filter(ImageFilter.GaussianBlur(radius=1.8))
-    h_smooth = np.asarray(tiled_blur, dtype=np.float32)[size : 2 * size, size : 2 * size] / 255.0
-
-    # Petra / Wadi Rum terracotta-ochre stratified albedo
-    stops = np.array([0.12, 0.40, 0.68, 0.90], dtype=np.float32)
+    # Rich Petra / Wadi Rum terracotta-ochre stratified sandstone albedo
+    stops = np.array([0.08, 0.34, 0.62, 0.88], dtype=np.float32)
     cols = np.array(
         [
-            [0.34, 0.15, 0.085],  # warm iron-oxide bedding cleft
-            [0.54, 0.25, 0.135],  # rich red-terracotta sandstone bed
-            [0.68, 0.37, 0.205],  # warm desert sandstone
-            [0.80, 0.49, 0.285],  # sunlit ochre sandstone ledge
+            [0.24, 0.10, 0.055],  # deep iron-oxide bedding cleft & fracture
+            [0.49, 0.22, 0.115],  # rich red-terracotta sandstone layer
+            [0.66, 0.35, 0.185],  # warm weathered desert sandstone
+            [0.79, 0.48, 0.275],  # sunlit ochre sandstone ledge
         ],
         dtype=np.float32,
     )
     albedo = np.zeros((size, size, 3), dtype=np.float32)
     for c in range(3):
-        albedo[..., c] = np.interp(h_smooth, stops, cols[:, c])
-
-    # Gentle horizontal desert mineral streak modulation
-    mineral = 0.96 + 0.04 * np.sin(tau * (2.0 * uu + 4.0 * vv))
-    albedo = np.clip(albedo * mineral[..., None], 0.0, 1.0)
+        albedo[..., c] = np.interp(h_crisp, stops, cols[:, c])
+    # Darken bedding clefts and vertical joints slightly for crisp rock stratification
+    shade_mod = np.clip(1.0 - clefts * 0.26 - joints * 0.18 + (mineral - 0.5) * 0.08, 0.55, 1.08)
+    albedo = np.clip(albedo * shade_mod[..., None], 0.0, 1.0)
     Image.fromarray((albedo * 255.0).astype(np.uint8), mode="RGB").save(ALBEDO_PATH, optimize=True)
 
-    # Clean, smooth tangent-space normal map from seamless circular central differences
-    dh_du = (np.roll(h_smooth, -1, axis=1) - np.roll(h_smooth, 1, axis=1)) * 0.5
-    dh_dv = (np.roll(h_smooth, -1, axis=0) - np.roll(h_smooth, 1, axis=0)) * 0.5
-    # Emphasize horizontal sedimentary ledges (dh_dv) and keep vertical slope (dh_du) very gentle
-    nx = -dh_du * 1.4
-    ny = -dh_dv * 4.2
-    nz = np.ones_like(h_smooth)
+    # Crisp tangent-space normal map from seamless circular central differences (NO heavy blur!)
+    dh_du = (np.roll(h_crisp, -1, axis=1) - np.roll(h_crisp, 1, axis=1)) * 0.5
+    dh_dv = (np.roll(h_crisp, -1, axis=0) - np.roll(h_crisp, 1, axis=0)) * 0.5
+    nx = -dh_du * 3.2
+    ny = -dh_dv * 5.2
+    nz = np.ones_like(h_crisp)
     nlen = np.sqrt(nx * nx + ny * ny + nz * nz)
     nx /= nlen
     ny /= nlen
@@ -505,12 +516,12 @@ def build_smooth_strata_maps():
         NORMAL_PATH, optimize=True
     )
 
-    # ORM: R = smooth bedding AO, G = matte sandstone roughness (0.86..0.96), B = metallic (0.02)
-    ao = np.clip(0.66 + 0.34 * h_smooth, 0.58, 1.0)
-    rough = np.clip(0.96 - 0.10 * h_smooth, 0.85, 0.97)
-    metal = np.full_like(h_smooth, 0.02)
+    # ORM: R = crisp cleft/joint AO, G = matte sandstone roughness (0.85..0.97), B = metallic (0.01)
+    ao = np.clip(0.55 + 0.45 * h_crisp - clefts * 0.20 - joints * 0.14, 0.35, 1.0)
+    rough = np.clip(0.96 - 0.11 * h_crisp, 0.84, 0.98)
+    metal = np.full_like(h_crisp, 0.01)
     orm_rgb = np.stack([ao, rough, metal], axis=-1)
-    Image.fromarray(np.clip(orm_rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB").save(
+    Image.fromarray(np.clip(orm_rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB").resize((256, 256), Image.BILINEAR).save(
         ORM_PATH, optimize=True
     )
 
