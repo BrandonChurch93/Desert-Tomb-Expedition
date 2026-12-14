@@ -150,18 +150,65 @@ export interface ShellLinerOptions {
   readonly leftOutWhile?: () => boolean;
 }
 
-/** The liner as one mesh in world metres (the hall's group stands at the world's origin). */
+/**
+ * The liner as it is made offline (pipeline/blender/gallery_hall/make_shell_liner.py): the model of its 13 faces and
+ * the one map of its colour, black on every texel. The paths are written from the architecture folder, where the
+ * loader reads; the files lie beside it, in the liner's own: public/assets/gallery/liner.
+ */
+export const GALLERY_SHELL_LINER = {
+  glb: '../liner/shell_liner.glb',
+  map: '../liner/maps/shell_liner_dark.png',
+  triangles: 26,
+  /** The row the made liner answers to in parts/PARTS.json, once the register holds one of that id. */
+  partId: 'gallery.shell-liner',
+} as const;
+
+/**
+ * The liner as one mesh in world metres (the hall's group stands at the world's origin), its faces and its black
+ * written here in code. The page does not build this one: it loads the made model and map (createShellLinerFromModel).
+ * It stays as the written account of where the faces stand, which the tests hold the made model against.
+ */
 export function createShellLiner(options: ShellLinerOptions = {}): ShellLiner {
-  const geometry = buildShellLinerGeometry();
   // plain black, the same in every light, at every distance and in every tier
   const material = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.FrontSide, fog: false, toneMapped: false });
+  return finishShellLiner(buildShellLinerGeometry(), material, 'code', options);
+}
+
+/**
+ * The liner the page draws: the made model's faces (any model that is not one mesh of the liner's triangles is
+ * refused) with the made map as their colour. The map is black, so the liner is the same in every light, at every
+ * distance and in every tier, as it was.
+ */
+export function createShellLinerFromModel(model: THREE.Object3D, map: THREE.Texture, options: ShellLinerOptions = {}): ShellLiner {
+  const found: THREE.Mesh[] = [];
+  model.traverse((child) => {
+    if (child instanceof THREE.Mesh) found.push(child);
+  });
+  if (found.length !== 1) throw new Error(`gallery shell liner: ${GALLERY_SHELL_LINER.glb} holds ${found.length} meshes, not 1`);
+  const geometry = found[0].geometry as THREE.BufferGeometry;
+  const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+  if (triangles !== GALLERY_SHELL_LINER.triangles) {
+    throw new Error(`gallery shell liner: ${GALLERY_SHELL_LINER.glb} holds ${triangles} triangles, not ${GALLERY_SHELL_LINER.triangles}`);
+  }
+  const material = new THREE.MeshBasicMaterial({ color: 0xffffff, map, side: THREE.FrontSide, fog: false, toneMapped: false });
+  return finishShellLiner(geometry, material, 'blender', options);
+}
+
+function finishShellLiner(
+  geometry: THREE.BufferGeometry,
+  material: THREE.MeshBasicMaterial,
+  builtBy: 'code' | 'blender',
+  options: ShellLinerOptions,
+): ShellLiner {
   material.name = 'gallery_shell_liner_dark';
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'gallery_shell_liner';
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   mesh.matrixAutoUpdate = false;
-  mesh.userData = { standin: false, builtBy: 'code', areaId: '7', unit: 'gallery', role: 'shell liner', state: 'in work' };
+  mesh.userData = { standin: false, builtBy, areaId: '7', unit: 'gallery', role: 'shell liner', state: 'in work' };
+  // the made liner names its row; the liner written in code never had one and is left as it was
+  if (builtBy === 'blender') mesh.userData.partId = GALLERY_SHELL_LINER.partId;
   const leftOut = options.leftOutWhile;
   if (leftOut) {
     // settled at each draw, just before the triangles are sent: none of them while it is left out, all of them
