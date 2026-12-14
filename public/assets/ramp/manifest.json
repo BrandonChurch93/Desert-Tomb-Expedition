@@ -9,8 +9,8 @@
   "trapStone": "ramp_trap_stone"
  },
  "triangles": 1958,
- "bytes": 3473363,
- "textureBytes": 3365959,
+ "bytes": 3470882,
+ "textureBytes": 3363478,
  "budget": {
   "name": "rough",
   "triangles": 25000,
@@ -91,7 +91,7 @@
     "scale": 1.273712,
     "tint": [
      1.08,
-     1.0,
+     1,
      0.89
     ],
     "gain": 8.6,
@@ -132,7 +132,7 @@
     0.68
    ],
    "roughness": 0.92,
-   "metalness": 0.0,
+   "metalness": 0,
    "emissive": false
   },
   "ramp_wall": {
@@ -140,7 +140,7 @@
    "normal": "maps/wall_normal.jpg",
    "color": null,
    "roughness": 0.88,
-   "metalness": 0.0,
+   "metalness": 0,
    "emissive": false
   },
   "ramp_ceiling": {
@@ -148,7 +148,7 @@
    "normal": "maps/ceiling_normal.jpg",
    "color": null,
    "roughness": 0.95,
-   "metalness": 0.0,
+   "metalness": 0,
    "emissive": false
   },
   "ramp_sand": {
@@ -160,7 +160,7 @@
     0.72
    ],
    "roughness": 0.97,
-   "metalness": 0.0,
+   "metalness": 0,
    "emissive": false
   },
   "ramp_stone": {
@@ -172,7 +172,7 @@
     0.47
    ],
    "roughness": 0.92,
-   "metalness": 0.0,
+   "metalness": 0,
    "emissive": false
   },
   "ramp_trap": {
@@ -184,7 +184,7 @@
     0.76
    ],
    "roughness": 0.92,
-   "metalness": 0.0,
+   "metalness": 0,
    "emissive": false
   },
   "ramp_bronze": {
@@ -219,8 +219,8 @@
     0.01,
     0.008
    ],
-   "roughness": 1.0,
-   "metalness": 0.0,
+   "roughness": 1,
+   "metalness": 0,
    "emissive": false
   }
  },
@@ -232,13 +232,13 @@
   },
   {
    "path": "lightmaps/pack_0.png",
-   "bytes": 881471,
-   "sha256": "feb74f588eae327580b4583fe27803ca2cdc7cdce781a5e73f11d68b527003d2"
+   "bytes": 881229,
+   "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
   },
   {
    "path": "lightmaps/pack_1.png",
-   "bytes": 979872,
-   "sha256": "1caa7895facfa5af640472eb8017558e88f572b6e85f20c4f9649d0c1c628058"
+   "bytes": 977633,
+   "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
   },
   {
    "path": "maps/ceiling_albedo.jpg",

@@ -41,8 +41,8 @@
       "colorSpace": "linear",
       "width": 4096,
       "height": 4096,
-      "bytes": 3910120,
-      "sha256": "8474661d528b31d1510e7fa2cb81f8060045d7de8c0f6c598a654f24bf395748"
+      "bytes": 3909661,
+      "sha256": "80d2bd916bfe5c8807e65c273e26545cc0d079989daa4b56f6f1fbd0d8231ceb"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.png",
@@ -53,8 +53,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 828872,
-      "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+      "bytes": 804183,
+      "sha256": "0ac9c1609e15b71bf1a0296606a35fa359aa9a437f9a1678c90ab224ed6c4f3a"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left2_king1.json",
@@ -73,8 +73,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 746615,
-      "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1"
+      "bytes": 725345,
+      "sha256": "eb8137ab408feddf78e9f1ebe89b8556d9363ff4a4e9a3f8669e0bc344bca08b"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left3_king1.json",
@@ -93,8 +93,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 711987,
-      "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b"
+      "bytes": 693257,
+      "sha256": "6e2f5f40b3b31ff6486966c30ec08467b216daedaa44a2309a92934bff839350"
     },
     {
       "path": "public/assets/gallery/bay1/fires_left4_king1.json",
@@ -113,8 +113,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 809194,
-      "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6"
+      "bytes": 779049,
+      "sha256": "9d8e94e07e65a3d4784f8b90a32e79bb4b80156b84b4416f9dd39a01e6f69e52"
     },
     {
       "path": "public/assets/gallery/bay1/fires_right2_king1.json",
@@ -133,8 +133,8 @@
       "colorSpace": "linear",
       "width": 1024,
       "height": 1024,
-      "bytes": 839997,
-      "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848"
+      "bytes": 811134,
+      "sha256": "c246d26a73017728e351e32360abb93a7b2d88124a9642aa3785a36fca8a7d90"
     },
     {
       "path": "public/assets/gallery/bay1/fires_right3_king1.json",

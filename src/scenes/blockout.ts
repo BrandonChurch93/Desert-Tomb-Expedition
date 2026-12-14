@@ -16,6 +16,7 @@
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
+import { yieldAnimationFrame } from '../core/deferUpload';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import {
@@ -270,11 +271,14 @@ export class BlockoutScene {
   private lastTorchLit = false;
   private readonly areaById: Map<string, LayoutArea>;
   private readonly deferredGroups = new Map<string, { status: DeferredLoadGroupStatus; promise: Promise<void> | null }>();
+  private prefetchChainStarted = false;
+  readonly firstCampReady: Promise<void>;
 
   constructor(
     seed = 1,
     private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough',
     private readonly deferInterior = false,
+    private readonly prepareDeferredObject?: (obj: THREE.Object3D) => Promise<void>,
   ) {
     this.seed = seed >>> 0;
     this.root.name = 'desert-tomb-blockout';
@@ -322,8 +326,11 @@ export class BlockoutScene {
         ['ramp_corridors', 45.0],
         ['pillars_treasury', 12.0],
         ['bridge_keyroom', -16.0],
+        ['gallery_hall', -20.0],
+        ['gallery_kings_near', -28.0],
+        ['gallery_kings_far', -36.0],
         ['gallery_scorpion', -42.0],
-        ['burial_escape', -68.0],
+        ['burial_escape', -62.0],
       ] as const) {
         this.deferredGroups.set(id, {
           status: { id, triggerZ, triggered: false, triggeredAtZ: null, triggeredAtMs: null, ready: false, readyAtMs: null },
@@ -350,6 +357,24 @@ export class BlockoutScene {
     this.buildBuiltToolsAndHands();
     this.buildColliderHelpers();
     this.computeStats();
+
+    if (this.deferInterior) {
+      // Load camp extras (horizon, hands, tools, camp props) inside the first-load gate
+      // so zero camp meshes pop in at spawn; then kick off the walk-order prefetch chain.
+      this.startCampExtrasLoad(55.0);
+      const campExtrasPromise = this.deferredGroups.get('camp_extras')?.promise ?? Promise.resolve();
+      this.firstCampReady = Promise.all([
+        this.campUnit?.assetsReady ?? Promise.resolve(null),
+        this.frontUnit?.assetsReady ?? Promise.resolve(null),
+        campExtrasPromise,
+      ]).then(() => {
+        if (!this.disposed) {
+          this.startPrefetchChain();
+        }
+      });
+    } else {
+      this.firstCampReady = Promise.resolve();
+    }
 
     this.colliderHelpersGroup.name = 'blockout-colliders';
     this.colliderHelpersGroup.visible = false;
@@ -551,11 +576,19 @@ export class BlockoutScene {
   private buildGalleryArea(): void {
     if (this.galleryUnit) return;
     if (!this.scorpionRig) {
-      (this as { scorpionRig: ScorpionRig }).scorpionRig = new ScorpionRig(this.seed);
+      (this as { scorpionRig: ScorpionRig }).scorpionRig = new ScorpionRig(
+        this.seed,
+        undefined,
+        this.deferInterior,
+      );
       this.disposables.push(this.scorpionRig);
     }
     const area = this.areaById.get('7')!;
-    const gallery = buildGalleryLookSample({ seed: this.seed });
+    const gallery = buildGalleryLookSample({
+      seed: this.seed,
+      deferSubgroups: this.deferInterior,
+      onPrepareGroup: this.prepareDeferredObject,
+    });
     (this as { galleryUnit: GalleryBuildResult }).galleryUnit = gallery;
     this.disposables.push(gallery);
     gallery.group.remove(gallery.scorpionMesh);
@@ -645,24 +678,30 @@ export class BlockoutScene {
     return p;
   }
 
-  private triggerDeferredGroup(id: string, walkerZ: number | null, start: () => Promise<void>): void {
+  private triggerDeferredGroup(id: string, walkerZ: number | null, start: () => Promise<void>): Promise<void> {
     const entry = this.deferredGroups.get(id);
-    if (!entry || entry.status.triggered) return;
+    if (!entry) return Promise.resolve();
+    if (entry.status.triggered) return entry.promise ?? Promise.resolve();
     entry.status.triggered = true;
     entry.status.triggeredAtZ = walkerZ;
-    entry.status.triggeredAtMs = typeof performance !== 'undefined' ? Math.round(performance.now()) : Date.now();
+    entry.status.triggeredAtMs = Math.round(this.simTimeS * 1000);
     entry.promise = start()
       .catch(() => {})
       .then(() => {
         entry.status.ready = true;
-        entry.status.readyAtMs = typeof performance !== 'undefined' ? Math.round(performance.now()) : Date.now();
+        entry.status.readyAtMs = Math.round(this.simTimeS * 1000);
       });
+    return entry.promise;
   }
 
-  /** Live-mode hook: starts camp-adjacent deferred assets (hero tools, hands, horizon, props) after the first camp frame. */
-  startPostFirstFrameAssets(walkerZ: number | null = null): void {
-    if (!this.deferInterior) return;
-    this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
+  private async prepareGroupTree(obj: THREE.Object3D | undefined | null): Promise<void> {
+    if (!obj || !this.prepareDeferredObject || this.disposed) return;
+    await this.prepareDeferredObject(obj);
+  }
+
+  private startCampExtrasLoad(walkerZ: number | null = null): Promise<void> {
+    if (!this.deferInterior) return Promise.resolve();
+    return this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
       const toolsP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
         isDisposed: () => this.disposed,
       }).then((loaded) => {
@@ -695,56 +734,122 @@ export class BlockoutScene {
       (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady = horizonP;
 
       await Promise.all([toolsP, handsP, propsP, horizonP]);
+      await this.prepareGroupTree(horizonParent);
     });
   }
 
-  /** Live-mode area-gated preloader: starts interior rooms at least one room ahead of the walker. */
+  private triggerGroupById(id: string, z: number | null): Promise<void> {
+    switch (id) {
+      case 'camp_extras':
+        return this.startCampExtrasLoad(z);
+      case 'ramp_corridors':
+        return this.triggerDeferredGroup('ramp_corridors', z, async () => {
+          this.buildRampArea();
+          const corrP = this.startCorridorsLoad();
+          await Promise.all([this.rampUnit?.bakedReady, corrP]);
+          await this.prepareGroupTree(this.rampUnit?.group);
+        });
+      case 'pillars_treasury':
+        return this.triggerDeferredGroup('pillars_treasury', z, async () => {
+          this.buildPillarsArea();
+          this.buildTreasuryArea();
+          await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady]);
+          await this.prepareGroupTree(this.pillarsUnit?.group);
+          await this.prepareGroupTree(this.treasuryUnit?.group);
+        });
+      case 'bridge_keyroom':
+        return this.triggerDeferredGroup('bridge_keyroom', z, async () => {
+          this.buildPillarsArea();
+          this.buildBridgeArea();
+          this.buildKeyroomArea();
+          const mechP = this.startMechanismsLoad();
+          await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
+          await this.prepareGroupTree(this.bridgeUnit?.group);
+          await this.prepareGroupTree(this.keyroomUnit?.group);
+        });
+      case 'gallery_hall':
+        return this.triggerDeferredGroup('gallery_hall', z, async () => {
+          this.buildGalleryArea();
+          await this.galleryUnit?.loadHallAndBay1();
+        });
+      case 'gallery_kings_near':
+        return this.triggerDeferredGroup('gallery_kings_near', z, async () => {
+          this.buildGalleryArea();
+          await this.galleryUnit?.loadNearKings();
+        });
+      case 'gallery_kings_far':
+        return this.triggerDeferredGroup('gallery_kings_far', z, async () => {
+          this.buildGalleryArea();
+          await this.galleryUnit?.loadFarKings();
+        });
+      case 'gallery_scorpion':
+        return this.triggerDeferredGroup('gallery_scorpion', z, async () => {
+          this.buildGalleryArea();
+          await this.scorpionRig?.startHeroLoad();
+          await this.prepareGroupTree(this.scorpionRig?.root);
+        });
+      case 'burial_escape':
+        return this.triggerDeferredGroup('burial_escape', z, async () => {
+          this.buildBurialArea();
+          this.buildEscapeArea();
+          await Promise.all([
+            this.burialUnit?.chamberReady,
+            this.burialUnit?.mummyReady,
+            this.burialUnit?.maskReady,
+            this.escapeUnit?.escapeReady,
+          ]);
+          await this.prepareGroupTree(this.burialUnit?.group);
+          await this.prepareGroupTree(this.escapeUnit?.group);
+        });
+      default:
+        return Promise.resolve();
+    }
+  }
+
+  /** Starts the sequential walk-order prefetch chain at spawn (idempotent). */
+  startPrefetchChain(): void {
+    if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
+    if (typeof window === 'undefined') return;
+    this.prefetchChainStarted = true;
+    const walkOrder = [
+      'ramp_corridors',
+      'pillars_treasury',
+      'bridge_keyroom',
+      'gallery_hall',
+      'gallery_kings_near',
+      'gallery_kings_far',
+      'gallery_scorpion',
+      'burial_escape',
+    ] as const;
+    void (async () => {
+      for (const id of walkOrder) {
+        if (this.disposed) return;
+        await yieldAnimationFrame();
+        if (this.disposed) return;
+        await this.triggerGroupById(id, null);
+      }
+    })();
+  }
+
+  /** Live-mode hook: ensures camp extras and walk-order prefetch chain are running (idempotent). */
+  startPostFirstFrameAssets(walkerZ: number | null = null): void {
+    if (!this.deferInterior) return;
+    void this.startCampExtrasLoad(walkerZ);
+    this.startPrefetchChain();
+  }
+
+  /** Live-mode area-gated preloader: guarantees each interior room is triggered ahead of the walker. */
   ensureUnitsForZ(z: number): void {
     if (!this.deferInterior || !Number.isFinite(z)) return;
-    if (z <= 54.0) {
-      this.startPostFirstFrameAssets(z);
-    }
-    if (z <= 45.0) {
-      this.triggerDeferredGroup('ramp_corridors', z, async () => {
-        this.buildRampArea();
-        const corrP = this.startCorridorsLoad();
-        await Promise.all([this.rampUnit?.bakedReady, corrP]);
-      });
-    }
-    if (z <= 12.0) {
-      this.triggerDeferredGroup('pillars_treasury', z, async () => {
-        this.buildPillarsArea();
-        this.buildTreasuryArea();
-        await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady]);
-      });
-    }
-    if (z <= -16.0) {
-      this.triggerDeferredGroup('bridge_keyroom', z, async () => {
-        this.buildPillarsArea();
-        this.buildBridgeArea();
-        this.buildKeyroomArea();
-        const mechP = this.startMechanismsLoad();
-        await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
-      });
-    }
-    if (z <= -42.0) {
-      this.triggerDeferredGroup('gallery_scorpion', z, async () => {
-        this.buildGalleryArea();
-        await Promise.all([this.galleryUnit?.bay1Ready, this.scorpionRig?.heroReady]);
-      });
-    }
-    if (z <= -68.0) {
-      this.triggerDeferredGroup('burial_escape', z, async () => {
-        this.buildBurialArea();
-        this.buildEscapeArea();
-        await Promise.all([
-          this.burialUnit?.chamberReady,
-          this.burialUnit?.mummyReady,
-          this.burialUnit?.maskReady,
-          this.escapeUnit?.escapeReady,
-        ]);
-      });
-    }
+    if (z <= 54.0) this.startPostFirstFrameAssets(z);
+    if (z <= 45.0) void this.triggerGroupById('ramp_corridors', z);
+    if (z <= 12.0) void this.triggerGroupById('pillars_treasury', z);
+    if (z <= -16.0) void this.triggerGroupById('bridge_keyroom', z);
+    if (z <= -20.0) void this.triggerGroupById('gallery_hall', z);
+    if (z <= -28.0) void this.triggerGroupById('gallery_kings_near', z);
+    if (z <= -36.0) void this.triggerGroupById('gallery_kings_far', z);
+    if (z <= -42.0) void this.triggerGroupById('gallery_scorpion', z);
+    if (z <= -62.0) void this.triggerGroupById('burial_escape', z);
   }
 
   /** Read-only status of live-mode deferred asset groups (empty array in eager/capture mode). */

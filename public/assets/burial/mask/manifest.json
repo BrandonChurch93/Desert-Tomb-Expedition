@@ -18,7 +18,7 @@
     0.4345
   ],
   "boundsSizeNote": "x across, y deep (face to back), z tall, as built upright; lying in the world these are x, height, length",
-  "totalBytes": 9535967,
+  "totalBytes": 9354511,
   "files": {
     "mask.glb": {
       "bytes": 646420,
@@ -29,12 +29,12 @@
       "sha256": "49352496ef51b4dc028a6411834dda8bab9bf10cc540e481e82a8f14b70254ad"
     },
     "mask_normal.png": {
-      "bytes": 2798320,
-      "sha256": "24d05843cf252fd21b5aace76d7624c1fa2fc63942150f927d5029824fd5e139"
+      "bytes": 2650190,
+      "sha256": "4e2dfbd2318b5a3288547a69da83fc652fd7d23262797a987fe5eda96499f8a6"
     },
     "mask_orm.png": {
-      "bytes": 2241579,
-      "sha256": "201a389fe5c112c3a8338e07f970ca0e6e9257ddf4e2ea7db2e2588529c05485"
+      "bytes": 2208253,
+      "sha256": "e4545931cb72bad0e8c5252c1ccbc64fd1ba14bf0def055d77af224fda99d24e"
     }
   }
 }

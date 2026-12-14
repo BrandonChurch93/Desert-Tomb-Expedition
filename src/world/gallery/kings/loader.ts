@@ -11,6 +11,7 @@
 // - Zero constant floor; normalScale and reflection gains come from config/look.json.
 
 import * as THREE from 'three';
+import { yieldAnimationFrame } from '../../../core/deferUpload';
 import { isPartStandIn } from '../../../parts/register';
 import {
   applyGalleryKingClamp,
@@ -436,6 +437,10 @@ export interface LoadGalleryKingsOptions {
   readonly baseUrl?: string;
   readonly lit?: readonly boolean[];
   readonly envCapture?: GalleryEnvCapture;
+  /** Optional subset of primary king IDs to load (used by live-mode split deferral). */
+  readonly kingIds?: readonly InWorkKingSpec['id'][];
+  /** When true, load kings sequentially with a frame yield between each king to spread decode/upload spikes. */
+  readonly yieldBetweenKings?: boolean;
 }
 
 /**
@@ -1694,14 +1699,34 @@ export async function loadGalleryKings(
     status: kingsStandIn ? 'in work' : 'built',
   };
 
-  const loaded = await Promise.all(
-    IN_WORK_KINGS.map((spec) =>
-      loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
+  const specs = options.kingIds
+    ? IN_WORK_KINGS.filter((spec) => options.kingIds!.includes(spec.id))
+    : IN_WORK_KINGS;
+
+  let loaded: Array<LoadedPrimaryKing | null>;
+  if (options.yieldBetweenKings) {
+    loaded = [];
+    for (let i = 0; i < specs.length; i++) {
+      const spec = specs[i];
+      const item = await loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
         console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
         return null;
-      }),
-    ),
-  );
+      });
+      loaded.push(item);
+      if (i + 1 < specs.length) {
+        await yieldAnimationFrame();
+      }
+    }
+  } else {
+    loaded = await Promise.all(
+      specs.map((spec) =>
+        loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
+          console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
+          return null;
+        }),
+      ),
+    );
+  }
 
   const primaryKings = loaded.filter((k): k is LoadedPrimaryKing => k !== null);
   const byId = new Map<string, LoadedPrimaryKing>(primaryKings.map((k) => [k.spec.id, k]));

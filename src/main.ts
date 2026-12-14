@@ -272,7 +272,16 @@ async function start() {
 
     if (mode === 'live') engine.drawDesktopLive(false);
     else engine.drawLive(false);
-    if (drawn === 0) clearLoading();
+    if (drawn === 0) {
+      if (mode === 'live' && engine.blockout) {
+        void engine.blockout.firstCampReady.then(() => {
+          engine.drawDesktopLive(false);
+          clearLoading();
+        });
+      } else {
+        clearLoading();
+      }
+    }
     drawn++;
     if (stats && now - shownAt > 1000) {
       const s = engine.blockout?.stats ?? { triangles: 0, meshes: 0 };

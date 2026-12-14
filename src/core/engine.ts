@@ -18,6 +18,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
+import { spreadTextureUploads } from './deferUpload';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import {
   CARRIED_TORCH_COLOR,
@@ -384,7 +385,14 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xdca56c);
-      this.blockout = new BlockoutScene(this.seed, this.tier, this.mode === 'live');
+      this.blockout = new BlockoutScene(
+        this.seed,
+        this.tier,
+        this.mode === 'live',
+        this.mode === 'live'
+          ? (obj: THREE.Object3D) => spreadTextureUploads(r, obj, 8)
+          : undefined,
+      );
       this.scene.add(this.blockout.root);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
