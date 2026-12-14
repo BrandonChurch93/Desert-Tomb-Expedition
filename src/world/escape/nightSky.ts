@@ -1365,7 +1365,10 @@ export class EscapeNightAtmosphereController {
 
     for (const entry of s.savedDaytimeHaze) {
       if (entry.mat) {
-        entry.mat.opacity = entry.opacity * (1 - blend);
+        // Ramp daytime haze cleanly to 0 before blend = 0.95 so the visibility
+        // cutoff never drops a visible haze layer in one tick.
+        const hazeFade = Math.max(0, Math.min(1, 1 - blend / 0.95));
+        entry.mat.opacity = entry.opacity * hazeFade;
       }
       entry.obj.visible = entry.visible && blend < 0.95;
     }

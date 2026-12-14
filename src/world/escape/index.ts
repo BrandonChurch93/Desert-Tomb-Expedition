@@ -239,7 +239,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const applyState = (t: number): void => {
     group.visible = active;
-    const pastCanyonMouth = progress >= 0.98;
+    // Past the canyon mouth (escape.s13a/s13b, z >= 15 m and progress >= 0.98; or progress >= 0.98
+    // when no eye position is supplied, e.g. unit tests). Gating on z >= 15 m prevents the
+    // doorway boulder heap, sand cones/curtains, and facade spot light from snapping off in one
+    // tick while the player is still at z ~ 8 m looking back at the collapsing doorway, while
+    // keeping escape.s13a (z = 16.98 m) and escape.s13b (z = 23.64 m) bit-for-bit identical.
+    const pastCanyonMouth = progress >= 0.98 && (eyePos === null || eyePos[2] >= 15.0);
     const deepInteriorEscape = progress < 0.60;
     rescueSpotLight.visible = active && progress > 0.01;
     // Past the canyon mouth (escape.s13b, progress >= 0.98) or deep inside the
@@ -332,8 +337,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     }
 
     // 7. Rolling dust/haze sheets & swirling debris/sparks
+    // Fade dustHazeSheet cleanly to 0 before showDeepInterior flips false at nightBlend >= 0.99
+    // so looking back at the doorway never pops dust sheets off in a single tick.
     const dustPulse = 0.9 + 0.1 * Math.sin(t * 0.9 + seed * 0.17);
-    materials.dustHazeSheet.opacity = (0.30 + 0.28 * progress) * dustPulse;
+    const dustNightFade = Math.max(0, Math.min(1, 1 - nightBlend / 0.99));
+    materials.dustHazeSheet.opacity = (0.30 + 0.28 * progress) * dustPulse * dustNightFade;
     geom.dustSheetsMesh.position.x = Math.sin(t * 0.35) * 0.22;
 
     if (showDeepInterior) {
@@ -367,12 +375,14 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
 
     // 9. Exterior night transition (SR4 13a / 13b): smooth twilight crossfade across progress 0.58..0.90
+    const outsideDoorway = eyePos !== null && eyePos[2] > 0.5;
     geom.sandFloodInteriorMesh.visible = showDeepInterior;
     geom.sandFloodRampMesh.visible = showDeepInterior;
     geom.dustSheetsMesh.visible = showDeepInterior;
     geom.ceilingChunksMesh.visible = showDeepInterior;
     geom.rubbleBlocksMesh.visible = showDeepInterior;
-    geom.brokenLintelsMesh.visible = showDeepInterior && !pastCanyonMouth && !deepInteriorEscape;
+    geom.brokenLintelsMesh.visible =
+      showDeepInterior && !pastCanyonMouth && !deepInteriorEscape && !outsideDoorway;
     geom.fallingKingMesh.visible = showDeepInterior;
     geom.fallenKingMesh.visible = showDeepInterior;
     for (const occludedOutside of [
@@ -381,19 +391,25 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       'escape_hero_fractured_lintels',
     ]) {
       const h = group.getObjectByName(occludedOutside);
-      if (h) h.visible = showDeepInterior && !deepInteriorEscape;
+      if (h) h.visible = showDeepInterior && !deepInteriorEscape && !outsideDoorway;
     }
 
     nightAtmosphere.apply(group, nightBlend, t, active ? progress : 0);
     galleryCollapseFx.apply(group, active, progress);
     if (nightBlend > 0.001) {
-      // Smoothly swing moonlight to grazing high-left-behind-camera angle past s13a
-      // (progress 0.93..0.99) so s13b's twin mesas and canyon ridges catch a faint
-      // moonlit rim and plane separation while s13a (0.92) stays unchanged.
-      const s13bSwingRaw = Math.max(0, Math.min(1, (progress - 0.93) / 0.06));
+      // Smoothly swing moonlight across z = 9.5..15.5 m on the real walk (or progress 0.93..0.99
+      // when eyePos is unset) so the tomb facade never jumps in lighting during the z ~ 8 m
+      // look-back crossing while escape.s13a (z = 16.98 m) and escape.s13b (z = 23.64 m) stay
+      // bit-for-bit identical.
+      const s13bSwingRaw =
+        eyePos !== null
+          ? Math.max(0, Math.min(1, (eyePos[2] - 9.5) / 6.0))
+          : Math.max(0, Math.min(1, (progress - 0.93) / 0.06));
       const s13bSwing = s13bSwingRaw * s13bSwingRaw * (3 - 2 * s13bSwingRaw);
-      const targetMoonColorHex =
-        s13bSwing > 0.001 ? ESCAPE_NIGHT_SPEC.s13bMoonColorHex : ESCAPE_NIGHT_SPEC.moonColorHex;
+      const targetMoonColor = new THREE.Color(ESCAPE_NIGHT_SPEC.moonColorHex).lerp(
+        new THREE.Color(ESCAPE_NIGHT_SPEC.s13bMoonColorHex),
+        s13bSwing,
+      );
       const targetMoonIntensity =
         ESCAPE_NIGHT_SPEC.moonIntensity +
         (ESCAPE_NIGHT_SPEC.s13bMoonIntensity - ESCAPE_NIGHT_SPEC.moonIntensity) * s13bSwing;
@@ -418,7 +434,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
       moonLight.color
         .setHex(ESCAPE_LIGHTING.nightMoon.color)
-        .lerp(new THREE.Color(targetMoonColorHex), nightBlend);
+        .lerp(targetMoonColor, nightBlend);
       moonLight.intensity =
         ESCAPE_LIGHTING.nightMoon.intensity +
         (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * nightBlend;
