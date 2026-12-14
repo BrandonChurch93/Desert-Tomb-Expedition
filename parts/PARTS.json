@@ -4005,7 +4005,7 @@
             "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
           },
           "note": "Code-only procedural shader quad in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in",
-          "standInReason": "Stays stand-in (Ruling 489 item 2, Dec 14 2026): the made curtain (candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d) is in the join, but its script make_void_curtain.py is kept only on the work branch agent/gallery-air-made-478-work at 748479dd1625e22372e2f1f47e584b4b67264466, not on a candidate head, so it cannot be named here yet; the file list below is still the code stand-in's."
+          "standInReason": "Stays stand-in (Ruling 489d item 3, Dec 14 2026): the made curtain (candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d) is in the join and its script is now kept beside it, pipeline/blender/gallery_hall/make_void_curtain.py (two re-runs on Dec 14 2026 wrote public/assets/gallery/air/void_curtain.glb, 944 B, sha256 fa2976ddc283e0c4c3b4e07bafdbf338299d5e5098d2b0dd8543e0cd33a423d3, and public/assets/gallery/air/maps/void_curtain_albedo.png, 195 B, sha256 8aac58dfe24f8ab73c721508281de119979ba59c1ad95e541aeaae09cc958b65, byte for byte). The row is not yet built because the gate's Rule 56 check wants both files named in a row of ASSETS.md, which is the lead's file; the file list below is still the code stand-in's."
         },
         {
           "unit": "gallery",
