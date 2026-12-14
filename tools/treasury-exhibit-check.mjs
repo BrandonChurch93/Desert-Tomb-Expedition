@@ -146,9 +146,14 @@ window.jarFrame=view=>{
    base:[[9.45,-3.14,-39.60],[9.40,-3.30,-38.38]]};
  const [eye,target]=shots[view];cam.position.fromArray(eye);cam.lookAt(...target);
  treasury.update(1);renderer.render(scene,cam);
- const parts={};treasury.group.traverseVisible(o=>{if(o.isMesh&&/amphora/.test(o.name))
-   parts[o.name]=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;});
- return {view,eye,target,shell:loaded,parts,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+ const parts={};let clayJarsTriangles=0;
+ treasury.group.traverseVisible(o=>{if(!o.isMesh)return;
+   const tris=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;
+   if(/amphora/.test(o.name))parts[o.name]=tris;
+   if(o.userData?.partId==='treasury.clay-jars-and-vases')clayJarsTriangles+=tris;});
+ const j=treasury.getClayJarsAsset?.()??null;
+ const jarsAsset=j?{id:j.id,triangles:j.triangles,drawCalls:j.drawCalls}:null;
+ return {view,eye,target,shell:loaded,parts,jarsAsset,clayJarsTriangles,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
    png:renderer.domElement.toDataURL('image/png').split(',')[1]};
 };
 // These compare two loaded production units, not the full film or the animated hand.
@@ -197,6 +202,7 @@ const server=createServer(async(req,res)=>{
     if(req.url==='/'||req.url.startsWith('/?figure=')) {res.setHeader('content-type','text/html');res.end('<!doctype html><meta charset="utf-8"><script type="module" src="/app.js"></script>');}
     else if(req.url==='/app.js'){res.setHeader('content-type','text/javascript');res.end(outputFiles[0].contents);}
     else if(files.has(req.url)){res.setHeader('content-type',req.url.endsWith('.glb')?'model/gltf-binary':'image/png');res.end(await readFile(files.get(req.url)));}
+    else if(/^\/assets\/treasury\/[a-z0-9_.-]+\.(glb|png)$/i.test(req.url)){res.setHeader('content-type',req.url.endsWith('.glb')?'model/gltf-binary':'image/png');res.end(await readFile(join(root,'public',req.url)));}
     else if(req.url==='/favicon.ico')res.writeHead(204).end();
     else {misses.push(req.url);res.writeHead(404).end();}
   } catch(e){misses.push(e.message);res.writeHead(500).end();}
@@ -263,7 +269,7 @@ try {
     const jars=[];
     for(const view of ['walk','close','base']){
       const {png,...state}=await b.page.evaluate(v=>window.jarFrame(v),view);
-      assert(state.shell&&state.parts.treasury_clay_amphorae>0&&state.parts.treasury_amphora_cloths>0);
+      assert(state.shell&&(state.jarsAsset?state.jarsAsset.triangles>0&&state.clayJarsTriangles>0:state.parts.treasury_clay_amphorae>0&&state.parts.treasury_amphora_cloths>0));
       await writeFile(join(output,'jars-'+view+'.png'),Buffer.from(png,'base64'));jars.push(state);
     }
     await writeFile(join(output,'jars.json'),JSON.stringify(jars,null,2)+'\n');
