@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import {
   checkDistBudgets,
   checkPartsZeroStandins,
+  evaluateDistBudgetTotals,
   evaluatePreviewProbe,
   evaluateRoughTierBudgetNote,
   findFreezeRecord,
@@ -70,5 +71,20 @@ describe('tools/gates/phase-6.mjs helpers', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('fails 400 MB decimal cap at 409,706,197 bytes (390.73 MiB)', () => {
+    const cfg = { budgets: { site: { totalMb: 400, largestFileMb: 10 } }, repo: { hostedFileMaxMb: 10 } };
+    const res = evaluateDistBudgetTotals(409_706_197, { rel: 'a.bin', bytes: 7_703_277 }, 315, cfg);
+    expect(res.totalMib).toBeLessThan(400);
+    expect(res.ok).toBe(false);
+    expect(res.errors[0]).toContain(' > budgets.site.totalMb');
+  });
+
+  it('passes 400 MB decimal cap at 399,999,999 bytes', () => {
+    const cfg = { budgets: { site: { totalMb: 400, largestFileMb: 10 } }, repo: { hostedFileMaxMb: 10 } };
+    const res = evaluateDistBudgetTotals(399_999_999, { rel: 'a.bin', bytes: 7_703_277 }, 315, cfg);
+    expect(res.ok).toBe(true);
+    expect(res.errors).toEqual([]);
   });
 });

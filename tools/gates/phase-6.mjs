@@ -40,20 +40,8 @@ function collectFilesRecursive(dir, maxDepth = 4, depth = 0) {
   return out;
 }
 
-/** Measures an existing dist/ folder against config.budgets.site and config.repo.hostedFileMaxMb (read-only). */
-export function checkDistBudgets(root, config) {
-  const distDir = join(root, 'dist');
-  if (!existsSync(distDir) || !existsSync(join(distDir, 'index.html'))) {
-    return { present: false };
-  }
-  const files = collectFilesRecursive(distDir, 12);
-  let totalBytes = 0;
-  let largest = { rel: '', bytes: 0 };
-  for (const f of files) {
-    const size = statSync(f).size;
-    totalBytes += size;
-    if (size > largest.bytes) largest = { rel: relative(distDir, f).replace(/\\/g, '/'), bytes: size };
-  }
+/** Pure decimal-MB budget evaluation for dist/ totals and largest hosted file. */
+export function evaluateDistBudgetTotals(totalBytes, largest, fileCount, config) {
   const totalMbLimit = config?.budgets?.site?.totalMb;
   const largestMbLimit = config?.budgets?.site?.largestFileMb;
   const hostedMaxMb = config?.repo?.hostedFileMaxMb;
@@ -78,7 +66,7 @@ export function checkDistBudgets(root, config) {
   return {
     present: true,
     ok: errors.length === 0,
-    fileCount: files.length,
+    fileCount,
     totalBytes,
     totalMb,
     totalMib,
@@ -89,6 +77,23 @@ export function checkDistBudgets(root, config) {
     hostedMaxMb,
     errors,
   };
+}
+
+/** Measures an existing dist/ folder against config.budgets.site and config.repo.hostedFileMaxMb (read-only). */
+export function checkDistBudgets(root, config) {
+  const distDir = join(root, 'dist');
+  if (!existsSync(distDir) || !existsSync(join(distDir, 'index.html'))) {
+    return { present: false };
+  }
+  const files = collectFilesRecursive(distDir, 12);
+  let totalBytes = 0;
+  let largest = { rel: '', bytes: 0 };
+  for (const f of files) {
+    const size = statSync(f).size;
+    totalBytes += size;
+    if (size > largest.bytes) largest = { rel: relative(distDir, f).replace(/\\/g, '/'), bytes: size };
+  }
+  return evaluateDistBudgetTotals(totalBytes, largest, files.length, config);
 }
 
 /**
