@@ -213,7 +213,7 @@ export interface LoadedHeroTool {
 
 export interface LoadHeroToolsOptions {
   readonly baseUrl?: string;
-  readonly toolIds?: readonly ToolId[];
+  readonly toolIds?: readonly HeroToolId[];
 }
 
 async function loadPbrTexture(
