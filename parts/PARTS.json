@@ -3490,6 +3490,96 @@
         },
         {
           "unit": "gallery",
+          "id": "gallery.floor-dust-bank",
+          "name": "Gallery floor dust banks",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; drawn in code, not built; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/fire/litAir.ts",
+              "sha256": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/fire/litAir.ts": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+          },
+          "note": "Drawn in code, not built: 10 sheets, meshes gallery_floor_dust_bank_0..9 (line 618) in src/world/gallery/fire/litAir.ts, shape and pattern worked out by a shader in the page; no model file and no image map. Row added by the lead's Ruling 487 item 4 (Dec 14 2026) so that the part is counted; stays stand-in until its pixels come from image maps rendered in Blender by a committed script (light-and-air rule)."
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.rolling-floor-dust",
+          "name": "Gallery rolling floor dust",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; drawn in code, not built; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/fire/litAir.ts",
+              "sha256": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/fire/litAir.ts": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+          },
+          "note": "Drawn in code, not built: 3 sheets, meshes gallery_rolling_floor_dust_0..2 (line 585) in src/world/gallery/fire/litAir.ts, shape and pattern worked out by a shader in the page; no model file and no image map. Row added by the lead's Ruling 487 item 4 (Dec 14 2026) so that the part is counted; stays stand-in until its pixels come from image maps rendered in Blender by a committed script (light-and-air rule)."
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.shaped-haze-veil",
+          "name": "Gallery shaped haze veils",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; drawn in code, not built; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/fire/litAir.ts",
+              "sha256": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/fire/litAir.ts": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+          },
+          "note": "Drawn in code, not built: 5 sheets, meshes gallery_shaped_haze_veil_0..4 (line 651) in src/world/gallery/fire/litAir.ts, shape and pattern worked out by a shader in the page; no model file and no image map. Row added by the lead's Ruling 487 item 4 (Dec 14 2026) so that the part is counted; stays stand-in until its pixels come from image maps rendered in Blender by a committed script (light-and-air rule)."
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.lit-air-motes",
+          "name": "Gallery lit air motes",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; drawn in code, not built; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/fire/litAir.ts",
+              "sha256": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/fire/litAir.ts": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+          },
+          "note": "Drawn in code, not built: one point cloud, gallery_lit_air_motes (line 544) in src/world/gallery/fire/litAir.ts, shape and pattern worked out by a shader in the page; no model file and no image map. Row added by the lead's Ruling 487 item 4 (Dec 14 2026) so that the part is counted; stays stand-in until its pixels come from image maps rendered in Blender by a committed script (light-and-air rule)."
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.near-field-embers",
+          "name": "Gallery near-field embers",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; drawn in code, not built; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/fire/litAir.ts",
+              "sha256": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/fire/litAir.ts": "40a5afa7ee5c6c39f7cfe555aa0860626aae37cdffe6676b3426a06aa5c51a62"
+          },
+          "note": "Drawn in code, not built: one point cloud, gallery_near_field_embers (line 705) in src/world/gallery/fire/litAir.ts, shape and pattern worked out by a shader in the page; no model file and no image map. Row added by the lead's Ruling 487 item 4 (Dec 14 2026) so that the part is counted; stays stand-in until its pixels come from image maps rendered in Blender by a committed script (light-and-air rule)."
+        },
+        {
+          "unit": "gallery",
           "id": "gallery.cobweb-drapes",
           "name": "Gallery procedural cobweb drapes",
           "state": "stand-in",
