@@ -32,6 +32,7 @@ export const BURIAL_CHAMBER_STAGING_MESH_NAMES: readonly string[] = [
   'burial_dais_stone',
   'burial_sarcophagus_box',
   'burial_sarcophagus_lid',
+  'burial_sarcophagus_lock',
   'burial_braziers_iron',
   // the staging's cone flames and flat smoke sheets: the built chamber brings its own trench fire and haze (fire.ts)
   'burial_flame_cores',

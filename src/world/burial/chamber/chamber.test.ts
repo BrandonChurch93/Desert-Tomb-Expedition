@@ -92,6 +92,7 @@ describe('public/assets/burial/chamber (Area 8 hall and sarcophagus, built in Bl
       'burial_chamber',
       'burial_sarcophagus_base',
       'burial_sarcophagus_lid',
+      'burial_sarcophagus_lock',
     ]);
   });
 
@@ -144,7 +145,7 @@ describe('public/assets/burial/chamber (Area 8 hall and sarcophagus, built in Bl
       expect(m.visible, m.name).toBe(!BURIAL_CHAMBER_STAGING_MESH_NAMES.includes(m.name));
     }
     expect(unit.maskGroup.visible).toBe(true);
-    expect(unit.meshes.find((m) => m.name === 'burial_sarcophagus_lock')?.visible).toBe(true);
+    expect(unit.meshes.find((m) => m.name === 'burial_sarcophagus_lock')?.visible).toBe(false);
 
     const builtLid = new THREE.Group();
     unit.sarcophagusLid.add(builtLid);
