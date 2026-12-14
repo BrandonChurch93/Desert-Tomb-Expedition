@@ -264,81 +264,11 @@ float pillarsWallSootPlume(vec3 wp) {
   sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-soot-plumes-v18';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
-    name: 'pillars_carved_sandstone',
-    map: atlas.carvedSandstone.map,
-    roughnessMap: atlas.carvedSandstone.roughnessMap,
-    bumpMap: atlas.carvedSandstone.bumpMap,
-    bumpScale: 0.085,
-    color: 0xd8dce0,
-    roughness: 0.86,
+    name: 'pillars_debris_sandstone',
+    color: 0xb8a88c,
+    roughness: 0.90,
     metalness: 0.03,
-    vertexColors: true,
   });
-  // Crisp transverse ashlar block joints, subtle per-block limestone variation, and scorched inner fire-edge
-  // along the oil-trough coping rims so they read as dressed individual sandstone blocks in walk.forward & S04.
-  carvedSandstone.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCarvedWorldPos;\nvarying vec3 vCarvedWorldNorm;')
-      .replace(
-        '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvCarvedWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCarvedWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCarvedWorldPos;\nvarying vec3 vCarvedWorldNorm;')
-      .replace(
-        '#include <map_fragment>',
-        `
-      #include <map_fragment>
-      float csAx = abs(vCarvedWorldPos.x);
-      float csY = vCarvedWorldPos.y;
-      float csZ = vCarvedWorldPos.z;
-      if (csAx > 2.08 && csAx < 2.98 && csY > -3.52 && csY < -2.68 && csZ > -52.2 && csZ < -28.8) {
-        vec3 csN = normalize(vCarvedWorldNorm);
-        float csTopMask = smoothstep(0.35, 0.80, csN.y);
-        if (csY > -2.96) {
-          float csLipMask = smoothstep(-2.94, -2.84, csY);
-          float csBlock = floor((csZ + 29.0) / 0.94);
-          float csPhase = fract((csZ + 29.0) / 0.94);
-          float csSeamDist = min(csPhase, 1.0 - csPhase);
-          float csJoint = (1.0 - smoothstep(0.008, 0.032, csSeamDist)) * csLipMask;
-          float csHash = fract(sin(csBlock * 12.9898 + sign(vCarvedWorldPos.x) * 4.1414) * 43758.5453);
-          float csTone = mix(0.90, 1.08, csHash);
-          // Heat-darkened inner rim right beside the molten oil bed
-          float csInnerChar = smoothstep(2.26, 2.40, csAx) * (1.0 - smoothstep(2.68, 2.84, csAx)) * csTopMask * 0.54;
-          diffuseColor.rgb *= mix(1.0, csTone, csLipMask * 0.88) * (1.0 - csJoint * (0.54 + 0.20 * csTopMask)) * (1.0 - csInnerChar);
-        } else {
-          // Crisp under-coping overhang shadow groove (y ~ -2.96..-3.10) on the aisle-facing trough wall
-          float csSideWall = smoothstep(0.45, 0.85, abs(csN.x)) * (1.0 - smoothstep(2.38, 2.48, csAx));
-          float csUnderShadow = smoothstep(-3.12, -2.965, csY) * csSideWall * 0.70;
-          // Subtle plinth-step ledge dust & floor-contact crease (y = -3.39 plinth top, y = -3.50 floor)
-          float csPlinthDust = smoothstep(-3.43, -3.385, csY) * (1.0 - smoothstep(-3.385, -3.35, csY)) * csTopMask * 0.34;
-          float csFloorToe = (1.0 - smoothstep(-3.50, -3.42, csY)) * csSideWall * 0.54;
-          // Cooler weathered desert limestone on aisle-facing trough walls so curbs read as ancient carved stone rather than warm orange-ochre (S04)
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.48, 0.49, 0.48), csSideWall * 0.48);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.46, 0.43), csPlinthDust);
-          diffuseColor.rgb *= (1.0 - csUnderShadow) * (1.0 - csFloorToe);
-        }
-      }
-      // Treasury doorway Egyptian pylon surround (x in 4.68..5.04, z in -39.75 +- 1.10, y <= -0.58):
-      // matte stone response + highlight roll-off below so close carried-torch firelight never clips the surround
-      float csPylonMask = smoothstep(4.65, 4.72, vCarvedWorldPos.x)
-        * (1.0 - smoothstep(1.06, 1.14, abs(vCarvedWorldPos.z + 39.75)))
-        * (1.0 - smoothstep(-0.62, -0.54, vCarvedWorldPos.y));
-    `,
-      )
-      .replace(
-        '#include <opaque_fragment>',
-        `if (csPylonMask > 0.001) {
-        float pyLum = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
-        if (pyLum > 0.32) {
-          float pyRolled = 0.32 + (pyLum - 0.32) / (1.0 + (pyLum - 0.32) * 6.0);
-          outgoingLight *= mix(1.0, pyRolled / pyLum, csPylonMask);
-        }
-      }
-      #include <opaque_fragment>`,
-      );
-  };
-  carvedSandstone.customProgramCacheKey = () => 'pillars-carved-sandstone-coping-v7';
 
   // Dedicated pale carved limestone for the monumental far door surround and leaves,
   // with beam-driven radial sunlight bounce radiating softly from the struck sun seal (0 in dark/escape state)
