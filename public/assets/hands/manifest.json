@@ -2,9 +2,9 @@
   "source": "MPFB v2.0.18 CC0 1.0 Universal base mesh (body only, zero helpers) + game_engine rig",
   "method": "pipeline/blender/hands/build_hands.py",
   "textures": {
-    "albedo": "hands_albedo.png",
-    "normal": "hands_normal.png",
-    "orm": "hands_orm.png",
+    "albedo": "hands_albedo.webp",
+    "normal": "hands_normal.webp",
+    "orm": "hands_orm.webp",
     "resolution": [
       2048,
       2048
@@ -61,5 +61,66 @@
         "pinky_03_r"
       ]
     }
-  }
+  },
+  "playableTextures": {
+    "albedo": "hands_albedo_playable.webp",
+    "normal": "hands_normal_playable.webp",
+    "orm": "hands_orm_playable.webp",
+    "resolution": {
+      "albedo": [
+        1024,
+        1024
+      ],
+      "normal": [
+        1024,
+        1024
+      ],
+      "orm": [
+        512,
+        512
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "hand_left.glb",
+      "bytes": 714620,
+      "sha256": "022f0e01bb83fc968205e2acb887e70d06b28a1a58d2a9fc66bb8302bea35a7b"
+    },
+    {
+      "file": "hand_right.glb",
+      "bytes": 714632,
+      "sha256": "15935ebaaf43b6d3bb104bbb452b5d326749519fda8e64d1615318180573fee0"
+    },
+    {
+      "file": "hands_albedo.webp",
+      "bytes": 1650954,
+      "sha256": "c883be1b3cd9052ad7eb38c894d2c84f55bc446e079dcf5c0fb778cd3d3254b5"
+    },
+    {
+      "file": "hands_albedo_playable.webp",
+      "bytes": 499006,
+      "sha256": "b1091c292a69cc8e5681bdbc5b88eb6f02032e1b73d76c733ef658677250dcbf"
+    },
+    {
+      "file": "hands_normal.webp",
+      "bytes": 2250402,
+      "sha256": "658d527771ffa36534b465d303655fabb88a5be3ea6816197f5c42837251b229"
+    },
+    {
+      "file": "hands_normal_playable.webp",
+      "bytes": 536810,
+      "sha256": "87f8ed128cde6a6754e724102a492430462a25bd191d232aacebc835c53e009e"
+    },
+    {
+      "file": "hands_orm.webp",
+      "bytes": 2593384,
+      "sha256": "19e7053faacfdfa80b0989b2e355399922d3a46e7c8dfc916d892744ad87e694"
+    },
+    {
+      "file": "hands_orm_playable.webp",
+      "bytes": 155464,
+      "sha256": "510f06373a9be19d056cda45cdf597700837ba2b5e89d857a20f4fb986dd8307"
+    }
+  ]
 }

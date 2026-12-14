@@ -3,9 +3,9 @@ export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
   'hands.walker-hands': [
     '/assets/hands/hand_left.glb',
     '/assets/hands/hand_right.glb',
-    '/assets/hands/hands_albedo.png',
-    '/assets/hands/hands_normal.png',
-    '/assets/hands/hands_orm.png',
+    '/assets/hands/hands_albedo.webp',
+    '/assets/hands/hands_normal.webp',
+    '/assets/hands/hands_orm.webp',
   ],
   'hands.in-the-hand-torch': [
     '/assets/tools/torch/torch.glb',

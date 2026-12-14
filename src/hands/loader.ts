@@ -17,15 +17,15 @@ export type HandMapDetail = 'playable' | 'film';
 export const HANDS_ASSET_URLS = {
   left: `${HANDS_ASSETS_BASE_URL}/hand_left.glb`,
   right: `${HANDS_ASSETS_BASE_URL}/hand_right.glb`,
-  albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo.png`,
-  normal: `${HANDS_ASSETS_BASE_URL}/hands_normal.png`,
-  orm: `${HANDS_ASSETS_BASE_URL}/hands_orm.png`,
+  albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo.webp`,
+  normal: `${HANDS_ASSETS_BASE_URL}/hands_normal.webp`,
+  orm: `${HANDS_ASSETS_BASE_URL}/hands_orm.webp`,
 } as const;
 
 export const HANDS_PLAYABLE_MAP_URLS = {
-  albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo_playable.png`,
-  normal: `${HANDS_ASSETS_BASE_URL}/hands_normal_playable.png`,
-  orm: `${HANDS_ASSETS_BASE_URL}/hands_orm_playable.png`,
+  albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo_playable.webp`,
+  normal: `${HANDS_ASSETS_BASE_URL}/hands_normal_playable.webp`,
+  orm: `${HANDS_ASSETS_BASE_URL}/hands_orm_playable.webp`,
 } as const;
 
 interface MpfbGripSpec {
