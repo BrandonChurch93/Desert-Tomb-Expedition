@@ -834,3 +834,230 @@ export async function loadCampTentBarrel(
     },
   };
 }
+
+interface CampBakedAssetOptions {
+  readonly prefix: string;
+  readonly groupName: string;
+  readonly partId: string;
+  readonly normalScale?: number;
+  readonly aoIntensity?: number;
+  readonly roughness?: number;
+  readonly metalness?: number;
+  readonly useMetalnessMap?: boolean;
+  readonly castShadow?: boolean;
+  readonly receiveShadow?: boolean;
+  readonly doubleSided?: boolean;
+}
+
+async function loadCampBakedAsset(
+  opts: CampBakedAssetOptions,
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampAsset> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/${opts.prefix}.glb`),
+    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/${opts.prefix}_orm.png`, false),
+  ]);
+
+  const ns = opts.normalScale ?? 0.85;
+  const mat = new THREE.MeshStandardMaterial({
+    name: `${opts.prefix}_baked`,
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(ns, ns),
+    aoMap: ormTex,
+    aoMapIntensity: opts.aoIntensity ?? 0.72,
+    roughnessMap: ormTex,
+    roughness: opts.roughness ?? 0.92,
+    metalnessMap: opts.useMetalnessMap ? ormTex : null,
+    metalness: opts.metalness ?? 0.04,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+    side: opts.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
+  });
+
+  const group = new THREE.Group();
+  group.name = opts.groupName;
+  const geometries: THREE.BufferGeometry[] = [];
+  const meshes: THREE.Mesh[] = [];
+  const standin = isPartStandIn(opts.partId);
+
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.material = mat;
+      obj.castShadow = opts.castShadow ?? true;
+      obj.receiveShadow = opts.receiveShadow ?? true;
+      obj.userData = {
+        isStandIn: standin,
+        standin,
+        unit: 'camp',
+        areaId: '1',
+        partId: opts.partId,
+      };
+      meshes.push(obj);
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      mat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
+
+export function loadCampCanvasTent(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_canvas_tent',
+      groupName: 'camp_canvas_tent_asset',
+      partId: 'camp.canvas-ridge-tent',
+      normalScale: 0.75,
+      aoIntensity: 0.65,
+      roughness: 0.94,
+      metalness: 0.02,
+      castShadow: true,
+      receiveShadow: true,
+      doubleSided: true,
+    },
+    baseUrl,
+  );
+}
+
+export function loadCampClosedCrates(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_closed_crates',
+      groupName: 'camp_closed_crates_asset',
+      partId: 'camp.closed-camp-crates',
+      normalScale: 0.85,
+      aoIntensity: 0.72,
+      roughness: 0.92,
+      metalness: 0.04,
+      castShadow: true,
+      receiveShadow: true,
+    },
+    baseUrl,
+  );
+}
+
+export function loadCampMapTable(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_map_table',
+      groupName: 'camp_map_table_asset',
+      partId: 'camp.folding-trestle-map-table',
+      normalScale: 0.78,
+      aoIntensity: 0.7,
+      roughness: 0.86,
+      metalness: 0.04,
+      castShadow: true,
+      receiveShadow: true,
+    },
+    baseUrl,
+  );
+}
+
+export function loadCampOpenCrate(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_open_crate',
+      groupName: 'camp_open_crate_asset',
+      partId: 'camp.open-crate-lined-with-straw',
+      normalScale: 0.88,
+      aoIntensity: 0.76,
+      roughness: 0.94,
+      metalness: 0.45,
+      useMetalnessMap: true,
+      castShadow: true,
+      receiveShadow: true,
+    },
+    baseUrl,
+  );
+}
+
+export function loadCampFlatMap(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_flat_map',
+      groupName: 'camp_flat_map_asset',
+      partId: 'camp.map-laid-flat-on-the-table',
+      normalScale: 0.55,
+      aoIntensity: 0.5,
+      roughness: 0.92,
+      metalness: 0.0,
+      castShadow: false,
+      receiveShadow: true,
+      doubleSided: true,
+    },
+    baseUrl,
+  );
+}
+
+export function loadCampOilLamp(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_oil_lamp',
+      groupName: 'camp_oil_lamp_asset',
+      partId: 'camp.oil-lamp-on-the-table',
+      normalScale: 0.7,
+      aoIntensity: 0.6,
+      roughness: 0.75,
+      metalness: 0.88,
+      useMetalnessMap: true,
+      castShadow: true,
+      receiveShadow: true,
+    },
+    baseUrl,
+  );
+}
+
+export function loadCampShovel(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_shovel',
+      groupName: 'camp_shovel_asset',
+      partId: 'camp.shovel',
+      normalScale: 0.78,
+      aoIntensity: 0.68,
+      roughness: 0.85,
+      metalness: 0.84,
+      useMetalnessMap: true,
+      castShadow: true,
+      receiveShadow: true,
+      doubleSided: true,
+    },
+    baseUrl,
+  );
+}
+
+export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL): Promise<LoadedCampAsset> {
+  return loadCampBakedAsset(
+    {
+      prefix: 'camp_desert_pebbles',
+      groupName: 'camp_desert_pebbles_asset',
+      partId: 'camp.dunes-and-sand-ground',
+      normalScale: 0.85,
+      aoIntensity: 0.72,
+      roughness: 0.94,
+      metalness: 0.0,
+      castShadow: false,
+      receiveShadow: true,
+    },
+    baseUrl,
+  );
+}

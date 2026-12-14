@@ -5,11 +5,9 @@
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import {
-  buildCratesAndCansGeometry,
   buildDesertHazeGeometry,
-  buildDesertSandGeometry,
-  buildExpeditionTentGeometry,
-  buildMapTableAndPropsGeometry,
+  buildGroundShadowGeometry,
+  buildOilLampFlameGeometry,
   countGeometryTriangles,
 } from './geometry';
 import { createCampMaterials } from './materials';
@@ -26,11 +24,19 @@ import {
 import { createCampTextureAtlas } from './textures';
 import {
   loadCampAreaHero,
+  loadCampCanvasTent,
+  loadCampClosedCrates,
+  loadCampDesertPebbles,
+  loadCampFlatMap,
   loadCampMapStones,
+  loadCampMapTable,
   loadCampMetalCans,
+  loadCampOilLamp,
+  loadCampOpenCrate,
   loadCampRedRockCliffs,
   loadCampRolledMaps,
   loadCampSandDunes,
+  loadCampShovel,
   loadCampSunShape,
   loadCampTentBarrel,
   type LoadedCampAsset,
@@ -98,25 +104,24 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const atlas = createCampTextureAtlas(seed, tier);
   const materials = createCampMaterials(atlas);
 
-  // Build remaining procedural geometry groups (replaced 7 parts load exclusively from GLB + baked maps)
-  const terrain = buildDesertSandGeometry(tier, rng);
-  const tent = buildExpeditionTentGeometry(tier);
-  const crates = buildCratesAndCansGeometry(tier, rng);
-  const tableProps = buildMapTableAndPropsGeometry(tier);
+  // Build Rule 55 atmospheric, lighting, and particle-FX geometry only.
+  // All 15 physical Dig Camp parts load exclusively from GLB + baked PBR maps (Rule 56).
+  const terrain = buildGroundShadowGeometry(tier, rng);
+  const lampFlame = buildOilLampFlameGeometry();
   const haze = buildDesertHazeGeometry(tier, rng);
 
   const group = new THREE.Group();
   group.name = `area_${CAMP_AREA_ID}_${CAMP_UNIT}`;
   group.userData = {
-    isStandIn: true,
-    standin: true,
+    isStandIn: false,
+    standin: false,
     unit: CAMP_UNIT,
     areaId: CAMP_AREA_ID,
     seed,
     tier,
   };
 
-  // Assemble low-draw-call merged staging meshes (remaining stand-ins)
+  // Assemble Rule 55 atmospheric/lighting/FX meshes (7 total)
   const groundShadowMesh = tagCampMesh(
     terrain.groundShadow,
     materials.groundShadow,
@@ -126,138 +131,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
   );
   groundShadowMesh.renderOrder = 1;
-  const pebblesMesh = tagCampMesh(
-    terrain.pebbles,
-    materials.pebbleStone,
-    'camp_desert_pebbles',
-    'camp.dunes-and-sand-ground',
-    false,
-    true,
-  );
-  const tentCanvasMesh = tagCampMesh(
-    tent.canvas,
-    materials.tentCanvas,
-    'camp_tent_canvas',
-    'camp.canvas-ridge-tent',
-    true,
-    true,
-  );
-  const tentInteriorMesh = tagCampMesh(
-    tent.interior,
-    materials.tentInterior,
-    'camp_tent_interior',
-    'camp.canvas-ridge-tent',
-    false,
-    true,
-  );
-  const tentWoodMesh = tagCampMesh(
-    tent.wood,
-    materials.woodPole,
-    'camp_tent_poles_and_shovel',
-    'camp.canvas-ridge-tent',
-    true,
-    true,
-  );
-  const tentRopesMesh = tagCampMesh(
-    tent.ropes,
-    materials.ropeGuyLine,
-    'camp_tent_guy_lines',
-    'camp.canvas-ridge-tent',
-    false,
-    false,
-  );
-  const tentIronMesh = tagCampMesh(
-    tent.iron,
-    materials.ironTool,
-    'camp_shovel_blade_and_hoops',
-    'camp.shovel',
-    true,
-    true,
-  );
-  const cratesWoodMesh = tagCampMesh(
-    crates.crateWood,
-    materials.crateWood,
-    'camp_wooden_crates',
-    'camp.closed-camp-crates',
-    true,
-    true,
-  );
-  const strawMesh = tagCampMesh(
-    crates.straw,
-    materials.strawBed,
-    'camp_open_crate_straw',
-    'camp.open-crate-lined-with-straw',
-    false,
-    true,
-  );
-  const crateRopesMesh = tagCampMesh(
-    crates.ropes,
-    materials.ropeGuyLine,
-    'camp_crate_rope_handles',
-    'camp.closed-camp-crates',
-    false,
-    true,
-  );
-  const ironToolsMesh = tagCampMesh(
-    crates.ironTools,
-    materials.ironTool,
-    'camp_crate_iron_tools',
-    'camp.open-crate-lined-with-straw',
-    true,
-    true,
-  );
-  const tableWoodMesh = tagCampMesh(
-    tableProps.tableWood,
-    materials.tableWood,
-    'camp_map_table',
-    'camp.folding-trestle-map-table',
-    true,
-    true,
-  );
-  const parchmentMesh = tagCampMesh(
-    tableProps.parchment,
-    materials.parchmentMap,
-    'camp_parchment_maps',
-    'camp.map-laid-flat-on-the-table',
-    false,
-    true,
-  );
-  const journalLeatherMesh = tagCampMesh(
-    tableProps.journalLeather,
-    materials.journalLeather,
-    'camp_field_journal_cover',
-    'camp.folding-trestle-map-table',
-    false,
-    true,
-  );
-  const journalPagesMesh = tagCampMesh(
-    tableProps.journalPages,
-    materials.journalPages,
-    'camp_field_journal_pages',
-    'camp.folding-trestle-map-table',
-    false,
-    true,
-  );
-  const brassLampMesh = tagCampMesh(
-    tableProps.brassLamp,
-    materials.brassLamp,
-    'camp_oil_lamp_brass',
-    'camp.oil-lamp-on-the-table',
-    true,
-    true,
-  );
-  const lampGlassMesh = tagCampMesh(
-    tableProps.lampGlass,
-    materials.lampGlass,
-    'camp_oil_lamp_glass',
-    'camp.oil-lamp-on-the-table',
-    false,
-    false,
-  );
 
   // Animated oil lamp flame meshes positioned at CAMP_OIL_LAMP.firePoint
   const flameCoreMesh = tagCampMesh(
-    tableProps.flameCore,
+    lampFlame.flameCore,
     materials.flameCore,
     'camp_oil_lamp_flame_core',
     'camp.oil-lamp-on-the-table',
@@ -271,7 +148,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   );
 
   const flameOuterMesh = tagCampMesh(
-    tableProps.flameOuter,
+    lampFlame.flameOuter,
     materials.flameOuter,
     'camp_oil_lamp_flame_outer',
     'camp.oil-lamp-on-the-table',
@@ -322,22 +199,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const meshes: THREE.Mesh[] = [
     groundShadowMesh,
-    pebblesMesh,
-    tentCanvasMesh,
-    tentInteriorMesh,
-    tentWoodMesh,
-    tentRopesMesh,
-    tentIronMesh,
-    cratesWoodMesh,
-    strawMesh,
-    crateRopesMesh,
-    ironToolsMesh,
-    tableWoodMesh,
-    parchmentMesh,
-    journalLeatherMesh,
-    journalPagesMesh,
-    brassLampMesh,
-    lampGlassMesh,
     flameCoreMesh,
     flameOuterMesh,
     hazeMesh,
@@ -493,18 +354,20 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     if (loadedSandDunes?.mesh) {
       loadedSandDunes.mesh.receiveShadow = !useNightCliffs;
     }
-    tentCanvasMesh.castShadow = !useNightCliffs;
-    tentWoodMesh.castShadow = !useNightCliffs;
-    cratesWoodMesh.castShadow = !useNightCliffs;
-    tableWoodMesh.castShadow = !useNightCliffs;
-    if (loadedMetalCans) {
-      for (const m of loadedMetalCans.meshes) {
-        m.castShadow = !useNightCliffs;
-      }
-    }
-    if (loadedTentBarrel) {
-      for (const m of loadedTentBarrel.meshes) {
-        m.castShadow = !useNightCliffs;
+    for (const asset of [
+      loadedCanvasTent,
+      loadedClosedCrates,
+      loadedMapTable,
+      loadedOpenCrate,
+      loadedOilLamp,
+      loadedShovel,
+      loadedMetalCans,
+      loadedTentBarrel,
+    ]) {
+      if (asset) {
+        for (const m of asset.meshes) {
+          m.castShadow = !useNightCliffs;
+        }
       }
     }
     // Defer sun/sky lights completely to Escape's nightSky controller during night escape
@@ -580,7 +443,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   group.addEventListener('added', () => {
     hideDuplicateMapLantern();
   });
-  brassLampMesh.onBeforeRender = () => {
+  flameCoreMesh.onBeforeRender = () => {
     if (!hookedScene) hideDuplicateMapLantern();
   };
   sunbeamsMesh.onBeforeRender = () => {
@@ -628,24 +491,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const geometries: THREE.BufferGeometry[] = [
     terrain.groundShadow,
-    terrain.pebbles,
-    tent.canvas,
-    tent.interior,
-    tent.wood,
-    tent.ropes,
-    tent.iron,
-    crates.crateWood,
-    crates.straw,
-    crates.ropes,
-    crates.ironTools,
-    tableProps.tableWood,
-    tableProps.parchment,
-    tableProps.journalLeather,
-    tableProps.journalPages,
-    tableProps.brassLamp,
-    tableProps.lampGlass,
-    tableProps.flameCore,
-    tableProps.flameOuter,
+    lampFlame.flameCore,
+    lampFlame.flameOuter,
     haze.hazeRibbons,
     haze.dustMotes,
     haze.sunsetSky,
@@ -661,11 +508,17 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   let loadedRolledMaps: LoadedCampAsset | null = null;
   let loadedMetalCans: LoadedCampAsset | null = null;
   let loadedTentBarrel: LoadedCampAsset | null = null;
+  let loadedCanvasTent: LoadedCampAsset | null = null;
+  let loadedClosedCrates: LoadedCampAsset | null = null;
+  let loadedMapTable: LoadedCampAsset | null = null;
+  let loadedOpenCrate: LoadedCampAsset | null = null;
+  let loadedFlatMap: LoadedCampAsset | null = null;
+  let loadedOilLamp: LoadedCampAsset | null = null;
+  let loadedShovel: LoadedCampAsset | null = null;
+  let loadedDesertPebbles: LoadedCampAsset | null = null;
   const REPLACED_STANDIN_NAMES = new Set<string>([]);
-  // Hide broken/duplicate hero meshes so our wind-rippled sand, jagged stratified cliffs,
-  // draped canvas tent + thin guy-lines, rough-sawn plank crates + 3D crisscrossed straw,
-  // ribbed petrol cans, clean parchment map, X-frame folding map table, and single glowing
-  // brass-and-glass oil lamp render cleanly.
+  // Hide broken/duplicate hero meshes so every Dig Camp part renders solely from its
+  // dedicated GLB + baked PBR map asset.
   const HIDDEN_HERO_NAMES = new Set([
     'camp_sand_terrain_hero',
     'camp_canyon_cliffs_hero',
@@ -683,15 +536,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     typeof window !== 'undefined'
       ? Promise.all([
           loadCampAreaHero('camp').catch((err) => {
-            console.warn('[camp.assets] hero load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] hero load failed:', err);
             return null;
           }),
           loadCampMapStones().catch((err) => {
-            console.warn('[camp.assets] map stones load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] map stones load failed:', err);
             return null;
           }),
           loadCampSandDunes().catch((err) => {
-            console.warn('[camp.assets] sand dunes load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] sand dunes load failed:', err);
             return null;
           }),
           loadCampRedRockCliffs().catch((err) => {
@@ -714,63 +567,154 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             console.warn('[camp.assets] tent barrel load failed:', err);
             return null;
           }),
-        ]).then(([hero, mapStones, sandDunes, cliffs, sunShape, rolledMaps, metalCans, tentBarrel]) => {
-          if (disposed) {
-            hero?.dispose();
-            mapStones?.dispose();
-            sandDunes?.dispose();
-            cliffs?.dispose();
-            sunShape?.dispose();
-            rolledMaps?.dispose();
-            metalCans?.dispose();
-            tentBarrel?.dispose();
+          loadCampCanvasTent().catch((err) => {
+            console.warn('[camp.assets] canvas tent load failed:', err);
             return null;
-          }
-          if (mapStones) {
-            loadedMapStones = mapStones;
-            group.add(mapStones.group);
-          }
-          if (sandDunes) {
-            loadedSandDunes = sandDunes;
-            group.add(sandDunes.group);
-          }
-          if (cliffs) {
-            loadedCliffs = cliffs;
-            group.add(cliffs.group);
-          }
-          if (sunShape) {
-            loadedSunShape = sunShape;
-            group.add(sunShape.group);
-          }
-          if (rolledMaps) {
-            loadedRolledMaps = rolledMaps;
-            group.add(rolledMaps.group);
-          }
-          if (metalCans) {
-            loadedMetalCans = metalCans;
-            group.add(metalCans.group);
-          }
-          if (tentBarrel) {
-            loadedTentBarrel = tentBarrel;
-            group.add(tentBarrel.group);
-          }
-          if (hero) {
-            loadedHero = hero;
-            group.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
-                obj.visible = false;
-              }
-            });
-            hero.group.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
-                obj.visible = false;
-              }
-            });
-            group.add(hero.group);
-            hideDuplicateMapLantern();
-          }
-          return hero;
-        })
+          }),
+          loadCampClosedCrates().catch((err) => {
+            console.warn('[camp.assets] closed crates load failed:', err);
+            return null;
+          }),
+          loadCampMapTable().catch((err) => {
+            console.warn('[camp.assets] map table load failed:', err);
+            return null;
+          }),
+          loadCampOpenCrate().catch((err) => {
+            console.warn('[camp.assets] open crate load failed:', err);
+            return null;
+          }),
+          loadCampFlatMap().catch((err) => {
+            console.warn('[camp.assets] flat map load failed:', err);
+            return null;
+          }),
+          loadCampOilLamp().catch((err) => {
+            console.warn('[camp.assets] oil lamp load failed:', err);
+            return null;
+          }),
+          loadCampShovel().catch((err) => {
+            console.warn('[camp.assets] shovel load failed:', err);
+            return null;
+          }),
+          loadCampDesertPebbles().catch((err) => {
+            console.warn('[camp.assets] desert pebbles load failed:', err);
+            return null;
+          }),
+        ]).then(
+          ([
+            hero,
+            mapStones,
+            sandDunes,
+            cliffs,
+            sunShape,
+            rolledMaps,
+            metalCans,
+            tentBarrel,
+            canvasTent,
+            closedCrates,
+            mapTable,
+            openCrate,
+            flatMap,
+            oilLamp,
+            shovel,
+            desertPebbles,
+          ]) => {
+            if (disposed) {
+              hero?.dispose();
+              mapStones?.dispose();
+              sandDunes?.dispose();
+              cliffs?.dispose();
+              sunShape?.dispose();
+              rolledMaps?.dispose();
+              metalCans?.dispose();
+              tentBarrel?.dispose();
+              canvasTent?.dispose();
+              closedCrates?.dispose();
+              mapTable?.dispose();
+              openCrate?.dispose();
+              flatMap?.dispose();
+              oilLamp?.dispose();
+              shovel?.dispose();
+              desertPebbles?.dispose();
+              return null;
+            }
+            if (mapStones) {
+              loadedMapStones = mapStones;
+              group.add(mapStones.group);
+            }
+            if (sandDunes) {
+              loadedSandDunes = sandDunes;
+              group.add(sandDunes.group);
+            }
+            if (cliffs) {
+              loadedCliffs = cliffs;
+              group.add(cliffs.group);
+            }
+            if (sunShape) {
+              loadedSunShape = sunShape;
+              group.add(sunShape.group);
+            }
+            if (rolledMaps) {
+              loadedRolledMaps = rolledMaps;
+              group.add(rolledMaps.group);
+            }
+            if (metalCans) {
+              loadedMetalCans = metalCans;
+              group.add(metalCans.group);
+            }
+            if (tentBarrel) {
+              loadedTentBarrel = tentBarrel;
+              group.add(tentBarrel.group);
+            }
+            if (canvasTent) {
+              loadedCanvasTent = canvasTent;
+              group.add(canvasTent.group);
+            }
+            if (closedCrates) {
+              loadedClosedCrates = closedCrates;
+              group.add(closedCrates.group);
+            }
+            if (mapTable) {
+              loadedMapTable = mapTable;
+              group.add(mapTable.group);
+            }
+            if (openCrate) {
+              loadedOpenCrate = openCrate;
+              group.add(openCrate.group);
+            }
+            if (flatMap) {
+              loadedFlatMap = flatMap;
+              group.add(flatMap.group);
+            }
+            if (oilLamp) {
+              loadedOilLamp = oilLamp;
+              group.add(oilLamp.group);
+            }
+            if (shovel) {
+              loadedShovel = shovel;
+              group.add(shovel.group);
+            }
+            if (desertPebbles) {
+              loadedDesertPebbles = desertPebbles;
+              group.add(desertPebbles.group);
+            }
+            if (hero) {
+              loadedHero = hero;
+              group.traverse((obj) => {
+                if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
+                  obj.visible = false;
+                }
+              });
+              hero.group.traverse((obj) => {
+                if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
+                  obj.visible = false;
+                }
+              });
+              group.add(hero.group);
+              hideDuplicateMapLantern();
+            }
+            return hero;
+          },
+        )
       : Promise.resolve(null);
 
   const dispose = (): void => {
@@ -788,6 +732,14 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     loadedRolledMaps?.dispose();
     loadedMetalCans?.dispose();
     loadedTentBarrel?.dispose();
+    loadedCanvasTent?.dispose();
+    loadedClosedCrates?.dispose();
+    loadedMapTable?.dispose();
+    loadedOpenCrate?.dispose();
+    loadedFlatMap?.dispose();
+    loadedOilLamp?.dispose();
+    loadedShovel?.dispose();
+    loadedDesertPebbles?.dispose();
     for (const g of geometries) {
       g.dispose();
     }
