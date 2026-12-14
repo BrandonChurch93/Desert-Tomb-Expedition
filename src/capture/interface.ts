@@ -77,8 +77,8 @@ export function frameInterface(engine: Engine) {
     sessionReport: () => engine.sessionReport(),
     drop: () => engine.dropHeldBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),
-    film: () => engine.filmInfo(),
-    filmState: (frame: number) => engine.filmState(frame),
+    film: (shotId?: string) => engine.filmInfo(shotId),
+    filmState: (frame: number, shotId?: string) => engine.filmState(frame, shotId),
     /** The last drawn frame: raw RGBA, 8 bits, row by row from the top, as base64 in pieces of `chunk` bytes. */
     pixels: (from = 0, chunk = 0) => {
       const p = engine.lastPixels; const to = chunk > 0 ? Math.min(p.length, from + chunk) : p.length;

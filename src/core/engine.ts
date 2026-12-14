@@ -297,6 +297,11 @@ export function verticalFovFromHorizontal(horizontalFovDeg: number, aspect: numb
 /** What a session's draw blends between two ticks: where the floor space stands, and each moving thing's progress. */
 interface SessionDrawn { x: number; y: number; z: number; yaw: number; progress: Record<string, number> }
 
+export interface RenderFilmFrameOptions {
+  /** Diagnostic-only: allows testing non-hands world/camera determinism of a hands-held shot with hands unmounted. */
+  readonly allowHeldWithoutHands?: boolean;
+}
+
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
   tier: TierName = 'rough';
@@ -2185,17 +2190,24 @@ export class Engine {
     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);
     return { ...r, index, tick };
   }
-  filmInfo(): FilmInfoReport {
-    return computeFilmInfo(this.config.film.fps);
+  filmInfo(shotId?: string): FilmInfoReport {
+    return computeFilmInfo(this.config.film.fps, shotId);
   }
-  filmState(frame: number): FilmFrameState {
-    return computeFilmState(frame);
+  filmState(frame: number, shotId?: string): FilmFrameState {
+    return computeFilmState(frame, shotId);
   }
-  renderFilmFrame(frame: number): FrameResult & { shotId: string; frame: number; tick: number } {
+  renderFilmFrame(
+    frame: number,
+    shotId?: string,
+    options?: RenderFilmFrameOptions,
+  ): FrameResult & { shotId: string; frame: number; tick: number } {
     if (this.sceneKind !== 'blockout' || !this.blockout || !this.walkSim) {
       throw new Error('renderFilmFrame requires scene=blockout');
     }
-    const st = computeFilmState(frame);
+    const st = computeFilmState(frame, shotId);
+    if (st.status === 'held_hands_t164' && !options?.allowHeldWithoutHands) {
+      throw new Error(`shot "${st.shotId}" is HELD until Hands Trial 164 lands (handsInFrame=yes)`);
+    }
     this.clock.takeOver();
     this.reset();
     const s = this.walkSim.state;
@@ -2209,6 +2221,10 @@ export class Engine {
     this.scene.fog = new THREE.FogExp2(st.lighting.fogHex, st.lighting.fogDensity);
     this.sampler.exposure = st.lighting.exposure;
     this.blockout.burialUnit?.setLidSlide(st.lidSlide);
+    this.blockout.escapeUnit?.setActive(st.escapeState);
+    if (st.escapeState) {
+      this.blockout.escapeUnit?.setEscapeProgress(st.escapeProgress);
+    }
     this.unmountToolsFromHands();
     this.carriedTorchActive = st.carriedTorchActive;
     this.syncBlockoutVisuals();
