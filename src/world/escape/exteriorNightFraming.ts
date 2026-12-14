@@ -2036,9 +2036,32 @@ attribute float aMouthWing;`,
   });
   materials.push(sandFloorMat);
 
-  const s13bApronGeo = new THREE.PlaneGeometry(38, 22);
+  const s13bApronGeo = new THREE.PlaneGeometry(38, 22, 24, 16);
   s13bApronGeo.rotateX(-Math.PI / 2);
-  s13bApronGeo.translate(8.0, -1.215, 28.5);
+  s13bApronGeo.translate(8.0, 0.0, 28.5);
+  const apronPos = s13bApronGeo.attributes.position as THREE.BufferAttribute;
+  const s13bApronColors = new Float32Array(apronPos.count * 3);
+  for (let i = 0; i < apronPos.count; i++) {
+    const wx = apronPos.getX(i);
+    const wz = apronPos.getZ(i);
+    // Keep y = -1.215 inside the canyon mouth (wz <= 30.5) to seal the floor gap,
+    // then organically tuck down to y = -1.52 across wz = 30.5..39.5 (and outer |x|)
+    // so the apron settles smoothly under camp_sand_ground with zero straight line seam.
+    const wave = Math.sin(wx * 0.34 + 0.6) * 1.45 + Math.cos(wx * 0.19 - 0.8) * 1.15;
+    const zT = Math.max(0, Math.min(1, (wz - (30.0 + wave)) / 7.5));
+    const zFade = zT * zT * (3 - 2 * zT);
+    const xDist = Math.max(0, Math.abs(wx - 7.5) - 11.0);
+    const xT = Math.max(0, Math.min(1, xDist / 7.5));
+    const xFade = xT * xT * (3 - 2 * xT);
+    const dropMask = Math.max(zFade, xFade);
+    apronPos.setY(i, -1.215 - 0.34 * dropMask);
+    // Gently cool and settle the outer apron rim into the moonlit camp dune floor
+    const rimShade = 1.0 - 0.18 * dropMask;
+    s13bApronColors[i * 3] = rimShade * (1.0 - 0.06 * dropMask);
+    s13bApronColors[i * 3 + 1] = rimShade * (1.0 - 0.04 * dropMask);
+    s13bApronColors[i * 3 + 2] = rimShade * (1.0 + 0.04 * dropMask);
+  }
+  s13bApronGeo.computeVertexNormals();
 
   // Extend the sculpted moonlit sand court seamlessly from the foreground (z = 17.4)
   // all the way up to the base of the collapsed doorway sand mound (z = 2.2) so no
@@ -2156,12 +2179,16 @@ attribute float aMouthWing;`,
   for (let i = 0; i < spPos.count; i++) {
     const lx = spPos.getX(i);
     const lz = spPos.getZ(i);
-    // Organic wavy radial taper on the outer camp rim (lz > 14.4) while staying full-height
-    // across the canyon floor corridor (lz in [-3.0, 14.4]) so no flat grey slab pokes through.
-    const contourWarp = Math.sin(lx * 0.85 + 0.4) * 0.10 + Math.cos(lz * 0.52 - 0.3) * 0.08;
-    const nx = lx / (6.3 + contourWarp);
-    const nzOut = lz > 14.4 ? (lz - 14.4) / (8.2 + contourWarp * 1.4) : (lz < -3.0 ? (-3.0 - lz) / 2.6 : 0.0);
-    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.78 + nzOut * nzOut * 0.90, 1.45));
+    // Organic wavy radial taper on the outer camp rim (lz > 12.0) while staying full-height
+    // across the canyon floor corridor (lz in [-3.0, 12.0]) so no flat grey slab pokes through.
+    // Drop outer perimeter cleanly to y = -1.56 so the rippled sand buries beneath camp_sand_ground
+    // along a natural wind-swept dune contour instead of floating as a straight carpet edge.
+    const contourWarp = Math.sin(lx * 0.48 + 0.4) * 1.35 + Math.cos(lx * 0.95 - 0.5) * 0.75;
+    const xWarp = Math.sin(lz * 0.36 + 0.3) * 0.45;
+    const nx = lx / (6.1 + xWarp);
+    const zStart = 11.8 + contourWarp;
+    const nzOut = lz > zStart ? (lz - zStart) / Math.max(4.5, 22.4 - zStart) : (lz < -3.0 ? (-3.0 - lz) / 2.6 : 0.0);
+    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.88 + nzOut * nzOut * 1.05, 1.35));
     const swell =
       Math.sin(lx * 0.62 + lz * 0.30) * 0.022 +
       Math.cos(lx * 0.41 - lz * 0.48 + 0.6) * 0.016;
@@ -2170,10 +2197,10 @@ attribute float aMouthWing;`,
       lx * 1.35 +
       Math.sin(lx * 0.88 + lz * 0.26) * 1.45 +
       Math.cos(lx * 1.42 - lz * 0.20) * 0.42;
-    const ripple = Math.sin(ripplePhase) * 0.012;
+    const ripple = Math.sin(ripplePhase) * 0.012 * edgeMask;
     // Slight sand banking near right & left canyon-mouth cliff feet
     const footBank = Math.pow(Math.max(0, (Math.abs(lx) - 2.3) / 2.5), 1.6) * 0.09 * smoothstep01(8.0, 13.5, lz) * (1 - smoothstep01(14.5, 20.5, lz));
-    const wy = -1.235 * (1 - edgeMask) + (-1.132 + swell + ripple + footBank) * edgeMask;
+    const wy = -1.56 * (1 - edgeMask) + (-1.132 + swell + ripple + footBank) * edgeMask;
     spPos.setY(i, wy);
     // Match s13bApronGeo's world-space ripple frequency (1/38 U, 1/22 V) with gentle
     // wind curvature so ripples stay crisp and continuous across the canyon exit
@@ -2213,9 +2240,7 @@ attribute float aMouthWing;`,
   const s13bVertCount = s13bApronGeo.attributes.position.count;
   const s13aVertCount = s13aSandGeo.attributes.position.count;
   const sandFloorColors = new Float32Array(sandFloorGeo.attributes.position.count * 3);
-  for (let i = 0; i < s13bVertCount * 3; i++) {
-    sandFloorColors[i] = 1.0;
-  }
+  sandFloorColors.set(s13bApronColors, 0);
   sandFloorColors.set(s13aColors, s13bVertCount * 3);
   sandFloorColors.set(s13bSpillColors, (s13bVertCount + s13aVertCount) * 3);
   sandFloorGeo.setAttribute('color', new THREE.BufferAttribute(sandFloorColors, 3));
