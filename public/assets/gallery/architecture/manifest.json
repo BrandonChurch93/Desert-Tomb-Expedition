@@ -5,7 +5,7 @@
   "madeBy": "pipeline/blender/gallery/architecture/",
   "placings": 71,
   "triangles": 87032,
-  "bytes": 46155771,
+  "bytes": 46145727,
   "files": [
     {
       "path": "public/assets/gallery/architecture/beam.glb",
@@ -172,8 +172,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
       "kind": "map albedo",
-      "bytes": 686829,
-      "sha256": "74cc1b5248d31ab772b1c26b477206c90f2cc349041ae268f6dc5c5192e70d05"
+      "bytes": 683781,
+      "sha256": "f3937ab131139a9bb9c013af0295b3984b7343299b76062e6cf5822c43fcc54e"
     },
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_crack_albedo.png",
@@ -202,8 +202,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/ceiling_orm.png",
       "kind": "map orm",
-      "bytes": 762173,
-      "sha256": "7b5a7bd5fb028bfd84645accc8165d00ef4792bff91edff9d8e450c159bb7643"
+      "bytes": 761696,
+      "sha256": "df43f1031ad4e935c238d344e795b664b9e667eaee1b0b842b4d11829ba0031a"
     },
     {
       "path": "public/assets/gallery/architecture/maps/cobweb_albedo.png",
@@ -256,8 +256,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/floor_orm.png",
       "kind": "map orm",
-      "bytes": 1309931,
-      "sha256": "6114327310210065bdbe255280027daf143618d75acb5fdc50c855f19801381b"
+      "bytes": 1309842,
+      "sha256": "72da880c3e29343ce5d8d5cf41a67623697c0864efa6b99e4705c0ad41e37451"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
@@ -274,8 +274,8 @@
     {
       "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
       "kind": "map orm",
-      "bytes": 2768054,
-      "sha256": "46431f2d59f6fa5088ce4ce9f7b458e70f8eb4ee6e23f538d66d332dcae4821d"
+      "bytes": 2761624,
+      "sha256": "f8de5b7c11db73fdcf69c602d0530eabf473b2b5e02306cf1622f50c5ea1b723"
     },
     {
       "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",

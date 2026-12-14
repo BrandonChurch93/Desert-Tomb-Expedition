@@ -39,15 +39,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -75,15 +75,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -111,15 +111,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -147,15 +147,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -183,15 +183,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             },
             {
               "path": "public/assets/props/camp_journal_lantern.glb",
@@ -199,15 +199,15 @@
             },
             {
               "path": "public/assets/props/camp_journal_lantern_albedo.png",
-              "sha256": "d7142ff37380559f8e3c8013367b883d754e96f1bb93b66254b06dbb9d2a04a9"
+              "sha256": "35f7011bed51deb5c0a3f5ea60832cff62039080b255507b1e688b0c81705bfd"
             },
             {
               "path": "public/assets/props/camp_journal_lantern_normal.png",
-              "sha256": "f649c5cbbff17d43ec78759e7fb1f21bd704e8f70e89231fac3c9edde0850fad"
+              "sha256": "7d4e29dba3f51f1d9a73bd13e6a38c8a2cf80d93b557be4039825ccdf23445e0"
             },
             {
               "path": "public/assets/props/camp_journal_lantern_orm.png",
-              "sha256": "ac5c9dd4a92fcf868d9e86267c22ad024caaad2a1145386a5eb99f07e6b317da"
+              "sha256": "4a79de9b76fe168c3f411a8d2e345dba68988a42bb983b0780af373ff8032eed"
             }
           ],
           "standInSha256": {
@@ -235,15 +235,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -309,15 +309,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -462,15 +462,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -502,15 +502,15 @@
             },
             {
               "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
+              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
             },
             {
               "path": "public/assets/camp/camp_normal.png",
-              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
+              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
             },
             {
               "path": "public/assets/camp/camp_orm.png",
-              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
+              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
             }
           ],
           "standInSha256": {
@@ -587,15 +587,15 @@
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_albedo.png",
-              "sha256": "c1bdfb474194938666f71600fb8531282d611ae774ec25062b577683e48caab0"
+              "sha256": "614bd3510a7bc38c3808747824f5c7053d2666c5154f3335377e200d7a25a410"
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_normal.png",
-              "sha256": "5e413ed52b12a9692d74d59b40cb12eba547a02443e890779574c9c2fc476139"
+              "sha256": "22f7a00141f695e4fcff3b99e24541fc878eeff06c11297dbf645039e0228f81"
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_orm.png",
-              "sha256": "1acf98bfbcf0d861edcce0a974ed69cb77755d9cfe47fdc6ddb30feb6e315b72"
+              "sha256": "e76def644849336b4cee69c6327b24694c12987e06870f8ab3aedad8f930a734"
             }
           ],
           "standInSha256": {
@@ -782,15 +782,15 @@
             },
             {
               "path": "public/assets/camp/front_albedo.png",
-              "sha256": "29574c9972e1cc9a14f79d15b1c48151c615598883f9dbcc56e9d3b8c3ffa9df"
+              "sha256": "37261884454128b80d051a6648e473540d220eeae3b4baec8319d40718539ef4"
             },
             {
               "path": "public/assets/camp/front_normal.png",
-              "sha256": "4e789e490457c0fb8a6dcca0c6c4c5b193ddb816c683a06cce64fcc6a2cc0b8d"
+              "sha256": "0e7062efff343cae33fd54d97cde621521cf2751d3b66479deaf3de9409726d3"
             },
             {
               "path": "public/assets/camp/front_orm.png",
-              "sha256": "ec2395a0bbc0d9262ab0eb34ca9e7953ebd3712e6963d627ebe6ba736a5c5bcb"
+              "sha256": "a4a1958727ea6e8fc8822b0babc557b71f02e69c7175a2702d47712d32c21369"
             }
           ],
           "standInSha256": {
@@ -1570,15 +1570,15 @@
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_albedo.png",
-              "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
+              "sha256": "72062d0b81c6956d2d62120adae2be5cc8282615077e728d721aa2e34e260368"
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_normal.png",
-              "sha256": "1fa9b196b0f13a357f3c9b00970fe5d47604c684205e3884fb2fd998de748200"
+              "sha256": "f0ad7f1a5201974040332fd372e3d8033ed2e8d4b05630147093cddba2e5559e"
             },
             {
               "path": "public/assets/pillars_treasury/hall_pillars_orm.png",
-              "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
+              "sha256": "c8ce84b0872ea7bce7da4598bb5c8f5c9cb5a53b1856ec176da870851566d88e"
             }
           ],
           "standInSha256": {
@@ -2762,7 +2762,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_orm.png",
-              "sha256": "6114327310210065bdbe255280027daf143618d75acb5fdc50c855f19801381b"
+              "sha256": "72da880c3e29343ce5d8d5cf41a67623697c0864efa6b99e4705c0ad41e37451"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2809,7 +2809,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_albedo.png",
-              "sha256": "54971afd39e505ef561505d9fd3bb45c113d772bb8b6ea22b9f8e7770bfb49b0"
+              "sha256": "f3937ab131139a9bb9c013af0295b3984b7343299b76062e6cf5822c43fcc54e"
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_normal.png",
@@ -2817,7 +2817,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/ceiling_orm.png",
-              "sha256": "7b5a7bd5fb028bfd84645accc8165d00ef4792bff91edff9d8e450c159bb7643"
+              "sha256": "df43f1031ad4e935c238d344e795b664b9e667eaee1b0b842b4d11829ba0031a"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -2875,27 +2875,27 @@
             },
             {
               "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
-              "sha256": "8474661d528b31d1510e7fa2cb81f8060045d7de8c0f6c598a654f24bf395748"
+              "sha256": "80d2bd916bfe5c8807e65c273e26545cc0d079989daa4b56f6f1fbd0d8231ceb"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left2_king1.png",
-              "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+              "sha256": "0ac9c1609e15b71bf1a0296606a35fa359aa9a437f9a1678c90ab224ed6c4f3a"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left3_king1.png",
-              "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1"
+              "sha256": "eb8137ab408feddf78e9f1ebe89b8556d9363ff4a4e9a3f8669e0bc344bca08b"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left4_king1.png",
-              "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b"
+              "sha256": "6e2f5f40b3b31ff6486966c30ec08467b216daedaa44a2309a92934bff839350"
             },
             {
               "path": "public/assets/gallery/bay1/fires_right2_king1.png",
-              "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6"
+              "sha256": "9d8e94e07e65a3d4784f8b90a32e79bb4b80156b84b4416f9dd39a01e6f69e52"
             },
             {
               "path": "public/assets/gallery/bay1/fires_right3_king1.png",
-              "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848"
+              "sha256": "c246d26a73017728e351e32360abb93a7b2d88124a9642aa3785a36fca8a7d90"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2.glb",
@@ -2903,7 +2903,7 @@
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_albedo.png",
-              "sha256": "b61a5f2458e25626717179483c02a22706469271229edd112de2c29a0ff79e03"
+              "sha256": "cd74ee0e9c40d9cf1da40c5195cd0cdf9dc4274ef94f186f8ff8571c940df4b6"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_normal.png",
@@ -2911,15 +2911,15 @@
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_orm.png",
-              "sha256": "7677626efb36d02cb916d6b18a3e2b45520060740d1238f056379b1a63789c40"
+              "sha256": "87f5f1a6aa938b1dd4ec439d26b6851faf887e8aea5d3af1e291cc9fec8d19d0"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
-              "sha256": "d195e659dc3ff98ba2814d5c46e319394168b75007db38004c4876eae9368353"
+              "sha256": "b6083056af4793aac83cfa4b110a51505a2af8f6212cb3a836cc4742ee1bb015"
             },
             {
               "path": "public/assets/gallery/kings/king2/king2_fire_right3.png",
-              "sha256": "7f279093418284fec8370177e8c72f71eab42ca35340f624ef3bbffc613f7bab"
+              "sha256": "eb3e7545e6bec793d57a5f36d7042f5633dcc366d9cf3ad34f701db96769dffe"
             },
             {
               "path": "public/assets/gallery/kings/king3/king3.glb",
@@ -2927,7 +2927,7 @@
             },
             {
               "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
-              "sha256": "908958ca9e8d105db165413af129711e79afba088c6904aa3a5a60ce69a03d43"
+              "sha256": "6b7b4034e0cdd5a2018e28f4de20b06655ee1451f186e31b3a90e40327d9e698"
             },
             {
               "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
@@ -2935,7 +2935,7 @@
             },
             {
               "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
-              "sha256": "434123882368d11a0ea3c85394367e330c8b637b7cf5b0257f8a43d7cc3b4f58"
+              "sha256": "a3c806bb75dd1569dd7a45ba2c5f5fdb1a6811315aa924a51f35b9a987066645"
             },
             {
               "path": "public/assets/gallery/kings/king3/fires_left_3.png",
@@ -2959,7 +2959,7 @@
             },
             {
               "path": "public/assets/gallery/kings/king4/maps/king4_albedo.png",
-              "sha256": "9f00a16e535b20e92353cc1e32a2f644a3ca9558dac8760bb09a3b01dd31e100"
+              "sha256": "33690375752b68719e2e1e81134fb4b3b128a5e342d5b8a2521c97a5697bb6de"
             },
             {
               "path": "public/assets/gallery/kings/king4/maps/king4_normal.png",
@@ -2967,23 +2967,23 @@
             },
             {
               "path": "public/assets/gallery/kings/king4/maps/king4_orm.png",
-              "sha256": "370468349a43dac46124aadeaaa07e949a65b34f877feeff0c9aa466676a1fe9"
+              "sha256": "e912df844d5c28e301cf963448a6fcdda538fc928ca48b279e7855ee350f90dd"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_left_4.png",
-              "sha256": "aec13da236a343379365089fd4155f69c0a8ceddaeff5a7f7f59d6dcec938456"
+              "sha256": "194b84743d94da4e3507418a0794bf3189243e03a39809430ab41fe11001bd6f"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_left_5.png",
-              "sha256": "e3da05439506c3ca7e39b551be2c5d688abcd1dba538e843fca0472c6a706b25"
+              "sha256": "9d0a6cab4b4bd7b914f33ef943efcd953ea2ca0a11582975c9f332c4368da9dc"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_right_4.png",
-              "sha256": "5af8944db1ced7e2e8dc3e8c09303fc241402eae838874516c59bc0ed25bfdae"
+              "sha256": "a0f0b37ea11035b14cea21d7f99d88ae55a1c31b3283efa1dea55805c32b1b6a"
             },
             {
               "path": "public/assets/gallery/kings/king4/fires_right_5.png",
-              "sha256": "4027f28a33db052b71854c4dd8e458341f24cd6c264d70402473b6be94afb35a"
+              "sha256": "cd18118afbdb210b4eed7f7996e11668f9cd84bd6ed3a05597978e84b1fa9dd3"
             },
             {
               "path": "public/assets/gallery/kings/king5/king5.glb",
@@ -2991,31 +2991,31 @@
             },
             {
               "path": "public/assets/gallery/kings/king5/maps/king5_albedo.png",
-              "sha256": "e0c4c2646280f1f97406f05e9d728b10f5d94a78b2bf48659e517b14dabcaf94"
+              "sha256": "6c6b3f881e0aa3b68504d02166ea66b936b28c5d6437fe3bd25eb72b13a5ee4e"
             },
             {
               "path": "public/assets/gallery/kings/king5/maps/king5_normal.png",
-              "sha256": "44c8dfffef6feb90c170922c03c7fab1859292537639d4b12243814bbc7eba49"
+              "sha256": "f5f906128e85bb48b30586032a59fc3f4fbf46736b22d765cc81a45ac78d8ccf"
             },
             {
               "path": "public/assets/gallery/kings/king5/maps/king5_orm.png",
-              "sha256": "f33196b251397a02a5667a424ad503e6e7df5d3ba82cf3bc2f324a3ee2dd5266"
+              "sha256": "bf99e9ebb9ac15cc456c13d28f47b7e89467a69efc345c2484d77171b20e2e4d"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_left_4.png",
-              "sha256": "51a8115a3eb26eccbff08854384f12c1e8c73d0347e95a0f4cbb66c03af885b0"
+              "sha256": "267800765a47d8294efa972bb6194bbbb5c037c5f5da04eb9a0bdbadd50a0f50"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_left_5.png",
-              "sha256": "32185b31faf33254e8e3cd16bdff6df5e3e56a861dc02f6b298eb57780871123"
+              "sha256": "1352e29dfdd47c0207bd1aaedc1823c6978dff54a132b57027056bba837fa5d7"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_right_4.png",
-              "sha256": "2db0865dcfb05e1aa80a12c8b8278e84dd2fb6f431038072368a4863afb2b455"
+              "sha256": "14a0f0bad629f7d65f4b0d1ceacc9fbadcd2de7f5e5975d48ee3037948d59c5d"
             },
             {
               "path": "public/assets/gallery/kings/king5/fires_right_5.png",
-              "sha256": "60f494f4e14a12067d23cc5f8a0e9da81b0a55cbe84c086df6344625d2b3d762"
+              "sha256": "55191d4ea550d57026451ee3bd6f5f72812ec83c0c559825f83c67a0e421c247"
             },
             {
               "path": "public/assets/gallery/kings/king6/king6.glb",
@@ -3035,11 +3035,11 @@
             },
             {
               "path": "public/assets/gallery/kings/king6/king6_fires_left2.png",
-              "sha256": "211c293f3bd84fe8c8b742a25efbfe1a14250ebeecdb050c73f883162fba8516"
+              "sha256": "8471f80456cab8f605306fdbce27bb89b8537147ed5aa708dd1a8f61d5ea0da9"
             },
             {
               "path": "public/assets/gallery/kings/king6/king6_fires_left3.png",
-              "sha256": "952e31c2428266316d1a5cc8a9b2be67c5f14a13b89ebbbc530ad51febc74da3"
+              "sha256": "e210d826cd088ca4dc62b4b63942de3d59532274ecf148c0a6894010f984091e"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7.glb",
@@ -3047,7 +3047,7 @@
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_albedo.png",
-              "sha256": "f5b940cf6ec9008a94d267bf3e3aa195c6a2955d11f3975e250e31e7dde5539f"
+              "sha256": "bac36b4dc1abde49372bf5567bea830f088030e006150522db6fdbfe676126c4"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_normal.png",
@@ -3055,15 +3055,15 @@
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_orm.png",
-              "sha256": "c4d01ed59acf3f17db750ee87fe85c1c2103adff4900c46f9fb8491e0e927bac"
+              "sha256": "eea9b59d66cd6a51b396535fe606096db245e5c2fccf09733ad489672a92ed92"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_fires_left2.png",
-              "sha256": "a62590ebf53ab0c24a32593916d3283df1c177e97a84db87364eeb9e74bc41d8"
+              "sha256": "8998f1bd418fc55a5118a95716649e1641f5db42a980055a0078c34ac626318e"
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
-              "sha256": "252c279938f2c6d6a46ec30a8d7dde32a13bd41ccb034344a6a35f240ed8c506"
+              "sha256": "c5cdc5826df1853beba78598386389f93a313cfd0b36b84383015346921632e9"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8.glb",
@@ -3071,11 +3071,11 @@
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_albedo.png",
-              "sha256": "d7b0e11e57259e194119bfb9db20825276f6eed188180ad733c245076eccb469"
+              "sha256": "ff74a0e6f1fea2aef7443371442cb219081600ef4a8fa145a1e9e66946640c91"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_normal.png",
-              "sha256": "3d6572d797409b8eb90769733274e1a8696d30b55afdb21583492500ef53bd52"
+              "sha256": "efb51a4973af7ef62b6f3ed2ad1f717f0ab3a90863cf130372d121956da2d6ba"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_orm.png",
@@ -3083,19 +3083,19 @@
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_left3.png",
-              "sha256": "176ee807c574fd05e794deeafe24840363e8ba512de6d4a88c94af05b8e47d4f"
+              "sha256": "8bece8e35f7e376bdbc615976432381302a544da838a77060aff91fd1c4d4dab"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_left4.png",
-              "sha256": "1fa7fe1475306679e03019bf1d18f5a2e22171a323608dbdb6c00ec1b6a36186"
+              "sha256": "37de35d933e8e4a9316905b938a84529c32c76f7adbb79a1bbf2e50a569e54a1"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_right3.png",
-              "sha256": "c06868376b16a3389dbb018574479e84d5db00a16313463323b0c3ca67a14272"
+              "sha256": "d4b8ea7bb1abcc78da3e92f6661950edff818cf3653a207c19dc2b02fc951153"
             },
             {
               "path": "public/assets/gallery/kings/king8/king8_fires_right4.png",
-              "sha256": "c985454ea773a010c1f79a2bc7eef454ee9676936ecf32c1a79469f3969493b5"
+              "sha256": "42d220d7bdd7021324cf17748d887692bdec01971fe03ddb4679087d67cbcf26"
             }
           ],
           "standInSha256": {
@@ -3317,7 +3317,7 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
-              "sha256": "46431f2d59f6fa5088ce4ce9f7b458e70f8eb4ee6e23f538d66d332dcae4821d"
+              "sha256": "f8de5b7c11db73fdcf69c602d0530eabf473b2b5e02306cf1622f50c5ea1b723"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
@@ -4190,15 +4190,15 @@
             },
             {
               "path": "public/assets/tools/torch/maps/torch_albedo.png",
-              "sha256": "228c889a77d21c8ecb7b60b6df7b94f0414ea4a306e9f26514f15c1703367d78"
+              "sha256": "6dca421330da4d07a1312a81b5ebca40b48486598ae9033b28c8160193987e4a"
             },
             {
               "path": "public/assets/tools/torch/maps/torch_normal.png",
-              "sha256": "0e5d6923c8625c073ec809c1bd9ad0b278dafed1a90a6cdb808d29467e3a7bcf"
+              "sha256": "0e98ee285f937d97b94c0e9a7b71c83ae01a3caa4f8f2aa878c8bad60a6784ab"
             },
             {
               "path": "public/assets/tools/torch/maps/torch_orm.png",
-              "sha256": "47f5343ae22d4560f36c582808153a111cb7a776e95d9e5607339149b475164f"
+              "sha256": "013665dd43d4e852132ce9c81b9ada535bf811328ef1ded999908b6d20ff33f0"
             }
           ],
           "standInSha256": {
@@ -4229,11 +4229,11 @@
             },
             {
               "path": "public/assets/tools/prybar/maps/prybar_albedo.png",
-              "sha256": "60e5aa333a52e899d29e889f10db743b3b7e65ded4617bc9006427409ef779a7"
+              "sha256": "b5ffaadd2f2ba62425fd1e9e2f6d05c9341a7fad8328fb0f622fa735aa7926dd"
             },
             {
               "path": "public/assets/tools/prybar/maps/prybar_normal.png",
-              "sha256": "bd2def3bcdba6fb49c726636e0bb78cb1f8349f7056ff8f003f2f1a32dbac936"
+              "sha256": "809c30736c3880bae6ef8e6528441a772ea2d0e3062ce712a3d2f36412144138"
             },
             {
               "path": "public/assets/tools/prybar/maps/prybar_orm.png",
@@ -4268,15 +4268,15 @@
             },
             {
               "path": "public/assets/tools/disc/maps/disc_albedo.png",
-              "sha256": "cc75d4e913158c0f0a3dd11179cda255492384c57c02db3344cf03d6163fdb72"
+              "sha256": "8e1a5362364aa5ce47fb60d27a3a70b71ba1ada97fe1a13e40ecdef020b303c5"
             },
             {
               "path": "public/assets/tools/disc/maps/disc_normal.png",
-              "sha256": "ea4fbbc1b2135ef1e5e6071cf92616c933fea0091921390b41757b6f61b5227e"
+              "sha256": "45df69f2dd15a0305ddac3aa4bf476fa4b0759adf2c1937bf9f81ea59b2d039e"
             },
             {
               "path": "public/assets/tools/disc/maps/disc_orm.png",
-              "sha256": "25103d8050d5baa1a22d311fa65204791b8aae25f53d5c5ef6527b343774d73e"
+              "sha256": "22a3837707deac8b1efed5fefb4f32733b0a61b76203d7ab07ad356acf18df50"
             }
           ],
           "standInSha256": {
