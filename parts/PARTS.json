@@ -1607,7 +1607,7 @@
           "unit": "pillars",
           "id": "pillars.painted-gilded-columns-and-pillars",
           "name": "Painted gilded columns and pillars (three sizes)",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: about 22 visible: 8 in area 4, 2 in area 5, about 12 in area 7; areas: 4, 5, 7, 9; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
@@ -1626,13 +1626,17 @@
             {
               "path": "public/assets/pillars_treasury/hall_pillars_orm.png",
               "sha256": "e1ce5a36c8ef85a0a80e38a8398d21ac9221cbdd3783fa8597577e41fa8e72a1"
-            },
-            {
-              "path": "pipeline/pillars/bake_hall_pillars_maps.py",
-              "sha256": "15c298340add1db6cba9e833e0b0fb201acefbb61a0fc7be078ad4f231cc5d07"
             }
           ],
+          "mapScripts": {
+            "public/assets/pillars_treasury/hall_pillars_albedo.png": "pipeline/pillars/bake_hall_pillars_maps.py",
+            "public/assets/pillars_treasury/hall_pillars_orm.png": "pipeline/pillars/bake_hall_pillars_maps.py"
+          },
           "standInSha256": {
+            "public/assets/pillars_treasury/hall_pillars.glb": "6761e2585cd994514c6ed5380f04dd87a46e0d2df6038cbbcd99d78f6bd766ff",
+            "public/assets/pillars_treasury/hall_pillars_albedo.png": "73cd2be73f0609154108122e95d2730de7f7c7aaa166709f2fc004200c6db6a5",
+            "public/assets/pillars_treasury/hall_pillars_normal.png": "f0ad7f1a5201974040332fd372e3d8033ed2e8d4b05630147093cddba2e5559e",
+            "public/assets/pillars_treasury/hall_pillars_orm.png": "e1ce5a36c8ef85a0a80e38a8398d21ac9221cbdd3783fa8597577e41fa8e72a1",
             "src/world/pillars/geometry.ts": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59",
             "src/world/pillars/index.ts": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064",
             "src/world/pillars/materials.ts": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a",
@@ -1644,9 +1648,7 @@
             "gallery",
             "escape"
           ],
-          "note": "Built GLB + baked PBR maps (1024 px ORM), SHA-256s refreshed from join/candidate-488 + pipeline/pillars/bake_hall_pillars_maps.py",
-          "sourceBranch": "candidate/pillars-stack-487",
-          "sourceCommit": "24498787b1d0b140b410a29fffa73a10984f653c"
+          "note": "hall_pillars_albedo.png and hall_pillars_orm.png are written by pipeline/pillars/bake_hall_pillars_maps.py; hall_pillars.glb and hall_pillars_normal.png were built in Blender in Integration 14 (e409d78c6, bpy scripts left out) and are not written by bake_hall_pillars_maps.py — set to stand-in per Ruling 489 item 3"
         },
         {
           "unit": "pillars",
