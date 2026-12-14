@@ -800,7 +800,11 @@ export class BlockoutScene {
     const brush = buildExplorerBrush(sharedOpts);
     const key = buildBronzeKey(sharedOpts);
     const mask = buildGoldMask(sharedOpts);
-    const handsPair = buildExplorerHandsPair({ ...sharedOpts, deferMpfbLoad: this.deferInterior });
+    const handsPair = buildExplorerHandsPair({
+      ...sharedOpts,
+      deferMpfbLoad: this.deferInterior,
+      handMapDetail: this.figureTier === 'film' ? 'film' : 'playable',
+    });
 
     (this as { torchAsset: TorchAsset }).torchAsset = torch;
     (this as { carriedLight: THREE.PointLight }).carriedLight = torch.light;
