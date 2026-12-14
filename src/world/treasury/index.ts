@@ -27,6 +27,7 @@ import {
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
 import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
+import { attachTreasurySmallScorpions, type TreasurySmallScorpionsHandle } from './smallScorpionsAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -128,6 +129,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
 
   const scorpSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scorpion');
   const scarabSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scarab');
+  let smallScorpions: TreasurySmallScorpionsHandle | null = null;
   const tmpMatrix = new THREE.Matrix4();
 
   const applySconceState = (t: number): void => {
@@ -205,6 +207,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
       built.smallScorpionsMesh.setMatrixAt(i, tmpMatrix);
     }
     built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
+    smallScorpions?.update(t);
 
     for (let i = 0; i < scarabSpecs.length; i++) {
       const s = scarabSpecs[i];
@@ -934,9 +937,22 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
   if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
 
+  const smallScorpionsReady: Promise<boolean> =
+    options.blenderAssets !== false && options.figureTier !== false
+      ? attachTreasurySmallScorpions(group, atlas, blenderIo, () => !disposed).then((handle) => {
+          if (disposed) {
+            handle?.dispose();
+            return false;
+          }
+          smallScorpions = handle;
+          return handle !== null;
+        })
+      : Promise.resolve(false);
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    smallScorpions?.dispose(); smallScorpions = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -956,7 +972,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
-    get blenderReady() { return Promise.all([shellReady, figureReady]).then(([shell]) => shell); },
+    get blenderReady() { return Promise.all([shellReady, figureReady, smallScorpionsReady]).then(([shell]) => shell); },
     getBlenderAsset: () => blenderAsset,
     getFallenFigureAsset: () => figure,
     setFigureTier,
