@@ -8,6 +8,7 @@ import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
+import { installPlayableWebpResolver } from './playableWebp';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
@@ -382,6 +383,7 @@ export class Engine {
     this.sceneKind = opts.scene ?? 'blockout';
     this.format = { ...config.formats.preview };
     this.clock = new FixedClock(config.clock);
+    installPlayableWebpResolver(this.mode);
   }
 
   async init(container: HTMLElement): Promise<void> {
@@ -558,6 +560,7 @@ export class Engine {
     const sim = this.walkSim, b = this.blockout;
     const current = this.ordinaryDesktop();
     if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig?.resetToRest(); }
+    const prevZ = sim.state.walker.z;
     const stepped = stepLiveTicks(sim, b.colliders, liveNumbers(this.config), input, ticks, current ? () => {
       const s = sim.state;
       if (!b.scorpionRig) return;
@@ -568,6 +571,13 @@ export class Engine {
       this.placeBlockoutCamera();
       withDesktopPrybar(this.camera, b.handsPair, bar, () => this.desktopEncounter.testMounted(s,b.scorpionRig,bar), this.desktopEncounter.age(s));
     } : undefined);
+    if (this.mode === 'live' && stepped > 0) {
+      const dtMs = (stepped / this.config.clock.tickHz) * 1000;
+      const clampedZ = b.clampWalkerZForDoorHolds(prevZ, sim.state.walker.z, dtMs);
+      if (clampedZ !== sim.state.walker.z) {
+        sim.state.walker.z = clampedZ;
+      }
+    }
     this.clock.advance(stepped);
     this.syncBlockoutVisuals();
   }
