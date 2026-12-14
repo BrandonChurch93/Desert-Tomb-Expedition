@@ -25,6 +25,7 @@ import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hideStaging';
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
+import { setKingLodTier, updateKingLods } from './kings/lod';
 import {
   hideLoadedKingsStaging,
   loadGalleryKings,
@@ -371,7 +372,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    setTier: (tier: string) => envCapture?.setTier(tier),
+    setTier: (tier: string) => {
+      setKingLodTier(tier);
+      envCapture?.setTier(tier);
+    },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
     preloadAllLightLayers: async () => {
@@ -380,6 +384,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     },
     markEnvDirty: () => envCapture?.markDirty(),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
+      updateKingLods(camera);
       envCapture?.update(renderer, scene, camera);
     },
     dispose: () => {
