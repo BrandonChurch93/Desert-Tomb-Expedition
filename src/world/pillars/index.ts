@@ -324,6 +324,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let blenderAsset: LoadedBlenderAsset | null = null;
   let hallWallsObject: THREE.Object3D | null = null;
   const hallWallsDisposables: Array<{ dispose: () => void }> = [];
+  let stoneworkDispose: (() => void) | null = null;
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
 
@@ -431,6 +432,78 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }
   };
 
+  const loadHallStonework = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io || typeof document === 'undefined') return;
+    const base = '/assets/pillars_treasury';
+    try {
+      const [sceneObj, albedo, rough, bump] = await Promise.all([
+        io.loadGlb(`${base}/hall_stonework.glb`),
+        io.loadTexture(`${base}/hall_stonework_albedo.png`),
+        io.loadTexture(`${base}/hall_stonework_roughness.png`),
+        io.loadTexture(`${base}/hall_stonework_bump.png`),
+      ]);
+      const maps = [albedo, rough, bump];
+      if (disposed) {
+        for (const t of maps) t.dispose();
+        sceneObj.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.isMesh) m.geometry?.dispose();
+        });
+        return;
+      }
+      albedo.colorSpace = THREE.SRGBColorSpace;
+      rough.colorSpace = THREE.NoColorSpace;
+      bump.colorSpace = THREE.NoColorSpace;
+      for (const t of maps) {
+        t.flipY = false;
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.needsUpdate = true;
+      }
+      const mat = new THREE.MeshStandardMaterial({
+        name: 'hall_stonework_baked_pbr',
+        map: albedo,
+        roughnessMap: rough,
+        bumpMap: bump,
+        bumpScale: 0.085,
+        color: 0xd8dce0,
+        roughness: 0.86,
+        metalness: 0.03,
+        vertexColors: true,
+      });
+      const geoms: THREE.BufferGeometry[] = [];
+      sceneObj.name = 'pillars_carved_stonework_asset';
+      sceneObj.traverse((o) => {
+        o.userData = {
+          ...o.userData,
+          unit: PILLARS_UNIT,
+          areaId: PILLARS_AREA_ID,
+          kind: 'blender-asset',
+          partId: 'pillars.carved-stonework',
+          standin: false,
+          isStandIn: false,
+        };
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        const origMats = Array.isArray(m.material) ? m.material : [m.material];
+        for (const om of origMats) om?.dispose?.();
+        m.material = mat;
+        m.castShadow = false;
+        m.receiveShadow = true;
+        geoms.push(m.geometry);
+      });
+      group.add(sceneObj);
+      stoneworkDispose = () => {
+        group.remove(sceneObj);
+        for (const g of geoms) g.dispose();
+        for (const t of maps) t.dispose();
+        mat.dispose();
+      };
+    } catch {
+      // Under custom mock-IO unit tests that only serve hall_pillars, leave stonework absent cleanly.
+    }
+  };
+
   const blenderReady = Promise.all([
     attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
       if (asset && disposed) {
@@ -442,10 +515,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       return blenderAsset !== null;
     }),
     loadHallWalls(blenderIo),
+    loadHallStonework(blenderIo),
   ]).then(([pillarsOk]) => pillarsOk);
 
   const dispose = (): void => {
     disposed = true;
+    stoneworkDispose?.();
+    stoneworkDispose = null;
     blenderAsset?.dispose();
     blenderAsset = null;
     if (hallWallsObject) {
