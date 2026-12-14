@@ -709,134 +709,6 @@ function createCampMoonShadowTexture(): THREE.Texture | null {
 }
 
 /**
- * Generates a shadowed tomb-breach interior backdrop texture (512x512) with
- * organic weathered dark tomb sandstone, deep central falloff into tomb darkness,
- * and a subtle moonlit collapse dust veil for escape.s13a.
- * Uses direct ImageData + zero-mean triangular dither (no Canvas 2D gradients)
- * so close-up views near the doorway show zero Skia 2x2 Bayer checkerboard grid.
- */
-function createBreachInteriorTexture(seed: number): THREE.Texture | null {
-  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
-    return null;
-  }
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-
-  const img = ctx.createImageData(size, size);
-  const d = img.data;
-
-  const hash = (ix: number, iy: number): number => {
-    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
-    n = (n ^ (n >>> 13)) * 1274126177;
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-  };
-  const vnoise = (x: number, y: number): number => {
-    const ix = Math.floor(x);
-    const iy = Math.floor(y);
-    const fx = x - ix;
-    const fy = y - iy;
-    const ux = fx * fx * (3 - 2 * fx);
-    const uy = fy * fy * (3 - 2 * fy);
-    const a = hash(ix, iy);
-    const b = hash(ix + 1, iy);
-    const c = hash(ix, iy + 1);
-    const e = hash(ix + 1, iy + 1);
-    return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + e * ux) * uy;
-  };
-  const smoothstep = (e0: number, e1: number, x: number): number => {
-    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-    return t * t * (3 - 2 * t);
-  };
-
-  for (let py = 0; py < size; py++) {
-    const v = py / (size - 1); // 0 top .. 1 bottom
-    const vTop = 1.0 - v;
-    for (let px = 0; px < size; px++) {
-      const u = px / (size - 1);
-      const edgeDist = Math.abs(u - 0.5) * 2.0; // 0 center .. 1 outer jamb
-
-      // Organic weathered sandstone rock grain + gentle non-periodic horizontal strata
-      const nBroad = vnoise(u * 4.5 + 1.7, v * 5.2 + 3.1);
-      const nStrata = vnoise(u * 3.0 + nBroad * 0.65, v * 14.0 + 7.3);
-      const nMid = vnoise(u * 12.0 + 13.1, v * 13.5 + 5.7);
-      const nFine = vnoise(u * 34.0 + 29.3, v * 34.0 + 19.9);
-      const rock = (nBroad * 0.34 + nStrata * 0.30 + nMid * 0.22 + nFine * 0.14) - 0.5;
-
-      // Base shadowed chamber indigo-charcoal catching faint moonlight near outer jambs
-      const lit = 0.13 + Math.pow(edgeDist, 1.85) * 0.40 + Math.pow(vTop, 2.0) * 0.12;
-      let r = Math.max(6, Math.min(64, lit * 50 + rock * 14));
-      let g = Math.max(8, Math.min(72, lit * 56 + rock * 15));
-      let b = Math.max(12, Math.min(88, lit * 70 + rock * 17));
-
-      // Deep central tomb-chamber void falloff (vignette into dark inside the breach)
-      const dxC = u - 0.5;
-      const dyC = v - 0.50;
-      const distC = Math.sqrt(dxC * dxC + dyC * dyC);
-      const voidT = smoothstep(0.06, 0.58, distC);
-      const voidA = 0.96 * (1 - voidT) + 0.14 * voidT;
-      const voidR = 3 + 9 * voidT;
-      const voidG = 5 + 13 * voidT;
-      const voidB = 10 + 20 * voidT;
-      r = r * (1 - voidA) + voidR * voidA;
-      g = g * (1 - voidA) + voidG * voidA;
-      b = b * (1 - voidA) + voidB * voidA;
-
-      // Top lintel overhang cast shadow
-      if (v < 0.32) {
-        const tsT = smoothstep(0.0, 0.32, v);
-        const tsA = 0.92 * Math.pow(1 - tsT, 1.35);
-        r = r * (1 - tsA) + 3.5 * tsA;
-        g = g * (1 - tsA) + 6.0 * tsA;
-        b = b * (1 - tsA) + 11.5 * tsA;
-      }
-
-      // Faint drifting moonlit collapse dust haze across the shadowed recess behind
-      // the two flanking guardians so their heads, sunburst crowns, and shoulders
-      // separate cleanly from the dark tomb mouth while keeping the upper lintel deep
-      const hazeBand = smoothstep(0.34, 0.60, v) * (1.0 - 0.35 * smoothstep(0.76, 1.0, v));
-      const wispNoise = vnoise(u * 6.2 + v * 1.1 + 4.3, v * 5.8 + 9.2) * 0.65
-        + vnoise(u * 14.5 + 21.7, v * 13.0 + 16.4) * 0.35;
-      const hazeA = hazeBand * (0.14 + 0.12 * wispNoise);
-      r = r * (1 - hazeA) + 124 * hazeA;
-      g = g * (1 - hazeA) + 144 * hazeA;
-      b = b * (1 - hazeA) + 174 * hazeA;
-
-      // Soft guardian-flanking moonlight dust halos (left & right recesses)
-      for (const gx of [0.20, 0.80]) {
-        const dhx = u - gx;
-        const dhy = v - 0.51;
-        const dh = Math.sqrt(dhx * dhx + dhy * dhy);
-        if (dh < 0.32) {
-          const ht = 1.0 - smoothstep(0.03, 0.32, dh);
-          const ha = ht * ht * (0.17 + 0.06 * wispNoise);
-          r = r * (1 - ha) + 136 * ha;
-          g = g * (1 - ha) + 156 * ha;
-          b = b * (1 - ha) + 186 * ha;
-        }
-      }
-
-      // Zero-mean triangular dither to prevent 8-bit banding with zero periodic grid
-      const tri = (hash(px * 3 + 17, py * 3 + 29) + hash(px * 3 + 71, py * 3 + 43) - 1.0) * 0.9;
-      const idx = (py * size + px) * 4;
-      d[idx] = Math.max(0, Math.min(255, Math.round(r + tri)));
-      d[idx + 1] = Math.max(0, Math.min(255, Math.round(g + tri)));
-      d[idx + 2] = Math.max(0, Math.min(255, Math.round(b + tri)));
-      d[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
  * Generates a subtle rippled moonlit desert-sand texture for the canyon-exit
  * floor apron (`escape_canyon_exit_sand_bridge`) so it blends seamlessly with
  * the canyon court floor and camp sand under moonlight.
@@ -902,6 +774,11 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
 
 export interface ExteriorNightFramingBundle {
   group: THREE.Group;
+  doorwaySealMesh: THREE.Mesh;
+  doorwayCollapseRubble: THREE.InstancedMesh;
+  doorwayCollapseDustGroup: THREE.Group;
+  setDoorwayCollapseProgress: (progress: number) => void;
+  isDoorwaySealLatched: () => boolean;
   update: (t: number) => void;
   dispose: () => void;
 }
@@ -1080,16 +957,31 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v18';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v19';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
+attribute float aMouthWing;
 varying vec3 vMrTint;
 varying float vMrSandDust;
 varying vec3 vMrEmisScale;
 varying vec3 vMrEmisAdd;`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+{
+  // Hide the s13b framing cliff monoliths once the camera is on the camp side of
+  // the canyon mouth (localZ > 12.5 in s13bPivot space, e.g., inside Dig Camp
+  // looking back out the canyon mouth), while keeping escape.s13b (localZ=0) and
+  // the canyon-exit walk pixel-identical.
+  float camLocalZ = (cameraPosition.x - 1.147) * 0.5908 + (cameraPosition.z - 23.638) * 0.8068;
+  if (aMouthWing > 0.5 && camLocalZ > 12.5) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }
+}`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -1363,25 +1255,328 @@ varying vec3 vMrEmisAdd;`,
   s13aCliffsMesh.renderOrder = -10;
   group.add(s13aCliffsMesh);
 
-  // Shadowed tomb-breach interior backdrop behind the guardian colossi (z = +0.82,
-  // colossi centred at z = +1.05; seals off bright flat tan diagonal beams of
-  // doorway_frame z<=0.68 / fractured_lintels z<=0.79 / area_3_ramp with weathered
-  // stone courses falling off into deep tomb darkness + faint collapse dust veil).
-  const breachTex = createBreachInteriorTexture((seed ^ 0x3b719) >>> 0);
-  if (breachTex) textures.push(breachTex);
-  const breachMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
+  // -------------------------------------------------------------------------
+  // 1b. Narrow 3D collapsed-rubble and piled-sand doorway seal (Trial 192)
+  //     Fits strictly INSIDE Tomb Front's 1.20 m x 3.20 m doorway aperture
+  //     (x in [-0.64, +0.64], y in [-0.08, 3.24], z in [-0.02, 0.54]) so
+  //     Tomb Front's outer carved pilasters, star frieze, and both seated
+  //     colossi sunburst crowns stay 100% unclipped while closing behind the
+  //     player once they pass the doorway at night (no intact door, no open
+  //     torch-lit Entry Ramp corridor visible on look-back).
+  // -------------------------------------------------------------------------
+  const doorwaySealParts: THREE.BufferGeometry[] = [];
+  const doorwaySealColors: number[] = [];
+  const pushSealPart = (
+    partGeo: THREE.BufferGeometry,
+    baseR: number,
+    baseG: number,
+    baseB: number,
+    topHighlight: number,
+    depthDarken: number,
+  ): void => {
+    const pos = partGeo.attributes.position as THREE.BufferAttribute;
+    const nrm = partGeo.attributes.normal as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      const ny = nrm ? nrm.getY(i) : 0;
+      const nz = nrm ? nrm.getZ(i) : 1;
+      // Moonlight catches upward/outward-facing edges; deeper recessed cracks stay dark
+      const depthFactor = Math.max(0.45, Math.min(1.15, 0.55 + z * depthDarken));
+      const bevelBoost = Math.max(0, ny) * topHighlight + Math.max(0, nz) * 0.14;
+      const heightShade = 0.82 + 0.18 * Math.max(0, Math.min(1, y / 3.2));
+      const r = Math.max(0.08, Math.min(1.0, (baseR * depthFactor + bevelBoost) * heightShade));
+      const g = Math.max(0.09, Math.min(1.0, (baseG * depthFactor + bevelBoost * 1.03) * heightShade));
+      const b = Math.max(0.11, Math.min(1.0, (baseB * depthFactor + bevelBoost * 1.12) * heightShade));
+      doorwaySealColors.push(r, g, b);
+    }
+    doorwaySealParts.push(partGeo);
+  };
+
+  // (a) Deep recessed shadow backing plug strictly inside the 1.20 x 3.20 doorway slot
+  //     (blocks any bright crack or Entry Ramp torch glow from leaking between rubble stones,
+  //      and sits just in front of the threshold door plane at z = 0.34 while remaining >0.70 m
+  //      behind the seated guardian colossi at z = 1.05)
+  const backPlug = new THREE.BoxGeometry(1.26, 3.26, 0.06, 2, 4, 1);
+  backPlug.translate(0.0, 1.58, 0.34);
+  pushSealPart(backPlug, 0.22, 0.24, 0.30, 0.03, 0.45);
+
+  // (b) Steep piled moonlit sand-and-scree mound banked up inside the lower doorway
+  //     (joins smoothly with the outer spilling doorway heap while staying behind colossi)
+  const sandChute = new THREE.BoxGeometry(1.26, 1.72, 0.50, 8, 6, 4);
+  {
+    const sp = sandChute.attributes.position as THREE.BufferAttribute;
+    const sandRand = mulberry32((seed ^ 9101) >>> 0);
+    for (let i = 0; i < sp.count; i++) {
+      let x = sp.getX(i);
+      let y = sp.getY(i);
+      let z = sp.getZ(i);
+      const ny01 = (y + 0.86) / 1.72; // 0 at base, 1 at top crest
+      const nxAbs = Math.abs(x) / 0.63;
+      // Slope forward toward the court at the base, tapering back into the jammed rubble above
+      const forwardSlope = (1 - ny01) * 0.24 * (1 - 0.32 * nxAbs * nxAbs);
+      if (z > 0) {
+        z += forwardSlope;
+        // Subtle wind-scoured scree ripples
+        z += Math.sin(x * 7.5 + y * 5.2) * 0.028 + (sandRand() - 0.5) * 0.018;
+      }
+      // Crown slightly higher in the center where sand pours down between jammed blocks
+      if (ny01 > 0.5) {
+        y += (1 - nxAbs * nxAbs) * 0.16 * (ny01 - 0.5) * 2;
+      }
+      sp.setXYZ(i, x, y, z);
+    }
+    sandChute.computeVertexNormals();
+  }
+  sandChute.translate(0.0, 0.78, 0.36);
+  pushSealPart(sandChute, 0.64, 0.66, 0.72, 0.22, 1.05);
+
+  // (c) Jammed fractured limestone lintel beams and angular collapsed rubble blocks
+  //     wedged diagonally across the doorway aperture (real 3D relief & shadow crevices)
+  const jammedBlockSpecs: Array<
+    [number, number, number, number, number, number, number, number, number, number]
+  > = [
+    // [w, h, d, cx, cy, cz, rotX, rotY, rotZ, subSeed]
+    // Upper choked ceiling lintel slabs wedged under the y = 3.20 soffit
+    [0.82, 0.42, 0.36, -0.22, 2.98, 0.36, 0.12, 0.14, -0.18, 9201],
+    [0.74, 0.44, 0.34, 0.28, 2.86, 0.40, -0.08, -0.16, 0.24, 9202],
+    [0.54, 0.34, 0.30, 0.02, 3.12, 0.34, 0.06, 0.08, 0.09, 9203],
+    // Mid-upper diagonal wedged fracture beams
+    [0.92, 0.38, 0.34, 0.10, 2.48, 0.42, 0.10, -0.12, -0.32, 9204],
+    [0.68, 0.46, 0.36, -0.30, 2.34, 0.38, -0.14, 0.18, 0.22, 9205],
+    [0.62, 0.42, 0.34, 0.32, 2.04, 0.44, 0.08, -0.15, -0.16, 9206],
+    // Mid-height jammed masonry chunks
+    [0.78, 0.48, 0.38, -0.14, 1.84, 0.46, -0.10, 0.10, 0.28, 9207],
+    [0.56, 0.40, 0.36, 0.34, 1.56, 0.48, 0.14, -0.18, -0.22, 9208],
+    [0.64, 0.44, 0.38, -0.26, 1.32, 0.48, -0.08, 0.12, -0.14, 9209],
+    // Lower foreground wedged boulders half-buried in the piled doorway sand
+    [0.58, 0.42, 0.36, 0.18, 1.06, 0.50, 0.16, -0.14, 0.20, 9210],
+    [0.54, 0.38, 0.34, -0.32, 0.72, 0.52, -0.12, 0.22, 0.15, 9211],
+    [0.60, 0.36, 0.34, 0.24, 0.48, 0.54, 0.10, -0.20, -0.18, 9212],
+  ];
+  for (const [bw, bh, bd, cx, cy, cz, rx, ry, rz, bSeed] of jammedBlockSpecs) {
+    const blk = new THREE.BoxGeometry(bw, bh, bd, 3, 2, 2);
+    const bp = blk.attributes.position as THREE.BufferAttribute;
+    const br = mulberry32((seed ^ bSeed) >>> 0);
+    for (let i = 0; i < bp.count; i++) {
+      let x = bp.getX(i);
+      let y = bp.getY(i);
+      let z = bp.getZ(i);
+      // Chisel corners slightly into rough fractured limestone blocks
+      const radial = Math.sqrt(
+        (x / (bw * 0.5)) ** 2 + (y / (bh * 0.5)) ** 2 + (z / (bd * 0.5)) ** 2,
+      );
+      const bevel = radial > 1.15 ? 0.90 : 1.0;
+      x = x * bevel + (br() - 0.5) * 0.045;
+      y = y * bevel + (br() - 0.5) * 0.038;
+      z = z * bevel + (br() - 0.5) * 0.042;
+      bp.setXYZ(i, x, y, z);
+    }
+    blk.rotateX(rx);
+    blk.rotateY(ry);
+    blk.rotateZ(rz);
+    blk.translate(cx, cy, cz);
+    // Clamp strictly inside doorway slot width & height so outer carved pilasters/lintel never clip
+    for (let i = 0; i < bp.count; i++) {
+      bp.setX(i, Math.max(-0.63, Math.min(0.63, bp.getX(i))));
+      bp.setY(i, Math.max(-0.06, Math.min(3.22, bp.getY(i))));
+      bp.setZ(i, Math.max(0.18, Math.min(0.64, bp.getZ(i))));
+    }
+    blk.computeVertexNormals();
+    const shadeVar = 0.88 + (bSeed % 5) * 0.05;
+    pushSealPart(blk, 0.52 * shadeVar, 0.54 * shadeVar, 0.60 * shadeVar, 0.24, 1.15);
+  }
+
+  const doorwaySealGeo = mergeIndexedGeometries(doorwaySealParts);
+  for (const g of doorwaySealParts) g.dispose();
+  doorwaySealGeo.setAttribute(
+    'color',
+    new THREE.BufferAttribute(new Float32Array(doorwaySealColors), 3),
+  );
+  geometries.push(doorwaySealGeo);
+  const doorwaySealMesh = new THREE.Mesh(doorwaySealGeo, rockMat);
+  doorwaySealMesh.name = 'escape_night_doorway_collapse_seal';
+  doorwaySealMesh.visible = false;
+  doorwaySealMesh.renderOrder = -8;
+  group.add(doorwaySealMesh);
+
+  // Short visible doorway collapse event (falling limestone rubble blocks + billowing dust)
+  // driven monotonically by escapeProgress (0.60 -> 0.85 latch, dust fades 0.85 -> 0.96).
+  const collapseBlockGeo = new THREE.BoxGeometry(0.42, 0.30, 0.34, 2, 2, 2);
+  {
+    const bp = collapseBlockGeo.attributes.position as THREE.BufferAttribute;
+    const br = mulberry32((seed ^ 0x9412a) >>> 0);
+    const cols = new Float32Array(bp.count * 3);
+    for (let i = 0; i < bp.count; i++) {
+      bp.setXYZ(
+        i,
+        bp.getX(i) * (0.88 + br() * 0.24),
+        bp.getY(i) * (0.88 + br() * 0.24),
+        bp.getZ(i) * (0.88 + br() * 0.24),
+      );
+      cols[i * 3] = 0.56;
+      cols[i * 3 + 1] = 0.58;
+      cols[i * 3 + 2] = 0.64;
+    }
+    collapseBlockGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    collapseBlockGeo.computeVertexNormals();
+  }
+  geometries.push(collapseBlockGeo);
+  const COLLAPSE_RUBBLE_COUNT = 12;
+  const doorwayCollapseRubble = new THREE.InstancedMesh(
+    collapseBlockGeo,
+    rockMat,
+    COLLAPSE_RUBBLE_COUNT,
+  );
+  doorwayCollapseRubble.name = 'escape_night_doorway_collapse_rubble';
+  doorwayCollapseRubble.visible = false;
+  doorwayCollapseRubble.frustumCulled = false;
+  const rubbleRand = mulberry32((seed ^ 0x9412b) >>> 0);
+  const rubbleSpecs = Array.from({ length: COLLAPSE_RUBBLE_COUNT }, (_, idx) => ({
+    x0: -0.52 + (idx / (COLLAPSE_RUBBLE_COUNT - 1)) * 1.04 + (rubbleRand() - 0.5) * 0.14,
+    y0: 3.05 + rubbleRand() * 0.95,
+    z0: 0.42 + rubbleRand() * 0.38,
+    vx: (rubbleRand() - 0.5) * 0.45,
+    vz: 0.55 + rubbleRand() * 0.75,
+    rx0: rubbleRand() * Math.PI * 2,
+    ry0: rubbleRand() * Math.PI * 2,
+    rz0: rubbleRand() * Math.PI * 2,
+    spinX: (rubbleRand() - 0.5) * 7.5,
+    spinY: (rubbleRand() - 0.5) * 6.0,
+    spinZ: (rubbleRand() - 0.5) * 7.5,
+    scale: 0.68 + rubbleRand() * 0.58,
+    delay: (idx % 4) * 0.08,
+  }));
+  const collapseTmpPos = new THREE.Vector3();
+  const collapseTmpEuler = new THREE.Euler();
+  const collapseTmpQuat = new THREE.Quaternion();
+  const collapseTmpScale = new THREE.Vector3();
+  const collapseTmpMat = new THREE.Matrix4();
+  group.add(doorwayCollapseRubble);
+
+  const doorwayCollapseDustGroup = new THREE.Group();
+  doorwayCollapseDustGroup.name = 'escape_night_doorway_collapse_dust';
+  doorwayCollapseDustGroup.visible = false;
+  const collapseDustTex = createSandImpactHaloTexture((seed ^ 0x9412c) >>> 0);
+  if (collapseDustTex) textures.push(collapseDustTex);
+  const collapseDustMat = new THREE.MeshBasicMaterial({
+    ...(collapseDustTex ? { map: collapseDustTex } : { color: 0xbcc4d2 }),
+    color: 0xc2cad6,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
     fog: true,
-    ...(breachTex ? { map: breachTex } : { color: 0x0e1420 }),
   });
-  materials.push(breachMat);
-  const breachGeo = new THREE.PlaneGeometry(4.6, 5.4);
-  geometries.push(breachGeo);
-  const breachMesh = new THREE.Mesh(breachGeo, breachMat);
-  breachMesh.name = 'escape_night_s13a_breach_backdrop';
-  breachMesh.position.set(0.0, 1.55, 0.82);
-  breachMesh.renderOrder = -5;
-  group.add(breachMesh);
+  materials.push(collapseDustMat);
+  const collapseDustGeo = new THREE.PlaneGeometry(2.2, 1.8);
+  geometries.push(collapseDustGeo);
+  const dustPuffSpecs: Array<{ x0: number; y0: number; z0: number; vx: number; vy: number; vz: number; s0: number; s1: number; rotY: number }> = [
+    { x0: -0.45, y0: 0.85, z0: 0.65, vx: -0.85, vy: 0.65, vz: 1.35, s0: 0.55, s1: 1.75, rotY: 0.25 },
+    { x0: 0.45, y0: 0.90, z0: 0.68, vx: 0.85, vy: 0.70, vz: 1.30, s0: 0.55, s1: 1.80, rotY: -0.25 },
+    { x0: 0.0, y0: 1.35, z0: 0.58, vx: 0.05, vy: 0.95, vz: 1.55, s0: 0.65, s1: 2.05, rotY: 0.04 },
+    { x0: -0.22, y0: 0.45, z0: 0.85, vx: -0.55, vy: 0.35, vz: 1.65, s0: 0.60, s1: 1.90, rotY: 0.14 },
+    { x0: 0.24, y0: 0.48, z0: 0.88, vx: 0.58, vy: 0.38, vz: 1.60, s0: 0.60, s1: 1.90, rotY: -0.14 },
+    { x0: 0.0, y0: 2.05, z0: 0.52, vx: -0.10, vy: 0.75, vz: 1.10, s0: 0.50, s1: 1.65, rotY: -0.06 },
+  ];
+  const dustPuffMeshes = dustPuffSpecs.map((spec, idx) => {
+    const m = new THREE.Mesh(collapseDustGeo, collapseDustMat);
+    m.name = `escape_night_doorway_collapse_dust_${idx}`;
+    m.position.set(spec.x0, spec.y0, spec.z0);
+    m.rotation.y = spec.rotY;
+    m.renderOrder = 2;
+    doorwayCollapseDustGroup.add(m);
+    return m;
+  });
+  group.add(doorwayCollapseDustGroup);
+
+  const COLLAPSE_START = 0.60;
+  const COLLAPSE_LATCH = 0.85;
+  const DUST_END = 0.96;
+  let doorwaySealLatched = false;
+
+  const setDoorwayCollapseProgress = (rawProgress: number): void => {
+    const p = Math.max(0, Math.min(1, Number.isFinite(rawProgress) ? rawProgress : 0));
+    if (p <= 0) {
+      doorwaySealLatched = false;
+    }
+    if (p < COLLAPSE_START && !doorwaySealLatched) {
+      doorwaySealMesh.visible = false;
+      doorwaySealMesh.position.y = 0;
+      doorwayCollapseRubble.visible = false;
+      doorwayCollapseDustGroup.visible = false;
+      collapseDustMat.opacity = 0;
+      return;
+    }
+
+    if (p < COLLAPSE_LATCH && !doorwaySealLatched) {
+      const u = (p - COLLAPSE_START) / (COLLAPSE_LATCH - COLLAPSE_START);
+      const dropEase = u * u;
+      doorwaySealMesh.visible = true;
+      doorwaySealMesh.position.y = (1 - dropEase) * 2.55;
+
+      doorwayCollapseRubble.visible = true;
+      for (let i = 0; i < COLLAPSE_RUBBLE_COUNT; i++) {
+        const sp = rubbleSpecs[i];
+        const lu = Math.max(0, Math.min(1, (u - sp.delay) / Math.max(0.15, 1 - sp.delay)));
+        const y = Math.max(0.12, sp.y0 - lu * lu * (sp.y0 - 0.12));
+        collapseTmpPos.set(sp.x0 + sp.vx * lu, y, sp.z0 + sp.vz * lu);
+        collapseTmpEuler.set(
+          sp.rx0 + sp.spinX * lu,
+          sp.ry0 + sp.spinY * lu,
+          sp.rz0 + sp.spinZ * lu,
+        );
+        collapseTmpQuat.setFromEuler(collapseTmpEuler);
+        collapseTmpScale.setScalar(sp.scale);
+        collapseTmpMat.compose(collapseTmpPos, collapseTmpQuat, collapseTmpScale);
+        doorwayCollapseRubble.setMatrixAt(i, collapseTmpMat);
+      }
+      doorwayCollapseRubble.instanceMatrix.needsUpdate = true;
+
+      const dustU = Math.max(0, Math.min(1, (p - 0.64) / (COLLAPSE_LATCH - 0.64)));
+      doorwayCollapseDustGroup.visible = dustU > 0.01;
+      collapseDustMat.opacity = 0.56 * Math.sin(dustU * Math.PI * 0.5);
+      for (let i = 0; i < dustPuffSpecs.length; i++) {
+        const sp = dustPuffSpecs[i];
+        const m = dustPuffMeshes[i];
+        m.position.set(
+          sp.x0 + sp.vx * dustU * 0.72,
+          sp.y0 + sp.vy * dustU * 0.72,
+          sp.z0 + sp.vz * dustU * 0.72,
+        );
+        m.scale.setScalar(sp.s0 + (sp.s1 - sp.s0) * dustU * 0.72);
+      }
+      return;
+    }
+
+    // Latched shut (progress >= 0.85, matching blockout.ts collider latch threshold).
+    // Monotonic latch ensures this never re-opens when walking back until reset (p === 0).
+    doorwaySealLatched = true;
+    doorwaySealMesh.visible = true;
+    doorwaySealMesh.position.y = 0;
+    doorwayCollapseRubble.visible = false;
+
+    if (p < DUST_END) {
+      const fadeU = (p - COLLAPSE_LATCH) / (DUST_END - COLLAPSE_LATCH);
+      const remain = 1 - fadeU;
+      doorwayCollapseDustGroup.visible = remain > 0.02;
+      collapseDustMat.opacity = 0.56 * remain * remain;
+      const expand = 0.72 + 0.28 * fadeU;
+      for (let i = 0; i < dustPuffSpecs.length; i++) {
+        const sp = dustPuffSpecs[i];
+        const m = dustPuffMeshes[i];
+        m.position.set(
+          sp.x0 + sp.vx * expand,
+          sp.y0 + sp.vy * expand,
+          sp.z0 + sp.vz * expand,
+        );
+        m.scale.setScalar(sp.s0 + (sp.s1 - sp.s0) * expand);
+      }
+    } else {
+      doorwayCollapseDustGroup.visible = false;
+      collapseDustMat.opacity = 0;
+    }
+  };
 
   // -------------------------------------------------------------------------
   // 2. Canyon-mouth framing cliffs for escape.s13b
@@ -1547,8 +1742,16 @@ varying vec3 vMrEmisAdd;`,
       s13bCliffParts.push(cobble);
     }
   }
+  const mouthWingVertCount =
+    s13bCliffParts[0].attributes.position.count + s13bCliffParts[1].attributes.position.count;
   const s13bCliffsMerged = mergeIndexedGeometries(s13bCliffParts);
   for (const g of s13bCliffParts) g.dispose();
+  {
+    const totalVerts = s13bCliffsMerged.attributes.position.count;
+    const wingFlags = new Float32Array(totalVerts);
+    wingFlags.fill(1.0, 0, mouthWingVertCount);
+    s13bCliffsMerged.setAttribute('aMouthWing', new THREE.BufferAttribute(wingFlags, 1));
+  }
   applyRockGroundingVertexColors(s13bCliffsMerged);
   geometries.push(s13bCliffsMerged);
   const s13bCliffsMesh = new THREE.Mesh(s13bCliffsMerged, mouthRockMat);
@@ -1705,10 +1908,30 @@ varying vec3 vMrEmisAdd;`,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
+  campShadowMat.customProgramCacheKey = () => 'escape-camp-shadow-mouth-cull-v1';
+  campShadowMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+attribute float aMouthWing;`,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+{
+  float camLocalZ = (cameraPosition.x - 1.147) * 0.5908 + (cameraPosition.z - 23.638) * 0.8068;
+  if (aMouthWing > 0.5 && camLocalZ > 12.5) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  }
+}`,
+      );
+  };
   materials.push(campShadowMat);
 
   const shadowParts: THREE.BufferGeometry[] = [];
   const shadowColorVecs: Array<[number, number, number]> = [];
+  const shadowMouthWingFlags: boolean[] = [];
   const pushDecal = (
     w: number,
     d: number,
@@ -1717,6 +1940,7 @@ varying vec3 vMrEmisAdd;`,
     z: number,
     rotY: number,
     rgb: [number, number, number],
+    isMouthWing = false,
   ): void => {
     const g = new THREE.PlaneGeometry(w, d);
     g.rotateX(-Math.PI / 2);
@@ -1724,6 +1948,7 @@ varying vec3 vMrEmisAdd;`,
     g.translate(x, y, z);
     shadowParts.push(g);
     shadowColorVecs.push(rgb);
+    shadowMouthWingFlags.push(isMouthWing);
   };
 
   const shadowInk: [number, number, number] = [0.024, 0.042, 0.086];
@@ -1748,8 +1973,8 @@ varying vec3 vMrEmisAdd;`,
   const leftFootZ = 23.638 - 5.45 * sinYaw + 10.6 * cosYaw;
   const rightFootX = 1.147 - 5.45 * cosYaw + 10.6 * sinYaw;
   const rightFootZ = 23.638 + 5.45 * sinYaw + 10.6 * cosYaw;
-  pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk);
-  pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk);
+  pushDecal(5.6, 6.2, leftFootX, -1.162, leftFootZ, s13bYaw - 0.20, deepContactInk, true);
+  pushDecal(5.6, 6.2, rightFootX, -1.162, rightFootZ, s13bYaw + 0.20, deepContactInk, true);
   // Contact-shadow aprons under the 4 right canyon-mouth threshold talus boulders
   // so they seat solidly into the moonlit rippled exit sand in both the walking view and s13b (Trial 112)
   const rightTalusShadowSpecs: Array<[number, number, number, number, number]> = [
@@ -1776,19 +2001,23 @@ varying vec3 vMrEmisAdd;`,
 
   const campShadowMerged = mergeIndexedGeometries(shadowParts);
   const shadowVertColors = new Float32Array(campShadowMerged.attributes.position.count * 3);
+  const shadowWingAttr = new Float32Array(campShadowMerged.attributes.position.count);
   let svOff = 0;
   for (let p = 0; p < shadowParts.length; p++) {
     const count = shadowParts[p].attributes.position.count;
     const [r, g, b] = shadowColorVecs[p];
+    const wingVal = shadowMouthWingFlags[p] ? 1.0 : 0.0;
     for (let k = 0; k < count; k++) {
       shadowVertColors[(svOff + k) * 3] = r;
       shadowVertColors[(svOff + k) * 3 + 1] = g;
       shadowVertColors[(svOff + k) * 3 + 2] = b;
+      shadowWingAttr[svOff + k] = wingVal;
     }
     svOff += count;
     shadowParts[p].dispose();
   }
   campShadowMerged.setAttribute('color', new THREE.BufferAttribute(shadowVertColors, 3));
+  campShadowMerged.setAttribute('aMouthWing', new THREE.BufferAttribute(shadowWingAttr, 1));
   geometries.push(campShadowMerged);
   const campShadowMesh = new THREE.Mesh(campShadowMerged, campShadowMat);
   campShadowMesh.name = 'escape_night_camp_moon_shadow';
@@ -1814,9 +2043,32 @@ varying vec3 vMrEmisAdd;`,
   });
   materials.push(sandFloorMat);
 
-  const s13bApronGeo = new THREE.PlaneGeometry(38, 22);
+  const s13bApronGeo = new THREE.PlaneGeometry(38, 22, 24, 16);
   s13bApronGeo.rotateX(-Math.PI / 2);
-  s13bApronGeo.translate(8.0, -1.215, 28.5);
+  s13bApronGeo.translate(8.0, 0.0, 28.5);
+  const apronPos = s13bApronGeo.attributes.position as THREE.BufferAttribute;
+  const s13bApronColors = new Float32Array(apronPos.count * 3);
+  for (let i = 0; i < apronPos.count; i++) {
+    const wx = apronPos.getX(i);
+    const wz = apronPos.getZ(i);
+    // Keep y = -1.215 inside the canyon mouth (wz <= 30.5) to seal the floor gap,
+    // then organically tuck down to y = -1.52 across wz = 30.5..39.5 (and outer |x|)
+    // so the apron settles smoothly under camp_sand_ground with zero straight line seam.
+    const wave = Math.sin(wx * 0.34 + 0.6) * 1.45 + Math.cos(wx * 0.19 - 0.8) * 1.15;
+    const zT = Math.max(0, Math.min(1, (wz - (30.0 + wave)) / 7.5));
+    const zFade = zT * zT * (3 - 2 * zT);
+    const xDist = Math.max(0, Math.abs(wx - 7.5) - 11.0);
+    const xT = Math.max(0, Math.min(1, xDist / 7.5));
+    const xFade = xT * xT * (3 - 2 * xT);
+    const dropMask = Math.max(zFade, xFade);
+    apronPos.setY(i, -1.215 - 0.34 * dropMask);
+    // Gently cool and settle the outer apron rim into the moonlit camp dune floor
+    const rimShade = 1.0 - 0.18 * dropMask;
+    s13bApronColors[i * 3] = rimShade * (1.0 - 0.06 * dropMask);
+    s13bApronColors[i * 3 + 1] = rimShade * (1.0 - 0.04 * dropMask);
+    s13bApronColors[i * 3 + 2] = rimShade * (1.0 + 0.04 * dropMask);
+  }
+  s13bApronGeo.computeVertexNormals();
 
   // Extend the sculpted moonlit sand court seamlessly from the foreground (z = 17.4)
   // all the way up to the base of the collapsed doorway sand mound (z = 2.2) so no
@@ -1934,12 +2186,16 @@ varying vec3 vMrEmisAdd;`,
   for (let i = 0; i < spPos.count; i++) {
     const lx = spPos.getX(i);
     const lz = spPos.getZ(i);
-    // Organic wavy radial taper on the outer camp rim (lz > 14.4) while staying full-height
-    // across the canyon floor corridor (lz in [-3.0, 14.4]) so no flat grey slab pokes through.
-    const contourWarp = Math.sin(lx * 0.85 + 0.4) * 0.10 + Math.cos(lz * 0.52 - 0.3) * 0.08;
-    const nx = lx / (6.3 + contourWarp);
-    const nzOut = lz > 14.4 ? (lz - 14.4) / (8.2 + contourWarp * 1.4) : (lz < -3.0 ? (-3.0 - lz) / 2.6 : 0.0);
-    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.78 + nzOut * nzOut * 0.90, 1.45));
+    // Organic wavy radial taper on the outer camp rim (lz > 12.0) while staying full-height
+    // across the canyon floor corridor (lz in [-3.0, 12.0]) so no flat grey slab pokes through.
+    // Drop outer perimeter cleanly to y = -1.56 so the rippled sand buries beneath camp_sand_ground
+    // along a natural wind-swept dune contour instead of floating as a straight carpet edge.
+    const contourWarp = Math.sin(lx * 0.48 + 0.4) * 1.35 + Math.cos(lx * 0.95 - 0.5) * 0.75;
+    const xWarp = Math.sin(lz * 0.36 + 0.3) * 0.45;
+    const nx = lx / (6.1 + xWarp);
+    const zStart = 11.8 + contourWarp;
+    const nzOut = lz > zStart ? (lz - zStart) / Math.max(4.5, 22.4 - zStart) : (lz < -3.0 ? (-3.0 - lz) / 2.6 : 0.0);
+    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.88 + nzOut * nzOut * 1.05, 1.35));
     const swell =
       Math.sin(lx * 0.62 + lz * 0.30) * 0.022 +
       Math.cos(lx * 0.41 - lz * 0.48 + 0.6) * 0.016;
@@ -1948,10 +2204,10 @@ varying vec3 vMrEmisAdd;`,
       lx * 1.35 +
       Math.sin(lx * 0.88 + lz * 0.26) * 1.45 +
       Math.cos(lx * 1.42 - lz * 0.20) * 0.42;
-    const ripple = Math.sin(ripplePhase) * 0.012;
+    const ripple = Math.sin(ripplePhase) * 0.012 * edgeMask;
     // Slight sand banking near right & left canyon-mouth cliff feet
     const footBank = Math.pow(Math.max(0, (Math.abs(lx) - 2.3) / 2.5), 1.6) * 0.09 * smoothstep01(8.0, 13.5, lz) * (1 - smoothstep01(14.5, 20.5, lz));
-    const wy = -1.235 * (1 - edgeMask) + (-1.132 + swell + ripple + footBank) * edgeMask;
+    const wy = -1.56 * (1 - edgeMask) + (-1.132 + swell + ripple + footBank) * edgeMask;
     spPos.setY(i, wy);
     // Match s13bApronGeo's world-space ripple frequency (1/38 U, 1/22 V) with gentle
     // wind curvature so ripples stay crisp and continuous across the canyon exit
@@ -1991,9 +2247,7 @@ varying vec3 vMrEmisAdd;`,
   const s13bVertCount = s13bApronGeo.attributes.position.count;
   const s13aVertCount = s13aSandGeo.attributes.position.count;
   const sandFloorColors = new Float32Array(sandFloorGeo.attributes.position.count * 3);
-  for (let i = 0; i < s13bVertCount * 3; i++) {
-    sandFloorColors[i] = 1.0;
-  }
+  sandFloorColors.set(s13bApronColors, 0);
   sandFloorColors.set(s13aColors, s13bVertCount * 3);
   sandFloorColors.set(s13bSpillColors, (s13bVertCount + s13aVertCount) * 3);
   sandFloorGeo.setAttribute('color', new THREE.BufferAttribute(sandFloorColors, 3));
@@ -2009,6 +2263,11 @@ varying vec3 vMrEmisAdd;`,
 
   return {
     group,
+    doorwaySealMesh,
+    doorwayCollapseRubble,
+    doorwayCollapseDustGroup,
+    setDoorwayCollapseProgress,
+    isDoorwaySealLatched: () => doorwaySealLatched,
     update: (t: number) => {
       // Slow sideways drift of the sand-column impact dust halo
       impactHaloMesh.position.x = Math.sin(t * 0.24) * 0.22;

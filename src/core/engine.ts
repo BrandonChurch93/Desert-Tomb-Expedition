@@ -464,6 +464,8 @@ export class Engine {
     this.blockout?.escapeUnit?.setActive(false);
     setKingEscapeMode(false);
     this.blockout?.escapeUnit?.setEscapeProgress(0);
+    this.blockout?.escapeUnit?.setEyePosition(null);
+    this.blockout?.escapeUnit?.update(0);
     this.blockout?.burialUnit?.setLidSlide(0);
     this.blockout?.scorpionRig?.resetToRest();
     this.blockout?.galleryUnit?.markEnvDirty();
@@ -514,6 +516,10 @@ export class Engine {
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    if ((mechanisms ?? s.mechanisms).escapeActive) {
+      this.blockout.escapeUnit.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
+      this.blockout.escapeUnit.update(s.elapsedSeconds);
+    }
     this.blockout.syncTools(s.tools);
     if (!this.readingTestView) {
       const outside = s.walker.z > 0;
@@ -1892,12 +1898,14 @@ export class Engine {
   private cullRoomsFor(camera: THREE.Camera): void {
     if (!this.blockout) return;
     this.cullEye.setFromMatrixPosition(camera.matrixWorld);
-    // A door ends the sight line only while it stands fully shut; in the escape the doors count as open.
+    // A door ends the sight line while shut; in escape, the tomb doorway counts as shut once the rubble seal latches.
     const m = this.walkSim?.state.mechanisms;
     const gates =
       m && !m.escapeActive
         ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
-        : {};
+        : m && m.escapeActive && this.blockout.escapeUnit?.isDoorwaySealLatched()
+          ? { tombDoorShut: true }
+          : {};
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],
       this.roomCullingEnabled,
@@ -2167,6 +2175,7 @@ export class Engine {
       w.yaw = snap.yaw;
       this.walkSim.state.areaId = snap.areaId;
       this.walkSim.state.tick = snap.tick;
+      this.walkSim.state.elapsedSeconds = snap.tick / this.config.clock.tickHz;
       this.walkSim.state.mechanisms = cloneMechanismState(snap.mechanisms);
       // Pin post-mask-lifted tool inventory so frame(index) is 100% independent of prior frames
       const inv = this.walkSim.state.tools.inventory;
@@ -2185,6 +2194,84 @@ export class Engine {
     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);
     return { ...r, index, tick };
   }
+  /** Seed the true post-mask escape world state the real walk reaches at each escape still camera. */
+  private seedEscapeStill(view: 'escape.s12' | 'escape.s13a' | 'escape.s13b'): void {
+    if (!this.walkSim || !this.blockout) return;
+    const s = this.walkSim.state;
+    const m = s.mechanisms;
+    const outside = view !== 'escape.s12';
+    const tickHz = this.config.clock.tickHz || 60;
+    s.areaId = '9';
+    s.tick = view === 'escape.s12' ? 21195 : view === 'escape.s13a' ? 24060 : 24255;
+    s.elapsedSeconds = s.tick / tickHz;
+    s.walker.x = view === 'escape.s12' ? 0.023 : view === 'escape.s13a' ? 0.052 : 1.147;
+    s.walker.y = outside ? -1.2 : -3.5;
+    s.walker.z = view === 'escape.s12' ? -105.392 : view === 'escape.s13a' ? 16.984 : 23.638;
+    s.walker.eyeY = outside ? 0.45 : -1.85;
+    m.campMapRead = true;
+    m.doorSealBrushed = true;
+    m.doorSunDiscFitted = true;
+    m.doorSunDiscTurned = true;
+    m.tombDoorOpenProgress = 1;
+    m.rampBrazierLit = true;
+    m.rampWallTorchesLit = [true, true, true];
+    m.dartStonePressed = true;
+    m.dartsFired = true;
+    m.pillarsOilLit = true;
+    m.pillarsOilFireProgress = 1;
+    m.mirrorsAligned = [true, true, true, true];
+    m.sunBeamHitsSeal = true;
+    m.pillarsFarDoorOpenProgress = 1;
+    m.bridgeOilBasinLit = true;
+    m.bridgeFarBowlsLit = true;
+    m.bridgeChainPulled = true;
+    m.bridgeSwingProgress = 1;
+    m.bladeFallen = outside ? [true, true, true, true] : [false, false, false, false];
+    m.keyRoomWallTorchesLit = [true, true];
+    m.keyTaken = true;
+    m.keyRoomDoorsDropped = true;
+    m.keyRoomDoorsLockedOpen = true;
+    m.keyRoomGearsJammed = true;
+    m.keyRoomCeilingDropM = 0.175;
+    m.keyRoomDoorDropProgress = 0;
+    m.galleryTorchesLit = [
+      true, false, true, false, true, false, true, false,
+      false, true, false, true, false, true, false, true,
+    ];
+    m.scorpionEmerged = true;
+    m.scorpionDefeated = true;
+    m.scorpionHitsTaken = 4;
+    m.scorpionPosition = [0, -2.9, -98.8];
+    m.burialOilLit = true;
+    m.sarcophagusUnlocked = true;
+    m.sarcophagusLidOpenProgress = 1;
+    m.maskLifted = true;
+    m.escapeActive = true;
+    m.escapeFurthestRoom = outside ? 'outside' : 'burial';
+    m.escapeBridgeSegmentsBroken = outside ? 5 : 0;
+    m.escapeKingsToppled = outside ? 2 : 0;
+    m.escapePillarsFallen = outside ? 3 : 0;
+    m.escapeTombFrontCollapseProgress = outside ? 1 : 0;
+    m.escapeSandLevelM = outside
+      ? { burial: 0.1401, gallery: 0.2727, keyroom: 0.0390, bridge: 0.0350, pillars: 0.1923, ramp: 0.2160 }
+      : { burial: 0.13376666666666692, gallery: 0, keyroom: 0, bridge: 0, pillars: 0, ramp: 0 };
+    const inv = s.tools.inventory;
+    inv.torch.location = outside ? 'other_hand' : 'rides_at';
+    inv.torch.lit = true;
+    if (!outside) {
+      s.tools.torchHolderId = 'holder_sarcophagus';
+      s.tools.positions.torch = [-1.85, -1.8, -110.25];
+    }
+    s.tools.activeMessages = [];
+    inv.mask.location = 'main_hand';
+    inv.brush.location = 'rides_at';
+    inv.prybar.location = 'rides_at';
+    inv.disc.location = 'door_slab_embedded';
+    s.tools.positions.disc = [0, 0.9, 0.32];
+    inv.key.location = 'sarcophagus';
+    this.syncBlockoutVisuals();
+  }
+
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
       if (!this.clayDrawActive) {
@@ -2400,29 +2487,17 @@ export class Engine {
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
-      if (view === 'escape.s12') {
-        this.blockout?.galleryUnit?.setTier(this.tier);
-        this.blockout?.escapeUnit?.setActive(true);
-        setKingEscapeMode(true);
-        this.blockout?.escapeUnit?.setEscapeProgress(0.55);
-        this.blockout?.escapeUnit?.update(2.4);
-        this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);
-        const r = this.drawBlockoutFrame(true);
-        return { ...r, view };
-      }
-      if (view === 'escape.s13a') {
-        this.blockout?.escapeUnit?.setActive(true);
-        this.blockout?.escapeUnit?.setEscapeProgress(0.92);
-        this.blockout?.escapeUnit?.update(4.2);
-        this.setCamera([0.052, 0.45, 16.984], [-0.108, 0.571, 6.986], 32.45);
-        const r = this.drawBlockoutFrame(true);
-        return { ...r, view };
-      }
-      if (view === 'escape.s13b') {
-        this.blockout?.escapeUnit?.setActive(true);
-        this.blockout?.escapeUnit?.setEscapeProgress(1.0);
-        this.blockout?.escapeUnit?.update(5.0);
-        this.setCamera([1.147, 0.45, 23.638], [7.055, 0.545, 31.706], 23.21);
+      if (view === 'escape.s12' || view === 'escape.s13a' || view === 'escape.s13b') {
+        this.seedEscapeStill(view);
+        if (view === 'escape.s12') {
+          this.blockout?.galleryUnit?.setTier(this.tier);
+          setKingEscapeMode(true);
+          this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);
+        } else if (view === 'escape.s13a') {
+          this.setCamera([0.052, 0.45, 16.984], [-0.108, 0.571, 6.986], 32.45);
+        } else {
+          this.setCamera([1.147, 0.45, 23.638], [7.055, 0.545, 31.706], 23.21);
+        }
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }

@@ -1,8 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { buildEscapeUnit } from './index';
+import {
+  buildEscapeUnit,
+  computeDoorwayHeapEyeClearance,
+  ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M,
+} from './index';
 import { ESCAPE_NIGHT_SPEC } from './nightSky';
 import { buildFrontUnit } from '../front/index';
+import { WalkSimulation, buildFullRouteScript } from '../../walk/simulation';
+import { buildLayoutColliders, resolveHorizontalCollision } from '../../scenes/colliders';
 
 describe('src/world/escape/nightSky (exterior night transition)', () => {
   it('applies night fog, dims daylight sun, boosts warm camp lamp at progress >= 0.85, and restores daylight cleanly', () => {
@@ -156,5 +162,145 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
 
     escape.dispose();
     front.dispose();
+  });
+
+  it('latches the doorway collapse seal from escape progress (with falling rubble & dust) and never hooks scene.onBeforeRender', () => {
+    const scene = new THREE.Scene();
+    const originalOnBeforeRender = scene.onBeforeRender;
+    const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: false, initialProgress: 0 });
+    scene.add(escape.group);
+
+    escape.setActive(true);
+    // Before collapse threshold (< 0.60): doorway open, no seal/rubble/dust
+    escape.setEscapeProgress(0.55);
+    expect(scene.onBeforeRender).toBe(originalOnBeforeRender);
+
+    // During short visible collapse event (0.60..0.85): dropping seal, falling rubble, billowing dust
+    escape.setEscapeProgress(0.72);
+    const seal = scene.getObjectByName('escape_night_doorway_collapse_seal');
+    const rubble = scene.getObjectByName('escape_night_doorway_collapse_rubble');
+    const dust = scene.getObjectByName('escape_night_doorway_collapse_dust');
+    expect(seal).toBeTruthy();
+    expect(rubble).toBeTruthy();
+    expect(dust).toBeTruthy();
+    expect(scene.onBeforeRender).toBe(originalOnBeforeRender);
+    expect(seal!.visible).toBe(true);
+    expect(seal!.position.y).toBeGreaterThan(0.1);
+    expect(rubble!.visible).toBe(true);
+    expect(dust!.visible).toBe(true);
+
+    // Confirm below threshold hides all three cleanly
+    escape.setEscapeProgress(0.59);
+    expect(seal!.visible).toBe(false);
+    expect(rubble!.visible).toBe(false);
+    expect(dust!.visible).toBe(false);
+
+    // Latched (>= 0.85, matching blockout boulder-heap collider threshold): seal seated at y=0, rubble done
+    escape.setEscapeProgress(0.88);
+    expect(seal!.visible).toBe(true);
+    expect(seal!.position.y).toBeCloseTo(0, 5);
+    expect(rubble!.visible).toBe(false);
+    expect(dust!.visible).toBe(true);
+
+    // Settled (>= 0.96, s13a / s13b): seal stays latched, dust cleared for zero extra overdraw
+    escape.setEscapeProgress(0.98);
+    expect(escape.isDoorwaySealLatched()).toBe(true);
+    expect(seal!.visible).toBe(true);
+    expect(seal!.position.y).toBeCloseTo(0, 5);
+    expect(rubble!.visible).toBe(false);
+    expect(dust!.visible).toBe(false);
+
+    // Monotonic latch: a lower non-zero progress value never unlatches while escape stays active
+    escape.setEscapeProgress(0.72);
+    expect(escape.isDoorwaySealLatched()).toBe(true);
+    expect(seal!.visible).toBe(true);
+
+    // Resetting escape cleanly hides the seal and clears the latch
+    escape.setActive(false);
+    expect(escape.isDoorwaySealLatched()).toBe(false);
+    expect(seal!.visible).toBe(false);
+    expect(scene.onBeforeRender).toBe(originalOnBeforeRender);
+
+    escape.dispose();
+  });
+
+  it('keeps the doorway collapse latched and blocks re-entry with collision when walking back after exit', () => {
+    const sim = new WalkSimulation(1);
+    sim.runScript(buildFullRouteScript({ includeTreasury: true, escapeRun: true }));
+    expect(sim.state.mechanisms.escapeActive).toBe(true);
+    expect(sim.state.mechanisms.escapeTombFrontCollapseProgress).toBe(1);
+
+    // One-way latch: walking back toward the doorway never drops collapse progress
+    sim.runScript([{ kind: 'move_to', to: [0, -1.0, 3.4], run: true }]);
+    expect(sim.state.mechanisms.escapeTombFrontCollapseProgress).toBe(1);
+
+    // Physical doorway collapse collider (blockout.ts:1363 latches active at progress >= 0.85)
+    const colliders = buildLayoutColliders();
+    const heap = colliders.find((c) => /^Heap of boulders where the door was/i.test(c.name));
+    expect(heap).toBeTruthy();
+    heap!.active = sim.state.mechanisms.escapeActive && sim.state.mechanisms.escapeTombFrontCollapseProgress >= 0.85;
+    expect(heap!.active).toBe(true);
+
+    // Stepping into the doorway from outside (z = 2.8) is pushed back out to z >= 3.35
+    const hit = resolveHorizontalCollision(0, -1.0, 2.8, 0.35, 1.75, colliders);
+    expect(hit.collidedWith.some((n) => /^Heap of boulders where the door was/i.test(n))).toBe(true);
+    expect(hit.z).toBeCloseTo(3.35, 2);
+  });
+
+  it('fades sand curtains near the eye and keeps doorwayHeapMesh hidden when eye clearance < 0.25 m', () => {
+    // Eye inside ESCAPE_DOORWAY_HEAP (centre [0, 0.05, 1.65], size [6, 2.5, 2.7] -> z in [0.30, 3.00])
+    expect(computeDoorwayHeapEyeClearance(0, 0.45, 1.65)).toBe(0);
+    expect(computeDoorwayHeapEyeClearance(0, 0.45, 3.10)).toBeCloseTo(0.10, 5);
+    expect(computeDoorwayHeapEyeClearance(0, 0.45, 3.25)).toBeCloseTo(0.25, 5);
+    expect(computeDoorwayHeapEyeClearance(0, 0.45, 0.05)).toBeCloseTo(0.25, 5);
+
+    const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: true, initialProgress: 0.75 });
+    // Inside / too close to heap (< 0.25 m) -> hidden regardless of progress or direction
+    escape.setEyePosition([0, 0.45, 1.65]);
+    escape.update(1.0);
+    expect(escape.doorwayHeapMesh.visible).toBe(false);
+    escape.setEyePosition([0, 0.45, 3.15]);
+    escape.update(1.0);
+    expect(escape.doorwayHeapMesh.visible).toBe(false);
+    // At >= 0.25 m clearance (both outside +Z and inside -Z) -> visible
+    escape.setEyePosition([0, 0.45, 3.0 + ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M]);
+    escape.update(1.0);
+    expect(escape.doorwayHeapMesh.visible).toBe(true);
+    escape.setEyePosition([0, 0.45, 0.3 - ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M - 0.01]);
+    escape.update(1.0);
+    expect(escape.doorwayHeapMesh.visible).toBe(true);
+
+    // Sand curtain material installs camera-distance soft fade shader hook
+    const curtainMesh = escape.group.getObjectByName('escape_sand_curtains') as THREE.Mesh | undefined;
+    expect(curtainMesh).toBeDefined();
+    const mat = curtainMesh!.material as THREE.MeshLambertMaterial;
+    expect(mat.customProgramCacheKey?.()).toContain('camfade');
+    escape.dispose();
+  });
+
+  it('eliminates one-tick look-back pops for dust sheets, doorway boulder heap, and interior doorway lintels', () => {
+    const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: true, initialProgress: 0.8767 });
+    const dustMesh = escape.group.getObjectByName('escape_dust_sheets') as THREE.Mesh;
+    const lintelsMesh = escape.group.getObjectByName('escape_broken_lintels') as THREE.Mesh;
+
+    // Looking back from outside doorway at z = 7.6 m (tick 23828): dust sheets already faded near 0
+    // and interior broken lintels do not protrude outside the sealed doorway.
+    escape.setEyePosition([0, 0.72, 7.6]);
+    escape.update(1.0);
+    expect((dustMesh.material as THREE.MeshBasicMaterial).opacity).toBeLessThan(0.02);
+    expect(lintelsMesh.visible).toBe(false);
+
+    // At progress >= 0.98 while still near doorway (z = 8.1 m, tick 23840): doorwayHeapMesh stays visible
+    escape.setEscapeProgress(0.985);
+    escape.setEyePosition([0, 0.72, 8.1]);
+    escape.update(1.1);
+    expect(escape.doorwayHeapMesh.visible).toBe(true);
+
+    // Past the canyon mouth (z >= 18 m, escape.s13b): doorwayHeapMesh culls cleanly
+    escape.setEyePosition([1.15, 0.72, 23.64]);
+    escape.update(1.2);
+    expect(escape.doorwayHeapMesh.visible).toBe(false);
+
+    escape.dispose();
   });
 });
