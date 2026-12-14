@@ -2249,8 +2249,23 @@ export class Engine {
     this.syncBlockoutVisuals();
     this.syncCarriedTorchAndHands();
     this.blockout.syncTools(s.tools);
-    const r = this.drawBlockoutFrame(true);
-    return { ...r, shotId: st.shotId, frame: st.frame, tick: st.tick };
+    // Strictly film-only warm torch-bounce fill for m7-s5/m7-s6/m7-s7 (camera-first still leaves 25-29% <16 in unlit north bay).
+    // Added ONLY during drawBlockoutFrame for these 3 film shots and immediately removed/disposed in finally{} so gallery.look & gallery.test have 0 changed pixels.
+    const needsFilmScorpionFill = st.shotId === 'm7-s5' || st.shotId === 'm7-s6' || st.shotId === 'm7-s7';
+    const filmFill = needsFilmScorpionFill ? new THREE.PointLight(0xffba70, 9.0, 16, 1.3) : null;
+    if (filmFill) {
+      filmFill.position.set(-0.8, -1.4, -101.8);
+      this.scene.add(filmFill);
+    }
+    try {
+      const r = this.drawBlockoutFrame(true);
+      return { ...r, shotId: st.shotId, frame: st.frame, tick: st.tick };
+    } finally {
+      if (filmFill) {
+        this.scene.remove(filmFill);
+        filmFill.dispose();
+      }
+    }
   }
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
