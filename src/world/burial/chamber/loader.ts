@@ -14,6 +14,21 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 export const BURIAL_CHAMBER_BASE_URL = '/assets/burial/chamber';
 
+/** Canonical asset paths for `burial.gold-sheet-walls-of-the-burial-chamber` (Rule 56 manifest). */
+export const BURIAL_GOLD_WALL_ASSET_PATHS = {
+  sideSunDisksGlb: '/assets/burial/chamber/burial_side_sun_disks.glb',
+  starVaultCoveGlb: '/assets/burial/chamber/burial_star_vault_cove.glb',
+  goldAlbedo: '/assets/burial/chamber/burial_gold_albedo.png',
+  goldNormal: '/assets/burial/chamber/burial_gold_normal.png',
+  goldOrm: '/assets/burial/chamber/burial_gold_orm.png',
+  starAlbedo: '/assets/burial/chamber/burial_star_albedo.png',
+  starNormal: '/assets/burial/chamber/burial_star_normal.png',
+  starOrm: '/assets/burial/chamber/burial_star_orm.png',
+  trimAlbedo: '/assets/burial/chamber/burial_trim_albedo.png',
+  trimNormal: '/assets/burial/chamber/burial_trim_normal.png',
+  trimOrm: '/assets/burial/chamber/burial_trim_orm.png',
+} as const;
+
 /** CHOSEN: how strongly the baked firelight is shown (times the sheet's own scale, times pi for irradiance). */
 export const BURIAL_CHAMBER_LIGHT_GAIN = 1.0;
 /** CHOSEN: share of the baked firelight that polished metal throws back (the gold walls). */

@@ -445,10 +445,15 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 ### Burial Chamber Gold Sheet Walls, Star Vault & Trim (`burial.gold-sheet-walls-of-the-burial-chamber`)
 
 - Script: `pipeline/burial/build_gold_walls.py` (pure Python, zero `bpy`, deterministic two-run byte-identical SHA-256).
-- Outputs under `public/assets/burial/chamber/`:
-  - `burial_gold_{albedo,normal,orm}.png` (1024×1024, 617.5 texels/m)
-  - `burial_star_{albedo,normal,orm}.png` (1024×1024, 409.6 texels/m)
-  - `burial_trim_{albedo,normal,orm}.png` (512×256, 914.1 texels/m)
-  - `burial_side_sun_disks.glb` (2,800 tris, 1 draw call)
-  - `burial_star_vault_cove.glb` (192 tris, 1 draw call)
-- Loaded by `src/world/burial/chamber/loader.ts`. Held `stand-in` in `parts/PARTS.json` pending Judge look pass (playable & film) and non-builder timing.
+- `public/assets/burial/chamber/burial_side_sun_disks.glb` — side-wall winged sun disks (2,800 tris, 1 draw call).
+- `public/assets/burial/chamber/burial_star_vault_cove.glb` — continuous starry barrel-vault cove (192 tris, 1 draw call).
+- `public/assets/burial/chamber/burial_gold_albedo.png` — hammered gold sheet walls albedo (1024×1024, 617.5 texels/m).
+- `public/assets/burial/chamber/burial_gold_normal.png` — hammered gold sheet walls normal (1024×1024, 617.5 texels/m).
+- `public/assets/burial/chamber/burial_gold_orm.png` — hammered gold sheet walls ORM (1024×1024, 617.5 texels/m).
+- `public/assets/burial/chamber/burial_star_albedo.png` — starry midnight-blue ceiling albedo (1024×1024, 409.6 texels/m).
+- `public/assets/burial/chamber/burial_star_normal.png` — starry midnight-blue ceiling normal (1024×1024, 409.6 texels/m).
+- `public/assets/burial/chamber/burial_star_orm.png` — starry midnight-blue ceiling ORM (1024×1024, 409.6 texels/m).
+- `public/assets/burial/chamber/burial_trim_albedo.png` — basalt & gold-leaf trim albedo (512×256, 914.1 texels/m).
+- `public/assets/burial/chamber/burial_trim_normal.png` — basalt & gold-leaf trim normal (512×256, 914.1 texels/m).
+- `public/assets/burial/chamber/burial_trim_orm.png` — basalt & gold-leaf trim ORM (512×256, 914.1 texels/m).
+- Loaded by `src/world/burial/chamber/loader.ts`. Marked `built` in `parts/PARTS.json` after Judge COMBINED PASS on `096369a4`.
