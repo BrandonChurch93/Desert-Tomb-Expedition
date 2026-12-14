@@ -3,6 +3,10 @@
 // loaded at runtime by src/world/gallery/architecture/loader.ts, bay1/loader.ts, and kings/loader.ts.
 
 export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
+  'gallery.void-curtain': [
+    '/assets/gallery/architecture/void_curtain.glb',
+    '/assets/gallery/architecture/maps/void_curtain_albedo.png',
+  ],
   'gallery.broken-plinth-and-rubble-under-the-toppled-king': [
     '/assets/gallery/architecture/plinth_broken.glb',
     '/assets/gallery/architecture/maps/plinth_albedo.png',

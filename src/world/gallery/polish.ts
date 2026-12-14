@@ -1080,6 +1080,43 @@ const AIR_NOISE = /* glsl */ `
   float gFbm( vec2 p ) { return 0.55 * gNoise( p ) + 0.3 * gNoise( p * 2.1 + 3.7 ) + 0.15 * gNoise( p * 4.3 + 9.1 ); }
 `;
 
+/**
+ * The far void's curtain as it was made in Blender (parts row gallery.void-curtain): the cloth (void_curtain.glb), where
+ * the model hangs it, and the map of its colour (maps/void_curtain_albedo.png).
+ */
+export interface GalleryVoidCurtain {
+  readonly geometry: THREE.BufferGeometry;
+  readonly position: THREE.Vector3;
+  readonly map: THREE.Texture;
+}
+
+/** What the made model holds (pipeline/blender/gallery_hall/make_void_curtain.py): any other is refused. */
+export const GALLERY_VOID_CURTAIN = {
+  glb: 'void_curtain.glb',
+  map: 'maps/void_curtain_albedo.png',
+  triangles: 2,
+} as const;
+
+export interface GalleryAirMade {
+  readonly curtain?: GalleryVoidCurtain;
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, map] = await Promise.all([files.model(GALLERY_VOID_CURTAIN.glb), files.map(GALLERY_VOID_CURTAIN.map, true)]);
+  const found: THREE.Mesh[] = [];
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) found.push(child);
+  });
+  if (found.length !== 1) throw new Error(`gallery air: ${GALLERY_VOID_CURTAIN.glb} holds ${found.length} meshes, not 1`);
+  const geometry = found[0].geometry as THREE.BufferGeometry;
+  const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+  if (triangles !== GALLERY_VOID_CURTAIN.triangles) {
+    throw new Error(`gallery air: ${GALLERY_VOID_CURTAIN.glb} holds ${triangles} triangles, not ${GALLERY_VOID_CURTAIN.triangles}`);
+  }
+  scene.updateMatrixWorld(true);
+  return { curtain: { geometry, position: found[0].getWorldPosition(new THREE.Vector3()), map } };
+});
+
 const STREAM_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uShare;
@@ -1413,25 +1450,31 @@ export function createGalleryAir(seed: number, made: GalleryAirMade = {}): Galle
 
   // the far void: a black curtain that closes only from far off, so nothing unfogged shows as a line in the dark;
   // the air (fans, motes, sand) is drawn after it and stays
+  // the cloth and its colour are the made model's and map's (void_curtain.glb, maps/void_curtain_albedo.png, made in
+  // Blender by pipeline/blender/gallery_hall/make_void_curtain.py; none handed in: nothing hangs)
+  const madeCurtain = made.curtain;
   const curtainMat = new THREE.ShaderMaterial({
     vertexShader: AIR_VERT,
+    uniforms: { uMap: { value: madeCurtain?.map ?? null } },
     fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      varying vec2 vUv;
       varying float vDepth;
       void main() {
         float a = smoothstep( ${P.voidCurtainFromM.toFixed(2)}, ${P.voidCurtainToM.toFixed(2)}, vDepth );
         if ( a < 0.002 ) discard;
-        // the scene's own background (0x020203) in linear light, so the curtain cannot be told from the dark
-        gl_FragColor = vec4( 0.000607, 0.000607, 0.000911, a );
+        // the map holds the scene's own background (0x020203), so the curtain cannot be told from the dark
+        gl_FragColor = vec4( texture2D( uMap, vUv ).rgb, a );
       }
     `,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const curtainGeo = new THREE.PlaneGeometry(9.6, 6.6);
+  const curtainGeo = madeCurtain?.geometry ?? new THREE.BufferGeometry();
   const curtain = new THREE.Mesh(curtainGeo, curtainMat);
   curtain.name = 'gallery_void_curtain';
-  curtain.position.set(0, -0.25, P.voidCurtainZ);
+  if (madeCurtain) curtain.position.copy(madeCurtain.position);
   curtain.renderOrder = -5;
   curtain.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'void_curtain', state: 'in work' };
   group.add(curtain);
