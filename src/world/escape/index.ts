@@ -40,6 +40,10 @@ import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
+import {
+  loadEscapeSandFloodMaps,
+  type OwnedEscapeSandFloodMaps,
+} from './sandFloodMaps';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -535,6 +539,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   let disposed = false;
   const heroDisposables: LoadedEscapeHeroAsset[] = [];
   let sharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let sandFloodMaps: OwnedEscapeSandFloodMaps | null = null;
   const escapeReady = Promise.all([
     upgradeEscapeUnitInBrowser(
       {
@@ -551,7 +556,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     ),
     acquireSharedFallingSandMaps(),
     loadEscapeNightSkyDomeTexture(),
-  ]).then(([loaded, sandMaps, skyTex]) => {
+    loadEscapeSandFloodMaps(),
+  ]).then(([loaded, sandMaps, skyTex, floodMaps]) => {
     heroDisposables.push(...loaded);
     if (sandMaps) {
       if (disposed) {
@@ -574,6 +580,25 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         nightAtmosphere.setSkyDomeTexture(skyTex);
       }
     }
+    if (floodMaps) {
+      if (disposed) {
+        floodMaps.dispose();
+      } else {
+        sandFloodMaps = floodMaps;
+        materials.desertSandFlood.map = floodMaps.map;
+        materials.desertSandFlood.roughnessMap = floodMaps.roughnessMap;
+        materials.desertSandFlood.bumpMap = floodMaps.bumpMap;
+        materials.desertSandFlood.needsUpdate = true;
+        materials.desertSandCone.map = floodMaps.map;
+        materials.desertSandCone.roughnessMap = floodMaps.roughnessMap;
+        materials.desertSandCone.bumpMap = floodMaps.bumpMap;
+        materials.desertSandCone.needsUpdate = true;
+        geom.sandFloodInteriorMesh.userData.standin = false;
+        geom.sandFloodInteriorMesh.userData.isStandIn = false;
+        geom.sandFloodRampMesh.userData.standin = false;
+        geom.sandFloodRampMesh.userData.isStandIn = false;
+      }
+    }
     return loaded;
   });
 
@@ -583,6 +608,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     galleryCollapseFx.dispose();
     sharedSandMaps?.dispose();
     sharedSandMaps = null;
+    sandFloodMaps?.dispose();
+    sandFloodMaps = null;
     for (const h of heroDisposables) h.dispose();
     heroDisposables.length = 0;
     for (const d of geom.disposables) d.dispose();
