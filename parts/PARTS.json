@@ -1538,29 +1538,41 @@
           "unit": "pillars",
           "id": "pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame",
           "name": "Far door of the hall: two stone leaves in a frame, with the gold sun seal",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_far_door.glb",
+              "sha256": "87ea9c9765853d1c88727bfbfd1e830774a060e6f429492f177343944e1a90c0"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_far_door_surround_albedo.png",
+              "sha256": "790f429e9dcf1285b7aa5cabfb114e4ba9c7c4c40c363d069c211be5388e6c3a"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_far_door_surround_emissive.png",
+              "sha256": "e5d995828bb183f5e80a1a595b25ce948818f0a08e07ab42f95b59d24ca15667"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+              "path": "public/assets/pillars_treasury/hall_far_door_surround_bump.png",
+              "sha256": "a92d3791c13c4bda1f9440f7b69cdec539f5e842bcae8d09cd80f7085b693e0f"
             },
             {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "public/assets/pillars_treasury/hall_far_door_slab_albedo.png",
+              "sha256": "bfaef7e814d12453aba626c7dcb01c98e6e910e1fe36c096c10478605e967b6c"
+            },
+            {
+              "path": "public/assets/pillars_treasury/hall_far_door_slab_bump.png",
+              "sha256": "116b851ee47b50d8323ceee63a0a99855f588d17c55b23369cba063721358e85"
+            },
+            {
+              "path": "public/assets/pillars_treasury/hall_sun_seal_albedo.png",
+              "sha256": "c2bd416985a47aca9c6500f94d556e66f44319da9358b611f6af3bd3d13a0c31"
+            },
+            {
+              "path": "pipeline/pillars/build_hall_far_door.mjs",
+              "sha256": "98ad1c8a1806e3eaafebfdc39eb179ae4052953b164d9874e783d83be16d11d5"
             }
           ],
           "standInSha256": {
@@ -1570,35 +1582,32 @@
             "src/world/pillars/spec.ts": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8",
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built monumental far door surround, twin sliding stone leaves & split gold sun seal GLB + baked maps via pipeline/pillars/build_hall_far_door.mjs",
+          "sourceBranch": "candidate/pillars-stack-487"
         },
         {
           "unit": "pillars",
           "id": "pillars.sandstone-block-walls",
           "name": "Sandstone block walls",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2 in area 4, 3 visible in area 5, 4 in area 6; areas: 4, 5, 6; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_walls.glb",
+              "sha256": "3cf6ed8a759c397ce03a0dccd091d02094615aeafdd68553d41ff13c3907d414"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_walls_soot_mask.png",
+              "sha256": "52c38ecd8a987fafa972aec8fc58cd06a2057ca0c53e7f3cf487301e8ad066e7"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_ceiling_mask.png",
+              "sha256": "259eefd30f97c723db4772c8ddd5bb863f9d183c40128721b13852c3977d3699"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
-            },
-            {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "pipeline/pillars/build_hall_walls.py",
+              "sha256": "b82b8a41cf8cff436908404b841b686037f07e9339338fd3b67393d57961b991"
             }
           ],
           "standInSha256": {
@@ -1612,7 +1621,8 @@
             "bridge",
             "keyroom"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built hall walls & ceiling GLB + soot/ceiling masks via pipeline/pillars/build_hall_walls.py (joined in join/candidate-486)",
+          "sourceBranch": "candidate/pillars-stack-487"
         },
         {
           "unit": "pillars",
@@ -1637,6 +1647,13 @@
             {
               "path": "public/assets/pillars_treasury/hall_pillars_orm.png",
               "sha256": "e1ce5a36c8ef85a0a80e38a8398d21ac9221cbdd3783fa8597577e41fa8e72a1"
+<<<<<<< HEAD
+=======
+            },
+            {
+              "path": "pipeline/pillars/bake_hall_pillars_maps.py",
+              "sha256": "15c298340add1db6cba9e833e0b0fb201acefbb61a0fc7be078ad4f231cc5d07"
+>>>>>>> c7438f2c9 (Pillars stack 487: far door, bronze mirrors & sconces, oil beds, PARTS.json SHA-256 refresh)
             }
           ],
           "mapScripts": {
@@ -1659,35 +1676,41 @@
             "gallery",
             "escape"
           ],
+<<<<<<< HEAD
           "note": "hall_pillars_albedo.png and hall_pillars_orm.png are written by pipeline/pillars/bake_hall_pillars_maps.py; hall_pillars.glb and hall_pillars_normal.png were built in Blender in Integration 14 (e409d78c6, bpy scripts left out) and are not written by bake_hall_pillars_maps.py — set to stand-in per Ruling 489 item 3"
+=======
+          "note": "Built GLB + baked PBR maps (1024 px ORM), SHA-256s refreshed from join/candidate-486 + pipeline/pillars/bake_hall_pillars_maps.py",
+          "sourceBranch": "candidate/pillars-stack-487",
+          "sourceCommit": "24498787b1d0b140b410a29fffa73a10984f653c"
+>>>>>>> c7438f2c9 (Pillars stack 487: far door, bronze mirrors & sconces, oil beds, PARTS.json SHA-256 refresh)
         },
         {
           "unit": "pillars",
           "id": "pillars.round-stone-blocks-under-the-hall-columns",
           "name": "Round stone blocks under the hall columns",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 8 visible; areas: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_stonework.glb",
+              "sha256": "700bf88ea8f802972248482613f38bf1b645bcedf4ee15443789cd9de817072e"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_stonework_albedo.png",
+              "sha256": "7cdef15c7bcee4c3d53f89f9ed29bcc0b065f871fea8a3be62b0948a1a7e65ed"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_stonework_roughness.png",
+              "sha256": "0f4eaef9030045ff1923e0b096107d80769c14dd73fb971d5a81d76ab3013424"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+              "path": "public/assets/pillars_treasury/hall_stonework_bump.png",
+              "sha256": "172642e1b86d5aff9c45c31d8c1f4dd349daf38d4d892d6e2c110addbcd48405"
             },
             {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "pipeline/pillars/build_hall_stonework.mjs",
+              "sha256": "88b13998783d7ceb349ba2564a34566bafa1c9d5ac57f38fca42b50c05e419e9"
             }
           ],
           "standInSha256": {
@@ -1697,7 +1720,8 @@
             "src/world/pillars/spec.ts": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8",
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built plinths, curbs, benches & stonework GLB + baked sandstone maps via pipeline/pillars/build_hall_stonework.mjs (LOOK PASS both details at 46bb9596)",
+          "sourceBranch": "candidate/pillars-stack-487"
         },
         {
           "unit": "pillars",
@@ -1708,24 +1732,20 @@
           "notes": "count: 2 long runs in area 4; 1 run along the back wall and 2 short troughs in area 8; areas: 4, 8; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_oil_beds.glb",
+              "sha256": "252aac903861ac2165280980b5de54707c94ba1592f8f111bfded946022194da"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_oil_bed_emissive.png",
+              "sha256": "fc7224158fbaf0f8420510f76c04b509dafadef3118808b9b1be5cdeeaa043f9"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_oil_bed_roughness.png",
+              "sha256": "5a90f3ba3b304f455cf55c024ddc5690c44a2f9f93f595cf7292a11f4d1b498a"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
-            },
-            {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "pipeline/pillars/build_hall_oil_beds.mjs",
+              "sha256": "e4b72180b5b17525d90d8f7f619770f11d1a3c4e1bcfc4c8ee0c6896281746fe"
             }
           ],
           "standInSha256": {
@@ -1738,35 +1758,44 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Oil-trough masonry, molten oil beds, sand drifts & floor chips built via pipeline/pillars/build_hall_oil_beds.mjs; row stays stand-in until shared flame maps (candidate/shared-flame-maps-486) join per Ruling 487",
+          "sourceBranch": "candidate/pillars-stack-487"
         },
         {
           "unit": "pillars",
           "id": "pillars.bronze-mirrors-on-stands",
           "name": "Bronze mirrors on stands",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4 in P04; the outline says 3; areas: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_mirrors_props.glb",
+              "sha256": "1f3ccf92308a72b0d80c155ee8a71e02d89f3c06ccb23557be64298368731da3"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_bronze_albedo.png",
+              "sha256": "6ff631f70d1a96a2d3ec31617ad99e7972db90682b10ecf4887a20e0c11ae79a"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_bronze_roughness.png",
+              "sha256": "6f0f4932fd3b58533aa233d8ced9f2971003bd2354c16fd31ba72331c4a6165f"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
+              "path": "public/assets/pillars_treasury/hall_bronze_bump.png",
+              "sha256": "6572ff7ea9a5e5c0db6f729359e2aff28c0aee2e824fd5081df756c89b9bf30b"
             },
             {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "public/assets/pillars_treasury/hall_mirror_face_albedo.png",
+              "sha256": "262f30e9b91fa4db121e7d8b7655993e3f49a1b8c346fe3714e02e413543fae0"
+            },
+            {
+              "path": "public/assets/pillars_treasury/hall_mirror_face_emissive.png",
+              "sha256": "0edd22ca1eac67885e39704b7dfb7d8d09aa7afbe2600043179cb81026d11efc"
+            },
+            {
+              "path": "pipeline/pillars/build_hall_mirrors_props.mjs",
+              "sha256": "690ef79dd8ff547d8d345c1040d1ddc11535d0ec63b23f20a4bdb2dbd286f485"
             }
           ],
           "standInSha256": {
@@ -1776,7 +1805,8 @@
             "src/world/pillars/spec.ts": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8",
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built 4 bronze mirror heads/stands, bronze sconce cups & forged iron sconce brackets GLB + baked bronze/mirror maps via pipeline/pillars/build_hall_mirrors_props.mjs",
+          "sourceBranch": "candidate/pillars-stack-487"
         }
       ]
     },
