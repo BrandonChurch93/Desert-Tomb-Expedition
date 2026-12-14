@@ -29,233 +29,259 @@
           "unit": "camp",
           "id": "camp.canvas-ridge-tent",
           "name": "Canvas ridge tent",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
           "id": "camp.open-crate-lined-with-straw",
           "name": "Open crate lined with straw (holds the three tools)",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
           "id": "camp.folding-trestle-map-table",
           "name": "Folding trestle map table",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
           "id": "camp.map-laid-flat-on-the-table",
           "name": "Map laid flat on the table",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
           "id": "camp.oil-lamp-on-the-table",
           "name": "Oil lamp on the table (seen again, lit, from the canyon mouth in area 9)",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
             },
             {
-              "path": "public/assets/props/camp_journal_lantern.glb",
-              "sha256": "eada2a582bb2b671ca6cfc283114257c26c0d770a50533b2c2c4a0b51b1bd936"
-            },
-            {
-              "path": "public/assets/props/camp_journal_lantern_albedo.png",
-              "sha256": "35f7011bed51deb5c0a3f5ea60832cff62039080b255507b1e688b0c81705bfd"
-            },
-            {
-              "path": "public/assets/props/camp_journal_lantern_normal.png",
-              "sha256": "7d4e29dba3f51f1d9a73bd13e6a38c8a2cf80d93b557be4039825ccdf23445e0"
-            },
-            {
-              "path": "public/assets/props/camp_journal_lantern_orm.png",
-              "sha256": "4a79de9b76fe168c3f411a8d2e345dba68988a42bb983b0780af373ff8032eed"
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
           "id": "camp.shovel",
           "name": "Shovel",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
@@ -299,40 +325,47 @@
           "unit": "camp",
           "id": "camp.closed-camp-crates",
           "name": "Closed camp crates",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 5 in P01; P13b shows 3 of them from the canyon mouth (2 stacked by the tent, 1 by the table); areas: 1, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
           "usedBy": [
             "escape"
           ],
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
@@ -452,81 +485,95 @@
           "unit": "camp",
           "id": "camp.red-rock-cliffs",
           "name": "Red rock cliffs",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: 2 masses behind the camp; the canyon walls (by day in P02, at night in P13 and P13b); the cliff with the fallen front at night; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
           "usedBy": [
             "front",
             "escape"
           ],
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
           "id": "camp.dunes-and-sand-ground",
           "name": "Dunes and sand ground",
-          "state": "built",
+          "state": "stand-in",
           "method": "mesh",
           "notes": "count: all the ground outside; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "public/assets/camp/camp_hero.glb",
-              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
+              "path": "src/world/camp/geometry.ts",
+              "bytes": 178643,
+              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
             },
             {
-              "path": "public/assets/camp/camp_albedo.png",
-              "sha256": "f4616f9947d7236546dc64d98b49137938b7e329596805e1105b1362a853319a"
+              "path": "src/world/camp/index.ts",
+              "bytes": 22173,
+              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
             },
             {
-              "path": "public/assets/camp/camp_normal.png",
-              "sha256": "7f7a4f0af179e266129d3fbca9a554b87e3fd2a46503f2c868ee1f129948108e"
+              "path": "src/world/camp/materials.ts",
+              "bytes": 36201,
+              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
             },
             {
-              "path": "public/assets/camp/camp_orm.png",
-              "sha256": "d0487234c7f5ff91f6acbabb4b3d845d324b58953b683b11a9e983bc02c182f8"
+              "path": "src/world/camp/spec.ts",
+              "bytes": 7797,
+              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+            },
+            {
+              "path": "src/world/camp/textures.ts",
+              "bytes": 50500,
+              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
             }
           ],
           "standInSha256": {
-            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
-            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
-            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
-            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
-            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+            "src/world/camp/geometry.ts": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3",
+            "src/world/camp/index.ts": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c",
+            "src/world/camp/materials.ts": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a",
+            "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
+            "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
           "usedBy": [
             "front",
             "escape"
           ],
-          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
-          "sourceBranch": "quality3/camp",
-          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
+          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
         },
         {
           "unit": "camp",
