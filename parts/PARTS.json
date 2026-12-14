@@ -4592,10 +4592,12 @@
           "files": [
             {
               "path": "src/hands/tools.ts",
-              "sha256": "f20a64408676191d6fc2062a46190c24ccd4bf12dd9f2c40cf8c5b7dddb4116e"
+              "bytes": 27135,
+              "sha256": "e7ad3a27e3de105ed0f7720f9a24fe6dd9e49669df1e1821138af275a390e024"
             },
             {
               "path": "src/hands/font.ts",
+              "bytes": 3706,
               "sha256": "fc9710289ca7520eae9eb390f2ed5a9b2cd6df050c5c551d9a73df2b3230e6ce"
             }
           ],
