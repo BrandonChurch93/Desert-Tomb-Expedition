@@ -1729,20 +1729,20 @@ function buildSandWisps(
 
   // Merge all 4 S02 sunlit plume lanes into a single draw call (saves 15 draw calls and stacked alpha overdraw)
   const laneAnchors: ReadonlyArray<readonly [number, number, number, number]> = [
-    [-1.18, 0.0, 0.14, 0.22],
-    [-0.36, 0.25, 0.0, 0.08],
-    [0.58, 0.32, -0.06, -0.05],
-    [1.22, 0.08, 0.06, -0.1],
+    [-1.32, 0.08, 0.12, 0.16],
+    [-0.42, 0.28, 0.0, 0.06],
+    [0.54, 0.34, -0.05, -0.05],
+    [1.30, 0.12, 0.06, -0.10],
   ];
 
   const parts: GeometryPart[] = [];
   for (const lane of laneAnchors) {
     parts.push({
-      geometry: new THREE.PlaneGeometry(1.15, 2.95, 1, 2),
+      geometry: new THREE.PlaneGeometry(0.62, 2.55, 1, 2),
       matrix: makeTransform(
-        lane[0] + wispStream.range(-0.12, 0.12),
-        lane[1] + wispStream.range(-0.1, 0.18),
-        lane[2] + wispStream.range(-0.05, 0.08),
+        lane[0] + wispStream.range(-0.10, 0.10),
+        lane[1] + wispStream.range(-0.08, 0.14),
+        lane[2] + wispStream.range(-0.05, 0.06),
         0,
         0,
         lane[3],
@@ -1760,7 +1760,7 @@ function buildSandWisps(
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   const baseX = 0.0;
-  const baseY = 4.35;
+  const baseY = 4.68;
   const baseZ = 1.18;
   const fallSpan = 1.35;
   const speed = 0.18;
