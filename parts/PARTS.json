@@ -29,29 +29,25 @@
           "unit": "camp",
           "id": "camp.canvas-ridge-tent",
           "name": "Canvas ridge tent",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -61,35 +57,33 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
           "id": "camp.open-crate-lined-with-straw",
           "name": "Open crate lined with straw (holds the three tools)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -99,35 +93,33 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
           "id": "camp.folding-trestle-map-table",
           "name": "Folding trestle map table",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -137,35 +129,33 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
           "id": "camp.map-laid-flat-on-the-table",
           "name": "Map laid flat on the table",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -175,35 +165,49 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
           "id": "camp.oil-lamp-on-the-table",
           "name": "Oil lamp on the table (seen again, lit, from the canyon mouth in area 9)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             },
             {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/props/camp_journal_lantern.glb",
+              "sha256": "eada2a582bb2b671ca6cfc283114257c26c0d770a50533b2c2c4a0b51b1bd936"
+            },
+            {
+              "path": "public/assets/props/camp_journal_lantern_albedo.png",
+              "sha256": "d7142ff37380559f8e3c8013367b883d754e96f1bb93b66254b06dbb9d2a04a9"
+            },
+            {
+              "path": "public/assets/props/camp_journal_lantern_normal.png",
+              "sha256": "f649c5cbbff17d43ec78759e7fb1f21bd704e8f70e89231fac3c9edde0850fad"
+            },
+            {
+              "path": "public/assets/props/camp_journal_lantern_orm.png",
+              "sha256": "ac5c9dd4a92fcf868d9e86267c22ad024caaad2a1145386a5eb99f07e6b317da"
             }
           ],
           "standInSha256": {
@@ -213,35 +217,33 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
           "id": "camp.shovel",
           "name": "Shovel",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -251,7 +253,9 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
@@ -295,29 +299,25 @@
           "unit": "camp",
           "id": "camp.closed-camp-crates",
           "name": "Closed camp crates",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 5 in P01; P13b shows 3 of them from the canyon mouth (2 stacked by the tent, 1 by the table); areas: 1, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -330,7 +330,9 @@
           "usedBy": [
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
@@ -450,29 +452,25 @@
           "unit": "camp",
           "id": "camp.red-rock-cliffs",
           "name": "Red rock cliffs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2 masses behind the camp; the canyon walls (by day in P02, at night in P13 and P13b); the cliff with the fallen front at night; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -486,35 +484,33 @@
             "front",
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
           "id": "camp.dunes-and-sand-ground",
           "name": "Dunes and sand ground",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: all the ground outside; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_hero.glb",
+              "sha256": "f4690780ce46bc5a0212003b8b803eaf5a1252cfdd32fd374c6fef2a77c001a1"
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_albedo.png",
+              "sha256": "88464e1e004c250c95611bbb5fd70fe5c0aa50e6445dcc51d9e2c69c8ff30216"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_normal.png",
+              "sha256": "8abfe6aac4dc49e5238c7ba8985a3ee7863f96af55adbe6e7b73c0f5ca4c474e"
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_orm.png",
+              "sha256": "31cf0b1d4230b0e249d7ff474d77b7cfa410f5c3ac10503d85e4cf860a66f9ba"
             }
           ],
           "standInSha256": {
@@ -528,7 +524,9 @@
             "front",
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (camp_hero.glb + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at 8f64a29c9",
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74"
         },
         {
           "unit": "camp",
@@ -574,6 +572,42 @@
             "gallery"
           ],
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+        },
+        {
+          "unit": "camp",
+          "id": "exterior.desert-horizon",
+          "name": "360-degree desert valley horizon and distant stratified mesas",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 1; mounted under area_1_camp by src/world/exterior/horizonLoader.ts; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "public/assets/exterior/desert_horizon.glb",
+              "sha256": "113e97a81ee5eba19e5fdfe804f0dece7a0c545009885f6224b48230e82ac9e6"
+            },
+            {
+              "path": "public/assets/exterior/maps/desert_horizon_albedo.png",
+              "sha256": "c1bdfb474194938666f71600fb8531282d611ae774ec25062b577683e48caab0"
+            },
+            {
+              "path": "public/assets/exterior/maps/desert_horizon_normal.png",
+              "sha256": "5e413ed52b12a9692d74d59b40cb12eba547a02443e890779574c9c2fc476139"
+            },
+            {
+              "path": "public/assets/exterior/maps/desert_horizon_orm.png",
+              "sha256": "1acf98bfbcf0d861edcce0a974ed69cb77755d9cfe47fdc6ddb30feb6e315b72"
+            }
+          ],
+          "standInSha256": {
+            "src/world/camp/geometry.ts": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251",
+            "src/world/camp/index.ts": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb",
+            "src/world/camp/materials.ts": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552",
+            "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
+            "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+          },
+          "sourceBranch": "quality3/camp",
+          "sourceCommit": "8f64a29c99e0f4f45d5f11f3ac5916d73e2bfb74",
+          "note": "Built in Blender (desert_horizon.glb + 2048px PBR maps), loaded by src/world/exterior/horizonLoader.ts; passed Q3 judgment at 8f64a29c9"
         }
       ]
     },
@@ -738,29 +772,25 @@
           "unit": "front",
           "id": "front.sand-drifts-heaps-and-cones",
           "name": "Sand drifts, heaps and cones",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1 large drift in area 2; drifts along the walls in areas 3 and 7; a heap under the vessels in area 4a; 1 cone in area 7; 3 cones in area 9; areas: 2, 3, 4a, 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/front/geometry.ts",
-              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
+              "path": "public/assets/camp/tomb_front_hero.glb",
+              "sha256": "18d28aee341567dad8687acc2e7ffac648e134215d416355541161331459269d"
             },
             {
-              "path": "src/world/front/index.ts",
-              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
+              "path": "public/assets/camp/front_albedo.png",
+              "sha256": "29574c9972e1cc9a14f79d15b1c48151c615598883f9dbcc56e9d3b8c3ffa9df"
             },
             {
-              "path": "src/world/front/materials.ts",
-              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+              "path": "public/assets/camp/front_normal.png",
+              "sha256": "4e789e490457c0fb8a6dcca0c6c4c5b193ddb816c683a06cce64fcc6a2cc0b8d"
             },
             {
-              "path": "src/world/front/spec.ts",
-              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
-            },
-            {
-              "path": "src/world/front/textures.ts",
-              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+              "path": "public/assets/camp/front_orm.png",
+              "sha256": "ec2395a0bbc0d9262ab0eb34ca9e7953ebd3712e6963d627ebe6ba736a5c5bcb"
             }
           ],
           "standInSha256": {
@@ -776,7 +806,9 @@
             "gallery",
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (tomb_front_hero.glb node front_sand_drifts_hero + PBR maps), loaded by src/world/camp/loader.ts; passed Q3 judgment at e05a0b55d",
+          "sourceBranch": "quality3/front",
+          "sourceCommit": "e05a0b55d32bab5d61f3200ae3ee7f1da9b09fb3"
         },
         {
           "unit": "front",
@@ -1528,29 +1560,25 @@
           "unit": "pillars",
           "id": "pillars.painted-gilded-columns-and-pillars",
           "name": "Painted gilded columns and pillars (three sizes)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 22 visible: 8 in area 4, 2 in area 5, about 12 in area 7; areas: 4, 5, 7, 9; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_pillars.glb",
+              "sha256": "6761e2585cd994514c6ed5380f04dd87a46e0d2df6038cbbcd99d78f6bd766ff"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_pillars_albedo.png",
+              "sha256": "fc9064e3bd9c0533f9a7ae64ac727116bbf44365a674c3ee793262f7425eb45a"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_pillars_normal.png",
+              "sha256": "1fa9b196b0f13a357f3c9b00970fe5d47604c684205e3884fb2fd998de748200"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
-            },
-            {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "public/assets/pillars_treasury/hall_pillars_orm.png",
+              "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
             }
           ],
           "standInSha256": {
@@ -1565,7 +1593,9 @@
             "gallery",
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (hall_pillars.glb + PBR maps), loaded by src/world/pillarsTreasury/blenderAssets.ts; passed Q3 judgment at 24498787b",
+          "sourceBranch": "quality3/pillars",
+          "sourceCommit": "24498787b1d0b140b410a29fffa73a10984f653c"
         },
         {
           "unit": "pillars",
@@ -2827,41 +2857,245 @@
           "unit": "gallery",
           "id": "gallery.gold-kings-eight-designs",
           "name": "Gold kings, eight designs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 8 visible in P08 (4 on each side); STATED at least 16 (8 on each side); areas: 7, 9; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/gallery/architecture.ts",
-              "sha256": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997"
+              "path": "public/assets/gallery/bay1/king_left1.glb",
+              "sha256": "97de187407410a112eee6846dd523147c2bb1b21060e369e402fc0f4083629ab"
             },
             {
-              "path": "src/world/gallery/geometry.ts",
-              "sha256": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529"
+              "path": "public/assets/gallery/bay1/maps/king_left1_albedo.png",
+              "sha256": "705a9c59200523d885a8d0f30454fc8729914228de1c83cefa730eddb12be04f"
             },
             {
-              "path": "src/world/gallery/index.ts",
-              "sha256": "7ac0b31daabb2bdf808def9f33ecaf7219f666d7547f6bb89a207a380204817a"
+              "path": "public/assets/gallery/bay1/maps/king_left1_normal.png",
+              "sha256": "e627bb495b613f1545bbeb89fead3fe319ab3384bbe7ac86b8356c70ebeed55d"
             },
             {
-              "path": "src/world/gallery/kings.ts",
-              "sha256": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29"
+              "path": "public/assets/gallery/bay1/maps/king_left1_orm.png",
+              "sha256": "8474661d528b31d1510e7fa2cb81f8060045d7de8c0f6c598a654f24bf395748"
             },
             {
-              "path": "src/world/gallery/materials.ts",
-              "sha256": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b"
+              "path": "public/assets/gallery/bay1/fires_left2_king1.png",
+              "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
             },
             {
-              "path": "src/world/gallery/spec.ts",
-              "sha256": "99572bb5c47eadf8bbb599699328c5bcf72156e1b47d0c655e57c2090301512c"
+              "path": "public/assets/gallery/bay1/fires_left3_king1.png",
+              "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1"
             },
             {
-              "path": "src/world/gallery/textures.ts",
-              "sha256": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3"
+              "path": "public/assets/gallery/bay1/fires_left4_king1.png",
+              "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b"
             },
             {
-              "path": "src/world/gallery/torches.ts",
-              "sha256": "68dd6541d7e86060a66615bdc60c8b4e57386e1dfdb9188c6a02f7b72ae2d332"
+              "path": "public/assets/gallery/bay1/fires_right2_king1.png",
+              "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6"
+            },
+            {
+              "path": "public/assets/gallery/bay1/fires_right3_king1.png",
+              "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848"
+            },
+            {
+              "path": "public/assets/gallery/kings/king2/king2.glb",
+              "sha256": "18811e6507606ad636e14350f35a2a7dee54a3004f0636e47cf46d73484b02b7"
+            },
+            {
+              "path": "public/assets/gallery/kings/king2/king2_albedo.png",
+              "sha256": "b61a5f2458e25626717179483c02a22706469271229edd112de2c29a0ff79e03"
+            },
+            {
+              "path": "public/assets/gallery/kings/king2/king2_normal.png",
+              "sha256": "bbd0d09e76a753fe3592a864c3d2a1eca4ed56dbffcc66c75e9dc5b77d2f6e4c"
+            },
+            {
+              "path": "public/assets/gallery/kings/king2/king2_orm.png",
+              "sha256": "7677626efb36d02cb916d6b18a3e2b45520060740d1238f056379b1a63789c40"
+            },
+            {
+              "path": "public/assets/gallery/kings/king2/king2_fire_right2.png",
+              "sha256": "d195e659dc3ff98ba2814d5c46e319394168b75007db38004c4876eae9368353"
+            },
+            {
+              "path": "public/assets/gallery/kings/king2/king2_fire_right3.png",
+              "sha256": "7f279093418284fec8370177e8c72f71eab42ca35340f624ef3bbffc613f7bab"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/king3.glb",
+              "sha256": "6fb2785b21efc1621be5bbfb6e36cdbadd7bf43999df99c9e083bf4922e7e184"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/maps/king3_albedo.png",
+              "sha256": "908958ca9e8d105db165413af129711e79afba088c6904aa3a5a60ce69a03d43"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/maps/king3_normal.png",
+              "sha256": "43e485ea5cfbb259e43d508232a694f519f51efd314965bfc5c9f30eed53919f"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/maps/king3_orm.png",
+              "sha256": "434123882368d11a0ea3c85394367e330c8b637b7cf5b0257f8a43d7cc3b4f58"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/fires_left_3.png",
+              "sha256": "6f7b20dea086d92e296c336c8f72405736365b47541f9f7cda3db5c60696b17a"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/fires_left_4.png",
+              "sha256": "55abb4c149c7f30a4f9be4a5f6dd354d868f8939d8e0f5cd92914cb565323281"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/fires_right_3.png",
+              "sha256": "3ef39c805791a892aef8cd88ed5a9b5b66d22c2232cbb567d4566e7bb1432bfc"
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/fires_right_4.png",
+              "sha256": "8716a8199b60de55accb84b4cdf829038623327c3415549a3ea2eb69b4c65c4d"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/king4.glb",
+              "sha256": "01be3f2e01211dd65a9d3638c69131e0989184ac27c3a36fea07153dc23c7bc0"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/maps/king4_albedo.png",
+              "sha256": "9f00a16e535b20e92353cc1e32a2f644a3ca9558dac8760bb09a3b01dd31e100"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/maps/king4_normal.png",
+              "sha256": "853bda6907e8b7257ffa8c40fa9dd971f8224cd5bc0bcd1d38f64935bdbf9d4e"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/maps/king4_orm.png",
+              "sha256": "370468349a43dac46124aadeaaa07e949a65b34f877feeff0c9aa466676a1fe9"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/fires_left_4.png",
+              "sha256": "aec13da236a343379365089fd4155f69c0a8ceddaeff5a7f7f59d6dcec938456"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/fires_left_5.png",
+              "sha256": "e3da05439506c3ca7e39b551be2c5d688abcd1dba538e843fca0472c6a706b25"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/fires_right_4.png",
+              "sha256": "5af8944db1ced7e2e8dc3e8c09303fc241402eae838874516c59bc0ed25bfdae"
+            },
+            {
+              "path": "public/assets/gallery/kings/king4/fires_right_5.png",
+              "sha256": "4027f28a33db052b71854c4dd8e458341f24cd6c264d70402473b6be94afb35a"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/king5.glb",
+              "sha256": "aeb2552f391a02f32257e5c31d40bc4055b566f5087a4a57fcaa65a22edd7dcf"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/maps/king5_albedo.png",
+              "sha256": "e0c4c2646280f1f97406f05e9d728b10f5d94a78b2bf48659e517b14dabcaf94"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/maps/king5_normal.png",
+              "sha256": "44c8dfffef6feb90c170922c03c7fab1859292537639d4b12243814bbc7eba49"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/maps/king5_orm.png",
+              "sha256": "f33196b251397a02a5667a424ad503e6e7df5d3ba82cf3bc2f324a3ee2dd5266"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/fires_left_4.png",
+              "sha256": "51a8115a3eb26eccbff08854384f12c1e8c73d0347e95a0f4cbb66c03af885b0"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/fires_left_5.png",
+              "sha256": "32185b31faf33254e8e3cd16bdff6df5e3e56a861dc02f6b298eb57780871123"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/fires_right_4.png",
+              "sha256": "2db0865dcfb05e1aa80a12c8b8278e84dd2fb6f431038072368a4863afb2b455"
+            },
+            {
+              "path": "public/assets/gallery/kings/king5/fires_right_5.png",
+              "sha256": "60f494f4e14a12067d23cc5f8a0e9da81b0a55cbe84c086df6344625d2b3d762"
+            },
+            {
+              "path": "public/assets/gallery/kings/king6/king6.glb",
+              "sha256": "f629e285fbf1198323367c98a5de44df2c141434d4e5b1d0ee2a1340c3c2805b"
+            },
+            {
+              "path": "public/assets/gallery/kings/king6/king6_albedo.png",
+              "sha256": "6db7070797a2116355bb6d64ce9636721af31665ef30435f3aa907cc46f8b189"
+            },
+            {
+              "path": "public/assets/gallery/kings/king6/king6_normal.png",
+              "sha256": "568a5e55442d0dbc047e3d351709a893c42d481cda4f4f144217f31a0eb82100"
+            },
+            {
+              "path": "public/assets/gallery/kings/king6/king6_orm.png",
+              "sha256": "a605aaae98f3d22425b369e91322f83959a145b800113d934f5501080ed3caf6"
+            },
+            {
+              "path": "public/assets/gallery/kings/king6/king6_fires_left2.png",
+              "sha256": "211c293f3bd84fe8c8b742a25efbfe1a14250ebeecdb050c73f883162fba8516"
+            },
+            {
+              "path": "public/assets/gallery/kings/king6/king6_fires_left3.png",
+              "sha256": "952e31c2428266316d1a5cc8a9b2be67c5f14a13b89ebbbc530ad51febc74da3"
+            },
+            {
+              "path": "public/assets/gallery/kings/king7/king7.glb",
+              "sha256": "665ec553c75c2151488ce54dea85bbf8b02b45e123d9a70fa8382b363c010929"
+            },
+            {
+              "path": "public/assets/gallery/kings/king7/king7_albedo.png",
+              "sha256": "f5b940cf6ec9008a94d267bf3e3aa195c6a2955d11f3975e250e31e7dde5539f"
+            },
+            {
+              "path": "public/assets/gallery/kings/king7/king7_normal.png",
+              "sha256": "8e9177002ebcab21fb203f7439f923c1c5d63b61b4c748cc87d14d66a10a74eb"
+            },
+            {
+              "path": "public/assets/gallery/kings/king7/king7_orm.png",
+              "sha256": "c4d01ed59acf3f17db750ee87fe85c1c2103adff4900c46f9fb8491e0e927bac"
+            },
+            {
+              "path": "public/assets/gallery/kings/king7/king7_fires_left2.png",
+              "sha256": "a62590ebf53ab0c24a32593916d3283df1c177e97a84db87364eeb9e74bc41d8"
+            },
+            {
+              "path": "public/assets/gallery/kings/king7/king7_fires_right2.png",
+              "sha256": "252c279938f2c6d6a46ec30a8d7dde32a13bd41ccb034344a6a35f240ed8c506"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8.glb",
+              "sha256": "0da25946686893c23082a758b11d302ff969d495d3ab60a8e2bf5e972108bb58"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8_albedo.png",
+              "sha256": "d7b0e11e57259e194119bfb9db20825276f6eed188180ad733c245076eccb469"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8_normal.png",
+              "sha256": "3d6572d797409b8eb90769733274e1a8696d30b55afdb21583492500ef53bd52"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8_orm.png",
+              "sha256": "38cfbb5ce859923853bfc6efa9a7709a3673f8d6e074decb5c9e03f7e1b27aa4"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8_fires_left3.png",
+              "sha256": "176ee807c574fd05e794deeafe24840363e8ba512de6d4a88c94af05b8e47d4f"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8_fires_left4.png",
+              "sha256": "1fa7fe1475306679e03019bf1d18f5a2e22171a323608dbdb6c00ec1b6a36186"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8_fires_right3.png",
+              "sha256": "c06868376b16a3389dbb018574479e84d5db00a16313463323b0c3ca67a14272"
+            },
+            {
+              "path": "public/assets/gallery/kings/king8/king8_fires_right4.png",
+              "sha256": "c985454ea773a010c1f79a2bc7eef454ee9676936ecf32c1a79469f3969493b5"
             }
           ],
           "standInSha256": {
@@ -2877,7 +3111,9 @@
           "usedBy": [
             "escape"
           ],
-          "note": "Stand-in (aligned with standin: true / status: 'in work' in src/world/gallery/kings/loader.ts). Addendum 006 requires face, hands, crown, sceptres, and collar as geometry plus chevron bands, inlay, and beads as maps generated with T-D (Desert Tomb Expedition - DS K1 - 2720x1530.png) as reference across all 8 kings. King 1 holds with T-D-referenced king_left1_chevron_inlay_gen.png (bay1/loader.ts: standin: false); Kings 2, 3, 6, 7 have generated sheets on their work branches not yet cleared in kings/loader.ts or logged in ASSETS.md; Kings 4, 5, and 8 are missing T-D-referenced generated chevron/inlay/bead maps and RECIPE.md (agent/king4-mpfb, agent/king5-mpfb, agent/king8-mpfb)."
+          "note": "Built in Blender (king_left1.glb + king2..king8.glb + PBR maps + per-torch fire sheets), loaded by src/world/gallery/bay1/loader.ts and src/world/gallery/kings/loader.ts; passed Q3 judgment at 140be11e3",
+          "sourceBranch": "quality3/gallery-kings",
+          "sourceCommit": "140be11e39dbdfbe4ca29ac4d7dccbd1fec3b0f3"
         },
         {
           "unit": "gallery",
@@ -2976,6 +3212,18 @@
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
               "sha256": "e701bcc0340c7911c4b1bfcc07d002b90f4cb48515a30ff1dbeab0a079d83e0a"
+            },
+            {
+              "path": "public/assets/gallery/architecture/end_wall.glb",
+              "sha256": "83d97fdcc97bd6bf319c78963a8c8d5da22d9cdbed44e99fd11710667d47e7f7"
+            },
+            {
+              "path": "public/assets/gallery/architecture/end_wall_south.glb",
+              "sha256": "5d154be8376966e54c04bfa91db9e4b7c6447f07bbb44a1a7382f9b0469bc712"
+            },
+            {
+              "path": "src/world/gallery/architecture/shellLiner.ts",
+              "sha256": "ba5fd7d587966a8b388793346b1dbc1e450bde0fdedfff27d69cf712ae30da5a"
             }
           ],
           "standInSha256": {
@@ -3046,6 +3294,217 @@
           "note": "Beam and three maps from the separate 45B beam export. The four light packs and two placements are unchanged. Reproduction: reports/gallery-floor/45b-beams-RECIPE.md.",
           "sourceBranch": "agent/gallery-r45b-beam",
           "sourceCommit": "a43b791b6b5a72c2d0ea58a228ab2d5725692ba6"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.gilded-pillars",
+          "name": "Gilded pillars of the gallery of kings",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 7; built by Gallery architecture loader (pillar.glb), split from pillars.painted-gilded-columns-and-pillars",
+          "files": [
+            {
+              "path": "public/assets/gallery/architecture/pillar.glb",
+              "sha256": "133e8977afd69f38bb769f66914e7ac6e77b1589f889476f3abf8cf94ce55e38"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",
+              "sha256": "5dbd9db40df0dae594cbde8d2dd6b1351d77aff70d4d81c151fcc423d568c91f"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/pillar_normal.png",
+              "sha256": "5054b422f948dcb06c147a336994a2765fc6ced984fedee8266b9028c5c57f03"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/pillar_orm.png",
+              "sha256": "46431f2d59f6fa5088ce4ce9f7b458e70f8eb4ee6e23f538d66d332dcae4821d"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
+              "sha256": "48ae0f2f63d5da35d002d24f5f49b69da996fd905c0888d71504ae9079600476"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
+              "sha256": "cb03352162e9c5d0f4a47398da3cd0547426720fa95908d3e7858cfba8a89d4a"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
+              "sha256": "8da46bc822b86d7932d782741b6553fb939c896c09f484081e9f6633510e3f5d"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
+              "sha256": "d7306a1967c88ef6ce376c8a52361a5976a298936823591b4f088eb0a7c89dc9"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+            "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+            "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+            "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+            "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+            "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+            "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+          },
+          "sourceBranch": "quality3/gallery-hall",
+          "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
+          "note": "Built in Blender (pillar.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.wall-torches-in-holders",
+          "name": "Wall torches and holders of the gallery of kings",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 7; built by Gallery architecture loader (torch.glb, torch_holder.glb) and torchFire.ts, split from ramp.wall-torches-in-holders",
+          "files": [
+            {
+              "path": "public/assets/gallery/architecture/torch.glb",
+              "sha256": "d7878705992200675328b1418b32cffcda6c3360a347c2e0e468fb3905f1abd3"
+            },
+            {
+              "path": "public/assets/gallery/architecture/torch_holder.glb",
+              "sha256": "1fba71c63aee8aa9f39b386e97e3ffd79cf75da9c250764b83392b9f89307af8"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/torch_albedo.png",
+              "sha256": "ea5bad1542d267f8533f5e3f659bcdd6c6a345cbd000f47685799c1becc49720"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/torch_normal.png",
+              "sha256": "53f58df4f193bcde6e92cf9b69403105b72a0fe339f4ce080659abd61645f402"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/torch_orm.png",
+              "sha256": "72ce6bb86536bfa96776512061cf2e68d917e83d4c9da96786319208837b0d33"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/torch_holder_albedo.png",
+              "sha256": "502be95af9e1455b1fb288d44fb2e104cf909a0a1549b1e1e63746423c0c5710"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/torch_holder_normal.png",
+              "sha256": "d59f2b850000d7d2afccdc9176bc4d30c203d9c96bf0f2140e6ed54c0e11eff2"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/torch_holder_orm.png",
+              "sha256": "2a16acd0d367b5f2c60da8b6daa09dbf97904adfc6dd92aef7a02460c09cda36"
+            },
+            {
+              "path": "src/world/gallery/fire/torchFire.ts",
+              "sha256": "07b764bbfa5480792f1eeb836eb42508f1c3fd8f0b59ed0d908ab36e64aee282"
+            },
+            {
+              "path": "src/world/gallery/bay1/flame.ts",
+              "sha256": "df14a34b60d94334d241c3056d69f0bedcf0bfd8f6050cb0b5a828ec644ff074"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+            "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+            "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+            "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+            "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+            "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+            "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+          },
+          "sourceBranch": "quality3/gallery-hall",
+          "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
+          "note": "Built in Blender (torch.glb, torch_holder.glb + PBR maps) with live flame shaders, loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.cobwebs",
+          "name": "Cobwebs of the gallery of kings",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 7; built by Gallery architecture loader (cobweb.glb), split from ramp.cobwebs",
+          "files": [
+            {
+              "path": "public/assets/gallery/architecture/cobweb.glb",
+              "sha256": "385629af492674620f797ecd0dbd78902be09c8286db42bbd3dd9e13736cf85a"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/cobweb_albedo.png",
+              "sha256": "f6a88b648a49a46fcdc3469677a843706af7fdd6b3b98e0a522c7f20753f538f"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/cobweb_normal.png",
+              "sha256": "b8e871ad80427c679edeb3e0d690a38638bd2ea14a215edc97123505255014e4"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/cobweb_orm.png",
+              "sha256": "6b832dd9ff20b9dd80d3ff6e40f1b84e3e479522ec98f47149d5a1bfb6f29ee6"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
+            "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
+            "src/world/gallery/index.ts": "8251da9df43a3b1cbebd51b40b306914b2f80cfd9e8a91b2ec88bd51e7283c87",
+            "src/world/gallery/kings.ts": "13d7184d6b6e18e12818d419732471600281908d2a294c3359fa024165460b29",
+            "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
+            "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
+            "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
+          },
+          "sourceBranch": "quality3/gallery-hall",
+          "sourceCommit": "90fba90de4a296aa940fcb7fd2f266f069eaa8ca",
+          "note": "Built in Blender (cobweb.glb + PBR maps), loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.void-curtain",
+          "name": "Gallery far-doorway void curtain scrim",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/polish.ts",
+              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+          },
+          "note": "Code-only procedural shader quad in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.floor-mist",
+          "name": "Gallery floor mist sheets",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/polish.ts",
+              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+          },
+          "note": "Code-only procedural shader sheets in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.cobweb-drapes",
+          "name": "Gallery procedural cobweb drapes",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 7; previously unlisted (NO_ROW)",
+          "files": [
+            {
+              "path": "src/world/gallery/polish.ts",
+              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+          },
+          "note": "Code-only procedural shader mesh in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in"
         }
       ]
     },
@@ -3721,29 +4180,25 @@
           "unit": "hands",
           "id": "hands.in-the-hand-torch",
           "name": "In the hand: torch",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 onward; ref: Desert Tomb Expedition - DS T1 - 2720x1530.png",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/tools/torch/torch.glb",
+              "sha256": "23f3a52fcaa4dae7ac6ccd0eb8be7031565abf62890dd4c6f012f7788fb90868"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/tools/torch/maps/torch_albedo.png",
+              "sha256": "228c889a77d21c8ecb7b60b6df7b94f0414ea4a306e9f26514f15c1703367d78"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/tools/torch/maps/torch_normal.png",
+              "sha256": "0e5d6923c8625c073ec809c1bd9ad0b278dafed1a90a6cdb808d29467e3a7bcf"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/tools/torch/maps/torch_orm.png",
+              "sha256": "47f5343ae22d4560f36c582808153a111cb7a776e95d9e5607339149b475164f"
             }
           ],
           "standInSha256": {
@@ -3756,35 +4211,33 @@
           "usedBy": [
             "camp"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (tools/torch/torch.glb + PBR maps), loaded by src/hands/heroLoader.ts; passed Q3 judgment at 71dec701b",
+          "sourceBranch": "quality3/hands",
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
         },
         {
           "unit": "hands",
           "id": "hands.in-the-hand-pry-bar",
           "name": "In the hand: pry bar",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 onward; ref: Desert Tomb Expedition - DS P1 - 2720x1530.png",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/tools/prybar/prybar.glb",
+              "sha256": "4238f04341d8772e7935037d7e3e6f3222ddaa0794d0940ad103189edafe3c73"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/tools/prybar/maps/prybar_albedo.png",
+              "sha256": "60e5aa333a52e899d29e889f10db743b3b7e65ded4617bc9006427409ef779a7"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/tools/prybar/maps/prybar_normal.png",
+              "sha256": "bd2def3bcdba6fb49c726636e0bb78cb1f8349f7056ff8f003f2f1a32dbac936"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/tools/prybar/maps/prybar_orm.png",
+              "sha256": "a3340e8dcb432f349821483ecfc46c08829c0335275599fc26c22a2b9586db19"
             }
           ],
           "standInSha256": {
@@ -3797,35 +4250,33 @@
           "usedBy": [
             "camp"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (tools/prybar/prybar.glb + PBR maps), loaded by src/hands/heroLoader.ts; passed Q3 judgment at 71dec701b",
+          "sourceBranch": "quality3/hands",
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
         },
         {
           "unit": "hands",
           "id": "hands.in-the-hand-bronze-sun-disc",
           "name": "In the hand: bronze sun disc",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 and 2; ref: Desert Tomb Expedition - DS D1 - 2720x1530.png",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/tools/disc/disc.glb",
+              "sha256": "9ee580c482a2571f245f7334ed92fe1471c674b1e11296558ccc64800d889936"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/tools/disc/maps/disc_albedo.png",
+              "sha256": "cc75d4e913158c0f0a3dd11179cda255492384c57c02db3344cf03d6163fdb72"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/tools/disc/maps/disc_normal.png",
+              "sha256": "ea4fbbc1b2135ef1e5e6071cf92616c933fea0091921390b41757b6f61b5227e"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/tools/disc/maps/disc_orm.png",
+              "sha256": "25103d8050d5baa1a22d311fa65204791b8aae25f53d5c5ef6527b343774d73e"
             }
           ],
           "standInSha256": {
@@ -3839,7 +4290,9 @@
             "camp",
             "front"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (tools/disc/disc.glb + PBR maps), loaded by src/hands/heroLoader.ts; passed Q3 judgment at 71dec701b",
+          "sourceBranch": "quality3/hands",
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
         },
         {
           "unit": "hands",
@@ -4055,29 +4508,29 @@
           "unit": "hands",
           "id": "hands.walker-hands",
           "name": "Walker bare hands and forearms (left and right)",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "config/showcase.json units.hands & hands.items: bare hands with torch, pry bar, sun disc, key, mask grips",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/hands/hand_left.glb",
+              "sha256": "022f0e01bb83fc968205e2acb887e70d06b28a1a58d2a9fc66bb8302bea35a7b"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/hands/hand_right.glb",
+              "sha256": "15935ebaaf43b6d3bb104bbb452b5d326749519fda8e64d1615318180573fee0"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/hands/hands_albedo.png",
+              "sha256": "8208fe24168ca389ca56c6430171230afbec333c1495b24009dee1cce7105a8a"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+              "path": "public/assets/hands/hands_normal.png",
+              "sha256": "fa3517bed291bea9797386ecd2f69670cf140bc5ffdf3c1bc2f855efcf9e93b5"
             },
             {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/hands/hands_orm.png",
+              "sha256": "53fe7f221314a6ca2c3bbc4587599b9c6e5c3ec29d1d90d290a46b12b25f396e"
             }
           ],
           "standInSha256": {
@@ -4087,7 +4540,9 @@
             "src/hands/textures.ts": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088",
             "src/hands/tools.ts": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender/MPFB (hand_left.glb, hand_right.glb + 2048px PBR maps), loaded by src/hands/loader.ts; passed Q3 judgment at 71dec701b",
+          "sourceBranch": "quality3/hands",
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
         },
         {
           "unit": "hands",
@@ -4131,29 +4586,17 @@
           "unit": "hands",
           "id": "hands.pickup-messages",
           "name": "Floating world-space pick-up, drop, and door-seal messages",
-          "state": "stand-in",
+          "state": "built",
           "method": "world-text",
           "notes": "config/showcase.json messages: warm white #F6EFE0 serif letters with soft shadow, no panel, readDistanceM 1.5",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
-            },
-            {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
-            },
-            {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
-            },
-            {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
               "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "sha256": "f20a64408676191d6fc2062a46190c24ccd4bf12dd9f2c40cf8c5b7dddb4116e"
+            },
+            {
+              "path": "src/hands/font.ts",
+              "sha256": "fc9710289ca7520eae9eb390f2ed5a9b2cd6df050c5c551d9a73df2b3230e6ce"
             }
           ],
           "standInSha256": {
@@ -4163,7 +4606,11 @@
             "src/hands/textures.ts": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088",
             "src/hands/tools.ts": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
           },
-          "note": "Staging in code, a stand-in: code is the planned method (kit/03-METHOD.md, Words in the world), but two requirements do not hold yet — letters are drawn 64 px high on a 146 px canvas covering ~256 px at film height 2160 (~1.75 frame px per letter px, not sharp at film tier), and the face uses the machine's own Georgia/Times New Roman instead of a bundled SIL OFL font loaded before capture."
+          "note": "Rule-55 code-built words-in-the-world using bundled SIL OFL 1.1 Gelasio (@fontsource/gelasio@5.3.0, 256px canvas) in src/hands/font.ts and src/hands/tools.ts; passed Q3 judgment at 71dec701b",
+          "codeMethodKind": "words-in-the-world",
+          "methodSection": "Words in the world",
+          "sourceBranch": "quality3/hands",
+          "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
         }
       ]
     }

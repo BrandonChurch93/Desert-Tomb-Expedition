@@ -114,10 +114,10 @@ export const ARCH_MIRROR_AT: readonly [number, number, number] = GALLERY_LIGHTIN
 
 /** Which of the kit's parts each mesh serves (parts/PARTS.json ids, as the first bay names them). */
 export const ARCH_PART_IDS: Record<string, string> = {
-  pillar: 'pillars.painted-gilded-columns-and-pillars',
+  pillar: 'gallery.gilded-pillars',
   plinth: 'gallery.plinths-under-the-kings',
   plinth_broken: 'gallery.plinths-under-the-kings',
-  sand: 'ramp.stone-floor-slabs',
+  sand: 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s',
   wall_side: 'gallery.painted-side-walls-of-the-gallery',
   end_wall: 'gallery.painted-side-walls-of-the-gallery',
   end_wall_south: 'gallery.painted-side-walls-of-the-gallery',
@@ -125,9 +125,9 @@ export const ARCH_PART_IDS: Record<string, string> = {
   ceiling: 'gallery.star-painted-ceilings',
   ceiling_crack: 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s',
   floor: 'ramp.stone-floor-slabs',
-  torch: 'ramp.wall-torches-in-holders',
-  torch_holder: 'ramp.wall-torches-in-holders',
-  cobweb: 'ramp.cobwebs',
+  torch: 'gallery.wall-torches-in-holders',
+  torch_holder: 'gallery.wall-torches-in-holders',
+  cobweb: 'gallery.cobwebs',
 };
 
 /** Where a point of a placing's second UV set (glTF, v down) lies in the summed sheet (texture space, v down). */

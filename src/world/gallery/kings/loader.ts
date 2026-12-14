@@ -676,10 +676,11 @@ function buildFarBayKingClone(
       obj.castShadow = false;
       obj.receiveShadow = false;
       obj.renderOrder = slotRenderOrder;
+      const kingStandIn = isPartStandIn('gallery.gold-kings-eight-designs');
       obj.userData = {
-        standin: true,
-        isStandIn: true,
-        status: 'in work',
+        standin: kingStandIn,
+        isStandIn: kingStandIn,
+        status: kingStandIn ? 'in work' : 'built',
         builtBy: 'blender',
         areaId: '7',
         unit: 'gallery',
@@ -1014,10 +1015,11 @@ async function loadSingleKing(
       obj.castShadow = false;
       obj.receiveShadow = false;
       obj.renderOrder = slotRenderOrder;
+      const kingStandIn = isPartStandIn('gallery.gold-kings-eight-designs');
       obj.userData = {
-        standin: true,
-        isStandIn: true,
-        status: 'in work',
+        standin: kingStandIn,
+        isStandIn: kingStandIn,
+        status: kingStandIn ? 'in work' : 'built',
         builtBy: 'blender',
         areaId: '7',
         unit: 'gallery',
@@ -1682,7 +1684,15 @@ export async function loadGalleryKings(
 
   const group = new THREE.Group();
   group.name = 'gallery_in_work_kings';
-  group.userData = { standin: true, areaId: '7', unit: 'gallery', status: 'in work' };
+  const kingsStandIn = isPartStandIn('gallery.gold-kings-eight-designs');
+  group.userData = {
+    standin: kingsStandIn,
+    isStandIn: kingsStandIn,
+    areaId: '7',
+    unit: 'gallery',
+    partId: 'gallery.gold-kings-eight-designs',
+    status: kingsStandIn ? 'in work' : 'built',
+  };
 
   const loaded = await Promise.all(
     IN_WORK_KINGS.map((spec) =>

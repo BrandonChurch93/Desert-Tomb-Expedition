@@ -223,7 +223,7 @@ export function createBay1TorchFlame(
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = cfg.name;
     mesh.position.set(cfg.offset[0], cfg.offset[1], cfg.offset[2]);
-    mesh.userData = { standin: false, partId: 'ramp.wall-torches-in-holders' };
+    mesh.userData = { standin: false, partId: 'gallery.wall-torches-in-holders' };
     group.add(mesh);
     geos.push(geo);
     mats.push(mat);

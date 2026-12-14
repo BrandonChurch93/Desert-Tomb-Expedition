@@ -496,7 +496,7 @@ export function createGalleryTorchFires(
       const mesh = new THREE.Mesh(sp.geo, mat);
       mesh.position.set(sp.offset[0], sp.offset[1], sp.offset[2]);
       mesh.renderOrder = 10 + li;
-      mesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'ramp.wall-torches-in-holders' };
+      mesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'gallery.wall-torches-in-holders' };
       root.add(mesh);
       flameMats.push(mat);
       flameMeshes.push(mesh);
@@ -537,7 +537,7 @@ export function createGalleryTorchFires(
     glowMesh.position.set(0, 0.34, 0);
     glowMesh.scale.set(1.0, 1.32, 1.0);
     glowMesh.renderOrder = 9;
-    glowMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'ramp.wall-torches-in-holders' };
+    glowMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'gallery.wall-torches-in-holders' };
     root.add(glowMesh);
     disposables.push(glowMat);
 
