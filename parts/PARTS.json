@@ -1500,29 +1500,25 @@
           "unit": "pillars",
           "id": "pillars.hole-in-the-roof-with-its-sun-shaft",
           "name": "Hole in the roof, with its sun shaft",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 1; area: 4; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/pillars/geometry.ts",
-              "sha256": "fa6353794eba19777a82615e7c07d056d959e0bca99e5f6702043ffbdb5eeb59"
+              "path": "public/assets/pillars_treasury/hall_sun_shaft.glb",
+              "sha256": "c3409f73fbeb28b68ecdf6908b73744a45c36fa9c5789eeb4d6373d506abf1b6"
             },
             {
-              "path": "src/world/pillars/index.ts",
-              "sha256": "b387b17e8af6a2dad111452c3e868376f4eee2b8fe3f869e17fe54e5c2532064"
+              "path": "public/assets/pillars_treasury/hall_sun_shaft_alpha.png",
+              "sha256": "ae619d67b2fed90dd43c574ddc5ae56d9a679daaf2ef101425d4294189b7e701"
             },
             {
-              "path": "src/world/pillars/materials.ts",
-              "sha256": "df0d99faf854fe2de839f96d6a20b9f2cb3889ae83bba7b794bb4bf0d8355d4a"
+              "path": "public/assets/pillars_treasury/hall_sun_dust_atlas.png",
+              "sha256": "8a1e33058b40bfedcd05950b86dda5f70e897f1a510845b28dc4a128cbeca058"
             },
             {
-              "path": "src/world/pillars/spec.ts",
-              "sha256": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8"
-            },
-            {
-              "path": "src/world/pillars/textures.ts",
-              "sha256": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
+              "path": "pipeline/pillars/build_hall_sun_shaft.py",
+              "sha256": "c3465759bd8d5684b14fd34a29775d7498de187ab57b13f03f2af0b119e11a3c"
             }
           ],
           "standInSha256": {
@@ -1532,7 +1528,9 @@
             "src/world/pillars/spec.ts": "2a978f9d5e6917709add54741cc754852eb5bddabd5cc7d825506d7554b1c2e8",
             "src/world/pillars/textures.ts": "d735d005230079cb9d1bd9d1fd1ae332780de14947b9d8d8d47b27de20e4620e"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built volumetric roof-hole sun shaft cone & sunlit dust-mote quad GLB + baked god-ray alpha and dust-mote sprite maps via pipeline/pillars/build_hall_sun_shaft.py",
+          "sourceBranch": "candidate/pillars-sun-shaft-490",
+          "sourceCommit": "26cd6e5ec678b35a81373a91b6e32b19790bd95c"
         },
         {
           "unit": "pillars",
