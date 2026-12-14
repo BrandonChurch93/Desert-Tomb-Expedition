@@ -43,6 +43,7 @@ import {
   KING_UNLIT_CLEAR_COLOR,
   KING_UNLIT_EMISSIVE_FLOOR,
   applyKingSatinGold,
+  attachEscapeWallBackCull,
   isKingEscapeMode,
   onKingEscapeMode,
   kingTuneForSlot,
@@ -704,7 +705,11 @@ function buildFarBayKingClone(
       obj.material = material;
       obj.castShadow = false;
       obj.receiveShadow = false;
-      onKingEscapeMode((esc) => { obj.renderOrder = esc ? escRenderOrder : slotRenderOrder; });
+      const applyEscIdx = attachEscapeWallBackCull(obj, disposables);
+      onKingEscapeMode((esc) => {
+        obj.renderOrder = esc ? escRenderOrder : slotRenderOrder;
+        applyEscIdx(esc);
+      });
       obj.userData = {
         standin: true,
         isStandIn: true,
@@ -1067,7 +1072,11 @@ async function loadSingleKing(
       obj.material = material;
       obj.castShadow = false;
       obj.receiveShadow = false;
-      onKingEscapeMode((esc) => { obj.renderOrder = esc ? escRenderOrder : slotRenderOrder; });
+      const applyEscIdx = attachEscapeWallBackCull(obj, disposables);
+      onKingEscapeMode((esc) => {
+        obj.renderOrder = esc ? escRenderOrder : slotRenderOrder;
+        applyEscIdx(esc);
+      });
       obj.userData = {
         standin: true,
         isStandIn: true,

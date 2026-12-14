@@ -20,6 +20,7 @@ import {
   KING_UNLIT_CLEAR_COLOR,
   KING_UNLIT_EMISSIVE_FLOOR,
   applyKingSatinGold,
+  attachEscapeWallBackCull,
   isKingEscapeMode,
   onKingEscapeMode,
   kingUnlitShare,
@@ -347,7 +348,11 @@ export async function loadGalleryBay1(
         child.material = mat;
         child.castShadow = false;
         child.receiveShadow = false;
-        onKingEscapeMode((esc) => { child.renderOrder = esc ? 0 : -2; });
+        const applyEscIdx = part.id === 'king_left1' ? attachEscapeWallBackCull(child, disposables) : null;
+        onKingEscapeMode((esc) => {
+          child.renderOrder = esc ? 0 : -2;
+          applyEscIdx?.(esc);
+        });
         const bayPartStandIn = isPartStandIn(part.partId);
         child.userData = {
           standin: bayPartStandIn,

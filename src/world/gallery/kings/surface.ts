@@ -35,6 +35,118 @@ export function onKingEscapeMode(cb: (active: boolean) => void): void {
 }
 
 /**
+ * Convex camera bounding box K containing every reachable escape camera position in and
+ * immediately outside the Gallery of Kings (both aisles, centre line, hugging either wall up to
+ * the plinth front, fallen-king side turn, both end doorways + 1 step into Burial Chamber and
+ * Key Room, lowest crouch/floor to highest recoil/film eye height, and all fixed/seeded/film views).
+ */
+export const ESCAPE_CAMERA_VOLUME = {
+  minX: -2.85,
+  maxX: 2.85,
+  minY: -2.60,
+  maxY: -0.20,
+  minZ: -109.50,
+  maxZ: -67.50,
+  margin: 0.02,
+} as const;
+
+/**
+ * Build a cached escape-mode index buffer for a FrontSide standing gallery king mesh using the
+ * exact linear plane test over the convex camera volume K: a triangle is omitted only if
+ * max_{C in K} n . (C - v_i) < -margin for all three vertices v_0, v_1, v_2.
+ * Such triangles are mathematically back-facing from every camera point C inside K.
+ */
+export function buildEscapeWallCulledIndex(mesh: THREE.Mesh): THREE.BufferAttribute | null {
+  const geom = mesh.geometry;
+  const posAttr = geom.getAttribute('position');
+  const idxAttr = geom.getIndex();
+  if (!posAttr || !idxAttr) return null;
+
+  mesh.updateWorldMatrix(true, false);
+  const mw = mesh.matrixWorld;
+  if (mw.determinant() <= 0) return null;
+
+  const { minX, maxX, minY, maxY, minZ, maxZ, margin } = ESCAPE_CAMERA_VOLUME;
+  const arr = idxAttr.array;
+  const kept: number[] = [];
+  const v0 = new THREE.Vector3();
+  const v1 = new THREE.Vector3();
+  const v2 = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const n = new THREE.Vector3();
+
+  for (let i = 0; i < arr.length; i += 3) {
+    const a = arr[i];
+    const b = arr[i + 1];
+    const c = arr[i + 2];
+    v0.fromBufferAttribute(posAttr, a).applyMatrix4(mw);
+    v1.fromBufferAttribute(posAttr, b).applyMatrix4(mw);
+    v2.fromBufferAttribute(posAttr, c).applyMatrix4(mw);
+
+    e1.subVectors(v1, v0);
+    e2.subVectors(v2, v0);
+    n.crossVectors(e1, e2);
+    const lenSq = n.lengthSq();
+    if (lenSq > 1e-18) {
+      const invLen = 1 / Math.sqrt(lenSq);
+      const nx = n.x * invLen;
+      const ny = n.y * invLen;
+      const nz = n.z * invLen;
+      const maxCamX = nx > 0 ? maxX : minX;
+      const maxCamY = ny > 0 ? maxY : minY;
+      const maxCamZ = nz > 0 ? maxZ : minZ;
+      const md0 = nx * (maxCamX - v0.x) + ny * (maxCamY - v0.y) + nz * (maxCamZ - v0.z);
+      const md1 = nx * (maxCamX - v1.x) + ny * (maxCamY - v1.y) + nz * (maxCamZ - v1.z);
+      const md2 = nx * (maxCamX - v2.x) + ny * (maxCamY - v2.y) + nz * (maxCamZ - v2.z);
+      if (md0 < -margin && md1 < -margin && md2 < -margin) {
+        continue;
+      }
+    }
+    kept.push(a, b, c);
+  }
+
+  mesh.userData.escapeCullStats = {
+    fullTris: arr.length / 3,
+    keptTris: kept.length / 3,
+    removedTris: (arr.length - kept.length) / 3,
+  };
+  if (kept.length === arr.length) return null;
+  const typed = arr instanceof Uint32Array ? new Uint32Array(kept) : new Uint16Array(kept);
+  return new THREE.BufferAttribute(typed, 1);
+}
+
+/**
+ * Attach lazy escape-only wall-facing back-triangle culling to a standing king mesh.
+ * Outside escape mode the original index buffer stays active (0 px impact).
+ */
+export function attachEscapeWallBackCull(
+  mesh: THREE.Mesh,
+  disposables?: Array<{ dispose(): void }>,
+): (esc: boolean) => void {
+  let built = false;
+  let fullIdx: THREE.BufferAttribute | null = null;
+  let escIdx: THREE.BufferAttribute | null = null;
+  return (esc: boolean): void => {
+    if (esc) {
+      if (!built) {
+        built = true;
+        const culled = buildEscapeWallCulledIndex(mesh);
+        if (culled) {
+          mesh.geometry = mesh.geometry.clone();
+          disposables?.push(mesh.geometry);
+          fullIdx = mesh.geometry.getIndex();
+          escIdx = culled;
+        }
+      }
+      if (escIdx) mesh.geometry.setIndex(escIdx);
+    } else if (fullIdx) {
+      mesh.geometry.setIndex(fullIdx);
+    }
+  };
+}
+
+/**
  * Unlit-gallery floor constants (quality3 Trial 148b):
  * - KING_UNLIT_CLEAR_COLOR clears king sumTarget lightmaps (diffuse channel, cool-weighted against warm uGalleryTint).
  * - KING_UNLIT_EMISSIVE_FLOOR adds a faint neutral-cool emissive floor on king MeshStandardMaterials so high-metalness
