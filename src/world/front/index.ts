@@ -980,7 +980,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 heroSandDrifts.visible = false;
               }
 
-              if (tombFacadeAsset && heroColossi) {
+              if (tombFacadeAsset && (heroSandDrifts || heroColossi)) {
                 const sculptedFacadeGeo = mergeIndexedGeometryParts(
                   [{ geometry: tombFacadeAsset.geometry.clone(), sandFlag: 0 }],
                   true,
@@ -1002,17 +1002,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 heroFacade.material = tombFacadeMat;
                 heroFacade.renderOrder = -1;
 
+                const courtHost = heroSandDrifts ?? heroColossi!;
                 const mergedCourtGeo = mergeIndexedGeometryParts(
                   partsToMerge.map(({ geo, isSand }) => ({ geometry: geo, sandFlag: isSand })),
                   true,
                 );
                 clonedHeroGeometries.push(mergedCourtGeo);
-                heroColossi.geometry = mergedCourtGeo;
-                heroColossi.material = unifiedCourtMat;
-                heroColossi.castShadow = false;
-                heroColossi.receiveShadow = false;
-                heroColossi.renderOrder = -1;
-                heroColossi.visible = true;
+                courtHost.geometry = mergedCourtGeo;
+                courtHost.material = unifiedCourtMat;
+                courtHost.castShadow = false;
+                courtHost.receiveShadow = false;
+                courtHost.renderOrder = -1;
+                courtHost.visible = true;
               } else {
                 const mergedCourtGeo = mergeIndexedGeometryParts(
                   partsToMerge.map(({ geo, isSand }) => ({ geometry: geo, sandFlag: isSand })),
