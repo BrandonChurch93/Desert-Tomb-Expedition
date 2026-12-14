@@ -12,7 +12,7 @@
   "triangles": 20668,
   "drawCalls": 2,
   "glbMb": 0.645,
-  "textureMb": 17.995
+  "textureMb": 16.05
  },
  "assets": [
   {
@@ -42,13 +42,13 @@
     },
     "orm": {
      "file": "hall_pillars_orm.png",
-     "px": 2048,
-     "bytes": 2093097,
-     "mb": 2.093,
-     "sha256": "4a3acec6e7f45799aba422e456f6fd95cf4fea1091e2a42891a2ba2ad5cc8b0c"
+     "px": 512,
+     "bytes": 148624,
+     "mb": 0.149,
+     "sha256": "7368cbf88796f96906bd9a85c5c9f7ddec903b56c672f6add73017bb2c7ab577"
     }
    },
-   "textureMb": 9.768,
+   "textureMb": 7.823,
    "emissive": false,
    "emissiveNote": "matte sandstone, pigment and gold leaf: no emissive map, nothing glows of itself",
    "replaces": [
