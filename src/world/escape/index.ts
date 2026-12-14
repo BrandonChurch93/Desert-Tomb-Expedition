@@ -29,6 +29,12 @@ import {
   upgradeEscapeUnitInBrowser,
   type LoadedEscapeHeroAsset,
 } from './heroLoader';
+import {
+  computeEscapeNightBlend,
+  ESCAPE_NIGHT_SPEC,
+  EscapeNightAtmosphereController,
+} from './nightSky';
+import { EscapeGalleryCollapseController } from './galleryCollapseFx';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -161,6 +167,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   group.add(moonLight, moonLight.target);
 
   const lights: THREE.Light[] = [rescueSpotLight, moonLight];
+  const nightAtmosphere = new EscapeNightAtmosphereController(seed);
+  const galleryCollapseFx = new EscapeGalleryCollapseController(seed);
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
@@ -181,16 +189,21 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const activeScale = 0.25 + 0.75 * Math.min(1, progress * 1.4 + 0.15);
     for (let i = 0; i < seeds.length; i++) {
       const s = seeds[i];
-      const cycle = (s.phase + t * s.speed * (0.45 + 0.75 * progress) + progress * 0.55) % 1;
-      // Gravity-accelerated fall curve
-      const fallT = cycle * cycle;
-      const y = s.startY + (s.endY - s.startY) * fallT;
-      tmpPos.set(s.x, y, s.z);
-      tmpEuler.set(
-        s.rotX + (t * s.spinX + progress * 2.1),
-        s.rotY + (t * s.spinY + progress * 1.4),
-        s.rotZ + (t * s.spinZ + progress * 1.8),
-      );
+      if (s.speed === 0) {
+        tmpPos.set(s.x, s.endY, s.z);
+        tmpEuler.set(s.rotX, s.rotY, s.rotZ);
+      } else {
+        const cycle = (s.phase + t * s.speed * (0.45 + 0.75 * progress) + progress * 0.55) % 1;
+        // Gravity-accelerated fall curve
+        const fallT = cycle * cycle;
+        const y = s.startY + (s.endY - s.startY) * fallT;
+        tmpPos.set(s.x, y, s.z);
+        tmpEuler.set(
+          s.rotX + (t * s.spinX + progress * 2.1),
+          s.rotY + (t * s.spinY + progress * 1.4),
+          s.rotZ + (t * s.spinZ + progress * 1.8),
+        );
+      }
       tmpQuat.setFromEuler(tmpEuler);
       tmpScale.set(s.scaleX * activeScale, s.scaleY * activeScale, s.scaleZ * activeScale);
       dummyMat.compose(tmpPos, tmpQuat, tmpScale);
@@ -201,8 +214,40 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const applyState = (t: number): void => {
     group.visible = active;
+    const pastCanyonMouth = progress >= 0.98;
+    const deepInteriorEscape = progress < 0.60;
     rescueSpotLight.visible = active && progress > 0.01;
+    // Past the canyon mouth (escape.s13b, progress >= 0.98) or deep inside the
+    // tomb (escape.s12, progress < 0.60, >110 m from canyon-mouth light with
+    // distance 34 m), rescueSpotLight lights zero pixels; detaching it from the
+    // scene graph avoids a wasted per-pixel SpotLight PBR pass in SwiftShader
+    // while keeping rescueSpotLight.visible intact for unit state contracts.
+    if (pastCanyonMouth || deepInteriorEscape) {
+      if (rescueSpotLight.parent === group) {
+        group.remove(rescueSpotLight, rescueSpotLight.target);
+      }
+    } else if (rescueSpotLight.parent !== group) {
+      group.add(rescueSpotLight, rescueSpotLight.target);
+    }
     moonLight.visible = active;
+    geom.sandFloodInteriorMesh.visible = !pastCanyonMouth;
+    geom.sandFloodRampMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
+    geom.sandConesMesh.visible = !pastCanyonMouth;
+    geom.sandCurtainsMesh.visible = !pastCanyonMouth;
+    geom.fallingKingMesh.visible = !pastCanyonMouth;
+    geom.doorwayHeapMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
+    geom.brokenLintelsMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
+    geom.ceilingChunksMesh.visible = !pastCanyonMouth;
+    geom.rubbleBlocksMesh.visible = !pastCanyonMouth;
+    geom.dustSheetsMesh.visible = !pastCanyonMouth;
+    for (const heroName of [
+      'escape_hero_doorway_frame',
+      'escape_hero_doorway_masonry',
+      'escape_hero_fractured_lintels',
+    ]) {
+      const h = group.getObjectByName(heroName);
+      if (h) h.visible = !deepInteriorEscape;
+    }
 
     // 1. Rising sculpted desert-sand flood planes (Areas 8..4 interior + Area 3 ramp)
     const floodOffset =
@@ -241,39 +286,205 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const tremor = smoothNoise(seed, TREMOR_STREAM, 0, t * 8.5) * 0.025 * (0.25 + 0.75 * progress);
     geom.brokenLintelsMesh.position.set(tremor, Math.abs(tremor) * 0.5, 0);
 
-    // 6. Falling painted ceiling chunks & sandstone rubble blocks
-    updateInstancedFalling(geom.ceilingChunksMesh, geom.ceilingChunkSeeds, t);
-    updateInstancedFalling(geom.rubbleBlocksMesh, geom.rubbleBlockSeeds, t);
+    const nightBlend = computeEscapeNightBlend(active, progress);
+    // Once fully outside the sealed tomb (nightBlend >= 0.99, s13a / s13b), cull deep-interior-only
+    // escape collapse meshes occluded behind the sealed doorway breach at z = 0.82 (keep
+    // sandCurtainsMesh, sandConesMesh, doorwayHeapMesh, and doorway_masonry visible).
+    const showDeepInterior = nightBlend < 0.99;
+
+    // 6. Falling painted ceiling chunks & sandstone rubble blocks (skip matrix uploads when hidden outside)
+    if (showDeepInterior) {
+      updateInstancedFalling(geom.ceilingChunksMesh, geom.ceilingChunkSeeds, t);
+      updateInstancedFalling(geom.rubbleBlocksMesh, geom.rubbleBlockSeeds, t);
+    }
 
     // 7. Rolling dust/haze sheets & swirling debris/sparks
     const dustPulse = 0.9 + 0.1 * Math.sin(t * 0.9 + seed * 0.17);
-    materials.dustHazeSheet.opacity = (0.12 + 0.3 * progress) * dustPulse;
+    materials.dustHazeSheet.opacity = (0.30 + 0.28 * progress) * dustPulse;
     geom.dustSheetsMesh.position.x = Math.sin(t * 0.35) * 0.22;
 
-    const sparkSeeds = geom.debrisSparkSeeds;
-    for (let i = 0; i < sparkSeeds.length; i++) {
-      const sp = sparkSeeds[i];
-      const ang = sp.phase + t * sp.speed;
-      tmpPos.set(
-        sp.baseX + Math.sin(ang) * sp.radius,
-        sp.baseY + Math.cos(ang * 0.77) * sp.radius * 0.65,
-        sp.baseZ + Math.sin(ang * 0.63 + 1.2) * sp.radius,
-      );
-      tmpEuler.set(ang * 0.8, ang * 1.1, ang * 0.5);
-      tmpQuat.setFromEuler(tmpEuler);
-      const sScale = sp.scale * (0.4 + 0.6 * progress);
-      tmpScale.set(sScale, sScale, sScale);
-      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
-      geom.debrisSparksMesh.setMatrixAt(i, dummyMat);
+    if (showDeepInterior) {
+      const sparkSeeds = geom.debrisSparkSeeds;
+      for (let i = 0; i < sparkSeeds.length; i++) {
+        const sp = sparkSeeds[i];
+        const ang = sp.phase + t * sp.speed;
+        tmpPos.set(
+          sp.baseX + Math.sin(ang) * sp.radius,
+          sp.baseY + Math.cos(ang * 0.77) * sp.radius * 0.65,
+          sp.baseZ + Math.sin(ang * 0.63 + 1.2) * sp.radius,
+        );
+        tmpEuler.set(ang * 0.8, ang * 1.1, ang * 0.5);
+        tmpQuat.setFromEuler(tmpEuler);
+        const sScale = sp.scale * (0.4 + 0.6 * progress);
+        tmpScale.set(sScale, sScale, sScale);
+        dummyMat.compose(tmpPos, tmpQuat, tmpScale);
+        geom.debrisSparksMesh.setMatrixAt(i, dummyMat);
+      }
+      finishInstanceUpdate(geom.debrisSparksMesh);
     }
-    finishInstanceUpdate(geom.debrisSparksMesh);
 
-    // 8. Blinding warm canyon-mouth daylight rescue shaft intensifies toward exit rescue
+    // 8. Rescue spot light intensity; daylight shaft cones stay off whenever escape is active
+    // so they never disagree with Entry Ramp's night-escape daylight gate (m.escapeActive in blockout.ts:1280).
     const shimmer = 0.92 + 0.08 * smoothNoise(seed, SHIMMER_STREAM, 0, t * 2.4);
     const rescueStrength = (0.22 + 0.78 * Math.pow(progress, 0.8)) * shimmer;
-    materials.daylightShaftOuter.opacity = 0.34 * rescueStrength;
-    materials.daylightShaftCore.opacity = 0.56 * rescueStrength;
+    materials.daylightShaftOuter.opacity = 0;
+    materials.daylightShaftCore.opacity = 0;
+    geom.daylightShaftOuterMesh.visible = false;
+    geom.daylightShaftCoreMesh.visible = false;
     rescueSpotLight.intensity = ESCAPE_LIGHTING.rescueDaylight.maxIntensity * rescueStrength;
+
+    // 9. Exterior night transition (SR4 13a / 13b): smooth twilight crossfade across progress 0.58..0.90
+    geom.sandFloodInteriorMesh.visible = showDeepInterior;
+    geom.sandFloodRampMesh.visible = showDeepInterior;
+    geom.dustSheetsMesh.visible = showDeepInterior;
+    geom.ceilingChunksMesh.visible = showDeepInterior;
+    geom.rubbleBlocksMesh.visible = showDeepInterior;
+    geom.brokenLintelsMesh.visible = showDeepInterior && !pastCanyonMouth && !deepInteriorEscape;
+    geom.fallingKingMesh.visible = showDeepInterior;
+    geom.fallenKingMesh.visible = showDeepInterior;
+    for (const occludedOutside of [
+      'escape_hero_broken_pillar_drums',
+      'escape_hero_doorway_frame',
+      'escape_hero_fractured_lintels',
+    ]) {
+      const h = group.getObjectByName(occludedOutside);
+      if (h) h.visible = showDeepInterior && !deepInteriorEscape;
+    }
+
+    nightAtmosphere.apply(group, nightBlend, t);
+    galleryCollapseFx.apply(group, active, progress);
+    if (nightBlend > 0.001) {
+      // Smoothly swing moonlight to grazing high-left-behind-camera angle past s13a
+      // (progress 0.93..0.99) so s13b's twin mesas and canyon ridges catch a faint
+      // moonlit rim and plane separation while s13a (0.92) stays unchanged.
+      const s13bSwingRaw = Math.max(0, Math.min(1, (progress - 0.93) / 0.06));
+      const s13bSwing = s13bSwingRaw * s13bSwingRaw * (3 - 2 * s13bSwingRaw);
+      const targetMoonColorHex =
+        s13bSwing > 0.001 ? ESCAPE_NIGHT_SPEC.s13bMoonColorHex : ESCAPE_NIGHT_SPEC.moonColorHex;
+      const targetMoonIntensity =
+        ESCAPE_NIGHT_SPEC.moonIntensity +
+        (ESCAPE_NIGHT_SPEC.s13bMoonIntensity - ESCAPE_NIGHT_SPEC.moonIntensity) * s13bSwing;
+      const targetMoonPosX =
+        ESCAPE_NIGHT_SPEC.moonPosition[0] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonPosition[0] - ESCAPE_NIGHT_SPEC.moonPosition[0]) * s13bSwing;
+      const targetMoonPosY =
+        ESCAPE_NIGHT_SPEC.moonPosition[1] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonPosition[1] - ESCAPE_NIGHT_SPEC.moonPosition[1]) * s13bSwing;
+      const targetMoonPosZ =
+        ESCAPE_NIGHT_SPEC.moonPosition[2] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonPosition[2] - ESCAPE_NIGHT_SPEC.moonPosition[2]) * s13bSwing;
+      const targetMoonTgtX =
+        ESCAPE_NIGHT_SPEC.moonTarget[0] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonTarget[0] - ESCAPE_NIGHT_SPEC.moonTarget[0]) * s13bSwing;
+      const targetMoonTgtY =
+        ESCAPE_NIGHT_SPEC.moonTarget[1] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonTarget[1] - ESCAPE_NIGHT_SPEC.moonTarget[1]) * s13bSwing;
+      const targetMoonTgtZ =
+        ESCAPE_NIGHT_SPEC.moonTarget[2] +
+        (ESCAPE_NIGHT_SPEC.s13bMoonTarget[2] - ESCAPE_NIGHT_SPEC.moonTarget[2]) * s13bSwing;
+
+      moonLight.color
+        .setHex(ESCAPE_LIGHTING.nightMoon.color)
+        .lerp(new THREE.Color(targetMoonColorHex), nightBlend);
+      moonLight.intensity =
+        ESCAPE_LIGHTING.nightMoon.intensity +
+        (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * nightBlend;
+      moonLight.position.set(
+        ESCAPE_LIGHTING.nightMoon.position[0] +
+          (targetMoonPosX - ESCAPE_LIGHTING.nightMoon.position[0]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.position[1] +
+          (targetMoonPosY - ESCAPE_LIGHTING.nightMoon.position[1]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.position[2] +
+          (targetMoonPosZ - ESCAPE_LIGHTING.nightMoon.position[2]) * nightBlend,
+      );
+      moonLight.target.position.set(
+        ESCAPE_LIGHTING.nightMoon.target[0] +
+          (targetMoonTgtX - ESCAPE_LIGHTING.nightMoon.target[0]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.target[1] +
+          (targetMoonTgtY - ESCAPE_LIGHTING.nightMoon.target[1]) * nightBlend,
+        ESCAPE_LIGHTING.nightMoon.target[2] +
+          (targetMoonTgtZ - ESCAPE_LIGHTING.nightMoon.target[2]) * nightBlend,
+      );
+      rescueSpotLight.color
+        .setHex(ESCAPE_LIGHTING.rescueDaylight.color)
+        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.facadeSpotColorHex), nightBlend);
+      rescueSpotLight.intensity =
+        rescueSpotLight.intensity +
+        (ESCAPE_NIGHT_SPEC.facadeSpotIntensity - rescueSpotLight.intensity) * nightBlend;
+      rescueSpotLight.penumbra = 0.65 + (0.85 - 0.65) * nightBlend;
+      rescueSpotLight.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2]) * nightBlend,
+      );
+      rescueSpotLight.target.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1]) * nightBlend,
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2] +
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2]) * nightBlend,
+      );
+      const shaftFade = 1 - nightBlend;
+      materials.daylightShaftOuter.opacity = 0;
+      materials.daylightShaftCore.opacity = 0;
+      geom.daylightShaftOuterMesh.visible = false;
+      geom.daylightShaftCoreMesh.visible = false;
+      // Fade glowing interior debris sparks & warm dust haze out into cool moonlit mist outside
+      geom.debrisSparksMesh.visible = active && nightBlend < 0.98;
+      materials.debrisSpark.opacity = 0.92 * shaftFade;
+      materials.dustHazeSheet.color
+        .setHex(0xe6c893)
+        .lerp(new THREE.Color(0x8eaad6), nightBlend);
+      materials.dustHazeSheet.opacity *= 1 - 0.72 * nightBlend;
+      // Compensate for the warm golden-ochre sandCurtain albedo (r:1.0, g:0.88, b:0.56)
+      // with a cool slate-silver multiplier at night so the pouring doorway sand trickle
+      // reads as neutral silver-moonlit limestone dust matching the impact mist below (SR4 13a)
+      materials.sandCurtain.color
+        .setHex(0xfff3d4)
+        .lerp(new THREE.Color(0x6c7c98), nightBlend);
+      materials.sandCurtain.emissive
+        .setHex(0xdcb978)
+        .lerp(new THREE.Color(0x282e3a), nightBlend);
+      materials.sandCurtain.emissiveIntensity = 0.72 + (0.14 - 0.72) * nightBlend;
+      materials.sandCurtain.opacity *= 1 - 0.56 * nightBlend;
+    } else {
+      moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
+      moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;
+      moonLight.position.set(
+        ESCAPE_LIGHTING.nightMoon.position[0],
+        ESCAPE_LIGHTING.nightMoon.position[1],
+        ESCAPE_LIGHTING.nightMoon.position[2],
+      );
+      moonLight.target.position.set(
+        ESCAPE_LIGHTING.nightMoon.target[0],
+        ESCAPE_LIGHTING.nightMoon.target[1],
+        ESCAPE_LIGHTING.nightMoon.target[2],
+      );
+      rescueSpotLight.color.setHex(ESCAPE_LIGHTING.rescueDaylight.color);
+      rescueSpotLight.penumbra = 0.65;
+      rescueSpotLight.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2],
+      );
+      rescueSpotLight.target.position.set(
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1],
+        ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2],
+      );
+      geom.daylightShaftOuterMesh.visible = false;
+      geom.daylightShaftCoreMesh.visible = false;
+      geom.debrisSparksMesh.visible = active;
+      materials.debrisSpark.opacity = 0.92;
+      materials.dustHazeSheet.color.setHex(0xf4dfb4);
+      materials.sandCurtain.color.setHex(0xfff3d4);
+      materials.sandCurtain.emissive.setHex(0xdcb978);
+      materials.sandCurtain.emissiveIntensity = 0.72;
+    }
   };
 
   const setEscapeProgress = (p: number): void => {
@@ -335,6 +546,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const dispose = (): void => {
     disposed = true;
+    nightAtmosphere.dispose();
+    galleryCollapseFx.dispose();
     for (const h of heroDisposables) h.dispose();
     heroDisposables.length = 0;
     for (const d of geom.disposables) d.dispose();

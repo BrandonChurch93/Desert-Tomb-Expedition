@@ -8,7 +8,7 @@ import type { EscapeTextureAtlas } from './textures';
 export interface EscapeMaterials {
   readonly desertSandFlood: THREE.MeshStandardMaterial;
   readonly desertSandCone: THREE.MeshStandardMaterial;
-  readonly sandCurtain: THREE.MeshStandardMaterial;
+  readonly sandCurtain: THREE.MeshLambertMaterial;
   readonly crackedSandstone: THREE.MeshStandardMaterial;
   readonly brokenLintel: THREE.MeshStandardMaterial;
   readonly starCeilingChunk: THREE.MeshStandardMaterial;
@@ -29,6 +29,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     bumpMap: atlas.desertSand.bumpMap,
     bumpScale: 0.045,
     color: 0xd9ba8a,
+    vertexColors: true,
     roughness: 0.92,
     metalness: 0.0,
   });
@@ -45,14 +46,14 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     metalness: 0.0,
   });
 
-  const sandCurtain = new THREE.MeshStandardMaterial({
+  const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'escape_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xe8cc9c,
-    roughness: 0.9,
-    metalness: 0.0,
+    color: 0xfff3d4,
+    emissive: new THREE.Color(0xdcb978),
+    emissiveIntensity: 0.72,
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.72,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -110,7 +111,8 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
   const dustHazeSheet = new THREE.MeshBasicMaterial({
     name: 'escape_dust_haze_sheet',
     map: atlas.dustHaze,
-    color: 0xe6c893,
+    color: 0xf4dfb4,
+    vertexColors: true,
     transparent: true,
     opacity: 0.34,
     side: THREE.DoubleSide,
