@@ -50,6 +50,7 @@ import {
   buildPryBar,
   buildSunDisc,
   buildTorchHolderMesh,
+  MESSAGE_VISUAL_STYLE,
   createFloatingWordSprite,
   upgradeBlockoutToolsInBrowser,
   type ExplorerHandsPair,
@@ -314,6 +315,10 @@ export class BlockoutScene {
   private readonly doorHoldStats = new Map<string, DoorHoldStat>(
     DOOR_HOLD_SPECS.map((s) => [s.id, { ...s, holdMs: 0, holdTicks: 0 }]),
   );
+  private activeDoorHold: { spec: DoorHoldSpec; elapsedMs: number } | null = null;
+  private doorHoldCueSprite: THREE.Sprite | null = null;
+  private doorHoldDustPoints: THREE.Points | null = null;
+  private doorHoldDustSeeds: Float32Array | null = null;
   private prefetchChainStarted = false;
   readonly firstCampReady: Promise<void>;
 
@@ -866,28 +871,33 @@ export class BlockoutScene {
     }
   }
 
+  private static readonly WALK_PREFETCH_ORDER = [
+    'ramp_corridors',
+    'pillars_treasury',
+    'bridge_keyroom',
+    'gallery_hall',
+    'gallery_kings_near',
+    'gallery_kings_far',
+    'gallery_scorpion',
+    'burial_escape',
+  ] as const;
+
   /**
-   * Starts a strict walk-order concurrency-2 prefetch queue immediately after first frame
-   * (idempotent). Keeping 2 groups in flight saturates bandwidth and decode throughput
+   * Starts a strict walk-order prefetch queue immediately after first frame (idempotent).
+   * Loads `ramp_corridors` solo first so Door 1 gets 100% of the pipe, then pipelines
+   * the remaining rooms at concurrency 2 so network fetches overlap CPU decode/GPU upload
    * without letting far-off rooms starve the next door ahead of the walker.
    */
   startPrefetchChain(): void {
     if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
     if (typeof window === 'undefined') return;
     this.prefetchChainStarted = true;
-    const queue = [
-      'ramp_corridors',
-      'pillars_treasury',
-      'gallery_hall',
-      'bridge_keyroom',
-      'gallery_kings_far',
-      'gallery_kings_near',
-      'gallery_scorpion',
-      'burial_escape',
-    ] as const;
+    const queue = BlockoutScene.WALK_PREFETCH_ORDER;
     void (async () => {
       if (this.disposed) return;
-      let cursor = 0;
+      await this.triggerGroupById(queue[0], null);
+      if (this.disposed) return;
+      let cursor = 1;
       const runWorker = async (): Promise<void> => {
         while (!this.disposed && cursor < queue.length) {
           const id = queue[cursor++];
@@ -905,23 +915,149 @@ export class BlockoutScene {
     this.startPrefetchChain();
   }
 
-  /** Live-mode area-gated preloader: safety fallback if the walker nears an untriggered room. */
+  private earlierGroupsReady(targetId: string): boolean {
+    for (const id of BlockoutScene.WALK_PREFETCH_ORDER) {
+      if (id === targetId) return true;
+      if (this.deferredGroups.get(id)?.status.ready !== true) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Live-mode area-before-it preloader (Ruling 490z #3a): starts fetching each area's files
+   * as soon as the walker enters the area before it, while keeping strict door-arrival priority
+   * so later rooms never steal bandwidth from an unready earlier door at 10 Mbps.
+   */
   ensureUnitsForZ(z: number): void {
     if (!this.deferInterior || !Number.isFinite(z)) return;
-    if (z <= 54.0) this.startPostFirstFrameAssets(z);
-    if (z <= 45.0) void this.triggerGroupById('ramp_corridors', z);
-    if (z <= 12.0) void this.triggerGroupById('pillars_treasury', z);
-    if (z <= -16.0) void this.triggerGroupById('bridge_keyroom', z);
-    if (z <= -36.0) void this.triggerGroupById('gallery_hall', z);
-    if (z <= -42.0) void this.triggerGroupById('gallery_kings_near', z);
-    if (z <= -62.0) void this.triggerGroupById('gallery_kings_far', z);
-    if (z <= -68.0) void this.triggerGroupById('gallery_scorpion', z);
-    if (z <= -76.0) void this.triggerGroupById('burial_escape', z);
+    // Area 1 Camp (z <= 54) -> fetch Area 2/3 Ramp & Corridors
+    if (z <= 54.0) {
+      this.startPostFirstFrameAssets(z);
+      void this.triggerGroupById('ramp_corridors', z);
+    }
+    // Area 2 Tomb Front (z <= 30) -> fetch Area 4/5 Pillars & Treasury once Door 1 is ready
+    if (z <= 30.0 && this.earlierGroupsReady('pillars_treasury')) {
+      void this.triggerGroupById('pillars_treasury', z);
+    }
+    // Area 3 Ramp (z <= 12) -> fetch Area 5/6 Bridge & Key Room once Door 2 is ready
+    if (z <= 12.0 && this.earlierGroupsReady('bridge_keyroom')) {
+      void this.triggerGroupById('bridge_keyroom', z);
+    }
+    // Area 4 Pillars (z <= -18) -> fetch Area 7 Gallery South Door once Door 3 is ready
+    if (z <= -18.0 && this.earlierGroupsReady('gallery_hall')) {
+      void this.triggerGroupById('gallery_hall', z);
+    }
+    if (z <= -18.0 && this.earlierGroupsReady('gallery_kings_near')) {
+      void this.triggerGroupById('gallery_kings_near', z);
+    }
+    // Area 5/6 Bridge & Key Room (z <= -50) -> fetch far kings, scorpion & Burial/Escape once Door 4 is ready
+    if (z <= -50.0 && this.earlierGroupsReady('gallery_kings_far')) {
+      void this.triggerGroupById('gallery_kings_far', z);
+    }
+    if (z <= -50.0 && this.earlierGroupsReady('gallery_scorpion')) {
+      void this.triggerGroupById('gallery_scorpion', z);
+    }
+    if (z <= -50.0 && this.earlierGroupsReady('burial_escape')) {
+      void this.triggerGroupById('burial_escape', z);
+    }
   }
 
   /** Read-only status of live-mode deferred asset groups (empty array in eager/capture mode). */
   getDeferredLoadStatus(): DeferredLoadGroupStatus[] {
     return [...this.deferredGroups.values()].map((e) => ({ ...e.status }));
+  }
+
+  /**
+   * Updates the in-world door-grinding cue (Ruling 490z #3b): after 0.3 s of any remaining hold,
+   * shows falling sand dust from the lintel with subtle stone-grinding shudder and one line in
+   * the existing pickup-message floating-word style (no fade, no spinner, no progress bar).
+   */
+  private updateDoorHoldCue(floorY: number): void {
+    const hold = this.activeDoorHold;
+    const showCue = Boolean(hold && hold.elapsedMs >= 300);
+    if (!showCue || !hold) {
+      if (this.doorHoldCueSprite) this.doorHoldCueSprite.visible = false;
+      if (this.doorHoldDustPoints) this.doorHoldDustPoints.visible = false;
+      return;
+    }
+
+    const tS = hold.elapsedMs * 0.001;
+    const gateZ = hold.spec.gateZ;
+    const shudderX = Math.sin(tS * 44.0) * 0.012;
+
+    if (!this.doorHoldCueSprite) {
+      const sprite = createFloatingWordSprite({
+        thing: 'torch',
+        kind: 'take',
+        text: 'Stone door grinding — stand clear',
+        worldPosition: [0, floorY + 1.55, gateZ - 0.85],
+        atReadingDistance: true,
+        strongShadow: true,
+        style: MESSAGE_VISUAL_STYLE,
+        opacity: 1,
+      });
+      sprite.name = 'door_hold_grinding_cue';
+      sprite.userData = {
+        ...sprite.userData,
+        unit: 'hands',
+        partId: 'hands.pickup-messages',
+        isStandIn: true,
+        standin: true,
+      };
+      this.doorHoldCueSprite = sprite;
+      this.messagesGroup.add(sprite);
+    }
+    this.doorHoldCueSprite.visible = true;
+    this.doorHoldCueSprite.position.set(shudderX * 0.4, floorY + 1.55, gateZ - 0.85);
+    if (this.doorHoldCueSprite.material instanceof THREE.SpriteMaterial) {
+      this.doorHoldCueSprite.material.opacity = 1;
+    }
+
+    // Falling lintel dust motes (deterministic, zero extra textures)
+    const COUNT = 28;
+    if (!this.doorHoldDustPoints) {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(COUNT * 3);
+      const seeds = new Float32Array(COUNT * 3);
+      for (let i = 0; i < COUNT; i++) {
+        const s1 = ((i * 37 + 11) % 97) / 97;
+        const s2 = ((i * 53 + 23) % 89) / 89;
+        const s3 = ((i * 71 + 7) % 83) / 83;
+        seeds[i * 3 + 0] = (s1 - 0.5) * 1.9; // lateral spread across doorway
+        seeds[i * 3 + 1] = s2; // initial vertical phase
+        seeds[i * 3 + 2] = (s3 - 0.5) * 0.35; // depth jitter near threshold
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({
+        color: 0xd8bd8a,
+        size: 0.055,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.78,
+        depthWrite: false,
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.name = 'door_hold_lintel_dust';
+      pts.frustumCulled = false;
+      this.doorHoldDustSeeds = seeds;
+      this.doorHoldDustPoints = pts;
+      this.root.add(pts);
+      this.disposables.push(geo, mat);
+    }
+    const pts = this.doorHoldDustPoints;
+    const seeds = this.doorHoldDustSeeds!;
+    const attr = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const arr = attr.array as Float32Array;
+    for (let i = 0; i < COUNT; i++) {
+      const x0 = seeds[i * 3 + 0];
+      const phase = (seeds[i * 3 + 1] + tS * (0.55 + (i % 5) * 0.08)) % 1.0;
+      const z0 = seeds[i * 3 + 2];
+      arr[i * 3 + 0] = x0 + shudderX + Math.sin(tS * 3.1 + i) * 0.03;
+      arr[i * 3 + 1] = floorY + 2.55 - phase * 2.45;
+      arr[i * 3 + 2] = gateZ - 0.38 + z0;
+    }
+    attr.needsUpdate = true;
+    pts.visible = true;
   }
 
   /**
@@ -932,11 +1068,13 @@ export class BlockoutScene {
   clampWalkerZForDoorHolds(prevZ: number, nextZ: number, dtMs: number): number {
     if (!this.deferInterior || !Number.isFinite(nextZ)) return nextZ;
     let clamped = nextZ;
+    let heldSpec: DoorHoldSpec | null = null;
     for (const spec of DOOR_HOLD_SPECS) {
       if (clamped < spec.gateZ && prevZ >= spec.gateZ - 0.06) {
         const allReady = spec.requiredGroups.every((id) => this.deferredGroups.get(id)?.status.ready === true);
         if (!allReady) {
           clamped = spec.gateZ;
+          heldSpec = spec;
           const stat = this.doorHoldStats.get(spec.id);
           if (stat) {
             stat.holdMs = Math.round((stat.holdMs + Math.max(0, dtMs)) * 100) / 100;
@@ -948,6 +1086,18 @@ export class BlockoutScene {
           break;
         }
       }
+    }
+    const doorFloorY = clamped > 0 ? 0.0 : -3.4;
+    if (heldSpec) {
+      if (this.activeDoorHold && this.activeDoorHold.spec.id === heldSpec.id) {
+        this.activeDoorHold.elapsedMs += Math.max(0, dtMs);
+      } else {
+        this.activeDoorHold = { spec: heldSpec, elapsedMs: Math.max(0, dtMs) };
+      }
+      this.updateDoorHoldCue(doorFloorY);
+    } else if (this.activeDoorHold) {
+      this.activeDoorHold = null;
+      this.updateDoorHoldCue(doorFloorY);
     }
     return clamped;
   }
@@ -1838,6 +1988,13 @@ export class BlockoutScene {
 
   dispose(): void {
     this.disposed = true;
+    if (this.doorHoldCueSprite) {
+      if (this.doorHoldCueSprite.material instanceof THREE.SpriteMaterial) {
+        this.doorHoldCueSprite.material.map?.dispose();
+        this.doorHoldCueSprite.material.dispose();
+      }
+      this.doorHoldCueSprite = null;
+    }
     for (const sprite of this.messageSprites.values()) {
       this.messagesGroup.remove(sprite);
       if (sprite.material instanceof THREE.SpriteMaterial) {
