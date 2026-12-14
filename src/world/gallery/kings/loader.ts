@@ -38,7 +38,7 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
-import { KING_NORMAL_SCALE, applyKingSatinGold, kingTuneForSlot } from './surface';
+import { KING_NORMAL_SCALE } from './surface';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
@@ -630,10 +630,7 @@ function buildFarBayKingClone(
     instanced: false,
     decodeRgbmPow4: false,
   });
-  // Rule 56 pilot: King 7's surface tuning is baked offline into king7_{albedo,orm,fires_*}.png.
-  if (!['king7_right5', 'king2_right6', 'king3_left7', 'king4_left8', 'king5_right8', 'king6_left6'].includes(cloneSpec.id)) {
-    applyKingSatinGold(material, kingTuneForSlot(cloneSpec.slot));
-  }
+  // Rule 56: All 8 kings' surface tuning is baked offline into their albedo/ORM/firelight maps.
   applyGalleryKingClamp(material);
   disposables.push(material);
 
@@ -987,10 +984,7 @@ async function loadSingleKing(
     instanced: false,
     decodeRgbmPow4: false,
   });
-  // Rule 56 pilot: King 7's surface tuning is baked offline into king7_{albedo,orm,fires_*}.png.
-  if (!['king7', 'king2', 'king3', 'king4', 'king5', 'king6'].includes(spec.id)) {
-    applyKingSatinGold(material, kingTuneForSlot(spec.slot));
-  }
+  // Rule 56: All 8 kings' surface tuning is baked offline into their albedo/ORM/firelight maps.
   applyGalleryKingClamp(material);
   disposables.push(material);
 

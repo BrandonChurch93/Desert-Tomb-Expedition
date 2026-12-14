@@ -106,14 +106,16 @@ describe('src/world/gallery (Phase 3 look sample)', () => {
     expect(wallBox.min.z).toBeCloseTo(area7.bounds.min[2] - 0.5, 3);
     expect(wallBox.max.z).toBeCloseTo(area7.bounds.max[2], 3);
 
-    // Kings stand inside the hall between floor (-3.5) and ceiling (+3.0) and within Z bays
-    const kingsBox = new THREE.Box3().setFromObject(byName.get('gallery_kings_gold')!);
-    expect(kingsBox.min.x).toBeGreaterThanOrEqual(area7.bounds.min[0] - 0.25);
-    expect(kingsBox.max.x).toBeLessThanOrEqual(area7.bounds.max[0] + 0.25);
-    expect(kingsBox.min.y).toBeGreaterThanOrEqual(area7.floor_level);
-    expect(kingsBox.max.y).toBeLessThanOrEqual(area7.bounds.max[1]);
-    expect(kingsBox.min.z).toBeGreaterThan(area7.bounds.min[2]);
-    expect(kingsBox.max.z).toBeLessThan(area7.bounds.max[2]);
+    // Rule 56: hidden code-duplicate king meshes are removed (not hidden); king placement specs stay inside Area 7 bounds
+    expect(byName.get('gallery_kings_gold')).toBeUndefined();
+    for (const k of GALLERY_KINGS) {
+      expect(k.x).toBeGreaterThanOrEqual(area7.bounds.min[0] - 0.25);
+      expect(k.x).toBeLessThanOrEqual(area7.bounds.max[0] + 0.25);
+      expect(k.y).toBeGreaterThanOrEqual(area7.floor_level);
+      expect(k.y).toBeLessThanOrEqual(area7.bounds.max[1]);
+      expect(k.z).toBeGreaterThan(area7.bounds.min[2]);
+      expect(k.z).toBeLessThan(area7.bounds.max[2]);
+    }
 
     gallery.dispose();
   });
