@@ -429,6 +429,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     uniform float uTimeS;
     uniform sampler2D uFlameMap;
     uniform sampler2D uGlowMap;
+    uniform sampler2D uSmokeMap;
     uniform vec3 uColBase;
     uniform vec3 uColMid;
     uniform vec3 uColTip;
@@ -444,41 +445,61 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
       float ndotv = abs(dot(N, V));
-      if (ndotv <= 0.22) discard;
+      if (ndotv <= 0.34) discard;
 
       // View-aligned horizontal coordinate across the 3D tongue silhouette (-1..+1 -> 0..1)
       vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
       float side = clamp(dot(N, rightV), -1.0, 1.0);
 
-      // Non-looping animated sway and upward drift driving Blender-rendered flame_tongue.png + flame_glow.png
+      // Non-looping animated sway and upward drift driving Blender-rendered flame_tongue.png, flame_glow.png, flame_smoke.png
       float tSpd = 1.65 + fract(vPhase * 0.37) * 0.55;
       float sway1 = sin(vH * 5.2 - uTimeS * tSpd * 2.1 + vPhase * 1.9) * (0.045 + 0.075 * vH);
       float sway2 = cos(vH * 8.4 - uTimeS * tSpd * 3.1 + vPhase * 3.3) * (0.025 + 0.045 * vH);
 
-      float u1 = clamp(0.5 + side * mix(0.38, 0.32, uCoreMode) + sway1, 0.02, 0.98);
+      float u1 = clamp(0.5 + side * mix(0.42, 0.34, uCoreMode) + sway1, 0.02, 0.98);
       float v1 = clamp(vH * 0.92 + 0.04 - fract(uTimeS * 0.32 + vPhase * 0.19) * 0.06, 0.02, 0.98);
       vec4 texA = texture2D(uFlameMap, vec2(u1, v1));
 
-      float u2 = clamp(0.5 - side * mix(0.34, 0.28, uCoreMode) + sway2, 0.02, 0.98);
+      float u2 = clamp(0.5 - side * mix(0.36, 0.30, uCoreMode) + sway2, 0.02, 0.98);
       float v2 = clamp(vH * 0.86 + 0.06 + sin(uTimeS * 2.3 + vPhase * 2.7) * 0.035, 0.02, 0.98);
       vec4 texB = texture2D(uFlameMap, vec2(u2, v2));
 
-      vec2 glowUv = clamp(vec2(0.5 + side * 0.42, 0.34 + vH * 0.44), 0.02, 0.98);
+      // Organic wispy edge breakup sampled directly from Blender-rendered flame_smoke.png
+      float su1 = clamp(0.5 + side * 0.44 + sin(vH * 7.5 - uTimeS * 2.6 + vPhase * 1.3) * 0.11, 0.04, 0.96);
+      float sv1 = clamp(fract(vH * 0.85 - uTimeS * 0.42 + vPhase * 0.27) * 0.72 + 0.14, 0.04, 0.96);
+      float su2 = clamp(0.5 - side * 0.40 + cos(vH * 9.3 - uTimeS * 3.4 + vPhase * 2.9) * 0.10, 0.04, 0.96);
+      float sv2 = clamp(fract(vH * 1.05 - uTimeS * 0.58 + vPhase * 0.61) * 0.72 + 0.14, 0.04, 0.96);
+      float wispA = texture2D(uSmokeMap, vec2(su1, sv1)).a;
+      float wispB = texture2D(uSmokeMap, vec2(su2, sv2)).a;
+      float wispTex = clamp((wispA * 0.60 + wispB * 0.55) * 1.75, 0.0, 1.0);
+
+      vec2 glowUv = clamp(vec2(0.5 + side * 0.44, 0.32 + vH * 0.46), 0.02, 0.98);
       vec4 glowTex = texture2D(uGlowMap, glowUv);
 
-      vec3 mapCol = mix(texA.rgb, texB.rgb, 0.38) + glowTex.rgb * mix(0.45, 0.65, uCoreMode);
-      float mapAlpha = max(texA.a * 0.72 + texB.a * 0.38, glowTex.a * 0.45);
+      vec3 mapCol = mix(texA.rgb, texB.rgb, 0.40) + glowTex.rgb * mix(0.22, 0.45, uCoreMode);
+      float mapAlpha = clamp(texA.a * 0.68 + texB.a * 0.36 + glowTex.a * 0.18, 0.0, 1.0);
 
-      float fresnelSoft = pow(smoothstep(0.22, 0.90, ndotv), mix(1.35, 1.45, uCoreMode));
-      float baseFade = smoothstep(0.0, 0.14, vH);
-      float tipFade = 1.0 - smoothstep(mix(0.68, 0.56, uCoreMode), 1.0, vH);
-      float alpha = mapAlpha * fresnelSoft * baseFade * tipFade;
+      // Ragged Fresnel silhouette erosion driven by Blender wisps so no smooth 3D tube edges show
+      float edgeErode = smoothstep(
+        0.36 + (1.0 - wispTex) * mix(0.50, 0.32, uCoreMode) * (0.35 + 0.65 * vH),
+        0.95,
+        ndotv
+      );
+      float fresnelSoft = pow(edgeErode, mix(1.75, 1.70, uCoreMode));
+
+      float tornH = vH + (wispTex - 0.45) * (0.40 + 0.36 * vH);
+      float baseFade = smoothstep(0.0, 0.14, vH + (wispTex - 0.45) * 0.10);
+      float tipFade = pow(1.0 - smoothstep(mix(0.40, 0.26, uCoreMode), mix(0.92, 0.76, uCoreMode), tornH), mix(1.22, 1.55, uCoreMode));
+      float wispBreak = smoothstep(0.14 + 0.30 * vH, 0.76, wispTex + (1.0 - vH) * 0.28);
+      float alpha = mapAlpha * fresnelSoft * baseFade * tipFade * mix(0.24 + 0.76 * wispBreak, 0.44 + 0.56 * wispBreak, uCoreMode);
       if (alpha < 0.004) discard;
 
-      float thermal = clamp(vH * 1.05 + (1.0 - mapAlpha) * 0.35, 0.0, 1.0);
-      vec3 tint = mix(uColBase, uColMid, smoothstep(0.10, 0.48, thermal));
-      tint = mix(tint, uColTip, smoothstep(0.44, 0.88, thermal));
-      vec3 col = mapCol * mix(vec3(1.0), tint, 0.55);
+      // Rich fiery thermal ramp: warm incandescent heart -> saturated amber-orange -> deep ember-red wispy tips
+      float thermal = clamp(vH * 1.12 + (1.0 - fresnelSoft) * 0.54 + (1.0 - wispTex) * 0.28 - mapAlpha * 0.20, 0.0, 1.0);
+      vec3 tint = mix(uColBase, uColMid, smoothstep(0.10, 0.45, thermal));
+      tint = mix(tint, uColTip, smoothstep(0.40, 0.84, thermal));
+      float mapLum = clamp(dot(mapCol, vec3(0.45, 0.40, 0.15)), 0.22, 1.35);
+      vec3 col = mix(mapCol * tint, tint * mapLum, mix(0.66, 0.42, uCoreMode));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -489,13 +510,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 1.05 },
+      uHeightScale: { value: 0.92 },
       uFlameMap: { value: flameMaps.tongue },
       uGlowMap: { value: flameMaps.glow },
-      uColBase: { value: new THREE.Color('#ffe48e') },
-      uColMid: { value: new THREE.Color('#ff6a0c') },
-      uColTip: { value: new THREE.Color('#d83204') },
-      uStrength: { value: 1.85 },
+      uSmokeMap: { value: flameMaps.smoke },
+      uColBase: { value: new THREE.Color('#ffda6a') },
+      uColMid: { value: new THREE.Color('#ff640c') },
+      uColTip: { value: new THREE.Color('#c42402') },
+      uStrength: { value: 1.98 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -519,13 +541,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.92 },
+      uHeightScale: { value: 0.82 },
       uFlameMap: { value: flameMaps.tongue },
       uGlowMap: { value: flameMaps.glow },
-      uColBase: { value: new THREE.Color('#fffce6') },
-      uColMid: { value: new THREE.Color('#ffaa2c') },
-      uColTip: { value: new THREE.Color('#df4608') },
-      uStrength: { value: 2.35 },
+      uSmokeMap: { value: flameMaps.smoke },
+      uColBase: { value: new THREE.Color('#fff8d4') },
+      uColMid: { value: new THREE.Color('#ffaa24') },
+      uColTip: { value: new THREE.Color('#e04806') },
+      uStrength: { value: 2.65 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -587,7 +610,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
         float fade = smoothstep(0.04, 0.20, vH) * (1.0 - smoothstep(0.32, 0.88, vH));
         float wisp = sA.a * 0.62 + sB.a * 0.48;
-        float a = edge * wisp * fade * 0.52;
+        float a = edge * wisp * fade * 0.22;
         if (a < 0.003) discard;
 
         float warmUnder = (1.0 - smoothstep(0.02, 0.42, vH)) * underGlow.a;
@@ -625,13 +648,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const rad = 0.008 + u2 * 0.024;
     const sy = 0.115 + u3 * 0.115;
     const fade = Math.max(0.22, 1 - u3 * 0.78);
-    const sz = (0.0013 + (i % 2) * 0.0004) * (0.55 + 0.45 * fade);
+    const sz = (0.0024 + (i % 2) * 0.0007) * (0.60 + 0.40 * fade);
     const spGeo = new THREE.SphereGeometry(sz, 6, 5);
     const spMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(1.45 * fade, 0.56 * fade * fade, 0.06 * fade),
+      color: new THREE.Color(6.0 * fade, 2.4 * fade * fade, 0.30 * fade),
       map: flameMaps.glow,
       transparent: true,
-      opacity: 0.92 * fade,
+      opacity: 0.98 * fade,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
