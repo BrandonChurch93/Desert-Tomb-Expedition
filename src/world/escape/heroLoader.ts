@@ -876,6 +876,13 @@ async function loadFallenKingHeroAsset(
   };
 }
 
+export const FALLEN_KING_WAIST_BREAK_ASSETS = {
+  glb: '/assets/escape/fallen_king_waist_break.glb',
+  albedo: '/assets/escape/maps/fallen_king_waist_break_albedo.png',
+  normal: '/assets/escape/maps/fallen_king_waist_break_normal.png',
+  orm: '/assets/escape/maps/fallen_king_waist_break_orm.png',
+} as const;
+
 /**
  * Attaches the Blender-sculpted, Cycles-baked hollow waist fracture cavity and fractured
  * gilded/lapis/crimson enamel shell shards (`fallen_king_waist_break.glb` + PBR maps,
@@ -889,11 +896,15 @@ async function attachFallenKingWaistBreak(
   disposeCallbacks: Array<() => void>,
   isDisposed?: () => boolean,
 ): Promise<void> {
+  const assetUrl = (canonical: string): string =>
+    baseUrl === ESCAPE_HERO_BASE_URL
+      ? canonical
+      : `${baseUrl}/${canonical.replace(/^\/assets\/escape\//, '')}`;
   const [gltf, albedo, normal, orm] = await Promise.all([
-    gltfLoader.loadAsync(`${baseUrl}/fallen_king_waist_break.glb`),
-    texLoader.loadAsync(`${baseUrl}/maps/fallen_king_waist_break_albedo.png`),
-    texLoader.loadAsync(`${baseUrl}/maps/fallen_king_waist_break_normal.png`),
-    texLoader.loadAsync(`${baseUrl}/maps/fallen_king_waist_break_orm.png`),
+    gltfLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.glb)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.albedo)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.normal)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.orm)),
   ]);
 
   if (isDisposed?.()) {
