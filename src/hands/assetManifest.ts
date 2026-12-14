@@ -1,0 +1,28 @@
+// Active built-asset manifest for Walker Hands and Carried Tools.
+export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
+  'hands.walker-hands': [
+    '/assets/hands/hand_left.glb',
+    '/assets/hands/hand_right.glb',
+    '/assets/hands/hands_albedo.png',
+    '/assets/hands/hands_normal.png',
+    '/assets/hands/hands_orm.png',
+  ],
+  'hands.in-the-hand-torch': [
+    '/assets/tools/torch/torch.glb',
+    '/assets/tools/torch/maps/torch_albedo.png',
+    '/assets/tools/torch/maps/torch_normal.png',
+    '/assets/tools/torch/maps/torch_orm.png',
+  ],
+  'hands.in-the-hand-pry-bar': [
+    '/assets/tools/prybar/prybar.glb',
+    '/assets/tools/prybar/maps/prybar_albedo.png',
+    '/assets/tools/prybar/maps/prybar_normal.png',
+    '/assets/tools/prybar/maps/prybar_orm.png',
+  ],
+  'hands.in-the-hand-bronze-sun-disc': [
+    '/assets/tools/disc/disc.glb',
+    '/assets/tools/disc/maps/disc_albedo.png',
+    '/assets/tools/disc/maps/disc_normal.png',
+    '/assets/tools/disc/maps/disc_orm.png',
+  ],
+} as const;
