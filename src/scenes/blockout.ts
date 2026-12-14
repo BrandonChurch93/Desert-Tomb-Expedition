@@ -258,6 +258,7 @@ export class BlockoutScene {
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
   private lastTorchLit = false;
+  private activeTwoHandHold: 'none' | 'disc' | 'mask' | 'mask_one_hand' = 'none';
 
   constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
     this.seed = seed >>> 0;
@@ -1216,9 +1217,55 @@ export class BlockoutScene {
 
   /** Sync visible built tool models from ToolSystemState. */
   syncTools(tools: ToolSystemState): void {
-    const leftMount = this.handsPair.left.toolMount;
-    const rightMount = this.handsPair.right.toolMount;
+    const leftHand = this.handsPair.left;
+    const rightHand = this.handsPair.right;
+    const leftMount = leftHand.toolMount;
+    const rightMount = rightHand.toolMount;
     const handsAttached = this.handsPair.root.visible;
+
+    const leftHeldId = ALL_TOOL_IDS.find((id) => tools.inventory[id].location === 'other_hand') ?? null;
+    const rightHeldId = ALL_TOOL_IDS.find((id) => tools.inventory[id].location === 'main_hand') ?? null;
+    const discTwoHanded = handsAttached && rightHeldId === 'disc' && leftHeldId === null;
+    const maskTwoHanded = handsAttached && rightHeldId === 'mask' && leftHeldId === null;
+    const maskOneHanded = handsAttached && rightHeldId === 'mask' && leftHeldId !== null;
+    const nextHold: 'none' | 'disc' | 'mask' | 'mask_one_hand' = discTwoHanded
+      ? 'disc'
+      : maskTwoHanded
+        ? 'mask'
+        : maskOneHanded
+          ? 'mask_one_hand'
+          : 'none';
+
+    if (nextHold !== this.activeTwoHandHold || nextHold !== 'none') {
+      if (nextHold === 'disc') {
+        if (leftHand.grip !== 'disc') leftHand.setGrip('disc');
+        if (rightHand.grip !== 'disc') rightHand.setGrip('disc');
+        // Bring both palms inward onto the 0.30 m sun disc's left & right notched rims (clear of central boss)
+        leftHand.forearm.position.set(0.085, -0.015, 0.01);
+        rightHand.forearm.position.set(-0.085, -0.015, -0.01);
+      } else if (nextHold === 'mask') {
+        if (leftHand.grip !== 'mask') leftHand.setGrip('mask');
+        if (rightHand.grip !== 'mask') rightHand.setGrip('mask');
+        // Two-handed lift/carry gripping both outer edges of the gold mask's collar & lower cheeks
+        leftHand.forearm.position.set(0.08, -0.03, -0.03);
+        rightHand.forearm.position.set(-0.08, -0.03, -0.05);
+      } else if (nextHold === 'mask_one_hand') {
+        const leftPose = leftHeldId ?? 'relaxed';
+        if (leftHand.grip !== leftPose) leftHand.setGrip(leftPose);
+        if (rightHand.grip !== 'mask') rightHand.setGrip('mask');
+        leftHand.forearm.position.set(0, 0, 0);
+        // Clean one-handed right carry keeping the left hand free for the lit torch
+        rightHand.forearm.position.set(0.02, -0.045, -0.05);
+      } else if (this.activeTwoHandHold !== 'none') {
+        // Restore nominal hand poses when leaving disc/mask hold
+        leftHand.setGrip(leftHeldId ?? 'relaxed');
+        rightHand.setGrip(rightHeldId ?? 'relaxed');
+        leftHand.forearm.position.set(0, 0, 0);
+        rightHand.forearm.position.set(0, 0, 0);
+      }
+      this.activeTwoHandHold = nextHold;
+    }
+
     for (const id of ALL_TOOL_IDS) {
       const obj = this.toolMeshes.get(id);
       if (!obj) continue;
@@ -1226,8 +1273,31 @@ export class BlockoutScene {
       const inHand = state.location === 'main_hand' || state.location === 'other_hand';
       if (inHand && handsAttached) {
         const targetMount = state.location === 'other_hand' ? leftMount : rightMount;
-        if (obj.parent !== targetMount) {
+        const mountedNow = obj.parent !== targetMount;
+        if (mountedNow) {
           targetMount.add(obj);
+        }
+        if (id === 'disc') {
+          if (discTwoHanded) {
+            // Centered between left & right rim-holding hands; solar face angled toward camera, boss clear of fingers
+            obj.position.set(-0.15, 0.015, 0.03);
+            obj.rotation.set(-0.42, 0.24, 0, 'XYZ');
+          } else {
+            // One-handed right rim-hold clear of the central embossed boss
+            obj.position.set(-0.135, 0.02, 0.02);
+            obj.rotation.set(-0.35, 0.24, 0, 'XYZ');
+          }
+        } else if (id === 'mask') {
+          if (maskTwoHanded) {
+            // Centered between both collar-gripping hands; gold royal face tilted up toward the camera
+            obj.position.set(-0.15, 0.085, -0.05);
+            obj.rotation.set(-0.34, 0.24, 0, 'XYZ');
+          } else {
+            // One-handed right carry: wrist clears cheek/collar, gold face angled toward camera & left-hand torch
+            obj.position.set(-0.115, 0.055, -0.08);
+            obj.rotation.set(-0.22, 0.42, 0.06, 'XYZ');
+          }
+        } else if (mountedNow) {
           if (id === 'torch') {
             obj.position.set(0, -0.08, 0);
             obj.rotation.set(-0.20, 0.0, 0.08, 'XYZ');
