@@ -40,6 +40,11 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/lightmaps/pack_2.png',
     '/assets/gallery/architecture/lightmaps/pack_3.png',
   ],
+  'gallery.floor-mist': [
+    '/assets/gallery/air/floor_mist.glb',
+    '/assets/gallery/air/maps/floor_mist_shape.png',
+    '/assets/gallery/air/maps/floor_mist_density.png',
+  ],
   'gallery.gold-kings-eight-designs': [
     '/assets/gallery/bay1/king_left1.glb',
     '/assets/gallery/bay1/maps/king_left1_albedo.png',
