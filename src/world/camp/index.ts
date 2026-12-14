@@ -25,7 +25,7 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
-import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
+import { loadCampAreaHero, loadCampSandDunes, type LoadedCampHeroUnit, type LoadedCampSandDunes } from './loader';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -540,6 +540,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       sandMesh.geometry = targetSandGeom;
     }
     sandMesh.receiveShadow = !useNightCliffs;
+    if (loadedSandDunes?.mesh) {
+      loadedSandDunes.mesh.receiveShadow = !useNightCliffs;
+    }
     tentCanvasMesh.castShadow = !useNightCliffs;
     tentWoodMesh.castShadow = !useNightCliffs;
     cratesWoodMesh.castShadow = !useNightCliffs;
@@ -699,6 +702,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
+  let loadedSandDunes: LoadedCampSandDunes | null = null;
   const REPLACED_STANDIN_NAMES = new Set<string>([]);
   // Hide broken/duplicate hero meshes so our wind-rippled sand, jagged stratified cliffs,
   // draped canvas tent + thin guy-lines, rough-sawn plank crates + 3D crisscrossed straw,
@@ -717,33 +721,54 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp_parchment_map_hero',
     'camp_oil_lantern_hero',
   ]);
-  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+  const sandDunesReady: Promise<LoadedCampSandDunes | null> =
     typeof window !== 'undefined'
-      ? loadCampAreaHero('camp')
-          .then((hero) => {
+      ? loadCampSandDunes()
+          .then((dunes) => {
             if (disposed) {
-              hero.dispose();
+              dunes.dispose();
               return null;
             }
-            loadedHero = hero;
-            group.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
-                obj.visible = false;
-              }
-            });
-            hero.group.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
-                obj.visible = false;
-              }
-            });
-            group.add(hero.group);
-            hideDuplicateMapLantern();
-            return hero;
+            loadedSandDunes = dunes;
+            sandMesh.visible = false;
+            group.add(dunes.group);
+            return dunes;
           })
           .catch((err) => {
-            console.warn('[camp.assets] hero load failed, keeping stand-in fallback:', err);
+            console.warn('[camp.assets] sand dunes load failed, keeping stand-in fallback:', err);
             return null;
           })
+      : Promise.resolve(null);
+  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+    typeof window !== 'undefined'
+      ? Promise.all([
+          loadCampAreaHero('camp')
+            .then((hero) => {
+              if (disposed) {
+                hero.dispose();
+                return null;
+              }
+              loadedHero = hero;
+              group.traverse((obj) => {
+                if (obj instanceof THREE.Mesh && REPLACED_STANDIN_NAMES.has(obj.name)) {
+                  obj.visible = false;
+                }
+              });
+              hero.group.traverse((obj) => {
+                if (obj instanceof THREE.Mesh && HIDDEN_HERO_NAMES.has(obj.name)) {
+                  obj.visible = false;
+                }
+              });
+              group.add(hero.group);
+              hideDuplicateMapLantern();
+              return hero;
+            })
+            .catch((err) => {
+              console.warn('[camp.assets] hero load failed, keeping stand-in fallback:', err);
+              return null;
+            }),
+          sandDunesReady,
+        ]).then(([hero]) => hero)
       : Promise.resolve(null);
 
   const dispose = (): void => {
@@ -754,6 +779,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       prevSceneBeforeRender = null;
     }
     loadedHero?.dispose();
+    loadedSandDunes?.dispose();
     for (const g of geometries) {
       g.dispose();
     }

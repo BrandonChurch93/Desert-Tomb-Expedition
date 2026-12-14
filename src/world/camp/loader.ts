@@ -288,3 +288,93 @@ export async function loadCampAreaHero(
     },
   };
 }
+
+export interface LoadedCampSandDunes {
+  readonly group: THREE.Group;
+  readonly mesh: THREE.Mesh | null;
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the Blender-authored Dig Camp dunes and sand ground (`camp.dunes-and-sand-ground`)
+ * and its seamless 384px Cycles-baked PBR maps from `public/assets/camp/`.
+ */
+export async function loadCampSandDunes(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+): Promise<LoadedCampSandDunes> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+
+  const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_sand_dunes.glb`),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_albedo.png`, true),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_normal.png`, false),
+    loadTexture(texLoader, `${baseUrl}/camp_sand_dunes_orm.png`, false),
+  ]);
+
+  for (const tex of [albedoTex, normalTex, ormTex]) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+  }
+
+  const sandMat = new THREE.MeshStandardMaterial({
+    name: 'camp_sand_dunes_pbr',
+    map: albedoTex,
+    normalMap: normalTex,
+    normalScale: new THREE.Vector2(1.15, 1.15),
+    aoMap: ormTex,
+    aoMapIntensity: 0.65,
+    roughnessMap: ormTex,
+    roughness: 1.0,
+    metalness: 0.0,
+    vertexColors: true,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_sand_dunes_blender';
+  group.userData = {
+    unit: 'camp',
+    areaId: '1',
+    partId: 'camp.dunes-and-sand-ground',
+    blenderAsset: true,
+  };
+
+  let duneMesh: THREE.Mesh | null = null;
+  const geometries: THREE.BufferGeometry[] = [];
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      ensureUv2(obj.geometry);
+      geometries.push(obj.geometry);
+      obj.name = 'camp_sand_dunes_hero';
+      obj.material = sandMat;
+      obj.castShadow = false;
+      obj.receiveShadow = true;
+      obj.userData = {
+        isStandIn: false,
+        standin: false,
+        blenderAsset: true,
+        unit: 'camp',
+        areaId: '1',
+        partId: 'camp.dunes-and-sand-ground',
+      };
+      duneMesh = obj;
+    }
+  });
+
+  group.add(gltf.scene);
+
+  return {
+    group,
+    mesh: duneMesh,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      sandMat.dispose();
+      albedoTex.dispose();
+      normalTex.dispose();
+      ormTex.dispose();
+    },
+  };
+}
