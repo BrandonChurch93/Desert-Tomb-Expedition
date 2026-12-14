@@ -1249,7 +1249,11 @@ export class BlockoutScene {
         this.toolsGroup.add(obj);
       }
       const pos = tools.positions[id];
-      obj.position.set(pos[0], pos[1], pos[2]);
+      const discSlabDropM =
+        id === 'disc' && state.location === 'door_slab_embedded' && this.refs.tombDoorSlab
+          ? Math.max(0, this.refs.tombDoorBaseY - this.refs.tombDoorSlab.position.y)
+          : 0;
+      obj.position.set(pos[0], pos[1] - discSlabDropM, pos[2]);
       if (state.location === 'camp_crate' && (id === 'torch' || id === 'prybar' || id === 'disc')) {
         const rot = CRATE_TOOL_ROTATIONS[id];
         obj.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
@@ -1263,7 +1267,7 @@ export class BlockoutScene {
         state.location === 'ground' ||
         state.location === 'door_seal_holder' ||
         (id === 'torch' && state.location === 'rides_at' && tools.torchHolderId !== null) ||
-        state.location === 'door_slab_embedded';
+        (state.location === 'door_slab_embedded' && discSlabDropM < 1.2);
     }
     this.lastTorchLit = tools.inventory.torch.lit;
     this.torchAsset.update(this.simTimeS, this.lastTorchLit);
