@@ -34,6 +34,7 @@ import { attachTreasurySmallScorpions, type TreasurySmallScorpionsHandle } from 
 import { attachTreasuryCoins, type TreasuryCoinsHandle } from './coinsAsset';
 import { attachTreasuryScarabs, type TreasuryScarabsHandle } from './scarabsAsset';
 import { attachTreasuryHeroChest, type LoadedTreasuryHeroChest } from './heroChestAsset';
+import { attachTreasuryBronzeArtifacts, type LoadedTreasuryBronzeArtifacts } from './bronzeArtifactsAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -82,6 +83,7 @@ export interface TreasuryUnitResult {
   readonly getCoinsAsset: () => TreasuryCoinsHandle | null;
   readonly getScarabsAsset: () => TreasuryScarabsHandle | null;
   readonly getHeroChestAsset: () => LoadedTreasuryHeroChest | null;
+  readonly getBronzeArtifactsAsset: () => LoadedTreasuryBronzeArtifacts | null;
   readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
@@ -1029,6 +1031,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         return loaded !== null;
       });
 
+  let bronzeArtifacts: LoadedTreasuryBronzeArtifacts | null = null;
+  const bronzeArtifactsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryBronzeArtifacts(group, blenderIo).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        bronzeArtifacts = loaded;
+        return loaded !== null;
+      });
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
@@ -1039,6 +1050,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     coins?.dispose(); coins = null;
     scarabs?.dispose(); scarabs = null;
     heroChest?.dispose(); heroChest = null;
+    bronzeArtifacts?.dispose(); bronzeArtifacts = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -1069,6 +1081,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         coinsReady,
         scarabsReady,
         heroChestReady,
+        bronzeArtifactsReady,
       ]).then(([shell]) => shell);
     },
     getBlenderAsset: () => blenderAsset,
@@ -1080,6 +1093,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     getCoinsAsset: () => coins,
     getScarabsAsset: () => scarabs,
     getHeroChestAsset: () => heroChest,
+    getBronzeArtifactsAsset: () => bronzeArtifacts,
     setFigureTier,
     setShellTier,
   };
