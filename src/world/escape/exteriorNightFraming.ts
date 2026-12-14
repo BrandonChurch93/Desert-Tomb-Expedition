@@ -778,6 +778,7 @@ export interface ExteriorNightFramingBundle {
   doorwayCollapseRubble: THREE.InstancedMesh;
   doorwayCollapseDustGroup: THREE.Group;
   setDoorwayCollapseProgress: (progress: number) => void;
+  isDoorwaySealLatched: () => boolean;
   update: (t: number) => void;
   dispose: () => void;
 }
@@ -1492,9 +1493,14 @@ varying vec3 vMrEmisAdd;`,
   const COLLAPSE_START = 0.60;
   const COLLAPSE_LATCH = 0.85;
   const DUST_END = 0.96;
+  let doorwaySealLatched = false;
+
   const setDoorwayCollapseProgress = (rawProgress: number): void => {
     const p = Math.max(0, Math.min(1, Number.isFinite(rawProgress) ? rawProgress : 0));
-    if (p < COLLAPSE_START) {
+    if (p <= 0) {
+      doorwaySealLatched = false;
+    }
+    if (p < COLLAPSE_START && !doorwaySealLatched) {
       doorwaySealMesh.visible = false;
       doorwaySealMesh.position.y = 0;
       doorwayCollapseRubble.visible = false;
@@ -1503,7 +1509,7 @@ varying vec3 vMrEmisAdd;`,
       return;
     }
 
-    if (p < COLLAPSE_LATCH) {
+    if (p < COLLAPSE_LATCH && !doorwaySealLatched) {
       const u = (p - COLLAPSE_START) / (COLLAPSE_LATCH - COLLAPSE_START);
       const dropEase = u * u;
       doorwaySealMesh.visible = true;
@@ -1544,7 +1550,8 @@ varying vec3 vMrEmisAdd;`,
     }
 
     // Latched shut (progress >= 0.85, matching blockout.ts collider latch threshold).
-    // Monotonic escapeTombFrontCollapseProgress ensures this never re-opens when walking back.
+    // Monotonic latch ensures this never re-opens when walking back until reset (p === 0).
+    doorwaySealLatched = true;
     doorwaySealMesh.visible = true;
     doorwaySealMesh.position.y = 0;
     doorwayCollapseRubble.visible = false;
@@ -2260,6 +2267,7 @@ attribute float aMouthWing;`,
     doorwayCollapseRubble,
     doorwayCollapseDustGroup,
     setDoorwayCollapseProgress,
+    isDoorwaySealLatched: () => doorwaySealLatched,
     update: (t: number) => {
       // Slow sideways drift of the sand-column impact dust halo
       impactHaloMesh.position.x = Math.sin(t * 0.24) * 0.22;

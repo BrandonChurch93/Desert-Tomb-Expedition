@@ -71,6 +71,7 @@ export interface EscapeUnitResult {
   readonly getEscapeProgress: () => number;
   readonly setActive: (active: boolean) => void;
   readonly isActive: () => boolean;
+  readonly isDoorwaySealLatched: () => boolean;
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => EscapeBudgetStats;
@@ -607,6 +608,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     getEscapeProgress: () => progress,
     setActive,
     isActive: () => active,
+    isDoorwaySealLatched: () => active && nightAtmosphere.isDoorwaySealLatched(),
     update,
     dispose,
     getBudgetStats: () => budgetStats,

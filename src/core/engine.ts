@@ -1931,12 +1931,14 @@ export class Engine {
   private cullRoomsFor(camera: THREE.Camera): void {
     if (!this.blockout) return;
     this.cullEye.setFromMatrixPosition(camera.matrixWorld);
-    // A door ends the sight line only while it stands fully shut; in the escape the doors count as open.
+    // A door ends the sight line while shut; in escape, the tomb doorway counts as shut once the rubble seal latches.
     const m = this.walkSim?.state.mechanisms;
     const gates =
       m && !m.escapeActive
         ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
-        : {};
+        : m && m.escapeActive && this.blockout.escapeUnit?.isDoorwaySealLatched()
+          ? { tombDoorShut: true }
+          : {};
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],
       this.roomCullingEnabled,
