@@ -268,6 +268,8 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['gallery_torch_flames_core', 'gallery.wall-torches-in-holders'],
   ['gallery_torch_flames_outer', 'gallery.wall-torches-in-holders'],
   ['gallery_true_torch_fires', 'gallery.wall-torches-in-holders'],
+  ['gallery_lit_air_motes', 'gallery.lit-air-motes'],
+  ['gallery_near_field_embers', 'gallery.near-field-embers'],
 
   // Burial (Area 8)
   ['burial_body_garlands', 'burial.dried-flower-garlands'],
@@ -359,6 +361,9 @@ const PREFIX_TO_PART_ID: ReadonlyArray<readonly [string, string]> = [
   ['bridge_pendulum_blade_', 'bridge.half-moon-bronze-blades'],
   ['bridge_pendulum_chains_', 'bridge.iron-chains'],
   ['keyroom_torch_flame_', 'ramp.wall-torches-in-holders'],
+  ['gallery_floor_dust_bank_', 'gallery.floor-dust-bank'],
+  ['gallery_rolling_floor_dust_', 'gallery.rolling-floor-dust'],
+  ['gallery_shaped_haze_veil_', 'gallery.shaped-haze-veil'],
   ['gallery_fire_', 'gallery.wall-torches-in-holders'],
   ['gallery_kings_inlay_', 'gallery.gold-kings-eight-designs'],
 ];
