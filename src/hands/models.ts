@@ -15,6 +15,13 @@ import {
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
 import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
+import {
+  computeHandWallTuck,
+  computeTorchOutdoorDaylightFactor,
+  computeTorchWallLightFactor,
+  enforceHandPairSeparation,
+  syncDynamicStoneObstacles,
+} from './wallClearance';
 
 export const DEFAULT_HANDS_SEED = 20261202;
 
@@ -366,8 +373,20 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // ONE unified outer turbulent flame body (tall, leaning, torn feathery edges — zero separate straight ribbons!)
-  const outerFlameGeo = createFlameEnvelope(0.044, 0.240, -0.056, 0.008, 0.0, 0.85, 28, 28, 0.78);
+  // Q3 Trial 3 + 26 + 59: Tall, slender multi-tongued translucent licking flames seated inside the upper cage with low tongues lapping behind the upper bars (DS T1)
+  const primaryTongue = createFlameEnvelope(0.036, 0.315, -0.048, 0.006, 0.0, 1.35, 26, 26, 0.72);
+  primaryTongue.translate(0, -0.014, 0);
+  const leftTongue = createFlameEnvelope(0.023, 0.232, -0.072, 0.012, 2.1, -1.55, 20, 20, 0.64);
+  leftTongue.translate(-0.014, -0.018, 0.006);
+  const rightTongue = createFlameEnvelope(0.022, 0.215, -0.014, -0.010, 4.3, 1.65, 20, 20, 0.62);
+  rightTongue.translate(0.014, -0.020, -0.005);
+  const cageLapLeft = createFlameEnvelope(0.016, 0.104, -0.022, 0.004, 1.2, -0.95, 16, 16, 0.72);
+  cageLapLeft.translate(-0.023, -0.026, 0.024);
+  const cageLapRight = createFlameEnvelope(0.016, 0.102, 0.014, 0.004, 3.4, 1.05, 16, 16, 0.72);
+  cageLapRight.translate(0.022, -0.026, 0.024);
+  const cageLapFront = createFlameEnvelope(0.018, 0.088, -0.008, 0.006, 5.1, 0.65, 16, 16, 0.74);
+  cageLapFront.translate(-0.001, -0.022, 0.026);
+  const outerFlameGeo = mergeGeometries([primaryTongue, leftTongue, rightTongue, cageLapLeft, cageLapRight, cageLapFront]);
 
   const FLAME_VERT = /* glsl */ `
     uniform float uTimeS;
@@ -439,6 +458,17 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       return mix(nxy0, nxy1, f.z);
     }
 
+    float fbm3(vec3 p) {
+      float v = 0.0;
+      float a = 0.54;
+      for (int i = 0; i < 3; i++) {
+        v += a * vnoise(p);
+        p = p * 2.08 + vec3(1.7, -2.3, 1.1);
+        a *= 0.5;
+      }
+      return v;
+    }
+
     float fbm(vec3 p) {
       float v = 0.0;
       float a = 0.52;
@@ -454,39 +484,43 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
       float ndotv = abs(dot(N, V));
+      if (ndotv <= 0.34) discard;
 
-      // Domain-warped 3D FBM turbulence scrolling upward along the flame for torn, billowy edges
+      // Domain-warped 3D FBM turbulence scrolling upward along the flame for crisp, licking tongues (DS T1)
       float tSpd = 2.6 + fract(vPhase * 0.37) * 0.8;
-      vec3 q = vLocalPos * vec3(32.0, 16.0, 32.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
+      vec3 q = vLocalPos * vec3(30.0, 14.5, 30.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
       vec3 warp = vec3(
-        fbm(q + vec3(0.0, 0.0, 0.0)) - 0.5,
-        fbm(q + vec3(5.2, 1.3, 2.8)) - 0.5,
-        fbm(q + vec3(2.1, 4.7, 6.3)) - 0.5
+        fbm3(q + vec3(0.0, 0.0, 0.0)) - 0.5,
+        fbm3(q + vec3(5.2, 1.3, 2.8)) - 0.5,
+        fbm3(q + vec3(2.1, 4.7, 6.3)) - 0.5
       );
-      float n = fbm(q + warp * 1.85);
-      float nFine = fbm(q * 2.3 - warp * 1.15);
-      float turbVal = n * 0.64 + nFine * 0.36;
+      float n = fbm(q + warp * 1.95);
+      float nFine = fbm3(q * 2.35 - warp * 1.25);
+      float turbVal = n * 0.62 + nFine * 0.38;
 
-      // Soft torn silhouette: Fresnel edge eroded organically by upward FBM turbulence (no hard blob, no straight ribbons)
+      // Translucent torn licking silhouette: crisp tapered tongues rising tall with feathered amber-gold edges (DS T1, Trial 116)
       float edgeErode = smoothstep(
-        mix(0.18, 0.24, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.28 + 0.72 * vH),
-        0.95,
+        mix(0.34, 0.36, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.34 + 0.66 * vH),
+        0.94,
         ndotv
       );
-      float fresnelSoft = pow(edgeErode, mix(1.55, 1.80, uCoreMode));
+      float fresnelSoft = pow(edgeErode, mix(1.48, 1.62, uCoreMode));
 
-      float tornH = vH + (turbVal - 0.48) * (0.38 + 0.38 * vH);
-      float baseFade = smoothstep(0.0, 0.14, vH + (turbVal - 0.45) * 0.08);
-      float tipFade = pow(1.0 - smoothstep(mix(0.32, 0.14, uCoreMode), mix(0.96, 0.70, uCoreMode), tornH), mix(1.35, 1.90, uCoreMode));
-      float wispBreak = smoothstep(0.22 + 0.32 * vH, 0.86, turbVal + (1.0 - vH) * 0.30);
+      float tornH = vH + (turbVal - 0.46) * (0.44 + 0.42 * vH);
+      float baseFade = smoothstep(0.0, 0.18, vH + (turbVal - 0.45) * 0.14);
+      float tipFade = pow(1.0 - smoothstep(mix(0.42, 0.22, uCoreMode), mix(0.99, 0.82, uCoreMode), tornH), mix(1.18, 1.65, uCoreMode));
+      float wispBreak = smoothstep(0.30 + 0.36 * vH, 0.84, turbVal + (1.0 - vH) * 0.22);
 
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.14 + 0.86 * wispBreak, 0.40 + 0.60 * wispBreak, uCoreMode);
+      // Q3 Trial 36 + 59 + 148: crisper translucent ribbon separation with taller wispy amber-orange licking tips (DS T1)
+      float flickerSep = mix(0.68, 1.18, smoothstep(0.24, 0.78, nFine));
+      float tipStretch = mix(1.0 + 0.14 * smoothstep(0.45, 0.92, vH), 1.0, uCoreMode);
+      float alpha = fresnelSoft * baseFade * tipFade * tipStretch * mix(0.05 + 0.95 * wispBreak, 0.20 + 0.80 * wispBreak, uCoreMode) * flickerSep;
       if (alpha < 0.003) discard;
 
-      // Continuous thermal gradient: yellow-white foot -> rich fire-orange mid -> deep orange-amber torn tips
-      float thermal = clamp(vH * 1.16 - (turbVal - 0.50) * 0.38 + (1.0 - fresnelSoft) * 0.42, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.42, thermal));
-      col = mix(col, uColTip, smoothstep(0.40, 0.86, thermal));
+      // Continuous thermal gradient: incandescent yellow-white heart -> translucent amber-orange flicker -> rich deep ember-orange wispy tips
+      float thermal = clamp(vH * 1.12 - (turbVal - 0.48) * 0.58 + (1.0 - fresnelSoft) * 0.56 + (0.5 - nFine) * 0.30, 0.0, 1.0);
+      vec3 col = mix(uColBase, uColMid, smoothstep(0.08, 0.42, thermal));
+      col = mix(col, uColTip, smoothstep(0.38, 0.84, thermal));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -497,11 +531,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.62 },
-      uColBase: { value: new THREE.Color('#ffe070') },
-      uColMid: { value: new THREE.Color('#ff6e0c') },
-      uColTip: { value: new THREE.Color('#b82a04') },
-      uStrength: { value: 3.55 },
+      uHeightScale: { value: 1.05 },
+      uColBase: { value: new THREE.Color('#ffe48e') },
+      uColMid: { value: new THREE.Color('#ff6a0c') },
+      uColTip: { value: new THREE.Color('#d83204') },
+      uStrength: { value: 2.18 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -516,8 +550,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Soft yellow-white hot foot nested smoothly inside the same leaning flame spine (calibrated strength — NO white blob!)
-  const coreFlameGeo = createFlameEnvelope(0.024, 0.140, -0.032, 0.005, 0.4, 0.60, 24, 22, 0.72);
+  // Tall slender incandescent yellow-white heart nested inside the primary licking spine
+  const coreFlameGeo = createFlameEnvelope(0.022, 0.205, -0.036, 0.005, 0.4, 0.85, 22, 22, 0.66);
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
     name: 'torch_flame_core_shader',
@@ -525,11 +559,11 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.60 },
-      uColBase: { value: new THREE.Color('#fffbe4') },
-      uColMid: { value: new THREE.Color('#ffd04e') },
-      uColTip: { value: new THREE.Color('#f0640c') },
-      uStrength: { value: 7.4 },
+      uHeightScale: { value: 0.92 },
+      uColBase: { value: new THREE.Color('#fffce6') },
+      uColMid: { value: new THREE.Color('#ffaa2c') },
+      uColTip: { value: new THREE.Color('#df4608') },
+      uStrength: { value: 2.95 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -540,17 +574,17 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
-  coreFlameMesh.position.y = 0.012;
+  coreFlameMesh.position.y = -0.008;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Denser curling smoke wisp rising directly above the leaning flame tip inside the frame (R30 Item 2 matching T-A)
+  // Delicate translucent curling silver-grey smoke wisps rising above the leaning flame tip (Q3 Trial 59 matching DS T1)
   const smokeTongues = [
-    createFlameEnvelope(0.048, 0.195, -0.028, 0.008, 0.7, 1.75, 22, 24, 0.56),
-    createFlameEnvelope(0.038, 0.175, 0.014, -0.006, 2.9, -1.90, 20, 22, 0.52),
+    createFlameEnvelope(0.046, 0.255, -0.032, 0.008, 0.7, 2.05, 22, 24, 0.52),
+    createFlameEnvelope(0.036, 0.230, 0.018, -0.006, 2.9, -2.15, 20, 22, 0.48),
   ];
-  for (const sg of smokeTongues) sg.translate(0, 0.058, 0);
+  for (const sg of smokeTongues) sg.translate(0, 0.088, 0);
   const smokeGeo = mergeGeometries(smokeTongues);
   const smokeShaderMat = new THREE.ShaderMaterial({
     name: 'torch_smoke_plume_shader',
@@ -586,22 +620,33 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
         );
       }
       void main() {
+        if (vH <= 0.04 || vH >= 0.88) discard;
         float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.20, 0.92, ndotv), 1.85);
-        vec3 p = vLocalPos * vec3(32.0, 17.0, 32.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
-        float w1 = vnoise(p);
-        float w2 = vnoise(p * 2.3 + vec3(2.4, -1.7, 3.1));
-        float w3 = vnoise(p * 4.5 + vec3(-1.3, 2.8, -0.9));
-        float curl = pow(smoothstep(0.32, 0.78, w1 * 0.48 + w2 * 0.34 + w3 * 0.18), 1.65);
-        float fade = smoothstep(0.06, 0.22, vH) * pow(1.0 - smoothstep(0.40, 0.96, vH), 1.35);
-        float a = edge * curl * fade * 0.34;
-        if (a < 0.003) discard;
-        // Translucent dark-charcoal curling smoke wisp: visible over studio backdrop without turning cotton-white in the dark hall
-        vec3 col = mix(vec3(0.068, 0.064, 0.062), vec3(0.038, 0.040, 0.044), smoothstep(0.0, 0.78, vH));
+        if (ndotv <= 0.24) discard;
+        float edge = smoothstep(0.24, 0.92, ndotv);
+        edge *= edge;
+        vec3 p = vLocalPos * vec3(42.0, 20.0, 42.0) - vec3(0.0, uTimeS * 1.15, 0.0) + vec3(vPhase * 2.3);
+        // Sinuous domain-warped curl ribbons so smoke reads as DS T1's delicate translucent grey tendrils, not a brown smudge
+        float swirlX = (vnoise(p * 0.80 + vec3(1.7, 0.4, -2.1)) - 0.5) * 1.65;
+        float swirlZ = (vnoise(p * 0.80 + vec3(-2.3, 1.1, 1.9)) - 0.5) * 1.65;
+        vec3 pw = p + vec3(swirlX, 0.0, swirlZ);
+        float w1 = vnoise(pw);
+        float w2 = vnoise(pw * 2.25 + vec3(2.4, -1.7, 3.1));
+        float ribbon = 1.0 - abs(sin(pw.x * 2.1 + pw.z * 1.8 + w1 * 4.2));
+        ribbon *= ribbon;
+        float wisp = ribbon * smoothstep(0.26, 0.78, w1 * 0.55 + w2 * 0.45);
+        float fade = smoothstep(0.04, 0.20, vH) * (1.0 - smoothstep(0.28, 0.88, vH));
+        fade *= fade;
+        float a = edge * wisp * fade * 0.21;
+        if (a < 0.002) discard;
+        // Q3 Trial 87 + 148: warmer charcoal-soot translucent wisps catching firelit amber under-glow at the base (DS T1)
+        float warmUnder = (1.0 - smoothstep(0.02, 0.42, vH)) * (0.45 + 0.55 * w2);
+        vec3 smokeCol = mix(vec3(0.16, 0.145, 0.135), vec3(0.085, 0.08, 0.085), smoothstep(0.16, 0.84, vH));
+        vec3 col = mix(smokeCol, vec3(0.92, 0.44, 0.10), warmUnder * 0.68);
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.12 } },
+    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.14 } },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,
@@ -628,15 +673,15 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const sz = (0.0013 + (i % 2) * 0.0004) * (0.55 + 0.45 * fade);
     const spGeo = new THREE.SphereGeometry(sz, 6, 5);
     const spMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0.95 * fade, 0.34 * fade * fade, 0.02),
+      color: new THREE.Color(1.45 * fade, 0.56 * fade * fade, 0.06 * fade),
       transparent: true,
-      opacity: 0.85 * fade,
+      opacity: 0.92 * fade,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const spDot = new THREE.Mesh(spGeo, spMat);
     spDot.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
-    spDot.scale.set(1, 1.25, 1);
+    spDot.scale.set(1, 1.55, 1);
     spDot.castShadow = false;
     spDot.receiveShadow = false;
     sparksMesh.add(spDot);
@@ -655,6 +700,44 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   light.name = 'torch_carried_light';
   light.position.set(0, 0.305, 0);
   light.castShadow = false;
+  let wallBaseIntensity = light.intensity;
+  let wallLastWrittenIntensity = Number.NaN;
+  let cachedSunLight: THREE.DirectionalLight | null | undefined = undefined;
+  let cachedSunScene: THREE.Object3D | null = null;
+  const resolveSceneSunIntensity = (obj: THREE.Object3D): number => {
+    let top: THREE.Object3D = obj;
+    while (top.parent) top = top.parent;
+    if (top !== cachedSunScene) {
+      cachedSunScene = top;
+      cachedSunLight = null;
+      top.traverse((child) => {
+        if (!cachedSunLight && child instanceof THREE.DirectionalLight) {
+          cachedSunLight = child;
+        }
+      });
+    }
+    if (!cachedSunLight || !cachedSunLight.visible) return 0;
+    return cachedSunLight.intensity;
+  };
+  const origLightUpdateMatrixWorld = light.updateMatrixWorld.bind(light);
+  light.updateMatrixWorld = function updateTorchLightWithWallSoftening(force?: boolean): void {
+    origLightUpdateMatrixWorld(force);
+    const cur = this.intensity;
+    if (!Number.isFinite(wallLastWrittenIntensity) || Math.abs(cur - wallLastWrittenIntensity) > 1e-6) {
+      wallBaseIntensity = cur;
+    }
+    if (wallBaseIntensity <= 0) {
+      wallLastWrittenIntensity = 0;
+      return;
+    }
+    const e = this.matrixWorld.elements;
+    const wallFactor = computeTorchWallLightFactor(e[12], e[13], e[14]);
+    const sunIntensity = resolveSceneSunIntensity(this);
+    const daylightFactor = computeTorchOutdoorDaylightFactor(e[14], sunIntensity);
+    const next = wallBaseIntensity * wallFactor * daylightFactor;
+    this.intensity = next;
+    wallLastWrittenIntensity = next;
+  };
   root.add(light);
 
   markBuilt(root, 'T-A_torch', { toolId: 'torch' });
@@ -1279,41 +1362,111 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   root.name = `torch_holder_${variant}`;
 
   const ironParts: THREE.BufferGeometry[] = [];
+  const rivetParts: THREE.BufferGeometry[] = [];
   const socketAnchor = new THREE.Object3D();
   socketAnchor.name = 'torch_holder_socket';
 
   if (variant === 'wall') {
-    // Forged iron vertical wall backplate + 4 dome rivets
-    const plate = new THREE.BoxGeometry(0.072, 0.24, 0.014);
-    transformGeometry(plate, [0, 0, 0.007]);
+    // Wall torch sconce: socket ring sits at local z = 0 (exact torch-parking interaction position),
+    // while the forged escutcheon backplate sits flush against the stone wall at local z = -0.156..-0.136
+    // (with a shallow rear seating lip to -0.166 so 0.15 m wall clearances show zero floating gap).
+    const plateZ = -0.146;
+    const plate = new THREE.BoxGeometry(0.104, 0.285, 0.020);
+    transformGeometry(plate, [0, 0, plateZ]);
     ironParts.push(plate);
 
-    for (const [rx, ry] of [[-0.022, 0.095], [0.022, 0.095], [-0.022, -0.095], [0.022, -0.095]]) {
-      const rivet = new THREE.SphereGeometry(0.0065, 6, 5);
-      transformGeometry(rivet, [rx, ry, 0.015]);
-      ironParts.push(rivet);
+    // Rear seating flange flush into stone mortar joint
+    const rearLip = new THREE.BoxGeometry(0.094, 0.268, 0.012);
+    transformGeometry(rearLip, [0, 0, plateZ - 0.014]);
+    ironParts.push(rearLip);
+
+    // Tapered forged top & bottom escutcheon finials
+    for (const sy of [1, -1]) {
+      const finial = new THREE.BoxGeometry(0.056, 0.044, 0.018);
+      transformGeometry(finial, [0, sy * 0.158, plateZ + 0.001], [0, 0, Math.PI / 4]);
+      ironParts.push(finial);
     }
 
-    // Horizontal support arm + lower diagonal brace strut
-    const arm = new THREE.BoxGeometry(0.022, 0.020, 0.145);
-    transformGeometry(arm, [0, 0.032, 0.082]);
+    // Raised central forge-welded mounting boss + chamfered escutcheon edge catchlight strips
+    const boss = new THREE.BoxGeometry(0.058, 0.118, 0.012);
+    transformGeometry(boss, [0, -0.005, plateZ + 0.015]);
+    ironParts.push(boss);
+
+    const bossEdge = new THREE.BoxGeometry(0.062, 0.122, 0.005);
+    transformGeometry(bossEdge, [0, -0.005, plateZ + 0.020]);
+    rivetParts.push(bossEdge);
+
+    for (const sx of [-1, 1]) {
+      const sideBevel = new THREE.BoxGeometry(0.007, 0.278, 0.006);
+      transformGeometry(sideBevel, [sx * 0.051, 0, plateZ + 0.010]);
+      rivetParts.push(sideBevel);
+    }
+    for (const sy of [-1, 1]) {
+      const capBevel = new THREE.BoxGeometry(0.104, 0.007, 0.006);
+      transformGeometry(capBevel, [0, sy * 0.141, plateZ + 0.010]);
+      rivetParts.push(capBevel);
+    }
+
+    // 6 prominent forged dome rivets with washer collars (4 corners + 2 waist bolts)
+    const rivetCoords: [number, number][] = [
+      [-0.031, 0.112],
+      [0.031, 0.112],
+      [-0.031, -0.112],
+      [0.031, -0.112],
+      [-0.034, 0.0],
+      [0.034, 0.0],
+    ];
+    for (const [rx, ry] of rivetCoords) {
+      const washer = new THREE.CylinderGeometry(0.0125, 0.0135, 0.005, 8);
+      transformGeometry(washer, [rx, ry, plateZ + 0.012], [Math.PI / 2, 0, 0]);
+      ironParts.push(washer);
+
+      const rivet = new THREE.SphereGeometry(0.0095, 8, 6);
+      transformGeometry(rivet, [rx, ry, plateZ + 0.016], [0, 0, 0], [1, 1, 0.68]);
+      rivetParts.push(rivet);
+    }
+
+    // Heavy horizontal forged support arm spanning from backplate boss to torch ring at z = 0
+    const arm = new THREE.BoxGeometry(0.025, 0.024, 0.148);
+    transformGeometry(arm, [0, 0.032, -0.070]);
     ironParts.push(arm);
 
-    const brace = new THREE.BoxGeometry(0.018, 0.016, 0.155);
-    transformGeometry(brace, [0, -0.025, 0.075], [-0.58, 0, 0]);
+    const armRidge = new THREE.BoxGeometry(0.015, 0.006, 0.142);
+    transformGeometry(armRidge, [0, 0.045, -0.070]);
+    rivetParts.push(armRidge);
+
+    // Lower diagonal brace strut + tucked forged scroll volute
+    const brace = new THREE.BoxGeometry(0.020, 0.018, 0.168);
+    transformGeometry(brace, [0, -0.032, -0.076], [-0.56, 0, 0]);
     ironParts.push(brace);
 
-    // Tapered iron torch socket ring + lower catch ring
-    const topRing = new THREE.TorusGeometry(0.034, 0.0075, 7, 18);
-    transformGeometry(topRing, [0, 0.035, 0.165], [Math.PI / 2 - 0.16, 0, 0]);
+    const scroll = new THREE.TorusGeometry(0.024, 0.0065, 6, 14, Math.PI * 1.45);
+    transformGeometry(scroll, [0, -0.006, -0.112], [0, Math.PI / 2, 0.4]);
+    ironParts.push(scroll);
+
+    // Tapered forged iron torch ring + ribbed catch cup centered at local z = 0
+    const topRing = new THREE.TorusGeometry(0.039, 0.009, 8, 18);
+    transformGeometry(topRing, [0, 0.034, 0.002], [Math.PI / 2 - 0.14, 0, 0]);
     ironParts.push(topRing);
 
-    const cup = new THREE.CylinderGeometry(0.034, 0.022, 0.078, 14, 1, true);
-    transformGeometry(cup, [0, -0.002, 0.158], [-0.16, 0, 0]);
+    const rimHighlight = new THREE.TorusGeometry(0.041, 0.0046, 6, 18);
+    transformGeometry(rimHighlight, [0, 0.037, 0.003], [Math.PI / 2 - 0.14, 0, 0]);
+    rivetParts.push(rimHighlight);
+
+    const cup = new THREE.CylinderGeometry(0.038, 0.023, 0.088, 14, 1, true);
+    transformGeometry(cup, [0, -0.006, -0.004], [-0.14, 0, 0]);
     ironParts.push(cup);
 
-    socketAnchor.position.set(0, 0.02, 0.162);
-    socketAnchor.rotation.set(-0.16, 0, 0);
+    const cupCollar = new THREE.TorusGeometry(0.026, 0.0042, 6, 14);
+    transformGeometry(cupCollar, [0, -0.038, -0.008], [Math.PI / 2 - 0.14, 0, 0]);
+    rivetParts.push(cupCollar);
+
+    const cupFinial = new THREE.SphereGeometry(0.012, 8, 6);
+    transformGeometry(cupFinial, [0, -0.055, -0.010]);
+    ironParts.push(cupFinial);
+
+    socketAnchor.position.set(0, 0.02, 0.0);
+    socketAnchor.rotation.set(-0.14, 0, 0);
   } else if (variant === 'stake') {
     // Driven iron stake with ring for sand drift at door seal (area 2)
     const stake = new THREE.CylinderGeometry(0.014, 0.008, 0.95, 8);
@@ -1330,34 +1483,177 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
 
     socketAnchor.position.set(0, 0.01, 0.038);
   } else {
-    // Standing iron holder beside the sarcophagus (area 8)
-    const baseDisc = new THREE.CylinderGeometry(0.14, 0.165, 0.028, 12);
-    transformGeometry(baseDisc, [0, -0.92, 0]);
-    ironParts.push(baseDisc);
+    // Hand-forged standing iron torch stand beside the sarcophagus (area 8):
+    // tripod scrolled base (bottom y = -0.934), faceted shaft with forged collars,
+    // dished pitch drip saucer with 3 scroll brackets, and riveted cresset basket.
+    const plinth = new THREE.CylinderGeometry(0.068, 0.092, 0.046, 8);
+    transformGeometry(plinth, [0, -0.905, 0]);
+    ironParts.push(plinth);
 
-    const pole = new THREE.CylinderGeometry(0.015, 0.018, 0.94, 10);
+    const plinthCap = new THREE.CylinderGeometry(0.042, 0.064, 0.036, 8);
+    transformGeometry(plinthCap, [0, -0.866, 0]);
+    ironParts.push(plinthCap);
+
+    const plinthRing = new THREE.TorusGeometry(0.068, 0.006, 6, 16);
+    transformGeometry(plinthRing, [0, -0.882, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(plinthRing);
+
+    // 3 arched forged tripod legs with scroll volutes and hammered foot pads
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+
+      // Sweeping forged leg bar from shaft collar (r=0.024, y=-0.806) down to outer foot (r=0.180, y=-0.924)
+      const legBar = new THREE.BoxGeometry(0.024, 0.195, 0.020);
+      const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a);
+      const qTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.92);
+      const qLeg = qYaw.clone().multiply(qTilt);
+      legBar.applyQuaternion(qLeg);
+      legBar.translate(ca * 0.102, -0.865, sa * 0.102);
+      ironParts.push(legBar);
+
+      // Worn-steel top ridge along each tripod leg to catch warm firelight
+      const legRidge = new THREE.BoxGeometry(0.012, 0.180, 0.009);
+      legRidge.applyQuaternion(qLeg);
+      legRidge.translate(ca * 0.106, -0.855, sa * 0.106);
+      rivetParts.push(legRidge);
+
+      // Hammered foot pad resting on floor plane (y = -0.934..-0.916)
+      const footPad = new THREE.CylinderGeometry(0.028, 0.036, 0.018, 8);
+      transformGeometry(footPad, [ca * 0.178, -0.925, sa * 0.178]);
+      ironParts.push(footPad);
+
+      const footRivet = new THREE.SphereGeometry(0.009, 7, 5);
+      transformGeometry(footRivet, [ca * 0.178, -0.914, sa * 0.178], [0, 0, 0], [1, 0.65, 1]);
+      rivetParts.push(footRivet);
+
+      // Tucked scroll volute between shaft and tripod leg
+      const footScroll = new THREE.TorusGeometry(0.028, 0.007, 6, 14, Math.PI * 1.4);
+      transformGeometry(footScroll, [ca * 0.088, -0.892, sa * 0.088], [0, -a, 0.35]);
+      ironParts.push(footScroll);
+    }
+
+    // Faceted octagonal forged iron shaft (catches directional firelight along its bevels)
+    const pole = new THREE.CylinderGeometry(0.018, 0.024, 0.84, 8);
     transformGeometry(pole, [0, -0.45, 0]);
     ironParts.push(pole);
 
-    const topRing = new THREE.TorusGeometry(0.036, 0.008, 7, 18);
-    transformGeometry(topRing, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
+    // 3 forged decorative collar bands & knops along the shaft with worn-steel bevel rings
+    const collarYs = [-0.74, -0.44, -0.17];
+    for (const cy of collarYs) {
+      const knop = new THREE.CylinderGeometry(0.031, 0.031, 0.028, 8);
+      transformGeometry(knop, [0, cy, 0]);
+      ironParts.push(knop);
+
+      for (const dy of [-0.016, 0.016]) {
+        const ring = new THREE.TorusGeometry(0.029, 0.0055, 6, 14);
+        transformGeometry(ring, [0, cy + dy, 0], [Math.PI / 2, 0, 0]);
+        rivetParts.push(ring);
+      }
+
+      // 4 dome rivets around each forged collar
+      for (let r = 0; r < 4; r++) {
+        const ra = (r / 4) * Math.PI * 2 + Math.PI / 4;
+        const stud = new THREE.SphereGeometry(0.0065, 6, 5);
+        transformGeometry(stud, [Math.cos(ra) * 0.032, cy, Math.sin(ra) * 0.032]);
+        rivetParts.push(stud);
+      }
+    }
+
+    // Wide dished pitch/ash drip saucer beneath the torch cup
+    const saucer = new THREE.CylinderGeometry(0.092, 0.042, 0.026, 12);
+    transformGeometry(saucer, [0, -0.096, 0]);
+    ironParts.push(saucer);
+
+    const saucerRim = new THREE.TorusGeometry(0.092, 0.007, 7, 18);
+    transformGeometry(saucerRim, [0, -0.083, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(saucerRim);
+
+    // 3 curved forged S-scroll brackets bracing the drip saucer to the upper shaft
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const scroll = new THREE.TorusGeometry(0.034, 0.0075, 6, 14, Math.PI * 1.35);
+      transformGeometry(scroll, [ca * 0.050, -0.132, sa * 0.050], [0, -a, -0.45]);
+      ironParts.push(scroll);
+
+      const bracketStud = new THREE.SphereGeometry(0.007, 6, 5);
+      transformGeometry(bracketStud, [ca * 0.072, -0.104, sa * 0.072]);
+      rivetParts.push(bracketStud);
+    }
+
+    // Riveted forged-iron torch cresset basket centered around socketAnchor (y = 0.01)
+    const cup = new THREE.CylinderGeometry(0.048, 0.028, 0.104, 12, 1, true);
+    transformGeometry(cup, [0, -0.024, 0]);
+    ironParts.push(cup);
+
+    const topRing = new THREE.TorusGeometry(0.050, 0.0095, 8, 18);
+    transformGeometry(topRing, [0, 0.026, 0], [Math.PI / 2, 0, 0]);
     ironParts.push(topRing);
 
-    const cup = new THREE.CylinderGeometry(0.036, 0.022, 0.085, 14, 1, true);
-    transformGeometry(cup, [0, -0.022, 0]);
-    ironParts.push(cup);
+    const topRimHighlight = new THREE.TorusGeometry(0.052, 0.0052, 6, 18);
+    transformGeometry(topRimHighlight, [0, 0.030, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(topRimHighlight);
+
+    const midBand = new THREE.TorusGeometry(0.040, 0.0055, 6, 16);
+    transformGeometry(midBand, [0, -0.024, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(midBand);
+
+    // 4 vertical forged basket straps + rim dome rivets
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const strap = new THREE.BoxGeometry(0.010, 0.106, 0.008);
+      transformGeometry(strap, [ca * 0.042, -0.022, sa * 0.042], [0, -a + Math.PI / 2, 0]);
+      ironParts.push(strap);
+
+      const rimRivet = new THREE.SphereGeometry(0.007, 6, 5);
+      transformGeometry(rimRivet, [ca * 0.054, 0.026, sa * 0.054]);
+      rivetParts.push(rimRivet);
+    }
 
     socketAnchor.position.set(0, 0.01, 0);
   }
 
   const ironGeo = mergeGeometries(ironParts);
   perturbVerticesSeeded(ironGeo, seed, hashString(`holder.${variant}`), 0.0007);
-  const ironMesh = new THREE.Mesh(ironGeo, materials.forgedIron);
+  const ironMesh = new THREE.Mesh(
+    ironGeo,
+    variant === 'wall' || variant === 'standing' ? materials.agedIron : materials.forgedIron,
+  );
   ironMesh.name = `torch_holder_${variant}_iron`;
   root.add(ironMesh);
+
+  let rivetMesh: THREE.Mesh | null = null;
+  if (rivetParts.length > 0) {
+    const rivetGeo = mergeGeometries(rivetParts);
+    perturbVerticesSeeded(rivetGeo, seed, hashString(`holder.${variant}.rivets`), 0.0003);
+    rivetMesh = new THREE.Mesh(rivetGeo, materials.holderRivetIron);
+    rivetMesh.name = `torch_holder_${variant}_rivets`;
+    root.add(rivetMesh);
+  }
   root.add(socketAnchor);
 
   markBuilt(root, `torch_holder_${variant}`, { holderVariant: variant });
+
+  if (variant === 'wall') {
+    const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
+    let checkedDuplicateMesh = false;
+    root.updateMatrixWorld = function updateWallHolderMatrixWorld(force?: boolean): void {
+      if (!checkedDuplicateMesh && this.name === 'holder_treasury_entry') {
+        // Treasury owns the sole visible west-wall sconce at x = 5.605..5.95, z = -38.6
+        // (written YES from Treasury, Dec 13 2026); hide Hands' duplicate iron bracket meshes
+        // while keeping root + socketAnchor active so torch mounting/lighting still works.
+        ironMesh.visible = false;
+        if (rivetMesh) rivetMesh.visible = false;
+        checkedDuplicateMesh = true;
+      }
+      baseUpdateMatrixWorld.call(this, force);
+    };
+  }
 
   return {
     root,
@@ -1669,9 +1965,67 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   right.root.position.set(0.24, -0.22, -0.36);
   right.root.rotation.set(0.18, -0.22, 0.12);
 
-  root.add(left.root);
-  root.add(right.root);
+  const leftTuck = new THREE.Group();
+  leftTuck.name = 'explorer_hand_tuck_left';
+  leftTuck.add(left.root);
+
+  const rightTuck = new THREE.Group();
+  rightTuck.name = 'explorer_hand_tuck_right';
+  rightTuck.add(right.root);
+
+  root.add(leftTuck);
+  root.add(rightTuck);
   markBuilt(root, 'explorer_hands_pair');
+
+  const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
+  root.updateMatrixWorld = function updateHandsPairMatrixWorld(force?: boolean): void {
+    // Update root's own world matrix first so camera-space probes reflect the latest camera pose.
+    if (this.matrixAutoUpdate) this.updateMatrix();
+    if (this.matrixWorldNeedsUpdate || force) {
+      if (this.parent === null) {
+        this.matrixWorld.copy(this.matrix);
+      } else {
+        this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+      }
+      this.matrixWorldNeedsUpdate = false;
+    }
+
+    if (this.visible && this.position.lengthSq() > 1e-6) {
+      syncDynamicStoneObstacles(this);
+      const rawLeft = computeHandWallTuck(
+        this.matrixWorld,
+        'left',
+        left.root.position.x,
+        left.root.position.y,
+        left.root.position.z,
+      );
+      const rawRight = computeHandWallTuck(
+        this.matrixWorld,
+        'right',
+        right.root.position.x,
+        right.root.position.y,
+        right.root.position.z,
+      );
+      const [l, r] = enforceHandPairSeparation(
+        rawLeft,
+        rawRight,
+        left.root.position.x,
+        right.root.position.x,
+      );
+      leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
+      leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+
+      rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
+      rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
+    } else {
+      leftTuck.position.set(0, 0, 0);
+      leftTuck.rotation.set(0, 0, 0);
+      rightTuck.position.set(0, 0, 0);
+      rightTuck.rotation.set(0, 0, 0);
+    }
+
+    baseUpdateMatrixWorld.call(this, force);
+  };
 
   const handsReady =
     left.mpfbReady || right.mpfbReady
