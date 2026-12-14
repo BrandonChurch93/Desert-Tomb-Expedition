@@ -205,8 +205,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     mesh: THREE.InstancedMesh,
     seeds: readonly FallingPieceSeed[],
     t: number,
+    scaleMul: number,
   ): void => {
-    const activeScale = 0.25 + 0.75 * Math.min(1, progress * 1.4 + 0.15);
+    const activeScale = (0.25 + 0.75 * Math.min(1, progress * 1.4 + 0.15)) * scaleMul;
     for (let i = 0; i < seeds.length; i++) {
       const s = seeds[i];
       if (s.speed === 0) {
@@ -280,6 +281,17 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       if (h) h.visible = !deepInteriorEscape;
     }
 
+    const nightBlend = computeEscapeNightBlend(active, progress);
+    // Once fully outside the sealed tomb (nightBlend >= 0.99, s13a / s13b), cull deep-interior-only
+    // escape collapse meshes occluded behind the sealed doorway breach at z = 0.82 (keep
+    // sandCurtainsMesh, sandConesMesh, doorwayHeapMesh, and doorway_masonry visible).
+    // Smoothly fade falling blocks, debris sparks, and ramp sand flood to 0 across
+    // nightBlend = 0.72..0.99 so the visibility cut at nightBlend >= 0.99 never pops in one tick.
+    const showDeepInterior = nightBlend < 0.99;
+    const deepInteriorFadeRaw = Math.max(0, Math.min(1, 1 - (nightBlend - 0.72) / 0.27));
+    const deepInteriorFade =
+      deepInteriorFadeRaw * deepInteriorFadeRaw * (3 - 2 * deepInteriorFadeRaw);
+
     // 1. Rising sculpted desert-sand flood planes (Areas 8..4 interior + Area 3 ramp)
     const floodOffset =
       ESCAPE_SAND_FLOOD_RANGE.minOffsetY +
@@ -317,16 +329,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const tremor = smoothNoise(seed, TREMOR_STREAM, 0, t * 8.5) * 0.025 * (0.25 + 0.75 * progress);
     geom.brokenLintelsMesh.position.set(tremor, Math.abs(tremor) * 0.5, 0);
 
-    const nightBlend = computeEscapeNightBlend(active, progress);
-    // Once fully outside the sealed tomb (nightBlend >= 0.99, s13a / s13b), cull deep-interior-only
-    // escape collapse meshes occluded behind the sealed doorway breach at z = 0.82 (keep
-    // sandCurtainsMesh, sandConesMesh, doorwayHeapMesh, and doorway_masonry visible).
-    const showDeepInterior = nightBlend < 0.99;
-
     // 6. Falling painted ceiling chunks & sandstone rubble blocks (skip matrix uploads when hidden outside)
     if (showDeepInterior) {
-      updateInstancedFalling(geom.ceilingChunksMesh, geom.ceilingChunkSeeds, t);
-      updateInstancedFalling(geom.rubbleBlocksMesh, geom.rubbleBlockSeeds, t);
+      updateInstancedFalling(geom.ceilingChunksMesh, geom.ceilingChunkSeeds, t, deepInteriorFade);
+      updateInstancedFalling(geom.rubbleBlocksMesh, geom.rubbleBlockSeeds, t, deepInteriorFade);
     }
 
     // 7. Rolling dust/haze sheets & swirling debris/sparks
@@ -337,6 +343,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     materials.dustHazeSheet.opacity = (0.30 + 0.28 * progress) * dustPulse * dustNightFade;
     geom.dustSheetsMesh.position.x = Math.sin(t * 0.35) * 0.22;
 
+    geom.debrisSparksMesh.visible = showDeepInterior;
     if (showDeepInterior) {
       const sparkSeeds = geom.debrisSparkSeeds;
       for (let i = 0; i < sparkSeeds.length; i++) {
@@ -349,7 +356,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         );
         tmpEuler.set(ang * 0.8, ang * 1.1, ang * 0.5);
         tmpQuat.setFromEuler(tmpEuler);
-        const sScale = sp.scale * (0.4 + 0.6 * progress);
+        const sScale = sp.scale * (0.4 + 0.6 * progress) * deepInteriorFade;
         tmpScale.set(sScale, sScale, sScale);
         dummyMat.compose(tmpPos, tmpQuat, tmpScale);
         geom.debrisSparksMesh.setMatrixAt(i, dummyMat);
