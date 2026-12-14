@@ -14,7 +14,7 @@ import {
   GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
-import { KING_NORMAL_SCALE, KING_TUNE_DEFAULT, applyKingSatinGold } from '../kings/surface';
+import { KING_NORMAL_SCALE } from '../kings/surface';
 import { torchFlicker } from '../architecture/loader';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
@@ -300,7 +300,7 @@ export async function loadGalleryBay1(
       instanced: false,
       decodeRgbmPow4: !usingMultiSheets,
     });
-    if (part.id === 'king_left1') applyKingSatinGold(mat, { ...KING_TUNE_DEFAULT, scepterDetail: true });
+    // Rule 56: King 1 (left_1) surface tuning is baked offline into king_left1_{albedo,orm}.png and fires_*_king1.png.
     disposables.push(mat);
 
     let hookedSum = false;
