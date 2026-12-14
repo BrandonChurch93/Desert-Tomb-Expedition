@@ -1,6 +1,7 @@
-# STATUS: does not reproduce: seed not saved
-# The map of record (public/assets/gallery/architecture/maps/plinth_{albedo,normal,orm}.png)
-# is kept. Trial 37 (f1db5081) reproduces with max_diff = 0, but the subsequent inline Trial 40
+# STATUS: does not reproduce: seed not saved — remake differs from the asset of record
+# Fixed seeds (3701..3705) are used for deterministic re-runs; the map file
+# (public/assets/gallery/architecture/maps/plinth_{albedo,normal,orm}.png) stays the asset of record.
+# Trial 37 (f1db5081) reproduces with max_diff = 0, but the subsequent inline Trial 40
 # (880787b5) bevel/chamfer pass did not save its PRNG seed; bounded seed search returned "not found".
 import hashlib, json
 import numpy as np
