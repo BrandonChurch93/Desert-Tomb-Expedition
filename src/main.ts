@@ -233,7 +233,10 @@ async function start() {
     }
     bindDesktopControls(engine.renderer.domElement, window, held, {
       dismissNote: () => { if (noteUp) { noteUp = false; say(''); } },
-      use: () => { engine.interactBlockout(); },
+      use: () => {
+        engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
+        engine.interactBlockout();
+      },
       drop: () => { engine.dropHeldBlockout(); },
       look: (dx, dy) => {
         yawDelta -= dx * 0.0025;
@@ -255,6 +258,9 @@ async function start() {
       const r = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
       const t = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0);
       const run = held.has('ShiftLeft') || held.has('ShiftRight');
+      if (f !== 0 || r !== 0 || t !== 0 || yawDelta !== 0 || pitchDelta !== 0) {
+        engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
+      }
       if (ticks > 0 || yawDelta !== 0 || pitchDelta !== 0) {
         engine.stepBlockoutLive({ forward: f, right: r, turn: t, run, yawDelta, pitchDelta }, ticks);
         yawDelta = 0;

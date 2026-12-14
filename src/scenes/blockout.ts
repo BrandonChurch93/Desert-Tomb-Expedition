@@ -208,6 +208,16 @@ function collectLights(root: THREE.Object3D): THREE.Light[] {
   return lights;
 }
 
+export interface DeferredLoadGroupStatus {
+  id: string;
+  triggerZ: number | null;
+  triggered: boolean;
+  triggeredAtZ: number | null;
+  triggeredAtMs: number | null;
+  ready: boolean;
+  readyAtMs: number | null;
+}
+
 export class BlockoutScene {
   readonly seed: number;
   readonly root = new THREE.Group();
@@ -258,10 +268,17 @@ export class BlockoutScene {
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
   private lastTorchLit = false;
+  private readonly areaById: Map<string, LayoutArea>;
+  private readonly deferredGroups = new Map<string, { status: DeferredLoadGroupStatus; promise: Promise<void> | null }>();
 
-  constructor(seed = 1, private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough') {
+  constructor(
+    seed = 1,
+    private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough',
+    private readonly deferInterior = false,
+  ) {
     this.seed = seed >>> 0;
     this.root.name = 'desert-tomb-blockout';
+    this.areaById = new Map<string, LayoutArea>(LAYOUT_AREAS.map((a) => [a.id, a]));
     this.colliders = buildLayoutColliders();
     this.handsMaterials = new HandsMaterialLibrary(this.seed, 128);
     this.disposables.push(this.handsMaterials);
@@ -299,8 +316,34 @@ export class BlockoutScene {
       risingSandPlanes: new Map(),
     };
 
-    this.scorpionRig = new ScorpionRig(this.seed);
-    this.disposables.push(this.scorpionRig);
+    if (this.deferInterior) {
+      for (const [id, triggerZ] of [
+        ['camp_extras', null],
+        ['ramp_corridors', 45.0],
+        ['pillars_treasury', 12.0],
+        ['bridge_keyroom', -16.0],
+        ['gallery_scorpion', -42.0],
+        ['burial_escape', -68.0],
+      ] as const) {
+        this.deferredGroups.set(id, {
+          status: { id, triggerZ, triggered: false, triggeredAtZ: null, triggeredAtMs: null, ready: false, readyAtMs: null },
+          promise: null,
+        });
+      }
+      (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady = Promise.resolve([]);
+      (this as { worldPropsReady: Promise<DressedWorldProps | null> }).worldPropsReady = Promise.resolve(null);
+      (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady = Promise.resolve(null);
+      (this as { mechanismsReady: Promise<MechanismLoadResult> }).mechanismsReady = Promise.resolve({
+        loaded: [],
+        failed: [],
+        mountedCount: 0,
+        sync: () => {},
+        dispose: () => {},
+      });
+    } else {
+      this.scorpionRig = new ScorpionRig(this.seed);
+      this.disposables.push(this.scorpionRig);
+    }
 
     this.buildAllAreas();
     this.buildIronHolders();
@@ -329,7 +372,7 @@ export class BlockoutScene {
   }
 
   private buildAllAreas(): void {
-    const areaById = new Map<string, LayoutArea>(LAYOUT_AREAS.map((a) => [a.id, a]));
+    const areaById = this.areaById;
 
     // Area 1: Camp
     {
@@ -386,228 +429,335 @@ export class BlockoutScene {
       });
     }
 
-    // Area 3: Entry Ramp
-    {
-      const area = areaById.get('3')!;
-      const ramp = buildRampUnit({ seed: this.seed });
-      (this as { rampUnit: RampUnitResult }).rampUnit = ramp;
-      this.disposables.push(ramp);
-
-      const meshes = markBuiltTree(ramp.group, { areaId: area.id, unit: area.unit });
-      this.root.add(ramp.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: ramp.group,
-        meshes,
-        lights: [...ramp.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Area 4: Hall of Pillars
-    {
-      const area = areaById.get('4')!;
-      const pillars = buildPillarsUnit({ seed: this.seed });
-      (this as { pillarsUnit: PillarsUnitResult }).pillarsUnit = pillars;
-      this.disposables.push(pillars);
-
-      const meshes = markBuiltTree(pillars.group, { areaId: area.id, unit: area.unit });
-      // Bind door leaf pivots & mirror pivots for direct inspection / test compatibility
-      pillars.group.traverse((obj) => {
-        if (obj.name === 'pillars_far_door_left_pivot') {
-          this.refs.pillarsFarDoorLeft = obj;
-          this.refs.pillarsFarDoorBaseX[0] = obj.position.x;
-        } else if (obj.name === 'pillars_far_door_right_pivot') {
-          this.refs.pillarsFarDoorRight = obj;
-          this.refs.pillarsFarDoorBaseX[1] = obj.position.x;
-        } else if (obj.name.startsWith('pillars_mirror_pivot_')) {
-          this.refs.mirrors.push(obj);
-        }
-      });
-
-      this.root.add(pillars.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: pillars.group,
-        meshes,
-        lights: [...pillars.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Area 4a: Treasury
-    {
-      const area = areaById.get('4a')!;
-      const treasury = buildTreasuryUnit({ seed: this.seed, figureTier: this.figureTier, shellTier: this.figureTier });
-      (this as { treasuryUnit: TreasuryUnitResult }).treasuryUnit = treasury;
-      this.disposables.push(treasury);
-
-      const meshes = markBuiltTree(treasury.group, { areaId: area.id, unit: area.unit });
-      this.root.add(treasury.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: treasury.group,
-        meshes,
-        lights: [...treasury.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Area 5: Blade Bridge
-    {
-      const area = areaById.get('5')!;
-      const bridge = buildBridgeUnit({ seed: this.seed });
-      (this as { bridgeUnit: BridgeUnitResult }).bridgeUnit = bridge;
-      this.disposables.push(bridge);
-
-      const meshes = markBuiltTree(bridge.group, { areaId: area.id, unit: area.unit });
-      this.refs.bridgePlatform = bridge.breakableDeck.group;
-      this.refs.bridgeBasePos.copy(bridge.breakableDeck.group.position);
-      this.refs.blades = bridge.blades.map((b) => b.pivotGroup);
-      this.refs.bladeBaseY = bridge.blades.map((b) => b.pivotGroup.position.y);
-
-      this.root.add(bridge.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: bridge.group,
-        meshes,
-        lights: [...bridge.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Area 6: Key Room
-    {
-      const area = areaById.get('6')!;
-      const keyroom = buildKeyroomUnit({ seed: this.seed });
-      (this as { keyroomUnit: KeyroomUnitResult }).keyroomUnit = keyroom;
-      this.disposables.push(keyroom);
-
-      const meshes = markBuiltTree(keyroom.group, { areaId: area.id, unit: area.unit });
-      this.refs.keyRoomCeilingSlab = keyroom.spikedCeiling;
-      this.refs.keyRoomSpikes = keyroom.spikedCeiling;
-      this.refs.keyRoomBaseY.ceiling = KEYROOM_SPIKED_CEILING.restUndersideY;
-      this.refs.keyRoomBaseY.spikes = KEYROOM_SPIKED_CEILING.restUndersideY;
-
-      this.root.add(keyroom.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: keyroom.group,
-        meshes,
-        lights: [...keyroom.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Area 7: Gallery of Kings + Articulated Giant Scorpion
-    {
-      const area = areaById.get('7')!;
-      const gallery = buildGalleryLookSample({ seed: this.seed });
-      (this as { galleryUnit: GalleryBuildResult }).galleryUnit = gallery;
-      this.disposables.push(gallery);
-
-      // Replace gallery's simplified scorpion placeholder with the upgraded articulated ScorpionRig.
-      gallery.group.remove(gallery.scorpionMesh);
-      const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
-      syncStandInFlags(gallery.group);
-
-      const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
-      gallery.group.add(this.scorpionRig.root);
-      this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
-
-      this.root.add(gallery.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: gallery.group,
-        meshes: [...galleryOnlyMeshes, ...scorpionMeshes],
-        lights: [...gallery.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Area 8: Burial Chamber
-    {
-      const area = areaById.get('8')!;
-      const burial = buildBurialUnit({ seed: this.seed });
-      (this as { burialUnit: BurialUnitResult }).burialUnit = burial;
-      this.disposables.push(burial);
-
-      const meshes = markBuiltTree(burial.group, { areaId: area.id, unit: area.unit });
-      this.refs.sarcophagusLid = burial.sarcophagusLid;
-      this.refs.sarcophagusLidBaseX = BURIAL_SARCOPHAGUS.lidRestCentre[0];
-      this.refs.burialMaskMesh = burial.maskGroup;
-
-      this.root.add(burial.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: burial.group,
-        meshes,
-        lights: [...burial.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Area 9: Escape Sequence Overlay (inactive until mask is lifted)
-    {
-      const area = areaById.get('9')!;
-      const escape = buildEscapeUnit({
-        seed: this.seed,
-        initialActive: false,
-        initialProgress: 0,
-      });
-      (this as { escapeUnit: EscapeUnitResult }).escapeUnit = escape;
-      this.disposables.push(escape);
-
-      const meshes = markBuiltTree(escape.group, { areaId: area.id, unit: area.unit });
-      this.refs.escapeOnlyMeshes = [...meshes];
-      this.refs.risingSandPlanes.set('burial', escape.sandFloodInteriorMesh);
-      this.refs.risingSandPlanes.set('gallery', escape.sandFloodInteriorMesh);
-      this.refs.risingSandPlanes.set('keyroom', escape.sandFloodInteriorMesh);
-      this.refs.risingSandPlanes.set('bridge', escape.sandFloodInteriorMesh);
-      this.refs.risingSandPlanes.set('pillars', escape.sandFloodInteriorMesh);
-      this.refs.risingSandPlanes.set('ramp', escape.sandFloodRampMesh);
-
-      this.root.add(escape.group);
-      this.areas.set(area.id, {
-        areaId: area.id,
-        unit: area.unit,
-        name: area.name,
-        group: escape.group,
-        meshes,
-        lights: [...escape.lights],
-        bounds: area.bounds,
-      });
-    }
-
-    // Corridors kit: the doorway throats between the rooms, loaded in the browser only. It is a look only:
-    // colliders and triggers come from world/layout.json and read neither it nor the staging it hides.
-    if (typeof window !== 'undefined') {
-      (this as { corridorsReady: Promise<LoadedCorridors | null> }).corridorsReady = loadCorridors()
-        .then((corridors) => {
-          this.root.add(corridors.group);
-          hideCorridorsStaging(this.root);
-          this.disposables.push(corridors);
-          return corridors;
-        })
-        .catch((err: unknown) => {
-          console.warn('corridors kit not loaded; the staging stays', err);
-          return null;
+    if (this.deferInterior) {
+      // Live mode: register empty placeholder groups for Areas 3..9 so room culling and area lookups
+      // work before each interior room is triggered by walker proximity (ensureUnitsForZ).
+      for (const id of ['3', '4', '4a', '5', '6', '7', '8', '9']) {
+        const area = areaById.get(id)!;
+        const placeholder = new THREE.Group();
+        placeholder.name = `deferred_area_${id}_${area.unit}`;
+        this.root.add(placeholder);
+        this.areas.set(area.id, {
+          areaId: area.id,
+          unit: area.unit,
+          name: area.name,
+          group: placeholder,
+          meshes: [],
+          lights: [],
+          bounds: area.bounds,
         });
+      }
+      return;
     }
+
+    this.buildRampArea();
+    this.buildPillarsArea();
+    this.buildTreasuryArea();
+    this.buildBridgeArea();
+    this.buildKeyroomArea();
+    this.buildGalleryArea();
+    this.buildBurialArea();
+    this.buildEscapeArea();
+    this.startCorridorsLoad();
+  }
+
+  private replaceAreaEntry(areaId: string, group: THREE.Group, meshes: THREE.Mesh[], lights: THREE.Light[]): void {
+    const prev = this.areas.get(areaId);
+    if (prev && prev.group !== group && prev.group.parent) {
+      prev.group.parent.remove(prev.group);
+    }
+    const area = this.areaById.get(areaId)!;
+    this.root.add(group);
+    this.areas.set(area.id, {
+      areaId: area.id,
+      unit: area.unit,
+      name: area.name,
+      group,
+      meshes,
+      lights,
+      bounds: area.bounds,
+    });
+  }
+
+  private buildRampArea(): void {
+    if (this.rampUnit) return;
+    const area = this.areaById.get('3')!;
+    const ramp = buildRampUnit({ seed: this.seed });
+    (this as { rampUnit: RampUnitResult }).rampUnit = ramp;
+    this.disposables.push(ramp);
+    const meshes = markBuiltTree(ramp.group, { areaId: area.id, unit: area.unit });
+    this.replaceAreaEntry(area.id, ramp.group, meshes, [...ramp.lights]);
+  }
+
+  private buildPillarsArea(): void {
+    if (this.pillarsUnit) return;
+    const area = this.areaById.get('4')!;
+    const pillars = buildPillarsUnit({ seed: this.seed });
+    (this as { pillarsUnit: PillarsUnitResult }).pillarsUnit = pillars;
+    this.disposables.push(pillars);
+    const meshes = markBuiltTree(pillars.group, { areaId: area.id, unit: area.unit });
+    pillars.group.traverse((obj) => {
+      if (obj.name === 'pillars_far_door_left_pivot') {
+        this.refs.pillarsFarDoorLeft = obj;
+        this.refs.pillarsFarDoorBaseX[0] = obj.position.x;
+      } else if (obj.name === 'pillars_far_door_right_pivot') {
+        this.refs.pillarsFarDoorRight = obj;
+        this.refs.pillarsFarDoorBaseX[1] = obj.position.x;
+      } else if (obj.name.startsWith('pillars_mirror_pivot_')) {
+        this.refs.mirrors.push(obj);
+      }
+    });
+    this.replaceAreaEntry(area.id, pillars.group, meshes, [...pillars.lights]);
+  }
+
+  private buildTreasuryArea(): void {
+    if (this.treasuryUnit) return;
+    const area = this.areaById.get('4a')!;
+    const treasury = buildTreasuryUnit({ seed: this.seed, figureTier: this.figureTier, shellTier: this.figureTier });
+    (this as { treasuryUnit: TreasuryUnitResult }).treasuryUnit = treasury;
+    this.disposables.push(treasury);
+    const meshes = markBuiltTree(treasury.group, { areaId: area.id, unit: area.unit });
+    this.replaceAreaEntry(area.id, treasury.group, meshes, [...treasury.lights]);
+  }
+
+  private buildBridgeArea(): void {
+    if (this.bridgeUnit) return;
+    const area = this.areaById.get('5')!;
+    const bridge = buildBridgeUnit({ seed: this.seed });
+    (this as { bridgeUnit: BridgeUnitResult }).bridgeUnit = bridge;
+    this.disposables.push(bridge);
+    const meshes = markBuiltTree(bridge.group, { areaId: area.id, unit: area.unit });
+    this.refs.bridgePlatform = bridge.breakableDeck.group;
+    this.refs.bridgeBasePos.copy(bridge.breakableDeck.group.position);
+    this.refs.blades = bridge.blades.map((b) => b.pivotGroup);
+    this.refs.bladeBaseY = bridge.blades.map((b) => b.pivotGroup.position.y);
+    this.replaceAreaEntry(area.id, bridge.group, meshes, [...bridge.lights]);
+  }
+
+  private buildKeyroomArea(): void {
+    if (this.keyroomUnit) return;
+    const area = this.areaById.get('6')!;
+    const keyroom = buildKeyroomUnit({ seed: this.seed });
+    (this as { keyroomUnit: KeyroomUnitResult }).keyroomUnit = keyroom;
+    this.disposables.push(keyroom);
+    const meshes = markBuiltTree(keyroom.group, { areaId: area.id, unit: area.unit });
+    this.refs.keyRoomCeilingSlab = keyroom.spikedCeiling;
+    this.refs.keyRoomSpikes = keyroom.spikedCeiling;
+    this.refs.keyRoomBaseY.ceiling = KEYROOM_SPIKED_CEILING.restUndersideY;
+    this.refs.keyRoomBaseY.spikes = KEYROOM_SPIKED_CEILING.restUndersideY;
+    this.replaceAreaEntry(area.id, keyroom.group, meshes, [...keyroom.lights]);
+  }
+
+  private buildGalleryArea(): void {
+    if (this.galleryUnit) return;
+    if (!this.scorpionRig) {
+      (this as { scorpionRig: ScorpionRig }).scorpionRig = new ScorpionRig(this.seed);
+      this.disposables.push(this.scorpionRig);
+    }
+    const area = this.areaById.get('7')!;
+    const gallery = buildGalleryLookSample({ seed: this.seed });
+    (this as { galleryUnit: GalleryBuildResult }).galleryUnit = gallery;
+    this.disposables.push(gallery);
+    gallery.group.remove(gallery.scorpionMesh);
+    const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
+    syncStandInFlags(gallery.group);
+    const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
+    gallery.group.add(this.scorpionRig.root);
+    this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
+    this.replaceAreaEntry(area.id, gallery.group, [...galleryOnlyMeshes, ...scorpionMeshes], [...gallery.lights]);
+  }
+
+  private buildBurialArea(): void {
+    if (this.burialUnit) return;
+    const area = this.areaById.get('8')!;
+    const burial = buildBurialUnit({ seed: this.seed });
+    (this as { burialUnit: BurialUnitResult }).burialUnit = burial;
+    this.disposables.push(burial);
+    const meshes = markBuiltTree(burial.group, { areaId: area.id, unit: area.unit });
+    this.refs.sarcophagusLid = burial.sarcophagusLid;
+    this.refs.sarcophagusLidBaseX = BURIAL_SARCOPHAGUS.lidRestCentre[0];
+    this.refs.burialMaskMesh = burial.maskGroup;
+    this.replaceAreaEntry(area.id, burial.group, meshes, [...burial.lights]);
+  }
+
+  private buildEscapeArea(): void {
+    if (this.escapeUnit) return;
+    const area = this.areaById.get('9')!;
+    const escape = buildEscapeUnit({
+      seed: this.seed,
+      initialActive: false,
+      initialProgress: 0,
+    });
+    (this as { escapeUnit: EscapeUnitResult }).escapeUnit = escape;
+    this.disposables.push(escape);
+    const meshes = markBuiltTree(escape.group, { areaId: area.id, unit: area.unit });
+    this.refs.escapeOnlyMeshes = [...meshes];
+    this.refs.risingSandPlanes.set('burial', escape.sandFloodInteriorMesh);
+    this.refs.risingSandPlanes.set('gallery', escape.sandFloodInteriorMesh);
+    this.refs.risingSandPlanes.set('keyroom', escape.sandFloodInteriorMesh);
+    this.refs.risingSandPlanes.set('bridge', escape.sandFloodInteriorMesh);
+    this.refs.risingSandPlanes.set('pillars', escape.sandFloodInteriorMesh);
+    this.refs.risingSandPlanes.set('ramp', escape.sandFloodRampMesh);
+    this.replaceAreaEntry(area.id, escape.group, meshes, [...escape.lights]);
+  }
+
+  private startCorridorsLoad(): Promise<LoadedCorridors | null> {
+    if (typeof window === 'undefined') return Promise.resolve(null);
+    const p = loadCorridors()
+      .then((corridors) => {
+        this.root.add(corridors.group);
+        hideCorridorsStaging(this.root);
+        this.disposables.push(corridors);
+        return corridors;
+      })
+      .catch((err: unknown) => {
+        console.warn('corridors kit not loaded; the staging stays', err);
+        return null;
+      });
+    (this as { corridorsReady: Promise<LoadedCorridors | null> }).corridorsReady = p;
+    return p;
+  }
+
+  private startMechanismsLoad(): Promise<MechanismLoadResult> {
+    const p =
+      typeof window !== 'undefined' && this.pillarsUnit && this.bridgeUnit && this.keyroomUnit
+        ? loadAndAttachHeroMechanisms({
+            pillarsRoot: this.pillarsUnit.group,
+            bridgeRoot: this.bridgeUnit.group,
+            keyroomRoot: this.keyroomUnit.group,
+          }).then((res) => {
+            if (this.disposed) {
+              res.dispose();
+              return res;
+            }
+            this.mechanismsSync = res.sync;
+            this.disposables.push(res);
+            return res;
+          })
+        : Promise.resolve({
+            loaded: [],
+            failed: [],
+            mountedCount: 0,
+            sync: () => {},
+            dispose: () => {},
+          });
+    (this as { mechanismsReady: Promise<MechanismLoadResult> }).mechanismsReady = p;
+    return p;
+  }
+
+  private triggerDeferredGroup(id: string, walkerZ: number | null, start: () => Promise<void>): void {
+    const entry = this.deferredGroups.get(id);
+    if (!entry || entry.status.triggered) return;
+    entry.status.triggered = true;
+    entry.status.triggeredAtZ = walkerZ;
+    entry.status.triggeredAtMs = typeof performance !== 'undefined' ? Math.round(performance.now()) : Date.now();
+    entry.promise = start()
+      .catch(() => {})
+      .then(() => {
+        entry.status.ready = true;
+        entry.status.readyAtMs = typeof performance !== 'undefined' ? Math.round(performance.now()) : Date.now();
+      });
+  }
+
+  /** Live-mode hook: starts camp-adjacent deferred assets (hero tools, hands, horizon, props) after the first camp frame. */
+  startPostFirstFrameAssets(walkerZ: number | null = null): void {
+    if (!this.deferInterior) return;
+    this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
+      const toolsP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
+        isDisposed: () => this.disposed,
+      }).then((loaded) => {
+        for (const item of loaded) this.disposables.push(item);
+        return loaded;
+      });
+      (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady = toolsP;
+
+      const handsP = this.handsPair.startMpfbLoad ? this.handsPair.startMpfbLoad() : Promise.resolve();
+
+      const propsP = dressWorldWithPropsInBrowser(this.root, {
+        isDisposed: () => this.disposed,
+      }).then((dressed) => {
+        if (dressed) this.disposables.push(dressed);
+        return dressed;
+      });
+      (this as { worldPropsReady: Promise<DressedWorldProps | null> }).worldPropsReady = propsP;
+
+      const horizonParent = this.areas.get(CULL_ROOM_AREA_ID.camp)?.group ?? this.root;
+      const horizonP = mountExteriorHorizonInBrowser(horizonParent).then((loaded) => {
+        if (loaded) {
+          if (this.disposed) {
+            loaded.dispose();
+            return null;
+          }
+          this.disposables.push(loaded);
+        }
+        return loaded;
+      });
+      (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady = horizonP;
+
+      await Promise.all([toolsP, handsP, propsP, horizonP]);
+    });
+  }
+
+  /** Live-mode area-gated preloader: starts interior rooms at least one room ahead of the walker. */
+  ensureUnitsForZ(z: number): void {
+    if (!this.deferInterior || !Number.isFinite(z)) return;
+    if (z <= 54.0) {
+      this.startPostFirstFrameAssets(z);
+    }
+    if (z <= 45.0) {
+      this.triggerDeferredGroup('ramp_corridors', z, async () => {
+        this.buildRampArea();
+        const corrP = this.startCorridorsLoad();
+        await Promise.all([this.rampUnit?.bakedReady, corrP]);
+      });
+    }
+    if (z <= 12.0) {
+      this.triggerDeferredGroup('pillars_treasury', z, async () => {
+        this.buildPillarsArea();
+        this.buildTreasuryArea();
+        await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady]);
+      });
+    }
+    if (z <= -16.0) {
+      this.triggerDeferredGroup('bridge_keyroom', z, async () => {
+        this.buildPillarsArea();
+        this.buildBridgeArea();
+        this.buildKeyroomArea();
+        const mechP = this.startMechanismsLoad();
+        await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
+      });
+    }
+    if (z <= -42.0) {
+      this.triggerDeferredGroup('gallery_scorpion', z, async () => {
+        this.buildGalleryArea();
+        await Promise.all([this.galleryUnit?.bay1Ready, this.scorpionRig?.heroReady]);
+      });
+    }
+    if (z <= -68.0) {
+      this.triggerDeferredGroup('burial_escape', z, async () => {
+        this.buildBurialArea();
+        this.buildEscapeArea();
+        await Promise.all([
+          this.burialUnit?.chamberReady,
+          this.burialUnit?.mummyReady,
+          this.burialUnit?.maskReady,
+          this.escapeUnit?.escapeReady,
+        ]);
+      });
+    }
+  }
+
+  /** Read-only status of live-mode deferred asset groups (empty array in eager/capture mode). */
+  getDeferredLoadStatus(): DeferredLoadGroupStatus[] {
+    return [...this.deferredGroups.values()].map((e) => ({ ...e.status }));
+  }
+
+  /** Resolves once every currently-triggered deferred group has finished loading. */
+  async waitForTriggeredDeferredLoads(): Promise<void> {
+    const pending = [...this.deferredGroups.values()]
+      .map((e) => e.promise)
+      .filter((p): p is Promise<void> => p !== null);
+    await Promise.all(pending);
   }
 
   private buildIronHolders(): void {
@@ -650,7 +800,7 @@ export class BlockoutScene {
     const brush = buildExplorerBrush(sharedOpts);
     const key = buildBronzeKey(sharedOpts);
     const mask = buildGoldMask(sharedOpts);
-    const handsPair = buildExplorerHandsPair(sharedOpts);
+    const handsPair = buildExplorerHandsPair({ ...sharedOpts, deferMpfbLoad: this.deferInterior });
 
     (this as { torchAsset: TorchAsset }).torchAsset = torch;
     (this as { carriedLight: THREE.PointLight }).carriedLight = torch.light;
@@ -690,6 +840,12 @@ export class BlockoutScene {
     markBuiltTree(handsPair.root, { unit: 'hands' });
     this.handsGroup.add(handsPair.root);
 
+    if (this.deferInterior) {
+      // Live mode: heroTools, worldProps, exteriorHorizon, and mechanisms start after the first camp frame
+      // (startPostFirstFrameAssets) or when the walker approaches interior rooms (ensureUnitsForZ).
+      return;
+    }
+
     // Upgrade torch, prybar, solar disc, and hand brush to Blender-built hero GLBs in browser environments
     (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
       upgradeBlockoutToolsInBrowser(this.toolMeshes, {
@@ -726,28 +882,7 @@ export class BlockoutScene {
       });
 
     // Upgrade interactive doors, keyroom gears/counterweight, tomb key, and standing braziers in browser environments
-    (this as { mechanismsReady: Promise<MechanismLoadResult> }).mechanismsReady =
-      typeof window !== 'undefined'
-        ? loadAndAttachHeroMechanisms({
-            pillarsRoot: this.pillarsUnit.group,
-            bridgeRoot: this.bridgeUnit.group,
-            keyroomRoot: this.keyroomUnit.group,
-          }).then((res) => {
-            if (this.disposed) {
-              res.dispose();
-              return res;
-            }
-            this.mechanismsSync = res.sync;
-            this.disposables.push(res);
-            return res;
-          })
-        : Promise.resolve({
-            loaded: [],
-            failed: [],
-            mountedCount: 0,
-            sync: () => {},
-            dispose: () => {},
-          });
+    this.startMechanismsLoad();
   }
 
   /**
@@ -1186,15 +1321,15 @@ export class BlockoutScene {
     if (mode === 'bright') {
       if (this.hemiLight) this.hemiLight.intensity = this.hemiBaseIntensity * 1.4;
       if (this.sunLight) this.sunLight.intensity = this.sunBaseIntensity * 1.35;
-      this.rampUnit.setDaylightStrength(1.0);
+      this.rampUnit?.setDaylightStrength(1.0);
     } else if (mode === 'dark') {
       if (this.hemiLight) this.hemiLight.intensity = 0.06;
       if (this.sunLight) this.sunLight.intensity = 0.04;
-      this.rampUnit.setDaylightStrength(0.0);
+      this.rampUnit?.setDaylightStrength(0.0);
     } else {
       if (this.hemiLight) this.hemiLight.intensity = this.hemiBaseIntensity;
       if (this.sunLight) this.sunLight.intensity = this.sunBaseIntensity;
-      this.rampUnit.setDaylightStrength(1.0);
+      this.rampUnit?.setDaylightStrength(1.0);
     }
   }
 
@@ -1204,13 +1339,13 @@ export class BlockoutScene {
     this.simTimeS = t;
     this.campUnit.update(t);
     this.frontUnit.update(t);
-    this.rampUnit.update(t);
-    this.pillarsUnit.update(t);
-    this.treasuryUnit.update(t);
-    this.bridgeUnit.update(t);
-    this.keyroomUnit.update(t);
-    this.burialUnit.update(t);
-    this.escapeUnit.update(t);
+    this.rampUnit?.update(t);
+    this.pillarsUnit?.update(t);
+    this.treasuryUnit?.update(t);
+    this.bridgeUnit?.update(t);
+    this.keyroomUnit?.update(t);
+    this.burialUnit?.update(t);
+    this.escapeUnit?.update(t);
     this.torchAsset.update(t, this.lastTorchLit);
   }
 
@@ -1268,60 +1403,72 @@ export class BlockoutScene {
     }
 
     // Area 3 (ramp): brazier + wall torches, trap stone, and doorway daylight
-    this.rampUnit.setFiresLit(
-      [
-        m.rampBrazierLit,
-        m.rampWallTorchesLit[0],
-        m.rampWallTorchesLit[1],
-        m.rampWallTorchesLit[2],
-      ],
-      this.simTimeS,
-    );
-    this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
-    this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
+    if (this.rampUnit) {
+      this.rampUnit.setFiresLit(
+        [
+          m.rampBrazierLit,
+          m.rampWallTorchesLit[0],
+          m.rampWallTorchesLit[1],
+          m.rampWallTorchesLit[2],
+        ],
+        this.simTimeS,
+      );
+      this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
+      this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
+    }
 
     // Area 4 (pillars): oil troughs, reflected sun beam, far door leaves, mirrors, and escape night
-    this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
-    this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
-    this.pillarsUnit.setFarDoorOpen(m.pillarsFarDoorOpenProgress);
-    for (let i = 0; i < 4; i++) {
-      this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? Math.PI * 0.25 : 0);
+    if (this.pillarsUnit) {
+      this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
+      this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
+      this.pillarsUnit.setFarDoorOpen(m.pillarsFarDoorOpenProgress);
+      for (let i = 0; i < 4; i++) {
+        this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? Math.PI * 0.25 : 0);
+      }
+      this.pillarsUnit.setEscapeNight(m.escapeActive);
     }
-    this.pillarsUnit.setEscapeNight(m.escapeActive);
 
     // Area 4a (treasury): hero chest lid, scorpion jewel visibility & brushed relief wall
-    this.treasuryUnit.setChestOpen(m.treasuryChestOpened ? 1 : 0);
-    this.treasuryUnit.setJewelTaken(m.treasuryJewelTaken);
-    this.treasuryUnit.setWallBrushed(m.treasuryWallBrushed);
+    if (this.treasuryUnit) {
+      this.treasuryUnit.setChestOpen(m.treasuryChestOpened ? 1 : 0);
+      this.treasuryUnit.setJewelTaken(m.treasuryJewelTaken);
+      this.treasuryUnit.setWallBrushed(m.treasuryWallBrushed);
+    }
 
     // Area 5 (bridge): breakable deck deployment & escape collapse, pendulum blades, and fires
-    this.bridgeUnit.breakableDeck.setDeployed(m.bridgeSwingProgress);
-    const plankCount = this.bridgeUnit.breakableDeck.planks.length;
-    for (let i = 0; i < plankCount; i++) {
-      const broken = m.escapeActive && i < m.escapeBridgeSegmentsBroken;
-      this.bridgeUnit.breakableDeck.breakPlank(i, broken ? 1 : 0);
+    if (this.bridgeUnit) {
+      this.bridgeUnit.breakableDeck.setDeployed(m.bridgeSwingProgress);
+      const plankCount = this.bridgeUnit.breakableDeck.planks.length;
+      for (let i = 0; i < plankCount; i++) {
+        const broken = m.escapeActive && i < m.escapeBridgeSegmentsBroken;
+        this.bridgeUnit.breakableDeck.breakPlank(i, broken ? 1 : 0);
+      }
+      for (let i = 0; i < this.bridgeUnit.blades.length; i++) {
+        this.bridgeUnit.blades[i].setDropped(m.bladeFallen[i] ? 1 : 0);
+      }
+      const basinLit = m.bridgeOilBasinLit;
+      const farLit = m.bridgeFarBowlsLit;
+      this.bridgeUnit.setFiresLit(
+        [basinLit, basinLit || farLit, farLit, farLit, basinLit, basinLit, farLit, farLit],
+        this.simTimeS,
+      );
     }
-    for (let i = 0; i < this.bridgeUnit.blades.length; i++) {
-      this.bridgeUnit.blades[i].setDropped(m.bladeFallen[i] ? 1 : 0);
-    }
-    const basinLit = m.bridgeOilBasinLit;
-    const farLit = m.bridgeFarBowlsLit;
-    this.bridgeUnit.setFiresLit(
-      [basinLit, basinLit || farLit, farLit, farLit, basinLit, basinLit, farLit, farLit],
-      this.simTimeS,
-    );
 
     // Area 6 (keyroom): spiked ceiling descent, slab doors, key pickup, and wall torches
-    this.keyroomUnit.setCeilingHeight(
-      KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
-    );
-    this.keyroomUnit.setDoorDrop(m.keyRoomDoorDropProgress, m.keyRoomDoorDropProgress);
-    this.keyroomUnit.setKeyTaken(m.keyTaken);
-    this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+    if (this.keyroomUnit) {
+      this.keyroomUnit.setCeilingHeight(
+        KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
+      );
+      this.keyroomUnit.setDoorDrop(m.keyRoomDoorDropProgress, m.keyRoomDoorDropProgress);
+      this.keyroomUnit.setKeyTaken(m.keyTaken);
+      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+    }
     this.mechanismsSync();
 
     // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
-    this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
+    if (this.galleryUnit) {
+      this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
+    }
     if (this.refs.scorpionMesh && !articulatedDesktop) {
       this.refs.scorpionMesh.position.set(
         m.scorpionPosition[0],
@@ -1332,29 +1479,33 @@ export class BlockoutScene {
     }
 
     // Area 8 (burial): sarcophagus lid slide, gold burial mask visibility, and oil troughs
-    this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
-    this.burialUnit.setMaskTaken(m.maskLifted);
-    this.burialUnit.setFiresLit(m.burialOilLit);
+    if (this.burialUnit) {
+      this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
+      this.burialUnit.setMaskTaken(m.maskLifted);
+      this.burialUnit.setFiresLit(m.burialOilLit);
+    }
 
     // Area 9 (escape): active flag and overall collapse/flood progression
-    this.escapeUnit.setActive(m.escapeActive);
-    setKingEscapeMode(m.escapeActive);
-    if (m.escapeActive) {
-      const maxSand = Math.max(
-        m.escapeSandLevelM.burial,
-        m.escapeSandLevelM.gallery,
-        m.escapeSandLevelM.keyroom,
-        m.escapeSandLevelM.bridge,
-        m.escapeSandLevelM.pillars,
-        m.escapeSandLevelM.ramp,
-      );
-      const escapeProgress = Math.min(
-        1,
-        Math.max(m.escapeTombFrontCollapseProgress, maxSand / 1.65),
-      );
-      this.escapeUnit.setEscapeProgress(escapeProgress);
-    } else {
-      this.escapeUnit.setEscapeProgress(0);
+    if (this.escapeUnit) {
+      this.escapeUnit.setActive(m.escapeActive);
+      setKingEscapeMode(m.escapeActive);
+      if (m.escapeActive) {
+        const maxSand = Math.max(
+          m.escapeSandLevelM.burial,
+          m.escapeSandLevelM.gallery,
+          m.escapeSandLevelM.keyroom,
+          m.escapeSandLevelM.bridge,
+          m.escapeSandLevelM.pillars,
+          m.escapeSandLevelM.ramp,
+        );
+        const escapeProgress = Math.min(
+          1,
+          Math.max(m.escapeTombFrontCollapseProgress, maxSand / 1.65),
+        );
+        this.escapeUnit.setEscapeProgress(escapeProgress);
+      } else {
+        this.escapeUnit.setEscapeProgress(0);
+      }
     }
 
     // Sync collider active flags for opened doors and escape debris
