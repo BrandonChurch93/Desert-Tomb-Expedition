@@ -384,7 +384,7 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xdca56c);
-      this.blockout = new BlockoutScene(this.seed, this.tier);
+      this.blockout = new BlockoutScene(this.seed, this.tier, this.mode === 'live');
       this.scene.add(this.blockout.root);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
@@ -465,7 +465,7 @@ export class Engine {
     setKingEscapeMode(false);
     this.blockout?.escapeUnit?.setEscapeProgress(0);
     this.blockout?.burialUnit?.setLidSlide(0);
-    this.blockout?.scorpionRig.resetToRest();
+    this.blockout?.scorpionRig?.resetToRest();
     this.blockout?.galleryUnit?.markEnvDirty();
     this.syncBlockoutVisuals();
   }
@@ -504,6 +504,7 @@ export class Engine {
   private syncBlockoutVisuals(mechanisms?: MechanismState): void {
     if (!this.blockout || !this.walkSim) return;
     const s = this.walkSim.state;
+    if (this.mode === 'live') this.blockout.ensureUnitsForZ(s.walker.z);
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [
@@ -526,9 +527,10 @@ export class Engine {
     if (!this.walkSim || !this.blockout) return;
     const sim = this.walkSim, b = this.blockout;
     const current = this.ordinaryDesktop();
-    if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig.resetToRest(); }
+    if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig?.resetToRest(); }
     const stepped = stepLiveTicks(sim, b.colliders, liveNumbers(this.config), input, ticks, current ? () => {
       const s = sim.state;
+      if (!b.scorpionRig) return;
       this.desktopEncounter.stepCreature(s, b.scorpionRig);
       if (!this.desktopEncounter.needsContact(s)) return;
       const bar = this.desktopBar();

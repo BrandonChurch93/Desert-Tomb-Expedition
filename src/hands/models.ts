@@ -29,6 +29,8 @@ export interface HandsBuildOptions {
   seed?: number;
   materials?: HandsMaterialLibrary;
   textureSize?: number;
+  /** When true, defer browser MPFB GLB/texture fetches until `startMpfbLoad()` is called. */
+  deferMpfbLoad?: boolean;
 }
 
 export type HandSide = 'left' | 'right';
@@ -117,6 +119,7 @@ export interface ExplorerHandAsset extends BaseBuiltAsset {
   setGrip: (pose: HandGripPose) => void;
   readonly grip: HandGripPose;
   readonly mpfbReady?: Promise<void>;
+  readonly startMpfbLoad?: () => Promise<void>;
 }
 
 export interface ExplorerHandsPair {
@@ -126,6 +129,7 @@ export interface ExplorerHandsPair {
   materials: HandsMaterialLibrary;
   ownsMaterials: boolean;
   readonly handsReady?: Promise<void>;
+  readonly startMpfbLoad?: () => Promise<void>;
   dispose: () => void;
 }
 
@@ -1909,7 +1913,9 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
   markBuilt(root, `explorer_hand_${side}`, { side });
 
   let mpfbReady: Promise<void> | undefined;
-  if (typeof window !== 'undefined') {
+  const startMpfbLoad = (): Promise<void> => {
+    if (mpfbReady) return mpfbReady;
+    if (typeof window === 'undefined') return Promise.resolve();
     mpfbReady = loadMpfbHandModel(side)
       .then((mpfb) => {
         if (disposed) {
@@ -1926,6 +1932,10 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
       .catch((err) => {
         console.warn(`[hands] failed to load MPFB hand_${side}.glb; keeping procedural fallback:`, err);
       });
+    return mpfbReady;
+  };
+  if (typeof window !== 'undefined' && !options?.deferMpfbLoad) {
+    startMpfbLoad();
   }
 
   return {
@@ -1940,6 +1950,7 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     setGrip,
     get grip() { return currentPose; },
     ...(mpfbReady ? { mpfbReady } : {}),
+    startMpfbLoad,
     dispose: () => {
       disposed = true;
       loadedMpfb?.dispose();
@@ -1955,8 +1966,8 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   const root = new THREE.Group();
   root.name = 'explorer_hands_pair';
 
-  const left = buildExplorerHand({ seed, materials, side: 'left', initialPose: 'torch' });
-  const right = buildExplorerHand({ seed, materials, side: 'right', initialPose: 'prybar' });
+  const left = buildExplorerHand({ seed, materials, side: 'left', initialPose: 'torch', deferMpfbLoad: options?.deferMpfbLoad });
+  const right = buildExplorerHand({ seed, materials, side: 'right', initialPose: 'prybar', deferMpfbLoad: options?.deferMpfbLoad });
 
   // Natural first-person framing offsets in camera-local space
   left.root.position.set(-0.24, -0.22, -0.36);
@@ -2032,6 +2043,9 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
       ? Promise.all([left.mpfbReady, right.mpfbReady]).then(() => undefined)
       : undefined;
 
+  const startMpfbLoad = (): Promise<void> =>
+    Promise.all([left.startMpfbLoad?.(), right.startMpfbLoad?.()]).then(() => undefined);
+
   return {
     root,
     left,
@@ -2039,6 +2053,7 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
     materials,
     ownsMaterials,
     ...(handsReady ? { handsReady } : {}),
+    startMpfbLoad,
     dispose: () => {
       left.dispose();
       right.dispose();
