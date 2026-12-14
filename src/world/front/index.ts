@@ -30,6 +30,10 @@ import {
 } from './spec';
 import { createFrontTextureAtlas } from './textures';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from '../camp/loader';
+import {
+  acquireSharedFallingSandMaps,
+  type OwnedSharedFallingSandMaps,
+} from '../shared/fallingSandMaps';
 
 export interface FrontBuildOptions {
   readonly seed?: number;
@@ -133,6 +137,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let loadedSeatedColossi: LoadedSeatedColossi | null = null;
   let loadedSandDrifts: LoadedSandDriftsAsset | null = null;
   let loadedLooseRocks: LoadedLooseRocksAsset | null = null;
+  let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
 
   const hideMeshes = (names: readonly string[]): void => {
     const nameSet = new Set(names);
@@ -170,6 +175,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             console.warn('[front.assets] loose rocks load failed, keeping fallback:', err);
             return null;
           }),
+          acquireSharedFallingSandMaps().catch((err) => {
+            console.warn('[front.assets] shared falling-sand maps load failed, keeping fallback:', err);
+            return null;
+          }),
         ]).then(
           async ([
             slotCanyonAsset,
@@ -178,6 +187,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             seatedColossi,
             sandDriftsAsset,
             looseRocksAsset,
+            sharedSandMaps,
           ]) => {
             if (disposed) {
               slotCanyonAsset?.dispose();
@@ -186,6 +196,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               seatedColossi?.dispose();
               sandDriftsAsset?.dispose();
               looseRocksAsset?.dispose();
+              sharedSandMaps?.dispose();
               return;
             }
             loadedSlotCanyon = slotCanyonAsset;
@@ -194,6 +205,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             loadedSeatedColossi = seatedColossi;
             loadedSandDrifts = sandDriftsAsset;
             loadedLooseRocks = looseRocksAsset;
+            loadedSharedSandMaps = sharedSandMaps;
 
             // 1. Carved tomb facade (front.tomb-front-carved-face-in-the-cliff-with-a-star-)
             if (tombFacadeAsset) {
@@ -308,6 +320,20 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               slotCanyonWalls.renderOrder = -2;
               hideMeshes(['front_loose_rocks']);
             }
+
+            // 7. Falling sand wisps off the cliff lip (Ruling 486 shared Blender-rendered maps)
+            if (sharedSandMaps) {
+              sharedSandMaps.curtain.repeat.set(1, 1.35);
+              materials.sandWisp.map = sharedSandMaps.curtain;
+              materials.sandWisp.alphaMap = sharedSandMaps.plume;
+              materials.sandWisp.color.setHex(0xffdfa8);
+              materials.sandWisp.opacity = 0.28;
+              materials.sandWisp.needsUpdate = true;
+              for (const w of built.sandWisps) {
+                w.mesh.userData.standin = false;
+                w.mesh.userData.isStandIn = false;
+              }
+            }
           },
         )
       : Promise.resolve();
@@ -316,6 +342,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     const time = Number.isFinite(t) ? t : 0;
     if (heroDoorSlab) {
       heroDoorSlab.position.y = built.entrySlab.position.y;
+    }
+    if (loadedSharedSandMaps) {
+      const scrollY = ((time * 0.45) % 1 + 1) % 1;
+      loadedSharedSandMaps.curtain.offset.y = scrollY;
     }
     for (const w of built.sandWisps) {
       // Pure deterministic function of t (modulo 1 cycle) so any timestamp reproduces exact transforms
@@ -357,6 +387,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       loadedSandDrifts = null;
       loadedLooseRocks?.dispose();
       loadedLooseRocks = null;
+      loadedSharedSandMaps?.dispose();
+      loadedSharedSandMaps = null;
       loadedFallbackHero?.dispose();
       loadedFallbackHero = null;
       for (const d of built.disposables) d.dispose();
