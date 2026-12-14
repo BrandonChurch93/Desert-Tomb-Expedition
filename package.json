@@ -16,6 +16,7 @@
     "hostcheck": "node tools/hostcheck.mjs",
     "caps": "node tools/caps.mjs",
     "still": "node tools/still.mjs",
+    "compare-keys": "node tools/compare-keys.mjs",
     "budget": "node tools/budget.mjs",
     "determinism": "node tools/determinism.mjs",
     "stress": "node tools/stress.mjs",
