@@ -358,7 +358,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       if (h) h.visible = showDeepInterior && !deepInteriorEscape;
     }
 
-    nightAtmosphere.apply(group, nightBlend, t);
+    nightAtmosphere.apply(group, nightBlend, t, active ? progress : 0);
     galleryCollapseFx.apply(group, active, progress);
     if (nightBlend > 0.001) {
       // Smoothly swing moonlight to grazing high-left-behind-camera angle past s13a

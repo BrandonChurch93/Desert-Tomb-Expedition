@@ -775,6 +775,9 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
 export interface ExteriorNightFramingBundle {
   group: THREE.Group;
   doorwaySealMesh: THREE.Mesh;
+  doorwayCollapseRubble: THREE.InstancedMesh;
+  doorwayCollapseDustGroup: THREE.Group;
+  setDoorwayCollapseProgress: (progress: number) => void;
   update: (t: number) => void;
   dispose: () => void;
 }
@@ -1395,6 +1398,178 @@ varying vec3 vMrEmisAdd;`,
   doorwaySealMesh.visible = false;
   doorwaySealMesh.renderOrder = -8;
   group.add(doorwaySealMesh);
+
+  // Short visible doorway collapse event (falling limestone rubble blocks + billowing dust)
+  // driven monotonically by escapeProgress (0.60 -> 0.85 latch, dust fades 0.85 -> 0.96).
+  const collapseBlockGeo = new THREE.BoxGeometry(0.42, 0.30, 0.34, 2, 2, 2);
+  {
+    const bp = collapseBlockGeo.attributes.position as THREE.BufferAttribute;
+    const br = mulberry32((seed ^ 0x9412a) >>> 0);
+    const cols = new Float32Array(bp.count * 3);
+    for (let i = 0; i < bp.count; i++) {
+      bp.setXYZ(
+        i,
+        bp.getX(i) * (0.88 + br() * 0.24),
+        bp.getY(i) * (0.88 + br() * 0.24),
+        bp.getZ(i) * (0.88 + br() * 0.24),
+      );
+      cols[i * 3] = 0.56;
+      cols[i * 3 + 1] = 0.58;
+      cols[i * 3 + 2] = 0.64;
+    }
+    collapseBlockGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    collapseBlockGeo.computeVertexNormals();
+  }
+  geometries.push(collapseBlockGeo);
+  const COLLAPSE_RUBBLE_COUNT = 12;
+  const doorwayCollapseRubble = new THREE.InstancedMesh(
+    collapseBlockGeo,
+    rockMat,
+    COLLAPSE_RUBBLE_COUNT,
+  );
+  doorwayCollapseRubble.name = 'escape_night_doorway_collapse_rubble';
+  doorwayCollapseRubble.visible = false;
+  doorwayCollapseRubble.frustumCulled = false;
+  const rubbleRand = mulberry32((seed ^ 0x9412b) >>> 0);
+  const rubbleSpecs = Array.from({ length: COLLAPSE_RUBBLE_COUNT }, (_, idx) => ({
+    x0: -0.52 + (idx / (COLLAPSE_RUBBLE_COUNT - 1)) * 1.04 + (rubbleRand() - 0.5) * 0.14,
+    y0: 3.05 + rubbleRand() * 0.95,
+    z0: 0.42 + rubbleRand() * 0.38,
+    vx: (rubbleRand() - 0.5) * 0.45,
+    vz: 0.55 + rubbleRand() * 0.75,
+    rx0: rubbleRand() * Math.PI * 2,
+    ry0: rubbleRand() * Math.PI * 2,
+    rz0: rubbleRand() * Math.PI * 2,
+    spinX: (rubbleRand() - 0.5) * 7.5,
+    spinY: (rubbleRand() - 0.5) * 6.0,
+    spinZ: (rubbleRand() - 0.5) * 7.5,
+    scale: 0.68 + rubbleRand() * 0.58,
+    delay: (idx % 4) * 0.08,
+  }));
+  const collapseTmpPos = new THREE.Vector3();
+  const collapseTmpEuler = new THREE.Euler();
+  const collapseTmpQuat = new THREE.Quaternion();
+  const collapseTmpScale = new THREE.Vector3();
+  const collapseTmpMat = new THREE.Matrix4();
+  group.add(doorwayCollapseRubble);
+
+  const doorwayCollapseDustGroup = new THREE.Group();
+  doorwayCollapseDustGroup.name = 'escape_night_doorway_collapse_dust';
+  doorwayCollapseDustGroup.visible = false;
+  const collapseDustTex = createSandImpactHaloTexture((seed ^ 0x9412c) >>> 0);
+  if (collapseDustTex) textures.push(collapseDustTex);
+  const collapseDustMat = new THREE.MeshBasicMaterial({
+    ...(collapseDustTex ? { map: collapseDustTex } : { color: 0xbcc4d2 }),
+    color: 0xc2cad6,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: true,
+  });
+  materials.push(collapseDustMat);
+  const collapseDustGeo = new THREE.PlaneGeometry(2.2, 1.8);
+  geometries.push(collapseDustGeo);
+  const dustPuffSpecs: Array<{ x0: number; y0: number; z0: number; vx: number; vy: number; vz: number; s0: number; s1: number; rotY: number }> = [
+    { x0: -0.45, y0: 0.85, z0: 0.65, vx: -0.85, vy: 0.65, vz: 1.35, s0: 0.55, s1: 1.75, rotY: 0.25 },
+    { x0: 0.45, y0: 0.90, z0: 0.68, vx: 0.85, vy: 0.70, vz: 1.30, s0: 0.55, s1: 1.80, rotY: -0.25 },
+    { x0: 0.0, y0: 1.35, z0: 0.58, vx: 0.05, vy: 0.95, vz: 1.55, s0: 0.65, s1: 2.05, rotY: 0.04 },
+    { x0: -0.22, y0: 0.45, z0: 0.85, vx: -0.55, vy: 0.35, vz: 1.65, s0: 0.60, s1: 1.90, rotY: 0.14 },
+    { x0: 0.24, y0: 0.48, z0: 0.88, vx: 0.58, vy: 0.38, vz: 1.60, s0: 0.60, s1: 1.90, rotY: -0.14 },
+    { x0: 0.0, y0: 2.05, z0: 0.52, vx: -0.10, vy: 0.75, vz: 1.10, s0: 0.50, s1: 1.65, rotY: -0.06 },
+  ];
+  const dustPuffMeshes = dustPuffSpecs.map((spec, idx) => {
+    const m = new THREE.Mesh(collapseDustGeo, collapseDustMat);
+    m.name = `escape_night_doorway_collapse_dust_${idx}`;
+    m.position.set(spec.x0, spec.y0, spec.z0);
+    m.rotation.y = spec.rotY;
+    m.renderOrder = 2;
+    doorwayCollapseDustGroup.add(m);
+    return m;
+  });
+  group.add(doorwayCollapseDustGroup);
+
+  const COLLAPSE_START = 0.60;
+  const COLLAPSE_LATCH = 0.85;
+  const DUST_END = 0.96;
+  const setDoorwayCollapseProgress = (rawProgress: number): void => {
+    const p = Math.max(0, Math.min(1, Number.isFinite(rawProgress) ? rawProgress : 0));
+    if (p < COLLAPSE_START) {
+      doorwaySealMesh.visible = false;
+      doorwaySealMesh.position.y = 0;
+      doorwayCollapseRubble.visible = false;
+      doorwayCollapseDustGroup.visible = false;
+      collapseDustMat.opacity = 0;
+      return;
+    }
+
+    if (p < COLLAPSE_LATCH) {
+      const u = (p - COLLAPSE_START) / (COLLAPSE_LATCH - COLLAPSE_START);
+      const dropEase = u * u;
+      doorwaySealMesh.visible = true;
+      doorwaySealMesh.position.y = (1 - dropEase) * 2.55;
+
+      doorwayCollapseRubble.visible = true;
+      for (let i = 0; i < COLLAPSE_RUBBLE_COUNT; i++) {
+        const sp = rubbleSpecs[i];
+        const lu = Math.max(0, Math.min(1, (u - sp.delay) / Math.max(0.15, 1 - sp.delay)));
+        const y = Math.max(0.12, sp.y0 - lu * lu * (sp.y0 - 0.12));
+        collapseTmpPos.set(sp.x0 + sp.vx * lu, y, sp.z0 + sp.vz * lu);
+        collapseTmpEuler.set(
+          sp.rx0 + sp.spinX * lu,
+          sp.ry0 + sp.spinY * lu,
+          sp.rz0 + sp.spinZ * lu,
+        );
+        collapseTmpQuat.setFromEuler(collapseTmpEuler);
+        collapseTmpScale.setScalar(sp.scale);
+        collapseTmpMat.compose(collapseTmpPos, collapseTmpQuat, collapseTmpScale);
+        doorwayCollapseRubble.setMatrixAt(i, collapseTmpMat);
+      }
+      doorwayCollapseRubble.instanceMatrix.needsUpdate = true;
+
+      const dustU = Math.max(0, Math.min(1, (p - 0.64) / (COLLAPSE_LATCH - 0.64)));
+      doorwayCollapseDustGroup.visible = dustU > 0.01;
+      collapseDustMat.opacity = 0.56 * Math.sin(dustU * Math.PI * 0.5);
+      for (let i = 0; i < dustPuffSpecs.length; i++) {
+        const sp = dustPuffSpecs[i];
+        const m = dustPuffMeshes[i];
+        m.position.set(
+          sp.x0 + sp.vx * dustU * 0.72,
+          sp.y0 + sp.vy * dustU * 0.72,
+          sp.z0 + sp.vz * dustU * 0.72,
+        );
+        m.scale.setScalar(sp.s0 + (sp.s1 - sp.s0) * dustU * 0.72);
+      }
+      return;
+    }
+
+    // Latched shut (progress >= 0.85, matching blockout.ts collider latch threshold).
+    // Monotonic escapeTombFrontCollapseProgress ensures this never re-opens when walking back.
+    doorwaySealMesh.visible = true;
+    doorwaySealMesh.position.y = 0;
+    doorwayCollapseRubble.visible = false;
+
+    if (p < DUST_END) {
+      const fadeU = (p - COLLAPSE_LATCH) / (DUST_END - COLLAPSE_LATCH);
+      const remain = 1 - fadeU;
+      doorwayCollapseDustGroup.visible = remain > 0.02;
+      collapseDustMat.opacity = 0.56 * remain * remain;
+      const expand = 0.72 + 0.28 * fadeU;
+      for (let i = 0; i < dustPuffSpecs.length; i++) {
+        const sp = dustPuffSpecs[i];
+        const m = dustPuffMeshes[i];
+        m.position.set(
+          sp.x0 + sp.vx * expand,
+          sp.y0 + sp.vy * expand,
+          sp.z0 + sp.vz * expand,
+        );
+        m.scale.setScalar(sp.s0 + (sp.s1 - sp.s0) * expand);
+      }
+    } else {
+      doorwayCollapseDustGroup.visible = false;
+      collapseDustMat.opacity = 0;
+    }
+  };
 
   // -------------------------------------------------------------------------
   // 2. Canyon-mouth framing cliffs for escape.s13b
@@ -2057,6 +2232,9 @@ attribute float aMouthWing;`,
   return {
     group,
     doorwaySealMesh,
+    doorwayCollapseRubble,
+    doorwayCollapseDustGroup,
+    setDoorwayCollapseProgress,
     update: (t: number) => {
       // Slow sideways drift of the sand-column impact dust halo
       impactHaloMesh.position.x = Math.sin(t * 0.24) * 0.22;
