@@ -35,6 +35,7 @@ import { attachTreasuryCoins, type TreasuryCoinsHandle } from './coinsAsset';
 import { attachTreasuryScarabs, type TreasuryScarabsHandle } from './scarabsAsset';
 import { attachTreasuryHeroChest, type LoadedTreasuryHeroChest } from './heroChestAsset';
 import { attachTreasuryBronzeArtifacts, type LoadedTreasuryBronzeArtifacts } from './bronzeArtifactsAsset';
+import { attachTreasuryScorpionJewel, type LoadedTreasuryScorpionJewel } from './scorpionJewelAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -84,6 +85,7 @@ export interface TreasuryUnitResult {
   readonly getScarabsAsset: () => TreasuryScarabsHandle | null;
   readonly getHeroChestAsset: () => LoadedTreasuryHeroChest | null;
   readonly getBronzeArtifactsAsset: () => LoadedTreasuryBronzeArtifacts | null;
+  readonly getScorpionJewelAsset: () => LoadedTreasuryScorpionJewel | null;
   readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
@@ -286,12 +288,14 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   const chestClothMesh = built.meshes.find((m) => m.name === 'treasury_chest_lining_cloth') ?? null;
+  let scorpionJewel: LoadedTreasuryScorpionJewel | null = null;
   let chestOpenProgress = -1;
   let isJewelTaken = false;
   const syncChestInteriorVisibility = (): void => {
     const interiorVisible = chestOpenProgress !== 0;
     if (chestClothMesh) chestClothMesh.visible = interiorVisible;
     for (const m of built.jewelMeshes) m.visible = interiorVisible && !isJewelTaken;
+    if (scorpionJewel) scorpionJewel.mesh.visible = interiorVisible && !isJewelTaken;
   };
 
   const setChestOpen = (openProgress: number): void => {
@@ -313,6 +317,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
 
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
+  // Ruling 487: the depth-lighting pass on treasury.glb stays — code may light what is built;
+  // code may not draw what is not built.
   const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial, isHeroProp = false): void => {
     mat.onBeforeCompile = (shader) => {
       if (isHeroProp) {
@@ -1040,6 +1046,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         return loaded !== null;
       });
 
+  const scorpionJewelReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryScorpionJewel(group, blenderIo).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        scorpionJewel = loaded;
+        syncChestInteriorVisibility();
+        return loaded !== null;
+      });
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
@@ -1051,6 +1066,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     scarabs?.dispose(); scarabs = null;
     heroChest?.dispose(); heroChest = null;
     bronzeArtifacts?.dispose(); bronzeArtifacts = null;
+    scorpionJewel?.dispose(); scorpionJewel = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -1082,6 +1098,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         scarabsReady,
         heroChestReady,
         bronzeArtifactsReady,
+        scorpionJewelReady,
       ]).then(([shell]) => shell);
     },
     getBlenderAsset: () => blenderAsset,
@@ -1094,6 +1111,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     getScarabsAsset: () => scarabs,
     getHeroChestAsset: () => heroChest,
     getBronzeArtifactsAsset: () => bronzeArtifacts,
+    getScorpionJewelAsset: () => scorpionJewel,
     setFigureTier,
     setShellTier,
   };
