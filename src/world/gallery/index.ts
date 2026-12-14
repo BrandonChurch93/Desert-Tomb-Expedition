@@ -285,7 +285,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 return null;
               }
               builtArch = loaded;
-              hideArchitectureStaging(meshes);
               loaded.setLitTorches(lastLit, lastTimeS);
               group.add(loaded.group);
               if (builtBay1) hideBay1Architecture(builtBay1.group);
