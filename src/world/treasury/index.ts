@@ -27,6 +27,7 @@ import {
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
 import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
+import { attachTreasurySpokedWheel, type LoadedTreasurySpokedWheel } from './spokedWheelAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -68,6 +69,7 @@ export interface TreasuryUnitResult {
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
   readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
+  readonly getSpokedWheelAsset: () => LoadedTreasurySpokedWheel | null;
   readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
@@ -934,9 +936,23 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
   if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
 
+  let spokedWheel: LoadedTreasurySpokedWheel | null = null;
+  const spokedWheelReady: Promise<boolean> =
+    options.figureTier === false || !blenderIo
+      ? Promise.resolve(false)
+      : attachTreasurySpokedWheel(group, blenderIo, tier, () => !disposed).then((loaded) => {
+          if (disposed) {
+            loaded?.dispose();
+            return false;
+          }
+          spokedWheel = loaded;
+          return loaded !== null;
+        });
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    spokedWheel?.dispose(); spokedWheel = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -956,9 +972,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
-    get blenderReady() { return Promise.all([shellReady, figureReady]).then(([shell]) => shell); },
+    get blenderReady() { return Promise.all([shellReady, figureReady, spokedWheelReady]).then(([shell]) => shell); },
     getBlenderAsset: () => blenderAsset,
     getFallenFigureAsset: () => figure,
+    getSpokedWheelAsset: () => spokedWheel,
     setFigureTier,
     setShellTier,
   };
