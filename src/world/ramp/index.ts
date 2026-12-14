@@ -249,7 +249,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     // Brazier ember glow tracks brazier lit state
     const brazierLit = firesLit[0];
     if (brazierLit) {
-      const emberPulse = 1.25 + 0.25 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 99, t * 3.1);
+      const emberPulse = 1.48 + 0.28 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 99, t * 3.1);
       materials.emberBed.emissiveIntensity = emberPulse;
     } else {
       materials.emberBed.emissiveIntensity = 0;
@@ -342,9 +342,10 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
               fireSpecs.map((spec, i) => ({
                 name: spec.name.replace('ramp_fire_', ''),
                 // the brazier's flame roots in its bowl, a torch's in its cup, a little under the fire point
-                position: [spec.firePoint[0], spec.firePoint[1] - (i === 0 ? 0.1 : 0.06), spec.firePoint[2]] as const,
-                width: i === 0 ? 1.0 : 0.5,
-                height: i === 0 ? 0.7 : 0.3,
+                position: [spec.firePoint[0], spec.firePoint[1] - (i === 0 ? 0.13 : 0.05), spec.firePoint[2]] as const,
+                width: i === 0 ? 1.12 : 0.68,
+                height: i === 0 ? 0.88 : 0.48,
+                gain: i === 0 ? 1.0 : 1.9,
               })),
               seed,
             );
