@@ -131,4 +131,9 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/lightmaps/pack_2.png',
     '/assets/gallery/architecture/lightmaps/pack_3.png',
   ],
+  'gallery.floor-mist': [
+    '/assets/gallery/architecture/floor_mist.glb',
+    '/assets/gallery/architecture/maps/floor_mist_shape.png',
+    '/assets/gallery/architecture/maps/floor_mist_density.png',
+  ],
 } as const;
