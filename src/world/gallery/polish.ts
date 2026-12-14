@@ -1150,51 +1150,32 @@ const STREAM_FRAG = /* glsl */ `
   }
 `;
 
-// flat sheets of haze low over the flagstones: wisps drawn in the floor's own plan, so they lie along it
-const MIST_FRAG = /* glsl */ `
+// the floor mist: flat sheets of haze low over the flagstones, billows standing on the floor and banks rolling across
+// the aisle. Every card's shape and the mist in it are the made maps' (floor_mist_shape.png and floor_mist_density.png,
+// baked in Blender by pipeline/blender/gallery_hall/make_floor_mist.py); here is only how the mist drifts (the card's
+// window sliding along its strip of the density map), how it thins with distance and how it is lit
+const MADE_MIST_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uShare;
-  uniform float uSeed;
-  uniform vec2 uMid;
+  uniform sampler2D uShape;
+  uniform sampler2D uDensity;
+  uniform vec4 uShapeAt;
+  uniform vec4 uDensityAt;
+  uniform vec4 uAlong;
+  uniform vec3 uAcross;
+  uniform float uFull;
+  uniform float uFar;
+  uniform vec3 uColor;
   varying vec2 vUv;
   varying float vDepth;
-  varying vec3 vWorld;
-  ${AIR_NOISE}
   void main() {
-    vec2 p = vWorld.xz;
-    vec2 warp = vec2( gFbm( p * 0.33 + uSeed * 5.0 + vec2( uTimeS * 0.012, 0.0 ) ), gFbm( p * 0.33 + uSeed * 9.0 + 4.0 ) );
-    float n = gFbm( p * vec2( 0.75, 0.5 ) + warp * 2.4 + uSeed * 13.0 + vec2( 0.0, uTimeS * 0.008 ) );
-    float wisp = smoothstep( 0.3, 0.7, n ) * ( 0.6 + 0.8 * smoothstep( 0.5, 0.85, n ) );
-    float side = 1.0 - smoothstep( 1.3, 3.0, abs( p.x ) );
-    float along = exp( - pow( ( p.y - uMid.x ) / uMid.y, 2.0 ) );
-    float edge = smoothstep( 0.0, 0.15, vUv.y ) * smoothstep( 1.0, 0.85, vUv.y ) * smoothstep( 0.0, 0.12, vUv.x ) * smoothstep( 1.0, 0.88, vUv.x );
-    float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
-    float a = wisp * side * along * edge * fade * uShare;
+    float shape = texture2D( uShape, uShapeAt.xy + vUv * uShapeAt.zw ).r;
+    vec2 at = vec2( fract( uAlong.x + dot( vUv, uAlong.yz ) + uAlong.w * uTimeS ), uAcross.x + dot( vUv, uAcross.yz ) );
+    float density = texture2D( uDensity, uDensityAt.xy + at * uDensityAt.zw ).r * uFull;
+    float fade = exp( - pow( uFar * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
+    float a = shape * density * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.96, 0.65, 0.34 ) * a, a );
-  }
-`;
-
-// banks rolling across the aisle: dense at the floor, a torn billowing top, no straight edge
-const BANK_FRAG = /* glsl */ `
-  uniform float uTimeS;
-  uniform float uShare;
-  uniform float uSeed;
-  varying vec2 vUv;
-  varying float vDepth;
-  varying vec3 vWorld;
-  ${AIR_NOISE}
-  void main() {
-    float x = vWorld.x;
-    float top = 0.28 + 0.62 * gFbm( vec2( x * 0.55 + uSeed * 7.0 + uTimeS * 0.014, uSeed * 3.0 ) );
-    float body = 1.0 - smoothstep( top * 0.25, top, vUv.y );
-    float inner = 0.45 + 0.55 * gFbm( vec2( x * 1.2 + uSeed * 11.0 - uTimeS * 0.01, vUv.y * 3.4 + uSeed ) );
-    float side = 1.0 - smoothstep( 2.4, 3.7, abs( x ) );
-    float foot = smoothstep( 0.0, 0.05, vUv.y );
-    float fade = smoothstep( 1.5, 4.5, vDepth );
-    float a = body * inner * side * foot * fade * uShare;
-    if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.96, 0.65, 0.34 ) * a, a );
+    gl_FragColor = vec4( uColor * a, a );
   }
 `;
 
@@ -1219,6 +1200,111 @@ const PUFF_FRAG = /* glsl */ `
     gl_FragColor = vec4( vec3( 0.96, 0.66, 0.35 ) * a, a );
   }
 `;
+
+/** One card of the floor mist as it was made in Blender: where its tiles lie in the two maps and how its mist drifts. */
+export interface GalleryFloorMistCard {
+  readonly kind: 'sheet' | 'billow' | 'bank';
+  readonly geometry: THREE.BufferGeometry;
+  /** x, y, width, height of its tile in the shape map and in the density map, as shares of the map. */
+  readonly shapeAt: readonly number[];
+  readonly densityAt: readonly number[];
+  /** How far along its strip of the density map a point of the card reads: start, per u, per v, per second. */
+  readonly along: readonly number[];
+  /** How far across the strip: start, per u, per v. */
+  readonly across: readonly number[];
+  /** The amount of mist the density map writes as white. */
+  readonly full: number;
+  /** Where the card stands along the hall (m). */
+  readonly z: number;
+}
+
+/**
+ * The floor mist as it was made in Blender (parts row gallery.floor-mist): the model's cards by name (floor_mist.glb),
+ * the map of their shapes (maps/floor_mist_shape.png) and the map of the mist in them (maps/floor_mist_density.png).
+ */
+export interface GalleryFloorMist {
+  readonly cards: ReadonlyMap<string, GalleryFloorMistCard>;
+  readonly shape: THREE.Texture;
+  readonly density: THREE.Texture;
+}
+
+/** What the made model holds (pipeline/blender/gallery_hall/make_floor_mist.py): any other is refused. */
+export const GALLERY_FLOOR_MIST = {
+  glb: 'floor_mist.glb',
+  shape: 'maps/floor_mist_shape.png',
+  density: 'maps/floor_mist_density.png',
+  sheets: 5,
+  billows: 34,
+  banks: 7,
+  trianglesACard: 2,
+} as const;
+
+/** How each kind of card is lit: how soon it thins with distance (0: it does not) and its colour. */
+const MIST_LIT = {
+  sheet: { far: 0.036, color: [0.96, 0.65, 0.34] },
+  billow: { far: 0.036, color: [0.96, 0.66, 0.35] },
+  bank: { far: 0, color: [0.96, 0.65, 0.34] },
+} as const;
+
+export interface GalleryAirMade {
+  readonly mist?: GalleryFloorMist;
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, shape, density] = await Promise.all([
+    files.model(GALLERY_FLOOR_MIST.glb),
+    files.map(GALLERY_FLOOR_MIST.shape, false),
+    files.map(GALLERY_FLOOR_MIST.density, false),
+  ]);
+  // a card's tile lies among the others' and its strip goes round: the maps are read as they stand, never from a
+  // smaller copy
+  for (const map of [shape, density]) {
+    map.generateMipmaps = false;
+    map.minFilter = THREE.LinearFilter;
+    map.magFilter = THREE.LinearFilter;
+    map.anisotropy = 1;
+    map.needsUpdate = true;
+  }
+  const cards = new Map<string, GalleryFloorMistCard>();
+  const count = { sheet: 0, billow: 0, bank: 0 };
+  scene.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+    const geometry = child.geometry as THREE.BufferGeometry;
+    const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+    const u = child.userData as Partial<Omit<GalleryFloorMistCard, 'geometry'>>;
+    const whole = (list: readonly number[] | undefined, n: number): list is readonly number[] =>
+      Array.isArray(list) && list.length === n && list.every((q) => Number.isFinite(q));
+    if (
+      (u.kind !== 'sheet' && u.kind !== 'billow' && u.kind !== 'bank') ||
+      triangles !== GALLERY_FLOOR_MIST.trianglesACard ||
+      !whole(u.shapeAt, 4) ||
+      !whole(u.densityAt, 4) ||
+      !whole(u.along, 4) ||
+      !whole(u.across, 3) ||
+      typeof u.full !== 'number' ||
+      typeof u.z !== 'number'
+    ) {
+      throw new Error(`gallery air: ${GALLERY_FLOOR_MIST.glb}: the card ${child.name} is not as it was made`);
+    }
+    count[u.kind]++;
+    cards.set(child.name, {
+      kind: u.kind,
+      geometry,
+      shapeAt: u.shapeAt,
+      densityAt: u.densityAt,
+      along: u.along,
+      across: u.across,
+      full: u.full,
+      z: u.z,
+    });
+  });
+  if (count.sheet !== GALLERY_FLOOR_MIST.sheets || count.billow !== GALLERY_FLOOR_MIST.billows || count.bank !== GALLERY_FLOOR_MIST.banks) {
+    throw new Error(
+      `gallery air: ${GALLERY_FLOOR_MIST.glb} holds ${count.sheet} sheets, ${count.billow} billows, ${count.bank} banks, not ${GALLERY_FLOOR_MIST.sheets}, ${GALLERY_FLOOR_MIST.billows}, ${GALLERY_FLOOR_MIST.banks}`,
+    );
+  }
+  return { mist: { cards, shape, density } };
+});
 
 // gossamer: hair-fine threads one or two pixels wide whatever the distance, broken and torn, nothing between them
 const WEB_FRAG = /* glsl */ `
@@ -1331,72 +1417,64 @@ export function createGalleryAir(seed: number, made: GalleryAirMade = {}): Galle
   const gains: number[] = [];
   const base = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide } as const;
 
-  // flat sheets
-  const sheetGeo = new THREE.PlaneGeometry(7.0, 21);
-  sheetGeo.rotateX(-Math.PI / 2);
-  for (let k = 0; k < P.mistCards; k++) {
-    const f = P.mistCards > 1 ? k / (P.mistCards - 1) : 0;
+  // the floor mist: every card, its shape and the mist in it are the made model's and maps' (floor_mist.glb,
+  // maps/floor_mist_shape.png, maps/floor_mist_density.png, made in Blender by
+  // pipeline/blender/gallery_hall/make_floor_mist.py); here is only how strongly each is lit. A card that was not
+  // handed in is empty: nothing lies there
+  const madeMist = made.mist;
+  const sheetGeo = new THREE.BufferGeometry();
+  const mistCard = (name: string, gain: number): void => {
+    const card = madeMist?.cards.get(name);
+    const lit = MIST_LIT[card?.kind ?? 'sheet'];
     const mat = new THREE.ShaderMaterial({
       ...base,
       vertexShader: AIR_VERT,
-      fragmentShader: MIST_FRAG,
+      fragmentShader: MADE_MIST_FRAG,
       uniforms: {
         uTimeS: { value: 0 },
         uShare: { value: 0 },
-        uSeed: { value: hash01(seed, k, 91) * 10 },
-        uMid: { value: new THREE.Vector2(P.mistMidZ, P.mistSpreadZ) },
+        uShape: { value: madeMist?.shape ?? null },
+        uDensity: { value: madeMist?.density ?? null },
+        uShapeAt: { value: new THREE.Vector4().fromArray(card?.shapeAt ?? [0, 0, 0, 0]) },
+        uDensityAt: { value: new THREE.Vector4().fromArray(card?.densityAt ?? [0, 0, 0, 0]) },
+        uAlong: { value: new THREE.Vector4().fromArray(card?.along ?? [0, 0, 0, 0]) },
+        uAcross: { value: new THREE.Vector3().fromArray(card?.across ?? [0, 0, 0]) },
+        uFull: { value: card?.full ?? 0 },
+        uFar: { value: lit.far },
+        uColor: { value: new THREE.Vector3().fromArray(lit.color) },
       },
     });
-    const sheet = new THREE.Mesh(sheetGeo, mat);
-    sheet.name = `gallery_floor_mist_${k}`;
-    sheet.position.set(0, floorY + P.mistLowM + 0.05 + f * f * (P.mistHighM - P.mistLowM) * 0.6, P.mistMidZ);
-    sheet.renderOrder = 7;
-    sheet.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(sheet);
+    const mesh = new THREE.Mesh(card?.geometry ?? sheetGeo, mat);
+    mesh.name = name;
+    mesh.renderOrder = 7;
+    mesh.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
+    group.add(mesh);
     mats.push(mat);
-    gains.push(P.mistPeak * (1 - 0.5 * f));
+    gains.push(gain);
+  };
+  // flat sheets: the higher, the thinner
+  for (let k = 0; k < P.mistCards; k++) {
+    const f = P.mistCards > 1 ? k / (P.mistCards - 1) : 0;
+    mistCard(`gallery_floor_mist_${k}`, P.mistPeak * (1 - 0.5 * f));
   }
-  // billows
+  // billows: thinner the farther from the middle of the mist
   const puffGeo = new THREE.PlaneGeometry(1, 1);
   for (let k = 0; k < P.mistPuffs; k++) {
-    const z = P.mistMidZ + (hash01(seed, k, 96) - 0.45) * 2.6 * P.mistSpreadZ;
-    const wide = 2.0 + 2.0 * hash01(seed, k, 97);
-    const tall = 0.7 + 0.8 * hash01(seed, k, 98);
-    const mat = new THREE.ShaderMaterial({
-      ...base,
-      vertexShader: AIR_VERT,
-      fragmentShader: PUFF_FRAG,
-      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: hash01(seed, k, 99) * 10 } },
-    });
-    const puff = new THREE.Mesh(puffGeo, mat);
-    puff.name = `gallery_floor_billow_${k}`;
-    puff.scale.set(wide, tall, 1);
-    puff.position.set((hash01(seed, k, 92) - 0.5) * 4.4, floorY + P.mistLowM + tall * 0.42, z);
-    puff.renderOrder = 7;
-    puff.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(puff);
-    mats.push(mat);
-    gains.push(P.mistPuffPeak * Math.exp(-(((z - P.mistMidZ) / (1.4 * P.mistSpreadZ)) ** 2)) * (0.6 + 0.4 * hash01(seed, k, 100)));
+    const z = madeMist?.cards.get(`gallery_floor_billow_${k}`)?.z ?? P.mistMidZ;
+    mistCard(
+      `gallery_floor_billow_${k}`,
+      P.mistPuffPeak * Math.exp(-(((z - P.mistMidZ) / (1.4 * P.mistSpreadZ)) ** 2)) * (0.6 + 0.4 * hash01(seed, k, 100)),
+    );
   }
 
-  // rolling banks across the aisle, Bays 3-5: dense low, torn tops, thinning towards the dark end
-  const bankGeo = new THREE.PlaneGeometry(7.6, 1.5);
-  const bankZ = [-81.6, -83.6, -85.6, -87.4, -89.2, -91.0, -92.6];
-  bankZ.forEach((z, k) => {
-    const mat = new THREE.ShaderMaterial({
-      ...base,
-      vertexShader: AIR_VERT,
-      fragmentShader: BANK_FRAG,
-      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: hash01(seed, k, 121) * 10 } },
-    });
-    const bank = new THREE.Mesh(bankGeo, mat);
-    bank.name = `gallery_floor_bank_${k}`;
-    bank.position.set(0, floorY + 0.75, z);
-    bank.renderOrder = 7;
-    bank.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(bank);
-    mats.push(mat);
-    gains.push(0.18 * (1 - 0.62 * (k / (bankZ.length - 1))));
+  // rolling banks across the aisle, Bays 3-5: thinning towards the dark end (where each stands is the model's)
+  const bankGeo = sheetGeo;
+  const bankZ = Array.from(
+    { length: GALLERY_FLOOR_MIST.banks },
+    (_, k) => madeMist?.cards.get(`gallery_floor_bank_${k}`)?.z ?? P.mistMidZ,
+  );
+  bankZ.forEach((_z, k) => {
+    mistCard(`gallery_floor_bank_${k}`, 0.18 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
   // the dust the falling sand throws up round the mound
   {
