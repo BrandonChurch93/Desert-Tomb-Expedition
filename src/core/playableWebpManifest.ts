@@ -12,7 +12,6 @@ export const PLAYABLE_WEBP_PATHS: ReadonlySet<string> = new Set([
   'bridge_keyroom/slab_orm.png',
   'burial/chamber/burial_bronze_albedo.png',
   'burial/chamber/burial_bronze_normal.png',
-  'burial/chamber/burial_bronze_orm.png',
   'burial/chamber/burial_gold_albedo.png',
   'burial/chamber/burial_gold_normal.png',
   'burial/chamber/burial_gold_orm.png',

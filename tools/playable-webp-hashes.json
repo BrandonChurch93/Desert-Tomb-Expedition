@@ -58,22 +58,16 @@
       "twinBytes": 9650
     },
     "burial/chamber/burial_bronze_albedo.png": {
-      "sourceSha256": "2c643d68803a7c8649f832b0e3646f24149af5884f5a129f6877c584106c9c10",
-      "twinSha256": "d3c39f7f3084cd8e8b0557113c3b18db98aec79d522754066be350a9c9676adf",
-      "sourceBytes": 199767,
-      "twinBytes": 15298
+      "sourceSha256": "3e9391bc49e44d24322d03f5f090ea6424c48893a4ccda9edf660401d9e7f69d",
+      "twinSha256": "6760f5a86bbcac8af274c05a390070301b20346e2bb3af2275c5c12bd9665186",
+      "sourceBytes": 116832,
+      "twinBytes": 4434
     },
     "burial/chamber/burial_bronze_normal.png": {
-      "sourceSha256": "b3a4434cdd661db047a2166c8076b055135a6e2090fa4ba6550c7f89e1013233",
-      "twinSha256": "72aa8835cbde567197330e797de66b26537e8471dcef9e31d25ad1c14c6e7547",
-      "sourceBytes": 207939,
-      "twinBytes": 17520
-    },
-    "burial/chamber/burial_bronze_orm.png": {
-      "sourceSha256": "a6e257e09d0398a468876db11d97dccdecc864857983eb2b180a8af230f2d167",
-      "twinSha256": "91ce7b2d579f056f2543415d2883b894e611670e598bc30975485089a33b3efb",
-      "sourceBytes": 159671,
-      "twinBytes": 9630
+      "sourceSha256": "00e7ddc213db074198fabbe0c828db064b157ef653ee4953413bfdb150cd7eeb",
+      "twinSha256": "764804db9178177feefe22e6330117df49a73d585de7b61ee670862e707acf32",
+      "sourceBytes": 129644,
+      "twinBytes": 5932
     },
     "burial/chamber/burial_gold_albedo.png": {
       "sourceSha256": "ab7fad14487d7190674a912ea9352b6bf16600eca75fb7f81cf8645d8df63277",
