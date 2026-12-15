@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { applyFrontCanyonShadow } from './materials';
 
 export interface LoadedTombDoor {
   group: THREE.Group;
@@ -7,10 +8,10 @@ export interface LoadedTombDoor {
   dispose: () => void;
 }
 
-const DOOR_GLB_URL = 'assets/front/tomb_door_slab.glb';
-const DOOR_ALBEDO_URL = 'assets/front/tomb_door_albedo.png';
-const DOOR_NORMAL_URL = 'assets/front/tomb_door_normal.png';
-const DOOR_ORM_URL = 'assets/front/tomb_door_orm.png';
+const DOOR_GLB_URL = '/assets/front/tomb_door_slab.glb';
+const DOOR_ALBEDO_URL = '/assets/front/tomb_door_albedo.png';
+const DOOR_NORMAL_URL = '/assets/front/tomb_door_normal.png';
+const DOOR_ORM_URL = '/assets/front/tomb_door_orm.png';
 
 function loadTexture(loader: THREE.TextureLoader, url: string, srgb: boolean): Promise<THREE.Texture> {
   return new Promise((resolve, reject) => {
@@ -42,19 +43,17 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
     loadTexture(texLoader, DOOR_ORM_URL, false),
   ]);
 
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshLambertMaterial({
     name: 'front_tomb_door_sandstone_pbr',
     color: new THREE.Color(0xffffff),
     map: albedoMap,
     normalMap,
-    normalScale: new THREE.Vector2(0.85, 0.85),
-    roughnessMap: ormMap,
+    normalScale: new THREE.Vector2(1.05, 1.05),
     aoMap: ormMap,
-    aoMapIntensity: 0.7,
-    roughness: 1.0,
-    metalness: 0.0,
+    aoMapIntensity: 0.52,
     vertexColors: true,
   });
+  applyFrontCanyonShadow(material, 'canyonShadowOnly');
 
   const group = new THREE.Group();
   group.name = 'front_door_slab_hero_group';
