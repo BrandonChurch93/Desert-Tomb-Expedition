@@ -515,3 +515,12 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_stone_orm.png` — weathered sandstone dais and floor ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/platformAssetPaths.ts`); hides code stand-in `burial_dais_stone`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Doorway (`burial.doorway-of-the-burial-chamber`)
+
+- `public/assets/burial/chamber/burial_chamber.glb` — Blender-built Burial Chamber shell including the carved Egyptian sandstone doorway jambs and monolithic lintel framing the south chamber entrance (3,264 tris total chamber mesh, `burial_stone` material, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_stone_albedo.png` — carved sandstone doorway jambs albedo map.
+- `public/assets/burial/chamber/burial_stone_normal.png` — carved sandstone doorway jambs normal map.
+- `public/assets/burial/chamber/burial_stone_orm.png` — carved sandstone doorway jambs ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/doorwayAssetPaths.ts`); hides code stand-in `burial_door_jambs`. Marked `built` in `parts/PARTS.json`.
