@@ -629,6 +629,7 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
 - Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
 - Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).
+- **keyroom.right-sand-mound** (123,342 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/right_sand_mound.glb` (26,504 B, 1,034 tris, 10 sculpted floor sand mounds and pedestal/wall-base windblown dust drifts), `public/assets/keyroom/right_sand_mound_albedo.webp` (96,838 B, 512×512 RGBA feathered desert limestone sand). Built by `pipeline/keyroom/build_right_sand_mound.py` and loaded by `src/world/keyroom/rightSandMoundLoader.ts` onto `materials.sandMound` (0 new shader programs).
 
 ### Entry Ramp Built Architecture (`ramp.painted-side-walls-of-the-ramp`, `ramp.painted-standing-figures-on-the-ramp-walls`, `ramp.rayed-sun-discs-at-wall-or-door-size`, `ramp.scorpion-shapes-that-are-not-alive`, `ramp.stone-floor-slabs`, Ruling 513c)
 

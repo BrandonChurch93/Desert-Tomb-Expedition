@@ -23,4 +23,8 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/bridge_keyroom/slab_normal.png',
     '/assets/bridge_keyroom/slab_orm.png',
   ],
+  'keyroom.right-sand-mound': [
+    '/assets/keyroom/right_sand_mound.glb',
+    '/assets/keyroom/right_sand_mound_albedo.webp',
+  ],
 } as const;
