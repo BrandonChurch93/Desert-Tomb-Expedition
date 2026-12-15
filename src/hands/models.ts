@@ -16,6 +16,7 @@ import {
 import { HandsMaterialLibrary } from './textures';
 import { loadMpfbHandModel, type HandMapDetail, type LoadedMpfbHand } from './loader';
 import { getSharedFlameMaps } from './flameMaps';
+import { ensureHeroToolUpgradedInBrowser } from './heroLoader';
 import {
   computeHandWallTuck,
   computeTorchOutdoorDaylightFactor,
@@ -1280,12 +1281,18 @@ export function buildGoldMask(options?: HandsBuildOptions): GoldMaskAsset {
 
   markBuilt(root, 'T-F_gold_mask', { toolId: 'mask' });
 
+  let disposed = false;
+  goldMesh.onBeforeRender = () => {
+    ensureHeroToolUpgradedInBrowser('mask', root, () => disposed);
+  };
+
   return {
     root,
     materials,
     ownsMaterials,
     heightM,
     dispose: () => {
+      disposed = true;
       disposeRootGeometries(root);
       if (ownsMaterials) materials.dispose();
     },

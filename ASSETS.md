@@ -641,3 +641,10 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+### Carried Solid Gold Burial Mask (`hands.in-the-hand-gold-burial-mask`, Ruling 512d)
+
+- `public/assets/burial/mask/mask.glb` — 18,338-triangle sculpted solid-gold funerary mask GLB (MPFB v2.0.18 CC0 base mesh + `pipeline/blender/mask/build_mask.py`, 646,420 B, 1 draw call).
+- `public/assets/burial/mask/mask_albedo.png` — 2048×2048 baked hammered gold, lapis, turquoise, and carnelian albedo map (3,849,648 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/burial/mask/mask_normal.png` — 2048×2048 baked tangent-space normal map (2,650,190 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/burial/mask/mask_orm.png` — 2048×2048 baked ORM map (2,208,253 B; playable WebP built by `tools/build-playable-webp.py`).
+- Loaded lazily in the browser on first render of the carried mask (and eagerly in capture mode) via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'mask'`, `ensureHeroToolUpgradedInBrowser`, manifest `src/hands/assetManifest.ts`; 0 B in first download behind the tomb door) and registered `built` in `parts/PARTS.json`.
