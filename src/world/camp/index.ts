@@ -139,7 +139,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp.ground-shadows',
     false,
     false,
-    false,
+    true,
   );
   groundShadowMesh.renderOrder = 1;
   let campPropsLoaded = false;
@@ -713,6 +713,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             );
             if (shadowCastersLoaded) {
               campPropsLoaded = true;
+              groundShadowMesh.userData.isStandIn = false;
+              groundShadowMesh.userData.standin = false;
               groundShadowMesh.visible = true;
             }
             if (oilLamp && mapTable) {
