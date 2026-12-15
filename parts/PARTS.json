@@ -1687,7 +1687,7 @@
             "gallery",
             "escape"
           ],
-          "note": "hall_pillars_albedo.png and hall_pillars_orm.png are written by pipeline/pillars/bake_hall_pillars_maps.py; hall_pillars.glb and hall_pillars_normal.png were built in Blender in Integration 14 (e409d78c6, bpy scripts left out) and are not written by bake_hall_pillars_maps.py — set to stand-in per Ruling 489 item 3"
+          "note": "hall_pillars_albedo.png and hall_pillars_orm.png are written by pipeline/pillars/bake_hall_pillars_maps.py; hall_pillars.glb and hall_pillars_normal.png were built in Blender in Integration 14 (e409d78c6, bpy scripts left out) and are not written by bake_hall_pillars_maps.py \u2014 set to stand-in per Ruling 489 item 3"
         },
         {
           "unit": "pillars",
@@ -2776,22 +2776,22 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
-              "sha256": "e97023772ecbc54fbd5f5b446de07e770953b8975f660b49615995f457377b6e",
-              "bytes": 656155,
+              "sha256": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
+              "bytes": 648998,
               "script": "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
               "scriptStatus": "last step only; the step before it (t37_plinth_faces.py) is marked in its own header: does not reproduce: seed not saved - remake differs from the asset of record"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
-              "sha256": "35647cb7cda261d2363d60921ae4c00bc518502e6775c03297c940447454abd0",
-              "bytes": 1070510,
+              "sha256": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
+              "bytes": 1044000,
               "script": "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
               "scriptStatus": "last step only; the step before it (t37_plinth_faces.py) is marked in its own header: does not reproduce: seed not saved - remake differs from the asset of record"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
-              "sha256": "fd06c27e768bf7cb88d36662c2bd2a6ccb49b46fa5c3c1c424efce57bbccf0af",
-              "bytes": 611736,
+              "sha256": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
+              "bytes": 603080,
               "script": "pipeline/blender/gallery_hall/t37_plinth_faces.py",
               "scriptStatus": "script's own header: does not reproduce: seed not saved - remake differs from the asset of record"
             },
@@ -2839,9 +2839,9 @@
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
             "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
             "public/assets/gallery/architecture/plinth_broken.glb": "155418905152e7ec1933f2b5c93e6572eedec0e90034cf8a03e1e29eed0692fe",
-            "public/assets/gallery/architecture/maps/plinth_albedo.png": "e97023772ecbc54fbd5f5b446de07e770953b8975f660b49615995f457377b6e",
-            "public/assets/gallery/architecture/maps/plinth_normal.png": "35647cb7cda261d2363d60921ae4c00bc518502e6775c03297c940447454abd0",
-            "public/assets/gallery/architecture/maps/plinth_orm.png": "fd06c27e768bf7cb88d36662c2bd2a6ccb49b46fa5c3c1c424efce57bbccf0af",
+            "public/assets/gallery/architecture/maps/plinth_albedo.png": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
+            "public/assets/gallery/architecture/maps/plinth_normal.png": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
+            "public/assets/gallery/architecture/maps/plinth_orm.png": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
             "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
             "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
             "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
@@ -3458,22 +3458,22 @@
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
-              "sha256": "e97023772ecbc54fbd5f5b446de07e770953b8975f660b49615995f457377b6e",
-              "bytes": 656155,
+              "sha256": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
+              "bytes": 648998,
               "script": "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
               "scriptStatus": "last step only; the step before it (t37_plinth_faces.py) is marked in its own header: does not reproduce: seed not saved - remake differs from the asset of record"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
-              "sha256": "35647cb7cda261d2363d60921ae4c00bc518502e6775c03297c940447454abd0",
-              "bytes": 1070510,
+              "sha256": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
+              "bytes": 1044000,
               "script": "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
               "scriptStatus": "last step only; the step before it (t37_plinth_faces.py) is marked in its own header: does not reproduce: seed not saved - remake differs from the asset of record"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
-              "sha256": "fd06c27e768bf7cb88d36662c2bd2a6ccb49b46fa5c3c1c424efce57bbccf0af",
-              "bytes": 611736,
+              "sha256": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
+              "bytes": 603080,
               "script": "pipeline/blender/gallery_hall/t37_plinth_faces.py",
               "scriptStatus": "script's own header: does not reproduce: seed not saved - remake differs from the asset of record"
             },
@@ -3521,9 +3521,9 @@
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
             "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
             "public/assets/gallery/architecture/plinth.glb": "e5216a037bfc60dfb696813489bd3133ecd2864181bdd2e22a3ffc18b68ec825",
-            "public/assets/gallery/architecture/maps/plinth_albedo.png": "e97023772ecbc54fbd5f5b446de07e770953b8975f660b49615995f457377b6e",
-            "public/assets/gallery/architecture/maps/plinth_normal.png": "35647cb7cda261d2363d60921ae4c00bc518502e6775c03297c940447454abd0",
-            "public/assets/gallery/architecture/maps/plinth_orm.png": "fd06c27e768bf7cb88d36662c2bd2a6ccb49b46fa5c3c1c424efce57bbccf0af",
+            "public/assets/gallery/architecture/maps/plinth_albedo.png": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
+            "public/assets/gallery/architecture/maps/plinth_normal.png": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
+            "public/assets/gallery/architecture/maps/plinth_orm.png": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
             "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
             "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
             "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
