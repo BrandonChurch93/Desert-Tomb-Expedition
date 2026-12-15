@@ -223,7 +223,45 @@ export function buildGroundShadowGeometry(
 
 /**
  * Sculpted glowing teardrop inner & outer flame meshes nestled inside the oil lamp cage.
+ * Converted to raw BufferGeometry with seam-free UVs into the shared Blender-rendered
+ * flame_tongue.png (core) and flame_glow.png (outer halo) maps.
  */
+function buildMappedFlameTeardrop(
+  pts: THREE.Vector2[],
+  uHalfSpan: number,
+  vMin: number,
+  vMax: number,
+): THREE.BufferGeometry {
+  const lathe = new THREE.LatheGeometry(pts, 10);
+  const srcPos = lathe.attributes.position as THREE.BufferAttribute;
+  const srcNorm = lathe.attributes.normal as THREE.BufferAttribute;
+  const srcUv = lathe.attributes.uv as THREE.BufferAttribute;
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(srcPos.array), 3));
+  if (srcNorm) {
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(srcNorm.array), 3));
+  }
+  const uvArr = new Float32Array(srcPos.count * 2);
+  for (let i = 0; i < srcPos.count; i++) {
+    const uLathe = srcUv.getX(i);
+    const vLathe = srcUv.getY(i);
+    const theta = uLathe * Math.PI * 2;
+    uvArr[i * 2] = 0.5 + uHalfSpan * Math.sin(theta);
+    uvArr[i * 2 + 1] = vMin + (vMax - vMin) * vLathe;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  if (lathe.index) {
+    const idxArray =
+      lathe.index.array instanceof Uint32Array
+        ? new Uint32Array(lathe.index.array)
+        : new Uint16Array(lathe.index.array);
+    geo.setIndex(new THREE.BufferAttribute(idxArray, 1));
+  }
+  lathe.dispose();
+  return geo;
+}
+
 export function buildOilLampFlameGeometry(): {
   flameCore: THREE.BufferGeometry;
   flameOuter: THREE.BufferGeometry;
@@ -245,8 +283,8 @@ export function buildOilLampFlameGeometry(): {
     new THREE.Vector2(0.0, 0.014),
   ];
   return {
-    flameCore: new THREE.LatheGeometry(corePts, 10),
-    flameOuter: new THREE.LatheGeometry(outerPts, 10),
+    flameCore: buildMappedFlameTeardrop(corePts, 0.14, 0.16, 0.76),
+    flameOuter: buildMappedFlameTeardrop(outerPts, 0.22, 0.28, 0.72),
   };
 }
 
