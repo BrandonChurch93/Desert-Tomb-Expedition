@@ -29,34 +29,29 @@
           "unit": "camp",
           "id": "camp.canvas-ridge-tent",
           "name": "Canvas ridge tent",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_canvas_tent.glb",
+              "sha256": "ae2b1c1062d9211efedd2175580ff5cc0024f2331b885ef93511731689ef5813",
+              "bytes": 91912
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_canvas_tent_albedo.webp",
+              "sha256": "e22f219a7a753f29bd0bf4c9317aac8d4412e67a4e7ef899bdc0460cb50ae41b",
+              "bytes": 12298
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_canvas_tent_normal.webp",
+              "sha256": "3b50ae688076f28489bdd0a00015023457959e4e94626c918371d8f3dcafbca2",
+              "bytes": 4502
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_canvas_tent_orm.webp",
+              "sha256": "d2defe359cdf9ac842ba69ca21cdf4641e351714f0cf4f8a7fd6474768024469",
+              "bytes": 426
             }
           ],
           "standInSha256": {
@@ -66,40 +61,43 @@
             "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
             "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built weathered canvas ridge tent with timber poles and guy-lines (camp_canvas_tent.glb + 3 WebP PBR maps); 109138 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_canvas_tent.py",
+          "mapScripts": {
+            "public/assets/camp/camp_canvas_tent_albedo.webp": "pipeline/camp/build_canvas_tent.py",
+            "public/assets/camp/camp_canvas_tent_normal.webp": "pipeline/camp/build_canvas_tent.py",
+            "public/assets/camp/camp_canvas_tent_orm.webp": "pipeline/camp/build_canvas_tent.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.open-crate-lined-with-straw",
           "name": "Open crate lined with straw (holds the three tools)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_open_crate.glb",
+              "sha256": "edb47ceb414343a3b63e79f56618c4d080ba0088c6b21cdd6f0512266bb8b783",
+              "bytes": 55996
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_open_crate_albedo.webp",
+              "sha256": "277e092aba402f8706dc08b8d3943dbc992aa33ecaa687993f954fa3771392c2",
+              "bytes": 13098
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_open_crate_normal.webp",
+              "sha256": "783209ca8fbf13648b55dadd3a5a339e3b737c97a03c645bdcc7d972da795fb8",
+              "bytes": 8996
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_open_crate_orm.webp",
+              "sha256": "8fe1e530b14f2ec14d6f0fcdbffb35f925792539fee871d0c1e3abd5a499aad5",
+              "bytes": 900
             }
           ],
           "standInSha256": {
@@ -109,40 +107,43 @@
             "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
             "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built open expedition crate lined with straw bedding (camp_open_crate.glb + 3 WebP PBR maps); 78990 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_open_crate.py",
+          "mapScripts": {
+            "public/assets/camp/camp_open_crate_albedo.webp": "pipeline/camp/build_open_crate.py",
+            "public/assets/camp/camp_open_crate_normal.webp": "pipeline/camp/build_open_crate.py",
+            "public/assets/camp/camp_open_crate_orm.webp": "pipeline/camp/build_open_crate.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.folding-trestle-map-table",
           "name": "Folding trestle map table",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_map_table.glb",
+              "sha256": "f9c42644ae4ea338990f0194bd884c7b12d678fc2c17b34a07d4ce9e57a73a99",
+              "bytes": 9216
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_map_table_albedo.webp",
+              "sha256": "4def1b236f6542a3c5bf9a72b18b4f01af01852ebd64e608614b7cd63a3810fb",
+              "bytes": 14426
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_map_table_normal.webp",
+              "sha256": "a9bee13eb5353ca24f73b52115dd9c20d56adb5d87c7c7809468bc973d8af855",
+              "bytes": 5070
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_map_table_orm.webp",
+              "sha256": "9da0ee16561356923b688f602eee6b801870814e80c3d6a6fdfead569814648a",
+              "bytes": 342
             }
           ],
           "standInSha256": {
@@ -152,40 +153,43 @@
             "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
             "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built folding trestle wooden map table (camp_map_table.glb + 3 WebP PBR maps); 29054 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_map_table.py",
+          "mapScripts": {
+            "public/assets/camp/camp_map_table_albedo.webp": "pipeline/camp/build_map_table.py",
+            "public/assets/camp/camp_map_table_normal.webp": "pipeline/camp/build_map_table.py",
+            "public/assets/camp/camp_map_table_orm.webp": "pipeline/camp/build_map_table.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.map-laid-flat-on-the-table",
           "name": "Map laid flat on the table",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_flat_map.glb",
+              "sha256": "1ec23b9bace92c5ceb2354430d7410a4573f9424ac3e3c3cfe8e18b88bb2984a",
+              "bytes": 15328
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_flat_map_albedo.webp",
+              "sha256": "cd6d0f3cf0e873b819b6a0883331bd7fff1c0d80bbb365c5f6e85a69cffa113b",
+              "bytes": 19088
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_flat_map_normal.webp",
+              "sha256": "8e0a011e223dd6592009504786e268688bd7d266ff3b4018c856c7725ffb5169",
+              "bytes": 1080
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_flat_map_orm.webp",
+              "sha256": "cb76b66a8cc46a9a19e6fe050951f8a65351510aa342d2ff25153c60ffd58e3d",
+              "bytes": 204
             }
           ],
           "standInSha256": {
@@ -195,40 +199,43 @@
             "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
             "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built flat parchment survey map on the trestle table (camp_flat_map.glb + 3 WebP PBR maps); 35700 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_flat_map.py",
+          "mapScripts": {
+            "public/assets/camp/camp_flat_map_albedo.webp": "pipeline/camp/build_flat_map.py",
+            "public/assets/camp/camp_flat_map_normal.webp": "pipeline/camp/build_flat_map.py",
+            "public/assets/camp/camp_flat_map_orm.webp": "pipeline/camp/build_flat_map.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.oil-lamp-on-the-table",
           "name": "Oil lamp on the table (seen again, lit, from the canyon mouth in area 9)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_oil_lamp.glb",
+              "sha256": "0f5f35c2b69669f7a84eeeba2f65ebb433269d253a4c1de7fd41e1df4df61f23",
+              "bytes": 37280
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_oil_lamp_albedo.webp",
+              "sha256": "edadb47e1a8d8f9e4ecda7c7d37dfd00802353e9247a29dd0accb8fdf814b480",
+              "bytes": 2804
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_oil_lamp_normal.webp",
+              "sha256": "8058ed16c7a324e51f725b99920a6e47b375ca7bebcdf91baf93931d8b94c990",
+              "bytes": 2456
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_oil_lamp_orm.webp",
+              "sha256": "4e7987afa705c61639f6df984ab5f71e9d0cca7d8f437f0edda3b275b296683b",
+              "bytes": 142
             }
           ],
           "standInSha256": {
@@ -238,40 +245,43 @@
             "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
             "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built brass and glass oil lamp on the map table (camp_oil_lamp.glb + 3 WebP PBR maps); 42682 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_oil_lamp.py",
+          "mapScripts": {
+            "public/assets/camp/camp_oil_lamp_albedo.webp": "pipeline/camp/build_oil_lamp.py",
+            "public/assets/camp/camp_oil_lamp_normal.webp": "pipeline/camp/build_oil_lamp.py",
+            "public/assets/camp/camp_oil_lamp_orm.webp": "pipeline/camp/build_oil_lamp.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.shovel",
           "name": "Shovel",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_shovel.glb",
+              "sha256": "30befd5fbc730e7b1fe5390327e81d28a14aea759471f809da9a0d930cfe947d",
+              "bytes": 10580
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_shovel_albedo.webp",
+              "sha256": "d85ba8a5c5a04e1f320fcb9cf57fcfc2d966f74befa932ffd22f7baff8f0ae7b",
+              "bytes": 4328
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_shovel_normal.webp",
+              "sha256": "024585f67e05c3762aa6d910afcb3138f2a799099ff30bedd35ea30384469000",
+              "bytes": 7280
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_shovel_orm.webp",
+              "sha256": "13044b066adbdc2780ed512161792875d9ea167bf63913b1b2d1d548767c6561",
+              "bytes": 210
             }
           ],
           "standInSha256": {
@@ -281,35 +291,43 @@
             "src/world/camp/spec.ts": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b",
             "src/world/camp/textures.ts": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
           },
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built expedition shovel leaning against the tent (camp_shovel.glb + 3 WebP PBR maps); 22398 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_shovel.py",
+          "mapScripts": {
+            "public/assets/camp/camp_shovel_albedo.webp": "pipeline/camp/build_shovel.py",
+            "public/assets/camp/camp_shovel_normal.webp": "pipeline/camp/build_shovel.py",
+            "public/assets/camp/camp_shovel_orm.webp": "pipeline/camp/build_shovel.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.small-barrel-or-box-in-the-tent-mouth",
           "name": "Small barrel or box in the tent mouth (unclear)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_tent_barrel.glb",
+              "sha256": "4c31d8c4aac52d005bde3efd50fc444e714ccc3e7ec6fb4c25eabb342ba390cb",
+              "bytes": 25504
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_tent_barrel_albedo.webp",
+              "sha256": "cd744a6a6d28b6cfafb08843601042c50ddb87d322f04e28cc3bff643f3477d7",
+              "bytes": 2152
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_tent_barrel_normal.webp",
+              "sha256": "7366c5e7ffe373506cdb771681b28f1640bfe10ed61e1cdddfabe4420ad9a53d",
+              "bytes": 1072
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_tent_barrel_orm.webp",
+              "sha256": "daeb1f7c3bc23675b9db7c722d52eae23b6d0fcdee68452622daaf4c3177d423",
+              "bytes": 188
             }
           ],
           "standInSha256": {
@@ -319,40 +337,43 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built banded wooden supply barrel in the tent mouth (camp_tent_barrel.glb + 3 WebP PBR maps); 28916 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/blender/camp/build_tent_barrel.py",
+          "mapScripts": {
+            "public/assets/camp/camp_tent_barrel_albedo.webp": "pipeline/blender/camp/build_tent_barrel.py",
+            "public/assets/camp/camp_tent_barrel_normal.webp": "pipeline/blender/camp/build_tent_barrel.py",
+            "public/assets/camp/camp_tent_barrel_orm.webp": "pipeline/blender/camp/build_tent_barrel.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.closed-camp-crates",
           "name": "Closed camp crates",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 5 in P01; P13b shows 3 of them from the canyon mouth (2 stacked by the tent, 1 by the table); areas: 1, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_closed_crates.glb",
+              "sha256": "9d7e780c8c7b674be0a4ea5408b483504c25912d42388e2293b0f226c0442dbd",
+              "bytes": 93368
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_closed_crates_albedo.webp",
+              "sha256": "4305f3d7cc4eb61d683b3e0b6d2c3326027fc3ef1803cce776300919c993bbfb",
+              "bytes": 12810
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_closed_crates_normal.webp",
+              "sha256": "fdb42960291c3b4687161a4890ab8bf4be0a6ae651f158ed4888bb62ab4f4ad8",
+              "bytes": 9436
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_closed_crates_orm.webp",
+              "sha256": "77806fadaa053640864c65d01d2f2450d085fac58c2dad592e49378fe8897c95",
+              "bytes": 344
             }
           ],
           "standInSha256": {
@@ -365,35 +386,43 @@
           "usedBy": [
             "escape"
           ],
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built closed wooden expedition supply crates (camp_closed_crates.glb + 3 WebP PBR maps); 115958 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_closed_crates.py",
+          "mapScripts": {
+            "public/assets/camp/camp_closed_crates_albedo.webp": "pipeline/camp/build_closed_crates.py",
+            "public/assets/camp/camp_closed_crates_normal.webp": "pipeline/camp/build_closed_crates.py",
+            "public/assets/camp/camp_closed_crates_orm.webp": "pipeline/camp/build_closed_crates.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.rolled-maps",
           "name": "Rolled maps",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_rolled_maps.glb",
+              "sha256": "790c6483f2c62f3cb9f9ce95f6704fe85d72483e8c1808bf249d995021f9e1c7",
+              "bytes": 28948
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_rolled_maps_albedo.webp",
+              "sha256": "53ece270418a98fdbf13baa9e7566948ef467bb14b2855cbc7b1b228e9459099",
+              "bytes": 1116
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_rolled_maps_normal.webp",
+              "sha256": "660ebcdfc01af8353208f69a9f274875788a7fde078a0da8c2c71f69dcb8a179",
+              "bytes": 234
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_rolled_maps_orm.webp",
+              "sha256": "654244894b9e05ccdfb71a5f500f4bf28eee6a0d09acec77168470cdf6850f90",
+              "bytes": 194
             }
           ],
           "standInSha256": {
@@ -403,35 +432,43 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built rolled parchment survey scrolls on the map table (camp_rolled_maps.glb + 3 WebP PBR maps); 30492 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/blender/camp/build_rolled_maps.py",
+          "mapScripts": {
+            "public/assets/camp/camp_rolled_maps_albedo.webp": "pipeline/blender/camp/build_rolled_maps.py",
+            "public/assets/camp/camp_rolled_maps_normal.webp": "pipeline/blender/camp/build_rolled_maps.py",
+            "public/assets/camp/camp_rolled_maps_orm.webp": "pipeline/blender/camp/build_rolled_maps.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.stones-holding-the-map-down",
           "name": "Stones holding the map down",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_map_stones.glb",
+              "sha256": "67d4bdf61475a4151fbe5426fb9203b449814e011e4cf3d7b4dd5bcecdf95868",
+              "bytes": 13524
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_map_stones_albedo.webp",
+              "sha256": "c2e227218f132a8c263905a448bca330fb61c82dad71a6674dbc99da2f3d52d5",
+              "bytes": 5004
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_map_stones_normal.webp",
+              "sha256": "48b7949b69c17d6487dc911ac76aa4d7a41c0f8722c89b35a970935c0ba832ae",
+              "bytes": 738
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_map_stones_orm.webp",
+              "sha256": "763e3dc80b39151f3fd0e4e45722142379ab2b3677509bc3a180ab2dfc1a0bd6",
+              "bytes": 2294
             }
           ],
           "standInSha256": {
@@ -441,35 +478,43 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built river-cobble stones pinning the survey map corners (camp_map_stones.glb + 3 WebP PBR maps); 21560 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/blender/camp/build_map_stones.py",
+          "mapScripts": {
+            "public/assets/camp/camp_map_stones_albedo.webp": "pipeline/blender/camp/build_map_stones.py",
+            "public/assets/camp/camp_map_stones_normal.webp": "pipeline/blender/camp/build_map_stones.py",
+            "public/assets/camp/camp_map_stones_orm.webp": "pipeline/blender/camp/build_map_stones.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.metal-cans",
           "name": "Metal cans",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 1; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_metal_cans.glb",
+              "sha256": "5d766751b54802d350062deeb0cdab57965a10de8c720c72472c0ae8e108a369",
+              "bytes": 35780
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_metal_cans_albedo.webp",
+              "sha256": "a7f3dda9a38c007039afc839cd848824dc8e4646a0166b4b4572653906a8b221",
+              "bytes": 908
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_metal_cans_normal.webp",
+              "sha256": "486bd6559b11d879d9ef3f2a86d9b4194c616b85725145393ee25a8d9871382d",
+              "bytes": 1312
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_metal_cans_orm.webp",
+              "sha256": "94c15c758d62dac963db4b7cc7eee474cbb41dd7aeba20fc3797c152798b0247",
+              "bytes": 246
             }
           ],
           "standInSha256": {
@@ -479,40 +524,43 @@
             "src/world/camp/spec.ts": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de",
             "src/world/camp/textures.ts": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built galvanized metal fuel/water cans (camp_metal_cans.glb + 3 WebP PBR maps; visible in escape.s13b, 107 px); 38246 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/blender/camp/build_metal_cans.py",
+          "mapScripts": {
+            "public/assets/camp/camp_metal_cans_albedo.webp": "pipeline/blender/camp/build_metal_cans.py",
+            "public/assets/camp/camp_metal_cans_normal.webp": "pipeline/blender/camp/build_metal_cans.py",
+            "public/assets/camp/camp_metal_cans_orm.webp": "pipeline/blender/camp/build_metal_cans.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.red-rock-cliffs",
           "name": "Red rock cliffs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2 masses behind the camp; the canyon walls (by day in P02, at night in P13 and P13b); the cliff with the fallen front at night; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_red_rock_cliffs.glb",
+              "sha256": "ee7d058683301d3f5a919804b21fab9733f012b4134de87e93935e718557539b",
+              "bytes": 106864
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_red_rock_cliffs_albedo.webp",
+              "sha256": "2559f39672ec13b6b7f5ec03b7f590fc4effc4b39e98f0d8574a3814b27f725a",
+              "bytes": 9004
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_red_rock_cliffs_normal.webp",
+              "sha256": "79b6f9fd8c22bdb0f00e2c4475b14f3a072ec6180365ebb6c2cddb05d0936914",
+              "bytes": 10938
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_red_rock_cliffs_orm.webp",
+              "sha256": "474e923dbd3c48d74f06505fb763d43f2afdd1bce6082afbbb5e9c78f9058736",
+              "bytes": 792
             }
           ],
           "standInSha256": {
@@ -526,40 +574,63 @@
             "front",
             "escape"
           ],
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built red sandstone canyon cliffs enclosing Dig Camp (camp_red_rock_cliffs.glb + 3 WebP PBR maps); 127598 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_red_rock_cliffs_235b.py",
+          "mapScripts": {
+            "public/assets/camp/camp_red_rock_cliffs_albedo.webp": "pipeline/camp/build_red_rock_cliffs_235b.py",
+            "public/assets/camp/camp_red_rock_cliffs_normal.webp": "pipeline/camp/build_red_rock_cliffs_235b.py",
+            "public/assets/camp/camp_red_rock_cliffs_orm.webp": "pipeline/camp/build_red_rock_cliffs_235b.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.dunes-and-sand-ground",
           "name": "Dunes and sand ground",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: all the ground outside; areas: 1, 2, 9; ref: Desert Tomb Expedition - SR1 01 Dig Camp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "bytes": 178643,
-              "sha256": "d74be772f047e63fa8a2ec05b0fa9a83960e7b2a730033addeaf0161cfbe17b3"
+              "path": "public/assets/camp/camp_sand_dunes.glb",
+              "sha256": "ab2b1beb5025baba0af66c4e7e85630dc5d5e7b7e1b694233a3639242fcf3eba",
+              "bytes": 39644
             },
             {
-              "path": "src/world/camp/index.ts",
-              "bytes": 22173,
-              "sha256": "2b3cc5cc8348bdf3ab48a9941973bcb830cfb52d48104800e074618d86237d5c"
+              "path": "public/assets/camp/camp_sand_dunes_albedo.webp",
+              "sha256": "9a2bfd7a7b9939a8873d62f8407b9019fbe964177b0999ebc81107d26f35bae2",
+              "bytes": 15746
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "bytes": 36201,
-              "sha256": "bffd6ef67ec6a93971fd491fe988bab0faa50d6b5ae685425b71fd0ee7c9120a"
+              "path": "public/assets/camp/camp_sand_dunes_normal.webp",
+              "sha256": "071f15d710053be9ff0f8f84ae23d3dd5fcc11208d92d7b5076df68c896bac84",
+              "bytes": 11346
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "bytes": 7797,
-              "sha256": "eddad8a4c8006d068143da384cf77c2a89ddd06139d1c2fd002c0f8582d0503b"
+              "path": "public/assets/camp/camp_sand_dunes_orm.webp",
+              "sha256": "2a3ba499d204e95439f930e9e43fcc2d11d0e74a1003c108c368e83df1fcac4c",
+              "bytes": 1222
             },
             {
-              "path": "src/world/camp/textures.ts",
-              "bytes": 50500,
-              "sha256": "af92a6e65c6e6d5f3c41c33ea9a29106a7f40ef487854670b490867d9542ebc6"
+              "path": "public/assets/camp/camp_desert_pebbles.glb",
+              "sha256": "7c84765d6af77c6060cc46fa302b94621eff9e580cece2c53c258f16e2b6e368",
+              "bytes": 27420
+            },
+            {
+              "path": "public/assets/camp/camp_desert_pebbles_albedo.webp",
+              "sha256": "0a5b232c30d560f615b3c3cc790425f21ab2e48725e0334d48482b4e9ba5501c",
+              "bytes": 3332
+            },
+            {
+              "path": "public/assets/camp/camp_desert_pebbles_normal.webp",
+              "sha256": "44cbf3697cc93ef614fd8d4e9e625901e64f68bf674e863a0afcaed9fa2b75d2",
+              "bytes": 10136
+            },
+            {
+              "path": "public/assets/camp/camp_desert_pebbles_orm.webp",
+              "sha256": "096120971009af69201bd2dbfe7618ea1145cee0d373e8a3e4cafe1dce33f107",
+              "bytes": 126
             }
           ],
           "standInSha256": {
@@ -573,35 +644,46 @@
             "front",
             "escape"
           ],
-          "note": "Staging in code (src/world/camp/{geometry,index,materials,spec,textures}.ts); unused camp_hero/camp_journal_lantern assets removed in 4251ff0f; replacement 15-part stack on candidate/camp-stack-part2"
+          "note": "Blender/script-built wind-rippled desert sand ground, dunes, and scattered desert pebbles (camp_sand_dunes.glb + camp_desert_pebbles.glb + 6 WebP PBR maps); 108972 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_sand_dunes.py",
+          "mapScripts": {
+            "public/assets/camp/camp_sand_dunes_albedo.webp": "pipeline/camp/build_sand_dunes.py",
+            "public/assets/camp/camp_sand_dunes_normal.webp": "pipeline/camp/build_sand_dunes.py",
+            "public/assets/camp/camp_sand_dunes_orm.webp": "pipeline/camp/build_sand_dunes.py",
+            "public/assets/camp/camp_desert_pebbles_albedo.webp": "pipeline/camp/build_desert_pebbles.py",
+            "public/assets/camp/camp_desert_pebbles_normal.webp": "pipeline/camp/build_desert_pebbles.py",
+            "public/assets/camp/camp_desert_pebbles_orm.webp": "pipeline/camp/build_desert_pebbles.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
           "id": "camp.the-rayed-sun-shape-on-smaller-things",
           "name": "The rayed sun shape on smaller things",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: the held disc; the door socket and 2 figure headdresses in area 2; the carved sun and the statue's crown in area 4a; 4 blade inlays in area 5; the key head in area 6; King 3's crown in area 7; areas: 1, 2, 4a, 5, 6, 7; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "4243ad2b1fc9dea02a92c4b8bb4cfe5f4f4fe5a96f59694f3dc34dd7dace7251"
+              "path": "public/assets/camp/camp_sun_shape.glb",
+              "sha256": "52c9dac3a1505075abd826d61f64550c7ff4ac78207d38b46bd6be2cf47bdc77",
+              "bytes": 8488
             },
             {
-              "path": "src/world/camp/index.ts",
-              "sha256": "78f5d3dd238de6e2d1f1f5fa6d16464ce7cb9f95b2b96da839b0dad2af7be2bb"
+              "path": "public/assets/camp/camp_sun_shape_albedo.webp",
+              "sha256": "36b0b2b94df3f046ab3e8d5f12e375e0e3ac81adeee0f24934188d748d779122",
+              "bytes": 954
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "b9f1ae0f16d4250d048f58963dfc0ccf1ee3b1508c2b19d09c386a9f3b26b552"
+              "path": "public/assets/camp/camp_sun_shape_normal.webp",
+              "sha256": "55b4e558e6fa45a37a7a5fd079e97bf0053e4e85624963a7054ef51f807ac77a",
+              "bytes": 260
             },
             {
-              "path": "src/world/camp/spec.ts",
-              "sha256": "714f1f818321e94aa0edd34e8f06211d5656056055bbc56d9df910111f0502de"
-            },
-            {
-              "path": "src/world/camp/textures.ts",
-              "sha256": "5d444daffade2b47fde38f7df4534b67a608288c07fface7d7fd9006dac60aa0"
+              "path": "public/assets/camp/camp_sun_shape_orm.webp",
+              "sha256": "49b056d91117acbb96613962063ea0484da8e04f94ac31de36ac0b45fefb6c29",
+              "bytes": 694
             }
           ],
           "standInSha256": {
@@ -618,7 +700,15 @@
             "keyroom",
             "gallery"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender/script-built rayed bronze sun emblem stencil/medallion on camp crates (camp_sun_shape.glb + 3 WebP PBR maps); 10396 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
+          "script": "pipeline/camp/build_sun_shape.py",
+          "mapScripts": {
+            "public/assets/camp/camp_sun_shape_albedo.webp": "pipeline/camp/build_sun_shape.py",
+            "public/assets/camp/camp_sun_shape_normal.webp": "pipeline/camp/build_sun_shape.py",
+            "public/assets/camp/camp_sun_shape_orm.webp": "pipeline/camp/build_sun_shape.py"
+          },
+          "sourceBranch": "candidate/camp-stack-496",
+          "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
         },
         {
           "unit": "camp",
