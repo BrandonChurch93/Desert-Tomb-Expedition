@@ -268,6 +268,18 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       group.add(rescueSpotLight, rescueSpotLight.target);
     }
     moonLight.visible = active;
+    // Deep inside the tomb (progress < 0.60, Burial/Gallery/Keyroom/Bridge/Pillars),
+    // the exterior night moonLight is not yet needed; detaching it keeps NUM_DIR_LIGHTS
+    // constant when escapeActive flips true at escape_burial_start (f0468), preventing
+    // a 91-program WebGL shader recompilation spike (~32 s in SwiftShader) while keeping
+    // moonLight.visible intact for unit state contracts (Ruling 513h f0468).
+    if (deepInteriorEscape) {
+      if (moonLight.parent === group) {
+        group.remove(moonLight, moonLight.target);
+      }
+    } else if (moonLight.parent !== group) {
+      group.add(moonLight, moonLight.target);
+    }
     geom.sandFloodInteriorMesh.visible = !pastCanyonMouth;
     geom.sandFloodRampMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
     geom.sandConesMesh.visible = !pastCanyonMouth;
