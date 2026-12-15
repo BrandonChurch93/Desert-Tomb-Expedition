@@ -28,6 +28,8 @@ import {
   type HandGripPose,
   type TorchHolderVariant,
 } from './index';
+import { HERO_TOOL_SPECS } from './heroLoader';
+import { HANDS_BUILT_ASSETS } from './assetManifest';
 
 const showcaseConfig = JSON.parse(
   readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'),
@@ -200,6 +202,39 @@ describe('src/hands/ procedural PBR models', () => {
     } finally {
       left.dispose();
       right.dispose();
+    }
+  });
+
+  it('wires carried gold burial mask to Blender GLB + PBR maps with deferred browser upgrade', () => {
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === 'mask');
+    expect(spec).toBeDefined();
+    expect(spec?.baseUrl).toBe('/assets/burial/mask');
+    expect(spec?.glb).toBe('mask.glb');
+    expect(spec?.albedo).toBe('mask_albedo.png');
+    expect(spec?.normal).toBe('mask_normal.png');
+    expect(spec?.orm).toBe('mask_orm.png');
+    expect(HANDS_BUILT_ASSETS['hands.in-the-hand-gold-burial-mask']).toEqual([
+      '/assets/burial/mask/mask.glb',
+      '/assets/burial/mask/mask_albedo.png',
+      '/assets/burial/mask/mask_normal.png',
+      '/assets/burial/mask/mask_orm.png',
+    ]);
+    const mask = buildGoldMask({ seed: DEFAULT_HANDS_SEED });
+    try {
+      const goldMesh = mask.root.getObjectByName('mask_hammered_gold') as THREE.Mesh | undefined;
+      expect(goldMesh).toBeDefined();
+      // In Node/Vitest, invoking onBeforeRender is a safe no-op with zero network calls.
+      goldMesh?.onBeforeRender(
+        {} as THREE.WebGLRenderer,
+        {} as THREE.Scene,
+        {} as THREE.Camera,
+        goldMesh.geometry,
+        goldMesh.material as THREE.Material,
+        null as unknown as THREE.Group,
+      );
+      expect(mask.root.userData.heroToolUpgradeStarted).toBeUndefined();
+    } finally {
+      mask.dispose();
     }
   });
 

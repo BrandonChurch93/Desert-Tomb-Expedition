@@ -1142,6 +1142,25 @@ export function upgradeToolRootWithHero(
     toolRoot.remove(existing);
   }
   toolRoot.add(loaded.root);
+  toolRoot.userData.heroToolUpgraded = true;
+}
+
+/**
+ * One-shot lazy browser upgrade triggered when a deferred carried tool (e.g. burial mask)
+ * is first rendered in live mode, avoiding any pre-spawn download or blockout.ts coupling.
+ */
+export function ensureHeroToolUpgradedInBrowser(
+  toolId: ToolId,
+  toolRoot: THREE.Object3D,
+  isDisposed?: () => boolean,
+): void {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+  if (toolRoot.userData.heroToolUpgraded || toolRoot.userData.heroToolUpgradeStarted) return;
+  toolRoot.userData.heroToolUpgradeStarted = true;
+  void upgradeBlockoutToolsInBrowser(new Map([[toolId, toolRoot]]), {
+    toolIds: [toolId],
+    isDisposed,
+  });
 }
 
 /**
