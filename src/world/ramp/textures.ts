@@ -167,9 +167,97 @@ function buildPbrSet(
   };
 }
 
+let sharedRampTextureLoader: THREE.TextureLoader | null = null;
+
+const PREBAKED_RAMP_SETS = [
+  { key: 'limestoneFloor', repeatX: 3, repeatY: 14 },
+  { key: 'corbelCeiling', repeatX: 3, repeatY: 12 },
+  { key: 'hieroglyphWall', repeatX: 8, repeatY: 1 },
+  { key: 'sandDrift', repeatX: 2, repeatY: 10 },
+  { key: 'terracottaClay', repeatX: 2, repeatY: 2 },
+  { key: 'hammeredGold', repeatX: 2, repeatY: 2 },
+] as const;
+
+type PrebakedRampSetKey = (typeof PREBAKED_RAMP_SETS)[number]['key'];
+
+function loadPrebakedTexture(
+  loader: THREE.TextureLoader,
+  url: string,
+  colorSpace: THREE.ColorSpace,
+  repeatX: number,
+  repeatY: number,
+): THREE.Texture {
+  const tex = loader.load(url);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.colorSpace = colorSpace;
+  tex.flipY = true;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function loadPrebakedPbrSet(
+  loader: THREE.TextureLoader,
+  name: PrebakedRampSetKey,
+  size: 256 | 512,
+  repeatX: number,
+  repeatY: number,
+): RampPbrTextureSet {
+  const base = `/assets/ramp/procedural/${name}`;
+  const map = loadPrebakedTexture(loader, `${base}_albedo_${size}.webp`, THREE.SRGBColorSpace, repeatX, repeatY);
+  const roughnessMap = loadPrebakedTexture(loader, `${base}_roughness_${size}.webp`, THREE.NoColorSpace, repeatX, repeatY);
+  const bumpMap = loadPrebakedTexture(loader, `${base}_bump_${size}.webp`, THREE.NoColorSpace, repeatX, repeatY);
+  return {
+    map,
+    roughnessMap,
+    bumpMap,
+    byteSize: size * size * 4 * 3,
+  };
+}
+
+function canUsePrebakedRampAtlas(seed: number, size: number): size is 256 | 512 {
+  return (
+    seed === 1 &&
+    (size === 256 || size === 512) &&
+    typeof window !== 'undefined' &&
+    typeof document !== 'undefined' &&
+    typeof Image !== 'undefined'
+  );
+}
+
 /** Generates all deterministic PBR texture sets for Area 3 (The entry ramp). */
 export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextureAtlas {
   const { textureSize: size } = getRampTierConfig(tier);
+
+  if (canUsePrebakedRampAtlas(seed, size)) {
+    if (!sharedRampTextureLoader) {
+      sharedRampTextureLoader = new THREE.TextureLoader();
+    }
+    const loader = sharedRampTextureLoader;
+    const loaded = {} as Record<PrebakedRampSetKey, RampPbrTextureSet>;
+    for (const entry of PREBAKED_RAMP_SETS) {
+      loaded[entry.key] = loadPrebakedPbrSet(loader, entry.key, size, entry.repeatX, entry.repeatY);
+    }
+    const sets = PREBAKED_RAMP_SETS.map((entry) => loaded[entry.key]);
+    const totalBytes = sets.reduce((acc, s) => acc + s.byteSize, 0);
+    return {
+      limestoneFloor: loaded.limestoneFloor,
+      corbelCeiling: loaded.corbelCeiling,
+      hieroglyphWall: loaded.hieroglyphWall,
+      sandDrift: loaded.sandDrift,
+      terracottaClay: loaded.terracottaClay,
+      hammeredGold: loaded.hammeredGold,
+      totalBytes,
+      dispose: () => {
+        for (const s of sets) {
+          s.map.dispose();
+          s.roughnessMap.dispose();
+          s.bumpMap.dispose();
+        }
+      },
+    };
+  }
 
   // 1. Dressed limestone flagstones (1.5 x 1.0 m staggered courses) with drifted sand in mortar joints
   const floorHash = hashString('ramp.tex.floor');

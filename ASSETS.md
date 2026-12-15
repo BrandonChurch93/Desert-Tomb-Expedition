@@ -541,3 +541,10 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_bronze_orm.png` — aged cast-bronze ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/tallStandsAssetPaths.ts`); hides code stand-in `burial_braziers_iron`. Marked `built` in `parts/PARTS.json`.
+
+### Entry Ramp Pre-Baked Procedural PBR Maps (`ramp.*`)
+
+- `public/assets/ramp/procedural/<set>_<channel>_<size>.webp` — 36 deterministic WebP maps (6 PBR sets: `limestoneFloor`, `corbelCeiling`, `hieroglyphWall`, `sandDrift`, `terracottaClay`, `hammeredGold` × 3 channels: `albedo`, `roughness`, `bump` × 2 sizes: `256` for `rough`/`preview` and `512` for `film`; `208,394 B` total).
+- Generated reproducibly from `src/world/ramp/textures.ts` (`seed = 1`) by `tools/bake-ramp-textures.mjs` (Ruling 505n Item 5; removes synchronous main-thread `buildPbrSet` pixel synthesis on post-hide frame 2 in live play).
+- Loaded by `src/world/ramp/textures.ts` in browser (`seed === 1`, `256`/`512`); headless Node/Vitest and custom seeds keep the deterministic procedural fallback.
+

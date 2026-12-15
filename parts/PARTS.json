@@ -1008,7 +1008,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1016,7 +1016,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
         },
@@ -1046,7 +1046,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1054,7 +1054,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
         },
@@ -1084,7 +1084,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1092,7 +1092,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
         },
@@ -1122,7 +1122,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1130,7 +1130,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
         },
@@ -1160,7 +1160,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1168,7 +1168,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "usedBy": [
             "pillars",
@@ -1203,7 +1203,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1211,7 +1211,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "usedBy": [
             "treasury"
@@ -1244,7 +1244,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1252,7 +1252,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
         },
@@ -1282,7 +1282,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1290,7 +1290,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
         },
@@ -1320,7 +1320,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1328,7 +1328,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "usedBy": [
             "bridge"
@@ -1361,7 +1361,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1369,7 +1369,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "usedBy": [
             "keyroom",
@@ -1404,7 +1404,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1412,7 +1412,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "usedBy": [
             "pillars",
@@ -1450,7 +1450,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1458,7 +1458,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "usedBy": [
             "pillars",
@@ -1496,7 +1496,7 @@
             },
             {
               "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "sha256": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
             }
           ],
           "standInSha256": {
@@ -1504,7 +1504,7 @@
             "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
             "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            "src/world/ramp/textures.ts": "c27cb342bda6728df6e3a97bf6ee188508ccf8ca2cdf97bcfbaba94ea57c7025"
           },
           "usedBy": [
             "pillars",
