@@ -5124,29 +5124,81 @@
           "unit": "escape",
           "id": "escape.falling-ceiling-pieces",
           "name": "Falling ceiling pieces",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "count: 5; areas: 9; ref: Desert Tomb Expedition - SR3 12 Escape Inside B - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/escape/geometry.ts",
-              "sha256": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5"
+              "path": "pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py",
+              "sha256": "726fc074c0a1756198c0a8a50bcf3b5faa14ec42a91a815cba4a519975a38776"
             },
             {
-              "path": "src/world/escape/index.ts",
-              "sha256": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86"
+              "path": "public/assets/escape/falling_blocks.glb",
+              "sha256": "724869fbcf785692a142a7d7e317b796598e59bddaff9e6d5b8588fcb8e4ecaa"
             },
             {
-              "path": "src/world/escape/materials.ts",
-              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+              "path": "public/assets/escape/maps/falling_blocks_albedo.png",
+              "sha256": "966168084f681e2db59b6c0c7c46dbe0c46f8ce3cf61a7651b6299d0afc8ebf6"
             },
             {
-              "path": "src/world/escape/spec.ts",
-              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
+              "path": "public/assets/escape/maps/falling_blocks_normal.png",
+              "sha256": "5dbccda490b9fce2870635071947ccaa8a21783785884163c4a51c47ab26cd98"
             },
             {
-              "path": "src/world/escape/textures.ts",
-              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+              "path": "public/assets/escape/maps/falling_blocks_orm.png",
+              "sha256": "6564ba8c23c03ae5b9265d35c2c9671fbc1dd76ed4256c8566117a9d5fd37467"
+            },
+            {
+              "path": "public/assets/escape/broken_pillar_drums.glb",
+              "sha256": "5f3b6a8a91952f01d31a122fcb2912351a70d3a4aa9935f5f3920e1075e3e431"
+            },
+            {
+              "path": "public/assets/escape/maps/broken_pillar_drums_albedo.png",
+              "sha256": "32e2e801a82341f38d55d5a70bac1f4e175f1d591ce5e6cd2feafa345bf344af"
+            },
+            {
+              "path": "public/assets/escape/maps/broken_pillar_drums_normal.png",
+              "sha256": "a3b6d733ee235827cdc5dad3be7530565aaf58107674e690681fcdc616065dc4"
+            },
+            {
+              "path": "public/assets/escape/maps/broken_pillar_drums_orm.png",
+              "sha256": "98ad55e2c5c117be984342d47051bac48b29641cd1b915597cd69bb319bb4d59"
+            },
+            {
+              "path": "public/assets/escape/doorway_masonry.glb",
+              "sha256": "6ad05415daf33acb0a22072794a977eb5101fe3f0427782dee3cb8aa81ea65e2"
+            },
+            {
+              "path": "public/assets/escape/maps/doorway_masonry_albedo.png",
+              "sha256": "c4e6450a829b0ade6a818eb21104cd322c3069f81410cc937de92fddceb8a860"
+            },
+            {
+              "path": "public/assets/escape/maps/doorway_masonry_normal.png",
+              "sha256": "82067cfbc8b3b08924c29f633b56a6020617d81d290e29990561e992a1eb4905"
+            },
+            {
+              "path": "public/assets/escape/maps/doorway_masonry_orm.png",
+              "sha256": "132740735db133ae670eeef27b8881f391cb48402659b98e058950a7a4a4ff42"
+            },
+            {
+              "path": "public/assets/escape/collapse_flagstones.glb",
+              "sha256": "e09e264c9566499c74cb30a8dfdd6555fee8de8dc83fc036289c02a09b1d5bb2",
+              "script": "pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py"
+            },
+            {
+              "path": "public/assets/escape/maps/collapse_flagstones_albedo.webp",
+              "sha256": "7a5395ed8a2d29847190164a18d41a67fbcd47f3e96ebda0def2357c5a3caade",
+              "script": "pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py"
+            },
+            {
+              "path": "public/assets/escape/collapse_ceiling_depth.glb",
+              "sha256": "f0667308ee2857437bb9adab1de0d416dee37a178bbf51072d4726edfe3fe447",
+              "script": "pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py"
+            },
+            {
+              "path": "public/assets/escape/maps/collapse_ceiling_depth_albedo.webp",
+              "sha256": "0583b6bf780e0eca867258156adeee6fe82e26897c6068494ea859960da90323",
+              "script": "pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py"
             }
           ],
           "standInSha256": {
@@ -5156,7 +5208,13 @@
             "src/world/escape/spec.ts": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01",
             "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "100% file-backed: falling ceiling chunks & rubble blocks use falling_blocks.glb + 3 Cycles maps, broken pillar drums use broken_pillar_drums.glb + 3 Cycles maps, doorway rubble heap uses doorway_masonry.glb + 3 Cycles maps, and foreground collapse flagstones + overhead ceiling-vault remnant use collapse_flagstones.glb, collapse_ceiling_depth.glb, and their WebP albedo maps generated by pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py.",
+          "sourceBranch": "candidate/escape-falling-ceiling-pieces-509g",
+          "sourceCommit": "88fdc47b2076d3b3371109e5bdd95e8536b7ae5c",
+          "script": "pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py",
+          "mapScripts": [
+            "pipeline/blender/escape/build_collapse_flagstones_and_ceiling.py"
+          ]
         },
         {
           "unit": "escape",
