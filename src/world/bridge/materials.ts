@@ -557,34 +557,31 @@ float bDeckNoise(vec2 p) {
     // Cylindrical edge darkening weighted toward the outer wall-facing flank so the gilded column drums read round and sculptural (matching S06)
     float bOuterSide = smoothstep(-0.28, 0.72, bGoldN.x * sign(vBridgeGoldWorldPos.x));
     float bCylEdge = clamp(smoothstep(0.14, 0.86, abs(bGoldN.x)) * (0.66 + 0.60 * bOuterSide), 0.0, 1.0);
-    // Hand-hammered gold-leaf mottling + organic antique tarnish blotches (replaces regular horizontal foil stripes — S06)
-    float bMottle1 = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 13.5 + vBridgeGoldWorldPos.y * 7.8 + vBridgeGoldWorldPos.z * 9.3);
-    float bMottle2 = 0.5 + 0.5 * cos(vBridgeGoldWorldPos.x * 26.0 - vBridgeGoldWorldPos.y * 15.5 + vBridgeGoldWorldPos.z * 19.0);
-    float bHammerDimple = 0.88 + 0.12 * sin(vBridgeGoldWorldPos.x * 52.0 + vBridgeGoldWorldPos.y * 46.0) * cos(vBridgeGoldWorldPos.z * 48.0 - vBridgeGoldWorldPos.y * 37.0);
-    float bStreak = 0.5 + 0.5 * sin(vBridgeGoldWorldPos.x * 21.0 + vBridgeGoldWorldPos.z * 17.0 + sin(vBridgeGoldWorldPos.y * 3.8) * 1.6);
-    float bTarnishPatch = smoothstep(0.36, 0.84, bMottle1 * 0.55 + bStreak * 0.45);
-    bPillarPatina = clamp((bMottle1 * 0.40 + bMottle2 * 0.25 + bTarnishPatch * 0.35) * (0.62 + 0.38 * bCylEdge), 0.0, 1.0) * bGoldIsPillar;
+    // Subtle hand-beaten antique gold-leaf micro-patina & overlap variation (isotropic cylindrical grain, no diagonal zebra striping — S06)
+    float bColAngle = atan(vBridgeGoldWorldNormal.x, vBridgeGoldWorldNormal.z);
+    float bHammerDimple = 0.92 + 0.08 * sin(bColAngle * 24.0 + vBridgeGoldWorldPos.y * 42.0) * cos(bColAngle * 19.0 - vBridgeGoldWorldPos.y * 37.0);
+    float bPatinaA = 0.5 + 0.5 * sin(bColAngle * 7.0 + 0.4) * cos(vBridgeGoldWorldPos.y * 6.5 + 0.9);
+    float bPatinaB = 0.5 + 0.5 * cos(bColAngle * 15.0 + 1.3) * sin(vBridgeGoldWorldPos.y * 13.0 + 0.7);
+    bPillarPatina = clamp((bPatinaA * 0.55 + bPatinaB * 0.45) * (0.45 + 0.55 * bCylEdge), 0.0, 1.0) * bGoldIsPillar;
     float bGoldCrevice = clamp(
       (bGoldUpperCollar * 0.90 + bGoldLowerCollar * 0.86 + bGoldPlinthJoint * 0.70 + bGoldBaseDust * 0.60) * bGoldIsPillar,
       0.0,
       1.0
     );
-    // Subtle hand-beaten antique gold-leaf overlap variation without uniform horizontal banding
-    float bColAngle = atan(vBridgeGoldWorldNormal.x, vBridgeGoldWorldNormal.z);
-    float bLeafWarp = 0.14 * sin(bColAngle * 3.0 + vBridgeGoldWorldPos.y * 2.1);
+    float bLeafWarp = 0.10 * sin(bColAngle * 3.0 + vBridgeGoldWorldPos.y * 2.1);
     float bColLeafRand = fract(sin(floor((vBridgeGoldWorldPos.y + 3.5 + bLeafWarp) * 1.35) * 78.233 + floor(bColAngle * 1.273) * 12.9898) * 43758.5453);
-    float bColSeamV = (1.0 - smoothstep(0.0, 0.032, abs(fract(bColAngle * 1.273 + 0.04 * sin(vBridgeGoldWorldPos.y * 3.2)) - 0.5) * 2.0)) * bGoldIsPillar;
-    bPillarAO = clamp((bGoldCrevice * 0.84 + bCylEdge * 0.74 + bPillarPatina * 0.24 + bColSeamV * 0.14) * bGoldIsPillar, 0.0, 0.94);
+    float bColSeamV = (1.0 - smoothstep(0.0, 0.028, abs(fract(bColAngle * 1.273 + 0.03 * sin(vBridgeGoldWorldPos.y * 3.2)) - 0.5) * 2.0)) * bGoldIsPillar;
+    bPillarAO = clamp((bGoldCrevice * 0.84 + bCylEdge * 0.74 + bPillarPatina * 0.08 + bColSeamV * 0.08) * bGoldIsPillar, 0.0, 0.94);
     // Warm vertical molten-gold specular rib along the inner/front fire-lit cylinder curve
     float bInnerCurve = smoothstep(-0.04, 0.66, -bGoldN.x * sign(vBridgeGoldWorldPos.x)) * smoothstep(0.28, 0.94, bGoldN.z);
     float bFireHeight = 1.0 - smoothstep(-1.10, 0.65, vBridgeGoldWorldPos.y);
-    bPillarFireRib = bInnerCurve * (0.62 + 0.38 * bFireHeight) * (1.0 - bGoldCrevice * 0.82) * (1.0 - bGoldUpperFade * 0.85) * (0.74 + 0.26 * bColLeafRand) * bGoldIsPillar;
-    // Shift from pale lemon-brass to rich burnished Egyptian antique gold with deep bronze flank roll-off
+    bPillarFireRib = bInnerCurve * (0.62 + 0.38 * bFireHeight) * (1.0 - bGoldCrevice * 0.82) * (1.0 - bGoldUpperFade * 0.85) * (0.86 + 0.14 * bColLeafRand) * bGoldIsPillar;
+    // Shift from pale lemon-brass to rich burnished Egyptian antique gold with smooth bronze flank roll-off
     diffuseColor.rgb *= vec3(1.02, 0.86, 0.62) * bHammerDimple;
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.155, 0.038), (bCylEdge * 0.68 + bPillarPatina * 0.34) * bGoldIsPillar);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.155, 0.038), (bCylEdge * 0.68 + bPillarPatina * 0.14) * bGoldIsPillar);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.40, 0.17), bGoldBaseDust * 0.20 * bGoldIsPillar);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.28, 0.11), bGoldUpperFade * 0.62);
-    diffuseColor.rgb *= (0.92 + 0.16 * bColLeafRand) * (1.0 - bColSeamV * 0.18) * (1.0 - bGoldCrevice * 0.48) * (1.0 - bCylEdge * 0.42 * bGoldIsPillar) * (1.0 - bGoldUpperFade * 0.66);
+    diffuseColor.rgb *= (0.96 + 0.08 * bColLeafRand) * (1.0 - bColSeamV * 0.10) * (1.0 - bGoldCrevice * 0.48) * (1.0 - bCylEdge * 0.42 * bGoldIsPillar) * (1.0 - bGoldUpperFade * 0.66);
   }
   float bPortalAO = 0.0;
   float bSunCrownHighlight = 0.0;
