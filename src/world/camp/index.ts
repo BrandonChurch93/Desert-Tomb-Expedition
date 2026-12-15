@@ -3,6 +3,7 @@
 // Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'camp').
 
 import * as THREE from 'three';
+import { waitForSharedFlameMaps } from '../../hands/flameMaps';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import {
   buildDesertHazeGeometry,
@@ -586,6 +587,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             console.warn('[camp.assets] desert pebbles load failed:', err);
             return null;
           }),
+          waitForSharedFlameMaps(),
         ]).then(
           ([
             mapStones,

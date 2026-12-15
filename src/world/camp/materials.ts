@@ -2,6 +2,7 @@
 // All textures come from createCampTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
+import { getSharedFlameMaps } from '../../hands/flameMaps';
 import type { CampTextureAtlas } from './textures';
 
 export interface CampMaterials {
@@ -246,16 +247,21 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     fog: false,
   });
 
+  // Shared Blender-rendered flame & glow maps (page-lifetime cache; do not dispose here)
+  const flameMaps = getSharedFlameMaps();
+
   const flameCore = new THREE.MeshBasicMaterial({
     name: 'camp_flame_core',
+    map: flameMaps.tongue,
     color: 0xfffef4,
   });
 
   const flameOuter = new THREE.MeshBasicMaterial({
     name: 'camp_flame_outer',
-    color: 0xffa42c,
+    map: flameMaps.glow,
+    color: 0xffb648,
     transparent: true,
-    opacity: 0.66,
+    opacity: 0.92,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
