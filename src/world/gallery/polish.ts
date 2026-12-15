@@ -335,15 +335,18 @@ const SAND_VERT = /* glsl */ `
   attribute vec3 aFall;
   varying float vFade;
   varying vec2 vTile;
+  varying vec2 vQuadUv;
   void main() {
     vec3 p = position;
     float t = fract( aFall.x + uTimeS * aFall.y );
     vTile = vec2( aFall.z * 7.31 + aFall.x, aFall.x * 5.17 + aFall.z );
+    vQuadUv = uv;
     p.y -= t * uDrop;
     p.x += sin( t * 9.0 + aFall.z * 6.28 ) * 0.012;
     vFade = smoothstep( 0.0, 0.04, t ) * ( 1.0 - smoothstep( 0.86, 1.0, t ) );
     vec4 mv = modelViewMatrix * vec4( p, 1.0 );
-    gl_PointSize = max( 1.0, ( 1.0 + 1.6 * aFall.z ) * ( 7.0 / max( - mv.z, 0.5 ) ) );
+    float sz = ( 1.0 + 1.6 * aFall.z ) * 0.010;
+    mv.xy += ( uv - vec2( 0.5 ) ) * sz;
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -353,10 +356,12 @@ const SAND_FRAG = /* glsl */ `
   uniform sampler2D uGrainsMap;
   varying float vFade;
   varying vec2 vTile;
+  varying vec2 vQuadUv;
   void main() {
-    // each point is a small window on the shared grains map (made in Blender), at the point's own place in it;
-    // the map's colour is taken back out of its see-through so a grain keeps its colour however small the point
-    vec4 g = texture2D( uGrainsMap, vTile + ( gl_PointCoord - 0.5 ) * 0.16 );
+    if ( vQuadUv.x > 1.0 || vQuadUv.y > 1.0 ) discard;
+    // each grain is a small window on the shared grains map (made in Blender), at the grain's own place in it;
+    // the map's colour is taken back out of its see-through so a grain keeps its colour however small the sprite
+    vec4 g = texture2D( uGrainsMap, vTile + ( vQuadUv - 0.5 ) * 0.16 );
     vec3 grain = clamp( g.rgb / max( g.a, 0.05 ), 0.0, 1.0 );
     float a = clamp( g.a * 6.0, 0.0, 1.0 ) * vFade * uShare;
     if ( a < 0.01 ) discard;
@@ -717,10 +722,11 @@ export function createGalleryCeilingOpening(
     shaftMats.push(mat);
   }
 
-  // sand trickling from the gap
+  // sand trickling from the gap (micro-billboard triangles; swapped to ceiling_opening.glb at runtime)
   const grains = P.crackSandGrains;
-  const gp = new Float32Array(grains * 3);
-  const gf = new Float32Array(grains * 3);
+  const gp = new Float32Array(grains * 9);
+  const gf = new Float32Array(grains * 9);
+  const gu = new Float32Array(grains * 6);
   for (let g = 0; g < grains; g++) {
     const inStream = g < grains * P.sandStreamShare;
     const u = inStream ? (stations.length - 1) / 2 : hash01(seed, g, 76) * (stations.length - 1);
@@ -729,15 +735,29 @@ export function createGalleryCeilingOpening(
     const a = stations[i];
     const b = stations[i + 1];
     const half = a.half + (b.half - a.half) * f;
-    gp[g * 3] = a.x + (b.x - a.x) * f + (hash01(seed, g, 77) - 0.5) * 2 * (inStream ? P.sandStreamRadiusM : half);
-    gp[g * 3 + 1] = origin[1] - 0.02;
-    gp[g * 3 + 2] = a.z + (b.z - a.z) * f + (inStream ? (hash01(seed, g, 87) - 0.5) * 2 * P.sandStreamRadiusM : 0);
-    gf[g * 3] = hash01(seed, g, 78);
-    gf[g * 3 + 1] = (inStream ? 0.42 : 0.11) + 0.1 * hash01(seed, g, 79);
-    gf[g * 3 + 2] = hash01(seed, g, 80);
+    const gx = a.x + (b.x - a.x) * f + (hash01(seed, g, 77) - 0.5) * 2 * (inStream ? P.sandStreamRadiusM : half);
+    const gy = origin[1] - 0.02;
+    const gz = a.z + (b.z - a.z) * f + (inStream ? (hash01(seed, g, 87) - 0.5) * 2 * P.sandStreamRadiusM : 0);
+    const f0 = hash01(seed, g, 78);
+    const f1 = (inStream ? 0.42 : 0.11) + 0.1 * hash01(seed, g, 79);
+    const f2 = hash01(seed, g, 80);
+    for (let v = 0; v < 3; v++) {
+      const idx = (g * 3 + v) * 3;
+      gp[idx] = gx;
+      gp[idx + 1] = gy;
+      gp[idx + 2] = gz;
+      gf[idx] = f0;
+      gf[idx + 1] = f1;
+      gf[idx + 2] = f2;
+    }
+    const uIdx = g * 6;
+    gu[uIdx] = 0; gu[uIdx + 1] = 0;
+    gu[uIdx + 2] = 2; gu[uIdx + 3] = 0;
+    gu[uIdx + 4] = 0; gu[uIdx + 5] = 2;
   }
   const sandGeo = new THREE.BufferGeometry();
   sandGeo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+  sandGeo.setAttribute('uv', new THREE.BufferAttribute(gu, 2));
   sandGeo.setAttribute('aFall', new THREE.BufferAttribute(gf, 3));
   sandGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(origin[0], 0, origin[2] + 3.15), 12);
   const sandMat = new THREE.ShaderMaterial({
@@ -752,8 +772,9 @@ export function createGalleryCeilingOpening(
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
   });
-  const sand = new THREE.Points(sandGeo, sandMat);
+  const sand = new THREE.Mesh(sandGeo, sandMat);
   sand.name = 'gallery_ceiling_opening_sand';
   sand.renderOrder = 9;
   sand.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'ceiling_opening_sand' };
@@ -875,6 +896,20 @@ export function createGalleryCeilingOpening(
   });
   fallingSandMapsWired = Promise.all([fallingSandMapsWired, ready]).then(() => undefined);
 
+  const openingEntry: CeilingOpeningAwaitingMade = {
+    stone,
+    stoneMat,
+    lip,
+    lipMat,
+    sand,
+    mound,
+    moundMat,
+    core,
+    coreMat,
+    origin,
+  };
+  CEILING_OPENINGS_AWAITING_MADE.add(openingEntry);
+
   return {
     group,
     stations,
@@ -884,20 +919,21 @@ export function createGalleryCeilingOpening(
     dispose: () => {
       disposed = true;
       SAND_STREAMS_AWAITING_CARD.delete(stream);
+      CEILING_OPENINGS_AWAITING_MADE.delete(openingEntry);
       sandMaps?.dispose();
       sandMaps = null;
       clearMap.dispose();
-      stoneGeo.dispose();
-      lipGeo.dispose();
+      stone.geometry.dispose();
+      lip.geometry.dispose();
       lipMat.dispose();
       stoneMat.dispose();
       cardGeo.dispose();
       for (const m of shaftMats) m.dispose();
-      sandGeo.dispose();
+      sand.geometry.dispose();
       sandMat.dispose();
-      moundGeo.dispose();
+      mound.geometry.dispose();
       moundMat.dispose();
-      coreGeo.dispose();
+      core.geometry.dispose();
       coreMat.dispose();
     },
   };
@@ -1226,6 +1262,118 @@ AIR_MADE_READERS.push(async (files) => {
   const sandStream = { geometry, position: found[0].getWorldPosition(new THREE.Vector3()) };
   hangGallerySandStreamCard(sandStream);
   return { sandStream };
+});
+
+/**
+ * The ceiling crack opening, falling sand grains, sand heap, depth core, and mound-dust card
+ * (parts row gallery.the-long-crack-in-the-gallery-ceiling-with-its-s), built deterministically by
+ * pipeline/gallery/build_ceiling_crack_opening.py.
+ */
+export interface GalleryCeilingOpeningMade {
+  readonly stone: THREE.BufferGeometry;
+  readonly lip: THREE.BufferGeometry;
+  readonly mound: THREE.BufferGeometry;
+  readonly core: THREE.BufferGeometry;
+  readonly sand: THREE.BufferGeometry;
+  readonly moundDust: THREE.BufferGeometry;
+  readonly grainMap: THREE.Texture;
+}
+
+export const GALLERY_CEILING_OPENING_MADE = {
+  glb: '../air/ceiling_opening.glb',
+  grainMap: '../air/maps/ceiling_opening_grain.png',
+} as const;
+
+export interface GalleryAirMade {
+  readonly crackOpening?: GalleryCeilingOpeningMade;
+}
+
+interface CeilingOpeningAwaitingMade {
+  readonly stone: THREE.Mesh;
+  readonly stoneMat: THREE.MeshBasicMaterial;
+  readonly lip: THREE.Mesh;
+  readonly lipMat: THREE.MeshBasicMaterial;
+  readonly sand: THREE.Mesh;
+  readonly mound: THREE.Mesh;
+  readonly moundMat: THREE.MeshStandardMaterial;
+  readonly core: THREE.Mesh;
+  readonly coreMat: THREE.MeshBasicMaterial;
+  readonly origin: readonly [number, number, number];
+}
+
+const CEILING_OPENINGS_AWAITING_MADE = new Set<CeilingOpeningAwaitingMade>();
+
+/** Replaces the procedural ceiling opening, sand heap, core, and falling-sand grains with the loaded GLB meshes and grain map. */
+export function hangGalleryCeilingOpeningMade(made: GalleryCeilingOpeningMade): void {
+  const abake = made.mound.getAttribute('_abake');
+  if (abake && !made.mound.getAttribute('aBake')) {
+    made.mound.setAttribute('aBake', abake);
+  }
+  const afall = made.sand.getAttribute('_afall');
+  if (afall && !made.sand.getAttribute('aFall')) {
+    made.sand.setAttribute('aFall', afall);
+  }
+  for (const entry of CEILING_OPENINGS_AWAITING_MADE) {
+    entry.stone.geometry.dispose();
+    entry.stone.geometry = made.stone;
+    entry.stoneMat.map = made.grainMap;
+    entry.stoneMat.needsUpdate = true;
+
+    entry.lip.geometry.dispose();
+    entry.lip.geometry = made.lip;
+    entry.lipMat.map = made.grainMap;
+    entry.lipMat.needsUpdate = true;
+
+    entry.mound.geometry.dispose();
+    entry.mound.geometry = made.mound;
+    entry.moundMat.map = made.grainMap;
+    entry.moundMat.needsUpdate = true;
+
+    entry.core.geometry.dispose();
+    entry.core.geometry = made.core;
+    entry.coreMat.map = made.grainMap;
+    entry.coreMat.needsUpdate = true;
+
+    entry.sand.geometry.dispose();
+    made.sand.boundingSphere = new THREE.Sphere(
+      new THREE.Vector3(entry.origin[0], 0, entry.origin[2] + 3.15),
+      12,
+    );
+    entry.sand.geometry = made.sand;
+  }
+  CEILING_OPENINGS_AWAITING_MADE.clear();
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, grainMap] = await Promise.all([
+    files.model(GALLERY_CEILING_OPENING_MADE.glb),
+    files.map(GALLERY_CEILING_OPENING_MADE.grainMap, true),
+  ]);
+  grainMap.wrapS = THREE.RepeatWrapping;
+  grainMap.wrapT = THREE.RepeatWrapping;
+  const byName = new Map<string, THREE.BufferGeometry>();
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh && child.name) {
+      byName.set(child.name, child.geometry as THREE.BufferGeometry);
+    }
+  });
+  const req = (name: string): THREE.BufferGeometry => {
+    const g = byName.get(name);
+    if (!g) throw new Error(`gallery air: ${GALLERY_CEILING_OPENING_MADE.glb} missing mesh ${name}`);
+    if (!g.getAttribute('uv')) throw new Error(`gallery air: ${GALLERY_CEILING_OPENING_MADE.glb} mesh ${name} has no UV set`);
+    return g;
+  };
+  const crackOpening: GalleryCeilingOpeningMade = {
+    stone: req('gallery_ceiling_opening_stone'),
+    lip: req('gallery_ceiling_opening_lip'),
+    mound: req('gallery_sand_mound'),
+    core: req('gallery_sand_mound_core'),
+    sand: req('gallery_ceiling_opening_sand'),
+    moundDust: req('gallery_sand_mound_dust'),
+    grainMap,
+  };
+  hangGalleryCeilingOpeningMade(crackOpening);
+  return { crackOpening };
 });
 
 const STREAM_FRAG = /* glsl */ `
@@ -1715,7 +1863,7 @@ export function createGalleryAir(seed: number, made: GalleryAirMade = {}): Galle
         },
       },
     });
-    const puff = new THREE.Mesh(puffGeo, mat);
+    const puff = new THREE.Mesh(made.crackOpening?.moundDust ?? puffGeo, mat);
     puff.name = 'gallery_sand_mound_dust';
     puff.scale.set(3.4, 1.15, 1);
     puff.position.set(cone[0], floorY + 0.42, cone[2] + 0.12);

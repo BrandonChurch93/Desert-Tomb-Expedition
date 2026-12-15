@@ -665,3 +665,7 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/burial/mask/mask_normal.png` — 2048×2048 baked tangent-space normal map (2,650,190 B; playable WebP built by `tools/build-playable-webp.py`).
 - `public/assets/burial/mask/mask_orm.png` — 2048×2048 baked ORM map (2,208,253 B; playable WebP built by `tools/build-playable-webp.py`).
 - Loaded lazily in the browser on first render of the carried mask (and eagerly in capture mode) via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'mask'`, `ensureHeroToolUpgradedInBrowser`, manifest `src/hands/assetManifest.ts`; 0 B in first download behind the tomb door) and registered `built` in `parts/PARTS.json`.
+
+### Gallery Hall (Area 7) ceiling crack opening built assets (`gallery.the-long-crack-in-the-gallery-ceiling-with-its-s`, Ruling 534i)
+
+- **gallery.the-long-crack-in-the-gallery-ceiling-with-its-s** (203549 B added): `public/assets/gallery/air/ceiling_opening.glb` (199292 B, 6 meshes: `gallery_ceiling_opening_stone`, `gallery_ceiling_opening_lip`, `gallery_sand_mound`, `gallery_sand_mound_core`, `gallery_ceiling_opening_sand`, `gallery_sand_mound_dust`), `public/assets/gallery/air/maps/ceiling_opening_grain.png` (4257 B, 64x64 RGB), built deterministically by `pipeline/gallery/build_ceiling_crack_opening.py` (license: project original).
