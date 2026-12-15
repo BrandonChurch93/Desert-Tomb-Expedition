@@ -20,6 +20,7 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
+import { createGalleryLightCountPads } from './lightCountPads';
 import { galleryFallingSandMapsWired, gallerySandMoundDustMapWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
@@ -184,6 +185,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   for (const l of torches.lights) {
     group.add(l);
   }
+  // Pads that hold the Gallery's point-light count in steps while torches are lit (lightCountPads.ts).
+  const lightCountPads = createGalleryLightCountPads(group, torches.lights);
+  for (const pad of lightCountPads.pads) group.add(pad);
 
   let triangles = 0;
   for (const m of meshes) {
@@ -289,6 +293,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 return null;
               }
               builtArch = loaded;
+              // The hall's four fill lights are counted with the torch lights.
+              const fills: THREE.PointLight[] = [];
+              loaded.group.traverse((o) => {
+                if ((o as THREE.PointLight).isPointLight === true) fills.push(o as THREE.PointLight);
+              });
+              lightCountPads.track(fills);
               loaded.setTier(lastTier);
               loaded.setLitTorches(lastLit, lastTimeS);
               if (prepareGroup) loaded.group.visible = false;
