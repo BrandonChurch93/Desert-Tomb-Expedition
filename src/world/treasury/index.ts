@@ -508,10 +508,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _wMask = (1.0 - clamp(dot(_wp, _wp), 0.0, 1.0));
                   float _flake = 0.68 + 0.32 * abs(fract((vTExtra.z * 19.3 + _wy * 13.7)) * 2.0 - 1.0);
                   float _wash = _wMask * _wMask * _flake * (1.0 - _inGroove) * 0.42;
-                  vec3 _grooveLapis = vec3(luma * 0.46 + 0.006, luma * 0.88 + 0.014, luma * 1.46 + 0.024);
-                  vec3 _washLapis = vec3(luma * 0.56 + 0.008, luma * 0.94 + 0.015, luma * 1.44 + 0.025);
-                  outgoingLight = mix(outgoingLight, _grooveLapis, _lMask * _inGroove * 0.82);
-                  outgoingLight = mix(outgoingLight, _washLapis, _wash);
+                  vec3 _grooveLapis = vec3(luma * 0.46, luma * 0.72, luma * 0.96);
+                  vec3 _washLapis = vec3(luma * 0.62, luma * 0.82, luma * 0.98);
+                  outgoingLight = mix(outgoingLight, _grooveLapis, _lMask * _inGroove * 0.72);
+                  outgoingLight = mix(outgoingLight, _washLapis, _wash * 0.75);
                 }
               }
             }
