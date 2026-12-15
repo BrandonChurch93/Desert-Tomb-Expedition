@@ -641,3 +641,16 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+
+### Treasury (Area 4a) built assets
+
+- **treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s** (9469189 B): `public/assets/pillars_treasury/treasury.glb`, `public/assets/pillars_treasury/treasury_albedo.png`, `public/assets/pillars_treasury/treasury_normal.png`, `public/assets/pillars_treasury/treasury_orm.png`, `public/assets/pillars_treasury/treasury_rough_albedo.png`, `public/assets/pillars_treasury/treasury_rough_normal.png`, `public/assets/pillars_treasury/treasury_rough_orm.png`.
+- **treasury.spoked-wheel** (119772 B): `public/assets/treasury/spoked_wheel.glb`, `public/assets/treasury/spoked_wheel_albedo.png`, `public/assets/treasury/spoked_wheel_normal.png`, `public/assets/treasury/spoked_wheel_orm.png`.
+- **treasury.rough-rock-ceiling-of-the-treasury** (9469189 B): `public/assets/pillars_treasury/treasury.glb`, `public/assets/pillars_treasury/treasury_albedo.png`, `public/assets/pillars_treasury/treasury_normal.png`, `public/assets/pillars_treasury/treasury_orm.png`, `public/assets/pillars_treasury/treasury_rough_albedo.png`, `public/assets/pillars_treasury/treasury_rough_normal.png`, `public/assets/pillars_treasury/treasury_rough_orm.png`.
+- **treasury.chests** (244901 B): `public/assets/treasury/hero_chest.glb`, `public/assets/treasury/hero_chest_albedo.png`, `public/assets/treasury/hero_chest_normal.png`, `public/assets/treasury/hero_chest_orm.png`.
+- **treasury.clay-jars-and-vases** (642644 B): `public/assets/treasury/clay_jars.glb`, `public/assets/treasury/clay_jars_albedo.png`, `public/assets/treasury/clay_jars_normal.png`, `public/assets/treasury/clay_jars_orm.png`.
+- **treasury.gold-bowls-and-vessels** (195881 B): `public/assets/treasury/bronze_artifacts.glb`, `public/assets/treasury/bronze_artifacts_albedo.png`, `public/assets/treasury/bronze_artifacts_normal.png`, `public/assets/treasury/bronze_artifacts_orm.png`, `public/assets/treasury/scorpion_jewel.glb`, `public/assets/treasury/scorpion_jewel_albedo.png`, `public/assets/treasury/scorpion_jewel_normal.png`, `public/assets/treasury/scorpion_jewel_orm.png`.
+- **treasury.bangles-and-strings-of-beads** (137695 B): `public/assets/treasury/bangles_beads.glb`, `public/assets/treasury/bangles_beads_albedo.png`, `public/assets/treasury/bangles_beads_normal.png`, `public/assets/treasury/bangles_beads_orm.png`.
+- **treasury.coins** (107016 B): `public/assets/treasury/coins.glb`, `public/assets/treasury/coins_albedo.png`, `public/assets/treasury/coins_normal.png`, `public/assets/treasury/coins_orm.png`.
+- **treasury.small-scorpions** (93316 B): `public/assets/treasury/small_scorpion.glb`, `public/assets/treasury/small_scorpion_albedo.png`, `public/assets/treasury/small_scorpion_normal.png`, `public/assets/treasury/small_scorpion_orm.png`.
+- **treasury.scarabs** (73565 B): `public/assets/treasury/scarab.glb`, `public/assets/treasury/scarab_albedo.png`, `public/assets/treasury/scarab_normal.png`, `public/assets/treasury/scarab_orm.png`.
