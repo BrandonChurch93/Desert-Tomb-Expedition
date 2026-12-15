@@ -326,8 +326,8 @@ def build_central_portal_and_doorway(mb: MeshBuilder) -> None:
         under_frieze_ao = smoothstep(2.68, 3.20, wy) * 0.22
         corner_ao = smoothstep(1.85, 2.36, ax) * 0.20
         jamb_recess_ao = smoothstep(0.32, 0.05, wz) * smoothstep(1.08, 0.58, ax) * 0.28
-        # Soft baked proximity AO behind each seated guardian (|x| ~ 1.48, y ~ 0.1..2.45)
-        dx_g = (ax - 1.48) / 0.58
+        # Soft baked proximity AO behind each seated guardian (|x| ~ 1.57, y ~ 0.1..2.45)
+        dx_g = (ax - 1.57) / 0.58
         dy_g = (wy - 1.15) / 1.35
         guardian_ao = math.exp(-(dx_g * dx_g + dy_g * dy_g)) * 0.18
         # Crisp raking highlight on the proud doorway jamb pilaster
@@ -343,7 +343,8 @@ def build_central_portal_and_doorway(mb: MeshBuilder) -> None:
 
     for side in (-1.0, 1.0):
         # 1) Proud stepped doorway jamb pilaster (|x| in [0.59..0.82], y in [-1.30..2.76])
-        n_j = 10
+        # Match ny_w = 12 vertical rows 1-to-1 so the chamfer-to-backwall seam has zero T-junctions.
+        n_j = 12
         jh = (y_door_top - y_bot) / n_j
         for ji in range(n_j):
             ya = y_bot + ji * jh
@@ -395,8 +396,9 @@ def build_central_portal_and_doorway(mb: MeshBuilder) -> None:
             for ix in range(nx_w + 1):
                 ax = xa + (xb - xa) * (ix / nx_w)
                 wx = side * ax
-                # Very subtle hand-dressed monolithic stone undulation (no brick grid)
-                dz = fbm2(wx * 1.1, wy * 1.4, 2) * 0.012
+                # Very subtle hand-dressed monolithic stone undulation (tapered to 0 at jamb/cheek/lintel seams)
+                seam_taper = min(1.0, ix / 1.5, (nx_w - ix) / 1.5, (ny_w - iy) / 1.5)
+                dz = fbm2(wx * 1.1, wy * 1.4, 2) * 0.012 * seam_taper
                 col = portal_col(wx, wy, z_wall)
                 mb.add_vert((wx, wy, z_wall + dz), (0.0, 0.0, 1.0), (wx * 0.26, wy * 0.26), col)
         stride = nx_w + 1

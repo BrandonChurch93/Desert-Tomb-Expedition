@@ -4,7 +4,7 @@ Procedural Python GLB + PBR map generator for the Twin Seated Guardian Colossi
 (Tomb Front hero part: `seated_colossi.glb` + weathered sandstone PBR maps).
 
 Exact world-space alignment with legacy `front_colossi_hero` in `tomb_front_hero.glb`:
-  - Twin seated guardians at X = -1.40 and X = +1.40, facing +Z.
+  - Twin seated guardians at X = -1.57 and X = +1.57, facing +Z.
   - Grounded cubic sandstone thrones & feet down to Y = -0.54 (seated solidly in sand).
   - Sculpted knees & shins standing proud in front of the throne, continuous unbroken
     loft from hip through thigh, knee, shin, ankle, to foot (ZERO detached cylinders).
@@ -124,7 +124,7 @@ def compute_vertex_ao(v, n):
     computed once at asset generation time — zero runtime shader cost.
     """
     x, y, z = v[:, 0], v[:, 1], v[:, 2]
-    dx = np.abs(np.abs(x) - 1.40)
+    dx = np.abs(np.abs(x) - 1.57)
     ao = np.ones(len(v), dtype=np.float32)
 
     # Sand-contact grounding AO near the plinth/feet
@@ -455,7 +455,7 @@ def add_sunburst_crown(mb, cx):
     fan_cz = 0.80
     n_rays = 17
     r_inner = 0.22
-    r_outer = 0.76
+    r_outer = 0.68
 
     arc_pts = []
     for k in range(13):
@@ -555,12 +555,12 @@ def add_continuous_arms(mb, cx):
     for side in (-1.0, 1.0):
         pts = [
             [cx + side * 0.34, 1.11, 0.92],  # seated deep inside broad shoulder yoke (zero top step)
-            [cx + side * 0.49, 1.09, 0.94],  # seamless curved deltoid transition
-            [cx + side * 0.56, 0.97, 0.96],  # thick upper bicep tucked close to ribs
-            [cx + side * 0.57, 0.74, 0.97],  # mid-arm
-            [cx + side * 0.56, 0.50, 1.00],  # lower bicep
-            [cx + side * 0.53, 0.39, 1.08],  # sturdy elbow bend
-            [cx + side * 0.45, 0.38, 1.24],  # thick upper forearm resting along thigh
+            [cx + side * 0.46, 1.09, 0.94],  # seamless curved deltoid transition
+            [cx + side * 0.50, 0.97, 0.96],  # thick upper bicep tucked close to ribs
+            [cx + side * 0.51, 0.74, 0.97],  # mid-arm
+            [cx + side * 0.50, 0.50, 1.00],  # lower bicep
+            [cx + side * 0.48, 0.39, 1.08],  # sturdy elbow bend
+            [cx + side * 0.42, 0.38, 1.24],  # thick upper forearm resting along thigh
             [cx + side * 0.35, 0.37, 1.42],  # mid forearm
             [cx + side * 0.27, 0.36, 1.55],  # wrist
             [cx + side * 0.23, 0.34, 1.64],  # palm resting flat atop knee
@@ -817,8 +817,8 @@ def generate_sandstone_maps(out_dir, size=384):
 
 
 def verify_outward_normals(pos, nrm):
-    face_mask = (pos[:, 1] > 1.54) & (pos[:, 1] < 1.72) & (np.abs(np.abs(pos[:, 0]) - 1.40) < 0.12) & (pos[:, 2] > 1.21)
-    chest_mask = (pos[:, 1] > 0.72) & (pos[:, 1] < 0.98) & (np.abs(np.abs(pos[:, 0]) - 1.40) < 0.28) & (pos[:, 2] > 1.155)
+    face_mask = (pos[:, 1] > 1.54) & (pos[:, 1] < 1.72) & (np.abs(np.abs(pos[:, 0]) - 1.57) < 0.12) & (pos[:, 2] > 1.21)
+    chest_mask = (pos[:, 1] > 0.72) & (pos[:, 1] < 0.98) & (np.abs(np.abs(pos[:, 0]) - 1.57) < 0.28) & (pos[:, 2] > 1.155)
     mean_face = float(nrm[face_mask, 2].mean())
     mean_chest = float(nrm[chest_mask, 2].mean())
     print(f"[seated_colossi] outward normal check: face_nz={mean_face:.3f} (n={int(face_mask.sum())}), chest_nz={mean_chest:.3f} (n={int(chest_mask.sum())})")
@@ -834,7 +834,7 @@ def main():
     os.makedirs(args.out_dir, exist_ok=True)
 
     mb = MeshBuilder()
-    for cx in (-1.40, +1.40):
+    for cx in (-1.57, +1.57):
         add_continuous_legs_and_throne(mb, cx)
         add_torso_and_collar(mb, cx)
         add_continuous_arms(mb, cx)
