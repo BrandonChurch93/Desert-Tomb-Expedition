@@ -164,7 +164,11 @@ function pruneUnusedPublic() {
 export default defineConfig({
   base: './',
   plugins: [pageConfig(), pruneUnusedIwsdkChunks(), shippedNotices(), pruneUnusedPublic()],
-  define: { __DTE_BUILD__: JSON.stringify(build), __DTE_VERSIONS__: JSON.stringify(versions) },
+  define: {
+    __DTE_BUILD__: JSON.stringify(build),
+    __DTE_VERSIONS__: JSON.stringify(versions),
+    __DTE_PLAY_ONLY__: JSON.stringify(process.env.DTE_PLAY_ONLY === '1'),
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
