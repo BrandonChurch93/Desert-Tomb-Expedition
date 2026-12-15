@@ -2711,29 +2711,33 @@
           "unit": "bridge",
           "id": "bridge.half-moon-bronze-blades",
           "name": "Half-moon bronze blades",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4; areas: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge_blade.glb",
+              "sha256": "8cfc7415e194bc8a668940cb4238d43ea2e4dbb72dd63cfcc4287d53a900c3e9"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_blade_albedo.webp",
+              "sha256": "98b84efa61fd82afa4e6fd7004060ce62a61109b8fe736f9cb86038334e2803e"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_blade_roughness.webp",
+              "sha256": "0d46e476fdd2587077921583fff95f7a1d45a85fbe8c05ac22dd2b83ca2012f1"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_blade_bump.webp",
+              "sha256": "3d8a31f7ce465173fd18c13722f909dcf644e98d5f6fa5de03cfa92060523ac3"
+            },
+            {
+              "path": "src/world/bridge/bladesLoader.ts",
+              "sha256": "e03983f0e268d0254bb1ec207f49820ca30ba4579378db3c4a38b700fe27e097"
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
-            },
-            {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
-            },
-            {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
-            },
-            {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "sha256": "82d5eabbe30bf56308a1d750b572bb97ddd408e80bb6cdb0fc4c4550c0407bb7"
             }
           ],
           "standInSha256": {
@@ -2743,7 +2747,9 @@
             "src/world/bridge/spec.ts": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5",
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet",
+          "sourceBranch": "candidate/bridge-blades-built-510",
+          "sourceCommit": "895fc60fd4ee3937d83953528f8f7cc5196e9461"
         },
         {
           "unit": "bridge",
