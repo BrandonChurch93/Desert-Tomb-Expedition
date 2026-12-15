@@ -11,6 +11,7 @@ export interface CampMaterials {
   readonly groundShadow: THREE.MeshBasicMaterial;
   readonly sunsetSky: THREE.MeshBasicMaterial;
   readonly sunbeam: THREE.MeshBasicMaterial;
+  readonly sunbeamReady: Promise<boolean>;
   readonly flameCore: THREE.MeshBasicMaterial;
   readonly flameOuter: THREE.MeshBasicMaterial;
   readonly desertHaze: THREE.MeshBasicMaterial;
@@ -183,68 +184,15 @@ export function createCampMaterials(
     fog: false,
   });
 
-  // Combined sunset bloom (u in [0..0.48]) + feathered crepuscular shafts (u in [0.52..1.0]) in one compact texture (0 extra draw calls)
-  const beamW = 128;
-  const beamH = 64;
-  const beamRgba = new Uint8Array(beamW * beamH * 4);
-  for (let y = 0; y < beamH; y++) {
-    const v = y / (beamH - 1); // 0 = far tip / bottom, 1 = sun origin / top
-    const tipFade = Math.pow(v, 1.42);
-    // Gentle root rolloff where multiple rays converge over the bloom so additive stacking stays warm gold instead of clipping white
-    const topCap = v > 0.70 ? Math.pow(Math.max(0, (1 - v) / 0.30), 0.75) : 1.0;
-    const lenFade = tipFade * (0.18 + 0.82 * topCap);
-    for (let x = 0; x < beamW; x++) {
-      const u = x / (beamW - 1);
-      const idx = (y * beamW + x) * 4;
-      if (u < 0.48) {
-        // Left half: warm golden-apricot upper-right sunset bloom (capped below white clip)
-        const bx = (u / 0.48) * 2 - 1;
-        const by = v * 2 - 1;
-        const r = Math.hypot(bx, by);
-        const edgeFade = Math.pow(Math.max(0, 1 - r * r), 1.65);
-        const core = Math.exp(-r * r * 8.0);
-        const corona = Math.exp(-r * 2.3) * 0.66;
-        const a = Math.min(1, (core * 0.60 + corona) * edgeFade);
-        // Warm golden solar glow transitioning into rich apricot-amber corona (never bleaching to plain white)
-        beamRgba[idx] = 255;
-        beamRgba[idx + 1] = Math.round(Math.min(232, 182 + core * 36));
-        beamRgba[idx + 2] = Math.round(Math.min(168, 86 + core * 58));
-        beamRgba[idx + 3] = Math.round(a * 255);
-      } else if (u > 0.52) {
-        // Right half: ultra-feathered diagonal golden-hour crepuscular shafts (S01)
-        const nx = ((u - 0.52) / 0.48) * 2 - 1;
-        const edgeFeather = Math.pow(Math.max(0, 1 - nx * nx), 2.4);
-        const envelope = Math.exp(-nx * nx * 2.1) * edgeFeather;
-        // Silky, low-contrast internal atmospheric drift so adjacent shafts blend seamlessly without hard stripe edges
-        const rayMod =
-          0.86 +
-          0.10 * Math.cos(nx * Math.PI * 1.35) +
-          0.04 * Math.sin(nx * Math.PI * 2.6 + 0.6);
-        const a = envelope * rayMod * lenFade;
-        // Warm golden-apricot shafts sweeping down across cliffs, table & sand without white washout
-        beamRgba[idx] = 255;
-        beamRgba[idx + 1] = Math.round(180 + v * 28);
-        beamRgba[idx + 2] = Math.round(86 + v * 42);
-        beamRgba[idx + 3] = Math.round(Math.min(1, a) * 255);
-      } else {
-        // Guard gutter between bloom and shaft halves
-        beamRgba[idx] = 255;
-        beamRgba[idx + 1] = 200;
-        beamRgba[idx + 2] = 115;
-        beamRgba[idx + 3] = 0;
-      }
-    }
-  }
-  const beamTex = new THREE.DataTexture(beamRgba, beamW, beamH, THREE.RGBAFormat);
-  beamTex.colorSpace = THREE.SRGBColorSpace;
-  beamTex.magFilter = THREE.LinearFilter;
-  beamTex.minFilter = THREE.LinearFilter;
-  beamTex.generateMipmaps = false;
-  beamTex.needsUpdate = true;
+  // Baked sunset bloom (u in [0..0.48]) + feathered crepuscular shafts (u in [0.52..1.0]) texture
+  // (pipeline/camp/bake_sunset_sunbeam.py -> /assets/camp/camp_sunset_sunbeam.webp)
+  const fallbackBeam = new THREE.DataTexture(new Uint8Array([255, 200, 115, 0]), 1, 1, THREE.RGBAFormat);
+  fallbackBeam.colorSpace = THREE.SRGBColorSpace;
+  fallbackBeam.needsUpdate = true;
 
   const sunbeam = new THREE.MeshBasicMaterial({
     name: 'camp_sunset_sunbeam',
-    map: beamTex,
+    map: fallbackBeam,
     transparent: true,
     opacity: 0.25,
     blending: THREE.AdditiveBlending,
@@ -252,6 +200,43 @@ export function createCampMaterials(
     side: THREE.FrontSide,
     fog: false,
   });
+
+  let loadedBeamTex: THREE.Texture | null = null;
+  let disposedBeam = false;
+  const canLoadBrowserTexture =
+    typeof window !== 'undefined' && typeof document !== 'undefined';
+
+  const sunbeamReady: Promise<boolean> = canLoadBrowserTexture
+    ? new Promise<boolean>((resolve) => {
+        const loader = new THREE.TextureLoader();
+        loader.load(
+          '/assets/camp/camp_sunset_sunbeam.webp',
+          (tex) => {
+            if (disposedBeam) {
+              tex.dispose();
+              resolve(false);
+              return;
+            }
+            tex.flipY = false;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.magFilter = THREE.LinearFilter;
+            tex.minFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.needsUpdate = true;
+            loadedBeamTex = tex;
+            sunbeam.map = tex;
+            sunbeam.needsUpdate = true;
+            resolve(true);
+          },
+          undefined,
+          () => {
+            resolve(false);
+          },
+        );
+      })
+    : Promise.resolve(false);
 
   // Shared Blender-rendered flame & glow maps (page-lifetime cache; do not dispose here)
   const flameMaps = getSharedFlameMaps();
@@ -288,8 +273,6 @@ export function createCampMaterials(
 
   let loadedHazeTex: THREE.Texture | null = null;
   let disposedHaze = false;
-  const canLoadBrowserTexture =
-    typeof window !== 'undefined' && typeof document !== 'undefined';
   const hazeUrl =
     tier === 'rough' || isPlayOnlyBuild()
       ? '/assets/camp/camp_desert_haze_playable.webp'
@@ -348,17 +331,20 @@ export function createCampMaterials(
     groundShadow,
     sunsetSky,
     sunbeam,
+    sunbeamReady,
     flameCore,
     flameOuter,
     desertHaze,
     desertHazeReady,
     dustMotes,
     dispose: () => {
+      disposedBeam = true;
       disposedHaze = true;
+      fallbackBeam.dispose();
+      loadedBeamTex?.dispose();
       fallbackHaze.dispose();
       loadedHazeTex?.dispose();
       skyTex.dispose();
-      beamTex.dispose();
       for (const m of all) m.dispose();
     },
   };

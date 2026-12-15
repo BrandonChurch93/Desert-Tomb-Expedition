@@ -684,3 +684,10 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/hands/canvas_satchel_normal.webp` (69,628 B, 512x512) — Tangent-space normal map.
 - `public/assets/hands/canvas_satchel_orm.webp` (10,872 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
 - Wired via on-demand loader `src/hands/satchelLoader.ts` (`loadCanvasSatchelAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.canvas-satchel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
+
+
+### Dig Camp Sunset Sunbeams (`camp.sunset-sunbeams`, Ruling 528c)
+
+Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.py`, zero `bpy`), loaded by `src/world/camp/materials.ts` (manifest `src/world/camp/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/camp/camp_sunset_sunbeam.webp` — 256×128 baked RGBA sunset solar bloom + feathered diagonal crepuscular sunbeams map.
