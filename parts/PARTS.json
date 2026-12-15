@@ -4852,6 +4852,8 @@
           "name": "Giant scorpion footfall dust puffs",
           "state": "built",
           "method": "particle-fx",
+          "codeMethodKind": "creature-gait",
+          "methodSection": "The creatures",
           "notes": "world/inventory.json creatures: throws up dust at each foot during walk and strike",
           "files": [
             {
