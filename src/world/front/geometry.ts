@@ -521,6 +521,13 @@ function buildGroundAndDrifts(
       const diveT = smoothstep01(4.36, 5.15, z);
       y += 0.0015 * (1 - diveT) - diveT * 0.024;
     }
+    // Tuck bentFloor's flared outer side-wings (|x| > 2.15 m, outside the walkable mouth corridor)
+    // 4.5 cm below Escape's night s13bSpillGeo (-1.235) and s13bApronGeo (-1.215) so no sharp
+    // ribbed floor strip pokes past the canyon-mouth boulders at night while daylight stays flush (D9).
+    if (y > 0 && z > 2.4 && Math.abs(x) > 2.15) {
+      const sideT = smoothstep01(2.15, 3.15, Math.abs(x)) * smoothstep01(2.4, 3.4, z);
+      y -= sideT * 0.045;
+    }
     bfPos.setY(i, y);
     // World-space UVs matching straightFloor with uniform scale so sand ripples stay crisp with zero stretching
     const wx = bfCx + x * bfCos + z * bfSin;

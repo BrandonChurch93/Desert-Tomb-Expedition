@@ -454,9 +454,11 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             cheek_u = max(0.0, min(1.0, (z_local - 0.75) / (bent_z_end - 0.75)))
             cheek_s = cheek_u * cheek_u * (3.0 - 2.0 * cheek_u)
             if cheek_s > 0.0:
-                target_r = 1.08 if _side == -1 else 0.96
-                target_g = 0.76 if _side == -1 else 0.68
-                target_b = 0.48 if _side == -1 else 0.43
+                # Keep warm sandstone chroma at the canyon mouth without a 4x luminance
+                # spike that turns the mouth lip into pale silver-white strips at night (D9).
+                target_r = (0.44 if _side == -1 else 0.40) * (0.72 + 0.28 * foot_ao)
+                target_g = (0.28 if _side == -1 else 0.25) * (0.72 + 0.28 * foot_ao)
+                target_b = (0.17 if _side == -1 else 0.15) * (0.72 + 0.28 * foot_ao)
                 r_out = r_out + (target_r - r_out) * cheek_s
                 g_out = g_out + (target_g - g_out) * cheek_s
                 b_out = b_out + (target_b - b_out) * cheek_s
@@ -631,6 +633,8 @@ def bake_macro_canyon_lighting(
     rim_scale = np.array([1.52, 1.04, 0.62]) * rim_weight[:, None]
 
     # Feather last 2.40 m of bent canyon walls into Camp's warm terracotta-ochre mouth cheeks
+    # while keeping vertex-color luminance in the natural canyon-rock range so night moonlight
+    # cools the canyon exit to deep moonlit stone rather than pale wall-edge strips (D9).
     bent_s = (rwx - BENT_CENTRE_X) * 0.573576 + (rwz - BENT_CENTRE_Z) * 0.819152
     cheek_u = np.clip((bent_s - 0.75) * 0.416667, 0.0, 1.0)
     cheek_s = cheek_u * cheek_u * (3.0 - 2.0 * cheek_u)
@@ -640,8 +644,8 @@ def bake_macro_canyon_lighting(
         0.0,
     )
     cheek_target = _mix3(
-        np.array([1.55, 0.92, 0.36]),
-        np.array([0.92, 0.55, 0.26]),
+        np.array([0.38, 0.23, 0.11]),
+        np.array([0.33, 0.20, 0.10]),
         is_right_cheek,
     )
     macro_shade = _mix3(base_shade + rim_scale * 0.52, cheek_target, cheek_s)
