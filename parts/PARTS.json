@@ -3082,6 +3082,12 @@
               "sha256": "1546a566a06809419392767203668f629761f9f0849fc45771e44077238807e4",
               "bytes": 7006,
               "script": "pipeline/blender/gallery_hall/make_lit_air_dust.py"
+            },
+            {
+              "path": "public/assets/gallery/air/sand_stream.glb",
+              "sha256": "3cf2fb736e7b6b7638efe4b44654a6f26505f17bcb715d8d4126c950674bfd77",
+              "bytes": 960,
+              "script": "pipeline/blender/gallery_hall/make_sand_stream.py"
             }
           ],
           "keptScripts": [
@@ -3097,9 +3103,10 @@
             "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py",
-            "pipeline/blender/gallery_hall/make_lit_air_dust.py"
+            "pipeline/blender/gallery_hall/make_lit_air_dust.py",
+            "pipeline/blender/gallery_hall/make_sand_stream.py"
           ],
-          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) now cover the lightmaps and/or ceiling_crack/floor_normal/floor_orm maps in this row; row stays stand-in until remaining map(s) pass Judge look. make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/sand_mound_dust.png (196 x 104, grey), the dust the falling sand throws up round the mound (mesh gallery_sand_mound_dust, drawn by src/world/gallery/polish.ts with that map; no model file of its own). Run again twice on Dec 14 2026: the map came out byte for byte as it stands here. The Judge passed the look at gallery.look and gallery.test, playable and film (1:27 PM MST Dec 14 2026), and Dig Camp's paired timing against join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec cleared (2:08 PM MST), both on candidate/gallery-dust-maps-490 at 5bc267dcb8fc03b0af64e16f5be4e9507cf7b334.",
+          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) now cover the lightmaps and/or ceiling_crack/floor_normal/floor_orm maps in this row; row stays stand-in until remaining map(s) pass Judge look. make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/sand_mound_dust.png (196 x 104, grey), the dust the falling sand throws up round the mound (mesh gallery_sand_mound_dust, drawn by src/world/gallery/polish.ts with that map; no model file of its own). Run again twice on Dec 14 2026: the map came out byte for byte as it stands here. The Judge passed the look at gallery.look and gallery.test, playable and film (1:27 PM MST Dec 14 2026), and Dig Camp's paired timing against join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec cleared (2:08 PM MST), both on candidate/gallery-dust-maps-490 at 5bc267dcb8fc03b0af64e16f5be4e9507cf7b334. make_sand_stream.py (Blender 4.5.17) writes sand_stream.glb (2 triangles, 1.8 m by 6.2 m), the card the falling sand stream is drawn on (mesh gallery_sand_stream, hung by src/world/gallery/polish.ts where the model has it; the sand on it is the shared falling-sand maps'; no plane of the page's own). Run twice on Dec 15 2026: the file came out byte for byte as it stands here.",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -3124,7 +3131,8 @@
             "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
             "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
             "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-            "public/assets/gallery/air/maps/sand_mound_dust.png": "1546a566a06809419392767203668f629761f9f0849fc45771e44077238807e4"
+            "public/assets/gallery/air/maps/sand_mound_dust.png": "1546a566a06809419392767203668f629761f9f0849fc45771e44077238807e4",
+            "public/assets/gallery/air/sand_stream.glb": "3cf2fb736e7b6b7638efe4b44654a6f26505f17bcb715d8d4126c950674bfd77"
           },
           "note": "Built in Blender 4.5.17 (ceiling_crack.glb + sand.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
           "standInReason": "Stand-in by Ruling 489 item 1 (Dec 14 2026): ceiling_crack_{albedo,normal,orm}.png, floor_normal.png, floor_orm.png, and lightmaps/pack_0..3.png now have kept Dec 14 remake scripts (Judge FULL LOOK PASS at 0f7d8599); remaining map awaiting remake & Judge look pass: maps/floor_albedo.png.",

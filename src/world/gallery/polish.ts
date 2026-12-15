@@ -759,10 +759,11 @@ export function createGalleryCeilingOpening(
   sand.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'ceiling_opening_sand' };
   group.add(sand);
 
-  // the stream itself: a slim card of streaked light from the crack's middle down onto the cone
+  // the stream itself: a slim card of streaked light from the crack's middle down onto the cone. The card is the made
+  // model's (sand_stream.glb, made in Blender by pipeline/blender/gallery_hall/make_sand_stream.py) and hangs where
+  // the model has it; the air's reader hands it over (hangGallerySandStreamCard below). Until then, and where no
+  // model is read, nothing of the stream is drawn: the page has no card of its own
   const cone = GALLERY_SAND_CONE.centre;
-  const streamTall = origin[1] - (cone[1] + GALLERY_SAND_CONE.height);
-  const streamGeo = new THREE.PlaneGeometry(1.8, streamTall);
   const streamMat = new THREE.ShaderMaterial({
     vertexShader: SHAFT_VERT,
     fragmentShader: STREAM_FRAG,
@@ -778,9 +779,9 @@ export function createGalleryCeilingOpening(
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
-  const stream = new THREE.Mesh(streamGeo, streamMat);
+  const stream = new THREE.Mesh(new THREE.BufferGeometry(), streamMat);
   stream.name = 'gallery_sand_stream';
-  stream.position.set(cone[0], origin[1] - streamTall / 2, cone[2]);
+  SAND_STREAMS_AWAITING_CARD.add(stream);
   stream.renderOrder = 8;
   stream.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'sand_stream', state: 'in work' };
   group.add(stream);
@@ -882,6 +883,7 @@ export function createGalleryCeilingOpening(
     ready,
     dispose: () => {
       disposed = true;
+      SAND_STREAMS_AWAITING_CARD.delete(stream);
       sandMaps?.dispose();
       sandMaps = null;
       clearMap.dispose();
@@ -1169,6 +1171,61 @@ AIR_MADE_READERS.push(async (files) => {
   }
   scene.updateMatrixWorld(true);
   return { curtain: { geometry, position: found[0].getWorldPosition(new THREE.Vector3()), map } };
+});
+
+/**
+ * The sand stream's card as it was made in Blender (parts row gallery.the-long-crack-in-the-gallery-ceiling-with-its-s):
+ * the card (sand_stream.glb) and where the model hangs it. The sand on it is the shared falling-sand maps'.
+ */
+export interface GallerySandStreamCard {
+  readonly geometry: THREE.BufferGeometry;
+  /** The card's middle (world metres), as the model has it. */
+  readonly position: THREE.Vector3;
+}
+
+/** What the made model holds (pipeline/blender/gallery_hall/make_sand_stream.py): any other is refused. */
+export const GALLERY_SAND_STREAM = {
+  /** From the architecture folder, where the loader reads. */
+  glb: '../air/sand_stream.glb',
+  triangles: 2,
+  /** The card's width (m): the stream's shader reads its windows in these metres. */
+  wideM: 1.8,
+} as const;
+
+export interface GalleryAirMade {
+  readonly sandStream?: GallerySandStreamCard;
+}
+
+// Every sand stream hung so far that has no card yet (createGalleryCeilingOpening adds its own, dispose takes it out).
+const SAND_STREAMS_AWAITING_CARD = new Set<THREE.Mesh>();
+
+/** Hangs the made card on every sand stream that waits for one: the model's shape, at the model's place. */
+export function hangGallerySandStreamCard(card: GallerySandStreamCard): void {
+  for (const stream of SAND_STREAMS_AWAITING_CARD) {
+    stream.geometry.dispose();
+    stream.geometry = card.geometry;
+    stream.position.copy(card.position);
+  }
+  SAND_STREAMS_AWAITING_CARD.clear();
+}
+
+AIR_MADE_READERS.push(async (files) => {
+  const scene = await files.model(GALLERY_SAND_STREAM.glb);
+  const found: THREE.Mesh[] = [];
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) found.push(child);
+  });
+  if (found.length !== 1) throw new Error(`gallery air: ${GALLERY_SAND_STREAM.glb} holds ${found.length} meshes, not 1`);
+  const geometry = found[0].geometry as THREE.BufferGeometry;
+  const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute('position').count) / 3;
+  if (triangles !== GALLERY_SAND_STREAM.triangles) {
+    throw new Error(`gallery air: ${GALLERY_SAND_STREAM.glb} holds ${triangles} triangles, not ${GALLERY_SAND_STREAM.triangles}`);
+  }
+  if (!geometry.getAttribute('uv')) throw new Error(`gallery air: ${GALLERY_SAND_STREAM.glb} has no UV set`);
+  scene.updateMatrixWorld(true);
+  const sandStream = { geometry, position: found[0].getWorldPosition(new THREE.Vector3()) };
+  hangGallerySandStreamCard(sandStream);
+  return { sandStream };
 });
 
 const STREAM_FRAG = /* glsl */ `
