@@ -916,6 +916,45 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }
   };
 
+  const loadHallSurfaceMaps = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io) return;
+    try {
+      const [sandDriftMap, cobwebMap] = await Promise.all([
+        io.loadTexture('/assets/pillars_treasury/hall_sand_drift_albedo.png'),
+        io.loadTexture('/assets/pillars_treasury/hall_cobweb_albedo.png'),
+      ]);
+      const allTex = [sandDriftMap, cobwebMap];
+      if (disposed) {
+        for (const t of allTex) t.dispose();
+        return;
+      }
+      for (const tex of allTex) {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.flipY = true;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.magFilter = THREE.LinearFilter;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.generateMipmaps = true;
+        tex.needsUpdate = true;
+      }
+      materials.sandDrift.map = sandDriftMap;
+      materials.sandDrift.opacity = 1.0;
+      materials.sandDrift.needsUpdate = true;
+      materials.cobweb.map = cobwebMap;
+      materials.cobweb.opacity = 0.68;
+      materials.cobweb.needsUpdate = true;
+
+      extraDisposables.push(() => {
+        materials.sandDrift.map = null;
+        materials.cobweb.map = null;
+        for (const t of allTex) t.dispose();
+      });
+    } catch {
+      // Leave transparent placeholder intact under custom mock-IO tests.
+    }
+  };
+
   const blenderReady = Promise.all([
     attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
       if (asset && disposed) {
@@ -932,6 +971,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     loadHallMirrorsProps(blenderIo),
     loadHallOilBeds(blenderIo),
     loadHallSunShaft(blenderIo),
+    loadHallSurfaceMaps(blenderIo),
   ]).then(([pillarsOk]) => pillarsOk);
 
   const dispose = (): void => {

@@ -38,6 +38,8 @@ export const PILLARS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/pillars_treasury/hall_oil_beds.glb',
     '/assets/pillars_treasury/hall_oil_bed_emissive.png',
     '/assets/pillars_treasury/hall_oil_bed_roughness.png',
+    '/assets/pillars_treasury/hall_sand_drift_albedo.png',
+    '/assets/pillars_treasury/hall_cobweb_albedo.png',
   ],
   'pillars.hole-in-the-roof-with-its-sun-shaft': [
     '/assets/pillars_treasury/hall_sun_shaft.glb',

@@ -174,6 +174,7 @@ export const PLAYABLE_WEBP_PATHS: ReadonlySet<string> = new Set([
   'pillars_treasury/hall_pillars_albedo.png',
   'pillars_treasury/hall_pillars_normal.png',
   'pillars_treasury/hall_pillars_orm.png',
+  'pillars_treasury/hall_sand_drift_albedo.png',
   'pillars_treasury/hall_stonework_albedo.png',
   'pillars_treasury/treasury_albedo.png',
   'pillars_treasury/treasury_normal.png',
