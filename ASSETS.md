@@ -629,3 +629,15 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
 - Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
 - Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).
+
+### Entry Ramp Built Architecture (`ramp.painted-side-walls-of-the-ramp`, `ramp.painted-standing-figures-on-the-ramp-walls`, `ramp.rayed-sun-discs-at-wall-or-door-size`, `ramp.scorpion-shapes-that-are-not-alive`, `ramp.stone-floor-slabs`, Ruling 513c)
+
+Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed `84b3a660cc0905ee1014192e18e4e090f34b5e63`), loaded by `src/world/ramp/loader.ts` (manifest `src/world/ramp/assetManifest.ts`), and registered `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change):
+
+- `public/assets/ramp/ramp.glb` — Blender-built Entry Ramp architectural shell (`ramp_arch_1` flagstone floor slabs, `ramp_arch_2` painted side walls with standing figures, rayed sun discs, and painted scorpions, `ramp_arch_3` ceiling, `ramp_arch_4` sand drift).
+- `public/assets/ramp/maps/wall_albedo.jpg` — baked painted sandstone side-wall fresco albedo map (standing figures, rayed sun discs, scorpions, hieroglyph frieze).
+- `public/assets/ramp/maps/wall_normal.jpg` — baked painted sandstone side-wall tangent-space normal map.
+- `public/assets/ramp/maps/floor_albedo.jpg` — baked Entry Ramp limestone flagstone floor albedo map.
+- `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
+- `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
+- `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.

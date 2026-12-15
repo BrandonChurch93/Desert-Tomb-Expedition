@@ -363,6 +363,10 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
 ]);
 
 const PREFIX_TO_PART_ID: ReadonlyArray<readonly [string, string]> = [
+  ['ramp_arch_1', 'ramp.stone-floor-slabs'],
+  ['ramp_arch_2', 'ramp.painted-side-walls-of-the-ramp'],
+  ['ramp_arch_3', 'ramp.flat-stone-ceiling-of-the-ramp'],
+  ['ramp_arch_4', 'front.sand-drifts-heaps-and-cones'],
   ['ramp_arch_', 'ramp.painted-side-walls-of-the-ramp'],
   ['ramp_flame_brazier_', 'ramp.braziers-and-fire-bowls'],
   ['ramp_flame_ramp_torch_', 'ramp.wall-torches-in-holders'],
