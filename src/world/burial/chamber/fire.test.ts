@@ -56,10 +56,12 @@ describe('burial chamber trench fire', () => {
     }
     for (const h of haze) expect((h.material as THREE.ShaderMaterial).fragmentShader).toContain('smoothstep(0.32, 0.96, r)');
     rig.setLit(false);
-    expect(rig.group.visible).toBe(false);
+    expect(rig.group.visible).toBe(true);
+    expect(rig.group.scale.x).toBe(0);
     rig.setLit(true, 1.1);
     rig.update(2.5);
     expect(rig.group.visible).toBe(true);
+    expect(rig.group.scale.x).toBe(1);
     expect((flames[0].material as THREE.ShaderMaterial).uniforms.uPhase.value).toBeCloseTo(7.75, 5);
     rig.dispose();
   });

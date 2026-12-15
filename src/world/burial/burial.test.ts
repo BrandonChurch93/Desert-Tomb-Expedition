@@ -33,10 +33,12 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
       expect(mesh).toBeInstanceOf(THREE.InstancedMesh);
       if (!(mesh instanceof THREE.InstancedMesh)) throw new Error('Missing dust instances');
       expect(mesh.count).toBe(84);
-      expect(mesh.visible).toBe(false);
+      expect(mesh.visible).toBe(true);
+      expect(mesh.scale.x).toBe(0);
       unit.setFiresLit(true);
       unit.update(1.25);
       expect(mesh.visible).toBe(true);
+      expect(mesh.scale.x).toBe(1);
       expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
       expect((mesh.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.24);
       const matrix = new THREE.Matrix4();
@@ -50,7 +52,8 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
         }
       }
       unit.setFiresLit(false);
-      expect(mesh.visible).toBe(false);
+      expect(mesh.visible).toBe(true);
+      expect(mesh.scale.x).toBe(0);
     } finally {
       unit.dispose();
     }
@@ -214,7 +217,7 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
 
     unit.setFiresLit(false);
     for (const l of unit.lights) {
-      expect(l.visible).toBe(false);
+      expect(l.visible).toBe(true);
       expect(l.intensity).toBe(0);
     }
 

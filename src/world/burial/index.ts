@@ -124,13 +124,18 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     built.flameCoresMesh.visible = stagingFire;
     built.flameOuterMesh.visible = stagingFire;
     built.ceilingSmokeMesh.visible = stagingFire;
-    built.dustMotesMesh.visible = isFiresLit;
+    // Keep dustMotesMesh visible with scale=0 when unlit so its shader compiles before burial_lit (0 new shaders at f0437),
+    // and restore default frustum culling when lit for pixel-identical rendering.
+    built.dustMotesMesh.visible = true;
+    built.dustMotesMesh.frustumCulled = isFiresLit;
+    built.dustMotesMesh.scale.setScalar(isFiresLit ? 1 : 0);
 
     let flickerSum = 0;
     for (let i = 0; i < lights.length; i++) {
       const light = lights[i];
       const spec = BURIAL_FIRE_LIGHTS[i];
-      light.visible = isFiresLit;
+      // Keep light.visible=true and gate intensity so NUM_POINT_LIGHTS stays constant
+      // across the burial_entry -> burial_lit transition (no mid-walk shader recompile).
       if (!isFiresLit) {
         light.intensity = 0;
         continue;
@@ -397,7 +402,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const sarcophagusRevealLight = new THREE.PointLight(0xd8e2f8, 0, 2.4, 2.0);
   sarcophagusRevealLight.name = 'burial_sarcophagus_reveal_key';
   sarcophagusRevealLight.position.set(-0.18, -1.86, -110.90);
-  sarcophagusRevealLight.visible = false;
   group.add(sarcophagusRevealLight);
 
   let lidSlideFrac = 0;
@@ -405,7 +409,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let loadedMummy: LoadedBurialMummyProps | null = null;
   const syncSarcophagusInteriorVisibility = (): void => {
     const open = lidSlideFrac > 0.001;
-    sarcophagusRevealLight.visible = open;
+    // Keep sarcophagusRevealLight.visible=true and gate intensity so opening the lid never changes NUM_POINT_LIGHTS.
     sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
     if (loadedMummy) {
       loadedMummy.mummy.root.visible = open;
