@@ -211,4 +211,40 @@ describe('Ruling 496f Mechanism 1: burial/escape split, escape start gate, and s
       expect(sim.state.mechanisms.maskLifted).toBe(true);
     }
   });
+
+  it('(4) Ruling 498f: escape finishes before gallery_kings_far starts so small escape files never queue behind the 14.8 MB far-kings pack', () => {
+    const scene = new BlockoutScene(1, 'rough', true);
+    try {
+      const internal = scene as unknown as {
+        deferredGroups: Map<string, { status: { ready: boolean; triggered: boolean } }>;
+        triggerGroupById: (id: string, z: number | null) => Promise<void>;
+      };
+      const triggeredOrder: string[] = [];
+      internal.triggerGroupById = (id: string) => {
+        triggeredOrder.push(id);
+        return Promise.resolve();
+      };
+
+      // Burial is ready, escape is NOT yet ready -> z <= -95 triggers escape only, NOT gallery_kings_far
+      internal.deferredGroups.get('burial')!.status.ready = true;
+      internal.deferredGroups.get('escape')!.status.ready = false;
+      scene.ensureUnitsForZ(-95.5);
+      expect(triggeredOrder).toContain('escape');
+      expect(triggeredOrder).not.toContain('gallery_kings_far');
+
+      // Inside Burial Chamber while escape still loading -> still does NOT trigger gallery_kings_far
+      triggeredOrder.length = 0;
+      scene.ensureUnitsForZ(-104.5);
+      expect(triggeredOrder).toContain('escape');
+      expect(triggeredOrder).not.toContain('gallery_kings_far');
+
+      // Once escape is ready -> z <= -95 triggers gallery_kings_far
+      triggeredOrder.length = 0;
+      internal.deferredGroups.get('escape')!.status.ready = true;
+      scene.ensureUnitsForZ(-95.5);
+      expect(triggeredOrder).toContain('gallery_kings_far');
+    } finally {
+      scene.dispose();
+    }
+  });
 });
