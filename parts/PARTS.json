@@ -4578,13 +4578,17 @@
           "unit": "gallery",
           "id": "gallery.lit-air-motes",
           "name": "Gallery lit air motes",
-          "state": "stand-in",
-          "method": "code",
-          "notes": "area: 7; drawn in code, not built; previously unlisted (NO_ROW)",
+          "state": "built",
+          "method": "mesh",
+          "sourceBranch": "candidate/gallery-lit-air-motes-528b",
+          "sourceCommit": "1535616137e553bae199fcc8256f3f48367a2a59",
+          "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "src/world/gallery/fire/litAir.ts",
-              "sha256": "85ab3b2b48287c7407126fb00fc8b8f0b86a5f5de2ec760a0d8a09e285a7e723"
+              "path": "public/assets/gallery/air/lit_air_motes.glb",
+              "sha256": "64c45e1db74fbe97e7eb9a74d6f234202870816f2c2c11018a4b01683f37090a",
+              "bytes": 25920,
+              "script": "pipeline/blender/gallery_kings/make_lit_air_motes.py"
             },
             {
               "path": "public/assets/gallery/air/maps/lit_air_dust.png",
@@ -4594,14 +4598,15 @@
             }
           ],
           "keptScripts": [
+            "pipeline/blender/gallery_kings/make_lit_air_motes.py",
             "pipeline/blender/gallery_hall/make_lit_air_dust.py"
           ],
-          "scriptNotes": "pipeline/blender/gallery_hall/make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/lit_air_dust.png (208 x 476, grey), one map for five rows; this row draws 1 of its 39 tiles: a mote's soft body. Run again twice on Dec 14 2026: the map came out byte for byte as it stands here.",
+          "scriptNotes": "pipeline/blender/gallery_kings/make_lit_air_motes.py (Blender 4.5.17) builds lit_air_motes.glb (point cloud gallery_lit_air_motes, 768 points, glTF mode=0 POINTS with torch anchor positions and deterministic mote attributes); verified 2-run SHA-256 identical on Dec 15 2026. pipeline/blender/gallery_hall/make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/lit_air_dust.png (208 x 476, grey).",
           "standInSha256": {
             "src/world/gallery/fire/litAir.ts": "85ab3b2b48287c7407126fb00fc8b8f0b86a5f5de2ec760a0d8a09e285a7e723",
             "public/assets/gallery/air/maps/lit_air_dust.png": "318227f486029e997c4b4a26ecd1063493bdfe170fb9e341abb64e3ec0afff44"
           },
-          "note": "Shaped in code, pixels from a Blender-made map: one point cloud, gallery_lit_air_motes (line 688) in src/world/gallery/fire/litAir.ts. The shape is worked out in the page; the dust's pattern is read from maps/lit_air_dust.png, made by the script named on that file; no model file. The Judge passed the look at gallery.look and gallery.test, playable and film (1:27 PM MST Dec 14 2026), and Dig Camp's paired timing against join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec cleared (2:08 PM MST), both on candidate/gallery-dust-maps-490 at 5bc267dcb8fc03b0af64e16f5be4e9507cf7b334. Stays stand-in by the lead's Ruling 492a item 1 (Dec 14 2026): the gate's Rule 56 check asks a built part for an exported .glb model file and this part has none (its shape is still worked out in the page's code). Row added by the lead's Ruling 487 item 4 (Dec 14 2026) so that the part is counted."
+          "note": "Built in Blender 4.5.17: lit_air_motes.glb (768 points, gallery_lit_air_motes) with Blender-made dust map maps/lit_air_dust.png, listed in src/world/gallery/assetManifest.ts and ASSETS.md and loaded via GLTFLoader in src/world/gallery/fire/litAir.ts with zero new shaders."
         },
         {
           "unit": "gallery",
