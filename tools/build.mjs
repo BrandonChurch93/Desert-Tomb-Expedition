@@ -1,9 +1,13 @@
 // npm run build: the config is checked first (disk checks included), then vite makes dist/.
+// Pass --play-only (or `npm run build:play-only`) to omit verified film-only / uncalled
+// assets from dist/; default `npm run build` stays byte-for-byte unchanged.
 import { build } from 'vite';
 import { join } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
+import { prunePlayOnlyDist } from './lib/play-only.mjs';
 import { ROOT, baseRecord, codeHash, writeJson } from './lib/record.mjs';
 
+const playOnly = process.argv.includes('--play-only');
 const started = process.hrtime.bigint();
 loadConfig(); // fails loudly, naming the key, before anything is built
 const code = codeHash();
@@ -15,11 +19,25 @@ try {
   if (prevHashEnv === undefined) delete process.env.DTE_BUILD_CODE_HASH;
   else process.env.DTE_BUILD_CODE_HASH = prevHashEnv;
 }
+let playOnlySummary = null;
+if (playOnly) {
+  playOnlySummary = prunePlayOnlyDist(join(ROOT, 'dist'), ROOT);
+}
 const seconds = Number(process.hrtime.bigint() - started) / 1e9;
-const record = baseRecord({ what: 'npm run build', codeHash: code, buildSeconds: Math.round(seconds * 10) / 10 });
+const record = baseRecord({
+  what: playOnly ? 'npm run build:play-only' : 'npm run build',
+  codeHash: code,
+  buildSeconds: Math.round(seconds * 10) / 10,
+});
 // What ships with the site names no machine: the record in dist/ leaves out the machine that built it.
 // The whole record, machine included, stays on that machine under out/work/build/, which git ignores.
 const { machine, ...shipped } = record;
 writeJson(join(ROOT, 'out', 'work', 'build', 'build-record.json'), record);
 writeJson(join(ROOT, 'dist', 'build-record.json'), shipped);
-console.log(`built dist/ in ${seconds.toFixed(1)} s (code ${record.codeHash.slice(0, 12)})`);
+if (playOnlySummary) {
+  console.log(
+    `built dist/ (--play-only: omitted ${playOnlySummary.removedFiles} files, ${playOnlySummary.removedBytes} B) in ${seconds.toFixed(1)} s (code ${record.codeHash.slice(0, 12)})`,
+  );
+} else {
+  console.log(`built dist/ in ${seconds.toFixed(1)} s (code ${record.codeHash.slice(0, 12)})`);
+}
