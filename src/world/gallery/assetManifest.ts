@@ -55,6 +55,10 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/air/rolling_floor_dust.glb',
     '/assets/gallery/air/maps/lit_air_dust.png',
   ],
+  'gallery.shaped-haze-veil': [
+    '/assets/gallery/air/shaped_haze_veil.glb',
+    '/assets/gallery/air/maps/lit_air_dust.png',
+  ],
   'gallery.gold-kings-eight-designs': [
     '/assets/gallery/bay1/king_left1.glb',
     '/assets/gallery/bay1/maps/king_left1_albedo.webp',
