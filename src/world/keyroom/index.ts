@@ -28,6 +28,10 @@ import {
   type LoadedKeyroomSandCurtainsAsset,
 } from './sandCurtainsLoader';
 import {
+  loadKeyroomSlabMonolithAsset,
+  type LoadedKeyroomSlabMonolithAsset,
+} from './slabMonolithLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -557,6 +561,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let loadedSlabMonolith: LoadedKeyroomSlabMonolithAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1036,7 +1041,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [sandCurtainsAsset, sandMaps] = await Promise.all([
+            const [sandCurtainsAsset, sandMaps, slabMonolithAsset] = await Promise.all([
               loadKeyroomSandCurtainsAsset().catch((err) => {
                 console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
                 return null;
@@ -1045,12 +1050,28 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
+              loadKeyroomSlabMonolithAsset().catch((err) => {
+                console.warn('[keyroom.slabMonolith] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
+              slabMonolithAsset?.dispose();
               return false;
+            }
+            if (slabMonolithAsset) {
+              loadedSlabMonolith = slabMonolithAsset;
+              const slabMesh = group.getObjectByName('keyroom_slab_monolith_dress');
+              if (slabMesh instanceof THREE.Mesh) {
+                slabMesh.geometry.dispose();
+                slabMesh.geometry = slabMonolithAsset.geometry;
+                materials.sandstoneSlab.map = slabMonolithAsset.albedoMap;
+                materials.sandstoneSlab.normalMap = slabMonolithAsset.normalMap;
+                materials.sandstoneSlab.needsUpdate = true;
+              }
             }
             if (sandCurtainsAsset) {
               loadedSandCurtains = sandCurtainsAsset;
@@ -1082,6 +1103,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedSandCurtains = null;
     loadedSharedSandMaps?.dispose();
     loadedSharedSandMaps = null;
+    loadedSlabMonolith?.dispose();
+    loadedSlabMonolith = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
