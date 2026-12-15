@@ -592,6 +592,11 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/bridge_keyroom/slab_orm.png` — 2048×2048 baked dressed sandstone slab ORM map.
 - Loaded by `src/world/bridge/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/bridge/assetManifest.ts`); hides code stand-ins `bridge_chasm_walls`, `bridge_ledges_stone`, `bridge_far_wall_stone`, `bridge_ceiling_stone`. Marked `built` in `parts/PARTS.json`.
 
+### Blade Bridge Ledges (`bridge.ledges-at-the-two-ends-of-the-bridge`, Ruling 530a)
+
+- Uses the Blender-built near and far ledges inside `bk_bridge_shell` in `public/assets/bridge_keyroom/bridge.glb` (authored by `pipeline/blender/bridge_keyroom/build_bridge_keyroom.py` on `agent/bridge-keyroom-blender`, committed `c312e3ef0b6520d1c20a001759796a4aad6cfff4`) with `public/assets/bridge_keyroom/blocks_{albedo,normal,orm}.png` and `public/assets/bridge_keyroom/slab_{albedo,normal,orm}.png`.
+- Loaded by `src/world/bridge/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/bridge/assetManifest.ts`); hides code stand-in `bridge_ledges_stone` across day and escape states at both rough and film tiers (if `bridge.glb` fails to load, the procedural code-drawn `bridge_ledges_stone` fallback remains visible). Marked `built` in `parts/PARTS.json`.
+
 ### Blade Bridge Stone Slabs (`bridge.stone-bridge-of-about-5-slabs`, Ruling 510h)
 
 - `public/assets/bridge_keyroom/bridge_slabs.glb` — 5 sculpted rough-hewn limestone bridge deck slabs (`bridge_deck_plank_0`..`bridge_deck_plank_4`, 920 tris total, 1.60 m width with 1.12 m worn central paving + 2×0.24 m weathered shoulders and recessed underside keel rib).
