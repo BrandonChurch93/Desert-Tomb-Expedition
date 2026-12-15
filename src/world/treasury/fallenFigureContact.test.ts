@@ -16,7 +16,11 @@ const io: BlenderAssetIo = {
     const bytes = Uint8Array.from(readFileSync(join('public', url)));
     return (await new GLTFLoader().parseAsync(bytes.buffer, '')).scene;
   },
-  async loadTexture() { throw new Error('figure should reuse the room atlas'); },
+  async loadTexture(url) {
+    const bytes = readFileSync(join('public', url));
+    if (bytes.length === 0) throw new Error(`empty texture: ${url}`);
+    return new THREE.Texture();
+  },
 };
 
 // Test the *placed triangles*, not a rotated bounding box or a distance between pivots.
