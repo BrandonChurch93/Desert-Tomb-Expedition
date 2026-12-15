@@ -2087,29 +2087,29 @@
           "unit": "treasury",
           "id": "treasury.small-gold-statue-with-a-rayed-crown-toppled-aga",
           "name": "Small gold statue with a rayed crown, toppled against the wall",
-          "state": "stand-in",
-          "method": "mesh",
+          "state": "built",
+          "method": "made-model",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/pillars_treasury/treasury_fallen_figure.glb",
+              "sha256": "7a13565537f996cc092cd2f25ed0d7a648190480f6f32c7462210ade98e1cd4d"
             },
             {
-              "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
+              "path": "public/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+              "sha256": "148c81f94aba91bb8e20e66358077d6c60b8e766f9b1be1632a5e357a1d418fa"
             },
             {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
+              "path": "public/assets/treasury/fallen_figure_albedo.png",
+              "sha256": "20e42f32d4f5897735d062f59d83b4d3133e7a39ca6c0715712fe41e3eec0b5c"
             },
             {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
+              "path": "public/assets/treasury/fallen_figure_roughness.png",
+              "sha256": "e892295ece38ef0e83734f2df40e8d47e69ca1837d986ada33984eee88acefde"
             },
             {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "path": "public/assets/treasury/fallen_figure_bump.png",
+              "sha256": "95a6a91531fcbdd1dad41ca14f194fa2787f1be00668b07edffddfe1927ae39f"
             }
           ],
           "standInSha256": {
@@ -2119,7 +2119,9 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Ruling 533b 2(a) / 512m #6: fallen gold royal statue with external lossless 256x256 PNG surface maps (54,834 B total).",
+          "sourceBranch": "candidate/treasury-fallen-figure-maps-533b-v4",
+          "sourceCommit": "637df6e6c65bc233af76e9f1f0608d6bdf5d11ad"
         },
         {
           "unit": "treasury",
