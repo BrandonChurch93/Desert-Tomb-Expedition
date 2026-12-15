@@ -2075,29 +2075,45 @@
           "unit": "treasury",
           "id": "treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s",
           "name": "Carved wall of about 6 panels: stars, a sun disc, scorpions, one scorpion painted blue and gold",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/pillars_treasury/treasury.glb",
+              "sha256": "f5d2fee354f3093aaabd0fcc4b3daa12f023c304237b714f36bc5ad61968de6a"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_albedo.png",
+              "sha256": "561f1071149907ec7c38b1ab51a82b764f2cbe776f27d1abef093889060b50ee"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_normal.png",
+              "sha256": "44b0f7d888fa63fbf64d3e06bafa14bc3e1ecb07dd6bda53c9cb3b4cb15a0977"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_orm.png",
+              "sha256": "9446cc2424298ae74f5855a99823ddbd0027035964cb602307637d6c0e7c3513"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_albedo.png",
+              "sha256": "c4e9485bb69a89f39368229f13d447d0a2f50cdafae783cc25c822a9b3179566"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_normal.png",
+              "sha256": "5ba331c0880adacbc0b6895f2efd8818533749bdecb4d69c1304b3b19b2bfde2"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_orm.png",
+              "sha256": "f8516fdfa1bd3dc7b3dd4a58b1fa8a91402a355bbd60ead419c6d06cf608fd7d"
+            },
+            {
+              "path": "src/world/pillarsTreasury/blenderAssets.ts",
+              "sha256": "723e5e4e410690cb55c9b5fd3a4d3f43f57207388776d048a79bbdd78ea29b31"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2107,7 +2123,9 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built carved 6-panel north relief wall inside treasury.glb with film and playable PBR surface maps (TREASURY_ASSET / TREASURY_PLAY_ASSET)",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
@@ -2151,29 +2169,33 @@
           "unit": "treasury",
           "id": "treasury.spoked-wheel",
           "name": "Spoked wheel",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/spoked_wheel.glb",
+              "sha256": "b70dd71f5f4297aa79dfd35a957c2fb6b45dd1b7c258f35cd83bbf64f57ac511"
+            },
+            {
+              "path": "public/assets/treasury/spoked_wheel_albedo.png",
+              "sha256": "9c6ef5833bf6b21bd92482fc862ea8f45d6063380c2e5ae0b6ae99c834515bf0"
+            },
+            {
+              "path": "public/assets/treasury/spoked_wheel_normal.png",
+              "sha256": "0fd929b5f74687a8139c80aa182e88b52bd9d06732bfad4c935150cbf36910c3"
+            },
+            {
+              "path": "public/assets/treasury/spoked_wheel_orm.png",
+              "sha256": "dfc1c02c7854dfc0af3256ac80ed21a4a8c73399225ccd1772252ac0527b7488"
+            },
+            {
+              "path": "src/world/treasury/spokedWheelAsset.ts",
+              "sha256": "9b0543c47c3e20fabb8536fb264b5a941c4c380f4a081a45f241ee1ba0992619"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2183,35 +2205,53 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built bronze spoked wheel GLB + baked albedo/normal/ORM maps loaded by spokedWheelAsset.ts",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.rough-rock-ceiling-of-the-treasury",
           "name": "Rough rock ceiling of the treasury",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/pillars_treasury/treasury.glb",
+              "sha256": "f5d2fee354f3093aaabd0fcc4b3daa12f023c304237b714f36bc5ad61968de6a"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_albedo.png",
+              "sha256": "561f1071149907ec7c38b1ab51a82b764f2cbe776f27d1abef093889060b50ee"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_normal.png",
+              "sha256": "44b0f7d888fa63fbf64d3e06bafa14bc3e1ecb07dd6bda53c9cb3b4cb15a0977"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_orm.png",
+              "sha256": "9446cc2424298ae74f5855a99823ddbd0027035964cb602307637d6c0e7c3513"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_albedo.png",
+              "sha256": "c4e9485bb69a89f39368229f13d447d0a2f50cdafae783cc25c822a9b3179566"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_normal.png",
+              "sha256": "5ba331c0880adacbc0b6895f2efd8818533749bdecb4d69c1304b3b19b2bfde2"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_rough_orm.png",
+              "sha256": "f8516fdfa1bd3dc7b3dd4a58b1fa8a91402a355bbd60ead419c6d06cf608fd7d"
+            },
+            {
+              "path": "src/world/pillarsTreasury/blenderAssets.ts",
+              "sha256": "723e5e4e410690cb55c9b5fd3a4d3f43f57207388776d048a79bbdd78ea29b31"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2221,35 +2261,41 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built rough rock ceiling inside treasury.glb with film and playable PBR surface maps (TREASURY_ASSET / TREASURY_PLAY_ASSET)",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.chests",
           "name": "Chests",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 14: 7 in area 4a (one of them open), about 7 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png. Openable chest lid, rim and cloth only: agent/treasury-r4 at fcb15e34, with corrected vault shoulders on main. Other chests remain unchanged.",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/hero_chest.glb",
+              "sha256": "9bd0c9159d0d5b286e21284476c4e6a1a7c4eabce0588a0122d3ff2f777b022f"
+            },
+            {
+              "path": "public/assets/treasury/hero_chest_albedo.png",
+              "sha256": "d1fdf844bee393446f1703e25a3a8fdbb60513d71b5473de569fe7b33fcd672a"
+            },
+            {
+              "path": "public/assets/treasury/hero_chest_normal.png",
+              "sha256": "4207e068f4cac16e130a7c311dbc4e147d649d21f666d068964dbbf43c89a973"
+            },
+            {
+              "path": "public/assets/treasury/hero_chest_orm.png",
+              "sha256": "e8c3888265088bf5dc78a3fa62622cb445cd55dfe59ec0c3dd9bdede735bcdfc"
+            },
+            {
+              "path": "src/world/treasury/heroChestAsset.ts",
+              "sha256": "f2ddc03f4c66ecf7347bd5c91c1d0a22b7ac61401265b9484d06398eca7d0db1"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2262,35 +2308,41 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built hinged hero chest GLB + baked albedo/normal/ORM maps loaded by heroChestAsset.ts (with surrounding static chests in treasury.glb)",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.clay-jars-and-vases",
           "name": "Clay jars and vases",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 15: 3 large in area 4a, about 12 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/clay_jars.glb",
+              "sha256": "89f581d283343635e538b4ba50a7f84028b0af88e936a1364dc26d8df3c2982c"
+            },
+            {
+              "path": "public/assets/treasury/clay_jars_albedo.png",
+              "sha256": "b7b64d2942ba4c433132205cbf59e196db51d11427fb47e8249bf9e4c794a41a"
+            },
+            {
+              "path": "public/assets/treasury/clay_jars_normal.png",
+              "sha256": "2fe0182a77361c0d9b1ae1a5f088ccf4b6578071e413c46129149c53e9d9568a"
+            },
+            {
+              "path": "public/assets/treasury/clay_jars_orm.png",
+              "sha256": "4ce94e8d2bfea505c322c2a9dc3432260eb2e02ccb946bac9679075f4fb972a1"
+            },
+            {
+              "path": "src/world/treasury/clayJarsAsset.ts",
+              "sha256": "6a829178bbefddd1c6d7956b487c77ff35c1967f0321d56fef51e9531a16ac09"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2303,35 +2355,61 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built clay jars and tied linen covers GLB + weathered clay PBR maps loaded by clayJarsAsset.ts",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.gold-bowls-and-vessels",
           "name": "Gold bowls and vessels",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 18: about 12 in area 4a, about 6 in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/bronze_artifacts.glb",
+              "sha256": "09276202d383053d8612400de836e132160f1df294193b4815b23b1f2099e920"
+            },
+            {
+              "path": "public/assets/treasury/bronze_artifacts_albedo.png",
+              "sha256": "ce609972550a910a04adefd016738ada0e61bc09cc516dec7f020ab841995e40"
+            },
+            {
+              "path": "public/assets/treasury/bronze_artifacts_normal.png",
+              "sha256": "163913fd08c6a07b0ef19a9f98aba35c98defebe931bb914dbe6bdf8a164c84d"
+            },
+            {
+              "path": "public/assets/treasury/bronze_artifacts_orm.png",
+              "sha256": "99009874b1e29bc13b9c2176b8247d9fee57bde2515da2c0cde7e78300bce8d4"
+            },
+            {
+              "path": "public/assets/treasury/scorpion_jewel.glb",
+              "sha256": "f822cef2082d2e3df637acfab1d03a3e91afc4540103412c6a19a7d2aa609687"
+            },
+            {
+              "path": "public/assets/treasury/scorpion_jewel_albedo.png",
+              "sha256": "fe6feb9c3b38b21f1b6f50c695cf6982c5378bf3ac91287a5a0d0013d666c7ba"
+            },
+            {
+              "path": "public/assets/treasury/scorpion_jewel_normal.png",
+              "sha256": "e0a9af5b364644003f3d850fedd45fb7079a6e0601b15315ed3457b5dc4d8e78"
+            },
+            {
+              "path": "public/assets/treasury/scorpion_jewel_orm.png",
+              "sha256": "c8bca66d5b920fd3b6bc510ac2d0af88383b4818da1926d1eab767efe83abc73"
+            },
+            {
+              "path": "src/world/treasury/bronzeArtifactsAsset.ts",
+              "sha256": "3ed3fdcd1e962482c67d6648d29b9a4908f8dc78341f6da94dc0393f4a00db29"
+            },
+            {
+              "path": "src/world/treasury/scorpionJewelAsset.ts",
+              "sha256": "0844d182eb6a13635a803487c1e7d348d9d9f02fb9793402619d84953920f34d"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2344,35 +2422,41 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built bronze artifacts & golden scorpion jewel GLBs + PBR maps loaded by bronzeArtifactsAsset.ts and scorpionJewelAsset.ts (plus gold offerings in treasury.glb)",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.bangles-and-strings-of-beads",
           "name": "Bangles and strings of beads",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 12: about 6 bangles and 3 strings in area 4a, 3 strings on the body in area 8; areas: 4a, 8; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/bangles_beads.glb",
+              "sha256": "0c77eb7e390ab71f292801860a01f81d8be09a029d3317f02d35686548d998b9"
+            },
+            {
+              "path": "public/assets/treasury/bangles_beads_albedo.png",
+              "sha256": "b6d794e1701a35cee28e9a32fede09ebc929d3e6f925adb0cf9943691388548a"
+            },
+            {
+              "path": "public/assets/treasury/bangles_beads_normal.png",
+              "sha256": "6cbd9def282ae63ffcf46b59994e1e40def4773ab1bb83a468d7c04c001c7a47"
+            },
+            {
+              "path": "public/assets/treasury/bangles_beads_orm.png",
+              "sha256": "3a45717831cdbc3a46315654349cae9d82d5d09fbf10df7519df1dab9ac4d160"
+            },
+            {
+              "path": "src/world/treasury/banglesBeadsAsset.ts",
+              "sha256": "a678f54f995eefbeae7193ecd706045ac8db8ac52d9f089c3735773fc2f690e3"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2385,35 +2469,41 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built bangles and bead strings GLB + baked albedo/normal/ORM maps loaded by banglesBeadsAsset.ts",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.coins",
           "name": "Coins (outline only, none clear in any picture)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: UNKNOWN; areas: 4a; outline only",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/coins.glb",
+              "sha256": "fdd61a5f3bdabce4493375f31a9d0e66957792ac4e913df77e8f45312d738ab6"
+            },
+            {
+              "path": "public/assets/treasury/coins_albedo.png",
+              "sha256": "86c147ec4a54d361e7005c7bdd237bcb1c753c3563a18e8ce3f71750ffc2d0ba"
+            },
+            {
+              "path": "public/assets/treasury/coins_normal.png",
+              "sha256": "4421ca8f8f247f70439555710154236f4dc393e3cadede3ed9cd214b4ef8a5d8"
+            },
+            {
+              "path": "public/assets/treasury/coins_orm.png",
+              "sha256": "f6c995fd0c3fd3ddaa076770a8e8adc24dcec3c49e4a698e8316bde4bc6a37eb"
+            },
+            {
+              "path": "src/world/treasury/coinsAsset.ts",
+              "sha256": "bf29044c1bdc0623f1b654f7d5d5e5e5aebfb121199ae66c97c0f44ab69405df"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2423,35 +2513,41 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built scattered gold coins GLB + baked albedo/normal/ORM maps loaded by coinsAsset.ts",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.small-scorpions",
           "name": "Small scorpions",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: 3 in P05; the outline has them scatter wherever the light falls; areas: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/small_scorpion.glb",
+              "sha256": "5717074bc21e02df1fc0708edf720ac407285ad600bbd72e942726b809de709e"
+            },
+            {
+              "path": "public/assets/treasury/small_scorpion_albedo.png",
+              "sha256": "b5fab2f7fe532728c5f953d9cca59ee80dad884191b5c39a44926476f7bdabf9"
+            },
+            {
+              "path": "public/assets/treasury/small_scorpion_normal.png",
+              "sha256": "b38a7e656d8a25cd46e7f5f735ed7d3a53fe2f6f6338c7394f9b8145196e67b7"
+            },
+            {
+              "path": "public/assets/treasury/small_scorpion_orm.png",
+              "sha256": "cfa6f59dacf3dd59f4b403c64d5ce208671f1fa840acab93baab1d00b160ece6"
+            },
+            {
+              "path": "src/world/treasury/smallScorpionsAsset.ts",
+              "sha256": "53aba73a60a1596762fe90e5c50f31432d5bcf3c6fec872c444166b7901e7b30"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2461,35 +2557,41 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built instanced small scorpions GLB + baked albedo/normal/ORM maps loaded by smallScorpionsAsset.ts",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         },
         {
           "unit": "treasury",
           "id": "treasury.scarabs",
           "name": "Scarabs (outline only, none pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: UNKNOWN; areas: 4a; outline only",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd"
+              "path": "public/assets/treasury/scarab.glb",
+              "sha256": "1e7268e1ff28db35a0fc70591a394c27878a9b38d25f3407c330530b07f059c9"
+            },
+            {
+              "path": "public/assets/treasury/scarab_albedo.png",
+              "sha256": "2da4c8252f6472487f230ee548aa28e19c1490f518dfea951589be2febbc7b45"
+            },
+            {
+              "path": "public/assets/treasury/scarab_normal.png",
+              "sha256": "8912f7c2f5a32b92708eb65a647c3fed064d33d80e4de909106c34ca21bc5a1b"
+            },
+            {
+              "path": "public/assets/treasury/scarab_orm.png",
+              "sha256": "06c142a21d8840467d2962ae6d73848139e51e481107432913d1baf1a492c3f2"
+            },
+            {
+              "path": "src/world/treasury/scarabsAsset.ts",
+              "sha256": "4fe016a16530623a64bc92a7caf08ba2d131c7355d5c7f3c0cc455eb73c5189b"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "5e0684beeae33e4cec0ee33e6495d032b840c9bc321f77af0c075fdb929d7cd1"
-            },
-            {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "e82f62428982269c65f893a73e79a1e42eaeb14f0a9288c5e8f1e67efc378538"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
             }
           ],
           "standInSha256": {
@@ -2499,7 +2601,9 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built instanced scarabs GLB + baked albedo/normal/ORM maps loaded by scarabsAsset.ts",
+          "sourceBranch": "candidate/treasury-parts-metadata-511d-v2",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863"
         }
       ]
     },

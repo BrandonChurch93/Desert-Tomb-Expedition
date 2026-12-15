@@ -41,6 +41,16 @@ import { attachTreasuryHeroChest, type LoadedTreasuryHeroChest } from './heroChe
 import { attachTreasuryBronzeArtifacts, type LoadedTreasuryBronzeArtifacts } from './bronzeArtifactsAsset';
 import { attachTreasuryScorpionJewel, type LoadedTreasuryScorpionJewel } from './scorpionJewelAsset';
 
+export const TREASURY_SHELL_ASSET_URLS = {
+  glb: '/assets/pillars_treasury/treasury.glb',
+  albedo: '/assets/pillars_treasury/treasury_albedo.png',
+  normal: '/assets/pillars_treasury/treasury_normal.png',
+  orm: '/assets/pillars_treasury/treasury_orm.png',
+  roughAlbedo: '/assets/pillars_treasury/treasury_rough_albedo.png',
+  roughNormal: '/assets/pillars_treasury/treasury_rough_normal.png',
+  roughOrm: '/assets/pillars_treasury/treasury_rough_orm.png',
+} as const;
+
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
 

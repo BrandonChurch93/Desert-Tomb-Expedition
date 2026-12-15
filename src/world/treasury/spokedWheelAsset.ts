@@ -12,10 +12,10 @@ export const TREASURY_SPOKED_WHEEL_BASE_URL = '/assets/treasury';
 export const TREASURY_SPOKED_WHEEL_ID = 'treasury_spoked_wheel';
 export const TREASURY_SPOKED_WHEEL_PART_ID = 'treasury.spoked-wheel';
 export const TREASURY_SPOKED_WHEEL_URLS = {
-  glb: `${TREASURY_SPOKED_WHEEL_BASE_URL}/spoked_wheel.glb`,
-  albedo: `${TREASURY_SPOKED_WHEEL_BASE_URL}/spoked_wheel_albedo.png`,
-  normal: `${TREASURY_SPOKED_WHEEL_BASE_URL}/spoked_wheel_normal.png`,
-  orm: `${TREASURY_SPOKED_WHEEL_BASE_URL}/spoked_wheel_orm.png`,
+  glb: '/assets/treasury/spoked_wheel.glb',
+  albedo: '/assets/treasury/spoked_wheel_albedo.png',
+  normal: '/assets/treasury/spoked_wheel_normal.png',
+  orm: '/assets/treasury/spoked_wheel_orm.png',
 } as const;
 
 export interface LoadedTreasurySpokedWheel {
