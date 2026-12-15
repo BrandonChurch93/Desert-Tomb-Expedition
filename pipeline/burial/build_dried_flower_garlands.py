@@ -4,10 +4,10 @@ Deterministic pure-Python builder for the Area 8 Burial Chamber dried flower gar
 (part id: burial.dried-flower-garlands).
 
 Outputs under public/assets/burial/garlands/:
-  - dried_flower_garlands.glb         (two continuous woven dried lotus & persea-leaf funerary leis, 1 draw call)
-  - dried_flower_garlands_albedo.png  (1024x1024 RGB sRGB botanical atlas)
-  - dried_flower_garlands_normal.png  (1024x1024 RGB linear Y-up tangent-space normal atlas)
-  - dried_flower_garlands_orm.png     (1024x1024 RGB linear AO / Roughness / Metalness atlas)
+  - dried_flower_garlands.glb         (two continuous woven dried lotus & persea-leaf funerary leis, 1 draw call, KHR_mesh_quantization)
+  - dried_flower_garlands_albedo.webp (512x512 RGB sRGB botanical atlas, WebP q95)
+  - dried_flower_garlands_normal.webp (512x512 RGB linear Y-up tangent-space normal atlas, WebP q95)
+  - dried_flower_garlands_orm.webp    (512x512 RGB linear AO / Roughness / Metalness atlas, WebP q95)
   - manifest.json                     (bytes, sha256, triangles, drawCalls, bounds, originWorld)
 
 Zero bpy imports; requires only numpy and Pillow. Two consecutive runs produce
@@ -33,15 +33,19 @@ MANIFEST_PATH = OUT_DIR / "manifest.json"
 
 # Exact BURIAL_MUMMY_ORIGIN (centre of sarcophagus cavity floor, world/layout.json area 8)
 ORIGIN_WORLD = [0.0, -2.86, -110.25]
-MAP_SIZE = 1024
+BAKE_MAP_SIZE = 1024
+MAP_SIZE = 512
+WEBP_QUALITY = 95
 
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def save_png(img: Image.Image, path: Path) -> None:
-    img.save(path, format="PNG", optimize=True, compress_level=9)
+def save_webp(img: Image.Image, path: Path) -> None:
+    if img.size != (MAP_SIZE, MAP_SIZE):
+        img = img.resize((MAP_SIZE, MAP_SIZE), Image.Resampling.LANCZOS)
+    img.save(path, format="WEBP", quality=WEBP_QUALITY, method=6)
 
 
 def hash_f(n: float) -> float:
@@ -740,11 +744,29 @@ def write_glb(
     idx_arr = indices.astype(np.uint16) if use_u16 else indices.astype(np.uint32)
     idx_comp = 5123 if use_u16 else 5125
 
+    # Quantize attributes via KHR_mesh_quantization without cutting any triangles (all 7,680 tris preserved).
+    pos_f64 = positions.astype(np.float64)
+    pmin = pos_f64.min(axis=0)
+    pmax = pos_f64.max(axis=0)
+    center = (pmin + pmax) * 0.5
+    half = float(np.max(pmax - pmin) * 0.5)
+    scale = half / 32767.0
+    pos_q = np.clip(np.round((pos_f64 - center) / scale), -32767, 32767).astype(np.int16)
+    pos_pad = np.zeros((len(pos_q), 4), dtype=np.int16)
+    pos_pad[:, :3] = pos_q
+
+    nrm_q = np.clip(np.round(normals.astype(np.float64) * 127.0), -127, 127).astype(np.int8)
+    nrm_pad = np.zeros((len(nrm_q), 4), dtype=np.int8)
+    nrm_pad[:, :3] = nrm_q
+
+    tan_q = np.clip(np.round(tangents.astype(np.float64) * 127.0), -127, 127).astype(np.int8)
+    uv_q = np.clip(np.round(uvs.astype(np.float64) * 65535.0), 0, 65535).astype(np.uint16)
+
     chunks = [
-        positions.astype(np.float32).tobytes(),
-        normals.astype(np.float32).tobytes(),
-        tangents.astype(np.float32).tobytes(),
-        uvs.astype(np.float32).tobytes(),
+        pos_pad.tobytes(),
+        nrm_pad.tobytes(),
+        tan_q.tobytes(),
+        uv_q.tobytes(),
         idx_arr.tobytes(),
     ]
 
@@ -752,28 +774,39 @@ def write_glb(
     bin_parts = []
     offset = 0
     targets = [34962, 34962, 34962, 34962, 34963]
-    for raw, target in zip(chunks, targets):
+    strides = [8, 4, 4, 4, None]
+    for raw, target, stride in zip(chunks, targets, strides):
         pad = (4 - (len(raw) % 4)) % 4
-        buffer_views.append(
-            {
-                "buffer": 0,
-                "byteOffset": offset,
-                "byteLength": len(raw),
-                "target": target,
-            }
-        )
+        bv = {
+            "buffer": 0,
+            "byteOffset": offset,
+            "byteLength": len(raw),
+            "target": target,
+        }
+        if stride is not None:
+            bv["byteStride"] = stride
+        buffer_views.append(bv)
         bin_parts.append(raw + b"\x00" * pad)
         offset += len(raw) + pad
 
     bin_bytes = b"".join(bin_parts)
-    pos_min = [float(x) for x in positions.min(axis=0)]
-    pos_max = [float(x) for x in positions.max(axis=0)]
+    pos_min = [int(x) for x in pos_q.min(axis=0)]
+    pos_max = [int(x) for x in pos_q.max(axis=0)]
 
     gltf = {
         "asset": {"version": "2.0", "generator": "pipeline/burial/build_dried_flower_garlands.py"},
+        "extensionsUsed": ["KHR_mesh_quantization"],
+        "extensionsRequired": ["KHR_mesh_quantization"],
         "scene": 0,
         "scenes": [{"name": "BurialDriedFlowerGarlands", "nodes": [0]}],
-        "nodes": [{"name": "burial_dried_flower_garlands", "mesh": 0}],
+        "nodes": [
+            {
+                "name": "burial_dried_flower_garlands",
+                "mesh": 0,
+                "translation": [round(float(x), 7) for x in center],
+                "scale": [round(scale, 9)] * 3,
+            }
+        ],
         "materials": [
             {
                 "name": "burial_dried_flower_garlands_mat",
@@ -805,28 +838,31 @@ def write_glb(
         "accessors": [
             {
                 "bufferView": 0,
-                "componentType": 5126,
-                "count": int(len(positions)),
+                "componentType": 5122,
+                "count": int(len(pos_q)),
                 "type": "VEC3",
                 "min": pos_min,
                 "max": pos_max,
             },
             {
                 "bufferView": 1,
-                "componentType": 5126,
-                "count": int(len(normals)),
+                "componentType": 5120,
+                "normalized": True,
+                "count": int(len(nrm_q)),
                 "type": "VEC3",
             },
             {
                 "bufferView": 2,
-                "componentType": 5126,
-                "count": int(len(tangents)),
+                "componentType": 5120,
+                "normalized": True,
+                "count": int(len(tan_q)),
                 "type": "VEC4",
             },
             {
                 "bufferView": 3,
-                "componentType": 5126,
-                "count": int(len(uvs)),
+                "componentType": 5123,
+                "normalized": True,
+                "count": int(len(uv_q)),
                 "type": "VEC2",
             },
             {
@@ -857,15 +893,15 @@ def main() -> None:
     positions, normals, tangents, uvs, indices = build_garlands_geometry(sampler)
 
     glb_path = OUT_DIR / "dried_flower_garlands.glb"
-    albedo_path = OUT_DIR / "dried_flower_garlands_albedo.png"
-    normal_path = OUT_DIR / "dried_flower_garlands_normal.png"
-    orm_path = OUT_DIR / "dried_flower_garlands_orm.png"
+    albedo_path = OUT_DIR / "dried_flower_garlands_albedo.webp"
+    normal_path = OUT_DIR / "dried_flower_garlands_normal.webp"
+    orm_path = OUT_DIR / "dried_flower_garlands_orm.webp"
 
     write_glb(glb_path, positions, normals, tangents, uvs, indices)
-    albedo_img, normal_img, orm_img = generate_pbr_maps(MAP_SIZE)
-    save_png(albedo_img, albedo_path)
-    save_png(normal_img, normal_path)
-    save_png(orm_img, orm_path)
+    albedo_img, normal_img, orm_img = generate_pbr_maps(BAKE_MAP_SIZE)
+    save_webp(albedo_img, albedo_path)
+    save_webp(normal_img, normal_path)
+    save_webp(orm_img, orm_path)
 
     files_meta = {}
     total_bytes = 0

@@ -1,6 +1,6 @@
 // Loader for the two dried flower garlands of the burial chamber (area 8; part id: burial.dried-flower-garlands).
-// Runtime only: reads public/assets/burial/garlands/{dried_flower_garlands.glb, manifest.json, *_albedo.png,
-// *_normal.png, *_orm.png}.  No bpy, no build-time code.  Built by pipeline/burial/build_dried_flower_garlands.py.
+// Runtime only: reads public/assets/burial/garlands/{dried_flower_garlands.glb, manifest.json, *_albedo.webp,
+// *_normal.webp, *_orm.webp}.  No bpy, no build-time code.  Built by pipeline/burial/build_dried_flower_garlands.py.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -12,17 +12,17 @@ export const BURIAL_GARLANDS_MANIFEST = 'manifest.json';
 
 export const BURIAL_GARLANDS_FILES = {
   model: 'dried_flower_garlands.glb',
-  albedo: 'dried_flower_garlands_albedo.png',
-  normal: 'dried_flower_garlands_normal.png',
-  orm: 'dried_flower_garlands_orm.png',
+  albedo: 'dried_flower_garlands_albedo.webp',
+  normal: 'dried_flower_garlands_normal.webp',
+  orm: 'dried_flower_garlands_orm.webp',
 } as const;
 
 /** Canonical asset URLs for burial.dried-flower-garlands (Rule 56). */
 export const BURIAL_GARLANDS_URLS = {
   model: '/assets/burial/garlands/dried_flower_garlands.glb',
-  albedo: '/assets/burial/garlands/dried_flower_garlands_albedo.png',
-  normal: '/assets/burial/garlands/dried_flower_garlands_normal.png',
-  orm: '/assets/burial/garlands/dried_flower_garlands_orm.png',
+  albedo: '/assets/burial/garlands/dried_flower_garlands_albedo.webp',
+  normal: '/assets/burial/garlands/dried_flower_garlands_normal.webp',
+  orm: '/assets/burial/garlands/dried_flower_garlands_orm.webp',
 } as const;
 
 export const BURIAL_GARLANDS_BUDGET = {

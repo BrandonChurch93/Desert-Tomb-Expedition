@@ -574,10 +574,10 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 
 ### Burial Chamber Dried Flower Garlands (`burial.dried-flower-garlands`)
 
-- `public/assets/burial/garlands/dried_flower_garlands.glb` — Standalone pure-Python built (`pipeline/burial/build_dried_flower_garlands.py`, zero `bpy`) two continuous woven dried lotus and persea-leaf funerary garlands hugging the wrapped mummy and linen bolster inside the sarcophagus (7,680 tris, 1 draw call, 1 material).
-- `public/assets/burial/garlands/dried_flower_garlands_albedo.png` — 1024×1024 dried botanical atlas albedo map (outer parchment/ochre lotus petals, inner sepia/dried-rose petals, persea leaf bracts, woody calyx buds).
-- `public/assets/burial/garlands/dried_flower_garlands_normal.png` — 1024×1024 tangent-space Y-up botanical vein and scale normal map.
-- `public/assets/burial/garlands/dried_flower_garlands_orm.png` — 1024×1024 ORM map (R=AO, G=Roughness, B=Metalness).
+- `public/assets/burial/garlands/dried_flower_garlands.glb` — Standalone pure-Python built (`pipeline/burial/build_dried_flower_garlands.py`, zero `bpy`, `KHR_mesh_quantization`) two continuous woven dried lotus and persea-leaf funerary garlands hugging the wrapped mummy and linen bolster inside the sarcophagus (7,680 tris, 1 draw call, 1 material).
+- `public/assets/burial/garlands/dried_flower_garlands_albedo.webp` — 512×512 WebP q95 dried botanical atlas albedo map (outer parchment/ochre lotus petals, inner sepia/dried-rose petals, persea leaf bracts, woody calyx buds).
+- `public/assets/burial/garlands/dried_flower_garlands_normal.webp` — 512×512 WebP q95 tangent-space Y-up botanical vein and scale normal map.
+- `public/assets/burial/garlands/dried_flower_garlands_orm.webp` — 512×512 WebP q95 ORM map (R=AO, G=Roughness, B=Metalness).
 - Loaded by `src/world/burial/garlandsLoader.ts` (`BURIAL_GARLANDS_URLS`), replacing the code-drawn procedural garlands in `mummyLoader.ts` and hiding code stand-in `burial_body_garlands`. Marked `built` in `parts/PARTS.json`.
 
 ### Blade Bridge Chasm Shell (`bridge.shaft`)

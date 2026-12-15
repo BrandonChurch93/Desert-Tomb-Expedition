@@ -135,24 +135,6 @@
       "sourceBytes": 144447,
       "twinBytes": 10378
     },
-    "burial/garlands/dried_flower_garlands_albedo.png": {
-      "sourceSha256": "000281b703ba612990db06a6e0e9615679266d7eeecf3494917baf87ba0c77f1",
-      "twinSha256": "2d69fcbf3160dfadef67339596ce1acc98faef87a074a2b7100bc4ca2967f7f0",
-      "sourceBytes": 423299,
-      "twinBytes": 20348
-    },
-    "burial/garlands/dried_flower_garlands_normal.png": {
-      "sourceSha256": "be84eb7bbe745f894aed0e5d736cad48926db30450046555c681b1aaa9069ea3",
-      "twinSha256": "d1a2264d4866b807dbe2317e78fe00c5cf883ca325669540b1fc307348e25544",
-      "sourceBytes": 446500,
-      "twinBytes": 42038
-    },
-    "burial/garlands/dried_flower_garlands_orm.png": {
-      "sourceSha256": "6de5bccd7e171d114b317aa10163b430603d810a7d27afbf156467886690754b",
-      "twinSha256": "7b6ec127ff1275e70027b08f4b27a319d34a5364945e255a2d330fbd5704cf69",
-      "sourceBytes": 274618,
-      "twinBytes": 26006
-    },
     "burial/mask/mask_albedo.png": {
       "sourceSha256": "49352496ef51b4dc028a6411834dda8bab9bf10cc540e481e82a8f14b70254ad",
       "twinSha256": "fbdb99f4bbf8b27b14e382bcd056380aec042a5ab30c4b0ab59b34540f722472",

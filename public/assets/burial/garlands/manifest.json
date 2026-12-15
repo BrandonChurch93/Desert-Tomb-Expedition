@@ -1,15 +1,15 @@
 {
   "id": "burial_dried_flower_garlands",
   "state": "built",
-  "mapSize": 1024,
+  "mapSize": 512,
   "emissive": false,
   "source": "built by pipeline/burial/build_dried_flower_garlands.py (deterministic pure-Python, zero bpy)",
   "asset": {
     "model": "dried_flower_garlands.glb",
     "maps": [
-      "dried_flower_garlands_albedo.png",
-      "dried_flower_garlands_normal.png",
-      "dried_flower_garlands_orm.png"
+      "dried_flower_garlands_albedo.webp",
+      "dried_flower_garlands_normal.webp",
+      "dried_flower_garlands_orm.webp"
     ],
     "triangles": 7680,
     "drawCalls": 1,
@@ -34,21 +34,21 @@
   },
   "files": {
     "dried_flower_garlands.glb": {
-      "bytes": 416164,
-      "sha256": "0bbda0268fc4f7e299eb0b39de1308a55b15d048e3f1cb2789a3024cde5a81ec"
+      "bytes": 201336,
+      "sha256": "63ade53189e83b41dfb75d33614ba6daca06625502f7b1c9b55f0098d38ec866"
     },
-    "dried_flower_garlands_albedo.png": {
-      "bytes": 423299,
-      "sha256": "000281b703ba612990db06a6e0e9615679266d7eeecf3494917baf87ba0c77f1"
+    "dried_flower_garlands_albedo.webp": {
+      "bytes": 19992,
+      "sha256": "4ac6db7abd795fbbcb863a88c67d15cdc8af0cb8af06712cd1a76e76e352dd6f"
     },
-    "dried_flower_garlands_normal.png": {
-      "bytes": 446500,
-      "sha256": "be84eb7bbe745f894aed0e5d736cad48926db30450046555c681b1aaa9069ea3"
+    "dried_flower_garlands_normal.webp": {
+      "bytes": 36084,
+      "sha256": "5a88b98d40236152bc974b39a5e4ce00c2ee18571277f18c8d4b3268d02f5ac8"
     },
-    "dried_flower_garlands_orm.png": {
-      "bytes": 274618,
-      "sha256": "6de5bccd7e171d114b317aa10163b430603d810a7d27afbf156467886690754b"
+    "dried_flower_garlands_orm.webp": {
+      "bytes": 24512,
+      "sha256": "a996c545f790608676b9a4a7210ccddb40d8244144bbee85fe9dea25341d1f00"
     }
   },
-  "totalBytes": 1560581
+  "totalBytes": 281924
 }

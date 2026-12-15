@@ -25,6 +25,7 @@ const read = (name: string): Buffer => readFileSync(new URL(name, DIR));
 const manifest = JSON.parse(read(BURIAL_GARLANDS_MANIFEST).toString('utf8')) as BurialGarlandsManifest;
 
 interface GlbJson {
+  nodes?: Array<{ translation?: number[]; scale?: number[] }>;
   meshes: Array<{ primitives: Array<{ indices: number; attributes: Record<string, number> }> }>;
   accessors: Array<{ count: number; min?: number[]; max?: number[] }>;
   materials?: Array<{ emissiveFactor?: number[]; emissiveTexture?: unknown }>;
@@ -81,19 +82,32 @@ describe('burial dried flower garlands: runtime files', () => {
     }
   });
 
-  it('the maps are square eight-bit RGB PNG files matching manifest.mapSize', () => {
+  it('the maps are square WebP files matching manifest.mapSize', () => {
     for (const name of [
       BURIAL_GARLANDS_FILES.albedo,
       BURIAL_GARLANDS_FILES.normal,
       BURIAL_GARLANDS_FILES.orm,
     ]) {
       const buf = read(name);
-      expect(buf.subarray(0, 8).toString('hex'), name).toBe('89504e470d0a1a0a');
-      expect(BURIAL_GARLANDS_MAP_SIZES, name).toContain(buf.readUInt32BE(16));
-      expect(buf.readUInt32BE(20), name).toBe(buf.readUInt32BE(16));
-      expect(buf.readUInt32BE(16), name).toBe(manifest.mapSize);
-      expect(buf.readUInt8(24), name).toBe(8);
-      expect(buf.readUInt8(25), name).toBe(2);
+      expect(buf.subarray(0, 4).toString('ascii'), name).toBe('RIFF');
+      expect(buf.subarray(8, 12).toString('ascii'), name).toBe('WEBP');
+      const chunk = buf.subarray(12, 16).toString('ascii');
+      let width = 0;
+      let height = 0;
+      if (chunk === 'VP8 ') {
+        width = buf.readUInt16LE(26) & 0x3fff;
+        height = buf.readUInt16LE(28) & 0x3fff;
+      } else if (chunk === 'VP8L') {
+        const bits = buf.readUInt32LE(21);
+        width = (bits & 0x3fff) + 1;
+        height = ((bits >> 14) & 0x3fff) + 1;
+      } else if (chunk === 'VP8X') {
+        width = 1 + (buf[24]! | (buf[25]! << 8) | (buf[26]! << 16));
+        height = 1 + (buf[27]! | (buf[28]! << 8) | (buf[29]! << 16));
+      }
+      expect(BURIAL_GARLANDS_MAP_SIZES, name).toContain(width);
+      expect(height, name).toBe(width);
+      expect(width, name).toBe(manifest.mapSize);
     }
   });
 
@@ -101,8 +115,11 @@ describe('burial dried flower garlands: runtime files', () => {
     const gltf = readGlbJson(read(BURIAL_GARLANDS_FILES.model));
     const prim = gltf.meshes[0]?.primitives[0];
     const pos = gltf.accessors[prim?.attributes.POSITION ?? -1];
-    const min = (pos?.min ?? []).map((c, i) => c + (BURIAL_GARLANDS_ORIGIN[i] ?? 0));
-    const max = (pos?.max ?? []).map((c, i) => c + (BURIAL_GARLANDS_ORIGIN[i] ?? 0));
+    const node = gltf.nodes?.[0];
+    const sc = node?.scale ?? [1, 1, 1];
+    const tr = node?.translation ?? [0, 0, 0];
+    const min = (pos?.min ?? []).map((c, i) => c * (sc[i] ?? 1) + (tr[i] ?? 0) + (BURIAL_GARLANDS_ORIGIN[i] ?? 0));
+    const max = (pos?.max ?? []).map((c, i) => c * (sc[i] ?? 1) + (tr[i] ?? 0) + (BURIAL_GARLANDS_ORIGIN[i] ?? 0));
     const s = BURIAL_SARCOPHAGUS;
     const inner = {
       minX: s.boxCentre[0] - s.boxSize[0] / 2 + s.wallThickness,
