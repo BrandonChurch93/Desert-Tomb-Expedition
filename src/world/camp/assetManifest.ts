@@ -96,6 +96,7 @@ export const CAMP_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
     '/assets/camp/camp_desert_haze.png',
     '/assets/camp/camp_desert_haze_playable.webp',
   ],
+  'camp.sunlit-dust-motes': ['/assets/camp/camp_dust_mote.webp'],
   'exterior.desert-horizon': [
     '/assets/exterior/desert_horizon.glb',
     '/assets/exterior/maps/desert_horizon_albedo.png',

@@ -16,6 +16,7 @@ export interface CampMaterials {
   readonly desertHaze: THREE.MeshBasicMaterial;
   readonly desertHazeReady: Promise<boolean>;
   readonly dustMotes: THREE.MeshBasicMaterial;
+  readonly dustMotesReady: Promise<boolean>;
   readonly dispose: () => void;
 }
 
@@ -326,13 +327,52 @@ export function createCampMaterials(
       })
     : Promise.resolve(false);
 
+  // Baked sunlit golden dust-grain shimmer texture (pipeline/camp/bake_dust_motes.py -> /assets/camp/camp_dust_mote.webp)
+  const fallbackMote = new THREE.DataTexture(new Uint8Array([246, 220, 168, 255]), 1, 1, THREE.RGBAFormat);
+  fallbackMote.colorSpace = THREE.SRGBColorSpace;
+  fallbackMote.needsUpdate = true;
+
   const dustMotes = new THREE.MeshBasicMaterial({
     name: 'camp_dust_motes',
-    color: 0xf6dca8,
+    map: fallbackMote,
     transparent: true,
     opacity: 0.22,
     depthWrite: false,
   });
+
+  let loadedMoteTex: THREE.Texture | null = null;
+  let disposedMote = false;
+  const dustMotesReady: Promise<boolean> = canLoadBrowserTexture
+    ? new Promise<boolean>((resolve) => {
+        const loader = new THREE.TextureLoader();
+        loader.load(
+          '/assets/camp/camp_dust_mote.webp',
+          (tex) => {
+            if (disposedMote) {
+              tex.dispose();
+              resolve(false);
+              return;
+            }
+            tex.flipY = false;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.magFilter = THREE.LinearFilter;
+            tex.minFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.needsUpdate = true;
+            loadedMoteTex = tex;
+            dustMotes.map = tex;
+            dustMotes.needsUpdate = true;
+            resolve(true);
+          },
+          undefined,
+          () => {
+            resolve(false);
+          },
+        );
+      })
+    : Promise.resolve(false);
 
   const all: THREE.Material[] = [
     groundShadow,
@@ -353,10 +393,14 @@ export function createCampMaterials(
     desertHaze,
     desertHazeReady,
     dustMotes,
+    dustMotesReady,
     dispose: () => {
       disposedHaze = true;
+      disposedMote = true;
       fallbackHaze.dispose();
       loadedHazeTex?.dispose();
+      fallbackMote.dispose();
+      loadedMoteTex?.dispose();
       skyTex.dispose();
       beamTex.dispose();
       for (const m of all) m.dispose();
