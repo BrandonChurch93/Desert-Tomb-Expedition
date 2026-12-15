@@ -432,16 +432,13 @@ function buildGroundAndDrifts(
     const z = sfPos.getZ(i);
     const wz = z + sfCenterZ;
     if (y > 0) {
-      // Smoothly transition from -1.285 under front_sand_drifts_hero (z <= 17.4) to -1.197 in the back canyon (z >= 18.4),
-      // then tuck 4 mm under bentFloor (-1.200) across the 35° bend overlap (z = 20.6..21.8) without moving the z = 22.0 edge
+      // Smoothly transition from -1.285 under front_sand_drifts_hero (z <= 17.4) to -1.235 in the back canyon (z >= 18.4),
+      // staying 2.0 cm below Escape's night canyon floor apron (-1.215) so zero coplanar golden triangles poke through at night,
+      // then tuck 4 mm under bentFloor (-1.235) across the 35° bend overlap (z = 20.0..21.0) without moving the z = 22.0 edge.
       const tailT = Math.max(0, Math.min(1, (wz - 17.4) / 1.0));
-      const bendTuck = Math.max(0, Math.min(1, (wz - 19.6) / 1.0));
-      const baseTopLocal = 0.065 + tailT * 0.088 - bendTuck * 0.005; // world y: -1.285 -> -1.197 -> -1.202
-      const ripple =
-        Math.abs(x) < 3.2 && wz > 17.8 && wz < 19.6
-          ? Math.sin(wz * 0.95 + p0) * 0.02 + Math.cos(x * 1.1 + wz * 0.4 + p1) * 0.012
-          : 0;
-      sfPos.setY(i, baseTopLocal + ripple);
+      const bendTuck = Math.max(0, Math.min(1, (wz - 20.0) / 1.0));
+      const baseTopLocal = 0.065 + tailT * 0.050 - bendTuck * 0.004; // world y: -1.285 -> -1.235 -> -1.239
+      sfPos.setY(i, baseTopLocal);
     }
     // World-space UVs so sand ripples never stretch across the 22 m span
     sfUv.setXY(i, x / 2.6, wz / 2.6);
@@ -507,10 +504,16 @@ function buildGroundAndDrifts(
       x = x * (1 + innerFlare * 0.52 + mouthFlare * 1.95);
       bfPos.setX(i, x);
     }
-    // Gently taper bentFloor's -z_local lip (z = -4.8..-3.8) 4 mm under straightFloor (-1.202) to eliminate the diagonal step
-    if (y > 0 && z < -3.8) {
-      const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
-      y -= lipT * 0.004;
+    // Keep inner bent corridor (z <= 1.5) at y = -1.235 (2.0 cm below Escape's night floor apron at -1.215,
+    // flush with straightFloor in daylight), then rise smoothly to y = -1.200 across z = 1.5..3.2 toward the mouth.
+    if (y > 0) {
+      const innerNightDrop = 1.0 - smoothstep01(1.5, 3.2, z);
+      y -= innerNightDrop * 0.035;
+      // Gently taper bentFloor's -z_local lip (z = -4.8..-3.8) 4 mm under straightFloor (-1.235) to eliminate any diagonal step
+      if (z < -3.8) {
+        const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
+        y -= lipT * 0.004;
+      }
     }
     // Keep bentFloor flush with Camp's y = -1.2002 sand apron through the 35-deg mouth line (z = 4.40),
     // then gently tuck beneath Camp's floor across z = 4.40..5.25 with zero sawtooth facets or added triangles.
