@@ -82,7 +82,7 @@ export function validatePlayableTwins({
  * (`first_load`, one of the 9 deferred groups in `src/scenes/blockout.ts`, or `escape` after Door 5).
  */
 const MODEL_LOAD_GROUP_RULES = [
-  { group: 'first_load', match: (rel) => /^(camp\/tomb_front_hero|exterior\/|front\/|tools\/(torch|prybar)\/|props\/brush\.glb)/.test(rel) },
+  { group: 'first_load', match: (rel) => /^(camp\/(camp_|tomb_front_hero)|exterior\/|front\/|tools\/(torch|prybar)\/|props\/brush\.glb)/.test(rel) },
   { group: 'camp_extras', match: (rel) => /^(hands\/|props\/urn_terracotta\.glb)/.test(rel) },
   { group: 'ramp_corridors', match: (rel) => /^(ramp\/|corridors\/|camp\/entry_ramp_hero\.glb)/.test(rel) },
   { group: 'pillars_treasury', match: (rel) => /^(pillars_treasury\/|tools\/disc\/|props\/(canopic_jar|offering_bowl|scarab_relic)\.glb)/.test(rel) },

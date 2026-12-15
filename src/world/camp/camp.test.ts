@@ -72,14 +72,14 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     b.dispose();
   });
 
-  it('produces distinct deterministic procedural detail for different seeds', () => {
+  it('produces distinct deterministic procedural FX detail for different seeds', () => {
     const a = buildCampUnit({ seed: 1922, tier: 'rough' });
     const b = buildCampUnit({ seed: 7777, tier: 'rough' });
 
-    const pebblesA = a.group.getObjectByName('camp_desert_pebbles') as THREE.Mesh;
-    const pebblesB = b.group.getObjectByName('camp_desert_pebbles') as THREE.Mesh;
-    const posA = pebblesA.geometry.attributes.position as THREE.BufferAttribute;
-    const posB = pebblesB.geometry.attributes.position as THREE.BufferAttribute;
+    const motesA = a.group.getObjectByName('camp_sunlit_dust_motes') as THREE.Mesh;
+    const motesB = b.group.getObjectByName('camp_sunlit_dust_motes') as THREE.Mesh;
+    const posA = motesA.geometry.attributes.position as THREE.BufferAttribute;
+    const posB = motesB.geometry.attributes.position as THREE.BufferAttribute;
 
     expect(posA.count).toBe(posB.count);
     expect(posA.getX(0)).not.toBe(posB.getX(0));
@@ -97,10 +97,10 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     const configRough = showcaseConfig.budgets.rough;
 
     expect(roughStats.withinRoughBudget).toBe(true);
-    expect(roughStats.triangles).toBeGreaterThan(2_000);
+    expect(roughStats.triangles).toBeGreaterThan(200);
     expect(roughStats.triangles).toBeLessThanOrEqual(configRough.triangles);
     expect(roughStats.triangles).toBeLessThanOrEqual(CAMP_BUDGET.rough.maxTriangles);
-    expect(roughStats.drawCalls).toBeGreaterThan(10);
+    expect(roughStats.drawCalls).toBe(7);
     expect(roughStats.drawCalls).toBeLessThanOrEqual(configRough.drawCalls);
     expect(roughStats.textureMb).toBeGreaterThan(0);
     expect(roughStats.textureMb).toBeLessThanOrEqual(configRough.textureMb);
@@ -108,37 +108,15 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(filmStats.triangles).toBeGreaterThan(roughStats.triangles);
     expect(filmStats.triangles).toBeLessThanOrEqual(CAMP_BUDGET.film.maxTriangles);
     expect(filmStats.drawCalls).toBeLessThanOrEqual(CAMP_BUDGET.film.maxDrawCalls);
-    expect(filmStats.textureMb).toBeGreaterThan(roughStats.textureMb);
     expect(filmStats.textureMb).toBeLessThanOrEqual(CAMP_BUDGET.film.maxTextureMb);
 
     rough.dispose();
     film.dispose();
   });
 
-  it('matches world/layout.json Area 1 floor level, prop placements, lamp fire point, and canyon gap', () => {
+  it('matches world/layout.json Area 1 oil lamp fire point and removes all 15 replaced code-staged stand-ins (Rule 56)', () => {
     const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
     camp.group.updateMatrixWorld(true);
-
-    // Tent sits on the sand floor y = -1.2 and rises to y = +1.2 around CAMP_TENT.centre
-    const tentMesh = camp.group.getObjectByName('camp_tent_canvas') as THREE.Mesh;
-    const tentBox = new THREE.Box3().setFromObject(tentMesh);
-    expect(tentBox.min.y).toBeCloseTo(area1.floor_level, 1);
-    expect(tentBox.max.y).toBeCloseTo(CAMP_TENT.centre[1] + CAMP_TENT.size[1] * 0.5, 1);
-    const tentCenter = tentBox.getCenter(new THREE.Vector3());
-    expect(Math.hypot(tentCenter.x - CAMP_TENT.centre[0], tentCenter.z - CAMP_TENT.centre[2])).toBeLessThan(0.5);
-
-    // Map table feet rest on y = -1.2 and tabletop sits at y = -0.45
-    const tableMesh = camp.group.getObjectByName('camp_map_table') as THREE.Mesh;
-    const tableBox = new THREE.Box3().setFromObject(tableMesh);
-    expect(tableBox.min.y).toBeCloseTo(area1.floor_level, 1);
-    expect(tableBox.max.y).toBeCloseTo(CAMP_MAP_TABLE.centre[1] + CAMP_MAP_TABLE.size[1] * 0.5, 1);
-
-    // Open crate straw sits inside CAMP_OPEN_CRATE location
-    const strawMesh = camp.group.getObjectByName('camp_open_crate_straw') as THREE.Mesh;
-    const strawCenter = new THREE.Box3().setFromObject(strawMesh).getCenter(new THREE.Vector3());
-    expect(
-      Math.hypot(strawCenter.x - CAMP_OPEN_CRATE.centre[0], strawCenter.z - CAMP_OPEN_CRATE.centre[2]),
-    ).toBeLessThan(0.35);
 
     // Oil lamp light sits at exact layout.json fire point [24.36, -0.2, 52.154] and burns on arrival (SP14)
     const lampLight = camp.group.getObjectByName('camp_oil_lamp_light') as THREE.PointLight;
@@ -149,20 +127,43 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(lampLight.position.z).toBeCloseTo(area1.fires[0].p[2], 3);
     expect(lampLight.position.x).toBeCloseTo(CAMP_OIL_LAMP.firePoint[0], 3);
 
-    // Red rock cliffs span the canyon mouth backdrop without enclosing the camp apron
-    const cliffsMesh = camp.group.getObjectByName('camp_red_rock_cliffs') as THREE.Mesh;
-    const cliffsBox = new THREE.Box3().setFromObject(cliffsMesh);
-    expect(cliffsBox.max.y).toBeGreaterThan(20);
-    expect(cliffsBox.min.x).toBeLessThan(CAMP_CANYON_OPENING.centre[0]);
-    expect(cliffsBox.max.x).toBeGreaterThan(CAMP_CANYON_OPENING.centre[0]);
+    // All 15 replaced code-staged stand-ins are removed (Rule 56)
+    const removedNames = [
+      'camp_red_rock_cliffs',
+      'camp_sand_ground',
+      'camp_map_stones',
+      'camp_bronze_sun_disc',
+      'camp_sun_disc_gold_boss',
+      'camp_rolled_maps',
+      'camp_metal_cans',
+      'camp_desert_pebbles',
+      'camp_tent_canvas',
+      'camp_tent_interior',
+      'camp_tent_poles_and_shovel',
+      'camp_tent_guy_lines',
+      'camp_shovel_blade_and_hoops',
+      'camp_wooden_crates',
+      'camp_open_crate_straw',
+      'camp_crate_rope_handles',
+      'camp_crate_iron_tools',
+      'camp_map_table',
+      'camp_parchment_maps',
+      'camp_field_journal_cover',
+      'camp_field_journal_pages',
+      'camp_oil_lamp_brass',
+      'camp_oil_lamp_glass',
+    ];
+    for (const name of removedNames) {
+      expect(camp.group.getObjectByName(name), `${name} must be removed`).toBeUndefined();
+    }
 
     camp.dispose();
   });
 
-  it('tags every code-staged mesh as a stand-in with unit = camp', () => {
+  it('keeps only the 7 Rule 55 atmospheric/FX helper meshes synchronously with unit = camp', () => {
     const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
     const meshes = collectMeshes(camp.group);
-    expect(meshes.length).toBeGreaterThanOrEqual(20);
+    expect(meshes.length).toBe(7);
 
     for (const mesh of meshes) {
       expect(mesh.userData.isStandIn).toBe(true);
