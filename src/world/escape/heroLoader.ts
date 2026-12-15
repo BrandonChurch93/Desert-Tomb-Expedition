@@ -30,6 +30,22 @@ export type EscapeHeroAssetId =
 
 export const ESCAPE_HERO_BASE_URL = '/assets/escape';
 
+/** Full asset URLs for `escape.doorway-at-the-end-of-the-gallery` (loaded via ESCAPE_HERO_SPECS.doorway_frame). */
+export const ESCAPE_DOORWAY_FRAME_ASSET_URLS = [
+  '/assets/escape/doorway_frame.glb',
+  '/assets/escape/maps/doorway_frame_albedo.png',
+  '/assets/escape/maps/doorway_frame_normal.png',
+  '/assets/escape/maps/doorway_frame_orm.png',
+] as const;
+
+/** Full asset URLs for `escape.broken-lintel-pieces-over-the-blocked-doorway` (loaded via ESCAPE_HERO_SPECS.fractured_lintels). */
+export const ESCAPE_FRACTURED_LINTELS_ASSET_URLS = [
+  '/assets/escape/fractured_lintels.glb',
+  '/assets/escape/maps/fractured_lintels_albedo.png',
+  '/assets/escape/maps/fractured_lintels_normal.png',
+  '/assets/escape/maps/fractured_lintels_orm.png',
+] as const;
+
 export interface EscapeHeroAssetSpec {
   readonly id: EscapeHeroAssetId;
   readonly glb: string;
