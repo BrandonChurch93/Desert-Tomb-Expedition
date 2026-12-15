@@ -488,3 +488,12 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/mummy/treasure_piles_normal.png` — 2048×2048 8-bit RGB tangent-space normal map.
 - `public/assets/burial/mummy/treasure_piles_orm.png` — 2048×2048 8-bit RGB ORM map (R=AO, G=Roughness, B=Metalness).
 - Loaded by `src/world/burial/mummyLoader.ts`; playable WebP twins regenerated via `tools/build-playable-webp.py`.
+
+### Burial Chamber Sarcophagus Box (`burial.sarcophagus-box`)
+
+- `public/assets/burial/chamber/burial_sarcophagus_base.glb` — Blender-built carved dark granite sarcophagus box and stepped plinth with gold relief trim (1,046 tris, 3 materials: `burial_granite`, `burial_gold`, `burial_trim`, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_granite_albedo.png` — dark granite sarcophagus albedo map.
+- `public/assets/burial/chamber/burial_granite_normal.png` — dark granite sarcophagus normal map.
+- `public/assets/burial/chamber/burial_granite_orm.png` — dark granite sarcophagus ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/sarcophagusBaseAssetPaths.ts`); hides code stand-in `burial_sarcophagus_box`. Marked `built` in `parts/PARTS.json`.
