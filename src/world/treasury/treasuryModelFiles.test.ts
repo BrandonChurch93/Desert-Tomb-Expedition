@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const TREASURY_ASSETS_DIR = resolve(process.cwd(), 'public/assets/treasury');
+
+function readGlbTriangles(filePath: string): { tris: number; meshNames: string[] } {
+  const buf = readFileSync(filePath);
+  expect(buf.toString('ascii', 0, 4)).toBe('glTF');
+  const jsonLen = buf.readUInt32LE(12);
+  const gltf = JSON.parse(buf.toString('utf8', 20, 20 + jsonLen)) as {
+    meshes?: Array<{
+      name?: string;
+      primitives?: Array<{ indices?: number; attributes?: Record<string, number> }>;
+    }>;
+    accessors?: Array<{ count: number }>;
+  };
+  let tris = 0;
+  const meshNames: string[] = [];
+  for (const m of gltf.meshes ?? []) {
+    if (m.name) meshNames.push(m.name);
+    for (const p of m.primitives ?? []) {
+      const count =
+        p.indices !== undefined
+          ? (gltf.accessors?.[p.indices]?.count ?? 0)
+          : (gltf.accessors?.[p.attributes?.POSITION ?? -1]?.count ?? 0);
+      tris += Math.floor(count / 3);
+    }
+  }
+  return { tris, meshNames };
+}
+
+describe('public/assets/treasury model files on disk (Ruling 488)', () => {
+  it('verifies every GLB + 3 PBR PNG maps directly from disk and enforces the 1,700,000 B folder cap', () => {
+    const files = readdirSync(TREASURY_ASSETS_DIR).sort();
+    const totalBytes = files.reduce(
+      (sum, f) => sum + statSync(resolve(TREASURY_ASSETS_DIR, f)).size,
+      0,
+    );
+    expect(totalBytes).toBeLessThanOrEqual(1_700_000);
+
+    const glbs = files.filter((f) => f.endsWith('.glb'));
+    expect(glbs.length).toBeGreaterThanOrEqual(9);
+
+    for (const glb of glbs) {
+      const stem = glb.slice(0, -4);
+      const { tris, meshNames } = readGlbTriangles(resolve(TREASURY_ASSETS_DIR, glb));
+      expect(tris).toBeGreaterThan(50);
+      expect(meshNames.length).toBeGreaterThan(0);
+
+      for (const suffix of ['_albedo.png', '_normal.png', '_orm.png']) {
+        const pngPath = resolve(TREASURY_ASSETS_DIR, `${stem}${suffix}`);
+        const buf = readFileSync(pngPath);
+        expect(buf.readUInt32BE(0)).toBe(0x89504e47);
+        expect(buf.readUInt32BE(16)).toBeGreaterThanOrEqual(128);
+        expect(buf.readUInt32BE(20)).toBeGreaterThanOrEqual(128);
+      }
+    }
+  });
+});

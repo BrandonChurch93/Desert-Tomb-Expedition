@@ -27,6 +27,15 @@ import {
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
 import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
+import { attachTreasuryClayJars, type LoadedTreasuryClayJars } from './clayJarsAsset';
+import { attachTreasurySpokedWheel, type LoadedTreasurySpokedWheel } from './spokedWheelAsset';
+import { attachTreasuryBanglesBeads, type TreasuryBanglesHandle } from './banglesBeadsAsset';
+import { attachTreasurySmallScorpions, type TreasurySmallScorpionsHandle } from './smallScorpionsAsset';
+import { attachTreasuryCoins, type TreasuryCoinsHandle } from './coinsAsset';
+import { attachTreasuryScarabs, type TreasuryScarabsHandle } from './scarabsAsset';
+import { attachTreasuryHeroChest, type LoadedTreasuryHeroChest } from './heroChestAsset';
+import { attachTreasuryBronzeArtifacts, type LoadedTreasuryBronzeArtifacts } from './bronzeArtifactsAsset';
+import { attachTreasuryScorpionJewel, type LoadedTreasuryScorpionJewel } from './scorpionJewelAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -68,6 +77,15 @@ export interface TreasuryUnitResult {
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
   readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
+  readonly getClayJarsAsset: () => LoadedTreasuryClayJars | null;
+  readonly getSpokedWheelAsset: () => LoadedTreasurySpokedWheel | null;
+  readonly getBanglesBeadsAsset: () => TreasuryBanglesHandle | null;
+  readonly getSmallScorpionsAsset: () => TreasurySmallScorpionsHandle | null;
+  readonly getCoinsAsset: () => TreasuryCoinsHandle | null;
+  readonly getScarabsAsset: () => TreasuryScarabsHandle | null;
+  readonly getHeroChestAsset: () => LoadedTreasuryHeroChest | null;
+  readonly getBronzeArtifactsAsset: () => LoadedTreasuryBronzeArtifacts | null;
+  readonly getScorpionJewelAsset: () => LoadedTreasuryScorpionJewel | null;
   readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
@@ -80,10 +98,23 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const seed = options.seed ?? TREASURY_DEFAULT_SEED;
   const tier: TreasuryTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
+  const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  const omitStandIns =
+    blenderIo !== null && options.figureTier !== false
+      ? {
+          clayJars: true,
+          spokedWheel: true,
+          banglesBeads: true,
+          smallScorpions: true,
+          coins: true,
+          scarabs: true,
+          heroChest: true,
+        }
+      : {};
 
   const atlas = createTreasuryTextureAtlas(seed, tier);
   const materials = createTreasuryMaterials(atlas, tier);
-  const built = buildTreasuryGeometry(materials, rng, tier);
+  const built = buildTreasuryGeometry(materials, rng, tier, omitStandIns);
 
   const group = new THREE.Group();
   group.name = `area_${TREASURY_AREA_ID}_${TREASURY_UNIT}`;
@@ -165,6 +196,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     );
   };
 
+  let smallScorpions: TreasurySmallScorpionsHandle | null = null;
+  let scarabs: TreasuryScarabsHandle | null = null;
+
   const update = (t: number): void => {
     lastTime = t;
     applySconceState(t);
@@ -202,9 +236,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           s.scale,
         ),
       );
-      built.smallScorpionsMesh.setMatrixAt(i, tmpMatrix);
+      built.smallScorpionsMesh?.setMatrixAt(i, tmpMatrix);
     }
-    built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
+    if (built.smallScorpionsMesh) built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
+    smallScorpions?.update(t);
 
     for (let i = 0; i < scarabSpecs.length; i++) {
       const s = scarabSpecs[i];
@@ -223,9 +258,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           s.scale,
         ),
       );
-      built.scarabsMesh.setMatrixAt(i, tmpMatrix);
+      built.scarabsMesh?.setMatrixAt(i, tmpMatrix);
     }
-    built.scarabsMesh.instanceMatrix.needsUpdate = true;
+    if (built.scarabsMesh) built.scarabsMesh.instanceMatrix.needsUpdate = true;
+    scarabs?.update(t);
   };
 
   // Initialize deterministic t = 0 state
@@ -252,12 +288,14 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   const chestClothMesh = built.meshes.find((m) => m.name === 'treasury_chest_lining_cloth') ?? null;
+  let scorpionJewel: LoadedTreasuryScorpionJewel | null = null;
   let chestOpenProgress = -1;
   let isJewelTaken = false;
   const syncChestInteriorVisibility = (): void => {
     const interiorVisible = chestOpenProgress !== 0;
     if (chestClothMesh) chestClothMesh.visible = interiorVisible;
     for (const m of built.jewelMeshes) m.visible = interiorVisible && !isJewelTaken;
+    if (scorpionJewel) scorpionJewel.mesh.visible = interiorVisible && !isJewelTaken;
   };
 
   const setChestOpen = (openProgress: number): void => {
@@ -279,7 +317,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
 
   let blenderAsset: LoadedBlenderAsset | null = null;
   let disposed = false;
-  const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
+  // Ruling 487: the depth-lighting pass on treasury.glb stays — code may light what is built;
+  // code may not draw what is not built.
   const applyTreasuryDepthLighting = (mat: THREE.MeshStandardMaterial, isHeroProp = false): void => {
     mat.onBeforeCompile = (shader) => {
       if (isHeroProp) {
@@ -878,6 +917,20 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           asset.material.normalScale.set(2.35, 2.35);
           applyTreasuryDepthLighting(asset.material);
           blenderAsset = installBlenderAsset(group, asset);
+          // Ruling 488: remove hidden never-drawn code fallbacks replaced by treasury.glb
+          // in normal runtime builds (shell-only unit tests pass figureTier: false to assert
+          // installBlenderAsset's hidden-stand-in contract on TREASURY_ASSET.replaces).
+          if (options.figureTier !== false) {
+            for (const dupName of TREASURY_ASSET.replaces) {
+              const dup = group.getObjectByName(dupName);
+              if (dup) {
+                dup.removeFromParent();
+                if ((dup as THREE.Mesh).isMesh) {
+                  (dup as THREE.Mesh).geometry.dispose();
+                }
+              }
+            }
+          }
         }
         return current();
       } catch (e) {
@@ -934,9 +987,100 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
   if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
 
+  const standInsActive = options.figureTier !== false && blenderIo !== null;
+  let clayJars: LoadedTreasuryClayJars | null = null;
+  const clayJarsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryClayJars(group, blenderIo, tier, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        clayJars = loaded;
+        return loaded !== null;
+      });
+
+  let spokedWheel: LoadedTreasurySpokedWheel | null = null;
+  const spokedWheelReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasurySpokedWheel(group, blenderIo, tier, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        spokedWheel = loaded;
+        return loaded !== null;
+      });
+
+  let banglesBeads: TreasuryBanglesHandle | null = null;
+  const banglesBeadsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryBanglesBeads(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        banglesBeads = loaded;
+        return loaded !== null;
+      });
+
+  const smallScorpionsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasurySmallScorpions(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        smallScorpions = loaded;
+        smallScorpions?.update(lastTime);
+        return loaded !== null;
+      });
+
+  let coins: TreasuryCoinsHandle | null = null;
+  const coinsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryCoins(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        coins = loaded;
+        return loaded !== null;
+      });
+
+  const scarabsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryScarabs(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        scarabs = loaded;
+        scarabs?.update(lastTime);
+        return loaded !== null;
+      });
+
+  let heroChest: LoadedTreasuryHeroChest | null = null;
+  const heroChestReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryHeroChest(group, blenderIo).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        heroChest = loaded;
+        return loaded !== null;
+      });
+
+  let bronzeArtifacts: LoadedTreasuryBronzeArtifacts | null = null;
+  const bronzeArtifactsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryBronzeArtifacts(group, blenderIo).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        bronzeArtifacts = loaded;
+        return loaded !== null;
+      });
+
+  const scorpionJewelReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryScorpionJewel(group, blenderIo).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        scorpionJewel = loaded;
+        syncChestInteriorVisibility();
+        return loaded !== null;
+      });
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    clayJars?.dispose(); clayJars = null;
+    spokedWheel?.dispose(); spokedWheel = null;
+    banglesBeads?.dispose(); banglesBeads = null;
+    smallScorpions?.dispose(); smallScorpions = null;
+    coins?.dispose(); coins = null;
+    scarabs?.dispose(); scarabs = null;
+    heroChest?.dispose(); heroChest = null;
+    bronzeArtifacts?.dispose(); bronzeArtifacts = null;
+    scorpionJewel?.dispose(); scorpionJewel = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -956,9 +1100,32 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
-    get blenderReady() { return Promise.all([shellReady, figureReady]).then(([shell]) => shell); },
+    get blenderReady() {
+      return Promise.all([
+        shellReady,
+        figureReady,
+        clayJarsReady,
+        spokedWheelReady,
+        banglesBeadsReady,
+        smallScorpionsReady,
+        coinsReady,
+        scarabsReady,
+        heroChestReady,
+        bronzeArtifactsReady,
+        scorpionJewelReady,
+      ]).then(([shell]) => shell);
+    },
     getBlenderAsset: () => blenderAsset,
     getFallenFigureAsset: () => figure,
+    getClayJarsAsset: () => clayJars,
+    getSpokedWheelAsset: () => spokedWheel,
+    getBanglesBeadsAsset: () => banglesBeads,
+    getSmallScorpionsAsset: () => smallScorpions,
+    getCoinsAsset: () => coins,
+    getScarabsAsset: () => scarabs,
+    getHeroChestAsset: () => heroChest,
+    getBronzeArtifactsAsset: () => bronzeArtifacts,
+    getScorpionJewelAsset: () => scorpionJewel,
     setFigureTier,
     setShellTier,
   };
