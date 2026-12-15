@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildBridgeUnit } from '../bridge';
 import { buildKeyroomUnit } from '../keyroom';
+import { applyKeyroomBlender, BK_KEYROOM_NODES } from '../bridge_keyroom/loader';
 import { buildPillarsUnit } from '../pillars';
 import {
   loadAndAttachHeroMechanisms,
@@ -256,5 +257,55 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
 
     pillars.dispose();
     keyroom.dispose();
+  });
+
+  it('keeps keyroom entry and exit door proxies non-drawing regardless of loadBridgeKeyroom vs mountGildedDoors order (Ruling 495a F)', async () => {
+    const makeFakeBkKeyroom = () => {
+      const root = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ name: 'bk_sandstone_blocks', color: 0xcc8822 });
+      for (const nodeName of Object.values(BK_KEYROOM_NODES)) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.25), mat);
+        mesh.name = nodeName;
+        root.add(mesh);
+      }
+      return root;
+    };
+    const fakeSource = (name: string) => new THREE.MeshStandardMaterial({ name, color: 0xcc8822 });
+    const loadGlb = async (url: string) => {
+      const id = Object.values(MECHANISM_ASSETS).find((a) => url.endsWith(a.filename))!.id;
+      return makeMockGlb(id);
+    };
+
+    for (const order of ['blender-first', 'mechanisms-first'] as const) {
+      const keyroom = buildKeyroomUnit({ tier: 'preview', seed: 1 });
+      const meshes: THREE.Object3D[] = [];
+      keyroom.group.traverse((o) => {
+        if (o instanceof THREE.Mesh) meshes.push(o);
+      });
+
+      let mechResult: Awaited<ReturnType<typeof loadAndAttachHeroMechanisms>>;
+      if (order === 'blender-first') {
+        applyKeyroomBlender({ group: keyroom.group, meshes }, makeFakeBkKeyroom(), fakeSource);
+        mechResult = await loadAndAttachHeroMechanisms({ keyroomRoot: keyroom.group }, { loadGlb });
+      } else {
+        mechResult = await loadAndAttachHeroMechanisms({ keyroomRoot: keyroom.group }, { loadGlb });
+        applyKeyroomBlender({ group: keyroom.group, meshes }, makeFakeBkKeyroom(), fakeSource);
+      }
+
+      for (const doorName of ['keyroom_door_entry', 'keyroom_door_exit'] as const) {
+        const standIn = keyroom.group.getObjectByName(doorName) as THREE.Mesh;
+        const mat = standIn.material as THREE.Material;
+        expect(Array.isArray(mat), `${order}:${doorName}`).toBe(false);
+        expect(mat.colorWrite, `${order}:${doorName}`).toBe(false);
+        expect(mat.depthWrite, `${order}:${doorName}`).toBe(false);
+        expect(mat.transparent, `${order}:${doorName}`).toBe(true);
+        expect(mat.opacity, `${order}:${doorName}`).toBe(0);
+      }
+      expect(keyroom.group.getObjectByName('hero_door_keyroom_exit'), order).toBeTruthy();
+      expect(keyroom.group.getObjectByName('hero_door_keyroom_entry'), order).toBeTruthy();
+
+      mechResult.dispose();
+      keyroom.dispose();
+    }
   });
 });
