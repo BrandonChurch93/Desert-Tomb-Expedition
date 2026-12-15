@@ -4581,7 +4581,7 @@
           "state": "built",
           "method": "mesh",
           "sourceBranch": "candidate/gallery-lit-air-motes-528b",
-          "sourceCommit": "84d9eb600deff7a1b3a951fef6f986549e5a547f",
+          "sourceCommit": "492c1d10fabeb12018248ecdc59bf0c9a181df19",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
