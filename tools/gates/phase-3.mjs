@@ -791,7 +791,9 @@ export default async function phase3({
     try {
       const partsDoc = JSON.parse(readText(root, 'parts/PARTS.json'));
       const galleryParts = partsDoc?.units?.gallery?.parts ?? [];
-      const standIns = galleryParts.filter((p) => p.state === 'stand-in');
+      const standIns = galleryParts.filter(
+        (p) => p.state === 'stand-in' && p.class !== 'light blocker',
+      );
       if (galleryParts.length > 0 && standIns.length === 0) {
         L.pass(`parts/PARTS.json gallery unit has 0 stand-ins left (${galleryParts.length} built/fallback parts)`);
       } else {

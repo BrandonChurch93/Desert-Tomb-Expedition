@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { BlockoutScene } from '../scenes/blockout';
 import {
+  LIGHT_BLOCKER_PART_CLASS,
   MESH_TO_PART_ID,
   PARTS_REGISTER,
   isDrawnAsStandIn,
@@ -54,15 +55,52 @@ function findFlagMismatches(root: THREE.Object3D, skipRoot?: THREE.Object3D): st
 }
 
 describe('parts/register — single source of truth for isStandIn from parts/PARTS.json', () => {
-  it('derives isPartStandIn strictly from PARTS.json state (built/fallback => false, stand-in/unmapped => true)', () => {
+  it('derives isPartStandIn strictly from PARTS.json state and light-blocker class (built/fallback/light-blocker => false, stand-in/unmapped => true)', () => {
     expect(PARTS_REGISTER.size).toBeGreaterThanOrEqual(100);
     for (const [id, entry] of PARTS_REGISTER.entries()) {
-      const expected = entry.state !== 'built' && entry.state !== 'fallback';
+      const expected =
+        entry.partClass !== LIGHT_BLOCKER_PART_CLASS &&
+        entry.state !== 'built' &&
+        entry.state !== 'fallback';
       expect(isPartStandIn(id)).toBe(expected);
     }
     expect(isPartStandIn(null)).toBe(true);
     expect(isPartStandIn(undefined)).toBe(true);
     expect(isPartStandIn('nonexistent.part.id')).toBe(true);
+  });
+
+  it('treats class "light blocker" rows (gallery.void-curtain) as non-stand-in when drawn with loaded geometry and map (Ruling 495a item N)', () => {
+    const entry = PARTS_REGISTER.get('gallery.void-curtain');
+    expect(entry).toBeDefined();
+    expect(entry?.partClass).toBe(LIGHT_BLOCKER_PART_CLASS);
+    expect(isPartStandIn('gallery.void-curtain')).toBe(false);
+
+    const group = new THREE.Group();
+    const loadedCurtain = makeLoadedMesh(
+      'gallery_void_curtain',
+      'gallery.void-curtain',
+      'assets/gallery/air/maps/void_curtain_albedo.png',
+    );
+    loadedCurtain.userData.isStandIn = true;
+    loadedCurtain.userData.standin = true;
+
+    const primitiveCurtain = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    primitiveCurtain.name = 'gallery_void_curtain_box';
+    primitiveCurtain.userData = { partId: 'gallery.void-curtain', isStandIn: false, standin: false };
+
+    group.add(loadedCurtain, primitiveCurtain);
+    syncStandInFlags(group);
+
+    expect(loadedCurtain.userData.isStandIn).toBe(false);
+    expect(loadedCurtain.userData.standin).toBe(false);
+    expect(primitiveCurtain.userData.isStandIn).toBe(true);
+    expect(primitiveCurtain.userData.standin).toBe(true);
+
+    loadedCurtain.geometry.dispose();
+    ((loadedCurtain.material as THREE.MeshStandardMaterial).map as THREE.Texture).dispose();
+    (loadedCurtain.material as THREE.Material).dispose();
+    primitiveCurtain.geometry.dispose();
+    (primitiveCurtain.material as THREE.Material).dispose();
   });
 
   it('maps every MESH_TO_PART_ID target to a valid row in parts/PARTS.json', () => {

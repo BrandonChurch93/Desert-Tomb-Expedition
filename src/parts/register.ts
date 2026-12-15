@@ -1,15 +1,18 @@
 /**
  * Single source of truth deriving mesh `isStandIn` / `standin` flags from `parts/PARTS.json`.
  *
- * Rule (Task 52):
- *   - `built` or `fallback` -> `isStandIn = false`
- *   - `stand-in`            -> `isStandIn = true`
- *   - no row in PARTS.json  -> `isStandIn = true` (left flagged until ruled on)
+ * Rule (Task 52, Ruling 490ad item 4b, Ruling 495a item N):
+ *   - `built` or `fallback`       -> `isStandIn = false`
+ *   - `class === "light blocker"` -> `isStandIn = false` (counted neither as built art nor as a stand-in)
+ *   - `stand-in`                  -> `isStandIn = true`
+ *   - no row in PARTS.json        -> `isStandIn = true` (left flagged until ruled on)
  */
 import * as THREE from 'three';
 import partsDoc from '../../parts/PARTS.json';
 
 export type PartState = 'built' | 'fallback' | 'stand-in';
+
+export const LIGHT_BLOCKER_PART_CLASS = 'light blocker';
 
 export interface PartRegisterEntry {
   readonly id: string;
@@ -17,6 +20,7 @@ export interface PartRegisterEntry {
   readonly state: PartState;
   readonly name: string;
   readonly method: string;
+  readonly partClass?: string;
   readonly codeMethodKind?: string;
   readonly methodSection?: string;
 }
@@ -46,6 +50,7 @@ for (const [unit, unitData] of Object.entries(partsDoc.units)) {
       state: part.state as PartState,
       name: part.name ?? part.id,
       method: typeof raw.method === 'string' ? raw.method : 'mesh',
+      ...(typeof raw.class === 'string' ? { partClass: raw.class } : {}),
       ...(typeof raw.codeMethodKind === 'string' ? { codeMethodKind: raw.codeMethodKind } : {}),
       ...(typeof raw.methodSection === 'string' ? { methodSection: raw.methodSection } : {}),
     });
@@ -56,13 +61,15 @@ export const PARTS_REGISTER: ReadonlyMap<string, PartRegisterEntry> = registerMa
 
 /**
  * Derive `isStandIn` strictly from `parts/PARTS.json`.
- * Any part whose row state is `built` or `fallback` returns `false`;
+ * Any part whose row state is `built` or `fallback`, or whose `class` is
+ * `"light blocker"` (Ruling 490ad item 4b / Ruling 495a item N), returns `false`;
  * `stand-in` or unmapped (`null` / unknown id) returns `true`.
  */
 export function isPartStandIn(partId: string | null | undefined): boolean {
   if (!partId) return true;
   const entry = registerMap.get(partId);
   if (!entry) return true;
+  if (entry.partClass === LIGHT_BLOCKER_PART_CLASS) return false;
   return entry.state !== 'built' && entry.state !== 'fallback';
 }
 
