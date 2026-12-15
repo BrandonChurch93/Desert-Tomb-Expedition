@@ -723,3 +723,11 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 ### Gallery Hall (Area 7) ceiling crack opening built assets (`gallery.the-long-crack-in-the-gallery-ceiling-with-its-s`, Ruling 534i)
 
 - **gallery.the-long-crack-in-the-gallery-ceiling-with-its-s** (203549 B added): `public/assets/gallery/air/ceiling_opening.glb` (199292 B, 6 meshes: `gallery_ceiling_opening_stone`, `gallery_ceiling_opening_lip`, `gallery_sand_mound`, `gallery_sand_mound_core`, `gallery_ceiling_opening_sand`, `gallery_sand_mound_dust`), `public/assets/gallery/air/maps/ceiling_opening_grain.png` (4257 B, 64x64 RGB), built deterministically by `pipeline/gallery/build_ceiling_crack_opening.py` (license: project original).
+
+### Hands Gold & Lapis Scorpion/Scarab Jewel (`hands.in-the-hand-gold-scorpion-jewel`, Ruling 512d)
+
+- `public/assets/props/scarab_relic.glb` (78,980 B, 2,152 tris, 1 draw call) — Blender-built gold and lapis scarab/scorpion relic GLB (`pipeline/blender/props/build_props.py`, manifest `public/assets/props/manifest.json`).
+- `public/assets/props/scarab_relic_albedo.png` (444,738 B) — 1024x1024 baked sRGB albedo map.
+- `public/assets/props/scarab_relic_normal.png` (389,222 B) — 1024x1024 baked tangent-space normal map.
+- `public/assets/props/scarab_relic_orm.png` (653,116 B) — 1024x1024 baked ORM map (AO/Roughness/Metallic).
+- Wired via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'jewel'`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.in-the-hand-gold-scorpion-jewel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`).
