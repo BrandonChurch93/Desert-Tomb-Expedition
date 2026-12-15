@@ -32,6 +32,7 @@ import { createBridgeTextureAtlas } from './textures';
 import { createBridgeEnvMap } from './envMap';
 import { createBridgeLitAir } from './air';
 import { applyBridgeBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
+import { loadAndApplyBridgeIronChains, type BridgeIronChainsApplied } from './ironChainsLoader';
 
 export interface BridgeBuildOptions {
   readonly seed?: number;
@@ -426,7 +427,29 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     material: p.material,
   }));
 
-  const blenderReady: Promise<boolean> =
+  let ironChainsApplied: BridgeIronChainsApplied | null = null;
+  const ironHardwareMesh = geom.allMeshes.find(
+    (m): m is THREE.Mesh => m.name === 'bridge_iron_hardware' && (m as THREE.Mesh).isMesh === true,
+  );
+  const ironChainsReady: Promise<boolean> =
+    typeof window !== 'undefined'
+      ? loadAndApplyBridgeIronChains(
+          blades.map((b) => b.chainsMesh),
+          ironHardwareMesh,
+          envMap,
+          () => disposed,
+        )
+          .then((applied) => {
+            ironChainsApplied = applied;
+            return applied !== null;
+          })
+          .catch((err) => {
+            console.warn('[bridge.ironChains] load failed; keeping stand-in chains:', err);
+            return false;
+          })
+      : Promise.resolve(false);
+
+  const shellReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? loadBridgeKeyroom()
           .then((loaded) => {
@@ -877,8 +900,14 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
           })
       : Promise.resolve(false);
 
+  const blenderReady: Promise<boolean> = Promise.all([shellReady, ironChainsReady]).then(
+    ([shellOk, chainsOk]) => shellOk && chainsOk,
+  );
+
   const dispose = (): void => {
     disposed = true;
+    ironChainsApplied?.dispose();
+    ironChainsApplied = null;
     blender?.undo();
     blender = null;
     for (const g of extraDisposables) g.dispose();

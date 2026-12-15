@@ -598,3 +598,11 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/bridge_keyroom/bridge_slabs_roughness.webp` — 512×512 weathered limestone roughness map.
 - `public/assets/bridge_keyroom/bridge_slabs_bump.webp` — 512×512 weathered limestone relief and fissure bump map.
 - Loaded by `src/world/bridge/slabsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download) and registered `built` in `parts/PARTS.json`.
+
+### Blade Bridge Iron Chains & Hardware (`bridge.iron-chains`)
+
+- `public/assets/bridge_keyroom/bridge_iron_chains.glb` — Crafted forged-iron pendulum chains (`bridge_pendulum_chains`, 5,304 tris, shared across all 4 pendulum blades) and ceiling anchor plates / clevis ears / pivot pins / pull-chain wall bracket & pulley (`bridge_iron_hardware`, 1,044 tris).
+- `public/assets/bridge_keyroom/bridge_iron_albedo.webp` — 512×512 hammered wrought dark iron albedo map with warm forge-scale and crevice patina.
+- `public/assets/bridge_keyroom/bridge_iron_roughness.webp` — 512×512 forged iron roughness map.
+- `public/assets/bridge_keyroom/bridge_iron_bump.webp` — 512×512 hammered iron dimple and forge-grain bump map.
+- Loaded by `src/world/bridge/ironChainsLoader.ts` (`BRIDGE_IRON_CHAINS_ASSETS`), wired in `src/world/bridge/index.ts` using plain `THREE.MeshStandardMaterial` (0 new shader programs). Replaces `bridge_pendulum_chains_0..3` and `bridge_iron_hardware`. Marked `built` in `parts/PARTS.json`.
