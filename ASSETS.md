@@ -723,3 +723,9 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 ### Gallery Hall (Area 7) ceiling crack opening built assets (`gallery.the-long-crack-in-the-gallery-ceiling-with-its-s`, Ruling 534i)
 
 - **gallery.the-long-crack-in-the-gallery-ceiling-with-its-s** (203549 B added): `public/assets/gallery/air/ceiling_opening.glb` (199292 B, 6 meshes: `gallery_ceiling_opening_stone`, `gallery_ceiling_opening_lip`, `gallery_sand_mound`, `gallery_sand_mound_core`, `gallery_ceiling_opening_sand`, `gallery_sand_mound_dust`), `public/assets/gallery/air/maps/ceiling_opening_grain.png` (4257 B, 64x64 RGB), built deterministically by `pipeline/gallery/build_ceiling_crack_opening.py` (license: project original).
+
+### Dig Camp Sunset Sky Backdrop (`camp.sunset-sky-backdrop`, Ruling 528c)
+
+Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sky.py`, zero `bpy`), loaded by `src/world/camp/materials.ts` (manifest `src/world/camp/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/camp/camp_sunset_sky.webp` — 512×256 baked RGBA golden-dusk sky gradient, cirrus cloud wisps, and far-horizon mesa silhouettes map.
