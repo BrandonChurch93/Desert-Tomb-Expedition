@@ -80,14 +80,15 @@ function tagCampMesh(
   partId: string,
   castShadow = true,
   receiveShadow = true,
+  isStandIn = true,
 ): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = name;
   mesh.castShadow = castShadow;
   mesh.receiveShadow = receiveShadow;
   mesh.userData = {
-    isStandIn: true,
-    standin: true,
+    isStandIn,
+    standin: isStandIn,
     unit: CAMP_UNIT,
     areaId: CAMP_AREA_ID,
     partId,
@@ -138,6 +139,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     'camp.ground-shadows',
     false,
     false,
+    true,
   );
   groundShadowMesh.renderOrder = 1;
   let campPropsLoaded = false;
@@ -599,6 +601,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             return null;
           }),
           waitForSharedFlameMaps(),
+          atlas.groundShadowReady,
           materials.desertHazeReady,
         ]).then(
           ([
@@ -713,6 +716,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             );
             if (shadowCastersLoaded) {
               campPropsLoaded = true;
+              groundShadowMesh.userData.isStandIn = false;
+              groundShadowMesh.userData.standin = false;
               groundShadowMesh.visible = true;
             }
             if (oilLamp && mapTable) {
