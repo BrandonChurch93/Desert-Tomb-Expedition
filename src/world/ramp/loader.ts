@@ -1894,137 +1894,24 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
  * warm lit far-cheek tunnel thickness, chiseled plaster bevel lip, and soft outer AO feather
  * tinted per hole to match the baked corridor lighting along z (28 tris, 1 draw call).
  */
-function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ dispose(): void }> } {
+async function loadRampDartBezels(
+  baseUrl: string,
+  texLoader: THREE.TextureLoader,
+): Promise<{ group: THREE.Group; disposables: Array<{ dispose(): void }> }> {
   const group = new THREE.Group();
   group.name = 'ramp_dart_bezels';
+  group.userData = { unit: 'ramp', areaId: '3', baked: true, isStandIn: false, standin: false };
   const disposables: Array<{ dispose(): void }> = [];
 
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
-  const half = (size - 1) * 0.5;
-  for (let py = 0; py < size; py++) {
-    const ny = (py - half) / half; // -1 (bottom) .. +1 (top) with flipY=false? DataTexture y=0 is bottom
-    for (let px = 0; px < size; px++) {
-      // u = 0 is -z (deeper down ramp), u = 1 is +z (toward entrance)
-      const nx = (px - half) / half; // -1 (-z) .. +1 (+z)
-      const a = Math.atan2(ny, nx);
-      const chip = 1.0 + 0.045 * Math.sin(3 * a + 0.7) + 0.03 * Math.cos(5 * a - 1.1);
-      const r = Math.hypot(nx, ny) / chip;
-
-      let R = 0;
-      let G = 0;
-      let B = 0;
-      let A = 0;
-
-      if (r < 0.46) {
-        // Deep recessed stone bore with warm-ochre cylindrical bounce on far (-z) tunnel wall like S03
-        const cheek = Math.max(0, -nx * 0.76 - ny * 0.28) * Math.max(0, (r - 0.22) / 0.24);
-        R = 0.012 + 0.125 * cheek;
-        G = 0.009 + 0.088 * cheek;
-        B = 0.006 + 0.048 * cheek;
-        A = 1.0;
-      } else if (r < 0.68) {
-        // Warm recessed carved limestone bevel cheek: shadowed near (+z) & upper (+y) cheek,
-        // warm ochre sandstone bounce on far (-z) & lower (-y) inner lip matching S03
-        const t = (r - 0.46) / 0.22; // 0 = bore edge, 1 = outer lip
-        const litCheek = 0.5 + 0.5 * (-nx * 0.78 - ny * 0.48);
-        const base = 0.07 + 0.52 * Math.pow(t, 0.85) * (0.22 + 0.78 * litCheek);
-        R = base * 1.05;
-        G = base * 0.79;
-        B = base * 0.46;
-        A = 1.0;
-      } else if (r < 0.82) {
-        // Chiseled stucco rim transitioning smoothly into weathered plaster
-        const t = (r - 0.68) / 0.14;
-        const rimHi = Math.max(0, -nx * 0.58 - ny * 0.52) * (1 - t);
-        const shadow = 0.28 + 0.28 * rimHi;
-        R = shadow * 1.04;
-        G = shadow * 0.78;
-        B = shadow * 0.46;
-        A = 1.0 - 0.52 * t * t;
-      } else if (r < 0.98) {
-        // Soft outer feathered AO collar — dissolves cleanly into the mural plaster with zero dark ring
-        const t = (r - 0.82) / 0.16;
-        const smooth = (1 - t) * (1 - t);
-        R = 0.30;
-        G = 0.22;
-        B = 0.13;
-        A = 0.36 * smooth;
-      }
-
-      const idx = (py * size + px) * 4;
-      data[idx] = Math.round(Math.min(1, Math.max(0, R)) * 255);
-      data[idx + 1] = Math.round(Math.min(1, Math.max(0, G)) * 255);
-      data[idx + 2] = Math.round(Math.min(1, Math.max(0, B)) * 255);
-      data[idx + 3] = Math.round(Math.min(1, Math.max(0, A)) * 255);
-    }
-  }
-
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const [gltf, tex] = await Promise.all([
+    new GLTFLoader().loadAsync(`${baseUrl}/dart_holes.glb`),
+    loadTexture(texLoader, `${baseUrl}/maps/dart_holes_albedo.webp`, THREE.SRGBColorSpace, false, 1),
+  ]);
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = false;
   tex.needsUpdate = true;
   disposables.push(tex);
-
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const colors: number[] = [];
-  const indices: number[] = [];
-
-  const count = RAMP_DART_HOLES.holeCountPerWall;
-  const z0 = -6.312;
-  const y0 = 0.608;
-  const dz = -0.6;
-  const dy = -0.075;
-  const halfSize = 0.098;
-
-  let vBase = 0;
-  for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
-    const side = sideIdx === 0 ? -1 : 1; // -1 = left wall, +1 = right wall
-    const xPos = side * 2.240;
-    for (let i = 0; i < count; i++) {
-      const cz = z0 + i * dz;
-      const cy = y0 + i * dy;
-
-      // Match baked corridor wall luminance at (side, cz): warm sunbeam + brazier spill + depth falloff
-      const sunBoost = Math.exp(-((cz + 7.2) ** 2) / 14.0) * (side > 0 ? 0.34 : 0.18);
-      const brazierBoost = side > 0 ? Math.exp(-((cz + 5.6) ** 2) / 6.0) * 0.32 : Math.exp(-((cz + 5.6) ** 2) / 9.0) * 0.10;
-      const depthDim = 0.92 - 0.24 * (i / Math.max(1, count - 1));
-      const rCol = Math.min(1.12, (0.76 + sunBoost + brazierBoost * 1.15) * depthDim);
-      const gCol = Math.min(1.02, (0.70 + sunBoost * 0.92 + brazierBoost * 0.78) * depthDim);
-      const bCol = Math.min(0.90, (0.62 + sunBoost * 0.78 + brazierBoost * 0.40) * depthDim);
-
-      // 4 corners: u=0 is -z (cz - halfSize), u=1 is +z (cz + halfSize); v=0 is bottom, v=1 is top
-      const corners: Array<[number, number, number, number]> = [
-        [cy - halfSize, cz - halfSize, 0, 0],
-        [cy - halfSize, cz + halfSize, 1, 0],
-        [cy + halfSize, cz + halfSize, 1, 1],
-        [cy + halfSize, cz - halfSize, 0, 1],
-      ];
-      for (const [py, pz, u, v] of corners) {
-        positions.push(xPos, py, pz);
-        uvs.push(u, v);
-        colors.push(rCol, gCol, bCol);
-      }
-      if (side < 0) {
-        // Left wall faces +x: (v2 - v0) x (v1 - v0) = (0, +1, +1) x (0, 0, +1) = (+1, 0, 0)
-        indices.push(vBase, vBase + 2, vBase + 1, vBase, vBase + 3, vBase + 2);
-      } else {
-        // Right wall faces -x: (v1 - v0) x (v2 - v0) = (0, 0, +1) x (0, +1, +1) = (-1, 0, 0)
-        indices.push(vBase, vBase + 1, vBase + 2, vBase, vBase + 2, vBase + 3);
-      }
-      vBase += 4;
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geo.setIndex(indices);
-  disposables.push(geo);
 
   const mat = new THREE.MeshBasicMaterial({
     name: 'ramp_dart_bezels_mat',
@@ -2039,11 +1926,19 @@ function createRampDartBezels(): { group: THREE.Group; disposables: Array<{ disp
   });
   disposables.push(mat);
 
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = 'ramp_dart_bezels_mesh';
-  mesh.renderOrder = 1;
-  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(mesh);
+  gltf.scene.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) m.dispose();
+    }
+    obj.material = mat;
+    obj.name = 'ramp_dart_bezels_mesh';
+    obj.renderOrder = 1;
+    obj.userData = { unit: 'ramp', areaId: '3', baked: true, isStandIn: false, standin: false };
+    disposables.push(obj.geometry);
+  });
+  group.add(gltf.scene);
 
   return { group, disposables };
 }
@@ -3289,10 +3184,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     textures.push(t);
     return t;
   };
-  const [gltf, pack0, pack1] = await Promise.all([
+  const [gltf, pack0, pack1, dartBezels] = await Promise.all([
     new GLTFLoader().loadAsync(`${baseUrl}/${manifest.mesh}`),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false, 1).then(keep),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false, 1).then(keep),
+    loadRampDartBezels(baseUrl, texLoader),
   ]);
 
   const uniforms = createRampLightUniforms();
@@ -4077,7 +3973,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const sandFeather = createRampSandFeatherStrips(getSandWallCrest);
   group.add(sandFeather.group);
 
-  const dartBezels = createRampDartBezels();
   group.add(dartBezels.group);
 
   const depthHaze = createRampDepthHaze();
