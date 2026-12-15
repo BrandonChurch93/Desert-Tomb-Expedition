@@ -29,6 +29,14 @@ export const BURIAL_GOLD_WALL_ASSET_PATHS = {
   trimOrm: '/assets/burial/chamber/burial_trim_orm.png',
 } as const;
 
+/** Canonical asset paths for `burial.lock-at-the-foot-of-the-sarcophagus` (Rule 56 manifest). */
+export const BURIAL_SARCOPHAGUS_LOCK_ASSET_PATHS = {
+  lockGlb: '/assets/burial/chamber/burial_sarcophagus_lock.glb',
+  bronzeAlbedo: '/assets/burial/chamber/burial_bronze_albedo.png',
+  bronzeNormal: '/assets/burial/chamber/burial_bronze_normal.png',
+  bronzeOrm: '/assets/burial/chamber/burial_bronze_orm.png',
+} as const;
+
 /** CHOSEN: how strongly the baked firelight is shown (times the sheet's own scale, times pi for irradiance). */
 export const BURIAL_CHAMBER_LIGHT_GAIN = 1.0;
 /** CHOSEN: share of the baked firelight that polished metal throws back (the gold walls). */

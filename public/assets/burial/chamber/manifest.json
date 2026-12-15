@@ -21,7 +21,7 @@
     },
     "burial_sarcophagus_lock": {
       "glb": "burial_sarcophagus_lock.glb",
-      "triangles": 512,
+      "triangles": 720,
       "moves": false
     }
   },
@@ -115,9 +115,9 @@
     "bytesMax": 15728640
   },
   "totals": {
-    "triangles": 5660,
-    "bytes": 8366527,
-    "megabytes": 7.979
+    "triangles": 5868,
+    "bytes": 8183364,
+    "megabytes": 7.804
   },
   "files": [
     {
@@ -147,10 +147,10 @@
     {
       "path": "public/assets/burial/chamber/burial_sarcophagus_lock.glb",
       "kind": "model",
-      "bytes": 29076,
-      "sha256": "9aef28fc0d032bfd31f77841b75e50dabf0c026fa7715487ff6f492b9cfacae0",
+      "bytes": 91968,
+      "sha256": "ae1593d4cac7d0bcbbd3903bd3906fa614b5937b7eb166b556c76a41c0274908",
       "mesh": "burial_sarcophagus_lock",
-      "triangles": 512
+      "triangles": 720
     },
     {
       "path": "public/assets/burial/chamber/burial_gold_albedo.png",
@@ -260,22 +260,22 @@
     {
       "path": "public/assets/burial/chamber/burial_bronze_albedo.png",
       "kind": "albedo",
-      "bytes": 199767,
-      "sha256": "2c643d68803a7c8649f832b0e3646f24149af5884f5a129f6877c584106c9c10",
+      "bytes": 116832,
+      "sha256": "3e9391bc49e44d24322d03f5f090ea6424c48893a4ccda9edf660401d9e7f69d",
       "material": "burial_bronze"
     },
     {
       "path": "public/assets/burial/chamber/burial_bronze_normal.png",
       "kind": "normal",
-      "bytes": 207939,
-      "sha256": "b3a4434cdd661db047a2166c8076b055135a6e2090fa4ba6550c7f89e1013233",
+      "bytes": 129644,
+      "sha256": "00e7ddc213db074198fabbe0c828db064b157ef653ee4953413bfdb150cd7eeb",
       "material": "burial_bronze"
     },
     {
       "path": "public/assets/burial/chamber/burial_bronze_orm.png",
       "kind": "orm",
-      "bytes": 159671,
-      "sha256": "a6e257e09d0398a468876db11d97dccdecc864857983eb2b180a8af230f2d167",
+      "bytes": 74846,
+      "sha256": "5a916d71f205f9528d8b5a91835ce01ea08edbda8cf10a76086579f6d66d4f8e",
       "material": "burial_bronze"
     },
     {
