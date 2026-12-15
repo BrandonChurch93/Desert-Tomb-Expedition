@@ -12,10 +12,10 @@ export const TREASURY_CLAY_JARS_BASE_URL = '/assets/treasury';
 export const TREASURY_CLAY_JARS_ID = 'treasury_clay_jars';
 export const TREASURY_CLAY_JARS_PART_ID = 'treasury.clay-jars-and-vases';
 export const TREASURY_CLAY_JARS_URLS = {
-  glb: `${TREASURY_CLAY_JARS_BASE_URL}/clay_jars.glb`,
-  albedo: `${TREASURY_CLAY_JARS_BASE_URL}/clay_jars_albedo.png`,
-  normal: `${TREASURY_CLAY_JARS_BASE_URL}/clay_jars_normal.png`,
-  orm: `${TREASURY_CLAY_JARS_BASE_URL}/clay_jars_orm.png`,
+  glb: '/assets/treasury/clay_jars.glb',
+  albedo: '/assets/treasury/clay_jars_albedo.png',
+  normal: '/assets/treasury/clay_jars_normal.png',
+  orm: '/assets/treasury/clay_jars_orm.png',
 } as const;
 export const TREASURY_CLAY_JARS_REPLACES = [
   'treasury_clay_amphorae',
