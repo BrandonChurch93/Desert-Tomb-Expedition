@@ -27,6 +27,10 @@ import {
 } from './spec';
 import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
+import {
+  loadKeyroomCeilingCavityAsset,
+  type LoadedKeyroomCeilingCavityAsset,
+} from './ceilingCavityLoader';
 import { waitForExitSlabReady } from './exitSlab';
 import {
   loadKeyroomSandCurtainsAsset,
@@ -155,6 +159,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
   let blender: BkApplied | null = null;
+  let loadedCeilingCavity: LoadedKeyroomCeilingCavityAsset | null = null;
+  const initialCavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
+  if (initialCavityMesh) {
+    initialCavityMesh.userData.partId = 'keyroom.ceiling-cavity';
+  }
   let heroCounterweightWeathered = false;
   let heroTombKeyPolished = false;
   const tmpMatrix = new THREE.Matrix4();
@@ -1077,7 +1086,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [sandCurtainsAsset, sandMaps] = await Promise.all([
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps] = await Promise.all([
+              loadKeyroomCeilingCavityAsset().catch((err) => {
+                console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
+                return null;
+              }),
               loadKeyroomSandCurtainsAsset().catch((err) => {
                 console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
                 return null;
@@ -1089,9 +1102,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               waitForExitSlabReady(),
             ]);
             if (disposed) {
+              ceilingCavityAsset?.dispose();
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
               return false;
+            }
+            if (ceilingCavityAsset) {
+              loadedCeilingCavity = ceilingCavityAsset;
+              const cavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
+              if (cavityMesh instanceof THREE.Mesh) {
+                cavityMesh.geometry.dispose();
+                cavityMesh.geometry = ceilingCavityAsset.geometry;
+                cavityMesh.userData.partId = 'keyroom.ceiling-cavity';
+              }
+              const bkBlocksMat = loaded.material('bk_sandstone_blocks', true);
+              if (bkBlocksMat instanceof THREE.MeshStandardMaterial && bkBlocksMat.map) {
+                materials.ceilingCavity.map = bkBlocksMat.map;
+                materials.ceilingCavity.needsUpdate = true;
+              }
             }
             if (sandCurtainsAsset) {
               loadedSandCurtains = sandCurtainsAsset;
@@ -1119,6 +1147,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const dispose = (): void => {
     disposed = true;
+    loadedCeilingCavity?.dispose();
+    loadedCeilingCavity = null;
     loadedSandCurtains?.dispose();
     loadedSandCurtains = null;
     loadedSharedSandMaps?.dispose();

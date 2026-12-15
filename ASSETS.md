@@ -711,3 +711,5 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 - `public/assets/bridge_keyroom/bridge_far_door_gilded_roughness.webp` — 512×512 burnished antique gold roughness map (gleaming 0.16–0.32 metallic crests, 0.65–0.78 antique bronze crevices).
 - `public/assets/bridge_keyroom/bridge_far_door_gilded_bump.webp` — 512×512 architectural fluting, sun-disc bezel, and hammered planishing bump map.
 - Loaded by `src/world/bridge/index.ts` via `src/world/bridge/farDoorGildedLoader.ts` in the deferred `bridge_keyroom` group (0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs).
+
+- **keyroom.ceiling-cavity** (26004 B): `public/assets/keyroom/ceiling_cavity.glb` (paired with existing `public/assets/bridge_keyroom/blocks_albedo.png`).
