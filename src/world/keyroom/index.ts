@@ -32,6 +32,10 @@ export interface KeyroomBuildOptions {
   readonly torchesLit?: boolean;
   /** Initial spiked ceiling underside height Y in metres (defaults to rest -0.5; use -1.2 for S07 state). */
   readonly initialCeilingY?: number;
+  /** When true (live deferred mode), generate procedural textures across yielded ticks (<= 50 ms/tick). */
+  readonly deferTextures?: boolean;
+  /** Optional per-tick budget in ms when deferTextures is true. */
+  readonly textureTickBudgetMs?: number;
 }
 
 export interface KeyroomBudgetStats {
@@ -59,10 +63,14 @@ export interface KeyroomUnitResult {
   readonly setDoorDrop: (entryProgress: number, exitProgress: number) => void;
   readonly setKeyTaken: (taken: boolean) => void;
   /**
-   * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
-   * false if the unit stays as built in code (no window, a failed fetch, a missing node).
+   * Settles once the Blender-made parts (public/assets/bridge_keyroom) and procedural textures are on:
+   * true if Blender parts were put on, false if the unit stays as built in code.
    */
   readonly blenderReady: Promise<boolean>;
+  /** Settles once all procedural Key Room textures have finished generating. */
+  readonly texturesReady: Promise<void>;
+  /** Longest single tick spent generating Key Room textures (ms). */
+  readonly getTextureMaxTickMs: () => number;
 }
 
 /**
@@ -74,7 +82,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const tier: KeyroomTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
 
-  const atlas = createKeyroomTextureAtlas(seed, tier);
+  const atlas = createKeyroomTextureAtlas(seed, tier, {
+    deferGeneration: options.deferTextures ?? false,
+    tickBudgetMs: options.textureTickBudgetMs,
+  });
   const materials = createKeyroomMaterials(atlas);
   const built = buildKeyroomGeometry(materials, rng, tier);
 
@@ -537,8 +548,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
-      ? loadBridgeKeyroom()
-          .then((loaded) => {
+      ? Promise.all([loadBridgeKeyroom(), atlas.ready])
+          .then(([loaded]) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
             // Keep our sculpted rough-hewn recessed stone monolith, slender patinated bronze spikes,
@@ -1034,6 +1045,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   return {
     blenderReady,
+    texturesReady: atlas.ready,
+    getTextureMaxTickMs: atlas.getMaxTickMs,
     group,
     spikedCeiling: built.spikedCeiling,
     keyPedestal: built.keyPedestal,
