@@ -329,6 +329,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['escape_sand_cones', 'escape.sand-streams'],
   ['escape_sand_flood_interior', 'escape.sand-streams'],
   ['escape_sand_flood_ramp', 'escape.sand-streams'],
+  ['escape_debris_sparks', 'escape.debris-sparks'],
 
   // Scorpion
   ['scorpion.giant-scorpion', 'scorpion.giant-scorpion'],
