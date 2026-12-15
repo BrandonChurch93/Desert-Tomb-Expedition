@@ -22,6 +22,8 @@ import {
 } from './spec';
 
 export const RAMP_BASE_URL = '/assets/ramp';
+export const RAMP_COBWEBS_GLB_URL = '/assets/ramp/cobwebs.glb';
+export const RAMP_COBWEBS_ALBEDO_URL = '/assets/pillars_treasury/hall_cobweb_albedo.png';
 /** [brazier, torch left first, torch right, torch left second], then the doorway's shaft and its soft spill. */
 export const RAMP_LAYER_IDS = ['fire_0', 'fire_1', 'fire_2', 'fire_3', 'daylight', 'spill'] as const;
 export const RAMP_FIRE_LAYER_COUNT = 4;
@@ -2370,9 +2372,14 @@ function createRampDepthHaze(): {
 
 /**
  * Delicate corner-draped gossamer cobwebs tucked tightly into the upper wall-to-ceiling corners (matching S03),
- * merged into a single draw call (8 tris) using a corner-anchored catenary silk shader (zero circular bullseyes).
+ * loaded from the sculpted GLB asset (`/assets/ramp/cobwebs.glb`, 416 tris, 1 draw call) and mapped with the
+ * shared corner-anchored cobweb texture (`/assets/pillars_treasury/hall_cobweb_albedo.png`) using a standard
+ * `MeshBasicMaterial` (zero custom shaders).
  */
-function createRampCornerCobwebs(): {
+function mountRampCornerCobwebs(
+  cobwebsScene: THREE.Group,
+  cobwebAlbedo: THREE.Texture,
+): {
   group: THREE.Group;
   disposables: (THREE.BufferGeometry | THREE.Material)[];
 } {
@@ -2381,118 +2388,35 @@ function createRampCornerCobwebs(): {
   group.name = 'ramp_corner_cobwebs';
   group.userData = { unit: 'ramp', areaId: '3', baked: true };
 
-  const mat = new THREE.ShaderMaterial({
+  const mat = new THREE.MeshBasicMaterial({
     name: 'ramp_baked_cobwebs_mat',
+    map: cobwebAlbedo,
+    color: new THREE.Color(0xc8ae84),
     transparent: true,
+    opacity: 0.45,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: {
-      uColor: { value: new THREE.Color(0xc8ae84) },
-      uOpacity: { value: 0.17 },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      varying vec2 vUv;
-
-      void main() {
-        // Corner anchor sits at UV (0.0, 1.0): u runs inward along ceiling, (1-v) runs downward along wall
-        float cx = vUv.x;
-        float cy = 1.0 - vUv.y;
-        float r = length(vec2(cx, cy));
-        float ang = atan(cy, max(cx, 0.0001)); // 0 along ceiling -> pi/2 along wall
-
-        // Soft triangular corner envelope fading smoothly to zero well before all quad edges
-        float diag = cx + cy;
-        float env = (1.0 - smoothstep(0.42, 0.88, diag))
-          * smoothstep(0.01, 0.09, cx)
-          * smoothstep(0.01, 0.09, cy)
-          * smoothstep(0.03, 0.14, r);
-
-        // Organic torn-silk breakage mask so strands fray asymmetrically rather than forming regular Halloween rings
-        float tatter = smoothstep(
-          0.16,
-          0.76,
-          0.52 + 0.28 * sin(ang * 5.3 + r * 9.0 + 1.1) + 0.24 * cos(ang * 3.1 - r * 14.0 + 2.4)
-        );
-
-        // Hair-fine irregular radial anchor threads radiating from the wall-ceiling corner
-        float spokePhase = ang * (4.3 / 1.5707963) + 0.28 * sin(ang * 3.4 + 0.9);
-        float spokeDist = abs(fract(spokePhase) - 0.5);
-        float spoke = (1.0 - smoothstep(0.0, 0.015 / max(r, 0.14) + 0.016, spokeDist)) * (0.45 + 0.55 * tatter);
-
-        // Wispy, broken sagging catenary cross-strands draped unevenly between wall and ceiling
-        float sag = 0.095 * sin(ang * 2.0) + 0.032 * sin(ang * 7.0 + 0.6);
-        float catR = r + sag;
-        float ringPhase = catR * 4.3 + 0.22 * sin(ang * 3.2);
-        float ringDist = abs(fract(ringPhase) - 0.5);
-        float ring = (1.0 - smoothstep(0.0, 0.036, ringDist)) * smoothstep(0.14, 0.26, r) * tatter;
-
-        // Soft dusty gossamer veil tucked into the ceiling-wall shadow pocket
-        float veil = 0.18 * (1.0 - smoothstep(0.06, 0.62, r)) * (0.65 + 0.35 * tatter);
-        float alpha = clamp((veil + spoke * 0.44 + ring * 0.54) * env * uOpacity, 0.0, 1.0);
-        if (alpha < 0.004) discard;
-        gl_FragColor = vec4(uColor, alpha);
-      }
-    `,
   });
   mat.userData.softWeb = true;
   disposables.push(mat);
 
-  const placements: Array<{ side: -1 | 1; z: number; w: number; h: number }> = [
-    { side: -1, z: -8.56, w: 0.88, h: 0.78 },
-    { side: -1, z: -12.06, w: 0.76, h: 0.68 },
-    { side: 1, z: -8.56, w: 0.80, h: 0.72 },
-    { side: 1, z: -15.56, w: 0.72, h: 0.64 },
-  ];
-
-  const geos: THREE.BufferGeometry[] = [];
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const e = new THREE.Euler(0, 0, 0, 'YXZ');
-  const s = new THREE.Vector3(1, 1, 1);
-
-  for (const p of placements) {
-    // Pin UV (0, 1) directly into the wall-ceiling corner (x = ±2.25, y = 4.18 above floor)
-    const [wx, wy, wz] = rampSurfacePoint(
-      p.side * (RAMP_BOUNDS.halfWidth - p.w * 0.48),
-      p.z,
-      4.18 - p.h * 0.48,
-    );
-    const geo = new THREE.PlaneGeometry(p.w, p.h);
-    // For right-side webs (side === +1), flip U so u=0 sits against the +X wall
-    if (p.side === 1) {
-      const uvAttr = geo.attributes.uv as THREE.BufferAttribute;
-      for (let i = 0; i < uvAttr.count; i++) {
-        uvAttr.setX(i, 1.0 - uvAttr.getX(i));
-      }
-      uvAttr.needsUpdate = true;
+  cobwebsScene.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) return;
+    if (Array.isArray(node.material)) {
+      for (const m of node.material) m.dispose();
+    } else if (node.material) {
+      node.material.dispose();
     }
-    e.set(RAMP_TILT_X_RAD, -p.side * 0.10, 0, 'YXZ');
-    q.setFromEuler(e);
-    m.compose(new THREE.Vector3(wx, wy, wz), q, s);
-    geo.applyMatrix4(m);
-    geos.push(geo);
-  }
+    node.material = mat;
+    node.name = 'ramp_corner_cobwebs_merged';
+    node.renderOrder = 5;
+    node.castShadow = false;
+    node.receiveShadow = false;
+    node.userData = { unit: 'ramp', areaId: '3', baked: true };
+    disposables.push(node.geometry);
+  });
 
-  const merged = mergeGeometries(geos, false);
-  for (const g of geos) g.dispose();
-  if (merged) {
-    disposables.push(merged);
-    const mesh = new THREE.Mesh(merged, mat);
-    mesh.name = 'ramp_corner_cobwebs_merged';
-    mesh.renderOrder = 5;
-    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-    group.add(mesh);
-  }
-
+  group.add(cobwebsScene);
   return { group, disposables };
 }
 
@@ -3289,10 +3213,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     textures.push(t);
     return t;
   };
-  const [gltf, pack0, pack1] = await Promise.all([
+  const [gltf, pack0, pack1, cobwebsGltf, cobwebAlbedo] = await Promise.all([
     new GLTFLoader().loadAsync(`${baseUrl}/${manifest.mesh}`),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false, 1).then(keep),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false, 1).then(keep),
+    new GLTFLoader().loadAsync(baseUrl === RAMP_BASE_URL ? RAMP_COBWEBS_GLB_URL : `${baseUrl}/cobwebs.glb`),
+    loadTexture(texLoader, RAMP_COBWEBS_ALBEDO_URL, THREE.SRGBColorSpace, false, 1).then(keep),
   ]);
 
   const uniforms = createRampLightUniforms();
@@ -4083,7 +4009,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const depthHaze = createRampDepthHaze();
   group.add(depthHaze.group);
 
-  const cornerCobwebs = createRampCornerCobwebs();
+  const cornerCobwebs = mountRampCornerCobwebs(cobwebsGltf.scene, cobwebAlbedo);
   group.add(cornerCobwebs.group);
 
   const ceilingCorbels = createRampCeilingCorbels(getSandWallCrest);
