@@ -4338,19 +4338,41 @@
           "unit": "gallery",
           "id": "gallery.floor-mist",
           "name": "Gallery floor mist sheets",
-          "state": "stand-in",
-          "method": "code",
+          "state": "built",
+          "method": "mesh",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "src/world/gallery/polish.ts",
-              "sha256": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
+              "path": "public/assets/gallery/air/floor_mist.glb",
+              "sha256": "70751a776c518088c2c1ebb427a49cc771f0cb279277158e755f8de2f0df914b",
+              "bytes": 40624,
+              "script": "pipeline/blender/gallery_hall/make_floor_mist.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/floor_mist_shape.png",
+              "sha256": "043ce96c89df772734bda8d6dc3d68fc6171294f568209a3073e9e0956d637e7",
+              "bytes": 37261,
+              "script": "pipeline/blender/gallery_hall/make_floor_mist.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/floor_mist_density.png",
+              "sha256": "c039f39d09815b7d6f55c934957c9a894da227fc0f9cfcd86bc6c5cba5745e0c",
+              "bytes": 261004,
+              "script": "pipeline/blender/gallery_hall/make_floor_mist.py"
             }
           ],
+          "keptScripts": [
+            "pipeline/blender/gallery_hall/make_floor_mist.py",
+            "pipeline/blender/gallery_hall/make_seed_chance_table.py",
+            "pipeline/blender/gallery_hall/read_seed_chance.mjs"
+          ],
+          "scriptNotes": "pipeline/blender/gallery_hall/make_floor_mist.py (Blender 4.5.17, Cycles) makes floor_mist.glb and both maps; it reads pipeline/blender/gallery_hall/floor_mist_cards.json (where the 46 cards stand, read from the page's own meshes) and pipeline/blender/gallery_hall/floor_mist_seed_chance.npz, a table of plain numbers (written by make_seed_chance_table.py from what read_seed_chance.mjs read in the page). Run again twice on Dec 15 2026: all three files came out byte for byte as they stand here.",
           "standInSha256": {
             "src/world/gallery/polish.ts": "711f33a3d95d78cc15d9cbcb454be7f822bc1b1b97426a3a3af2d31b36769df6"
           },
-          "note": "Code-only procedural shader sheets in src/world/gallery/polish.ts; fails Rule 56 (no exported .glb + maps, not a Rule-55 kind); stays stand-in"
+          "note": "Built in Blender 4.5.17: floor_mist.glb (46 cards: 5 sheets, 34 billows, 7 banks; 92 triangles) with a shape map and a mist map, listed in src/world/gallery/assetManifest.ts and drawn by src/world/gallery/polish.ts with those maps; each card's shape and the mist in it are in the maps, not in the page's code, which keeps only how the mist drifts, how it thins with distance and how the torches light it. Was a code-drawn stand-in (src/world/gallery/polish.ts as recorded in standInSha256). Made model and maps: candidate/gallery-mist-481b at 5407f4533292aec342b27c9c411fa1607053d493; the three files stand here byte for byte as that commit made them. Row text only on Dec 15 2026 (lead's Ruling 511n item 4): no pixel, asset or code change.",
+          "sourceBranch": "candidate/gallery-mist-481b",
+          "sourceCommit": "5407f4533292aec342b27c9c411fa1607053d493"
         },
         {
           "unit": "gallery",
