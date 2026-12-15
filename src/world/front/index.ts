@@ -11,6 +11,7 @@ import {
 import { loadLooseRocksAsset, type LoadedLooseRocksAsset } from './looseRocksLoader';
 import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
 import { loadSandDriftsAsset, type LoadedSandDriftsAsset } from './sandDriftsLoader';
+import { loadSandWispsAsset, type LoadedSandWispsAsset } from './sandWispsLoader';
 import { loadSeatedColossi, type LoadedSeatedColossi } from './seatedColossiLoader';
 import { loadSlotCanyonAsset, type LoadedSlotCanyonAsset } from './slotCanyonLoader';
 import { loadTombDoor, type LoadedTombDoor } from './tombDoorLoader';
@@ -137,6 +138,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let loadedTombDoor: LoadedTombDoor | null = null;
   let loadedSeatedColossi: LoadedSeatedColossi | null = null;
   let loadedSandDrifts: LoadedSandDriftsAsset | null = null;
+  let loadedSandWisps: LoadedSandWispsAsset | null = null;
   let loadedLooseRocks: LoadedLooseRocksAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
 
@@ -172,6 +174,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             console.warn('[front.assets] sand drifts load failed, keeping fallback:', err);
             return null;
           }),
+          loadSandWispsAsset().catch((err) => {
+            console.warn('[front.assets] sand wisps load failed, keeping fallback:', err);
+            return null;
+          }),
           loadLooseRocksAsset().catch((err) => {
             console.warn('[front.assets] loose rocks load failed, keeping fallback:', err);
             return null;
@@ -187,6 +193,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             tombDoor,
             seatedColossi,
             sandDriftsAsset,
+            sandWispsAsset,
             looseRocksAsset,
             sharedSandMaps,
           ]) => {
@@ -196,6 +203,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               tombDoor?.dispose();
               seatedColossi?.dispose();
               sandDriftsAsset?.dispose();
+              sandWispsAsset?.dispose();
               looseRocksAsset?.dispose();
               sharedSandMaps?.dispose();
               return;
@@ -205,6 +213,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             loadedTombDoor = tombDoor;
             loadedSeatedColossi = seatedColossi;
             loadedSandDrifts = sandDriftsAsset;
+            loadedSandWisps = sandWispsAsset;
             loadedLooseRocks = looseRocksAsset;
             loadedSharedSandMaps = sharedSandMaps;
 
@@ -326,7 +335,12 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               hideMeshes(['front_loose_rocks']);
             }
 
-            // 7. Falling sand wisps off the cliff lip (Ruling 486 shared Blender-rendered maps)
+            // 7. Falling sand wisps off the cliff lip (Blender-built curved ribbons + Ruling 486 shared maps)
+            if (sandWispsAsset) {
+              for (const w of built.sandWisps) {
+                w.mesh.geometry = sandWispsAsset.geometry;
+              }
+            }
             if (sharedSandMaps) {
               sharedSandMaps.curtain.repeat.set(1, 1.35);
               materials.sandWisp.map = sharedSandMaps.curtain;
@@ -390,6 +404,8 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       loadedSeatedColossi = null;
       loadedSandDrifts?.dispose();
       loadedSandDrifts = null;
+      loadedSandWisps?.dispose();
+      loadedSandWisps = null;
       loadedLooseRocks?.dispose();
       loadedLooseRocks = null;
       loadedSharedSandMaps?.dispose();

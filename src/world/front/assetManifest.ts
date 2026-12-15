@@ -26,6 +26,7 @@ export const FRONT_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
   ],
   'front.sand-drifts-heaps-and-cones': [
     '/assets/front/sand_drifts.glb',
+    '/assets/front/sand_wisps.glb',
     '/assets/front/sand_drifts_albedo.png',
     '/assets/front/sand_drifts_normal.png',
     '/assets/front/sand_drifts_orm.png',

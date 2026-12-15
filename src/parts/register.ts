@@ -97,6 +97,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['front_canyon_court_ground', 'front.sand-drifts-heaps-and-cones'],
   ['front_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
   ['front_sand_drifts_hero', 'front.sand-drifts-heaps-and-cones'],
+  ['front_sand_wisp_1', 'front.sand-drifts-heaps-and-cones'],
   ['front_slot_canyon_walls', 'front.slot-canyon'],
   ['front_cliff_tie_ins', 'front.slot-canyon'],
   ['front_colossi_hero', 'front.seated-stone-figures-at-the-tomb-front'],
