@@ -541,3 +541,22 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_bronze_orm.png` — aged cast-bronze ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/tallStandsAssetPaths.ts`); hides code stand-in `burial_braziers_iron`. Marked `built` in `parts/PARTS.json`.
+
+### Dig Camp 15-Part GLB + WebP PBR Stack (`camp.*`, Ruling 505d(4))
+
+All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d175c071b37cbbdadb62b3a38`, Judge look pass on record Dec 15 2026, joined in `415f4a25d30f0822e9a139898abbf1fe6aa7022a`), loaded by `src/world/camp/loader.ts` (manifest `src/world/camp/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
+
+- **camp.canvas-ridge-tent** (109138 B): `public/assets/camp/camp_canvas_tent.glb`, `public/assets/camp/camp_canvas_tent_albedo.webp`, `public/assets/camp/camp_canvas_tent_normal.webp`, `public/assets/camp/camp_canvas_tent_orm.webp`.
+- **camp.open-crate-lined-with-straw** (78990 B): `public/assets/camp/camp_open_crate.glb`, `public/assets/camp/camp_open_crate_albedo.webp`, `public/assets/camp/camp_open_crate_normal.webp`, `public/assets/camp/camp_open_crate_orm.webp`.
+- **camp.folding-trestle-map-table** (29054 B): `public/assets/camp/camp_map_table.glb`, `public/assets/camp/camp_map_table_albedo.webp`, `public/assets/camp/camp_map_table_normal.webp`, `public/assets/camp/camp_map_table_orm.webp`.
+- **camp.map-laid-flat-on-the-table** (35700 B): `public/assets/camp/camp_flat_map.glb`, `public/assets/camp/camp_flat_map_albedo.webp`, `public/assets/camp/camp_flat_map_normal.webp`, `public/assets/camp/camp_flat_map_orm.webp`.
+- **camp.oil-lamp-on-the-table** (42682 B): `public/assets/camp/camp_oil_lamp.glb`, `public/assets/camp/camp_oil_lamp_albedo.webp`, `public/assets/camp/camp_oil_lamp_normal.webp`, `public/assets/camp/camp_oil_lamp_orm.webp`.
+- **camp.shovel** (22398 B): `public/assets/camp/camp_shovel.glb`, `public/assets/camp/camp_shovel_albedo.webp`, `public/assets/camp/camp_shovel_normal.webp`, `public/assets/camp/camp_shovel_orm.webp`.
+- **camp.small-barrel-or-box-in-the-tent-mouth** (28916 B): `public/assets/camp/camp_tent_barrel.glb`, `public/assets/camp/camp_tent_barrel_albedo.webp`, `public/assets/camp/camp_tent_barrel_normal.webp`, `public/assets/camp/camp_tent_barrel_orm.webp`.
+- **camp.closed-camp-crates** (115958 B): `public/assets/camp/camp_closed_crates.glb`, `public/assets/camp/camp_closed_crates_albedo.webp`, `public/assets/camp/camp_closed_crates_normal.webp`, `public/assets/camp/camp_closed_crates_orm.webp`.
+- **camp.rolled-maps** (30492 B): `public/assets/camp/camp_rolled_maps.glb`, `public/assets/camp/camp_rolled_maps_albedo.webp`, `public/assets/camp/camp_rolled_maps_normal.webp`, `public/assets/camp/camp_rolled_maps_orm.webp`.
+- **camp.stones-holding-the-map-down** (21560 B): `public/assets/camp/camp_map_stones.glb`, `public/assets/camp/camp_map_stones_albedo.webp`, `public/assets/camp/camp_map_stones_normal.webp`, `public/assets/camp/camp_map_stones_orm.webp`.
+- **camp.metal-cans** (38246 B): `public/assets/camp/camp_metal_cans.glb`, `public/assets/camp/camp_metal_cans_albedo.webp`, `public/assets/camp/camp_metal_cans_normal.webp`, `public/assets/camp/camp_metal_cans_orm.webp`.
+- **camp.red-rock-cliffs** (127598 B): `public/assets/camp/camp_red_rock_cliffs.glb`, `public/assets/camp/camp_red_rock_cliffs_albedo.webp`, `public/assets/camp/camp_red_rock_cliffs_normal.webp`, `public/assets/camp/camp_red_rock_cliffs_orm.webp`.
+- **camp.dunes-and-sand-ground** (108972 B): `public/assets/camp/camp_sand_dunes.glb`, `public/assets/camp/camp_sand_dunes_albedo.webp`, `public/assets/camp/camp_sand_dunes_normal.webp`, `public/assets/camp/camp_sand_dunes_orm.webp`, `public/assets/camp/camp_desert_pebbles.glb`, `public/assets/camp/camp_desert_pebbles_albedo.webp`, `public/assets/camp/camp_desert_pebbles_normal.webp`, `public/assets/camp/camp_desert_pebbles_orm.webp`.
+- **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
