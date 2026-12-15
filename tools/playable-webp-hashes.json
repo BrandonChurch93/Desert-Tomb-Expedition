@@ -394,22 +394,22 @@
       "twinBytes": 2564
     },
     "exterior/maps/desert_horizon_albedo.png": {
-      "sourceSha256": "614bd3510a7bc38c3808747824f5c7053d2666c5154f3335377e200d7a25a410",
-      "twinSha256": "563141781f30babd2954abcdf53bebd117bd9b7d527f394e26655f61b5defd79",
-      "sourceBytes": 4080045,
-      "twinBytes": 100744
+      "sourceSha256": "d1a977d6aef6e644b49f4ecbc402dcf1add5fbf4f864e766541b160119169fc5",
+      "twinSha256": "927f3426ddcd4fccc3a73edd97020992d04e04f901c8da3e6cbbdf6229e1b849",
+      "sourceBytes": 1263386,
+      "twinBytes": 21596
     },
     "exterior/maps/desert_horizon_normal.png": {
-      "sourceSha256": "22f7a00141f695e4fcff3b99e24541fc878eeff06c11297dbf645039e0228f81",
-      "twinSha256": "c044586f127bd2a5f4686537efd1453ead608d6d74248bfc6d2e2ae37713f25d",
-      "sourceBytes": 5061911,
-      "twinBytes": 74760
+      "sourceSha256": "ccfa1ad32270e0867eec76bca26bcd1a6fa5254fdaa99a2180a3ab5268026a82",
+      "twinSha256": "72dc5fcb44e8c76aac23f0336fca5fbccf598519fde5b663fb6d23052fb438ad",
+      "sourceBytes": 2639603,
+      "twinBytes": 95346
     },
     "exterior/maps/desert_horizon_orm.png": {
-      "sourceSha256": "e76def644849336b4cee69c6327b24694c12987e06870f8ab3aedad8f930a734",
-      "twinSha256": "d1c101a78e5ac1c53886116f7126ef3b135e961d1e9f09b837a76ea5a6a01c54",
-      "sourceBytes": 1274348,
-      "twinBytes": 42846
+      "sourceSha256": "b084b656e194e63b5455d55020278fe60abf2df80743de63cd6723cb1b907cd9",
+      "twinSha256": "2892aa6dc2391d62fdf6c318c77f515832d6a58ce6227550d161c33076634e39",
+      "sourceBytes": 1049554,
+      "twinBytes": 20490
     },
     "front/seated_colossi_normal.png": {
       "sourceSha256": "4403e1380e908493108c4ab0e911f67cc9587ca494cc64a1c8e88932422bb6c6",
