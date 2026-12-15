@@ -1,13 +1,13 @@
-// The entry ramp's fires as sculpted flame tongues: the brazier and the three wall torches (in work).
-// The recipe is the gallery's (src/world/gallery/fire/torchFire.ts): the same sculpted tongue geometry and the same
-// flame shader, copied here because that file builds for the gallery's sixteen torches only; the flicker law is the
-// gallery's own function, called as it stands. No cone: every tongue is a lobed, tapering body, soft at its rim.
-// Zero Math.random, zero wall clock: all of it follows (seed, time).
+// The entry ramp's fires as sculpted flame tongues: the brazier and the three wall torches.
+// Samples the shared Blender-rendered flame-and-glow maps (public/assets/shared/flame, via src/hands/flameMaps.ts)
+// and mounts the made GLB flame tongue BufferGeometry (public/assets/ramp/ramp_brazier_flame.glb) when loaded in
+// the browser. Zero Math.random, zero wall clock: all of it follows (seed, time).
 
 import * as THREE from 'three';
+import { getSharedFlameMaps } from '../../hands/flameMaps';
 import { evaluateGalleryTorchFire } from '../gallery/fire/flicker';
 
-/** Builds a smooth 3D sculpted asymmetric flame tongue geometry (never a flat card). */
+/** Builds a smooth 3D sculpted asymmetric flame tongue geometry (fallback for Node/Vitest when GLB is not loaded). */
 export function createRampFlameGeometry(
   maxRadius: number,
   height: number,
@@ -29,6 +29,17 @@ export function createRampFlameGeometry(
     const r = maxRadius * profile * lobe;
     pos.setXYZ(i, r * Math.cos(ang), hNorm * height, r * Math.sin(ang));
   }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function scaleMadeFlameGeometry(
+  unitGeo: THREE.BufferGeometry,
+  maxRadius: number,
+  height: number,
+): THREE.BufferGeometry {
+  const geo = unitGeo.clone();
+  geo.scale(maxRadius, height, maxRadius);
   geo.computeVertexNormals();
   return geo;
 }
@@ -78,6 +89,8 @@ const FLAME_FRAG = /* glsl */ `
   uniform float uOpacity;
   uniform float uHeat;
   uniform float uIntensityScale;
+  uniform sampler2D uFlameMap;
+  uniform sampler2D uGlowMap;
   varying float vH;
   varying float vAngle;
   varying vec3 vNormalView;
@@ -85,31 +98,35 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vLocalPos;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewDir);
+    float ndv = abs(dot(N, V));
+    vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+    float side = clamp(dot(N, rightV), -1.0, 1.0);
 
-    // Rising turbulent wisps & distinctly separated licking flame fingers
+    // Sample the shared hosted Blender-rendered flame tongue & glow maps with irrational-ratio sway
     float ph = uPhase * 1.45 + uSeed * 2.11;
-    float w1 = sin(vH * 14.5 - ph * 1.4142 + vAngle * 3.0 + vLocalPos.x * 24.0);
-    float w2 = cos(vH * 23.0 - ph * 2.2361 - vAngle * 4.0 + vLocalPos.z * 26.0);
-    float w3 = sin(vH * 33.0 - ph * 3.1416 + (vLocalPos.x - vLocalPos.z) * 30.0);
-    float wisp = 0.5 + 0.28 * w1 + 0.15 * w2 + 0.07 * w3;
-    float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
+    float swayA = 0.050 * sin(ph * 1.4142 + vH * 4.5) * vH;
+    float swayB = 0.042 * cos(ph * 2.2361 + vH * 6.2 + uSeed) * vH;
+    float liftA = 0.030 * sin(ph * 1.7321);
+    float liftB = 0.026 * cos(ph * 2.6458 + uSeed * 1.3);
+    vec2 uvA = vec2(clamp(0.5 + side * 0.30 + swayA, 0.02, 0.98), clamp(vH * 0.84 + 0.055 - liftA, 0.02, 0.98));
+    vec2 uvB = vec2(clamp(0.5 - side * 0.27 + swayB, 0.02, 0.98), clamp(vH * 0.78 + 0.075 - liftB, 0.02, 0.98));
+    vec2 uvG = vec2(clamp(0.5 + side * 0.40, 0.02, 0.98), clamp(0.5 + (vH - 0.36) * 0.85, 0.02, 0.98));
+    vec4 tongueA = texture2D(uFlameMap, uvA);
+    vec4 tongueB = texture2D(uFlameMap, uvB);
+    vec4 glow = texture2D(uGlowMap, uvG);
 
-    // Crisp yet softly feathered organic Fresnel contour with AdditiveBlending -> distinct licking tongues
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.45) * (0.82 + 0.36 * wisp);
+    vec3 mapRgb = mix(tongueA.rgb, tongueB.rgb, 0.35) + glow.rgb * glow.a * 0.28;
+    float mapAlpha = clamp(max(tongueA.a, tongueB.a * 0.85) + glow.a * 0.22, 0.0, 1.0);
 
-    // Broad thermal gradient: incandescent white-yellow core -> luminous orange mid-body -> deep ember-red outer rim & tips
-    float thermalH = clamp(vH + (0.5 - wisp) * 0.28 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    float gradT = clamp(thermalH * 0.90 + (1.0 - ndv) * 0.34, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.08, 0.44, gradT));
-    col = mix(col, uColorTip, smoothstep(0.42, 0.82, gradT));
-    col *= (0.90 + 0.22 * uHeat) * (0.80 + 0.40 * wisp) * uIntensityScale;
+    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.45);
+    vec3 tint = mix(uColorBase, uColorMid, smoothstep(0.10, 0.44, vH));
+    tint = mix(tint, uColorTip, smoothstep(0.40, 0.78, vH));
+    vec3 col = mapRgb * tint * (0.90 + 0.24 * uHeat) * uIntensityScale;
 
-    // Carved flame-tongue tips so individual licking flames separate cleanly into pointed luminous tips
-    float tipCut = vH + (wisp - 0.5) * 0.42 - (finger - 0.5) * 0.28;
-    float baseFade = smoothstep(0.0, 0.08, vH);
-    float tipFade = 1.0 - smoothstep(0.38, 0.76, tipCut);
-    float alpha = edgeSoft * baseFade * tipFade * uOpacity;
+    float baseFade = smoothstep(0.0, 0.09, vH);
+    float alpha = edgeSoft * baseFade * mapAlpha * uOpacity;
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -127,15 +144,13 @@ export interface RampFlameSpec {
   readonly gain?: number;
 }
 
-/** The tongues of one fire: a wide outer body, two licks to the sides, a bright heart. (The heart and the
- * middle body burn lower than the gallery's, 1.75 and 2.4 for 2.65 and 3.85: at `ramp.s03` the brazier stands a
- * few metres from the lens and the gallery's numbers left it white through and through.) */
+/** The tongues of one fire: a wide outer body, two licks to the sides, a bright heart. */
 export const RAMP_FLAME_LAYERS = [
-  { radius: 0.124, height: 0.66, wobble: 0.105, base: 0xffb228, mid: 0xf47410, tip: 0xc83c04, opacity: 0.54, offset: [0, -0.01, 0], gain: 0.80 },
-  { radius: 0.094, height: 0.78, wobble: 0.122, base: 0xfff0a0, mid: 0xffb024, tip: 0xe25208, opacity: 0.78, offset: [0.004, 0.012, 0.008], gain: 0.94 },
-  { radius: 0.078, height: 0.66, wobble: 0.134, base: 0xffcc48, mid: 0xf87c12, tip: 0xd44406, opacity: 0.68, offset: [-0.076, 0.010, -0.016], gain: 0.84 },
-  { radius: 0.074, height: 0.60, wobble: 0.128, base: 0xffc63e, mid: 0xf47610, tip: 0xce3e06, opacity: 0.66, offset: [0.078, 0.008, 0.014], gain: 0.82 },
-  { radius: 0.078, height: 0.48, wobble: 0.056, base: 0xfffbe0, mid: 0xffd046, tip: 0xee660c, opacity: 0.84, offset: [0.002, 0.004, -0.004], gain: 1.08 },
+  { radius: 0.124, height: 0.66, wobble: 0.105, base: 0xffb228, mid: 0xf47410, tip: 0xc83c04, opacity: 0.62, offset: [0, -0.01, 0], gain: 0.95 },
+  { radius: 0.094, height: 0.78, wobble: 0.122, base: 0xfff0a0, mid: 0xffb024, tip: 0xe25208, opacity: 0.84, offset: [0.004, 0.012, 0.008], gain: 1.12 },
+  { radius: 0.078, height: 0.66, wobble: 0.134, base: 0xffcc48, mid: 0xf87c12, tip: 0xd44406, opacity: 0.74, offset: [-0.076, 0.010, -0.016], gain: 0.98 },
+  { radius: 0.074, height: 0.60, wobble: 0.128, base: 0xffc63e, mid: 0xf47610, tip: 0xce3e06, opacity: 0.72, offset: [0.078, 0.008, 0.014], gain: 0.96 },
+  { radius: 0.078, height: 0.48, wobble: 0.056, base: 0xfffbe0, mid: 0xffd046, tip: 0xee660c, opacity: 0.88, offset: [0.002, 0.004, -0.004], gain: 1.24 },
 ] as const;
 
 /** The gallery's flicker law reads a torch index; the ramp's fires take indices of their own, clear of its sixteen. */
@@ -149,10 +164,19 @@ export interface RampFlamesRig {
   readonly dispose: () => void;
 }
 
-export function createRampFlames(specs: readonly RampFlameSpec[], seed: number): RampFlamesRig {
+export function createRampFlames(
+  specs: readonly RampFlameSpec[],
+  seed: number,
+  madeFlameGeometry?: THREE.BufferGeometry | null,
+): RampFlamesRig {
+  const flameMaps = getSharedFlameMaps();
   const group = new THREE.Group();
   group.name = 'ramp_sculpted_flames';
-  const geos = RAMP_FLAME_LAYERS.map((l) => createRampFlameGeometry(l.radius, l.height, 14, 12));
+  const geos = RAMP_FLAME_LAYERS.map((l) =>
+    madeFlameGeometry
+      ? scaleMadeFlameGeometry(madeFlameGeometry, l.radius, l.height)
+      : createRampFlameGeometry(l.radius, l.height, 14, 12),
+  );
   const roots: THREE.Group[] = [];
   const mats: THREE.ShaderMaterial[][] = [];
   specs.forEach((spec, fi) => {
@@ -177,6 +201,8 @@ export function createRampFlames(specs: readonly RampFlameSpec[], seed: number):
           uOpacity: { value: l.opacity },
           uHeat: { value: 0.5 },
           uIntensityScale: { value: l.gain * (spec.gain ?? 1) },
+          uFlameMap: { value: flameMaps.tongue },
+          uGlowMap: { value: flameMaps.glow },
         },
         transparent: true,
         depthWrite: false,
