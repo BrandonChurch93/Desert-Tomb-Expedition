@@ -112,10 +112,22 @@ function encodePng(width, height, colorType, rawPixels) {
 }
 
 // ---------------------------------------------------------------------------
-// Bake molten oil-bed emissive & crust roughness maps (64x256, previously in darkOilBed.onBeforeCompile)
+// Bake molten oil-bed emissive & crust roughness maps (128x512 charred pitch & ember fissures)
 // ---------------------------------------------------------------------------
+function oilFbm(x, y) {
+  return (
+    oilNoise(x, y) * 0.54 +
+    oilNoise(x * 2.15 + 7.3, y * 2.15 + 3.7) * 0.30 +
+    oilNoise(x * 4.4 + 13.1, y * 4.4 + 9.2) * 0.16
+  );
+}
+function oilRidge(x, y) {
+  const n = oilNoise(x, y);
+  return 1.0 - Math.abs(n * 2.0 - 1.0);
+}
+
 function bakeOilBedMaps() {
-  const W = 64, H = 256;
+  const W = 96, H = 384;
   const emissive = Buffer.alloc(W * H * 3);
   const rough = Buffer.alloc(W * H);
   for (let y = 0; y < H; y++) {
@@ -123,19 +135,31 @@ function bakeOilBedMaps() {
     const wz = -29.0 - v * 23.0;
     for (let x = 0; x < W; x++) {
       const u = (x + 0.5) / W;
-      const dx = (u - 0.5) * 0.36;
-      const wx = 2.55 + dx;
-      const opx = wx * 4.2, opz = wz * 2.8;
-      const crust = oilNoise(opx, opz) * 0.65 + oilNoise(opx * 2.3 + 7.1, opz * 2.3 + 3.9) * 0.35;
-      rough[y * W + x] = clampByte((0.10 + 0.38 * smoothstep(0.46, 0.78, crust)) * 255);
+      const edgeDist = Math.abs(u - 0.5) * 2.0; // 0 at center, 1 at stone rim
+      const opx = u * 5.2, opz = wz * 2.4;
 
-      const ripple = oilNoise(opx, opz) * 0.62 + oilNoise(opx * 2.4 + 11.3, opz * 2.4 + 5.7) * 0.38;
-      const centerBand = 1.0 - smoothstep(0.04, 0.24, Math.abs(wx - 2.50));
-      const emberVein = smoothstep(0.32, 0.76, ripple) * centerBand;
-      const glow = 0.06 + 0.82 * emberVein;
-      const tr = 0.72 * (1 - emberVein) + 1.18 * emberVein;
-      const tg = 0.22 * (1 - emberVein) + 0.62 * emberVein;
-      const tb = 0.05 * (1 - emberVein) + 0.18 * emberVein;
+      // Cracked charred pitch islands near rim, glossy molten oil slicks in center
+      const crustFbm = oilFbm(opx, opz);
+      const fissure1 = oilRidge(opx * 1.85 + 2.3, opz * 1.85 + 1.1);
+      const fissure2 = oilRidge(opx * 3.9 + 8.7, opz * 3.9 + 5.4);
+      const fissure = smoothstep(0.62, 0.94, fissure1 * 0.65 + fissure2 * 0.35);
+
+      const rimChar = smoothstep(0.45, 0.96, edgeDist);
+      const crustMask = clamp01(smoothstep(0.36, 0.72, crustFbm + rimChar * 0.38) * (1.0 - fissure * 0.72));
+      // Glossy liquid oil in molten channel (0.09–0.22), matte soot-charred pitch crust at rim (0.74–0.92)
+      const rVal = 0.10 + 0.78 * crustMask + 0.06 * (1.0 - fissure) * rimChar;
+      rough[y * W + x] = clampByte(clamp01(rVal) * 255);
+
+      // Luminous white-gold/amber molten core veins fading into deep ember-red fissures under charred rim
+      const centerChannel = 1.0 - smoothstep(0.18, 0.92, edgeDist);
+      const hotPool = smoothstep(0.28, 0.74, oilFbm(opx * 1.4 + 4.1, opz * 1.4 + 2.9)) * centerChannel;
+      const emberVein = clamp01(hotPool * 0.78 + fissure * (0.48 + 0.52 * centerChannel));
+      const glow = 0.04 + 0.94 * emberVein * (1.0 - rimChar * 0.68);
+      const whiteHot = smoothstep(0.62, 0.96, emberVein) * centerChannel;
+
+      const tr = (0.68 + 0.44 * emberVein) + 0.12 * whiteHot;
+      const tg = (0.16 + 0.58 * emberVein) + 0.24 * whiteHot;
+      const tb = (0.03 + 0.14 * emberVein) + 0.36 * whiteHot;
       const p3 = (y * W + x) * 3;
       emissive[p3] = clampByte(glow * tr * 255);
       emissive[p3 + 1] = clampByte(glow * tg * 255);
@@ -190,13 +214,35 @@ function buildOilBeds() {
   for (const t of OIL_TROUGHS) {
     const [tx, ty, tz] = t.centre;
     const [tw, th, tl] = t.size;
-    const segsZ = Math.max(4, Math.round(tl / 2.2));
+    const segsX = 8;
+    const segsZ = Math.max(12, Math.round(tl / 0.45));
+    const bedW = tw - 0.22;
+    const bedL = tl - 0.24;
+    const box = new THREE.BoxGeometry(bedW, 0.05, bedL, segsX, 1, segsZ);
+    const p = box.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const lx = p.getX(i);
+      const ly = p.getY(i);
+      const lz = p.getZ(i);
+      if (ly > 0) {
+        // Sculpt concave recessed oil meniscus + hardened pitch-and-char crust ridges along stone rim
+        const uNorm = Math.abs(lx) / (bedW * 0.5); // 0 center .. 1 rim
+        const wz = tz + lz;
+        const wx = tx + lx;
+        const meniscus = -0.014 * (1.0 - uNorm * uNorm) + 0.022 * Math.pow(uNorm, 2.4);
+        const crustBump = (oilFbm(wx * 5.5, wz * 3.2) - 0.5) * (0.012 + 0.024 * uNorm);
+        const oilRipple = Math.sin(wz * 4.8 + wx * 7.2) * 0.003 * (1.0 - uNorm);
+        p.setY(i, ly + meniscus + crustBump + oilRipple);
+      }
+    }
+    box.computeVertexNormals();
     parts.push({
-      geometry: new THREE.BoxGeometry(tw - 0.24, 0.04, tl - 0.26, 1, 1, segsZ),
+      geometry: box,
       matrix: makeTransform(tx, ty + th * 0.32, tz),
     });
   }
   const g = mergeParts(parts);
+  g.computeVertexNormals();
   const pos = g.getAttribute('position');
   const uv = g.getAttribute('uv');
   const col = new Float32Array(pos.count * 3);
@@ -204,14 +250,15 @@ function buildOilBeds() {
     const ox = pos.getX(i), oz = pos.getZ(i);
     const side = ox < 0 ? 'left' : 'right';
     const heat = troughHeatAt(side, oz);
-    const centerDist = Math.abs(Math.abs(ox) - 2.50) / 0.28;
-    const edgeCool = 1.0 - Math.min(1, centerDist * centerDist) * 0.50;
-    const pulse = (0.24 + 0.76 * heat) * edgeCool;
-    col[i * 3] = Math.min(1, 0.22 + 0.78 * pulse);
-    col[i * 3 + 1] = Math.min(1, 0.18 + 0.76 * pulse);
-    col[i * 3 + 2] = Math.min(1, 0.12 + 0.62 * pulse);
+    const centerDist = Math.abs(Math.abs(ox) - 2.55) / 0.19;
+    const rimChar = smoothstep(0.55, 1.0, centerDist);
+    const edgeCool = 1.0 - Math.min(1, centerDist * centerDist) * 0.62;
+    const pulse = (0.28 + 0.72 * heat) * edgeCool;
+    col[i * 3] = Math.min(1, (0.16 + 0.84 * pulse) * (1.0 - rimChar * 0.42));
+    col[i * 3 + 1] = Math.min(1, (0.12 + 0.80 * pulse) * (1.0 - rimChar * 0.52));
+    col[i * 3 + 2] = Math.min(1, (0.08 + 0.64 * pulse) * (1.0 - rimChar * 0.60));
     // Planar trough UVs matching bakeOilBedMaps (u across trough width, v along Z)
-    const u = clamp01((Math.abs(ox) - 2.37) / 0.36);
+    const u = clamp01((Math.abs(ox) - 2.36) / 0.38);
     const v = clamp01((-29.0 - oz) / 23.0);
     uv.setXY(i, u, v);
   }
