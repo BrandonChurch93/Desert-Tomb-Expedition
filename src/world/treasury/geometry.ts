@@ -498,12 +498,14 @@ export function buildTreasuryGeometry(
     const uv = thresholdGeom.attributes.uv as THREE.BufferAttribute;
     const colors = new Float32Array(pos.count * 3);
     const topThreshold = floorLevel + 0.06;
-    const westCol = new THREE.Color(0x9e8156);
-    const eastCol = new THREE.Color(0x52493f);
+    // Modulate roughRockCeiling's organic stone into weathered Hall sill -> Treasury floor limestone.
+    const westCol = new THREE.Color(0xd8d0c2);
+    const eastCol = new THREE.Color(0xb8b0a2);
     const tmpCol = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const vx = pos.getX(i);
       const vy = pos.getY(i);
+      const vz = pos.getZ(i);
       const t = Math.max(0, Math.min(1, (vx - 5.10) / (5.88 - 5.10)));
       const smoothT = t * t * (3 - 2 * t);
       if (vy > topThreshold) {
@@ -513,7 +515,7 @@ export function buildTreasuryGeometry(
         // Sink base 1 cm below floorLevel so no dark hairline gap can show along the seam
         pos.setY(i, floorLevel - 0.01);
       }
-      uv.setXY(i, uv.getX(i) * 1.8, uv.getY(i) * 2.4);
+      uv.setXY(i, vx * 0.35, vz * 0.35);
       tmpCol.copy(westCol).lerp(eastCol, smoothT);
       colors[i * 3] = tmpCol.r;
       colors[i * 3 + 1] = tmpCol.g;
@@ -525,18 +527,21 @@ export function buildTreasuryGeometry(
     thresholdGeom.computeVertexNormals();
   }
   disposables.push(thresholdGeom);
+  const thresholdLift = new THREE.Color(2.5, 2.4, 2.2);
   const thresholdMat = tier === 'rough'
     ? new THREE.MeshLambertMaterial({
         name: 'treasury_doorway_threshold_mat',
-        map: materials.sandDrift.map,
+        color: thresholdLift,
+        map: materials.roughRockCeiling.map,
         vertexColors: true,
       })
     : new THREE.MeshStandardMaterial({
         name: 'treasury_doorway_threshold_mat',
-        map: materials.sandDrift.map,
-        roughnessMap: materials.sandDrift.roughnessMap,
-        bumpMap: materials.sandDrift.bumpMap,
-        bumpScale: 0.025,
+        color: thresholdLift,
+        map: materials.roughRockCeiling.map,
+        roughnessMap: materials.roughRockCeiling.roughnessMap,
+        bumpMap: materials.roughRockCeiling.bumpMap,
+        bumpScale: 0.035,
         roughness: 0.92,
         metalness: 0.03,
         vertexColors: true,
@@ -549,6 +554,93 @@ export function buildTreasuryGeometry(
       'floor',
     ),
   );
+
+  // Carved weathered limestone reveal lining inside the Treasury doorway opening (x = 4.99..5.612,
+  // north/south jambs covering corridors_portals_minor z = -40.303 / -39.190 and hall_walls_relief
+  // z = -40.35 / -39.15, plus top soffit covering y = -1.545). Eliminates the bright tan jamb seam
+  // (D4 / f0225) with zero z-fighting while tucking behind both Hall and Treasury pilasters.
+  // Kept outside TREASURY_ASSET.replaces so it seals the doorway reveal on both rough and film tiers.
+  {
+    const revealMinX = 4.99;
+    const revealMaxX = 5.612;
+    const revealLenX = revealMaxX - revealMinX;
+    const revealMidX = (revealMinX + revealMaxX) * 0.5;
+    const revealHeight = 2.01;
+    const revealParts: GeometryPart[] = [
+      // North jamb liner (z = -40.355..-40.292, proud 11 mm of corridors_portals_minor at z = -40.3032)
+      {
+        geometry: new THREE.BoxGeometry(revealLenX, revealHeight, 0.063, 1, 2, 1),
+        matrix: makeTransform(revealMidX, floorLevel + revealHeight * 0.5 - 0.005, -40.3235),
+      },
+      // South jamb liner (z = -39.208..-39.145, proud 18 mm of corridors_portals_minor at z = -39.1904)
+      {
+        geometry: new THREE.BoxGeometry(revealLenX, revealHeight, 0.063, 1, 2, 1),
+        matrix: makeTransform(revealMidX, floorLevel + revealHeight * 0.5 - 0.005, -39.1765),
+      },
+      // Top soffit liner (y = -1.555..-1.495, proud 10 mm of corridors_portals_minor at y = -1.545)
+      {
+        geometry: new THREE.BoxGeometry(revealLenX, 0.060, TREASURY_DOOR.width + 0.010, 1, 1, 1),
+        matrix: makeTransform(revealMidX, -1.525, TREASURY_DOOR.centre[2]),
+      },
+    ];
+    const revealGeom = mergeGeometryParts(revealParts);
+    const pos = revealGeom.attributes.position as THREE.BufferAttribute;
+    const norm = revealGeom.attributes.normal as THREE.BufferAttribute;
+    const uv = revealGeom.attributes.uv as THREE.BufferAttribute;
+    const colors = new Float32Array(pos.count * 3);
+    const westCol = new THREE.Color(0xc8c0b2);
+    const eastCol = new THREE.Color(0xa0988c);
+    const tmpCol = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const ny = Math.abs(norm.getY(i));
+      const t = Math.max(0, Math.min(1, (vx - revealMinX) / revealLenX));
+      // Subtle contact darkening near threshold floor and lintel soffit
+      const yNorm = Math.max(0, Math.min(1, (vy - floorLevel) / revealHeight));
+      const edgeAo = 0.78 + 0.22 * Math.sin(yNorm * Math.PI);
+      tmpCol.copy(westCol).lerp(eastCol, t).multiplyScalar(edgeAo);
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+      if (ny > 0.5) {
+        uv.setXY(i, vx * 0.35, vz * 0.35);
+      } else {
+        uv.setXY(i, vx * 0.35, vy * 0.35);
+      }
+    }
+    revealGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    uv.needsUpdate = true;
+    disposables.push(revealGeom);
+    const revealLift = new THREE.Color(2.2, 2.1, 1.95);
+    const revealMat = tier === 'rough'
+      ? new THREE.MeshLambertMaterial({
+          name: 'treasury_doorway_reveal_mat',
+          color: revealLift,
+          map: materials.roughRockCeiling.map,
+          vertexColors: true,
+        })
+      : new THREE.MeshStandardMaterial({
+          name: 'treasury_doorway_reveal_mat',
+          color: revealLift,
+          map: materials.roughRockCeiling.map,
+          roughnessMap: materials.roughRockCeiling.roughnessMap,
+          bumpMap: materials.roughRockCeiling.bumpMap,
+          bumpScale: 0.045,
+          roughness: 0.92,
+          metalness: 0.03,
+          vertexColors: true,
+        });
+    disposables.push(revealMat);
+    meshes.push(
+      tagMesh(
+        new THREE.Mesh(revealGeom, revealMat),
+        'treasury_doorway_reveal',
+        'wall',
+      ),
+    );
+  }
 
   // Forged iron wall rosette & bracket strut anchoring the west-wall torch sconce flush into
   // the carved limestone wall (x = 5.605) at z = -38.60, replacing the floating bar artifact
