@@ -4859,10 +4859,6 @@
             {
               "path": "public/assets/creatures/scorpion/scorpion_dust_atlas.png",
               "sha256": "62bb01a40db677e0e57a61fb8a561d9e073ff1e57dbea31921540db1a43d823b"
-            },
-            {
-              "path": "pipeline/rstop1/build_scorpion_dust_sprite.py",
-              "sha256": "3f1d20789a0476f9735f32b3f70f6fef4b02e8583aa5b0c146af1c8a68e0f1bc"
             }
           ],
           "standInSha256": {
