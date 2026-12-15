@@ -694,3 +694,11 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 - `public/assets/camp/camp_sunset_sunbeam.webp` — 256×128 baked RGBA sunset solar bloom + feathered diagonal crepuscular sunbeams map.
 
 - **treasury.small-gold-statue-with-a-rayed-crown-toppled-aga** (1766426 B): `public/assets/pillars_treasury/treasury_fallen_figure.glb`, `public/assets/pillars_treasury/treasury_fallen_figure_rough.glb`, `public/assets/treasury/fallen_figure_albedo.png`, `public/assets/treasury/fallen_figure_roughness.png`, `public/assets/treasury/fallen_figure_bump.png`.
+
+### Carried Archaeological Soft-Bristle Brush (`hands.in-the-hand-brush`, Ruling 512d)
+
+- `public/assets/props/brush.glb` — 1,368-triangle sculpted archaeological soft-bristle brush GLB (Blender `pipeline/blender/props/build_props.py`, 46,912 B, 1 draw call).
+- `public/assets/props/brush_albedo.png` — 1024×1024 baked wood-handle, brass-ferrule, and bristle albedo map (386,761 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/props/brush_normal.png` — 1024×1024 baked tangent-space normal map (652,786 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/props/brush_orm.png` — 1024×1024 baked ORM map (464,616 B; playable WebP built by `tools/build-playable-webp.py`).
+- Loaded in the browser via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'brush'`, `camp_extras` deferred group in live mode and eagerly in capture mode; manifest `src/hands/assetManifest.ts`) and registered `built` in `parts/PARTS.json`.
