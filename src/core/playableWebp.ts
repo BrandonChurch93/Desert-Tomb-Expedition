@@ -35,32 +35,40 @@ export function isPlayOnlyBuild(): boolean {
 /**
  * Rewrites `/assets/<rel>.png` or `/assets/<rel>.webp` URLs to `/assets-playable/<rel>.webp` in live playable mode
  * whenever a pre-built playable WebP exists in `PLAYABLE_WEBP_PATHS`.
- * In a `--play-only` build (`playOnly === true`), film/capture-detail requests for omitted assets
- * also fall back cleanly to their playable-detail equivalents so no omitted file is ever requested.
- * In default builds (`playOnly === false`), capture/film mode (`mode !== 'live'`) keeps original assets untouched.
+ * Capture/film mode (`mode !== 'live'`) keeps original assets untouched.
  */
-export function resolvePlayableAssetUrl(url: string, mode: string, playOnly = isPlayOnlyBuild()): string {
+export function resolvePlayableAssetUrl(url: string, mode: string): string {
+  if (mode !== 'live' || (!url.endsWith('.png') && !url.endsWith('.webp'))) return url;
+  const marker = '/assets/';
+  const idx = url.indexOf(marker);
+  if (idx === -1) return url;
+  const rel = url.slice(idx + marker.length);
+  if (!PLAYABLE_WEBP_PATHS.has(rel)) return url;
+  const stem = rel.endsWith('.webp') ? rel.slice(0, -5) : rel.slice(0, -4);
+  return `${url.slice(0, idx)}/assets-playable/${stem}.webp`;
+}
+
+/**
+ * Play-only build URL resolver: maps omitted film-tier assets to their playable-detail
+ * equivalents and shadows any omitted PNG/WebP to `/assets-playable/` even if film/capture
+ * detail is requested, so no omitted file is ever requested on a `--play-only` dist.
+ */
+export function resolvePlayOnlyAssetUrl(url: string): string {
   const marker = '/assets/';
   const idx = url.indexOf(marker);
   if (idx !== -1) {
     const prefix = url.slice(0, idx);
     const rel = url.slice(idx + marker.length);
-    if (playOnly) {
-      const filmFallback = PLAY_ONLY_FILM_FALLBACKS[rel];
-      if (filmFallback) return `${prefix}/${filmFallback}`;
-      if (PLAY_ONLY_BYPASSED_ORIGINALS.has(rel)) return url;
-      if ((rel.endsWith('.png') || rel.endsWith('.webp')) && PLAYABLE_WEBP_PATHS.has(rel)) {
-        const stem = rel.endsWith('.webp') ? rel.slice(0, -5) : rel.slice(0, -4);
-        return `${prefix}/assets-playable/${stem}.webp`;
-      }
-      return url;
+    const filmFallback = PLAY_ONLY_FILM_FALLBACKS[rel];
+    if (filmFallback) return `${prefix}/${filmFallback}`;
+    if (PLAY_ONLY_BYPASSED_ORIGINALS.has(rel)) return url;
+    if ((rel.endsWith('.png') || rel.endsWith('.webp')) && PLAYABLE_WEBP_PATHS.has(rel)) {
+      const stem = rel.endsWith('.webp') ? rel.slice(0, -5) : rel.slice(0, -4);
+      return `${prefix}/assets-playable/${stem}.webp`;
     }
-    if (mode !== 'live' || (!url.endsWith('.png') && !url.endsWith('.webp'))) return url;
-    if (!PLAYABLE_WEBP_PATHS.has(rel)) return url;
-    const stem = rel.endsWith('.webp') ? rel.slice(0, -5) : rel.slice(0, -4);
-    return `${prefix}/assets-playable/${stem}.webp`;
+    return url;
   }
-  if (playOnly && url.startsWith('assets/')) {
+  if (url.startsWith('assets/')) {
     const rel = url.slice('assets/'.length);
     const filmFallback = PLAY_ONLY_FILM_FALLBACKS[rel];
     if (filmFallback) return filmFallback;
@@ -73,9 +81,13 @@ export function resolvePlayableAssetUrl(url: string, mode: string, playOnly = is
   return url;
 }
 
-export function installPlayableWebpResolver(mode: string, playOnly = isPlayOnlyBuild()): void {
-  if (mode === 'live' || playOnly) {
-    THREE.DefaultLoadingManager.setURLModifier((url) => resolvePlayableAssetUrl(url, mode, playOnly));
+export function installPlayableWebpResolver(mode: string): void {
+  if (typeof __DTE_PLAY_ONLY__ !== 'undefined' && __DTE_PLAY_ONLY__ === true) {
+    THREE.DefaultLoadingManager.setURLModifier((url) => resolvePlayOnlyAssetUrl(url));
+    return;
+  }
+  if (mode === 'live') {
+    THREE.DefaultLoadingManager.setURLModifier((url) => resolvePlayableAssetUrl(url, mode));
   } else {
     THREE.DefaultLoadingManager.setURLModifier((url) => url);
   }

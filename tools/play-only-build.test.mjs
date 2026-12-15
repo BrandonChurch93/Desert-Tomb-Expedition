@@ -3,7 +3,11 @@ import os from 'node:os';
 import path from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { installPlayableWebpResolver, resolvePlayableAssetUrl } from '../src/core/playableWebp.ts';
+import {
+  installPlayableWebpResolver,
+  resolvePlayOnlyAssetUrl,
+  resolvePlayableAssetUrl,
+} from '../src/core/playableWebp.ts';
 import {
   PLAY_ONLY_EXPLICIT_OMIT_CLASSES,
   PLAY_ONLY_KEEP_BYPASSED_ORIGINALS,
@@ -103,21 +107,19 @@ describe('play-only build pruning & film-detail fallback (Ruling 495b D(3) & Rul
       '/assets/pillars_treasury/treasury_fallen_figure.glb',
     ];
     for (const url of filmOnlyUrls) {
-      for (const mode of ['film', 'capture', 'live']) {
-        const resolved = resolvePlayableAssetUrl(url, mode, true);
-        expect(resolved).not.toBe(url);
-        const rel = resolved.replace(/^\//, '');
-        expect(omittedRels.has(rel)).toBe(false);
-        expect(fs.existsSync(path.join(publicDir, rel))).toBe(true);
-      }
-      // Default build (playOnly=false) keeps film URLs untouched in film/capture mode
-      expect(resolvePlayableAssetUrl(url, 'film', false)).toBe(url);
-      expect(resolvePlayableAssetUrl(url, 'capture', false)).toBe(url);
+      const resolved = resolvePlayOnlyAssetUrl(url);
+      expect(resolved).not.toBe(url);
+      const rel = resolved.replace(/^\//, '');
+      expect(omittedRels.has(rel)).toBe(false);
+      expect(fs.existsSync(path.join(publicDir, rel))).toBe(true);
+      // Default build keeps film URLs untouched in film/capture mode
+      expect(resolvePlayableAssetUrl(url, 'film')).toBe(url);
+      expect(resolvePlayableAssetUrl(url, 'capture')).toBe(url);
     }
 
-    // 2. Shadowed film originals in film/capture mode fall back to their existing playable WebP twins
+    // 2. Shadowed film originals fall back to their existing playable WebP twins
     for (const item of omissions.filter((o) => o.cls === 'shadowed_film_originals')) {
-      const resolved = resolvePlayableAssetUrl(`/${item.rel}`, 'film', true);
+      const resolved = resolvePlayOnlyAssetUrl(`/${item.rel}`);
       const rel = resolved.replace(/^\//, '');
       expect(rel.startsWith('assets-playable/')).toBe(true);
       expect(omittedRels.has(rel)).toBe(false);
@@ -127,13 +129,12 @@ describe('play-only build pruning & film-detail fallback (Ruling 495b D(3) & Rul
     // 3. The 4 bypassed originals are NEVER rewritten to their omitted /assets-playable/ twins
     for (const bypassed of PLAY_ONLY_KEEP_BYPASSED_ORIGINALS) {
       const url = `/assets/${bypassed}`;
-      expect(resolvePlayableAssetUrl(url, 'film', true)).toBe(url);
-      expect(resolvePlayableAssetUrl(url, 'live', true)).toBe(url);
+      expect(resolvePlayOnlyAssetUrl(url)).toBe(url);
       expect(omittedRels.has(`assets/${bypassed}`)).toBe(false);
     }
 
-    // 4. installPlayableWebpResolver wires THREE.DefaultLoadingManager even in film mode when playOnly=true
-    installPlayableWebpResolver('film', true);
+    // 4. Wiring resolvePlayOnlyAssetUrl into THREE.DefaultLoadingManager redirects omitted film assets cleanly
+    THREE.DefaultLoadingManager.setURLModifier((url) => resolvePlayOnlyAssetUrl(url));
     try {
       expect(THREE.DefaultLoadingManager.resolveURL('/assets/pillars_treasury/treasury_fallen_figure.glb')).toBe(
         '/assets/pillars_treasury/treasury_fallen_figure_rough.glb',
@@ -142,7 +143,7 @@ describe('play-only build pruning & film-detail fallback (Ruling 495b D(3) & Rul
         '/assets-playable/hands/hands_albedo_playable.webp',
       );
     } finally {
-      installPlayableWebpResolver('capture', false);
+      installPlayableWebpResolver('capture');
     }
   });
 });
