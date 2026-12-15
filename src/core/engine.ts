@@ -8,6 +8,7 @@ import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
+import { installPlayableWebpResolver } from './playableWebp';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
@@ -18,6 +19,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
+import { spreadTextureUploads } from './deferUpload';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import {
   CARRIED_TORCH_COLOR,
@@ -381,6 +383,7 @@ export class Engine {
     this.sceneKind = opts.scene ?? 'blockout';
     this.format = { ...config.formats.preview };
     this.clock = new FixedClock(config.clock);
+    installPlayableWebpResolver(this.mode);
   }
 
   async init(container: HTMLElement): Promise<void> {
@@ -405,7 +408,14 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xdca56c);
-      this.blockout = new BlockoutScene(this.seed, this.tier, this.mode === 'live');
+      this.blockout = new BlockoutScene(
+        this.seed,
+        this.tier,
+        this.mode === 'live',
+        this.mode === 'live'
+          ? (obj: THREE.Object3D) => spreadTextureUploads(r, obj, 2)
+          : undefined,
+      );
       this.scene.add(this.blockout.root);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
@@ -556,6 +566,7 @@ export class Engine {
     const sim = this.walkSim, b = this.blockout;
     const current = this.ordinaryDesktop();
     if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig?.resetToRest(); }
+    const prevZ = sim.state.walker.z;
     const stepped = stepLiveTicks(sim, b.colliders, liveNumbers(this.config), input, ticks, current ? () => {
       const s = sim.state;
       if (!b.scorpionRig) return;
@@ -566,6 +577,13 @@ export class Engine {
       this.placeBlockoutCamera();
       withDesktopPrybar(this.camera, b.handsPair, bar, () => this.desktopEncounter.testMounted(s,b.scorpionRig,bar), this.desktopEncounter.age(s));
     } : undefined);
+    if (this.mode === 'live' && stepped > 0) {
+      const dtMs = (stepped / this.config.clock.tickHz) * 1000;
+      const clampedZ = b.clampWalkerZForDoorHolds(prevZ, sim.state.walker.z, dtMs);
+      if (clampedZ !== sim.state.walker.z) {
+        sim.state.walker.z = clampedZ;
+      }
+    }
     this.clock.advance(stepped);
     this.syncBlockoutVisuals();
   }

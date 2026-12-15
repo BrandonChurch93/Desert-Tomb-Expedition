@@ -16,7 +16,7 @@
       "drawCalls": 1,
       "materials": 1,
       "originWorld": [
-        0.0,
+        0,
         -3.5,
         -109.875
       ],
@@ -59,7 +59,7 @@
       "drawCalls": 1,
       "materials": 1,
       "originWorld": [
-        0.0,
+        0,
         -2.86,
         -110.25
       ],
@@ -67,7 +67,7 @@
       "bounds": {
         "min": [
           -0.31,
-          0.0,
+          0,
           -1.1312
         ],
         "max": [
@@ -78,11 +78,11 @@
       },
       "maskFit": {
         "centreUpright": [
-          0.0,
+          0,
           -0.04366,
           1.61476
         ],
-        "residualM": 0.0,
+        "residualM": 0,
         "bierTopY": 0.2388
       }
     }
