@@ -602,3 +602,14 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 ### Blade Bridge Half-Moon Bronze Blades (`bridge.half-moon-bronze-blades`, Ruling 510h)
 
 - **bridge.half-moon-bronze-blades** (173876 B, deferred `bridge_keyroom/` load group, 0 B first download): `public/assets/bridge_keyroom/bridge_blade.glb` (123888 B, 1136 tris, shared across all 4 pendulum blades), `public/assets/bridge_keyroom/bridge_blade_albedo.webp` (15128 B), `public/assets/bridge_keyroom/bridge_blade_roughness.webp` (11178 B), `public/assets/bridge_keyroom/bridge_blade_bump.webp` (23682 B). Loaded by `src/world/bridge/bladesLoader.ts` using standard `THREE.MeshStandardMaterial` (0 new shader programs).
+
+### Iron Wall, Stake, and Standing Torch Holders (`ramp.iron-wall-holders-for-the-walker-s-own-torch`, Ruling 509b)
+
+Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated deterministically by `pipeline/hands/build_torch_holders.py`, loaded by `src/hands/torchHolderLoader.ts` (manifest `src/hands/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/hands/torch_holder_standing.glb` — sculpted hand-forged standing tripod iron torch cresset beside the Burial Chamber sarcophagus (`holder_sarcophagus`, 5,606 tris).
+- `public/assets/hands/torch_holder_wall.glb` — sculpted hand-forged wall-mounted iron torch sconce with riveted escutcheon backplate, scroll brace, and catch cup (1,834 tris).
+- `public/assets/hands/torch_holder_stake.glb` — sculpted driven forged-iron sand stake holder at the Tomb Front door seal (888 tris).
+- `public/assets/hands/holder_iron_albedo.webp` — 512×512 tileable hammered wrought-iron albedo map with forge-scale patina and subtle crevice oxide.
+- `public/assets/hands/holder_iron_normal.webp` — 512×512 tangent-space hammered peen-dimple normal map.
+- `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).

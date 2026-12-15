@@ -1611,52 +1611,6 @@
         },
         {
           "unit": "ramp",
-          "id": "ramp.iron-wall-holders-for-the-walker-s-own-torch",
-          "name": "Iron wall holders for the walker's own torch (outline only, none pictured)",
-          "state": "stand-in",
-          "method": "mesh",
-          "notes": "count: one or more in every room (outline); areas: 3, 4, 4a, 5, 6, 7, 8; outline only",
-          "files": [
-            {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
-            },
-            {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
-            },
-            {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
-            },
-            {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
-            },
-            {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
-            }
-          ],
-          "standInSha256": {
-            "src/world/ramp/geometry.ts": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227",
-            "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
-            "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
-            "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
-            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
-          },
-          "usedBy": [
-            "pillars",
-            "treasury",
-            "bridge",
-            "keyroom",
-            "gallery",
-            "burial"
-          ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
-        },
-        {
-          "unit": "ramp",
           "id": "ramp.stone-floor-slabs",
           "name": "Stone floor slabs",
           "state": "stand-in",
@@ -5800,6 +5754,67 @@
           "methodSection": "Words in the world",
           "sourceBranch": "quality3/hands",
           "sourceCommit": "71dec701b23efa403ae967535c2efd0c1dd9a3c8"
+        },
+        {
+          "unit": "hands",
+          "id": "ramp.iron-wall-holders-for-the-walker-s-own-torch",
+          "name": "Iron wall, stake, and standing holders for the walker's own torch",
+          "state": "built",
+          "method": "mesh",
+          "notes": "listed under ramp, built by Hands (Ruling 509b); count: 10 placed holders across areas 2, 3, 4, 4a, 5, 6, 7, 8 (wall sconces, door-seal stake, burial standing tripod cresset)",
+          "files": [
+            {
+              "path": "public/assets/hands/torch_holder_standing.glb",
+              "sha256": "0683241835aa22d85e83460c9ac84b90367a7802b7b40112cd239abc8ef347c7"
+            },
+            {
+              "path": "public/assets/hands/torch_holder_wall.glb",
+              "sha256": "a6b53c5c349f6a8c8547610a625a38842c58201302693fb6835d18a29df925a2"
+            },
+            {
+              "path": "public/assets/hands/torch_holder_stake.glb",
+              "sha256": "f05cf69c635bc16b441efb51f9e6663c35d587de077b8ad017b95292f6f7eff6"
+            },
+            {
+              "path": "public/assets/hands/holder_iron_albedo.webp",
+              "sha256": "f141de67e4d0f9559f12aa7eb7d5f4707e5ad849cff4d679b85151a7dc44fc2b"
+            },
+            {
+              "path": "public/assets/hands/holder_iron_normal.webp",
+              "sha256": "3b164fbd4d28d311fdd1aa5d0d4f1739f32421dc1aa2cfe51f4c08c4fd9251c9"
+            },
+            {
+              "path": "public/assets/hands/holder_iron_orm.webp",
+              "sha256": "e0ec92cf2261289e863d8d5b3158e955974240b910d938b8b8f4b7e60826d66a"
+            },
+            {
+              "path": "src/hands/torchHolderLoader.ts",
+              "sha256": "f0f9d03a1b8da81fdbef7aebaf4548fc3ad86f73af1fbdf523032c7cfc18efcc"
+            },
+            {
+              "path": "src/hands/assetManifest.ts",
+              "sha256": "47f2cbd647708450c0c46894d8c31c4287a5da7c6153e6e5a9f7d16c87840e70"
+            }
+          ],
+          "usedBy": [
+            "ramp",
+            "pillars",
+            "treasury",
+            "bridge",
+            "keyroom",
+            "gallery",
+            "burial"
+          ],
+          "sourceBranch": "candidate/hands-wall-holders-509b",
+          "sourceCommit": "cfbdeb3844283449652836ea0c2915f4f12f0683",
+          "note": "Sculpted forged-iron GLBs (standing, wall, stake) + baked 512x512 wrought-iron WebP PBR maps loaded by src/hands/torchHolderLoader.ts (deferred in ramp_corridors for +0 B first-download growth)",
+          "standInSha256": {
+            "src/world/ramp/geometry.ts": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227",
+            "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
+            "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
+            "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
+            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+          }
         }
       ]
     }
