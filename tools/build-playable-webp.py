@@ -22,10 +22,22 @@ MANIFEST_TS = REPO_ROOT / "src" / "core" / "playableWebpManifest.ts"
 HASHES_JSON = REPO_ROOT / "tools" / "playable-webp-hashes.json"
 
 MIN_BYTES = 100_000
+OUTDOOR_MIN_BYTES = 20_000
+OUTDOOR_PREFIXES = (
+    "front/",
+    "exterior/",
+)
 SMALL_PROP_PREFIXES = (
     "tools/",
     "props/",
 )
+
+
+def min_bytes_for(rel: str) -> int:
+    for prefix in OUTDOOR_PREFIXES:
+        if rel.startswith(prefix):
+            return OUTDOOR_MIN_BYTES
+    return MIN_BYTES
 
 
 def max_dim_for(rel: str) -> int:
@@ -34,6 +46,10 @@ def max_dim_for(rel: str) -> int:
         return 256
     if (name.endswith("_orm.png") or name.endswith("_orm.webp")) and (
         rel.startswith("gallery/") or rel.startswith("escape/")
+    ):
+        return 512
+    if (name.endswith("_normal.png") or name.endswith("_normal.webp")) and (
+        rel.startswith("front/") or rel.startswith("exterior/")
     ):
         return 512
     for prefix in SMALL_PROP_PREFIXES:
@@ -66,7 +82,7 @@ def main() -> None:
             if "/lightmaps/" in f"/{rel}" or rel.startswith("lightmaps/"):
                 continue
             sz = src.stat().st_size
-            if sz < MIN_BYTES:
+            if sz < min_bytes_for(rel):
                 continue
 
             dst = (DST_ROOT / rel).with_suffix(".webp")
