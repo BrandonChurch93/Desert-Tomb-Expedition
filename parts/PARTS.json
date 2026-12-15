@@ -797,24 +797,35 @@
           "unit": "camp",
           "id": "camp.sunset-sky-backdrop",
           "name": "Dig camp sunset sky backdrop",
-          "state": "stand-in",
-          "method": "code",
-          "notes": "area: 1; code-drawn golden sunset sky arc (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in until made version is cleared and joined",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 1; built curved sky cylinder arc GLB (camp_sunset_sky.glb, 50 verts, 48 tris, 2,904 B) + baked 384x192 RGBA sunset sky image map (camp_sunset_sky.png + camp_sunset_sky_playable.webp) via pipeline/camp/bake_sunset_sky.py under Ruling 512g / 507e (2b) #5",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+              "path": "public/assets/camp/camp_sunset_sky.glb",
+              "sha256": "4d258b1b4e8b23cf681fe4314a013e8360b0402444aa03b7d1c8cbda62d163a6"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+              "path": "public/assets/camp/camp_sunset_sky.png",
+              "sha256": "69a1b7e2097ea1f222a2b936b261d611f6af3f48425b46771e70bfbd766478e6"
+            },
+            {
+              "path": "public/assets/camp/camp_sunset_sky_playable.webp",
+              "sha256": "4afa704f1cabe29db14697116ae6b5527c8f556bc852b7dd5ac7ffd70a5e7d57"
             }
           ],
           "standInSha256": {
             "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
             "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
           },
-          "note": "Stand-in code-drawn sunset sky backdrop (camp_sunset_sky_backdrop); split into its own row under Ruling 507e (2c)."
+          "note": "Built curved sunset sky backdrop GLB model (camp_sunset_sky.glb) with baked RGBA image map (camp_sunset_sky.png + camp_sunset_sky_playable.webp), loaded with MeshBasicMaterial (0 new shader programs, Ruling 512g).",
+          "script": "pipeline/camp/bake_sunset_sky.py",
+          "mapScripts": {
+            "public/assets/camp/camp_sunset_sky.png": "pipeline/camp/bake_sunset_sky.py",
+            "public/assets/camp/camp_sunset_sky_playable.webp": "pipeline/camp/bake_sunset_sky.py"
+          },
+          "sourceBranch": "candidate/camp-sunset-sky-backdrop-512g",
+          "sourceCommit": "60c9889688dd49a0af072014dd6f7334d5d362fb"
         },
         {
           "unit": "camp",
