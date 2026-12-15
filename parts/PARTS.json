@@ -757,29 +757,25 @@
           "unit": "front",
           "id": "front.tomb-door-slab-with-its-round-socket-ring",
           "name": "Tomb door slab with its round socket ring",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/front/geometry.ts",
-              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
+              "path": "public/assets/front/tomb_door_slab.glb",
+              "sha256": "0e53f360e5f8c427c85b8c41b45fd18e9dd1418af5d5deeb4ea3aeb7f3550d1d"
             },
             {
-              "path": "src/world/front/index.ts",
-              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
+              "path": "public/assets/front/tomb_door_albedo.png",
+              "sha256": "381636d3ceff111a1842bc16cda4e477074ba8163cf41f46bdcd549307658287"
             },
             {
-              "path": "src/world/front/materials.ts",
-              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+              "path": "public/assets/front/tomb_door_normal.png",
+              "sha256": "f569844bba59feed0341eb7c29474ba9c52e23a08a37f635a2ed94c472fe728f"
             },
             {
-              "path": "src/world/front/spec.ts",
-              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
-            },
-            {
-              "path": "src/world/front/textures.ts",
-              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+              "path": "public/assets/front/tomb_door_orm.png",
+              "sha256": "fed48c604f41171fcae1d3218cde9c6f96db4ba5f13c63deca74a7b4fd92a550"
             }
           ],
           "standInSha256": {
@@ -789,7 +785,15 @@
             "src/world/front/spec.ts": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73",
             "src/world/front/textures.ts": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Python/GLB (public/assets/front/tomb_door_slab.glb + 512px weathered golden-ochre sandstone PBR maps written by pipeline/blender/front/build_tomb_door.py with monolithic carved sandstone slab, 16-ray wedge solar socket medallion, and recessed circular key seat; pure canyonShadowOnly map-backed loader per Rule 56), loaded by src/world/front/tombDoorLoader.ts",
+          "script": "pipeline/blender/front/build_tomb_door.py",
+          "mapScripts": {
+            "public/assets/front/tomb_door_albedo.png": "pipeline/blender/front/build_tomb_door.py",
+            "public/assets/front/tomb_door_normal.png": "pipeline/blender/front/build_tomb_door.py",
+            "public/assets/front/tomb_door_orm.png": "pipeline/blender/front/build_tomb_door.py"
+          },
+          "sourceBranch": "candidate/front-door-496",
+          "sourceCommit": "fe71ed631efb0e1385a89d4006574a9d443407c4"
         },
         {
           "unit": "front",
