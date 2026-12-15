@@ -521,6 +521,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   let disposed = false;
   const ROLLING_FLOOR_DUST_GLB = '/assets/gallery/air/rolling_floor_dust.glb';
   let rollingDustReady: Promise<void> = Promise.resolve();
+  const SHAPED_HAZE_VEIL_GLB = '/assets/gallery/air/shaped_haze_veil.glb';
+  let shapedVeilReady: Promise<void> = Promise.resolve();
   const dustMapReady: Promise<void> =
     typeof window !== 'undefined' && typeof Image !== 'undefined'
       ? new Promise<void>((resolve) => {
@@ -777,7 +779,6 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         console.error(`gallery lit air: ${ROLLING_FLOOR_DUST_GLB} did not load`, err);
       });
   }
-  const mapsReady: Promise<void> = Promise.all([dustMapReady, rollingDustReady]).then(() => undefined);
 
   // 10 staggered floor-hugging billowing dust banks strictly low on the floor (height 1.55 m so far end above floor stays pitch black!)
   const bankGeo = new THREE.PlaneGeometry(M.kinds.bank.size[0], M.kinds.bank.size[1], 1, 1);
@@ -812,11 +813,15 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     disposables.push(mat);
   }
 
-  // --- 4. Layered billowing floor-hugging mid-hall dust clouds (height 1.46 m resting on floorY -> far doorway stays pitch black!) ---
-  const veilGeo = new THREE.PlaneGeometry(M.kinds.veil.size[0], M.kinds.veil.size[1], 1, 1);
-  disposables.push(veilGeo);
-  const veilZs = [-78.5, -80.5, -82.5, -84.5, -86.5];
-  for (let vi = 0; vi < veilZs.length; vi++) {
+  // --- 4. Layered billowing floor-hugging mid-hall dust clouds (built in Blender 4.5.17: shaped_haze_veil.glb, parts row gallery.shaped-haze-veil) ---
+  // Mounted synchronously with empty BufferGeometry so room-culling layers and clay/standin diagnostics see them from tick 0;
+  // GLTFLoader swaps only geometry + position and binds skipCardInsideItsNearFade to the real 4-corner Blender quad.
+  const emptyVeilGeo = new THREE.BufferGeometry();
+  disposables.push(emptyVeilGeo);
+  const veilCount = M.kinds.veil.count;
+  const veilMeshes: THREE.Mesh[] = [];
+  const veilMats: THREE.ShaderMaterial[] = [];
+  for (let vi = 0; vi < veilCount; vi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
       fragmentShader: ROLLING_DUST_FRAG,
@@ -833,16 +838,58 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
-    const veil = new THREE.Mesh(veilGeo, mat);
+    const veil = new THREE.Mesh(emptyVeilGeo, mat);
     veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, floorY + M.kinds.veil.size[1] / 2, veilZs[vi]);
     veil.renderOrder = 6;
-    veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    skipCardInsideItsNearFade(veil, mat, AIR_DUST_NEAR_FADE_M);
+    veil.userData = {
+      standin: false,
+      areaId: GALLERY_AREA_ID,
+      unit: GALLERY_UNIT,
+      partId: 'gallery.shaped-haze-veil',
+    };
     group.add(veil);
+    veilMeshes.push(veil);
+    veilMats.push(mat);
     dustMats.push(mat);
     disposables.push(mat);
   }
+
+  if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+    shapedVeilReady = new GLTFLoader()
+      .loadAsync(SHAPED_HAZE_VEIL_GLB)
+      .then((gltf) => {
+        if (disposed) {
+          gltf.scene.traverse((o) => {
+            if (o instanceof THREE.Mesh && o.geometry) o.geometry.dispose();
+          });
+          return;
+        }
+        const byName = new Map<string, THREE.Mesh>();
+        gltf.scene.traverse((o) => {
+          if (o instanceof THREE.Mesh) byName.set(o.name, o);
+        });
+        for (let vi = 0; vi < veilMeshes.length; vi++) {
+          const name = `gallery_shaped_haze_veil_${vi}`;
+          const loaded = byName.get(name);
+          if (!loaded) {
+            console.error(`gallery lit air: missing ${name} in ${SHAPED_HAZE_VEIL_GLB}`);
+            continue;
+          }
+          const target = veilMeshes[vi];
+          target.geometry = loaded.geometry;
+          target.position.copy(loaded.position);
+          target.quaternion.copy(loaded.quaternion);
+          target.scale.copy(loaded.scale);
+          target.updateMatrix();
+          skipCardInsideItsNearFade(target, veilMats[vi], AIR_DUST_NEAR_FADE_M);
+          disposables.push(loaded.geometry);
+        }
+      })
+      .catch((err) => {
+        console.error(`gallery lit air: ${SHAPED_HAZE_VEIL_GLB} did not load`, err);
+      });
+  }
+  const mapsReady: Promise<void> = Promise.all([dustMapReady, rollingDustReady, shapedVeilReady]).then(() => undefined);
 
   // --- 5. Deterministic low near-field drifting embers (single draw call, gated by active lit torches) ---
   const ePos = new Float32Array(NEAR_EMBER_COUNT * 3);
