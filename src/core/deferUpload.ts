@@ -64,6 +64,7 @@ export function createLiveScheduler(hooks: LiveSchedulerHooks = {}) {
   const highQueue: QueueTask[] = [];
   const lowQueue: QueueTask[] = [];
   let running = false;
+  let paused = false;
 
   const getNow = (): number => (hooks.now ? hooks.now() : realNowMs());
   const yieldNext = (): Promise<void> =>
@@ -72,16 +73,16 @@ export function createLiveScheduler(hooks: LiveSchedulerHooks = {}) {
     hooks.budgetMs !== undefined ? hooks.budgetMs : LIVE_FRAME_BUDGET_MS;
 
   const pump = (): void => {
-    if (running) return;
+    if (running || paused) return;
     if (highQueue.length === 0 && lowQueue.length === 0) return;
     running = true;
     void (async () => {
       try {
-        while (highQueue.length > 0 || lowQueue.length > 0) {
+        while (!paused && (highQueue.length > 0 || lowQueue.length > 0)) {
           const sliceStart = getNow();
           const budget = getBudgetMs();
           let ran = 0;
-          while (highQueue.length > 0 || lowQueue.length > 0) {
+          while (!paused && (highQueue.length > 0 || lowQueue.length > 0)) {
             if (ran > 0 && getNow() - sliceStart >= budget) {
               break;
             }
@@ -93,13 +94,13 @@ export function createLiveScheduler(hooks: LiveSchedulerHooks = {}) {
               // Caller wrappers handle high-priority errors; low-priority warmup falls back to first draw.
             }
           }
-          if (highQueue.length > 0 || lowQueue.length > 0) {
+          if (!paused && (highQueue.length > 0 || lowQueue.length > 0)) {
             await yieldNext();
           }
         }
       } finally {
         running = false;
-        if (highQueue.length > 0 || lowQueue.length > 0) {
+        if (!paused && (highQueue.length > 0 || lowQueue.length > 0)) {
           pump();
         }
       }
@@ -115,6 +116,14 @@ export function createLiveScheduler(hooks: LiveSchedulerHooks = {}) {
       lowQueue.push(task);
       pump();
     },
+    setPaused(next: boolean): void {
+      if (paused === next) return;
+      paused = next;
+      if (!paused) pump();
+    },
+    isPaused(): boolean {
+      return paused;
+    },
     pendingCounts(): { high: number; low: number } {
       return { high: highQueue.length, low: lowQueue.length };
     },
@@ -122,6 +131,19 @@ export function createLiveScheduler(hooks: LiveSchedulerHooks = {}) {
 }
 
 const defaultScheduler = createLiveScheduler();
+
+/**
+ * Pauses or resumes background live-mode parses, texture uploads, and shader pre-compiles
+ * (used during short reveal windows such as the Burial sarcophagus lid slide so background
+ * deferred groups never burst inside the reveal frame budget).
+ */
+export function setLiveSchedulerPaused(paused: boolean): void {
+  defaultScheduler.setPaused(paused);
+}
+
+export function isLiveSchedulerPaused(): boolean {
+  return defaultScheduler.isPaused();
+}
 
 /**
  * Runs a synchronous room-build step inside the time-budgeted high-priority queue (live browser mode).
@@ -239,7 +261,29 @@ export async function spreadTextureUploads(
   await Promise.all(promises);
 }
 
-function collectUncompiledMeshes(root: THREE.Object3D): THREE.Mesh[] {
+export interface GroupWarmupOptions {
+  /** Recompile materials even if previously compiled under an earlier scene light count. */
+  readonly forceRecompile?: boolean;
+  /** Await spread texture uploads before resolving. */
+  readonly awaitTextures?: boolean;
+  /** Only upload textures (skip shader compilation); useful before showing a room's lights. */
+  readonly texturesOnly?: boolean;
+  /** Spread per-mesh shader compilation across frames via the low-priority scheduler. */
+  readonly spreadCompile?: boolean;
+  /** Optional render target to bind during compile so outputColorSpace/toneMapping matches live draw. */
+  readonly renderTarget?: THREE.WebGLRenderTarget | null;
+  /**
+   * Perform a small centered-scissor pre-draw into `renderTarget` while temporarily showing `root`
+   * so vertex/index buffers upload and software-renderer pipeline JIT completes before reveal.
+   */
+  readonly preDraw?: boolean;
+  readonly preDrawCameraPos?: readonly [number, number, number];
+  readonly preDrawLookAt?: readonly [number, number, number];
+  readonly preDrawHideObjects?: readonly THREE.Object3D[];
+  readonly preDrawShowObjects?: readonly THREE.Object3D[];
+}
+
+function collectUncompiledMeshes(root: THREE.Object3D, forceRecompile = false): THREE.Mesh[] {
   const seen = new Set<THREE.Material>();
   const meshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
@@ -248,7 +292,7 @@ function collectUncompiledMeshes(root: THREE.Object3D): THREE.Mesh[] {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     let hasNew = false;
     for (const mat of mats) {
-      if (mat && !seen.has(mat) && !compiledMaterials.has(mat)) {
+      if (mat && !seen.has(mat) && (forceRecompile || !compiledMaterials.has(mat))) {
         seen.add(mat);
         hasNew = true;
       }
@@ -279,37 +323,176 @@ export async function spreadGroupWarmup(
   camera: THREE.Camera,
   root: THREE.Object3D,
   isDisposed?: () => boolean,
+  options?: GroupWarmupOptions,
 ): Promise<void> {
   if (typeof window === 'undefined' || isDisposed?.()) return;
-  void spreadTextureUploads(renderer, root, 1, isDisposed);
-  const meshes = collectUncompiledMeshes(root);
-  if (meshes.length === 0) return;
+  const forceRecompile = options?.forceRecompile === true;
+  const awaitTextures = options?.awaitTextures === true;
+  const texturesOnly = options?.texturesOnly === true;
+  const spreadCompile = options?.spreadCompile === true;
+
+  const texPromise = spreadTextureUploads(renderer, root, awaitTextures ? 2 : 1, isDisposed);
+  if (texturesOnly) {
+    if (awaitTextures) await texPromise;
+    return;
+  }
+
+  const meshes = collectUncompiledMeshes(root, forceRecompile);
   for (const mesh of meshes) {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const m of mats) {
       if (m) compiledMaterials.add(m);
     }
   }
+  const hasRt =
+    options?.renderTarget !== undefined &&
+    typeof renderer.getRenderTarget === 'function' &&
+    typeof renderer.setRenderTarget === 'function';
   try {
-    if (root.visible && hasVisibleLight(root)) {
-      // `root` is already visible inside `scene`, so passing `root` directly to
-      // `renderer.compileAsync(root, camera, scene)` makes Three.js traverse lights in
-      // both `scene` and `root` (double-counting lights inside `root`). Compile each
-      // uncompiled mesh individually so `scene`'s light counts are exact.
-      for (const mesh of meshes) {
-        if (isDisposed?.()) return;
-        if (typeof renderer.compileAsync === 'function') {
-          await renderer.compileAsync(mesh, camera, scene);
-        } else {
-          renderer.compile(mesh, camera, scene);
+    if (meshes.length > 0) {
+      if (spreadCompile) {
+        const compilePromises: Promise<void>[] = [];
+        for (const mesh of meshes) {
+          compilePromises.push(
+            new Promise<void>((resolve) => {
+              defaultScheduler.enqueueLow(() => {
+                if (isDisposed?.()) {
+                  resolve();
+                  return;
+                }
+                const prevRt = hasRt ? renderer.getRenderTarget() : null;
+                try {
+                  if (hasRt) renderer.setRenderTarget(options!.renderTarget!);
+                  if (typeof renderer.compileAsync === 'function') {
+                    const p = renderer.compileAsync(mesh, camera, scene);
+                    if (hasRt) renderer.setRenderTarget(prevRt);
+                    void p.then(
+                      () => resolve(),
+                      () => resolve(),
+                    );
+                  } else {
+                    renderer.compile(mesh, camera, scene);
+                    if (hasRt) renderer.setRenderTarget(prevRt);
+                    resolve();
+                  }
+                } catch {
+                  if (hasRt) renderer.setRenderTarget(prevRt);
+                  resolve();
+                }
+              });
+            }),
+          );
+        }
+        await Promise.all(compilePromises);
+      } else if (root.visible && hasVisibleLight(root)) {
+        // `root` is already visible inside `scene`, so passing `root` directly to
+        // `renderer.compileAsync(root, camera, scene)` makes Three.js traverse lights in
+        // both `scene` and `root` (double-counting lights inside `root`). Compile each
+        // uncompiled mesh individually so `scene`'s light counts are exact.
+        for (const mesh of meshes) {
+          if (isDisposed?.()) return;
+          const prevRt = hasRt ? renderer.getRenderTarget() : null;
+          if (hasRt) renderer.setRenderTarget(options!.renderTarget!);
+          try {
+            if (typeof renderer.compileAsync === 'function') {
+              const p = renderer.compileAsync(mesh, camera, scene);
+              if (hasRt) renderer.setRenderTarget(prevRt);
+              await p;
+            } else {
+              renderer.compile(mesh, camera, scene);
+              if (hasRt) renderer.setRenderTarget(prevRt);
+            }
+          } catch {
+            if (hasRt) renderer.setRenderTarget(prevRt);
+          }
+        }
+      } else {
+        const prevRt = hasRt ? renderer.getRenderTarget() : null;
+        if (hasRt) renderer.setRenderTarget(options!.renderTarget!);
+        try {
+          if (typeof renderer.compileAsync === 'function') {
+            const p = renderer.compileAsync(root, camera, scene);
+            if (hasRt) renderer.setRenderTarget(prevRt);
+            await p;
+          } else {
+            renderer.compile(root, camera, scene);
+            if (hasRt) renderer.setRenderTarget(prevRt);
+          }
+        } catch {
+          if (hasRt) renderer.setRenderTarget(prevRt);
         }
       }
-    } else if (typeof renderer.compileAsync === 'function') {
-      await renderer.compileAsync(root, camera, scene);
-    } else {
-      renderer.compile(root, camera, scene);
     }
   } catch {
     // Ignore compile errors for transient meshes; Three.js compiles on first draw.
+  }
+  if (awaitTextures) {
+    await texPromise;
+  }
+  if (options?.preDraw && typeof renderer.render === 'function' && !isDisposed?.()) {
+    await new Promise<void>((resolve) => {
+      defaultScheduler.enqueueLow(() => {
+        if (isDisposed?.()) {
+          resolve();
+          return;
+        }
+        const showObjs = [root, ...(options.preDrawShowObjects ?? [])];
+        const hideObjs = [...(options.preDrawHideObjects ?? [])];
+        const savedVis = new Map<THREE.Object3D, boolean>();
+        const savedCull = new Map<THREE.Object3D, boolean>();
+        for (const o of showObjs) {
+          if (!savedVis.has(o)) savedVis.set(o, o.visible);
+          o.traverse((child) => {
+            if ((child as THREE.Mesh).isMesh && !savedCull.has(child)) {
+              savedCull.set(child, child.frustumCulled);
+            }
+          });
+        }
+        for (const o of hideObjs) {
+          if (!savedVis.has(o)) savedVis.set(o, o.visible);
+        }
+        const prevRt = hasRt ? renderer.getRenderTarget() : null;
+        const prevAutoClear = renderer.autoClear;
+        const prevShadowAuto = renderer.shadowMap?.autoUpdate ?? false;
+        const prevScissorTest = typeof renderer.getScissorTest === 'function' ? renderer.getScissorTest() : false;
+        const prevScissor = new THREE.Vector4();
+        if (typeof renderer.getScissor === 'function') renderer.getScissor(prevScissor);
+        try {
+          for (const o of showObjs) o.visible = true;
+          for (const child of savedCull.keys()) child.frustumCulled = false;
+          for (const o of hideObjs) o.visible = false;
+          if (hasRt) renderer.setRenderTarget(options.renderTarget!);
+          const rtW = options.renderTarget?.width || 1280;
+          const rtH = options.renderTarget?.height || 720;
+          renderer.autoClear = false;
+          if (renderer.shadowMap) renderer.shadowMap.autoUpdate = false;
+          if (typeof renderer.setScissorTest === 'function') renderer.setScissorTest(true);
+          if (typeof renderer.setScissor === 'function') {
+            renderer.setScissor(Math.max(0, Math.floor(rtW / 2) - 4), Math.max(0, Math.floor(rtH / 2) - 4), 8, 8);
+          }
+          if (typeof renderer.clearDepth === 'function') renderer.clearDepth();
+          let drawCam: THREE.Camera = camera;
+          if (options.preDrawCameraPos && options.preDrawLookAt) {
+            const c = new THREE.PerspectiveCamera(55, rtW / rtH, 0.05, 30);
+            c.position.set(options.preDrawCameraPos[0], options.preDrawCameraPos[1], options.preDrawCameraPos[2]);
+            c.lookAt(options.preDrawLookAt[0], options.preDrawLookAt[1], options.preDrawLookAt[2]);
+            c.updateMatrixWorld();
+            drawCam = c;
+          }
+          renderer.render(scene, drawCam);
+        } catch {
+          // Ignore pre-draw errors; normal draw remains the fallback.
+        } finally {
+          for (const [o, vis] of savedVis) o.visible = vis;
+          for (const [child, cull] of savedCull) child.frustumCulled = cull;
+          renderer.autoClear = prevAutoClear;
+          if (renderer.shadowMap) renderer.shadowMap.autoUpdate = prevShadowAuto;
+          if (typeof renderer.setScissorTest === 'function') renderer.setScissorTest(prevScissorTest);
+          if (typeof renderer.setScissor === 'function') renderer.setScissor(prevScissor);
+          if (hasRt) renderer.setRenderTarget(prevRt);
+          resolve();
+        }
+      });
+    });
   }
 }

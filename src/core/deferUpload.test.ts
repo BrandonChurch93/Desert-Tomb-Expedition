@@ -70,4 +70,43 @@ describe('live-mode time-budgeted scheduler (deferUpload)', () => {
     await done;
     expect(order).toEqual(['high-1', 'high-2', 'low-1']);
   });
+
+  it('pauses and resumes queued background tasks without dropping work', async () => {
+    let clockMs = 0;
+    const ran: string[] = [];
+    const sched = createLiveScheduler({
+      now: () => clockMs,
+      yieldFrame: async () => {
+        clockMs += 16;
+      },
+      budgetMs: LIVE_FRAME_BUDGET_MS,
+    });
+
+    sched.setPaused(true);
+    expect(sched.isPaused()).toBe(true);
+
+    let resolveDone!: () => void;
+    const done = new Promise<void>((r) => { resolveDone = r; });
+    sched.enqueueLow(() => {
+      ran.push('low-a');
+      clockMs += 1;
+    });
+    sched.enqueueLow(() => {
+      ran.push('low-b');
+      clockMs += 1;
+      resolveDone();
+    });
+
+    // While paused, queued tasks do not run.
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(ran).toEqual([]);
+    expect(sched.pendingCounts().low).toBe(2);
+
+    // Resuming drains all queued tasks in order.
+    sched.setPaused(false);
+    expect(sched.isPaused()).toBe(false);
+    await done;
+    expect(ran).toEqual(['low-a', 'low-b']);
+  });
 });

@@ -61,6 +61,8 @@ export interface BurialUnitResult {
   readonly getBudgetStats: () => BurialBudgetStats;
   /** Resolves once the hall and sarcophagus built in Blender have replaced their staging (browser only; null in Node). */
   readonly chamberReady: Promise<LoadedBurialChamber | null>;
+  /** Returns the sarcophagus interior subtrees hidden while the lid is closed so they can be pre-linked/pre-uploaded before lid-open. */
+  readonly getSarcophagusInteriorRoots: () => THREE.Object3D[];
 }
 
 /**
@@ -396,15 +398,32 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   const sarcophagusRevealLight = new THREE.PointLight(0xd8e2f8, 0, 2.4, 2.0);
   sarcophagusRevealLight.name = 'burial_sarcophagus_reveal_key';
   sarcophagusRevealLight.position.set(-0.18, -1.86, -110.90);
-  sarcophagusRevealLight.visible = false;
+  // Keep visible = true always and gate intensity only (0 when closed -> 0 light contribution)
+  // so opening the sarcophagus lid never changes NUM_POINT_LIGHTS or triggers scene-wide shader re-linking.
+  sarcophagusRevealLight.visible = true;
   group.add(sarcophagusRevealLight);
 
   let lidSlideFrac = 0;
   let loadedMask: LoadedBurialMask | null = null;
   let loadedMummy: LoadedBurialMummyProps | null = null;
+  const getSarcophagusInteriorRoots = (): THREE.Object3D[] => {
+    const roots: THREE.Object3D[] = [];
+    const seen = new Set<THREE.Object3D>();
+    const add = (obj: THREE.Object3D | null | undefined): void => {
+      if (obj && !seen.has(obj)) {
+        seen.add(obj);
+        roots.push(obj);
+      }
+    };
+    add(loadedMummy?.mummy.root);
+    add(loadedMask?.root);
+    add(group.getObjectByName('burial_mummy_garlands_and_beads'));
+    add(group.getObjectByName('burial_mask_gold_neck'));
+    add(group.getObjectByName('burial_dried_flower_garlands_loaded'));
+    return roots;
+  };
   const syncSarcophagusInteriorVisibility = (): void => {
     const open = lidSlideFrac > 0.001;
-    sarcophagusRevealLight.visible = open;
     sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
     if (loadedMummy) loadedMummy.mummy.root.visible = open;
     if (loadedMask) loadedMask.root.visible = open;
@@ -563,6 +582,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
     chamberReady,
+    getSarcophagusInteriorRoots,
   };
 }
 

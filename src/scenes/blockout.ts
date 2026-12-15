@@ -16,7 +16,7 @@
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
-import { runSerializedLiveBuild, yieldAnimationFrame } from '../core/deferUpload';
+import { runSerializedLiveBuild, setLiveSchedulerPaused, yieldAnimationFrame, type GroupWarmupOptions } from '../core/deferUpload';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from '../hands/nearLightKnee';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
@@ -335,13 +335,16 @@ export class BlockoutScene {
    * on the exact tick its corresponding room group becomes visible.
    */
   private readonly deferredPointLightPads = new Map<string, THREE.PointLight>();
+  private lastBurialOilLit = false;
+  private lastSarcophagusUnlocked = false;
+  private sarcophagusLidOpening = false;
   readonly firstCampReady: Promise<void>;
 
   constructor(
     seed = 1,
     private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough',
     private readonly deferInterior = false,
-    private readonly prepareDeferredObject?: (obj: THREE.Object3D) => Promise<void>,
+    private readonly prepareDeferredObject?: (obj: THREE.Object3D, options?: GroupWarmupOptions) => Promise<void>,
   ) {
     this.seed = seed >>> 0;
     this.root.name = 'desert-tomb-blockout';
@@ -837,6 +840,47 @@ export class BlockoutScene {
     }
   }
 
+  /**
+   * Pre-uploads textures for hidden sarcophagus interior subtrees before Burial becomes visible
+   * so texture uploads complete quickly without stalling against full chamber rasterization.
+   */
+  private async preuploadBurialInteriorTextures(): Promise<void> {
+    if (!this.burialUnit || !this.prepareDeferredObject || this.disposed) return;
+    const roots = this.burialUnit.getSarcophagusInteriorRoots();
+    for (const sub of roots) {
+      if (this.disposed) return;
+      await this.prepareDeferredObject(sub, {
+        texturesOnly: true,
+        awaitTextures: true,
+      });
+    }
+  }
+
+  /**
+   * Pre-links shaders (and uploads any remaining textures) for the hidden sarcophagus interior
+   * subtrees under Burial's active lights and sampler render target so 0 shader links and 0
+   * first-time texture uploads occur inside the sarcophagus lid-open window.
+   */
+  private async prewarmBurialInterior(): Promise<void> {
+    if (!this.burialUnit || !this.prepareDeferredObject || this.disposed) return;
+    const roots = this.burialUnit.getSarcophagusInteriorRoots();
+    const lid = this.burialUnit.sarcophagusLid;
+    for (let i = 0; i < roots.length; i++) {
+      if (this.disposed) return;
+      const isLast = i === roots.length - 1;
+      await this.prepareDeferredObject(roots[i], {
+        forceRecompile: true,
+        awaitTextures: false,
+        spreadCompile: true,
+        preDraw: isLast,
+        preDrawCameraPos: [-1.25, -1.35, -110.25],
+        preDrawLookAt: [-0.18, -2.35, -110.90],
+        preDrawHideObjects: isLast ? [lid] : undefined,
+        preDrawShowObjects: isLast ? roots : undefined,
+      });
+    }
+  }
+
   private startCampExtrasLoad(walkerZ: number | null = null): Promise<void> {
     if (!this.deferInterior) return Promise.resolve();
     return this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
@@ -958,7 +1002,9 @@ export class BlockoutScene {
             this.burialUnit?.maskReady,
             burialPropsP,
           ]);
+          await this.preuploadBurialInteriorTextures();
           await this.prepareAndShowGroupTree(this.burialUnit?.group);
+          await this.prewarmBurialInterior();
         });
       case 'escape':
         return this.triggerDeferredGroup('escape', z, async () => {
@@ -1115,7 +1161,7 @@ export class BlockoutScene {
     // gallery_kings_far after escape is ready so small escape files never queue behind it.
     if (z <= -95.0 && this.deferredGroups.get('burial')?.status.ready === true) {
       void this.triggerGroupById('escape', z);
-      if (this.deferredGroups.get('escape')?.status.ready === true) {
+      if (this.deferredGroups.get('escape')?.status.ready === true && !this.sarcophagusLidOpening) {
         void this.triggerGroupById('gallery_kings_far', z);
       }
     }
@@ -2100,6 +2146,20 @@ export class BlockoutScene {
       this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
       this.burialUnit.setMaskTaken(m.maskLifted);
       this.burialUnit.setFiresLit(m.burialOilLit);
+      const lidOpening = m.sarcophagusLidOpenProgress > 0.001 && m.sarcophagusLidOpenProgress < 0.999;
+      if (lidOpening !== this.sarcophagusLidOpening) {
+        this.sarcophagusLidOpening = lidOpening;
+        if (this.deferInterior) {
+          setLiveSchedulerPaused(lidOpening);
+        }
+      }
+      const oilJustLit = m.burialOilLit && !this.lastBurialOilLit;
+      const lockJustTurned = m.sarcophagusUnlocked && !this.lastSarcophagusUnlocked;
+      this.lastBurialOilLit = m.burialOilLit;
+      this.lastSarcophagusUnlocked = m.sarcophagusUnlocked;
+      if ((oilJustLit || lockJustTurned) && m.sarcophagusLidOpenProgress <= 0.001) {
+        void this.prewarmBurialInterior();
+      }
     }
 
     // Area 9 (escape): active flag and overall collapse/flood progression
@@ -2237,6 +2297,10 @@ export class BlockoutScene {
 
   dispose(): void {
     this.disposed = true;
+    if (this.sarcophagusLidOpening) {
+      this.sarcophagusLidOpening = false;
+      setLiveSchedulerPaused(false);
+    }
     if (this.doorHoldCueSprite) {
       if (this.doorHoldCueSprite.material instanceof THREE.SpriteMaterial) {
         this.doorHoldCueSprite.material.map?.dispose();

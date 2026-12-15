@@ -19,7 +19,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
-import { installLiveParseSerializer, spreadGroupWarmup } from './deferUpload';
+import { installLiveParseSerializer, spreadGroupWarmup, type GroupWarmupOptions } from './deferUpload';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import {
   CARRIED_TORCH_COLOR,
@@ -420,7 +420,11 @@ export class Engine {
         this.tier,
         this.mode === 'live',
         this.mode === 'live'
-          ? (obj: THREE.Object3D) => spreadGroupWarmup(r, this.scene, this.camera, obj)
+          ? (obj: THREE.Object3D, options?: GroupWarmupOptions) =>
+              spreadGroupWarmup(r, this.scene, this.camera, obj, undefined, {
+                ...options,
+                renderTarget: this.sampler.getSampleTarget(),
+              })
           : undefined,
       );
       this.scene.add(this.blockout.root);
@@ -2132,7 +2136,13 @@ export class Engine {
       pixels = this.sampler.draw(this.jitters, (j, target) => {
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
-        this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
+        const lidSlide = this.walkSim?.state.mechanisms.sarcophagusLidOpenProgress ?? 0;
+        const skipGalleryEnv =
+          this.mode === 'live' &&
+          (cam.position.z <= -103.5 || (lidSlide > 0.001 && lidSlide < 0.999));
+        if (!skipGalleryEnv) {
+          this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
+        }
         this.renderer.setRenderTarget(target);
         const callsBefore = counts.render.calls;
         const trisBefore = counts.render.triangles;

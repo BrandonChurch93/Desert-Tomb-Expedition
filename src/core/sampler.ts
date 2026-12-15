@@ -129,6 +129,10 @@ export class Sampler {
     this.pixels = new Uint8Array(width * height * 4);
   }
 
+  getSampleTarget(): THREE.WebGLRenderTarget {
+    return this.sample;
+  }
+
   private pass(material: THREE.RawShaderMaterial, target: THREE.WebGLRenderTarget | null): void {
     this.quad.material = material;
     this.renderer.setRenderTarget(target);

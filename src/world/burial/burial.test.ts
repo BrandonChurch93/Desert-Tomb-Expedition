@@ -243,4 +243,28 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
 
     unit.dispose();
   });
+
+  it('keeps sarcophagus reveal light visible=true across lid slide and gates intensity only', () => {
+    const unit = buildBurialUnit({ seed: 1, tier: 'rough' });
+    const revealLight = unit.group.getObjectByName('burial_sarcophagus_reveal_key') as THREE.PointLight | undefined;
+    expect(revealLight).toBeDefined();
+    expect(revealLight!.visible).toBe(true);
+    expect(revealLight!.intensity).toBe(0);
+
+    unit.setLidSlide(0.5);
+    expect(revealLight!.visible).toBe(true);
+    expect(revealLight!.intensity).toBeGreaterThan(0);
+
+    unit.setLidSlide(1.0);
+    expect(revealLight!.visible).toBe(true);
+    expect(revealLight!.intensity).toBeCloseTo(1.85, 5);
+
+    unit.setLidSlide(0);
+    expect(revealLight!.visible).toBe(true);
+    expect(revealLight!.intensity).toBe(0);
+
+    const interiorRoots = unit.getSarcophagusInteriorRoots();
+    expect(Array.isArray(interiorRoots)).toBe(true);
+    unit.dispose();
+  });
 });
