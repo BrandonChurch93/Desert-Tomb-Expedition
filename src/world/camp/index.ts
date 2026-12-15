@@ -112,7 +112,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const rng = new SeededRandom(seed);
 
   const atlas = createCampTextureAtlas(seed, tier);
-  const materials = createCampMaterials(atlas);
+  const materials = createCampMaterials(atlas, tier);
 
   // Build Rule 55 atmospheric, lighting, and particle-FX geometry only.
   // All 15 physical Dig Camp parts load exclusively from GLB + baked PBR maps (Rule 56).
@@ -602,6 +602,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           }),
           waitForSharedFlameMaps(),
           atlas.groundShadowReady,
+          materials.dustMotesReady,
         ]).then(
           ([
             mapStones,
@@ -619,6 +620,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             oilLamp,
             shovel,
             desertPebbles,
+            _flameMapsReady,
+            _groundShadowReady,
+            dustMotesLoaded,
           ]) => {
             if (disposed) {
               mapStones?.dispose();
@@ -716,6 +720,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               groundShadowMesh.userData.isStandIn = false;
               groundShadowMesh.userData.standin = false;
               groundShadowMesh.visible = true;
+            }
+            if (dustMotesLoaded) {
+              motesMesh.userData.isStandIn = false;
+              motesMesh.userData.standin = false;
             }
             if (oilLamp && mapTable) {
               campLampLoaded = true;

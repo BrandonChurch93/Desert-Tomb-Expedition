@@ -2,8 +2,15 @@
 // All textures come from createCampTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
+import { isPlayOnlyBuild } from '../../core/playableWebp';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
+import type { CampTier } from './spec';
 import type { CampTextureAtlas } from './textures';
+
+export const CAMP_DUST_MOTES_URLS = {
+  film: '/assets/camp/camp_sunlit_dust_motes.png',
+  playable: '/assets/camp/camp_sunlit_dust_motes_playable.webp',
+} as const;
 
 export interface CampMaterials {
   readonly groundShadow: THREE.MeshBasicMaterial;
@@ -13,10 +20,11 @@ export interface CampMaterials {
   readonly flameOuter: THREE.MeshBasicMaterial;
   readonly desertHaze: THREE.MeshBasicMaterial;
   readonly dustMotes: THREE.MeshBasicMaterial;
+  readonly dustMotesReady: Promise<boolean>;
   readonly dispose: () => void;
 }
 
-export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
+export function createCampMaterials(atlas: CampTextureAtlas, tier: CampTier = 'rough'): CampMaterials {
   const groundShadow = new THREE.MeshBasicMaterial({
     name: 'camp_ground_shadow',
     map: atlas.groundShadowMap,
@@ -313,9 +321,38 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_dust_motes',
     color: 0xf6dca8,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.24,
     depthWrite: false,
   });
+
+  let dustMotesTex: THREE.Texture | null = null;
+  const dustMotesReady: Promise<boolean> =
+    typeof window !== 'undefined' && typeof Image !== 'undefined'
+      ? new Promise<boolean>((resolve) => {
+          const usePlayable = tier === 'rough' || isPlayOnlyBuild();
+          const url = usePlayable ? CAMP_DUST_MOTES_URLS.playable : CAMP_DUST_MOTES_URLS.film;
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            const tex = new THREE.Texture(img);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.magFilter = THREE.LinearFilter;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.needsUpdate = true;
+            dustMotesTex = tex;
+            dustMotes.map = tex;
+            dustMotes.color.setHex(0xffffff);
+            dustMotes.needsUpdate = true;
+            resolve(true);
+          };
+          img.onerror = () => {
+            resolve(false);
+          };
+          img.src = url;
+        })
+      : Promise.resolve(false);
 
   const all: THREE.Material[] = [
     groundShadow,
@@ -335,10 +372,12 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     flameOuter,
     desertHaze,
     dustMotes,
+    dustMotesReady,
     dispose: () => {
       hazeTex.dispose();
       skyTex.dispose();
       beamTex.dispose();
+      dustMotesTex?.dispose();
       for (const m of all) m.dispose();
     },
   };
