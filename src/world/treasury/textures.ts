@@ -5,14 +5,31 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
+import { realNowMs } from '../../core/realtime';
 import { TREASURY_TIER_CONFIG, type TreasuryTier } from './spec';
-import { ACTIVE_CLAY_JAR_TREATMENT, createClayJarTextures } from './clayJars';
+import { ACTIVE_CLAY_JAR_TREATMENT, enqueueClayJarTextures } from './clayJars';
 
 export interface PbrTextureSet {
   readonly map: THREE.Texture;
   readonly roughnessMap: THREE.Texture;
   readonly bumpMap: THREE.Texture;
   readonly byteSize: number;
+}
+
+export interface TreasuryTextureOptions {
+  /**
+   * When true, pixel-fill and canvas/data-texture commits run asynchronously across
+   * clock-budgeted macrotask slices (~8 ms each) so the main thread is never blocked
+   * by a single ~455 ms burst during live area loading (Ruling 504x).
+   * Defaults to false so direct Node/Vitest callers remain synchronous unless requested.
+   */
+  readonly deferGeneration?: boolean;
+  /** Target work budget per main-thread slice in milliseconds (default 8 ms). */
+  readonly tickBudgetMs?: number;
+  /** Override async yield between slices (tests can supply a deterministic yield). */
+  readonly yieldFn?: () => Promise<void>;
+  /** Override monotonic clock in ms (defaults to realNowMs, never Date.now or virtual time). */
+  readonly clockFn?: () => number;
 }
 
 export interface TreasuryTextureAtlas {
@@ -26,7 +43,23 @@ export interface TreasuryTextureAtlas {
   readonly patinatedBronze: PbrTextureSet;
   readonly chestCloth: PbrTextureSet;
   readonly totalBytes: number;
+  /** Resolves once all procedural PBR maps have been filled and committed. */
+  readonly ready: Promise<void>;
+  /** Longest single main-thread slice duration in ms (recorded across generation). */
+  readonly getMaxTickMs: () => number;
+  /** Number of main-thread slices used to generate the atlas. */
+  readonly getTickCount: () => number;
+  /** Per-slice durations in ms. */
+  readonly getTickDurationsMs: () => readonly number[];
   readonly dispose: () => void;
+}
+
+const DEFAULT_TICK_BUDGET_MS = 8;
+
+function defaultYield(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    setTimeout(resolve, 4);
+  });
 }
 
 function clampByte(v: number): number {
@@ -73,8 +106,7 @@ function fbmTiled(seed: number, streamHash: number, u: number, v: number, basePe
   return n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
 }
 
-function createTextureFromRgba(
-  rgba: Uint8Array,
+function createEmptyTexture(
   width: number,
   height: number,
   colorSpace: THREE.ColorSpace,
@@ -89,28 +121,48 @@ function createTextureFromRgba(
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const imgData = ctx.createImageData(width, height);
-      imgData.data.set(rgba);
-      ctx.putImageData(imgData, 0, 0);
-      tex = new THREE.CanvasTexture(canvas);
-    } else {
-      tex = new THREE.DataTexture(rgba, width, height, THREE.RGBAFormat);
-    }
+    tex = new THREE.CanvasTexture(canvas);
   } else {
-    tex = new THREE.DataTexture(rgba, width, height, THREE.RGBAFormat);
+    tex = new THREE.DataTexture(new Uint8Array(width * height * 4), width, height, THREE.RGBAFormat);
   }
 
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
   tex.colorSpace = colorSpace;
-  tex.needsUpdate = true;
   return tex;
 }
 
+function commitRgbaToTexture(
+  tex: THREE.Texture,
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+): void {
+  const hasDomCanvas =
+    typeof document !== 'undefined' && typeof document.createElement === 'function';
+  if (hasDomCanvas && tex instanceof THREE.CanvasTexture) {
+    const canvas = tex.image as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const imgData = ctx.createImageData(width, height);
+      imgData.data.set(rgba);
+      ctx.putImageData(imgData, 0, 0);
+      tex.needsUpdate = true;
+      return;
+    }
+  }
+  const dataTex = tex as THREE.DataTexture;
+  if (dataTex.image && dataTex.image.data instanceof Uint8Array && dataTex.image.data.length === rgba.length) {
+    dataTex.image.data.set(rgba);
+  } else {
+    dataTex.image = { data: rgba, width, height };
+  }
+  tex.needsUpdate = true;
+}
+
 function buildPbrSet(
+  tasks: Array<() => void>,
   width: number,
   height: number,
   repeatX: number,
@@ -125,36 +177,51 @@ function buildPbrSet(
   const albedo = new Uint8Array(count * 4);
   const rough = new Uint8Array(count * 4);
   const bump = new Uint8Array(count * 4);
-  const rgb: [number, number, number] = [0, 0, 0];
+  const map = createEmptyTexture(width, height, THREE.SRGBColorSpace, repeatX, repeatY);
+  const roughnessMap = createEmptyTexture(width, height, THREE.NoColorSpace, repeatX, repeatY);
+  const bumpMap = createEmptyTexture(width, height, THREE.NoColorSpace, repeatX, repeatY);
 
-  for (let y = 0; y < height; y++) {
-    const v = y / height;
-    for (let x = 0; x < width; x++) {
-      const u = x / width;
-      const { roughness, height: h } = pixelFn(u, v, rgb);
-      const idx = (y * width + x) * 4;
-      albedo[idx] = clampByte(rgb[0]);
-      albedo[idx + 1] = clampByte(rgb[1]);
-      albedo[idx + 2] = clampByte(rgb[2]);
-      albedo[idx + 3] = 255;
+  // Fine-grained horizontal bands so every single task stays well under the 8 ms slice budget
+  // even on slow software-rendered main threads (Ruling 504x).
+  const stripRows = height >= 256 ? 1 : 2;
+  const bandW = width >= 512 ? 256 : width;
+  for (let yStart = 0; yStart < height; yStart += stripRows) {
+    const yEnd = Math.min(height, yStart + stripRows);
+    for (let xStart = 0; xStart < width; xStart += bandW) {
+      const xEnd = Math.min(width, xStart + bandW);
+      tasks.push(() => {
+        const rgb: [number, number, number] = [0, 0, 0];
+        for (let y = yStart; y < yEnd; y++) {
+          const v = y / height;
+          for (let x = xStart; x < xEnd; x++) {
+            const u = x / width;
+            const { roughness, height: h } = pixelFn(u, v, rgb);
+            const idx = (y * width + x) * 4;
+            albedo[idx] = clampByte(rgb[0]);
+            albedo[idx + 1] = clampByte(rgb[1]);
+            albedo[idx + 2] = clampByte(rgb[2]);
+            albedo[idx + 3] = 255;
 
-      const rb = clampByte(roughness * 255);
-      rough[idx] = rb;
-      rough[idx + 1] = rb;
-      rough[idx + 2] = rb;
-      rough[idx + 3] = 255;
+            const rb = clampByte(roughness * 255);
+            rough[idx] = rb;
+            rough[idx + 1] = rb;
+            rough[idx + 2] = rb;
+            rough[idx + 3] = 255;
 
-      const hb = clampByte(h * 255);
-      bump[idx] = hb;
-      bump[idx + 1] = hb;
-      bump[idx + 2] = hb;
-      bump[idx + 3] = 255;
+            const hb = clampByte(h * 255);
+            bump[idx] = hb;
+            bump[idx + 1] = hb;
+            bump[idx + 2] = hb;
+            bump[idx + 3] = 255;
+          }
+        }
+      });
     }
   }
 
-  const map = createTextureFromRgba(albedo, width, height, THREE.SRGBColorSpace, repeatX, repeatY);
-  const roughnessMap = createTextureFromRgba(rough, width, height, THREE.NoColorSpace, repeatX, repeatY);
-  const bumpMap = createTextureFromRgba(bump, width, height, THREE.NoColorSpace, repeatX, repeatY);
+  tasks.push(() => commitRgbaToTexture(map, albedo, width, height));
+  tasks.push(() => commitRgbaToTexture(roughnessMap, rough, width, height));
+  tasks.push(() => commitRgbaToTexture(bumpMap, bump, width, height));
 
   return {
     map,
@@ -171,8 +238,20 @@ function buildPbrSet(
 export function createTreasuryTextureAtlas(
   seed: number,
   tier: TreasuryTier = 'rough',
+  options: TreasuryTextureOptions = {},
 ): TreasuryTextureAtlas {
   const size = TREASURY_TIER_CONFIG[tier].textureSize;
+  const deferGeneration = options.deferGeneration === true;
+  const tickBudgetMs =
+    typeof options.tickBudgetMs === 'number' && options.tickBudgetMs > 0
+      ? options.tickBudgetMs
+      : DEFAULT_TICK_BUDGET_MS;
+  const yieldFn = options.yieldFn ?? defaultYield;
+  const clockFn = options.clockFn ?? realNowMs;
+
+  const tasks: Array<() => void> = [];
+  const tickDurationsMs: number[] = [];
+  let disposed = false;
 
   const hFloor = hashString('treasury.tex.floor');
   const hRelief = hashString('treasury.tex.relief');
@@ -183,7 +262,7 @@ export function createTreasuryTextureAtlas(
   const hBronze = hashString('treasury.tex.bronze');
 
   // 1. Worn buff limestone flagstone floor with drifted sand in mortar joints
-  const limestoneFloor = buildPbrSet(size, size, 4, 3, (u, v, out) => {
+  const limestoneFloor = buildPbrSet(tasks, size, size, 4, 3, (u, v, out) => {
     const row = Math.floor(v * 4);
     const uShift = (u + (row % 2) * 0.25) % 1;
     const fu = (uShift * 4) % 1;
@@ -209,7 +288,7 @@ export function createTreasuryTextureAtlas(
   });
 
   // 2. Carved 6-panel north relief wall: stars, sun disc, carved scorpions + blue/gold painted scorpion
-  const carvedReliefWall = buildPbrSet(size, size, 1, 1, (u, v, out) => {
+  const carvedReliefWall = buildPbrSet(tasks, size, size, 1, 1, (u, v, out) => {
     const grain = fbmTiled(seed, hRelief, u, v, 10);
     const crack = Math.abs(fbmTiled(seed, hRelief ^ 0x9e37, u, v, 6) - 0.5);
     const isCrack = crack < 0.012;
@@ -311,7 +390,7 @@ export function createTreasuryTextureAtlas(
   });
 
   // 3. Dark rough hewn rock ceiling
-  const roughRockCeiling = buildPbrSet(size, size, 3, 2, (u, v, out) => {
+  const roughRockCeiling = buildPbrSet(tasks, size, size, 3, 2, (u, v, out) => {
     const n1 = fbmTiled(seed, hCeiling, u, v, 6);
     const n2 = fbmTiled(seed, hCeiling ^ 0x7777, u, v, 14);
     const ridge = Math.abs(n1 - 0.5) * 2;
@@ -322,7 +401,7 @@ export function createTreasuryTextureAtlas(
   });
 
   // 4. Dry aged grey-brown chest wood with varied planks, weathered grain, knots, and settled dust
-  const chestWood = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+  const chestWood = buildPbrSet(tasks, size, size, 2, 2, (u, v, out) => {
     const plankIdx = Math.floor(v * 5);
     const plank = (v * 5) % 1;
     const seam = plank < 0.055 || plank > 0.945;
@@ -346,14 +425,12 @@ export function createTreasuryTextureAtlas(
   });
 
   // 5. Hand-turned weathered clay offering jars & matte woven flax linen wraps (R11 Jar-Contact-Only)
-  const jarTex = createClayJarTextures(seed, tier, ACTIVE_CLAY_JAR_TREATMENT);
+  const jarTex = enqueueClayJarTextures(tasks, seed, tier, ACTIVE_CLAY_JAR_TREATMENT);
   const clayAmphora = jarTex.clay;
   const jarLinen = jarTex.linen;
-  // Dispose unused contactShadowMap immediately (uses sculpted 3D dusty-sand foot collars, zero black decals)
-  jarTex.contactShadowMap.dispose();
 
   // 6. Hammered polished yellow gold (config/look.json gold recipe)
-  const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+  const hammeredGold = buildPbrSet(tasks, size, size, 2, 2, (u, v, out) => {
     const dimple = fbmTiled(seed, hGold, u, v, 12);
     const scratch = tiledNoise2D(seed, hGold ^ 0x4444, u * 3, v, 16);
     out[0] = 228 + dimple * 22;
@@ -366,7 +443,7 @@ export function createTreasuryTextureAtlas(
   });
 
   // 7. Burnished aged bronze with hammered patina & light tomb dust (spoked wheel, chest bands, sun disc, wall sconce)
-  const patinatedBronze = buildPbrSet(size, size, 2, 2, (u, v, out) => {
+  const patinatedBronze = buildPbrSet(tasks, size, size, 2, 2, (u, v, out) => {
     const n = fbmTiled(seed, hBronze, u, v, 8);
     const patina = fbmTiled(seed, hBronze ^ 0x8888, u, v, 6);
     const dust = tiledNoise2D(seed, hBronze ^ 0x4422, u, v, 7);
@@ -384,7 +461,7 @@ export function createTreasuryTextureAtlas(
 
   // 8. Fine woven ancient linen lining cloth for hero chest interior (scaled ~1.8 mm thread pitch, S05)
   const hCloth = hashString('chestCloth');
-  const chestCloth = buildPbrSet(size, size, 8, 16, (u, v, out) => {
+  const chestCloth = buildPbrSet(tasks, size, size, 8, 16, (u, v, out) => {
     const warpPhase = u * Math.PI * 16;
     const weftPhase = v * Math.PI * 16;
     const warp = Math.sin(warpPhase) * 0.5 + 0.5;
@@ -419,6 +496,42 @@ export function createTreasuryTextureAtlas(
   ];
   const totalBytes = sets.reduce((sum, s) => sum + s.byteSize, 0);
 
+  let ready: Promise<void>;
+  if (!deferGeneration) {
+    const t0 = clockFn();
+    for (let i = 0; i < tasks.length; i++) {
+      tasks[i]();
+    }
+    tickDurationsMs.push(clockFn() - t0);
+    ready = Promise.resolve();
+  } else {
+    ready = (async () => {
+      await yieldFn();
+      let idx = 0;
+      while (idx < tasks.length) {
+        if (disposed) return;
+        const sliceStart = clockFn();
+        let sliceNow = sliceStart;
+        do {
+          tasks[idx++]();
+          sliceNow = clockFn();
+        } while (idx < tasks.length && sliceNow - sliceStart < tickBudgetMs);
+        const sliceDt = sliceNow - sliceStart;
+        tickDurationsMs.push(sliceDt);
+        try {
+          if (typeof performance !== 'undefined' && typeof performance.measure === 'function') {
+            performance.measure('treasury.textures.tick', { start: sliceStart, duration: sliceDt });
+          }
+        } catch {
+          // ignore if custom clockFn does not match performance.now() epoch
+        }
+        if (idx < tasks.length) {
+          await yieldFn();
+        }
+      }
+    })();
+  }
+
   return {
     limestoneFloor,
     carvedReliefWall,
@@ -430,7 +543,12 @@ export function createTreasuryTextureAtlas(
     patinatedBronze,
     chestCloth,
     totalBytes,
+    ready,
+    getMaxTickMs: () => (tickDurationsMs.length === 0 ? 0 : Math.max(...tickDurationsMs)),
+    getTickCount: () => tickDurationsMs.length,
+    getTickDurationsMs: () => tickDurationsMs.slice(),
     dispose: () => {
+      disposed = true;
       for (const s of sets) {
         s.map.dispose();
         s.roughnessMap.dispose();

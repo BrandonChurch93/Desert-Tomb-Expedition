@@ -222,8 +222,7 @@ function fbmTiled(
   return n1 * 0.56 + n2 * 0.30 + n3 * 0.14;
 }
 
-function makeTexture(
-  rgba: Uint8Array,
+function createEmptyTexture(
   size: number,
   isColor: boolean,
   repeatX = 1,
@@ -234,25 +233,47 @@ function makeTexture(
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      const img = ctx.createImageData(size, size);
-      img.data.set(rgba);
-      ctx.putImageData(img, 0, 0);
-      tex = new THREE.CanvasTexture(canvas);
-    } else {
-      tex = new THREE.DataTexture(rgba, size, size, THREE.RGBAFormat);
-      tex.needsUpdate = true;
-    }
+    tex = new THREE.CanvasTexture(canvas);
   } else {
-    tex = new THREE.DataTexture(rgba, size, size, THREE.RGBAFormat);
-    tex.needsUpdate = true;
+    tex = new THREE.DataTexture(new Uint8Array(size * size * 4), size, size, THREE.RGBAFormat);
   }
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
   tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  return tex;
+}
+
+function commitRgbaToTexture(tex: THREE.Texture, rgba: Uint8Array, size: number): void {
+  if (typeof document !== 'undefined' && tex instanceof THREE.CanvasTexture) {
+    const canvas = tex.image as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const img = ctx.createImageData(size, size);
+      img.data.set(rgba);
+      ctx.putImageData(img, 0, 0);
+      tex.needsUpdate = true;
+      return;
+    }
+  }
+  const dataTex = tex as THREE.DataTexture;
+  if (dataTex.image && dataTex.image.data instanceof Uint8Array && dataTex.image.data.length === rgba.length) {
+    dataTex.image.data.set(rgba);
+  } else {
+    dataTex.image = { data: rgba, width: size, height: size };
+  }
   tex.needsUpdate = true;
+}
+
+function makeTexture(
+  rgba: Uint8Array,
+  size: number,
+  isColor: boolean,
+  repeatX = 1,
+  repeatY = 1,
+): THREE.Texture {
+  const tex = createEmptyTexture(size, isColor, repeatX, repeatY);
+  commitRgbaToTexture(tex, rgba, size);
   return tex;
 }
 
@@ -284,6 +305,7 @@ function downsampleRgbaSquare(src: Uint8Array, srcSize: number, dstSize: number)
 }
 
 function buildPbrSet(
+  tasks: Array<() => void> | null,
   size: number,
   fill: (u: number, v: number) => {
     r: number;
@@ -301,60 +323,79 @@ function buildPbrSet(
   const colorData = new Uint8Array(pixels * 4);
   const roughData = new Uint8Array(pixels * 4);
   const bumpData = new Uint8Array(pixels * 4);
-
-  for (let y = 0; y < size; y++) {
-    const v = y / size;
-    for (let x = 0; x < size; x++) {
-      const u = x / size;
-      const s = fill(u, v);
-      const idx = (y * size + x) * 4;
-      colorData[idx] = clampByte(s.r);
-      colorData[idx + 1] = clampByte(s.g);
-      colorData[idx + 2] = clampByte(s.b);
-      colorData[idx + 3] = 255;
-
-      const rb = clampByte(s.rough * 255);
-      roughData[idx] = rb;
-      roughData[idx + 1] = rb;
-      roughData[idx + 2] = rb;
-      roughData[idx + 3] = 255;
-
-      const bb = clampByte(s.bump * 255);
-      bumpData[idx] = bb;
-      bumpData[idx + 1] = bb;
-      bumpData[idx + 2] = bb;
-      bumpData[idx + 3] = 255;
-    }
-  }
-
-  const finalRough = downsampleRgbaSquare(roughData, size, roughSize);
-  const finalBump = downsampleRgbaSquare(bumpData, size, bumpSize);
   const byteSize = (size * size + roughSize * roughSize + bumpSize * bumpSize) * 4;
 
-  return {
-    map: makeTexture(colorData, size, true, repeatX, repeatY),
-    roughnessMap: makeTexture(finalRough, roughSize, false, repeatX, repeatY),
-    bumpMap: makeTexture(finalBump, bumpSize, false, repeatX, repeatY),
-    byteSize,
+  const fillBand = (yStart: number, yEnd: number, xStart: number, xEnd: number): void => {
+    for (let y = yStart; y < yEnd; y++) {
+      const v = y / size;
+      for (let x = xStart; x < xEnd; x++) {
+        const u = x / size;
+        const s = fill(u, v);
+        const idx = (y * size + x) * 4;
+        colorData[idx] = clampByte(s.r);
+        colorData[idx + 1] = clampByte(s.g);
+        colorData[idx + 2] = clampByte(s.b);
+        colorData[idx + 3] = 255;
+
+        const rb = clampByte(s.rough * 255);
+        roughData[idx] = rb;
+        roughData[idx + 1] = rb;
+        roughData[idx + 2] = rb;
+        roughData[idx + 3] = 255;
+
+        const bb = clampByte(s.bump * 255);
+        bumpData[idx] = bb;
+        bumpData[idx + 1] = bb;
+        bumpData[idx + 2] = bb;
+        bumpData[idx + 3] = 255;
+      }
+    }
   };
+
+  if (!tasks) {
+    fillBand(0, size, 0, size);
+    const finalRough = downsampleRgbaSquare(roughData, size, roughSize);
+    const finalBump = downsampleRgbaSquare(bumpData, size, bumpSize);
+    return {
+      map: makeTexture(colorData, size, true, repeatX, repeatY),
+      roughnessMap: makeTexture(finalRough, roughSize, false, repeatX, repeatY),
+      bumpMap: makeTexture(finalBump, bumpSize, false, repeatX, repeatY),
+      byteSize,
+    };
+  }
+
+  const map = createEmptyTexture(size, true, repeatX, repeatY);
+  const roughnessMap = createEmptyTexture(roughSize, false, repeatX, repeatY);
+  const bumpMap = createEmptyTexture(bumpSize, false, repeatX, repeatY);
+
+  const stripRows = size >= 256 ? 1 : 2;
+  const bandW = size >= 512 ? 256 : size;
+  for (let yStart = 0; yStart < size; yStart += stripRows) {
+    const yEnd = Math.min(size, yStart + stripRows);
+    for (let xStart = 0; xStart < size; xStart += bandW) {
+      const xEnd = Math.min(size, xStart + bandW);
+      tasks.push(() => fillBand(yStart, yEnd, xStart, xEnd));
+    }
+  }
+  tasks.push(() => commitRgbaToTexture(map, colorData, size));
+  tasks.push(() => {
+    const finalRough = downsampleRgbaSquare(roughData, size, roughSize);
+    commitRgbaToTexture(roughnessMap, finalRough, roughSize);
+  });
+  tasks.push(() => {
+    const finalBump = downsampleRgbaSquare(bumpData, size, bumpSize);
+    commitRgbaToTexture(bumpMap, finalBump, bumpSize);
+  });
+
+  return { map, roughnessMap, bumpMap, byteSize };
 }
 
-/**
- * Procedural PBR textures for hand-turned clay jars and fine woven flax linen.
- * Both treatments share the same texture budget footprint (2 PBR sets).
- */
-export function createClayJarTextures(
+function createClayAndLinenSets(
+  tasks: Array<() => void> | null,
   seed: number,
   tier: TreasuryTier,
   treatment: ClayJarTreatment,
-): {
-  readonly clay: PbrTextureSet;
-  readonly linen: PbrTextureSet;
-  readonly contactShadowMap: THREE.Texture;
-  readonly contactShadowBytes: number;
-  readonly totalBytes: number;
-  readonly dispose: () => void;
-} {
+): { readonly clay: PbrTextureSet; readonly linen: PbrTextureSet } {
   // Keep clay & linen weave maps at 256x256 on rough/preview (and 512x512 on film) so the
   // linen close-up stays crisp while the whole rough treasury room + mipmaps stays under 16 MB.
   const size = tier === 'film' ? 512 : 256;
@@ -362,7 +403,7 @@ export function createClayJarTextures(
   const hClay = hashString(`r6_clay_${isR7 ? 'hand_turned_ovoid' : treatment}`);
   const hLinen = hashString(`r6_linen_${isR7 ? 'hand_turned_ovoid' : treatment}`);
 
-  const clay = buildPbrSet(size, (u, v) => {
+  const clay = buildPbrSet(tasks, size, (u, v) => {
     const mottle = fbmTiled(seed, hClay, u, v, 5);
     const fineGrit = fbmTiled(seed, hClay ^ 0x193a, u, v, 28);
     const temper = tiledNoise2D(seed, hClay ^ 0x2b19, u, v, 64);
@@ -490,6 +531,7 @@ export function createClayJarTextures(
 
   // Fine ancient Egyptian flax linen (high-frequency ~1.5-2 mm threads, NO coarse gingham checkerboard!)
   const linen = buildPbrSet(
+    tasks,
     size,
     (u, v) => {
       const mottle = fbmTiled(seed, hLinen, u, v, 5);
@@ -522,6 +564,42 @@ export function createClayJarTextures(
     tier === 'rough' ? 128 : size,
     size,
   );
+
+  return { clay, linen };
+}
+
+/**
+ * Enqueue procedural clay-jar and flax-linen PBR texture generation onto a shared
+ * time-sliced task queue (Ruling 504x). Allocates empty THREE.Texture shells immediately
+ * with identical dimensions and formats, and fills/commits pixel rows via `tasks`.
+ */
+export function enqueueClayJarTextures(
+  tasks: Array<() => void>,
+  seed: number,
+  tier: TreasuryTier,
+  treatment: ClayJarTreatment,
+): { readonly clay: PbrTextureSet; readonly linen: PbrTextureSet } {
+  return createClayAndLinenSets(tasks, seed, tier, treatment);
+}
+
+/**
+ * Procedural PBR textures for hand-turned clay jars and fine woven flax linen.
+ * Both treatments share the same texture budget footprint (2 PBR sets).
+ */
+export function createClayJarTextures(
+  seed: number,
+  tier: TreasuryTier,
+  treatment: ClayJarTreatment,
+): {
+  readonly clay: PbrTextureSet;
+  readonly linen: PbrTextureSet;
+  readonly contactShadowMap: THREE.Texture;
+  readonly contactShadowBytes: number;
+  readonly totalBytes: number;
+  readonly dispose: () => void;
+} {
+  const isR7 = treatment === 'hand_turned_ovoid_r7';
+  const { clay, linen } = createClayAndLinenSets(null, seed, tier, treatment);
 
   // Soft-feathered 64x64 radial floor contact shadow texture (16 KB, zero hard edge)
   const shSize = 64;
