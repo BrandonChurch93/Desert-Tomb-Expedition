@@ -209,29 +209,30 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             loadedSharedSandMaps = sharedSandMaps;
 
             // 1. Carved tomb facade (front.tomb-front-carved-face-in-the-cliff-with-a-star-)
+            // Pure canyon shadow mask only (zero procedural surface pass; 100% Rule 56(iv) map-backed).
             if (tombFacadeAsset) {
-              const sculptedFacadeGeo = mergeIndexedGeometryParts(
-                [{ geometry: tombFacadeAsset.geometry.clone(), sandFlag: 0 }],
-                true,
-              );
               const tombFacadeMat = new THREE.MeshLambertMaterial({
                 name: 'front_tomb_facade_lambert',
                 color: 0xffffff,
                 map: tombFacadeAsset.albedoMap,
                 normalMap: tombFacadeAsset.normalMap,
-                normalScale: new THREE.Vector2(0.85, 0.85),
+                normalScale: new THREE.Vector2(1.15, 1.15),
                 aoMap: tombFacadeAsset.ormMap,
-                aoMapIntensity: 0.45,
+                aoMapIntensity: 0.50,
                 vertexColors: true,
               });
-              applyFrontCanyonShadow(tombFacadeMat, 'unified');
+              applyFrontCanyonShadow(tombFacadeMat, 'canyonShadowOnly');
               ownedMaterials.push(tombFacadeMat);
-              ownedGeometries.push(sculptedFacadeGeo);
-              const facadeMesh = new THREE.Mesh(sculptedFacadeGeo, tombFacadeMat);
+              const facadeMesh = new THREE.Mesh(tombFacadeAsset.geometry, tombFacadeMat);
               facadeMesh.name = 'front_facade_hero';
               facadeMesh.castShadow = false;
               facadeMesh.receiveShadow = false;
               facadeMesh.renderOrder = -1;
+              const facadeStandIn = isPartStandIn('front.tomb-front-carved-face-in-the-cliff-with-a-star-');
+              facadeMesh.userData.standin = facadeStandIn;
+              facadeMesh.userData.isStandIn = facadeStandIn;
+              facadeMesh.userData.unit = FRONT_UNIT;
+              facadeMesh.userData.areaId = FRONT_AREA_ID;
               group.add(facadeMesh);
               hideMeshes(['front_pylon_facade', 'front_star_frieze_and_solar_lintel', 'front_entry_steps']);
             }
