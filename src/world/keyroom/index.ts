@@ -28,6 +28,10 @@ import {
   type LoadedKeyroomSandCurtainsAsset,
 } from './sandCurtainsLoader';
 import {
+  loadKeyroomTorchSootAsset,
+  type LoadedKeyroomTorchSootAsset,
+} from './torchSootPlumesLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -557,6 +561,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let loadedTorchSoot: LoadedKeyroomTorchSootAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1036,7 +1041,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [sandCurtainsAsset, sandMaps] = await Promise.all([
+            const [sandCurtainsAsset, sandMaps, torchSootAsset] = await Promise.all([
               loadKeyroomSandCurtainsAsset().catch((err) => {
                 console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
                 return null;
@@ -1045,12 +1050,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
+              loadKeyroomTorchSootAsset().catch((err) => {
+                console.warn('[keyroom.torchSoot] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
+              torchSootAsset?.dispose();
               return false;
+            }
+            if (torchSootAsset) {
+              loadedTorchSoot = torchSootAsset;
+              const sootMesh = group.getObjectByName('keyroom_torch_soot_plumes');
+              if (sootMesh instanceof THREE.Mesh) {
+                sootMesh.geometry.dispose();
+                sootMesh.geometry = torchSootAsset.geometry;
+                materials.torchSootPlume.map = torchSootAsset.map;
+                materials.torchSootPlume.needsUpdate = true;
+              }
             }
             if (sandCurtainsAsset) {
               loadedSandCurtains = sandCurtainsAsset;
@@ -1082,6 +1102,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedSandCurtains = null;
     loadedSharedSandMaps?.dispose();
     loadedSharedSandMaps = null;
+    loadedTorchSoot?.dispose();
+    loadedTorchSoot = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();

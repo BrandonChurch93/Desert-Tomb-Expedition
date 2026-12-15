@@ -629,6 +629,7 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
 - Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
 - Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).
+- **keyroom.torch-soot-plumes** (6,802 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/torch_soot_plumes.glb` (1,916 B, 10 tris, 5 wall-hugging torch soot plume and bracket contact-shadow decal quads), `public/assets/keyroom/torch_soot_plume.webp` (4,886 B, 256×256 RGBA feathered rising charcoal soot plume). Built by `pipeline/keyroom/build_torch_soot_plumes.py` and loaded by `src/world/keyroom/torchSootPlumesLoader.ts` onto `materials.torchSootPlume` (0 new shader programs).
 
 ### Entry Ramp Built Architecture (`ramp.painted-side-walls-of-the-ramp`, `ramp.painted-standing-figures-on-the-ramp-walls`, `ramp.rayed-sun-discs-at-wall-or-door-size`, `ramp.scorpion-shapes-that-are-not-alive`, `ramp.stone-floor-slabs`, Ruling 513c)
 

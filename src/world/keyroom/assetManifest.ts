@@ -23,4 +23,8 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/bridge_keyroom/slab_normal.png',
     '/assets/bridge_keyroom/slab_orm.png',
   ],
+  'keyroom.torch-soot-plumes': [
+    '/assets/keyroom/torch_soot_plumes.glb',
+    '/assets/keyroom/torch_soot_plume.webp',
+  ],
 } as const;
