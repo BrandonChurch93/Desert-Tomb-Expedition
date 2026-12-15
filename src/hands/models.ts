@@ -284,7 +284,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   root.add(ironMesh);
 
   // No flat glowing lid or white disc (DS T1 has an open charred cloth hollow with flame rising directly from the cloth)
-  const emberGeo = new THREE.SphereGeometry(0.014, 8, 6);
+  const emberGeo = mergeGeometries([new THREE.SphereGeometry(0.014, 8, 6)]);
   const emberMesh = new THREE.Mesh(emberGeo, materials.emberGlow);
   emberMesh.name = 'torch_ember_bed';
   emberMesh.position.set(0, 0.252, 0);
@@ -537,7 +537,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   flameGroup.add(outerFlameMesh);
 
   // Tall slender incandescent yellow-white heart nested inside the primary licking spine
-  const coreFlameGeo = createFlameEnvelope(0.022, 0.205, -0.036, 0.005, 0.4, 0.85, 22, 22, 0.66);
+  const coreFlameGeo = mergeGeometries([createFlameEnvelope(0.022, 0.205, -0.036, 0.005, 0.4, 0.85, 22, 22, 0.66)]);
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
     name: 'torch_flame_core_shader',
@@ -653,7 +653,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const sy = 0.115 + u3 * 0.115;
     const fade = Math.max(0.22, 1 - u3 * 0.78);
     const sz = (0.0024 + (i % 2) * 0.0007) * (0.60 + 0.40 * fade);
-    const spGeo = new THREE.SphereGeometry(sz, 6, 5);
+    const spGeo = mergeGeometries([new THREE.SphereGeometry(sz, 6, 5)]);
     const spMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(6.0 * fade, 2.4 * fade * fade, 0.30 * fade),
       map: flameMaps.glow,

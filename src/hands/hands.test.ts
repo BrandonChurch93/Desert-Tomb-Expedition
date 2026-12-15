@@ -203,6 +203,27 @@ describe('src/hands/ procedural PBR models', () => {
     }
   });
 
+  it('builds torch flame core, outer tongues, smoke plume, and sparks as BufferGeometry with UVs', () => {
+    const torch = buildPitchTorch({ seed: DEFAULT_HANDS_SEED });
+    try {
+      let flameMeshCount = 0;
+      torch.flameGroup.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          flameMeshCount++;
+          expect(obj.geometry.type).toBe('BufferGeometry');
+          const pos = obj.geometry.getAttribute('position');
+          const uv = obj.geometry.getAttribute('uv');
+          expect(pos && pos.count).toBeGreaterThan(0);
+          expect(uv && uv.count).toBeGreaterThan(0);
+        }
+      });
+      // outerFlameMesh + coreFlameMesh + smokePlumeMesh + 8 spark meshes
+      expect(flameMeshCount).toBe(11);
+    } finally {
+      torch.dispose();
+    }
+  });
+
   it('supports standalone disposal for every individual builder', () => {
     const builders = [
       buildPitchTorch({ seed: DEFAULT_HANDS_SEED }),
