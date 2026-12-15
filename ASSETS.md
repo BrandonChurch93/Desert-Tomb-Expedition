@@ -488,3 +488,56 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/mummy/treasure_piles_normal.png` — 2048×2048 8-bit RGB tangent-space normal map.
 - `public/assets/burial/mummy/treasure_piles_orm.png` — 2048×2048 8-bit RGB ORM map (R=AO, G=Roughness, B=Metalness).
 - Loaded by `src/world/burial/mummyLoader.ts`; playable WebP twins regenerated via `tools/build-playable-webp.py`.
+
+### Burial Chamber Sarcophagus Box (`burial.sarcophagus-box`)
+
+- `public/assets/burial/chamber/burial_sarcophagus_base.glb` — Blender-built carved dark granite sarcophagus box and stepped plinth with gold relief trim (1,046 tris, 3 materials: `burial_granite`, `burial_gold`, `burial_trim`, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_granite_albedo.png` — dark granite sarcophagus albedo map.
+- `public/assets/burial/chamber/burial_granite_normal.png` — dark granite sarcophagus normal map.
+- `public/assets/burial/chamber/burial_granite_orm.png` — dark granite sarcophagus ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/sarcophagusBaseAssetPaths.ts`); hides code stand-in `burial_sarcophagus_box`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Sarcophagus Lid (`burial.sarcophagus-lid`)
+
+- `public/assets/burial/chamber/burial_sarcophagus_lid.glb` — Blender-built sliding carved dark granite sarcophagus lid with gold relief trim and chamfered top slab (838 tris, UV1 Cycles baked firelight, slides `+x` from rest centre `[0, -2.125, -110.25]`).
+- `public/assets/burial/chamber/burial_granite_albedo.png` — dark granite sarcophagus lid albedo map.
+- `public/assets/burial/chamber/burial_granite_normal.png` — dark granite sarcophagus lid normal map.
+- `public/assets/burial/chamber/burial_granite_orm.png` — dark granite sarcophagus lid ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/sarcophagusLidAssetPaths.ts`); hides code stand-in `burial_sarcophagus_lid`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Platform with Two Steps (`burial.platform-with-two-steps`)
+
+- `public/assets/burial/chamber/burial_chamber.glb` — Blender-built Burial Chamber shell including the two-stepped sandstone dais platform supporting the sarcophagus (3,264 tris total chamber mesh, `burial_stone` material, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_stone_albedo.png` — weathered sandstone dais and floor albedo map.
+- `public/assets/burial/chamber/burial_stone_normal.png` — weathered sandstone dais and floor normal map.
+- `public/assets/burial/chamber/burial_stone_orm.png` — weathered sandstone dais and floor ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/platformAssetPaths.ts`); hides code stand-in `burial_dais_stone`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Doorway (`burial.doorway-of-the-burial-chamber`)
+
+- `public/assets/burial/chamber/burial_chamber.glb` — Blender-built Burial Chamber shell including the carved Egyptian sandstone doorway jambs and monolithic lintel framing the south chamber entrance (3,264 tris total chamber mesh, `burial_stone` material, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_stone_albedo.png` — carved sandstone doorway jambs albedo map.
+- `public/assets/burial/chamber/burial_stone_normal.png` — carved sandstone doorway jambs normal map.
+- `public/assets/burial/chamber/burial_stone_orm.png` — carved sandstone doorway jambs ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/doorwayAssetPaths.ts`); hides code stand-in `burial_door_jambs`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Wrapped Body (`burial.wrapped-body`)
+
+- `public/assets/burial/mummy/mummy.glb` — Blender-built wrapped pharaoh body lying face-up in the sarcophagus cavity (10,410 tris, 1 draw call, 1 material; MPFB v2.0.18 CC0 base mesh).
+- `public/assets/burial/mummy/mummy_albedo.png` — 2048×2048 non-periodic aged linen wrappings albedo map.
+- `public/assets/burial/mummy/mummy_normal.png` — 2048×2048 tangent-space linen normal map.
+- `public/assets/burial/mummy/mummy_orm.png` — 2048×2048 ORM map (R=AO, G=Roughness, B=Metalness).
+- Loaded by `src/world/burial/mummyLoader.ts` (`BURIAL_PROP_URLS.mummy`); hides code stand-in `burial_wrapped_body`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Four Tall Stands (`burial.tall-stands`)
+
+- `public/assets/burial/chamber/burial_chamber.glb` — Blender-built Burial Chamber shell including the four tall bronze brazier stands flanking the sarcophagus platform (3,264 tris total chamber mesh, `burial_bronze` material, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_bronze_albedo.png` — aged burnished cast-bronze albedo map.
+- `public/assets/burial/chamber/burial_bronze_normal.png` — aged cast-bronze normal map.
+- `public/assets/burial/chamber/burial_bronze_orm.png` — aged cast-bronze ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/tallStandsAssetPaths.ts`); hides code stand-in `burial_braziers_iron`. Marked `built` in `parts/PARTS.json`.
