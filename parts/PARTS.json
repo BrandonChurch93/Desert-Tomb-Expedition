@@ -2567,6 +2567,44 @@
           "note": "Blender-built instanced scarabs GLB + baked albedo/normal/ORM maps loaded by scarabsAsset.ts",
           "sourceBranch": "candidate/treasury-parts-metadata-511d-v3",
           "sourceCommit": "5265af9a5261e7711f01d94349794bf5efed4aa2"
+        },
+        {
+          "unit": "treasury",
+          "id": "treasury.cobwebs",
+          "name": "Cobwebs",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "count: 1; areas: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "94c70742318a8fc7cb507675bfab54c942503f77ccbd8328129e9bb2232f4fc1"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "956c2836bb0e675c668b621d255d44f330ee07952fccfd996387e0028469944e"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "2ae706346c45360d3afe2a6f77966f684cb678de773a0fa8d5b902c341ef3d2b"
+            }
+          ],
+          "standInSha256": {
+            "src/world/treasury/geometry.ts": "94c70742318a8fc7cb507675bfab54c942503f77ccbd8328129e9bb2232f4fc1",
+            "src/world/treasury/index.ts": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761",
+            "src/world/treasury/materials.ts": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7",
+            "src/world/treasury/spec.ts": "956c2836bb0e675c668b621d255d44f330ee07952fccfd996387e0028469944e",
+            "src/world/treasury/textures.ts": "2ae706346c45360d3afe2a6f77966f684cb678de773a0fa8d5b902c341ef3d2b"
+          },
+          "note": "Staging in code (treasury_cobwebs); planned sculpted 3D cobwebs model and data-backed filament map not joined yet (Ruling 512m #3)"
         }
       ]
     },
