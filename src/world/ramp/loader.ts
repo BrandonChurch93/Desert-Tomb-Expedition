@@ -2501,58 +2501,22 @@ function createRampCornerCobwebs(): {
  * (`z = -4, -8, -12, -16, -20, -24`, left & right walls) plus shallow soffit shadow-reveal lips,
  * merged into a single draw call to give the overhead stone beams crisp architectural weight.
  */
-function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
+async function loadRampCeilingCorbels(
+  baseUrl: string,
+  texLoader: THREE.TextureLoader,
+): Promise<{
   group: THREE.Group;
   disposables: Array<{ dispose(): void }>;
-} {
+}> {
   const disposables: Array<{ dispose(): void }> = [];
   const group = new THREE.Group();
   group.name = 'ramp_ceiling_corbels';
-  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.userData = { unit: 'ramp', areaId: '3', baked: true, isStandIn: false, standin: false };
 
-  // Procedural 128x128 carved-sandstone block texture with chiseled bevel frame & weathered grain
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    const v = y / (size - 1);
-    for (let x = 0; x < size; x++) {
-      const u = x / (size - 1);
-      const edgeU = Math.min(u, 1 - u);
-      const edgeV = Math.min(v, 1 - v);
-      const edge = Math.min(edgeU, edgeV);
-
-      // Carved recessed frame groove (~0.10..0.15 from edge) + crisp dark joint seam at border
-      const outerSeam = edge < 0.045 ? 0.52 + 0.48 * (edge / 0.045) : 1.0;
-      const grooveDist = Math.abs(edge - 0.13);
-      const groove = grooveDist < 0.032 ? 0.68 + 0.32 * (grooveDist / 0.032) : 1.0;
-      // Subtle highlight lip right inside the carved groove
-      const lipDist = Math.abs(edge - 0.175);
-      const lip = lipDist < 0.025 ? 1.0 + 0.12 * (1 - lipDist / 0.025) : 1.0;
-
-      // Deterministic limestone pitting & sedimentary horizontal stratification
-      const strata = 0.96 + 0.04 * Math.sin(v * Math.PI * 14.0 + Math.sin(u * Math.PI * 6.0) * 0.7);
-      const h1 = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const h2 = ((Math.sin(x * 39.346 + y * 11.135) * 19283.412) % 1 + 1) % 1;
-      const pit = h1 > 0.94 ? 0.76 : h2 < 0.05 ? 1.08 : 1.0;
-      const shade = outerSeam * groove * lip * strata * pit * (0.94 + (h1 - 0.5) * 0.08);
-
-      const idx = (y * size + x) * 4;
-      // Rich warm burnt-ochre / weathered umber sandstone matched to baked ramp_stone ceiling beams
-      data[idx] = Math.min(255, Math.round(138 * shade));
-      data[idx + 1] = Math.min(255, Math.round(98 * shade));
-      data[idx + 2] = Math.min(255, Math.round(56 * shade));
-      data[idx + 3] = 255;
-    }
-  }
-
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.needsUpdate = true;
+  const [gltf, tex] = await Promise.all([
+    new GLTFLoader().loadAsync(`${baseUrl}/ceiling_corbels.glb`),
+    loadTexture(texLoader, `${baseUrl}/maps/corbels_albedo.webp`, THREE.SRGBColorSpace, true, 1),
+  ]);
   disposables.push(tex);
 
   const mat = new THREE.MeshBasicMaterial({
@@ -2563,375 +2527,18 @@ function createRampCeilingCorbels(getSandWallCrest?: SandWallCrestFn): {
   });
   disposables.push(mat);
 
-  // Corridor beam centers from public/assets/ramp/ramp.glb (ramp_stone)
-  const beamZs = [-4, -8, -12, -16, -20, -24];
-  const geos: THREE.BufferGeometry[] = [];
-
-  const addLitBox = (
-    cx: number,
-    cy: number,
-    cz: number,
-    sx: number,
-    sy: number,
-    sz: number,
-    litR: number,
-    litG: number,
-    litB: number,
-    shadeScale: number,
-  ): void => {
-    const g = new THREE.BoxGeometry(sx, sy, sz);
-    g.translate(cx, cy, cz);
-    const nAttr = g.attributes.normal as THREE.BufferAttribute;
-    const colors = new Float32Array(nAttr.count * 3);
-    for (let i = 0; i < nAttr.count; i++) {
-      const nx = nAttr.getX(i);
-      const ny = nAttr.getY(i);
-      const nz = nAttr.getZ(i);
-      // Directional architectural relief: deep shadowed soffit & beam-joint AO, warm torch/sunlit vertical faces
-      let faceMul = 0.78;
-      if (ny < -0.5) {
-        faceMul = 0.44; // deep carved soffit underside shadow
-      } else if (ny > 0.5) {
-        faceMul = 0.32; // tucked tight against beam underside
-      } else if (Math.abs(nx) > 0.5) {
-        // Inward-facing carved corbel nose catches warm corridor bounce
-        faceMul = 0.96;
-      } else if (nz > 0.5) {
-        faceMul = 0.86; // entrance-facing corbel cheek
-      } else {
-        faceMul = 0.68; // far-facing corbel cheek
-      }
-      const m = faceMul * shadeScale;
-      colors[i * 3] = Math.min(1.0, litR * m);
-      colors[i * 3 + 1] = Math.min(1.0, litG * m);
-      colors[i * 3 + 2] = Math.min(1.0, litB * m);
+  gltf.scene.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) m.dispose();
     }
-    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    geos.push(g);
-  };
-
-  for (const bz of beamZs) {
-    const ySoffit = 0.125 * bz + 3.85;
-    // Match dark weathered limestone ceiling/beam luminance along z (deep shadowed vault with subtle warm bounce)
-    const tz = Math.max(0, Math.min(1, -bz / 28));
-    const sunBoost = Math.exp(-((bz + 5.9) ** 2) / 16.0) * 0.20;
-    const entryBoost = Math.exp(-((bz + 2.0) ** 2) / 14.0) * 0.09;
-    // Align wall-torch upward firelight graze to exact layout z (-15.22, -20.18, -25.14) and brazier (-5.30)
-    const torchL = Math.exp(-((bz + 15.22) ** 2) / 8.5) * 0.145 + Math.exp(-((bz + 25.14) ** 2) / 8.0) * 0.125;
-    const torchR = Math.exp(-((bz + 20.18) ** 2) / 8.5) * 0.145 + Math.exp(-((bz + 5.3) ** 2) / 8.0) * 0.065;
-    const depthDim = Math.max(0.18, 0.42 - tz * 0.24);
-
-    for (const side of [-1, 1] as const) {
-      const torchBoost = side < 0 ? torchL : torchR;
-      const sunSide = side > 0 ? 1.32 : 0.72;
-      const litR = Math.min(0.68, (0.50 + entryBoost) * depthDim + sunBoost * sunSide * 0.56 + torchBoost * 1.18);
-      const litG = Math.min(0.58, (0.41 + entryBoost * 0.86) * depthDim + sunBoost * sunSide * 0.45 + torchBoost * 0.68);
-      const litB = Math.min(0.46, (0.30 + entryBoost * 0.66) * depthDim + sunBoost * sunSide * 0.30 + torchBoost * 0.24);
-
-      // Dark recessed shadow-reveal collar right where the beam meets the corbel top (crisp relief contrast)
-      addLitBox(side * (2.25 - 0.145), ySoffit - 0.008, bz, 0.29, 0.022, 0.51, litR * 0.32, litG * 0.30, litB * 0.28, 1.0);
-      // Upper corbel step: 0.27 m inward from wall (|x|=1.98..2.25), 0.11 m tall, 0.50 m deep
-      addLitBox(side * (2.25 - 0.135), ySoffit - 0.072, bz, 0.27, 0.11, 0.50, litR, litG, litB, 0.94);
-      // Lower corbel step: 0.14 m inward from wall (|x|=2.11..2.25), 0.10 m tall, 0.42 m deep
-      addLitBox(side * (2.25 - 0.07), ySoffit - 0.175, bz, 0.14, 0.10, 0.42, litR, litG, litB, 0.80);
-    }
-  }
-
-  // Far doorway monumental coursed sandstone jambs, stepped lintel architrave, corbel capitals, and worn threshold sill
-  // at z = -27.5..-27.96 (merged into ramp_ceiling_corbels_merged, 0 added draw calls).
-  {
-    const djR = 0.56;
-    const djG = 0.42;
-    const djB = 0.28;
-    for (const side of [-1, 1] as const) {
-      // Recessed dark-umber mortar core behind coursed outer pilaster (|x| = 1.89..2.25, y = -3.48..+0.26)
-      addLitBox(side * 2.07, -1.61, -27.68, 0.35, 3.74, 0.50, djR * 0.14, djG * 0.11, djB * 0.08, 0.52);
-      // 4 stacked carved sandstone ashlar courses on the outer pilaster jamb with crisp horizontal mortar shadow seams
-      // (left pilaster catches a subtle warm grazing lift from the nearest far-left wall torch at z = -25.14)
-      const farCourses: Array<readonly [number, number, number]> = [
-        [-2.74, 0.76, 0.94],
-        [-1.93, 0.76, 0.86],
-        [-1.12, 0.76, 1.00],
-        [-0.32, 0.74, 0.92],
-      ];
-      const sideWarm = side < 0 ? 1.12 : 0.96;
-      for (let ci = 0; ci < farCourses.length; ci++) {
-        const [cy, ch, tone] = farCourses[ci];
-        const t = tone * sideWarm;
-        addLitBox(side * 2.065, cy, -27.64, 0.37, ch, 0.57, djR * t, djG * t * 0.95, djB * t * 0.89, 0.98);
-      }
-      // Crisp dark recessed horizontal mortar-joint shadow seams tucked cleanly inside each pilaster face
-      // (|x| = 1.886..2.250, flush at z = -27.356 so no black tabs protrude past the jamb throat when viewed from Hall of Pillars)
-      for (const jy of [-3.14, -2.335, -1.525, -0.72, 0.035]) {
-        addLitBox(side * 2.068, jy, -27.356, 0.364, 0.052, 0.012, djR * 0.060, djG * 0.044, djB * 0.028, 0.36);
-      }
-      // Inner recessed reveal jamb step (|x| = 1.76..1.90, y = -3.48..+0.18, deeper in doorway throat)
-      addLitBox(side * 1.83, -1.65, -27.80, 0.14, 3.66, 0.44, djR * 0.62, djG * 0.58, djB * 0.54, 0.72);
-      // Carved jamb base plinth grounding each pilaster into the sand & threshold
-      addLitBox(side * 1.985, -3.33, -27.60, 0.53, 0.38, 0.64, djR * 0.96, djG * 0.92, djB * 0.86, 0.96);
-      // Stepped corbel capital supporting the lintel ends + thin top shadow reveal
-      addLitBox(side * 1.975, 0.155, -27.58, 0.55, 0.25, 0.62, djR * 1.04, djG * 1.00, djB * 0.94, 1.02);
-      addLitBox(side * 1.975, 0.295, -27.60, 0.52, 0.032, 0.58, djR * 0.40, djG * 0.36, djB * 0.32, 0.70);
-    }
-    // Lower recessed 3-block coursed soffit lintel beam spanning the opening with crisp dark vertical mortar joints (Re-Judge 190 Gap #2)
-    addLitBox(0.0, 0.25, -27.78, 3.88, 0.175, 0.48, djR * 0.14, djG * 0.11, djB * 0.08, 0.50);
-    addLitBox(-1.42, 0.25, -27.755, 0.98, 0.18, 0.52, djR * 0.74, djG * 0.69, djB * 0.62, 0.84);
-    addLitBox(0.0, 0.25, -27.752, 1.71, 0.18, 0.525, djR * 0.82, djG * 0.77, djB * 0.70, 0.90);
-    addLitBox(1.42, 0.25, -27.755, 0.98, 0.18, 0.52, djR * 0.72, djG * 0.67, djB * 0.60, 0.82);
-    // Crisp dark recessed vertical mortar-joint shadow strips on the lower lintel face (x = +-0.895)
-    addLitBox(-0.895, 0.25, -27.486, 0.064, 0.188, 0.030, djR * 0.065, djG * 0.048, djB * 0.032, 0.36);
-    addLitBox(0.895, 0.25, -27.486, 0.064, 0.188, 0.030, djR * 0.065, djG * 0.048, djB * 0.032, 0.36);
-    // Carved limestone portal lintel underside (soffit & stepped inner reveal, y = 0.08..0.18) with crisp 3-step
-    // warm bounce falloff into the shadowed inner reveal (Re-Judge 200 Gap #2, ramp-fwd-rough; 0 added draw calls):
-    // front warm bounce chamfer -> mid-recessed amber reveal -> deep shadowed inner soffit
-    addLitBox(0.0, 0.162, -27.51, 3.60, 0.036, 0.09, djR * 1.38, djG * 1.10, djB * 0.74, 1.26);
-    addLitBox(0.0, 0.126, -27.66, 3.56, 0.044, 0.16, djR * 0.56, djG * 0.42, djB * 0.26, 0.68);
-    addLitBox(0.0, 0.094, -27.84, 3.54, 0.036, 0.24, djR * 0.16, djG * 0.11, djB * 0.07, 0.36);
-    // Crisp warm catch-bevel on the projecting cornice underside lip just ahead of the dark shadow-reveal groove
-    addLitBox(0.0, 0.342, -27.23, 4.38, 0.028, 0.06, djR * 1.24, djG * 1.00, djB * 0.72, 1.16);
-    // Crisp dark horizontal shadow-reveal groove beneath the projecting cornice architrave
-    addLitBox(0.0, 0.345, -27.36, 4.40, 0.044, 0.44, djR * 0.10, djG * 0.075, djB * 0.050, 0.42);
-    // Recessed dark-umber mortar core behind the upper projecting 5-block coursed cornice architrave
-    addLitBox(0.0, 0.46, -27.54, 4.44, 0.225, 0.48, djR * 0.12, djG * 0.09, djB * 0.06, 0.46);
-    // Upper projecting 5-block coursed cornice architrave with central keystone relief and crisp vertical mortar-joint shadows
-    addLitBox(-1.86, 0.46, -27.50, 0.72, 0.23, 0.56, djR * 1.08, djG * 1.01, djB * 0.92, 1.06);
-    addLitBox(-1.02, 0.46, -27.498, 0.80, 0.23, 0.565, djR * 1.15, djG * 1.08, djB * 0.98, 1.12);
-    addLitBox(0.0, 0.465, -27.488, 1.06, 0.24, 0.585, djR * 1.22, djG * 1.15, djB * 1.05, 1.18);
-    addLitBox(1.02, 0.46, -27.498, 0.80, 0.23, 0.565, djR * 1.13, djG * 1.06, djB * 0.96, 1.10);
-    addLitBox(1.86, 0.46, -27.50, 0.72, 0.23, 0.56, djR * 1.06, djG * 0.99, djB * 0.90, 1.04);
-    // Crisp recessed vertical mortar-joint shadow seams across the cornice face (x = +-0.575, +-1.46)
-    for (const jx of [-1.46, -0.575, 0.575, 1.46]) {
-      addLitBox(jx, 0.462, -27.202, 0.070, 0.244, 0.036, djR * 0.055, djG * 0.040, djB * 0.026, 0.34);
-    }
-    // Flush worn 3-block carved stone threshold sill over a solid recessed mortar bed (top y = -3.496..-3.497,
-    // 3-4 mm above Hall of Pillars floor y = -3.500 with zero open gaps between blocks).
-    addLitBox(0.0, -3.515, -27.72, 3.80, 0.032, 0.66, djR * 0.16, djG * 0.12, djB * 0.09, 0.50);
-    addLitBox(-1.26, -3.510, -27.72, 1.27, 0.028, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
-    addLitBox(0.0, -3.510, -27.72, 1.24, 0.026, 0.68, djR * 1.10, djG * 1.02, djB * 0.92, 1.08);
-    addLitBox(1.26, -3.510, -27.72, 1.27, 0.028, 0.68, djR * 1.05, djG * 0.98, djB * 0.88, 1.04);
-  }
-
-  // Outer entrance doorway monumental backlit sandstone jambs, sunlit stepped reveal, corbel capitals,
-  // 2-tier lintel architrave, and worn 3-block threshold sill at z = -0.16..-0.80 (visible in reverse view
-  // ramp-back-rough, framing the bright exterior daylight portal; merged into ramp_ceiling_corbels_merged, 0 added draw calls).
-  {
-    const ejR = 0.36;
-    const ejG = 0.22;
-    const ejB = 0.11;
-    for (const side of [-1, 1] as const) {
-      // Solid deep-umber mortar core behind coursed outer pilaster (|x| = 1.90..2.25, y = -0.06..+3.72, z = -0.50)
-      addLitBox(side * 2.075, 1.83, -0.50, 0.34, 3.74, 0.52, ejR * 0.22, ejG * 0.18, ejB * 0.14, 0.55);
-      // 4 stacked carved backlit warm sandstone ashlar courses on the outer pilaster jamb with crisp mortar seams
-      const courses: Array<readonly [number, number, number]> = [
-        [0.64, 0.78, 0.96],
-        [1.49, 0.78, 0.76],
-        [2.34, 0.78, 1.04],
-        [3.13, 0.66, 0.82],
-      ];
-      for (const [cy, ch, tone] of courses) {
-        addLitBox(
-          side * 2.075,
-          cy,
-          -0.50,
-          0.355,
-          ch,
-          0.565,
-          ejR * tone,
-          ejG * tone * 0.94,
-          ejB * tone * 0.86,
-          0.86,
-        );
-      }
-      // Inner recessed sunlit sandstone reveal jamb step (|x| = 1.76..1.92, y = -0.04..+3.60, z = -0.34) catching warm golden desert rim bounce
-      addLitBox(side * 1.84, 1.78, -0.34, 0.16, 3.64, 0.38, ejR * 1.88, ejG * 1.76, ejB * 1.38, 0.92);
-      // Carved jamb base plinth grounding each pilaster into the drifted sand & threshold
-      addLitBox(side * 1.98, 0.14, -0.54, 0.54, 0.38, 0.66, ejR * 0.94, ejG * 0.86, ejB * 0.72, 0.88);
-      // Stepped backlit sandstone corbel capital supporting the entrance lintel ends
-      addLitBox(side * 1.97, 3.58, -0.56, 0.56, 0.28, 0.64, ejR * 0.86, ejG * 0.78, ejB * 0.66, 0.84);
-    }
-    // Lower recessed 3-block carved sandstone lintel beam framing the top of the sunlit desert opening
-    // (solid continuous dark mortar core behind + 3 dressed blocks with crisp vertical mortar seams)
-    addLitBox(0.0, 3.685, -0.35, 3.88, 0.19, 0.40, ejR * 0.20, ejG * 0.16, ejB * 0.12, 0.54);
-    addLitBox(-1.29, 3.68, -0.40, 1.24, 0.20, 0.44, ejR * 1.08, ejG * 0.98, ejB * 0.80, 0.88);
-    addLitBox(0.0, 3.68, -0.40, 1.24, 0.20, 0.44, ejR * 0.88, ejG * 0.80, ejB * 0.66, 0.84);
-    addLitBox(1.29, 3.68, -0.40, 1.24, 0.20, 0.44, ejR * 1.08, ejG * 0.98, ejB * 0.80, 0.88);
-    // Upper projecting 3-block cornice architrave with warm sandstone bevel & crisp mortar joints
-    addLitBox(0.0, 3.89, -0.57, 4.48, 0.23, 0.50, ejR * 0.18, ejG * 0.14, ejB * 0.10, 0.52);
-    addLitBox(-1.51, 3.89, -0.61, 1.44, 0.24, 0.54, ejR * 0.86, ejG * 0.76, ejB * 0.62, 0.82);
-    addLitBox(0.0, 3.89, -0.61, 1.44, 0.24, 0.54, ejR * 0.70, ejG * 0.62, ejB * 0.50, 0.78);
-    addLitBox(1.51, 3.89, -0.61, 1.44, 0.24, 0.54, ejR * 0.86, ejG * 0.76, ejB * 0.62, 0.82);
-    // Worn 3-block sunlit carved stone entrance threshold sill bridging exterior desert sand and tomb flagstones
-    addLitBox(-1.26, -0.036, -0.44, 1.24, 0.056, 0.64, 0.90, 0.67, 0.40, 2.20);
-    addLitBox(0.0, -0.038, -0.44, 1.22, 0.050, 0.64, 0.96, 0.71, 0.43, 2.30);
-    addLitBox(1.26, -0.036, -0.44, 1.24, 0.056, 0.64, 0.90, 0.67, 0.40, 2.20);
-  }
-
-  // Fallen plaster & weathered limestone chips nestled along the sand-to-dado contact trough
-  // on both walls (merged into ramp_ceiling_corbels_merged, 0 added draw calls).
-  {
-    const crestFn: SandWallCrestFn = getSandWallCrest ?? (() => 0.19);
-    // [side, z, xOffFromWall, w, h, d, yaw, tintScale]
-    const chips: Array<readonly [-1 | 1, number, number, number, number, number, number, number]> = [
-      // Left wall clusters (especially below chipped plaster patches near z = -3.8..-14)
-      [-1, -2.4, 0.16, 0.085, 0.018, 0.068, 0.42, 1.38],
-      [-1, -3.5, 0.22, 0.062, 0.015, 0.052, 1.15, 1.30],
-      [-1, -4.1, 0.13, 0.095, 0.020, 0.072, -0.55, 1.44],
-      [-1, -4.35, 0.26, 0.054, 0.014, 0.048, 0.85, 1.28],
-      [-1, -5.6, 0.17, 0.078, 0.017, 0.060, -0.28, 1.36],
-      [-1, -6.9, 0.14, 0.090, 0.019, 0.068, 0.68, 1.42],
-      [-1, -7.25, 0.25, 0.056, 0.014, 0.050, -1.05, 1.32],
-      [-1, -8.8, 0.18, 0.082, 0.018, 0.064, 0.30, 1.38],
-      [-1, -10.3, 0.15, 0.076, 0.017, 0.058, -0.72, 1.35],
-      [-1, -12.1, 0.19, 0.088, 0.019, 0.070, 0.52, 1.40],
-      [-1, -14.2, 0.16, 0.072, 0.016, 0.056, -0.40, 1.34],
-      [-1, -16.8, 0.18, 0.080, 0.018, 0.062, 0.90, 1.32],
-      [-1, -19.5, 0.15, 0.070, 0.016, 0.055, -0.60, 1.28],
-      // Right wall clusters (near sunbeam & chipped plaster patches)
-      [1, -2.6, 0.18, 0.082, 0.018, 0.066, -0.35, 1.40],
-      [1, -3.9, 0.14, 0.092, 0.020, 0.074, 0.72, 1.46],
-      [1, -4.4, 0.24, 0.058, 0.015, 0.050, -0.95, 1.32],
-      [1, -5.8, 0.16, 0.086, 0.019, 0.068, 0.45, 1.44],
-      [1, -6.2, 0.27, 0.055, 0.014, 0.048, -0.22, 1.30],
-      [1, -7.4, 0.15, 0.096, 0.021, 0.072, 1.05, 1.48],
-      [1, -7.75, 0.23, 0.064, 0.015, 0.054, -0.62, 1.36],
-      [1, -9.2, 0.17, 0.080, 0.018, 0.062, 0.38, 1.40],
-      [1, -11.0, 0.15, 0.076, 0.017, 0.060, -0.82, 1.35],
-      [1, -12.9, 0.19, 0.088, 0.019, 0.068, 0.60, 1.38],
-      [1, -15.3, 0.16, 0.074, 0.016, 0.056, -0.48, 1.32],
-      [1, -17.6, 0.18, 0.078, 0.017, 0.062, 0.78, 1.30],
-      [1, -20.2, 0.15, 0.068, 0.016, 0.054, -0.52, 1.26],
-    ];
-    for (const [side, cz, xOff, w, h, d, yaw, tintScale] of chips) {
-      const tz = Math.max(0, Math.min(1, (-cz - 0.25) / 27.5));
-      const sunBoost = Math.exp(-((cz + 7.4) ** 2) / 18.0);
-      const entryBoost = Math.exp(-((cz + 2.2) ** 2) / 10.0) * 0.24;
-      const brazierGlow = side > 0 ? Math.exp(-((cz + 3.6) ** 2) / 3.4) * 0.30 : Math.exp(-((cz + 3.6) ** 2) / 5.5) * 0.08;
-      const depthDim = Math.max(0.28, 0.78 - tz * 0.42);
-      // Warm dust-coated weathered ochre-sandstone tint (eliminates pale white-grey square tile highlights on sand)
-      const warmScale = tintScale * 0.68;
-      const litR = Math.min(0.96, (0.76 + 0.30 * sunBoost + entryBoost + brazierGlow * 1.1) * depthDim * warmScale);
-      const litG = Math.min(0.78, (0.62 + 0.24 * sunBoost + entryBoost * 0.85 + brazierGlow * 0.70) * depthDim * warmScale);
-      const litB = Math.min(0.54, (0.42 + 0.16 * sunBoost + entryBoost * 0.62 + brazierGlow * 0.28) * depthDim * warmScale);
-
-      const hCrest = crestFn(side, cz);
-      const slopeFrac = Math.max(0.45, 1.0 - xOff * 2.1);
-      const cx = side * (2.25 - xOff);
-      const cy = 0.125 * cz + hCrest * slopeFrac - 0.001;
-
-      const box = new THREE.BoxGeometry(w, h, d);
-      // Irregularly taper & skew the shard silhouette so fragments read as fractured plaster/sandstone, not rectangles
-      const pAttr = box.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < pAttr.count; i++) {
-        let px = pAttr.getX(i);
-        let py = pAttr.getY(i);
-        let pz = pAttr.getZ(i);
-        const topBias = py > 0 ? 0.76 : 1.08;
-        const cornerSkew = px * pz > 0 ? 0.82 : 1.06;
-        px *= topBias * cornerSkew;
-        pz *= topBias * (px > 0 ? 0.90 : 1.05);
-        if (py > 0 && px > 0) py *= 0.68;
-        pAttr.setXYZ(i, px, py, pz);
-      }
-      box.computeVertexNormals();
-      const uvAttr = box.attributes.uv as THREE.BufferAttribute;
-      for (let i = 0; i < uvAttr.count; i++) {
-        uvAttr.setXY(i, 0.32 + uvAttr.getX(i) * 0.36, 0.32 + uvAttr.getY(i) * 0.36);
-      }
-      box.rotateY(yaw);
-      box.rotateZ(side * (0.28 + 0.08 * Math.sin(yaw * 3.0)));
-      box.rotateX(RAMP_TILT_X_RAD);
-      box.translate(cx, cy, cz);
-
-      const nAttr = box.attributes.normal as THREE.BufferAttribute;
-      const cols = new Float32Array(nAttr.count * 3);
-      for (let i = 0; i < nAttr.count; i++) {
-        const ny = nAttr.getY(i);
-        const shade = ny > 0.3 ? 0.96 : ny < -0.3 ? 0.30 : 0.62;
-        cols[i * 3] = litR * shade;
-        cols[i * 3 + 1] = litG * shade;
-        cols[i * 3 + 2] = litB * shade;
-      }
-      box.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-      geos.push(box);
-    }
-  }
-
-  // Scattered fallen charcoal bits, scorched cinder pebbles & dusty ash flecks resting on the sand
-  // directly beneath the hero standing brazier tripod legs (matching S03; merged into ramp_ceiling_corbels_merged, 0 added draw calls).
-  {
-    const [bx, , bz] = RAMP_BRAZIER.centre;
-    const xOuter = 2.26;
-    const sandY = (x: number, z: number): number => {
-      const tx = Math.max(0, Math.min(1, (x - 0.96) / (xOuter - 0.96)));
-      return 0.125 * z + 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + 4.10)) + 0.008;
-    };
-    // [dx, dz, w, h, d, yaw, charTone] — charTone: lower = deep charred black-umber, higher = dusty grey-brown ash cinder
-    const cinders: Array<readonly [number, number, number, number, number, number, number]> = [
-      [-0.14, 0.16, 0.044, 0.020, 0.032, 0.4, 0.08],
-      [-0.26, 0.08, 0.036, 0.016, 0.028, 1.2, 0.12],
-      [-0.08, 0.28, 0.048, 0.022, 0.034, 2.1, 0.07],
-      [0.05, 0.20, 0.032, 0.015, 0.026, 0.9, 0.14],
-      [0.18, 0.24, 0.042, 0.018, 0.030, 2.7, 0.09],
-      [-0.32, 0.22, 0.030, 0.014, 0.024, 1.8, 0.11],
-      [-0.19, -0.05, 0.046, 0.021, 0.035, 0.3, 0.08],
-      [0.02, 0.04, 0.038, 0.017, 0.028, 2.4, 0.10],
-      [0.14, -0.06, 0.044, 0.019, 0.032, 1.5, 0.07],
-      [0.28, 0.08, 0.034, 0.015, 0.026, 0.6, 0.13],
-      [-0.06, -0.18, 0.040, 0.018, 0.030, 2.9, 0.09],
-      [0.09, -0.22, 0.032, 0.014, 0.025, 1.1, 0.12],
-      [-0.24, -0.20, 0.036, 0.016, 0.028, 2.2, 0.08],
-      [0.22, -0.18, 0.028, 0.013, 0.022, 0.7, 0.15],
-      [-0.36, -0.04, 0.026, 0.012, 0.020, 1.9, 0.11],
-      [0.01, 0.36, 0.030, 0.013, 0.024, 2.6, 0.10],
-    ];
-    for (const [dx, dz, w, h, d, yaw, charTone] of cinders) {
-      const cx = bx + dx;
-      const cz = bz + dz;
-      const cy = sandY(cx, cz) + h * 0.14;
-      const box = new THREE.BoxGeometry(w, h, d);
-      const pAttr = box.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < pAttr.count; i++) {
-        let px = pAttr.getX(i);
-        let py = pAttr.getY(i);
-        let pz = pAttr.getZ(i);
-        const topTap = py > 0 ? 0.70 : 1.12;
-        const skew = px * pz > 0 ? 0.84 : 1.08;
-        px *= topTap * skew;
-        pz *= topTap * (px > 0 ? 0.88 : 1.06);
-        pAttr.setXYZ(i, px, py, pz);
-      }
-      box.computeVertexNormals();
-      const uvAttr = box.attributes.uv as THREE.BufferAttribute;
-      for (let i = 0; i < uvAttr.count; i++) {
-        uvAttr.setXY(i, 0.40 + uvAttr.getX(i) * 0.20, 0.40 + uvAttr.getY(i) * 0.20);
-      }
-      box.rotateY(yaw);
-      box.rotateX(RAMP_TILT_X_RAD);
-      box.translate(cx, cy, cz);
-      const nAttr = box.attributes.normal as THREE.BufferAttribute;
-      const cols = new Float32Array(nAttr.count * 3);
-      for (let i = 0; i < nAttr.count; i++) {
-        const ny = nAttr.getY(i);
-        const shade = ny > 0.3 ? 1.32 : ny < -0.3 ? 0.38 : 0.78;
-        const dustLift = ny > 0.3 ? 0.14 : 0.05;
-        cols[i * 3] = Math.min(0.62, (charTone * 2.15 + dustLift) * 1.16 * shade);
-        cols[i * 3 + 1] = Math.min(0.50, (charTone * 2.15 + dustLift * 0.88) * 0.86 * shade);
-        cols[i * 3 + 2] = Math.min(0.36, (charTone * 2.15 + dustLift * 0.62) * 0.54 * shade);
-      }
-      box.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-      geos.push(box);
-    }
-  }
-
-  const merged = mergeGeometries(geos, false);
-  for (const g of geos) g.dispose();
-  if (merged) {
-    disposables.push(merged);
-    const mesh = new THREE.Mesh(merged, mat);
-    mesh.name = 'ramp_ceiling_corbels_merged';
-    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-    group.add(mesh);
-  }
+    obj.material = mat;
+    obj.name = 'ramp_ceiling_corbels_merged';
+    obj.userData = { unit: 'ramp', areaId: '3', baked: true, isStandIn: false, standin: false };
+    disposables.push(obj.geometry);
+  });
+  group.add(gltf.scene);
 
   return { group, disposables };
 }
@@ -3289,10 +2896,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     textures.push(t);
     return t;
   };
-  const [gltf, pack0, pack1] = await Promise.all([
+  const [gltf, pack0, pack1, ceilingCorbels] = await Promise.all([
     new GLTFLoader().loadAsync(`${baseUrl}/${manifest.mesh}`),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false, 1).then(keep),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false, 1).then(keep),
+    loadRampCeilingCorbels(baseUrl, texLoader),
   ]);
 
   const uniforms = createRampLightUniforms();
@@ -4086,7 +3694,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const cornerCobwebs = createRampCornerCobwebs();
   group.add(cornerCobwebs.group);
 
-  const ceilingCorbels = createRampCeilingCorbels(getSandWallCrest);
   group.add(ceilingCorbels.group);
 
   const torchCollarRims = createRampTorchCollarRims();

@@ -635,6 +635,12 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed `84b3a660cc0905ee1014192e18e4e090f34b5e63`), loaded by `src/world/ramp/loader.ts` (manifest `src/world/ramp/assetManifest.ts`), and registered `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change):
 
 - `public/assets/ramp/ramp.glb` — Blender-built Entry Ramp architectural shell (`ramp_arch_1` flagstone floor slabs, `ramp_arch_2` painted side walls with standing figures, rayed sun discs, and painted scorpions, `ramp_arch_3` ceiling, `ramp_arch_4` sand drift).
+- `public/assets/ramp/ceiling_corbels.glb` — quantized Entry Ramp ceiling corbels, soffit shadow-reveal lips, doorway jambs/lintels, and brazier cinder scatter (`ramp.flat-stone-ceiling-of-the-ramp`, single draw call).
+- `public/assets/ramp/maps/ceiling_albedo.jpg` — baked Entry Ramp flat stone ceiling albedo map.
+- `public/assets/ramp/maps/ceiling_normal.jpg` — baked Entry Ramp flat stone ceiling tangent-space normal map.
+- `public/assets/ramp/maps/stone_albedo.jpg` — baked Entry Ramp stone ceiling beam and lintel albedo map.
+- `public/assets/ramp/maps/stone_normal.jpg` — baked Entry Ramp stone ceiling beam and lintel tangent-space normal map.
+- `public/assets/ramp/maps/corbels_albedo.webp` — carved sandstone corbel albedo texture (`128x128` WebP).
 - `public/assets/ramp/maps/wall_albedo.jpg` — baked painted sandstone side-wall fresco albedo map (standing figures, rayed sun discs, scorpions, hieroglyph frieze).
 - `public/assets/ramp/maps/wall_normal.jpg` — baked painted sandstone side-wall tangent-space normal map.
 - `public/assets/ramp/maps/floor_albedo.jpg` — baked Entry Ramp limestone flagstone floor albedo map.
