@@ -2486,6 +2486,39 @@
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+        },
+        {
+          "unit": "treasury",
+          "id": "treasury.wall-dust-veil",
+          "name": "Brushable dust veil over the carved relief wall",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 4a; replaces code-built PlaneGeometry + untextured wallDustVeil material (Ruling 509g)",
+          "files": [
+            {
+              "path": "public/assets/treasury/wall_dust_veil.glb",
+              "sha256": "446897e5c0a4af75e75225aea82624a1f84d8b302fb7337dc90aa7d2c5c945dc"
+            },
+            {
+              "path": "public/assets/treasury/wall_dust_veil_albedo.png",
+              "sha256": "955823b4b588d20857e0104b635da79ac06350e8cb2ccaf3789790d065943f31"
+            },
+            {
+              "path": "pipeline/blender/treasury/build_wall_dust_veil.py",
+              "sha256": "27ff2ec3d6336b75250a3e6eaa653dda0cedc15efc2567d48e8785f2e522365c"
+            },
+            {
+              "path": "src/world/treasury/wallDustVeilAsset.ts",
+              "sha256": "b4c8bae673c10db76086057508b3d5d735e757ad8bef7aa2efd8c7111c645cf2"
+            }
+          ],
+          "standInSha256": {
+            "src/world/treasury/geometry.ts": "5aa5fb44d856b4bfb18af50c25e1db219fd146d170c22a164f02475ebf606d04",
+            "src/world/treasury/materials.ts": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7"
+          },
+          "note": "Deterministic 64-tri GLB + data-backed RGBA dust veil map built by pipeline/blender/treasury/build_wall_dust_veil.py (2-run SHA-256 verified), loaded by src/world/treasury/wallDustVeilAsset.ts",
+          "sourceBranch": "candidate/treasury-wall-dust-veil-509g",
+          "sourceCommit": "b60b2f0bd1deb44f0cbb2f755c586ba62f482b09"
         }
       ]
     },
