@@ -220,11 +220,15 @@ def sample_sand_y(x: float, z: float) -> float:
     ) * court_env
     y += dune
 
-    # Canyon corridor gentle floor undulations (z >= 7.0), staying cleanly above -1.265
+    # Canyon corridor gentle floor undulations (z >= 7.0), staying cleanly above -1.265,
+    # then smoothly tapering to flat y = -1.235 across z = 16.0..17.4 so the tail sits 2.0 cm
+    # below Escape's night canyon floor apron (-1.215) and meets straightFloor (-1.235) flush in daylight.
     corridor_env = clamp01((z - 6.5) / 2.5)
-    corridor_wall_bank = clamp01((abs_x - 0.85) / 1.85) * 0.075 * corridor_env
-    corridor_wave = (math.sin(z * 0.72 + x * 0.9) * 0.022 + math.cos(z * 1.45 - x * 0.6) * 0.012) * corridor_env
-    y += corridor_wall_bank + corridor_wave
+    tail_flat = clamp01((z - 16.0) / 1.4)
+    tail_flat_s = tail_flat * tail_flat * (3.0 - 2.0 * tail_flat)
+    corridor_wall_bank = clamp01((abs_x - 0.85) / 1.85) * 0.075 * corridor_env * (1.0 - tail_flat_s)
+    corridor_wave = (math.sin(z * 0.72 + x * 0.9) * 0.022 + math.cos(z * 1.45 - x * 0.6) * 0.012) * corridor_env * (1.0 - tail_flat_s)
+    y += corridor_wall_bank + corridor_wave - 0.010 * tail_flat_s
 
     # Wind-blown sand banking against both colossi throne plinths & lower tomb-door corners
     if 0.24 < z < 3.45 and 0.28 < abs_x < 2.85:
