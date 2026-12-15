@@ -240,6 +240,37 @@ function appendChainParts(
 /**
  * Builds all procedural geometry for Area 6 (The key room / Spiked Ceiling).
  */
+/**
+ * Recessed internal sandstone masonry overlaps behind the left-wall gear-recess
+ * T-junction seams (z = -68.5 and z = -69.5, Ruling 529a(3)). Recessed 2 cm inside
+ * the 0.50 m wall (front face at x = -2.620 vs interior wall face at x = -2.600) so
+ * already-covered pixels are unchanged while 1-px rasterization cracks along the
+ * lintel/sill butt seams hit solid sandstone masonry instead of scene.background.
+ */
+export function buildLeftWallSeamMasonryGeometry(): THREE.BufferGeometry {
+  const geo = mergeGeometryParts([
+    // Lintel masonry overlap above gear recess (x in [-3.08, -2.62], y in [-1.29, +0.24], z in [-69.56, -68.44])
+    {
+      geometry: new THREE.BoxGeometry(0.46, 1.53, 1.12),
+      matrix: makeTransform(-2.85, -0.525, -69.0),
+    },
+    // Sill masonry overlap below gear recess (x in [-3.08, -2.62], y in [-3.49, -2.71], z in [-69.56, -68.44])
+    {
+      geometry: new THREE.BoxGeometry(0.46, 0.78, 1.12),
+      matrix: makeTransform(-2.85, -3.1, -69.0),
+    },
+  ]);
+  const pos = geo.getAttribute('position');
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    col[i * 3] = 0.84;
+    col[i * 3 + 1] = 0.84;
+    col[i * 3 + 2] = 0.84;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return geo;
+}
+
 export function buildKeyroomGeometry(
   materials: KeyroomMaterials,
   rng: SeededRandom,
@@ -325,9 +356,18 @@ export function buildKeyroomGeometry(
       geometry: new THREE.BoxGeometry(0.5, 0.8, 1.0),
       matrix: makeTransform(-2.85, -3.1, -69.0),
     },
-    // Back of gear recess
+    // Recessed internal masonry overlaps behind z=-68.5 / z=-69.5 left-wall T-junction seams (Ruling 529a(3))
     {
-      geometry: new THREE.BoxGeometry(0.4, 1.4, 1.0),
+      geometry: new THREE.BoxGeometry(0.46, 1.53, 1.12),
+      matrix: makeTransform(-2.85, -0.525, -69.0),
+    },
+    {
+      geometry: new THREE.BoxGeometry(0.46, 0.78, 1.12),
+      matrix: makeTransform(-2.85, -3.1, -69.0),
+    },
+    // Back of gear recess (overlapped 4 cm into surrounding lintel/sill/jamb masonry)
+    {
+      geometry: new THREE.BoxGeometry(0.4, 1.48, 1.08),
       matrix: makeTransform(-3.3, -2.0, -69.0),
     },
     // Dressed sandstone frame around the gear recess (projecting lintel, jambs, sill)

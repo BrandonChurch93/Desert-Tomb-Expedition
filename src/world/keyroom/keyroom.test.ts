@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import layoutData from '../../../world/layout.json';
 import showcaseConfig from '../../../config/showcase.json';
+import { buildLeftWallSeamMasonryGeometry } from './geometry';
 import {
   buildKeyroomUnit,
   KEYROOM_AREA_ID,
@@ -419,5 +420,37 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(greaseMat.envMapIntensity).toBeLessThanOrEqual(0.5);
 
     unit.dispose();
+  });
+
+  it('seals left-wall gear-recess T-junction seams (z = -68.5 and z = -69.5) with recessed masonry behind x = -2.60 (Ruling 529a(3))', () => {
+    const seamGeo = buildLeftWallSeamMasonryGeometry();
+    seamGeo.computeBoundingBox();
+    const box = seamGeo.boundingBox!;
+    // Strictly recessed behind the x = -2.60 interior wall face so already-covered pixels are unchanged
+    expect(box.max.x).toBeLessThan(-2.605);
+    expect(box.min.x).toBeGreaterThan(-3.10);
+    // Bridges past both T-junction butt seams at z = -68.50 and z = -69.50
+    expect(box.min.z).toBeLessThan(-69.52);
+    expect(box.max.z).toBeGreaterThan(-68.48);
+    expect(seamGeo.getAttribute('color')).toBeDefined();
+
+    // Raycast through the exact keyroom.test 640x360 pinhole rays (107, 26) and (115, 274)
+    const cam = new THREE.PerspectiveCamera(48.59, 640 / 360, 0.1, 200);
+    cam.position.set(-0.081, -1.973, -65.749);
+    cam.lookAt(-2.651, -2.565, -75.395);
+    cam.updateMatrixWorld(true);
+    cam.updateProjectionMatrix();
+    const mesh = new THREE.Mesh(seamGeo, new THREE.MeshBasicMaterial());
+    mesh.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster();
+    for (const [px, py] of [[107, 26], [115, 274]] as const) {
+      const ndcX = ((px + 0.5) / 640) * 2 - 1;
+      const ndcY = -(((py + 0.5) / 360) * 2 - 1);
+      rc.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+      const hits = rc.intersectObject(mesh, false);
+      expect(hits.length, `ray through (${px},${py}) must hit recessed seam masonry`).toBeGreaterThan(0);
+    }
+    seamGeo.dispose();
+    (mesh.material as THREE.Material).dispose();
   });
 });

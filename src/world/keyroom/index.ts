@@ -4,7 +4,12 @@
 import * as THREE from 'three';
 import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
-import { buildKeyroomGeometry, countGeometryTriangles, makeTransform } from './geometry';
+import {
+  buildKeyroomGeometry,
+  buildLeftWallSeamMasonryGeometry,
+  countGeometryTriangles,
+  makeTransform,
+} from './geometry';
 import { createKeyroomMaterials } from './materials';
 import {
   KEYROOM_AREA_ID,
@@ -636,6 +641,26 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     });
                     weatheredBySrc.set(cacheKey, weathered);
                     clonedShellMaterials.push(weathered);
+                    if (
+                      nodeName === 'bk_keyroom_shell' &&
+                      srcMat.name === 'bk_sandstone_blocks' &&
+                      !node.getObjectByName('keyroom_left_wall_seam_masonry')
+                    ) {
+                      const seamGeo = buildLeftWallSeamMasonryGeometry();
+                      built.disposables.push(seamGeo);
+                      const seamMesh = new THREE.Mesh(seamGeo, weathered);
+                      seamMesh.name = 'keyroom_left_wall_seam_masonry';
+                      seamMesh.castShadow = false;
+                      seamMesh.receiveShadow = true;
+                      seamMesh.userData = {
+                        isStandIn: false,
+                        standin: false,
+                        unit: KEYROOM_UNIT,
+                        areaId: KEYROOM_AREA_ID,
+                        kind: 'wall',
+                      };
+                      node.add(seamMesh);
+                    }
                   }
                   obj.material = weathered;
                 }
