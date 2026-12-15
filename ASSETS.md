@@ -532,3 +532,12 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/mummy/mummy_normal.png` — 2048×2048 tangent-space linen normal map.
 - `public/assets/burial/mummy/mummy_orm.png` — 2048×2048 ORM map (R=AO, G=Roughness, B=Metalness).
 - Loaded by `src/world/burial/mummyLoader.ts` (`BURIAL_PROP_URLS.mummy`); hides code stand-in `burial_wrapped_body`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Four Tall Stands (`burial.tall-stands`)
+
+- `public/assets/burial/chamber/burial_chamber.glb` — Blender-built Burial Chamber shell including the four tall bronze brazier stands flanking the sarcophagus platform (3,264 tris total chamber mesh, `burial_bronze` material, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_bronze_albedo.png` — aged burnished cast-bronze albedo map.
+- `public/assets/burial/chamber/burial_bronze_normal.png` — aged cast-bronze normal map.
+- `public/assets/burial/chamber/burial_bronze_orm.png` — aged cast-bronze ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/tallStandsAssetPaths.ts`); hides code stand-in `burial_braziers_iron`. Marked `built` in `parts/PARTS.json`.
