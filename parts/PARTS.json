@@ -2588,29 +2588,25 @@
           "unit": "bridge",
           "id": "bridge.bridge-pull-chain",
           "name": "Bridge pull chain (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; outline only",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge_pull_chain.glb",
+              "sha256": "9d99e7a0181a8ff199d0bdf53b5acb75defbf1a9ace23b98d4d50aa5ef5ddf1c"
             },
             {
-              "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
+              "path": "public/assets/bridge_keyroom/bridge_pull_chain_albedo.webp",
+              "sha256": "71d491bc0152908376c42a885b1ffe94aff88b4b5f77ad1d405fcaeedf4cc5fa"
             },
             {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+              "path": "public/assets/bridge_keyroom/bridge_pull_chain_roughness.webp",
+              "sha256": "85e7b921d16c73975691e3e0824e24799e052fc4e7171d2593a0196cf529615c"
             },
             {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
-            },
-            {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "path": "public/assets/bridge_keyroom/bridge_pull_chain_bump.webp",
+              "sha256": "11b353ba002a447ac185b3540d3e01d42ea4d4a87d7e74130243cbee43fb512b"
             }
           ],
           "standInSha256": {
@@ -2620,7 +2616,9 @@
             "src/world/bridge/spec.ts": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5",
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Crafted forged-iron articulated pull chain GLB (bridge_pull_chain.glb, 768 tris) with 256x256 hammered wrought-iron WebP PBR maps, loaded by src/world/bridge/pullChainLoader.ts in src/world/bridge/index.ts",
+          "sourceBranch": "candidate/bridge-pull-chain-built-512d",
+          "sourceCommit": "bfadcceec550fc196c634f07f3b625d68a06a0d6"
         },
         {
           "unit": "bridge",
