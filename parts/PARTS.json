@@ -947,6 +947,11 @@
               "sha256": "73930d542174c687cb8d7fa5847bdc01e41563c95fdadca9c1603c418dfa200f"
             },
             {
+              "path": "public/assets/front/sand_wisps.glb",
+              "sha256": "c55da407b452941dd57f4f33afb4a772dd8ffcfe9b2bd9d7db25f86617ed9c0a",
+              "bytes": 5480
+            },
+            {
               "path": "public/assets/front/sand_drifts_albedo.png",
               "sha256": "cd503ec38b26d8f9868e1af6ce2c442a4759550ca7564a8fb098a42f1a814b62"
             },
