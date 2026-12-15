@@ -37,6 +37,7 @@ const PLUME_FRAGMENT = /* glsl */ `
   uniform vec3 uColorTip;
   uniform float uOpacity;
   uniform float uTongues;
+  uniform float uHeightScale;
   varying vec2 vUv;
   varying float vPhase;
   varying float vInstHeight;
@@ -94,7 +95,8 @@ const PLUME_FRAGMENT = /* glsl */ `
     }
 
     // Fast upper-bound early-out BEFORE curl/crest/body noise on empty upper air pixels
-    if (side * 0.96 * vInstHeight - y < -0.32) {
+    float instH = vInstHeight * uHeightScale;
+    if (side * 0.96 * instH - y < -0.32) {
       if (spark < 0.008) discard;
       gl_FragColor = vec4(1.0, 0.78, 0.32, spark * 0.55);
       return;
@@ -109,7 +111,7 @@ const PLUME_FRAGMENT = /* glsl */ `
     float c2 = vnoise1(uC * 3.15 - vPhase * 0.9, floor(t * 0.96));
     float tl = clamp(c1 * 0.54 + c2 * 0.46, 0.0, 1.0);
     float tongueLobe = tl * (0.45 + 0.55 * tl);
-    float crest = (0.09 + 0.88 * tongueLobe) * vInstHeight;
+    float crest = (0.09 + 0.88 * tongueLobe) * instH;
 
     // Early-out above the actual flame crest: skip body fbm on empty upper air pixels
     float maxBody = side * crest - y;
@@ -129,12 +131,12 @@ const PLUME_FRAGMENT = /* glsl */ `
 
     float totalAlpha = max(alpha * uOpacity, spark * 0.55);
     if (totalAlpha < 0.004) discard;
-    // Hot orange-yellow tongue spines transitioning cleanly to deep orange body and ember-vermilion tips
-    float baseHeat = (1.0 - smoothstep(0.06, 0.38, y)) * smoothstep(0.05, 0.28, body) * rib * 0.36;
-    float heat = clamp(body * 1.84 + baseHeat + (rib - 0.44) * 0.32, 0.0, 1.0);
-    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.40, heat));
-    col = mix(col, uColorCore, smoothstep(0.38, 0.88, heat));
-    col = mix(col, vec3(1.0, 0.72, 0.24), clamp(spark * 1.5, 0.0, 1.0));
+    // Hot white-gold tongue spines transitioning cleanly to deep orange body and ember-vermilion tips
+    float baseHeat = (1.0 - smoothstep(0.05, 0.34, y)) * smoothstep(0.04, 0.24, body) * (0.42 + 0.58 * rib) * 0.48;
+    float heat = clamp(body * 1.92 + baseHeat + (rib - 0.42) * 0.34, 0.0, 1.0);
+    vec3 col = mix(uColorTip, uColorMid, smoothstep(0.0, 0.36, heat));
+    col = mix(col, uColorCore, smoothstep(0.34, 0.82, heat));
+    col = mix(col, vec3(1.0, 0.76, 0.28), clamp(spark * 1.5, 0.0, 1.0));
     gl_FragColor = vec4(col, totalAlpha);
   }
 `;
@@ -147,6 +149,8 @@ export interface PlumeOptions {
   readonly opacity: number;
   /** How many tongues of fire stand across one card. */
   readonly tongues: number;
+  /** Optional vertical crest scale (defaults to 1.0). */
+  readonly heightScale?: number;
 }
 
 export function createPlumeMaterial(o: PlumeOptions): THREE.ShaderMaterial {
@@ -161,6 +165,7 @@ export function createPlumeMaterial(o: PlumeOptions): THREE.ShaderMaterial {
       uColorTip: { value: new THREE.Color(o.tip) },
       uOpacity: { value: o.opacity },
       uTongues: { value: o.tongues },
+      uHeightScale: { value: o.heightScale ?? 1.0 },
     },
     transparent: true,
     depthWrite: false,

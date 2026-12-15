@@ -542,23 +542,25 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     depthWrite: false,
   });
 
-  // Soft fire plumes (no cone): incandescent creamy white-gold hearts with distinct licking tongues inside a rich amber-vermilion outer body
+  // Soft fire plumes (no cone): incandescent creamy white-gold hearts hugging the sculpted oil-trough beds
   const flameCore = createPlumeMaterial({
     name: 'pillars_flame_core',
-    core: 0xfffbe0,
-    mid: 0xffb436,
-    tip: 0xea4e0c,
-    opacity: 0.54,
+    core: 0xfffde8,
+    mid: 0xffbe3a,
+    tip: 0xea4c08,
+    opacity: 0.58,
     tongues: 5.0,
+    heightScale: 0.80,
   });
 
   const flameOuter = createPlumeMaterial({
     name: 'pillars_flame_outer',
-    core: 0xff9422,
+    core: 0xff9d22,
     mid: 0xe0420a,
     tip: 0x7c1602,
-    opacity: 0.38,
+    opacity: 0.40,
     tongues: 5.7,
+    heightScale: 0.82,
   });
 
   // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations
