@@ -258,6 +258,16 @@ function collectUncompiledMeshes(root: THREE.Object3D): THREE.Mesh[] {
   return meshes;
 }
 
+function hasVisibleLight(root: THREE.Object3D): boolean {
+  let found = false;
+  root.traverseVisible((obj) => {
+    if (!found && (obj as THREE.Light).isLight === true) {
+      found = true;
+    }
+  });
+  return found;
+}
+
 /**
  * Pre-compiles uncompiled shaders under `root` via `renderer.compileAsync(root, camera, scene)`
  * while the newly loaded deferred unit is still hidden, while continuing to enqueue background
@@ -281,7 +291,20 @@ export async function spreadGroupWarmup(
     }
   }
   try {
-    if (typeof renderer.compileAsync === 'function') {
+    if (root.visible && hasVisibleLight(root)) {
+      // `root` is already visible inside `scene`, so passing `root` directly to
+      // `renderer.compileAsync(root, camera, scene)` makes Three.js traverse lights in
+      // both `scene` and `root` (double-counting lights inside `root`). Compile each
+      // uncompiled mesh individually so `scene`'s light counts are exact.
+      for (const mesh of meshes) {
+        if (isDisposed?.()) return;
+        if (typeof renderer.compileAsync === 'function') {
+          await renderer.compileAsync(mesh, camera, scene);
+        } else {
+          renderer.compile(mesh, camera, scene);
+        }
+      }
+    } else if (typeof renderer.compileAsync === 'function') {
       await renderer.compileAsync(root, camera, scene);
     } else {
       renderer.compile(root, camera, scene);

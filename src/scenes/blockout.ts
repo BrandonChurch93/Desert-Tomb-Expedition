@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { runSerializedLiveBuild, yieldAnimationFrame } from '../core/deferUpload';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
+import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from '../hands/nearLightKnee';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import {
   collectMeshInventory,
@@ -320,6 +321,14 @@ export class BlockoutScene {
   private doorHoldDustPoints: THREE.Points | null = null;
   private doorHoldDustSeeds: Float32Array | null = null;
   private prefetchChainStarted = false;
+  /**
+   * Zero-intensity PointLight placeholders held from boot in deferred live mode so
+   * Three.js's NUM_POINT_LIGHTS macro stays constant when Pillars (roof light) and
+   * Treasury (sconce light) mount later, avoiding a mid-walk synchronous recompile
+   * of already-visible camp/hero PBR materials. Each placeholder is hidden atomically
+   * on the exact tick its corresponding room group becomes visible.
+   */
+  private readonly deferredPointLightPads = new Map<string, THREE.PointLight>();
   readonly firstCampReady: Promise<void>;
 
   constructor(
@@ -518,6 +527,57 @@ export class BlockoutScene {
           bounds: area.bounds,
         });
       }
+      for (const id of ['4', '4a']) {
+        const pad = new THREE.PointLight(0x000000, 0, 1, 2);
+        pad.name = `deferred_point_light_pad_${id}`;
+        pad.castShadow = false;
+        pad.visible = true;
+        this.root.add(pad);
+        this.deferredPointLightPads.set(id, pad);
+      }
+      // Warm the 5-map tangent-space MeshStandardMaterial variant (used by deferred hero tools
+      // such as the solar disc) on frame 0 while the loading overlay is up, then remove & dispose
+      // immediately after the first render so it adds 0 steady-state draw calls and 0 pixels.
+      const warmGeom = new THREE.BufferGeometry();
+      warmGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+      warmGeom.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+      const warmUv = new THREE.BufferAttribute(new Float32Array(6), 2);
+      warmGeom.setAttribute('uv', warmUv);
+      warmGeom.setAttribute('uv1', warmUv);
+      warmGeom.setAttribute('tangent', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1]), 4));
+      const warmTex = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
+      warmTex.needsUpdate = true;
+      const warmMat = new THREE.MeshStandardMaterial({
+        name: 'deferred_tangent_pbr_warmup',
+        map: warmTex,
+        normalMap: warmTex,
+        aoMap: warmTex,
+        roughnessMap: warmTex,
+        metalnessMap: warmTex,
+      });
+      applyNearLightKnee(warmMat, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
+      const warmMesh = new THREE.Mesh(warmGeom, warmMat);
+      warmMesh.name = 'deferred_tangent_pbr_warmup_mesh';
+      warmMesh.castShadow = false;
+      warmMesh.receiveShadow = true;
+      warmMesh.frustumCulled = false;
+      warmMesh.scale.set(0, 0, 0);
+      let warmMeshRemoved = false;
+      const removeWarmMesh = (): void => {
+        if (warmMeshRemoved) return;
+        warmMeshRemoved = true;
+        warmMesh.removeFromParent();
+        warmGeom.dispose();
+        warmTex.dispose();
+      };
+      warmMesh.onAfterRender = removeWarmMesh;
+      this.disposables.push({
+        dispose: () => {
+          removeWarmMesh();
+          warmMat.dispose();
+        },
+      });
+      this.root.add(warmMesh);
       return;
     }
 
@@ -539,6 +599,9 @@ export class BlockoutScene {
     }
     if (this.deferInterior && this.prepareDeferredObject && areaId !== '1' && areaId !== '2') {
       group.visible = false;
+    } else {
+      const pad = this.deferredPointLightPads.get(areaId);
+      if (pad) pad.visible = false;
     }
     const area = this.areaById.get(areaId)!;
     this.root.add(group);
@@ -751,12 +814,16 @@ export class BlockoutScene {
     await this.prepareDeferredObject(obj);
   }
 
-  private async prepareAndShowGroupTree(obj: THREE.Object3D | undefined | null): Promise<void> {
+  private async prepareAndShowGroupTree(obj: THREE.Object3D | undefined | null, padAreaId?: string): Promise<void> {
     if (!obj || this.disposed) return;
     if (this.prepareDeferredObject) {
       await this.prepareDeferredObject(obj);
     }
     if (!this.disposed) {
+      if (padAreaId) {
+        const pad = this.deferredPointLightPads.get(padAreaId);
+        if (pad) pad.visible = false;
+      }
       obj.visible = true;
     }
   }
@@ -825,8 +892,8 @@ export class BlockoutScene {
           });
           await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, discToolP, treasuryPropsP]);
           await Promise.all([
-            this.prepareAndShowGroupTree(this.pillarsUnit?.group),
-            this.prepareAndShowGroupTree(this.treasuryUnit?.group),
+            this.prepareAndShowGroupTree(this.pillarsUnit?.group, '4'),
+            this.prepareAndShowGroupTree(this.treasuryUnit?.group, '4a'),
           ]);
         });
       case 'bridge_keyroom':
