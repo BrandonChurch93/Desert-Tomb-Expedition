@@ -35,7 +35,7 @@ import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
 import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
 import { scorpionFitCamera } from '../capture/filmShots';
-import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
+import { EXTERIOR_ATMOSPHERE_SPEC, applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -1800,7 +1800,11 @@ export class Engine {
       s.areaId = '1';
       this.blockout.setReadingTestLighting('bright');
       this.scene.background = new THREE.Color(0xdca87c);
-      this.scene.fog = new THREE.FogExp2(0xd8a377, 0.0065);
+      this.scene.fog = new THREE.Fog(
+        EXTERIOR_ATMOSPHERE_SPEC.fogColorHex,
+        EXTERIOR_ATMOSPHERE_SPEC.fogNearM,
+        EXTERIOR_ATMOSPHERE_SPEC.fogFarM,
+      );
       this.sampler.exposure = 1.04;
       this.syncBlockoutVisuals();
     } else if (view === 'front.test') {

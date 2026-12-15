@@ -21,8 +21,8 @@ export const EXTERIOR_HORIZON_SPEC = {
 export const EXTERIOR_ATMOSPHERE_SPEC = {
   backgroundFallbackHex: 0xdca56c,
   fogColorHex: 0xdca56c,
-  fogNearM: 58,
-  fogFarM: 215,
+  fogNearM: 24,
+  fogFarM: 145,
   zenithColor: '#3f5a82',
   upperSkyColor: '#7688a1',
   midSkyColor: '#c99973',
@@ -314,8 +314,8 @@ export function createWarmDesertSkyTexture(): THREE.CanvasTexture | null {
 
 /**
  * Applies warm golden-hour desert sky gradient and sunlit horizon distance fog to `scene`.
- * Leaves near camp/front geometry crisp (`fogNearM: 58`) while gently melting distant mesas (`80..155 m`)
- * into golden desert haze.
+ * Leaves near camp/front geometry crisp (`fogNearM: 24`) while gently lifting canyon cliff shadows (`28..45 m`)
+ * and melting distant mesas (`75..145 m`) into golden desert haze.
  */
 export function applyExteriorAtmosphere(scene: THREE.Scene): void {
   const skyTex = createWarmDesertSkyTexture();
