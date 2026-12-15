@@ -1240,28 +1240,6 @@ const MADE_MIST_FRAG = /* glsl */ `
   }
 `;
 
-// billows standing on the floor: soft round bodies with torn rims, no straight edge anywhere
-const PUFF_FRAG = /* glsl */ `
-  uniform float uTimeS;
-  uniform float uShare;
-  uniform float uSeed;
-  varying vec2 vUv;
-  varying float vDepth;
-  ${AIR_NOISE}
-  void main() {
-    vec2 c = ( vUv - 0.5 ) * 2.0;
-    float r = length( c * vec2( 1.0, 1.3 ) + vec2( 0.0, 0.15 ) );
-    float torn = gFbm( c * 2.3 + uSeed * 7.0 + vec2( uTimeS * 0.02, - uTimeS * 0.006 ) ) - 0.5;
-    float body = 1.0 - smoothstep( 0.1, 0.92, r + 0.7 * torn );
-    float inner = 0.55 + 0.45 * gFbm( c * 4.1 + uSeed * 3.0 + vec2( - uTimeS * 0.015, 0.0 ) );
-    float rim = ( 1.0 - smoothstep( 0.8, 1.0, abs( c.x ) ) ) * ( 1.0 - smoothstep( 0.8, 1.0, abs( c.y ) ) );
-    float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
-    float a = body * ( 0.35 + 0.65 * body ) * inner * rim * fade * uShare;
-    if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( vec3( 0.96, 0.66, 0.35 ) * a, a );
-  }
-`;
-
 /** One card of the floor mist as it was made in Blender: where its tiles lie in the two maps and how its mist drifts. */
 export interface GalleryFloorMistCard {
   readonly kind: 'sheet' | 'billow' | 'bank';
@@ -1373,6 +1351,56 @@ AIR_MADE_READERS.push(async (files) => {
   }
   return { mist: { cards, shape, density } };
 });
+
+/**
+ * The mound's dust puff (mesh gallery_sand_mound_dust): the made map and the few numbers by which the script and this
+ * page lay its two tiles out. The puff's still shape and the dust in it are read from the map (rendered in Blender by
+ * pipeline/blender/gallery_hall/make_lit_air_dust.py, synthesised by that script); here is only how the dust slides
+ * along its strip, how the puff thins with distance and how strongly it is lit. Its test: sandMoundDustMap.test.ts.
+ */
+export const GALLERY_SAND_MOUND_DUST_MAP = {
+  url: '/assets/gallery/air/maps/sand_mound_dust.png',
+  script: 'pipeline/blender/gallery_hall/make_lit_air_dust.py',
+  width: 196,
+  height: 104,
+  bytes: 7006,
+  sha256: '1546a566a06809419392767203668f629761f9f0849fc45771e44077238807e4',
+  /** Texels round each tile. */
+  gutter: 2,
+  /** The dust strip (goes round) and, under it, the shape tile: x, y, width, height in texels, y from the top row. */
+  density: [2, 2, 192, 48],
+  shape: [2, 54, 48, 48],
+  /** The card's window is this share of its strip, and the strip slides this share of itself a second. */
+  window: 0.25,
+  slideASecond: -0.015 / 4.1 / 8,
+} as const;
+
+// Ends when the mound's dust map is in its card (stills wait on it).
+let sandMoundDustMapWired: Promise<void> = Promise.resolve();
+export function gallerySandMoundDustMapWired(): Promise<void> {
+  return sandMoundDustMapWired;
+}
+
+// the dust round the mound: its body, torn rim and inner dust are the made map's
+const MOUND_DUST_FRAG = /* glsl */ `
+  uniform float uTimeS;
+  uniform float uShare;
+  uniform sampler2D uMap;
+  uniform vec4 uShapeAt;
+  uniform vec4 uDensityAt;
+  uniform vec2 uAlong; // the strip's share a card's width spans, and the share it slides a second
+  varying vec2 vUv;
+  varying float vDepth;
+  void main() {
+    float shape = texture2D( uMap, uShapeAt.xy + vUv * uShapeAt.zw ).r;
+    vec2 at = vec2( fract( vUv.x * uAlong.x + uAlong.y * uTimeS ), vUv.y );
+    float inner = texture2D( uMap, uDensityAt.xy + at * uDensityAt.zw ).r;
+    float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
+    float a = shape * inner * fade * uShare;
+    if ( a < 0.0015 ) discard;
+    gl_FragColor = vec4( vec3( 0.96, 0.66, 0.35 ) * a, a );
+  }
+`;
 
 // gossamer: hair-fine threads one or two pixels wide whatever the distance, broken and torn, nothing between them
 const WEB_FRAG = /* glsl */ `
@@ -1567,14 +1595,68 @@ export function createGalleryAir(seed: number, made: GalleryAirMade = {}): Galle
   bankZ.forEach((_z, k) => {
     mistCard(`gallery_floor_bank_${k}`, 0.18 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
-  // the dust the falling sand throws up round the mound
+  // the dust the falling sand throws up round the mound: its made map (GALLERY_SAND_MOUND_DUST_MAP), empty until it
+  // has come; read as it stands, top row first, never from a smaller copy (the strip goes round beside the shape)
+  const moundDustMap: { value: THREE.Texture | null } = { value: null };
+  let moundDustGone = false;
+  const moundTile = (t: readonly [number, number, number, number]): THREE.Vector4 =>
+    new THREE.Vector4(
+      t[0] / GALLERY_SAND_MOUND_DUST_MAP.width,
+      t[1] / GALLERY_SAND_MOUND_DUST_MAP.height,
+      t[2] / GALLERY_SAND_MOUND_DUST_MAP.width,
+      t[3] / GALLERY_SAND_MOUND_DUST_MAP.height,
+    );
+  if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+    const wired = new Promise<void>((resolve) => {
+      new THREE.TextureLoader().load(
+        GALLERY_SAND_MOUND_DUST_MAP.url,
+        (tex) => {
+          const img = tex.image as { width?: number; height?: number } | undefined;
+          const asMade =
+            img?.width === GALLERY_SAND_MOUND_DUST_MAP.width && img?.height === GALLERY_SAND_MOUND_DUST_MAP.height;
+          if (moundDustGone || !asMade) {
+            if (!moundDustGone) console.error(`gallery air: ${GALLERY_SAND_MOUND_DUST_MAP.url} is not the map as it was made`);
+            tex.dispose();
+            resolve();
+            return;
+          }
+          tex.flipY = false;
+          tex.colorSpace = THREE.NoColorSpace;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.generateMipmaps = false;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.anisotropy = 1;
+          tex.needsUpdate = true;
+          moundDustMap.value = tex;
+          resolve();
+        },
+        undefined,
+        () => {
+          console.error(`gallery air: ${GALLERY_SAND_MOUND_DUST_MAP.url} did not load`);
+          resolve();
+        },
+      );
+    });
+    sandMoundDustMapWired = Promise.all([sandMoundDustMapWired, wired]).then(() => undefined);
+  }
   {
     const cone = GALLERY_SAND_CONE.centre;
     const mat = new THREE.ShaderMaterial({
       ...base,
       vertexShader: AIR_VERT,
-      fragmentShader: PUFF_FRAG,
-      uniforms: { uTimeS: { value: 0 }, uShare: { value: 0 }, uSeed: { value: 4.37 } },
+      fragmentShader: MOUND_DUST_FRAG,
+      uniforms: {
+        uTimeS: { value: 0 },
+        uShare: { value: 0 },
+        uMap: moundDustMap,
+        uShapeAt: { value: moundTile(GALLERY_SAND_MOUND_DUST_MAP.shape) },
+        uDensityAt: { value: moundTile(GALLERY_SAND_MOUND_DUST_MAP.density) },
+        uAlong: {
+          value: new THREE.Vector2(GALLERY_SAND_MOUND_DUST_MAP.window, GALLERY_SAND_MOUND_DUST_MAP.slideASecond),
+        },
+      },
     });
     const puff = new THREE.Mesh(puffGeo, mat);
     puff.name = 'gallery_sand_mound_dust';
@@ -1669,6 +1751,9 @@ export function createGalleryAir(seed: number, made: GalleryAirMade = {}): Galle
     lowDrapes: GALLERY_COBWEB_DRAPES.lowDrapes,
     update,
     dispose: () => {
+      moundDustGone = true;
+      moundDustMap.value?.dispose();
+      moundDustMap.value = null;
       sheetGeo.dispose();
       puffGeo.dispose();
       bankGeo.dispose();
