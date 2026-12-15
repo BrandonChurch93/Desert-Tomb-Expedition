@@ -589,63 +589,109 @@ describe('validateBuiltParts (addendum 005, rule 56 — all 6 requirements)', ()
   });
 
   it('emits LOOK when rendered standins in frame > 0 and PASS only when 0', async () => {
-    const L1 = new Lines();
-    await phase3({
-      root: ROOT,
-      config: showcase,
-      L: L1,
-      pictures: { ok: true },
-      runCommands: false,
-      standinsProbe: {
-        views: [
-          {
-            view: 'gallery.look',
-            flaggedPixels: 8277,
-            totalPixels: 230400,
-            pct: 3.59,
-            totalVisibleMeshes: 4,
-            parts: [{ unit: 'gallery', part: 'king2', meshes: 4 }],
+    await makeGitFixture(async (dir) => {
+      mkdirSync(join(dir, 'parts'), { recursive: true });
+      mkdirSync(join(dir, 'config'), { recursive: true });
+      mkdirSync(join(dir, 'kit/sheets'), { recursive: true });
+      writeFileSync(join(dir, 'config/look.json'), JSON.stringify(look));
+      writeFileSync(join(dir, 'kit/sheets/gallery.md'), '# Gallery\n');
+      writeFileSync(join(dir, 'kit/PROGRESS.md'), '# Progress\n## Look lock\nnone\n## Decisions made by the Builder\nnone\n');
+      writeFileSync(join(dir, 'kit/FAULTS.md'), '### The gallery of kings (`gallery`)\nNo fault yet.\n');
+      writeFileSync(join(dir, 'public/assets/gallery/king.glb'), 'glTF-stub');
+      writeFileSync(join(dir, 'public/assets/gallery/king.png'), 'PNG-stub');
+      writeFileSync(
+        join(dir, 'src/world/gallery/loader.ts'),
+        "export const KING = ['assets/gallery/king.glb', 'assets/gallery/king.png'];\n",
+      );
+      addAssetRow(dir, 'public/assets/gallery/king.glb');
+      addAssetRow(dir, 'public/assets/gallery/king.png');
+      git(dir, ['add', '.']);
+      git(dir, ['commit', '-m', 'fixture assets']);
+      const sha = git(dir, ['rev-parse', 'HEAD']);
+      writeFileSync(
+        join(dir, 'parts/PARTS.json'),
+        JSON.stringify({
+          units: {
+            gallery: {
+              parts: [
+                {
+                  id: 'gallery.gold-kings-eight-designs',
+                  unit: 'gallery',
+                  state: 'built',
+                  method: 'mesh',
+                  sourceBranch: 'main',
+                  sourceCommit: sha,
+                  files: [
+                    { path: 'public/assets/gallery/king.glb' },
+                    { path: 'public/assets/gallery/king.png' },
+                  ],
+                },
+              ],
+            },
           },
-          {
-            view: 'gallery.test',
-            flaggedPixels: 9384,
-            totalPixels: 230400,
-            pct: 4.07,
-            totalVisibleMeshes: 5,
-            parts: [{ unit: 'gallery', part: 'king3', meshes: 5 }],
-          },
-        ],
-      },
-    });
-    expect(
-      L1.lines.some(
-        (l) =>
-          l.kind === 'LOOK' &&
-          l.text.includes('rendered standins in frame (gallery.look, gallery.test)') &&
-          l.text.includes('gallery:king2(4)'),
-      ),
-    ).toBe(true);
+        }),
+      );
+      git(dir, ['add', 'parts/PARTS.json']);
+      git(dir, ['commit', '-m', 'fixture parts']);
 
-    const L2 = new Lines();
-    await phase3({
-      root: ROOT,
-      config: showcase,
-      L: L2,
-      pictures: { ok: true },
-      runCommands: false,
-      standinsProbe: {
-        views: [
-          { view: 'gallery.look', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
-          { view: 'gallery.test', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
-        ],
-      },
+      const L1 = new Lines();
+      await phase3({
+        root: dir,
+        config: showcase,
+        L: L1,
+        pictures: { ok: true },
+        runCommands: false,
+        standinsProbe: {
+          views: [
+            {
+              view: 'gallery.look',
+              flaggedPixels: 8277,
+              totalPixels: 230400,
+              pct: 3.59,
+              totalVisibleMeshes: 4,
+              parts: [{ unit: 'gallery', part: 'king2', meshes: 4 }],
+            },
+            {
+              view: 'gallery.test',
+              flaggedPixels: 9384,
+              totalPixels: 230400,
+              pct: 4.07,
+              totalVisibleMeshes: 5,
+              parts: [{ unit: 'gallery', part: 'king3', meshes: 5 }],
+            },
+          ],
+        },
+      });
+      expect(
+        L1.lines.some(
+          (l) =>
+            l.kind === 'LOOK' &&
+            l.text.includes('rendered standins in frame (gallery.look, gallery.test)') &&
+            l.text.includes('gallery:king2(4)'),
+        ),
+      ).toBe(true);
+
+      const L2 = new Lines();
+      await phase3({
+        root: dir,
+        config: showcase,
+        L: L2,
+        pictures: { ok: true },
+        runCommands: false,
+        standinsProbe: {
+          views: [
+            { view: 'gallery.look', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
+            { view: 'gallery.test', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
+          ],
+        },
+      });
+      expect(
+        L2.lines.some(
+          (l) =>
+            l.kind === 'PASS' &&
+            l.text.includes('rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels'),
+        ),
+      ).toBe(true);
     });
-    expect(
-      L2.lines.some(
-        (l) =>
-          l.kind === 'PASS' &&
-          l.text.includes('rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels'),
-      ),
-    ).toBe(true);
   });
 });
