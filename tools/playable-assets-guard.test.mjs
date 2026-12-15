@@ -40,6 +40,7 @@ export function validatePlayableTwins({
   hashRecord = JSON.parse(fs.readFileSync(HASHES_PATH, 'utf8')),
 } = {}) {
   const skippedLarger = new Set(hashRecord.skippedLarger ?? []);
+  const losslessSmall = new Set(hashRecord.losslessSmallPngs ?? []);
   const textures = hashRecord.textures ?? {};
   const missingTwins = [];
   const staleTwins = [];
@@ -49,7 +50,7 @@ export function validatePlayableTwins({
     if (`/${rel}`.includes('/lightmaps/')) continue;
     const srcAbs = path.join(srcRoot, rel);
     const sz = fs.statSync(srcAbs).size;
-    if (sz < MIN_BYTES) continue;
+    if (sz < MIN_BYTES && !losslessSmall.has(rel)) continue;
     if (skippedLarger.has(rel)) continue;
 
     const twinRel = twinRelFor(rel);

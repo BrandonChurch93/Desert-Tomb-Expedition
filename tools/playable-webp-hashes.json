@@ -1,6 +1,16 @@
 {
   "generator": "tools/build-playable-webp.py",
   "minBytes": 100000,
+  "losslessSmallPngs": [
+    "front/sand_drifts_albedo.png",
+    "front/sand_drifts_normal.png",
+    "front/sand_drifts_orm.png",
+    "front/tomb_door_orm.png",
+    "shared/falling_sand/grains_rgba.png",
+    "shared/falling_sand/plume_rgba.png",
+    "shared/flame/flame_glow.png",
+    "shared/flame/flame_smoke.png"
+  ],
   "skippedLarger": [],
   "textures": {
     "bridge_keyroom/blocks_albedo.png": {
@@ -423,6 +433,24 @@
       "sourceBytes": 1049554,
       "twinBytes": 20490
     },
+    "front/sand_drifts_albedo.png": {
+      "sourceSha256": "cd503ec38b26d8f9868e1af6ce2c442a4759550ca7564a8fb098a42f1a814b62",
+      "twinSha256": "bc783a61ad37ce82943025f49220cd4cbf1e76455a3f214713f6892cc6f2a18b",
+      "sourceBytes": 40642,
+      "twinBytes": 36800
+    },
+    "front/sand_drifts_normal.png": {
+      "sourceSha256": "b38066f9fd3bf2c777319778faf658b03bf1b7d124723e3be2b79a8d50028d25",
+      "twinSha256": "6e281a53eb4dbaddca84ec35f329801e5612bfc7dc8ae22d9256fe3299c6dcd7",
+      "sourceBytes": 45126,
+      "twinBytes": 42870
+    },
+    "front/sand_drifts_orm.png": {
+      "sourceSha256": "4418b81e02c3193faff156eb5a741986b8c01269f8be4409716c896134bcdc96",
+      "twinSha256": "bfa8c88743fca3c98ff16aed7d6cb5966bf8baf283a56ca25e7c2242fd92ffa7",
+      "sourceBytes": 27535,
+      "twinBytes": 25104
+    },
     "front/seated_colossi_albedo.png": {
       "sourceSha256": "8d9f2b6c101c77e244bdcee7a52876c36b3c83f6f722ef9eaf41a81735ab0379",
       "twinSha256": "18366b02937f9b04ba4a746ccdbf43fc7988db00439405dc4240abeec0c3016b",
@@ -470,6 +498,12 @@
       "twinSha256": "08e408e5ee4d19a37bd9f80f147baee03f812ef60d4e8b2f9232cb2beea9b66e",
       "sourceBytes": 224437,
       "twinBytes": 15732
+    },
+    "front/tomb_door_orm.png": {
+      "sourceSha256": "fed48c604f41171fcae1d3218cde9c6f96db4ba5f13c63deca74a7b4fd92a550",
+      "twinSha256": "65ee2339f4636ae26b094d115164024f7ef7c0de18c5e5921e59248235439625",
+      "sourceBytes": 87840,
+      "twinBytes": 75088
     },
     "front/tomb_facade_albedo.png": {
       "sourceSha256": "2493a593ccf7808e483da28aad87c1263bb05b25daa026311296d8ab55989ff0",
@@ -1196,6 +1230,30 @@
       "twinSha256": "8e8e62cdc10054b0c691791ed0f06321a0665173e8f867f0c556638d929b23c6",
       "sourceBytes": 111830,
       "twinBytes": 28428
+    },
+    "shared/falling_sand/grains_rgba.png": {
+      "sourceSha256": "d9d160f79b1e8b66d8fab739f4aa9e5f0af072a0afdd8df8f389361453a9a9f5",
+      "twinSha256": "14fec45e74f850a1463cb2ed729c7cd183d4d3aa1f3f0adca474818cd3bd64cf",
+      "sourceBytes": 52509,
+      "twinBytes": 24402
+    },
+    "shared/falling_sand/plume_rgba.png": {
+      "sourceSha256": "eb758384d4c08b5d262047e6829428bab9c7c503efef434239a1e7dfb8e25f5e",
+      "twinSha256": "e548e35ffd14972c04182127299011e0d91be4d6c1ef015fa5b15973554b4fa7",
+      "sourceBytes": 24068,
+      "twinBytes": 13556
+    },
+    "shared/flame/flame_glow.png": {
+      "sourceSha256": "555cb9fbe83d23f99aea2378e89de23cb03c276127ebb4a8728fbfa0ec2d99d6",
+      "twinSha256": "19a664c546007f8236c90849b8eb8ca8f9a91e3551118a9cbbe330f3cbc6907f",
+      "sourceBytes": 51285,
+      "twinBytes": 22116
+    },
+    "shared/flame/flame_smoke.png": {
+      "sourceSha256": "a29e3a089781fe7418d1d9f65db2687fc29c68e787eb6043fdd1e815fa17699b",
+      "twinSha256": "5c963c0ef075553b5f172f4d3d244808b6653b4f64de72f561693ba4b2a59471",
+      "sourceBytes": 53494,
+      "twinBytes": 30008
     },
     "shared/flame/flame_tongue.png": {
       "sourceSha256": "30b8049257bea49e5e7b45ee44c54ed30f3f09e9e13ffcdd1dcfc0049115f27c",

@@ -22,6 +22,18 @@ MANIFEST_TS = REPO_ROOT / "src" / "core" / "playableWebpManifest.ts"
 HASHES_JSON = REPO_ROOT / "tools" / "playable-webp-hashes.json"
 
 MIN_BYTES = 100_000
+# First-download PNGs smaller than MIN_BYTES that get lossless, full-resolution WebP twins
+# (Ruling 511b Option 3 — zero pixel diff vs original PNG).
+LOSSLESS_SMALL_PNGS = frozenset({
+    "front/sand_drifts_albedo.png",
+    "front/sand_drifts_normal.png",
+    "front/sand_drifts_orm.png",
+    "front/tomb_door_orm.png",
+    "shared/falling_sand/grains_rgba.png",
+    "shared/falling_sand/plume_rgba.png",
+    "shared/flame/flame_glow.png",
+    "shared/flame/flame_smoke.png",
+})
 SMALL_PROP_PREFIXES = (
     "tools/",
     "props/",
@@ -66,20 +78,24 @@ def main() -> None:
             if "/lightmaps/" in f"/{rel}" or rel.startswith("lightmaps/"):
                 continue
             sz = src.stat().st_size
-            if sz < MIN_BYTES:
+            is_lossless_small = rel in LOSSLESS_SMALL_PNGS
+            if sz < MIN_BYTES and not is_lossless_small:
                 continue
 
             dst = (DST_ROOT / rel).with_suffix(".webp")
             dst.parent.mkdir(parents=True, exist_ok=True)
 
             im = Image.open(src)
-            limit = max_dim_for(rel)
-            if max(im.size) > limit:
-                scale = limit / max(im.size)
-                new_w = max(1, int(round(im.width * scale)))
-                new_h = max(1, int(round(im.height * scale)))
-                im = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
-            im.save(dst, format="WEBP", quality=82, method=4)
+            if is_lossless_small:
+                im.save(dst, format="WEBP", lossless=True, quality=100, method=6)
+            else:
+                limit = max_dim_for(rel)
+                if max(im.size) > limit:
+                    scale = limit / max(im.size)
+                    new_w = max(1, int(round(im.width * scale)))
+                    new_h = max(1, int(round(im.height * scale)))
+                    im = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
+                im.save(dst, format="WEBP", quality=82, method=4)
 
             wsz = dst.stat().st_size
             if wsz >= sz:
@@ -118,6 +134,7 @@ def main() -> None:
             {
                 "generator": "tools/build-playable-webp.py",
                 "minBytes": MIN_BYTES,
+                "losslessSmallPngs": sorted(LOSSLESS_SMALL_PNGS),
                 "skippedLarger": skipped_larger,
                 "textures": sorted_hashes,
             },
