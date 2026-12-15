@@ -619,3 +619,12 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 ### Hero Giant Scorpion (`scorpion.*`, Ruling 511b #3)
 
 - **scorpion.giant-scorpion** (3552383 B): `public/assets/creatures/scorpion/scorpion.glb`, `public/assets/creatures/scorpion/scorpion_albedo.png`, `public/assets/creatures/scorpion/scorpion_normal.png`, `public/assets/creatures/scorpion/scorpion_orm.png` (loaded by `src/creatures/scorpionLoader.ts`, manifest `public/assets/creatures/scorpion/manifest.json`, commit `bf29449609c4e67851b0d1e6d4a4b2780469990b`).
+
+### Key Room Built Architectural Assets (`keyroom.spiked-ceiling-slab`, `keyroom.ceiling-spikes`, `keyroom.plain-stone-slab-doors-of-the-key-room`)
+
+- `public/assets/bridge_keyroom/keyroom.glb` — Blender-built Key Room architectural and trap meshes (`bk_keyroom_slab`, `bk_keyroom_spike`, `bk_keyroom_doorframes`, `bk_keyroom_door_entry`, `bk_keyroom_door_exit`), authored in-repo (`4af42c4a6350f654726c3d850a600d496bc928df`).
+- `public/assets/bridge_keyroom/metal_albedo.png` — 2048×2048 baked bronze spike metal albedo map.
+- `public/assets/bridge_keyroom/metal_normal.png` — 2048×2048 baked bronze spike metal normal map.
+- `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
+- Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
+- Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).
