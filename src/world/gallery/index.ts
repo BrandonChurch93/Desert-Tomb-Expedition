@@ -288,10 +288,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               }
               builtArch = loaded;
               loaded.setLitTorches(lastLit, lastTimeS);
+              if (prepareGroup) loaded.group.visible = false;
               group.add(loaded.group);
               if (builtBay1) hideBay1Architecture(builtBay1.group);
               envCapture?.markDirty();
-              if (prepareGroup) void prepareGroup(loaded.group);
+              if (prepareGroup) {
+                await prepareGroup(loaded.group);
+                if (!disposed) loaded.group.visible = true;
+              }
               return loaded;
             })
             .catch((err) => {
@@ -323,9 +327,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               loaded.flame.light.intensity = 0;
               fireAndAir?.update(lastLit, lastTimeS);
               if (builtArch) hideBay1Architecture(loaded.group);
+              if (prepareGroup) loaded.group.visible = false;
               group.add(loaded.group);
               envCapture?.markDirty();
-              if (prepareGroup) void prepareGroup(loaded.group);
+              if (prepareGroup) {
+                await prepareGroup(loaded.group);
+                if (!disposed) loaded.group.visible = true;
+              }
               return loaded;
             })
             .catch((err) => {
@@ -358,9 +366,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               loaded.kings.map((k) => k.spec),
             );
             loaded.setLitTorches(lastLit, lastTimeS);
+            if (prepareGroup) loaded.group.visible = false;
             group.add(loaded.group);
             envCapture?.markDirty();
-            if (prepareGroup) void prepareGroup(loaded.group);
+            if (prepareGroup) {
+              await prepareGroup(loaded.group);
+              if (!disposed) loaded.group.visible = true;
+            }
             return loaded;
           })
           .catch((err) => {

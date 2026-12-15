@@ -537,6 +537,9 @@ export class BlockoutScene {
     if (prev && prev.group !== group && prev.group.parent) {
       prev.group.parent.remove(prev.group);
     }
+    if (this.deferInterior && this.prepareDeferredObject && areaId !== '1' && areaId !== '2') {
+      group.visible = false;
+    }
     const area = this.areaById.get(areaId)!;
     this.root.add(group);
     this.areas.set(area.id, {
@@ -641,6 +644,9 @@ export class BlockoutScene {
     const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
     syncStandInFlags(gallery.group);
     const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
+    if (this.deferInterior && this.prepareDeferredObject) {
+      this.scorpionRig.root.visible = false;
+    }
     gallery.group.add(this.scorpionRig.root);
     this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
     this.replaceAreaEntry(area.id, gallery.group, [...galleryOnlyMeshes, ...scorpionMeshes], [...gallery.lights]);
@@ -745,6 +751,16 @@ export class BlockoutScene {
     await this.prepareDeferredObject(obj);
   }
 
+  private async prepareAndShowGroupTree(obj: THREE.Object3D | undefined | null): Promise<void> {
+    if (!obj || this.disposed) return;
+    if (this.prepareDeferredObject) {
+      await this.prepareDeferredObject(obj);
+    }
+    if (!this.disposed) {
+      obj.visible = true;
+    }
+  }
+
   private startCampExtrasLoad(walkerZ: number | null = null): Promise<void> {
     if (!this.deferInterior) return Promise.resolve();
     return this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
@@ -789,7 +805,7 @@ export class BlockoutScene {
           await runSerializedLiveBuild('ramp', () => this.buildRampArea());
           const corrP = this.startCorridorsLoad();
           await Promise.all([this.rampUnit?.bakedReady, corrP]);
-          void this.prepareGroupTree(this.rampUnit?.group);
+          await this.prepareAndShowGroupTree(this.rampUnit?.group);
         });
       case 'pillars_treasury':
         return this.triggerDeferredGroup('pillars_treasury', z, async () => {
@@ -808,8 +824,10 @@ export class BlockoutScene {
             if (dressed) this.disposables.push(dressed);
           });
           await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, discToolP, treasuryPropsP]);
-          void this.prepareGroupTree(this.pillarsUnit?.group);
-          void this.prepareGroupTree(this.treasuryUnit?.group);
+          await Promise.all([
+            this.prepareAndShowGroupTree(this.pillarsUnit?.group),
+            this.prepareAndShowGroupTree(this.treasuryUnit?.group),
+          ]);
         });
       case 'bridge_keyroom':
         return this.triggerDeferredGroup('bridge_keyroom', z, async () => {
@@ -818,32 +836,34 @@ export class BlockoutScene {
           await runSerializedLiveBuild('keyroom', () => this.buildKeyroomArea());
           const mechP = this.startMechanismsLoad();
           await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
-          void this.prepareGroupTree(this.bridgeUnit?.group);
-          void this.prepareGroupTree(this.keyroomUnit?.group);
+          await Promise.all([
+            this.prepareAndShowGroupTree(this.bridgeUnit?.group),
+            this.prepareAndShowGroupTree(this.keyroomUnit?.group),
+          ]);
         });
       case 'gallery_hall':
         return this.triggerDeferredGroup('gallery_hall', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadHallAndBay1();
-          void this.prepareGroupTree(this.galleryUnit?.group);
+          await this.prepareAndShowGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_kings_near':
         return this.triggerDeferredGroup('gallery_kings_near', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadNearKings();
-          void this.prepareGroupTree(this.galleryUnit?.group);
+          await this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_kings_far':
         return this.triggerDeferredGroup('gallery_kings_far', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadFarKings();
-          void this.prepareGroupTree(this.galleryUnit?.group);
+          await this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_scorpion':
         return this.triggerDeferredGroup('gallery_scorpion', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.scorpionRig?.startHeroLoad();
-          void this.prepareGroupTree(this.scorpionRig?.root);
+          await this.prepareAndShowGroupTree(this.scorpionRig?.root);
         });
       case 'burial':
         return this.triggerDeferredGroup('burial', z, async () => {
@@ -860,13 +880,13 @@ export class BlockoutScene {
             this.burialUnit?.maskReady,
             burialPropsP,
           ]);
-          void this.prepareGroupTree(this.burialUnit?.group);
+          await this.prepareAndShowGroupTree(this.burialUnit?.group);
         });
       case 'escape':
         return this.triggerDeferredGroup('escape', z, async () => {
           if (!this.escapeUnit) await runSerializedLiveBuild('escape', () => this.buildEscapeArea());
           await this.escapeUnit?.escapeReady;
-          void this.prepareGroupTree(this.escapeUnit?.group);
+          await this.prepareAndShowGroupTree(this.escapeUnit?.group);
         });
       default:
         return Promise.resolve();
