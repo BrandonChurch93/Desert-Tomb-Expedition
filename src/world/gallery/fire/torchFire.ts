@@ -365,6 +365,15 @@ export interface GalleryTorchFiresRig {
 }
 
 /**
+ * How the soft glow ball round each torch flame falls away from its middle to its rim, as GLSL over `ndv` (1 where
+ * the ball faces the camera, 0 at its rim). The cube reaches zero at the rim with no slope left, so the ball has no
+ * outline. It used to be `smoothstep(0.0, 0.3, ndv)`, which stayed at full strength over the inner 95% of the
+ * ball's radius and fell to nothing in the last 5%: a flat round disc with a hard edge, plain behind the two
+ * end-wall torches against the blue wall.
+ */
+export const TORCH_GLOW_FALLOFF_GLSL = '(ndv * ndv * ndv)';
+
+/**
  * Creates the full gallery procedural wall-torch fire system (all 16 sconces: multi-layer 3D licking tongues,
  * rising ember sparks, soft smoke thread, heat shimmer haze, and pillar-hugging soot).
  * Syncs live PointLights to the exact same evaluateGalleryTorchFire(tick, seed, i) scalar.
@@ -575,11 +584,12 @@ export function createGalleryTorchFires(
           vec3 V = normalize(vViewDir);
           float ndv = abs(dot(N, V));
           // the halo is the shared glow map laid across the ball as the camera sees it (its middle where the ball
-          // faces the camera), faded out at the rim; the amber is a tint over the map's own colour
+          // faces the camera), falling away all the way from the middle to the rim (see TORCH_GLOW_FALLOFF_GLSL);
+          // the amber is a tint over the map's own colour
           vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
           vec3 upV = cross(V, rightV);
           vec4 glow = texture2D(uGlowMap, vec2(0.5) + vec2(dot(N, rightV), dot(N, upV)) * 0.15);
-          float halo = glow.a * smoothstep(0.0, 0.3, ndv) * uOpacity * 1.75;
+          float halo = glow.a * ${TORCH_GLOW_FALLOFF_GLSL} * uOpacity * 1.75;
           if (halo < 0.002) discard;
           vec3 col = glow.rgb * vec3(1.0, 0.56, 0.17) * halo;
           gl_FragColor = vec4(col, halo);
