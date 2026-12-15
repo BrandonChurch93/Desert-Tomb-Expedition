@@ -134,6 +134,13 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
             }
             changed = true;
           }
+          // Entry Ramp wall torches (z = -15.22, -20.18, -25.14; all other minor-kit geometry lies at z <= -39)
+          // are superseded by the sculpted GLB wall torches in src/world/ramp/wallTorchLoader.ts (Ruling 513d C6).
+          // Collapse those 3 superseded sconce clusters behind the mural wall plane without touching any portal or Key Room sconce.
+          if (vz > -27.0) {
+            pos.setX(i, (vx < 0 ? -1 : 1) * 2.28);
+            changed = true;
+          }
         }
         if (changed) pos.needsUpdate = true;
       }

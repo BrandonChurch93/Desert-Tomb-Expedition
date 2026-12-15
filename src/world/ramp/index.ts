@@ -7,6 +7,7 @@ import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildRampGeometry, countGeometryTriangles } from './geometry';
 import { createRampMaterials } from './materials';
+import { loadRampWallTorches, type LoadedRampWallTorches } from './wallTorchLoader';
 import {
   RAMP_AREA_ID,
   RAMP_BOUNDS,
@@ -166,12 +167,18 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   let baked: LoadedRampArchitecture | null = null;
   // With the baked ramp come sculpted flame tongues (src/world/ramp/flame.ts); the staging's cone flames are hidden.
   let flames: RampFlamesRig | null = null;
+  let wallTorches: LoadedRampWallTorches | null = null;
   let disposed = false;
   let lastTimeS = 0;
   let trapPressed01 = 0;
   const fireStrengths: number[] = fireSpecs.map(() => 0);
   const syncBaked = (): void => {
-    flames?.update(firesLit, lastTimeS);
+    if (wallTorches) {
+      flames?.update([firesLit[0]], lastTimeS);
+      wallTorches.update(firesLit.slice(1), fireStrengths.slice(1), lastTimeS);
+    } else {
+      flames?.update(firesLit, lastTimeS);
+    }
     if (!baked) return;
     const day = Math.max(0, Math.min(2, daylightFactor));
     baked.setLight(fireStrengths, day);
@@ -329,17 +336,23 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
 
   const bakedReady: Promise<LoadedRampArchitecture | null> =
     typeof window !== 'undefined'
-      ? loadRampArchitecture()
-          .then((loaded) => {
+      ? Promise.all([loadRampArchitecture(), loadRampWallTorches().catch(() => null)])
+          .then(([loaded, loadedTorches]) => {
             if (disposed) {
               loaded.dispose();
+              loadedTorches?.dispose();
               return null;
             }
             baked = loaded;
+            wallTorches = loadedTorches;
             hideRampStaging(geom.meshes);
             group.add(loaded.group);
+            if (loadedTorches) {
+              group.add(loadedTorches.group);
+            }
+            const flameSpecsForRig = loadedTorches ? fireSpecs.slice(0, 1) : fireSpecs;
             flames = createRampFlames(
-              fireSpecs.map((spec, i) => ({
+              flameSpecsForRig.map((spec, i) => ({
                 name: spec.name.replace('ramp_fire_', ''),
                 // the brazier's flame roots in its bowl, a torch's in its cup, a little under the fire point
                 position: [spec.firePoint[0], spec.firePoint[1] - (i === 0 ? 0.13 : 0.05), spec.firePoint[2]] as const,
@@ -367,6 +380,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   const dispose = (): void => {
     disposed = true;
     baked?.dispose();
+    wallTorches?.dispose();
     flames?.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
