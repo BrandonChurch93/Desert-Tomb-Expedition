@@ -20,9 +20,16 @@ export type MechanismAssetId =
   | 'tomb_key'
   | 'standing_brazier';
 
+export interface MechanismAssetMaps {
+  readonly albedo: string;
+  readonly normal: string;
+  readonly orm: string;
+}
+
 export interface MechanismAssetSpec {
   readonly id: MechanismAssetId;
   readonly filename: string;
+  readonly maps?: MechanismAssetMaps;
   readonly triangleCap: number;
   readonly drawCalls: number;
   readonly textureResolution: number;
@@ -41,6 +48,11 @@ export const MECHANISM_ASSETS: Readonly<Record<MechanismAssetId, MechanismAssetS
   keyroom_gears: {
     id: 'keyroom_gears',
     filename: 'keyroom_gears.glb',
+    maps: {
+      albedo: 'keyroom_gears_albedo.webp',
+      normal: 'keyroom_gears_normal.webp',
+      orm: 'keyroom_gears_orm.webp',
+    },
     triangleCap: 4000,
     drawCalls: 1,
     textureResolution: 1024,
@@ -413,12 +425,24 @@ export async function loadAndAttachHeroMechanisms(
 ): Promise<MechanismLoadResult> {
   const baseUrl = resolveAssetBaseUrl(options.baseUrl);
   const gltfLoader = new GLTFLoader();
+  const textureLoader = new THREE.TextureLoader();
   const loadGlb =
     options.loadGlb ??
     (async (url: string): Promise<THREE.Object3D> => {
       const gltf = await gltfLoader.loadAsync(url);
       return gltf.scene;
     });
+  const loadMap = async (url: string, srgb: boolean): Promise<THREE.Texture> => {
+    const tex = await textureLoader.loadAsync(url);
+    tex.flipY = false;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  };
 
   const loaded: MechanismAssetId[] = [];
   const failed: MechanismAssetId[] = [];
@@ -439,13 +463,37 @@ export async function loadAndAttachHeroMechanisms(
 
   const settled = await Promise.all(
     ids.map(async (id) => {
-      const url = `${baseUrl}${MECHANISM_ASSETS[id].filename}`;
+      const spec = MECHANISM_ASSETS[id];
+      const url = `${baseUrl}${spec.filename}`;
       try {
         const scene = await loadGlb(url);
-        return { id, scene, ok: true as const };
+        let maps: { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture } | null = null;
+        if (spec.maps && !options.loadGlb) {
+          const [albedo, normal, orm] = await Promise.all([
+            loadMap(`${baseUrl}${spec.maps.albedo}`, true),
+            loadMap(`${baseUrl}${spec.maps.normal}`, false),
+            loadMap(`${baseUrl}${spec.maps.orm}`, false),
+          ]);
+          maps = { albedo, normal, orm };
+          scene.traverse((obj) => {
+            if (!(obj instanceof THREE.Mesh)) return;
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            for (const mat of mats) {
+              if (mat instanceof THREE.MeshStandardMaterial) {
+                mat.map = albedo;
+                mat.normalMap = normal;
+                mat.aoMap = orm;
+                mat.roughnessMap = orm;
+                mat.metalnessMap = orm;
+                mat.needsUpdate = true;
+              }
+            }
+          });
+        }
+        return { id, scene, maps, ok: true as const };
       } catch (err) {
         console.warn(`[mechanisms] Failed to load ${url}; keeping primitive stand-in.`, err);
-        return { id, scene: null, ok: false as const };
+        return { id, scene: null, maps: null, ok: false as const };
       }
     }),
   );
@@ -454,6 +502,14 @@ export async function loadAndAttachHeroMechanisms(
     if (!item.ok || !item.scene) {
       failed.push(item.id);
       continue;
+    }
+    if (item.maps) {
+      const { albedo, normal, orm } = item.maps;
+      disposables.cleanups.push(() => {
+        albedo.dispose();
+        normal.dispose();
+        orm.dispose();
+      });
     }
     loaded.push(item.id);
 

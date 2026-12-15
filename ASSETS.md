@@ -615,6 +615,7 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
 
 - **hands.in-the-hand-key** (1551192 B; 62844 B added WebP maps): `public/assets/mechanisms/tomb_key.glb`, `public/assets/mechanisms/tomb_key_albedo.webp`, `public/assets/mechanisms/tomb_key_normal.webp`, `public/assets/mechanisms/tomb_key_orm.webp`.
+- **keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece** (Ruling 512t external maps): `public/assets/mechanisms/keyroom_gears.glb` (310,784 B geometry/skinning), `public/assets/mechanisms/keyroom_gears_albedo.webp` (183,956 B lossless), `public/assets/mechanisms/keyroom_gears_normal.webp` (341,842 B lossless), `public/assets/mechanisms/keyroom_gears_orm.webp` (365,722 B lossless), plus playable WebP twins under `public/assets-playable/mechanisms/`.
 
 ### Hero Giant Scorpion (`scorpion.*`, Ruling 511b #3)
 

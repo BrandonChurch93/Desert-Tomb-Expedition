@@ -1041,6 +1041,24 @@
       "sourceBytes": 3652004,
       "twinBytes": 50152
     },
+    "mechanisms/keyroom_gears_albedo.webp": {
+      "sourceSha256": "7bf14fc5fe4292c127434e91488c6d2c1139183b0baa7934c4ba7825cd4b0530",
+      "twinSha256": "d2bc00f95245e0b7bb23a11d023acf2da0298902390631d7313dca25305fb9b4",
+      "sourceBytes": 183956,
+      "twinBytes": 38786
+    },
+    "mechanisms/keyroom_gears_normal.webp": {
+      "sourceSha256": "b560607d0860b4979ea7da4ee7e4579e528c6e95e8b813e1af62c2e1e0079142",
+      "twinSha256": "b51f76435586f0545f4e0920e82523feeab571c90459ab7f2c7c12aca9a66ac8",
+      "sourceBytes": 341842,
+      "twinBytes": 13602
+    },
+    "mechanisms/keyroom_gears_orm.webp": {
+      "sourceSha256": "a39dbc31ea8e72704b73defd460ac7933cc8e2db095b20543a6c77734fdcde42",
+      "twinSha256": "ae02bff5889a7235c1d4829f439f7f362a02d7072790b2cdcb90840f98df39e7",
+      "sourceBytes": 365722,
+      "twinBytes": 106508
+    },
     "pillars_treasury/hall_pillars_albedo.png": {
       "sourceSha256": "2aa4e09808f255365e5f297341a915b47e7f7b7cfae70ba17824ff84103ce3d4",
       "twinSha256": "ba66f84bf591e0fe5c649a75da5dc80f711a9c77643079d6d9a0612a53976713",
