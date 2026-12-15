@@ -154,6 +154,8 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['pillars_floor_debris', 'front.sand-drifts-heaps-and-cones'],
   ['pillars_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
   ['pillars_iron_sconces', 'ramp.wall-torches-in-holders'],
+  ['pillars_mirror_bezels', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_faces', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_far_right_bezel', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_far_right_face', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_left_bezel', 'pillars.bronze-mirrors-on-stands'],
