@@ -2574,7 +2574,7 @@
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
           "note": "Blender-built Blade Bridge chasm shell (bk_bridge_shell_1/2) in public/assets/bridge_keyroom/bridge.glb with baked sandstone blocks and slab PBR maps, loaded by src/world/bridge/index.ts via src/world/bridge_keyroom/loader.ts",
-          "sourceBranch": "main",
+          "sourceBranch": "candidate/bridge-shaft-built-509",
           "sourceCommit": "c312e3ef0b6520d1c20a001759796a4aad6cfff4"
         },
         {
