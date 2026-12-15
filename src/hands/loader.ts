@@ -7,7 +7,6 @@ import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { HandGripPose, HandSide } from './models';
 import { HANDS_UNDER_BASKET_SHARE, NEAR_LIGHT_KNEE_CEILING, applyNearLightKnee } from './nearLightKnee';
-import { createCanvasCuffHemTextures, createCanvasCuffTextures } from './textures';
 import { fitExplorerSleeve, tuckForearmSkinUnderSleeve } from './sleeve';
 
 export const HANDS_ASSETS_BASE_URL = '/assets/hands';
@@ -26,6 +25,14 @@ export const HANDS_PLAYABLE_MAP_URLS = {
   albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo_playable.webp`,
   normal: `${HANDS_ASSETS_BASE_URL}/hands_normal_playable.webp`,
   orm: `${HANDS_ASSETS_BASE_URL}/hands_orm_playable.webp`,
+} as const;
+
+export const HANDS_SLEEVE_MAP_URLS = {
+  sleeveAlbedo: `${HANDS_ASSETS_BASE_URL}/sleeve_albedo.webp`,
+  sleeveNormal: `${HANDS_ASSETS_BASE_URL}/sleeve_normal.webp`,
+  sleeveRoughness: `${HANDS_ASSETS_BASE_URL}/sleeve_roughness.webp`,
+  cuffHemAlbedo: `${HANDS_ASSETS_BASE_URL}/cuff_hem_albedo.webp`,
+  cuffHemNormal: `${HANDS_ASSETS_BASE_URL}/cuff_hem_normal.webp`,
 } as const;
 
 interface MpfbGripSpec {
@@ -142,7 +149,12 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       loadTexture(texLoader, mapUrls.albedo, THREE.SRGBColorSpace, 8),
       loadTexture(texLoader, mapUrls.normal, THREE.NoColorSpace, 4),
       loadTexture(texLoader, mapUrls.orm, THREE.NoColorSpace, 4),
-    ]).then(([albedo, normal, orm]) => {
+      loadTexture(texLoader, HANDS_SLEEVE_MAP_URLS.sleeveAlbedo, THREE.SRGBColorSpace, 8),
+      loadTexture(texLoader, HANDS_SLEEVE_MAP_URLS.sleeveNormal, THREE.NoColorSpace, 4),
+      loadTexture(texLoader, HANDS_SLEEVE_MAP_URLS.sleeveRoughness, THREE.NoColorSpace, 4),
+      loadTexture(texLoader, HANDS_SLEEVE_MAP_URLS.cuffHemAlbedo, THREE.SRGBColorSpace, 4),
+      loadTexture(texLoader, HANDS_SLEEVE_MAP_URLS.cuffHemNormal, THREE.NoColorSpace, 2),
+    ]).then(([albedo, normal, orm, sleeveAlbedo, sleeveNormal, sleeveRoughness, cuffHemAlbedo, cuffHemNormal]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
         // Q3 Trial 9: warm sun-tanned expedition skin with softened micro-normal pores and tamed daylight rim specular/sheen
@@ -167,28 +179,24 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
 
-      // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (fine weave, never woolly!)
-      const canvasTex = createCanvasCuffTextures(20261205, 256);
-      for (const t of [canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap]) {
-        if (t) {
-          t.wrapS = THREE.RepeatWrapping;
-          t.wrapT = THREE.RepeatWrapping;
-          t.repeat.set(4, 2);
-          t.generateMipmaps = true;
-          t.minFilter = THREE.LinearMipmapLinearFilter;
-          t.magFilter = THREE.LinearFilter;
-          t.anisotropy = 8;
-          t.needsUpdate = true;
-        }
+      // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (loaded WebP image maps)
+      for (const t of [sleeveAlbedo, sleeveNormal, sleeveRoughness]) {
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(4, 2);
+        t.generateMipmaps = true;
+        t.minFilter = THREE.LinearMipmapLinearFilter;
+        t.magFilter = THREE.LinearFilter;
+        t.needsUpdate = true;
       }
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
         // Q3 Trial 49: sun-baked warm desert-khaki expedition linen (replaces dark muddy olive-brown in daylight)
         color: new THREE.Color('#c2b599'),
-        map: canvasTex.map,
-        normalMap: canvasTex.normalMap,
+        map: sleeveAlbedo,
+        normalMap: sleeveNormal,
         normalScale: new THREE.Vector2(0.55, 0.55),
-        roughnessMap: canvasTex.roughnessMap,
+        roughnessMap: sleeveRoughness,
         roughness: 0.93,
         metalness: 0.0,
         specularIntensity: 0.06,
@@ -197,27 +205,22 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       });
       applyNearLightKnee(canvasCuffMaterial, 0.34, 0.36, 'hand', 0.78);
 
-      // Stitched wrist cuff hem band (dedicated rolled-hem & double-stitch canvas texture, seamless with sleeve)
+      // Stitched wrist cuff hem band (loaded WebP rolled-hem & double-stitch canvas image maps, seamless with sleeve)
       // Use MeshStandardMaterial + 128x128 albedo/normal (scalar roughness) to avoid extra physical-shader cost on SwiftShader
-      const hemTex = createCanvasCuffHemTextures(20261205, 128);
-      for (const t of [hemTex.map, hemTex.normalMap]) {
-        if (t) {
-          t.wrapS = THREE.RepeatWrapping;
-          t.wrapT = THREE.ClampToEdgeWrapping;
-          t.repeat.set(1, 1);
-          t.generateMipmaps = true;
-          t.minFilter = THREE.LinearMipmapLinearFilter;
-          t.magFilter = THREE.LinearFilter;
-          t.anisotropy = 2;
-          t.needsUpdate = true;
-        }
+      for (const t of [cuffHemAlbedo, cuffHemNormal]) {
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.ClampToEdgeWrapping;
+        t.repeat.set(1, 1);
+        t.generateMipmaps = true;
+        t.minFilter = THREE.LinearMipmapLinearFilter;
+        t.magFilter = THREE.LinearFilter;
+        t.needsUpdate = true;
       }
-      hemTex.roughnessMap?.dispose();
       const leatherCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_leather_pbr',
         color: new THREE.Color('#c4b69a'),
-        map: hemTex.map,
-        normalMap: hemTex.normalMap,
+        map: cuffHemAlbedo,
+        normalMap: cuffHemNormal,
         normalScale: new THREE.Vector2(0.96, 0.96),
         roughness: 0.93,
         metalness: 0.0,
@@ -226,12 +229,12 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       });
       applyNearLightKnee(leatherCuffMaterial, 0.34, 0.36, 'hand', 0.78);
 
-      const extraTextures: THREE.Texture[] = [
-        canvasTex.map, canvasTex.normalMap, canvasTex.roughnessMap,
-        hemTex.map, hemTex.normalMap,
-      ].filter((t): t is THREE.DataTexture => Boolean(t));
-
-      return { material, canvasCuffMaterial, leatherCuffMaterial, textures: [albedo, normal, orm, ...extraTextures] };
+      return {
+        material,
+        canvasCuffMaterial,
+        leatherCuffMaterial,
+        textures: [albedo, normal, orm, sleeveAlbedo, sleeveNormal, sleeveRoughness, cuffHemAlbedo, cuffHemNormal],
+      };
     });
   }
   return sharedMaterialPromises[detail]!;
