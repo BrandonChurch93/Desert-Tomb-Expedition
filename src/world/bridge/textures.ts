@@ -478,7 +478,6 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
     const dy = (v - 0.06) * 1.05;
     const rad = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx);
-    const rayWave = 0.5 + 0.5 * Math.cos(ang * 26);
     const isSunHub = rad < 0.23 && dy >= 0;
     // True elliptical rim radius matching the crescent blade silhouette (rimRad = 1.0 along the entire curved cutting arc)
     const rimRad = Math.hypot((u - 0.5) * 2.0, Math.max(0, (v - 0.05) / 0.93));
@@ -539,19 +538,18 @@ export function createBridgeTextureAtlas(seed: number, tier: BridgeTier): Bridge
       return { roughness: rough, height };
     }
 
-    // Rich smoked antique bronze body with gleaming burnished-gold relief rays, hammered pitting & outer-rim wear (matching S06)
-    const rib = rayWave > 0.74 ? (rayWave - 0.74) / 0.26 : 0.0;
+    // Rich smoked antique bronze sunburst valleys (smooth hammered patina without fake out-of-phase 2D ray stripes, matching S06)
     const dimple = tiledNoise2D(seed, hBronze ^ 0x9c13, u, v, 24);
     const rimZone = Math.max(0, Math.min(1, (rimRad - 0.78) / 0.135));
     const rimScuff = rimZone * Math.max(0, (micro - 0.54) / 0.46);
     const pitDark = dimple < 0.22 ? (0.22 - dimple) / 0.22 : 0.0;
-    const patina = (0.78 + grain * 0.22 + (macro - 0.5) * 0.22) * (1.0 - pitDark * 0.24 - rimScuff * 0.28);
-    out[0] = (80 + rib * 108) * patina;
-    out[1] = (64 + rib * 86) * patina;
-    out[2] = (40 + rib * 44) * patina;
+    const patina = (0.80 + grain * 0.18 + (macro - 0.5) * 0.18) * (1.0 - pitDark * 0.18 - rimScuff * 0.22);
+    out[0] = 104 * patina;
+    out[1] = 84 * patina;
+    out[2] = 52 * patina;
     return {
-      roughness: Math.min(0.76, Math.max(0.18, 0.45 - rib * 0.23 + micro * 0.11 + pitDark * 0.18 + rimScuff * 0.20)),
-      height: Math.max(0.18, Math.min(0.96, 0.42 + rib * 0.44 + grain * 0.10 - pitDark * 0.16 - rimScuff * 0.14)),
+      roughness: Math.min(0.68, Math.max(0.30, 0.39 + micro * 0.09 + pitDark * 0.14 + rimScuff * 0.16)),
+      height: Math.max(0.24, Math.min(0.72, 0.44 + grain * 0.08 - pitDark * 0.12 - rimScuff * 0.10)),
     };
   });
 

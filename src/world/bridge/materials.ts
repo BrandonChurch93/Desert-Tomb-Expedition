@@ -1062,7 +1062,9 @@ float bDeckNoise(vec2 p) {
           float vTex = 1.0 - vMapUv.y;
           vec2 hubUv = vec2((vMapUv.x - 0.5) * 1.75, (vTex - 0.06) * 1.05);
           float hubR = length(hubUv);
-          if (hubR < 0.235 && hubUv.y >= -0.01) {
+          float hubLocalDist = length(vBladeLocalPos.xy - vec2(0.0, 0.3186));
+          float absLocalZ = abs(vBladeLocalPos.z);
+          if (hubLocalDist < 0.238 && hubR < 0.235 && hubUv.y >= -0.01) {
             float rNorm = clamp(hubR / 0.228, 0.0, 1.0);
             float hubHammer = 0.88 + 0.12 * sin(vBladeLocalPos.x * 58.0 + vBladeLocalPos.y * 52.0) * cos(vBladeLocalPos.x * 33.0 - vBladeLocalPos.y * 41.0);
             float spineShadow = 1.0 - smoothstep(0.0, 0.048, hubUv.y);
@@ -1076,26 +1078,29 @@ float bDeckNoise(vec2 p) {
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.30, 0.14), hubDark);
             diffuseColor.rgb *= domeFalloff * hubHammer;
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.26, 1.18, 0.88) + vec3(0.065, 0.048, 0.012), clamp(bHubGleam * 0.68 + innerBead * 0.28, 0.0, 1.0));
+          } else if (absLocalZ > 0.0448 && hubLocalDist >= 0.226) {
+            // 13 raised 3D sculpted sunburst relief ribs: same forged antique bronze alloy with subtly burnished crests (no squished box-UV artifacts, no glowing stickers)
+            float ribHeight = smoothstep(0.0448, 0.0545, absLocalZ);
+            float ribHammer = 0.88 + 0.12 * sin(vBladeLocalPos.x * 46.0 + vBladeLocalPos.y * 42.0) * cos(vBladeLocalPos.x * 26.0 - vBladeLocalPos.y * 31.0);
+            float ribRadialFade = smoothstep(0.22, 0.34, hubLocalDist) * (1.0 - smoothstep(0.56, 0.72, hubLocalDist) * 0.42);
+            bRibGleam = ribHeight * ribRadialFade * 0.65;
+            bBladeCreviceAO = (1.0 - ribHeight) * 0.48;
+            vec3 ribBase = vec3(0.16, 0.12, 0.065) * ribHammer;
+            vec3 ribCrestCol = vec3(0.30, 0.23, 0.125) * ribHammer;
+            diffuseColor.rgb = mix(ribBase, ribCrestCol, clamp(ribHeight * 0.85, 0.0, 1.0));
           } else if (vTex > 0.14) {
-            // Chased antique-bronze sunburst body + sleek honed dark gunmetal-steel outer cutting bevel (matching S06)
+            // Clean dark smoked antique-bronze recessed sunburst valleys + sleek honed dark gunmetal-steel outer cutting bevel (matching S06)
             vec2 radialUv = vec2((vMapUv.x - 0.5) * 2.0, max(0.0, (vTex - 0.05) / 0.93));
             float rimRad = length(radialUv);
-            float rayAng = atan(radialUv.x, max(radialUv.y, 0.001));
             if (rimRad <= 0.895) {
-              // Deepen the recessed valleys between the 13 chased sunburst ribs and lift burnished antique-gold ray crests (SR3 06)
-              float ribWave = 0.5 + 0.5 * cos(rayAng * 26.0);
-              float ribValley = 1.0 - smoothstep(0.18, 0.62, ribWave);
-              float ribCrest = smoothstep(0.74, 0.96, ribWave);
-              float hammerMottle = 0.84 + 0.16 * sin(vBladeLocalPos.x * 38.0 + vBladeLocalPos.y * 44.0) * cos(vBladeLocalPos.x * 22.0 - vBladeLocalPos.y * 29.0);
-              float sootGrad = (1.0 - smoothstep(0.24, 0.44, rimRad)) * 0.34 + smoothstep(0.74, 0.89, rimRad) * 0.38;
-              float spineDropAO = 1.0 - smoothstep(0.0, 0.12, radialUv.y);
-              bBladeCreviceAO = clamp(ribValley * 0.50 + sootGrad * 0.48 + spineDropAO * 0.45, 0.0, 0.80);
-              bRibGleam = ribCrest * (1.0 - sootGrad * 0.58) * (1.0 - spineDropAO * 0.70) * smoothstep(0.22, 0.44, rimRad);
-              // Rich dark oxidized antique bronze in recessed valleys with subtly burnished golden-brass sunburst rib crests
-              vec3 darkBronze = diffuseColor.rgb * vec3(0.58, 0.50, 0.38);
-              diffuseColor.rgb = mix(diffuseColor.rgb, darkBronze, clamp(0.45 + ribValley * 0.46 + sootGrad * 0.48, 0.0, 0.90));
-              diffuseColor.rgb *= hammerMottle * (1.0 - spineDropAO * 0.38);
-              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.14, 0.90) + vec3(0.036, 0.024, 0.008), bRibGleam * 0.44);
+              // Smooth burnished dark antique-bronze valleys between the 13 3D sculpted ribs (catches warm firelight sheen with zero fake painted stripes)
+              float hammerMottle = 0.88 + 0.12 * sin(vBladeLocalPos.x * 34.0 + vBladeLocalPos.y * 38.0) * cos(vBladeLocalPos.x * 20.0 - vBladeLocalPos.y * 25.0);
+              float sootGrad = (1.0 - smoothstep(0.22, 0.44, rimRad)) * 0.32 + smoothstep(0.72, 0.89, rimRad) * 0.42;
+              float spineDropAO = 1.0 - smoothstep(0.0, 0.13, radialUv.y);
+              bBladeCreviceAO = clamp(sootGrad * 0.42 + spineDropAO * 0.44, 0.0, 0.68);
+              vec3 darkBronze = diffuseColor.rgb * vec3(0.74, 0.65, 0.50);
+              diffuseColor.rgb = mix(diffuseColor.rgb, darkBronze, clamp(0.35 + sootGrad * 0.48, 0.0, 0.86));
+              diffuseColor.rgb *= hammerMottle * (1.0 - spineDropAO * 0.34);
             }
             if (rimRad > 0.855) {
               float quenchGroove = 1.0 - smoothstep(0.0, 0.028, abs(rimRad - 0.892));
@@ -1126,9 +1131,6 @@ float bDeckNoise(vec2 p) {
         }
         if (bHubGleam > 0.01) {
           totalEmissiveRadiance += vec3(0.16, 0.115, 0.032) * bHubGleam;
-        }
-        if (bRibGleam > 0.01) {
-          totalEmissiveRadiance += vec3(0.030, 0.020, 0.006) * bRibGleam;
         }
         if (bEdgeGleam > 0.01) {
           totalEmissiveRadiance += vec3(0.022, 0.017, 0.011) * bEdgeGleam;
@@ -1180,7 +1182,7 @@ float bDeckNoise(vec2 p) {
         `,
       );
   };
-  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v14_burnished_sunburst_ribs';
+  bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v15_clean_sunburst_valleys';
 
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
