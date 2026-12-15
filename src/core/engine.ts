@@ -1180,11 +1180,20 @@ export class Engine {
   /** Compute exact projected pixel dimensions of active floating world-space messages. */
   messageMetrics(): BlockoutMessageMetric[] {
     if (!this.blockout) return [];
-    const msgs: WorldMessagePlacement[] = this.readingTestView
+    const rawMsgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : this.walkSim
         ? [...this.walkSim.state.tools.activeMessages, ...this.walkSim.state.tools.doorSealMessages]
         : [];
+    const crateReady = this.blockout.isOpenCrateReady();
+    const msgs: WorldMessagePlacement[] =
+      this.readingTestView || crateReady || !this.walkSim
+        ? rawMsgs
+        : rawMsgs.filter((m) => {
+            if (m.kind !== 'take') return true;
+            const toolState = this.walkSim!.state.tools.inventory[m.thing as keyof typeof this.walkSim.state.tools.inventory];
+            return !(toolState && toolState.location === 'camp_crate');
+          });
     const camPos = this.readingTestCamera
       ? new THREE.Vector3(...this.readingTestCamera.pos)
       : this.walkSim

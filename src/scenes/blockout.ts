@@ -310,6 +310,7 @@ export class BlockoutScene {
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   private messageSprites = new Map<string, THREE.Sprite>();
+  private lastMessages: readonly WorldMessagePlacement[] = [];
   private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null = null;
   private hemiBaseIntensity = 0.65;
@@ -1924,6 +1925,7 @@ export class BlockoutScene {
 
   private onCampOpenCrateReady(): void {
     this.syncCrateToolsGate();
+    this.syncWorldMessages(this.lastMessages);
   }
 
   /** Sync visible built tool models from ToolSystemState. */
@@ -2154,10 +2156,18 @@ export class BlockoutScene {
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
 
+    this.lastMessages = messages;
+    this.syncWorldMessages(messages);
+  }
+
+  private syncWorldMessages(messages: readonly WorldMessagePlacement[]): void {
+    if (this.disposed) return;
     // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame).
     // Show at most ONE prompt at a time: for 'take' prompts with a known walker distance, gate to within 2.5 m reach
     // and pick only the single nearest item so prompts never overlap or render in mismatched sizes.
+    // Ruling 505m(4): 'take' prompts for tools still at camp_crate wait on camp_open_crate.glb settling.
     const TAKE_PROMPT_REACH_M = 2.5;
+    const crateReady = this.isOpenCrateReady();
     let visibleMessages: WorldMessagePlacement[] = [];
     if (messages.length > 0) {
       const nonTake = messages.filter((msg) => msg.kind !== 'take');
@@ -2171,6 +2181,14 @@ export class BlockoutScene {
             // Reading-test view (explicit single message with no walkerDistanceM gate)
             bestTake = msg;
             break;
+          }
+          if (
+            !crateReady &&
+            msg.kind === 'take' &&
+            (msg.thing === 'torch' || msg.thing === 'prybar' || msg.thing === 'disc') &&
+            this.crateToolAtCrate.get(msg.thing)
+          ) {
+            continue;
           }
           if (msg.walkerDistanceM <= TAKE_PROMPT_REACH_M && msg.walkerDistanceM < bestDist) {
             bestDist = msg.walkerDistanceM;

@@ -353,4 +353,131 @@ describe('camp foreground open crate tools — single interactive tool per item,
       vi.unstubAllGlobals();
     }
   });
+
+  it('Ruling 505m(4): gates world-messages take prompts for camp_crate tools until open crate settles, releases on success and failure, and leaves other messages unchanged', async () => {
+    vi.stubGlobal('window', {});
+    try {
+      let resolveCrate!: (v: unknown) => void;
+      const cratePromise = new Promise((res) => { resolveCrate = res; });
+
+      const loaderNames = [
+        'loadCampMapStones',
+        'loadCampSandDunes',
+        'loadCampRedRockCliffs',
+        'loadCampSunShape',
+        'loadCampRolledMaps',
+        'loadCampMetalCans',
+        'loadCampTentBarrel',
+        'loadCampCanvasTent',
+        'loadCampClosedCrates',
+        'loadCampMapTable',
+        'loadCampOpenCrate',
+        'loadCampFlatMap',
+        'loadCampOilLamp',
+        'loadCampShovel',
+        'loadCampDesertPebbles',
+      ] as const;
+
+      const makeStubAsset = (name: string) => {
+        const g = new THREE.Group();
+        g.name = name;
+        return { group: g, meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} };
+      };
+
+      const makeSim = () => {
+        const sim = new WalkSimulation(1922);
+        sim.state.walker.x = -0.35;
+        sim.state.walker.z = 11.7;
+        return sim;
+      };
+
+      const crateTakeMessages = [
+        {
+          thing: 'torch' as const,
+          kind: 'take' as const,
+          text: 'Take torch',
+          worldPosition: [-0.35, 0.9, 11.7] as [number, number, number],
+          atReadingDistance: true,
+          strongShadow: true,
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: 0.8,
+        },
+        {
+          thing: 'prybar' as const,
+          kind: 'take' as const,
+          text: 'Take pry bar',
+          worldPosition: [-0.25, 0.9, 11.7] as [number, number, number],
+          atReadingDistance: true,
+          strongShadow: true,
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: 0.9,
+        },
+      ];
+
+      // 1. Pending -> success path
+      const spies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockImplementation(() => {
+          if (fn === 'loadCampOpenCrate') return cratePromise as never;
+          return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+        }),
+      );
+      const scene = new BlockoutScene(1922, 'rough', true);
+      const sim = makeSim();
+      try {
+        scene.syncTools(sim.state.tools);
+        scene.syncFromMechanisms(sim.state.mechanisms, crateTakeMessages);
+        expect(scene.isOpenCrateReady()).toBe(false);
+        expect(scene.messagesGroup.children.length).toBe(0);
+
+        // Non-take message renders unchanged even while open crate is pending
+        scene.syncFromMechanisms(sim.state.mechanisms, [
+          { ...crateTakeMessages[0], kind: 'dropped_far_once' as const, text: 'Torch is back at camp' },
+        ]);
+        expect(scene.messagesGroup.children.length).toBe(1);
+
+        // Non-camp_crate take prompt (e.g. key) renders unchanged while open crate is pending
+        scene.syncFromMechanisms(sim.state.mechanisms, [
+          { ...crateTakeMessages[0], thing: 'key' as const, text: 'Take key' },
+        ]);
+        expect(scene.messagesGroup.children.length).toBe(1);
+
+        // Re-apply camp_crate take messages while still pending -> hidden again
+        scene.syncFromMechanisms(sim.state.mechanisms, crateTakeMessages);
+        expect(scene.messagesGroup.children.length).toBe(0);
+
+        // Resolve camp_open_crate.glb -> take prompt appears immediately on settle
+        resolveCrate(makeStubAsset('camp_open_crate_hero'));
+        await scene.campUnit.assetsReady;
+        expect(scene.isOpenCrateReady()).toBe(true);
+        expect(scene.messagesGroup.children.length).toBe(1);
+      } finally {
+        scene.dispose();
+        for (const s of spies) s.mockRestore();
+      }
+
+      // 2. Failure/abort path: gate releases on settle
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const rejectSpies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockImplementation(() => {
+          if (fn === 'loadCampOpenCrate') return Promise.reject(new Error('crate abort')) as never;
+          return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+        }),
+      );
+      const failScene = new BlockoutScene(1922, 'rough', true);
+      const failSim = makeSim();
+      try {
+        failScene.syncTools(failSim.state.tools);
+        failScene.syncFromMechanisms(failSim.state.mechanisms, crateTakeMessages);
+        await failScene.campUnit.assetsReady;
+        expect(failScene.isOpenCrateReady()).toBe(true);
+        expect(failScene.messagesGroup.children.length).toBe(1);
+      } finally {
+        failScene.dispose();
+        for (const s of rejectSpies) s.mockRestore();
+        warnSpy.mockRestore();
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
