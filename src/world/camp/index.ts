@@ -154,6 +154,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     CAMP_OIL_LAMP.firePoint[1] - 0.01,
     CAMP_OIL_LAMP.firePoint[2],
   );
+  flameCoreMesh.visible = false;
 
   const flameOuterMesh = tagCampMesh(
     lampFlame.flameOuter,
@@ -168,6 +169,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     CAMP_OIL_LAMP.firePoint[1],
     CAMP_OIL_LAMP.firePoint[2],
   );
+  flameOuterMesh.visible = false;
 
   // Animated sunlit desert haze wisps, suspended dust motes, sunset sky & sunbeams
   const hazeMesh = tagCampMesh(
@@ -265,6 +267,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     areaId: CAMP_AREA_ID,
     burnsOnArrival: true,
   };
+  campLampLight.visible = false;
 
   group.add(sunLight);
   group.add(sunLight.target);
@@ -694,6 +697,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             if (shadowCastersLoaded) {
               campPropsLoaded = true;
               groundShadowMesh.visible = true;
+            }
+            if (oilLamp && mapTable) {
+              flameCoreMesh.visible = true;
+              flameOuterMesh.visible = true;
+              campLampLight.visible = true;
             }
             hideDuplicateMapLantern();
             return null;

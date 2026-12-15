@@ -407,4 +407,104 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('keeps oil-lamp flames and light hidden until both camp_oil_lamp and camp_map_table resolve, and keeps them hidden if either fails', async () => {
+    const loaderNames = [
+      'loadCampMapStones',
+      'loadCampSandDunes',
+      'loadCampRedRockCliffs',
+      'loadCampSunShape',
+      'loadCampRolledMaps',
+      'loadCampMetalCans',
+      'loadCampTentBarrel',
+      'loadCampCanvasTent',
+      'loadCampClosedCrates',
+      'loadCampMapTable',
+      'loadCampOpenCrate',
+      'loadCampFlatMap',
+      'loadCampOilLamp',
+      'loadCampShovel',
+      'loadCampDesertPebbles',
+    ] as const;
+
+    const makeStubAsset = (name: string) => {
+      const g = new THREE.Group();
+      g.name = name;
+      return { group: g, meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} };
+    };
+
+    vi.stubGlobal('window', { location: { search: '' } });
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      // 1. Deferred resolve: flames and lamp light hidden before resolve, visible with 0 ms delay after both resolve
+      let releaseTable!: (v: ReturnType<typeof makeStubAsset>) => void;
+      const tablePending = new Promise<ReturnType<typeof makeStubAsset>>((res) => {
+        releaseTable = res;
+      });
+      const spies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockImplementation(() => {
+          if (fn === 'loadCampMapTable') return tablePending as never;
+          return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+        }),
+      );
+
+      const scene = new THREE.Scene();
+      const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+      scene.add(camp.group);
+      camp.update(0);
+
+      const flameCore = camp.group.getObjectByName('camp_oil_lamp_flame_core') as THREE.Mesh;
+      const flameOuter = camp.group.getObjectByName('camp_oil_lamp_flame_outer') as THREE.Mesh;
+      const lampLight = camp.group.getObjectByName('camp_oil_lamp_light') as THREE.PointLight;
+      expect(flameCore.visible).toBe(false);
+      expect(flameOuter.visible).toBe(false);
+      expect(lampLight.visible).toBe(false);
+
+      releaseTable(makeStubAsset('camp_map_table_asset'));
+      await camp.assetsReady;
+      expect(flameCore.visible).toBe(true);
+      expect(flameOuter.visible).toBe(true);
+      expect(lampLight.visible).toBe(true);
+
+      camp.dispose();
+      for (const s of spies) s.mockRestore();
+
+      // 2. Missing either loadCampOilLamp or loadCampMapTable keeps flames and lamp light hidden
+      for (const failedLoader of ['loadCampOilLamp', 'loadCampMapTable'] as const) {
+        const failSpies = loaderNames.map((fn) =>
+          vi.spyOn(campLoader, fn).mockImplementation(() => {
+            if (fn === failedLoader) {
+              return Promise.reject(new Error(`404 ${failedLoader}`)) as never;
+            }
+            return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+          }),
+        );
+
+        const failScene = new THREE.Scene();
+        const failCamp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+        failScene.add(failCamp.group);
+        failCamp.update(0);
+        await failCamp.assetsReady;
+
+        expect(
+          (failCamp.group.getObjectByName('camp_oil_lamp_flame_core') as THREE.Mesh).visible,
+          `flameCore hidden when ${failedLoader} fails`,
+        ).toBe(false);
+        expect(
+          (failCamp.group.getObjectByName('camp_oil_lamp_flame_outer') as THREE.Mesh).visible,
+          `flameOuter hidden when ${failedLoader} fails`,
+        ).toBe(false);
+        expect(
+          (failCamp.group.getObjectByName('camp_oil_lamp_light') as THREE.PointLight).visible,
+          `lampLight hidden when ${failedLoader} fails`,
+        ).toBe(false);
+
+        failCamp.dispose();
+        for (const s of failSpies) s.mockRestore();
+      }
+    } finally {
+      warnSpy.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
 });
