@@ -544,22 +544,22 @@
       "twinBytes": 10372
     },
     "gallery/architecture/maps/floor_albedo.png": {
-      "sourceSha256": "17ba4ac38e4d75ac216f312579755791a4aa5af70ca80e60a6e72181a33387fe",
-      "twinSha256": "ce6a57f42e1a48db373d091b7d86bc13dcd6ec05bd845ca99034d005b577a589",
-      "sourceBytes": 2041165,
-      "twinBytes": 26150
+      "sourceSha256": "d651fbacdb4e6976e57ae1118232ada39b46132301443fc4e8a3ceee1b048132",
+      "twinSha256": "6ac68d23b9c02b6e88a7f85d9cdfdc9901c948e7b42cfce458378f183e1065e4",
+      "sourceBytes": 1956908,
+      "twinBytes": 49346
     },
     "gallery/architecture/maps/floor_normal.png": {
-      "sourceSha256": "7941c2122aac853ae8cd4e14b741574da2f784c23ef407b3f76efd3c6ee9770f",
-      "twinSha256": "44f517a45ce8f86ce3cb80292fadb49a33fc111f490d8866ba7c9c792d456f2f",
-      "sourceBytes": 3148708,
-      "twinBytes": 55086
+      "sourceSha256": "0b34db99adbfe94f3e84ae1623dc1635a27886992058abf73f093810722367ae",
+      "twinSha256": "63a928e98e367102d287254e88fca9fe24e439cf593e28fee1964d2555888274",
+      "sourceBytes": 3152904,
+      "twinBytes": 53842
     },
     "gallery/architecture/maps/floor_orm.png": {
-      "sourceSha256": "14b9c6bf98bbaf534c27458bcc670e75fff9c6787a5492d495cbb0f08dfa8b5d",
-      "twinSha256": "44fe69ec58eaf051708404e8456fa434500c7e71384df40a8a3585f56aebce75",
-      "sourceBytes": 860421,
-      "twinBytes": 2566
+      "sourceSha256": "fbb2459aca474358beb0ae5c7315a347fc3a891ad7920b73dff337916f8e7af5",
+      "twinSha256": "8d6868ee98a88f10787b9522a488accd9e164931dfad96165007cf0f6b40d58a",
+      "sourceBytes": 861322,
+      "twinBytes": 2628
     },
     "gallery/architecture/maps/pillar_albedo.png": {
       "sourceSha256": "5dbd9db40df0dae594cbde8d2dd6b1351d77aff70d4d81c151fcc423d568c91f",
