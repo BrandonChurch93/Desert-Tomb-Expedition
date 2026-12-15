@@ -236,6 +236,8 @@ export interface LoadedGalleryArchitecture {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
+  /** The detail tier the page draws at: the hall's stone is culled against the camera at playable detail only. */
+  readonly setTier: (tier: string) => void;
   readonly dispose: () => void;
 }
 
@@ -713,9 +715,85 @@ export function archPartsFetched(partNames: readonly string[], openingDrawn: boo
   return partNames.filter((partName) => !(openingDrawn && partName === 'ceiling_crack'));
 }
 
+/**
+ * Metres by which the box round a part of the hall is widened on every side before the sphere it is culled by is
+ * taken round it: spare for rounding only, since the stone's shaders do not move it.
+ */
+export const ARCH_CULL_PAD_M = 0.05;
+/** The sand's shader slides the drifts' lip up to 0.54 m toward the hall's middle line and lifts it 5 mm. */
+export const ARCH_CULL_PAD_SAND_M = 0.6;
+
+/**
+ * The parts that are never culled, at any tier: the four flat sheets that close the hall (two side walls, floor and
+ * ceiling; 8 triangles, 3 draws). Every part of the hall's stone carries, in its onBeforeRender, the work the hall
+ * does once for each picture (the doorway scissor, the sum of the baked light sheets, the room capture the kings and
+ * the gold are lit by): whichever part is drawn first does it. If every part could be culled, a picture that has the
+ * kings in it but none of the stone would be drawn without that work. These four are drawn in every picture, so the
+ * work is done in every picture, at the same place in the draw order as before: the opaque stone's materials are
+ * made one after the other, so nothing that is not the hall's stone sorts between its first part and these.
+ */
+export const ARCH_NEVER_CULLED: readonly string[] = ['arch_wall_side', 'arch_floor', 'arch_ceiling'];
+
+/** Whether the hall's stone is culled against the camera at this tier: at playable detail only. */
+export function archCulledAtTier(tier: string): boolean {
+  return tier === 'rough';
+}
+
+/**
+ * The detail tier the page was opened at, read from its address as src/main.ts reads it (`?tier=`; a page that names
+ * none is at playable detail). The engine names the tier to the Gallery only in the Gallery's own views, so without
+ * this a film picture of another room (the burial chamber's test view, say) would find the hall still at playable
+ * detail, where it starts, and its stone would be culled at film detail. A name that is not exactly 'rough' is
+ * handed on as it stands and nothing is culled at it: this fails open.
+ */
+export function archPageTier(search?: string | null): string {
+  let address = search;
+  if (address === undefined) address = typeof window !== 'undefined' ? (window.location?.search ?? null) : null;
+  if (address === null) return 'rough';
+  try {
+    const named = new URLSearchParams(address).get('tier');
+    return named === null || named === '' ? 'rough' : named;
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
+ * Gives an instanced part the sphere three culls it by: one that holds the part at ALL of its places (not the one
+ * model they share, which stands at only one of them). The centre is three's own for an instanced mesh
+ * (InstancedMesh.computeBoundingSphere, the union over every place), because three also sorts the draw order by
+ * that centre whether culling is on or off: keeping it keeps the order, and so the picture, exactly as it was.
+ * The radius is the least that reaches every corner of the model's box at every place, plus the pad. With it the
+ * part is left out of a picture only when no instance of it can be in the picture.
+ */
+export function setArchCullSphere(mesh: THREE.InstancedMesh, padM: number = ARCH_CULL_PAD_M): THREE.Sphere {
+  const geometry = mesh.geometry;
+  if (geometry.boundingBox === null) geometry.computeBoundingBox();
+  const model = geometry.boundingBox as THREE.Box3;
+  mesh.boundingSphere = null;
+  mesh.computeBoundingSphere();
+  const sphere = mesh.boundingSphere as unknown as THREE.Sphere;
+  const place = new THREE.Matrix4();
+  const corner = new THREE.Vector3();
+  let reach = 0;
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getMatrixAt(i, place);
+    for (let c = 0; c < 8; c++) {
+      corner
+        .set(c & 1 ? model.max.x : model.min.x, c & 2 ? model.max.y : model.min.y, c & 4 ? model.max.z : model.min.z)
+        .applyMatrix4(place);
+      reach = Math.max(reach, corner.distanceTo(sphere.center));
+    }
+  }
+  sphere.radius = reach + padM;
+  return sphere;
+}
+
 /** Loads the hall from the site's own public/ folder. */
 export async function loadGalleryArchitecture(
   options: {
+    /** The detail tier the page draws at as the hall loads (playable when not said). */
+    tier?: string;
     baseUrl?: string;
     gain?: number;
     glow?: number;
@@ -926,6 +1004,18 @@ export async function loadGalleryArchitecture(
   group.userData = { standin: false, builtBy: 'blender', areaId: '7', unit: 'gallery', state: 'in work' };
 
   const meshes: THREE.InstancedMesh[] = [];
+  // The parts culled against the camera at playable detail (each by the sphere round all of its instances).
+  let tierNow = options.tier ?? 'rough';
+  const culledParts: THREE.InstancedMesh[] = [];
+  const cullByTier = (mesh: THREE.InstancedMesh, padM: number = ARCH_CULL_PAD_M): void => {
+    if (ARCH_NEVER_CULLED.includes(mesh.name)) {
+      mesh.frustumCulled = false;
+      return;
+    }
+    setArchCullSphere(mesh, padM);
+    mesh.frustumCulled = archCulledAtTier(tierNow);
+    culledParts.push(mesh);
+  };
   let triangles = 0;
   // Polish (src/world/gallery/polish.ts): pools of firelight and contact shade, from the plinths' own places.
   const polishUniforms = createGalleryPolishUniforms(
@@ -1126,7 +1216,7 @@ export async function loadGalleryArchitecture(
       geom.setAttribute('aLmRect', new THREE.InstancedBufferAttribute(rects, 4));
       geom.setAttribute('aUvOff', new THREE.InstancedBufferAttribute(offs, 2));
       mesh.instanceMatrix.needsUpdate = true;
-      mesh.frustumCulled = false;
+      cullByTier(mesh, partName === 'sand' ? ARCH_CULL_PAD_SAND_M : ARCH_CULL_PAD_M);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       if (def.alpha) mesh.renderOrder = 5;
@@ -1183,6 +1273,7 @@ export async function loadGalleryArchitecture(
     if (rubbleMesh) {
       disposables.push(rubbleMesh.geometry);
       triangles += (rubbleMesh.geometry.getAttribute('position').count / 3) * rubbleMesh.count;
+      cullByTier(rubbleMesh);
       meshes.push(rubbleMesh);
       group.add(rubbleMesh);
     }
@@ -1326,6 +1417,11 @@ export async function loadGalleryArchitecture(
     setLitTorches: setLit,
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
+    },
+    setTier: (tier: string) => {
+      tierNow = tier;
+      const culled = archCulledAtTier(tier);
+      for (const mesh of culledParts) mesh.frustumCulled = culled;
     },
     dispose: () => {
       if (ownsEnvCapture) envCapture.dispose();
