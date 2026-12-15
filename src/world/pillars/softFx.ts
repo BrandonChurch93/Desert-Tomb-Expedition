@@ -235,6 +235,8 @@ const SHAFT_FRAGMENT = /* glsl */ `
   uniform float uTime;
   uniform float uEndFeather;
   uniform float uEndFlare;
+  uniform sampler2D uAlphaMap;
+  uniform float uHasAlphaMap;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
@@ -320,6 +322,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
       * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
     float baseAlpha = rim * spanDip * dust * vStreaks * vAlongFactor * endSoft * uOpacity * backAtten;
+    vec3 shaftTexTint = vec3(1.0);
+    if (uHasAlphaMap > 0.5) {
+      vec3 alphaSample = texture2D(uAlphaMap, vec2(vUv.x + uTime * 0.004, vUv.y)).rgb;
+      baseAlpha *= mix(1.0, alphaSample.r * 1.24, 0.58);
+      shaftTexTint = mix(vec3(1.0), alphaSample / max(alphaSample.r, 0.001), 0.45);
+    }
     float flareAlpha = flare * uOpacity * 0.94 * mix(revProximity * revProximity * 0.72, 1.0, revSide);
     float alpha = baseAlpha + flareAlpha + sparkle * vAlongFactor * endSoft * uOpacity * backAtten;
     if (alpha < 0.0015) discard;
@@ -339,6 +347,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
       vec3 flareCol = uColor * vec3(1.18, 0.96, 0.64);
       col = mix(col, flareCol, clamp(flareAlpha / max(alpha, 0.001), 0.0, 1.0));
     }
+    col *= shaftTexTint;
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -380,6 +389,8 @@ export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
       uEndFeather: { value: o.endFeather ?? 0.04 },
       uStreakStrength: { value: o.streakStrength ?? 0.0 },
       uEndFlare: { value: o.endFlare ?? 0.0 },
+      uAlphaMap: { value: null },
+      uHasAlphaMap: { value: 0.0 },
     },
     transparent: true,
     depthWrite: false,
