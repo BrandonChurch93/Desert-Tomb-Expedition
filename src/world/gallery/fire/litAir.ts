@@ -5,6 +5,7 @@
 // (kit/03-METHOD.md, Fire gold and dust; kit/04-LOOK.md, 2, lines 3 & 6)
 
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { hash01, type TorchFireState } from './flicker';
 
@@ -518,7 +519,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const dustMap: { value: THREE.Texture | null } = { value: null };
   const tileV4 = (t: GalleryLitAirTile): THREE.Vector4 => new THREE.Vector4(t[0], t[1], t[2], t[3]);
   let disposed = false;
-  const mapsReady: Promise<void> =
+  const ROLLING_FLOOR_DUST_GLB = '/assets/gallery/air/rolling_floor_dust.glb';
+  let rollingDustReady: Promise<void> = Promise.resolve();
+  const dustMapReady: Promise<void> =
     typeof window !== 'undefined' && typeof Image !== 'undefined'
       ? new Promise<void>((resolve) => {
           new THREE.TextureLoader().load(
@@ -700,14 +703,15 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
 
   const dustMats: THREE.ShaderMaterial[] = [];
   const floorY = GALLERY_BOUNDS.floorLevel; // -3.5 m
-  const floorLayerGeo = new THREE.PlaneGeometry(M.kinds.sheet.size[0], M.kinds.sheet.size[1], 1, 1);
-  floorLayerGeo.rotateX(-Math.PI * 0.5);
-  disposables.push(floorLayerGeo);
-
-  const floorHeights = [0.06, 0.24, 0.46];
   const floorOpacities = [0.046, 0.032, 0.02]; // polish round: low rolling dust that reads at gallery.look
 
-  for (let li = 0; li < floorHeights.length; li++) {
+  // Built in Blender 4.5.17 (public/assets/gallery/air/rolling_floor_dust.glb, parts row gallery.rolling-floor-dust):
+  // 3 horizontal sheets (gallery_rolling_floor_dust_0..2) mounted synchronously with empty BufferGeometry so room-culling
+  // layers and clay/standin diagnostic material swaps see them from tick 0; GLTFLoader swaps only geometry + position.
+  const emptySheetGeo = new THREE.BufferGeometry();
+  disposables.push(emptySheetGeo);
+  const sheetMeshes: THREE.Mesh[] = [];
+  for (let li = 0; li < floorOpacities.length; li++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
       fragmentShader: ROLLING_DUST_FRAG,
@@ -724,15 +728,56 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
-    const sheet = new THREE.Mesh(floorLayerGeo, mat);
+    const sheet = new THREE.Mesh(emptySheetGeo, mat);
     sheet.name = `gallery_rolling_floor_dust_${li}`;
-    sheet.position.set(0, floorY + floorHeights[li], -81.5);
     sheet.renderOrder = 7;
-    sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+    sheet.userData = {
+      standin: false,
+      areaId: GALLERY_AREA_ID,
+      unit: GALLERY_UNIT,
+      partId: 'gallery.rolling-floor-dust',
+    };
     group.add(sheet);
+    sheetMeshes.push(sheet);
     dustMats.push(mat);
     disposables.push(mat);
   }
+
+  if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+    rollingDustReady = new GLTFLoader()
+      .loadAsync(ROLLING_FLOOR_DUST_GLB)
+      .then((gltf) => {
+        if (disposed) {
+          gltf.scene.traverse((o) => {
+            if (o instanceof THREE.Mesh && o.geometry) o.geometry.dispose();
+          });
+          return;
+        }
+        const byName = new Map<string, THREE.Mesh>();
+        gltf.scene.traverse((o) => {
+          if (o instanceof THREE.Mesh) byName.set(o.name, o);
+        });
+        for (let li = 0; li < sheetMeshes.length; li++) {
+          const name = `gallery_rolling_floor_dust_${li}`;
+          const loaded = byName.get(name);
+          if (!loaded) {
+            console.error(`gallery lit air: missing ${name} in ${ROLLING_FLOOR_DUST_GLB}`);
+            continue;
+          }
+          const target = sheetMeshes[li];
+          target.geometry = loaded.geometry;
+          target.position.copy(loaded.position);
+          target.quaternion.copy(loaded.quaternion);
+          target.scale.copy(loaded.scale);
+          target.updateMatrix();
+          disposables.push(loaded.geometry);
+        }
+      })
+      .catch((err) => {
+        console.error(`gallery lit air: ${ROLLING_FLOOR_DUST_GLB} did not load`, err);
+      });
+  }
+  const mapsReady: Promise<void> = Promise.all([dustMapReady, rollingDustReady]).then(() => undefined);
 
   // 10 staggered floor-hugging billowing dust banks strictly low on the floor (height 1.55 m so far end above floor stays pitch black!)
   const bankGeo = new THREE.PlaneGeometry(M.kinds.bank.size[0], M.kinds.bank.size[1], 1, 1);
