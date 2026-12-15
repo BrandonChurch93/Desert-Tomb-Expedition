@@ -3372,8 +3372,9 @@
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_albedo.webp",
-              "sha256": "ab9455ff03a229154235bd552a77cf6b044d5ff91e2c18c4f13d105fb473167f",
-              "script": "pipeline/kings/bake_king7_rule56_maps.py"
+              "sha256": "7b7b0d1a70b1878474fe871b01b5153aef6fa4984fd0ead7524766d65827f060",
+              "script": "pipeline/kings/bake_king7_rule56_maps.py",
+              "bytes": 3584160
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_normal.webp",
@@ -3382,8 +3383,9 @@
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_orm.webp",
-              "sha256": "352f02553bdd4243377a603a4aa2b2dee3387ed6dc09cb903ae51e6fdab578b4",
-              "script": "pipeline/kings/bake_king7_rule56_maps.py"
+              "sha256": "8ba2e7a33e9ad823213a5ec6f777c396a9ca7a0e3d77283a42a890186a7b1530",
+              "script": "pipeline/kings/bake_king7_rule56_maps.py",
+              "bytes": 4051836
             },
             {
               "path": "public/assets/gallery/kings/king7/king7_fires_left2.webp",
