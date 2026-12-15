@@ -29,6 +29,8 @@ Times are Mountain Time. A quote is word for word from the page named. "Date rea
 | `public/assets/tools/torch/torch.glb`, `public/assets/tools/torch/maps/torch_albedo.png`, `public/assets/tools/torch/maps/torch_normal.png`, `public/assets/tools/torch/maps/torch_orm.png` | Own Blender build (`pipeline/blender/tools/`) | Built carried torch GLB + PBR maps (`hands.in-the-hand-torch`) |
 | `public/assets/tools/prybar/prybar.glb`, `public/assets/tools/prybar/maps/prybar_albedo.png`, `public/assets/tools/prybar/maps/prybar_normal.png`, `public/assets/tools/prybar/maps/prybar_orm.png` | Own Blender build (`pipeline/blender/tools/`) | Built carried pry bar GLB + PBR maps (`hands.in-the-hand-pry-bar`) |
 | `public/assets/tools/disc/disc.glb`, `public/assets/tools/disc/maps/disc_albedo.png`, `public/assets/tools/disc/maps/disc_normal.png`, `public/assets/tools/disc/maps/disc_orm.png` | Own Blender build (`pipeline/blender/tools/`) | Built carried bronze sun disc GLB + PBR maps (`hands.in-the-hand-bronze-sun-disc`) |
+| `public/assets/creatures/scorpion/scorpion.glb`, `public/assets/creatures/scorpion/scorpion_albedo.png`, `public/assets/creatures/scorpion/scorpion_normal.png`, `public/assets/creatures/scorpion/scorpion_orm.png`, `public/assets/creatures/scorpion/manifest.json` | Own build (`pipeline/scorpion/build_scorpion.py`) | Built 20-part hero Giant Scorpion GLB + deterministic 1024px PBR chitin maps (`scorpion.giant-scorpion`) |
+| `public/assets/creatures/scorpion/scorpion_dust_atlas.png` | Own build (`pipeline/rstop1/build_scorpion_dust_sprite.py`) | Built deterministic 4-frame sand-dust sprite atlas for scorpion footfall/contact shadow (`scorpion.giant-scorpion-dust-fx`) |
 
 ## Terms of the tools
 
