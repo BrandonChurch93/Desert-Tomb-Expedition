@@ -1741,25 +1741,25 @@
           "unit": "pillars",
           "id": "pillars.oil-troughs",
           "name": "Oil troughs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh-with-fire",
           "notes": "count: 2 long runs in area 4; 1 run along the back wall and 2 short troughs in area 8; areas: 4, 8; ref: Desert Tomb Expedition - SR1 04 Hall of Pillars - 2720x1530.png",
           "files": [
             {
               "path": "public/assets/pillars_treasury/hall_oil_beds.glb",
-              "sha256": "252aac903861ac2165280980b5de54707c94ba1592f8f111bfded946022194da"
+              "sha256": "d5ab89b4445fe06812d68f8822aa08b935a5ae580a73344c0bbe5ca49f6dfb6e"
             },
             {
               "path": "public/assets/pillars_treasury/hall_oil_bed_emissive.png",
-              "sha256": "fc7224158fbaf0f8420510f76c04b509dafadef3118808b9b1be5cdeeaa043f9"
+              "sha256": "0d9590292bf5bb69258aa9b1b441ba1174b5d18412e2044e0126d0d0f63561cd"
             },
             {
               "path": "public/assets/pillars_treasury/hall_oil_bed_roughness.png",
-              "sha256": "5a90f3ba3b304f455cf55c024ddc5690c44a2f9f93f595cf7292a11f4d1b498a"
+              "sha256": "ed7e68914f8780c23e8b8a33f956a170753d8afc083ed0b0a872beb1d648dd0c"
             },
             {
               "path": "pipeline/pillars/build_hall_oil_beds.mjs",
-              "sha256": "e4b72180b5b17525d90d8f7f619770f11d1a3c4e1bcfc4c8ee0c6896281746fe"
+              "sha256": "5b6f229b2b9027f3005072847a83f76e63f91b81691c39b5f0a5939a707ca1cb"
             }
           ],
           "standInSha256": {
@@ -1776,7 +1776,9 @@
           "usedBy": [
             "burial"
           ],
-          "note": "Oil-trough masonry, molten oil beds, sand drifts & floor chips built via pipeline/pillars/build_hall_oil_beds.mjs; row stays stand-in until shared flame maps (candidate/shared-flame-maps-486) join per Ruling 487"
+          "note": "Sculpted concave oil-trough beds with charred-pitch rims, 96x384 cracked-pitch ember/roughness maps, and luminous height-tuned SoftFireMaterial built via pipeline/pillars/build_hall_oil_beds.mjs",
+          "sourceBranch": "candidate/pillars-oil-troughs-498",
+          "sourceCommit": "13f363ec7dd8ff5dc1745d42404ceb7f3df3cc33"
         },
         {
           "unit": "pillars",
