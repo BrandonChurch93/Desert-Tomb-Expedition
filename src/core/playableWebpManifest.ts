@@ -206,4 +206,6 @@ export const PLAYABLE_WEBP_PATHS: ReadonlySet<string> = new Set([
   'tools/torch/maps/torch_albedo.png',
   'tools/torch/maps/torch_normal.png',
   'tools/torch/maps/torch_orm.png',
+  'treasury/clay_jars_albedo.png',
+  'treasury/clay_jars_normal.png',
 ]);
