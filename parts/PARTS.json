@@ -3088,22 +3088,22 @@
             },
             {
               "path": "public/assets/keyroom/recess_sill_albedo.webp",
-              "bytes": 3350,
-              "sha256": "6b6bd4a304dd02b3042e4bae754b51056deefe87456fd35d6967fe2d8d1a7454"
+              "bytes": 17812,
+              "sha256": "e91cf41c7a47c1ddcd265722d353e02a67088997c54b6c79ed8351f8e29b488c"
             },
             {
               "path": "public/assets/keyroom/recess_sill_normal.webp",
-              "bytes": 78062,
-              "sha256": "ea56c7c56a80845efe29ed88abe335e7977e7910f3b084a66a608bd59117c783"
+              "bytes": 28636,
+              "sha256": "35f0e8d05d3a333024ce965f21820fc1e624af5738c1a0a8c4ef3d4304913622"
             }
           ],
           "standInSha256": {
             "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
             "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
           },
-          "note": "Built sculpted sandstone ashlar gear-recess sill, jamb, and lintel frame (recess_sill_stone.glb + 512x512 WebP albedo/normal maps) loaded via src/world/keyroom/recessSillLoader.ts (Ruling 528c).",
+          "note": "Built sculpted dressed-limestone ashlar gear-recess sill, jamb, and lintel frame (recess_sill_stone.glb + 512x512 WebP albedo/normal maps) loaded via src/world/keyroom/recessSillLoader.ts (Ruling 528c).",
           "sourceBranch": "candidate/keyroom-recess-sill-stone-528c",
-          "sourceCommit": "77211d9ed63958db55725f3400525bb86783db85"
+          "sourceCommit": "a0022b9955b9af88cfbd3ebc1c745779651a2870"
         },
         {
           "unit": "keyroom",
