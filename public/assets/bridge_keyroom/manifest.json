@@ -9,14 +9,14 @@
       "set": "blocks",
       "emissive": false,
       "metal": false,
-      "tileM": 4.0,
+      "tileM": 4,
       "vertexColour": true
     },
     "bk_sandstone_slab": {
       "set": "slab",
       "emissive": false,
       "metal": false,
-      "tileM": 2.0,
+      "tileM": 2,
       "vertexColour": true
     },
     "bk_bronze_blade": {
@@ -175,9 +175,9 @@
     },
     "keyroom": {
       "file": "keyroom.glb",
-      "bytes": 188300,
-      "mb": 0.18,
-      "sha256": "241787efae4e97df028587e247a5a5c3bb682b68fc1d516fb00ad576c303dd05",
+      "bytes": 210948,
+      "mb": 0.201,
+      "sha256": "c7da268abc0875e11de8a774adfa9fc6a0477645ed73c7334a57c955aeee1855",
       "parts": [
         {
           "node": "bk_keyroom_shell",
@@ -236,15 +236,23 @@
           "materials": [
             "bk_sandstone_slab"
           ]
+        },
+        {
+          "node": "bk_keyroom_ceiling_cavity",
+          "triangles": 252,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
         }
       ],
       "instances": {
         "bk_keyroom_spike": 45
       },
-      "triangles": 11048,
-      "drawCalls": 9
+      "triangles": 11300,
+      "drawCalls": 10
     }
   },
   "textureMb": 11.634,
-  "glbMb": 0.338
+  "glbMb": 0.36
 }

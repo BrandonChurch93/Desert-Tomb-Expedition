@@ -310,7 +310,12 @@ describe('bridge_keyroom: putting the parts on the key room', () => {
       'keyroom_spiked_slab',
     ]);
     expect([...applied.added].sort()).toEqual(
-      [BK_KEYROOM_NODES.shell, BK_KEYROOM_NODES.doorframes, BK_KEYROOM_NODES.pedestal].sort(),
+      [
+        BK_KEYROOM_NODES.shell,
+        BK_KEYROOM_NODES.doorframes,
+        BK_KEYROOM_NODES.pedestal,
+        BK_KEYROOM_NODES.ceilingCavity,
+      ].sort(),
     );
     expect(slab.geometry).toBe((m.getObjectByName(BK_KEYROOM_NODES.slab) as THREE.Mesh).geometry);
     expect(spikes.geometry).toBe((m.getObjectByName(BK_KEYROOM_NODES.spike) as THREE.Mesh).geometry);

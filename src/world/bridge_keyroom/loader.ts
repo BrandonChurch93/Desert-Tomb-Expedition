@@ -80,6 +80,7 @@ export const BK_KEYROOM_HIDDEN: readonly string[] = [
   'keyroom_floor_sandstone',
   'keyroom_fixed_ceiling',
   'keyroom_pedestal_stone',
+  'keyroom_ceiling_cavity',
 ];
 
 export const BK_BRIDGE_NODES = {
@@ -96,6 +97,7 @@ export const BK_KEYROOM_NODES = {
   spike: 'bk_keyroom_spike',
   doorEntry: 'bk_keyroom_door_entry',
   doorExit: 'bk_keyroom_door_exit',
+  ceilingCavity: 'bk_keyroom_ceiling_cavity',
 } as const;
 
 /**
@@ -233,6 +235,7 @@ export function applyKeyroomBlender(
   const shell = nodeOf(model, BK_KEYROOM_NODES.shell);
   const frames = nodeOf(model, BK_KEYROOM_NODES.doorframes);
   const pedestal = nodeOf(model, BK_KEYROOM_NODES.pedestal);
+  const ceilingCavity = nodeOf(model, BK_KEYROOM_NODES.ceilingCavity);
   const slab = firstMesh(model, BK_KEYROOM_NODES.slab);
   const spike = firstMesh(model, BK_KEYROOM_NODES.spike);
   const doorEntry = firstMesh(model, BK_KEYROOM_NODES.doorEntry);
@@ -263,7 +266,7 @@ export function applyKeyroomBlender(
     }
   };
 
-  const added = [shell, frames, pedestal];
+  const added = [shell, frames, pedestal, ceilingCavity];
   for (const a of added) dress(a, source);
   const wasVisible = hide.map((m) => m.visible);
   for (const m of hide) m.visible = false;
