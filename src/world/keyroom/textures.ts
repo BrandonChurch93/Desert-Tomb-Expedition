@@ -18,10 +18,12 @@ export interface PbrTextureSet {
 export interface KeyroomTextureOptions {
   /** When true, generate maps across yielded ticks so no single tick exceeds tickBudgetMs. */
   readonly deferGeneration?: boolean;
-  /** Target max work per tick in milliseconds when deferGeneration is true (default 18 ms, well under 50 ms). */
+  /** Target max work per tick in milliseconds when deferGeneration is true (default 8 ms, well under 16 ms / 50 ms). */
   readonly tickBudgetMs?: number;
-  /** Optional custom yield function (defaults to requestAnimationFrame in browsers, setTimeout(0) in Node). */
+  /** Optional custom yield function (defaults to setTimeout(resolve, 4)). */
   readonly yieldFn?: () => Promise<void>;
+  /** Optional injectable monotonic clock in ms (defaults to realNowMs from src/core/realtime.ts). */
+  readonly clockFn?: () => number;
 }
 
 export interface KeyroomTextureAtlas {
@@ -47,6 +49,7 @@ export interface KeyroomTextureAtlas {
   readonly ready: Promise<void>;
   readonly getMaxTickMs: () => number;
   readonly getTickCount: () => number;
+  readonly getTickDurationsMs: () => readonly number[];
   readonly dispose: () => void;
 }
 
@@ -94,7 +97,7 @@ function fbmTiled(seed: number, streamHash: number, u: number, v: number, basePe
   return n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
 }
 
-const DEFAULT_TICK_BUDGET_MS = 10;
+const DEFAULT_TICK_BUDGET_MS = 8;
 
 function defaultYield(): Promise<void> {
   return new Promise<void>((resolve) => {
@@ -184,51 +187,60 @@ function buildPbrSet(
     u: number,
     v: number,
     outColor: [number, number, number],
-  ) => { roughness: number; height: number },
+    outProps: { roughness: number; height: number },
+  ) => void,
 ): PbrTextureSet {
   const pixelCount = width * height;
   const albedoBytes = new Uint8Array(pixelCount * 4);
   const roughBytes = new Uint8Array(pixelCount * 4);
   const bumpBytes = new Uint8Array(pixelCount * 4);
   const color: [number, number, number] = [0, 0, 0];
+  const props = { roughness: 0, height: 0 };
 
   const map = createEmptyTexture(width, height, THREE.SRGBColorSpace, repeatX, repeatY);
   const roughnessMap = createEmptyTexture(width, height, THREE.NoColorSpace, repeatX, repeatY);
   const bumpMap = createEmptyTexture(width, height, THREE.NoColorSpace, repeatX, repeatY);
 
-  const stripRows = height >= 512 ? 4 : 8;
-  queueRowStrips(tasks, height, stripRows, (yStart, yEnd) => {
-    for (let y = yStart; y < yEnd; y++) {
-      const v = y / height;
-      for (let x = 0; x < width; x++) {
-        const u = x / width;
-        const idx = (y * width + x) * 4;
-        const res = pixelFn(u, v, color);
+  const stripRows = height >= 256 ? 1 : 2;
+  const bandW = width >= 512 ? 256 : width;
+  for (let y0 = 0; y0 < height; y0 += stripRows) {
+    const yStart = y0;
+    const yEnd = Math.min(height, y0 + stripRows);
+    for (let x0 = 0; x0 < width; x0 += bandW) {
+      const xStart = x0;
+      const xEnd = Math.min(width, x0 + bandW);
+      tasks.push(() => {
+        for (let y = yStart; y < yEnd; y++) {
+          const v = y / height;
+          for (let x = xStart; x < xEnd; x++) {
+            const u = x / width;
+            const idx = (y * width + x) * 4;
+            pixelFn(u, v, color, props);
 
-        albedoBytes[idx] = clampByte(color[0]);
-        albedoBytes[idx + 1] = clampByte(color[1]);
-        albedoBytes[idx + 2] = clampByte(color[2]);
-        albedoBytes[idx + 3] = 255;
+            albedoBytes[idx] = clampByte(color[0]);
+            albedoBytes[idx + 1] = clampByte(color[1]);
+            albedoBytes[idx + 2] = clampByte(color[2]);
+            albedoBytes[idx + 3] = 255;
 
-        const rByte = clampByte(res.roughness * 255);
-        roughBytes[idx] = rByte;
-        roughBytes[idx + 1] = rByte;
-        roughBytes[idx + 2] = rByte;
-        roughBytes[idx + 3] = 255;
+            const rByte = clampByte(props.roughness * 255);
+            roughBytes[idx] = rByte;
+            roughBytes[idx + 1] = rByte;
+            roughBytes[idx + 2] = rByte;
+            roughBytes[idx + 3] = 255;
 
-        const hByte = clampByte(res.height * 255);
-        bumpBytes[idx] = hByte;
-        bumpBytes[idx + 1] = hByte;
-        bumpBytes[idx + 2] = hByte;
-        bumpBytes[idx + 3] = 255;
-      }
+            const hByte = clampByte(props.height * 255);
+            bumpBytes[idx] = hByte;
+            bumpBytes[idx + 1] = hByte;
+            bumpBytes[idx + 2] = hByte;
+            bumpBytes[idx + 3] = 255;
+          }
+        }
+      });
     }
-  });
-  tasks.push(() => {
-    commitRgbaToTexture(map, albedoBytes, width, height);
-    commitRgbaToTexture(roughnessMap, roughBytes, width, height);
-    commitRgbaToTexture(bumpMap, bumpBytes, width, height);
-  });
+  }
+  tasks.push(() => commitRgbaToTexture(map, albedoBytes, width, height));
+  tasks.push(() => commitRgbaToTexture(roughnessMap, roughBytes, width, height));
+  tasks.push(() => commitRgbaToTexture(bumpMap, bumpBytes, width, height));
 
   return {
     map,
@@ -253,6 +265,7 @@ export function createKeyroomTextureAtlas(
   const deferGeneration = options.deferGeneration ?? false;
   const tickBudgetMs = Math.max(1, options.tickBudgetMs ?? DEFAULT_TICK_BUDGET_MS);
   const yieldFn = options.yieldFn ?? defaultYield;
+  const clockFn = options.clockFn ?? realNowMs;
   const tickDurationsMs: number[] = [];
   let disposed = false;
 
@@ -266,7 +279,7 @@ export function createKeyroomTextureAtlas(
   const hHaze = hashString('keyroom.tex.exit_haze');
 
   // 1. Carved pale ashlar sandstone blocks (walls, pedestal, spiked slab, drop doors)
-  const sandstoneBlock = buildPbrSet(tasks, size, size, 2, 2, (u, v, out) => {
+  const sandstoneBlock = buildPbrSet(tasks, size, size, 2, 2, (u, v, out, outProps) => {
     const rows = 5;
     const cols = 3;
     const rowIdx = Math.floor(v * rows);
@@ -319,12 +332,13 @@ export function createKeyroomTextureAtlas(
     out[0] = r;
     out[1] = g;
     out[2] = b;
-    return { roughness: Math.min(0.98, Math.max(0.72, roughness)), height: Math.min(1, Math.max(0, height)) };
+    outProps.roughness = Math.min(0.98, Math.max(0.72, roughness));
+    outProps.height = Math.min(1, Math.max(0, height));
   });
 
   // 1b. Rough-hewn pale chiseled sandstone (spiked ceiling slab & pedestal monolith, S07)
   // Fine granular desert limestone with subtle horizontal bedding and pinpoint pits — no contour swirls.
-  const roughMonolith = buildPbrSet(tasks, size, size, 2, 2, (u, v, out) => {
+  const roughMonolith = buildPbrSet(tasks, size, size, 2, 2, (u, v, out, outProps) => {
     const cloud = fbmTiled(seed, hMonolith, u, v, 3);
     const strata = fbmTiled(seed, hMonolith ^ 0x3c11, u * 0.85, v * 2.4, 6);
     const fineSand = tiledNoise2D(seed, hMonolith ^ 0x7a49, u, v, 32);
@@ -343,11 +357,12 @@ export function createKeyroomTextureAtlas(
     out[0] = r;
     out[1] = g;
     out[2] = b;
-    return { roughness: Math.min(0.99, Math.max(0.78, roughness)), height: Math.min(1, Math.max(0, height)) };
+    outProps.roughness = Math.min(0.99, Math.max(0.78, roughness));
+    outProps.height = Math.min(1, Math.max(0, height));
   });
 
   // 2. Worn sandstone flagstone floor with pale drifted sand in joints
-  const flagstoneFloor = buildPbrSet(tasks, size, size, 3, 3, (u, v, out) => {
+  const flagstoneFloor = buildPbrSet(tasks, size, size, 3, 3, (u, v, out, outProps) => {
     const grid = 4;
     const gx = Math.floor(u * grid);
     const gy = Math.floor(v * grid);
@@ -378,11 +393,12 @@ export function createKeyroomTextureAtlas(
     out[0] = r;
     out[1] = g;
     out[2] = b;
-    return { roughness: Math.min(0.98, Math.max(0.74, roughness)), height: Math.min(1, Math.max(0, height)) };
+    outProps.roughness = Math.min(0.98, Math.max(0.74, roughness));
+    outProps.height = Math.min(1, Math.max(0, height));
   });
 
   // 3. Aged dark cast bronze with verdigris patina (spikes, gears, sun-ray key — matches S07)
-  const verdigrisBronze = buildPbrSet(tasks, size, size, 1, 1, (u, v, out) => {
+  const verdigrisBronze = buildPbrSet(tasks, size, size, 1, 1, (u, v, out, outProps) => {
     const patina = fbmTiled(seed, hBronze, u, v, 6);
     const streaks = tiledNoise2D(seed, hBronze ^ 0x3b21, u * 3, v, 12);
     const pitting = tiledNoise2D(seed, hBronze ^ 0x8e47, u, v, 28);
@@ -403,14 +419,12 @@ export function createKeyroomTextureAtlas(
 
     const roughness = 0.36 + ox * 0.30 + (pitting - 0.5) * 0.08;
     const height = 0.58 - ox * 0.12 + (pitting - 0.5) * 0.18;
-    return {
-      roughness: Math.min(0.84, Math.max(0.28, roughness)),
-      height: Math.min(1, Math.max(0, height)),
-    };
+    outProps.roughness = Math.min(0.84, Math.max(0.28, roughness));
+    outProps.height = Math.min(1, Math.max(0, height));
   });
 
   // 4. Forged dark iron (chains, counterweights, pulleys, torch brackets)
-  const forgedIron = buildPbrSet(tasks, size, size, 1, 1, (u, v, out) => {
+  const forgedIron = buildPbrSet(tasks, size, size, 1, 1, (u, v, out, outProps) => {
     const scale = fbmTiled(seed, hIron, u, v, 8);
     const hammer = tiledNoise2D(seed, hIron ^ 0x5c91, u, v, 24);
     const peen = tiledNoise2D(seed, hIron ^ 0x9b37, u, v, 44);
@@ -423,14 +437,12 @@ export function createKeyroomTextureAtlas(
 
     const roughness = 0.42 + (1 - hammer) * 0.24 + rustHint * 0.26 - burnish * 0.14;
     const height = 0.5 + (hammer - 0.5) * 0.36 + (peen - 0.5) * 0.16 + (scale - 0.5) * 0.14;
-    return {
-      roughness: Math.min(0.90, Math.max(0.28, roughness)),
-      height: Math.min(1, Math.max(0, height)),
-    };
+    outProps.roughness = Math.min(0.90, Math.max(0.28, roughness));
+    outProps.height = Math.min(1, Math.max(0, height));
   });
 
   // 5. Weathered desert-cedar torch shaft with pitch-soaked linen wrap and charred charcoal ember rim (S07)
-  const torchWood = buildPbrSet(tasks, size, size, 1, 1, (u, v, out) => {
+  const torchWood = buildPbrSet(tasks, size, size, 1, 1, (u, v, out, outProps) => {
     const grain = tiledNoise2D(seed, hWood, u * 5, v * 0.45, 12);
     const fine = fbmTiled(seed, hWood ^ 0x1a7f, u, v, 16);
     const splitWave = tiledNoise2D(seed, hWood ^ 0x43d1, u * 9, v * 0.25, 14);
@@ -452,16 +464,14 @@ export function createKeyroomTextureAtlas(
     out[1] = (woodG * (1 - wrapBand) + wrapG * wrapBand) * topChar;
     out[2] = (woodB * (1 - wrapBand) + wrapB * wrapBand) * topChar;
 
-    return {
-      roughness: Math.min(0.96, Math.max(0.70, 0.88 + wrapBand * 0.05 - pitchSoak * 0.12 + (fine - 0.5) * 0.08)),
-      height: Math.min(1, Math.max(0, 0.50 + (grain - 0.5) * 0.34 - splitCrack * 0.26 + wrapBand * (wrapRib - 0.5) * 0.36)),
-    };
+    outProps.roughness = Math.min(0.96, Math.max(0.70, 0.88 + wrapBand * 0.05 - pitchSoak * 0.12 + (fine - 0.5) * 0.08));
+    outProps.height = Math.min(1, Math.max(0, 0.50 + (grain - 0.5) * 0.34 - splitCrack * 0.26 + wrapBand * (wrapRib - 0.5) * 0.36));
   });
 
   // 6. Pale chalky limestone falling sand curtains (powdery top-lip dust plumes + fine filaments + pale grains & dark pebble specks, S07)
   const curtainBytes = new Uint8Array(size * size * 4);
   const sandCurtain = createEmptyTexture(size, size, THREE.SRGBColorSpace, 1, 1, true);
-  queueRowStrips(tasks, size, size >= 512 ? 4 : 8, (yStart, yEnd) => {
+  queueRowStrips(tasks, size, 1, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / size; // 0 = top (slab lip), 1 = bottom (floor)
       const fadeTop = Math.min(1, v / 0.07);
@@ -517,7 +527,7 @@ export function createKeyroomTextureAtlas(
     const c = Math.max(0, Math.min(1, t));
     return c * c * (3 - 2 * c);
   };
-  queueRowStrips(tasks, size, size >= 512 ? 4 : 8, (yStart, yEnd) => {
+  queueRowStrips(tasks, size, 1, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = 1 - y / size; // 0 = bottom, 1 = top (createTextureFromRgba flips Y)
       // Strictly zero at card edges (no rectangular seam on walls or lintel)
@@ -566,7 +576,7 @@ export function createKeyroomTextureAtlas(
   const oilBytes = new Uint8Array(oilSize * oilSize * 4);
   const oilStain = createEmptyTexture(oilSize, oilSize, THREE.SRGBColorSpace, 1, 1, true);
   const hOil = hashString('keyroom.oilStain');
-  queueRowStrips(tasks, oilSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, oilSize, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / oilSize;
       for (let x = 0; x < oilSize; x++) {
@@ -610,10 +620,16 @@ export function createKeyroomTextureAtlas(
   const courses = 5;
   const blocksPerRow = 4;
 
-  queueRowStrips(tasks, ashlarSize, 4, (yStart, yEnd) => {
-    for (let y = yStart; y < yEnd; y++) {
-      const v = y / ashlarSize;
-      for (let x = 0; x < ashlarSize; x++) {
+  const ashlarBandW = 256;
+  for (let y = 0; y < ashlarSize; y++) {
+    const rowY = y;
+    for (let x0 = 0; x0 < ashlarSize; x0 += ashlarBandW) {
+      const xStart = x0;
+      const xEnd = Math.min(ashlarSize, x0 + ashlarBandW);
+      tasks.push(() => {
+        const v = rowY / ashlarSize;
+        for (let x = xStart; x < xEnd; x++) {
+          const y = rowY;
         const u = x / ashlarSize;
 
         // Subtle hand-hewn joint irregularity (not wavy jelly)
@@ -692,12 +708,13 @@ export function createKeyroomTextureAtlas(
         ashlarAlbedo[idx + 2] = clampByte(b);
         ashlarAlbedo[idx + 3] = 255;
       }
+    });
     }
-  });
+  }
 
   // Wrapped 3x3 Sobel tangent-space normal map from ashlarHeight
   const normalStrength = 0.96;
-  queueRowStrips(tasks, ashlarSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, ashlarSize, 2, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ym = (y - 1 + ashlarSize) % ashlarSize;
       const yp = (y + 1) % ashlarSize;
@@ -727,10 +744,8 @@ export function createKeyroomTextureAtlas(
       }
     }
   });
-  tasks.push(() => {
-    commitRgbaToTexture(shellAshlarMap, ashlarAlbedo, ashlarSize, ashlarSize);
-    commitRgbaToTexture(shellAshlarNormal, ashlarNormal, ashlarSize, ashlarSize);
-  });
+  tasks.push(() => commitRgbaToTexture(shellAshlarMap, ashlarAlbedo, ashlarSize, ashlarSize));
+  tasks.push(() => commitRgbaToTexture(shellAshlarNormal, ashlarNormal, ashlarSize, ashlarSize));
 
   // 10. Rough-hewn dressed limestone trim (albedo + tangent-space normal) for gear-alcove and doorway frames (S07)
   // Monolithic chiseled stone grain + pinpoint pits + subtle weathered strata (no small brick grid on narrow jambs).
@@ -742,7 +757,7 @@ export function createKeyroomTextureAtlas(
   const frameStoneMap = createEmptyTexture(frameSize, frameSize, THREE.SRGBColorSpace, 1, 1);
   const frameStoneNormal = createEmptyTexture(frameSize, frameSize, THREE.NoColorSpace, 1, 1);
 
-  queueRowStrips(tasks, frameSize, 8, (yStart, yEnd) => {
+  queueRowStrips(tasks, frameSize, 1, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / frameSize;
       for (let x = 0; x < frameSize; x++) {
@@ -798,7 +813,7 @@ export function createKeyroomTextureAtlas(
   });
 
   const frameNormalStrength = 1.02;
-  queueRowStrips(tasks, frameSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, frameSize, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ym = (y - 1 + frameSize) % frameSize;
       const yp = (y + 1) % frameSize;
@@ -828,10 +843,8 @@ export function createKeyroomTextureAtlas(
       }
     }
   });
-  tasks.push(() => {
-    commitRgbaToTexture(frameStoneMap, frameAlbedo, frameSize, frameSize);
-    commitRgbaToTexture(frameStoneNormal, frameNormal, frameSize, frameSize);
-  });
+  tasks.push(() => commitRgbaToTexture(frameStoneMap, frameAlbedo, frameSize, frameSize));
+  tasks.push(() => commitRgbaToTexture(frameStoneNormal, frameNormal, frameSize, frameSize));
 
   // 11. Rough-hewn chiseled monolith sandstone (albedo + tangent-space normal) for pedestal & ceiling slab (S07)
   // Seam-free coarse desert limestone with horizontal sedimentary strata, chisel scoring, spalled pits, and mineral grain.
@@ -843,7 +856,7 @@ export function createKeyroomTextureAtlas(
   const monolithStoneMap = createEmptyTexture(monoSize, monoSize, THREE.SRGBColorSpace, 2, 2);
   const monolithStoneNormal = createEmptyTexture(monoSize, monoSize, THREE.NoColorSpace, 2, 2);
 
-  queueRowStrips(tasks, monoSize, 8, (yStart, yEnd) => {
+  queueRowStrips(tasks, monoSize, 1, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / monoSize;
       for (let x = 0; x < monoSize; x++) {
@@ -880,7 +893,7 @@ export function createKeyroomTextureAtlas(
   });
 
   const monoNormalStrength = 1.85;
-  queueRowStrips(tasks, monoSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, monoSize, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ym = (y - 1 + monoSize) % monoSize;
       const yp = (y + 1) % monoSize;
@@ -910,17 +923,15 @@ export function createKeyroomTextureAtlas(
       }
     }
   });
-  tasks.push(() => {
-    commitRgbaToTexture(monolithStoneMap, monoAlbedo, monoSize, monoSize);
-    commitRgbaToTexture(monolithStoneNormal, monoNormal, monoSize, monoSize);
-  });
+  tasks.push(() => commitRgbaToTexture(monolithStoneMap, monoAlbedo, monoSize, monoSize));
+  tasks.push(() => commitRgbaToTexture(monolithStoneNormal, monoNormal, monoSize, monoSize));
 
   // 12. Soft feathered hero-key contact shadow (128x64, strictly zero at all edges)
   const keyShadowW = 128;
   const keyShadowH = 64;
   const keyShadowBytes = new Uint8Array(keyShadowW * keyShadowH * 4);
   const keyShadowMap = createEmptyTexture(keyShadowW, keyShadowH, THREE.SRGBColorSpace, 1, 1, true);
-  queueRowStrips(tasks, keyShadowH, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, keyShadowH, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       // World offset in plane coordinates: x in [-0.25, +0.25], z in [-0.13, +0.13]
       const v = (y + 0.5) / keyShadowH;
@@ -977,7 +988,7 @@ export function createKeyroomTextureAtlas(
   const moundBytes = new Uint8Array(moundSize * moundSize * 4);
   const sandMoundMap = createEmptyTexture(moundSize, moundSize, THREE.SRGBColorSpace, 1, 1, true);
   const moundHash = hashString('keyroom_sand_mound_grain');
-  queueRowStrips(tasks, moundSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, moundSize, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ny = (y + 0.5) / moundSize * 2 - 1;
       for (let x = 0; x < moundSize; x++) {
@@ -1031,7 +1042,7 @@ export function createKeyroomTextureAtlas(
   const sootBytes = new Uint8Array(sootSize * sootSize * 4);
   const sootPlumeMap = createEmptyTexture(sootSize, sootSize, THREE.SRGBColorSpace, 1, 1, true);
   const sootHash = hashString('keyroom-soot-plume');
-  queueRowStrips(tasks, sootSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, sootSize, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       // v = 0 at bottom (near flame), v = 1 at top (rising smoke fan)
       const v = 1 - y / (sootSize - 1);
@@ -1071,11 +1082,11 @@ export function createKeyroomTextureAtlas(
 
   let ready: Promise<void>;
   if (!deferGeneration) {
-    const t0 = realNowMs();
+    const t0 = clockFn();
     for (let i = 0; i < tasks.length; i++) {
       tasks[i]();
     }
-    tickDurationsMs.push(realNowMs() - t0);
+    tickDurationsMs.push(clockFn() - t0);
     ready = Promise.resolve();
   } else {
     ready = (async () => {
@@ -1083,11 +1094,13 @@ export function createKeyroomTextureAtlas(
       let idx = 0;
       while (idx < tasks.length) {
         if (disposed) return;
-        const sliceStart = realNowMs();
+        const sliceStart = clockFn();
+        let sliceNow = sliceStart;
         do {
           tasks[idx++]();
-        } while (idx < tasks.length && realNowMs() - sliceStart < tickBudgetMs);
-        const sliceDt = realNowMs() - sliceStart;
+          sliceNow = clockFn();
+        } while (idx < tasks.length && sliceNow - sliceStart < tickBudgetMs);
+        const sliceDt = sliceNow - sliceStart;
         tickDurationsMs.push(sliceDt);
         try {
           if (typeof performance !== 'undefined' && typeof performance.measure === 'function') {
@@ -1149,6 +1162,7 @@ export function createKeyroomTextureAtlas(
     ready,
     getMaxTickMs: () => (tickDurationsMs.length === 0 ? 0 : Math.max(...tickDurationsMs)),
     getTickCount: () => tickDurationsMs.length,
+    getTickDurationsMs: () => tickDurationsMs.slice(),
     dispose: () => {
       disposed = true;
       for (const s of sets) {
