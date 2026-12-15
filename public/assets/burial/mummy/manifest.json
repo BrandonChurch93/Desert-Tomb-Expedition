@@ -3,7 +3,7 @@
   "state": "in work",
   "mapSize": 2048,
   "emissive": false,
-  "source": "MPFB v2.0.18 CC0 base mesh and rig (the body under the wrap); all else made by pipeline/blender/mummy/build_mummy.py",
+  "source": "treasure_piles built by pipeline/burial/build_treasure_piles.py (deterministic pure-Python, zero bpy); mummy from MPFB v2.0.18 CC0 base mesh",
   "assets": {
     "treasure_piles": {
       "model": "treasure_piles.glb",
@@ -12,7 +12,7 @@
         "treasure_piles_normal.png",
         "treasure_piles_orm.png"
       ],
-      "triangles": 7324,
+      "triangles": 5488,
       "drawCalls": 1,
       "materials": 1,
       "originWorld": [
@@ -24,26 +24,26 @@
       "mounds": [
         {
           "min": [
-            -2.9699,
-            -0.036,
-            -1.2031
+            -2.9417,
+            -0.025,
+            -1.1406
           ],
           "max": [
-            -1.8991,
-            0.8844,
-            0.3294
+            -1.9531,
+            0.8902,
+            0.3093
           ]
         },
         {
           "min": [
-            1.889,
-            -0.0355,
-            -1.2031
+            1.9319,
+            -0.025,
+            -1.1456
           ],
           "max": [
-            2.9955,
-            0.9113,
-            0.3374
+            2.9116,
+            0.8902,
+            0.3099
           ]
         }
       ]
@@ -89,20 +89,20 @@
   },
   "files": {
     "treasure_piles.glb": {
-      "bytes": 278808,
-      "sha256": "18491de7f66f491a147a82fc31909803001b0169b8d0170a5c1bcd4a0ab2a798"
+      "bytes": 237052,
+      "sha256": "4b73212c13e453aba7305e64dca9a7ad5ff8103254648eabeb26d1fed0766afb"
     },
     "treasure_piles_albedo.png": {
-      "bytes": 3664136,
-      "sha256": "28c6fd0a1b6b3c905e5064ef1eec5bd045fd44ec97c17dfe703d120c23ac9269"
+      "bytes": 2875906,
+      "sha256": "4a8c17378dae1b45195637a36891b347b0a810292bbf65714207fac4440c647e"
     },
     "treasure_piles_normal.png": {
-      "bytes": 7672229,
-      "sha256": "e2dbe96b5ebc26d543daa78a6ad6eb322f493795ea06968ef5316083e8792729"
+      "bytes": 4383880,
+      "sha256": "1cd303c74575bc80747562d90cc6b86c91c1ecd78b3e94f36b13aafbafd353fc"
     },
     "treasure_piles_orm.png": {
-      "bytes": 4325024,
-      "sha256": "b33cd16c81ae90fa2ebffa19ebfa2eba3484495882f2146c019a0f737f57c326"
+      "bytes": 2873056,
+      "sha256": "68d9f8936494936a4a0719ca0a9a4a1a0b20d233a7cc553802b988501e3096de"
     },
     "mummy.glb": {
       "bytes": 324984,
@@ -121,5 +121,5 @@
       "sha256": "206417bd413deb63a5f67c90bc09bbcd4aa0098f265a2b3a2abf6fee63e2e22b"
     }
   },
-  "totalBytes": 22091206
+  "totalBytes": 16520903
 }

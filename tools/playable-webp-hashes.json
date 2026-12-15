@@ -178,22 +178,22 @@
       "twinBytes": 20600
     },
     "burial/mummy/treasure_piles_albedo.png": {
-      "sourceSha256": "28c6fd0a1b6b3c905e5064ef1eec5bd045fd44ec97c17dfe703d120c23ac9269",
-      "twinSha256": "5375b1b265c7316695b1b78a31e340e2bb2257142feeb93246d0210291eb8cf4",
-      "sourceBytes": 3664136,
-      "twinBytes": 97402
+      "sourceSha256": "4a8c17378dae1b45195637a36891b347b0a810292bbf65714207fac4440c647e",
+      "twinSha256": "105f186949ce346e75ac065ddd31f3e52c5cf2a5142f592dc07e7071aeea6c0f",
+      "sourceBytes": 2875906,
+      "twinBytes": 101936
     },
     "burial/mummy/treasure_piles_normal.png": {
-      "sourceSha256": "e2dbe96b5ebc26d543daa78a6ad6eb322f493795ea06968ef5316083e8792729",
-      "twinSha256": "be6b09a23729b8fa2f13aa051b3007e1dc18f61b899a51e7ffeee1577fb9b258",
-      "sourceBytes": 7672229,
-      "twinBytes": 381298
+      "sourceSha256": "1cd303c74575bc80747562d90cc6b86c91c1ecd78b3e94f36b13aafbafd353fc",
+      "twinSha256": "eadf4a8c37b02d304efe05a4eda547290bcfc2118661b1f74d0009461988681a",
+      "sourceBytes": 4383880,
+      "twinBytes": 161438
     },
     "burial/mummy/treasure_piles_orm.png": {
-      "sourceSha256": "b33cd16c81ae90fa2ebffa19ebfa2eba3484495882f2146c019a0f737f57c326",
-      "twinSha256": "856440e4359d197d0a297fa324b42a37cdb23f3bf2dd6dbe2bb7ffe0716e1fee",
-      "sourceBytes": 4325024,
-      "twinBytes": 145870
+      "sourceSha256": "68d9f8936494936a4a0719ca0a9a4a1a0b20d233a7cc553802b988501e3096de",
+      "twinSha256": "f72039dcc669000668af47942df2f0db12b3ceb0948b3644201f96813b42d829",
+      "sourceBytes": 2873056,
+      "twinBytes": 84078
     },
     "camp/front_albedo.png": {
       "sourceSha256": "37261884454128b80d051a6648e473540d220eeae3b4baec8319d40718539ef4",
