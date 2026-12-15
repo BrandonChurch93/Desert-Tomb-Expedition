@@ -395,6 +395,19 @@ export function makeScorpionChitin(
         }
         #endif`,
       );
+    } else if (leg || tail || (!telson && !chelicera)) {
+      const normChunk = '#include <normal_fragment_maps>';
+      shader.fragmentShader = shader.fragmentShader.replace(
+        normChunk,
+        `#ifdef USE_NORMALMAP_TANGENTSPACE
+        {
+          vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+          float nearBlend = smoothstep(1.60, 3.20, vScorpCamDist);
+          mapN.xy *= normalScale * mix(0.08, 1.0, nearBlend);
+          normal = normalize( tbn * mapN );
+        }
+        #endif`,
+      );
     }
     // Reuse the ORM sample already fetched by roughnessmap_fragment (aoMap === roughnessMap === orm, uv1 === uv)
     // and replace pow()+exp2() computeSpecularOcclusion with a fast zero-transcendental polynomial curve.
@@ -722,7 +735,7 @@ function fairClawPalmSurface(geo: THREE.BufferGeometry): void {
  * and runs two welded-graph Laplacian relaxation passes on curved pincer palms/wrists
  * so close-up foreground claws show zero polygonal facet edges without altering silhouette.
  */
-function smoothSplitClawNormals(geo: THREE.BufferGeometry): void {
+function smoothSplitClawNormals(geo: THREE.BufferGeometry, passes = 2, minDot = 0.18): void {
   const posAttr = geo.getAttribute('position');
   const normAttr = geo.getAttribute('normal');
   if (!posAttr || !normAttr || posAttr.count !== normAttr.count) return;
@@ -784,13 +797,13 @@ function smoothSplitClawNormals(geo: THREE.BufferGeometry): void {
   const accX = new Float32Array(uidCount);
   const accY = new Float32Array(uidCount);
   const accZ = new Float32Array(uidCount);
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < passes; pass++) {
     accX.fill(0); accY.fill(0); accZ.fill(0);
     for (let e = 0; e < edgeA.length; e++) {
       const a = edgeA[e];
       const b = edgeB[e];
       const dot = ux[a] * ux[b] + uy[a] * uy[b] + uz[a] * uz[b];
-      if (dot >= 0.18) {
+      if (dot >= minDot) {
         accX[a] += ux[b]; accY[a] += uy[b]; accZ[a] += uz[b];
         accX[b] += ux[a]; accY[b] += uy[a]; accZ[b] += uz[a];
       }
@@ -851,7 +864,13 @@ export async function loadScorpionHeroIntoRig(
         fairClawPalmSurface(geo);
       }
       if (surfaceKind === 'claw' || surfaceKind === 'telson') {
-        smoothSplitClawNormals(geo);
+        smoothSplitClawNormals(geo, 2, 0.18);
+      } else if (
+        surfaceKind === 'leg' ||
+        key === 'scorpion_carapace' ||
+        key.startsWith('scorpion_tail_mesh_')
+      ) {
+        smoothSplitClawNormals(geo, 6, -0.15);
       }
       // Ensure uv1 exists for Three.js aoMap compatibility across versions
       const uv = geo.getAttribute('uv');
