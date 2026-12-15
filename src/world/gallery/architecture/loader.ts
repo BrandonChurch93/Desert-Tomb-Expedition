@@ -619,6 +619,49 @@ if (vGalleryPoolPos.z > -71.25 && abs(vGalleryPoolPos.x) < 1.20) {
   material.needsUpdate = true;
 }
 
+/**
+ * Lays the sand's maps in square tiles, and says by how much it stretched their reach across the hall (1 = it was
+ * square already and nothing was changed).
+ *
+ * The sand sheet as it ships lays one tile of its maps 8.8 m across the hall and 3.5 m along it, so every grain and
+ * ripple painted in them was drawn out 2.5 times across the hall. Seen low and near (the sand at the foot of the
+ * plinths in the gallery and scorpion views) the grain read as short hairs lying across the hall, like a hide, not as
+ * sand. Here the tile's reach across the hall is made equal to its reach along it; the maps repeat, the sheet's
+ * second set of coordinates (its baked light) is left alone, and the file itself is not changed.
+ */
+export function laySandMapsSquare(geometry: THREE.BufferGeometry): number {
+  const position = geometry.getAttribute('position');
+  const uv = geometry.getAttribute('uv');
+  if (!position || !uv || position.count === 0) return 1;
+  let xLo = Infinity;
+  let xHi = -Infinity;
+  let zLo = Infinity;
+  let zHi = -Infinity;
+  let uLo = Infinity;
+  let uHi = -Infinity;
+  let vLo = Infinity;
+  let vHi = -Infinity;
+  for (let i = 0; i < position.count; i++) {
+    xLo = Math.min(xLo, position.getX(i));
+    xHi = Math.max(xHi, position.getX(i));
+    zLo = Math.min(zLo, position.getZ(i));
+    zHi = Math.max(zHi, position.getZ(i));
+    uLo = Math.min(uLo, uv.getX(i));
+    uHi = Math.max(uHi, uv.getX(i));
+    vLo = Math.min(vLo, uv.getY(i));
+    vHi = Math.max(vHi, uv.getY(i));
+  }
+  // tiles per metre: across the hall (u over x) and along it (v over z)
+  const across = (uHi - uLo) / (xHi - xLo);
+  const along = (vHi - vLo) / (zHi - zLo);
+  if (!(across > 0) || !(along > 0) || !Number.isFinite(across) || !Number.isFinite(along)) return 1;
+  const stretch = along / across;
+  if (Math.abs(stretch - 1) < 1e-3) return 1;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * stretch);
+  uv.needsUpdate = true;
+  return stretch;
+}
+
 function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
@@ -1008,6 +1051,8 @@ export async function loadGalleryArchitecture(
         material.color.setRGB(tint[0], tint[1], tint[2]);
         applyGalleryGrounding(material, polishUniforms, 'floor');
         if (partName === 'sand') {
+          // one tile of the sand's maps reaches as far across the hall as along it (see the function)
+          laySandMapsSquare(geom);
           applySandEdgeFeather(material);
         } else {
           applySouthDoorThreshold(material);
