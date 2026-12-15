@@ -2540,29 +2540,37 @@
           "unit": "bridge",
           "id": "bridge.shaft",
           "name": "Shaft",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge.glb",
+              "sha256": "92289d68bde7d8fa35ca7a54d86a9736edbc9d552db9841404e86d560bb6afdd"
             },
             {
-              "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
+              "path": "public/assets/bridge_keyroom/blocks_albedo.png",
+              "sha256": "515c5584452ed9c790208c1a0f8bdf3d8343918f37e1537c9e1cabd2bebd414d"
             },
             {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+              "path": "public/assets/bridge_keyroom/blocks_normal.png",
+              "sha256": "0e63414a4268ea681d42ff9e296e67389ca8f1ac8f7cb1861d60286f8f97308f"
             },
             {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+              "path": "public/assets/bridge_keyroom/blocks_orm.png",
+              "sha256": "d0780800d5c0f306ba72ed0e1f8aa93d9d6f09d86464b26c7b4a4a2c950cace5"
             },
             {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "path": "public/assets/bridge_keyroom/slab_albedo.png",
+              "sha256": "522ad8e947d94027cbd821678e28bfab5189d206a6e14f82a29df8f96f773623"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_normal.png",
+              "sha256": "59a5a137a813c7b5f52fbe082d1a138a8f28585cc57ca63bfd8500cb70ff7161"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_orm.png",
+              "sha256": "c4db78c87fafd453a7f3c9b32dcfd06803a0bed508e205afb27d4b1134ec22ee"
             }
           ],
           "standInSha256": {
@@ -2572,7 +2580,9 @@
             "src/world/bridge/spec.ts": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5",
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built Blade Bridge chasm shell (bk_bridge_shell_1/2) in public/assets/bridge_keyroom/bridge.glb with baked sandstone blocks and slab PBR maps, loaded by src/world/bridge/index.ts via src/world/bridge_keyroom/loader.ts",
+          "sourceBranch": "candidate/bridge-shaft-built-509",
+          "sourceCommit": "c312e3ef0b6520d1c20a001759796a4aad6cfff4"
         },
         {
           "unit": "bridge",

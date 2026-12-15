@@ -574,3 +574,14 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/burial/garlands/dried_flower_garlands_normal.png` — 1024×1024 tangent-space Y-up botanical vein and scale normal map.
 - `public/assets/burial/garlands/dried_flower_garlands_orm.png` — 1024×1024 ORM map (R=AO, G=Roughness, B=Metalness).
 - Loaded by `src/world/burial/garlandsLoader.ts` (`BURIAL_GARLANDS_URLS`), replacing the code-drawn procedural garlands in `mummyLoader.ts` and hiding code stand-in `burial_body_garlands`. Marked `built` in `parts/PARTS.json`.
+
+### Blade Bridge Chasm Shell (`bridge.shaft`)
+
+- `public/assets/bridge_keyroom/bridge.glb` — Blender-built Blade Bridge chasm shell (`bk_bridge_shell_1`, `bk_bridge_shell_2`: walls, ledges, far wall with doorway, ceiling), authored in-repo (`c312e3ef0b6520d1c20a001759796a4aad6cfff4`).
+- `public/assets/bridge_keyroom/blocks_albedo.png` — 2048×2048 baked sandstone block masonry albedo map.
+- `public/assets/bridge_keyroom/blocks_normal.png` — 2048×2048 baked sandstone block masonry normal map.
+- `public/assets/bridge_keyroom/blocks_orm.png` — 2048×2048 baked sandstone block masonry ORM map.
+- `public/assets/bridge_keyroom/slab_albedo.png` — 2048×2048 baked dressed sandstone slab albedo map.
+- `public/assets/bridge_keyroom/slab_normal.png` — 2048×2048 baked dressed sandstone slab normal map.
+- `public/assets/bridge_keyroom/slab_orm.png` — 2048×2048 baked dressed sandstone slab ORM map.
+- Loaded by `src/world/bridge/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/bridge/assetManifest.ts`); hides code stand-ins `bridge_chasm_walls`, `bridge_ledges_stone`, `bridge_far_wall_stone`, `bridge_ceiling_stone`. Marked `built` in `parts/PARTS.json`.
