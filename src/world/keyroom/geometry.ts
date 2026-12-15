@@ -769,7 +769,7 @@ export function buildKeyroomGeometry(
     materials.keyBronze,
     { solidName: 'Key on the pedestal', kind: 'prop', moves: true },
   );
-  keyMesh.position.set(0, 1.03, 0);
+  keyMesh.position.set(0, 1.004, 0);
   keyPedestal.add(keyMesh);
 
   // Soft feathered contact shadow directly under the resting hero key (hides when key is taken)
