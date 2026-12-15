@@ -4435,29 +4435,53 @@
           "unit": "burial",
           "id": "burial.gold-sheet-walls-of-the-burial-chamber",
           "name": "Gold sheet walls of the burial chamber",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 3 visible; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_side_sun_disks.glb",
+              "sha256": "09343efba678565b9b605d7fb53df310bf9c397cda4de6904269c1b7b8948392"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_star_vault_cove.glb",
+              "sha256": "2aa75e1599b9aa35e72b17a8af7cd5cf1477101ec8fa0815f68740746df8b28e"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_gold_albedo.png",
+              "sha256": "ab7fad14487d7190674a912ea9352b6bf16600eca75fb7f81cf8645d8df63277"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_gold_normal.png",
+              "sha256": "90223e896ca94c041eda19ee8b3af6765364e119ad5ae97de22fa44f732bd19c"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_gold_orm.png",
+              "sha256": "42cdf7a486078a79147d1ba5605ecf53e16b8242cd81942b0b690e25a12826d5"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_star_albedo.png",
+              "sha256": "0aace857c365bb1c2aff4b357b1cf9c28e658abbc9609dc3216c36fce737b810"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_star_normal.png",
+              "sha256": "898412f30d24027aeebbbff4d4bd501c69da87b25948df2634d66e0add957b14"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_star_orm.png",
+              "sha256": "6496cbafe10c2749784b0825ec6733ce866449b59476b1662303a848c3ae30d3"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_albedo.png",
+              "sha256": "2a4bf8a34ff52023968face6af52fe23c4060a603dd5468f7f91bbbb3b662d73"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_normal.png",
+              "sha256": "8fc409d92803d69077ca1570a4b1dec5f97170c9d5895d07faa87e1dd0d1c635"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_trim_orm.png",
+              "sha256": "3a38668e442c14bc3c7f95a3f61ad63a71c663be6eb187f047b2d95b2864d1b5"
             }
           ],
           "standInSha256": {
@@ -4467,7 +4491,21 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built by pipeline/burial/build_gold_walls.py (burial_side_sun_disks.glb + burial_star_vault_cove.glb + 1024px hammered gold/star & 512x256 trim PBR maps); Judge FULL LOOK PASS (Rule 490-N EQUAL, both tiers, all 5 views) & Hands paired timing CLEARED on 096369a4; re-cut onto 3d068223 per Ruling 492a #3",
+          "script": "pipeline/burial/build_gold_walls.py",
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_gold_albedo.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_gold_normal.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_gold_orm.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_star_albedo.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_star_normal.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_star_orm.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_trim_albedo.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_trim_normal.png": "pipeline/burial/build_gold_walls.py",
+            "public/assets/burial/chamber/burial_trim_orm.png": "pipeline/burial/build_gold_walls.py"
+          },
+          "sourceBranch": "candidate/burial-gold-walls-490",
+          "sourceCommit": "096369a4c5a607a61b6feb48d9fb553772cf7a57"
         },
         {
           "unit": "burial",

@@ -444,3 +444,19 @@ The doorway uses stepped, UV-mapped stone piers and a cornice around the existin
 Status 167, Work in Progress 2915–2923: these are lossless views of renderer pixels, not new artwork or a visual grade. The original `*.rgba` members and their records remain unaltered in `proof/keyroom/round22/diag/{diag-runs-r22,late-r22}.tar.gz` at `a865b832d5d416316b86a940d5c30046e801d44e`. The ordinary runs are 128 × 72; the two late runs are 1280 × 720.
 
 To reproduce a view, take the member bytes in order, confirm their SHA-256 against the companion `record.json`, and require exactly width × height × 4 bytes. Open as unsigned 8-bit RGBA with Pillow `Image.frombytes("RGBA", (width, height), raw)`, then save as PNG with `compress_level=4`. No flip, resizing, color change, overlay, or extra processing. Reopen the PNG and compare its RGBA bytes with the original member. Identical readbacks share a picture; differing ones are kept, including both large runs.
+
+### Burial Chamber Gold Sheet Walls, Star Vault & Trim (`burial.gold-sheet-walls-of-the-burial-chamber`)
+
+- Script: `pipeline/burial/build_gold_walls.py` (pure Python, zero `bpy`, deterministic two-run byte-identical SHA-256).
+- `public/assets/burial/chamber/burial_side_sun_disks.glb` — side-wall winged sun disks (2,800 tris, 1 draw call).
+- `public/assets/burial/chamber/burial_star_vault_cove.glb` — continuous starry barrel-vault cove (192 tris, 1 draw call).
+- `public/assets/burial/chamber/burial_gold_albedo.png` — hammered gold sheet walls albedo (1024×1024, 617.5 texels/m).
+- `public/assets/burial/chamber/burial_gold_normal.png` — hammered gold sheet walls normal (1024×1024, 617.5 texels/m).
+- `public/assets/burial/chamber/burial_gold_orm.png` — hammered gold sheet walls ORM (1024×1024, 617.5 texels/m).
+- `public/assets/burial/chamber/burial_star_albedo.png` — starry midnight-blue ceiling albedo (1024×1024, 409.6 texels/m).
+- `public/assets/burial/chamber/burial_star_normal.png` — starry midnight-blue ceiling normal (1024×1024, 409.6 texels/m).
+- `public/assets/burial/chamber/burial_star_orm.png` — starry midnight-blue ceiling ORM (1024×1024, 409.6 texels/m).
+- `public/assets/burial/chamber/burial_trim_albedo.png` — basalt & gold-leaf trim albedo (512×256, 914.1 texels/m).
+- `public/assets/burial/chamber/burial_trim_normal.png` — basalt & gold-leaf trim normal (512×256, 914.1 texels/m).
+- `public/assets/burial/chamber/burial_trim_orm.png` — basalt & gold-leaf trim ORM (512×256, 914.1 texels/m).
+- Loaded by `src/world/burial/chamber/loader.ts`. Marked `built` in `parts/PARTS.json` after Judge COMBINED PASS on `096369a4`.
