@@ -2,7 +2,9 @@
 // All textures come from createCampTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
+import { isPlayOnlyBuild } from '../../core/playableWebp';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
+import type { CampTier } from './spec';
 import type { CampTextureAtlas } from './textures';
 
 export interface CampMaterials {
@@ -12,11 +14,15 @@ export interface CampMaterials {
   readonly flameCore: THREE.MeshBasicMaterial;
   readonly flameOuter: THREE.MeshBasicMaterial;
   readonly desertHaze: THREE.MeshBasicMaterial;
+  readonly desertHazeReady: Promise<boolean>;
   readonly dustMotes: THREE.MeshBasicMaterial;
   readonly dispose: () => void;
 }
 
-export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
+export function createCampMaterials(
+  atlas: CampTextureAtlas,
+  tier: CampTier = 'rough',
+): CampMaterials {
   const groundShadow = new THREE.MeshBasicMaterial({
     name: 'camp_ground_shadow',
     map: atlas.groundShadowMap,
@@ -266,48 +272,59 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     blending: THREE.AdditiveBlending,
   });
 
-  // Wide, wind-streaked golden desert sand-drift veil texture (feathered top edge + broken wind-gust wisps along length)
-  const hazeW = 64;
-  const hazeH = 32;
-  const hazeRgba = new Uint8Array(hazeW * hazeH * 4);
-  for (let y = 0; y < hazeH; y++) {
-    const v = y / (hazeH - 1); // 0 = bottom (dune crest), 1 = top (sky)
-    // Soft bottom entry + long, deeply feathered top rolloff so the veil dissolves cleanly instead of forming a strip
-    const bottomFade = Math.pow(Math.min(1, v / 0.28), 1.45);
-    const topFade = Math.pow(Math.max(0, 1 - v), 2.45);
-    const edgeV = bottomFade * topFade * 2.15;
-    for (let x = 0; x < hazeW; x++) {
-      const u = x / (hazeW - 1);
-      const nx = u * 2 - 1;
-      const edgeU = Math.pow(Math.max(0, 1 - nx * nx), 2.1);
-      // Organic wind-gust pockets along length so the dust breaks up into drifting wisps rather than an even band
-      const gustA = 0.5 + 0.5 * Math.sin(u * Math.PI * 3.2 + 0.4 + v * 1.4);
-      const gustB = 0.5 + 0.5 * Math.sin(u * Math.PI * 6.8 - v * Math.PI * 2.6 + 1.1);
-      const fineWisp = 0.5 + 0.5 * Math.sin(v * Math.PI * 7.0 + u * Math.PI * 4.0);
-      const streak = (0.28 + 0.44 * gustA + 0.28 * gustB) * (0.72 + 0.28 * fineWisp);
-      const alpha = Math.min(1, Math.max(0, edgeU * edgeV * streak));
-      const idx = (y * hazeW + x) * 4;
-      hazeRgba[idx] = 238;
-      hazeRgba[idx + 1] = 184;
-      hazeRgba[idx + 2] = 114;
-      hazeRgba[idx + 3] = Math.round(alpha * 255);
-    }
-  }
-  const hazeTex = new THREE.DataTexture(hazeRgba, hazeW, hazeH, THREE.RGBAFormat);
-  hazeTex.colorSpace = THREE.SRGBColorSpace;
-  hazeTex.magFilter = THREE.LinearFilter;
-  hazeTex.minFilter = THREE.LinearFilter;
-  hazeTex.generateMipmaps = false;
-  hazeTex.needsUpdate = true;
+  // Baked wind-sheared golden desert sand-drift plume texture (pipeline/camp/bake_desert_haze.py)
+  const fallbackHaze = new THREE.DataTexture(new Uint8Array([232, 184, 118, 0]), 1, 1, THREE.RGBAFormat);
+  fallbackHaze.colorSpace = THREE.SRGBColorSpace;
+  fallbackHaze.needsUpdate = true;
 
   const desertHaze = new THREE.MeshBasicMaterial({
     name: 'camp_desert_haze',
-    map: hazeTex,
+    map: fallbackHaze,
     transparent: true,
-    opacity: 0.095,
+    opacity: 0.25,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+
+  let loadedHazeTex: THREE.Texture | null = null;
+  let disposedHaze = false;
+  const canLoadBrowserTexture =
+    typeof window !== 'undefined' && typeof document !== 'undefined';
+  const hazeUrl =
+    tier === 'rough' || isPlayOnlyBuild()
+      ? '/assets/camp/camp_desert_haze_playable.webp'
+      : '/assets/camp/camp_desert_haze.png';
+
+  const desertHazeReady: Promise<boolean> = canLoadBrowserTexture
+    ? new Promise<boolean>((resolve) => {
+        const loader = new THREE.TextureLoader();
+        loader.load(
+          hazeUrl,
+          (tex) => {
+            if (disposedHaze) {
+              tex.dispose();
+              resolve(false);
+              return;
+            }
+            tex.flipY = false;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.magFilter = THREE.LinearFilter;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.needsUpdate = true;
+            loadedHazeTex = tex;
+            desertHaze.map = tex;
+            desertHaze.needsUpdate = true;
+            resolve(true);
+          },
+          undefined,
+          () => {
+            resolve(false);
+          },
+        );
+      })
+    : Promise.resolve(false);
 
   const dustMotes = new THREE.MeshBasicMaterial({
     name: 'camp_dust_motes',
@@ -334,9 +351,12 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     flameCore,
     flameOuter,
     desertHaze,
+    desertHazeReady,
     dustMotes,
     dispose: () => {
-      hazeTex.dispose();
+      disposedHaze = true;
+      fallbackHaze.dispose();
+      loadedHazeTex?.dispose();
       skyTex.dispose();
       beamTex.dispose();
       for (const m of all) m.dispose();

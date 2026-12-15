@@ -737,24 +737,28 @@
           "unit": "camp",
           "id": "camp.desert-haze-wisps",
           "name": "Dig camp desert haze wisps",
-          "state": "stand-in",
-          "method": "code",
-          "notes": "area: 1; code-drawn desert sand-drift haze wisps (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in until made version is cleared and joined",
+          "state": "built",
+          "method": "baked",
+          "notes": "area: 1; baked wind-sheared sunset sand-drift haze texture (pipeline/camp/bake_desert_haze.py -> camp_desert_haze.png + camp_desert_haze_playable.webp) under Ruling 507e (2b) #2",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+              "path": "public/assets/camp/camp_desert_haze.png",
+              "sha256": "011d334f48556762246f2c2d9cc314de8b39dfeb484008815c5b9e11f9f537fb"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+              "path": "public/assets/camp/camp_desert_haze_playable.webp",
+              "sha256": "857463070e0ba13c7d928bd32926069519c09fcc42d260ab7f547ed713b8ea55"
+            },
+            {
+              "path": "pipeline/camp/bake_desert_haze.py",
+              "sha256": "825dabc661c99da93f1cb4ca32de8ccb707b187dba7c11313e3b21c1dc4ef683"
             }
           ],
           "standInSha256": {
             "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
             "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
           },
-          "note": "Stand-in code-drawn desert haze wisps (camp_desert_haze_wisps); split into its own row under Ruling 507e (2c)."
+          "note": "Baked wind-sheared golden desert haze wisps texture (camp_desert_haze.png + camp_desert_haze_playable.webp) replacing code-drawn DataTexture under Ruling 507e (2b) #2."
         },
         {
           "unit": "camp",
