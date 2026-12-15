@@ -936,8 +936,12 @@ export class BlockoutScene {
       // Stage 3a (Door 5): pull scorpion and burial right after gallery_kings_near, ahead of gallery_kings_far.
       await drainTwo(['gallery_scorpion', 'burial']);
       if (this.disposed) return;
-      // Stage 3b (Post-Door-5): pull escape (post-mask gate) and gallery_kings_far in parallel.
-      await drainTwo(['escape', 'gallery_kings_far']);
+      // Stage 3b (Post-Door-5): pull escape solo before gallery_kings_far so the small escape
+      // textures/meshes (sand_flood_*.webp, fallen_king_waist_break.glb + albedo) finish before
+      // the 14.8 MB far-kings pack starts and never queue behind it at 10 Mbps (Ruling 498f).
+      await this.triggerGroupById('escape', null);
+      if (this.disposed) return;
+      await this.triggerGroupById('gallery_kings_far', null);
     })();
   }
 
@@ -990,10 +994,13 @@ export class BlockoutScene {
     if (z <= -50.0 && this.earlierGroupsReady('burial')) {
       void this.triggerGroupById('burial', z);
     }
-    // Burial approach / Door 5 (z <= -95) -> ensure escape & far kings start once burial is ready
+    // Burial approach / Door 5 (z <= -95) -> start escape once burial is ready; only start
+    // gallery_kings_far after escape is ready so small escape files never queue behind it.
     if (z <= -95.0 && this.deferredGroups.get('burial')?.status.ready === true) {
       void this.triggerGroupById('escape', z);
-      void this.triggerGroupById('gallery_kings_far', z);
+      if (this.deferredGroups.get('escape')?.status.ready === true) {
+        void this.triggerGroupById('gallery_kings_far', z);
+      }
     }
     // Inside Burial Chamber (z <= -103.5) -> always ensure escape is loading regardless of far kings
     if (z <= -103.5) {
