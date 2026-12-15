@@ -7,9 +7,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
-import { hash01, type TorchFireState } from './flicker';
+import { type TorchFireState } from './flicker';
 
 const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_motes.glb';
+
+/** Exported glTF 2.0 POINTS cloud for `gallery.near-field-embers` (built by `pipeline/gallery/build_near_field_embers.py`). */
+export const GALLERY_NEAR_FIELD_EMBERS_GLB = {
+  url: '/assets/gallery/air/near_field_embers.glb',
+  script: 'pipeline/gallery/build_near_field_embers.py',
+  bytes: 7896,
+  sha256: '458d1c1ebc2937f1ff2d7451a3d5f7907372550691583f41bdd623fd600a9c7a',
+  count: 230,
+} as const;
 
 /**
  * The lit dust's one table: the made map (rendered in Blender by pipeline/blender/gallery_hall/make_lit_air_dust.py,
@@ -349,8 +358,6 @@ const ROLLING_DUST_FRAG = /* glsl */ `
 `;
 
 // --- 4. Deterministic low near-field drifting embers (LOOK foreground sparks near plinths & flagstones) ---
-
-const NEAR_EMBER_COUNT = 230;
 
 const EMBER_VERT = /* glsl */ `
   attribute vec3 aBasePos;
@@ -904,38 +911,13 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         console.error(`gallery lit air: ${SHAPED_HAZE_VEIL_GLB} did not load`, err);
       });
   }
-  const mapsReady: Promise<void> = Promise.all([dustMapReady, rollingDustReady, shapedVeilReady]).then(() => undefined);
 
-  // --- 5. Deterministic low near-field drifting embers (single draw call, gated by active lit torches) ---
-  const ePos = new Float32Array(NEAR_EMBER_COUNT * 3);
-  const eBase = new Float32Array(NEAR_EMBER_COUNT * 3);
-  const eParams = new Float32Array(NEAR_EMBER_COUNT * 4);
-  for (let ei = 0; ei < NEAR_EMBER_COUNT; ei++) {
-    const h0 = hash01(seed, ei * 97 + 13, 101);
-    const h1 = hash01(seed, ei * 97 + 29, 103);
-    const h2 = hash01(seed, ei * 97 + 43, 107);
-    const h3 = hash01(seed, ei * 97 + 61, 109);
-    const h4 = hash01(seed, ei * 97 + 79, 113);
-    // Distribute across near foreground (near left/right plinths and center flagstones: z in -71.2..-84.0)
-    const bx = (h0 * 2.0 - 1.0) * 3.75;
-    const by = floorY + 0.08 + h1 * 1.20;
-    const bz = -71.2 - Math.pow(h2, 1.10) * 12.8;
-    ePos[ei * 3 + 0] = bx;
-    ePos[ei * 3 + 1] = by;
-    ePos[ei * 3 + 2] = bz;
-    eBase[ei * 3 + 0] = bx;
-    eBase[ei * 3 + 1] = by;
-    eBase[ei * 3 + 2] = bz;
-    eParams[ei * 4 + 0] = h3; // speed
-    eParams[ei * 4 + 1] = h4; // phase
-    eParams[ei * 4 + 2] = 0.042 + 0.068 * hash01(seed, ei * 53 + 7, 127); // size (matches LOOK 3..14 px embers)
-    eParams[ei * 4 + 3] = 0.14 + 0.24 * hash01(seed, ei * 71 + 11, 131); // lateral drift amp
-  }
-  const emberGeo = new THREE.BufferGeometry();
-  emberGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
-  emberGeo.setAttribute('aBasePos', new THREE.BufferAttribute(eBase, 3));
-  emberGeo.setAttribute('aSeedParams', new THREE.BufferAttribute(eParams, 4));
-  emberGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, floorY + 0.8, -77.5), 14);
+  // --- 5. Deterministic low near-field drifting embers (single draw call, geometry loaded from near_field_embers.glb) ---
+  const emptyEmberGeo = new THREE.BufferGeometry();
+  emptyEmberGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  emptyEmberGeo.setAttribute('aBasePos', new THREE.BufferAttribute(new Float32Array(0), 3));
+  emptyEmberGeo.setAttribute('aSeedParams', new THREE.BufferAttribute(new Float32Array(0), 4));
+  emptyEmberGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, floorY + 0.8, -77.5), 14);
 
   const emberMat = new THREE.ShaderMaterial({
     vertexShader: EMBER_VERT,
@@ -952,13 +934,90 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const emberPoints = new THREE.Points(emberGeo, emberMat);
+  const emberPoints = new THREE.Points(emptyEmberGeo, emberMat);
   emberPoints.name = 'gallery_near_field_embers';
   emberPoints.frustumCulled = false;
   emberPoints.renderOrder = 9;
-  emberPoints.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+  emberPoints.userData = {
+    partId: 'gallery.near-field-embers',
+    standin: false,
+    isStandIn: false,
+    areaId: GALLERY_AREA_ID,
+    unit: GALLERY_UNIT,
+  };
   group.add(emberPoints);
-  disposables.push(emberGeo, emberMat);
+  disposables.push(emberMat, {
+    dispose: () => {
+      emberPoints.geometry.dispose();
+    },
+  });
+
+  const emberGlbReady: Promise<void> =
+    typeof window !== 'undefined' && typeof Image !== 'undefined'
+      ? new Promise<void>((resolve) => {
+          new GLTFLoader().load(
+            GALLERY_NEAR_FIELD_EMBERS_GLB.url,
+            (gltf) => {
+              let foundGeo: THREE.BufferGeometry | null = null;
+              gltf.scene.traverse((obj) => {
+                if (!foundGeo && obj instanceof THREE.Points && obj.geometry instanceof THREE.BufferGeometry) {
+                  foundGeo = obj.geometry;
+                }
+              });
+              if (disposed || !foundGeo) {
+                if (foundGeo) (foundGeo as THREE.BufferGeometry).dispose();
+                if (!disposed) {
+                  console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBERS_GLB.url} holds no POINTS geometry`);
+                }
+                resolve();
+                return;
+              }
+              const srcGeo = foundGeo as THREE.BufferGeometry;
+              const posAttr = srcGeo.getAttribute('position');
+              const spdAttr = srcGeo.getAttribute('_a_speed') ?? srcGeo.getAttribute('_A_SPEED');
+              const phsAttr = srcGeo.getAttribute('_a_phase') ?? srcGeo.getAttribute('_A_PHASE');
+              const sizAttr = srcGeo.getAttribute('_a_size') ?? srcGeo.getAttribute('_A_SIZE');
+              const drfAttr = srcGeo.getAttribute('_a_drift_amp') ?? srcGeo.getAttribute('_A_DRIFT_AMP');
+              if (!posAttr || !spdAttr || !phsAttr || !sizAttr || !drfAttr || posAttr.count <= 0) {
+                srcGeo.dispose();
+                console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBERS_GLB.url} is missing ember attributes`);
+                resolve();
+                return;
+              }
+              const count = posAttr.count;
+              const eParams = new Float32Array(count * 4);
+              for (let i = 0; i < count; i++) {
+                eParams[i * 4 + 0] = spdAttr.getX(i);
+                eParams[i * 4 + 1] = phsAttr.getX(i);
+                eParams[i * 4 + 2] = sizAttr.getX(i);
+                eParams[i * 4 + 3] = drfAttr.getX(i);
+              }
+              const loadedGeo = new THREE.BufferGeometry();
+              loadedGeo.setAttribute('position', posAttr.clone());
+              loadedGeo.setAttribute('aBasePos', posAttr.clone());
+              loadedGeo.setAttribute('aSeedParams', new THREE.BufferAttribute(eParams, 4));
+              loadedGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, floorY + 0.8, -77.5), 14);
+              srcGeo.dispose();
+              const prevGeo = emberPoints.geometry;
+              emberPoints.geometry = loadedGeo;
+              prevGeo.dispose();
+              resolve();
+            },
+            undefined,
+            () => {
+              console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBERS_GLB.url} did not load`);
+              resolve();
+            },
+          );
+        })
+      : Promise.resolve();
+
+  const mapsReady: Promise<void> = Promise.all([
+    dustMapReady,
+    rollingDustReady,
+    shapedVeilReady,
+    emberGlbReady,
+  ]).then(() => undefined);
 
   const update = (states: readonly TorchFireState[], tick: number): void => {
     const timeS = tick / 60;
