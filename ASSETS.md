@@ -613,3 +613,11 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/hands/holder_iron_albedo.webp` — 512×512 tileable hammered wrought-iron albedo map with forge-scale patina and subtle crevice oxide.
 - `public/assets/hands/holder_iron_normal.webp` — 512×512 tangent-space hammered peen-dimple normal map.
 - `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
+
+### Blade Bridge Iron Chains & Hardware (`bridge.iron-chains`)
+
+- `public/assets/bridge_keyroom/bridge_iron_chains.glb` — Crafted forged-iron pendulum chains (`bridge_pendulum_chains`, 5,304 tris, shared across all 4 pendulum blades) and ceiling anchor plates / clevis ears / pivot pins / pull-chain wall bracket & pulley (`bridge_iron_hardware`, 1,044 tris).
+- `public/assets/bridge_keyroom/bridge_iron_albedo.webp` — 512×512 hammered wrought dark iron albedo map with warm forge-scale and crevice patina.
+- `public/assets/bridge_keyroom/bridge_iron_roughness.webp` — 512×512 forged iron roughness map.
+- `public/assets/bridge_keyroom/bridge_iron_bump.webp` — 512×512 hammered iron dimple and forge-grain bump map.
+- Loaded by `src/world/bridge/ironChainsLoader.ts` (`BRIDGE_IRON_CHAINS_ASSETS`), wired in `src/world/bridge/index.ts` using plain `THREE.MeshStandardMaterial` (0 new shader programs). Replaces `bridge_pendulum_chains_0..3` and `bridge_iron_hardware`. Marked `built` in `parts/PARTS.json`.
