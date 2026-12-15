@@ -28,6 +28,10 @@ import {
   type LoadedKeyroomSandCurtainsAsset,
 } from './sandCurtainsLoader';
 import {
+  loadKeyroomRecessSillAsset,
+  type LoadedKeyroomRecessSillAsset,
+} from './recessSillLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -557,6 +561,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let loadedRecessSill: LoadedKeyroomRecessSillAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1036,7 +1041,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [sandCurtainsAsset, sandMaps] = await Promise.all([
+            const [sandCurtainsAsset, sandMaps, recessSillAsset] = await Promise.all([
               loadKeyroomSandCurtainsAsset().catch((err) => {
                 console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
                 return null;
@@ -1045,12 +1050,28 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
+              loadKeyroomRecessSillAsset().catch((err) => {
+                console.warn('[keyroom.recessSill] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
+              recessSillAsset?.dispose();
               return false;
+            }
+            if (recessSillAsset) {
+              loadedRecessSill = recessSillAsset;
+              const sillMesh = group.getObjectByName('keyroom_recess_sill_stone');
+              if (sillMesh instanceof THREE.Mesh) {
+                sillMesh.geometry.dispose();
+                sillMesh.geometry = recessSillAsset.geometry;
+                materials.recessStone.map = recessSillAsset.albedoMap;
+                materials.recessStone.normalMap = recessSillAsset.normalMap;
+                materials.recessStone.needsUpdate = true;
+              }
             }
             if (sandCurtainsAsset) {
               loadedSandCurtains = sandCurtainsAsset;
@@ -1082,6 +1103,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedSandCurtains = null;
     loadedSharedSandMaps?.dispose();
     loadedSharedSandMaps = null;
+    loadedRecessSill?.dispose();
+    loadedRecessSill = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();

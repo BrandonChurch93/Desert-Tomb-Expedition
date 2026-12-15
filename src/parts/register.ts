@@ -228,6 +228,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['keyroom_bronze_spikes', 'keyroom.ceiling-spikes'],
   ['keyroom_pedestal_mechanism', 'keyroom.pedestal'],
   ['keyroom_pedestal_stone', 'keyroom.pedestal'],
+  ['keyroom_recess_sill_stone', 'keyroom.recess-sill-stone'],
   ['keyroom_recess_grease', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_gears', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_gear_large', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
