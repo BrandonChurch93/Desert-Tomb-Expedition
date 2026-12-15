@@ -1,5 +1,93 @@
 // Active built-asset manifest for Area 1 (Expedition Camp & Exterior Horizon).
 export const CAMP_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
+  'camp.red-rock-cliffs': [
+    '/assets/camp/camp_red_rock_cliffs.glb',
+    '/assets/camp/camp_red_rock_cliffs_albedo.png',
+    '/assets/camp/camp_red_rock_cliffs_normal.png',
+    '/assets/camp/camp_red_rock_cliffs_orm.png',
+  ],
+  'camp.dunes-and-sand-ground': [
+    '/assets/camp/camp_sand_dunes.glb',
+    '/assets/camp/camp_sand_dunes_albedo.png',
+    '/assets/camp/camp_sand_dunes_normal.png',
+    '/assets/camp/camp_sand_dunes_orm.png',
+    '/assets/camp/camp_desert_pebbles.glb',
+    '/assets/camp/camp_desert_pebbles_albedo.png',
+    '/assets/camp/camp_desert_pebbles_normal.png',
+    '/assets/camp/camp_desert_pebbles_orm.png',
+  ],
+  'camp.stones-holding-the-map-down': [
+    '/assets/camp/camp_map_stones.glb',
+    '/assets/camp/camp_map_stones_albedo.png',
+    '/assets/camp/camp_map_stones_normal.png',
+    '/assets/camp/camp_map_stones_orm.png',
+  ],
+  'camp.sun-shape-on-the-crate': [
+    '/assets/camp/camp_sun_shape.glb',
+    '/assets/camp/camp_sun_shape_albedo.png',
+    '/assets/camp/camp_sun_shape_normal.png',
+    '/assets/camp/camp_sun_shape_orm.png',
+  ],
+  'camp.rolled-maps': [
+    '/assets/camp/camp_rolled_maps.glb',
+    '/assets/camp/camp_rolled_maps_albedo.png',
+    '/assets/camp/camp_rolled_maps_normal.png',
+    '/assets/camp/camp_rolled_maps_orm.png',
+  ],
+  'camp.metal-cans': [
+    '/assets/camp/camp_metal_cans.glb',
+    '/assets/camp/camp_metal_cans_albedo.png',
+    '/assets/camp/camp_metal_cans_normal.png',
+    '/assets/camp/camp_metal_cans_orm.png',
+  ],
+  'camp.small-barrel-or-box-in-the-tent-mouth': [
+    '/assets/camp/camp_tent_barrel.glb',
+    '/assets/camp/camp_tent_barrel_albedo.png',
+    '/assets/camp/camp_tent_barrel_normal.png',
+    '/assets/camp/camp_tent_barrel_orm.png',
+  ],
+  'camp.canvas-ridge-tent': [
+    '/assets/camp/camp_canvas_tent.glb',
+    '/assets/camp/camp_canvas_tent_albedo.png',
+    '/assets/camp/camp_canvas_tent_normal.png',
+    '/assets/camp/camp_canvas_tent_orm.png',
+  ],
+  'camp.closed-camp-crates': [
+    '/assets/camp/camp_closed_crates.glb',
+    '/assets/camp/camp_closed_crates_albedo.png',
+    '/assets/camp/camp_closed_crates_normal.png',
+    '/assets/camp/camp_closed_crates_orm.png',
+  ],
+  'camp.folding-trestle-map-table': [
+    '/assets/camp/camp_map_table.glb',
+    '/assets/camp/camp_map_table_albedo.png',
+    '/assets/camp/camp_map_table_normal.png',
+    '/assets/camp/camp_map_table_orm.png',
+  ],
+  'camp.open-crate-lined-with-straw': [
+    '/assets/camp/camp_open_crate.glb',
+    '/assets/camp/camp_open_crate_albedo.png',
+    '/assets/camp/camp_open_crate_normal.png',
+    '/assets/camp/camp_open_crate_orm.png',
+  ],
+  'camp.map-laid-flat-on-the-table': [
+    '/assets/camp/camp_flat_map.glb',
+    '/assets/camp/camp_flat_map_albedo.png',
+    '/assets/camp/camp_flat_map_normal.png',
+    '/assets/camp/camp_flat_map_orm.png',
+  ],
+  'camp.oil-lamp-on-the-table': [
+    '/assets/camp/camp_oil_lamp.glb',
+    '/assets/camp/camp_oil_lamp_albedo.png',
+    '/assets/camp/camp_oil_lamp_normal.png',
+    '/assets/camp/camp_oil_lamp_orm.png',
+  ],
+  'camp.shovel': [
+    '/assets/camp/camp_shovel.glb',
+    '/assets/camp/camp_shovel_albedo.png',
+    '/assets/camp/camp_shovel_normal.png',
+    '/assets/camp/camp_shovel_orm.png',
+  ],
   'exterior.desert-horizon': [
     '/assets/exterior/desert_horizon.glb',
     '/assets/exterior/maps/desert_horizon_albedo.png',
