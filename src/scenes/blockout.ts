@@ -54,12 +54,14 @@ import {
   MESSAGE_VISUAL_STYLE,
   createFloatingWordSprite,
   upgradeBlockoutToolsInBrowser,
+  upgradeTorchHoldersInBrowser,
   type ExplorerHandsPair,
   type LoadedHeroTool,
   type ToolId,
   type ToolSystemState,
   type TorchAsset,
   type TorchHolderAsset,
+  type TorchHolderUpgradeHandle,
   type TorchHolderVariant,
   type WorldMessagePlacement,
 } from '../hands';
@@ -288,6 +290,7 @@ export class BlockoutScene {
   readonly escapeUnit!: EscapeUnitResult;
   /** The corridors kit between the rooms (browser only): resolves once it is in the scene, or to null. */
   readonly corridorsReady: Promise<LoadedCorridors | null> = Promise.resolve(null);
+  private ironHoldersUpgradePromise: Promise<TorchHolderUpgradeHandle | null> | null = null;
 
   readonly scorpionRig!: ScorpionRig;
   readonly handsPair!: ExplorerHandsPair;
@@ -758,6 +761,23 @@ export class BlockoutScene {
     this.replaceAreaEntry(area.id, escape.group, meshes, [...escape.lights]);
   }
 
+  private startIronHoldersLoad(): Promise<TorchHolderUpgradeHandle | null> {
+    if (this.ironHoldersUpgradePromise) return this.ironHoldersUpgradePromise;
+    if (typeof window === 'undefined') return Promise.resolve(null);
+    this.ironHoldersUpgradePromise = upgradeTorchHoldersInBrowser(this.torchHolderAssets, {
+      isDisposed: () => this.disposed,
+    })
+      .then((handle) => {
+        if (handle) this.disposables.push(handle);
+        return handle;
+      })
+      .catch((err: unknown) => {
+        console.warn('forged iron torch holders not loaded; staging stays', err);
+        return null;
+      });
+    return this.ironHoldersUpgradePromise;
+  }
+
   private startCorridorsLoad(): Promise<LoadedCorridors | null> {
     if (typeof window === 'undefined') return Promise.resolve(null);
     const p = loadCorridors()
@@ -881,7 +901,8 @@ export class BlockoutScene {
         return this.triggerDeferredGroup('ramp_corridors', z, async () => {
           await runSerializedLiveBuild('ramp', () => this.buildRampArea());
           const corrP = this.startCorridorsLoad();
-          await Promise.all([this.rampUnit?.bakedReady, corrP]);
+          const holdersP = this.startIronHoldersLoad();
+          await Promise.all([this.rampUnit?.bakedReady, corrP, holdersP]);
           await this.prepareAndShowGroupTree(this.rampUnit?.group);
         });
       case 'pillars_treasury':
@@ -1383,8 +1404,8 @@ export class BlockoutScene {
       }).then(async (loaded) => {
         for (const item of loaded) this.disposables.push(item);
         this.syncCrateToolsGate();
-        // Stills wait on heroToolsReady (src/main.ts), so the entry ramp made in Blender joins here.
-        await this.rampUnit.bakedReady;
+        // Stills wait on heroToolsReady (src/main.ts), so the entry ramp and forged iron torch holders join here.
+        await Promise.all([this.rampUnit.bakedReady, this.startIronHoldersLoad()]);
         return loaded;
       });
 

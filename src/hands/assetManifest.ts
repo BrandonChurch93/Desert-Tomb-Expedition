@@ -49,4 +49,12 @@ export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
     '/assets/props/scarab_relic_normal.png',
     '/assets/props/scarab_relic_orm.png',
   ],
+  'ramp.iron-wall-holders-for-the-walker-s-own-torch': [
+    '/assets/hands/torch_holder_standing.glb',
+    '/assets/hands/torch_holder_wall.glb',
+    '/assets/hands/torch_holder_stake.glb',
+    '/assets/hands/holder_iron_albedo.webp',
+    '/assets/hands/holder_iron_normal.webp',
+    '/assets/hands/holder_iron_orm.webp',
+  ],
 } as const;

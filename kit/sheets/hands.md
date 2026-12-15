@@ -133,3 +133,8 @@ Source: `config/showcase.json` (`settled`) and `kit/02-SUBJECT.md` (Things the w
 - **SP16**: Jamming the pry bar into the key-room gears stops the ceiling and lifts both slabs, which lock open; the pry bar comes free and the walker takes it back.
 - **SP17**: "Dark" allows only opening light (`openings`/`night`); every fire starts unlit.
 - **SP18**: All sixteen gallery wall torches are lit by touch of the walker's torch; none catches by itself.
+
+## Transferred shared part (Ruling 509b)
+
+- 12. `ramp.iron-wall-holders-for-the-walker-s-own-torch` — listed under ramp, built by Hands (wall sconces in areas 3, 4, 4a, 5, 6, 7; driven sand stake at area 2 door seal; standing forged tripod cresset beside the area 8 sarcophagus; `public/assets/hands/torch_holder_{standing,wall,stake}.glb` + `holder_iron_{albedo,normal,orm}.webp`).
+

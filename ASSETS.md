@@ -562,3 +562,15 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - **camp.red-rock-cliffs** (127598 B): `public/assets/camp/camp_red_rock_cliffs.glb`, `public/assets/camp/camp_red_rock_cliffs_albedo.webp`, `public/assets/camp/camp_red_rock_cliffs_normal.webp`, `public/assets/camp/camp_red_rock_cliffs_orm.webp`.
 - **camp.dunes-and-sand-ground** (108972 B): `public/assets/camp/camp_sand_dunes.glb`, `public/assets/camp/camp_sand_dunes_albedo.webp`, `public/assets/camp/camp_sand_dunes_normal.webp`, `public/assets/camp/camp_sand_dunes_orm.webp`, `public/assets/camp/camp_desert_pebbles.glb`, `public/assets/camp/camp_desert_pebbles_albedo.webp`, `public/assets/camp/camp_desert_pebbles_normal.webp`, `public/assets/camp/camp_desert_pebbles_orm.webp`.
 - **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
+
+### Iron Wall, Stake, and Standing Torch Holders (`ramp.iron-wall-holders-for-the-walker-s-own-torch`, Ruling 509b)
+
+Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated deterministically by `pipeline/hands/build_torch_holders.py`, loaded by `src/hands/torchHolderLoader.ts` (manifest `src/hands/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/hands/torch_holder_standing.glb` — sculpted hand-forged standing tripod iron torch cresset beside the Burial Chamber sarcophagus (`holder_sarcophagus`, 5,606 tris).
+- `public/assets/hands/torch_holder_wall.glb` — sculpted hand-forged wall-mounted iron torch sconce with riveted escutcheon backplate, scroll brace, and catch cup (1,834 tris).
+- `public/assets/hands/torch_holder_stake.glb` — sculpted driven forged-iron sand stake holder at the Tomb Front door seal (888 tris).
+- `public/assets/hands/holder_iron_albedo.webp` — 512×512 tileable hammered wrought-iron albedo map with forge-scale patina and subtle crevice oxide.
+- `public/assets/hands/holder_iron_normal.webp` — 512×512 tangent-space hammered peen-dimple normal map.
+- `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
+
