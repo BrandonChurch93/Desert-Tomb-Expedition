@@ -8,10 +8,10 @@ export interface LoadedSeatedColossi {
   dispose: () => void;
 }
 
-const COLOSSI_GLB_URL = 'assets/front/seated_colossi.glb';
-const COLOSSI_ALBEDO_URL = 'assets/front/seated_colossi_albedo.png';
-const COLOSSI_NORMAL_URL = 'assets/front/seated_colossi_normal.png';
-const COLOSSI_ORM_URL = 'assets/front/seated_colossi_orm.png';
+const COLOSSI_GLB_URL = '/assets/front/seated_colossi.glb';
+const COLOSSI_ALBEDO_URL = '/assets/front/seated_colossi_albedo.png';
+const COLOSSI_NORMAL_URL = '/assets/front/seated_colossi_normal.png';
+const COLOSSI_ORM_URL = '/assets/front/seated_colossi_orm.png';
 
 function loadTexture(loader: THREE.TextureLoader, url: string, srgb: boolean): Promise<THREE.Texture> {
   return new Promise((resolve, reject) => {
@@ -56,7 +56,7 @@ export async function loadSeatedColossi(): Promise<LoadedSeatedColossi> {
     metalness: 0.0,
     vertexColors: true,
   });
-  applyFrontCanyonShadow(material);
+  applyFrontCanyonShadow(material, 'canyonShadowOnly');
 
   const group = new THREE.Group();
   group.name = 'front_colossi_hero_group';
