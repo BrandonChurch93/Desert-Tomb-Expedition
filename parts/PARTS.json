@@ -2998,6 +2998,40 @@
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.pouring-sand-curtains",
+          "name": "Pouring sand curtains off the spiked ceiling slab edges",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 2 curved ribbons merged in 1 draw call; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+          "files": [
+            {
+              "path": "public/assets/keyroom/sand_curtains.glb",
+              "sha256": "7aa461bb4fab336a9b0d633bd6aea1a311988fafab60320952e8670106cf8f46",
+              "bytes": 8620,
+              "script": "pipeline/keyroom/build_sand_curtains.mjs"
+            },
+            {
+              "path": "public/assets/shared/falling_sand/curtain_rgba.png",
+              "sha256": "6e6356dc856f17eb647513a1b50b126d49fbc71736a3d56fe2368e94246eda18",
+              "bytes": 111830,
+              "script": "pipeline/blender/shared/build_falling_sand_maps.py"
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_sand_curtains.mjs",
+            "pipeline/blender/shared/build_falling_sand_maps.py"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b",
+            "src/world/keyroom/materials.ts": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7",
+            "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+          },
+          "sourceBranch": "candidate/keyroom-sand-curtains-509g",
+          "sourceCommit": "88fdc47b2076d3b3371109e5bdd95e8536b7ae5c",
+          "note": "Deterministic 288-tri curved falling-sand ribbon GLB (public/assets/keyroom/sand_curtains.glb, 8,620 B, 2-run SHA-256 verified) paired with shared Blender-rendered falling-sand curtain map (public/assets/shared/falling_sand/curtain_rgba.png), loaded by src/world/keyroom/sandCurtainsLoader.ts"
         }
       ]
     },
