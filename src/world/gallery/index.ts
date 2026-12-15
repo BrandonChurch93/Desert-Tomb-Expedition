@@ -25,7 +25,7 @@ import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
 import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hideStaging';
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
-import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
+import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import { setKingLodTier, updateKingLods } from './kings/lod';
 import {
   hideLoadedKingsStaging,
@@ -222,6 +222,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   }
   let builtBay1: LoadedGalleryBay1 | null = null;
   let builtArch: LoadedGalleryArchitecture | null = null;
+  // The detail tier the hall's stone is culled by: the one the page was opened at, until the engine names one.
+  let lastTier = archPageTier();
   const builtKingsList: LoadedGalleryKings[] = [];
   let disposed = false;
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
@@ -280,13 +282,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     if (archPromise) return archPromise;
     archPromise =
       typeof window !== 'undefined'
-        ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
+        ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined, tier: lastTier })
             .then(async (loaded) => {
               if (disposed) {
                 loaded.dispose();
                 return null;
               }
               builtArch = loaded;
+              loaded.setTier(lastTier);
               loaded.setLitTorches(lastLit, lastTimeS);
               if (prepareGroup) loaded.group.visible = false;
               group.add(loaded.group);
@@ -453,8 +456,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
     setTier: (tier: string) => {
+      lastTier = tier;
       setKingLodTier(tier);
       envCapture?.setTier(tier);
+      builtArch?.setTier(tier);
     },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
