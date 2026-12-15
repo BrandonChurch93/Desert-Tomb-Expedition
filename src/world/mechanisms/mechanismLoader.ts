@@ -339,6 +339,7 @@ function mountTombKey(
   if (!(standInKey instanceof THREE.Mesh)) return 0;
 
   makeMeshNonDrawingProxy(standInKey, disposables.materials);
+  standInKey.geometry.setDrawRange(0, 0);
   const heroKey = keyTemplate.clone(true);
   heroKey.name = 'hero_tomb_key';
   heroKey.position.set(0, 0, 0);

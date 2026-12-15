@@ -5564,29 +5564,33 @@
           "unit": "hands",
           "id": "hands.in-the-hand-key",
           "name": "In the hand: key",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6 and 8; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/mechanisms/tomb_key.glb",
+              "sha256": "6bfca00227da655fc87d18f87c04b3358f7c862e44c3e7a50a579561e477b814"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/mechanisms/tomb_key_albedo.webp",
+              "sha256": "a935f28d46aeeb8629dc1ea912b78c7a922a9d7d798fbcca63c4a48e4f62fb96"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/mechanisms/tomb_key_normal.webp",
+              "sha256": "86eca0a9ff9002272a180c9f7729e0154d58ffaf34b9d1196055bd5ed76b788c"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
+              "path": "public/assets/mechanisms/tomb_key_orm.webp",
+              "sha256": "dc175fdcafbdbd4b9ab71ca75d295f60bc7e53909a4184580f76264cfe16cdf8"
             },
             {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "src/hands/heroLoader.ts",
+              "sha256": "328f4f2f14f4a723745bf1513cb47cff71c9e49231d7dae1330a41f5583857c3"
+            },
+            {
+              "path": "src/hands/assetManifest.ts",
+              "sha256": "ddccc3f7e9c095b6f9c0b9d0868d390d5f5d1481450d0292e1dd810ca7f692ad"
             }
           ],
           "standInSha256": {
@@ -5600,7 +5604,9 @@
             "keyroom",
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "sourceBranch": "candidate/hands-carried-key-509b",
+          "sourceCommit": "cf17fc252ce6f337d87baba97630d23aae1886bc",
+          "note": "Sculpted bronze tomb key GLB with embedded 1024x1024 PBR maps (public/assets/mechanisms/tomb_key.glb) loaded on both Key Room pedestal (mechanismLoader.ts) and carried key (src/hands/heroLoader.ts, deferred in bridge_keyroom for +0 B first-download and +0 B asset growth)"
         },
         {
           "unit": "hands",
