@@ -10,6 +10,97 @@ import { hash01, type TorchFireState } from './flicker';
 
 const MOTES_PER_POOL = 48; // Matches config/look.json recipes.hangingDust.moteCountPerPool
 
+/**
+ * The lit dust's one table: the made map (rendered in Blender by pipeline/blender/gallery_hall/make_lit_air_dust.py,
+ * synthesised by that script) and the few numbers by which both the script and this page lay its tiles out. The dust in
+ * every floor sheet, bank and veil, each card's still shape, a mote's body and an ember's core and halo are read from
+ * this map; here is only how the dust drifts, how it thins seen edge-on and near the eye, and how the torches light it.
+ * Its own test (litAirMap.test.ts) reads every number from here.
+ */
+export const GALLERY_LIT_AIR_MAP = {
+  url: '/assets/gallery/air/maps/lit_air_dust.png',
+  script: 'pipeline/blender/gallery_hall/make_lit_air_dust.py',
+  width: 208,
+  height: 476,
+  bytes: 33834,
+  sha256: '318227f486029e997c4b4a26ecd1063493bdfe170fb9e341abb64e3ec0afff44',
+  /** Texels round every tile. */
+  gutter: 2,
+  /** A card's window is this share of its strip. */
+  window: 2 / 3,
+  /** The shape the map writes as 255. */
+  shapeFull: 1.6,
+  /** A spark tile's side (texels). */
+  spark: 24,
+  /** Metres a second the dust slides: a bank's and a veil's across the aisle, a floor sheet's along the hall. */
+  driftAcrossMS: 0.085 / 0.56,
+  driftAlongMS: 0.16 / 0.56,
+  /** Each kind of card: how many, its size in metres (across the aisle, the other way), its two tiles (texels). */
+  kinds: {
+    sheet: { count: 3, size: [7.2, 24.0], density: [108, 24], shape: [16, 40] },
+    bank: { count: 10, size: [7.6, 1.55], density: [96, 16], shape: [64, 32] },
+    veil: { count: 5, size: [7.4, 1.46], density: [96, 16], shape: [64, 32] },
+  },
+} as const;
+
+export type GalleryLitAirCardKind = keyof typeof GALLERY_LIT_AIR_MAP.kinds;
+
+/** Where a tile lies in the map: x, y, width, height as shares of the map, y from the map's top row. */
+export type GalleryLitAirTile = readonly [number, number, number, number];
+
+export interface GalleryLitAirMapTiles {
+  readonly density: Record<GalleryLitAirCardKind, GalleryLitAirTile[]>;
+  readonly shape: Record<GalleryLitAirCardKind, GalleryLitAirTile[]>;
+  readonly mote: GalleryLitAirTile;
+  readonly emberCore: GalleryLitAirTile;
+  readonly emberHalo: GalleryLitAirTile;
+  /** The map's height as the layout gives it (texels). */
+  readonly height: number;
+}
+
+/**
+ * Lays the map's tiles out as the script did: density strips, shape tiles, spark tiles, each kind in the table's order,
+ * on shelves left to right, top to bottom.
+ */
+export function galleryLitAirMapTiles(): GalleryLitAirMapTiles {
+  const M = GALLERY_LIT_AIR_MAP;
+  const kinds = Object.keys(M.kinds) as GalleryLitAirCardKind[];
+  const sizes: Array<readonly [number, number]> = [];
+  for (const k of kinds) for (let i = 0; i < M.kinds[k].count; i++) sizes.push(M.kinds[k].density);
+  for (const k of kinds) for (let i = 0; i < M.kinds[k].count; i++) sizes.push(M.kinds[k].shape);
+  for (let i = 0; i < 3; i++) sizes.push([M.spark, M.spark]);
+  let x = 0;
+  let y = 0;
+  let row = 0;
+  const at: Array<[number, number]> = [];
+  for (const [w0, h0] of sizes) {
+    const w = w0 + 2 * M.gutter;
+    const h = h0 + 2 * M.gutter;
+    if (x + w > M.width) {
+      x = 0;
+      y += row;
+      row = 0;
+    }
+    at.push([x + M.gutter, y + M.gutter]);
+    x += w;
+    row = Math.max(row, h);
+  }
+  let height = y + row;
+  height += height % 2;
+  const tile = (i: number): GalleryLitAirTile => [
+    at[i][0] / M.width,
+    at[i][1] / height,
+    sizes[i][0] / M.width,
+    sizes[i][1] / height,
+  ];
+  const density = { sheet: [], bank: [], veil: [] } as Record<GalleryLitAirCardKind, GalleryLitAirTile[]>;
+  const shape = { sheet: [], bank: [], veil: [] } as Record<GalleryLitAirCardKind, GalleryLitAirTile[]>;
+  let n = 0;
+  for (const k of kinds) for (let i = 0; i < M.kinds[k].count; i++) density[k].push(tile(n++));
+  for (const k of kinds) for (let i = 0; i < M.kinds[k].count; i++) shape[k].push(tile(n++));
+  return { density, shape, mote: tile(n), emberCore: tile(n + 1), emberHalo: tile(n + 2), height };
+}
+
 // --- 1. Diagonal inward-and-downward volumetric torch light-fans (world-anchored, never slide with view) ---
 
 const FAN_VERT = /* glsl */ `
@@ -157,14 +248,15 @@ const MOTE_VERT = /* glsl */ `
 `;
 
 const MOTE_FRAG = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform vec4 uMoteAt;
   varying float vBright;
 
   void main() {
     if (vBright <= 0.004) discard;
-    vec2 d = gl_PointCoord * 2.0 - 1.0;
-    float r2 = dot(d, d);
-    if (r2 > 1.0) discard;
-    float soft = exp(-r2 * 3.6);
+    // the mote's soft body is the made map's (lit_air_dust.png, the mote tile)
+    float soft = texture2D(uMap, uMoteAt.xy + gl_PointCoord * uMoteAt.zw).r;
+    if (soft <= 0.0) discard;
     vec3 col = vec3(0.98, 0.84, 0.56) * vBright * 1.55;
     gl_FragColor = vec4(col, soft * clamp(vBright * 0.95, 0.0, 0.95));
   }
@@ -191,37 +283,19 @@ const ROLLING_DUST_VERT = /* glsl */ `
 
 const ROLLING_DUST_FRAG = /* glsl */ `
   uniform float uTimeS;
-  uniform float uSeed;
   uniform float uOpacity;
-  uniform float uLayerPhase;
   uniform float uMode; // 0 = horizontal ground roll, 1 = vertical floor-hugging billowing bank, 2 = shaped mid-hall veil
   uniform vec3 uTorchPos[16];
   uniform float uTorchInt[16];
+  uniform sampler2D uMap; // the made map (lit_air_dust.png): every card's dust and its still shape
+  uniform vec4 uShapeAt; // the card's shape tile: x, y, width, height in the map
+  uniform vec4 uDensityAt; // the card's density strip, likewise
+  uniform vec4 uAlong; // how far along its strip a point of the card reads: start, per u, per v, per second
+  uniform vec3 uAcross; // and how far across it: start, per u, per v
   varying vec2 vUv;
   varying vec3 vWorldPos;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
-
-  float dustBillow(vec3 wp, float t) {
-    // Domain-warped curling wisps rolling inward from the pillars into the center aisle (never a flat horizontal band)
-    vec2 p = wp.xz * 0.56 + vec2(t * 0.085, t * 0.16) + vec2(uSeed * 0.31, uLayerPhase * 2.17);
-    float warpX = sin(p.y * 1.7 + wp.y * 1.4 - t * 0.21 + uLayerPhase) * 0.85;
-    float warpZ = cos(p.x * 1.9 - wp.y * 1.6 + t * 0.18) * 0.85;
-    vec2 q = p + vec2(warpX, warpZ);
-    float w1 = sin(q.x * 2.1 + cos(q.y * 1.8 - t * 0.24) + wp.y * 1.35);
-    float w2 = cos(q.y * 2.6 - sin(q.x * 2.3 + t * 0.19) - wp.y * 1.75);
-    float w3 = sin((q.x + q.y * 0.85) * 4.1 - t * 0.31 + wp.y * 2.4);
-    float w4 = cos((q.x * 1.3 - q.y) * 6.2 + t * 0.27);
-    float raw = 0.48 + 0.26 * w1 + 0.17 * w2 + 0.06 * w3 + 0.03 * w4;
-    // One continuous low haze across the floor from mid-hall toward far end, ~1.86x thicker at columns' feet than center
-    float pillarRoll = (uMode > 1.5)
-      ? (1.05 + 0.25 * smoothstep(0.6, 3.2, abs(wp.x)))
-      : (0.88 + 0.72 * pow(smoothstep(0.80, 3.35, abs(wp.x)), 1.15));
-    float billowShape = (uMode > 1.5)
-      ? (0.22 + 0.78 * pow(smoothstep(0.22, 0.84, raw), 1.30))
-      : (0.32 + 0.68 * pow(smoothstep(0.20, 0.84, raw), 1.10));
-    return billowShape * pillarRoll;
-  }
 
   void main() {
     // Accumulate warm side-scatter strictly from active lit torches — ZERO constant floor!
@@ -243,34 +317,28 @@ const ROLLING_DUST_FRAG = /* glsl */ `
 
     if (lightSum <= 0.004) discard;
 
-    float billows = dustBillow(vWorldPos, uTimeS);
-    float edgeX = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+    // The dust and the card's shape (thicker at the pillars' feet, soft edges, a bank's or veil's torn top) are the
+    // made map's; the dust slides along its strip, which goes round.
+    float shape = texture2D(uMap, uShapeAt.xy + vUv * uShapeAt.zw).r * ${GALLERY_LIT_AIR_MAP.shapeFull.toFixed(1)};
+    vec2 at = vec2(fract(uAlong.x + dot(vUv, uAlong.yz) + uAlong.w * uTimeS), uAcross.x + dot(vUv, uAcross.yz));
+    float density = texture2D(uMap, uDensityAt.xy + at * uDensityAt.zw).r;
+
     float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
     float camDist = length(cameraPosition - vWorldPos);
     float proxFade = (uMode < 0.5) ? 1.0 : smoothstep(${AIR_DUST_NEAR_FADE_M.toFixed(1)}, 3.8, camDist);
 
-    float shapeMask = 1.0;
+    // How the card thins seen edge-on and close to the eye
+    float seen = 1.0;
     if (uMode < 0.5) {
-      // Horizontal floor sheet: gentle grazing preservation so it reads from eye height
-      float edgeZ = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
-      shapeMask = edgeX * edgeZ * smoothstep(0.01, 0.10, ndv);
+      seen = smoothstep(0.01, 0.10, ndv);
     } else if (uMode < 1.5) {
-      // Vertical floor-hugging billowing bank: thickest low at column feet with soft tendrils above
-      float wispReach = 0.28 + billows * 0.56;
-      float topFade = 1.0 - smoothstep(0.10, max(0.32, wispReach), vUv.y);
-      float botFade = smoothstep(0.0, 0.06, vUv.y);
-      shapeMask = edgeX * topFade * botFade * pow(clamp(ndv, 0.0, 1.0), 0.78) * proxFade;
+      seen = pow(clamp(ndv, 0.0, 1.0), 0.78) * proxFade;
     } else {
-      // Shaped low billowing mid-hall dust cloud: distinct curling cloud-top wisp silhouettes strictly below far doorway
-      float wispTop = 0.34 + billows * 0.66;
-      float botFade = smoothstep(0.0, 0.12, vUv.y);
-      float topFade = 1.0 - smoothstep(0.12, max(0.36, wispTop), vUv.y);
-      float farVoidMask = 1.0 - smoothstep(-84.0, -88.0, vWorldPos.z) * smoothstep(2.0, 0.4, abs(vWorldPos.x)) * smoothstep(0.30, 0.75, vUv.y);
-      shapeMask = edgeX * botFade * topFade * farVoidMask * pow(clamp(ndv, 0.0, 1.0), 1.05) * proxFade;
+      seen = pow(clamp(ndv, 0.0, 1.0), 1.05) * proxFade;
     }
 
     float lightGain = (uMode > 1.5) ? clamp(lightSum * 1.85, 0.0, 0.55) : clamp(lightSum * 1.55, 0.0, 0.92);
-    float alpha = billows * shapeMask * lightGain * uOpacity;
+    float alpha = density * shape * seen * lightGain * uOpacity;
     if (alpha < 0.002) discard;
 
     // Warm golden-amber firelit desert dust in linear space (sRGB G/R ~ 0.62 matching LOOK)
@@ -327,6 +395,9 @@ const EMBER_VERT = /* glsl */ `
 `;
 
 const EMBER_FRAG = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform vec4 uCoreAt;
+  uniform vec4 uHaloAt;
   varying float vGlow;
   varying float vTilt;
 
@@ -338,11 +409,13 @@ const EMBER_FRAG = /* glsl */ `
     float sa = sin(vTilt);
     vec2 rot = vec2(d.x * ca - d.y * sa, d.x * sa + d.y * ca);
     vec2 stretched = vec2(rot.x * 1.85, rot.y * 0.92);
-    float r2 = dot(stretched, stretched);
-    if (r2 > 1.0) discard;
+    if (max(abs(stretched.x), abs(stretched.y)) > 1.0) discard;
 
-    float core = exp(-r2 * 5.0);
-    float halo = exp(-r2 * 2.9) * (1.0 - smoothstep(0.55, 1.0, r2));
+    // the ember's core and halo are the made map's (lit_air_dust.png, the two ember tiles)
+    vec2 uv = stretched * 0.5 + 0.5;
+    float core = texture2D(uMap, uCoreAt.xy + uv * uCoreAt.zw).r;
+    float halo = texture2D(uMap, uHaloAt.xy + uv * uHaloAt.zw).r;
+    if (core + halo <= 0.0) discard;
     vec3 col = mix(vec3(1.0, 0.22, 0.02), vec3(1.0, 0.72, 0.20), core) * (1.75 + 1.55 * core) * vGlow;
     float alpha = clamp((halo * 0.88 + core * 0.45) * vGlow, 0.0, 1.0);
     gl_FragColor = vec4(col, alpha);
@@ -421,6 +494,8 @@ function skipCardInsideItsNearFade(card: THREE.Mesh, own: THREE.Material, fadeM:
 export interface GalleryLitAirRig {
   readonly group: THREE.Group;
   readonly update: (states: readonly TorchFireState[], tick: number) => void;
+  /** Ends when the made dust map (GALLERY_LIT_AIR_MAP) is in the cards and points; stills wait for it. */
+  readonly mapsReady: Promise<void>;
   readonly dispose: () => void;
 }
 
@@ -436,6 +511,73 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   group.name = 'gallery_lit_air_and_dust';
 
   const disposables: Array<{ dispose(): void }> = [];
+
+  // The made dust map: one uniform shared by every card and both sets of points; empty until the map has come.
+  const M = GALLERY_LIT_AIR_MAP;
+  const tiles = galleryLitAirMapTiles();
+  const dustMap: { value: THREE.Texture | null } = { value: null };
+  const tileV4 = (t: GalleryLitAirTile): THREE.Vector4 => new THREE.Vector4(t[0], t[1], t[2], t[3]);
+  let disposed = false;
+  const mapsReady: Promise<void> =
+    typeof window !== 'undefined' && typeof Image !== 'undefined'
+      ? new Promise<void>((resolve) => {
+          new THREE.TextureLoader().load(
+            M.url,
+            (tex) => {
+              const img = tex.image as { width?: number; height?: number } | undefined;
+              if (disposed || img?.width !== M.width || img?.height !== tiles.height) {
+                if (!disposed) console.error(`gallery lit air: ${M.url} is not the map as it was made`);
+                tex.dispose();
+                resolve();
+                return;
+              }
+              // a tile lies among the others and a strip goes round: the map is read as it stands, top row first,
+              // never from a smaller copy
+              tex.flipY = false;
+              tex.colorSpace = THREE.NoColorSpace;
+              tex.wrapS = THREE.ClampToEdgeWrapping;
+              tex.wrapT = THREE.ClampToEdgeWrapping;
+              tex.generateMipmaps = false;
+              tex.minFilter = THREE.LinearFilter;
+              tex.magFilter = THREE.LinearFilter;
+              tex.anisotropy = 1;
+              tex.needsUpdate = true;
+              dustMap.value = tex;
+              resolve();
+            },
+            undefined,
+            () => {
+              console.error(`gallery lit air: ${M.url} did not load`);
+              resolve();
+            },
+          );
+        })
+      : Promise.resolve();
+  disposables.push({
+    dispose: () => {
+      disposed = true;
+      dustMap.value?.dispose();
+      dustMap.value = null;
+    },
+  });
+  /** A card's uniforms from the map: its two tiles and how a point of it reads its strip. */
+  const cardUniforms = (kind: GalleryLitAirCardKind, k: number) => {
+    const [wide, other] = M.kinds[kind].size;
+    return {
+      uMap: dustMap,
+      uShapeAt: { value: tileV4(tiles.shape[kind][k]) },
+      uDensityAt: { value: tileV4(tiles.density[kind][k]) },
+      // a floor sheet's strip starts at its far end (v = 1) and runs along the hall; a bank's or veil's runs across
+      uAlong: {
+        value:
+          kind === 'sheet'
+            ? new THREE.Vector4(M.window, 0, -M.window, M.driftAlongMS / (other / M.window))
+            : new THREE.Vector4(0, M.window, 0, M.driftAcrossMS / (wide / M.window)),
+      },
+      uAcross: { value: kind === 'sheet' ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1) },
+    };
+  };
+
   const fanMats: THREE.ShaderMaterial[] = [];
   const fanGroups: THREE.Group[] = [];
 
@@ -535,6 +677,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.7319 + 5.11 },
       uFlicker: { value: flickerUniform },
+      uMap: dustMap,
+      uMoteAt: { value: tileV4(tiles.mote) },
     },
     transparent: true,
     depthWrite: false,
@@ -556,7 +700,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
 
   const dustMats: THREE.ShaderMaterial[] = [];
   const floorY = GALLERY_BOUNDS.floorLevel; // -3.5 m
-  const floorLayerGeo = new THREE.PlaneGeometry(7.2, 24.0, 1, 1);
+  const floorLayerGeo = new THREE.PlaneGeometry(M.kinds.sheet.size[0], M.kinds.sheet.size[1], 1, 1);
   floorLayerGeo.rotateX(-Math.PI * 0.5);
   disposables.push(floorLayerGeo);
 
@@ -569,10 +713,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       fragmentShader: ROLLING_DUST_FRAG,
       uniforms: {
         uTimeS: { value: 0 },
-        uSeed: { value: (seed % 1000) * 0.7319 + 11.3 },
         uOpacity: { value: floorOpacities[li] },
-        uLayerPhase: { value: li * 2.37 + 0.5 },
         uMode: { value: 0.0 },
+        ...cardUniforms('sheet', li),
         uTorchPos: { value: torchPositions },
         uTorchInt: { value: torchIntensities },
       },
@@ -592,8 +735,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   // 10 staggered floor-hugging billowing dust banks strictly low on the floor (height 1.55 m so far end above floor stays pitch black!)
-  const bankGeo = new THREE.PlaneGeometry(7.6, 1.55, 1, 1);
-  bankGeo.translate(0, 0.775, 0);
+  const bankGeo = new THREE.PlaneGeometry(M.kinds.bank.size[0], M.kinds.bank.size[1], 1, 1);
+  bankGeo.translate(0, M.kinds.bank.size[1] / 2, 0);
   disposables.push(bankGeo);
   const bankZs = [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2];
   for (let bi = 0; bi < bankZs.length; bi++) {
@@ -602,10 +745,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       fragmentShader: ROLLING_DUST_FRAG,
       uniforms: {
         uTimeS: { value: 0 },
-        uSeed: { value: (seed % 1000) * 0.7319 + 14.9 },
         uOpacity: { value: 0.042 },
-        uLayerPhase: { value: bi * 1.93 + 0.8 },
         uMode: { value: 1.0 },
+        ...cardUniforms('bank', bi),
         uTorchPos: { value: torchPositions },
         uTorchInt: { value: torchIntensities },
       },
@@ -626,7 +768,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   // --- 4. Layered billowing floor-hugging mid-hall dust clouds (height 1.46 m resting on floorY -> far doorway stays pitch black!) ---
-  const veilGeo = new THREE.PlaneGeometry(7.4, 1.46, 1, 1);
+  const veilGeo = new THREE.PlaneGeometry(M.kinds.veil.size[0], M.kinds.veil.size[1], 1, 1);
   disposables.push(veilGeo);
   const veilZs = [-78.5, -80.5, -82.5, -84.5, -86.5];
   for (let vi = 0; vi < veilZs.length; vi++) {
@@ -635,10 +777,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       fragmentShader: ROLLING_DUST_FRAG,
       uniforms: {
         uTimeS: { value: 0 },
-        uSeed: { value: (seed % 1000) * 0.7319 + 19.7 },
         uOpacity: { value: 0.078 },
-        uLayerPhase: { value: vi * 3.11 + 1.4 },
         uMode: { value: 2.0 },
+        ...cardUniforms('veil', vi),
         uTorchPos: { value: torchPositions },
         uTorchInt: { value: torchIntensities },
       },
@@ -649,7 +790,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     });
     const veil = new THREE.Mesh(veilGeo, mat);
     veil.name = `gallery_shaped_haze_veil_${vi}`;
-    veil.position.set(0, floorY + 0.73, veilZs[vi]);
+    veil.position.set(0, floorY + M.kinds.veil.size[1] / 2, veilZs[vi]);
     veil.renderOrder = 6;
     veil.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
     skipCardInsideItsNearFade(veil, mat, AIR_DUST_NEAR_FADE_M);
@@ -696,6 +837,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uTimeS: { value: 0 },
       uSeed: { value: (seed % 1000) * 0.7319 + 23.4 },
       uFireGain: { value: 0 },
+      uMap: dustMap,
+      uCoreAt: { value: tileV4(tiles.emberCore) },
+      uHaloAt: { value: tileV4(tiles.emberHalo) },
     },
     transparent: true,
     depthWrite: false,
@@ -739,6 +883,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   return {
     group,
     update,
+    mapsReady,
     dispose: () => {
       for (const d of disposables) d.dispose();
     },
