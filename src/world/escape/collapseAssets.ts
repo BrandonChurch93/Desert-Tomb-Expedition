@@ -53,6 +53,20 @@ function loadGlbGeometry(url: string): Promise<THREE.BufferGeometry | null> {
         });
         if (found) {
           const geo = found as THREE.BufferGeometry;
+          // glTF COLOR_0 arrives as VEC4 (RGBA), which triggers Three.js USE_COLOR_ALPHA
+          // and compiles extra shader programs. Convert to VEC3 (RGB) so the mesh reuses
+          // the exact existing USE_COLOR MeshStandardMaterial shader program (0 new programs).
+          const colorAttr = geo.getAttribute('color');
+          if (colorAttr && colorAttr.itemSize === 4) {
+            const count = colorAttr.count;
+            const rgb = new Float32Array(count * 3);
+            for (let i = 0; i < count; i++) {
+              rgb[i * 3] = colorAttr.getX(i);
+              rgb[i * 3 + 1] = colorAttr.getY(i);
+              rgb[i * 3 + 2] = colorAttr.getZ(i);
+            }
+            geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+          }
           if (!geo.getAttribute('normal')) {
             geo.computeVertexNormals();
           }
