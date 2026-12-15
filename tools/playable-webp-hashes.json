@@ -232,22 +232,22 @@
       "twinBytes": 29624
     },
     "creatures/scorpion/scorpion_albedo.png": {
-      "sourceSha256": "c7930eea2fb4fb807124624145e8b14b365e72915ba1bc913bb32f5257734565",
-      "twinSha256": "ed69818554405c30d22b2eda8cf71b85c91ac6f944844c4d88649fc866483468",
-      "sourceBytes": 916948,
-      "twinBytes": 131664
+      "sourceSha256": "372031dfd678c667231f8f107fd9a61cb8837747ae6ac39dcb1ba486b9d169e8",
+      "twinSha256": "182cdbafee8343aa82cc52835222f9560e7b022a854d6824ce6df88c58229e74",
+      "sourceBytes": 952025,
+      "twinBytes": 59006
     },
     "creatures/scorpion/scorpion_normal.png": {
-      "sourceSha256": "1217e127fdd2a582f5c19a5cfe2bd2aaab20a14d37dd6dd2de3426eda945cf79",
-      "twinSha256": "704d1208efda9f0583f06b8a1ba7c8f9e096e3c1b7e134c786c580ee77df78dc",
-      "sourceBytes": 1730938,
-      "twinBytes": 211936
+      "sourceSha256": "b6fa3e8b53bdd2d646eb150cd0fa8bfd875ba865037b52f3161e792cf9ba4781",
+      "twinSha256": "0eb9f3e777c9a7547fe5a72a339031bd99f14f4933c2d4ac9dcba80f17028cc1",
+      "sourceBytes": 2077367,
+      "twinBytes": 326536
     },
     "creatures/scorpion/scorpion_orm.png": {
-      "sourceSha256": "83130189d3a2f2e6d732df9d5e36144fc9f9f5b38956e771c12b94545e129217",
-      "twinSha256": "2e3e4c3b6c8ad4450bddf9518e35d0a82913329cc27b3b38dfe84c553ff08be8",
-      "sourceBytes": 480625,
-      "twinBytes": 144884
+      "sourceSha256": "57a5d6e9595f7ed95f9e96cf2bc1781f9e25c247dc2d211f5f542131e2019344",
+      "twinSha256": "5852f7425c4690ea6374727c4b0ac7293ef44bf075a12f372168a08a39cbce84",
+      "sourceBytes": 1010853,
+      "twinBytes": 97922
     },
     "escape/maps/broken_pillar_drums_albedo.png": {
       "sourceSha256": "32e2e801a82341f38d55d5a70bac1f4e175f1d591ce5e6cd2feafa345bf344af",
