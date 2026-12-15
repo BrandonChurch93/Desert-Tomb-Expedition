@@ -714,24 +714,27 @@
           "unit": "camp",
           "id": "camp.ground-shadows",
           "name": "Dig camp ground shadows",
-          "state": "stand-in",
-          "method": "code",
-          "notes": "area: 1; code-drawn ground shadow canvas on terrain-conforming mesh (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in until made version is cleared and joined",
+          "state": "built",
+          "method": "baked-light",
+          "notes": "area: 1; ray-projected sunset ground shadow and contact AO multiply map baked from all 10 shipped camp prop GLBs by pipeline/camp/bake_ground_shadows.py (camp_ground_shadows.png 35390 B film/preview, camp_ground_shadows_playable.webp 3196 B rough/playable); Ruling 507e #1",
           "files": [
             {
-              "path": "src/world/camp/geometry.ts",
-              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+              "path": "public/assets/camp/camp_ground_shadows.png",
+              "sha256": "60c28a77f2a7d5d224cfdabb5cfa8d66700d938a2482acdded04a5150eec6c1b"
             },
             {
-              "path": "src/world/camp/materials.ts",
-              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+              "path": "public/assets/camp/camp_ground_shadows_playable.webp",
+              "sha256": "b727a68a6e7d625218148855af3a00ec4b53f895a04b19c1ae5eaa2bf07422e5"
             }
           ],
-          "standInSha256": {
-            "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
-            "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+          "note": "Ray-projected sunset ground shadow and contact AO multiply map baked from all 10 shipped camp prop GLBs (38586 B total: camp_ground_shadows.png + camp_ground_shadows_playable.webp), loaded by src/world/camp/textures.ts (manifest src/world/camp/assetManifest.ts); Ruling 507e #1",
+          "script": "pipeline/camp/bake_ground_shadows.py",
+          "mapScripts": {
+            "public/assets/camp/camp_ground_shadows.png": "pipeline/camp/bake_ground_shadows.py",
+            "public/assets/camp/camp_ground_shadows_playable.webp": "pipeline/camp/bake_ground_shadows.py"
           },
-          "note": "Stand-in code-drawn ground shadows (camp_ground_shadows); split into its own row under Ruling 507e (2c)."
+          "sourceBranch": "candidate/camp-ground-shadows-507e",
+          "sourceCommit": "fa818ffe4256f226a0c318888750a1b7a25073e5"
         },
         {
           "unit": "camp",
