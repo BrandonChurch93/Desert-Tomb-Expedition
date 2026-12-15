@@ -36,6 +36,9 @@ export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
   ],
   'hands.in-the-hand-key': [
     '/assets/mechanisms/tomb_key.glb',
+    '/assets/mechanisms/tomb_key_albedo.webp',
+    '/assets/mechanisms/tomb_key_normal.webp',
+    '/assets/mechanisms/tomb_key_orm.webp',
   ],
   'hands.in-the-hand-gold-burial-mask': [
     '/assets/burial/mask/mask.glb',

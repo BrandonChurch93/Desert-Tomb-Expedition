@@ -122,7 +122,9 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
     label: 'Ancient Bronze Tomb Key (S07)',
     baseUrl: HERO_MECHANISMS_BASE_URL,
     glb: 'tomb_key.glb',
-    embeddedMaps: true,
+    albedo: 'tomb_key_albedo.webp',
+    normal: 'tomb_key_normal.webp',
+    orm: 'tomb_key_orm.webp',
     manifest: 'manifest.json',
     // Aligns tomb_key.glb 0.369 m X-length upright along Y and seats the shaft center inside the right-hand grip
     localPosition: [0.022, 0.032, 0.006],

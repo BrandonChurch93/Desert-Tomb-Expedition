@@ -934,7 +934,14 @@ export class BlockoutScene {
           await runSerializedLiveBuild('bridge', () => this.buildBridgeArea());
           await runSerializedLiveBuild('keyroom', () => this.buildKeyroomArea());
           const mechP = this.startMechanismsLoad();
-          await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
+          const keyToolP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
+            toolIds: ['key'],
+            isDisposed: () => this.disposed,
+          }).then((loaded) => {
+            for (const item of loaded) this.disposables.push(item);
+            this.syncCrateToolsGate();
+          });
+          await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP, keyToolP]);
           await Promise.all([
             this.prepareAndShowGroupTree(this.bridgeUnit?.group),
             this.prepareAndShowGroupTree(this.keyroomUnit?.group),

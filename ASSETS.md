@@ -613,4 +613,5 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/hands/holder_iron_albedo.webp` — 512×512 tileable hammered wrought-iron albedo map with forge-scale patina and subtle crevice oxide.
 - `public/assets/hands/holder_iron_normal.webp` — 512×512 tangent-space hammered peen-dimple normal map.
 - `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
+- **hands.in-the-hand-key** (1551192 B; 62844 B added WebP maps): `public/assets/mechanisms/tomb_key.glb`, `public/assets/mechanisms/tomb_key_albedo.webp`, `public/assets/mechanisms/tomb_key_normal.webp`, `public/assets/mechanisms/tomb_key_orm.webp`.
 - **keyroom.ceiling-cavity** (26004 B): `public/assets/keyroom/ceiling_cavity.glb` (paired with existing `public/assets/bridge_keyroom/blocks_albedo.png`).
