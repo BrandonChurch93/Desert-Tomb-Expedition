@@ -603,6 +603,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           waitForSharedFlameMaps(),
           atlas.groundShadowReady,
           materials.desertHazeReady,
+          materials.sunsetSkyReady,
         ]).then(
           ([
             mapStones,
@@ -623,6 +624,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             _flameMapsReady,
             _groundShadowReady,
             desertHazeLoaded,
+            sunsetSkyLoaded,
           ]) => {
             if (disposed) {
               mapStones?.dispose();
@@ -730,6 +732,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             if (desertHazeLoaded) {
               hazeMesh.userData.isStandIn = false;
               hazeMesh.userData.standin = false;
+            }
+            if (sunsetSkyLoaded) {
+              sunsetSkyMesh.userData.isStandIn = false;
+              sunsetSkyMesh.userData.standin = false;
             }
             hideDuplicateMapLantern();
             return null;
