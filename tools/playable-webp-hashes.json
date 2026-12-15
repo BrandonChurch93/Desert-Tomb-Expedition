@@ -418,22 +418,22 @@
       "twinBytes": 11274
     },
     "front/slot_canyon_albedo.png": {
-      "sourceSha256": "afb30bd09928af095632fd89bcc4ee70299f292bd9bb17ebce88bf0d84d6d71f",
-      "twinSha256": "43b71e4c8eddc27a20b7cbc54631f723c679e4500bf4c2f36abd482befb1fa9a",
-      "sourceBytes": 138415,
-      "twinBytes": 6448
+      "sourceSha256": "b30240e7d94b363427d23c181c3b6d117c8eb8806bd62b98ec21c67eb871f364",
+      "twinSha256": "babad0c44a74ab014e2a41079ceb6020dcdbc1b372f160c79d8f625be5b318d8",
+      "sourceBytes": 595674,
+      "twinBytes": 33512
     },
     "front/slot_canyon_normal.png": {
-      "sourceSha256": "b35707e50d3f2c1314604cbfa67ad0222a3760c810841b5f101a6ddd36a35e7a",
-      "twinSha256": "dd9aa5db443f660aebcfc1aecbd36bbfa5c1d627ce34422072d8eb96ca9ec597",
-      "sourceBytes": 118645,
-      "twinBytes": 6062
+      "sourceSha256": "8d601adf34bc6fb6918e2ce1841ec9ad77cb44b00d9e345e010afaec9aeceec1",
+      "twinSha256": "5b13bc72211470897c6bf688f60d6eab43474d1bf6de89e3579c042bfc8617db",
+      "sourceBytes": 256280,
+      "twinBytes": 10710
     },
     "front/slot_canyon_orm.png": {
-      "sourceSha256": "32c21bec01676c8513a9f24f8d85831f55f5bf4f328905771960a9c64bf55dc7",
-      "twinSha256": "fd7492fe6ee32724c4ed4196f43a62cac45d8d265f3dfdccadb1c0b331399ab0",
-      "sourceBytes": 102850,
-      "twinBytes": 6512
+      "sourceSha256": "8bb63151fad9e93e4a413485dc8cd1db57136bfc4c01a02d7cd303f0982bbdaa",
+      "twinSha256": "f926f6d308ccf660aef041e7f15d13bb94ba36733c1166569ca5dbb762a15999",
+      "sourceBytes": 321048,
+      "twinBytes": 16500
     },
     "gallery/air/maps/cobweb_drapes_albedo.png": {
       "sourceSha256": "223bdcf04b5d20cb8ed9ad82722398d3c26de71a82dd7c75f81efe474b324605",
