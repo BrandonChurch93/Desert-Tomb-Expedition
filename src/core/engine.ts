@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
 import { installPlayableWebpResolver } from './playableWebp';
+import { installImageFetchRetry } from './imageFetchRetry';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
@@ -384,6 +385,7 @@ export class Engine {
     this.format = { ...config.formats.preview };
     this.clock = new FixedClock(config.clock);
     installPlayableWebpResolver(this.mode);
+    installImageFetchRetry();
   }
 
   async init(container: HTMLElement): Promise<void> {
