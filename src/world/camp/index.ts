@@ -267,7 +267,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     areaId: CAMP_AREA_ID,
     burnsOnArrival: true,
   };
-  campLampLight.visible = false;
+  let campLampLoaded = typeof window === 'undefined';
+  if (!campLampLoaded) {
+    campLampLight.intensity = 0;
+  }
 
   group.add(sunLight);
   group.add(sunLight.target);
@@ -461,8 +464,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     if (!hookedScene) hideDuplicateMapLantern();
   };
 
+  let lastUpdateT = 0;
   const update = (t: number): void => {
     const safeT = Number.isFinite(t) ? t : 0;
+    lastUpdateT = safeT;
 
     // Hide the duplicate unlit black hurricane lantern prop on the map table so only the single lit oil lamp renders (S01)
     hideDuplicateMapLantern();
@@ -471,7 +476,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const n1 = smoothNoise(seed, flickerStream, 0, safeT * primaryHz);
     const n2 = smoothNoise(seed, flickerStream, 1, safeT * secondaryHz);
     const flicker = 1 + (n1 * 0.65 + n2 * 0.35) * amplitude;
-    campLampLight.intensity = baseLampStrength * flicker;
+    campLampLight.intensity = campLampLoaded ? baseLampStrength * flicker : 0;
 
     const stretchY = 0.92 + (flicker - 1) * 1.4 + 0.08 * Math.sin(safeT * 9.5);
     const swayX = n2 * 0.004;
@@ -699,9 +704,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               groundShadowMesh.visible = true;
             }
             if (oilLamp && mapTable) {
+              campLampLoaded = true;
               flameCoreMesh.visible = true;
               flameOuterMesh.visible = true;
-              campLampLight.visible = true;
+              update(lastUpdateT);
             }
             hideDuplicateMapLantern();
             return null;

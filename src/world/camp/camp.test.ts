@@ -453,23 +453,40 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
       scene.add(camp.group);
       camp.update(0);
 
+      const countVisiblePointLights = (root: THREE.Object3D): number => {
+        let count = 0;
+        root.traverse((obj) => {
+          if (obj instanceof THREE.PointLight && obj.visible) count += 1;
+        });
+        return count;
+      };
+
       const flameCore = camp.group.getObjectByName('camp_oil_lamp_flame_core') as THREE.Mesh;
       const flameOuter = camp.group.getObjectByName('camp_oil_lamp_flame_outer') as THREE.Mesh;
       const lampLight = camp.group.getObjectByName('camp_oil_lamp_light') as THREE.PointLight;
+      const visiblePointLightsBefore = countVisiblePointLights(camp.group);
       expect(flameCore.visible).toBe(false);
       expect(flameOuter.visible).toBe(false);
-      expect(lampLight.visible).toBe(false);
+      expect(lampLight.visible).toBe(true);
+      expect(lampLight.intensity).toBe(0);
+
+      camp.update(1.75);
+      expect(lampLight.visible).toBe(true);
+      expect(lampLight.intensity).toBe(0);
 
       releaseTable(makeStubAsset('camp_map_table_asset'));
       await camp.assetsReady;
+      const visiblePointLightsAfter = countVisiblePointLights(camp.group);
+      expect(visiblePointLightsAfter).toBe(visiblePointLightsBefore);
       expect(flameCore.visible).toBe(true);
       expect(flameOuter.visible).toBe(true);
       expect(lampLight.visible).toBe(true);
+      expect(lampLight.intensity).toBeGreaterThan(0);
 
       camp.dispose();
       for (const s of spies) s.mockRestore();
 
-      // 2. Missing either loadCampOilLamp or loadCampMapTable keeps flames and lamp light hidden
+      // 2. Missing either loadCampOilLamp or loadCampMapTable keeps flames hidden and lamp light at intensity 0 (visible stays constant true)
       for (const failedLoader of ['loadCampOilLamp', 'loadCampMapTable'] as const) {
         const failSpies = loaderNames.map((fn) =>
           vi.spyOn(campLoader, fn).mockImplementation(() => {
@@ -494,10 +511,9 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
           (failCamp.group.getObjectByName('camp_oil_lamp_flame_outer') as THREE.Mesh).visible,
           `flameOuter hidden when ${failedLoader} fails`,
         ).toBe(false);
-        expect(
-          (failCamp.group.getObjectByName('camp_oil_lamp_light') as THREE.PointLight).visible,
-          `lampLight hidden when ${failedLoader} fails`,
-        ).toBe(false);
+        const failLamp = failCamp.group.getObjectByName('camp_oil_lamp_light') as THREE.PointLight;
+        expect(failLamp.visible, `lampLight visible stays constant true when ${failedLoader} fails`).toBe(true);
+        expect(failLamp.intensity, `lampLight intensity stays 0 when ${failedLoader} fails`).toBe(0);
 
         failCamp.dispose();
         for (const s of failSpies) s.mockRestore();
