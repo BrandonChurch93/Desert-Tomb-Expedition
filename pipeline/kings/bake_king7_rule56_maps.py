@@ -45,9 +45,14 @@ SATIN_KNEE_START = 0.25
 SATIN_KNEE_CEILING = 0.58
 
 TUNE_EXPOSURE = 0.80
-TUNE_ENAMEL_SAT = 1.56
-TUNE_ENAMEL_GAIN = 1.12
-TUNE_ENAMEL_ROUGH_CAP = 0.38
+# Ruling 499h calibration: King 7's scalloped robe in SR3 08 & SR1 Anchor Kings 5-8 is deep matte
+# charcoal-ebony (not bright glossy terracotta-orange), contrasting sharply against the burnished
+# gold scale outlines, center gold band, and gaunt sculpted gold face.
+TUNE_ENAMEL_SAT = 0.45
+TUNE_ENAMEL_GAIN = 0.40
+TUNE_ENAMEL_ROUGH_MIN = 0.78
+FACE_CAVITY_FLOOR = 0.74
+FACE_AO_FLOOR = 0.36
 TUNE_CONTRAST = 1.42
 TUNE_BLUE_LIFT = 0.50
 TUNE_SATURATION = 1.06
@@ -309,7 +314,9 @@ def bake_king7(src_ref: str, out_dir: Path) -> None:
     king_enamel = king_enamel * (1.0 + (lapis_mul[None, None, :] - 1.0) * king_blue[..., None])
 
     gold_tint = SATIN_WARM_TINT * TUNE_METAL_TINT
-    cavity_scale = SATIN_RIDGE_GAIN + (SATIN_CAVITY_FLOOR - SATIN_RIDGE_GAIN) * king_cavity
+    face_mask = smoothstep(-0.18, 0.02, wy_2048)
+    cavity_floor_map = SATIN_CAVITY_FLOOR + (FACE_CAVITY_FLOOR - SATIN_CAVITY_FLOOR) * face_mask
+    cavity_scale = SATIN_RIDGE_GAIN + (cavity_floor_map - SATIN_RIDGE_GAIN) * king_cavity
     king_gold = (
         diff_lin
         * gold_tint[None, None, :]
@@ -324,7 +331,7 @@ def bake_king7(src_ref: str, out_dir: Path) -> None:
         SATIN_ROUGHNESS_FLOOR,
         1.0,
     )
-    baked_rough = baked_rough * (1.0 - king_paint) + np.minimum(baked_rough, TUNE_ENAMEL_ROUGH_CAP) * king_paint
+    baked_rough = baked_rough * (1.0 - king_paint) + np.maximum(baked_rough, TUNE_ENAMEL_ROUGH_MIN) * king_paint
 
     # Foot limestone dust patina (worldY < -2.64)
     foot_mask = wy_2048 < -2.64
@@ -345,60 +352,17 @@ def bake_king7(src_ref: str, out_dir: Path) -> None:
     baked_diff = baked_diff * (np.sqrt(TUNE_EXPOSURE) * south_albedo_mul)[..., None]
 
     albedo_out_u8 = np.clip(np.floor(linear_to_srgb(baked_diff) * 255.0 + 0.5), 0, 255).astype(np.uint8)
+    baked_ao = np.maximum(ao, FACE_AO_FLOOR * face_mask)
     orm_out_u8 = np.empty((2048, 2048, 3), dtype=np.uint8)
-    orm_out_u8[..., 0] = np.asarray(orm_img, dtype=np.uint8)[..., 0]
+    orm_out_u8[..., 0] = np.clip(np.floor(np.clip(baked_ao, 0.0, 1.0) * 255.0 + 0.5), 0, 255).astype(np.uint8)
     orm_out_u8[..., 1] = np.clip(np.floor(np.clip(baked_rough, 0.0, 1.0) * 255.0 + 0.5), 0, 255).astype(np.uint8)
     orm_out_u8[..., 2] = np.clip(np.floor(np.clip(baked_metal, 0.0, 1.0) * 255.0 + 0.5), 0, 255).astype(np.uint8)
 
-    # 3. Bake remaining exposure, south-flank exposure, belt chamfer, outSaturation, and contrast/knee shaping into firelight maps
-    south_t = smoothstep(0.05, 0.50, -wn_1024[..., 2])
-    south_exp = 1.0 + (np.sqrt(TUNE_SOUTH_FACE_EXPOSURE) - 1.0) * south_t
-    slot_exp = np.sqrt(TUNE_EXPOSURE) * south_exp
-
-    # Belt chamfer lift (surface.ts beltChamferCode: y in [-0.62, -0.18], worldNormal.y > 0.1)
-    belt_y = smoothstep(-0.62, -0.44, wy_1024) * (1.0 - smoothstep(-0.34, -0.18, wy_1024))
-    belt_up = smoothstep(0.10, 0.65, wn_1024[..., 1])
-    belt_boost = 1.0 + (TUNE_BELT_CHAMFER * 0.45) * belt_y * belt_up
-
-    l2_lin = decode_rgbm_pow4(np.asarray(f_l2_img, dtype=np.uint8), float(f_l2_meta["range"]))
-    r2_lin = decode_rgbm_pow4(np.asarray(f_r2_img, dtype=np.uint8), float(f_r2_meta["range"]))
-
-    # Apply outSaturation (0.90 * 1.06 = 0.954) to the orange firelight irradiance (matches outgoingLight desaturation)
-    out_sat = SATIN_OUT_SATURATION * TUNE_SATURATION
-    def apply_out_sat(rgb: np.ndarray) -> np.ndarray:
-        luma = rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
-        return np.maximum(luma[..., None] + (rgb - luma[..., None]) * out_sat, 0.0)
-
-    l2_lin = apply_out_sat(l2_lin)
-    r2_lin = apply_out_sat(r2_lin)
-
-    # Estimate combined firelight magnitude to bake the local contrast (1.42) & soft knee (0.25 -> 0.58) curve
-    total_lin = (l2_lin + r2_lin) * (slot_exp * belt_boost)[..., None]
-    approx_out = np.max(total_lin, axis=-1) * 0.48
-    nz = approx_out > 1e-4
-    c_val = np.where(nz, SATIN_KNEE_START * np.power(np.maximum(approx_out, 1e-4) / SATIN_KNEE_START, TUNE_CONTRAST), 0.0)
-    span = SATIN_KNEE_CEILING - SATIN_KNEE_START
-    k_val = np.where(
-        c_val > SATIN_KNEE_START,
-        SATIN_KNEE_START + span * (1.0 - np.exp(-(c_val - SATIN_KNEE_START) / span)),
-        c_val,
-    )
-    curve_gain = np.where(nz, np.clip(k_val / np.maximum(approx_out, 1e-4), 0.15, 1.8), 1.0)
-
-    final_scale = (slot_exp * belt_boost * curve_gain)[..., None]
-    l2_baked = l2_lin * final_scale
-    r2_baked = r2_lin * final_scale
-
-    l2_out_u8 = encode_rgbm_pow4(l2_baked, float(f_l2_meta["range"]))
-    r2_out_u8 = encode_rgbm_pow4(r2_baked, float(f_r2_meta["range"]))
-
     out_dir.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(albedo_out_u8, mode="RGB").save(out_dir / "king7_albedo.png", format="PNG", optimize=True)
-    Image.fromarray(orm_out_u8, mode="RGB").save(out_dir / "king7_orm.png", format="PNG", optimize=True)
-    Image.fromarray(l2_out_u8, mode="RGBA").save(out_dir / "king7_fires_left2.png", format="PNG", optimize=True)
-    Image.fromarray(r2_out_u8, mode="RGBA").save(out_dir / "king7_fires_right2.png", format="PNG", optimize=True)
+    Image.fromarray(albedo_out_u8, mode="RGB").save(out_dir / "king7_albedo.webp", format="WEBP", lossless=True, method=6)
+    Image.fromarray(orm_out_u8, mode="RGB").save(out_dir / "king7_orm.webp", format="WEBP", lossless=True, method=6)
 
-    # 4. Sync king7/manifest.json exact bytes & sha256 for every file
+    # 3. Sync king7/manifest.json exact bytes & sha256 for every file
     manifest_path = out_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
     for entry in manifest["files"]:
@@ -410,7 +374,7 @@ def bake_king7(src_ref: str, out_dir: Path) -> None:
             entry["size"] = [2048, 2048]
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
-    for name in ("king7_albedo.png", "king7_orm.png", "king7_fires_left2.png", "king7_fires_right2.png"):
+    for name in ("king7_albedo.webp", "king7_orm.webp"):
         p = out_dir / name
         print(f"[bake_king7] Wrote {p} ({p.stat().st_size} B, sha256={hashlib.sha256(p.read_bytes()).hexdigest()[:16]}...)")
 

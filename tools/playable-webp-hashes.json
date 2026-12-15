@@ -922,10 +922,10 @@
       "twinBytes": 54152
     },
     "gallery/kings/king7/king7_albedo.webp": {
-      "sourceSha256": "ab9455ff03a229154235bd552a77cf6b044d5ff91e2c18c4f13d105fb473167f",
-      "twinSha256": "acebadb338e9260420e56bc311a8237afcd21401f742bf2c9f5b7d6ec20a3186",
-      "sourceBytes": 3799998,
-      "twinBytes": 254624
+      "sourceSha256": "7b7b0d1a70b1878474fe871b01b5153aef6fa4984fd0ead7524766d65827f060",
+      "twinSha256": "6b0feb9549e36331db8ad9096fbab5fb9456a96ea28c52f04fe965101c5f54d4",
+      "sourceBytes": 3584160,
+      "twinBytes": 243848
     },
     "gallery/kings/king7/king7_fires_left2.webp": {
       "sourceSha256": "db680ec0005dbb8a0beee3870974e66f51a589c8fed76c4d7126663130307af9",
@@ -946,10 +946,10 @@
       "twinBytes": 101686
     },
     "gallery/kings/king7/king7_orm.webp": {
-      "sourceSha256": "352f02553bdd4243377a603a4aa2b2dee3387ed6dc09cb903ae51e6fdab578b4",
-      "twinSha256": "9cd5e45d76f1c30f17c9325d5850830cd6e56184111bb099050a34862b3f3b39",
-      "sourceBytes": 3674950,
-      "twinBytes": 70902
+      "sourceSha256": "8ba2e7a33e9ad823213a5ec6f777c396a9ca7a0e3d77283a42a890186a7b1530",
+      "twinSha256": "05c8a37e7e9c0d13b1ff3fc3e2f701b0789187c5856c17e8274947735b3af3a3",
+      "sourceBytes": 4051836,
+      "twinBytes": 69790
     },
     "gallery/kings/king8/king8_albedo.webp": {
       "sourceSha256": "78002b6f2f6e581a50218445b3fe82b4f8ef1b6580cda42a13b8b7bda692d0bb",
