@@ -240,13 +240,20 @@ export interface LoadedGalleryArchitecture {
 }
 
 /**
+ * The fine grain that breaks up the sand lip's edge, as GLSL (0..1, about 36 mm across). It is smooth noise: the
+ * term it replaces held one value per 36 mm square on a regular lattice, and where the lip thins out over the paving
+ * those squares showed as a chequerboard (plain in the lower corners of the scorpion view).
+ */
+export const SAND_LIP_GRAIN_GLSL = 'sandValNoise(vSandLocalPos.xz * 28.0)';
+
+/**
  * Smooth, noise-modulated height/edge alpha feather for the flanking sand-drift mesh (`arch_sand`).
  * Lifts the thin inner edge slightly above the flat flagstone plane (`y = 0`) so it never creates
  * a hard 1-pixel z-buffer intersection seam, then fades fragment alpha across `y in [0, 0.075m]`
  * modulated by multi-octave wind-drift and sand-grain noise while keeping thicker outer drifts
  * (`y > 0.085m`, where floor lightmaps are dark) 100% opaque.
  */
-function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
+export function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.transparent = true;
   material.depthWrite = false;
   material.polygonOffset = true;
@@ -254,7 +261,7 @@ function applySandEdgeFeather(material: THREE.MeshStandardMaterial): void {
   material.polygonOffsetUnits = -2;
   const prevCompile = material.onBeforeCompile;
   const prevKey = material.customProgramCacheKey?.bind(material);
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r15`;
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_sand_edge_feather_r16`;
   material.onBeforeCompile = (shader, renderer) => {
     prevCompile(shader, renderer);
     shader.vertexShader = shader.vertexShader
@@ -306,7 +313,7 @@ float sandEdgeFbm(vec2 p) {
   // Only evaluate edge-feather noise in the thin inner apron (y < 0.048 m); thicker outer drifts are 100% opaque.
   if (vSandLocalPos.y < 0.048) {
     sandDriftN = sandEdgeFbm(vSandLocalPos.xz * 2.2);
-    float sandGrainN = fract(dot(floor(vSandLocalPos.xz * 28.0), vec2(0.37, 0.71)));
+    float sandGrainN = ${SAND_LIP_GRAIN_GLSL};
     // Feather the sand-drift margin softly across the flagstone joints: scalloped wind tongues (sandDriftN)
     // plus fine blown-sand grain breakup (sandGrainN) over a 25 mm lip, with a thin wind-blown dust wisp
     // extending slightly onto the adjacent paving before fading completely to zero at the mesh rim.
