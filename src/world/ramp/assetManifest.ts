@@ -35,4 +35,11 @@ export const RAMP_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
     '/assets/ramp/lightmaps/pack_0.png',
     '/assets/ramp/lightmaps/pack_1.png',
   ],
+  'ramp.bands-and-fields-of-gold-stars-on-blue': [
+    '/assets/ramp/ramp.glb',
+    '/assets/ramp/maps/wall_albedo.jpg',
+    '/assets/ramp/maps/wall_normal.jpg',
+    '/assets/ramp/lightmaps/pack_0.png',
+    '/assets/ramp/lightmaps/pack_1.png',
+  ],
 } as const;

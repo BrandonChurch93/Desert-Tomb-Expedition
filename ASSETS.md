@@ -641,3 +641,7 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+
+#### Entry Ramp Gold Stars on Blue (`ramp.bands-and-fields-of-gold-stars-on-blue`, Ruling 517b)
+
+- Uses the already-listed `public/assets/ramp/ramp.glb` (`ramp_arch_2`), `public/assets/ramp/maps/wall_albedo.jpg` (top band and base field of five-pointed gold stars on dark Egyptian blue), `public/assets/ramp/maps/wall_normal.jpg`, `public/assets/ramp/lightmaps/pack_0.png`, and `public/assets/ramp/lightmaps/pack_1.png`, loaded by `src/world/ramp/loader.ts` (manifest `src/world/ramp/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero new hosted bytes, zero pixel change, zero new shaders).
