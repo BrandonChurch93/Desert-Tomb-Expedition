@@ -772,6 +772,99 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
   return tex;
 }
 
+/**
+ * Generates an RGBA wind-rippled moonlit sand spill texture for `s13bSpillGeo`
+ * with a broad organic alpha feather along the camp-facing front and open flanks
+ * so the canyon exit floor dissolves seamlessly into `camp_sand_ground` at night
+ * without a hard Z-intersection boundary or exposed ribbed side-wedge (D9b).
+ */
+function createNightSandSpillTexture(seed: number): THREE.Texture | null {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return null;
+  }
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const img = ctx.createImageData(size, size);
+  const d = img.data;
+  const TAU = Math.PI * 2;
+  const nWarp = makeTileableNoise(4, (seed ^ 0x2419) >>> 0);
+  const nDrift = makeTileableNoise(6, (seed ^ 0x8b73) >>> 0);
+  const nFine = makeTileableNoise(24, (seed ^ 0x55a1) >>> 0);
+  const nEdge = makeTileableNoise(5, (seed ^ 0x7c31) >>> 0);
+  const smooth01 = (e0: number, e1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  for (let py = 0; py < size; py++) {
+    const tv = py / size; // 0 -> lz = -5.5, 1 -> lz = +22.5
+    const lz = -5.5 + tv * 28.0;
+    for (let px = 0; px < size; px++) {
+      const tu = px / size; // 0 -> lx = -8.0, 1 -> lx = +8.0
+      const lx = -8.0 + tu * 16.0;
+
+      // World-scaled sinuous sand ripples matching s13bApronGeo frequency
+      const ru = (lx * 0.028 + Math.sin(lz * 0.24) * 0.018) * 12.0;
+      const rv = (lz * 0.046 + lx * 0.010 + Math.sin(lx * 0.45 + lz * 0.18) * 0.020) * 7.0;
+      const wu = ((ru % 1) + 1) % 1;
+      const wv = ((rv % 1) + 1) % 1;
+
+      const warp =
+        Math.sin(wu * TAU * 1.0 + wv * TAU * 1.0 + 0.4) * 0.14 +
+        Math.cos(wu * TAU * 2.0 - wv * TAU * 1.0 + 1.1) * 0.08 +
+        (nWarp(wu, wv) - 0.5) * 0.22;
+      const phase = (wv * 6.0 + warp) * TAU;
+      const primary = Math.sin(phase) * 0.65 + Math.sin(phase * 2.0 - 0.45) * 0.22;
+      const drift = (nDrift(wu, wv) - 0.5) * 0.55;
+      const fine = (nFine(wu, wv) - 0.5) * 0.24;
+
+      const lum = Math.max(32, Math.min(58, 43 + primary * 5.2 + drift * 5.5 + fine * 3.8));
+      const crestPos = Math.max(0, primary);
+      const crestBoost = crestPos * 1.8 + Math.pow(crestPos, 1.8) * 3.2;
+
+      // Broad organic alpha feather:
+      // - Full opacity inside the bent canyon floor (lz <= 6.8, wz <= 29.3 m) so
+      //   front_canyon_court_ground never pokes through in walk-out approach frames
+      // - Smooth organic wind-swept dissolve across lz = 6.2..13.2 (wz ~ 28.8..34.5 m)
+      //   right into camp_sand_ground with zero Z-buffer boundary or side-wedge seam
+      const edgeNoise = (nEdge(tu, tv) - 0.5) * 2.2;
+      const contourWarp =
+        Math.sin(lx * 0.46 + 0.4) * 1.25 +
+        Math.cos(lx * 0.92 - 0.5) * 0.65 +
+        edgeNoise;
+      const frontAlpha = 1.0 - smooth01(6.2 + contourWarp * 0.5, 13.2 + contourWarp * 0.85, lz);
+      const backAlpha = smooth01(-5.4, -3.2, lz);
+      const leftOpenMask = smooth01(6.0, 10.0, lz);
+      const leftAlpha = 1.0 - smooth01(1.8 + edgeNoise * 0.5, 5.8 + edgeNoise * 0.7, lx) * leftOpenMask;
+      const rightOpenMask = smooth01(8.5, 12.5, lz);
+      const rightAlpha =
+        (1.0 - smooth01(6.8, 7.9, -lx)) *
+        (1.0 - smooth01(2.2 + edgeNoise * 0.5, 6.4 + edgeNoise * 0.7, -lx) * rightOpenMask);
+      const alpha = Math.max(0, Math.min(1, frontAlpha * backAlpha * leftAlpha * rightAlpha));
+
+      const idx = (py * size + px) * 4;
+      d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.56)));
+      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.76)));
+      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 4 + crestBoost * 1.12)));
+      d[idx + 3] = Math.round(alpha * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.flipY = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export interface ExteriorNightFramingBundle {
   group: THREE.Group;
   doorwaySealMesh: THREE.Mesh;
@@ -2174,10 +2267,23 @@ attribute float aMouthWing;`,
   s13aSandGeo.computeVertexNormals();
 
   // Wind-rippled moonlit sand spill emerging from inside the bent canyon mouth through
-  // the s13b threshold toward the camp (merged into sandFloorGeo: 0 extra draw calls,
-  // 0 extra textures). Extends back to lz = -5.5 at y >= -1.16 so the underlying flat
-  // grey canyon floor slab (y = -1.20) never pokes through in player-eye doorway views.
-  const s13bSpillGeo = new THREE.PlaneGeometry(12.6, 28.0, 18, 28);
+  // the s13b threshold toward the camp. Uses an RGBA alpha-feathered CanvasTexture
+  // (stock MeshBasicMaterial, 0 new shaders) and stays gently above camp_sand_ground
+  // so it dissolves organically into the moonlit camp dunes without a hard Z-cut or
+  // exposed ribbed side-wedge (D9b).
+  const sandSpillTex = createNightSandSpillTexture((seed ^ 0x91e4f) >>> 0);
+  if (sandSpillTex) textures.push(sandSpillTex);
+  const sandSpillMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    fog: true,
+    transparent: true,
+    depthWrite: false,
+    ...(sandSpillTex ? { map: sandSpillTex } : { color: 0x333840 }),
+  });
+  materials.push(sandSpillMat);
+
+  const s13bSpillGeo = new THREE.PlaneGeometry(16.0, 28.0, 24, 32);
   s13bSpillGeo.rotateX(-Math.PI / 2);
   s13bSpillGeo.translate(0.0, 0.0, 8.5);
   const spPos = s13bSpillGeo.attributes.position as THREE.BufferAttribute;
@@ -2186,79 +2292,61 @@ attribute float aMouthWing;`,
   for (let i = 0; i < spPos.count; i++) {
     const lx = spPos.getX(i);
     const lz = spPos.getZ(i);
-    // Organic wavy radial taper on the outer camp rim (lz > 12.0) while staying full-height
-    // across the canyon floor corridor (lz in [-3.0, 12.0]) so no flat grey slab pokes through.
-    // Drop outer perimeter cleanly to y = -1.56 so the rippled sand buries beneath camp_sand_ground
-    // along a natural wind-swept dune contour instead of floating as a straight carpet edge.
-    const contourWarp = Math.sin(lx * 0.48 + 0.4) * 1.35 + Math.cos(lx * 0.95 - 0.5) * 0.75;
-    const xWarp = Math.sin(lz * 0.36 + 0.3) * 0.45;
-    const nx = lx / (6.1 + xWarp);
-    const zStart = 11.8 + contourWarp;
-    const nzOut = lz > zStart ? (lz - zStart) / Math.max(4.5, 22.4 - zStart) : (lz < -3.0 ? (-3.0 - lz) / 2.6 : 0.0);
-    const edgeMask = Math.max(0, 1 - Math.pow(nx * nx * 0.88 + nzOut * nzOut * 1.05, 1.35));
     const swell =
-      Math.sin(lx * 0.62 + lz * 0.30) * 0.022 +
-      Math.cos(lx * 0.41 - lz * 0.48 + 0.6) * 0.016;
-    const ripplePhase =
-      lz * 6.0 +
-      lx * 1.35 +
-      Math.sin(lx * 0.88 + lz * 0.26) * 1.45 +
-      Math.cos(lx * 1.42 - lz * 0.20) * 0.42;
-    const ripple = Math.sin(ripplePhase) * 0.012 * edgeMask;
+      Math.sin(lx * 0.52 + lz * 0.26) * 0.014 +
+      Math.cos(lx * 0.36 - lz * 0.40 + 0.6) * 0.010;
     // Slight sand banking near right & left canyon-mouth cliff feet
-    const footBank = Math.pow(Math.max(0, (Math.abs(lx) - 2.3) / 2.5), 1.6) * 0.09 * smoothstep01(8.0, 13.5, lz) * (1 - smoothstep01(14.5, 20.5, lz));
-    const wy = -1.56 * (1 - edgeMask) + (-1.132 + swell + ripple + footBank) * edgeMask;
+    const footBank =
+      Math.pow(Math.max(0, (Math.abs(lx) - 2.4) / 3.0), 1.6) *
+      0.06 *
+      smoothstep01(4.0, 10.5, lz) *
+      (1 - smoothstep01(12.5, 18.0, lz));
+    // Stay gently above camp_sand_ground (-1.200) across the alpha-feathered zone
+    // so the alpha channel handles 100% of the transition with zero Z-buffer cut.
+    const wy = -1.145 + swell + footBank;
     spPos.setY(i, wy);
-    // Match s13bApronGeo's world-space ripple frequency (1/38 U, 1/22 V) with gentle
-    // wind curvature so ripples stay crisp and continuous across the canyon exit
-    spUv.setXY(
-      i,
-      lx * 0.028 + Math.sin(lz * 0.24) * 0.018,
-      lz * 0.046 + lx * 0.010 + Math.sin(lx * 0.45 + lz * 0.18) * 0.020,
-    );
+    spUv.setXY(i, (lx + 8.0) / 16.0, (lz + 5.5) / 28.0);
 
-    // Subtle moonlit ripple crest/trough modulation that blends smoothly to neutral
-    // [1, 1, 1] at the perimeter (edgeMask -> 0) so no bright bluish island seam appears.
-    // On camera-left (+X) past the left canyon mouth (lz > 10.5) the desert opens wide,
-    // so fade cliff-foot shading out there to prevent a dark seam in the walking view (T126).
-    const crestT = Math.cos(ripplePhase) * 0.5 + 0.5;
-    const starCrest = Math.pow(crestT, 2.2) * 0.14 * smoothstep01(8.0, 12.0, lz) * (1.0 - smoothstep01(19.5, 22.8, lz));
-    const leftMouthOpen = lx > 0 ? 1.0 - smoothstep01(10.5, 14.5, lz) : 1.0;
-    const cliffShade = 1.0 - 0.24 * smoothstep01(2.3, 4.5, Math.abs(lx)) * leftMouthOpen;
-    const campBlend = smoothstep01(12.5, 21.5, lz);
-    // Softly settle the open-desert left/far rim of the rippled apron into the darker warm-olive camp dune floor (Trial 163)
-    const openRim = Math.max(smoothstep01(14.5, 22.0, lz), smoothstep01(2.2, 5.4, lx) * smoothstep01(9.5, 15.0, lz));
-    const rimR = 1.0 - 0.14 * openRim;
-    const rimG = 1.0 - 0.16 * openRim;
-    const rimB = 1.0 - 0.24 * openRim;
-    const shade = cliffShade * (0.96 + 0.10 * campBlend);
-    const sr = Math.min(1.16, (0.86 + 0.20 * crestT + 0.06 * campBlend + starCrest * 0.65) * shade * rimR);
-    const sg = Math.min(1.18, (0.87 + 0.20 * crestT + 0.04 * campBlend + starCrest * 0.85) * shade * rimG);
-    const sb = Math.min(1.22, (0.90 + 0.20 * crestT + starCrest * 1.18) * shade * rimB);
-    s13bSpillColors[i * 3] = rimR + (sr - rimR) * edgeMask;
-    s13bSpillColors[i * 3 + 1] = rimG + (sg - rimG) * edgeMask;
-    s13bSpillColors[i * 3 + 2] = rimB + (sb - rimB) * edgeMask;
+    // Smooth moonlit canyon-to-camp tonal transition (no Nyquist-aliased vertex ribs).
+    const leftMouthOpen = lx > 0 ? 1.0 - smoothstep01(7.5, 12.5, lz) : 1.0;
+    const cliffShade = 1.0 - 0.22 * smoothstep01(2.4, 5.2, Math.abs(lx)) * leftMouthOpen;
+    const campBlend = smoothstep01(6.5, 16.0, lz);
+    const openRim = Math.max(
+      smoothstep01(8.0, 16.5, lz),
+      smoothstep01(1.8, 5.4, lx) * smoothstep01(6.0, 12.0, lz),
+    );
+    const rimR = 1.0 - 0.04 * openRim;
+    const rimG = 1.0 - 0.09 * openRim;
+    const rimB = 1.0 - 0.19 * openRim;
+    const shade = cliffShade * (0.94 + 0.08 * campBlend);
+    s13bSpillColors[i * 3] = Math.min(1.12, (0.94 + 0.06 * campBlend) * shade * rimR);
+    s13bSpillColors[i * 3 + 1] = Math.min(1.12, (0.94 + 0.03 * campBlend) * shade * rimG);
+    s13bSpillColors[i * 3 + 2] = Math.min(1.15, 0.96 * shade * rimB);
   }
+  s13bSpillGeo.setAttribute('color', new THREE.BufferAttribute(s13bSpillColors, 3));
   s13bSpillGeo.rotateY(s13bYaw);
   s13bSpillGeo.translate(1.147, 0.0, 23.638);
   s13bSpillGeo.computeVertexNormals();
+  geometries.push(s13bSpillGeo);
 
-  const sandFloorGeo = mergeIndexedGeometries([s13bApronGeo, s13aSandGeo, s13bSpillGeo]);
+  const sandFloorGeo = mergeIndexedGeometries([s13bApronGeo, s13aSandGeo]);
   const s13bVertCount = s13bApronGeo.attributes.position.count;
-  const s13aVertCount = s13aSandGeo.attributes.position.count;
   const sandFloorColors = new Float32Array(sandFloorGeo.attributes.position.count * 3);
   sandFloorColors.set(s13bApronColors, 0);
   sandFloorColors.set(s13aColors, s13bVertCount * 3);
-  sandFloorColors.set(s13bSpillColors, (s13bVertCount + s13aVertCount) * 3);
   sandFloorGeo.setAttribute('color', new THREE.BufferAttribute(sandFloorColors, 3));
   s13bApronGeo.dispose();
   s13aSandGeo.dispose();
-  s13bSpillGeo.dispose();
   geometries.push(sandFloorGeo);
 
   const sandFloorMesh = new THREE.Mesh(sandFloorGeo, sandFloorMat);
   sandFloorMesh.name = 'escape_canyon_exit_sand_bridge';
   sandFloorMesh.renderOrder = -15;
+  const sandSpillMesh = new THREE.Mesh(s13bSpillGeo, sandSpillMat);
+  // Name includes 'mist' so nightSky.ts preserves transparent=true while scaling opacity by blend.
+  sandSpillMesh.name = 'escape_canyon_exit_sand_spill_mist';
+  sandSpillMesh.renderOrder = -14;
+  sandFloorMesh.add(sandSpillMesh);
   group.add(sandFloorMesh);
 
   return {
