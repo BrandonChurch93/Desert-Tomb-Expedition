@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CAMP_OPEN_CRATE } from './spec';
 import { buildCampUnit } from './index';
+import * as campLoader from './loader';
 import {
   CRATE_TOOL_ROTATIONS,
   INITIAL_TOOL_POSITIONS,
@@ -14,6 +15,9 @@ import {
   stepToolSystem,
 } from '../../hands/index';
 import { BlockoutScene } from '../../scenes/blockout';
+import { WalkSimulation } from '../../walk/simulation';
+import { interactLive, liveNumbers } from '../../walk/live-step';
+import showcaseConfig from '../../../config/showcase.json';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -195,6 +199,158 @@ describe('camp foreground open crate tools — single interactive tool per item,
         // Smaller downward angle = higher in view than the tool's top
         expect(msgLowAngle, `${msg.text} must sit higher in view than ${id}`).toBeLessThan(toolTopAngle);
       }
+    }
+  });
+
+  it('Ruling 505m: keeps tool_torch, tool_prybar and tool_disc non-light meshes hidden and take key inert until camp_open_crate.glb settles, releases on both success and failure/abort, and never toggles any light .visible', async () => {
+    const loaderNames = [
+      'loadCampMapStones',
+      'loadCampSandDunes',
+      'loadCampRedRockCliffs',
+      'loadCampSunShape',
+      'loadCampRolledMaps',
+      'loadCampMetalCans',
+      'loadCampTentBarrel',
+      'loadCampCanvasTent',
+      'loadCampClosedCrates',
+      'loadCampMapTable',
+      'loadCampOpenCrate',
+      'loadCampFlatMap',
+      'loadCampOilLamp',
+      'loadCampShovel',
+      'loadCampDesertPebbles',
+    ] as const;
+
+    const makeStubAsset = (name: string) => {
+      const g = new THREE.Group();
+      g.name = name;
+      return { group: g, meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} };
+    };
+
+    const countVisibleRenderedMeshes = (root: THREE.Object3D): number => {
+      let count = 0;
+      const walk = (node: THREE.Object3D, parentVisible: boolean) => {
+        const effVisible = parentVisible && node.visible;
+        if (!effVisible) return;
+        if ((node as THREE.Mesh).isMesh) count++;
+        for (const child of node.children) walk(child, effVisible);
+      };
+      walk(root, true);
+      return count;
+    };
+
+    const nums = liveNumbers(showcaseConfig as unknown as Parameters<typeof liveNumbers>[0]);
+    const makeCrateSim = () => {
+      const sim = new WalkSimulation(1922);
+      // Place walker directly beside the open crate (within 3.2 m take reach)
+      sim.state.walker.x = CAMP_OPEN_CRATE.centre[0] + 0.6;
+      sim.state.walker.z = CAMP_OPEN_CRATE.centre[2] + 0.6;
+      return sim;
+    };
+
+    vi.stubGlobal('window', { location: { search: '' } });
+    try {
+      // 1. Deferred resolve: all 3 crate tools have 0 visible meshes before camp_open_crate settles,
+      //    tool_torch root and torch_carried_light.visible remain true, take key does nothing while hidden,
+      //    and all 3 appear + can be taken on resolve.
+      let releaseCrate!: (v: ReturnType<typeof makeStubAsset>) => void;
+      const cratePending = new Promise<ReturnType<typeof makeStubAsset>>((res) => {
+        releaseCrate = res;
+      });
+      const spies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockImplementation(() => {
+          if (fn === 'loadCampOpenCrate') return cratePending as never;
+          return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+        }),
+      );
+
+      const scene = new BlockoutScene(1922, 'rough', true);
+      const sim = makeCrateSim();
+      try {
+        scene.syncTools(sim.state.tools);
+        expect(scene.isOpenCrateReady()).toBe(false);
+        for (const id of ['torch', 'prybar', 'disc'] as const) {
+          expect(scene.toolMeshes.get(id)!.visible, `${id} root stays visible (non-light children hidden)`).toBe(true);
+          expect(countVisibleRenderedMeshes(scene.toolMeshes.get(id)!), `${id} before crate settles`).toBe(0);
+        }
+        expect(scene.carriedLight.visible, 'torch_carried_light.visible must never be toggled off').toBe(true);
+        expect(scene.carriedLight.intensity).toBe(0);
+
+        // Take key does nothing while crate tools are hidden (Ruling 505m(2))
+        const blocked = interactLive(sim, nums, undefined, {
+          canTakeCampCrateTools: () => scene.isOpenCrateReady(),
+        });
+        expect(blocked.action).toBe('none');
+        expect(sim.state.tools.inventory.torch.location).toBe('camp_crate');
+        expect(sim.state.tools.inventory.prybar.location).toBe('camp_crate');
+        expect(sim.state.tools.inventory.disc.location).toBe('camp_crate');
+
+        releaseCrate(makeStubAsset('camp_open_crate_asset'));
+        await scene.campUnit.assetsReady;
+
+        expect(scene.isOpenCrateReady()).toBe(true);
+        for (const id of ['torch', 'prybar', 'disc'] as const) {
+          expect(countVisibleRenderedMeshes(scene.toolMeshes.get(id)!), `${id} after crate settles`).toBeGreaterThan(0);
+        }
+        expect(scene.carriedLight.visible).toBe(true);
+
+        // Take key now picks up all three tools cleanly
+        const taken: string[] = [];
+        for (let i = 0; i < 3; i++) {
+          const r = interactLive(sim, nums, undefined, {
+            canTakeCampCrateTools: () => scene.isOpenCrateReady(),
+          });
+          expect(r.action).toBe('pickup');
+          taken.push(r.detail);
+        }
+        expect(sim.state.tools.inventory.torch.location).not.toBe('camp_crate');
+        expect(sim.state.tools.inventory.prybar.location).not.toBe('camp_crate');
+        expect(sim.state.tools.inventory.disc.location).not.toBe('camp_crate');
+        scene.syncTools(sim.state.tools);
+        for (const id of ['torch', 'prybar', 'disc'] as const) {
+          expect(countVisibleRenderedMeshes(scene.toolMeshes.get(id)!), `${id} after pickup`).toBe(0);
+        }
+      } finally {
+        scene.dispose();
+        for (const s of spies) s.mockRestore();
+      }
+
+      // 2. Crate load failure/abort: gate releases on settle so tools appear and can be taken (Ruling 505m(2))
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const rejectSpies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockImplementation(() => {
+          if (fn === 'loadCampOpenCrate') return Promise.reject(new Error('crate network fail')) as never;
+          return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+        }),
+      );
+      const failScene = new BlockoutScene(1922, 'rough', true);
+      const failSim = makeCrateSim();
+      try {
+        failScene.syncTools(failSim.state.tools);
+        await failScene.campUnit.assetsReady;
+        expect(failScene.isOpenCrateReady()).toBe(true);
+        for (const id of ['torch', 'prybar', 'disc'] as const) {
+          expect(countVisibleRenderedMeshes(failScene.toolMeshes.get(id)!), `${id} after crate failure settles`).toBeGreaterThan(0);
+        }
+        expect(failScene.carriedLight.visible).toBe(true);
+
+        // All three tools can be taken after crate load failure/abort settles
+        for (let i = 0; i < 3; i++) {
+          const r = interactLive(failSim, nums, undefined, {
+            canTakeCampCrateTools: () => failScene.isOpenCrateReady(),
+          });
+          expect(r.action).toBe('pickup');
+        }
+        expect(failSim.state.tools.inventory.torch.location).not.toBe('camp_crate');
+        expect(failSim.state.tools.inventory.prybar.location).not.toBe('camp_crate');
+        expect(failSim.state.tools.inventory.disc.location).not.toBe('camp_crate');
+      } finally {
+        failScene.dispose();
+        for (const s of rejectSpies) s.mockRestore();
+        warnSpy.mockRestore();
+      }
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

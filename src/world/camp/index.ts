@@ -51,6 +51,7 @@ const DEG2RAD = Math.PI / 180;
 export interface CampBuildOptions {
   readonly seed?: number;
   readonly tier?: CampTier;
+  readonly onOpenCrateReady?: () => void;
 }
 
 export interface CampBudgetStats {
@@ -69,6 +70,7 @@ export interface CampUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => CampBudgetStats;
   readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
+  readonly isOpenCrateLoaded: () => boolean;
 }
 
 function tagCampMesh(
@@ -517,6 +519,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   ];
 
   let disposed = false;
+  let openCrateLoaded = typeof window === 'undefined';
   let loadedMapStones: LoadedCampPropAsset | null = null;
   let loadedSandDunes: LoadedCampSandDunes | null = null;
   let loadedCliffs: LoadedCampAsset | null = null;
@@ -676,6 +679,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               loadedOpenCrate = openCrate;
               group.add(openCrate.group);
             }
+            // Ruling 505m(2): release the crate-tool gate on settle (both success and failure/abort)
+            // so if camp_open_crate.glb fails or aborts, the tools still appear and can be taken.
+            openCrateLoaded = true;
+            options.onOpenCrateReady?.();
             if (flatMap) {
               loadedFlatMap = flatMap;
               group.add(flatMap.group);
@@ -757,6 +764,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     dispose,
     getBudgetStats: () => stats,
     assetsReady,
+    isOpenCrateLoaded: () => openCrateLoaded,
   };
 }
 
