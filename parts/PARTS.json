@@ -739,6 +739,11 @@
           "name": "Dig camp desert haze wisps",
           "state": "built",
           "method": "baked",
+          "script": "pipeline/camp/bake_desert_haze.py",
+          "mapScripts": {
+            "public/assets/camp/camp_desert_haze.png": "pipeline/camp/bake_desert_haze.py",
+            "public/assets/camp/camp_desert_haze_playable.webp": "pipeline/camp/bake_desert_haze.py"
+          },
           "notes": "area: 1; baked wind-sheared sunset sand-drift haze texture (pipeline/camp/bake_desert_haze.py -> camp_desert_haze.png + camp_desert_haze_playable.webp) under Ruling 507e (2b) #2",
           "files": [
             {
@@ -748,16 +753,14 @@
             {
               "path": "public/assets/camp/camp_desert_haze_playable.webp",
               "sha256": "857463070e0ba13c7d928bd32926069519c09fcc42d260ab7f547ed713b8ea55"
-            },
-            {
-              "path": "pipeline/camp/bake_desert_haze.py",
-              "sha256": "825dabc661c99da93f1cb4ca32de8ccb707b187dba7c11313e3b21c1dc4ef683"
             }
           ],
           "standInSha256": {
             "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
             "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
           },
+          "sourceBranch": "candidate/camp-desert-haze-507e",
+          "sourceCommit": "7151247a62b55b4323df1e364e1a64b58eede88d",
           "note": "Baked wind-sheared golden desert haze wisps texture (camp_desert_haze.png + camp_desert_haze_playable.webp) replacing code-drawn DataTexture under Ruling 507e (2b) #2."
         },
         {
