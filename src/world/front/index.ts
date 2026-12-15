@@ -282,11 +282,21 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                   }
                   uv.needsUpdate = true;
                 }
-                // Lift unlit MeshBasicMaterial baked vertex colors (~0.15-0.45) to lit MeshLambertMaterial range (~0.85-1.0)
+                // Lift unlit MeshBasicMaterial baked vertex colors (~0.15-0.45) to lit MeshLambertMaterial range (~0.85-1.0),
+                // and feather the bent-canyon mouth (z = 23.2..28.6) into Dig Camp's sunlit desert-sand tone.
                 const col = courtGround.geometry.attributes.color;
-                if (col instanceof THREE.BufferAttribute) {
+                const pos = courtGround.geometry.attributes.position;
+                if (col instanceof THREE.BufferAttribute && pos instanceof THREE.BufferAttribute) {
                   for (let i = 0; i < col.count; i++) {
-                    col.setXYZ(i, 0.90, 0.86, 0.82);
+                    const wz = pos.getZ(i);
+                    const u = Math.max(0, Math.min(1, (wz - 23.2) / 5.4));
+                    const m = u * u * (3 - 2 * u);
+                    col.setXYZ(
+                      i,
+                      0.90 + (0.75 - 0.90) * m,
+                      0.86 + (0.85 - 0.86) * m,
+                      0.82 + (1.48 - 0.82) * m,
+                    );
                   }
                   col.needsUpdate = true;
                 }
