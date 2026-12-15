@@ -5508,13 +5508,22 @@
           "unit": "scorpion",
           "id": "scorpion.giant-scorpion-dust-fx",
           "name": "Giant scorpion footfall dust puffs",
-          "state": "stand-in",
-          "method": "particle-fx",
+          "state": "built",
+          "method": "baked",
+          "script": "pipeline/rstop1/build_scorpion_dust_sprite.py",
+          "mapScripts": {
+            "public/assets/creatures/scorpion/scorpion_dust_atlas.png": "pipeline/rstop1/build_scorpion_dust_sprite.py"
+          },
           "notes": "world/inventory.json creatures: throws up dust at each foot during walk and strike",
           "files": [
             {
-              "path": "src/creatures/scorpion.ts",
-              "sha256": "daf0dad95dcfba3de17be5519974a67f27e6748a6ccdda6fd441150c5d68c06c"
+              "path": "public/assets/creatures/scorpion/scorpion_dust_atlas.png",
+              "sha256": "62bb01a40db677e0e57a61fb8a561d9e073ff1e57dbea31921540db1a43d823b",
+              "bytes": 52497
+            },
+            {
+              "path": "pipeline/rstop1/build_scorpion_dust_sprite.py",
+              "sha256": "3f1d20789a0476f9735f32b3f70f6fef4b02e8583aa5b0c146af1c8a68e0f1bc"
             }
           ],
           "standInSha256": {
@@ -5523,7 +5532,9 @@
           "usedBy": [
             "gallery"
           ],
-          "note": "Staging in code; planned as code particles in kit/03-METHOD.md (Fire gold and dust: \"Dust lifts where the walker steps and where the scorpion's feet land\"), but no footfall dust puff emitter is implemented in src/creatures/scorpion.ts yet"
+          "note": "Deterministic 256x128 full-RGBA 2-tile contact-shadow & displaced sand-collar dust atlas (public/assets/creatures/scorpion/scorpion_dust_atlas.png, 52,497 B, 2-run SHA-256 verified) built by kept script pipeline/rstop1/build_scorpion_dust_sprite.py (tinted from gallery sand_albedo.png), bound onto scorpion_contact_shadow in src/creatures/scorpionLoader.ts with zero new shaders, draw calls, or triangles (Ruling 531e)",
+          "sourceBranch": "candidate/scorpion-dust-fx-531e",
+          "sourceCommit": "91ddf32b1a25b9f22d9d82b41edba76868d3a1a1"
         }
       ]
     },
