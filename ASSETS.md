@@ -563,4 +563,12 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - **camp.dunes-and-sand-ground** (108972 B): `public/assets/camp/camp_sand_dunes.glb`, `public/assets/camp/camp_sand_dunes_albedo.webp`, `public/assets/camp/camp_sand_dunes_normal.webp`, `public/assets/camp/camp_sand_dunes_orm.webp`, `public/assets/camp/camp_desert_pebbles.glb`, `public/assets/camp/camp_desert_pebbles_albedo.webp`, `public/assets/camp/camp_desert_pebbles_normal.webp`, `public/assets/camp/camp_desert_pebbles_orm.webp`.
 - **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
 
+### Blade Bridge Stone Slabs (`bridge.stone-bridge-of-about-5-slabs`, Ruling 510h)
+
+- `public/assets/bridge_keyroom/bridge_slabs.glb` — 5 sculpted rough-hewn limestone bridge deck slabs (`bridge_deck_plank_0`..`bridge_deck_plank_4`, 920 tris total, 1.60 m width with 1.12 m worn central paving + 2×0.24 m weathered shoulders and recessed underside keel rib).
+- `public/assets/bridge_keyroom/bridge_slabs_albedo.webp` — 512×512 weathered limestone albedo map.
+- `public/assets/bridge_keyroom/bridge_slabs_roughness.webp` — 512×512 weathered limestone roughness map.
+- `public/assets/bridge_keyroom/bridge_slabs_bump.webp` — 512×512 weathered limestone relief and fissure bump map.
+- Loaded by `src/world/bridge/slabsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download) and registered `built` in `parts/PARTS.json`.
+
 - **camp.ground-shadows** (38586 B): `public/assets/camp/camp_ground_shadows.png`, `public/assets/camp/camp_ground_shadows_playable.webp`.
