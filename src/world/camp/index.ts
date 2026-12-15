@@ -602,6 +602,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           }),
           waitForSharedFlameMaps(),
           atlas.groundShadowReady,
+          materials.loadSunbeamsTexture(tier),
         ]).then(
           ([
             mapStones,
@@ -619,6 +620,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             oilLamp,
             shovel,
             desertPebbles,
+            _flameMaps,
+            _groundShadowReady,
+            sunbeamsLoaded,
           ]) => {
             if (disposed) {
               mapStones?.dispose();
@@ -716,6 +720,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               groundShadowMesh.userData.isStandIn = false;
               groundShadowMesh.userData.standin = false;
               groundShadowMesh.visible = true;
+            }
+            if (sunbeamsLoaded) {
+              sunbeamsMesh.userData.isStandIn = false;
+              sunbeamsMesh.userData.standin = false;
             }
             if (oilLamp && mapTable) {
               campLampLoaded = true;

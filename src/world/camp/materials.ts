@@ -2,6 +2,7 @@
 // All textures come from createCampTextureAtlas (procedural, deterministic, zero external URLs).
 
 import * as THREE from 'three';
+import { isPlayOnlyBuild } from '../../core/playableWebp';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
 import type { CampTextureAtlas } from './textures';
 
@@ -13,6 +14,7 @@ export interface CampMaterials {
   readonly flameOuter: THREE.MeshBasicMaterial;
   readonly desertHaze: THREE.MeshBasicMaterial;
   readonly dustMotes: THREE.MeshBasicMaterial;
+  readonly loadSunbeamsTexture: (tier: 'rough' | 'preview' | 'film') => Promise<boolean>;
   readonly dispose: () => void;
 }
 
@@ -240,12 +242,53 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     name: 'camp_sunset_sunbeam',
     map: beamTex,
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.28,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.FrontSide,
     fog: false,
   });
+
+  let loadedSunbeamsTex: THREE.Texture | null = null;
+  let disposed = false;
+
+  const loadSunbeamsTexture = (tier: 'rough' | 'preview' | 'film'): Promise<boolean> => {
+    if (typeof document === 'undefined' || disposed) {
+      return Promise.resolve(false);
+    }
+    const usePlayable = tier === 'rough' || isPlayOnlyBuild();
+    const url = usePlayable
+      ? '/assets/camp/camp_sunset_sunbeams_playable.webp'
+      : '/assets/camp/camp_sunset_sunbeams.png';
+    return new Promise<boolean>((resolve) => {
+      const loader = new THREE.TextureLoader();
+      loader.load(
+        url,
+        (tex) => {
+          if (disposed) {
+            tex.dispose();
+            resolve(false);
+            return;
+          }
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.magFilter = THREE.LinearFilter;
+          tex.minFilter = THREE.LinearFilter;
+          tex.generateMipmaps = false;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.flipY = true;
+          tex.needsUpdate = true;
+          loadedSunbeamsTex?.dispose();
+          loadedSunbeamsTex = tex;
+          sunbeam.map = tex;
+          sunbeam.needsUpdate = true;
+          resolve(true);
+        },
+        undefined,
+        () => resolve(false),
+      );
+    });
+  };
 
   // Shared Blender-rendered flame & glow maps (page-lifetime cache; do not dispose here)
   const flameMaps = getSharedFlameMaps();
@@ -335,7 +378,11 @@ export function createCampMaterials(atlas: CampTextureAtlas): CampMaterials {
     flameOuter,
     desertHaze,
     dustMotes,
+    loadSunbeamsTexture,
     dispose: () => {
+      disposed = true;
+      loadedSunbeamsTex?.dispose();
+      loadedSunbeamsTex = null;
       hazeTex.dispose();
       skyTex.dispose();
       beamTex.dispose();
