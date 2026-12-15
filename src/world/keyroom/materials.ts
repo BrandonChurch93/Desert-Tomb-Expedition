@@ -10,10 +10,10 @@ import type { KeyroomTextureAtlas } from './textures';
 export interface KeyroomMaterials {
   readonly sandstoneFloor: THREE.MeshStandardMaterial;
   readonly sandstoneWall: THREE.MeshStandardMaterial;
-  readonly sandstoneSlab: THREE.MeshStandardMaterial;
+  readonly sandstoneSlab: THREE.MeshLambertMaterial;
   readonly sandstonePedestal: THREE.MeshLambertMaterial;
-  readonly recessStone: THREE.MeshStandardMaterial;
-  readonly fixedCeiling: THREE.MeshStandardMaterial;
+  readonly recessStone: THREE.MeshLambertMaterial;
+  readonly fixedCeiling: THREE.MeshLambertMaterial;
   readonly ceilingCavity: THREE.MeshLambertMaterial;
   readonly dropDoor: THREE.MeshStandardMaterial;
   readonly verdigrisBronze: THREE.MeshStandardMaterial;
@@ -57,15 +57,14 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     metalness: 0.02,
   });
 
-  const sandstoneSlab = new THREE.MeshStandardMaterial({
+  // Matte sandstone (roughness 0.94-0.98, metalness 0) uses MeshLambertMaterial, reusing the
+  // existing Lambert+normalMap/bumpMap shaders (0 new shaders) to avoid PBR/PMREM cost per pixel.
+  const sandstoneSlab = new THREE.MeshLambertMaterial({
     name: 'keyroom_sandstone_slab',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
     normalScale: new THREE.Vector2(0.58, 0.58),
-    color: 0x60584d,
-    roughness: 0.98,
-    metalness: 0.0,
-    envMapIntensity: 0.45,
+    color: 0x655d51,
     vertexColors: true,
   });
 
@@ -78,26 +77,21 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     vertexColors: true,
   });
 
-  const recessStone = new THREE.MeshStandardMaterial({
+  const recessStone = new THREE.MeshLambertMaterial({
     name: 'keyroom_recess_stone',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
     normalScale: new THREE.Vector2(1.05, 1.05),
-    color: 0xb89c78,
-    roughness: 0.94,
-    metalness: 0.0,
+    color: 0xc1a47e,
     vertexColors: true,
   });
 
-  const fixedCeiling = new THREE.MeshStandardMaterial({
+  const fixedCeiling = new THREE.MeshLambertMaterial({
     name: 'keyroom_fixed_ceiling',
     map: atlas.sandstoneBlock.map,
-    roughnessMap: atlas.sandstoneBlock.roughnessMap,
     bumpMap: atlas.sandstoneBlock.bumpMap,
     bumpScale: 0.05,
-    color: 0x5c4c3a,
-    roughness: 0.95,
-    metalness: 0.02,
+    color: 0x61503d,
   });
 
   const ceilingCavity = new THREE.MeshLambertMaterial({
