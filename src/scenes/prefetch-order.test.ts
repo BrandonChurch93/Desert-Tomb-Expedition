@@ -19,7 +19,7 @@ describe('Ruling 498c/498o loading-order guard: prefetch chain starts only after
   });
 
   it('wires startPrefetchChain() after clearLoading() in src/main.ts, not inside firstCampReady in blockout.ts', () => {
-    const blockoutSrc = readFileSync(new URL('./blockout.ts', import.meta.url), 'utf8');
+    const blockoutSrc = readFileSync(new URL('./blockoutCore.ts', import.meta.url), 'utf8');
     const mainSrc = readFileSync(new URL('../main.ts', import.meta.url), 'utf8');
 
     const campReadyMatch = blockoutSrc.match(/this\.firstCampReady\s*=\s*Promise\.all\([\s\S]*?\);/);
