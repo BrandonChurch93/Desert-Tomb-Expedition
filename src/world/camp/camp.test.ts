@@ -279,4 +279,132 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('keeps baked ground shadows hidden when any single one of the seven shadow-caster files fails while mounting the other six props', async () => {
+    const loaderNames = [
+      'loadCampMapStones',
+      'loadCampSandDunes',
+      'loadCampRedRockCliffs',
+      'loadCampSunShape',
+      'loadCampRolledMaps',
+      'loadCampMetalCans',
+      'loadCampTentBarrel',
+      'loadCampCanvasTent',
+      'loadCampClosedCrates',
+      'loadCampMapTable',
+      'loadCampOpenCrate',
+      'loadCampFlatMap',
+      'loadCampOilLamp',
+      'loadCampShovel',
+      'loadCampDesertPebbles',
+    ] as const;
+
+    const shadowCasterLoaders = [
+      'loadCampCanvasTent',
+      'loadCampClosedCrates',
+      'loadCampMapTable',
+      'loadCampOpenCrate',
+      'loadCampShovel',
+      'loadCampMetalCans',
+      'loadCampTentBarrel',
+    ] as const;
+
+    const makeStubAsset = (name: string) => {
+      const g = new THREE.Group();
+      g.name = name;
+      return { group: g, meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} };
+    };
+
+    vi.stubGlobal('window', { location: { search: '' } });
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      for (const failedLoader of shadowCasterLoaders) {
+        const spies = loaderNames.map((fn) =>
+          vi.spyOn(campLoader, fn).mockImplementation(() => {
+            if (fn === failedLoader) {
+              return Promise.reject(new Error(`404 ${failedLoader}`)) as never;
+            }
+            return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+          }),
+        );
+
+        const scene = new THREE.Scene();
+        const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+        scene.add(camp.group);
+        camp.update(0);
+        await camp.assetsReady;
+
+        const shadows = camp.group.getObjectByName('camp_ground_shadows') as THREE.Mesh;
+        expect(shadows.visible, `shadows stay hidden when ${failedLoader} fails`).toBe(false);
+        for (const otherLoader of shadowCasterLoaders) {
+          const obj = camp.group.getObjectByName(`${otherLoader}_stub`);
+          if (otherLoader === failedLoader) {
+            expect(obj, `${failedLoader} stub must not mount`).toBeUndefined();
+          } else {
+            expect(obj, `${otherLoader} stub still appears when ${failedLoader} fails`).toBeDefined();
+          }
+        }
+
+        camp.dispose();
+        for (const s of spies) s.mockRestore();
+      }
+    } finally {
+      warnSpy.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reveals baked ground shadows with 0 ms delay when all seven shadow-caster files resolve', async () => {
+    const loaderNames = [
+      'loadCampMapStones',
+      'loadCampSandDunes',
+      'loadCampRedRockCliffs',
+      'loadCampSunShape',
+      'loadCampRolledMaps',
+      'loadCampMetalCans',
+      'loadCampTentBarrel',
+      'loadCampCanvasTent',
+      'loadCampClosedCrates',
+      'loadCampMapTable',
+      'loadCampOpenCrate',
+      'loadCampFlatMap',
+      'loadCampOilLamp',
+      'loadCampShovel',
+      'loadCampDesertPebbles',
+    ] as const;
+
+    const makeStubAsset = (name: string) => {
+      const g = new THREE.Group();
+      g.name = name;
+      return { group: g, meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} };
+    };
+
+    vi.stubGlobal('window', { location: { search: '' } });
+    try {
+      const spies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockResolvedValue(makeStubAsset(`${fn}_stub`) as never),
+      );
+
+      const scene = new THREE.Scene();
+      const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+      scene.add(camp.group);
+      camp.update(0);
+
+      const shadows = camp.group.getObjectByName('camp_ground_shadows') as THREE.Mesh;
+      expect(shadows.visible).toBe(false);
+
+      const t0 = performance.now();
+      await camp.assetsReady;
+      const visibleImmediately = shadows.visible;
+      const revealDelayMs = performance.now() - t0;
+
+      expect(visibleImmediately).toBe(true);
+      expect(revealDelayMs).toBeLessThan(50);
+
+      camp.dispose();
+      for (const s of spies) s.mockRestore();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

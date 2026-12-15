@@ -683,12 +683,12 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               group.add(desertPebbles.group);
             }
             const shadowCastersLoaded = Boolean(
-              canvasTent ||
-                closedCrates ||
-                mapTable ||
-                openCrate ||
-                shovel ||
-                metalCans ||
+              canvasTent &&
+                closedCrates &&
+                mapTable &&
+                openCrate &&
+                shovel &&
+                metalCans &&
                 tentBarrel,
             );
             if (shadowCastersLoaded) {
