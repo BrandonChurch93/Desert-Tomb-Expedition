@@ -506,3 +506,12 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_granite_orm.png` — dark granite sarcophagus lid ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/sarcophagusLidAssetPaths.ts`); hides code stand-in `burial_sarcophagus_lid`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Platform with Two Steps (`burial.platform-with-two-steps`)
+
+- `public/assets/burial/chamber/burial_chamber.glb` — Blender-built Burial Chamber shell including the two-stepped sandstone dais platform supporting the sarcophagus (3,264 tris total chamber mesh, `burial_stone` material, UV1 Cycles baked firelight).
+- `public/assets/burial/chamber/burial_stone_albedo.png` — weathered sandstone dais and floor albedo map.
+- `public/assets/burial/chamber/burial_stone_normal.png` — weathered sandstone dais and floor normal map.
+- `public/assets/burial/chamber/burial_stone_orm.png` — weathered sandstone dais and floor ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/platformAssetPaths.ts`); hides code stand-in `burial_dais_stone`. Marked `built` in `parts/PARTS.json`.
