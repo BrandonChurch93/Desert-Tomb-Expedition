@@ -2562,29 +2562,21 @@
           "unit": "treasury",
           "id": "treasury.cobwebs",
           "name": "Cobwebs",
-          "state": "stand-in",
-          "method": "mesh",
+          "state": "built",
+          "method": "made-model",
           "notes": "count: 1; areas: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/treasury/geometry.ts",
-              "sha256": "94c70742318a8fc7cb507675bfab54c942503f77ccbd8328129e9bb2232f4fc1"
+              "path": "public/assets/treasury/cobwebs.glb",
+              "sha256": "c249e68c70f47d4f221cc7cc43f6db346e8f6dffab6707aeccf8a690765a96f2"
             },
             {
-              "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "path": "public/assets/treasury/cobwebs_albedo.png",
+              "sha256": "834ae49b2a942f6ccb4e31273d1f09fb86257542613490c6ee7d370e47208790"
             },
             {
-              "path": "src/world/treasury/materials.ts",
-              "sha256": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7"
-            },
-            {
-              "path": "src/world/treasury/spec.ts",
-              "sha256": "956c2836bb0e675c668b621d255d44f330ee07952fccfd996387e0028469944e"
-            },
-            {
-              "path": "src/world/treasury/textures.ts",
-              "sha256": "2ae706346c45360d3afe2a6f77966f684cb678de773a0fa8d5b902c341ef3d2b"
+              "path": "src/world/treasury/cobwebsAsset.ts",
+              "sha256": "4c368bdd4f920b7c9ed4a9654f0cf3afb19edf7a5c525df87198fdd021dac640"
             }
           ],
           "standInSha256": {
@@ -2594,7 +2586,9 @@
             "src/world/treasury/spec.ts": "956c2836bb0e675c668b621d255d44f330ee07952fccfd996387e0028469944e",
             "src/world/treasury/textures.ts": "2ae706346c45360d3afe2a6f77966f684cb678de773a0fa8d5b902c341ef3d2b"
           },
-          "note": "Staging in code (treasury_cobwebs); planned sculpted 3D cobwebs model and data-backed filament map not joined yet (Ruling 512m #3)"
+          "note": "Ruling 512m #4 / 533b 2(b): sculpted 3D sagging catenary cobweb drapes (cobwebs.glb, 576 tris, 22,448 B) + 384x384 RGBA gossamer filament map (cobwebs_albedo.png, 53,507 B) + companion normal/orm PNGs (507 B), 76,462 B hosted total, 0 B first download, zero new shaders.",
+          "sourceBranch": "candidate/treasury-cobwebs-model-533b-494ca",
+          "sourceCommit": "e8656c7c9c5ff0f3a13d4476fad3c88a6ef98b6c"
         }
       ]
     },
