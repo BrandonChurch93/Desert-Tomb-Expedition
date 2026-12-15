@@ -11,6 +11,12 @@
 import * as THREE from 'three';
 import { GALLERY_SAND_CONE, GALLERY_TORCHES } from './spec';
 import { hash01 } from './fire/flicker';
+import {
+  GALLERY_FLOOR_DUST_BANK,
+  hangGalleryFloorDustBankCards,
+  readGalleryFloorDustBankCards,
+  type GalleryFloorDustBankCards,
+} from './fire/litAir';
 import { acquireSharedFallingSandMaps, type OwnedSharedFallingSandMaps } from '../shared/fallingSandMaps';
 
 export const GALLERY_POLISH = {
@@ -1194,6 +1200,7 @@ export const GALLERY_SAND_STREAM = {
 
 export interface GalleryAirMade {
   readonly sandStream?: GallerySandStreamCard;
+  readonly floorDustBank?: GalleryFloorDustBankCards;
 }
 
 // Every sand stream hung so far that has no card yet (createGalleryCeilingOpening adds its own, dispose takes it out).
@@ -1226,6 +1233,14 @@ AIR_MADE_READERS.push(async (files) => {
   const sandStream = { geometry, position: found[0].getWorldPosition(new THREE.Vector3()) };
   hangGallerySandStreamCard(sandStream);
   return { sandStream };
+});
+
+// The floor dust banks' cards (parts row gallery.floor-dust-bank): read with the rest of the made air, hung on the
+// banks that wait for them (src/world/gallery/fire/litAir.ts)
+AIR_MADE_READERS.push(async (files) => {
+  const floorDustBank = readGalleryFloorDustBankCards(await files.model(GALLERY_FLOOR_DUST_BANK.glb));
+  hangGalleryFloorDustBankCards(floorDustBank);
+  return { floorDustBank };
 });
 
 const STREAM_FRAG = /* glsl */ `
