@@ -440,8 +440,14 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     tongueCount: tongues.length,
     setLit(next: boolean, heat = 1): void {
       lit = next;
-      group.visible = lit;
-      for (const m of materials) m.uniforms.uHeat.value = heat;
+      group.visible = true;
+      group.scale.setScalar(lit ? 1 : 0);
+      // Disable frustum culling only while scale=0 (unlit) so the 3 fire/haze shaders compile before burial_lit
+      // (0 new shaders at f0437), and restore default frustum culling when lit for pixel-identical rendering.
+      for (const child of group.children) {
+        child.frustumCulled = lit;
+      }
+      for (const m of materials) m.uniforms.uHeat.value = lit ? heat : 0;
     },
     update(timeS: number): void {
       if (!lit) return;
