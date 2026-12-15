@@ -164,21 +164,32 @@ def build_cliffs_geometry():
             face_mask = 1.0 if is_interior_gorge else smoothstep(0.02, 0.14, h_norm)
             rim_smooth = 1.0 - smoothstep(0.76, 1.0, h_norm) * 0.72
 
-            # Trial 235b: Wide organic weathered canyon-mouth cheeks (eliminates vertical straight cut)
+            # Trial 235b + Ruling 523b (D1): Wide organic weathered canyon-mouth cheeks above the slot wall,
+            # while tightly sealing both lower cheeks (y <= 7.5 m) around Tomb Front's slot_canyon.glb
+            # mouth edges (t = +/-1.25 m, s = -1.25 m) with zero gap and zero corridor intrusion.
             if cid == "cliff_bent_left":
                 cheek_mask = smoothstep(0.78, 1.0, u_along)
+                edge_mask = smoothstep(0.86, 1.0, u_along)
                 sign_x = 1.0
             elif cid == "cliff_bent_right":
                 cheek_mask = smoothstep(0.22, 0.0, u_along)
+                edge_mask = smoothstep(0.14, 0.0, u_along)
                 sign_x = -1.0
             else:
                 cheek_mask = 0.0
+                edge_mask = 0.0
                 sign_x = 0.0
+
+            s_local_raw = z - sz * 0.5  # 0 at front mouth plane (s=0), -1.25 at slot_canyon front lip
+            seam_height = 1.0 - smoothstep(0.52, 0.76, h_norm) if is_visible_mouth else 0.0
+            seam_depth = 1.0 - smoothstep(-1.10, 0.0, s_local_raw) if is_visible_mouth else 0.0
+            seam_seal = edge_mask * seam_height * (0.55 + 0.45 * seam_depth)
 
             inset_x = 1.0 - (strata_ledge * 0.028 + crevice * 0.036 * rim_smooth) * face_mask
             inset_z = 1.0 - (buttress * 0.18 + strata_ledge * 0.090 + crevice * 0.18 * rim_smooth) * face_mask
 
-            x *= top_taper * inset_x
+            x_taper = top_taper * (1.0 - seam_seal) + 1.0 * seam_seal
+            x *= x_taper * (inset_x * (1.0 - seam_seal) + 1.0 * seam_seal)
             z *= top_taper * inset_z
 
             cheek_strata = 0.0
@@ -195,25 +206,32 @@ def build_cliffs_geometry():
                     + 0.20 * math.cos(h_norm * 6.4 * math.pi + z * 0.28 + phase)
                 )
                 # Upper-half desert canyon rim flare (wider toward the sky, natural erosion)
-                upper_flare = smoothstep(0.35, 1.0, h_norm) * 1.15
+                upper_flare = smoothstep(0.46, 1.0, h_norm) * 1.15
                 # Base talus apron softens the bottom corner into sand
-                base_round = (1.0 - smoothstep(0.0, 0.22, h_norm)) * 0.20
+                base_round = (1.0 - smoothstep(0.0, 0.22, h_norm)) * 0.12
                 # Outward pull ONLY widens the canyon mouth (never narrows the walk corridor)
                 pull_out_x = (
                     cheek_strata * 0.55
                     + silhouette_wave * 0.45
                     + upper_flare
                     + base_round
-                ) * cheek_mask * (0.65 + 0.35 * smoothstep(-1.0, 1.0, z_norm))
+                ) * cheek_mask * (0.65 + 0.35 * smoothstep(-1.0, 1.0, z_norm)) * (1.0 - seam_seal * 0.92)
                 x -= sign_x * pull_out_x
 
-                # 2. Deep rounded weathered front-corner shoulder facing camp (+Z)
+                # 2. Weathered front-corner shoulder facing camp (+Z), tightly hugging slot_canyon's outer edge
                 if z > -sz * 0.15:
                     front_corner_z = smoothstep(-sz * 0.15, sz * 0.5, z)
                     corner_mask = cheek_mask * front_corner_z
                     rock_wave = 0.78 + 0.22 * math.sin(y * 0.48 + phase) + 0.12 * cheek_strata
-                    x -= sign_x * corner_mask * 0.95 * rock_wave
-                    z -= corner_mask * 0.88 * rock_wave
+                    corner_pull = 0.95 * (1.0 - seam_height * 0.78)
+                    x -= sign_x * corner_mask * corner_pull * rock_wave
+                    z -= corner_mask * (0.88 * (1.0 - seam_height * 0.65)) * rock_wave
+
+                # Clamp sealed inner mouth cheek so it overlaps slot_canyon's outer face cleanly
+                # (t = +/-1.26..1.34 m) without ever protruding into the 2.5 m walk corridor (|t| < 1.25 m)
+                if seam_seal > 0.01:
+                    target_x = sign_x * (sx * 0.5 - 0.04 - 0.08 * (1.0 - seam_depth))
+                    x = x * (1.0 - seam_seal) + target_x * seam_seal
 
             # Broad terraced mesa skyline
             broad_ridge_a = math.sin(x * 0.22 + phase) * 0.5 + 0.5
@@ -245,6 +263,10 @@ def build_cliffs_geometry():
                 )
                 x *= 1.0 - upper_corner * 0.12
                 z *= 1.0 - upper_corner * 0.24
+                # Ruling 523b (D1): keep cliff_bend_fill_1 recessed behind cliff_bent_left's sculpted front face
+                # so its front-right corner never pokes through as a detached hanging rock sliver at the canyon mouth.
+                if z > -1.0:
+                    z -= (2.4 + 1.4 * smoothstep(0.68, 1.0, u_along)) * smoothstep(-1.0, sz * 0.5, z)
             elif cid == "cliff_bend_fill_2":
                 crest_drop += smoothstep(0.55, 1.0, abs(u_along * 2.0 - 1.0)) * 2.2
             elif cid == "cliff_straight_right":
