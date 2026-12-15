@@ -1041,6 +1041,12 @@
       "sourceBytes": 829248,
       "twinBytes": 75892
     },
+    "pillars_treasury/hall_sand_drift_albedo.png": {
+      "sourceSha256": "ec80b565dedfc5a1085d18c77b9012814e8abdaacdf399a5096e4f103d83fa2e",
+      "twinSha256": "8064c8277f943c6f76f6c8f4b7e11c4ef2f1f826756fe56a8aec41e8f2e45a9b",
+      "sourceBytes": 145717,
+      "twinBytes": 28960
+    },
     "pillars_treasury/hall_stonework_albedo.png": {
       "sourceSha256": "7cdef15c7bcee4c3d53f89f9ed29bcc0b065f871fea8a3be62b0948a1a7e65ed",
       "twinSha256": "129a92d9ac18bf60ba70cb4e8241a03ea3deafa2ba9bfea8247c6b093600f97d",
