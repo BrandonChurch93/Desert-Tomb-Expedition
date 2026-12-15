@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const KEYROOM_CEILING_CAVITY_ASSET_PATH = '/assets/keyroom/ceiling_cavity.glb' as const;
+export const KEYROOM_CEILING_CAVITY_SURFACE_MAP_PATH = '/assets/bridge_keyroom/blocks_albedo.png' as const;
 
 export interface LoadedKeyroomCeilingCavityAsset {
   readonly geometry: THREE.BufferGeometry;
