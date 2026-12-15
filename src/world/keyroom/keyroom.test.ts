@@ -216,7 +216,7 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     const syncAtlas = createKeyroomTextureAtlas(1, 'rough');
     const deferredAtlas = createKeyroomTextureAtlas(1, 'rough', {
       deferGeneration: true,
-      tickBudgetMs: 18,
+      tickBudgetMs: 10,
       yieldFn: async () => {
         yieldCount += 1;
         await new Promise<void>((r) => setTimeout(r, 0));

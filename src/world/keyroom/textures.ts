@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
+import { realNowMs } from '../../core/realtime';
 import { KEYROOM_TIER_CONFIG, type KeyroomTier } from './spec';
 
 export interface PbrTextureSet {
@@ -93,13 +94,7 @@ function fbmTiled(seed: number, streamHash: number, u: number, v: number, basePe
   return n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
 }
 
-const DEFAULT_TICK_BUDGET_MS = 18;
-
-function nowMs(): number {
-  return typeof performance !== 'undefined' && typeof performance.now === 'function'
-    ? performance.now()
-    : Date.now();
-}
+const DEFAULT_TICK_BUDGET_MS = 10;
 
 function defaultYield(): Promise<void> {
   if (typeof requestAnimationFrame === 'function') {
@@ -206,7 +201,7 @@ function buildPbrSet(
   const roughnessMap = createEmptyTexture(width, height, THREE.NoColorSpace, repeatX, repeatY);
   const bumpMap = createEmptyTexture(width, height, THREE.NoColorSpace, repeatX, repeatY);
 
-  const stripRows = height >= 512 ? 8 : 16;
+  const stripRows = height >= 512 ? 4 : 8;
   queueRowStrips(tasks, height, stripRows, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / height;
@@ -471,7 +466,7 @@ export function createKeyroomTextureAtlas(
   // 6. Pale chalky limestone falling sand curtains (powdery top-lip dust plumes + fine filaments + pale grains & dark pebble specks, S07)
   const curtainBytes = new Uint8Array(size * size * 4);
   const sandCurtain = createEmptyTexture(size, size, THREE.SRGBColorSpace, 1, 1, true);
-  queueRowStrips(tasks, size, size >= 512 ? 8 : 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, size, size >= 512 ? 4 : 8, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / size; // 0 = top (slab lip), 1 = bottom (floor)
       const fadeTop = Math.min(1, v / 0.07);
@@ -527,7 +522,7 @@ export function createKeyroomTextureAtlas(
     const c = Math.max(0, Math.min(1, t));
     return c * c * (3 - 2 * c);
   };
-  queueRowStrips(tasks, size, size >= 512 ? 8 : 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, size, size >= 512 ? 4 : 8, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = 1 - y / size; // 0 = bottom, 1 = top (createTextureFromRgba flips Y)
       // Strictly zero at card edges (no rectangular seam on walls or lintel)
@@ -620,7 +615,7 @@ export function createKeyroomTextureAtlas(
   const courses = 5;
   const blocksPerRow = 4;
 
-  queueRowStrips(tasks, ashlarSize, 8, (yStart, yEnd) => {
+  queueRowStrips(tasks, ashlarSize, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / ashlarSize;
       for (let x = 0; x < ashlarSize; x++) {
@@ -707,7 +702,7 @@ export function createKeyroomTextureAtlas(
 
   // Wrapped 3x3 Sobel tangent-space normal map from ashlarHeight
   const normalStrength = 0.96;
-  queueRowStrips(tasks, ashlarSize, 32, (yStart, yEnd) => {
+  queueRowStrips(tasks, ashlarSize, 16, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ym = (y - 1 + ashlarSize) % ashlarSize;
       const yp = (y + 1) % ashlarSize;
@@ -752,7 +747,7 @@ export function createKeyroomTextureAtlas(
   const frameStoneMap = createEmptyTexture(frameSize, frameSize, THREE.SRGBColorSpace, 1, 1);
   const frameStoneNormal = createEmptyTexture(frameSize, frameSize, THREE.NoColorSpace, 1, 1);
 
-  queueRowStrips(tasks, frameSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, frameSize, 8, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / frameSize;
       for (let x = 0; x < frameSize; x++) {
@@ -808,7 +803,7 @@ export function createKeyroomTextureAtlas(
   });
 
   const frameNormalStrength = 1.02;
-  queueRowStrips(tasks, frameSize, 32, (yStart, yEnd) => {
+  queueRowStrips(tasks, frameSize, 16, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ym = (y - 1 + frameSize) % frameSize;
       const yp = (y + 1) % frameSize;
@@ -853,7 +848,7 @@ export function createKeyroomTextureAtlas(
   const monolithStoneMap = createEmptyTexture(monoSize, monoSize, THREE.SRGBColorSpace, 2, 2);
   const monolithStoneNormal = createEmptyTexture(monoSize, monoSize, THREE.NoColorSpace, 2, 2);
 
-  queueRowStrips(tasks, monoSize, 16, (yStart, yEnd) => {
+  queueRowStrips(tasks, monoSize, 8, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const v = y / monoSize;
       for (let x = 0; x < monoSize; x++) {
@@ -890,7 +885,7 @@ export function createKeyroomTextureAtlas(
   });
 
   const monoNormalStrength = 1.85;
-  queueRowStrips(tasks, monoSize, 32, (yStart, yEnd) => {
+  queueRowStrips(tasks, monoSize, 16, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ym = (y - 1 + monoSize) % monoSize;
       const yp = (y + 1) % monoSize;
@@ -1081,11 +1076,11 @@ export function createKeyroomTextureAtlas(
 
   let ready: Promise<void>;
   if (!deferGeneration) {
-    const t0 = nowMs();
+    const t0 = realNowMs();
     for (let i = 0; i < tasks.length; i++) {
       tasks[i]();
     }
-    tickDurationsMs.push(nowMs() - t0);
+    tickDurationsMs.push(realNowMs() - t0);
     ready = Promise.resolve();
   } else {
     ready = (async () => {
@@ -1093,11 +1088,11 @@ export function createKeyroomTextureAtlas(
       let idx = 0;
       while (idx < tasks.length) {
         if (disposed) return;
-        const sliceStart = nowMs();
+        const sliceStart = realNowMs();
         do {
           tasks[idx++]();
-        } while (idx < tasks.length && nowMs() - sliceStart < tickBudgetMs);
-        const sliceDt = nowMs() - sliceStart;
+        } while (idx < tasks.length && realNowMs() - sliceStart < tickBudgetMs);
+        const sliceDt = realNowMs() - sliceStart;
         tickDurationsMs.push(sliceDt);
         try {
           if (typeof performance !== 'undefined' && typeof performance.measure === 'function') {
