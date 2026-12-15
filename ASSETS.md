@@ -613,3 +613,11 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/hands/holder_iron_albedo.webp` — 512×512 tileable hammered wrought-iron albedo map with forge-scale patina and subtle crevice oxide.
 - `public/assets/hands/holder_iron_normal.webp` — 512×512 tangent-space hammered peen-dimple normal map.
 - `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
+
+### Carried Archaeological Soft-Bristle Brush (`hands.in-the-hand-brush`, Ruling 512d)
+
+- `public/assets/props/brush.glb` — 1,368-triangle sculpted archaeological soft-bristle brush GLB (Blender `pipeline/blender/props/build_props.py`, 46,912 B, 1 draw call).
+- `public/assets/props/brush_albedo.png` — 1024×1024 baked wood-handle, brass-ferrule, and bristle albedo map (386,761 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/props/brush_normal.png` — 1024×1024 baked tangent-space normal map (652,786 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/props/brush_orm.png` — 1024×1024 baked ORM map (464,616 B; playable WebP built by `tools/build-playable-webp.py`).
+- Loaded in the browser via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'brush'`, `camp_extras` deferred group in live mode and eagerly in capture mode; manifest `src/hands/assetManifest.ts`) and registered `built` in `parts/PARTS.json`.
