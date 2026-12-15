@@ -28,6 +28,8 @@ import {
   type HandGripPose,
   type TorchHolderVariant,
 } from './index';
+import { CANVAS_SATCHEL_ASSET_URLS } from './satchelLoader';
+import { HANDS_BUILT_ASSETS } from './assetManifest';
 
 const showcaseConfig = JSON.parse(
   readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'),
@@ -200,6 +202,24 @@ describe('src/hands/ procedural PBR models', () => {
     } finally {
       left.dispose();
       right.dispose();
+    }
+  });
+
+  it('wires explorer canvas satchel GLB + WebP PBR maps on disk', () => {
+    expect(CANVAS_SATCHEL_ASSET_URLS.partId).toBe('hands.canvas-satchel');
+    expect(HANDS_BUILT_ASSETS['hands.canvas-satchel']).toEqual([
+      '/assets/hands/canvas_satchel.glb',
+      '/assets/hands/canvas_satchel_albedo.webp',
+      '/assets/hands/canvas_satchel_normal.webp',
+      '/assets/hands/canvas_satchel_orm.webp',
+    ]);
+    const glb = readFileSync(new URL('../../public/assets/hands/canvas_satchel.glb', import.meta.url));
+    expect(glb.subarray(0, 4).toString('ascii')).toBe('glTF');
+    expect(glb.readUInt32LE(4)).toBe(2);
+    for (const suffix of ['albedo', 'normal', 'orm']) {
+      const webp = readFileSync(new URL(`../../public/assets/hands/canvas_satchel_${suffix}.webp`, import.meta.url));
+      expect(webp.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(webp.subarray(8, 12).toString('ascii')).toBe('WEBP');
     }
   });
 

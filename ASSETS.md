@@ -641,3 +641,10 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+### Hands Canvas Satchel (`hands.canvas-satchel`, Ruling 512d)
+
+- `public/assets/hands/canvas_satchel.glb` (46,680 B, 1,236 verts, 984 tris, 1 draw call, SHA-256 `331a92c8a9b59f2b1eafb65e34da576397051f6bb6809fedadb89127e8c93af6`) — Weathered khaki expedition duck-canvas satchel with saddle-leather flap trim, twin vertical closure straps, antique brass buckles, side D-rings, and canvas shoulder strap (deterministic GLB 2.0, byte-for-byte identical across 2 runs).
+- `public/assets/hands/canvas_satchel_albedo.webp` (11,476 B, 512x512 sRGB) — Woven canvas, oiled leather trim, and antique brass albedo map.
+- `public/assets/hands/canvas_satchel_normal.webp` (69,628 B, 512x512) — Tangent-space normal map.
+- `public/assets/hands/canvas_satchel_orm.webp` (10,872 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
+- Wired via on-demand loader `src/hands/satchelLoader.ts` (`loadCanvasSatchelAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.canvas-satchel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
