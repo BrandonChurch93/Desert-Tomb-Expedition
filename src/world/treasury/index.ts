@@ -41,6 +41,7 @@ import { attachTreasuryHeroChest, type LoadedTreasuryHeroChest } from './heroChe
 import { attachTreasuryBronzeArtifacts, type LoadedTreasuryBronzeArtifacts } from './bronzeArtifactsAsset';
 import { attachTreasuryScorpionJewel, type LoadedTreasuryScorpionJewel } from './scorpionJewelAsset';
 import { attachTreasuryRockCeiling, type LoadedTreasuryRockCeiling } from './rockCeilingAsset';
+import { attachTreasuryCobwebs, type LoadedTreasuryCobwebs } from './cobwebsAsset';
 
 export const TREASURY_SHELL_ASSET_URLS = {
   glb: '/assets/pillars_treasury/treasury.glb',
@@ -114,6 +115,7 @@ export interface TreasuryUnitResult {
   readonly getBronzeArtifactsAsset: () => LoadedTreasuryBronzeArtifacts | null;
   readonly getScorpionJewelAsset: () => LoadedTreasuryScorpionJewel | null;
   readonly getRockCeilingAsset: () => LoadedTreasuryRockCeiling | null;
+  readonly getCobwebsAsset: () => LoadedTreasuryCobwebs | null;
   readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
@@ -1115,6 +1117,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         return loaded !== null;
       });
 
+  let cobwebs: LoadedTreasuryCobwebs | null = null;
+  const cobwebsReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryCobwebs(group, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        cobwebs = loaded;
+        return loaded !== null;
+      });
+
   // Ruling 504x: while deferred procedural textures are still filling across ~8 ms slices,
   // keep all procedural Treasury meshes hidden so nothing in the Treasury can ever appear
   // without its textures, and keep blenderReady waiting until texturesReady resolves.
@@ -1154,6 +1165,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     bronzeArtifacts?.dispose(); bronzeArtifacts = null;
     scorpionJewel?.dispose(); scorpionJewel = null;
     rockCeiling?.dispose(); rockCeiling = null;
+    cobwebs?.dispose(); cobwebs = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -1188,6 +1200,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         bronzeArtifactsReady,
         scorpionJewelReady,
         rockCeilingReady,
+        cobwebsReady,
       ]).then(([, shell]) => shell);
     },
     texturesReady,
@@ -1204,6 +1217,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     getBronzeArtifactsAsset: () => bronzeArtifacts,
     getScorpionJewelAsset: () => scorpionJewel,
     getRockCeilingAsset: () => rockCeiling,
+    getCobwebsAsset: () => cobwebs,
     setFigureTier,
     setShellTier,
   };
