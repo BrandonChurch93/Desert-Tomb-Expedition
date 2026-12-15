@@ -28,6 +28,8 @@ import {
   type HandGripPose,
   type TorchHolderVariant,
 } from './index';
+import { HERO_TOOL_SPECS } from './heroLoader';
+import { HANDS_BUILT_ASSETS } from './assetManifest';
 
 const showcaseConfig = JSON.parse(
   readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'),
@@ -201,6 +203,22 @@ describe('src/hands/ procedural PBR models', () => {
       left.dispose();
       right.dispose();
     }
+  });
+
+  it('wires carried gold scorpion/scarab jewel to Blender GLB + PBR maps', () => {
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === 'jewel');
+    expect(spec).toBeDefined();
+    expect(spec?.baseUrl).toBe('/assets/props');
+    expect(spec?.glb).toBe('scarab_relic.glb');
+    expect(spec?.albedo).toBe('scarab_relic_albedo.png');
+    expect(spec?.normal).toBe('scarab_relic_normal.png');
+    expect(spec?.orm).toBe('scarab_relic_orm.png');
+    expect(HANDS_BUILT_ASSETS['hands.in-the-hand-gold-scorpion-jewel']).toEqual([
+      '/assets/props/scarab_relic.glb',
+      '/assets/props/scarab_relic_albedo.png',
+      '/assets/props/scarab_relic_normal.png',
+      '/assets/props/scarab_relic_orm.png',
+    ]);
   });
 
   it('supports standalone disposal for every individual builder', () => {

@@ -628,3 +628,11 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
 - Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
 - Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).
+
+### Hands Gold & Lapis Scorpion/Scarab Jewel (`hands.in-the-hand-gold-scorpion-jewel`, Ruling 512d)
+
+- `public/assets/props/scarab_relic.glb` (78,980 B, 2,152 tris, 1 draw call) — Blender-built gold and lapis scarab/scorpion relic GLB (`pipeline/blender/props/build_props.py`, manifest `public/assets/props/manifest.json`).
+- `public/assets/props/scarab_relic_albedo.png` (444,738 B) — 1024x1024 baked sRGB albedo map.
+- `public/assets/props/scarab_relic_normal.png` (389,222 B) — 1024x1024 baked tangent-space normal map.
+- `public/assets/props/scarab_relic_orm.png` (653,116 B) — 1024x1024 baked ORM map (AO/Roughness/Metallic).
+- Wired via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'jewel'`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.in-the-hand-gold-scorpion-jewel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`).
