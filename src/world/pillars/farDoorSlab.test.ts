@@ -2,6 +2,7 @@ import { performance } from 'node:perf_hooks';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { createPillarsDoorLeaf } from './farDoorSlab';
+import { isDrawnAsStandIn, syncStandInFlags } from '../../parts/register';
 
 describe('pillars farDoorSlab (Ruling 504w P1)', () => {
   it('builds both 256x512 sandstone door leaves synchronously under 50 ms cold with identical formats and non-blank maps', () => {
@@ -83,5 +84,22 @@ describe('pillars farDoorSlab (Ruling 504w P1)', () => {
 
     left.dispose();
     right.dispose();
+  });
+
+  it('tags gilded_tomb_door_mesh with its parts row and stays counted as a stand-in under Rule 56 (Ruling 511i)', () => {
+    const leaf = createPillarsDoorLeaf(1.4, 4.9, 0.25, -0.6, 0.925);
+    const mesh = leaf.group.getObjectByName('gilded_tomb_door_mesh') as THREE.Mesh;
+    expect(mesh.userData.unit).toBe('pillars');
+    expect(mesh.userData.areaId).toBe('4');
+    expect(mesh.userData.partId).toBe('pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame');
+    expect(mesh.userData.isStandIn).toBe(true);
+    expect(mesh.userData.standin).toBe(true);
+
+    syncStandInFlags(leaf.group);
+    expect(mesh.userData.partId).toBe('pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame');
+    expect(isDrawnAsStandIn(mesh, mesh.userData.partId)).toBe(true);
+    expect(mesh.userData.isStandIn).toBe(true);
+
+    leaf.dispose();
   });
 });

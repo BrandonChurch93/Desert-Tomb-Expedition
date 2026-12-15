@@ -330,6 +330,13 @@ export function createPillarsDoorLeaf(
 
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'gilded_tomb_door_mesh';
+  mesh.userData = {
+    unit: 'pillars',
+    areaId: '4',
+    partId: 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame',
+    standin: true,
+    isStandIn: true,
+  };
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
