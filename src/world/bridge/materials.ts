@@ -177,7 +177,23 @@ export function createBridgeMaterials(
         '#include <worldpos_vertex>\nvBrinkWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBrinkWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBrinkWorldPos;\nvarying vec3 vBrinkWorldNormal;')
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBrinkWorldPos;
+varying vec3 vBrinkWorldNormal;
+float bBrinkNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  vec4 px = fract((i.xxxx + vec4(0.0, 1.0, 0.0, 1.0)) * 127.1);
+  vec4 py = fract((i.yyyy + vec4(0.0, 0.0, 1.0, 1.0)) * 311.7);
+  vec4 d = px * (px + 34.5) + py * (py + 34.5);
+  vec4 h = fract((px + d) * (py + d));
+  vec2 m = mix(h.xz, h.yw, u.x);
+  return mix(m.x, m.y, u.y);
+}`,
+      )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -203,19 +219,20 @@ export function createBridgeMaterials(
             0.0,
             1.0
           );
-          float bChipMod = 0.62 + 0.38 * sin(vBrinkWorldPos.x * 18.5 + vBrinkWorldPos.z * 12.3) * cos(vBrinkWorldPos.x * 9.8 - vBrinkWorldPos.z * 21.7);
-          float bGritPit = smoothstep(0.64, 0.92, 0.5 + 0.5 * sin(vBrinkWorldPos.x * 31.0 + vBrinkWorldPos.z * 25.0) * cos(vBrinkWorldPos.x * 19.0 - vBrinkWorldPos.z * 33.0));
+          float bChipMod = 0.66 + 0.34 * bBrinkNoise(vBrinkWorldPos.xz * 8.5 + vec2(3.1, 7.4));
+          float bGritField = bBrinkNoise(vBrinkWorldPos.xz * 12.0 + vec2(5.7, 2.3)) * 0.55 + bBrinkNoise(vBrinkWorldPos.xz * 28.0 + vec2(11.3, 4.9)) * 0.45;
+          float bGritPit = smoothstep(0.72, 0.94, bGritField);
           float bBrinkLip = (1.0 - smoothstep(0.0, 0.15, abs(vBrinkWorldPos.z + 55.98))) * smoothstep(-3.54, -3.47, vBrinkWorldPos.y);
           float bDropFace = smoothstep(0.28, 0.78, -vBrinkWorldNormal.z) * (1.0 - smoothstep(-3.56, -3.48, vBrinkWorldPos.y));
           float bSlabHash = fract(sin(floor((vBrinkWorldPos.x + 2.42) / 1.21) * 43.17) * 23421.63);
           float bSlabTone = 0.82 + 0.30 * bSlabHash;
           float bWalkWear = (1.0 - smoothstep(0.16, 0.95, bAbsX)) * (1.0 - bCenterJoint * 0.84);
           float bContactDark = clamp(bWallAO * 0.76 + bArchAO * 0.46 + bLeftBasinDamp * 0.30 + bDropFace * 0.62, 0.0, 0.88);
-          bCreviceAO = clamp(bJointMask * 0.78 + bGritPit * 0.22 + bDropFace * 0.58, 0.0, 0.84);
+          bCreviceAO = clamp(bJointMask * 0.78 + bGritPit * 0.16 + bDropFace * 0.58, 0.0, 0.84);
           // Shift foreground ledge from warm orange-brown toward cool dusty weathered desert limestone matching S06
           float bLuma = dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(bLuma) * vec3(0.80, 0.87, 1.00), 0.90);
-          diffuseColor.rgb *= bSlabTone * (1.0 - bContactDark) * (1.0 - bJointMask * 0.76) * (1.0 - bGritPit * 0.28);
+          diffuseColor.rgb *= bSlabTone * (1.0 - bContactDark) * (1.0 - bJointMask * 0.76) * (1.0 - bGritPit * 0.18);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.16, 1.13), clamp(bWalkWear * 0.44 + bJointShoulder * 0.56, 0.0, 1.0));
           bBrinkCatch = bBrinkLip * smoothstep(0.45, 0.85, vBrinkWorldNormal.y) * (1.0 - bContactDark * 0.68) * (1.0 - bJointMask * 0.85) * bChipMod;
           diffuseColor.rgb += vec3(0.145, 0.145, 0.142) * bBrinkCatch;
@@ -332,7 +349,7 @@ export function createBridgeMaterials(
         `,
       );
   };
-  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v13_crisp_brazier_plinth_arris';
+  entryBrink.customProgramCacheKey = (): string => 'bridge_entry_brink_edge_v14_organic_limestone_grit';
   // World-space chipped broken-stone shoulder edges, dusty limestone grit & spalled chasm lip (zero extra draw calls)
   bridgeDeck.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
