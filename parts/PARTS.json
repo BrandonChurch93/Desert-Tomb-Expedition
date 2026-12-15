@@ -712,6 +712,121 @@
         },
         {
           "unit": "camp",
+          "id": "camp.ground-shadows",
+          "name": "Dig camp ground shadows",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 1; code-drawn ground shadow canvas on terrain-conforming mesh (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in until made version is cleared and joined",
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+            }
+          ],
+          "standInSha256": {
+            "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
+            "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+          },
+          "note": "Stand-in code-drawn ground shadows (camp_ground_shadows); split into its own row under Ruling 507e (2c)."
+        },
+        {
+          "unit": "camp",
+          "id": "camp.desert-haze-wisps",
+          "name": "Dig camp desert haze wisps",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 1; code-drawn desert sand-drift haze wisps (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in until made version is cleared and joined",
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+            }
+          ],
+          "standInSha256": {
+            "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
+            "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+          },
+          "note": "Stand-in code-drawn desert haze wisps (camp_desert_haze_wisps); split into its own row under Ruling 507e (2c)."
+        },
+        {
+          "unit": "camp",
+          "id": "camp.sunset-sunbeams",
+          "name": "Dig camp sunset sunbeams",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 1; code-drawn sunset sunbeam shafts (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in until made version is cleared and joined",
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+            }
+          ],
+          "standInSha256": {
+            "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
+            "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+          },
+          "note": "Stand-in code-drawn sunset sunbeams (camp_sunset_sunbeams); split into its own row under Ruling 507e (2c)."
+        },
+        {
+          "unit": "camp",
+          "id": "camp.sunset-sky-backdrop",
+          "name": "Dig camp sunset sky backdrop",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 1; code-drawn golden sunset sky arc (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in until made version is cleared and joined",
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+            }
+          ],
+          "standInSha256": {
+            "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
+            "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+          },
+          "note": "Stand-in code-drawn sunset sky backdrop (camp_sunset_sky_backdrop); split into its own row under Ruling 507e (2c)."
+        },
+        {
+          "unit": "camp",
+          "id": "camp.sunlit-dust-motes",
+          "name": "Dig camp sunlit dust motes",
+          "state": "stand-in",
+          "method": "code",
+          "notes": "area: 1; code-drawn suspended sunlit dust motes (split from camp.dunes-and-sand-ground under Ruling 507e); stays stand-in for now",
+          "files": [
+            {
+              "path": "src/world/camp/geometry.ts",
+              "sha256": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad"
+            },
+            {
+              "path": "src/world/camp/materials.ts",
+              "sha256": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+            }
+          ],
+          "standInSha256": {
+            "src/world/camp/geometry.ts": "9ca5a8b423afaa0e4cd389d5cfc08fada9e9c4453c3b0a94f01519f183a66bad",
+            "src/world/camp/materials.ts": "76fed45a533a3aef1ce17d849aa06680787d0b1a628e1a85136bf9e189caa9bc"
+          },
+          "note": "Stand-in code-drawn sunlit dust motes (camp_sunlit_dust_motes); split into its own row under Ruling 507e (2c) and stays stand-in for now."
+        },
+        {
+          "unit": "camp",
           "id": "exterior.desert-horizon",
           "name": "360-degree desert valley horizon and distant stratified mesas",
           "state": "built",

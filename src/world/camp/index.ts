@@ -135,7 +135,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     terrain.groundShadow,
     materials.groundShadow,
     'camp_ground_shadows',
-    'camp.dunes-and-sand-ground',
+    'camp.ground-shadows',
     false,
     false,
   );
@@ -179,7 +179,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     haze.hazeRibbons,
     materials.desertHaze,
     'camp_desert_haze_wisps',
-    'camp.dunes-and-sand-ground',
+    'camp.desert-haze-wisps',
     false,
     false,
   );
@@ -188,7 +188,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     haze.dustMotes,
     materials.dustMotes,
     'camp_sunlit_dust_motes',
-    'camp.dunes-and-sand-ground',
+    'camp.sunlit-dust-motes',
     false,
     false,
   );
@@ -196,7 +196,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     haze.sunsetSky,
     materials.sunsetSky,
     'camp_sunset_sky_backdrop',
-    'camp.dunes-and-sand-ground',
+    'camp.sunset-sky-backdrop',
     false,
     false,
   );
@@ -204,7 +204,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     haze.sunbeams,
     materials.sunbeam,
     'camp_sunset_sunbeams',
-    'camp.dunes-and-sand-ground',
+    'camp.sunset-sunbeams',
     false,
     false,
   );
