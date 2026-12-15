@@ -1210,29 +1210,29 @@
           "unit": "ramp",
           "id": "ramp.flat-stone-ceiling-of-the-ramp",
           "name": "Flat stone ceiling of the ramp",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/ramp.glb",
+              "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/maps/ceiling_albedo.jpg",
+              "sha256": "ff2e9c1a6cc5846968f5917b34f049b52027b09f759f7282022cc3fb1bdeb974"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/maps/ceiling_normal.jpg",
+              "sha256": "e47058de794ada5c651725fe411edac459f84f9198e9f52094b16b46398e0c44"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+              "path": "public/assets/ramp/lightmaps/pack_0.png",
+              "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
             },
             {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/lightmaps/pack_1.png",
+              "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
             }
           ],
           "standInSha256": {
@@ -1242,7 +1242,9 @@
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
             "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built Entry Ramp flat stone ceiling (ramp.glb node ramp_arch_3) with ceiling_albedo.jpg, ceiling_normal.jpg, and Cycles baked lightmaps (pack_0.png, pack_1.png), loaded by src/world/ramp/loader.ts; hides code stand-in ramp_ceiling_corbelled",
+          "sourceBranch": "candidate/ramp-flat-stone-ceiling-534e",
+          "sourceCommit": "ee64625ff30e42508790920d7cc4c0cf2bfc6246"
         },
         {
           "unit": "ramp",
