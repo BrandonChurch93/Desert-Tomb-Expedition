@@ -603,6 +603,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           waitForSharedFlameMaps(),
           atlas.groundShadowReady,
           materials.desertHazeReady,
+          atlas.sunsetSkyReady,
         ]).then(
           ([
             mapStones,
@@ -706,6 +707,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               loadedDesertPebbles = desertPebbles;
               group.add(desertPebbles.group);
             }
+            sunsetSkyMesh.userData.isStandIn = false;
+            sunsetSkyMesh.userData.standin = false;
             const shadowCastersLoaded = Boolean(
               canvasTent &&
                 closedCrates &&
