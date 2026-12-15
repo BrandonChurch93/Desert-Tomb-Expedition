@@ -706,8 +706,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const floorOpacities = [0.046, 0.032, 0.02]; // polish round: low rolling dust that reads at gallery.look
 
   // Built in Blender 4.5.17 (public/assets/gallery/air/rolling_floor_dust.glb, parts row gallery.rolling-floor-dust):
-  // 3 horizontal sheets (gallery_rolling_floor_dust_0..2) placed at exact world coordinates in the model.
-  const sheetMats: THREE.ShaderMaterial[] = [];
+  // 3 horizontal sheets (gallery_rolling_floor_dust_0..2) mounted synchronously with empty BufferGeometry so room-culling
+  // layers and clay/standin diagnostic material swaps see them from tick 0; GLTFLoader swaps only geometry + position.
+  const emptySheetGeo = new THREE.BufferGeometry();
+  disposables.push(emptySheetGeo);
+  const sheetMeshes: THREE.Mesh[] = [];
   for (let li = 0; li < floorOpacities.length; li++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -725,7 +728,17 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
-    sheetMats.push(mat);
+    const sheet = new THREE.Mesh(emptySheetGeo, mat);
+    sheet.name = `gallery_rolling_floor_dust_${li}`;
+    sheet.renderOrder = 7;
+    sheet.userData = {
+      standin: false,
+      areaId: GALLERY_AREA_ID,
+      unit: GALLERY_UNIT,
+      partId: 'gallery.rolling-floor-dust',
+    };
+    group.add(sheet);
+    sheetMeshes.push(sheet);
     dustMats.push(mat);
     disposables.push(mat);
   }
@@ -744,23 +757,20 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         gltf.scene.traverse((o) => {
           if (o instanceof THREE.Mesh) byName.set(o.name, o);
         });
-        for (let li = 0; li < sheetMats.length; li++) {
+        for (let li = 0; li < sheetMeshes.length; li++) {
           const name = `gallery_rolling_floor_dust_${li}`;
-          const mesh = byName.get(name);
-          if (!mesh) {
+          const loaded = byName.get(name);
+          if (!loaded) {
             console.error(`gallery lit air: missing ${name} in ${ROLLING_FLOOR_DUST_GLB}`);
             continue;
           }
-          mesh.material = sheetMats[li];
-          mesh.renderOrder = 7;
-          mesh.userData = {
-            standin: false,
-            areaId: GALLERY_AREA_ID,
-            unit: GALLERY_UNIT,
-            partId: 'gallery.rolling-floor-dust',
-          };
-          group.add(mesh);
-          disposables.push(mesh.geometry);
+          const target = sheetMeshes[li];
+          target.geometry = loaded.geometry;
+          target.position.copy(loaded.position);
+          target.quaternion.copy(loaded.quaternion);
+          target.scale.copy(loaded.scale);
+          target.updateMatrix();
+          disposables.push(loaded.geometry);
         }
       })
       .catch((err) => {
