@@ -258,10 +258,20 @@ function collectUncompiledMeshes(root: THREE.Object3D): THREE.Mesh[] {
   return meshes;
 }
 
+function hasVisibleLight(root: THREE.Object3D): boolean {
+  let found = false;
+  root.traverseVisible((obj) => {
+    if (!found && (obj as THREE.Light).isLight === true) {
+      found = true;
+    }
+  });
+  return found;
+}
+
 /**
- * Enqueues texture uploads and shader pre-compilations (`renderer.compile(mesh, camera, scene)`)
- * into the time-budgeted low-priority queue (8 ms frame budget) so neither uploads nor shader
- * compiles stall active gameplay frames.
+ * Pre-compiles uncompiled shaders under `root` via `renderer.compileAsync(root, camera, scene)`
+ * while the newly loaded deferred unit is still hidden, while continuing to enqueue background
+ * texture uploads on the low-priority scheduler.
  */
 export async function spreadGroupWarmup(
   renderer: THREE.WebGLRenderer,
@@ -270,39 +280,36 @@ export async function spreadGroupWarmup(
   root: THREE.Object3D,
   isDisposed?: () => boolean,
 ): Promise<void> {
-  if (typeof window === 'undefined') return;
-  const uploadP = spreadTextureUploads(renderer, root, 1, isDisposed);
+  if (typeof window === 'undefined' || isDisposed?.()) return;
+  void spreadTextureUploads(renderer, root, 1, isDisposed);
   const meshes = collectUncompiledMeshes(root);
-  const compilePromises: Promise<void>[] = [];
+  if (meshes.length === 0) return;
   for (const mesh of meshes) {
-    compilePromises.push(
-      new Promise<void>((resolve) => {
-        defaultScheduler.enqueueLow(() => {
-          if (isDisposed?.()) {
-            resolve();
-            return;
-          }
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          let needs = false;
-          for (const m of mats) {
-            if (m && !compiledMaterials.has(m)) {
-              compiledMaterials.add(m);
-              needs = true;
-            }
-          }
-          if (!needs) {
-            resolve();
-            return;
-          }
-          try {
-            renderer.compile(mesh, camera, scene);
-          } catch {
-            // Ignore compile errors for transient meshes; Three.js compiles on first draw.
-          }
-          resolve();
-        });
-      }),
-    );
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const m of mats) {
+      if (m) compiledMaterials.add(m);
+    }
   }
-  await Promise.all([uploadP, ...compilePromises]);
+  try {
+    if (root.visible && hasVisibleLight(root)) {
+      // `root` is already visible inside `scene`, so passing `root` directly to
+      // `renderer.compileAsync(root, camera, scene)` makes Three.js traverse lights in
+      // both `scene` and `root` (double-counting lights inside `root`). Compile each
+      // uncompiled mesh individually so `scene`'s light counts are exact.
+      for (const mesh of meshes) {
+        if (isDisposed?.()) return;
+        if (typeof renderer.compileAsync === 'function') {
+          await renderer.compileAsync(mesh, camera, scene);
+        } else {
+          renderer.compile(mesh, camera, scene);
+        }
+      }
+    } else if (typeof renderer.compileAsync === 'function') {
+      await renderer.compileAsync(root, camera, scene);
+    } else {
+      renderer.compile(root, camera, scene);
+    }
+  } catch {
+    // Ignore compile errors for transient meshes; Three.js compiles on first draw.
+  }
 }

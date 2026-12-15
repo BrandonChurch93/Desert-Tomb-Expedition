@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { runSerializedLiveBuild, yieldAnimationFrame } from '../core/deferUpload';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
+import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from '../hands/nearLightKnee';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import {
   collectMeshInventory,
@@ -320,6 +321,14 @@ export class BlockoutScene {
   private doorHoldDustPoints: THREE.Points | null = null;
   private doorHoldDustSeeds: Float32Array | null = null;
   private prefetchChainStarted = false;
+  /**
+   * Zero-intensity PointLight placeholders held from boot in deferred live mode so
+   * Three.js's NUM_POINT_LIGHTS macro stays constant when Pillars (roof light) and
+   * Treasury (sconce light) mount later, avoiding a mid-walk synchronous recompile
+   * of already-visible camp/hero PBR materials. Each placeholder is hidden atomically
+   * on the exact tick its corresponding room group becomes visible.
+   */
+  private readonly deferredPointLightPads = new Map<string, THREE.PointLight>();
   readonly firstCampReady: Promise<void>;
 
   constructor(
@@ -518,6 +527,57 @@ export class BlockoutScene {
           bounds: area.bounds,
         });
       }
+      for (const id of ['4', '4a']) {
+        const pad = new THREE.PointLight(0x000000, 0, 1, 2);
+        pad.name = `deferred_point_light_pad_${id}`;
+        pad.castShadow = false;
+        pad.visible = true;
+        this.root.add(pad);
+        this.deferredPointLightPads.set(id, pad);
+      }
+      // Warm the 5-map tangent-space MeshStandardMaterial variant (used by deferred hero tools
+      // such as the solar disc) on frame 0 while the loading overlay is up, then remove & dispose
+      // immediately after the first render so it adds 0 steady-state draw calls and 0 pixels.
+      const warmGeom = new THREE.BufferGeometry();
+      warmGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+      warmGeom.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+      const warmUv = new THREE.BufferAttribute(new Float32Array(6), 2);
+      warmGeom.setAttribute('uv', warmUv);
+      warmGeom.setAttribute('uv1', warmUv);
+      warmGeom.setAttribute('tangent', new THREE.BufferAttribute(new Float32Array([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1]), 4));
+      const warmTex = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
+      warmTex.needsUpdate = true;
+      const warmMat = new THREE.MeshStandardMaterial({
+        name: 'deferred_tangent_pbr_warmup',
+        map: warmTex,
+        normalMap: warmTex,
+        aoMap: warmTex,
+        roughnessMap: warmTex,
+        metalnessMap: warmTex,
+      });
+      applyNearLightKnee(warmMat, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
+      const warmMesh = new THREE.Mesh(warmGeom, warmMat);
+      warmMesh.name = 'deferred_tangent_pbr_warmup_mesh';
+      warmMesh.castShadow = false;
+      warmMesh.receiveShadow = true;
+      warmMesh.frustumCulled = false;
+      warmMesh.scale.set(0, 0, 0);
+      let warmMeshRemoved = false;
+      const removeWarmMesh = (): void => {
+        if (warmMeshRemoved) return;
+        warmMeshRemoved = true;
+        warmMesh.removeFromParent();
+        warmGeom.dispose();
+        warmTex.dispose();
+      };
+      warmMesh.onAfterRender = removeWarmMesh;
+      this.disposables.push({
+        dispose: () => {
+          removeWarmMesh();
+          warmMat.dispose();
+        },
+      });
+      this.root.add(warmMesh);
       return;
     }
 
@@ -536,6 +596,12 @@ export class BlockoutScene {
     const prev = this.areas.get(areaId);
     if (prev && prev.group !== group && prev.group.parent) {
       prev.group.parent.remove(prev.group);
+    }
+    if (this.deferInterior && this.prepareDeferredObject && areaId !== '1' && areaId !== '2') {
+      group.visible = false;
+    } else {
+      const pad = this.deferredPointLightPads.get(areaId);
+      if (pad) pad.visible = false;
     }
     const area = this.areaById.get(areaId)!;
     this.root.add(group);
@@ -641,6 +707,9 @@ export class BlockoutScene {
     const galleryOnlyMeshes = gallery.meshes.filter((m) => m !== gallery.scorpionMesh);
     syncStandInFlags(gallery.group);
     const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
+    if (this.deferInterior && this.prepareDeferredObject) {
+      this.scorpionRig.root.visible = false;
+    }
     gallery.group.add(this.scorpionRig.root);
     this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
     this.replaceAreaEntry(area.id, gallery.group, [...galleryOnlyMeshes, ...scorpionMeshes], [...gallery.lights]);
@@ -745,6 +814,20 @@ export class BlockoutScene {
     await this.prepareDeferredObject(obj);
   }
 
+  private async prepareAndShowGroupTree(obj: THREE.Object3D | undefined | null, padAreaId?: string): Promise<void> {
+    if (!obj || this.disposed) return;
+    if (this.prepareDeferredObject) {
+      await this.prepareDeferredObject(obj);
+    }
+    if (!this.disposed) {
+      if (padAreaId) {
+        const pad = this.deferredPointLightPads.get(padAreaId);
+        if (pad) pad.visible = false;
+      }
+      obj.visible = true;
+    }
+  }
+
   private startCampExtrasLoad(walkerZ: number | null = null): Promise<void> {
     if (!this.deferInterior) return Promise.resolve();
     return this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
@@ -789,7 +872,7 @@ export class BlockoutScene {
           await runSerializedLiveBuild('ramp', () => this.buildRampArea());
           const corrP = this.startCorridorsLoad();
           await Promise.all([this.rampUnit?.bakedReady, corrP]);
-          void this.prepareGroupTree(this.rampUnit?.group);
+          await this.prepareAndShowGroupTree(this.rampUnit?.group);
         });
       case 'pillars_treasury':
         return this.triggerDeferredGroup('pillars_treasury', z, async () => {
@@ -808,8 +891,10 @@ export class BlockoutScene {
             if (dressed) this.disposables.push(dressed);
           });
           await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, discToolP, treasuryPropsP]);
-          void this.prepareGroupTree(this.pillarsUnit?.group);
-          void this.prepareGroupTree(this.treasuryUnit?.group);
+          await Promise.all([
+            this.prepareAndShowGroupTree(this.pillarsUnit?.group, '4'),
+            this.prepareAndShowGroupTree(this.treasuryUnit?.group, '4a'),
+          ]);
         });
       case 'bridge_keyroom':
         return this.triggerDeferredGroup('bridge_keyroom', z, async () => {
@@ -818,32 +903,34 @@ export class BlockoutScene {
           await runSerializedLiveBuild('keyroom', () => this.buildKeyroomArea());
           const mechP = this.startMechanismsLoad();
           await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
-          void this.prepareGroupTree(this.bridgeUnit?.group);
-          void this.prepareGroupTree(this.keyroomUnit?.group);
+          await Promise.all([
+            this.prepareAndShowGroupTree(this.bridgeUnit?.group),
+            this.prepareAndShowGroupTree(this.keyroomUnit?.group),
+          ]);
         });
       case 'gallery_hall':
         return this.triggerDeferredGroup('gallery_hall', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadHallAndBay1();
-          void this.prepareGroupTree(this.galleryUnit?.group);
+          await this.prepareAndShowGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_kings_near':
         return this.triggerDeferredGroup('gallery_kings_near', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadNearKings();
-          void this.prepareGroupTree(this.galleryUnit?.group);
+          await this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_kings_far':
         return this.triggerDeferredGroup('gallery_kings_far', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadFarKings();
-          void this.prepareGroupTree(this.galleryUnit?.group);
+          await this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_scorpion':
         return this.triggerDeferredGroup('gallery_scorpion', z, async () => {
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.scorpionRig?.startHeroLoad();
-          void this.prepareGroupTree(this.scorpionRig?.root);
+          await this.prepareAndShowGroupTree(this.scorpionRig?.root);
         });
       case 'burial':
         return this.triggerDeferredGroup('burial', z, async () => {
@@ -860,13 +947,13 @@ export class BlockoutScene {
             this.burialUnit?.maskReady,
             burialPropsP,
           ]);
-          void this.prepareGroupTree(this.burialUnit?.group);
+          await this.prepareAndShowGroupTree(this.burialUnit?.group);
         });
       case 'escape':
         return this.triggerDeferredGroup('escape', z, async () => {
           if (!this.escapeUnit) await runSerializedLiveBuild('escape', () => this.buildEscapeArea());
           await this.escapeUnit?.escapeReady;
-          void this.prepareGroupTree(this.escapeUnit?.group);
+          await this.prepareAndShowGroupTree(this.escapeUnit?.group);
         });
       default:
         return Promise.resolve();
