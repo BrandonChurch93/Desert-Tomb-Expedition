@@ -18,6 +18,7 @@ import {
   mountBurialGarlands,
 } from './garlandsLoader';
 import { BURIAL_MASK, BURIAL_SARCOPHAGUS } from './spec';
+import { buildBurialUnit } from './index';
 
 const DIR = new URL('../../../public/assets/burial/garlands/', import.meta.url);
 const read = (name: string): Buffer => readFileSync(new URL(name, DIR));
@@ -157,5 +158,25 @@ describe('burial dried flower garlands loader', () => {
     expect(model.parent).toBe(group);
     expect(model.name).toBe(BURIAL_GARLANDS_LOADED_NAME);
     expect(model.position.toArray()).toEqual([...BURIAL_GARLANDS_ORIGIN]);
+  });
+
+  it('hides mounted garlands when the sarcophagus lid is closed and shows them when open', () => {
+    const unit = buildBurialUnit();
+    const model = new THREE.Group();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial());
+    model.add(mesh);
+    const mat = new THREE.MeshStandardMaterial();
+    mountBurialGarlands(unit.group, model, mat);
+    unit.setLidSlide(0);
+    expect(model.visible).toBe(false);
+    unit.setLidSlide(0.5);
+    expect(model.visible).toBe(true);
+    unit.setLidSlide(1);
+    expect(model.visible).toBe(true);
+    unit.setLidSlide(0);
+    expect(model.visible).toBe(false);
+    mat.dispose();
+    mesh.geometry.dispose();
+    unit.dispose();
   });
 });
