@@ -246,6 +246,69 @@ export interface LoadedGalleryArchitecture {
  */
 export const SAND_LIP_GRAIN_GLSL = 'sandValNoise(vSandLocalPos.xz * 28.0)';
 
+/** Sand lower than this (metres above the paving) is the drift's thin lip: the sand shader slides and feathers it. */
+export const SAND_LIP_HEIGHT_M = 0.048;
+
+/**
+ * Fills the low spots that lie behind the crest of the sand drifts' lip, and says how many points it lifted.
+ *
+ * Each drift is a sheet of rows running outward from the hall's middle line: a rim lying on the paving (not above
+ * 0 m, on the sheet's open edge), a crest joined to the rim, and behind the crest the body of the drift. Between
+ * the plinths the body dips again to 12-20 mm just behind a crest of 35-45 mm. The sand shader takes every point
+ * lower than the lip height for lip and slides it up to 0.54 m toward the middle line, so those low spots went about
+ * 0.4 m inward, past the crest in front of them, and folded the sheet over itself: 90 of its 1,722 triangles turned
+ * over, which showed as pale wedges with straight hard edges in the sand (plain in the lower corners of the scorpion
+ * view), with see-through patches beside them. Lifted to the lip height, the points right behind the crest are body
+ * again: they stay where they are and are solid. The rim and the crest are not touched, so the lip keeps its shape.
+ */
+export function fillSandDipsBehindLipCrest(geometry: THREE.BufferGeometry): number {
+  const position = geometry.getAttribute('position');
+  const index = geometry.getIndex();
+  if (!position || !index) return 0;
+  const count = position.count;
+  const joined: Set<number>[] = Array.from({ length: count }, () => new Set<number>());
+  const edgeUses = new Map<number, number>();
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    for (let k = 0; k < 3; k++) {
+      const a = corners[k]!;
+      const b = corners[(k + 1) % 3]!;
+      joined[a]!.add(b);
+      joined[b]!.add(a);
+      const edge = Math.min(a, b) * count + Math.max(a, b);
+      edgeUses.set(edge, (edgeUses.get(edge) ?? 0) + 1);
+    }
+  }
+  // The rim: points on the sheet's open edge (an edge only one triangle uses) that lie on the paving.
+  const RIM = 1;
+  const CREST = 2;
+  const kind = new Uint8Array(count);
+  for (const [edge, uses] of edgeUses) {
+    if (uses !== 1) continue;
+    for (const point of [Math.floor(edge / count), edge % count]) {
+      if (position.getY(point) <= 0) kind[point] = RIM;
+    }
+  }
+  for (let point = 0; point < count; point++) {
+    if (kind[point] !== RIM) continue;
+    for (const next of joined[point]!) if (kind[next] === 0) kind[next] = CREST;
+  }
+  const behindCrest = new Set<number>();
+  for (let point = 0; point < count; point++) {
+    if (kind[point] !== CREST) continue;
+    for (const next of joined[point]!) if (kind[next] === 0) behindCrest.add(next);
+  }
+  let lifted = 0;
+  for (const point of behindCrest) {
+    if (position.getY(point) < SAND_LIP_HEIGHT_M) {
+      position.setY(point, SAND_LIP_HEIGHT_M);
+      lifted += 1;
+    }
+  }
+  if (lifted > 0) position.needsUpdate = true;
+  return lifted;
+}
+
 /**
  * Smooth, noise-modulated height/edge alpha feather for the flanking sand-drift mesh (`arch_sand`).
  * Lifts the thin inner edge slightly above the flat flagstone plane (`y = 0`) so it never creates
@@ -889,6 +952,8 @@ export async function loadGalleryArchitecture(
       if (!geometry) throw new Error(`gallery architecture: ${def.glb} holds no mesh`);
       const geom = geometry as THREE.BufferGeometry;
       disposables.push(geom);
+      // The sand sheet must not fold over itself where its lip is slid inward (see the function).
+      if (partName === 'sand') fillSandDipsBehindLipCrest(geom);
 
       const material = new THREE.MeshStandardMaterial({
         name: `arch_${partName}_mat`,
