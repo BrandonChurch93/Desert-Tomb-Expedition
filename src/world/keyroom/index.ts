@@ -22,6 +22,10 @@ import {
 } from './spec';
 import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
+import {
+  loadKeyroomCeilingCavityAsset,
+  type LoadedKeyroomCeilingCavityAsset,
+} from './ceilingCavityLoader';
 import { waitForExitSlabReady } from './exitSlab';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
@@ -141,6 +145,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
   let blender: BkApplied | null = null;
+  let loadedCeilingCavity: LoadedKeyroomCeilingCavityAsset | null = null;
   let heroCounterweightWeathered = false;
   let heroTombKeyPolished = false;
   const tmpMatrix = new THREE.Matrix4();
@@ -1025,8 +1030,30 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            await waitForExitSlabReady();
-            if (disposed) return false;
+            const [ceilingCavityAsset] = await Promise.all([
+              loadKeyroomCeilingCavityAsset().catch((err) => {
+                console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
+                return null;
+              }),
+              waitForExitSlabReady(),
+            ]);
+            if (disposed) {
+              ceilingCavityAsset?.dispose();
+              return false;
+            }
+            if (ceilingCavityAsset) {
+              loadedCeilingCavity = ceilingCavityAsset;
+              const cavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
+              if (cavityMesh instanceof THREE.Mesh) {
+                cavityMesh.geometry.dispose();
+                cavityMesh.geometry = ceilingCavityAsset.geometry;
+              }
+              const bkBlocksMat = loaded.material('bk_sandstone_blocks', true);
+              if (bkBlocksMat instanceof THREE.MeshStandardMaterial && bkBlocksMat.map) {
+                materials.ceilingCavity.map = bkBlocksMat.map;
+                materials.ceilingCavity.needsUpdate = true;
+              }
+            }
             return true;
           })
           .catch((err) => {
@@ -1037,6 +1064,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const dispose = (): void => {
     disposed = true;
+    loadedCeilingCavity?.dispose();
+    loadedCeilingCavity = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();

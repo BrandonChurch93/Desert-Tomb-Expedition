@@ -2991,6 +2991,37 @@
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.ceiling-cavity",
+          "name": "Recessed trap-shaft ceiling cavity and stepped ashlar soffit beams",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 merged chamfered masonry GLB (264 tris); area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+          "files": [
+            {
+              "path": "public/assets/keyroom/ceiling_cavity.glb",
+              "sha256": "00c55377bb9ac0e8fb2300bd7107eb26bd5c1dddce99fba1a917dafca1ce2975"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/blocks_albedo.png",
+              "sha256": "515c5584452ed9c790208c1a0f8bdf3d8343918f37e1537c9e1cabd2bebd414d"
+            },
+            {
+              "path": "src/world/keyroom/ceilingCavityLoader.ts",
+              "sha256": "d0c5c7995abed40dd848f93eac919f10bc60c05075bfc1fb314a6d0e50560a72"
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_ceiling_cavity.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+          },
+          "sourceBranch": "candidate/keyroom-ceiling-cavity-510k",
+          "sourceCommit": "88fdc47b2076d3b3371109e5bdd95e8536b7ae5c",
+          "note": "Deterministic 264-tri chamfered trap-shaft masonry & soffit beam GLB (public/assets/keyroom/ceiling_cavity.glb, 26,004 B, 2-run SHA-256 verified) paired with existing deferred sandstone ashlar map (public/assets/bridge_keyroom/blocks_albedo.png), loaded by src/world/keyroom/ceilingCavityLoader.ts"
         }
       ]
     },
