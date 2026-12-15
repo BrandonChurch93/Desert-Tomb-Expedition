@@ -409,18 +409,15 @@ export class BlockoutScene {
 
     if (this.deferInterior) {
       // Load camp extras (horizon, hands, tools, camp props) inside the first-load gate
-      // so zero camp meshes pop in at spawn; then kick off the walk-order prefetch chain.
+      // so zero camp meshes pop in at spawn; the caller starts the walk-order prefetch chain
+      // after the loading screen clears.
       this.startCampExtrasLoad(55.0);
       const campExtrasPromise = this.deferredGroups.get('camp_extras')?.promise ?? Promise.resolve();
       this.firstCampReady = Promise.all([
         this.campUnit?.assetsReady ?? Promise.resolve(null),
         this.frontUnit?.assetsReady ?? Promise.resolve(null),
         campExtrasPromise,
-      ]).then(() => {
-        if (!this.disposed) {
-          this.startPrefetchChain();
-        }
-      });
+      ]).then(() => undefined);
     } else {
       this.firstCampReady = Promise.resolve();
     }

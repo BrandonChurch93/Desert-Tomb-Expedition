@@ -277,6 +277,11 @@ async function start() {
         void engine.blockout.firstCampReady.then(() => {
           engine.drawDesktopLive(false);
           clearLoading();
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              engine.blockout?.startPrefetchChain();
+            }, 50);
+          });
         });
       } else {
         clearLoading();
