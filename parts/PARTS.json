@@ -2098,11 +2098,26 @@
           "method": "made-model",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
-            "public/assets/pillars_treasury/treasury_fallen_figure.glb",
-            "public/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
-            "public/assets/treasury/fallen_figure_albedo.png",
-            "public/assets/treasury/fallen_figure_roughness.png",
-            "public/assets/treasury/fallen_figure_bump.png"
+            {
+              "path": "public/assets/pillars_treasury/treasury_fallen_figure.glb",
+              "sha256": "7a13565537f996cc092cd2f25ed0d7a648190480f6f32c7462210ade98e1cd4d"
+            },
+            {
+              "path": "public/assets/pillars_treasury/treasury_fallen_figure_rough.glb",
+              "sha256": "148c81f94aba91bb8e20e66358077d6c60b8e766f9b1be1632a5e357a1d418fa"
+            },
+            {
+              "path": "public/assets/treasury/fallen_figure_albedo.png",
+              "sha256": "20e42f32d4f5897735d062f59d83b4d3133e7a39ca6c0715712fe41e3eec0b5c"
+            },
+            {
+              "path": "public/assets/treasury/fallen_figure_roughness.png",
+              "sha256": "e892295ece38ef0e83734f2df40e8d47e69ca1837d986ada33984eee88acefde"
+            },
+            {
+              "path": "public/assets/treasury/fallen_figure_bump.png",
+              "sha256": "95a6a91531fcbdd1dad41ca14f194fa2787f1be00668b07edffddfe1927ae39f"
+            }
           ],
           "standInSha256": {
             "src/world/treasury/geometry.ts": "a6a45aed53b3e422e911ea34761a58b8fe6fbb16b402054a3156498800745bcd",
