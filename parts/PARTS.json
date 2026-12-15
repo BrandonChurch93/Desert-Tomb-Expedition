@@ -2509,29 +2509,31 @@
           "unit": "bridge",
           "id": "bridge.stone-bridge-of-about-5-slabs",
           "name": "Stone bridge of about 5 slabs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
-          "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
+          "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png; 5 sculpted limestone deck slabs GLB + baked WebP PBR maps loaded by src/world/bridge/slabsLoader.ts (Ruling 510h)",
+          "sourceBranch": "candidate/bridge-slabs-built-510b",
+          "sourceCommit": "05e48ed8a6453d2347ddf8dac5840956251e805b",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge_slabs.glb",
+              "sha256": "4b00c2d635d9768a2a77717585d2ff6a047640c94f8b9987e1a052d8b3b098d7"
             },
             {
-              "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
+              "path": "public/assets/bridge_keyroom/bridge_slabs_albedo.webp",
+              "sha256": "673f71ad4f83b7cee79a026a58cdeb139602c068b74d81556de48618ccaa2165"
             },
             {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+              "path": "public/assets/bridge_keyroom/bridge_slabs_roughness.webp",
+              "sha256": "23af55b133a807d66f7a31ab048a286010e58e1c64a1a9df690f55a6544765a4"
             },
             {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
+              "path": "public/assets/bridge_keyroom/bridge_slabs_bump.webp",
+              "sha256": "f1d2fc91b3680d6f06dbf9896ca8fc0b4bf50f39826341d4a348534dba97f7c7"
             },
             {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "path": "src/world/bridge/slabsLoader.ts",
+              "sha256": "2a82a183269c2e4be13575a968bd0ebd7a869574ac89449196510fed2cd20300"
             }
           ],
           "standInSha256": {

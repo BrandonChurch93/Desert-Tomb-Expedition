@@ -11,6 +11,7 @@ import {
   type BreakablePlankRig,
 } from './geometry';
 import { createBridgeMaterials } from './materials';
+import { loadBridgeSlabsAsset } from './slabsLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -413,7 +414,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   // (Gated on window, as the gallery's loaders, so the Node tests see the unit as built in code.)
   let disposed = false;
   let blender: BkApplied | null = null;
-  const extraDisposables: THREE.BufferGeometry[] = [];
+  const extraDisposables: Array<{ dispose: () => void }> = [];
   const savedBlades = blades.map((b) => ({
     mesh: b.bladeMesh,
     geometry: b.bladeMesh.geometry,
@@ -860,6 +861,19 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
           .catch((err) => {
             console.warn('[bridge.blender] load failed; the unit stays as built in code:', err);
             return false;
+          })
+          .then(async (shellOk) => {
+            if (disposed) return shellOk;
+            const slabs = await loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed);
+            if (slabs) {
+              for (const d of slabs.disposables) {
+                if (d !== slabs.material) extraDisposables.push(d);
+              }
+              const baseIntensity = tier === 'rough' ? 0 : 0.28;
+              slabs.material.envMapIntensity = baseIntensity * lastFireFactor;
+              bkEnvEntries.push({ mat: slabs.material, baseIntensity });
+            }
+            return shellOk || slabs !== null;
           })
       : Promise.resolve(false);
 

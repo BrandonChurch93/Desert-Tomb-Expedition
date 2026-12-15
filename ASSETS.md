@@ -586,3 +586,11 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/bridge_keyroom/slab_normal.png` — 2048×2048 baked dressed sandstone slab normal map.
 - `public/assets/bridge_keyroom/slab_orm.png` — 2048×2048 baked dressed sandstone slab ORM map.
 - Loaded by `src/world/bridge/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/bridge/assetManifest.ts`); hides code stand-ins `bridge_chasm_walls`, `bridge_ledges_stone`, `bridge_far_wall_stone`, `bridge_ceiling_stone`. Marked `built` in `parts/PARTS.json`.
+
+### Blade Bridge Stone Slabs (`bridge.stone-bridge-of-about-5-slabs`, Ruling 510h)
+
+- `public/assets/bridge_keyroom/bridge_slabs.glb` — 5 sculpted rough-hewn limestone bridge deck slabs (`bridge_deck_plank_0`..`bridge_deck_plank_4`, 920 tris total, 1.60 m width with 1.12 m worn central paving + 2×0.24 m weathered shoulders and recessed underside keel rib).
+- `public/assets/bridge_keyroom/bridge_slabs_albedo.webp` — 512×512 weathered limestone albedo map.
+- `public/assets/bridge_keyroom/bridge_slabs_roughness.webp` — 512×512 weathered limestone roughness map.
+- `public/assets/bridge_keyroom/bridge_slabs_bump.webp` — 512×512 weathered limestone relief and fissure bump map.
+- Loaded by `src/world/bridge/slabsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download) and registered `built` in `parts/PARTS.json`.
