@@ -23,4 +23,8 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/bridge_keyroom/slab_normal.png',
     '/assets/bridge_keyroom/slab_orm.png',
   ],
+  'keyroom.exit-haze': [
+    '/assets/keyroom/exit_haze.glb',
+    '/assets/keyroom/exit_haze.webp',
+  ],
 } as const;

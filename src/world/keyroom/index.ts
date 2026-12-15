@@ -28,6 +28,10 @@ import {
   type LoadedKeyroomSandCurtainsAsset,
 } from './sandCurtainsLoader';
 import {
+  loadKeyroomExitHazeAsset,
+  type LoadedKeyroomExitHazeAsset,
+} from './exitHazeLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -557,6 +561,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let loadedExitHaze: LoadedKeyroomExitHazeAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1036,7 +1041,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [sandCurtainsAsset, sandMaps] = await Promise.all([
+            const [sandCurtainsAsset, sandMaps, exitHazeAsset] = await Promise.all([
               loadKeyroomSandCurtainsAsset().catch((err) => {
                 console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
                 return null;
@@ -1045,12 +1050,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
+              loadKeyroomExitHazeAsset().catch((err) => {
+                console.warn('[keyroom.exitHaze] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
+              exitHazeAsset?.dispose();
               return false;
+            }
+            if (exitHazeAsset) {
+              loadedExitHaze = exitHazeAsset;
+              const exitHazeMesh = group.getObjectByName('keyroom_exit_haze');
+              if (exitHazeMesh instanceof THREE.Mesh) {
+                exitHazeMesh.geometry.dispose();
+                exitHazeMesh.geometry = exitHazeAsset.geometry;
+                materials.exitHaze.map = exitHazeAsset.map;
+                materials.exitHaze.needsUpdate = true;
+              }
             }
             if (sandCurtainsAsset) {
               loadedSandCurtains = sandCurtainsAsset;
@@ -1082,6 +1102,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedSandCurtains = null;
     loadedSharedSandMaps?.dispose();
     loadedSharedSandMaps = null;
+    loadedExitHaze?.dispose();
+    loadedExitHaze = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
