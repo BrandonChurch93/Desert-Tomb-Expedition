@@ -251,8 +251,10 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
     if (brazierLit) {
       const emberPulse = 1.48 + 0.28 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 99, t * 3.1);
       materials.emberBed.emissiveIntensity = emberPulse;
+      baked?.setBrazierLit(true, emberPulse);
     } else {
       materials.emberBed.emissiveIntensity = 0;
+      baked?.setBrazierLit(false, 0);
     }
     syncBaked();
   };
@@ -337,6 +339,11 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
             }
             baked = loaded;
             hideRampStaging(geom.meshes);
+            const stagingEmbers = geom.meshes.find((m) => m.name === 'ramp_brazier_embers');
+            if (stagingEmbers) {
+              stagingEmbers.visible = false;
+              stagingEmbers.userData.hiddenBy = 'ramp.braziers-and-fire-bowls';
+            }
             group.add(loaded.group);
             flames = createRampFlames(
               fireSpecs.map((spec, i) => ({
@@ -348,6 +355,7 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
                 gain: i === 0 ? 1.0 : 1.9,
               })),
               seed,
+              loaded.brazierFlameGeometry,
             );
             geom.flameCores.visible = false;
             geom.flameOuters.visible = false;

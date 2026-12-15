@@ -615,3 +615,14 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
 
 - **hands.in-the-hand-key** (1551192 B; 62844 B added WebP maps): `public/assets/mechanisms/tomb_key.glb`, `public/assets/mechanisms/tomb_key_albedo.webp`, `public/assets/mechanisms/tomb_key_normal.webp`, `public/assets/mechanisms/tomb_key_orm.webp`.
+
+### Entry Ramp Tripod Brazier, Embers, and Made Flame Tongue (`ramp.braziers-and-fire-bowls`, Ruling 513d)
+
+Generated deterministically by `pipeline/ramp/bake_ramp_brazier.py` (original project artwork, two-run SHA-256 identical; `206,530 B` total, deferred with Area 3 Entry Ramp -> `0 B` first download), loaded by `src/world/ramp/brazierLoader.ts` with plain `THREE.MeshStandardMaterial` (0 new shader programs; replaces `'ramp.brazier.v13'`) and reusing the shared hosted flame maps under `public/assets/shared/flame/`:
+
+- `public/assets/ramp/ramp_brazier.glb` (`115,032 B`) — sculpted hammered antique bronze tripod brazier (`ramp_brazier_body`) and glowing charcoal/ember bed (`ramp_brazier_embers`).
+- `public/assets/ramp/ramp_brazier_flame.glb` (`14,540 B`) — sculpted 3-lobe fluted flame tongue mesh (`ramp_brazier_flame_tongue`).
+- `public/assets/ramp/ramp_brazier_albedo.webp` (`11,882 B`) — 512×512 hammered antique bronze, forged-iron tripod, sand-dusted scroll feet, and charcoal albedo map.
+- `public/assets/ramp/ramp_brazier_normal.webp` (`36,780 B`) — 512×512 hammered bronze dimple, forged iron, and craggy charcoal tangent-space normal map.
+- `public/assets/ramp/ramp_brazier_roughness.webp` (`9,454 B`) — 512×512 PBR roughness map.
+- `public/assets/ramp/ramp_brazier_emissive.webp` (`18,842 B`) — 512×512 warm rim fire-bounce and incandescent ember fissure emissive map.
