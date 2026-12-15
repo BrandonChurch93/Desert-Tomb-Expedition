@@ -80,14 +80,15 @@ function tagCampMesh(
   partId: string,
   castShadow = true,
   receiveShadow = true,
+  isStandIn = true,
 ): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = name;
   mesh.castShadow = castShadow;
   mesh.receiveShadow = receiveShadow;
   mesh.userData = {
-    isStandIn: true,
-    standin: true,
+    isStandIn,
+    standin: isStandIn,
     unit: CAMP_UNIT,
     areaId: CAMP_AREA_ID,
     partId,
@@ -136,6 +137,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     materials.groundShadow,
     'camp_ground_shadows',
     'camp.ground-shadows',
+    false,
     false,
     false,
   );
@@ -599,6 +601,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             return null;
           }),
           waitForSharedFlameMaps(),
+          atlas.groundShadowReady,
         ]).then(
           ([
             mapStones,
