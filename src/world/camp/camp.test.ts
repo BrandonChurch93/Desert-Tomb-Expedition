@@ -2,10 +2,11 @@
 // Verifies determinism, rough/preview/film budgets, world/layout.json Area 1 bounds and props,
 // canyon gap clearance, stand-in flags, deterministic update(t) animation, and clean disposal.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import layoutData from '../../../world/layout.json';
 import showcaseConfig from '../../../config/showcase.json';
+import * as campLoader from './loader';
 import {
   buildCampUnit,
   CAMP_AREA_ID,
@@ -199,5 +200,83 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
     expect(haze.position.x).toBe(hazeX0);
 
     expect(() => camp.dispose()).not.toThrow();
+  });
+
+  it('keeps baked ground shadows hidden before camp props resolve, reveals them on resolve, and keeps them hidden on rejection', async () => {
+    const loaderNames = [
+      'loadCampMapStones',
+      'loadCampSandDunes',
+      'loadCampRedRockCliffs',
+      'loadCampSunShape',
+      'loadCampRolledMaps',
+      'loadCampMetalCans',
+      'loadCampTentBarrel',
+      'loadCampCanvasTent',
+      'loadCampClosedCrates',
+      'loadCampMapTable',
+      'loadCampOpenCrate',
+      'loadCampFlatMap',
+      'loadCampOilLamp',
+      'loadCampShovel',
+      'loadCampDesertPebbles',
+    ] as const;
+
+    const makeStubAsset = (name: string) => {
+      const g = new THREE.Group();
+      g.name = name;
+      return { group: g, meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} };
+    };
+
+    vi.stubGlobal('window', { location: { search: '' } });
+    try {
+      // 1. Deferred resolve: hidden before props resolve, visible after
+      let releaseTable!: (v: ReturnType<typeof makeStubAsset>) => void;
+      const tablePending = new Promise<ReturnType<typeof makeStubAsset>>((res) => {
+        releaseTable = res;
+      });
+      const spies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockImplementation(() => {
+          if (fn === 'loadCampMapTable') return tablePending as never;
+          return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
+        }),
+      );
+
+      const scene = new THREE.Scene();
+      const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+      scene.add(camp.group);
+      camp.update(0);
+
+      const shadows = camp.group.getObjectByName('camp_ground_shadows') as THREE.Mesh;
+      expect(shadows).toBeDefined();
+      expect(shadows.visible).toBe(false);
+
+      releaseTable(makeStubAsset('camp_map_table_asset'));
+      await camp.assetsReady;
+      expect(shadows.visible).toBe(true);
+
+      camp.dispose();
+      for (const s of spies) s.mockRestore();
+
+      // 2. All prop loaders reject: shadows remain hidden
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const rejectSpies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockRejectedValue(new Error('network fail')),
+      );
+
+      const rejectScene = new THREE.Scene();
+      const rejectCamp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+      rejectScene.add(rejectCamp.group);
+      rejectCamp.update(0);
+      await rejectCamp.assetsReady;
+
+      const rejectShadows = rejectCamp.group.getObjectByName('camp_ground_shadows') as THREE.Mesh;
+      expect(rejectShadows.visible).toBe(false);
+
+      rejectCamp.dispose();
+      for (const s of rejectSpies) s.mockRestore();
+      warnSpy.mockRestore();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
