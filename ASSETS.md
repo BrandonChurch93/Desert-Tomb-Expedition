@@ -622,6 +622,7 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 ### Hero Giant Scorpion (`scorpion.*`, Ruling 511b #3)
 
 - **scorpion.giant-scorpion** (3552383 B): `public/assets/creatures/scorpion/scorpion.glb`, `public/assets/creatures/scorpion/scorpion_albedo.png`, `public/assets/creatures/scorpion/scorpion_normal.png`, `public/assets/creatures/scorpion/scorpion_orm.png` (loaded by `src/creatures/scorpionLoader.ts`, manifest `public/assets/creatures/scorpion/manifest.json`, commit `bf29449609c4e67851b0d1e6d4a4b2780469990b`).
+- **scorpion.giant-scorpion-dust-fx** (52497 B): `public/assets/creatures/scorpion/scorpion_dust_atlas.png` (256×128 RGBA 2-tile contact-shadow & displaced sand-collar dust atlas built deterministically by `pipeline/rstop1/build_scorpion_dust_sprite.py`, loaded by `src/creatures/scorpionLoader.ts`, manifest `public/assets/creatures/scorpion/manifest.json`, Ruling 531e).
 
 ### Key Room Built Architectural Assets (`keyroom.spiked-ceiling-slab`, `keyroom.ceiling-spikes`, `keyroom.plain-stone-slab-doors-of-the-key-room`)
 

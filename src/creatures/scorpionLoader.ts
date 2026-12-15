@@ -17,6 +17,7 @@ export const SCORPION_MAP_URLS = {
   albedo: '/assets/creatures/scorpion/scorpion_albedo.png',
   normal: '/assets/creatures/scorpion/scorpion_normal.png',
   orm: '/assets/creatures/scorpion/scorpion_orm.png',
+  dustAtlas: '/assets/creatures/scorpion/scorpion_dust_atlas.png',
 } as const;
 
 export const CANONICAL_DIRECT_PARTS: ReadonlySet<string> = new Set([
@@ -928,11 +929,12 @@ export async function loadScorpionHeroIntoRig(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const [gltfScene, albedo, normal, orm] = await Promise.all([
+  const [gltfScene, albedo, normal, orm, dustAtlas] = await Promise.all([
     loadGltf(gltfLoader, SCORPION_GLB_URL),
     loadTexture(texLoader, SCORPION_MAP_URLS.albedo, THREE.SRGBColorSpace),
     loadTexture(texLoader, SCORPION_MAP_URLS.normal, THREE.NoColorSpace),
     loadTexture(texLoader, SCORPION_MAP_URLS.orm, THREE.NoColorSpace),
+    loadTexture(texLoader, SCORPION_MAP_URLS.dustAtlas, THREE.SRGBColorSpace).catch(() => null),
   ]);
 
   const geometries = new Map<string, THREE.BufferGeometry>();
@@ -990,12 +992,30 @@ export async function loadScorpionHeroIntoRig(
 
   let swappedMeshes = 0;
   const standin = isPartStandIn('scorpion.giant-scorpion');
+  const dustStandin = isPartStandIn('scorpion.giant-scorpion-dust-fx');
+  const loadedTextures: THREE.Texture[] = [albedo, normal, orm];
+  if (dustAtlas) {
+    dustAtlas.wrapS = THREE.ClampToEdgeWrapping;
+    dustAtlas.wrapT = THREE.ClampToEdgeWrapping;
+    dustAtlas.magFilter = THREE.LinearFilter;
+    dustAtlas.minFilter = THREE.LinearFilter;
+    dustAtlas.flipY = false;
+    loadedTextures.push(dustAtlas);
+  }
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
-    if (obj.userData.scorpionFx) {
-      obj.userData.partId = 'scorpion.giant-scorpion';
-      obj.userData.isStandIn = standin;
-      obj.userData.standin = standin;
+    if (obj.userData.scorpionFx || obj.name === 'scorpion_contact_shadow') {
+      if (dustAtlas) {
+        const mat = obj.material as THREE.MeshBasicMaterial | THREE.MeshLambertMaterial;
+        if (mat && 'map' in mat) {
+          mat.map = dustAtlas;
+          mat.needsUpdate = true;
+        }
+        obj.userData.heroAsset = 'scorpion_dust_atlas_r1';
+      }
+      obj.userData.partId = 'scorpion.giant-scorpion-dust-fx';
+      obj.userData.isStandIn = dustAtlas ? dustStandin : true;
+      obj.userData.standin = dustAtlas ? dustStandin : true;
       return;
     }
     const partName = resolveScorpionPartName(obj.name);
@@ -1027,7 +1047,7 @@ export async function loadScorpionHeroIntoRig(
     swappedMeshes += 1;
   });
 
-  const textures = [albedo, normal, orm] as const;
+  const textures: readonly THREE.Texture[] = loadedTextures;
 
   return {
     geometries,
