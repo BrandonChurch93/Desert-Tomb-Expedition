@@ -26,7 +26,11 @@ import {
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
-import { attachTreasuryFallenFigure, type LoadedTreasuryFallenFigure } from './fallenFigureAsset';
+import {
+  attachTreasuryFallenFigure,
+  TREASURY_FALLEN_FIGURE_REPLACES,
+  type LoadedTreasuryFallenFigure,
+} from './fallenFigureAsset';
 import { attachTreasuryClayJars, type LoadedTreasuryClayJars } from './clayJarsAsset';
 import { attachTreasurySpokedWheel, type LoadedTreasurySpokedWheel } from './spokedWheelAsset';
 import { attachTreasuryBanglesBeads, type TreasuryBanglesHandle } from './banglesBeadsAsset';
@@ -51,6 +55,14 @@ export interface TreasuryBuildOptions {
   readonly figureTier?: TreasuryTier | false;
   /** Shell maps only. Geometry, interactive props and the backup room stay unchanged. */
   readonly shellTier?: TreasuryTier;
+  /**
+   * Time-slice procedural PBR texture generation across ~8 ms macrotask slices so the
+   * main thread is never blocked during live area builds (Ruling 504x).
+   * Defaults to true in browser environments (`typeof window !== 'undefined'`) and false in Node/Vitest.
+   */
+  readonly deferTextures?: boolean;
+  /** Target work budget per procedural texture slice in ms (default 8 ms). */
+  readonly textureTickBudgetMs?: number;
 }
 
 export interface TreasuryBudgetStats {
@@ -75,6 +87,10 @@ export interface TreasuryUnitResult {
   readonly setWallBrushed: (brushed: boolean) => void;
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
+  /** Resolves once all procedural PBR textures have been filled and committed. */
+  readonly texturesReady: Promise<void>;
+  /** Longest single procedural texture generation slice in ms. */
+  readonly getTextureMaxTickMs: () => number;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
   readonly getFallenFigureAsset: () => LoadedTreasuryFallenFigure | null;
   readonly getClayJarsAsset: () => LoadedTreasuryClayJars | null;
@@ -112,7 +128,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         }
       : {};
 
-  const atlas = createTreasuryTextureAtlas(seed, tier);
+  const deferTextures = options.deferTextures ?? typeof window !== 'undefined';
+  const atlas = createTreasuryTextureAtlas(seed, tier, {
+    deferGeneration: deferTextures,
+    tickBudgetMs: options.textureTickBudgetMs,
+  });
+  let texturesLoaded = !deferTextures;
   const materials = createTreasuryMaterials(atlas, tier);
   const built = buildTreasuryGeometry(materials, rng, tier, omitStandIns);
 
@@ -164,9 +185,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const applySconceState = (t: number): void => {
     setTorchPlumeTime(materials, t);
     sconceLight.visible = isSconceLit;
-    built.flameCoreMesh.visible = isSconceLit;
-    built.flameOuterMesh.visible = isSconceLit;
-    built.dustMotesMesh.visible = isSconceLit;
+    built.flameCoreMesh.visible = texturesLoaded && isSconceLit;
+    built.flameOuterMesh.visible = texturesLoaded && isSconceLit;
+    built.dustMotesMesh.visible = texturesLoaded && isSconceLit;
 
     if (!isSconceLit) {
       sconceLight.intensity = 0;
@@ -291,10 +312,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   let scorpionJewel: LoadedTreasuryScorpionJewel | null = null;
   let chestOpenProgress = -1;
   let isJewelTaken = false;
+  let isWallBrushed = false;
   const syncChestInteriorVisibility = (): void => {
     const interiorVisible = chestOpenProgress !== 0;
-    if (chestClothMesh) chestClothMesh.visible = interiorVisible;
-    for (const m of built.jewelMeshes) m.visible = interiorVisible && !isJewelTaken;
+    if (chestClothMesh) chestClothMesh.visible = texturesLoaded && interiorVisible;
+    for (const m of built.jewelMeshes) m.visible = texturesLoaded && interiorVisible && !isJewelTaken;
     if (scorpionJewel) scorpionJewel.mesh.visible = interiorVisible && !isJewelTaken;
   };
 
@@ -312,7 +334,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   };
 
   const setWallBrushed = (brushed: boolean): void => {
-    built.wallDustVeilMesh.visible = !brushed;
+    isWallBrushed = brushed;
+    built.wallDustVeilMesh.visible = texturesLoaded && !brushed;
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
@@ -1071,6 +1094,32 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         return loaded !== null;
       });
 
+  // Ruling 504x: while deferred procedural textures are still filling across ~8 ms slices,
+  // keep all procedural Treasury meshes hidden so nothing in the Treasury can ever appear
+  // without its textures, and keep blenderReady waiting until texturesReady resolves.
+  const initiallyVisibleMeshes = deferTextures ? built.meshes.filter((m) => m.visible) : [];
+  if (deferTextures) {
+    for (const m of built.meshes) {
+      m.visible = false;
+    }
+  }
+  const texturesReady: Promise<void> = deferTextures
+    ? atlas.ready.then(() => {
+        if (disposed) return;
+        texturesLoaded = true;
+        const replacedNames = blenderAsset ? new Set<string>(TREASURY_ASSET.replaces) : null;
+        for (const m of initiallyVisibleMeshes) {
+          if (m.parent === null) continue;
+          if (replacedNames && replacedNames.has(m.name)) continue;
+          if (figure && m.name === TREASURY_FALLEN_FIGURE_REPLACES) continue;
+          m.visible = true;
+        }
+        applySconceState(lastTime);
+        syncChestInteriorVisibility();
+        built.wallDustVeilMesh.visible = !isWallBrushed;
+      })
+    : atlas.ready;
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
@@ -1104,6 +1153,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setWallBrushed,
     get blenderReady() {
       return Promise.all([
+        texturesReady,
         shellReady,
         figureReady,
         clayJarsReady,
@@ -1115,8 +1165,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         heroChestReady,
         bronzeArtifactsReady,
         scorpionJewelReady,
-      ]).then(([shell]) => shell);
+      ]).then(([, shell]) => shell);
     },
+    texturesReady,
+    getTextureMaxTickMs: atlas.getMaxTickMs,
     getBlenderAsset: () => blenderAsset,
     getFallenFigureAsset: () => figure,
     getClayJarsAsset: () => clayJars,

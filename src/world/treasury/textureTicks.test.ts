@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { createTreasuryTextureAtlas, type PbrTextureSet } from './textures';
+import { buildTreasuryUnit } from './index';
+import { TREASURY_DEFAULT_SEED } from './spec';
+
+const ALL_SET_KEYS = [
+  'limestoneFloor',
+  'carvedReliefWall',
+  'roughRockCeiling',
+  'chestWood',
+  'clayAmphora',
+  'jarLinen',
+  'hammeredGold',
+  'patinatedBronze',
+  'chestCloth',
+] as const;
+
+function readTextureBytes(tex: THREE.Texture): Uint8Array {
+  const dataTex = tex as THREE.DataTexture;
+  expect(dataTex.image?.data).toBeInstanceOf(Uint8Array);
+  return dataTex.image.data as Uint8Array;
+}
+
+function assertSetIdentical(syncSet: PbrTextureSet, deferredSet: PbrTextureSet, label: string): void {
+  expect(deferredSet.byteSize, `${label}.byteSize`).toBe(syncSet.byteSize);
+  for (const mapKey of ['map', 'roughnessMap', 'bumpMap'] as const) {
+    const a = syncSet[mapKey];
+    const b = deferredSet[mapKey];
+    expect(b.colorSpace, `${label}.${mapKey}.colorSpace`).toBe(a.colorSpace);
+    expect(b.repeat.x, `${label}.${mapKey}.repeat.x`).toBe(a.repeat.x);
+    expect(b.repeat.y, `${label}.${mapKey}.repeat.y`).toBe(a.repeat.y);
+    const aBytes = readTextureBytes(a);
+    const bBytes = readTextureBytes(b);
+    expect(bBytes.length, `${label}.${mapKey}.length`).toBe(aBytes.length);
+    let diffs = 0;
+    for (let i = 0; i < aBytes.length; i++) {
+      if (aBytes[i] !== bBytes[i]) diffs++;
+    }
+    expect(diffs, `${label}.${mapKey} byte diffs`).toBe(0);
+  }
+}
+
+describe('Treasury procedural texture time-slicing (Ruling 504x)', () => {
+  it('slices rough atlas generation across multiple clock-budgeted ticks under 50 ms with zero GPU memory growth', async () => {
+    let yieldCount = 0;
+    const atlas = createTreasuryTextureAtlas(TREASURY_DEFAULT_SEED, 'rough', {
+      deferGeneration: true,
+      tickBudgetMs: 8,
+      yieldFn: () =>
+        new Promise<void>((resolve) => {
+          yieldCount++;
+          setTimeout(resolve, 0);
+        }),
+    });
+
+    // Synchronous constructor must not have executed the full pixel fill yet.
+    expect(atlas.getTickCount()).toBe(0);
+
+    await atlas.ready;
+
+    expect(yieldCount).toBeGreaterThan(1);
+    expect(atlas.getTickCount()).toBeGreaterThan(1);
+    expect(atlas.getMaxTickMs()).toBeLessThan(50);
+    for (const dt of atlas.getTickDurationsMs()) {
+      expect(dt).toBeLessThan(50);
+    }
+
+    const syncAtlas = createTreasuryTextureAtlas(TREASURY_DEFAULT_SEED, 'rough', {
+      deferGeneration: false,
+    });
+    expect(atlas.totalBytes).toBe(syncAtlas.totalBytes);
+    for (const key of ALL_SET_KEYS) {
+      assertSetIdentical(syncAtlas[key], atlas[key], key);
+    }
+
+    syncAtlas.dispose();
+    atlas.dispose();
+  });
+
+  it('honors an injected monotonic clockFn and slices strictly by tickBudgetMs', async () => {
+    let fakeNow = 100;
+    let calls = 0;
+    const atlas = createTreasuryTextureAtlas(TREASURY_DEFAULT_SEED, 'rough', {
+      deferGeneration: true,
+      tickBudgetMs: 8,
+      clockFn: () => {
+        // Advance 2 ms on each clock read so each slice yields after ~4 tasks (<= 8 ms).
+        calls++;
+        fakeNow += 2;
+        return fakeNow;
+      },
+      yieldFn: () => Promise.resolve(),
+    });
+
+    await atlas.ready;
+
+    expect(calls).toBeGreaterThan(10);
+    expect(atlas.getTickCount()).toBeGreaterThan(10);
+    expect(atlas.getMaxTickMs()).toBeLessThanOrEqual(10);
+    atlas.dispose();
+  });
+
+  it('keeps Treasury procedural meshes hidden until deferred texturesReady resolves and blocks blenderReady', async () => {
+    const unit = buildTreasuryUnit({
+      tier: 'rough',
+      blenderAssets: false,
+      deferTextures: true,
+      textureTickBudgetMs: 8,
+    });
+
+    // Nothing in Treasury may be visible before its procedural textures finish committing.
+    const visibleBefore = unit.meshes.filter((m) => m.visible);
+    expect(visibleBefore.length).toBe(0);
+
+    let texturesResolved = false;
+    void unit.texturesReady.then(() => {
+      texturesResolved = true;
+    });
+
+    const shellLoaded = await unit.blenderReady;
+    expect(shellLoaded).toBe(false);
+    expect(texturesResolved).toBe(true);
+    expect(unit.getTextureMaxTickMs()).toBeLessThan(50);
+
+    // Once textures are ready, procedural meshes are visible again.
+    const visibleAfter = unit.meshes.filter((m) => m.visible);
+    expect(visibleAfter.length).toBeGreaterThan(0);
+
+    unit.dispose();
+  });
+
+  it('aborts remaining deferred slices cleanly when disposed mid-generation', async () => {
+    let yieldCount = 0;
+    const atlas = createTreasuryTextureAtlas(TREASURY_DEFAULT_SEED, 'rough', {
+      deferGeneration: true,
+      tickBudgetMs: 1,
+      yieldFn: () =>
+        new Promise<void>((resolve) => {
+          yieldCount++;
+          if (yieldCount === 2) {
+            atlas.dispose();
+          }
+          setTimeout(resolve, 0);
+        }),
+    });
+
+    await atlas.ready;
+    expect(yieldCount).toBe(2);
+    expect(atlas.getTickCount()).toBeLessThanOrEqual(2);
+  });
+});
