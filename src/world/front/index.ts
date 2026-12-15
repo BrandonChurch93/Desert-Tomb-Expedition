@@ -34,6 +34,7 @@ import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
+import { isPartStandIn } from '../../parts/register';
 
 export interface FrontBuildOptions {
   readonly seed?: number;
@@ -305,9 +306,12 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 slotCanyonWalls.geometry = slotCanyonAsset.geometry;
               }
               slotCanyonWalls.renderOrder = -2;
+              const slotStandIn = isPartStandIn('front.slot-canyon');
+              slotCanyonWalls.userData.standin = slotStandIn;
+              slotCanyonWalls.userData.isStandIn = slotStandIn;
               materials.canyonRock.map = slotCanyonAsset.albedoMap;
               materials.canyonRock.aoMap = slotCanyonAsset.ormMap;
-              materials.canyonRock.aoMapIntensity = 0.22;
+              materials.canyonRock.aoMapIntensity = 0.35;
               materials.canyonRock.userData.normalMap = slotCanyonAsset.normalMap;
               materials.canyonRock.needsUpdate = true;
             } else if (slotCanyonWalls && looseRocksAsset) {

@@ -665,29 +665,25 @@
           "unit": "front",
           "id": "front.slot-canyon",
           "name": "Slot canyon (two facing walls)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 2; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/front/geometry.ts",
-              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
+              "path": "public/assets/front/slot_canyon.glb",
+              "sha256": "91cd75af0b570bd99d963a53218d80b6c3533d4ae78559fda3ffc272a44b2c76"
             },
             {
-              "path": "src/world/front/index.ts",
-              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
+              "path": "public/assets/front/slot_canyon_albedo.png",
+              "sha256": "b30240e7d94b363427d23c181c3b6d117c8eb8806bd62b98ec21c67eb871f364"
             },
             {
-              "path": "src/world/front/materials.ts",
-              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+              "path": "public/assets/front/slot_canyon_normal.png",
+              "sha256": "8d601adf34bc6fb6918e2ce1841ec9ad77cb44b00d9e345e010afaec9aeceec1"
             },
             {
-              "path": "src/world/front/spec.ts",
-              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
-            },
-            {
-              "path": "src/world/front/textures.ts",
-              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+              "path": "public/assets/front/slot_canyon_orm.png",
+              "sha256": "8bb63151fad9e93e4a413485dc8cd1db57136bfc4c01a02d7cd303f0982bbdaa"
             }
           ],
           "standInSha256": {
@@ -697,7 +693,15 @@
             "src/world/front/spec.ts": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73",
             "src/world/front/textures.ts": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender/Python (public/assets/front/slot_canyon.glb + 1024px stratified sandstone PBR maps written by pipeline/blender/front/build_slot_canyon.py with baked canyon bounce/shadow/cheek lighting; procedural code duplicate and runtime shader pass removed per Rule 56), loaded by src/world/front/slotCanyonLoader.ts",
+          "script": "pipeline/blender/front/build_slot_canyon.py",
+          "mapScripts": {
+            "public/assets/front/slot_canyon_albedo.png": "pipeline/blender/front/build_slot_canyon.py",
+            "public/assets/front/slot_canyon_normal.png": "pipeline/blender/front/build_slot_canyon.py",
+            "public/assets/front/slot_canyon_orm.png": "pipeline/blender/front/build_slot_canyon.py"
+          },
+          "sourceBranch": "candidate/front-slot-canyon-r56",
+          "sourceCommit": "1c4c7fb964009174ae77e8556229f5c6061b621b"
         },
         {
           "unit": "front",
@@ -878,15 +882,15 @@
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
-              "sha256": "afb30bd09928af095632fd89bcc4ee70299f292bd9bb17ebce88bf0d84d6d71f"
+              "sha256": "b30240e7d94b363427d23c181c3b6d117c8eb8806bd62b98ec21c67eb871f364"
             },
             {
               "path": "public/assets/front/slot_canyon_normal.png",
-              "sha256": "b35707e50d3f2c1314604cbfa67ad0222a3760c810841b5f101a6ddd36a35e7a"
+              "sha256": "8d601adf34bc6fb6918e2ce1841ec9ad77cb44b00d9e345e010afaec9aeceec1"
             },
             {
               "path": "public/assets/front/slot_canyon_orm.png",
-              "sha256": "32c21bec01676c8513a9f24f8d85831f55f5bf4f328905771960a9c64bf55dc7"
+              "sha256": "8bb63151fad9e93e4a413485dc8cd1db57136bfc4c01a02d7cd303f0982bbdaa"
             }
           ],
           "script": "pipeline/blender/front/build_loose_rocks.py",
