@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { realNowMs } from './realtime';
 
 /**
  * Time budget (in ms) per animation frame for live-mode background GLB parses, room builds,
@@ -64,8 +65,7 @@ export function createLiveScheduler(hooks: LiveSchedulerHooks = {}) {
   const lowQueue: QueueTask[] = [];
   let running = false;
 
-  const getNow = (): number =>
-    hooks.now ? hooks.now() : typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const getNow = (): number => (hooks.now ? hooks.now() : realNowMs());
   const yieldNext = (): Promise<void> =>
     hooks.yieldFrame ? hooks.yieldFrame() : yieldAnimationFrame();
   const getBudgetMs = (): number =>
