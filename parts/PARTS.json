@@ -1248,29 +1248,29 @@
           "unit": "ramp",
           "id": "ramp.painted-side-walls-of-the-ramp",
           "name": "Painted side walls of the ramp",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/ramp.glb",
+              "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/maps/wall_albedo.jpg",
+              "sha256": "b77a762e42907b22de09c82bf69e7590de2d9e871f9d633b82a53a6f70cdae0a"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/maps/wall_normal.jpg",
+              "sha256": "21d9c52f127597368584b224647efa5fa5c9cf3a41d7600243b44fc54836a1dd"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+              "path": "public/assets/ramp/lightmaps/pack_0.png",
+              "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
             },
             {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/lightmaps/pack_1.png",
+              "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
             }
           ],
           "standInSha256": {
@@ -1280,35 +1280,37 @@
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
             "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built Entry Ramp side walls (ramp.glb node ramp_arch_2) with wall_albedo.jpg, wall_normal.jpg, and Cycles baked lightmaps (pack_0.png, pack_1.png), loaded by src/world/ramp/loader.ts; hides code stand-in ramp_walls_painted and ramp_hieroglyph_friezes",
+          "sourceBranch": "candidate/ramp-built-rows-metadata-494ba",
+          "sourceCommit": "84b3a660cc0905ee1014192e18e4e090f34b5e63"
         },
         {
           "unit": "ramp",
           "id": "ramp.painted-standing-figures-on-the-ramp-walls",
           "name": "Painted standing figures on the ramp walls",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 18 visible (about 9 on each wall); areas: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/ramp.glb",
+              "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/maps/wall_albedo.jpg",
+              "sha256": "b77a762e42907b22de09c82bf69e7590de2d9e871f9d633b82a53a6f70cdae0a"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/maps/wall_normal.jpg",
+              "sha256": "21d9c52f127597368584b224647efa5fa5c9cf3a41d7600243b44fc54836a1dd"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+              "path": "public/assets/ramp/lightmaps/pack_0.png",
+              "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
             },
             {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/lightmaps/pack_1.png",
+              "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
             }
           ],
           "standInSha256": {
@@ -1318,35 +1320,37 @@
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
             "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Painted standing figures baked onto Blender-built Entry Ramp side walls (ramp.glb node ramp_arch_2, wall_albedo.jpg + wall_normal.jpg + Cycles lightmaps), loaded by src/world/ramp/loader.ts",
+          "sourceBranch": "candidate/ramp-built-rows-metadata-494ba",
+          "sourceCommit": "84b3a660cc0905ee1014192e18e4e090f34b5e63"
         },
         {
           "unit": "ramp",
           "id": "ramp.rayed-sun-discs-at-wall-or-door-size",
           "name": "Rayed sun discs at wall or door size",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 9 visible: 4 in area 3, 1 door seal in area 4, 1 over the door in area 5, 3 in area 8; areas: 3, 4, 5, 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/ramp.glb",
+              "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/maps/wall_albedo.jpg",
+              "sha256": "b77a762e42907b22de09c82bf69e7590de2d9e871f9d633b82a53a6f70cdae0a"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/maps/wall_normal.jpg",
+              "sha256": "21d9c52f127597368584b224647efa5fa5c9cf3a41d7600243b44fc54836a1dd"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+              "path": "public/assets/ramp/lightmaps/pack_0.png",
+              "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
             },
             {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/lightmaps/pack_1.png",
+              "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
             }
           ],
           "standInSha256": {
@@ -1361,35 +1365,37 @@
             "bridge",
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Rayed sun discs baked onto Blender-built Entry Ramp side walls (ramp.glb node ramp_arch_2, wall_albedo.jpg + wall_normal.jpg + Cycles lightmaps), loaded by src/world/ramp/loader.ts; hides code stand-in ramp_gilded_sun_discs",
+          "sourceBranch": "candidate/ramp-built-rows-metadata-494ba",
+          "sourceCommit": "84b3a660cc0905ee1014192e18e4e090f34b5e63"
         },
         {
           "unit": "ramp",
           "id": "ramp.scorpion-shapes-that-are-not-alive",
           "name": "Scorpion shapes that are not alive",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 4 to 6 painted in area 3; 3 or more carved in area 4a, one of them painted; 1 gold jewel in area 4a; areas: 3, 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/ramp.glb",
+              "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/maps/wall_albedo.jpg",
+              "sha256": "b77a762e42907b22de09c82bf69e7590de2d9e871f9d633b82a53a6f70cdae0a"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/maps/wall_normal.jpg",
+              "sha256": "21d9c52f127597368584b224647efa5fa5c9cf3a41d7600243b44fc54836a1dd"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+              "path": "public/assets/ramp/lightmaps/pack_0.png",
+              "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
             },
             {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/lightmaps/pack_1.png",
+              "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
             }
           ],
           "standInSha256": {
@@ -1402,7 +1408,9 @@
           "usedBy": [
             "treasury"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Painted scorpions baked onto Blender-built Entry Ramp side walls (ramp.glb node ramp_arch_2, wall_albedo.jpg + wall_normal.jpg + Cycles lightmaps), loaded by src/world/ramp/loader.ts",
+          "sourceBranch": "candidate/ramp-built-rows-metadata-494ba",
+          "sourceCommit": "84b3a660cc0905ee1014192e18e4e090f34b5e63"
         },
         {
           "unit": "ramp",
@@ -1568,29 +1576,29 @@
           "unit": "ramp",
           "id": "ramp.stone-floor-slabs",
           "name": "Stone floor slabs",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: every floor inside; areas: 3, 4, 4a, 5, 6, 7, 8; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/ramp.glb",
+              "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/maps/floor_albedo.jpg",
+              "sha256": "8fa065357c0763c0293972e7d90bb5b141be9cd5588f6a3d01196e3e4dc17f75"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/maps/floor_normal.jpg",
+              "sha256": "f4d1c98888eef81aa13458a07c17f5355c586d744a7c18c5912b214b1d8b49ec"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+              "path": "public/assets/ramp/lightmaps/pack_0.png",
+              "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
             },
             {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/lightmaps/pack_1.png",
+              "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
             }
           ],
           "standInSha256": {
@@ -1608,7 +1616,9 @@
             "gallery",
             "burial"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built Entry Ramp flagstone floor (ramp.glb node ramp_arch_1) with floor_albedo.jpg, floor_normal.jpg, and Cycles baked lightmaps (pack_0.png, pack_1.png), loaded by src/world/ramp/loader.ts; hides code stand-in ramp_floor_limestone",
+          "sourceBranch": "candidate/ramp-built-rows-metadata-494ba",
+          "sourceCommit": "84b3a660cc0905ee1014192e18e4e090f34b5e63"
         },
         {
           "unit": "ramp",
