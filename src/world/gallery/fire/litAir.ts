@@ -5,10 +5,13 @@
 // (kit/03-METHOD.md, Fire gold and dust; kit/04-LOOK.md, 2, lines 3 & 6)
 
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { assetUrl } from '../../../core/assetUrl';
+import { registerPendingModel } from '../../../core/loadGroup';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { hash01, type TorchFireState } from './flicker';
 
-const MOTES_PER_POOL = 48; // Matches config/look.json recipes.hangingDust.moteCountPerPool
+const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_motes.glb';
 
 /**
  * The lit dust's one table: the made map (rendered in Blender by pipeline/blender/gallery_hall/make_lit_air_dust.py,
@@ -633,41 +636,13 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     fanGroups.push(fanGroup);
   }
 
-  // --- 2. Drifting dust motes in each torch pool (single draw call) ---
-  const totalMotes = GALLERY_TORCHES.length * MOTES_PER_POOL;
-  const mPos = new Float32Array(totalMotes * 3);
-  const mAnchor = new Float32Array(totalMotes * 3);
-  const mParams = new Float32Array(totalMotes * 4);
-  const mTorchIdx = new Float32Array(totalMotes);
-
-  let ptr = 0;
-  for (const t of GALLERY_TORCHES) {
-    const inwardSign = t.side === 'left' ? 1 : -1;
-    const ax = t.firePoint[0] + inwardSign * 0.85;
-    const ay = t.firePoint[1] - 0.65;
-    const az = t.firePoint[2];
-    for (let k = 0; k < MOTES_PER_POOL; k++) {
-      mPos[ptr * 3 + 0] = ax;
-      mPos[ptr * 3 + 1] = ay;
-      mPos[ptr * 3 + 2] = az;
-      mAnchor[ptr * 3 + 0] = ax;
-      mAnchor[ptr * 3 + 1] = ay;
-      mAnchor[ptr * 3 + 2] = az;
-      mParams[ptr * 4 + 0] = 0.25 + 2.25 * Math.sqrt(hash01(seed, t.index * 131 + k, 7));
-      mParams[ptr * 4 + 1] = -1.85 + 3.15 * hash01(seed, t.index * 131 + k, 19);
-      mParams[ptr * 4 + 2] = hash01(seed, t.index * 131 + k, 31) * Math.PI * 2;
-      mParams[ptr * 4 + 3] = hash01(seed, t.index * 131 + k, 47);
-      mTorchIdx[ptr] = t.index;
-      ptr++;
-    }
-  }
-
-  const moteGeo = new THREE.BufferGeometry();
-  moteGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
-  moteGeo.setAttribute('aAnchor', new THREE.BufferAttribute(mAnchor, 3));
-  moteGeo.setAttribute('aParams', new THREE.BufferAttribute(mParams, 4));
-  moteGeo.setAttribute('aTorchIdx', new THREE.BufferAttribute(mTorchIdx, 1));
-  moteGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.0, -88), 28);
+  // --- 2. Drifting dust motes in each torch pool (single draw call; Blender-made point cloud) ---
+  const emptyMoteGeo = new THREE.BufferGeometry();
+  emptyMoteGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  emptyMoteGeo.setAttribute('aAnchor', new THREE.BufferAttribute(new Float32Array(0), 3));
+  emptyMoteGeo.setAttribute('aParams', new THREE.BufferAttribute(new Float32Array(0), 4));
+  emptyMoteGeo.setAttribute('aTorchIdx', new THREE.BufferAttribute(new Float32Array(0), 1));
+  emptyMoteGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.0, -88), 28);
 
   const flickerUniform = new Array<number>(16).fill(0);
   const moteMat = new THREE.ShaderMaterial({
@@ -684,13 +659,53 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const motePoints = new THREE.Points(moteGeo, moteMat);
+  const motePoints = new THREE.Points(emptyMoteGeo, moteMat);
   motePoints.name = 'gallery_lit_air_motes';
   motePoints.frustumCulled = false;
   motePoints.renderOrder = 8;
   motePoints.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
   group.add(motePoints);
-  disposables.push(moteGeo, moteMat);
+  disposables.push(emptyMoteGeo, moteMat);
+
+  const moteLoader = new GLTFLoader();
+  const motePromise = moteLoader
+    .loadAsync(assetUrl(LIT_AIR_MOTES_URL))
+    .then((gltf) => {
+      let loadedGeo: THREE.BufferGeometry | null = null;
+      gltf.scene.traverse((obj) => {
+        if (!loadedGeo && obj instanceof THREE.Points && obj.geometry instanceof THREE.BufferGeometry) {
+          loadedGeo = obj.geometry;
+        }
+      });
+      if (!loadedGeo) {
+        throw new Error(`lit_air_motes.glb missing Points geometry (${LIT_AIR_MOTES_URL})`);
+      }
+      const geo: THREE.BufferGeometry = loadedGeo;
+      const posAttr = geo.getAttribute('position');
+      const p0 = geo.getAttribute('_mote_p0');
+      const p1 = geo.getAttribute('_mote_p1');
+      const p2 = geo.getAttribute('_mote_p2');
+      const p3 = geo.getAttribute('_mote_p3');
+      const ti = geo.getAttribute('_mote_torch_idx');
+      if (!posAttr || !p0 || !p1 || !p2 || !p3 || !ti) {
+        throw new Error(`lit_air_motes.glb missing expected point attributes (${LIT_AIR_MOTES_URL})`);
+      }
+      const count = posAttr.count;
+      const packedParams = new Float32Array(count * 4);
+      for (let i = 0; i < count; i++) {
+        packedParams[i * 4 + 0] = p0.getX(i);
+        packedParams[i * 4 + 1] = p1.getX(i);
+        packedParams[i * 4 + 2] = p2.getX(i);
+        packedParams[i * 4 + 3] = p3.getX(i);
+      }
+      geo.setAttribute('aAnchor', posAttr);
+      geo.setAttribute('aParams', new THREE.BufferAttribute(packedParams, 4));
+      geo.setAttribute('aTorchIdx', ti);
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.0, -88), 28);
+      motePoints.geometry = geo;
+      disposables.push(geo);
+    });
+  registerPendingModel(motePromise, 'gallery-room');
 
   // --- 3. Low rolling flagstone dust (horizontal sheets + 6 staggered floor-hugging billowing banks) ---
   const torchPositions = GALLERY_TORCHES.map(
