@@ -10,13 +10,13 @@ import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const SCORPION_ASSET_BASE_URL = '/assets/creatures/scorpion';
-export const SCORPION_GLB_URL = `${SCORPION_ASSET_BASE_URL}/scorpion.glb`;
-export const SCORPION_MANIFEST_URL = `${SCORPION_ASSET_BASE_URL}/manifest.json`;
+export const SCORPION_GLB_URL = '/assets/creatures/scorpion/scorpion.glb';
+export const SCORPION_MANIFEST_URL = '/assets/creatures/scorpion/manifest.json';
 
 export const SCORPION_MAP_URLS = {
-  albedo: `${SCORPION_ASSET_BASE_URL}/scorpion_albedo.png`,
-  normal: `${SCORPION_ASSET_BASE_URL}/scorpion_normal.png`,
-  orm: `${SCORPION_ASSET_BASE_URL}/scorpion_orm.png`,
+  albedo: '/assets/creatures/scorpion/scorpion_albedo.png',
+  normal: '/assets/creatures/scorpion/scorpion_normal.png',
+  orm: '/assets/creatures/scorpion/scorpion_orm.png',
 } as const;
 
 export const CANONICAL_DIRECT_PARTS: ReadonlySet<string> = new Set([

@@ -5318,13 +5318,29 @@
           "unit": "scorpion",
           "id": "scorpion.giant-scorpion",
           "name": "Giant scorpion",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
           "files": [
             {
-              "path": "src/creatures/scorpion.ts",
-              "sha256": "daf0dad95dcfba3de17be5519974a67f27e6748a6ccdda6fd441150c5d68c06c"
+              "path": "public/assets/creatures/scorpion/scorpion.glb",
+              "sha256": "0cab5e9c3e43b5150cbbfc3d392ace574bac679f811f34be88a2e6d48b6117f7",
+              "bytes": 423872
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_albedo.png",
+              "sha256": "c7930eea2fb4fb807124624145e8b14b365e72915ba1bc913bb32f5257734565",
+              "bytes": 916948
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_normal.png",
+              "sha256": "1217e127fdd2a582f5c19a5cfe2bd2aaab20a14d37dd6dd2de3426eda945cf79",
+              "bytes": 1730938
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_orm.png",
+              "sha256": "83130189d3a2f2e6d732df9d5e36144fc9f9f5b38956e771c12b94545e129217",
+              "bytes": 480625
             }
           ],
           "standInSha256": {
@@ -5333,7 +5349,9 @@
           "usedBy": [
             "gallery"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built articulated hero giant scorpion (scorpion.glb + 3 PBR maps, 3552383 B total, playable WebP twins auto-built by tools/build-playable-webp.py), loaded by src/creatures/scorpionLoader.ts (manifest public/assets/creatures/scorpion/manifest.json); metadata-only PARTS.json promotion per Ruling 511b #3",
+          "sourceBranch": "join/candidate-494ar",
+          "sourceCommit": "bf29449609c4e67851b0d1e6d4a4b2780469990b"
         },
         {
           "unit": "scorpion",

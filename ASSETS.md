@@ -586,3 +586,7 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/bridge_keyroom/slab_normal.png` — 2048×2048 baked dressed sandstone slab normal map.
 - `public/assets/bridge_keyroom/slab_orm.png` — 2048×2048 baked dressed sandstone slab ORM map.
 - Loaded by `src/world/bridge/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/bridge/assetManifest.ts`); hides code stand-ins `bridge_chasm_walls`, `bridge_ledges_stone`, `bridge_far_wall_stone`, `bridge_ceiling_stone`. Marked `built` in `parts/PARTS.json`.
+
+### Hero Giant Scorpion (`scorpion.*`, Ruling 511b #3)
+
+- **scorpion.giant-scorpion** (3552383 B): `public/assets/creatures/scorpion/scorpion.glb`, `public/assets/creatures/scorpion/scorpion_albedo.png`, `public/assets/creatures/scorpion/scorpion_normal.png`, `public/assets/creatures/scorpion/scorpion_orm.png` (loaded by `src/creatures/scorpionLoader.ts`, manifest `public/assets/creatures/scorpion/manifest.json`, commit `bf29449609c4e67851b0d1e6d4a4b2780469990b`).
