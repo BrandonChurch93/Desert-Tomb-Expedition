@@ -541,3 +541,11 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_bronze_orm.png` — aged cast-bronze ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/tallStandsAssetPaths.ts`); hides code stand-in `burial_braziers_iron`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Dried Flower Garlands (`burial.dried-flower-garlands`)
+
+- `public/assets/burial/garlands/dried_flower_garlands.glb` — Standalone pure-Python built (`pipeline/burial/build_dried_flower_garlands.py`, zero `bpy`) two continuous woven dried lotus and persea-leaf funerary garlands hugging the wrapped mummy and linen bolster inside the sarcophagus (7,680 tris, 1 draw call, 1 material).
+- `public/assets/burial/garlands/dried_flower_garlands_albedo.png` — 1024×1024 dried botanical atlas albedo map (outer parchment/ochre lotus petals, inner sepia/dried-rose petals, persea leaf bracts, woody calyx buds).
+- `public/assets/burial/garlands/dried_flower_garlands_normal.png` — 1024×1024 tangent-space Y-up botanical vein and scale normal map.
+- `public/assets/burial/garlands/dried_flower_garlands_orm.png` — 1024×1024 ORM map (R=AO, G=Roughness, B=Metalness).
+- Loaded by `src/world/burial/garlandsLoader.ts` (`BURIAL_GARLANDS_URLS`), replacing the code-drawn procedural garlands in `mummyLoader.ts` and hiding code stand-in `burial_body_garlands`. Marked `built` in `parts/PARTS.json`.
