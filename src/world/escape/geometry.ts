@@ -265,10 +265,13 @@ function createSculptedSandPlane(
       const edgeBank =
         Math.pow(ax, 1.9) * Math.max(0.06, sideWave) +
         Math.pow(backWall, 2.1) * Math.max(0.05, backWave);
-      const dune =
+      const rawDune =
         0.09 * Math.sin(z * 0.85 + seedOffset) +
         0.06 * Math.cos(x * 1.25 - z * 0.55 + seedOffset * 1.7) +
         0.035 * Math.sin(z * 2.15 + x * 0.9);
+      // Keep troughs non-negative (0.005..0.115 m) so rising sand never punches jagged
+      // polygonal holes through the flat stone floor when floodOffset > 0 (Ruling 513h D7).
+      const dune = 0.005 + ((rawDune + 0.185) / 0.37) * 0.11;
       pos.setY(i, edgeBank + dune);
       uv.setXY(i, x * 0.35, z * 0.35);
 
@@ -283,15 +286,19 @@ function createSculptedSandPlane(
       // Natural sloped sand talus skirt along the east side facing the Treasury doorway (x -> +5.25),
       // grounding the rising flood cleanly into the Hall of Pillars floor instead of floating in mid-air.
       const westBank = nx < 0 ? Math.pow(Math.abs(nx), 2.2) * 0.18 : 0;
-      const dune =
+      const rawDune =
         0.08 * Math.sin(z * 0.62 + seedOffset) +
         0.055 * Math.cos(x * 1.15 - z * 0.42 + seedOffset * 1.7) +
         0.03 * Math.sin(z * 2.05 + x * 0.85);
+      // Non-negative dune relief (0.005..0.105 m) across the walkable Pillars floor so
+      // troughs never dip below the flat stone flagstones to form jagged cutouts (Ruling 513h D7).
+      const dune = 0.005 + ((rawDune + 0.165) / 0.33) * 0.1;
       // Roll over a soft shoulder past nx = 0.56 and drop smoothly -1.35 m into the stone floor at nx = 1.0
       const rawSkirt = Math.max(0, Math.min(1, (nx - 0.56) / 0.44));
       const skirtSmooth = rawSkirt * rawSkirt * (3 - 2 * rawSkirt);
       const skirtRipple =
         (0.06 * Math.sin(z * 1.7 + 0.5) + 0.035 * Math.cos(z * 3.4 - 0.9)) *
+        rawSkirt *
         (1 - skirtSmooth * 0.65);
       const y = westBank + dune * (1 - skirtSmooth * 0.5) + skirtRipple - skirtSmooth * 1.35;
       pos.setY(i, y);
@@ -341,12 +348,13 @@ function createSculptedSandPlane(
       const ax = Math.abs(nx);
       const az = Math.abs(nz);
       const jambBank = Math.pow(ax, 2.0) * 0.08;
-      const dune =
+      const rawDune =
         0.03 * Math.sin(z * 1.4 + seedOffset) +
         0.025 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3);
+      const dune = 0.005 + ((rawDune + 0.055) / 0.11) * 0.05;
       const endTuck = Math.max(0, (az - 0.72) / 0.28);
       const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
-      pos.setY(i, 0.015 + jambBank + dune - tuckSmooth * 0.035);
+      pos.setY(i, 0.015 + jambBank + dune - tuckSmooth * 0.015);
       uv.setXY(i, x * 0.35, z * 0.35);
       const jambProx = Math.max(0, Math.min(1, (ax - 0.62) / 0.38));
       const ao = jambProx * jambProx * (3 - 2 * jambProx);
@@ -354,15 +362,16 @@ function createSculptedSandPlane(
       colors[i * 3 + 1] = 1 - ao * 0.38;
       colors[i * 3 + 2] = 1 - ao * 0.42;
     } else if (edgeMode === 'galleryFloorBlend') {
-      // Finely subdivided Gallery sand flood with organic multi-frequency dune contour breakup
-      // so early-escape floor emergence reads as soft wind-blown tongues instead of straight polygon cuts.
+      // Finely subdivided Gallery sand flood with non-negative multi-frequency dune relief
+      // (0.005..0.105 m) so rising sand covers the flagstones smoothly without polygonal floor cutouts.
       const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
-      const dune =
+      const rawDune =
         0.07 * Math.sin(z * 0.55 + seedOffset) +
         0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
         0.025 * Math.sin(z * 1.85 + x * 0.7) +
         0.022 * Math.sin(x * 2.35 + z * 1.65 + 0.5) +
         0.015 * Math.cos(x * 3.6 - z * 2.8 - 0.4);
+      const dune = 0.005 + ((rawDune + 0.177) / 0.354) * 0.1;
       const y = edgeBank + dune;
       pos.setY(i, y);
       uv.setXY(i, x * 0.35, z * 0.35);
@@ -380,23 +389,24 @@ function createSculptedSandPlane(
       const endTuck = Math.max(0, (az - 0.58) / 0.42);
       const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
       const edgeBank = Math.pow(ax, 2.2) * 0.16 * (1 - tuckSmooth * 0.72);
-      const dune =
-        (0.055 * Math.sin(z * 0.65 + seedOffset) +
-          0.035 * Math.cos(x * 1.15 - z * 0.4 + seedOffset * 1.7) +
-          0.02 * Math.sin(z * 1.85 + x * 0.7)) *
-        (1 - tuckSmooth * 0.78);
+      const rawDune =
+        0.055 * Math.sin(z * 0.65 + seedOffset) +
+        0.035 * Math.cos(x * 1.15 - z * 0.4 + seedOffset * 1.7) +
+        0.02 * Math.sin(z * 1.85 + x * 0.7);
+      const dune = (0.005 + ((rawDune + 0.11) / 0.22) * 0.085) * (1 - tuckSmooth * 0.78);
       pos.setY(i, 0.015 * tuckSmooth + (edgeBank + dune) * (1 - tuckSmooth * 0.65));
       uv.setXY(i, x * 0.35, z * 0.35);
       colors[i * 3] = 1 - tuckSmooth * 0.12;
       colors[i * 3 + 1] = 1 - tuckSmooth * 0.14;
       colors[i * 3 + 2] = 1 - tuckSmooth * 0.16;
     } else {
-      // Sand banks slightly higher along side walls and rolls in dunes along Z
+      // Sand banks slightly higher along side walls and rolls in non-negative dunes along Z
       const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
-      const dune =
+      const rawDune =
         0.07 * Math.sin(z * 0.55 + seedOffset) +
         0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
         0.025 * Math.sin(z * 1.85 + x * 0.7);
+      const dune = 0.005 + ((rawDune + 0.14) / 0.28) * 0.095;
       pos.setY(i, edgeBank + dune);
       uv.setXY(i, x * 0.35, z * 0.35);
       colors[i * 3] = 1;
