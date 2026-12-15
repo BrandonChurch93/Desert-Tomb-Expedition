@@ -29,6 +29,15 @@ export const BURIAL_GOLD_WALL_ASSET_PATHS = {
   trimOrm: '/assets/burial/chamber/burial_trim_orm.png',
 } as const;
 
+/** Canonical asset paths for `burial.sarcophagus-box` (Rule 56 manifest). */
+export const BURIAL_SARCOPHAGUS_BASE_ASSET_PATHS = {
+  modelGlb: '/assets/burial/chamber/burial_sarcophagus_base.glb',
+  graniteAlbedo: '/assets/burial/chamber/burial_granite_albedo.png',
+  graniteNormal: '/assets/burial/chamber/burial_granite_normal.png',
+  graniteOrm: '/assets/burial/chamber/burial_granite_orm.png',
+  lightFires: '/assets/burial/chamber/burial_light_fires.png',
+} as const;
+
 /** CHOSEN: how strongly the baked firelight is shown (times the sheet's own scale, times pi for irradiance). */
 export const BURIAL_CHAMBER_LIGHT_GAIN = 1.0;
 /** CHOSEN: share of the baked firelight that polished metal throws back (the gold walls). */
@@ -153,7 +162,11 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
   const gltfLoader = new GLTFLoader();
   const disposables: { dispose: () => void }[] = [];
 
-  const light = await loadTexture(texLoader, `${base}/${manifest.light.file}`, true);
+  const lightUrl =
+    base === BURIAL_CHAMBER_BASE_URL && manifest.light.file === 'burial_light_fires.png'
+      ? BURIAL_SARCOPHAGUS_BASE_ASSET_PATHS.lightFires
+      : `${base}/${manifest.light.file}`;
+  const light = await loadTexture(texLoader, lightUrl, true);
   light.wrapS = THREE.ClampToEdgeWrapping;
   light.wrapT = THREE.ClampToEdgeWrapping;
   light.anisotropy = 1;
@@ -163,10 +176,11 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
   const materials = new Map<string, THREE.MeshStandardMaterial>();
   await Promise.all(
     Object.entries(manifest.materials).map(async ([name, def]) => {
+      const useCanonGranite = base === BURIAL_CHAMBER_BASE_URL && name === 'burial_granite';
       const [albedo, normal, orm] = await Promise.all([
-        loadTexture(texLoader, `${base}/${def.albedo}`, true),
-        loadTexture(texLoader, `${base}/${def.normal}`, false),
-        loadTexture(texLoader, `${base}/${def.orm}`, false),
+        loadTexture(texLoader, useCanonGranite ? BURIAL_SARCOPHAGUS_BASE_ASSET_PATHS.graniteAlbedo : `${base}/${def.albedo}`, true),
+        loadTexture(texLoader, useCanonGranite ? BURIAL_SARCOPHAGUS_BASE_ASSET_PATHS.graniteNormal : `${base}/${def.normal}`, false),
+        loadTexture(texLoader, useCanonGranite ? BURIAL_SARCOPHAGUS_BASE_ASSET_PATHS.graniteOrm : `${base}/${def.orm}`, false),
       ]);
       albedo.anisotropy = 4;
       normal.anisotropy = 2;
@@ -1294,7 +1308,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
 
   let triangles = 0;
   for (const [meshName, def] of Object.entries(manifest.meshes)) {
-    const gltf = await gltfLoader.loadAsync(`${base}/${def.glb}`);
+    const glbUrl =
+      base === BURIAL_CHAMBER_BASE_URL && meshName === 'burial_sarcophagus_base'
+        ? BURIAL_SARCOPHAGUS_BASE_ASSET_PATHS.modelGlb
+        : `${base}/${def.glb}`;
+    const gltf = await gltfLoader.loadAsync(glbUrl);
     const target = def.moves ? lid : group;
     gltf.scene.traverse((o) => {
       const m = o as THREE.Mesh;
