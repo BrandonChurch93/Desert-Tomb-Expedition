@@ -8,12 +8,14 @@ import {
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
   CULL_ROOM_IDS,
+  isGalleryVisibleFromCamera,
   OUTDOOR_VISIBILITY,
   ROOM_MARGIN_M,
   passesGates,
   ROOM_VISIBILITY,
   roomsAtPosition,
   setSubtreeDrawn,
+  setSubtreeForeignShadowExcluded,
   type CullGates,
   type CullRoomId,
   type CullVec3,
@@ -501,3 +503,98 @@ describe('room culling: counts before and after (code-built scene)', () => {
     scene.dispose();
   });
 });
+
+describe('room culling: Gallery doorway-portal visibility & foreign shadow-map exclusion (Ruling 513e)', () => {
+  function makeCamera(pos: CullVec3, lookAt: CullVec3, vfovDeg = 60, aspect = 16 / 9): THREE.PerspectiveCamera {
+    const cam = new THREE.PerspectiveCamera(vfovDeg, aspect, 0.05, 360);
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+    cam.updateMatrixWorld(true);
+    cam.updateProjectionMatrix();
+    return cam;
+  }
+
+  it('culls Gallery from Burial when looking away from the doorway, and draws it when looking back through the doorway', () => {
+    const burialTestCam = makeCamera(BURIAL_TEST_CAMERA.p, BURIAL_TEST_CAMERA.lookAt, BURIAL_TEST_CAMERA.vfovDeg);
+    expect(isGalleryVisibleFromCamera(burialTestCam)).toBe(false);
+    expect(computeRoomVisibility(BURIAL_TEST_CAMERA.p, {}, burialTestCam).visible).not.toContain('gallery');
+
+    // Escape start in Burial looking at sarcophagus (-z): Gallery is behind camera -> culled
+    const escapeStartPos: CullVec3 = [-1.312, -1.35, -111.125];
+    const escapeStartCam = makeCamera(escapeStartPos, [0, -2.5, -112.0]);
+    expect(isGalleryVisibleFromCamera(escapeStartCam)).toBe(false);
+    expect(computeRoomVisibility(escapeStartPos, {}, escapeStartCam).visible).not.toContain('gallery');
+
+    // Turning back toward Gallery doorway (+z) from Burial: Gallery MUST be drawn
+    const lookingBackCam = makeCamera(escapeStartPos, [0, -2.2, -104.5]);
+    expect(isGalleryVisibleFromCamera(lookingBackCam)).toBe(true);
+    expect(computeRoomVisibility(escapeStartPos, {}, lookingBackCam).visible).toContain('gallery');
+
+    // Standing inside Gallery looking north into Burial (BURIAL_WALKER_CAMERA): Gallery stays drawn
+    const walkerCam = makeCamera(BURIAL_WALKER_CAMERA.p, BURIAL_WALKER_CAMERA.lookAt, BURIAL_WALKER_CAMERA.vfovDeg);
+    expect(isGalleryVisibleFromCamera(walkerCam)).toBe(true);
+    expect(computeRoomVisibility(BURIAL_WALKER_CAMERA.p, {}, walkerCam).visible).toContain('gallery');
+  });
+
+  it('culls Gallery from Key Room when looking away or exit slab is shut, and draws it when looking through the open doorway', () => {
+    const krPos: CullVec3 = [0, -1.85, -68.0];
+    const lookNorth = makeCamera(krPos, [0, -2.0, -75.0]);
+    expect(isGalleryVisibleFromCamera(lookNorth, {})).toBe(true);
+    expect(isGalleryVisibleFromCamera(lookNorth, { keyRoomExitShut: true })).toBe(false);
+    expect(computeRoomVisibility(krPos, { keyRoomExitShut: true }, lookNorth).visible).not.toContain('gallery');
+
+    const lookSouth = makeCamera(krPos, [0, -1.85, -60.0]);
+    expect(isGalleryVisibleFromCamera(lookSouth, {})).toBe(false);
+    expect(computeRoomVisibility(krPos, {}, lookSouth).visible).not.toContain('gallery');
+  });
+
+  it('culls Gallery from Bridge when the doorway chain does not align in view, and draws it when aligned through open doors', () => {
+    // Straight down the centre axis from Bridge: both bridge->keyroom and keyroom->gallery align
+    const centerBridge: CullVec3 = [0, -1.85, -59.0];
+    const lookGallery = makeCamera(centerBridge, [0, -2.0, -75.0]);
+    expect(isGalleryVisibleFromCamera(lookGallery, {})).toBe(true);
+    expect(isGalleryVisibleFromCamera(lookGallery, { keyRoomEntryShut: true })).toBe(false);
+    expect(isGalleryVisibleFromCamera(lookGallery, { keyRoomExitShut: true })).toBe(false);
+
+    // Off-axis in Bridge looking at side wall or back toward Pillars: Gallery cannot be seen
+    const lookBack = makeCamera(centerBridge, [0, -1.85, -50.0]);
+    expect(isGalleryVisibleFromCamera(lookBack, {})).toBe(false);
+
+    // Far to the side near the north end of Bridge: rays through bridge->keyroom (z=-65) miss keyroom->gallery (z=-70)
+    const sideBridge: CullVec3 = [2.4, -1.85, -62.0];
+    const lookSkew = makeCamera(sideBridge, [0, -2.2, -65.5], 45);
+    expect(isGalleryVisibleFromCamera(lookSkew, {})).toBe(false);
+  });
+
+  it('prevents Gallery meshes from rendering into foreign shadow maps and restores castShadow when culling is disabled', () => {
+    const galleryGroup = new THREE.Group();
+    const meshA = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    meshA.castShadow = true;
+    const meshB = new THREE.Mesh(meshA.geometry, meshA.material);
+    meshB.castShadow = false;
+    galleryGroup.add(meshA, meshB);
+
+    const groups = { gallery: galleryGroup };
+    const insideGallery: CullVec3 = [0, -1.85, -80.0];
+    applyRoomVisibility(groups, insideGallery, true);
+    expect(meshA.castShadow).toBe(false);
+    expect(meshB.castShadow).toBe(false);
+
+    // Late-mounted mesh with castShadow=true is also excluded on the next apply
+    const late = new THREE.Mesh(meshA.geometry, meshA.material);
+    late.castShadow = true;
+    galleryGroup.add(late);
+    expect(setSubtreeForeignShadowExcluded(galleryGroup, true)).toBe(1);
+    expect(late.castShadow).toBe(false);
+
+    // Disabling culling restores original castShadow flags
+    applyRoomVisibility(groups, insideGallery, false);
+    expect(meshA.castShadow).toBe(true);
+    expect(late.castShadow).toBe(true);
+    expect(meshB.castShadow).toBe(false);
+
+    meshA.geometry.dispose();
+    (meshA.material as THREE.Material).dispose();
+  });
+});
+

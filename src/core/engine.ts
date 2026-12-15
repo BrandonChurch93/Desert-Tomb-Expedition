@@ -33,7 +33,7 @@ import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type Mechan
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
-import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
+import { KEYROOM_DOORS, KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
 import { scorpionFitCamera } from '../capture/filmShots';
 import { EXTERIOR_ATMOSPHERE_SPEC, applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
@@ -1988,16 +1988,27 @@ export class Engine {
     this.cullEye.setFromMatrixPosition(camera.matrixWorld);
     // A door ends the sight line while shut; in escape, the tomb doorway counts as shut once the rubble seal latches.
     const m = this.walkSim?.state.mechanisms;
+    const krGroup = this.blockout.keyroomUnit?.group;
+    const krEntry = krGroup?.getObjectByName('keyroom_door_entry');
+    const krExit = krGroup?.getObjectByName('keyroom_door_exit');
+    const keyRoomEntryShut = krEntry ? krEntry.position.y <= KEYROOM_DOORS.entry.shutCenterY + 1e-3 : false;
+    const keyRoomExitShut = krExit ? krExit.position.y <= KEYROOM_DOORS.exit.shutCenterY + 1e-3 : false;
     const gates =
       m && !m.escapeActive
-        ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
+        ? {
+            tombDoorShut: m.tombDoorOpenProgress <= 0,
+            pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0,
+            keyRoomEntryShut,
+            keyRoomExitShut,
+          }
         : m && m.escapeActive && this.blockout.escapeUnit?.isDoorwaySealLatched()
-          ? { tombDoorShut: true }
-          : {};
+          ? { tombDoorShut: true, keyRoomEntryShut, keyRoomExitShut }
+          : { keyRoomEntryShut, keyRoomExitShut };
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],
       this.roomCullingEnabled,
       gates,
+      camera,
     );
   }
 

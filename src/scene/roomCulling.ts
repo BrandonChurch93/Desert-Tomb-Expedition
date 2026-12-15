@@ -142,12 +142,20 @@ export interface CullGates {
   readonly tombDoorShut?: boolean;
   /** Both leaves of the far door of the hall of pillars stand fully shut. */
   readonly pillarsFarDoorShut?: boolean;
+  /** The entry slab between the blade bridge and the key room stands fully shut. */
+  readonly keyRoomEntryShut?: boolean;
+  /** The far exit slab between the key room and the gallery stands fully shut. */
+  readonly keyRoomExitShut?: boolean;
 }
 
 const OUTSIDE_TOMB_DOOR: readonly CullRoomId[] = ['camp', 'front'];
 const AT_TOMB_DOOR: readonly CullRoomId[] = ['front', 'ramp'];
 const BEFORE_FAR_DOOR: readonly CullRoomId[] = ['camp', 'front', 'ramp', 'pillars', 'treasury'];
 const AT_FAR_DOOR: readonly CullRoomId[] = ['pillars', 'bridge'];
+const BEFORE_KEY_ENTRY: readonly CullRoomId[] = ['camp', 'front', 'ramp', 'pillars', 'treasury', 'bridge'];
+const AT_KEY_ENTRY: readonly CullRoomId[] = ['bridge', 'keyroom'];
+const BEFORE_KEY_EXIT: readonly CullRoomId[] = ['camp', 'front', 'ramp', 'pillars', 'treasury', 'bridge', 'keyroom'];
+const AT_KEY_EXIT: readonly CullRoomId[] = ['keyroom', 'gallery'];
 
 /** Whether `seen` stays drawn from `from` with the doors as they stand.  The two rooms at a shut door stay drawn. */
 export function passesGates(from: CullRoomId, seen: CullRoomId, gates: CullGates = {}): boolean {
@@ -164,6 +172,243 @@ export function passesGates(from: CullRoomId, seen: CullRoomId, gates: CullGates
     !AT_FAR_DOOR.includes(seen)
   ) {
     return false;
+  }
+  if (
+    gates.keyRoomEntryShut &&
+    BEFORE_KEY_ENTRY.includes(from) !== BEFORE_KEY_ENTRY.includes(seen) &&
+    !AT_KEY_ENTRY.includes(seen)
+  ) {
+    return false;
+  }
+  if (
+    gates.keyRoomExitShut &&
+    BEFORE_KEY_EXIT.includes(from) !== BEFORE_KEY_EXIT.includes(seen) &&
+    !AT_KEY_EXIT.includes(seen)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** Minimal camera surface needed for doorway-portal frustum checks (a THREE.Camera fits). */
+export interface CullCameraLike {
+  readonly matrixWorld: { readonly elements: ArrayLike<number> };
+  readonly matrixWorldInverse: { readonly elements: ArrayLike<number> };
+  readonly projectionMatrix: { readonly elements: ArrayLike<number> };
+  readonly near?: number;
+}
+
+interface GalleryPortal {
+  readonly box: CullBounds;
+  readonly gate?: keyof CullGates;
+}
+
+/** Conservative 3D pad (metres) around every doorway opening from world/layout.json so edge pixels never pop. */
+const PORTAL_PAD_M = 0.08;
+/** Conservative 2D NDC pad around projected doorway rectangles so multi-sample film jitter never clips an edge. */
+const PORTAL_NDC_PAD = 0.015;
+/** Margin around Gallery's own room bounds where the camera counts as standing inside the Gallery itself. */
+const GALLERY_INSIDE_PAD_M = 0.08;
+
+function doorwayBox(
+  areaA: string,
+  leadsToA: string,
+  areaB?: string,
+  leadsToB?: string,
+  pad = PORTAL_PAD_M,
+): CullBounds {
+  const doors: Array<{ centre: readonly [number, number, number]; width: number; height: number }> = [];
+  const a = LAYOUT_AREAS.find((x) => x.id === areaA)?.doors.find((d) => d.leads_to === leadsToA);
+  if (a) doors.push(a);
+  if (areaB && leadsToB) {
+    const b = LAYOUT_AREAS.find((x) => x.id === areaB)?.doors.find((d) => d.leads_to === leadsToB);
+    if (b) doors.push(b);
+  }
+  if (doors.length === 0) throw new Error(`world/layout.json missing doorway ${areaA}->${leadsToA}`);
+  let minX = Infinity, maxX = -Infinity;
+  let minY = Infinity, maxY = -Infinity;
+  let minZ = Infinity, maxZ = -Infinity;
+  for (const d of doors) {
+    minX = Math.min(minX, d.centre[0] - d.width / 2);
+    maxX = Math.max(maxX, d.centre[0] + d.width / 2);
+    minY = Math.min(minY, d.centre[1] - d.height / 2);
+    maxY = Math.max(maxY, d.centre[1] + d.height / 2);
+    minZ = Math.min(minZ, d.centre[2]);
+    maxZ = Math.max(maxZ, d.centre[2]);
+  }
+  return {
+    min: [minX - pad, minY - pad, minZ - pad],
+    max: [maxX + pad, maxY + pad, maxZ + pad],
+  };
+}
+
+/** Ordered south-to-north doorway chain from the Tomb Front to the Gallery of Kings (from world/layout.json). */
+const SOUTH_GALLERY_PORTALS: readonly GalleryPortal[] = [
+  { box: doorwayBox('2', '3'), gate: 'tombDoorShut' },
+  { box: doorwayBox('3', '4') },
+  { box: doorwayBox('4', '5', '5', '4'), gate: 'pillarsFarDoorShut' },
+  { box: doorwayBox('5', '6', '6', '5'), gate: 'keyRoomEntryShut' },
+  { box: doorwayBox('6', '7', '7', '6'), gate: 'keyRoomExitShut' },
+];
+
+/** North doorway between the Gallery of Kings and the Burial Chamber (from world/layout.json). */
+const NORTH_GALLERY_PORTAL: GalleryPortal = {
+  box: doorwayBox('7', '8', '8', '7'),
+};
+
+function isPlainPerspective(p: ArrayLike<number>): boolean {
+  if (p.length < 16) return false;
+  for (let i = 0; i < 16; i++) if (!Number.isFinite(p[i])) return false;
+  return (
+    p[0]! > 0 &&
+    p[5]! > 0 &&
+    p[11] === -1 &&
+    p[14] !== 0 &&
+    p[1] === 0 &&
+    p[2] === 0 &&
+    p[3] === 0 &&
+    p[4] === 0 &&
+    p[6] === 0 &&
+    p[7] === 0 &&
+    p[12] === 0 &&
+    p[13] === 0 &&
+    p[15] === 0
+  );
+}
+
+// 6 quad faces of a box indexed into the 8 corners [0..7] where bit0=x, bit1=y, bit2=z
+const BOX_FACES: readonly (readonly [number, number, number, number])[] = [
+  [0, 1, 3, 2], // minZ
+  [4, 6, 7, 5], // maxZ
+  [0, 2, 6, 4], // minX
+  [1, 5, 7, 3], // maxX
+  [0, 4, 5, 1], // minY
+  [2, 3, 7, 6], // maxY
+];
+
+/**
+ * Projects a 3D AABB into camera NDC after exact near-plane clipping (`z_view <= -near`).
+ * Returns `null` when the entire box lies behind the near plane.
+ */
+function projectBoxToNdcRect(
+  box: CullBounds,
+  eye: CullVec3,
+  view: ArrayLike<number>,
+  proj: ArrayLike<number>,
+  near: number,
+): [number, number, number, number] | null {
+  if (insideBounds(eye, box, near)) {
+    return [-1, 1, -1, 1];
+  }
+  const vx = new Float64Array(8);
+  const vy = new Float64Array(8);
+  const vz = new Float64Array(8);
+  let anyInFront = false;
+  for (let c = 0; c < 8; c++) {
+    const x = c & 1 ? box.max[0] : box.min[0];
+    const y = c & 2 ? box.max[1] : box.min[1];
+    const z = c & 4 ? box.max[2] : box.min[2];
+    vx[c] = view[0]! * x + view[4]! * y + view[8]! * z + view[12]!;
+    vy[c] = view[1]! * x + view[5]! * y + view[9]! * z + view[13]!;
+    vz[c] = view[2]! * x + view[6]! * y + view[10]! * z + view[14]!;
+    if (vz[c]! <= -near) anyInFront = true;
+  }
+  if (!anyInFront) return null;
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let projected = 0;
+
+  const projectViewPt = (px: number, py: number, pz: number): void => {
+    const cx = proj[0]! * px + proj[8]! * pz;
+    const cy = proj[5]! * py + proj[9]! * pz;
+    const cw = -pz;
+    if (!(cw > 1e-6)) return;
+    const nx = cx / cw;
+    const ny = cy / cw;
+    if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
+    if (nx < minX) minX = nx;
+    if (nx > maxX) maxX = nx;
+    if (ny < minY) minY = ny;
+    if (ny > maxY) maxY = ny;
+    projected += 1;
+  };
+
+  for (const face of BOX_FACES) {
+    for (let i = 0; i < 4; i++) {
+      const a = face[i]!;
+      const b = face[(i + 1) & 3]!;
+      const za = vz[a]!;
+      const zb = vz[b]!;
+      const inA = za <= -near;
+      const inB = zb <= -near;
+      if (inA) projectViewPt(vx[a]!, vy[a]!, za);
+      if (inA !== inB) {
+        const t = (-near - za) / (zb - za);
+        projectViewPt(
+          vx[a]! + (vx[b]! - vx[a]!) * t,
+          vy[a]! + (vy[b]! - vy[a]!) * t,
+          -near,
+        );
+      }
+    }
+  }
+  if (projected === 0) return null;
+  return [minX, maxX, minY, maxY];
+}
+
+/**
+ * Whether the Gallery of Kings can be seen from `camera` through an open doorway (or chain of open doorways).
+ * Returns `true` whenever the camera stands inside the Gallery, when the camera is not a plain perspective
+ * camera (fails open), or when a straight ray inside the camera frustum can pass through every open doorway
+ * between the camera and the Gallery.
+ */
+export function isGalleryVisibleFromCamera(camera: CullCameraLike, gates: CullGates = {}): boolean {
+  const mw = camera.matrixWorld.elements;
+  const view = camera.matrixWorldInverse.elements;
+  const proj = camera.projectionMatrix.elements;
+  if (mw.length < 16 || view.length < 16 || !isPlainPerspective(proj)) return true;
+  const eye: CullVec3 = [mw[12]!, mw[13]!, mw[14]!];
+  if (!isFiniteVec(eye)) return true;
+
+  const g = CULL_ROOM_BOUNDS.gallery;
+  if (insideBounds(eye, g, GALLERY_INSIDE_PAD_M)) return true;
+
+  const portals: GalleryPortal[] = [];
+  if (eye[2] < g.min[2]) {
+    // North of the Gallery (Burial Chamber side)
+    portals.push(NORTH_GALLERY_PORTAL);
+  } else if (eye[2] > g.max[2]) {
+    // South of the Gallery (Key Room, Bridge, Pillars, Ramp, Tomb Front)
+    for (const portal of SOUTH_GALLERY_PORTALS) {
+      if (portal.box.min[2] < eye[2] + PORTAL_PAD_M) {
+        portals.push(portal);
+      }
+    }
+  } else {
+    // Beside the Gallery in X/Y outside its solid walls
+    return false;
+  }
+
+  for (const portal of portals) {
+    if (portal.gate && gates[portal.gate]) return false;
+  }
+
+  const near = Math.max(1e-4, typeof camera.near === 'number' && Number.isFinite(camera.near) ? camera.near : 0.05);
+  let winMinX = -1;
+  let winMaxX = 1;
+  let winMinY = -1;
+  let winMaxY = 1;
+  for (const portal of portals) {
+    const rect = projectBoxToNdcRect(portal.box, eye, view, proj, near);
+    if (!rect) return false;
+    winMinX = Math.max(winMinX, rect[0] - PORTAL_NDC_PAD);
+    winMaxX = Math.min(winMaxX, rect[1] + PORTAL_NDC_PAD);
+    winMinY = Math.max(winMinY, rect[2] - PORTAL_NDC_PAD);
+    winMaxY = Math.min(winMaxY, rect[3] + PORTAL_NDC_PAD);
+    if (winMinX > winMaxX || winMinY > winMaxY) return false;
   }
   return true;
 }
@@ -189,13 +434,20 @@ function isFiniteVec(p: CullVec3): boolean {
  * The rooms to draw from an eye position.  A position in no room and not on the open ground (an overview or a
  * debug camera, or a broken number) draws every room, so nothing ever goes missing by surprise.
  */
-export function computeRoomVisibility(p: CullVec3, gates: CullGates = {}): RoomVisibility {
+export function computeRoomVisibility(
+  p: CullVec3,
+  gates: CullGates = {},
+  camera?: CullCameraLike,
+): RoomVisibility {
   if (!isFiniteVec(p)) return ALL_VISIBLE;
   const standingIn = roomsAtPosition(p);
   if (standingIn.length > 0) {
     const wanted = new Set<CullRoomId>();
     for (const room of standingIn) {
       for (const v of ROOM_VISIBILITY[room]) if (passesGates(room, v, gates)) wanted.add(v);
+    }
+    if (camera && wanted.has('gallery') && !isGalleryVisibleFromCamera(camera, gates)) {
+      wanted.delete('gallery');
     }
     return { zone: 'rooms', standingIn, visible: CULL_ROOM_IDS.filter((id) => wanted.has(id)) };
   }
@@ -208,11 +460,53 @@ export function computeRoomVisibility(p: CullVec3, gates: CullGates = {}): RoomV
 /** The least of a scene object this file needs (a THREE.Object3D fits). */
 export interface CullNode {
   readonly isLight?: boolean;
+  castShadow?: boolean;
   readonly layers: { mask: number };
   readonly children: readonly CullNode[];
 }
 
 const savedMasks = new WeakMap<object, number>();
+const savedCastShadow = new WeakMap<object, boolean>();
+
+function subtreeHasShadowLight(root: CullNode): boolean {
+  const stack: CullNode[] = [root];
+  while (stack.length > 0) {
+    const node = stack.pop() as CullNode;
+    if (node.isLight && node.castShadow) return true;
+    for (const child of node.children) stack.push(child);
+  }
+  return false;
+}
+
+/**
+ * Ensures meshes under `root` never cast into another area's shadow maps (by clearing `castShadow` while `excluded`
+ * is true and restoring each mesh's prior `castShadow` flag when `excluded` is false).  Safe to call repeatedly:
+ * parts loaded later are caught on the next frame.
+ */
+export function setSubtreeForeignShadowExcluded(root: CullNode, excluded: boolean): number {
+  let changed = 0;
+  const stack: CullNode[] = [root];
+  while (stack.length > 0) {
+    const node = stack.pop() as CullNode;
+    for (const child of node.children) stack.push(child);
+    if (node.isLight) continue;
+    if (excluded) {
+      if (node.castShadow === true) {
+        if (!savedCastShadow.has(node)) savedCastShadow.set(node, true);
+        node.castShadow = false;
+        changed += 1;
+      }
+    } else {
+      const saved = savedCastShadow.get(node);
+      if (saved !== undefined) {
+        node.castShadow = saved;
+        savedCastShadow.delete(node);
+        changed += 1;
+      }
+    }
+  }
+  return changed;
+}
 
 /**
  * Takes every drawable thing under `root` out of the drawing (or puts it back) by its layer mask.  Lights are left
@@ -244,20 +538,27 @@ export function setSubtreeDrawn(root: CullNode, drawn: boolean): number {
 }
 
 /**
- * Applies the answer for an eye position to the room groups.  With `enabled` false every room is drawn (the state
- * before this file existed).  Returns the answer it applied.
+ * Applies the answer for an eye position (and optional camera frustum) to the room groups.  With `enabled` false
+ * every room is drawn (the state before this file existed).  Gallery meshes are also prevented from rendering into
+ * another area's shadow maps while culling is enabled.  Returns the answer it applied.
  */
 export function applyRoomVisibility(
   groups: Readonly<Partial<Record<CullRoomId, CullNode | null | undefined>>>,
   p: CullVec3,
   enabled = true,
   gates: CullGates = {},
+  camera?: CullCameraLike,
 ): RoomVisibility {
-  const result = enabled ? computeRoomVisibility(p, gates) : ALL_VISIBLE;
+  const result = enabled ? computeRoomVisibility(p, gates, camera) : ALL_VISIBLE;
   for (const id of CULL_ROOM_IDS) {
     const g = groups[id];
     if (!g) continue;
     setSubtreeDrawn(g, result.visible.includes(id));
+  }
+  const galleryGroup = groups.gallery;
+  if (galleryGroup) {
+    const excludeForeignShadows = enabled && !subtreeHasShadowLight(galleryGroup);
+    setSubtreeForeignShadowExcluded(galleryGroup, excludeForeignShadows);
   }
   return result;
 }
