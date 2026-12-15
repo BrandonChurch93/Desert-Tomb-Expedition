@@ -48,6 +48,10 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/lightmaps/pack_2.png',
     '/assets/gallery/architecture/lightmaps/pack_3.png',
   ],
+  'gallery.floor-dust-bank': [
+    '/assets/gallery/air/floor_dust_bank.glb',
+    '/assets/gallery/air/maps/lit_air_dust.png',
+  ],
   'gallery.floor-mist': [
     '/assets/gallery/air/floor_mist.glb',
     '/assets/gallery/air/maps/floor_mist_shape.png',

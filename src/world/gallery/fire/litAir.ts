@@ -467,20 +467,112 @@ export function farthestSeenPointOfCard(corners: readonly THREE.Vector3[], camer
   return farthest;
 }
 
+/** The four corners of a four-cornered card of two triangles, in its own space, in order round it. */
+function cornersRound(geometry: THREE.BufferGeometry): THREE.Vector3[] {
+  const position = geometry.getAttribute('position') as THREE.BufferAttribute;
+  // corners 0, 1, 3, 2 go round a plane of one segment, and round the made cards, whose corners stand in that order
+  return [0, 1, 3, 2].map((i) => new THREE.Vector3().fromBufferAttribute(position, i));
+}
+
+/**
+ * The floor dust banks' cards as they were made in Blender (parts row gallery.floor-dust-bank): one card's shape
+ * (floor_dust_bank.glb, hung ten times) and where the model stands each. The dust on them is the lit dust map's.
+ */
+export interface GalleryFloorDustBankCards {
+  readonly geometry: THREE.BufferGeometry;
+  /** Each card's foot's middle (world metres), as the model has it, in the cards' order. */
+  readonly positions: readonly THREE.Vector3[];
+}
+
+/** What the made model holds (pipeline/blender/gallery_hall/make_floor_dust_bank.py): any other is refused. */
+export const GALLERY_FLOOR_DUST_BANK = {
+  /** From the architecture folder, where the loader reads. */
+  glb: '../air/floor_dust_bank.glb',
+  /** Each card's name in the model, before its number. */
+  name: 'gallery_floor_dust_bank_',
+  /** Where each card stands along the hall (world z, m). */
+  z: [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2],
+  trianglesEach: 2,
+} as const;
+
+interface WaitingFloorDustBanks {
+  readonly cards: readonly THREE.Mesh[];
+  /** Each card's four corners in its own space, as the near-fade rule reads them. */
+  readonly corners: readonly (readonly THREE.Vector3[])[];
+}
+// Every set of floor dust banks hung so far that has no cards yet (createGalleryLitAir adds its own, dispose takes it out).
+const FLOOR_DUST_BANKS_AWAITING_CARDS = new Set<WaitingFloorDustBanks>();
+
+/**
+ * What a bank holds until its made card is hung: no corner at all, so nothing is drawn. It names the three things a
+ * made card has (place, facing, UV), each empty, so that the renderer picks for a waiting bank the very program it
+ * uses for the made card and the other dust cards (a geometry with nothing named would get a program of its own).
+ */
+function noCardYet(): THREE.BufferGeometry {
+  const none = new THREE.BufferGeometry();
+  none.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  none.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(0), 3));
+  none.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(0), 2));
+  return none;
+}
+
+/** Reads the made cards out of the model's scene; refuses a model that is not the one the script makes. */
+export function readGalleryFloorDustBankCards(scene: THREE.Object3D): GalleryFloorDustBankCards {
+  const D = GALLERY_FLOOR_DUST_BANK;
+  let meshes = 0;
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) meshes++;
+  });
+  scene.updateMatrixWorld(true);
+  const cards = D.z.map((_, k) => scene.getObjectByName(`${D.name}${k}`) as THREE.Mesh | undefined);
+  const geometry = cards[0]?.geometry;
+  const has = geometry?.attributes;
+  // ten cards by name and no other mesh, all of one shape: four corners, two triangles, a UV set and a facing
+  if (
+    !geometry ||
+    meshes !== D.z.length ||
+    has?.position?.count !== 4 ||
+    geometry.index?.count !== D.trianglesEach * 3 ||
+    !has.uv ||
+    !has.normal ||
+    cards.some((card) => card?.geometry !== geometry)
+  ) {
+    throw new Error(`gallery lit air: ${D.glb} is not the model as it was made`);
+  }
+  return { geometry, positions: cards.map((card) => card!.getWorldPosition(new THREE.Vector3())) };
+}
+
+/** Hangs the made cards on every set of floor dust banks that waits for them: the model's shape, at the model's places. */
+export function hangGalleryFloorDustBankCards(made: GalleryFloorDustBankCards): void {
+  const round = cornersRound(made.geometry);
+  for (const waiting of FLOOR_DUST_BANKS_AWAITING_CARDS) {
+    waiting.cards.forEach((card, k) => {
+      card.geometry.dispose();
+      card.geometry = made.geometry;
+      card.position.copy(made.positions[k]);
+      waiting.corners[k].forEach((corner, i) => corner.copy(round[i]));
+    });
+  }
+  FLOOR_DUST_BANKS_AWAITING_CARDS.clear();
+}
+
 /**
  * Makes the draw of `card` empty whenever all of it that the camera sees lies inside `fadeM`, where `own` (the
  * card's own program) fades it to nothing. Any other material on the card (a view that swaps materials) is drawn
- * as before. The geometry may be shared: the range is set again before every draw.
+ * as before. The geometry may be shared: the range is set again before every draw. `own4` are the card's corners in
+ * its own space, in order round it (read from its geometry when not given).
  */
-function skipCardInsideItsNearFade(card: THREE.Mesh, own: THREE.Material, fadeM: number): void {
-  const position = card.geometry.getAttribute('position') as THREE.BufferAttribute;
-  // a plane of one segment: corners 0, 1, 3, 2 go round it
-  const order = [0, 1, 3, 2];
-  const corners = order.map(() => new THREE.Vector3());
+function skipCardInsideItsNearFade(
+  card: THREE.Mesh,
+  own: THREE.Material,
+  fadeM: number,
+  own4: readonly THREE.Vector3[] = cornersRound(card.geometry),
+): void {
+  const corners = own4.map(() => new THREE.Vector3());
   card.onBeforeRender = (_renderer, _scene, camera, geometry, material) => {
     let empty = false;
     if (material === own) {
-      for (let i = 0; i < 4; i++) corners[i].fromBufferAttribute(position, order[i]).applyMatrix4(card.matrixWorld);
+      for (let i = 0; i < 4; i++) corners[i].copy(own4[i]).applyMatrix4(card.matrixWorld);
       const farthest = farthestSeenPointOfCard(corners, camera);
       empty = farthest < 0 || farthest <= fadeM - AIR_NEAR_FADE_MARGIN_M;
     }
@@ -796,10 +888,13 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   // 10 staggered floor-hugging billowing dust banks strictly low on the floor (height 1.55 m so far end above floor stays pitch black!)
-  const bankGeo = new THREE.PlaneGeometry(M.kinds.bank.size[0], M.kinds.bank.size[1], 1, 1);
-  bankGeo.translate(0, M.kinds.bank.size[1] / 2, 0);
-  disposables.push(bankGeo);
-  const bankZs = [-73.2, -75.0, -76.8, -78.6, -80.4, -82.2, -84.0, -85.8, -87.6, -89.2];
+  // The cards are the made model's (floor_dust_bank.glb, made in Blender by
+  // pipeline/blender/gallery_hall/make_floor_dust_bank.py) and stand where the model has them; the air's reader hands
+  // them over (hangGalleryFloorDustBankCards above). Until then, and where no model is read, no bank is drawn: the
+  // page has no card of its own, only the numbers by which it knows where a bank will stand
+  const bankZs = GALLERY_FLOOR_DUST_BANK.z;
+  const [bankWide, bankHigh] = M.kinds.bank.size;
+  const waitingBanks: WaitingFloorDustBanks = { cards: [] as THREE.Mesh[], corners: [] as THREE.Vector3[][] };
   for (let bi = 0; bi < bankZs.length; bi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -817,16 +912,27 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
-    const bank = new THREE.Mesh(bankGeo, mat);
-    bank.name = `gallery_floor_dust_bank_${bi}`;
+    const bank = new THREE.Mesh(noCardYet(), mat);
+    bank.name = `${GALLERY_FLOOR_DUST_BANK.name}${bi}`;
     bank.position.set(0, floorY, bankZs[bi]);
     bank.renderOrder = 7;
     bank.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    skipCardInsideItsNearFade(bank, mat, AIR_DUST_NEAR_FADE_M);
+    // top left, top right, foot right, foot left: round the card, from its foot's middle
+    const bankCorners = [
+      new THREE.Vector3(-bankWide / 2, bankHigh, 0),
+      new THREE.Vector3(bankWide / 2, bankHigh, 0),
+      new THREE.Vector3(bankWide / 2, 0, 0),
+      new THREE.Vector3(-bankWide / 2, 0, 0),
+    ];
+    skipCardInsideItsNearFade(bank, mat, AIR_DUST_NEAR_FADE_M, bankCorners);
+    (waitingBanks.cards as THREE.Mesh[]).push(bank);
+    (waitingBanks.corners as THREE.Vector3[][]).push(bankCorners);
+    disposables.push({ dispose: () => bank.geometry.dispose() });
     group.add(bank);
     dustMats.push(mat);
     disposables.push(mat);
   }
+  FLOOR_DUST_BANKS_AWAITING_CARDS.add(waitingBanks);
 
   // --- 4. Layered billowing floor-hugging mid-hall dust clouds (built in Blender 4.5.17: shaped_haze_veil.glb, parts row gallery.shaped-haze-veil) ---
   // Mounted synchronously with empty BufferGeometry so room-culling layers and clay/standin diagnostics see them from tick 0;
@@ -992,6 +1098,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     update,
     mapsReady,
     dispose: () => {
+      FLOOR_DUST_BANKS_AWAITING_CARDS.delete(waitingBanks);
       for (const d of disposables) d.dispose();
     },
   };
