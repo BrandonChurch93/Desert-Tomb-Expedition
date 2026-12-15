@@ -154,6 +154,54 @@ export function smoothCoLocatedNormals(geometry: THREE.BufferGeometry): void {
   geometry.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
 }
 
+/**
+ * Removes valley-floor triangles from `desert_horizon.glb` that intersect the underground
+ * tomb interior envelope (world/layout.json Areas 3..8: Entry Ramp through Burial Chamber,
+ * `x in [-12.5, 12.5], z in [-114.0, -1.0], y < 6.0`). Strictly preserves all exterior
+ * desert terrain (`z >= -1.0`) and distant mesas (`y >= 6.0`) so exterior views stay identical.
+ */
+export function stripUndergroundTombTriangles(geometry: THREE.BufferGeometry): number {
+  const pos = geometry.getAttribute('position');
+  if (!pos || pos.count === 0) return 0;
+
+  const MIN_X = -12.5;
+  const MAX_X = 12.5;
+  const MIN_Z = -114.0;
+  const MAX_Z = -1.0;
+  const MAX_Y = 6.0;
+
+  const index = geometry.getIndex();
+  if (!index) return 0;
+
+  const kept: number[] = [];
+  let removed = 0;
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const i0 = index.getX(i);
+    const i1 = index.getX(i + 1);
+    const i2 = index.getX(i + 2);
+
+    const minX = Math.min(pos.getX(i0), pos.getX(i1), pos.getX(i2));
+    const maxX = Math.max(pos.getX(i0), pos.getX(i1), pos.getX(i2));
+    const maxY = Math.max(pos.getY(i0), pos.getY(i1), pos.getY(i2));
+    const minZ = Math.min(pos.getZ(i0), pos.getZ(i1), pos.getZ(i2));
+    const maxZ = Math.max(pos.getZ(i0), pos.getZ(i1), pos.getZ(i2));
+
+    const hitsTombInterior =
+      maxX >= MIN_X && minX <= MAX_X && maxZ >= MIN_Z && minZ <= MAX_Z && maxY < MAX_Y;
+
+    if (hitsTombInterior) {
+      removed += 1;
+    } else {
+      kept.push(i0, i1, i2);
+    }
+  }
+
+  if (removed > 0) {
+    geometry.setIndex(kept);
+  }
+  return removed;
+}
+
 function extractMergedGeometry(root: THREE.Object3D): THREE.BufferGeometry | null {
   root.updateMatrixWorld(true);
   let found: THREE.BufferGeometry | null = null;
@@ -162,6 +210,7 @@ function extractMergedGeometry(root: THREE.Object3D): THREE.BufferGeometry | nul
     if (obj instanceof THREE.Mesh && obj.geometry) {
       const cloned = obj.geometry.clone();
       cloned.applyMatrix4(obj.matrixWorld);
+      stripUndergroundTombTriangles(cloned);
       if (!cloned.getAttribute('uv2') && cloned.getAttribute('uv')) {
         cloned.setAttribute('uv2', cloned.getAttribute('uv'));
       }

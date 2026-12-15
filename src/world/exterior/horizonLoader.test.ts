@@ -13,6 +13,7 @@ import {
   applyExteriorHorizonAsset,
   mountExteriorHorizonInBrowser,
   smoothCoLocatedNormals,
+  stripUndergroundTombTriangles,
   type ExteriorHorizonManifest,
   type LoadedExteriorHorizonAsset,
 } from './horizonLoader';
@@ -110,6 +111,34 @@ describe('src/world/exterior/horizonLoader.ts — 360° Desert Valley Horizon GL
       expect(n.getZ(0)).toBeCloseTo(n.getZ(3), 5);
       expect(n.getX(0)).toBeCloseTo(Math.SQRT1_2, 4);
       expect(n.getZ(0)).toBeCloseTo(Math.SQRT1_2, 4);
+    } finally {
+      geo.dispose();
+    }
+  });
+
+  it('stripUndergroundTombTriangles removes Entry Ramp / tomb-interior valley floor triangles while keeping exterior terrain and mesas (D3)', () => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        new Float32Array([
+          // Tri 0: valley floor slicing through lower Entry Ramp (z = -24, y = -1.5) -> MUST REMOVE
+          -2, -1.55, -21,   2, -1.55, -21,   0, -1.48, -27,
+          // Tri 1: exterior camp ground in front of tomb (z = +10, y = -0.5) -> MUST KEEP
+          -2, -0.5, 8,      2, -0.5, 8,      0, -0.5, 14,
+          // Tri 2: tall distant mesa behind cliff (z = -60, y = 18..24) -> MUST KEEP
+          -5, 18, -58,      5, 18, -58,      0, 24, -64,
+        ]),
+        3,
+      ),
+    );
+    geo.setIndex([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    try {
+      const removed = stripUndergroundTombTriangles(geo);
+      expect(removed).toBe(1);
+      const idx = geo.getIndex();
+      expect(idx?.count).toBe(6);
+      expect(Array.from(idx!.array)).toEqual([3, 4, 5, 6, 7, 8]);
     } finally {
       geo.dispose();
     }
