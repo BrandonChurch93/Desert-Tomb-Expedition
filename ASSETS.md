@@ -641,3 +641,14 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+
+### Entry Ramp Wall Torches in Holders (`ramp.wall-torches-in-holders`, Ruling 513d C6)
+
+Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torch.py`, loaded by `src/world/ramp/wallTorchLoader.ts` into `src/world/ramp/index.ts`, and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/ramp/ramp_wall_torch.glb` — sculpted Entry Ramp wall torch assembly (`ramp_wall_torch_iron` forged-iron arched backplate with 4 dome rivets, S-scroll bracket, and twin clamping collars; `ramp_wall_torch_wood` turned cedar shaft with charred top; `ramp_wall_torch_bronze` hammered antique-bronze lotus fire-cup and inner ember bed).
+- `public/assets/ramp/ramp_wall_torch_flame.glb` — sculpted 3-tongue 3D torch flame mesh (`ramp_wall_torch_flame`) animated by the runtime shader.
+- `public/assets/ramp/ramp_wall_torch_albedo.webp` — 512×512 baked wall torch PBR albedo atlas (forged iron, cedar wood grain, hammered antique bronze).
+- `public/assets/ramp/ramp_wall_torch_normal.webp` — 512×512 baked wall torch tangent-space normal map.
+- `public/assets/ramp/ramp_wall_torch_roughness.webp` — 512×512 baked wall torch roughness map.
+- `public/assets/ramp/ramp_wall_torch_emissive.webp` — 512×512 baked wall torch ember-bed emissive map.
