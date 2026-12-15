@@ -294,6 +294,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     }
 
     const nightBlend = computeEscapeNightBlend(active, progress);
+    const atmosphereNightBlend = computeEscapeNightBlend(active, progress, eyePos ? eyePos[2] : null);
     // Once fully outside the sealed tomb (nightBlend >= 0.99, s13a / s13b), cull deep-interior-only
     // escape collapse meshes occluded behind the sealed doorway breach at z = 0.82 (keep
     // sandCurtainsMesh, sandConesMesh, doorwayHeapMesh, and doorway_masonry visible).
@@ -410,9 +411,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       if (h) h.visible = showDeepInterior && !deepInteriorEscape && !outsideDoorway;
     }
 
-    nightAtmosphere.apply(group, nightBlend, t, active ? progress : 0);
+    nightAtmosphere.apply(group, atmosphereNightBlend, t, active ? progress : 0);
     galleryCollapseFx.apply(group, active, progress);
-    if (nightBlend > 0.001) {
+    if (atmosphereNightBlend > 0.001) {
       // Smoothly swing moonlight across z = 9.5..15.5 m on the real walk (or progress 0.93..0.99
       // when eyePos is unset) so the tomb facade never jumps in lighting during the z ~ 8 m
       // look-back crossing while escape.s13a (z = 16.98 m) and escape.s13b (z = 23.64 m) stay
@@ -450,50 +451,50 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
       moonLight.color
         .setHex(ESCAPE_LIGHTING.nightMoon.color)
-        .lerp(targetMoonColor, nightBlend);
+        .lerp(targetMoonColor, atmosphereNightBlend);
       moonLight.intensity =
         ESCAPE_LIGHTING.nightMoon.intensity +
-        (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * nightBlend;
+        (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * atmosphereNightBlend;
       moonLight.position.set(
         ESCAPE_LIGHTING.nightMoon.position[0] +
-          (targetMoonPosX - ESCAPE_LIGHTING.nightMoon.position[0]) * nightBlend,
+          (targetMoonPosX - ESCAPE_LIGHTING.nightMoon.position[0]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.nightMoon.position[1] +
-          (targetMoonPosY - ESCAPE_LIGHTING.nightMoon.position[1]) * nightBlend,
+          (targetMoonPosY - ESCAPE_LIGHTING.nightMoon.position[1]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.nightMoon.position[2] +
-          (targetMoonPosZ - ESCAPE_LIGHTING.nightMoon.position[2]) * nightBlend,
+          (targetMoonPosZ - ESCAPE_LIGHTING.nightMoon.position[2]) * atmosphereNightBlend,
       );
       moonLight.target.position.set(
         ESCAPE_LIGHTING.nightMoon.target[0] +
-          (targetMoonTgtX - ESCAPE_LIGHTING.nightMoon.target[0]) * nightBlend,
+          (targetMoonTgtX - ESCAPE_LIGHTING.nightMoon.target[0]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.nightMoon.target[1] +
-          (targetMoonTgtY - ESCAPE_LIGHTING.nightMoon.target[1]) * nightBlend,
+          (targetMoonTgtY - ESCAPE_LIGHTING.nightMoon.target[1]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.nightMoon.target[2] +
-          (targetMoonTgtZ - ESCAPE_LIGHTING.nightMoon.target[2]) * nightBlend,
+          (targetMoonTgtZ - ESCAPE_LIGHTING.nightMoon.target[2]) * atmosphereNightBlend,
       );
       rescueSpotLight.color
         .setHex(ESCAPE_LIGHTING.rescueDaylight.color)
-        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.facadeSpotColorHex), nightBlend);
+        .lerp(new THREE.Color(ESCAPE_NIGHT_SPEC.facadeSpotColorHex), atmosphereNightBlend);
       rescueSpotLight.intensity =
         rescueSpotLight.intensity +
-        (ESCAPE_NIGHT_SPEC.facadeSpotIntensity - rescueSpotLight.intensity) * nightBlend;
-      rescueSpotLight.penumbra = 0.65 + (0.85 - 0.65) * nightBlend;
+        (ESCAPE_NIGHT_SPEC.facadeSpotIntensity - rescueSpotLight.intensity) * atmosphereNightBlend;
+      rescueSpotLight.penumbra = 0.65 + (0.85 - 0.65) * atmosphereNightBlend;
       rescueSpotLight.position.set(
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0] +
-          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0]) * nightBlend,
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[0]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1] +
-          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1]) * nightBlend,
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[1]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2] +
-          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2]) * nightBlend,
+          (ESCAPE_NIGHT_SPEC.facadeSpotPosition[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthSource[2]) * atmosphereNightBlend,
       );
       rescueSpotLight.target.position.set(
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0] +
-          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0]) * nightBlend,
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[0] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[0]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1] +
-          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1]) * nightBlend,
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[1] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[1]) * atmosphereNightBlend,
         ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2] +
-          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2]) * nightBlend,
+          (ESCAPE_NIGHT_SPEC.facadeSpotTarget[2] - ESCAPE_LIGHTING.rescueDaylight.canyonMouthTarget[2]) * atmosphereNightBlend,
       );
-      const shaftFade = 1 - nightBlend;
+      const shaftFade = 1 - atmosphereNightBlend;
       materials.daylightShaftOuter.opacity = 0;
       materials.daylightShaftCore.opacity = 0;
       geom.daylightShaftOuterMesh.visible = false;
@@ -503,19 +504,19 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       materials.debrisSpark.opacity = 0.92 * shaftFade;
       materials.dustHazeSheet.color
         .setHex(0xe6c893)
-        .lerp(new THREE.Color(0x8eaad6), nightBlend);
-      materials.dustHazeSheet.opacity *= 1 - 0.72 * nightBlend;
+        .lerp(new THREE.Color(0x8eaad6), atmosphereNightBlend);
+      materials.dustHazeSheet.opacity *= 1 - 0.72 * atmosphereNightBlend;
       // Compensate for the warm golden-ochre sandCurtain albedo (r:1.0, g:0.88, b:0.56)
       // with a cool slate-silver multiplier at night so the pouring doorway sand trickle
       // reads as neutral silver-moonlit limestone dust matching the impact mist below (SR4 13a)
       materials.sandCurtain.color
         .setHex(0xfff3d4)
-        .lerp(new THREE.Color(0x6c7c98), nightBlend);
+        .lerp(new THREE.Color(0x6c7c98), atmosphereNightBlend);
       materials.sandCurtain.emissive
         .setHex(0xdcb978)
-        .lerp(new THREE.Color(0x282e3a), nightBlend);
-      materials.sandCurtain.emissiveIntensity = 0.72 + (0.14 - 0.72) * nightBlend;
-      materials.sandCurtain.opacity *= 1 - 0.56 * nightBlend;
+        .lerp(new THREE.Color(0x282e3a), atmosphereNightBlend);
+      materials.sandCurtain.emissiveIntensity = 0.72 + (0.14 - 0.72) * atmosphereNightBlend;
+      materials.sandCurtain.opacity *= 1 - 0.56 * atmosphereNightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
       moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;

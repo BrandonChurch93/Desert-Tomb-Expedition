@@ -5,7 +5,7 @@ import {
   computeDoorwayHeapEyeClearance,
   ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M,
 } from './index';
-import { ESCAPE_NIGHT_SPEC } from './nightSky';
+import { computeEscapeNightBlend, ESCAPE_NIGHT_SPEC } from './nightSky';
 import { buildFrontUnit } from '../front/index';
 import { WalkSimulation, buildFullRouteScript } from '../../walk/simulation';
 import { buildLayoutColliders, resolveHorizontalCollision } from '../../scenes/colliders';
@@ -302,5 +302,17 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(escape.doorwayHeapMesh.visible).toBe(false);
 
     escape.dispose();
+  });
+
+  it('smooths canyon-exit day-to-night crossfade across z=2..16.5 m without changing s12/s13a/s13b (D8)', () => {
+    const zs = [2.7, 4.6, 6.6, 8.5, 10.5, 12.4, 14.4, 16.5];
+    const blends = zs.map((z) => computeEscapeNightBlend(true, 1.0, z));
+    for (let i = 1; i < blends.length; i++) {
+      expect(blends[i]).toBeGreaterThanOrEqual(blends[i - 1]);
+      expect(blends[i] - blends[i - 1]).toBeLessThan(0.25);
+    }
+    expect(computeEscapeNightBlend(true, 0.55, -80)).toBe(0);
+    expect(computeEscapeNightBlend(true, 0.92, 16.98)).toBe(1);
+    expect(computeEscapeNightBlend(true, 1.0, 23.64)).toBe(1);
   });
 });

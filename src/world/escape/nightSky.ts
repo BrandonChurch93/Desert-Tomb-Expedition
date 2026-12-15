@@ -59,19 +59,36 @@ export const ESCAPE_NIGHT_BLEND_START = 0.58;
 export const ESCAPE_NIGHT_BLEND_END = 0.90;
 /** Legacy threshold export kept for callers/tests; midpoint of the smooth crossfade. */
 export const ESCAPE_NIGHT_THRESHOLD = 0.85;
+/** Spatial canyon-exit envelope (m) so the real walk crossfades smoothly instead of snapping over z=6.1..7.7. */
+export const ESCAPE_NIGHT_Z_START = 2.0;
+export const ESCAPE_NIGHT_Z_END = 16.5;
 
 /**
  * Smoothstep night-transition factor in [0, 1] across `progress` in
- * `[ESCAPE_NIGHT_BLEND_START, ESCAPE_NIGHT_BLEND_END]`:
- * - 0.0 at `escape.s12` (0.55) and all inactive scenes (zero daylight leak).
- * - Smooth twilight crossfade across `0.58 -> 0.90` (eliminates the 1-frame snap).
- * - 1.0 at `escape.s13a` (0.92) and `escape.s13b` (1.00).
+ * `[ESCAPE_NIGHT_BLEND_START, ESCAPE_NIGHT_BLEND_END]`, additionally capped by a
+ * spatial canyon-exit smoothstep across `eyeZ` in `[ESCAPE_NIGHT_Z_START, ESCAPE_NIGHT_Z_END]`
+ * when `eyeZ` is supplied (eliminates the single-step day-to-night snap at `f0529->f0531`
+ * while keeping `escape.s12` [0.0], `escape.s13a` [z=16.98, 1.0], and `escape.s13b` [z=23.64, 1.0] unchanged).
  */
-export function computeEscapeNightBlend(active: boolean, progress: number): number {
+export function computeEscapeNightBlend(
+  active: boolean,
+  progress: number,
+  eyeZ?: number | null,
+): number {
   if (!active || progress <= ESCAPE_NIGHT_BLEND_START) return 0;
-  if (progress >= ESCAPE_NIGHT_BLEND_END) return 1;
-  const u = (progress - ESCAPE_NIGHT_BLEND_START) / (ESCAPE_NIGHT_BLEND_END - ESCAPE_NIGHT_BLEND_START);
-  return u * u * (3 - 2 * u);
+  let progressBlend = 1;
+  if (progress < ESCAPE_NIGHT_BLEND_END) {
+    const u = (progress - ESCAPE_NIGHT_BLEND_START) / (ESCAPE_NIGHT_BLEND_END - ESCAPE_NIGHT_BLEND_START);
+    progressBlend = u * u * (3 - 2 * u);
+  }
+  if (eyeZ === null || eyeZ === undefined || !Number.isFinite(eyeZ)) {
+    return progressBlend;
+  }
+  if (eyeZ <= ESCAPE_NIGHT_Z_START) return 0;
+  if (eyeZ >= ESCAPE_NIGHT_Z_END) return progressBlend;
+  const uz = (eyeZ - ESCAPE_NIGHT_Z_START) / (ESCAPE_NIGHT_Z_END - ESCAPE_NIGHT_Z_START);
+  const zBlend = uz * uz * (3 - 2 * uz);
+  return Math.min(progressBlend, zBlend);
 }
 
 export const ESCAPE_NIGHT_SPEC = {
