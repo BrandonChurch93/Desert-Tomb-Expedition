@@ -11,6 +11,7 @@ import {
   type BreakablePlankRig,
 } from './geometry';
 import { createBridgeMaterials } from './materials';
+import { loadBridgeFarDoorGildedAsset } from './farDoorGildedLoader';
 import { loadBridgeSlabsAsset } from './slabsLoader';
 import {
   BRIDGE_AREA_ID,
@@ -881,7 +882,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
           })
           .then(async (shellOk) => {
             if (disposed) return shellOk;
-            const slabs = await loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed);
+            const farDoorMesh = allMeshes.find(
+              (m): m is THREE.Mesh => m.name === 'bridge_far_door_gilded' && (m as THREE.Mesh).isMesh,
+            );
+            const [slabs, farDoorGilded] = await Promise.all([
+              loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
+              loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
+            ]);
             if (slabs) {
               for (const d of slabs.disposables) {
                 if (d !== slabs.material) extraDisposables.push(d);
@@ -890,7 +897,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               slabs.material.envMapIntensity = baseIntensity * lastFireFactor;
               bkEnvEntries.push({ mat: slabs.material, baseIntensity });
             }
-            return shellOk || slabs !== null;
+            if (farDoorGilded) {
+              for (const d of farDoorGilded.disposables) {
+                if (d !== farDoorGilded.material) extraDisposables.push(d);
+              }
+              const baseIntensity = 0.88;
+              farDoorGilded.material.envMapIntensity = baseIntensity * lastFireFactor;
+              bkEnvEntries.push({ mat: farDoorGilded.material, baseIntensity });
+            }
+            return shellOk || slabs !== null || farDoorGilded !== null;
           })
       : Promise.resolve(false);
 
