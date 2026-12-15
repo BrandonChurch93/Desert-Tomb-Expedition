@@ -244,20 +244,20 @@
     {
       "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
       "kind": "map albedo",
-      "bytes": 2041165,
-      "sha256": "17ba4ac38e4d75ac216f312579755791a4aa5af70ca80e60a6e72181a33387fe"
+      "bytes": 1956908,
+      "sha256": "d651fbacdb4e6976e57ae1118232ada39b46132301443fc4e8a3ceee1b048132"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_normal.png",
       "kind": "map normal",
-      "bytes": 3148708,
-      "sha256": "7941c2122aac853ae8cd4e14b741574da2f784c23ef407b3f76efd3c6ee9770f"
+      "bytes": 3152904,
+      "sha256": "0b34db99adbfe94f3e84ae1623dc1635a27886992058abf73f093810722367ae"
     },
     {
       "path": "public/assets/gallery/architecture/maps/floor_orm.png",
       "kind": "map orm",
-      "bytes": 860421,
-      "sha256": "14b9c6bf98bbaf534c27458bcc670e75fff9c6787a5492d495cbb0f08dfa8b5d"
+      "bytes": 861322,
+      "sha256": "fbb2459aca474358beb0ae5c7315a347fc3a891ad7920b73dff337916f8e7af5"
     },
     {
       "path": "public/assets/gallery/architecture/maps/pillar_albedo.png",

@@ -12,25 +12,42 @@ import remake_maps_util as U
 
 HALL_W = 8.8
 FLOOR_TILE_L = 3.5
-SLAB_ALONG = 0.70
+
+# Shipped irregular flagstone course rows (pixels on 2048x1024 UV sheet).
+# Default MUST reproduce [0, 168, 410, 594, 824] exactly (Ruling 493a).
+DEFAULT_COURSE_YS = (0, 168, 410, 594, 824)
+DEFAULT_COURSE_XS = (
+    (460, 847, 1126, 1343, 1699),
+    (313, 555, 902, 1102, 1293, 1555, 1787),
+    (161, 400, 574, 856, 1074, 1359, 1671, 1857),
+    (175, 482, 790, 1187, 1538, 1798),
+    (210, 488, 887, 1218, 1613),
+)
 
 
-def floor_geometry():
+def floor_geometry(course_ys=DEFAULT_COURSE_YS, course_xs=DEFAULT_COURSE_XS):
     W, Hh = 2048, 1024
     ppm_u = W / HALL_W
     rng = np.random.default_rng(U.SEED + 7)
-    rows = int(round(FLOOR_TILE_L / SLAB_ALONG))
-    rh = Hh / rows
+    row_edges = list(course_ys) + [Hh]
     jm = Image.new('L', (W, Hh), 0)
     dr = ImageDraw.Draw(jm)
-    for r in range(rows):
-        y = int(r * rh)
-        dr.line([(0, y), (W, y)], fill=255, width=3)
-        x = rng.uniform(0.2, 1.2) * ppm_u
-        while x < W:
-            dr.line([(x, y), (x + rng.normal(0, 2), y + rh)], fill=255, width=3)
-            x += rng.uniform(1.15, 2.0) * ppm_u
-            rng.uniform(0, 1)  # consume same RNG draw as slab_id
+    for r in range(len(course_ys)):
+        y0, y1 = int(row_edges[r]), int(row_edges[r + 1])
+        dr.line([(0, y0), (W - 1, y0)], fill=255, width=3)
+        if y0 == 0:
+            dr.line([(0, Hh - 1), (W - 1, Hh - 1)], fill=255, width=2)
+        if course_xs is not None and r < len(course_xs):
+            xs = list(course_xs[r])
+            for x in xs:
+                dr.line([(x, y0), (x + rng.normal(0, 1.5), y1)], fill=255, width=3)
+                rng.uniform(0, 1)
+        else:
+            x = rng.uniform(0.2, 1.2) * ppm_u
+            while x < W:
+                dr.line([(x, y0), (x + rng.normal(0, 2), y1)], fill=255, width=3)
+                x += rng.uniform(1.15, 2.0) * ppm_u
+                rng.uniform(0, 1)
     joint = cv2.GaussianBlur(np.asarray(jm).astype(np.float32) / 255.0, (0, 0), 1.0)
     cr = Image.new('L', (W, Hh), 0)
     drc = ImageDraw.Draw(cr)
@@ -62,8 +79,8 @@ def floor_geometry():
     return joint, crk, injoint, sm, n, ax, rng
 
 
-def generate():
-    joint, crk, injoint, sm, n, ax, _ = floor_geometry()
+def generate(course_ys=DEFAULT_COURSE_YS, course_xs=DEFAULT_COURSE_XS):
+    joint, crk, injoint, sm, n, ax, _ = floor_geometry(course_ys=course_ys, course_xs=course_xs)
     Hh, W = joint.shape
     rg = 0.65 * U.fbm(Hh, W, 1.5, 47) + 0.35 * U.fbm(Hh, W, 0.8, 48)
     # Worn aisle slabs are smoother down the middle (rough ~0.36..0.52), drifted sand is rougher (~0.66..0.82)
