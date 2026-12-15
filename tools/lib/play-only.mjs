@@ -21,13 +21,10 @@ export const PLAY_ONLY_KEEP_BYPASSED_ORIGINALS = new Set([
  * Each entry maps a `dist/`-relative path to its class name for the build-record manifest.
  */
 export const PLAY_ONLY_EXPLICIT_OMIT_CLASSES = new Map([
-  // Film-tier-only assets + their unused /assets-playable/ twins (13 files)
+  // Film-tier-only assets + their unused /assets-playable/ twins (10 files)
   ['assets/hands/hands_albedo.png', 'film_tier_only'],
   ['assets/hands/hands_normal.png', 'film_tier_only'],
   ['assets/hands/hands_orm.png', 'film_tier_only'],
-  ['assets-playable/hands/hands_albedo.webp', 'film_tier_only'],
-  ['assets-playable/hands/hands_normal.webp', 'film_tier_only'],
-  ['assets-playable/hands/hands_orm.webp', 'film_tier_only'],
   ['assets/pillars_treasury/treasury_albedo.png', 'film_tier_only'],
   ['assets/pillars_treasury/treasury_normal.png', 'film_tier_only'],
   ['assets/pillars_treasury/treasury_orm.png', 'film_tier_only'],

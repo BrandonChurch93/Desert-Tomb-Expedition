@@ -94,7 +94,7 @@ describe('play-only build pruning & film-detail fallback (Ruling 495b D(3) & Rul
     const omittedRels = new Set(omissions.map((o) => o.rel));
     const manifest = buildPlayOnlyManifest(omissions);
     expect(manifest.omittedFiles).toBeGreaterThanOrEqual(200);
-    expect(PLAY_ONLY_EXPLICIT_OMIT_CLASSES.size).toBe(32);
+    expect(PLAY_ONLY_EXPLICIT_OMIT_CLASSES.size).toBe(29);
 
     // 1. Film-tier-only requests in film/capture mode fall back to existing playable equivalents
     const filmOnlyUrls = [
@@ -140,7 +140,7 @@ describe('play-only build pruning & film-detail fallback (Ruling 495b D(3) & Rul
         '/assets/pillars_treasury/treasury_fallen_figure_rough.glb',
       );
       expect(THREE.DefaultLoadingManager.resolveURL('/assets/hands/hands_albedo.png')).toBe(
-        '/assets-playable/hands/hands_albedo_playable.webp',
+        '/assets-playable/hands/hands_albedo.webp',
       );
     } finally {
       installPlayableWebpResolver('capture');
