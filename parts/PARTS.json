@@ -1156,51 +1156,6 @@
           "note": "Built in Blender (public/assets/front/loose_rocks.glb written by pipeline/blender/front/build_loose_rocks.py), reusing slot_canyon PBR maps written by pipeline/blender/front/build_slot_canyon.py per Ruling 487 Option A; loaded by src/world/front/looseRocksLoader.ts; LOOK PASS playable & film (bfc1070e / 3a741fd9)",
           "sourceBranch": "candidate/front-stack-488",
           "sourceCommit": "3a741fd9e85eaa9eba2b18264c7d966a013a6932"
-        },
-        {
-          "unit": "front",
-          "id": "front.bands-and-fields-of-gold-stars-on-blue",
-          "name": "Bands and fields of gold stars on blue",
-          "state": "stand-in",
-          "method": "mesh",
-          "notes": "count: the ramp wall top and wall base; column bands in the hall; the gallery walls; the chamber wall top; the mask (carved without paint on the treasury wall; Area 2 unpainted tomb front frieze is tracked under front.tomb-front-carved-face-in-the-cliff-with-a-star- per Judge Ruling 499a(5)); areas: 3, 4, 4a, 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
-          "files": [
-            {
-              "path": "src/world/front/geometry.ts",
-              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
-            },
-            {
-              "path": "src/world/front/index.ts",
-              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
-            },
-            {
-              "path": "src/world/front/materials.ts",
-              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
-            },
-            {
-              "path": "src/world/front/spec.ts",
-              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
-            },
-            {
-              "path": "src/world/front/textures.ts",
-              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
-            }
-          ],
-          "standInSha256": {
-            "src/world/front/geometry.ts": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968",
-            "src/world/front/index.ts": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586",
-            "src/world/front/materials.ts": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49",
-            "src/world/front/spec.ts": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73",
-            "src/world/front/textures.ts": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
-          },
-          "usedBy": [
-            "ramp",
-            "pillars",
-            "treasury",
-            "gallery",
-            "burial"
-          ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
         }
       ]
     },
@@ -1739,6 +1694,50 @@
             "burial"
           ],
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+        },
+        {
+          "unit": "ramp",
+          "id": "ramp.bands-and-fields-of-gold-stars-on-blue",
+          "name": "Bands and fields of gold stars on blue",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "count: the ramp wall top and wall base; column bands in the hall; the gallery walls; the chamber wall top; the mask (carved without paint on the treasury wall; Area 2 unpainted tomb front frieze is tracked under front.tomb-front-carved-face-in-the-cliff-with-a-star- per Judge Ruling 499a(5)); areas: 3, 4, 4a, 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+          "files": [
+            {
+              "path": "src/world/ramp/geometry.ts",
+              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+            },
+            {
+              "path": "src/world/ramp/index.ts",
+              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+            },
+            {
+              "path": "src/world/ramp/materials.ts",
+              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+            },
+            {
+              "path": "src/world/ramp/spec.ts",
+              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+            },
+            {
+              "path": "src/world/ramp/textures.ts",
+              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/geometry.ts": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227",
+            "src/world/ramp/index.ts": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385",
+            "src/world/ramp/materials.ts": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064",
+            "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
+            "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+          },
+          "usedBy": [
+            "pillars",
+            "treasury",
+            "gallery",
+            "burial"
+          ],
+          "note": "Staging in code; re-homed from front to ramp per Ruling 510e(c)"
         }
       ]
     },
