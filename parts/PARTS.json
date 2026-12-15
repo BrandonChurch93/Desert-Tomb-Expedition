@@ -2709,29 +2709,25 @@
           "unit": "bridge",
           "id": "bridge.iron-chains",
           "name": "Iron chains",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 9 pictured: 8 holding the blades in area 5, 1 in the gear recess in area 6; areas: 5, 6; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge_iron_chains.glb",
+              "sha256": "6a7af66146e40f494b1e3f7fed7275a276a4feb4ed2259468093413645127b2c"
             },
             {
-              "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
+              "path": "public/assets/bridge_keyroom/bridge_iron_albedo.webp",
+              "sha256": "c7dcc2ba0c2b7b033ed0052f9a58e4e34485b8ba6070d1cd4b423fffd1769dc5"
             },
             {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
+              "path": "public/assets/bridge_keyroom/bridge_iron_roughness.webp",
+              "sha256": "db351a32184bf041de9c010b153160286d9edba79b767a44ee7b6b6cabb408e0"
             },
             {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
-            },
-            {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "path": "public/assets/bridge_keyroom/bridge_iron_bump.webp",
+              "sha256": "ca8c4662937e6ae976cad8323c4be1d051b29ad48b56570a51eaa2bf5b927d31"
             }
           ],
           "standInSha256": {
@@ -2744,7 +2740,9 @@
           "usedBy": [
             "keyroom"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Crafted forged-iron pendulum chains and ceiling/pulley hardware GLB (bridge_iron_chains.glb) with hammered wrought-iron WebP PBR maps, loaded by src/world/bridge/ironChainsLoader.ts in src/world/bridge/index.ts",
+          "sourceBranch": "candidate/bridge-iron-chains-built-512c",
+          "sourceCommit": "f968616afcd3e71e9b9edf46b50e003409d4287a"
         },
         {
           "unit": "bridge",
