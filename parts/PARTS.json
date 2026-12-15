@@ -3051,6 +3051,39 @@
           "sourceBranch": "candidate/keyroom-sand-curtains-509g",
           "sourceCommit": "88fdc47b2076d3b3371109e5bdd95e8536b7ae5c",
           "note": "Deterministic 288-tri curved falling-sand ribbon GLB (public/assets/keyroom/sand_curtains.glb, 8,620 B, 2-run SHA-256 verified) paired with shared Blender-rendered falling-sand curtain map (public/assets/shared/falling_sand/curtain_rgba.png), loaded by src/world/keyroom/sandCurtainsLoader.ts"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.exit-haze",
+          "name": "Exit doorway atmospheric haze and torchlight shafts",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 2 counter-bowed curved mist sheets merged in 1 draw call; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+          "files": [
+            {
+              "path": "public/assets/keyroom/exit_haze.glb",
+              "sha256": "177bf2fae05fafcff51caab5bfd7c70783b2e3c6f83dabea5ad3f9f61c56edee",
+              "bytes": 4616,
+              "script": "pipeline/keyroom/build_exit_haze.mjs"
+            },
+            {
+              "path": "public/assets/keyroom/exit_haze_rgba.png",
+              "sha256": "dfa8001a2c85967598554b4ce3d2fbee10c0a72784469e1fe6ce5fea4f3187be",
+              "bytes": 61322,
+              "script": "pipeline/keyroom/build_exit_haze.mjs"
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_exit_haze.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
+            "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239",
+            "src/world/keyroom/textures.ts": "9eee4a03826e2274f43edad60f274c56f51aa8034300289bc59ebe87754e6362"
+          },
+          "sourceBranch": "candidate/keyroom-exit-haze-511f",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863",
+          "note": "Deterministic 128-tri 2-sheet counter-bowed mist GLB (public/assets/keyroom/exit_haze.glb, 4,616 B) paired with pre-baked 512x512 RGBA torchlight-shaft & dust-haze map (public/assets/keyroom/exit_haze_rgba.png, 61,322 B), 2-run SHA-256 verified, loaded deferred by src/world/keyroom/exitHazeLoader.ts (Ruling 510k/512k)"
         }
       ]
     },

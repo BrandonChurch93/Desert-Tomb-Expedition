@@ -598,3 +598,9 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/bridge_keyroom/bridge_slabs_roughness.webp` — 512×512 weathered limestone roughness map.
 - `public/assets/bridge_keyroom/bridge_slabs_bump.webp` — 512×512 weathered limestone relief and fissure bump map.
 - Loaded by `src/world/bridge/slabsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download) and registered `built` in `parts/PARTS.json`.
+
+### Key Room Exit Doorway Atmospheric Haze (`keyroom.exit-haze`)
+
+- `public/assets/keyroom/exit_haze.glb` — Deterministic 128-triangle (88-vertex) 2-sheet counter-bowed curved atmospheric mist mesh built by `pipeline/keyroom/build_exit_haze.mjs` (zero `bpy`, 1 draw call, full `[0,1]` UVs on both sheets).
+- `public/assets/keyroom/exit_haze_rgba.png` — Pre-baked 512×512 RGBA volumetric torchlight-shaft and golden dust-haze texture built by `pipeline/keyroom/build_exit_haze.mjs` (soft edge falloff, diagonal warm beams, zero horizontal seams).
+- Loaded deferred by `src/world/keyroom/exitHazeLoader.ts` into `src/world/keyroom/index.ts`, replacing code-built `keyroom_exit_haze` geometry and procedural texture (`0 B` first-download asset cost, `+0` draw calls, `+0` shader programs). Marked `built` in `parts/PARTS.json` (Ruling 510k / 512k).
