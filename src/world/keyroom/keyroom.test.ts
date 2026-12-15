@@ -216,7 +216,6 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     const syncAtlas = createKeyroomTextureAtlas(1, 'rough');
     const deferredAtlas = createKeyroomTextureAtlas(1, 'rough', {
       deferGeneration: true,
-      tickBudgetMs: 10,
       yieldFn: async () => {
         yieldCount += 1;
         await new Promise<void>((r) => setTimeout(r, 0));
@@ -259,12 +258,57 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       expect(Buffer.compare(Buffer.from(dataA), Buffer.from(dataB))).toBe(0);
     }
 
+    const deferredMaxMs = deferredAtlas.getMaxTickMs();
     syncAtlas.dispose();
     deferredAtlas.dispose();
 
     const unit = buildKeyroomUnit({ seed: 1, tier: 'rough', deferTextures: true });
     await unit.texturesReady;
-    expect(unit.getTextureMaxTickMs()).toBeLessThanOrEqual(50);
+    const unitMaxMs = unit.getTextureMaxTickMs();
+    console.log(
+      `[keyroom.test] max slice ms: deferredAtlas=${deferredMaxMs.toFixed(2)} ms, unit=${unitMaxMs.toFixed(2)} ms`,
+    );
+    expect(unitMaxMs).toBeLessThanOrEqual(50);
     unit.dispose();
+  });
+
+  it('stops each deferred slice on the injected clock budget and never overruns by more than one work unit (Ruling 502b)', async () => {
+    const budgetMs = 8;
+    const unitSteps = [1.5, 2.75, 3.25, 1.0, 2.5];
+    const maxUnitMs = Math.max(...unitSteps);
+    let fakeNow = 1000;
+    let callsInSlice = 0;
+    let stepCursor = 0;
+
+    const fakeClock = (): number => {
+      if (callsInSlice > 0) {
+        fakeNow += unitSteps[stepCursor % unitSteps.length];
+        stepCursor += 1;
+      }
+      callsInSlice += 1;
+      return fakeNow;
+    };
+
+    const atlas = createKeyroomTextureAtlas(1, 'rough', {
+      deferGeneration: true,
+      tickBudgetMs: budgetMs,
+      clockFn: fakeClock,
+      yieldFn: async () => {
+        callsInSlice = 0;
+      },
+    });
+
+    await atlas.ready;
+    const slices = atlas.getTickDurationsMs();
+    expect(slices.length).toBeGreaterThanOrEqual(10);
+    for (let i = 0; i < slices.length; i++) {
+      // Every slice must never exceed budgetMs + one work unit
+      expect(slices[i]).toBeLessThanOrEqual(budgetMs + maxUnitMs);
+      // Every non-final slice must stop only once elapsed >= budgetMs
+      if (i < slices.length - 1) {
+        expect(slices[i]).toBeGreaterThanOrEqual(budgetMs);
+      }
+    }
+    atlas.dispose();
   });
 });
