@@ -2702,15 +2702,15 @@
             },
             {
               "path": "public/assets/bridge_keyroom/bridge_blade_albedo.webp",
-              "sha256": "f2d652a267a94117939d86d9f451f651236506acff41c966630b2f6cad514060"
+              "sha256": "98b84efa61fd82afa4e6fd7004060ce62a61109b8fe736f9cb86038334e2803e"
             },
             {
               "path": "public/assets/bridge_keyroom/bridge_blade_roughness.webp",
-              "sha256": "1d05db0653884bf0506d9089828f5dfe185b1d099d39f72f33fa054b3f48a152"
+              "sha256": "0d46e476fdd2587077921583fff95f7a1d45a85fbe8c05ac22dd2b83ca2012f1"
             },
             {
               "path": "public/assets/bridge_keyroom/bridge_blade_bump.webp",
-              "sha256": "3c0a78f6c2748b4fccf55278171ab4fbe7d9f69accb20dbf2d0bba380726b2b1"
+              "sha256": "3d8a31f7ce465173fd18c13722f909dcf644e98d5f6fa5de03cfa92060523ac3"
             },
             {
               "path": "src/world/bridge/bladesLoader.ts",
@@ -2730,7 +2730,7 @@
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet",
           "sourceBranch": "candidate/bridge-blades-built-510",
-          "sourceCommit": "259a501180891d7ec0f27187fca6b748c8c1fac5"
+          "sourceCommit": "895fc60fd4ee3937d83953528f8f7cc5196e9461"
         },
         {
           "unit": "bridge",
