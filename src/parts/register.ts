@@ -241,6 +241,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['keyroom_fixed_ceiling', 'pillars.sandstone-block-walls'],
   ['keyroom_walls_sandstone', 'pillars.sandstone-block-walls'],
   ['keyroom_floor_sandstone', 'ramp.stone-floor-slabs'],
+  ['keyroom_sand_curtains', 'keyroom.pouring-sand-curtains'],
 
   // Gallery (Area 7)
   ['gallery.gold-kings-eight-designs', 'gallery.gold-kings-eight-designs'],

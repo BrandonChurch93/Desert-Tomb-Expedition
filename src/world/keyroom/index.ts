@@ -27,6 +27,14 @@ import {
   type LoadedKeyroomCeilingCavityAsset,
 } from './ceilingCavityLoader';
 import { waitForExitSlabReady } from './exitSlab';
+import {
+  loadKeyroomSandCurtainsAsset,
+  type LoadedKeyroomSandCurtainsAsset,
+} from './sandCurtainsLoader';
+import {
+  acquireSharedFallingSandMaps,
+  type OwnedSharedFallingSandMaps,
+} from '../shared/fallingSandMaps';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -519,7 +527,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setTorchesLit = (lit: boolean): void => {
     areTorchesLit = lit;
-    materials.sandCurtain.emissiveIntensity = lit ? 0.62 : 0.0;
+    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.26 : 0.62) : 0.0;
     materials.exitHaze.opacity = lit ? 0.26 : 0.0;
     applyTorchState(lastTime);
   };
@@ -551,6 +559,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       polishHeroTombKeyIfMounted();
     };
   }
+
+  let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
+  let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1030,15 +1041,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [ceilingCavityAsset] = await Promise.all([
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps] = await Promise.all([
               loadKeyroomCeilingCavityAsset().catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomSandCurtainsAsset().catch((err) => {
+                console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
+                return null;
+              }),
+              acquireSharedFallingSandMaps().catch((err) => {
+                console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
               ceilingCavityAsset?.dispose();
+              sandCurtainsAsset?.dispose();
+              sandMaps?.dispose();
               return false;
             }
             if (ceilingCavityAsset) {
@@ -1054,6 +1075,22 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 materials.ceilingCavity.needsUpdate = true;
               }
             }
+            if (sandCurtainsAsset) {
+              loadedSandCurtains = sandCurtainsAsset;
+              const sandCurtainsMesh = group.getObjectByName('keyroom_sand_curtains');
+              if (sandCurtainsMesh instanceof THREE.Mesh) {
+                sandCurtainsMesh.geometry.dispose();
+                sandCurtainsMesh.geometry = sandCurtainsAsset.geometry;
+              }
+            }
+            if (sandMaps) {
+              loadedSharedSandMaps = sandMaps;
+              sandMaps.curtain.repeat.set(1, 1);
+              materials.sandCurtain.map = sandMaps.curtain;
+              materials.sandCurtain.opacity = 0.24;
+              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.26 : 0.0;
+              materials.sandCurtain.needsUpdate = true;
+            }
             return true;
           })
           .catch((err) => {
@@ -1066,6 +1103,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     disposed = true;
     loadedCeilingCavity?.dispose();
     loadedCeilingCavity = null;
+    loadedSandCurtains?.dispose();
+    loadedSandCurtains = null;
+    loadedSharedSandMaps?.dispose();
+    loadedSharedSandMaps = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
