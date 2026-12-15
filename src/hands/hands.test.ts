@@ -28,6 +28,8 @@ import {
   type HandGripPose,
   type TorchHolderVariant,
 } from './index';
+import { HERO_TOOL_SPECS } from './heroLoader';
+import { HANDS_BUILT_ASSETS } from './assetManifest';
 
 const showcaseConfig = JSON.parse(
   readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'),
@@ -200,6 +202,28 @@ describe('src/hands/ procedural PBR models', () => {
     } finally {
       left.dispose();
       right.dispose();
+    }
+  });
+
+  it('wires carried archaeological brush to Blender GLB + PBR maps', () => {
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === 'brush');
+    expect(spec).toBeDefined();
+    expect(spec?.baseUrl).toBe('/assets/props');
+    expect(spec?.glb).toBe('brush.glb');
+    expect(spec?.albedo).toBe('brush_albedo.png');
+    expect(spec?.normal).toBe('brush_normal.png');
+    expect(spec?.orm).toBe('brush_orm.png');
+    expect(HANDS_BUILT_ASSETS['hands.in-the-hand-brush']).toEqual([
+      '/assets/props/brush.glb',
+      '/assets/props/brush_albedo.png',
+      '/assets/props/brush_normal.png',
+      '/assets/props/brush_orm.png',
+    ]);
+    const brush = buildExplorerBrush({ seed: DEFAULT_HANDS_SEED });
+    try {
+      expect(brush.root.name).toBe('tool_brush');
+    } finally {
+      brush.dispose();
     }
   });
 

@@ -641,3 +641,10 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+### Carried Archaeological Soft-Bristle Brush (`hands.in-the-hand-brush`, Ruling 512d)
+
+- `public/assets/props/brush.glb` — 1,368-triangle sculpted archaeological soft-bristle brush GLB (Blender `pipeline/blender/props/build_props.py`, 46,912 B, 1 draw call).
+- `public/assets/props/brush_albedo.png` — 1024×1024 baked wood-handle, brass-ferrule, and bristle albedo map (386,761 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/props/brush_normal.png` — 1024×1024 baked tangent-space normal map (652,786 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/props/brush_orm.png` — 1024×1024 baked ORM map (464,616 B; playable WebP built by `tools/build-playable-webp.py`).
+- Loaded in the browser via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'brush'`, `camp_extras` deferred group in live mode and eagerly in capture mode; manifest `src/hands/assetManifest.ts`) and registered `built` in `parts/PARTS.json`.
