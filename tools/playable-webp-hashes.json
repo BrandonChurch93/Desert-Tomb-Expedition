@@ -514,15 +514,15 @@
       "twinBytes": 61142
     },
     "gallery/architecture/maps/ceiling_orm.png": {
-      "sourceSha256": "df43f1031ad4e935c238d344e795b664b9e667eaee1b0b842b4d11829ba0031a",
-      "twinSha256": "768658ce413faa88f69fbb278dc764c451f9ca4cab70cb45fe265aa907c2f70e",
-      "sourceBytes": 761696,
-      "twinBytes": 30178
+      "sourceSha256": "4dc2c025b5ee873e05ecd7b32df76ea34ce4fc9bc97802908e149601880fca31",
+      "twinSha256": "a6d742ecaff8a244309e2e256e348e11c1f4d206f3d8d11557da5a3fc0b3a541",
+      "sourceBytes": 977311,
+      "twinBytes": 15214
     },
     "gallery/architecture/maps/cobweb_albedo.png": {
-      "sourceSha256": "f6a88b648a49a46fcdc3469677a843706af7fdd6b3b98e0a522c7f20753f538f",
+      "sourceSha256": "e341e59203dc926f2b0ee172be4d49631c9ff5db3616f29e82d619199445f2b6",
       "twinSha256": "d0f215dd7eee4a744604c5f3da3d5a02260c82421b820417ab576ce3465627ab",
-      "sourceBytes": 651517,
+      "sourceBytes": 651518,
       "twinBytes": 127138
     },
     "gallery/architecture/maps/end_wall_albedo.png": {
@@ -550,16 +550,16 @@
       "twinBytes": 26150
     },
     "gallery/architecture/maps/floor_normal.png": {
-      "sourceSha256": "58b1c5649685c1c5c5e8169a01d0c265de1bb9ac9ac4bc77b3913a8ab53e273b",
-      "twinSha256": "31f5d9b8cd0fd2c40fbea99d37020c8707e13649ba8cef096d6f43e4bf616c48",
-      "sourceBytes": 2141813,
-      "twinBytes": 19928
+      "sourceSha256": "7941c2122aac853ae8cd4e14b741574da2f784c23ef407b3f76efd3c6ee9770f",
+      "twinSha256": "44f517a45ce8f86ce3cb80292fadb49a33fc111f490d8866ba7c9c792d456f2f",
+      "sourceBytes": 3148708,
+      "twinBytes": 55086
     },
     "gallery/architecture/maps/floor_orm.png": {
-      "sourceSha256": "72da880c3e29343ce5d8d5cf41a67623697c0864efa6b99e4705c0ad41e37451",
-      "twinSha256": "fea343943d4e9a8865d58eb93ecefd24d4543f1a33717a560ebfa6ee158af6ab",
-      "sourceBytes": 1309842,
-      "twinBytes": 11942
+      "sourceSha256": "14b9c6bf98bbaf534c27458bcc670e75fff9c6787a5492d495cbb0f08dfa8b5d",
+      "twinSha256": "44fe69ec58eaf051708404e8456fa434500c7e71384df40a8a3585f56aebce75",
+      "sourceBytes": 860421,
+      "twinBytes": 2566
     },
     "gallery/architecture/maps/pillar_albedo.png": {
       "sourceSha256": "5dbd9db40df0dae594cbde8d2dd6b1351d77aff70d4d81c151fcc423d568c91f",
