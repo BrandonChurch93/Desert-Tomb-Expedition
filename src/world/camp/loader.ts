@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { isPlayOnlyBuild } from '../../core/playableWebp';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export type CampAssetUnit = 'front' | 'ramp';
@@ -1057,4 +1058,97 @@ export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL, tier: Camp
     baseUrl,
     tier,
   );
+}
+
+export interface LoadedCampSunsetSky {
+  readonly group: THREE.Group;
+  readonly material: THREE.MeshBasicMaterial;
+  readonly meshes: readonly THREE.Mesh[];
+  readonly dispose: () => void;
+}
+
+/**
+ * Loads the built curved sunset sky backdrop model (`camp_sunset_sky.glb`) with its baked
+ * RGBA sunset sky image map (`camp_sunset_sky_playable.webp` on rough/playable,
+ * `camp_sunset_sky.png` on preview/film). Uses `MeshBasicMaterial` (zero new shader programs).
+ */
+export async function loadCampSunsetSky(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
+): Promise<LoadedCampSunsetSky> {
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+  const mapUrl =
+    tier === 'rough' || isPlayOnlyBuild()
+      ? `${baseUrl}/camp_sunset_sky_playable.webp`
+      : `${baseUrl}/camp_sunset_sky.png`;
+
+  const [gltf, skyTex] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/camp_sunset_sky.glb`),
+    new Promise<THREE.Texture>((resolve, reject) => {
+      texLoader.load(
+        mapUrl,
+        (tex) => {
+          tex.flipY = true;
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.magFilter = THREE.LinearFilter;
+          tex.minFilter = THREE.LinearMipmapLinearFilter;
+          tex.needsUpdate = true;
+          resolve(tex);
+        },
+        undefined,
+        (err) => reject(err instanceof Error ? err : new Error(`Failed to load texture ${mapUrl}`)),
+      );
+    }),
+  ]);
+
+  const material = new THREE.MeshBasicMaterial({
+    name: 'camp_sunset_sky_baked',
+    map: skyTex,
+    transparent: true,
+    opacity: 1.0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
+
+  const group = new THREE.Group();
+  group.name = 'camp_sunset_sky_asset';
+  group.userData = { unit: 'camp', areaId: '1', partId: 'camp.sunset-sky-backdrop' };
+
+  const meshes: THREE.Mesh[] = [];
+  const geometries: THREE.BufferGeometry[] = [];
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      geometries.push(obj.geometry);
+      obj.material = material;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      obj.frustumCulled = false;
+      obj.renderOrder = -2;
+      obj.userData = {
+        isStandIn: false,
+        standin: false,
+        unit: 'camp',
+        areaId: '1',
+        partId: 'camp.sunset-sky-backdrop',
+      };
+      meshes.push(obj);
+    }
+  });
+  group.add(gltf.scene);
+
+  return {
+    group,
+    material,
+    meshes,
+    dispose: () => {
+      for (const g of geometries) g.dispose();
+      material.dispose();
+      skyTex.dispose();
+    },
+  };
 }

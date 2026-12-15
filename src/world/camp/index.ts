@@ -39,11 +39,13 @@ import {
   loadCampSandDunes,
   loadCampShovel,
   loadCampSunShape,
+  loadCampSunsetSky,
   loadCampTentBarrel,
   type LoadedCampAsset,
   type LoadedCampHeroUnit,
   type LoadedCampPropAsset,
   type LoadedCampSandDunes,
+  type LoadedCampSunsetSky,
 } from './loader';
 
 const DEG2RAD = Math.PI / 180;
@@ -361,8 +363,15 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     sunbeamsMesh.visible = nightBlend < 0.99;
     groundShadowMesh.visible = campPropsLoaded && nightBlend < 0.05;
     const useNightCliffs = nightBlend > 0.99;
-    materials.sunsetSky.opacity = Math.max(0, 1 - nightBlend);
-    sunsetSkyMesh.visible = !useNightCliffs;
+    const sunsetOpacity = Math.max(0, 1 - nightBlend);
+    materials.sunsetSky.opacity = sunsetOpacity;
+    if (loadedSunsetSky) {
+      loadedSunsetSky.material.opacity = sunsetOpacity;
+      loadedSunsetSky.group.visible = !useNightCliffs;
+      sunsetSkyMesh.visible = false;
+    } else {
+      sunsetSkyMesh.visible = !useNightCliffs;
+    }
     if (loadedCliffs) {
       for (const m of loadedCliffs.meshes) {
         m.castShadow = !useNightCliffs;
@@ -537,6 +546,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   let loadedOilLamp: LoadedCampAsset | null = null;
   let loadedShovel: LoadedCampAsset | null = null;
   let loadedDesertPebbles: LoadedCampAsset | null = null;
+  let loadedSunsetSky: LoadedCampSunsetSky | null = null;
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? Promise.all([
@@ -600,6 +610,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             console.warn('[camp.assets] desert pebbles load failed:', err);
             return null;
           }),
+          loadCampSunsetSky(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+            console.warn('[camp.assets] sunset sky load failed:', err);
+            return null;
+          }),
           waitForSharedFlameMaps(),
           atlas.groundShadowReady,
           materials.desertHazeReady,
@@ -620,6 +634,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             oilLamp,
             shovel,
             desertPebbles,
+            sunsetSkyHero,
             _flameMapsReady,
             _groundShadowReady,
             desertHazeLoaded,
@@ -640,6 +655,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               oilLamp?.dispose();
               shovel?.dispose();
               desertPebbles?.dispose();
+              sunsetSkyHero?.dispose();
               return null;
             }
             if (mapStones) {
@@ -706,6 +722,11 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               loadedDesertPebbles = desertPebbles;
               group.add(desertPebbles.group);
             }
+            if (sunsetSkyHero) {
+              loadedSunsetSky = sunsetSkyHero;
+              group.add(sunsetSkyHero.group);
+              sunsetSkyMesh.visible = false;
+            }
             const shadowCastersLoaded = Boolean(
               canvasTent &&
                 closedCrates &&
@@ -764,6 +785,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     loadedOilLamp?.dispose();
     loadedShovel?.dispose();
     loadedDesertPebbles?.dispose();
+    loadedSunsetSky?.dispose();
     for (const g of geometries) {
       g.dispose();
     }

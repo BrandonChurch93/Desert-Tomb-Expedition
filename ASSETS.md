@@ -571,6 +571,7 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
 - **camp.ground-shadows** (38586 B): `public/assets/camp/camp_ground_shadows.png`, `public/assets/camp/camp_ground_shadows_playable.webp`.
 - **camp.desert-haze-wisps** (43170 B): `public/assets/camp/camp_desert_haze.png`, `public/assets/camp/camp_desert_haze_playable.webp` (baked via `pipeline/camp/bake_desert_haze.py`, Ruling 507e(2b) #2).
+- **camp.sunset-sky-backdrop** (45555 B): `public/assets/camp/camp_sunset_sky.glb`, `public/assets/camp/camp_sunset_sky.png`, `public/assets/camp/camp_sunset_sky_playable.webp` (built model + baked image map via `pipeline/camp/bake_sunset_sky.py`, Ruling 512g / 507e(2b) #5).
 
 ### Burial Chamber Dried Flower Garlands (`burial.dried-flower-garlands`)
 
