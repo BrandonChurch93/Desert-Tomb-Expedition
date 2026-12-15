@@ -23,6 +23,7 @@ import { createBurialTextureAtlas } from './textures';
 import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
+import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
@@ -406,8 +407,13 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     const open = lidSlideFrac > 0.001;
     sarcophagusRevealLight.visible = open;
     sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
-    if (loadedMummy) loadedMummy.mummy.root.visible = open;
+    if (loadedMummy) {
+      loadedMummy.mummy.root.visible = open;
+      loadedMummy.garlands.root.visible = open;
+    }
     if (loadedMask) loadedMask.root.visible = open;
+    const garlands = group.getObjectByName(BURIAL_GARLANDS_LOADED_NAME);
+    if (garlands) garlands.visible = open;
     const adornments = group.getObjectByName('burial_mummy_garlands_and_beads');
     if (adornments) adornments.visible = open;
     const neck = group.getObjectByName('burial_mask_gold_neck');
