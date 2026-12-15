@@ -391,6 +391,12 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     }
     // Defer sun/sky lights completely to Escape's nightSky controller during night escape
     if (nightBlend > 0.0001 || !camera) return;
+    // Never override explicit dark reading/still mode even when jumping from a live underground walk
+    if (root.userData.readingTestLightingMode === 'dark') {
+      prevAppliedSunIntensity = sunLight.intensity;
+      prevAppliedSkyIntensity = skyLight.intensity;
+      return;
+    }
 
     // Detect external setReadingTestLighting('bright' | 'default' | 'dark') scale changes
     if (Math.abs(sunLight.intensity - prevAppliedSunIntensity) > 1e-4) {
@@ -432,6 +438,12 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       skyLight.color.copy(baselineSkyColor).lerp(campSkyColor, w);
       skyLight.groundColor.copy(baselineSkyGroundColor).lerp(campSkyGroundColor, w);
       skyLight.intensity = (1.05 + (CAMP_LIGHT_SPEC.sky.strength - 1.05) * w) * skyModeScale;
+    }
+    const rawUg = root.userData.liveUndergroundLightBlend;
+    const ug = typeof rawUg === 'number' && Number.isFinite(rawUg) ? Math.min(1, Math.max(0, rawUg)) : 0;
+    if (ug > 0) {
+      sunLight.intensity += (0.04 - sunLight.intensity) * ug;
+      skyLight.intensity += (0.06 - skyLight.intensity) * ug;
     }
     prevAppliedSunIntensity = sunLight.intensity;
     prevAppliedSkyIntensity = skyLight.intensity;

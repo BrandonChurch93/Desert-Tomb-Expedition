@@ -343,6 +343,8 @@ export class Engine {
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
+  private readonly liveTorchWorldPos = new THREE.Vector3();
+  private readonly torchLightLocalPos = new THREE.Vector3(0, 0.305, 0);
   private readonly desktopEncounter = new DesktopEncounter();
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
@@ -436,6 +438,12 @@ export class Engine {
       };
       this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
+      // Mount torch_carried_light directly on blockout.root once at live-mode init time so hiding tool_torch
+      // on desktop pickup never hides the light or mutates active point-light counts.
+      if (this.mode === 'live') {
+        this.blockout.root.add(this.blockout.carriedLight);
+        this.syncCarriedTorchLightWorldPosition();
+      }
     }
 
     this.setTier(this.tier);
@@ -494,7 +502,7 @@ export class Engine {
     w.pitch = -0.1;
     this.autopilotQueue = buildFullRouteScript({ includeTreasury: true, escapeRun: true });
     this.autopilotWaitTicks = 0;
-    this.blockout?.setReadingTestLighting('default');
+    this.setBlockoutReadingTestLighting('default');
     this.camera.fov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);
     this.camera.updateProjectionMatrix();
     const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');
@@ -560,11 +568,43 @@ export class Engine {
       this.blockout.escapeUnit.update(s.elapsedSeconds);
     }
     this.blockout.syncTools(s.tools);
-    if (!this.readingTestView) {
+    if (this.blockout.carriedLight.parent === this.blockout.root) {
+      if (s.tools.inventory.torch.lit) {
+        this.torchLightLocalPos.copy(this.blockout.carriedLight.position);
+      } else {
+        this.torchLightLocalPos.set(0, 0.305, 0);
+      }
+      this.syncCarriedTorchLightWorldPosition();
+    }
+    if (!this.readingTestView && !this.activePhase3View) {
       const outside = s.walker.z > 0;
       const bg = this.scene.background;
       if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      // Smooth daylight-to-underground ramp across the tomb doorway (z = +0.5 -> -7.5 m)
+      const u = Math.min(1, Math.max(0, (0.5 - s.walker.z) / 8.0));
+      this.scene.userData.liveUndergroundLightBlend = u * u * (3 - 2 * u);
+    } else {
+      this.scene.userData.liveUndergroundLightBlend = 0;
     }
+  }
+
+  /** Sync torch_carried_light (mounted on blockout.root) to torch.root's exact world position + local flame offset. */
+  private syncCarriedTorchLightWorldPosition(): void {
+    if (!this.blockout || this.blockout.carriedLight.parent !== this.blockout.root) return;
+    this.blockout.torchAsset.root.updateMatrixWorld(true);
+    this.blockout.carriedLight.position
+      .copy(this.torchLightLocalPos)
+      .applyMatrix4(this.blockout.torchAsset.root.matrixWorld);
+    this.blockout.carriedLight.updateMatrixWorld(true);
+  }
+
+  /** Switch blockout reading-test lighting and record the active mode on scene.userData for camp daylight scope. */
+  private setBlockoutReadingTestLighting(mode: 'default' | 'bright' | 'dark'): void {
+    this.scene.userData.readingTestLightingMode = mode;
+    if (mode !== 'default') {
+      this.scene.userData.liveUndergroundLightBlend = 0;
+    }
+    this.blockout?.setReadingTestLighting(mode);
   }
 
   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
@@ -1128,7 +1168,7 @@ export class Engine {
 
     if (view === 'msg-bright') {
       // Brightest place: Area 1 sunlit open crate with strong fallback shadow (no panel/card)
-      this.blockout.setReadingTestLighting('bright');
+      this.setBlockoutReadingTestLighting('bright');
       this.scene.background = new THREE.Color(0xe6be8a);
       const msgPos: Vec3 = [INITIAL_TOOL_POSITIONS.prybar[0], INITIAL_TOOL_POSITIONS.prybar[1] + 0.56, INITIAL_TOOL_POSITIONS.prybar[2]];
       this.readingTestMessages = [
@@ -1153,7 +1193,7 @@ export class Engine {
     }
 
     // Darkest place: Area 2/3 unlit tomb entry / door seal (standard soft shadow, no panel/card)
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x070606);
     const msgPos: Vec3 = [0, 1.55, 0.4];
     this.readingTestMessages = [
@@ -1328,8 +1368,42 @@ export class Engine {
     const tools = this.walkSim?.state.tools;
     const torchInWorldHolder = tools?.inventory.torch.location === 'door_seal_holder' ||
       (tools?.inventory.torch.location === 'rides_at' && tools.torchHolderId !== null);
+    const torchOnGroundLit =
+      tools?.inventory.torch.location === 'ground' && Boolean(tools.inventory.torch.lit);
+    const livePlayMode = !this.readingTestView && !this.activePhase3View && Boolean(this.walkSim);
 
-    if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
+    if (livePlayMode) {
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+      }
+      const torchHeldLit =
+        (tools?.inventory.torch.location === 'main_hand' || tools?.inventory.torch.location === 'other_hand') &&
+        Boolean(tools?.inventory.torch.lit);
+      if (handsLight) {
+        if (torchHeldLit) {
+          if (this.blockout && !this.blockout.handsPair.root.visible) {
+            computeStandInTorchPosition(this.camera, this.liveTorchWorldPos);
+            handsLight.position.copy(this.liveTorchWorldPos);
+            handsLight.updateMatrixWorld(true);
+          } else {
+            this.syncCarriedTorchLightWorldPosition();
+          }
+          handsLight.color.setHex(CARRIED_TORCH_COLOR);
+          handsLight.intensity = torchIntensity;
+          handsLight.distance = CARRIED_TORCH_DISTANCE;
+          handsLight.decay = CARRIED_TORCH_DECAY;
+          setCarriedFlameBurning(torchIntensity > 0);
+        } else if (torchInWorldHolder || torchOnGroundLit) {
+          this.syncCarriedTorchLightWorldPosition();
+          setCarriedFlameBurning(false);
+        } else {
+          handsLight.intensity = 0;
+          setCarriedFlameBurning(false);
+        }
+      } else {
+        setCarriedFlameBurning(false);
+      }
+    } else if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
       handsLight.color.setHex(CARRIED_TORCH_COLOR);
       handsLight.intensity = torchIntensity;
@@ -1371,6 +1445,7 @@ export class Engine {
       handsRoot.position.copy(this.camera.position);
       handsRoot.quaternion.copy(this.camera.quaternion);
       handsRoot.updateMatrixWorld(true);
+      this.syncCarriedTorchLightWorldPosition();
     }
   }
 
@@ -1611,7 +1686,7 @@ export class Engine {
     s.mechanisms.dartStonePressed = false;
     s.mechanisms.tombDoorOpenProgress = 1;      // the doorway at the top stands open: its daylight is on
     this.syncBlockoutVisuals();
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.blockout.rampUnit.setDaylightStrength(1.0);
     this.blockout.rampUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);
     this.scene.background = new THREE.Color(0x050507);
@@ -1675,7 +1750,7 @@ export class Engine {
     }
 
     // underground: no daylight; the rooms' own fires light them
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x050507);
     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
     this.sampler.exposure = 1.12;
@@ -1714,7 +1789,7 @@ export class Engine {
 
     // Dark underground gallery lighting + exponential haze + gallery exposure from config/look.json.
     // The far end of the hall falls to black (LOOK): a near-black haze, thick enough to close the last bays.
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x020203);
     this.scene.fog = new THREE.FogExp2(0x020203, 0.05);
     this.sampler.exposure = 1.12;
@@ -1822,7 +1897,7 @@ export class Engine {
     const camSpec = PHASE4_CAMERAS[view];
     if (view === 'camp.test') {
       s.areaId = '1';
-      this.blockout.setReadingTestLighting('bright');
+      this.setBlockoutReadingTestLighting('bright');
       this.scene.background = new THREE.Color(0xdca87c);
       this.scene.fog = new THREE.Fog(
         EXTERIOR_ATMOSPHERE_SPEC.fogColorHex,
@@ -1834,7 +1909,7 @@ export class Engine {
     } else if (view === 'front.test') {
       s.areaId = '2';
       s.mechanisms.tombDoorOpenProgress = 0;
-      this.blockout.setReadingTestLighting('bright');
+      this.setBlockoutReadingTestLighting('bright');
       this.scene.background = new THREE.Color(0xc9966e);
       this.scene.fog = new THREE.FogExp2(0xc48f67, 0.0085);
       this.sampler.exposure = 1.02;
@@ -1846,7 +1921,7 @@ export class Engine {
     } else {
       s.areaId = '3';
       s.mechanisms.tombDoorOpenProgress = 1;
-      this.blockout.setReadingTestLighting('dark');
+      this.setBlockoutReadingTestLighting('dark');
       this.scene.background = new THREE.Color(0x0b0908);
       this.scene.fog = new THREE.FogExp2(0x14100d, 0.018);
       this.sampler.exposure = 1.1;
@@ -1898,7 +1973,7 @@ export class Engine {
       s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
     }
 
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x050507);
     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
     this.sampler.exposure = 1.12;
@@ -1939,7 +2014,7 @@ export class Engine {
     s.mechanisms.scorpionDefeated = true;
     s.mechanisms.burialOilLit = true;
 
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x050507);
     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
     this.sampler.exposure = 1.12;
@@ -2575,7 +2650,7 @@ export class Engine {
         this.carriedTorchActive = false;
         if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
         this.unmountToolsFromHands();
-        this.blockout?.setReadingTestLighting('default');
+        this.setBlockoutReadingTestLighting('default');
         applyExteriorAtmosphere(this.scene);
         this.sampler.exposure = 1.0;
         // Exact P01 Dig Camp camera from world/layout.json (vfov 50 deg -> hfov ~78.3 deg at 16:9)
@@ -2591,7 +2666,7 @@ export class Engine {
         this.carriedTorchActive = false;
         if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
         this.unmountToolsFromHands();
-        this.blockout?.setReadingTestLighting('default');
+        this.setBlockoutReadingTestLighting('default');
         applyExteriorAtmosphere(this.scene);
         this.sampler.exposure = 1.0;
         // Exact P02 Tomb Front camera from world/layout.json (vfov 32.71 deg -> hfov ~54.9 deg at 16:9)
