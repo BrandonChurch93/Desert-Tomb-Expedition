@@ -250,7 +250,17 @@ export function applyKeyroomBlender(
   const swap = (mesh: THREE.Mesh, from: THREE.Mesh): void => {
     swaps.push({ mesh, geometry: mesh.geometry, material: mesh.material });
     mesh.geometry = from.geometry;
-    mesh.material = source(materialName(from), from.geometry.getAttribute('color') !== undefined);
+    // Preserve a non-drawing transform proxy material if mountGildedDoors resolved before loadBridgeKeyroom (Ruling 495a F).
+    const curMat = mesh.material;
+    const isNonDrawingProxy =
+      !Array.isArray(curMat) &&
+      curMat.colorWrite === false &&
+      curMat.depthWrite === false &&
+      curMat.transparent === true &&
+      curMat.opacity === 0;
+    if (!isNonDrawingProxy) {
+      mesh.material = source(materialName(from), from.geometry.getAttribute('color') !== undefined);
+    }
   };
 
   const added = [shell, frames, pedestal];
