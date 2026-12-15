@@ -2697,29 +2697,33 @@
           "unit": "bridge",
           "id": "bridge.far-door-of-the-bridge-room-gilded-frame-and-two",
           "name": "Far door of the bridge room: gilded frame and two gilded leaves",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 5; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge_far_door_gilded.glb",
+              "sha256": "d8ab69edfe211459829c3c303aa038c94593dc7ee8e184f8ba5ce0cbb9b6d621"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_far_door_gilded_albedo.webp",
+              "sha256": "9e500188894fe06238607391e16680e52d29583c34d337b76c1507c31ebcfebb"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_far_door_gilded_roughness.webp",
+              "sha256": "fd13c2e2fafb3853df49f07dd02c2973e13c5152ef0e474e7641ed1b21683d20"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_far_door_gilded_bump.webp",
+              "sha256": "61b3ef335530f00f810e72363133130db8c57a8fec19ba8172c4509d7aed47a5"
+            },
+            {
+              "path": "src/world/bridge/farDoorGildedLoader.ts",
+              "sha256": "8e86ff332cddb13d4116fbae18eaaf2d27e87e668465062430529cc9a00e7fc6"
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
-            },
-            {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
-            },
-            {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
-            },
-            {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "sha256": "756ca2c05f0d2c16976d05374abd98c786aedd5ca34aad39aecefa5d104a52fa"
             }
           ],
           "standInSha256": {
@@ -2729,7 +2733,9 @@
             "src/world/bridge/spec.ts": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5",
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Crafted 712-tri GLB + 512x512 3-zone burnished antique Egyptian gold WebP PBR atlas (sun disc & 18 rays, fluted jambs/lintel/cornice, flanking gilded columns); plain MeshStandardMaterial, 0 new shaders, deferred in bridge_keyroom.",
+          "sourceBranch": "candidate/bridge-far-door-built-513c",
+          "sourceCommit": "f6b4ec223d87cb0890e6c83a604678c4cbbe9ce2"
         },
         {
           "unit": "bridge",

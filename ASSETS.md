@@ -702,3 +702,12 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 - `public/assets/props/brush_normal.png` — 1024×1024 baked tangent-space normal map (652,786 B; playable WebP built by `tools/build-playable-webp.py`).
 - `public/assets/props/brush_orm.png` — 1024×1024 baked ORM map (464,616 B; playable WebP built by `tools/build-playable-webp.py`).
 - Loaded in the browser via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'brush'`, `camp_extras` deferred group in live mode and eagerly in capture mode; manifest `src/hands/assetManifest.ts`) and registered `built` in `parts/PARTS.json`.
+
+
+### Blade Bridge Far Gilded Doorway, Sun Disc, and Flanking Pillars (`bridge.far-door-of-the-bridge-room-gilded-frame-and-two`, Ruling 513i)
+
+- `public/assets/bridge_keyroom/bridge_far_door_gilded.glb` — crafted hammered antique gold doorway surround, flared Egyptian cavetto cornice, domed sun disc with 18 wavy rays, and two 10-sided flanking gilded lotus columns (712 tris, <= 892 stand-in count).
+- `public/assets/bridge_keyroom/bridge_far_door_gilded_albedo.webp` — 512×512 3-zone burnished Egyptian antique amber-gold architectural relief albedo map (sun disc & rays, fluted jambs/lintel/cornice, flanking gilded columns).
+- `public/assets/bridge_keyroom/bridge_far_door_gilded_roughness.webp` — 512×512 burnished antique gold roughness map (gleaming 0.16–0.32 metallic crests, 0.65–0.78 antique bronze crevices).
+- `public/assets/bridge_keyroom/bridge_far_door_gilded_bump.webp` — 512×512 architectural fluting, sun-disc bezel, and hammered planishing bump map.
+- Loaded by `src/world/bridge/index.ts` via `src/world/bridge/farDoorGildedLoader.ts` in the deferred `bridge_keyroom` group (0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs).
