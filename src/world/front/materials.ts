@@ -576,7 +576,11 @@ ${isUnified ? `  if (vFrontSand > 0.5 && wz > 12.8) {
     // Warm backlit desert-exit bounce along the far canyon floor so it merges softly into the sunlit bend
     float exitSandT = clamp((wz - 12.8) * 0.22, 0.0, 1.0);
     deepShadow = mix(deepShadow, vec3(0.76, 0.44, 0.22), exitSandT * exitSandT);
-  }\n` : ''}  vec3 canyonTint = mix(deepShadow, vec3(1.22, 1.05, 0.87), sunFactor);
+  }\n` : `  if (wz > 15.8) {
+    // Release canyonShadowOnly past the inner straight corridor so the sunlit canyon-mouth floor matches Dig Camp's daylight sand
+    float exitMouthT = clamp((wz - 15.8) * 0.14, 0.0, 1.0);
+    deepShadow = mix(deepShadow, vec3(0.76, 0.72, 0.68), exitMouthT);
+  }\n`}  vec3 canyonTint = mix(deepShadow, vec3(1.22, 1.05, 0.87), sunFactor);
   gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
