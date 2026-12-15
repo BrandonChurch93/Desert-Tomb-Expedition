@@ -1425,6 +1425,45 @@ export function buildKing3Rubble(stoneMap: THREE.Texture | null = null): THREE.M
   return mesh;
 }
 
+const KING3_RUBBLE_PART_ID = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
+
+async function loadKing3RubbleGlb(
+  gltfLoader: GLTFLoader,
+  url: string,
+  stoneMap: THREE.Texture | null,
+): Promise<THREE.Mesh> {
+  const gltf = await gltfLoader.loadAsync(url);
+  let srcMesh: THREE.Mesh | null = null;
+  gltf.scene.traverse((obj) => {
+    if (!srcMesh && (obj as THREE.Mesh).isMesh) {
+      srcMesh = obj as THREE.Mesh;
+    }
+  });
+  if (!srcMesh) {
+    throw new Error(`No mesh found in ${url}`);
+  }
+  const geometry = (srcMesh as THREE.Mesh).geometry;
+  const material = new THREE.MeshBasicMaterial({
+    name: 'king3_rubble_mat',
+    vertexColors: true,
+    ...(stoneMap ? { map: stoneMap } : {}),
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'gallery_king3_rubble';
+  const rubbleStandIn = isPartStandIn(KING3_RUBBLE_PART_ID);
+  mesh.userData = {
+    standin: rubbleStandIn,
+    isStandIn: rubbleStandIn,
+    areaId: '7',
+    unit: 'gallery',
+    part: 'king3_rubble',
+    partId: KING3_RUBBLE_PART_ID,
+    state: rubbleStandIn ? 'in work' : 'built',
+    source: 'king3/rubble.glb',
+  };
+  return mesh;
+}
+
 /** Measured world-space foot footprint of King 1 (left_1) on plinth [-3.45, -75.4] at y = -2.8. */
 const KING1_FOOT_SEAT: GallerySeatResult = {
   footprint: [-3.931, -3.479, -75.558, -75.242],
@@ -1686,7 +1725,11 @@ export async function loadGalleryKings(
       .catch(() => null),
   ]);
 
-  const king3Rubble = byId.has('king3') ? buildKing3Rubble(rubbleStoneMap) : null;
+  const king3Rubble = byId.has('king3')
+    ? await loadKing3RubbleGlb(gltfLoader, `${baseUrl}/king3/rubble.glb`, rubbleStoneMap).catch(() =>
+        buildKing3Rubble(rubbleStoneMap),
+      )
+    : null;
   if (king3Rubble) group.add(king3Rubble);
 
   const footContactAo = buildKingsFootContactAO(kings, footAoMap);

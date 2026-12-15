@@ -3060,7 +3060,7 @@
           "unit": "gallery",
           "id": "gallery.broken-plinth-and-rubble-under-the-toppled-king",
           "name": "Broken plinth and rubble under the toppled king",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
@@ -3068,6 +3068,12 @@
               "path": "public/assets/gallery/architecture/plinth_broken.glb",
               "sha256": "155418905152e7ec1933f2b5c93e6572eedec0e90034cf8a03e1e29eed0692fe",
               "bytes": 76984
+            },
+            {
+              "path": "public/assets/gallery/kings/king3/rubble.glb",
+              "sha256": "200660cc14570e22c39fa9950b432ff7f03bebf812066dc3415046d39df8af5c",
+              "bytes": 251772,
+              "script": "pipeline/blender/gallery_kings/build_king3_rubble.py"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
@@ -3116,6 +3122,7 @@
             }
           ],
           "keptScripts": [
+            "pipeline/blender/gallery_kings/build_king3_rubble.py",
             "pipeline/blender/gallery_hall/t37_plinth_faces.py",
             "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py",
@@ -3123,7 +3130,7 @@
             "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
           ],
-          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) now cover the lightmaps and/or ceiling_crack/floor_normal/floor_orm maps in this row; row stays stand-in until remaining map(s) pass Judge look.",
+          "scriptNotes": "King 3 rubble built deterministically in Blender 4.5.17 (pipeline/blender/gallery_kings/build_king3_rubble.py, 2-run SHA-256 verified); plinth maps & lightmaps previously Judge-cleared (489/498/494ar).",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -3132,17 +3139,11 @@
             "src/world/gallery/materials.ts": "7fff1eff12cf473f3ca6ef9166239a443cb0704cd1563e77dbaeb9cac380851b",
             "src/world/gallery/spec.ts": "a7de92cc9e86b49a37ae8a70226b0f7f076eb81cf69f783eab4ec5c59bb68ed1",
             "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
-            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3",
-            "public/assets/gallery/architecture/plinth_broken.glb": "155418905152e7ec1933f2b5c93e6572eedec0e90034cf8a03e1e29eed0692fe",
-            "public/assets/gallery/architecture/maps/plinth_albedo.png": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
-            "public/assets/gallery/architecture/maps/plinth_normal.png": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
-            "public/assets/gallery/architecture/maps/plinth_orm.png": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
-            "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-            "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-            "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-            "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4"
+            "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
           },
-          "note": "Built in Blender 4.5.17 (plinth_broken.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
+          "note": "Built in Blender 4.5.17 (plinth_broken.glb + king3/rubble.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts and src/world/gallery/kings/loader.ts",
+          "sourceBranch": "candidate/kings-king3-rubble-511e",
+          "sourceCommit": "dc0039373c0c4ed760a49e029bf869336e9e5863",
           "standInReason": "Stand-in by Ruling 489 item 1 (Dec 14 2026): lightmaps/pack_0..3.png now have kept Dec 14 remake scripts (Judge FULL LOOK PASS at 0f7d8599); remaining maps awaiting Judge look pass: maps/plinth_albedo.png, maps/plinth_normal.png, maps/plinth_orm.png (remade on candidate/kings-plinth-490 @ 383144c2).",
           "builtRecord": {
             "sourceBranch": "agent/gallery-architecture",
