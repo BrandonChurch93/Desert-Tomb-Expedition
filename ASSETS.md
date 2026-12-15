@@ -564,3 +564,4 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
 
 - **camp.ground-shadows** (38586 B): `public/assets/camp/camp_ground_shadows.png`, `public/assets/camp/camp_ground_shadows_playable.webp`.
+- **hands.in-the-hand-key** (1551192 B; 62844 B added WebP maps): `public/assets/mechanisms/tomb_key.glb`, `public/assets/mechanisms/tomb_key_albedo.webp`, `public/assets/mechanisms/tomb_key_normal.webp`, `public/assets/mechanisms/tomb_key_orm.webp`.
