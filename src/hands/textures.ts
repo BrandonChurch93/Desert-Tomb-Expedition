@@ -888,28 +888,30 @@ export class HandsMaterialLibrary {
 
     this.agedIron = regMat(new THREE.MeshStandardMaterial({
       name: 'hands_aged_iron',
-      color: new THREE.Color('#342e28'),
+      color: new THREE.Color('#5e4428'),
       normalMap: iron.normalMap,
       normalScale: new THREE.Vector2(1.1, 1.1),
-      emissive: new THREE.Color('#e8d8c4'),
+      roughnessMap: iron.roughnessMap,
+      emissive: new THREE.Color('#7a5022'),
       emissiveMap: iron.map,
-      emissiveIntensity: 0.52,
-      roughness: 0.85,
-      metalness: 0.34,
-      envMapIntensity: 0.75,
+      emissiveIntensity: 0.34,
+      roughness: 0.52,
+      metalness: 0.66,
+      envMapIntensity: 0.9,
     }));
 
     this.holderRivetIron = regMat(new THREE.MeshStandardMaterial({
       name: 'hands_holder_rivet_iron',
-      color: new THREE.Color('#4e463e'),
+      color: new THREE.Color('#8c683a'),
       normalMap: iron.normalMap,
       normalScale: new THREE.Vector2(0.9, 0.9),
-      emissive: new THREE.Color('#f0e0cc'),
+      roughnessMap: iron.roughnessMap,
+      emissive: new THREE.Color('#a87436'),
       emissiveMap: iron.map,
-      emissiveIntensity: 0.68,
-      roughness: 0.79,
-      metalness: 0.40,
-      envMapIntensity: 0.85,
+      emissiveIntensity: 0.44,
+      roughness: 0.42,
+      metalness: 0.74,
+      envMapIntensity: 1.0,
     }));
 
     this.wornSteel = regMat(new THREE.MeshStandardMaterial({
