@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadBurialGarlands, type LoadedBurialGarlands } from './garlandsLoader';
 import { BURIAL_BOUNDS, BURIAL_DAIS, BURIAL_SARCOPHAGUS, type Vec3 } from './spec';
 
 export const BURIAL_MUMMY_BASE_URL = '/assets/burial/mummy';
@@ -425,6 +426,7 @@ export interface LoadedBurialProp {
 export interface LoadedBurialMummyProps {
   readonly mummy: LoadedBurialProp;
   readonly treasurePiles: LoadedBurialProp;
+  readonly garlands: LoadedBurialGarlands;
   readonly dispose: () => void;
 }
 
@@ -493,11 +495,6 @@ function createMummyGarlandsAndNecklaces(
   const g = new THREE.Group();
   g.name = 'burial_mummy_garlands_and_beads';
   g.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-
-  const hash = (n: number): number => {
-    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
-    return s - Math.floor(s);
-  };
 
   // Fallback chest surface height y_local(x, z_local)
   const chestY = (x: number, zl: number): number => {
@@ -572,242 +569,14 @@ function createMummyGarlandsAndNecklaces(
   pillowMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
   g.add(pillowMesh);
 
-  // Include the draped pillow mesh in downward surface raycasts so garlands hug both pillow & mummy linen
+  // Include the draped pillow mesh in downward surface raycasts so necklaces hug both pillow & mummy linen
   pillowMesh.updateMatrix();
   pillowMesh.matrixWorld.multiplyMatrices(mummyRoot.matrixWorld, pillowMesh.matrix);
   rayTargets.push(pillowMesh);
 
-  // 1. Lush 3D dried lotus & persea-leaf funerary garlands hugging the mummy linen & pillow (SR1 11)
-  // Custom sculpted pointed, cupped, curled botanical petal (10 triangles, double-sided)
-  const petalGeo = new THREE.BufferGeometry();
-  const petalVerts = new Float32Array([
-    // 0: narrow stem base
-    0.0, 0.0, 0.0,
-    // 1..3: lower-mid cupped cross-section (left, center trough, right)
-    -0.0044, 0.0018, 0.0068,
-     0.0,    0.0005, 0.0072,
-     0.0044, 0.0018, 0.0068,
-    // 4..6: upper-mid tapering cupped blade (curling upward)
-    -0.0033, 0.0044, 0.0138,
-     0.0,    0.0030, 0.0144,
-     0.0033, 0.0044, 0.0138,
-    // 7: crisp pointed curled petal tip
-     0.0,    0.0080, 0.0195,
-  ]);
-  petalGeo.setAttribute('position', new THREE.BufferAttribute(petalVerts, 3));
-  // Base-to-tip botanical occlusion gradient: deep desiccated umber at the cupped stem base,
-  // darker dried-sepia along the inner trough, warming to bleached parchment-ivory at the curled edges/tip (S11 / T100)
-  const petalColors = new Float32Array([
-    // 0: stem base (deep calyx shadow)
-    0.24, 0.17, 0.12,
-    // 1..3: lower-mid cupped cross-section (edges warmer parchment, center trough shaded)
-    0.66, 0.56, 0.44,
-    0.38, 0.30, 0.22,
-    0.66, 0.56, 0.44,
-    // 4..6: upper-mid tapering cupped blade
-    0.94, 0.86, 0.72,
-    0.68, 0.58, 0.46,
-    0.94, 0.86, 0.72,
-    // 7: crisp pointed curled petal tip (sun-bleached dry parchment edge)
-    0.98, 0.90, 0.76,
-  ]);
-  petalGeo.setAttribute('color', new THREE.BufferAttribute(petalColors, 3));
-  petalGeo.setIndex([
-    0, 2, 1,  0, 3, 2,
-    1, 2, 5,  1, 5, 4,
-    2, 3, 6,  2, 6, 5,
-    4, 5, 7,  5, 6, 7,
-  ]);
-  petalGeo.computeVertexNormals();
-
-  const petalMat = new THREE.MeshStandardMaterial({
-    name: 'burial_dried_garland_petal',
-    color: 0xffffff,
-    vertexColors: true,
-    roughness: 0.96,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
-  });
-  petalMat.customProgramCacheKey = () => 'burial.mummy.driedPetal.v2';
-  petalMat.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;\nvarying vec3 vPetalWorldPos;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvPetalLocalPos = position;\n#ifdef USE_INSTANCING\nvPetalWorldPos = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xyz;\n#else\nvPetalWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\n#endif',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vPetalLocalPos;\nvarying vec3 vPetalWorldPos;')
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-        {
-          // Fine longitudinal botanical veins, deep inner blossom cup & trough AO, per-petal desiccated straw/ochre/sepia variation & toasted curled rims (S11 / T100 / T123 / T136 / T156)
-          float vein = abs(fract(vPetalLocalPos.x * 420.0 + vPetalLocalPos.z * 28.0) * 2.0 - 1.0);
-          float tipT = clamp(vPetalLocalPos.z / 0.0195, 0.0, 1.0);
-          float edgeT = clamp(abs(vPetalLocalPos.x) / 0.0042, 0.0, 1.0);
-          vec2 pCell = floor(vPetalWorldPos.xz * 82.0);
-          float pHash = fract(dot(pCell, vec2(0.75487766, 0.56984029)));
-          float pHash2 = fract(dot(pCell + vec2(3.1, 7.3), vec2(0.4132, 0.8291)));
-          float mottle = abs(fract(vPetalLocalPos.z * 78.0 + vPetalLocalPos.x * 145.0 + pHash * 3.7) * 2.0 - 1.0);
-          float cupAo = mix(0.24, 1.0, smoothstep(0.0, 0.52, tipT));
-          float troughAo = 1.0 - 0.30 * (1.0 - edgeT) * smoothstep(0.08, 0.72, tipT);
-          // Shift pale peachy tint into authentic 3,000-year-old desiccated straw-parchment, toasted ochre & dried sepia per petal
-          float pLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-          vec3 dryTint = mix(vec3(0.84, 0.64, 0.38), vec3(1.04, 0.90, 0.64), pHash);
-          dryTint = mix(dryTint, vec3(0.74, 0.54, 0.36), smoothstep(0.65, 1.0, pHash2) * 0.45);
-          vec3 dryCol = mix(diffuseColor.rgb, vec3(pLuma) * dryTint, 0.84) * (0.62 + 0.16 * pHash) * cupAo * troughAo;
-          dryCol *= (0.76 + 0.38 * vein) * (0.84 + 0.28 * mottle);
-          // Paper-thin toasted amber rim translucency near upper blade edges + browned/aged papery tip crisping
-          float rimWarm = smoothstep(0.55, 0.95, edgeT) * smoothstep(0.25, 0.78, tipT) * (1.0 - smoothstep(0.80, 1.0, tipT));
-          dryCol += vec3(0.036, 0.022, 0.008) * rimWarm * (0.6 + 0.4 * pHash);
-          float edgeBrown = smoothstep(0.64, 0.99, edgeT) * smoothstep(0.36, 0.94, tipT);
-          dryCol = mix(dryCol, dryCol * vec3(0.46, 0.33, 0.21), edgeBrown * 0.74);
-          diffuseColor.rgb = max(dryCol, vec3(0.0));
-        }`,
-      );
-  };
-
-  // Dark dried calyx / bud core & narrow dried persea leaf cluster geometry
-  const calyxGeo = new THREE.DodecahedronGeometry(0.0048, 0);
-  calyxGeo.scale(1.05, 0.72, 1.35);
-  const calyxMat = new THREE.MeshStandardMaterial({
-    name: 'burial_dried_garland_calyx',
-    color: 0xffffff,
-    roughness: 0.97,
-    metalness: 0.0,
-  });
-  disposables.push(petalGeo, petalMat, calyxGeo, calyxMat);
-
-  const petalTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
-  const calyxTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: THREE.Vector3; col: THREE.Color }> = [];
-
-  // Museum dried-botanical palette matching SR1 11: weathered bleached parchment, sepia ochre, desiccated umber (T100)
-  const outerPalette = [
-    new THREE.Color(0x988263),
-    new THREE.Color(0x826a4d),
-    new THREE.Color(0x6e573d),
-    new THREE.Color(0x5b442d),
-    new THREE.Color(0x8b7456),
-  ];
-  const innerPalette = [
-    new THREE.Color(0x765d42),
-    new THREE.Color(0x5e4130),
-    new THREE.Color(0x4b2f22),
-    new THREE.Color(0x6b5239),
-    new THREE.Color(0x3f241a),
-  ];
-  const calyxPalette = [
-    new THREE.Color(0x361b15),
-    new THREE.Color(0x28160f),
-    new THREE.Color(0x402418),
-    new THREE.Color(0x4a261d),
-    new THREE.Color(0x322417),
-  ];
-
-  for (const side of [-1, 1] as const) {
-    // Natural meandering lei path hugging beside the mask braids/collar & draping down each shoulder/chest
-    const pathPts: THREE.Vector3[] = [];
-    const steps = 20;
-    for (let k = 0; k <= steps; k++) {
-      const t = k / steps;
-      const zl = -0.91 + t * 0.65;
-      const wave = 0.011 * Math.sin(t * Math.PI * 3.4 + side * 0.7);
-      const x = side * (0.156 + 0.036 * Math.sin(t * Math.PI * 0.85)) + wave;
-      const y = sampleMummySurfaceY(x, zl) + 0.005;
-      pathPts.push(new THREE.Vector3(x, y, zl));
-    }
-    const leiCurve = new THREE.CatmullRomCurve3(pathPts);
-
-    // 48 densely overlapping 3D dried lotus rosettes per side (lush continuous lei)
-    const rosetteCount = 48;
-    for (let c = 0; c < rosetteCount; c++) {
-      const t = c / (rosetteCount - 1);
-      const pt = leiCurve.getPoint(t);
-      const seed = c * 37 + (side < 0 ? 101 : 211);
-      const jx = (hash(seed + 1) - 0.5) * 0.016;
-      const jz = (hash(seed + 2) - 0.5) * 0.014;
-      const cx = pt.x + jx;
-      const cz = pt.z + jz;
-      const cy = sampleMummySurfaceY(cx, cz) + 0.004 + hash(seed + 3) * 0.005;
-      const rosetteScale = 0.78 + hash(seed + 4) * 0.46;
-
-      // Dark dried calyx / bud center & 2 nestled dark leaf bracts per rosette (no exposed bare stick)
-      calyxTransforms.push({
-        pos: new THREE.Vector3(cx, cy + 0.004, cz),
-        rot: new THREE.Euler(hash(seed + 5) * 0.6, hash(seed + 6) * Math.PI * 2, hash(seed + 7) * 0.6),
-        scale: new THREE.Vector3(rosetteScale * 1.15, rosetteScale * 0.9, rosetteScale * 1.15),
-        col: calyxPalette[Math.floor(hash(seed + 8) * calyxPalette.length)]!,
-      });
-      for (let b = 0; b < 2; b++) {
-        const ba = hash(seed + 9 + b * 3) * Math.PI * 2;
-        calyxTransforms.push({
-          pos: new THREE.Vector3(cx + Math.cos(ba) * 0.010, cy + 0.002, cz + Math.sin(ba) * 0.010),
-          rot: new THREE.Euler((hash(seed + 10 + b) - 0.5) * 0.5, ba, (hash(seed + 11 + b) - 0.5) * 0.4),
-          scale: new THREE.Vector3(rosetteScale * 0.65, rosetteScale * 0.42, rosetteScale * 1.55),
-          col: calyxPalette[Math.floor(hash(seed + 12 + b) * calyxPalette.length)]!,
-        });
-      }
-
-      // Outer ring: 7 splayed cupped curled dried petals
-      for (let p = 0; p < 7; p++) {
-        const ang = (p / 7) * Math.PI * 2 + (hash(seed + 20 + p) - 0.5) * 0.38;
-        const pitch = -0.10 - hash(seed + 30 + p) * 0.28; // slightly cupped upward
-        const sc = rosetteScale * (0.82 + hash(seed + 40 + p) * 0.36);
-        petalTransforms.push({
-          pos: new THREE.Vector3(cx + Math.cos(ang) * 0.003, cy + 0.002, cz + Math.sin(ang) * 0.003),
-          rot: new THREE.Euler(pitch, ang, (hash(seed + 50 + p) - 0.5) * 0.30, 'YXZ'),
-          scale: new THREE.Vector3(sc * (0.85 + hash(seed + 60 + p) * 0.35), sc, sc),
-          col: outerPalette[Math.floor(hash(seed + 70 + p) * outerPalette.length)]!,
-        });
-      }
-
-      // Inner ring: 5 upright cupped petals + faded dried-rose accents
-      for (let p = 0; p < 5; p++) {
-        const ang = (p / 5) * Math.PI * 2 + 0.35 + (hash(seed + 80 + p) - 0.5) * 0.42;
-        const pitch = -0.52 - hash(seed + 90 + p) * 0.38; // steeper upright cup
-        const sc = rosetteScale * (0.58 + hash(seed + 100 + p) * 0.28);
-        petalTransforms.push({
-          pos: new THREE.Vector3(cx, cy + 0.004, cz),
-          rot: new THREE.Euler(pitch, ang, (hash(seed + 110 + p) - 0.5) * 0.28, 'YXZ'),
-          scale: new THREE.Vector3(sc, sc, sc),
-          col: innerPalette[Math.floor(hash(seed + 120 + p) * innerPalette.length)]!,
-        });
-      }
-    }
-  }
-
+  // Dried floral garlands are now loaded as a standalone GLB + PBR maps by garlandsLoader.ts
+  // (public/assets/burial/garlands/dried_flower_garlands.glb).
   const dummy = new THREE.Object3D();
-
-  const petalMesh = new THREE.InstancedMesh(petalGeo, petalMat, petalTransforms.length);
-  petalMesh.name = 'burial_mummy_dried_garlands';
-  petalMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-  petalTransforms.forEach((pt, idx) => {
-    dummy.position.copy(pt.pos);
-    dummy.rotation.copy(pt.rot);
-    dummy.scale.copy(pt.scale);
-    dummy.updateMatrix();
-    petalMesh.setMatrixAt(idx, dummy.matrix);
-    petalMesh.setColorAt(idx, pt.col);
-  });
-  petalMesh.instanceMatrix.needsUpdate = true;
-  if (petalMesh.instanceColor) petalMesh.instanceColor.needsUpdate = true;
-  g.add(petalMesh);
-
-  const calyxMesh = new THREE.InstancedMesh(calyxGeo, calyxMat, calyxTransforms.length);
-  calyxMesh.name = 'burial_mummy_dried_calyxes';
-  calyxMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-  calyxTransforms.forEach((ct, idx) => {
-    dummy.position.copy(ct.pos);
-    dummy.rotation.copy(ct.rot);
-    dummy.scale.copy(ct.scale);
-    dummy.updateMatrix();
-    calyxMesh.setMatrixAt(idx, dummy.matrix);
-    calyxMesh.setColorAt(idx, ct.col);
-  });
-  calyxMesh.instanceMatrix.needsUpdate = true;
-  if (calyxMesh.instanceColor) calyxMesh.instanceColor.needsUpdate = true;
-  g.add(calyxMesh);
 
   // 2. Delicate museum beaded necklaces draped cleanly BELOW the collar rim (z_local >= -0.66, zero clipping)
   const cordMat = new THREE.MeshStandardMaterial({
@@ -944,22 +713,25 @@ function createMummyGarlandsAndNecklaces(
   return g;
 }
 
-/** Loads both models and mounts them in the burial unit's group (browser only; needs fetch and images). */
+/** Loads the mummy, offering mounds, and standalone dried flower garlands (browser only; needs fetch and images). */
 export async function loadBurialMummyProps(
   burialGroup: THREE.Object3D,
   options: { readonly baseUrl?: string; readonly fireLitUniform?: { value: number } } = {},
 ): Promise<LoadedBurialMummyProps> {
   const baseUrl = options.baseUrl ?? BURIAL_MUMMY_BASE_URL;
-  const [mummy, treasurePiles] = await Promise.all([
+  const [mummy, treasurePiles, garlands] = await Promise.all([
     loadBurialProp('mummy', burialGroup, baseUrl, options.fireLitUniform),
     loadBurialProp('treasure_piles', burialGroup, baseUrl, options.fireLitUniform),
+    loadBurialGarlands(burialGroup),
   ]);
   return {
     mummy,
     treasurePiles,
+    garlands,
     dispose: (): void => {
       mummy.dispose();
       treasurePiles.dispose();
+      garlands.dispose();
     },
   };
 }

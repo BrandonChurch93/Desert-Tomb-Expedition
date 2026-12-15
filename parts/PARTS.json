@@ -4759,29 +4759,25 @@
           "unit": "burial",
           "id": "burial.dried-flower-garlands",
           "name": "Dried flower garlands",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/garlands/dried_flower_garlands.glb",
+              "sha256": "0bbda0268fc4f7e299eb0b39de1308a55b15d048e3f1cb2789a3024cde5a81ec"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/garlands/dried_flower_garlands_albedo.png",
+              "sha256": "000281b703ba612990db06a6e0e9615679266d7eeecf3494917baf87ba0c77f1"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/garlands/dried_flower_garlands_normal.png",
+              "sha256": "be84eb7bbe745f894aed0e5d736cad48926db30450046555c681b1aaa9069ea3"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
-            },
-            {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/garlands/dried_flower_garlands_orm.png",
+              "sha256": "6de5bccd7e171d114b317aa10163b430603d810a7d27afbf156467886690754b"
             }
           ],
           "standInSha256": {
@@ -4791,7 +4787,15 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built by pipeline/burial/build_dried_flower_garlands.py (two continuous woven dried lotus & persea-leaf garlands, 7,680 tris, 1 draw call + 1024x1024 botanical PBR maps; two-run byte-identical SHA-256), loaded by src/world/burial/garlandsLoader.ts; replaces code-drawn garlands in mummyLoader.ts and hides burial_body_garlands",
+          "script": "pipeline/burial/build_dried_flower_garlands.py",
+          "mapScripts": {
+            "public/assets/burial/garlands/dried_flower_garlands_albedo.png": "pipeline/burial/build_dried_flower_garlands.py",
+            "public/assets/burial/garlands/dried_flower_garlands_normal.png": "pipeline/burial/build_dried_flower_garlands.py",
+            "public/assets/burial/garlands/dried_flower_garlands_orm.png": "pipeline/burial/build_dried_flower_garlands.py"
+          },
+          "sourceBranch": "candidate/burial-garlands-494p",
+          "sourceCommit": "62c4dba0eb9788d831455ee9c4f021715e5071bb"
         }
       ]
     },

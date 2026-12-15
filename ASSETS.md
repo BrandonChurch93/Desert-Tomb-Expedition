@@ -560,3 +560,11 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - **camp.red-rock-cliffs** (127598 B): `public/assets/camp/camp_red_rock_cliffs.glb`, `public/assets/camp/camp_red_rock_cliffs_albedo.webp`, `public/assets/camp/camp_red_rock_cliffs_normal.webp`, `public/assets/camp/camp_red_rock_cliffs_orm.webp`.
 - **camp.dunes-and-sand-ground** (108972 B): `public/assets/camp/camp_sand_dunes.glb`, `public/assets/camp/camp_sand_dunes_albedo.webp`, `public/assets/camp/camp_sand_dunes_normal.webp`, `public/assets/camp/camp_sand_dunes_orm.webp`, `public/assets/camp/camp_desert_pebbles.glb`, `public/assets/camp/camp_desert_pebbles_albedo.webp`, `public/assets/camp/camp_desert_pebbles_normal.webp`, `public/assets/camp/camp_desert_pebbles_orm.webp`.
 - **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
+
+### Burial Chamber Dried Flower Garlands (`burial.dried-flower-garlands`)
+
+- `public/assets/burial/garlands/dried_flower_garlands.glb` — Standalone pure-Python built (`pipeline/burial/build_dried_flower_garlands.py`, zero `bpy`) two continuous woven dried lotus and persea-leaf funerary garlands hugging the wrapped mummy and linen bolster inside the sarcophagus (7,680 tris, 1 draw call, 1 material).
+- `public/assets/burial/garlands/dried_flower_garlands_albedo.png` — 1024×1024 dried botanical atlas albedo map (outer parchment/ochre lotus petals, inner sepia/dried-rose petals, persea leaf bracts, woody calyx buds).
+- `public/assets/burial/garlands/dried_flower_garlands_normal.png` — 1024×1024 tangent-space Y-up botanical vein and scale normal map.
+- `public/assets/burial/garlands/dried_flower_garlands_orm.png` — 1024×1024 ORM map (R=AO, G=Roughness, B=Metalness).
+- Loaded by `src/world/burial/garlandsLoader.ts` (`BURIAL_GARLANDS_URLS`), replacing the code-drawn procedural garlands in `mummyLoader.ts` and hiding code stand-in `burial_body_garlands`. Marked `built` in `parts/PARTS.json`.
