@@ -76,22 +76,22 @@
       "twinBytes": 9630
     },
     "burial/chamber/burial_gold_albedo.png": {
-      "sourceSha256": "b3df0099fe61f1ccc852467f3cc293f372a84c429eb56c30c8cd9af163d0f184",
-      "twinSha256": "118c6935e1775df24df0ac6e16829ff163b3b8ed8632d0b979626888f458f2b9",
-      "sourceBytes": 112067,
-      "twinBytes": 5490
+      "sourceSha256": "ab7fad14487d7190674a912ea9352b6bf16600eca75fb7f81cf8645d8df63277",
+      "twinSha256": "da5236c90e5aa1fd79644286b07cec5926250af15cf6419e4a6644ac6b54b3b0",
+      "sourceBytes": 175530,
+      "twinBytes": 6810
     },
     "burial/chamber/burial_gold_normal.png": {
-      "sourceSha256": "1317dcd44fb89b2e8a6e1539cfadc1a3533dd496a693090b4aafdd8c21164876",
-      "twinSha256": "c7c5e3eb00e860e5fcd6c0f47fd4a719d0d6c3447299f33df360a72ee8433d98",
-      "sourceBytes": 2354318,
-      "twinBytes": 351672
+      "sourceSha256": "90223e896ca94c041eda19ee8b3af6765364e119ad5ae97de22fa44f732bd19c",
+      "twinSha256": "ab7c1d6c5916b8d0bd2e0308dcaecc8aeff7e03e10e69cac3005add4e562a252",
+      "sourceBytes": 2305906,
+      "twinBytes": 368902
     },
     "burial/chamber/burial_gold_orm.png": {
-      "sourceSha256": "77f92b51fbaa23118d4d7ed35ab4869e579f4f42f20af44ec368af8cb6577648",
-      "twinSha256": "00970ef6a527ecdf0e8cba4c3d691de68cf134fb104ef9a92ffa13519919f5a8",
-      "sourceBytes": 869732,
-      "twinBytes": 116402
+      "sourceSha256": "42cdf7a486078a79147d1ba5605ecf53e16b8242cd81942b0b690e25a12826d5",
+      "twinSha256": "48f23c9d01d50820776ac4a6dd36037598296a4792805204ced0725f7753cfef",
+      "sourceBytes": 787323,
+      "twinBytes": 147338
     },
     "burial/chamber/burial_granite_albedo.png": {
       "sourceSha256": "5e5bf14435e8c45d1e10b5134cbaf26af2546edc99c9cbbf76d4ae33352bf991",
@@ -118,16 +118,10 @@
       "twinBytes": 48654
     },
     "burial/chamber/burial_star_albedo.png": {
-      "sourceSha256": "51313533d74ab1a6fe44f0bb16d12f603f017753fe7b61f4c3224e8a38f25426",
-      "twinSha256": "ce451e016540b8d7296c4460de129b5a8e2d6e9dc476fc62e464b2f9d3f27143",
-      "sourceBytes": 107063,
-      "twinBytes": 16528
-    },
-    "burial/chamber/burial_star_normal.png": {
-      "sourceSha256": "1356c41a50cfe68571f5a8e50f8caeaee560bc44f38f13eb9f19c39dce51c60a",
-      "twinSha256": "e2cbb306fe116b57a4795253a958b85a9ec6ea232fc86a94b3ccdc24dca78853",
-      "sourceBytes": 334783,
-      "twinBytes": 14940
+      "sourceSha256": "0aace857c365bb1c2aff4b357b1cf9c28e658abbc9609dc3216c36fce737b810",
+      "twinSha256": "f9b66b873fe07794dba983e1acbda7d161f810d594fedbf5c11ca8a3bc820111",
+      "sourceBytes": 105322,
+      "twinBytes": 16582
     },
     "burial/chamber/burial_stone_albedo.png": {
       "sourceSha256": "54e5571dc108a21242fb6588663b8d6188f25c145853632bb68d4253d2d5470d",
@@ -146,12 +140,6 @@
       "twinSha256": "d1185927236a77ec7527881d82934bd7dd855a943d1830c9d3ff8e673041ad4e",
       "sourceBytes": 144447,
       "twinBytes": 10378
-    },
-    "burial/chamber/burial_trim_normal.png": {
-      "sourceSha256": "e83ab8b8b82e5b363dfd49519fc4f694c49a0bf30435dc71617f1b67fd8ab3c8",
-      "twinSha256": "0e7bea33381cf1294c43f0dfabbf8292be930827870af2bb029d576ec945e691",
-      "sourceBytes": 170158,
-      "twinBytes": 11828
     },
     "burial/mask/mask_albedo.png": {
       "sourceSha256": "49352496ef51b4dc028a6411834dda8bab9bf10cc540e481e82a8f14b70254ad",
@@ -314,6 +302,18 @@
       "twinSha256": "78a2463ec0c3c7ea0ac904ba91fd697803e5a739de11bbdd1be85edca82b6ac8",
       "sourceBytes": 457060,
       "twinBytes": 65064
+    },
+    "escape/maps/fallen_king_waist_break_normal.png": {
+      "sourceSha256": "f7f34314af742679f68bb984bff0f589f592aff9ddf99210cd9daf6082603d8c",
+      "twinSha256": "9e750f1957d994f756469064c6b2e229d3654b61ab4e6f10031e6ac25d66481b",
+      "sourceBytes": 116189,
+      "twinBytes": 12932
+    },
+    "escape/maps/fallen_king_waist_break_orm.png": {
+      "sourceSha256": "bc0e36fb90061bb1a5784f228f8d33409b435c10972d09bc397c0d5f378787a2",
+      "twinSha256": "d526fdebc7b8936154417fd4012cd0ca9a3887233a723abe8d6074384a33dd3d",
+      "sourceBytes": 114831,
+      "twinBytes": 19554
     },
     "escape/maps/falling_blocks_albedo.png": {
       "sourceSha256": "966168084f681e2db59b6c0c7c46dbe0c46f8ce3cf61a7651b6299d0afc8ebf6",
