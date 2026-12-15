@@ -703,6 +703,16 @@ export function archLightLayersWantedAtLoad(layers: readonly unknown[]): number[
   return layers.map((_, i) => i);
 }
 
+/**
+ * The parts of the placement file whose files the hall fetches and builds, in the placement file's order.
+ * The made crack line (ceiling_crack.glb and its three maps) is left out while the opening with depth
+ * (polish.ts) is drawn at its place: it was fetched, built and then hidden on every load, so it cost a download
+ * and memory and was never on screen. Its place in the placement file is still what the opening is hung from.
+ */
+export function archPartsFetched(partNames: readonly string[], openingDrawn: boolean): string[] {
+  return partNames.filter((partName) => !(openingDrawn && partName === 'ceiling_crack'));
+}
+
 /** Loads the hall from the site's own public/ folder. */
 export async function loadGalleryArchitecture(
   options: {
@@ -969,7 +979,8 @@ export async function loadGalleryArchitecture(
   // Solid things are drawn in the order their materials were made, and where two parts of the stone meet at one
   // depth in a pixel the later one wins it: built as each file arrived, single pixels at the stone's joints changed
   // from page to page with the order of arrival (measured in reports/gallery, quality 3, stone build order).
-  const partEntries = [...byPart.entries()];
+  const partsFetched = new Set(archPartsFetched([...byPart.keys()], opening !== null));
+  const partEntries = [...byPart.entries()].filter(([partName]) => partsFetched.has(partName));
   const partFiles = await Promise.all(
     partEntries.map(([partName]) => {
       const def = placement.parts[partName];
@@ -1120,8 +1131,6 @@ export async function loadGalleryArchitecture(
       mesh.receiveShadow = false;
       if (def.alpha) mesh.renderOrder = 5;
       else if (partName === 'sand') mesh.renderOrder = 2;
-      // the flat crack line gives way to the opening with depth (polish.ts)
-      if (partName === 'ceiling_crack' && opening) mesh.visible = false;
       const archPartId = ARCH_PART_IDS[partName] ?? null;
       const archStandIn = isPartStandIn(archPartId);
       mesh.userData = {
