@@ -2463,6 +2463,44 @@
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+        },
+        {
+          "unit": "treasury",
+          "id": "treasury.cobwebs",
+          "name": "Cobwebs",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "count: treasury ceiling/wall corners; areas: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png; split from ramp.cobwebs under Ruling 512m #3",
+          "files": [
+            {
+              "path": "src/world/treasury/geometry.ts",
+              "sha256": "5aa5fb44d856b4bfb18af50c25e1db219fd146d170c22a164f02475ebf606d04"
+            },
+            {
+              "path": "src/world/treasury/index.ts",
+              "sha256": "00cf69100008233ccf06f96feadefb3b55425b3585e0c8ed0f5d8d80297aea4e"
+            },
+            {
+              "path": "src/world/treasury/materials.ts",
+              "sha256": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7"
+            },
+            {
+              "path": "src/world/treasury/spec.ts",
+              "sha256": "956c2836bb0e675c668b621d255d44f330ee07952fccfd996387e0028469944e"
+            },
+            {
+              "path": "src/world/treasury/textures.ts",
+              "sha256": "2ae706346c45360d3afe2a6f77966f684cb678de773a0fa8d5b902c341ef3d2b"
+            }
+          ],
+          "standInSha256": {
+            "src/world/treasury/geometry.ts": "5aa5fb44d856b4bfb18af50c25e1db219fd146d170c22a164f02475ebf606d04",
+            "src/world/treasury/index.ts": "00cf69100008233ccf06f96feadefb3b55425b3585e0c8ed0f5d8d80297aea4e",
+            "src/world/treasury/materials.ts": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7",
+            "src/world/treasury/spec.ts": "956c2836bb0e675c668b621d255d44f330ee07952fccfd996387e0028469944e",
+            "src/world/treasury/textures.ts": "2ae706346c45360d3afe2a6f77966f684cb678de773a0fa8d5b902c341ef3d2b"
+          },
+          "note": "Staging in code; planned Blender cobwebs model and baked maps queued under Ruling 512m #3-#4"
         }
       ]
     },
