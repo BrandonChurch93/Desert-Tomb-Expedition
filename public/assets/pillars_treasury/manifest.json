@@ -9,7 +9,7 @@
  ],
  "emissive": false,
  "totals": {
-  "triangles": 20668,
+  "triangles": 20774,
   "drawCalls": 2,
   "glbMb": 0.645,
   "textureMb": 15.442
@@ -19,11 +19,11 @@
    "id": "hall_pillars",
    "glb": {
     "file": "hall_pillars.glb",
-    "bytes": 391948,
-    "mb": 0.392,
-    "sha256": "6761e2585cd994514c6ed5380f04dd87a46e0d2df6038cbbcd99d78f6bd766ff"
+    "bytes": 351512,
+    "mb": 0.352,
+    "sha256": "62e4031f6fa67f1aa68b616ac950c42af048751abd57fd86d54aeab6ab5c4b25"
    },
-   "triangles": 13730,
+   "triangles": 13836,
    "drawCalls": 1,
    "textures": {
     "albedo": {
