@@ -376,14 +376,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const loadNearKings = async (): Promise<void> => {
     if (!nearKingsPromise) {
-      nearKingsPromise = startKingsSubset(['king7', 'king6', 'king2'], false);
+      nearKingsPromise = startKingsSubset(['king7', 'king2'], false);
     }
     await nearKingsPromise;
   };
 
   const loadFarKings = async (): Promise<void> => {
     if (!farKingsPromise) {
-      farKingsPromise = startKingsSubset(['king3', 'king8', 'king4', 'king5'], false);
+      farKingsPromise = startKingsSubset(['king6', 'king3', 'king8', 'king4', 'king5'], false);
     }
     await farKingsPromise;
   };

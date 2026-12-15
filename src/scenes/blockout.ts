@@ -409,18 +409,15 @@ export class BlockoutScene {
 
     if (this.deferInterior) {
       // Load camp extras (horizon, hands, tools, camp props) inside the first-load gate
-      // so zero camp meshes pop in at spawn; then kick off the walk-order prefetch chain.
+      // so zero camp meshes pop in at spawn; the caller starts the walk-order prefetch chain
+      // after the loading screen clears.
       this.startCampExtrasLoad(55.0);
       const campExtrasPromise = this.deferredGroups.get('camp_extras')?.promise ?? Promise.resolve();
       this.firstCampReady = Promise.all([
         this.campUnit?.assetsReady ?? Promise.resolve(null),
         this.frontUnit?.assetsReady ?? Promise.resolve(null),
         campExtrasPromise,
-      ]).then(() => {
-        if (!this.disposed) {
-          this.startPrefetchChain();
-        }
-      });
+      ]).then(() => undefined);
     } else {
       this.firstCampReady = Promise.resolve();
     }
@@ -791,13 +788,7 @@ export class BlockoutScene {
         return this.triggerDeferredGroup('ramp_corridors', z, async () => {
           await runSerializedLiveBuild('ramp', () => this.buildRampArea());
           const corrP = this.startCorridorsLoad();
-          const urnPropsP = dressWorldWithPropsInBrowser(this.root, {
-            placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId === 'urn_terracotta'),
-            isDisposed: () => this.disposed,
-          }).then((dressed) => {
-            if (dressed) this.disposables.push(dressed);
-          });
-          await Promise.all([this.rampUnit?.bakedReady, corrP, urnPropsP]);
+          await Promise.all([this.rampUnit?.bakedReady, corrP]);
           void this.prepareGroupTree(this.rampUnit?.group);
         });
       case 'pillars_treasury':
@@ -811,7 +802,7 @@ export class BlockoutScene {
             for (const item of loaded) this.disposables.push(item);
           });
           const treasuryPropsP = dressWorldWithPropsInBrowser(this.root, {
-            placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId !== 'urn_terracotta'),
+            placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId !== 'canopic_jar'),
             isDisposed: () => this.disposed,
           }).then((dressed) => {
             if (dressed) this.disposables.push(dressed);
@@ -857,10 +848,17 @@ export class BlockoutScene {
       case 'burial':
         return this.triggerDeferredGroup('burial', z, async () => {
           await runSerializedLiveBuild('burial', () => this.buildBurialArea());
+          const burialPropsP = dressWorldWithPropsInBrowser(this.root, {
+            placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId === 'canopic_jar'),
+            isDisposed: () => this.disposed,
+          }).then((dressed) => {
+            if (dressed) this.disposables.push(dressed);
+          });
           await Promise.all([
             this.burialUnit?.chamberReady,
             this.burialUnit?.mummyReady,
             this.burialUnit?.maskReady,
+            burialPropsP,
           ]);
           void this.prepareGroupTree(this.burialUnit?.group);
         });
@@ -918,9 +916,33 @@ export class BlockoutScene {
     this.prefetchChainStarted = true;
     void (async () => {
       if (this.disposed) return;
-      await this.triggerGroupById('ramp_corridors', null);
+      const waitUpTo = (p: Promise<void>, ms: number): Promise<void> => {
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        const delay = new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, ms);
+        });
+        return Promise.race([p, delay]).finally(() => {
+          if (timer !== null) clearTimeout(timer);
+        });
+      };
+      // Stage 1-2 (Doors 1-4): give ramp_corridors 6 s solo, overlap pillars_treasury until both
+      // Door 1 and Door 2 are ready (~11 s), then give bridge_keyroom a 3 s head start before
+      // gallery_hall and gallery_kings_near join so Doors 1-4 all clear cleanly ahead of a
+      // non-stop 3.5 m/s walker (Ruling 498o).
+      const rampP = this.triggerGroupById('ramp_corridors', null);
+      await waitUpTo(rampP, 6000);
       if (this.disposed) return;
-      const drainTwo = async (queue: readonly string[]): Promise<void> => {
+      const pillarsP = this.triggerGroupById('pillars_treasury', null);
+      await Promise.all([rampP, pillarsP]);
+      if (this.disposed) return;
+      const bridgeP = this.triggerGroupById('bridge_keyroom', null);
+      await waitUpTo(bridgeP, 3000);
+      if (this.disposed) return;
+      const galleryHallP = this.triggerGroupById('gallery_hall', null);
+      const galleryNearP = this.triggerGroupById('gallery_kings_near', null);
+      await Promise.all([bridgeP, galleryHallP, galleryNearP]);
+      if (this.disposed) return;
+      const drainN = async (concurrency: number, queue: readonly string[]): Promise<void> => {
         let cursor = 0;
         const worker = async (): Promise<void> => {
           while (!this.disposed && cursor < queue.length) {
@@ -928,13 +950,10 @@ export class BlockoutScene {
             await this.triggerGroupById(nextId, null);
           }
         };
-        await Promise.all([worker(), worker()]);
+        await Promise.all(Array.from({ length: concurrency }, () => worker()));
       };
-      // Stage 2 (Doors 2-4): give 100% of the pipe to Doors 2-4 before pulling Door 5 rooms.
-      await drainTwo(['pillars_treasury', 'bridge_keyroom', 'gallery_hall', 'gallery_kings_near']);
-      if (this.disposed) return;
       // Stage 3a (Door 5): pull scorpion and burial right after gallery_kings_near, ahead of gallery_kings_far.
-      await drainTwo(['gallery_scorpion', 'burial']);
+      await drainN(2, ['gallery_scorpion', 'burial']);
       if (this.disposed) return;
       // Stage 3b (Post-Door-5): pull escape solo before gallery_kings_far so the small escape
       // textures/meshes (sand_flood_*.webp, fallen_king_waist_break.glb + albedo) finish before
