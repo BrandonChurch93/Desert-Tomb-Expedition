@@ -647,17 +647,19 @@ export async function measureGalleryStandinsInFrame(
     await s.call('setFormat', width, height, 30);
     for (const view of views) {
       await s.call('still', view);
+      // Ruling 530c(4): query standinsInView before enabling the standins material swap.
+      const inView = await s.call('standinsInView');
       await s.call('setDiagnostic', 'standins');
       await s.call('draw');
       const px = await s.pixels();
       const counts = countStandInPixels(px.data, px.width, px.height);
-      const inView = await s.call('standinsInView');
       await s.call('setDiagnostic', null);
       results.push({
         view,
         ...counts,
         totalVisibleMeshes: inView?.totalVisibleMeshes ?? 0,
         parts: Array.isArray(inView?.parts) ? inView.parts : [],
+        overlays: Array.isArray(inView?.overlays) ? inView.overlays : [],
       });
     }
   } finally {
