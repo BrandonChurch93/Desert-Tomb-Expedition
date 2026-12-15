@@ -145,6 +145,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     lights.push(light);
   }
 
+  const exitHazeMesh = built.meshes.find((m) => m.name === 'keyroom_exit_haze') ?? null;
   let areTorchesLit = options.torchesLit ?? true;
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
@@ -461,6 +462,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
     built.dustSheetsMesh.visible = areTorchesLit;
     built.dustMotesMesh.visible = areTorchesLit;
+    if (exitHazeMesh) {
+      exitHazeMesh.visible = areTorchesLit;
+    }
   };
 
   const update = (t: number): void => {
@@ -584,7 +588,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             }
             // Replace clean uniform brick-wallpaper on bk_keyroom_shell with rough-hewn chipped ashlar +
             // world-space torch soot plumes and corner/ceiling/floor grime baked into existing COLOR_0 (0 ms cost).
-            const weatheredBySrc = new Map<string, THREE.MeshStandardMaterial>();
+            // Matte sandstone (roughness 0.98, metalness 0.0) uses MeshLambertMaterial, reusing the existing
+            // Lambert+normalMap+vertexColors shader program (0 new shaders) to win back steady-state frame time.
+            const weatheredBySrc = new Map<string, THREE.MeshLambertMaterial>();
             for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes']) {
               const node = group.getObjectByName(nodeName);
               if (!node) continue;
@@ -595,31 +601,39 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                   const cacheKey = `${nodeName}:${srcMat.uuid}`;
                   let weathered = weatheredBySrc.get(cacheKey);
                   if (!weathered) {
-                    weathered = srcMat.clone();
+                    let map = srcMat.map;
+                    let normalMap = srcMat.normalMap;
+                    let normalScale = srcMat.normalScale.clone();
+                    let colorHex = 0x7c7265;
+                    let vertexColors = srcMat.vertexColors;
                     if (nodeName === 'bk_keyroom_shell' && srcMat.name === 'bk_sandstone_blocks') {
-                      weathered.map = atlas.shellAshlarMap;
-                      weathered.normalMap = atlas.shellAshlarNormal;
-                      weathered.normalScale = new THREE.Vector2(0.78, 0.78);
-                      weathered.color.setHex(0xc8c2b8);
+                      map = atlas.shellAshlarMap;
+                      normalMap = atlas.shellAshlarNormal;
+                      normalScale = new THREE.Vector2(0.78, 0.78);
+                      colorHex = 0xd2ccc1;
                     } else if (srcMat.name === 'bk_sandstone_slab') {
                       if (nodeName === 'bk_keyroom_doorframes') {
-                        weathered.map = atlas.monolithStoneMap;
-                        weathered.normalMap = atlas.monolithStoneNormal;
-                        weathered.normalScale = new THREE.Vector2(1.22, 1.22);
-                        weathered.color.setHex(0xbcb1a0);
-                        weathered.vertexColors = true;
+                        map = atlas.monolithStoneMap;
+                        normalMap = atlas.monolithStoneNormal;
+                        normalScale = new THREE.Vector2(1.22, 1.22);
+                        colorHex = 0xc5baa8;
+                        vertexColors = true;
                       } else {
-                        weathered.map = atlas.frameStoneMap;
-                        weathered.normalMap = atlas.frameStoneNormal;
-                        weathered.normalScale = new THREE.Vector2(0.74, 0.74);
-                        weathered.color.setHex(0xcac6be);
+                        map = atlas.frameStoneMap;
+                        normalMap = atlas.frameStoneNormal;
+                        normalScale = new THREE.Vector2(0.74, 0.74);
+                        colorHex = 0xd4d0c7;
                       }
-                    } else {
-                      weathered.color.setHex(0x766d60);
                     }
-                    weathered.roughness = 0.98;
-                    weathered.metalness = 0.0;
-                    weathered.needsUpdate = true;
+                    weathered = new THREE.MeshLambertMaterial({
+                      name: srcMat.name,
+                      map,
+                      normalMap,
+                      normalScale,
+                      color: colorHex,
+                      vertexColors,
+                      side: srcMat.side,
+                    });
                     weatheredBySrc.set(cacheKey, weathered);
                     clonedShellMaterials.push(weathered);
                   }
