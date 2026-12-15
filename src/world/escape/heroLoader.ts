@@ -17,7 +17,7 @@ import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
 import { shapeDoorwayMasonry, finishDoorwayMasonry } from './doorwayMasonry';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 import { acquireSharedKing2Assets } from '../gallery/kings/loader';
-import { registerKingLod } from '../gallery/kings/lod';
+import { isKingsLightTierActive, registerKingLod } from '../gallery/kings/lod';
 
 export type EscapeHeroAssetId =
   | 'fractured_lintels'
@@ -829,12 +829,15 @@ async function loadFallenKingHeroAsset(
   dispose: () => void;
 }> {
   const kingsBase = '/assets/gallery/kings';
+  const useLightKing = isKingsLightTierActive();
   const [sharedKing2, roughGltf] = await Promise.all([
     acquireSharedKing2Assets(kingsBase, gltfLoader, texLoader),
-    gltfLoader.loadAsync(`${kingsBase}/king2/king2_rough.glb`).catch((err) => {
-      console.warn('[escape.heroLoader] rough LOD load failed for escape_fallen_king:', err);
-      return null;
-    }),
+    useLightKing
+      ? Promise.resolve(null)
+      : gltfLoader.loadAsync(`${kingsBase}/king2/king2_rough.glb`).catch((err) => {
+          console.warn('[escape.heroLoader] rough LOD load failed for escape_fallen_king:', err);
+          return null;
+        }),
   ]);
   const { gltf, albedo, orm } = sharedKing2;
 

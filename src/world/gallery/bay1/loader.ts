@@ -15,6 +15,7 @@ import {
   type GalleryEnvCapture,
 } from '../lighting';
 import { KING_NORMAL_SCALE } from '../kings/surface';
+import { isKingsLightTierActive, prepareLightKingGeometry } from '../kings/lod';
 import { torchFlicker } from '../architecture/loader';
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
@@ -275,8 +276,10 @@ export async function loadGalleryBay1(
   const meshes: THREE.Mesh[] = [];
   const disposables: Array<{ dispose(): void }> = [king1LmTex, ...extraDisposables];
 
+  const useLightKing = isKingsLightTierActive();
   for (const part of BAY1_PARTS) {
-    const glbUrl = part.glb.replace(BAY1_BASE_URL, baseUrl);
+    const rawGlb = useLightKing ? part.glb.replace(/\.glb$/i, '_light.glb') : part.glb;
+    const glbUrl = rawGlb.replace(BAY1_BASE_URL, baseUrl);
     const albUrl = part.albedo.replace(BAY1_BASE_URL, baseUrl);
     const norUrl = part.normal.replace(BAY1_BASE_URL, baseUrl);
     const ormUrl = part.orm.replace(BAY1_BASE_URL, baseUrl);
@@ -287,6 +290,9 @@ export async function loadGalleryBay1(
       loadTexture(texLoader, norUrl, THREE.NoColorSpace, false),
       loadTexture(texLoader, ormUrl, THREE.NoColorSpace, false),
     ]);
+    if (useLightKing) {
+      prepareLightKingGeometry(gltf);
+    }
     disposables.push(albedoTex, normalTex, ormTex);
 
     const mat = new THREE.MeshStandardMaterial({

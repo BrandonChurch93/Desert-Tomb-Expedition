@@ -7,6 +7,7 @@ import { Engine, type SceneKind } from './core/engine';
 import { realNowMs } from './core/realtime';
 import { frameInterface } from './capture/interface';
 import { PRESETS, TIERS, repair } from './capture/presets';
+import { detectKingsLightFlag, setKingsLightTier } from './world/gallery/kings/lod';
 import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
@@ -89,6 +90,7 @@ async function start() {
   const sceneKind = repair('scene', q.get('scene'), SCENES, 'blockout') as SceneKind;
   const preset = repair('preset', q.get('preset'), PRESETS, PRESETS[0]);
   const tier = repair('tier', q.get('tier'), TIERS, 'rough') as any;
+  setKingsLightTier(detectKingsLightFlag(q));
   let seed = config.seed;
   if (q.get('seed') !== null) {
     const n = Number(q.get('seed'));

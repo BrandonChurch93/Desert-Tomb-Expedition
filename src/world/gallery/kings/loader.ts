@@ -40,7 +40,11 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { KING_NORMAL_SCALE } from './surface';
-import { registerKingLod } from './lod';
+import {
+  isKingsLightTierActive,
+  prepareLightKingGeometry,
+  registerKingLod,
+} from './lod';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
@@ -834,17 +838,21 @@ export async function acquireSharedKing2Assets(
   gltfLoader: GLTFLoader = new GLTFLoader(),
   texLoader: THREE.TextureLoader = new THREE.TextureLoader(),
 ): Promise<SharedKing2Assets> {
+  const useLight = isKingsLightTierActive();
+  const cacheKey = `${baseUrl}|${useLight ? 'light' : 'full'}`;
+  const king2Glb = useLight ? `${baseUrl}/king2/king2_light.glb` : `${baseUrl}/king2/king2.glb`;
   let entry = sharedKing2Cache;
-  if (!entry || entry.baseUrl !== baseUrl) {
+  if (!entry || entry.baseUrl !== cacheKey) {
     entry = {
-      baseUrl,
+      baseUrl: cacheKey,
       refs: 0,
       resolved: null,
       promise: Promise.all([
-        gltfLoader.loadAsync(`${baseUrl}/king2/king2.glb`),
+        gltfLoader.loadAsync(king2Glb),
         loadTexture(texLoader, `${baseUrl}/king2/king2_albedo.webp`, THREE.SRGBColorSpace),
         loadTexture(texLoader, `${baseUrl}/king2/king2_orm.webp`, THREE.NoColorSpace),
       ]).then(([gltf, albedo, orm]) => {
+        if (useLight) prepareLightKingGeometry(gltf);
         const res = { gltf, albedo, orm };
         if (entry) entry.resolved = res;
         return res;
@@ -916,7 +924,9 @@ async function loadSingleKing(
       ])
     : [null, null, null];
 
-  const roughGlbPromise = spec.roughGlb
+  const useLightKing = isKingsLightTierActive();
+  const glbRel = useLightKing ? spec.glb.replace(/\.glb$/i, '_light.glb') : spec.glb;
+  const roughGlbPromise = !useLightKing && spec.roughGlb
     ? gltfLoader.loadAsync(`${baseUrl}/${spec.roughGlb}`).catch((err) => {
         console.warn(`[gallery.kings] rough LOD load failed for ${spec.id}:`, err);
         return null;
@@ -926,7 +936,10 @@ async function loadSingleKing(
   const [gltf, albedo, normalMap, orm, resolvedFireLayers, roughGltf] = usesSharedKing2
     ? [sharedKing2!.gltf, sharedKing2!.albedo, normal!, sharedKing2!.orm, fireLayers!, await roughGlbPromise]
     : await Promise.all([
-        gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
+        gltfLoader.loadAsync(`${baseUrl}/${glbRel}`).then((loaded) => {
+          if (useLightKing) prepareLightKingGeometry(loaded);
+          return loaded;
+        }),
         loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
         loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
         loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
