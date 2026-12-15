@@ -73,6 +73,8 @@ export const PLAYABLE_WEBP_PATHS: ReadonlySet<string> = new Set([
   'front/slot_canyon_albedo.png',
   'front/slot_canyon_normal.png',
   'front/slot_canyon_orm.png',
+  'front/tomb_door_albedo.png',
+  'front/tomb_door_normal.png',
   'front/tomb_facade_albedo.png',
   'front/tomb_facade_normal.png',
   'front/tomb_facade_orm.png',

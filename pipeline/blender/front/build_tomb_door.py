@@ -5,11 +5,11 @@ socket ring (`front.tomb-door-slab-with-its-round-socket-ring`).
 
 Generates:
   - public/assets/front/tomb_door_slab.glb
-  - public/assets/front/tomb_door_albedo.png   (offline script-synthesised)
-  - public/assets/front/tomb_door_normal.png   (offline script-synthesised)
-  - public/assets/front/tomb_door_orm.png      (offline script-synthesised)
+  - public/assets/front/tomb_door_albedo.png   (512x512 offline script-synthesised)
+  - public/assets/front/tomb_door_normal.png   (512x512 offline script-synthesised)
+  - public/assets/front/tomb_door_orm.png      (512x512 offline script-synthesised)
 
-Local geometry bounds match `front_door_slab_hero` in tomb_front_hero.glb:
+Local geometry bounds match `front_door_slab_hero`:
   x in [-0.67, +0.67], y in [-2.06, +1.90], z in [-0.17, +0.195]
 Node translation: [0, 1.60, 0.15] (y driven dynamically by entrySlab.position.y).
 Round solar-seal socket ring centered at local (0, -0.60) -> world y = 1.00 closed.
@@ -71,7 +71,7 @@ class MeshBuilder:
         return idx
 
     @staticmethod
-    def _box_uv(p: Tuple[float, float, float], n: Tuple[float, float, float], scale: float = 0.55) -> Tuple[float, float]:
+    def _box_uv(p: Tuple[float, float, float], n: Tuple[float, float, float], scale: float = 0.52) -> Tuple[float, float]:
         ax, ay, az = abs(n[0]), abs(n[1]), abs(n[2])
         if ay >= ax and ay >= az:
             return (p[0] * scale, p[2] * scale)
@@ -87,7 +87,7 @@ class MeshBuilder:
         p3: Tuple[float, float, float],
         outward_hint: Tuple[float, float, float],
         col_fn,
-        uv_scale: float = 0.55,
+        uv_scale: float = 0.52,
     ) -> None:
         ex, ey, ez = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
         fx, fy, fz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
@@ -111,43 +111,6 @@ class MeshBuilder:
         i3 = self._add_vertex(p3, fn, self._box_uv(p3, fn, uv_scale), col_fn(p3))
         self.indices.extend((i0, i1, i2, i0, i2, i3))
 
-    def add_box(
-        self,
-        cx: float,
-        cy: float,
-        cz: float,
-        sx: float,
-        sy: float,
-        sz: float,
-        col_fn,
-        weather: float = 0.004,
-        seed: float = 1.0,
-    ) -> None:
-        hx, hy, hz = sx * 0.5, sy * 0.5, sz * 0.5
-        corners = []
-        for dx, dy, dz in [
-            (-hx, -hy, -hz), (+hx, -hy, -hz), (+hx, -hy, +hz), (-hx, -hy, +hz),
-            (-hx, +hy, -hz), (+hx, +hy, -hz), (+hx, +hy, +hz), (-hx, +hy, +hz),
-        ]:
-            wx, wy, wz = cx + dx, cy + dy, cz + dz
-            if weather > 0.0:
-                d = _fbm3(wx * 1.9, wy * 1.9, wz * 1.9, seed) * weather
-                wx += d * 0.6
-                wy += d * 0.4
-                wz += d * 0.5
-            corners.append((wx, wy, wz))
-        center = (cx, cy, cz)
-        for a, b, d, e in [
-            (3, 2, 6, 7), (1, 0, 4, 5), (2, 1, 5, 6), (0, 3, 7, 4), (7, 6, 5, 4), (0, 1, 2, 3),
-        ]:
-            p0, p1, p2, p3 = corners[a], corners[b], corners[d], corners[e]
-            fc = (
-                (p0[0] + p1[0] + p2[0] + p3[0]) * 0.25 - center[0],
-                (p0[1] + p1[1] + p2[1] + p3[1]) * 0.25 - center[1],
-                (p0[2] + p1[2] + p2[2] + p3[2]) * 0.25 - center[2],
-            )
-            self.add_quad_outward(p0, p1, p2, p3, fc, col_fn)
-
     def add_annular_ring(
         self,
         cx: float,
@@ -160,17 +123,17 @@ class MeshBuilder:
         seg: int,
         col_fn,
     ) -> None:
-        """Add a crisp chamfered 3D circular stone ring (outer bevel, front face, inner bevel)."""
-        # Profile points (r, z) going CCW around cross-section in RZ plane
+        """Add a crisp chamfered 3D circular carved sandstone ring."""
+        b_out = min(bevel, (r_out - r_in) * 0.35, (z_front - z_back) * 0.45)
+        b_in = min(bevel * 0.85, (r_out - r_in) * 0.35, (z_front - z_back) * 0.45)
         prof = [
             (r_out, z_back),
-            (r_out, z_front - bevel),
-            (r_out - bevel, z_front),
-            (r_in + bevel, z_front),
-            (r_in, z_front - bevel),
+            (r_out, z_front - b_out),
+            (r_out - b_out, z_front),
+            (r_in + b_in, z_front),
+            (r_in, z_front - b_in),
             (r_in, z_back),
         ]
-        # Compute center of cross-section for outward normal hint
         r_mid = 0.5 * (r_in + r_out)
         z_mid = 0.5 * (z_back + z_front)
         n_p = len(prof)
@@ -200,121 +163,218 @@ def _make_door_color_fn():
     def col_fn(p: Tuple[float, float, float]) -> Tuple[float, float, float]:
         x, y, z = p
         r = math.hypot(x, y - wheel_cy)
-        grain = _fbm3(x * 3.4, y * 2.9, z * 4.0, 17.0) * 0.045
+        grain = _fbm3(x * 3.1, y * 2.5, z * 3.8, 17.0) * 0.032
+        strata = math.sin(y * 7.5 + _fbm3(x * 1.4, y * 1.1, 0.0, 9.0) * 1.8) * 0.018
         ao = 0.0
-
-        # Portal jamb edge shadow along left & right door edges (|x| > 0.52)
-        if abs(x) > 0.50:
-            ao += min(1.0, (abs(x) - 0.50) / 0.17) * 0.22
-
-        # Upper lintel soffit shadow at top of door (y > 1.30)
-        if y > 1.25:
-            ao += min(1.0, (y - 1.25) / 0.65) * 0.20
-
-        # Lower sand-drift threshold contact darkening (y < -1.45)
-        if y < -1.40:
-            ao += min(1.0, (-1.40 - y) / 0.66) * 0.28
-
-        # Central twin-leaf vertical groove AO (outside the solar seal)
-        if r > 0.42 and abs(x) < 0.055 and z > 0.12:
-            ao += (1.0 - abs(x) / 0.055) * 0.26
-
-        # Upper recessed rectangular cartouche panel border groove
-        if 0.12 < y < 1.38 and abs(x) < 0.48 and z > 0.12:
-            d_edge = min(abs(abs(x) - 0.42), abs(y - 0.18), abs(y - 1.32))
-            if d_edge < 0.05:
-                ao += (1.0 - d_edge / 0.05) * 0.18
-
-        # Solar-seal socket ring relief AO & warm chiseled highlight
         lift = 0.0
-        if r < 0.44 and z > 0.11:
-            if r < 0.13:
-                # Deep circular key socket recess
-                ao += 0.34
-            else:
-                relief = max(0.0, min(1.0, (z - 0.148) / 0.045))
-                ao += (1.0 - relief) * 0.26
-                lift += relief * 0.12
 
-        ao = min(0.56, ao)
-        shade = max(0.36, min(1.12, 0.94 - ao + lift + grain))
+        # Subtle portal jamb edge shadow along left & right edges (|x| > 0.54)
+        if abs(x) > 0.54:
+            ao += min(1.0, (abs(x) - 0.54) / 0.13) * 0.16
+
+        # Upper lintel soffit overhang shadow at top of door (y > 1.38)
+        if y > 1.38:
+            ao += min(1.0, (y - 1.38) / 0.52) * 0.22
+
+        # Lower sand-drift threshold contact darkening (y < -1.32)
+        if y < -1.32:
+            ao += min(1.0, (-1.32 - y) / 0.74) * 0.24
+
+        # Delicate twin-leaf vertical center seam AO (outside the solar medallion)
+        if r > 0.43 and abs(x) < 0.032 and z > 0.12:
+            ao += (1.0 - abs(x) / 0.032) * 0.12
+
+        # Subtle shallow outer border reveal groove (|x| ~ 0.56)
+        if abs(abs(x) - 0.565) < 0.025 and -1.60 < y < 1.68 and z > 0.13:
+            ao += (1.0 - abs(abs(x) - 0.565) / 0.025) * 0.07
+
+        # Carved round solar-seal socket ring & 16 wedge rays relief AO
+        if r < 0.44 and z > 0.10:
+            if r < 0.134:
+                # Deep circular key-socket recess
+                depth_t = max(0.0, min(1.0, (0.145 - z) / 0.032))
+                ao += 0.28 + depth_t * 0.16
+            else:
+                relief = max(0.0, min(1.0, (z - 0.146) / 0.044))
+                ao += (1.0 - relief) * 0.24
+                lift += relief * 0.07
+
+        ao = min(0.54, ao)
+        shade = max(0.42, min(1.08, 0.99 - ao + lift + grain + strata))
+        # Warm golden-ochre sandstone tint matching tomb_facade_albedo
         return (
-            min(1.0, max(0.26, shade * 1.02)),
-            min(1.0, max(0.24, shade * 0.97)),
-            min(1.0, max(0.20, shade * 0.91 - ao * 0.06)),
+            min(1.0, max(0.32, shade * 1.02)),
+            min(1.0, max(0.28, shade * 0.98)),
+            min(1.0, max(0.22, shade * 0.93 - ao * 0.06)),
         )
 
     return col_fn
 
 
-def build_tomb_door(mb: MeshBuilder) -> None:
-    col_fn = _make_door_color_fn()
+def _slab_front_z(x: float, y: float) -> float:
     wheel_cy = -0.60
+    r = math.hypot(x, y - wheel_cy)
+    z = 0.150
 
-    # 1. Monolithic stone portcullis core slab (x = -0.67..+0.67, y = -2.06..+1.90, z = -0.17..+0.15)
-    # Build left and right twin leaves separated by a subtle 0.024m beveled center seam groove
-    for side in (-1.0, 1.0):
-        # Left leaf: x = -0.67..-0.012, Right leaf: x = +0.012..+0.67
-        mb.add_box(side * 0.341, -0.08, -0.01, 0.658, 3.96, 0.32, col_fn, weather=0.003, seed=10.0 + side)
-    # Solid recessed core spine behind the center seam so zero light ever leaks through x = 0
-    mb.add_box(0.0, -0.08, -0.025, 0.08, 3.94, 0.28, col_fn, weather=0.002, seed=12.0)
+    # Organic weathered sandstone bedding & subtle chisel undulations
+    z += _fbm3(x * 2.2, y * 1.6, 0.3, 41.0) * 0.0038
+    z += math.sin(y * 6.8 + _fbm3(x * 1.2, y * 0.9, 0.0, 11.0) * 1.4) * 0.0016
 
-    # 2. Carved vertical outer border pilasters (framing the door leaves)
-    for side in (-1.0, 1.0):
-        mb.add_box(side * 0.59, -0.08, 0.156, 0.15, 3.92, 0.022, col_fn, weather=0.003, seed=15.0 + side)
+    # Gentle portal-edge chamfer along left/right jambs and top lintel
+    if abs(x) > 0.625:
+        t = min(1.0, (abs(x) - 0.625) / 0.045)
+        z -= t * t * 0.009
+    if y > 1.82:
+        t = min(1.0, (y - 1.82) / 0.08)
+        z -= t * t * 0.008
 
-    # 3. Upper carved Egyptian recessed frame moulding (y = 0.16..1.34, x = -0.44..+0.44)
-    # Top & bottom horizontal moulded bars
-    mb.add_box(0.0, 1.32, 0.158, 0.88, 0.075, 0.026, col_fn, weather=0.002, seed=20.0)
-    mb.add_box(0.0, 0.18, 0.158, 0.88, 0.075, 0.026, col_fn, weather=0.002, seed=21.0)
-    # Left & right vertical moulded frame stiles
-    for side in (-1.0, 1.0):
-        mb.add_box(side * 0.41, 0.75, 0.158, 0.075, 1.08, 0.026, col_fn, weather=0.002, seed=22.0 + side)
-    # Horizontal stone course band below the solar medallion
-    mb.add_box(0.0, -1.24, 0.156, 1.06, 0.070, 0.022, col_fn, weather=0.003, seed=25.0)
+    # Faint carved vertical center twin-leaf groove outside the medallion
+    if r > 0.43 and abs(x) < 0.022:
+        t = 1.0 - abs(x) / 0.022
+        z -= t * t * 0.0055
 
-    # 4. Iconic round solar-seal socket ring centered at (0, -0.60)
-    # Recessed dark socket backing disc (r = 0..0.34, z = 0.146) so the medallion sits flush over the center seam
-    seg_ring = 32
-    z_bg = 0.148
-    # Outer chamfered stone ring (r = 0.335..0.412, z = 0.145..0.195)
-    mb.add_annular_ring(0.0, wheel_cy, 0.335, 0.412, 0.145, 0.195, 0.014, seg_ring, col_fn)
-    # Inner chamfered key-socket collar ring (r = 0.128..0.172, z = 0.145..0.186)
-    mb.add_annular_ring(0.0, wheel_cy, 0.128, 0.172, 0.145, 0.186, 0.011, seg_ring, col_fn)
+    # Faint carved recessed perimeter hairline frame (subtle, never protruding)
+    if r > 0.45 and -1.65 < y < 1.70:
+        dx = abs(abs(x) - 0.565)
+        if dx < 0.022:
+            t = 1.0 - dx / 0.022
+            z -= t * t * 0.0035
 
-    # Recessed circular key-socket floor disc at z = 0.126 (r = 0..0.132) + recessed inner wall
+    # Slightly dish the stone behind the solar medallion so the socket seats cleanly
+    if r < 0.42:
+        t = max(0.0, 1.0 - r / 0.42)
+        z -= t * 0.004
+
+    return z
+
+
+def build_monolithic_slab(mb: MeshBuilder, col_fn) -> None:
+    """Build a subdivided, organically weathered monolithic sandstone door slab."""
+    x_min, x_max = -0.67, 0.67
+    y_min, y_max = -2.06, 1.90
+    z_back = -0.17
+
+    nx, ny = 16, 36
+    xs = [x_min + (x_max - x_min) * i / nx for i in range(nx + 1)]
+    ys = [y_min + (y_max - y_min) * j / ny for j in range(ny + 1)]
+
+    # Precompute front face grid
+    grid = [[(xs[i], ys[j], _slab_front_z(xs[i], ys[j])) for i in range(nx + 1)] for j in range(ny + 1)]
+
+    # Front face quads (+Z)
+    for j in range(ny):
+        for i in range(nx):
+            mb.add_quad_outward(
+                grid[j][i],
+                grid[j][i + 1],
+                grid[j + 1][i + 1],
+                grid[j + 1][i],
+                (0.0, 0.0, 1.0),
+                col_fn,
+            )
+
+    # Back face (-Z)
+    mb.add_quad_outward(
+        (x_max, y_min, z_back),
+        (x_min, y_min, z_back),
+        (x_min, y_max, z_back),
+        (x_max, y_max, z_back),
+        (0.0, 0.0, -1.0),
+        col_fn,
+    )
+
+    # Left (-X) and right (+X) side returns stitched to the front edge
+    for j in range(ny):
+        # Left edge (i = 0)
+        p0 = (x_min, ys[j], z_back)
+        p1 = grid[j][0]
+        p2 = grid[j + 1][0]
+        p3 = (x_min, ys[j + 1], z_back)
+        mb.add_quad_outward(p0, p1, p2, p3, (-1.0, 0.0, 0.0), col_fn)
+
+        # Right edge (i = nx)
+        q0 = grid[j][nx]
+        q1 = (x_max, ys[j], z_back)
+        q2 = (x_max, ys[j + 1], z_back)
+        q3 = grid[j + 1][nx]
+        mb.add_quad_outward(q0, q1, q2, q3, (1.0, 0.0, 0.0), col_fn)
+
+    # Top (+Y) and bottom (-Y) returns stitched to the front edge
+    for i in range(nx):
+        # Top edge (j = ny)
+        t0 = grid[ny][i]
+        t1 = grid[ny][i + 1]
+        t2 = (xs[i + 1], y_max, z_back)
+        t3 = (xs[i], y_max, z_back)
+        mb.add_quad_outward(t0, t1, t2, t3, (0.0, 1.0, 0.0), col_fn)
+
+        # Bottom edge (j = 0)
+        b0 = (xs[i], y_min, z_back)
+        b1 = (xs[i + 1], y_min, z_back)
+        b2 = grid[0][i + 1]
+        b3 = grid[0][i]
+        mb.add_quad_outward(b0, b1, b2, b3, (0.0, -1.0, 0.0), col_fn)
+
+
+def build_solar_medallion(mb: MeshBuilder, col_fn) -> None:
+    """Build the carved sandstone round solar-seal socket ring & 16 wedge sun-rays."""
+    wheel_cy = -0.60
+    seg_ring = 48
+    z_valley = 0.145
+    z_socket = 0.114
+
+    # 1. Outer chamfered sandstone ring (r = 0.340..0.422, z = 0.144..0.194)
+    mb.add_annular_ring(0.0, wheel_cy, 0.340, 0.422, 0.144, 0.194, 0.017, seg_ring, col_fn)
+
+    # 2. Inner chamfered key-socket collar ring (r = 0.132..0.180, z = 0.144..0.190)
+    mb.add_annular_ring(0.0, wheel_cy, 0.132, 0.180, 0.144, 0.190, 0.013, seg_ring, col_fn)
+
+    # 3. Recessed circular key-socket floor, inner wall, subtle seat ring, and ray valley backing
     for i in range(seg_ring):
         a0 = 2.0 * math.pi * i / seg_ring
         a1 = 2.0 * math.pi * ((i + 1) % seg_ring) / seg_ring
         c0, s0 = math.cos(a0), math.sin(a0)
         c1, s1 = math.cos(a1), math.sin(a1)
-        # Socket floor quad (degenerate triangle at center -> small inner radius 0.002)
-        p0 = (0.002 * c0, wheel_cy + 0.002 * s0, 0.126)
-        p1 = (0.132 * c0, wheel_cy + 0.132 * s0, 0.126)
-        p2 = (0.132 * c1, wheel_cy + 0.132 * s1, 0.126)
-        p3 = (0.002 * c1, wheel_cy + 0.002 * s1, 0.126)
+        cm, sm = math.cos(0.5 * (a0 + a1)), math.sin(0.5 * (a0 + a1))
+
+        # Deep key-socket floor (r = 0.002..0.134 at z = z_socket)
+        p0 = (0.002 * c0, wheel_cy + 0.002 * s0, z_socket)
+        p1 = (0.134 * c0, wheel_cy + 0.134 * s0, z_socket)
+        p2 = (0.134 * c1, wheel_cy + 0.134 * s1, z_socket)
+        p3 = (0.002 * c1, wheel_cy + 0.002 * s1, z_socket)
         mb.add_quad_outward(p0, p1, p2, p3, (0.0, 0.0, 1.0), col_fn)
 
-        # Valley ring backing between inner collar (0.168) and outer ring (0.340) at z = z_bg
-        q0 = (0.168 * c0, wheel_cy + 0.168 * s0, z_bg)
-        q1 = (0.340 * c0, wheel_cy + 0.340 * s0, z_bg)
-        q2 = (0.340 * c1, wheel_cy + 0.340 * s1, z_bg)
-        q3 = (0.168 * c1, wheel_cy + 0.168 * s1, z_bg)
+        # Recessed inner socket wall connecting z_socket up to inner collar base (inward normal)
+        w0 = (0.134 * c0, wheel_cy + 0.134 * s0, z_socket)
+        w1 = (0.134 * c1, wheel_cy + 0.134 * s1, z_socket)
+        w2 = (0.134 * c1, wheel_cy + 0.134 * s1, 0.146)
+        w3 = (0.134 * c0, wheel_cy + 0.134 * s0, 0.146)
+        mb.add_quad_outward(w0, w1, w2, w3, (-cm, -sm, 0.0), col_fn)
+
+        # Ray-channel valley backing between inner collar (0.175) and outer ring (0.345)
+        q0 = (0.175 * c0, wheel_cy + 0.175 * s0, z_valley)
+        q1 = (0.345 * c0, wheel_cy + 0.345 * s0, z_valley)
+        q2 = (0.345 * c1, wheel_cy + 0.345 * s1, z_valley)
+        q3 = (0.175 * c1, wheel_cy + 0.175 * s1, z_valley)
         mb.add_quad_outward(q0, q1, q2, q3, (0.0, 0.0, 1.0), col_fn)
 
-    # 16 sculpted 3D faceted radial sun-rays bridging inner collar to outer ring
+    # Subtle concentric carved seat ring inside the deep socket recess
+    mb.add_annular_ring(0.0, wheel_cy, 0.078, 0.098, z_socket, z_socket + 0.008, 0.003, 32, col_fn)
+
+    # 4. 16 bold sculpted wedge-shaped carved sandstone sun-rays (SR2 02 Tomb Front)
     n_rays = 16
     for ri in range(n_rays):
         ang = 2.0 * math.pi * ri / n_rays
         ux, uy = math.cos(ang), math.sin(ang)
         px_dir, py_dir = -uy, ux
-        r0, r1 = 0.162, 0.344
-        w0, w1 = 0.022, 0.036
-        wt0, wt1 = 0.008, 0.015
-        zb = 0.147
-        zt = 0.188
 
-        # Base footprint (4 pts) and raised beveled crest (4 pts)
+        # Wide carved bases at inner collar tapering to crisp triangular outer tips
+        r0, r1 = 0.172, 0.346
+        w0, w1 = 0.030, 0.011
+        wt0, wt1 = 0.011, 0.003
+        zb = z_valley
+        zt = 0.189
+
         b0 = (r0 * ux - w0 * px_dir, wheel_cy + r0 * uy - w0 * py_dir, zb)
         b1 = (r0 * ux + w0 * px_dir, wheel_cy + r0 * uy + w0 * py_dir, zb)
         b2 = (r1 * ux + w1 * px_dir, wheel_cy + r1 * uy + w1 * py_dir, zb)
@@ -327,9 +387,9 @@ def build_tomb_door(mb: MeshBuilder) -> None:
 
         mid = (0.5 * (r0 + r1) * ux, wheel_cy + 0.5 * (r0 + r1) * uy, 0.5 * (zb + zt))
         for q0, q1, q2, q3 in [
-            (t0, t1, t2, t3),  # front crest
-            (b1, b2, t2, t1),  # +perp flank
-            (b3, b0, t0, t3),  # -perp flank
+            (t0, t1, t2, t3),  # chiseled front ridge crest
+            (b1, b2, t2, t1),  # +perp beveled flank
+            (b3, b0, t0, t3),  # -perp beveled flank
         ]:
             fc = (
                 (q0[0] + q1[0] + q2[0] + q3[0]) * 0.25 - mid[0],
@@ -339,8 +399,14 @@ def build_tomb_door(mb: MeshBuilder) -> None:
             mb.add_quad_outward(q0, q1, q2, q3, fc, col_fn)
 
 
+def build_tomb_door(mb: MeshBuilder) -> None:
+    col_fn = _make_door_color_fn()
+    build_monolithic_slab(mb, col_fn)
+    build_solar_medallion(mb, col_fn)
+
+
 # ---------------------------------------------------------------------------
-# Offline script-synthesised 256x256 weathered carved sandstone PBR maps
+# Offline script-synthesised 512x512 weathered golden sandstone PBR maps
 # ---------------------------------------------------------------------------
 
 def _tile_noise(res: int, freq: int, seed: int) -> np.ndarray:
@@ -364,57 +430,65 @@ def _tile_noise(res: int, freq: int, seed: int) -> np.ndarray:
     )
 
 
-def generate_pbr_maps(out_dir: Path, res: int = 256) -> List[Path]:
+def generate_pbr_maps(out_dir: Path, res: int = 512) -> List[Path]:
     n1 = _tile_noise(res, 6, 5201)
-    n2 = _tile_noise(res, 14, 5202)
-    n3 = _tile_noise(res, 32, 5203)
-    n4 = _tile_noise(res, 64, 5204)
+    n2 = _tile_noise(res, 16, 5202)
+    n3 = _tile_noise(res, 38, 5203)
+    n4 = _tile_noise(res, 96, 5204)
 
     yy = np.linspace(0, 2 * math.pi, res, endpoint=False)[:, None]
     xx = np.linspace(0, 2 * math.pi, res, endpoint=False)[None, :]
-    bed = 0.5 + 0.5 * np.sin(yy * 4.0 + n1 * 3.0)
-    chisel = 0.5 + 0.5 * np.sin(xx * 20.0 - yy * 8.0 + n3 * 4.0)
-    pits = np.clip((n3 * 0.55 + n4 * 0.45 - 0.63) * 3.6, 0.0, 1.0)
+    # Subtle horizontal sedimentary sandstone bedding + fine diagonal chisel marks
+    bed = 0.5 + 0.5 * np.sin(yy * 5.0 + n1 * 2.6 + np.sin(yy * 13.0) * 0.35)
+    chisel = 0.5 + 0.5 * np.sin(xx * 26.0 - yy * 9.0 + n3 * 3.4)
+    pits = np.clip((n3 * 0.52 + n4 * 0.48 - 0.67) * 3.8, 0.0, 1.0)
 
     height = np.clip(
-        0.50 + (n1 - 0.5) * 0.24 + (n2 - 0.5) * 0.18 + (n3 - 0.5) * 0.11 + (bed - 0.5) * 0.08 + (chisel - 0.5) * 0.04 - pits * 0.22,
+        0.52
+        + (n1 - 0.5) * 0.20
+        + (n2 - 0.5) * 0.16
+        + (n3 - 0.5) * 0.10
+        + (n4 - 0.5) * 0.05
+        + (bed - 0.5) * 0.09
+        + (chisel - 0.5) * 0.035
+        - pits * 0.19,
         0.0,
         1.0,
     )
 
-    # Rich weathered portal-sandstone tone calibrated to front_albedo.png (~[192, 155, 118])
-    tone = 0.89 + height * 0.20 - pits * 0.14
-    r = np.clip(192.0 * tone + (n2 - 0.5) * 10.0, 0, 255).astype(np.uint8)
-    g = np.clip(155.0 * tone + (n2 - 0.5) * 8.0, 0, 255).astype(np.uint8)
-    b = np.clip(118.0 * tone + (n1 - 0.5) * 6.0, 0, 255).astype(np.uint8)
+    # Warm carved golden-ochre sandstone calibrated to tomb_facade_albedo.png (~[206, 165, 121])
+    tone = 0.91 + height * 0.17 - pits * 0.12
+    r = np.clip(208.0 * tone + (n2 - 0.5) * 9.0 + (bed - 0.5) * 6.0, 0, 255).astype(np.uint8)
+    g = np.clip(167.0 * tone + (n2 - 0.5) * 7.0 + (bed - 0.5) * 4.0, 0, 255).astype(np.uint8)
+    b = np.clip(123.0 * tone + (n1 - 0.5) * 6.0, 0, 255).astype(np.uint8)
     albedo_path = out_dir / "tomb_door_albedo.png"
     Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB").quantize(
-        colors=160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+        colors=224, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     ).save(albedo_path, optimize=True)
 
-    dhdx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 2.5
-    dhdy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 2.5
-    nx, ny, nz = -dhdx, -dhdy, np.ones_like(height)
-    inv = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
+    dhdx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 2.8
+    dhdy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 2.8
+    nx_n, ny_n, nz_n = -dhdx, -dhdy, np.ones_like(height)
+    inv = 1.0 / np.sqrt(nx_n * nx_n + ny_n * ny_n + nz_n * nz_n)
     normal_path = out_dir / "tomb_door_normal.png"
     Image.fromarray(
         np.stack(
             [
-                np.clip((nx * inv * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8),
-                np.clip((ny * inv * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8),
-                np.clip((nz * inv * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8),
+                np.clip((nx_n * inv * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8),
+                np.clip((ny_n * inv * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8),
+                np.clip((nz_n * inv * 0.5 + 0.5) * 255.0, 0, 255).astype(np.uint8),
             ],
             axis=-1,
         ),
         mode="RGB",
-    ).quantize(colors=160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(normal_path, optimize=True)
+    ).quantize(colors=224, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(normal_path, optimize=True)
 
-    ao = np.clip((0.86 + height * 0.14 - pits * 0.24) * 255.0, 138, 255).astype(np.uint8)
-    rough = np.clip((0.86 + (1.0 - height) * 0.09 + pits * 0.05) * 255.0, 210, 252).astype(np.uint8)
+    ao = np.clip((0.88 + height * 0.12 - pits * 0.22) * 255.0, 150, 255).astype(np.uint8)
+    rough = np.clip((0.86 + (1.0 - height) * 0.09 + pits * 0.05) * 255.0, 212, 252).astype(np.uint8)
     metal = np.zeros((res, res), dtype=np.uint8)
     orm_path = out_dir / "tomb_door_orm.png"
     Image.fromarray(np.stack([ao, rough, metal], axis=-1), mode="RGB").quantize(
-        colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+        colors=160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     ).save(orm_path, optimize=True)
 
     return [albedo_path, normal_path, orm_path]
@@ -515,7 +589,7 @@ def main() -> None:
 
     glb_path = out_dir / "tomb_door_slab.glb"
     write_glb(mb, glb_path, node_name="front_door_slab_hero")
-    maps = generate_pbr_maps(out_dir, res=256)
+    maps = generate_pbr_maps(out_dir, res=512)
 
     total = 0
     print(f"Verts: {len(mb.positions):,}  Tris: {len(mb.indices) // 3:,}")
