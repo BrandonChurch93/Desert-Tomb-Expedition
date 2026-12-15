@@ -5203,29 +5203,25 @@
           "unit": "escape",
           "id": "escape.broken-lintel-pieces-over-the-blocked-doorway",
           "name": "Broken lintel pieces over the blocked doorway",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 9; ref: Desert Tomb Expedition - SR4 13a Front Falls Take 2 - 2752x1536.png",
           "files": [
             {
-              "path": "src/world/escape/geometry.ts",
-              "sha256": "1e6df0a9899274752f4e9a709e57aca39df26e37109d71e38654039fbc6da2f5"
+              "path": "public/assets/escape/fractured_lintels.glb",
+              "sha256": "908678ae674648e1b9de4413b2b632534b662d5a849935b7e67366ad1cc02eea"
             },
             {
-              "path": "src/world/escape/index.ts",
-              "sha256": "fa43fc580ab786c012ae752b1268ea40c387d28cdef5f045a673a23de4a40d86"
+              "path": "public/assets/escape/maps/fractured_lintels_albedo.png",
+              "sha256": "cf97e0cee3373264b8a559d7e1f3a8d16e2712aa194dd0cc8d69491131037a6b"
             },
             {
-              "path": "src/world/escape/materials.ts",
-              "sha256": "738673fe6b65a4a8f6815180f8a9d6bc3a44fcfc87f7a8ce5bce802851508986"
+              "path": "public/assets/escape/maps/fractured_lintels_normal.png",
+              "sha256": "29ab67869e61feff909be1fa2f4cec475ce24b3f28119b967da4cc50dc5cac87"
             },
             {
-              "path": "src/world/escape/spec.ts",
-              "sha256": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01"
-            },
-            {
-              "path": "src/world/escape/textures.ts",
-              "sha256": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
+              "path": "public/assets/escape/maps/fractured_lintels_orm.png",
+              "sha256": "f80e8290711dd6bf1faa95f89b74c6aff5de5a7a7fa9c6f0a3bd4bc69b0aeace"
             }
           ],
           "standInSha256": {
@@ -5235,7 +5231,9 @@
             "src/world/escape/spec.ts": "82b049fe6be7ca1190f6c6a1bf595d8cac2deff40c03d343d97056e4db1b9a01",
             "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender 4.5.17 LTS fractured sandstone lintels GLB (public/assets/escape/fractured_lintels.glb) and 1024px Cycles PBR maps (albedo/normal/orm), wired via src/world/escape/heroLoader.ts.",
+          "sourceBranch": "candidate/escape-broken-lintels-row-510j",
+          "sourceCommit": "a48139b0d5d864ce307fe3dd1ede47fd2fc8c227"
         }
       ]
     },
