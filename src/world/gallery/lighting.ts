@@ -772,6 +772,7 @@ export function createGalleryEnvCapture(
   let zoneEnvTarget: THREE.WebGLRenderTarget | null = null;
   let zoneDirty = mirror > 0;
   let perGoldDirty = mirror > 0;
+  let zoneFaceStep = -1;
   let capturing = false;
   let tier = detectInitialTier();
   const exactFrames = detectExactFrames();
@@ -857,8 +858,106 @@ export function createGalleryEnvCapture(
 
   const update = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
     if (scene.userData?.skipEnvCapture === true) return;
-    const needZone = zoneDirty;
     const wantPerGold = tier === 'film' && perGoldAllowed && goldTargets.size > 0;
+    const liveSpread = typeof window !== 'undefined' && !exactFrames && !wantPerGold;
+
+    if (!liveSpread && zoneFaceStep >= 0) {
+      zoneFaceStep = -1;
+      zoneDirty = mirror > 0;
+    }
+
+    if (liveSpread && mirror > 0) {
+      if (capturing) return;
+      if (!zoneDirty && zoneFaceStep < 0) return;
+      const camPos = new THREE.Vector3();
+      camera.getWorldPosition(camPos);
+      // Do not burn 6-face gallery cubemap captures while the player is still far back in
+      // Pillars/Bridge/Keyroom (Door 4 is at z = -71.5); wait until approaching the Gallery.
+      if (camPos.z > -50 && zoneFaceStep < 0) return;
+      if (zoneDirty && zoneFaceStep < 0) {
+        zoneDirty = false;
+        zoneFaceStep = 0;
+      }
+      capturing = true;
+      const prevTarget = renderer.getRenderTarget();
+      const prevXr = renderer.xr.enabled;
+      const prevShadow = renderer.shadowMap.autoUpdate;
+      renderer.xr.enabled = false;
+      renderer.shadowMap.autoUpdate = false;
+      firePointsGroup.visible = true;
+      try {
+        if (zoneFaceStep === 0) {
+          for (const flush of flushes) flush(renderer);
+        }
+        pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
+        if (zoneFaceStep >= 0 && zoneFaceStep < 6) {
+          const savedEnv: Array<{ mat: THREE.MeshStandardMaterial; envMap: THREE.Texture | null; envMapIntensity: number }> = [];
+          for (const mat of materials) {
+            savedEnv.push({ mat, envMap: mat.envMap, envMapIntensity: mat.envMapIntensity });
+            if (mat.envMap !== null || mat.envMapIntensity !== 0) {
+              mat.envMap = null;
+              mat.envMapIntensity = 0;
+              mat.needsUpdate = true;
+            }
+          }
+          for (const target of goldTargets.values()) {
+            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+          }
+          try {
+            // Keep all 6 face cameras aimed (+X/-X/+Y/-Y/+Z/-Z) when drawing faces individually
+            // without calling CubeCamera.update() (Three 0.185 defaults coordinateSystem to null).
+            if (zoneCubeCamera.coordinateSystem !== renderer.coordinateSystem) {
+              zoneCubeCamera.coordinateSystem = renderer.coordinateSystem;
+              zoneCubeCamera.updateCoordinateSystem();
+            }
+            zoneCubeCamera.updateMatrixWorld();
+            const faceCam = zoneCubeCamera.children[zoneFaceStep] as THREE.PerspectiveCamera;
+            renderer.setRenderTarget(zoneCubeTarget, zoneFaceStep);
+            renderer.render(scene, faceCam);
+          } finally {
+            for (const entry of savedEnv) {
+              entry.mat.envMap = entry.envMap;
+              entry.mat.envMapIntensity = entry.envMapIntensity;
+              entry.mat.needsUpdate = true;
+            }
+          }
+          zoneFaceStep += 1;
+        } else {
+          const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
+          for (const mat of materials) {
+            applyEnv(mat, nextZone.texture, mirror);
+          }
+          for (const target of goldTargets.values()) {
+            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+            for (const mat of target.materials) applyEnv(mat, nextZone.texture, mirror);
+          }
+          zoneEnvTarget?.dispose();
+          zoneEnvTarget = nextZone;
+          zoneCaptureCount += 1;
+          zoneFaceStep = -1;
+          lastStats = {
+            tier,
+            mode: 'zone',
+            perGoldTargetsCaptured: 0,
+            zoneCaptureCount,
+            perGoldCaptureCount,
+            gpuBytes: computeGpuBytes(),
+          };
+        }
+      } catch (err) {
+        zoneFaceStep = -1;
+        if (typeof console !== 'undefined') console.warn('[gallery-lighting] env capture failed:', err);
+      } finally {
+        firePointsGroup.visible = false;
+        renderer.setRenderTarget(prevTarget);
+        renderer.xr.enabled = prevXr;
+        renderer.shadowMap.autoUpdate = prevShadow;
+        capturing = false;
+      }
+      return;
+    }
+
+    const needZone = zoneDirty;
     const needPerGold = wantPerGold && (perGoldDirty || needZone);
     if ((!needZone && !needPerGold) || capturing || mirror <= 0) return;
 
@@ -1004,6 +1103,7 @@ export function createGalleryEnvCapture(
     setTier: (nextTier) => {
       if (nextTier !== tier) {
         tier = nextTier;
+        zoneFaceStep = -1;
         zoneDirty = mirror > 0;
         perGoldDirty = mirror > 0;
       }

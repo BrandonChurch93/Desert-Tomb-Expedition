@@ -16,7 +16,7 @@
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
-import { yieldAnimationFrame } from '../core/deferUpload';
+import { runSerializedLiveBuild, yieldAnimationFrame } from '../core/deferUpload';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import {
@@ -788,7 +788,7 @@ export class BlockoutScene {
         return this.startCampExtrasLoad(z);
       case 'ramp_corridors':
         return this.triggerDeferredGroup('ramp_corridors', z, async () => {
-          this.buildRampArea();
+          await runSerializedLiveBuild('ramp', () => this.buildRampArea());
           const corrP = this.startCorridorsLoad();
           const urnPropsP = dressWorldWithPropsInBrowser(this.root, {
             placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId === 'urn_terracotta'),
@@ -801,8 +801,8 @@ export class BlockoutScene {
         });
       case 'pillars_treasury':
         return this.triggerDeferredGroup('pillars_treasury', z, async () => {
-          this.buildPillarsArea();
-          this.buildTreasuryArea();
+          await runSerializedLiveBuild('pillars', () => this.buildPillarsArea());
+          await runSerializedLiveBuild('treasury', () => this.buildTreasuryArea());
           const discToolP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
             toolIds: ['disc'],
             isDisposed: () => this.disposed,
@@ -821,9 +821,9 @@ export class BlockoutScene {
         });
       case 'bridge_keyroom':
         return this.triggerDeferredGroup('bridge_keyroom', z, async () => {
-          this.buildPillarsArea();
-          this.buildBridgeArea();
-          this.buildKeyroomArea();
+          if (!this.pillarsUnit) await runSerializedLiveBuild('pillars', () => this.buildPillarsArea());
+          await runSerializedLiveBuild('bridge', () => this.buildBridgeArea());
+          await runSerializedLiveBuild('keyroom', () => this.buildKeyroomArea());
           const mechP = this.startMechanismsLoad();
           await Promise.all([this.bridgeUnit?.blenderReady, this.keyroomUnit?.blenderReady, mechP]);
           void this.prepareGroupTree(this.bridgeUnit?.group);
@@ -831,28 +831,31 @@ export class BlockoutScene {
         });
       case 'gallery_hall':
         return this.triggerDeferredGroup('gallery_hall', z, async () => {
-          this.buildGalleryArea();
+          if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadHallAndBay1();
+          void this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_kings_near':
         return this.triggerDeferredGroup('gallery_kings_near', z, async () => {
-          this.buildGalleryArea();
+          if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadNearKings();
+          void this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_kings_far':
         return this.triggerDeferredGroup('gallery_kings_far', z, async () => {
-          this.buildGalleryArea();
+          if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadFarKings();
+          void this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_scorpion':
         return this.triggerDeferredGroup('gallery_scorpion', z, async () => {
-          this.buildGalleryArea();
+          if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.scorpionRig?.startHeroLoad();
           void this.prepareGroupTree(this.scorpionRig?.root);
         });
       case 'burial_escape':
         return this.triggerDeferredGroup('burial_escape', z, async () => {
-          this.buildBurialArea();
+          await runSerializedLiveBuild('burial', () => this.buildBurialArea());
           await Promise.all([
             this.burialUnit?.chamberReady,
             this.burialUnit?.mummyReady,
@@ -869,9 +872,10 @@ export class BlockoutScene {
     if (this.disposed) return;
     const alreadyBuilt = Boolean(this.escapeUnit);
     if (alreadyBuilt) return;
-    this.buildEscapeArea();
-    void this.escapeUnit?.escapeReady?.then(() => {
-      if (!this.disposed) void this.prepareGroupTree(this.escapeUnit?.group);
+    void runSerializedLiveBuild('escape', () => this.buildEscapeArea()).then(() => {
+      void this.escapeUnit?.escapeReady?.then(() => {
+        if (!this.disposed) void this.prepareGroupTree(this.escapeUnit?.group);
+      });
     });
   }
 
@@ -902,15 +906,21 @@ export class BlockoutScene {
       if (this.disposed) return;
       await this.triggerGroupById('ramp_corridors', null);
       if (this.disposed) return;
-      const queue = BlockoutScene.WALK_PREFETCH_ORDER.slice(1);
-      let cursor = 0;
-      const worker = async (): Promise<void> => {
-        while (!this.disposed && cursor < queue.length) {
-          const nextId = queue[cursor++];
-          await this.triggerGroupById(nextId, null);
-        }
+      const drainTwo = async (queue: readonly string[]): Promise<void> => {
+        let cursor = 0;
+        const worker = async (): Promise<void> => {
+          while (!this.disposed && cursor < queue.length) {
+            const nextId = queue[cursor++];
+            await this.triggerGroupById(nextId, null);
+          }
+        };
+        await Promise.all([worker(), worker()]);
       };
-      await Promise.all([worker(), worker()]);
+      // Stage 2 (Doors 2-4): give 100% of the pipe to Doors 2-4 before pulling Door 5 rooms.
+      await drainTwo(['pillars_treasury', 'bridge_keyroom', 'gallery_hall', 'gallery_kings_near']);
+      if (this.disposed) return;
+      // Stage 3 (Door 5): pull far kings, scorpion, and burial with 2 workers.
+      await drainTwo(['gallery_kings_far', 'gallery_scorpion', 'burial_escape']);
       if (!this.disposed) this.startEscapeAfterDoorsReady();
     })();
   }
