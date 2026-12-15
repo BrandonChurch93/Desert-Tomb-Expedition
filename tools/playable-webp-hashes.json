@@ -435,6 +435,24 @@
       "sourceBytes": 321048,
       "twinBytes": 16500
     },
+    "front/tomb_facade_albedo.png": {
+      "sourceSha256": "2493a593ccf7808e483da28aad87c1263bb05b25daa026311296d8ab55989ff0",
+      "twinSha256": "a5b84d8a9b1db3fadad43a9a8d72b1e20e25f20f58b20750a8fcb28dc5173d48",
+      "sourceBytes": 1019855,
+      "twinBytes": 39892
+    },
+    "front/tomb_facade_normal.png": {
+      "sourceSha256": "f0379bc0669412920e936b5891a468c29d91538c9edb7be59969bda0400df0a2",
+      "twinSha256": "a6c4dae7f37412290ba9a67f78c5b6e536c1220e943912da93dbf73b0bed8d74",
+      "sourceBytes": 1938278,
+      "twinBytes": 244032
+    },
+    "front/tomb_facade_orm.png": {
+      "sourceSha256": "6512fe21f5138bac216a943d87e943d32fef0c9d4a7f4af9bba522d44fd54de0",
+      "twinSha256": "75d224a85e593c648d966a0df1522625a2efa6774df8e5fdd413c233d792f1b8",
+      "sourceBytes": 759816,
+      "twinBytes": 17052
+    },
     "gallery/air/maps/cobweb_drapes_albedo.png": {
       "sourceSha256": "223bdcf04b5d20cb8ed9ad82722398d3c26de71a82dd7c75f81efe474b324605",
       "twinSha256": "df97375ca5d0fd8076c9579456173764a5880f223aad870b6ba2ae6bd74caadb",
