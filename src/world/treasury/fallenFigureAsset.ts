@@ -12,6 +12,11 @@ import type { TreasuryTextureAtlas } from './textures';
 export const TREASURY_FALLEN_FIGURE_ID = 'treasury_fallen_figure';
 export const TREASURY_FALLEN_FIGURE_URL = `${PILLARS_TREASURY_BASE_URL}/${TREASURY_FALLEN_FIGURE_ID}.glb`;
 export const TREASURY_FALLEN_FIGURE_ROUGH_URL = `${PILLARS_TREASURY_BASE_URL}/${TREASURY_FALLEN_FIGURE_ID}_rough.glb`;
+export const TREASURY_FALLEN_FIGURE_MAP_URLS = {
+  albedo: '/assets/treasury/fallen_figure_albedo.png',
+  roughness: '/assets/treasury/fallen_figure_roughness.png',
+  bump: '/assets/treasury/fallen_figure_bump.png',
+} as const;
 export const TREASURY_FALLEN_FIGURE_REPLACES = 'treasury_toppled_statue';
 export const TREASURY_FALLEN_FIGURE_PART_ID = 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga';
 
@@ -188,16 +193,15 @@ function buildFallenFigureContactShadow(): {
 }
 
 /**
- * Loads the fallen-figure GLB exactly once via `io.loadGlb` (`treasury_fallen_figure_rough.glb`
- * for `tier === 'rough'` so the loaded Area 4a room stays within `TREASURY_BUDGET.unitMaxTriangles`,
- * or the byte-identical full-detail `treasury_fallen_figure.glb` for `preview`/`film`).
- * Configures its localized antique yellow-gold PBR material using the existing treasury
- * hammered-gold maps (no lighting, exposure, or global material changes), and hides only
- * `treasury_toppled_statue` after a clean load.
+ * Loads the fallen-figure GLB (`treasury_fallen_figure_rough.glb` for `tier === 'rough'`
+ * or full-detail `treasury_fallen_figure.glb` for `preview`/`film`) plus its external
+ * lossless hammered-gold PBR maps from `/assets/treasury/fallen_figure_*.png` via `io`.
+ * Configures its localized antique yellow-gold PBR material (no lighting, exposure, or
+ * global material changes), and hides only `treasury_toppled_statue` after a clean load.
  */
 export async function attachTreasuryFallenFigure(
   group: THREE.Group,
-  atlas: TreasuryTextureAtlas,
+  _atlas: TreasuryTextureAtlas,
   io: BlenderAssetIo | null,
   tier: TreasuryTier = 'film',
   stillWanted: () => boolean = () => true,
@@ -205,15 +209,55 @@ export async function attachTreasuryFallenFigure(
 ): Promise<LoadedTreasuryFallenFigure | null> {
   if (!io) return null;
 
-  const preferredUrl = tier === 'rough' ? TREASURY_FALLEN_FIGURE_ROUGH_URL : TREASURY_FALLEN_FIGURE_URL;
-  // A missing rough model keeps the inexpensive stand-in, never the film mesh.
-  let root: THREE.Object3D;
-  try {
-    root = await io.loadGlb(preferredUrl);
-  } catch (err) {
-    console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(err)}`);
+  const isRough = tier === 'rough';
+  const preferredUrl = isRough ? TREASURY_FALLEN_FIGURE_ROUGH_URL : TREASURY_FALLEN_FIGURE_URL;
+  const mapUrls = isRough
+    ? [TREASURY_FALLEN_FIGURE_MAP_URLS.albedo]
+    : [
+        TREASURY_FALLEN_FIGURE_MAP_URLS.albedo,
+        TREASURY_FALLEN_FIGURE_MAP_URLS.roughness,
+        TREASURY_FALLEN_FIGURE_MAP_URLS.bump,
+      ];
+
+  // A missing rough model or map keeps the inexpensive stand-in, never the film mesh.
+  const settled = await Promise.allSettled([
+    io.loadGlb(preferredUrl),
+    ...mapUrls.map((url) => io.loadTexture(url)),
+  ]);
+
+  const disposeImportedRoot = (obj: THREE.Object3D): void => {
+    const geos = new Set<THREE.BufferGeometry>();
+    const mats = new Set<THREE.Material>();
+    obj.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      geos.add(mesh.geometry);
+      for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) mats.add(mat);
+    });
+    for (const g of geos) g.dispose();
+    for (const m of mats) m.dispose();
+  };
+
+  if (settled.some((r) => r.status === 'rejected') || !stillWanted()) {
+    if (settled[0].status === 'fulfilled') disposeImportedRoot(settled[0].value);
+    for (let i = 1; i < settled.length; i++) {
+      const s = settled[i];
+      if (s.status === 'fulfilled') (s.value as THREE.Texture).dispose();
+    }
+    const firstErr = settled.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined;
+    if (firstErr && stillWanted()) {
+      console.warn(`[treasury] Fallen figure asset not loaded; stand-in stays visible. ${String(firstErr.reason)}`);
+    }
     return null;
   }
+
+  const root = (settled[0] as PromiseFulfilledResult<THREE.Object3D>).value;
+  const albedoMap = (settled[1] as PromiseFulfilledResult<THREE.Texture>).value;
+  const roughnessMap = isRough ? null : (settled[2] as PromiseFulfilledResult<THREE.Texture>).value;
+  const bumpMap = isRough ? null : (settled[3] as PromiseFulfilledResult<THREE.Texture>).value;
+  const loadedTextures: THREE.Texture[] = [albedoMap];
+  if (roughnessMap) loadedTextures.push(roughnessMap);
+  if (bumpMap) loadedTextures.push(bumpMap);
 
   let hasVertexColors = false;
   let triangles = 0;
@@ -232,19 +276,35 @@ export async function attachTreasuryFallenFigure(
 
   // Both source GLBs are untextured; their imported material is not used by the local finish.
   for (const mat of importedMaterials) mat.dispose();
-  if (!stillWanted()) { for (const g of geometries) g.dispose(); return null; }
+  if (!stillWanted()) {
+    for (const g of geometries) g.dispose();
+    for (const t of loadedTextures) t.dispose();
+    return null;
+  }
   if (drawCalls === 0) {
+    for (const g of geometries) g.dispose();
+    for (const t of loadedTextures) t.dispose();
     console.warn(`[treasury] ${TREASURY_FALLEN_FIGURE_URL} holds no mesh; stand-in stays visible.`);
     return null;
   }
 
+  for (const t of loadedTextures) {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 2);
+    t.flipY = true;
+    t.needsUpdate = true;
+  }
+  albedoMap.colorSpace = THREE.SRGBColorSpace;
+  if (roughnessMap) roughnessMap.colorSpace = THREE.NoColorSpace;
+  if (bumpMap) bumpMap.colorSpace = THREE.NoColorSpace;
+
   // Localized aged, dusted antique brass/gold finish tuned to SR2 05 under existing room light.
-  const isRough = tier === 'rough';
   const material = new THREE.MeshStandardMaterial({
     name: `${TREASURY_FALLEN_FIGURE_ID}_antique_gold`,
-    map: atlas.hammeredGold.map,
-    roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
-    bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
+    map: albedoMap,
+    roughnessMap,
+    bumpMap,
     bumpScale: 0.024,
     color: new THREE.Color('#bc984c'),
     roughness: 0.36,
@@ -309,6 +369,7 @@ export async function attachTreasuryFallenFigure(
       }
     }
     for (const g of geometries) g.dispose();
+    for (const t of loadedTextures) t.dispose();
     material.dispose();
   };
 
