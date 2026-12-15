@@ -19,7 +19,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
-import { spreadTextureUploads } from './deferUpload';
+import { installLiveParseSerializer, spreadGroupWarmup } from './deferUpload';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
 import {
   CARRIED_TORCH_COLOR,
@@ -408,12 +408,19 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xdca56c);
+      if (this.mode === 'live') {
+        const forceCheckShaderErrors =
+          typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('checkShaderErrors') === '1';
+        r.debug.checkShaderErrors = forceCheckShaderErrors;
+        installLiveParseSerializer();
+      }
       this.blockout = new BlockoutScene(
         this.seed,
         this.tier,
         this.mode === 'live',
         this.mode === 'live'
-          ? (obj: THREE.Object3D) => spreadTextureUploads(r, obj, 2)
+          ? (obj: THREE.Object3D) => spreadGroupWarmup(r, this.scene, this.camera, obj)
           : undefined,
       );
       this.scene.add(this.blockout.root);
