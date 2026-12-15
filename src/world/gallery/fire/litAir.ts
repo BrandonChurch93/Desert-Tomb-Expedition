@@ -665,7 +665,6 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   group.add(motePoints);
   disposables.push(emptyMoteGeo, moteMat);
 
-  let disposed = false;
   const moteLoader = new GLTFLoader();
   void moteLoader
     .loadAsync(LIT_AIR_MOTES_URL)
@@ -708,7 +707,6 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     .catch(() => {
       // Headless unit tests without an HTTP server ignore the async GLB fetch.
     });
-  disposables.push({ dispose: () => { disposed = true; } });
 
   // --- 3. Low rolling flagstone dust (horizontal sheets + 6 staggered floor-hugging billowing banks) ---
   const torchPositions = GALLERY_TORCHES.map(
