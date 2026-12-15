@@ -73,6 +73,7 @@ def resample_grid(
     cols: int,
     new_rows: int,
     new_cols: int,
+    cw_winding: bool = False,
 ) -> tuple[np.ndarray, np.ndarray | None, np.ndarray | None, np.ndarray | None, np.ndarray]:
     def bilerp(arr: np.ndarray) -> np.ndarray:
         grid = arr.reshape((rows, cols, arr.shape[1]))
@@ -106,8 +107,92 @@ def resample_grid(
             b = (r + 1) * new_cols + c
             d = (r + 1) * new_cols + (c + 1)
             e = r * new_cols + (c + 1)
-            tris.extend([a, b, d, a, d, e])
+            if cw_winding:
+                tris.extend([a, e, d, a, d, b])
+            else:
+                tris.extend([a, b, d, a, d, e])
     return out_pos, out_nrm, out_uv, out_col, np.array(tris, dtype=np.int64)
+
+
+def resample_cliff_grids(
+    pos: np.ndarray,
+    nrm: np.ndarray | None,
+    uv: np.ndarray | None,
+    col: np.ndarray | None,
+    indices: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray | None, np.ndarray | None, np.ndarray | None, np.ndarray]:
+    """Resamples each contiguous (rows x cols) cliff face grid with a dimension-only
+    mapping so every shared edge between adjacent cliff faces keeps identical vertices."""
+    from collections import defaultdict
+
+    dim_map = {45: 29, 29: 19, 15: 11, 13: 9, 12: 8, 11: 8, 10: 7, 9: 7, 7: 5, 6: 5, 5: 5}
+    tris_2d = indices.reshape(-1, 3)
+    n = len(pos)
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for a, b, c in tris_2d:
+        ra, rb, rc = find(int(a)), find(int(b)), find(int(c))
+        parent[rb] = ra
+        parent[rc] = ra
+
+    comp_verts: dict[int, list[int]] = defaultdict(list)
+    for i in range(n):
+        comp_verts[find(i)].append(i)
+    comp_tris: dict[int, list[np.ndarray]] = defaultdict(list)
+    for t in tris_2d:
+        comp_tris[find(int(t[0]))].append(t)
+
+    out_pos_list: list[np.ndarray] = []
+    out_nrm_list: list[np.ndarray] = []
+    out_uv_list: list[np.ndarray] = []
+    out_col_list: list[np.ndarray] = []
+    out_idx_list: list[np.ndarray] = []
+    v_offset = 0
+
+    for cid in sorted(comp_verts.keys(), key=lambda k: min(comp_verts[k])):
+        vs = comp_verts[cid]
+        v0, v1 = min(vs), max(vs)
+        ts = np.array(comp_tris[cid], dtype=np.int64) - v0
+        assert v1 - v0 + 1 == len(vs), f"Non-contiguous cliff component {cid}"
+        c = int(ts[1, 2])
+        rows = len(vs) // c
+        assert rows * c == len(vs) and len(ts) == 2 * (rows - 1) * (c - 1)
+        nr = dim_map.get(rows, max(2, int(round(rows * 0.67))))
+        nc = dim_map.get(c, max(2, int(round(c * 0.67))))
+        rp, rn, ru, rcol, ri = resample_grid(
+            pos[v0 : v1 + 1],
+            nrm[v0 : v1 + 1] if nrm is not None else None,
+            uv[v0 : v1 + 1] if uv is not None else None,
+            col[v0 : v1 + 1] if col is not None else None,
+            rows,
+            c,
+            nr,
+            nc,
+            cw_winding=True,
+        )
+        out_pos_list.append(rp)
+        if rn is not None:
+            out_nrm_list.append(rn)
+        if ru is not None:
+            out_uv_list.append(ru)
+        if rcol is not None:
+            out_col_list.append(rcol)
+        out_idx_list.append(ri + v_offset)
+        v_offset += len(rp)
+
+    return (
+        np.concatenate(out_pos_list, axis=0),
+        np.concatenate(out_nrm_list, axis=0) if nrm is not None else None,
+        np.concatenate(out_uv_list, axis=0) if uv is not None else None,
+        np.concatenate(out_col_list, axis=0) if col is not None else None,
+        np.concatenate(out_idx_list, axis=0),
+    )
 
 
 def shrink_glb(
@@ -115,6 +200,7 @@ def shrink_glb(
     dst_path: str,
     smooth_weld: bool = False,
     resample_dunes: bool = False,
+    resample_cliffs: bool = False,
 ) -> tuple[int, int, int, int]:
     raw = Path(src_path).read_bytes()
     jlen = struct.unpack_from("<I", raw, 12)[0]
@@ -169,7 +255,9 @@ def shrink_glb(
                 indices = np.arange(len(pos), dtype=np.int64)
 
             if resample_dunes and len(pos) == 57 * 65:
-                pos, nrm, uv, col, indices = resample_grid(pos, nrm, uv, col, 57, 65, 37, 43)
+                pos, nrm, uv, col, indices = resample_grid(pos, nrm, uv, col, 57, 65, 31, 35)
+            elif resample_cliffs and len(pos) == 6542:
+                pos, nrm, uv, col, indices = resample_cliff_grids(pos, nrm, uv, col, indices)
 
             # Weld vertices
             if smooth_weld:
@@ -415,16 +503,21 @@ def shrink_textures(src_dir: str, dst_dir: str) -> tuple[int, int]:
                 im = im.resize((128, 128), Image.Resampling.LANCZOS)
             q = 72
         elif name in (
-            "camp_open_crate_normal.png",
-            "camp_closed_crates_normal.png",
             "camp_open_crate_albedo.png",
             "camp_closed_crates_albedo.png",
+        ):
+            if max(im.size) > 384:
+                im = im.resize((384, 384), Image.Resampling.LANCZOS)
+            q = 76
+        elif name in (
+            "camp_open_crate_normal.png",
+            "camp_closed_crates_normal.png",
             "camp_sand_dunes_normal.png",
             "camp_canvas_tent_normal.png",
             "camp_map_table_normal.png",
         ):
-            if max(im.size) > 384:
-                im = im.resize((384, 384), Image.Resampling.LANCZOS)
+            if max(im.size) > 256:
+                im = im.resize((256, 256), Image.Resampling.LANCZOS)
             q = 76
         elif "_normal." in name:
             q = 78
@@ -448,7 +541,10 @@ def main() -> None:
         name = os.path.basename(p)
         smooth = name == "camp_desert_pebbles.glb"
         dunes = name == "camp_sand_dunes.glb"
-        b, a, v, t = shrink_glb(p, os.path.join(dst_dir, name), smooth_weld=smooth, resample_dunes=dunes)
+        cliffs = name == "camp_red_rock_cliffs.glb"
+        b, a, v, t = shrink_glb(
+            p, os.path.join(dst_dir, name), smooth_weld=smooth, resample_dunes=dunes, resample_cliffs=cliffs
+        )
         glb_before += b
         glb_after += a
         print(f"GLB {name:28s}: {b:7,d} -> {a:7,d} B ({v:5d}v, {t:5d}t)")
