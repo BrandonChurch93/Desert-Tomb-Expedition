@@ -1047,6 +1047,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     ? Promise.resolve(false)
     : attachTreasuryHeroChest(group, blenderIo).then((loaded) => {
         if (disposed) { loaded?.dispose(); return false; }
+        if (loaded) applyTreasuryDepthLighting(loaded.material, true);
         heroChest = loaded;
         return loaded !== null;
       });
@@ -1064,6 +1065,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     ? Promise.resolve(false)
     : attachTreasuryScorpionJewel(group, blenderIo).then((loaded) => {
         if (disposed) { loaded?.dispose(); return false; }
+        if (loaded) applyTreasuryDepthLighting(loaded.material, true);
         scorpionJewel = loaded;
         syncChestInteriorVisibility();
         return loaded !== null;
