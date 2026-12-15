@@ -57,6 +57,14 @@ export interface TreasuryTextureAtlas {
 const DEFAULT_TICK_BUDGET_MS = 8;
 
 function defaultYield(): Promise<void> {
+  if (
+    typeof requestAnimationFrame === 'function' &&
+    !(typeof document !== 'undefined' && document.hidden)
+  ) {
+    return new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+  }
   return new Promise<void>((resolve) => {
     setTimeout(resolve, 4);
   });
