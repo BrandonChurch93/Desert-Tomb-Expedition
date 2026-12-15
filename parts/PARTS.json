@@ -3005,10 +3005,6 @@
               "sha256": "00c55377bb9ac0e8fb2300bd7107eb26bd5c1dddce99fba1a917dafca1ce2975"
             },
             {
-              "path": "public/assets/bridge_keyroom/blocks_albedo.png",
-              "sha256": "515c5584452ed9c790208c1a0f8bdf3d8343918f37e1537c9e1cabd2bebd414d"
-            },
-            {
               "path": "src/world/keyroom/ceilingCavityLoader.ts",
               "sha256": "d0c5c7995abed40dd848f93eac919f10bc60c05075bfc1fb314a6d0e50560a72"
             }
