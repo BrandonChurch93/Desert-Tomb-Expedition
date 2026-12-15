@@ -35,6 +35,24 @@ export const BURIAL_PROP_FILES: Record<
   },
 };
 
+export const BURIAL_PROP_URLS: Record<
+  BurialPropId,
+  { readonly model: string; readonly albedo: string; readonly normal: string; readonly orm: string }
+> = {
+  mummy: {
+    model: '/assets/burial/mummy/mummy.glb',
+    albedo: '/assets/burial/mummy/mummy_albedo.png',
+    normal: '/assets/burial/mummy/mummy_normal.png',
+    orm: '/assets/burial/mummy/mummy_orm.png',
+  },
+  treasure_piles: {
+    model: '/assets/burial/mummy/treasure_piles.glb',
+    albedo: '/assets/burial/mummy/treasure_piles_albedo.png',
+    normal: '/assets/burial/mummy/treasure_piles_normal.png',
+    orm: '/assets/burial/mummy/treasure_piles_orm.png',
+  },
+};
+
 /** Budgets (task brief, mummy round 1). */
 export const BURIAL_PROP_BUDGET: Record<BurialPropId, { readonly maxTriangles: number; readonly maxDrawCalls: number }> = {
   mummy: { maxTriangles: 12_000, maxDrawCalls: 1 },
@@ -417,12 +435,20 @@ async function loadBurialProp(
   fireLitUniform?: { value: number },
 ): Promise<LoadedBurialProp> {
   const files = BURIAL_PROP_FILES[id];
+  const urls = baseUrl === BURIAL_MUMMY_BASE_URL
+    ? BURIAL_PROP_URLS[id]
+    : {
+        model: `${baseUrl}/${files.model}`,
+        albedo: `${baseUrl}/${files.albedo}`,
+        normal: `${baseUrl}/${files.normal}`,
+        orm: `${baseUrl}/${files.orm}`,
+      };
   const texLoader = new THREE.TextureLoader();
   const [gltf, albedo, normal, orm] = await Promise.all([
-    new GLTFLoader().loadAsync(`${baseUrl}/${files.model}`),
-    loadMap(texLoader, `${baseUrl}/${files.albedo}`, THREE.SRGBColorSpace),
-    loadMap(texLoader, `${baseUrl}/${files.normal}`, THREE.NoColorSpace),
-    loadMap(texLoader, `${baseUrl}/${files.orm}`, THREE.NoColorSpace),
+    new GLTFLoader().loadAsync(urls.model),
+    loadMap(texLoader, urls.albedo, THREE.SRGBColorSpace),
+    loadMap(texLoader, urls.normal, THREE.NoColorSpace),
+    loadMap(texLoader, urls.orm, THREE.NoColorSpace),
   ]);
   const material = createBurialPropMaterial(id, { albedo, normal, orm }, fireLitUniform);
   const root = gltf.scene;

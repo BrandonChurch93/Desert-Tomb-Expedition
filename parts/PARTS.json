@@ -4612,29 +4612,25 @@
           "unit": "burial",
           "id": "burial.dark-heaps-of-small-pieces-beside-the-platform",
           "name": "Dark heaps of small pieces beside the platform (coins or rubble, not readable)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 8; ref: Desert Tomb Expedition - SR2 10 Burial Chamber - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/mummy/treasure_piles.glb",
+              "sha256": "4b73212c13e453aba7305e64dca9a7ad5ff8103254648eabeb26d1fed0766afb"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/mummy/treasure_piles_albedo.png",
+              "sha256": "4a8c17378dae1b45195637a36891b347b0a810292bbf65714207fac4440c647e"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/mummy/treasure_piles_normal.png",
+              "sha256": "1cd303c74575bc80747562d90cc6b86c91c1ecd78b3e94f36b13aafbafd353fc"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
-            },
-            {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/mummy/treasure_piles_orm.png",
+              "sha256": "68d9f8936494936a4a0719ca0a9a4a1a0b20d233a7cc553802b988501e3096de"
             }
           ],
           "standInSha256": {
@@ -4644,7 +4640,15 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built by pipeline/burial/build_treasure_piles.py (deterministic pure-Python, zero bpy): treasure_piles.glb (5,488 tris, 1 draw call, 1 material, flanking coin heaps, vaulted gilded offering chests, amphorae, canopic jars, chalices & ingots) + 2048x2048 8-bit RGB PBR maps + playable WebP twins.",
+          "script": "pipeline/burial/build_treasure_piles.py",
+          "mapScripts": {
+            "public/assets/burial/mummy/treasure_piles_albedo.png": "pipeline/burial/build_treasure_piles.py",
+            "public/assets/burial/mummy/treasure_piles_normal.png": "pipeline/burial/build_treasure_piles.py",
+            "public/assets/burial/mummy/treasure_piles_orm.png": "pipeline/burial/build_treasure_piles.py"
+          },
+          "sourceBranch": "candidate/burial-treasure-piles-494k",
+          "sourceCommit": "f26ed5cda9f97f8295a6a6cd4ae4bfb5fc888f92"
         },
         {
           "unit": "burial",
