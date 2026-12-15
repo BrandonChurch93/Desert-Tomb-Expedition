@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { isPartStandIn, resolveObjectPartId } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+export { BURIAL_SARCOPHAGUS_LID_ASSET_PATHS } from './sarcophagusLidAssetPaths';
 
 export const BURIAL_CHAMBER_BASE_URL = '/assets/burial/chamber';
 

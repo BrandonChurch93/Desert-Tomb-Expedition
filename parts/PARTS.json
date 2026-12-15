@@ -4304,29 +4304,29 @@
           "unit": "burial",
           "id": "burial.sarcophagus-lid",
           "name": "Sarcophagus lid",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; ref: Desert Tomb Expedition - SR1 11 Mask - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_sarcophagus_lid.glb",
+              "sha256": "e7f98cb58155319f9546714f0461fc675195ef6bd2237800d87816f53277559d"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_granite_albedo.png",
+              "sha256": "5e5bf14435e8c45d1e10b5134cbaf26af2546edc99c9cbbf76d4ae33352bf991"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_granite_normal.png",
+              "sha256": "02495a714fafe6dd256928d890ebd450c8cb198d1c322ef09befd70107eef495"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
+              "path": "public/assets/burial/chamber/burial_granite_orm.png",
+              "sha256": "97d306f8b25c3ca21ebd3b556902225633c44c069014761b5a93d2c43aacfbff"
             },
             {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_light_fires.png",
+              "sha256": "a4070420863607db14d7997e59652d73138d7ad47faa3bd95713d2e66399e625"
             }
           ],
           "standInSha256": {
@@ -4336,7 +4336,9 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built stepped Aswan black-granite sarcophagus lid GLB (838 tris, moves: true) with PBR granite maps and baked UV2 trench-firelight irradiance sheet, loaded by src/world/burial/chamber/loader.ts.",
+          "sourceBranch": "candidate/burial-sarcophagus-lid-494o",
+          "sourceCommit": "0d055755336d9f24ac39af2342bf7cf8b5939612"
         },
         {
           "unit": "burial",
