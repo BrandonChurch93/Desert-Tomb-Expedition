@@ -21,6 +21,7 @@ import { repair, TIERS } from '../capture/presets';
 import { BlockoutScene } from '../scenes/blockout';
 import { installLiveParseSerializer, spreadGroupWarmup } from './deferUpload';
 import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import { RoomWarmupQueue } from '../scene/roomWarmup';
 import {
   CARRIED_TORCH_COLOR,
   CARRIED_TORCH_DECAY,
@@ -1982,6 +1983,7 @@ export class Engine {
   /** What the culler last applied (null before the first drawing). */
   lastRoomVisibility: RoomVisibility | null = null;
   private readonly cullEye = new THREE.Vector3();
+  private readonly pillarsFarDoorWarmup = new RoomWarmupQueue();
 
   private cullRoomsFor(camera: THREE.Camera): void {
     if (!this.blockout) return;
@@ -2151,6 +2153,24 @@ export class Engine {
         if (j.index === 0) {
           callsASample = counts.render.calls - callsBefore;
           trisASample = counts.render.triangles - trisBefore;
+          // Ruling 529d Part A: while walking in Pillars with oil troughs lit (active light count
+          // matches f0296) and the far door still shut, incrementally pre-compile behind-the-door
+          // rooms (Bridge, Key Room, Gallery, Burial) via compileAsync while the linear render
+          // target is bound so programs match the exact render-target color space of f0296.
+          const m = this.walkSim?.state.mechanisms;
+          if (
+            this.blockout &&
+            m &&
+            !m.escapeActive &&
+            m.pillarsOilLit &&
+            m.pillarsFarDoorOpenProgress <= 0 &&
+            this.lastRoomVisibility?.standingIn.includes('pillars') &&
+            !this.activePhase3View &&
+            !this.readingTestView &&
+            !this.customCamera
+          ) {
+            this.pillarsFarDoorWarmup.step(this.renderer, this.scene, cam, this.blockout.root);
+          }
         }
       }, true, read);
     }
