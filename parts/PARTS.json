@@ -935,7 +935,7 @@
           "name": "Bands and fields of gold stars on blue",
           "state": "stand-in",
           "method": "mesh",
-          "notes": "count: the ramp wall top and wall base; column bands in the hall; the gallery walls; the chamber wall top; the mask. Carved without paint on the tomb front and the treasury wall; areas: 2, 3, 4, 4a, 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
+          "notes": "count: the ramp wall top and wall base; column bands in the hall; the gallery walls; the chamber wall top; the mask (carved without paint on the treasury wall; Area 2 unpainted tomb front frieze is tracked under front.tomb-front-carved-face-in-the-cliff-with-a-star- per Judge Ruling 499a(5)); areas: 3, 4, 4a, 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
               "path": "src/world/front/geometry.ts",

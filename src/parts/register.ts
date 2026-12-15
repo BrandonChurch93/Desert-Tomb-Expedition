@@ -108,7 +108,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['front_facade_hero', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
   ['front_pylon_facade', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
   ['front_entry_steps', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
-  ['front_star_frieze_and_solar_lintel', 'front.bands-and-fields-of-gold-stars-on-blue'],
+  ['front_star_frieze_and_solar_lintel', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
   ['front_loose_rocks', 'front.loose-rocks-and-boulders'],
   ['front_loose_rocks_hero', 'front.loose-rocks-and-boulders'],
 
