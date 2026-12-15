@@ -565,3 +565,7 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
 
 - **camp.ground-shadows** (38586 B): `public/assets/camp/camp_ground_shadows.png`, `public/assets/camp/camp_ground_shadows_playable.webp`.
+
+### Blade Bridge Half-Moon Bronze Blades (`bridge.half-moon-bronze-blades`, Ruling 510h)
+
+- **bridge.half-moon-bronze-blades** (177104 B, deferred `bridge_keyroom/` load group, 0 B first download): `public/assets/bridge_keyroom/bridge_blade.glb` (123888 B, 1136 tris, shared across all 4 pendulum blades), `public/assets/bridge_keyroom/bridge_blade_albedo.webp` (19584 B), `public/assets/bridge_keyroom/bridge_blade_roughness.webp` (10268 B), `public/assets/bridge_keyroom/bridge_blade_bump.webp` (23364 B). Loaded by `src/world/bridge/bladesLoader.ts` using standard `THREE.MeshStandardMaterial` (0 new shader programs).

@@ -31,6 +31,7 @@ import { createBridgeTextureAtlas } from './textures';
 import { createBridgeEnvMap } from './envMap';
 import { createBridgeLitAir } from './air';
 import { applyBridgeBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
+import { applyBridgeBladeAsset, loadBridgeBladeAsset, type LoadedBridgeBladeAsset } from './bladesLoader';
 
 export interface BridgeBuildOptions {
   readonly seed?: number;
@@ -425,21 +426,37 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     material: p.material,
   }));
 
+  let bladeAsset: LoadedBridgeBladeAsset | null = null;
+
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
-      ? loadBridgeKeyroom()
-          .then((loaded) => {
-            if (disposed) return false;
+      ? Promise.all([
+          loadBridgeKeyroom(),
+          loadBridgeBladeAsset(envMap).catch((err) => {
+            console.warn('[bridge.blades] GLB/PBR load failed; keeping procedural blades:', err);
+            return null;
+          }),
+        ])
+          .then(([loaded, loadedBlades]) => {
+            if (disposed) {
+              loadedBlades?.dispose();
+              return false;
+            }
             blender = applyBridgeBlender(
               { group, meshes: geom.allMeshes, blades, breakableDeck },
               loaded.bridge,
               loaded.material,
             );
-            // Restore Round 2 sculpted aged-bronze blades (heavy spine bar, shackle rings, 13 relief rays)
-            // and level rough-hewn stone bridge slabs with 0.12 m gaps over the black pit
-            for (const sb of savedBlades) {
-              sb.mesh.geometry = sb.geometry;
-              sb.mesh.material = sb.material;
+            // Apply built half-moon bronze blades GLB + WebP PBR maps (bridge.half-moon-bronze-blades)
+            // or fall back to procedural sculpted blades if unavailable.
+            if (loadedBlades) {
+              bladeAsset = loadedBlades;
+              applyBridgeBladeAsset(blades, loadedBlades);
+            } else {
+              for (const sb of savedBlades) {
+                sb.mesh.geometry = sb.geometry;
+                sb.mesh.material = sb.material;
+              }
             }
             for (const sp of savedPlanks) {
               sp.mesh.geometry = sp.geometry;
@@ -867,6 +884,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     disposed = true;
     blender?.undo();
     blender = null;
+    bladeAsset?.dispose();
+    bladeAsset = null;
     for (const g of extraDisposables) g.dispose();
     extraDisposables.length = 0;
     for (const entry of bkEnvEntries) entry.mat.dispose();
