@@ -40,6 +40,7 @@ import { attachTreasuryScarabs, type TreasuryScarabsHandle } from './scarabsAsse
 import { attachTreasuryHeroChest, type LoadedTreasuryHeroChest } from './heroChestAsset';
 import { attachTreasuryBronzeArtifacts, type LoadedTreasuryBronzeArtifacts } from './bronzeArtifactsAsset';
 import { attachTreasuryScorpionJewel, type LoadedTreasuryScorpionJewel } from './scorpionJewelAsset';
+import { attachTreasuryWallDustVeil, type TreasuryWallDustVeilHandle } from './wallDustVeilAsset';
 
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
@@ -333,9 +334,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     syncChestInteriorVisibility();
   };
 
+  let wallDustVeil: TreasuryWallDustVeilHandle | null = null;
   const setWallBrushed = (brushed: boolean): void => {
     isWallBrushed = brushed;
-    built.wallDustVeilMesh.visible = texturesLoaded && !brushed;
+    const vis = texturesLoaded && !brushed;
+    built.wallDustVeilMesh.visible = vis;
+    wallDustVeil?.setVisible(vis);
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
@@ -1094,6 +1098,15 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         return loaded !== null;
       });
 
+  const wallDustVeilReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryWallDustVeil(group, built.wallDustVeilMesh, tier, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        wallDustVeil = loaded;
+        wallDustVeil?.setVisible(texturesLoaded && !isWallBrushed);
+        return loaded !== null;
+      });
+
   // Ruling 504x: while deferred procedural textures are still filling across ~8 ms slices,
   // keep all procedural Treasury meshes hidden so nothing in the Treasury can ever appear
   // without its textures, and keep blenderReady waiting until texturesReady resolves.
@@ -1117,6 +1130,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         applySconceState(lastTime);
         syncChestInteriorVisibility();
         built.wallDustVeilMesh.visible = !isWallBrushed;
+        wallDustVeil?.setVisible(!isWallBrushed);
       })
     : atlas.ready;
 
@@ -1132,6 +1146,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     heroChest?.dispose(); heroChest = null;
     bronzeArtifacts?.dispose(); bronzeArtifacts = null;
     scorpionJewel?.dispose(); scorpionJewel = null;
+    wallDustVeil?.dispose(); wallDustVeil = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -1165,6 +1180,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         heroChestReady,
         bronzeArtifactsReady,
         scorpionJewelReady,
+        wallDustVeilReady,
       ]).then(([, shell]) => shell);
     },
     texturesReady,
