@@ -641,3 +641,11 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+
+### Blade Bridge Far Gilded Doorway, Sun Disc, and Flanking Pillars (`bridge.far-door-of-the-bridge-room-gilded-frame-and-two`, Ruling 513i)
+
+- `public/assets/bridge_keyroom/bridge_far_door_gilded.glb` — crafted hammered antique gold doorway surround, flared Egyptian cavetto cornice, domed sun disc with 18 wavy rays, and two 10-sided flanking gilded lotus columns (712 tris, <= 892 stand-in count).
+- `public/assets/bridge_keyroom/bridge_far_door_gilded_albedo.webp` — 512×512 3-zone burnished Egyptian antique amber-gold architectural relief albedo map (sun disc & rays, fluted jambs/lintel/cornice, flanking gilded columns).
+- `public/assets/bridge_keyroom/bridge_far_door_gilded_roughness.webp` — 512×512 burnished antique gold roughness map (gleaming 0.16–0.32 metallic crests, 0.65–0.78 antique bronze crevices).
+- `public/assets/bridge_keyroom/bridge_far_door_gilded_bump.webp` — 512×512 architectural fluting, sun-disc bezel, and hammered planishing bump map.
+- Loaded by `src/world/bridge/index.ts` via `src/world/bridge/farDoorGildedLoader.ts` in the deferred `bridge_keyroom` group (0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs).
