@@ -28,6 +28,10 @@ import {
   type LoadedKeyroomSandCurtainsAsset,
 } from './sandCurtainsLoader';
 import {
+  loadKeyroomPedestalAsset,
+  type LoadedKeyroomPedestalAsset,
+} from './pedestalLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -557,6 +561,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let loadedPedestal: LoadedKeyroomPedestalAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1036,7 +1041,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [sandCurtainsAsset, sandMaps] = await Promise.all([
+            const [sandCurtainsAsset, sandMaps, pedestalAsset] = await Promise.all([
               loadKeyroomSandCurtainsAsset().catch((err) => {
                 console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
                 return null;
@@ -1045,12 +1050,33 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
+              loadKeyroomPedestalAsset().catch((err) => {
+                console.warn('[keyroom.pedestal] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
+              pedestalAsset?.dispose();
               return false;
+            }
+            if (pedestalAsset) {
+              loadedPedestal = pedestalAsset;
+              const pedStoneMesh = group.getObjectByName('keyroom_pedestal_stone');
+              if (pedStoneMesh instanceof THREE.Mesh) {
+                pedStoneMesh.geometry.dispose();
+                pedStoneMesh.geometry = pedestalAsset.stoneGeometry;
+                materials.sandstonePedestal.map = pedestalAsset.albedoMap;
+                materials.sandstonePedestal.normalMap = pedestalAsset.normalMap;
+                materials.sandstonePedestal.needsUpdate = true;
+              }
+              const pedMechMesh = group.getObjectByName('keyroom_pedestal_mechanism');
+              if (pedMechMesh instanceof THREE.Mesh) {
+                pedMechMesh.geometry.dispose();
+                pedMechMesh.geometry = pedestalAsset.mechanismGeometry;
+              }
             }
             if (sandCurtainsAsset) {
               loadedSandCurtains = sandCurtainsAsset;
@@ -1082,6 +1108,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedSandCurtains = null;
     loadedSharedSandMaps?.dispose();
     loadedSharedSandMaps = null;
+    loadedPedestal?.dispose();
+    loadedPedestal = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
