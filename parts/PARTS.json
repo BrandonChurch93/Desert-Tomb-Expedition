@@ -2813,30 +2813,37 @@
           "unit": "keyroom",
           "id": "keyroom.pedestal",
           "name": "Pedestal",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/keyroom/pedestal.glb",
+              "sha256": "2ef4040090c8f3f067dfca1675708b11163fc5f5b46be219db9733578fb4ed51",
+              "bytes": 158804,
+              "script": "pipeline/blender/keyroom/build_keyroom_pedestal.py"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/keyroom/maps/pedestal_albedo.webp",
+              "sha256": "01eb486d35a603ac82797b63e01c7dbc823dfcf2741d31c86c2a4af82416bea5",
+              "bytes": 17984,
+              "script": "pipeline/blender/keyroom/build_keyroom_pedestal.py"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+              "path": "public/assets/keyroom/maps/pedestal_normal.webp",
+              "sha256": "7c255bdea464547679902876e4c112a4b7f5a8eecdcab3713e50b62f5d8e8bd4",
+              "bytes": 93558,
+              "script": "pipeline/blender/keyroom/build_keyroom_pedestal.py"
             },
             {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/keyroom/maps/pedestal_orm.webp",
+              "sha256": "1257b1cd06bc72231d97b227d304d5c0c2cbe87a20c8564caf4c1acee8266afe",
+              "bytes": 18754,
+              "script": "pipeline/blender/keyroom/build_keyroom_pedestal.py"
             }
+          ],
+          "keptScripts": [
+            "pipeline/blender/keyroom/build_keyroom_pedestal.py"
           ],
           "standInSha256": {
             "src/world/keyroom/geometry.ts": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b",
@@ -2845,7 +2852,9 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "sourceBranch": "candidate/keyroom-pedestal-510f",
+          "sourceCommit": "a48139b0d5d864ce307fe3dd1ede47fd2fc8c227",
+          "note": "Deterministic Blender 4.5.17 dressed sandstone monolith pedestal GLB (public/assets/keyroom/pedestal.glb, 4,088 tris, 158,804 B) + 768x512 RGB WebP PBR maps (albedo/normal/orm, 130,296 B; 289,100 B total, 2-run SHA-256 verified), loaded in-place by src/world/keyroom/pedestalLoader.ts"
         },
         {
           "unit": "keyroom",
