@@ -425,7 +425,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const coreMesh = built.flameCoreMeshes[i];
       const outerMesh = built.flameOuterMeshes[i];
 
-      light.visible = areTorchesLit;
+      // Keep PointLights visible at intensity 0 while unlit so NUM_POINT_LIGHTS stays constant
+      // across the torch-lighting transition (avoids mid-walk shader recompilation at f0348).
+      light.visible = true;
       coreMesh.visible = areTorchesLit;
       outerMesh.visible = areTorchesLit;
 

@@ -186,9 +186,9 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(Math.max(...intensities) - Math.min(...intensities)).toBeGreaterThan(0.05);
 
     unit.setTorchesLit(false);
-    expect(unit.lights[0].visible).toBe(false);
+    expect(unit.lights[0].visible).toBe(true);
     expect(unit.lights[0].intensity).toBe(0);
-    expect(unit.lights[1].visible).toBe(false);
+    expect(unit.lights[1].visible).toBe(true);
     expect(unit.lights[1].intensity).toBe(0);
 
     expect(() => unit.dispose()).not.toThrow();
