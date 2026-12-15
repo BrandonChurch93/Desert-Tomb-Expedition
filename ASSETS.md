@@ -599,6 +599,10 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/bridge_keyroom/bridge_slabs_bump.webp` — 512×512 weathered limestone relief and fissure bump map.
 - Loaded by `src/world/bridge/slabsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download) and registered `built` in `parts/PARTS.json`.
 
+### Blade Bridge Half-Moon Bronze Blades (`bridge.half-moon-bronze-blades`, Ruling 510h)
+
+- **bridge.half-moon-bronze-blades** (173876 B, deferred `bridge_keyroom/` load group, 0 B first download): `public/assets/bridge_keyroom/bridge_blade.glb` (123888 B, 1136 tris, shared across all 4 pendulum blades), `public/assets/bridge_keyroom/bridge_blade_albedo.webp` (15128 B), `public/assets/bridge_keyroom/bridge_blade_roughness.webp` (11178 B), `public/assets/bridge_keyroom/bridge_blade_bump.webp` (23682 B). Loaded by `src/world/bridge/bladesLoader.ts` using standard `THREE.MeshStandardMaterial` (0 new shader programs).
+
 ### Key Room Exit Doorway Atmospheric Haze (`keyroom.exit-haze`)
 
 - `public/assets/keyroom/exit_haze.glb` — Deterministic 128-triangle (88-vertex) 2-sheet counter-bowed curved atmospheric mist mesh built by `pipeline/keyroom/build_exit_haze.mjs` (zero `bpy`, 1 draw call, full `[0,1]` UVs on both sheets).
