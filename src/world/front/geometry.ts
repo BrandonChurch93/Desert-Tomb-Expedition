@@ -501,8 +501,10 @@ function buildGroundAndDrifts(
     bfPos.setZ(i, z);
     // Widen inner-bend apron (z_local <= -0.5) so bentFloor tucks behind the inner-bend walls without exposing a pale side triangle
     const innerFlare = smoothstep01(0, 1, (-0.5 - z) / 2.5);
-    if (innerFlare > 0) {
-      x = x * (1 + innerFlare * 0.52);
+    // Widen outer-mouth apron (z_local >= 1.2) so bentFloor tucks cleanly beneath the flaring slot-canyon walls and Camp cliff bases
+    const mouthFlare = smoothstep01(1.2, 4.35, z);
+    if (innerFlare > 0 || mouthFlare > 0) {
+      x = x * (1 + innerFlare * 0.52 + mouthFlare * 1.95);
       bfPos.setX(i, x);
     }
     // Gently taper bentFloor's -z_local lip (z = -4.8..-3.8) 4 mm under straightFloor (-1.202) to eliminate the diagonal step
@@ -510,16 +512,11 @@ function buildGroundAndDrifts(
       const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
       y -= lipT * 0.004;
     }
-    // Smooth wind-blown sand swell across z = 3.0..4.5 bridging Camp's straight 35-deg edge (z=4.40),
-    // then organically feathering beneath Camp's sand apron along a wavy contour (z = 4.35..5.45)
-    // with zero UV stretching and zero added vertices/triangles.
-    const mouthBlend = smoothstep01(2.4, 4.2, z);
-    if (y > 0 && z > 2.4) {
-      const edgeWave = 0.25 * Math.sin(x * 2.1 + 0.5) + 0.12 * Math.cos(x * 4.2 - 0.3);
-      const diveT = smoothstep01(4.30 + edgeWave, 5.25 + edgeWave, z);
-      const sideT = smoothstep01(0.90, 1.25, Math.abs(x)) * smoothstep01(4.15, 4.65, z);
-      const yLift = mouthBlend * 0.012 - diveT * 0.038 - sideT * 0.028;
-      y += yLift;
+    // Keep bentFloor flush with Camp's y = -1.2002 sand apron through the 35-deg mouth line (z = 4.40),
+    // then gently tuck beneath Camp's floor across z = 4.40..5.25 with zero sawtooth facets or added triangles.
+    if (y > 0 && z > 4.25) {
+      const diveT = smoothstep01(4.36, 5.15, z);
+      y += 0.0015 * (1 - diveT) - diveT * 0.024;
     }
     bfPos.setY(i, y);
     // World-space UVs matching straightFloor with uniform scale so sand ripples stay crisp with zero stretching
