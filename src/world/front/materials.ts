@@ -125,7 +125,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
   } else if (wz < 2.2) {
     float grainA = frontFastSin(wx * 11.7 + wy * 9.3) * frontFastSin(wx * 17.3 - wy * 13.1 + 1.5707963);
     stoneMod *= 1.0 + grainA * 0.055;
-    float colDistX = abs(abs(wx) - 1.40);
+    float colDistX = abs(abs(wx) - 1.57);
     if (wz > 0.64 && wy < 2.55 && colDistX < 0.76) {
       float colMask = clamp((0.76 - colDistX) * 10.0, 0.0, 1.0)
                     * clamp((wz - 0.64) * 7.14286, 0.0, 1.0)
@@ -239,7 +239,7 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       // down-and-right onto the sunlit carved wall, plus under-frieze soffit AO, pylon-niche corner AO & faint ashlar courses (SR2 02).
       float ax = abs(wx);
       float wallMask = clamp((0.72 - wz) * 5.0, 0.0, 1.0) * clamp((3.16 - wy) * 8.0, 0.0, 1.0) * clamp((ax - 0.54) * 10.0, 0.0, 1.0);
-      float sx = wx >= 0.0 ? 1.40 : -1.40;
+      float sx = wx >= 0.0 ? 1.57 : -1.57;
       vec2 dCrown = vec2((wx - (sx + 0.24)) * 2.0, (wy - 1.66) * 1.92);
       vec2 dTorso = vec2((wx - (sx + 0.22)) * 1.61, (wy - 0.82) * 1.22);
       float crownShadow = clamp((1.39 - dot(dCrown, dCrown)) * 0.78, 0.0, 1.0) * 0.42;
@@ -419,9 +419,9 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.14, 1.04, 0.86) + vec3(0.032, 0.024, 0.012), pSillDust * 0.46);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.18, 0.96, 0.62), cornerSand * 0.65);
     stoneMod *= mix(doorShade, max(doorShade, 0.58), cornerSand * 0.55);
-  } else if (wz > 0.62 && wy < 2.55 && abs(wx) > 0.68 && abs(wx) < 2.15) {
+  } else if (wz > 0.62 && wy < 2.55 && abs(wx) > 0.68 && abs(wx) < 2.30) {
     // Sculpted sandstone patina, anatomical/throne contact AO, chisel grain, and wind-packed sand collar/shin dusting on guardian statues
-    float sx = abs(wx) - 1.40;
+    float sx = abs(wx) - 1.57;
     float driftH = 0.26 + 0.11 * smoothstep(-0.2, 0.8, wx) + sin(wx * 9.5 + wz * 7.2) * 0.045;
     float sandCollar = smoothstep(driftH + 0.14, driftH - 0.05, wy);
     float shinDust = smoothstep(0.84, driftH + 0.02, wy) * (0.55 + 0.45 * sin(wx * 13.0 - wy * 7.5 + wz * 5.0));
@@ -452,8 +452,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
     const sandRippleApply = isUnified
       ? `  if (vFrontSand > 0.5 && vFrontSand < 1.5) {
     float pContact = 0.0;
-    if (wz > 0.45 && wz < 2.35 && abs(wx) > 0.65 && abs(wx) < 2.25) {
-      float dxP = max(0.0, abs(abs(wx) - 1.40) - 0.57);
+    if (wz > 0.45 && wz < 2.35 && abs(wx) > 0.65 && abs(wx) < 2.40) {
+      float dxP = max(0.0, abs(abs(wx) - 1.57) - 0.57);
       float dzP = max(0.0, max(0.55 - wz, wz - 1.95));
       pContact = exp(-(dxP * dxP + dzP * dzP) / 0.032) * 0.16;
     }
