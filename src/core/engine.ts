@@ -666,6 +666,7 @@ export class Engine {
     const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by, {
       canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
       onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
+      canTakeCampCrateTools: () => (this.blockout ? this.blockout.isOpenCrateReady() : true),
     });
     const r = ordinary.action === 'none' && !by && this.desktopBar()
       ? this.desktopEncounter.use(this.walkSim.state) ?? ordinary : ordinary;

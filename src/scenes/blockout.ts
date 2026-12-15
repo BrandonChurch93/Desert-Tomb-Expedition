@@ -302,6 +302,11 @@ export class BlockoutScene {
   readonly exteriorHorizonReady!: Promise<LoadedExteriorHorizonAsset | null>;
 
   private disposed = false;
+  private readonly crateToolAtCrate = new Map<ToolId, boolean>([
+    ['torch', true],
+    ['prybar', true],
+    ['disc', true],
+  ]);
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   private messageSprites = new Map<string, THREE.Sprite>();
@@ -457,7 +462,10 @@ export class BlockoutScene {
     // Area 1: Camp
     {
       const area = areaById.get('1')!;
-      const camp = buildCampUnit({ seed: this.seed });
+      const camp = buildCampUnit({
+        seed: this.seed,
+        onOpenCrateReady: () => this.onCampOpenCrateReady(),
+      });
       (this as { campUnit: CampUnitResult }).campUnit = camp;
       this.disposables.push(camp);
 
@@ -836,6 +844,7 @@ export class BlockoutScene {
         isDisposed: () => this.disposed,
       }).then((loaded) => {
         for (const item of loaded) this.disposables.push(item);
+        this.syncCrateToolsGate();
         return loaded;
       });
       (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady = toolsP;
@@ -883,6 +892,7 @@ export class BlockoutScene {
             isDisposed: () => this.disposed,
           }).then((loaded) => {
             for (const item of loaded) this.disposables.push(item);
+            this.syncCrateToolsGate();
           });
           const treasuryPropsP = dressWorldWithPropsInBrowser(this.root, {
             placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId !== 'canopic_jar'),
@@ -1340,7 +1350,15 @@ export class BlockoutScene {
         entry.root.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
       }
       entry.root.name = `tool_${entry.id}`;
-      entry.root.visible = entry.id === 'torch' || entry.id === 'prybar' || entry.id === 'disc';
+      const isCrateTool = entry.id === 'torch' || entry.id === 'prybar' || entry.id === 'disc';
+      if (isCrateTool) {
+        entry.root.visible = true;
+        if (!this.isCampOpenCrateReady()) {
+          this.setCrateToolGateHidden(entry.root, true);
+        }
+      } else {
+        entry.root.visible = false;
+      }
       markBuiltTree(entry.root, { unit: 'hands', toolId: entry.id });
       this.toolsGroup.add(entry.root);
       this.toolMeshes.set(entry.id, entry.root);
@@ -1363,6 +1381,7 @@ export class BlockoutScene {
         isDisposed: () => this.disposed,
       }).then(async (loaded) => {
         for (const item of loaded) this.disposables.push(item);
+        this.syncCrateToolsGate();
         // Stills wait on heroToolsReady (src/main.ts), so the entry ramp made in Blender joins here.
         await this.rampUnit.bakedReady;
         return loaded;
@@ -1860,17 +1879,70 @@ export class BlockoutScene {
     this.torchAsset.update(t, this.lastTorchLit);
   }
 
+  /** Returns true once `camp_open_crate.glb` has settled (loaded, failed, or aborted; true outside browser). */
+  isOpenCrateReady(): boolean {
+    return this.campUnit ? this.campUnit.isOpenCrateLoaded() : true;
+  }
+
+  private isCampOpenCrateReady(): boolean {
+    return this.isOpenCrateReady();
+  }
+
+  /**
+   * Hides or restores only the non-light visual descendants (meshes/sprites/points) of a crate tool
+   * without ever toggling `.visible` on any `THREE.Light` or on any ancestor of `torch_carried_light`
+   * (Ruling 505m(1)).
+   */
+  private setCrateToolGateHidden(root: THREE.Object3D, hidden: boolean): void {
+    root.visible = true;
+    root.traverse((obj) => {
+      if ((obj as THREE.Light).isLight) return;
+      if ((obj as THREE.Mesh).isMesh || (obj as THREE.Sprite).isSprite || (obj as THREE.Points).isPoints) {
+        if (hidden) {
+          if (obj.visible) {
+            obj.userData.__crateGateHidden = true;
+            obj.visible = false;
+          }
+        } else if (obj.userData.__crateGateHidden) {
+          delete obj.userData.__crateGateHidden;
+          obj.visible = true;
+        }
+      }
+    });
+  }
+
+  private syncCrateToolsGate(): void {
+    if (this.disposed) return;
+    const ready = this.isCampOpenCrateReady();
+    for (const id of ['torch', 'prybar', 'disc'] as const) {
+      if (!this.crateToolAtCrate.get(id)) continue;
+      const obj = this.toolMeshes.get(id);
+      if (!obj) continue;
+      this.setCrateToolGateHidden(obj, !ready);
+    }
+  }
+
+  private onCampOpenCrateReady(): void {
+    this.syncCrateToolsGate();
+  }
+
   /** Sync visible built tool models from ToolSystemState. */
   syncTools(tools: ToolSystemState): void {
     const leftMount = this.handsPair.left.toolMount;
     const rightMount = this.handsPair.right.toolMount;
     const handsAttached = this.handsPair.root.visible;
+    const crateReady = this.isCampOpenCrateReady();
     for (const id of ALL_TOOL_IDS) {
       const obj = this.toolMeshes.get(id);
       if (!obj) continue;
       const state = tools.inventory[id];
+      const isCrateTool = id === 'torch' || id === 'prybar' || id === 'disc';
+      if (isCrateTool) {
+        this.crateToolAtCrate.set(id, state.location === 'camp_crate');
+      }
       const inHand = state.location === 'main_hand' || state.location === 'other_hand';
       if (inHand && handsAttached) {
+        if (isCrateTool) this.setCrateToolGateHidden(obj, false);
         const targetMount = state.location === 'other_hand' ? leftMount : rightMount;
         if (obj.parent !== targetMount) {
           targetMount.add(obj);
@@ -1900,13 +1972,20 @@ export class BlockoutScene {
           ? Math.max(0, this.refs.tombDoorBaseY - this.refs.tombDoorSlab.position.y)
           : 0;
       obj.position.set(pos[0], pos[1] - discSlabDropM, pos[2]);
-      if (state.location === 'camp_crate' && (id === 'torch' || id === 'prybar' || id === 'disc')) {
+      if (state.location === 'camp_crate' && isCrateTool) {
         const rot = CRATE_TOOL_ROTATIONS[id];
         obj.rotation.set(rot[0], rot[1], rot[2], 'YXZ');
       } else if (state.location === 'ground' && id === 'prybar') {
         restPrybarOnFloor(obj, floorHeightAt(pos[0], pos[2]));
       } else {
         obj.rotation.set(0, 0, 0, 'XYZ');
+      }
+      if (isCrateTool && state.location === 'camp_crate' && !crateReady) {
+        this.setCrateToolGateHidden(obj, true);
+        continue;
+      }
+      if (isCrateTool) {
+        this.setCrateToolGateHidden(obj, false);
       }
       obj.visible =
         state.location === 'camp_crate' ||

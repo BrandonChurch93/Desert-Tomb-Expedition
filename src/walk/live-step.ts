@@ -171,6 +171,11 @@ export interface LiveInteractOptions {
   canStartEscape?: () => boolean;
   /** Optional hook invoked when `lift_mask` is held waiting for `escape` assets (e.g. to ensure load). */
   onEscapeBlocked?: () => void;
+  /**
+   * Returns true once `camp_open_crate.glb` has settled (Ruling 505m(2)). While false, pressing the
+   * take key does nothing for tools still at `camp_crate`.
+   */
+  canTakeCampCrateTools?: () => boolean;
 }
 
 /**
@@ -193,6 +198,9 @@ export function interactLive(
     let bestDist = by ? HAND_REACH_M : 3.2;
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
+      if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
+        continue;
+      }
       const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
