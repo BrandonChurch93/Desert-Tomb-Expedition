@@ -715,12 +715,22 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       const bezelSrc = byName.get('mirror_bezel_unit');
       if (bezelSrc) {
         built.mirrorBezelsMesh.geometry = bezelSrc.geometry;
-        built.mirrorBezelsMesh.userData = { ...built.mirrorBezelsMesh.userData, standin: false, isStandIn: false };
+        built.mirrorBezelsMesh.userData = {
+          ...built.mirrorBezelsMesh.userData,
+          partId: 'pillars.bronze-mirrors-on-stands',
+          standin: false,
+          isStandIn: false,
+        };
       }
       const faceSrc = byName.get('mirror_face_unit');
       if (faceSrc) {
         built.mirrorFacesMesh.geometry = faceSrc.geometry;
-        built.mirrorFacesMesh.userData = { ...built.mirrorFacesMesh.userData, standin: false, isStandIn: false };
+        built.mirrorFacesMesh.userData = {
+          ...built.mirrorFacesMesh.userData,
+          partId: 'pillars.bronze-mirrors-on-stands',
+          standin: false,
+          isStandIn: false,
+        };
       }
 
       const added: THREE.Object3D[] = [];
