@@ -3032,6 +3032,144 @@
           "sourceBranch": "candidate/keyroom-sand-curtains-509g",
           "sourceCommit": "88fdc47b2076d3b3371109e5bdd95e8536b7ae5c",
           "note": "Deterministic 288-tri curved falling-sand ribbon GLB (public/assets/keyroom/sand_curtains.glb, 8,620 B, 2-run SHA-256 verified) paired with shared Blender-rendered falling-sand curtain map (public/assets/shared/falling_sand/curtain_rgba.png), loaded by src/world/keyroom/sandCurtainsLoader.ts"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.exit-haze",
+          "name": "Key room exit doorway haze",
+          "state": "stand-in",
+          "method": "particle-fx",
+          "notes": "area: 5; code-built keyroom_exit_haze added as stand-in row under Ruling 510g Item 6",
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+            }
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
+            "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+          },
+          "note": "Stand-in code-built keyroom_exit_haze; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.slab-monolith-dress",
+          "name": "Key room slab monolith dressing",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "area: 5; code-built keyroom_slab_monolith_dress added as stand-in row under Ruling 510g Item 6",
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+            }
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
+            "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+          },
+          "note": "Stand-in code-built keyroom_slab_monolith_dress; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.recess-sill-stone",
+          "name": "Key room gear recess sill stone",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "area: 5; code-built keyroom_recess_sill_stone added as stand-in row under Ruling 510g Item 6",
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+            }
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
+            "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+          },
+          "note": "Stand-in code-built keyroom_recess_sill_stone; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.right-sand-mound",
+          "name": "Key room right-side sand mound and pedestal drift",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "area: 5; code-built keyroom_right_sand_mound added as stand-in row under Ruling 510g Item 6",
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+            }
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
+            "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+          },
+          "note": "Stand-in code-built keyroom_right_sand_mound; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.torch-soot-plumes",
+          "name": "Key room wall torch soot plumes",
+          "state": "stand-in",
+          "method": "particle-fx",
+          "notes": "area: 5; code-built keyroom_torch_soot_plumes added as stand-in row under Ruling 510g Item 6",
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+            }
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
+            "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+          },
+          "note": "Stand-in code-built keyroom_torch_soot_plumes; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.ceiling-cavity",
+          "name": "Key room ceiling slab recess cavity",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "area: 5; code-built keyroom_ceiling_cavity added as stand-in row under Ruling 510g Item 6",
+          "files": [
+            {
+              "path": "src/world/keyroom/geometry.ts",
+              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+            },
+            {
+              "path": "src/world/keyroom/materials.ts",
+              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+            }
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
+            "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+          },
+          "note": "Stand-in code-built keyroom_ceiling_cavity; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
         }
       ]
     },
@@ -5236,6 +5374,29 @@
             "src/world/escape/textures.ts": "a93aff5a58a163babcc99a8112071101d4bc4aa28d28b775633f04b716514fa5"
           },
           "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+        },
+        {
+          "unit": "escape",
+          "id": "escape.debris-sparks",
+          "name": "Escape collapse debris sparks",
+          "state": "stand-in",
+          "method": "particle-fx",
+          "notes": "area: 7; code-built escape_debris_sparks added as stand-in row under Ruling 510g Item 6",
+          "files": [
+            {
+              "path": "src/world/escape/geometry.ts",
+              "sha256": "db12a599deb8a15cd9abfcf4d67677031272bff5ce2ddfb65d5bf8a3a76ce13a"
+            },
+            {
+              "path": "src/world/escape/materials.ts",
+              "sha256": "dd5916831c12db4e150d2c384837d6388eb6641469cf251832f5c750a90e54f8"
+            }
+          ],
+          "standInSha256": {
+            "src/world/escape/geometry.ts": "db12a599deb8a15cd9abfcf4d67677031272bff5ce2ddfb65d5bf8a3a76ce13a",
+            "src/world/escape/materials.ts": "dd5916831c12db4e150d2c384837d6388eb6641469cf251832f5c750a90e54f8"
+          },
+          "note": "Stand-in code-built escape_debris_sparks; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
         }
       ]
     },
