@@ -263,11 +263,12 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     triangles += m instanceof THREE.InstancedMesh ? baseTris * m.count : baseTris;
   }
 
+  const textureBytes = atlas.totalBytes + materials.textureBytes;
   const budgetStats: PillarsBudgetStats = {
     triangles,
     drawCalls: built.meshes.length,
-    textureBytes: atlas.totalBytes,
-    textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
+    textureBytes,
+    textureMb: Number((textureBytes / (1024 * 1024)).toFixed(3)),
     lights: lights.length,
     tier,
   };
