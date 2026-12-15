@@ -628,3 +628,10 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
 - Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
 - Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).
+### Blade Bridge Pull Chain (`bridge.bridge-pull-chain`, Ruling 512h)
+
+- `public/assets/bridge_keyroom/bridge_pull_chain.glb` — Crafted forged-iron articulated pull chain (13 hand-forged oval links, shackle collar, and thickened-grip pull ring; 768 tris, +0 tris vs stand-in).
+- `public/assets/bridge_keyroom/bridge_pull_chain_albedo.webp` — 256×256 hammered dark wrought-iron albedo map with russet oxide patina.
+- `public/assets/bridge_keyroom/bridge_pull_chain_roughness.webp` — 256×256 forged iron roughness map.
+- `public/assets/bridge_keyroom/bridge_pull_chain_bump.webp` — 256×256 hammer-peen dimple and forge-grain bump map.
+- Loaded by `src/world/bridge/pullChainLoader.ts` in `src/world/bridge/index.ts` using plain `THREE.MeshStandardMaterial` (0 B first download, 0 new shader programs). Marked `built` in `parts/PARTS.json`.

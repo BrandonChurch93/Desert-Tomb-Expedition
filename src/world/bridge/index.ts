@@ -12,6 +12,7 @@ import {
 } from './geometry';
 import { createBridgeMaterials } from './materials';
 import { loadBridgeSlabsAsset } from './slabsLoader';
+import { loadBridgePullChainAsset } from './pullChainLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -881,7 +882,17 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
           })
           .then(async (shellOk) => {
             if (disposed) return shellOk;
-            const slabs = await loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed);
+            const [slabs, pullChain] = await Promise.all([
+              loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
+              geom.pullChainGroup.children[0] instanceof THREE.Mesh
+                ? loadBridgePullChainAsset(
+                    geom.pullChainGroup.children[0],
+                    geom.pullChainGroup,
+                    materials.forgedIron,
+                    () => disposed,
+                  )
+                : Promise.resolve(null),
+            ]);
             if (slabs) {
               for (const d of slabs.disposables) {
                 if (d !== slabs.material) extraDisposables.push(d);
@@ -890,7 +901,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               slabs.material.envMapIntensity = baseIntensity * lastFireFactor;
               bkEnvEntries.push({ mat: slabs.material, baseIntensity });
             }
-            return shellOk || slabs !== null;
+            if (pullChain) {
+              for (const d of pullChain.disposables) {
+                if (d !== pullChain.material) extraDisposables.push(d);
+              }
+              const baseIntensity = 1.25;
+              pullChain.material.envMapIntensity = baseIntensity * lastFireFactor;
+              bkEnvEntries.push({ mat: pullChain.material, baseIntensity });
+            }
+            return shellOk || slabs !== null || pullChain !== null;
           })
       : Promise.resolve(false);
 
