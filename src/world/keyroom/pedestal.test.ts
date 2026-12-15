@@ -29,7 +29,7 @@ describe('keyroom dressed sandstone pedestal built asset', () => {
       expect(buf.length).toBe(f.bytes);
       totalBytes += buf.length;
     }
-    expect(totalBytes).toBeLessThanOrEqual(295_000);
+    expect(totalBytes).toBeLessThanOrEqual(270_000);
 
     const glb = readFileSync(resolve(ROOT, 'public/assets/keyroom/pedestal.glb'));
     expect(glb.readUInt32LE(0)).toBe(0x46546c67); // 'glTF'

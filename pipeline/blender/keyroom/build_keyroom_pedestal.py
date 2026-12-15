@@ -123,7 +123,7 @@ def build_pedestal_mesh() -> bpy.types.Object:
     bmesh.ops.subdivide_edges(
         bm,
         edges=list(bm.edges),
-        cuts=5,
+        cuts=4,
         use_grid_fill=True,
     )
 
@@ -419,7 +419,7 @@ def generate_pbr_maps(w: int = 768, h: int = 512) -> None:
         print(f"[build_keyroom_pedestal] Wrote {path.relative_to(REPO)} ({len(raw)} B, sha256={hashlib.sha256(raw).hexdigest()[:16]}...)")
 
     save_webp(albedo, MAPS_DIR / "pedestal_albedo.webp", quality=86)
-    save_webp(normal, MAPS_DIR / "pedestal_normal.webp", quality=78)
+    save_webp(normal, MAPS_DIR / "pedestal_normal.webp", quality=72)
     save_webp(orm, MAPS_DIR / "pedestal_orm.webp", quality=86)
 
 
