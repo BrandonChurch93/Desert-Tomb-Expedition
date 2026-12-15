@@ -1366,60 +1366,60 @@ export function buildKeyroomGeometry(
   const sillStoneParts: GeometryPart[] = [
     // Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
     {
-      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.26, 2, 2, 5, 31.1, 0.012, true),
-      matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.0),
+      geometry: buildChiseledBlockGeo(0.68, 0.16, 1.28, 2, 2, 5, 31.1, 0.010, true),
+      matrix: makeTransform(-2.72, KEYROOM_GEAR_RECESS.sillY - 0.068, -69.0),
     },
-    // 5-block stacked hand-hewn sandstone ashlar sill lip with real physical mortar reveals (S07)
+    // 3-block hand-hewn sandstone ashlar sill lip with overlapping joints (zero air gaps)
     {
-      geometry: buildChiseledBlockGeo(0.15, 0.165, 0.43, 2, 3, 3, 32.1, 0.014, false),
-      matrix: makeTransform(-2.485, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.44),
-    },
-    {
-      geometry: buildChiseledBlockGeo(0.155, 0.16, 0.43, 2, 3, 3, 32.5, 0.014, false),
-      matrix: makeTransform(-2.482, KEYROOM_GEAR_RECESS.sillY - 0.082, -69.0),
+      geometry: buildChiseledBlockGeo(0.16, 0.165, 0.465, 2, 3, 3, 32.1, 0.010, false),
+      matrix: makeTransform(-2.490, KEYROOM_GEAR_RECESS.sillY - 0.08, -69.44),
     },
     {
-      geometry: buildChiseledBlockGeo(0.148, 0.165, 0.43, 2, 3, 3, 32.9, 0.014, false),
-      matrix: makeTransform(-2.486, KEYROOM_GEAR_RECESS.sillY - 0.08, -68.56),
-    },
-    // Near (front) jamb: 3 stacked ashlar blocks with slight alternating proudness & real course gaps
-    {
-      geometry: buildChiseledBlockGeo(0.115, 0.44, 0.145, 2, 3, 2, 33.2, 0.013, false),
-      matrix: makeTransform(-2.502, -2.47, -68.39),
+      geometry: buildChiseledBlockGeo(0.165, 0.162, 0.465, 2, 3, 3, 32.5, 0.010, false),
+      matrix: makeTransform(-2.486, KEYROOM_GEAR_RECESS.sillY - 0.081, -69.0),
     },
     {
-      geometry: buildChiseledBlockGeo(0.105, 0.43, 0.138, 2, 3, 2, 33.7, 0.013, false),
-      matrix: makeTransform(-2.508, -2.025, -68.395),
+      geometry: buildChiseledBlockGeo(0.158, 0.165, 0.465, 2, 3, 3, 32.9, 0.010, false),
+      matrix: makeTransform(-2.491, KEYROOM_GEAR_RECESS.sillY - 0.08, -68.56),
+    },
+    // Near (front) jamb: 3 stacked ashlar blocks with alternating proudness & overlapping bed joints (zero air gaps)
+    {
+      geometry: buildChiseledBlockGeo(0.150, 0.475, 0.165, 2, 3, 2, 33.2, 0.010, false),
+      matrix: makeTransform(-2.518, -2.475, -68.39),
     },
     {
-      geometry: buildChiseledBlockGeo(0.118, 0.43, 0.148, 2, 3, 2, 34.1, 0.013, false),
-      matrix: makeTransform(-2.500, -1.585, -68.39),
-    },
-    // Far (back) jamb: 3 stacked ashlar blocks with alternating depth & course gaps
-    {
-      geometry: buildChiseledBlockGeo(0.118, 0.44, 0.155, 2, 3, 2, 34.4, 0.013, false),
-      matrix: makeTransform(-2.498, -2.47, -69.59),
+      geometry: buildChiseledBlockGeo(0.142, 0.475, 0.158, 2, 3, 2, 33.7, 0.010, false),
+      matrix: makeTransform(-2.524, -2.025, -68.394),
     },
     {
-      geometry: buildChiseledBlockGeo(0.108, 0.43, 0.148, 2, 3, 2, 34.9, 0.013, false),
-      matrix: makeTransform(-2.505, -2.025, -69.595),
+      geometry: buildChiseledBlockGeo(0.152, 0.475, 0.168, 2, 3, 2, 34.1, 0.010, false),
+      matrix: makeTransform(-2.516, -1.575, -68.39),
+    },
+    // Far (back) jamb: 3 stacked ashlar blocks with alternating depth & overlapping bed joints (zero air gaps)
+    {
+      geometry: buildChiseledBlockGeo(0.152, 0.475, 0.175, 2, 3, 2, 34.4, 0.010, false),
+      matrix: makeTransform(-2.516, -2.475, -69.59),
     },
     {
-      geometry: buildChiseledBlockGeo(0.120, 0.43, 0.158, 2, 3, 2, 35.2, 0.013, false),
-      matrix: makeTransform(-2.496, -1.585, -69.59),
-    },
-    // 3-stone projecting lintel across recess top with a slightly proud center keystone block
-    {
-      geometry: buildChiseledBlockGeo(0.132, 0.175, 0.43, 2, 3, 3, 35.6, 0.014, false),
-      matrix: makeTransform(-2.494, -1.295, -69.44),
+      geometry: buildChiseledBlockGeo(0.144, 0.475, 0.168, 2, 3, 2, 34.9, 0.010, false),
+      matrix: makeTransform(-2.522, -2.025, -69.594),
     },
     {
-      geometry: buildChiseledBlockGeo(0.148, 0.190, 0.42, 2, 3, 3, 36.1, 0.015, false),
-      matrix: makeTransform(-2.486, -1.290, -69.0),
+      geometry: buildChiseledBlockGeo(0.154, 0.475, 0.178, 2, 3, 2, 35.2, 0.010, false),
+      matrix: makeTransform(-2.514, -1.575, -69.59),
+    },
+    // 3-stone projecting lintel across recess top with overlapping joints & slightly proud center keystone
+    {
+      geometry: buildChiseledBlockGeo(0.152, 0.180, 0.465, 2, 3, 3, 35.6, 0.010, false),
+      matrix: makeTransform(-2.504, -1.295, -69.44),
     },
     {
-      geometry: buildChiseledBlockGeo(0.130, 0.175, 0.43, 2, 3, 3, 36.6, 0.014, false),
-      matrix: makeTransform(-2.495, -1.295, -68.56),
+      geometry: buildChiseledBlockGeo(0.165, 0.192, 0.465, 2, 3, 3, 36.1, 0.011, false),
+      matrix: makeTransform(-2.496, -1.290, -69.0),
+    },
+    {
+      geometry: buildChiseledBlockGeo(0.150, 0.180, 0.465, 2, 3, 3, 36.6, 0.010, false),
+      matrix: makeTransform(-2.505, -1.295, -68.56),
     },
   ];
   const recessStoneGeo = mergeGeometryParts(sillStoneParts);
@@ -1489,14 +1489,14 @@ export function buildKeyroomGeometry(
         const frontDrip = Math.max(0, nx) * Math.min(1, dripA * 0.92 + dripB * 0.72 + dripC * 0.56) * lipZone;
         oilStain = Math.min(0.88, Math.max(topSoak * 0.86, frontDrip * 0.84));
       }
-      const topDustLift = (Math.max(0, ny) * 0.12 + outerSillBand * 0.42 + sillFrontLip + roomFaceLift) * (1 - oilStain * 0.88);
+      const topDustLift = (Math.max(0, ny) * 0.08 + outerSillBand * 0.08 + sillFrontLip * 0.65 + roomFaceLift) * (1 - oilStain * 0.88);
       // Subtle per-block sandstone tone variation across courses
-      const blockTone = 0.88 + 0.15 * Math.sin(Math.floor((vy + 2.7) * 2.2) * 2.7 + Math.floor((vz + 69.7) * 2.1) * 3.1 + nx * 1.4);
+      const blockTone = 0.86 + 0.14 * Math.sin(Math.floor((vy + 2.7) * 2.2) * 2.7 + Math.floor((vz + 69.7) * 2.1) * 3.1 + nx * 1.4);
 
-      const shade = Math.max(0.08, Math.min(1.34, (blockTone + topDustLift - jointDip - inwardDark - underDark - nearJambShade) * (1 - oilStain)));
-      colors[i * 3] = shade * (1.04 + 0.06 * farTorchBias - 0.18 * oilStain);
-      colors[i * 3 + 1] = shade * (0.97 + 0.02 * farTorchBias - 0.16 * oilStain);
-      colors[i * 3 + 2] = shade * (0.88 - 0.04 * farTorchBias - 0.10 * oilStain);
+      const shade = Math.max(0.08, Math.min(1.04, (blockTone + topDustLift - jointDip - inwardDark - underDark - nearJambShade) * (1 - oilStain)));
+      colors[i * 3] = shade * (1.06 + 0.05 * farTorchBias - 0.18 * oilStain);
+      colors[i * 3 + 1] = shade * (0.95 + 0.02 * farTorchBias - 0.16 * oilStain);
+      colors[i * 3 + 2] = shade * (0.80 - 0.04 * farTorchBias - 0.10 * oilStain);
     }
     uv.needsUpdate = true;
     recessStoneGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -1508,15 +1508,15 @@ export function buildKeyroomGeometry(
     { solidName: 'Stone sill and jamb frame of gear recess', kind: 'wall' },
   );
 
-  // Feathered smeared glossy pitch-black oil/grease spill across the gear-recess stone sill & front lip drips (S07)
+  // Feathered smeared glossy pitch-black oil/grease spill seated flush on the gear-recess stone sill & front lip drips (S07)
   const greaseParts: GeometryPart[] = [
     {
-      geometry: new THREE.PlaneGeometry(0.44, 0.94),
-      matrix: makeTransform(-2.63, KEYROOM_GEAR_RECESS.sillY + 0.021, -69.0, -Math.PI / 2, 0, 0),
+      geometry: new THREE.PlaneGeometry(0.38, 0.86),
+      matrix: makeTransform(-2.68, KEYROOM_GEAR_RECESS.sillY + 0.016, -69.0, -Math.PI / 2, 0, 0),
     },
     {
-      geometry: new THREE.PlaneGeometry(0.52, 0.14),
-      matrix: makeTransform(-2.394, KEYROOM_GEAR_RECESS.sillY - 0.055, -69.0, 0, Math.PI / 2, 0),
+      geometry: new THREE.PlaneGeometry(0.50, 0.13),
+      matrix: makeTransform(-2.398, KEYROOM_GEAR_RECESS.sillY - 0.055, -69.0, 0, Math.PI / 2, 0),
     },
   ];
   registerMesh(

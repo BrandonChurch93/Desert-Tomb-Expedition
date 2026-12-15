@@ -382,4 +382,42 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
 
     slab.dispose();
   });
+
+  it('gear-alcove jamb blocks overlap cleanly without vertical air gaps and recess grease has no bright grey grazing sheen (D5)', () => {
+    const unit = buildKeyroomUnit();
+    const sillMesh = unit.group.getObjectByName('keyroom_recess_sill_stone') as THREE.Mesh | undefined;
+    const greaseMesh = unit.group.getObjectByName('keyroom_recess_grease') as THREE.Mesh | undefined;
+    expect(sillMesh).toBeDefined();
+    expect(greaseMesh).toBeDefined();
+
+    // Verify continuous triangle Y-coverage along both near (-68.39) and far (-69.59) jambs from sill (-2.70) to lintel (-1.38)
+    const pos = sillMesh!.geometry.attributes.position as THREE.BufferAttribute;
+    const idx = sillMesh!.geometry.index;
+    const triCount = idx ? idx.count / 3 : pos.count / 3;
+    for (const jambZ of [-68.39, -69.59]) {
+      const yIntervals: Array<[number, number]> = [];
+      for (let t = 0; t < triCount; t++) {
+        const i0 = idx ? idx.getX(t * 3) : t * 3;
+        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        const zAvg = (pos.getZ(i0) + pos.getZ(i1) + pos.getZ(i2)) / 3;
+        if (Math.abs(zAvg - jambZ) > 0.14) continue;
+        const yMin = Math.min(pos.getY(i0), pos.getY(i1), pos.getY(i2));
+        const yMax = Math.max(pos.getY(i0), pos.getY(i1), pos.getY(i2));
+        if (yMax > yMin + 1e-4) yIntervals.push([yMin, yMax]);
+      }
+      // Sample every 1 cm from y = -2.68 to -1.40; every slice must be covered by jamb masonry
+      for (let y = -2.68; y <= -1.40; y += 0.01) {
+        const covered = yIntervals.some(([a, b]) => a <= y && b >= y);
+        expect(covered, `jamb at z=${jambZ} has vertical air gap at y=${y.toFixed(2)}`).toBe(true);
+      }
+    }
+
+    // Verify recess grease material suppresses grazing grey mirror reflection
+    const greaseMat = greaseMesh!.material as THREE.MeshStandardMaterial;
+    expect(greaseMat.roughness).toBeGreaterThanOrEqual(0.35);
+    expect(greaseMat.envMapIntensity).toBeLessThanOrEqual(0.5);
+
+    unit.dispose();
+  });
 });
