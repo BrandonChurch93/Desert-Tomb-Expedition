@@ -562,3 +562,14 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - **camp.red-rock-cliffs** (127598 B): `public/assets/camp/camp_red_rock_cliffs.glb`, `public/assets/camp/camp_red_rock_cliffs_albedo.webp`, `public/assets/camp/camp_red_rock_cliffs_normal.webp`, `public/assets/camp/camp_red_rock_cliffs_orm.webp`.
 - **camp.dunes-and-sand-ground** (108972 B): `public/assets/camp/camp_sand_dunes.glb`, `public/assets/camp/camp_sand_dunes_albedo.webp`, `public/assets/camp/camp_sand_dunes_normal.webp`, `public/assets/camp/camp_sand_dunes_orm.webp`, `public/assets/camp/camp_desert_pebbles.glb`, `public/assets/camp/camp_desert_pebbles_albedo.webp`, `public/assets/camp/camp_desert_pebbles_normal.webp`, `public/assets/camp/camp_desert_pebbles_orm.webp`.
 - **camp.the-rayed-sun-shape-on-smaller-things** (10396 B): `public/assets/camp/camp_sun_shape.glb`, `public/assets/camp/camp_sun_shape_albedo.webp`, `public/assets/camp/camp_sun_shape_normal.webp`, `public/assets/camp/camp_sun_shape_orm.webp`.
+
+### Blade Bridge Chasm Shell (`bridge.shaft`)
+
+- `public/assets/bridge_keyroom/bridge.glb` — Blender-built Blade Bridge chasm shell (`bk_bridge_shell_1`, `bk_bridge_shell_2`: walls, ledges, far wall with doorway, ceiling), authored in-repo (`c312e3ef0b6520d1c20a001759796a4aad6cfff4`).
+- `public/assets/bridge_keyroom/blocks_albedo.png` — 2048×2048 baked sandstone block masonry albedo map.
+- `public/assets/bridge_keyroom/blocks_normal.png` — 2048×2048 baked sandstone block masonry normal map.
+- `public/assets/bridge_keyroom/blocks_orm.png` — 2048×2048 baked sandstone block masonry ORM map.
+- `public/assets/bridge_keyroom/slab_albedo.png` — 2048×2048 baked dressed sandstone slab albedo map.
+- `public/assets/bridge_keyroom/slab_normal.png` — 2048×2048 baked dressed sandstone slab normal map.
+- `public/assets/bridge_keyroom/slab_orm.png` — 2048×2048 baked dressed sandstone slab ORM map.
+- Loaded by `src/world/bridge/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/bridge/assetManifest.ts`); hides code stand-ins `bridge_chasm_walls`, `bridge_ledges_stone`, `bridge_far_wall_stone`, `bridge_ceiling_stone`. Marked `built` in `parts/PARTS.json`.
