@@ -628,3 +628,11 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
 - Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
 - Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).
+
+### Hands Canvas Satchel (`hands.canvas-satchel`, Ruling 512d)
+
+- `public/assets/hands/canvas_satchel.glb` (46,680 B, 1,236 verts, 984 tris, 1 draw call, SHA-256 `331a92c8a9b59f2b1eafb65e34da576397051f6bb6809fedadb89127e8c93af6`) — Weathered khaki expedition duck-canvas satchel with saddle-leather flap trim, twin vertical closure straps, antique brass buckles, side D-rings, and canvas shoulder strap (deterministic GLB 2.0, byte-for-byte identical across 2 runs).
+- `public/assets/hands/canvas_satchel_albedo.webp` (11,476 B, 512x512 sRGB) — Woven canvas, oiled leather trim, and antique brass albedo map.
+- `public/assets/hands/canvas_satchel_normal.webp` (69,628 B, 512x512) — Tangent-space normal map.
+- `public/assets/hands/canvas_satchel_orm.webp` (10,872 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
+- Wired via on-demand loader `src/hands/satchelLoader.ts` (`loadCanvasSatchelAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.canvas-satchel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
