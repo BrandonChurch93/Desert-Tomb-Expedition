@@ -524,3 +524,11 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_stone_orm.png` — carved sandstone doorway jambs ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/doorwayAssetPaths.ts`); hides code stand-in `burial_door_jambs`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Wrapped Body (`burial.wrapped-body`)
+
+- `public/assets/burial/mummy/mummy.glb` — Blender-built wrapped pharaoh body lying face-up in the sarcophagus cavity (10,410 tris, 1 draw call, 1 material; MPFB v2.0.18 CC0 base mesh).
+- `public/assets/burial/mummy/mummy_albedo.png` — 2048×2048 non-periodic aged linen wrappings albedo map.
+- `public/assets/burial/mummy/mummy_normal.png` — 2048×2048 tangent-space linen normal map.
+- `public/assets/burial/mummy/mummy_orm.png` — 2048×2048 ORM map (R=AO, G=Roughness, B=Metalness).
+- Loaded by `src/world/burial/mummyLoader.ts` (`BURIAL_PROP_URLS.mummy`); hides code stand-in `burial_wrapped_body`. Marked `built` in `parts/PARTS.json`.
