@@ -619,6 +619,13 @@ export class Engine {
         this.walkSim.stepOneTick();
         this.clock.advance(1);
       } else if (cmd.kind === 'action') {
+        const startsEscape = cmd.action === 'lift_mask' || cmd.targetStateId === 'escape_burial_start';
+        if (startsEscape && this.blockout && !this.blockout.isEscapeReady()) {
+          this.blockout.ensureEscapeLoading(this.walkSim.state.walker.z);
+          this.walkSim.stepOneTick();
+          this.clock.advance(1);
+          continue;
+        }
         this.autopilotQueue.shift();
         this.walkSim.performAction(cmd);
         this.clock.advance(1);
@@ -656,7 +663,10 @@ export class Engine {
   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
   interactBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
-    const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by);
+    const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by, {
+      canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
+      onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
+    });
     const r = ordinary.action === 'none' && !by && this.desktopBar()
       ? this.desktopEncounter.use(this.walkSim.state) ?? ordinary : ordinary;
     if (r.action !== 'none') this.syncBlockoutVisuals();
@@ -770,6 +780,10 @@ export class Engine {
       this.walkSim, this.blockout.colliders, liveNumbers(this.config), this.sessionTurnNumbers(),
       this.sessionState, sample, ticks,
       () => { mid = this.sessionDrawnNow(sample); },
+      {
+        canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
+        onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
+      },
     );
     const cur = this.sessionDrawnNow(sample);
     let prev: SessionDrawn = mid ?? before ?? cur;

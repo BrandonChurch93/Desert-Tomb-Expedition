@@ -91,7 +91,7 @@ const MODEL_LOAD_GROUP_RULES = [
   { group: 'gallery_kings_near', match: (rel) => /^gallery\/kings\/king[267]\//.test(rel) },
   { group: 'gallery_kings_far', match: (rel) => /^gallery\/kings\/king[3458]\//.test(rel) },
   { group: 'gallery_scorpion', match: (rel) => /^creatures\/scorpion\//.test(rel) },
-  { group: 'burial_escape', match: (rel) => /^burial\//.test(rel) },
+  { group: 'burial', match: (rel) => /^burial\//.test(rel) },
   { group: 'escape', match: (rel) => /^escape\//.test(rel) },
 ];
 
@@ -106,7 +106,7 @@ export function validateModelLoadGroups({
   const byGroup = {};
 
   for (const rule of MODEL_LOAD_GROUP_RULES) {
-    if (rule.group !== 'first_load' && rule.group !== 'escape') {
+    if (rule.group !== 'first_load') {
       if (!blockoutSource.includes(`'${rule.group}'`)) {
         unwiredGroups.push(rule.group);
       }

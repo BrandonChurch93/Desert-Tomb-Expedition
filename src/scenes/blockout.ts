@@ -256,7 +256,7 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
     id: 'door5_burial_seal',
     label: 'Burial Chamber Seal',
     gateZ: -103.5,
-    requiredGroups: ['gallery_kings_far', 'gallery_scorpion', 'burial_escape'],
+    requiredGroups: ['gallery_scorpion', 'burial'],
   },
 ] as const;
 
@@ -376,9 +376,10 @@ export class BlockoutScene {
         ['bridge_keyroom', -16.0],
         ['gallery_hall', -20.0],
         ['gallery_kings_near', -28.0],
-        ['gallery_kings_far', -36.0],
         ['gallery_scorpion', -42.0],
-        ['burial_escape', -62.0],
+        ['burial', -62.0],
+        ['escape', -95.0],
+        ['gallery_kings_far', -36.0],
       ] as const) {
         this.deferredGroups.set(id, {
           status: { id, triggerZ, triggered: false, triggeredAtZ: null, triggeredAtMs: null, ready: false, readyAtMs: null },
@@ -853,8 +854,8 @@ export class BlockoutScene {
           await this.scorpionRig?.startHeroLoad();
           void this.prepareGroupTree(this.scorpionRig?.root);
         });
-      case 'burial_escape':
-        return this.triggerDeferredGroup('burial_escape', z, async () => {
+      case 'burial':
+        return this.triggerDeferredGroup('burial', z, async () => {
           await runSerializedLiveBuild('burial', () => this.buildBurialArea());
           await Promise.all([
             this.burialUnit?.chamberReady,
@@ -863,40 +864,53 @@ export class BlockoutScene {
           ]);
           void this.prepareGroupTree(this.burialUnit?.group);
         });
+      case 'escape':
+        return this.triggerDeferredGroup('escape', z, async () => {
+          if (!this.escapeUnit) await runSerializedLiveBuild('escape', () => this.buildEscapeArea());
+          await this.escapeUnit?.escapeReady;
+          void this.prepareGroupTree(this.escapeUnit?.group);
+        });
       default:
         return Promise.resolve();
     }
   }
 
-  private startEscapeAfterDoorsReady(): void {
-    if (this.disposed) return;
-    const alreadyBuilt = Boolean(this.escapeUnit);
-    if (alreadyBuilt) return;
-    void runSerializedLiveBuild('escape', () => this.buildEscapeArea()).then(() => {
-      void this.escapeUnit?.escapeReady?.then(() => {
-        if (!this.disposed) void this.prepareGroupTree(this.escapeUnit?.group);
-      });
-    });
+  /**
+   * True once every escape-group asset is loaded and ready (or in eager/capture mode where
+   * escape is built synchronously). Gates `lift_mask` -> `escape_burial_start` so escape can
+   * never begin with any `escape` asset unloaded.
+   */
+  isEscapeReady(): boolean {
+    if (!this.deferInterior) return true;
+    return this.deferredGroups.get('escape')?.status.ready === true;
   }
 
-  private static readonly WALK_PREFETCH_ORDER = [
+  /** Ensures the `escape` deferred group has started loading (idempotent). */
+  ensureEscapeLoading(z: number | null = null): void {
+    if (!this.deferInterior || this.disposed) return;
+    void this.triggerGroupById('escape', z);
+  }
+
+  static readonly WALK_PREFETCH_ORDER = [
     'ramp_corridors',
     'pillars_treasury',
     'bridge_keyroom',
     'gallery_hall',
     'gallery_kings_near',
-    'gallery_kings_far',
     'gallery_scorpion',
-    'burial_escape',
+    'burial',
+    'escape',
+    'gallery_kings_far',
   ] as const;
 
   /**
    * Starts a 2-worker walk-order prefetch queue immediately after first frame (idempotent):
    * - Stage 1 (Door 1): `ramp_corridors` solo so Door 1 gets 100% of the pipe.
-   * - Stage 2 (Doors 2-5): 2 workers drain `pillars_treasury`, `bridge_keyroom`, `gallery_hall`,
-   *   `gallery_kings_near`, `gallery_kings_far`, `gallery_scorpion`, `burial_escape` in order
-   *   so `gallery_kings_far` runs before `burial_escape` and the network pipe never stalls idle.
-   * - Stage 3 (post-Door-5): `buildEscapeArea()` starts only after all 5 doors are ready.
+   * - Stage 2 (Doors 2-4): 2 workers drain `pillars_treasury`, `bridge_keyroom`, `gallery_hall`,
+   *   `gallery_kings_near` in order.
+   * - Stage 3a (Door 5): 2 workers pull `gallery_scorpion` and `burial` ahead of `gallery_kings_far`
+   *   so Door 5 opens without waiting behind the 14.8 MB far-kings pack.
+   * - Stage 3b (Post-Door-5): 2 workers pull `escape` (gated at `lift_mask`) and `gallery_kings_far`.
    */
   startPrefetchChain(): void {
     if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
@@ -919,9 +933,11 @@ export class BlockoutScene {
       // Stage 2 (Doors 2-4): give 100% of the pipe to Doors 2-4 before pulling Door 5 rooms.
       await drainTwo(['pillars_treasury', 'bridge_keyroom', 'gallery_hall', 'gallery_kings_near']);
       if (this.disposed) return;
-      // Stage 3 (Door 5): pull far kings, scorpion, and burial with 2 workers.
-      await drainTwo(['gallery_kings_far', 'gallery_scorpion', 'burial_escape']);
-      if (!this.disposed) this.startEscapeAfterDoorsReady();
+      // Stage 3a (Door 5): pull scorpion and burial right after gallery_kings_near, ahead of gallery_kings_far.
+      await drainTwo(['gallery_scorpion', 'burial']);
+      if (this.disposed) return;
+      // Stage 3b (Post-Door-5): pull escape (post-mask gate) and gallery_kings_far in parallel.
+      await drainTwo(['escape', 'gallery_kings_far']);
     })();
   }
 
@@ -967,22 +983,21 @@ export class BlockoutScene {
     if (z <= -18.0 && this.earlierGroupsReady('gallery_kings_near')) {
       void this.triggerGroupById('gallery_kings_near', z);
     }
-    // Area 5/6 Bridge & Key Room (z <= -50) -> fetch far kings, scorpion & Burial/Escape once Door 4 is ready
-    if (z <= -50.0 && this.earlierGroupsReady('gallery_kings_far')) {
-      void this.triggerGroupById('gallery_kings_far', z);
-    }
+    // Area 5/6 Bridge & Key Room (z <= -50) -> fetch scorpion & Burial once Door 4 is ready (ahead of far kings)
     if (z <= -50.0 && this.earlierGroupsReady('gallery_scorpion')) {
       void this.triggerGroupById('gallery_scorpion', z);
     }
-    if (z <= -50.0 && this.earlierGroupsReady('burial_escape')) {
-      void this.triggerGroupById('burial_escape', z);
+    if (z <= -50.0 && this.earlierGroupsReady('burial')) {
+      void this.triggerGroupById('burial', z);
     }
-    if (
-      z <= -103.5 &&
-      this.deferredGroups.get('gallery_kings_far')?.status.ready === true &&
-      this.deferredGroups.get('burial_escape')?.status.ready === true
-    ) {
-      this.startEscapeAfterDoorsReady();
+    // Burial approach / Door 5 (z <= -95) -> ensure escape & far kings start once burial is ready
+    if (z <= -95.0 && this.deferredGroups.get('burial')?.status.ready === true) {
+      void this.triggerGroupById('escape', z);
+      void this.triggerGroupById('gallery_kings_far', z);
+    }
+    // Inside Burial Chamber (z <= -103.5) -> always ensure escape is loading regardless of far kings
+    if (z <= -103.5) {
+      void this.triggerGroupById('escape', z);
     }
   }
 
