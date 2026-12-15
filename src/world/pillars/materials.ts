@@ -28,10 +28,11 @@ export interface PillarsMaterials {
   readonly sunPoolUniform: { value: number };
   readonly wallMaskUniform: { value: THREE.Texture | null };
   readonly ceilMaskUniform: { value: THREE.Texture | null };
+  readonly textureBytes: number;
   readonly dispose: () => void;
 }
 
-export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMaterials {
+export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMaterials {
   const sunPoolUniform = { value: 1.0 };
   const wallMaskUniform: { value: THREE.Texture | null } = { value: null };
   const ceilMaskUniform: { value: THREE.Texture | null } = { value: null };
@@ -645,6 +646,7 @@ export function createPillarsMaterials(atlas: PillarsTextureAtlas): PillarsMater
     sunPoolUniform,
     wallMaskUniform,
     ceilMaskUniform,
+    textureBytes: sandTexData.byteLength + webTexData.byteLength,
     dispose: () => {
       sandDriftMap.dispose();
       cobwebMap.dispose();
