@@ -22,6 +22,7 @@ import {
 } from './spec';
 import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
+import { waitForExitSlabReady } from './exitSlab';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -549,7 +550,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? Promise.all([loadBridgeKeyroom(), atlas.ready])
-          .then(([loaded]) => {
+          .then(async ([loaded]) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
             // Keep our sculpted rough-hewn recessed stone monolith, slender patinated bronze spikes,
@@ -1024,6 +1025,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
+            await waitForExitSlabReady();
+            if (disposed) return false;
             return true;
           })
           .catch((err) => {

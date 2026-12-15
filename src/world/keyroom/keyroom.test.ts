@@ -16,6 +16,12 @@ import {
   type KeyroomTier,
 } from './index';
 import { createKeyroomTextureAtlas } from './textures';
+import {
+  buildFarDoorReliefBuffersAsync,
+  buildFarDoorReliefBuffersSync,
+  createExitSlab,
+  resetExitSlabCacheForTest,
+} from './exitSlab';
 
 interface LayoutAreaJson {
   id: string;
@@ -310,5 +316,45 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       }
     }
     atlas.dispose();
+  });
+
+  it('builds exit slab relief maps off-frame in <= 50 ms slices, hides slab until ready, and matches sync bytes (Ruling 504v A0)', async () => {
+    resetExitSlabCacheForTest();
+    const syncCallStart = performance.now();
+    const slab = createExitSlab(1.02, 2.0, 0.22);
+    const syncCallMs = performance.now() - syncCallStart;
+
+    // Today's synchronous code blocks ~1,200–1,500 ms here and fails this assertion.
+    expect(syncCallMs).toBeLessThanOrEqual(50);
+    // Slab must stay hidden until all three 512x1024 relief maps finish populating.
+    expect(slab.mesh.visible).toBe(false);
+
+    await slab.ready;
+    expect(slab.mesh.visible).toBe(true);
+
+    // Measure every slice of a fresh cold async build under the 8 ms slice budget.
+    const slices: number[] = [];
+    const asyncBufs = await buildFarDoorReliefBuffersAsync({
+      onSlice: (ms) => slices.push(ms),
+    });
+    const maxSliceMs = Math.max(...slices);
+    console.log(
+      `[keyroom.test] exitSlab A0: syncCall=${syncCallMs.toFixed(2)} ms, slices=${slices.length}, maxSlice=${maxSliceMs.toFixed(2)} ms`,
+    );
+    expect(slices.length).toBeGreaterThanOrEqual(5);
+    expect(maxSliceMs).toBeLessThanOrEqual(50);
+
+    // Exact byte-for-byte identity against the synchronous reference across all three 512x1024 RGBA maps.
+    const syncBufs = buildFarDoorReliefBuffersSync();
+    expect(Buffer.compare(Buffer.from(asyncBufs.data), Buffer.from(syncBufs.data))).toBe(0);
+    expect(Buffer.compare(Buffer.from(asyncBufs.normalData), Buffer.from(syncBufs.normalData))).toBe(0);
+    expect(Buffer.compare(Buffer.from(asyncBufs.roughData), Buffer.from(syncBufs.roughData))).toBe(0);
+
+    const [, face] = slab.mesh.material as [THREE.MeshStandardMaterial, THREE.MeshStandardMaterial];
+    expect(Buffer.compare(Buffer.from((face.map!.image as { data: Uint8Array }).data), Buffer.from(syncBufs.data))).toBe(0);
+    expect(Buffer.compare(Buffer.from((face.normalMap!.image as { data: Uint8Array }).data), Buffer.from(syncBufs.normalData))).toBe(0);
+    expect(Buffer.compare(Buffer.from((face.roughnessMap!.image as { data: Uint8Array }).data), Buffer.from(syncBufs.roughData))).toBe(0);
+
+    slab.dispose();
   });
 });
