@@ -497,3 +497,12 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_granite_orm.png` — dark granite sarcophagus ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/sarcophagusBaseAssetPaths.ts`); hides code stand-in `burial_sarcophagus_box`. Marked `built` in `parts/PARTS.json`.
+
+### Burial Chamber Sarcophagus Lid (`burial.sarcophagus-lid`)
+
+- `public/assets/burial/chamber/burial_sarcophagus_lid.glb` — Blender-built sliding carved dark granite sarcophagus lid with gold relief trim and chamfered top slab (838 tris, UV1 Cycles baked firelight, slides `+x` from rest centre `[0, -2.125, -110.25]`).
+- `public/assets/burial/chamber/burial_granite_albedo.png` — dark granite sarcophagus lid albedo map.
+- `public/assets/burial/chamber/burial_granite_normal.png` — dark granite sarcophagus lid normal map.
+- `public/assets/burial/chamber/burial_granite_orm.png` — dark granite sarcophagus lid ORM map.
+- `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/sarcophagusLidAssetPaths.ts`); hides code stand-in `burial_sarcophagus_lid`. Marked `built` in `parts/PARTS.json`.
