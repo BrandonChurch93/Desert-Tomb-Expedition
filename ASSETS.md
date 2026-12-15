@@ -654,3 +654,12 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - **treasury.coins** (107016 B): `public/assets/treasury/coins.glb`, `public/assets/treasury/coins_albedo.png`, `public/assets/treasury/coins_normal.png`, `public/assets/treasury/coins_orm.png`.
 - **treasury.small-scorpions** (93316 B): `public/assets/treasury/small_scorpion.glb`, `public/assets/treasury/small_scorpion_albedo.png`, `public/assets/treasury/small_scorpion_normal.png`, `public/assets/treasury/small_scorpion_orm.png`.
 - **treasury.scarabs** (73565 B): `public/assets/treasury/scarab.glb`, `public/assets/treasury/scarab_albedo.png`, `public/assets/treasury/scarab_normal.png`, `public/assets/treasury/scarab_orm.png`.
+
+### Entry Ramp Built Ceiling (`ramp.flat-stone-ceiling-of-the-ramp`, Ruling 534b/534e)
+
+Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed `84b3a660cc0905ee1014192e18e4e090f34b5e63`), loaded by `src/world/ramp/loader.ts` (manifest `src/world/ramp/assetManifest.ts`), mapped in `src/parts/register.ts` (`ramp_arch_3`), and registered `built` in `parts/PARTS.json` (metadata-only flip, zero new hosted assets, zero pixel change):
+
+- `public/assets/ramp/ramp.glb` — Blender-built Entry Ramp architectural shell (`ramp_arch_3` flat stone ceiling slabs; hides code stand-in `ramp_ceiling_corbelled`).
+- `public/assets/ramp/maps/ceiling_albedo.jpg` — baked Entry Ramp flat stone ceiling slab albedo map (`54,171 B`).
+- `public/assets/ramp/maps/ceiling_normal.jpg` — baked Entry Ramp flat stone ceiling slab tangent-space normal map (`102,865 B`).
+- `public/assets/ramp/lightmaps/pack_0.png`, `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlases.
