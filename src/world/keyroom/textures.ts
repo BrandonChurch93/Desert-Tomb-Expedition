@@ -97,13 +97,8 @@ function fbmTiled(seed: number, streamHash: number, u: number, v: number, basePe
 const DEFAULT_TICK_BUDGET_MS = 10;
 
 function defaultYield(): Promise<void> {
-  if (typeof requestAnimationFrame === 'function') {
-    return new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve());
-    });
-  }
   return new Promise<void>((resolve) => {
-    setTimeout(resolve, 0);
+    setTimeout(resolve, 4);
   });
 }
 
