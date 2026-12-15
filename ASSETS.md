@@ -598,3 +598,12 @@ All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d17
 - `public/assets/bridge_keyroom/bridge_slabs_roughness.webp` — 512×512 weathered limestone roughness map.
 - `public/assets/bridge_keyroom/bridge_slabs_bump.webp` — 512×512 weathered limestone relief and fissure bump map.
 - Loaded by `src/world/bridge/slabsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download) and registered `built` in `parts/PARTS.json`.
+
+### Key Room Built Architectural Assets (`keyroom.spiked-ceiling-slab`, `keyroom.ceiling-spikes`, `keyroom.plain-stone-slab-doors-of-the-key-room`)
+
+- `public/assets/bridge_keyroom/keyroom.glb` — Blender-built Key Room architectural and trap meshes (`bk_keyroom_slab`, `bk_keyroom_spike`, `bk_keyroom_doorframes`, `bk_keyroom_door_entry`, `bk_keyroom_door_exit`), authored in-repo (`4af42c4a6350f654726c3d850a600d496bc928df`).
+- `public/assets/bridge_keyroom/metal_albedo.png` — 2048×2048 baked bronze spike metal albedo map.
+- `public/assets/bridge_keyroom/metal_normal.png` — 2048×2048 baked bronze spike metal normal map.
+- `public/assets/bridge_keyroom/metal_orm.png` — 2048×2048 baked bronze spike metal ORM map.
+- Uses the already-listed `public/assets/bridge_keyroom/blocks_albedo.png`, `public/assets/bridge_keyroom/blocks_normal.png`, `public/assets/bridge_keyroom/blocks_orm.png`, `public/assets/bridge_keyroom/slab_albedo.png`, `public/assets/bridge_keyroom/slab_normal.png`, `public/assets/bridge_keyroom/slab_orm.png` maps.
+- Loaded by `src/world/keyroom/index.ts` via `src/world/bridge_keyroom/loader.ts` (manifest `src/world/keyroom/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero pixel change, Ruling 511f Item 4).

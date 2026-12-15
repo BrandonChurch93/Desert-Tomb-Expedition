@@ -2870,29 +2870,25 @@
           "unit": "keyroom",
           "id": "keyroom.spiked-ceiling-slab",
           "name": "Spiked ceiling slab",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/bridge_keyroom/keyroom.glb",
+              "sha256": "241787efae4e97df028587e247a5a5c3bb682b68fc1d516fb00ad576c303dd05"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/bridge_keyroom/slab_albedo.png",
+              "sha256": "522ad8e947d94027cbd821678e28bfab5189d206a6e14f82a29df8f96f773623"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+              "path": "public/assets/bridge_keyroom/slab_normal.png",
+              "sha256": "59a5a137a813c7b5f52fbe082d1a138a8f28585cc57ca63bfd8500cb70ff7161"
             },
             {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/bridge_keyroom/slab_orm.png",
+              "sha256": "c4db78c87fafd453a7f3c9b32dcfd06803a0bed508e205afb27d4b1134ec22ee"
             }
           ],
           "standInSha256": {
@@ -2902,7 +2898,9 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built Key Room spiked ceiling slab (bk_keyroom_slab) in public/assets/bridge_keyroom/keyroom.glb with baked sandstone slab PBR maps, swapped onto keyroom_spiked_slab by src/world/keyroom/index.ts via src/world/bridge_keyroom/loader.ts (metadata-only flip, Ruling 511f Item 4)",
+          "sourceBranch": "candidate/keyroom-built-metadata-511f",
+          "sourceCommit": "4af42c4a6350f654726c3d850a600d496bc928df"
         },
         {
           "unit": "keyroom",
@@ -2946,29 +2944,25 @@
           "unit": "keyroom",
           "id": "keyroom.ceiling-spikes",
           "name": "Ceiling spikes",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 45; areas: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/bridge_keyroom/keyroom.glb",
+              "sha256": "241787efae4e97df028587e247a5a5c3bb682b68fc1d516fb00ad576c303dd05"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/bridge_keyroom/metal_albedo.png",
+              "sha256": "eb641f52343e3b2bb4bc770085b3b31556e6e48225b05dde2309b5f96b4da786"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+              "path": "public/assets/bridge_keyroom/metal_normal.png",
+              "sha256": "ded33a95fd4fd82038663c71213b8ab227053301f9362226b37992f52e828ee0"
             },
             {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/bridge_keyroom/metal_orm.png",
+              "sha256": "d7bb78e78e05c9297afb3adee7bae1ac08c77d82bb703c0884a427848cbdf200"
             }
           ],
           "standInSha256": {
@@ -2978,35 +2972,45 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built Key Room bronze ceiling spikes (bk_keyroom_spike) in public/assets/bridge_keyroom/keyroom.glb with baked bronze metal PBR maps, swapped onto keyroom_bronze_spikes by src/world/keyroom/index.ts via src/world/bridge_keyroom/loader.ts (metadata-only flip, Ruling 511f Item 4)",
+          "sourceBranch": "candidate/keyroom-built-metadata-511f",
+          "sourceCommit": "4af42c4a6350f654726c3d850a600d496bc928df"
         },
         {
           "unit": "keyroom",
           "id": "keyroom.plain-stone-slab-doors-of-the-key-room",
           "name": "Plain stone slab doors of the key room",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2 (outline: 'the doors drop'); 1 pictured; areas: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/bridge_keyroom/keyroom.glb",
+              "sha256": "241787efae4e97df028587e247a5a5c3bb682b68fc1d516fb00ad576c303dd05"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/bridge_keyroom/blocks_albedo.png",
+              "sha256": "515c5584452ed9c790208c1a0f8bdf3d8343918f37e1537c9e1cabd2bebd414d"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
+              "path": "public/assets/bridge_keyroom/blocks_normal.png",
+              "sha256": "0e63414a4268ea681d42ff9e296e67389ca8f1ac8f7cb1861d60286f8f97308f"
             },
             {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
+              "path": "public/assets/bridge_keyroom/blocks_orm.png",
+              "sha256": "d0780800d5c0f306ba72ed0e1f8aa93d9d6f09d86464b26c7b4a4a2c950cace5"
             },
             {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/bridge_keyroom/slab_albedo.png",
+              "sha256": "522ad8e947d94027cbd821678e28bfab5189d206a6e14f82a29df8f96f773623"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_normal.png",
+              "sha256": "59a5a137a813c7b5f52fbe082d1a138a8f28585cc57ca63bfd8500cb70ff7161"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/slab_orm.png",
+              "sha256": "c4db78c87fafd453a7f3c9b32dcfd06803a0bed508e205afb27d4b1134ec22ee"
             }
           ],
           "standInSha256": {
@@ -3016,7 +3020,9 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender-built Key Room stone slab doors and doorframes (bk_keyroom_door_entry, bk_keyroom_door_exit, bk_keyroom_doorframes) in public/assets/bridge_keyroom/keyroom.glb with baked sandstone blocks and slab PBR maps, mounted/swapped by src/world/keyroom/index.ts via src/world/bridge_keyroom/loader.ts (metadata-only flip, Ruling 511f Item 4)",
+          "sourceBranch": "candidate/keyroom-built-metadata-511f",
+          "sourceCommit": "4af42c4a6350f654726c3d850a600d496bc928df"
         },
         {
           "unit": "keyroom",
