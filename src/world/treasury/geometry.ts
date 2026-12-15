@@ -40,6 +40,16 @@ export interface DustMoteSeed {
   readonly size: number;
 }
 
+export interface TreasuryOmitStandIns {
+  readonly clayJars?: boolean;
+  readonly spokedWheel?: boolean;
+  readonly banglesBeads?: boolean;
+  readonly smallScorpions?: boolean;
+  readonly coins?: boolean;
+  readonly scarabs?: boolean;
+  readonly heroChest?: boolean;
+}
+
 export interface TreasuryGeometryBuild {
   readonly meshes: THREE.Mesh[];
   readonly heroChestLidPivot: THREE.Group;
@@ -49,8 +59,8 @@ export interface TreasuryGeometryBuild {
   readonly flameOuterMesh: THREE.Mesh;
   readonly dustMotesMesh: THREE.InstancedMesh;
   readonly dustMoteSeeds: readonly DustMoteSeed[];
-  readonly smallScorpionsMesh: THREE.InstancedMesh;
-  readonly scarabsMesh: THREE.InstancedMesh;
+  readonly smallScorpionsMesh: THREE.InstancedMesh | null;
+  readonly scarabsMesh: THREE.InstancedMesh | null;
   readonly disposables: Array<{ dispose(): void }>;
 }
 
@@ -299,6 +309,7 @@ export function buildTreasuryGeometry(
   materials: TreasuryMaterials,
   rng: SeededRandom,
   tier: TreasuryTier,
+  omitStandIns: TreasuryOmitStandIns = {},
 ): TreasuryGeometryBuild {
   const cfg = TREASURY_TIER_CONFIG[tier];
   const seg = cfg.radialSegments;
@@ -625,8 +636,10 @@ export function buildTreasuryGeometry(
   const chestBronzeParts: GeometryPart[] = [];
   const chestIronParts: GeometryPart[] = [];
 
+  const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
   const heroChestLidPivot = new THREE.Group();
   heroChestLidPivot.name = 'treasury_hero_chest_lid_pivot';
+  heroChestLidPivot.position.set(11.14, -2.685, heroChest.centre[2]);
   heroChestLidPivot.userData = {
     isStandIn: true,
     standin: true,
@@ -635,6 +648,7 @@ export function buildTreasuryGeometry(
     kind: 'mechanism',
   };
 
+  if (!omitStandIns.heroChest) {
   for (const chest of TREASURY_CHESTS) {
     const [cx, cy, cz] = chest.centre;
     const [sx, sy, sz] = chest.size;
@@ -851,12 +865,9 @@ export function buildTreasuryGeometry(
       meshes.push(lidBronzeMesh);
     }
   }
+  }
 
   // Sculpted rumpled dark burlap/linen cushion tucked softly inside the hero chest rim (S05)
-  const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
-
-  // Visible thick wooden inner rim & bevelled chest wall collar (stays visible with treasury.glb)
-  const rimParts: GeometryPart[] = [];
   const rimCx = 10.865;
   const rimCz = heroChest.centre[2];
   const rimOuterX = 0.54;
@@ -864,6 +875,10 @@ export function buildTreasuryGeometry(
   const rimThick = 0.048;
   const rimH = 0.052;
   const rimY = -2.705;
+
+  if (!omitStandIns.heroChest) {
+  // Visible thick wooden inner rim & bevelled chest wall collar (stays visible with treasury.glb)
+  const rimParts: GeometryPart[] = [];
   // Front (-x) & back (+x) thick cedar rim walls
   rimParts.push(
     {
@@ -889,6 +904,7 @@ export function buildTreasuryGeometry(
   meshes.push(
     tagMesh(new THREE.Mesh(rimGeom, materials.heroChestWood), 'treasury_hero_chest_rim_wood', 'prop'),
   );
+  }
 
   // Draped folded linen cushion billowing softly above the rim under the golden scorpion (S05)
   const clothW = rimOuterX - rimThick * 2; // 0.444 m exact inner width
@@ -925,6 +941,7 @@ export function buildTreasuryGeometry(
     return { y, crease, cornerAO };
   };
 
+  if (!omitStandIns.heroChest) {
   const clothGeom = new THREE.PlaneGeometry(clothW, clothD, 32, 48);
   clothGeom.rotateX(-Math.PI / 2);
   const cPos = clothGeom.attributes.position as THREE.BufferAttribute;
@@ -949,6 +966,7 @@ export function buildTreasuryGeometry(
   );
   clothMesh.position.set(rimCx, clothBaseY, rimCz);
   meshes.push(clothMesh);
+  }
 
   // Crafted gold & lapis scorpion jewel: tapered overlapping armor plates, linked claws, 3-jointed bent legs,
   // and subtle antique seam wear where lapis meets gold (S05 & kit/04-LOOK.md)
@@ -1223,8 +1241,9 @@ export function buildTreasuryGeometry(
   const jewelMeshes: readonly THREE.Mesh[] = [jewelGoldMesh, jewelLapisMesh];
   meshes.push(...jewelMeshes);
 
-  // Add iron wall sconce bracket to chestIronParts
   const [bx, by, bz] = TREASURY_SCONCE.bracketPos;
+  if (!omitStandIns.heroChest) {
+  // Add iron wall sconce bracket to chestIronParts
   chestIronParts.push({
     geometry: new THREE.BoxGeometry(0.05, 0.34, 0.14),
     matrix: makeTransform(bx - 0.22, by, bz),
@@ -1257,6 +1276,7 @@ export function buildTreasuryGeometry(
     ),
     tagMesh(new THREE.Mesh(chestIronGeom, materials.forgedIron), 'treasury_chests_iron', 'prop'),
   );
+  }
 
   // 7. Bronze artifacts: Pedestal Bronze Sun Disc, Spoked Wheel, Bronze Offering Goblet, Wall Sconce Cone
   const bronzeArtifactParts: GeometryPart[] = [];
@@ -1305,22 +1325,24 @@ export function buildTreasuryGeometry(
   const [wx, wy, wz] = TREASURY_SPOKED_WHEEL.centre;
   const wheelR = TREASURY_SPOKED_WHEEL.diameter / 2;
   const wheelTiltX = -0.18; // leaning back slightly against the carved wall
-  bronzeArtifactParts.push({
-    geometry: new THREE.TorusGeometry(wheelR - 0.045, 0.045, 8, seg + 8),
-    matrix: makeTransform(wx, wy, wz, wheelTiltX, 0, 0),
-  });
-  // Central hub
-  bronzeArtifactParts.push({
-    geometry: new THREE.CylinderGeometry(0.09, 0.09, 0.14, seg),
-    matrix: makeTransform(wx, wy, wz, Math.PI / 2 + wheelTiltX, 0, 0),
-  });
-  // 8 spokes + rim studs (subdivided along spoke length so hub-spoke and rim-spoke crevice AO reads crisply)
-  for (let s = 0; s < TREASURY_SPOKED_WHEEL.spokes; s++) {
-    const a = (s / TREASURY_SPOKED_WHEEL.spokes) * Math.PI * 2;
+  if (!omitStandIns.spokedWheel) {
     bronzeArtifactParts.push({
-      geometry: new THREE.CylinderGeometry(0.02, 0.024, wheelR * 1.84, 6, 6),
-      matrix: makeTransform(wx, wy, wz, wheelTiltX, 0, a),
+      geometry: new THREE.TorusGeometry(wheelR - 0.045, 0.045, 8, seg + 8),
+      matrix: makeTransform(wx, wy, wz, wheelTiltX, 0, 0),
     });
+    // Central hub
+    bronzeArtifactParts.push({
+      geometry: new THREE.CylinderGeometry(0.09, 0.09, 0.14, seg),
+      matrix: makeTransform(wx, wy, wz, Math.PI / 2 + wheelTiltX, 0, 0),
+    });
+    // 8 spokes + rim studs (subdivided along spoke length so hub-spoke and rim-spoke crevice AO reads crisply)
+    for (let s = 0; s < TREASURY_SPOKED_WHEEL.spokes; s++) {
+      const a = (s / TREASURY_SPOKED_WHEEL.spokes) * Math.PI * 2;
+      bronzeArtifactParts.push({
+        geometry: new THREE.CylinderGeometry(0.02, 0.024, wheelR * 1.84, 6, 6),
+        matrix: makeTransform(wx, wy, wz, wheelTiltX, 0, a),
+      });
+    }
   }
 
   // 7c. Wall sconce bronze cone & flared bowl at [5.95, -2.0, -38.6]
@@ -1436,28 +1458,32 @@ export function buildTreasuryGeometry(
   for (let b = 0; b < 6; b++) {
     const ba = (b / 6) * Math.PI * 2 + scatterRng.range(-0.2, 0.2);
     const br = 0.62 + scatterRng.range(0.0, 0.26);
-    goldParts.push({
-      geometry: new THREE.TorusGeometry(0.048, 0.011, 6, 10),
-      matrix: makeTransform(
-        hx + Math.cos(ba) * br,
-        floorLevel + 0.018,
-        hz + Math.sin(ba) * br * 0.72,
-        Math.PI / 2,
-        0,
-        ba,
-      ),
-    });
+    if (!omitStandIns.banglesBeads) {
+      goldParts.push({
+        geometry: new THREE.TorusGeometry(0.048, 0.011, 6, 10),
+        matrix: makeTransform(
+          hx + Math.cos(ba) * br,
+          floorLevel + 0.018,
+          hz + Math.sin(ba) * br * 0.72,
+          Math.PI / 2,
+          0,
+          ba,
+        ),
+      });
+    }
   }
   // 3 strings of lapis beads
-  for (let s = 0; s < 3; s++) {
-    const sx0 = hx - 0.4 + s * 0.42;
-    const sz0 = hz + 0.48 + (s % 2) * 0.12;
-    for (let k = 0; k < 7; k++) {
-      const a = k * 0.45;
-      lapisParts.push({
-        geometry: new THREE.SphereGeometry(0.014, 6, 5),
-        matrix: makeTransform(sx0 + Math.cos(a) * 0.07, floorLevel + 0.015, sz0 + Math.sin(a) * 0.05),
-      });
+  if (!omitStandIns.banglesBeads) {
+    for (let s = 0; s < 3; s++) {
+      const sx0 = hx - 0.4 + s * 0.42;
+      const sz0 = hz + 0.48 + (s % 2) * 0.12;
+      for (let k = 0; k < 7; k++) {
+        const a = k * 0.45;
+        lapisParts.push({
+          geometry: new THREE.SphereGeometry(0.014, 6, 5),
+          matrix: makeTransform(sx0 + Math.cos(a) * 0.07, floorLevel + 0.015, sz0 + Math.sin(a) * 0.05),
+        });
+      }
     }
   }
 
@@ -1465,19 +1491,23 @@ export function buildTreasuryGeometry(
   for (let c = 0; c < 24; c++) {
     const cx = hx + scatterRng.range(-0.85, 1.15);
     const cz = hz + scatterRng.range(-0.62, 0.78);
-    goldParts.push({
-      geometry: new THREE.CylinderGeometry(0.022, 0.022, 0.006, 8),
-      matrix: makeTransform(cx, floorLevel + 0.005, cz, 0, scatterRng.range(0, Math.PI), 0),
-    });
+    const cry = scatterRng.range(0, Math.PI);
+    if (!omitStandIns.coins) {
+      goldParts.push({
+        geometry: new THREE.CylinderGeometry(0.022, 0.022, 0.006, 8),
+        matrix: makeTransform(cx, floorLevel + 0.005, cz, 0, cry, 0),
+      });
+    }
   }
 
   const goldGeom = mergeGeometryParts(goldParts);
-  const lapisGeom = mergeGeometryParts(lapisParts);
-  disposables.push(goldGeom, lapisGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(goldGeom, materials.hammeredGold), 'treasury_gold_offerings', 'prop'),
-    tagMesh(new THREE.Mesh(lapisGeom, materials.lapisInlay), 'treasury_lapis_inlays', 'prop'),
-  );
+  disposables.push(goldGeom);
+  meshes.push(tagMesh(new THREE.Mesh(goldGeom, materials.hammeredGold), 'treasury_gold_offerings', 'prop'));
+  if (!omitStandIns.banglesBeads && lapisParts.length > 0) {
+    const lapisGeom = mergeGeometryParts(lapisParts);
+    disposables.push(lapisGeom);
+    meshes.push(tagMesh(new THREE.Mesh(lapisGeom, materials.lapisInlay), 'treasury_lapis_inlays', 'prop'));
+  }
 
   // 9. Toppled gold statue with rayed crown leaning against the carved wall: [9.224, -2.7, -41.9], tilt_x_deg: -25
   const statueParts: GeometryPart[] = [];
@@ -1529,33 +1559,44 @@ export function buildTreasuryGeometry(
   meshes.push(statueMesh);
 
   // 10. Three hand-turned clay offering jars with tied linen cloth mouths and sculpted dusty-sand foot collars
-  const jarBundle = buildClayOfferingJars({
-    specs: TREASURY_AMPHORAE,
-    floorLevel,
-    tier,
-    seed: Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff),
-    treatment: ACTIVE_CLAY_JAR_TREATMENT,
-  });
-  const amphoraGeom = jarBundle.jarsGeometry;
-  const amphoraClothGeom = jarBundle.clothsGeometry;
-  const amphoraDriftGeom = jarBundle.contactShadowGeometry;
-  disposables.push(amphoraGeom, amphoraClothGeom, amphoraDriftGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
-    tagMesh(
-      new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
-      'treasury_amphora_cloths',
-      'prop',
-    ),
-  );
-  if (tier !== 'rough') {
-    meshes.push(
-      tagMesh(
-        new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
-        'treasury_amphora_dust_drifts',
-        'prop',
-      ),
-    );
+  const jarSeed = Math.floor(rng.fresh('treasury.jars').next() * 0x7fffffff);
+  if (!omitStandIns.clayJars || tier !== 'rough') {
+    const jarBundle = buildClayOfferingJars({
+      specs: TREASURY_AMPHORAE,
+      floorLevel,
+      tier,
+      seed: jarSeed,
+      treatment: ACTIVE_CLAY_JAR_TREATMENT,
+    });
+    const amphoraGeom = jarBundle.jarsGeometry;
+    const amphoraClothGeom = jarBundle.clothsGeometry;
+    const amphoraDriftGeom = jarBundle.contactShadowGeometry;
+    if (omitStandIns.clayJars) {
+      amphoraGeom.dispose();
+      amphoraClothGeom.dispose();
+    } else {
+      disposables.push(amphoraGeom, amphoraClothGeom);
+      meshes.push(
+        tagMesh(new THREE.Mesh(amphoraGeom, materials.clayAmphora), 'treasury_clay_amphorae', 'prop'),
+        tagMesh(
+          new THREE.Mesh(amphoraClothGeom, materials.linenCloth),
+          'treasury_amphora_cloths',
+          'prop',
+        ),
+      );
+    }
+    if (tier !== 'rough') {
+      disposables.push(amphoraDriftGeom);
+      meshes.push(
+        tagMesh(
+          new THREE.Mesh(amphoraDriftGeom, materials.jarDustDrift),
+          'treasury_amphora_dust_drifts',
+          'prop',
+        ),
+      );
+    } else {
+      amphoraDriftGeom.dispose();
+    }
   }
 
   // 11. Delicate gossamer cobweb veils across upper wall corners, chariot wheel, vessels, and amphorae (never floating across hero chest)
@@ -1647,37 +1688,43 @@ export function buildTreasuryGeometry(
   const scorpSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scorpion');
   const scarabSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scarab');
 
-  const smallScorpGeom = buildSmallScorpionPrototype();
-  const scarabGeom = buildScarabPrototype();
-  disposables.push(smallScorpGeom, scarabGeom);
-
-  const smallScorpionsMesh = tagMesh(
-    new THREE.InstancedMesh(smallScorpGeom, materials.smallScorpion, scorpSpecs.length),
-    'treasury_small_scorpions',
-    'creature',
-  );
-  scorpSpecs.forEach((s, i) => {
-    smallScorpionsMesh.setMatrixAt(
-      i,
-      makeTransform(s.homePos[0], s.homePos[1], s.homePos[2], 0, s.headingRad, 0, s.scale, s.scale, s.scale),
+  let smallScorpionsMesh: THREE.InstancedMesh | null = null;
+  if (!omitStandIns.smallScorpions) {
+    const smallScorpGeom = buildSmallScorpionPrototype();
+    disposables.push(smallScorpGeom);
+    smallScorpionsMesh = tagMesh(
+      new THREE.InstancedMesh(smallScorpGeom, materials.smallScorpion, scorpSpecs.length),
+      'treasury_small_scorpions',
+      'creature',
     );
-  });
-  smallScorpionsMesh.instanceMatrix.needsUpdate = true;
-  meshes.push(smallScorpionsMesh);
+    scorpSpecs.forEach((s, i) => {
+      smallScorpionsMesh!.setMatrixAt(
+        i,
+        makeTransform(s.homePos[0], s.homePos[1], s.homePos[2], 0, s.headingRad, 0, s.scale, s.scale, s.scale),
+      );
+    });
+    smallScorpionsMesh.instanceMatrix.needsUpdate = true;
+    meshes.push(smallScorpionsMesh);
+  }
 
-  const scarabsMesh = tagMesh(
-    new THREE.InstancedMesh(scarabGeom, materials.scarabChitin, scarabSpecs.length),
-    'treasury_scarabs',
-    'creature',
-  );
-  scarabSpecs.forEach((s, i) => {
-    scarabsMesh.setMatrixAt(
-      i,
-      makeTransform(s.homePos[0], s.homePos[1], s.homePos[2], 0, s.headingRad, 0, s.scale, s.scale, s.scale),
+  let scarabsMesh: THREE.InstancedMesh | null = null;
+  if (!omitStandIns.scarabs) {
+    const scarabGeom = buildScarabPrototype();
+    disposables.push(scarabGeom);
+    scarabsMesh = tagMesh(
+      new THREE.InstancedMesh(scarabGeom, materials.scarabChitin, scarabSpecs.length),
+      'treasury_scarabs',
+      'creature',
     );
-  });
-  scarabsMesh.instanceMatrix.needsUpdate = true;
-  meshes.push(scarabsMesh);
+    scarabSpecs.forEach((s, i) => {
+      scarabsMesh!.setMatrixAt(
+        i,
+        makeTransform(s.homePos[0], s.homePos[1], s.homePos[2], 0, s.headingRad, 0, s.scale, s.scale, s.scale),
+      );
+    });
+    scarabsMesh.instanceMatrix.needsUpdate = true;
+    meshes.push(scarabsMesh);
+  }
 
   return {
     meshes,

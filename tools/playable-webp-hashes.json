@@ -1232,6 +1232,18 @@
       "twinSha256": "cbeab7e2661100daec1a37fe0c1107209ad875ad89c57224a89acbe6167a5ef5",
       "sourceBytes": 672125,
       "twinBytes": 65310
+    },
+    "treasury/clay_jars_albedo.png": {
+      "sourceSha256": "b7b64d2942ba4c433132205cbf59e196db51d11427fb47e8249bf9e4c794a41a",
+      "twinSha256": "7bced043757bd2cd0e09b02c74ace5f675f50a87274c4a307f078042fffcb927",
+      "sourceBytes": 204904,
+      "twinBytes": 21602
+    },
+    "treasury/clay_jars_normal.png": {
+      "sourceSha256": "2fe0182a77361c0d9b1ae1a5f088ccf4b6578071e413c46129149c53e9d9568a",
+      "twinSha256": "af203576793d04e33e8e403ae09104c3c60f95bf0452b54b7a10bf9406a84faa",
+      "sourceBytes": 119941,
+      "twinBytes": 19414
     }
   }
 }
