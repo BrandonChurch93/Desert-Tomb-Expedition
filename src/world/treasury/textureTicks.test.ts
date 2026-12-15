@@ -149,4 +149,61 @@ describe('Treasury procedural texture time-slicing (Ruling 504x)', () => {
     expect(yieldCount).toBe(2);
     expect(atlas.getTickCount()).toBeLessThanOrEqual(2);
   });
+
+  it('paces default browser yields strictly to one slice per requestAnimationFrame', async () => {
+    const rafQueue: Array<() => void> = [];
+    const origRaf = (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame;
+    (globalThis as { requestAnimationFrame?: (cb: () => void) => number }).requestAnimationFrame = (cb) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    };
+    try {
+      let fakeNow = 0;
+      const atlas = createTreasuryTextureAtlas(TREASURY_DEFAULT_SEED, 'rough', {
+        deferGeneration: true,
+        tickBudgetMs: 8,
+        clockFn: () => {
+          fakeNow += 5;
+          return fakeNow;
+        },
+      });
+
+      // Before any animation frame fires, zero slices may have run.
+      expect(rafQueue.length).toBe(1);
+      expect(atlas.getTickCount()).toBe(0);
+
+      // Firing one rAF executes strictly one slice and queues the next rAF.
+      const first = rafQueue.shift()!;
+      first();
+      await new Promise((r) => setTimeout(r, 15));
+      expect(atlas.getTickCount()).toBe(1);
+      expect(rafQueue.length).toBe(1);
+
+      // Firing a second rAF advances by strictly one more slice (never piling up via setTimeout).
+      const second = rafQueue.shift()!;
+      second();
+      await new Promise((r) => setTimeout(r, 15));
+      expect(atlas.getTickCount()).toBe(2);
+      expect(rafQueue.length).toBe(1);
+
+      // Drain remaining frames until atlas completes.
+      let frames = 2;
+      while (rafQueue.length > 0 && frames < 2000) {
+        const next = rafQueue.shift()!;
+        next();
+        frames++;
+        await Promise.resolve();
+        await Promise.resolve();
+      }
+      await atlas.ready;
+      expect(atlas.getTickCount()).toBe(frames);
+      atlas.dispose();
+    } finally {
+      if (origRaf === undefined) {
+        delete (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame;
+      } else {
+        (globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame = origRaf;
+      }
+    }
+  });
 });
