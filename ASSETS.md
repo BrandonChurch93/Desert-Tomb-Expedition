@@ -684,3 +684,9 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/hands/canvas_satchel_normal.webp` (69,628 B, 512x512) — Tangent-space normal map.
 - `public/assets/hands/canvas_satchel_orm.webp` (10,872 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
 - Wired via on-demand loader `src/hands/satchelLoader.ts` (`loadCanvasSatchelAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.canvas-satchel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
+
+### Explorer Sleeve & Stitched Cuff-Hem Maps (`hands.walker-hands`, Ruling 507f/535g)
+
+- `public/assets/hands/sleeve_albedo.webp` (4,248 B), `public/assets/hands/sleeve_normal.webp` (4,698 B), `public/assets/hands/sleeve_roughness.webp` (550 B) — baked 256×256 woven khaki-linen expedition shirt sleeve PBR maps (`pipeline/hands/bake_sleeve_maps.py`).
+- `public/assets/hands/cuff_hem_albedo.webp` (1,736 B), `public/assets/hands/cuff_hem_normal.webp` (3,780 B) — baked 128×128 rolled cuff hem & double-stitch PBR maps (`pipeline/hands/bake_sleeve_maps.py`).
+- Loaded via `TextureLoader` in `src/hands/loader.ts` (`HANDS_SLEEVE_MAP_URLS`, replacing code-drawn `DataTexture` generators on `explorer_cuff_canvas_pbr` and `explorer_cuff_leather_pbr`) and registered under `HANDS_BUILT_ASSETS['hands.walker-hands']` (`15,012 B` total).
