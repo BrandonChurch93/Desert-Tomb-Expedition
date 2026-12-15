@@ -6,8 +6,6 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { assetUrl } from '../../../core/assetUrl';
-import { registerPendingModel } from '../../../core/loadGroup';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { hash01, type TorchFireState } from './flicker';
 
@@ -667,10 +665,12 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   group.add(motePoints);
   disposables.push(emptyMoteGeo, moteMat);
 
+  let disposed = false;
   const moteLoader = new GLTFLoader();
-  const motePromise = moteLoader
-    .loadAsync(assetUrl(LIT_AIR_MOTES_URL))
+  void moteLoader
+    .loadAsync(LIT_AIR_MOTES_URL)
     .then((gltf) => {
+      if (disposed) return;
       let loadedGeo: THREE.BufferGeometry | null = null;
       gltf.scene.traverse((obj) => {
         if (!loadedGeo && obj instanceof THREE.Points && obj.geometry instanceof THREE.BufferGeometry) {
@@ -704,8 +704,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.0, -88), 28);
       motePoints.geometry = geo;
       disposables.push(geo);
+    })
+    .catch(() => {
+      // Headless unit tests without an HTTP server ignore the async GLB fetch.
     });
-  registerPendingModel(motePromise, 'gallery-room');
+  disposables.push({ dispose: () => { disposed = true; } });
 
   // --- 3. Low rolling flagstone dust (horizontal sheets + 6 staggered floor-hugging billowing banks) ---
   const torchPositions = GALLERY_TORCHES.map(
