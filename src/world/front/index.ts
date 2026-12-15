@@ -268,6 +268,30 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sandMesh.renderOrder = -1;
               group.add(sandMesh);
               hideMeshes(['front_sand_drifts']);
+              // Bind the already-loaded sand_drifts PBR maps onto front_canyon_court_ground in-place
+              // (preserving exact mesh name, geometry, and collision; sharing sandDriftsMat -> +0 shader programs).
+              const courtGround = group.getObjectByName('front_canyon_court_ground');
+              if (courtGround instanceof THREE.Mesh) {
+                const uv = courtGround.geometry.attributes.uv;
+                if (uv instanceof THREE.BufferAttribute) {
+                  for (let i = 0; i < uv.count; i++) {
+                    const vRaw = Math.abs(uv.getY(i));
+                    const vFrac = vRaw % 2;
+                    const vTri = vFrac <= 1 ? vFrac : 2 - vFrac;
+                    uv.setY(i, 0.006 + 0.484 * vTri);
+                  }
+                  uv.needsUpdate = true;
+                }
+                // Lift unlit MeshBasicMaterial baked vertex colors (~0.15-0.45) to lit MeshLambertMaterial range (~0.85-1.0)
+                const col = courtGround.geometry.attributes.color;
+                if (col instanceof THREE.BufferAttribute) {
+                  for (let i = 0; i < col.count; i++) {
+                    col.setXYZ(i, 0.90, 0.86, 0.82);
+                  }
+                  col.needsUpdate = true;
+                }
+                courtGround.material = sandDriftsMat;
+              }
             }
 
             // 3. Tomb door slab & solar seal socket (front.tomb-door-slab-with-its-round-socket-ring)
