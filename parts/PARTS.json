@@ -4522,6 +4522,8 @@
           "name": "Gallery rolling floor dust",
           "state": "built",
           "method": "mesh",
+          "sourceBranch": "candidate/gallery-rolling-floor-dust-526c",
+          "sourceCommit": "ba8d835e77cc2a054bf48b4aa5714d38658c2747",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
