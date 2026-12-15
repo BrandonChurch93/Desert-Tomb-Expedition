@@ -1024,16 +1024,16 @@
       "twinBytes": 16026
     },
     "pillars_treasury/hall_pillars_albedo.png": {
-      "sourceSha256": "73cd2be73f0609154108122e95d2730de7f7c7aaa166709f2fc004200c6db6a5",
-      "twinSha256": "f7169eea83746eb22e616e46c5846f412a6c494fc9b26a7134e153071b25555a",
-      "sourceBytes": 2438236,
-      "twinBytes": 79968
+      "sourceSha256": "2aa4e09808f255365e5f297341a915b47e7f7b7cfae70ba17824ff84103ce3d4",
+      "twinSha256": "ba66f84bf591e0fe5c649a75da5dc80f711a9c77643079d6d9a0612a53976713",
+      "sourceBytes": 2401449,
+      "twinBytes": 78966
     },
     "pillars_treasury/hall_pillars_normal.png": {
-      "sourceSha256": "f0ad7f1a5201974040332fd372e3d8033ed2e8d4b05630147093cddba2e5559e",
-      "twinSha256": "bdc315ab1b21b26e599cecd5cd50404e01a7763d4a541aec4050fa2cac7f2107",
-      "sourceBytes": 3637984,
-      "twinBytes": 85662
+      "sourceSha256": "cddcdc90126b6a0ab8db00b1ec5fd8b7d44e991d606648c648ad73680cc6ae02",
+      "twinSha256": "413f48cccb4a6995002856d4ac404d69775031d284bae8b9978fad126ec1304c",
+      "sourceBytes": 4252282,
+      "twinBytes": 98134
     },
     "pillars_treasury/hall_pillars_orm.png": {
       "sourceSha256": "e1ce5a36c8ef85a0a80e38a8398d21ac9221cbdd3783fa8597577e41fa8e72a1",
