@@ -679,19 +679,23 @@
           "files": [
             {
               "path": "public/assets/front/slot_canyon.glb",
-              "sha256": "91cd75af0b570bd99d963a53218d80b6c3533d4ae78559fda3ffc272a44b2c76"
+              "sha256": "9efa50283c48ed57a36b5a26f55775f960500592f93813b7e60c1f1b926c854c",
+              "bytes": 261132
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
-              "sha256": "b30240e7d94b363427d23c181c3b6d117c8eb8806bd62b98ec21c67eb871f364"
+              "sha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",
+              "bytes": 502533
             },
             {
               "path": "public/assets/front/slot_canyon_normal.png",
-              "sha256": "8d601adf34bc6fb6918e2ce1841ec9ad77cb44b00d9e345e010afaec9aeceec1"
+              "sha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
+              "bytes": 239439
             },
             {
               "path": "public/assets/front/slot_canyon_orm.png",
-              "sha256": "8bb63151fad9e93e4a413485dc8cd1db57136bfc4c01a02d7cd303f0982bbdaa"
+              "sha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
+              "bytes": 193480
             }
           ],
           "standInSha256": {
@@ -902,15 +906,18 @@
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
-              "sha256": "b30240e7d94b363427d23c181c3b6d117c8eb8806bd62b98ec21c67eb871f364"
+              "sha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",
+              "bytes": 502533
             },
             {
               "path": "public/assets/front/slot_canyon_normal.png",
-              "sha256": "8d601adf34bc6fb6918e2ce1841ec9ad77cb44b00d9e345e010afaec9aeceec1"
+              "sha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
+              "bytes": 239439
             },
             {
               "path": "public/assets/front/slot_canyon_orm.png",
-              "sha256": "8bb63151fad9e93e4a413485dc8cd1db57136bfc4c01a02d7cd303f0982bbdaa"
+              "sha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
+              "bytes": 193480
             }
           ],
           "script": "pipeline/blender/front/build_loose_rocks.py",
