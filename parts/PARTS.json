@@ -795,31 +795,33 @@
           "unit": "front",
           "id": "front.seated-stone-figures-at-the-tomb-front",
           "name": "Seated stone figures at the tomb front",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 2; areas: 2, 9; ref: Desert Tomb Expedition - SR2 02 Tomb Front - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/front/geometry.ts",
-              "sha256": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968"
+              "path": "public/assets/front/seated_colossi.glb",
+              "sha256": "250c412b6c014d7ef1a0f5121fda8bd0f1a27afe6df3603b673ffd4d276fefd9"
             },
             {
-              "path": "src/world/front/index.ts",
-              "sha256": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586"
+              "path": "public/assets/front/seated_colossi_albedo.png",
+              "sha256": "8d9f2b6c101c77e244bdcee7a52876c36b3c83f6f722ef9eaf41a81735ab0379"
             },
             {
-              "path": "src/world/front/materials.ts",
-              "sha256": "afa4d299b7c2901698cef30b43030387e2e68a44cb8d794b2034497993c3ac49"
+              "path": "public/assets/front/seated_colossi_normal.png",
+              "sha256": "6ac4072edf587d72d0685bc99730f8f3ac216112af8bda6407d62f493362ade8"
             },
             {
-              "path": "src/world/front/spec.ts",
-              "sha256": "fa43f0d92629d475bdf227babb5d6d06d7c8682901480bccde01c1b201aa4f73"
-            },
-            {
-              "path": "src/world/front/textures.ts",
-              "sha256": "ed06a5d6f87d57223340c2a8238f8234f31ae10d439c0c1dc1ad49de35fc1a04"
+              "path": "public/assets/front/seated_colossi_orm.png",
+              "sha256": "f6b8de3e11d0dd1299e65be151e196fc47148a38b284d2f48d61dd248da656c7"
             }
           ],
+          "script": "pipeline/blender/front/build_seated_colossi.py",
+          "mapScripts": {
+            "public/assets/front/seated_colossi_albedo.png": "pipeline/blender/front/build_seated_colossi.py",
+            "public/assets/front/seated_colossi_normal.png": "pipeline/blender/front/build_seated_colossi.py",
+            "public/assets/front/seated_colossi_orm.png": "pipeline/blender/front/build_seated_colossi.py"
+          },
           "standInSha256": {
             "src/world/front/geometry.ts": "9a781b7f44c66599d34911f8dc1a24528b613631cad73ecf51e12935f3a10968",
             "src/world/front/index.ts": "fd5d40df659f142d25b9f5d7adf8e4df3f071233a5920e42529815a61803a586",
@@ -830,7 +832,9 @@
           "usedBy": [
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built twin seated sandstone colossi GLB (9,952 tris) and 768px albedo/normal/ORM maps from pipeline/blender/front/build_seated_colossi.py; canyonShadowOnly loader, dead procedural duplicate removed",
+          "sourceBranch": "candidate/front-colossi-496",
+          "sourceCommit": "1a27dfca0723db4538b9215962d83ec4454e79ab"
         },
         {
           "unit": "front",
