@@ -615,3 +615,7 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
 
 - **hands.in-the-hand-key** (1551192 B; 62844 B added WebP maps): `public/assets/mechanisms/tomb_key.glb`, `public/assets/mechanisms/tomb_key_albedo.webp`, `public/assets/mechanisms/tomb_key_normal.webp`, `public/assets/mechanisms/tomb_key_orm.webp`.
+
+### Hero Giant Scorpion (`scorpion.*`, Ruling 511b #3)
+
+- **scorpion.giant-scorpion** (3552383 B): `public/assets/creatures/scorpion/scorpion.glb`, `public/assets/creatures/scorpion/scorpion_albedo.png`, `public/assets/creatures/scorpion/scorpion_normal.png`, `public/assets/creatures/scorpion/scorpion_orm.png` (loaded by `src/creatures/scorpionLoader.ts`, manifest `public/assets/creatures/scorpion/manifest.json`, commit `bf29449609c4e67851b0d1e6d4a4b2780469990b`).
