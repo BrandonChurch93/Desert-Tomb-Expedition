@@ -137,6 +137,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     false,
   );
   groundShadowMesh.renderOrder = 1;
+  let campPropsLoaded = false;
+  groundShadowMesh.visible = false;
 
   // Animated oil lamp flame meshes positioned at CAMP_OIL_LAMP.firePoint
   const flameCoreMesh = tagCampMesh(
@@ -346,7 +348,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
-    groundShadowMesh.visible = nightBlend < 0.05;
+    groundShadowMesh.visible = campPropsLoaded && nightBlend < 0.05;
     const useNightCliffs = nightBlend > 0.99;
     materials.sunsetSky.opacity = Math.max(0, 1 - nightBlend);
     sunsetSkyMesh.visible = !useNightCliffs;
@@ -679,6 +681,19 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             if (desertPebbles) {
               loadedDesertPebbles = desertPebbles;
               group.add(desertPebbles.group);
+            }
+            const shadowCastersLoaded = Boolean(
+              canvasTent &&
+                closedCrates &&
+                mapTable &&
+                openCrate &&
+                shovel &&
+                metalCans &&
+                tentBarrel,
+            );
+            if (shadowCastersLoaded) {
+              campPropsLoaded = true;
+              groundShadowMesh.visible = true;
             }
             hideDuplicateMapLantern();
             return null;
