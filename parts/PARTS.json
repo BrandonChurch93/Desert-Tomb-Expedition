@@ -5828,29 +5828,25 @@
           "unit": "hands",
           "id": "hands.in-the-hand-gold-burial-mask",
           "name": "In the hand: gold burial mask",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8 and 9; ref: Desert Tomb Expedition - SR1 Anchor Mask - 2720x1530.png",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/burial/mask/mask.glb",
+              "sha256": "036a26291e9b5fe4146d9e7561cca23fad46ccfc6e5d09c1fa5f0e6f3c03e577"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/burial/mask/mask_albedo.png",
+              "sha256": "49352496ef51b4dc028a6411834dda8bab9bf10cc540e481e82a8f14b70254ad"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/burial/mask/mask_normal.png",
+              "sha256": "4e2dfbd2318b5a3288547a69da83fc652fd7d23262797a987fe5eda96499f8a6"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/burial/mask/mask_orm.png",
+              "sha256": "e4545931cb72bad0e8c5252c1ccbc64fd1ba14bf0def055d77af224fda99d24e"
             }
           ],
           "standInSha256": {
@@ -5864,7 +5860,9 @@
             "burial",
             "escape"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender solid-gold funerary mask GLB + 2048x2048 baked PBR maps (public/assets/burial/mask/) mounted lazily on first render in live mode and eagerly in capture mode via src/hands/heroLoader.ts",
+          "sourceBranch": "candidate/hands-burial-mask-533e",
+          "sourceCommit": "1be243b702f265b495b6195bb27828c31c4f8d7f"
         },
         {
           "unit": "hands",
