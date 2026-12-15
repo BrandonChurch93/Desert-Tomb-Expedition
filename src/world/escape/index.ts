@@ -65,6 +65,10 @@ import {
   loadEscapeCollapseAssets,
   type OwnedEscapeCollapseAssets,
 } from './collapseAssets';
+import {
+  loadEscapeDebrisSparksAsset,
+  type OwnedEscapeDebrisSparksAsset,
+} from './debrisSparksAsset';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -612,6 +616,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   let sharedSandMaps: OwnedSharedFallingSandMaps | null = null;
   let sandFloodMaps: OwnedEscapeSandFloodMaps | null = null;
   let collapseAssets: OwnedEscapeCollapseAssets | null = null;
+  let debrisSparksAsset: OwnedEscapeDebrisSparksAsset | null = null;
   const escapeReady = Promise.all([
     upgradeEscapeUnitInBrowser(
       {
@@ -630,7 +635,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     loadEscapeNightSkyDomeTexture(),
     loadEscapeSandFloodMaps(),
     loadEscapeCollapseAssets(),
-  ]).then(([loaded, sandMaps, skyTex, floodMaps, loadedCollapse]) => {
+    loadEscapeDebrisSparksAsset(),
+  ]).then(([loaded, sandMaps, skyTex, floodMaps, loadedCollapse, loadedDebrisSparks]) => {
     heroDisposables.push(...loaded);
     if (loadedCollapse) {
       if (disposed) {
@@ -638,6 +644,18 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       } else {
         collapseAssets = loadedCollapse;
         galleryCollapseFx.setCollapseAssets(loadedCollapse);
+      }
+    }
+    if (loadedDebrisSparks) {
+      if (disposed) {
+        loadedDebrisSparks.dispose();
+      } else {
+        debrisSparksAsset = loadedDebrisSparks;
+        geom.debrisSparksMesh.geometry = loadedDebrisSparks.geometry;
+        materials.debrisSpark.map = loadedDebrisSparks.map;
+        materials.debrisSpark.needsUpdate = true;
+        geom.debrisSparksMesh.userData.standin = false;
+        geom.debrisSparksMesh.userData.isStandIn = false;
       }
     }
     if (sandMaps) {
@@ -689,6 +707,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     galleryCollapseFx.dispose();
     collapseAssets?.dispose();
     collapseAssets = null;
+    debrisSparksAsset?.dispose();
+    debrisSparksAsset = null;
     sharedSandMaps?.dispose();
     sharedSandMaps = null;
     sandFloodMaps?.dispose();
