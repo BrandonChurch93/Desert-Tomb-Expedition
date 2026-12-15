@@ -413,15 +413,33 @@
     },
     "exterior/maps/desert_horizon_normal.png": {
       "sourceSha256": "ccfa1ad32270e0867eec76bca26bcd1a6fa5254fdaa99a2180a3ab5268026a82",
-      "twinSha256": "72dc5fcb44e8c76aac23f0336fca5fbccf598519fde5b663fb6d23052fb438ad",
+      "twinSha256": "915cc54812e063502de625cc12d29c79305e2902da20d4b084f9459cb58f6b03",
       "sourceBytes": 2639603,
-      "twinBytes": 95346
+      "twinBytes": 38146
     },
     "exterior/maps/desert_horizon_orm.png": {
       "sourceSha256": "b084b656e194e63b5455d55020278fe60abf2df80743de63cd6723cb1b907cd9",
       "twinSha256": "2892aa6dc2391d62fdf6c318c77f515832d6a58ce6227550d161c33076634e39",
       "sourceBytes": 1049554,
       "twinBytes": 20490
+    },
+    "front/sand_drifts_albedo.png": {
+      "sourceSha256": "cd503ec38b26d8f9868e1af6ce2c442a4759550ca7564a8fb098a42f1a814b62",
+      "twinSha256": "4b7a450e7e7c1d47c892f9c1549794ab7bf242168cb45bcb022de07cb5b24be2",
+      "sourceBytes": 40642,
+      "twinBytes": 4910
+    },
+    "front/sand_drifts_normal.png": {
+      "sourceSha256": "b38066f9fd3bf2c777319778faf658b03bf1b7d124723e3be2b79a8d50028d25",
+      "twinSha256": "db2e8ea5e2ae7b2068f10c775f7ddefcc559ac9c6920adc82882618a8e57b2ce",
+      "sourceBytes": 45126,
+      "twinBytes": 10768
+    },
+    "front/sand_drifts_orm.png": {
+      "sourceSha256": "4418b81e02c3193faff156eb5a741986b8c01269f8be4409716c896134bcdc96",
+      "twinSha256": "31185bd90c7ec676a765974f4091f5410d60dba77204bbb5d4e9b3be674caae3",
+      "sourceBytes": 27535,
+      "twinBytes": 4056
     },
     "front/seated_colossi_albedo.png": {
       "sourceSha256": "8d9f2b6c101c77e244bdcee7a52876c36b3c83f6f722ef9eaf41a81735ab0379",
@@ -431,9 +449,9 @@
     },
     "front/seated_colossi_normal.png": {
       "sourceSha256": "6ac4072edf587d72d0685bc99730f8f3ac216112af8bda6407d62f493362ade8",
-      "twinSha256": "a1b89911f0c0e82535d3dea7897b9b0aac3c2ac861965e7db923516c6c7c636d",
+      "twinSha256": "5c0abc81f9dea98c44e0c61f16600422f4375eabd34463c29e0dbb6f4c4f082f",
       "sourceBytes": 303088,
-      "twinBytes": 18362
+      "twinBytes": 10386
     },
     "front/seated_colossi_orm.png": {
       "sourceSha256": "f6b8de3e11d0dd1299e65be151e196fc47148a38b284d2f48d61dd248da656c7",
@@ -449,9 +467,9 @@
     },
     "front/slot_canyon_normal.png": {
       "sourceSha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
-      "twinSha256": "7989b9a0c8f4b900c71a8be131109dadacd7387272090253ffe7597aabeb4f4c",
+      "twinSha256": "790a4803cdecd5bb1ba7c79047944fcc23f49df97845c038af7d2d56b6151f4e",
       "sourceBytes": 239439,
-      "twinBytes": 9168
+      "twinBytes": 2994
     },
     "front/slot_canyon_orm.png": {
       "sourceSha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
@@ -471,6 +489,12 @@
       "sourceBytes": 224437,
       "twinBytes": 15732
     },
+    "front/tomb_door_orm.png": {
+      "sourceSha256": "fed48c604f41171fcae1d3218cde9c6f96db4ba5f13c63deca74a7b4fd92a550",
+      "twinSha256": "574bc01170d61ad93a5e01325d4dc75e012bb364651f1bd0b877424c21bbf89d",
+      "sourceBytes": 87840,
+      "twinBytes": 5782
+    },
     "front/tomb_facade_albedo.png": {
       "sourceSha256": "2493a593ccf7808e483da28aad87c1263bb05b25daa026311296d8ab55989ff0",
       "twinSha256": "a5b84d8a9b1db3fadad43a9a8d72b1e20e25f20f58b20750a8fcb28dc5173d48",
@@ -479,9 +503,9 @@
     },
     "front/tomb_facade_normal.png": {
       "sourceSha256": "f0379bc0669412920e936b5891a468c29d91538c9edb7be59969bda0400df0a2",
-      "twinSha256": "a6c4dae7f37412290ba9a67f78c5b6e536c1220e943912da93dbf73b0bed8d74",
+      "twinSha256": "3b6c3c310f86105404f3d4f2b785b04a97f8fab55f9d32e998bb424a18f92e54",
       "sourceBytes": 1938278,
-      "twinBytes": 244032
+      "twinBytes": 62496
     },
     "front/tomb_facade_orm.png": {
       "sourceSha256": "6512fe21f5138bac216a943d87e943d32fef0c9d4a7f4af9bba522d44fd54de0",
