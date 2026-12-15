@@ -246,7 +246,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
       '#include <dithering_fragment>',
       /* glsl */ `
       float camDist = length(vViewPosition);
-      gl_FragColor.a *= smoothstep(1.15, 1.88, camDist);
+      float vertFade = smoothstep(0.0, 0.28, vMapUv.y) * smoothstep(1.0, 0.88, vMapUv.y);
+      gl_FragColor.a *= smoothstep(1.15, 1.88, camDist) * vertFade;
       #include <dithering_fragment>
       `,
     );
