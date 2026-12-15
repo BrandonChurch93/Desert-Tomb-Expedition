@@ -19,9 +19,9 @@ const PLAY_ONLY_BYPASSED_ORIGINALS = new Set<string>([
  * equivalents so any film-detail request falls back cleanly with 0 failed requests.
  */
 const PLAY_ONLY_FILM_FALLBACKS: Record<string, string> = {
-  'hands/hands_albedo.png': 'assets-playable/hands/hands_albedo_playable.webp',
-  'hands/hands_normal.png': 'assets-playable/hands/hands_normal_playable.webp',
-  'hands/hands_orm.png': 'assets-playable/hands/hands_orm_playable.webp',
+  'hands/hands_albedo.png': 'assets/hands/hands_albedo_playable.webp',
+  'hands/hands_normal.png': 'assets/hands/hands_normal_playable.webp',
+  'hands/hands_orm.png': 'assets/hands/hands_orm_playable.webp',
   'pillars_treasury/treasury_albedo.png': 'assets-playable/pillars_treasury/treasury_rough_albedo.webp',
   'pillars_treasury/treasury_normal.png': 'assets-playable/pillars_treasury/treasury_rough_normal.webp',
   'pillars_treasury/treasury_orm.png': 'assets/pillars_treasury/treasury_rough_orm.png',
