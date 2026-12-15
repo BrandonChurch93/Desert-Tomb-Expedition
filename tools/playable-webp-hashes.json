@@ -195,42 +195,6 @@
       "sourceBytes": 4325024,
       "twinBytes": 145870
     },
-    "camp/camp_red_rock_cliffs_albedo.png": {
-      "sourceSha256": "c1e0ce8ddc6b55e36764c6592c17a51002dd9b111b204f81542c759610455a14",
-      "twinSha256": "aa92ba031cc71ef933198508b811bc592681c52523ff14bf492cab6305efb104",
-      "sourceBytes": 200423,
-      "twinBytes": 11596
-    },
-    "camp/camp_red_rock_cliffs_normal.png": {
-      "sourceSha256": "ad26bbbf90d2eed43556f82a4057de2b4d5138c4fc51ea45693f2a3338c938d7",
-      "twinSha256": "9ff6caca495fba17e8029b699e4943a1f3202a3b83dc99c4f45c758912fd3e48",
-      "sourceBytes": 198871,
-      "twinBytes": 14738
-    },
-    "camp/camp_red_rock_cliffs_orm.png": {
-      "sourceSha256": "82e7e62af116162728fc11ddd61c35ce4e7ffb2ab0ea0b39409c4928ae18e964",
-      "twinSha256": "6f8ba948be459b37e00c111adda5dc32b4fb6769fbc6e6ed6826c6317c11490b",
-      "sourceBytes": 130132,
-      "twinBytes": 6678
-    },
-    "camp/camp_sand_dunes_albedo.png": {
-      "sourceSha256": "5e44fee97c5a8591a1cfe4440308f0fcd2f3b6c1b198e32ae6bb2ae9aa494a99",
-      "twinSha256": "53adfdba954737f7c1f5516b84d7258c03b2eafa287c57ea01dcbeeed18dc6cb",
-      "sourceBytes": 284694,
-      "twinBytes": 21178
-    },
-    "camp/camp_sand_dunes_normal.png": {
-      "sourceSha256": "de355a74570fe3ec38770df257bc54f271011c2b149ff0152fcfa63ba0861e8a",
-      "twinSha256": "92c25fe3a824a9f1ded574ae39f4b58f4e109501844efa4469179b3eeaee05aa",
-      "sourceBytes": 391094,
-      "twinBytes": 41406
-    },
-    "camp/camp_sand_dunes_orm.png": {
-      "sourceSha256": "fc0839273297c8bfce527fd7740217bdf9b949debca1410501fc5e6c62ff4582",
-      "twinSha256": "b2de8fa505ae77d72029aae04e76636867b653aa9aeb70ae5117ccf0cd20ff32",
-      "sourceBytes": 160259,
-      "twinBytes": 20420
-    },
     "camp/front_albedo.png": {
       "sourceSha256": "37261884454128b80d051a6648e473540d220eeae3b4baec8319d40718539ef4",
       "twinSha256": "93c2e7e288f8f4a34773ed7ed4f6409f434093e8ea9c1a962f6eb6585f4e4c27",
