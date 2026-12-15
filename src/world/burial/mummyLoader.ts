@@ -88,7 +88,7 @@ export const BURIAL_PROP_LOADED_NAME: Record<BurialPropId, string> = {
 /** Stand-in meshes (built in code) that each loaded model takes the place of. */
 export const BURIAL_PROP_REPLACES: Record<BurialPropId, readonly string[]> = {
   mummy: ['burial_wrapped_body', 'burial_body_garlands'],
-  treasure_piles: ['burial_coin_heaps'],
+  treasure_piles: ['burial_coin_heaps', 'burial_treasure_bronze'],
 };
 
 export interface BurialPropManifestAsset {
