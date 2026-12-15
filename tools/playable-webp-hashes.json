@@ -610,22 +610,22 @@
       "twinBytes": 35126
     },
     "gallery/architecture/maps/plinth_albedo.png": {
-      "sourceSha256": "e97023772ecbc54fbd5f5b446de07e770953b8975f660b49615995f457377b6e",
-      "twinSha256": "1ac7afbe50de74a1c0e8c8301c287966b33f2875a409474763a49e05d4d0eb08",
-      "sourceBytes": 656155,
-      "twinBytes": 26608
+      "sourceSha256": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
+      "twinSha256": "ab20a315bc336c7cbcabbd7ad9f553c0871e2b6f8c536afff2d6ddd4ff4318be",
+      "sourceBytes": 648998,
+      "twinBytes": 27180
     },
     "gallery/architecture/maps/plinth_normal.png": {
-      "sourceSha256": "35647cb7cda261d2363d60921ae4c00bc518502e6775c03297c940447454abd0",
-      "twinSha256": "a42e40a9a36c9aaf5976160662a64de227fa9023a4f5d35c0a526501d6782180",
-      "sourceBytes": 1070510,
-      "twinBytes": 99042
+      "sourceSha256": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
+      "twinSha256": "1155946a6237aa43ea489c211e5bb8c2f7f9429a0fdfd8b2aba9185c81f4842d",
+      "sourceBytes": 1044000,
+      "twinBytes": 99882
     },
     "gallery/architecture/maps/plinth_orm.png": {
-      "sourceSha256": "fd06c27e768bf7cb88d36662c2bd2a6ccb49b46fa5c3c1c424efce57bbccf0af",
-      "twinSha256": "714893d8e25725cd22534fe71f4d5b47ec47e514c9cf865c90b0e895c79d79e1",
-      "sourceBytes": 611736,
-      "twinBytes": 16006
+      "sourceSha256": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
+      "twinSha256": "b010b1531c44eeb969db3fb42fdc4b3b42cceb6722fcd8d685b52a1e1cf97605",
+      "sourceBytes": 603080,
+      "twinBytes": 15692
     },
     "gallery/architecture/maps/sand_albedo.png": {
       "sourceSha256": "fe4cdfe8ce3d36e2acb9818d9a8c67900639629f945e5cde215f3222595f7d22",
