@@ -2796,6 +2796,7 @@
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
           "note": "Sculpted octagonal stone oil basin, cantilevered left-wall stone gutter with 4 tapered corbels, far floor channel, and 3 ember mounds (340 tris <= 376 stand-in) + 256x256 WebP PBR maps in public/assets/bridge_keyroom/ (0 new shaders, deferred load).",
+          "sourceBranch": "candidate/bridge-oil-basin-gutter-built-513a",
           "sourceCommit": "7658d9e2c9c9dd2d0e5e0ced86bef51bd40d8dbf"
         }
       ]
