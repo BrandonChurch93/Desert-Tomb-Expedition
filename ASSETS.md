@@ -469,4 +469,13 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_trim_normal.png` — basalt & gold-leaf trim normal (512×256, 914.1 texels/m).
 - `public/assets/burial/chamber/burial_trim_orm.png` — basalt & gold-leaf trim ORM (512×256, 914.1 texels/m).
 - Loaded by `src/world/burial/chamber/loader.ts`. Marked `built` in `parts/PARTS.json` after Judge COMBINED PASS on `096369a4`.
+
+### Burial Chamber Sarcophagus Foot Lock (`burial.lock-at-the-foot-of-the-sarcophagus`)
+
+- Script: `pipeline/burial/build_sarcophagus_lock.py` (pure Python, zero `bpy`, deterministic two-run byte-identical SHA-256).
+- `public/assets/burial/chamber/burial_sarcophagus_lock.glb` — sculpted cast-bronze escutcheon backplate, cartouche sub-plate, latch-bar flanges, four corner rivets, beveled collar & recessed keyhole barrel (720 tris, 1 draw call).
+- `public/assets/burial/chamber/burial_bronze_albedo.png` — aged burnished cast-bronze albedo (512×512 RGB sRGB).
+- `public/assets/burial/chamber/burial_bronze_normal.png` — aged cast-bronze normal (512×512 RGB linear Y-up).
+- `public/assets/burial/chamber/burial_bronze_orm.png` — aged cast-bronze ORM (512×512 RGB linear AO/Rough/Metal).
+- Loaded by `src/world/burial/chamber/loader.ts` (`BURIAL_SARCOPHAGUS_LOCK_ASSET_PATHS`). Source branch `candidate/burial-sarcophagus-lock-494g`, commit `fa748be2e38fad1e81629da7b6df089982987e5a`.
 | `pipeline/sources/polyhaven/coast_sand_01/coast_sand_01_{diff,rough,disp}_1k.png` (1K Diffuse `2,025,894 B` sha256 `15e4834930b4fda7283ad1094c4f3b4e61d5fcf2c8e4036a79036d6d4166cb6f`; 1K Rough `434,618 B` sha256 `68944690fc6f3e7e7d222a6c602411490e7b23a2afca102a3dd319b4f7073736`; 1K Disp `2,274,259 B` sha256 `48d74299e526339aeb1f0748308a78963a04882e9c0e22b2d17fc247b884a9d7`; total `4,734,771 B`) | https://polyhaven.com/a/coast_sand_01 | CC0 (https://polyhaven.com/license) | None required; credited to Rob Tuytel / Poly Haven | Dec 14, 2026 |

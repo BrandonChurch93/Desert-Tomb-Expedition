@@ -4456,29 +4456,25 @@
           "unit": "burial",
           "id": "burial.lock-at-the-foot-of-the-sarcophagus",
           "name": "Lock at the foot of the sarcophagus (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 8; outline only",
           "files": [
             {
-              "path": "src/world/burial/geometry.ts",
-              "sha256": "50f92361a24ea8b7f2f6e9db27bad27a1c215183f8652ad1b17c15737d8a9e73"
+              "path": "public/assets/burial/chamber/burial_sarcophagus_lock.glb",
+              "sha256": "ae1593d4cac7d0bcbbd3903bd3906fa614b5937b7eb166b556c76a41c0274908"
             },
             {
-              "path": "src/world/burial/index.ts",
-              "sha256": "123471320fa3accf56ad5c863db60da833d7648ada3de2695d255d58bc2fd626"
+              "path": "public/assets/burial/chamber/burial_bronze_albedo.png",
+              "sha256": "3e9391bc49e44d24322d03f5f090ea6424c48893a4ccda9edf660401d9e7f69d"
             },
             {
-              "path": "src/world/burial/materials.ts",
-              "sha256": "8e4cdb509e2876f422d4e76bc36610c88ffd66d734589e26d4206980d79543c6"
+              "path": "public/assets/burial/chamber/burial_bronze_normal.png",
+              "sha256": "00e7ddc213db074198fabbe0c828db064b157ef653ee4953413bfdb150cd7eeb"
             },
             {
-              "path": "src/world/burial/spec.ts",
-              "sha256": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41"
-            },
-            {
-              "path": "src/world/burial/textures.ts",
-              "sha256": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
+              "path": "public/assets/burial/chamber/burial_bronze_orm.png",
+              "sha256": "5a916d71f205f9528d8b5a91835ce01ea08edbda8cf10a76086579f6d66d4f8e"
             }
           ],
           "standInSha256": {
@@ -4488,7 +4484,15 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built by pipeline/burial/build_sarcophagus_lock.py (sculpted cast-bronze escutcheon, rivets, collar & keyhole GLB + 512x512 cast-bronze PBR maps; two-run byte-identical SHA-256); cut from origin/join/candidate-494g",
+          "script": "pipeline/burial/build_sarcophagus_lock.py",
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_bronze_albedo.png": "pipeline/burial/build_sarcophagus_lock.py",
+            "public/assets/burial/chamber/burial_bronze_normal.png": "pipeline/burial/build_sarcophagus_lock.py",
+            "public/assets/burial/chamber/burial_bronze_orm.png": "pipeline/burial/build_sarcophagus_lock.py"
+          },
+          "sourceBranch": "candidate/burial-sarcophagus-lock-494g",
+          "sourceCommit": "fa748be2e38fad1e81629da7b6df089982987e5a"
         },
         {
           "unit": "burial",
