@@ -641,3 +641,12 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+
+#### Entry Ramp Wall-Trap Darts (`ramp.darts`, Ruling 517b)
+
+Authored in-repo via deterministic pure-Python GLB 2.0 + 512×512 WebP PBR builder (`736` triangles, `146,028 B` total, lazy on-demand loader `src/world/ramp/dartLoader.ts`, `+0 B` first download, zero new shaders):
+
+- `public/assets/ramp/trap_dart.glb` — barbed cast-bronze leaf arrowhead with conical socket, tapered seasoned acacia wood shaft, twin linen sinew whipping collars, and 3 swept natural feather fletching vanes (`0.28 m` length, sized for the `0.12 m` Entry Ramp dart holes).
+- `public/assets/ramp/trap_dart_albedo.webp` — 512×512 PBR base-color atlas (acacia wood grain, aged hammered bronze with verdigris patina, wrapped linen cord, barred feather fletching).
+- `public/assets/ramp/trap_dart_normal.webp` — 512×512 tangent-space normal map.
+- `public/assets/ramp/trap_dart_orm.webp` — 512×512 packed AO/roughness/metalness map.
