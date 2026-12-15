@@ -621,6 +621,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             shovel,
             desertPebbles,
             _flameMapsReady,
+            _groundShadowReady,
             desertHazeLoaded,
           ]) => {
             if (disposed) {
