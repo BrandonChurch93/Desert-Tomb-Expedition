@@ -61,6 +61,10 @@ import {
   loadEscapeSandFloodMaps,
   type OwnedEscapeSandFloodMaps,
 } from './sandFloodMaps';
+import {
+  loadEscapeCollapseAssets,
+  type OwnedEscapeCollapseAssets,
+} from './collapseAssets';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -594,6 +598,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   const heroDisposables: LoadedEscapeHeroAsset[] = [];
   let sharedSandMaps: OwnedSharedFallingSandMaps | null = null;
   let sandFloodMaps: OwnedEscapeSandFloodMaps | null = null;
+  let collapseAssets: OwnedEscapeCollapseAssets | null = null;
   const escapeReady = Promise.all([
     upgradeEscapeUnitInBrowser(
       {
@@ -611,8 +616,17 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     acquireSharedFallingSandMaps(),
     loadEscapeNightSkyDomeTexture(),
     loadEscapeSandFloodMaps(),
-  ]).then(([loaded, sandMaps, skyTex, floodMaps]) => {
+    loadEscapeCollapseAssets(),
+  ]).then(([loaded, sandMaps, skyTex, floodMaps, loadedCollapse]) => {
     heroDisposables.push(...loaded);
+    if (loadedCollapse) {
+      if (disposed) {
+        loadedCollapse.dispose();
+      } else {
+        collapseAssets = loadedCollapse;
+        galleryCollapseFx.setCollapseAssets(loadedCollapse);
+      }
+    }
     if (sandMaps) {
       if (disposed) {
         sandMaps.dispose();
@@ -660,6 +674,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     disposed = true;
     nightAtmosphere.dispose();
     galleryCollapseFx.dispose();
+    collapseAssets?.dispose();
+    collapseAssets = null;
     sharedSandMaps?.dispose();
     sharedSandMaps = null;
     sandFloodMaps?.dispose();
