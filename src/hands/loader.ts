@@ -23,9 +23,9 @@ export const HANDS_ASSET_URLS = {
 } as const;
 
 export const HANDS_PLAYABLE_MAP_URLS = {
-  albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo_playable.png`,
-  normal: `${HANDS_ASSETS_BASE_URL}/hands_normal_playable.png`,
-  orm: `${HANDS_ASSETS_BASE_URL}/hands_orm_playable.png`,
+  albedo: `${HANDS_ASSETS_BASE_URL}/hands_albedo_playable.webp`,
+  normal: `${HANDS_ASSETS_BASE_URL}/hands_normal_playable.webp`,
+  orm: `${HANDS_ASSETS_BASE_URL}/hands_orm_playable.webp`,
 } as const;
 
 interface MpfbGripSpec {

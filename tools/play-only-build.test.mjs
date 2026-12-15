@@ -140,7 +140,7 @@ describe('play-only build pruning & film-detail fallback (Ruling 495b D(3) & Rul
         '/assets/pillars_treasury/treasury_fallen_figure_rough.glb',
       );
       expect(THREE.DefaultLoadingManager.resolveURL('/assets/hands/hands_albedo.png')).toBe(
-        '/assets-playable/hands/hands_albedo_playable.webp',
+        '/assets/hands/hands_albedo_playable.webp',
       );
     } finally {
       installPlayableWebpResolver('capture');
