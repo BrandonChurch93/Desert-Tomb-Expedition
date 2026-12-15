@@ -15,6 +15,7 @@ import {
   KEYROOM_UNIT,
   type KeyroomTier,
 } from './index';
+import { createKeyroomTextureAtlas } from './textures';
 
 interface LayoutAreaJson {
   id: string;
@@ -207,6 +208,63 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       }
     });
     expect(meshCount).toBe(unit.meshes.length);
+    unit.dispose();
+  });
+
+  it('yields across <= 50 ms ticks in deferGeneration mode and produces byte-identical textures (Ruling 498m guard)', async () => {
+    let yieldCount = 0;
+    const syncAtlas = createKeyroomTextureAtlas(1, 'rough');
+    const deferredAtlas = createKeyroomTextureAtlas(1, 'rough', {
+      deferGeneration: true,
+      tickBudgetMs: 10,
+      yieldFn: async () => {
+        yieldCount += 1;
+        await new Promise<void>((r) => setTimeout(r, 0));
+      },
+    });
+
+    // Must not generate all maps synchronously in the calling tick
+    expect(deferredAtlas.getTickCount()).toBe(0);
+
+    await deferredAtlas.ready;
+    expect(yieldCount).toBeGreaterThanOrEqual(2);
+    expect(deferredAtlas.getTickCount()).toBeGreaterThanOrEqual(2);
+    expect(deferredAtlas.getMaxTickMs()).toBeLessThanOrEqual(50);
+
+    const texturesToCheck: Array<[THREE.Texture, THREE.Texture]> = [
+      [syncAtlas.sandstoneBlock.map, deferredAtlas.sandstoneBlock.map],
+      [syncAtlas.roughMonolith.map, deferredAtlas.roughMonolith.map],
+      [syncAtlas.flagstoneFloor.map, deferredAtlas.flagstoneFloor.map],
+      [syncAtlas.verdigrisBronze.map, deferredAtlas.verdigrisBronze.map],
+      [syncAtlas.forgedIron.map, deferredAtlas.forgedIron.map],
+      [syncAtlas.torchWood.map, deferredAtlas.torchWood.map],
+      [syncAtlas.sandCurtain, deferredAtlas.sandCurtain],
+      [syncAtlas.exitHaze, deferredAtlas.exitHaze],
+      [syncAtlas.oilStain, deferredAtlas.oilStain],
+      [syncAtlas.shellAshlarMap, deferredAtlas.shellAshlarMap],
+      [syncAtlas.shellAshlarNormal, deferredAtlas.shellAshlarNormal],
+      [syncAtlas.frameStoneMap, deferredAtlas.frameStoneMap],
+      [syncAtlas.frameStoneNormal, deferredAtlas.frameStoneNormal],
+      [syncAtlas.monolithStoneMap, deferredAtlas.monolithStoneMap],
+      [syncAtlas.monolithStoneNormal, deferredAtlas.monolithStoneNormal],
+      [syncAtlas.keyShadowMap, deferredAtlas.keyShadowMap],
+      [syncAtlas.sandMoundMap, deferredAtlas.sandMoundMap],
+      [syncAtlas.sootPlumeMap, deferredAtlas.sootPlumeMap],
+    ];
+
+    for (const [a, b] of texturesToCheck) {
+      const dataA = (a.image as { data: Uint8Array }).data;
+      const dataB = (b.image as { data: Uint8Array }).data;
+      expect(dataB.byteLength).toBe(dataA.byteLength);
+      expect(Buffer.compare(Buffer.from(dataA), Buffer.from(dataB))).toBe(0);
+    }
+
+    syncAtlas.dispose();
+    deferredAtlas.dispose();
+
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough', deferTextures: true });
+    await unit.texturesReady;
+    expect(unit.getTextureMaxTickMs()).toBeLessThanOrEqual(50);
     unit.dispose();
   });
 });

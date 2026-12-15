@@ -608,7 +608,7 @@ export class BlockoutScene {
   private buildKeyroomArea(): void {
     if (this.keyroomUnit) return;
     const area = this.areaById.get('6')!;
-    const keyroom = buildKeyroomUnit({ seed: this.seed });
+    const keyroom = buildKeyroomUnit({ seed: this.seed, deferTextures: this.deferInterior });
     (this as { keyroomUnit: KeyroomUnitResult }).keyroomUnit = keyroom;
     this.disposables.push(keyroom);
     const meshes = markBuiltTree(keyroom.group, { areaId: area.id, unit: area.unit });
