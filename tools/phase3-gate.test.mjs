@@ -69,7 +69,9 @@ describe('tools/gates/phase-3.mjs', () => {
     expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('FAULTS.md has a Phase 3 / gallery entry'))).toBe(true);
     const partsDoc = JSON.parse(readFileSync(join(ROOT, 'parts/PARTS.json'), 'utf8'));
     const galleryParts = partsDoc.units?.gallery?.parts ?? [];
-    const galleryStandIns = galleryParts.filter((p) => p.state !== 'built').length;
+    const galleryStandIns = galleryParts.filter(
+      (p) => p.state === 'stand-in' && p.class !== 'light blocker',
+    ).length;
     const totalBuilt = Object.values(partsDoc.units ?? {})
       .flatMap((u) => u.parts ?? [])
       .filter((p) => p.state === 'built').length;
