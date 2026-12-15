@@ -654,3 +654,10 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - **treasury.coins** (107016 B): `public/assets/treasury/coins.glb`, `public/assets/treasury/coins_albedo.png`, `public/assets/treasury/coins_normal.png`, `public/assets/treasury/coins_orm.png`.
 - **treasury.small-scorpions** (93316 B): `public/assets/treasury/small_scorpion.glb`, `public/assets/treasury/small_scorpion_albedo.png`, `public/assets/treasury/small_scorpion_normal.png`, `public/assets/treasury/small_scorpion_orm.png`.
 - **treasury.scarabs** (73565 B): `public/assets/treasury/scarab.glb`, `public/assets/treasury/scarab_albedo.png`, `public/assets/treasury/scarab_normal.png`, `public/assets/treasury/scarab_orm.png`.
+### Hands Explorer Belt & Pry-Bar Loop (`hands.belt-with-a-loop-for-the-pry-bar`, Ruling 512d)
+
+- `public/assets/hands/belt_loop.glb` (41,540 B, 1,154 verts, 562 tris, 1 draw call, SHA-256 `d5a8abe35d8510baea0993dc268fba4e5a21a3668b295fed74a300582b573e5d`) — Explorer worn saddle-leather utility belt with stitched hanging pry-bar holster loop, antique brass buckle frame/prong, and brass rivets (deterministic GLB 2.0, byte-for-byte identical across 2 runs).
+- `public/assets/hands/belt_loop_albedo.webp` (10,856 B, 512x512 sRGB) — Leather pebble grain, waxed linen stitching, and antique brass albedo map.
+- `public/assets/hands/belt_loop_normal.webp` (46,834 B, 512x512) — Tangent-space normal map.
+- `public/assets/hands/belt_loop_orm.webp` (13,080 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
+- Wired via on-demand loader `src/hands/holsterLoader.ts` (`loadBeltLoopAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.belt-with-a-loop-for-the-pry-bar']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
