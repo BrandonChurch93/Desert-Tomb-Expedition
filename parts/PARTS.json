@@ -3011,6 +3011,37 @@
           "sourceBranch": "candidate/keyroom-sand-curtains-509g",
           "sourceCommit": "88fdc47b2076d3b3371109e5bdd95e8536b7ae5c",
           "note": "Deterministic 288-tri curved falling-sand ribbon GLB (public/assets/keyroom/sand_curtains.glb, 8,620 B, 2-run SHA-256 verified) paired with shared Blender-rendered falling-sand curtain map (public/assets/shared/falling_sand/curtain_rgba.png), loaded by src/world/keyroom/sandCurtainsLoader.ts"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.ceiling-cavity",
+          "name": "Recessed trap-shaft ceiling cavity and stepped ashlar soffit beams",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 merged chamfered masonry GLB (264 tris); area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+          "files": [
+            {
+              "path": "public/assets/keyroom/ceiling_cavity.glb",
+              "sha256": "00c55377bb9ac0e8fb2300bd7107eb26bd5c1dddce99fba1a917dafca1ce2975"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/blocks_albedo.png",
+              "sha256": "515c5584452ed9c790208c1a0f8bdf3d8343918f37e1537c9e1cabd2bebd414d"
+            },
+            {
+              "path": "src/world/keyroom/ceilingCavityLoader.ts",
+              "sha256": "1cb4c58cc1923560f08171d3cd289be18c4ba8e81b796b2412f8a342c962e8cf"
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_ceiling_cavity.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+          },
+          "sourceBranch": "candidate/keyroom-ceiling-cavity-512k",
+          "sourceCommit": "6afa297dece48da8f1ae06536eb6f2ba492d5380",
+          "note": "Deterministic 264-tri chamfered trap-shaft masonry & soffit beam GLB (public/assets/keyroom/ceiling_cavity.glb, 26,004 B, 2-run SHA-256 verified) paired with existing deferred sandstone ashlar map (public/assets/bridge_keyroom/blocks_albedo.png), loaded by src/world/keyroom/ceilingCavityLoader.ts and tagged via userData.partId without touching src/parts/register.ts (Ruling 512k)"
         }
       ]
     },
