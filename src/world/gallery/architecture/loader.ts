@@ -579,6 +579,17 @@ async function fetchJson<T>(url: string): Promise<T | null> {
   return (await res.json()) as T;
 }
 
+/**
+ * The light layers the hall asks for as it loads: every one, whether its torch burns yet or not.
+ * A sheet that was asked for only when one of its torches was first lit came in after the frame that showed the
+ * flame, so that frame was drawn without the torch's baked light (the dark first frame at the far end of the
+ * hall in live play: lightmaps/pack_2.png and pack_3.png). In live play the hall itself is loaded after the
+ * first frame, so none of the sheets is part of the first load.
+ */
+export function archLightLayersWantedAtLoad(layers: readonly unknown[]): number[] {
+  return layers.map((_, i) => i);
+}
+
 /** Loads the hall from the site's own public/ folder. */
 export async function loadGalleryArchitecture(
   options: {
@@ -684,7 +695,7 @@ export async function loadGalleryArchitecture(
   });
 
   const startLit = options.lit ?? [];
-  await Promise.all(layers.map((layer, i) => (startLit[layer.torchIndex] ? fetchLayer(i) : Promise.resolve())));
+  await Promise.all(archLightLayersWantedAtLoad(layers).map((i) => fetchLayer(i)));
 
   // Divide out lightmaps.json's bake lamp colour and apply config/look.json's flame colour
   const unifiedUniforms = createGalleryLightUniforms({
