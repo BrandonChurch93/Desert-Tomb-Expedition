@@ -875,6 +875,10 @@ export function createGalleryEnvCapture(
       // Do not burn 6-face gallery cubemap captures while the player is still far back in
       // Pillars/Bridge/Keyroom (Door 4 is at z = -71.5); wait until approaching the Gallery.
       if (camPos.z > -50 && zoneFaceStep < 0) return;
+      // Pause live Gallery cubemap/PMREM captures while the player is inside the Burial Chamber
+      // (Gallery ends at z = -104.5, Burial begins at z = -105.0) so Gallery mirror updates never
+      // stall the Burial lid slide; resumes cleanly if the player returns toward the Gallery.
+      if (camPos.z < -105.0) return;
       if (zoneDirty && zoneFaceStep < 0) {
         zoneDirty = false;
         zoneFaceStep = 0;

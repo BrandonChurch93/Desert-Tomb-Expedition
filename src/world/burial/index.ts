@@ -412,6 +412,114 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let lidSlideFrac = 0;
   let loadedMask: LoadedBurialMask | null = null;
   let loadedMummy: LoadedBurialMummyProps | null = null;
+  const sarcophagusWarmupKeys = new Set<string>();
+  const sarcophagusWarmupQueue: THREE.Object3D[] = [];
+  let sarcophagusWarmupCursor = 0;
+  let sarcophagusWarmupRanThisPass = false;
+  let sarcophagusWarmupRunning = false;
+  const sarcophagusWarmupCamPos = new THREE.Vector3();
+  const SARCOPHAGUS_WARMUP_BATCH_SIZE = 1;
+
+  const enqueueSarcophagusWarmupRoot = (root: THREE.Object3D | null | undefined): void => {
+    if (!root) return;
+    root.traverse((obj) => {
+      if (obj.userData?.colliderHelper === true) return;
+      const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
+      if (!meshLike.isMesh && !(obj as THREE.Points).isPoints && !(obj as THREE.Sprite).isSprite) return;
+      const mats = Array.isArray(meshLike.material) ? meshLike.material : [meshLike.material];
+      let hasNewKey = false;
+      for (const m of mats) {
+        if (!m) continue;
+        const key = `${m.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
+        if (!sarcophagusWarmupKeys.has(key)) {
+          sarcophagusWarmupKeys.add(key);
+          hasNewKey = true;
+        }
+      }
+      if (hasNewKey) sarcophagusWarmupQueue.push(obj);
+    });
+  };
+
+  const refreshSarcophagusWarmupQueue = (): void => {
+    if (loadedMummy) {
+      enqueueSarcophagusWarmupRoot(loadedMummy.mummy.root);
+      enqueueSarcophagusWarmupRoot(loadedMummy.garlands.root);
+    }
+    if (loadedMask) enqueueSarcophagusWarmupRoot(loadedMask.root);
+    enqueueSarcophagusWarmupRoot(group.getObjectByName(BURIAL_GARLANDS_LOADED_NAME));
+    enqueueSarcophagusWarmupRoot(group.getObjectByName('burial_mummy_garlands_and_beads'));
+    enqueueSarcophagusWarmupRoot(group.getObjectByName('burial_mask_gold_neck'));
+  };
+
+  /**
+   * Time-sliced pre-warm of the hidden sarcophagus interior meshes (Ruling 538aw Task B).
+   * Compiles at most `SARCOPHAGUS_WARMUP_BATCH_SIZE` unique-material meshes per outer player frame
+   * once the player is inside the Burial Chamber approach (`z < -108.8`) while the lid is still shut,
+   * temporarily toggling ancestor `.visible` only around `compileAsync` and restoring it in `finally`.
+   */
+  const stepSarcophagusInteriorWarmup = (
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+  ): void => {
+    if (disposed || lidSlideFrac > 0.001) return;
+    if (sarcophagusWarmupRunning || sarcophagusWarmupRanThisPass) return;
+    if (scene.userData?.skipEnvCapture === true) return;
+    if (camera.parent && (camera.parent instanceof THREE.CubeCamera || camera.parent.type === 'CubeCamera')) return;
+    camera.getWorldPosition(sarcophagusWarmupCamPos);
+    if (sarcophagusWarmupCamPos.z > -108.8) return;
+    refreshSarcophagusWarmupQueue();
+    if (sarcophagusWarmupCursor >= sarcophagusWarmupQueue.length) return;
+
+    sarcophagusWarmupRanThisPass = true;
+    queueMicrotask(() => {
+      sarcophagusWarmupRanThisPass = false;
+    });
+    sarcophagusWarmupRunning = true;
+    try {
+      const end = Math.min(sarcophagusWarmupQueue.length, sarcophagusWarmupCursor + SARCOPHAGUS_WARMUP_BATCH_SIZE);
+      for (; sarcophagusWarmupCursor < end; sarcophagusWarmupCursor++) {
+        const obj = sarcophagusWarmupQueue[sarcophagusWarmupCursor];
+        const savedVis: Array<{ node: THREE.Object3D; visible: boolean }> = [];
+        let cur: THREE.Object3D | null = obj;
+        while (cur && cur !== group) {
+          if (!cur.visible) {
+            savedVis.push({ node: cur, visible: false });
+            cur.visible = true;
+          }
+          cur = cur.parent;
+        }
+        const prevMask = obj.layers.mask;
+        try {
+          if (prevMask === 0) obj.layers.mask = camera.layers.mask;
+          if (typeof renderer.initTexture === 'function') {
+            const rawMat = (obj as THREE.Mesh).material;
+            const mats = Array.isArray(rawMat) ? rawMat : [rawMat];
+            for (const m of mats) {
+              if (!m) continue;
+              const std = m as THREE.MeshStandardMaterial;
+              for (const tex of [std.map, std.normalMap, std.roughnessMap, std.metalnessMap, std.aoMap, std.emissiveMap]) {
+                if (tex && tex.image) renderer.initTexture(tex);
+              }
+            }
+          }
+          if (typeof renderer.compileAsync === 'function') {
+            void renderer.compileAsync(obj, camera, scene).catch(() => {});
+          } else if (typeof renderer.compile === 'function') {
+            renderer.compile(obj, camera, scene);
+          }
+        } catch {
+          // Ignore transient compile errors; Three.js compiles on first draw.
+        } finally {
+          obj.layers.mask = prevMask;
+          for (const entry of savedVis) entry.node.visible = entry.visible;
+        }
+      }
+    } finally {
+      sarcophagusWarmupRunning = false;
+    }
+  };
+
   const syncSarcophagusInteriorVisibility = (): void => {
     const open = lidSlideFrac > 0.001;
     // Keep sarcophagusRevealLight.visible=true and gate intensity so opening the lid never changes NUM_POINT_LIGHTS.
@@ -428,6 +536,15 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     const neck = group.getObjectByName('burial_mask_gold_neck');
     if (neck) neck.visible = open;
   };
+  built.sarcophagusLid.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) {
+      const prev = o.onBeforeRender;
+      o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
+        stepSarcophagusInteriorWarmup(renderer, scene, camera);
+        prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
+      };
+    }
+  });
 
   /** Slides the heavy granite sarcophagus lid horizontally along +x (never falls). */
   const setLidSlide = (frac: number): void => {
@@ -500,6 +617,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
                 const prev = o.onBeforeRender;
                 o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
                   if (!canopicJarsRefined || !torchStandRefined) refineDaisCanopicJars();
+                  stepSarcophagusInteriorWarmup(renderer, scene, camera);
                   prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
                 };
               }
