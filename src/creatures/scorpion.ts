@@ -909,12 +909,14 @@ export class ScorpionRig {
     // legs and pedipalps never protrude through the fallen golden king along the player escape route.
     // Daytime states (before trigger, after defeat) and all non-defeated states are completely untouched.
     const ESCAPE_DEFEATED_SINK_M = 1.65;
+    const ESCAPE_FALL_SINK_M = 3.0;
     const baseUpdateMatrix = this.bodyGroup.updateMatrix.bind(this.bodyGroup);
     this.bodyGroup.updateMatrix = () => {
       if (this.shouldSinkDefeatedInEscape()) {
-        this.bodyGroup.position.y -= ESCAPE_DEFEATED_SINK_M;
+        const sinkM = this.action === 'fall' ? ESCAPE_FALL_SINK_M : ESCAPE_DEFEATED_SINK_M;
+        this.bodyGroup.position.y -= sinkM;
         baseUpdateMatrix();
-        this.bodyGroup.position.y += ESCAPE_DEFEATED_SINK_M;
+        this.bodyGroup.position.y += sinkM;
         this.contactShadow.visible = false;
       } else {
         baseUpdateMatrix();
@@ -957,7 +959,7 @@ export class ScorpionRig {
 
   /** True only when the defeated (upside-down) scorpion shares the Gallery with an active visible escape fallen king. */
   private shouldSinkDefeatedInEscape(): boolean {
-    if (Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5) return false;
+    if (this.action !== 'fall' && Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5) return false;
     let top: THREE.Object3D = this.root;
     while (top.parent) top = top.parent;
     if (top === this.root) return false;
