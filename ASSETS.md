@@ -862,3 +862,9 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_entry_brink_roughness.webp` (13,340 B) — baked 1024×512 linear roughness atlas.
 - `public/assets/bridge_keyroom/bridge_entry_brink_emissive.webp` (12,152 B) — baked 1024×512 sRGB brink lip catchlight, oil-gutter graze & far brazier warm bounce/arris highlight atlas (total 62,858 B across 3 files, replacing `entryBrink.onBeforeCompile`, `-1` shader program).
 - Loaded by `src/world/bridge/entryBrinkLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
+
+### Blade Bridge Baked Tripod Fire Bowls & Flame Plume Atlas (`bridge_fire_bowls_bronze`, `bridge_fire_bowls_standin`, `bridge_flame_cores`, `bridge_flame_outers`, Ruling 537f / 538s)
+
+- `public/assets/bridge_keyroom/bridge_fire_bowls_albedo.webp` (1,300 B) and `public/assets/bridge_keyroom/bridge_fire_bowls_emissive.webp` (3,418 B) — baked 256×256 cylindrical hammered antique bronze patina, flute, AO, and molten rim-catchlight maps replacing `fireBowlBronze.onBeforeCompile` (`-1` shader program).
+- `public/assets/bridge_keyroom/bridge_flame_plume.webp` (15,642 B) — baked 512×256 RGBA roaring multi-tongue flame core (left half) and outer tongue (right half) atlas replacing both `createPlumeMaterial` `ShaderMaterial`s (`-2` shader programs; `-3` shader programs total).
+- Loaded by `src/world/bridge/braziersFlamesLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).

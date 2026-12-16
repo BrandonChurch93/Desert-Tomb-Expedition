@@ -1003,6 +1003,7 @@ float bDeckNoise(vec2 p) {
   };
   bladeBronze.customProgramCacheKey = (): string => 'bridge_blade_bronze_spine_v15_clean_sunburst_valleys';
 
+  // Hammered antique bronze fire bowls: plain MeshStandardMaterial; baked 256x256 WebP albedo/emissive maps loaded via braziersFlamesLoader.ts (-1 shader program, Ruling 537f / 538s)
   const fireBowlBronze = new THREE.MeshStandardMaterial({
     name: 'bridge_fire_bowl_bronze',
     map: atlas.bladeBronze.map,
@@ -1015,67 +1016,6 @@ float bDeckNoise(vec2 p) {
     envMap,
     envMapIntensity: 0,
   });
-  fireBowlBronze.onBeforeCompile = (shader): void => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBowlWorldPos;\nvarying vec3 vBowlWorldNormal;')
-      .replace(
-        '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvBowlWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBowlWorldNormal = normalize(mat3(modelMatrix) * objectNormal);',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBowlWorldPos;\nvarying vec3 vBowlWorldNormal;')
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-        // Rich heat-darkened hammered antique bronze patina with subtle relief ribs, deep recessed rim collar & tripod foot contact AO (S06)
-        float bBowlAng = atan(vBowlWorldPos.z + 64.1, vBowlWorldPos.x - sign(vBowlWorldPos.x) * 2.1);
-        float bFlute = 0.5 + 0.5 * cos(bBowlAng * 16.0);
-        float bBellyMask = smoothstep(-3.26, -3.14, vBowlWorldPos.y) * (1.0 - smoothstep(-2.98, -2.92, vBowlWorldPos.y));
-        float bLipGroove = 1.0 - smoothstep(0.0, 0.022, abs(vBowlWorldPos.y + 2.964));
-        float bowlHammer = 0.88 + 0.12 * sin(vBowlWorldPos.x * 42.0 + vBowlWorldPos.z * 38.0) * cos(vBowlWorldPos.y * 48.0);
-        float footAO = smoothstep(-3.50, -3.38, vBowlWorldPos.y);
-        float underBellyAO = smoothstep(-3.26, -3.02, vBowlWorldPos.y);
-        float bStandMask = 1.0 - smoothstep(-3.24, -3.16, vBowlWorldPos.y);
-        float bBowlShadowAO = clamp((1.0 - footAO) * 0.80 + bLipGroove * 0.78 + bStandMask * 0.56, 0.0, 0.88);
-        float bellyShade = mix(0.14, 0.64, underBellyAO);
-        float fluteShade = mix(1.0, 0.70 + 0.36 * bFlute, bBellyMask);
-        diffuseColor.rgb *= bowlHammer * bellyShade * fluteShade * (1.0 - 0.74 * bLipGroove) * mix(0.20, 1.0, footAO);
-        `,
-      )
-      .replace(
-        '#include <lights_fragment_end>',
-        `#include <lights_fragment_end>
-        if (bBowlShadowAO > 0.001) {
-          float bMul = 1.0 - bBowlShadowAO * 0.74;
-          reflectedLight.directDiffuse *= bMul;
-          reflectedLight.directSpecular *= mix(1.0, bMul, 0.84);
-        }
-        `,
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-        // Deep heat-blackened antique hammered bronze basin with crisp molten golden-orange top rim catchlight & subtle ember-lit tripod stand (S06)
-        vec3 bowlN = normalize(vBowlWorldNormal);
-        vec3 bowlV = normalize(cameraPosition - vBowlWorldPos);
-        float bowlFres = pow(1.0 - max(dot(bowlN, bowlV), 0.0), 2.2);
-        float upFace = smoothstep(-0.12, 0.78, bowlN.y);
-        float camSide = smoothstep(-0.25, 0.80, bowlN.z);
-        float rimBand = smoothstep(-2.930, -2.880, vBowlWorldPos.y);
-        float innerLip = smoothstep(-2.908, -2.872, vBowlWorldPos.y) * smoothstep(0.18, 0.82, bowlN.y);
-        float standBand = (1.0 - smoothstep(-3.20, -3.11, vBowlWorldPos.y)) * smoothstep(-3.51, -3.43, vBowlWorldPos.y);
-        float standKnee = smoothstep(-3.34, -3.22, vBowlWorldPos.y) * (1.0 - smoothstep(-3.19, -3.11, vBowlWorldPos.y));
-        float standFoot = (1.0 - smoothstep(-3.44, -3.36, vBowlWorldPos.y)) * smoothstep(-3.52, -3.47, vBowlWorldPos.y);
-        float patinaGrain = 0.84 + 0.16 * sin(vBowlWorldPos.x * 29.0 - vBowlWorldPos.z * 23.0 + vBowlWorldPos.y * 31.0);
-        vec3 rimGlow = vec3(0.92, 0.44, 0.075) * rimBand * (0.48 + 0.52 * upFace) * (0.68 + 0.32 * camSide) * patinaGrain;
-        vec3 lipCatch = vec3(1.18, 0.58, 0.105) * innerLip * patinaGrain;
-        vec3 bellyGlow = vec3(0.18, 0.076, 0.014) * bBellyMask * (0.52 + 0.48 * bFlute) * (0.40 + 0.60 * bowlFres) * (0.38 + 0.62 * camSide) * underBellyAO * patinaGrain * (1.0 - 0.88 * bLipGroove);
-        vec3 standGlow = (vec3(0.145, 0.068, 0.016) * standBand + vec3(0.24, 0.115, 0.026) * (standKnee * (0.35 + 0.65 * upFace) + standFoot * 0.72)) * (0.28 + 0.72 * bowlFres) * (0.42 + 0.58 * camSide) * patinaGrain;
-        totalEmissiveRadiance += rimGlow + lipCatch + bellyGlow + standGlow;
-        `,
-      );
-  };
-  fireBowlBronze.customProgramCacheKey = (): string => 'bridge_fire_bowl_bronze_v10_tripod_bronze_catchlight';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'bridge_forged_iron',
@@ -1253,62 +1193,23 @@ float bDeckNoise(vec2 p) {
     metalness: 0.05,
   });
 
-  // Crisp roaring multi-tongued fire plumes (no cone): incandescent white-gold core + vivid orange-amber tongues matching S06
-  const addTipCurl = (mat: THREE.ShaderMaterial, curlAmp: number, whipAmp: number): THREE.ShaderMaterial => {
-    mat.fragmentShader = mat.fragmentShader
-      .replace(
-        `  float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-  }`,
-        `  float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    vec4 ix = i.xxxx + vec4(0.0, 1.0, 0.0, 1.0);
-    vec4 iy = i.yyyy + vec4(0.0, 0.0, 1.0, 1.0);
-    vec4 h = fract(sin(ix * 127.1 + iy * 311.7) * 43758.5453123);
-    vec2 m = mix(h.xz, h.yw, u.x);
-    return mix(m.x, m.y, u.y);
-  }`,
-      )
-      .replace(
-        'float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * 0.55 * y;',
-        `float tipWhip = sin(y * 6.8 - t * 2.5 + vPhase * 1.37) * ${whipAmp.toFixed(3)} * y * y;
-    float curl = (fbm(q * 0.9 + vec2(0.0, vPhase)) - 0.5) * ${curlAmp.toFixed(3)} * y * (0.65 + 0.78 * y) + tipWhip;`,
-      )
-      .replace(
-        'float side = 1.0 - smoothstep(0.45, 1.0, abs(x));',
-        'float side = 1.0 - smoothstep(0.41, 0.98, abs(x - curl * 0.50));',
-      );
-    return mat;
-  };
-  const flameCore = addTipCurl(
-    createPlumeMaterial({
-      name: 'bridge_flame_core',
-      core: 0xffffff,
-      mid: 0xffe474,
-      tip: 0xff8c1a,
-      opacity: 1.0,
-      tongues: 4.0,
-    }),
-    0.92,
-    0.25,
-  );
-  const flameOuter = addTipCurl(
-    createPlumeMaterial({
-      name: 'bridge_flame_outer',
-      core: 0xffd852,
-      mid: 0xff7216,
-      tip: 0xd62e04,
-      opacity: 1.0,
-      tongues: 5.4,
-    }),
-    1.18,
-    0.34,
-  );
+  // Fallback plume materials for Node/headless tests; swapped in browser to plain MeshBasicMaterial + baked bridge_flame_plume.webp via braziersFlamesLoader.ts (-2 shader programs in WebGL, Ruling 537f / 538s)
+  const flameCore = createPlumeMaterial({
+    name: 'bridge_flame_core',
+    core: 0xffffff,
+    mid: 0xffe474,
+    tip: 0xff8c1a,
+    opacity: 1.0,
+    tongues: 4.0,
+  });
+  const flameOuter = createPlumeMaterial({
+    name: 'bridge_flame_outer',
+    core: 0xffd852,
+    mid: 0xff7216,
+    tip: 0xd62e04,
+    opacity: 1.0,
+    tongues: 5.4,
+  });
 
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
