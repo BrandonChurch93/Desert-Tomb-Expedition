@@ -308,7 +308,6 @@ export function applyKeyroomBlender(
       material: mesh.material,
       userData: { ...mesh.userData },
     });
-    mesh.geometry = from.geometry;
     mesh.userData = {
       ...mesh.userData,
       isStandIn: false,
@@ -317,7 +316,7 @@ export function applyKeyroomBlender(
       unit: 'bridge_keyroom',
       ...(partId ? { partId } : {}),
     };
-    // Preserve a non-drawing transform proxy material if mountGildedDoors resolved before loadBridgeKeyroom (Ruling 495a F).
+    // Preserve a non-drawing transform proxy material/geometry if mountGildedDoors resolved before loadBridgeKeyroom (Ruling 495a F / 538bg).
     const curMat = mesh.material;
     const isNonDrawingProxy =
       !Array.isArray(curMat) &&
@@ -326,6 +325,7 @@ export function applyKeyroomBlender(
       curMat.transparent === true &&
       curMat.opacity === 0;
     if (!isNonDrawingProxy) {
+      mesh.geometry = from.geometry;
       mesh.material = source(materialName(from), from.geometry.getAttribute('color') !== undefined);
     }
   };
