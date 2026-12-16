@@ -735,3 +735,11 @@ Generated deterministically by `pipeline/ramp/bake_ramp_brazier.py` (original pr
 - `public/assets/ramp/ramp_brazier_normal.webp` (`36,780 B`) — 512×512 hammered bronze dimple, forged iron, and craggy charcoal tangent-space normal map.
 - `public/assets/ramp/ramp_brazier_roughness.webp` (`9,454 B`) — 512×512 PBR roughness map.
 - `public/assets/ramp/ramp_brazier_emissive.webp` (`18,842 B`) — 512×512 warm rim fire-bounce and incandescent ember fissure emissive map.
+
+### Blade Bridge Stone Oil Basin, Wall Gutter & Ember Beds (`bridge.oil-basin-and-gutter`, Ruling 513i)
+
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter.glb` — sculpted octagonal stone oil basin, cantilevered left-wall stone gutter with 4 tapered corbels, far floor oil channel + cover slab, and 3 glowing ember mounds (340 tris total <= 376 stand-in budget).
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter_albedo.webp` — 256×256 carved sandstone & soot-darkened oil trough albedo map.
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter_roughness.webp` — 256×256 sandstone & oily trough roughness map.
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter_bump.webp` — 256×256 ashlar mortar & chisel relief bump map.
+- Loaded by `src/world/bridge/oilBasinGutterLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, 0 new shader programs) and registered `built` in `parts/PARTS.json`.

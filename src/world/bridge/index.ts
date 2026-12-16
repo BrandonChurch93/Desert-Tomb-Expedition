@@ -13,6 +13,7 @@ import {
 import { createBridgeMaterials } from './materials';
 import { loadBridgeFarDoorGildedAsset } from './farDoorGildedLoader';
 import { loadBridgeSlabsAsset } from './slabsLoader';
+import { loadBridgeOilBasinGutterAsset } from './oilBasinGutterLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -271,6 +272,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   }
   const bkEnvEntries: BkEnvEntry[] = [];
   let lastFireFactor = 0;
+  let builtEmberMat: THREE.MeshStandardMaterial | null = null;
 
   const applyFires = (t: number): void => {
     setTorchPlumeTime(materials, t);
@@ -348,8 +350,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     if (anyLit) {
       const pulse = 1.55 + 0.3 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 77, t * 3.1);
       materials.emberBed.emissiveIntensity = pulse;
+      if (builtEmberMat) builtEmberMat.emissiveIntensity = pulse;
     } else {
       materials.emberBed.emissiveIntensity = 0;
+      if (builtEmberMat) builtEmberMat.emissiveIntensity = 0;
     }
   };
 
@@ -885,9 +889,18 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const farDoorMesh = allMeshes.find(
               (m): m is THREE.Mesh => m.name === 'bridge_far_door_gilded' && (m as THREE.Mesh).isMesh,
             );
-            const [slabs, farDoorGilded] = await Promise.all([
+            const stoneTarget = geom.allMeshes.find((m) => m.name === 'bridge_oil_basin_gutter');
+            const emberTarget = geom.allMeshes.find((m) => m.name === 'bridge_ember_beds');
+            const [slabs, farDoorGilded, oilBasin] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
+              loadBridgeOilBasinGutterAsset(
+                stoneTarget,
+                emberTarget,
+                materials.oilGutterStone,
+                materials.emberBed,
+                () => disposed,
+              ),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -906,12 +919,22 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               farDoorGilded.material.emissiveIntensity = 0.03 * lastFireFactor;
               bkEnvEntries.push({ mat: farDoorGilded.material, baseIntensity });
             }
-            return shellOk || slabs !== null || farDoorGilded !== null;
+            if (oilBasin) {
+              for (const d of oilBasin.disposables) {
+                if (d !== oilBasin.stoneMaterial) extraDisposables.push(d);
+              }
+              const baseIntensity = 0.04;
+              oilBasin.stoneMaterial.envMapIntensity = baseIntensity * lastFireFactor;
+              bkEnvEntries.push({ mat: oilBasin.stoneMaterial, baseIntensity });
+              builtEmberMat = oilBasin.emberMaterial;
+            }
+            return shellOk || slabs !== null || farDoorGilded !== null || oilBasin !== null;
           })
       : Promise.resolve(false);
 
   const dispose = (): void => {
     disposed = true;
+    builtEmberMat = null;
     blender?.undo();
     blender = null;
     bladeAsset?.dispose();

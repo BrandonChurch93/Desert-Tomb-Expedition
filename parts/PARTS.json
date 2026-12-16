@@ -2928,29 +2928,33 @@
           "unit": "bridge",
           "id": "bridge.oil-basin-and-gutter",
           "name": "Stone oil basin and wall oil gutter feeding the far fire bowls",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh-with-fire",
           "notes": "config/showcase.json units.bridge & world/layout.json: manager call, feeds the two fire bowls on the far ledge",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge_oil_basin_gutter.glb",
+              "sha256": "e16723c2b0d4133f1ef8d49344774074a897c6ac40ca283b343474a0d2dca797"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_oil_basin_gutter_albedo.webp",
+              "sha256": "c968b87a707ce4854d89b01ad5ac81aca7e1b4c46248f1643d99183aa55e2021"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_oil_basin_gutter_roughness.webp",
+              "sha256": "3846832b05f0ed20549568c71761e9838199ee097b196fa034806ffc00822fc5"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_oil_basin_gutter_bump.webp",
+              "sha256": "f22f52557cc465b741332ed707be61e53cb8ac2dc83208cd56d5f0d817f45abb"
+            },
+            {
+              "path": "src/world/bridge/oilBasinGutterLoader.ts",
+              "sha256": "053ebdc8a6c1a5c9048c7619037b832b62675eceb5b41171839faad1d23d756d"
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
-            },
-            {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
-            },
-            {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
-            },
-            {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "sha256": "1e54aeb852adef179ef19cc95bb9f77ff4d3301ac60a655403fd8ad708ce9c26"
             }
           ],
           "standInSha256": {
@@ -2960,7 +2964,9 @@
             "src/world/bridge/spec.ts": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5",
             "src/world/bridge/textures.ts": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Sculpted octagonal stone oil basin, cantilevered left-wall stone gutter with 4 tapered corbels, far floor channel, and 3 ember mounds (340 tris <= 376 stand-in) + 256x256 WebP PBR maps in public/assets/bridge_keyroom/ (0 new shaders, deferred load).",
+          "sourceBranch": "candidate/bridge-oil-basin-gutter-built-534j",
+          "sourceCommit": "2ac38a20a66ee7e230bf3b05b2fdc06e99cff0d0"
         }
       ]
     },
