@@ -609,11 +609,15 @@ writeMultiMeshGlb(
 // ---------------------------------------------------------------------------
 {
   const webGeo = mergeGeometryParts([
-    { geometry: new THREE.PlaneGeometry(0.72, 0.62), matrix: makeTransform(1.12, -0.78, -66.52, 0.22, -Math.PI * 0.25, 0.1) },
-    { geometry: new THREE.PlaneGeometry(0.62, 0.54), matrix: makeTransform(1.16, -3.22, -66.62, -0.18, -Math.PI * 0.28, 0) },
+    // Upper-right SE corner cobweb tucked flush into east (x=1.4), south (z=-66.0), and ceiling (y=-0.5)
+    { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(1.22, -0.70, -66.18, 0.14, -Math.PI * 0.25, 0.06) },
+    // Lower-right SE corner cobweb tucked flush into east (x=1.4), south (z=-66.0), and floor (y=-3.5)
+    { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(1.22, -3.28, -66.18, -0.14, -Math.PI * 0.25, 0) },
+    // Gear-recess upper-left & lower-right delicate corner-tucked spiderwebs
     { geometry: new THREE.PlaneGeometry(0.40, 0.34), matrix: makeTransform(-2.54, -1.40, -68.42, 0.18, Math.PI * 0.44, 0.34) },
     { geometry: new THREE.PlaneGeometry(0.36, 0.30), matrix: makeTransform(-2.54, -2.56, -69.42, -0.10, Math.PI * 0.46, -0.24) },
-    { geometry: new THREE.PlaneGeometry(0.56, 0.48), matrix: makeTransform(1.14, -3.28, -69.48, -0.14, -Math.PI * 0.72, 0) },
+    // Far lower-right NE corner cobweb tucked flush into east (x=1.4), north (z=-70.0), and floor (y=-3.5)
+    { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(1.22, -3.28, -69.82, -0.14, -Math.PI * 0.75, 0) },
   ]);
   writeMultiMeshGlb([{ name: 'keyroom_cobwebs', geometry: webGeo }], join(OUT_DIR, 'cobwebs.glb'));
 
