@@ -22,6 +22,7 @@ import {
 import { createBurialTextureAtlas } from './textures';
 import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
+import { loadBurialChestsAsset, type LoadedBurialChests } from './chamber/chestsAsset';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
@@ -448,12 +449,14 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     applyFireState(lastTime);
   };
 
+  let loadedChests: LoadedBurialChests | null = null;
+
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
     typeof window !== 'undefined'
       ? loadBurialChamber({ lit: isFiresLit })
-          .then((loaded) => {
+          .then(async (loaded) => {
             if (disposed) {
               loaded.dispose();
               return null;
@@ -473,6 +476,16 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             built.sarcophagusLid.add(loaded.lid);
             trenchFire = createBurialTrenchFire(seed);
             group.add(trenchFire.group);
+            try {
+              const chests = await loadBurialChestsAsset(group);
+              if (disposed) {
+                chests?.dispose();
+                return null;
+              }
+              loadedChests = chests;
+            } catch (err) {
+              console.warn('[burial.chests] load failed:', err);
+            }
             applyFireState(lastTime);
             return loaded;
           })
@@ -550,6 +563,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedMask?.dispose();
     loadedMask = null;
     builtChamber?.dispose();
+    loadedChests?.dispose();
+    loadedChests = null;
     trenchFire?.dispose();
     loadedMummy?.dispose();
     loadedMummy = null;

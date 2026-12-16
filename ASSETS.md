@@ -556,6 +556,12 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
 - Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/tallStandsAssetPaths.ts`); hides code stand-in `burial_braziers_iron`. Marked `built` in `parts/PARTS.json`.
 
+### Burial Chamber Treasure Chests (`treasury.chests` — Burial Chamber)
+
+- `public/assets/burial/chamber/burial_chests.glb` — 8 tiered dark-wood treasure chests with arched domed lids along the left and right Burial Chamber walls (`pipeline/burial/build_chests.py`, 416 tris, 1 draw call).
+- `public/assets/burial/chamber/burial_chests_albedo.webp` — aged cedar plank albedo texture (256×256 RGB WebP).
+- Loaded by `src/world/burial/chamber/chestsAsset.ts` and wired into `chamberReady` in `src/world/burial/index.ts`.
+
 ### Dig Camp 15-Part GLB + WebP PBR Stack (`camp.*`, Ruling 505d(4))
 
 All 60 files below were built on `candidate/camp-stack-496` (`127b1f565867684d175c071b37cbbdadb62b3a38`, Judge look pass on record Dec 15 2026, joined in `415f4a25d30f0822e9a139898abbf1fe6aa7022a`), loaded by `src/world/camp/loader.ts` (manifest `src/world/camp/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
