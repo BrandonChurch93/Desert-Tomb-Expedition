@@ -208,12 +208,64 @@ export function applyBridgeBlender(
   for (const b of unit.blades) swap(b.bladeMesh, blade);
   unit.group.add(shell);
 
+  // Dress remaining visible bridge.shaft support meshes (`bridge_chasm_arches` & `bridge_shaft_void`)
+  // with the already-loaded baked `bk_sandstone_slab` WebP PBR material (0 new assets, 0 new shaders).
+  const shaftDressed: Array<{
+    readonly mesh: THREE.Mesh;
+    readonly material: THREE.Material | THREE.Material[];
+    readonly userData: Record<string, unknown>;
+    readonly disposeMat?: THREE.Material;
+  }> = [];
+  const slabMat = source('bk_sandstone_slab', false);
+  const arches = unit.meshes.find((m): m is THREE.Mesh => m.name === 'bridge_chasm_arches' && (m as THREE.Mesh).isMesh);
+  if (arches) {
+    shaftDressed.push({ mesh: arches, material: arches.material, userData: { ...arches.userData } });
+    arches.material = slabMat;
+    arches.userData = {
+      ...arches.userData,
+      isStandIn: false,
+      standin: false,
+      partId: 'bridge.shaft',
+      blenderMade: true,
+    };
+  }
+  const shaftVoid = unit.meshes.find((m): m is THREE.Mesh => m.name === 'bridge_shaft_void' && (m as THREE.Mesh).isMesh);
+  if (shaftVoid) {
+    const voidMat = slabMat instanceof THREE.MeshStandardMaterial ? slabMat.clone() : slabMat;
+    if (voidMat instanceof THREE.MeshStandardMaterial) {
+      voidMat.name = 'bridge_shaft_void_built';
+      voidMat.color.setHex(0x030202);
+      voidMat.roughness = 0.98;
+      voidMat.metalness = 0.0;
+      voidMat.envMapIntensity = 0.0;
+    }
+    shaftDressed.push({
+      mesh: shaftVoid,
+      material: shaftVoid.material,
+      userData: { ...shaftVoid.userData },
+      disposeMat: voidMat !== slabMat ? voidMat : undefined,
+    });
+    shaftVoid.material = voidMat;
+    shaftVoid.userData = {
+      ...shaftVoid.userData,
+      isStandIn: false,
+      standin: false,
+      partId: 'bridge.shaft',
+      blenderMade: true,
+    };
+  }
+
   return {
     hidden: hide.map((m) => m.name),
     swapped: swaps.map((s) => s.mesh.name),
     added: [shell.name],
     undo: () => {
       unit.group.remove(shell);
+      for (const d of shaftDressed) {
+        d.mesh.material = d.material;
+        d.mesh.userData = d.userData;
+        d.disposeMat?.dispose();
+      }
       for (const s of swaps) {
         s.mesh.geometry = s.geometry;
         s.mesh.material = s.material;
