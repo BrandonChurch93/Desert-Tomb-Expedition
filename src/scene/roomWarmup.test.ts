@@ -111,4 +111,106 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(after).toEqual({ compiledThisFrame: 4, remaining: 0, done: true });
     expect(compileAsync).toHaveBeenCalledTimes(8);
   });
+
+  it('picks up newly mounted deferred meshes once the initial queue finishes without recompiling prior meshes', () => {
+    const { world } = makeWorld();
+    const scene = new THREE.Scene();
+    scene.add(world);
+    const camera = new THREE.PerspectiveCamera();
+    const compileAsync = vi.fn().mockResolvedValue(undefined);
+    const renderer = { compile: vi.fn(), compileAsync };
+
+    const q = new RoomWarmupQueue(['5', '6', '7', '8'], 10);
+    expect(q.step(renderer, scene, camera, world)).toEqual({ compiledThisFrame: 4, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(4);
+
+    // Mount a deferred Burial mesh after the initial queue completed
+    const lateGroup = new THREE.Group();
+    lateGroup.userData.areaId = '8';
+    const lateMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xddbb66 }),
+    );
+    lateMesh.name = 'burial_late_mesh';
+    lateMesh.layers.mask = 0;
+    lateGroup.add(lateMesh);
+    world.add(lateGroup);
+
+    const rLate = q.step(renderer, scene, camera, world);
+    expect(rLate).toEqual({ compiledThisFrame: 1, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(5);
+    expect(compileAsync).toHaveBeenLastCalledWith(lateMesh, camera, scene);
+    expect(lateMesh.layers.mask).toBe(0);
+
+    // Subsequent step is a no-op
+    expect(q.step(renderer, scene, camera, world)).toEqual({ compiledThisFrame: 0, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(5);
+  });
+
+  it('initializes textures and runs 4x4 offscreen JIT draw for newly compiled programs without toggling light or mesh visibility', () => {
+    const { world, g5 } = makeWorld();
+    const m5 = g5.children[0] as THREE.Mesh;
+    const tex = new THREE.Texture();
+    tex.image = { width: 4, height: 4 };
+    (m5.material as THREE.MeshStandardMaterial).map = tex;
+
+    const scene = new THREE.Scene();
+    const pt = new THREE.PointLight(0xffffff, 1);
+    pt.layers.mask = 1;
+    scene.add(pt);
+    scene.add(world);
+    const origOnBefore = vi.fn();
+    const origOnAfter = vi.fn();
+    scene.onBeforeRender = origOnBefore;
+    scene.onAfterRender = origOnAfter;
+
+    const camera = new THREE.PerspectiveCamera();
+    camera.layers.mask = 1;
+    const programs: unknown[] = [];
+    const initTexture = vi.fn();
+    let activeTarget: THREE.WebGLRenderTarget | null = null;
+    const renderCalls: Array<{ target: THREE.WebGLRenderTarget | null; camMask: number; lightMask: number; objMask: number }> = [];
+    const renderer = {
+      info: { programs },
+      compile: vi.fn(),
+      compileAsync: vi.fn().mockImplementation(async () => {
+        programs.push({});
+      }),
+      initTexture,
+      getRenderTarget: () => activeTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        activeTarget = t;
+      },
+      render: vi.fn().mockImplementation((_s: THREE.Object3D, c: THREE.Camera) => {
+        renderCalls.push({
+          target: activeTarget,
+          camMask: c.layers.mask,
+          lightMask: pt.layers.mask,
+          objMask: m5.layers.mask,
+        });
+      }),
+      shadowMap: { autoUpdate: true },
+      xr: { enabled: false },
+    };
+
+    const q = new RoomWarmupQueue(['5'], 2);
+    q.step(renderer, scene, camera, world);
+
+    expect(initTexture).toHaveBeenCalledWith(tex);
+    expect(renderCalls).toHaveLength(1);
+    expect(renderCalls[0].target).not.toBeNull();
+    expect(renderCalls[0].target!.width).toBe(4);
+    expect(renderCalls[0].target!.height).toBe(4);
+    expect((renderCalls[0].lightMask & renderCalls[0].camMask) !== 0).toBe(true);
+    expect((renderCalls[0].objMask & renderCalls[0].camMask) !== 0).toBe(true);
+    // Everything restored cleanly
+    expect(activeTarget).toBeNull();
+    expect(pt.layers.mask).toBe(1);
+    expect(pt.visible).toBe(true);
+    expect(m5.layers.mask).toBe(0);
+    expect(m5.visible).toBe(true);
+    expect(m5.frustumCulled).toBe(true);
+    expect(scene.onBeforeRender).toBe(origOnBefore);
+    expect(scene.onAfterRender).toBe(origOnAfter);
+  });
 });

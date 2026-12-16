@@ -17,7 +17,9 @@ import * as THREE from 'three';
  */
 
 export const PILLARS_FAR_DOOR_WARMUP_AREAS: readonly string[] = ['5', '6', '7', '8'];
-export const DEFAULT_WARMUP_BATCH_SIZE = 3;
+export const PILLARS_BRIDGE_K14_WARMUP_AREAS: readonly string[] = ['4', '4a', '5', '6', '7', '8'];
+export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
+export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
 const NON_FAR_DOOR_AREAS = new Set(['1', '2', '3', '4', '4a']);
 
@@ -102,12 +104,56 @@ export function collectWarmupMeshesForAreas(
   return out;
 }
 
+const TEXTURE_SLOTS = [
+  'map',
+  'normalMap',
+  'roughnessMap',
+  'metalnessMap',
+  'aoMap',
+  'emissiveMap',
+  'bumpMap',
+  'alphaMap',
+  'lightMap',
+] as const;
+
+const initializedTextures = new WeakSet<THREE.Texture>();
+const WARMUP_LAYER_BIT = 1 << 30;
+const NOOP_RENDER_HOOK = (): void => {};
+
+let sharedWarmupTarget: THREE.WebGLRenderTarget | null = null;
+let sharedWarmupCamera: THREE.PerspectiveCamera | null = null;
+
+function getWarmupTarget(): THREE.WebGLRenderTarget {
+  if (!sharedWarmupTarget) {
+    sharedWarmupTarget = new THREE.WebGLRenderTarget(4, 4, {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      generateMipmaps: false,
+      samples: 0,
+      stencilBuffer: false,
+      type: THREE.HalfFloatType,
+      format: THREE.RGBAFormat,
+      depthBuffer: true,
+    });
+  }
+  return sharedWarmupTarget;
+}
+
+function getWarmupCamera(): THREE.PerspectiveCamera {
+  if (!sharedWarmupCamera) {
+    sharedWarmupCamera = new THREE.PerspectiveCamera();
+    sharedWarmupCamera.matrixAutoUpdate = false;
+  }
+  return sharedWarmupCamera;
+}
+
 export class RoomWarmupQueue {
   private readonly areaIds: readonly string[];
   private readonly batchSize: number;
   private queue: THREE.Object3D[] = [];
   private cursor = 0;
   private warmedLightSig: string | null = null;
+  private warmedObjects = new WeakSet<THREE.Object3D>();
 
   constructor(
     areaIds: readonly string[] = PILLARS_FAR_DOOR_WARMUP_AREAS,
@@ -122,6 +168,7 @@ export class RoomWarmupQueue {
     this.queue = [];
     this.cursor = 0;
     this.warmedLightSig = null;
+    this.warmedObjects = new WeakSet<THREE.Object3D>();
   }
 
   /**
@@ -129,9 +176,20 @@ export class RoomWarmupQueue {
    * Temporarily matches each mesh's `layers.mask` to `camera.layers.mask` for the synchronous
    * `compileAsync` dispatch (so room-culled meshes with `layers.mask === 0` are actually compiled)
    * and restores the exact prior mask in `finally`. Never toggles `.visible` on any object or light.
+   * When the current queue finishes, re-scans `worldRoot` once per step for any newly-mounted
+   * deferred meshes (e.g. Burial arriving while walking through Pillars) without re-compiling
+   * already-warmed objects.
    */
   step(
-    renderer: Pick<THREE.WebGLRenderer, 'compile' | 'compileAsync'>,
+    renderer: Pick<THREE.WebGLRenderer, 'compile' | 'compileAsync'> & {
+      info?: { programs?: readonly unknown[] | null };
+      initTexture?: (texture: THREE.Texture) => void;
+      render?: (scene: THREE.Object3D, camera: THREE.Camera) => void;
+      getRenderTarget?: () => THREE.WebGLRenderTarget | null;
+      setRenderTarget?: (target: THREE.WebGLRenderTarget | null) => void;
+      shadowMap?: { autoUpdate: boolean };
+      xr?: { enabled: boolean };
+    },
     scene: THREE.Scene,
     camera: THREE.Camera,
     worldRoot: THREE.Object3D,
@@ -141,18 +199,43 @@ export class RoomWarmupQueue {
       this.queue = collectWarmupMeshesForAreas(worldRoot, this.areaIds);
       this.cursor = 0;
       this.warmedLightSig = sig;
+      this.warmedObjects = new WeakSet<THREE.Object3D>();
+    } else if (this.cursor >= this.queue.length) {
+      const fresh = collectWarmupMeshesForAreas(worldRoot, this.areaIds).filter(
+        (obj) => !this.warmedObjects.has(obj),
+      );
+      if (fresh.length > 0) {
+        this.queue = fresh;
+        this.cursor = 0;
+      }
     }
 
     if (this.cursor >= this.queue.length) {
       return { compiledThisFrame: 0, remaining: 0, done: true };
     }
 
+    const trackPrograms = Array.isArray(renderer.info?.programs);
+    const maxScan = trackPrograms ? this.batchSize * 64 : this.batchSize;
+    const maxTexturesPerFrame = this.batchSize * 3;
     let compiledThisFrame = 0;
-    const end = Math.min(this.queue.length, this.cursor + this.batchSize);
-    for (; this.cursor < end; this.cursor++) {
+    let newProgramsThisFrame = 0;
+    let texturesInitThisFrame = 0;
+    let scanned = 0;
+    const jitBatch: THREE.Object3D[] = [];
+    while (
+      this.cursor < this.queue.length &&
+      scanned < maxScan &&
+      (trackPrograms
+        ? newProgramsThisFrame < this.batchSize && texturesInitThisFrame < maxTexturesPerFrame
+        : compiledThisFrame < this.batchSize)
+    ) {
       const obj = this.queue[this.cursor];
+      this.cursor += 1;
+      scanned += 1;
+      this.warmedObjects.add(obj);
       if (!obj.visible) continue;
       const prevMask = obj.layers.mask;
+      const progsBefore = trackPrograms ? renderer.info!.programs!.length : 0;
       try {
         if (prevMask === 0) {
           obj.layers.mask = camera.layers.mask;
@@ -162,11 +245,101 @@ export class RoomWarmupQueue {
         } else if (typeof renderer.compile === 'function') {
           renderer.compile(obj, camera, scene);
         }
+        if (typeof renderer.initTexture === 'function') {
+          const matField = (obj as THREE.Mesh).material;
+          const mats = Array.isArray(matField) ? matField : matField ? [matField] : [];
+          for (const mat of mats) {
+            if (!mat) continue;
+            const rec = mat as unknown as Record<string, unknown>;
+            for (const slot of TEXTURE_SLOTS) {
+              const tex = rec[slot];
+              if (tex && (tex as THREE.Texture).isTexture && !initializedTextures.has(tex as THREE.Texture)) {
+                const t = tex as THREE.Texture;
+                if (t.image) {
+                  initializedTextures.add(t);
+                  renderer.initTexture(t);
+                  texturesInitThisFrame += 1;
+                }
+              }
+            }
+          }
+        }
         compiledThisFrame += 1;
+        if (trackPrograms) {
+          const progsAfter = renderer.info!.programs!.length;
+          if (progsAfter > progsBefore) {
+            newProgramsThisFrame += progsAfter - progsBefore;
+            jitBatch.push(obj);
+          }
+        }
       } catch {
         // Ignore transient compile errors; Three.js compiles on first draw.
       } finally {
         obj.layers.mask = prevMask;
+      }
+    }
+
+    // Trigger full backend graphics-pipeline JIT (e.g. SwiftShader LLVM PSO compilation)
+    // for the genuinely new programs by issuing one tiny 4x4 HalfFloatType offscreen draw
+    // using the exact active light set, without toggling `.visible` on any object or light.
+    if (
+      jitBatch.length > 0 &&
+      typeof renderer.render === 'function' &&
+      typeof renderer.getRenderTarget === 'function' &&
+      typeof renderer.setRenderTarget === 'function'
+    ) {
+      const warmupCam = getWarmupCamera();
+      warmupCam.matrixWorld.copy(camera.matrixWorld);
+      warmupCam.matrixWorldInverse.copy(camera.matrixWorldInverse);
+      warmupCam.projectionMatrix.copy(camera.projectionMatrix);
+      warmupCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+      warmupCam.layers.mask = WARMUP_LAYER_BIT;
+
+      const savedObjs: Array<{ obj: THREE.Object3D; mask: number; frustumCulled: boolean }> = [];
+      for (const obj of jitBatch) {
+        savedObjs.push({ obj, mask: obj.layers.mask, frustumCulled: obj.frustumCulled });
+        obj.layers.mask |= WARMUP_LAYER_BIT;
+        obj.frustumCulled = false;
+      }
+      const savedLights: Array<{ light: THREE.Light; mask: number }> = [];
+      const camMask = camera.layers.mask;
+      scene.traverseVisible((o) => {
+        if ((o as THREE.Light).isLight && (o.layers.mask & camMask) !== 0) {
+          savedLights.push({ light: o as THREE.Light, mask: o.layers.mask });
+          o.layers.mask |= WARMUP_LAYER_BIT;
+        }
+      });
+
+      const prevTarget = renderer.getRenderTarget();
+      const prevShadow = renderer.shadowMap ? renderer.shadowMap.autoUpdate : true;
+      const prevXr = renderer.xr ? renderer.xr.enabled : false;
+      const prevSkipEnv = scene.userData.skipEnvCapture;
+      const prevOnBefore = scene.onBeforeRender;
+      const prevOnAfter = scene.onAfterRender;
+      try {
+        if (renderer.shadowMap) renderer.shadowMap.autoUpdate = false;
+        if (renderer.xr) renderer.xr.enabled = false;
+        scene.userData.skipEnvCapture = true;
+        scene.onBeforeRender = NOOP_RENDER_HOOK;
+        scene.onAfterRender = NOOP_RENDER_HOOK;
+        renderer.setRenderTarget(getWarmupTarget());
+        renderer.render(scene, warmupCam);
+      } catch {
+        // Ignore transient offscreen warmup errors.
+      } finally {
+        scene.onBeforeRender = prevOnBefore;
+        scene.onAfterRender = prevOnAfter;
+        scene.userData.skipEnvCapture = prevSkipEnv;
+        renderer.setRenderTarget(prevTarget);
+        if (renderer.shadowMap) renderer.shadowMap.autoUpdate = prevShadow;
+        if (renderer.xr) renderer.xr.enabled = prevXr;
+        for (const entry of savedLights) {
+          entry.light.layers.mask = entry.mask;
+        }
+        for (const entry of savedObjs) {
+          entry.obj.layers.mask = entry.mask;
+          entry.obj.frustumCulled = entry.frustumCulled;
+        }
       }
     }
 
