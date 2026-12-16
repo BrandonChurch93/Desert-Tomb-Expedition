@@ -28,7 +28,11 @@ import {
   isDeepInteriorWarmupObject,
   pointLightTargetForVisibility,
 } from '../scene/lightCulling';
-import { RoomWarmupQueue } from '../scene/roomWarmup';
+import {
+  GALLERY_ENV_WARMUP_AREAS,
+  PILLARS_BRIDGE_K14_WARMUP_AREAS,
+  RoomWarmupQueue,
+} from '../scene/roomWarmup';
 import {
   CARRIED_TORCH_COLOR,
   CARRIED_TORCH_DECAY,
@@ -2094,6 +2098,8 @@ export class Engine {
   lastRoomVisibility: RoomVisibility | null = null;
   private readonly cullEye = new THREE.Vector3();
   private readonly pillarsFarDoorWarmup = new RoomWarmupQueue();
+  private readonly pillarsBridgeK14Warmup = new RoomWarmupQueue(PILLARS_BRIDGE_K14_WARMUP_AREAS, 4);
+  private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 2);
   private pointLightPool: ConstantPointLightPool | null = null;
 
   private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number): void {
@@ -2125,11 +2131,10 @@ export class Engine {
     );
     const keyRoomEntryShut = krEntry ? krEntry.position.y <= KEYROOM_DOORS.entry.shutCenterY + 1e-3 : false;
     const keyRoomExitShut = krExit ? krExit.position.y <= KEYROOM_DOORS.exit.shutCenterY + 1e-3 : false;
-    // A CubeCamera inside Gallery/Burial captures a local reflection probe for its own room; once the player is in
-    // Gallery/Burial, drawing distant rooms behind it through open doorways compiles dozens of linear-target shaders.
+    // A CubeCamera inside Gallery/Burial captures a local reflection probe for its own room; drawing distant rooms
+    // behind it through open doorways compiles dozens of linear-target shaders for no reflection gain.
     const localRoomOnly =
       isCubeCameraFace &&
-      this.camera.position.z < CULL_ROOM_BOUNDS.gallery.max[2] - 1e-3 &&
       this.cullEye.z < CULL_ROOM_BOUNDS.gallery.max[2] - 1e-3;
     const gates =
       m && !m.escapeActive
@@ -2283,33 +2288,74 @@ export class Engine {
       pixels = this.sampler.draw(this.jitters, (j, target) => {
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
-        this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
+        // Wait until the live walk camera crosses the Hall of Pillars far doorway onto the Blade Bridge
+        // (z <= bridge.max[2], where the deep-interior K=14 point-light pool is active) before running
+        // Gallery's 6-face CubeCamera + PMREM capture, so Gallery materials compile once at K=14 instead
+        // of twice (K=29 in Pillars then K=14 on Bridge entry). Still/diagnostic/custom cameras run unconditionally.
+        const allowGalleryEnvCapture =
+          Boolean(this.activePhase3View || this.readingTestView || this.customCamera) ||
+          cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2];
+        if (allowGalleryEnvCapture) {
+          this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
+        }
         this.renderer.setRenderTarget(target);
         const callsBefore = counts.render.calls;
         const trisBefore = counts.render.triangles;
-        this.renderer.render(this.scene, cam);
+        const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
+        if (!allowGalleryEnvCapture) {
+          this.scene.userData.skipEnvCapture = true;
+        }
+        try {
+          this.renderer.render(this.scene, cam);
+        } finally {
+          this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
+        }
         if (j.index === 0) {
           callsASample = counts.render.calls - callsBefore;
           trisASample = counts.render.triangles - trisBefore;
-          // Ruling 529d Part A: while walking in Pillars with oil troughs lit (active light count
-          // matches f0296) and the far door still shut, incrementally pre-compile behind-the-door
-          // rooms (Bridge, Key Room, Gallery, Burial) via compileAsync while the linear render
-          // target is bound so programs match the exact render-target color space of f0296.
+          // Ruling 529d Part A & 538ar: while walking in Pillars with oil troughs lit (active light
+          // count matches f0296), incrementally pre-compile:
+          // (1) behind-the-door rooms (Bridge, Key Room, Gallery, Burial) at the Pillars light count
+          //     so opening the far door at f0296 compiles zero new programs;
+          // (2) Pillars + Treasury + deep-interior rooms at the deep-interior K=14 point-light count
+          //     so stepping across the Bridge threshold at f0301 compiles zero new programs;
+          // (3) Gallery USE_ENVMAP materials at K=14 once Gallery's PMREM finishes on Bridge.
+          const blockout = this.blockout;
           const m = this.walkSim?.state.mechanisms;
-          if (
-            this.blockout &&
-            m &&
+          const livePlayerCam =
+            blockout !== null &&
+            m !== undefined &&
             !m.escapeActive &&
-            m.pillarsOilLit &&
-            m.pillarsFarDoorOpenProgress <= 0 &&
-            this.lastRoomVisibility?.standingIn.includes('pillars') &&
             !this.activePhase3View &&
             !this.readingTestView &&
-            !this.customCamera
+            !this.customCamera;
+          if (livePlayerCam && m.pillarsOilLit && this.lastRoomVisibility?.standingIn.includes('pillars') && !this.lastRoomVisibility.standingIn.includes('bridge')) {
+            let warmed = false;
+            if (m.pillarsFarDoorOpenProgress <= 0) {
+              this.applyPointLightCullingFor(cam);
+              try {
+                const res = this.pillarsFarDoorWarmup.step(this.renderer, this.scene, cam, blockout.root);
+                warmed = res.compiledThisFrame > 0;
+              } finally {
+                this.pointLightPool?.restore();
+              }
+            }
+            if (!warmed && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.35)) {
+              this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET);
+              try {
+                this.pillarsBridgeK14Warmup.step(this.renderer, this.scene, cam, blockout.root);
+              } finally {
+                this.pointLightPool?.restore();
+              }
+            }
+          } else if (
+            livePlayerCam &&
+            this.lastRoomVisibility?.standingIn.includes('bridge') &&
+            (blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0
           ) {
-            this.applyPointLightCullingFor(cam);
+            this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET);
             try {
-              this.pillarsFarDoorWarmup.step(this.renderer, this.scene, cam, this.blockout.root);
+              this.galleryEnvWarmup.step(this.renderer, this.scene, cam, blockout.root);
             } finally {
               this.pointLightPool?.restore();
             }
