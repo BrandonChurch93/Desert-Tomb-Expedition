@@ -817,3 +817,5 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp` — 256×256 burnished forged shoulder & matte scale roughness map.
 - `public/assets/bridge_keyroom/bridge_iron_chains_bump.webp` — 256×256 hammer dimple, forge-weld striation & pitting bump map.
 - Loaded by `src/world/bridge/ironChainsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs) and registered `built` in `parts/PARTS.json`.
+
+| `public/assets/keyroom/slab_monolith_dress.glb`, `public/assets/keyroom/slab_monolith_albedo.webp`, `public/assets/keyroom/slab_monolith_normal.webp` | Own deterministic GLB + WebP PBR build (`pipeline/keyroom/build_slab_monolith_dress.py`) | Built Key Room spiked ceiling slab monolith dress GLB (`keyroom_slab_monolith_dress`, 1,460 tris, 50,540 B) and 512x512 WebP chiseled sandstone albedo (10,400 B) and tangent-space normal (63,754 B) maps loaded by `src/world/keyroom/slabMonolithLoader.ts` (`keyroom.slab-monolith-dress`, Ruling 528c) |

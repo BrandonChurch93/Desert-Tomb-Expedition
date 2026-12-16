@@ -32,4 +32,9 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/exit_haze.glb',
     '/assets/keyroom/exit_haze.webp',
   ],
+  'keyroom.slab-monolith-dress': [
+    '/assets/keyroom/slab_monolith_dress.glb',
+    '/assets/keyroom/slab_monolith_albedo.webp',
+    '/assets/keyroom/slab_monolith_normal.webp',
+  ],
 } as const;
