@@ -4612,9 +4612,15 @@
               "script": "pipeline/blender/gallery_hall/make_torch_fan.py"
             },
             {
+              "path": "public/assets/gallery/air/torch_fire_shapes.glb",
+              "sha256": "5649f003c19b5906be30a7e99cc7e1c6a00f23673147e4f642caea18992d8697",
+              "bytes": 134696,
+              "script": "pipeline/blender/gallery_hall/make_torch_fire_shapes.py"
+            },
+            {
               "path": "src/world/gallery/fire/torchFire.ts",
-              "sha256": "41ec5d6a4836b84c7934ecc2b73a6c8f87a1a587e2b52c921e64b702b05b51db",
-              "bytes": 31506
+              "sha256": "02d6bca00cba511d2ca097395b7953fda939e38bd660283a34c5b2fd4ced6cb4",
+              "bytes": 33933
             },
             {
               "path": "src/world/gallery/bay1/flame.ts",

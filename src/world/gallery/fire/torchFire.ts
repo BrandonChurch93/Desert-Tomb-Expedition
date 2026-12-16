@@ -4,6 +4,9 @@
 // The flame, glow, smoke, haze and spark pixels are read from the ONE shared flame-and-glow map set
 // (public/assets/shared/flame, rendered in Blender by pipeline/shared/bake_flame_maps.py, loaded once per page by
 // src/hands/flameMaps.ts and shared with the carried torch); the shaders here only move, tint and blend those maps.
+// The shapes they are drawn on (the flame's five shells, the smoke's and the hot air's columns, the soot's arc on
+// the pillar and the glow's ball) are one model made in Blender (public/assets/gallery/air/torch_fire_shapes.glb,
+// pipeline/blender/gallery_hall/make_torch_fire_shapes.py): the page has no shape of its own.
 // Zero Math.random, zero wall clock, zero filmed-flame textures, zero constant light floor.
 // (kit/03-METHOD.md, Fire gold and dust; kit/04-LOOK.md, 2, line 6)
 
@@ -15,53 +18,96 @@ import { evaluateGalleryTorchFire, hash01, TORCH_CATCH_TICKS, type TorchFireStat
 
 const SPARKS_PER_TORCH = 32;
 
-/** Builds a smooth 3D sculpted asymmetric flame tongue geometry (never a flat card). */
-function createSculptedFlameGeometry(
-  maxRadius: number,
-  height: number,
-  radialSegs = 22,
-  heightSegs = 20,
-): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(0.0015, 0.002, height, radialSegs, heightSegs, false);
-  const pos = geo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const z = pos.getZ(i);
-    const hNorm = Math.max(0, Math.min(1, (y + height * 0.5) / height));
-    const ang = Math.atan2(z, x);
-    // Swelled narrow base inside the cup (h ~ 0.12), tapering cleanly to tall slender licking tips
-    const profile = Math.pow(Math.sin(Math.pow(hNorm, 0.56) * Math.PI), 0.78) * (1.0 - 0.44 * hNorm);
-    // Distinct 3-lobe fluted cross-section so tongues read in 3D from every viewing angle
-    const lobe = 1.0 + 0.26 * Math.cos(ang * 3.0 + hNorm * 3.2) * Math.sin(hNorm * Math.PI);
-    const r = maxRadius * profile * lobe;
-    pos.setXYZ(i, r * Math.cos(ang), hNorm * height, r * Math.sin(ang));
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
+/**
+ * The shapes of a wall torch's fire (parts row gallery.wall-torches-in-holders) as
+ * pipeline/blender/gallery_hall/make_torch_fire_shapes.py makes them: one model, one mesh a shape, each with its
+ * points and its triangles as counted here. The page has no shape of its own: with no model, no fire is drawn. Any
+ * other model is refused.
+ */
+export const GALLERY_TORCH_FIRE_SHAPES = {
+  // written from the architecture folder, where the loader reads
+  glb: '../air/torch_fire_shapes.glb',
+  /** Each shape's name in the model, with its points and its triangles. */
+  shapes: {
+    gallery_torch_flame_outer: [529, 968],
+    gallery_torch_flame_mid: [441, 800],
+    gallery_torch_flame_lick: [361, 648],
+    gallery_torch_flame_lick2: [323, 576],
+    gallery_torch_flame_core: [399, 720],
+    gallery_torch_smoke: [285, 504],
+    gallery_torch_haze: [225, 392],
+    gallery_torch_soot_arc: [195, 336],
+    gallery_torch_glow_ball: [219, 352],
+  },
+} as const;
 
-/** Builds a curling vertical column for the thin smoke thread & heat shimmer above each torch. */
-function createPlumeColumnGeometry(
-  baseRadius: number,
-  topRadius: number,
-  height: number,
-  radialSegs = 14,
-  heightSegs = 18,
-): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(topRadius, baseRadius, height, radialSegs, heightSegs, true);
-  geo.translate(0, height * 0.5, 0);
-  return geo;
-}
+export type GalleryTorchFireShapeName = keyof typeof GALLERY_TORCH_FIRE_SHAPES.shapes;
+
+/** The torch fire's shapes as they were made in Blender, by name. */
+export type GalleryTorchFireShapesMade = Readonly<Record<GalleryTorchFireShapeName, THREE.BufferGeometry>>;
+
+// Every mesh of a torch's fire hung so far that has no shape yet, by the name of the shape it takes
+// (createGalleryTorchFires adds its own, dispose takes them out).
+const TORCH_FIRE_AWAITING_SHAPES = new Set<THREE.Mesh>();
 
 /**
- * Builds a curved cylindrical arc hugging the gilded pillar shaft (radius 0.45 m, centered at x = +/-3.95)
- * behind and above each wall torch so the soot smudge conforms cleanly to the stone/gold shaft.
+ * What a mesh holds until its made shape is hung: no point at all, so nothing is drawn. It names the three things a
+ * made shape has (place, facing, UV), each empty, so that the renderer picks for a waiting mesh the very program it
+ * uses once the shape is hung.
  */
-function createPillarSootArcGeometry(radius = 0.456, height = 1.12, arcRad = 0.86): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(radius, radius, height, 14, 12, true, -arcRad * 0.5, arcRad);
-  geo.translate(0, height * 0.5, 0);
-  return geo;
+function noShapeYet(): THREE.BufferGeometry {
+  const none = new THREE.BufferGeometry();
+  none.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  none.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(0), 3));
+  none.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(0), 2));
+  return none;
+}
+
+/** Reads the made shapes out of the model's scene; refuses any but what the script makes. */
+export function readGalleryTorchFireShapes(scene: THREE.Object3D): GalleryTorchFireShapesMade {
+  const S = GALLERY_TORCH_FIRE_SHAPES;
+  const names = Object.keys(S.shapes) as GalleryTorchFireShapeName[];
+  let meshes = 0;
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) meshes++;
+  });
+  const made: Partial<Record<GalleryTorchFireShapeName, THREE.BufferGeometry>> = {};
+  for (const name of names) {
+    const mesh = scene.getObjectByName(name) as THREE.Mesh | undefined;
+    const geometry = mesh?.geometry;
+    const has = geometry?.attributes;
+    const [points, triangles] = S.shapes[name];
+    // its points and its triangles, a UV set and a facing, where it was made, and nothing else that would ask a
+    // program of its own
+    if (
+      !mesh ||
+      !geometry ||
+      has?.position?.count !== points ||
+      geometry.index?.count !== triangles * 3 ||
+      !has.uv ||
+      !has.normal ||
+      Object.keys(has).length !== 3 ||
+      mesh.position.lengthSq() !== 0 ||
+      !mesh.quaternion.equals(new THREE.Quaternion()) ||
+      !mesh.scale.equals(new THREE.Vector3(1, 1, 1))
+    ) {
+      continue;
+    }
+    made[name] = geometry;
+  }
+  if (meshes !== names.length || names.some((name) => !made[name])) {
+    throw new Error(`gallery torch fire: ${S.glb} is not the model as it was made`);
+  }
+  return made as GalleryTorchFireShapesMade;
+}
+
+/** Hangs the made shapes on every mesh of a torch's fire that waits for one. */
+export function hangGalleryTorchFireShapes(made: GalleryTorchFireShapesMade): void {
+  for (const mesh of TORCH_FIRE_AWAITING_SHAPES) {
+    mesh.geometry.dispose();
+    mesh.geometry = made[mesh.name as GalleryTorchFireShapeName];
+  }
+  TORCH_FIRE_AWAITING_SHAPES.clear();
 }
 
 const FLAME_VERT = /* glsl */ `
@@ -393,16 +439,18 @@ export function createGalleryTorchFires(
     evaluateGalleryTorchFire(0, seed, t.index, false),
   );
 
-  // Shared geometries across all 16 torches — compact LOOK-proportioned leaping tongues + widened luminous core + soft glow halo
-  const outerGeo = createSculptedFlameGeometry(0.148, 0.96, 22, 22);
-  const midGeo = createSculptedFlameGeometry(0.132, 0.84, 20, 20);
-  const lickGeo = createSculptedFlameGeometry(0.098, 1.04, 18, 18);
-  const lick2Geo = createSculptedFlameGeometry(0.090, 0.92, 18, 16);
-  const coreGeo = createSculptedFlameGeometry(0.138, 0.78, 20, 18);
-  const glowGeo = new THREE.SphereGeometry(0.56, 16, 12);
-  const smokeGeo = createPlumeColumnGeometry(0.042, 0.175, 1.35, 14, 18);
-  const hazeGeo = createPlumeColumnGeometry(0.105, 0.215, 0.85, 14, 14);
-  const sootGeo = createPillarSootArcGeometry(0.456, 1.38, 1.02);
+  // One shape of each kind across all 16 torches — compact LOOK-proportioned leaping tongues + widened luminous core + soft glow halo
+  // (the shapes are the made model's, torch_fire_shapes.glb, built in Blender 4.5.17: read with the rest of the made
+  // air and hung by the hall's loader, hangGalleryTorchFireShapes above. Until then, and where the model is not
+  // read, nothing is drawn on a mesh: the page has only where each shape hangs and what is drawn on it)
+  const waitingShapes: THREE.Mesh[] = [];
+  const shaped = (name: GalleryTorchFireShapeName, material: THREE.Material): THREE.Mesh => {
+    const mesh = new THREE.Mesh(noShapeYet(), material);
+    mesh.name = name;
+    waitingShapes.push(mesh);
+    TORCH_FIRE_AWAITING_SHAPES.add(mesh);
+    return mesh;
+  };
   // Shared MeshBasicMaterial driven by the Blender Cycles volumetric soot-arc RGBA map
   const sharedSootMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -444,13 +492,20 @@ export function createGalleryTorchFires(
           );
         })
       : Promise.resolve();
-  disposables.push(outerGeo, midGeo, lickGeo, lick2Geo, coreGeo, glowGeo, smokeGeo, hazeGeo, sootGeo, sharedSootMat);
+  disposables.push(sharedSootMat, {
+    dispose: () => {
+      for (const mesh of waitingShapes) {
+        TORCH_FIRE_AWAITING_SHAPES.delete(mesh);
+        mesh.geometry.dispose();
+      }
+    },
+  });
 
   // Follow-Up 28 Item 2: additive luminous flames (brightest thing in the hall) with soft edges, yellow-white heart (~28%,
   // fullWhite <= 2.5%), luminous orange body, red ONLY at the tips, and a soft amber glow spilling onto air & column.
   const layerSpecs = [
     {
-      geo: outerGeo,
+      shape: 'gallery_torch_flame_outer' as const,
       height: 1.23,
       wobble: 0.115,
       base: 0xffaa22,
@@ -462,7 +517,7 @@ export function createGalleryTorchFires(
       intensityScale: 1.0,
     },
     {
-      geo: midGeo,
+      shape: 'gallery_torch_flame_mid' as const,
       height: 1.08,
       wobble: 0.095,
       base: 0xffd070,
@@ -474,7 +529,7 @@ export function createGalleryTorchFires(
       intensityScale: 1.2,
     },
     {
-      geo: lickGeo,
+      shape: 'gallery_torch_flame_lick' as const,
       height: 1.34,
       wobble: 0.135,
       base: 0xffb830,
@@ -486,7 +541,7 @@ export function createGalleryTorchFires(
       intensityScale: 1.05,
     },
     {
-      geo: lick2Geo,
+      shape: 'gallery_torch_flame_lick2' as const,
       height: 1.17,
       wobble: 0.128,
       base: 0xffae26,
@@ -498,7 +553,7 @@ export function createGalleryTorchFires(
       intensityScale: 1.0,
     },
     {
-      geo: coreGeo,
+      shape: 'gallery_torch_flame_core' as const,
       height: 0.99,
       wobble: 0.052,
       base: 0xffc45a,
@@ -552,7 +607,7 @@ export function createGalleryTorchFires(
         blending: sp.blending,
         side: THREE.DoubleSide,
       });
-      const mesh = new THREE.Mesh(sp.geo, mat);
+      const mesh = shaped(sp.shape, mat);
       mesh.position.set(sp.offset[0], sp.offset[1], sp.offset[2]);
       mesh.renderOrder = 10 + li;
       mesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'gallery.wall-torches-in-holders' };
@@ -601,8 +656,7 @@ export function createGalleryTorchFires(
       blending: THREE.AdditiveBlending,
       side: THREE.FrontSide,
     });
-    const glowMesh = new THREE.Mesh(glowGeo, glowMat);
-    glowMesh.name = 'gallery_torch_glow_ball';
+    const glowMesh = shaped('gallery_torch_glow_ball', glowMat);
     glowMesh.position.set(0, 0.34, 0);
     glowMesh.scale.set(1.0, 1.32, 1.0);
     glowMesh.renderOrder = 9;
@@ -627,7 +681,7 @@ export function createGalleryTorchFires(
       blending: THREE.NormalBlending,
       side: THREE.DoubleSide,
     });
-    const smokeMesh = new THREE.Mesh(smokeGeo, smokeMat);
+    const smokeMesh = shaped('gallery_torch_smoke', smokeMat);
     smokeMesh.position.set(0, 0.55, 0);
     smokeMesh.renderOrder = 9;
     smokeMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
@@ -650,7 +704,7 @@ export function createGalleryTorchFires(
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
-    const hazeMesh = new THREE.Mesh(hazeGeo, hazeMat);
+    const hazeMesh = shaped('gallery_torch_haze', hazeMat);
     hazeMesh.position.set(0, 0.48, 0);
     hazeMesh.renderOrder = 14;
     hazeMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
@@ -658,10 +712,10 @@ export function createGalleryTorchFires(
     disposables.push(hazeMat);
 
     // Pillar-hugging curved soot smudge centered on the pillar axis (x = +/-3.95) facing inward toward the torch
-    const sootMesh = new THREE.Mesh(sootGeo, sharedSootMat);
+    const sootMesh = shaped('gallery_torch_soot_arc', sharedSootMat);
     const pillarCenterX = t.side === 'left' ? -3.95 : 3.95;
     sootMesh.position.set(pillarCenterX, t.firePoint[1] - 0.12, t.firePoint[2]);
-    // CylinderGeometry theta=0 faces +Z; rotate +PI/2 for left pillar (+X toward aisle) or -PI/2 for right (-X)
+    // The arc as it is made faces +Z; rotate +PI/2 for left pillar (+X toward aisle) or -PI/2 for right (-X)
     sootMesh.rotation.y = inwardSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
     sootMesh.renderOrder = 3;
     sootMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };

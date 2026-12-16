@@ -20,6 +20,7 @@ import {
   readGalleryTorchFanCards,
   type GalleryFloorDustBankCards,
 } from './fire/litAir';
+import { GALLERY_TORCH_FIRE_SHAPES, hangGalleryTorchFireShapes, readGalleryTorchFireShapes } from './fire/torchFire';
 import { acquireSharedFallingSandMaps, type OwnedSharedFallingSandMaps } from '../shared/fallingSandMaps';
 
 export const GALLERY_POLISH = {
@@ -1399,6 +1400,13 @@ AIR_MADE_READERS.push(async (files) => {
 AIR_MADE_READERS.push(async (files) => {
   const [scene, body] = await Promise.all([files.model(GALLERY_TORCH_FAN.glb), files.map(GALLERY_TORCH_FAN.map, false)]);
   hangGalleryTorchFanCards(readGalleryTorchFanCards(scene, body));
+  return {};
+});
+
+// The shapes of a wall torch's fire (parts row gallery.wall-torches-in-holders): read with the rest of the made air,
+// hung on the meshes that wait for them (src/world/gallery/fire/torchFire.ts)
+AIR_MADE_READERS.push(async (files) => {
+  hangGalleryTorchFireShapes(readGalleryTorchFireShapes(await files.model(GALLERY_TORCH_FIRE_SHAPES.glb)));
   return {};
 });
 
