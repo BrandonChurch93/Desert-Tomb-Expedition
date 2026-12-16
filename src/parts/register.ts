@@ -256,7 +256,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['keyroom_torch_shafts_wood', 'ramp.wall-torches-in-holders'],
   ['keyroom_cobwebs', 'ramp.cobwebs'],
   ['keyroom_right_sand_mound', 'keyroom.right-sand-mound'],
-  ['keyroom_rubble_and_sand', 'front.sand-drifts-heaps-and-cones'],
+  ['keyroom_rubble_and_sand', 'keyroom.rubble-and-sand'],
   ['keyroom_fixed_ceiling', 'pillars.sandstone-block-walls'],
   ['keyroom_walls_sandstone', 'pillars.sandstone-block-walls'],
   ['keyroom_floor_sandstone', 'ramp.stone-floor-slabs'],

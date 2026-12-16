@@ -49,6 +49,10 @@ import {
   type LoadedKeyroomRemainingAssets,
 } from './remainingStandinsLoader';
 import {
+  loadKeyroomRubbleSandAsset,
+  type LoadedKeyroomRubbleSandAsset,
+} from './rubbleSandLoader';
+import {
   loadKeyroomSlabMonolithAsset,
   type LoadedKeyroomSlabMonolithAsset,
 } from './slabMonolithLoader';
@@ -616,6 +620,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let loadedRightSandMound: LoadedKeyroomRightSandMoundAsset | null = null;
   let loadedTorchSoot: LoadedKeyroomTorchSootAsset | null = null;
   let loadedRemaining: LoadedKeyroomRemainingAssets | null = null;
+  let loadedRubbleSand: LoadedKeyroomRubbleSandAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1144,7 +1149,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, recessSillAsset, rightSandMoundAsset, torchSootAsset, remainingAssets] = await Promise.all([
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, recessSillAsset, rightSandMoundAsset, torchSootAsset, remainingAssets, rubbleSandAsset] = await Promise.all([
               loadKeyroomCeilingCavityAsset().catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
                 return null;
@@ -1189,6 +1194,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.remaining] load failed, keeping fallback:', err);
                 return null;
               }),
+              loadKeyroomRubbleSandAsset().catch((err) => {
+                console.warn('[keyroom.rubbleSand] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
@@ -1203,6 +1212,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               rightSandMoundAsset?.dispose();
               torchSootAsset?.dispose();
               remainingAssets?.dispose();
+              rubbleSandAsset?.dispose();
               return false;
             }
             if (recessSillAsset) {
@@ -1425,6 +1435,26 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 };
               }
             }
+            if (rubbleSandAsset) {
+              loadedRubbleSand = rubbleSandAsset;
+              const rubbleMesh = group.getObjectByName('keyroom_rubble_and_sand');
+              if (rubbleMesh instanceof THREE.Mesh) {
+                rubbleMesh.geometry.dispose();
+                rubbleMesh.geometry = rubbleSandAsset.geometry;
+                materials.rubbleAndSand.map = rubbleSandAsset.albedoMap;
+                materials.rubbleAndSand.bumpMap = rubbleSandAsset.bumpMap;
+                materials.rubbleAndSand.bumpScale = 0.025;
+                materials.rubbleAndSand.color.setHex(0xe8dac4);
+                materials.rubbleAndSand.needsUpdate = true;
+                rubbleMesh.userData = {
+                  ...rubbleMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.rubble-and-sand',
+                };
+              }
+            }
             return true;
           })
           .catch((err) => {
@@ -1457,6 +1487,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedTorchSoot = null;
     loadedRemaining?.dispose();
     loadedRemaining = null;
+    loadedRubbleSand?.dispose();
+    loadedRubbleSand = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();

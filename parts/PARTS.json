@@ -3738,6 +3738,41 @@
           "note": "Deterministic pedestal key contact shadow GLB (public/assets/keyroom/key_contact_shadow.glb) and baked 128x64 RGBA WebP map built by pipeline/keyroom/build_remaining_standins.mjs and loaded by src/world/keyroom/remainingStandinsLoader.ts (Ruling 538bg).",
           "sourceBranch": "candidate/keyroom-iron-hardware-538bg",
           "sourceCommit": "260bd90093e1efb6c5bbab11dea19d5714328a40"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.rubble-and-sand",
+          "name": "Key room floor rubble and sand-banked stone chips",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 6; replaces code-built keyroom_rubble_and_sand stand-in under Ruling 538ci",
+          "files": [
+            {
+              "path": "public/assets/keyroom/rubble_and_sand.glb",
+              "sha256": "1f98ff8a1f46e5bacf2803812526c37b47a6518edd1a02734240093bf3766b79",
+              "bytes": 70416
+            },
+            {
+              "path": "public/assets/keyroom/rubble_sandstone_albedo.webp",
+              "sha256": "4bb6899034d26a232cb54fed4dac5a1f868159cb121215e8863d0a0daeeae3d0",
+              "bytes": 4738
+            },
+            {
+              "path": "public/assets/keyroom/rubble_sandstone_bump.webp",
+              "sha256": "eac6bfa9c1ae7e350f3dc770e5789de9615d0c2ec604c5d179ea9f5fb2db8d20",
+              "bytes": 9646
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_rubble_and_sand.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "543ac94fd0f297a2aa5231cce4dc28242cae648b7215a12889172cf72123752f",
+            "src/world/keyroom/materials.ts": "dca0c8e9c22c23deb365a2222713a950c7c4c3c4883ccbdd9edc0aa311be0e3a"
+          },
+          "note": "Deterministic flat-faceted sandstone floor rubble GLB (public/assets/keyroom/rubble_and_sand.glb, 34 grounded chunks, 2,040 verts, 680 tris) and 256x256 baked weathered sandstone albedo and bump WebP maps built by pipeline/keyroom/build_rubble_and_sand.mjs and loaded deferred by src/world/keyroom/rubbleSandLoader.ts (Ruling 538ci; 0 B first-download asset bytes, 0 new shader programs).",
+          "sourceBranch": "candidate/keyroom-rubble-sand-538ci-494ep",
+          "sourceCommit": "802bc151805a94bcad69928b56d7d21468c7bf00"
         }
       ]
     },
