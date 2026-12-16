@@ -6,6 +6,7 @@
 // No Math.random, no wall clock, no filmed flame: everything follows the seed and the time handed in.
 
 import * as THREE from 'three';
+import { getSharedFlameMaps } from '../../../hands/flameMaps';
 import { hash01 } from '../../gallery/fire/flicker';
 
 /** One row of tongues: a line on the oil's surface (world/layout.json, area 8 fires), measured in metres. */
@@ -35,8 +36,8 @@ export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strengt
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
 function createTongueGeometry(radialSegs = 6, heightSegs = 8): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(0.002, 0.002, 1, radialSegs, heightSegs, true);
-  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const cyl = new THREE.CylinderGeometry(0.002, 0.002, 1, radialSegs, heightSegs, true);
+  const pos = cyl.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const h = Math.max(0, Math.min(1, pos.getY(i) + 0.5));
     const ang = Math.atan2(pos.getZ(i), pos.getX(i));
@@ -45,7 +46,13 @@ function createTongueGeometry(radialSegs = 6, heightSegs = 8): THREE.BufferGeome
     const r = profile * lobe;
     pos.setXYZ(i, r * Math.cos(ang), h, r * Math.sin(ang));
   }
-  geo.computeVertexNormals();
+  cyl.computeVertexNormals();
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', cyl.attributes.position.clone());
+  geo.setAttribute('normal', cyl.attributes.normal.clone());
+  geo.setAttribute('uv', cyl.attributes.uv.clone());
+  if (cyl.index) geo.setIndex(cyl.index.clone());
+  cyl.dispose();
   return geo;
 }
 
@@ -95,6 +102,8 @@ const FLAME_FRAG = /* glsl */ `
   uniform float uOpacity;
   uniform float uHeat;
   uniform float uIntensityScale;
+  uniform sampler2D uFlameMap;
+  uniform sampler2D uGlowMap;
   varying float vH;
   varying float vAngle;
   varying float vSeed;
@@ -103,29 +112,40 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vLocalPos;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewDir);
+    float ndv = abs(dot(N, V));
+    vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+    float side = clamp(dot(N, rightV), -1.0, 1.0);
 
+    // Sample the shared Blender-rendered flame tongue & glow maps with irrational-ratio sway
     float ph = uPhase * 1.45 + vSeed * 2.11;
-    // Fast zero-trig triangle waves matching the sculpted licking flame frequencies
-    float w1 = abs(fract((vH * 14.5 - ph * 1.4142 + vAngle * 3.0 + vLocalPos.x * 9.0) * 0.15915494) * 2.0 - 1.0) * 2.0 - 1.0;
-    float w2 = abs(fract((vH * 23.0 - ph * 2.2361 - vAngle * 4.0 + vLocalPos.z * 11.0) * 0.15915494 + 0.25) * 2.0 - 1.0) * 2.0 - 1.0;
-    float wisp = 0.5 + 0.30 * w1 + 0.18 * w2;
-    float finger = abs(fract((vAngle * 4.0 + vH * 5.2 - ph * 1.85) * 0.15915494) * 2.0 - 1.0);
+    float swayA = 0.052 * sin(ph * 1.4142 + vH * 4.6) * vH;
+    float swayB = 0.044 * cos(ph * 2.2361 + vH * 6.4 + vSeed) * vH;
+    float liftA = 0.032 * sin(ph * 1.7321);
+    float liftB = 0.028 * cos(ph * 2.6458 + vSeed * 1.3);
+    vec2 uvA = vec2(clamp(0.5 + side * 0.30 + swayA, 0.02, 0.98), clamp(vH * 0.86 + 0.045 - liftA, 0.02, 0.98));
+    vec2 uvB = vec2(clamp(0.5 - side * 0.27 + swayB, 0.02, 0.98), clamp(vH * 0.80 + 0.065 - liftB, 0.02, 0.98));
+    vec2 uvG = vec2(clamp(0.5 + side * 0.40, 0.02, 0.98), clamp(0.5 + (vH - 0.36) * 0.85, 0.02, 0.98));
+    vec4 tongueA = texture2D(uFlameMap, uvA);
+    vec4 tongueB = texture2D(uFlameMap, uvB);
+    vec4 glow = texture2D(uGlowMap, uvG);
+
+    vec3 mapRgb = mix(tongueA.rgb, tongueB.rgb, 0.35) + glow.rgb * glow.a * 0.30;
+    float mapAlpha = clamp(max(tongueA.a, tongueB.a * 0.85) + glow.a * 0.24, 0.0, 1.0);
 
     // feathered outline: strength falls to nothing where the tongue turns away from the eye
     float nCl = clamp(ndv, 0.0, 1.0);
-    float edgeSoft = nCl * (0.45 + 0.55 * nCl) * (0.74 + 0.42 * wisp);
+    float edgeSoft = nCl * (0.48 + 0.52 * nCl);
 
     // pale heart, orange body, red only at the tips
-    float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, clamp((thermalH - 0.18) * 2.381, 0.0, 1.0));
-    col = mix(col, uColorTip, clamp((thermalH - 0.66) * 3.333, 0.0, 1.0));
-    col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
+    vec3 tint = mix(uColorBase, uColorMid, smoothstep(0.14, 0.52, vH));
+    tint = mix(tint, uColorTip, smoothstep(0.58, 0.92, vH));
+    vec3 col = mapRgb * tint * (0.90 + 0.24 * uHeat) * uIntensityScale * 1.18;
 
-    float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
-    float baseFade = clamp(vH * 3.846, 0.0, 1.0) * (0.55 + 0.45 * clamp((vH - 0.10) * 2.5, 0.0, 1.0));
-    float tipFade = 1.0 - clamp((tipCut - 0.50) * 1.923, 0.0, 1.0);
-    float alpha = edgeSoft * baseFade * tipFade * uOpacity;
+    float baseFade = smoothstep(0.0, 0.14, vH);
+    float tipFade = 1.0 - smoothstep(0.76, 1.0, vH);
+    float alpha = edgeSoft * baseFade * tipFade * mapAlpha * uOpacity;
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -308,6 +328,7 @@ export function layOutBurialTrenchFire(seed: number): {
 }
 
 export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
+  const flameMaps = getSharedFlameMaps();
   const group = new THREE.Group();
   group.name = 'burial_chamber_fire_and_haze';
   const tongues = layOutBurialTrenchFire(seed);
@@ -338,6 +359,8 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
         uOpacity: { value: layer.opacity },
         uHeat: { value: 1 },
         uIntensityScale: { value: layer.intensity },
+        uFlameMap: { value: flameMaps.tongue },
+        uGlowMap: { value: flameMaps.glow },
       },
       transparent: true,
       depthWrite: false,
