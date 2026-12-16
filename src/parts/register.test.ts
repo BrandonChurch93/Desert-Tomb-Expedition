@@ -168,7 +168,7 @@ describe('parts/register — single source of truth for isStandIn from parts/PAR
     // Case 5: Loaded BufferGeometry + real image-backed Texture for a stand-in row
     const standInRowId =
       Array.from(PARTS_REGISTER.values()).find((r) => r.state === 'stand-in')?.id ??
-      'scorpion.giant-scorpion-dust-fx';
+      '__synthetic.unbuilt-stand-in-row';
     const loadedStandInRow = makeLoadedMesh('scorpion_loaded_unruled', standInRowId);
     loadedStandInRow.userData.isStandIn = false;
     loadedStandInRow.userData.standin = false;
