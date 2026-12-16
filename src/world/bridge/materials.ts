@@ -547,6 +547,7 @@ float bDeckNoise(vec2 p) {
   hammeredGold.customProgramCacheKey = () => 'bridge_hammered_gold_v26_burnished_portal_sundisc';
 
   // Gallery painted stone recipe (cobalt blue, carnelian red, emerald green, and gold registers):
+  // Plain MeshStandardMaterial; pre-baked 3-strip mirror-symmetric WebP maps loaded via farPillarsPaintedLoader.ts (-1 shader program, Ruling 537f / 538s)
   const paintedPillar = new THREE.MeshStandardMaterial({
     name: 'bridge_painted_pillar',
     map: atlas.paintedPillar.map,
@@ -559,123 +560,6 @@ float bDeckNoise(vec2 p) {
     envMap,
     envMapIntensity: 0,
   });
-  paintedPillar.onBeforeCompile = (shader): void => {
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        varying vec3 vPaintedWorldPos;
-        varying vec3 vPaintedWorldNrm;`,
-      )
-      .replace(
-        '#include <worldpos_vertex>',
-        `#include <worldpos_vertex>
-        vPaintedWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vPaintedWorldNrm = normalize(mat3(modelMatrix) * objectNormal);`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        varying vec3 vPaintedWorldPos;
-        varying vec3 vPaintedWorldNrm;`,
-      )
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-        float bPillarCylShadow = 0.0;
-        float bPillarSeamAO = 0.0;
-        float bPillarGoldFillet = 0.0;
-        float bPillarUpperSoot = 0.0;
-        {
-          vec3 wp = vPaintedWorldPos;
-          vec3 wn = normalize(vPaintedWorldNrm);
-          // 3D cylindrical flank wrap darkening (outer wall-facing flank darker than front/inner face, matching SR3 06)
-          float flankWrap = 1.0 - smoothstep(0.10, 0.90, clamp(wn.z, 0.0, 1.0));
-          float outerWallSide = smoothstep(-0.15, 0.76, wn.x * sign(wp.x));
-          bPillarCylShadow = clamp(flankWrap * (0.72 + 0.36 * outerWallSide), 0.0, 0.95);
-          // Recessed seam AO at the top & bottom borders of the lower dado (-3.025..-1.875) and upper collar (-0.475..0.575)
-          bPillarSeamAO = max(
-            max(1.0 - smoothstep(0.0, 0.082, abs(wp.y + 3.025)), 1.0 - smoothstep(0.0, 0.082, abs(wp.y + 1.875))),
-            max(1.0 - smoothstep(0.0, 0.082, abs(wp.y + 0.475)), 1.0 - smoothstep(0.0, 0.092, abs(wp.y - 0.575)))
-          );
-          // Raised burnished antique-gold fillet divider rings just inside the recessed collar/dado borders (matching SR3 06)
-          float fLowerBot = 1.0 - smoothstep(0.0, 0.040, abs(wp.y + 2.955));
-          float fLowerTop = 1.0 - smoothstep(0.0, 0.040, abs(wp.y + 1.945));
-          float fUpperBot = 1.0 - smoothstep(0.0, 0.040, abs(wp.y + 0.405));
-          float fUpperTop = 1.0 - smoothstep(0.0, 0.042, abs(wp.y - 0.500));
-          bPillarGoldFillet = max(max(fLowerBot, fLowerTop), max(fUpperBot, fUpperTop));
-          // Carved horizontal register bead-grooves separating star/chevron/lotus sub-bands (matching SR3 06)
-          float regGroove = max(
-            max(1.0 - smoothstep(0.0, 0.028, abs(wp.y + 2.66)), 1.0 - smoothstep(0.0, 0.028, abs(wp.y + 2.24))),
-            max(1.0 - smoothstep(0.0, 0.028, abs(wp.y + 0.14)), 1.0 - smoothstep(0.0, 0.028, abs(wp.y - 0.24)))
-          );
-          // Upper ceiling-shadow falloff & rising brazier-soot patina focused toward the upper flared lotus capital (matching SR3 06)
-          float sootMottle = 0.84 + 0.16 * sin(wp.x * 11.0 + wp.y * 7.0) * cos(wp.z * 13.0 - wp.y * 5.0);
-          bPillarUpperSoot = clamp(smoothstep(-0.02, 0.96, wp.y) * (0.72 + 0.36 * outerWallSide) * sootMottle, 0.0, 1.0);
-          // Aged Egyptian mineral pigments (rich cobalt-lapis, carnelian terracotta, ochre) with dusty limestone plaster wear & crazing
-          float pigmentWear = 0.5 + 0.5 * sin(wp.y * 23.0 + wp.x * 17.5) * cos(wp.y * 11.3 - wp.z * 19.0);
-          float frescoCraze = 0.5 + 0.5 * sin(wp.x * 38.0 + wp.z * 31.0 + wp.y * 7.5);
-          float dustVeil = (1.0 - smoothstep(-3.05, -2.55, wp.y)) * 0.12 + pigmentWear * 0.055 + smoothstep(0.82, 0.99, frescoCraze) * 0.050;
-          float pLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-          diffuseColor.rgb = mix(vec3(pLuma), diffuseColor.rgb, 1.24);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.36, 0.22), dustVeil);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.76, 0.54, 0.18), bPillarGoldFillet * 0.90);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.46, 0.42, 0.38), bPillarUpperSoot * 0.48);
-          diffuseColor.rgb *= (1.0 - bPillarCylShadow * 0.72) * (1.0 - bPillarSeamAO * 0.74 * (1.0 - bPillarGoldFillet * 0.85)) * (1.0 - regGroove * 0.62) * (1.0 - bPillarUpperSoot * 0.36);
-        }`,
-      )
-      .replace(
-        '#include <roughnessmap_fragment>',
-        `#include <roughnessmap_fragment>
-        if (bPillarGoldFillet > 0.01) {
-          roughnessFactor = mix(roughnessFactor, 0.24, bPillarGoldFillet * 0.88);
-        }
-        roughnessFactor = clamp(roughnessFactor + bPillarUpperSoot * 0.14, 0.20, 0.95);`,
-      )
-      .replace(
-        '#include <metalnessmap_fragment>',
-        `#include <metalnessmap_fragment>
-        if (bPillarGoldFillet > 0.01) {
-          metalnessFactor = mix(metalnessFactor, 0.88, bPillarGoldFillet * 0.88);
-        }`,
-      )
-      .replace(
-        '#include <aomap_fragment>',
-        `#include <aomap_fragment>
-        {
-          float pSeamMask = bPillarSeamAO * (1.0 - bPillarGoldFillet * 0.82);
-          float pSootAO = 1.0 - bPillarUpperSoot * 0.46;
-          float pAO = (1.0 - bPillarCylShadow * 0.66) * (1.0 - pSeamMask * 0.58) * pSootAO;
-          reflectedLight.indirectDiffuse *= pAO;
-          reflectedLight.indirectSpecular *= pAO;
-          reflectedLight.directDiffuse *= (1.0 - bPillarCylShadow * 0.56) * (1.0 - pSeamMask * 0.60) * (1.0 - bPillarUpperSoot * 0.40);
-        }`,
-      )
-      .replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>
-        {
-          vec3 wp = vPaintedWorldPos;
-          vec3 wn = normalize(vPaintedWorldNrm);
-          // Restrained brazier firelight bounce preserving crisp lapis/carnelian pigment hue + burnished gold fillet sheen
-          vec3 firePos = vec3(sign(wp.x) * 2.1, -2.35, -64.1);
-          vec3 toFire = firePos - wp;
-          float fireDist = length(toFire);
-          float fireFacing = max(dot(wn, normalize(toFire)), 0.0);
-          float innerPortalRim = smoothstep(-0.15, 0.85, -wn.x * sign(wp.x)) * smoothstep(0.05, 0.75, wn.z);
-          float lowerDadoMask = 1.0 - smoothstep(-2.05, -1.55, wp.y);
-          float upperRimMask = (1.0 - smoothstep(-0.48, 0.15, wp.y)) * smoothstep(-0.60, -0.45, wp.y);
-          float fireBounce = (1.0 - smoothstep(0.35, 2.00, fireDist)) * (0.30 + 0.70 * fireFacing) * lowerDadoMask;
-          float upperBounce = (0.28 + 0.72 * fireFacing) * upperRimMask * 0.24;
-          float upperSootVis = 1.0 - bPillarUpperSoot * 0.52;
-          totalEmissiveRadiance += vec3(0.26, 0.125, 0.026) * (fireBounce + upperBounce) * (0.25 + 0.75 * diffuseColor.rgb);
-          totalEmissiveRadiance += vec3(0.16, 0.10, 0.022) * bPillarGoldFillet * (0.45 + 0.55 * innerPortalRim + 0.40 * fireFacing) * (1.0 - bPillarCylShadow * 0.72) * upperSootVis;
-          totalEmissiveRadiance += vec3(0.10, 0.068, 0.024) * innerPortalRim * (0.25 + 0.75 * diffuseColor.rgb) * (1.0 - bPillarSeamAO * 0.76) * upperSootVis;
-        }`,
-      );
-  };
-  paintedPillar.customProgramCacheKey = () => 'bridge_painted_pillar_v9_rich_pigment_antique_fillets';
 
   const oilGutterStone = new THREE.MeshStandardMaterial({
     name: 'bridge_oil_gutter_stone',

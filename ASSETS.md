@@ -868,3 +868,11 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_fire_bowls_albedo.webp` (1,300 B) and `public/assets/bridge_keyroom/bridge_fire_bowls_emissive.webp` (3,418 B) — baked 256×256 cylindrical hammered antique bronze patina, flute, AO, and molten rim-catchlight maps replacing `fireBowlBronze.onBeforeCompile` (`-1` shader program).
 - `public/assets/bridge_keyroom/bridge_flame_plume.webp` (15,642 B) — baked 512×256 RGBA roaring multi-tongue flame core (left half) and outer tongue (right half) atlas replacing both `createPlumeMaterial` `ShaderMaterial`s (`-2` shader programs; `-3` shader programs total).
 - Loaded by `src/world/bridge/braziersFlamesLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
+
+### Blade Bridge Baked Painted Pillar Collars & Dados (`bridge_far_pillars_painted`, Ruling 537f / 538s)
+
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_albedo.webp` (49,042 B) — baked 512×512 3-strip mirror-symmetric sRGB lapis/carnelian/turquoise/gold pigment + cylindrical wrap shadow, seam AO, antique-gold fillets & soot patina atlas.
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_emissive.webp` (2,592 B) — baked 256×256 sRGB brazier firelight bounce & inner portal rim catchlight atlas.
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_orm.webp` (13,512 B) — baked 256×256 linear roughness (G) + metalness (B) atlas.
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_bump.webp` (8,810 B) — baked 256×256 linear bump height atlas (total 73,956 B across 4 files, replacing `paintedPillar.onBeforeCompile`, `-1` shader program).
+- Loaded by `src/world/bridge/farPillarsPaintedLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
