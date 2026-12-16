@@ -918,7 +918,11 @@ export class ScorpionRig {
         this.contactShadow.visible = false;
       } else {
         baseUpdateMatrix();
-        if (!this.contactShadow.visible) this.contactShadow.visible = true;
+        const showShadow =
+          this.restTuck < 0.99 && Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5;
+        if (this.contactShadow.visible !== showShadow) {
+          this.contactShadow.visible = showShadow;
+        }
       }
     };
 
@@ -1423,7 +1427,12 @@ export class ScorpionRig {
     this.contactShadow.scale.set(1 - 0.74 * tuck, 1, 1 - 0.30 * tuck);
     const shadowMat = this.contactShadow.material as THREE.MeshBasicMaterial;
     const hNorm = clamp((bodyY - GALLERY_FLOOR_Y) / SCORPION_HIP_HEIGHT_M, 0.25, 1.85);
-    shadowMat.opacity = clamp(1.0 - Math.max(0, hNorm - 1.0) * 0.22, 0.72, 1.0);
+    const emergeFade = clamp(1 - tuck, 0, 1);
+    shadowMat.opacity = clamp(1.0 - Math.max(0, hNorm - 1.0) * 0.22, 0.72, 1.0) * emergeFade;
+    this.contactShadow.visible =
+      emergeFade > 0.01 &&
+      Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5 &&
+      !this.shouldSinkDefeatedInEscape();
   }
 
   private computeRestTuckedFootWorld(leg: LegRuntime, out: THREE.Vector3): THREE.Vector3 {

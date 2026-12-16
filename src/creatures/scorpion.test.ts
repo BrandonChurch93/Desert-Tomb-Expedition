@@ -384,4 +384,28 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
 
     rig.dispose();
   });
+
+  it('hides unlit contact shadow while tucked at rest or flipped upside-down, and shows it once emerged', () => {
+    const rig = new ScorpionRig(showcaseConfig.seed);
+    const shadow = rig.root.getObjectByName('scorpion_contact_shadow') as THREE.Mesh;
+    expect(shadow).toBeTruthy();
+    const shadowMat = shadow.material as THREE.MeshBasicMaterial;
+
+    // Resting in dark end bay (restTuck = 1): must be hidden and zero opacity
+    expect(shadow.visible).toBe(false);
+    expect(shadowMat.opacity).toBe(0);
+
+    // Emerged fight state (restTuck = 0): must be visible at full grounded opacity
+    rig.setAction({ action: 'hiss', targetXZ: [0, -96] });
+    rig.step();
+    expect(shadow.visible).toBe(true);
+    expect(shadowMat.opacity).toBeGreaterThanOrEqual(0.72);
+
+    // Flipped upside-down carcass: contact shadow must hide on matrix update
+    rig.bodyGroup.rotation.z = Math.PI;
+    rig.bodyGroup.updateMatrix();
+    expect(shadow.visible).toBe(false);
+
+    rig.dispose();
+  });
 });
