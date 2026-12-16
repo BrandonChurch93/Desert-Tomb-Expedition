@@ -1331,7 +1331,9 @@ export class BlockoutSceneCore {
           if (this.disposed) return;
           if (!this.escapeUnit) await runSerializedLiveBuild('escape', () => this.buildEscapeArea());
           await this.escapeUnit?.escapeReady;
-          await this.prepareAndShowGroupTree(this.escapeUnit?.group);
+          if (this.escapeUnit && !this.disposed) {
+            this.escapeUnit.attachInPassWarmup(this.root);
+          }
         });
       default:
         return Promise.resolve();

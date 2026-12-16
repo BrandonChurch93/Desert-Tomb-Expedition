@@ -54,6 +54,12 @@ import {
 } from './nightSky';
 import { EscapeGalleryCollapseController } from './galleryCollapseFx';
 import {
+  createEscapeInPassWarmupDriver,
+  EscapePointLightBudgetController,
+  type EscapeInPassWarmupHandle,
+  type EscapeInPassWarmupOptions,
+} from './escapePointLightBudget';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -96,6 +102,10 @@ export interface EscapeUnitResult {
   readonly daylightShaftOuterMesh: THREE.Mesh;
   readonly daylightShaftCoreMesh: THREE.Mesh;
   readonly escapeReady: Promise<LoadedEscapeHeroAsset[]>;
+  readonly attachInPassWarmup: (
+    hostRoot: THREE.Object3D,
+    options?: EscapeInPassWarmupOptions,
+  ) => void;
   readonly setEscapeProgress: (p: number) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
@@ -205,6 +215,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   const lights: THREE.Light[] = [rescueSpotLight, moonLight];
   const nightAtmosphere = new EscapeNightAtmosphereController(seed);
   const galleryCollapseFx = new EscapeGalleryCollapseController(seed);
+  const pointLightBudget = new EscapePointLightBudgetController();
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
@@ -328,6 +339,14 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const waveHeave = Math.sin(t * 1.7 + seed * 0.31) * ESCAPE_SAND_FLOOD_RANGE.waveAmplitude * (0.3 + 0.7 * progress);
 
     geom.sandFloodInteriorMesh.position.y = ESCAPE_BOUNDS.floorLevelInterior + floodOffset + waveHeave;
+    const driftFloodUniform = (
+      geom.sandConesMesh.material as THREE.Material & {
+        userData?: { galleryDriftFloodY?: { value: number } };
+      }
+    )?.userData?.galleryDriftFloodY;
+    if (driftFloodUniform) {
+      driftFloodUniform.value = geom.sandFloodInteriorMesh.position.y;
+    }
     geom.sandFloodRampMesh.position.y =
       ESCAPE_RAMP_SAND_ZONE.centre[1] + floodOffset * 0.72 + waveHeave * 0.65;
 
@@ -429,6 +448,14 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
     nightAtmosphere.apply(group, atmosphereNightBlend, t, active ? progress : 0);
     galleryCollapseFx.apply(group, active, progress);
+    pointLightBudget.apply(group, active, eyePos);
+    // Confine exterior night moonLight to outdoors (smooth cubic ramp across the tomb
+    // doorway z in [-2.0, +0.5]) so cool blue moonlight never bleeds through closed roofs
+    // into Treasury, Burial, Gallery, Key Room, Bridge, Pillars, or Entry Ramp (Ruling 538ch).
+    const outdoorMoonRaw =
+      eyePos === null ? 1 : Math.max(0, Math.min(1, (eyePos[2] - -2.0) / 2.5));
+    const outdoorMoonFactor = outdoorMoonRaw * outdoorMoonRaw * (3 - 2 * outdoorMoonRaw);
+
     if (atmosphereNightBlend > 0.001) {
       // Smoothly swing moonlight across z = 9.5..15.5 m on the real walk (or progress 0.93..0.99
       // when eyePos is unset) so the tomb facade never jumps in lighting during the z ~ 8 m
@@ -469,8 +496,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         .setHex(ESCAPE_LIGHTING.nightMoon.color)
         .lerp(targetMoonColor, atmosphereNightBlend);
       moonLight.intensity =
-        ESCAPE_LIGHTING.nightMoon.intensity +
-        (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * atmosphereNightBlend;
+        (ESCAPE_LIGHTING.nightMoon.intensity +
+          (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * atmosphereNightBlend) *
+        outdoorMoonFactor;
       moonLight.position.set(
         ESCAPE_LIGHTING.nightMoon.position[0] +
           (targetMoonPosX - ESCAPE_LIGHTING.nightMoon.position[0]) * atmosphereNightBlend,
@@ -535,7 +563,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       materials.sandCurtain.opacity *= 1 - 0.56 * atmosphereNightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
-      moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;
+      moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity * outdoorMoonFactor;
       moonLight.position.set(
         ESCAPE_LIGHTING.nightMoon.position[0],
         ESCAPE_LIGHTING.nightMoon.position[1],
@@ -576,6 +604,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const setEyePosition = (pos: readonly [number, number, number] | null): void => {
     eyePos = pos;
+    applyState(lastTime);
   };
 
   const setActive = (nextActive: boolean): void => {
@@ -701,10 +730,25 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     return loaded;
   });
 
+  let inPassWarmup: EscapeInPassWarmupHandle | null = null;
+  const attachInPassWarmup = (
+    hostRoot: THREE.Object3D,
+    warmupOptions?: EscapeInPassWarmupOptions,
+  ): void => {
+    if (disposed || inPassWarmup) return;
+    inPassWarmup = createEscapeInPassWarmupDriver(group, warmupOptions);
+    if (inPassWarmup.getRemaining() > 0) {
+      hostRoot.add(inPassWarmup.driver);
+    }
+  };
+
   const dispose = (): void => {
     disposed = true;
+    inPassWarmup?.dispose();
+    inPassWarmup = null;
     nightAtmosphere.dispose();
     galleryCollapseFx.dispose();
+    pointLightBudget.dispose();
     collapseAssets?.dispose();
     collapseAssets = null;
     debrisSparksAsset?.dispose();
@@ -733,6 +777,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     daylightShaftOuterMesh: geom.daylightShaftOuterMesh,
     daylightShaftCoreMesh: geom.daylightShaftCoreMesh,
     escapeReady,
+    attachInPassWarmup,
     setEscapeProgress,
     setEyePosition,
     getEscapeProgress: () => progress,

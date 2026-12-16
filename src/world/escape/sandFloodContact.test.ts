@@ -38,4 +38,31 @@ describe('escape sand flood floor contact (Ruling 513h D7)', () => {
     expect(minWalkableY).toBeGreaterThan(ESCAPE_BOUNDS.floorLevelInterior);
     unit.dispose();
   });
+
+  it('joins Burial, doorway threshold, and Gallery sand flood flush across z = -105.0 and -104.5 (Ruling 538cc #4)', () => {
+    for (const tier of ['rough', 'film'] as const) {
+      const unit = buildEscapeUnit({ seed: 1, tier });
+      const geo = unit.sandFloodInteriorMesh.geometry;
+      const pos = geo.getAttribute('position');
+      const uv = geo.getAttribute('uv');
+
+      const expectedY = (x: number, z: number): number =>
+        0.055 + 0.018 * Math.sin(x * 1.45 + z * 0.75) + 0.012 * Math.cos(x * 2.1 - z * 1.15);
+
+      let checkedBoundaryVerts = 0;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        if (Math.abs(x) <= 1.01 && (Math.abs(z - -105.0) < 1e-4 || Math.abs(z - -104.5) < 1e-4)) {
+          checkedBoundaryVerts += 1;
+          expect(Math.abs(y - expectedY(x, z))).toBeLessThan(1e-4);
+          expect(Math.abs(uv.getX(i) - x * 0.35)).toBeLessThan(1e-4);
+          expect(Math.abs(uv.getY(i) - z * 0.35)).toBeLessThan(1e-4);
+        }
+      }
+      expect(checkedBoundaryVerts).toBeGreaterThanOrEqual(10);
+      unit.dispose();
+    }
+  });
 });
