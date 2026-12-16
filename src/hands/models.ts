@@ -654,7 +654,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     const sy = 0.115 + u3 * 0.115;
     const fade = Math.max(0.22, 1 - u3 * 0.78);
     const sz = (0.0024 + (i % 2) * 0.0007) * (0.60 + 0.40 * fade);
-    const spGeo = new THREE.SphereGeometry(sz, 6, 5);
+    const spGeoRaw = new THREE.SphereGeometry(sz, 6, 5);
+    const spGeo = mergeGeometries([spGeoRaw]);
+    spGeoRaw.dispose();
     const spMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(6.0 * fade, 2.4 * fade * fade, 0.30 * fade),
       map: flameMaps.glow,

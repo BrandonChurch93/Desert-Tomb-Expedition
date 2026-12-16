@@ -6,6 +6,7 @@ import type { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { describe, expect, it } from 'vitest';
 import { isPartStandIn } from '../parts/register';
 import { HERO_TOOL_SPECS, loadHeroTool, type HeroToolId } from './heroLoader';
+import { buildPitchTorch } from './models';
 
 const EXPECTED_PART_IDS: Record<HeroToolId, string> = {
   torch: 'hands.in-the-hand-torch',
@@ -77,6 +78,28 @@ describe('loadHeroTool() partId and stand-in metadata', () => {
       } finally {
         loaded.dispose();
       }
+    }
+  });
+
+  it('builds torch_sparks with normalized BufferGeometry and loaded-map slot (no SphereGeometry primitive)', () => {
+    const torch = buildPitchTorch({ seed: 42 });
+    try {
+      const sparks = torch.root.getObjectByName('torch_sparks');
+      expect(sparks).toBeTruthy();
+      const dots: THREE.Mesh[] = [];
+      sparks!.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) dots.push(obj);
+      });
+      expect(dots.length).toBe(8);
+      for (const dot of dots) {
+        expect(dot.geometry.type).toBe('BufferGeometry');
+        expect(dot.geometry.getAttribute('position')?.count ?? 0).toBeGreaterThan(0);
+        expect(dot.geometry.getAttribute('uv')?.count ?? 0).toBeGreaterThan(0);
+        const mat = dot.material as THREE.MeshBasicMaterial;
+        expect(mat.map).toBeInstanceOf(THREE.Texture);
+      }
+    } finally {
+      torch.dispose();
     }
   });
 });
