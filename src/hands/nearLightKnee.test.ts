@@ -55,7 +55,33 @@ describe('near-light knee for hands and held tools', () => {
     expect(shader.fragmentShader.match(/uniform float uNearLightKnee;/g)?.length).toBe(1);
     expect(shader.fragmentShader.indexOf('kneeMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
     expect(material.emissive.getHex()).toBe(0);
-    expect(material.customProgramCacheKey()).toBe('near_light_knee_v8_none_1.00');
+    expect(material.customProgramCacheKey()).toBe('near_light_knee_v8');
+  });
+
+  it('shares one program cache key across torch and tool roles while keeping independent uniforms', () => {
+    setCarriedFlameBurning(true);
+    const torchMat = new THREE.MeshPhysicalMaterial();
+    const prybarMat = new THREE.MeshPhysicalMaterial();
+    applyNearLightKnee(torchMat, 0.50, 0.26, 'torch', 0.78);
+    applyNearLightKnee(prybarMat, 0.82, 0.26, 'tool', 0.65);
+    expect(torchMat.customProgramCacheKey()).toBe(prybarMat.customProgramCacheKey());
+
+    const mkShader = () => ({
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: 'void main() {\n#include <begin_vertex>\n}',
+      fragmentShader: 'void main() {\n#include <opaque_fragment>\n}',
+    });
+    const torchShader = mkShader();
+    const prybarShader = mkShader();
+    (torchMat.onBeforeCompile as unknown as (s: typeof torchShader) => void)(torchShader);
+    (prybarMat.onBeforeCompile as unknown as (s: typeof prybarShader) => void)(prybarShader);
+    expect(torchShader.vertexShader).toBe(prybarShader.vertexShader);
+    expect(torchShader.fragmentShader).toBe(prybarShader.fragmentShader);
+    expect(torchShader.uniforms.uIsTorchRole.value).toBe(1);
+    expect(prybarShader.uniforms.uIsTorchRole.value).toBe(0);
+    expect(torchShader.uniforms.uChromaKeep.value).toBe(0.78);
+    expect(prybarShader.uniforms.uChromaKeep.value).toBe(0.65);
+    setCarriedFlameBurning(false);
   });
 
   it('takes the share only while the carried flame burns', () => {

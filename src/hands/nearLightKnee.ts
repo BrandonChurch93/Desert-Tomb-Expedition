@@ -168,7 +168,10 @@ export function applyNearLightKnee(
   material.userData.nearLightKneeCeiling = ceiling;
   material.userData.nearLightShare = share;
   material.userData.torchSelfLightRole = role;
-  material.customProgramCacheKey = () => `near_light_knee_v8_${role}_${chromaKeep.toFixed(2)}`;
+  // All role and chromaKeep differences are passed as uniforms (uIsTorchRole, uIsHandRole,
+  // uTorchHeadBurnGain, uTorchBounceGain, uChromaKeep), so every near-light-kneed material
+  // produces identical GLSL and can share one compiled WebGL program per base material type.
+  material.customProgramCacheKey = () => 'near_light_knee_v8';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNearLightKnee = uniform;
     shader.uniforms.uNearLightShare = shareUniform;

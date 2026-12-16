@@ -16,6 +16,7 @@ import { isPartStandIn } from '../parts/register';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { waitForSharedFlameMaps } from './flameMaps';
+import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
 import type { ToolId } from '../walk/state-table';
 
 export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' | 'jewel';
@@ -1184,12 +1185,18 @@ export async function upgradeBlockoutToolsInBrowser(
     for (const item of loaded) item.dispose();
     return [];
   }
+  let upgradedAny = false;
   for (const item of loaded) {
     if (item.spec.id === 'jewel') continue;
     const targetRoot = toolMeshes.get(item.spec.id);
     if (targetRoot) {
       upgradeToolRootWithHero(targetRoot, item);
+      upgradedAny = true;
     }
   }
+  if (upgradedAny) {
+    handsShaderWarmupSlicer.noteMountedProgram();
+  }
+  await handsShaderWarmupSlicer.waitUntilComplete();
   return loaded;
 }
