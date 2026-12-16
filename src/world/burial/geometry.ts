@@ -650,12 +650,13 @@ export function buildBurialGeometry(
         });
       }
     }
-    registerMesh(
+    const sandVentTrickleMesh = registerMesh(
       mergeGeometryParts(trickleParts),
       materials.sandVentTrickle,
       'burial_sand_vents_trickle',
       { kind: 'effect' },
     );
+    sandVentTrickleMesh.renderOrder = 4;
   }
 
   // 9. Stepped dais (upper platform + lower step) & stone fire troughs
@@ -1411,6 +1412,7 @@ export function buildBurialGeometry(
     'burial_dust_motes',
     { kind: 'effect' },
   );
+  dustMotesMesh.renderOrder = 6;
   meshes.push(dustMotesMesh);
 
   return {
