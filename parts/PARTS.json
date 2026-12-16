@@ -3452,6 +3452,144 @@
           "sourceBranch": "candidate/keyroom-ceiling-cavity-512k",
           "sourceCommit": "6afa297dece48da8f1ae06536eb6f2ba492d5380",
           "note": "Deterministic 264-tri chamfered trap-shaft masonry & soffit beam GLB (public/assets/keyroom/ceiling_cavity.glb, 26,004 B, 2-run SHA-256 verified) paired with existing deferred sandstone ashlar map (public/assets/bridge_keyroom/blocks_albedo.png), loaded by src/world/keyroom/ceilingCavityLoader.ts and tagged via userData.partId without touching src/parts/register.ts (Ruling 512k / 516b)"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.recess-chain-iron",
+          "name": "Gear recess counterweight suspension chain",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 6; added parts-list row under Ruling 538bg",
+          "files": [
+            {
+              "path": "public/assets/keyroom/iron_hardware.glb",
+              "sha256": "71edd4e203d3275530c0df070c0ce0505be963b4fa20e75fda1f274411ce8f9e",
+              "bytes": 169284
+            },
+            {
+              "path": "public/assets/keyroom/forged_iron_albedo.webp",
+              "sha256": "ce44294b534a3b1185f8689118ec637c3efc1c375e542568cb804200cbac0f3d",
+              "bytes": 1610
+            },
+            {
+              "path": "public/assets/keyroom/forged_iron_roughness.webp",
+              "sha256": "1a065e6c90c7e8728d27e8689346669da6d6c87620482cb24c51f6f0874bb561",
+              "bytes": 3586
+            },
+            {
+              "path": "public/assets/keyroom/forged_iron_bump.webp",
+              "sha256": "4f3a51cddb763c5923c3213e603f61adc1f129aa500d661ea5505a46a23ad753",
+              "bytes": 5872
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_remaining_standins.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "8efcff0c699f03c655fad66f0828ffe8bdb6f0152694ae13b465ccb8749c6f68",
+            "src/world/keyroom/materials.ts": "dca0c8e9c22c23deb365a2222713a950c7c4c3c4883ccbdd9edc0aa311be0e3a"
+          },
+          "note": "Deterministic forged-iron chain/hardware GLB (public/assets/keyroom/iron_hardware.glb) and 256x256 WebP PBR maps (forged_iron_{albedo,roughness,bump}.webp) built by pipeline/keyroom/build_remaining_standins.mjs and loaded by src/world/keyroom/remainingStandinsLoader.ts (Ruling 538bg).",
+          "sourceBranch": "candidate/keyroom-iron-hardware-538bg",
+          "sourceCommit": "260bd90093e1efb6c5bbab11dea19d5714328a40"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.exit-inner-reveal",
+          "name": "Key room far exit doorway carved sandstone inner reveal",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 6; added parts-list row under Ruling 538bg",
+          "files": [
+            {
+              "path": "public/assets/keyroom/exit_inner_reveal.glb",
+              "sha256": "b1f5f4a9082eceb3cb0528b50c653e3cb4af437eb88f816a30e6d74e6f3cc55d",
+              "bytes": 15040
+            },
+            {
+              "path": "public/assets/keyroom/exit_reveal_albedo.webp",
+              "sha256": "0682b34464fb945ee4320dd6ce950eeef5f2bfa09f1d33c00956cb77906fb2f3",
+              "bytes": 9320
+            },
+            {
+              "path": "public/assets/keyroom/exit_reveal_bump.webp",
+              "sha256": "4a3409b79bab308552c7a81a9d7f838458cf928726f7516cd951e5b8230522fc",
+              "bytes": 8792
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_remaining_standins.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "8efcff0c699f03c655fad66f0828ffe8bdb6f0152694ae13b465ccb8749c6f68",
+            "src/world/keyroom/materials.ts": "dca0c8e9c22c23deb365a2222713a950c7c4c3c4883ccbdd9edc0aa311be0e3a"
+          },
+          "note": "Deterministic carved sandstone inner reveal GLB (public/assets/keyroom/exit_inner_reveal.glb) and 256x256 WebP ashlar albedo/bump maps built by pipeline/keyroom/build_remaining_standins.mjs and loaded by src/world/keyroom/remainingStandinsLoader.ts (Ruling 538bg).",
+          "sourceBranch": "candidate/keyroom-iron-hardware-538bg",
+          "sourceCommit": "260bd90093e1efb6c5bbab11dea19d5714328a40"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.left-wall-seam-masonry",
+          "name": "Key room left wall gear-recess seam masonry backing",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 6; added parts-list row under Ruling 538bg",
+          "files": [
+            {
+              "path": "public/assets/keyroom/left_wall_seam_masonry.glb",
+              "sha256": "f6b5c5127a35e9484ddb0de88aed9f3cfd28d09b2e6c8a9891045abe622c966f",
+              "bytes": 3448
+            },
+            {
+              "path": "public/assets/keyroom/shell_ashlar_albedo.webp",
+              "sha256": "88167a0df93fdae93aaf3f84aae76f1019c6d0f26adbd142f83a806254b4b269"
+            },
+            {
+              "path": "public/assets/keyroom/shell_ashlar_normal.webp",
+              "sha256": "108b0a4ee22a23c8bdf88f7848239d583615d4c6cbd3e01c141a90a4bb9c6c50"
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_remaining_standins.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "8efcff0c699f03c655fad66f0828ffe8bdb6f0152694ae13b465ccb8749c6f68",
+            "src/world/keyroom/materials.ts": "dca0c8e9c22c23deb365a2222713a950c7c4c3c4883ccbdd9edc0aa311be0e3a"
+          },
+          "note": "Deterministic left-wall seam masonry GLB (public/assets/keyroom/left_wall_seam_masonry.glb) reusing hosted shell_ashlar WebP maps, built by pipeline/keyroom/build_remaining_standins.mjs and loaded by src/world/keyroom/remainingStandinsLoader.ts (Ruling 538bg).",
+          "sourceBranch": "candidate/keyroom-iron-hardware-538bg",
+          "sourceCommit": "260bd90093e1efb6c5bbab11dea19d5714328a40"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.key-contact-shadow",
+          "name": "Key room pedestal bronze key contact shadow",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 6; added parts-list row under Ruling 538bg",
+          "files": [
+            {
+              "path": "public/assets/keyroom/key_contact_shadow.glb",
+              "sha256": "e3b084208935f9f95e097f3b605802a16c5badc56436ee73c61ed8f97a7d6d5f",
+              "bytes": 1152
+            },
+            {
+              "path": "public/assets/keyroom/key_contact_shadow.webp",
+              "sha256": "f4ebeb59e25fb6e6ff753dad428cdb2c01b063d9b2600eb2bbac07e1eccfcc82",
+              "bytes": 3974
+            }
+          ],
+          "keptScripts": [
+            "pipeline/keyroom/build_remaining_standins.mjs"
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "8efcff0c699f03c655fad66f0828ffe8bdb6f0152694ae13b465ccb8749c6f68",
+            "src/world/keyroom/materials.ts": "dca0c8e9c22c23deb365a2222713a950c7c4c3c4883ccbdd9edc0aa311be0e3a"
+          },
+          "note": "Deterministic pedestal key contact shadow GLB (public/assets/keyroom/key_contact_shadow.glb) and baked 128x64 RGBA WebP map built by pipeline/keyroom/build_remaining_standins.mjs and loaded by src/world/keyroom/remainingStandinsLoader.ts (Ruling 538bg).",
+          "sourceBranch": "candidate/keyroom-iron-hardware-538bg",
+          "sourceCommit": "260bd90093e1efb6c5bbab11dea19d5714328a40"
         }
       ]
     },

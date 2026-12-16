@@ -45,6 +45,10 @@ import {
   type LoadedKeyroomExitHazeAsset,
 } from './exitHazeLoader';
 import {
+  loadKeyroomRemainingAssets,
+  type LoadedKeyroomRemainingAssets,
+} from './remainingStandinsLoader';
+import {
   loadKeyroomSlabMonolithAsset,
   type LoadedKeyroomSlabMonolithAsset,
 } from './slabMonolithLoader';
@@ -611,6 +615,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let loadedRecessSill: LoadedKeyroomRecessSillAsset | null = null;
   let loadedRightSandMound: LoadedKeyroomRightSandMoundAsset | null = null;
   let loadedTorchSoot: LoadedKeyroomTorchSootAsset | null = null;
+  let loadedRemaining: LoadedKeyroomRemainingAssets | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1139,7 +1144,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, recessSillAsset, rightSandMoundAsset, torchSootAsset] = await Promise.all([
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, recessSillAsset, rightSandMoundAsset, torchSootAsset, remainingAssets] = await Promise.all([
               loadKeyroomCeilingCavityAsset().catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
                 return null;
@@ -1180,6 +1185,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.torchSoot] load failed, keeping fallback:', err);
                 return null;
               }),
+              loadKeyroomRemainingAssets().catch((err) => {
+                console.warn('[keyroom.remaining] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
@@ -1193,6 +1202,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               recessSillAsset?.dispose();
               rightSandMoundAsset?.dispose();
               torchSootAsset?.dispose();
+              remainingAssets?.dispose();
               return false;
             }
             if (recessSillAsset) {
@@ -1323,6 +1333,98 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.26 : 0.0;
               materials.sandCurtain.needsUpdate = true;
             }
+            if (remainingAssets) {
+              loadedRemaining = remainingAssets;
+              materials.forgedIron.map = remainingAssets.forgedIronAlbedo;
+              materials.forgedIron.roughnessMap = remainingAssets.forgedIronRoughness;
+              materials.forgedIron.bumpMap = remainingAssets.forgedIronBump;
+              materials.forgedIron.needsUpdate = true;
+              const ironTargets: Array<[string, string]> = [
+                ['keyroom_chains_iron', 'keyroom.spiked-ceiling-slab'],
+                ['keyroom_counterweights_iron', 'keyroom.spiked-ceiling-slab'],
+                ['keyroom_slab_chains_iron', 'keyroom.spiked-ceiling-slab'],
+                ['keyroom_recess_chain_iron', 'keyroom.recess-chain-iron'],
+              ];
+              for (const [meshName, partId] of ironTargets) {
+                const geo = remainingAssets.ironMeshes[meshName];
+                const mesh = group.getObjectByName(meshName);
+                if (geo && mesh instanceof THREE.Mesh) {
+                  mesh.geometry.dispose();
+                  mesh.geometry = geo;
+                  mesh.userData = {
+                    ...mesh.userData,
+                    isStandIn: false,
+                    standin: false,
+                    blenderMade: true,
+                    partId,
+                  };
+                }
+              }
+              const exitRevealMesh = group.getObjectByName('keyroom_exit_inner_reveal');
+              if (exitRevealMesh instanceof THREE.Mesh) {
+                exitRevealMesh.geometry.dispose();
+                exitRevealMesh.geometry = remainingAssets.exitInnerRevealGeo;
+                materials.fixedCeiling.map = remainingAssets.exitRevealAlbedo;
+                materials.fixedCeiling.bumpMap = remainingAssets.exitRevealBump;
+                materials.fixedCeiling.needsUpdate = true;
+                exitRevealMesh.userData = {
+                  ...exitRevealMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.exit-inner-reveal',
+                };
+              }
+              const seamMesh = group.getObjectByName('keyroom_left_wall_seam_masonry');
+              if (seamMesh instanceof THREE.Mesh) {
+                seamMesh.geometry.dispose();
+                seamMesh.geometry = remainingAssets.leftWallSeamGeo;
+                seamMesh.userData = {
+                  ...seamMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.left-wall-seam-masonry',
+                };
+              }
+              const keyShadowMesh = group.getObjectByName('keyroom_key_contact_shadow');
+              if (keyShadowMesh instanceof THREE.Mesh) {
+                keyShadowMesh.geometry.dispose();
+                keyShadowMesh.geometry = remainingAssets.keyContactShadowGeo;
+                materials.keyContactShadow.map = remainingAssets.keyContactShadowMap;
+                materials.keyContactShadow.needsUpdate = true;
+                keyShadowMesh.userData = {
+                  ...keyShadowMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.key-contact-shadow',
+                };
+              }
+              const cobwebsMesh = group.getObjectByName('keyroom_cobwebs');
+              if (cobwebsMesh instanceof THREE.Mesh) {
+                cobwebsMesh.geometry.dispose();
+                cobwebsMesh.geometry = remainingAssets.cobwebsGeo;
+                const bakedWebMat = new THREE.MeshLambertMaterial({
+                  name: 'keyroom_cobweb_baked',
+                  map: remainingAssets.cobwebThreadsMap,
+                  color: 0xa89578,
+                  transparent: true,
+                  opacity: 0.19,
+                  side: THREE.DoubleSide,
+                  depthWrite: false,
+                });
+                clonedShellMaterials.push(bakedWebMat);
+                cobwebsMesh.material = bakedWebMat;
+                cobwebsMesh.userData = {
+                  ...cobwebsMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'ramp.cobwebs',
+                };
+              }
+            }
             return true;
           })
           .catch((err) => {
@@ -1353,6 +1455,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedRightSandMound = null;
     loadedTorchSoot?.dispose();
     loadedTorchSoot = null;
+    loadedRemaining?.dispose();
+    loadedRemaining = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
