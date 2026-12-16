@@ -929,3 +929,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 ### Burial Chamber Ceiling Haze (`burial.chamber-haze`, Ruling 538ag / 538bp)
 
 - `public/assets/burial/chamber/burial_chamber_haze.glb` (2,016 B, 25 verts, 32 tris, 1 draw call) and `public/assets/burial/chamber/burial_chamber_haze.webp` (5,912 B, 256×256 lossless linear RGBA ceiling haze map) — deterministic offline-built ceiling smoke haze (`pipeline/burial/build_chamber_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/chamberHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).
+
+### Burial Chamber Built Floor Rubble Scatter (`burial.floor-rubble-scatter`, Ruling 538bj)
+
+- `public/assets/burial/chamber/burial_floor_rubble.glb` (76,112 B, 1,800 verts, 2,880 tris, 1 draw call, SHA-256 `636cadf7c5592783689b1de24f1243a1921ae6266cdaed03f3337e2f7d63ea81`) — 180 faceted fractured-limestone and charcoal-ash rubble chips grounded to the exact dais, lower step, and foreground flagstone planes (`y = -3.00, -3.25, -3.50`), replacing procedural `OctahedronGeometry` + `mergeGeometries` in `src/world/burial/chamber/loader.ts`. Built deterministically by `pipeline/burial/build_floor_rubble.py` (zero `bpy`, 2-run SHA-256 identical).
+- `public/assets/burial/chamber/burial_floor_rubble_albedo.webp` (3,970 B, 128×128 sRGB WebP, SHA-256 `eb5bf8754e6678ee6ecc25c1228d09c83b57a92b323f55fc6ee0aaab146f6f4b`) — weathered tomb limestone and charcoal-fleck albedo map (`THREE.MeshLambertMaterial`, `0` new shader programs, deferred behind tomb door, `0 B` added to first download).
