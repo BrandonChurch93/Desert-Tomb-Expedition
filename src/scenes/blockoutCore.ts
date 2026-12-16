@@ -1170,21 +1170,31 @@ export class BlockoutSceneCore {
     this.prefetchChainStarted = true;
     void (async () => {
       if (this.disposed) return;
+      const delay = (ms: number): Promise<void> =>
+        new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, ms);
+          if (typeof timer === 'object' && timer !== null && 'unref' in timer) {
+            (timer as { unref?: () => void }).unref?.();
+          }
+        });
       const waitUpTo = (p: Promise<void>, ms: number): Promise<void> => {
         let timer: ReturnType<typeof setTimeout> | null = null;
-        const delay = new Promise<void>((resolve) => {
+        const timeout = new Promise<void>((resolve) => {
           timer = setTimeout(resolve, ms);
         });
-        return Promise.race([p, delay]).finally(() => {
+        return Promise.race([p, timeout]).finally(() => {
           if (timer !== null) clearTimeout(timer);
         });
       };
       // Stage 1-2 (Doors 1-4): give ramp_corridors 6 s solo, overlap pillars_treasury until both
       // Door 1 and Door 2 are ready (~11 s), then give bridge_keyroom a 3 s head start before
       // gallery_hall and gallery_kings_near join so Doors 1-4 all clear cleanly ahead of a
-      // non-stop 3.5 m/s walker (Ruling 498o).
+      // non-stop 3.5 m/s walker (Ruling 498o). Keep pillars_treasury out of the first 2.0 s after
+      // first camp frame on fast links (Ruling 538bc Cause 3) without delaying slower links where
+      // ramp_corridors already exceeds 2.2 s.
+      const campFirstWindowHold = delay(2200);
       const rampP = this.triggerGroupById('ramp_corridors', null);
-      await waitUpTo(rampP, 6000);
+      await Promise.all([waitUpTo(rampP, 6000), campFirstWindowHold]);
       if (this.disposed) return;
       const pillarsP = this.triggerGroupById('pillars_treasury', null);
       await Promise.all([rampP, pillarsP]);
