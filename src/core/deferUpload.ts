@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { realNowMs } from './realtime';
+import { initializeObjectTextures, runWarmupJitDraw } from '../scene/roomWarmup';
 
 /**
  * Time budget (in ms) per animation frame for live-mode background GLB parses, room builds,
@@ -239,7 +240,7 @@ export async function spreadTextureUploads(
   await Promise.all(promises);
 }
 
-function collectUncompiledMeshes(root: THREE.Object3D): THREE.Mesh[] {
+function collectUncompiledMeshes(root: THREE.Object3D, skipCompiledCache = false): THREE.Mesh[] {
   const seen = new Set<THREE.Material>();
   const meshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
@@ -248,7 +249,7 @@ function collectUncompiledMeshes(root: THREE.Object3D): THREE.Mesh[] {
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     let hasNew = false;
     for (const mat of mats) {
-      if (mat && !seen.has(mat) && !compiledMaterials.has(mat)) {
+      if (mat && !seen.has(mat) && (skipCompiledCache || !compiledMaterials.has(mat))) {
         seen.add(mat);
         hasNew = true;
       }
@@ -311,5 +312,77 @@ export async function spreadGroupWarmup(
     }
   } catch {
     // Ignore compile errors for transient meshes; Three.js compiles on first draw.
+  }
+}
+
+/**
+ * Time-sliced shader + texture + 4x4 offscreen PSO JIT warm-up for a hidden deferred group
+ * at the active scene light count (including any lights inside `root` itself once shown).
+ * Temporarily makes `root` (and its ancestors) visible only during each offscreen compile/JIT
+ * slice and restores every `.visible` and `layers.mask` in `finally` before yielding to the
+ * next animation frame.
+ */
+export async function spreadGroupWarmupSliced(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  root: THREE.Object3D,
+  batchSize = 4,
+  isDisposed?: () => boolean,
+  onBeforeSlice?: () => void,
+  onAfterSlice?: () => void,
+): Promise<void> {
+  if (typeof window === 'undefined' || isDisposed?.()) return;
+  const meshes = collectUncompiledMeshes(root, true);
+  if (meshes.length === 0) return;
+  const step = Math.max(1, batchSize);
+  for (let i = 0; i < meshes.length; i += step) {
+    if (isDisposed?.()) return;
+    const slice = meshes.slice(i, i + step);
+    const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+    const seenVis = new Set<THREE.Object3D>();
+    const revealAncestors = (obj: THREE.Object3D): void => {
+      let cur: THREE.Object3D | null = obj;
+      while (cur) {
+        if (!cur.visible && !seenVis.has(cur)) {
+          seenVis.add(cur);
+          savedVis.push({ obj: cur, visible: cur.visible });
+          cur.visible = true;
+        }
+        cur = cur.parent;
+      }
+    };
+    const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+    try {
+      revealAncestors(root);
+      onBeforeSlice?.();
+      for (const mesh of slice) {
+        revealAncestors(mesh);
+        if (mesh.layers.mask === 0) {
+          savedMasks.push({ obj: mesh, mask: mesh.layers.mask });
+          mesh.layers.mask = camera.layers.mask;
+        }
+        if (typeof renderer.compileAsync === 'function') {
+          void renderer.compileAsync(mesh, camera, scene).catch(() => {});
+        } else if (typeof renderer.compile === 'function') {
+          renderer.compile(mesh, camera, scene);
+        }
+        initializeObjectTextures(renderer, mesh);
+      }
+      runWarmupJitDraw(renderer, scene, camera, slice, false);
+    } catch {
+      // Ignore transient warmup errors; Three.js compiles on first draw.
+    } finally {
+      onAfterSlice?.();
+      for (const entry of savedMasks) {
+        entry.obj.layers.mask = entry.mask;
+      }
+      for (const entry of savedVis) {
+        entry.obj.visible = entry.visible;
+      }
+    }
+    if (i + step < meshes.length) {
+      await yieldAnimationFrame();
+    }
   }
 }

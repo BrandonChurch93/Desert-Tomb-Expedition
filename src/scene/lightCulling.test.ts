@@ -5,6 +5,7 @@ import {
   ConstantPointLightPool,
   isDeepInteriorWarmupObject,
   pointLightTargetForVisibility,
+  PRE_BRIDGE_MASKED_LIGHT_AREAS,
 } from './lightCulling';
 import type { CullBounds } from './roomCulling';
 
@@ -212,6 +213,37 @@ describe('ConstantPointLightPool', () => {
     expect(countCameraVisiblePointLights(scene, cam)).toBe(CONSTANT_POINT_LIGHT_TARGET);
 
     pool.restore();
+    pool.dispose();
+  });
+
+  it('masks PointLights in distant interior areas (7/8/9) during pre-Bridge draws and restores them cleanly', () => {
+    const scene = new THREE.Scene();
+    const pool = new ConstantPointLightPool(scene, CONSTANT_POINT_LIGHT_TARGET);
+
+    const pillarsGroup = new THREE.Group();
+    pillarsGroup.userData = { areaId: '4' };
+    const pillarsLight = new THREE.PointLight(0xffaa66, 2, 12, 2);
+    pillarsGroup.add(pillarsLight);
+    scene.add(pillarsGroup);
+
+    const burialGroup = new THREE.Group();
+    burialGroup.userData = { areaId: '8' };
+    const burialLight = new THREE.PointLight(0xffdd88, 2, 10, 2);
+    burialGroup.add(burialLight);
+    scene.add(burialGroup);
+
+    const cam = makeCamera([0, 0, -40], [0, 0, -52]);
+    expect(countCameraVisiblePointLights(scene, cam)).toBe(2);
+
+    pool.maskAreaLights(PRE_BRIDGE_MASKED_LIGHT_AREAS);
+    expect(pillarsLight.layers.mask).toBe(1);
+    expect(burialLight.layers.mask).toBe(0);
+    expect(countCameraVisiblePointLights(scene, cam)).toBe(1);
+
+    pool.restore();
+    expect(pillarsLight.layers.mask).toBe(1);
+    expect(burialLight.layers.mask).toBe(1);
+    expect(countCameraVisiblePointLights(scene, cam)).toBe(2);
     pool.dispose();
   });
 });
