@@ -523,4 +523,88 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('hides camp_ground_shadows during night escape even when mounted via intermediate root group and engine replaces scene.onBeforeRender', async () => {
+    const loaderNames = [
+      'loadCampMapStones',
+      'loadCampSandDunes',
+      'loadCampRedRockCliffs',
+      'loadCampSunShape',
+      'loadCampRolledMaps',
+      'loadCampMetalCans',
+      'loadCampTentBarrel',
+      'loadCampCanvasTent',
+      'loadCampClosedCrates',
+      'loadCampMapTable',
+      'loadCampOpenCrate',
+      'loadCampFlatMap',
+      'loadCampOilLamp',
+      'loadCampShovel',
+      'loadCampDesertPebbles',
+    ] as const;
+
+    const makeStubAsset = (name: string) => {
+      const g = new THREE.Group();
+      g.name = name;
+      return { group: g, meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} };
+    };
+
+    vi.stubGlobal('window', { location: { search: '' } });
+    try {
+      const spies = loaderNames.map((fn) =>
+        vi.spyOn(campLoader, fn).mockResolvedValue(makeStubAsset(`${fn}_stub`) as never),
+      );
+
+      // Mirror engine startup: camp.group is added to blockout.root before blockout.root
+      // is added to THREE.Scene, and engine replaces scene.onBeforeRender after mounting.
+      const blockoutRoot = new THREE.Group();
+      const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+      blockoutRoot.add(camp.group);
+      await camp.assetsReady;
+
+      const shadows = camp.group.getObjectByName('camp_ground_shadows') as THREE.Mesh;
+      expect(shadows.visible).toBe(true);
+      expect((shadows.material as THREE.MeshBasicMaterial).fog).toBe(false);
+
+      const scene = new THREE.Scene();
+      scene.add(blockoutRoot);
+      const engineBeforeRender = vi.fn();
+      scene.onBeforeRender = engineBeforeRender;
+
+      // Escape night starts without calling camp.update() first (e.g. still('escape.s13b'))
+      scene.userData.escapeNightBlend = 1.0;
+      const cam = new THREE.PerspectiveCamera();
+      shadows.onBeforeRender(
+        {} as THREE.WebGLRenderer,
+        scene,
+        cam,
+        shadows.geometry,
+        shadows.material as THREE.Material,
+        null as never,
+      );
+
+      expect(shadows.visible).toBe(false);
+      expect(shadows.geometry.drawRange.count).toBe(0);
+
+      // Returning to daylight restores ground shadows via the chained scene.onBeforeRender hook
+      scene.userData.escapeNightBlend = 0.0;
+      scene.onBeforeRender(
+        {} as THREE.WebGLRenderer,
+        scene,
+        cam,
+        shadows.geometry,
+        shadows.material as THREE.Material,
+        null as never,
+      );
+      expect(shadows.visible).toBe(true);
+      expect(shadows.geometry.drawRange.count).toBe(Infinity);
+      expect(engineBeforeRender).toHaveBeenCalledTimes(1);
+
+      camp.dispose();
+      expect(scene.onBeforeRender).toBe(engineBeforeRender);
+      for (const s of spies) s.mockRestore();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

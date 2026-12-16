@@ -37,6 +37,7 @@ export function createCampMaterials(
     blendSrcAlpha: THREE.ZeroFactor,
     blendDstAlpha: THREE.OneFactor,
     toneMapped: false,
+    fog: false,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,

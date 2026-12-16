@@ -336,6 +336,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   let hookedScene: THREE.Object3D | null = null;
   let prevSceneBeforeRender: THREE.Object3D['onBeforeRender'] | null = null;
+  let campSceneBeforeRender: THREE.Object3D['onBeforeRender'] | null = null;
 
   const readEscapeNightBlend = (root: THREE.Object3D): number => {
     const ud = (root.userData as { escapeNightBlend?: unknown } | undefined)?.escapeNightBlend;
@@ -359,7 +360,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
     sunbeamsMesh.visible = nightBlend < 0.99;
-    groundShadowMesh.visible = campPropsLoaded && nightBlend < 0.05;
+    const showGroundShadows = campPropsLoaded && nightBlend < 0.05;
+    groundShadowMesh.visible = showGroundShadows;
+    groundShadowMesh.geometry.setDrawRange(0, showGroundShadows ? Infinity : 0);
     const useNightCliffs = nightBlend > 0.99;
     materials.sunsetSky.opacity = Math.max(0, 1 - nightBlend);
     sunsetSkyMesh.visible = !useNightCliffs;
@@ -450,7 +453,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     sunLight.updateMatrixWorld();
   };
 
-  const hideDuplicateMapLantern = (): void => {
+  const hideDuplicateMapLantern = (camera?: THREE.Camera): void => {
     let root: THREE.Object3D = group;
     while (root.parent) root = root.parent;
     if (root === group) return;
@@ -458,28 +461,46 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     if (dupLantern && dupLantern.visible) {
       dupLantern.visible = false;
     }
-    syncCampDaylightScope(root);
-    if (hookedScene !== root) {
+    syncCampDaylightScope(root, camera);
+    // Only hook an actual THREE.Scene (not an intermediate Group like blockout.root, whose
+    // onBeforeRender WebGLRenderer never invokes), and re-hook if the engine replaced
+    // scene.onBeforeRender after mounting blockout.root.
+    if (
+      root instanceof THREE.Scene &&
+      (hookedScene !== root || root.onBeforeRender !== campSceneBeforeRender)
+    ) {
+      if (
+        hookedScene &&
+        prevSceneBeforeRender &&
+        hookedScene.onBeforeRender === campSceneBeforeRender
+      ) {
+        hookedScene.onBeforeRender = prevSceneBeforeRender;
+      }
       hookedScene = root;
       const prev = root.onBeforeRender;
       prevSceneBeforeRender = prev;
-      root.onBeforeRender = (renderer, scene, camera, geometry, material, grp) => {
+      campSceneBeforeRender = (renderer, scene, cam, geometry, material, grp) => {
         const dup = root.getObjectByName('camp_map_table_journal_lantern');
         if (dup && dup.visible) dup.visible = false;
-        syncCampDaylightScope(root, camera);
-        prev.call(root, renderer, scene, camera, geometry, material, grp);
+        syncCampDaylightScope(root, cam);
+        prev.call(root, renderer, scene, cam, geometry, material, grp);
       };
+      root.onBeforeRender = campSceneBeforeRender;
+    }
+  };
+  const ensureSceneHook = (_r: unknown, _s: unknown, camera?: THREE.Camera): void => {
+    if (!hookedScene || hookedScene.onBeforeRender !== campSceneBeforeRender) {
+      hideDuplicateMapLantern(camera);
     }
   };
   group.addEventListener('added', () => {
     hideDuplicateMapLantern();
   });
-  flameCoreMesh.onBeforeRender = () => {
-    if (!hookedScene) hideDuplicateMapLantern();
+  groundShadowMesh.onBeforeRender = (_r, _s, camera) => {
+    hideDuplicateMapLantern(camera);
   };
-  sunbeamsMesh.onBeforeRender = () => {
-    if (!hookedScene) hideDuplicateMapLantern();
-  };
+  flameCoreMesh.onBeforeRender = ensureSceneHook;
+  sunbeamsMesh.onBeforeRender = ensureSceneHook;
 
   let lastUpdateT = 0;
   const update = (t: number): void => {
@@ -666,6 +687,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             }
             if (sandDunes) {
               loadedSandDunes = sandDunes;
+              if (sandDunes.mesh) {
+                sandDunes.mesh.onBeforeRender = ensureSceneHook;
+              }
               group.add(sandDunes.group);
             }
             if (cliffs) {
@@ -774,11 +798,16 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const dispose = (): void => {
     disposed = true;
-    if (hookedScene && prevSceneBeforeRender) {
+    if (
+      hookedScene &&
+      prevSceneBeforeRender &&
+      hookedScene.onBeforeRender === campSceneBeforeRender
+    ) {
       hookedScene.onBeforeRender = prevSceneBeforeRender;
-      hookedScene = null;
-      prevSceneBeforeRender = null;
     }
+    hookedScene = null;
+    prevSceneBeforeRender = null;
+    campSceneBeforeRender = null;
     loadedMapStones?.dispose();
     loadedSandDunes?.dispose();
     loadedCliffs?.dispose();
