@@ -54,15 +54,18 @@ export interface LoadedBridgeIronChains {
 
 /**
  * Loads the sculpted twin hand-forged iron pendulum chain pair GLB + baked WebP PBR maps,
- * swapping them onto all four live pendulum blade chain meshes (8 hanging chains total).
+ * swapping them onto all four live pendulum blade chain meshes (8 hanging chains total)
+ * and applying the baked forged-iron WebP PBR material onto `bridge_iron_hardware`
+ * (ceiling pendulum anchors & pull-chain pulley/bracket).
  * Plain MeshStandardMaterial (zero new shader programs); leaves stand-ins untouched on error.
  */
 export async function loadBridgeIronChainsAsset(
   chainTargets: readonly THREE.Mesh[],
   templateMat: THREE.MeshStandardMaterial,
   isDisposed: () => boolean,
+  ironHardwareTarget?: THREE.Mesh,
 ): Promise<LoadedBridgeIronChains | null> {
-  if (chainTargets.length === 0) return null;
+  if (chainTargets.length === 0 && !ironHardwareTarget) return null;
   const disposables: Array<{ dispose: () => void }> = [];
   try {
     const [scene, albedo, roughness, bump] = await Promise.all([
@@ -111,6 +114,17 @@ export async function loadBridgeIronChainsAsset(
       target.material = material;
       target.userData = {
         ...target.userData,
+        isStandIn: false,
+        standin: false,
+        partId: BRIDGE_IRON_CHAINS_PART_ID,
+        blenderMade: true,
+      };
+    }
+
+    if (ironHardwareTarget) {
+      ironHardwareTarget.material = material;
+      ironHardwareTarget.userData = {
+        ...ironHardwareTarget.userData,
         isStandIn: false,
         standin: false,
         partId: BRIDGE_IRON_CHAINS_PART_ID,

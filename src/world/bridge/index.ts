@@ -896,6 +896,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const stoneTarget = geom.allMeshes.find((m) => m.name === 'bridge_oil_basin_gutter');
             const emberTarget = geom.allMeshes.find((m) => m.name === 'bridge_ember_beds');
             const pullChainTarget = geom.allMeshes.find((m) => m.name === 'bridge_pull_chain');
+            const ironHardwareTarget = geom.allMeshes.find((m) => m.name === 'bridge_iron_hardware');
             const chainTargets = geom.bladeRigs.map((rig) => rig.chainsMesh);
             const cobwebTarget = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
             const entryBrinkTarget = geom.allMeshes.find((m) => m.name === 'bridge_entry_brink');
@@ -917,7 +918,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 () => disposed,
               ),
               loadBridgePullChainAsset(pullChainTarget, materials.forgedIron, () => disposed),
-              loadBridgeIronChainsAsset(chainTargets, materials.forgedIron, () => disposed),
+              loadBridgeIronChainsAsset(
+                chainTargets,
+                materials.forgedIron,
+                () => disposed,
+                ironHardwareTarget,
+              ),
               loadBridgeCobwebsAsset(cobwebTarget, materials.cobweb, () => disposed),
               litAir.loadAsset(),
               loadBridgeEntryBrinkAsset(entryBrinkTarget, materials.entryBrink, () => disposed),
