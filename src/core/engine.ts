@@ -887,6 +887,7 @@ export class Engine {
     // keeps of them (their solids too) stands as the state has it again, so no draw ever reaches a decision.
     if (this.sessionBlendDrawn) { this.syncBlockoutVisuals(); this.sessionBlendDrawn = false; }
     const before = this.sessionCur;
+    const prevZ = this.walkSim.state.walker.z;
     let mid: SessionDrawn | null = null;
     const r = stepSessionFrame(
       this.walkSim, this.blockout.colliders, liveNumbers(this.config), this.sessionTurnNumbers(),
@@ -897,6 +898,13 @@ export class Engine {
         onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
       },
     );
+    if (this.mode === 'live' && r.ticks > 0) {
+      const dtMs = (r.ticks / this.config.clock.tickHz) * 1000;
+      const clampedZ = this.blockout.clampWalkerZForDoorHolds(prevZ, this.walkSim.state.walker.z, dtMs);
+      if (clampedZ !== this.walkSim.state.walker.z) {
+        this.walkSim.state.walker.z = clampedZ;
+      }
+    }
     const cur = this.sessionDrawnNow(sample);
     let prev: SessionDrawn = mid ?? before ?? cur;
     // A snap turn is drawn whole in the frame it happens: no part of a snap is ever shown.
