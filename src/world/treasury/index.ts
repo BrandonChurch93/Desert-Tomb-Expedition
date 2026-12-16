@@ -57,6 +57,19 @@ export const TREASURY_SHELL_ASSET_URLS = {
 const DEG2RAD = Math.PI / 180;
 const FLICKER_STREAM = hashString('treasury.sconce.flicker');
 
+/**
+ * Exact bounding boxes and downward Y seating shifts for the five upright gold heap
+ * vessels inside `treasury.glb` so every pedestal foot embeds cleanly into the sculpted
+ * sand mound with zero air gap from player eye height (Ruling 538cc (f)).
+ */
+export const TREASURY_GOLD_HEAP_VESSEL_SEATING = [
+  { id: 'center_tall_ewer', minX: 7.04, maxX: 7.32, minY: -3.08, maxY: -2.48, minZ: -41.84, maxZ: -41.56, dy: -0.115 },
+  { id: 'small_left_ewer',  minX: 6.52, maxX: 6.75, minY: -3.17, maxY: -2.69, minZ: -41.66, maxZ: -41.44, dy: -0.030 },
+  { id: 'left_large_urn',   minX: 6.41, maxX: 6.81, minY: -3.18, maxY: -2.53, minZ: -41.15, maxZ: -40.75, dy: -0.180 },
+  { id: 'right_urn',        minX: 7.75, maxX: 8.09, minY: -3.27, maxY: -2.70, minZ: -41.92, maxZ: -41.58, dy: -0.115 },
+  { id: 'front_goblet',     minX: 7.75, maxX: 7.95, minY: -3.22, maxY: -2.94, minZ: -41.15, maxZ: -40.95, dy: -0.040 },
+] as const;
+
 export interface TreasuryBuildOptions {
   readonly seed?: number;
   readonly tier?: TreasuryTier;
@@ -952,6 +965,32 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   if (len > 1e-6) normAttr.setXYZ(i, nx / len, ny / len, nz / len);
                 }
                 normAttr.needsUpdate = true;
+
+                // Ruling 538cc (f): seat the five floating upright gold heap vessels firmly into
+                // the sculpted sand mound (0 added tris, 0 added draw calls, 0 added bytes).
+                const vesselShifts = new Map<number, number>();
+                for (const [r, b] of bounds) {
+                  if (r === sandRoot) continue;
+                  for (const box of TREASURY_GOLD_HEAP_VESSEL_SEATING) {
+                    if (
+                      b.minX >= box.minX && b.maxX <= box.maxX &&
+                      b.minY >= box.minY && b.maxY <= box.maxY &&
+                      b.minZ >= box.minZ && b.maxZ <= box.maxZ
+                    ) {
+                      vesselShifts.set(r, box.dy);
+                      break;
+                    }
+                  }
+                }
+                if (vesselShifts.size > 0) {
+                  for (let i = 0; i < nV; i++) {
+                    const dy = vesselShifts.get(find(i));
+                    if (dy !== undefined) {
+                      pos.setY(i, pos.getY(i) + dy);
+                    }
+                  }
+                  pos.needsUpdate = true;
+                }
               }
             }
           });
