@@ -59,11 +59,11 @@ export const ESCAPE_NIGHT_BLEND_START = 0.58;
 export const ESCAPE_NIGHT_BLEND_END = 0.90;
 /** Legacy threshold export kept for callers/tests; midpoint of the smooth crossfade. */
 export const ESCAPE_NIGHT_THRESHOLD = 0.85;
-/** Spatial underground ramp-exit envelope (m): complete the exterior day-to-night crossfade
- *  while the player is still deep inside the lower Entry Ramp (z = -26..-12 m) so the exterior
- *  canyon is already moonlit night when reached, eliminating any mid-canyon day-to-night snap. */
-export const ESCAPE_NIGHT_Z_START = -26.0;
-export const ESCAPE_NIGHT_Z_END = -12.0;
+/** Spatial underground envelope (m): complete the exterior day-to-night crossfade in the Key Room / Bridge
+ *  (z = -70..-56 m) before the far tomb doorway becomes visible from the Hall of Pillars and Entry Ramp,
+ *  eliminating the daytime sky rectangle over the far tomb doorway as well as any mid-canyon snap. */
+export const ESCAPE_NIGHT_Z_START = -70.0;
+export const ESCAPE_NIGHT_Z_END = -56.0;
 
 /**
  * Smoothstep night-transition factor in [0, 1] across `progress` in
