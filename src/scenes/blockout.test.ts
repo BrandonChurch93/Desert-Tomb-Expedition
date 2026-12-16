@@ -4,7 +4,7 @@
 // and preserve exact floor heights and horizontal collision geometry.
 
 import { describe, it, expect } from 'vitest';
-import { AdditiveBlending, Box3, Mesh, PerspectiveCamera, Points, Sprite, Vector3, type Material, type Object3D } from 'three';
+import { AdditiveBlending, BackSide, Box3, BufferGeometry, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Scene, Sprite, Vector3, type Material, type Object3D } from 'three';
 import config from '../../config/showcase.json';
 import { WalkSimulation, buildFullRouteScript } from '../walk/simulation';
 import { PILLARS_OPENINGS } from '../world/pillars/spec';
@@ -349,6 +349,54 @@ describe('src/scenes/blockout.ts', () => {
       expect(inViewAfter.parts).toEqual(inViewBefore.parts);
       expect(inViewAfter.overlays).toEqual(inViewBefore.overlays);
     } finally {
+      blockout.dispose();
+    }
+  });
+
+  it('blacks out scene-parented objects outside blockout.root during applyStandInIdMaterials({ scene }) without re-parenting', () => {
+    const blockout = new BlockoutScene(1);
+    const scene = new Scene();
+    scene.add(blockout.root);
+
+    const skyMat = new MeshBasicMaterial({ color: 0x000022, side: BackSide });
+    const skyDome = new Mesh(new BufferGeometry(), skyMat);
+    skyDome.name = 'test_escape_sky_dome';
+    const starMat = new PointsMaterial({ color: 0x88aaff, transparent: true, depthWrite: false, blending: AdditiveBlending });
+    const stars = new Points(new BufferGeometry(), starMat);
+    stars.name = 'test_escape_stars';
+    const cliffMat = new MeshBasicMaterial({ color: 0x112233 });
+    const cliff = new Mesh(new BufferGeometry(), cliffMat);
+    cliff.name = 'test_escape_cliff';
+    const lineMat = new LineBasicMaterial({ color: 0x000033 });
+    const line = new Line(new BufferGeometry(), lineMat);
+    line.name = 'test_scene_line';
+
+    scene.add(skyDome, stars, cliff, line);
+    try {
+      const pass = blockout.applyStandInIdMaterials({ scene });
+      // Every non-stand-in object outside root is blacked out (or hidden if additive non-occluding), never re-parented.
+      expect(skyDome.parent).toBe(scene);
+      expect((skyDome.material as MeshBasicMaterial).color.getHex()).toBe(0x000000);
+      expect((skyDome.material as MeshBasicMaterial).side).toBe(BackSide);
+      expect((cliff.material as MeshBasicMaterial).color.getHex()).toBe(0x000000);
+      expect((stars.material as PointsMaterial).visible).toBe(false);
+      expect((line.material as LineBasicMaterial).color.getHex()).toBe(0x000000);
+
+      pass.restore();
+      expect(skyDome.material).toBe(skyMat);
+      expect(stars.material).toBe(starMat);
+      expect(cliff.material).toBe(cliffMat);
+      expect(line.material).toBe(lineMat);
+      expect(skyDome.parent).toBe(scene);
+    } finally {
+      skyMat.dispose();
+      starMat.dispose();
+      cliffMat.dispose();
+      lineMat.dispose();
+      skyDome.geometry.dispose();
+      stars.geometry.dispose();
+      cliff.geometry.dispose();
+      line.geometry.dispose();
       blockout.dispose();
     }
   });
