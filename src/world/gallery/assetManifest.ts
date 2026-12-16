@@ -87,7 +87,7 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/air/maps/lit_air_dust.png',
   ],
   'gallery.lit-air-motes': [
-    '/assets/gallery/air/lit_air_motes.glb',
+    '/assets/gallery/air/lit_air_mote_cards.glb',
     '/assets/gallery/air/maps/lit_air_dust.png',
   ],
   'gallery.gold-kings-eight-designs': [

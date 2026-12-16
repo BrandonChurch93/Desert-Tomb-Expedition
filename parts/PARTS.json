@@ -5008,10 +5008,10 @@
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
             {
-              "path": "public/assets/gallery/air/lit_air_motes.glb",
-              "sha256": "64c45e1db74fbe97e7eb9a74d6f234202870816f2c2c11018a4b01683f37090a",
-              "bytes": 25920,
-              "script": "pipeline/blender/gallery_kings/make_lit_air_motes.py"
+              "path": "public/assets/gallery/air/lit_air_mote_cards.glb",
+              "sha256": "ae8c9b4ef0ee03907439b80985a9dee8244b35765c10798f3ff84357d5836369",
+              "bytes": 170764,
+              "script": "pipeline/blender/gallery_hall/make_lit_air_mote_cards.py"
             },
             {
               "path": "public/assets/gallery/air/maps/lit_air_dust.png",
@@ -5021,15 +5021,15 @@
             }
           ],
           "keptScripts": [
-            "pipeline/blender/gallery_kings/make_lit_air_motes.py",
+            "pipeline/blender/gallery_hall/make_lit_air_mote_cards.py",
             "pipeline/blender/gallery_hall/make_lit_air_dust.py"
           ],
-          "scriptNotes": "pipeline/blender/gallery_kings/make_lit_air_motes.py (Blender 4.5.17) builds lit_air_motes.glb (point cloud gallery_lit_air_motes, 768 points, glTF mode=0 POINTS with torch anchor positions and deterministic mote attributes); verified 2-run SHA-256 identical on Dec 15 2026. pipeline/blender/gallery_hall/make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/lit_air_dust.png (208 x 476, grey).",
+          "scriptNotes": "pipeline/blender/gallery_hall/make_lit_air_mote_cards.py (Blender 4.5.17) builds lit_air_mote_cards.glb (mesh gallery_lit_air_mote_cards: 768 cards, each four points and two triangles with one UV set, and each point its pool anchor, drift numbers and torch); two runs byte-identical on Dec 16 2026. pipeline/blender/gallery_hall/make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/lit_air_dust.png (208 x 476, grey).",
           "standInSha256": {
             "src/world/gallery/fire/litAir.ts": "85ab3b2b48287c7407126fb00fc8b8f0b86a5f5de2ec760a0d8a09e285a7e723",
             "public/assets/gallery/air/maps/lit_air_dust.png": "318227f486029e997c4b4a26ecd1063493bdfe170fb9e341abb64e3ec0afff44"
           },
-          "note": "Built in Blender 4.5.17: lit_air_motes.glb (768 points, gallery_lit_air_motes) with Blender-made dust map maps/lit_air_dust.png, listed in src/world/gallery/assetManifest.ts and ASSETS.md and loaded via GLTFLoader in src/world/gallery/fire/litAir.ts with zero new shaders."
+          "note": "Built in Blender 4.5.17: lit_air_mote_cards.glb (768 cards with UV, drawn as a mesh; until Dec 16 2026 a cloud of 768 bare points, lit_air_motes.glb) with Blender-made dust map maps/lit_air_dust.png, listed in src/world/gallery/assetManifest.ts and ASSETS.md and loaded via GLTFLoader in src/world/gallery/fire/litAir.ts with zero new shaders."
         },
         {
           "unit": "gallery",
