@@ -3282,24 +3282,39 @@
           "unit": "keyroom",
           "id": "keyroom.recess-sill-stone",
           "name": "Key room gear recess sill stone",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "area: 5; code-built keyroom_recess_sill_stone added as stand-in row under Ruling 510g Item 6",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+              "path": "public/assets/keyroom/recess_sill_stone.glb",
+              "sha256": "7b8c33b32aa305b79c1e48825eb0deb82613fce24e06165ee439e4224a73072f",
+              "bytes": 59628,
+              "script": "pipeline/keyroom/build_recess_sill_stone.py"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+              "path": "public/assets/keyroom/recess_sill_albedo.webp",
+              "sha256": "e91cf41c7a47c1ddcd265722d353e02a67088997c54b6c79ed8351f8e29b488c",
+              "bytes": 17812,
+              "script": "pipeline/keyroom/build_recess_sill_stone.py"
+            },
+            {
+              "path": "public/assets/keyroom/recess_sill_normal.webp",
+              "sha256": "35f0e8d05d3a333024ce965f21820fc1e624af5738c1a0a8c4ef3d4304913622",
+              "bytes": 28636,
+              "script": "pipeline/keyroom/build_recess_sill_stone.py"
             }
           ],
           "standInSha256": {
             "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
             "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
           },
-          "note": "Stand-in code-built keyroom_recess_sill_stone; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+          "note": "Built offline: recess_sill_stone.glb (1,248 tris, 13 sculpted hand-hewn ashlar sill/jamb/lintel blocks) + 512x512 WebP albedo/normal maps (pipeline/keyroom/build_recess_sill_stone.py), loaded by src/world/keyroom/recessSillLoader.ts in bridge_keyroom (0 B first download, 0 new shaders).",
+          "keptScripts": [
+            "pipeline/keyroom/build_recess_sill_stone.py"
+          ],
+          "sourceBranch": "candidate/keyroom-recess-sill-stone-494da",
+          "sourceCommit": "e1d92d051ceabb2235283bbc14c72fa19a9ed497"
         },
         {
           "unit": "keyroom",

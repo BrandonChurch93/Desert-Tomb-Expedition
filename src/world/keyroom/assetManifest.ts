@@ -42,4 +42,9 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/recess_grease.glb',
     '/assets/keyroom/recess_grease_albedo.webp',
   ],
+  'keyroom.recess-sill-stone': [
+    '/assets/keyroom/recess_sill_stone.glb',
+    '/assets/keyroom/recess_sill_albedo.webp',
+    '/assets/keyroom/recess_sill_normal.webp',
+  ],
 } as const;

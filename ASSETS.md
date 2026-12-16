@@ -878,3 +878,5 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 
 - `public/assets/ramp/dart_holes.glb` (2,976 B, 56 verts, 28 tris, 1 draw call) — recessed Entry Ramp side-wall dart-hole bezels (`ramp.dart-holes`, 14 holes) loaded by `loadRampDartBezels()` in `src/world/ramp/loader.ts`.
 - `public/assets/ramp/maps/dart_holes_albedo.webp` (6,230 B, 128×128 lossless RGBA WebP) — carved sandstone dart-hole bore and bevel map (`0` new shader programs, deferred behind the tomb door).
+
+- **keyroom.recess-sill-stone** (106,076 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/recess_sill_stone.glb` (59,628 B, 1,248 tris, 13 sculpted hand-hewn sandstone ashlar sill/jamb/lintel blocks with baked AO, mortar seams, and sill grease stain), `public/assets/keyroom/recess_sill_albedo.webp` (17,812 B, 512x512 dressed desert limestone albedo), `public/assets/keyroom/recess_sill_normal.webp` (28,636 B, 512x512 tangent normal). Built by `pipeline/keyroom/build_recess_sill_stone.py` and loaded by `src/world/keyroom/recessSillLoader.ts` onto `materials.recessStone` (0 new shader programs).
