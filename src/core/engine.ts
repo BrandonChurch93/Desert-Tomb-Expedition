@@ -612,7 +612,10 @@ export class Engine {
     if (!this.readingTestView && !this.activePhase3View) {
       const outside = s.walker.z > 0;
       const bg = this.scene.background;
-      if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      const escapeNight = (this.scene.userData.escapeNightBlend as number | undefined) ?? 0;
+      if (bg instanceof THREE.Color && escapeNight <= 0.001) {
+        bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      }
       // Smooth daylight-to-underground ramp across the tomb doorway (z = +0.5 -> -7.5 m)
       const u = Math.min(1, Math.max(0, (0.5 - s.walker.z) / 8.0));
       this.scene.userData.liveUndergroundLightBlend = u * u * (3 - 2 * u);
