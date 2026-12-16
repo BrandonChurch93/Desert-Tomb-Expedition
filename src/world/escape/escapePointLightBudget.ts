@@ -170,12 +170,153 @@ export interface EscapeInPassWarmupOptions {
   readonly maxZ?: number;
   /** Unique-material meshes compiled per render frame. Default: 1. */
   readonly batchSize?: number;
+  /**
+   * Additional tomb-axis `areaId`s whose unique-material meshes should also be compiled and
+   * offscreen-JIT-warmed at the active K=14 point-light count before `escape_burial_start`
+   * turns `+Z` down the axis (e.g. `['3', '4', '5', '6', '7']`). Default: none.
+   */
+  readonly returnAxisAreaIds?: readonly string[];
+  /** Run a tiny 4x4 HalfFloat offscreen render per batch to trigger texture upload & PSO JIT. Default: false. */
+  readonly jitOffscreen?: boolean;
 }
 
 export interface EscapeInPassWarmupHandle {
   readonly driver: THREE.Mesh;
   readonly getRemaining: () => number;
   readonly dispose: () => void;
+}
+
+const WARMUP_LAYER_BIT = 1 << 30;
+const NOOP_RENDER_HOOK = (): void => {};
+
+function collectUniqueMaterialMeshesForAreas(
+  scene: THREE.Scene,
+  areaIds: readonly string[],
+  seenKeys: Set<string>,
+): THREE.Object3D[] {
+  const areaOrder = new Map<string, number>();
+  for (let i = 0; i < areaIds.length; i++) areaOrder.set(areaIds[i]!, i);
+  const buckets: THREE.Object3D[][] = areaIds.map(() => []);
+
+  const visit = (obj: THREE.Object3D, inheritedAreaId: string | undefined): void => {
+    if (obj.userData?.colliderHelper === true) return;
+    const ownArea = typeof obj.userData?.areaId === 'string' ? obj.userData.areaId : undefined;
+    const effectiveArea = ownArea ?? inheritedAreaId;
+    const bucketIdx = effectiveArea !== undefined ? areaOrder.get(effectiveArea) : undefined;
+    if (bucketIdx !== undefined) {
+      const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
+      if ((meshLike.isMesh || (obj as THREE.Points).isPoints || (obj as THREE.Sprite).isSprite) && meshLike.material) {
+        const mats = Array.isArray(meshLike.material) ? meshLike.material : [meshLike.material];
+        let hasNew = false;
+        for (const mat of mats) {
+          if (!mat) continue;
+          const key = `${mat.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            hasNew = true;
+          }
+        }
+        if (hasNew) buckets[bucketIdx]!.push(obj);
+      }
+    }
+    for (let i = 0; i < obj.children.length; i++) {
+      visit(obj.children[i]!, effectiveArea);
+    }
+  };
+  visit(scene, undefined);
+
+  const out: THREE.Object3D[] = [];
+  for (let i = 0; i < buckets.length; i++) {
+    const b = buckets[i]!;
+    for (let j = 0; j < b.length; j++) out.push(b[j]!);
+  }
+  return out;
+}
+
+function jitWarmupBatchOffscreen(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  batch: readonly THREE.Object3D[],
+  warmupTarget: THREE.WebGLRenderTarget,
+  warmupCam: THREE.PerspectiveCamera,
+): void {
+  if (
+    batch.length === 0 ||
+    typeof renderer.render !== 'function' ||
+    typeof renderer.getRenderTarget !== 'function' ||
+    typeof renderer.setRenderTarget !== 'function'
+  ) {
+    return;
+  }
+
+  warmupCam.matrixWorld.copy(camera.matrixWorld);
+  warmupCam.matrixWorldInverse.copy(camera.matrixWorldInverse);
+  warmupCam.projectionMatrix.copy(camera.projectionMatrix);
+  warmupCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+  warmupCam.layers.mask = WARMUP_LAYER_BIT;
+
+  const savedObjs: Array<{ obj: THREE.Object3D; mask: number; frustumCulled: boolean }> = [];
+  const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+  const seenVis = new Set<THREE.Object3D>();
+  for (const obj of batch) {
+    savedObjs.push({ obj, mask: obj.layers.mask, frustumCulled: obj.frustumCulled });
+    obj.layers.mask |= WARMUP_LAYER_BIT;
+    obj.frustumCulled = false;
+    let cur: THREE.Object3D | null = obj;
+    while (cur) {
+      if (!cur.visible && !seenVis.has(cur)) {
+        seenVis.add(cur);
+        savedVis.push({ obj: cur, visible: cur.visible });
+        cur.visible = true;
+      }
+      cur = cur.parent;
+    }
+  }
+
+  const savedLights: Array<{ light: THREE.Light; mask: number }> = [];
+  const camMask = camera.layers.mask;
+  scene.traverseVisible((o) => {
+    if ((o as THREE.Light).isLight && (o.layers.mask & camMask) !== 0) {
+      savedLights.push({ light: o as THREE.Light, mask: o.layers.mask });
+      o.layers.mask |= WARMUP_LAYER_BIT;
+    }
+  });
+
+  const prevTarget = renderer.getRenderTarget();
+  const prevShadow = renderer.shadowMap ? renderer.shadowMap.autoUpdate : true;
+  const prevXr = renderer.xr ? renderer.xr.enabled : false;
+  const prevSkipEnv = scene.userData.skipEnvCapture;
+  const prevOnBefore = scene.onBeforeRender;
+  const prevOnAfter = scene.onAfterRender;
+  try {
+    if (renderer.shadowMap) renderer.shadowMap.autoUpdate = false;
+    if (renderer.xr) renderer.xr.enabled = false;
+    scene.userData.skipEnvCapture = true;
+    scene.onBeforeRender = NOOP_RENDER_HOOK;
+    scene.onAfterRender = NOOP_RENDER_HOOK;
+    renderer.setRenderTarget(warmupTarget);
+    renderer.render(scene, warmupCam);
+  } catch {
+    // Ignore transient offscreen warmup errors.
+  } finally {
+    scene.onBeforeRender = prevOnBefore;
+    scene.onAfterRender = prevOnAfter;
+    scene.userData.skipEnvCapture = prevSkipEnv;
+    renderer.setRenderTarget(prevTarget);
+    if (renderer.shadowMap) renderer.shadowMap.autoUpdate = prevShadow;
+    if (renderer.xr) renderer.xr.enabled = prevXr;
+    for (const entry of savedLights) {
+      entry.light.layers.mask = entry.mask;
+    }
+    for (const entry of savedVis) {
+      entry.obj.visible = entry.visible;
+    }
+    for (const entry of savedObjs) {
+      entry.obj.layers.mask = entry.mask;
+      entry.obj.frustumCulled = entry.frustumCulled;
+    }
+  }
 }
 
 /**
@@ -193,7 +334,46 @@ export function createEscapeInPassWarmupDriver(
   const minZ = options.minZ ?? -109.5;
   const maxZ = options.maxZ ?? -96.0;
   const batchSize = Math.max(1, Math.floor(options.batchSize ?? 1));
-  const queue = collectUniqueMaterialMeshes(escapeRoot);
+  const returnAxisAreaIds =
+    options.returnAxisAreaIds && options.returnAxisAreaIds.length > 0
+      ? options.returnAxisAreaIds
+      : null;
+  const jitOffscreen = options.jitOffscreen === true;
+  const queue: THREE.Object3D[] = collectUniqueMaterialMeshes(escapeRoot);
+  const seenKeys = new Set<string>();
+  for (const obj of queue) {
+    const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
+    const mats = Array.isArray(meshLike.material) ? meshLike.material : [meshLike.material];
+    for (const mat of mats) {
+      if (mat) {
+        seenKeys.add(`${mat.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`);
+      }
+    }
+  }
+  if (returnAxisAreaIds !== null) {
+    escapeRoot.traverse((obj) => {
+      if (obj.userData?.colliderHelper === true) return;
+      const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
+      if (!((obj as THREE.Points).isPoints || (obj as THREE.Sprite).isSprite || meshLike.isMesh) || !meshLike.material) {
+        return;
+      }
+      const mats = Array.isArray(meshLike.material) ? meshLike.material : [meshLike.material];
+      let hasNew = false;
+      for (const mat of mats) {
+        if (!mat) continue;
+        const key = `${mat.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          hasNew = true;
+        }
+      }
+      if (hasNew) queue.push(obj);
+    });
+  }
+  let collectedReturnAxis = returnAxisAreaIds === null;
+  let warmupTarget: THREE.WebGLRenderTarget | null = null;
+  let warmupCam: THREE.PerspectiveCamera | null = null;
+  let inWarmupRender = false;
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
@@ -212,14 +392,15 @@ export function createEscapeInPassWarmupDriver(
   driver.castShadow = false;
   driver.receiveShadow = false;
   driver.renderOrder = 1_000_000;
-  driver.visible = queue.length > 0;
+  driver.visible = queue.length > 0 || !collectedReturnAxis;
 
   const tmpCamPos = new THREE.Vector3();
   let lastRenderFrame = -1;
   let disposed = false;
 
   driver.onBeforeRender = (renderer, scene, camera) => {
-    if (disposed || queue.length === 0) {
+    if (disposed || inWarmupRender) return;
+    if (queue.length === 0 && collectedReturnAxis) {
       driver.visible = false;
       return;
     }
@@ -237,10 +418,25 @@ export function createEscapeInPassWarmupDriver(
     camera.getWorldPosition(tmpCamPos);
     if (tmpCamPos.z > maxZ || tmpCamPos.z < minZ) return;
 
+    if (!collectedReturnAxis && returnAxisAreaIds !== null) {
+      collectedReturnAxis = true;
+      const extra = collectUniqueMaterialMeshesForAreas(scene, returnAxisAreaIds, seenKeys);
+      for (let i = 0; i < extra.length; i++) {
+        queue.push(extra[i]!);
+      }
+      if (queue.length === 0) {
+        driver.visible = false;
+        driver.removeFromParent();
+        return;
+      }
+    }
+
     lastRenderFrame = frame;
     const count = Math.min(batchSize, queue.length);
+    const batch: THREE.Object3D[] = [];
     for (let i = 0; i < count; i++) {
       const targetMesh = queue.shift()!;
+      batch.push(targetMesh);
       try {
         renderer.compile(targetMesh, camera, scene);
       } catch {
@@ -248,7 +444,26 @@ export function createEscapeInPassWarmupDriver(
       }
     }
 
-    if (queue.length === 0) {
+    if (jitOffscreen && batch.length > 0) {
+      if (!warmupTarget) {
+        warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
+          type: THREE.HalfFloatType,
+          depthBuffer: true,
+          stencilBuffer: false,
+        });
+      }
+      if (!warmupCam) {
+        warmupCam = new THREE.PerspectiveCamera();
+      }
+      inWarmupRender = true;
+      try {
+        jitWarmupBatchOffscreen(renderer, scene, camera, batch, warmupTarget, warmupCam);
+      } finally {
+        inWarmupRender = false;
+      }
+    }
+
+    if (queue.length === 0 && collectedReturnAxis) {
       driver.visible = false;
       driver.removeFromParent();
     }
@@ -258,6 +473,9 @@ export function createEscapeInPassWarmupDriver(
     if (disposed) return;
     disposed = true;
     queue.length = 0;
+    warmupTarget?.dispose();
+    warmupTarget = null;
+    warmupCam = null;
     driver.visible = false;
     driver.removeFromParent();
     geometry.dispose();

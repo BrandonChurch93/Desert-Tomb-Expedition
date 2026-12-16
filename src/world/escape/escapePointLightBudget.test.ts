@@ -164,4 +164,70 @@ describe('EscapePointLightBudgetController (Ruling 538ax)', () => {
 
     handle.dispose();
   });
+
+  it('pre-compiles and offscreen-JIT-warms return-axis area meshes in priority order without mutating light .visible', () => {
+    const scene = new THREE.Scene();
+    const hostRoot = new THREE.Group();
+    const escapeRoot = new THREE.Group();
+    escapeRoot.visible = false;
+    const galleryGroup = new THREE.Group();
+    galleryGroup.userData.areaId = '7';
+    const rampGroup = new THREE.Group();
+    rampGroup.userData.areaId = '3';
+    const light = new THREE.PointLight(0xffaa55, 2.0, 14, 2);
+    scene.add(hostRoot, escapeRoot, galleryGroup, rampGroup, light);
+
+    const mEsc = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    const mGal = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    const mRamp = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    mRamp.layers.mask = 0; // simulate room-culled mesh
+    escapeRoot.add(mEsc);
+    galleryGroup.add(mGal);
+    rampGroup.add(mRamp);
+
+    const handle = createEscapeInPassWarmupDriver(escapeRoot, {
+      batchSize: 4,
+      returnAxisAreaIds: ['7', '3'],
+      jitOffscreen: true,
+    });
+    hostRoot.add(handle.driver);
+
+    const compiled: THREE.Object3D[] = [];
+    let currentRt: unknown = { id: 'mainLinear' };
+    let offscreenRenders = 0;
+    const fakeRenderer = {
+      getRenderTarget: () => currentRt,
+      setRenderTarget: (rt: unknown) => { currentRt = rt; },
+      render: () => { offscreenRenders += 1; },
+      shadowMap: { autoUpdate: true },
+      xr: { enabled: false },
+      info: { render: { frame: 1 } },
+      compile: (obj: THREE.Object3D) => { compiled.push(obj); },
+    } as unknown as THREE.WebGLRenderer;
+
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(0, 0, -100);
+    cam.updateMatrixWorld(true);
+
+    handle.driver.onBeforeRender(
+      fakeRenderer,
+      scene,
+      cam,
+      handle.driver.geometry,
+      handle.driver.material as THREE.Material,
+      null as unknown as THREE.Group,
+    );
+
+    expect(compiled).toEqual([mEsc, mGal, mRamp]);
+    expect(offscreenRenders).toBe(1);
+    expect(currentRt).toEqual({ id: 'mainLinear' });
+    expect(mRamp.layers.mask).toBe(0);
+    expect(escapeRoot.visible).toBe(false);
+    expect(light.visible).toBe(true);
+    expect(light.layers.mask).toBe(1);
+    expect(handle.getRemaining()).toBe(0);
+    expect(handle.driver.parent).toBeNull();
+
+    handle.dispose();
+  });
 });

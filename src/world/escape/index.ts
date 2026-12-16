@@ -736,7 +736,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     warmupOptions?: EscapeInPassWarmupOptions,
   ): void => {
     if (disposed || inPassWarmup) return;
-    inPassWarmup = createEscapeInPassWarmupDriver(group, warmupOptions);
+    inPassWarmup = createEscapeInPassWarmupDriver(group, {
+      batchSize: 24,
+      returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
+      jitOffscreen: true,
+      ...warmupOptions,
+    });
     if (inPassWarmup.getRemaining() > 0) {
       hostRoot.add(inPassWarmup.driver);
     }
