@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { yieldAnimationFrame } from '../../../core/deferUpload';
+import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 import { isPartStandIn } from '../../../parts/register';
 import {
   applyGalleryKingClamp,
@@ -906,7 +907,7 @@ async function loadSingleKing(
           spec.fireSheets.map(async (sheet) => {
             const [tex, metaResp] = await Promise.all([
               loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
-              fetch(`${baseUrl}/${sheet.metaFile}`),
+              fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
             ]);
             const meta = (await metaResp.json()) as {
               range?: number;
@@ -947,7 +948,7 @@ async function loadSingleKing(
           spec.fireSheets.map(async (sheet) => {
             const [tex, metaResp] = await Promise.all([
               loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
-              fetch(`${baseUrl}/${sheet.metaFile}`),
+              fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
             ]);
             const meta = (await metaResp.json()) as {
               range?: number;

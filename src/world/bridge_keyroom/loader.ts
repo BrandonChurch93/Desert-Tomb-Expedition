@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { resolveHostedAssetUrl } from '../../core/assetUrl';
 
 export const BK_BASE_URL = '/assets/bridge_keyroom';
 
@@ -394,7 +395,7 @@ export interface BkLoaded {
 let shared: Promise<BkLoaded> | null = null;
 
 async function loadAll(baseUrl: string): Promise<BkLoaded> {
-  const res = await fetch(`${baseUrl}/manifest.json`);
+  const res = await fetch(resolveHostedAssetUrl(`${baseUrl}/manifest.json`));
   if (!res.ok) throw new Error(`[bridge_keyroom] manifest: ${res.status}`);
   const manifest = (await res.json()) as BkManifest;
 

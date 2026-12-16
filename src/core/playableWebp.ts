@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PLAYABLE_WEBP_PATHS } from './playableWebpManifest';
+import { resolveHostedAssetUrl } from './assetUrl';
 
 declare const __DTE_PLAY_ONLY__: boolean | undefined;
 
@@ -83,12 +84,16 @@ export function resolvePlayOnlyAssetUrl(url: string): string {
 
 export function installPlayableWebpResolver(mode: string): void {
   if (typeof __DTE_PLAY_ONLY__ !== 'undefined' && __DTE_PLAY_ONLY__ === true) {
-    THREE.DefaultLoadingManager.setURLModifier((url) => resolvePlayOnlyAssetUrl(url));
+    THREE.DefaultLoadingManager.setURLModifier((url) =>
+      resolveHostedAssetUrl(resolvePlayOnlyAssetUrl(url)),
+    );
     return;
   }
   if (mode === 'live') {
-    THREE.DefaultLoadingManager.setURLModifier((url) => resolvePlayableAssetUrl(url, mode));
+    THREE.DefaultLoadingManager.setURLModifier((url) =>
+      resolveHostedAssetUrl(resolvePlayableAssetUrl(url, mode)),
+    );
   } else {
-    THREE.DefaultLoadingManager.setURLModifier((url) => url);
+    THREE.DefaultLoadingManager.setURLModifier((url) => resolveHostedAssetUrl(url));
   }
 }

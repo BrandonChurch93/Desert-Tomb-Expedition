@@ -1,4 +1,4 @@
-// npm run hostcheck [-- --url <live-url>] [-- --dist <folder>] [-- --skip-build] [-- --no-network]
+// npm run hostcheck [-- --url <live-url>] [-- --dist <folder>] [-- --skip-build] [-- --no-network] [-- --skip-load-test]
 //
 // Kit authorities (quoted verbatim):
 //   kit/05-ARCHITECTURE.md:221 —
@@ -7,9 +7,12 @@
 //     Done when: tests, `determinism`, `hostcheck` and the parts check green; `npm run walk` ends in the last state from inputs; the length of the performer's whole play recorded beside `walk.minPlayMinutes` (a short play does not hold this gate); the whole-film preview is at most `film.maxSeconds` long by `ffprobe`, and its frame count equals its length times `film.fps`; freeze logged; the `REVIEW` block of stop 3 delivered, naming the frozen commit; the world opens from the deployed address signed out.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, stat, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
+import { CHROMIUM_FLAGS, findChromium } from './lib/browser.mjs';
 import { loadConfig } from './lib/config.mjs';
 import { ROOT, baseRecord, codeHash, writeJson } from './lib/record.mjs';
 
@@ -264,12 +267,187 @@ export async function checkXrAtLiveAddress(url, feature, { fetchImpl = globalThi
   }
 }
 
+const LOAD_MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
+  '.bin': 'application/octet-stream',
+  '.ktx2': 'image/ktx2',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+};
+
+/** Creates a local HTTP server serving `distDir` at `prefix` ('' for root, '/sub' for sub-folder). */
+export function createPrefixedDistServer(distDir, prefix = '') {
+  const rootDir = resolve(distDir);
+  return createServer((req, res) => {
+    let u = '/';
+    try {
+      u = decodeURIComponent(String(req.url || '/').split('?')[0]);
+    } catch {
+      u = '/';
+    }
+    if (prefix) {
+      if (u !== prefix && !u.startsWith(`${prefix}/`)) {
+        res.writeHead(404);
+        res.end('nf');
+        return;
+      }
+      u = u.slice(prefix.length) || '/';
+    }
+    if (u.endsWith('/')) u += 'index.html';
+    const file = resolve(join(rootDir, u));
+    if (!file.startsWith(rootDir)) {
+      res.writeHead(403);
+      res.end('no');
+      return;
+    }
+    stat(file, (err, st) => {
+      if (err || !st.isFile()) {
+        res.writeHead(404);
+        res.end('nf');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': LOAD_MIME[extname(file).toLowerCase()] || 'application/octet-stream',
+        'Content-Length': st.size,
+        'Cache-Control': 'no-store',
+      });
+      createReadStream(file).pipe(res);
+    });
+  });
+}
+
+/** Evaluates a single root or sub-folder live-mode load run against the zero-failure hosting gate. */
+export function evaluateLoadModeResult(r) {
+  const ok =
+    r.nav === 'ok' &&
+    r.responses > 0 &&
+    r.bad.length === 0 &&
+    r.requestFailed.length === 0 &&
+    r.pageErrors.length === 0 &&
+    !r.banner &&
+    r.dteFailedUrls === 0;
+  return { ...r, ok };
+}
+
+/**
+ * Serves the built `distDir` at a site root (`/`) and under a sub-folder (`/sub/`),
+ * loads live mode in headless Chromium, and requires 0 failed requests and no failure banner in both.
+ */
+export async function checkSubfolderLoad(
+  distDir,
+  {
+    waitMs = Number(process.env.HOSTCHECK_LOAD_WAIT_MS || 25000),
+    modes = [
+      { name: 'root', prefix: '' },
+      { name: 'sub', prefix: '/sub' },
+    ],
+  } = {},
+) {
+  const info = findChromium();
+  const browser = await chromium.launch({
+    executablePath: info.executablePath,
+    headless: true,
+    args: [...CHROMIUM_FLAGS],
+  });
+  const strip = (s) => String(s).replace(/https?:\/\/[^/\s]+/g, '').replace(/\s+/g, ' ').slice(0, 170);
+  const results = [];
+  try {
+    for (const m of modes) {
+      const server = createPrefixedDistServer(distDir, m.prefix);
+      await new Promise((r) => server.listen(0, '127.0.0.1', r));
+      const origin = `http://127.0.0.1:${server.address().port}`;
+      const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+      const page = await context.newPage();
+      const bad = [];
+      const requestFailed = [];
+      const pageErrors = [];
+      let responses = 0;
+      let okResponses = 0;
+      page.on('response', (r) => {
+        responses += 1;
+        if (r.status() >= 400) bad.push(`${r.status()} ${strip(r.url())}`);
+        else okResponses += 1;
+      });
+      page.on('requestfailed', (r) => {
+        requestFailed.push(`${strip(r.url())} ${(r.failure() || {}).errorText || ''}`.trim());
+      });
+      page.on('pageerror', (e) => {
+        pageErrors.push(strip(e.message));
+      });
+      let nav = 'ok';
+      try {
+        await page.goto(`${origin}${m.prefix}/`, { waitUntil: 'load', timeout: 60000 });
+        await new Promise((r) => setTimeout(r, waitMs));
+      } catch (err) {
+        nav = strip(String(err?.message || err).split('\n')[0]);
+      }
+      let banner = '';
+      let dteFailedUrls = 0;
+      try {
+        const evalRes = await page.evaluate(() => {
+          const el = document.getElementById('dte-image-load-error');
+          const bodyText = document.body ? document.body.innerText || '' : '';
+          const match = bodyText.match(/[^\n]*failed to load[^\n]*/i);
+          const retryApi = window.__DTE_IMAGE_RETRY__;
+          const retryState = retryApi && typeof retryApi.getState === 'function' ? retryApi.getState() : null;
+          return {
+            banner: el ? (el.textContent || 'dte-image-load-error').slice(0, 220) : match ? match[0].slice(0, 220) : '',
+            dteFailedUrls: retryState && Array.isArray(retryState.failedUrls) ? retryState.failedUrls.length : 0,
+          };
+        });
+        banner = evalRes.banner;
+        dteFailedUrls = evalRes.dteFailedUrls;
+      } catch (err) {
+        pageErrors.push(strip(err?.message || String(err)));
+      } finally {
+        await context.close();
+        if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+        await new Promise((r) => server.close(r));
+      }
+      results.push(
+        evaluateLoadModeResult({
+          mode: m.name,
+          prefix: m.prefix || '/',
+          nav,
+          responses,
+          okResponses,
+          bad,
+          badDistinct: new Set(bad).size,
+          requestFailed,
+          pageErrors,
+          banner,
+          dteFailedUrls,
+        }),
+      );
+    }
+  } finally {
+    await browser.close();
+  }
+  return { ok: results.every((r) => r.ok), results };
+}
+
 export function formatLines(lines) {
   return lines.map((l) => `${l.kind.padEnd(7)} ${l.text}`).join('\n');
 }
 
 function parseArgs(argv) {
-  const args = { dist: null, url: null, skipBuild: false, noNetwork: false };
+  const args = { dist: null, url: null, skipBuild: false, noNetwork: false, skipLoadTest: false };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--dist' && argv[i + 1]) {
@@ -280,6 +458,8 @@ function parseArgs(argv) {
       args.skipBuild = true;
     } else if (a === '--no-network') {
       args.noNetwork = true;
+    } else if (a === '--skip-load-test') {
+      args.skipLoadTest = true;
     }
   }
   return args;
@@ -290,6 +470,7 @@ export async function runHostcheck(opts = {}) {
   const distDir = opts.dist ?? join(rootDir, 'dist');
   const skipBuild = Boolean(opts.skipBuild);
   const noNetwork = Boolean(opts.noNetwork);
+  const skipLoadTest = Boolean(opts.skipLoadTest);
   const config = opts.config ?? loadConfig();
   const lines = [];
   const add = (kind, text) => lines.push({ kind, text });
@@ -385,6 +566,25 @@ export async function runHostcheck(opts = {}) {
     );
   }
 
+  // 5. Sub-folder + root live-mode load test (Ruling 538cl)
+  let loadTest = null;
+  if (skipLoadTest) {
+    add('NOTE', 'live load test (root + /sub/): skipped (--skip-load-test)');
+  } else if (!existsSync(join(distDir, 'index.html'))) {
+    add('FAIL', 'live load test (root + /sub/): dist/index.html missing');
+  } else {
+    const runLoad = opts.runLoadTest ?? checkSubfolderLoad;
+    loadTest = await runLoad(distDir, { waitMs: opts.loadWaitMs, modes: opts.loadModes });
+    for (const r of loadTest.results) {
+      const sample = r.bad.length ? `; sample=${r.bad.slice(0, 3).join(', ')}` : '';
+      const bannerNote = r.banner ? `; banner="${r.banner}"` : '; banner=none';
+      add(
+        r.ok ? 'PASS' : 'FAIL',
+        `live load test (${r.mode} ${r.prefix}): responses=${r.responses} ok=${r.okResponses} bad=${r.bad.length} reqFailed=${r.requestFailed.length} pageErr=${r.pageErrors.length}${bannerNote}${sample}`,
+      );
+    }
+  }
+
   const counts = { PASS: 0, FAIL: 0, NOTE: 0, UNKNOWN: 0 };
   for (const l of lines) counts[l.kind] = (counts[l.kind] ?? 0) + 1;
   const summary = `${counts.PASS} PASS, ${counts.FAIL} FAIL, ${counts.NOTE} NOTE, ${counts.UNKNOWN} UNKNOWN`;
@@ -418,6 +618,21 @@ export async function runHostcheck(opts = {}) {
                 mbDecimal: Number(measured.largestFile.mb.toFixed(4)),
                 mib: Number(measured.largestFile.mib.toFixed(4)),
               }
+            : null,
+          loadTest: loadTest
+            ? loadTest.results.map((r) => ({
+                mode: r.mode,
+                prefix: r.prefix,
+                ok: r.ok,
+                responses: r.responses,
+                okResponses: r.okResponses,
+                badCount: r.bad.length,
+                badDistinct: r.badDistinct,
+                requestFailedCount: r.requestFailed.length,
+                pageErrorCount: r.pageErrors.length,
+                banner: r.banner,
+                dteFailedUrls: r.dteFailedUrls,
+              }))
             : null,
         }
       : null,

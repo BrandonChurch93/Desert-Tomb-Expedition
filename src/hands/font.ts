@@ -4,6 +4,7 @@
 // written into dist/THIRD-PARTY-NOTICES.txt at build time).
 
 import gelasioRegularWoff2Url from '@fontsource/gelasio/files/gelasio-latin-400-normal.woff2?url';
+import { resolveHostedAssetUrl } from '../core/assetUrl';
 
 export const MESSAGE_FONT_FAMILY = 'Gelasio';
 export const MESSAGE_FONT_WEIGHT = '400';
@@ -73,7 +74,7 @@ export function ensureMessageFontLoaded(): Promise<LoadedFontFaceSummary[]> {
     }
     const face = new FontFace(
       MESSAGE_FONT_FAMILY,
-      `url("${MESSAGE_FONT_URL}") format("woff2")`,
+      `url("${resolveHostedAssetUrl(MESSAGE_FONT_URL)}") format("woff2")`,
       {
         weight: MESSAGE_FONT_WEIGHT,
         style: MESSAGE_FONT_STYLE,

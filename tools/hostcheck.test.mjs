@@ -10,6 +10,8 @@ import {
   extractLiveAddress,
   checkStaticXrConfig,
   checkXrAtLiveAddress,
+  createPrefixedDistServer,
+  evaluateLoadModeResult,
   runHostcheck,
 } from './hostcheck.mjs';
 
@@ -135,6 +137,7 @@ describe('tools/hostcheck.mjs', () => {
         dist: join(dir, 'dist'),
         skipBuild: true,
         noNetwork: true,
+        skipLoadTest: true,
         config: SAMPLE_CONFIG,
       });
       expect(res.ok).toBe(false);
@@ -180,5 +183,111 @@ describe('tools/hostcheck.mjs', () => {
     };
     const res = evaluateSiteBudgets(measured, SAMPLE_CONFIG);
     expect(res.totalOk).toBe(true);
+  });
+
+  it('evaluates root and sub-folder load results and fails on 404 or failure banner', () => {
+    const pass = evaluateLoadModeResult({
+      mode: 'sub',
+      prefix: '/sub',
+      nav: 'ok',
+      responses: 490,
+      okResponses: 490,
+      bad: [],
+      badDistinct: 0,
+      requestFailed: [],
+      pageErrors: [],
+      banner: '',
+      dteFailedUrls: 0,
+    });
+    expect(pass.ok).toBe(true);
+
+    const bad404 = evaluateLoadModeResult({
+      ...pass,
+      okResponses: 489,
+      bad: ['404 /assets/foo.webp'],
+      badDistinct: 1,
+    });
+    expect(bad404.ok).toBe(false);
+
+    const badBanner = evaluateLoadModeResult({
+      ...pass,
+      banner: '1 texture asset failed to load after 3 attempts',
+    });
+    expect(badBanner.ok).toBe(false);
+  });
+
+  it('serves dist under a /sub prefix and returns 404 for root-absolute /assets outside /sub', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dte-hostcheck-sub-'));
+    try {
+      mkdirSync(join(dir, 'assets'), { recursive: true });
+      writeFileSync(join(dir, 'index.html'), '<html>ok</html>');
+      writeFileSync(join(dir, 'assets', 'test.json'), '{"ok":true}');
+      const server = createPrefixedDistServer(dir, '/sub');
+      await new Promise((r) => server.listen(0, '127.0.0.1', r));
+      const base = `http://127.0.0.1:${server.address().port}`;
+      try {
+        const subIndex = await fetch(`${base}/sub/`);
+        expect(subIndex.status).toBe(200);
+        const subAsset = await fetch(`${base}/sub/assets/test.json`);
+        expect(subAsset.status).toBe(200);
+        const rootAsset = await fetch(`${base}/assets/test.json`);
+        expect(rootAsset.status).toBe(404);
+      } finally {
+        await new Promise((r) => server.close(r));
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('gates runHostcheck on both root and sub-folder load test results', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dte-hostcheck-load-'));
+    try {
+      mkdirSync(join(dir, 'dist'), { recursive: true });
+      writeFileSync(join(dir, 'dist', 'index.html'), '<html></html>');
+      const res = await runHostcheck({
+        root: dir,
+        dist: join(dir, 'dist'),
+        skipBuild: true,
+        noNetwork: true,
+        config: SAMPLE_CONFIG,
+        runLoadTest: async () => ({
+          ok: false,
+          results: [
+            evaluateLoadModeResult({
+              mode: 'root',
+              prefix: '/',
+              nav: 'ok',
+              responses: 100,
+              okResponses: 100,
+              bad: [],
+              badDistinct: 0,
+              requestFailed: [],
+              pageErrors: [],
+              banner: '',
+              dteFailedUrls: 0,
+            }),
+            evaluateLoadModeResult({
+              mode: 'sub',
+              prefix: '/sub',
+              nav: 'ok',
+              responses: 100,
+              okResponses: 99,
+              bad: ['404 /assets/miss.webp'],
+              badDistinct: 1,
+              requestFailed: [],
+              pageErrors: [],
+              banner: 'Asset "miss.webp" failed to load',
+              dteFailedUrls: 1,
+            }),
+          ],
+        }),
+      });
+      expect(res.ok).toBe(false);
+      expect(res.lines.some((l) => l.kind === 'PASS' && l.text.includes('live load test (root /)'))).toBe(true);
+      expect(res.lines.some((l) => l.kind === 'FAIL' && l.text.includes('live load test (sub /sub)'))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

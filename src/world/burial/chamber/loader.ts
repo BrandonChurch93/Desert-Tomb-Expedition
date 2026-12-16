@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn, resolveObjectPartId } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 
 export const BURIAL_CHAMBER_BASE_URL = '/assets/burial/chamber';
 
@@ -158,7 +159,7 @@ function loadTexture(loader: THREE.TextureLoader, url: string, srgb: boolean): P
 
 export async function loadBurialChamber(options: LoadBurialChamberOptions = {}): Promise<LoadedBurialChamber> {
   const base = options.baseUrl ?? BURIAL_CHAMBER_BASE_URL;
-  const res = await fetch(`${base}/manifest.json`);
+  const res = await fetch(resolveHostedAssetUrl(`${base}/manifest.json`));
   if (!res.ok) throw new Error(`burial chamber manifest: ${res.status}`);
   const manifest = (await res.json()) as BurialChamberManifest;
 

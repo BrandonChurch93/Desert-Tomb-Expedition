@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { resolveHostedAssetUrl } from '../../core/assetUrl';
 import {
   RAMP_BOUNDS,
   RAMP_BRAZIER,
@@ -1129,7 +1130,7 @@ function loadTexture(
 }
 
 export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Promise<LoadedRampArchitecture> {
-  const res = await fetch(`${baseUrl}/manifest.json`);
+  const res = await fetch(resolveHostedAssetUrl(`${baseUrl}/manifest.json`));
   if (!res.ok) throw new Error(`ramp manifest: ${res.status}`);
   const manifest = (await res.json()) as RampManifest;
 
