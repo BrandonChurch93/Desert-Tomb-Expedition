@@ -565,7 +565,6 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let disposed = false;
   const clonedShellMaterials: THREE.Material[] = [];
   const origSpikesMesh = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.InstancedMesh | undefined;
-  const origSpikesGeo = origSpikesMesh?.geometry ?? null;
   const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
   const origPedestalMesh = built.meshes.find((m) => m.name === 'keyroom_pedestal_stone') as THREE.Mesh | undefined;
   if (origPedestalMesh) {
@@ -584,14 +583,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           .then(async ([loaded]) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
-            // Keep our sculpted rough-hewn recessed stone monolith, slender patinated bronze spikes,
-            // and chiselled sandstone monolith pedestal (replacing the smooth plastic-beige Blender pedestal)
+            // Keep the Blender-made ceiling spikes (keyroom.ceiling-spikes, Ruling 535a(1)) swapped by
+            // applyKeyroomBlender and clear their stand-in flags now that the made GLB + baked maps are active.
             if (origSlabMesh) {
               origSlabMesh.visible = false;
             }
-            if (origSpikesMesh && origSpikesGeo) {
-              origSpikesMesh.geometry = origSpikesGeo;
-              origSpikesMesh.material = materials.spikeBronze;
+            if (origSpikesMesh) {
+              origSpikesMesh.userData = {
+                ...origSpikesMesh.userData,
+                isStandIn: false,
+                standin: false,
+                blenderMade: true,
+              };
             }
             const bkPedestal = group.getObjectByName('bk_keyroom_pedestal');
             if (bkPedestal) {
