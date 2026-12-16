@@ -5633,6 +5633,38 @@
           "note": "Built by pipeline/burial/build_canopic_jars.py (4 turned Egyptian alabaster vessels with falcon/jackal/baboon/royal deity stopper heads and gilded trim collars + 256x256 banded alabaster WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via canopicJarsAsset.ts (0 new shader programs, +0 B first download).",
           "sourceBranch": "candidate/burial-canopic-jars-494dj",
           "sourceCommit": "c11f2082d47cc99d3b98f746018ea94e540d37ab"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.floor-rubble-scatter",
+          "name": "Burial chamber floor rubble and charcoal debris scatter",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 8; previously unlisted procedural OctahedronGeometry scatter (NO_ROW); replaced by 180 faceted fractured-limestone rubble chips (2,880 tris, 1 draw call) + 128x128 weathered limestone WebP albedo",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_floor_rubble.glb",
+              "sha256": "636cadf7c5592783689b1de24f1243a1921ae6266cdaed03f3337e2f7d63ea81",
+              "bytes": 76112,
+              "script": "pipeline/burial/build_floor_rubble.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_floor_rubble_albedo.webp",
+              "sha256": "eb5bf8754e6678ee6ecc25c1228d09c83b57a92b323f55fc6ee0aaab146f6f4b",
+              "bytes": 3970,
+              "script": "pipeline/burial/build_floor_rubble.py"
+            }
+          ],
+          "script": "pipeline/burial/build_floor_rubble.py",
+          "standInSha256": {
+            "src/world/burial/chamber/loader.ts": "bdbba71a4050147e9b2cb0a3fdddb2bfaf1a88c18b1cd03ebb94a25439dc30bf"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_floor_rubble_albedo.webp": "pipeline/burial/build_floor_rubble.py"
+          },
+          "note": "Deterministic pure-Python builder (pipeline/burial/build_floor_rubble.py, zero bpy, 2-run SHA-256 identical) generating 180 fractured-limestone rubble chips grounded to dais/step/floor planes (76,112 B GLB, 1,800 verts, 2,880 tris, 1 draw call) + 128x128 sRGB WebP albedo (3,970 B); replaces procedural OctahedronGeometry + mergeGeometries in src/world/burial/chamber/loader.ts (0 B first download, 0 new shader programs).",
+          "sourceBranch": "candidate/burial-floor-rubble-494dw",
+          "sourceCommit": "f370f246d7abdcfe633d244812a1f8261aa14a56"
         }
       ]
     },
