@@ -176,6 +176,7 @@ interface Swap {
   readonly mesh: THREE.Mesh;
   readonly geometry: THREE.BufferGeometry;
   readonly material: THREE.Material | THREE.Material[];
+  readonly userData?: Record<string, unknown>;
 }
 
 /**
@@ -216,6 +217,7 @@ export function applyBridgeBlender(
       for (const s of swaps) {
         s.mesh.geometry = s.geometry;
         s.mesh.material = s.material;
+        if (s.userData) s.mesh.userData = s.userData;
       }
       hide.forEach((m, i) => {
         m.visible = wasVisible[i];
@@ -247,9 +249,22 @@ export function applyKeyroomBlender(
   const doorExitMesh = byName(unit.meshes, 'keyroom_door_exit') as THREE.Mesh;
 
   const swaps: Swap[] = [];
-  const swap = (mesh: THREE.Mesh, from: THREE.Mesh): void => {
-    swaps.push({ mesh, geometry: mesh.geometry, material: mesh.material });
+  const swap = (mesh: THREE.Mesh, from: THREE.Mesh, partId?: string): void => {
+    swaps.push({
+      mesh,
+      geometry: mesh.geometry,
+      material: mesh.material,
+      userData: { ...mesh.userData },
+    });
     mesh.geometry = from.geometry;
+    mesh.userData = {
+      ...mesh.userData,
+      isStandIn: false,
+      standin: false,
+      blenderMade: true,
+      unit: 'bridge_keyroom',
+      ...(partId ? { partId } : {}),
+    };
     // Preserve a non-drawing transform proxy material if mountGildedDoors resolved before loadBridgeKeyroom (Ruling 495a F).
     const curMat = mesh.material;
     const isNonDrawingProxy =
@@ -269,8 +284,8 @@ export function applyKeyroomBlender(
   for (const m of hide) m.visible = false;
   swap(slabMesh, slab);
   swap(spikesMesh, spike);
-  swap(doorEntryMesh, doorEntry);
-  swap(doorExitMesh, doorExit);
+  swap(doorEntryMesh, doorEntry, 'keyroom.plain-stone-slab-doors-of-the-key-room');
+  swap(doorExitMesh, doorExit, 'keyroom.plain-stone-slab-doors-of-the-key-room');
   for (const a of added) unit.group.add(a);
   for (const t of takenOut) t.parent.remove(t.mesh);
 
@@ -284,6 +299,7 @@ export function applyKeyroomBlender(
       for (const s of swaps) {
         s.mesh.geometry = s.geometry;
         s.mesh.material = s.material;
+        if (s.userData) s.mesh.userData = s.userData;
       }
       hide.forEach((m, i) => {
         m.visible = wasVisible[i];
