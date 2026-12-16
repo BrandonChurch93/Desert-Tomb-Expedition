@@ -361,18 +361,23 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               hideMeshes(['front_loose_rocks']);
             }
 
-            // 7. Falling sand wisps off the cliff lip (Blender-built curved ribbons + Ruling 486 shared maps)
+            // 7. Falling sand wisps off the brow cornice lip (3D crossed-vane trickles + Ruling 486 shared curtain map)
             if (sandWispsAsset) {
+              const hasVertexColors = Boolean(sandWispsAsset.geometry.getAttribute('color'));
+              if (materials.sandWisp.vertexColors !== hasVertexColors) {
+                materials.sandWisp.vertexColors = hasVertexColors;
+                materials.sandWisp.needsUpdate = true;
+              }
               for (const w of built.sandWisps) {
                 w.mesh.geometry = sandWispsAsset.geometry;
               }
             }
             if (sharedSandMaps) {
-              sharedSandMaps.curtain.repeat.set(1, 1.35);
+              sharedSandMaps.curtain.repeat.set(1, 2.0);
               materials.sandWisp.map = sharedSandMaps.curtain;
-              materials.sandWisp.alphaMap = sharedSandMaps.plume;
-              materials.sandWisp.color.setHex(0xffdfa8);
-              materials.sandWisp.opacity = 0.28;
+              materials.sandWisp.alphaMap = null;
+              materials.sandWisp.color.setHex(0xf2d096);
+              materials.sandWisp.opacity = 0.42;
               materials.sandWisp.needsUpdate = true;
               for (const w of built.sandWisps) {
                 w.mesh.userData.standin = false;
@@ -389,20 +394,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       heroDoorSlab.position.y = built.entrySlab.position.y;
     }
     if (loadedSharedSandMaps) {
-      const scrollY = ((time * 0.45) % 1 + 1) % 1;
+      const scrollY = ((time * 0.65) % 1 + 1) % 1;
       loadedSharedSandMaps.curtain.offset.y = scrollY;
     }
     for (const w of built.sandWisps) {
-      // Pure deterministic function of t (modulo 1 cycle) so any timestamp reproduces exact transforms
+      // Keep trickles anchored to the rock brow lip with subtle deterministic wind tremor while curtain UV scrolls
       const raw = (w.phase + time * w.speed) % 1;
       const cycle = raw < 0 ? raw + 1 : raw;
-      const y = w.baseY - cycle * w.fallSpan;
-      const swayX = Math.sin(time * 1.4 + w.phase * Math.PI * 2) * w.swayAmp;
-      const swayZ = Math.cos(time * 0.9 + w.phase * Math.PI * 2) * (w.swayAmp * 0.5);
+      const y = w.baseY - Math.sin(cycle * Math.PI * 2) * 0.015;
+      const swayX = Math.sin(time * 1.4 + w.phase * Math.PI * 2) * 0.015;
+      const swayZ = Math.cos(time * 0.9 + w.phase * Math.PI * 2) * 0.008;
       w.mesh.position.set(w.baseX + swayX, y, w.baseZ + swayZ);
-      // Gently taper scale at start & end of fall cycle
-      const fadeScale = Math.sin(cycle * Math.PI);
-      w.mesh.scale.set(0.85 + fadeScale * 0.35, 0.7 + fadeScale * 0.5, 1);
+      w.mesh.scale.set(1, 1, 1);
     }
   };
 

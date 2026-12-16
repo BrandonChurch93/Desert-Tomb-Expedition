@@ -14,7 +14,7 @@ export interface FrontMaterials {
   readonly looseBoulderRock: THREE.MeshStandardMaterial;
   readonly rippledSand: THREE.MeshBasicMaterial;
   readonly agedBronze: THREE.MeshStandardMaterial;
-  readonly sandWisp: THREE.MeshBasicMaterial;
+  readonly sandWisp: THREE.MeshLambertMaterial;
   readonly exitHaze: THREE.MeshBasicMaterial;
   readonly sandDriftsLambert: THREE.MeshLambertMaterial;
   readonly dispose: () => void;
@@ -711,12 +711,12 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     metalness: 0.78,
   });
 
-  const sandWisp = new THREE.MeshBasicMaterial({
+  const sandWisp = new THREE.MeshLambertMaterial({
     name: 'front_sand_wisp',
     map: atlas.sandPlumeMap,
-    color: 0xffe8be,
+    color: 0xf2d096,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.42,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
