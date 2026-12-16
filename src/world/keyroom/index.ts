@@ -45,6 +45,10 @@ import {
   type LoadedKeyroomExitHazeAsset,
 } from './exitHazeLoader';
 import {
+  loadKeyroomSlabMonolithAsset,
+  type LoadedKeyroomSlabMonolithAsset,
+} from './slabMonolithLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -586,6 +590,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
   let loadedPedestal: LoadedKeyroomPedestalAsset | null = null;
   let loadedExitHaze: LoadedKeyroomExitHazeAsset | null = null;
+  let loadedSlabMonolith: LoadedKeyroomSlabMonolithAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1114,7 +1119,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset] = await Promise.all([
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset] = await Promise.all([
               loadKeyroomCeilingCavityAsset().catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
                 return null;
@@ -1135,6 +1140,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.exitHaze] load failed, keeping fallback:', err);
                 return null;
               }),
+              loadKeyroomSlabMonolithAsset().catch((err) => {
+                console.warn('[keyroom.slabMonolith] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
@@ -1143,7 +1152,19 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               sandMaps?.dispose();
               pedestalAsset?.dispose();
               exitHazeAsset?.dispose();
+              slabMonolithAsset?.dispose();
               return false;
+            }
+            if (slabMonolithAsset) {
+              loadedSlabMonolith = slabMonolithAsset;
+              const slabMesh = group.getObjectByName('keyroom_slab_monolith_dress');
+              if (slabMesh instanceof THREE.Mesh) {
+                slabMesh.geometry.dispose();
+                slabMesh.geometry = slabMonolithAsset.geometry;
+                materials.sandstoneSlab.map = slabMonolithAsset.albedoMap;
+                materials.sandstoneSlab.normalMap = slabMonolithAsset.normalMap;
+                materials.sandstoneSlab.needsUpdate = true;
+              }
             }
             if (ceilingCavityAsset) {
               loadedCeilingCavity = ceilingCavityAsset;
@@ -1235,6 +1256,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedPedestal = null;
     loadedExitHaze?.dispose();
     loadedExitHaze = null;
+    loadedSlabMonolith?.dispose();
+    loadedSlabMonolith = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();

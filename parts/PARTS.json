@@ -3259,24 +3259,33 @@
           "unit": "keyroom",
           "id": "keyroom.slab-monolith-dress",
           "name": "Key room slab monolith dressing",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "area: 5; code-built keyroom_slab_monolith_dress added as stand-in row under Ruling 510g Item 6",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+              "path": "public/assets/keyroom/slab_monolith_dress.glb",
+              "bytes": 50540,
+              "sha256": "687b53908178a3be5a5e0216efcd23760a4024ec29734b7af602483f54a98a34"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+              "path": "public/assets/keyroom/slab_monolith_albedo.webp",
+              "bytes": 10400,
+              "sha256": "a879ad30f5a52fe83a169a697d7089dd9769aa7dd52f7c00f7f84267437dde0a"
+            },
+            {
+              "path": "public/assets/keyroom/slab_monolith_normal.webp",
+              "bytes": 63754,
+              "sha256": "59fad64612ddfd64182ae7d24c9c9b410433869e269547ac464f59f92b3f073b"
             }
           ],
           "standInSha256": {
             "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
             "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
           },
-          "note": "Stand-in code-built keyroom_slab_monolith_dress; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+          "note": "Built deterministic ceiling slab monolith dress GLB (keyroom_slab_monolith_dress, 1,460 tris) and 512x512 WebP chiseled sandstone albedo/normal maps loaded by src/world/keyroom/slabMonolithLoader.ts.",
+          "sourceBranch": "candidate/keyroom-slab-monolith-dress-528c",
+          "sourceCommit": "b68e86e50f80a7153ab7a1f91d937bccee463230"
         },
         {
           "unit": "keyroom",
