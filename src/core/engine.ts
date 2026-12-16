@@ -37,6 +37,7 @@ import {
   PILLARS_FAR_DOOR_WARMUP_AREAS,
   RoomWarmupQueue,
 } from '../scene/roomWarmup';
+import { createGalleryNorthDoorwayScissor } from '../scene/northDoorwayScissor';
 import {
   CARRIED_TORCH_COLOR,
   CARRIED_TORCH_DECAY,
@@ -2136,6 +2137,7 @@ export class Engine {
   private readonly pillarsBridgeK14Warmup = new RoomWarmupQueue(PILLARS_BRIDGE_K14_WARMUP_AREAS, 4);
   private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 4);
   private readonly burialK14Warmup = new RoomWarmupQueue(BURIAL_K14_WARMUP_AREAS, 4);
+  private readonly galleryNorthScissor = createGalleryNorthDoorwayScissor();
   private pointLightPool: ConstantPointLightPool | null = null;
 
   private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number, capToTarget = false): void {
@@ -2345,8 +2347,10 @@ export class Engine {
           this.scene.userData.skipEnvCapture = true;
         }
         try {
+          this.galleryNorthScissor.scanIfNeeded(this.scene);
           this.renderer.render(this.scene, cam);
         } finally {
+          this.galleryNorthScissor.settle(this.renderer);
           this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
         }
         if (j.index === 0) {
