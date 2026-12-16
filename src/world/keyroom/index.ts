@@ -617,12 +617,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             // world-space torch soot plumes and corner/ceiling/floor grime baked into existing COLOR_0 (0 ms cost).
             // Matte sandstone (roughness 0.98, metalness 0.0) uses MeshLambertMaterial, reusing the existing
             // Lambert+normalMap+vertexColors shader program (0 new shaders) to win back steady-state frame time.
+            const madeNodePartIds: Record<'bk_keyroom_shell' | 'bk_keyroom_doorframes', string> = {
+              bk_keyroom_shell: 'pillars.sandstone-block-walls',
+              bk_keyroom_doorframes: 'keyroom.plain-stone-slab-doors-of-the-key-room',
+            };
             const weatheredBySrc = new Map<string, THREE.MeshLambertMaterial>();
-            for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes']) {
+            for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes'] as const) {
               const node = group.getObjectByName(nodeName);
               if (!node) continue;
+              const partId = madeNodePartIds[nodeName];
               node.traverse((obj) => {
                 if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+                // Only tag genuine Blender-made GLB meshes; never tag code-drawn meshes such as keyroom_left_wall_seam_masonry (Ruling 536c(3)(b)).
+                if (obj.userData?.blenderMade === true) {
+                  obj.userData = {
+                    ...obj.userData,
+                    isStandIn: false,
+                    standin: false,
+                    blenderMade: true,
+                    partId,
+                  };
+                }
                 const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
                 if (srcMat instanceof THREE.MeshStandardMaterial) {
                   const cacheKey = `${nodeName}:${srcMat.uuid}`;
