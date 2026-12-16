@@ -30,14 +30,14 @@ function readGlbTriangles(filePath: string): { tris: number; meshNames: string[]
   return { tris, meshNames };
 }
 
-describe('public/assets/treasury model files on disk (Ruling 488)', () => {
-  it('verifies every GLB + 3 PBR PNG maps directly from disk and enforces the 1,700,000 B folder cap', () => {
+describe('public/assets/treasury model files on disk (Ruling 488 + Ruling 512m #4)', () => {
+  it('verifies every GLB + 3 PBR PNG maps directly from disk and enforces the 1,820,000 B folder cap', () => {
     const files = readdirSync(TREASURY_ASSETS_DIR).sort();
     const totalBytes = files.reduce(
       (sum, f) => sum + statSync(resolve(TREASURY_ASSETS_DIR, f)).size,
       0,
     );
-    expect(totalBytes).toBeLessThanOrEqual(1_700_000);
+    expect(totalBytes).toBeLessThanOrEqual(1_820_000);
 
     const glbs = files.filter((f) => f.endsWith('.glb'));
     expect(glbs.length).toBeGreaterThanOrEqual(9);
