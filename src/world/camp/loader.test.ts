@@ -222,6 +222,14 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     expect(cliffUniform.value).toBe(0);
     expect(pebbleUniform.value).toBe(0);
 
+    const mockPebbleShader = {
+      uniforms: {} as Record<string, { value: number }>,
+      fragmentShader: '#include <common>\n#include <dithering_fragment>',
+    };
+    pebbleMat.onBeforeCompile(mockPebbleShader as never, {} as never);
+    expect(mockPebbleShader.fragmentShader).toContain('lampWarmth');
+    expect(mockPebbleShader.fragmentShader).toContain('nightPebble');
+
     cliffMesh.geometry.dispose();
     pebbleMesh.geometry.dispose();
     cliffMat.dispose();
