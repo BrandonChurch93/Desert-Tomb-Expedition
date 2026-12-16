@@ -1775,6 +1775,72 @@
           "note": "Deterministic built GLB (public/assets/ramp/ramp_depth_haze.glb, 4,044 B, 56 verts, 28 tris, 1 draw call) and 256x128 RGBA lossless WebP 2-panel atlas (public/assets/ramp/ramp_depth_haze.webp, 11,836 B) built by pipeline/ramp/build_depth_haze.py (verified 2-run byte-identical SHA-256), mounted by mountRampDepthHaze() in src/world/ramp/loader.ts replacing code-drawn createRampDepthHaze() stand-in.",
           "sourceBranch": "candidate/ramp-depth-haze-494dl",
           "sourceCommit": "8a5a3845800f2caf69773d8e8f78e5086c5ccb3b"
+        },
+        {
+          "unit": "ramp",
+          "id": "ramp.sand-feather",
+          "name": "Entry Ramp sand feather ribbons and contact shadows",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 merged mesh (1,292 verts, 1,752 tris, 1 draw call); area: 3; Ruling 538bm",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_sand_feather.glb",
+              "sha256": "bfecb3e5d92e80fb600bd4af4c3529b276fd6f5a8ce6c32e806ca942d01b418f",
+              "bytes": 68540
+            },
+            {
+              "path": "public/assets/ramp/ramp_sand_feather.webp",
+              "sha256": "42172a64013237bfa9782a2d123be18cabacca497e092f30cc8285c3c6ee4a51",
+              "bytes": 134424
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/loader.ts": "4afc5c7e336f62692d7bd37c04c7cfcf427e6e3b144c02bab8529904a3f13210"
+          },
+          "note": "Deterministic pure-Python built Entry Ramp sand feather ribbons, brazier tripod contact shadows, trap-stone floor socket shadow, and wall dado sand-contact strips (public/assets/ramp/ramp_sand_feather.glb + 256x512 lossless RGBA WebP public/assets/ramp/ramp_sand_feather.webp, 2-run SHA-256 identical), loaded deferred by src/world/ramp/loader.ts; replaces procedural createRampSandFeatherStrips() (Ruling 538bm)",
+          "script": "pipeline/ramp/build_sand_feather.py",
+          "mapScripts": {
+            "public/assets/ramp/ramp_sand_feather.webp": "pipeline/ramp/build_sand_feather.py"
+          },
+          "sourceBranch": "candidate/ramp-sand-daylight-494dw",
+          "sourceCommit": "260bd90093e1efb6c5bbab11dea19d5714328a40"
+        },
+        {
+          "unit": "ramp",
+          "id": "ramp.entrance-daylight",
+          "name": "Entry Ramp entrance daylight portal plane and doorway halo",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 2 nodes (ramp_entrance_daylight_plane 4 verts/2 tris, ramp_entrance_daylight_halo 12 verts/6 tris); area: 3; Ruling 538bm",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_entrance_daylight.glb",
+              "sha256": "decd9bbb16c55010fee527462fd32a64039e7405178a0dd59b149467254e50c3",
+              "bytes": 2424
+            },
+            {
+              "path": "public/assets/ramp/ramp_entrance_daylight.webp",
+              "sha256": "996bccbacfecc90eb540ef79790d96fe9e8ebf26f190078118a06f10089f36cc",
+              "bytes": 33780
+            },
+            {
+              "path": "public/assets/ramp/ramp_entrance_daylight_halo.webp",
+              "sha256": "2d233917a58416389e4f7fd185ecc4d9011cbde2199cbd8d67470039fdc3efc2",
+              "bytes": 976
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/loader.ts": "4afc5c7e336f62692d7bd37c04c7cfcf427e6e3b144c02bab8529904a3f13210"
+          },
+          "note": "Deterministic pure-Python built Entry Ramp entrance daylight portal plane and 3-layer doorway light-spill halo (public/assets/ramp/ramp_entrance_daylight.glb + 256x256 lossless RGBA WebP public/assets/ramp/ramp_entrance_daylight.webp + 64x64 lossless RGBA WebP public/assets/ramp/ramp_entrance_daylight_halo.webp, 2-run SHA-256 identical), loaded deferred by src/world/ramp/loader.ts; replaces procedural createRampEntranceDaylightPortal() (Ruling 538bm)",
+          "script": "pipeline/ramp/build_entrance_daylight.py",
+          "mapScripts": {
+            "public/assets/ramp/ramp_entrance_daylight.webp": "pipeline/ramp/build_entrance_daylight.py",
+            "public/assets/ramp/ramp_entrance_daylight_halo.webp": "pipeline/ramp/build_entrance_daylight.py"
+          },
+          "sourceBranch": "candidate/ramp-sand-daylight-494dw",
+          "sourceCommit": "260bd90093e1efb6c5bbab11dea19d5714328a40"
         }
       ]
     },

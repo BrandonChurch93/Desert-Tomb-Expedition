@@ -26,6 +26,17 @@ export const RAMP_COBWEBS_GLB_URL = '/assets/ramp/cobwebs.glb';
 export const RAMP_COBWEBS_ALBEDO_URL = '/assets/pillars_treasury/hall_cobweb_albedo.png';
 export const RAMP_DEPTH_HAZE_GLB_URL = '/assets/ramp/ramp_depth_haze.glb';
 export const RAMP_DEPTH_HAZE_ATLAS_URL = '/assets/ramp/ramp_depth_haze.webp';
+export const RAMP_SAND_FEATHER_GLB_URL = '/assets/ramp/ramp_sand_feather.glb';
+export const RAMP_SAND_FEATHER_ALBEDO_URL = '/assets/ramp/ramp_sand_feather.webp';
+export const RAMP_ENTRANCE_DAYLIGHT_GLB_URL = '/assets/ramp/ramp_entrance_daylight.glb';
+export const RAMP_ENTRANCE_DAYLIGHT_ALBEDO_URL = '/assets/ramp/ramp_entrance_daylight.webp';
+export const RAMP_ENTRANCE_DAYLIGHT_HALO_URL = '/assets/ramp/ramp_entrance_daylight_halo.webp';
+const RAMP_TRAP_STONE_GLB_URL = '/assets/ramp/trap_stone.glb';
+export const RAMP_TRAP_STONE_ASSET_URLS = [
+  RAMP_TRAP_STONE_GLB_URL,
+  '/assets/ramp/maps/stone_albedo.jpg',
+  '/assets/ramp/maps/stone_normal.jpg',
+] as const;
 /** [brazier, torch left first, torch right, torch left second], then the doorway's shaft and its soft spill. */
 export const RAMP_LAYER_IDS = ['fire_0', 'fire_1', 'fire_2', 'fire_3', 'daylight', 'spill'] as const;
 export const RAMP_FIRE_LAYER_COUNT = 4;
@@ -562,217 +573,42 @@ function createRampDayShafts(): {
 }
 
 /**
- * Bright sunlit exterior desert daylight portal at the outer tomb entrance (z = -0.02, facing -Z only).
- * Eliminates the pitch-black void on the return view (ramp-back-rough) without blocking exterior views
- * from Area 2 or altering collision. Scales smoothly with daylightStrength.
+ * Mounts the built Entry Ramp entrance daylight portal plane and doorway light-spill halo
+ * (`ramp_entrance_daylight.glb` + baked `ramp_entrance_daylight.webp` & `ramp_entrance_daylight_halo.webp`,
+ * part `ramp.entrance-daylight`). Preserves exact daytime desert-aperture view and night-escape visibility.
  */
-function createRampEntranceDaylightPortal(): {
+function mountRampEntranceDaylightPortal(
+  gltfScene: THREE.Group,
+  portalTex: THREE.Texture,
+  haloTex: THREE.Texture,
+): {
   group: THREE.Group;
   portalMat: THREE.ShaderMaterial;
   haloMat: THREE.ShaderMaterial;
   disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
 } {
   const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
-  const w = 256;
-  const h = 256;
-  const data = new Uint8Array(w * h * 4);
-  for (let y = 0; y < h; y++) {
-    // Three.js DataTexture default flipY = false -> y = 0 is BOTTOM (floor), y = h-1 is TOP (sky)
-    const v = y / (h - 1);
-    for (let x = 0; x < w; x++) {
-      const u = x / (w - 1);
-      const dx = (u - 0.5) * 2.0; // -1..1
-
-      // 1. Sunlit Egyptian desert sky: luminous cerulean-azure zenith -> warm golden-apricot horizon haze + faint high cirrus wisps
-      const skyT = Math.max(0, Math.min(1, (v - 0.34) / 0.60));
-      const skyCurve = Math.pow(skyT, 0.58);
-      const sunGlow = Math.exp(-((u - 0.6) ** 2 * 4.5 + (v - 0.64) ** 2 * 5.0));
-      const cirrusBand =
-        Math.max(0, Math.sin(u * 9.0 + v * 16.0 + Math.sin(u * 18.0) * 0.6)) *
-        Math.exp(-((v - 0.72) ** 2) / 0.018) *
-        0.09;
-      let r = 228 * (1 - skyCurve) + 52 * skyCurve + 24 * sunGlow + 26 * cirrusBand;
-      let g = 176 * (1 - skyCurve) + 116 * skyCurve + 18 * sunGlow + 22 * cirrusBand;
-      let b = 108 * (1 - skyCurve) + 204 * skyCurve + 8 * sunGlow + 16 * cirrusBand;
-
-      // 2a. Far atmospheric desert ridge in warm aerial perspective behind the midground mesas
-      const farRidgeHeight =
-        0.44 +
-        0.045 * Math.sin(u * Math.PI * 1.9 + 1.9) +
-        0.022 * Math.cos(u * Math.PI * 5.2 + 0.4);
-      if (v < farRidgeHeight) {
-        const farEdge = Math.min(1, (farRidgeHeight - v) / 0.014);
-        const fr = 194;
-        const fg = 152;
-        const fb = 106;
-        r = r * (1 - farEdge * 0.72) + fr * (farEdge * 0.72);
-        g = g * (1 - farEdge * 0.72) + fg * (farEdge * 0.72);
-        b = b * (1 - farEdge * 0.72) + fb * (farEdge * 0.72);
-      }
-
-      // 2b. Distant sunlit sandstone mesa ridge across the horizon with crisp crest, strata & sunward slope shading
-      const mesaHeight =
-        0.38 +
-        0.075 * Math.sin(u * Math.PI * 2.4 + 0.5) +
-        0.045 * Math.sin(u * Math.PI * 6.2 + 1.8) +
-        0.02 * Math.cos(u * Math.PI * 13.0);
-      if (v < mesaHeight) {
-        const edge = Math.min(1, (mesaHeight - v) / 0.011);
-        const slope =
-          0.075 * Math.PI * 2.4 * Math.cos(u * Math.PI * 2.4 + 0.5) +
-          0.045 * Math.PI * 6.2 * Math.cos(u * Math.PI * 6.2 + 1.8);
-        const sunFace = Math.max(0.74, Math.min(1.22, 1.0 - slope * 0.20)); // sun from upper right
-        const strata = 0.87 + 0.13 * Math.sin(v * 115.0 + u * 5.5) + 0.05 * Math.cos(v * 230.0);
-        const crestRim = Math.exp(-Math.max(0, mesaHeight - v) / 0.015) * 0.16;
-        const mr = Math.min(244, (174 * strata * sunFace) + 32 * crestRim);
-        const mg = Math.min(210, (112 * strata * sunFace) + 22 * crestRim);
-        const mb = Math.min(162, (58 * strata * sunFace) + 12 * crestRim);
-        r = r * (1 - edge) + mr * edge;
-        g = g * (1 - edge) + mg * edge;
-        b = b * (1 - edge) + mb * edge;
-      }
-
-      // 3. Sunlit golden desert sand courtyard / canyon floor (v = 0 .. 0.35, sweeping barchan dune crest & crisp wind ripples)
-      const sandHeight = 0.34 + 0.022 * Math.sin(u * Math.PI * 2.4 + 0.45) + 0.011 * Math.cos(u * Math.PI * 5.2 - 0.8);
-      if (v < sandHeight) {
-        const edge = Math.min(1, (sandHeight - v) / 0.024);
-        const sandT = v / sandHeight; // 0 = near tomb threshold, 1 = distant horizon sand
-        // Sweeping midground barchan dune ridge with sunlit windward face (right) and warm ochre slip-face shadow (left)
-        const duneRidgeV = 0.235 + 0.036 * Math.sin(u * Math.PI * 2.2 - 0.65) + 0.014 * Math.cos(u * Math.PI * 4.8 + 0.5);
-        const ridgeDelta = v - duneRidgeV;
-        const duneSlope = Math.cos(u * Math.PI * 2.2 - 0.65);
-        const slipShadow =
-          ridgeDelta < 0 && ridgeDelta > -0.095
-            ? (1.0 - Math.abs(ridgeDelta) / 0.095) * Math.max(0, 0.35 - duneSlope * 0.45) * 0.32
-            : 0;
-        const ridgeRim = Math.exp(-((ridgeDelta / 0.014) ** 2)) * 0.14;
-        // Perspective-foreshortened organic wind ripples (crisper near threshold, finer toward distant horizon)
-        const perspY = Math.pow(sandT, 0.72) * 38.0;
-        const duneWave =
-          0.56 * Math.sin(perspY + Math.sin(u * 9.5 + sandT * 4.0) * 1.2) +
-          0.29 * Math.cos(perspY * 1.85 - u * 14.0 + 0.8) +
-          0.15 * Math.sin(perspY * 3.1 + u * 23.0);
-        const ripple = 0.94 + 0.085 * duneWave * (1.0 - 0.32 * sandT);
-        // Subtle sunlit dune-bank swells across left/right courtyard edges + warm threshold dust transition (v < 0.14)
-        const sideSwell = 1.0 + 0.065 * Math.sin(u * Math.PI * 2.0 - 0.4) * (1.0 - sandT * 0.55);
-        const threshShade = 0.68 + 0.32 * Math.min(1, v / 0.13);
-        const duneLight = (1.0 - slipShadow + ridgeRim) * ripple * sideSwell * threshShade;
-        const sr = Math.min(248, (164 + 50 * sandT) * duneLight);
-        const sg = Math.min(220, (118 + 43 * sandT) * duneLight);
-        const sb = Math.min(170, (68 + 34 * sandT) * duneLight);
-        r = r * (1 - edge) + sr * edge;
-        g = g * (1 - edge) + sg * edge;
-        b = b * (1 - edge) + sb * edge;
-      }
-
-      // 4. Midground sunlit sandstone canyon cliffs framing left & right edges of the portal
-      const ledgeStepL = 0.012 * Math.sin(v * 46.0 + 0.9);
-      const ledgeStepR = 0.011 * Math.sin(v * 42.0 + 2.4);
-      const cliffLeft = 0.21 + 0.048 * Math.sin(v * 11.0 + 0.4) + 0.022 * Math.cos(v * 23.0) + ledgeStepL - 0.08 * v;
-      const cliffRight = 0.8 + 0.044 * Math.sin(v * 10.0 + 2.1) + 0.018 * Math.cos(v * 21.0) + ledgeStepR + 0.06 * v;
-      const inLeft = Math.max(0, Math.min(1, (cliffLeft - u) / 0.016));
-      const inRight = Math.max(0, Math.min(1, (u - cliffRight) / 0.016));
-      const cliffMask = Math.max(inLeft, inRight);
-      if (cliffMask > 0) {
-        const strataMain = 0.82 + 0.18 * Math.sin(v * 58.0 + u * 8.0 + 0.5 * Math.sin(v * 19.0));
-        const strataFine = 0.92 + 0.08 * Math.cos(v * 134.0 - u * 14.0);
-        const fissure = 0.90 + 0.10 * Math.sin(u * 95.0 + Math.sin(v * 27.0) * 1.4);
-        const edgeDist = inRight > 0 ? Math.max(0, u - cliffRight) : Math.max(0, cliffLeft - u);
-        const edgeRim = Math.exp(-edgeDist / 0.026) * (inRight > 0 ? 0.28 : 0.18);
-        const sunRim = (inRight > 0 ? 1.15 : 0.90) + edgeRim;
-        const rockShade = strataMain * strataFine * fissure * sunRim;
-        const baseDust = Math.max(0, Math.min(1, (0.34 - v) / 0.22)) * 0.42;
-        const cr = 132 * rockShade * (1 - baseDust) + 196 * baseDust;
-        const cg = 88 * rockShade * (1 - baseDust) + 152 * baseDust;
-        const cb = 48 * rockShade * (1 - baseDust) + 96 * baseDust;
-        r = r * (1 - cliffMask) + cr * cliffMask;
-        g = g * (1 - cliffMask) + cg * cliffMask;
-        b = b * (1 - cliffMask) + cb * cliffMask;
-      }
-
-      // 5. Gentle warm atmospheric daylight haze near the center-top (kept subtle so desert mesas & sky stay crisp)
-      const haze = 0.045 * Math.exp(-((dx * 0.9) ** 2 + ((v - 0.56) * 1.5) ** 2));
-      r = r * (1 - haze) + 236 * haze;
-      g = g * (1 - haze) + 206 * haze;
-      b = b * (1 - haze) + 150 * haze;
-
-      // 6. Weathered sandstone doorway jamb/lintel chips + soft architectural frame roll-off so edges & lintel keep detail
-      const chipWaveL = 0.082 + 0.011 * Math.sin(v * 33.0 + 0.8) + 0.007 * Math.cos(v * 71.0);
-      const chipWaveR = 0.082 + 0.012 * Math.sin(v * 29.0 + 2.3) + 0.007 * Math.cos(v * 63.0);
-      const chipWaveT = 0.122 + 0.010 * Math.sin(u * 27.0 + 1.1) + 0.006 * Math.cos(u * 59.0);
-      const jambL = Math.max(0, Math.min(1, (chipWaveL - u) / 0.010));
-      const jambR = Math.max(0, Math.min(1, (u - (1.0 - chipWaveR)) / 0.010));
-      const lintelT = Math.max(0, Math.min(1, (v - (1.0 - chipWaveT)) / 0.012));
-      const chipMask = Math.max(jambL, jambR, lintelT);
-      if (chipMask > 0) {
-        const chipShade = 0.82 + 0.18 * Math.sin((u + v) * 92.0);
-        // Warm golden-apricot sky-bounce gradient along the lower bevel of the exit lintel (Re-Judge 190 Gap #3)
-        const lintelEdgeDist = Math.max(0, v - (1.0 - chipWaveT));
-        const lintelBevel =
-          lintelT * Math.max(0, 1.0 - lintelEdgeDist / 0.072) * (1.0 - 0.35 * dx * dx);
-        const stoneR = 60 * chipShade + 96 * lintelBevel;
-        const stoneG = 42 * chipShade + 70 * lintelBevel;
-        const stoneB = 24 * chipShade + 38 * lintelBevel;
-        const blend = chipMask * (0.88 - 0.14 * lintelBevel);
-        r = r * (1 - blend) + stoneR * blend;
-        g = g * (1 - blend) + stoneG * blend;
-        b = b * (1 - blend) + stoneB * blend;
-      }
-      // Soft architectural highlight roll-off near top lintel, side jambs, and bottom threshold sill
-      const frameVignette =
-        1.0 -
-        0.22 * Math.pow(Math.max(0, (v - 0.72) / 0.28), 1.6) -
-        0.16 * Math.pow(Math.max(0, (Math.abs(dx) - 0.68) / 0.32), 1.6) -
-        0.14 * Math.pow(Math.max(0, (0.14 - v) / 0.14), 1.5);
-      r *= frameVignette;
-      g *= frameVignette;
-      b *= frameVignette;
-
-      const idx = (y * w + x) * 4;
-      data[idx] = Math.max(0, Math.min(255, Math.round(r)));
-      data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
-      data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
-      data[idx + 3] = 255;
-    }
+  for (const t of [portalTex, haloTex]) {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.flipY = true;
+    t.wrapS = THREE.ClampToEdgeWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearFilter;
+    t.needsUpdate = true;
   }
-  const portalTex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
-  portalTex.colorSpace = THREE.SRGBColorSpace;
-  portalTex.magFilter = THREE.LinearFilter;
-  portalTex.minFilter = THREE.LinearFilter;
-  portalTex.needsUpdate = true;
-  disposables.push(portalTex);
-
-  // Soft radial atmospheric daylight bloom texture for doorway light-spill halo
-  const haloData = new Uint8Array(64 * 64 * 4);
-  for (let y = 0; y < 64; y++) {
-    const ny = (y / 63) * 2 - 1;
-    for (let x = 0; x < 64; x++) {
-      const nx = (x / 63) * 2 - 1;
-      const d = Math.sqrt(nx * nx * 0.92 + ny * ny * 0.92);
-      const falloff = Math.max(0, 1 - d);
-      const a = Math.round(255 * falloff * falloff * falloff);
-      const idx = (y * 64 + x) * 4;
-      haloData[idx] = 248;
-      haloData[idx + 1] = 216;
-      haloData[idx + 2] = 158;
-      haloData[idx + 3] = a;
-    }
-  }
-  const haloTex = new THREE.DataTexture(haloData, 64, 64, THREE.RGBAFormat);
-  haloTex.colorSpace = THREE.SRGBColorSpace;
-  haloTex.magFilter = THREE.LinearFilter;
-  haloTex.minFilter = THREE.LinearFilter;
-  haloTex.needsUpdate = true;
-  disposables.push(haloTex);
 
   const group = new THREE.Group();
   group.name = 'ramp_entrance_daylight_portal';
-  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.userData = {
+    unit: 'ramp',
+    areaId: '3',
+    baked: true,
+    partId: 'ramp.entrance-daylight',
+    isStandIn: false,
+    standin: false,
+  };
 
-  // Main exterior daylight portal plane at z = -0.14 (clear of Area 2 door slab at z = 0, facing -Z only).
-  // Uses view-distance atmospheric attenuation so at ramp-back-rough (~24 m) it reads as bright warm desert daylight,
-  // while at distant views like bridge-back-rough (~63 m) it falls off smoothly into dim warm dusty daylight instead of a flat white card.
-  const portalGeo = new THREE.PlaneGeometry(4.56, 4.26);
   const portalMat = new THREE.ShaderMaterial({
     name: 'ramp_entrance_daylight_mat',
     uniforms: {
@@ -799,12 +635,8 @@ function createRampEntranceDaylightPortal(): {
         if (nearFade <= 0.001) discard;
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
-        // Near range (~24 m, ramp-back-rough): warm exterior daylight with smooth filmic highlight roll-off
-        // so the sky, cliffs, jambs, lintel, and threshold flagstones retain detail instead of clipping flat white.
         vec3 rolled = (tex.rgb / (vec3(1.0) + tex.rgb * 0.45)) * 1.18;
         vec3 nearCol = mix(vec3(0.012, 0.010, 0.008), rolled, clamp(uDay, 0.0, 1.0));
-        // Far range (~63 m, bridge-back-rough): soft distant warm daylight aperture with radial/edge falloff,
-        // occluding the unlit exterior horizon sky dome so it never reads as a flat glowing white card.
         vec2 centered = (vUv - vec2(0.5, 0.56)) * vec2(1.85, 1.75);
         float rad = clamp(1.0 - dot(centered, centered) * 0.72, 0.0, 1.0);
         vec2 edge = abs(vUv * 2.0 - 1.0);
@@ -821,17 +653,8 @@ function createRampEntranceDaylightPortal(): {
     side: THREE.FrontSide,
     depthWrite: false,
   });
-  disposables.push(portalGeo, portalMat);
-  const portalMesh = new THREE.Mesh(portalGeo, portalMat);
-  portalMesh.name = 'ramp_entrance_daylight_plane';
-  portalMesh.position.set(0, 2.08, -0.14);
-  portalMesh.rotation.y = Math.PI; // normal points toward -Z (down the ramp)
-  portalMesh.renderOrder = -10; // draw before renderOrder=0 transparent sunbeams/dust/flames
-  portalMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(portalMesh);
+  disposables.push(portalMat);
 
-  // Soft multi-layer additive daylight bloom veils inside the doorway so sunlight wraps around the stone jambs
-  const haloGeo = new THREE.PlaneGeometry(5.6, 5.1);
   const haloMat = new THREE.ShaderMaterial({
     name: 'ramp_entrance_daylight_halo_mat',
     uniforms: {
@@ -861,8 +684,6 @@ function createRampEntranceDaylightPortal(): {
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
         float a = tex.a * uOpacity * (1.0 - 0.88 * farFade);
-        // Soft warm sunlit light-wrap bloom hugging the inner top lintel transition & inner stone threshold corners
-        // so bright exterior desert daylight spills naturally across the doorway surround (Re-Judge 162 Gap #1).
         vec2 cUL = (vUv - vec2(0.20, 0.74)) * vec2(4.2, 4.8);
         vec2 cUR = (vUv - vec2(0.80, 0.74)) * vec2(4.2, 4.8);
         vec2 cLL = (vUv - vec2(0.20, 0.20)) * vec2(4.4, 5.2);
@@ -884,27 +705,54 @@ function createRampEntranceDaylightPortal(): {
     depthWrite: false,
   });
   disposables.push(haloMat);
-  const haloGeos: THREE.BufferGeometry[] = [];
-  for (const [, zPos, scale] of [
-    [0, -0.36, 1.0],
-    [1, -0.95, 1.08],
-    [2, -1.75, 1.16],
-  ] as const) {
-    const g = haloGeo.clone();
-    g.scale(scale, scale, 1);
-    g.rotateY(Math.PI);
-    g.translate(0, 2.02 + 0.125 * zPos, zPos);
-    haloGeos.push(g);
+
+  const staleMats: THREE.Material[] = [];
+  let portalGeo: THREE.BufferGeometry | null = null;
+  let haloGeo: THREE.BufferGeometry | null = null;
+  gltfScene.traverse((obj) => {
+    const m = obj as THREE.Mesh;
+    if (!m.isMesh) return;
+    if (Array.isArray(m.material)) {
+      staleMats.push(...m.material);
+    } else if (m.material) {
+      staleMats.push(m.material);
+    }
+    if (m.name === 'ramp_entrance_daylight_plane') {
+      portalGeo = m.geometry;
+    } else if (m.name === 'ramp_entrance_daylight_halo') {
+      haloGeo = m.geometry;
+    }
+  });
+  for (const m of staleMats) m.dispose();
+
+  if (portalGeo) {
+    disposables.push(portalGeo);
+    const portalMesh = new THREE.Mesh(portalGeo, portalMat);
+    portalMesh.name = 'ramp_entrance_daylight_plane';
+    portalMesh.renderOrder = -10;
+    portalMesh.userData = {
+      unit: 'ramp',
+      areaId: '3',
+      baked: true,
+      partId: 'ramp.entrance-daylight',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(portalMesh);
   }
-  haloGeo.dispose();
-  const mergedHaloGeo = mergeGeometries(haloGeos, false);
-  for (const g of haloGeos) g.dispose();
-  if (mergedHaloGeo) {
-    disposables.push(mergedHaloGeo);
-    const haloMesh = new THREE.Mesh(mergedHaloGeo, haloMat);
+  if (haloGeo) {
+    disposables.push(haloGeo);
+    const haloMesh = new THREE.Mesh(haloGeo, haloMat);
     haloMesh.name = 'ramp_entrance_daylight_halo';
     haloMesh.renderOrder = 4;
-    haloMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    haloMesh.userData = {
+      unit: 'ramp',
+      areaId: '3',
+      baked: true,
+      partId: 'ramp.entrance-daylight',
+      isStandIn: false,
+      standin: false,
+    };
     group.add(haloMesh);
   }
 
@@ -912,214 +760,29 @@ function createRampEntranceDaylightPortal(): {
 }
 
 /**
- * Generates a CCW (viewed from +Y: +X -> -Z -> -X -> +Z) rounded-rectangle perimeter loop
- * centered at (0, 0) with outward unit normals (nx, nz) and subtle organic stone-wear jitter.
+ * Mounts the built Entry Ramp sand feather ribbons, brazier contact shadows, trap-stone floor socket
+ * shadow, and wall dado sand-contact strips (`ramp_sand_feather.glb` + baked `ramp_sand_feather.webp`,
+ * part `ramp.sand-feather`, 1 draw call).
  */
-function buildRoundedRectLoop(
-  hx: number,
-  hz: number,
-  cornerR: number,
-): Array<{ x: number; z: number; nx: number; nz: number; t: number }> {
-  const pts: Array<{ x: number; z: number; nx: number; nz: number; t: number }> = [];
-  const r = Math.min(cornerR, hx * 0.45, hz * 0.45);
-  const ix = hx - r;
-  const iz = hz - r;
-  const cornerSegs = 4;
-  // Corners in CCW order from +Y: (+X, +Z) -> (+X, -Z) -> (-X, -Z) -> (-X, +Z)
-  // Using parametric angle in (x = cos a, z = -sin a): a=0 is +X, a=PI/2 is -Z, a=PI is -X, a=3PI/2 is +Z.
-  const corners: Array<{ cx: number; cz: number; a0: number; a1: number; edgeSegs: number }> = [
-    { cx: ix, cz: iz, a0: -Math.PI * 0.5, a1: 0, edgeSegs: 4 },          // front-right corner -> right edge (-Z)
-    { cx: ix, cz: -iz, a0: 0, a1: Math.PI * 0.5, edgeSegs: 6 },          // back-right corner -> back edge (-X)
-    { cx: -ix, cz: -iz, a0: Math.PI * 0.5, a1: Math.PI, edgeSegs: 4 },   // back-left corner -> left edge (+Z)
-    { cx: -ix, cz: iz, a0: Math.PI, a1: Math.PI * 1.5, edgeSegs: 6 },    // front-left corner -> front edge (+X)
-  ];
-  for (let c = 0; c < 4; c++) {
-    const cur = corners[c];
-    const nxt = corners[(c + 1) % 4];
-    for (let s = 0; s <= cornerSegs; s++) {
-      const a = cur.a0 + (cur.a1 - cur.a0) * (s / cornerSegs);
-      const nx = Math.cos(a);
-      const nz = -Math.sin(a);
-      pts.push({ x: cur.cx + nx * r, z: cur.cz + nz * r, nx, nz, t: 0 });
-    }
-    // Straight edge subdivisions to next corner start (excluding both endpoints already added)
-    const pStart = pts[pts.length - 1];
-    const nxtNx = Math.cos(nxt.a0);
-    const nxtNz = -Math.sin(nxt.a0);
-    const pEndX = nxt.cx + nxtNx * r;
-    const pEndZ = nxt.cz + nxtNz * r;
-    for (let e = 1; e < cur.edgeSegs; e++) {
-      const f = e / cur.edgeSegs;
-      pts.push({
-        x: pStart.x + (pEndX - pStart.x) * f,
-        z: pStart.z + (pEndZ - pStart.z) * f,
-        nx: nxtNx,
-        nz: nxtNz,
-        t: 0,
-      });
-    }
-  }
-  const n = pts.length;
-  for (let i = 0; i < n; i++) {
-    pts[i].t = i / n;
-  }
-  return pts;
-}
-
-const RAMP_TRAP_STONE_GLB_URL = '/assets/ramp/trap_stone.glb';
-export const RAMP_TRAP_STONE_ASSET_URLS = [
-  RAMP_TRAP_STONE_GLB_URL,
-  '/assets/ramp/maps/stone_albedo.jpg',
-  '/assets/ramp/maps/stone_normal.jpg',
-] as const;
-
-/**
- * Soft alpha-feathered windblown sand transition ribbons along both sides of the
- * ramp floor (`|x| = 0.88..1.98`) that mask the low-poly serrated inner edge of
- * `ramp_sand` and blend sand drifts organically across the limestone flagstones.
- */
-type SandWallCrestFn = (side: -1 | 1, z: number) => number;
-
-function extractSandWallCrest(scene: THREE.Object3D): SandWallCrestFn {
-  const bins = 57; // z = 0.0 down to -28.0 in 0.5 m steps
-  const left = new Float32Array(bins).fill(-1);
-  const right = new Float32Array(bins).fill(-1);
-  scene.traverse((o) => {
-    const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    const mat = mesh.material as THREE.Material | undefined;
-    if (!mat || mat.name !== 'ramp_sand') return;
-    const pos = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
-    if (!pos) return;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      if (Math.abs(x) <= 2.20) continue;
-      const z = pos.getZ(i);
-      const h = pos.getY(i) - 0.125 * z;
-      const bi = Math.max(0, Math.min(bins - 1, Math.round(-z * 2)));
-      const arr = x < 0 ? left : right;
-      if (h > arr[bi]) arr[bi] = h;
-    }
-  });
-  for (const arr of [left, right]) {
-    let last = 0.19;
-    for (let i = 0; i < bins; i++) {
-      if (arr[i] < 0) arr[i] = last;
-      else last = arr[i];
-    }
-  }
-  return (side: -1 | 1, z: number): number => {
-    const arr = side < 0 ? left : right;
-    const f = Math.max(0, Math.min(bins - 1, -z * 2));
-    const i0 = Math.floor(f);
-    const i1 = Math.min(bins - 1, i0 + 1);
-    const t = f - i0;
-    return arr[i0] * (1 - t) + arr[i1] * t;
-  };
-}
-
-/**
- * `ramp_sand` and blend sand drifts organically across the limestone flagstones.
- */
-function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
+function mountRampSandFeather(
+  gltfScene: THREE.Group,
+  sandTex: THREE.Texture,
+): {
   group: THREE.Group;
-  disposables: Array<{ dispose(): void }>;
+  disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
 } {
-  const disposables: Array<{ dispose(): void }> = [];
-
-  // Organic scalloped wind-blown desert sand drift texture (256x512):
-  // warm golden-ochre hue matched to baked GLB sand banks, soft wind-dust feathering at the inner stone edge,
-  // and irregular scalloped tongues so there is no straight ribbon seam along the paving.
-  const w = 256;
-  const h = 512;
-  const data = new Uint8Array(w * h * 4);
-
-  for (let y = 0; y < h; y++) {
-    const v = y / (h - 1); // along ramp z (periodic in 2*PI multiples for seamless wrapping)
-    const a1 = v * Math.PI * 2.0;
-    // Multi-harmonic scalloped drift tongues + fine powdery wind-blown fingers
-    const wave =
-      0.15 * Math.sin(a1 * 2.0 + 0.5) +
-      0.095 * Math.sin(a1 * 5.0 + 1.9) +
-      0.055 * Math.sin(a1 * 9.0 + 0.7) +
-      0.03 * Math.cos(a1 * 15.0 + 2.3) +
-      0.018 * Math.sin(a1 * 23.0 + 0.4);
-
-    for (let x = 0; x < w; x++) {
-      const u = x / (w - 1); // 0 = inner paving dust edge, 1 = upper GLB sand bank
-      const uShifted = u + wave;
-
-      // Extra-wide whisper-soft wind-blown dust apron at inner flagstone edge -> powdery drift -> soft blend into GLB bank
-      const rise = Math.max(0, Math.min(1, (uShifted - 0.04) / 0.64));
-      const riseSmooth = Math.pow(rise * rise * (3 - 2 * rise), 1.70);
-      const fall = Math.max(0, Math.min(1, (0.96 - u) / 0.44));
-      const fallSmooth = fall * fall * (3 - 2 * fall);
-
-      // Broad, soft wind-sculpted powdery dune billows + subtle variable-wavelength aeolian ripple patches
-      // (avoids uniform corduroy stripes while preserving natural desert sand relief against the dado).
-      const rippleEnv = Math.max(0, Math.min(1, (uShifted - 0.28) / 0.36));
-      const rippleFade = rippleEnv * rippleEnv * (3 - 2 * rippleEnv);
-
-      // Broad powdery sand mound undulations (soft 2-4 m wind pillows)
-      const billow =
-        0.5 +
-        0.26 * Math.sin(a1 * 3.0 + u * 4.2 + 0.8 * Math.cos(a1 * 2.0)) +
-        0.16 * Math.cos(a1 * 7.0 - u * 5.1 + 1.4) +
-        0.08 * Math.sin(a1 * 13.0 + u * 6.5);
-
-      // Variable-wavelength broken ripples: strong low-frequency phase warp varies pitch organically
-      // and a patchy wind-pocket mask lets ripples fade into smooth powdery sand between pockets.
-      const warpA =
-        5.8 * Math.sin(a1 * 2.0 + u * 3.1 + 0.6) +
-        3.4 * Math.cos(a1 * 5.0 - u * 3.9 + 1.3) +
-        1.6 * Math.sin(a1 * 9.0 + u * 6.4);
-      const phaseA = a1 * 26.0 + u * 9.5 + warpA;
-      const phaseB = a1 * 39.0 - u * 5.2 + 4.4 * Math.cos(a1 * 3.0 + u * 4.7 + 2.1);
-      const blendAB = 0.5 + 0.5 * Math.sin(a1 * 3.0 - u * 4.0 + 0.9);
-      const waveH =
-        0.5 +
-        0.34 * ((1.0 - blendAB) * Math.sin(phaseA) + blendAB * Math.sin(phaseB)) +
-        0.09 * Math.sin(2.0 * phaseA - 0.6);
-
-      // Patchy mask so ripples emerge softly on windward shoulders and dissolve into smooth sand elsewhere
-      const patchRaw =
-        0.42 +
-        0.34 * Math.sin(a1 * 4.0 + u * 5.8 + 1.1 * Math.cos(a1 * 7.0)) +
-        0.24 * Math.cos(a1 * 6.0 - u * 8.4 + 0.5);
-      const patchMask = Math.max(0, Math.min(1, (patchRaw - 0.28) / 0.55));
-      const crest = Math.pow(Math.max(0, (waveH - 0.5) / 0.5), 1.65) * rippleFade * patchMask;
-      const trough = Math.pow(Math.max(0, (0.5 - waveH) / 0.5), 1.45) * rippleFade * patchMask;
-
-      const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 + 1) % 1;
-      const speck = grain > 0.96 ? 0.90 : grain < 0.035 ? 1.06 : 1.0;
-      // Slightly warmer & deeper in the thicker sand bank (u -> 0.8), slightly lighter dusty sandstone at the thin inner edge
-      const depthTone = 1.04 - 0.12 * Math.min(1, Math.max(0, (u - 0.25) / 0.65));
-      const billowShade = (billow - 0.5) * 0.145;
-      const shade = (0.945 + billowShade - 0.135 * trough + 0.078 * crest + (grain - 0.5) * 0.072) * speck * depthTone;
-
-      const idx = (y * w + x) * 4;
-      // Weathered pale desert sandstone-buff sand matched to baked ramp_sand and S03's drifts
-      data[idx] = Math.min(255, Math.round(176 * shade + 15 * crest));
-      data[idx + 1] = Math.min(255, Math.round(143 * shade + 11 * crest));
-      data[idx + 2] = Math.min(255, Math.round(98 * shade + 7 * crest));
-      // Subtle grain-dithered powdery dust alpha at the thin flagstone boundary
-      const dustDither = 1.0 - (1.0 - riseSmooth) * (grain - 0.5) * 0.12;
-      data[idx + 3] = Math.max(0, Math.min(255, Math.round(riseSmooth * fallSmooth * dustDither * 0.93 * 255)));
-    }
-  }
-
-  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  disposables.push(tex);
+  const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
+  sandTex.colorSpace = THREE.SRGBColorSpace;
+  sandTex.flipY = true;
+  sandTex.wrapS = THREE.ClampToEdgeWrapping;
+  sandTex.wrapT = THREE.RepeatWrapping;
+  sandTex.magFilter = THREE.LinearFilter;
+  sandTex.minFilter = THREE.LinearFilter;
+  sandTex.needsUpdate = true;
 
   const mat = new THREE.MeshBasicMaterial({
     name: 'ramp_sand_feather_mat',
-    map: tex,
+    map: sandTex,
     vertexColors: true,
     transparent: true,
     depthWrite: false,
@@ -1132,330 +795,42 @@ function createRampSandFeatherStrips(getSandWallCrest?: SandWallCrestFn): {
 
   const group = new THREE.Group();
   group.name = 'ramp_sand_feather_strips';
-  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.userData = {
+    unit: 'ramp',
+    areaId: '3',
+    baked: true,
+    partId: 'ramp.sand-feather',
+    isStandIn: false,
+    standin: false,
+  };
 
-  const segZ = 56;
-  const segX = 3;
-  const zStart = -0.25;
-  const zEnd = -27.75;
-  const xOuter = 2.02;
-
-  const sandGeos: THREE.BufferGeometry[] = [];
-  for (const side of [-1, 1] as const) {
-    const pos: number[] = [];
-    const uv: number[] = [];
-    const col: number[] = [];
-    const idx: number[] = [];
-    // Independent phase offsets per wall so left and right sand drifts are naturally asymmetric
-    const p1 = side < 0 ? 0.35 : 2.25;
-    const p2 = side < 0 ? 1.70 : 4.10;
-    const vOffset = side < 0 ? 0.0 : 0.37;
-
-    for (let iz = 0; iz <= segZ; iz++) {
-      const tz = iz / segZ;
-      const z = zStart + (zEnd - zStart) * tz;
-      const floorY = 0.125 * z;
-
-      // Irregular billowing inner edge: creeps organically onto the outer paving slabs (0.76..1.22 m from centerline),
-      // staying clear of the trigger stone (|x| <= 0.65) and tucking a soft drifted apron around the right-side brazier.
-      const lobe =
-        0.13 * Math.sin(z * 0.42 + p1) +
-        0.08 * Math.sin(z * 0.96 + p2) +
-        0.04 * Math.cos(z * 1.75 + p1 * 1.4);
-      const brazierApron = side > 0 ? -0.14 * Math.exp(-((z + 3.7) ** 2) / 2.2) : 0.0;
-      const xInnerZ = Math.max(0.76, Math.min(1.22, 0.96 + lobe + brazierApron));
-
-      // Match baked corridor lighting along z: sunlit golden-amber near entrance/sunbeam, warm brazier & wall-torch pools, dusky far end
-      const sunBoost = Math.exp(-((z + 7.8) ** 2) / 16.5);
-      const entryBoost = Math.exp(-((z + 2.2) ** 2) / 10.0) * 0.24;
-      const brazierGlow = side > 0 ? Math.exp(-((z + 5.3) ** 2) / 3.6) * 0.38 : Math.exp(-((z + 5.3) ** 2) / 5.5) * 0.08;
-      // Warm wall-torch pools aligned to exact layout z (-15.22, -20.18, -25.14) matching ramp_floor & ramp_sand
-      const torchL =
-        Math.exp(-((z + 15.22) ** 2) / 8.5) * (side < 0 ? 0.42 : 0.14) +
-        Math.exp(-((z + 25.14) ** 2) / 8.0) * (side < 0 ? 0.48 : 0.16);
-      const torchR = Math.exp(-((z + 20.18) ** 2) / 8.5) * (side > 0 ? 0.45 : 0.15);
-      const torchGlow = torchL + torchR;
-      const depthDim = Math.max(0.32, 0.78 - tz * 0.40);
-      const rLit = Math.min(1.04, (0.66 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.18) * depthDim + torchGlow * 0.94);
-      const gLit = Math.min(0.92, (0.56 + 0.27 * sunBoost + entryBoost * 0.86 + brazierGlow * 0.74) * depthDim + torchGlow * 0.63);
-      const bLit = Math.min(0.74, (0.43 + 0.21 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.28) * depthDim + torchGlow * 0.28);
-
-      for (let ix = 0; ix <= segX; ix++) {
-        const tx = ix / segX; // 0 = inner paving dust edge, 1 = outer sand drift
-        const x = side * (xInnerZ + (xOuter - xInnerZ) * tx);
-        // Gentle mound contour: flush dust at inner edge gliding softly over the GLB sand toe (no hard Z-clip line)
-        const mound = 0.008 + 0.068 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + p2));
-        pos.push(x, floorY + mound, z);
-        uv.push(tx, tz * 1.65 + vOffset);
-        // Weathered sandstone-taupe bank blend (tx = 0.30..1.0) so the feathered apron matches baked ramp_sand seamlessly
-        const tBank = Math.max(0, (tx - 0.30) / 0.70);
-        const bankR = 1.0 - 0.15 * tBank;
-        const bankG = 1.0 - 0.20 * tBank;
-        const bankB = 1.0 - 0.26 * tBank;
-        col.push(rLit * bankR, gLit * bankG, bLit * bankB);
-      }
+  const staleMats: THREE.Material[] = [];
+  let sandGeo: THREE.BufferGeometry | null = null;
+  gltfScene.traverse((obj) => {
+    const m = obj as THREE.Mesh;
+    if (!m.isMesh) return;
+    if (Array.isArray(m.material)) {
+      staleMats.push(...m.material);
+    } else if (m.material) {
+      staleMats.push(m.material);
     }
+    if (!sandGeo) sandGeo = m.geometry;
+  });
+  for (const m of staleMats) m.dispose();
 
-    const rowStride = segX + 1;
-    for (let iz = 0; iz < segZ; iz++) {
-      for (let ix = 0; ix < segX; ix++) {
-        const a = iz * rowStride + ix;
-        const b = a + 1;
-        const c = (iz + 1) * rowStride + ix;
-        const d = c + 1;
-        if (side < 0) {
-          idx.push(a, c, b, b, c, d);
-        } else {
-          idx.push(a, b, c, b, d, c);
-        }
-      }
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-    sandGeos.push(geo);
-  }
-
-  // Grounded contact shadows under the brazier tripod and its three scroll feet on the sunlit stone/sand floor
-  // (merged into the same sand-feather draw call, 0 added draw calls, 0 shader cost).
-  {
-    const [bx, , bz] = RAMP_BRAZIER.centre;
-    const spots: Array<{ cx: number; cz: number; rx: number; rz: number; uCenter: number; dark: number }> = [
-      { cx: bx, cz: bz + 0.03, rx: 0.44, rz: 0.44, uCenter: 0.58, dark: 0.14 }, // broad tripod belly shadow
-    ];
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + 0.85;
-      spots.push({
-        cx: bx + Math.cos(a) * 0.30,
-        cz: bz + Math.sin(a) * 0.30,
-        rx: 0.135,
-        rz: 0.135,
-        uCenter: 0.72,
-        dark: 0.06,
-      });
-    }
-    const segs = 10;
-    const sPos: number[] = [];
-    const sUv: number[] = [];
-    const sCol: number[] = [];
-    const sIdx: number[] = [];
-    let vBase = 0;
-    const sandLift = (x: number, z: number): number => {
-      const tx = Math.max(0, Math.min(1, (x - 0.96) / (xOuter - 0.96)));
-      return 0.014 + 0.052 * tx * tx * (1.0 + 0.16 * Math.sin(z * 0.75 + 4.10)) + 0.005;
-    };
-    for (const s of spots) {
-      const cy = 0.125 * s.cz + sandLift(s.cx, s.cz);
-      sPos.push(s.cx, cy, s.cz);
-      sUv.push(s.uCenter, 0.5);
-      sCol.push(s.dark, s.dark * 0.76, s.dark * 0.48);
-      for (let k = 0; k < segs; k++) {
-        const ang = (k / segs) * Math.PI * 2;
-        const px = s.cx + Math.cos(ang) * s.rx;
-        const pz = s.cz + Math.sin(ang) * s.rz;
-        const py = 0.125 * pz + sandLift(px, pz);
-        sPos.push(px, py, pz);
-        sUv.push(0.02, 0.5); // alpha = 0 at rim for silky radial feather
-        sCol.push(s.dark, s.dark * 0.76, s.dark * 0.48);
-      }
-      for (let k = 0; k < segs; k++) {
-        const next = (k + 1) % segs;
-        sIdx.push(vBase, vBase + 1 + next, vBase + 1 + k);
-      }
-      vBase += 1 + segs;
-    }
-    const shadowGeo = new THREE.BufferGeometry();
-    shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
-    shadowGeo.setAttribute('uv', new THREE.Float32BufferAttribute(sUv, 2));
-    shadowGeo.setAttribute('color', new THREE.Float32BufferAttribute(sCol, 3));
-    shadowGeo.setIndex(sIdx);
-    shadowGeo.computeVertexNormals();
-    sandGeos.push(shadowGeo);
-  }
-
-  // Thin shadowed recessed floor gap around the pressure stone (RAMP_TRAP_STONE) so it reads as a
-  // separate carved sandstone slab set into a floor socket (merged into ramp_sand_feather, 0 added draw calls).
-  {
-    const cx = RAMP_TRAP_STONE.centre[0];
-    const cz = RAMP_TRAP_STONE.centre[2];
-    const hx = RAMP_TRAP_STONE.size[0] * 0.5;
-    const hz = RAMP_TRAP_STONE.size[2] * 0.5;
-    const cornerR = 0.068;
-    const perimeter = buildRoundedRectLoop(hx, hz, cornerR);
-    const n = perimeter.length;
-    // 3 concentric loops: tucked under slab edge -> outer lip of thin dark gap -> soft AO feather on floor
-    const loops: Array<{ off: number; dirBias: number; u: number; col: [number, number, number] }> = [
-      { off: -0.015, dirBias: 0.0, u: 0.48, col: [0.035, 0.025, 0.018] },
-      { off: 0.034, dirBias: 0.015, u: 0.45, col: [0.055, 0.04, 0.028] },
-      { off: 0.095, dirBias: 0.022, u: 0.02, col: [0.075, 0.055, 0.038] },
-    ];
-    const gPos: number[] = [];
-    const gUv: number[] = [];
-    const gCol: number[] = [];
-    const gIdx: number[] = [];
-    for (const lp of loops) {
-      for (let i = 0; i < n; i++) {
-        const pt = perimeter[i];
-        // Slightly wider shadow lip on the -X (left) and +Z (front) sides opposite the upper-right sunbeam
-        const sunAway = Math.max(0, -pt.nx * 0.65 + pt.nz * 0.75);
-        const expand = lp.off + lp.dirBias * sunAway;
-        const px = cx + pt.x + pt.nx * expand;
-        const pz = cz + pt.z + pt.nz * expand;
-        const py = 0.125 * pz + 0.0055;
-        gPos.push(px, py, pz);
-        gUv.push(lp.u, 0.5);
-        gCol.push(lp.col[0], lp.col[1], lp.col[2]);
-      }
-    }
-    for (let r = 0; r < loops.length - 1; r++) {
-      const aBase = r * n;
-      const bBase = (r + 1) * n;
-      for (let i = 0; i < n; i++) {
-        const next = (i + 1) % n;
-        gIdx.push(aBase + i, bBase + i, bBase + next);
-        gIdx.push(aBase + i, bBase + next, aBase + next);
-      }
-    }
-    const gapGeo = new THREE.BufferGeometry();
-    gapGeo.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
-    gapGeo.setAttribute('uv', new THREE.Float32BufferAttribute(gUv, 2));
-    gapGeo.setAttribute('color', new THREE.Float32BufferAttribute(gCol, 3));
-    gapGeo.setIndex(gIdx);
-    gapGeo.computeVertexNormals();
-    sandGeos.push(gapGeo);
-  }
-
-  // Sand-drift-to-starred-dado contact shading + thin windblown dust line along both walls
-  // (merged into ramp_sand_feather, 0 added draw calls, 0 shader cost).
-  {
-    const crestFn: SandWallCrestFn = getSandWallCrest ?? (() => 0.19);
-    const segC = 56;
-    const z0 = -0.25;
-    const z1 = -27.75;
-    for (const side of [-1, 1] as const) {
-      // 1. Vertical dado contact strip hugging |x| = 2.243: deep umber contact crevice -> thin pale dust line -> feathered fade
-      const wPos: number[] = [];
-      const wUv: number[] = [];
-      const wCol: number[] = [];
-      const wIdx: number[] = [];
-      const rows = 4; // 0: tucked dark AO, 1: crevice seam, 2: thin dust line on blue dado, 3: feathered top edge
-      for (let iz = 0; iz <= segC; iz++) {
-        const tz = iz / segC;
-        const z = z0 + (z1 - z0) * tz;
-        const floorY = 0.125 * z;
-        const hCrest = crestFn(side, z);
-        const yCrest = floorY + hCrest;
-        const sunBoost = Math.exp(-((z + 7.8) ** 2) / 18.0);
-        const entryBoost = Math.exp(-((z + 2.2) ** 2) / 10.0) * 0.24;
-        const brazierGlow = side > 0 ? Math.exp(-((z + 5.3) ** 2) / 3.6) * 0.36 : Math.exp(-((z + 5.3) ** 2) / 5.5) * 0.08;
-        const torchL =
-          Math.exp(-((z + 15.22) ** 2) / 5.2) * 0.34 +
-          Math.exp(-((z + 25.14) ** 2) / 4.8) * 0.28 +
-          Math.exp(-((z + 20.18) ** 2) / 7.5) * 0.11;
-        const torchR =
-          Math.exp(-((z + 20.18) ** 2) / 5.2) * 0.34 +
-          Math.exp(-((z + 15.22) ** 2) / 7.5) * 0.11 +
-          Math.exp(-((z + 25.14) ** 2) / 7.5) * 0.09;
-        const torchGlow = side < 0 ? torchL : torchR;
-        const depthDim = Math.max(0.28, 0.80 - tz * 0.44);
-        const rDust = Math.min(1.12, (0.76 + 0.32 * sunBoost + entryBoost + brazierGlow * 1.15) * depthDim + torchGlow * 0.92);
-        const gDust = Math.min(1.00, (0.66 + 0.28 * sunBoost + entryBoost * 0.88 + brazierGlow * 0.74) * depthDim + torchGlow * 0.62);
-        const bDust = Math.min(0.84, (0.50 + 0.22 * sunBoost + entryBoost * 0.68 + brazierGlow * 0.28) * depthDim + torchGlow * 0.26);
-        const dustWaver = 0.012 * Math.sin(z * 1.7 + (side < 0 ? 0.5 : 2.6)) + 0.006 * Math.cos(z * 3.9);
-        const xWall = side * 2.243;
-
-        const rowSpec: Array<[number, number, number, number, number]> = [
-          [yCrest - 0.035, 0.48, 0.075 * depthDim, 0.052 * depthDim, 0.030 * depthDim],
-          [yCrest + 0.012, 0.52, 0.060 * depthDim, 0.042 * depthDim, 0.025 * depthDim],
-          [yCrest + 0.056 + dustWaver, 0.34, rDust, gDust, bDust],
-          [yCrest + 0.132 + dustWaver * 1.4, 0.02, rDust * 0.9, gDust * 0.88, bDust * 0.85],
-        ];
-        for (let r = 0; r < rows; r++) {
-          const [py, u, cr, cg, cb] = rowSpec[r];
-          wPos.push(xWall, py, z);
-          wUv.push(u, tz * 2.2 + (side < 0 ? 0.0 : 0.43));
-          wCol.push(cr, cg, cb);
-        }
-      }
-      for (let iz = 0; iz < segC; iz++) {
-        for (let r = 0; r < rows - 1; r++) {
-          const a = iz * rows + r;
-          const b = a + 1;
-          const c = (iz + 1) * rows + r;
-          const d = c + 1;
-          // Inward-facing winding (+X for side=-1, -X for side=+1)
-          if (side < 0) {
-            wIdx.push(a, b, c, b, d, c);
-          } else {
-            wIdx.push(a, c, b, b, c, d);
-          }
-        }
-      }
-      const wallRibbon = new THREE.BufferGeometry();
-      wallRibbon.setAttribute('position', new THREE.Float32BufferAttribute(wPos, 3));
-      wallRibbon.setAttribute('uv', new THREE.Float32BufferAttribute(wUv, 2));
-      wallRibbon.setAttribute('color', new THREE.Float32BufferAttribute(wCol, 3));
-      wallRibbon.setIndex(wIdx);
-      wallRibbon.computeVertexNormals();
-      sandGeos.push(wallRibbon);
-
-      // 2. Sand-shoulder corner AO strip lying across the upper sand crest (|x| = 2.05..2.246)
-      const tPos: number[] = [];
-      const tUv: number[] = [];
-      const tCol: number[] = [];
-      const tIdx: number[] = [];
-      for (let iz = 0; iz <= segC; iz++) {
-        const tz = iz / segC;
-        const z = z0 + (z1 - z0) * tz;
-        const floorY = 0.125 * z;
-        const hCrest = crestFn(side, z);
-        const depthDim = Math.max(0.28, 0.80 - tz * 0.44);
-        // Inner edge (out on sand slope, alpha = 0) -> outer wall corner (dark umber AO)
-        const xIn = side * 2.04;
-        const xOut = side * 2.246;
-        const yIn = floorY + hCrest * 0.56 + 0.012;
-        const yOut = floorY + hCrest + 0.014;
-        tPos.push(xIn, yIn, z, xOut, yOut, z);
-        tUv.push(0.02, tz * 2.0, 0.44, tz * 2.0);
-        tCol.push(
-          0.14 * depthDim, 0.095 * depthDim, 0.055 * depthDim,
-          0.10 * depthDim, 0.068 * depthDim, 0.038 * depthDim,
-        );
-      }
-      for (let iz = 0; iz < segC; iz++) {
-        const a = iz * 2;
-        const b = a + 1;
-        const c = (iz + 1) * 2;
-        const d = c + 1;
-        // Upward-facing (+Y) winding
-        if (side < 0) {
-          tIdx.push(a, c, b, b, c, d);
-        } else {
-          tIdx.push(a, b, c, b, d, c);
-        }
-      }
-      const troughGeo = new THREE.BufferGeometry();
-      troughGeo.setAttribute('position', new THREE.Float32BufferAttribute(tPos, 3));
-      troughGeo.setAttribute('uv', new THREE.Float32BufferAttribute(tUv, 2));
-      troughGeo.setAttribute('color', new THREE.Float32BufferAttribute(tCol, 3));
-      troughGeo.setIndex(tIdx);
-      troughGeo.computeVertexNormals();
-      sandGeos.push(troughGeo);
-    }
-  }
-
-  const mergedSandGeo = mergeGeometries(sandGeos, false);
-  for (const g of sandGeos) g.dispose();
-  if (mergedSandGeo) {
-    disposables.push(mergedSandGeo);
-    const mesh = new THREE.Mesh(mergedSandGeo, mat);
+  if (sandGeo) {
+    disposables.push(sandGeo);
+    const mesh = new THREE.Mesh(sandGeo, mat);
     mesh.name = 'ramp_sand_feather';
     mesh.renderOrder = 2;
-    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    mesh.userData = {
+      unit: 'ramp',
+      areaId: '3',
+      baked: true,
+      partId: 'ramp.sand-feather',
+      isStandIn: false,
+      standin: false,
+    };
     group.add(mesh);
   }
 
@@ -1760,6 +1135,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     cobwebAlbedo,
     depthHazeGltf,
     depthHazeAtlas,
+    sandFeatherGltf,
+    sandFeatherAlbedo,
+    entranceDaylightGltf,
+    entranceDaylightAlbedo,
+    entranceDaylightHalo,
     heroBrazier,
     dartBezels,
     ceilingCorbels,
@@ -1778,6 +1158,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
       false,
       1,
     ).then(keep),
+    new GLTFLoader().loadAsync(baseUrl === RAMP_BASE_URL ? RAMP_SAND_FEATHER_GLB_URL : `${baseUrl}/ramp_sand_feather.glb`),
+    loadTexture(texLoader, baseUrl === RAMP_BASE_URL ? RAMP_SAND_FEATHER_ALBEDO_URL : `${baseUrl}/ramp_sand_feather.webp`, THREE.SRGBColorSpace, false, 1).then(keep),
+    new GLTFLoader().loadAsync(baseUrl === RAMP_BASE_URL ? RAMP_ENTRANCE_DAYLIGHT_GLB_URL : `${baseUrl}/ramp_entrance_daylight.glb`),
+    loadTexture(texLoader, baseUrl === RAMP_BASE_URL ? RAMP_ENTRANCE_DAYLIGHT_ALBEDO_URL : `${baseUrl}/ramp_entrance_daylight.webp`, THREE.SRGBColorSpace, false, 1).then(keep),
+    loadTexture(texLoader, baseUrl === RAMP_BASE_URL ? RAMP_ENTRANCE_DAYLIGHT_HALO_URL : `${baseUrl}/ramp_entrance_daylight_halo.webp`, THREE.SRGBColorSpace, false, 1).then(keep),
     loadRampBrazier(),
     loadRampDartBezels(baseUrl, texLoader),
     loadRampCeilingCorbels(baseUrl, texLoader),
@@ -2465,14 +1850,16 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   group.add(shafts.mesh);
   group.add(shafts.extras);
 
-  const entrancePortal = createRampEntranceDaylightPortal();
+  const entrancePortal = mountRampEntranceDaylightPortal(
+    entranceDaylightGltf.scene,
+    entranceDaylightAlbedo,
+    entranceDaylightHalo,
+  );
   group.add(entrancePortal.group);
 
   group.add(heroBrazier.group);
 
-  const getSandWallCrest = extractSandWallCrest(gltf.scene);
-
-  const sandFeather = createRampSandFeatherStrips(getSandWallCrest);
+  const sandFeather = mountRampSandFeather(sandFeatherGltf.scene, sandFeatherAlbedo);
   group.add(sandFeather.group);
 
   group.add(dartBezels.group);
