@@ -733,6 +733,76 @@ export function healCampCanyonMouthLeftCheek(mesh: THREE.Mesh): number {
   return matched.length;
 }
 
+export type CampNightMoonlightMode = 'cliff' | 'pebbles';
+
+/**
+ * Installs a night-only moonlight grade on a Dig Camp PBR material (Ruling 538cb).
+ * At `uCampNightBlend === 0` (all daytime views), the branch is skipped so daytime
+ * output is byte-identical. In escape night state (`uCampNightBlend -> 1`), outer
+ * red-rock cliffs match Tomb Front's moonlit blue-grey canyon walls and scatter
+ * pebbles cool to match the night sand and boulders.
+ */
+export function attachCampNightMoonlightGrade(
+  mat: THREE.MeshStandardMaterial,
+  mode: CampNightMoonlightMode,
+): { value: number } {
+  const existing = mat.userData.campNightBlendUniform as { value: number } | undefined;
+  if (existing) return existing;
+
+  const nightBlendUniform = { value: 0 };
+  mat.userData.campNightBlendUniform = nightBlendUniform;
+  mat.userData.campNightMoonlightMode = mode;
+
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-camp-night-${mode}-v1`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevCompile) prevCompile(shader, renderer);
+    shader.uniforms.uCampNightBlend = nightBlendUniform;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uCampNightBlend;`,
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        mode === 'cliff'
+          ? `if (uCampNightBlend > 0.001) {
+  float cliffLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonLuma = clamp(cliffLuma * 4.2 + 0.034, 0.028, 0.135);
+  vec3 moonCliff = moonLuma * vec3(0.56, 0.72, 1.12);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonCliff, uCampNightBlend);
+}
+#include <dithering_fragment>`
+          : `if (uCampNightBlend > 0.001) {
+  float pebbleLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonLuma = clamp(pebbleLuma * 0.35 + 0.009, 0.008, 0.036);
+  vec3 moonPebble = moonLuma * vec3(0.64, 0.76, 1.04);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonPebble, uCampNightBlend);
+}
+#include <dithering_fragment>`,
+      );
+  };
+  return nightBlendUniform;
+}
+
+/** Updates the night-only moonlight blend uniform on a loaded Dig Camp asset, if installed. */
+export function setCampAssetNightBlend(asset: LoadedCampAsset | null, blend: number): void {
+  if (!asset) return;
+  const clamped = Math.min(1, Math.max(0, Number.isFinite(blend) ? blend : 0));
+  for (const m of asset.meshes) {
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    for (const mat of mats) {
+      const uniform = (mat?.userData as { campNightBlendUniform?: { value: number } } | undefined)
+        ?.campNightBlendUniform;
+      if (uniform) {
+        uniform.value = clamped;
+      }
+    }
+  }
+}
+
 /**
  * Loads the offline-authored red sandstone cliffs (`camp.red-rock-cliffs`, Trial 235b)
  * with smooth horizontal sedimentary strata Albedo, Normal, and ORM maps.
@@ -769,6 +839,7 @@ export async function loadCampRedRockCliffs(
     metalness: 0.02,
     vertexColors: true,
   });
+  attachCampNightMoonlightGrade(mat, 'cliff');
 
   const group = new THREE.Group();
   group.name = 'camp_red_rock_cliffs_asset';
@@ -1117,6 +1188,7 @@ interface CampBakedAssetOptions {
   readonly castShadow?: boolean;
   readonly receiveShadow?: boolean;
   readonly doubleSided?: boolean;
+  readonly nightMoonlightMode?: CampNightMoonlightMode;
 }
 
 async function loadCampBakedAsset(
@@ -1149,6 +1221,9 @@ async function loadCampBakedAsset(
     emissiveIntensity: 0,
     side: opts.doubleSided ? THREE.DoubleSide : THREE.FrontSide,
   });
+  if (opts.nightMoonlightMode) {
+    attachCampNightMoonlightGrade(mat, opts.nightMoonlightMode);
+  }
 
   const group = new THREE.Group();
   group.name = opts.groupName;
@@ -1334,6 +1409,7 @@ export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL, tier: Camp
       metalness: 0.0,
       castShadow: false,
       receiveShadow: true,
+      nightMoonlightMode: 'pebbles',
     },
     baseUrl,
     tier,

@@ -40,6 +40,7 @@ import {
   loadCampShovel,
   loadCampSunShape,
   loadCampTentBarrel,
+  setCampAssetNightBlend,
   type LoadedCampAsset,
   type LoadedCampHeroUnit,
   type LoadedCampPropAsset,
@@ -372,6 +373,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         m.renderOrder = useNightCliffs ? 5 : 0;
         m.receiveShadow = !useNightCliffs;
       }
+      setCampAssetNightBlend(loadedCliffs, nightBlend);
+    }
+    if (loadedDesertPebbles) {
+      setCampAssetNightBlend(loadedDesertPebbles, nightBlend);
     }
     if (loadedSandDunes?.mesh) {
       loadedSandDunes.mesh.receiveShadow = !useNightCliffs;
