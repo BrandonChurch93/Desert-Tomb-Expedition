@@ -248,6 +248,35 @@ async function start() {
   }
 
   let drawn = 0, shownAt = 0;
+  let campGateOpen = !(mode === 'live' && engine.blockout);
+  const gl2 = engine.renderer.getContext() as WebGL2RenderingContext;
+  const hasFence = typeof gl2.fenceSync === 'function' && typeof gl2.getSyncParameter === 'function';
+  let liveSync: WebGLSync | null = null;
+  const isGpuBusy = (): boolean => {
+    if (!liveSync) return false;
+    const status = gl2.getSyncParameter(liveSync, gl2.SYNC_STATUS);
+    if (status === gl2.SIGNALED || status === null) {
+      gl2.deleteSync(liveSync);
+      liveSync = null;
+      return false;
+    }
+    return true;
+  };
+  const drawDesktopLivePaced = (): void => {
+    engine.drawDesktopLive(false);
+    if (hasFence) {
+      if (liveSync) gl2.deleteSync(liveSync);
+      liveSync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl2.flush();
+    }
+  };
+  const waitGpuIdle = (): Promise<void> => new Promise((resolve) => {
+    const poll = () => {
+      if (!isGpuBusy()) resolve();
+      else requestAnimationFrame(poll);
+    };
+    requestAnimationFrame(poll);
+  });
   const loop = () => {
     requestAnimationFrame(loop);
     if (engine.renderer.xr.isPresenting) return;
@@ -272,22 +301,38 @@ async function start() {
       engine.stepBlockoutAutopilot(ticks);
     }
 
-    if (mode === 'live') engine.drawDesktopLive(false);
-    else engine.drawLive(false);
-    if (drawn === 0) {
-      if (mode === 'live' && engine.blockout) {
-        void engine.blockout.firstCampReady.then(() => {
-          engine.drawDesktopLive(false);
-          clearLoading();
-          requestAnimationFrame(() => {
-            setTimeout(() => {
-              engine.blockout?.startPrefetchChain();
-            }, 0);
+    if (!campGateOpen) {
+      if (drawn === 0) {
+        drawDesktopLivePaced();
+        drawn++;
+        void engine.blockout!.firstCampReady.then(() => {
+          // Let queued GPU frames drain under #loading before revealing (Ruling 538ba).
+          void waitGpuIdle().then(() => {
+            drawDesktopLivePaced();
+            drawn++;
+            return waitGpuIdle();
+          }).then(() => {
+            campGateOpen = true;
+            clearLoading();
+            requestAnimationFrame(() => {
+              setTimeout(() => {
+                engine.blockout?.startPrefetchChain();
+              }, 0);
+            });
           });
         });
-      } else {
-        clearLoading();
       }
+      return;
+    }
+
+    if (mode === 'live') {
+      if (isGpuBusy()) return;
+      drawDesktopLivePaced();
+    } else {
+      engine.drawLive(false);
+    }
+    if (drawn === 0) {
+      clearLoading();
     }
     drawn++;
     if (stats && now - shownAt > 1000) {

@@ -1,4 +1,4 @@
-import type { buildRampUnit } from '../world/ramp';
+import type { buildRampUnit, buildRampUnitAsync } from '../world/ramp';
 import type { hideCorridorsStaging, loadCorridors } from '../world/corridors/corridorsLoader';
 import type { buildPillarsUnit } from '../world/pillars';
 import type { buildTreasuryUnit } from '../world/treasury';
@@ -11,7 +11,10 @@ import type { buildEscapeUnit } from '../world/escape';
 import type { ScorpionRig } from '../creatures/scorpion';
 
 export interface EagerAreaModules {
-  ramp: { buildRampUnit: typeof buildRampUnit };
+  ramp: {
+    buildRampUnit: typeof buildRampUnit;
+    buildRampUnitAsync?: typeof buildRampUnitAsync;
+  };
   corridors: {
     loadCorridors: typeof loadCorridors;
     hideCorridorsStaging: typeof hideCorridorsStaging;
