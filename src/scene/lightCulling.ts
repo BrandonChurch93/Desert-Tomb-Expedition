@@ -161,6 +161,9 @@ export class ConstantPointLightPool {
   private readonly projScreenMat = new THREE.Matrix4();
   private readonly frustum = new THREE.Frustum();
   private readonly sphere = new THREE.Sphere();
+  private readonly camPos = new THREE.Vector3();
+  private readonly lightPos = new THREE.Vector3();
+  private readonly candidates: Array<{ light: THREE.PointLight; origMask: number; shadow: boolean; score: number; order: number }> = [];
   lastStats: PointLightCullStats = { activeReal: 0, activePads: 0, totalCounted: 0 };
 
   constructor(scene: THREE.Scene, targetCount = CONSTANT_POINT_LIGHT_TARGET) {
@@ -186,6 +189,7 @@ export class ConstantPointLightPool {
     camera: THREE.Camera,
     drawnRoomBounds?: readonly CullBounds[] | null,
     targetOverride?: number,
+    capToTarget = false,
   ): PointLightCullStats {
     camera.updateMatrixWorld();
     this.invMat.copy(camera.matrixWorld).invert();
@@ -197,7 +201,11 @@ export class ConstantPointLightPool {
 
     const camMask = camera.layers.mask;
     const useRoomBounds = Boolean(drawnRoomBounds && drawnRoomBounds.length > 0);
-    let activeReal = 0;
+    const desiredTarget = targetOverride === undefined
+      ? this.targetCount
+      : Math.max(0, Math.min(this.pads.length, Math.floor(targetOverride)));
+    this.camPos.setFromMatrixPosition(camera.matrixWorld);
+    this.candidates.length = 0;
 
     this.scene.traverseVisible((obj) => {
       if ((obj as THREE.PointLight).isPointLight !== true) return;
@@ -233,13 +241,39 @@ export class ConstantPointLightPool {
         }
       }
 
-      light.layers.mask = origMask;
-      activeReal += 1;
+      if (capToTarget) {
+        this.lightPos.setFromMatrixPosition(light.matrixWorld);
+        const distSq = this.lightPos.distanceToSquared(this.camPos);
+        this.candidates.push({
+          light,
+          origMask,
+          shadow: light.castShadow,
+          score: light.intensity / (1 + distSq),
+          order: this.candidates.length,
+        });
+      } else {
+        light.layers.mask = origMask;
+        this.candidates.push({ light, origMask, shadow: light.castShadow, score: 0, order: this.candidates.length });
+      }
     });
 
-    const desiredTarget = targetOverride === undefined
-      ? this.targetCount
-      : Math.max(0, Math.min(this.pads.length, Math.floor(targetOverride)));
+    let activeReal = this.candidates.length;
+    if (capToTarget) {
+      if (this.candidates.length > desiredTarget) {
+        this.candidates.sort(
+          (a, b) =>
+            (b.shadow ? 1 : 0) - (a.shadow ? 1 : 0) ||
+            b.score - a.score ||
+            a.order - b.order,
+        );
+      }
+      for (let i = 0; i < this.candidates.length; i++) {
+        const entry = this.candidates[i]!;
+        entry.light.layers.mask = i < desiredTarget ? entry.origMask : 0;
+      }
+      activeReal = Math.min(this.candidates.length, desiredTarget);
+    }
+
     const activePads = Math.max(0, desiredTarget - activeReal);
     for (let i = 0; i < this.pads.length; i++) {
       this.pads[i]!.layers.mask = i < activePads ? camMask : 0;

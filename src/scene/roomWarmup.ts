@@ -20,6 +20,7 @@ export const PILLARS_FAR_DOOR_WARMUP_AREAS: readonly string[] = ['5', '6', '7', 
 export const PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES: readonly string[] = ['pillars_mirror_beams'];
 export const PILLARS_BRIDGE_K14_WARMUP_AREAS: readonly string[] = ['4', '4a', '5', '6', '7', '8'];
 export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
+export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
 const NON_FAR_DOOR_AREAS = new Set(['1', '2', '3', '4', '4a']);

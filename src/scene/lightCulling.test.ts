@@ -246,4 +246,38 @@ describe('ConstantPointLightPool', () => {
     expect(countCameraVisiblePointLights(scene, cam)).toBe(2);
     pool.dispose();
   });
+
+  it('caps activeReal to desiredTarget when capToTarget is true, keeping shadow and strongest/closest lights', () => {
+    const scene = new THREE.Scene();
+    const pool = new ConstantPointLightPool(scene, 2);
+
+    const farDim = new THREE.PointLight(0xffaa44, 1, 30, 2);
+    farDim.position.set(0, 0, -20);
+    const nearBright = new THREE.PointLight(0xffaa44, 6, 30, 2);
+    nearBright.position.set(0, 0, -3);
+    const midShadow = new THREE.PointLight(0xffaa44, 0.5, 30, 2);
+    midShadow.position.set(0, 0, -12);
+    midShadow.castShadow = true;
+    const midDim = new THREE.PointLight(0xffaa44, 2, 30, 2);
+    midDim.position.set(0, 0, -10);
+    scene.add(farDim, nearBright, midShadow, midDim);
+    scene.updateMatrixWorld(true);
+
+    const cam = makeCamera([0, 0, 0], [0, 0, -10]);
+    const stats = pool.apply(cam, null, 2, true);
+
+    expect(stats.activeReal).toBe(2);
+    expect(stats.activePads).toBe(0);
+    expect(stats.totalCounted).toBe(2);
+    expect(countCameraVisiblePointLights(scene, cam)).toBe(2);
+    expect(midShadow.layers.test(cam.layers)).toBe(true);
+    expect(nearBright.layers.test(cam.layers)).toBe(true);
+    expect(midDim.layers.test(cam.layers)).toBe(false);
+    expect(farDim.layers.test(cam.layers)).toBe(false);
+
+    pool.restore();
+    expect(midDim.layers.test(cam.layers)).toBe(true);
+    expect(farDim.layers.test(cam.layers)).toBe(true);
+    pool.dispose();
+  });
 });

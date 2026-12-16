@@ -30,6 +30,7 @@ import {
   PRE_BRIDGE_MASKED_LIGHT_AREAS,
 } from '../scene/lightCulling';
 import {
+  BURIAL_K14_WARMUP_AREAS,
   GALLERY_ENV_WARMUP_AREAS,
   PILLARS_BRIDGE_K14_WARMUP_AREAS,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
@@ -442,7 +443,7 @@ export class Engine {
           ? async (obj: THREE.Object3D) => {
               const manageLights = roomCullStack.depth() === 0 && isDeepInteriorWarmupObject(obj);
               if (manageLights) {
-                this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET);
+                this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
               }
               try {
                 await spreadGroupWarmup(r, this.scene, this.camera, obj);
@@ -2139,10 +2140,11 @@ export class Engine {
     PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   );
   private readonly pillarsBridgeK14Warmup = new RoomWarmupQueue(PILLARS_BRIDGE_K14_WARMUP_AREAS, 4);
-  private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 2);
+  private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 4);
+  private readonly burialK14Warmup = new RoomWarmupQueue(BURIAL_K14_WARMUP_AREAS, 4);
   private pointLightPool: ConstantPointLightPool | null = null;
 
-  private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number): void {
+  private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number, capToTarget = false): void {
     if (!this.pointLightPool) return;
     const vis = this.lastRoomVisibility;
     const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
@@ -2158,7 +2160,7 @@ export class Engine {
     if (this.roomCullingEnabled && !escapeActive && vis && vis.standingIn.length > 0) {
       drawnBounds = vis.visible.map((id) => CULL_ROOM_BOUNDS[id]);
     }
-    this.pointLightPool.apply(camera, drawnBounds, target);
+    this.pointLightPool.apply(camera, drawnBounds, target, capToTarget);
   }
 
   private cullRoomsFor(camera: THREE.Camera): void {
@@ -2197,7 +2199,7 @@ export class Engine {
       gates,
       camera,
     );
-    this.applyPointLightCullingFor(camera);
+    this.applyPointLightCullingFor(camera, undefined, isCubeCameraFace);
   }
 
   drawBlockoutFrame(read = false): FrameResult {
@@ -2384,7 +2386,7 @@ export class Engine {
               }
             }
             if (!warmed && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
-              this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET);
+              this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
               try {
                 this.pillarsBridgeK14Warmup.step(this.renderer, this.scene, cam, blockout.root);
               } finally {
@@ -2393,12 +2395,20 @@ export class Engine {
             }
           } else if (
             livePlayerCam &&
-            this.lastRoomVisibility?.standingIn.includes('bridge') &&
-            (blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0
+            (this.lastRoomVisibility?.standingIn.includes('bridge') ||
+              this.lastRoomVisibility?.standingIn.includes('keyroom') ||
+              this.lastRoomVisibility?.standingIn.includes('gallery'))
           ) {
-            this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET);
+            this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
             try {
-              this.galleryEnvWarmup.step(this.renderer, this.scene, cam, blockout.root);
+              let warmedGallery = false;
+              if ((blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) {
+                const res = this.galleryEnvWarmup.step(this.renderer, this.scene, cam, blockout.root);
+                warmedGallery = res.compiledThisFrame > 0;
+              }
+              if (!warmedGallery) {
+                this.burialK14Warmup.step(this.renderer, this.scene, cam, blockout.root);
+              }
             } finally {
               this.pointLightPool?.restore();
             }
