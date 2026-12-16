@@ -882,3 +882,11 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - **keyroom.recess-sill-stone** (106,076 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/recess_sill_stone.glb` (59,628 B, 1,248 tris, 13 sculpted hand-hewn sandstone ashlar sill/jamb/lintel blocks with baked AO, mortar seams, and sill grease stain), `public/assets/keyroom/recess_sill_albedo.webp` (17,812 B, 512x512 dressed desert limestone albedo), `public/assets/keyroom/recess_sill_normal.webp` (28,636 B, 512x512 tangent normal). Built by `pipeline/keyroom/build_recess_sill_stone.py` and loaded by `src/world/keyroom/recessSillLoader.ts` onto `materials.recessStone` (0 new shader programs).
 
 - **keyroom.right-sand-mound** (123,342 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/right_sand_mound.glb` (26,504 B, 1,034 tris, 10 sculpted floor sand mounds and pedestal/wall-base windblown dust drifts), `public/assets/keyroom/right_sand_mound_albedo.webp` (96,838 B, 512x512 RGBA feathered desert limestone sand). Built by `pipeline/keyroom/build_right_sand_mound.py` and loaded by `src/world/keyroom/rightSandMoundLoader.ts` onto `materials.sandMound` (0 new shader programs).
+
+### Blade Bridge Baked Painted Pillar Collars & Dados (`bridge_far_pillars_painted`, Ruling 537f / 538s)
+
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_albedo.webp` (49,042 B) — baked 512×512 3-strip mirror-symmetric sRGB lapis/carnelian/turquoise/gold pigment + cylindrical wrap shadow, seam AO, antique-gold fillets & soot patina atlas.
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_emissive.webp` (2,592 B) — baked 256×256 sRGB brazier firelight bounce & inner portal rim catchlight atlas.
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_orm.webp` (13,512 B) — baked 256×256 linear roughness (G) + metalness (B) atlas.
+- `public/assets/bridge_keyroom/bridge_far_pillars_painted_bump.webp` (8,810 B) — baked 256×256 linear bump height atlas (total 73,956 B across 4 files, replacing `paintedPillar.onBeforeCompile`, `-1` shader program).
+- Loaded by `src/world/bridge/farPillarsPaintedLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).

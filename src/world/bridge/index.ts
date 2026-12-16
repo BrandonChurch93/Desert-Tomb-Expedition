@@ -18,6 +18,7 @@ import { loadBridgePullChainAsset } from './pullChainLoader';
 import { loadBridgeCobwebsAsset } from './cobwebsLoader';
 import { loadBridgeEntryBrinkAsset } from './entryBrinkLoader';
 import { loadBridgeBraziersFlamesAsset } from './braziersFlamesLoader';
+import { loadBridgeFarPillarsPaintedAsset } from './farPillarsPaintedLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -902,7 +903,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               geom.allMeshes.find((m) => m.name === 'bridge_fire_bowls_bronze'),
               geom.allMeshes.find((m) => m.name === 'bridge_fire_bowls_standin'),
             ];
-            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink, braziersFlames] = await Promise.all([
+            const farPillarsPaintedTarget = geom.allMeshes.find(
+              (m) => m.name === 'bridge_far_pillars_painted',
+            );
+            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink, braziersFlames, farPillarsPainted] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
               loadBridgeOilBasinGutterAsset(
@@ -922,6 +926,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 geom.flameCores,
                 geom.flameOuters,
                 materials.fireBowlBronze,
+                () => disposed,
+              ),
+              loadBridgeFarPillarsPaintedAsset(
+                farPillarsPaintedTarget,
+                materials.paintedPillar,
                 () => disposed,
               ),
             ]);
@@ -977,6 +986,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             if (braziersFlames) {
               for (const d of braziersFlames.disposables) extraDisposables.push(d);
             }
+            if (farPillarsPainted) {
+              for (const d of farPillarsPainted.disposables) extraDisposables.push(d);
+            }
             return (
               shellOk ||
               slabs !== null ||
@@ -987,7 +999,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               cobwebs !== null ||
               litAirOk ||
               entryBrink !== null ||
-              braziersFlames !== null
+              braziersFlames !== null ||
+              farPillarsPainted !== null
             );
           })
       : Promise.resolve(false);
