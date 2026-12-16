@@ -782,3 +782,11 @@ Authored in-repo via deterministic pure-Python GLB 2.0 + 512×512 WebP PBR build
 Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sky.py`, zero `bpy`), loaded by `src/world/camp/materials.ts` (manifest `src/world/camp/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
 
 - `public/assets/camp/camp_sunset_sky.webp` — 512×256 baked RGBA golden-dusk sky gradient, cirrus cloud wisps, and far-horizon mesa silhouettes map.
+
+### Blade Bridge Articulated Iron Pull Chain (`bridge.bridge-pull-chain`, Ruling 536e)
+
+- `public/assets/bridge_keyroom/bridge_pull_chain.glb` (88,532 B, 3,488 tris, 1 draw call) — forged 13-link oval wrought-iron pull chain with forge-weld collars and heavy forged pull ring (`pipeline/bridge/build_pull_chain.py`).
+- `public/assets/bridge_keyroom/bridge_pull_chain_albedo.webp` (1,366 B) — 256×256 hammered wrought-iron & warm oxide sRGB albedo map.
+- `public/assets/bridge_keyroom/bridge_pull_chain_roughness.webp` (1,752 B) — 256×256 hammered iron roughness map.
+- `public/assets/bridge_keyroom/bridge_pull_chain_bump.webp` (2,304 B) — 256×256 hammer-dimple & forge-scale bump map.
+- Loaded by `src/world/bridge/pullChainLoader.ts` (deferred inside `buildBridgeUnit` behind the tomb door; 0 B in first download, 0 new shaders) and registered `built` in `parts/PARTS.json`.
