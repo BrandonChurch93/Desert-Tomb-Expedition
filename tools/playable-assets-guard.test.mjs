@@ -8,7 +8,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const SRC_ASSETS = path.join(REPO_ROOT, 'public', 'assets');
 const PLAYABLE_ASSETS = path.join(REPO_ROOT, 'public', 'assets-playable');
 const HASHES_PATH = path.join(REPO_ROOT, 'tools', 'playable-webp-hashes.json');
-const BLOCKOUT_PATH = path.join(REPO_ROOT, 'src', 'scenes', 'blockout.ts');
+const BLOCKOUT_PATH = path.join(REPO_ROOT, 'src', 'scenes', 'blockoutCore.ts');
 
 const MIN_BYTES = 100_000;
 
