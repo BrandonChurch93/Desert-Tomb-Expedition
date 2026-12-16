@@ -28,4 +28,8 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/pedestal_albedo.webp',
     '/assets/keyroom/pedestal_normal.webp',
   ],
+  'keyroom.exit-haze': [
+    '/assets/keyroom/exit_haze.glb',
+    '/assets/keyroom/exit_haze.webp',
+  ],
 } as const;

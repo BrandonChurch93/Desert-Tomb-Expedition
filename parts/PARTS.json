@@ -3203,24 +3203,28 @@
           "unit": "keyroom",
           "id": "keyroom.exit-haze",
           "name": "Key room exit doorway haze",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "area: 5; code-built keyroom_exit_haze added as stand-in row under Ruling 510g Item 6",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+              "path": "public/assets/keyroom/exit_haze.glb",
+              "bytes": 1108,
+              "sha256": "5d6524368fd380dfdf30c728fdf8fee4c9263aa2ec332ab8431cc5277038984f"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+              "path": "public/assets/keyroom/exit_haze.webp",
+              "bytes": 7616,
+              "sha256": "79fb31c80c7ba749dd59620db6ddfd85479efae673106829ac036c03cab4e8ca"
             }
           ],
           "standInSha256": {
             "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
             "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
           },
-          "note": "Stand-in code-built keyroom_exit_haze; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+          "note": "Built deterministic exit doorway haze card GLB (keyroom_exit_haze, 2 tris) and 256x256 RGBA WebP volumetric haze/shaft map loaded by src/world/keyroom/exitHazeLoader.ts.",
+          "sourceBranch": "candidate/keyroom-exit-haze-528c",
+          "sourceCommit": "42366d72e36d7020506f45bab637a0cee5b8549a"
         },
         {
           "unit": "keyroom",
