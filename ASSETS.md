@@ -910,3 +910,7 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 ### Blade Bridge Oil Basin & Gutter Ember-Bed Map (`bridge.oil-basin-and-gutter`, Ruling 538s)
 
 - `public/assets/bridge_keyroom/bridge_oil_basin_ember_albedo.webp` (672 B) — baked 128×128 seamless sRGB charcoal-ember grain map applied as `map` and `emissiveMap` on `bridge_oil_basin_ember_beds_built` in `src/world/bridge/oilBasinGutterLoader.ts` (deferred behind the tomb door; 0 B in first download; 0 new shader programs; `parts/PARTS.json` untouched).
+
+### Burial Chamber Ceiling Haze (`burial.chamber-haze`, Ruling 538ag / 538bp)
+
+- `public/assets/burial/chamber/burial_chamber_haze.glb` (2,016 B, 25 verts, 32 tris, 1 draw call) and `public/assets/burial/chamber/burial_chamber_haze.webp` (5,912 B, 256×256 lossless linear RGBA ceiling haze map) — deterministic offline-built ceiling smoke haze (`pipeline/burial/build_chamber_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/chamberHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).

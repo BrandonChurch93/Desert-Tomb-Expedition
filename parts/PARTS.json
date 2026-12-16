@@ -5633,6 +5633,38 @@
           "note": "Built by pipeline/burial/build_canopic_jars.py (4 turned Egyptian alabaster vessels with falcon/jackal/baboon/royal deity stopper heads and gilded trim collars + 256x256 banded alabaster WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via canopicJarsAsset.ts (0 new shader programs, +0 B first download).",
           "sourceBranch": "candidate/burial-canopic-jars-494dj",
           "sourceCommit": "c11f2082d47cc99d3b98f746018ea94e540d37ab"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.chamber-haze",
+          "name": "Burial chamber ceiling haze",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 8; previously unlisted (NO_ROW); replaces PlaneGeometry + HAZE_FRAG at runtime in src/world/burial/chamber/fire.ts",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_chamber_haze.glb",
+              "sha256": "9b097bc2fe091074bc21dc159fb0f5bf6cd702188bd96c6678bfb6bd29220525",
+              "bytes": 2016,
+              "script": "pipeline/burial/build_chamber_haze.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_chamber_haze.webp",
+              "sha256": "6c0232b30e77d96126e557082668a3089c4af4f556a7d31069e9fc87c0f939d1",
+              "bytes": 5912,
+              "script": "pipeline/burial/build_chamber_haze.py"
+            }
+          ],
+          "script": "pipeline/burial/build_chamber_haze.py",
+          "standInSha256": {
+            "src/world/burial/chamber/fire.ts": "64467a35d41dfafef1240e38b11d42d8c5680eabf738be4cada7185731d0eb15"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_chamber_haze.webp": "pipeline/burial/build_chamber_haze.py"
+          },
+          "note": "Built by pipeline/burial/build_chamber_haze.py (5.2 x 5.8 m 4x4 subdivided level GLB card + 256x256 lossless linear RGBA ceiling haze WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via chamberHazeAsset.ts; replaces HAZE_FRAG at runtime (-1 live shader program, +0 B first download).",
+          "sourceBranch": "candidate/burial-chamber-haze-538bp-494dv",
+          "sourceCommit": "d42ca3458c42fd2b4432b195d40253009b3dba35"
         }
       ]
     },
