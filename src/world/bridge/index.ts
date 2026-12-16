@@ -3,7 +3,6 @@
 // Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'bridge', areaId = '5').
 
 import * as THREE from 'three';
-import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import {
   buildBridgeGeometry,
@@ -18,6 +17,7 @@ import { loadBridgeOilBasinGutterAsset } from './oilBasinGutterLoader';
 import { loadBridgePullChainAsset } from './pullChainLoader';
 import { loadBridgeCobwebsAsset } from './cobwebsLoader';
 import { loadBridgeEntryBrinkAsset } from './entryBrinkLoader';
+import { loadBridgeBraziersFlamesAsset } from './braziersFlamesLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -279,7 +279,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   let builtEmberMat: THREE.MeshStandardMaterial | null = null;
 
   const applyFires = (t: number): void => {
-    setTorchPlumeTime(materials, t);
     const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
     let anyLit = false;
     let farBowlsFactor = 0;
@@ -899,7 +898,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const chainTargets = geom.bladeRigs.map((rig) => rig.chainsMesh);
             const cobwebTarget = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
             const entryBrinkTarget = geom.allMeshes.find((m) => m.name === 'bridge_entry_brink');
-            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink] = await Promise.all([
+            const fireBowlTargets = [
+              geom.allMeshes.find((m) => m.name === 'bridge_fire_bowls_bronze'),
+              geom.allMeshes.find((m) => m.name === 'bridge_fire_bowls_standin'),
+            ];
+            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink, braziersFlames] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
               loadBridgeOilBasinGutterAsset(
@@ -914,6 +917,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               loadBridgeCobwebsAsset(cobwebTarget, materials.cobweb, () => disposed),
               litAir.loadAsset(),
               loadBridgeEntryBrinkAsset(entryBrinkTarget, materials.entryBrink, () => disposed),
+              loadBridgeBraziersFlamesAsset(
+                fireBowlTargets,
+                geom.flameCores,
+                geom.flameOuters,
+                materials.fireBowlBronze,
+                () => disposed,
+              ),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -964,6 +974,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             if (entryBrink) {
               for (const d of entryBrink.disposables) extraDisposables.push(d);
             }
+            if (braziersFlames) {
+              for (const d of braziersFlames.disposables) extraDisposables.push(d);
+            }
             return (
               shellOk ||
               slabs !== null ||
@@ -973,7 +986,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               ironChains !== null ||
               cobwebs !== null ||
               litAirOk ||
-              entryBrink !== null
+              entryBrink !== null ||
+              braziersFlames !== null
             );
           })
       : Promise.resolve(false);

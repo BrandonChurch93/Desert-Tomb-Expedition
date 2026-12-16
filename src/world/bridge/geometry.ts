@@ -831,6 +831,24 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
+    // Assign cylindrical (angle, height) UVs for baked bridge_fire_bowls WebP albedo/emissive maps
+    {
+      const posAttr = geo.attributes.position as THREE.BufferAttribute;
+      const uvArr = new Float32Array(posAttr.count * 2);
+      for (let i = 0; i < posAttr.count; i++) {
+        const wx = posAttr.getX(i);
+        const wy = posAttr.getY(i);
+        const wz = posAttr.getZ(i);
+        const cx = wx < 0 ? BRIDGE_SOLIDS.leftFireBowl.centre[0] : BRIDGE_SOLIDS.rightFireBowl.centre[0];
+        const cz = wx < 0 ? BRIDGE_SOLIDS.leftFireBowl.centre[2] : BRIDGE_SOLIDS.rightFireBowl.centre[2];
+        let u = Math.atan2(wz - cz, wx - cx) / (Math.PI * 2);
+        if (u < 0) u += 1;
+        const v = Math.max(0.01, Math.min(0.99, (wy + 3.52) / 0.68));
+        uvArr[i * 2] = u;
+        uvArr[i * 2 + 1] = v;
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+    }
     disposables.push(geo);
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.fireBowlBronze), 'bridge_fire_bowls_bronze', {
@@ -1340,6 +1358,17 @@ export function buildBridgeGeometry(
   // Sized for S06's wide, crisp roaring bowl flames while staying >0.35 m clear of the side walls (x = +-2.75)
   const flameCoreGeo = createTorchPlumeGeometry(0.16, 0.44);
   const flameOuterGeo = createTorchPlumeGeometry(0.21, 0.58);
+  // Remap flame card UVs to left half (core) and right half (outer) of bridge_flame_plume.webp
+  for (const [fGeo, uMin, uMax] of [
+    [flameCoreGeo, 0.004, 0.496],
+    [flameOuterGeo, 0.504, 0.996],
+  ] as const) {
+    const uvAttr = fGeo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uvAttr.count; i++) {
+      uvAttr.setX(i, uMin + uvAttr.getX(i) * (uMax - uMin));
+    }
+    uvAttr.needsUpdate = true;
+  }
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;
