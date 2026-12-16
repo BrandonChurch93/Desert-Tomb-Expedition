@@ -894,3 +894,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - Loaded by `src/world/bridge/farPillarsPaintedLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
 
 - **keyroom.torch-soot-plumes** (6,802 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/torch_soot_plumes.glb` (1,916 B, 10 tris, 5 wall-hugging torch soot plume and bracket contact-shadow decal quads), `public/assets/keyroom/torch_soot_plume.webp` (4,886 B, 256x256 RGBA feathered rising charcoal soot plume). Built by `pipeline/keyroom/build_torch_soot_plumes.py` and loaded by `src/world/keyroom/torchSootPlumesLoader.ts` onto `materials.torchSootPlume` (0 new shader programs).
+
+### Entry Ramp Built Ceiling Corbels (`ramp.flat-stone-ceiling-of-the-ramp`, Ruling 538p re-cut of `e8917265`)
+
+- `public/assets/ramp/ceiling_corbels.glb` (88,836 B, 1 draw call) — quantized Entry Ramp ceiling corbels, soffit shadow-reveal lips, doorway jambs/lintels, and brazier cinder scatter replacing procedural `createRampCeilingCorbels()` in `src/world/ramp/loader.ts`.
+- `public/assets/ramp/maps/corbels_albedo.webp` (4,922 B, 128×128 WebP) — carved sandstone corbel albedo texture (`THREE.MeshBasicMaterial`, `0` new shader programs, deferred behind tomb door, `0 B` added to first download).
