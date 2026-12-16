@@ -846,3 +846,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 
 - `public/assets/mechanisms/keyroom_gears.glb` (1,864,296 B) — Blender-built rigged bronze gear pair GLB (`keyroom_gear_large` and `keyroom_gear_small`) loaded by `src/world/mechanisms/mechanismLoader.ts`.
 - `public/assets/keyroom/recess_grease.glb` (1,236 B) and `public/assets/keyroom/recess_grease_albedo.webp` (5,162 B) — own deterministic GLB + 128×128 RGBA WebP oil/grease spill decal (`pipeline/keyroom/build_recess_grease.py`) for `keyroom_recess_grease` (4 tris), loaded by `src/world/keyroom/recessGreaseLoader.ts` (deferred behind the tomb door; 0 B in first download; 0 new shader programs).
+
+### Entry Ramp Built Dart-Hole Bezels (`ramp.dart-holes`, Ruling 538l re-cut of `3f3ccf42`)
+
+- `public/assets/ramp/dart_holes.glb` (2,976 B, 56 verts, 28 tris, 1 draw call) — recessed Entry Ramp side-wall dart-hole bezels (`ramp.dart-holes`, 14 holes) loaded by `loadRampDartBezels()` in `src/world/ramp/loader.ts`.
+- `public/assets/ramp/maps/dart_holes_albedo.webp` (6,230 B, 128×128 lossless RGBA WebP) — carved sandstone dart-hole bore and bevel map (`0` new shader programs, deferred behind the tomb door).
