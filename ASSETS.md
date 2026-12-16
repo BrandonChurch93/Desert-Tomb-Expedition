@@ -810,3 +810,10 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/ramp/ramp_wall_torch_normal.webp` — 512×512 baked wall torch tangent-space normal map.
 - `public/assets/ramp/ramp_wall_torch_roughness.webp` — 512×512 baked wall torch roughness map.
 - `public/assets/ramp/ramp_wall_torch_emissive.webp` — 512×512 baked wall torch ember-bed emissive map.
+### Blade Bridge Forged-Iron Pendulum Chains (`bridge.iron-chains`, Ruling 536e)
+
+- `public/assets/bridge_keyroom/bridge_iron_chains.glb` — sculpted twin hand-forged oval-link iron pendulum chain pair (55 alternating links per side, 110 links total, 5,280 tris <= stand-in budget, beveled 4-sided forged bar section with organic weld swell, shared across all 4 pendulum blades / 8 hanging chains).
+- `public/assets/bridge_keyroom/bridge_iron_chains_albedo.webp` — 256×256 hand-forged wrought iron & subtle oxide patina albedo map.
+- `public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp` — 256×256 burnished forged shoulder & matte scale roughness map.
+- `public/assets/bridge_keyroom/bridge_iron_chains_bump.webp` — 256×256 hammer dimple, forge-weld striation & pitting bump map.
+- Loaded by `src/world/bridge/ironChainsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs) and registered `built` in `parts/PARTS.json`.
