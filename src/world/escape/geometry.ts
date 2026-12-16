@@ -1247,7 +1247,9 @@ function buildDustSheets(
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'escape_dust_sheets';
-  tagMesh(mesh, 'dust_sheets');
+  tagMesh(mesh, 'dust_sheets', {
+    partId: 'escape.sand-streams',
+  });
   return { mesh, geometry };
 }
 
