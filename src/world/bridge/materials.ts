@@ -1519,7 +1519,7 @@ float bDeckNoise(vec2 p) {
   };
   dustMote.customProgramCacheKey = (): string => 'bridge_soft_mote_warm_v1';
 
-  // Tattered, irregular catenary cobweb veils (soft dusty-parchment gossamer corner drapes + delicate upper-column wisps, matching S06)
+  // Tattered, irregular catenary cobweb veils (baked 512x512 RGBA WebP loaded deferred by cobwebsLoader.ts, Ruling 537f)
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     color: 0xd2c2ac,
@@ -1529,101 +1529,6 @@ float bDeckNoise(vec2 p) {
     depthWrite: false,
   });
   cobweb.userData.softWeb = true;
-  cobweb.onBeforeCompile = (shader): void => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vWebUv;\nvarying vec3 vWebWorldPos;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nvWebUv = uv;\nvWebWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        /* glsl */ `#include <common>
-varying vec2 vWebUv;
-varying vec3 vWebWorldPos;
-float webHash21(vec2 p) {
-  p = fract(p * vec2(127.1, 311.7));
-  p += dot(p, p + 34.23);
-  return fract(p.x * p.y);
-}
-float webNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  vec4 px = fract((i.xxxx + vec4(0.0, 1.0, 0.0, 1.0)) * 127.1);
-  vec4 py = fract((i.yyyy + vec4(0.0, 0.0, 1.0, 1.0)) * 311.7);
-  vec4 d = px * (px + 34.23) + py * (py + 34.23);
-  vec4 h = fract((px + d) * (py + d));
-  vec2 m = mix(h.xz, h.yw, u.x);
-  return mix(m.x, m.y, u.y);
-}`,
-      )
-      .replace(
-        '#include <map_fragment>',
-        /* glsl */ `
-        #include <map_fragment>
-        // Anchor near (u=0, v=0) (wall corner) fanning diagonally across the junction
-        vec2 wuv = vWebUv;
-        float sideSeed = step(0.0, vWebWorldPos.x) * 3.71 + step(-1.0, vWebWorldPos.y) * 5.13;
-        // Organic domain warp so silk stays gossamer and irregular rather than geometric
-        float warpA = webNoise(wuv * 3.8 + vec2(sideSeed, 1.3)) - 0.5;
-        float warpB = webNoise(wuv * 8.5 + vec2(2.7, sideSeed)) - 0.5;
-        vec2 wp = wuv + vec2(warpA * 0.068 + warpB * 0.022, warpB * 0.052 - warpA * 0.024);
-
-        // Sweeping diagonal catenary curve: spans wall (u~0, v~0.9) to floor/column (u~0.9, v~0)
-        float diag = wp.x + wp.y;
-        // Catenary sag pulls the open outer hypotenuse inward toward the corner
-        float sag = 0.28 * sin(clamp(wp.x / max(diag, 0.001), 0.0, 1.0) * 3.14159265);
-        float drapeBound = 0.90 - sag + 0.14 * (webNoise(wuv * 4.5 + sideSeed) - 0.5);
-        float drapeMask = 1.0 - smoothstep(drapeBound - 0.36, drapeBound, diag);
-
-        // Soft border fade so the quad edges are completely invisible (extra soft top fade on mid-air upper wisps)
-        float isUpper = step(-1.0, vWebWorldPos.y);
-        float topEdgeFade = smoothstep(0.0, mix(0.07, 0.30, isUpper), wuv.y);
-        float borderFade = smoothstep(0.0, 0.07, wuv.x) * topEdgeFade
-                         * (1.0 - smoothstep(0.74, 1.0, wuv.x)) * (1.0 - smoothstep(0.74, 1.0, wuv.y));
-        if (borderFade * drapeMask < 0.002) discard;
-
-        // Gossamer-fine radial silk threads + hair-thin irregular catenary filaments (matching S06)
-        float webR = length(wp);
-        float webAng = atan(wp.y + 0.001, wp.x + 0.001);
-        float spokePhase = webAng * 6.2 + 0.42 * warpA;
-        float spokeDist = abs(fract(spokePhase) - 0.5);
-        float spokeLine = 1.0 - smoothstep(0.0, 0.004 + fwidth(spokePhase) * 0.55, spokeDist);
-        // Catenary scallop sag between radial spokes on ultra-fine concentric capture threads
-        float scallop = 0.028 * abs(sin(spokePhase * 3.14159265));
-        float ringPhase = (webR + scallop) * 14.5 + 0.46 * warpB;
-        float ringDist = abs(fract(ringPhase) - 0.5);
-        float ringLine = (1.0 - smoothstep(0.0, 0.005 + fwidth(ringPhase) * 0.55, ringDist)) * smoothstep(0.10, 0.30, webR);
-
-        // Irregular ragged holes / tears and strand breakup so no strand reads as a continuous painted band
-        float tearNoise = webNoise(wuv * 6.5 + vec2(sideSeed * 1.9, 4.2))
-                        * 0.65 + webNoise(wuv * 14.0 + sideSeed) * 0.35;
-        float intact = smoothstep(0.32, 0.72, tearNoise);
-        float strandBreak = smoothstep(0.26, 0.74, webNoise(wuv * 10.5 + vec2(sideSeed + 2.1, 3.4)));
-
-        // Hair-thin sweeping outer & inner catenary silk filaments (delicate S06 foreground corner wisps)
-        float edgeThread = exp(-pow((diag - (drapeBound - 0.05)) * 72.0, 2.0)) * (0.35 + 0.65 * strandBreak);
-        float innerDrape = exp(-pow((diag - (drapeBound - 0.19 - 0.04 * warpA)) * 58.0, 2.0)) * 0.28 * (0.30 + 0.70 * intact);
-        float fineStrand = exp(-pow((diag - (drapeBound - 0.33 + 0.05 * warpB)) * 52.0, 2.0)) * 0.18 * (0.25 + 0.75 * strandBreak);
-
-        // Silky dusty-parchment gossamer veil concentrated toward the dark corner, tapering smoothly into the chasm
-        float cornerMist = (1.0 - smoothstep(0.04, 0.72, webR)) * (0.30 + 0.70 * tearNoise) * (0.50 + 0.50 * smoothstep(0.22, 0.86, webNoise(wuv * 9.5 + sideSeed)));
-
-        // Muted warm dusty stone-parchment silk tint (no harsh white highlight boost)
-        diffuseColor.rgb *= mix(vec3(0.76, 0.72, 0.66), vec3(0.94, 0.90, 0.84), smoothstep(0.08, 0.74, webR));
-
-        // Keep upper-column wisps ultra-delicate while foreground lower-corner gossamer veils stay soft and dusty
-        float upperBoost = mix(1.0, 0.42, isUpper);
-        float silk = (cornerMist * 0.40
-                   + max(spokeLine * 0.34, ringLine * 0.22 * tearNoise) * (0.20 + 0.80 * intact) * (0.35 + 0.65 * strandBreak)
-                   + (edgeThread * 0.44 + innerDrape + fineStrand) * (0.32 + 0.68 * intact)) * upperBoost;
-        diffuseColor.a = clamp(diffuseColor.a * borderFade * drapeMask * silk, 0.0, 1.0);
-        `,
-      );
-  };
-  cobweb.customProgramCacheKey = (): string => 'bridge_tattered_web_v8_wispy_dust_silk';
 
   const setFireEnvScale = (fireFactor01: number): void => {
     const f = fireFactor01 <= 0 ? 0 : fireFactor01;

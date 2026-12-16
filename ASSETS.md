@@ -817,3 +817,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp` — 256×256 burnished forged shoulder & matte scale roughness map.
 - `public/assets/bridge_keyroom/bridge_iron_chains_bump.webp` — 256×256 hammer dimple, forge-weld striation & pitting bump map.
 - Loaded by `src/world/bridge/ironChainsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs) and registered `built` in `parts/PARTS.json`.
+
+### Blade Bridge Baked Cobweb Veil Map (`bridge_cobwebs`, Ruling 537f)
+
+- `public/assets/bridge_keyroom/bridge_cobwebs_albedo.webp` (14,608 B) — baked 512×512 RGBA gossamer catenary silk cobweb map replacing the procedural `cobweb.onBeforeCompile` shader (`-1` shader program).
+- Loaded by `src/world/bridge/cobwebsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).

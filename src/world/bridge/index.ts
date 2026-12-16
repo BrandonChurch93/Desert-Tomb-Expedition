@@ -16,6 +16,7 @@ import { loadBridgeIronChainsAsset } from './ironChainsLoader';
 import { loadBridgeSlabsAsset } from './slabsLoader';
 import { loadBridgeOilBasinGutterAsset } from './oilBasinGutterLoader';
 import { loadBridgePullChainAsset } from './pullChainLoader';
+import { loadBridgeCobwebsAsset } from './cobwebsLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -895,7 +896,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const emberTarget = geom.allMeshes.find((m) => m.name === 'bridge_ember_beds');
             const pullChainTarget = geom.allMeshes.find((m) => m.name === 'bridge_pull_chain');
             const chainTargets = geom.bladeRigs.map((rig) => rig.chainsMesh);
-            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains] = await Promise.all([
+            const cobwebTarget = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
+            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
               loadBridgeOilBasinGutterAsset(
@@ -907,6 +909,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               ),
               loadBridgePullChainAsset(pullChainTarget, materials.forgedIron, () => disposed),
               loadBridgeIronChainsAsset(chainTargets, materials.forgedIron, () => disposed),
+              loadBridgeCobwebsAsset(cobwebTarget, materials.cobweb, () => disposed),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -951,13 +954,17 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               ironChains.material.emissiveIntensity = 0.06 * lastFireFactor;
               bkEnvEntries.push({ mat: ironChains.material, baseIntensity });
             }
+            if (cobwebs) {
+              for (const d of cobwebs.disposables) extraDisposables.push(d);
+            }
             return (
               shellOk ||
               slabs !== null ||
               farDoorGilded !== null ||
               oilBasin !== null ||
               pullChain !== null ||
-              ironChains !== null
+              ironChains !== null ||
+              cobwebs !== null
             );
           })
       : Promise.resolve(false);
