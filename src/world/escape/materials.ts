@@ -57,7 +57,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  sandCurtain.customProgramCacheKey = () => 'MeshLambertMaterial_escape_sand_curtain_camfade_v2';
+  sandCurtain.customProgramCacheKey = () => 'MeshLambertMaterial_escape_sand_curtain_camfade_v3';
   sandCurtain.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -84,7 +84,7 @@ varying float vEscapeCurtainUvY;`,
         `#include <map_fragment>
 float escapeCurtainEyeDist = length(cameraPosition - vEscapeCurtainWorldPos);
 diffuseColor.a *= smoothstep(0.45, 2.20, escapeCurtainEyeDist);
-diffuseColor.a *= smoothstep(0.04, 0.42, vEscapeCurtainUvY);`,
+diffuseColor.a *= smoothstep(0.06, 0.46, vEscapeCurtainUvY) * smoothstep(0.98, 0.82, vEscapeCurtainUvY);`,
       );
   };
 

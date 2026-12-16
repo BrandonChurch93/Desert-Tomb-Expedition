@@ -1038,7 +1038,24 @@ function buildFallingRubbleBlocks(
     // Keep Gallery (Area 7, z in [-106, -70]) falling rubble inside the central aisle with
     // bounded block size so no tumbling sandstone slab intersects the flanking King statues (|x| >= 2.4 m).
     const inGallery = z <= -70.0 && z >= -106.0;
-    const x = inGallery ? Math.sign(rawX) * Math.min(Math.abs(rawX), 1.15) : rawX;
+    let x = inGallery ? Math.sign(rawX) * Math.min(Math.abs(rawX), 1.15) : rawX;
+    // Keep Hall of Pillars (Area 4, z in [-53, -28]) rubble clear of bronze mirror stands and braziers.
+    if (z > -53.0 && z <= -28.0) {
+      const pillarsProps: ReadonlyArray<readonly [number, number]> = [
+        [2.0, -32.337],
+        [-1.867, -37.996],
+        [2.0, -38.382],
+        [2.0, -44.993],
+        [-2.15, -51.6],
+        [2.15, -51.6],
+      ];
+      for (const [px, pz] of pillarsProps) {
+        if (Math.hypot(x - px, z - pz) < 1.55) {
+          x = Math.sign(x) * 0.45;
+          break;
+        }
+      }
+    }
     const sx = inGallery ? Math.min(rawSx, 0.90) : rawSx;
     const sy = inGallery ? Math.min(rawSy, 0.85) : rawSy;
     const sz = inGallery ? Math.min(rawSz, 0.90) : rawSz;

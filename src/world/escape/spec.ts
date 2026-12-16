@@ -251,11 +251,11 @@ export const ESCAPE_SAND_CURTAINS: readonly EscapeSandCurtainSpec[] = [
   { id: 'curtain_a7_cone3', areaId: '7', topPosition: [1.2, 2.9, -86.0], height: 6.4, topWidth: 0.34, bottomWidth: 0.82, turnYDeg: 15, phase: 3.3 },
   { id: 'curtain_a7_flank_l', areaId: '7', topPosition: [-2.55, 2.9, -99.2], height: 6.4, topWidth: 0.52, bottomWidth: 1.15, turnYDeg: 22, phase: 4.0 },
   { id: 'curtain_a7_flank_r', areaId: '7', topPosition: [2.45, 2.9, -80.4], height: 6.4, topWidth: 0.44, bottomWidth: 0.96, turnYDeg: -19, phase: 5.2 },
-  // Area 4: Hall of pillars ceiling fissures
-  { id: 'curtain_a4_far', areaId: '4', topPosition: [-2.4, 5.4, -46.0], height: 8.9, topWidth: 0.65, bottomWidth: 1.45, turnYDeg: 10, phase: 1.9 },
-  { id: 'curtain_a4_near', areaId: '4', topPosition: [2.2, 5.4, -34.5], height: 8.9, topWidth: 0.58, bottomWidth: 1.35, turnYDeg: -14, phase: 3.7 },
-  // Area 3: Entry ramp ceiling cascade (terminates at sloped floor y = -1.81 m so bottom UV fade dissolves above the floor)
-  { id: 'curtain_a3_ramp', areaId: '3', topPosition: [-0.8, 2.4, -14.5], height: 4.2, topWidth: 0.5, bottomWidth: 1.05, turnYDeg: 6, phase: 2.8 },
+  // Area 4: Hall of pillars ceiling fissures (anchored into ceiling >= 5.85 m so top never cuts in mid-air)
+  { id: 'curtain_a4_far', areaId: '4', topPosition: [-2.4, 5.85, -46.0], height: 9.15, topWidth: 0.65, bottomWidth: 1.45, turnYDeg: 10, phase: 1.9 },
+  { id: 'curtain_a4_near', areaId: '4', topPosition: [2.2, 5.85, -34.5], height: 9.15, topWidth: 0.58, bottomWidth: 1.35, turnYDeg: -14, phase: 3.7 },
+  // Area 3: Entry ramp ceiling cascade (top anchored into ramp ceiling, bottom fades out above rising ramp sand)
+  { id: 'curtain_a3_ramp', areaId: '3', topPosition: [-0.8, 3.25, -14.5], height: 4.35, topWidth: 0.5, bottomWidth: 1.05, turnYDeg: 6, phase: 2.8 },
   // Area 2: Thin sand trickle over the collapsed doorway boulder heap (extends into courtyard sand at y = -1.20 m)
   { id: 'curtain_a2_door', areaId: '2', topPosition: [0.15, 3.3, 1.05], height: 4.6, topWidth: 0.55, bottomWidth: 1.15, turnYDeg: 0, phase: 0.9 },
 ];
