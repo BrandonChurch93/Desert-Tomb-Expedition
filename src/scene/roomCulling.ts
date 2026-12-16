@@ -146,6 +146,8 @@ export interface CullGates {
   readonly keyRoomEntryShut?: boolean;
   /** The far exit slab between the key room and the gallery stands fully shut. */
   readonly keyRoomExitShut?: boolean;
+  /** Restrict visibility to the room(s) the camera stands in (for local CubeCamera reflection probes). */
+  readonly localRoomOnly?: boolean;
 }
 
 const OUTSIDE_TOMB_DOOR: readonly CullRoomId[] = ['camp', 'front'];
@@ -442,6 +444,9 @@ export function computeRoomVisibility(
   if (!isFiniteVec(p)) return ALL_VISIBLE;
   const standingIn = roomsAtPosition(p);
   if (standingIn.length > 0) {
+    if (gates.localRoomOnly) {
+      return { zone: 'rooms', standingIn, visible: standingIn };
+    }
     const wanted = new Set<CullRoomId>();
     for (const room of standingIn) {
       for (const v of ROOM_VISIBILITY[room]) if (passesGates(room, v, gates)) wanted.add(v);
