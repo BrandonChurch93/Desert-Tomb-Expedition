@@ -202,13 +202,15 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
         if (changed) pos.needsUpdate = true;
       }
     }
-    // Portal id 4 (bridge_to_keyroom, z in [-65.68, -65.00], inner passage reveals |x| ~ 0.555 and ~ 0.485):
-    // 1. Snap both vertical reveal bands (|x| in [0.545, 0.565] -> 0.555; |x| in [0.474, 0.491] -> 0.485)
-    //    to single flush planes and tuck interior horizontal course caps 5 mm behind (0.560 / 0.490)
-    //    so stacked ashlar courses do not step out or leave 1-px dotted seams.
-    // 2. Drop the 20 low-poly floor-drift triangles (|x| <= 0.486, y in (-3.4995, -3.35)) to y = -3.506
-    //    so jagged triangular sandstone shards do not poke up through the y = -3.496 doorway threshold slab.
-    // Strictly gated to portal id 4 inner reveal bounds; all other portals and Key Room's z = -66.0 frame are untouched.
+    // Portal id 4 (bridge_to_keyroom, z in [-66.00, -65.00]):
+    // 1. Extend the North reveal end (z ~ -65.68) to z = -66.000 so the 32 cm drop-slab recess meets
+    //    Key Room's z = -66.000 doorframe with no dark vertical gap along the jambs or lintel.
+    // 2. Flush both inward-stepped jamb bands (|x| ~ 0.555 and ~ 0.485 -> 0.598, interior caps 0.599)
+    //    and both stepped lintel soffit bands (y ~ -1.345 and ~ -1.415 -> -1.302) into a single continuous
+    //    doorway throat matching the 1.20 x 2.20 m opening, eliminating the nested double frame.
+    // 3. Drop the 20 low-poly floor-drift shards (|x| <= 0.486, y in (-3.4995, -3.35)) to y = -3.506
+    //    so they remain beneath the y = -3.500 sandstone floor sill.
+    // Strictly gated to portal id 4 bounds; all other portals and Key Room's z = -66.0 frame are untouched.
     if (m.name === 'corridors_portals_minor') {
       const pos = m.geometry.getAttribute('position');
       const norm = m.geometry.getAttribute('normal');
@@ -219,18 +221,30 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
           const vy = pos.getY(i);
           const vz = pos.getZ(i);
           const ax = Math.abs(vx);
-          if (vz >= -65.685 && vz <= -64.995) {
-            if (ax <= 0.486 && vy > -3.4995 && vy < -3.35) {
+          if (vz >= -66.005 && vz <= -64.995) {
+            const isFloorShard = ax <= 0.486 && vy > -3.4995 && vy < -3.35;
+            const isFloorSillQuad = ax < 0.595 && vy < -3.50005 && vy >= -3.505;
+            if (isFloorShard || isFloorSillQuad) {
+              // Drop floor-drift shards and the 4 uneven (-3.5038..-3.5001) sill quads cleanly below the y = -3.500 floor
               pos.setY(i, -3.506);
               changed = true;
-            } else if (ax >= 0.545 && ax <= 0.565 && vy >= -3.51 && vy <= -1.29) {
-              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < -1.31 : false;
-              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 0.56 : 0.555));
-              changed = true;
-            } else if (ax >= 0.474 && ax <= 0.491 && vy >= -3.51 && vy <= -1.29 && vz >= -65.465 && vz <= -65.215) {
-              const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < -1.31 : false;
-              pos.setX(i, Math.sign(vx) * (isInteriorCap ? 0.49 : 0.485));
-              changed = true;
+            } else if (vz >= -65.685) {
+              // Extend North jamb & lintel face from z = -65.68 to z = -66.000 (flush with Key Room frame)
+              if (vz <= -65.675 && vy >= -3.505 && vy <= -1.295) {
+                pos.setZ(i, -66.0);
+                changed = true;
+              }
+              // Flush both stepped jamb bands (0.555 and 0.485) to a single 0.598 reveal
+              if (ax >= 0.474 && ax <= 0.565 && vy >= -3.51 && vy <= -1.29) {
+                const isInteriorCap = norm ? Math.abs(norm.getY(i)) > 0.5 && vy > -3.49 && vy < -1.31 : false;
+                pos.setX(i, Math.sign(vx) * (isInteriorCap ? 0.599 : 0.598));
+                changed = true;
+              }
+              // Flush both stepped lintel/soffit bands (-1.345 and -1.415) to a single -1.302 soffit
+              if (vy >= -1.42 && vy <= -1.34) {
+                pos.setY(i, -1.302);
+                changed = true;
+              }
             }
           }
         }

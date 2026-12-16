@@ -1202,10 +1202,8 @@ export function buildBridgeGeometry(
         matrix: makeTransform(r.pos[0], r.pos[1], r.pos[2], r.rot[0], r.rot[1], r.rot[2]),
       });
     }
-    // Dressed sandstone threshold sill slab across the bridge-to-keyroom doorway throat
-    // (z in [-65.998, -65.002], top at y = -3.496 = +4 mm above -3.500, < 5 mm step, 0 extra draw calls)
-    // so bk_bridge_shell (-3.500) and corridors_portals_minor (-3.516..-3.499) do not slice into bright triangles.
-    addBox(parts, [0, -3.508, -65.50], [1.2, 0.024, 0.996]);
+    // Note: doorway floor sill across z in [-66.0, -65.0] is provided directly by corridors_portals_minor
+    // (non-emissive dressed sandstone at y = -3.500), avoiding the bright emissive Band 4 sliver.
     const mergedGeo = mergeGeometryParts(parts);
     const geo = mergedGeo.index ? mergedGeo.toNonIndexed() : mergedGeo;
     if (geo !== mergedGeo) mergedGeo.dispose();
