@@ -167,7 +167,7 @@ export async function attachTreasuryRockCeiling(
     name: `${TREASURY_ROCK_CEILING_ID}_mat`,
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.15, 1.15),
+    normalScale: new THREE.Vector2(0.85, 0.85),
     aoMap: orm,
     aoMapIntensity: 0.9,
     roughnessMap: orm,
