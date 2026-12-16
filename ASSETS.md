@@ -892,3 +892,5 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_far_pillars_painted_orm.webp` (13,512 B) — baked 256×256 linear roughness (G) + metalness (B) atlas.
 - `public/assets/bridge_keyroom/bridge_far_pillars_painted_bump.webp` (8,810 B) — baked 256×256 linear bump height atlas (total 73,956 B across 4 files, replacing `paintedPillar.onBeforeCompile`, `-1` shader program).
 - Loaded by `src/world/bridge/farPillarsPaintedLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
+
+- **keyroom.torch-soot-plumes** (6,802 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/torch_soot_plumes.glb` (1,916 B, 10 tris, 5 wall-hugging torch soot plume and bracket contact-shadow decal quads), `public/assets/keyroom/torch_soot_plume.webp` (4,886 B, 256x256 RGBA feathered rising charcoal soot plume). Built by `pipeline/keyroom/build_torch_soot_plumes.py` and loaded by `src/world/keyroom/torchSootPlumesLoader.ts` onto `materials.torchSootPlume` (0 new shader programs).

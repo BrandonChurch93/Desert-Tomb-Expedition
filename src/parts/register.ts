@@ -243,6 +243,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['keyroom_gear_large', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_gear_small', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_bronze_key', 'hands.in-the-hand-key'],
+  ['keyroom_torch_soot_plumes', 'keyroom.torch-soot-plumes'],
   ['keyroom_torch_brackets_iron', 'ramp.wall-torches-in-holders'],
   ['keyroom_torch_shafts_wood', 'ramp.wall-torches-in-holders'],
   ['keyroom_cobwebs', 'ramp.cobwebs'],

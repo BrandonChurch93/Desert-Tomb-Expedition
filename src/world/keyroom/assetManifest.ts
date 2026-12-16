@@ -51,4 +51,8 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/right_sand_mound.glb',
     '/assets/keyroom/right_sand_mound_albedo.webp',
   ],
+  'keyroom.torch-soot-plumes': [
+    '/assets/keyroom/torch_soot_plumes.glb',
+    '/assets/keyroom/torch_soot_plume.webp',
+  ],
 } as const;
