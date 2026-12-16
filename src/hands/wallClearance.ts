@@ -391,7 +391,10 @@ export function computeHandWallTuck(
   }
 
   const nearContactTuck = smoothstep01((0.12 - minClearanceM) / 0.12);
-  const lateralZ = 0.16 * lateralTuck;
+  // Engage backward/downward lateral retraction only when close enough to stone (< 0.24 m),
+  // so centered crossings of narrow 1.0 m doorways tuck gently inward without pulling sleeves off-frame.
+  const closeLateral = smoothstep01((0.24 - minClearanceM) / 0.16);
+  const lateralZ = 0.16 * closeLateral;
   const forwardZ = 0.38 * forwardTuck;
   // Damp lateral inward shift only when a forward obstacle blocks the camera center ray (walls, shut doors, lid, boulders)
   // so left & right hands stay on their own sides while parallel jamb grazes keep full lateral tuck.
@@ -402,9 +405,9 @@ export function computeHandWallTuck(
     minClearanceM,
     forwardClearanceM,
     offsetX: -s * (0.26 * lateralTuck + 0.06 * nearContactTuck) * lateralXScale,
-    offsetY: -0.06 * lateralTuck - 0.14 * forwardTuck,
+    offsetY: -0.06 * closeLateral - 0.14 * forwardTuck,
     offsetZ: lateralZ > forwardZ ? lateralZ : forwardZ,
-    rotX: 0.04 * lateralTuck + 0.38 * forwardTuck,
+    rotX: 0.04 * closeLateral + 0.38 * forwardTuck,
     rotY: s * 0.06 * lateralTuck * lateralXScale,
     rotZ: s * 0.24 * lateralTuck * lateralXScale,
   };
@@ -434,7 +437,15 @@ export function enforceHandPairSeparation(
   }
   const scale = maxTotalInward / totalInward;
   const clamped = totalInward - maxTotalInward;
-  const extraZ = Math.min(0.08, clamped * 0.25);
+  const minInward = leftInward < rightInward ? leftInward : rightInward;
+  const maxInward = leftInward > rightInward ? leftInward : rightInward;
+  const symRatio = maxInward > 1e-6 ? minInward / maxInward : 0;
+  const minPairClearance =
+    left.minClearanceM < right.minClearanceM ? left.minClearanceM : right.minClearanceM;
+  const bothClear = smoothstep01((minPairClearance - 0.10) / 0.10);
+  const symClear =
+    left.forwardTuck === 0 && right.forwardTuck === 0 ? symRatio * bothClear : 0;
+  const extraZ = Math.min(0.08, clamped * 0.25) * (1 - symClear);
   return [
     {
       ...left,
