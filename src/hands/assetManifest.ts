@@ -6,6 +6,11 @@ export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
     '/assets/hands/hands_albedo.png',
     '/assets/hands/hands_normal.png',
     '/assets/hands/hands_orm.png',
+    '/assets/hands/sleeve_albedo.webp',
+    '/assets/hands/sleeve_normal.webp',
+    '/assets/hands/sleeve_roughness.webp',
+    '/assets/hands/cuff_hem_albedo.webp',
+    '/assets/hands/cuff_hem_normal.webp',
   ],
   'hands.in-the-hand-torch': [
     '/assets/tools/torch/torch.glb',

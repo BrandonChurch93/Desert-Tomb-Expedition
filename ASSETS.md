@@ -713,3 +713,9 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 - Loaded by `src/world/bridge/index.ts` via `src/world/bridge/farDoorGildedLoader.ts` in the deferred `bridge_keyroom` group (0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs).
 
 - **keyroom.ceiling-cavity** (26004 B): `public/assets/keyroom/ceiling_cavity.glb` (paired with existing `public/assets/bridge_keyroom/blocks_albedo.png`).
+
+### Explorer Sleeve & Stitched Cuff-Hem Maps (`hands.walker-hands`, Ruling 507f/535g)
+
+- `public/assets/hands/sleeve_albedo.webp` (4,248 B), `public/assets/hands/sleeve_normal.webp` (4,698 B), `public/assets/hands/sleeve_roughness.webp` (550 B) — baked 256×256 woven khaki-linen expedition shirt sleeve PBR maps (`pipeline/hands/bake_sleeve_maps.py`).
+- `public/assets/hands/cuff_hem_albedo.webp` (1,736 B), `public/assets/hands/cuff_hem_normal.webp` (3,780 B) — baked 128×128 rolled cuff hem & double-stitch PBR maps (`pipeline/hands/bake_sleeve_maps.py`).
+- Loaded via `TextureLoader` in `src/hands/loader.ts` (`HANDS_SLEEVE_MAP_URLS`, replacing code-drawn `DataTexture` generators on `explorer_cuff_canvas_pbr` and `explorer_cuff_leather_pbr`) and registered under `HANDS_BUILT_ASSETS['hands.walker-hands']` (`15,012 B` total).
