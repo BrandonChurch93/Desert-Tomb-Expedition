@@ -339,6 +339,14 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const waveHeave = Math.sin(t * 1.7 + seed * 0.31) * ESCAPE_SAND_FLOOD_RANGE.waveAmplitude * (0.3 + 0.7 * progress);
 
     geom.sandFloodInteriorMesh.position.y = ESCAPE_BOUNDS.floorLevelInterior + floodOffset + waveHeave;
+    const driftFloodUniform = (
+      geom.sandConesMesh.material as THREE.Material & {
+        userData?: { galleryDriftFloodY?: { value: number } };
+      }
+    )?.userData?.galleryDriftFloodY;
+    if (driftFloodUniform) {
+      driftFloodUniform.value = geom.sandFloodInteriorMesh.position.y;
+    }
     geom.sandFloodRampMesh.position.y =
       ESCAPE_RAMP_SAND_ZONE.centre[1] + floodOffset * 0.72 + waveHeave * 0.65;
 

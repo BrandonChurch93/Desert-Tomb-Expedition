@@ -846,8 +846,8 @@ function buildFallingCeilingChunks(
   // Distribute chunks across Areas 8, 7 (5+ per S12), 5, 4, and 3 within Area 9 bounds
   const zones: Array<{ minX: number; maxX: number; minZ: number; maxZ: number; ceilY: number; floorY: number }> = [
     { minX: -2.4, maxX: 2.4, minZ: -111.0, maxZ: -106.0, ceilY: 0.4, floorY: -2.65 }, // Area 8
-    { minX: -3.2, maxX: 3.2, minZ: -102.0, maxZ: -74.0, ceilY: 2.8, floorY: -2.58 }, // Area 7
-    { minX: -3.0, maxX: 3.0, minZ: -100.0, maxZ: -84.0, ceilY: 2.8, floorY: -2.58 }, // Area 7 (S12 focus)
+    { minX: -1.85, maxX: 1.85, minZ: -102.0, maxZ: -74.0, ceilY: 2.8, floorY: -2.58 }, // Area 7 (clear of King statues)
+    { minX: -1.85, maxX: 1.85, minZ: -100.0, maxZ: -84.0, ceilY: 2.8, floorY: -2.58 }, // Area 7 (S12 focus, clear of King statues)
     { minX: -2.0, maxX: 2.0, minZ: -63.0, maxZ: -55.0, ceilY: 4.1, floorY: -3.3 }, // Area 5
     { minX: -3.5, maxX: 3.5, minZ: -51.0, maxZ: -30.0, ceilY: 5.2, floorY: -3.3 }, // Area 4
     { minX: -1.6, maxX: 1.6, minZ: -24.0, maxZ: -4.0, ceilY: 2.0, floorY: -1.8 }, // Area 3
@@ -1025,10 +1025,17 @@ function buildFallingRubbleBlocks(
     }
 
     const minAbsX = Math.min(maxAbsX * 0.45, 1.05);
-    const x = side * s.range(minAbsX, maxAbsX);
-    const sx = s.range(0.55, 1.55);
-    const sy = s.range(0.45, 1.15);
-    const sz = s.range(0.55, 1.45);
+    const rawX = side * s.range(minAbsX, maxAbsX);
+    const rawSx = s.range(0.55, 1.55);
+    const rawSy = s.range(0.45, 1.15);
+    const rawSz = s.range(0.55, 1.45);
+    // Keep Gallery (Area 7, z in [-106, -70]) falling rubble inside the central aisle with
+    // bounded block size so no tumbling sandstone slab intersects the flanking King statues (|x| >= 2.4 m).
+    const inGallery = z <= -70.0 && z >= -106.0;
+    const x = inGallery ? Math.sign(rawX) * Math.min(Math.abs(rawX), 1.15) : rawX;
+    const sx = inGallery ? Math.min(rawSx, 0.90) : rawSx;
+    const sy = inGallery ? Math.min(rawSy, 0.85) : rawSy;
+    const sz = inGallery ? Math.min(rawSz, 0.90) : rawSz;
 
     const rotX = s.range(0, Math.PI * 2);
     const rotY = s.range(0, Math.PI * 2);
