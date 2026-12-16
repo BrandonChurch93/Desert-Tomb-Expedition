@@ -13,6 +13,7 @@ import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
 import { bindDesktopControls } from './ui/desktop-controls';
+import { whyNoEnterVr } from './ui/xr-why';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -21,6 +22,37 @@ const loadingView = document.getElementById('loading');
 const clearLoading = () => { if (loadingView && loadingView.parentNode) loadingView.remove(); };
 const say = (text: string) => { if (note) { note.textContent = text; note.style.display = text ? 'block' : 'none'; } };
 
+// The line that says why there is no Enter VR button. It goes when the player starts to play, as the note does.
+let whyDismissed = false;
+function showWhyNoEnterVr(text: string): void {
+  if (whyDismissed || document.getElementById('xr-why')) return;
+  const line = document.createElement('div');
+  line.id = 'xr-why';
+  line.setAttribute('role', 'note');
+  line.textContent = text;
+  Object.assign(line.style, {
+    position: 'fixed',
+    right: '14px',
+    top: '14px',
+    zIndex: '20',
+    maxWidth: 'calc(100vw - 28px)',
+    boxSizing: 'border-box',
+    padding: '6px 10px',
+    background: 'rgba(20, 16, 12, 0.82)',
+    color: '#F6EFE0',
+    border: '1px solid rgba(246, 239, 224, 0.2)',
+    font: '13px/1.35 Georgia, "Times New Roman", serif',
+    textAlign: 'right',
+    pointerEvents: 'none',
+  });
+  document.body.appendChild(line);
+}
+function dismissWhyNoEnterVr(): void {
+  whyDismissed = true;
+  const line = document.getElementById('xr-why');
+  if (line && line.parentNode) line.remove();
+}
+
 async function attachWebXRButton(engine: Engine): Promise<void> {
   const nav = navigator as Navigator & {
     xr?: {
@@ -28,10 +60,12 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
       requestSession?: (mode: string, init?: Record<string, unknown>) => Promise<any>;
     };
   };
-  if (!nav.xr || typeof nav.xr.isSessionSupported !== 'function' || typeof nav.xr.requestSession !== 'function') return;
-  let supported = false;
-  try { supported = await nav.xr.isSessionSupported('immersive-vr'); } catch { return; }
-  if (!supported) return;
+  const hasXr = Boolean(nav.xr) && typeof nav.xr!.isSessionSupported === 'function' && typeof nav.xr!.requestSession === 'function';
+  let supported: boolean | null = null;
+  if (hasXr) { try { supported = Boolean(await nav.xr!.isSessionSupported!('immersive-vr')); } catch { supported = null; } }
+  // No button: the page says why, in one line at its top right, clear of the note at the bottom (src/ui/xr-why.ts).
+  const why = whyNoEnterVr({ secure: typeof isSecureContext === 'boolean' ? isSecureContext : true, hasXr, supported });
+  if (why) { showWhyNoEnterVr(why); return; }
 
   const btn = document.createElement('button');
   btn.id = 'xr-enter';
@@ -234,7 +268,7 @@ async function start() {
       say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · Q drops held tool');
     }
     bindDesktopControls(engine.renderer.domElement, window, held, {
-      dismissNote: () => { if (noteUp) { noteUp = false; say(''); } },
+      dismissNote: () => { if (noteUp) { noteUp = false; say(''); } dismissWhyNoEnterVr(); },
       use: () => {
         engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
         engine.interactBlockout();
