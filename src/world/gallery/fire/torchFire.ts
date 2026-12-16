@@ -6,7 +6,9 @@
 // src/hands/flameMaps.ts and shared with the carried torch); the shaders here only move, tint and blend those maps.
 // The shapes they are drawn on (the flame's five shells, the smoke's and the hot air's columns, the soot's arc on
 // the pillar and the glow's ball) are one model made in Blender (public/assets/gallery/air/torch_fire_shapes.glb,
-// pipeline/blender/gallery_hall/make_torch_fire_shapes.py): the page has no shape of its own.
+// pipeline/blender/gallery_hall/make_torch_fire_shapes.py): the page has no shape of its own. The sparks are small
+// cards, one model made in Blender too (public/assets/gallery/air/torch_spark_cards.glb,
+// pipeline/blender/gallery_hall/make_torch_spark_cards.py).
 // Zero Math.random, zero wall clock, zero filmed-flame textures, zero constant light floor.
 // (kit/03-METHOD.md, Fire gold and dust; kit/04-LOOK.md, 2, line 6)
 
@@ -108,6 +110,108 @@ export function hangGalleryTorchFireShapes(made: GalleryTorchFireShapesMade): vo
     mesh.geometry = made[mesh.name as GalleryTorchFireShapeName];
   }
   TORCH_FIRE_AWAITING_SHAPES.clear();
+}
+
+/**
+ * The wall torches' rising sparks (parts row gallery.wall-torches-in-holders) as
+ * pipeline/blender/gallery_hall/make_torch_spark_cards.py makes them: one model, one mesh of small square cards. The
+ * page has no card of its own: with no model, no spark is drawn. Any other model is refused.
+ */
+export const GALLERY_TORCH_SPARK_CARDS = {
+  // written from the architecture folder, where the loader reads
+  glb: '../air/torch_spark_cards.glb',
+  mesh: 'gallery_torch_spark_cards',
+  /** 16 torches x 32 sparks, each a card of four points and two triangles. */
+  cards: GALLERY_TORCHES.length * SPARKS_PER_TORCH,
+} as const;
+
+// Every sparks mesh hung so far that has no cards yet, with the seed its sparks' numbers come from
+// (createGalleryTorchFires adds its own, dispose takes it out).
+const TORCH_SPARKS_AWAITING_CARDS = new Set<{ readonly mesh: THREE.Mesh; readonly seed: number }>();
+
+/**
+ * What the sparks mesh holds until the made cards are hung: no point at all, so nothing is drawn. It names what the
+ * hung cards have, each empty, so that the renderer picks for the waiting mesh the very program it uses afterwards.
+ */
+function noSparkCardsYet(): THREE.BufferGeometry {
+  const none = new THREE.BufferGeometry();
+  none.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  none.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(0), 2));
+  none.setAttribute('aOrigin', new THREE.BufferAttribute(new Float32Array(0), 3));
+  none.setAttribute('aParams', new THREE.BufferAttribute(new Float32Array(0), 4));
+  none.setAttribute('aTorchIdx', new THREE.BufferAttribute(new Float32Array(0), 1));
+  none.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -0.5, -88), 28);
+  return none;
+}
+
+/**
+ * Reads the made spark cards out of a loaded torch_spark_cards.glb: the model's own mesh, with its place, its UV set
+ * and the numbers each point carries (its torch's cup, its torch, which of the torch's sparks it is). Refuses any but
+ * what the script makes.
+ */
+export function readGalleryTorchSparkCards(scene: THREE.Object3D): THREE.BufferGeometry {
+  const S = GALLERY_TORCH_SPARK_CARDS;
+  let meshes = 0;
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) meshes++;
+  });
+  const mesh = scene.getObjectByName(S.mesh) as THREE.Mesh | undefined;
+  const geometry = mesh?.geometry;
+  const has = geometry?.attributes;
+  const points = S.cards * 4;
+  if (
+    meshes !== 1 ||
+    !mesh ||
+    !geometry ||
+    has?.position?.count !== points ||
+    has.uv?.count !== points ||
+    has._spark_origin?.count !== points ||
+    has._spark_torch_idx?.count !== points ||
+    has._spark_k?.count !== points ||
+    geometry.index?.count !== S.cards * 6 ||
+    mesh.position.lengthSq() !== 0 ||
+    !mesh.quaternion.equals(new THREE.Quaternion()) ||
+    !mesh.scale.equals(new THREE.Vector3(1, 1, 1))
+  ) {
+    throw new Error(`gallery torch fire: ${S.glb} is not the model as it was made`);
+  }
+  return geometry;
+}
+
+/**
+ * The made cards as one sparks mesh draws them: the model's own points, triangles and UV set, each point's cup and
+ * torch under the names the sparks' program reads them by, and each spark's own four numbers (phase, speed, drift,
+ * size), worked out from the seed, the spark's torch and which of its torch's sparks it is, as they always were.
+ */
+function sparkCardsForSeed(made: THREE.BufferGeometry, seed: number): THREE.BufferGeometry {
+  const torchIdx = made.getAttribute('_spark_torch_idx');
+  const sparkK = made.getAttribute('_spark_k');
+  const params = new Float32Array(torchIdx.count * 4);
+  for (let i = 0; i < torchIdx.count; i++) {
+    const n = Math.round(torchIdx.getX(i)) * 97 + Math.round(sparkK.getX(i));
+    params[i * 4 + 0] = hash01(seed, n, 11);
+    params[i * 4 + 1] = hash01(seed, n, 23);
+    params[i * 4 + 2] = 0.45 + 0.75 * hash01(seed, n, 37);
+    params[i * 4 + 3] = 0.028 + 0.028 * hash01(seed, n, 53);
+  }
+  const cards = new THREE.BufferGeometry();
+  cards.setIndex(made.index);
+  cards.setAttribute('position', made.getAttribute('position'));
+  cards.setAttribute('uv', made.getAttribute('uv'));
+  cards.setAttribute('aOrigin', made.getAttribute('_spark_origin'));
+  cards.setAttribute('aParams', new THREE.BufferAttribute(params, 4));
+  cards.setAttribute('aTorchIdx', torchIdx);
+  cards.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -0.5, -88), 28);
+  return cards;
+}
+
+/** Hangs the made spark cards on every sparks mesh that waits for them. */
+export function hangGalleryTorchSparkCards(made: THREE.BufferGeometry): void {
+  for (const waiting of TORCH_SPARKS_AWAITING_CARDS) {
+    waiting.mesh.geometry.dispose();
+    waiting.mesh.geometry = sparkCardsForSeed(made, waiting.seed);
+  }
+  TORCH_SPARKS_AWAITING_CARDS.clear();
 }
 
 const FLAME_VERT = /* glsl */ `
@@ -324,10 +428,14 @@ const SPARK_VERT = /* glsl */ `
   uniform float uSeed;
   uniform float uLit[16];
   uniform float uFlicker[16];
+  uniform vec4 uViewport; // the picture being drawn into, in pixels: its corner (x, y) and its size (z, w)
+  uniform float uGrid; // how many steps to a pixel the rasterizer places a point by (16 with 4 sub-pixel bits)
   varying float vLife;
   varying float vHot;
+  varying vec3 vCard; // the card on screen: its middle (x, y) and its side (z), in pixels
 
   void main() {
+    vCard = vec3(0.0, 0.0, 1.0);
     int idx = int(aTorchIdx + 0.5);
     float lit = uLit[idx];
     float flk = uFlicker[idx];
@@ -335,7 +443,6 @@ const SPARK_VERT = /* glsl */ `
       vLife = 1.0;
       vHot = 0.0;
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-      gl_PointSize = 0.0;
       return;
     }
 
@@ -358,7 +465,15 @@ const SPARK_VERT = /* glsl */ `
     float camDist = max(-mvPos.z, 0.001);
     gl_Position = projectionMatrix * mvPos;
     float sizePx = aParams.w * (1.0 - 0.55 * life) * lit * (260.0 / max(camDist, 2.0));
-    gl_PointSize = clamp(sizePx, 1.5, 6.0);
+    // The card stands square to the screen about the spark's place, as many pixels across as the point it replaces
+    // was: 1.5 at least, 6 at most. The made card's own UV (torch_spark_cards.glb) says which corner this is:
+    // (0, 0) the top left, (1, 1) the bottom right.
+    float side = clamp(sizePx, 1.5, 6.0);
+    vec2 corner = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    // the card's middle on screen, on the rasterizer's sub-pixel grid, where a point's own coordinate is counted from
+    vec2 mid = floor((gl_Position.xy / gl_Position.w * 0.5 + 0.5) * uViewport.zw * uGrid + 0.5) / uGrid;
+    vCard = vec3(uViewport.xy + mid, side);
+    gl_Position.xy += corner * (side / uViewport.zw) * gl_Position.w;
   }
 `;
 
@@ -366,13 +481,17 @@ const SPARK_FRAG = /* glsl */ `
   uniform sampler2D uGlowMap;
   varying float vLife;
   varying float vHot;
+  varying vec3 vCard;
 
   void main() {
-    vec2 d = gl_PointCoord * 2.0 - 1.0;
+    // where this pixel lies on the card, as the card's UV runs ((0, 0) its top left corner, (1, 1) its bottom
+    // right), worked out from the card's middle and side, which is how a point's own coordinate is worked out
+    vec2 at = vec2(0.5) + vec2(gl_FragCoord.x - vCard.x, vCard.y - gl_FragCoord.y) / vCard.z;
+    vec2 d = at * 2.0 - 1.0;
     float r2 = dot(d, d);
     if (r2 >= 1.0) discard;
-    // Each spark is the heart of the shared glow map; the mask keeps an exact zero at the point's boundary so
-    // torch sparks stay soft luminous points even at close cameras
+    // Each spark is the heart of the shared glow map, laid on the made card; the mask keeps an exact zero at the
+    // card's boundary so torch sparks stay soft luminous points even at close cameras
     vec4 glow = texture2D(uGlowMap, vec2(0.5) + d * 0.2);
     float edge = pow(max(0.0, 1.0 - r2), 2.4);
     float core = glow.a * edge;
@@ -735,42 +854,10 @@ export function createGalleryTorchFires(
     });
   }
 
-  // Single instanced Points buffer for all rising ember sparks across all 16 torches (1 draw call!)
-  const totalSparks = GALLERY_TORCHES.length * SPARKS_PER_TORCH;
-  const spPositions = new Float32Array(totalSparks * 3);
-  const spOrigins = new Float32Array(totalSparks * 3);
-  const spParams = new Float32Array(totalSparks * 4);
-  const spTorchIdx = new Float32Array(totalSparks);
-
-  let ptr = 0;
-  for (const t of GALLERY_TORCHES) {
-    const inwardSign = t.side === 'left' ? 1 : -1;
-    const cupX = t.firePoint[0] - inwardSign * 0.008;
-    const cupY = t.firePoint[1] - 0.08;
-    const cupZ = t.firePoint[2];
-    for (let k = 0; k < SPARKS_PER_TORCH; k++) {
-      spOrigins[ptr * 3 + 0] = cupX;
-      spOrigins[ptr * 3 + 1] = cupY;
-      spOrigins[ptr * 3 + 2] = cupZ;
-      spPositions[ptr * 3 + 0] = cupX;
-      spPositions[ptr * 3 + 1] = cupY;
-      spPositions[ptr * 3 + 2] = cupZ;
-      spParams[ptr * 4 + 0] = hash01(seed, t.index * 97 + k, 11);
-      spParams[ptr * 4 + 1] = hash01(seed, t.index * 97 + k, 23);
-      spParams[ptr * 4 + 2] = 0.45 + 0.75 * hash01(seed, t.index * 97 + k, 37);
-      spParams[ptr * 4 + 3] = 0.028 + 0.028 * hash01(seed, t.index * 97 + k, 53);
-      spTorchIdx[ptr] = t.index;
-      ptr++;
-    }
-  }
-
-  const sparkGeo = new THREE.BufferGeometry();
-  sparkGeo.setAttribute('position', new THREE.BufferAttribute(spPositions, 3));
-  sparkGeo.setAttribute('aOrigin', new THREE.BufferAttribute(spOrigins, 3));
-  sparkGeo.setAttribute('aParams', new THREE.BufferAttribute(spParams, 4));
-  sparkGeo.setAttribute('aTorchIdx', new THREE.BufferAttribute(spTorchIdx, 1));
-  sparkGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -0.5, -88), 28);
-
+  // One mesh of small cards for all rising ember sparks across all 16 torches (1 draw call). The cards are the made
+  // model's (torch_spark_cards.glb, built in Blender 4.5.17: read with the rest of the made air and hung by the
+  // hall's loader, hangGalleryTorchSparkCards above). Until then, and where the model is not read, the mesh holds
+  // no point and nothing is drawn: the page has no card of its own.
   const litArray = new Array<number>(16).fill(0);
   const flickerArray = new Array<number>(16).fill(0);
 
@@ -783,18 +870,46 @@ export function createGalleryTorchFires(
       uLit: { value: litArray },
       uFlicker: { value: flickerArray },
       uGlowMap: { value: flameMaps.glow },
+      uViewport: { value: new THREE.Vector4(0, 0, 1280, 720) },
+      uGrid: { value: 16 },
     },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    // a point is drawn once, whichever way the pass winds its triangles; so is its card (drawn from the front
+    // alone, one spark went missing from the Gallery look)
+    side: THREE.DoubleSide,
+    forceSinglePass: true,
   });
-  const sparksPoints = new THREE.Points(sparkGeo, sparkMat);
-  sparksPoints.name = 'gallery_torch_sparks';
-  sparksPoints.frustumCulled = false;
-  sparksPoints.renderOrder = 15;
-  sparksPoints.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-  group.add(sparksPoints);
-  disposables.push(sparkGeo, sparkMat);
+  const sparkCards = new THREE.Mesh(noSparkCardsYet(), sparkMat);
+  sparkCards.name = 'gallery_torch_sparks';
+  sparkCards.frustumCulled = false;
+  sparkCards.renderOrder = 15;
+  sparkCards.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+  const sparksWaiting = { mesh: sparkCards, seed };
+  TORCH_SPARKS_AWAITING_CARDS.add(sparksWaiting);
+  // a card is sized in pixels, as the point it replaces was: tell the program how large the picture being drawn is
+  const sparkViewport = new THREE.Vector4();
+  let sparkGridRead = false;
+  sparkCards.onBeforeRender = (renderer) => {
+    if (!sparkGridRead) {
+      // the rasterizer's own sub-pixel grid, read once
+      sparkGridRead = true;
+      const gl = renderer.getContext();
+      const bits = gl.getParameter(gl.SUBPIXEL_BITS) as number | null;
+      if (typeof bits === 'number' && bits >= 1 && bits <= 12) sparkMat.uniforms.uGrid.value = 2 ** bits;
+    }
+    renderer.getCurrentViewport(sparkViewport);
+    (sparkMat.uniforms.uViewport.value as THREE.Vector4).copy(sparkViewport);
+    sparkMat.uniformsNeedUpdate = true;
+  };
+  group.add(sparkCards);
+  disposables.push(sparkMat, {
+    dispose: () => {
+      TORCH_SPARKS_AWAITING_CARDS.delete(sparksWaiting);
+      sparkCards.geometry.dispose();
+    },
+  });
 
   const baseStrength = GALLERY_LIGHTING_CONFIG.torchLiveStrength;
 

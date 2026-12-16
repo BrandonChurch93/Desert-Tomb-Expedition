@@ -209,6 +209,8 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/air/maps/torch_fan_body.png',
     // the shapes of a torch's fire: the flame's shells, the columns, the soot's arc, the glow's ball (make_torch_fire_shapes.py)
     '/assets/gallery/air/torch_fire_shapes.glb',
+    // the torches' rising sparks as small cards (make_torch_spark_cards.py)
+    '/assets/gallery/air/torch_spark_cards.glb',
   ],
   'gallery.cobwebs': [
     '/assets/gallery/architecture/cobweb.glb',
