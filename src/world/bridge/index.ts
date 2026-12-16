@@ -17,6 +17,7 @@ import { loadBridgeSlabsAsset } from './slabsLoader';
 import { loadBridgeOilBasinGutterAsset } from './oilBasinGutterLoader';
 import { loadBridgePullChainAsset } from './pullChainLoader';
 import { loadBridgeCobwebsAsset } from './cobwebsLoader';
+import { loadBridgeEntryBrinkAsset } from './entryBrinkLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -897,7 +898,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const pullChainTarget = geom.allMeshes.find((m) => m.name === 'bridge_pull_chain');
             const chainTargets = geom.bladeRigs.map((rig) => rig.chainsMesh);
             const cobwebTarget = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
-            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk] = await Promise.all([
+            const entryBrinkTarget = geom.allMeshes.find((m) => m.name === 'bridge_entry_brink');
+            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
               loadBridgeOilBasinGutterAsset(
@@ -911,6 +913,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               loadBridgeIronChainsAsset(chainTargets, materials.forgedIron, () => disposed),
               loadBridgeCobwebsAsset(cobwebTarget, materials.cobweb, () => disposed),
               litAir.loadAsset(),
+              loadBridgeEntryBrinkAsset(entryBrinkTarget, materials.entryBrink, () => disposed),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -958,6 +961,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             if (cobwebs) {
               for (const d of cobwebs.disposables) extraDisposables.push(d);
             }
+            if (entryBrink) {
+              for (const d of entryBrink.disposables) extraDisposables.push(d);
+            }
             return (
               shellOk ||
               slabs !== null ||
@@ -966,7 +972,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               pullChain !== null ||
               ironChains !== null ||
               cobwebs !== null ||
-              litAirOk
+              litAirOk ||
+              entryBrink !== null
             );
           })
       : Promise.resolve(false);

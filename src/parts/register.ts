@@ -212,6 +212,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['bridge_flame_cores', 'ramp.braziers-and-fire-bowls'],
   ['bridge_flame_outers', 'ramp.braziers-and-fire-bowls'],
   ['bridge_ledges_stone', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
+  ['bridge_entry_brink', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
   ['bridge_far_pillars_gold', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
   ['bridge_far_pillars_painted', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
   ['bridge_far_door_gilded', 'bridge.far-door-of-the-bridge-room-gilded-frame-and-two'],

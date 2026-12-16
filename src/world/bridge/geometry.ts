@@ -1152,7 +1152,54 @@ export function buildBridgeGeometry(
     // (z in [-65.998, -65.002], top at y = -3.496 = +4 mm above -3.500, < 5 mm step, 0 extra draw calls)
     // so bk_bridge_shell (-3.500) and corridors_portals_minor (-3.516..-3.499) do not slice into bright triangles.
     addBox(parts, [0, -3.508, -65.50], [1.2, 0.024, 0.996]);
-    const geo = mergeGeometryParts(parts);
+    const mergedGeo = mergeGeometryParts(parts);
+    const geo = mergedGeo.index ? mergedGeo.toNonIndexed() : mergedGeo;
+    if (geo !== mergedGeo) mergedGeo.dispose();
+    // Assign non-overlapping 5-band world-space atlas UVs per triangle for baked bridge_entry_brink WebP maps
+    {
+      const posAttr = geo.attributes.position as THREE.BufferAttribute;
+      const normAttr = geo.attributes.normal as THREE.BufferAttribute;
+      const uvArr = new Float32Array(posAttr.count * 2);
+      const clamp01 = (v: number): number => Math.max(0.01, Math.min(0.99, v));
+      for (let i = 0; i < posAttr.count; i += 3) {
+        const cz = (posAttr.getZ(i) + posAttr.getZ(i + 1) + posAttr.getZ(i + 2)) / 3;
+        const cny = (normAttr.getY(i) + normAttr.getY(i + 1) + normAttr.getY(i + 2)) / 3;
+        for (let k = 0; k < 3; k++) {
+          const idx = i + k;
+          const wx = posAttr.getX(idx);
+          const wy = posAttr.getY(idx);
+          const wz = posAttr.getZ(idx);
+          let u: number;
+          let v: number;
+          if (cz <= -64.5) {
+            // Band 4: doorway threshold sill
+            u = clamp01((wx + 0.65) / 1.30);
+            v = 0.005 + clamp01((wz + 66.05) / 1.10) * 0.030;
+          } else if (cz > -58.0) {
+            u = clamp01((wx + 2.55) / 5.10);
+            if (cny >= 0.35) {
+              // Band 0: foreground entry brink TOP
+              v = 0.52 + clamp01((wz + 56.25) / 1.75) * 0.47;
+            } else {
+              // Band 1: foreground drop/side face
+              v = 0.36 + clamp01((wy + 3.64) / 0.20) * 0.14;
+            }
+          } else {
+            u = clamp01((wx + 2.80) / 5.60);
+            if (cny >= 0.35) {
+              // Band 2: far landing coping TOP
+              v = 0.18 + clamp01((wz + 64.05) / 0.70) * 0.16;
+            } else {
+              // Band 3: far landing chasm-facing front/side face
+              v = 0.05 + clamp01((wy + 3.64) / 0.20) * 0.11;
+            }
+          }
+          uvArr[idx * 2] = u;
+          uvArr[idx * 2 + 1] = v;
+        }
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+    }
     disposables.push(geo);
     const brinkMesh = tagMesh(new THREE.Mesh(geo, materials.entryBrink), 'bridge_entry_brink', {
       kind: 'prop',
