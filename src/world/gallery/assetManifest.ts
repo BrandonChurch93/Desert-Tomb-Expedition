@@ -18,6 +18,8 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/lightmaps/pack_3.png',
   ],
   'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s': [
+    '/assets/gallery/air/ceiling_opening.glb',
+    '/assets/gallery/air/maps/ceiling_opening_grain.png',
     '/assets/gallery/air/sand_stream.glb',
     '/assets/gallery/architecture/sand.glb',
     '/assets/gallery/architecture/maps/sand_albedo.png',

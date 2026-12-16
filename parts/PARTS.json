@@ -3439,33 +3439,10 @@
           "unit": "gallery",
           "id": "gallery.the-long-crack-in-the-gallery-ceiling-with-its-s",
           "name": "The long crack in the gallery ceiling, with its sand stream and sand cone",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
-            {
-              "path": "public/assets/gallery/architecture/ceiling_crack.glb",
-              "sha256": "c726284cf5e4fe955e44799c6b03dd2e218886667d48df1be3d56540aeb3a9f2",
-              "bytes": 3636
-            },
-            {
-              "path": "public/assets/gallery/architecture/maps/ceiling_crack_albedo.png",
-              "sha256": "cde3daebcbcf5239abb9a7dfdd182bae7ab7b16a090ae7c094eee871fffa10c7",
-              "bytes": 134,
-              "script": "pipeline/blender/gallery_hall/remake_ceiling_crack_albedo.py"
-            },
-            {
-              "path": "public/assets/gallery/architecture/maps/ceiling_crack_normal.png",
-              "sha256": "b8e871ad80427c679edeb3e0d690a38638bd2ea14a215edc97123505255014e4",
-              "bytes": 77,
-              "script": "pipeline/blender/gallery_hall/remake_ceiling_crack_normal.py"
-            },
-            {
-              "path": "public/assets/gallery/architecture/maps/ceiling_crack_orm.png",
-              "sha256": "e7353f84da2fc823e812c4be87117eff982a61cf8d7f76d56d96b46f8ffe09d3",
-              "bytes": 75,
-              "script": "pipeline/blender/gallery_hall/remake_ceiling_crack_orm.py"
-            },
             {
               "path": "public/assets/gallery/architecture/sand.glb",
               "sha256": "47dec37d08fdd8a28f85bdd20185a5990f69c559ce82f87f65e9e022236eb401",
@@ -3492,9 +3469,8 @@
             {
               "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
               "sha256": "d651fbacdb4e6976e57ae1118232ada39b46132301443fc4e8a3ceee1b048132",
-              "bytes": 2041165,
-              "script": "pipeline/blender/gallery_hall/settle_sand_in_floor_joints.py",
-              "scriptStatus": "last step; the step before it is pipeline/blender/gallery_hall/weather_floor_albedo.py; the sheet both start from has no script kept"
+              "bytes": 1956908,
+              "script": "pipeline/blender/gallery_hall/remake_floor_albedo.py"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_normal.png",
@@ -3543,6 +3519,18 @@
               "sha256": "3cf2fb736e7b6b7638efe4b44654a6f26505f17bcb715d8d4126c950674bfd77",
               "bytes": 960,
               "script": "pipeline/blender/gallery_hall/make_sand_stream.py"
+            },
+            {
+              "path": "public/assets/gallery/air/ceiling_opening.glb",
+              "sha256": "f3287f1db5a7ad7d5812c1faa64113b104934127d407c932830a654e28902dcc",
+              "bytes": 199292,
+              "script": "pipeline/gallery/build_ceiling_crack_opening.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/ceiling_opening_grain.png",
+              "sha256": "283b34dd21c4f7359189724eac9fc860b48901c389bb70baa22f471c2eb2c2aa",
+              "bytes": 4257,
+              "script": "pipeline/gallery/build_ceiling_crack_opening.py"
             }
           ],
           "keptScripts": [
@@ -3559,9 +3547,11 @@
             "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py",
             "pipeline/blender/gallery_hall/make_lit_air_dust.py",
-            "pipeline/blender/gallery_hall/make_sand_stream.py"
+            "pipeline/blender/gallery_hall/make_sand_stream.py",
+            "pipeline/blender/gallery_hall/remake_floor_albedo.py",
+            "pipeline/gallery/build_ceiling_crack_opening.py"
           ],
-          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) now cover the lightmaps and/or ceiling_crack/floor_normal/floor_orm maps in this row; row stays stand-in until remaining map(s) pass Judge look. make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/sand_mound_dust.png (196 x 104, grey), the dust the falling sand throws up round the mound (mesh gallery_sand_mound_dust, drawn by src/world/gallery/polish.ts with that map; no model file of its own). Run again twice on Dec 14 2026: the map came out byte for byte as it stands here. The Judge passed the look at gallery.look and gallery.test, playable and film (1:27 PM MST Dec 14 2026), and Dig Camp's paired timing against join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec cleared (2:08 PM MST), both on candidate/gallery-dust-maps-490 at 5bc267dcb8fc03b0af64e16f5be4e9507cf7b334. make_sand_stream.py (Blender 4.5.17) writes sand_stream.glb (2 triangles, 1.8 m by 6.2 m), the card the falling sand stream is drawn on (mesh gallery_sand_stream, hung by src/world/gallery/polish.ts where the model has it; the sand on it is the shared falling-sand maps'; no plane of the page's own). Run twice on Dec 15 2026: the file came out byte for byte as it stands here. ceiling_crack.glb (3,636 B, 28 triangles) and its three maps (134 B, 77 B, 75 B) are kept here and are no longer fetched by the page (Dec 15 2026, Ruling 505l item 4): the crack on screen is the opening shaped by src/world/gallery/polish.ts, hung from the crack's place in placement.json, and the made crack line was fetched, built and hidden on every load.",
+          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) now cover the lightmaps and/or ceiling_crack/floor_normal/floor_orm maps in this row; row stays stand-in until remaining map(s) pass Judge look. make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/sand_mound_dust.png (196 x 104, grey), the dust the falling sand throws up round the mound (mesh gallery_sand_mound_dust, drawn by src/world/gallery/polish.ts with that map; no model file of its own). Run again twice on Dec 14 2026: the map came out byte for byte as it stands here. The Judge passed the look at gallery.look and gallery.test, playable and film (1:27 PM MST Dec 14 2026), and Dig Camp's paired timing against join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec cleared (2:08 PM MST), both on candidate/gallery-dust-maps-490 at 5bc267dcb8fc03b0af64e16f5be4e9507cf7b334. make_sand_stream.py (Blender 4.5.17) writes sand_stream.glb (2 triangles, 1.8 m by 6.2 m), the card the falling sand stream is drawn on (mesh gallery_sand_stream, hung by src/world/gallery/polish.ts where the model has it; the sand on it is the shared falling-sand maps'; no plane of the page's own). Run twice on Dec 15 2026: the file came out byte for byte as it stands here. ceiling_crack.glb (3,636 B, 28 triangles) and its three maps (134 B, 77 B, 75 B) are kept here and are no longer fetched by the page (Dec 15 2026, Ruling 505l item 4): the crack on screen is the opening shaped by src/world/gallery/polish.ts, hung from the crack's place in placement.json, and the made crack line was fetched, built and hidden on every load. pipeline/gallery/build_ceiling_crack_opening.py (pure Python/NumPy/Pillow, 2-run SHA-256 identical) writes public/assets/gallery/air/ceiling_opening.glb (199,292 B, 6 meshes: gallery_ceiling_opening_stone, gallery_ceiling_opening_lip, gallery_sand_mound, gallery_sand_mound_core, gallery_ceiling_opening_sand, gallery_sand_mound_dust) and public/assets/gallery/air/maps/ceiling_opening_grain.png (4,257 B, 64x64 RGB), loaded via readGalleryAirMade in src/world/gallery/polish.ts; floor_albedo.png (1,956,908 B) is covered by kept pipeline/blender/gallery_hall/remake_floor_albedo.py (landed in 5633a34f).",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -3589,8 +3579,7 @@
             "public/assets/gallery/air/maps/sand_mound_dust.png": "1546a566a06809419392767203668f629761f9f0849fc45771e44077238807e4",
             "public/assets/gallery/air/sand_stream.glb": "3cf2fb736e7b6b7638efe4b44654a6f26505f17bcb715d8d4126c950674bfd77"
           },
-          "note": "Built in Blender 4.5.17 (ceiling_crack.glb + sand.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "standInReason": "Stand-in by Ruling 489 item 1 (Dec 14 2026): ceiling_crack_{albedo,normal,orm}.png, floor_normal.png, floor_orm.png, and lightmaps/pack_0..3.png now have kept Dec 14 remake scripts (Judge FULL LOOK PASS at 0f7d8599); remaining map awaiting remake & Judge look pass: maps/floor_albedo.png.",
+          "note": "Built row: ceiling_opening.glb + ceiling_opening_grain.png (pipeline/gallery/build_ceiling_crack_opening.py), sand_stream.glb (make_sand_stream.py), sand_mound_dust.png (make_lit_air_dust.py), sand.glb + PBR maps + Cycles packed lightmaps + floor_{albedo,normal,orm}.png (kept remake scripts), loaded by src/world/gallery/architecture/loader.ts and src/world/gallery/polish.ts.",
           "builtRecord": {
             "sourceBranch": "agent/gallery-architecture",
             "sourceCommit": "1f4563c3",
@@ -3605,7 +3594,9 @@
               "src/world/gallery/textures.ts": "adb12c6f0561339cfbd3e963d0fc4a17bf179dca16b0c0c27ce10e4487fdbee3",
               "src/world/gallery/torches.ts": "8fdbf7ae810b1485a08097ab1c5a6ed92905746f91350ff1b85278a789d436d3"
             }
-          }
+          },
+          "sourceBranch": "candidate/gallery-ceiling-crack-534i",
+          "sourceCommit": "cce2d0a75f33b5db01285ed1f454117e6f141bbe"
         },
         {
           "unit": "gallery",

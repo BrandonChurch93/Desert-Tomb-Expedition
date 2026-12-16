@@ -719,3 +719,7 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 - `public/assets/hands/sleeve_albedo.webp` (4,248 B), `public/assets/hands/sleeve_normal.webp` (4,698 B), `public/assets/hands/sleeve_roughness.webp` (550 B) — baked 256×256 woven khaki-linen expedition shirt sleeve PBR maps (`pipeline/hands/bake_sleeve_maps.py`).
 - `public/assets/hands/cuff_hem_albedo.webp` (1,736 B), `public/assets/hands/cuff_hem_normal.webp` (3,780 B) — baked 128×128 rolled cuff hem & double-stitch PBR maps (`pipeline/hands/bake_sleeve_maps.py`).
 - Loaded via `TextureLoader` in `src/hands/loader.ts` (`HANDS_SLEEVE_MAP_URLS`, replacing code-drawn `DataTexture` generators on `explorer_cuff_canvas_pbr` and `explorer_cuff_leather_pbr`) and registered under `HANDS_BUILT_ASSETS['hands.walker-hands']` (`15,012 B` total).
+
+### Gallery Hall (Area 7) ceiling crack opening built assets (`gallery.the-long-crack-in-the-gallery-ceiling-with-its-s`, Ruling 534i)
+
+- **gallery.the-long-crack-in-the-gallery-ceiling-with-its-s** (203549 B added): `public/assets/gallery/air/ceiling_opening.glb` (199292 B, 6 meshes: `gallery_ceiling_opening_stone`, `gallery_ceiling_opening_lip`, `gallery_sand_mound`, `gallery_sand_mound_core`, `gallery_ceiling_opening_sand`, `gallery_sand_mound_dust`), `public/assets/gallery/air/maps/ceiling_opening_grain.png` (4257 B, 64x64 RGB), built deterministically by `pipeline/gallery/build_ceiling_crack_opening.py` (license: project original).
