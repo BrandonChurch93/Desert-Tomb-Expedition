@@ -932,3 +932,14 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 ### Burial Chamber Ceiling Haze (`burial.chamber-haze`, Ruling 538ag / 538bp)
 
 - `public/assets/burial/chamber/burial_chamber_haze.glb` (2,016 B, 25 verts, 32 tris, 1 draw call) and `public/assets/burial/chamber/burial_chamber_haze.webp` (5,912 B, 256×256 lossless linear RGBA ceiling haze map) — deterministic offline-built ceiling smoke haze (`pipeline/burial/build_chamber_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/chamberHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).
+
+### Key Room Remaining Built Hardware, Reveals, Key Contact Shadow & Cobwebs (Ruling 538bg)
+
+- `public/assets/keyroom/iron_hardware.glb` (169,284 B) — deterministic forged-iron brackets, counterweights, slab suspension chains (`keyroom.spiked-ceiling-slab`), and gear-recess suspension chain (`keyroom.recess-chain-iron`).
+- `public/assets/keyroom/forged_iron_albedo.webp` (1,610 B), `public/assets/keyroom/forged_iron_roughness.webp` (3,586 B), `public/assets/keyroom/forged_iron_bump.webp` (5,872 B) — 256×256 baked forged-iron PBR maps.
+- `public/assets/keyroom/exit_inner_reveal.glb` (15,040 B) — carved sandstone inner reveal of far exit doorway (`keyroom.exit-inner-reveal`).
+- `public/assets/keyroom/exit_reveal_albedo.webp` (9,320 B), `public/assets/keyroom/exit_reveal_bump.webp` (8,792 B) — 256×256 baked sandstone ashlar albedo and bump maps.
+- `public/assets/keyroom/left_wall_seam_masonry.glb` (3,448 B) — left-wall gear-recess seam masonry backing reusing hosted `public/assets/keyroom/shell_ashlar_albedo.webp` and `public/assets/keyroom/shell_ashlar_normal.webp` (`keyroom.left-wall-seam-masonry`).
+- `public/assets/keyroom/key_contact_shadow.glb` (1,152 B), `public/assets/keyroom/key_contact_shadow.webp` (3,974 B) — pedestal bronze key contact shadow (`keyroom.key-contact-shadow`).
+- `public/assets/keyroom/cobwebs.glb` (1,720 B), `public/assets/keyroom/cobweb_threads.webp` (17,972 B) — Key Room corner & recess cobwebs (`ramp.cobwebs`, replaces custom `onBeforeCompile` shader with baked WebP map).
+- All 12 files (`241,770 B` total) built deterministically by `pipeline/keyroom/build_remaining_standins.mjs` (2-run SHA-256 identical) and loaded deferred behind the tomb door by `src/world/keyroom/remainingStandinsLoader.ts` (0 B first download, -1 custom shader program).
