@@ -194,6 +194,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['treasury_small_scorpions', 'treasury.small-scorpions'],
   ['treasury_toppled_statue', 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga'],
   ['treasury_wall_carved', 'treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s'],
+  ['treasury_wall_dust_veil', 'treasury.wall-dust-veil'],
   ['treasury_walls_limestone', 'treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s'],
   ['treasury_sconce_flame_core', 'ramp.wall-torches-in-holders'],
   ['treasury_sconce_flame_outer', 'ramp.wall-torches-in-holders'],
