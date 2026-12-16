@@ -953,7 +953,7 @@
           "files": [
             {
               "path": "public/assets/front/tomb_facade.glb",
-              "sha256": "24ebaf24f742db1fd8cb4711c8706ae54bf8a4ab7f917bf5d596045bf67ee8d8"
+              "sha256": "84cd6071631be6124bec7b5a0029eb0fd76fd8fade4170000b0e0de5c3063859"
             },
             {
               "path": "public/assets/front/tomb_facade_albedo.png",
