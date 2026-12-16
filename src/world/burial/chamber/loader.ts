@@ -190,7 +190,7 @@ export async function loadBurialChamber(options: LoadBurialChamberOptions = {}):
         name,
         map: albedo,
         normalMap: normal,
-        ...(isGold ? { normalScale: new THREE.Vector2(0.78, 0.78) } : {}),
+        ...(isGold ? { normalScale: new THREE.Vector2(0.28, 0.28) } : {}),
         roughnessMap: orm,
         metalnessMap: orm,
         // Satin-honed dark basalt on the sarcophagus catches subtle warm firelight specular without looking glossy
@@ -1366,7 +1366,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       color: new THREE.Color(0xeab858),
       map: goldBase.map,
       normalMap: goldBase.normalMap,
-      normalScale: new THREE.Vector2(1.25, 1.25),
+      normalScale: new THREE.Vector2(0.45, 0.45),
       roughnessMap: goldBase.roughnessMap,
       metalnessMap: goldBase.metalnessMap,
       aoMap: goldBase.aoMap,
