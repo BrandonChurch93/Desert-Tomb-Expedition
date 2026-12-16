@@ -218,4 +218,23 @@ describe('burial mummy loader', () => {
       expect(model.position.toArray()).toEqual([...BURIAL_PROP_ORIGIN[id]]);
     }
   });
+
+  it('pillow and beaded necklaces GLB and baked WebP maps are valid and contain zero embedded images', () => {
+    const gltf = readGlbJson(read('mummy_pillow_necklaces.glb'));
+    expect(gltf.meshes.length).toBe(2);
+    expect(gltf.images ?? []).toEqual([]);
+    for (const m of gltf.meshes) {
+      expect(m.primitives.length).toBe(1);
+      const p = m.primitives[0]!;
+      expect(p.attributes.POSITION).toBeDefined();
+      expect(p.attributes.NORMAL).toBeDefined();
+      expect(p.attributes.TEXCOORD_0).toBeDefined();
+      expect(p.indices).toBeDefined();
+    }
+    for (const mapName of ['mummy_beads_albedo.webp', 'mummy_beads_orm.webp']) {
+      const buf = read(mapName);
+      expect(buf.subarray(0, 4).toString('ascii'), mapName).toBe('RIFF');
+      expect(buf.subarray(8, 12).toString('ascii'), mapName).toBe('WEBP');
+    }
+  });
 });

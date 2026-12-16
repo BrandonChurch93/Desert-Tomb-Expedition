@@ -556,7 +556,10 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/mummy/mummy_albedo.png` — 2048×2048 non-periodic aged linen wrappings albedo map.
 - `public/assets/burial/mummy/mummy_normal.png` — 2048×2048 tangent-space linen normal map.
 - `public/assets/burial/mummy/mummy_orm.png` — 2048×2048 ORM map (R=AO, G=Roughness, B=Metalness).
-- Loaded by `src/world/burial/mummyLoader.ts` (`BURIAL_PROP_URLS.mummy`); hides code stand-in `burial_wrapped_body`. Marked `built` in `parts/PARTS.json`.
+- `public/assets/burial/mummy/mummy_pillow_necklaces.glb` — Deterministic Python-built (`pipeline/burial/build_mummy_pillow_necklaces.py`) crumpled antique linen bolster pillow (2,992 tris) and draped lapis/turquoise/antique-gold beaded chest necklaces (5,668 tris, raycast flush onto `mummy.glb`), replacing procedural `PlaneGeometry`/`TubeGeometry`/`SphereGeometry` adornments.
+- `public/assets/burial/mummy/mummy_beads_albedo.webp` — 128×128 baked 4-quadrant sRGB PBR albedo atlas (cord, lapis lazuli, turquoise, antique gold).
+- `public/assets/burial/mummy/mummy_beads_orm.webp` — 128×128 baked 4-quadrant linear ORM atlas (R=AO, G=Roughness, B=Metalness).
+- Loaded by `src/world/burial/mummyLoader.ts` (`BURIAL_PROP_URLS.mummy`, `BURIAL_MUMMY_PILLOW_NECKLACES_URLS`); hides code stand-in `burial_wrapped_body`. Marked `built` in `parts/PARTS.json`.
 
 ### Burial Chamber Four Tall Stands (`burial.tall-stands`)
 
