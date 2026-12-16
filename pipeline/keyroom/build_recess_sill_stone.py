@@ -453,10 +453,10 @@ def main() -> None:
     block_specs = [
         # Solid rough-hewn sandstone sill slab closing the bottom of the gear recess
         (0.68, 0.16, 1.28, 3, 2, 6, 31.1, 0.010, True, -2.72, SILL_Y - 0.068, -69.0),
-        # 3-block hand-hewn sandstone ashlar sill lip with overlapping joints (zero air gaps)
-        (0.16, 0.165, 0.465, 2, 3, 4, 32.1, 0.010, False, -2.490, SILL_Y - 0.08, -69.44),
+        # 3-block hand-hewn sandstone ashlar sill lip with overlapping joints (flush past jamb outer faces)
+        (0.16, 0.165, 0.495, 2, 3, 4, 32.1, 0.010, False, -2.490, SILL_Y - 0.08, -69.445),
         (0.165, 0.162, 0.465, 2, 3, 4, 32.5, 0.010, False, -2.486, SILL_Y - 0.081, -69.0),
-        (0.158, 0.165, 0.465, 2, 3, 4, 32.9, 0.010, False, -2.491, SILL_Y - 0.08, -68.56),
+        (0.158, 0.165, 0.505, 2, 3, 4, 32.9, 0.010, False, -2.491, SILL_Y - 0.08, -68.545),
         # Near (front) jamb: 3 stacked ashlar blocks with alternating proudness & overlapping bed joints
         (0.150, 0.475, 0.165, 2, 4, 2, 33.2, 0.010, False, -2.518, -2.475, -68.39),
         (0.142, 0.475, 0.158, 2, 4, 2, 33.7, 0.010, False, -2.524, -2.025, -68.394),
@@ -465,10 +465,10 @@ def main() -> None:
         (0.152, 0.475, 0.175, 2, 4, 2, 34.4, 0.010, False, -2.516, -2.475, -69.59),
         (0.144, 0.475, 0.168, 2, 4, 2, 34.9, 0.010, False, -2.522, -2.025, -69.594),
         (0.154, 0.475, 0.178, 2, 4, 2, 35.2, 0.010, False, -2.514, -1.575, -69.59),
-        # 3-stone projecting lintel across recess top with overlapping joints & proud center keystone
-        (0.152, 0.180, 0.465, 2, 3, 4, 35.6, 0.010, False, -2.504, -1.295, -69.44),
+        # 3-stone projecting lintel across recess top with overlapping joints (flush past jamb outer faces)
+        (0.152, 0.180, 0.495, 2, 3, 4, 35.6, 0.010, False, -2.504, -1.295, -69.445),
         (0.165, 0.192, 0.465, 2, 3, 4, 36.1, 0.011, False, -2.496, -1.290, -69.0),
-        (0.150, 0.180, 0.465, 2, 3, 4, 36.6, 0.010, False, -2.505, -1.295, -68.56),
+        (0.150, 0.180, 0.505, 2, 3, 4, 36.6, 0.010, False, -2.505, -1.295, -68.545),
     ]
 
     all_pos, all_norms, all_uv, all_idx = [], [], [], []

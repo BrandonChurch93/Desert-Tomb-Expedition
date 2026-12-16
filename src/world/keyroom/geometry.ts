@@ -1931,15 +1931,15 @@ export function buildKeyroomGeometry(
   // 12. Subtle Dusty Corner & Gear-Recess Cobwebs (matches S07)
   // ---------------------------------------------------------------------------
   const webParts: GeometryPart[] = [
-    // Upper-right ceiling corner cobweb
+    // Upper-right SE ceiling corner cobweb (tucked flush into east/south/ceiling corner)
     {
-      geometry: new THREE.PlaneGeometry(0.72, 0.62),
-      matrix: makeTransform(1.12, -0.78, -66.52, 0.22, -Math.PI * 0.25, 0.1),
+      geometry: new THREE.PlaneGeometry(0.52, 0.44),
+      matrix: makeTransform(1.22, -0.70, -66.18, 0.14, -Math.PI * 0.25, 0.06),
     },
-    // Lower-right wall corner cobweb
+    // Lower-right SE wall corner cobweb (tucked flush into east/south/floor corner)
     {
-      geometry: new THREE.PlaneGeometry(0.62, 0.54),
-      matrix: makeTransform(1.16, -3.22, -66.62, -0.18, -Math.PI * 0.28, 0),
+      geometry: new THREE.PlaneGeometry(0.52, 0.44),
+      matrix: makeTransform(1.22, -3.28, -66.18, -0.14, -Math.PI * 0.25, 0),
     },
     // Gear-recess upper-left & lower-right delicate corner-tucked spiderwebs (S07)
     {
@@ -1950,10 +1950,10 @@ export function buildKeyroomGeometry(
       geometry: new THREE.PlaneGeometry(0.36, 0.30),
       matrix: makeTransform(-2.54, -2.56, -69.42, -0.10, Math.PI * 0.46, -0.24),
     },
-    // Far lower-right wall corner cobweb near exit
+    // Far lower-right NE wall corner cobweb near exit (tucked flush into east/north/floor corner)
     {
-      geometry: new THREE.PlaneGeometry(0.56, 0.48),
-      matrix: makeTransform(1.14, -3.28, -69.48, -0.14, -Math.PI * 0.72, 0),
+      geometry: new THREE.PlaneGeometry(0.52, 0.44),
+      matrix: makeTransform(1.22, -3.28, -69.82, -0.14, -Math.PI * 0.75, 0),
     },
   ];
   registerMesh(
