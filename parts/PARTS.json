@@ -3395,7 +3395,7 @@
           "files": [
             {
               "path": "public/assets/keyroom/recess_sill_stone.glb",
-              "sha256": "7b8c33b32aa305b79c1e48825eb0deb82613fce24e06165ee439e4224a73072f",
+              "sha256": "561c7ce507d34c50f4ddd20b8aa0c0b04298e775a6879cf91939e2d2ca357ccb",
               "bytes": 59628,
               "script": "pipeline/keyroom/build_recess_sill_stone.py"
             },
