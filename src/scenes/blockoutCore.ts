@@ -1715,10 +1715,31 @@ export class BlockoutSceneCore {
   private savedPointsMaterials = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
   private standInDiagMat: THREE.MeshBasicMaterial | null = null;
   private builtDiagMat: THREE.MeshBasicMaterial | null = null;
+  private hiddenOverlayDiagMat: THREE.MeshBasicMaterial | null = null;
   private standInSpriteDiagMat: THREE.SpriteMaterial | null = null;
   private builtSpriteDiagMat: THREE.SpriteMaterial | null = null;
+  private hiddenOverlaySpriteDiagMat: THREE.SpriteMaterial | null = null;
   private standInPointsDiagMat: THREE.PointsMaterial | null = null;
   private builtPointsDiagMat: THREE.PointsMaterial | null = null;
+
+  /**
+   * Ruling 530c: detects transparent non-depth-writing additive glow/air overlay volumes
+   * (and transparent non-depth-writing sprites) so the opaque stand-in pass swaps them to
+   * a shared non-drawing material (`material.visible = false`) instead of an opaque quad
+   * without ever mutating `Object3D.visible`.
+   */
+  private isAdditiveOverlayMaterial(
+    mat: THREE.Material | THREE.Material[] | null | undefined,
+    isSprite = false,
+  ): boolean {
+    if (!mat) return false;
+    const list = Array.isArray(mat) ? mat : [mat];
+    if (list.length === 0) return false;
+    return list.every((m) => {
+      if (!m || m.transparent !== true || m.depthWrite !== false) return false;
+      return isSprite ? true : m.blending === THREE.AdditiveBlending;
+    });
+  }
 
   setShowColliders(visible: boolean): void {
     this.colliderHelpersGroup.visible = visible;
@@ -1727,7 +1748,8 @@ export class BlockoutSceneCore {
   /**
    * Toggles the `standins` diagnostic view: highlights every staging-in-code stand-in mesh or sprite
    * (`userData.isStandIn === true`) in flat magenta and renders built parts
-   * and loaded Blender assets in dark charcoal.
+   * and loaded Blender assets in dark charcoal. Transparent additive glow/air overlays are swapped
+   * to a shared non-drawing material (`material.visible = false`) so they do not occlude solid geometry.
    */
   setStandInsDiagnostic(enabled: boolean): void {
     if (enabled === this.standInsDiagnosticActive) return;
@@ -1741,6 +1763,10 @@ export class BlockoutSceneCore {
         this.builtDiagMat = new THREE.MeshBasicMaterial({ color: 0x0d0d0d });
         this.disposables.push(this.builtDiagMat);
       }
+      if (!this.hiddenOverlayDiagMat) {
+        this.hiddenOverlayDiagMat = new THREE.MeshBasicMaterial({ color: 0x000000, visible: false });
+        this.disposables.push(this.hiddenOverlayDiagMat);
+      }
       if (!this.standInSpriteDiagMat) {
         this.standInSpriteDiagMat = new THREE.SpriteMaterial({ color: 0xff008c });
         this.disposables.push(this.standInSpriteDiagMat);
@@ -1748,6 +1774,10 @@ export class BlockoutSceneCore {
       if (!this.builtSpriteDiagMat) {
         this.builtSpriteDiagMat = new THREE.SpriteMaterial({ color: 0x0d0d0d });
         this.disposables.push(this.builtSpriteDiagMat);
+      }
+      if (!this.hiddenOverlaySpriteDiagMat) {
+        this.hiddenOverlaySpriteDiagMat = new THREE.SpriteMaterial({ color: 0x000000, visible: false });
+        this.disposables.push(this.hiddenOverlaySpriteDiagMat);
       }
       if (!this.standInPointsDiagMat) {
         this.standInPointsDiagMat = new THREE.PointsMaterial({
@@ -1778,10 +1808,18 @@ export class BlockoutSceneCore {
         const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
         if (obj instanceof THREE.Mesh) {
           this.savedMaterials.set(obj, obj.material);
-          obj.material = isStandIn ? this.standInDiagMat! : this.builtDiagMat!;
+          if (this.isAdditiveOverlayMaterial(obj.material, false)) {
+            obj.material = this.hiddenOverlayDiagMat!;
+          } else {
+            obj.material = isStandIn ? this.standInDiagMat! : this.builtDiagMat!;
+          }
         } else if (obj instanceof THREE.Sprite) {
           this.savedSpriteMaterials.set(obj, obj.material);
-          obj.material = isStandIn ? this.standInSpriteDiagMat! : this.builtSpriteDiagMat!;
+          if (this.isAdditiveOverlayMaterial(obj.material, true)) {
+            obj.material = this.hiddenOverlaySpriteDiagMat!;
+          } else {
+            obj.material = isStandIn ? this.standInSpriteDiagMat! : this.builtSpriteDiagMat!;
+          }
         } else if (obj instanceof THREE.Points) {
           this.savedPointsMaterials.set(obj, obj.material);
           obj.material = isStandIn ? this.standInPointsDiagMat! : this.builtPointsDiagMat!;
@@ -1811,12 +1849,23 @@ export class BlockoutSceneCore {
    * Temporarily swaps every mesh/sprite material to a deterministic 12-bit RGB ID
    * (4 bits per channel, step 17/255) per unique `(unit, part)` stand-in key and pure black
    * for non-stand-ins, returning the ID table and a restore callback.
+   *
+   * Ruling 530c:
+   * - Skips `syncStandInFlags` when `standInsDiagnosticActive` is already true (so untextured
+   *   `builtDiagMat` never poisons built meshes into stand-ins).
+   * - In the default opaque pass (`overlaysOnly: false`), transparent additive glow/air overlays
+   *   use a shared non-drawing material (`material.visible = false`).
+   * - In the overlay pass (`overlaysOnly: true`), only additive overlay stand-ins are drawn in ID
+   *   colours and everything else uses the non-drawing material, measuring union screen coverage.
    */
-  applyStandInIdMaterials(): {
+  applyStandInIdMaterials(options?: { overlaysOnly?: boolean }): {
     entries: Array<{ id: number; unit: string; part: string }>;
     restore: () => void;
   } {
-    syncStandInFlags(this.root, this.colliderHelpersGroup);
+    const overlaysOnly = options?.overlaysOnly === true;
+    if (!this.standInsDiagnosticActive) {
+      syncStandInFlags(this.root, this.colliderHelpersGroup);
+    }
     const savedMeshes = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     const savedSprites = new Map<THREE.Sprite, THREE.SpriteMaterial>();
     const savedPoints = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
@@ -1824,6 +1873,9 @@ export class BlockoutSceneCore {
 
     const blackMeshMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
     const blackSpriteMat = new THREE.SpriteMaterial({ color: 0x000000 });
+    const hiddenMeshMat = new THREE.MeshBasicMaterial({ color: 0x000000, visible: false });
+    const hiddenSpriteMat = new THREE.SpriteMaterial({ color: 0x000000, visible: false });
+    const hiddenPointsMat = new THREE.PointsMaterial({ color: 0x000000, visible: false });
     const blackPointsMat = new THREE.PointsMaterial({
       color: 0x000000,
       size: 2,
@@ -1831,7 +1883,7 @@ export class BlockoutSceneCore {
       transparent: false,
       blending: THREE.NormalBlending,
     });
-    tempMaterials.push(blackMeshMat, blackSpriteMat, blackPointsMat);
+    tempMaterials.push(blackMeshMat, blackSpriteMat, hiddenMeshMat, hiddenSpriteMat, hiddenPointsMat, blackPointsMat);
 
     const keyToId = new Map<string, number>();
     const entries: Array<{ id: number; unit: string; part: string }> = [];
@@ -1881,7 +1933,25 @@ export class BlockoutSceneCore {
       const isStandIn = obj.userData?.isStandIn === true || obj.userData?.standin === true;
       if (obj instanceof THREE.Mesh) {
         savedMeshes.set(obj, obj.material);
-        if (isStandIn) {
+        const origMat = this.standInsDiagnosticActive
+          ? (this.savedMaterials.get(obj) ?? obj.material)
+          : obj.material;
+        const isOverlay = this.isAdditiveOverlayMaterial(origMat, false);
+        if (overlaysOnly) {
+          if (isOverlay && isStandIn) {
+            const partLabel =
+              nextPart ||
+              (typeof obj.userData?.kingId === 'string' && obj.userData.kingId) ||
+              (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+              (obj.name && obj.name.length > 0 ? obj.name : '') ||
+              (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+            obj.material = idMeshMats.get(getId(nextUnit, partLabel))!;
+          } else {
+            obj.material = hiddenMeshMat;
+          }
+        } else if (isOverlay) {
+          obj.material = hiddenMeshMat;
+        } else if (isStandIn) {
           const partLabel =
             nextPart ||
             (typeof obj.userData?.kingId === 'string' && obj.userData.kingId) ||
@@ -1894,7 +1964,24 @@ export class BlockoutSceneCore {
         }
       } else if (obj instanceof THREE.Sprite) {
         savedSprites.set(obj, obj.material);
-        if (isStandIn) {
+        const origMat = this.standInsDiagnosticActive
+          ? (this.savedSpriteMaterials.get(obj) ?? obj.material)
+          : obj.material;
+        const isOverlay = this.isAdditiveOverlayMaterial(origMat, true);
+        if (overlaysOnly) {
+          if (isOverlay && isStandIn) {
+            const partLabel =
+              nextPart ||
+              (typeof obj.userData?.part === 'string' && obj.userData.part) ||
+              (obj.name && obj.name.length > 0 ? obj.name : '') ||
+              (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
+            obj.material = idSpriteMats.get(getId(nextUnit, partLabel))!;
+          } else {
+            obj.material = hiddenSpriteMat;
+          }
+        } else if (isOverlay) {
+          obj.material = hiddenSpriteMat;
+        } else if (isStandIn) {
           const partLabel =
             nextPart ||
             (typeof obj.userData?.part === 'string' && obj.userData.part) ||
@@ -1906,7 +1993,9 @@ export class BlockoutSceneCore {
         }
       } else if (obj instanceof THREE.Points) {
         savedPoints.set(obj, obj.material);
-        if (isStandIn) {
+        if (overlaysOnly) {
+          obj.material = hiddenPointsMat;
+        } else if (isStandIn) {
           const partLabel =
             nextPart ||
             (typeof obj.userData?.part === 'string' && obj.userData.part) ||
@@ -1945,19 +2034,30 @@ export class BlockoutSceneCore {
   }
 
   meshInventory(): MeshInventoryRow[] {
-    syncStandInFlags(this.root, this.colliderHelpersGroup);
+    if (!this.standInsDiagnosticActive) {
+      syncStandInFlags(this.root, this.colliderHelpersGroup);
+    }
     return collectMeshInventory(this.root, this.colliderHelpersGroup);
   }
 
   /**
    * Lists every visible mesh/sprite flagged `standin` / `isStandIn` whose world bounds
    * intersect the given camera's view frustum, grouped by unit and part name.
+   *
+   * Ruling 530c:
+   * - Skips `syncStandInFlags` when `standInsDiagnosticActive` is true so diagnostic
+   *   materials never re-flag built meshes as stand-ins.
+   * - Overlay stand-ins stay in `totalVisibleMeshes` and `parts`, and are also listed
+   *   in `overlays` with their object name and inherited partId.
    */
   standinsInView(camera: THREE.Camera): {
     totalVisibleMeshes: number;
     parts: Array<{ unit: string; part: string; meshes: number }>;
+    overlays: Array<{ name: string; unit: string; part: string }>;
   } {
-    syncStandInFlags(this.root, this.colliderHelpersGroup);
+    if (!this.standInsDiagnosticActive) {
+      syncStandInFlags(this.root, this.colliderHelpersGroup);
+    }
     camera.updateMatrixWorld(true);
     const projScreenMatrix = new THREE.Matrix4().multiplyMatrices(
       camera.projectionMatrix,
@@ -1966,6 +2066,7 @@ export class BlockoutSceneCore {
     const frustum = new THREE.Frustum().setFromProjectionMatrix(projScreenMatrix);
     const box = new THREE.Box3();
     const counts = new Map<string, { unit: string; part: string; meshes: number }>();
+    const overlays: Array<{ name: string; unit: string; part: string }> = [];
     let totalVisibleMeshes = 0;
 
     const visit = (obj: THREE.Object3D, unitHint: string): void => {
@@ -1991,6 +2092,20 @@ export class BlockoutSceneCore {
           const prev = counts.get(key);
           if (prev) prev.meshes += 1;
           else counts.set(key, { unit: nextUnit, part: partLabel, meshes: 1 });
+
+          const isSprite = obj instanceof THREE.Sprite;
+          const origMat = this.standInsDiagnosticActive
+            ? (isSprite
+                ? (this.savedSpriteMaterials.get(obj) ?? obj.material)
+                : (this.savedMaterials.get(obj) ?? obj.material))
+            : obj.material;
+          if (this.isAdditiveOverlayMaterial(origMat, isSprite)) {
+            overlays.push({
+              name: obj.name || obj.parent?.name || 'unnamed',
+              unit: nextUnit,
+              part: partLabel,
+            });
+          }
         }
       }
 
@@ -2005,7 +2120,7 @@ export class BlockoutSceneCore {
     const parts = [...counts.values()].sort(
       (a, b) => b.meshes - a.meshes || a.unit.localeCompare(b.unit) || a.part.localeCompare(b.part),
     );
-    return { totalVisibleMeshes, parts };
+    return { totalVisibleMeshes, parts, overlays };
   }
 
   /** Switch lighting for the message reading test (bright sunlit camp vs dark unlit tomb entry). */
