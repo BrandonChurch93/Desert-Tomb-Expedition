@@ -12,6 +12,7 @@ import {
 } from './geometry';
 import { createBridgeMaterials } from './materials';
 import { loadBridgeFarDoorGildedAsset } from './farDoorGildedLoader';
+import { loadBridgeIronChainsAsset } from './ironChainsLoader';
 import { loadBridgeSlabsAsset } from './slabsLoader';
 import { loadBridgeOilBasinGutterAsset } from './oilBasinGutterLoader';
 import {
@@ -891,7 +892,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             );
             const stoneTarget = geom.allMeshes.find((m) => m.name === 'bridge_oil_basin_gutter');
             const emberTarget = geom.allMeshes.find((m) => m.name === 'bridge_ember_beds');
-            const [slabs, farDoorGilded, oilBasin] = await Promise.all([
+            const chainTargets = geom.bladeRigs.map((rig) => rig.chainsMesh);
+            const [slabs, farDoorGilded, oilBasin, ironChains] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
               loadBridgeOilBasinGutterAsset(
@@ -901,6 +903,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 materials.emberBed,
                 () => disposed,
               ),
+              loadBridgeIronChainsAsset(chainTargets, materials.forgedIron, () => disposed),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -928,7 +931,22 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               bkEnvEntries.push({ mat: oilBasin.stoneMaterial, baseIntensity });
               builtEmberMat = oilBasin.emberMaterial;
             }
-            return shellOk || slabs !== null || farDoorGilded !== null || oilBasin !== null;
+            if (ironChains) {
+              for (const d of ironChains.disposables) {
+                if (d !== ironChains.material) extraDisposables.push(d);
+              }
+              const baseIntensity = 1.25;
+              ironChains.material.envMapIntensity = baseIntensity * lastFireFactor;
+              ironChains.material.emissiveIntensity = 0.06 * lastFireFactor;
+              bkEnvEntries.push({ mat: ironChains.material, baseIntensity });
+            }
+            return (
+              shellOk ||
+              slabs !== null ||
+              farDoorGilded !== null ||
+              oilBasin !== null ||
+              ironChains !== null
+            );
           })
       : Promise.resolve(false);
 
