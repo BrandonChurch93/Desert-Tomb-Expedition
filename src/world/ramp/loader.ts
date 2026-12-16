@@ -1042,7 +1042,14 @@ async function loadRampCeilingCorbels(
   const disposables: Array<{ dispose(): void }> = [];
   const group = new THREE.Group();
   group.name = 'ramp_ceiling_corbels';
-  group.userData = { unit: 'ramp', areaId: '3', baked: true, isStandIn: false, standin: false };
+  group.userData = {
+    unit: 'ramp',
+    areaId: '3',
+    baked: true,
+    partId: 'ramp.flat-stone-ceiling-of-the-ramp',
+    isStandIn: false,
+    standin: false,
+  };
 
   const [gltf, tex] = await Promise.all([
     new GLTFLoader().loadAsync(`${baseUrl}/ceiling_corbels.glb`),
@@ -1066,7 +1073,14 @@ async function loadRampCeilingCorbels(
     }
     obj.material = mat;
     obj.name = 'ramp_ceiling_corbels_merged';
-    obj.userData = { unit: 'ramp', areaId: '3', baked: true, isStandIn: false, standin: false };
+    obj.userData = {
+      unit: 'ramp',
+      areaId: '3',
+      baked: true,
+      partId: 'ramp.flat-stone-ceiling-of-the-ramp',
+      isStandIn: false,
+      standin: false,
+    };
     disposables.push(obj.geometry);
   });
   group.add(gltf.scene);

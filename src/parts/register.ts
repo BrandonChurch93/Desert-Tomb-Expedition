@@ -115,6 +115,8 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
 
   // Ramp (Area 3)
   ['ramp_ceiling_corbelled', 'ramp.flat-stone-ceiling-of-the-ramp'],
+  ['ramp_ceiling_corbels', 'ramp.flat-stone-ceiling-of-the-ramp'],
+  ['ramp_ceiling_corbels_merged', 'ramp.flat-stone-ceiling-of-the-ramp'],
   ['ramp_clay_jars', 'treasury.clay-jars-and-vases'],
   ['ramp_cobwebs', 'ramp.cobwebs'],
   ['ramp_corner_cobwebs_merged', 'ramp.cobwebs'],
