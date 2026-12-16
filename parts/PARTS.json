@@ -3611,8 +3611,8 @@
           "files": [
             {
               "path": "public/assets/keyroom/iron_hardware.glb",
-              "sha256": "71edd4e203d3275530c0df070c0ce0505be963b4fa20e75fda1f274411ce8f9e",
-              "bytes": 169284
+              "sha256": "48a4c4ff1e53f61a9416302f17533610f8db20dfc79059a6adf668341a6a79f4",
+              "bytes": 172332
             },
             {
               "path": "public/assets/keyroom/forged_iron_albedo.webp",
@@ -3651,18 +3651,18 @@
           "files": [
             {
               "path": "public/assets/keyroom/exit_inner_reveal.glb",
-              "sha256": "b1f5f4a9082eceb3cb0528b50c653e3cb4af437eb88f816a30e6d74e6f3cc55d",
+              "sha256": "1147e3e0c362cb6aeb83ea758ca288b25d097ff3ae26308858aceb5da257acc7",
               "bytes": 15040
             },
             {
               "path": "public/assets/keyroom/exit_reveal_albedo.webp",
-              "sha256": "0682b34464fb945ee4320dd6ce950eeef5f2bfa09f1d33c00956cb77906fb2f3",
-              "bytes": 9320
+              "sha256": "213af8334a27f6e4bfb5ddd02458a464cc713f91c7f33582ebf15437562771be",
+              "bytes": 6716
             },
             {
               "path": "public/assets/keyroom/exit_reveal_bump.webp",
-              "sha256": "4a3409b79bab308552c7a81a9d7f838458cf928726f7516cd951e5b8230522fc",
-              "bytes": 8792
+              "sha256": "a058390b4a54b32ff2bba1abb15630f365dbe39a6e3e3aac67bd056379f886e5",
+              "bytes": 7724
             }
           ],
           "keptScripts": [

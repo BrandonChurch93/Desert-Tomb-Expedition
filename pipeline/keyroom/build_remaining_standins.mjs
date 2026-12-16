@@ -389,9 +389,17 @@ for (const wz of [-66.55, -69.68]) {
 }
 const counterweightsGeo = mergeGeometryParts(cwParts);
 
-// 1c. keyroom_recess_chain_iron
+// 1c. keyroom_recess_chain_iron (terminates cleanly into a forged-iron sill slot collar on the recess stone sill)
 const recessChainParts = [];
-appendChainParts(recessChainParts, -2.86, -69.0, -1.3, -2.705, 0.055, 0.028, 0.008, CHAIN_SEGMENTS);
+appendChainParts(recessChainParts, -2.86, -69.0, -1.3, -2.685, 0.055, 0.028, 0.008, CHAIN_SEGMENTS);
+recessChainParts.push({
+  geometry: new THREE.BoxGeometry(0.11, 0.028, 0.11),
+  matrix: makeTransform(-2.86, -2.696, -69.0),
+});
+recessChainParts.push({
+  geometry: new THREE.TorusGeometry(0.034, 0.009, 5, 8),
+  matrix: makeTransform(-2.86, -2.678, -69.0, Math.PI / 2, 0, 0),
+});
 const recessChainGeo = mergeGeometryParts(recessChainParts);
 
 // 1d. keyroom_slab_chains_iron
@@ -462,20 +470,21 @@ writeMultiMeshGlb(
 }
 
 // ---------------------------------------------------------------------------
-// 2. Exit Inner Reveal GLB + Sandstone Block WebPs
+// 2. Exit Inner Reveal GLB + Weathered Sandstone Ashlar WebPs (Ruling 538ck)
 // ---------------------------------------------------------------------------
 {
   const exitRevealParts = [
-    { geometry: new THREE.BoxGeometry(1.06, 0.02, 0.25, 4, 1, 2), matrix: makeTransform(0.0, -3.5 - 0.0105, -70.065) },
-    { geometry: new THREE.BoxGeometry(0.03, 2.02, 0.26, 1, 10, 2), matrix: makeTransform(-0.505, -2.49, -70.065) },
-    { geometry: new THREE.BoxGeometry(0.03, 2.02, 0.26, 1, 10, 2), matrix: makeTransform(0.505, -2.49, -70.065) },
-    { geometry: new THREE.BoxGeometry(1.04, 0.03, 0.26, 4, 1, 2), matrix: makeTransform(0.0, -1.495, -70.065) },
+    // Continuous weathered sandstone threshold sill bridging Key Room (z=-70.0) to Gallery (z=-70.29)
+    { geometry: new THREE.BoxGeometry(1.06, 0.024, 0.34, 4, 1, 2), matrix: makeTransform(0.0, -3.508, -70.12) },
+    { geometry: new THREE.BoxGeometry(0.03, 2.02, 0.28, 1, 10, 2), matrix: makeTransform(-0.505, -2.49, -70.08) },
+    { geometry: new THREE.BoxGeometry(0.03, 2.02, 0.28, 1, 10, 2), matrix: makeTransform(0.505, -2.49, -70.08) },
+    { geometry: new THREE.BoxGeometry(1.04, 0.03, 0.28, 4, 1, 2), matrix: makeTransform(0.0, -1.495, -70.08) },
   ];
   const exitRevealGeo = mergeGeometryParts(exitRevealParts);
   const pos = exitRevealGeo.getAttribute('position');
   const norm = exitRevealGeo.getAttribute('normal');
   const uv = exitRevealGeo.getAttribute('uv');
-  const uvScale = 0.85;
+  const uvScale = 0.65;
   for (let i = 0; i < pos.count; i++) {
     const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
     const ax = Math.abs(norm.getX(i)), ay = Math.abs(norm.getY(i)), az = Math.abs(norm.getZ(i));
@@ -485,7 +494,7 @@ writeMultiMeshGlb(
   }
   writeMultiMeshGlb([{ name: 'keyroom_exit_inner_reveal', geometry: exitRevealGeo }], join(OUT_DIR, 'exit_inner_reveal.glb'));
 
-  // Sandstone block albedo + bump WebPs (256x256, matching textures.ts sandstoneBlock)
+  // Weathered dark umber-sandstone ashlar albedo + bump WebPs matching Key Room exit frame & floor
   const size = 256;
   const hSandstone = hashString('keyroom.tex.sandstone');
   const albedo = new Uint8Array(size * size * 4);
@@ -494,7 +503,7 @@ writeMultiMeshGlb(
     const v = y / size;
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      const rows = 5, cols = 3;
+      const rows = 2, cols = 2;
       const rowIdx = Math.floor(v * rows);
       const vInRow = v * rows - rowIdx;
       const uShift = (rowIdx % 2) * 0.5;
@@ -502,25 +511,25 @@ writeMultiMeshGlb(
       const colIdx = Math.floor(uScaled);
       const uInCol = uScaled - colIdx;
 
-      const blockTone = toUnit(hashInts(SEED, hSandstone, colIdx, rowIdx)) * 0.14 - 0.07;
+      const blockTone = toUnit(hashInts(SEED, hSandstone, colIdx, rowIdx)) * 0.12 - 0.06;
       const grain = fbmTiled(SEED, hSandstone, u, v, 8);
       const fineGrit = tiledNoise2D(SEED, hSandstone ^ 0x41a7, u, v, 32);
       const crack = Math.abs(tiledNoise2D(SEED, hSandstone ^ 0x99d1, u * 1.5, v * 1.5, 10) - 0.5);
 
-      const isMortar = vInRow < 0.045 || vInRow > 0.955 || uInCol < 0.032 || uInCol > 0.968;
-      const nearEdge = vInRow < 0.09 || vInRow > 0.91 || uInCol < 0.065 || uInCol > 0.935;
+      const isMortar = vInRow < 0.024 || vInRow > 0.976 || uInCol < 0.020 || uInCol > 0.980;
+      const nearEdge = vInRow < 0.055 || vInRow > 0.945 || uInCol < 0.045 || uInCol > 0.955;
 
-      let r = 166 + (grain - 0.5) * 34 + (fineGrit - 0.5) * 16 + blockTone * 110;
-      let g = 134 + (grain - 0.5) * 28 + (fineGrit - 0.5) * 13 + blockTone * 92;
-      let b = 96 + (grain - 0.5) * 22 + (fineGrit - 0.5) * 10 + blockTone * 70;
+      let r = 114 + (grain - 0.5) * 26 + (fineGrit - 0.5) * 14 + blockTone * 72;
+      let g = 94 + (grain - 0.5) * 22 + (fineGrit - 0.5) * 12 + blockTone * 60;
+      let b = 70 + (grain - 0.5) * 16 + (fineGrit - 0.5) * 10 + blockTone * 46;
       let height = 0.62 + (grain - 0.5) * 0.24 + (fineGrit - 0.5) * 0.1;
 
-      if (crack < 0.018) { r *= 0.68; g *= 0.66; b *= 0.64; height -= 0.22; }
+      if (crack < 0.016) { r *= 0.72; g *= 0.70; b *= 0.68; height -= 0.20; }
       if (isMortar) {
-        r = 78 + grain * 24; g = 62 + grain * 18; b = 44 + grain * 14;
-        height = 0.18 + fineGrit * 0.08;
+        r = 58 + grain * 18; g = 47 + grain * 14; b = 34 + grain * 10;
+        height = 0.20 + fineGrit * 0.08;
       } else if (nearEdge) {
-        r *= 0.92; g *= 0.92; b *= 0.91; height -= 0.08;
+        r *= 0.92; g *= 0.92; b *= 0.91; height -= 0.07;
       }
       const idx = (y * size + x) * 4;
       albedo[idx] = clampByte(r); albedo[idx + 1] = clampByte(g); albedo[idx + 2] = clampByte(b); albedo[idx + 3] = 255;
@@ -609,15 +618,15 @@ writeMultiMeshGlb(
 // ---------------------------------------------------------------------------
 {
   const webGeo = mergeGeometryParts([
-    // Upper-right SE corner cobweb tucked flush into east (x=1.4), south (z=-66.0), and ceiling (y=-0.5)
+    // Upper-right SE ceiling corner cobweb tucked flush into east (x=1.4), south (z=-66.0), and ceiling (y=-0.5)
     { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(1.22, -0.70, -66.18, 0.14, -Math.PI * 0.25, 0.06) },
-    // Lower-right SE corner cobweb tucked flush into east (x=1.4), south (z=-66.0), and floor (y=-3.5)
-    { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(1.22, -3.28, -66.18, -0.14, -Math.PI * 0.25, 0) },
+    // Upper-right NE ceiling corner cobweb tucked flush into east (x=1.4), north (z=-70.0), and ceiling (y=-0.5)
+    { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(1.22, -0.70, -69.82, 0.14, -Math.PI * 0.75, -0.05) },
     // Gear-recess upper-left & lower-right delicate corner-tucked spiderwebs
     { geometry: new THREE.PlaneGeometry(0.40, 0.34), matrix: makeTransform(-2.54, -1.40, -68.42, 0.18, Math.PI * 0.44, 0.34) },
     { geometry: new THREE.PlaneGeometry(0.36, 0.30), matrix: makeTransform(-2.54, -2.56, -69.42, -0.10, Math.PI * 0.46, -0.24) },
-    // Far lower-right NE corner cobweb tucked flush into east (x=1.4), north (z=-70.0), and floor (y=-3.5)
-    { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(1.22, -3.28, -69.82, -0.14, -Math.PI * 0.75, 0) },
+    // Upper-left NW ceiling corner cobweb tucked flush into west (x=-2.6), north (z=-70.0), and ceiling (y=-0.5)
+    { geometry: new THREE.PlaneGeometry(0.52, 0.44), matrix: makeTransform(-2.42, -0.70, -69.82, 0.14, Math.PI * 0.75, 0.04) },
   ]);
   writeMultiMeshGlb([{ name: 'keyroom_cobwebs', geometry: webGeo }], join(OUT_DIR, 'cobwebs.glb'));
 
@@ -645,8 +654,8 @@ writeMultiMeshGlb(
       const webRing = 1.0 - smoothstep(0.0, 0.095, webRingDist);
       const webFade = (1.0 - smoothstep(0.62, 0.96, webR)) * smoothstep(0.02, 0.10, webR);
       const webThread = Math.max(webSpoke, webRing * 0.8);
-      // Bake thread alpha (material.opacity = 0.19 scales it gently while matching softWebs visual weight)
-      const alpha = Math.max(0, Math.min(1, webFade * (0.10 + 1.7 * webThread) * 0.58));
+      // Bake subtle dust-caught thread alpha so upper-corner & recess webs blend naturally
+      const alpha = Math.max(0, Math.min(1, webFade * (0.08 + 1.45 * webThread) * 0.42));
       const idx = (y * size + x) * 4;
       bytes[idx] = 235;
       bytes[idx + 1] = 222;
