@@ -1672,7 +1672,7 @@ export async function loadGalleryKings(
     group.add(k.root);
   }
 
-  const [rubbleStoneMap, footAoMap] = await Promise.all([
+  const [rubbleStoneMap, rubbleGltf, footAoMap] = await Promise.all([
     byId.has('king3')
       ? loadTexture(texLoader, `${baseUrl}/shared/rubble_stone_albedo.png`, THREE.SRGBColorSpace)
           .then((tex) => {
@@ -1685,6 +1685,12 @@ export async function loadGalleryKings(
             return tex;
           })
           .catch(() => null)
+      : Promise.resolve(null),
+    byId.has('king3')
+      ? gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`).catch((err) => {
+          console.warn('[gallery.kings] failed to load king3_rubble.glb:', err);
+          return null;
+        })
       : Promise.resolve(null),
     loadTexture(texLoader, `${baseUrl}/shared/foot_contact_ao.png`, THREE.SRGBColorSpace)
       .then((tex) => {
@@ -1699,8 +1705,40 @@ export async function loadGalleryKings(
       .catch(() => null),
   ]);
 
-  const king3Rubble = byId.has('king3') ? buildKing3Rubble(rubbleStoneMap) : null;
-  if (king3Rubble) group.add(king3Rubble);
+  let king3Rubble: THREE.Mesh | null = null;
+  if (rubbleGltf) {
+    let loadedGeom: THREE.BufferGeometry | null = null;
+    rubbleGltf.scene.traverse((obj) => {
+      if (!loadedGeom && obj instanceof THREE.Mesh && obj.geometry) {
+        loadedGeom = obj.geometry;
+      }
+    });
+    if (loadedGeom) {
+      const material = new THREE.MeshBasicMaterial({
+        name: 'king3_rubble_mat',
+        vertexColors: true,
+        ...(rubbleStoneMap ? { map: rubbleStoneMap } : {}),
+      });
+      const mesh = new THREE.Mesh(loadedGeom, material);
+      mesh.name = 'gallery_king3_rubble';
+      const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
+      const rubbleStandIn = isPartStandIn(rubblePartId);
+      mesh.userData = {
+        standin: rubbleStandIn,
+        isStandIn: rubbleStandIn,
+        builtBy: 'script',
+        areaId: '7',
+        unit: 'gallery',
+        part: 'king3_rubble',
+        partId: rubblePartId,
+        state: rubbleStandIn ? 'in work' : 'built',
+        blocks: KING3_RUBBLE.chunks.length + KING3_RUBBLE.floorCount + KING3_RUBBLE.wedges.length,
+        chips: KING3_RUBBLE.gravel.count,
+      };
+      king3Rubble = mesh;
+      group.add(king3Rubble);
+    }
+  }
 
   const footContactAo = buildKingsFootContactAO(kings, footAoMap);
   if (footContactAo) group.add(footContactAo);
