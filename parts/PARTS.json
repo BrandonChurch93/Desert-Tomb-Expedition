@@ -2976,29 +2976,24 @@
           "unit": "keyroom",
           "id": "keyroom.pedestal",
           "name": "Pedestal",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/keyroom/pedestal.glb",
+              "bytes": 124720,
+              "sha256": "01f6a8939e4fc2809c54be9b85924a52ac80e586ffc419369cc9c5f0dc80a812"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/keyroom/pedestal_albedo.webp",
+              "bytes": 11964,
+              "sha256": "bf9996e6c5ec6aa2238fb541571b570a27d43e5b63f199cb14a5426993e3b151"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
-            },
-            {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/keyroom/pedestal_normal.webp",
+              "bytes": 67506,
+              "sha256": "a8173c9813163bdbb58950c8dd64bcd764851ae0cd50e7c892d5c61693b34e7c"
             }
           ],
           "standInSha256": {
@@ -3008,7 +3003,9 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built deterministic rough-hewn chiseled sandstone pedestal GLB (keyroom_pedestal_stone + keyroom_pedestal_mechanism) and 512x512 WebP sandstone albedo/normal maps loaded by src/world/keyroom/pedestalLoader.ts.",
+          "sourceBranch": "candidate/keyroom-pedestal-526d",
+          "sourceCommit": "9dad41567ee605a422f9dae37da09cb832ab1e3f"
         },
         {
           "unit": "keyroom",

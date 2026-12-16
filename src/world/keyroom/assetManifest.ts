@@ -23,4 +23,9 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/bridge_keyroom/slab_normal.png',
     '/assets/bridge_keyroom/slab_orm.png',
   ],
+  'keyroom.pedestal': [
+    '/assets/keyroom/pedestal.glb',
+    '/assets/keyroom/pedestal_albedo.webp',
+    '/assets/keyroom/pedestal_normal.webp',
+  ],
 } as const;
