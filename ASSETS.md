@@ -723,3 +723,14 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 ### Gallery Hall (Area 7) ceiling crack opening built assets (`gallery.the-long-crack-in-the-gallery-ceiling-with-its-s`, Ruling 534i)
 
 - **gallery.the-long-crack-in-the-gallery-ceiling-with-its-s** (203549 B added): `public/assets/gallery/air/ceiling_opening.glb` (199292 B, 6 meshes: `gallery_ceiling_opening_stone`, `gallery_ceiling_opening_lip`, `gallery_sand_mound`, `gallery_sand_mound_core`, `gallery_ceiling_opening_sand`, `gallery_sand_mound_dust`), `public/assets/gallery/air/maps/ceiling_opening_grain.png` (4257 B, 64x64 RGB), built deterministically by `pipeline/gallery/build_ceiling_crack_opening.py` (license: project original).
+
+### Entry Ramp Tripod Brazier, Embers, and Made Flame Tongue (`ramp.braziers-and-fire-bowls`, Ruling 513d)
+
+Generated deterministically by `pipeline/ramp/bake_ramp_brazier.py` (original project artwork, two-run SHA-256 identical; `206,530 B` total, deferred with Area 3 Entry Ramp -> `0 B` first download), loaded by `src/world/ramp/brazierLoader.ts` with plain `THREE.MeshStandardMaterial` (0 new shader programs; replaces `'ramp.brazier.v13'`) and reusing the shared hosted flame maps under `public/assets/shared/flame/`:
+
+- `public/assets/ramp/ramp_brazier.glb` (`115,032 B`) — sculpted hammered antique bronze tripod brazier (`ramp_brazier_body`) and glowing charcoal/ember bed (`ramp_brazier_embers`).
+- `public/assets/ramp/ramp_brazier_flame.glb` (`14,540 B`) — sculpted 3-lobe fluted flame tongue mesh (`ramp_brazier_flame_tongue`).
+- `public/assets/ramp/ramp_brazier_albedo.webp` (`11,882 B`) — 512×512 hammered antique bronze, forged-iron tripod, sand-dusted scroll feet, and charcoal albedo map.
+- `public/assets/ramp/ramp_brazier_normal.webp` (`36,780 B`) — 512×512 hammered bronze dimple, forged iron, and craggy charcoal tangent-space normal map.
+- `public/assets/ramp/ramp_brazier_roughness.webp` (`9,454 B`) — 512×512 PBR roughness map.
+- `public/assets/ramp/ramp_brazier_emissive.webp` (`18,842 B`) — 512×512 warm rim fire-bounce and incandescent ember fissure emissive map.
