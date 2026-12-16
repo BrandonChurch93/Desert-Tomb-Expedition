@@ -366,6 +366,177 @@ export interface LoadedCampSandDunes {
 }
 
 /**
+ * Builds a seamless welded perimeter sand skirt around `camp_sand_dunes_hero` that bridges
+ * the 16–29 m radial void between the camp sand patch (`r ~ 28..48 m`) and the inner rim of
+ * `exterior_desert_horizon` (`r ~ 64..72 m`, `y = -1.60 m` around `(14, 50)`).
+ *
+ * Strictly excludes the Tomb Front slot-canyon corridor and underground tomb footprint
+ * (`x in [-13.5, 13.5], z < 30.5`) so zero skirt triangles ever cross into Areas 2..8.
+ */
+export function buildCampSandDunesHorizonSkirt(duneMesh: THREE.Mesh): THREE.BufferGeometry | null {
+  const geom = duneMesh.geometry;
+  const posAttr = geom.getAttribute('position');
+  const index = geom.getIndex();
+  if (!posAttr || !index || posAttr.count === 0 || index.count < 3) return null;
+
+  duneMesh.updateMatrixWorld(true);
+  const worldMat = duneMesh.matrixWorld;
+  const uvAttr = geom.getAttribute('uv');
+  const colAttr = geom.getAttribute('color');
+
+  // Find boundary half-edges (edges belonging to exactly 1 triangle)
+  const edgeMap = new Map<string, { a: number; b: number; count: number }>();
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const tri = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    for (let k = 0; k < 3; k++) {
+      const a = tri[k];
+      const b = tri[(k + 1) % 3];
+      const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+      const prev = edgeMap.get(key);
+      if (!prev) edgeMap.set(key, { a, b, count: 1 });
+      else prev.count += 1;
+    }
+  }
+
+  const boundaryEdges: Array<{ a: number; b: number }> = [];
+  for (const e of edgeMap.values()) {
+    if (e.count === 1) boundaryEdges.push({ a: e.a, b: e.b });
+  }
+  if (boundaryEdges.length === 0) return null;
+
+  // Horizon inner-hole center (matches desert_horizon.glb) & outer overlap radius
+  const CX = 14.0;
+  const CZ = 50.0;
+  const R_OUTER = 92.0;
+  const RINGS = [0.0, 0.35, 0.72, 1.0];
+  // Camp sand UV density (~0.125 UV/m aligned to 35-deg camp rotation)
+  const UV_SCALE = 0.125;
+  const COS35 = Math.cos((35 * Math.PI) / 180);
+  const SIN35 = Math.sin((35 * Math.PI) / 180);
+
+  const inTombCorridor = (x: number, z: number): boolean =>
+    x >= -13.5 && x <= 13.5 && z <= 30.5;
+
+  const tmp = new THREE.Vector3();
+  const sampleVertex = (vIdx: number) => {
+    tmp.set(posAttr.getX(vIdx), posAttr.getY(vIdx), posAttr.getZ(vIdx)).applyMatrix4(worldMat);
+    const x = tmp.x;
+    const y = tmp.y;
+    const z = tmp.z;
+    const u = uvAttr ? uvAttr.getX(vIdx) : 0;
+    const v = uvAttr ? uvAttr.getY(vIdx) : 0;
+    const cr = colAttr ? colAttr.getX(vIdx) : 0.94;
+    const cg = colAttr ? colAttr.getY(vIdx) : 0.92;
+    const cb = colAttr ? colAttr.getZ(vIdx) : 0.88;
+    const rx = x - CX;
+    const rz = z - CZ;
+    const r0 = Math.max(1e-3, Math.hypot(rx, rz));
+    const ux = rx / r0;
+    const uz = rz / r0;
+    return { x, y, z, u, v, cr, cg, cb, r0, ux, uz };
+  };
+
+  const evalRing = (
+    base: ReturnType<typeof sampleVertex>,
+    ringIdx: number,
+  ): [number, number, number, number, number, number, number, number] => {
+    const t = RINGS[ringIdx];
+    const rTarget = Math.max(base.r0, R_OUTER);
+    const r = base.r0 + (rTarget - base.r0) * t;
+    const wx = CX + base.ux * r;
+    const wz = CZ + base.uz * r;
+    let wy = base.y;
+    if (ringIdx === 1) {
+      wy = base.y * 0.55 + -1.28 * 0.45;
+    } else if (ringIdx === 2) {
+      wy = -1.62;
+    } else if (ringIdx === 3) {
+      wy = -2.05;
+    }
+    const dx = wx - base.x;
+    const dz = wz - base.z;
+    const du = (dx * COS35 - dz * SIN35) * UV_SCALE;
+    const dv = (dx * SIN35 + dz * COS35) * UV_SCALE;
+    const blend = Math.min(1, t * 1.4);
+    const cr = base.cr + (0.94 - base.cr) * blend;
+    const cg = base.cg + (0.92 - base.cg) * blend;
+    const cb = base.cb + (0.88 - base.cb) * blend;
+    return [wx, wy, wz, base.u + du, base.v + dv, cr, cg, cb];
+  };
+
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  let vCursor = 0;
+
+  const pushTriUpward = (
+    p0: [number, number, number, number, number, number, number, number],
+    p1: [number, number, number, number, number, number, number, number],
+    p2: [number, number, number, number, number, number, number, number],
+  ) => {
+    // Check cross product Y to guarantee upward (+Y) FrontSide winding
+    const ax = p1[0] - p0[0];
+    const ay = p1[1] - p0[1];
+    const az = p1[2] - p0[2];
+    const bx = p2[0] - p0[0];
+    const by = p2[1] - p0[1];
+    const bz = p2[2] - p0[2];
+    const ny = az * bx - ax * bz;
+    const verts = ny >= 0 ? [p0, p1, p2] : [p0, p2, p1];
+    // Suppress unused warning on ay/by
+    void ay;
+    void by;
+    for (const v of verts) {
+      positions.push(v[0], v[1], v[2]);
+      uvs.push(v[3], v[4]);
+      colors.push(v[5], v[6], v[7]);
+    }
+    indices.push(vCursor, vCursor + 1, vCursor + 2);
+    vCursor += 3;
+  };
+
+  for (const edge of boundaryEdges) {
+    const a = sampleVertex(edge.a);
+    const b = sampleVertex(edge.b);
+    const midX = (a.x + b.x) * 0.5;
+    const midZ = (a.z + b.z) * 0.5;
+    // Skip canyon-mouth / Tomb Front boundary edges
+    if (midX > -13.5 && midX < 16.0 && midZ < 32.5) continue;
+
+    for (let k = 0; k < RINGS.length - 1; k++) {
+      const a0 = evalRing(a, k);
+      const b0 = evalRing(b, k);
+      const a1 = evalRing(a, k + 1);
+      const b1 = evalRing(b, k + 1);
+      if (
+        inTombCorridor(a0[0], a0[2]) ||
+        inTombCorridor(b0[0], b0[2]) ||
+        inTombCorridor(a1[0], a1[2]) ||
+        inTombCorridor(b1[0], b1[2])
+      ) {
+        continue;
+      }
+      pushTriUpward(a0, a1, b1);
+      pushTriUpward(a0, b1, b0);
+    }
+  }
+
+  if (indices.length === 0) return null;
+
+  const skirt = new THREE.BufferGeometry();
+  skirt.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  skirt.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  skirt.setAttribute('uv2', new THREE.Float32BufferAttribute(uvs, 2));
+  skirt.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  skirt.setIndex(indices);
+  skirt.computeVertexNormals();
+  skirt.computeBoundingBox();
+  skirt.computeBoundingSphere();
+  return skirt;
+}
+
+/**
  * Loads the Blender-authored Dig Camp dunes and sand ground (`camp.dunes-and-sand-ground`)
  * and its seamless 384px Cycles-baked PBR maps from `public/assets/camp/`.
  */
@@ -433,6 +604,27 @@ export async function loadCampSandDunes(
   });
 
   group.add(gltf.scene);
+
+  if (duneMesh) {
+    const skirtGeom = buildCampSandDunesHorizonSkirt(duneMesh);
+    if (skirtGeom) {
+      geometries.push(skirtGeom);
+      const skirtMesh = new THREE.Mesh(skirtGeom, sandMat);
+      skirtMesh.name = 'camp_sand_dunes_horizon_skirt';
+      skirtMesh.castShadow = false;
+      skirtMesh.receiveShadow = false;
+      skirtMesh.frustumCulled = false;
+      skirtMesh.userData = {
+        isStandIn: false,
+        standin: false,
+        blenderAsset: true,
+        unit: 'camp',
+        areaId: '1',
+        partId: 'camp.dunes-and-sand-ground',
+      };
+      group.add(skirtMesh);
+    }
+  }
 
   return {
     group,
