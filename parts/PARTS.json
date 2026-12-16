@@ -5917,29 +5917,29 @@
           "unit": "hands",
           "id": "hands.belt-with-a-loop-for-the-pry-bar",
           "name": "Belt with a loop for the pry bar (outline only, not pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 1 onward; outline only",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/hands/belt_loop.glb",
+              "bytes": 41540,
+              "sha256": "d5a8abe35d8510baea0993dc268fba4e5a21a3668b295fed74a300582b573e5d"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/hands/belt_loop_albedo.webp",
+              "bytes": 10856,
+              "sha256": "bf868b3155106b36959b95cd12f4498b9ebc61bc09160c0983572cb712b83ec8"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/hands/belt_loop_normal.webp",
+              "bytes": 46834,
+              "sha256": "2ec6dfccb394ef99dca8f8842a644f5ef8eecaa13225027c2a018208a8149368"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/hands/belt_loop_orm.webp",
+              "bytes": 13080,
+              "sha256": "6a7a8091d8e08c600e92573a02116001c0c8a73c77335cb79bb10e26f7808892"
             }
           ],
           "standInSha256": {
@@ -5952,7 +5952,9 @@
           "usedBy": [
             "camp"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Explorer leather belt and riveted pry-bar loop GLB + 512x512 WebP PBR maps (public/assets/hands/belt_loop.*) loaded on demand via src/hands/holsterLoader.ts (0 B first download).",
+          "sourceBranch": "candidate/hands-belt-loop-494ci",
+          "sourceCommit": "0fdcb058c9563160c0919d3da32a88a282a0dbcb"
         },
         {
           "unit": "hands",

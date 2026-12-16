@@ -30,6 +30,7 @@ import {
 } from './index';
 import { HERO_TOOL_SPECS } from './heroLoader';
 import { CANVAS_SATCHEL_ASSET_URLS } from './satchelLoader';
+import { BELT_LOOP_ASSET_URLS } from './holsterLoader';
 import { HANDS_BUILT_ASSETS } from './assetManifest';
 
 const showcaseConfig = JSON.parse(
@@ -293,6 +294,24 @@ describe('src/hands/ procedural PBR models', () => {
       '/assets/props/scarab_relic_normal.png',
       '/assets/props/scarab_relic_orm.png',
     ]);
+  });
+
+  it('wires explorer belt & pry-bar loop GLB + WebP PBR maps on disk', () => {
+    expect(BELT_LOOP_ASSET_URLS.partId).toBe('hands.belt-with-a-loop-for-the-pry-bar');
+    expect(HANDS_BUILT_ASSETS['hands.belt-with-a-loop-for-the-pry-bar']).toEqual([
+      '/assets/hands/belt_loop.glb',
+      '/assets/hands/belt_loop_albedo.webp',
+      '/assets/hands/belt_loop_normal.webp',
+      '/assets/hands/belt_loop_orm.webp',
+    ]);
+    const glb = readFileSync(new URL('../../public/assets/hands/belt_loop.glb', import.meta.url));
+    expect(glb.subarray(0, 4).toString('ascii')).toBe('glTF');
+    expect(glb.readUInt32LE(4)).toBe(2);
+    for (const suffix of ['albedo', 'normal', 'orm']) {
+      const webp = readFileSync(new URL(`../../public/assets/hands/belt_loop_${suffix}.webp`, import.meta.url));
+      expect(webp.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(webp.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    }
   });
 
   it('supports standalone disposal for every individual builder', () => {

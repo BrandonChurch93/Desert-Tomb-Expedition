@@ -791,3 +791,11 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sky.py`, 
 - `public/assets/bridge_keyroom/bridge_pull_chain_roughness.webp` (1,752 B) — 256×256 hammered iron roughness map.
 - `public/assets/bridge_keyroom/bridge_pull_chain_bump.webp` (2,304 B) — 256×256 hammer-dimple & forge-scale bump map.
 - Loaded by `src/world/bridge/pullChainLoader.ts` (deferred inside `buildBridgeUnit` behind the tomb door; 0 B in first download, 0 new shaders) and registered `built` in `parts/PARTS.json`.
+
+### Hands Explorer Belt & Pry-Bar Loop (`hands.belt-with-a-loop-for-the-pry-bar`, Ruling 512d)
+
+- `public/assets/hands/belt_loop.glb` (41,540 B, 1,154 verts, 562 tris, 1 draw call, SHA-256 `d5a8abe35d8510baea0993dc268fba4e5a21a3668b295fed74a300582b573e5d`) — Explorer worn saddle-leather utility belt with stitched hanging pry-bar holster loop, antique brass buckle frame/prong, and brass rivets (deterministic GLB 2.0, byte-for-byte identical across 2 runs).
+- `public/assets/hands/belt_loop_albedo.webp` (10,856 B, 512x512 sRGB) — Leather pebble grain, waxed linen stitching, and antique brass albedo map.
+- `public/assets/hands/belt_loop_normal.webp` (46,834 B, 512x512) — Tangent-space normal map.
+- `public/assets/hands/belt_loop_orm.webp` (13,080 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
+- Wired via on-demand loader `src/hands/holsterLoader.ts` (`loadBeltLoopAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.belt-with-a-loop-for-the-pry-bar']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
