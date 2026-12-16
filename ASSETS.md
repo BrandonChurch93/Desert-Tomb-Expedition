@@ -846,3 +846,7 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 
 - `public/assets/mechanisms/keyroom_gears.glb` (1,864,296 B) — Blender-built rigged bronze gear pair GLB (`keyroom_gear_large` and `keyroom_gear_small`) loaded by `src/world/mechanisms/mechanismLoader.ts`.
 - `public/assets/keyroom/recess_grease.glb` (1,236 B) and `public/assets/keyroom/recess_grease_albedo.webp` (5,162 B) — own deterministic GLB + 128×128 RGBA WebP oil/grease spill decal (`pipeline/keyroom/build_recess_grease.py`) for `keyroom_recess_grease` (4 tris), loaded by `src/world/keyroom/recessGreaseLoader.ts` (deferred behind the tomb door; 0 B in first download; 0 new shader programs).
+### Blade Bridge Baked Sunbeam & Doorway Haze Atlas (`bridge_lit_air_glow`, Ruling 537f)
+
+- `public/assets/bridge_keyroom/bridge_lit_air_glow.webp` (15,288 B) — baked 512×256 RGBA atmospheric sunbeam cone, crepuscular ray ribbons, sunlit dust specks, and far doorway threshold haze atlas replacing the procedural `BRIDGE_AIR_FRAG` `ShaderMaterial` (`-1` shader program).
+- Loaded by `src/world/bridge/air.ts` (`litAir.loadAsset()`, deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).

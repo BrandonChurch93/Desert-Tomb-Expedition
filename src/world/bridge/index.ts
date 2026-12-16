@@ -897,7 +897,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const pullChainTarget = geom.allMeshes.find((m) => m.name === 'bridge_pull_chain');
             const chainTargets = geom.bladeRigs.map((rig) => rig.chainsMesh);
             const cobwebTarget = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
-            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs] = await Promise.all([
+            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
               loadBridgeOilBasinGutterAsset(
@@ -910,6 +910,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               loadBridgePullChainAsset(pullChainTarget, materials.forgedIron, () => disposed),
               loadBridgeIronChainsAsset(chainTargets, materials.forgedIron, () => disposed),
               loadBridgeCobwebsAsset(cobwebTarget, materials.cobweb, () => disposed),
+              litAir.loadAsset(),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -964,7 +965,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               oilBasin !== null ||
               pullChain !== null ||
               ironChains !== null ||
-              cobwebs !== null
+              cobwebs !== null ||
+              litAirOk
             );
           })
       : Promise.resolve(false);
