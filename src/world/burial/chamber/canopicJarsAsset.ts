@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const CANOPIC_JARS_GLB_URL = 'assets/burial/chamber/burial_canopic_jars.glb';
 const CANOPIC_ALABASTER_ALBEDO_URL = 'assets/burial/chamber/burial_canopic_alabaster_albedo.webp';
+const CANOPIC_GOLD_ALBEDO_URL = 'assets/burial/chamber/burial_gold_albedo.png';
 
 export interface LoadedBurialCanopicJars {
   readonly dispose: () => void;
@@ -26,9 +27,10 @@ export async function loadBurialCanopicJarsAsset(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const [gltf, albedoTex] = await Promise.all([
+  const [gltf, albedoTex, goldTex] = await Promise.all([
     gltfLoader.loadAsync(CANOPIC_JARS_GLB_URL),
     texLoader.loadAsync(CANOPIC_ALABASTER_ALBEDO_URL),
+    texLoader.loadAsync(CANOPIC_GOLD_ALBEDO_URL),
   ]);
 
   let alabasterGeo: THREE.BufferGeometry | null = null;
@@ -44,13 +46,16 @@ export async function loadBurialCanopicJarsAsset(
 
   if (!alabasterGeo && !goldGeo) {
     albedoTex.dispose();
+    goldTex.dispose();
     return null;
   }
 
-  albedoTex.colorSpace = THREE.SRGBColorSpace;
-  albedoTex.wrapS = THREE.RepeatWrapping;
-  albedoTex.wrapT = THREE.RepeatWrapping;
-  albedoTex.needsUpdate = true;
+  for (const tex of [albedoTex, goldTex]) {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+  }
 
   if (alabasterTarget instanceof THREE.Mesh && alabasterGeo) {
     const prev = alabasterTarget.geometry;
@@ -73,6 +78,11 @@ export async function loadBurialCanopicJarsAsset(
     const prev = goldTarget.geometry;
     goldTarget.geometry = goldGeo;
     if (prev && prev !== goldGeo) prev.dispose();
+    if (goldTarget.material instanceof THREE.MeshStandardMaterial) {
+      goldTarget.material.map = goldTex;
+      goldTarget.material.roughnessMap = null;
+      goldTarget.material.needsUpdate = true;
+    }
     goldTarget.userData = {
       ...goldTarget.userData,
       isStandIn: false,
@@ -87,6 +97,7 @@ export async function loadBurialCanopicJarsAsset(
       alabasterGeo?.dispose();
       goldGeo?.dispose();
       albedoTex.dispose();
+      goldTex.dispose();
     },
   };
 }
