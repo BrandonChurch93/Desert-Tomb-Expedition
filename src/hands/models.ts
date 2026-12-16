@@ -14,6 +14,7 @@ import {
   transformGeometry,
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
+import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
 import { loadMpfbHandModel, type HandMapDetail, type LoadedMpfbHand } from './loader';
 import { getSharedFlameMaps } from './flameMaps';
 import { ensureHeroToolUpgradedInBrowser } from './heroLoader';
@@ -283,6 +284,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   const ironMesh = new THREE.Mesh(mergeGeometries(ironParts), materials.forgedIron);
   ironMesh.name = 'torch_iron_cage';
   root.add(ironMesh);
+
+  handsShaderWarmupSlicer.registerMeshes(root, [
+    shaftMesh,
+    leatherMesh,
+    brassMesh,
+    linenMesh,
+    ironMesh,
+  ]);
 
   // No flat glowing lid or white disc (DS T1 has an open charred cloth hollow with flame rising directly from the cloth)
   const emberGeo = new THREE.SphereGeometry(0.014, 8, 6);
@@ -856,15 +865,23 @@ export function buildPryBar(options?: HandsBuildOptions & { includeBeltLoop?: bo
   root.add(cordMesh);
 
   // Optional stitched leather belt loop collar (matches T-B reference sheet)
+  let loopMesh: THREE.Mesh | null = null;
   if (options?.includeBeltLoop !== false) {
     const loopParts: THREE.BufferGeometry[] = [];
     const strapRing = new THREE.TorusGeometry(0.019, 0.005, 6, 14);
     transformGeometry(strapRing, [0, 0.115, 0], [Math.PI / 2, 0, 0], [1.1, 1.0, 2.2]);
     loopParts.push(strapRing);
-    const loopMesh = new THREE.Mesh(mergeGeometries(loopParts), materials.leather);
+    loopMesh = new THREE.Mesh(mergeGeometries(loopParts), materials.leather);
     loopMesh.name = 'prybar_belt_loop';
     root.add(loopMesh);
   }
+
+  handsShaderWarmupSlicer.registerMeshes(root, [
+    ironMesh,
+    edgeMesh,
+    cordMesh,
+    ...(loopMesh ? [loopMesh] : []),
+  ]);
 
   const gripAnchor = new THREE.Object3D();
   gripAnchor.name = 'prybar_grip_anchor';
@@ -1000,6 +1017,12 @@ export function buildSunDisc(options?: HandsBuildOptions): SunDiscAsset {
   const carnStudMesh = new THREE.Mesh(mergeGeometries(carnStuds), materials.carnelianInlay);
   carnStudMesh.name = 'sundisc_carnelian_studs';
   root.add(carnStudMesh);
+
+  handsShaderWarmupSlicer.registerMeshes(
+    root,
+    [bodyMesh, reliefMesh, goldStudMesh, turqStudMesh, carnStudMesh],
+    { priority: true },
+  );
 
   markBuilt(root, 'T-C_sundisc', { toolId: 'disc' });
 
