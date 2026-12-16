@@ -1786,6 +1786,18 @@ export class Engine {
     m.scorpionDefeated = true;
     m.scorpionHitsTaken = m.scorpionHitsRequired;
     m.scorpionPosition = [0, -2.9, -98.8];
+    m.pillarsFarDoorOpenProgress = 1;
+    m.tombDoorOpenProgress = 1;
+    m.doorSealBrushed = true;
+    m.doorSunDiscFitted = true;
+    m.doorSunDiscTurned = true;
+    m.bridgeSwingProgress = 1;
+    m.keyTaken = true;
+    m.keyRoomDoorsLockedOpen = true;
+    m.keyRoomGearsJammed = true;
+    m.sarcophagusUnlocked = true;
+    m.sarcophagusLidOpenProgress = 1;
+    m.maskLifted = true;
   }
 
   /**

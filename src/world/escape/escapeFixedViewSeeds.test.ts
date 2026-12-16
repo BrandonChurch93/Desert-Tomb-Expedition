@@ -66,6 +66,18 @@ describe('fixed escape view seeds match real recorded walk (Ruling 538eh / 538ej
     expect(m.scorpionDefeated).toBe(realWalk.scorpionDefeated);
     expect(m.scorpionHitsTaken).toBe(realWalk.scorpionHitsTaken);
     expect(m.scorpionPosition).toEqual(realWalk.scorpionPosition);
+    expect(m.pillarsFarDoorOpenProgress).toBe(realWalk.pillarsFarDoorOpenProgress);
+    expect(m.tombDoorOpenProgress).toBe(realWalk.tombDoorOpenProgress);
+    expect(m.doorSealBrushed).toBe(realWalk.doorSealBrushed);
+    expect(m.doorSunDiscFitted).toBe(realWalk.doorSunDiscFitted);
+    expect(m.doorSunDiscTurned).toBe(realWalk.doorSunDiscTurned);
+    expect(m.bridgeSwingProgress).toBe(realWalk.bridgeSwingProgress);
+    expect(m.keyTaken).toBe(realWalk.keyTaken);
+    expect(m.keyRoomDoorsLockedOpen).toBe(realWalk.keyRoomDoorsLockedOpen);
+    expect(m.keyRoomGearsJammed).toBe(realWalk.keyRoomGearsJammed);
+    expect(m.sarcophagusUnlocked).toBe(realWalk.sarcophagusUnlocked);
+    expect(m.sarcophagusLidOpenProgress).toBe(realWalk.sarcophagusLidOpenProgress);
+    expect(m.maskLifted).toBe(realWalk.maskLifted);
   });
 
   for (const view of ['escape.s12', 'escape.s13a', 'escape.s13b'] as const) {
@@ -79,6 +91,18 @@ describe('fixed escape view seeds match real recorded walk (Ruling 538eh / 538ej
       expect(m.scorpionDefeated).toBe(realWalk.scorpionDefeated);
       expect(m.scorpionHitsTaken).toBe(realWalk.scorpionHitsTaken);
       expect(m.scorpionPosition).toEqual(realWalk.scorpionPosition);
+      expect(m.pillarsFarDoorOpenProgress).toBe(realWalk.pillarsFarDoorOpenProgress);
+      expect(m.tombDoorOpenProgress).toBe(realWalk.tombDoorOpenProgress);
+      expect(m.doorSealBrushed).toBe(realWalk.doorSealBrushed);
+      expect(m.doorSunDiscFitted).toBe(realWalk.doorSunDiscFitted);
+      expect(m.doorSunDiscTurned).toBe(realWalk.doorSunDiscTurned);
+      expect(m.bridgeSwingProgress).toBe(realWalk.bridgeSwingProgress);
+      expect(m.keyTaken).toBe(realWalk.keyTaken);
+      expect(m.keyRoomDoorsLockedOpen).toBe(realWalk.keyRoomDoorsLockedOpen);
+      expect(m.keyRoomGearsJammed).toBe(realWalk.keyRoomGearsJammed);
+      expect(m.sarcophagusUnlocked).toBe(realWalk.sarcophagusUnlocked);
+      expect(m.sarcophagusLidOpenProgress).toBe(realWalk.sarcophagusLidOpenProgress);
+      expect(m.maskLifted).toBe(realWalk.maskLifted);
       expect(engine.syncBlockoutVisuals).toHaveBeenCalled();
     });
   }
