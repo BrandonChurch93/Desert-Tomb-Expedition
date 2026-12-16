@@ -5924,29 +5924,25 @@
           "unit": "hands",
           "id": "hands.in-the-hand-gold-scorpion-jewel",
           "name": "In the hand: gold scorpion jewel (outline: gold scarab)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 4a; ref: Desert Tomb Expedition - SR2 05 Treasury - 2720x1530.png. World pickup only: gold and lapis from agent/treasury-r4 at fcb15e34. The carried item is not replaced.",
           "files": [
             {
-              "path": "src/hands/geometry.ts",
-              "sha256": "6c15f06d000c1beb0a1824e91c3fb5564216fbd455fe974e41888bc681ec944a"
+              "path": "public/assets/props/scarab_relic.glb",
+              "sha256": "175d5611f0757f04fac6ae3470cb637d693326bb83d5779d1d2b7e3cec444ac8"
             },
             {
-              "path": "src/hands/index.ts",
-              "sha256": "3ee6244a950868af96095a0e6af247ba4209ff6675c9da2875eef07a0020726a"
+              "path": "public/assets/props/scarab_relic_albedo.png",
+              "sha256": "3306f72257a75f81ce79cb88f0b48f5c308d66f95f12fc2244e90dfcf47823e4"
             },
             {
-              "path": "src/hands/models.ts",
-              "sha256": "5e865821a864ce698492fc45ad6871269ee5d4643812bb626f9629261022a732"
+              "path": "public/assets/props/scarab_relic_normal.png",
+              "sha256": "fd6ef2007e6995d2b2527c5d39e587b97c6bd4b3401cf0d6d96e9200a887999c"
             },
             {
-              "path": "src/hands/textures.ts",
-              "sha256": "4f00caf5500631b993c38db83c43a120068d3aa87a2a05045771a1e03103c088"
-            },
-            {
-              "path": "src/hands/tools.ts",
-              "sha256": "37c5212fec4bb33864dc1de7f3bdb0b82654af7e05b4c24b19bc59eaaeef13de"
+              "path": "public/assets/props/scarab_relic_orm.png",
+              "sha256": "09cabb6992f8b62c130d2d2550ec5ce8d3023efe44e1b308fc682a9dddb94750"
             }
           ],
           "standInSha256": {
@@ -5960,7 +5956,9 @@
             "pillars",
             "treasury"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Blender gold scorpion/scarab jewel relic GLB + baked PBR maps (public/assets/props/scarab_relic.*) mounted via src/hands/heroLoader.ts.",
+          "sourceBranch": "candidate/hands-scorpion-jewel-494cd",
+          "sourceCommit": "52bde137d727984df7afb78a9414250b4ce6dbf1"
         },
         {
           "unit": "hands",
