@@ -1424,29 +1424,21 @@
           "unit": "ramp",
           "id": "ramp.dart-holes",
           "name": "Dart holes",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: about 13 visible (6 or 7 on each wall); areas: 3; ref: Desert Tomb Expedition - SR3 03 Entry Ramp - 2720x1530.png",
+          "sourceBranch": "candidate/ramp-dart-holes-494da",
+          "sourceCommit": "e07e4927d7d8cb102c0b063c9f1cb3eb2112b354",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/dart_holes.glb",
+              "bytes": 2976,
+              "sha256": "d3afe2bbe35868b8c842df16bc6bc79f445a6326ad4d176066dbdd8dffe2b731"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
-            },
-            {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
-            },
-            {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
-            },
-            {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/maps/dart_holes_albedo.webp",
+              "bytes": 6230,
+              "sha256": "35c7a9cb9984d93b9881c1e85dc54f4edf1f54dd96c86efef9a512994f4337a1"
             }
           ],
           "standInSha256": {
@@ -1456,7 +1448,7 @@
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
             "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built recessed dart-hole bezels (public/assets/ramp/dart_holes.glb 2,976 B + public/assets/ramp/maps/dart_holes_albedo.webp 6,230 B) loaded by loadRampDartBezels() in src/world/ramp/loader.ts"
         },
         {
           "unit": "ramp",
