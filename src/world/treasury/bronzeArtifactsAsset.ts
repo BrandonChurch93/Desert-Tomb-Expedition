@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../parts/register';
 import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import { attachTreasuryDoorwaySconce } from './doorwaySconceAsset';
 
 export const TREASURY_BRONZE_ARTIFACTS_PART_ID = 'treasury.bronze-artifacts';
 export const TREASURY_BRONZE_ARTIFACTS_GLB = '/assets/treasury/bronze_artifacts.glb';
@@ -94,6 +95,50 @@ export async function attachTreasuryBronzeArtifacts(
     metalness: 1.0,
   });
 
+  // Ruling 538ch: the unshadowed wall sconce PointLight sits directly above the flared bronze cup
+  // (y = -1.71) and collar ledge (y = -1.85). Self-occlude upward-facing collar/rim shelves on the
+  // sconce mesh only (leaving the sun disc and fluted goblet untouched) so grazing views never blow
+  // out to a white horizontal sliver under the cup rim.
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vBronzeWp;\nvarying vec3 vBronzeWn;',
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvBronzeWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBronzeWn = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vBronzeWp;\nvarying vec3 vBronzeWn;',
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        {
+          float _isSconce = step(vBronzeWp.x, 6.28) * step(-39.0, vBronzeWp.z) * step(-2.50, vBronzeWp.y);
+          if (_isSconce > 0.5) {
+            // The flared bronze cup (y = -1.71..-1.85) self-occludes the collar ledge and cone
+            // beneath it from the unshadowed PointLight inside the flame; soft-compress direct
+            // radiance on the sconce to <= 0.38 linear so neither the top rim nor the collar ledge
+            // ever blows out to a white horizontal sliver.
+            float _belowRim = smoothstep(-1.705, -1.76, vBronzeWp.y);
+            float _sconceOccl = mix(0.18, 0.09, _belowRim);
+            reflectedLight.directDiffuse *= _sconceOccl;
+            reflectedLight.directSpecular *= _sconceOccl;
+            reflectedLight.indirectDiffuse *= _sconceOccl;
+            reflectedLight.indirectSpecular *= _sconceOccl;
+            reflectedLight.directDiffuse = (reflectedLight.directDiffuse * 0.32) / (0.32 + reflectedLight.directDiffuse);
+            reflectedLight.directSpecular = (reflectedLight.directSpecular * 0.25) / (0.25 + reflectedLight.directSpecular);
+            reflectedLight.indirectSpecular = (reflectedLight.indirectSpecular * 0.25) / (0.25 + reflectedLight.indirectSpecular);
+          }
+        }`,
+      );
+  };
+  material.customProgramCacheKey = () => 'treasury_bronze_sconce_self_occl_v1';
+
   const standin = isPartStandIn(TREASURY_BRONZE_ARTIFACTS_PART_ID);
   foundMesh.name = 'treasury_bronze_artifacts';
   foundMesh.material = material;
@@ -123,6 +168,16 @@ export async function attachTreasuryBronzeArtifacts(
 
   group.add(foundMesh);
 
+  // Lift the sconce point light into the flame plume center (y = -1.63, 8 cm above the y = -1.71
+  // bronze cup rim) so grazing angles under the rim never blow out to a white horizontal sliver.
+  const sconceLight = group.getObjectByName('treasury_wall_sconce_light');
+  if (sconceLight && sconceLight.position.y < -1.63) {
+    sconceLight.position.y = -1.63;
+  }
+
+  // Replace the three code-built doorway/sconce stand-in meshes with sculpted GLB + PBR maps.
+  const doorwaySconce = await attachTreasuryDoorwaySconce(group, io);
+
   const triangles = countTriangles(foundMesh);
   let disposed = false;
 
@@ -134,6 +189,7 @@ export async function attachTreasuryBronzeArtifacts(
     dispose: () => {
       if (disposed) return;
       disposed = true;
+      doorwaySconce?.dispose();
       foundMesh.removeFromParent();
       foundMesh.geometry.dispose();
       material.dispose();

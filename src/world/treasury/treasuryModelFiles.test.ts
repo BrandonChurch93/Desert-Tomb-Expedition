@@ -30,17 +30,17 @@ function readGlbTriangles(filePath: string): { tris: number; meshNames: string[]
   return { tris, meshNames };
 }
 
-describe('public/assets/treasury model files on disk (Ruling 488 + Ruling 512m #4)', () => {
-  it('verifies every GLB + 3 PBR PNG maps directly from disk and enforces the 1,820,000 B folder cap', () => {
+describe('public/assets/treasury model files on disk (Ruling 488 + Ruling 512m #4 + Ruling 538ch)', () => {
+  it('verifies every GLB + PBR PNG maps directly from disk and enforces the 2,050,000 B folder cap', () => {
     const files = readdirSync(TREASURY_ASSETS_DIR).sort();
     const totalBytes = files.reduce(
       (sum, f) => sum + statSync(resolve(TREASURY_ASSETS_DIR, f)).size,
       0,
     );
-    expect(totalBytes).toBeLessThanOrEqual(1_820_000);
+    expect(totalBytes).toBeLessThanOrEqual(2_050_000);
 
     const glbs = files.filter((f) => f.endsWith('.glb'));
-    expect(glbs.length).toBeGreaterThanOrEqual(9);
+    expect(glbs.length).toBeGreaterThanOrEqual(11);
 
     for (const glb of glbs) {
       const stem = glb.slice(0, -4);
@@ -57,6 +57,19 @@ describe('public/assets/treasury model files on disk (Ruling 488 + Ruling 512m #
       }
 
       expect(tris).toBeGreaterThan(50);
+
+      if (stem === 'doorway_sconce') {
+        for (const variant of ['_stone', '_iron']) {
+          for (const suffix of ['_albedo.png', '_normal.png', '_orm.png']) {
+            const pngPath = resolve(TREASURY_ASSETS_DIR, `${stem}${variant}${suffix}`);
+            const buf = readFileSync(pngPath);
+            expect(buf.readUInt32BE(0)).toBe(0x89504e47);
+            expect(buf.readUInt32BE(16)).toBeGreaterThanOrEqual(128);
+            expect(buf.readUInt32BE(20)).toBeGreaterThanOrEqual(128);
+          }
+        }
+        continue;
+      }
 
       for (const suffix of ['_albedo.png', '_normal.png', '_orm.png']) {
         const pngPath = resolve(TREASURY_ASSETS_DIR, `${stem}${suffix}`);
