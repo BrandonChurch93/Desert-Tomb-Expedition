@@ -334,12 +334,13 @@ function createSculptedSandPlane(
       colors[i * 3 + 2] = 1 - toeAo * 0.44;
     } else if (edgeMode === 'bridgeSouthLip' || edgeMode === 'bridgeNorthLip') {
       // Sand on the solid Bridge north/south ledges spills cleanly down over the chasm lip
-      // into the open vertical shaft (z in [-63.5, -56.0]) and meets the doorway threshold flush.
+      // into the open vertical shaft (z in [-63.5, -56.0]) and meets the doorway threshold flush at y = 0.024.
       const lipCoord = edgeMode === 'bridgeSouthLip' ? nz : -nz; // +1 at the chasm edge
       const doorCoord = -lipCoord; // +1 at the doorway wall
       const doorProximity = Math.max(0, Math.min(1, (doorCoord - 0.55) / 0.45));
-      const doorFlat = 1 - doorProximity * doorProximity * (3 - 2 * doorProximity);
-      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.14 * (0.2 + 0.8 * doorFlat);
+      const doorBlend = doorProximity * doorProximity * (3 - 2 * doorProximity);
+      const doorFlat = 1 - doorBlend;
+      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.14 * doorFlat;
       const dune =
         (0.045 * Math.sin(z * 1.1 + seedOffset) +
           0.035 * Math.cos(x * 1.25 - z * 0.65 + seedOffset * 1.7)) *
@@ -349,7 +350,7 @@ function createSculptedSandPlane(
       const rawLip = Math.max(0, Math.min(1, (lipCoord - lipStart) / (1 - lipStart)));
       const lipSmooth = rawLip * rawLip * (3 - 2 * rawLip);
       const lipWave = (0.04 * Math.sin(x * 2.4 + 0.5) + 0.025 * Math.cos(x * 4.7 - 0.8)) * (1 - lipSmooth * 0.5) * doorFlat;
-      const y = (edgeBank + dune) * (1 - lipSmooth * 0.7) + lipWave - lipSmooth * lipDrop;
+      const y = 0.02 * doorBlend + (edgeBank + dune) * (1 - lipSmooth * 0.7) + lipWave - lipSmooth * lipDrop;
       pos.setY(i, y);
       uv.setXY(i, wx * 0.35, wz * 0.35);
       const shaftAo = Math.pow(rawLip, 1.5);
@@ -370,7 +371,7 @@ function createSculptedSandPlane(
       colors[i * 3 + 1] = 1 - ao * 0.25;
       colors[i * 3 + 2] = 1 - ao * 0.28;
     } else if (edgeMode === 'doorwayThreshold') {
-      // Continuous sand threshold bridging stone doorway jambs without lip seams or Z-fighting.
+      // Continuous sand threshold bridging stone doorway jambs flush at y = 0.024 on both ends.
       const ax = Math.abs(nx);
       const az = Math.abs(nz);
       const endTuck = Math.max(0, (az - 0.55) / 0.45);
@@ -379,11 +380,11 @@ function createSculptedSandPlane(
       const rawDune =
         0.02 * Math.sin(z * 1.4 + seedOffset) +
         0.015 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3);
-      const dune = (0.005 + ((rawDune + 0.035) / 0.07) * 0.025) * (1 - tuckSmooth * 0.65);
-      pos.setY(i, 0.018 + jambBank + dune);
-      uv.setXY(i, x * 0.35, z * 0.35);
+      const dune = (0.005 + ((rawDune + 0.035) / 0.07) * 0.018) * (1 - tuckSmooth);
+      pos.setY(i, 0.02 + jambBank + dune);
+      uv.setXY(i, wx * 0.35, wz * 0.35);
       const jambProx = Math.max(0, Math.min(1, (ax - 0.62) / 0.38));
-      const ao = jambProx * jambProx * (3 - 2 * jambProx);
+      const ao = jambProx * jambProx * (3 - 2 * jambProx) * (1 - tuckSmooth);
       colors[i * 3] = 1 - ao * 0.34;
       colors[i * 3 + 1] = 1 - ao * 0.38;
       colors[i * 3 + 2] = 1 - ao * 0.42;
@@ -415,23 +416,23 @@ function createSculptedSandPlane(
       colors[i * 3 + 1] = 1 - feather * 0.16;
       colors[i * 3 + 2] = 1 - feather * 0.18;
     } else if (edgeMode === 'keyroomDoorBlend') {
-      // Smoothly tucks north (Gallery) and south (Bridge) doorway boundaries down to meet
-      // sand_flood_door_gallery_keyroom and sand_flood_door_bridge_keyroom without a floating step.
+      // Smoothly tucks north (Gallery) and south (Bridge) doorway boundaries flush to y = 0.024
+      // to meet sand_flood_door_gallery_keyroom and sand_flood_door_bridge_keyroom without a floating step.
       const ax = Math.abs(nx);
       const az = Math.abs(nz);
       const endTuck = Math.max(0, (az - 0.58) / 0.42);
       const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
-      const edgeBank = Math.pow(ax, 2.2) * 0.16 * (1 - tuckSmooth * 0.72);
+      const edgeBank = Math.pow(ax, 2.2) * 0.16 * (1 - tuckSmooth);
       const rawDune =
         0.055 * Math.sin(z * 0.65 + seedOffset) +
         0.035 * Math.cos(x * 1.15 - z * 0.4 + seedOffset * 1.7) +
         0.02 * Math.sin(z * 1.85 + x * 0.7);
-      const dune = (0.005 + ((rawDune + 0.11) / 0.22) * 0.085) * (1 - tuckSmooth * 0.78);
-      pos.setY(i, 0.015 * tuckSmooth + (edgeBank + dune) * (1 - tuckSmooth * 0.65));
-      uv.setXY(i, x * 0.35, z * 0.35);
-      colors[i * 3] = 1 - tuckSmooth * 0.12;
-      colors[i * 3 + 1] = 1 - tuckSmooth * 0.14;
-      colors[i * 3 + 2] = 1 - tuckSmooth * 0.16;
+      const dune = (0.005 + ((rawDune + 0.11) / 0.22) * 0.085) * (1 - tuckSmooth);
+      pos.setY(i, 0.02 * tuckSmooth + (edgeBank + dune) * (1 - tuckSmooth));
+      uv.setXY(i, wx * 0.35, wz * 0.35);
+      colors[i * 3] = 1;
+      colors[i * 3 + 1] = 1;
+      colors[i * 3 + 2] = 1;
     } else {
       // Sand banks slightly higher along side walls and rolls in non-negative dunes along Z
       const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
