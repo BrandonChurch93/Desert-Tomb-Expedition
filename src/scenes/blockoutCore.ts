@@ -2687,7 +2687,7 @@ export class BlockoutSceneCore {
         // with the slab's. Left on, it holds the walker in the doorway after the slab is down.
         c.active = m.tombDoorOpenProgress < 0.85;
       } else if (c.areaId === '4' && /^Far door leaf/i.test(c.name)) {
-        c.active = m.pillarsFarDoorOpenProgress < 0.85;
+        c.active = !this.isGroupReady('bridge_keyroom') || m.pillarsFarDoorOpenProgress < 0.85;
       } else if (
         c.areaId === '6' &&
         (/^Entry door slab/i.test(c.name) || /^Far door slab/i.test(c.name))
