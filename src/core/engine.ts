@@ -21,7 +21,13 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
 import { installLiveParseSerializer, spreadGroupWarmup } from './deferUpload';
-import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import { CULL_ROOM_AREA_ID, CULL_ROOM_BOUNDS, createRoomCullStack, type CullBounds, type RoomVisibility } from '../scene/roomCulling';
+import {
+  CONSTANT_POINT_LIGHT_TARGET,
+  ConstantPointLightPool,
+  isDeepInteriorWarmupObject,
+  pointLightTargetForVisibility,
+} from '../scene/lightCulling';
 import { RoomWarmupQueue } from '../scene/roomWarmup';
 import {
   CARRIED_TORCH_COLOR,
@@ -420,27 +426,41 @@ export class Engine {
         r.debug.checkShaderErrors = forceCheckShaderErrors;
         installLiveParseSerializer();
       }
+      const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));
       this.blockout = new BlockoutScene(
         this.seed,
         this.tier,
         this.mode === 'live',
         this.mode === 'live'
-          ? (obj: THREE.Object3D) => spreadGroupWarmup(r, this.scene, this.camera, obj)
+          ? async (obj: THREE.Object3D) => {
+              const manageLights = roomCullStack.depth() === 0 && isDeepInteriorWarmupObject(obj);
+              if (manageLights) {
+                this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET);
+              }
+              try {
+                await spreadGroupWarmup(r, this.scene, this.camera, obj);
+              } finally {
+                if (manageLights && roomCullStack.depth() === 0) this.pointLightPool?.restore();
+              }
+            }
           : undefined,
       );
       if (this.mode !== 'live') {
         await this.blockout.loadAllInteriorAreas();
       }
       this.scene.add(this.blockout.root);
+      this.pointLightPool = new ConstantPointLightPool(this.scene);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
       // immediately when the inner render finishes, before the outer pass draws its remaining meshes.
-      const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));
       this.scene.onBeforeRender = (_renderer, _scene, camera) => {
         roomCullStack.onBeforeRender(camera);
       };
       this.scene.onAfterRender = () => {
         roomCullStack.onAfterRender();
+        if (roomCullStack.depth() === 0) {
+          this.pointLightPool?.restore();
+        }
       };
       this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
@@ -473,9 +493,16 @@ export class Engine {
         }
       }
       r.compile(this.scene, this.camera);
+      this.pointLightPool?.restore();
       for (const { group, parent } of detached) parent.add(group);
     } else {
-      r.compile(this.scene, this.camera);
+      if (this.blockout) {
+        this.cullRoomsFor(this.camera);
+        r.compile(this.scene, this.camera);
+        this.pointLightPool?.restore();
+      } else {
+        r.compile(this.scene, this.camera);
+      }
     }
   }
 
@@ -2064,6 +2091,23 @@ export class Engine {
   lastRoomVisibility: RoomVisibility | null = null;
   private readonly cullEye = new THREE.Vector3();
   private readonly pillarsFarDoorWarmup = new RoomWarmupQueue();
+  private pointLightPool: ConstantPointLightPool | null = null;
+
+  private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number): void {
+    if (!this.pointLightPool) return;
+    const vis = this.lastRoomVisibility;
+    const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    const target = targetOverride ?? pointLightTargetForVisibility(vis, escapeActive);
+    if (target === null) {
+      this.pointLightPool.restore();
+      return;
+    }
+    let drawnBounds: CullBounds[] | null = null;
+    if (this.roomCullingEnabled && !escapeActive && vis && vis.standingIn.length > 0) {
+      drawnBounds = vis.visible.map((id) => CULL_ROOM_BOUNDS[id]);
+    }
+    this.pointLightPool.apply(camera, drawnBounds, target);
+  }
 
   private cullRoomsFor(camera: THREE.Camera): void {
     if (!this.blockout) return;
@@ -2092,6 +2136,7 @@ export class Engine {
       gates,
       camera,
     );
+    this.applyPointLightCullingFor(camera);
   }
 
   drawBlockoutFrame(read = false): FrameResult {
@@ -2249,7 +2294,12 @@ export class Engine {
             !this.readingTestView &&
             !this.customCamera
           ) {
-            this.pillarsFarDoorWarmup.step(this.renderer, this.scene, cam, this.blockout.root);
+            this.applyPointLightCullingFor(cam);
+            try {
+              this.pillarsFarDoorWarmup.step(this.renderer, this.scene, cam, this.blockout.root);
+            } finally {
+              this.pointLightPool?.restore();
+            }
           }
         }
       }, true, read);
