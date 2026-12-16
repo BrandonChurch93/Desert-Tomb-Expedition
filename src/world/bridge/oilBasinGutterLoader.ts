@@ -8,6 +8,7 @@ export const BRIDGE_OIL_BASIN_GUTTER_ASSET_URLS = {
   albedo: '/assets/bridge_keyroom/bridge_oil_basin_gutter_albedo.webp',
   roughness: '/assets/bridge_keyroom/bridge_oil_basin_gutter_roughness.webp',
   bump: '/assets/bridge_keyroom/bridge_oil_basin_gutter_bump.webp',
+  emberAlbedo: '/assets/bridge_keyroom/bridge_oil_basin_ember_albedo.webp',
 } as const;
 
 export const BRIDGE_OIL_BASIN_GUTTER_ASSET_FILES = [
@@ -15,6 +16,7 @@ export const BRIDGE_OIL_BASIN_GUTTER_ASSET_FILES = [
   'public/assets/bridge_keyroom/bridge_oil_basin_gutter_albedo.webp',
   'public/assets/bridge_keyroom/bridge_oil_basin_gutter_roughness.webp',
   'public/assets/bridge_keyroom/bridge_oil_basin_gutter_bump.webp',
+  'public/assets/bridge_keyroom/bridge_oil_basin_ember_albedo.webp',
 ] as const;
 
 function loadImageTexture(url: string, colorSpace: THREE.ColorSpace): Promise<THREE.Texture> {
@@ -79,13 +81,14 @@ export async function loadBridgeOilBasinGutterAsset(
   if (!stoneTarget && !emberTarget) return null;
   const disposables: Array<{ dispose: () => void }> = [];
   try {
-    const [scene, albedo, roughness, bump] = await Promise.all([
+    const [scene, albedo, roughness, bump, emberAlbedo] = await Promise.all([
       loadGlb(BRIDGE_OIL_BASIN_GUTTER_ASSET_URLS.glb),
       loadImageTexture(BRIDGE_OIL_BASIN_GUTTER_ASSET_URLS.albedo, THREE.SRGBColorSpace),
       loadImageTexture(BRIDGE_OIL_BASIN_GUTTER_ASSET_URLS.roughness, THREE.NoColorSpace),
       loadImageTexture(BRIDGE_OIL_BASIN_GUTTER_ASSET_URLS.bump, THREE.NoColorSpace),
+      loadImageTexture(BRIDGE_OIL_BASIN_GUTTER_ASSET_URLS.emberAlbedo, THREE.SRGBColorSpace),
     ]);
-    disposables.push(albedo, roughness, bump);
+    disposables.push(albedo, roughness, bump, emberAlbedo);
 
     if (isDisposed()) {
       for (const d of disposables) d.dispose();
@@ -114,6 +117,8 @@ export async function loadBridgeOilBasinGutterAsset(
     });
     const emberMaterial = new THREE.MeshStandardMaterial({
       name: 'bridge_oil_basin_ember_beds_built',
+      map: emberAlbedo,
+      emissiveMap: emberAlbedo,
       color: 0x4a1d08,
       emissive: new THREE.Color(0xff9c2e),
       emissiveIntensity: templateEmberMat.emissiveIntensity,
