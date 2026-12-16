@@ -5,7 +5,11 @@ import {
   computeDoorwayHeapEyeClearance,
   ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M,
 } from './index';
-import { computeEscapeNightBlend, ESCAPE_NIGHT_SPEC } from './nightSky';
+import {
+  computeEscapeNightBlend,
+  ESCAPE_NIGHT_SPEC,
+  EscapeNightAtmosphereController,
+} from './nightSky';
 import { ESCAPE_DUST_SHEETS } from './spec';
 import { buildFrontUnit } from '../front/index';
 import { WalkSimulation, buildFullRouteScript } from '../../walk/simulation';
@@ -331,5 +335,43 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(computeEscapeNightBlend(true, 0.27, 4.6)).toBe(1);
     // No unlit Area 2 exterior floating fog-band slabs or Area 3 flat ramp cutout remain in ESCAPE_DUST_SHEETS
     expect(ESCAPE_DUST_SHEETS.some((s) => s.areaId === '2' || s.areaId === '3')).toBe(false);
+  });
+
+  it('cools MeshLambertMaterial Tomb Front court ground at night (including async swap) and restores cleanly in daylight (Ruling 538cx)', () => {
+    const scene = new THREE.Scene();
+    const anchor = new THREE.Group();
+    scene.add(anchor);
+
+    const initialMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const courtGround = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(
+      new THREE.PlaneGeometry(4, 4),
+      initialMat,
+    );
+    courtGround.name = 'front_canyon_court_ground';
+    scene.add(courtGround);
+
+    const nightSky = new EscapeNightAtmosphereController(1);
+    nightSky.apply(anchor, 1.0, 1.0);
+    expect(initialMat.color.getHex()).toBe(0x6d788b);
+
+    // Simulate async Browser load swapping front_canyon_court_ground to front_sand_drifts_lambert
+    const lambertMat = new THREE.MeshLambertMaterial({
+      name: 'front_sand_drifts_lambert',
+      color: 0xffffff,
+    });
+    courtGround.material = lambertMat;
+
+    nightSky.apply(anchor, 1.0, 1.0);
+    expect(lambertMat.color.getHex()).toBe(0x6d788b);
+
+    // Restore to daylight -> byte-identical 0xffffff
+    nightSky.apply(anchor, 0.0, 0.0);
+    expect(lambertMat.color.getHex()).toBe(0xffffff);
+    expect(initialMat.color.getHex()).toBe(0xffffff);
+
+    nightSky.dispose();
+    initialMat.dispose();
+    lambertMat.dispose();
+    courtGround.geometry.dispose();
   });
 });
