@@ -5777,6 +5777,38 @@
           "note": "Built by pipeline/burial/build_chamber_haze.py (5.2 x 5.8 m 4x4 subdivided level GLB card + 256x256 lossless linear RGBA ceiling haze WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via chamberHazeAsset.ts; replaces HAZE_FRAG at runtime (-1 live shader program, +0 B first download).",
           "sourceBranch": "candidate/burial-chamber-haze-538bp-494ef",
           "sourceCommit": "f3f92f6c497dcab59c28b3c8ddc6b561a5b8fef4"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.doorway-haze",
+          "name": "Burial chamber doorway haze",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 8; previously unlisted (NO_ROW); replaces PlaneGeometry + DOORWAY_HAZE_FRAG at runtime in src/world/burial/chamber/fire.ts",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_doorway_haze.glb",
+              "sha256": "a16739dc2dcb19f8c625c125ac7ac9f44145936d1124877cf1398d5b0292d551",
+              "bytes": 1236,
+              "script": "pipeline/burial/build_doorway_haze.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_doorway_haze.webp",
+              "sha256": "38ed0a4e7956582d90b9f05e609d1f5cd863a58aa769e3a3c757521fac89b3f4",
+              "bytes": 5382,
+              "script": "pipeline/burial/build_doorway_haze.py"
+            }
+          ],
+          "script": "pipeline/burial/build_doorway_haze.py",
+          "standInSha256": {
+            "src/world/burial/chamber/fire.ts": "d7929f8dec50658dbe2710d96ffcae9cf79a40f2bf3f28320c1187f5b831b840"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_doorway_haze.webp": "pipeline/burial/build_doorway_haze.py"
+          },
+          "note": "Built by pipeline/burial/build_doorway_haze.py (2.16 x 2.54 m vertical GLB card + 256x256 lossless linear RGBA doorway mist WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via doorwayHazeAsset.ts; replaces DOORWAY_HAZE_FRAG at runtime (-1 live shader program, +0 B first download).",
+          "sourceBranch": "candidate/burial-doorway-haze-494ei",
+          "sourceCommit": "f485757f9c81e9020dfb16819fc137f9936a7a7b"
         }
       ]
     },
