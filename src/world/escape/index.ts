@@ -699,6 +699,8 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         geom.sandCurtainsMesh.userData.isStandIn = false;
         materials.dustHazeSheet.map = sandMaps.plume;
         materials.dustHazeSheet.needsUpdate = true;
+        geom.dustSheetsMesh.userData.standin = false;
+        geom.dustSheetsMesh.userData.isStandIn = false;
       }
     }
     if (skyTex) {
