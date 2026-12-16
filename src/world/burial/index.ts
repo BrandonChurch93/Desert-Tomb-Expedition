@@ -23,6 +23,7 @@ import { createBurialTextureAtlas } from './textures';
 import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
 import { loadBurialOilBasins, type LoadedBurialOilBasins } from './chamber/oilBasinsAsset';
+import { loadBurialChestsAsset, type LoadedBurialChests } from './chamber/chestsAsset';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
@@ -450,6 +451,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   };
 
   let loadedOilBasins: LoadedBurialOilBasins | null = null;
+  let loadedChests: LoadedBurialChests | null = null;
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
@@ -460,15 +462,21 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.oilBasins] load failed:', err);
             return null;
           }),
+          loadBurialChestsAsset(group).catch((err) => {
+            console.warn('[burial.chests] load failed:', err);
+            return null;
+          }),
         ])
-          .then(([loaded, oilLoaded]) => {
+          .then(([loaded, oilLoaded, chestsLoaded]) => {
             if (disposed) {
               loaded.dispose();
               oilLoaded?.dispose();
+              chestsLoaded?.dispose();
               return null;
             }
             builtChamber = loaded;
             loadedOilBasins = oilLoaded;
+            loadedChests = chestsLoaded;
             hideBurialChamberStaging(built.meshes);
             group.add(loaded.group);
             loaded.group.traverse((o) => {
@@ -562,6 +570,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     builtChamber?.dispose();
     loadedOilBasins?.dispose();
     loadedOilBasins = null;
+    loadedChests?.dispose();
+    loadedChests = null;
     trenchFire?.dispose();
     loadedMummy?.dispose();
     loadedMummy = null;
