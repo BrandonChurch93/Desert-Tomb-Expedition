@@ -5789,6 +5789,38 @@
           "note": "Built by pipeline/burial/build_chamber_haze.py (5.2 x 5.8 m 4x4 subdivided level GLB card + 256x256 lossless linear RGBA ceiling haze WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via chamberHazeAsset.ts; replaces HAZE_FRAG at runtime (-1 live shader program, +0 B first download).",
           "sourceBranch": "candidate/burial-chamber-haze-538bp-494ef",
           "sourceCommit": "f3f92f6c497dcab59c28b3c8ddc6b561a5b8fef4"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.floor-rubble-scatter",
+          "name": "Burial chamber floor rubble and charcoal debris scatter",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 8; previously unlisted procedural OctahedronGeometry scatter (NO_ROW); replaced by 180 faceted fractured-limestone rubble chips (2,880 tris, 1 draw call) + 128x128 weathered limestone WebP albedo",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_floor_rubble.glb",
+              "sha256": "636cadf7c5592783689b1de24f1243a1921ae6266cdaed03f3337e2f7d63ea81",
+              "bytes": 76112,
+              "script": "pipeline/burial/build_floor_rubble.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_floor_rubble_albedo.webp",
+              "sha256": "eb5bf8754e6678ee6ecc25c1228d09c83b57a92b323f55fc6ee0aaab146f6f4b",
+              "bytes": 3970,
+              "script": "pipeline/burial/build_floor_rubble.py"
+            }
+          ],
+          "script": "pipeline/burial/build_floor_rubble.py",
+          "standInSha256": {
+            "src/world/burial/chamber/loader.ts": "bdbba71a4050147e9b2cb0a3fdddb2bfaf1a88c18b1cd03ebb94a25439dc30bf"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_floor_rubble_albedo.webp": "pipeline/burial/build_floor_rubble.py"
+          },
+          "note": "Deterministic pure-Python builder (pipeline/burial/build_floor_rubble.py, zero bpy, 2-run SHA-256 identical) generating 180 fractured-limestone rubble chips grounded to dais/step/floor planes (76,112 B GLB, 1,800 verts, 2,880 tris, 1 draw call) + 128x128 sRGB WebP albedo (3,970 B); replaces procedural OctahedronGeometry + mergeGeometries in src/world/burial/chamber/loader.ts (0 B first download, 0 new shader programs).",
+          "sourceBranch": "candidate/burial-floor-rubble-494ei",
+          "sourceCommit": "f485757f9c81e9020dfb16819fc137f9936a7a7b"
         }
       ]
     },
