@@ -137,6 +137,40 @@ describe('public/assets/burial/chamber (Area 8 hall and sarcophagus, built in Bl
     expect(base.max[1]).toBeCloseTo(BURIAL_SARCOPHAGUS.boxCentre[1] + BURIAL_SARCOPHAGUS.boxSize[1] / 2, 3);
   });
 
+  it('mounts the south-wall bronze sconce clear of the west doorway jamb and flush with the inner south wall', () => {
+    const buf = readFileSync(resolve(DIR, manifest.meshes.burial_chamber.glb));
+    const jsonLen = buf.readUInt32LE(12);
+    const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8')) as GlbJson & {
+      bufferViews: { byteOffset?: number; byteStride?: number }[];
+      accessors: { bufferView: number; byteOffset?: number; count: number }[];
+    };
+    const binStart = 20 + jsonLen + 8;
+    const bronzePrim = gltf.meshes[0].primitives.find(
+      (p) => gltf.materials[p.material].name === 'burial_bronze',
+    );
+    expect(bronzePrim).toBeDefined();
+    const posAcc = gltf.accessors[bronzePrim!.attributes.POSITION];
+    const bv = gltf.bufferViews[posAcc.bufferView];
+    const offset = binStart + (bv.byteOffset ?? 0) + (posAcc.byteOffset ?? 0);
+    const stride = bv.byteStride ?? 12;
+
+    let sconceCount = 0;
+    let maxX = -Infinity;
+    let maxZ = -Infinity;
+    for (let i = 0; i < posAcc.count; i++) {
+      const x = buf.readFloatLE(offset + i * stride);
+      const z = buf.readFloatLE(offset + i * stride + 8);
+      if (z > -105.5) {
+        sconceCount++;
+        if (x > maxX) maxX = x;
+        if (z > maxZ) maxZ = z;
+      }
+    }
+    expect(sconceCount).toBe(260);
+    expect(maxX).toBeLessThanOrEqual(-1.65);
+    expect(maxZ).toBeLessThanOrEqual(-105.02 + 1e-4);
+  });
+
   it('hides only the staging it stands in for, and the lid still slides with a built lid hung under its group', () => {
     const unit = buildBurialUnit({ seed: 8080, tier: 'rough' });
     const hidden = hideBurialChamberStaging(unit.meshes);

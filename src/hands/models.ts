@@ -18,6 +18,7 @@ import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
 import { loadMpfbHandModel, type HandMapDetail, type LoadedMpfbHand } from './loader';
 import { getSharedFlameMaps } from './flameMaps';
 import { ensureHeroToolUpgradedInBrowser } from './heroLoader';
+import { setHeldMetalNightBlend } from './nearLightKnee';
 import {
   computeHandWallTuck,
   computeTorchOutdoorDaylightFactor,
@@ -2032,6 +2033,11 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
     }
 
     if (this.visible && this.position.lengthSq() > 1e-6) {
+      let anc: THREE.Object3D = this;
+      while (anc.parent) anc = anc.parent;
+      const nb = typeof anc.userData?.escapeNightBlend === 'number' ? anc.userData.escapeNightBlend : 0;
+      setHeldMetalNightBlend(nb);
+
       syncDynamicStoneObstacles(this);
       const rawLeft = computeHandWallTuck(
         this.matrixWorld,

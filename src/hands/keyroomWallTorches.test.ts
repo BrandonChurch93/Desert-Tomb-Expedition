@@ -6,12 +6,14 @@ import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { RAMP_WALL_TORCH_PART_ID } from '../world/ramp/wallTorchLoader';
 import {
   KEYROOM_LEGACY_TORCH_MESH_NAMES,
+  WALL_HOLDER_BACKPLATE_LOCAL_Z,
+  computeKeyroomBracketPlacement,
   computeKeyroomTorchPlacement,
   hideKeyroomLegacyTorchMeshes,
 } from './keyroomWallTorches';
 
-describe('keyroomWallTorches (Ruling 538bv)', () => {
-  it('hides all 5 code-built Key Room torch shaft and flame meshes without altering lights', () => {
+describe('keyroomWallTorches (Rulings 538bv & 538cf)', () => {
+  it('hides all 6 code-built Key Room torch bracket, shaft, and flame meshes without altering lights', () => {
     const unit = buildKeyroomUnit({ seed: 1922, torchesLit: true });
     try {
       const beforeLights = unit.lights.map((l) => ({
@@ -23,6 +25,7 @@ describe('keyroomWallTorches (Ruling 538bv)', () => {
 
       const hiddenCount = hideKeyroomLegacyTorchMeshes(unit.group);
       expect(hiddenCount).toBe(KEYROOM_LEGACY_TORCH_MESH_NAMES.length);
+      expect(KEYROOM_LEGACY_TORCH_MESH_NAMES).toContain('keyroom_chains_iron');
 
       for (const name of KEYROOM_LEGACY_TORCH_MESH_NAMES) {
         const obj = unit.group.getObjectByName(name);
@@ -43,15 +46,23 @@ describe('keyroomWallTorches (Ruling 538bv)', () => {
     }
   });
 
-  it('computes finite wall-seated placements for both Key Room wall torches', () => {
+  it('computes finite wall-seated placements for both made brackets and torches', () => {
     expect(KEYROOM_TORCHES.length).toBe(2);
     for (const spec of KEYROOM_TORCHES) {
-      const p = computeKeyroomTorchPlacement(spec);
-      for (const v of [...p.position, ...p.rotation]) {
+      const bp = computeKeyroomBracketPlacement(spec);
+      const tp = computeKeyroomTorchPlacement(spec);
+      for (const v of [...bp.position, ...bp.rotation, ...tp.position, ...tp.rotation]) {
         expect(Number.isFinite(v)).toBe(true);
       }
-      expect(p.position[0]).toBeCloseTo(spec.bracketPos[0], 5);
-      expect(p.position[2]).toBeCloseTo(spec.bracketPos[2], 5);
+      // Backplate at local z = WALL_HOLDER_BACKPLATE_LOCAL_Z seats flush on the room wall (x=+1.40 or z=-70.00)
+      const [nx, , nz] = spec.wallNormal;
+      const backX = bp.position[0] + nx * WALL_HOLDER_BACKPLATE_LOCAL_Z;
+      const backZ = bp.position[2] + nz * WALL_HOLDER_BACKPLATE_LOCAL_Z;
+      if (nx !== 0) expect(backX).toBeCloseTo(1.4, 3);
+      if (nz !== 0) expect(backZ).toBeCloseTo(-70.0, 3);
+      // Torch shaft centers horizontally on the bracket socket cup
+      expect(tp.position[0]).toBeCloseTo(bp.position[0], 5);
+      expect(tp.position[2]).toBeCloseTo(bp.position[2], 5);
     }
   });
 

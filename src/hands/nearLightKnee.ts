@@ -107,11 +107,65 @@ export function evaluateTorchSelfLight(input: TorchSelfLightEvalInput): TorchSel
 interface TrackedEntry {
   shareUniform: { value: number };
   burningUniform: { value: number };
+  nightBlendUniform: { value: number };
   share: number;
+  role: TorchSelfLightRole;
+  material: THREE.MeshStandardMaterial;
+  baseEnvMapIntensity: number;
 }
 
 const tracked = new Set<TrackedEntry>();
 let flameBurning = false;
+let heldMetalNightBlend = 0;
+
+/** Remaining sky-reflection share on held metal at full night escape (blend = 1). */
+export const HELD_METAL_NIGHT_ENV_FLOOR_TOOL = 0.12;
+export const HELD_METAL_NIGHT_ENV_FLOOR_TORCH = 0.30;
+
+/**
+ * Pure-TS sky-reflection scale for held metal materials as night escape ramps in (`0..1`).
+ * Returns exact `baseEnvMapIntensity` when `nightBlend <= 0` so daylight renders are unchanged.
+ */
+export function computeHeldMetalEnvIntensity(
+  baseEnvMapIntensity: number,
+  role: TorchSelfLightRole,
+  nightBlend: number,
+): number {
+  const b = Math.max(0, Math.min(1, Number.isFinite(nightBlend) ? nightBlend : 0));
+  if (b <= 0) return baseEnvMapIntensity;
+  if (role === 'tool') {
+    return baseEnvMapIntensity * (1 - (1 - HELD_METAL_NIGHT_ENV_FLOOR_TOOL) * b);
+  }
+  if (role === 'torch') {
+    return baseEnvMapIntensity * (1 - (1 - HELD_METAL_NIGHT_ENV_FLOOR_TORCH) * b);
+  }
+  return baseEnvMapIntensity;
+}
+
+/** Returns the current night-escape blend `[0, 1]` applied to held metal materials. */
+export function getHeldMetalNightBlend(): number {
+  return heldMetalNightBlend;
+}
+
+/**
+ * Scales sky/IBL reflection and cool night-light bias on held metal tools down smoothly as
+ * `scene.userData.escapeNightBlend` ramps `0 -> 1`, restoring exact daylight values at `0`.
+ */
+export function setHeldMetalNightBlend(blend: number): void {
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(blend) ? blend : 0));
+  if (clamped === heldMetalNightBlend) return;
+  heldMetalNightBlend = clamped;
+  for (const entry of tracked) {
+    entry.nightBlendUniform.value = clamped;
+    if (entry.role === 'tool' || entry.role === 'torch') {
+      entry.material.envMapIntensity = computeHeldMetalEnvIntensity(
+        entry.baseEnvMapIntensity,
+        entry.role,
+        clamped,
+      );
+    }
+  }
+}
 
 /** Returns whether the carried torch flame is currently marked burning for shader-only self-light terms. */
 export function isCarriedFlameBurning(): boolean {
@@ -161,17 +215,34 @@ export function applyNearLightKnee(
   const isTorchUniform = { value: isTorchRole };
   const isHandUniform = { value: isHandRole };
   const bounceUniform = { value: bounceGain };
+  const nightBlendUniform = { value: heldMetalNightBlend };
+  const baseEnvMapIntensity = material.envMapIntensity;
 
   if (share !== 1 || role !== 'none') {
-    tracked.add({ shareUniform, burningUniform, share });
+    tracked.add({
+      shareUniform,
+      burningUniform,
+      nightBlendUniform,
+      share,
+      role,
+      material,
+      baseEnvMapIntensity,
+    });
+    if (heldMetalNightBlend > 0 && (role === 'tool' || role === 'torch')) {
+      material.envMapIntensity = computeHeldMetalEnvIntensity(
+        baseEnvMapIntensity,
+        role,
+        heldMetalNightBlend,
+      );
+    }
   }
   material.userData.nearLightKneeCeiling = ceiling;
   material.userData.nearLightShare = share;
   material.userData.torchSelfLightRole = role;
   // All role and chromaKeep differences are passed as uniforms (uIsTorchRole, uIsHandRole,
-  // uTorchHeadBurnGain, uTorchBounceGain, uChromaKeep), so every near-light-kneed material
+  // uTorchHeadBurnGain, uTorchBounceGain, uChromaKeep, uNightBlend), so every near-light-kneed material
   // produces identical GLSL and can share one compiled WebGL program per base material type.
-  material.customProgramCacheKey = () => 'near_light_knee_v8';
+  material.customProgramCacheKey = () => 'near_light_knee_v9';
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNearLightKnee = uniform;
     shader.uniforms.uNearLightShare = shareUniform;
@@ -181,6 +252,7 @@ export function applyNearLightKnee(
     shader.uniforms.uIsHandRole = isHandUniform;
     shader.uniforms.uTorchBounceGain = bounceUniform;
     shader.uniforms.uChromaKeep = chromaKeepUniform;
+    shader.uniforms.uNightBlend = nightBlendUniform;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -205,6 +277,7 @@ uniform float uIsTorchRole;
 uniform float uIsHandRole;
 uniform float uTorchBounceGain;
 uniform float uChromaKeep;
+uniform float uNightBlend;
 varying vec3 vTorchSelfLocalPos;
 varying vec3 vTorchSelfWorldNormal;
 void main() {`,
@@ -563,6 +636,23 @@ void main() {`,
           torchSidePow * (baseAlb * 0.095 + 0.036 * metalRim + cordMask * cordCrest * 0.038) * vec3(1.46, 0.57, 0.09) +
           ndhP32 * metalRim * scrapedBevel * (0.28 + 0.72 * baseAlb) * 0.095 * vec3(1.28, 1.08, 0.84)
         );
+      }
+    }
+  }
+  if (uNightBlend > 0.001 && uIsHandRole < 0.5) {
+    float nMetal = smoothstep(0.18, 0.62, metalnessFactor);
+    if (nMetal > 0.001) {
+      float warmMax = max(outgoingLight.r, outgoingLight.g);
+      float excessBlue = max(0.0, outgoingLight.b - warmMax);
+      float coolBias = smoothstep(0.0, 0.06, excessBlue);
+      float w = uNightBlend * nMetal;
+      // Suppress cobalt-blue night sky / moonlight reflection on held forged iron
+      outgoingLight.b -= excessBlue * (0.95 * w);
+      outgoingLight.g -= max(0.0, outgoingLight.g - outgoingLight.r) * (0.35 * w * coolBias);
+      outgoingLight *= 1.0 - 0.52 * w * coolBias;
+      if (uTorchBurning > 0.5 && uIsTorchRole < 0.5) {
+        float ironL = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+        outgoingLight += (ironL * 0.24 + 0.008) * w * vec3(1.22, 0.68, 0.22);
       }
     }
   }

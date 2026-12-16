@@ -142,9 +142,20 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
           }
           // Entry Ramp wall torches (z = -15.22, -20.18, -25.14; all other minor-kit geometry lies at z <= -39)
           // are superseded by the sculpted GLB wall torches in src/world/ramp/wallTorchLoader.ts (Ruling 513d C6).
-          // Collapse those 3 superseded sconce clusters behind the mural wall plane without touching any portal or Key Room sconce.
+          // Collapse those 3 superseded sconce clusters behind the mural wall plane without touching any portal.
           if (vz > -27.0) {
             pos.setX(i, (vx < 0 ? -1 : 1) * 2.28);
+            changed = true;
+          }
+          // Key Room wall torches (right wall [1.3, -1.68, -67.4], far wall [-1.49, -1.86, -69.9];
+          // portals 4 & 5 lie strictly within |x| <= 0.6) are superseded by the made forged-iron wall
+          // brackets and wall torches in src/hands/keyroomWallTorches.ts (Rulings 538bv & 538cf).
+          // Collapse both legacy sconce clusters behind the Key Room sandstone walls without touching any portal.
+          if (vx >= 1.1 && vx <= 1.45 && vy >= -2.05 && vy <= -1.45 && vz >= -67.65 && vz <= -67.15) {
+            pos.setX(i, 1.46);
+            changed = true;
+          } else if (vx >= -1.7 && vx <= -1.25 && vy >= -2.05 && vy <= -1.45 && vz >= -70.05 && vz <= -69.7) {
+            pos.setZ(i, -70.06);
             changed = true;
           }
         }

@@ -278,6 +278,26 @@ describe('wallClearance (hand/tool doorway tuck)', () => {
       expect(r.offsetZ).toBeGreaterThanOrEqual(rawR.offsetZ);
     }
 
+    // Centered 1.0 m Gallery <-> Key Room doorway in both directions (Ruling 538cj #2):
+    // hands tuck gently inward clear of both jambs without pulling sleeves off-frame (offsetZ <= 0.06 m).
+    const centered1m: [string, [number, number, number], [number, number, number]][] = [
+      ['Gallery -> Key Room centered', [0, -1.85, -70.6], [0, -1.85, -67.0]],
+      ['Key Room -> Gallery centered', [0, -1.85, -69.6], [0, -1.85, -74.0]],
+    ];
+    for (const [label, pos, tgt] of centered1m) {
+      const m = cameraMatrix(pos, tgt);
+      const rawL = computeHandWallTuck(m, 'left', -0.22, -0.11, -0.54);
+      const rawR = computeHandWallTuck(m, 'right', 0.22, -0.11, -0.52);
+      const [l, r] = enforceHandPairSeparation(rawL, rawR, -0.22, 0.22);
+      expect(l.offsetZ, `${label} left Z`).toBeLessThanOrEqual(0.06);
+      expect(r.offsetZ, `${label} right Z`).toBeLessThanOrEqual(0.06);
+      expect(l.offsetY, `${label} left Y`).toBeGreaterThanOrEqual(-0.025);
+      expect(r.offsetY, `${label} right Y`).toBeGreaterThanOrEqual(-0.025);
+      // Both outer tool edges remain strictly clear of the |x| = 0.50 m stone jambs
+      expect(-0.22 + l.offsetX - 0.09, `${label} left jamb clear`).toBeGreaterThan(-0.48);
+      expect(0.22 + r.offsetX + 0.09, `${label} right jamb clear`).toBeLessThan(0.48);
+    }
+
     // Open room (Gallery centre) must return exact unchanged references (0 px diff guarantee)
     const mGallery = cameraMatrix([0, -1.85, -78.0], [0, -1.9, -88.0]);
     const rawL = computeHandWallTuck(mGallery, 'left', -0.24, -0.22, -0.36);

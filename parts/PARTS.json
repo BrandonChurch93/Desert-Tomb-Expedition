@@ -1603,7 +1603,11 @@
             },
             {
               "path": "src/world/corridors/corridorsLoader.ts",
-              "sha256": "6e4e61874c195af3639f6e2ef58c8c41ab5be7084f0d370b97b912d398b67a31"
+              "sha256": "896ab0e71184d36b22695b1952b71f92f8c8c65b2834a2b794109919809dc778"
+            },
+            {
+              "path": "src/hands/keyroomWallTorches.ts",
+              "sha256": "c649b4ad426bc80dbe4ae836cc41517beefd7fe91233d4134519b9d2dffdfd78"
             }
           ],
           "standInSha256": {
@@ -1618,7 +1622,7 @@
             "gallery",
             "escape"
           ],
-          "note": "Built: deterministic sculpted wall torch + forged wrought-iron escutcheon bracket + hammered antique-bronze cup + embers GLB (ramp_wall_torch.glb) + 4 WebP PBR maps + sculpted 3D flame GLB (ramp_wall_torch_flame.glb) reusing shared hosted flame maps (/assets/shared/flame/); 207,430 B deferred, 0 B first download, 0 new shaders.",
+          "note": "Built: deterministic sculpted wall torch + forged wrought-iron escutcheon bracket + hammered antique-bronze cup + embers GLB (ramp_wall_torch.glb) + 4 WebP PBR maps + sculpted 3D flame GLB (ramp_wall_torch_flame.glb) reusing shared hosted flame maps (/assets/shared/flame/); Area 6 Key Room wall torches & forged-iron wall brackets loaded via src/hands/keyroomWallTorches.ts reusing hands.iron-wall-torch-holders (torch_holder_wall.glb + holder_iron_{albedo,normal,orm}.webp), hiding code-built keyroom_chains_iron and collapsing the 2 legacy Key Room sconces in corridors_portals_minor; +0 B site, +0 B first download, 0 new shaders, 0 light changes (Rulings 538bv & 538cf).",
           "sourceBranch": "candidate/ramp-wall-torches-513d-494bk",
           "sourceCommit": "05d794ba81d681184a6d4a5dc3d77e64adfbb61a"
         },
@@ -5426,7 +5430,7 @@
           "files": [
             {
               "path": "public/assets/burial/chamber/burial_chamber.glb",
-              "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574"
+              "sha256": "6120d0ba0d8e096c267848a41d84eea768cda55257f49afea017f928309c1a99"
             },
             {
               "path": "public/assets/burial/chamber/burial_stone_albedo.png",
@@ -5514,7 +5518,7 @@
           "files": [
             {
               "path": "public/assets/burial/chamber/burial_chamber.glb",
-              "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574"
+              "sha256": "6120d0ba0d8e096c267848a41d84eea768cda55257f49afea017f928309c1a99"
             },
             {
               "path": "public/assets/burial/chamber/burial_stone_albedo.png",
@@ -5672,7 +5676,7 @@
           "files": [
             {
               "path": "public/assets/burial/chamber/burial_chamber.glb",
-              "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574"
+              "sha256": "6120d0ba0d8e096c267848a41d84eea768cda55257f49afea017f928309c1a99"
             },
             {
               "path": "public/assets/burial/chamber/burial_bronze_albedo.png",

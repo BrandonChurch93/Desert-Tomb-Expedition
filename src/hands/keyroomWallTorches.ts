@@ -1,25 +1,36 @@
-// Made GLB + WebP PBR wall-torch attachment for Area 6 Key Room (`ramp.wall-torches-in-holders`, Ruling 538bv).
-// Reuses the existing made ramp wall-torch GLBs, WebP PBR maps, and shared hosted flame maps
-// (0 B new assets, 0 B first download, 0 new shader programs, 0 light changes).
-// Hides the Key Room's code-built shaft and flame meshes by name without editing src/world/keyroom/geometry.ts.
+// Made GLB + WebP PBR wall-torch & forged-iron wall-bracket attachment for Area 6 Key Room
+// (`ramp.wall-torches-in-holders`, Rulings 538bv & 538cf).
+// Reuses the existing made ramp wall-torch GLBs, WebP PBR maps, shared hosted flame maps, and
+// Hands forged-iron wall-holder GLB + WebP PBR maps (0 B new assets, 0 B first download,
+// 0 new shader programs, 0 light changes).
+// Hides the Key Room's code-built iron brackets (`keyroom_chains_iron`), shaft, and flame meshes
+// by name without editing src/world/keyroom/geometry.ts.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { getSharedFlameMaps } from './flameMaps';
+import { TORCH_HOLDER_GLB_URLS, TORCH_HOLDER_MAP_URLS } from './torchHolderLoader';
 import {
   RAMP_WALL_TORCH_ASSET_URLS,
   RAMP_WALL_TORCH_PART_ID,
 } from '../world/ramp/wallTorchLoader';
 import { KEYROOM_TORCHES, KEYROOM_TORCH_LIGHT } from '../world/keyroom/spec';
 
-/** Code-built Key Room wall-torch meshes replaced by the made model (hidden by name). */
+/** Code-built Key Room wall-torch bracket, shaft, and flame meshes replaced by made models (hidden by name). */
 export const KEYROOM_LEGACY_TORCH_MESH_NAMES = [
+  'keyroom_chains_iron',
   'keyroom_torch_shafts_wood',
   'keyroom_torch_flame_core_0',
   'keyroom_torch_flame_outer_0',
   'keyroom_torch_flame_core_1',
   'keyroom_torch_flame_outer_1',
 ] as const;
+
+/** Local Z coordinate of the wall-facing backplate in public/assets/hands/torch_holder_wall.glb. */
+export const WALL_HOLDER_BACKPLATE_LOCAL_Z = -0.167;
+
+/** Distance from each Key Room torch bracketPos to the chamber wall surface along -wallNormal. */
+const KEYROOM_BRACKET_WALL_OFFSET = 0.12;
 
 export interface LoadedKeyroomWallTorches {
   readonly group: THREE.Group;
@@ -69,8 +80,30 @@ export function hideKeyroomLegacyTorchMeshes(keyroomGroup: THREE.Object3D): numb
 }
 
 /**
+ * Compute world transform for each made forged-iron wall holder (`torch_holder_wall.glb`) so its
+ * diamond-tipped backplate (local z = -0.167) seats flush against the Key Room sandstone wall and
+ * its tapered socket cup projects into the room along `wallNormal`.
+ */
+export function computeKeyroomBracketPlacement(
+  spec: (typeof KEYROOM_TORCHES)[number],
+): {
+  position: [number, number, number];
+  rotation: [number, number, number];
+} {
+  const [bx, by, bz] = spec.bracketPos;
+  const [nx, , nz] = spec.wallNormal;
+  // Backplate at local z = -0.167 sits flush on the wall (bx - nx * 0.12) when origin is at
+  // bx + nx * (0.167 - 0.12) = bx + nx * 0.047.
+  const inwardShift = -WALL_HOLDER_BACKPLATE_LOCAL_Z - KEYROOM_BRACKET_WALL_OFFSET;
+  return {
+    position: [bx + nx * inwardShift, by - 0.03, bz + nz * inwardShift],
+    rotation: [0, Math.atan2(nx, nz), 0],
+  };
+}
+
+/**
  * Compute world transform for each Key Room wall torch so the made shaft seats cleanly through the
- * existing iron wall ring at `bracketPos` and the sculpted flame rises at `flamePos`.
+ * made forged-iron wall holder socket cup and the sculpted flame rises at `flamePos`.
  */
 export function computeKeyroomTorchPlacement(
   spec: (typeof KEYROOM_TORCHES)[number],
@@ -80,18 +113,19 @@ export function computeKeyroomTorchPlacement(
 } {
   const [bx, by, bz] = spec.bracketPos;
   const [nx, , nz] = spec.wallNormal;
-  // Slight inward tilt matching the original wall-mounted torch shaft; Y offset seats the cup & flame
-  // right where the original wrapped head and soot plume meet.
+  const inwardShift = -WALL_HOLDER_BACKPLATE_LOCAL_Z - KEYROOM_BRACKET_WALL_OFFSET;
+  // Slight inward tilt matching the original wall-mounted torch shaft; shifted along wallNormal to
+  // seat directly inside the made iron wall holder socket cup.
   return {
-    position: [bx, by + 0.06, bz],
+    position: [bx + nx * inwardShift, by + 0.06, bz + nz * inwardShift],
     rotation: [nz * 0.14, Math.atan2(-nz, nx), -nx * 0.14],
   };
 }
 
 /**
- * Load the made wall-torch GLBs, WebP PBR maps, and shared flame maps, attach them to `keyroomGroup`,
- * hide the code-built `keyroom_torch_*` meshes by name, and mirror the existing Key Room torch lights
- * (read-only; never modifies any light).
+ * Load the made wall-torch GLBs, WebP PBR maps, shared flame maps, and made forged-iron wall-holder
+ * GLB + WebP PBR maps, attach them to `keyroomGroup`, hide the code-built `keyroom_chains_iron` and
+ * `keyroom_torch_*` meshes by name, and mirror the existing Key Room torch lights (read-only).
  */
 export async function loadKeyroomWallTorches(
   keyroomGroup: THREE.Group,
@@ -101,13 +135,28 @@ export async function loadKeyroomWallTorches(
   const texLoader = new THREE.TextureLoader();
   const flameMaps = getSharedFlameMaps();
 
-  const [torchTemplate, flameTemplate, albedo, normal, roughness, emissive] = await Promise.all([
+  const [
+    torchTemplate,
+    flameTemplate,
+    bracketTemplate,
+    albedo,
+    normal,
+    roughness,
+    emissive,
+    holderAlbedo,
+    holderNormal,
+    holderOrm,
+  ] = await Promise.all([
     loadGlb(gltfLoader, RAMP_WALL_TORCH_ASSET_URLS.torchGlb),
     loadGlb(gltfLoader, RAMP_WALL_TORCH_ASSET_URLS.flameGlb),
+    loadGlb(gltfLoader, TORCH_HOLDER_GLB_URLS.wall),
     loadTexture(texLoader, RAMP_WALL_TORCH_ASSET_URLS.albedo, true),
     loadTexture(texLoader, RAMP_WALL_TORCH_ASSET_URLS.normal, false),
     loadTexture(texLoader, RAMP_WALL_TORCH_ASSET_URLS.roughness, false),
     loadTexture(texLoader, RAMP_WALL_TORCH_ASSET_URLS.emissive, true),
+    loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.albedo, true),
+    loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.normal, false),
+    loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.orm, false),
     flameMaps.ready,
   ]);
 
@@ -184,20 +233,61 @@ export async function loadKeyroomWallTorches(
     toneMapped: false,
   });
 
+  for (const t of [holderAlbedo, holderNormal, holderOrm]) {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    t.needsUpdate = true;
+  }
+
+  const ironHolderMat = new THREE.MeshStandardMaterial({
+    name: 'keyroom_wall_torch_iron_bracket_mat',
+    color: 0xffffff,
+    map: holderAlbedo,
+    normalMap: holderNormal,
+    normalScale: new THREE.Vector2(1.15, 1.15),
+    aoMap: holderOrm,
+    aoMapIntensity: 0.72,
+    roughnessMap: holderOrm,
+    roughness: 1.0,
+    metalnessMap: holderOrm,
+    metalness: 1.0,
+    side: THREE.FrontSide,
+  });
+
   const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [
     albedo,
     normal,
     roughness,
     emissive,
+    holderAlbedo,
+    holderNormal,
+    holderOrm,
     woodMat,
     bronzeMat,
     emberMat,
     flameTongueMat,
     flameCoreMat,
+    ironHolderMat,
   ];
 
-  // Collect shaft, bronze cup, and embers from ramp_wall_torch.glb (omit iron bracket because
-  // Key Room already has its own mounted wall bracket + curved iron holder ring at bracketPos).
+  // Collect made forged-iron wall holder geometry matching Hands torch_holder_wall.glb
+  const bracketGeos: THREE.BufferGeometry[] = [];
+  bracketTemplate.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const oldMat = mesh.material;
+    if (Array.isArray(oldMat)) {
+      for (const m of oldMat) m.dispose();
+    } else if (oldMat) {
+      oldMat.dispose();
+    }
+    bracketGeos.push(mesh.geometry);
+    disposables.push(mesh.geometry);
+  });
+
+  // Collect shaft, bronze cup, and embers from ramp_wall_torch.glb (iron bracket comes from
+  // torch_holder_wall.glb above so Key Room brackets match the room's made iron wall holder).
   const torchGeos: { name: string; geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];
   torchTemplate.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
@@ -242,6 +332,22 @@ export async function loadKeyroomWallTorches(
 
   for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
     const spec = KEYROOM_TORCHES[i];
+    const bracketPlacement = computeKeyroomBracketPlacement(spec);
+    const bracketGroup = new THREE.Group();
+    bracketGroup.name = `keyroom_${spec.id}_bracket_built`;
+    bracketGroup.position.set(...bracketPlacement.position);
+    bracketGroup.rotation.set(...bracketPlacement.rotation);
+    bracketGroup.userData = { ...tagUserData };
+    for (let bi = 0; bi < bracketGeos.length; bi++) {
+      const bm = new THREE.Mesh(bracketGeos[bi], ironHolderMat);
+      bm.name = `keyroom_${spec.id}_iron_bracket_${bi}`;
+      bm.castShadow = true;
+      bm.receiveShadow = true;
+      bm.userData = { ...tagUserData };
+      bracketGroup.add(bm);
+    }
+    root.add(bracketGroup);
+
     const placement = computeKeyroomTorchPlacement(spec);
     const holder = new THREE.Group();
     holder.name = `keyroom_${spec.id}_built`;

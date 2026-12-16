@@ -8,12 +8,18 @@ import {
   TORCH_HEAD_BURN_GAIN,
   HANDS_SLEEVE_FLOOR_BOUNCE_GAIN,
   TOOLS_SLEEVE_FLOOR_BOUNCE_GAIN,
+  HELD_METAL_NIGHT_ENV_FLOOR_TOOL,
+  HELD_METAL_NIGHT_ENV_FLOOR_TORCH,
   applyNearLightKnee,
+  computeHeldMetalEnvIntensity,
   evaluateTorchSelfLight,
+  getHeldMetalNightBlend,
   isCarriedFlameBurning,
   nearLightKneeScale,
   setCarriedFlameBurning,
+  setHeldMetalNightBlend,
 } from './nearLightKnee';
+import { buildExplorerHandsPair } from './models';
 
 describe('near-light knee for hands and held tools', () => {
   it('never lets a channel reach the ceiling, however strong the light', () => {
@@ -55,7 +61,7 @@ describe('near-light knee for hands and held tools', () => {
     expect(shader.fragmentShader.match(/uniform float uNearLightKnee;/g)?.length).toBe(1);
     expect(shader.fragmentShader.indexOf('kneeMax')).toBeLessThan(shader.fragmentShader.indexOf('#include <opaque_fragment>'));
     expect(material.emissive.getHex()).toBe(0);
-    expect(material.customProgramCacheKey()).toBe('near_light_knee_v8');
+    expect(material.customProgramCacheKey()).toBe('near_light_knee_v9');
   });
 
   it('shares one program cache key across torch and tool roles while keeping independent uniforms', () => {
@@ -201,6 +207,44 @@ describe('near-light knee for hands and held tools', () => {
         const shareOfLitSide = sleeveFloorBounceLinear / litSideDiffuse;
         expect(shareOfLitSide).toBeLessThanOrEqual(TORCH_BOUNCE_MAX_SHARE);
       }
+    }
+  });
+
+  it('scales held metal envMapIntensity down smoothly in night escape and restores exact daylight values at blend 0', () => {
+    expect(computeHeldMetalEnvIntensity(1.05, 'tool', 0)).toBe(1.05);
+    expect(computeHeldMetalEnvIntensity(1.05, 'tool', 1)).toBeCloseTo(1.05 * HELD_METAL_NIGHT_ENV_FLOOR_TOOL, 6);
+    expect(computeHeldMetalEnvIntensity(0.82, 'torch', 0)).toBe(0.82);
+    expect(computeHeldMetalEnvIntensity(0.82, 'torch', 1)).toBeCloseTo(0.82 * HELD_METAL_NIGHT_ENV_FLOOR_TORCH, 6);
+    expect(computeHeldMetalEnvIntensity(0.28, 'hand', 1)).toBe(0.28);
+
+    const pryMat = new THREE.MeshStandardMaterial({ envMapIntensity: 1.05 });
+    const handMat = new THREE.MeshStandardMaterial({ envMapIntensity: 0.28 });
+    applyNearLightKnee(pryMat, 0.82, TOOLS_BESIDE_FLAME_SHARE, 'tool', 0.65);
+    applyNearLightKnee(handMat, NEAR_LIGHT_KNEE_CEILING, HANDS_UNDER_BASKET_SHARE, 'hand');
+
+    const scene = new THREE.Scene();
+    const pair = buildExplorerHandsPair({ deferMpfbLoad: true });
+    pair.root.visible = true;
+    pair.root.position.set(0, 1.65, 10);
+    scene.add(pair.root);
+
+    try {
+      scene.userData.escapeNightBlend = 1;
+      pair.root.updateMatrixWorld(true);
+      expect(getHeldMetalNightBlend()).toBe(1);
+      expect(pryMat.envMapIntensity).toBeCloseTo(1.05 * HELD_METAL_NIGHT_ENV_FLOOR_TOOL, 6);
+      expect(handMat.envMapIntensity).toBe(0.28);
+
+      scene.userData.escapeNightBlend = 0;
+      pair.root.updateMatrixWorld(true);
+      expect(getHeldMetalNightBlend()).toBe(0);
+      expect(pryMat.envMapIntensity).toBe(1.05);
+      expect(handMat.envMapIntensity).toBe(0.28);
+    } finally {
+      setHeldMetalNightBlend(0);
+      pair.dispose();
+      pryMat.dispose();
+      handMat.dispose();
     }
   });
 });

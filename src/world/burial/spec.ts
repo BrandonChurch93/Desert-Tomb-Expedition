@@ -224,7 +224,7 @@ export const BURIAL_BRAZIERS: readonly Vec3[] = [
   [2.35, -3.5, -109.25],
 ];
 
-export const BURIAL_WALL_TORCH_HOLDER: Vec3 = [-1.42, -2.05, -105.08];
+export const BURIAL_WALL_TORCH_HOLDER: Vec3 = [-1.92, -1.82, -105.10];
 
 /** Two dark shimmering coin/rubble heaps left and right of the dais (layout solids). */
 export const BURIAL_DARK_HEAPS: readonly { readonly centre: Vec3; readonly size: Vec3 }[] = [
