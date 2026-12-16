@@ -2635,6 +2635,39 @@
           "note": "Ruling 512m #4 / 533b 2(b): sculpted 3D sagging catenary cobweb drapes (cobwebs.glb, 576 tris, 22,448 B) + 384x384 RGBA gossamer filament map (cobwebs_albedo.png, 53,507 B) + companion normal/orm PNGs (507 B), 76,462 B hosted total, 0 B first download, zero new shaders.",
           "sourceBranch": "candidate/treasury-cobwebs-model-533b-494ca",
           "sourceCommit": "e8656c7c9c5ff0f3a13d4476fad3c88a6ef98b6c"
+        },
+        {
+          "unit": "treasury",
+          "id": "treasury.wall-dust-veil",
+          "name": "Brushable dust veil over the carved relief wall",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 4a; replaces code-built PlaneGeometry + untextured wallDustVeil material (Ruling 509g / 534f(1))",
+          "files": [
+            {
+              "path": "public/assets/treasury/wall_dust_veil.glb",
+              "sha256": "446897e5c0a4af75e75225aea82624a1f84d8b302fb7337dc90aa7d2c5c945dc"
+            },
+            {
+              "path": "public/assets/treasury/wall_dust_veil_albedo.png",
+              "sha256": "955823b4b588d20857e0104b635da79ac06350e8cb2ccaf3789790d065943f31"
+            },
+            {
+              "path": "pipeline/blender/treasury/build_wall_dust_veil.py",
+              "sha256": "27ff2ec3d6336b75250a3e6eaa653dda0cedc15efc2567d48e8785f2e522365c"
+            },
+            {
+              "path": "src/world/treasury/wallDustVeilAsset.ts",
+              "sha256": "b4c8bae673c10db76086057508b3d5d735e757ad8bef7aa2efd8c7111c645cf2"
+            }
+          ],
+          "standInSha256": {
+            "src/world/treasury/geometry.ts": "94c70742318a8fc7cb507675bfab54c942503f77ccbd8328129e9bb2232f4fc1",
+            "src/world/treasury/materials.ts": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7"
+          },
+          "note": "Deterministic 64-tri GLB + data-backed RGBA dust veil map built by pipeline/blender/treasury/build_wall_dust_veil.py (2-run SHA-256 verified), loaded by src/world/treasury/wallDustVeilAsset.ts",
+          "sourceBranch": "candidate/treasury-wall-dust-veil-534f-494df",
+          "sourceCommit": "3764f4aeeb9b777681fd747da6a787817b34c413"
         }
       ]
     },
