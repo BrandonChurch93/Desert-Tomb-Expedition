@@ -268,39 +268,15 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sandMesh.renderOrder = -1;
               group.add(sandMesh);
               hideMeshes(['front_sand_drifts']);
-              // Bind the already-loaded sand_drifts PBR maps onto front_canyon_court_ground in-place
-              // (preserving exact mesh name, geometry, and collision; sharing sandDriftsMat -> +0 shader programs).
+              // Swap the Blender-built sculpted canyon & court ground GLB onto front_canyon_court_ground in-place
+              // (preserving exact mesh name, layout bounds, and Escape night-apron clearances; sharing sandDriftsMat -> +0 shader programs).
               const courtGround = group.getObjectByName('front_canyon_court_ground');
               if (courtGround instanceof THREE.Mesh) {
-                const uv = courtGround.geometry.attributes.uv;
-                if (uv instanceof THREE.BufferAttribute) {
-                  for (let i = 0; i < uv.count; i++) {
-                    const vRaw = Math.abs(uv.getY(i));
-                    const vFrac = vRaw % 2;
-                    const vTri = vFrac <= 1 ? vFrac : 2 - vFrac;
-                    uv.setY(i, 0.006 + 0.484 * vTri);
-                  }
-                  uv.needsUpdate = true;
-                }
-                // Lift unlit MeshBasicMaterial baked vertex colors (~0.15-0.45) to lit MeshLambertMaterial range (~0.85-1.0),
-                // and feather the bent-canyon mouth (z = 23.2..28.6) into Dig Camp's sunlit desert-sand tone.
-                const col = courtGround.geometry.attributes.color;
-                const pos = courtGround.geometry.attributes.position;
-                if (col instanceof THREE.BufferAttribute && pos instanceof THREE.BufferAttribute) {
-                  for (let i = 0; i < col.count; i++) {
-                    const wz = pos.getZ(i);
-                    const u = Math.max(0, Math.min(1, (wz - 23.2) / 5.4));
-                    const m = u * u * (3 - 2 * u);
-                    col.setXYZ(
-                      i,
-                      0.90 + (0.75 - 0.90) * m,
-                      0.86 + (0.85 - 0.86) * m,
-                      0.82 + (1.48 - 0.82) * m,
-                    );
-                  }
-                  col.needsUpdate = true;
-                }
+                courtGround.geometry = sandDriftsAsset.groundGeometry;
                 courtGround.material = sandDriftsMat;
+                const sandStandIn = isPartStandIn('front.sand-drifts-heaps-and-cones');
+                courtGround.userData.standin = sandStandIn;
+                courtGround.userData.isStandIn = sandStandIn;
               }
             }
 

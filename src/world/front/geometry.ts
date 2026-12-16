@@ -409,170 +409,21 @@ function buildGroundAndDrifts(
   const p0 = sandStream.range(0, Math.PI * 2);
   const p1 = sandStream.range(0, Math.PI * 2);
 
-  const sandParts: GeometryPart[] = [];
-
-  // 1. Straight canyon & court floor (exact layout bounds: [0, -1.35, 11.0], [7.0, 0.3, 22.0])
-  // Sits cleanly below front_sand_drifts_hero (minY=-1.27) for z <= 17.5 so zero orange/tan patchwork or z-fighting,
-  // then rises smoothly to y = -1.195 across z = 17.5..22.0 to meet the bent canyon floor seamlessly.
-  const straightFloor = new THREE.BoxGeometry(
-    FRONT_SOLIDS.canyonCourtGround.size[0],
-    FRONT_SOLIDS.canyonCourtGround.size[1],
-    FRONT_SOLIDS.canyonCourtGround.size[2],
-    Math.max(6, Math.floor(segs / 2)),
-    1,
-    Math.max(16, segs),
+  // 1 & 2. Minimal 1-degenerate-triangle placeholder for `front_canyon_court_ground`
+  // (front.sand-drifts-heaps-and-cones). The built sculpted continuous straight + 35-deg bent
+  // canyon sand floor is authored by `pipeline/blender/front/build_canyon_court_ground.py`
+  // and loaded at runtime from `public/assets/front/canyon_court_ground.glb` (Rule 56(iii)).
+  // Preserves exact Area 2 floor bounds (min [-3.5, -1.5, 0.0], max [8.21, -1.2, 31.53]) for synchronous tests.
+  const groundGeom = new THREE.BufferGeometry();
+  groundGeom.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute([-3.5, -1.5, 0.0, 8.21, -1.2, 31.53, 8.21, -1.2, 31.53], 3),
   );
-  const sfPos = straightFloor.attributes.position as THREE.BufferAttribute;
-  const sfUv = straightFloor.attributes.uv as THREE.BufferAttribute;
-  const sfCols = new Float32Array(sfPos.count * 3);
-  const sfCenterZ = FRONT_SOLIDS.canyonCourtGround.centre[2];
-  for (let i = 0; i < sfPos.count; i++) {
-    const x = sfPos.getX(i);
-    const y = sfPos.getY(i);
-    const z = sfPos.getZ(i);
-    const wz = z + sfCenterZ;
-    if (y > 0) {
-      // Smoothly transition from -1.285 under front_sand_drifts_hero (z <= 17.4) to -1.235 in the back canyon (z >= 18.4),
-      // staying 2.0 cm below Escape's night canyon floor apron (-1.215) so zero coplanar golden triangles poke through at night,
-      // then tuck 4 mm under bentFloor (-1.235) across the 35° bend overlap (z = 20.0..21.0) without moving the z = 22.0 edge.
-      const tailT = Math.max(0, Math.min(1, (wz - 17.4) / 1.0));
-      const bendTuck = Math.max(0, Math.min(1, (wz - 20.0) / 1.0));
-      const baseTopLocal = 0.065 + tailT * 0.050 - bendTuck * 0.004; // world y: -1.285 -> -1.235 -> -1.239
-      sfPos.setY(i, baseTopLocal);
-    }
-    // World-space UVs so sand ripples never stretch across the 22 m span
-    sfUv.setXY(i, x / 2.6, wz / 2.6);
-    // Subtle canyon-shadow vertex colors: darker in narrow slot (z=10..17.2), then smoothly matching
-    // bentFloor's shaded inner-bend tone (0.48, tint [0.96, 0.82, 0.68]) across z=17.2..20.2 so no pale triangle appears at z=22
-    const wallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(x) - 0.65) * 0.22);
-    const bendColorU = Math.max(0, Math.min(1, (wz - 17.2) / 3.0));
-    const bendColorT = bendColorU * bendColorU * (3 - 2 * bendColorU);
-    const baseCanyonShade = wz < 9.0 ? 0.96 : 0.68;
-    const canyonShade = baseCanyonShade * (1 - bendColorT) + 0.48 * bendColorT;
-    const s = canyonShade * wallAo;
-    sfCols[i * 3] = s * (1.04 * (1 - bendColorT) + 0.96 * bendColorT);
-    sfCols[i * 3 + 1] = s * (0.96 * (1 - bendColorT) + 0.82 * bendColorT);
-    sfCols[i * 3 + 2] = s * (0.86 * (1 - bendColorT) + 0.68 * bendColorT);
-  }
-  straightFloor.setAttribute('color', new THREE.BufferAttribute(sfCols, 3));
-  straightFloor.computeVertexNormals();
-  sandParts.push({
-    geometry: straightFloor,
-    matrix: makeTransform(
-      FRONT_SOLIDS.canyonCourtGround.centre[0],
-      FRONT_SOLIDS.canyonCourtGround.centre[1],
-      FRONT_SOLIDS.canyonCourtGround.centre[2],
-    ),
-  });
-
-  // 2. Bent canyon floor leg (35° turn out to canyon mouth)
-  const bentFloor = new THREE.BoxGeometry(
-    FRONT_SOLIDS.canyonBentGround.size[0],
-    FRONT_SOLIDS.canyonBentGround.size[1],
-    FRONT_SOLIDS.canyonBentGround.size[2],
-    10,
-    1,
-    Math.max(10, Math.floor(segs / 2)),
-  );
-  const bfPos = bentFloor.attributes.position as THREE.BufferAttribute;
-  const bfUv = bentFloor.attributes.uv as THREE.BufferAttribute;
-  const bfCols = new Float32Array(bfPos.count * 3);
-  // Redistribute existing Z rows non-uniformly so the feathered sand tongue bridges Camp's straight
-  // 35-deg edge (z_local = 4.40 -> [4.589, 28.553]) and tucks beneath Camp's sand apron along an
-  // organic wind-ripple contour (z_local up to 5.45) with zero added vertices/triangles.
-  const bfMaxZLocal = 5.45;
-  const bfSin = Math.sin(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
-  const bfCos = Math.cos(FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD);
-  const bfCx = FRONT_SOLIDS.canyonBentGround.centre[0];
-  const bfCz = FRONT_SOLIDS.canyonBentGround.centre[2];
-  const smoothstep01 = (e0: number, e1: number, v: number): number => {
-    const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
-    return t * t * (3 - 2 * t);
-  };
-  for (let i = 0; i < bfPos.count; i++) {
-    let x = bfPos.getX(i);
-    let y = bfPos.getY(i);
-    const zOrig = bfPos.getZ(i);
-    const uZ = Math.max(0, Math.min(1, (zOrig + 4.8) / 9.6));
-    const z = -4.8 + (bfMaxZLocal + 4.8) * (1 - Math.pow(1 - uZ, 1.45));
-    bfPos.setZ(i, z);
-    // Widen inner-bend apron (z_local <= -0.5) so bentFloor tucks behind the inner-bend walls without exposing a pale side triangle
-    const innerFlare = smoothstep01(0, 1, (-0.5 - z) / 2.5);
-    // Widen outer-mouth apron (z_local >= 1.2) so bentFloor tucks cleanly beneath the flaring slot-canyon walls and Camp cliff bases
-    const mouthFlare = smoothstep01(1.2, 4.35, z);
-    if (innerFlare > 0 || mouthFlare > 0) {
-      x = x * (1 + innerFlare * 0.52 + mouthFlare * 1.95);
-      bfPos.setX(i, x);
-    }
-    // Keep inner bent corridor (z <= 1.5) at y = -1.235 (2.0 cm below Escape's night floor apron at -1.215,
-    // flush with straightFloor in daylight), then rise smoothly to y = -1.200 across z = 1.5..3.2 toward the mouth.
-    if (y > 0) {
-      const innerNightDrop = 1.0 - smoothstep01(1.5, 3.2, z);
-      y -= innerNightDrop * 0.035;
-      // Gently taper bentFloor's -z_local lip (z = -4.8..-3.8) 4 mm under straightFloor (-1.235) to eliminate any diagonal step
-      if (z < -3.8) {
-        const lipT = Math.max(0, Math.min(1, (-3.8 - z) / 1.0));
-        y -= lipT * 0.004;
-      }
-    }
-    // Keep bentFloor flush with Camp's y = -1.2002 sand apron through the 35-deg mouth line (z = 4.40),
-    // then gently tuck beneath Camp's floor across z = 4.40..5.25 with zero sawtooth facets or added triangles.
-    if (y > 0 && z > 4.25) {
-      const diveT = smoothstep01(4.36, 5.15, z);
-      y += 0.0015 * (1 - diveT) - diveT * 0.024;
-    }
-    // Tuck bentFloor's flared outer side-wings (|x| > 2.15 m, outside the walkable mouth corridor)
-    // 4.5 cm below Escape's night s13bSpillGeo (-1.235) and s13bApronGeo (-1.215) so no sharp
-    // ribbed floor strip pokes past the canyon-mouth boulders at night while daylight stays flush (D9).
-    if (y > 0 && z > 2.4 && Math.abs(x) > 2.15) {
-      const sideT = smoothstep01(2.15, 3.15, Math.abs(x)) * smoothstep01(2.4, 3.4, z);
-      y -= sideT * 0.045;
-    }
-    bfPos.setY(i, y);
-    // World-space UVs matching straightFloor with uniform scale so sand ripples stay crisp with zero stretching
-    const wx = bfCx + x * bfCos + z * bfSin;
-    const wz = bfCz - x * bfSin + z * bfCos;
-    bfUv.setXY(i, wx / 2.6, wz / 2.6);
-    // Shaded bend (-z_local) warming smoothly into golden sunlit desert sand at the canyon mouth (+z_local)
-    const mouthS = smoothstep01(-4.8, 4.8, z);
-    // Grounding contact AO hugging both flanking bent canyon cliff bases (|x| ~ 1.10 m), eased at the inner bend join
-    // and eased out past z = 4.35 where the feathered tongue meets Camp's open sand apron
-    const joinFade = smoothstep01(-4.8, -2.2, z);
-    const openMouthEase = 1 - smoothstep01(3.8, 4.8, z) * 0.72;
-    const wallS = smoothstep01(0.28, 1.16, Math.abs(x));
-    const straightWallAo = 1.0 - Math.min(0.28, Math.max(0, Math.abs(wx) - 0.65) * 0.22);
-    const bentWallAo = 1.0 - wallS * (0.58 - mouthS * 0.14) * openMouthEase;
-    const wallAo = straightWallAo * (1 - joinFade) + bentWallAo * joinFade;
-    // Subtle wind-scoured sand drift variation along the corridor floor (eased at inner bend join)
-    const drift = (Math.sin(z * 0.85 + x * 1.1) * 0.032 + Math.cos(z * 1.9 - x * 0.7) * 0.018) * joinFade;
-    // Continuous warm golden-ochre feather from inner canyon throat (z=-2.8) to Camp's sand apron (z=4.5+)
-    const s = Math.max(0.18, (0.45 + mouthS * 0.15 + drift) * wallAo);
-    const rTint = 0.96 + mouthS * 0.12 - wallS * 0.04 * joinFade;
-    const gTint = 0.82 + mouthS * 0.05 - wallS * 0.06 * joinFade;
-    const bTint = 0.68 - mouthS * 0.11 - wallS * 0.07 * joinFade;
-    const seamS = smoothstep01(-2.8, 4.50, z);
-    const rFea = 1.0 + (0.455 - 1.0) * seamS;
-    const gFea = 1.0 + (0.270 - 1.0) * seamS;
-    const bFea = 1.0 + (0.195 - 1.0) * seamS;
-    bfCols[i * 3] = Math.min(1.0, s * rTint * rFea);
-    bfCols[i * 3 + 1] = Math.min(0.95, s * gTint * gFea);
-    bfCols[i * 3 + 2] = Math.min(0.85, s * bTint * bFea);
-  }
-  bentFloor.setAttribute('color', new THREE.BufferAttribute(bfCols, 3));
-  bentFloor.computeVertexNormals();
-  sandParts.push({
-    geometry: bentFloor,
-    matrix: makeTransform(
-      FRONT_SOLIDS.canyonBentGround.centre[0],
-      FRONT_SOLIDS.canyonBentGround.centre[1],
-      FRONT_SOLIDS.canyonBentGround.centre[2],
-      0,
-      FRONT_SOLIDS.canyonBentGround.turnYDeg * DEG2RAD,
-      0,
-    ),
-  });
-
-  const groundGeom = mergeGeometryParts(sandParts);
+  groundGeom.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  groundGeom.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 1, 1, 1], 2));
+  groundGeom.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3));
+  groundGeom.computeBoundingBox();
+  groundGeom.computeBoundingSphere();
   const groundMesh = tagFrontMesh(
     new THREE.Mesh(groundGeom, materials.rippledSand),
     'Canyon and court ground',

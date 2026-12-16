@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const SAND_DRIFTS_ASSET_PATHS = {
   glb: '/assets/front/sand_drifts.glb',
+  groundGlb: '/assets/front/canyon_court_ground.glb',
   albedo: '/assets/front/sand_drifts_albedo.png',
   normal: '/assets/front/sand_drifts_normal.png',
   orm: '/assets/front/sand_drifts_orm.png',
@@ -13,6 +14,7 @@ export const SAND_DRIFTS_ASSET_PATHS = {
 
 export interface LoadedSandDriftsAsset {
   readonly geometry: THREE.BufferGeometry;
+  readonly groundGeometry: THREE.BufferGeometry;
   readonly albedoMap: THREE.Texture;
   readonly normalMap: THREE.Texture;
   readonly ormMap: THREE.Texture;
@@ -64,8 +66,9 @@ function loadGlbGeometry(url: string): Promise<THREE.BufferGeometry> {
 
 export async function loadSandDriftsAsset(): Promise<LoadedSandDriftsAsset> {
   const texLoader = new THREE.TextureLoader();
-  const [geometry, albedoMap, normalMap, ormMap] = await Promise.all([
+  const [geometry, groundGeometry, albedoMap, normalMap, ormMap] = await Promise.all([
     loadGlbGeometry(SAND_DRIFTS_ASSET_PATHS.glb),
+    loadGlbGeometry(SAND_DRIFTS_ASSET_PATHS.groundGlb),
     loadTexture(texLoader, SAND_DRIFTS_ASSET_PATHS.albedo, true),
     loadTexture(texLoader, SAND_DRIFTS_ASSET_PATHS.normal, false),
     loadTexture(texLoader, SAND_DRIFTS_ASSET_PATHS.orm, false),
@@ -73,11 +76,13 @@ export async function loadSandDriftsAsset(): Promise<LoadedSandDriftsAsset> {
 
   return {
     geometry,
+    groundGeometry,
     albedoMap,
     normalMap,
     ormMap,
     dispose: () => {
       geometry.dispose();
+      groundGeometry.dispose();
       albedoMap.dispose();
       normalMap.dispose();
       ormMap.dispose();
