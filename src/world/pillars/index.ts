@@ -606,13 +606,15 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       }
 
       const sealRelY = PILLARS_FAR_DOOR.sealCentre[1] - PILLARS_FAR_DOOR.leafLeftCentre[1];
-      const leafL = byName.get('far_door_leaf_left');
-      const leafR = byName.get('far_door_leaf_right');
+      const leafL = byName.get('far_door_left_leaf') ?? byName.get('far_door_leaf_left');
+      const leafR = byName.get('far_door_right_leaf') ?? byName.get('far_door_leaf_right');
       const sealL = byName.get('sun_seal_left');
       const sealR = byName.get('sun_seal_right');
 
       if (leafL) {
         leafL.material = slabMat;
+        leafL.castShadow = true;
+        leafL.receiveShadow = true;
         tagBaked(leafL, 'pillars_far_door_left_leaf_baked');
         built.farDoorLeftPivot.userData.bakedDoorLeafLoaded = true;
         for (const c of built.farDoorLeftPivot.children) {
@@ -623,6 +625,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       }
       if (leafR) {
         leafR.material = slabMat;
+        leafR.castShadow = true;
+        leafR.receiveShadow = true;
+        // Mirror on X so the baked sun-seal halo and meeting seam face symmetrically inward at x = 0.
+        leafR.scale.set(-1, 1, 1);
         tagBaked(leafR, 'pillars_far_door_right_leaf_baked');
         built.farDoorRightPivot.userData.bakedDoorLeafLoaded = true;
         for (const c of built.farDoorRightPivot.children) {
