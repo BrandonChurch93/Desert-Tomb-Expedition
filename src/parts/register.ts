@@ -134,6 +134,8 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['ramp_trap_stone', 'ramp.raised-trap-stone'],
 
   // Pillars (Area 4)
+  ['corridors_portals_major', 'pillars.sandstone-block-walls'],
+  ['corridors_portals_minor', 'pillars.sandstone-block-walls'],
   ['hall_pillars', 'pillars.painted-gilded-columns-and-pillars'],
   ['pillars_gilded_columns', 'pillars.painted-gilded-columns-and-pillars'],
   ['gilded_tomb_door', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
