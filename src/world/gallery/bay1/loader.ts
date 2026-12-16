@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../../parts/register';
+import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 import {
   applyGalleryFireLight,
   computeBakeTint,
@@ -119,7 +120,7 @@ export async function loadGalleryBay1(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const king1MetaRes = await fetch(`${baseUrl}/fires_left2_king1.json`);
+  const king1MetaRes = await fetch(resolveHostedAssetUrl(`${baseUrl}/fires_left2_king1.json`));
   if (!king1MetaRes.ok) {
     throw new Error(`Failed to load King 1 lightmap metadata: ${king1MetaRes.status}`);
   }
@@ -144,7 +145,7 @@ export async function loadGalleryBay1(
   ]) {
     if (multiSheets) break;
     try {
-      const sheetsRes = await fetch(`${sheetsBase}/sheets.json`);
+      const sheetsRes = await fetch(resolveHostedAssetUrl(`${sheetsBase}/sheets.json`));
       if (sheetsRes.ok) {
         const sheetsDoc = (await sheetsRes.json()) as {
           model?: string;

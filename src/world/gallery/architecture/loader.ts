@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 import { createSouthDoorwayScissor } from './doorwayScissor';
 import { createShellLinerFromModel, GALLERY_SHELL_LINER } from './shellLiner';
 import {
@@ -689,7 +690,7 @@ function loadTexture(
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
-  const res = await fetch(url);
+  const res = await fetch(resolveHostedAssetUrl(url));
   if (!res.ok) return null;
   return (await res.json()) as T;
 }
