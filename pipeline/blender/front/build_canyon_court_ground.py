@@ -137,32 +137,35 @@ def build_bent_grid() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         z_loc = -4.8 + (BENT_MAX_Z_LOCAL + 4.8) * (1.0 - math.pow(1.0 - uz, 1.45))
         inner_flare = smoothstep(0.0, 1.0, (-0.5 - z_loc) / 2.5)
         mouth_flare = smoothstep(1.2, 4.35, z_loc)
-        flare_mult = 1.0 + inner_flare * 0.52 + mouth_flare * 1.95
+        flare_mult = 1.0 + inner_flare * 0.52 + mouth_flare * 0.55
 
         # Inner night-apron clearance (z_loc <= 1.5 stays at -1.235, rises to -1.200 across z_loc = 1.5..3.2)
         inner_night_drop = 1.0 - smoothstep(1.5, 3.2, z_loc)
         lip_t = smoothstep(-3.6, -4.8, z_loc)
-        mouth_dive = 0.0
-        if z_loc > 4.25:
-            dive_t = smoothstep(4.36, 5.15, z_loc)
-            mouth_dive = 0.0015 * (1.0 - dive_t) - dive_t * 0.024
 
-        # Sculpted ripple envelope: full inside bent canyon, damped cleanly to 0 at mouth seam (z_loc = 4.30) & -z lip
-        ripple_env = smoothstep(-3.6, -2.3, z_loc) * (1.0 - smoothstep(3.6, 4.30, z_loc))
+        # Sculpted ripple envelope: full inside bent canyon, damped cleanly to 0 at mouth seam (z_loc = 3.85) & -z lip
+        ripple_env = smoothstep(-3.6, -2.3, z_loc) * (1.0 - smoothstep(3.15, 3.85, z_loc))
         # Subtle talus banking against canyon wall bases (active in corridor, damped at open mouth & inner join)
-        bank_env = smoothstep(-3.0, -1.5, z_loc) * (1.0 - smoothstep(3.1, 4.1, z_loc))
+        bank_env = smoothstep(-3.0, -1.5, z_loc) * (1.0 - smoothstep(2.9, 3.8, z_loc))
 
         for ix, xn in enumerate(x_norm):
             idx = iz * nx + ix
             x_loc = xn * (sx * 0.5) * flare_mult
 
-            # Base top height (exact match to geometry.ts: cy + sy*0.5 = -1.200)
-            y_base = (cy + sy * 0.5) - inner_night_drop * 0.035 - lip_t * 0.008 + mouth_dive
+            # Organic rippled mouth dive past z_loc ~ 4.45 so the canyon floor stays flush across
+            # Dig Camp's mouth edge (z_loc = 4.40) and then tucks cleanly underneath open sand.
+            dive_start = 4.55 + 0.24 * math.sin(x_loc * 3.1 + 0.7)
+            dive_t = smoothstep(dive_start, dive_start + 0.85, z_loc)
+            mouth_dive = 0.003 * (1.0 - dive_t) - dive_t * 0.038
 
-            # Outer side-wing tuck below Escape night s13bSpillGeo / s13bApronGeo (|x_loc| > 2.15, z_loc > 2.4)
+            # Base top height (exact match to geometry.ts: cy + sy*0.5 = -1.200)
+            y_base = (cy + sy * 0.5) - inner_night_drop * 0.035 + mouth_dive
+
+            # Tuck outer side wings under the canyon-mouth cliff cheeks (|x_loc| > 1.55) so
+            # no pale edge tabs protrude beside the walls while the full mouth width blends seamlessly.
             side_tuck = 0.0
-            if z_loc > 2.4 and abs(x_loc) > 2.15:
-                side_tuck = smoothstep(2.15, 3.15, abs(x_loc)) * smoothstep(2.4, 3.4, z_loc) * 0.045
+            if z_loc > 3.0 and abs(x_loc) > 1.55:
+                side_tuck = smoothstep(1.55, 2.05, abs(x_loc)) * smoothstep(3.0, 4.2, z_loc) * 0.085
 
             # Sculpted 3D wind-blown sand ripples + organic cross-corridor dune undulation
             ripple = (

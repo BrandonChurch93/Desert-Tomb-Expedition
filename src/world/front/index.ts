@@ -279,6 +279,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sandMesh.castShadow = false;
               sandMesh.receiveShadow = false;
               sandMesh.renderOrder = -1;
+              const sandStandIn = isPartStandIn('front.sand-drifts-heaps-and-cones');
+              sandMesh.userData.standin = sandStandIn;
+              sandMesh.userData.isStandIn = sandStandIn;
+              sandMesh.userData.unit = FRONT_UNIT;
+              sandMesh.userData.areaId = FRONT_AREA_ID;
               group.add(sandMesh);
               hideMeshes(['front_sand_drifts']);
               // Swap the Blender-built sculpted canyon & court ground GLB onto front_canyon_court_ground in-place
@@ -287,7 +292,6 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               if (courtGround instanceof THREE.Mesh) {
                 courtGround.geometry = sandDriftsAsset.groundGeometry;
                 courtGround.material = sandDriftsMat;
-                const sandStandIn = isPartStandIn('front.sand-drifts-heaps-and-cones');
                 courtGround.userData.standin = sandStandIn;
                 courtGround.userData.isStandIn = sandStandIn;
               }
