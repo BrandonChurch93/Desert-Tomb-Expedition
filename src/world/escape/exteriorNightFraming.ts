@@ -828,23 +828,26 @@ function createNightSandSpillTexture(seed: number): THREE.Texture | null {
       const crestBoost = crestPos * 1.8 + Math.pow(crestPos, 1.8) * 3.2;
 
       // Broad organic alpha feather:
-      // - Full opacity inside the bent canyon floor (lz <= 6.8, wz <= 29.3 m) so
+      // - Full opacity inside the bent canyon floor (lz <= 5.2, wz <= 28.0 m) so
       //   front_canyon_court_ground never pokes through in walk-out approach frames
-      // - Smooth organic wind-swept dissolve across lz = 6.2..13.2 (wz ~ 28.8..34.5 m)
-      //   right into camp_sand_ground with zero Z-buffer boundary or side-wedge seam
-      const edgeNoise = (nEdge(tu, tv) - 0.5) * 2.2;
+      // - Smooth organic wind-swept dissolve across lz = 5.0..10.5 and |lx| = 1.3..3.5
+      //   strictly inside the flat y = -1.20 valley of camp_sand_dunes.glb so rising
+      //   flank dunes (y > -1.145 at |lx| >= 3.8) never slice a diagonal Z-buffer seam
+      //   across the night sand path (Ruling 538cc #1).
+      const edgeNoise = (nEdge(tu, tv) - 0.5) * 1.4;
       const contourWarp =
-        Math.sin(lx * 0.46 + 0.4) * 1.25 +
-        Math.cos(lx * 0.92 - 0.5) * 0.65 +
+        Math.sin(lx * 0.46 + 0.4) * 0.95 +
+        Math.cos(lx * 0.92 - 0.5) * 0.50 +
         edgeNoise;
-      const frontAlpha = 1.0 - smooth01(6.2 + contourWarp * 0.5, 13.2 + contourWarp * 0.85, lz);
+      const frontAlpha = 1.0 - smooth01(5.0 + contourWarp * 0.45, 10.4 + contourWarp * 0.65, lz);
       const backAlpha = smooth01(-5.4, -3.2, lz);
-      const leftOpenMask = smooth01(6.0, 10.0, lz);
-      const leftAlpha = 1.0 - smooth01(1.8 + edgeNoise * 0.5, 5.8 + edgeNoise * 0.7, lx) * leftOpenMask;
-      const rightOpenMask = smooth01(8.5, 12.5, lz);
+      const flankOpenMask = smooth01(2.2, 5.4, lz);
+      const leftAlpha =
+        (1.0 - smooth01(2.8, 3.65, lx)) *
+        (1.0 - smooth01(1.2 + edgeNoise * 0.35, 3.25 + edgeNoise * 0.35, lx) * flankOpenMask);
       const rightAlpha =
-        (1.0 - smooth01(6.8, 7.9, -lx)) *
-        (1.0 - smooth01(2.2 + edgeNoise * 0.5, 6.4 + edgeNoise * 0.7, -lx) * rightOpenMask);
+        (1.0 - smooth01(2.8, 3.65, -lx)) *
+        (1.0 - smooth01(1.2 + edgeNoise * 0.35, 3.25 + edgeNoise * 0.35, -lx) * flankOpenMask);
       const alpha = Math.max(0, Math.min(1, frontAlpha * backAlpha * leftAlpha * rightAlpha));
 
       const idx = (py * size + px) * 4;
@@ -1271,14 +1274,15 @@ varying vec3 vMrEmisAdd;`,
 
   // -------------------------------------------------------------------------
   // 1. Slot-canyon cliffs framing escape.s13a (seals left & right sky gaps
-  //    beside the tomb facade while keeping |x| < 3.1 m completely open).
+  //    beside the tomb facade while staying strictly behind front_slot_canyon_walls
+  //    so no floating grey slab pokes into the court look-back, Ruling 538cc #3).
   //    Merged into a single mesh to save 3 draw calls on escape.s13a.
   // -------------------------------------------------------------------------
   const s13aCliffSpecs: Array<[number, number, number, number, number, number, number, number, number]> = [
-    [5.2, 13.5, 16.5, +1, (seed ^ 101) >>> 0, -5.85, 4.4, 8.0, 0.08],
-    [5.2, 13.5, 16.5, -1, (seed ^ 202) >>> 0, 5.75, 4.4, 7.6, -0.06],
-    [3.4, 11.0, 7.2, +1, (seed ^ 303) >>> 0, -4.85, 3.2, 13.6, -0.14],
-    [3.4, 11.0, 7.2, -1, (seed ^ 404) >>> 0, 4.85, 3.2, 13.6, 0.14],
+    [5.2, 13.5, 16.5, +1, (seed ^ 101) >>> 0, -7.65, 4.4, 8.0, 0.08],
+    [5.2, 13.5, 16.5, -1, (seed ^ 202) >>> 0, 7.55, 4.4, 7.6, -0.06],
+    [3.4, 11.0, 7.2, +1, (seed ^ 303) >>> 0, -6.25, 3.2, 13.6, -0.14],
+    [3.4, 11.0, 7.2, -1, (seed ^ 404) >>> 0, 6.25, 3.2, 13.6, 0.14],
   ];
   const s13aCliffParts: THREE.BufferGeometry[] = [];
   for (const [w, h, d, signX, s, px, py, pz, ry] of s13aCliffSpecs) {
