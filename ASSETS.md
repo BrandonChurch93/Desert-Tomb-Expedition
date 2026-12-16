@@ -899,3 +899,9 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 
 - `public/assets/ramp/ceiling_corbels.glb` (88,836 B, 1 draw call) — quantized Entry Ramp ceiling corbels, soffit shadow-reveal lips, doorway jambs/lintels, and brazier cinder scatter replacing procedural `createRampCeilingCorbels()` in `src/world/ramp/loader.ts`.
 - `public/assets/ramp/maps/corbels_albedo.webp` (4,922 B, 128×128 WebP) — carved sandstone corbel albedo texture (`THREE.MeshBasicMaterial`, `0` new shader programs, deferred behind tomb door, `0 B` added to first download).
+
+### Burial Chamber Built Canopic Jars (`burial.canopic-jars`, Ruling 538aj)
+
+- `public/assets/burial/chamber/burial_canopic_jars.glb` (121,712 B, 2,963 verts, 4,170 tris across `burial_canopic_jars_alabaster` and `burial_canopic_gold_accents`, SHA-256 `3b3785601c53977fc621980962ecdce68dcdb2d68f88ddff9dd7decd3c3a5ff2`) — 4 turned Egyptian alabaster canopic jars with deity stopper heads (falcon, jackal, baboon, royal) and gilded trim collars/headdresses, built deterministically by `pipeline/burial/build_canopic_jars.py` (zero `bpy`, 2-run SHA-256 identical).
+- `public/assets/burial/chamber/burial_canopic_alabaster_albedo.webp` (1,912 B, 256×256 sRGB WebP, SHA-256 `dcec4da0bf8c22185040edf7d4a1dc861b81be79b709b5f3d27c7adfe624a71f`) — warm banded Egyptian calcite/alabaster albedo map.
+- Loaded deferred behind the tomb door by `loadBurialCanopicJarsAsset()` in `src/world/burial/chamber/canopicJarsAsset.ts` onto existing `burial_canopic_jars_alabaster` and `burial_canopic_gold_accents` meshes (0 B first download, 0 new shader programs).

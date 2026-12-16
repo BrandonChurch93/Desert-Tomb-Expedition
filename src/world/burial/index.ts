@@ -24,6 +24,7 @@ import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
 import { loadBurialOilBasins, type LoadedBurialOilBasins } from './chamber/oilBasinsAsset';
 import { loadBurialChestsAsset, type LoadedBurialChests } from './chamber/chestsAsset';
+import { loadBurialCanopicJarsAsset, type LoadedBurialCanopicJars } from './chamber/canopicJarsAsset';
 import { loadBurialSmokeVeilAsset } from './chamber/smokeVeilAsset';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
@@ -454,6 +455,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   let loadedOilBasins: LoadedBurialOilBasins | null = null;
   let loadedChests: LoadedBurialChests | null = null;
+  let loadedCanopicJars: LoadedBurialCanopicJars | null = null;
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
@@ -472,19 +474,25 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.smokeVeil] load failed:', err);
             return null;
           }),
+          loadBurialCanopicJarsAsset(group).catch((err) => {
+            console.warn('[burial.canopicJars] load failed:', err);
+            return null;
+          }),
           getSharedFlameMaps().ready,
         ])
-          .then(([loaded, oilLoaded, chestsLoaded, smokeVeilLoaded]) => {
+          .then(([loaded, oilLoaded, chestsLoaded, smokeVeilLoaded, canopicJarsLoaded]) => {
             if (disposed) {
               loaded.dispose();
               oilLoaded?.dispose();
               chestsLoaded?.dispose();
               smokeVeilLoaded?.dispose();
+              canopicJarsLoaded?.dispose();
               return null;
             }
             builtChamber = loaded;
             loadedOilBasins = oilLoaded;
             loadedChests = chestsLoaded;
+            loadedCanopicJars = canopicJarsLoaded;
             hideBurialChamberStaging(built.meshes);
             group.add(loaded.group);
             loaded.group.traverse((o) => {
@@ -580,6 +588,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedOilBasins = null;
     loadedChests?.dispose();
     loadedChests = null;
+    loadedCanopicJars?.dispose();
+    loadedCanopicJars = null;
     trenchFire?.dispose();
     loadedMummy?.dispose();
     loadedMummy = null;
