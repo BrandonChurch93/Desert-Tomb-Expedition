@@ -702,17 +702,52 @@ export function buildBridgeGeometry(
       addBox(parts, [px, baseY + height - 0.1, pz], [radius * 2.4, 0.2, radius * 2.4]);
 
       // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
-      // & painted dado (lower shaft, flanking the fire bowls)
+      // & painted dado (lower shaft, flanking the fire bowls).
+      // Remap UVs into the 3-strip mirror-symmetric baked atlas (Ruling 538s):
+      //   strip 0 [0.01..0.35]: lower dado (baseY + 1.05)
+      //   strip 1 [0.38..0.72]: upper collar (baseY + 3.55)
+      //   strip 2 [0.75..0.99]: flared upper collar (baseY + 4.35)
+      const remapBandUv = (
+        cyl: THREE.CylinderGeometry,
+        vMin: number,
+        vMax: number,
+        mirrorU: boolean,
+      ): THREE.CylinderGeometry => {
+        const uv = cyl.getAttribute('uv');
+        for (let i = 0; i < uv.count; i++) {
+          const u = mirrorU ? 1 - uv.getX(i) : uv.getX(i);
+          const v = vMin + uv.getY(i) * (vMax - vMin);
+          uv.setXY(i, u, v);
+        }
+        uv.needsUpdate = true;
+        return cyl;
+      };
+      const mirrorU = px < 0;
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.05, rSeg),
+        geometry: remapBandUv(
+          new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.05, rSeg),
+          0.38,
+          0.72,
+          mirrorU,
+        ),
         matrix: makeTransform(px, baseY + 3.55, pz),
       });
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.18, radius * 1.02, 0.58, rSeg),
+        geometry: remapBandUv(
+          new THREE.CylinderGeometry(radius * 1.18, radius * 1.02, 0.58, rSeg),
+          0.75,
+          0.99,
+          mirrorU,
+        ),
         matrix: makeTransform(px, baseY + 4.35, pz),
       });
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.15, rSeg),
+        geometry: remapBandUv(
+          new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.15, rSeg),
+          0.01,
+          0.35,
+          mirrorU,
+        ),
         matrix: makeTransform(px, baseY + 1.05, pz),
       });
     }
