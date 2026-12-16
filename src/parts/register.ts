@@ -378,6 +378,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
 
   // Shared dressed props (plainly covered by existing rows)
   ['tomb_prop_camp_journal_lantern', 'camp.oil-lamp-on-the-table'],
+  ['burial_floor_rubble_scatter', 'burial.floor-rubble-scatter'],
   ['tomb_prop_offering_bowl', 'treasury.gold-bowls-and-vessels'],
   ['tomb_prop_scarab_relic', 'treasury.scarabs'],
   ['tomb_prop_urn_terracotta', 'treasury.clay-jars-and-vases'],
