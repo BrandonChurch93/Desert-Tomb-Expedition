@@ -2566,310 +2566,6 @@ export interface LoadedRampArchitecture {
   readonly dispose: () => void;
 }
 
-/**
- * Hairline warm copper-iron rim specular accents hugging the top collar ring, backplate top bevel,
- * and forged rivet bosses of the 3 wall-torch iron brackets so they catch firelight and separate
- * cleanly from the bright ochre mural walls (1 merged draw call, modulated by live wall-torch light).
- */
-function createRampTorchCollarRims(): {
-  group: THREE.Group;
-  material: THREE.MeshBasicMaterial;
-  disposables: { dispose(): void }[];
-} {
-  const group = new THREE.Group();
-  group.name = 'ramp_torch_collar_rims_group';
-  const disposables: { dispose(): void }[] = [];
-
-  const parts: THREE.BufferGeometry[] = [];
-  const tmpColor = new THREE.Color();
-
-  const colorCopperPart = (
-    geo: THREE.BufferGeometry,
-    highlightHex: number,
-    midHex: number,
-    shadowHex: number,
-    inwardX: number,
-  ): THREE.BufferGeometry => {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
-    g.computeVertexNormals();
-    const norm = g.attributes.normal as THREE.BufferAttribute;
-    const cols = new Float32Array(norm.count * 3);
-    const cHi = new THREE.Color(highlightHex);
-    const cMid = new THREE.Color(midHex);
-    const cLo = new THREE.Color(shadowHex);
-    for (let i = 0; i < norm.count; i++) {
-      const nx = norm.getX(i);
-      const ny = norm.getY(i);
-      // Upward-facing top edge catches brightest copper-iron firelight specular;
-      // inward-facing lip catches warm burnished bronze-iron; underside fades into dark wrought iron.
-      const up = Math.max(0, Math.min(1, ny * 0.72 + 0.36));
-      const inwardBias = Math.max(0, nx * inwardX) * 0.25;
-      const t = Math.max(0, Math.min(1, up + inwardBias));
-      if (t >= 0.5) {
-        tmpColor.copy(cMid).lerp(cHi, (t - 0.5) * 2.0);
-      } else {
-        tmpColor.copy(cLo).lerp(cMid, t * 2.0);
-      }
-      cols[i * 3] = tmpColor.r;
-      cols[i * 3 + 1] = tmpColor.g;
-      cols[i * 3 + 2] = tmpColor.b;
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    return g;
-  };
-
-  for (const torch of RAMP_WALL_TORCHES) {
-    const [fx, fy, fz] = torch.firePoint;
-    const isLeft = torch.side === 'left';
-    const inward = isLeft ? 1 : -1;
-    const wallX = isLeft ? -2.25 : 2.25;
-
-    // 1. Hairline warm copper-iron top collar ring rim hugging the upper outer lip of the sconce collar
-    const collarRim = new THREE.TorusGeometry(0.1355, 0.0064, 6, 20);
-    collarRim.rotateX(Math.PI / 2);
-    collarRim.translate(fx, fy - 0.4195, fz);
-    parts.push(colorCopperPart(collarRim, 0xe89e56, 0xa8612e, 0x2c1a0e, inward));
-    collarRim.dispose();
-
-    // 1b. Subtle hammered bronze-iron mid-band rib & lower collar bevel so close-up reverse views
-    // read the semicircular collar band as forged 3D metalwork rather than a flat black silhouette
-    const collarMidRib = new THREE.TorusGeometry(0.1372, 0.0036, 5, 20);
-    collarMidRib.rotateX(Math.PI / 2);
-    collarMidRib.translate(fx, fy - 0.4525, fz);
-    parts.push(colorCopperPart(collarMidRib, 0x9e5e2e, 0x623718, 0x201209, inward));
-    collarMidRib.dispose();
-
-    const collarBotRim = new THREE.TorusGeometry(0.1355, 0.0052, 5, 20);
-    collarBotRim.rotateX(Math.PI / 2);
-    collarBotRim.translate(fx, fy - 0.4855, fz);
-    parts.push(colorCopperPart(collarBotRim, 0x9a592b, 0x5c3316, 0x1e1108, inward));
-    collarBotRim.dispose();
-
-    // 2. Subtle hairline chamfer catchlights along the top cap, vertical side edges, and foot of the wall backplate
-    const capLip = new THREE.BoxGeometry(0.018, 0.0065, 0.122);
-    capLip.translate(wallX + inward * 0.009, fy - 0.1995, fz);
-    parts.push(colorCopperPart(capLip, 0xd88e4a, 0x8f5226, 0x2a180d, inward));
-    capLip.dispose();
-
-    for (const sgn of [-1, 1]) {
-      const sideBevel = new THREE.BoxGeometry(0.0062, 0.454, 0.0054);
-      sideBevel.translate(wallX + inward * 0.0175, fy - 0.430, fz + sgn * 0.0605);
-      parts.push(colorCopperPart(sideBevel, 0x9e5e2e, 0x5e3416, 0x1e1108, inward));
-      sideBevel.dispose();
-    }
-
-    const footLip = new THREE.BoxGeometry(0.018, 0.0055, 0.122);
-    footLip.translate(wallX + inward * 0.009, fy - 0.6605, fz);
-    parts.push(colorCopperPart(footLip, 0x864d24, 0x4e2b13, 0x1b0f07, inward));
-    footLip.dispose();
-
-    // 3. Forged iron rivet boss glints on upper & lower backplate studs
-    for (const dy of [-0.26, -0.60]) {
-      const rivet = new THREE.SphereGeometry(0.0115, 6, 5);
-      rivet.translate(wallX + inward * 0.021, fy + dy, fz);
-      parts.push(colorCopperPart(rivet, 0xda904c, 0x8a4e24, 0x26160b, inward));
-      rivet.dispose();
-    }
-
-    // 4. Forged bronze-iron bevel highlight along the diagonal lower support strut beneath the collar
-    const strutDx = inward * 0.104;
-    const strutDy = 0.124;
-    const strutLen = Math.hypot(strutDx, strutDy);
-    const strutSpine = new THREE.BoxGeometry(0.0085, strutLen, 0.014);
-    strutSpine.rotateZ(-inward * Math.atan2(Math.abs(strutDx), strutDy));
-    strutSpine.translate(wallX + inward * 0.022 + strutDx * 0.5, fy - 0.608 + strutDy * 0.5, fz);
-    parts.push(colorCopperPart(strutSpine, 0x8f5226, 0x552f14, 0x1d1007, inward));
-    strutSpine.dispose();
-  }
-
-  let totalVerts = 0;
-  for (const g of parts) totalVerts += (g.attributes.position as THREE.BufferAttribute).count;
-  const positions = new Float32Array(totalVerts * 3);
-  const colors = new Float32Array(totalVerts * 3);
-  let vOff = 0;
-  for (const g of parts) {
-    const p = g.attributes.position as THREE.BufferAttribute;
-    const c = g.attributes.color as THREE.BufferAttribute;
-    positions.set(p.array as Float32Array, vOff * 3);
-    colors.set(c.array as Float32Array, vOff * 3);
-    vOff += p.count;
-    g.dispose();
-  }
-
-  const mergedGeo = new THREE.BufferGeometry();
-  mergedGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  mergedGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  disposables.push(mergedGeo);
-
-  const material = new THREE.MeshBasicMaterial({
-    vertexColors: true,
-    toneMapped: true,
-  });
-  disposables.push(material);
-
-  const mesh = new THREE.Mesh(mergedGeo, material);
-  mesh.name = 'ramp_torch_collar_rims';
-  mesh.renderOrder = 1;
-  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(mesh);
-
-  return { group, material, disposables };
-}
-
-/**
- * Charred-cedar wooden wall-torch shafts with pitch-soaked linen grip wraps,
- * upper bronze-socket neck cuff, and tapered forged-iron butt finials connecting
- * each wall-torch fire cup down through its wrought-iron sconce collar.
- * CPU-baked texture + vertex colors (1 draw call, zero runtime shader cost).
- */
-function createRampTorchWoodShafts(): {
-  group: THREE.Group;
-  material: THREE.MeshBasicMaterial;
-  disposables: { dispose(): void }[];
-} {
-  const group = new THREE.Group();
-  group.name = 'ramp_torch_wood_shafts_group';
-  const disposables: { dispose(): void }[] = [];
-
-  // CPU-baked 64x128 charred cedar wood grain + diagonal pitch-soaked linen grip wraps
-  const w = 64;
-  const h = 128;
-  const data = new Uint8Array(w * h * 4);
-  for (let y = 0; y < h; y++) {
-    const v = y / (h - 1); // 0 = butt finial, 1 = upper socket under bronze cup
-    for (let x = 0; x < w; x++) {
-      const u = x / (w - 1);
-      // Longitudinal split-cedar grain fibers + subtle knot waviness
-      const fiber =
-        0.52 +
-        0.24 * Math.sin(u * Math.PI * 16.0 + Math.sin(v * Math.PI * 4.0) * 1.1) +
-        0.14 * Math.cos(u * Math.PI * 34.0 + v * 5.0) +
-        0.10 * Math.sin(u * Math.PI * 62.0 - v * 9.0);
-      // Heat charring near the top socket (v > 0.78)
-      const charT = Math.max(0, Math.min(1, (v - 0.76) / 0.24));
-      let r = (108 + 38 * fiber) * (1.0 - 0.48 * charT);
-      let g = (68 + 26 * fiber) * (1.0 - 0.56 * charT);
-      let b = (36 + 15 * fiber) * (1.0 - 0.64 * charT);
-
-      // Pitch-soaked diagonal linen grip wrap bands along the middle shaft (v = 0.28..0.68)
-      if (v >= 0.26 && v <= 0.70) {
-        const bandPhase = (v * 14.0 + u * 2.0) % 1.0;
-        const seam = Math.exp(-(((bandPhase - 0.08) / 0.055) ** 2)) + Math.exp(-(((bandPhase - 0.94) / 0.055) ** 2));
-        const weave = 0.92 + 0.08 * Math.sin(u * Math.PI * 28.0) * Math.cos(v * Math.PI * 44.0);
-        const wrapFade = Math.min(1, (v - 0.26) / 0.04, (0.70 - v) / 0.04);
-        const wr = (82 * weave) * (1.0 - 0.55 * seam);
-        const wg = (58 * weave) * (1.0 - 0.58 * seam);
-        const wb = (35 * weave) * (1.0 - 0.60 * seam);
-        r = r * (1 - wrapFade) + wr * wrapFade;
-        g = g * (1 - wrapFade) + wg * wrapFade;
-        b = b * (1 - wrapFade) + wb * wrapFade;
-      }
-
-      // Dark forged-iron finial sleeve at the very bottom (v < 0.14) and upper bronze cuff (v > 0.90)
-      if (v < 0.14) {
-        const ironFade = Math.min(1, (0.14 - v) / 0.03);
-        const sheen = 0.85 + 0.25 * Math.sin(u * Math.PI * 8.0);
-        r = r * (1 - ironFade) + 52 * sheen * ironFade;
-        g = g * (1 - ironFade) + 42 * sheen * ironFade;
-        b = b * (1 - ironFade) + 34 * sheen * ironFade;
-      } else if (v > 0.89) {
-        const cuffFade = Math.min(1, (v - 0.89) / 0.03);
-        const sheen = 0.88 + 0.22 * Math.cos(u * Math.PI * 10.0);
-        r = r * (1 - cuffFade) + 118 * sheen * cuffFade;
-        g = g * (1 - cuffFade) + 76 * sheen * cuffFade;
-        b = b * (1 - cuffFade) + 40 * sheen * cuffFade;
-      }
-
-      const idx = (y * w + x) * 4;
-      data[idx] = Math.max(0, Math.min(255, Math.round(r)));
-      data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
-      data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
-      data[idx + 3] = 255;
-    }
-  }
-  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.needsUpdate = true;
-  disposables.push(tex);
-
-  const parts: THREE.BufferGeometry[] = [];
-  for (const torch of RAMP_WALL_TORCHES) {
-    const [cx, , cz] = torch.centre;
-    const fy = torch.firePoint[1];
-    const inward = torch.side === 'left' ? 1 : -1;
-
-    // Tapered lathe profile from butt finial (fy - 0.675) up into the bronze cup socket (fy - 0.188)
-    const pts = [
-      new THREE.Vector2(0.004, fy - 0.675), // pointed forged-iron butt finial tip
-      new THREE.Vector2(0.022, fy - 0.635), // finial shoulder
-      new THREE.Vector2(0.026, fy - 0.610), // iron butt ring
-      new THREE.Vector2(0.024, fy - 0.595), // lower cedar stave
-      new THREE.Vector2(0.032, fy - 0.490), // below iron collar
-      new THREE.Vector2(0.038, fy - 0.415), // linen-wrapped mid shaft
-      new THREE.Vector2(0.044, fy - 0.275), // upper wrapped grip
-      new THREE.Vector2(0.049, fy - 0.235), // charred neck below cup
-      new THREE.Vector2(0.060, fy - 0.190), // flared bronze-socket collar tucked into cup base
-    ];
-    const raw = new THREE.LatheGeometry(pts, 12);
-    raw.translate(cx, 0, cz);
-    const geo = raw.index ? raw.toNonIndexed() : raw.clone();
-    raw.dispose();
-    geo.computeVertexNormals();
-
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const norm = geo.attributes.normal as THREE.BufferAttribute;
-    const cols = new Float32Array(pos.count * 3);
-    const yMin = fy - 0.675;
-    const ySpan = 0.485;
-    for (let i = 0; i < pos.count; i++) {
-      const py = pos.getY(i);
-      const nx = norm.getX(i);
-      const ny = norm.getY(i);
-      const hNorm = Math.max(0, Math.min(1, (py - yMin) / ySpan));
-      // Warm downward firelight bounce from the flame above + inward-facing corridor fill vs wall-side shadow
-      const fireWarm = 0.46 + 0.68 * Math.pow(hNorm, 1.35);
-      const faceFill = 0.62 + 0.38 * Math.max(0, nx * inward * 0.75 + ny * 0.45 + 0.25);
-      // Slight shadow pinch right where the iron collar grips the shaft (fy - 0.452)
-      const collarOcc = 1.0 - 0.32 * Math.exp(-(((py - (fy - 0.452)) / 0.045) ** 2));
-      const m = fireWarm * faceFill * collarOcc;
-      cols[i * 3] = Math.min(1.15, m * 1.10);
-      cols[i * 3 + 1] = Math.min(1.05, m * 0.90);
-      cols[i * 3 + 2] = Math.min(0.95, m * 0.66);
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    parts.push(geo);
-  }
-
-  const mergedGeo = mergeGeometries(parts, false);
-  for (const p of parts) p.dispose();
-  if (!mergedGeo) {
-    const emptyMat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true });
-    disposables.push(emptyMat);
-    return { group, material: emptyMat, disposables };
-  }
-  disposables.push(mergedGeo);
-
-  const material = new THREE.MeshBasicMaterial({
-    name: 'ramp_torch_wood_shafts_mat',
-    map: tex,
-    vertexColors: true,
-    toneMapped: true,
-  });
-  disposables.push(material);
-
-  const mesh = new THREE.Mesh(mergedGeo, material);
-  mesh.name = 'ramp_torch_wood_shafts';
-  mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(mesh);
-
-  return { group, material, disposables };
-}
-
 function loadTexture(
   loader: THREE.TextureLoader,
   url: string,
@@ -3158,102 +2854,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             );
         };
         mat.customProgramCacheKey = () => 'ramp.baked.sand.v6';
-      }
-      if (name === 'ramp_bronze') {
-        // Give the 3 tapered wall-torch bronze cups rich dark hammered antique-bronze patina and a crisp firelit
-        // metallic rim catchlight along the upper flared lip, modulated by live wall-torch weights.
-        mat.roughness = 0.26;
-        mat.metalness = 0.78;
-        mat.emissive = new THREE.Color(0xe6963c);
-        mat.emissiveIntensity = 0.74;
-        const baseCompile = mat.onBeforeCompile;
-        mat.onBeforeCompile = (shader, renderer) => {
-          baseCompile(shader, renderer);
-          shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vRampBronzeWPos;\nvarying vec3 vRampBronzeWN;')
-            .replace(
-              '#include <beginnormal_vertex>',
-              `#include <beginnormal_vertex>
-              vRampBronzeWN = normalize( mat3( modelMatrix ) * objectNormal );`,
-            )
-            .replace(
-              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
-              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
-              vRampBronzeWPos = rampWPos;`,
-            );
-          shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vRampBronzeWPos;\nvarying vec3 vRampBronzeWN;')
-            .replace(
-              '#include <map_fragment>',
-              `#include <map_fragment>
-              {
-                float bHam = 0.5 + 0.5 * sin( vRampBronzeWPos.y * 64.0 + vRampBronzeWPos.z * 49.0 )
-                                 * cos( vRampBronzeWPos.x * 57.0 - vRampBronzeWPos.y * 41.0 );
-                // Deep dark hammered antique-bronze body & richer aged patina on the underside of the flared cup collar
-                float bUnder = 1.0 - smoothstep( -0.68, -0.05, vRampBronzeWN.y );
-                diffuseColor.rgb *= vec3( 0.54, 0.42, 0.28 ) * ( 0.80 + 0.36 * bHam ) * mix( 1.0, 0.46, bUnder );
-              }`,
-            )
-            .replace(
-              '#include <emissivemap_fragment>',
-              `#include <emissivemap_fragment>
-              {
-                vec3 bN = normalize( vNormal );
-                vec3 bV = normalize( vViewPosition );
-                float bUp = clamp( vRampBronzeWN.y * 0.5 + 0.5, 0.0, 1.0 );
-                float bFres = pow( 1.0 - clamp( abs( dot( bN, bV ) ), 0.0, 1.0 ), 2.2 );
-                float bHam = 0.80 + 0.20 * sin( vRampBronzeWPos.y * 68.0 + vRampBronzeWPos.z * 51.0 );
-                float bLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.42, 0.0, 1.15 );
-                // Crisp molten-gold metallic firelight glint hugging the upper flared bronze rim, plus warm hammered
-                // antique-bronze grazing sheen along the tapered cup belly so close-up sconces read with 3D form.
-                float bLip = smoothstep( 0.58, 0.94, bUp ) * 1.15
-                           + bFres * smoothstep( 0.16, 0.78, bUp ) * 0.96
-                           + ( 0.16 + 0.24 * pow( clamp( dot( bN, bV ), 0.0, 1.0 ), 3.0 ) ) * smoothstep( 0.14, 0.58, bUp );
-                totalEmissiveRadiance *= vec3( 1.14, 0.72, 0.27 ) * ( bLip * bHam * bLive );
-              }`,
-            );
-        };
-        mat.customProgramCacheKey = () => 'ramp.baked.bronze.v5';
-      }
-      if (name === 'ramp_iron') {
-        // Cycles baked near-zero lightmap texels under the torch cups; keep the vertical forged-iron shaft
-        // deep hand-forged dark iron with a subtle warm bronze-iron firelight sheen along upward bevels.
-        mat.roughness = 0.38;
-        mat.metalness = 0.68;
-        mat.emissive = new THREE.Color(0xc47e42);
-        mat.emissiveIntensity = 0.96;
-        const baseCompile = mat.onBeforeCompile;
-        mat.onBeforeCompile = (shader, renderer) => {
-          baseCompile(shader, renderer);
-          shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWPos;\nvarying vec3 vRampIronWN;')
-            .replace(
-              '#include <beginnormal_vertex>',
-              `#include <beginnormal_vertex>
-              vRampIronWN = normalize( mat3( modelMatrix ) * objectNormal );`,
-            )
-            .replace(
-              'vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );',
-              `vRampDayMod = vec3( rampDepthFade * rampRightWallTame, rampSunPool, rampSlotRim );
-              vRampIronWPos = rampWPos;`,
-            );
-          shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vRampIronWPos;\nvarying vec3 vRampIronWN;')
-            .replace(
-              '#include <emissivemap_fragment>',
-              `#include <emissivemap_fragment>
-              vec3 ironN = normalize( vNormal );
-              vec3 ironV = normalize( vViewPosition );
-              float ironUp = clamp( vRampIronWN.y * 0.5 + 0.5, 0.0, 1.0 );
-              float ironFace = 0.62 + 0.38 * abs( vRampIronWN.z );
-              float ironFres = pow( 1.0 - clamp( abs( dot( ironN, ironV ) ), 0.0, 1.0 ), 2.0 );
-              float ironHam = 0.80 + 0.20 * sin( vRampIronWPos.y * 58.0 + vRampIronWPos.z * 43.0 );
-              float ironLive = clamp( ( uRampA.y + uRampA.z + uRampB.x ) * 0.42, 0.0, 1.15 );
-              float ironFire = ( 0.14 + 0.92 * ironUp * ironUp ) * ironFace + 0.78 * ironFres * ( 0.38 + 0.62 * ironUp );
-              totalEmissiveRadiance *= vec3( 1.06, 0.80, 0.50 ) * ( ironFire * ironHam * ironLive );`,
-            );
-        };
-        mat.customProgramCacheKey = () => 'ramp.baked.iron.v4';
       }
       if (name === 'ramp_stone') {
         // Whisper of warm upward wall-torch firelight bounce on the underside soffits & lower edges of the
@@ -3606,19 +3206,25 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     if (mine) {
       stale.push(old);
       mesh.material = mine;
-      // Sink the old low-poly GLB brazier bowl & tripod vertices (x=1.2..2.22, z=-6.1..-4.7) inside the hero
-      // brazier base so neither its over-bright baked cap nor its legacy blunt legs double up against our sculpted
-      // hero brazier, while leaving the 3 wall-torch sconces & bronze cups (z < -6.1) completely untouched.
+      // Legacy ramp_bronze (old brazier + 3 low-poly torch cups) is superseded by heroBrazier and wallTorchLoader.ts.
       if (mine.name === 'ramp_bronze') {
+        mesh.visible = false;
+      }
+      // Tuck only the 3 legacy wall-torch iron brackets (z = -15.22, -20.18, -25.14) behind the mural wall plane
+      // while preserving the 2 walker torch holders at z = -6.4 and z = -24.2.
+      if (mine.name === 'ramp_iron') {
         const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
         if (posAttr) {
           let moved = false;
           for (let i = 0; i < posAttr.count; i++) {
-            const vx = posAttr.getX(i);
-            const vy = posAttr.getY(i);
             const vz = posAttr.getZ(i);
-            if (vx > 1.2 && vx < 2.22 && vz > -6.1 && vz < -4.7 && vy > -0.9) {
-              posAttr.setXYZ(i, RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[1] + 0.28, RAMP_BRAZIER.centre[2]);
+            if (
+              Math.abs(vz + 15.22) < 0.45 ||
+              Math.abs(vz + 20.18) < 0.45 ||
+              Math.abs(vz + 25.14) < 0.45
+            ) {
+              const vx = posAttr.getX(i);
+              posAttr.setX(i, (vx < 0 ? -1 : 1) * 2.265);
               moved = true;
             }
           }
@@ -3635,28 +3241,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             const vx = posAttr.getX(i);
             if (Math.abs(vx) > 2.0) {
               posAttr.setX(i, Math.sign(vx) * 2.265);
-              moved = true;
-            }
-          }
-          if (moved) posAttr.needsUpdate = true;
-        }
-      }
-      // Recess the two stray protruding iron ring bars (near-left x=-2.25..-2.0, y=0.63..0.66, z=-6.45..-6.35;
-      // far-right x=2.00..2.25, y=-1.59..-1.56, z=-24.25..-24.15) that otherwise read as floating horizontal
-      // slivers protruding from the painted mural walls without any vertical backplate or bracket.
-      if (mine.name === 'ramp_iron') {
-        const posAttr = mesh.geometry.attributes.position as THREE.BufferAttribute | undefined;
-        if (posAttr) {
-          let moved = false;
-          for (let i = 0; i < posAttr.count; i++) {
-            const vx = posAttr.getX(i);
-            const vy = posAttr.getY(i);
-            const vz = posAttr.getZ(i);
-            if (vx < -1.9 && vy > 0.5 && vy < 0.8 && vz > -7.0) {
-              posAttr.setX(i, -2.27);
-              moved = true;
-            } else if (vx > 1.9 && vy > -1.7 && vy < -1.45 && vz < -23.5 && vz > -25.0) {
-              posAttr.setX(i, 2.27);
               moved = true;
             }
           }
@@ -3708,12 +3292,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const ceilingCorbels = createRampCeilingCorbels(getSandWallCrest);
   group.add(ceilingCorbels.group);
 
-  const torchCollarRims = createRampTorchCollarRims();
-  group.add(torchCollarRims.group);
-
-  const torchWoodShafts = createRampTorchWoodShafts();
-  group.add(torchWoodShafts.group);
-
   // Night-escape-only dark shadowed stone seal tucked between the top of the bottom doorway lintel
   // (z = -27.5..-27.96) and the sloped ramp ceiling (seals the thin light-grey gap lit by escape ambient fill
   // without affecting any normal/daytime view: visible only when daylightStrength <= 0.001).
@@ -3746,10 +3324,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
     uniforms.uRampA.value.set(w[0], w[1], w[2]);
     uniforms.uRampB.value.set(w[3], w[4], w[5]);
-    const torchAvg = Math.max(0, Math.min(1.15, ((fireStrengths[1] ?? 0) + (fireStrengths[2] ?? 0) + (fireStrengths[3] ?? 0)) / 3));
-    const rimScale = 0.18 + 0.82 * torchAvg;
-    torchCollarRims.material.color.setRGB(rimScale, rimScale, rimScale);
-    torchWoodShafts.material.color.setRGB(rimScale, rimScale, rimScale);
   };
   const setTrapPressed = (pressed01: number): void => {
     if (!trapStone) return;
@@ -3773,8 +3347,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of depthHaze.disposables) d.dispose();
     for (const d of cornerCobwebs.disposables) d.dispose();
     for (const d of ceilingCorbels.disposables) d.dispose();
-    for (const d of torchCollarRims.disposables) d.dispose();
-    for (const d of torchWoodShafts.disposables) d.dispose();
     nightLintelGeo.dispose();
     nightLintelMat.dispose();
   };

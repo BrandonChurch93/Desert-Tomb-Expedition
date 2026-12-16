@@ -799,3 +799,14 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sky.py`, 
 - `public/assets/hands/belt_loop_normal.webp` (46,834 B, 512x512) — Tangent-space normal map.
 - `public/assets/hands/belt_loop_orm.webp` (13,080 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
 - Wired via on-demand loader `src/hands/holsterLoader.ts` (`loadBeltLoopAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.belt-with-a-loop-for-the-pry-bar']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
+
+### Entry Ramp Wall Torches in Holders (`ramp.wall-torches-in-holders`, Ruling 513d C6)
+
+Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torch.py`, loaded by `src/world/ramp/wallTorchLoader.ts` into `src/world/ramp/index.ts`, and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/ramp/ramp_wall_torch.glb` — sculpted Entry Ramp wall torch assembly (`ramp_wall_torch_iron` forged-iron arched backplate with 4 dome rivets, S-scroll bracket, and twin clamping collars; `ramp_wall_torch_wood` turned cedar shaft with charred top; `ramp_wall_torch_bronze` hammered antique-bronze lotus fire-cup and inner ember bed).
+- `public/assets/ramp/ramp_wall_torch_flame.glb` — sculpted 3-tongue 3D torch flame mesh (`ramp_wall_torch_flame`) animated by the runtime shader.
+- `public/assets/ramp/ramp_wall_torch_albedo.webp` — 512×512 baked wall torch PBR albedo atlas (forged iron, cedar wood grain, hammered antique bronze).
+- `public/assets/ramp/ramp_wall_torch_normal.webp` — 512×512 baked wall torch tangent-space normal map.
+- `public/assets/ramp/ramp_wall_torch_roughness.webp` — 512×512 baked wall torch roughness map.
+- `public/assets/ramp/ramp_wall_torch_emissive.webp` — 512×512 baked wall torch ember-bed emissive map.
