@@ -7,6 +7,7 @@ import {
   TORCH_HOLDER_GLB_URLS,
   TORCH_HOLDER_MAP_URLS,
   TORCH_HOLDER_PART_ID,
+  shouldSkipTorchHolderGlbMesh,
   upgradeTorchHoldersInBrowser,
 } from './torchHolderLoader';
 
@@ -53,5 +54,12 @@ describe('forged-iron torch holder built assets (Ruling 509b Candidate 2)', () =
     } finally {
       for (const h of holders) h.dispose();
     }
+  });
+
+  it('skips adding torch_holder_wall_glb on holder_treasury_entry while keeping other holders upgraded (Ruling 538as)', () => {
+    expect(shouldSkipTorchHolderGlbMesh('holder_treasury_entry')).toBe(true);
+    expect(shouldSkipTorchHolderGlbMesh('holder_ramp_mid')).toBe(false);
+    expect(shouldSkipTorchHolderGlbMesh('holder_door_seal')).toBe(false);
+    expect(shouldSkipTorchHolderGlbMesh('holder_sarcophagus')).toBe(false);
   });
 });

@@ -10,6 +10,15 @@ import type { TorchHolderAsset, TorchHolderVariant } from './models';
 
 export const TORCH_HOLDER_PART_ID = 'ramp.iron-wall-holders-for-the-walker-s-own-torch';
 
+/**
+ * Treasury owns the sole visible west-wall sconce at x = 5.605..5.95, z = -38.6
+ * (matching src/hands/models.ts). Skip adding the Hands GLB iron bracket mesh on
+ * holder_treasury_entry while keeping root + socketAnchor active for torch mounting.
+ */
+export function shouldSkipTorchHolderGlbMesh(holderRootName: string): boolean {
+  return holderRootName === 'holder_treasury_entry';
+}
+
 export const TORCH_HOLDER_GLB_URLS: Readonly<Record<TorchHolderVariant, string>> = {
   standing: '/assets/hands/torch_holder_standing.glb',
   wall: '/assets/hands/torch_holder_wall.glb',
@@ -161,6 +170,11 @@ export async function upgradeTorchHoldersInBrowser(
     for (const oldMesh of standInMeshes) {
       oldMesh.visible = false;
       oldMesh.parent?.remove(oldMesh);
+    }
+
+    if (shouldSkipTorchHolderGlbMesh(holder.root.name)) {
+      syncStandInFlags(holder.root);
+      continue;
     }
 
     let mat: THREE.MeshStandardMaterial = baseIronMaterial;
