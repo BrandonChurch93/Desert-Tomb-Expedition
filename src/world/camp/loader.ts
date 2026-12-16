@@ -51,6 +51,28 @@ export interface LoadedCampHeroUnit {
 
 export type CampLoaderTier = 'rough' | 'preview' | 'film';
 
+let unitWhiteMap: THREE.DataTexture | null = null;
+
+/**
+ * Shared 1x1 white texture (`r = g = b = 1.0`) so Dig Camp PBR materials share compiled WebGL
+ * shader programs with exact `roughness * 1.0` / `metalness * 1.0` math and zero pixel delta:
+ * - `camp_sand_dunes_pbr` (non-film) binds `roughnessMap` to share `camp_red_rock_cliffs_baked`'s program.
+ * - `doubleSided` non-metallic props (`camp_canvas_tent`, `camp_flat_map`) bind `metalnessMap`
+ *   to share `camp_shovel_baked`'s `DOUBLE_SIDED + USE_METALNESSMAP` program (Ruling 538av).
+ */
+function getUnitWhiteMap(): THREE.DataTexture {
+  if (!unitWhiteMap) {
+    const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    unitWhiteMap = tex;
+  }
+  return unitWhiteMap;
+}
+
 function loadTexture(loader: THREE.TextureLoader, url: string, isColor: boolean, tier: CampLoaderTier = 'rough'): Promise<THREE.Texture> {
   return new Promise((resolve, reject) => {
     loader.load(
@@ -565,7 +587,9 @@ export async function loadCampSandDunes(
     map: albedoTex,
     normalMap: normalTex,
     normalScale: new THREE.Vector2(1.15, 1.15),
-    ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.65, roughnessMap: ormTex, roughness: 1.0 } : { roughness: 0.92 }),
+    ...(tier === 'film'
+      ? { aoMap: ormTex, aoMapIntensity: 0.65, roughnessMap: ormTex, roughness: 1.0 }
+      : { roughnessMap: getUnitWhiteMap(), roughness: 0.92 }),
     metalness: 0.0,
     vertexColors: true,
     emissive: new THREE.Color(0x000000),
@@ -1143,7 +1167,7 @@ async function loadCampBakedAsset(
     ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: opts.aoIntensity ?? 0.72 } : {}),
     roughnessMap: ormTex,
     roughness: opts.roughness ?? 0.92,
-    metalnessMap: opts.useMetalnessMap ? ormTex : null,
+    metalnessMap: opts.useMetalnessMap ? ormTex : opts.doubleSided ? getUnitWhiteMap() : null,
     metalness: opts.metalness ?? 0.04,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
