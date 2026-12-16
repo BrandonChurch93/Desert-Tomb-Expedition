@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { pickTargets, EXTENSIONS_USED } from './sampler';
+import { pickTargets, storedWithCurve, EXTENSIONS_USED } from './sampler';
 
 describe('the targets the sampler draws into', () => {
   it('with EXT_color_buffer_float: RGBA16F for a sample and RGBA32F for the sum, as before', () => {
@@ -18,5 +18,12 @@ describe('the targets the sampler draws into', () => {
   });
   it('with neither: bytes, which every WebGL2 browser draws into, and no throw', () => {
     expect(pickTargets(() => false)).toEqual({ kind: 'bytes', sample: THREE.UnsignedByteType, sum: THREE.UnsignedByteType });
+  });
+  it('stores byte targets with the sRGB curve, and never touches float or half-float ones', () => {
+    expect(storedWithCurve('bytes')).toBe(true);
+    expect(storedWithCurve('half-float')).toBe(false);
+    expect(storedWithCurve('float')).toBe(false);
+    expect(storedWithCurve(pickTargets(() => true).kind)).toBe(false);
+    expect(storedWithCurve(pickTargets((n) => n === 'EXT_color_buffer_half_float').kind)).toBe(false);
   });
 });
