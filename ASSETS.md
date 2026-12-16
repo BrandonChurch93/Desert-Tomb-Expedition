@@ -817,3 +817,5 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp` — 256×256 burnished forged shoulder & matte scale roughness map.
 - `public/assets/bridge_keyroom/bridge_iron_chains_bump.webp` — 256×256 hammer dimple, forge-weld striation & pitting bump map.
 - Loaded by `src/world/bridge/ironChainsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs) and registered `built` in `parts/PARTS.json`.
+
+| `public/assets/keyroom/{shell_ashlar,frame_stone,monolith_stone}_{albedo,normal}.webp` | Own deterministic WebP bake (`pipeline/keyroom/bake_shell_maps.mjs`) | Baked static WebP sandstone albedo + tangent-space normal maps (`124,878 B` total across 6 files, Pillow WebP q=92 method=6) for `bk_keyroom_shell` and `bk_keyroom_doorframes` loaded in `src/world/keyroom/textures.ts` (Ruling 537e; deferred behind tomb door, 0 new shaders, EQUAL look). |
