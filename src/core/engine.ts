@@ -991,6 +991,12 @@ export class Engine {
     handsPair.root.visible = anyHand;
     handsPair.root.updateMatrixWorld(true);
 
+    // The session's eye views have no parent: the session places them in the world itself, each frame. A part that
+    // asks such a view where it stands (getWorldPosition, from a hook in the middle of the draw) would otherwise put it
+    // back in the room's own space, for the rest of that eye's drawing and for sessionReport(). Their world places
+    // are the session's alone to set.
+    const sessionEyes: any = this.renderer.xr.isPresenting ? this.renderer.xr.getCamera() : null;
+    if (sessionEyes) { sessionEyes.matrixWorldAutoUpdate = false; for (const c of sessionEyes.cameras) c.matrixWorldAutoUpdate = false; }
     this.renderer.render(this.scene, this.camera);
     if (this.sessionPace) {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.

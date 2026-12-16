@@ -1,0 +1,39 @@
+import { describe, it, expect } from 'vitest';
+import { whyNoEnterVr } from './xr-why';
+
+describe('the line that says why there is no Enter VR button', () => {
+  it('says nothing where the button is offered', () => {
+    expect(whyNoEnterVr({ secure: true, hasXr: true, supported: true })).toBe('');
+  });
+  it('names the address first when the page is not on a secure one and no session is offered', () => {
+    for (const [hasXr, supported] of [[false, null], [false, false], [false, true], [true, false], [true, null]] as const) {
+      expect(whyNoEnterVr({ secure: false, hasXr, supported })).toMatch(/not on a secure \(https\) address/);
+    }
+  });
+  it('never takes the button away where the browser does offer a session', () => {
+    expect(whyNoEnterVr({ secure: false, hasXr: true, supported: true })).toBe('');
+  });
+  it('names WebXR when the browser has none', () => {
+    expect(whyNoEnterVr({ secure: true, hasXr: false, supported: null })).toMatch(/has no WebXR/);
+  });
+  it('names the headset when the browser has WebXR and finds no VR', () => {
+    expect(whyNoEnterVr({ secure: true, hasXr: true, supported: false })).toMatch(/finds no VR headset/);
+  });
+  it('says so when the question itself failed', () => {
+    expect(whyNoEnterVr({ secure: true, hasXr: true, supported: null })).toMatch(/did not answer/);
+  });
+  it('every line is one line, starts the same way, and is short enough for one row in a corner of the page', () => {
+    const lines = [
+      whyNoEnterVr({ secure: false, hasXr: false, supported: null }),
+      whyNoEnterVr({ secure: true, hasXr: false, supported: null }),
+      whyNoEnterVr({ secure: true, hasXr: true, supported: null }),
+      whyNoEnterVr({ secure: true, hasXr: true, supported: false }),
+    ];
+    expect(new Set(lines).size).toBe(4);
+    for (const l of lines) {
+      expect(l.startsWith('No Enter VR button: ')).toBe(true);
+      expect(l.includes('\n')).toBe(false);
+      expect(l.length).toBeLessThanOrEqual(72);
+    }
+  });
+});
