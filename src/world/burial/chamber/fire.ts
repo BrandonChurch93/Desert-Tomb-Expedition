@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { getSharedFlameMaps } from '../../../hands/flameMaps';
 import { hash01 } from '../../gallery/fire/flicker';
 import type { LoadedBurialChamberHazeAsset } from './chamberHazeAsset';
+import type { LoadedBurialDoorwayHazeAsset } from './doorwayHazeAsset';
 import type { LoadedBurialSmokeVeilAsset } from './smokeVeilAsset';
 
 /** One row of tongues: a line on the oil's surface (world/layout.json, area 8 fires), measured in metres. */
@@ -274,6 +275,7 @@ export function createBurialTrenchFire(
   seed: number,
   smokeVeilAsset: LoadedBurialSmokeVeilAsset | null = null,
   chamberHazeAsset: LoadedBurialChamberHazeAsset | null = null,
+  doorwayHazeAsset: LoadedBurialDoorwayHazeAsset | null = null,
 ): BurialTrenchFireRig {
   const flameMaps = getSharedFlameMaps();
   const group = new THREE.Group();
@@ -418,27 +420,55 @@ export function createBurialTrenchFire(
     group.add(veilMesh);
   }
 
-  // Soft warm amber firelight mist drifting across the south doorway opening when viewed from inside Burial (Re-Judge 210 Gap #3 / T173; backface-culled from Gallery/walker)
-  const doorwayHazeGeometry = new THREE.PlaneGeometry(2.16, 2.54);
-  const doorwayHazeMat = new THREE.ShaderMaterial({
-    vertexShader: HAZE_VERT,
-    fragmentShader: DOORWAY_HAZE_FRAG,
-    uniforms: {
-      uPhase: { value: 0 },
-      uStrength: { value: 0.30 },
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.FrontSide,
-  });
-  veilMaterials.push(doorwayHazeMat);
-  const doorwayHazeMesh = new THREE.Mesh(doorwayHazeGeometry, doorwayHazeMat);
-  doorwayHazeMesh.name = 'burial_chamber_doorway_haze';
-  doorwayHazeMesh.position.set(0, -2.23, -105.06);
-  doorwayHazeMesh.rotation.y = Math.PI;
-  doorwayHazeMesh.renderOrder = 5;
-  doorwayHazeMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-  group.add(doorwayHazeMesh);
+  // Soft warm amber firelight mist drifting across the south doorway opening when viewed from inside Burial (Re-Judge 210 Gap #3 / T173; backface-culled from Gallery/walker).
+  // Uses the built GLB + baked linear RGBA WebP asset (`burial.doorway-haze`) when loaded in the browser;
+  // falls back to DOORWAY_HAZE_FRAG only when called without an asset in Node unit tests.
+  let fallbackDoorwayHazeGeometry: THREE.PlaneGeometry | null = null;
+  let builtDoorwayHazeMat: THREE.MeshBasicMaterial | null = null;
+  if (doorwayHazeAsset) {
+    builtDoorwayHazeMat = new THREE.MeshBasicMaterial({
+      map: doorwayHazeAsset.map,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      toneMapped: false,
+    });
+    const doorwayHazeMesh = new THREE.Mesh(doorwayHazeAsset.geometry, builtDoorwayHazeMat);
+    doorwayHazeMesh.name = 'burial_chamber_doorway_haze';
+    doorwayHazeMesh.position.set(0, -2.23, -105.06);
+    doorwayHazeMesh.rotation.y = Math.PI;
+    doorwayHazeMesh.renderOrder = 5;
+    doorwayHazeMesh.userData = {
+      kind: 'effect',
+      unit: 'burial',
+      areaId: '8',
+      partId: 'burial.doorway-haze',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(doorwayHazeMesh);
+  } else {
+    fallbackDoorwayHazeGeometry = new THREE.PlaneGeometry(2.16, 2.54);
+    const doorwayHazeMat = new THREE.ShaderMaterial({
+      vertexShader: HAZE_VERT,
+      fragmentShader: DOORWAY_HAZE_FRAG,
+      uniforms: {
+        uPhase: { value: 0 },
+        uStrength: { value: 0.30 },
+      },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+    });
+    veilMaterials.push(doorwayHazeMat);
+    const doorwayHazeMesh = new THREE.Mesh(fallbackDoorwayHazeGeometry, doorwayHazeMat);
+    doorwayHazeMesh.name = 'burial_chamber_doorway_haze';
+    doorwayHazeMesh.position.set(0, -2.23, -105.06);
+    doorwayHazeMesh.rotation.y = Math.PI;
+    doorwayHazeMesh.renderOrder = 5;
+    doorwayHazeMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+    group.add(doorwayHazeMesh);
+  }
 
   let lit = true;
   return {
@@ -463,11 +493,15 @@ export function createBurialTrenchFire(
       if (smokeVeilMat) {
         smokeVeilMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.45);
       }
+      if (builtDoorwayHazeMat) {
+        builtDoorwayHazeMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.55);
+      }
     },
     dispose(): void {
       geometry.dispose();
       fallbackHazeGeometry?.dispose();
-      doorwayHazeGeometry.dispose();
+      fallbackDoorwayHazeGeometry?.dispose();
+      builtDoorwayHazeMat?.dispose();
       smokeVeilMat?.dispose();
       smokeVeilAsset?.dispose();
       for (const m of materials) m.dispose();
