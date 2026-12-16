@@ -752,3 +752,8 @@ Generated deterministically by `pipeline/ramp/bake_ramp_brazier.py` (original pr
 - `public/assets/props/scarab_relic_normal.png` (389,222 B) — 1024x1024 baked tangent-space normal map.
 - `public/assets/props/scarab_relic_orm.png` (653,116 B) — 1024x1024 baked ORM map (AO/Roughness/Metallic).
 - Wired via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'jewel'`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.in-the-hand-gold-scorpion-jewel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`).
+
+
+#### Entry Ramp Gold Stars on Blue (`ramp.bands-and-fields-of-gold-stars-on-blue`, Ruling 517b)
+
+- Uses the already-listed `public/assets/ramp/ramp.glb` (`ramp_arch_2`), `public/assets/ramp/maps/wall_albedo.jpg` (top band and base field of five-pointed gold stars on dark Egyptian blue), `public/assets/ramp/maps/wall_normal.jpg`, `public/assets/ramp/lightmaps/pack_0.png`, and `public/assets/ramp/lightmaps/pack_1.png`, loaded by `src/world/ramp/loader.ts` (manifest `src/world/ramp/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero new hosted bytes, zero pixel change, zero new shaders).

@@ -1685,29 +1685,29 @@
           "unit": "ramp",
           "id": "ramp.bands-and-fields-of-gold-stars-on-blue",
           "name": "Bands and fields of gold stars on blue",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: the ramp wall top and wall base; column bands in the hall; the gallery walls; the chamber wall top; the mask (carved without paint on the treasury wall; Area 2 unpainted tomb front frieze is tracked under front.tomb-front-carved-face-in-the-cliff-with-a-star- per Judge Ruling 499a(5)); areas: 3, 4, 4a, 7, 8; ref: Desert Tomb Expedition - SR3 08 Gallery of Kings C - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/ramp.glb",
+              "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/maps/wall_albedo.jpg",
+              "sha256": "b77a762e42907b22de09c82bf69e7590de2d9e871f9d633b82a53a6f70cdae0a"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/maps/wall_normal.jpg",
+              "sha256": "21d9c52f127597368584b224647efa5fa5c9cf3a41d7600243b44fc54836a1dd"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
+              "path": "public/assets/ramp/lightmaps/pack_0.png",
+              "sha256": "44709ebb6f28d9140c75c6cd9f1d2b64a165f75e700e2d4a85ab8bd566dc3d75"
             },
             {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/lightmaps/pack_1.png",
+              "sha256": "beaedd7172232aa06177407d11ca96fcc6382114d7e5c8ec90f96415d1d38c38"
             }
           ],
           "standInSha256": {
@@ -1723,7 +1723,9 @@
             "gallery",
             "burial"
           ],
-          "note": "Staging in code; re-homed from front to ramp per Ruling 510e(c)"
+          "note": "Gold 5-pointed stars on dark Egyptian blue top band and base field baked onto Blender-built Entry Ramp side walls (ramp.glb node ramp_arch_2, wall_albedo.jpg + wall_normal.jpg + Cycles lightmaps), loaded by src/world/ramp/loader.ts",
+          "sourceBranch": "candidate/ramp-gold-stars-517b",
+          "sourceCommit": "60cd5ec3b58b92ed89930dd244c49dc258025027"
         }
       ]
     },
