@@ -773,6 +773,7 @@ export function createGalleryEnvCapture(
   let zoneDirty = mirror > 0;
   let perGoldDirty = mirror > 0;
   let zoneFaceStep = -1;
+  let spreadRanThisPass = false;
   let capturing = false;
   let tier = detectInitialTier();
   const exactFrames = detectExactFrames();
@@ -867,7 +868,7 @@ export function createGalleryEnvCapture(
     }
 
     if (liveSpread && mirror > 0) {
-      if (capturing) return;
+      if (capturing || spreadRanThisPass) return;
       if (!zoneDirty && zoneFaceStep < 0) return;
       const camPos = new THREE.Vector3();
       camera.getWorldPosition(camPos);
@@ -878,6 +879,13 @@ export function createGalleryEnvCapture(
         zoneDirty = false;
         zoneFaceStep = 0;
       }
+      // Every gallery arch mesh invokes envCapture.update() inside its onBeforeRender hook
+      // within the same outer renderer.render() call. Guard so at most one cube face (or
+      // the final PMREM pass) runs per outer render frame; microtask resets before the next frame.
+      spreadRanThisPass = true;
+      queueMicrotask(() => {
+        spreadRanThisPass = false;
+      });
       capturing = true;
       const prevTarget = renderer.getRenderTarget();
       const prevXr = renderer.xr.enabled;
@@ -1118,6 +1126,7 @@ export function createGalleryEnvCapture(
     update,
     getStats: () => lastStats,
     dispose: () => {
+      spreadRanThisPass = false;
       zoneEnvTarget?.dispose();
       for (const t of perGoldEnvTargets.values()) t.dispose();
       perGoldEnvTargets.clear();
