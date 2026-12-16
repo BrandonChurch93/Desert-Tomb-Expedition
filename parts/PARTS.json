@@ -6385,6 +6385,18 @@
             {
               "path": "public/assets/burial/mask/mask_orm.png",
               "sha256": "e4545931cb72bad0e8c5252c1ccbc64fd1ba14bf0def055d77af224fda99d24e"
+            },
+            {
+              "path": "public/assets/burial/mask/mask_gorget.glb",
+              "sha256": "09746d02d7a4c37562958c2cd94d6f0a9ed796de6c1b505789542a5f7c62da0b"
+            },
+            {
+              "path": "public/assets/burial/mask/mask_gorget_albedo.webp",
+              "sha256": "06e337419695b011d8b1394998252b31edf0ccf1798386023acd2aa0a4b63042"
+            },
+            {
+              "path": "public/assets/burial/mask/mask_gorget_orm.webp",
+              "sha256": "734434ef7f20dd2ba7c1ac07089b55e62a9af3b7bc74a3fd031b01affaaf7656"
             }
           ],
           "standInSha256": {

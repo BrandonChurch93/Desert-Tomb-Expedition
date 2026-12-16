@@ -12,6 +12,12 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const BURIAL_MASK_BASE_URL = '/assets/burial/mask';
 
+export const BURIAL_MASK_GORGET_URLS = {
+  model: '/assets/burial/mask/mask_gorget.glb',
+  albedo: '/assets/burial/mask/mask_gorget_albedo.webp',
+  orm: '/assets/burial/mask/mask_gorget_orm.webp',
+} as const;
+
 export const BURIAL_MASK_FILES = {
   model: 'mask.glb',
   albedo: 'mask_albedo.png',
@@ -239,12 +245,27 @@ export async function loadBurialMask(
 ): Promise<LoadedBurialMask> {
   const baseUrl = options.baseUrl ?? BURIAL_MASK_BASE_URL;
   const texLoader = new THREE.TextureLoader();
-  const [gltf, albedo, normal, orm] = await Promise.all([
+  const gorgetUrls = baseUrl === BURIAL_MASK_BASE_URL
+    ? BURIAL_MASK_GORGET_URLS
+    : {
+        model: `${baseUrl}/mask_gorget.glb`,
+        albedo: `${baseUrl}/mask_gorget_albedo.webp`,
+        orm: `${baseUrl}/mask_gorget_orm.webp`,
+      };
+  const [gltf, albedo, normal, orm, gorgetGltf, gorgetAlbedo, gorgetOrm] = await Promise.all([
     new GLTFLoader().loadAsync(`${baseUrl}/${BURIAL_MASK_FILES.model}`),
     loadMap(texLoader, `${baseUrl}/${BURIAL_MASK_FILES.albedo}`, THREE.SRGBColorSpace),
     loadMap(texLoader, `${baseUrl}/${BURIAL_MASK_FILES.normal}`, THREE.NoColorSpace),
     loadMap(texLoader, `${baseUrl}/${BURIAL_MASK_FILES.orm}`, THREE.NoColorSpace),
+    new GLTFLoader().loadAsync(gorgetUrls.model),
+    loadMap(texLoader, gorgetUrls.albedo, THREE.SRGBColorSpace),
+    loadMap(texLoader, gorgetUrls.orm, THREE.NoColorSpace),
   ]);
+  gorgetAlbedo.flipY = false;
+  gorgetOrm.flipY = false;
+  gorgetAlbedo.needsUpdate = true;
+  gorgetOrm.needsUpdate = true;
+
   const material = createBurialMaskMaterial({ albedo, normal, orm });
   const root = gltf.scene;
   const meshes = mountBurialMask(maskGroup, root, material);
@@ -253,81 +274,47 @@ export async function loadBurialMask(
     mesh.geometry.computeBoundingBox();
     mesh.geometry.computeBoundingSphere();
   }
-  // Sculpted burnished-gold neck gorget sealing the under-chin hollow cleanly from jawline into collar (S11 / T77)
-  const gorgetGeo = new THREE.CylinderGeometry(0.046, 0.059, 0.106, 24);
-  gorgetGeo.rotateX(Math.PI / 2);
-  gorgetGeo.scale(1.14, 0.90, 1.0);
+  // Sculpted burnished-gold neck gorget GLB + baked WebP PBR maps sealing the under-chin hollow into collar (S11 / T77)
   const gorgetMat = new THREE.MeshStandardMaterial({
     name: 'burial_mask_neck_gorget',
-    color: new THREE.Color(0x886426),
-    roughness: 0.48,
-    metalness: 0.84,
+    map: gorgetAlbedo,
+    roughnessMap: gorgetOrm,
+    metalnessMap: gorgetOrm,
+    aoMap: gorgetOrm,
+    aoMapIntensity: 0.75,
+    roughness: 1.0,
+    metalness: 1.0,
   });
-  gorgetMat.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 vGorgetPos;`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-vGorgetPos = position;`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 vGorgetPos;`,
-      )
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-        // Hand-hammered antique gold grain, subtle chased throat ribs, and chin/collar crevice AO (T77)
-        float _gChinAo = mix( 0.28, 1.0, smoothstep( -0.052, -0.008, vGorgetPos.z ) );
-        float _gCollarAo = mix( 1.0, 0.42, smoothstep( 0.020, 0.052, vGorgetPos.z ) );
-        float _gSideAo = mix( 0.56, 1.0, smoothstep( -0.032, 0.028, vGorgetPos.y ) );
-        float _gRib = 0.5 + 0.5 * sin( vGorgetPos.z * 320.0 );
-        float _gHammer = 0.5 + 0.5 * (
-          sin( vGorgetPos.x * 240.0 + sin( vGorgetPos.z * 185.0 ) * 1.9 ) *
-          cos( vGorgetPos.z * 265.0 - sin( vGorgetPos.y * 210.0 ) * 1.7 )
-        );
-        float _gPatina = smoothstep( 0.18, 0.85, _gHammer );
-        float _gAo = _gChinAo * _gCollarAo * _gSideAo;
-        vec3 _gTarnish = diffuseColor.rgb * vec3( 0.54, 0.48, 0.36 );
-        vec3 _gBurnish = diffuseColor.rgb * vec3( 1.04, 0.96, 0.78 );
-        diffuseColor.rgb = mix( _gTarnish, _gBurnish, 0.36 + 0.44 * _gPatina + 0.20 * _gRib ) * _gAo;`,
-      )
-      .replace(
-        '#include <roughnessmap_fragment>',
-        `#include <roughnessmap_fragment>
-        float _gRHammer = 0.5 + 0.5 * (
-          sin( vGorgetPos.x * 240.0 + sin( vGorgetPos.z * 185.0 ) * 1.9 ) *
-          cos( vGorgetPos.z * 265.0 - sin( vGorgetPos.y * 210.0 ) * 1.7 )
-        );
-        float _gRRib = 0.5 + 0.5 * sin( vGorgetPos.z * 320.0 );
-        float _gCrevice = 1.0 - smoothstep( -0.052, -0.010, vGorgetPos.z ) * (1.0 - smoothstep( 0.022, 0.052, vGorgetPos.z ));
-        roughnessFactor = clamp( roughnessFactor + 0.16 * (1.0 - _gRHammer) - 0.08 * _gRRib + 0.20 * _gCrevice, 0.34, 0.82 );`,
-      );
-  };
-  gorgetMat.customProgramCacheKey = () => 'burial.mask.gorgetPatina.v1';
-  const gorgetMesh = new THREE.Mesh(gorgetGeo, gorgetMat);
-  gorgetMesh.name = 'burial_mask_gold_neck';
-  gorgetMesh.position.set(0, 0.028, 0.098);
-  gorgetMesh.rotation.x = -0.05;
-  gorgetMesh.castShadow = true;
-  gorgetMesh.receiveShadow = true;
-  gorgetMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-  root.add(gorgetMesh);
+  const gorgetRoot = gorgetGltf.scene;
+  gorgetRoot.name = 'burial_mask_gold_neck_root';
+  gorgetRoot.position.set(0, 0.028, 0.098);
+  gorgetRoot.rotation.x = -0.05;
+  gorgetRoot.userData = { unit: 'burial', areaId: '8', partId: 'hands.in-the-hand-gold-burial-mask', isStandIn: false, standin: false };
+  const gorgetGeos: THREE.BufferGeometry[] = [];
+  gorgetRoot.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    obj.name = 'burial_mask_gold_neck';
+    obj.material = gorgetMat;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    obj.userData = { unit: 'burial', areaId: '8', partId: 'hands.in-the-hand-gold-burial-mask', isStandIn: false, standin: false };
+    obj.geometry.computeBoundingBox();
+    obj.geometry.computeBoundingSphere();
+    gorgetGeos.push(obj.geometry);
+  });
+  root.add(gorgetRoot);
 
   const dispose = (): void => {
     maskGroup.remove(root);
     for (const mesh of meshes) {
       mesh.geometry.dispose();
     }
-    gorgetGeo.dispose();
+    for (const g of gorgetGeos) {
+      g.dispose();
+    }
     gorgetMat.dispose();
+    gorgetAlbedo.dispose();
+    gorgetOrm.dispose();
     material.dispose();
     albedo.dispose();
     normal.dispose();
