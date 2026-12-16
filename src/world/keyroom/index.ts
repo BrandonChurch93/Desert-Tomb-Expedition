@@ -37,6 +37,10 @@ import {
   type LoadedKeyroomSandCurtainsAsset,
 } from './sandCurtainsLoader';
 import {
+  loadKeyroomPedestalAsset,
+  type LoadedKeyroomPedestalAsset,
+} from './pedestalLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -577,6 +581,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let loadedPedestal: LoadedKeyroomPedestalAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1086,7 +1091,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps] = await Promise.all([
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset] = await Promise.all([
               loadKeyroomCeilingCavityAsset().catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
                 return null;
@@ -1099,12 +1104,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
+              loadKeyroomPedestalAsset().catch((err) => {
+                console.warn('[keyroom.pedestal] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
               ceilingCavityAsset?.dispose();
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
+              pedestalAsset?.dispose();
               return false;
             }
             if (ceilingCavityAsset) {
@@ -1119,6 +1129,36 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               if (bkBlocksMat instanceof THREE.MeshStandardMaterial && bkBlocksMat.map) {
                 materials.ceilingCavity.map = bkBlocksMat.map;
                 materials.ceilingCavity.needsUpdate = true;
+              }
+            }
+            if (pedestalAsset) {
+              loadedPedestal = pedestalAsset;
+              const pedStoneMesh = group.getObjectByName('keyroom_pedestal_stone');
+              if (pedStoneMesh instanceof THREE.Mesh) {
+                pedStoneMesh.geometry.dispose();
+                pedStoneMesh.geometry = pedestalAsset.stoneGeometry;
+                materials.sandstonePedestal.map = pedestalAsset.albedoMap;
+                materials.sandstonePedestal.normalMap = pedestalAsset.normalMap;
+                materials.sandstonePedestal.needsUpdate = true;
+                pedStoneMesh.userData = {
+                  ...pedStoneMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.pedestal',
+                };
+              }
+              const pedMechMesh = group.getObjectByName('keyroom_pedestal_mechanism');
+              if (pedMechMesh instanceof THREE.Mesh) {
+                pedMechMesh.geometry.dispose();
+                pedMechMesh.geometry = pedestalAsset.mechanismGeometry;
+                pedMechMesh.userData = {
+                  ...pedMechMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.pedestal',
+                };
               }
             }
             if (sandCurtainsAsset) {
@@ -1153,6 +1193,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedSandCurtains = null;
     loadedSharedSandMaps?.dispose();
     loadedSharedSandMaps = null;
+    loadedPedestal?.dispose();
+    loadedPedestal = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
