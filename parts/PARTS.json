@@ -5239,6 +5239,18 @@
             {
               "path": "public/assets/burial/chamber/burial_light_fires.png",
               "sha256": "a4070420863607db14d7997e59652d73138d7ad47faa3bd95713d2e66399e625"
+            },
+            {
+              "path": "public/assets/burial/chamber/floor_rubble.glb",
+              "sha256": "093f9d937a20c3085e131f1e15c9cc1894ecbd7dd1f1a7855fd76d543d2940d8"
+            },
+            {
+              "path": "public/assets/burial/chamber/floor_rubble_albedo.webp",
+              "sha256": "b977a5bde1a4e3bd497da95e810138ccedc24c663190517a6e1c2c877f7860e9"
+            },
+            {
+              "path": "public/assets/burial/chamber/floor_rubble_orm.webp",
+              "sha256": "b584457a64c56d66a8c43901121adb8be08f39b45928800c0bff0473457ca046"
             }
           ],
           "standInSha256": {
@@ -5248,9 +5260,9 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Blender-built two-stepped sandstone dais platform in burial_chamber.glb (3,264 tris total chamber shell) + burial_stone PBR maps + Cycles baked firelight sheet (burial_light_fires.png), loaded by src/world/burial/chamber/loader.ts (manifest src/world/burial/chamber/platformAssetPaths.ts); hides code stand-in burial_dais_stone",
-          "sourceBranch": "candidate/burial-platform-494p",
-          "sourceCommit": "0d055755336d9f24ac39af2342bf7cf8b5939612"
+          "note": "Blender-built two-stepped sandstone dais platform in burial_chamber.glb (3,264 tris total chamber shell) + burial_stone PBR maps + Cycles baked firelight sheet (burial_light_fires.png) + deterministic Python-built floor rubble & charcoal scatter in floor_rubble.glb (1,440 tris, pipeline/burial/build_floor_rubble.py) + 128x128 baked WebP PBR maps (floor_rubble_{albedo,orm}.webp), loaded by src/world/burial/chamber/loader.ts (manifest src/world/burial/chamber/platformAssetPaths.ts); hides code stand-in burial_dais_stone and replaces procedural burial_floor_rubble_scatter",
+          "sourceBranch": "candidate/burial-floor-rubble-494eb",
+          "sourceCommit": "dd0026c4903c1d2ea6ef72149e4be62475f6e762"
         },
         {
           "unit": "burial",

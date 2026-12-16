@@ -539,7 +539,10 @@ To reproduce a view, take the member bytes in order, confirm their SHA-256 again
 - `public/assets/burial/chamber/burial_stone_normal.png` — weathered sandstone dais and floor normal map.
 - `public/assets/burial/chamber/burial_stone_orm.png` — weathered sandstone dais and floor ORM map.
 - `public/assets/burial/chamber/burial_light_fires.png` — Cycles 96-sample baked firelight sheet (1024×1024, UV1).
-- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/platformAssetPaths.ts`); hides code stand-in `burial_dais_stone`. Marked `built` in `parts/PARTS.json`.
+- `public/assets/burial/chamber/floor_rubble.glb` — Deterministic Python-built (`pipeline/burial/build_floor_rubble.py`) weathered stone & charcoal rubble scatter across the dais, lower step, and foreground flagstones (180 chunks, 1,440 tris), replacing procedural `OctahedronGeometry`/`mergeGeometries`.
+- `public/assets/burial/chamber/floor_rubble_albedo.webp` — 128×128 sRGB weathered dark limestone & charcoal grit albedo map.
+- `public/assets/burial/chamber/floor_rubble_orm.webp` — 128×128 linear ORM map (R=AO, G=Roughness, B=Metalness).
+- Loaded by `src/world/burial/chamber/loader.ts` (manifest `src/world/burial/chamber/platformAssetPaths.ts`); hides code stand-in `burial_dais_stone` and replaces procedural `burial_floor_rubble_scatter`. Marked `built` in `parts/PARTS.json`.
 
 ### Burial Chamber Doorway (`burial.doorway-of-the-burial-chamber`)
 

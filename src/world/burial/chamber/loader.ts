@@ -10,7 +10,6 @@
 import * as THREE from 'three';
 import { isPartStandIn, resolveObjectPartId } from '../../../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const BURIAL_CHAMBER_BASE_URL = '/assets/burial/chamber';
 
@@ -1522,80 +1521,44 @@ varying vec3 vDiskWorldNormal;`,
 
   // Scattered 3D weathered stone rubble & charcoal debris across the dais and foreground flagstones (S10), 1 draw call
   {
-    const rubbleMat = new THREE.MeshLambertMaterial({
+    const [rubbleAlbedo, rubbleOrm, rubbleGltf] = await Promise.all([
+      loadTexture(texLoader, `${base}/floor_rubble_albedo.webp`, true),
+      loadTexture(texLoader, `${base}/floor_rubble_orm.webp`, false),
+      gltfLoader.loadAsync(`${base}/floor_rubble.glb`),
+    ]);
+    rubbleAlbedo.anisotropy = 2;
+    rubbleOrm.anisotropy = 1;
+    const rubbleMat = new THREE.MeshStandardMaterial({
       name: 'burial_floor_rubble_stone',
-      color: new THREE.Color(0x3a2f26),
+      map: rubbleAlbedo,
+      aoMap: rubbleOrm,
+      roughnessMap: rubbleOrm,
+      metalnessMap: rubbleOrm,
+      roughness: 1,
+      metalness: 0,
     });
-    disposables.push(rubbleMat);
-
-    const hash = (n: number): number => {
-      const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
-      return s - Math.floor(s);
-    };
-    const baseChunk = new THREE.OctahedronGeometry(1, 0);
-    const chunkGeos: THREE.BufferGeometry[] = [];
-    const tmpObj = new THREE.Object3D();
-
-    // Grounded to exact spec.ts planes: floorY = -3.50, lowerStepTopY = -3.25, dais platformTopY = -3.00
-    const count = 180;
-    for (let i = 0; i < count; i++) {
-      let x = 0;
-      let z = 0;
-      let y = -3.5;
-      let sizeBoost = 1.0;
-      if (i < 44) {
-        // Upper dais deck (x in [-1.78, 1.78], z in [-111.62, -108.08]), outside sarcophagus [-0.88..0.88, -111.68..-108.82]
-        x = (hash(i * 3.1 + 1.7) - 0.5) * 3.5;
-        z = -108.10 - hash(i * 5.3 + 2.1) * 3.50;
-        if (Math.abs(x) < 0.88 && z < -108.82 && z > -111.68) {
-          x = (x >= 0 ? 1 : -1) * (0.94 + hash(i * 7.1) * 0.80);
-        }
-        y = -3.0;
-      } else if (i < 68) {
-        // Lower step tread & riser junction (x in [-1.80, 1.80], z in [-107.98, -107.52])
-        x = (hash(i * 3.7 + 5.1) - 0.5) * 3.5;
-        z = -107.53 - hash(i * 5.9 + 1.3) * 0.44;
-        y = -3.25;
-      } else if (i < 130) {
-        // Dense grit & rubble drifted right where the dais meets the lower floor flagstones (z in [-107.48, -106.78])
-        x = (hash(i * 4.3 + 7.7) - 0.5) * 4.4;
-        z = -107.48 + Math.pow(hash(i * 6.7 + 2.3), 1.6) * 0.70;
-        if (Math.abs(x) > 0.58 && Math.abs(x) < 1.06) {
-          x = (x >= 0 ? 1 : -1) * (Math.abs(x) < 0.82 ? 0.46 : 1.18);
-        }
-        y = -3.5;
-        sizeBoost = 0.95;
-      } else {
-        // Lower foreground floor flagstones (x in [-2.6, 2.6], z in [-107.40, -105.12]), avoiding side fire troughs
-        x = (hash(i * 4.7 + 9.3) - 0.5) * 5.0;
-        z = -105.15 - hash(i * 6.1 + 3.9) * 2.25;
-        if (Math.abs(x) > 0.58 && Math.abs(x) < 1.06) {
-          x = (x >= 0 ? 1 : -1) * (Math.abs(x) < 0.82 ? 0.42 : 1.24);
-        }
-        y = -3.5;
-        sizeBoost = 0.90;
-      }
-      const sx = (0.013 + hash(i * 11.3) * 0.026) * sizeBoost;
-      const sy = (0.004 + hash(i * 13.7) * 0.009) * sizeBoost;
-      const sz = (0.013 + hash(i * 17.9) * 0.026) * sizeBoost;
-      const g = baseChunk.index ? baseChunk.toNonIndexed() : baseChunk.clone();
-      tmpObj.position.set(x, y + sy * 0.35, z);
-      tmpObj.rotation.set(hash(i * 19.1) * Math.PI, hash(i * 23.3) * Math.PI * 2, hash(i * 29.7) * Math.PI);
-      tmpObj.scale.set(sx, sy, sz);
-      tmpObj.updateMatrix();
-      g.applyMatrix4(tmpObj.matrix);
-      chunkGeos.push(g);
-    }
-    baseChunk.dispose();
-    const mergedRubble = mergeGeometries(chunkGeos, false);
-    for (const g of chunkGeos) g.dispose();
-    if (mergedRubble) {
-      disposables.push(mergedRubble);
-      const rubbleMesh = new THREE.Mesh(mergedRubble, rubbleMat);
-      rubbleMesh.name = 'burial_floor_rubble_scatter';
-      rubbleMesh.userData = { unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-      group.add(rubbleMesh);
-    }
+    disposables.push(rubbleAlbedo, rubbleOrm, rubbleMat);
+    const rubblePartId = 'burial.platform-with-two-steps';
+    const rubbleStandIn = isPartStandIn(rubblePartId);
+    rubbleGltf.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      (m.material as THREE.Material).dispose();
+      m.name = 'burial_floor_rubble_scatter';
+      m.material = rubbleMat;
+      m.castShadow = false;
+      m.receiveShadow = false;
+      m.userData = {
+        builtBy: 'pipeline/burial/build_floor_rubble.py',
+        unit: 'burial',
+        areaId: '8',
+        partId: rubblePartId,
+        isStandIn: rubbleStandIn,
+        standin: rubbleStandIn,
+      };
+      disposables.push(m.geometry);
+    });
+    group.add(rubbleGltf.scene);
   }
 
   return {

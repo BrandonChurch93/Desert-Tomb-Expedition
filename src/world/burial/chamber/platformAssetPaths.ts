@@ -10,4 +10,7 @@ export const BURIAL_PLATFORM_ASSET_PATHS = {
   stoneNormal: '/assets/burial/chamber/burial_stone_normal.png',
   stoneOrm: '/assets/burial/chamber/burial_stone_orm.png',
   lightFires: '/assets/burial/chamber/burial_light_fires.png',
+  rubbleGlb: '/assets/burial/chamber/floor_rubble.glb',
+  rubbleAlbedo: '/assets/burial/chamber/floor_rubble_albedo.webp',
+  rubbleOrm: '/assets/burial/chamber/floor_rubble_orm.webp',
 } as const;
