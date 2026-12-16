@@ -890,3 +890,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_far_pillars_painted_orm.webp` (13,512 B) — baked 256×256 linear roughness (G) + metalness (B) atlas.
 - `public/assets/bridge_keyroom/bridge_far_pillars_painted_bump.webp` (8,810 B) — baked 256×256 linear bump height atlas (total 73,956 B across 4 files, replacing `paintedPillar.onBeforeCompile`, `-1` shader program).
 - Loaded by `src/world/bridge/farPillarsPaintedLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
+
+### Entry Ramp Built Ceiling Corbels (`ramp.flat-stone-ceiling-of-the-ramp`, Ruling 538p re-cut of `e8917265`)
+
+- `public/assets/ramp/ceiling_corbels.glb` (88,836 B, 1 draw call) — quantized Entry Ramp ceiling corbels, soffit shadow-reveal lips, doorway jambs/lintels, and brazier cinder scatter replacing procedural `createRampCeilingCorbels()` in `src/world/ramp/loader.ts`.
+- `public/assets/ramp/maps/corbels_albedo.webp` (4,922 B, 128×128 WebP) — carved sandstone corbel albedo texture (`THREE.MeshBasicMaterial`, `0` new shader programs, deferred behind tomb door, `0 B` added to first download).

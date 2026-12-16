@@ -1225,12 +1225,20 @@
               "sha256": "2ecb24296ff908d25bf5b5f83f3c7032d0cdd07a11150cb4ff28437ef3cda82a"
             },
             {
+              "path": "public/assets/ramp/ceiling_corbels.glb",
+              "sha256": "9a684b40f397bb73f8d29f8ae24ed6f66f2f011b3871d7743d42c8edc6f7b3f0"
+            },
+            {
               "path": "public/assets/ramp/maps/ceiling_albedo.jpg",
               "sha256": "ff2e9c1a6cc5846968f5917b34f049b52027b09f759f7282022cc3fb1bdeb974"
             },
             {
               "path": "public/assets/ramp/maps/ceiling_normal.jpg",
               "sha256": "e47058de794ada5c651725fe411edac459f84f9198e9f52094b16b46398e0c44"
+            },
+            {
+              "path": "public/assets/ramp/maps/corbels_albedo.webp",
+              "sha256": "61d0935ced9b935328e94d57e5b91b5ac2de2ef4ede86816a7950ef01c4b44ce"
             },
             {
               "path": "public/assets/ramp/lightmaps/pack_0.png",
@@ -1248,9 +1256,9 @@
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
             "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
           },
-          "note": "Blender-built Entry Ramp flat stone ceiling (ramp.glb node ramp_arch_3) with ceiling_albedo.jpg, ceiling_normal.jpg, and Cycles baked lightmaps (pack_0.png, pack_1.png), loaded by src/world/ramp/loader.ts; hides code stand-in ramp_ceiling_corbelled",
-          "sourceBranch": "candidate/ramp-flat-stone-ceiling-494co",
-          "sourceCommit": "86384b3872e6f7f7e3f283958fe2664914d448c1"
+          "note": "Built flat stone ceiling (ramp.glb) + quantized ceiling_corbels.glb (88,836 B) & corbels_albedo.webp (4,922 B) loaded in src/world/ramp/loader.ts (Ruling 538p re-cut of e8917265)",
+          "sourceBranch": "candidate/ramp-ceiling-corbels-494bl",
+          "sourceCommit": "e89172654e82d5f18db745ab6b6a7e5d96552580"
         },
         {
           "unit": "ramp",
@@ -1528,7 +1536,7 @@
             },
             {
               "path": "src/world/ramp/loader.ts",
-              "sha256": "c18f3b22a2b1bed1749448081ecb82b115e1c3d0197cb9a4e3fb2e72cedeb8fd"
+              "sha256": "ea019feac962eea712b6afb851bf713548b58c39d3625839e623abff4d4fd159"
             },
             {
               "path": "src/world/ramp/index.ts",
@@ -1587,7 +1595,7 @@
             },
             {
               "path": "src/world/ramp/loader.ts",
-              "sha256": "0cf3ae0029d3ef503c4b65d52c99d93cd0583ff6b3153b922e5affab2982974c"
+              "sha256": "ea019feac962eea712b6afb851bf713548b58c39d3625839e623abff4d4fd159"
             },
             {
               "path": "src/world/ramp/index.ts",
