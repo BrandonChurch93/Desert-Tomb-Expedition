@@ -790,3 +790,11 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sky.py`, 
 - `public/assets/bridge_keyroom/bridge_pull_chain_roughness.webp` (1,752 B) — 256×256 hammered iron roughness map.
 - `public/assets/bridge_keyroom/bridge_pull_chain_bump.webp` (2,304 B) — 256×256 hammer-dimple & forge-scale bump map.
 - Loaded by `src/world/bridge/pullChainLoader.ts` (deferred inside `buildBridgeUnit` behind the tomb door; 0 B in first download, 0 new shaders) and registered `built` in `parts/PARTS.json`.
+
+### Blade Bridge Forged-Iron Pendulum Chains (`bridge.iron-chains`, Ruling 536e)
+
+- `public/assets/bridge_keyroom/bridge_iron_chains.glb` — sculpted twin hand-forged oval-link iron pendulum chain pair (55 alternating links per side, 110 links total, 5,280 tris <= stand-in budget, beveled 4-sided forged bar section with organic weld swell, shared across all 4 pendulum blades / 8 hanging chains).
+- `public/assets/bridge_keyroom/bridge_iron_chains_albedo.webp` — 256×256 hand-forged wrought iron & subtle oxide patina albedo map.
+- `public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp` — 256×256 burnished forged shoulder & matte scale roughness map.
+- `public/assets/bridge_keyroom/bridge_iron_chains_bump.webp` — 256×256 hammer dimple, forge-weld striation & pitting bump map.
+- Loaded by `src/world/bridge/ironChainsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs) and registered `built` in `parts/PARTS.json`.

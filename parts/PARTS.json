@@ -2888,29 +2888,33 @@
           "unit": "bridge",
           "id": "bridge.iron-chains",
           "name": "Iron chains",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 9 pictured: 8 holding the blades in area 5, 1 in the gear recess in area 6; areas: 5, 6; ref: Desert Tomb Expedition - SR3 06 Blade Bridge - 2720x1530.png",
           "files": [
             {
-              "path": "src/world/bridge/geometry.ts",
-              "sha256": "e67cfd06f4f551ba89cc0435b6f5d3749b93fad84cf69c3e2d7666706f0642b1"
+              "path": "public/assets/bridge_keyroom/bridge_iron_chains.glb",
+              "sha256": "cfd63257f33ea1361ac6cd005ded162e6114b3d4ae01365713d489d6a2b0eaf1"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_iron_chains_albedo.webp",
+              "sha256": "f4bf66d025d53a77798de8741a8c1ba087922d09224ce5c98e3998a0d54bef63"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp",
+              "sha256": "e9ecfeb6daa69ace2edb3d3e2806643d2213fa46ea8e842c7fc5f07045877b71"
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_iron_chains_bump.webp",
+              "sha256": "0f77adbdd643e324c26cab505ce053d510f7b95b30638de491713cbcc79d9ac3"
+            },
+            {
+              "path": "src/world/bridge/ironChainsLoader.ts",
+              "sha256": "59ab63a5f50f17fe77fbaf476d837f6277451507bc3bf1f7c778e8ba170f8a12"
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "0f994f7b801684100b802b6cf679d806e77a31af5acb7605cda9bbabcef2c310"
-            },
-            {
-              "path": "src/world/bridge/materials.ts",
-              "sha256": "b50d8dff6c9f40008f33a6b694f9bf53a349d18b6f2616eb5773b8e88217a7e2"
-            },
-            {
-              "path": "src/world/bridge/spec.ts",
-              "sha256": "2db8f868d33593080c953993db6f3f875aceb8a3d6c02439bd3984342da442d5"
-            },
-            {
-              "path": "src/world/bridge/textures.ts",
-              "sha256": "313f5ddc2596be64f505488ba11c5d51bc69ebaa5891072a84a165e19163e2c3"
+              "sha256": "db97ccda2b63f689bcd45daa83728acfa8aeab6ddcc334844b630ff20c38f046"
             }
           ],
           "standInSha256": {
@@ -2923,7 +2927,9 @@
           "usedBy": [
             "keyroom"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Sculpted twin hand-forged oval-link iron pendulum chain pair (110 links, 5,280 tris <= stand-in, shared across all 4 blades / 8 hanging chains) + 256x256 WebP PBR maps in public/assets/bridge_keyroom/ (0 new shaders, deferred load).",
+          "sourceBranch": "candidate/bridge-iron-chains-built-536e-recut",
+          "sourceCommit": "b9c37ae153577159988842765c6f828fbe9eadc4"
         },
         {
           "unit": "bridge",
