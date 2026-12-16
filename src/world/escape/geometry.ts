@@ -220,6 +220,19 @@ function createSculptedRockGeometry(
 }
 
 /** Builds a sculpted wind-rippled sand surface grid with raised wall-edge drifts. */
+/**
+ * Shared smooth sand height profile across the Burial-to-Gallery doorway threshold
+ * (z in [-105.0, -104.5]) so Burial, threshold, and Gallery flood planes join flush
+ * with zero height step, zero normal crease, and continuous world-space sand UVs.
+ */
+function burialGalleryThresholdSandY(wx: number, wz: number): number {
+  return (
+    0.055 +
+    0.018 * Math.sin(wx * 1.45 + wz * 0.75) +
+    0.012 * Math.cos(wx * 2.1 - wz * 1.15)
+  );
+}
+
 function createSculptedSandPlane(
   width: number,
   length: number,
@@ -236,6 +249,8 @@ function createSculptedSandPlane(
     | 'bridgeNorthLip'
     | 'doorwayThreshold'
     | 'doorwayBurialGallery' = 'default',
+  worldCenterX = 0,
+  worldCenterZ = 0,
 ): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
   geo.rotateX(-Math.PI / 2);
@@ -246,6 +261,8 @@ function createSculptedSandPlane(
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
+    const wx = x + worldCenterX;
+    const wz = z + worldCenterZ;
     const nx = width > 0 ? x / (width * 0.5) : 0; // [-1, 1]
     const nz = length > 0 ? z / (length * 0.5) : 0; // [-1, 1]
     if (edgeMode === 'burialWallBlend') {
@@ -272,13 +289,21 @@ function createSculptedSandPlane(
       // Keep troughs non-negative (0.005..0.115 m) so rising sand never punches jagged
       // polygonal holes through the flat stone floor when floodOffset > 0 (Ruling 513h D7).
       const dune = 0.005 + ((rawDune + 0.185) / 0.37) * 0.11;
-      pos.setY(i, edgeBank + dune);
-      uv.setXY(i, x * 0.35, z * 0.35);
+      const roomY = edgeBank + dune;
+      // Blend smoothly into the shared Burial-Gallery doorway height at wz -> -105.0 (Ruling 538cc #4).
+      const zBlendT = Math.max(0, Math.min(1, (wz - -106.2) / 1.2));
+      const zBlend = zBlendT * zBlendT * (3 - 2 * zBlendT);
+      const xDoorT = Math.max(0, Math.min(1, (1.65 - Math.abs(wx)) / 0.65));
+      const xDoor = xDoorT * xDoorT * (3 - 2 * xDoorT);
+      const doorBlend = zBlend * xDoor;
+      const threshY = burialGalleryThresholdSandY(wx, wz);
+      pos.setY(i, roomY * (1 - doorBlend) + threshY * doorBlend);
+      uv.setXY(i, wx * 0.35, wz * 0.35);
 
       const sideProx = Math.max(0, Math.min(1, (ax - 0.58) / 0.42));
       const backProx = Math.max(0, Math.min(1, (backWall - 0.62) / 0.38));
       const rawProx = Math.max(sideProx, backProx);
-      const ao = rawProx * rawProx * (3 - 2 * rawProx);
+      const ao = rawProx * rawProx * (3 - 2 * rawProx) * (1 - doorBlend);
       colors[i * 3] = 1 - ao * 0.56;
       colors[i * 3 + 1] = 1 - ao * 0.62;
       colors[i * 3 + 2] = 1 - ao * 0.68;
@@ -326,23 +351,18 @@ function createSculptedSandPlane(
       colors[i * 3 + 1] = 1 - shaftAo * 0.66;
       colors[i * 3 + 2] = 1 - shaftAo * 0.72;
     } else if (edgeMode === 'doorwayBurialGallery') {
-      // Flush sand threshold tucked strictly inside the Burial-Gallery jambs with deep north/south edge plunge.
+      // Edge-to-edge flush Burial-to-Gallery sand bridge (z in [-105.0, -104.5], Ruling 538cc #4):
+      // shares exact height profile and world-space UVs with Burial and Gallery so no seam forms.
       const ax = Math.abs(nx);
       const az = Math.abs(nz);
-      const endTuck = Math.max(0, (az - 0.55) / 0.45);
-      const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
-      const jambBank = Math.pow(ax, 2.0) * 0.055 * (1 - tuckSmooth);
-      const dune =
-        (0.025 * Math.sin(z * 1.4 + seedOffset) +
-          0.02 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3)) *
-        (1 - tuckSmooth * 0.65);
-      pos.setY(i, 0.035 + jambBank + dune - tuckSmooth * 0.14);
-      uv.setXY(i, x * 0.35, z * 0.35);
-      const jambProx = Math.max(0, Math.min(1, (ax - 0.62) / 0.38));
-      const ao = jambProx * jambProx * (3 - 2 * jambProx) * (1 - tuckSmooth * 0.5);
-      colors[i * 3] = 1 - ao * 0.34;
-      colors[i * 3 + 1] = 1 - ao * 0.38;
-      colors[i * 3 + 2] = 1 - ao * 0.42;
+      const endFade = 1 - az * az;
+      pos.setY(i, burialGalleryThresholdSandY(wx, wz));
+      uv.setXY(i, wx * 0.35, wz * 0.35);
+      const jambProx = Math.max(0, Math.min(1, (ax - 0.72) / 0.28));
+      const ao = jambProx * jambProx * (3 - 2 * jambProx) * endFade;
+      colors[i * 3] = 1 - ao * 0.22;
+      colors[i * 3 + 1] = 1 - ao * 0.25;
+      colors[i * 3 + 2] = 1 - ao * 0.28;
     } else if (edgeMode === 'doorwayThreshold') {
       // Continuous sand threshold bridging stone doorway jambs without lip seams or Z-fighting.
       const ax = Math.abs(nx);
@@ -372,12 +392,19 @@ function createSculptedSandPlane(
         0.022 * Math.sin(x * 2.35 + z * 1.65 + 0.5) +
         0.015 * Math.cos(x * 3.6 - z * 2.8 - 0.4);
       const dune = 0.005 + ((rawDune + 0.177) / 0.354) * 0.1;
-      const y = edgeBank + dune;
+      const roomY = edgeBank + dune;
+      // Blend smoothly into the shared Burial-Gallery doorway height at wz -> -104.5 (Ruling 538cc #4).
+      const zBlendT = Math.max(0, Math.min(1, (-103.3 - wz) / 1.2));
+      const zBlend = zBlendT * zBlendT * (3 - 2 * zBlendT);
+      const xDoorT = Math.max(0, Math.min(1, (1.65 - Math.abs(wx)) / 0.65));
+      const xDoor = xDoorT * xDoorT * (3 - 2 * xDoorT);
+      const doorBlend = zBlend * xDoor;
+      const y = roomY * (1 - doorBlend) + burialGalleryThresholdSandY(wx, wz) * doorBlend;
       pos.setY(i, y);
-      uv.setXY(i, x * 0.35, z * 0.35);
+      uv.setXY(i, wx * 0.35, wz * 0.35);
       // Softly warm-shade the lowest floor-contact troughs so emerging margins feather into the tiles.
       const lowT = Math.max(0, Math.min(1, (0.06 - y) / 0.18));
-      const feather = lowT * lowT * (3 - 2 * lowT);
+      const feather = lowT * lowT * (3 - 2 * lowT) * (1 - doorBlend);
       colors[i * 3] = 1 - feather * 0.14;
       colors[i * 3 + 1] = 1 - feather * 0.16;
       colors[i * 3 + 2] = 1 - feather * 0.18;
@@ -534,6 +561,8 @@ function buildInteriorSandFlood(
                     : zSpec.id.startsWith('sand_flood_door_')
                       ? 'doorwayThreshold'
                       : 'default',
+      cx,
+      cz,
     );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
     const transform = makeTransform(cx, 0, cz);
