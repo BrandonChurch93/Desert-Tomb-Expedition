@@ -617,6 +617,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
           materials.desertHazeReady,
           materials.sunbeamReady,
           materials.sunsetSkyReady,
+          materials.dustMotesReady,
         ]).then(
           ([
             mapStones,
@@ -639,6 +640,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             desertHazeLoaded,
             sunbeamLoaded,
             sunsetSkyLoaded,
+            dustMotesLoaded,
           ]) => {
             if (disposed) {
               mapStones?.dispose();
@@ -754,6 +756,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             if (sunsetSkyLoaded) {
               sunsetSkyMesh.userData.isStandIn = false;
               sunsetSkyMesh.userData.standin = false;
+            }
+            if (dustMotesLoaded) {
+              motesMesh.userData.isStandIn = false;
+              motesMesh.userData.standin = false;
             }
             hideDuplicateMapLantern();
             return null;
