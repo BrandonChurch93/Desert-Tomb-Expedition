@@ -143,4 +143,64 @@ describe('src/world/exterior/horizonLoader.ts — 360° Desert Valley Horizon GL
       geo.dispose();
     }
   });
+
+  it('grounds all 10 sculpted mesa bases in desert_horizon.glb beneath the local valley surface without floating or burying (538dg)', () => {
+    const glb = readFileSync(resolve(PUBLIC_EXTERIOR_DIR, EXTERIOR_HORIZON_SPEC.glb));
+    const jsonLen = glb.readUInt32LE(12);
+    const gltf = JSON.parse(glb.subarray(20, 20 + jsonLen).toString('utf8')) as {
+      accessors: Array<{ count: number; bufferView: number }>;
+      bufferViews: Array<{ byteOffset: number; byteLength: number }>;
+    };
+    const binStart = 20 + jsonLen + 8;
+    const posAcc = gltf.accessors[0];
+    const posView = gltf.bufferViews[posAcc.bufferView];
+    const posBuf = glb.subarray(binStart + posView.byteOffset, binStart + posView.byteOffset + posView.byteLength);
+    const pos = new Float32Array(posBuf.buffer, posBuf.byteOffset, posAcc.count * 3);
+
+    // Exact valley surface formula shared with pipeline/blender/exterior/build_desert_horizon.py
+    const evalValleyY = (wx: number, wz: number): number => {
+      const dx = wx - 14.0;
+      const dz = wz - 46.0;
+      const rr = Math.hypot(dx, dz);
+      const tt = ((Math.atan2(dz, dx) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const v = Math.max(0, Math.min(1, (rr - 68.0) / (154.0 - 68.0)));
+      const deg = (tt * 180) / Math.PI;
+      const farRidge =
+        17.5 +
+        3.8 * Math.sin(2 * tt + 0.6) +
+        3.0 * Math.sin(3 * tt + 2.1) +
+        2.0 * Math.sin(5 * tt + 0.9) +
+        1.2 * Math.sin(9 * tt + 1.7) +
+        0.6 * Math.sin(13 * tt + 0.4);
+      const nightGapD = ((((deg - 60.0 + 180.0) % 360.0) + 360.0) % 360.0) - 180.0;
+      const nightGap = 1.0 - 0.72 * Math.exp(-0.5 * (nightGapD / 11.5) ** 2);
+      const sunsetD = ((((deg - 350.0 + 180.0) % 360.0) + 360.0) % 360.0) - 180.0;
+      const sunsetDip = 1.0 - 0.72 * Math.exp(-0.5 * (sunsetD / 20.0) ** 4);
+      const radialEnv = Math.max(0, Math.min(1, (v - 0.25) / 0.75)) ** 1.65;
+      let y = -1.6 * (1.0 - v) + farRidge * nightGap * sunsetDip * radialEnv;
+      if (v > 0.95) y -= 5.5 * ((v - 0.95) / 0.05);
+      return y;
+    };
+
+    // Valley ring occupies first 97 * 20 = 1940 vertices; 10 mesas follow (2 with n_ang=32, 8 with n_ang=20, n_h=12 + 1 cap)
+    let cursor = 97 * 20;
+    const nAngs = [32, 32, 20, 20, 20, 20, 20, 20, 20, 20];
+    const nH = 12;
+    for (let m = 0; m < nAngs.length; m++) {
+      const nAng = nAngs[m];
+      for (let i = 0; i <= nAng; i++) {
+        const vIdx = cursor + i * nH; // j = 0 base foot ring
+        const wx = pos[vIdx * 3];
+        const wy = pos[vIdx * 3 + 1];
+        const wz = pos[vIdx * 3 + 2];
+        const groundY = evalValleyY(wx, wz);
+        const delta = wy - groundY;
+        // Tucked beneath local valley floor (~ -0.85 m): never floating (> -0.2 m), never deeply buried (< -1.5 m)
+        expect(delta, `Mesa #${m + 1} foot vertex ${i} delta=${delta.toFixed(3)}`).toBeLessThanOrEqual(-0.2);
+        expect(delta, `Mesa #${m + 1} foot vertex ${i} delta=${delta.toFixed(3)}`).toBeGreaterThanOrEqual(-1.5);
+      }
+      cursor += (nAng + 1) * nH + 1;
+    }
+    expect(cursor).toBe(posAcc.count);
+  });
 });
