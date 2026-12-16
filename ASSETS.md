@@ -776,3 +776,9 @@ Authored in-repo via deterministic pure-Python GLB 2.0 + 512×512 WebP PBR build
 - `public/assets/ramp/trap_dart_albedo.webp` — 512×512 PBR base-color atlas (acacia wood grain, aged hammered bronze with verdigris patina, wrapped linen cord, barred feather fletching).
 - `public/assets/ramp/trap_dart_normal.webp` — 512×512 tangent-space normal map.
 - `public/assets/ramp/trap_dart_orm.webp` — 512×512 packed AO/roughness/metalness map.
+
+### Dig Camp Sunset Sky Backdrop (`camp.sunset-sky-backdrop`, Ruling 528c)
+
+Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sky.py`, zero `bpy`), loaded by `src/world/camp/materials.ts` (manifest `src/world/camp/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/camp/camp_sunset_sky.webp` — 512×256 baked RGBA golden-dusk sky gradient, cirrus cloud wisps, and far-horizon mesa silhouettes map.
