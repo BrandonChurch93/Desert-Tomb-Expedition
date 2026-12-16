@@ -4618,9 +4618,15 @@
               "script": "pipeline/blender/gallery_hall/make_torch_fire_shapes.py"
             },
             {
+              "path": "public/assets/gallery/air/torch_spark_cards.glb",
+              "sha256": "71228f28d9a2f6353ab92c431c0130373127c990f0f94b5981da89d98861b1dd",
+              "bytes": 89424,
+              "script": "pipeline/blender/gallery_hall/make_torch_spark_cards.py"
+            },
+            {
               "path": "src/world/gallery/fire/torchFire.ts",
-              "sha256": "02d6bca00cba511d2ca097395b7953fda939e38bd660283a34c5b2fd4ced6cb4",
-              "bytes": 33933
+              "sha256": "04cab30e2581a7cb4269eb76c7dae1b183ba380b2ba7f061570e0206133b291a",
+              "bytes": 40209
             },
             {
               "path": "src/world/gallery/bay1/flame.ts",

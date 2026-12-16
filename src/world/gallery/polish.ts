@@ -20,7 +20,14 @@ import {
   readGalleryTorchFanCards,
   type GalleryFloorDustBankCards,
 } from './fire/litAir';
-import { GALLERY_TORCH_FIRE_SHAPES, hangGalleryTorchFireShapes, readGalleryTorchFireShapes } from './fire/torchFire';
+import {
+  GALLERY_TORCH_FIRE_SHAPES,
+  GALLERY_TORCH_SPARK_CARDS,
+  hangGalleryTorchFireShapes,
+  hangGalleryTorchSparkCards,
+  readGalleryTorchFireShapes,
+  readGalleryTorchSparkCards,
+} from './fire/torchFire';
 import { acquireSharedFallingSandMaps, type OwnedSharedFallingSandMaps } from '../shared/fallingSandMaps';
 
 export const GALLERY_POLISH = {
@@ -1407,6 +1414,13 @@ AIR_MADE_READERS.push(async (files) => {
 // hung on the meshes that wait for them (src/world/gallery/fire/torchFire.ts)
 AIR_MADE_READERS.push(async (files) => {
   hangGalleryTorchFireShapes(readGalleryTorchFireShapes(await files.model(GALLERY_TORCH_FIRE_SHAPES.glb)));
+  return {};
+});
+
+// The wall torches' rising sparks as small cards (parts row gallery.wall-torches-in-holders): read with the rest of
+// the made air, hung on the sparks mesh that waits for them (src/world/gallery/fire/torchFire.ts)
+AIR_MADE_READERS.push(async (files) => {
+  hangGalleryTorchSparkCards(readGalleryTorchSparkCards(await files.model(GALLERY_TORCH_SPARK_CARDS.glb)));
   return {};
 });
 
