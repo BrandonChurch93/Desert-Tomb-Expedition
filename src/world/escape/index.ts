@@ -54,6 +54,12 @@ import {
 } from './nightSky';
 import { EscapeGalleryCollapseController } from './galleryCollapseFx';
 import {
+  createEscapeInPassWarmupDriver,
+  EscapePointLightBudgetController,
+  type EscapeInPassWarmupHandle,
+  type EscapeInPassWarmupOptions,
+} from './escapePointLightBudget';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -96,6 +102,10 @@ export interface EscapeUnitResult {
   readonly daylightShaftOuterMesh: THREE.Mesh;
   readonly daylightShaftCoreMesh: THREE.Mesh;
   readonly escapeReady: Promise<LoadedEscapeHeroAsset[]>;
+  readonly attachInPassWarmup: (
+    hostRoot: THREE.Object3D,
+    options?: EscapeInPassWarmupOptions,
+  ) => void;
   readonly setEscapeProgress: (p: number) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
@@ -205,6 +215,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   const lights: THREE.Light[] = [rescueSpotLight, moonLight];
   const nightAtmosphere = new EscapeNightAtmosphereController(seed);
   const galleryCollapseFx = new EscapeGalleryCollapseController(seed);
+  const pointLightBudget = new EscapePointLightBudgetController();
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
@@ -429,6 +440,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
     nightAtmosphere.apply(group, atmosphereNightBlend, t, active ? progress : 0);
     galleryCollapseFx.apply(group, active, progress);
+    pointLightBudget.apply(group, active, eyePos);
     if (atmosphereNightBlend > 0.001) {
       // Smoothly swing moonlight across z = 9.5..15.5 m on the real walk (or progress 0.93..0.99
       // when eyePos is unset) so the tomb facade never jumps in lighting during the z ~ 8 m
@@ -701,10 +713,25 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     return loaded;
   });
 
+  let inPassWarmup: EscapeInPassWarmupHandle | null = null;
+  const attachInPassWarmup = (
+    hostRoot: THREE.Object3D,
+    warmupOptions?: EscapeInPassWarmupOptions,
+  ): void => {
+    if (disposed || inPassWarmup) return;
+    inPassWarmup = createEscapeInPassWarmupDriver(group, warmupOptions);
+    if (inPassWarmup.getRemaining() > 0) {
+      hostRoot.add(inPassWarmup.driver);
+    }
+  };
+
   const dispose = (): void => {
     disposed = true;
+    inPassWarmup?.dispose();
+    inPassWarmup = null;
     nightAtmosphere.dispose();
     galleryCollapseFx.dispose();
+    pointLightBudget.dispose();
     collapseAssets?.dispose();
     collapseAssets = null;
     debrisSparksAsset?.dispose();
@@ -733,6 +760,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     daylightShaftOuterMesh: geom.daylightShaftOuterMesh,
     daylightShaftCoreMesh: geom.daylightShaftCoreMesh,
     escapeReady,
+    attachInPassWarmup,
     setEscapeProgress,
     setEyePosition,
     getEscapeProgress: () => progress,
