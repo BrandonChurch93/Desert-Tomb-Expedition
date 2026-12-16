@@ -182,6 +182,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['treasury_hero_chest_rim_wood', 'treasury.chests'],
   ['treasury_clay_amphorae', 'treasury.clay-jars-and-vases'],
   ['treasury_amphora_cloths', 'treasury.clay-jars-and-vases'],
+  ['treasury_amphora_dust_drifts', 'treasury.amphora-dust-drifts'],
   ['treasury_cobwebs', 'ramp.cobwebs'],
   ['treasury_floor_limestone', 'ramp.stone-floor-slabs'],
   ['treasury_gold_offerings', 'treasury.gold-bowls-and-vessels'],
