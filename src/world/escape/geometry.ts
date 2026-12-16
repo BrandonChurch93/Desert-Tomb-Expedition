@@ -982,16 +982,35 @@ function buildFallingCeilingChunks(
       });
       continue;
     }
-    const z = zones[i % zones.length];
+    const zoneIdx = i % zones.length;
+    const z = zones[zoneIdx];
     const scale = s.range(0.95, 1.42);
+    const rawX = s.range(z.minX, z.maxX);
+    const rawZ = s.range(z.minZ, z.maxZ);
+    let sx = scale * s.range(0.85, 1.15);
+    let sy = scale * s.range(0.75, 1.1);
+    let sz = scale * s.range(0.85, 1.15);
+    let x = rawX;
+    let zPos = rawZ;
+    // Keep Area 5 (Bridge) falling ceiling chunks on the open chasm flanks (|x| in [1.75, 2.30],
+    // z in [-62.2, -57.2]) so oversized slabs never drop through the player's narrow catwalk or
+    // block the Bridge-to-Pillars exit doorway (Ruling 538df Item C), without shifting RNG streams.
+    if (zoneIdx === 3) {
+      const side = rawX < 0 ? -1 : 1;
+      x = side * (1.75 + (Math.abs(rawX) / 2.0) * 0.55);
+      zPos = Math.max(-62.2, Math.min(-57.2, rawZ));
+      sx *= 0.68;
+      sy *= 0.68;
+      sz *= 0.68;
+    }
     seeds.push({
-      x: s.range(z.minX, z.maxX),
+      x,
       startY: z.ceilY,
       endY: z.floorY,
-      z: s.range(z.minZ, z.maxZ),
-      scaleX: scale * s.range(0.85, 1.15),
-      scaleY: scale * s.range(0.75, 1.1),
-      scaleZ: scale * s.range(0.85, 1.15),
+      z: zPos,
+      scaleX: sx,
+      scaleY: sy,
+      scaleZ: sz,
       rotX: s.range(0, Math.PI * 2),
       rotY: s.range(0, Math.PI * 2),
       rotZ: s.range(0, Math.PI * 2),
@@ -1122,19 +1141,24 @@ function buildFallingRubbleBlocks(
     const speed = s.range(0.24, 0.62);
     const phase = s.next();
 
-    // Keep Key Room (solid low ceiling y = -0.17..+0.25 + spiked slab, z in [-70.5, -65.0])
-    // and the Bridge-to-Key-Room north doorway (z in [-65.0, -63.5]) clear of falling rubble
-    // blocks without shifting the RNG stream for any other corridor.
-    const inKeyroomClearance = z > -70.5 && z < -63.5;
+    // Keep Key Room (solid low ceiling y = -0.17..+0.25 + spiked slab, z in [-70.5, -65.0]),
+    // the Bridge-to-Key-Room doorway (z in [-65.0, -63.5]), and the Bridge-to-Pillars exit doorway
+    // (z in [-56.2, -53.0]) clear of falling rubble blocks without shifting the RNG stream.
+    // Push remaining Bridge chasm rubble (z in [-63.5, -56.2]) onto the open chasm flanks
+    // (|x| in [1.70, 2.25]) so blocks fall into the abyss rather than through the player catwalk (Ruling 538df Item C).
+    const inDoorwayClearance = (z > -70.5 && z < -63.5) || (z > -56.2 && z < -53.0);
+    if (z >= -63.5 && z <= -56.2) {
+      x = Math.sign(x || 1) * (1.7 + (Math.abs(x) / 1.3) * 0.55);
+    }
 
     seeds.push({
       x,
       startY: ceilY,
       endY: floorY,
       z,
-      scaleX: inKeyroomClearance ? 0 : sx,
-      scaleY: inKeyroomClearance ? 0 : sy,
-      scaleZ: inKeyroomClearance ? 0 : sz,
+      scaleX: inDoorwayClearance ? 0 : sx,
+      scaleY: inDoorwayClearance ? 0 : sy,
+      scaleZ: inDoorwayClearance ? 0 : sz,
       rotX,
       rotY,
       rotZ,
