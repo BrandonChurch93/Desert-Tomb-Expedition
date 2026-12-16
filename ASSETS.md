@@ -744,3 +744,11 @@ Generated deterministically by `pipeline/ramp/bake_ramp_brazier.py` (original pr
 - `public/assets/bridge_keyroom/bridge_oil_basin_gutter_roughness.webp` — 256×256 sandstone & oily trough roughness map.
 - `public/assets/bridge_keyroom/bridge_oil_basin_gutter_bump.webp` — 256×256 ashlar mortar & chisel relief bump map.
 - Loaded by `src/world/bridge/oilBasinGutterLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, 0 new shader programs) and registered `built` in `parts/PARTS.json`.
+
+### Hands Gold & Lapis Scorpion/Scarab Jewel (`hands.in-the-hand-gold-scorpion-jewel`, Ruling 512d)
+
+- `public/assets/props/scarab_relic.glb` (78,980 B, 2,152 tris, 1 draw call) — Blender-built gold and lapis scarab/scorpion relic GLB (`pipeline/blender/props/build_props.py`, manifest `public/assets/props/manifest.json`).
+- `public/assets/props/scarab_relic_albedo.png` (444,738 B) — 1024x1024 baked sRGB albedo map.
+- `public/assets/props/scarab_relic_normal.png` (389,222 B) — 1024x1024 baked tangent-space normal map.
+- `public/assets/props/scarab_relic_orm.png` (653,116 B) — 1024x1024 baked ORM map (AO/Roughness/Metallic).
+- Wired via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'jewel'`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.in-the-hand-gold-scorpion-jewel']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`).
