@@ -146,7 +146,7 @@ def compute_vertex_normals(positions: list[tuple[float, float, float]], indices:
 
 def build_pillow_mesh():
     w, h = 0.74, 0.54
-    seg_x, seg_z = 56, 44
+    seg_x, seg_z = 44, 34
     ox, oy, oz = 0.0, 0.354, -0.940
 
     positions: list[tuple[float, float, float]] = []
@@ -302,8 +302,8 @@ def build_necklaces_mesh(ray_tris):
             y = sample_y(x, zl) + 0.0046
             ctrl.append((x, y, zl))
 
-        # 1. Tube cord (40 tubular segs x 6 radial segs)
-        tub_segs, rad_segs, rad = 40, 6, 0.0018
+        # 1. Tube cord (32 tubular segs x 6 radial segs)
+        tub_segs, rad_segs, rad = 32, 6, 0.0018
         u0, u1, v0, v1 = QUADS["cord"]
         base_v = len(positions)
         up_ref = (0.0, 1.0, 0.0)
@@ -329,8 +329,8 @@ def build_necklaces_mesh(ray_tris):
                 d = b + 1
                 indices.extend([a, b, c, c, b, d])
 
-        # 2. Ellipsoid beads along the strand (8x6 sphere scaled (1.45, 0.92, 0.92) * 0.0042)
-        b_u_segs, b_v_segs = 8, 6
+        # 2. Ellipsoid beads along the strand (7x5 sphere scaled (1.45, 0.92, 0.92) * 0.0042)
+        b_u_segs, b_v_segs = 7, 5
         for i in range(st["count"]):
             u_b = i / (st["count"] - 1)
             pt = catmull_rom_point(ctrl, u_b)
