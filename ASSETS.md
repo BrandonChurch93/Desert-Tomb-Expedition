@@ -943,3 +943,10 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/keyroom/key_contact_shadow.glb` (1,152 B), `public/assets/keyroom/key_contact_shadow.webp` (3,974 B) — pedestal bronze key contact shadow (`keyroom.key-contact-shadow`).
 - `public/assets/keyroom/cobwebs.glb` (1,720 B), `public/assets/keyroom/cobweb_threads.webp` (17,972 B) — Key Room corner & recess cobwebs (`ramp.cobwebs`, replaces custom `onBeforeCompile` shader with baked WebP map).
 - All 12 files (`241,770 B` total) built deterministically by `pipeline/keyroom/build_remaining_standins.mjs` (2-run SHA-256 identical) and loaded deferred behind the tomb door by `src/world/keyroom/remainingStandinsLoader.ts` (0 B first download, -1 custom shader program).
+
+### Key Room Floor Rubble & Sand-Banked Stone Chips (`keyroom.rubble-and-sand`, Ruling 538ci)
+
+- `public/assets/keyroom/rubble_and_sand.glb` (70,416 B, 2,040 verts, 680 tris, 34 grounded flat-faceted fractured sandstone chunks, SHA-256 `1f98ff8a1f46e5bacf2803812526c37b47a6518edd1a02734240093bf3766b79`) — deterministic sculpted sandstone rubble built by `pipeline/keyroom/build_rubble_and_sand.mjs` (2-run SHA-256 identical).
+- `public/assets/keyroom/rubble_sandstone_albedo.webp` (4,738 B, 256×256 sRGB WebP, SHA-256 `4bb6899034d26a232cb54fed4dac5a1f868159cb121215e8863d0a0daeeae3d0`) — baked weathered dark umber-ochre sedimentary sandstone albedo with grounded base contact-AO.
+- `public/assets/keyroom/rubble_sandstone_bump.webp` (9,646 B, 256×256 linear WebP, SHA-256 `eac6bfa9c1ae7e350f3dc770e5789de9615d0c2ec604c5d179ea9f5fb2db8d20`) — baked sedimentary strata and fracture relief bump map.
+- Loaded deferred behind the tomb door by `src/world/keyroom/rubbleSandLoader.ts` (`84,800 B` total asset size, `0 B` first-download asset bytes, `0` new shader programs).

@@ -87,4 +87,9 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/cobwebs.glb',
     '/assets/keyroom/cobweb_threads.webp',
   ],
+  'keyroom.rubble-and-sand': [
+    '/assets/keyroom/rubble_and_sand.glb',
+    '/assets/keyroom/rubble_sandstone_albedo.webp',
+    '/assets/keyroom/rubble_sandstone_bump.webp',
+  ],
 } as const;
