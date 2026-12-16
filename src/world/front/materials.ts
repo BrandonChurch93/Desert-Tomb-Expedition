@@ -16,6 +16,7 @@ export interface FrontMaterials {
   readonly agedBronze: THREE.MeshStandardMaterial;
   readonly sandWisp: THREE.MeshBasicMaterial;
   readonly exitHaze: THREE.MeshBasicMaterial;
+  readonly sandDriftsLambert: THREE.MeshLambertMaterial;
   readonly dispose: () => void;
 }
 
@@ -633,10 +634,25 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     vertexColors: true,
   });
 
-  // Deep shadowed slot-canyon walls use vertexColors + pixel-sharp world-space rock relief (no blurry map)
+  // 1x1 dummy textures so front_canyon_rock and front_sand_drifts_lambert lock their
+  // final shader #defines at Frame 0 and swap in loaded GLB maps with zero re-link.
+  const dummyWhiteSrgbTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  dummyWhiteSrgbTex.colorSpace = THREE.SRGBColorSpace;
+  dummyWhiteSrgbTex.needsUpdate = true;
+  const dummyWhiteLinearTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  dummyWhiteLinearTex.colorSpace = THREE.NoColorSpace;
+  dummyWhiteLinearTex.needsUpdate = true;
+  const dummyFlatNormalTex = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
+  dummyFlatNormalTex.colorSpace = THREE.NoColorSpace;
+  dummyFlatNormalTex.needsUpdate = true;
+
+  // Deep shadowed slot-canyon walls use vertexColors + baked PBR maps (swapped in-place with zero re-link)
   const canyonRock = new THREE.MeshBasicMaterial({
     name: 'front_canyon_rock',
     color: 0xb49c88,
+    map: dummyWhiteSrgbTex,
+    aoMap: dummyWhiteLinearTex,
+    aoMapIntensity: 0.35,
     vertexColors: true,
   });
 
@@ -921,8 +937,17 @@ float hazeFastSin(float x) {
   };
   exitHaze.needsUpdate = true;
 
-  applyFrontCanyonShadow(carvedSandstone);
-  applyFrontCanyonShadow(carvedReliefLight);
+  const sandDriftsLambert = new THREE.MeshLambertMaterial({
+    name: 'front_sand_drifts_lambert',
+    color: 0xffffff,
+    map: dummyWhiteSrgbTex,
+    normalMap: dummyFlatNormalTex,
+    normalScale: new THREE.Vector2(0.95, 0.95),
+    aoMap: dummyWhiteLinearTex,
+    aoMapIntensity: 0.42,
+    vertexColors: true,
+  });
+  applyFrontCanyonShadow(sandDriftsLambert, 'canyonShadowOnly');
 
   const allMaterials: THREE.Material[] = [
     carvedSandstone,
@@ -935,6 +960,7 @@ float hazeFastSin(float x) {
     agedBronze,
     sandWisp,
     exitHaze,
+    sandDriftsLambert,
   ];
 
   return {
@@ -948,7 +974,11 @@ float hazeFastSin(float x) {
     agedBronze,
     sandWisp,
     exitHaze,
+    sandDriftsLambert,
     dispose: () => {
+      dummyWhiteSrgbTex.dispose();
+      dummyWhiteLinearTex.dispose();
+      dummyFlatNormalTex.dispose();
       for (const m of allMaterials) m.dispose();
     },
   };

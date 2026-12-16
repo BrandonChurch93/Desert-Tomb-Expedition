@@ -142,14 +142,34 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let loadedLooseRocks: LoadedLooseRocksAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
 
-  const hideMeshes = (names: readonly string[]): void => {
+  const setMeshesVisible = (names: readonly string[], visible: boolean): void => {
     const nameSet = new Set(names);
     group.traverse((obj) => {
       if (obj instanceof THREE.Mesh && nameSet.has(obj.name)) {
-        obj.visible = false;
+        obj.visible = visible;
       }
     });
   };
+  const hideMeshes = (names: readonly string[]): void => setMeshesVisible(names, false);
+
+  // Defer Frame-0 placeholder/fallback meshes until GLBs resolve (still before the loading overlay clears)
+  // so `front_canyon_rock` does not stall on the crowded Frame-1 startup shader queue before its maps arrive.
+  const deferredFallbackNames = [
+    'front_canyon_court_ground',
+    'front_sand_drifts',
+    'front_slot_canyon_walls',
+    'front_entry_steps',
+    'front_pylon_facade',
+    'front_star_frieze_and_solar_lintel',
+    'front_seated_guardians',
+    'front_entry_slab',
+    'front_seal_socket',
+    'front_seal_socket_ray_ring',
+    'front_loose_rocks',
+  ] as const;
+  if (typeof window !== 'undefined') {
+    hideMeshes(deferredFallbackNames);
+  }
 
   const assetsReady: Promise<void> =
     typeof window !== 'undefined'
@@ -208,6 +228,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sharedSandMaps?.dispose();
               return;
             }
+            setMeshesVisible(deferredFallbackNames, true);
             loadedSlotCanyon = slotCanyonAsset;
             loadedTombFacade = tombFacadeAsset;
             loadedTombDoor = tombDoor;
@@ -249,18 +270,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             // 2. Court & corridor sand drifts + weathered flagstones (front.sand-drifts-heaps-and-cones)
             // Pure canyon shadow mask only (zero procedural surface pass; 100% Rule 56(iv) map-backed).
             if (sandDriftsAsset) {
-              const sandDriftsMat = new THREE.MeshLambertMaterial({
-                name: 'front_sand_drifts_lambert',
-                color: 0xffffff,
-                map: sandDriftsAsset.albedoMap,
-                normalMap: sandDriftsAsset.normalMap,
-                normalScale: new THREE.Vector2(0.95, 0.95),
-                aoMap: sandDriftsAsset.ormMap,
-                aoMapIntensity: 0.42,
-                vertexColors: true,
-              });
-              applyFrontCanyonShadow(sandDriftsMat, 'canyonShadowOnly');
-              ownedMaterials.push(sandDriftsMat);
+              const sandDriftsMat = materials.sandDriftsLambert;
+              sandDriftsMat.map = sandDriftsAsset.albedoMap;
+              sandDriftsMat.normalMap = sandDriftsAsset.normalMap;
+              sandDriftsMat.aoMap = sandDriftsAsset.ormMap;
               const sandMesh = new THREE.Mesh(sandDriftsAsset.geometry, sandDriftsMat);
               sandMesh.name = 'front_sand_drifts_hero';
               sandMesh.castShadow = false;
@@ -357,7 +370,6 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               materials.canyonRock.aoMap = slotCanyonAsset.ormMap;
               materials.canyonRock.aoMapIntensity = 0.35;
               materials.canyonRock.userData.normalMap = slotCanyonAsset.normalMap;
-              materials.canyonRock.needsUpdate = true;
             } else if (slotCanyonWalls && looseRocksAsset) {
               const mergedCanyonGeo = mergeIndexedGeometryParts([
                 { geometry: slotCanyonWalls.geometry.clone() },

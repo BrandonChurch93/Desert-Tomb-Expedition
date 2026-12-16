@@ -574,7 +574,7 @@ function buildGroundAndDrifts(
 
   const groundGeom = mergeGeometryParts(sandParts);
   const groundMesh = tagFrontMesh(
-    new THREE.Mesh(groundGeom, materials.rippledSand),
+    new THREE.Mesh(groundGeom, materials.canyonRock),
     'Canyon and court ground',
     'floor',
   );
@@ -652,7 +652,7 @@ function buildGroundAndDrifts(
 
   const driftGeom = mergeGeometryParts(driftParts);
   const driftMesh = tagFrontMesh(
-    new THREE.Mesh(driftGeom, materials.rippledSand),
+    new THREE.Mesh(driftGeom, materials.canyonRock),
     'Sand drift up to the door',
     'floor',
   );
@@ -676,7 +676,7 @@ function buildGroundAndDrifts(
   }
   const stepsGeom = mergeGeometryParts(stepParts);
   const stepsMesh = tagFrontMesh(
-    new THREE.Mesh(stepsGeom, materials.weatheredStepStone),
+    new THREE.Mesh(stepsGeom, materials.canyonRock),
     'Weathered tomb entry steps',
     'step',
   );
@@ -740,7 +740,7 @@ function buildPylonFacade(
   facadeGeom.computeBoundingSphere();
 
   const facadeMesh = tagFrontMesh(
-    new THREE.Mesh(facadeGeom, materials.carvedSandstone),
+    new THREE.Mesh(facadeGeom, materials.canyonRock),
     'Tomb front carved pylon facade placeholder',
     'wall',
   );
@@ -760,7 +760,7 @@ function buildPylonFacade(
   reliefGeom.computeBoundingSphere();
 
   const reliefMesh = tagFrontMesh(
-    new THREE.Mesh(reliefGeom, materials.carvedReliefLight),
+    new THREE.Mesh(reliefGeom, materials.canyonRock),
     'Star frieze and winged solar lintel placeholder',
     'wall',
   );
@@ -952,7 +952,7 @@ function buildSeatedFigures(
 
   const figGeom = mergeGeometryParts(parts);
   const figMesh = tagFrontMesh(
-    new THREE.Mesh(figGeom, materials.carvedReliefLight),
+    new THREE.Mesh(figGeom, materials.canyonRock),
     'Seated stone guardian figures with rayed headdresses',
     'statue',
   );
@@ -1011,7 +1011,7 @@ function buildEntrySlabAndSealSocket(
 
   const slabGeom = mergeGeometryParts(slabParts);
   const entrySlab = tagFrontMesh(
-    new THREE.Mesh(slabGeom, materials.carvedSandstone),
+    new THREE.Mesh(slabGeom, materials.canyonRock),
     'Door slab with the socket ring',
     'wall',
     true,
@@ -1049,7 +1049,7 @@ function buildEntrySlabAndSealSocket(
   }
   const bronzeSeatGeom = mergeGeometryParts(bronzeParts);
   const sealSocket = tagFrontMesh(
-    new THREE.Mesh(bronzeSeatGeom, materials.agedBronze),
+    new THREE.Mesh(bronzeSeatGeom, materials.canyonRock),
     'Bronze sun-disc seal socket',
     'prop',
     true,
@@ -1079,7 +1079,7 @@ function buildEntrySlabAndSealSocket(
   }
   const rayRingGeom = mergeGeometryParts(ringParts);
   const rayRingMesh = tagFrontMesh(
-    new THREE.Mesh(rayRingGeom, materials.carvedReliefLight),
+    new THREE.Mesh(rayRingGeom, materials.canyonRock),
     'Socket ring on the door slab',
     'prop',
     true,
@@ -1133,7 +1133,7 @@ function buildLooseRocks(
 
   const mergedGeom = mergeGeometryParts(parts);
   const mesh = tagFrontMesh(
-    new THREE.Mesh(mergedGeom, materials.looseBoulderRock),
+    new THREE.Mesh(mergedGeom, materials.canyonRock),
     'Loose rocks at the canyon mouth',
     'rock',
   );
