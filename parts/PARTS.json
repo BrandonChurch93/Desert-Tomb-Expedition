@@ -3079,29 +3079,26 @@
           "unit": "keyroom",
           "id": "keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece",
           "name": "Gear pair, one large and one small, in a wall recess",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: 1; area: 6; ref: Desert Tomb Expedition - SR1 07 Key Room - 2720x1530.png",
+          "sourceBranch": "candidate/keyroom-gear-pair-494co",
+          "sourceCommit": "38dd561da12116c49c2d8cc2616e5b3905c0fb90",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "715edee889a80afa9ad4c1d9fb045884be4b831f9540191a2dc9760f8c24326b"
+              "path": "public/assets/mechanisms/keyroom_gears.glb",
+              "bytes": 1864296,
+              "sha256": "4792c4bd5076db0170baa9a34458bf4e0806091ccecfad4cf1b6855b4cf4d2e5"
             },
             {
-              "path": "src/world/keyroom/index.ts",
-              "sha256": "001e49368c0f7d3b08110d43ebda341198e132cc314730fe2a4163c92d29da8c"
+              "path": "public/assets/keyroom/recess_grease.glb",
+              "bytes": 1236,
+              "sha256": "e5f12db06e3019dc99923334e9528a873a088eaa7e6f16cc3c695f7bc410cfe3"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "1c263ca551aea1a3f9d4315a6d57464e54e9df74e845354f66f5346a1e3163a7"
-            },
-            {
-              "path": "src/world/keyroom/spec.ts",
-              "sha256": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb"
-            },
-            {
-              "path": "src/world/keyroom/textures.ts",
-              "sha256": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
+              "path": "public/assets/keyroom/recess_grease_albedo.webp",
+              "bytes": 5162,
+              "sha256": "ecb5a337ba0a52a621b93e3759ac6c6129a11ed86bb1f1c376e03a1b8d0fce6a"
             }
           ],
           "standInSha256": {
@@ -3111,7 +3108,7 @@
             "src/world/keyroom/spec.ts": "9bf60ab59b327bfaffa85a3338d95388209cff1251c2f05246c3975e4f7836bb",
             "src/world/keyroom/textures.ts": "c2a3f14b415437d082df892ca7c5837b47efa13f2725a3ede199598c6d24859d"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Backed by Blender-built rigged bronze gear pair GLB (public/assets/mechanisms/keyroom_gears.glb, loaded by src/world/mechanisms/mechanismLoader.ts) plus deterministic sill/lip grease decal GLB + WebP (public/assets/keyroom/recess_grease.glb, recess_grease_albedo.webp, built by pipeline/keyroom/build_recess_grease.py and loaded by src/world/keyroom/recessGreaseLoader.ts)."
         },
         {
           "unit": "keyroom",
