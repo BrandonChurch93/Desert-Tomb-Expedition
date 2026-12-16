@@ -2140,7 +2140,16 @@ export class Engine {
     if (!this.pointLightPool) return;
     const vis = this.lastRoomVisibility;
     const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
-    const target = targetOverride ?? pointLightTargetForVisibility(vis, escapeActive);
+    const pillarsPooled =
+      !escapeActive &&
+      vis !== null &&
+      vis.standingIn.includes('pillars') &&
+      !vis.standingIn.includes('camp') &&
+      !vis.standingIn.includes('front') &&
+      !vis.standingIn.includes('ramp');
+    const target =
+      targetOverride ??
+      (pillarsPooled ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
     if (target === null) {
       this.pointLightPool.restore();
       if (this.mode === 'live' && vis && vis.standingIn.length > 0) {
@@ -2331,7 +2340,7 @@ export class Engine {
         // of twice (K=29 in Pillars then K=14 on Bridge entry). Still/diagnostic/custom cameras run unconditionally.
         const allowGalleryEnvCapture =
           Boolean(this.activePhase3View || this.readingTestView || this.customCamera) ||
-          cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2];
+          cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2] - 2.0;
         if (allowGalleryEnvCapture) {
           this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
         }
