@@ -167,4 +167,24 @@ describe('src/world/ramp/loader (entry ramp made in Blender, baked light)', () =
     }
     expect(tris).toBe(manifest.triangles);
   });
+
+  it('ships built ramp_depth_haze.glb (56 verts, 28 tris) and 256x128 RGBA WebP atlas', () => {
+    const glbPath = resolve(ASSETS, 'ramp_depth_haze.glb');
+    const webpPath = resolve(ASSETS, 'ramp_depth_haze.webp');
+    expect(existsSync(glbPath)).toBe(true);
+    expect(existsSync(webpPath)).toBe(true);
+    const g = glbJson(glbPath);
+    expect(g.nodes.map((n) => n.name)).toContain('ramp_depth_haze_merged');
+    expect(g.meshes).toHaveLength(1);
+    const prim = g.meshes[0].primitives[0];
+    expect(prim.attributes.POSITION).toBeDefined();
+    expect(prim.attributes.NORMAL).toBeDefined();
+    expect(prim.attributes.TEXCOORD_0).toBeDefined();
+    expect(prim.attributes.COLOR_0).toBeDefined();
+    expect(g.accessors[prim.attributes.POSITION].count).toBe(56);
+    expect(g.accessors[prim.indices].count / 3).toBe(28);
+    const webpBuf = readFileSync(webpPath);
+    expect(webpBuf.subarray(0, 4).toString('ascii')).toBe('RIFF');
+    expect(webpBuf.subarray(8, 12).toString('ascii')).toBe('WEBP');
+  });
 });

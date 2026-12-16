@@ -17,7 +17,6 @@ import {
   RAMP_SLOPE_SIN,
   RAMP_TILT_X_RAD,
   RAMP_TRAP_STONE,
-  RAMP_WALL_TORCHES,
   rampSurfacePoint,
 } from './spec';
 import { loadRampBrazier } from './brazierLoader';
@@ -25,6 +24,8 @@ import { loadRampBrazier } from './brazierLoader';
 export const RAMP_BASE_URL = '/assets/ramp';
 export const RAMP_COBWEBS_GLB_URL = '/assets/ramp/cobwebs.glb';
 export const RAMP_COBWEBS_ALBEDO_URL = '/assets/pillars_treasury/hall_cobweb_albedo.png';
+export const RAMP_DEPTH_HAZE_GLB_URL = '/assets/ramp/ramp_depth_haze.glb';
+export const RAMP_DEPTH_HAZE_ATLAS_URL = '/assets/ramp/ramp_depth_haze.webp';
 /** [brazier, torch left first, torch right, torch left second], then the doorway's shaft and its soft spill. */
 export const RAMP_LAYER_IDS = ['fire_0', 'fire_1', 'fire_2', 'fire_3', 'daylight', 'spill'] as const;
 export const RAMP_FIRE_LAYER_COUNT = 4;
@@ -1519,279 +1520,43 @@ async function loadRampDartBezels(
 
 /**
  * Layered warm atmospheric tomb-mist veils along the far half of the corridor
- * (`z = -15.5 .. -27.5`), facing `+Z` (`FrontSide`) so they dissolve the sharp
- * black rectangular doorway cut-out into S03's smooth depth fade when descending,
- * while remaining completely invisible when looking back up the ramp (`ramp-back-rough`).
+ * (`z = -15.5 .. -28.65`), plus rising brazier smoke wisps and wall-torch soot plumes,
+ * mounted from the built GLB (`/assets/ramp/ramp_depth_haze.glb`, 56 verts, 28 tris, 1 draw call)
+ * and 256x128 RGBA lossless WebP atlas (`/assets/ramp/ramp_depth_haze.webp`).
  */
-function createRampDepthHaze(): {
+function mountRampDepthHaze(
+  depthHazeScene: THREE.Group,
+  depthHazeAtlas: THREE.Texture,
+): {
   group: THREE.Group;
   disposables: Array<{ dispose(): void }>;
 } {
   const disposables: Array<{ dispose(): void }> = [];
-  const halfW = 128;
-  const width = halfW * 2; // 2-panel atlas: left = far-corridor depth haze, right = rising brazier smoke wisp (0 extra draw calls)
-  const height = 128;
-  const data = new Uint8Array(width * height * 4);
-
-  for (let y = 0; y < height; y++) {
-    const v = y / (height - 1); // 0 = bottom (floor), 1 = top (ceiling)
-    for (let x = 0; x < halfW; x++) {
-      const u = x / (halfW - 1);
-      const dx = (u - 0.5) * 2.0; // -1..1
-      // Keep edge opacity full near the doorway jambs so lit Hall of Pillars geometry doesn't leak as a bright sliver
-      const horiz = Math.max(0, 1.0 - Math.pow(Math.abs(dx), 4.0) * 0.08);
-      // Floor-hugging warm sandstone dust mist rising softly into the upper corridor shadow (matching S03 depth fade)
-      const floorMist = Math.pow(Math.max(0, 1.0 - v * 0.96), 1.24);
-      const upperDark = Math.pow(Math.max(0, (v - 0.42) / 0.58), 1.25);
-      // Soft recessed stone threshold jambs & lintel shadow framing the doorway without a hard black cutout
-      const jambShadow = Math.pow(Math.max(0, (Math.abs(dx) - 0.68) / 0.32), 1.55) * 0.38;
-      const lintelShadow = Math.pow(Math.max(0, (v - 0.76) / 0.24), 1.45) * 0.38;
-      // Faint recessed threshold floor-sill step shadow separating the ramp end from the deeper chamber floor
-      const sillBand = Math.exp(-Math.pow((v - 0.09) / 0.048, 2)) * (1.0 - Math.abs(dx) * 0.22) * 0.24;
-      // Soft mottled warm floating dust clouds + subtle horizontal dust-veil stratification across the doorway throat
-      const dustCloud =
-        (0.58 + 0.42 * Math.sin(u * 9.4 + v * 5.8 + 0.6) * Math.cos(u * 5.2 - v * 8.2)) *
-        Math.exp(-Math.pow((v - 0.42) / 0.36, 2)) *
-        (1.0 - Math.abs(dx) * 0.24);
-      const strataDust =
-        (0.52 + 0.48 * Math.sin(v * 26.0 + Math.sin(u * 6.5) * 0.9)) *
-        Math.exp(-Math.pow((v - 0.28) / 0.22, 2)) *
-        (1.0 - Math.abs(dx) * 0.28) *
-        0.16;
-      // Warm golden-amber torchlight bounce clinging to the lower doorway threshold sill
-      const sillWarmGlow =
-        Math.exp(-Math.pow((v - 0.06) / 0.095, 2)) *
-        (0.75 + 0.25 * Math.cos(dx * Math.PI * 0.85)) *
-        0.22;
-      // Dim lower-room flanking column & inner-wall silhouettes receding into the central aisle
-      const colL = Math.exp(-Math.pow((u - 0.28) / 0.052, 2));
-      const colR = Math.exp(-Math.pow((u - 0.72) / 0.052, 2));
-      const colRim =
-        (Math.exp(-Math.pow((u - 0.335) / 0.022, 2)) + Math.exp(-Math.pow((u - 0.665) / 0.022, 2))) *
-        Math.exp(-Math.pow((v - 0.38) / 0.32, 2)) *
-        0.14;
-      const innerHallL = Math.exp(-Math.pow((u - 0.14) / 0.095, 2)) * 0.48;
-      const innerHallR = Math.exp(-Math.pow((u - 0.86) / 0.095, 2)) * 0.48;
-      const colShadow = (colL + colR + innerHallL + innerHallR) * (1.0 - floorMist * 0.56) * 0.38;
-      // Subtle deeper central aisle recession behind the threshold mist
-      const aisleRecess =
-        Math.exp(-Math.pow(dx / 0.36, 2)) *
-        Math.exp(-Math.pow((v - 0.54) / 0.30, 2)) *
-        0.20;
-      // Soft diagonal warm dust scatter from upper-right skylight crossing the far threshold
-      const diag = Math.exp(-Math.pow((u * 0.82 - v * 0.72 - 0.06) / 0.32, 2)) * (1.0 - upperDark * 0.62);
-      const veilTone = Math.max(
-        0,
-        Math.min(
-          1,
-          floorMist * 0.64 +
-            dustCloud * 0.24 +
-            strataDust +
-            sillWarmGlow +
-            colRim +
-            diag * 0.22 -
-            colShadow * 0.34 -
-            jambShadow * 0.36 -
-            lintelShadow * 0.38 -
-            sillBand -
-            aisleRecess * 1.15,
-        ),
-      );
-      // Warm dusty sandstone-taupe mist at floor level fading smoothly into deep velvety charcoal-umber shadow beneath the far lintel (S03)
-      const upperHaze = Math.max(0, Math.min(1, (v - 0.36) / 0.42)) * (1.0 - Math.abs(dx) * 0.35);
-      const r = 18 + 108 * veilTone + 8 * upperHaze + 22 * sillWarmGlow;
-      const g = 13 + 84 * veilTone + 6 * upperHaze + 14 * sillWarmGlow;
-      const b = 10 + 58 * veilTone + 5 * upperHaze + 5 * sillWarmGlow;
-      // Rich atmospheric tomb-depth veil so the Hall of Pillars recedes smoothly into deep shadowed mystery without distracting bright streaks
-      const midWindow = Math.exp(-Math.pow((v - 0.46) / 0.30, 2)) * (1.0 - Math.abs(dx) * 0.48);
-      const alpha =
-        horiz *
-        Math.max(
-          0.54,
-          Math.min(
-            0.97,
-            0.74 +
-              0.18 * floorMist +
-              0.10 * dustCloud +
-              0.22 * upperDark +
-              0.16 * (jambShadow + lintelShadow) +
-              0.12 * colShadow -
-              0.06 * midWindow,
-          ),
-        );
-
-      const idx = (y * width + x) * 4;
-      data[idx] = Math.round(r);
-      data[idx + 1] = Math.round(g);
-      data[idx + 2] = Math.round(b);
-      data[idx + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
-
-      // Right half (x + halfW): delicate curling rising smoke & heat-haze wisps above the foreground brazier flame
-      const edgeU = Math.sin(u * Math.PI);
-      const edgeV = Math.pow(Math.sin(v * Math.PI), 0.75) * (1.0 - 0.32 * v);
-      // Primary curling S-ribbon drifting gently left with the tomb draft + secondary finer curl
-      const c1 = 0.52 - 0.12 * v + 0.10 * Math.sin(v * Math.PI * 2.3 + 0.4);
-      const c2 = 0.46 - 0.06 * v - 0.12 * Math.sin(v * Math.PI * 1.9 + 1.6);
-      const w1 = 0.10 + 0.11 * v;
-      const w2 = 0.075 + 0.095 * v;
-      const strand1 = Math.exp(-Math.pow((u - c1) / w1, 2));
-      const strand2 = Math.exp(-Math.pow((u - c2) / w2, 2)) * 0.68;
-      // Subtle billowing density modulation along the rise
-      const billow = 0.76 + 0.24 * Math.sin(v * Math.PI * 5.2 + u * 5.0);
-      const wispAlpha = Math.max(0, Math.min(1, (strand1 + strand2) * billow * edgeU * edgeV));
-      // Warm firelit soot-umber smoke fading to soft charcoal-grey wisps higher up (reads cleanly against bright sandstone wall)
-      const warmLow = Math.max(0, 1.0 - v * 1.4);
-      const sr = 108 + 52 * warmLow;
-      const sg = 94 + 34 * warmLow;
-      const sb = 82 + 12 * warmLow;
-      const sIdx = (y * width + (x + halfW)) * 4;
-      data[sIdx] = Math.round(sr);
-      data[sIdx + 1] = Math.round(sg);
-      data[sIdx + 2] = Math.round(sb);
-      data[sIdx + 3] = Math.max(0, Math.min(255, Math.round(wispAlpha * 255)));
-    }
-  }
-
-  const tex = new THREE.DataTexture(data, width, height, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.needsUpdate = true;
-  disposables.push(tex);
-
   const group = new THREE.Group();
   group.name = 'ramp_depth_haze';
-  group.userData = { unit: 'ramp', areaId: '3', baked: true };
+  group.userData = { unit: 'ramp', areaId: '3', baked: true, partId: 'ramp.depth-haze' };
 
-  // 3 progressive atmospheric depth planes merged back-to-front into 1 draw call (left atlas panel u=0.01..0.49):
-  // - z = -28.65: whisper of cool interior dust-haze gradient just past the far doorway threshold (softens the
-  //   crisp rectangular lintel cut-out and deepens the atmospheric transition into the Hall of Pillars, Re-Judge 149 Gap #3)
-  // - z = -28.08: warm doorway veil right behind the carved far-doorway jambs/lintel/threshold (z = -27.5..-27.96)
-  // - z = -20.4: subtle mid-corridor warm depth haze
-  const layers: Array<{
-    z: number;
-    opacityTop: number;
-    opacityBot: number;
-    tintTop: number;
-    tintBot: number;
-  }> = [
-    { z: -28.65, opacityTop: 0.86, opacityBot: 0.50, tintTop: 0x3e342c, tintBot: 0xa48d74 },
-    { z: -28.08, opacityTop: 0.78, opacityBot: 0.68, tintTop: 0x524336, tintBot: 0xc49c72 },
-    { z: -20.4, opacityTop: 0.34, opacityBot: 0.44, tintTop: 0xd8b588, tintBot: 0xdcb98c },
-  ];
-
-  const planeProto = new THREE.PlaneGeometry(4.66, 4.88);
-  const hazeGeos: THREE.BufferGeometry[] = [];
-  const tmpColorTop = new THREE.Color();
-  const tmpColorBot = new THREE.Color();
-  const remapU = (g: THREE.BufferGeometry, u0: number, u1: number): void => {
-    const uv = g.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) {
-      uv.setX(i, u0 + uv.getX(i) * (u1 - u0));
-    }
-  };
-  for (const l of layers) {
-    const g = planeProto.clone();
-    remapU(g, 0.01, 0.49);
-    const centerY = 0.125 * l.z + 2.26;
-    g.translate(0, centerY, l.z);
-    tmpColorTop.setHex(l.tintTop);
-    tmpColorBot.setHex(l.tintBot);
-    const posAttr = g.attributes.position as THREE.BufferAttribute;
-    const vCount = posAttr.count;
-    const rgba = new Float32Array(vCount * 4);
-    for (let v = 0; v < vCount; v++) {
-      const isTop = posAttr.getY(v) >= centerY;
-      const c = isTop ? tmpColorTop : tmpColorBot;
-      rgba[v * 4] = c.r;
-      rgba[v * 4 + 1] = c.g;
-      rgba[v * 4 + 2] = c.b;
-      rgba[v * 4 + 3] = isTop ? l.opacityTop : l.opacityBot;
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-    hazeGeos.push(g);
-  }
-  planeProto.dispose();
-  const tmpColor = tmpColorTop;
-
-  // Merge 2 softly crossed rising smoke wisps above the foreground brazier flame (right atlas panel u=0.51..0.99, 0 extra draw calls)
-  const [fx, fy, fz] = RAMP_BRAZIER.firePoint;
-  for (const [w, h, dx, dy, dz, yaw, alpha, tint] of [
-    [0.78, 1.56, -0.06, 1.02, 0.02, -0.22, 0.30, 0x7c6a58],
-    [0.66, 1.38, 0.04, 1.10, -0.05, 0.28, 0.22, 0x6c5c4c],
-  ] as const) {
-    const sg = new THREE.PlaneGeometry(w, h);
-    remapU(sg, 0.51, 0.99);
-    sg.rotateY(yaw);
-    sg.translate(fx + dx, fy + dy, fz + dz);
-    tmpColor.setHex(tint);
-    const vCount = sg.attributes.position.count;
-    const rgba = new Float32Array(vCount * 4);
-    for (let v = 0; v < vCount; v++) {
-      rgba[v * 4] = tmpColor.r;
-      rgba[v * 4 + 1] = tmpColor.g;
-      rgba[v * 4 + 2] = tmpColor.b;
-      rgba[v * 4 + 3] = alpha;
-    }
-    sg.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-    hazeGeos.push(sg);
-  }
-
-  // Merge soft, uneven soot streaks and warm heat staining on the wall directly above each of the
-  // three wall torches (right atlas panel u=0.51..0.99, 0 added draw calls, +12 tris).
-  for (const torch of RAMP_WALL_TORCHES) {
-    const [, ty, tz] = torch.firePoint;
-    const isLeft = torch.side === 'left';
-    const yaw = isLeft ? Math.PI / 2 : -Math.PI / 2;
-    const wallSign = isLeft ? -1 : 1;
-    // Alternate U direction & slight Z drift per torch so all three plumes read organically unique
-    const flipOuter = torch.index === 1;
-    const flipInner = torch.index !== 1;
-    const zNudge = torch.index === 0 ? 0.03 : torch.index === 1 ? -0.04 : 0.02;
-
-    const sootLayers: ReadonlyArray<{
-      w: number;
-      h: number;
-      xAbs: number;
-      dy: number;
-      dz: number;
-      alpha: number;
-      tint: number;
-      flipU: boolean;
-    }> = [
-      // Broad soft warm-umber heat-stain scorch halo spreading upward from the sconce
-      { w: 1.42, h: 1.72, xAbs: 2.241, dy: 0.64, dz: zNudge, alpha: 0.58, tint: 0x3a1e0c, flipU: flipOuter },
-      // Soft feathered rising charcoal soot streak fading naturally toward the ceiling
-      { w: 0.88, h: 1.58, xAbs: 2.237, dy: 0.60, dz: -zNudge * 0.6, alpha: 0.70, tint: 0x16100b, flipU: flipInner },
-      // Warm-charred lower carbon-soot tongue right above the torch flame cup
-      { w: 0.56, h: 0.96, xAbs: 2.233, dy: 0.34, dz: zNudge * 0.4, alpha: 0.64, tint: 0x120c08, flipU: flipOuter },
-    ];
-
-    for (const sl of sootLayers) {
-      const tg = new THREE.PlaneGeometry(sl.w, sl.h);
-      remapU(tg, sl.flipU ? 0.99 : 0.51, sl.flipU ? 0.51 : 0.99);
-      tg.rotateY(yaw);
-      tg.translate(wallSign * sl.xAbs, ty + sl.dy, tz + sl.dz);
-      tmpColor.setHex(sl.tint);
-      const vCount = tg.attributes.position.count;
-      const rgba = new Float32Array(vCount * 4);
-      for (let v = 0; v < vCount; v++) {
-        rgba[v * 4] = tmpColor.r;
-        rgba[v * 4 + 1] = tmpColor.g;
-        rgba[v * 4 + 2] = tmpColor.b;
-        rgba[v * 4 + 3] = sl.alpha;
+  let mergedHazeGeo: THREE.BufferGeometry | null = null;
+  depthHazeScene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh) {
+      if (!mergedHazeGeo) {
+        mergedHazeGeo = m.geometry;
+      } else {
+        m.geometry.dispose();
       }
-      tg.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-      hazeGeos.push(tg);
+      if (Array.isArray(m.material)) {
+        for (const mat of m.material) mat.dispose();
+      } else if (m.material) {
+        m.material.dispose();
+      }
     }
-  }
+  });
 
-  const mergedHazeGeo = mergeGeometries(hazeGeos, false);
-  for (const g of hazeGeos) g.dispose();
   if (mergedHazeGeo) {
     const mat = new THREE.MeshBasicMaterial({
       name: 'ramp_depth_haze_mat',
-      map: tex,
+      map: depthHazeAtlas,
       vertexColors: true,
       transparent: true,
       opacity: 1.0,
@@ -1830,7 +1595,7 @@ function createRampDepthHaze(): {
     const mesh = new THREE.Mesh(mergedHazeGeo, mat);
     mesh.name = 'ramp_depth_haze_merged';
     mesh.renderOrder = 3;
-    mesh.userData = { unit: 'ramp', areaId: '3', baked: true };
+    mesh.userData = { unit: 'ramp', areaId: '3', baked: true, partId: 'ramp.depth-haze' };
     group.add(mesh);
   }
 
@@ -2379,13 +2144,32 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     return t;
   };
   const gltfLoader = new GLTFLoader();
-  const [gltf, trapStoneGltf, pack0, pack1, cobwebsGltf, cobwebAlbedo, heroBrazier, dartBezels] = await Promise.all([
+  const [
+    gltf,
+    trapStoneGltf,
+    pack0,
+    pack1,
+    cobwebsGltf,
+    cobwebAlbedo,
+    depthHazeGltf,
+    depthHazeAtlas,
+    heroBrazier,
+    dartBezels,
+  ] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/${manifest.mesh}`),
     gltfLoader.loadAsync(RAMP_TRAP_STONE_GLB_URL),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false, 1).then(keep),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false, 1).then(keep),
     new GLTFLoader().loadAsync(baseUrl === RAMP_BASE_URL ? RAMP_COBWEBS_GLB_URL : `${baseUrl}/cobwebs.glb`),
     loadTexture(texLoader, RAMP_COBWEBS_ALBEDO_URL, THREE.SRGBColorSpace, false, 1).then(keep),
+    new GLTFLoader().loadAsync(baseUrl === RAMP_BASE_URL ? RAMP_DEPTH_HAZE_GLB_URL : `${baseUrl}/ramp_depth_haze.glb`),
+    loadTexture(
+      texLoader,
+      baseUrl === RAMP_BASE_URL ? RAMP_DEPTH_HAZE_ATLAS_URL : `${baseUrl}/ramp_depth_haze.webp`,
+      THREE.SRGBColorSpace,
+      false,
+      1,
+    ).then(keep),
     loadRampBrazier(),
     loadRampDartBezels(baseUrl, texLoader),
   ]);
@@ -3073,7 +2857,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
 
   group.add(dartBezels.group);
 
-  const depthHaze = createRampDepthHaze();
+  const depthHaze = mountRampDepthHaze(depthHazeGltf.scene, depthHazeAtlas);
   group.add(depthHaze.group);
 
   const cornerCobwebs = mountRampCornerCobwebs(cobwebsGltf.scene, cobwebAlbedo);
