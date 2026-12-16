@@ -5578,6 +5578,38 @@
           "note": "Built by pipeline/burial/build_smoke_veil.py (6.0 x 2.85 m GLB card + 512x256 RGBA rising fire-lit amber/vault smoke veil WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via smokeVeilAsset.ts; removes SMOKE_VEIL_FRAG (-1 shader program, +0 B first download).",
           "sourceBranch": "candidate/burial-smoke-veil-538z-494dd",
           "sourceCommit": "88619a5256e1e7f09931f31167d5780e779d43f4"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.canopic-jars",
+          "name": "Burial chamber alabaster and gold canopic jars",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 4; area: 8; previously unlisted (NO_ROW); replaces procedural Lathe/Sphere/Torus canopic jars (burial_canopic_jars_alabaster + burial_canopic_gold_accents) in src/world/burial/geometry.ts",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_canopic_jars.glb",
+              "sha256": "3b3785601c53977fc621980962ecdce68dcdb2d68f88ddff9dd7decd3c3a5ff2",
+              "bytes": 121712,
+              "script": "pipeline/burial/build_canopic_jars.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_canopic_alabaster_albedo.webp",
+              "sha256": "dcec4da0bf8c22185040edf7d4a1dc861b81be79b709b5f3d27c7adfe624a71f",
+              "bytes": 1912,
+              "script": "pipeline/burial/build_canopic_jars.py"
+            }
+          ],
+          "script": "pipeline/burial/build_canopic_jars.py",
+          "standInSha256": {
+            "src/world/burial/index.ts": "db147ab1e93f371ffce7644f71f09a363c06a64ac39740769b7f5cd934b8df76"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_canopic_alabaster_albedo.webp": "pipeline/burial/build_canopic_jars.py"
+          },
+          "note": "Built by pipeline/burial/build_canopic_jars.py (4 turned Egyptian alabaster vessels with falcon/jackal/baboon/royal deity stopper heads and gilded trim collars + 256x256 banded alabaster WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via canopicJarsAsset.ts (0 new shader programs, +0 B first download).",
+          "sourceBranch": "candidate/burial-canopic-jars-494dj",
+          "sourceCommit": "c11f2082d47cc99d3b98f746018ea94e540d37ab"
         }
       ]
     },
