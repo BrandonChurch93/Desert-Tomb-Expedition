@@ -235,6 +235,7 @@ export function runWarmupJitDraw(
   camera: THREE.Camera,
   objs: readonly THREE.Object3D[],
   allowHiddenAncestors = false,
+  warmupTarget?: THREE.WebGLRenderTarget | null,
 ): void {
   if (
     objs.length === 0 ||
@@ -245,12 +246,20 @@ export function runWarmupJitDraw(
     return;
   }
 
-  const warmupCam = getWarmupCamera();
-  warmupCam.matrixWorld.copy(camera.matrixWorld);
-  warmupCam.matrixWorldInverse.copy(camera.matrixWorldInverse);
-  warmupCam.projectionMatrix.copy(camera.projectionMatrix);
-  warmupCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
-  warmupCam.layers.mask = WARMUP_LAYER_BIT;
+  const useMainTarget = Boolean(warmupTarget);
+  const prevCamMask = camera.layers.mask;
+  let drawCam: THREE.Camera;
+  if (useMainTarget) {
+    drawCam = camera;
+  } else {
+    const warmupCam = getWarmupCamera();
+    warmupCam.matrixWorld.copy(camera.matrixWorld);
+    warmupCam.matrixWorldInverse.copy(camera.matrixWorldInverse);
+    warmupCam.projectionMatrix.copy(camera.projectionMatrix);
+    warmupCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+    warmupCam.layers.mask = WARMUP_LAYER_BIT;
+    drawCam = warmupCam;
+  }
 
   const savedObjs: Array<{ obj: THREE.Object3D; mask: number; frustumCulled: boolean }> = [];
   const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
@@ -287,16 +296,18 @@ export function runWarmupJitDraw(
   const prevOnBefore = scene.onBeforeRender;
   const prevOnAfter = scene.onAfterRender;
   try {
+    if (useMainTarget) camera.layers.mask = WARMUP_LAYER_BIT;
     if (renderer.shadowMap) renderer.shadowMap.autoUpdate = false;
     if (renderer.xr) renderer.xr.enabled = false;
     scene.userData.skipEnvCapture = true;
     scene.onBeforeRender = NOOP_RENDER_HOOK;
     scene.onAfterRender = NOOP_RENDER_HOOK;
-    renderer.setRenderTarget(getWarmupTarget());
-    renderer.render(scene, warmupCam);
+    renderer.setRenderTarget(useMainTarget ? warmupTarget! : getWarmupTarget());
+    renderer.render(scene, drawCam);
   } catch {
     // Ignore transient offscreen warmup errors.
   } finally {
+    if (useMainTarget) camera.layers.mask = prevCamMask;
     scene.onBeforeRender = prevOnBefore;
     scene.onAfterRender = prevOnAfter;
     scene.userData.skipEnvCapture = prevSkipEnv;
@@ -363,6 +374,7 @@ export class RoomWarmupQueue {
     scene: THREE.Scene,
     camera: THREE.Camera,
     worldRoot: THREE.Object3D,
+    warmupTarget?: THREE.WebGLRenderTarget | null,
   ): RoomWarmupStepResult {
     const sig = visibleLightSignature(scene, camera);
     if (this.warmedLightSig !== sig) {
@@ -447,7 +459,7 @@ export class RoomWarmupQueue {
     }
 
     if (jitBatch.length > 0) {
-      runWarmupJitDraw(renderer, scene, camera, jitBatch, jitNeedsHidden);
+      runWarmupJitDraw(renderer, scene, camera, jitBatch, jitNeedsHidden, warmupTarget);
     }
 
     const remaining = Math.max(0, this.queue.length - this.cursor);
