@@ -14,9 +14,12 @@ import { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { GALLERY_TORCH_FAN } from './fire/litAir';
 import {
   GALLERY_TORCH_FIRE_SHAPES,
+  GALLERY_TORCH_SPARK_CARDS,
   createGalleryTorchFires,
   hangGalleryTorchFireShapes,
+  hangGalleryTorchSparkCards,
   readGalleryTorchFireShapes,
+  readGalleryTorchSparkCards,
   type GalleryTorchFireShapeName,
 } from './fire/torchFire';
 import { readGalleryAirMade } from './polish';
@@ -221,12 +224,22 @@ describe('gallery torch fire shapes (made model)', () => {
       expect(mesh.geometry).toBe(made[mesh.name as GalleryTorchFireShapeName]);
       expect(Object.keys(mesh.geometry.attributes).sort()).toEqual(['normal', 'position', 'uv']);
     }
-    // nothing else that is a mesh hangs in the rig: every mesh of a torch's fire takes a made shape
-    let others = 0;
+    // nothing else that is a mesh hangs in the rig except gallery_torch_sparks, whose geometry is loaded from the made model file (Ruling 538cc (b) item 3)
+    const others: THREE.Mesh[] = [];
     rig.group.traverse((child) => {
-      if (child instanceof THREE.Mesh && !meshes.includes(child)) others++;
+      if (child instanceof THREE.Mesh && !meshes.includes(child)) others.push(child);
     });
-    expect(others).toBe(0);
+    expect(others).toHaveLength(1);
+    const sparkMesh = others[0];
+    expect(sparkMesh.name).toBe('gallery_torch_sparks');
+    expect(sparkMesh.geometry.getAttribute('position').count).toBe(0);
+    expect(sparkMesh.geometry.index).toBeNull();
+    const madeSparks = readGalleryTorchSparkCards(await modelOnDisk(GALLERY_TORCH_SPARK_CARDS.glb));
+    hangGalleryTorchSparkCards(madeSparks);
+    for (const attr of ['position', 'uv', 'aCup', 'aTorch']) {
+      expect(sparkMesh.geometry.getAttribute(attr)).toBe(madeSparks.getAttribute(attr));
+    }
+    expect(sparkMesh.geometry.index).toBe(madeSparks.index);
     // a fire hung after that read waits for the next one; the hall's own air reader brings it
     const later = createGalleryTorchFires(7, []);
     for (const mesh of shapedOf(later)) expect(mesh.geometry.getAttribute('position').count).toBe(0);
@@ -351,8 +364,9 @@ describe('gallery torch fire shapes (made model)', () => {
     for (const maker of ['CylinderGeometry(', 'SphereGeometry(', 'PlaneGeometry(', 'ConeGeometry(', 'computeVertexNormals', '.translate(']) {
       expect(page.includes(maker), maker).toBe(false);
     }
-    // every mesh of the rig is hung through the one helper that waits for the model
-    expect(page.match(/new THREE\.Mesh\(/g)).toHaveLength(1);
+    // every mesh of the rig is hung through the helpers that wait for the made models (Ruling 538cc (b) item 3)
+    expect(page.match(/new THREE\.Mesh\(/g)).toHaveLength(2);
     expect(page).toContain('const mesh = new THREE.Mesh(noShapeYet(), material);');
+    expect(page).toContain('new THREE.Mesh(noSparkCardsYet(), sparkMat)');
   });
 });
