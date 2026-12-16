@@ -5,6 +5,14 @@ const CANOPIC_JARS_GLB_URL = 'assets/burial/chamber/burial_canopic_jars.glb';
 const CANOPIC_ALABASTER_ALBEDO_URL = 'assets/burial/chamber/burial_canopic_alabaster_albedo.webp';
 const CANOPIC_GOLD_ALBEDO_URL = 'assets/burial/chamber/burial_gold_albedo.png';
 
+/** Canonical Blender-authored asset files for the twin upper-dais canopic jar props (`burial.tomb-prop-canopic-jar`), loaded by `src/world/props/loader.ts`. */
+export const BURIAL_DAIS_CANOPIC_PROP_ASSETS = {
+  glb: 'assets/props/canopic_jar.glb',
+  albedo: 'assets/props/canopic_jar_albedo.png',
+  normal: 'assets/props/canopic_jar_normal.png',
+  orm: 'assets/props/canopic_jar_orm.png',
+} as const;
+
 export interface LoadedBurialCanopicJars {
   readonly dispose: () => void;
 }
