@@ -11,7 +11,11 @@ import { type TorchFireState } from './flicker';
 
 const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_mote_cards.glb';
 
-/** Exported glTF 2.0 POINTS cloud for `gallery.near-field-embers` (built by `pipeline/gallery/build_near_field_embers.py`). */
+/**
+ * The cloud of bare points the embers of `gallery.near-field-embers` were drawn from until Dec 16 2026 (written by
+ * `pipeline/gallery/build_near_field_embers.py`). The page no longer loads it: the embers are the made cards of
+ * GALLERY_NEAR_FIELD_EMBER_CARDS below, which carry the cloud's numbers value for value.
+ */
 export const GALLERY_NEAR_FIELD_EMBERS_GLB = {
   url: '/assets/gallery/air/near_field_embers.glb',
   script: 'pipeline/gallery/build_near_field_embers.py',
@@ -410,15 +414,18 @@ const EMBER_VERT = /* glsl */ `
   uniform float uTimeS;
   uniform float uSeed;
   uniform float uFireGain;
+  uniform vec4 uViewport; // the picture being drawn into, in pixels: its corner (x, y) and its size (z, w)
+  uniform float uGrid; // how many steps to a pixel the rasterizer places a point by (16 with 4 sub-pixel bits)
   varying float vGlow;
   varying float vTilt;
+  varying vec3 vCard; // the card on screen: its middle (x, y) and its side (z), in pixels
 
   void main() {
+    vCard = vec3(0.0, 0.0, 1.0);
     if (uFireGain <= 0.005) {
       vGlow = 0.0;
       vTilt = 0.0;
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-      gl_PointSize = 0.0;
       return;
     }
 
@@ -443,7 +450,15 @@ const EMBER_VERT = /* glsl */ `
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
     float sz = aSeedParams.z * (0.4 + 1.5 * big * big) * (440.0 / max(-mvPos.z, 0.5));
-    gl_PointSize = clamp(sz, 1.4, 17.0);
+    // The card stands square to the screen about the ember's place, sz pixels across: 17 at most and 1.4 at least,
+    // as the point it replaces was drawn. The made card's own UV (near_field_ember_cards.glb) says which corner
+    // this is: (0, 0) the top left, (1, 1) the bottom right.
+    float side = clamp(sz, 1.4, 17.0);
+    vec2 corner = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    // the card's middle on screen, on the rasterizer's sub-pixel grid, where a point's own coordinate is counted from
+    vec2 mid = floor((gl_Position.xy / gl_Position.w * 0.5 + 0.5) * uViewport.zw * uGrid + 0.5) / uGrid;
+    vCard = vec3(uViewport.xy + mid, side);
+    gl_Position.xy += corner * (side / uViewport.zw) * gl_Position.w;
   }
 `;
 
@@ -453,10 +468,14 @@ const EMBER_FRAG = /* glsl */ `
   uniform vec4 uHaloAt;
   varying float vGlow;
   varying float vTilt;
+  varying vec3 vCard;
 
   void main() {
     if (vGlow <= 0.01) discard;
-    vec2 d = gl_PointCoord * 2.0 - 1.0;
+    // where this pixel lies on the card, as the card's UV runs ((0, 0) its top left corner, (1, 1) its bottom
+    // right), worked out from the card's middle and side, which is how a point's own coordinate is worked out
+    vec2 at = vec2(0.5) + vec2(gl_FragCoord.x - vCard.x, vCard.y - gl_FragCoord.y) / vCard.z;
+    vec2 d = at * 2.0 - 1.0;
     // Slight vertical elongation like LOOK's rising near-field embers (4x10 px streaks)
     float ca = cos(vTilt);
     float sa = sin(vTilt);
@@ -464,7 +483,7 @@ const EMBER_FRAG = /* glsl */ `
     vec2 stretched = vec2(rot.x * 1.85, rot.y * 0.92);
     if (max(abs(stretched.x), abs(stretched.y)) > 1.0) discard;
 
-    // the ember's core and halo are the made map's (lit_air_dust.png, the two ember tiles)
+    // the ember's core and halo are the made map's (lit_air_dust.png, the two ember tiles), laid on the made card
     vec2 uv = stretched * 0.5 + 0.5;
     float core = texture2D(uMap, uCoreAt.xy + uv * uCoreAt.zw).r;
     float halo = texture2D(uMap, uHaloAt.xy + uv * uHaloAt.zw).r;
@@ -474,6 +493,55 @@ const EMBER_FRAG = /* glsl */ `
     gl_FragColor = vec4(col, alpha);
   }
 `;
+
+/** The made ember cards (parts row gallery.near-field-embers): pipeline/blender/gallery_hall/make_near_field_ember_cards.py. */
+export const GALLERY_NEAR_FIELD_EMBER_CARDS = {
+  glb: '/assets/gallery/air/near_field_ember_cards.glb',
+  mesh: 'gallery_near_field_ember_cards',
+  /** Each ember a card of four points and two triangles. */
+  cards: 230,
+} as const;
+
+/**
+ * Reads the made ember cards out of a loaded near_field_ember_cards.glb: the model's own mesh, with its place, its UV
+ * set and the numbers each point is moved by (where its rise starts, its speed, phase, size and sway), under the
+ * names the embers' program reads them by. Throws when the model is not the made one; the page has no cards of its own.
+ */
+export function readGalleryNearFieldEmberCards(scene: THREE.Object3D): THREE.BufferGeometry {
+  const url = GALLERY_NEAR_FIELD_EMBER_CARDS.glb;
+  const made = scene.getObjectByName(GALLERY_NEAR_FIELD_EMBER_CARDS.mesh);
+  if (!(made instanceof THREE.Mesh) || !(made.geometry instanceof THREE.BufferGeometry)) {
+    throw new Error(`near_field_ember_cards.glb missing its mesh (${url})`);
+  }
+  const geo: THREE.BufferGeometry = made.geometry;
+  const posAttr = geo.getAttribute('position');
+  const uvAttr = geo.getAttribute('uv');
+  const baseAttr = geo.getAttribute('_ember_base');
+  const spd = geo.getAttribute('_ember_speed');
+  const phs = geo.getAttribute('_ember_phase');
+  const siz = geo.getAttribute('_ember_size');
+  const drf = geo.getAttribute('_ember_drift_amp');
+  const count = GALLERY_NEAR_FIELD_EMBER_CARDS.cards * 4;
+  if (!posAttr || !uvAttr || !baseAttr || !spd || !phs || !siz || !drf || !geo.index) {
+    throw new Error(`near_field_ember_cards.glb missing expected point attributes (${url})`);
+  }
+  for (const attr of [posAttr, uvAttr, baseAttr, spd, phs, siz, drf]) {
+    if (attr.count !== count) {
+      throw new Error(`near_field_ember_cards.glb is not ${GALLERY_NEAR_FIELD_EMBER_CARDS.cards} cards (${url})`);
+    }
+  }
+  const packed = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    packed[i * 4 + 0] = spd.getX(i);
+    packed[i * 4 + 1] = phs.getX(i);
+    packed[i * 4 + 2] = siz.getX(i);
+    packed[i * 4 + 3] = drf.getX(i);
+  }
+  geo.setAttribute('aBasePos', baseAttr);
+  geo.setAttribute('aSeedParams', new THREE.BufferAttribute(packed, 4));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, GALLERY_BOUNDS.floorLevel + 0.8, -77.5), 14);
+  return geo;
+}
 
 // --- Cards that fade to nothing close to the camera are not drawn where the camera sees only that part ---
 /** Kept inside the fade distance by this much, so a rounding difference can never hide a pixel that would show. */
@@ -1196,9 +1264,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       });
   }
 
-  // --- 5. Deterministic low near-field drifting embers (single draw call, geometry loaded from near_field_embers.glb) ---
+  // --- 5. Deterministic low near-field drifting embers (single draw call; Blender-made cards, near_field_ember_cards.glb) ---
+  // until the made cards arrive the mesh holds no points, under the same attribute names
   const emptyEmberGeo = new THREE.BufferGeometry();
   emptyEmberGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  emptyEmberGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(0), 2));
   emptyEmberGeo.setAttribute('aBasePos', new THREE.BufferAttribute(new Float32Array(0), 3));
   emptyEmberGeo.setAttribute('aSeedParams', new THREE.BufferAttribute(new Float32Array(0), 4));
   emptyEmberGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, floorY + 0.8, -77.5), 14);
@@ -1213,12 +1283,15 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uMap: dustMap,
       uCoreAt: { value: tileV4(tiles.emberCore) },
       uHaloAt: { value: tileV4(tiles.emberHalo) },
+      uViewport: { value: new THREE.Vector4(0, 0, 1280, 720) },
+      uGrid: { value: 16 },
     },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
   });
-  const emberPoints = new THREE.Points(emptyEmberGeo, emberMat);
+  const emberPoints = new THREE.Mesh(emptyEmberGeo, emberMat);
   emberPoints.name = 'gallery_near_field_embers';
   emberPoints.frustumCulled = false;
   emberPoints.renderOrder = 9;
@@ -1228,6 +1301,21 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     isStandIn: false,
     areaId: GALLERY_AREA_ID,
     unit: GALLERY_UNIT,
+  };
+  // a card is sized in pixels, as the point it replaces was: tell the program how large the picture being drawn is
+  const emberViewport = new THREE.Vector4();
+  let emberGridRead = false;
+  emberPoints.onBeforeRender = (renderer) => {
+    if (!emberGridRead) {
+      // the rasterizer's own sub-pixel grid, read once
+      emberGridRead = true;
+      const gl = renderer.getContext();
+      const bits = gl.getParameter(gl.SUBPIXEL_BITS) as number | null;
+      if (typeof bits === 'number' && bits >= 1 && bits <= 12) emberMat.uniforms.uGrid!.value = 2 ** bits;
+    }
+    renderer.getCurrentViewport(emberViewport);
+    (emberMat.uniforms.uViewport!.value as THREE.Vector4).copy(emberViewport);
+    emberMat.uniformsNeedUpdate = true;
   };
   group.add(emberPoints);
   disposables.push(emberMat, {
@@ -1240,56 +1328,25 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     typeof window !== 'undefined' && typeof Image !== 'undefined'
       ? new Promise<void>((resolve) => {
           new GLTFLoader().load(
-            GALLERY_NEAR_FIELD_EMBERS_GLB.url,
+            GALLERY_NEAR_FIELD_EMBER_CARDS.glb,
             (gltf) => {
-              let foundGeo: THREE.BufferGeometry | null = null;
-              gltf.scene.traverse((obj) => {
-                if (!foundGeo && obj instanceof THREE.Points && obj.geometry instanceof THREE.BufferGeometry) {
-                  foundGeo = obj.geometry;
-                }
-              });
-              if (disposed || !foundGeo) {
-                if (foundGeo) (foundGeo as THREE.BufferGeometry).dispose();
-                if (!disposed) {
-                  console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBERS_GLB.url} holds no POINTS geometry`);
-                }
+              if (disposed) {
                 resolve();
                 return;
               }
-              const srcGeo = foundGeo as THREE.BufferGeometry;
-              const posAttr = srcGeo.getAttribute('position');
-              const spdAttr = srcGeo.getAttribute('_a_speed') ?? srcGeo.getAttribute('_A_SPEED');
-              const phsAttr = srcGeo.getAttribute('_a_phase') ?? srcGeo.getAttribute('_A_PHASE');
-              const sizAttr = srcGeo.getAttribute('_a_size') ?? srcGeo.getAttribute('_A_SIZE');
-              const drfAttr = srcGeo.getAttribute('_a_drift_amp') ?? srcGeo.getAttribute('_A_DRIFT_AMP');
-              if (!posAttr || !spdAttr || !phsAttr || !sizAttr || !drfAttr || posAttr.count <= 0) {
-                srcGeo.dispose();
-                console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBERS_GLB.url} is missing ember attributes`);
-                resolve();
-                return;
+              try {
+                const loadedGeo = readGalleryNearFieldEmberCards(gltf.scene);
+                const prevGeo = emberPoints.geometry;
+                emberPoints.geometry = loadedGeo;
+                prevGeo.dispose();
+              } catch (err) {
+                console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} is not the made ember cards`, err);
               }
-              const count = posAttr.count;
-              const eParams = new Float32Array(count * 4);
-              for (let i = 0; i < count; i++) {
-                eParams[i * 4 + 0] = spdAttr.getX(i);
-                eParams[i * 4 + 1] = phsAttr.getX(i);
-                eParams[i * 4 + 2] = sizAttr.getX(i);
-                eParams[i * 4 + 3] = drfAttr.getX(i);
-              }
-              const loadedGeo = new THREE.BufferGeometry();
-              loadedGeo.setAttribute('position', posAttr.clone());
-              loadedGeo.setAttribute('aBasePos', posAttr.clone());
-              loadedGeo.setAttribute('aSeedParams', new THREE.BufferAttribute(eParams, 4));
-              loadedGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, floorY + 0.8, -77.5), 14);
-              srcGeo.dispose();
-              const prevGeo = emberPoints.geometry;
-              emberPoints.geometry = loadedGeo;
-              prevGeo.dispose();
               resolve();
             },
             undefined,
             () => {
-              console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBERS_GLB.url} did not load`);
+              console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} did not load`);
               resolve();
             },
           );
