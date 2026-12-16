@@ -784,6 +784,12 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sky.py`, 
 
 - `public/assets/camp/camp_sunset_sky.webp` — 512×256 baked RGBA golden-dusk sky gradient, cirrus cloud wisps, and far-horizon mesa silhouettes map.
 
+### Dig Camp Sunlit Dust Motes (`camp.sunlit-dust-motes`, Ruling 528c)
+
+Authored in-repo via pure-Python generator (`pipeline/camp/bake_dust_motes.py`, zero `bpy`), loaded by `src/world/camp/materials.ts` (manifest `src/world/camp/assetManifest.ts`), and registered `built` in `parts/PARTS.json`:
+
+- `public/assets/camp/camp_dust_mote.webp` — 64×64 baked RGBA sunlit golden dust-grain shimmer map.
+
 ### Blade Bridge Articulated Iron Pull Chain (`bridge.bridge-pull-chain`, Ruling 536e)
 
 - `public/assets/bridge_keyroom/bridge_pull_chain.glb` (88,532 B, 3,488 tris, 1 draw call) — forged 13-link oval wrought-iron pull chain with forge-weld collars and heavy forged pull ring (`pipeline/bridge/build_pull_chain.py`).

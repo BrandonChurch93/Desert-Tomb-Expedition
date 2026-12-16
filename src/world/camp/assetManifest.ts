@@ -98,6 +98,7 @@ export const CAMP_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
   ],
   'camp.sunset-sunbeams': ['/assets/camp/camp_sunset_sunbeam.webp'],
   'camp.sunset-sky-backdrop': ['/assets/camp/camp_sunset_sky.webp'],
+  'camp.sunlit-dust-motes': ['/assets/camp/camp_dust_mote.webp'],
   'exterior.desert-horizon': [
     '/assets/exterior/desert_horizon.glb',
     '/assets/exterior/maps/desert_horizon_albedo.png',
