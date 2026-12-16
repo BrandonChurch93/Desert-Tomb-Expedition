@@ -65,4 +65,36 @@ describe('escape sand flood floor contact (Ruling 513h D7)', () => {
       unit.dispose();
     }
   });
+
+  it('joins Key Room and Bridge ledges flush at y = 0.020 with their doorway thresholds (Ruling 538ck)', () => {
+    for (const tier of ['rough', 'film'] as const) {
+      const unit = buildEscapeUnit({ seed: 1, tier });
+      const pos = unit.sandFloodInteriorMesh.geometry.getAttribute('position');
+      let keyroomSouth = 0;
+      let bridgeNorth = 0;
+      let bridgeSouth = 0;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        if (y < -0.5) continue; // skip vertical edge-skirt vertices
+        if (Math.abs(x) <= 0.59 && Math.abs(z - -66.0) < 1e-4) {
+          keyroomSouth++;
+          expect(Math.abs(y - 0.02)).toBeLessThan(1e-4);
+        }
+        if (Math.abs(x) <= 0.59 && Math.abs(z - -65.0) < 1e-4) {
+          bridgeNorth++;
+          expect(Math.abs(y - 0.02)).toBeLessThan(1e-4);
+        }
+        if (Math.abs(x) <= 1.24 && Math.abs(z - -54.0) < 1e-4) {
+          bridgeSouth++;
+          expect(Math.abs(y - 0.02)).toBeLessThan(1e-4);
+        }
+      }
+      expect(keyroomSouth).toBeGreaterThanOrEqual(6);
+      expect(bridgeNorth).toBeGreaterThanOrEqual(6);
+      expect(bridgeSouth).toBeGreaterThanOrEqual(6);
+      unit.dispose();
+    }
+  });
 });
