@@ -173,11 +173,19 @@ export interface EscapeInPassWarmupOptions {
   /**
    * Additional tomb-axis `areaId`s whose unique-material meshes should also be compiled and
    * offscreen-JIT-warmed at the active K=14 point-light count before `escape_burial_start`
-   * turns `+Z` down the axis (e.g. `['3', '4', '5', '6', '7']`). Default: none.
+   * turns `+Z` down the axis (e.g. `['8', '7', '6', '5', '4', '3']`). Default: none.
    */
   readonly returnAxisAreaIds?: readonly string[];
   /** Run a tiny 4x4 HalfFloat offscreen render per batch to trigger texture upload & PSO JIT. Default: false. */
   readonly jitOffscreen?: boolean;
+  /**
+   * Standing lid-open pre-warm window (`f0460..f0466`, Ruling 538eg): when `camera.z <= lidOpenMaxZ`
+   * and after skipping `lidOpenSkipFrames` frames (so `f0458..f0459` stay untouched), warms at most
+   * 1 escape-only mesh per frame via `compile` + aimed 4x4 offscreen render + 1x1 `readPixels`.
+   */
+  readonly lidOpenMaxZ?: number;
+  readonly lidOpenSkipFrames?: number;
+  readonly collectLidOpenMeshes?: (scene: THREE.Scene) => readonly THREE.Object3D[];
 }
 
 export interface EscapeInPassWarmupHandle {
@@ -322,6 +330,95 @@ function jitWarmupBatchOffscreen(
     return;
   }
 
+  warmupCam.matrixWorld.copy(camera.matrixWorld);
+  warmupCam.matrixWorldInverse.copy(camera.matrixWorldInverse);
+  warmupCam.projectionMatrix.copy(camera.projectionMatrix);
+  warmupCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+  warmupCam.layers.mask = WARMUP_LAYER_BIT;
+
+  const savedObjs: Array<{ obj: THREE.Object3D; mask: number; frustumCulled: boolean }> = [];
+  const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+  const seenVis = new Set<THREE.Object3D>();
+  for (const obj of batch) {
+    savedObjs.push({ obj, mask: obj.layers.mask, frustumCulled: obj.frustumCulled });
+    obj.layers.mask |= WARMUP_LAYER_BIT;
+    obj.frustumCulled = false;
+    let cur: THREE.Object3D | null = obj;
+    while (cur) {
+      if (!cur.visible && !seenVis.has(cur)) {
+        seenVis.add(cur);
+        savedVis.push({ obj: cur, visible: cur.visible });
+        cur.visible = true;
+      }
+      cur = cur.parent;
+    }
+  }
+
+  const savedLights: Array<{ light: THREE.Light; mask: number }> = [];
+  const camMask = camera.layers.mask;
+  scene.traverseVisible((o) => {
+    if ((o as THREE.Light).isLight && (o.layers.mask & camMask) !== 0) {
+      savedLights.push({ light: o as THREE.Light, mask: o.layers.mask });
+      o.layers.mask |= WARMUP_LAYER_BIT;
+    }
+  });
+
+  const prevTarget = renderer.getRenderTarget();
+  const prevShadow = renderer.shadowMap ? renderer.shadowMap.autoUpdate : true;
+  const prevXr = renderer.xr ? renderer.xr.enabled : false;
+  const prevSkipEnv = scene.userData.skipEnvCapture;
+  const prevOnBefore = scene.onBeforeRender;
+  const prevOnAfter = scene.onAfterRender;
+  try {
+    if (renderer.shadowMap) renderer.shadowMap.autoUpdate = false;
+    if (renderer.xr) renderer.xr.enabled = false;
+    scene.userData.skipEnvCapture = true;
+    scene.onBeforeRender = NOOP_RENDER_HOOK;
+    scene.onAfterRender = NOOP_RENDER_HOOK;
+    renderer.setRenderTarget(warmupTarget);
+    renderer.render(scene, warmupCam);
+  } catch {
+    // Ignore transient offscreen warmup errors.
+  } finally {
+    scene.onBeforeRender = prevOnBefore;
+    scene.onAfterRender = prevOnAfter;
+    scene.userData.skipEnvCapture = prevSkipEnv;
+    renderer.setRenderTarget(prevTarget);
+    if (renderer.shadowMap) renderer.shadowMap.autoUpdate = prevShadow;
+    if (renderer.xr) renderer.xr.enabled = prevXr;
+    for (const entry of savedLights) {
+      entry.light.layers.mask = entry.mask;
+    }
+    for (const entry of savedVis) {
+      entry.obj.visible = entry.visible;
+    }
+    for (const entry of savedObjs) {
+      entry.obj.layers.mask = entry.mask;
+      entry.obj.frustumCulled = entry.frustumCulled;
+    }
+  }
+}
+
+/**
+ * Warms a single escape-only mesh via an aimed 4x4 offscreen render + 1x1 `readPixels`
+ * commit (used strictly 1-per-frame during standing `burial_lid_open` frames `f0460..f0466`).
+ */
+function jitWarmupSingleObjectOffscreen(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  obj: THREE.Object3D,
+  warmupTarget: THREE.WebGLRenderTarget,
+  warmupCam: THREE.PerspectiveCamera,
+): void {
+  if (
+    typeof renderer.render !== 'function' ||
+    typeof renderer.getRenderTarget !== 'function' ||
+    typeof renderer.setRenderTarget !== 'function'
+  ) {
+    return;
+  }
+
   warmupCam.layers.mask = WARMUP_LAYER_BIT;
 
   const savedLights: Array<{ light: THREE.Light; mask: number }> = [];
@@ -332,6 +429,20 @@ function jitWarmupBatchOffscreen(
       o.layers.mask |= WARMUP_LAYER_BIT;
     }
   });
+
+  const savedMask = obj.layers.mask;
+  const savedFrustumCulled = obj.frustumCulled;
+  const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+  obj.layers.mask |= WARMUP_LAYER_BIT;
+  obj.frustumCulled = false;
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (!cur.visible) {
+      savedVis.push({ obj: cur, visible: cur.visible });
+      cur.visible = true;
+    }
+    cur = cur.parent;
+  }
 
   const prevTarget = renderer.getRenderTarget();
   const prevShadow = renderer.shadowMap ? renderer.shadowMap.autoUpdate : true;
@@ -348,41 +459,14 @@ function jitWarmupBatchOffscreen(
     scene.onBeforeRender = NOOP_RENDER_HOOK;
     scene.onAfterRender = NOOP_RENDER_HOOK;
     renderer.setRenderTarget(warmupTarget);
-
-    for (let i = 0; i < batch.length; i++) {
-      const obj = batch[i]!;
-      const savedMask = obj.layers.mask;
-      const savedFrustumCulled = obj.frustumCulled;
-      const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
-      obj.layers.mask |= WARMUP_LAYER_BIT;
-      obj.frustumCulled = false;
-      let cur: THREE.Object3D | null = obj;
-      while (cur) {
-        if (!cur.visible) {
-          savedVis.push({ obj: cur, visible: cur.visible });
-          cur.visible = true;
-        }
-        cur = cur.parent;
-      }
-      try {
-        aimWarmupCameraAtObject(obj, warmupCam);
-        renderer.render(scene, warmupCam);
-        // Commit the 4x4 offscreen render pass so ANGLE/Vulkan does not discard
-        // unobserved passes before SwiftShader populates its pixel-routine JIT cache.
-        const gl = typeof renderer.getContext === 'function' ? renderer.getContext() : null;
-        if (gl && typeof gl.readPixels === 'function') {
-          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, _warmupPixelBuf);
-        }
-      } catch {
-        // Ignore transient per-mesh offscreen warmup errors.
-      } finally {
-        for (let j = savedVis.length - 1; j >= 0; j--) {
-          savedVis[j]!.obj.visible = savedVis[j]!.visible;
-        }
-        obj.layers.mask = savedMask;
-        obj.frustumCulled = savedFrustumCulled;
-      }
+    aimWarmupCameraAtObject(obj, warmupCam);
+    renderer.render(scene, warmupCam);
+    const gl = typeof renderer.getContext === 'function' ? renderer.getContext() : null;
+    if (gl && typeof gl.readPixels === 'function') {
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, _warmupPixelBuf);
     }
+  } catch {
+    // Ignore transient single-mesh offscreen warmup errors.
   } finally {
     scene.onBeforeRender = prevOnBefore;
     scene.onAfterRender = prevOnAfter;
@@ -394,6 +478,11 @@ function jitWarmupBatchOffscreen(
     for (const entry of savedLights) {
       entry.light.layers.mask = entry.mask;
     }
+    for (let j = savedVis.length - 1; j >= 0; j--) {
+      savedVis[j]!.obj.visible = savedVis[j]!.visible;
+    }
+    obj.layers.mask = savedMask;
+    obj.frustumCulled = savedFrustumCulled;
   }
 }
 
@@ -417,6 +506,9 @@ export function createEscapeInPassWarmupDriver(
       ? options.returnAxisAreaIds
       : null;
   const jitOffscreen = options.jitOffscreen === true;
+  const collectLidOpenMeshes = options.collectLidOpenMeshes ?? null;
+  const lidOpenMaxZ = options.lidOpenMaxZ ?? -110.0;
+  const lidOpenSkipFrames = Math.max(0, Math.floor(options.lidOpenSkipFrames ?? 2));
   const queue: THREE.Object3D[] = collectUniqueMaterialMeshes(escapeRoot);
   const seenKeys = new Set<string>();
   for (const obj of queue) {
@@ -449,9 +541,15 @@ export function createEscapeInPassWarmupDriver(
     });
   }
   let collectedReturnAxis = returnAxisAreaIds === null;
+  let collectedLidOpen = collectLidOpenMeshes === null;
+  let lidOpenSkipped = 0;
+  const lidOpenQueue: THREE.Object3D[] = [];
   let warmupTarget: THREE.WebGLRenderTarget | null = null;
   let warmupCam: THREE.PerspectiveCamera | null = null;
   let inWarmupRender = false;
+
+  const isAllDone = (): boolean =>
+    queue.length === 0 && collectedReturnAxis && lidOpenQueue.length === 0 && collectedLidOpen;
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
@@ -470,7 +568,7 @@ export function createEscapeInPassWarmupDriver(
   driver.castShadow = false;
   driver.receiveShadow = false;
   driver.renderOrder = 1_000_000;
-  driver.visible = queue.length > 0 || !collectedReturnAxis;
+  driver.visible = !isAllDone();
 
   const tmpCamPos = new THREE.Vector3();
   let lastRenderFrame = -1;
@@ -478,7 +576,7 @@ export function createEscapeInPassWarmupDriver(
 
   driver.onBeforeRender = (renderer, scene, camera) => {
     if (disposed || inWarmupRender) return;
-    if (queue.length === 0 && collectedReturnAxis) {
+    if (isAllDone()) {
       driver.visible = false;
       return;
     }
@@ -494,35 +592,95 @@ export function createEscapeInPassWarmupDriver(
     if (frame >= 0 && frame === lastRenderFrame) return;
 
     camera.getWorldPosition(tmpCamPos);
-    if (tmpCamPos.z > maxZ || tmpCamPos.z < minZ) return;
 
-    if (!collectedReturnAxis && returnAxisAreaIds !== null) {
-      collectedReturnAxis = true;
-      const extra = collectUniqueMaterialMeshesForAreas(scene, returnAxisAreaIds, seenKeys);
-      for (let i = 0; i < extra.length; i++) {
-        queue.push(extra[i]!);
+    // Phase 1: inbound Gallery/Burial batched return-axis warmup (z in [minZ, maxZ], 79820bb2 path).
+    if ((queue.length > 0 || !collectedReturnAxis) && tmpCamPos.z <= maxZ && tmpCamPos.z >= minZ) {
+      if (!collectedReturnAxis && returnAxisAreaIds !== null) {
+        collectedReturnAxis = true;
+        const extra = collectUniqueMaterialMeshesForAreas(scene, returnAxisAreaIds, seenKeys);
+        for (let i = 0; i < extra.length; i++) {
+          queue.push(extra[i]!);
+        }
+        if (queue.length === 0) {
+          if (isAllDone()) {
+            driver.visible = false;
+            driver.removeFromParent();
+          }
+          return;
+        }
       }
-      if (queue.length === 0) {
+
+      lastRenderFrame = frame;
+      const count = Math.min(batchSize, queue.length);
+      const batch: THREE.Object3D[] = [];
+      for (let i = 0; i < count; i++) {
+        const targetMesh = queue.shift()!;
+        batch.push(targetMesh);
+        try {
+          renderer.compile(targetMesh, camera, scene);
+        } catch {
+          // Fallback to first-draw compile if a transient mesh cannot compile yet.
+        }
+      }
+
+      if (jitOffscreen && batch.length > 0) {
+        if (!warmupTarget) {
+          warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
+            type: THREE.HalfFloatType,
+            depthBuffer: true,
+            stencilBuffer: false,
+          });
+        }
+        if (!warmupCam) {
+          warmupCam = new THREE.PerspectiveCamera();
+        }
+        inWarmupRender = true;
+        try {
+          jitWarmupBatchOffscreen(renderer, scene, camera, batch, warmupTarget, warmupCam);
+        } finally {
+          inWarmupRender = false;
+        }
+      }
+
+      if (isAllDone()) {
         driver.visible = false;
         driver.removeFromParent();
-        return;
       }
+      return;
     }
 
-    lastRenderFrame = frame;
-    const count = Math.min(batchSize, queue.length);
-    const batch: THREE.Object3D[] = [];
-    for (let i = 0; i < count; i++) {
-      const targetMesh = queue.shift()!;
-      batch.push(targetMesh);
+    // Phase 2: standing burial_lid_open escape-only warmup (f0460..f0466, max 1 program/frame, Ruling 538eg).
+    if (
+      collectLidOpenMeshes !== null &&
+      (!collectedLidOpen || lidOpenQueue.length > 0) &&
+      tmpCamPos.z <= lidOpenMaxZ
+    ) {
+      lastRenderFrame = frame;
+      if (lidOpenSkipped < lidOpenSkipFrames) {
+        lidOpenSkipped += 1;
+        return;
+      }
+      if (!collectedLidOpen) {
+        collectedLidOpen = true;
+        const extra = collectLidOpenMeshes(scene);
+        for (let i = 0; i < extra.length; i++) {
+          lidOpenQueue.push(extra[i]!);
+        }
+        if (lidOpenQueue.length === 0) {
+          if (isAllDone()) {
+            driver.visible = false;
+            driver.removeFromParent();
+          }
+          return;
+        }
+      }
+
+      const targetMesh = lidOpenQueue.shift()!;
       try {
         renderer.compile(targetMesh, camera, scene);
       } catch {
         // Fallback to first-draw compile if a transient mesh cannot compile yet.
       }
-    }
-
-    if (jitOffscreen && batch.length > 0) {
       if (!warmupTarget) {
         warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
           type: THREE.HalfFloatType,
@@ -535,15 +693,15 @@ export function createEscapeInPassWarmupDriver(
       }
       inWarmupRender = true;
       try {
-        jitWarmupBatchOffscreen(renderer, scene, camera, batch, warmupTarget, warmupCam);
+        jitWarmupSingleObjectOffscreen(renderer, scene, camera, targetMesh, warmupTarget, warmupCam);
       } finally {
         inWarmupRender = false;
       }
-    }
 
-    if (queue.length === 0 && collectedReturnAxis) {
-      driver.visible = false;
-      driver.removeFromParent();
+      if (isAllDone()) {
+        driver.visible = false;
+        driver.removeFromParent();
+      }
     }
   };
 
@@ -551,6 +709,7 @@ export function createEscapeInPassWarmupDriver(
     if (disposed) return;
     disposed = true;
     queue.length = 0;
+    lidOpenQueue.length = 0;
     warmupTarget?.dispose();
     warmupTarget = null;
     warmupCam = null;
@@ -562,7 +721,7 @@ export function createEscapeInPassWarmupDriver(
 
   return {
     driver,
-    getRemaining: () => queue.length,
+    getRemaining: () => queue.length + lidOpenQueue.length,
     dispose,
   };
 }

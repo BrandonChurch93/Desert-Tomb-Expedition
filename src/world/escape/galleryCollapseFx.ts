@@ -665,6 +665,32 @@ export class EscapeGalleryCollapseController {
     return group;
   }
 
+  /**
+   * Ensures the collapse FX group exists in `scene` while hidden (`visible = false`)
+   * so its escape-only shader programs can be pre-warmed 1-per-frame during standing
+   * `burial_lid_open` frames (`f0460..f0466`) without changing any rendered pixel
+   * prior to `escape_burial_start` (Ruling 538eg).
+   */
+  public ensureHiddenWarmupMeshes(scene: THREE.Scene): THREE.Object3D[] {
+    const fx = this.ensureFxGroup();
+    if (!fx.parent) {
+      fx.visible = false;
+      scene.add(fx);
+    }
+    const order = [
+      'escape_torch_flames',
+      'escape_foreground_dust_falloff',
+      'escape_foreground_flagstones',
+      'escape_ceiling_collapse_depth',
+    ];
+    const out: THREE.Object3D[] = [];
+    for (const name of order) {
+      const m = fx.getObjectByName(name);
+      if (m) out.push(m);
+    }
+    return out;
+  }
+
   public apply(anchor: THREE.Object3D, active: boolean, progress: number): void {
     const wantCollapseFx = active && progress > 0.05 && progress < 0.85;
     if (!wantCollapseFx) {
