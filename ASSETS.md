@@ -664,6 +664,15 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/ramp/maps/floor_normal.jpg` — baked Entry Ramp limestone flagstone floor tangent-space normal map.
 - `public/assets/ramp/lightmaps/pack_0.png` — Cycles baked Entry Ramp lightmap atlas 0.
 - `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlas 1.
+
+### Entry Ramp Built Ceiling (`ramp.flat-stone-ceiling-of-the-ramp`, Ruling 534b/534e)
+
+Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed `84b3a660cc0905ee1014192e18e4e090f34b5e63`), loaded by `src/world/ramp/loader.ts` (manifest `src/world/ramp/assetManifest.ts`), mapped in `src/parts/register.ts` (`ramp_arch_3`), and registered `built` in `parts/PARTS.json` (metadata-only flip, zero new hosted assets, zero pixel change):
+
+- `public/assets/ramp/ramp.glb` — Blender-built Entry Ramp architectural shell (`ramp_arch_3` flat stone ceiling slabs; hides code stand-in `ramp_ceiling_corbelled`).
+- `public/assets/ramp/maps/ceiling_albedo.jpg` — baked Entry Ramp flat stone ceiling slab albedo map (`54,171 B`).
+- `public/assets/ramp/maps/ceiling_normal.jpg` — baked Entry Ramp flat stone ceiling slab tangent-space normal map (`102,865 B`).
+- `public/assets/ramp/lightmaps/pack_0.png`, `public/assets/ramp/lightmaps/pack_1.png` — Cycles baked Entry Ramp lightmap atlases.
 ### Treasury (Area 4a) built assets
 
 - **treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s** (9469189 B): `public/assets/pillars_treasury/treasury.glb`, `public/assets/pillars_treasury/treasury_albedo.png`, `public/assets/pillars_treasury/treasury_normal.png`, `public/assets/pillars_treasury/treasury_orm.png`, `public/assets/pillars_treasury/treasury_rough_albedo.png`, `public/assets/pillars_treasury/treasury_rough_normal.png`, `public/assets/pillars_treasury/treasury_rough_orm.png`.
