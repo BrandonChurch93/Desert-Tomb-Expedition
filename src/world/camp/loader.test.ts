@@ -7,6 +7,7 @@ import {
   CAMP_ASSETS_BASE_URL,
   CAMP_UNIT_ASSET_SPECS,
   STRAIGHT_CANYON_CORRIDOR,
+  buildCampSandDunesHorizonSkirt,
   clearStraightCanyonCorridor,
   type CampAssetUnit,
 } from './loader';
@@ -122,5 +123,39 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
       expect(camp.group.getObjectByName('camp_red_rock_cliffs')).toBeUndefined();
       camp.dispose();
     }
+  });
+
+  it('buildCampSandDunesHorizonSkirt bridges camp perimeter past horizon inner rim without entering tomb corridor (Ruling 538ai defect 2)', () => {
+    const plane = new THREE.PlaneGeometry(60, 50, 4, 4);
+    plane.rotateX(-Math.PI / 2);
+    plane.translate(14, -1.1, 52);
+    const mesh = new THREE.Mesh(plane);
+
+    const skirt = buildCampSandDunesHorizonSkirt(mesh);
+    expect(skirt).not.toBeNull();
+
+    const pos = skirt!.getAttribute('position');
+    const norm = skirt!.getAttribute('normal');
+    expect(pos.count).toBeGreaterThan(0);
+    expect(skirt!.getAttribute('uv')).toBeDefined();
+    expect(skirt!.getAttribute('uv2')).toBeDefined();
+    expect(skirt!.getAttribute('color')).toBeDefined();
+
+    let maxRadius = 0;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const r = Math.hypot(x - 14, z - 50);
+      if (r > maxRadius) maxRadius = r;
+      // Strictly outside Tomb Front & underground tomb corridor
+      expect(x >= -13.5 && x <= 13.5 && z <= 30.5).toBe(false);
+      // Upward-facing (+Y) normals
+      expect(norm.getY(i)).toBeGreaterThan(0);
+    }
+    // Overlaps desert_horizon.glb inner rim (r ~ 64..72 m)
+    expect(maxRadius).toBeGreaterThanOrEqual(91.5);
+
+    skirt!.dispose();
+    plane.dispose();
   });
 });
