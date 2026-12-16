@@ -42,4 +42,8 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/recess_grease.glb',
     '/assets/keyroom/recess_grease_albedo.webp',
   ],
+  'keyroom.right-sand-mound': [
+    '/assets/keyroom/right_sand_mound.glb',
+    '/assets/keyroom/right_sand_mound_albedo.webp',
+  ],
 } as const;

@@ -53,6 +53,10 @@ import {
   type LoadedKeyroomRecessGreaseAsset,
 } from './recessGreaseLoader';
 import {
+  loadKeyroomRightSandMoundAsset,
+  type LoadedKeyroomRightSandMoundAsset,
+} from './rightSandMoundLoader';
+import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
@@ -596,6 +600,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let loadedExitHaze: LoadedKeyroomExitHazeAsset | null = null;
   let loadedSlabMonolith: LoadedKeyroomSlabMonolithAsset | null = null;
   let loadedRecessGrease: LoadedKeyroomRecessGreaseAsset | null = null;
+  let loadedRightSandMound: LoadedKeyroomRightSandMoundAsset | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1124,7 +1129,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
-            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset] = await Promise.all([
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, rightSandMoundAsset] = await Promise.all([
               loadKeyroomCeilingCavityAsset().catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
                 return null;
@@ -1153,6 +1158,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 console.warn('[keyroom.recessGrease] load failed, keeping fallback:', err);
                 return null;
               }),
+              loadKeyroomRightSandMoundAsset().catch((err) => {
+                console.warn('[keyroom.rightSandMound] load failed, keeping fallback:', err);
+                return null;
+              }),
               waitForExitSlabReady(),
             ]);
             if (disposed) {
@@ -1163,7 +1172,18 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               exitHazeAsset?.dispose();
               slabMonolithAsset?.dispose();
               recessGreaseAsset?.dispose();
+              rightSandMoundAsset?.dispose();
               return false;
+            }
+            if (rightSandMoundAsset) {
+              loadedRightSandMound = rightSandMoundAsset;
+              const sandMoundMesh = group.getObjectByName('keyroom_right_sand_mound');
+              if (sandMoundMesh instanceof THREE.Mesh) {
+                sandMoundMesh.geometry.dispose();
+                sandMoundMesh.geometry = rightSandMoundAsset.geometry;
+                materials.sandMound.map = rightSandMoundAsset.albedoMap;
+                materials.sandMound.needsUpdate = true;
+              }
             }
             if (slabMonolithAsset) {
               loadedSlabMonolith = slabMonolithAsset;
@@ -1286,6 +1306,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedSlabMonolith = null;
     loadedRecessGrease?.dispose();
     loadedRecessGrease = null;
+    loadedRightSandMound?.dispose();
+    loadedRightSandMound = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
