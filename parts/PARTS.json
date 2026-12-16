@@ -3313,24 +3313,33 @@
           "unit": "keyroom",
           "id": "keyroom.right-sand-mound",
           "name": "Key room right-side sand mound and pedestal drift",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "area: 5; code-built keyroom_right_sand_mound added as stand-in row under Ruling 510g Item 6",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+              "path": "public/assets/keyroom/right_sand_mound.glb",
+              "sha256": "bd090263bf757d918b0e84d59e33480cd01e415b97c57304470e2512670acb97",
+              "bytes": 26504,
+              "script": "pipeline/keyroom/build_right_sand_mound.py"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+              "path": "public/assets/keyroom/right_sand_mound_albedo.webp",
+              "sha256": "4715c562e21c8490c2bab0e8c154416f02c4c82a3cf0174719ceeefce0412e2e",
+              "bytes": 96838,
+              "script": "pipeline/keyroom/build_right_sand_mound.py"
             }
           ],
           "standInSha256": {
             "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
             "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
           },
-          "note": "Stand-in code-built keyroom_right_sand_mound; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+          "note": "Built offline: right_sand_mound.glb (1,034 tris, 10 sculpted floor sand mounds and pedestal/wall-base windblown dust drifts) + 512x512 RGBA feathered WebP map (pipeline/keyroom/build_right_sand_mound.py), loaded by src/world/keyroom/rightSandMoundLoader.ts in bridge_keyroom (0 B first download, 0 new shaders).",
+          "keptScripts": [
+            "pipeline/keyroom/build_right_sand_mound.py"
+          ],
+          "sourceBranch": "candidate/keyroom-right-sand-mound-494dc",
+          "sourceCommit": "ef40629a701f955aa0c732ce993fcc081554e88a"
         },
         {
           "unit": "keyroom",
