@@ -187,4 +187,33 @@ describe('src/world/ramp/loader (entry ramp made in Blender, baked light)', () =
     expect(webpBuf.subarray(0, 4).toString('ascii')).toBe('RIFF');
     expect(webpBuf.subarray(8, 12).toString('ascii')).toBe('WEBP');
   });
+
+  it('ships built sand-feather and entrance-daylight GLBs with baked WebP maps (Ruling 538bm)', () => {
+    const sandGlb = glbJson(resolve(ASSETS, 'ramp_sand_feather.glb'));
+    expect(sandGlb.nodes.map((n) => n.name)).toContain('ramp_sand_feather');
+    const sandPrim = sandGlb.meshes[0].primitives[0];
+    expect(sandPrim.attributes.POSITION).toBeDefined();
+    expect(sandPrim.attributes.NORMAL).toBeDefined();
+    expect(sandPrim.attributes.TEXCOORD_0).toBeDefined();
+    expect(sandPrim.attributes.COLOR_0).toBeDefined();
+    expect(sandGlb.accessors[sandPrim.indices].count / 3).toBe(1752);
+
+    const dayGlb = glbJson(resolve(ASSETS, 'ramp_entrance_daylight.glb'));
+    expect(dayGlb.nodes.map((n) => n.name)).toEqual([
+      'ramp_entrance_daylight_plane',
+      'ramp_entrance_daylight_halo',
+    ]);
+    expect(dayGlb.accessors[dayGlb.meshes[0].primitives[0].indices].count / 3).toBe(2);
+    expect(dayGlb.accessors[dayGlb.meshes[1].primitives[0].indices].count / 3).toBe(6);
+
+    for (const webp of [
+      'ramp_sand_feather.webp',
+      'ramp_entrance_daylight.webp',
+      'ramp_entrance_daylight_halo.webp',
+    ]) {
+      const buf = readFileSync(resolve(ASSETS, webp));
+      expect(buf.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(buf.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    }
+  });
 });
