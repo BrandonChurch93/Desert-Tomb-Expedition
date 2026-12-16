@@ -237,22 +237,24 @@ def build_battered_pylon_cheeks(mb: MeshBuilder) -> None:
                 # Crisp chiseled chamfer along inner niche edge (tx in 0..0.12), rough rock-cut cliff outward
                 edge_chamfer = smoothstep(0.0, 0.12, tx)
                 outer_blend = smoothstep(0.82, 1.0, tx)
-                st = strata_step(wy, wx, seed_off) * (0.35 + 0.72 * edge_chamfer)
-                rock_facet = fbm2(wx * 1.55 + seed_off, wy * 1.25, 3) * 0.095 * edge_chamfer
+                # Taper displacement cleanly to 0 at y = y_max so both cheeks meet build_upper_cliff_pylon flush
+                top_blend = smoothstep(y_max, y_max - 0.42, wy)
+                st = strata_step(wy, wx, seed_off) * (0.35 + 0.72 * edge_chamfer) * top_blend
+                rock_facet = fbm2(wx * 1.55 + seed_off, wy * 1.25, 3) * 0.095 * edge_chamfer * top_blend
                 # Slight bevel pullback right at the inner niche lip
-                lip_pull = (1.0 - edge_chamfer) * 0.055
-                wz = z_base + st + rock_facet - lip_pull + outer_blend * 0.06
+                lip_pull = (1.0 - edge_chamfer) * 0.055 * top_blend
+                wz = z_base + st + rock_facet - lip_pull + outer_blend * 0.06 * top_blend
 
                 # Baked architectural + geological shading with warm terracotta strata crevices
-                cleft_ao = smoothstep(3.15, 4.15, ax) * 0.28
+                cleft_ao = smoothstep(2.48, 3.65, ax) * 0.40
                 foot_ao = smoothstep(0.95, -0.50, wy) * 0.18
                 strata_ao = clamp(-st * 2.45, 0.0, 0.34)
                 ridge_lit = clamp(st * 1.35, 0.0, 0.14)
                 inner_bevel_lit = (1.0 - smoothstep(0.0, 0.26, tx)) * 0.13
-                shade = (1.0 - min(0.52, cleft_ao + foot_ao + strata_ao)) * (1.0 + inner_bevel_lit + ridge_lit)
+                shade = (1.0 - min(0.58, cleft_ao + foot_ao + strata_ao)) * (1.0 + inner_bevel_lit + ridge_lit)
                 r = min(1.18, shade * (1.05 + inner_bevel_lit * 0.18))
-                g = min(1.11, shade * (0.97 + inner_bevel_lit * 0.08 - strata_ao * 0.14))
-                b = min(1.00, shade * (0.87 - (cleft_ao + strata_ao) * 0.22))
+                g = min(1.11, shade * (0.97 + inner_bevel_lit * 0.08 - strata_ao * 0.14 - cleft_ao * 0.08))
+                b = min(1.00, shade * (0.87 - (cleft_ao + strata_ao) * 0.24))
 
                 mb.add_vert((wx, wy, wz), (0.0, 0.0, 1.0), (wx * 0.26, wy * 0.26), (r, g, b))
 
@@ -448,6 +450,46 @@ def build_central_portal_and_doorway(mb: MeshBuilder) -> None:
         (0.76, 0.72, 0.66),
     )
 
+    # 4) Interior (-Z facing) masonry back wall at z = z_back sealing the doorway surround from
+    #    inside the Entry Ramp (leaves exact walking doorway |x| < x_door, y in [-1.30..y_door_top] open).
+    def add_interior_back_panel(xa: float, xb: float, ya: float, yb: float, nx: int, ny: int) -> None:
+        for iy in range(ny):
+            y0 = ya + (yb - ya) * (iy / ny)
+            y1 = ya + (yb - ya) * ((iy + 1) / ny)
+            for ix in range(nx):
+                x0 = xa + (xb - xa) * (ix / nx)
+                x1 = xa + (xb - xa) * ((ix + 1) / nx)
+
+                def back_col(wx: float, wy: float) -> tuple[float, float, float]:
+                    edge_ao = smoothstep(0.95, 0.59, abs(wx)) * 0.10 if wy < y_door_top else 0.0
+                    floor_ao = smoothstep(0.20, -1.25, wy) * 0.16
+                    ceil_ao = smoothstep(2.60, 4.60, wy) * 0.18
+                    var = fbm2(wx * 1.15 + 19.0, wy * 1.05 + 7.0, 2) * 0.05
+                    sh = clamp((0.64 - floor_ao - ceil_ao - edge_ao) * (1.0 + var), 0.34, 0.72)
+                    return (sh * 1.02, sh * 0.94, sh * 0.83)
+
+                c0 = back_col(x0, y0)
+                c1 = back_col(x1, y0)
+                c2 = back_col(x1, y1)
+                c3 = back_col(x0, y1)
+                # Winding (p0, p3, p2, p1) yields normal (0, 0, -1) facing into the Entry Ramp
+                mb.add_flat_quad(
+                    (x0, y0, z_back),
+                    (x0, y1, z_back),
+                    (x1, y1, z_back),
+                    (x1, y0, z_back),
+                    0.28,
+                    c0,
+                    c3,
+                    c2,
+                    c1,
+                )
+
+    y_back_top = 5.40
+    add_interior_back_panel(-4.25, -x_door, y_bot, y_back_top, 6, 8)
+    add_interior_back_panel(x_door, 4.25, y_bot, y_back_top, 6, 8)
+    add_interior_back_panel(-x_door, x_door, y_door_top, y_back_top, 3, 4)
+
 
 def build_star_frieze_and_torus(mb: MeshBuilder) -> None:
     """Recessed 11-star carved frieze tablet framed by crisp rock-cut horizontal moldings (SR2 02)."""
@@ -606,12 +648,13 @@ def build_cavetto_cornice(mb: MeshBuilder) -> None:
 
 
 def build_upper_cliff_pylon(mb: MeshBuilder) -> None:
-    """Monumental natural stratified sandstone cliff bedrock rising above the tomb brow (y = 4.30..13.40)."""
+    """Monumental natural stratified sandstone cliff bedrock rising above the tomb brow (y = 4.24..13.40)."""
     x_min, x_max = -4.25, 4.25
-    y_min, y_max = 4.30, 13.40
+    y_min, y_max = 4.24, 13.40
     nx_segs = 36
     ny_segs = 44
     base_v = len(mb.pos)
+    bottom_row_pts: list[tuple[float, float, float]] = []
 
     for iy in range(ny_segs + 1):
         ty = iy / ny_segs
@@ -621,32 +664,35 @@ def build_upper_cliff_pylon(mb: MeshBuilder) -> None:
             wx = x_min + (x_max - x_min) * tx
             ax = abs(wx)
 
-            # Flanking cliff cheeks project slightly forward to tie seamlessly into lower cheeks at y = 4.30
-            cheek_proj = smoothstep(2.05, 2.75, ax) * (0.28 + 0.14 * (1.0 - ty))
+            # Flanking cliff cheeks align cleanly to cheek_front_z(4.36) ~= 0.752 at y = 4.24..4.36
+            # (eliminating the 0.29 m open floating-sheet overhang gap above both ends of the cornice).
+            cheek_proj = smoothstep(2.05, 2.75, ax) * (0.14 + 0.10 * smoothstep(0.0, 0.22, ty))
             # Natural stepped horizontal sedimentary strata ledges + vertical geological fractures
             st = strata_step(wy, wx, 109.0) * 1.45
             macro_rock = fbm2(wx * 0.42 + 7.0, wy * 0.32, 3) * 0.22
             # Subtle vertical cliff crack seams (like SR2 02 upper cliff)
             crack_x = abs(math.sin((wx + fbm2(wx * 0.5, wy * 0.35, 2) * 0.45) * 1.45))
             v_fissure = -smoothstep(0.10, 0.0, crack_x) * 0.14
-            # Smooth tie-in right at y = 4.30 where it meets the brow top ledge
-            base_blend = smoothstep(0.0, 0.08, ty)
+            # Smooth tie-in right at y = 4.24..4.95 where it meets the brow top ledge and lower cheeks
+            base_blend = smoothstep(0.0, 0.09, ty)
             wz = 0.62 + cheek_proj + (st + macro_rock + v_fissure) * base_blend
 
             # Baked cliff illumination & strata crevice AO
-            brow_shelf_ao = smoothstep(5.15, 4.30, wy) * 0.20
-            cheek_ao = smoothstep(1.85, 3.60, ax) * 0.22
+            brow_shelf_ao = smoothstep(5.15, 4.24, wy) * 0.20
+            cheek_ao = smoothstep(2.35, 3.65, ax) * 0.38
             strata_ao = clamp(-(st + v_fissure) * 1.45, 0.0, 0.28)
             high_sun = smoothstep(5.0, 9.5, wy) * 0.14
             diag_sun = clamp((-wx * 0.18 + (wy - 4.5) * 0.14) * 0.45 + 0.42, 0.0, 1.0) * 0.10
-            cliff_ao = min(0.48, brow_shelf_ao + cheek_ao + strata_ao)
+            cliff_ao = min(0.56, brow_shelf_ao + cheek_ao + strata_ao)
             sh = (1.0 - cliff_ao) * (1.0 + high_sun + diag_sun)
             col = (
                 min(1.18, sh * (1.04 + (high_sun + diag_sun) * 0.18)),
-                min(1.11, sh * (0.98 + (high_sun + diag_sun) * 0.08 - strata_ao * 0.08)),
-                min(1.00, sh * (0.89 - cliff_ao * 0.16)),
+                min(1.11, sh * (0.98 + (high_sun + diag_sun) * 0.08 - strata_ao * 0.08 - cheek_ao * 0.06)),
+                min(1.00, sh * (0.89 - cliff_ao * 0.20)),
             )
             mb.add_vert((wx, wy, wz), (0.0, 0.0, 1.0), (wx * 0.22, wy * 0.22), col)
+            if iy == 0:
+                bottom_row_pts.append((wx, wy, wz))
 
     stride = nx_segs + 1
     for iy in range(ny_segs):
@@ -658,6 +704,24 @@ def build_upper_cliff_pylon(mb: MeshBuilder) -> None:
             mb.add_quad(a, b, c, d)
 
     recompute_grid_normals(mb, base_v, nx_segs, ny_segs, flip=False)
+
+    # Solid underside closure skirt along y = y_min so no open bottom edge can ever show from below
+    z_skirt_back = 0.30
+    c_skirt = (0.56, 0.50, 0.43)
+    for ix in range(nx_segs):
+        x0, y0, z0 = bottom_row_pts[ix]
+        x1, y1, z1 = bottom_row_pts[ix + 1]
+        mb.add_flat_quad(
+            (x0, y0, z_skirt_back),
+            (x1, y1, z_skirt_back),
+            (x1, y1, z1),
+            (x0, y0, z0),
+            0.22,
+            c_skirt,
+            c_skirt,
+            c_skirt,
+            c_skirt,
+        )
 
 
 def generate_pbr_maps(out_dir: Path, size: int = 1024) -> None:
