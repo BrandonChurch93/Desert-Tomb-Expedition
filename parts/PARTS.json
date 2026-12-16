@@ -1457,29 +1457,25 @@
           "unit": "ramp",
           "id": "ramp.darts",
           "name": "Darts (outline only, none pictured)",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "count: UNKNOWN; areas: 3; outline only",
           "files": [
             {
-              "path": "src/world/ramp/geometry.ts",
-              "sha256": "b571da087e9219dd289983691d6657a78fe40a4b55ef5019b1314b42c9d6d227"
+              "path": "public/assets/ramp/trap_dart.glb",
+              "sha256": "b0d6d740c877827464b47b8aaa7525c57bf848ac0b1c40d1b95293d6bd4a7d2e"
             },
             {
-              "path": "src/world/ramp/index.ts",
-              "sha256": "ee906d05fa3426bb1fd22c6f802a9bc954c57292ca0067762c82dd9db8977385"
+              "path": "public/assets/ramp/trap_dart_albedo.webp",
+              "sha256": "52e397998accf54217c182ac6f70e3d8e2ce07dd2effa8697daf0327db64aa7d"
             },
             {
-              "path": "src/world/ramp/materials.ts",
-              "sha256": "00cf431a911923791aa2f9e1007d3360d6bf3481ae06acbe3f0b93fa5d309064"
+              "path": "public/assets/ramp/trap_dart_normal.webp",
+              "sha256": "e3ca6ae23512823144dc89e97a6edd03782609ff1def4e41ae5b72c6582cce2f"
             },
             {
-              "path": "src/world/ramp/spec.ts",
-              "sha256": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196"
-            },
-            {
-              "path": "src/world/ramp/textures.ts",
-              "sha256": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
+              "path": "public/assets/ramp/trap_dart_orm.webp",
+              "sha256": "74b22c2f6eb7c37bd4fb53f8b11b00e49f566468832c6e2cc011868254c30eee"
             }
           ],
           "standInSha256": {
@@ -1489,7 +1485,9 @@
             "src/world/ramp/spec.ts": "af91150428e7dd8c84fbb851a8f672196b06a4caa7385cb487b2ff8f9f73d196",
             "src/world/ramp/textures.ts": "7564e2a2665aad4856da9eb4869aab7dd2acfcf375c3645184dc250c2958644c"
           },
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Deterministic GLB 2.0 Entry Ramp wall-trap dart (trap_dart.glb, 736 tris, 0.28 m length, barbed cast-bronze arrowhead, acacia shaft, linen whipping collars, 3 feather vanes) with 512x512 WebP PBR maps, lazy-loaded on demand by src/world/ramp/dartLoader.ts (+0 B first download)",
+          "sourceBranch": "candidate/ramp-darts-517b",
+          "sourceCommit": "1bc697ee006f5b9b2c1784ced1cdfa471a2f43fb"
         },
         {
           "unit": "ramp",
