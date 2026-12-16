@@ -382,6 +382,19 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
     const aliveBox = new THREE.Box3().setFromObject(rig.bodyGroup);
     expect(aliveBox.max.y).toBeGreaterThan(-2.8);
 
+    // Desktop live defeated state (action === 'fall', upright roll ~0.105 rad) during escape: MUST sink
+    rig.setAction({ action: 'fall', targetXZ: [0, -96] });
+    for (let i = 0; i < 90; i++) rig.step();
+    escapeGroup.visible = false;
+    scene.updateMatrixWorld(true);
+    const fallDayBox = new THREE.Box3().setFromObject(rig.bodyGroup);
+    expect(fallDayBox.max.y).toBeGreaterThan(-3.5);
+
+    escapeGroup.visible = true;
+    scene.updateMatrixWorld(true);
+    const fallEscBox = new THREE.Box3().setFromObject(rig.bodyGroup);
+    expect(fallEscBox.max.y).toBeLessThan(-3.75);
+
     rig.dispose();
   });
 
