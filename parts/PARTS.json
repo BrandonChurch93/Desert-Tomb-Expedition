@@ -2700,6 +2700,48 @@
           "note": "Deterministic 64-tri GLB + data-backed RGBA dust veil map built by pipeline/blender/treasury/build_wall_dust_veil.py (2-run SHA-256 verified), loaded by src/world/treasury/wallDustVeilAsset.ts",
           "sourceBranch": "candidate/treasury-wall-dust-veil-534f-494df",
           "sourceCommit": "3764f4aeeb9b777681fd747da6a787817b34c413"
+        },
+        {
+          "unit": "treasury",
+          "id": "treasury.amphora-dust-drifts",
+          "name": "Sculpted dust-drift foot collars around the foreground terracotta amphorae",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 4a; replaces code-built LatheGeometry + untextured jarDustDrift material in clayJars.ts / geometry.ts (Ruling 538as item 2)",
+          "files": [
+            {
+              "path": "public/assets/treasury/amphora_dust_drifts.glb",
+              "sha256": "f66f58cf0447eb47729a45f8ac0a9a94f70e7aeaa9237f0e37d0b7b11f024dd0"
+            },
+            {
+              "path": "public/assets/treasury/amphora_dust_drifts_albedo.png",
+              "sha256": "020de92d343c971b73fdcdb0d0d9f31fc1c3a53e6d8e4367931c768d26fe362d"
+            },
+            {
+              "path": "public/assets/treasury/amphora_dust_drifts_normal.png",
+              "sha256": "e189ffc0e037a93cae3a29f90b0105ad5e5cf9c75c965e954f7a3dce1ffafa5a"
+            },
+            {
+              "path": "public/assets/treasury/amphora_dust_drifts_orm.png",
+              "sha256": "89e8470b930b0ce77b727d55cb6a18428b0db27e40cac3c75bde2e3c45cb06d3"
+            },
+            {
+              "path": "pipeline/blender/treasury/build_amphora_dust_drifts.py",
+              "sha256": "61d72d47cb9b33828e9d2bbab1fc807d2ba6526cb1ab18aa243377d02ba966fc"
+            },
+            {
+              "path": "src/world/treasury/amphoraDustDriftsAsset.ts",
+              "sha256": "06e964e12b2a874c4e99113915b25dfce554e35698220df7c4600d1407bb39ea"
+            }
+          ],
+          "standInSha256": {
+            "src/world/treasury/clayJars.ts": "033d83b2ea20219ff875f0215b8a0fd8a6217ef570f1262616901755533323d0",
+            "src/world/treasury/geometry.ts": "94c70742318a8fc7cb507675bfab54c942503f77ccbd8328129e9bb2232f4fc1",
+            "src/world/treasury/index.ts": "0f6b073fa15f6e05c5560c6f1183d59d0612b76529edb7e13984f9c8b6310dbd"
+          },
+          "note": "Deterministic 672-tri GLB + baked albedo/normal/ORM PBR maps built by pipeline/blender/treasury/build_amphora_dust_drifts.py (2-run SHA-256 verified), loaded by src/world/treasury/amphoraDustDriftsAsset.ts",
+          "sourceBranch": "candidate/treasury-amphora-dust-drifts-538as-494dt",
+          "sourceCommit": "dbb40a1b6e8e3bc708d1cf9cc8eedacdae6d2f15"
         }
       ]
     },
