@@ -2962,7 +2962,7 @@ export class Engine {
     if (this.sceneKind !== 'blockout' || !this.blockout) {
       return { width: w, height: h, totalPixels, flaggedPixels: 0, parts: [] };
     }
-    const { entries, restore } = this.blockout.applyStandInIdMaterials();
+    const { entries, restore } = this.blockout.applyStandInIdMaterials({ scene: this.scene });
     const prevBg = this.scene.background;
     const prevFog = this.scene.fog;
     const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;

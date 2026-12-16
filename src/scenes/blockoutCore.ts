@@ -1858,20 +1858,24 @@ export class BlockoutSceneCore {
    * - In the overlay pass (`overlaysOnly: true`), only additive overlay stand-ins are drawn in ID
    *   colours and everything else uses the non-drawing material, measuring union screen coverage.
    */
-  applyStandInIdMaterials(options?: { overlaysOnly?: boolean }): {
+  applyStandInIdMaterials(options?: { overlaysOnly?: boolean; scene?: THREE.Object3D }): {
     entries: Array<{ id: number; unit: string; part: string }>;
     restore: () => void;
   } {
     const overlaysOnly = options?.overlaysOnly === true;
+    const traverseRoot = options?.scene ?? this.root;
     if (!this.standInsDiagnosticActive) {
       syncStandInFlags(this.root, this.colliderHelpersGroup);
     }
     const savedMeshes = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     const savedSprites = new Map<THREE.Sprite, THREE.SpriteMaterial>();
     const savedPoints = new Map<THREE.Points, THREE.Material | THREE.Material[]>();
+    const savedLines = new Map<THREE.Line, THREE.Material | THREE.Material[]>();
     const tempMaterials: THREE.Material[] = [];
 
     const blackMeshMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    const blackMeshBackMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });
+    const blackMeshDoubleMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
     const blackSpriteMat = new THREE.SpriteMaterial({ color: 0x000000 });
     const hiddenMeshMat = new THREE.MeshBasicMaterial({ color: 0x000000, visible: false });
     const hiddenSpriteMat = new THREE.SpriteMaterial({ color: 0x000000, visible: false });
@@ -1883,7 +1887,27 @@ export class BlockoutSceneCore {
       transparent: false,
       blending: THREE.NormalBlending,
     });
-    tempMaterials.push(blackMeshMat, blackSpriteMat, hiddenMeshMat, hiddenSpriteMat, hiddenPointsMat, blackPointsMat);
+    const blackLineMat = new THREE.LineBasicMaterial({ color: 0x000000 });
+    const hiddenLineMat = new THREE.LineBasicMaterial({ color: 0x000000, visible: false });
+    tempMaterials.push(
+      blackMeshMat,
+      blackMeshBackMat,
+      blackMeshDoubleMat,
+      blackSpriteMat,
+      hiddenMeshMat,
+      hiddenSpriteMat,
+      hiddenPointsMat,
+      blackPointsMat,
+      blackLineMat,
+      hiddenLineMat,
+    );
+
+    const blackMeshFor = (origMat: THREE.Material | THREE.Material[]): THREE.MeshBasicMaterial => {
+      const m = Array.isArray(origMat) ? origMat[0] : origMat;
+      if (m?.side === THREE.BackSide) return blackMeshBackMat;
+      if (m?.side === THREE.DoubleSide) return blackMeshDoubleMat;
+      return blackMeshMat;
+    };
 
     const keyToId = new Map<string, number>();
     const entries: Array<{ id: number; unit: string; part: string }> = [];
@@ -1960,7 +1984,7 @@ export class BlockoutSceneCore {
             (obj.parent?.name && obj.parent.name.length > 0 ? obj.parent.name : 'unnamed');
           obj.material = idMeshMats.get(getId(nextUnit, partLabel))!;
         } else {
-          obj.material = blackMeshMat;
+          obj.material = blackMeshFor(origMat);
         }
       } else if (obj instanceof THREE.Sprite) {
         savedSprites.set(obj, obj.material);
@@ -1993,7 +2017,10 @@ export class BlockoutSceneCore {
         }
       } else if (obj instanceof THREE.Points) {
         savedPoints.set(obj, obj.material);
+        const isOverlay = this.isAdditiveOverlayMaterial(obj.material, false);
         if (overlaysOnly) {
+          obj.material = hiddenPointsMat;
+        } else if (isOverlay) {
           obj.material = hiddenPointsMat;
         } else if (isStandIn) {
           const partLabel =
@@ -2005,6 +2032,14 @@ export class BlockoutSceneCore {
         } else {
           obj.material = blackPointsMat;
         }
+      } else if (obj instanceof THREE.Line) {
+        savedLines.set(obj, obj.material);
+        const isOverlay = this.isAdditiveOverlayMaterial(obj.material, false);
+        if (overlaysOnly || isOverlay) {
+          obj.material = hiddenLineMat;
+        } else {
+          obj.material = blackLineMat;
+        }
       }
 
       for (const child of obj.children) {
@@ -2012,7 +2047,7 @@ export class BlockoutSceneCore {
       }
     };
 
-    visit(this.root, 'world', '');
+    visit(traverseRoot, 'world', '');
 
     return {
       entries,
@@ -2025,6 +2060,9 @@ export class BlockoutSceneCore {
         }
         for (const [points, mat] of savedPoints.entries()) {
           points.material = mat;
+        }
+        for (const [line, mat] of savedLines.entries()) {
+          line.material = mat;
         }
         for (const m of tempMaterials) {
           m.dispose();
