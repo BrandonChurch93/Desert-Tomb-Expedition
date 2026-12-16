@@ -12,7 +12,7 @@ function glowFragments(): string[] {
   const fragments: string[] = [];
   rig.group.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh || mesh.geometry.type !== 'SphereGeometry') return;
+    if (!mesh.isMesh || mesh.name !== 'gallery_torch_glow_ball') return;
     const material = mesh.material as THREE.ShaderMaterial;
     if (!material.uniforms || !material.uniforms.uGlowMap) return;
     fragments.push(material.fragmentShader);
