@@ -7,9 +7,11 @@ import {
   CAMP_ASSETS_BASE_URL,
   CAMP_UNIT_ASSET_SPECS,
   STRAIGHT_CANYON_CORRIDOR,
+  attachCampNightMoonlightGrade,
   buildCampSandDunesHorizonSkirt,
   clearStraightCanyonCorridor,
   healCampCanyonMouthLeftCheek,
+  setCampAssetNightBlend,
   type CampAssetUnit,
 } from './loader';
 
@@ -192,5 +194,37 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     expect(col.getX(1)).toBeCloseTo(0.78, 5);
 
     geom.dispose();
+  });
+
+  it('attachCampNightMoonlightGrade defaults to 0 (daytime no-op) and updates cleanly via setCampAssetNightBlend (Ruling 538cb)', () => {
+    const cliffMat = new THREE.MeshStandardMaterial({ name: 'camp_red_rock_cliffs_baked' });
+    const pebbleMat = new THREE.MeshStandardMaterial({ name: 'camp_desert_pebbles_baked' });
+    const cliffUniform = attachCampNightMoonlightGrade(cliffMat, 'cliff');
+    const pebbleUniform = attachCampNightMoonlightGrade(pebbleMat, 'pebbles');
+
+    expect(cliffUniform.value).toBe(0);
+    expect(pebbleUniform.value).toBe(0);
+    expect(cliffMat.customProgramCacheKey()).toContain('camp-night-cliff-v1');
+    expect(pebbleMat.customProgramCacheKey()).toContain('camp-night-pebbles-v1');
+
+    const cliffMesh = new THREE.Mesh(new THREE.BufferGeometry(), cliffMat);
+    const pebbleMesh = new THREE.Mesh(new THREE.BufferGeometry(), pebbleMat);
+    const cliffAsset = { group: new THREE.Group(), meshes: [cliffMesh], dispose: () => {} };
+    const pebbleAsset = { group: new THREE.Group(), meshes: [pebbleMesh], dispose: () => {} };
+
+    setCampAssetNightBlend(cliffAsset, 1.0);
+    setCampAssetNightBlend(pebbleAsset, 0.75);
+    expect(cliffUniform.value).toBe(1.0);
+    expect(pebbleUniform.value).toBe(0.75);
+
+    setCampAssetNightBlend(cliffAsset, 0);
+    setCampAssetNightBlend(pebbleAsset, -0.5);
+    expect(cliffUniform.value).toBe(0);
+    expect(pebbleUniform.value).toBe(0);
+
+    cliffMesh.geometry.dispose();
+    pebbleMesh.geometry.dispose();
+    cliffMat.dispose();
+    pebbleMat.dispose();
   });
 });
