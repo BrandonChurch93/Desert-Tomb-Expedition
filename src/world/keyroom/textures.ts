@@ -1139,6 +1139,88 @@ export function createKeyroomTextureAtlas(
     moundBytes.byteLength +
     sootBytes.byteLength;
 
+  let activeShellAshlarMap: THREE.Texture = shellAshlarMap;
+  let activeShellAshlarNormal: THREE.Texture = shellAshlarNormal;
+  let activeFrameStoneMap: THREE.Texture = frameStoneMap;
+  let activeFrameStoneNormal: THREE.Texture = frameStoneNormal;
+  let activeMonolithStoneMap: THREE.Texture = monolithStoneMap;
+  let activeMonolithStoneNormal: THREE.Texture = monolithStoneNormal;
+
+  // In browser runtimes, upgrade the 6 shell/frame/monolith maps to the pre-baked static WebP files
+  // under public/assets/keyroom/ (Ruling 537e: identical look, 0 new shaders, deferred behind tomb door).
+  const loadStaticWebpMap = (
+    loader: THREE.TextureLoader,
+    url: string,
+    colorSpace: THREE.ColorSpace,
+    repeatX: number,
+    repeatY: number,
+  ): Promise<THREE.Texture | null> =>
+    loader
+      .loadAsync(url)
+      .then((tex) => {
+        if (disposed) {
+          tex.dispose();
+          return null;
+        }
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.colorSpace = colorSpace;
+        tex.flipY = true;
+        tex.needsUpdate = true;
+        return tex;
+      })
+      .catch(() => null);
+
+  const readyWithWebp: Promise<void> =
+    typeof window !== 'undefined'
+      ? ready.then(async () => {
+          if (disposed) return;
+          const loader = new THREE.TextureLoader();
+          const [saA, saN, fsA, fsN, msA, msN] = await Promise.all([
+            loadStaticWebpMap(loader, '/assets/keyroom/shell_ashlar_albedo.webp', THREE.SRGBColorSpace, 1, 1),
+            loadStaticWebpMap(loader, '/assets/keyroom/shell_ashlar_normal.webp', THREE.NoColorSpace, 1, 1),
+            loadStaticWebpMap(loader, '/assets/keyroom/frame_stone_albedo.webp', THREE.SRGBColorSpace, 1, 1),
+            loadStaticWebpMap(loader, '/assets/keyroom/frame_stone_normal.webp', THREE.NoColorSpace, 1, 1),
+            loadStaticWebpMap(loader, '/assets/keyroom/monolith_stone_albedo.webp', THREE.SRGBColorSpace, 2, 2),
+            loadStaticWebpMap(loader, '/assets/keyroom/monolith_stone_normal.webp', THREE.NoColorSpace, 2, 2),
+          ]);
+          if (disposed) {
+            saA?.dispose();
+            saN?.dispose();
+            fsA?.dispose();
+            fsN?.dispose();
+            msA?.dispose();
+            msN?.dispose();
+            return;
+          }
+          if (saA) {
+            activeShellAshlarMap.dispose();
+            activeShellAshlarMap = saA;
+          }
+          if (saN) {
+            activeShellAshlarNormal.dispose();
+            activeShellAshlarNormal = saN;
+          }
+          if (fsA) {
+            activeFrameStoneMap.dispose();
+            activeFrameStoneMap = fsA;
+          }
+          if (fsN) {
+            activeFrameStoneNormal.dispose();
+            activeFrameStoneNormal = fsN;
+          }
+          if (msA) {
+            activeMonolithStoneMap.dispose();
+            activeMonolithStoneMap = msA;
+          }
+          if (msN) {
+            activeMonolithStoneNormal.dispose();
+            activeMonolithStoneNormal = msN;
+          }
+        })
+      : ready;
+
   return {
     sandstoneBlock,
     roughMonolith,
@@ -1149,17 +1231,29 @@ export function createKeyroomTextureAtlas(
     sandCurtain,
     exitHaze,
     oilStain,
-    shellAshlarMap,
-    shellAshlarNormal,
-    frameStoneMap,
-    frameStoneNormal,
-    monolithStoneMap,
-    monolithStoneNormal,
+    get shellAshlarMap() {
+      return activeShellAshlarMap;
+    },
+    get shellAshlarNormal() {
+      return activeShellAshlarNormal;
+    },
+    get frameStoneMap() {
+      return activeFrameStoneMap;
+    },
+    get frameStoneNormal() {
+      return activeFrameStoneNormal;
+    },
+    get monolithStoneMap() {
+      return activeMonolithStoneMap;
+    },
+    get monolithStoneNormal() {
+      return activeMonolithStoneNormal;
+    },
     keyShadowMap,
     sandMoundMap,
     sootPlumeMap,
     totalBytes,
-    ready,
+    ready: readyWithWebp,
     getMaxTickMs: () => (tickDurationsMs.length === 0 ? 0 : Math.max(...tickDurationsMs)),
     getTickCount: () => tickDurationsMs.length,
     getTickDurationsMs: () => tickDurationsMs.slice(),
@@ -1173,12 +1267,12 @@ export function createKeyroomTextureAtlas(
       sandCurtain.dispose();
       exitHaze.dispose();
       oilStain.dispose();
-      shellAshlarMap.dispose();
-      shellAshlarNormal.dispose();
-      frameStoneMap.dispose();
-      frameStoneNormal.dispose();
-      monolithStoneMap.dispose();
-      monolithStoneNormal.dispose();
+      activeShellAshlarMap.dispose();
+      activeShellAshlarNormal.dispose();
+      activeFrameStoneMap.dispose();
+      activeFrameStoneNormal.dispose();
+      activeMonolithStoneMap.dispose();
+      activeMonolithStoneNormal.dispose();
       keyShadowMap.dispose();
       sandMoundMap.dispose();
       sootPlumeMap.dispose();
