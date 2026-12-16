@@ -7,6 +7,10 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/bridge_keyroom/slab_albedo.png',
     '/assets/bridge_keyroom/slab_normal.png',
     '/assets/bridge_keyroom/slab_orm.png',
+    '/assets/keyroom/iron_hardware.glb',
+    '/assets/keyroom/forged_iron_albedo.webp',
+    '/assets/keyroom/forged_iron_roughness.webp',
+    '/assets/keyroom/forged_iron_bump.webp',
   ],
   'keyroom.ceiling-spikes': [
     '/assets/bridge_keyroom/keyroom.glb',
@@ -58,5 +62,29 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
   'keyroom.torch-soot-plumes': [
     '/assets/keyroom/torch_soot_plumes.glb',
     '/assets/keyroom/torch_soot_plume.webp',
+  ],
+  'keyroom.recess-chain-iron': [
+    '/assets/keyroom/iron_hardware.glb',
+    '/assets/keyroom/forged_iron_albedo.webp',
+    '/assets/keyroom/forged_iron_roughness.webp',
+    '/assets/keyroom/forged_iron_bump.webp',
+  ],
+  'keyroom.exit-inner-reveal': [
+    '/assets/keyroom/exit_inner_reveal.glb',
+    '/assets/keyroom/exit_reveal_albedo.webp',
+    '/assets/keyroom/exit_reveal_bump.webp',
+  ],
+  'keyroom.left-wall-seam-masonry': [
+    '/assets/keyroom/left_wall_seam_masonry.glb',
+    '/assets/keyroom/shell_ashlar_albedo.webp',
+    '/assets/keyroom/shell_ashlar_normal.webp',
+  ],
+  'keyroom.key-contact-shadow': [
+    '/assets/keyroom/key_contact_shadow.glb',
+    '/assets/keyroom/key_contact_shadow.webp',
+  ],
+  'ramp.cobwebs': [
+    '/assets/keyroom/cobwebs.glb',
+    '/assets/keyroom/cobweb_threads.webp',
   ],
 } as const;
