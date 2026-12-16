@@ -205,6 +205,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['bridge_shaft_void', 'bridge.shaft'],
   ['bk_bridge_shell_1', 'bridge.shaft'],
   ['bk_bridge_shell_2', 'bridge.shaft'],
+  ['bridge_lit_air_glow', 'bridge.shaft'],
   ['bridge_cobwebs', 'ramp.cobwebs'],
   ['bridge_fire_bowls_bronze', 'ramp.braziers-and-fire-bowls'],
   ['bridge_fire_bowls_standin', 'ramp.braziers-and-fire-bowls'],

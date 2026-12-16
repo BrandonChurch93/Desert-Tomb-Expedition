@@ -824,3 +824,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 
 - `public/assets/bridge_keyroom/bridge_cobwebs_albedo.webp` (14,608 B) — baked 512×512 RGBA gossamer catenary silk cobweb map replacing the procedural `cobweb.onBeforeCompile` shader (`-1` shader program).
 - Loaded by `src/world/bridge/cobwebsLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
+
+### Blade Bridge Baked Sunbeam & Doorway Haze Atlas (`bridge_lit_air_glow`, Ruling 537f)
+
+- `public/assets/bridge_keyroom/bridge_lit_air_glow.webp` (15,288 B) — baked 512×256 RGBA atmospheric sunbeam cone, crepuscular ray ribbons, sunlit dust specks, and far doorway threshold haze atlas replacing the procedural `BRIDGE_AIR_FRAG` `ShaderMaterial` (`-1` shader program).
+- Loaded by `src/world/bridge/air.ts` (`litAir.loadAsset()`, deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
