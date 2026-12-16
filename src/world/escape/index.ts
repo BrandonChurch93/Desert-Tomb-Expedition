@@ -449,6 +449,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     nightAtmosphere.apply(group, atmosphereNightBlend, t, active ? progress : 0);
     galleryCollapseFx.apply(group, active, progress);
     pointLightBudget.apply(group, active, eyePos);
+    // Confine exterior night moonLight to outdoors (smooth cubic ramp across the tomb
+    // doorway z in [-2.0, +0.5]) so cool blue moonlight never bleeds through closed roofs
+    // into Treasury, Burial, Gallery, Key Room, Bridge, Pillars, or Entry Ramp (Ruling 538ch).
+    const outdoorMoonRaw =
+      eyePos === null ? 1 : Math.max(0, Math.min(1, (eyePos[2] - -2.0) / 2.5));
+    const outdoorMoonFactor = outdoorMoonRaw * outdoorMoonRaw * (3 - 2 * outdoorMoonRaw);
+
     if (atmosphereNightBlend > 0.001) {
       // Smoothly swing moonlight across z = 9.5..15.5 m on the real walk (or progress 0.93..0.99
       // when eyePos is unset) so the tomb facade never jumps in lighting during the z ~ 8 m
@@ -489,8 +496,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         .setHex(ESCAPE_LIGHTING.nightMoon.color)
         .lerp(targetMoonColor, atmosphereNightBlend);
       moonLight.intensity =
-        ESCAPE_LIGHTING.nightMoon.intensity +
-        (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * atmosphereNightBlend;
+        (ESCAPE_LIGHTING.nightMoon.intensity +
+          (targetMoonIntensity - ESCAPE_LIGHTING.nightMoon.intensity) * atmosphereNightBlend) *
+        outdoorMoonFactor;
       moonLight.position.set(
         ESCAPE_LIGHTING.nightMoon.position[0] +
           (targetMoonPosX - ESCAPE_LIGHTING.nightMoon.position[0]) * atmosphereNightBlend,
@@ -555,7 +563,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       materials.sandCurtain.opacity *= 1 - 0.56 * atmosphereNightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
-      moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity;
+      moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity * outdoorMoonFactor;
       moonLight.position.set(
         ESCAPE_LIGHTING.nightMoon.position[0],
         ESCAPE_LIGHTING.nightMoon.position[1],
@@ -596,6 +604,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const setEyePosition = (pos: readonly [number, number, number] | null): void => {
     eyePos = pos;
+    applyState(lastTime);
   };
 
   const setActive = (nextActive: boolean): void => {
