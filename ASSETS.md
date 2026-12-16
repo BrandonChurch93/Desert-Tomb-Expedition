@@ -721,7 +721,7 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 
 - `public/assets/camp/camp_sunset_sunbeam.webp` — 256×128 baked RGBA sunset solar bloom + feathered diagonal crepuscular sunbeams map.
 
-- **treasury.small-gold-statue-with-a-rayed-crown-toppled-aga** (1766426 B): `public/assets/pillars_treasury/treasury_fallen_figure.glb`, `public/assets/pillars_treasury/treasury_fallen_figure_rough.glb`, `public/assets/treasury/fallen_figure_albedo.png`, `public/assets/treasury/fallen_figure_roughness.png`, `public/assets/treasury/fallen_figure_bump.png`.
+- **treasury.small-gold-statue-with-a-rayed-crown-toppled-aga** (1769075 B): `public/assets/pillars_treasury/treasury_fallen_figure.glb`, `public/assets/pillars_treasury/treasury_fallen_figure_rough.glb`, `public/assets/treasury/fallen_figure_albedo.png`, `public/assets/treasury/fallen_figure_roughness.png`, `public/assets/treasury/fallen_figure_bump.png`, `public/assets/treasury/statue_contact_shadow.glb`, `public/assets/treasury/statue_contact_shadow_albedo.png`, `pipeline/blender/treasury/build_statue_contact_shadow.py`.
 
 ### Carried Archaeological Soft-Bristle Brush (`hands.in-the-hand-brush`, Ruling 512d)
 

@@ -9,6 +9,8 @@ import {
   TREASURY_FALLEN_FIGURE_REPLACES,
   TREASURY_FALLEN_FIGURE_ROUGH_URL,
   TREASURY_FALLEN_FIGURE_URL,
+  TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL,
+  TREASURY_STATUE_CONTACT_SHADOW_URL,
   attachTreasuryFallenFigure,
 } from './fallenFigureAsset';
 import { isPartStandIn } from '../../parts/register';
@@ -151,7 +153,10 @@ describe('treasury fallen figure drop-in', () => {
     const { root, geom } = makeFakeFigureRoot();
     const geomDispose = vi.spyOn(geom, 'dispose');
     const io: BlenderAssetIo = {
-      loadGlb: () => new Promise<THREE.Object3D>((res) => { resolveGlb = res; }),
+      loadGlb: (url) =>
+        url.includes('fallen_figure')
+          ? new Promise<THREE.Object3D>((res) => { resolveGlb = res; })
+          : Promise.resolve(makeFakeFigureRoot().root),
       loadTexture: async () => new THREE.Texture(),
     };
     const group = new THREE.Group();
@@ -304,5 +309,38 @@ describe('treasury fallen figure drop-in', () => {
     expect(failUnit.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES)!.visible).toBe(true);
     failUnit.dispose();
     warn.mockRestore();
+  });
+
+  it('loads the made contact-shadow GLB and baked RGBA map instead of a code-built DataTexture stand-in (Ruling 538bl)', async () => {
+    for (const rel of [TREASURY_STATUE_CONTACT_SHADOW_URL, TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL]) {
+      const diskPath = join('public', rel);
+      expect(existsSync(diskPath)).toBe(true);
+      expect(statSync(diskPath).size).toBeGreaterThan(500);
+    }
+
+    const track = makeTrackingIo();
+    const shadowTex = new THREE.Texture();
+    const texSpy = vi.spyOn(shadowTex, 'dispose');
+    const io: BlenderAssetIo = {
+      ...track.io,
+      async loadTexture(url) {
+        if (url === TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL) return shadowTex;
+        return new THREE.Texture();
+      },
+    };
+    const unit = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: io });
+    expect(await unit.blenderReady).toBe(true);
+    expect(track.glbCalls).toContain(TREASURY_STATUE_CONTACT_SHADOW_URL);
+
+    const shadowMesh = unit.group.getObjectByName(`${TREASURY_FALLEN_FIGURE_ID}_contact_shadow`) as THREE.Mesh | undefined;
+    expect(shadowMesh).toBeDefined();
+    const mat = shadowMesh!.material as THREE.MeshBasicMaterial;
+    expect(mat.map).toBe(shadowTex);
+    expect(mat.alphaMap).toBeNull();
+    expect(shadowMesh!.userData.partId).toBe(TREASURY_FALLEN_FIGURE_PART_ID);
+    expect(shadowMesh!.userData.isStandIn).toBe(false);
+
+    unit.dispose();
+    expect(texSpy).toHaveBeenCalledTimes(1);
   });
 });

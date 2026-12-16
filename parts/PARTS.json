@@ -2159,6 +2159,18 @@
             {
               "path": "public/assets/treasury/fallen_figure_bump.png",
               "sha256": "95a6a91531fcbdd1dad41ca14f194fa2787f1be00668b07edffddfe1927ae39f"
+            },
+            {
+              "path": "public/assets/treasury/statue_contact_shadow.glb",
+              "sha256": "7512520cd05fb3c7df0e410b3445d91929e1c78d95e7f41225669492a5793432"
+            },
+            {
+              "path": "public/assets/treasury/statue_contact_shadow_albedo.png",
+              "sha256": "0f36c0907057bd1f29d6201e0cdc8f8e50d393cda55074424531b5544486dc95"
+            },
+            {
+              "path": "pipeline/blender/treasury/build_statue_contact_shadow.py",
+              "sha256": "c55f6a94b76bc571e4754da2d71d505340fa1ec47ac9e46ba88e956388a5806c"
             }
           ],
           "standInSha256": {
@@ -2168,9 +2180,9 @@
             "src/world/treasury/spec.ts": "098a9d1382b0236cd949a0a36e9a7f8667c0d84ec8091d7b5a2bcdc66d857911",
             "src/world/treasury/textures.ts": "5536383a7754171731b8c6f4096e1aa80fbc9303bd3b1287067e52515a5e09de"
           },
-          "note": "Ruling 533b 2(a) / 512m #6: fallen gold royal statue with external lossless 256x256 PNG surface maps (54,834 B total).",
-          "sourceBranch": "candidate/treasury-fallen-figure-maps-533b-v4",
-          "sourceCommit": "637df6e6c65bc233af76e9f1f0608d6bdf5d11ad"
+          "note": "Ruling 533b 2(a) / 512m #6 / 538bl: fallen gold royal statue with external lossless 256x256 PNG surface maps (54,834 B) and made contact-shadow GLB + baked 64x64 RGBA map (2,649 B) built by pipeline/blender/treasury/build_statue_contact_shadow.py.",
+          "sourceBranch": "candidate/treasury-fallen-figure-538bl-494dx",
+          "sourceCommit": "83c52b907288e538e1b0b64bc58e93f93d622eaf"
         },
         {
           "unit": "treasury",

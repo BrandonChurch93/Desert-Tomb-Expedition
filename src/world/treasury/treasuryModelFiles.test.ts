@@ -45,8 +45,18 @@ describe('public/assets/treasury model files on disk (Ruling 488 + Ruling 512m #
     for (const glb of glbs) {
       const stem = glb.slice(0, -4);
       const { tris, meshNames } = readGlbTriangles(resolve(TREASURY_ASSETS_DIR, glb));
-      expect(tris).toBeGreaterThan(50);
       expect(meshNames.length).toBeGreaterThan(0);
+
+      if (stem === 'statue_contact_shadow') {
+        expect(tris).toBe(4);
+        const buf = readFileSync(resolve(TREASURY_ASSETS_DIR, `${stem}_albedo.png`));
+        expect(buf.readUInt32BE(0)).toBe(0x89504e47);
+        expect(buf.readUInt32BE(16)).toBeGreaterThanOrEqual(64);
+        expect(buf.readUInt32BE(20)).toBeGreaterThanOrEqual(64);
+        continue;
+      }
+
+      expect(tris).toBeGreaterThan(50);
 
       for (const suffix of ['_albedo.png', '_normal.png', '_orm.png']) {
         const pngPath = resolve(TREASURY_ASSETS_DIR, `${stem}${suffix}`);
