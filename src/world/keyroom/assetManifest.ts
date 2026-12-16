@@ -37,4 +37,9 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/slab_monolith_albedo.webp',
     '/assets/keyroom/slab_monolith_normal.webp',
   ],
+  'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece': [
+    '/assets/mechanisms/keyroom_gears.glb',
+    '/assets/keyroom/recess_grease.glb',
+    '/assets/keyroom/recess_grease_albedo.webp',
+  ],
 } as const;
