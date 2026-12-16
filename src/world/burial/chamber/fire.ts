@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { getSharedFlameMaps } from '../../../hands/flameMaps';
 import { hash01 } from '../../gallery/fire/flicker';
+import type { LoadedBurialChamberHazeAsset } from './chamberHazeAsset';
 import type { LoadedBurialSmokeVeilAsset } from './smokeVeilAsset';
 
 /** One row of tongues: a line on the oil's surface (world/layout.json, area 8 fires), measured in metres. */
@@ -272,6 +273,7 @@ export function layOutBurialTrenchFire(seed: number): {
 export function createBurialTrenchFire(
   seed: number,
   smokeVeilAsset: LoadedBurialSmokeVeilAsset | null = null,
+  chamberHazeAsset: LoadedBurialChamberHazeAsset | null = null,
 ): BurialTrenchFireRig {
   const flameMaps = getSharedFlameMaps();
   const group = new THREE.Group();
@@ -333,30 +335,60 @@ export function createBurialTrenchFire(
     group.add(mesh);
   }
 
-  // soft translucent haze under the ceiling (4x4 subdivision prevents single-triangle diagonal clipping when looking up)
-  const hazeGeometry = new THREE.PlaneGeometry(5.2, 5.8, 4, 4);
-  hazeGeometry.rotateX(Math.PI / 2); // level, facing down
+  // Soft translucent haze under the ceiling (4x4 subdivision prevents single-triangle diagonal clipping when looking up).
+  // Uses the built GLB + baked linear RGBA WebP asset (`burial.chamber-haze`) when loaded in the browser;
+  // falls back to HAZE_FRAG only when called without an asset in Node unit tests.
+  let fallbackHazeGeometry: THREE.PlaneGeometry | null = null;
   const hazeMaterials: THREE.ShaderMaterial[] = [];
-  for (const level of BURIAL_HAZE_LEVELS) {
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: HAZE_VERT,
-      fragmentShader: HAZE_FRAG,
-      uniforms: {
-        uPhase: { value: 0 },
-        uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.16, 0.14, 0.13) },
-      },
-      transparent: true,
-      depthWrite: false,
-      side: THREE.FrontSide,
-    });
-    hazeMaterials.push(mat);
-    const mesh = new THREE.Mesh(hazeGeometry, mat);
-    mesh.name = 'burial_chamber_haze';
-    mesh.position.set(0, level.y, -108.75);
-    mesh.renderOrder = 5;
-    mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-    group.add(mesh);
+  const builtHazeMaterials: THREE.MeshBasicMaterial[] = [];
+  if (chamberHazeAsset) {
+    for (const level of BURIAL_HAZE_LEVELS) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: chamberHazeAsset.map,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.FrontSide,
+        toneMapped: false,
+      });
+      builtHazeMaterials.push(mat);
+      const mesh = new THREE.Mesh(chamberHazeAsset.geometry, mat);
+      mesh.name = 'burial_chamber_haze';
+      mesh.position.set(0, level.y, -108.75);
+      mesh.renderOrder = 5;
+      mesh.userData = {
+        kind: 'effect',
+        unit: 'burial',
+        areaId: '8',
+        partId: 'burial.chamber-haze',
+        isStandIn: false,
+        standin: false,
+      };
+      group.add(mesh);
+    }
+  } else {
+    fallbackHazeGeometry = new THREE.PlaneGeometry(5.2, 5.8, 4, 4);
+    fallbackHazeGeometry.rotateX(Math.PI / 2); // level, facing down
+    for (const level of BURIAL_HAZE_LEVELS) {
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: HAZE_VERT,
+        fragmentShader: HAZE_FRAG,
+        uniforms: {
+          uPhase: { value: 0 },
+          uStrength: { value: level.strength },
+          uColor: { value: new THREE.Color(0.16, 0.14, 0.13) },
+        },
+        transparent: true,
+        depthWrite: false,
+        side: THREE.FrontSide,
+      });
+      hazeMaterials.push(mat);
+      const mesh = new THREE.Mesh(fallbackHazeGeometry, mat);
+      mesh.name = 'burial_chamber_haze';
+      mesh.position.set(0, level.y, -108.75);
+      mesh.renderOrder = 5;
+      mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+      group.add(mesh);
+    }
   }
 
   // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10).
@@ -434,12 +466,13 @@ export function createBurialTrenchFire(
     },
     dispose(): void {
       geometry.dispose();
-      hazeGeometry.dispose();
+      fallbackHazeGeometry?.dispose();
       doorwayHazeGeometry.dispose();
       smokeVeilMat?.dispose();
       smokeVeilAsset?.dispose();
       for (const m of materials) m.dispose();
       for (const m of hazeMaterials) m.dispose();
+      for (const m of builtHazeMaterials) m.dispose();
       for (const m of veilMaterials) m.dispose();
     },
   };
