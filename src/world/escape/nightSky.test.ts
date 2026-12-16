@@ -317,16 +317,19 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(computeEscapeNightBlend(true, 1.0, 23.64)).toBe(1);
   });
 
-  it('completes exterior night transition underground before doorway exit and removes floating Area 2 fog bands (Ruling 538ai)', () => {
-    // Low live-walk escapeProgress (0.27) still reaches full night underground before doorway (z >= -12 m)
-    expect(computeEscapeNightBlend(true, 0.27, -26.5)).toBe(0);
-    expect(computeEscapeNightBlend(true, 0.27, -19.0)).toBeGreaterThan(0);
-    expect(computeEscapeNightBlend(true, 0.27, -19.0)).toBeLessThan(1);
+  it('completes exterior night transition underground before far doorway sightline and removes floating Area 2/3 cutout sheets (Ruling 538ai)', () => {
+    // Low live-walk escapeProgress (0.27) completes night transition in Key Room / Bridge (z = -70..-56 m)
+    // before the far tomb doorway becomes visible from the Hall of Pillars and Entry Ramp.
+    expect(computeEscapeNightBlend(true, 0.27, -70.5)).toBe(0);
+    expect(computeEscapeNightBlend(true, 0.27, -63.0)).toBeGreaterThan(0);
+    expect(computeEscapeNightBlend(true, 0.27, -63.0)).toBeLessThan(1);
+    expect(computeEscapeNightBlend(true, 0.27, -56.0)).toBe(1);
+    expect(computeEscapeNightBlend(true, 0.27, -28.4)).toBe(1);
+    expect(computeEscapeNightBlend(true, 0.27, -22.6)).toBe(1);
+    expect(computeEscapeNightBlend(true, 0.27, -18.7)).toBe(1);
     expect(computeEscapeNightBlend(true, 0.27, -12.0)).toBe(1);
-    expect(computeEscapeNightBlend(true, 0.27, -5.0)).toBe(1);
     expect(computeEscapeNightBlend(true, 0.27, 4.6)).toBe(1);
-    expect(computeEscapeNightBlend(true, 0.27, 6.6)).toBe(1);
-    // No unlit Area 2 exterior floating fog-band slabs remain in ESCAPE_DUST_SHEETS
-    expect(ESCAPE_DUST_SHEETS.some((s) => s.areaId === '2')).toBe(false);
+    // No unlit Area 2 exterior floating fog-band slabs or Area 3 flat ramp cutout remain in ESCAPE_DUST_SHEETS
+    expect(ESCAPE_DUST_SHEETS.some((s) => s.areaId === '2' || s.areaId === '3')).toBe(false);
   });
 });

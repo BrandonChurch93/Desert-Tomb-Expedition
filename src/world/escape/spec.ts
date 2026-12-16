@@ -254,10 +254,10 @@ export const ESCAPE_SAND_CURTAINS: readonly EscapeSandCurtainSpec[] = [
   // Area 4: Hall of pillars ceiling fissures
   { id: 'curtain_a4_far', areaId: '4', topPosition: [-2.4, 5.4, -46.0], height: 8.9, topWidth: 0.65, bottomWidth: 1.45, turnYDeg: 10, phase: 1.9 },
   { id: 'curtain_a4_near', areaId: '4', topPosition: [2.2, 5.4, -34.5], height: 8.9, topWidth: 0.58, bottomWidth: 1.35, turnYDeg: -14, phase: 3.7 },
-  // Area 3: Entry ramp ceiling cascade
+  // Area 3: Entry ramp ceiling cascade (terminates at sloped floor y = -1.81 m so bottom UV fade dissolves above the floor)
   { id: 'curtain_a3_ramp', areaId: '3', topPosition: [-0.8, 2.4, -14.5], height: 4.2, topWidth: 0.5, bottomWidth: 1.05, turnYDeg: 6, phase: 2.8 },
-  // Area 2: Thin sand trickle over the collapsed doorway boulder heap (S13)
-  { id: 'curtain_a2_door', areaId: '2', topPosition: [0.15, 3.3, 1.05], height: 3.6, topWidth: 0.55, bottomWidth: 1.15, turnYDeg: 0, phase: 0.9 },
+  // Area 2: Thin sand trickle over the collapsed doorway boulder heap (extends into courtyard sand at y = -1.20 m)
+  { id: 'curtain_a2_door', areaId: '2', topPosition: [0.15, 3.3, 1.05], height: 4.6, topWidth: 0.55, bottomWidth: 1.15, turnYDeg: 0, phase: 0.9 },
 ];
 
 /** Toppled & falling gallery kings from world/layout.json Area 9 solids[0..1] (S12). */
@@ -316,7 +316,6 @@ export const ESCAPE_DUST_SHEETS: readonly EscapeDustSheetSpec[] = [
   { id: 'dust_a7_mid', areaId: '7', centre: [-0.35, -2.25, -88.5], width: 4.8, height: 1.8, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.56, driftSpeed: 0.19 },
   { id: 'dust_a7_doorway_haze', areaId: '7', centre: [0.0, -2.05, -73.0], width: 3.8, height: 2.0, turnYDeg: 0, tiltXDeg: 0, baseOpacity: 0.58, driftSpeed: 0.15 },
   { id: 'dust_a4_pillars', areaId: '4', centre: [0.0, -2.55, -40.5], width: 5.2, height: 1.4, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.3, driftSpeed: 0.24 },
-  { id: 'dust_a3_ramp', areaId: '3', centre: [0.0, -1.65, -14.0], width: 2.8, height: 0.9, turnYDeg: 0, tiltXDeg: -7.125, baseOpacity: 0.32, driftSpeed: 0.28 },
 ];
 
 /** Blinding warm canyon-mouth daylight rescue shaft (Area 2/1 exit) + overhead moonlight (config/look.json). */
