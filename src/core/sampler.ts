@@ -7,6 +7,7 @@
 // (pickTargets below). With the extension present nothing differs from before.
 import * as THREE from 'three';
 import { toUnit, hashInts, hashString } from './random';
+import { byteSheetsWhereFloatIsRefused } from './byteSheets';
 
 export const EXTENSIONS_USED = ['EXT_color_buffer_float'] as const;
 
@@ -135,6 +136,7 @@ export class Sampler {
     this.renderer = renderer;
     const gl = renderer.getContext();
     this.targets = pickTargets((name) => Boolean(gl.getExtension(name)));
+    if (this.targets.kind === 'bytes') byteSheetsWhereFloatIsRefused(renderer);
     if (this.targets.kind !== 'float') console.warn(`[sampler] this browser has no EXT_color_buffer_float: drawing into ${this.targets.kind} targets instead of float ones; the picture is coarser.`);
     const mk = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false });
     this.accum = mk(ACCUM, { uSum: { value: null }, uSample: { value: null }, uWeight: { value: 1 }, uFirst: { value: 1 } });
