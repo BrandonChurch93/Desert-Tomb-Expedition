@@ -4,7 +4,7 @@
 // and preserve exact floor heights and horizontal collision geometry.
 
 import { describe, it, expect } from 'vitest';
-import { Box3, Vector3 } from 'three';
+import { AdditiveBlending, Box3, Mesh, PerspectiveCamera, Points, Sprite, Vector3, type Material, type Object3D } from 'three';
 import config from '../../config/showcase.json';
 import { WalkSimulation, buildFullRouteScript } from '../walk/simulation';
 import { PILLARS_OPENINGS } from '../world/pillars/spec';
@@ -273,5 +273,83 @@ describe('src/scenes/blockout.ts', () => {
     expect(push().z).toBeLessThan(-7);
 
     blockout.dispose();
+  });
+
+  it('Ruling 530c: standins diagnostic restores every material reference and Object3D.visible identically, uses material.visible=false for additive overlays, and keeps standinsInView identical before/during/after', () => {
+    const blockout = new BlockoutScene(1);
+    try {
+      const cam = new PerspectiveCamera(55, 16 / 9, 0.1, 200);
+      cam.position.set(0, -1.85, -88);
+      cam.lookAt(0, -2.3, -95.5);
+      cam.updateMatrixWorld(true);
+
+      // Trigger one-time matrix-world init hooks (e.g. holder_treasury_entry duplicate bracket hide)
+      // before snapshotting so we strictly verify setStandInsDiagnostic mutates zero .visible flags.
+      blockout.root.updateMatrixWorld(true);
+
+      const visBefore = new Map<Object3D, boolean>();
+      const matBefore = new Map<Mesh | Sprite | Points, Material | Material[]>();
+      const additiveOverlayMeshes: Mesh[] = [];
+
+      blockout.root.traverse((obj) => {
+        visBefore.set(obj, obj.visible);
+        if (obj instanceof Mesh || obj instanceof Sprite || obj instanceof Points) {
+          matBefore.set(obj, obj.material);
+        }
+        if (obj instanceof Mesh && !Array.isArray(obj.material)) {
+          const m = obj.material;
+          if (m.transparent === true && m.depthWrite === false && m.blending === AdditiveBlending) {
+            additiveOverlayMeshes.push(obj);
+          }
+        }
+      });
+
+      expect(additiveOverlayMeshes.length).toBeGreaterThan(0);
+
+      const inViewBefore = blockout.standinsInView(cam);
+
+      blockout.setStandInsDiagnostic(true);
+
+      // No Object3D.visible may change while diagnostic is enabled.
+      blockout.root.traverse((obj) => {
+        expect(obj.visible, `${obj.type}:${obj.name} (parent=${obj.parent?.name})`).toBe(visBefore.get(obj));
+      });
+
+      // Every additive overlay mesh is swapped onto a non-drawing material (material.visible === false).
+      for (const m of additiveOverlayMeshes) {
+        expect(Array.isArray(m.material)).toBe(false);
+        expect((m.material as Material).visible).toBe(false);
+      }
+
+      // standinsInView count, parts, and overlays must be identical during diagnostic.
+      const inViewDuring = blockout.standinsInView(cam);
+      expect(inViewDuring.totalVisibleMeshes).toBe(inViewBefore.totalVisibleMeshes);
+      expect(inViewDuring.parts).toEqual(inViewBefore.parts);
+      expect(inViewDuring.overlays).toEqual(inViewBefore.overlays);
+
+      // Separate overlay-only ID pass must leave Object3D.visible untouched and restore cleanly.
+      const overlayPass = blockout.applyStandInIdMaterials({ overlaysOnly: true });
+      blockout.root.traverse((obj) => {
+        expect(obj.visible).toBe(visBefore.get(obj));
+      });
+      overlayPass.restore();
+
+      blockout.setStandInsDiagnostic(false);
+
+      // Every material reference and Object3D.visible must be restored identically.
+      blockout.root.traverse((obj) => {
+        expect(obj.visible).toBe(visBefore.get(obj));
+        if (obj instanceof Mesh || obj instanceof Sprite || obj instanceof Points) {
+          expect(obj.material).toBe(matBefore.get(obj));
+        }
+      });
+
+      const inViewAfter = blockout.standinsInView(cam);
+      expect(inViewAfter.totalVisibleMeshes).toBe(inViewBefore.totalVisibleMeshes);
+      expect(inViewAfter.parts).toEqual(inViewBefore.parts);
+      expect(inViewAfter.overlays).toEqual(inViewBefore.overlays);
+    } finally {
+      blockout.dispose();
+    }
   });
 });
