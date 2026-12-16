@@ -367,14 +367,14 @@ function createSculptedSandPlane(
       // Continuous sand threshold bridging stone doorway jambs without lip seams or Z-fighting.
       const ax = Math.abs(nx);
       const az = Math.abs(nz);
-      const jambBank = Math.pow(ax, 2.0) * 0.08;
-      const rawDune =
-        0.03 * Math.sin(z * 1.4 + seedOffset) +
-        0.025 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3);
-      const dune = 0.005 + ((rawDune + 0.055) / 0.11) * 0.05;
-      const endTuck = Math.max(0, (az - 0.72) / 0.28);
+      const endTuck = Math.max(0, (az - 0.55) / 0.45);
       const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
-      pos.setY(i, 0.015 + jambBank + dune - tuckSmooth * 0.015);
+      const jambBank = Math.pow(ax, 2.0) * 0.015 * (1 - tuckSmooth);
+      const rawDune =
+        0.02 * Math.sin(z * 1.4 + seedOffset) +
+        0.015 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3);
+      const dune = (0.005 + ((rawDune + 0.035) / 0.07) * 0.025) * (1 - tuckSmooth * 0.65);
+      pos.setY(i, 0.018 + jambBank + dune);
       uv.setXY(i, x * 0.35, z * 0.35);
       const jambProx = Math.max(0, Math.min(1, (ax - 0.62) / 0.38));
       const ao = jambProx * jambProx * (3 - 2 * jambProx);
