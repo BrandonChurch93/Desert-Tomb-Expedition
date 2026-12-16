@@ -121,15 +121,23 @@ function sanitizeHeroObject(root: THREE.Object3D, tagPrefix: string): void {
  * inherit its exact position, rotation, and `.visible` toggle (e.g., key pickup or sliding doors)
  * without rendering the replaced primitive geometry.
  */
-function makeMeshNonDrawingProxy(mesh: THREE.Mesh, disposables: THREE.Material[]): void {
+function makeMeshNonDrawingProxy(
+  mesh: THREE.Mesh,
+  disposables: { materials: THREE.Material[]; geometries?: THREE.BufferGeometry[] },
+): void {
   const proxyMat = new THREE.MeshBasicMaterial({
     colorWrite: false,
     depthWrite: false,
     transparent: true,
     opacity: 0,
   });
-  disposables.push(proxyMat);
+  disposables.materials.push(proxyMat);
   mesh.material = proxyMat;
+  if (disposables.geometries) {
+    const emptyGeo = new THREE.BufferGeometry();
+    disposables.geometries.push(emptyGeo);
+    mesh.geometry = emptyGeo;
+  }
   mesh.castShadow = false;
   mesh.receiveShadow = false;
 }
@@ -226,23 +234,39 @@ function mountGildedDoors(
         if (cfg.meshName === 'keyroom_door_exit') {
           // Keep the existing transform, depth recess, panel seal and travel. Only the visible leaf changes.
           const previous = {
-            material: standIn.material, castShadow: standIn.castShadow, receiveShadow: standIn.receiveShadow,
+            geometry: standIn.geometry,
+            material: standIn.material,
+            castShadow: standIn.castShadow,
+            receiveShadow: standIn.receiveShadow,
           };
           const slab = createExitSlab(cfg.spec.width * KEYROOM_PANEL_SEAL_FACTOR, cfg.spec.height,
             cfg.spec.depth * KEYROOM_DEPTH_CLEARANCE);
-          makeMeshNonDrawingProxy(standIn, disposables.materials);
+          const proxyGeos: THREE.BufferGeometry[] = [];
+          makeMeshNonDrawingProxy(standIn, { materials: disposables.materials, geometries: proxyGeos });
           slab.mesh.name = cfg.tag;
           slab.mesh.position.z = cfg.zRecess;
           standIn.add(slab.mesh);
           disposables.objects.push(slab.mesh);
           disposables.cleanups.push(() => {
             Object.assign(standIn, previous);
+            for (const g of proxyGeos) g.dispose();
             slab.dispose();
           });
           count++;
           continue;
         }
-        makeMeshNonDrawingProxy(standIn, disposables.materials);
+        const prevEntry = {
+          geometry: standIn.geometry,
+          material: standIn.material,
+          castShadow: standIn.castShadow,
+          receiveShadow: standIn.receiveShadow,
+        };
+        const entryProxyGeos: THREE.BufferGeometry[] = [];
+        makeMeshNonDrawingProxy(standIn, { materials: disposables.materials, geometries: entryProxyGeos });
+        disposables.cleanups.push(() => {
+          Object.assign(standIn, prevEntry);
+          for (const g of entryProxyGeos) g.dispose();
+        });
         const leaf = doorTemplate.clone(true);
         leaf.name = cfg.tag;
         // Scale to canonical panel width (canonW = 1.4 m) with a slight seal margin so the
@@ -338,7 +362,7 @@ function mountTombKey(
   const standInKey = targets.keyroomRoot.getObjectByName('keyroom_bronze_key');
   if (!(standInKey instanceof THREE.Mesh)) return 0;
 
-  makeMeshNonDrawingProxy(standInKey, disposables.materials);
+  makeMeshNonDrawingProxy(standInKey, { materials: disposables.materials });
   standInKey.geometry.setDrawRange(0, 0);
   const heroKey = keyTemplate.clone(true);
   heroKey.name = 'hero_tomb_key';

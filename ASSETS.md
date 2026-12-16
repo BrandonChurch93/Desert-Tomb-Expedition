@@ -910,3 +910,5 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 ### Blade Bridge Oil Basin & Gutter Ember-Bed Map (`bridge.oil-basin-and-gutter`, Ruling 538s)
 
 - `public/assets/bridge_keyroom/bridge_oil_basin_ember_albedo.webp` (672 B) — baked 128×128 seamless sRGB charcoal-ember grain map applied as `map` and `emissiveMap` on `bridge_oil_basin_ember_beds_built` in `src/world/bridge/oilBasinGutterLoader.ts` (deferred behind the tomb door; 0 B in first download; 0 new shader programs; `parts/PARTS.json` untouched).
+
+| `public/assets/keyroom/exit_slab.glb`, `public/assets/keyroom/exit_slab_{albedo,normal,roughness}.webp` | Own deterministic GLB + WebP PBR bake (`pipeline/keyroom/build_exit_slab.mjs`) | Built Key Room carved exit drop-slab GLB (`hero_door_keyroom_exit`, 12 tris, 1,796 B) and 512x1024 WebP relief albedo (37,100 B), normal (79,322 B), and roughness (10,222 B) maps (`128,440 B` total) loaded by `src/world/keyroom/exitSlabLoader.ts` (`keyroom.plain-stone-slab-doors-of-the-key-room`, Ruling 538bg; deferred behind tomb door, 0 new shaders, EQUAL look). |

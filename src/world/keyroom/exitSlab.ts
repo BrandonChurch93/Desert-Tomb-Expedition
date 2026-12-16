@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { realNowMs } from '../../core/realtime';
+import {
+  loadKeyroomExitSlabAsset,
+  type LoadedKeyroomExitSlabAsset,
+} from './exitSlabLoader';
 
 // Exit panel art: deeply shadowed ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
@@ -426,8 +430,13 @@ function ensureBuffersPromise(): Promise<ExitSlabRawBuffers> {
   return inflightBuild;
 }
 
+let inflightBrowserReady: Promise<void> | null = null;
+
 /** Starts time-sliced relief map generation early (e.g., from Key Room `blenderReady`) so it finishes off-frame. */
 export function prewarmExitSlabMaps(): Promise<void> {
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    return inflightBrowserReady ?? Promise.resolve();
+  }
   activeWaiters++;
   return ensureBuffersPromise().then(() => {
     activeWaiters = Math.max(0, activeWaiters - 1);
@@ -436,6 +445,9 @@ export function prewarmExitSlabMaps(): Promise<void> {
 
 /** Waits for any in-flight or cached exit-slab relief maps to finish populating. */
 export function waitForExitSlabReady(): Promise<void> {
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    return inflightBrowserReady ?? Promise.resolve();
+  }
   if (cachedBuffers) return Promise.resolve();
   if (!inflightBuild) return prewarmExitSlabMaps();
   return inflightBuild.then(() => undefined);
@@ -501,15 +513,72 @@ export function createExitSlab(width: number, height: number, depth: number) {
   face.roughness = 0.88;
   face.metalness = 0.16;
 
-  const mesh = new THREE.Mesh(geo, [stone, face]);
+  const mesh = new THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>(geo, [stone, face]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
   let disposed = false;
   let waiterCounted = false;
+  let loadedAsset: LoadedKeyroomExitSlabAsset | null = null;
   let ready: Promise<void>;
 
-  if (readyNow) {
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    mesh.visible = false;
+    ready = loadKeyroomExitSlabAsset()
+      .then((asset) => {
+        if (disposed) {
+          asset?.dispose();
+          return;
+        }
+        if (asset) {
+          loadedAsset = asset;
+          const glbGeo = asset.geometry.clone();
+          glbGeo.scale(width, height, depth);
+          glbGeo.clearGroups();
+          glbGeo.addGroup(0, 30, 0);
+          glbGeo.addGroup(30, 6, 1);
+          mesh.geometry.dispose();
+          mesh.geometry = glbGeo;
+          face.map = asset.albedoMap;
+          face.normalMap = asset.normalMap;
+          face.roughnessMap = asset.roughnessMap;
+          face.needsUpdate = true;
+          mesh.userData = {
+            ...mesh.userData,
+            isStandIn: false,
+            standin: false,
+            blenderMade: true,
+            partId: 'keyroom.plain-stone-slab-doors-of-the-key-room',
+          };
+          mesh.visible = true;
+          return;
+        }
+        return ensureBuffersPromise().then((bufs) => {
+          if (disposed) return;
+          map.image.data = bufs.data;
+          normalMap.image.data = bufs.normalData;
+          roughnessMap.image.data = bufs.roughData;
+          map.needsUpdate = true;
+          normalMap.needsUpdate = true;
+          roughnessMap.needsUpdate = true;
+          mesh.visible = true;
+        });
+      })
+      .catch((err) => {
+        console.warn('[keyroom.exitSlab] static asset load failed, falling back:', err);
+        return ensureBuffersPromise().then((bufs) => {
+          if (disposed) return;
+          map.image.data = bufs.data;
+          normalMap.image.data = bufs.normalData;
+          roughnessMap.image.data = bufs.roughData;
+          map.needsUpdate = true;
+          normalMap.needsUpdate = true;
+          roughnessMap.needsUpdate = true;
+          mesh.visible = true;
+        });
+      });
+    inflightBrowserReady = ready;
+  } else if (readyNow) {
     mesh.visible = true;
     ready = Promise.resolve();
   } else {
@@ -548,7 +617,9 @@ export function createExitSlab(width: number, height: number, depth: number) {
           inflightBuild = null;
         }
       }
-      geo.dispose();
+      mesh.geometry.dispose();
+      loadedAsset?.dispose();
+      loadedAsset = null;
       stone.dispose();
       face.dispose();
       map.dispose();
