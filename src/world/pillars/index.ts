@@ -294,10 +294,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     updateSealLight(lastTime);
     built.farDoorLeftPivot.position.x = PILLARS_FAR_DOOR.leafLeftCentre[0] - offset;
     built.farDoorRightPivot.position.x = PILLARS_FAR_DOOR.leafRightCentre[0] + offset;
-    // Tuck retracted seal halves 6 cm deeper inside the pylon pocket piers when open so rays never poke through
-    const sealZ = sealBaseZ - 0.06 * clamped;
-    if (sealLeftObj) sealLeftObj.position.z = sealZ;
-    if (sealRightObj) sealRightObj.position.z = sealZ;
+    // Tuck retracted seal halves inside the door leaf pocket in both Z (-27 cm) and X (3 cm inward from
+    // the inner meeting edge) when open so neither the curved dome nor the flat seam pokes or z-fights
+    // on the leaf faces in either stereo eye
+    const sealZ = sealBaseZ - 0.27 * clamped;
+    const sealHalfX = PILLARS_FAR_DOOR.leafSize[0] * 0.5 - 0.03 * clamped;
+    if (sealLeftObj) {
+      sealLeftObj.position.x = sealHalfX;
+      sealLeftObj.position.z = sealZ;
+    }
+    if (sealRightObj) {
+      sealRightObj.position.x = -sealHalfX;
+      sealRightObj.position.z = sealZ;
+    }
   };
 
   const setMirrorAngle = (index: number, yawRad: number): void => {
@@ -637,10 +646,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         built.farDoorRightPivot.add(leafR);
         added.push({ parent: built.farDoorRightPivot, child: leafR });
       }
+      const curOpenClamped = Math.max(0, Math.min(1, farDoorOffset / PILLARS_FAR_DOOR.slideDistanceM));
+      const curSealZ = sealBaseZ - 0.27 * curOpenClamped;
+      const curSealHalfX = PILLARS_FAR_DOOR.leafSize[0] * 0.5 - 0.03 * curOpenClamped;
       if (sealL) {
         sealL.material = materials.sunSealGold;
         tagBaked(sealL, 'pillars_sun_seal_left_baked');
-        sealL.position.set(PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealBaseZ);
+        sealL.position.set(curSealHalfX, sealRelY, curSealZ);
         const oldSL = built.farDoorLeftPivot.getObjectByName('pillars_sun_seal_left');
         if (oldSL) oldSL.visible = false;
         built.farDoorLeftPivot.add(sealL);
@@ -650,7 +662,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       if (sealR) {
         sealR.material = materials.sunSealGold;
         tagBaked(sealR, 'pillars_sun_seal_right_baked');
-        sealR.position.set(-PILLARS_FAR_DOOR.leafSize[0] * 0.5, sealRelY, sealBaseZ);
+        sealR.position.set(-curSealHalfX, sealRelY, curSealZ);
         const oldSR = built.farDoorRightPivot.getObjectByName('pillars_sun_seal_right');
         if (oldSR) oldSR.visible = false;
         built.farDoorRightPivot.add(sealR);
