@@ -446,15 +446,16 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       if (h) h.visible = showDeepInterior && !deepInteriorEscape && !outsideDoorway;
     }
 
-    nightAtmosphere.apply(group, atmosphereNightBlend, t, active ? progress : 0);
-    galleryCollapseFx.apply(group, active, progress);
-    pointLightBudget.apply(group, active, eyePos);
-    // Confine exterior night moonLight to outdoors (smooth cubic ramp across the tomb
-    // doorway z in [-2.0, +0.5]) so cool blue moonlight never bleeds through closed roofs
-    // into Treasury, Burial, Gallery, Key Room, Bridge, Pillars, or Entry Ramp (Ruling 538ch).
+    // Confine exterior night moonLight and scene-global `camp_open_sky` cool hemisphere shift
+    // to outdoors (smooth cubic ramp across the tomb doorway z in [-2.0, +0.5]) so cool sky-blue
+    // light never bleeds through closed roofs into Treasury or other closed rooms (Rulings 538ch, 538cp).
     const outdoorMoonRaw =
       eyePos === null ? 1 : Math.max(0, Math.min(1, (eyePos[2] - -2.0) / 2.5));
     const outdoorMoonFactor = outdoorMoonRaw * outdoorMoonRaw * (3 - 2 * outdoorMoonRaw);
+
+    nightAtmosphere.apply(group, atmosphereNightBlend, t, active ? progress : 0, outdoorMoonFactor);
+    galleryCollapseFx.apply(group, active, progress);
+    pointLightBudget.apply(group, active, eyePos);
 
     if (atmosphereNightBlend > 0.001) {
       // Smoothly swing moonlight across z = 9.5..15.5 m on the real walk (or progress 0.93..0.99

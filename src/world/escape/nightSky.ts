@@ -990,6 +990,7 @@ export class EscapeNightAtmosphereController {
   private nightFog: THREE.Fog | null = null;
   private nightApplied = false;
   private currentBlend = 0;
+  private currentOutdoorFactor = 1;
   private saved: SavedSceneState | null = null;
   private readonly tmpNightFogColor = new THREE.Color(ESCAPE_NIGHT_SPEC.fogColorHex);
   private readonly tmpNightHemiSky = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiSkyHex);
@@ -1033,14 +1034,20 @@ export class EscapeNightAtmosphereController {
     enableOrBlend: boolean | number,
     t = 0,
     escapeProgress?: number,
+    outdoorFactor = 1,
   ): void {
     const raw = typeof enableOrBlend === 'boolean' ? (enableOrBlend ? 1 : 0) : enableOrBlend;
     const blend = Math.max(0, Math.min(1, raw));
+    const clampedOutdoor = Math.max(0, Math.min(1, outdoorFactor));
     if (blend <= 0.001) {
       this.restore();
       return;
     }
-    if (this.nightApplied && Math.abs(blend - this.currentBlend) < 1e-4) {
+    if (
+      this.nightApplied &&
+      Math.abs(blend - this.currentBlend) < 1e-4 &&
+      Math.abs(clampedOutdoor - this.currentOutdoorFactor) < 1e-4
+    ) {
       this.framing?.update(t);
       if (this.framing) {
         const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
@@ -1371,11 +1378,15 @@ export class EscapeNightAtmosphereController {
         s.sunLight.castShadow = sunOff ? false : s.sunCastShadow;
       }
     }
+    // Confine cool sky-blue hemisphere shift on scene-global `camp_open_sky` to outdoors
+    // (`outdoorFactor` ramps 0->1 across the tomb doorway z in [-2.0, +0.5]) so closed
+    // interior rooms like the Treasury never pick up cool sky-blue tint (Ruling 538cp).
+    const hemiBlend = blend * clampedOutdoor;
     if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
-      s.hemiLight.color.lerpColors(s.hemiColor, this.tmpNightHemiSky, blend);
-      s.hemiLight.groundColor.lerpColors(s.hemiGroundColor, this.tmpNightHemiGround, blend);
+      s.hemiLight.color.lerpColors(s.hemiColor, this.tmpNightHemiSky, hemiBlend);
+      s.hemiLight.groundColor.lerpColors(s.hemiGroundColor, this.tmpNightHemiGround, hemiBlend);
       s.hemiLight.intensity =
-        s.hemiIntensity + (ESCAPE_NIGHT_SPEC.hemiIntensity - s.hemiIntensity) * blend;
+        s.hemiIntensity + (ESCAPE_NIGHT_SPEC.hemiIntensity - s.hemiIntensity) * hemiBlend;
     }
     if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampDecay !== null && s.lampColor) {
       s.lampLight.intensity =
@@ -1404,6 +1415,7 @@ export class EscapeNightAtmosphereController {
 
     this.nightApplied = true;
     this.currentBlend = blend;
+    this.currentOutdoorFactor = clampedOutdoor;
   }
 
   public restore(): void {
@@ -1471,6 +1483,7 @@ export class EscapeNightAtmosphereController {
     this.saved = null;
     this.nightApplied = false;
     this.currentBlend = 0;
+    this.currentOutdoorFactor = 1;
   }
 
   public isDoorwaySealLatched(): boolean {

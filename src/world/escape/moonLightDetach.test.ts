@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
 import { buildEscapeUnit } from './index';
+import { ESCAPE_NIGHT_SPEC } from './nightSky';
 
 describe('escape moonLight deep-interior detach (Ruling 513h f0468)', () => {
   it('detaches moonLight from the scene graph during deepInteriorEscape while preserving visible contract, and reattaches at progress >= 0.60', () => {
@@ -50,6 +52,40 @@ describe('escape moonLight deep-interior detach (Ruling 513h f0468)', () => {
     // Outdoors at Tomb Front receives full night moonlight
     unit.setEyePosition([0, 0.45, 9.5]);
     expect(unit.moonLight.intensity).toBeGreaterThan(0.5);
+
+    unit.dispose();
+  });
+
+  it('keeps scene-global camp_open_sky warm inside closed Treasury during night escape and cool outdoors (Ruling 538cp)', () => {
+    const scene = new THREE.Scene();
+    const hemi = new THREE.HemisphereLight(0xffdfb0, 0x6b4322, 0.68);
+    hemi.name = 'camp_open_sky';
+    scene.add(hemi);
+
+    const unit = buildEscapeUnit({ seed: 1, tier: 'rough' });
+    scene.add(unit.group);
+    unit.setActive(true);
+    unit.setEscapeProgress(0.95);
+
+    // Inside closed Treasury: camp_open_sky stays at warm baseline (zero sky-blue tint)
+    unit.setEyePosition([6.0, -2.124, -38.004]);
+    unit.update(0);
+    expect(hemi.color.getHex()).toBe(0xffdfb0);
+    expect(hemi.groundColor.getHex()).toBe(0x6b4322);
+    expect(hemi.intensity).toBeCloseTo(0.68, 5);
+
+    // Outside Tomb Front: camp_open_sky shifts fully to cool night starlight
+    unit.setEyePosition([0.0, 0.45, 13.0]);
+    unit.update(0);
+    expect(hemi.color.getHex()).toBe(ESCAPE_NIGHT_SPEC.hemiSkyHex);
+    expect(hemi.groundColor.getHex()).toBe(ESCAPE_NIGHT_SPEC.hemiGroundHex);
+    expect(hemi.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.hemiIntensity, 5);
+
+    // Moving back inside Treasury doorway restores warm baseline immediately
+    unit.setEyePosition([5.4, -1.85, -39.75]);
+    unit.update(0);
+    expect(hemi.color.getHex()).toBe(0xffdfb0);
+    expect(hemi.intensity).toBeCloseTo(0.68, 5);
 
     unit.dispose();
   });
