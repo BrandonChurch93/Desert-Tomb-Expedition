@@ -25,6 +25,7 @@ import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber }
 import { loadBurialOilBasins, type LoadedBurialOilBasins } from './chamber/oilBasinsAsset';
 import { loadBurialChestsAsset, type LoadedBurialChests } from './chamber/chestsAsset';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
+import { getSharedFlameMaps } from '../../hands/flameMaps';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
 
@@ -466,6 +467,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.chests] load failed:', err);
             return null;
           }),
+          getSharedFlameMaps().ready,
         ])
           .then(([loaded, oilLoaded, chestsLoaded]) => {
             if (disposed) {
