@@ -861,3 +861,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_entry_brink_roughness.webp` (13,340 B) — baked 1024×512 linear roughness atlas.
 - `public/assets/bridge_keyroom/bridge_entry_brink_emissive.webp` (12,152 B) — baked 1024×512 sRGB brink lip catchlight, oil-gutter graze & far brazier warm bounce/arris highlight atlas (total 62,858 B across 3 files, replacing `entryBrink.onBeforeCompile`, `-1` shader program).
 - Loaded by `src/world/bridge/entryBrinkLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
+
+### Gallery Broken Plinth & Toppled King Rubble (`gallery.broken-plinth-and-rubble-under-the-toppled-king`, Ruling 538b)
+
+- `public/assets/gallery/kings/king3_rubble.glb` (191,628 B, 5,820 verts, 8,480 tris, 1 draw call, SHA-256 `c71362c209016699487c44ffe539f49b44f616ad0af0929d2ad28ab6c4743fe1`) — deterministic offline-built fractured sandstone blocks (30 blocks: 4 large chunks, 20 floor blocks, 6 plinth-top wedges) and 760 floor gravel chips with baked warm firelight vertex colors and box-projected UVs (`pipeline/gallery/build_king3_rubble.py`, zero `bpy`, byte-for-byte identical across 2 runs).
+- Loaded by `src/world/gallery/kings/loader.ts` (deferred inside Area 7 behind the tomb door; 0 B in first download, 0 new shader programs) paired with hosted `public/assets/gallery/kings/shared/rubble_stone_albedo.png` and `public/assets/gallery/architecture/plinth_broken.glb` + remade `maps/plinth_{albedo,normal,orm}.png` + `lightmaps/pack_0..3.png`, and registered `built` in `parts/PARTS.json`.

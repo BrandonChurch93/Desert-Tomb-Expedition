@@ -117,7 +117,7 @@ export const ARCH_MIRROR_AT: readonly [number, number, number] = GALLERY_LIGHTIN
 export const ARCH_PART_IDS: Record<string, string> = {
   pillar: 'gallery.gilded-pillars',
   plinth: 'gallery.plinths-under-the-kings',
-  plinth_broken: 'gallery.plinths-under-the-kings',
+  plinth_broken: 'gallery.broken-plinth-and-rubble-under-the-toppled-king',
   sand: 'gallery.sand-drifts-along-the-walls',
   wall_side: 'gallery.painted-side-walls-of-the-gallery',
   end_wall: 'gallery.painted-side-walls-of-the-gallery',

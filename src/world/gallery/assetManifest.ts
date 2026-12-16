@@ -9,6 +9,7 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
   ],
   'gallery.broken-plinth-and-rubble-under-the-toppled-king': [
     '/assets/gallery/architecture/plinth_broken.glb',
+    '/assets/gallery/kings/king3_rubble.glb',
     '/assets/gallery/architecture/maps/plinth_albedo.png',
     '/assets/gallery/architecture/maps/plinth_normal.png',
     '/assets/gallery/architecture/maps/plinth_orm.png',
