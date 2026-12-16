@@ -22,6 +22,7 @@ import {
 import { createBurialTextureAtlas } from './textures';
 import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
+import { loadBurialOilBasins, type LoadedBurialOilBasins } from './chamber/oilBasinsAsset';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
@@ -448,17 +449,26 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     applyFireState(lastTime);
   };
 
+  let loadedOilBasins: LoadedBurialOilBasins | null = null;
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
     typeof window !== 'undefined'
-      ? loadBurialChamber({ lit: isFiresLit })
-          .then((loaded) => {
+      ? Promise.all([
+          loadBurialChamber({ lit: isFiresLit }),
+          loadBurialOilBasins(group, materials.oilBasin).catch((err) => {
+            console.warn('[burial.oilBasins] load failed:', err);
+            return null;
+          }),
+        ])
+          .then(([loaded, oilLoaded]) => {
             if (disposed) {
               loaded.dispose();
+              oilLoaded?.dispose();
               return null;
             }
             builtChamber = loaded;
+            loadedOilBasins = oilLoaded;
             hideBurialChamberStaging(built.meshes);
             group.add(loaded.group);
             loaded.group.traverse((o) => {
@@ -550,6 +560,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedMask?.dispose();
     loadedMask = null;
     builtChamber?.dispose();
+    loadedOilBasins?.dispose();
+    loadedOilBasins = null;
     trenchFire?.dispose();
     loadedMummy?.dispose();
     loadedMummy = null;
