@@ -24,7 +24,7 @@ import {
   type RampBudgetStats,
   type RampTier,
 } from './spec';
-import { createRampTextureAtlas } from './textures';
+import { createRampTextureAtlas, createRampTextureAtlasAsync, type RampTextureAtlas } from './textures';
 import { hideRampStaging, loadRampArchitecture, type LoadedRampArchitecture } from './loader';
 import { createRampFlames, type RampFlamesRig } from './flame';
 
@@ -68,8 +68,37 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   const seed = options.seed ?? RAMP_DEFAULT_SEED;
   const tier: RampTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
-
   const atlas = createRampTextureAtlas(seed, tier);
+  return assembleRampUnit(options, seed, tier, rng, atlas);
+}
+
+/**
+ * Time-sliced counterpart to `buildRampUnit` (Ruling 538az Item 3):
+ * yields between procedural PBR texture sets and before geometry assembly
+ * so building Entry Ramp during background preload never stalls a playable frame.
+ * Produces bit-for-bit identical textures, materials, geometry, and lights.
+ */
+export async function buildRampUnitAsync(
+  options: RampBuildOptions = {},
+  yieldFrame?: () => Promise<void>,
+): Promise<RampUnitResult> {
+  const seed = options.seed ?? RAMP_DEFAULT_SEED;
+  const tier: RampTier = options.tier ?? 'rough';
+  const rng = new SeededRandom(seed);
+  const atlas = yieldFrame
+    ? await createRampTextureAtlasAsync(seed, tier, yieldFrame)
+    : createRampTextureAtlas(seed, tier);
+  if (yieldFrame) await yieldFrame();
+  return assembleRampUnit(options, seed, tier, rng, atlas);
+}
+
+function assembleRampUnit(
+  options: RampBuildOptions,
+  seed: number,
+  tier: RampTier,
+  rng: SeededRandom,
+  atlas: RampTextureAtlas,
+): RampUnitResult {
   const materials = createRampMaterials(atlas);
   const geom = buildRampGeometry(materials, rng, tier);
 

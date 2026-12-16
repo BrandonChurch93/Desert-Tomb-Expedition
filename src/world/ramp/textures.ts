@@ -113,24 +113,31 @@ function createTextureFromRgba(
   return tex;
 }
 
-function buildPbrSet(
-  width: number,
-  height: number,
-  repeatX: number,
-  repeatY: number,
-  pixelFn: (
-    u: number,
-    v: number,
-    outColor: [number, number, number],
-  ) => { roughness: number; height: number },
-): RampPbrTextureSet {
-  const count = width * height;
-  const albedo = new Uint8Array(count * 4);
-  const rough = new Uint8Array(count * 4);
-  const bump = new Uint8Array(count * 4);
-  const rgb: [number, number, number] = [0, 0, 0];
+type PbrPixelFn = (
+  u: number,
+  v: number,
+  outColor: [number, number, number],
+) => { roughness: number; height: number };
 
-  for (let y = 0; y < height; y++) {
+interface PbrSetSpec {
+  readonly width: number;
+  readonly height: number;
+  readonly repeatX: number;
+  readonly repeatY: number;
+  readonly pixelFn: PbrPixelFn;
+}
+
+function fillPbrRows(
+  spec: PbrSetSpec,
+  yStart: number,
+  yEnd: number,
+  albedo: Uint8Array,
+  rough: Uint8Array,
+  bump: Uint8Array,
+  rgb: [number, number, number],
+): void {
+  const { width, height, pixelFn } = spec;
+  for (let y = yStart; y < yEnd; y++) {
     const v = y / height;
     for (let x = 0; x < width; x++) {
       const u = x / width;
@@ -154,26 +161,105 @@ function buildPbrSet(
       bump[idx + 3] = 255;
     }
   }
+}
 
+function finalizePbrSet(
+  spec: PbrSetSpec,
+  albedo: Uint8Array,
+  rough: Uint8Array,
+  bump: Uint8Array,
+): RampPbrTextureSet {
+  const { width, height, repeatX, repeatY } = spec;
   const map = createTextureFromRgba(albedo, width, height, THREE.SRGBColorSpace, repeatX, repeatY);
   const roughnessMap = createTextureFromRgba(rough, width, height, THREE.NoColorSpace, repeatX, repeatY);
   const bumpMap = createTextureFromRgba(bump, width, height, THREE.NoColorSpace, repeatX, repeatY);
-
   return {
     map,
     roughnessMap,
     bumpMap,
-    byteSize: count * 4 * 3,
+    byteSize: width * height * 4 * 3,
   };
 }
 
-/** Generates all deterministic PBR texture sets for Area 3 (The entry ramp). */
-export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextureAtlas {
+function buildPbrSetFromSpec(spec: PbrSetSpec): RampPbrTextureSet {
+  const count = spec.width * spec.height;
+  const albedo = new Uint8Array(count * 4);
+  const rough = new Uint8Array(count * 4);
+  const bump = new Uint8Array(count * 4);
+  const rgb: [number, number, number] = [0, 0, 0];
+  fillPbrRows(spec, 0, spec.height, albedo, rough, bump, rgb);
+  return finalizePbrSet(spec, albedo, rough, bump);
+}
+
+async function buildPbrSetFromSpecAsync(
+  spec: PbrSetSpec,
+  yieldFrame: () => Promise<void>,
+  rowsPerSlice = 64,
+): Promise<RampPbrTextureSet> {
+  const count = spec.width * spec.height;
+  const albedo = new Uint8Array(count * 4);
+  const rough = new Uint8Array(count * 4);
+  const bump = new Uint8Array(count * 4);
+  const rgb: [number, number, number] = [0, 0, 0];
+  for (let y = 0; y < spec.height; y += rowsPerSlice) {
+    if (y > 0) await yieldFrame();
+    fillPbrRows(spec, y, Math.min(spec.height, y + rowsPerSlice), albedo, rough, bump, rgb);
+  }
+  return finalizePbrSet(spec, albedo, rough, bump);
+}
+
+function makePbrSpec(
+  width: number,
+  height: number,
+  repeatX: number,
+  repeatY: number,
+  pixelFn: PbrPixelFn,
+): PbrSetSpec {
+  return { width, height, repeatX, repeatY, pixelFn };
+}
+
+function assembleRampTextureAtlas(
+  limestoneFloor: RampPbrTextureSet,
+  corbelCeiling: RampPbrTextureSet,
+  hieroglyphWall: RampPbrTextureSet,
+  sandDrift: RampPbrTextureSet,
+  terracottaClay: RampPbrTextureSet,
+  hammeredGold: RampPbrTextureSet,
+): RampTextureAtlas {
+  const sets = [
+    limestoneFloor,
+    corbelCeiling,
+    hieroglyphWall,
+    sandDrift,
+    terracottaClay,
+    hammeredGold,
+  ];
+  const totalBytes = sets.reduce((acc, s) => acc + s.byteSize, 0);
+
+  return {
+    limestoneFloor,
+    corbelCeiling,
+    hieroglyphWall,
+    sandDrift,
+    terracottaClay,
+    hammeredGold,
+    totalBytes,
+    dispose: () => {
+      for (const s of sets) {
+        s.map.dispose();
+        s.roughnessMap.dispose();
+        s.bumpMap.dispose();
+      }
+    },
+  };
+}
+
+function makeRampTextureSpecs(seed: number, tier: RampTier) {
   const { textureSize: size } = getRampTierConfig(tier);
 
   // 1. Dressed limestone flagstones (1.5 x 1.0 m staggered courses) with drifted sand in mortar joints
   const floorHash = hashString('ramp.tex.floor');
-  const limestoneFloor = buildPbrSet(size, size, 3, 14, (u, v, rgb) => {
+  const limestoneFloor = makePbrSpec(size, size, 3, 14, (u, v, rgb) => {
     const rows = 4;
     const cols = 2;
     const rowIdx = Math.floor(v * rows);
@@ -212,7 +298,7 @@ export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextur
 
   // 2. Weathered dark limestone for stepped corbelled stone ceiling & lintel courses
   const ceilHash = hashString('ramp.tex.ceiling');
-  const corbelCeiling = buildPbrSet(size, size, 3, 12, (u, v, rgb) => {
+  const corbelCeiling = makePbrSpec(size, size, 3, 12, (u, v, rgb) => {
     const n = fbmTiled(seed, ceilHash, u, v, 8);
     const fine = tiledNoise2D(seed, ceilHash ^ 0x3b, u, v, 24);
     const blockU = (u * 3) % 1;
@@ -239,7 +325,7 @@ export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextur
   // 3. Painted corridor walls: top blue star band, upper sun/scorpion register,
   //    middle carved hieroglyph & standing figure frieze, lower red/gold/blue star dado, flaked plaster
   const wallHash = hashString('ramp.tex.wall');
-  const hieroglyphWall = buildPbrSet(size, size, 8, 1, (u, v, rgb) => {
+  const hieroglyphWall = makePbrSpec(size, size, 8, 1, (u, v, rgb) => {
     const n = fbmTiled(seed, wallHash, u, v, 8);
     const flake = tiledNoise2D(seed, wallHash ^ 0x55, u, v, 18);
     const fine = tiledNoise2D(seed, wallHash ^ 0x71, u, v, 32);
@@ -420,7 +506,7 @@ export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextur
 
   // 4. Wind-rippled pale desert sand drifts
   const sandHash = hashString('ramp.tex.sand');
-  const sandDrift = buildPbrSet(size, size, 2, 10, (u, v, rgb) => {
+  const sandDrift = makePbrSpec(size, size, 2, 10, (u, v, rgb) => {
     const n = fbmTiled(seed, sandHash, u, v, 8);
     const sparkle = tiledNoise2D(seed, sandHash ^ 0x67, u, v, 32);
     const ripple = 0.5 + 0.5 * Math.sin((u * 14 + n * 1.4) * Math.PI * 2);
@@ -436,7 +522,7 @@ export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextur
 
   // 5. Weathered terracotta clay for broken jars & amphorae
   const clayHash = hashString('ramp.tex.clay');
-  const terracottaClay = buildPbrSet(size, size, 2, 2, (u, v, rgb) => {
+  const terracottaClay = makePbrSpec(size, size, 2, 2, (u, v, rgb) => {
     const n = fbmTiled(seed, clayHash, u, v, 8);
     const rib = 0.5 + 0.5 * Math.sin(v * Math.PI * 2 * 18);
     const dust = n > 0.66 ? (n - 0.66) * 1.6 : 0;
@@ -452,7 +538,7 @@ export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextur
 
   // 6. Hammered polished yellow gold for wall rayed sun discs & relief accents
   const goldHash = hashString('ramp.tex.gold');
-  const hammeredGold = buildPbrSet(size, size, 2, 2, (u, v, rgb) => {
+  const hammeredGold = makePbrSpec(size, size, 2, 2, (u, v, rgb) => {
     const dimple = fbmTiled(seed, goldHash, u, v, 14);
     const scratch = tiledNoise2D(seed, goldHash ^ 0x77, u * 4, v * 0.5, 16);
     const warm = 0.92 + dimple * 0.14 + (scratch - 0.5) * 0.06;
@@ -465,16 +551,6 @@ export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextur
     };
   });
 
-  const sets = [
-    limestoneFloor,
-    corbelCeiling,
-    hieroglyphWall,
-    sandDrift,
-    terracottaClay,
-    hammeredGold,
-  ];
-  const totalBytes = sets.reduce((acc, s) => acc + s.byteSize, 0);
-
   return {
     limestoneFloor,
     corbelCeiling,
@@ -482,13 +558,51 @@ export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextur
     sandDrift,
     terracottaClay,
     hammeredGold,
-    totalBytes,
-    dispose: () => {
-      for (const s of sets) {
-        s.map.dispose();
-        s.roughnessMap.dispose();
-        s.bumpMap.dispose();
-      }
-    },
   };
+}
+
+/** Generates all deterministic PBR texture sets for Area 3 (The entry ramp). */
+export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextureAtlas {
+  const specs = makeRampTextureSpecs(seed, tier);
+  return assembleRampTextureAtlas(
+    buildPbrSetFromSpec(specs.limestoneFloor),
+    buildPbrSetFromSpec(specs.corbelCeiling),
+    buildPbrSetFromSpec(specs.hieroglyphWall),
+    buildPbrSetFromSpec(specs.sandDrift),
+    buildPbrSetFromSpec(specs.terracottaClay),
+    buildPbrSetFromSpec(specs.hammeredGold),
+  );
+}
+
+/**
+ * Time-sliced counterpart to `createRampTextureAtlas` (Ruling 538az Item 3):
+ * yields every 64 rows inside each procedural PBR texture set and between sets
+ * so building Entry Ramp in the background never blocks a single playable frame.
+ * Produces bit-for-bit identical textures.
+ */
+export async function createRampTextureAtlasAsync(
+  seed: number,
+  tier: RampTier,
+  yieldFrame: () => Promise<void>,
+): Promise<RampTextureAtlas> {
+  const specs = makeRampTextureSpecs(seed, tier);
+  const limestoneFloor = await buildPbrSetFromSpecAsync(specs.limestoneFloor, yieldFrame);
+  await yieldFrame();
+  const corbelCeiling = await buildPbrSetFromSpecAsync(specs.corbelCeiling, yieldFrame);
+  await yieldFrame();
+  const hieroglyphWall = await buildPbrSetFromSpecAsync(specs.hieroglyphWall, yieldFrame);
+  await yieldFrame();
+  const sandDrift = await buildPbrSetFromSpecAsync(specs.sandDrift, yieldFrame);
+  await yieldFrame();
+  const terracottaClay = await buildPbrSetFromSpecAsync(specs.terracottaClay, yieldFrame);
+  await yieldFrame();
+  const hammeredGold = await buildPbrSetFromSpecAsync(specs.hammeredGold, yieldFrame);
+  return assembleRampTextureAtlas(
+    limestoneFloor,
+    corbelCeiling,
+    hieroglyphWall,
+    sandDrift,
+    terracottaClay,
+    hammeredGold,
+  );
 }

@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { runSerializedLiveBuild, yieldAnimationFrame } from '../core/deferUpload';
+import { runStagedRampCorridors } from './stageRampCorridors';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from '../hands/nearLightKnee';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
@@ -707,6 +708,32 @@ export class BlockoutSceneCore {
     if (!mod) throw new Error('ramp module not loaded');
     const area = this.areaById.get('3')!;
     const ramp = mod.buildRampUnit({ seed: this.seed });
+    this.mountRampUnit(area, ramp);
+  }
+
+  private async buildRampAreaAsync(): Promise<void> {
+    if (this.rampUnit) return;
+    const mod = this.loadedModules.ramp;
+    if (!mod) throw new Error('ramp module not loaded');
+    const inBrowser = typeof window !== 'undefined' && typeof requestAnimationFrame === 'function';
+    if (!inBrowser || typeof mod.buildRampUnitAsync !== 'function') {
+      this.buildRampArea();
+      return;
+    }
+    const area = this.areaById.get('3')!;
+    const ramp = await mod.buildRampUnitAsync({ seed: this.seed }, yieldAnimationFrame);
+    if (this.disposed) {
+      ramp.dispose();
+      return;
+    }
+    if (this.rampUnit) {
+      ramp.dispose();
+      return;
+    }
+    this.mountRampUnit(area, ramp);
+  }
+
+  private mountRampUnit(area: LayoutArea, ramp: RampUnitResult): void {
     (this as { rampUnit: RampUnitResult }).rampUnit = ramp;
     this.disposables.push(ramp);
     const meshes = markBuiltTree(ramp.group, { areaId: area.id, unit: area.unit });
@@ -868,12 +895,15 @@ export class BlockoutSceneCore {
     return this.ironHoldersUpgradePromise;
   }
 
-  private startCorridorsLoad(): Promise<LoadedCorridors | null> {
+  private startCorridorsLoad(keepHidden = false): Promise<LoadedCorridors | null> {
     if (typeof window === 'undefined') return Promise.resolve(null);
     const mod = this.loadedModules.corridors;
     if (!mod) return Promise.resolve(null);
-    const p = mod.loadCorridors()
+    const p = mod.loadCorridors(keepHidden ? { yieldFrame: yieldAnimationFrame } : {})
       .then((corridors) => {
+        if (keepHidden && this.deferInterior && this.prepareDeferredObject) {
+          corridors.group.visible = false;
+        }
         this.root.add(corridors.group);
         mod.hideCorridorsStaging(this.root);
         this.disposables.push(corridors);
@@ -993,9 +1023,40 @@ export class BlockoutSceneCore {
       });
       (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady = horizonP;
 
-      await Promise.all([toolsP, handsP, propsP, horizonP]);
+      const [loadedTools] = await Promise.all([
+        toolsP,
+        handsP,
+        propsP,
+        horizonP,
+        this.campUnit?.assetsReady ?? Promise.resolve(null),
+        this.frontUnit?.assetsReady ?? Promise.resolve(null),
+      ]);
       await this.prepareGroupTree(horizonParent);
+      await this.warmupLoadedToolsUnderOverlay(loadedTools);
     });
+  }
+
+  /**
+   * Ruling 538az Item 1 — Time-sliced shader warm-up for upgraded hero tools in
+   * `this.toolsGroup` under the loading overlay (before the player has control).
+   * Compiles at most 2 loaded tool roots per animation frame (<= 2 programs/frame)
+   * without relying on parallel shader compile or toggling `.visible`, then yields
+   * one frame so the compile frame finishes while the loading overlay is still up.
+   */
+  private async warmupLoadedToolsUnderOverlay(loadedTools: readonly LoadedHeroTool[]): Promise<void> {
+    if (!this.prepareDeferredObject || this.disposed || loadedTools.length === 0) return;
+
+    for (let i = 0; i < loadedTools.length; i++) {
+      if (this.disposed) return;
+      if (i > 0 && i % 2 === 0) {
+        await yieldAnimationFrame();
+        if (this.disposed) return;
+      }
+      await this.prepareDeferredObject(loadedTools[i].root);
+    }
+    if (!this.disposed) {
+      await yieldAnimationFrame();
+    }
   }
 
   private triggerGroupById(id: string, z: number | null): Promise<void> {
@@ -1004,13 +1065,19 @@ export class BlockoutSceneCore {
         return this.startCampExtrasLoad(z);
       case 'ramp_corridors':
         return this.triggerDeferredGroup('ramp_corridors', z, async () => {
-          await Promise.all([this.loadAreaModule('ramp'), this.loadAreaModule('corridors')]);
-          if (this.disposed) return;
-          await runSerializedLiveBuild('ramp', () => this.buildRampArea());
-          const corrP = this.startCorridorsLoad();
-          const holdersP = this.startIronHoldersLoad();
-          await Promise.all([this.rampUnit?.bakedReady, corrP, holdersP]);
-          await this.prepareAndShowGroupTree(this.rampUnit?.group);
+          if (!this.deferInterior) return;
+          await runStagedRampCorridors({
+            isDisposed: () => this.disposed,
+            loadRampModule: () => this.loadAreaModule('ramp').then(() => undefined),
+            loadCorridorsModule: () => this.loadAreaModule('corridors').then(() => undefined),
+            buildRampArea: () => this.buildRampAreaAsync(),
+            getRampGroup: () => this.rampUnit?.group,
+            waitRampBakedReady: () => this.rampUnit?.bakedReady ?? Promise.resolve(),
+            loadCorridorsHidden: () => this.startCorridorsLoad(true).then((c) => c?.group ?? null),
+            loadIronHolders: () => this.startIronHoldersLoad(),
+            getHoldersGroup: () => this.holdersGroup,
+            prepareObject: this.prepareDeferredObject,
+          });
         });
       case 'pillars_treasury':
         return this.triggerDeferredGroup('pillars_treasury', z, async () => {

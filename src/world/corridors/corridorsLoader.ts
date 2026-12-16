@@ -87,11 +87,15 @@ export interface LoadedCorridors {
 
 export interface LoadCorridorsOptions {
   readonly baseUrl?: string;
+  /** Optional per-step yield hook (Ruling 538az Item 3) to spread post-parse work across frames. */
+  readonly yieldFrame?: () => Promise<void>;
 }
 
 export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise<LoadedCorridors> {
   const base = options.baseUrl ?? CORRIDORS_BASE_URL;
+  const yieldStep = options.yieldFrame;
   const gltf = await new GLTFLoader().loadAsync(`${base}/${CORRIDORS_GLB}`);
+  if (yieldStep) await yieldStep();
 
   const group = new THREE.Group();
   group.name = 'corridors_built';
@@ -108,7 +112,9 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
   gltf.scene.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
   });
-  for (const m of meshes) {
+  for (let mi = 0; mi < meshes.length; mi++) {
+    if (mi > 0 && yieldStep) await yieldStep();
+    const m = meshes[mi];
     m.geometry.applyMatrix4(m.matrixWorld);
     // Portal id 3 (hall_to_treasury, x in [5.0, 5.6], south (+Z) passage reveal z ~ -39.194):
     // 1. Snap vertical reveal vertices (z in [-39.21, -39.18], y in [-3.45, -1.55], |ny| <= 0.5)
