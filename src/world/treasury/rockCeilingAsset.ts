@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { TREASURY_ASSET, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import { relieveTreasuryGoldHeapSandPokeThrough } from './goldHeapSandRelief';
 import type { TreasuryTier } from './spec';
 
 export const TREASURY_ROCK_CEILING_BASE_URL = '/assets/pillars_treasury';
@@ -197,6 +198,7 @@ export async function attachTreasuryRockCeiling(
   });
 
   const { strippedTriangles, restore: restoreShellCeiling } = stripShellCeilingFromTreasury(group);
+  const { restore: restoreGoldHeapSand } = relieveTreasuryGoldHeapSandPokeThrough(group);
 
   // Also hide any code-built fallback ceiling if the shell did not load.
   const codeCeiling = group.getObjectByName('treasury_ceiling_rock');
@@ -215,6 +217,7 @@ export async function attachTreasuryRockCeiling(
     });
     material.dispose();
     for (const t of new Set([albedo, normal, orm])) t.dispose();
+    restoreGoldHeapSand();
     restoreShellCeiling();
     if (codeCeiling && codeCeiling.parent) {
       codeCeiling.visible = prevCodeVisible;
