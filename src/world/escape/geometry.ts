@@ -334,18 +334,24 @@ function createSculptedSandPlane(
       colors[i * 3 + 2] = 1 - toeAo * 0.44;
     } else if (edgeMode === 'bridgeSouthLip' || edgeMode === 'bridgeNorthLip') {
       // Sand on the solid Bridge north/south ledges spills cleanly down over the chasm lip
-      // into the open vertical shaft (z in [-63.5, -55.5]) instead of floating across the void.
-      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.14;
-      const dune =
-        0.045 * Math.sin(z * 1.1 + seedOffset) +
-        0.035 * Math.cos(x * 1.25 - z * 0.65 + seedOffset * 1.7);
+      // into the open vertical shaft (z in [-63.5, -56.0]) and meets the doorway threshold flush.
       const lipCoord = edgeMode === 'bridgeSouthLip' ? nz : -nz; // +1 at the chasm edge
-      const rawLip = Math.max(0, Math.min(1, (lipCoord - 0.52) / 0.48));
+      const doorCoord = -lipCoord; // +1 at the doorway wall
+      const doorProximity = Math.max(0, Math.min(1, (doorCoord - 0.55) / 0.45));
+      const doorFlat = 1 - doorProximity * doorProximity * (3 - 2 * doorProximity);
+      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.14 * (0.2 + 0.8 * doorFlat);
+      const dune =
+        (0.045 * Math.sin(z * 1.1 + seedOffset) +
+          0.035 * Math.cos(x * 1.25 - z * 0.65 + seedOffset * 1.7)) *
+        doorFlat;
+      const lipStart = edgeMode === 'bridgeNorthLip' ? 0.28 : 0.52;
+      const lipDrop = edgeMode === 'bridgeNorthLip' ? 1.32 : 1.9;
+      const rawLip = Math.max(0, Math.min(1, (lipCoord - lipStart) / (1 - lipStart)));
       const lipSmooth = rawLip * rawLip * (3 - 2 * rawLip);
-      const lipWave = (0.04 * Math.sin(x * 2.4 + 0.5) + 0.025 * Math.cos(x * 4.7 - 0.8)) * (1 - lipSmooth * 0.5);
-      const y = (edgeBank + dune) * (1 - lipSmooth * 0.7) + lipWave - lipSmooth * 1.9;
+      const lipWave = (0.04 * Math.sin(x * 2.4 + 0.5) + 0.025 * Math.cos(x * 4.7 - 0.8)) * (1 - lipSmooth * 0.5) * doorFlat;
+      const y = (edgeBank + dune) * (1 - lipSmooth * 0.7) + lipWave - lipSmooth * lipDrop;
       pos.setY(i, y);
-      uv.setXY(i, x * 0.35, z * 0.35);
+      uv.setXY(i, wx * 0.35, wz * 0.35);
       const shaftAo = Math.pow(rawLip, 1.5);
       colors[i * 3] = 1 - shaftAo * 0.62;
       colors[i * 3 + 1] = 1 - shaftAo * 0.66;
