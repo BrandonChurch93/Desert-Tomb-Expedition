@@ -333,30 +333,82 @@ function createSculptedSandPlane(
       colors[i * 3 + 1] = 1 - toeAo * 0.39;
       colors[i * 3 + 2] = 1 - toeAo * 0.44;
     } else if (edgeMode === 'bridgeSouthLip' || edgeMode === 'bridgeNorthLip') {
-      // Sand on the solid Bridge north/south ledges spills cleanly down over the chasm lip
-      // into the open vertical shaft (z in [-63.5, -56.0]) and meets the doorway threshold flush at y = 0.024.
-      const lipCoord = edgeMode === 'bridgeSouthLip' ? nz : -nz; // +1 at the chasm edge
-      const doorCoord = -lipCoord; // +1 at the doorway wall
+      // Natural alluvial sand talus fanning from the Bridge doorways over both chasm lips
+      // (z = -63.5 and z = -56.0) with bowl-clearing aprons around the far fire bowls
+      // (fire_bowl_left/right at [±2.1, -2.90, -64.2]) and oil_basin_near ([-2.3, -3.08, -55.2]),
+      // while preserving exact y = 0.020 flush doorway seams (Ruling 538df Items A & B).
+      const isNorthLedge = edgeMode === 'bridgeSouthLip'; // z in [-65.0, -63.35] (Key Room doorway at -65.0)
+      const lipCoord = isNorthLedge ? nz : -nz; // +1 at chasm edge, -1 at doorway wall
+      const doorCoord = -lipCoord; // +1 at doorway wall
+      const doorHalfW = isNorthLedge ? 0.62 : 1.26;
+      const doorXDist = Math.max(0, Math.abs(wx) - doorHalfW);
+      const doorXT = Math.max(0, Math.min(1, 1 - doorXDist / 0.55));
+      const doorXMask = doorXT * doorXT * (3 - 2 * doorXT);
+
       const doorProximity = Math.max(0, Math.min(1, (doorCoord - 0.55) / 0.45));
-      const doorBlend = doorProximity * doorProximity * (3 - 2 * doorProximity);
+      const doorBlend = doorProximity * doorProximity * (3 - 2 * doorProximity) * doorXMask;
       const doorFlat = 1 - doorBlend;
-      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.14 * doorFlat;
-      const dune =
-        (0.045 * Math.sin(z * 1.1 + seedOffset) +
-          0.035 * Math.cos(x * 1.25 - z * 0.65 + seedOffset * 1.7)) *
-        doorFlat;
-      const lipStart = edgeMode === 'bridgeNorthLip' ? 0.28 : 0.52;
-      const lipDrop = edgeMode === 'bridgeNorthLip' ? 1.32 : 1.9;
+
+      // Lateral alluvial fan taper: sand spills out of the doorway and slopes gently down
+      // toward the flanking walls rather than banking up into a boxy wall-to-wall shelf.
+      const flankT = Math.max(0, Math.min(1, doorXDist / (isNorthLedge ? 1.85 : 1.35)));
+      const flankSmooth = flankT * flankT * (3 - 2 * flankT);
+      const flankDrop = flankSmooth * (isNorthLedge ? 0.52 : 0.34);
+
+      // Curved talus shoulder starting just past the doorway threshold (~36-42 deg repose slope)
+      // so the sand pours organically into the chasm instead of forming a steep boxy step.
+      const centerTongue = (1 - flankSmooth) * 0.22;
+      const lipStart = (isNorthLedge ? -0.46 : -0.42) + centerTongue;
       const rawLip = Math.max(0, Math.min(1, (lipCoord - lipStart) / (1 - lipStart)));
       const lipSmooth = rawLip * rawLip * (3 - 2 * rawLip);
-      const lipWave = (0.04 * Math.sin(x * 2.4 + 0.5) + 0.025 * Math.cos(x * 4.7 - 0.8)) * (1 - lipSmooth * 0.5) * doorFlat;
-      const y = 0.02 * doorBlend + (edgeBank + dune) * (1 - lipSmooth * 0.7) + lipWave - lipSmooth * lipDrop;
+
+      // Smooth radial bowl-clearing aprons so fire bowls & oil basin stay clearly above the sand
+      // at 15 s (~1.03 m bridge sand) with flames rising from their bowls, not through buried sand.
+      let bowlDrop = 0;
+      if (isNorthLedge) {
+        for (const bx of [-2.1, 2.1]) {
+          const dx = wx - bx;
+          const dz = wz - -64.2;
+          const dist = Math.hypot(dx, dz);
+          const apronT = Math.max(0, Math.min(1, 1 - dist / 0.98));
+          const apron = apronT * apronT * (3 - 2 * apronT);
+          if (apron * 0.52 > bowlDrop) bowlDrop = apron * 0.52;
+        }
+      } else {
+        const dx = wx - -2.3;
+        const dz = wz - -55.2;
+        const dist = Math.hypot(dx, dz);
+        const apronT = Math.max(0, Math.min(1, 1 - dist / 0.85));
+        const apron = apronT * apronT * (3 - 2 * apronT);
+        bowlDrop = apron * 0.42;
+      }
+
+      const dune =
+        (0.042 * Math.sin(z * 1.15 + seedOffset) +
+          0.032 * Math.cos(x * 1.35 - z * 0.7 + seedOffset * 1.7)) *
+        doorFlat;
+      const lipWave =
+        (0.045 * Math.sin(x * 2.1 + 0.5) + 0.025 * Math.cos(x * 4.3 - 0.8)) *
+        (1 - lipSmooth * 0.45) *
+        doorFlat;
+
+      // Ensure the chasm edge tucks cleanly below the stone ledge at 15 s (<= -1.18 m local y)
+      // without double-dropping where flank/bowl aprons already lowered the surface.
+      const baseSurface = 0.02 - flankDrop - bowlDrop + (dune + lipWave) * (1 - lipSmooth * 0.6);
+      const lipTargetY = -1.22;
+      const sculptedY = baseSurface * (1 - lipSmooth) + Math.min(baseSurface, lipTargetY) * lipSmooth;
+      const y = 0.02 * doorBlend + sculptedY * doorFlat;
       pos.setY(i, y);
-      uv.setXY(i, wx * 0.35, wz * 0.35);
+
+      // Arc-length-blended V coordinate avoids horizontal stripe stretching down the talus slope.
+      const uvV = isNorthLedge ? (wz - y * 0.45) * 0.35 : (wz + y * 0.45) * 0.35;
+      uv.setXY(i, wx * 0.35, uvV);
+
+      // Warm soft talus shading (matches pillarsEastSkirt instead of dark brown cliff wall).
       const shaftAo = Math.pow(rawLip, 1.5);
-      colors[i * 3] = 1 - shaftAo * 0.62;
-      colors[i * 3 + 1] = 1 - shaftAo * 0.66;
-      colors[i * 3 + 2] = 1 - shaftAo * 0.72;
+      colors[i * 3] = 1 - shaftAo * 0.26;
+      colors[i * 3 + 1] = 1 - shaftAo * 0.3;
+      colors[i * 3 + 2] = 1 - shaftAo * 0.35;
     } else if (edgeMode === 'doorwayBurialGallery') {
       // Edge-to-edge flush Burial-to-Gallery sand bridge (z in [-105.0, -104.5], Ruling 538cc #4):
       // shares exact height profile and world-space UVs with Burial and Gallery so no seam forms.
