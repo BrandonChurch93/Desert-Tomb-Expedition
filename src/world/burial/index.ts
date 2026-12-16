@@ -24,6 +24,7 @@ import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
 import { loadBurialOilBasins, type LoadedBurialOilBasins } from './chamber/oilBasinsAsset';
 import { loadBurialChestsAsset, type LoadedBurialChests } from './chamber/chestsAsset';
+import { loadBurialSmokeVeilAsset } from './chamber/smokeVeilAsset';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
@@ -467,13 +468,18 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.chests] load failed:', err);
             return null;
           }),
+          loadBurialSmokeVeilAsset().catch((err) => {
+            console.warn('[burial.smokeVeil] load failed:', err);
+            return null;
+          }),
           getSharedFlameMaps().ready,
         ])
-          .then(([loaded, oilLoaded, chestsLoaded]) => {
+          .then(([loaded, oilLoaded, chestsLoaded, smokeVeilLoaded]) => {
             if (disposed) {
               loaded.dispose();
               oilLoaded?.dispose();
               chestsLoaded?.dispose();
+              smokeVeilLoaded?.dispose();
               return null;
             }
             builtChamber = loaded;
@@ -491,7 +497,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               }
             });
             built.sarcophagusLid.add(loaded.lid);
-            trenchFire = createBurialTrenchFire(seed);
+            trenchFire = createBurialTrenchFire(seed, smokeVeilLoaded);
             group.add(trenchFire.group);
             applyFireState(lastTime);
             return loaded;

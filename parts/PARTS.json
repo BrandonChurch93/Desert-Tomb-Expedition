@@ -5513,6 +5513,38 @@
           },
           "sourceBranch": "candidate/burial-garlands-494p",
           "sourceCommit": "62c4dba0eb9788d831455ee9c4f021715e5071bb"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.chamber-smoke-veil",
+          "name": "Burial chamber rising smoke veil",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 8; previously unlisted (NO_ROW); replaces PlaneGeometry + SMOKE_VEIL_FRAG in src/world/burial/chamber/fire.ts",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_smoke_veil.glb",
+              "sha256": "401d54afe8884276cba67e2928fc473d6d638a37e15b467b6497cc0c0c963f8d",
+              "bytes": 1124,
+              "script": "pipeline/burial/build_smoke_veil.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_smoke_veil.webp",
+              "sha256": "49c054dfdb7cb8c6c8ba107e720658e276e73d7360a52cc56db0f2b469d9adc3",
+              "bytes": 9314,
+              "script": "pipeline/burial/build_smoke_veil.py"
+            }
+          ],
+          "script": "pipeline/burial/build_smoke_veil.py",
+          "standInSha256": {
+            "src/world/burial/chamber/fire.ts": "aec4aad6afc7037b2dd0a60d6267dabc09ecd88c35d1a94f0f9372f84f1f1a9c"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_smoke_veil.webp": "pipeline/burial/build_smoke_veil.py"
+          },
+          "note": "Built by pipeline/burial/build_smoke_veil.py (6.0 x 2.85 m GLB card + 512x256 RGBA rising fire-lit amber/vault smoke veil WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via smokeVeilAsset.ts; removes SMOKE_VEIL_FRAG (-1 shader program, +0 B first download).",
+          "sourceBranch": "candidate/burial-smoke-veil-538z-494dd",
+          "sourceCommit": "88619a5256e1e7f09931f31167d5780e779d43f4"
         }
       ]
     },

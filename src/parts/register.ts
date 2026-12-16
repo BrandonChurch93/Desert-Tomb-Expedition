@@ -300,6 +300,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['burial_flame_outer', 'ramp.braziers-and-fire-bowls'],
   ['burial_chamber_flame_body', 'ramp.braziers-and-fire-bowls'],
   ['burial_chamber_flame_heart', 'ramp.braziers-and-fire-bowls'],
+  ['burial_chamber_smoke_veil', 'burial.chamber-smoke-veil'],
   ['burial_chamber', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_walls_gold', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_hieroglyph_stone', 'burial.gold-sheet-walls-of-the-burial-chamber'],

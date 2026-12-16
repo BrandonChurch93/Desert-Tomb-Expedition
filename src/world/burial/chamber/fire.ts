@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { getSharedFlameMaps } from '../../../hands/flameMaps';
 import { hash01 } from '../../gallery/fire/flicker';
+import type { LoadedBurialSmokeVeilAsset } from './smokeVeilAsset';
 
 /** One row of tongues: a line on the oil's surface (world/layout.json, area 8 fires), measured in metres. */
 export interface BurialTrenchFireRow {
@@ -184,65 +185,6 @@ const HAZE_FRAG = /* glsl */ `
   }
 `;
 
-const SMOKE_VEIL_FRAG = /* glsl */ `
-  uniform float uPhase;
-  uniform float uStrength;
-  varying vec2 vUv;
-  float vHash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-  float vNoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(vHash(i), vHash(i + vec2(1.0, 0.0)), f.x),
-      mix(vHash(i + vec2(0.0, 1.0)), vHash(i + vec2(1.0, 1.0)), f.x),
-      f.y
-    );
-  }
-  void main() {
-    vec2 c = (vUv - 0.5) * 2.0;
-    float ax = abs(c.x);
-    float ex = 1.0 - clamp((ax - 0.42) * 1.7857, 0.0, 1.0);
-    float botFade = clamp((vUv.y - 0.02) * 4.5455, 0.0, 1.0);
-    if (ex * botFade < 0.008) discard;
-
-    float t = uPhase * 0.08;
-    vec2 p = vec2(vUv.x * 2.6, vUv.y * 1.9 - t * 0.22);
-    // Continuous, uneven 2-octave rotated domain-warped mist (lean, no isolated sin*cos blobs, S10)
-    float f1 = vNoise(p * 1.75 + vec2(1.3, -0.7));
-    float f2 = vNoise(mat2(0.80, -0.60, 0.60, 0.80) * p * 3.85 + vec2(f1 * 0.95 + t * 0.15, -f1 * 0.85 - t * 0.12));
-    float fbm = f1 * 0.60 + f2 * 0.40;
-
-    // Smooth, continuous upper dissolve into the starry vault (no deep scalloped notches between blobs)
-    float asymTop = clamp(0.96 - 0.11 * c.x * c.x + 0.07 * (f1 - 0.5), 0.78, 0.99);
-    float topStart = clamp(0.54 + 0.12 * (fbm - 0.5), 0.44, asymTop - 0.14);
-    float ey = botFade * (1.0 - clamp((vUv.y - topStart) / max(asymTop - topStart, 0.01), 0.0, 1.0));
-    float fall = ex * ey;
-    if (fall < 0.008) discard;
-
-    // Warm fire-lit amber smoke rising from the back trough -> darker amber-grey mid-wall -> neutral/faintly-cool mist only in the star vault (S10)
-    float upper = clamp((vUv.y - 0.20) * 2.2, 0.0, 1.0);
-    float vaultZone = clamp((vUv.y - 0.64) * 3.3, 0.0, 1.0);
-    float baseFloor = mix(0.34, 0.48, upper);
-    float billow = baseFloor + (1.0 - baseFloor) * clamp((fbm - 0.18) * 1.4706, 0.0, 1.0);
-    float centerMist = (1.0 - clamp(ax * 1.12, 0.0, 1.0)) * vaultZone;
-    float flankPlume = clamp((ax - 0.14) * 2.1, 0.0, 1.0) * (1.0 - clamp((vUv.y - 0.40) * 2.6, 0.0, 1.0));
-    vec3 col = mix(vec3(0.58, 0.34, 0.14), vec3(0.24, 0.19, 0.15), upper);
-    col = mix(col, vec3(0.21, 0.23, 0.27), vaultZone);
-
-    // Keep the central winged sun disk crisp while letting warm wispy plumes rise on both flanks
-    float sunClear = 1.0 - 0.56 * (1.0 - clamp(ax * 2.94, 0.0, 1.0)) * (1.0 - clamp((vUv.y - 0.24) * 2.94, 0.0, 1.0));
-    float density = 0.66 + 0.32 * flankPlume + 0.28 * centerMist;
-    float alpha = fall * billow * uStrength * sunClear * density;
-    if (alpha < 0.008) discard;
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.22));
-  }
-`;
-
 // Soft fire-lit amber smoke mist drifting across the south doorway threshold toward the dark Gallery Hall (Re-Judge 210 Gap #3 / T173)
 const DOORWAY_HAZE_FRAG = /* glsl */ `
   uniform float uPhase;
@@ -327,7 +269,10 @@ export function layOutBurialTrenchFire(seed: number): {
   return out;
 }
 
-export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
+export function createBurialTrenchFire(
+  seed: number,
+  smokeVeilAsset: LoadedBurialSmokeVeilAsset | null = null,
+): BurialTrenchFireRig {
   const flameMaps = getSharedFlameMaps();
   const group = new THREE.Group();
   group.name = 'burial_chamber_fire_and_haze';
@@ -414,26 +359,32 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10)
-  const veilGeometry = new THREE.PlaneGeometry(6.0, 2.85);
-  const veilMat = new THREE.ShaderMaterial({
-    vertexShader: HAZE_VERT,
-    fragmentShader: SMOKE_VEIL_FRAG,
-    uniforms: {
-      uPhase: { value: 0 },
-      uStrength: { value: 0.30 },
-    },
-    transparent: true,
-    depthWrite: false,
-    side: THREE.FrontSide,
-  });
-  const veilMaterials: THREE.ShaderMaterial[] = [veilMat];
-  const veilMesh = new THREE.Mesh(veilGeometry, veilMat);
-  veilMesh.name = 'burial_chamber_smoke_veil';
-  veilMesh.position.set(0, -0.82, -111.74);
-  veilMesh.renderOrder = 5;
-  veilMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-  group.add(veilMesh);
+  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10).
+  // Drawn from the built GLB card + baked RGBA WebP map (`burial.chamber-smoke-veil`); with no asset, nothing is drawn.
+  const veilMaterials: THREE.ShaderMaterial[] = [];
+  let smokeVeilMat: THREE.MeshBasicMaterial | null = null;
+  if (smokeVeilAsset) {
+    smokeVeilMat = new THREE.MeshBasicMaterial({
+      map: smokeVeilAsset.map,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      toneMapped: false,
+    });
+    const veilMesh = new THREE.Mesh(smokeVeilAsset.geometry, smokeVeilMat);
+    veilMesh.name = 'burial_chamber_smoke_veil';
+    veilMesh.position.set(0, -0.82, -111.74);
+    veilMesh.renderOrder = 5;
+    veilMesh.userData = {
+      kind: 'effect',
+      unit: 'burial',
+      areaId: '8',
+      partId: 'burial.chamber-smoke-veil',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(veilMesh);
+  }
 
   // Soft warm amber firelight mist drifting across the south doorway opening when viewed from inside Burial (Re-Judge 210 Gap #3 / T173; backface-culled from Gallery/walker)
   const doorwayHazeGeometry = new THREE.PlaneGeometry(2.16, 2.54);
@@ -477,12 +428,16 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
       for (const m of materials) m.uniforms.uPhase.value = timeS * 3.1;
       for (const m of hazeMaterials) m.uniforms.uPhase.value = timeS;
       for (const m of veilMaterials) m.uniforms.uPhase.value = timeS;
+      if (smokeVeilMat) {
+        smokeVeilMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.45);
+      }
     },
     dispose(): void {
       geometry.dispose();
       hazeGeometry.dispose();
-      veilGeometry.dispose();
       doorwayHazeGeometry.dispose();
+      smokeVeilMat?.dispose();
+      smokeVeilAsset?.dispose();
       for (const m of materials) m.dispose();
       for (const m of hazeMaterials) m.dispose();
       for (const m of veilMaterials) m.dispose();
