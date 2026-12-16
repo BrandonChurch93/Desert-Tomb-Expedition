@@ -3336,24 +3336,33 @@
           "unit": "keyroom",
           "id": "keyroom.torch-soot-plumes",
           "name": "Key room wall torch soot plumes",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "area: 5; code-built keyroom_torch_soot_plumes added as stand-in row under Ruling 510g Item 6",
           "files": [
             {
-              "path": "src/world/keyroom/geometry.ts",
-              "sha256": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe"
+              "path": "public/assets/keyroom/torch_soot_plumes.glb",
+              "sha256": "6ff8b608f0e451fad3df81fa9502ee91b446e58a4fb562d99d10f06a66981d36",
+              "bytes": 1916,
+              "script": "pipeline/keyroom/build_torch_soot_plumes.py"
             },
             {
-              "path": "src/world/keyroom/materials.ts",
-              "sha256": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
+              "path": "public/assets/keyroom/torch_soot_plume.webp",
+              "sha256": "121bb920139dc1e19835d8400dd464511b0891ad5fe8daf3e7764dea0fc8fd4e",
+              "bytes": 4886,
+              "script": "pipeline/keyroom/build_torch_soot_plumes.py"
             }
           ],
           "standInSha256": {
             "src/world/keyroom/geometry.ts": "b8d3290af797109c83b7967c620f4cdb492b67cf3e2f3fc512d05f43c449c7fe",
             "src/world/keyroom/materials.ts": "0c2bf6a188b82dd6c6b2a9b1aa182ea0facb9631c2b6292e5c55e973d1951239"
           },
-          "note": "Stand-in code-built keyroom_torch_soot_plumes; added to parts/PARTS.json under Ruling 510g Item 6 and stays stand-in until replaced with a made model or image map on disk."
+          "note": "Built offline: torch_soot_plumes.glb (10 tris, 5 wall-hugging torch soot plume and bracket contact-shadow decal quads) + 256x256 RGBA feathered rising charcoal soot plume WebP (pipeline/keyroom/build_torch_soot_plumes.py), loaded by src/world/keyroom/torchSootPlumesLoader.ts in bridge_keyroom (0 B first download, 0 new shaders).",
+          "keptScripts": [
+            "pipeline/keyroom/build_torch_soot_plumes.py"
+          ],
+          "sourceBranch": "candidate/keyroom-torch-soot-plumes-494dc",
+          "sourceCommit": "b575ac4603b782aa18fa5e369810f8821eb1a83c"
         },
         {
           "unit": "keyroom",
