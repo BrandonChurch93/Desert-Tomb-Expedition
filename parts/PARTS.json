@@ -1751,6 +1751,30 @@
           "note": "Gold 5-pointed stars on dark Egyptian blue top band and base field baked onto Blender-built Entry Ramp side walls (ramp.glb node ramp_arch_2, wall_albedo.jpg + wall_normal.jpg + Cycles lightmaps), loaded by src/world/ramp/loader.ts",
           "sourceBranch": "candidate/ramp-gold-stars-517b",
           "sourceCommit": "60cd5ec3b58b92ed89930dd244c49dc258025027"
+        },
+        {
+          "unit": "ramp",
+          "id": "ramp.depth-haze",
+          "name": "Entry ramp atmospheric depth haze, brazier smoke wisps, and torch soot plumes",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 3; built by pipeline/ramp/build_depth_haze.py replacing code-drawn createRampDepthHaze() PlaneGeometry + DataTexture stand-in in src/world/ramp/loader.ts (Ruling 538ai(a)/(f))",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_depth_haze.glb",
+              "sha256": "72dd6613c1a8fa6bd1cbc4284a5aba89ad8a1d46fc8e6f6a51e8cf5ca1b3876a"
+            },
+            {
+              "path": "public/assets/ramp/ramp_depth_haze.webp",
+              "sha256": "5bf2e2ccdf6c742a631e2b30b21dfec0228c294bd48b48cae4aa575680f86bb2"
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/loader.ts": "b59a8f2073f1a76c3008d08fa85ecefa2a88849dd8ed4cf30429d8c8dce48260"
+          },
+          "note": "Deterministic built GLB (public/assets/ramp/ramp_depth_haze.glb, 4,044 B, 56 verts, 28 tris, 1 draw call) and 256x128 RGBA lossless WebP 2-panel atlas (public/assets/ramp/ramp_depth_haze.webp, 11,836 B) built by pipeline/ramp/build_depth_haze.py (verified 2-run byte-identical SHA-256), mounted by mountRampDepthHaze() in src/world/ramp/loader.ts replacing code-drawn createRampDepthHaze() stand-in.",
+          "sourceBranch": "candidate/ramp-depth-haze-494dl",
+          "sourceCommit": "8a5a3845800f2caf69773d8e8f78e5086c5ccb3b"
         }
       ]
     },
