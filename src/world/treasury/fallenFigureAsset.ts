@@ -17,6 +17,8 @@ export const TREASURY_FALLEN_FIGURE_MAP_URLS = {
   roughness: '/assets/treasury/fallen_figure_roughness.png',
   bump: '/assets/treasury/fallen_figure_bump.png',
 } as const;
+export const TREASURY_STATUE_CONTACT_SHADOW_URL = '/assets/treasury/statue_contact_shadow.glb';
+export const TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL = '/assets/treasury/statue_contact_shadow_albedo.png';
 export const TREASURY_FALLEN_FIGURE_REPLACES = 'treasury_toppled_statue';
 export const TREASURY_FALLEN_FIGURE_PART_ID = 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga';
 
@@ -110,84 +112,90 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
   m.needsUpdate = true;
 }
 
-/** Builds a single 2-quad (4-triangle) soft contact-shadow mesh grounding the leaning statue
- * on the stone floor (y = -3.495) and carved north wall (z = -42.244) with zero room-shader overhead. */
-function buildFallenFigureContactShadow(): {
-  mesh: THREE.Mesh;
+/** Loads the made 2-quad (4-triangle) contact-shadow GLB and baked 64x64 RGBA shadow map
+ * grounding the leaning statue on the stone floor (y = -3.495) and carved north wall (z = -42.244). */
+async function loadFallenFigureContactShadow(
+  io: BlenderAssetIo,
+): Promise<{
+  object: THREE.Object3D;
   dispose: () => void;
-} {
-  const sz = 32;
-  const data = new Uint8Array(sz * sz * 4);
-  for (let y = 0; y < sz; y++) {
-    const v = ((y + 0.5) / sz) * 2 - 1;
-    for (let x = 0; x < sz; x++) {
-      const u = ((x + 0.5) / sz) * 2 - 1;
-      const r2 = u * u + v * v;
-      const a = Math.max(0, 1 - r2);
-      const val = Math.round(a * a * 255);
-      const idx = (y * sz + x) * 4;
-      data[idx] = val;
-      data[idx + 1] = val;
-      data[idx + 2] = val;
-      data[idx + 3] = 255;
+} | null> {
+  const settled = await Promise.allSettled([
+    io.loadGlb(TREASURY_STATUE_CONTACT_SHADOW_URL),
+    io.loadTexture(TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL),
+  ]);
+  if (settled[0].status === 'rejected' || settled[1].status === 'rejected') {
+    if (settled[0].status === 'fulfilled') {
+      settled[0].value.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        m.geometry?.dispose();
+        for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat?.dispose();
+      });
     }
+    if (settled[1].status === 'fulfilled') settled[1].value.dispose();
+    return null;
   }
-  const alphaMap = new THREE.DataTexture(data, sz, sz, THREE.RGBAFormat);
-  alphaMap.minFilter = THREE.LinearFilter;
-  alphaMap.magFilter = THREE.LinearFilter;
-  alphaMap.needsUpdate = true;
 
-  // Quad 1: floor contact under heels/ankles & cast toward north-west base (y = -3.495)
-  // Quad 2: north-wall contact along leaning spine/shoulders (z = -42.244)
-  const positions = new Float32Array([
-    // Floor quad (centered ~ 9.70, -3.495, -41.86; half-extents 0.44 x 0.38)
-    9.26, -3.495, -42.24,
-    10.14, -3.495, -42.24,
-    10.14, -3.495, -41.48,
-    9.26, -3.495, -41.48,
-    // Wall quad (leaning diagonally from bottom [9.68, -3.12] to top [9.32, -1.96], half-width 0.30)
-    9.38, -3.12, -42.244,
-    9.98, -3.12, -42.244,
-    9.62, -1.96, -42.244,
-    9.02, -1.96, -42.244,
-  ]);
-  const uvs = new Float32Array([
-    0, 0, 1, 0, 1, 1, 0, 1,
-    0, 0, 1, 0, 1, 1, 0, 1,
-  ]);
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setIndex([0, 3, 2, 0, 2, 1, 4, 5, 6, 4, 6, 7]);
+  const root = settled[0].value;
+  const albedoMap = settled[1].value;
+  albedoMap.flipY = false;
+  albedoMap.wrapS = THREE.ClampToEdgeWrapping;
+  albedoMap.wrapT = THREE.ClampToEdgeWrapping;
+  albedoMap.colorSpace = THREE.SRGBColorSpace;
+  albedoMap.needsUpdate = true;
 
   const mat = new THREE.MeshBasicMaterial({
     name: `${TREASURY_FALLEN_FIGURE_ID}_contact_shadow`,
-    color: 0x090603,
-    alphaMap,
+    color: 0xffffff,
+    map: albedoMap,
     transparent: true,
-    opacity: 0.72,
     depthWrite: false,
     side: THREE.FrontSide,
   });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = `${TREASURY_FALLEN_FIGURE_ID}_contact_shadow`;
-  mesh.renderOrder = 1;
-  mesh.userData = {
-    unit: 'treasury',
-    areaId: '4a',
-    kind: 'blender-asset',
-    blenderAsset: TREASURY_FALLEN_FIGURE_ID,
-    partId: TREASURY_FALLEN_FIGURE_PART_ID,
-    standin: isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID),
-    isStandIn: isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID),
-  };
+
+  const geos = new Set<THREE.BufferGeometry>();
+  const importedMats = new Set<THREE.Material>();
+  let foundMesh = false;
+  const standIn = isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID);
+
+  root.name = `${TREASURY_FALLEN_FIGURE_ID}_contact_shadow_root`;
+  root.traverse((o) => {
+    o.userData = {
+      ...o.userData,
+      unit: 'treasury',
+      areaId: '4a',
+      kind: 'blender-asset',
+      blenderAsset: TREASURY_FALLEN_FIGURE_ID,
+      partId: TREASURY_FALLEN_FIGURE_PART_ID,
+      standin: standIn,
+      isStandIn: standIn,
+    };
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    foundMesh = true;
+    m.name = `${TREASURY_FALLEN_FIGURE_ID}_contact_shadow`;
+    m.renderOrder = 1;
+    geos.add(m.geometry);
+    for (const im of Array.isArray(m.material) ? m.material : [m.material]) {
+      if (im) importedMats.add(im);
+    }
+    m.material = mat;
+  });
+  for (const im of importedMats) im.dispose();
+
+  if (!foundMesh) {
+    mat.dispose();
+    albedoMap.dispose();
+    return null;
+  }
 
   return {
-    mesh,
+    object: root,
     dispose: () => {
-      geo.dispose();
+      for (const g of geos) g.dispose();
       mat.dispose();
-      alphaMap.dispose();
+      albedoMap.dispose();
     },
   };
 }
@@ -337,6 +345,15 @@ export async function attachTreasuryFallenFigure(
     mesh.receiveShadow = tier !== 'rough';
   });
 
+  const contactShadow = await loadFallenFigureContactShadow(io);
+  if (!stillWanted()) {
+    contactShadow?.dispose();
+    for (const g of geometries) g.dispose();
+    for (const t of loadedTextures) t.dispose();
+    material.dispose();
+    return null;
+  }
+
   // Dispose any previously mounted tier figure right before re-hiding the stand-in and adding the new root,
   // so there are zero frames with the stand-in visible and never two figures in the group at once.
   onBeforeAttach?.();
@@ -351,17 +368,18 @@ export async function attachTreasuryFallenFigure(
     }
   });
 
-  const contactShadow = buildFallenFigureContactShadow();
   group.add(root);
-  group.add(contactShadow.mesh);
+  if (contactShadow) group.add(contactShadow.object);
 
   let disposed = false;
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
     if (root.parent === group) group.remove(root);
-    if (contactShadow.mesh.parent === group) group.remove(contactShadow.mesh);
-    contactShadow.dispose();
+    if (contactShadow) {
+      if (contactShadow.object.parent === group) group.remove(contactShadow.object);
+      contactShadow.dispose();
+    }
     for (const o of hidden) {
       if (o.userData.replacedByBlenderAsset === TREASURY_FALLEN_FIGURE_ID) {
         delete o.userData.replacedByBlenderAsset;
