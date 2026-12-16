@@ -2632,12 +2632,26 @@ export class BlockoutSceneCore {
       this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
     }
     if (this.refs.scorpionMesh && !articulatedDesktop) {
-      this.refs.scorpionMesh.position.set(
-        m.scorpionPosition[0],
-        m.scorpionPosition[1],
-        m.scorpionPosition[2],
-      );
-      this.refs.scorpionMesh.rotation.z = m.scorpionDefeated ? Math.PI : 0;
+      if (m.scorpionDefeated && this.scorpionRig) {
+        if (!this.scorpionRig.root.userData.syncDefeatedFall || Math.abs(this.refs.scorpionMesh.rotation.z) < 0.01) {
+          this.scorpionRig.setAction({ action: 'fall' });
+          for (let i = 0; i < 100; i++) this.scorpionRig.advancePose();
+          this.scorpionRig.root.userData.syncDefeatedFall = true;
+        }
+        this.refs.scorpionMesh.position.x = m.scorpionPosition[0];
+        this.refs.scorpionMesh.position.z = m.scorpionPosition[2];
+      } else {
+        if (this.scorpionRig?.root.userData.syncDefeatedFall) {
+          this.scorpionRig.resetToRest();
+          this.scorpionRig.root.userData.syncDefeatedFall = false;
+        }
+        this.refs.scorpionMesh.position.set(
+          m.scorpionPosition[0],
+          m.scorpionPosition[1],
+          m.scorpionPosition[2],
+        );
+        this.refs.scorpionMesh.rotation.z = 0;
+      }
     }
 
     // Area 8 (burial): sarcophagus lid slide, gold burial mask visibility, and oil troughs
