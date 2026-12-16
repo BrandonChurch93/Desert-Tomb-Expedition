@@ -880,3 +880,7 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/ramp/maps/dart_holes_albedo.webp` (6,230 B, 128×128 lossless RGBA WebP) — carved sandstone dart-hole bore and bevel map (`0` new shader programs, deferred behind the tomb door).
 
 - **keyroom.recess-sill-stone** (106,076 B, deferred Key Room asset behind the tomb door, 0 B first download): `public/assets/keyroom/recess_sill_stone.glb` (59,628 B, 1,248 tris, 13 sculpted hand-hewn sandstone ashlar sill/jamb/lintel blocks with baked AO, mortar seams, and sill grease stain), `public/assets/keyroom/recess_sill_albedo.webp` (17,812 B, 512x512 dressed desert limestone albedo), `public/assets/keyroom/recess_sill_normal.webp` (28,636 B, 512x512 tangent normal). Built by `pipeline/keyroom/build_recess_sill_stone.py` and loaded by `src/world/keyroom/recessSillLoader.ts` onto `materials.recessStone` (0 new shader programs).
+
+### Burial Chamber Ceiling Haze (`burial.chamber-haze`, Ruling 538ag)
+
+- `public/assets/burial/chamber/burial_chamber_haze.glb` (2,016 B, 25 verts, 32 tris, 1 draw call) and `public/assets/burial/chamber/burial_chamber_haze.webp` (5,912 B, 256×256 lossless linear RGBA ceiling haze map) — deterministic offline-built ceiling smoke haze (`pipeline/burial/build_chamber_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/chamberHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).

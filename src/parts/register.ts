@@ -328,6 +328,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['burial_sarcophagus_box', 'burial.sarcophagus-box'],
   ['burial_sarcophagus_lid', 'burial.sarcophagus-lid'],
   ['burial_sarcophagus_lock', 'burial.lock-at-the-foot-of-the-sarcophagus'],
+  ['burial_chamber_haze', 'burial.chamber-haze'],
   ['burial_sand_vents_trickle', 'escape.sand-streams'],
 
   // Escape (Area 9)

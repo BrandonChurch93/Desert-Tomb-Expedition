@@ -24,6 +24,7 @@ import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
 import { loadBurialOilBasins, type LoadedBurialOilBasins } from './chamber/oilBasinsAsset';
 import { loadBurialChestsAsset, type LoadedBurialChests } from './chamber/chestsAsset';
+import { loadBurialChamberHazeAsset, type LoadedBurialChamberHazeAsset } from './chamber/chamberHazeAsset';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
@@ -453,6 +454,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   let loadedOilBasins: LoadedBurialOilBasins | null = null;
   let loadedChests: LoadedBurialChests | null = null;
+  let loadedChamberHaze: LoadedBurialChamberHazeAsset | null = null;
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
@@ -467,18 +469,24 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.chests] load failed:', err);
             return null;
           }),
+          loadBurialChamberHazeAsset().catch((err) => {
+            console.warn('[burial.chamberHaze] load failed:', err);
+            return null;
+          }),
           getSharedFlameMaps().ready,
         ])
-          .then(([loaded, oilLoaded, chestsLoaded]) => {
+          .then(([loaded, oilLoaded, chestsLoaded, chamberHazeLoaded]) => {
             if (disposed) {
               loaded.dispose();
               oilLoaded?.dispose();
               chestsLoaded?.dispose();
+              chamberHazeLoaded?.dispose();
               return null;
             }
             builtChamber = loaded;
             loadedOilBasins = oilLoaded;
             loadedChests = chestsLoaded;
+            loadedChamberHaze = chamberHazeLoaded;
             hideBurialChamberStaging(built.meshes);
             group.add(loaded.group);
             loaded.group.traverse((o) => {
@@ -491,7 +499,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               }
             });
             built.sarcophagusLid.add(loaded.lid);
-            trenchFire = createBurialTrenchFire(seed);
+            trenchFire = createBurialTrenchFire(seed, chamberHazeLoaded);
             group.add(trenchFire.group);
             applyFireState(lastTime);
             return loaded;
@@ -575,6 +583,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedChests?.dispose();
     loadedChests = null;
     trenchFire?.dispose();
+    loadedChamberHaze?.dispose();
+    loadedChamberHaze = null;
     loadedMummy?.dispose();
     loadedMummy = null;
     for (const d of built.disposables) d.dispose();
