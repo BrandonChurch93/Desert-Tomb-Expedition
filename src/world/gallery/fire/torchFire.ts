@@ -602,6 +602,7 @@ export function createGalleryTorchFires(
       side: THREE.FrontSide,
     });
     const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+    glowMesh.name = 'gallery_torch_glow_ball';
     glowMesh.position.set(0, 0.34, 0);
     glowMesh.scale.set(1.0, 1.32, 1.0);
     glowMesh.renderOrder = 9;
