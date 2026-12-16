@@ -195,10 +195,16 @@ describe('EscapePointLightBudgetController (Ruling 538ax)', () => {
     const compiled: THREE.Object3D[] = [];
     let currentRt: unknown = { id: 'mainLinear' };
     let offscreenRenders = 0;
+    let readPixelsCalls = 0;
     const fakeRenderer = {
       getRenderTarget: () => currentRt,
       setRenderTarget: (rt: unknown) => { currentRt = rt; },
       render: () => { offscreenRenders += 1; },
+      getContext: () => ({
+        RGBA: 0x1908,
+        FLOAT: 0x1406,
+        readPixels: () => { readPixelsCalls += 1; },
+      }),
       shadowMap: { autoUpdate: true },
       xr: { enabled: false },
       info: { render: { frame: 1 } },
@@ -219,7 +225,8 @@ describe('EscapePointLightBudgetController (Ruling 538ax)', () => {
     );
 
     expect(compiled).toEqual([mEsc, mGal, mRamp]);
-    expect(offscreenRenders).toBe(1);
+    expect(offscreenRenders).toBe(3);
+    expect(readPixelsCalls).toBe(3);
     expect(currentRt).toEqual({ id: 'mainLinear' });
     expect(mRamp.layers.mask).toBe(0);
     expect(escapeRoot.visible).toBe(false);

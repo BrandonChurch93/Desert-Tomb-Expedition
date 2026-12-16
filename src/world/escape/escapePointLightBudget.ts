@@ -196,13 +196,18 @@ function collectUniqueMaterialMeshesForAreas(
 ): THREE.Object3D[] {
   const areaOrder = new Map<string, number>();
   for (let i = 0; i < areaIds.length; i++) areaOrder.set(areaIds[i]!, i);
+  const wildcardIdx = areaOrder.get('*');
   const buckets: THREE.Object3D[][] = areaIds.map(() => []);
 
   const visit = (obj: THREE.Object3D, inheritedAreaId: string | undefined): void => {
     if (obj.userData?.colliderHelper === true) return;
+    if (obj.name === 'escape_shader_warmup_driver') return;
     const ownArea = typeof obj.userData?.areaId === 'string' ? obj.userData.areaId : undefined;
     const effectiveArea = ownArea ?? inheritedAreaId;
-    const bucketIdx = effectiveArea !== undefined ? areaOrder.get(effectiveArea) : undefined;
+    const bucketIdx =
+      effectiveArea !== undefined
+        ? (areaOrder.get(effectiveArea) ?? wildcardIdx)
+        : wildcardIdx;
     if (bucketIdx !== undefined) {
       const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
       if ((meshLike.isMesh || (obj as THREE.Points).isPoints || (obj as THREE.Sprite).isSprite) && meshLike.material) {
@@ -233,6 +238,73 @@ function collectUniqueMaterialMeshesForAreas(
   return out;
 }
 
+const _warmupSphere = new THREE.Sphere();
+const _warmupCenter = new THREE.Vector3();
+const _warmupInstMat = new THREE.Matrix4();
+const _warmupWorldMat = new THREE.Matrix4();
+const _warmupPixelBuf = new Float32Array(4);
+
+function aimWarmupCameraAtObject(
+  obj: THREE.Object3D,
+  warmupCam: THREE.PerspectiveCamera,
+): void {
+  obj.updateWorldMatrix(true, false);
+  const meshLike = obj as THREE.Mesh & {
+    isInstancedMesh?: boolean;
+    count?: number;
+    getMatrixAt?: (index: number, matrix: THREE.Matrix4) => void;
+  };
+  let hasSphere = false;
+  let radius = 1.0;
+
+  const geom = meshLike.geometry;
+  if (geom) {
+    if (!geom.boundingSphere) {
+      try {
+        geom.computeBoundingSphere();
+      } catch {
+        // Ignore custom geometries without standard position attributes.
+      }
+    }
+    if (geom.boundingSphere && Number.isFinite(geom.boundingSphere.radius)) {
+      _warmupSphere.copy(geom.boundingSphere);
+      if (meshLike.isInstancedMesh && typeof meshLike.getMatrixAt === 'function' && (meshLike.count ?? 0) > 0) {
+        meshLike.getMatrixAt(0, _warmupInstMat);
+        _warmupWorldMat.multiplyMatrices(obj.matrixWorld, _warmupInstMat);
+        _warmupSphere.applyMatrix4(_warmupWorldMat);
+      } else {
+        _warmupSphere.applyMatrix4(obj.matrixWorld);
+      }
+      if (
+        Number.isFinite(_warmupSphere.center.x) &&
+        Number.isFinite(_warmupSphere.center.y) &&
+        Number.isFinite(_warmupSphere.center.z)
+      ) {
+        _warmupCenter.copy(_warmupSphere.center);
+        radius = Math.max(0.25, _warmupSphere.radius);
+        hasSphere = true;
+      }
+    }
+  }
+
+  if (!hasSphere) {
+    obj.getWorldPosition(_warmupCenter);
+  }
+
+  const dist = Math.max(1.5, Math.min(radius * 1.45, 40));
+  const yOffset =
+    _warmupCenter.y < 2.8 ? Math.max(0.45, Math.min(radius * 0.35, 6)) : -Math.max(0.45, Math.min(radius * 0.35, 6));
+  warmupCam.fov = 65;
+  warmupCam.aspect = 1;
+  warmupCam.near = Math.max(0.05, dist * 0.05);
+  warmupCam.far = Math.max(200, dist + radius * 4 + 20);
+  warmupCam.position.set(_warmupCenter.x, _warmupCenter.y + yOffset, _warmupCenter.z - dist);
+  warmupCam.up.set(0, 1, 0);
+  warmupCam.lookAt(_warmupCenter);
+  warmupCam.updateMatrixWorld(true);
+  warmupCam.updateProjectionMatrix();
+}
+
 function jitWarmupBatchOffscreen(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
@@ -250,29 +322,7 @@ function jitWarmupBatchOffscreen(
     return;
   }
 
-  warmupCam.matrixWorld.copy(camera.matrixWorld);
-  warmupCam.matrixWorldInverse.copy(camera.matrixWorldInverse);
-  warmupCam.projectionMatrix.copy(camera.projectionMatrix);
-  warmupCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
   warmupCam.layers.mask = WARMUP_LAYER_BIT;
-
-  const savedObjs: Array<{ obj: THREE.Object3D; mask: number; frustumCulled: boolean }> = [];
-  const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
-  const seenVis = new Set<THREE.Object3D>();
-  for (const obj of batch) {
-    savedObjs.push({ obj, mask: obj.layers.mask, frustumCulled: obj.frustumCulled });
-    obj.layers.mask |= WARMUP_LAYER_BIT;
-    obj.frustumCulled = false;
-    let cur: THREE.Object3D | null = obj;
-    while (cur) {
-      if (!cur.visible && !seenVis.has(cur)) {
-        seenVis.add(cur);
-        savedVis.push({ obj: cur, visible: cur.visible });
-        cur.visible = true;
-      }
-      cur = cur.parent;
-    }
-  }
 
   const savedLights: Array<{ light: THREE.Light; mask: number }> = [];
   const camMask = camera.layers.mask;
@@ -286,35 +336,63 @@ function jitWarmupBatchOffscreen(
   const prevTarget = renderer.getRenderTarget();
   const prevShadow = renderer.shadowMap ? renderer.shadowMap.autoUpdate : true;
   const prevXr = renderer.xr ? renderer.xr.enabled : false;
+  const prevAutoClear = renderer.autoClear;
   const prevSkipEnv = scene.userData.skipEnvCapture;
   const prevOnBefore = scene.onBeforeRender;
   const prevOnAfter = scene.onAfterRender;
   try {
     if (renderer.shadowMap) renderer.shadowMap.autoUpdate = false;
     if (renderer.xr) renderer.xr.enabled = false;
+    renderer.autoClear = true;
     scene.userData.skipEnvCapture = true;
     scene.onBeforeRender = NOOP_RENDER_HOOK;
     scene.onAfterRender = NOOP_RENDER_HOOK;
     renderer.setRenderTarget(warmupTarget);
-    renderer.render(scene, warmupCam);
-  } catch {
-    // Ignore transient offscreen warmup errors.
+
+    for (let i = 0; i < batch.length; i++) {
+      const obj = batch[i]!;
+      const savedMask = obj.layers.mask;
+      const savedFrustumCulled = obj.frustumCulled;
+      const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+      obj.layers.mask |= WARMUP_LAYER_BIT;
+      obj.frustumCulled = false;
+      let cur: THREE.Object3D | null = obj;
+      while (cur) {
+        if (!cur.visible) {
+          savedVis.push({ obj: cur, visible: cur.visible });
+          cur.visible = true;
+        }
+        cur = cur.parent;
+      }
+      try {
+        aimWarmupCameraAtObject(obj, warmupCam);
+        renderer.render(scene, warmupCam);
+        // Commit the 4x4 offscreen render pass so ANGLE/Vulkan does not discard
+        // unobserved passes before SwiftShader populates its pixel-routine JIT cache.
+        const gl = typeof renderer.getContext === 'function' ? renderer.getContext() : null;
+        if (gl && typeof gl.readPixels === 'function') {
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, _warmupPixelBuf);
+        }
+      } catch {
+        // Ignore transient per-mesh offscreen warmup errors.
+      } finally {
+        for (let j = savedVis.length - 1; j >= 0; j--) {
+          savedVis[j]!.obj.visible = savedVis[j]!.visible;
+        }
+        obj.layers.mask = savedMask;
+        obj.frustumCulled = savedFrustumCulled;
+      }
+    }
   } finally {
     scene.onBeforeRender = prevOnBefore;
     scene.onAfterRender = prevOnAfter;
     scene.userData.skipEnvCapture = prevSkipEnv;
+    renderer.autoClear = prevAutoClear;
     renderer.setRenderTarget(prevTarget);
     if (renderer.shadowMap) renderer.shadowMap.autoUpdate = prevShadow;
     if (renderer.xr) renderer.xr.enabled = prevXr;
     for (const entry of savedLights) {
       entry.light.layers.mask = entry.mask;
-    }
-    for (const entry of savedVis) {
-      entry.obj.visible = entry.visible;
-    }
-    for (const entry of savedObjs) {
-      entry.obj.layers.mask = entry.mask;
-      entry.obj.frustumCulled = entry.frustumCulled;
     }
   }
 }
