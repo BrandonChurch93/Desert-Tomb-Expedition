@@ -918,3 +918,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 ### Blade Bridge Oil Basin & Gutter Ember-Bed Map (`bridge.oil-basin-and-gutter`, Ruling 538s)
 
 - `public/assets/bridge_keyroom/bridge_oil_basin_ember_albedo.webp` (672 B) — baked 128×128 seamless sRGB charcoal-ember grain map applied as `map` and `emissiveMap` on `bridge_oil_basin_ember_beds_built` in `src/world/bridge/oilBasinGutterLoader.ts` (deferred behind the tomb door; 0 B in first download; 0 new shader programs; `parts/PARTS.json` untouched).
+
+### Burial Chamber Upper-Dais Canopic Jar Props (`burial.tomb-prop-canopic-jar`, Ruling 538bj)
+
+- `public/assets/props/canopic_jar.glb` (84,644 B, 1,326 verts, 2,524 tris, 1 draw call, SHA-256 `a4e6f3ec6678fe4a27e600910b95d0d13d9c66ffe85db52d7e7fd9d53d151fe8`) — Blender-authored Egyptian canopic jar prop (`pipeline/blender/props/build_props.py`), placed at the twin Burial Chamber upper dais corners (`burial_dais_fl_canopic_jar`, `burial_dais_fr_canopic_jar`) by `src/world/props/dressWorld.ts` and loaded by `src/world/props/loader.ts`.
+- `public/assets/props/canopic_jar_albedo.png` (482,362 B, 1024×1024 sRGB PNG, SHA-256 `86edeb8f19362fac768372ded50cb1f678d545f207a5cfa380c9d2edf545545a`), `public/assets/props/canopic_jar_normal.png` (473,827 B, 1024×1024 PNG, SHA-256 `56bedc3bd3de75c5c0fd2b1b7843f41c2399a260a36a16d217a688909327da72`), `public/assets/props/canopic_jar_orm.png` (590,803 B, 1024×1024 PNG, SHA-256 `0db32459914b634d70c87393303d002a550052f9a8643aaf4b5032702e715fde`) — existing hosted PBR maps (`+0 B` added to site or first download, `0` new shader programs).

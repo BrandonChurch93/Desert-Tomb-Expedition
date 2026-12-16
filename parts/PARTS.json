@@ -5699,6 +5699,52 @@
           "note": "Built by pipeline/burial/build_canopic_jars.py (4 turned Egyptian alabaster vessels with falcon/jackal/baboon/royal deity stopper heads and gilded trim collars + 256x256 banded alabaster WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via canopicJarsAsset.ts (0 new shader programs, +0 B first download).",
           "sourceBranch": "candidate/burial-canopic-jars-494dj",
           "sourceCommit": "c11f2082d47cc99d3b98f746018ea94e540d37ab"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.tomb-prop-canopic-jar",
+          "name": "Burial chamber upper-dais canopic jar props",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 2; area: 8; previously unlisted (NO_ROW); existing Blender-authored canopic_jar.glb + 1024x1024 PBR maps placed at burial_dais_fl_canopic_jar and burial_dais_fr_canopic_jar by src/world/props/dressWorld.ts",
+          "files": [
+            {
+              "path": "public/assets/props/canopic_jar.glb",
+              "sha256": "a4e6f3ec6678fe4a27e600910b95d0d13d9c66ffe85db52d7e7fd9d53d151fe8",
+              "bytes": 84644,
+              "script": "pipeline/blender/props/build_props.py"
+            },
+            {
+              "path": "public/assets/props/canopic_jar_albedo.png",
+              "sha256": "86edeb8f19362fac768372ded50cb1f678d545f207a5cfa380c9d2edf545545a",
+              "bytes": 482362,
+              "script": "pipeline/blender/props/build_props.py"
+            },
+            {
+              "path": "public/assets/props/canopic_jar_normal.png",
+              "sha256": "56bedc3bd3de75c5c0fd2b1b7843f41c2399a260a36a16d217a688909327da72",
+              "bytes": 473827,
+              "script": "pipeline/blender/props/build_props.py"
+            },
+            {
+              "path": "public/assets/props/canopic_jar_orm.png",
+              "sha256": "0db32459914b634d70c87393303d002a550052f9a8643aaf4b5032702e715fde",
+              "bytes": 590803,
+              "script": "pipeline/blender/props/build_props.py"
+            }
+          ],
+          "script": "pipeline/blender/props/build_props.py",
+          "standInSha256": {
+            "src/parts/register.ts": "a09cdddaa0b1f0b85c99280373e9ad00384016b30c23e40293760f0cbf9081c8"
+          },
+          "mapScripts": {
+            "public/assets/props/canopic_jar_albedo.png": "pipeline/blender/props/build_props.py",
+            "public/assets/props/canopic_jar_normal.png": "pipeline/blender/props/build_props.py",
+            "public/assets/props/canopic_jar_orm.png": "pipeline/blender/props/build_props.py"
+          },
+          "note": "Existing Blender-authored Tomb Props & Relics Kit model (public/assets/props/canopic_jar.glb + 1024x1024 albedo/normal/ORM maps, 2,524 tris, 1 draw call) placed only in Burial Chamber upper dais corners by src/world/props/dressWorld.ts; registered in src/parts/register.ts and ASSETS.md (+0 B hosted assets, +0 B first download, 0 new shader programs).",
+          "sourceBranch": "candidate/tomb-prop-canopic-jar-494dv",
+          "sourceCommit": "eb38f01737836e2dfcee1c695b9ef5507026607b"
         }
       ]
     },
