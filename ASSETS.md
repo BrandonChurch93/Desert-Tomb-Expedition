@@ -704,6 +704,9 @@ Authored in-repo (`0d055755336d9f24ac39af2342bf7cf8b5939612`, manifest refreshed
 - `public/assets/burial/mask/mask_albedo.png` — 2048×2048 baked hammered gold, lapis, turquoise, and carnelian albedo map (3,849,648 B; playable WebP built by `tools/build-playable-webp.py`).
 - `public/assets/burial/mask/mask_normal.png` — 2048×2048 baked tangent-space normal map (2,650,190 B; playable WebP built by `tools/build-playable-webp.py`).
 - `public/assets/burial/mask/mask_orm.png` — 2048×2048 baked ORM map (2,208,253 B; playable WebP built by `tools/build-playable-webp.py`).
+- `public/assets/burial/mask/mask_gorget.glb` — Deterministic Python-built (`pipeline/burial/build_mask_gorget.py`, 21,904 B, 832 tris) sculpted burnished-gold neck gorget with chased throat rib micro-relief, replacing procedural `CylinderGeometry` + `onBeforeCompile` shader in `src/world/burial/mask/loader.ts`.
+- `public/assets/burial/mask/mask_gorget_albedo.webp` — 256×256 baked hammered antique gold albedo + crevice AO map (5,138 B).
+- `public/assets/burial/mask/mask_gorget_orm.webp` — 256×256 baked ORM map (6,842 B).
 - Loaded lazily in the browser on first render of the carried mask (and eagerly in capture mode) via `src/hands/heroLoader.ts` (`HERO_TOOL_SPECS` `id: 'mask'`, `ensureHeroToolUpgradedInBrowser`, manifest `src/hands/assetManifest.ts`; 0 B in first download behind the tomb door) and registered `built` in `parts/PARTS.json`.
 
 ### Entry Ramp Corner Cobwebs (`ramp.cobwebs`, Ruling 513c C1)

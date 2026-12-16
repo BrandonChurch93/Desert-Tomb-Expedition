@@ -6114,6 +6114,45 @@
           "note": "Built by pipeline/burial/build_doorway_haze.py (2.16 x 2.54 m vertical GLB card + 256x256 lossless linear RGBA doorway mist WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via doorwayHazeAsset.ts; replaces DOORWAY_HAZE_FRAG at runtime (-1 live shader program, +0 B first download).",
           "sourceBranch": "candidate/burial-doorway-haze-494el",
           "sourceCommit": "c571a26578cb8cfe5f5e05fb4590e84e7b5c4b75"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.mask-gorget",
+          "name": "Burial mask hammered-gold neck gorget",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1; area: 8; replaces procedural CylinderGeometry + custom onBeforeCompile shader (burial_mask_gold_neck) in src/world/burial/mask/loader.ts",
+          "files": [
+            {
+              "path": "public/assets/burial/mask/mask_gorget.glb",
+              "sha256": "09746d02d7a4c37562958c2cd94d6f0a9ed796de6c1b505789542a5f7c62da0b",
+              "bytes": 21904,
+              "script": "pipeline/burial/build_mask_gorget.py"
+            },
+            {
+              "path": "public/assets/burial/mask/mask_gorget_albedo.webp",
+              "sha256": "06e337419695b011d8b1394998252b31edf0ccf1798386023acd2aa0a4b63042",
+              "bytes": 5138,
+              "script": "pipeline/burial/build_mask_gorget.py"
+            },
+            {
+              "path": "public/assets/burial/mask/mask_gorget_orm.webp",
+              "sha256": "734434ef7f20dd2ba7c1ac07089b55e62a9af3b7bc74a3fd031b01affaaf7656",
+              "bytes": 6842,
+              "script": "pipeline/burial/build_mask_gorget.py"
+            }
+          ],
+          "script": "pipeline/burial/build_mask_gorget.py",
+          "standInSha256": {
+            "src/world/burial/mask/loader.ts": "09746d02d7a4c37562958c2cd94d6f0a9ed796de6c1b505789542a5f7c62da0b"
+          },
+          "mapScripts": {
+            "public/assets/burial/mask/mask_gorget_albedo.webp": "pipeline/burial/build_mask_gorget.py",
+            "public/assets/burial/mask/mask_gorget_orm.webp": "pipeline/burial/build_mask_gorget.py"
+          },
+          "note": "Deterministic Python-built hammered-gold neck gorget GLB (832 tris, 1 mesh, pipeline/burial/build_mask_gorget.py) + 256x256 baked WebP PBR maps (mask_gorget_{albedo,orm}.webp), loaded by src/world/burial/mask/loader.ts (BURIAL_MASK_GORGET_URLS); replaces procedural CylinderGeometry and custom onBeforeCompile shader",
+          "sourceBranch": "candidate/burial-mask-gorget-494et",
+          "sourceCommit": "0211743aba45eede0a004b5794aa6ed9fa44a400"
         }
       ]
     },
