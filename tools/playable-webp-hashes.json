@@ -1215,6 +1215,12 @@
       "sourceBytes": 625053,
       "twinBytes": 37874
     },
+    "ramp/ramp_sand_feather.webp": {
+      "sourceSha256": "42172a64013237bfa9782a2d123be18cabacca497e092f30cc8285c3c6ee4a51",
+      "twinSha256": "98a79626a48fae4df50f18b59003fde82dbb4c4bf855c2c94e65b37083ffcd25",
+      "sourceBytes": 134424,
+      "twinBytes": 32238
+    },
     "shared/falling_sand/curtain_rgba.png": {
       "sourceSha256": "6e6356dc856f17eb647513a1b50b126d49fbc71736a3d56fe2368e94246eda18",
       "twinSha256": "8e8e62cdc10054b0c691791ed0f06321a0665173e8f867f0c556638d929b23c6",

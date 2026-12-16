@@ -203,6 +203,7 @@ export const PLAYABLE_WEBP_PATHS: ReadonlySet<string> = new Set([
   'props/urn_terracotta_albedo.png',
   'props/urn_terracotta_normal.png',
   'props/urn_terracotta_orm.png',
+  'ramp/ramp_sand_feather.webp',
   'shared/falling_sand/curtain_rgba.png',
   'shared/flame/flame_tongue.png',
   'tools/disc/maps/disc_albedo.png',
