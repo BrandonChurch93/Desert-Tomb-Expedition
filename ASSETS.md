@@ -951,3 +951,10 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 ### Burial Chamber Doorway Haze (`burial.doorway-haze`, Ruling 538bw / 538cc)
 
 - `public/assets/burial/chamber/burial_doorway_haze.glb` (1,236 B, 4 verts, 2 tris, 1 draw call, SHA-256 `a16739dc2dcb19f8c625c125ac7ac9f44145936d1124877cf1398d5b0292d551`) and `public/assets/burial/chamber/burial_doorway_haze.webp` (5,382 B, 256×256 lossless linear RGBA doorway amber mist map, SHA-256 `38ed0a4e7956582d90b9f05e609d1f5cd863a58aa769e3a3c757521fac89b3f4`) — deterministic offline-built doorway firelight mist (`pipeline/burial/build_doorway_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/doorwayHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).
+
+### Key Room Floor Rubble & Sand-Banked Stone Chips (`keyroom.rubble-and-sand`, Ruling 538ci)
+
+- `public/assets/keyroom/rubble_and_sand.glb` (70,416 B, 2,040 verts, 680 tris, 34 grounded flat-faceted fractured sandstone chunks, SHA-256 `1f98ff8a1f46e5bacf2803812526c37b47a6518edd1a02734240093bf3766b79`) — deterministic sculpted sandstone rubble built by `pipeline/keyroom/build_rubble_and_sand.mjs` (2-run SHA-256 identical).
+- `public/assets/keyroom/rubble_sandstone_albedo.webp` (4,738 B, 256×256 sRGB WebP, SHA-256 `4bb6899034d26a232cb54fed4dac5a1f868159cb121215e8863d0a0daeeae3d0`) — baked weathered dark umber-ochre sedimentary sandstone albedo with grounded base contact-AO.
+- `public/assets/keyroom/rubble_sandstone_bump.webp` (9,646 B, 256×256 linear WebP, SHA-256 `eac6bfa9c1ae7e350f3dc770e5789de9615d0c2ec604c5d179ea9f5fb2db8d20`) — baked sedimentary strata and fracture relief bump map.
+- Loaded deferred behind the tomb door by `src/world/keyroom/rubbleSandLoader.ts` (`84,800 B` total asset size, `0 B` first-download asset bytes, `0` new shader programs).
