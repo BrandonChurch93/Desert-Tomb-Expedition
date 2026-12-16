@@ -4625,7 +4625,7 @@
           "unit": "gallery",
           "id": "gallery.void-curtain",
           "name": "Gallery far-doorway void curtain scrim",
-          "state": "stand-in",
+          "state": "built",
           "method": "mesh",
           "notes": "area: 7; previously unlisted (NO_ROW)",
           "files": [
@@ -4642,6 +4642,8 @@
               "script": "pipeline/blender/gallery_hall/make_void_curtain.py"
             }
           ],
+          "sourceBranch": "candidate/gallery-void-curtain-490",
+          "sourceCommit": "2eb57f5f54b5f5cf38498cacb063b71ae527fcd4",
           "class": "light blocker",
           "class_confirmed_by": {
             "judge": "Judge (ruling audit and gate builder)",
@@ -4658,7 +4660,7 @@
             "public/assets/gallery/air/maps/void_curtain_albedo.png": "8aac58dfe24f8ab73c721508281de119979ba59c1ad95e541aeaae09cc958b65"
           },
           "note": "Light blocker, not a surface (lead's Ruling 490ad item 4b, Dec 14 2026): void_curtain.glb (2 triangles, one four-cornered cloth 9.6 m by 6.6 m across the hall's far end) with its one-colour map, made in Blender 4.5.17 by the script named on each file and hung by src/world/gallery/polish.ts. Made model and map: candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d. The Judge read it at gallery.look and gallery.test, playable and film, on join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec (1:27 PM MT Dec 14 2026): darkness beyond the doorway, no visible flat surface, edge or sheen.",
-          "standInReason": "Class light blocker: counted neither as built art nor as a stand-in (lead's Ruling 490ad item 4b). A one-colour 16 x 16 map is not art under Ruling 486, so the row is not built; the state field still reads stand-in only because this file's list of states has no other word for it."
+          "standInReason": "Class light blocker, counted as built under the lead's Ruling 538r (Dec 15 2026), the Judge deciding: a plain black curtain, its one-colour map flat by intent."
         },
         {
           "unit": "gallery",
