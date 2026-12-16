@@ -454,6 +454,94 @@ export interface LoadedCampAsset {
 }
 
 /**
+ * Heals the exposed `+X`-facing left canyon-mouth cheek bevel on
+ * `camp_red_rock_cliffs_mesh` (Ruling 538ai defect 3 — "the canyon-mouth left gap").
+ *
+ * `slot_canyon.glb`'s left wall terminates at `z = 28.27`, leaving a ~0.62 m
+ * `+X`-facing bevel (`z = 28.27..28.89`, `x ~ 1.5..3.2`) on `camp_red_rock_cliffs`
+ * whose hard-creased `+X` normal, high open-sky vertex AO, and stretched UVs
+ * catch direct sunset light and read as a bright vertical orange-tan gap between
+ * the dark red-rock cliff face and the shadowed slot canyon wall.
+ *
+ * Smooths the cheek normals out of the hard `+X` crease and applies canyon-mouth
+ * crevice AO to vertex colors while preserving original GLB UVs.
+ */
+export function healCampCanyonMouthLeftCheek(mesh: THREE.Mesh): number {
+  const geom = mesh.geometry;
+  const posAttr = geom.getAttribute('position');
+  const normAttr = geom.getAttribute('normal');
+  if (!posAttr || !normAttr) return 0;
+
+  mesh.updateMatrixWorld(true);
+  const worldMat = mesh.matrixWorld;
+  const normalMat = new THREE.Matrix3().getNormalMatrix(worldMat);
+  const invNormalMat = normalMat.clone().invert();
+
+  const count = posAttr.count;
+  const matched: number[] = [];
+  const v = new THREE.Vector3();
+  const wn = new THREE.Vector3();
+
+  for (let i = 0; i < count; i++) {
+    v.set(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i)).applyMatrix4(worldMat);
+    if (v.x < 0.4 || v.x > 3.6 || v.z < 24.8 || v.z > 29.6 || v.y < -2.5 || v.y > 7.6) {
+      continue;
+    }
+    wn.set(normAttr.getX(i), normAttr.getY(i), normAttr.getZ(i))
+      .applyMatrix3(normalMat)
+      .normalize();
+    if (wn.x > 0.48 && wn.z < 0.40) {
+      matched.push(i);
+    }
+  }
+
+  if (matched.length === 0) return 0;
+
+  // Clone into writable Float32 BufferAttributes so quantized/interleaved GLB buffers are never mutated in place.
+  const normArr = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    normArr[i * 3] = normAttr.getX(i);
+    normArr[i * 3 + 1] = normAttr.getY(i);
+    normArr[i * 3 + 2] = normAttr.getZ(i);
+  }
+  const newNorm = new THREE.BufferAttribute(normArr, 3);
+
+  const colAttr = geom.getAttribute('color');
+  const colArr = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    colArr[i * 3] = colAttr ? colAttr.getX(i) : 0.78;
+    colArr[i * 3 + 1] = colAttr ? colAttr.getY(i) : 0.73;
+    colArr[i * 3 + 2] = colAttr ? colAttr.getZ(i) : 0.69;
+  }
+  const newCol = new THREE.BufferAttribute(colArr, 3);
+
+  const targetNormal = new THREE.Vector3();
+  for (const i of matched) {
+    wn.set(normArr[i * 3], normArr[i * 3 + 1], normArr[i * 3 + 2])
+      .applyMatrix3(normalMat)
+      .normalize();
+
+    // Rotate out of the harsh +X sun-catch crease toward the shadowed canyon-mouth wall normal.
+    targetNormal.set(0.16, wn.y * 0.35, 0.96).normalize();
+    wn.lerp(targetNormal, 0.86).normalize();
+    wn.applyMatrix3(invNormalMat).normalize();
+    normArr[i * 3] = wn.x;
+    normArr[i * 3 + 1] = wn.y;
+    normArr[i * 3 + 2] = wn.z;
+
+    // Deepen vertex color with warm canyon-mouth crevice occlusion matching adjacent cliff & slot canyon.
+    colArr[i * 3] *= 0.62;
+    colArr[i * 3 + 1] *= 0.58;
+    colArr[i * 3 + 2] *= 0.55;
+  }
+
+  geom.setAttribute('normal', newNorm);
+  geom.setAttribute('color', newCol);
+
+  return matched.length;
+}
+
+/**
  * Loads the offline-authored red sandstone cliffs (`camp.red-rock-cliffs`, Trial 235b)
  * with smooth horizontal sedimentary strata Albedo, Normal, and ORM maps.
  */
@@ -500,6 +588,7 @@ export async function loadCampRedRockCliffs(
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
+      healCampCanyonMouthLeftCheek(obj);
       ensureUv2(obj.geometry);
       geometries.push(obj.geometry);
       obj.material = mat;
