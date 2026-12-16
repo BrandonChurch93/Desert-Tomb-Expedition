@@ -50,6 +50,22 @@ export interface PillarsBudgetStats {
   readonly tier: PillarsTier;
 }
 
+/** World Z where the active Pillars far-door leaf collider holds the player while `bridge_keyroom` loads (Ruling 538eu). */
+export const PILLARS_FAR_DOOR_HOLD_Z = -52.8;
+
+/**
+ * True when the Pillars far-door puzzle wants the leaves open (`farDoorOpenProgress > 0`)
+ * but the next section (`bridge_keyroom`) is not yet ready, so the leaf collider holds the
+ * player at `PILLARS_FAR_DOOR_HOLD_Z`. Clears to false as soon as the next section is ready
+ * and the leaves open.
+ */
+export function isPillarsFarDoorWaitingForNextSection(
+  farDoorOpenProgress: number,
+  nextSectionReady: boolean,
+): boolean {
+  return farDoorOpenProgress > 0 && !nextSectionReady;
+}
+
 export interface PillarsUnitResult {
   readonly group: THREE.Group;
   readonly meshes: THREE.Mesh[];
@@ -60,6 +76,8 @@ export interface PillarsUnitResult {
   readonly setTroughsLit: (lit: boolean) => void;
   readonly setBeamActive: (active: boolean) => void;
   readonly setFarDoorOpen: (progress: number) => void;
+  readonly isFarDoorWaitingForNextSection: () => boolean;
+  readonly setFarDoorWaitingForNextSection: (waiting: boolean) => void;
   readonly setMirrorAngle: (index: number, yawRad: number) => void;
   readonly setEscapeNight: (isNight: boolean) => void;
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
@@ -287,8 +305,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let sealRightObj = built.farDoorRightPivot.getObjectByName('pillars_sun_seal_right');
   const sealBaseZ = PILLARS_FAR_DOOR.sealCentre[2] - PILLARS_FAR_DOOR.leafLeftCentre[2];
 
+  let farDoorWaitingForNextSection = false;
+
   const setFarDoorOpen = (progress: number): void => {
     const clamped = Math.max(0, Math.min(1, progress));
+    if (clamped >= 0.85) farDoorWaitingForNextSection = false;
     const offset = clamped * PILLARS_FAR_DOOR.slideDistanceM;
     farDoorOffset = offset;
     updateSealLight(lastTime);
@@ -1047,6 +1068,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     setTroughsLit,
     setBeamActive,
     setFarDoorOpen,
+    isFarDoorWaitingForNextSection: () => farDoorWaitingForNextSection,
+    setFarDoorWaitingForNextSection: (waiting: boolean) => {
+      farDoorWaitingForNextSection = Boolean(waiting);
+    },
     setMirrorAngle,
     setEscapeNight,
     blenderReady,
