@@ -311,6 +311,8 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['burial_vault_coves', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_star_vault_cove', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_chests_wood', 'treasury.chests'],
+  ['burial_canopic_jars_alabaster', 'burial.canopic-jars'],
+  ['burial_canopic_gold_accents', 'burial.canopic-jars'],
   ['burial_cobwebs', 'ramp.cobwebs'],
   ['burial_coin_heaps', 'burial.dark-heaps-of-small-pieces-beside-the-platform'],
   ['burial_treasure_bronze', 'burial.dark-heaps-of-small-pieces-beside-the-platform'],
