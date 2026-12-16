@@ -1798,6 +1798,20 @@ export class Engine {
     m.sarcophagusUnlocked = true;
     m.sarcophagusLidOpenProgress = 1;
     m.maskLifted = true;
+    m.galleryTorchesLit = [
+      true, false, true, false, true, false, true, false,
+      false, true, false, true, false, true, false, true,
+    ];
+    m.burialOilLit = true;
+    m.keyRoomWallTorchesLit = [true, true];
+    m.bridgeOilBasinLit = true;
+    m.bridgeFarBowlsLit = true;
+    m.pillarsOilLit = true;
+    m.pillarsOilFireProgress = 1;
+    m.mirrorsAligned = [true, true, true, true];
+    m.sunBeamHitsSeal = true;
+    m.rampBrazierLit = true;
+    m.rampWallTorchesLit = [true, true, true];
   }
 
   /**
@@ -1847,7 +1861,6 @@ export class Engine {
     // S04 (pillars.test) sees the closed carved far door at the end of the hall.
     m.pillarsFarDoorOpenProgress = view === 'bridge.test' ? 1 : 0;
     if (view === 'escape.test') {
-      m.galleryTorchesLit = [true, true, true, true, true, true, true, true];
       this.seedEscapeRealWalkMechanisms(m);
     }
 

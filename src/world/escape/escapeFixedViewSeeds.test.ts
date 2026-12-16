@@ -78,10 +78,21 @@ describe('fixed escape view seeds match real recorded walk (Ruling 538eh / 538ej
     expect(m.sarcophagusUnlocked).toBe(realWalk.sarcophagusUnlocked);
     expect(m.sarcophagusLidOpenProgress).toBe(realWalk.sarcophagusLidOpenProgress);
     expect(m.maskLifted).toBe(realWalk.maskLifted);
+    expect(m.galleryTorchesLit).toEqual(realWalk.galleryTorchesLit);
+    expect(m.burialOilLit).toBe(realWalk.burialOilLit);
+    expect(m.keyRoomWallTorchesLit).toEqual(realWalk.keyRoomWallTorchesLit);
+    expect(m.bridgeOilBasinLit).toBe(realWalk.bridgeOilBasinLit);
+    expect(m.bridgeFarBowlsLit).toBe(realWalk.bridgeFarBowlsLit);
+    expect(m.pillarsOilLit).toBe(realWalk.pillarsOilLit);
+    expect(m.pillarsOilFireProgress).toBe(realWalk.pillarsOilFireProgress);
+    expect(m.mirrorsAligned).toEqual(realWalk.mirrorsAligned);
+    expect(m.sunBeamHitsSeal).toBe(realWalk.sunBeamHitsSeal);
+    expect(m.rampBrazierLit).toBe(realWalk.rampBrazierLit);
+    expect(m.rampWallTorchesLit).toEqual(realWalk.rampWallTorchesLit);
   });
 
   for (const view of ['escape.s12', 'escape.s13a', 'escape.s13b'] as const) {
-    it(`seeds ${view} with real-walk defeated scorpion state`, () => {
+    it(`seeds ${view} with real-walk defeated scorpion, doors, and fires state`, () => {
       const engine = createMinimalEngineStub();
       engine.still(view);
       const m = engine.walkSim.state.mechanisms;
@@ -103,6 +114,17 @@ describe('fixed escape view seeds match real recorded walk (Ruling 538eh / 538ej
       expect(m.sarcophagusUnlocked).toBe(realWalk.sarcophagusUnlocked);
       expect(m.sarcophagusLidOpenProgress).toBe(realWalk.sarcophagusLidOpenProgress);
       expect(m.maskLifted).toBe(realWalk.maskLifted);
+      expect(m.galleryTorchesLit).toEqual(realWalk.galleryTorchesLit);
+      expect(m.burialOilLit).toBe(realWalk.burialOilLit);
+      expect(m.keyRoomWallTorchesLit).toEqual(realWalk.keyRoomWallTorchesLit);
+      expect(m.bridgeOilBasinLit).toBe(realWalk.bridgeOilBasinLit);
+      expect(m.bridgeFarBowlsLit).toBe(realWalk.bridgeFarBowlsLit);
+      expect(m.pillarsOilLit).toBe(realWalk.pillarsOilLit);
+      expect(m.pillarsOilFireProgress).toBe(realWalk.pillarsOilFireProgress);
+      expect(m.mirrorsAligned).toEqual(realWalk.mirrorsAligned);
+      expect(m.sunBeamHitsSeal).toBe(realWalk.sunBeamHitsSeal);
+      expect(m.rampBrazierLit).toBe(realWalk.rampBrazierLit);
+      expect(m.rampWallTorchesLit).toEqual(realWalk.rampWallTorchesLit);
       expect(engine.syncBlockoutVisuals).toHaveBeenCalled();
     });
   }
