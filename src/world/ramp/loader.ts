@@ -2750,6 +2750,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
             );
           shader.fragmentShader = shader.fragmentShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vRampCeilXZ;')
+            // Underground tomb ceiling: block outdoor DirectionalLight (sun/moon) from shining through the roof
+            // onto steep mortar-joint normal bevels, and evaluate HemisphereLight with nonPerturbedNormal so
+            // open-sky light does not leak along mortar crevices (Ruling 538ai(f)).
+            .replace(
+              '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )',
+              '#if 0 && ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )',
+            )
+            .replace(
+              'getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )',
+              'getHemisphereLightIrradiance( hemisphereLights[ i ], nonPerturbedNormal )',
+            )
             .replace(
               '#include <map_fragment>',
               `#include <map_fragment>
@@ -2799,7 +2810,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               }`,
             );
         };
-        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v8';
+        mat.customProgramCacheKey = () => 'ramp.baked.ceiling.v9';
       }
       if (name === 'ramp_wall') {
         // Break up the large flat pale bare-plaster patches on the mural walls with chipped spall edges,
