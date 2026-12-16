@@ -462,6 +462,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         t.wrapT = THREE.RepeatWrapping;
         t.needsUpdate = true;
       }
+      materials.carvedSandstone.map = albedo;
+      materials.carvedSandstone.roughnessMap = rough;
+      materials.carvedSandstone.bumpMap = bump;
+      materials.carvedSandstone.bumpScale = 0.045;
+      materials.carvedSandstone.needsUpdate = true;
       const mat = new THREE.MeshStandardMaterial({
         name: 'hall_stonework_baked_pbr',
         map: albedo,
@@ -496,6 +501,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       });
       group.add(sceneObj);
       stoneworkDispose = () => {
+        if (materials.carvedSandstone.map === albedo) materials.carvedSandstone.map = null;
+        if (materials.carvedSandstone.roughnessMap === rough) materials.carvedSandstone.roughnessMap = null;
+        if (materials.carvedSandstone.bumpMap === bump) materials.carvedSandstone.bumpMap = null;
         group.remove(sceneObj);
         for (const g of geoms) g.dispose();
         for (const t of maps) t.dispose();
@@ -665,6 +673,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         bzBump,
         faceAlbedo,
         faceEmissive,
+        ironAlbedo,
+        ironRough,
+        ironBump,
       ] = await Promise.all([
         io.loadGlb('/assets/pillars_treasury/hall_mirrors_props.glb'),
         io.loadTexture('/assets/pillars_treasury/hall_bronze_albedo.png'),
@@ -672,14 +683,17 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         io.loadTexture('/assets/pillars_treasury/hall_bronze_bump.png'),
         io.loadTexture('/assets/pillars_treasury/hall_mirror_face_albedo.png'),
         io.loadTexture('/assets/pillars_treasury/hall_mirror_face_emissive.png'),
+        io.loadTexture('/assets/bridge_keyroom/bridge_iron_chains_albedo.webp'),
+        io.loadTexture('/assets/bridge_keyroom/bridge_iron_chains_roughness.webp'),
+        io.loadTexture('/assets/bridge_keyroom/bridge_iron_chains_bump.webp'),
       ]);
-      const allTex = [bzAlbedo, bzRough, bzBump, faceAlbedo, faceEmissive];
+      const allTex = [bzAlbedo, bzRough, bzBump, faceAlbedo, faceEmissive, ironAlbedo, ironRough, ironBump];
       if (disposed) {
         for (const t of allTex) t.dispose();
         propsGlb.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
         return;
       }
-      for (const t of [bzAlbedo, bzRough, bzBump]) {
+      for (const t of [bzAlbedo, bzRough, bzBump, ironAlbedo, ironRough, ironBump]) {
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
         t.repeat.set(2, 2);
         t.flipY = false;
@@ -687,6 +701,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       bzAlbedo.colorSpace = THREE.SRGBColorSpace;
       bzRough.colorSpace = THREE.NoColorSpace;
       bzBump.colorSpace = THREE.NoColorSpace;
+      ironAlbedo.colorSpace = THREE.SRGBColorSpace;
+      ironRough.colorSpace = THREE.NoColorSpace;
+      ironBump.colorSpace = THREE.NoColorSpace;
       for (const t of [faceAlbedo, faceEmissive]) {
         t.colorSpace = THREE.SRGBColorSpace;
         t.flipY = false;
@@ -700,6 +717,14 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.polishedMirrorBronze.map = faceAlbedo;
       materials.polishedMirrorBronze.emissiveMap = faceEmissive;
       materials.polishedMirrorBronze.needsUpdate = true;
+
+      materials.forgedIron.color.setHex(0xb8aea2);
+      materials.forgedIron.map = ironAlbedo;
+      materials.forgedIron.roughnessMap = ironRough;
+      materials.forgedIron.roughness = 0.88;
+      materials.forgedIron.bumpMap = ironBump;
+      materials.forgedIron.bumpScale = 0.035;
+      materials.forgedIron.needsUpdate = true;
 
       const byName = new Map<string, THREE.Mesh>();
       const geoms: THREE.BufferGeometry[] = [];
@@ -762,6 +787,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       }
 
       extraDisposables.push(() => {
+        if (materials.forgedIron.map === ironAlbedo) materials.forgedIron.map = null;
+        if (materials.forgedIron.roughnessMap === ironRough) materials.forgedIron.roughnessMap = null;
+        if (materials.forgedIron.bumpMap === ironBump) materials.forgedIron.bumpMap = null;
         for (const c of added) group.remove(c);
         for (const g of geoms) g.dispose();
         for (const t of allTex) t.dispose();
