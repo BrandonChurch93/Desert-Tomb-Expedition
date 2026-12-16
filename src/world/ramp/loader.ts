@@ -965,131 +965,12 @@ function buildRoundedRectLoop(
   return pts;
 }
 
-/**
- * Replaces the sharp 20-vertex GLB box of `ramp_trap_stone` with a worn, rounded-edge carved
- * sandstone pressure slab preserving exact world bounds, exact `uv1` baked-lightmap islands,
- * and full compatibility with `setTrapPressed()` (0 added draw calls).
- */
-function buildWornPressureSlabGeometry(): THREE.BufferGeometry {
-  const cx = RAMP_TRAP_STONE.centre[0];
-  const cz = RAMP_TRAP_STONE.centre[2];
-  const hx = RAMP_TRAP_STONE.size[0] * 0.5;
-  const hz = RAMP_TRAP_STONE.size[2] * 0.5;
-  const xMin = cx - hx;
-  const xMax = cx + hx;
-  const zMin = cz - hz;
-  const zMax = cz + hz;
-  const cornerR = 0.068;
-  const loop = buildRoundedRectLoop(hx, hz, cornerR);
-  const n = loop.length;
-
-  // 5 vertical profile rings from buried bottom skirt up through a 3-step rounded worn bevel to the top shoulder
-  const rings: Array<{ inset: number; dy: number; upBlend: number; col: [number, number, number] }> = [
-    { inset: 0.0, dy: -0.17, upBlend: 0.0, col: [0.46, 0.41, 0.35] },
-    { inset: 0.0, dy: -0.044, upBlend: 0.08, col: [0.74, 0.68, 0.60] },
-    { inset: 0.011, dy: -0.019, upBlend: 0.45, col: [0.90, 0.85, 0.78] },
-    { inset: 0.029, dy: -0.005, upBlend: 0.82, col: [1.02, 0.98, 0.92] },
-    { inset: 0.052, dy: 0.0, upBlend: 1.0, col: [0.98, 0.96, 0.92] },
-  ];
-
-  const pos: number[] = [];
-  const nrm: number[] = [];
-  const uv0: number[] = [];
-  const uv1: number[] = [];
-  const col: number[] = [];
-  const idx: number[] = [];
-
-  const yTopAt = (z: number): number => 0.125 * z + 0.1206;
-  const slopeNy = 0.99227788;
-  const slopeNz = -0.12403473;
-
-  const pushVert = (
-    x: number,
-    y: number,
-    z: number,
-    nx: number,
-    ny: number,
-    nz: number,
-    u0: number,
-    v0: number,
-    cr: number,
-    cg: number,
-    cb: number,
-  ): void => {
-    const len = Math.hypot(nx, ny, nz) || 1;
-    pos.push(x, y, z);
-    nrm.push(nx / len, ny / len, nz / len);
-    uv0.push(u0, v0);
-    // Exact bilinear match to original GLB ramp_trap_stone top-face baked lightmap island
-    const fz = Math.max(0, Math.min(1, (z - zMin) / (zMax - zMin)));
-    const fx = Math.max(0, Math.min(1, (x - xMin) / (xMax - xMin)));
-    uv1.push(0.793 + fz * (0.824 - 0.793), 0.251 + fx * (0.203 - 0.251));
-    col.push(cr, cg, cb);
-  };
-
-  for (let r = 0; r < rings.length; r++) {
-    const rg = rings[r];
-    for (let i = 0; i < n; i++) {
-      const pt = loop[i];
-      const ang = pt.t * Math.PI * 2;
-      // Subtle deterministic hand-hewn sandstone edge wear (±3.5 mm radial, ±2 mm bevel shoulder)
-      const wearR =
-        (Math.sin(ang * 5 + 0.7) * 0.0022 + Math.sin(ang * 11 - 1.3) * 0.0014 + Math.cos(ang * 17 + 0.4) * 0.0008) *
-        (r >= 1 ? 1.0 : 0.2);
-      const wearY =
-        (Math.sin(ang * 7 + 1.1) * 0.0014 + Math.cos(ang * 13 - 0.5) * 0.0009) * (r >= 2 && r <= 3 ? 1.0 : 0.35);
-
-      const px = cx + pt.x - pt.nx * (rg.inset - wearR);
-      const pz = cz + pt.z - pt.nz * (rg.inset - wearR);
-      const py = yTopAt(pz) + rg.dy + wearY;
-
-      const b = rg.upBlend;
-      const nx = pt.nx * (1 - b);
-      const ny = slopeNy * b;
-      const nz = pt.nz * (1 - b) + slopeNz * b;
-
-      // Map single monolithic carved sandstone slab (u0, v0 in [0.025, 0.975]) so stone_albedo.jpg's
-      // natural darkened stone border frames all 4 worn edges with zero accidental mortar seam across the slab
-      const fx = Math.max(0, Math.min(1, (px - xMin) / (xMax - xMin)));
-      const fz = Math.max(0, Math.min(1, (pz - zMin) / (zMax - zMin)));
-      const u0 = 0.025 + 0.95 * fx;
-      const v0 = 0.025 + 0.95 * fz;
-
-      // Slight warm sunlit rim lift on bevel faces angled toward the upper-right daylight shaft
-      const sunRim = r >= 2 && r <= 3 ? Math.max(0, pt.nx * 0.55 - pt.nz * 0.35) * 0.06 : 0;
-      pushVert(px, py, pz, nx, ny, nz, u0, v0, rg.col[0] + sunRim, rg.col[1] + sunRim * 0.9, rg.col[2] + sunRim * 0.75);
-    }
-  }
-
-  // Side & bevel quads (CCW from +Y -> outward-facing normals)
-  for (let r = 0; r < rings.length - 1; r++) {
-    const aBase = r * n;
-    const bBase = (r + 1) * n;
-    for (let i = 0; i < n; i++) {
-      const next = (i + 1) % n;
-      idx.push(aBase + i, aBase + next, bBase + next);
-      idx.push(aBase + i, bBase + next, bBase + i);
-    }
-  }
-
-  // Gently weathered top-face center vertex fanning to the top inner bevel shoulder
-  const centerIdx = pos.length / 3;
-  pushVert(cx, yTopAt(cz) + 0.0025, cz, 0, slopeNy, slopeNz, 0.5, 0.5, 0.99, 0.97, 0.93);
-  const topBase = (rings.length - 1) * n;
-  for (let i = 0; i < n; i++) {
-    const next = (i + 1) % n;
-    idx.push(centerIdx, topBase + i, topBase + next);
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv0, 2));
-  geo.setAttribute('uv1', new THREE.Float32BufferAttribute(uv1, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.setIndex(idx);
-  return geo;
-}
+const RAMP_TRAP_STONE_GLB_URL = '/assets/ramp/trap_stone.glb';
+export const RAMP_TRAP_STONE_ASSET_URLS = [
+  RAMP_TRAP_STONE_GLB_URL,
+  '/assets/ramp/maps/stone_albedo.jpg',
+  '/assets/ramp/maps/stone_normal.jpg',
+] as const;
 
 /**
  * Soft alpha-feathered windblown sand transition ribbons along both sides of the
@@ -2602,14 +2483,28 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     textures.push(t);
     return t;
   };
-  const [gltf, pack0, pack1, cobwebsGltf, cobwebAlbedo, heroBrazier] = await Promise.all([
-    new GLTFLoader().loadAsync(`${baseUrl}/${manifest.mesh}`),
+  const gltfLoader = new GLTFLoader();
+  const [gltf, trapStoneGltf, pack0, pack1, cobwebsGltf, cobwebAlbedo, heroBrazier] = await Promise.all([
+    gltfLoader.loadAsync(`${baseUrl}/${manifest.mesh}`),
+    gltfLoader.loadAsync(RAMP_TRAP_STONE_GLB_URL),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[0]}`, THREE.NoColorSpace, false, 1).then(keep),
     loadTexture(texLoader, `${baseUrl}/${manifest.lightmaps.packs[1]}`, THREE.NoColorSpace, false, 1).then(keep),
-    new GLTFLoader().loadAsync(baseUrl === RAMP_BASE_URL ? RAMP_COBWEBS_GLB_URL : `${baseUrl}/cobwebs.glb`),
+    gltfLoader.loadAsync(baseUrl === RAMP_BASE_URL ? RAMP_COBWEBS_GLB_URL : `${baseUrl}/cobwebs.glb`),
     loadTexture(texLoader, RAMP_COBWEBS_ALBEDO_URL, THREE.SRGBColorSpace, false, 1).then(keep),
     loadRampBrazier(),
   ]);
+  let trapStoneGeometry: THREE.BufferGeometry | null = null;
+  trapStoneGltf.scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh && !trapStoneGeometry) {
+      trapStoneGeometry = m.geometry;
+      if (Array.isArray(m.material)) {
+        for (const mat of m.material) mat.dispose();
+      } else if (m.material) {
+        m.material.dispose();
+      }
+    }
+  });
 
   const uniforms = createRampLightUniforms();
   uniforms.uRampPack1.value = pack1;
@@ -3247,13 +3142,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
           if (moved) posAttr.needsUpdate = true;
         }
       }
-      // Replace the sharp 20-vertex GLB box on ramp_trap_stone with a worn, rounded-edge carved
-      // sandstone slab preserving exact bounds, uv1 lightmap islands, and setTrapPressed() behavior.
-      if (mine.name === 'ramp_trap') {
+      // Replace the sharp 20-vertex GLB box on ramp_trap_stone with the built carved sandstone slab GLB
+      // (/assets/ramp/trap_stone.glb), preserving exact bounds, uv1 lightmap islands, and setTrapPressed() behavior.
+      if (mine.name === 'ramp_trap' && trapStoneGeometry) {
         mine.vertexColors = true;
         mine.needsUpdate = true;
         mesh.geometry.dispose();
-        mesh.geometry = buildWornPressureSlabGeometry();
+        mesh.geometry = trapStoneGeometry;
       }
     }
     mesh.userData = { ...mesh.userData, unit: 'ramp', areaId: '3', baked: true };
