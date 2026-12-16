@@ -26,16 +26,19 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[3]
 OUT_DIR = ROOT / "public" / "assets" / "pillars_treasury"
 
-# Exact Treasury ceiling bounds with a 0.02 m outer lip to seal wall junctions
+# Exact Treasury ceiling bounds with a buried outer skirt (0.08 m outside walls,
+# dropped to y = -0.98) plus a wall-line seal ring at y = -0.904 so wall-to-ceiling
+# junctions have zero physical slit from any player eye height or camera angle.
 X_MIN_ROOM, X_MAX_ROOM = 5.60, 11.60
 Z_MIN_ROOM, Z_MAX_ROOM = -42.25, -37.25
-LIP = 0.02
-X_MIN, X_MAX = X_MIN_ROOM - LIP, X_MAX_ROOM + LIP
-Z_MIN, Z_MAX = Z_MIN_ROOM - LIP, Z_MAX_ROOM + LIP
+SKIRT_OUT = 0.08
+SKIRT_Y = -0.98
+WALL_SEAL_Y = -0.904
 CEIL_Y = -0.90
 
-# Mesh grid resolution: 36x30 quads = 2,160 tris (~51 KB GLB)
-NX, NZ = 36, 30
+# Interior mesh grid resolution (plus 1 buried skirt ring on each side -> 38x32 quads)
+NX_IN, NZ_IN = 36, 30
+NX, NZ = NX_IN + 2, NZ_IN + 2
 TEX_SIZE = 384
 
 
@@ -185,8 +188,22 @@ def evaluate_limestone_slabs(u: np.ndarray, v: np.ndarray) -> dict[str, np.ndarr
 
 
 def build_glb(out_path: Path) -> tuple[int, int]:
-    xs = np.linspace(X_MIN, X_MAX, NX + 1, dtype=np.float32)
-    zs = np.linspace(Z_MIN, Z_MAX, NZ + 1, dtype=np.float32)
+    xs_in = np.linspace(X_MIN_ROOM, X_MAX_ROOM, NX_IN + 1, dtype=np.float32)
+    zs_in = np.linspace(Z_MIN_ROOM, Z_MAX_ROOM, NZ_IN + 1, dtype=np.float32)
+    xs = np.concatenate(
+        [
+            np.array([X_MIN_ROOM - SKIRT_OUT], dtype=np.float32),
+            xs_in,
+            np.array([X_MAX_ROOM + SKIRT_OUT], dtype=np.float32),
+        ]
+    )
+    zs = np.concatenate(
+        [
+            np.array([Z_MIN_ROOM - SKIRT_OUT], dtype=np.float32),
+            zs_in,
+            np.array([Z_MAX_ROOM + SKIRT_OUT], dtype=np.float32),
+        ]
+    )
     gx, gz = np.meshgrid(xs, zs, indexing="xy")  # shape (NZ+1, NX+1)
 
     u = np.clip((gx - X_MIN_ROOM) / (X_MAX_ROOM - X_MIN_ROOM), 0.0, 1.0)
@@ -194,23 +211,36 @@ def build_glb(out_path: Path) -> tuple[int, int]:
 
     field = evaluate_limestone_slabs(u, v)
 
-    # Smooth perimeter seal: outer 0.16 m pins flush to CEIL_Y (-0.90) so wall
-    # junctions, doorway lintel, and cobweb anchors have zero gap or clipping.
+    # Smooth perimeter seal: wall-line ring pins at WALL_SEAL_Y (-0.904, 4 mm tucked
+    # into the wall top at y = -0.900), and interior relief ramps gently inward over
+    # 0.28 m so wall junctions have zero physical slit and vertex normals stay < 10 deg.
     edge_dx = np.minimum(gx - X_MIN_ROOM, X_MAX_ROOM - gx)
     edge_dz = np.minimum(gz - Z_MIN_ROOM, Z_MAX_ROOM - gz)
     edge_dist = np.minimum(edge_dx, edge_dz)
-    seal = np.clip(edge_dist / 0.18, 0.0, 1.0)
+    seal = np.clip((edge_dist - 0.02) / 0.26, 0.0, 1.0)
     seal = seal * seal * (3.0 - 2.0 * seal)
 
-    # Keep interior displacement cleanly upward/slightly proud (-0.015..+0.085 m)
-    dy = np.clip(field["height_m"] + 0.014, -0.014, 0.090) * seal
-    gy = CEIL_Y + dy
+    # Keep interior displacement cleanly upward/slightly proud (-0.012..+0.058 m)
+    # so vertex slopes stay gentle (< 10 deg from downward -Y).
+    dy = np.clip(field["height_m"] * 0.72 + 0.010, -0.012, 0.058) * seal
+    gy = WALL_SEAL_Y + (CEIL_Y - WALL_SEAL_Y) * seal + dy
+
+    # Drop the outer buried skirt ring (0.08 m outside all 4 walls) down to SKIRT_Y (-0.98)
+    # so no grazing ray from any eye height can ever leak over the wall tops.
+    is_skirt = (
+        (gx < X_MIN_ROOM - 1e-4)
+        | (gx > X_MAX_ROOM + 1e-4)
+        | (gz < Z_MIN_ROOM - 1e-4)
+        | (gz > Z_MAX_ROOM + 1e-4)
+    )
+    gy = np.where(is_skirt, np.float32(SKIRT_Y), gy)
 
     positions = np.stack([gx, gy, gz], axis=-1).reshape((-1, 3)).astype(np.float32)
     uvs = np.stack([u, v], axis=-1).reshape((-1, 2)).astype(np.float32)
 
     # Build downward-facing (-Y) triangle indices
     tris = []
+    interior_tri_flags = []
     stride = NX + 1
     for iz in range(NZ):
         for ix in range(NX):
@@ -218,24 +248,32 @@ def build_glb(out_path: Path) -> tuple[int, int]:
             i10 = i00 + 1
             i01 = i00 + stride
             i11 = i01 + 1
+            is_int = (1 <= ix <= NX_IN) and (1 <= iz <= NZ_IN)
             # (+X) x (+Z) = (0, -1, 0) downward normal
             tris.append((i00, i10, i11))
             tris.append((i00, i11, i01))
+            interior_tri_flags.append(is_int)
+            interior_tri_flags.append(is_int)
     indices = np.array(tris, dtype=np.uint16).reshape((-1,))
+    int_mask = np.array(interior_tri_flags, dtype=bool)
 
-    # Compute smooth area-weighted vertex normals
+    # Compute smooth area-weighted vertex normals using ONLY interior ceiling faces
+    # for interior/wall-line vertices so the buried outer skirt never tilts wall-line normals.
     v0 = positions[indices[0::3]]
     v1 = positions[indices[1::3]]
     v2 = positions[indices[2::3]]
     fn = np.cross(v1 - v0, v2 - v0)
     normals = np.zeros_like(positions, dtype=np.float32)
-    np.add.at(normals, indices[0::3], fn)
-    np.add.at(normals, indices[1::3], fn)
-    np.add.at(normals, indices[2::3], fn)
+    np.add.at(normals, indices[0::3][int_mask], fn[int_mask])
+    np.add.at(normals, indices[1::3][int_mask], fn[int_mask])
+    np.add.at(normals, indices[2::3][int_mask], fn[int_mask])
+    # Give buried skirt-only vertices clean downward -Y normals
+    skirt_flat = is_skirt.reshape((-1,))
+    normals[skirt_flat] = np.array([0.0, -1.0, 0.0], dtype=np.float32)
     nlen = np.linalg.norm(normals, axis=1, keepdims=True)
     normals = normals / np.maximum(nlen, 1e-8)
 
-    assert float(normals[:, 1].mean()) < -0.90, f"Expected downward -Y normals, got mean {normals[:, 1].mean()}"
+    assert float(normals[:, 1].mean()) < -0.95, f"Expected downward -Y normals, got mean {normals[:, 1].mean()}"
 
     # Pack GLB binary buffer (4-byte aligned chunks)
     def pad4(b: bytes) -> bytes:
@@ -379,11 +417,11 @@ def build_maps(out_dir: Path) -> dict[str, int]:
     base_b += chalk * 12.0
 
     # Recessed mortar seams, cracks, cove shadow, doorway torch soot, and deep-room falloff
-    crevice_dark = np.clip(joint * 0.52 + crack * 0.44 + spall * 0.20 + cove * 0.26 + soot_mask * 0.32 + deep_shadow, 0.0, 0.82)
+    crevice_dark = np.clip(joint * 0.86 + crack * 0.64 + spall * 0.22 + cove * 0.28 + soot_mask * 0.32 + deep_shadow, 0.0, 0.90)
     scale = 1.0 - crevice_dark
-    alb_r = np.clip(base_r * scale, 12.0, 150.0)
-    alb_g = np.clip(base_g * scale, 13.0, 155.0)
-    alb_b = np.clip(base_b * scale, 15.0, 165.0)
+    alb_r = np.clip(base_r * scale, 8.0, 150.0)
+    alb_g = np.clip(base_g * scale, 9.0, 155.0)
+    alb_b = np.clip(base_b * scale, 10.0, 165.0)
     albedo_u8 = np.stack([alb_r, alb_g, alb_b], axis=-1).astype(np.uint8)
 
     # --- 2. NORMAL: Tangent-space normal map for downward-facing (-Y) ceiling ---
@@ -391,6 +429,9 @@ def build_maps(out_dir: Path) -> dict[str, int]:
     # go into the ceiling (+Y = -N). So outward height along N=(-Y) is H_out = -h_detail.
     # For T=(+1,0,0), B=(0,0,+1), N=(0,-1,0): dH_out/dx = -dh/dx, dH_out/dz = -dh/dz.
     # Tangent normal = normalize(-dH_out/dx, -dH_out/dz, 1) = normalize(+dh/dx, +dh/dz, 1).
+    # Clamp & attenuate seam-bevel slopes so ceiling normals never tilt past 22 deg from
+    # straight down (eliminates overhead directional sun light leaking into recessed mortar
+    # seams while keeping crisp rough-limestone relief under warm underground torchlight).
     dx_m = (X_MAX_ROOM - X_MIN_ROOM) / TEX_SIZE
     dz_m = (Z_MAX_ROOM - Z_MIN_ROOM) / TEX_SIZE
     dh_du = (np.roll(h_detail, -1, axis=1) - np.roll(h_detail, 1, axis=1)) / (2.0 * dx_m)
@@ -401,14 +442,17 @@ def build_maps(out_dir: Path) -> dict[str, int]:
     dh_dv[0, :] = dh_dv[1, :]
     dh_dv[-1, :] = dh_dv[-2, :]
 
-    strength = 1.25
-    nx = dh_du * strength
-    ny = dh_dv * strength
-    nz = np.ones_like(nx, dtype=np.float32)
-    nlen = np.sqrt(nx * nx + ny * ny + nz * nz)
-    nx /= nlen
-    ny /= nlen
-    nz /= nlen
+    seam_atten = 1.0 - 0.72 * np.clip(joint + 0.5 * bevel * joint, 0.0, 1.0)
+    strength = 0.55
+    raw_nx = dh_du * strength * seam_atten
+    raw_ny = dh_dv * strength * seam_atten
+    # Softly cap horizontal tangent-normal magnitude to <= 0.36 (max ~20 deg tilt)
+    horiz_mag = np.sqrt(raw_nx * raw_nx + raw_ny * raw_ny)
+    max_horiz = 0.36
+    cap_scale = np.where(horiz_mag > 1e-6, (max_horiz * np.tanh(horiz_mag / max_horiz)) / np.maximum(horiz_mag, 1e-6), 1.0)
+    nx = raw_nx * cap_scale
+    ny = raw_ny * cap_scale
+    nz = np.sqrt(np.maximum(1.0 - nx * nx - ny * ny, 0.01))
     normal_u8 = np.stack(
         [
             np.clip((nx * 0.5 + 0.5) * 255.0, 0.0, 255.0),
@@ -419,7 +463,7 @@ def build_maps(out_dir: Path) -> dict[str, int]:
     ).astype(np.uint8)
 
     # --- 3. ORM: R = AO, G = Roughness (matte rough limestone 0.85..0.98), B = Metalness (0) ---
-    ao = np.clip(1.0 - joint * 0.62 - crack * 0.45 - spall * 0.24 - cove * 0.30 - np.clip(h * 2.2, 0.0, 0.16), 0.22, 1.0)
+    ao = np.clip(1.0 - joint * 0.80 - crack * 0.52 - spall * 0.24 - cove * 0.32 - np.clip(h * 2.2, 0.0, 0.16), 0.14, 1.0)
     rough = np.clip(0.87 + joint * 0.09 + crack * 0.06 + spall * 0.05 + grit * 0.06 + micro * 0.04, 0.82, 0.99)
     metal = np.zeros_like(ao, dtype=np.float32)
     orm_u8 = np.stack([ao * 255.0, rough * 255.0, metal * 255.0], axis=-1).astype(np.uint8)

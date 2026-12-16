@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { TREASURY_ASSET, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 import {
@@ -88,5 +90,46 @@ describe('treasury rockCeilingAsset', () => {
     const res = stripShellCeilingFromTreasury(empty);
     expect(res.strippedTriangles).toBe(0);
     expect(() => res.restore()).not.toThrow();
+  });
+
+  it('keeps treasury_rock_ceiling.glb sealed at all four wall tops with strictly downward vertex normals', () => {
+    const glbPath = resolve(process.cwd(), 'public/assets/pillars_treasury/treasury_rock_ceiling.glb');
+    const buf = readFileSync(glbPath);
+    const jsonLen = buf.readUInt32LE(12);
+    const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+    const binStart = 20 + jsonLen + 8;
+    const prim = gltf.meshes[0].primitives[0];
+
+    const readVec3 = (accIdx: number): Float32Array => {
+      const acc = gltf.accessors[accIdx];
+      const bv = gltf.bufferViews[acc.bufferView];
+      const off = binStart + (bv.byteOffset ?? 0) + (acc.byteOffset ?? 0);
+      return new Float32Array(buf.buffer, buf.byteOffset + off, acc.count * 3);
+    };
+
+    const pos = readVec3(prim.attributes.POSITION);
+    const nrm = readVec3(prim.attributes.NORMAL);
+    let minSkirtY = Infinity;
+    let maxWallLineY = -Infinity;
+    let maxNormalY = -Infinity;
+    for (let i = 0; i < pos.length; i += 3) {
+      const x = pos[i]!, y = pos[i + 1]!, z = pos[i + 2]!;
+      const ny = nrm[i + 1]!;
+      if (ny > maxNormalY) maxNormalY = ny;
+      const outside = x < 5.59 || x > 11.61 || z < -42.26 || z > -37.24;
+      const onWallLine =
+        !outside &&
+        (Math.abs(x - 5.6) < 0.005 ||
+          Math.abs(x - 11.6) < 0.005 ||
+          Math.abs(z + 42.25) < 0.005 ||
+          Math.abs(z + 37.25) < 0.005);
+      if (outside && y < minSkirtY) minSkirtY = y;
+      if (onWallLine && y > maxWallLineY) maxWallLineY = y;
+    }
+    // Buried perimeter skirt drops below wall tops (-0.900); wall-line ring never rises above -0.900
+    expect(minSkirtY).toBeLessThanOrEqual(-0.96);
+    expect(maxWallLineY).toBeLessThanOrEqual(-0.900);
+    // All vertex normals stay strictly downward (< 18 deg tilt) so overhead sun never leaks
+    expect(maxNormalY).toBeLessThanOrEqual(-0.95);
   });
 });
