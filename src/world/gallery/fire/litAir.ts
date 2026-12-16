@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { type TorchFireState } from './flicker';
 
-const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_motes.glb';
+const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_mote_cards.glb';
 
 /** Exported glTF 2.0 POINTS cloud for `gallery.near-field-embers` (built by `pipeline/gallery/build_near_field_embers.py`). */
 export const GALLERY_NEAR_FIELD_EMBERS_GLB = {
@@ -245,15 +245,18 @@ const MOTE_VERT = /* glsl */ `
   uniform float uTimeS;
   uniform float uSeed;
   uniform float uFlicker[16];
+  uniform vec4 uViewport; // the picture being drawn into, in pixels: its corner (x, y) and its size (z, w)
+  uniform float uGrid; // how many steps to a pixel the rasterizer places a point by (16 with 4 sub-pixel bits)
   varying float vBright;
+  varying vec3 vCard; // the card on screen: its middle (x, y) and its side (z), in pixels
 
   void main() {
+    vCard = vec3(0.0, 0.0, 1.0);
     int idx = int(aTorchIdx + 0.5);
     float flk = uFlicker[idx];
     if (flk <= 0.005) {
       vBright = 0.0;
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-      gl_PointSize = 0.0;
       return;
     }
 
@@ -283,7 +286,15 @@ const MOTE_VERT = /* glsl */ `
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
     float sz = (0.026 + 0.032 * fract(aParams.w * 7.13)) * (360.0 / max(-mvPos.z, 0.4));
-    gl_PointSize = clamp(sz, 0.0, 8.0);
+    // The card stands square to the screen about the mote's place, sz pixels across: 8 at most, and 1 at least,
+    // which is the smallest the point it replaces was ever drawn. The made card's own UV (lit_air_mote_cards.glb)
+    // says which corner this is: (0, 0) the top left, (1, 1) the bottom right.
+    float side = clamp(sz, 1.0, 8.0);
+    vec2 corner = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    // the card's middle on screen, on the rasterizer's sub-pixel grid, where a point's own coordinate is counted from
+    vec2 mid = floor((gl_Position.xy / gl_Position.w * 0.5 + 0.5) * uViewport.zw * uGrid + 0.5) / uGrid;
+    vCard = vec3(uViewport.xy + mid, side);
+    gl_Position.xy += corner * (side / uViewport.zw) * gl_Position.w;
   }
 `;
 
@@ -291,11 +302,15 @@ const MOTE_FRAG = /* glsl */ `
   uniform sampler2D uMap;
   uniform vec4 uMoteAt;
   varying float vBright;
+  varying vec3 vCard;
 
   void main() {
     if (vBright <= 0.004) discard;
-    // the mote's soft body is the made map's (lit_air_dust.png, the mote tile)
-    float soft = texture2D(uMap, uMoteAt.xy + gl_PointCoord * uMoteAt.zw).r;
+    // where this pixel lies on the card, as the card's UV runs ((0, 0) its top left corner, (1, 1) its bottom
+    // right), worked out from the card's middle and side, which is how a point's own coordinate is worked out
+    vec2 at = vec2(0.5) + vec2(gl_FragCoord.x - vCard.x, vCard.y - gl_FragCoord.y) / vCard.z;
+    // the mote's soft body is the made map's (lit_air_dust.png, the mote tile), laid on the made card
+    float soft = texture2D(uMap, uMoteAt.xy + at * uMoteAt.zw).r;
     if (soft <= 0.0) discard;
     vec3 col = vec3(0.98, 0.84, 0.56) * vBright * 1.55;
     gl_FragColor = vec4(col, soft * clamp(vBright * 0.95, 0.0, 0.95));
@@ -695,6 +710,56 @@ function skipCardInsideItsNearFade(
   };
 }
 
+/** The made mote cards (parts row gallery.lit-air-motes): pipeline/blender/gallery_hall/make_lit_air_mote_cards.py. */
+export const GALLERY_LIT_AIR_MOTE_CARDS = {
+  glb: LIT_AIR_MOTES_URL,
+  mesh: 'gallery_lit_air_mote_cards',
+  /** 16 torches x 48 motes, each a card of four points and two triangles. */
+  cards: 768,
+} as const;
+
+/**
+ * Reads the made mote cards out of a loaded lit_air_mote_cards.glb: the model's own mesh, with its place, its UV set
+ * and the numbers each point is moved by (its pool's anchor, its four drift numbers, its torch), under the names the
+ * motes' program reads them by. Throws when the model is not the made one; the page has no cards of its own.
+ */
+export function readGalleryLitAirMoteCards(scene: THREE.Object3D): THREE.BufferGeometry {
+  const made = scene.getObjectByName(GALLERY_LIT_AIR_MOTE_CARDS.mesh);
+  if (!(made instanceof THREE.Mesh) || !(made.geometry instanceof THREE.BufferGeometry)) {
+    throw new Error(`lit_air_mote_cards.glb missing its mesh (${LIT_AIR_MOTES_URL})`);
+  }
+  const geo: THREE.BufferGeometry = made.geometry;
+  const posAttr = geo.getAttribute('position');
+  const uvAttr = geo.getAttribute('uv');
+  const anchorAttr = geo.getAttribute('_mote_anchor');
+  const p0 = geo.getAttribute('_mote_p0');
+  const p1 = geo.getAttribute('_mote_p1');
+  const p2 = geo.getAttribute('_mote_p2');
+  const p3 = geo.getAttribute('_mote_p3');
+  const ti = geo.getAttribute('_mote_torch_idx');
+  const count = GALLERY_LIT_AIR_MOTE_CARDS.cards * 4;
+  if (!posAttr || !uvAttr || !anchorAttr || !p0 || !p1 || !p2 || !p3 || !ti || !geo.index) {
+    throw new Error(`lit_air_mote_cards.glb missing expected point attributes (${LIT_AIR_MOTES_URL})`);
+  }
+  for (const attr of [posAttr, uvAttr, anchorAttr, p0, p1, p2, p3, ti]) {
+    if (attr.count !== count) {
+      throw new Error(`lit_air_mote_cards.glb is not ${GALLERY_LIT_AIR_MOTE_CARDS.cards} cards (${LIT_AIR_MOTES_URL})`);
+    }
+  }
+  const packedParams = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    packedParams[i * 4 + 0] = p0.getX(i);
+    packedParams[i * 4 + 1] = p1.getX(i);
+    packedParams[i * 4 + 2] = p2.getX(i);
+    packedParams[i * 4 + 3] = p3.getX(i);
+  }
+  geo.setAttribute('aAnchor', anchorAttr);
+  geo.setAttribute('aParams', new THREE.BufferAttribute(packedParams, 4));
+  geo.setAttribute('aTorchIdx', ti);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.0, -88), 28);
+  return geo;
+}
+
 export interface GalleryLitAirRig {
   readonly group: THREE.Group;
   readonly update: (states: readonly TorchFireState[], tick: number) => void;
@@ -860,9 +925,11 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
   TORCH_FANS_AWAITING_CARDS.add(waitingFans);
 
-  // --- 2. Drifting dust motes in each torch pool (single draw call; Blender-made point cloud) ---
+  // --- 2. Drifting dust motes in each torch pool (single draw call; Blender-made cards, lit_air_mote_cards.glb) ---
+  // until the made cards arrive the mesh holds no points, under the same attribute names
   const emptyMoteGeo = new THREE.BufferGeometry();
   emptyMoteGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+  emptyMoteGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(0), 2));
   emptyMoteGeo.setAttribute('aAnchor', new THREE.BufferAttribute(new Float32Array(0), 3));
   emptyMoteGeo.setAttribute('aParams', new THREE.BufferAttribute(new Float32Array(0), 4));
   emptyMoteGeo.setAttribute('aTorchIdx', new THREE.BufferAttribute(new Float32Array(0), 1));
@@ -878,16 +945,34 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       uFlicker: { value: flickerUniform },
       uMap: dustMap,
       uMoteAt: { value: tileV4(tiles.mote) },
+      uViewport: { value: new THREE.Vector4(0, 0, 1280, 720) },
+      uGrid: { value: 16 },
     },
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
   });
-  const motePoints = new THREE.Points(emptyMoteGeo, moteMat);
+  const motePoints = new THREE.Mesh(emptyMoteGeo, moteMat);
   motePoints.name = 'gallery_lit_air_motes';
   motePoints.frustumCulled = false;
   motePoints.renderOrder = 8;
   motePoints.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+  // a card is sized in pixels, as the point it replaces was: tell the program how large the picture being drawn is
+  const moteViewport = new THREE.Vector4();
+  let moteGridRead = false;
+  motePoints.onBeforeRender = (renderer) => {
+    if (!moteGridRead) {
+      // the rasterizer's own sub-pixel grid, read once
+      moteGridRead = true;
+      const gl = renderer.getContext();
+      const bits = gl.getParameter(gl.SUBPIXEL_BITS) as number | null;
+      if (typeof bits === 'number' && bits >= 1 && bits <= 12) moteMat.uniforms.uGrid!.value = 2 ** bits;
+    }
+    renderer.getCurrentViewport(moteViewport);
+    (moteMat.uniforms.uViewport!.value as THREE.Vector4).copy(moteViewport);
+    moteMat.uniformsNeedUpdate = true;
+  };
   group.add(motePoints);
   disposables.push(emptyMoteGeo, moteMat);
 
@@ -896,37 +981,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     .loadAsync(LIT_AIR_MOTES_URL)
     .then((gltf) => {
       if (disposed) return;
-      let loadedGeo: THREE.BufferGeometry | null = null;
-      gltf.scene.traverse((obj) => {
-        if (!loadedGeo && obj instanceof THREE.Points && obj.geometry instanceof THREE.BufferGeometry) {
-          loadedGeo = obj.geometry;
-        }
-      });
-      if (!loadedGeo) {
-        throw new Error(`lit_air_motes.glb missing Points geometry (${LIT_AIR_MOTES_URL})`);
-      }
-      const geo: THREE.BufferGeometry = loadedGeo;
-      const posAttr = geo.getAttribute('position');
-      const p0 = geo.getAttribute('_mote_p0');
-      const p1 = geo.getAttribute('_mote_p1');
-      const p2 = geo.getAttribute('_mote_p2');
-      const p3 = geo.getAttribute('_mote_p3');
-      const ti = geo.getAttribute('_mote_torch_idx');
-      if (!posAttr || !p0 || !p1 || !p2 || !p3 || !ti) {
-        throw new Error(`lit_air_motes.glb missing expected point attributes (${LIT_AIR_MOTES_URL})`);
-      }
-      const count = posAttr.count;
-      const packedParams = new Float32Array(count * 4);
-      for (let i = 0; i < count; i++) {
-        packedParams[i * 4 + 0] = p0.getX(i);
-        packedParams[i * 4 + 1] = p1.getX(i);
-        packedParams[i * 4 + 2] = p2.getX(i);
-        packedParams[i * 4 + 3] = p3.getX(i);
-      }
-      geo.setAttribute('aAnchor', posAttr);
-      geo.setAttribute('aParams', new THREE.BufferAttribute(packedParams, 4));
-      geo.setAttribute('aTorchIdx', ti);
-      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1.0, -88), 28);
+      const geo = readGalleryLitAirMoteCards(gltf.scene);
       motePoints.geometry = geo;
       disposables.push(geo);
     })
