@@ -868,3 +868,8 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/bridge_keyroom/bridge_fire_bowls_albedo.webp` (1,300 B) and `public/assets/bridge_keyroom/bridge_fire_bowls_emissive.webp` (3,418 B) — baked 256×256 cylindrical hammered antique bronze patina, flute, AO, and molten rim-catchlight maps replacing `fireBowlBronze.onBeforeCompile` (`-1` shader program).
 - `public/assets/bridge_keyroom/bridge_flame_plume.webp` (15,642 B) — baked 512×256 RGBA roaring multi-tongue flame core (left half) and outer tongue (right half) atlas replacing both `createPlumeMaterial` `ShaderMaterial`s (`-2` shader programs; `-3` shader programs total).
 - Loaded by `src/world/bridge/braziersFlamesLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download; `parts/PARTS.json` untouched).
+
+### Entry Ramp Built Dart-Hole Bezels (`ramp.dart-holes`, Ruling 538l / 538q / 538ac re-cut of `3f3ccf42`)
+
+- `public/assets/ramp/dart_holes.glb` (2,976 B, 56 verts, 28 tris, 1 draw call) — recessed Entry Ramp side-wall dart-hole bezels (`ramp.dart-holes`, 14 holes) loaded by `loadRampDartBezels()` in `src/world/ramp/loader.ts`.
+- `public/assets/ramp/maps/dart_holes_albedo.webp` (6,230 B, 128×128 lossless RGBA WebP) — carved sandstone dart-hole bore and bevel map (`0` new shader programs, deferred behind the tomb door).
