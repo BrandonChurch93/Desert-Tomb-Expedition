@@ -2632,18 +2632,68 @@ export class BlockoutSceneCore {
       this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
     }
     if (this.refs.scorpionMesh && !articulatedDesktop) {
-      if (m.scorpionDefeated && this.scorpionRig) {
-        if (!this.scorpionRig.root.userData.syncDefeatedFall || Math.abs(this.refs.scorpionMesh.rotation.z) < 0.01) {
-          this.scorpionRig.setAction({ action: 'fall' });
-          for (let i = 0; i < 100; i++) this.scorpionRig.advancePose();
-          this.scorpionRig.root.userData.syncDefeatedFall = true;
+      const rig = this.scorpionRig;
+      const syncShadow = (): void => {
+        const shadow = rig?.root.getObjectByName('scorpion_contact_shadow');
+        if (shadow) {
+          shadow.position.x = m.scorpionPosition[0];
+          shadow.position.z = m.scorpionPosition[2];
+          shadow.rotation.y = this.refs.scorpionMesh!.rotation.y;
+        }
+      };
+      if (m.scorpionDefeated && rig) {
+        if (!rig.root.userData.syncDefeatedFall || Math.abs(this.refs.scorpionMesh.rotation.z) < 0.01) {
+          if (!rig.root.userData.syncEmerged) {
+            rig.setAction({ action: 'emerge', targetXZ: [m.scorpionPosition[0], m.scorpionPosition[2]] });
+            for (let i = 0; i < 240; i++) rig.advancePose();
+            rig.root.userData.syncEmerged = true;
+          }
+          rig.setAction({ action: 'fall' });
+          for (let i = 0; i < 100; i++) rig.advancePose();
+          rig.root.userData.syncDefeatedFall = true;
+          rig.root.userData.syncAction = 'fall';
         }
         this.refs.scorpionMesh.position.x = m.scorpionPosition[0];
         this.refs.scorpionMesh.position.z = m.scorpionPosition[2];
+        syncShadow();
+      } else if (m.scorpionEmerged && rig) {
+        if (rig.root.userData.syncDefeatedFall) {
+          rig.resetToRest();
+          rig.root.userData.syncDefeatedFall = false;
+          rig.root.userData.syncEmerged = false;
+          rig.root.userData.syncAction = 'rest';
+          rig.root.userData.syncHitsTaken = 0;
+        }
+        if (!rig.root.userData.syncEmerged) {
+          rig.setAction({ action: 'emerge', targetXZ: [m.scorpionPosition[0], m.scorpionPosition[2]] });
+          for (let i = 0; i < 240; i++) rig.advancePose();
+          rig.root.userData.syncEmerged = true;
+          rig.root.userData.syncAction = 'emerge';
+          rig.root.userData.syncHitsTaken = m.scorpionHitsTaken;
+        } else if (m.scorpionHitsTaken > ((rig.root.userData.syncHitsTaken as number | undefined) ?? 0)) {
+          rig.setAction({ action: 'flinch' });
+          for (let i = 0; i < 12; i++) rig.advancePose();
+          rig.root.userData.syncHitsTaken = m.scorpionHitsTaken;
+          rig.root.userData.syncAction = 'flinch';
+        } else if (m.scorpionTailRaised && rig.root.userData.syncAction !== 'hiss') {
+          rig.setAction({ action: 'hiss' });
+          for (let i = 0; i < 30; i++) rig.advancePose();
+          rig.root.userData.syncAction = 'hiss';
+        } else if (!m.scorpionTailRaised && rig.root.userData.syncAction === 'hiss') {
+          rig.setAction({ action: 'strike' });
+          for (let i = 0; i < 18; i++) rig.advancePose();
+          rig.root.userData.syncAction = 'strike';
+        }
+        this.refs.scorpionMesh.position.x = m.scorpionPosition[0];
+        this.refs.scorpionMesh.position.z = m.scorpionPosition[2];
+        syncShadow();
       } else {
-        if (this.scorpionRig?.root.userData.syncDefeatedFall) {
-          this.scorpionRig.resetToRest();
-          this.scorpionRig.root.userData.syncDefeatedFall = false;
+        if (rig && (rig.root.userData.syncDefeatedFall || rig.root.userData.syncEmerged)) {
+          rig.resetToRest();
+          rig.root.userData.syncDefeatedFall = false;
+          rig.root.userData.syncEmerged = false;
+          rig.root.userData.syncAction = 'rest';
+          rig.root.userData.syncHitsTaken = 0;
         }
         this.refs.scorpionMesh.position.set(
           m.scorpionPosition[0],
