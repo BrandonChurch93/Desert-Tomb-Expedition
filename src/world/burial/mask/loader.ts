@@ -289,7 +289,8 @@ export async function loadBurialMask(
   gorgetRoot.name = 'burial_mask_gold_neck_root';
   gorgetRoot.position.set(0, 0.028, 0.098);
   gorgetRoot.rotation.x = -0.05;
-  gorgetRoot.userData = { unit: 'burial', areaId: '8', partId: 'hands.in-the-hand-gold-burial-mask', isStandIn: false, standin: false };
+  const gorgetStandIn = isPartStandIn('burial.mask-gorget');
+  gorgetRoot.userData = { unit: 'burial', areaId: '8', partId: 'burial.mask-gorget', isStandIn: gorgetStandIn, standin: gorgetStandIn };
   const gorgetGeos: THREE.BufferGeometry[] = [];
   gorgetRoot.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
@@ -297,7 +298,7 @@ export async function loadBurialMask(
     obj.material = gorgetMat;
     obj.castShadow = true;
     obj.receiveShadow = true;
-    obj.userData = { unit: 'burial', areaId: '8', partId: 'hands.in-the-hand-gold-burial-mask', isStandIn: false, standin: false };
+    obj.userData = { unit: 'burial', areaId: '8', partId: 'burial.mask-gorget', isStandIn: gorgetStandIn, standin: gorgetStandIn };
     obj.geometry.computeBoundingBox();
     obj.geometry.computeBoundingSphere();
     gorgetGeos.push(obj.geometry);
