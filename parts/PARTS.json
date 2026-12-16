@@ -4695,6 +4695,132 @@
         },
         {
           "unit": "gallery",
+          "id": "gallery.sand-drifts-along-the-walls",
+          "name": "Sand drifts along the gallery walls",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 7; split from gallery.the-long-crack-in-the-gallery-ceiling-with-its-s (Rulings 512c, 512v)",
+          "files": [
+            {
+              "path": "public/assets/gallery/architecture/sand.glb",
+              "sha256": "47dec37d08fdd8a28f85bdd20185a5990f69c559ce82f87f65e9e022236eb401",
+              "bytes": 52416
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/sand_albedo.png",
+              "sha256": "fe4cdfe8ce3d36e2acb9818d9a8c67900639629f945e5cde215f3222595f7d22",
+              "bytes": 2318656,
+              "script": "pipeline/blender/gallery_hall/t34_sand_ripples.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/sand_normal.png",
+              "sha256": "809bdac6809291876b3d42bdf5c03e3a0b241cc886ea5a54cb73a5d31f499a29",
+              "bytes": 2688506,
+              "script": "pipeline/blender/gallery_hall/t34_sand_ripples.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/sand_orm.png",
+              "sha256": "1d0e3dca1cd1940ff6f72026a0fa6718898f152dadb09e4c88c7e57fea656e77",
+              "bytes": 1725087,
+              "script": "pipeline/blender/gallery_hall/t34_sand_ripples.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
+              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
+              "bytes": 1089742,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
+              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
+              "bytes": 1142863,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
+              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
+              "bytes": 1030031,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
+              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
+              "bytes": 837730,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
+            }
+          ],
+          "standInSha256": {
+            "public/assets/gallery/architecture/sand.glb": "47dec37d08fdd8a28f85bdd20185a5990f69c559ce82f87f65e9e022236eb401"
+          },
+          "note": "sand.glb (1,722 triangles: the drifts along both side walls and the low heap under the crack), its three maps and the hall's four baked light sheets, read by src/world/gallery/architecture/loader.ts. No file is changed. No script for sand.glb is kept in this tree.",
+          "sourceBranch": "candidate/gallery-drift-floor-rows-512",
+          "sourceCommit": "b470e4bf284d68073e39909f6b7a60571adb0b58"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.floor-flagstones",
+          "name": "Gallery floor flagstones",
+          "state": "built",
+          "method": "mesh",
+          "notes": "area: 7; split from ramp.stone-floor-slabs (Rulings 512c, 512v)",
+          "files": [
+            {
+              "path": "public/assets/gallery/architecture/floor.glb",
+              "sha256": "7aad9bdaf39497956f933b426bb0ec92e1698f43fb5d7cf5ed564e41534062b3",
+              "bytes": 1260
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/floor_albedo.png",
+              "sha256": "d651fbacdb4e6976e57ae1118232ada39b46132301443fc4e8a3ceee1b048132",
+              "bytes": 1956908,
+              "script": "pipeline/blender/gallery_hall/remake_floor_albedo.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/floor_normal.png",
+              "sha256": "0b34db99adbfe94f3e84ae1623dc1635a27886992058abf73f093810722367ae",
+              "bytes": 3152904,
+              "script": "pipeline/blender/gallery_hall/remake_floor_normal.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/maps/floor_orm.png",
+              "sha256": "fbb2459aca474358beb0ae5c7315a347fc3a891ad7920b73dff337916f8e7af5",
+              "bytes": 861322,
+              "script": "pipeline/blender/gallery_hall/remake_floor_orm.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
+              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
+              "bytes": 1089742,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
+              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
+              "bytes": 1142863,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
+              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
+              "bytes": 1030031,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
+            },
+            {
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
+              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
+              "bytes": 837730,
+              "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
+            }
+          ],
+          "standInSha256": {
+            "public/assets/gallery/architecture/floor.glb": "7aad9bdaf39497956f933b426bb0ec92e1698f43fb5d7cf5ed564e41534062b3"
+          },
+          "note": "floor.glb (2 triangles), its three maps and the hall's four baked light sheets, read by src/world/gallery/architecture/loader.ts. No file is changed. No script for floor.glb is kept in this tree.",
+          "sourceBranch": "candidate/gallery-drift-floor-rows-512",
+          "sourceCommit": "b470e4bf284d68073e39909f6b7a60571adb0b58"
+        },
+        {
+          "unit": "gallery",
           "id": "gallery.rolling-floor-dust",
           "name": "Gallery rolling floor dust",
           "state": "built",
