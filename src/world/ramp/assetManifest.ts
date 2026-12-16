@@ -1,5 +1,9 @@
 // Active built-asset manifest for Area 3 (Entry Ramp).
 export const RAMP_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
+  'ramp.dart-holes': [
+    '/assets/ramp/dart_holes.glb',
+    '/assets/ramp/maps/dart_holes_albedo.webp',
+  ],
   'ramp.painted-side-walls-of-the-ramp': [
     '/assets/ramp/ramp.glb',
     '/assets/ramp/maps/wall_albedo.jpg',
