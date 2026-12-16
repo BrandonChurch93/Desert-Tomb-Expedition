@@ -342,13 +342,15 @@ def build_threshold_mesh() -> MeshBuilder:
 
 def build_reveal_mesh() -> MeshBuilder:
     """
-    Chiseled ashlar limestone reveal lining inside the doorway opening (x = 4.99..5.612):
+    Chiseled ashlar limestone reveal lining inside the doorway opening (x = 4.99..5.596):
     - North jamb liner: 4 stacked ashlar blocks (z = -40.355..-40.292)
     - South jamb liner: 4 stacked ashlar blocks (z = -39.208..-39.145)
     - Top soffit lintel liner: 3 lintel stones (y = -1.555..-1.495)
+    Flushed to x_max = 5.596 (4 mm inside the x = 5.60 west wall face) so no bright
+    vertical edge sliver protrudes inside the Treasury arch in oblique views (Ruling 538ck).
     """
     mb = MeshBuilder("treasury_doorway_reveal")
-    x_min, x_max = 4.99, 5.612
+    x_min, x_max = 4.99, 5.596
     x_mid = 0.5 * (x_min + x_max)
     x_len = x_max - x_min
     floor_y = -3.505
@@ -404,7 +406,7 @@ def build_sconce_mount_mesh() -> MeshBuilder:
 
 
 def generate_stone_textures() -> None:
-    """256x256 weathered pale Treasury limestone PBR maps (albedo, normal, ORM)."""
+    """256x256 warm weathered buff-ochre Treasury limestone PBR maps (albedo, normal, ORM)."""
     size = 256
     albedo = Image.new("RGB", (size, size))
     normal = Image.new("RGB", (size, size))
@@ -416,28 +418,33 @@ def generate_stone_textures() -> None:
     heights = [[0.0] * size for _ in range(size)]
     for y in range(size):
         v = y / size
+        course_idx = 0 if v < 0.5 else 1
         for x in range(size):
             u = x / size
             n_coarse = fbm(u * 5.0, v * 5.0, 211, 4)
             n_fine = fbm(u * 18.0, v * 18.0, 317, 3)
-            # Subtle horizontal chisel striations + faint ashlar block seam at v=0.0/0.5
+            # Horizontal bed seams (v = 0.0, 0.5) + staggered vertical ashlar head joints
             seam_v = min(abs(v - 0.5), v, 1.0 - v)
-            seam_groove = max(0.0, 1.0 - seam_v / 0.022)
+            h_groove = max(0.0, 1.0 - seam_v / 0.026)
+            u_shift = (u + (0.5 if course_idx == 1 else 0.0)) % 1.0
+            seam_u = min(u_shift, 1.0 - u_shift)
+            v_groove = max(0.0, 1.0 - seam_u / 0.022)
+            seam_groove = max(h_groove, v_groove * 0.85)
             chisel = 0.5 + 0.5 * math.sin(v * 64.0 * math.pi + n_coarse * 4.0)
-            h = 0.55 * n_coarse + 0.30 * n_fine + 0.08 * chisel - 0.28 * seam_groove
+            h = 0.52 * n_coarse + 0.30 * n_fine + 0.09 * chisel - 0.34 * seam_groove
             heights[y][x] = h
 
-            # Weathered cool grey-taupe limestone matching Treasury floor slabs & doorway arch
-            base_r = 104.0 + (n_coarse - 0.5) * 28.0 + (n_fine - 0.5) * 14.0 - seam_groove * 34.0
-            base_g = 100.0 + (n_coarse - 0.5) * 26.0 + (n_fine - 0.5) * 13.0 - seam_groove * 32.0
-            base_b = 94.0 + (n_coarse - 0.5) * 24.0 + (n_fine - 0.5) * 12.0 - seam_groove * 30.0
+            # Warm weathered buff-ochre limestone matching Treasury floor flagstones & carved arch (Ruling 538ck)
+            base_r = 76.0 + (n_coarse - 0.5) * 26.0 + (n_fine - 0.5) * 14.0 - seam_groove * 34.0
+            base_g = 64.0 + (n_coarse - 0.5) * 22.0 + (n_fine - 0.5) * 12.0 - seam_groove * 29.0
+            base_b = 48.0 + (n_coarse - 0.5) * 16.0 + (n_fine - 0.5) * 9.0 - seam_groove * 22.0
             a_px[x, y] = (clamp_u8(base_r), clamp_u8(base_g), clamp_u8(base_b))
 
-            ao = 0.92 - 0.35 * seam_groove - 0.08 * (1.0 - n_coarse)
-            rough = 0.87 + 0.09 * n_fine + 0.04 * seam_groove
+            ao = 0.84 - 0.42 * seam_groove - 0.12 * (1.0 - n_coarse)
+            rough = 0.90 + 0.08 * n_fine + 0.02 * seam_groove
             o_px[x, y] = (clamp_u8(ao * 255.0), clamp_u8(rough * 255.0), 0)
 
-    strength = 2.6
+    strength = 3.4
     for y in range(size):
         ym = (y - 1) % size
         yp = (y + 1) % size
