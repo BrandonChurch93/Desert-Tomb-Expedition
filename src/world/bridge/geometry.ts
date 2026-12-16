@@ -512,12 +512,13 @@ export function buildBridgeGeometry(
       }
     }
 
-    // Projecting carved sandstone mounting corbels behind the two left-wall iron torch holders
-    // (holder_bridge_near at [-2.55, -2.0, -55.0] and holder_bridge_far at [-2.55, -2.0, -64.4])
-    // bridging the 0.20 m gap from the x = -2.75 chasm wall so both iron backplates seat flush on stone.
+    // Slim carved sandstone mounting plinths behind the two left-wall iron torch holders
+    // (holder_bridge_near at [-2.55, -2.0, -55.0] and holder_bridge_far at [-2.55, -2.0, -64.4]).
+    // The holder backplate rear seating lip sits at x = -2.717..-2.706 (local z = -0.167..-0.156),
+    // so bridging only x in [-2.750, -2.710] seats both iron backplates flush on stone with zero clipping.
     for (const hz of [-55.0, -64.4]) {
-      addBox(parts, [-2.65, -2.0, hz], [0.20, 0.18, 0.10]);
-      addBox(parts, [-2.69, -2.11, hz], [0.12, 0.06, 0.08]);
+      addBox(parts, [-2.730, -2.0, hz], [0.040, 0.34, 0.13]);
+      addBox(parts, [-2.736, -2.20, hz], [0.028, 0.06, 0.10]);
     }
 
     // Upper near-end tympanum spandrel wall at z = -54.04 (y in [2.38, 4.55], strictly above the
