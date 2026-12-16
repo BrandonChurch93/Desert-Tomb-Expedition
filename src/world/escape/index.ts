@@ -738,7 +738,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     if (disposed || inPassWarmup) return;
     inPassWarmup = createEscapeInPassWarmupDriver(group, {
       batchSize: 24,
-      returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
+      returnAxisAreaIds: ['9', '8', '7', '6', '5', '4', '3', '2'],
       jitOffscreen: true,
       ...warmupOptions,
     });
