@@ -9,6 +9,7 @@ import {
   STRAIGHT_CANYON_CORRIDOR,
   buildCampSandDunesHorizonSkirt,
   clearStraightCanyonCorridor,
+  healCampCanyonMouthLeftCheek,
   type CampAssetUnit,
 } from './loader';
 
@@ -157,5 +158,39 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
 
     skirt!.dispose();
     plane.dispose();
+  });
+
+  it('healCampCanyonMouthLeftCheek softens +X cheek normals and deepens crevice AO without touching front cliff faces (Ruling 538ai defect 3)', () => {
+    const geom = new THREE.BufferGeometry();
+    // Vertex 0: left canyon-mouth cheek (+X facing, z=28.6); Vertex 1: front cliff face (+Z facing, z=29.1)
+    geom.setAttribute(
+      'position',
+      new THREE.BufferAttribute(new Float32Array([2.7, 1.5, 28.6, 2.2, 1.5, 29.1]), 3),
+    );
+    geom.setAttribute(
+      'normal',
+      new THREE.BufferAttribute(new Float32Array([0.94, 0.02, -0.34, 0.35, 0.15, 0.92]), 3),
+    );
+    geom.setAttribute(
+      'color',
+      new THREE.BufferAttribute(new Float32Array([0.85, 0.80, 0.76, 0.78, 0.74, 0.70]), 3),
+    );
+    const mesh = new THREE.Mesh(geom);
+
+    const healed = healCampCanyonMouthLeftCheek(mesh);
+    expect(healed).toBe(1);
+
+    const norm = geom.getAttribute('normal');
+    const col = geom.getAttribute('color');
+    // Cheek vertex normal rotated away from harsh +X sun-catch and AO deepened
+    expect(norm.getX(0)).toBeLessThan(0.4);
+    expect(norm.getZ(0)).toBeGreaterThan(0.8);
+    expect(col.getX(0)).toBeLessThan(0.6);
+    // Front cliff face vertex completely untouched
+    expect(norm.getX(1)).toBeCloseTo(0.35, 5);
+    expect(norm.getZ(1)).toBeCloseTo(0.92, 5);
+    expect(col.getX(1)).toBeCloseTo(0.78, 5);
+
+    geom.dispose();
   });
 });
