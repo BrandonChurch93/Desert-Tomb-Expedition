@@ -21,6 +21,7 @@ import { runStagedRampCorridors } from './stageRampCorridors';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from '../hands/nearLightKnee';
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
+import { ensureMessageFontLoaded, isMessageFontLoadedInBrowser } from '../hands/font';
 import {
   collectMeshInventory,
   syncStandInFlags,
@@ -315,6 +316,7 @@ export class BlockoutSceneCore {
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   private messageSprites = new Map<string, THREE.Sprite>();
+  private prewarmedMessageSprites = new Map<string, THREE.Sprite>();
   private lastMessages: readonly WorldMessagePlacement[] = [];
   private hemiLight: THREE.HemisphereLight | null = null;
   private sunLight: THREE.DirectionalLight | null = null;
@@ -1033,7 +1035,109 @@ export class BlockoutSceneCore {
       ]);
       await this.prepareGroupTree(horizonParent);
       await this.warmupLoadedToolsUnderOverlay(loadedTools);
+      await this.warmupWorldMessageSpriteUnderOverlay();
     });
+  }
+
+  /**
+   * Ruling 538bd (Cause 2) — Pre-compile the floating world-message SpriteMaterial
+   * program AND pre-upload the initial camp prompt CanvasTextures under `#loading`
+   * before play begins. `compileAsync` skips `THREE.Sprite`, and creating/uploading
+   * the `1987x584` mipmapped `CanvasTexture` on the first frame the walker enters
+   * crate reach (~2.0-2.3 s into Dig Camp) triggers a ~600 ms GPU upload + mipmap
+   * stall on SwiftShader. Pre-warming the initial camp prompts into
+   * `this.messageSprites` at `opacity: 0` and `0.0001` scale under `#loading`
+   * lets the pre-reveal render + `waitGpuIdle()` drain all texture uploads and
+   * shader linking before `#loading` clears, then `onAfterRender` removes each
+   * sprite from `this.root` and restores its real opacity/scale so the visual
+   * output is bit-for-bit unchanged.
+   */
+  private async warmupWorldMessageSpriteUnderOverlay(): Promise<void> {
+    if (!this.prepareDeferredObject || this.disposed) return;
+
+    if (typeof document !== 'undefined') {
+      try {
+        await ensureMessageFontLoaded();
+      } catch {
+        // Fallback to dummy SpriteMaterial warm-up below if font failed.
+      }
+    }
+    if (this.disposed) return;
+
+    let warmedAny = false;
+    if (typeof document !== 'undefined' && isMessageFontLoadedInBrowser() && this.lastMessages.length > 0) {
+      for (const msg of this.lastMessages) {
+        const key = `${msg.thing}|${msg.kind}|${msg.text}|${msg.strongShadow ? 1 : 0}`;
+        if (this.prewarmedMessageSprites.has(key) || this.messageSprites.has(key)) continue;
+        const sprite = createFloatingWordSprite(msg);
+        sprite.userData = {
+          ...sprite.userData,
+          unit: 'hands',
+          partId: 'hands.pickup-messages',
+          isStandIn: true,
+          standin: true,
+        };
+        this.prewarmedMessageSprites.set(key, sprite);
+
+        const origScale = sprite.scale.clone();
+        const origOpacity = sprite.material.opacity;
+        const origFrustumCulled = sprite.frustumCulled;
+        sprite.frustumCulled = false;
+        sprite.scale.set(0.0001, 0.0001, 1);
+        sprite.material.opacity = 0;
+
+        let restored = false;
+        const restoreAndRemove = () => {
+          if (restored) return;
+          restored = true;
+          this.root.remove(sprite);
+          sprite.scale.copy(origScale);
+          sprite.material.opacity = origOpacity;
+          sprite.frustumCulled = origFrustumCulled;
+          sprite.onAfterRender = () => {};
+        };
+        sprite.userData.__restorePrewarm = restoreAndRemove;
+        sprite.onAfterRender = restoreAndRemove;
+        this.root.add(sprite);
+        warmedAny = true;
+      }
+    }
+
+    if (warmedAny) return;
+
+    const dummyTex = new THREE.DataTexture(new Uint8Array(4 * 4 * 4), 4, 4, THREE.RGBAFormat);
+    dummyTex.colorSpace = THREE.SRGBColorSpace;
+    dummyTex.generateMipmaps = true;
+    dummyTex.minFilter = THREE.LinearMipmapLinearFilter;
+    dummyTex.magFilter = THREE.LinearFilter;
+    dummyTex.needsUpdate = true;
+    const dummyMat = new THREE.SpriteMaterial({
+      map: dummyTex,
+      transparent: true,
+      opacity: 0,
+      depthTest: true,
+      depthWrite: false,
+    });
+    const dummySprite = new THREE.Sprite(dummyMat);
+    dummySprite.name = '__sprite_material_warmup__';
+    dummySprite.frustumCulled = false;
+    dummySprite.scale.set(0.0001, 0.0001, 1);
+    let removed = false;
+    const removeFromScene = () => {
+      if (removed) return;
+      removed = true;
+      this.root.remove(dummySprite);
+      dummySprite.onAfterRender = () => {};
+    };
+    dummySprite.onAfterRender = removeFromScene;
+    this.disposables.push({
+      dispose: () => {
+        removeFromScene();
+        dummyTex.dispose();
+        dummyMat.dispose();
+      },
+    });
+    this.root.add(dummySprite);
   }
 
   /**
@@ -2558,14 +2662,22 @@ export class BlockoutSceneCore {
       wantedKeys.add(key);
       let sprite = this.messageSprites.get(key);
       if (!sprite) {
-        sprite = createFloatingWordSprite(msg);
-        sprite.userData = {
-          ...sprite.userData,
-          unit: 'hands',
-          partId: 'hands.pickup-messages',
-          isStandIn: true,
-          standin: true,
-        };
+        const prewarmed = this.prewarmedMessageSprites.get(key);
+        if (prewarmed) {
+          const restore = prewarmed.userData.__restorePrewarm;
+          if (typeof restore === 'function') restore();
+          sprite = prewarmed;
+          sprite.position.set(msg.worldPosition[0], msg.worldPosition[1], msg.worldPosition[2]);
+        } else {
+          sprite = createFloatingWordSprite(msg);
+          sprite.userData = {
+            ...sprite.userData,
+            unit: 'hands',
+            partId: 'hands.pickup-messages',
+            isStandIn: true,
+            standin: true,
+          };
+        }
         this.messageSprites.set(key, sprite);
         this.messagesGroup.add(sprite);
       } else {
@@ -2577,7 +2689,7 @@ export class BlockoutSceneCore {
     for (const [key, sprite] of this.messageSprites.entries()) {
       if (!wantedKeys.has(key)) {
         this.messagesGroup.remove(sprite);
-        if (sprite.material instanceof THREE.SpriteMaterial) {
+        if (this.prewarmedMessageSprites.get(key) !== sprite && sprite.material instanceof THREE.SpriteMaterial) {
           sprite.material.map?.dispose();
           sprite.material.dispose();
         }
@@ -2603,6 +2715,15 @@ export class BlockoutSceneCore {
       }
     }
     this.messageSprites.clear();
+    for (const sprite of this.prewarmedMessageSprites.values()) {
+      this.root.remove(sprite);
+      this.messagesGroup.remove(sprite);
+      if (sprite.material instanceof THREE.SpriteMaterial) {
+        sprite.material.map?.dispose();
+        sprite.material.dispose();
+      }
+    }
+    this.prewarmedMessageSprites.clear();
     for (const d of this.disposables) d.dispose();
     this.disposables = [];
   }
