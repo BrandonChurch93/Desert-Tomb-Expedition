@@ -286,7 +286,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   // Burial (Area 8)
   ['burial_body_garlands', 'burial.dried-flower-garlands'],
   ['burial_braziers_iron', 'ramp.braziers-and-fire-bowls'],
-  ['burial_oil_basins', 'ramp.braziers-and-fire-bowls'],
+  ['burial_oil_basins', 'pillars.oil-troughs'],
   ['burial_flame_cores', 'ramp.braziers-and-fire-bowls'],
   ['burial_flame_outer', 'ramp.braziers-and-fire-bowls'],
   ['burial_chamber_flame_body', 'ramp.braziers-and-fire-bowls'],
