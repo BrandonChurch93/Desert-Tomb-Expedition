@@ -713,3 +713,11 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_sunset_sunbeam.p
 - Loaded by `src/world/bridge/index.ts` via `src/world/bridge/farDoorGildedLoader.ts` in the deferred `bridge_keyroom` group (0 B in first download, plain `THREE.MeshStandardMaterial`, 0 new shader programs).
 
 - **keyroom.ceiling-cavity** (26004 B): `public/assets/keyroom/ceiling_cavity.glb` (paired with existing `public/assets/bridge_keyroom/blocks_albedo.png`).
+
+### Blade Bridge Stone Oil Basin, Wall Gutter & Ember Beds (`bridge.oil-basin-and-gutter`, Ruling 513i)
+
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter.glb` — sculpted octagonal stone oil basin, cantilevered left-wall stone gutter with 4 tapered corbels, far floor oil channel + cover slab, and 3 glowing ember mounds (340 tris total <= 376 stand-in budget).
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter_albedo.webp` — 256×256 carved sandstone & soot-darkened oil trough albedo map.
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter_roughness.webp` — 256×256 sandstone & oily trough roughness map.
+- `public/assets/bridge_keyroom/bridge_oil_basin_gutter_bump.webp` — 256×256 ashlar mortar & chisel relief bump map.
+- Loaded by `src/world/bridge/oilBasinGutterLoader.ts` (deferred inside `buildBridgeUnit` under the `bridge_keyroom` load group behind the tomb door; 0 B in first download, 0 new shader programs) and registered `built` in `parts/PARTS.json`.
