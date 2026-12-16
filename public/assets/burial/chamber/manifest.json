@@ -116,15 +116,15 @@
   },
   "totals": {
     "triangles": 5868,
-    "bytes": 8183364,
+    "bytes": 8183316,
     "megabytes": 7.804
   },
   "files": [
     {
       "path": "public/assets/burial/chamber/burial_chamber.glb",
       "kind": "model",
-      "bytes": 259912,
-      "sha256": "044d4a71d54fe3f1045dd34d03be611cd6a22ee04b875fe0583ad151f2eb3574",
+      "bytes": 259864,
+      "sha256": "6120d0ba0d8e096c267848a41d84eea768cda55257f49afea017f928309c1a99",
       "mesh": "burial_chamber",
       "triangles": 3264
     },
