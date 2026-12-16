@@ -758,3 +758,11 @@ Generated deterministically by `pipeline/ramp/bake_ramp_brazier.py` (original pr
 #### Entry Ramp Gold Stars on Blue (`ramp.bands-and-fields-of-gold-stars-on-blue`, Ruling 517b)
 
 - Uses the already-listed `public/assets/ramp/ramp.glb` (`ramp_arch_2`), `public/assets/ramp/maps/wall_albedo.jpg` (top band and base field of five-pointed gold stars on dark Egyptian blue), `public/assets/ramp/maps/wall_normal.jpg`, `public/assets/ramp/lightmaps/pack_0.png`, and `public/assets/ramp/lightmaps/pack_1.png`, loaded by `src/world/ramp/loader.ts` (manifest `src/world/ramp/assetManifest.ts`). Marked `built` in `parts/PARTS.json` (metadata-only flip, zero new hosted bytes, zero pixel change, zero new shaders).
+
+### Blade Bridge Articulated Iron Pull Chain (`bridge.bridge-pull-chain`, Ruling 536e)
+
+- `public/assets/bridge_keyroom/bridge_pull_chain.glb` (88,532 B, 3,488 tris, 1 draw call) — forged 13-link oval wrought-iron pull chain with forge-weld collars and heavy forged pull ring (`pipeline/bridge/build_pull_chain.py`).
+- `public/assets/bridge_keyroom/bridge_pull_chain_albedo.webp` (1,366 B) — 256×256 hammered wrought-iron & warm oxide sRGB albedo map.
+- `public/assets/bridge_keyroom/bridge_pull_chain_roughness.webp` (1,752 B) — 256×256 hammered iron roughness map.
+- `public/assets/bridge_keyroom/bridge_pull_chain_bump.webp` (2,304 B) — 256×256 hammer-dimple & forge-scale bump map.
+- Loaded by `src/world/bridge/pullChainLoader.ts` (deferred inside `buildBridgeUnit` behind the tomb door; 0 B in first download, 0 new shaders) and registered `built` in `parts/PARTS.json`.
