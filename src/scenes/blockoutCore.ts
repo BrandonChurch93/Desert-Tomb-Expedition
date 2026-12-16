@@ -769,7 +769,47 @@ export class BlockoutSceneCore {
     const mod = this.loadedModules.keyroom;
     if (!mod) throw new Error('keyroom module not loaded');
     const area = this.areaById.get('6')!;
-    const keyroom = mod.buildKeyroomUnit({ seed: this.seed, deferTextures: this.deferInterior });
+    const rawKeyroom = mod.buildKeyroomUnit({ seed: this.seed, deferTextures: this.deferInterior });
+    let lastTimeS = 0;
+    let keyroomDisposed = false;
+    let madeWallTorches: { sync: (timeS: number) => void; dispose: () => void } | null = null;
+    const wallTorchesReady: Promise<void> =
+      typeof window !== 'undefined'
+        ? import('../hands/keyroomWallTorches')
+            .then(({ loadKeyroomWallTorches }) => loadKeyroomWallTorches(rawKeyroom.group, rawKeyroom.lights))
+            .then((loaded) => {
+              if (keyroomDisposed || this.disposed) {
+                loaded.dispose();
+                return;
+              }
+              madeWallTorches = loaded;
+              loaded.sync(lastTimeS);
+            })
+            .catch((err) => {
+              console.warn('[keyroom.wallTorches] load failed, keeping fallback:', err);
+            })
+        : Promise.resolve();
+    const keyroom: KeyroomUnitResult = {
+      ...rawKeyroom,
+      get blenderReady() {
+        return Promise.all([rawKeyroom.blenderReady, wallTorchesReady]).then(([ok]) => ok);
+      },
+      update(t: number) {
+        lastTimeS = t;
+        rawKeyroom.update(t);
+        madeWallTorches?.sync(t);
+      },
+      setTorchesLit(lit: boolean) {
+        rawKeyroom.setTorchesLit(lit);
+        madeWallTorches?.sync(lastTimeS);
+      },
+      dispose() {
+        keyroomDisposed = true;
+        madeWallTorches?.dispose();
+        madeWallTorches = null;
+        rawKeyroom.dispose();
+      },
+    };
     (this as { keyroomUnit: KeyroomUnitResult }).keyroomUnit = keyroom;
     this.disposables.push(keyroom);
     const meshes = markBuiltTree(keyroom.group, { areaId: area.id, unit: area.unit });
