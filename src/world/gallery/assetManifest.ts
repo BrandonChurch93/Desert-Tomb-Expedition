@@ -203,6 +203,9 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/maps/torch_holder_albedo.png',
     '/assets/gallery/architecture/maps/torch_holder_normal.png',
     '/assets/gallery/architecture/maps/torch_holder_orm.png',
+    // the torch light fans: their two cards and the map of a fan's body (make_torch_fan.py)
+    '/assets/gallery/air/torch_fan_cards.glb',
+    '/assets/gallery/air/maps/torch_fan_body.png',
   ],
   'gallery.cobwebs': [
     '/assets/gallery/architecture/cobweb.glb',

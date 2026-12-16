@@ -140,11 +140,34 @@ const FAN_VERT = /* glsl */ `
 export const AIR_FAN_NEAR_FADE_M = 2.4;
 export const AIR_DUST_NEAR_FADE_M = 1.8;
 
+/**
+ * The torch light fans' made pieces (parts row gallery.wall-torches-in-holders), as
+ * pipeline/blender/gallery_hall/make_torch_fan.py makes them: the two cards a fan is drawn on (torch_fan_cards.glb)
+ * and the map of a fan's body (torch_fan_body.png). The page has no card and no body of its own: with no model
+ * and no map, no fan. Any other model is refused.
+ */
+export const GALLERY_TORCH_FAN = {
+  /** From the architecture folder, where the loader reads. */
+  glb: '../air/torch_fan_cards.glb',
+  map: '../air/maps/torch_fan_body.png',
+  /** The card of the first pair of torches and the card of the others: its name in the model, wide and long (m). */
+  near: { name: 'gallery_torch_fan_near', size: [3.8, 4.4] },
+  mid: { name: 'gallery_torch_fan_mid', size: [4.4, 5.4] },
+  trianglesEach: 2,
+  /** The map: texels across (from the fan's middle line out to dxFull half-spreads) and down (torch to foot). */
+  width: 64,
+  height: 128,
+  dxFull: 2,
+  /** The light a texel of 255 stands for; a texel holds the square root of its share of this. */
+  full: 0.5089,
+} as const;
+
 const FAN_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uSeed;
   uniform float uFlicker;
   uniform float uOpacity;
+  uniform sampler2D uMap; // the made map (torch_fan_body.png): the fan's body
   varying vec2 vUv;
   varying vec3 vWorldPos;
   varying vec3 vNormalView;
@@ -167,17 +190,24 @@ const FAN_FRAG = /* glsl */ `
     float halfSpread = mix(0.36, 0.88 + 0.22 * own, pow(down, 0.8));
     float lean = (0.1 * sin(uSeed * 1.9) + 0.07 * sin(down * 4.6 + uSeed * 3.1)) * down;
     float dx = abs(vUv.x - 0.5 - lean) / max(halfSpread, 0.08);
-    // a feathered body: no edge to the fan, only a soft falling away to each side
-    float beamShape = exp(-dx * dx * 1.15) * smoothstep(2.0, 0.0, dx) * (0.6 + 0.55 * own);
+    // a feathered body: no edge to the fan, only a soft falling away to each side; faint by the torch, a long soft
+    // tail that thins along its length and is gone before the foot (rounds 15 to 18). The body is the made map's:
+    // read at this point's place across the fan's own spread and down its length, a texel's middle on each end
+    float made = texture2D(uMap, vec2(
+      (min(dx, ${GALLERY_TORCH_FAN.dxFull.toFixed(1)}) * ${((GALLERY_TORCH_FAN.width - 1) / GALLERY_TORCH_FAN.dxFull).toFixed(1)} + 0.5) / ${GALLERY_TORCH_FAN.width.toFixed(1)},
+      (down * ${(GALLERY_TORCH_FAN.height - 1).toFixed(1)} + 0.5) / ${GALLERY_TORCH_FAN.height.toFixed(1)})).r;
+    float beamShape = made * made * ${GALLERY_TORCH_FAN.full.toFixed(4)} * (0.6 + 0.55 * own);
 
     // faint by the torch and the king behind it, strongest out over the aisle
     // round 15 take 2: the scatter hangs by the torches and the columns and never reaches the middle of the aisle
-    float apexFade = smoothstep(0.0, 0.3, down) * (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.8, 2.5, abs(vWorldPos.x));
+    // where in the hall a fan may show is the page's (the body's rise from the torch is in the made map)
+    float apexFade = (1.0 - 0.4 * smoothstep(2.8, 3.5, abs(vWorldPos.x))) * smoothstep(0.8, 2.5, abs(vWorldPos.x));
     // a long soft tail: the beam thins along its length and dies into the floor's haze, never at an edge
     // round 16: no glow hung in the air by a torch, only a faint long catch of light that thickens toward the floor
     // round 18 take 3: the catch of light stays up in the air by the torches and is gone 0.6 m above the floor, so
     // no soft bright patch stands on the floor beside the sand mound
-    float tailFade = 0.9 * smoothstep(0.08, 0.6, down) * exp(-down * 0.42) * (1.0 - smoothstep(0.3, 0.92, down)) * smoothstep(-2.9, -1.7, vWorldPos.y);
+    // the tail's own falling away is in the made map; that it is gone above the floor is the hall's, kept here
+    float tailFade = smoothstep(-2.9, -1.7, vWorldPos.y);
     float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
@@ -563,6 +593,80 @@ export function hangGalleryFloorDustBankCards(made: GalleryFloorDustBankCards): 
   FLOOR_DUST_BANKS_AWAITING_CARDS.clear();
 }
 
+/** The torch light fans as they were made in Blender: the two cards' shapes and the map of a fan's body. */
+export interface GalleryTorchFanMade {
+  readonly near: THREE.BufferGeometry;
+  readonly mid: THREE.BufferGeometry;
+  readonly body: THREE.Texture;
+}
+
+interface WaitingTorchFans {
+  /** The map's place in every fan's program: empty until the made map is hung. */
+  readonly body: { value: THREE.Texture | null };
+  readonly sheets: readonly THREE.Mesh[];
+  /** Which card each sheet takes. */
+  readonly kinds: readonly ('near' | 'mid')[];
+  /** Each sheet's four corners in its own space, as the near-fade rule reads them. */
+  readonly corners: readonly (readonly THREE.Vector3[])[];
+}
+// Every set of torch fans hung so far that has no cards yet (createGalleryLitAir adds its own, dispose takes it out).
+const TORCH_FANS_AWAITING_CARDS = new Set<WaitingTorchFans>();
+
+/** Reads the made cards out of the model's scene and takes the made map; refuses any but what the script makes. */
+export function readGalleryTorchFanCards(scene: THREE.Object3D, body: THREE.Texture): GalleryTorchFanMade {
+  const F = GALLERY_TORCH_FAN;
+  let meshes = 0;
+  scene.traverse((child) => {
+    if (child instanceof THREE.Mesh) meshes++;
+  });
+  const card = (kind: 'near' | 'mid'): THREE.BufferGeometry | undefined => {
+    const mesh = scene.getObjectByName(F[kind].name) as THREE.Mesh | undefined;
+    const geometry = mesh?.geometry;
+    const has = geometry?.attributes;
+    // four corners, two triangles, a UV set and a facing, and nothing else that would ask a program of its own
+    if (
+      !mesh ||
+      !geometry ||
+      has?.position?.count !== 4 ||
+      geometry.index?.count !== F.trianglesEach * 3 ||
+      !has.uv ||
+      !has.normal ||
+      Object.keys(has).length !== 3 ||
+      mesh.position.lengthSq() !== 0 ||
+      !mesh.quaternion.equals(new THREE.Quaternion()) ||
+      !mesh.scale.equals(new THREE.Vector3(1, 1, 1))
+    ) {
+      return undefined;
+    }
+    return geometry;
+  };
+  const [near, mid] = [card('near'), card('mid')];
+  if (!near || !mid || meshes !== 2) throw new Error(`gallery lit air: ${F.glb} is not the model as it was made`);
+  // (the map is held to the script by its file: src/world/gallery/torchFanModel.test.ts reads it texel by texel)
+  // the body is read between its texels' middles as it stands, top row first, never from a smaller copy
+  body.generateMipmaps = false;
+  body.minFilter = THREE.LinearFilter;
+  body.magFilter = THREE.LinearFilter;
+  body.anisotropy = 1;
+  body.needsUpdate = true;
+  return { near, mid, body };
+}
+
+/** Hangs the made cards and the made map on every set of torch fans that waits for them. */
+export function hangGalleryTorchFanCards(made: GalleryTorchFanMade): void {
+  const round = { near: cornersRound(made.near), mid: cornersRound(made.mid) };
+  for (const waiting of TORCH_FANS_AWAITING_CARDS) {
+    waiting.body.value = made.body;
+    waiting.sheets.forEach((sheet, k) => {
+      const kind = waiting.kinds[k];
+      sheet.geometry.dispose();
+      sheet.geometry = made[kind];
+      waiting.corners[k].forEach((corner, i) => corner.copy(round[kind][i]));
+    });
+  }
+  TORCH_FANS_AWAITING_CARDS.clear();
+}
+
 /**
  * Makes the draw of `card` empty whenever all of it that the camera sees lies inside `fadeM`, where `own` (the
  * card's own program) fades it to nothing. Any other material on the card (a view that swaps materials) is drawn
@@ -685,13 +789,18 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const fanMats: THREE.ShaderMaterial[] = [];
   const fanGroups: THREE.Group[] = [];
 
-  // Fan geometries: subtle near halo on pillar 1; wider golden V-shafts on mid-hall torches (pillars 2/3/4+)
-  // angling downward & inward into the center aisle dust and framing the black far-end void in a V-shape
-  const nearFanGeo = new THREE.PlaneGeometry(3.8, 4.4, 1, 1);
-  nearFanGeo.translate(0, -2.20, 0);
-  const midFanGeo = new THREE.PlaneGeometry(4.4, 5.4, 1, 1);
-  midFanGeo.translate(0, -2.70, 0);
-  disposables.push(nearFanGeo, midFanGeo);
+  // Fan cards: subtle near halo on pillar 1; wider golden V-shafts on mid-hall torches (pillars 2/3/4+)
+  // angling downward & inward into the center aisle dust and framing the black far-end void in a V-shape.
+  // The cards (built in Blender 4.5.17: torch_fan_cards.glb) and the body drawn on them (torch_fan_body.png) are
+  // read with the rest of the made air, and the hall's loader hangs them (hangGalleryTorchFanCards above). Until
+  // then, and where they are not read, no fan is drawn: the page has only the numbers by which a card will hang
+  const fanBody: { value: THREE.Texture | null } = { value: null };
+  const waitingFans: WaitingTorchFans = {
+    body: fanBody,
+    sheets: [] as THREE.Mesh[],
+    kinds: [] as ('near' | 'mid')[],
+    corners: [] as THREE.Vector3[][],
+  };
 
   for (const t of GALLERY_TORCHES) {
     const inwardSign = t.side === 'left' ? 1 : -1;
@@ -712,6 +821,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         uSeed: { value: tSeed },
         uFlicker: { value: 0 },
         uOpacity: { value: isMidHall ? (t.side === 'right' ? 0.8 : 0.86) : 0.38 },
+        uMap: fanBody,
       },
       transparent: true,
       depthWrite: false,
@@ -722,13 +832,25 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     fanMats.push(mat);
 
     // 2 gently angled aisle-facing planes (no cross-hall edge-on planes that streak across close-up king cameras)
-    const geo = isMidHall ? midFanGeo : nearFanGeo;
+    const kind = isMidHall ? 'mid' : 'near';
+    const [fanWide, fanLong] = GALLERY_TORCH_FAN[kind].size;
     for (let k = 0; k < 2; k++) {
-      const sheet = new THREE.Mesh(geo, mat);
+      const sheet = new THREE.Mesh(noCardYet(), mat);
       sheet.rotation.y = (k === 0 ? -0.22 : 0.22) + inwardSign * 0.08;
       sheet.renderOrder = 6;
       sheet.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-      skipCardInsideItsNearFade(sheet, mat, AIR_FAN_NEAR_FADE_M);
+      // top left, top right, foot right, foot left: round the card, from its top edge's middle (the torch)
+      const fanCorners = [
+        new THREE.Vector3(-fanWide / 2, 0, 0),
+        new THREE.Vector3(fanWide / 2, 0, 0),
+        new THREE.Vector3(fanWide / 2, -fanLong, 0),
+        new THREE.Vector3(-fanWide / 2, -fanLong, 0),
+      ];
+      skipCardInsideItsNearFade(sheet, mat, AIR_FAN_NEAR_FADE_M, fanCorners);
+      (waitingFans.sheets as THREE.Mesh[]).push(sheet);
+      (waitingFans.kinds as ('near' | 'mid')[]).push(kind);
+      (waitingFans.corners as THREE.Vector3[][]).push(fanCorners);
+      disposables.push({ dispose: () => sheet.geometry.dispose() });
       fanGroup.add(sheet);
     }
 
@@ -736,6 +858,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     group.add(fanGroup);
     fanGroups.push(fanGroup);
   }
+  TORCH_FANS_AWAITING_CARDS.add(waitingFans);
 
   // --- 2. Drifting dust motes in each torch pool (single draw call; Blender-made point cloud) ---
   const emptyMoteGeo = new THREE.BufferGeometry();
@@ -1158,6 +1281,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     mapsReady,
     dispose: () => {
       FLOOR_DUST_BANKS_AWAITING_CARDS.delete(waitingBanks);
+      TORCH_FANS_AWAITING_CARDS.delete(waitingFans);
+      fanBody.value = null;
       for (const d of disposables) d.dispose();
     },
   };

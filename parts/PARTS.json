@@ -4528,6 +4528,18 @@
               "script": "pipeline/blender/gallery/build_soot_arc_map.py"
             },
             {
+              "path": "public/assets/gallery/air/torch_fan_cards.glb",
+              "sha256": "0f0272159f1e3d52d440b8b50016d63aaeeffdd6c30ffd7b73a16e9509289e85",
+              "bytes": 1880,
+              "script": "pipeline/blender/gallery_hall/make_torch_fan.py"
+            },
+            {
+              "path": "public/assets/gallery/air/maps/torch_fan_body.png",
+              "sha256": "4c87c75a41b5b01273ce91c68139ea34a545661013d3c76b00c86e1c302df790",
+              "bytes": 1756,
+              "script": "pipeline/blender/gallery_hall/make_torch_fan.py"
+            },
+            {
               "path": "src/world/gallery/fire/torchFire.ts",
               "sha256": "5e261de528d093b977175f2bb934d407ae36059e084254b77071413d60ffd92b",
               "bytes": 28289

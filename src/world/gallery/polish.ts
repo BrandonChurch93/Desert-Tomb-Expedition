@@ -13,8 +13,11 @@ import { GALLERY_SAND_CONE, GALLERY_TORCHES } from './spec';
 import { hash01 } from './fire/flicker';
 import {
   GALLERY_FLOOR_DUST_BANK,
+  GALLERY_TORCH_FAN,
   hangGalleryFloorDustBankCards,
+  hangGalleryTorchFanCards,
   readGalleryFloorDustBankCards,
+  readGalleryTorchFanCards,
   type GalleryFloorDustBankCards,
 } from './fire/litAir';
 import { acquireSharedFallingSandMaps, type OwnedSharedFallingSandMaps } from '../shared/fallingSandMaps';
@@ -1389,6 +1392,14 @@ AIR_MADE_READERS.push(async (files) => {
   const floorDustBank = readGalleryFloorDustBankCards(await files.model(GALLERY_FLOOR_DUST_BANK.glb));
   hangGalleryFloorDustBankCards(floorDustBank);
   return { floorDustBank };
+});
+
+// The torch light fans' cards and the map of a fan's body (parts row gallery.wall-torches-in-holders): read with the
+// rest of the made air, hung on the fans that wait for them (src/world/gallery/fire/litAir.ts)
+AIR_MADE_READERS.push(async (files) => {
+  const [scene, body] = await Promise.all([files.model(GALLERY_TORCH_FAN.glb), files.map(GALLERY_TORCH_FAN.map, false)]);
+  hangGalleryTorchFanCards(readGalleryTorchFanCards(scene, body));
+  return {};
 });
 
 const STREAM_FRAG = /* glsl */ `
