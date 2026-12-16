@@ -17,12 +17,22 @@ export type TargetKind = 'float' | 'half-float' | 'bytes';
  * The targets a browser can draw into, best first. `has` answers whether an extension is there.
  * float: RGBA16F for a sample and RGBA32F for the sum (EXT_color_buffer_float), as always.
  * half-float: RGBA16F for both (EXT_color_buffer_half_float); the sum keeps less of its small steps.
- * bytes: RGBA8 for both, which every WebGL2 browser draws into; light above 1 is cut off and dark steps show.
+ * bytes: 8 bits for both, which every WebGL2 browser draws into; light above 1 is cut off (see storedWithCurve for the dark tones).
  */
 export function pickTargets(has: (name: string) => boolean): { kind: TargetKind; sample: THREE.TextureDataType; sum: THREE.TextureDataType } {
   if (has('EXT_color_buffer_float')) return { kind: 'float', sample: THREE.HalfFloatType, sum: THREE.FloatType };
   if (has('EXT_color_buffer_half_float')) return { kind: 'half-float', sample: THREE.HalfFloatType, sum: THREE.HalfFloatType };
   return { kind: 'bytes', sample: THREE.UnsignedByteType, sum: THREE.UnsignedByteType };
+}
+
+/**
+ * Whether the linear-light targets are stored with the sRGB curve (SRGB8_ALPHA8 instead of RGBA8): bytes only.
+ * The browser then applies the curve as it writes and takes it off as it reads, so the shaders still add and grade
+ * in linear light, but the 256 steps lie where the eye needs them: about 13 times finer in the dark tones, where
+ * plain linear bytes show as bands and blocks. Float and half-float targets are never touched.
+ */
+export function storedWithCurve(kind: TargetKind): boolean {
+  return kind === 'bytes';
 }
 
 export interface SampleJitter {
@@ -145,6 +155,7 @@ export class Sampler {
     this.sumA = new THREE.WebGLRenderTarget(width, height, { ...base, type: this.targets.sum, format: THREE.RGBAFormat, depthBuffer: false });
     this.sumB = new THREE.WebGLRenderTarget(width, height, { ...base, type: this.targets.sum, format: THREE.RGBAFormat, depthBuffer: false });
     this.out = new THREE.WebGLRenderTarget(width, height, { ...base, type: THREE.UnsignedByteType, format: THREE.RGBAFormat, depthBuffer: false });
+    if (storedWithCurve(this.targets.kind)) for (const t of [this.sample, this.sumA, this.sumB]) t.texture.colorSpace = THREE.SRGBColorSpace;
     this.width = width; this.height = height;
     this.pixels = new Uint8Array(width * height * 4);
   }
