@@ -59,36 +59,42 @@ export const ESCAPE_NIGHT_BLEND_START = 0.58;
 export const ESCAPE_NIGHT_BLEND_END = 0.90;
 /** Legacy threshold export kept for callers/tests; midpoint of the smooth crossfade. */
 export const ESCAPE_NIGHT_THRESHOLD = 0.85;
-/** Spatial canyon-exit envelope (m) so the real walk crossfades smoothly instead of snapping over z=6.1..7.7. */
-export const ESCAPE_NIGHT_Z_START = 2.0;
-export const ESCAPE_NIGHT_Z_END = 16.5;
+/** Spatial underground ramp-exit envelope (m): complete the exterior day-to-night crossfade
+ *  while the player is still deep inside the lower Entry Ramp (z = -26..-12 m) so the exterior
+ *  canyon is already moonlit night when reached, eliminating any mid-canyon day-to-night snap. */
+export const ESCAPE_NIGHT_Z_START = -26.0;
+export const ESCAPE_NIGHT_Z_END = -12.0;
 
 /**
  * Smoothstep night-transition factor in [0, 1] across `progress` in
- * `[ESCAPE_NIGHT_BLEND_START, ESCAPE_NIGHT_BLEND_END]`, additionally capped by a
- * spatial canyon-exit smoothstep across `eyeZ` in `[ESCAPE_NIGHT_Z_START, ESCAPE_NIGHT_Z_END]`
- * when `eyeZ` is supplied (eliminates the single-step day-to-night snap at `f0529->f0531`
- * while keeping `escape.s12` [0.0], `escape.s13a` [z=16.98, 1.0], and `escape.s13b` [z=23.64, 1.0] unchanged).
+ * `[ESCAPE_NIGHT_BLEND_START, ESCAPE_NIGHT_BLEND_END]`, and across `eyeZ` in
+ * `[ESCAPE_NIGHT_Z_START, ESCAPE_NIGHT_Z_END]` when `eyeZ` is supplied (completes the
+ * day-to-night transition underground before the player reaches the tomb doorway, keeping
+ * `escape.s12` [z=-105.4, 0.0], `escape.s13a` [z=16.98, 1.0], and `escape.s13b` [z=23.64, 1.0] unchanged).
  */
 export function computeEscapeNightBlend(
   active: boolean,
   progress: number,
   eyeZ?: number | null,
 ): number {
-  if (!active || progress <= ESCAPE_NIGHT_BLEND_START) return 0;
-  let progressBlend = 1;
-  if (progress < ESCAPE_NIGHT_BLEND_END) {
-    const u = (progress - ESCAPE_NIGHT_BLEND_START) / (ESCAPE_NIGHT_BLEND_END - ESCAPE_NIGHT_BLEND_START);
-    progressBlend = u * u * (3 - 2 * u);
+  if (!active) return 0;
+  let progressBlend = 0;
+  if (progress > ESCAPE_NIGHT_BLEND_START) {
+    if (progress >= ESCAPE_NIGHT_BLEND_END) {
+      progressBlend = 1;
+    } else {
+      const u = (progress - ESCAPE_NIGHT_BLEND_START) / (ESCAPE_NIGHT_BLEND_END - ESCAPE_NIGHT_BLEND_START);
+      progressBlend = u * u * (3 - 2 * u);
+    }
   }
   if (eyeZ === null || eyeZ === undefined || !Number.isFinite(eyeZ)) {
     return progressBlend;
   }
   if (eyeZ <= ESCAPE_NIGHT_Z_START) return 0;
-  if (eyeZ >= ESCAPE_NIGHT_Z_END) return progressBlend;
+  if (eyeZ >= ESCAPE_NIGHT_Z_END) return 1;
   const uz = (eyeZ - ESCAPE_NIGHT_Z_START) / (ESCAPE_NIGHT_Z_END - ESCAPE_NIGHT_Z_START);
   const zBlend = uz * uz * (3 - 2 * uz);
-  return Math.min(progressBlend, zBlend);
+  return Math.max(progressBlend, zBlend);
 }
 
 export const ESCAPE_NIGHT_SPEC = {
@@ -1356,7 +1362,8 @@ export class EscapeNightAtmosphereController {
 
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity * (1 - blend);
-      const sunOff = !isMidFade;
+      const sunOff =
+        !isMidFade && (escapeProgress === undefined || escapeProgress >= ESCAPE_NIGHT_BLEND_END);
       if (s.sunVisible !== null) {
         s.sunLight.visible = sunOff ? false : s.sunVisible;
       }

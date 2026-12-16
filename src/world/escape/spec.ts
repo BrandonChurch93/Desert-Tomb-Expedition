@@ -317,8 +317,6 @@ export const ESCAPE_DUST_SHEETS: readonly EscapeDustSheetSpec[] = [
   { id: 'dust_a7_doorway_haze', areaId: '7', centre: [0.0, -2.05, -73.0], width: 3.8, height: 2.0, turnYDeg: 0, tiltXDeg: 0, baseOpacity: 0.58, driftSpeed: 0.15 },
   { id: 'dust_a4_pillars', areaId: '4', centre: [0.0, -2.55, -40.5], width: 5.2, height: 1.4, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.3, driftSpeed: 0.24 },
   { id: 'dust_a3_ramp', areaId: '3', centre: [0.0, -1.65, -14.0], width: 2.8, height: 0.9, turnYDeg: 0, tiltXDeg: -7.125, baseOpacity: 0.32, driftSpeed: 0.28 },
-  { id: 'dust_a2_front_low', areaId: '2', centre: [-0.6, -0.35, 4.2], width: 6.2, height: 1.8, turnYDeg: 5, tiltXDeg: 0, baseOpacity: 0.34, driftSpeed: 0.16 },
-  { id: 'dust_a2_canyon_floor', areaId: '2', centre: [0.2, -0.65, 11.5], width: 4.8, height: 1.3, turnYDeg: -4, tiltXDeg: 0, baseOpacity: 0.26, driftSpeed: 0.14 },
 ];
 
 /** Blinding warm canyon-mouth daylight rescue shaft (Area 2/1 exit) + overhead moonlight (config/look.json). */
