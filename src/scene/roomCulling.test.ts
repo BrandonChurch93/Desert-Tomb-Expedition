@@ -347,6 +347,23 @@ describe('room culling: shut doors', () => {
     expect(atFar).toContain('pillars');
     expect(atFar).toContain('bridge');
   });
+
+  it('localRoomOnly restricts visibility to the room(s) the eye stands in', () => {
+    const inGallery = computeRoomVisibility(centreOf('gallery'), { localRoomOnly: true });
+    expect(inGallery.zone).toBe('rooms');
+    expect(inGallery.standingIn).toEqual(['gallery']);
+    expect(inGallery.visible).toEqual(['gallery']);
+
+    const inBurial = computeRoomVisibility(centreOf('burial'), { localRoomOnly: true });
+    expect(inBurial.zone).toBe('rooms');
+    expect(inBurial.standingIn).toEqual(['burial']);
+    expect(inBurial.visible).toEqual(['burial']);
+
+    // Without localRoomOnly, gallery still sees the full open axis
+    const openGallery = computeRoomVisibility(centreOf('gallery'), {});
+    expect(openGallery.visible).toContain('keyroom');
+    expect(openGallery.visible).toContain('pillars');
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------

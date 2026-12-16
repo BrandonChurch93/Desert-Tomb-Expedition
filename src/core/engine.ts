@@ -2117,8 +2117,17 @@ export class Engine {
     const krGroup = this.blockout.keyroomUnit?.group;
     const krEntry = krGroup?.getObjectByName('keyroom_door_entry');
     const krExit = krGroup?.getObjectByName('keyroom_door_exit');
+    const isCubeCameraFace = Boolean(
+      camera.parent && (camera.parent instanceof THREE.CubeCamera || camera.parent.type === 'CubeCamera'),
+    );
     const keyRoomEntryShut = krEntry ? krEntry.position.y <= KEYROOM_DOORS.entry.shutCenterY + 1e-3 : false;
     const keyRoomExitShut = krExit ? krExit.position.y <= KEYROOM_DOORS.exit.shutCenterY + 1e-3 : false;
+    // A CubeCamera inside Gallery/Burial captures a local reflection probe for its own room; once the player is in
+    // Gallery/Burial, drawing distant rooms behind it through open doorways compiles dozens of linear-target shaders.
+    const localRoomOnly =
+      isCubeCameraFace &&
+      this.camera.position.z < CULL_ROOM_BOUNDS.gallery.max[2] - 1e-3 &&
+      this.cullEye.z < CULL_ROOM_BOUNDS.gallery.max[2] - 1e-3;
     const gates =
       m && !m.escapeActive
         ? {
@@ -2126,10 +2135,11 @@ export class Engine {
             pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0,
             keyRoomEntryShut,
             keyRoomExitShut,
+            localRoomOnly,
           }
         : m && m.escapeActive && this.blockout.escapeUnit?.isDoorwaySealLatched()
-          ? { tombDoorShut: true, keyRoomEntryShut, keyRoomExitShut }
-          : { keyRoomEntryShut, keyRoomExitShut };
+          ? { tombDoorShut: true, keyRoomEntryShut, keyRoomExitShut, localRoomOnly }
+          : { keyRoomEntryShut, keyRoomExitShut, localRoomOnly };
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],
       this.roomCullingEnabled,
