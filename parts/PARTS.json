@@ -5275,6 +5275,18 @@
             {
               "path": "public/assets/burial/mummy/mummy_orm.png",
               "sha256": "206417bd413deb63a5f67c90bc09bbcd4aa0098f265a2b3a2abf6fee63e2e22b"
+            },
+            {
+              "path": "public/assets/burial/mummy/mummy_pillow_necklaces.glb",
+              "sha256": "4cdfd1488327eec6e9c474f73a4f716ca45d852f8d3a7ff8dc67b2e79dc7e8c2"
+            },
+            {
+              "path": "public/assets/burial/mummy/mummy_beads_albedo.webp",
+              "sha256": "e3a71e1d92d6ddffd18ebd14c16fc6e17327afdb0b0f20343ee23da9982eb8a5"
+            },
+            {
+              "path": "public/assets/burial/mummy/mummy_beads_orm.webp",
+              "sha256": "b6b2f15da1167b619154f808c476a715dc684d7c640725e2a54eeec1d694171e"
             }
           ],
           "standInSha256": {
@@ -5284,9 +5296,9 @@
             "src/world/burial/spec.ts": "4c3ea776713f0cce98e8da24af2fb5781df51a08fefe298906add660699d5b41",
             "src/world/burial/textures.ts": "efa7003dafbce7552e6babadf5864c45cb17652bc231c2f87dd0c76b92fe2451"
           },
-          "note": "Blender-built wrapped pharaoh body in public/assets/burial/mummy/mummy.glb (10,410 tris, 1 draw call, 1 material, MPFB v2.0.18 CC0 base mesh) + 2048x2048 non-periodic linen PBR maps (mummy_{albedo,normal,orm}.png), loaded by src/world/burial/mummyLoader.ts (BURIAL_PROP_URLS.mummy); hides code stand-in burial_wrapped_body",
-          "sourceBranch": "candidate/burial-register-three-494p",
-          "sourceCommit": "b5fca3d58a23074952e3290044c74b854f526a49"
+          "note": "Blender-built wrapped pharaoh body in public/assets/burial/mummy/mummy.glb (10,410 tris, 1 draw call, 1 material, MPFB v2.0.18 CC0 base mesh) + 2048x2048 non-periodic linen PBR maps (mummy_{albedo,normal,orm}.png) + deterministic Python-built linen bolster pillow and draped lapis/turquoise/gold beaded chest necklaces in mummy_pillow_necklaces.glb (12,608 tris, 2 meshes, pipeline/burial/build_mummy_pillow_necklaces.py) + 128x128 baked WebP bead PBR atlas (mummy_beads_{albedo,orm}.webp), loaded by src/world/burial/mummyLoader.ts; hides code stand-in burial_wrapped_body and replaces procedural pillow/beads",
+          "sourceBranch": "candidate/burial-wrapped-body-494dz",
+          "sourceCommit": "26e1b85c1022f470719c0d579cdfd6616ecf0a5b"
         },
         {
           "unit": "burial",
