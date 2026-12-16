@@ -63,6 +63,12 @@ export const HANDS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> = {
     '/assets/hands/canvas_satchel_normal.webp',
     '/assets/hands/canvas_satchel_orm.webp',
   ],
+  'hands.belt-with-a-loop-for-the-pry-bar': [
+    '/assets/hands/belt_loop.glb',
+    '/assets/hands/belt_loop_albedo.webp',
+    '/assets/hands/belt_loop_normal.webp',
+    '/assets/hands/belt_loop_orm.webp',
+  ],
   'ramp.iron-wall-holders-for-the-walker-s-own-torch': [
     '/assets/hands/torch_holder_standing.glb',
     '/assets/hands/torch_holder_wall.glb',
