@@ -20,17 +20,20 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
-import { installLiveParseSerializer, spreadGroupWarmup } from './deferUpload';
+import { installLiveParseSerializer, spreadGroupWarmup, spreadGroupWarmupSliced } from './deferUpload';
 import { CULL_ROOM_AREA_ID, CULL_ROOM_BOUNDS, createRoomCullStack, type CullBounds, type RoomVisibility } from '../scene/roomCulling';
 import {
   CONSTANT_POINT_LIGHT_TARGET,
   ConstantPointLightPool,
   isDeepInteriorWarmupObject,
   pointLightTargetForVisibility,
+  PRE_BRIDGE_MASKED_LIGHT_AREAS,
 } from '../scene/lightCulling';
 import {
   GALLERY_ENV_WARMUP_AREAS,
   PILLARS_BRIDGE_K14_WARMUP_AREAS,
+  PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+  PILLARS_FAR_DOOR_WARMUP_AREAS,
   RoomWarmupQueue,
 } from '../scene/roomWarmup';
 import {
@@ -445,6 +448,33 @@ export class Engine {
                 await spreadGroupWarmup(r, this.scene, this.camera, obj);
               } finally {
                 if (manageLights && roomCullStack.depth() === 0) this.pointLightPool?.restore();
+              }
+              // When the player is still pre-Bridge (e.g. Hall of Pillars, where pointLightTarget
+              // is null / un-culled), also time-slice warm deep-interior deferred objects at the
+              // active un-culled light count (including textures + 4x4 PSO JIT draw) before showing
+              // so mounting them while the Pillars far door opens never triggers a single-frame stall.
+              if (
+                manageLights &&
+                roomCullStack.depth() === 0 &&
+                pointLightTargetForVisibility(
+                  this.lastRoomVisibility,
+                  this.walkSim?.state.mechanisms.escapeActive === true,
+                ) === null
+              ) {
+                await spreadGroupWarmupSliced(
+                  r,
+                  this.scene,
+                  this.camera,
+                  obj,
+                  4,
+                  undefined,
+                  () => {
+                    if (roomCullStack.depth() === 0) this.applyPointLightCullingFor(this.camera);
+                  },
+                  () => {
+                    if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
+                  },
+                );
               }
             }
           : undefined,
@@ -2097,7 +2127,11 @@ export class Engine {
   /** What the culler last applied (null before the first drawing). */
   lastRoomVisibility: RoomVisibility | null = null;
   private readonly cullEye = new THREE.Vector3();
-  private readonly pillarsFarDoorWarmup = new RoomWarmupQueue();
+  private readonly pillarsFarDoorWarmup = new RoomWarmupQueue(
+    PILLARS_FAR_DOOR_WARMUP_AREAS,
+    6,
+    PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+  );
   private readonly pillarsBridgeK14Warmup = new RoomWarmupQueue(PILLARS_BRIDGE_K14_WARMUP_AREAS, 4);
   private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 2);
   private pointLightPool: ConstantPointLightPool | null = null;
@@ -2109,6 +2143,9 @@ export class Engine {
     const target = targetOverride ?? pointLightTargetForVisibility(vis, escapeActive);
     if (target === null) {
       this.pointLightPool.restore();
+      if (this.mode === 'live' && vis && vis.standingIn.length > 0) {
+        this.pointLightPool.maskAreaLights(PRE_BRIDGE_MASKED_LIGHT_AREAS);
+      }
       return;
     }
     let drawnBounds: CullBounds[] | null = null;
@@ -2340,7 +2377,7 @@ export class Engine {
                 this.pointLightPool?.restore();
               }
             }
-            if (!warmed && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.35)) {
+            if (!warmed && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
               this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET);
               try {
                 this.pillarsBridgeK14Warmup.step(this.renderer, this.scene, cam, blockout.root);

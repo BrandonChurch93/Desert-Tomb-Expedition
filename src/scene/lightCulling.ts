@@ -14,6 +14,15 @@ import type { CullBounds, CullRoomId, RoomVisibility } from './roomCulling';
  */
 export const CONSTANT_POINT_LIGHT_TARGET = 14;
 
+/**
+ * Distant interior area IDs (Gallery '7', Burial '8', Escape '9' — all behind Key Room
+ * Door 4, > 20 m beyond Hall of Pillars) whose PointLights contribute zero illumination
+ * to pre-Bridge rooms (Camp, Front Door, Ramp, Pillars, Treasury). Masking them via
+ * `layers.mask = 0` during pre-Bridge draws prevents asynchronous room mounts from
+ * changing `NUM_POINT_LIGHTS` and invalidating Hall of Pillars / Bridge / Key Room shaders.
+ */
+export const PRE_BRIDGE_MASKED_LIGHT_AREAS: ReadonlySet<string> = new Set(['7', '8', '9']);
+
 const DEEP_INTERIOR_ROOMS = new Set<CullRoomId>([
   'bridge',
   'keyroom',
@@ -242,6 +251,38 @@ export class ConstantPointLightPool {
       totalCounted: activeReal + activePads,
     };
     return this.lastStats;
+  }
+
+  /**
+   * Hides PointLights belonging to distant interior areas (e.g. Gallery '7', Burial '8',
+   * Escape '9') while the camera is in pre-Bridge rooms (`pointLightTarget === null`) so
+   * asynchronously mounting those rooms never changes `NUM_POINT_LIGHTS` or invalidates
+   * Hall of Pillars / Bridge / Key Room shaders. All masks are restored by `restore()`.
+   */
+  maskAreaLights(areaIds: ReadonlySet<string>): void {
+    for (const pad of this.pads) {
+      pad.layers.mask = 0;
+    }
+    this.scene.traverseVisible((obj) => {
+      if ((obj as THREE.PointLight).isPointLight !== true) return;
+      if (this.padSet.has(obj)) return;
+      const light = obj as THREE.PointLight;
+      let cur: THREE.Object3D | null = light;
+      let inMaskedArea = false;
+      while (cur) {
+        const aid = cur.userData?.areaId;
+        if (typeof aid === 'string' && areaIds.has(aid)) {
+          inMaskedArea = true;
+          break;
+        }
+        cur = cur.parent;
+      }
+      if (!inMaskedArea) return;
+      if (!this.savedMasks.has(light)) {
+        this.savedMasks.set(light, light.layers.mask);
+      }
+      light.layers.mask = 0;
+    });
   }
 
   restore(): void {

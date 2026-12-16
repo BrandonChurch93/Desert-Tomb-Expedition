@@ -213,4 +213,64 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(scene.onBeforeRender).toBe(origOnBefore);
     expect(scene.onAfterRender).toBe(origOnAfter);
   });
+
+  it('re-queues warmed objects when async textures finish loading or material version changes, and pre-warms named hidden meshes', () => {
+    const { world, g5 } = makeWorld();
+    const m5 = g5.children[0] as THREE.Mesh;
+    const mat5 = m5.material as THREE.MeshStandardMaterial;
+    const asyncTex = new THREE.Texture();
+    // Image not ready yet on first step
+    mat5.map = asyncTex;
+
+    const beamGroup = new THREE.Group();
+    beamGroup.userData.areaId = '4';
+    const hiddenBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xffdd88 }),
+    );
+    hiddenBeam.name = 'pillars_mirror_beams';
+    hiddenBeam.visible = false;
+    beamGroup.add(hiddenBeam);
+    world.add(beamGroup);
+
+    const scene = new THREE.Scene();
+    scene.add(world);
+    const camera = new THREE.PerspectiveCamera();
+    const initTexture = vi.fn();
+    const compileAsync = vi.fn().mockResolvedValue(undefined);
+    let activeTarget: THREE.WebGLRenderTarget | null = null;
+    const render = vi.fn();
+    const renderer = {
+      info: { programs: [{}] }, // already populated -> progsAfter === progsBefore
+      compile: vi.fn(),
+      compileAsync,
+      initTexture,
+      getRenderTarget: () => activeTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        activeTarget = t;
+      },
+      render,
+      shadowMap: { autoUpdate: true },
+      xr: { enabled: false },
+    };
+
+    const q = new RoomWarmupQueue(['5', '6', '7', '8'], 6, ['pillars_mirror_beams']);
+    const r1 = q.step(renderer, scene, camera, world);
+    expect(r1.compiledThisFrame).toBe(5);
+    expect(initTexture).not.toHaveBeenCalled();
+    // Even though progsAfter === progsBefore, jitWarmedKeys still triggered the 4x4 PSO JIT draw
+    expect(render).toHaveBeenCalledTimes(1);
+    // Named hidden mesh visibility is restored identically
+    expect(hiddenBeam.visible).toBe(false);
+
+    // Async texture finishes loading later -> queue re-warms m5 and initializes asyncTex
+    asyncTex.image = { width: 8, height: 8 };
+    const r2 = q.step(renderer, scene, camera, world);
+    expect(r2.compiledThisFrame).toBe(1);
+    expect(initTexture).toHaveBeenCalledWith(asyncTex);
+
+    // Subsequent step is a no-op once texture is initialized
+    const r3 = q.step(renderer, scene, camera, world);
+    expect(r3).toEqual({ compiledThisFrame: 0, remaining: 0, done: true });
+  });
 });
