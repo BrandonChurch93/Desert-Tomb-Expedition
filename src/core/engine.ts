@@ -21,7 +21,14 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
 import { installLiveParseSerializer, spreadGroupWarmup, spreadGroupWarmupSliced } from './deferUpload';
-import { CULL_ROOM_AREA_ID, CULL_ROOM_BOUNDS, createRoomCullStack, type CullBounds, type RoomVisibility } from '../scene/roomCulling';
+import {
+  CULL_ROOM_AREA_ID,
+  CULL_ROOM_BOUNDS,
+  createRoomCullStack,
+  parseFarRoomCullSwitch,
+  type CullBounds,
+  type RoomVisibility,
+} from '../scene/roomCulling';
 import {
   CONSTANT_POINT_LIGHT_TARGET,
   ConstantPointLightPool,
@@ -2178,6 +2185,8 @@ export class Engine {
 
   /** Room culling switch (address: cull=off shows every room, as before the culler). */
   roomCullingEnabled = true;
+  /** Headset Burial-escape far-room cull switch (`?farRoomCull=0|false` disables; default ON in headset sessions, Ruling 538ge B7). */
+  farRoomCullEnabled = parseFarRoomCullSwitch(typeof window !== 'undefined' ? window.location.search : '');
   /** What the culler last applied (null before the first drawing). */
   lastRoomVisibility: RoomVisibility | null = null;
   private readonly cullEye = new THREE.Vector3();
@@ -2243,6 +2252,12 @@ export class Engine {
     const localRoomOnly =
       isCubeCameraFace &&
       this.cullEye.z < CULL_ROOM_BOUNDS.gallery.max[2] - 1e-3;
+    const xrCam =
+      this.farRoomCullEnabled && this.renderer.xr.isPresenting && !isCubeCameraFace && Boolean(m?.escapeActive)
+        ? (this.renderer.xr.getCamera() as THREE.ArrayCamera | undefined)
+        : undefined;
+    const headsetBurialEscapeEyes =
+      xrCam && Array.isArray(xrCam.cameras) && xrCam.cameras.length >= 2 ? xrCam.cameras : undefined;
     const gates =
       m && !m.escapeActive
         ? {
@@ -2253,8 +2268,8 @@ export class Engine {
             localRoomOnly,
           }
         : m && m.escapeActive && this.blockout.escapeUnit?.isDoorwaySealLatched()
-          ? { tombDoorShut: true, keyRoomEntryShut, keyRoomExitShut, localRoomOnly }
-          : { keyRoomEntryShut, keyRoomExitShut, localRoomOnly };
+          ? { tombDoorShut: true, keyRoomEntryShut, keyRoomExitShut, localRoomOnly, headsetBurialEscapeEyes }
+          : { keyRoomEntryShut, keyRoomExitShut, localRoomOnly, headsetBurialEscapeEyes };
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],
       this.roomCullingEnabled,

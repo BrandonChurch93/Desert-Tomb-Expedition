@@ -148,6 +148,32 @@ export interface CullGates {
   readonly keyRoomExitShut?: boolean;
   /** Restrict visibility to the room(s) the camera stands in (for local CubeCamera reflection probes). */
   readonly localRoomOnly?: boolean;
+  /**
+   * Ruling 538ge / 538gl: live stereo eye cameras passed ONLY when an immersive headset session is presenting,
+   * the night escape is active, and `?farRoomCull` is not disabled. Never set on desktop.
+   */
+  readonly headsetBurialEscapeEyes?: readonly CullCameraLike[];
+}
+
+/** Rooms eligible for the headset-only Burial-escape far-room cut (Ruling 538ge B2). Never gallery, never burial. */
+export const HEADSET_FAR_ROOM_CULL_ROOMS: readonly CullRoomId[] = ['keyroom', 'bridge', 'pillars', 'ramp'] as const;
+/** Hide when chained-doorway coverage is at or under 0.05% in BOTH eyes (Ruling 538ge B3). */
+export const HEADSET_FAR_ROOM_HIDE_PCT = 0.05;
+/** Unhide when chained-doorway coverage reaches 0.08% in EITHER eye (Ruling 538ge B3). */
+export const HEADSET_FAR_ROOM_SHOW_PCT = 0.08;
+/** Default colour of the unlit opaque quad at z = -70.2 behind the 7->6 far doorway (Ruling 538gl). */
+export const HEADSET_FAR_ROOM_BLOCKER_HEX = 0x0a0908;
+/** Plane z of the unlit opaque far-doorway blocker quad (Ruling 538gl). */
+export const HEADSET_FAR_ROOM_BLOCKER_Z = -70.2;
+
+/** Parses `?farRoomCull=0|false` off-switch (default ON in headset sessions, Ruling 538ge B7). */
+export function parseFarRoomCullSwitch(search: string | null | undefined): boolean {
+  if (!search) return true;
+  const params = new URLSearchParams(search);
+  const raw = params.get('farRoomCull');
+  if (raw === null) return true;
+  const v = raw.trim().toLowerCase();
+  return v !== '0' && v !== 'false' && v !== 'off';
 }
 
 const OUTSIDE_TOMB_DOOR: readonly CullRoomId[] = ['camp', 'front'];
@@ -257,6 +283,94 @@ const SOUTH_GALLERY_PORTALS: readonly GalleryPortal[] = [
 const NORTH_GALLERY_PORTAL: GalleryPortal = {
   box: doorwayBox('7', '8', '8', '7'),
 };
+
+/** Exact (unpadded) doorway chain from Burial toward the far rooms (Ruling 538ge B3/B4). */
+const BURIAL_FAR_DOOR_CHAIN: Readonly<Record<'keyroom' | 'bridge' | 'pillars' | 'ramp', readonly CullBounds[]>> = (() => {
+  const d87 = doorwayBox('8', '7', '7', '8', 0);
+  const d76 = doorwayBox('7', '6', '6', '7', 0);
+  const d65 = doorwayBox('6', '5', '5', '6', 0);
+  const d54 = doorwayBox('5', '4', '4', '5', 0);
+  const d43 = doorwayBox('4', '3', '3', '4', 0);
+  return {
+    keyroom: [d87, d76],
+    bridge: [d87, d76, d65],
+    pillars: [d87, d76, d65, d54],
+    ramp: [d87, d76, d65, d54, d43],
+  };
+})();
+
+/**
+ * Computes chained-doorway screen-area coverage (in percent of the eye's full viewport, 0..100) for one far room
+ * from one live eye camera using its exact projection matrix (off-centre terms included).
+ * Fails open (returns 100) if the eye camera is not a finite perspective camera.
+ */
+export function computeEyeDoorwayChainCoveragePct(
+  room: 'keyroom' | 'bridge' | 'pillars' | 'ramp',
+  camera: CullCameraLike,
+): number {
+  const mw = camera.matrixWorld.elements;
+  const view = camera.matrixWorldInverse.elements;
+  const proj = camera.projectionMatrix.elements;
+  if (mw.length < 16 || view.length < 16 || !isPlainPerspective(proj)) return 100;
+  const eye: CullVec3 = [mw[12]!, mw[13]!, mw[14]!];
+  if (!isFiniteVec(eye)) return 100;
+  const near = Math.max(1e-4, typeof camera.near === 'number' && Number.isFinite(camera.near) ? camera.near : 0.05);
+  let minX = -1;
+  let maxX = 1;
+  let minY = -1;
+  let maxY = 1;
+  for (const box of BURIAL_FAR_DOOR_CHAIN[room]) {
+    const rect = projectBoxToNdcRect(box, eye, view, proj, near);
+    if (!rect) return 0;
+    minX = Math.max(minX, rect[0]);
+    maxX = Math.min(maxX, rect[1]);
+    minY = Math.max(minY, rect[2]);
+    maxY = Math.min(maxY, rect[3]);
+    if (minX >= maxX || minY >= maxY) return 0;
+  }
+  return (((maxX - minX) * (maxY - minY)) / 4) * 100;
+}
+
+const headsetHiddenFarRooms = new Set<CullRoomId>();
+
+/** Resets headset far-room hysteresis state (for unit tests and clean session transitions). */
+export function resetHeadsetFarRoomCullState(): void {
+  headsetHiddenFarRooms.clear();
+}
+
+/**
+ * Evaluates the headset-only Burial-escape far-room cut (Ruling 538ge B1-B4, Ruling 538gl).
+ * Active ONLY when `eyes` has >= 2 live stereo cameras and the player is strictly inside Burial.
+ * On the first frame outside Burial (or when `eyes` is absent), clears hysteresis and hides nothing.
+ */
+function evaluateHeadsetFarRoomCut(
+  p: CullVec3,
+  eyes: readonly CullCameraLike[] | undefined,
+): CullRoomId[] {
+  if (!eyes || eyes.length < 2 || !insideBounds(p, CULL_ROOM_BOUNDS.burial, 0)) {
+    headsetHiddenFarRooms.clear();
+    return [];
+  }
+  const hidden: CullRoomId[] = [];
+  for (const room of HEADSET_FAR_ROOM_CULL_ROOMS) {
+    let maxCov = 0;
+    for (const eye of eyes) {
+      const cov = computeEyeDoorwayChainCoveragePct(room as 'keyroom' | 'bridge' | 'pillars' | 'ramp', eye);
+      if (cov > maxCov) maxCov = cov;
+    }
+    if (headsetHiddenFarRooms.has(room)) {
+      if (maxCov >= HEADSET_FAR_ROOM_SHOW_PCT) {
+        headsetHiddenFarRooms.delete(room);
+      } else {
+        hidden.push(room);
+      }
+    } else if (maxCov <= HEADSET_FAR_ROOM_HIDE_PCT) {
+      headsetHiddenFarRooms.add(room);
+      hidden.push(room);
+    }
+  }
+  return hidden;
+}
 
 function isPlainPerspective(p: ArrayLike<number>): boolean {
   if (p.length < 16) return false;
@@ -424,6 +538,10 @@ export interface RoomVisibility {
   readonly standingIn: readonly CullRoomId[];
   /** The rooms to draw, in the fixed order of CULL_ROOM_IDS. */
   readonly visible: readonly CullRoomId[];
+  /** Far rooms hidden by the headset-only Burial-escape visibility pass (Ruling 538ge). */
+  readonly headsetFarRoomsHidden?: readonly CullRoomId[];
+  /** Whether the unlit opaque far-doorway light blocker at z = -70.2 is shown (Ruling 538gl). */
+  readonly headsetKeyroomBlockerVisible?: boolean;
 }
 
 const ALL_VISIBLE: RoomVisibility = { zone: 'fallback', standingIn: [], visible: CULL_ROOM_IDS };
@@ -441,7 +559,10 @@ export function computeRoomVisibility(
   gates: CullGates = {},
   camera?: CullCameraLike,
 ): RoomVisibility {
-  if (!isFiniteVec(p)) return ALL_VISIBLE;
+  if (!isFiniteVec(p)) {
+    headsetHiddenFarRooms.clear();
+    return ALL_VISIBLE;
+  }
   const standingIn = roomsAtPosition(p);
   if (standingIn.length > 0) {
     if (gates.localRoomOnly) {
@@ -454,8 +575,26 @@ export function computeRoomVisibility(
     if (camera && wanted.has('gallery') && !isGalleryVisibleFromCamera(camera, gates)) {
       wanted.delete('gallery');
     }
-    return { zone: 'rooms', standingIn, visible: CULL_ROOM_IDS.filter((id) => wanted.has(id)) };
+    const headsetFarRoomsHidden = evaluateHeadsetFarRoomCut(p, gates.headsetBurialEscapeEyes);
+    const actuallyHidden: CullRoomId[] = [];
+    for (const room of headsetFarRoomsHidden) {
+      if (room !== 'gallery' && !standingIn.includes(room) && wanted.delete(room)) {
+        actuallyHidden.push(room);
+      }
+    }
+    const visible = CULL_ROOM_IDS.filter((id) => wanted.has(id));
+    if (actuallyHidden.length > 0) {
+      return {
+        zone: 'rooms',
+        standingIn,
+        visible,
+        headsetFarRoomsHidden: actuallyHidden,
+        headsetKeyroomBlockerVisible: actuallyHidden.includes('keyroom'),
+      };
+    }
+    return { zone: 'rooms', standingIn, visible };
   }
+  headsetHiddenFarRooms.clear();
   if (insideBounds(p, OUTDOOR_BOUNDS)) {
     return { zone: 'outdoor', standingIn: [], visible: CULL_ROOM_IDS.filter((id) => OUTDOOR_VISIBILITY.includes(id)) };
   }
@@ -553,12 +692,16 @@ export function applyRoomVisibility(
   enabled = true,
   gates: CullGates = {},
   camera?: CullCameraLike,
+  farDoorwayBlocker?: { visible: boolean } | null,
 ): RoomVisibility {
   const result = enabled ? computeRoomVisibility(p, gates, camera) : ALL_VISIBLE;
   for (const id of CULL_ROOM_IDS) {
     const g = groups[id];
     if (!g) continue;
     setSubtreeDrawn(g, result.visible.includes(id));
+  }
+  if (farDoorwayBlocker) {
+    farDoorwayBlocker.visible = Boolean(enabled && result.headsetKeyroomBlockerVisible);
   }
   const galleryGroup = groups.gallery;
   if (galleryGroup) {
