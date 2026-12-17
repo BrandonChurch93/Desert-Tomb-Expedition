@@ -227,11 +227,96 @@ const DOORWAY_HAZE_FRAG = /* glsl */ `
   }
 `;
 
+export interface BurialFireCullCamera {
+  readonly projectionMatrix?: { readonly elements: ArrayLike<number> };
+  readonly matrixWorldInverse?: { readonly elements: ArrayLike<number> };
+  readonly cameras?: readonly BurialFireCullCamera[];
+}
+
+export interface BurialFireCullGates {
+  readonly tombDoorShut?: boolean;
+  readonly pillarsFarDoorShut?: boolean;
+}
+
+/**
+ * Padded Burial south doorway portal box (actual opening: x in [-1.1, +1.1], y in [-3.5, -1.0], z = -105.0).
+ * Generous padding (+0.35 m X per side, +0.25 m Y, +0.3 m Z) guarantees the fire turns on before the doorway
+ * enters any eye frustum on inward approach or escape look-back (zero pop).
+ */
+export const BURIAL_FIRE_DOORWAY_PORTAL_BOX = new THREE.Box3(
+  new THREE.Vector3(-1.45, -3.65, -105.3),
+  new THREE.Vector3(1.45, -0.75, -104.7),
+);
+
+/** South Z threshold inside which the viewer is inside Burial or within 0.8 m of the south doorway. */
+export const BURIAL_FIRE_INSIDE_Z_THRESHOLD = -104.2;
+
+/** South Z limit beyond which (Bridge/Pillars/Ramp/Front/Camp) Burial fire cannot show through the doorway. */
+export const BURIAL_FIRE_MAX_OUTSIDE_Z = -63.0;
+
+const _cullProj = new THREE.Matrix4();
+const _cullView = new THREE.Matrix4();
+const _cullProjScreen = new THREE.Matrix4();
+const _cullFrustum = new THREE.Frustum();
+
+function cameraSeesBurialDoorway(cam: BurialFireCullCamera | null | undefined): boolean {
+  if (!cam) return false;
+  if (Array.isArray(cam.cameras) && cam.cameras.length > 0) {
+    for (const eyeCam of cam.cameras) {
+      if (cameraSeesBurialDoorway(eyeCam)) return true;
+    }
+    return false;
+  }
+  if (!cam.projectionMatrix?.elements || !cam.matrixWorldInverse?.elements) return true;
+  _cullProj.fromArray(cam.projectionMatrix.elements);
+  _cullView.fromArray(cam.matrixWorldInverse.elements);
+  _cullProjScreen.multiplyMatrices(_cullProj, _cullView);
+  _cullFrustum.setFromProjectionMatrix(_cullProjScreen);
+  return _cullFrustum.intersectsBox(BURIAL_FIRE_DOORWAY_PORTAL_BOX);
+}
+
+/**
+ * Pure visibility predicate for the Burial chamber fire & haze group (Ruling 538ix):
+ * - Oil not lit: never drawn.
+ * - Inside Burial (or within 0.8 m of its south doorway): always drawn when lit.
+ * - Outside Burial: drawn only when no intervening door blocks the corridor, within Gallery/Key Room range,
+ *   and at least one active camera/eye frustum intersects the padded south doorway portal box (zero pop).
+ */
+export function shouldDrawBurialTrenchFire(
+  lit: boolean,
+  eye?: readonly [number, number, number] | null,
+  camera?: BurialFireCullCamera | null,
+  extraCameras?: readonly BurialFireCullCamera[] | null,
+  gates?: BurialFireCullGates | null,
+): boolean {
+  if (!lit) return false;
+  if (!eye) return true;
+  const z = eye[2];
+  if (z <= BURIAL_FIRE_INSIDE_Z_THRESHOLD) return true;
+  if (gates?.tombDoorShut && z > 0) return false;
+  if (gates?.pillarsFarDoorShut && z > -45) return false;
+  if (z > BURIAL_FIRE_MAX_OUTSIDE_Z) return false;
+  if (extraCameras && extraCameras.length > 0) {
+    for (const eyeCam of extraCameras) {
+      if (cameraSeesBurialDoorway(eyeCam)) return true;
+    }
+    return false;
+  }
+  if (!camera) return true;
+  return cameraSeesBurialDoorway(camera);
+}
+
 export interface BurialTrenchFireRig {
   readonly group: THREE.Group;
   /** Number of tongues (each drawn twice: heart and body). */
   readonly tongueCount: number;
   setLit(lit: boolean, heat?: number): void;
+  setViewer(
+    eye?: readonly [number, number, number] | null,
+    camera?: BurialFireCullCamera | null,
+    extraCameras?: readonly BurialFireCullCamera[] | null,
+    gates?: BurialFireCullGates | null,
+  ): void;
   update(timeS: number): void;
   dispose(): void;
 }
@@ -471,19 +556,43 @@ export function createBurialTrenchFire(
   }
 
   let lit = true;
+  let viewerEye: readonly [number, number, number] | null = null;
+  let viewerCamera: BurialFireCullCamera | null = null;
+  let viewerExtraCameras: readonly BurialFireCullCamera[] | null = null;
+  let viewerGates: BurialFireCullGates | null = null;
+
+  const syncDrawn = (): void => {
+    const wasDrawn = group.visible;
+    const drawn = shouldDrawBurialTrenchFire(lit, viewerEye, viewerCamera, viewerExtraCameras, viewerGates);
+    group.visible = drawn;
+    group.scale.setScalar(lit ? 1 : 0);
+    for (const child of group.children) {
+      child.frustumCulled = true;
+    }
+    if (drawn && !wasDrawn) {
+      group.updateMatrixWorld(true);
+    }
+  };
+
   return {
     group,
     tongueCount: tongues.length,
     setLit(next: boolean, heat = 1): void {
       lit = next;
-      group.visible = true;
-      group.scale.setScalar(lit ? 1 : 0);
-      // Disable frustum culling only while scale=0 (unlit) so the 3 fire/haze shaders compile before burial_lit
-      // (0 new shaders at f0437), and restore default frustum culling when lit for pixel-identical rendering.
-      for (const child of group.children) {
-        child.frustumCulled = lit;
-      }
+      syncDrawn();
       for (const m of materials) m.uniforms.uHeat.value = lit ? heat : 0;
+    },
+    setViewer(
+      eye?: readonly [number, number, number] | null,
+      camera?: BurialFireCullCamera | null,
+      extraCameras?: readonly BurialFireCullCamera[] | null,
+      gates?: BurialFireCullGates | null,
+    ): void {
+      viewerEye = eye ?? null;
+      viewerCamera = camera ?? null;
+      viewerExtraCameras = extraCameras ?? null;
+      viewerGates = gates ?? null;
+      syncDrawn();
     },
     update(timeS: number): void {
       if (!lit) return;

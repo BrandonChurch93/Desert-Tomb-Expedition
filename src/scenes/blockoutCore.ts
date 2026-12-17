@@ -1922,7 +1922,14 @@ export class BlockoutSceneCore {
       const area = this.areas.get(CULL_ROOM_AREA_ID[id]);
       if (area) groups[id] = area.group;
     }
-    return applyRoomVisibility(groups, eye, enabled, gates, camera, this.farDoorwayBlocker);
+    const result = applyRoomVisibility(groups, eye, enabled, gates, camera, this.farDoorwayBlocker);
+    this.burialUnit?.setFireViewer(
+      enabled ? eye : null,
+      enabled ? camera : null,
+      enabled ? gates.headsetBurialEscapeEyes : null,
+      gates,
+    );
+    return result;
   }
 
   syncHeroMechanisms(): void {

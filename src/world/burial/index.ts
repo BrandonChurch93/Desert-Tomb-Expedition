@@ -28,7 +28,12 @@ import { loadBurialCanopicJarsAsset, type LoadedBurialCanopicJars } from './cham
 import { loadBurialSmokeVeilAsset } from './chamber/smokeVeilAsset';
 import { loadBurialChamberHazeAsset, type LoadedBurialChamberHazeAsset } from './chamber/chamberHazeAsset';
 import { loadBurialDoorwayHazeAsset, type LoadedBurialDoorwayHazeAsset } from './chamber/doorwayHazeAsset';
-import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
+import {
+  createBurialTrenchFire,
+  type BurialFireCullCamera,
+  type BurialFireCullGates,
+  type BurialTrenchFireRig,
+} from './chamber/fire';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
@@ -64,6 +69,12 @@ export interface BurialUnitResult {
   readonly mummyReady: Promise<LoadedBurialMummyProps | null>;
   readonly setMaskTaken: (taken: boolean) => void;
   readonly setFiresLit: (lit: boolean) => void;
+  readonly setFireViewer: (
+    eye?: readonly [number, number, number] | null,
+    camera?: BurialFireCullCamera | null,
+    extraCameras?: readonly BurialFireCullCamera[] | null,
+    gates?: BurialFireCullGates | null,
+  ) => void;
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => BurialBudgetStats;
@@ -122,7 +133,24 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let lastTime = 0;
   let builtChamber: LoadedBurialChamber | null = null;
   let trenchFire: BurialTrenchFireRig | null = null;
+  let fireViewerEye: readonly [number, number, number] | null = null;
+  let fireViewerCamera: BurialFireCullCamera | null = null;
+  let fireViewerExtraCameras: readonly BurialFireCullCamera[] | null = null;
+  let fireViewerGates: BurialFireCullGates | null = null;
   let disposed = false;
+
+  const setFireViewer = (
+    eye?: readonly [number, number, number] | null,
+    camera?: BurialFireCullCamera | null,
+    extraCameras?: readonly BurialFireCullCamera[] | null,
+    gates?: BurialFireCullGates | null,
+  ): void => {
+    fireViewerEye = eye ?? null;
+    fireViewerCamera = camera ?? null;
+    fireViewerExtraCameras = extraCameras ?? null;
+    fireViewerGates = gates ?? null;
+    trenchFire?.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
+  };
   const tmpMatrix = new THREE.Matrix4();
 
   const applyFireState = (t: number): void => {
@@ -640,6 +668,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             });
             built.sarcophagusLid.add(loaded.lid);
             trenchFire = createBurialTrenchFire(seed, smokeVeilLoaded, chamberHazeLoaded, doorwayHazeLoaded);
+            trenchFire.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
             group.add(trenchFire.group);
             applyFireState(lastTime);
             return loaded;
@@ -747,6 +776,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     setLidSlide,
     setMaskTaken,
     setFiresLit,
+    setFireViewer,
     update,
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
