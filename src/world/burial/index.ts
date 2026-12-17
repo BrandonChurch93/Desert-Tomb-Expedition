@@ -37,6 +37,10 @@ import {
 import { getSharedFlameMaps } from '../../hands/flameMaps';
 import { BURIAL_GARLANDS_LOADED_NAME } from './garlandsLoader';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
+import {
+  collectUniqueTexturesFromRoots,
+  createBurialEscapeTextureController,
+} from './escapeTextureRelease';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -75,6 +79,15 @@ export interface BurialUnitResult {
     extraCameras?: readonly BurialFireCullCamera[] | null,
     gates?: BurialFireCullGates | null,
   ) => void;
+  /** Release invisible Burial textures during escape and queue 1-map/frame walk-back uploads (Ruling 538jf). */
+  readonly syncEscapeTextures: (
+    eyeZ: number,
+    escapeActive: boolean,
+    burialRoomVisible: boolean,
+    doorwaySealed?: boolean,
+  ) => void;
+  /** Uploads at most ONE queued Burial texture per drawn frame on walk-back (Ruling 538jf). */
+  readonly pumpEscapeTextureUpload: (renderer: Pick<THREE.WebGLRenderer, 'initTexture'> | null | undefined) => boolean;
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => BurialBudgetStats;
@@ -130,6 +143,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   });
 
   let isFiresLit = options.firesLit ?? true;
+  let isMaskTaken = false;
   let lastTime = 0;
   let builtChamber: LoadedBurialChamber | null = null;
   let trenchFire: BurialTrenchFireRig | null = null;
@@ -138,7 +152,6 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let fireViewerExtraCameras: readonly BurialFireCullCamera[] | null = null;
   let fireViewerGates: BurialFireCullGates | null = null;
   let disposed = false;
-
   const setFireViewer = (
     eye?: readonly [number, number, number] | null,
     camera?: BurialFireCullCamera | null,
@@ -151,6 +164,10 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     fireViewerGates = gates ?? null;
     trenchFire?.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
   };
+  const escapeTexCtrl = createBurialEscapeTextureController();
+  let lastEscapeEyeZ = -110;
+  let lastEscapeActive = false;
+  let lastBurialRoomVisible = true;
   const tmpMatrix = new THREE.Matrix4();
 
   const applyFireState = (t: number): void => {
@@ -403,6 +420,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const update = (t: number): void => {
     lastTime = t;
+    escapeTexCtrl.allowOneUploadThisFrame();
     refineDaisCanopicJars();
     applyFireState(t);
 
@@ -552,15 +570,16 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const syncSarcophagusInteriorVisibility = (): void => {
     const open = lidSlideFrac > 0.001;
+    const interiorResident = escapeTexCtrl.getBucketStatus('sarcophagusInterior') === 'resident';
     // Keep sarcophagusRevealLight.visible=true and gate intensity so opening the lid never changes NUM_POINT_LIGHTS.
     sarcophagusRevealLight.intensity = lidSlideFrac * 1.85;
     if (loadedMummy) {
-      loadedMummy.mummy.root.visible = open;
-      loadedMummy.garlands.root.visible = open;
+      loadedMummy.mummy.root.visible = open && interiorResident;
+      loadedMummy.garlands.root.visible = open && interiorResident;
     }
-    if (loadedMask) loadedMask.root.visible = open;
+    if (loadedMask) loadedMask.root.visible = open && !isMaskTaken;
     const garlands = group.getObjectByName(BURIAL_GARLANDS_LOADED_NAME);
-    if (garlands) garlands.visible = open;
+    if (garlands) garlands.visible = open && interiorResident;
     const adornments = group.getObjectByName('burial_mummy_garlands_and_beads');
     if (adornments) adornments.visible = open;
     const neck = group.getObjectByName('burial_mask_gold_neck');
@@ -591,7 +610,53 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   /** Detaches/hides the resting hero gold burial mask when picked up by the walker. */
   const setMaskTaken = (taken: boolean): void => {
+    isMaskTaken = taken;
     built.maskGroup.visible = !taken;
+    escapeTexCtrl.syncState({
+      escapeActive: lastEscapeActive,
+      maskTaken: isMaskTaken,
+      eyeZ: lastEscapeEyeZ,
+      burialRoomVisible: lastBurialRoomVisible,
+    });
+  };
+
+  const applyEscapeInteriorVisibility = (): void => {
+    const open = lidSlideFrac > 0.001;
+    const interiorResident = escapeTexCtrl.getBucketStatus('sarcophagusInterior') === 'resident';
+    if (loadedMummy) {
+      loadedMummy.mummy.root.visible = open && interiorResident;
+      loadedMummy.garlands.root.visible = open && interiorResident;
+    }
+    const garlands = group.getObjectByName(BURIAL_GARLANDS_LOADED_NAME);
+    if (garlands) garlands.visible = open && interiorResident;
+  };
+
+  const syncEscapeTextures = (
+    eyeZ: number,
+    escapeActive: boolean,
+    burialRoomVisible: boolean,
+    doorwaySealed = false,
+  ): void => {
+    lastEscapeEyeZ = eyeZ;
+    lastEscapeActive = escapeActive;
+    lastBurialRoomVisible = burialRoomVisible;
+    escapeTexCtrl.syncState({
+      escapeActive,
+      maskTaken: isMaskTaken,
+      eyeZ,
+      burialRoomVisible,
+      doorwaySealed,
+    });
+    applyEscapeInteriorVisibility();
+  };
+
+  const pumpEscapeTextureUpload = (
+    renderer: Pick<THREE.WebGLRenderer, 'initTexture'> | null | undefined,
+  ): boolean => {
+    escapeTexCtrl.allowOneUploadThisFrame();
+    const uploaded = escapeTexCtrl.pumpOneUpload(renderer);
+    if (uploaded) applyEscapeInteriorVisibility();
+    return uploaded;
   };
 
   const setFiresLit = (lit: boolean): void => {
@@ -670,6 +735,17 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             trenchFire = createBurialTrenchFire(seed, smokeVeilLoaded, chamberHazeLoaded, doorwayHazeLoaded);
             trenchFire.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
             group.add(trenchFire.group);
+            const chamberTextures = collectUniqueTexturesFromRoots([
+              loaded.group,
+              loaded.lid,
+              group.getObjectByName('burial_oil_basins'),
+              group.getObjectByName('burial_chests_wood'),
+              group.getObjectByName('burial_canopic_jars_alabaster'),
+            ]);
+            for (const extra of [smokeVeilLoaded?.map, chamberHazeLoaded?.map, doorwayHazeLoaded?.map]) {
+              if (extra) chamberTextures.push(extra);
+            }
+            escapeTexCtrl.registerBucketTextures('chamber', chamberTextures);
             applyFireState(lastTime);
             return loaded;
           })
@@ -711,6 +787,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               return null;
             }
             loadedMask = loaded;
+            escapeTexCtrl.registerBucketTextures('mask', collectUniqueTexturesFromRoots([loaded.root]));
             syncSarcophagusInteriorVisibility();
             return loaded;
           })
@@ -731,6 +808,14 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               return null;
             }
             loadedMummy = loaded;
+            escapeTexCtrl.registerBucketTextures(
+              'sarcophagusInterior',
+              collectUniqueTexturesFromRoots([loaded.mummy.root, loaded.garlands.root]),
+            );
+            escapeTexCtrl.registerBucketTextures(
+              'chamber',
+              collectUniqueTexturesFromRoots([loaded.treasurePiles.root]),
+            );
             syncSarcophagusInteriorVisibility();
             return loaded;
           })
@@ -742,6 +827,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const dispose = (): void => {
     disposed = true;
+    escapeTexCtrl.clear();
     for (const m of refinedPropMats) m.dispose();
     refinedPropMats.length = 0;
     loadedMask?.dispose();
@@ -777,6 +863,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     setMaskTaken,
     setFiresLit,
     setFireViewer,
+    syncEscapeTextures,
+    pumpEscapeTextureUpload,
     update,
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
