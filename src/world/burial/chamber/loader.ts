@@ -1310,10 +1310,15 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
   for (const [meshName, def] of Object.entries(manifest.meshes)) {
     const gltf = await gltfLoader.loadAsync(`${base}/${def.glb}`);
     const target = def.moves ? lid : group;
+    let sealedStarFrieze = false;
     gltf.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       const srcName = (m.material as THREE.Material).name;
+      if (meshName === 'burial_chamber' && srcName === 'burial_star') {
+        sealBurialStarFriezeSeam(m.geometry);
+        sealedStarFrieze = true;
+      }
       const mat = materials.get(srcName);
       (m.material as THREE.Material).dispose();
       if (mat) m.material = mat;
@@ -1337,6 +1342,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       };
       disposables.push(m.geometry);
     });
+    if (meshName === 'burial_chamber' && !sealedStarFrieze) {
+      throw new Error('loadBurialChamber: burial_star mesh missing from burial_chamber.glb');
+    }
     gltf.scene.name = meshName;
     target.add(gltf.scene);
     triangles += def.triangles;
@@ -1577,4 +1585,86 @@ varying vec3 vDiskWorldNormal;`,
       for (const d of disposables) d.dispose();
     },
   };
+}
+
+/**
+ * Seals the Burial upper frieze seam at load time by extending the 8 bottom wall
+ * vertices of the burial_star mesh down behind burial_trim (y = -0.50 -> -0.78)
+ * and outward by 2 mm along the wall normal so no sky/clear-colour pixel leaks
+ * through the uncapped south trim or wall T-junctions. Linearly extrapolates uv
+ * and uv1 from each vertex's matching top edge vertex so the visible frieze above
+ * y = -0.50 keeps identical UVs. Fails loudly if moved count !== 8.
+ */
+export function sealBurialStarFriezeSeam(geometry: THREE.BufferGeometry): number {
+  const pos = geometry.getAttribute('position');
+  const norm = geometry.getAttribute('normal');
+  if (!pos || !norm) {
+    throw new Error('sealBurialStarFriezeSeam: geometry missing position or normal attribute');
+  }
+  const uv = geometry.getAttribute('uv');
+  const uv1 = geometry.getAttribute('uv1');
+  const TARGET_Y = -0.78;
+  const OUTWARD_M = 0.002;
+  let moved = 0;
+
+  for (let i = 0; i < pos.count; i++) {
+    const ny = norm.getY(i);
+    const y0 = pos.getY(i);
+    if (Math.abs(ny) >= 0.01 || Math.abs(y0 - -0.5) >= 0.001) continue;
+
+    const x0 = pos.getX(i);
+    const z0 = pos.getZ(i);
+    const nx = norm.getX(i);
+    const nz = norm.getZ(i);
+
+    // Find matching top wall vertex on the same vertical edge for exact UV extrapolation
+    let topIdx = -1;
+    for (let j = 0; j < pos.count; j++) {
+      if (
+        pos.getY(j) > 0.5 &&
+        Math.abs(pos.getX(j) - x0) < 0.01 &&
+        Math.abs(pos.getZ(j) - z0) < 0.01 &&
+        Math.abs(norm.getX(j) - nx) < 0.05 &&
+        Math.abs(norm.getY(j) - ny) < 0.05 &&
+        Math.abs(norm.getZ(j) - nz) < 0.05
+      ) {
+        topIdx = j;
+        break;
+      }
+    }
+    if (topIdx >= 0) {
+      const yTop = pos.getY(topIdx);
+      const scale = (TARGET_Y - yTop) / (y0 - yTop);
+      if (uv) {
+        uv.setXY(
+          i,
+          uv.getX(topIdx) + (uv.getX(i) - uv.getX(topIdx)) * scale,
+          uv.getY(topIdx) + (uv.getY(i) - uv.getY(topIdx)) * scale,
+        );
+      }
+      if (uv1) {
+        uv1.setXY(
+          i,
+          uv1.getX(topIdx) + (uv1.getX(i) - uv1.getX(topIdx)) * scale,
+          uv1.getY(topIdx) + (uv1.getY(i) - uv1.getY(topIdx)) * scale,
+        );
+      }
+    }
+
+    // Move 2 mm outward along both wall-normal and corner axes so vertical wall corners stay watertight
+    const dx = x0 < 0 ? -OUTWARD_M : OUTWARD_M;
+    const dz = z0 < -108.75 ? -OUTWARD_M : OUTWARD_M;
+    pos.setXYZ(i, x0 + dx, TARGET_Y, z0 + dz);
+    moved++;
+  }
+
+  if (moved !== 8) {
+    throw new Error(`sealBurialStarFriezeSeam: expected 8 bottom wall vertices, moved ${moved}`);
+  }
+  pos.needsUpdate = true;
+  if (uv) uv.needsUpdate = true;
+  if (uv1) uv1.needsUpdate = true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return moved;
 }

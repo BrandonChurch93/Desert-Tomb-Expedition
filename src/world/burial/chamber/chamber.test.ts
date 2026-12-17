@@ -11,6 +11,7 @@ import {
   burialChamberWithinBudget,
   burialLightIntensity,
   hideBurialChamberStaging,
+  sealBurialStarFriezeSeam,
   type BurialChamberManifest,
 } from './loader';
 
@@ -209,5 +210,113 @@ describe('public/assets/burial/chamber (Area 8 hall and sarcophagus, built in Bl
     expect(await unit.chamberReady).toBeNull();
     expect(unit.meshes.every((m) => m.userData.hiddenBy === undefined)).toBe(true);
     unit.dispose();
+  });
+
+  it('seals the burial_star frieze seam at load time and fails loudly if moved count !== 8', () => {
+    const buf = readFileSync(resolve(DIR, 'burial_chamber.glb'));
+    const jsonLen = buf.readUInt32LE(12);
+    const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8')) as {
+      meshes: { primitives: { attributes: Record<string, number>; material: number }[] }[];
+      materials: { name: string }[];
+      accessors: { bufferView: number; byteOffset?: number; count: number; type: string }[];
+      bufferViews: { byteOffset?: number }[];
+    };
+    const binStart = 20 + jsonLen + 8;
+    const starMatIdx = json.materials.findIndex((m) => m.name === 'burial_star');
+    expect(starMatIdx).toBeGreaterThanOrEqual(0);
+    const prim = json.meshes[0].primitives.find((p) => p.material === starMatIdx);
+    expect(prim).toBeDefined();
+
+    const readFloatAttr = (accIdx: number, itemSize: number): Float32Array => {
+      const acc = json.accessors[accIdx];
+      const bv = json.bufferViews[acc.bufferView];
+      const start = binStart + (bv.byteOffset ?? 0) + (acc.byteOffset ?? 0);
+      const out = new Float32Array(acc.count * itemSize);
+      for (let i = 0; i < out.length; i++) out[i] = buf.readFloatLE(start + i * 4);
+      return out;
+    };
+
+    const makeStarGeo = (): THREE.BufferGeometry => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.POSITION, 3), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.NORMAL, 3), 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.TEXCOORD_0, 2), 2));
+      g.setAttribute('uv1', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.TEXCOORD_1, 2), 2));
+      return g;
+    };
+
+    const geo = makeStarGeo();
+    const posBefore = Float32Array.from(geo.getAttribute('position').array as Float32Array);
+    const uvBefore = Float32Array.from(geo.getAttribute('uv').array as Float32Array);
+    const uv1Before = Float32Array.from(geo.getAttribute('uv1').array as Float32Array);
+    const norm = geo.getAttribute('normal');
+
+    const moved = sealBurialStarFriezeSeam(geo);
+    expect(moved).toBe(8);
+
+    const pos = geo.getAttribute('position');
+    const uv = geo.getAttribute('uv');
+    const uv1 = geo.getAttribute('uv1');
+    let west = 0;
+    let east = 0;
+    let north = 0;
+    let south = 0;
+    let untouchedTop = 0;
+
+    for (let i = 0; i < pos.count; i++) {
+      const y0 = posBefore[i * 3 + 1];
+      const ny = norm.getY(i);
+      if (Math.abs(ny) < 0.01 && Math.abs(y0 - -0.5) < 0.001) {
+        // Bottom wall vertex: extended to y = -0.78 and nudged 2 mm outward along wall normal
+        expect(pos.getY(i)).toBeCloseTo(-0.78, 5);
+        const nx = norm.getX(i);
+        const nz = norm.getZ(i);
+        if (nx > 0.5) {
+          expect(pos.getX(i)).toBeCloseTo(-3.127, 5);
+          west++;
+        } else if (nx < -0.5) {
+          expect(pos.getX(i)).toBeCloseTo(3.127, 5);
+          east++;
+        } else if (nz > 0.5) {
+          expect(pos.getZ(i)).toBeCloseTo(-112.502, 5);
+          north++;
+        } else if (nz < -0.5) {
+          expect(pos.getZ(i)).toBeCloseTo(-105.018, 5);
+          south++;
+        }
+      } else {
+        // Top wall & ceiling vertices must be completely untouched
+        expect(pos.getX(i)).toBe(posBefore[i * 3]);
+        expect(pos.getY(i)).toBe(posBefore[i * 3 + 1]);
+        expect(pos.getZ(i)).toBe(posBefore[i * 3 + 2]);
+        expect(uv.getX(i)).toBe(uvBefore[i * 2]);
+        expect(uv.getY(i)).toBe(uvBefore[i * 2 + 1]);
+        expect(uv1.getX(i)).toBe(uv1Before[i * 2]);
+        expect(uv1.getY(i)).toBe(uv1Before[i * 2 + 1]);
+        untouchedTop++;
+      }
+    }
+    expect({ west, east, north, south, untouchedTop }).toEqual({
+      west: 2,
+      east: 2,
+      north: 2,
+      south: 2,
+      untouchedTop: 12,
+    });
+
+    // Fail loudly if moved count !== 8 (0 on already-sealed geo, 7 if one bottom vertex is shifted)
+    expect(() => sealBurialStarFriezeSeam(geo)).toThrow(/expected 8 bottom wall vertices, moved 0/);
+    const geo7 = makeStarGeo();
+    const p7 = geo7.getAttribute('position');
+    const n7 = geo7.getAttribute('normal');
+    for (let i = 0; i < p7.count; i++) {
+      if (Math.abs(n7.getY(i)) < 0.01 && Math.abs(p7.getY(i) - -0.5) < 0.001) {
+        p7.setY(i, -0.4);
+        break;
+      }
+    }
+    expect(() => sealBurialStarFriezeSeam(geo7)).toThrow(/expected 8 bottom wall vertices, moved 7/);
+    geo.dispose();
+    geo7.dispose();
   });
 });
