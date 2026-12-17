@@ -277,6 +277,8 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king6-mpfb',
     sourceCommit: '1e65f4e',
     glb: 'king6/king6.glb',
+    roughGlb: 'king6/king6_light.glb',
+    lodSwitchM: [10.0, 11.5],
     albedo: 'king6/king6_albedo.webp',
     normal: 'king6/king6_normal.webp',
     orm: 'king6/king6_orm.webp',
@@ -294,6 +296,8 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king2-mpfb',
     sourceCommit: '65ce467',
     glb: 'king2/king2.glb',
+    roughGlb: 'king2/king2_light.glb',
+    lodSwitchM: [10.0, 11.5],
     albedo: 'king2/king2_albedo.webp',
     normal: 'king2/king2_normal.webp',
     orm: 'king2/king2_orm.webp',
@@ -311,6 +315,8 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king3-mpfb',
     sourceCommit: 'de37ed9',
     glb: 'king3/king3.glb',
+    roughGlb: 'king3/king3_light.glb',
+    lodSwitchM: [10.0, 11.5],
     albedo: 'king3/maps/king3_albedo.webp',
     normal: 'king3/maps/king3_normal.webp',
     orm: 'king3/maps/king3_orm.webp',
@@ -337,6 +343,8 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king4-mpfb',
     sourceCommit: 'dd85b59',
     glb: 'king4/king4.glb',
+    roughGlb: 'king4/king4_light.glb',
+    lodSwitchM: [10.0, 11.5],
     albedo: 'king4/maps/king4_albedo.webp',
     normal: 'king4/maps/king4_normal.webp',
     orm: 'king4/maps/king4_orm.webp',
@@ -362,6 +370,8 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king8-mpfb',
     sourceCommit: '7062ae9',
     glb: 'king8/king8.glb',
+    roughGlb: 'king8/king8_light.glb',
+    lodSwitchM: [10.0, 11.5],
     albedo: 'king8/king8_albedo.webp',
     normal: 'king8/king8_normal.webp',
     orm: 'king8/king8_orm.webp',
@@ -381,6 +391,8 @@ export const IN_WORK_KINGS: readonly InWorkKingSpec[] = [
     sourceBranch: 'origin/agent/king5-mpfb',
     sourceCommit: '91bca6b',
     glb: 'king5/king5.glb',
+    roughGlb: 'king5/king5_light.glb',
+    lodSwitchM: [10.0, 11.5],
     albedo: 'king5/maps/king5_albedo.webp',
     normal: 'king5/maps/king5_normal.webp',
     orm: 'king5/maps/king5_orm.webp',
@@ -973,11 +985,15 @@ async function loadSingleKing(
 
   let lowGeom: THREE.BufferGeometry | undefined;
   if (roughGltf) {
-    roughGltf.scene.traverse((obj) => {
-      if (!lowGeom && obj instanceof THREE.Mesh && obj.geometry) {
-        lowGeom = obj.geometry;
-      }
-    });
+    if (spec.roughGlb?.endsWith('_light.glb')) {
+      lowGeom = prepareLightKingGeometry(roughGltf) ?? undefined;
+    } else {
+      roughGltf.scene.traverse((obj) => {
+        if (!lowGeom && obj instanceof THREE.Mesh && obj.geometry) {
+          lowGeom = obj.geometry;
+        }
+      });
+    }
     if (lowGeom) {
       if (!lowGeom.attributes.uv1 && lowGeom.attributes.uv) {
         lowGeom.setAttribute('uv1', lowGeom.attributes.uv);

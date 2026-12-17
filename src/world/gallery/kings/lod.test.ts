@@ -5,10 +5,16 @@ import { describe, expect, it, afterEach } from 'vitest';
 import {
   detectKingsLightFlag,
   detectStandaloneHeadset,
+  getKingLodSnapshot,
   isKingsLightTierActive,
   prepareLightKingGeometry,
+  registerKingLod,
+  setKingLodMode,
+  setKingLodTier,
   setKingsLightTier,
+  updateKingLods,
 } from './lod';
+import { IN_WORK_KINGS } from './loader';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../../..');
 const GALLERY_DIR = path.join(REPO_ROOT, 'public/assets/gallery');
@@ -100,5 +106,73 @@ describe('Gallery kings LIGHT tier (Ruling 513f)', () => {
     }
     expect(total17Tris).toBeLessThanOrEqual(100_000);
     expect(totalBytes).toBeLessThanOrEqual(600_000);
+  });
+
+  it('configures distance LOD on all 7 primary standing kings (reusing shipped lighter GLBs) and keeps full geometry inside switch distance and on film tier', () => {
+    expect(IN_WORK_KINGS.length).toBe(7);
+    for (const spec of IN_WORK_KINGS) {
+      expect(spec.roughGlb, `${spec.id} missing roughGlb`).toBeTruthy();
+      expect(spec.lodSwitchM, `${spec.id} missing lodSwitchM`).toBeDefined();
+      const [toFull, toLow] = spec.lodSwitchM!;
+      expect(toFull).toBeGreaterThan(0);
+      expect(toLow).toBeGreaterThan(toFull);
+      const glbPath = path.join(GALLERY_DIR, 'kings', spec.roughGlb!);
+      expect(fs.existsSync(glbPath), `${glbPath} must exist`).toBe(true);
+    }
+
+    const fullGeom = new THREE.BoxGeometry(1, 1, 1);
+    const lowGeom = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+    const mesh = new THREE.Mesh(fullGeom);
+    const unregister = registerKingLod({
+      id: 'test_king_lod',
+      mesh,
+      fullGeom,
+      lowGeom,
+      worldCenter: [0, 0, -80],
+      switchToFullM: 10.0,
+      switchToLowM: 11.5,
+    });
+    const cam = new THREE.PerspectiveCamera();
+    try {
+      setKingLodMode('auto');
+      setKingLodTier('rough');
+
+      // Inside switch distance -> full geometry
+      cam.position.set(0, 0, -72);
+      cam.updateMatrixWorld(true);
+      updateKingLods(cam);
+      expect(mesh.geometry).toBe(fullGeom);
+
+      // Beyond switchToLowM -> low geometry
+      cam.position.set(0, 0, -65);
+      cam.updateMatrixWorld(true);
+      updateKingLods(cam);
+      expect(mesh.geometry).toBe(lowGeom);
+      expect(getKingLodSnapshot().find((e) => e.id === 'test_king_lod')?.isLow).toBe(true);
+
+      // Hysteresis band (between 10.0 and 11.5 m) -> stays low when approaching
+      cam.position.set(0, 0, -69.2);
+      cam.updateMatrixWorld(true);
+      updateKingLods(cam);
+      expect(mesh.geometry).toBe(lowGeom);
+
+      // Back inside switchToFullM -> full geometry
+      cam.position.set(0, 0, -70.5);
+      cam.updateMatrixWorld(true);
+      updateKingLods(cam);
+      expect(mesh.geometry).toBe(fullGeom);
+
+      // Film tier ALWAYS keeps full geometry even far away
+      setKingLodTier('film');
+      cam.position.set(0, 0, -40);
+      cam.updateMatrixWorld(true);
+      updateKingLods(cam);
+      expect(mesh.geometry).toBe(fullGeom);
+    } finally {
+      setKingLodTier('rough');
+      unregister();
+      fullGeom.dispose();
+      lowGeom.dispose();
+    }
   });
 });
