@@ -424,22 +424,22 @@
       "twinBytes": 20490
     },
     "front/sand_drifts_albedo.png": {
-      "sourceSha256": "cd503ec38b26d8f9868e1af6ce2c442a4759550ca7564a8fb098a42f1a814b62",
-      "twinSha256": "4b7a450e7e7c1d47c892f9c1549794ab7bf242168cb45bcb022de07cb5b24be2",
-      "sourceBytes": 40642,
-      "twinBytes": 4910
+      "sourceSha256": "44ba235808d3b607223ce0245f4afcbdea2261d3abfd35bd249b841ee0f572af",
+      "twinSha256": "eb550aa54edafd32505ca2c900bfda4a4f420d6a6695b1c7ac54d73838f3b1b5",
+      "sourceBytes": 131434,
+      "twinBytes": 11668
     },
     "front/sand_drifts_normal.png": {
-      "sourceSha256": "b38066f9fd3bf2c777319778faf658b03bf1b7d124723e3be2b79a8d50028d25",
-      "twinSha256": "db2e8ea5e2ae7b2068f10c775f7ddefcc559ac9c6920adc82882618a8e57b2ce",
-      "sourceBytes": 45126,
-      "twinBytes": 10768
+      "sourceSha256": "7bec76450c44e5ada75b48a15a8d730433f9bca9fdacd7255ad9a0529965bb8b",
+      "twinSha256": "076978fd940cee8f89091ee05ace993258dc02bb85cb9c197ad48ccf3d17b0cf",
+      "sourceBytes": 154043,
+      "twinBytes": 17458
     },
     "front/sand_drifts_orm.png": {
-      "sourceSha256": "4418b81e02c3193faff156eb5a741986b8c01269f8be4409716c896134bcdc96",
-      "twinSha256": "31185bd90c7ec676a765974f4091f5410d60dba77204bbb5d4e9b3be674caae3",
-      "sourceBytes": 27535,
-      "twinBytes": 4056
+      "sourceSha256": "690fcc6a7e9693fd8f5a33350e509ff204d88aebb4203f76354eb7c03591e7a8",
+      "twinSha256": "53f90b155e5df6cb7244d39e66b5c82382f061e0f7bdca2fa62eb53ffdcb0c5e",
+      "sourceBytes": 60277,
+      "twinBytes": 7848
     },
     "front/seated_colossi_albedo.png": {
       "sourceSha256": "4a2796831f272174556bc33656c9c611482e15a939522650b7690b8b8ff6b192",

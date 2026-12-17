@@ -1082,7 +1082,7 @@
           "files": [
             {
               "path": "public/assets/front/sand_drifts.glb",
-              "sha256": "73930d542174c687cb8d7fa5847bdc01e41563c95fdadca9c1603c418dfa200f"
+              "sha256": "26e84ac0bb7411a20f8e0bb99e90a042f13477973c5348e2f386de9ab87acc43"
             },
             {
               "path": "public/assets/front/sand_wisps.glb",
@@ -1091,15 +1091,15 @@
             },
             {
               "path": "public/assets/front/sand_drifts_albedo.png",
-              "sha256": "cd503ec38b26d8f9868e1af6ce2c442a4759550ca7564a8fb098a42f1a814b62"
+              "sha256": "44ba235808d3b607223ce0245f4afcbdea2261d3abfd35bd249b841ee0f572af"
             },
             {
               "path": "public/assets/front/sand_drifts_normal.png",
-              "sha256": "b38066f9fd3bf2c777319778faf658b03bf1b7d124723e3be2b79a8d50028d25"
+              "sha256": "7bec76450c44e5ada75b48a15a8d730433f9bca9fdacd7255ad9a0529965bb8b"
             },
             {
               "path": "public/assets/front/sand_drifts_orm.png",
-              "sha256": "4418b81e02c3193faff156eb5a741986b8c01269f8be4409716c896134bcdc96"
+              "sha256": "690fcc6a7e9693fd8f5a33350e509ff204d88aebb4203f76354eb7c03591e7a8"
             }
           ],
           "script": "pipeline/blender/front/build_sand_drifts.py",

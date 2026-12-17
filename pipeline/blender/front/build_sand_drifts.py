@@ -62,93 +62,116 @@ def tileable_value_noise(w: int, h: int, freq_x: int, freq_y: int, seed: int) ->
 
 
 def generate_maps() -> Tuple[Path, Path, Path]:
-    """Generates 256x256 two-band PBR atlas:
-    - Top half (y in 0..127, v in 0.0..0.5): seamless tileable wind-rippled golden desert sand.
-    - Bottom half (y in 128..255, v in 0.5..1.0): weathered ancient sandstone flagstone surface.
+    """Generates 512x512 two-band PBR atlas (F12 court floor upgrade):
+    - Top half (y in 0..255, v in 0.0..0.5): seamless tileable wind-rippled golden desert sand with fine quartz grain.
+    - Bottom half (y in 256..511, v in 0.5..1.0): weathered dressed ancient sandstone flagstone surface.
     """
-    W, H = 256, 256
+    W, H = 512, 512
     HH = H // 2
 
-    # --- TOP HALF: Wind-rippled golden desert sand (tileable in both X and Y) ---
+    # --- TOP HALF: Wind-rippled golden desert sand (strictly periodic in both X and Y) ---
     u = np.linspace(0.0, 1.0, W, endpoint=False, dtype=np.float32)[None, :]
     v = np.linspace(0.0, 1.0, HH, endpoint=False, dtype=np.float32)[:, None]
 
-    n_macro = tileable_value_noise(W, HH, 4, 4, 101)
-    n_mid = tileable_value_noise(W, HH, 12, 8, 202)
-    n_fine = tileable_value_noise(W, HH, 32, 32, 303)
-    n_grain = tileable_value_noise(W, HH, 64, 64, 404)
+    n_macro = tileable_value_noise(W, HH, 4, 2, 101)
+    n_mid = tileable_value_noise(W, HH, 12, 6, 202)
+    n_fine = tileable_value_noise(W, HH, 48, 24, 303)
+    n_grain = tileable_value_noise(W, HH, 128, 64, 404)
 
-    # Asymmetric aeolian sand ripples (wind blowing diagonally across court)
-    warp = (n_macro - 0.5) * 0.45 + (n_mid - 0.5) * 0.16
-    phase1 = (v * 10.0 + u * 2.0 + warp) * (2.0 * math.pi)
+    # Asymmetric aeolian desert sand ripples (16 fine wind ripples per strip, natural bifurcations)
+    warp = (n_macro - 0.5) * 0.42 + (n_mid - 0.5) * 0.14
+    phase1 = (v * 16.0 + u * 3.0 + warp) * (2.0 * math.pi)
     s1 = np.sin(phase1)
     # Asymmetric crest: sharper leeward slip-face, gentler windward ramp
-    rip1 = s1 + 0.28 * np.sin(2.0 * phase1 - 0.45)
+    rip1 = s1 + 0.30 * np.sin(2.0 * phase1 - 0.50) + 0.08 * np.sin(3.0 * phase1 - 0.90)
 
     # Secondary bifurcating cross-ripple set
-    phase2 = (v * 14.0 - u * 1.0 + warp * 1.35 + 0.4) * (2.0 * math.pi)
-    rip2 = np.sin(phase2) * (0.45 + 0.55 * n_macro)
+    phase2 = (v * 22.0 - u * 2.0 + warp * 1.25 + 0.35) * (2.0 * math.pi)
+    rip2 = np.sin(phase2) * (0.35 + 0.65 * n_macro)
 
-    sand_height = 0.50 + 0.24 * rip1 + 0.10 * rip2 + (n_mid - 0.5) * 0.12 + (n_fine - 0.5) * 0.08 + (n_grain - 0.5) * 0.05
+    # Micro wind-sorted sand grain relief
+    grain_micro = (n_grain - 0.5) * 0.075
+
+    sand_height = (
+        0.50
+        + 0.22 * rip1
+        + 0.08 * rip2
+        + (n_mid - 0.5) * 0.09
+        + (n_fine - 0.5) * 0.055
+        + grain_micro
+    )
     sand_height = np.clip(sand_height, 0.0, 1.0)
 
-    # Warm golden-ochre desert sand albedo (calibrated to sunlit tomb court)
-    crest = np.clip((sand_height - 0.35) / 0.55, 0.0, 1.0)
-    sand_r = 0.80 + 0.14 * crest + (n_grain - 0.5) * 0.06 + (n_macro - 0.5) * 0.04
-    sand_g = 0.65 + 0.13 * crest + (n_grain - 0.5) * 0.05 + (n_macro - 0.5) * 0.03
-    sand_b = 0.41 + 0.10 * crest + (n_grain - 0.5) * 0.04 - (n_macro - 0.5) * 0.02
+    # Warm golden-ochre desert sand albedo with fine quartz micro-speckle
+    crest = np.clip((sand_height - 0.32) / 0.56, 0.0, 1.0)
+    speck = (n_grain - 0.5) * 0.055
+    sand_r = 0.78 + 0.14 * crest + speck + (n_macro - 0.5) * 0.035
+    sand_g = 0.63 + 0.13 * crest + speck * 0.88 + (n_macro - 0.5) * 0.028
+    sand_b = 0.39 + 0.10 * crest + speck * 0.70 - (n_macro - 0.5) * 0.018
     sand_rgb = np.stack([sand_r, sand_g, sand_b], axis=-1)
 
-    sand_ao = np.clip(0.76 + 0.24 * crest - (1.0 - n_fine) * 0.05, 0.55, 1.0)
-    sand_rough = np.clip(0.90 + (1.0 - crest) * 0.06 + (n_grain - 0.5) * 0.04, 0.82, 0.98)
+    sand_ao = np.clip(0.78 + 0.22 * crest - (1.0 - n_fine) * 0.04, 0.58, 1.0)
+    sand_rough = np.clip(0.89 + (1.0 - crest) * 0.06 + (n_fine - 0.5) * 0.03, 0.82, 0.98)
 
-    # --- BOTTOM HALF: Weathered ancient sandstone flagstones ---
-    st_macro = tileable_value_noise(W, HH, 6, 6, 505)
-    st_mid = tileable_value_noise(W, HH, 16, 16, 606)
-    st_fine = tileable_value_noise(W, HH, 48, 48, 707)
-    st_micro = tileable_value_noise(W, HH, 96, 96, 808)
+    # --- BOTTOM HALF: Weathered dressed ancient sandstone flagstones ---
+    st_macro = tileable_value_noise(W, HH, 6, 3, 505)
+    st_mid = tileable_value_noise(W, HH, 18, 9, 606)
+    st_fine = tileable_value_noise(W, HH, 56, 28, 707)
+    st_micro = tileable_value_noise(W, HH, 128, 64, 808)
 
-    # Stratified sedimentary grain + chipped pits + subtle straight weathered stone hairline fissures
-    strata = np.sin((v * 6.0 + st_macro * 0.45) * 2.0 * math.pi) * 0.5 + 0.5
-    pit_mask = np.clip((0.26 - st_fine) / 0.22, 0.0, 1.0)
-    crack_field = np.abs(np.sin((u * 3.0 + v * 1.5 + st_macro * 0.28) * math.pi))
-    crack_mask = np.clip((0.035 - crack_field) / 0.035, 0.0, 1.0) * np.clip((st_mid - 0.35) / 0.4, 0.0, 1.0)
+    # Fine dressed sandstone sedimentary bedding + subtle natural worn stone grain
+    strata_warp = (st_macro - 0.5) * 0.38 + (st_mid - 0.5) * 0.14
+    strata = (
+        0.55 * np.sin((v * 10.0 + strata_warp) * 2.0 * math.pi)
+        + 0.30 * np.sin((v * 23.0 - u * 1.0 + strata_warp * 1.6) * 2.0 * math.pi)
+        + 0.15 * np.sin((v * 41.0 + strata_warp * 2.1) * 2.0 * math.pi)
+    ) * 0.5 + 0.5
 
-    # Wind-blown sand dust settling into micro-hollows and around edges
+    # Subtle natural shallow stone erosion dimples (organic, NOT blocky dots)
+    erode_field = st_fine * 0.62 + st_mid * 0.38
+    pit_mask = np.clip((0.28 - erode_field) / 0.18, 0.0, 1.0) ** 1.6
+
+    # Soft chamfered stone edge + wind-blown golden sand dust settling at perimeter & shallow pores
     edge_dist = np.minimum(np.minimum(u, 1.0 - u), np.minimum(v, 1.0 - v))
-    edge_bevel = np.clip(edge_dist / 0.08, 0.0, 1.0)
-    dust_mask = np.clip((1.0 - edge_bevel) * 0.65 + pit_mask * 0.35 + (st_macro - 0.55) * 0.5, 0.0, 0.85)
+    edge_bevel = np.clip(edge_dist / 0.075, 0.0, 1.0)
+    edge_bevel = edge_bevel * edge_bevel * (3.0 - 2.0 * edge_bevel)
+    dust_mask = np.clip(
+        (1.0 - edge_bevel) * 0.62 + pit_mask * 0.30 + np.clip((st_macro - 0.58) / 0.35, 0.0, 1.0) * 0.22,
+        0.0,
+        0.82,
+    )
 
     stone_height = (
-        0.58 * edge_bevel
-        + 0.16 * strata
-        + 0.14 * st_mid
-        - 0.22 * pit_mask
-        - 0.28 * crack_mask
-        + (st_micro - 0.5) * 0.08
+        0.54 * edge_bevel
+        + 0.15 * strata
+        + 0.12 * st_mid
+        + 0.08 * st_fine
+        - 0.14 * pit_mask
+        + (st_micro - 0.5) * 0.075
     )
     stone_height = np.clip(stone_height, 0.0, 1.0)
 
-    # Warm weathered ochre-tan sandstone distinct from brighter golden court sand
-    st_r = 0.68 + 0.10 * st_macro + 0.06 * strata - 0.14 * pit_mask - 0.18 * crack_mask + (st_micro - 0.5) * 0.05
-    st_g = 0.54 + 0.08 * st_macro + 0.05 * strata - 0.12 * pit_mask - 0.16 * crack_mask + (st_micro - 0.5) * 0.04
-    st_b = 0.35 + 0.05 * st_macro + 0.03 * strata - 0.09 * pit_mask - 0.12 * crack_mask + (st_micro - 0.5) * 0.03
-    # Blend wind-blown golden sand dust into pits & bevel rims
-    st_r = st_r * (1.0 - dust_mask * 0.45) + 0.86 * (dust_mask * 0.45)
-    st_g = st_g * (1.0 - dust_mask * 0.45) + 0.72 * (dust_mask * 0.45)
-    st_b = st_b * (1.0 - dust_mask * 0.45) + 0.47 * (dust_mask * 0.45)
+    # Warm dressed weathered ochre-tan sandstone with subtle mineral grain
+    min_grain = (st_micro - 0.5) * 0.050
+    st_r = 0.69 + 0.075 * st_macro + 0.060 * strata + 0.03 * (st_mid - 0.5) - 0.09 * pit_mask + min_grain
+    st_g = 0.55 + 0.062 * st_macro + 0.048 * strata + 0.025 * (st_mid - 0.5) - 0.08 * pit_mask + min_grain * 0.88
+    st_b = 0.36 + 0.042 * st_macro + 0.032 * strata + 0.018 * (st_mid - 0.5) - 0.06 * pit_mask + min_grain * 0.72
+    # Blend wind-blown golden sand dust into perimeter bevel & weathered recesses
+    st_r = st_r * (1.0 - dust_mask * 0.44) + 0.86 * (dust_mask * 0.44)
+    st_g = st_g * (1.0 - dust_mask * 0.44) + 0.71 * (dust_mask * 0.44)
+    st_b = st_b * (1.0 - dust_mask * 0.44) + 0.46 * (dust_mask * 0.44)
     stone_rgb = np.stack([st_r, st_g, st_b], axis=-1)
 
-    stone_ao = np.clip(0.86 * (0.65 + 0.35 * edge_bevel) - 0.32 * pit_mask - 0.40 * crack_mask, 0.28, 1.0)
-    stone_rough = np.clip(0.78 + 0.14 * pit_mask + 0.10 * dust_mask + (st_fine - 0.5) * 0.06, 0.68, 0.96)
+    stone_ao = np.clip(0.90 * (0.72 + 0.28 * edge_bevel) - 0.20 * pit_mask, 0.42, 1.0)
+    stone_rough = np.clip(0.76 + 0.12 * pit_mask + 0.10 * dust_mask + (st_fine - 0.5) * 0.05, 0.66, 0.96)
 
-    # Stack top (sand) and bottom (stone) into 256x256 maps
+    # Stack top (sand) and bottom (stone) into 512x512 maps
     albedo = np.clip(np.concatenate([sand_rgb, stone_rgb], axis=0), 0.0, 1.0)
     ao = np.concatenate([sand_ao, stone_ao], axis=0)
     rough = np.concatenate([sand_rough, stone_rough], axis=0)
     metal = np.zeros_like(ao)
 
-    # Compute tangent-space normals separately for each band so zero seam bleed at y=128
+    # Compute tangent-space normals separately for each band so zero seam bleed at y=256
     def height_to_normal(h_band: np.ndarray, strength: float) -> np.ndarray:
         dx = (np.roll(h_band, -1, axis=1) - np.roll(h_band, 1, axis=1)) * 0.5 * strength
         dy = (np.roll(h_band, -1, axis=0) - np.roll(h_band, 1, axis=0)) * 0.5 * strength
@@ -158,8 +181,8 @@ def generate_maps() -> Tuple[Path, Path, Path]:
         inv = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
         return np.stack([nx * inv * 0.5 + 0.5, ny * inv * 0.5 + 0.5, nz * inv * 0.5 + 0.5], axis=-1)
 
-    n_sand = height_to_normal(sand_height, 2.8)
-    n_stone = height_to_normal(stone_height, 3.6)
+    n_sand = height_to_normal(sand_height, 2.7)
+    n_stone = height_to_normal(stone_height, 2.8)
     normal = np.clip(np.concatenate([n_sand, n_stone], axis=0), 0.0, 1.0)
 
     orm = np.clip(np.stack([ao, rough, metal], axis=-1), 0.0, 1.0)
@@ -169,7 +192,7 @@ def generate_maps() -> Tuple[Path, Path, Path]:
     normal_p = OUT_DIR / "sand_drifts_normal.png"
     orm_p = OUT_DIR / "sand_drifts_orm.png"
 
-    # Save crisp 256x256 PNGs using deterministic adaptive palette quantization to stay cleanly within Option A byte budget
+    # Save crisp 512x512 PNGs with clean deterministic median-cut palette (compact hosted-site bytes under Rule SL)
     alb_img = Image.fromarray((albedo * 255.0 + 0.5).astype(np.uint8), mode="RGB").quantize(
         colors=144, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     )
@@ -177,7 +200,7 @@ def generate_maps() -> Tuple[Path, Path, Path]:
         colors=144, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     )
     orm_img = Image.fromarray((orm * 255.0 + 0.5).astype(np.uint8), mode="RGB").quantize(
-        colors=96, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+        colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     )
     alb_img.save(albedo_p, optimize=True, compress_level=9)
     nrm_img.save(normal_p, optimize=True, compress_level=9)
@@ -359,7 +382,7 @@ def build_geometry() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np
         zs = [z0 + (z1 - z0) * (j / nz_segs) for j in range(nz_segs + 1)]
         base_idx = len(positions)
         for j, z in enumerate(zs):
-            v_uv = 0.006 + 0.484 * (j / nz_segs)
+            v_uv = 0.002 + 0.496 * (j / nz_segs)
             for i, x in enumerate(xs):
                 y = sample_sand_y(x, z)
                 # Analytic finite-difference smooth surface normal
