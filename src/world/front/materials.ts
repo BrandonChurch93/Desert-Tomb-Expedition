@@ -35,6 +35,13 @@ export function readFrontEscapeNightBlend(root: THREE.Object3D | null | undefine
   return 0;
 }
 
+const SAND_WISP_DAY_COLOR = new THREE.Color(0xf2d096);
+const SAND_WISP_NIGHT_COLOR = new THREE.Color(0xa8bad4);
+const SAND_WISP_DAY_EMISSIVE = new THREE.Color(0x000000);
+const SAND_WISP_NIGHT_EMISSIVE = new THREE.Color(0x3e4b63);
+const SAND_WISP_DAY_OPACITY = 0.42;
+const SAND_WISP_NIGHT_OPACITY = 0.18;
+
 /**
  * Syncs `uFrontNightBlend` on a material hooked with `applyFrontCanyonShadow(..., 'facade')`.
  */
@@ -44,6 +51,22 @@ export function setFrontMaterialNightBlend(mat: THREE.Material | null | undefine
   if (uniform) {
     uniform.value = Math.min(1, Math.max(0, blend));
   }
+}
+
+/**
+ * Grades the Tomb Front brow-cornice sand wisps (`front_sand_wisp`) from warm sunlit sand
+ * (`blend = 0`, unchanged) to subtle cool moonlit silver-dust veils at Escape night (`blend = 1`)
+ * so they never darken into soot-like vertical bars against the moonlit cornice (F9).
+ */
+export function setFrontSandWispNightBlend(
+  mat: THREE.MeshLambertMaterial | null | undefined,
+  blend: number,
+): void {
+  if (!mat) return;
+  const b = Math.min(1, Math.max(0, blend));
+  mat.color.lerpColors(SAND_WISP_DAY_COLOR, SAND_WISP_NIGHT_COLOR, b);
+  mat.emissive.lerpColors(SAND_WISP_DAY_EMISSIVE, SAND_WISP_NIGHT_EMISSIVE, b);
+  mat.opacity = SAND_WISP_DAY_OPACITY + (SAND_WISP_NIGHT_OPACITY - SAND_WISP_DAY_OPACITY) * b;
 }
 
 /**

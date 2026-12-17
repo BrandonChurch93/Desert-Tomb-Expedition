@@ -14,6 +14,7 @@ import {
   createFrontMaterials,
   readFrontEscapeNightBlend,
   setFrontMaterialNightBlend,
+  setFrontSandWispNightBlend,
 } from './materials';
 import { loadSandDriftsAsset, type LoadedSandDriftsAsset } from './sandDriftsLoader';
 import { loadSandWispsAsset, type LoadedSandWispsAsset } from './sandWispsLoader';
@@ -384,8 +385,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sharedSandMaps.curtain.repeat.set(1, 2.0);
               materials.sandWisp.map = sharedSandMaps.curtain;
               materials.sandWisp.alphaMap = null;
-              materials.sandWisp.color.setHex(0xf2d096);
-              materials.sandWisp.opacity = 0.42;
+              setFrontSandWispNightBlend(materials.sandWisp, readFrontEscapeNightBlend(group));
               materials.sandWisp.needsUpdate = true;
               for (const w of built.sandWisps) {
                 w.mesh.userData.standin = false;
@@ -401,6 +401,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     const nightBlend = readFrontEscapeNightBlend(group);
     setFrontMaterialNightBlend(materials.carvedSandstone, nightBlend);
     setFrontMaterialNightBlend(materials.carvedReliefLight, nightBlend);
+    setFrontSandWispNightBlend(materials.sandWisp, nightBlend);
     for (const m of ownedMaterials) {
       setFrontMaterialNightBlend(m, nightBlend);
     }
@@ -428,6 +429,14 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       w.mesh.scale.set(1, 1, 1);
     }
   };
+
+  // Keep brow-cornice sand wisps synced with Escape's live night blend at render time
+  // (covers both step()-ordered frames and static escape stills like escape.s13a).
+  for (const w of built.sandWisps) {
+    w.mesh.onBeforeRender = (_renderer, scene) => {
+      setFrontSandWispNightBlend(materials.sandWisp, readFrontEscapeNightBlend(scene));
+    };
+  }
 
   // Initialize deterministic rest pose at t = 0
   update(0);
