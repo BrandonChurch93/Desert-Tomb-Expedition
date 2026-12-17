@@ -43,23 +43,24 @@ def _fbm_angle(theta: np.ndarray, freqs: list[tuple[int, float, float]]) -> np.n
     return out
 
 
-def build_valley_ring() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Builds the 360-degree desert valley floor and low distant horizon ridge."""
-    n_theta = 96
-    n_radial = 20  # 96 * 19 * 2 = 3,648 tris
-    thetas = np.linspace(0.0, 2.0 * math.pi, n_theta + 1, dtype=np.float64)
-    t_rad = np.linspace(0.0, 1.0, n_radial, dtype=np.float64)
-    r_vals = INNER_R + (OUTER_R - INNER_R) * (t_rad ** 1.15)
+def eval_valley_y(wx: np.ndarray | float, wz: np.ndarray | float) -> np.ndarray:
+    """Evaluates the exact 360-degree desert valley floor height at world (wx, wz).
 
-    TT, RR = np.meshgrid(thetas, r_vals, indexing="ij")
-    u = TT / (2.0 * math.pi)
-    v = (RR - INNER_R) / (OUTER_R - INNER_R)
-    deg = np.degrees(TT) % 360.0
+    Shared between `build_valley_ring()` and `build_sculpted_mesa()` so every mesa
+    base conforms seamlessly to the local dune/ridge surface without floating or
+    burying its talus apron.
+    """
+    dx = np.asarray(wx, dtype=np.float64) - CENTER_X
+    dz = np.asarray(wz, dtype=np.float64) - CENTER_Z
+    rr = np.hypot(dx, dz)
+    tt = np.arctan2(dz, dx) % (2.0 * math.pi)
+    v = np.clip((rr - INNER_R) / (OUTER_R - INNER_R), 0.0, 1.0)
+    deg = np.degrees(tt) % 360.0
 
     # Gentle distant ridge (rises gently behind left side at 28..46 deg for multi-layer depth,
     # then drops low behind the Milky Way gap at 52..68 deg so the hero mesas stand out clearly)
     far_ridge = 17.5 + _fbm_angle(
-        TT,
+        tt,
         [
             (2, 3.8, 0.6),
             (3, 3.0, 2.1),
@@ -77,13 +78,28 @@ def build_valley_ring() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
     sunset_d = ((deg - 350.0 + 180.0) % 360.0) - 180.0
     sunset_dip = 1.0 - 0.72 * np.exp(-0.5 * (sunset_d / 20.0) ** 4)
 
-    # Rising far ridge only beyond v > 0.35 so the valley floor around camp stays broad and flat
+    # Rising far ridge only beyond v > 0.25 so the valley floor around camp stays broad and flat
     radial_env = np.clip((v - 0.25) / 0.75, 0.0, 1.0) ** 1.65
     y = -1.6 * (1.0 - v) + (far_ridge * night_gap * sunset_dip) * radial_env
     y = np.where(v > 0.95, y - 5.5 * ((v - 0.95) / 0.05), y)
+    return y
+
+
+def build_valley_ring() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Builds the 360-degree desert valley floor and low distant horizon ridge."""
+    n_theta = 96
+    n_radial = 20  # 96 * 19 * 2 = 3,648 tris
+    thetas = np.linspace(0.0, 2.0 * math.pi, n_theta + 1, dtype=np.float64)
+    t_rad = np.linspace(0.0, 1.0, n_radial, dtype=np.float64)
+    r_vals = INNER_R + (OUTER_R - INNER_R) * (t_rad ** 1.15)
+
+    TT, RR = np.meshgrid(thetas, r_vals, indexing="ij")
+    u = TT / (2.0 * math.pi)
+    v = (RR - INNER_R) / (OUTER_R - INNER_R)
 
     x = CENTER_X + RR * np.cos(TT)
     z = CENTER_Z + RR * np.sin(TT)
+    y = eval_valley_y(x, z)
 
     positions = np.stack([x, y, z], axis=-1).reshape(-1, 3).astype(np.float32)
     uvs = np.stack([u * 2.0, v * 0.42], axis=-1).reshape(-1, 2).astype(np.float32)
@@ -132,12 +148,12 @@ def build_sculpted_mesa(
     # Broad, heavy grounded talus skirt tapering monotonically into stepped sandstone cliffs,
     # with only a subtle caprock lip at the very top (NO mid-height hourglass pinch).
     profile = [
-        (0.00, 1.72),  # Wide grounded talus base buried in valley floor
-        (0.10, 1.56),  # Broad lower talus skirt
-        (0.20, 1.38),  # Upper talus slope flaring into valley floor
-        (0.32, 1.22),  # Lower sandstone cliff apron
-        (0.44, 1.11),  # Lower-mid stepped cliff bench
-        (0.56, 1.03),  # Mid-cliff rock face
+        (0.00, 2.08),  # Wide grounded talus foot tucked 0.85 m below local valley floor
+        (0.08, 1.74),  # Sand-draped lower talus collar emerging cleanly onto local dune slope
+        (0.18, 1.48),  # Upper talus apron flaring smoothly into sandstone cliff foot
+        (0.30, 1.28),  # Lower sandstone cliff apron
+        (0.42, 1.14),  # Lower-mid stepped cliff bench
+        (0.55, 1.04),  # Mid-cliff rock face
         (0.68, 0.96),  # Upper-mid sandstone wall
         (0.79, 0.91),  # Subtle wind-eroded neck below caprock
         (0.87, 0.93),  # Caprock underside transition
@@ -154,7 +170,7 @@ def build_sculpted_mesa(
 
     cx = CENTER_X + radius_m * math.cos(math.radians(angle_deg))
     cz = CENTER_Z + radius_m * math.sin(math.radians(angle_deg))
-    y_base = -2.0
+    foot_tuck_m = 0.85
 
     cos_y = math.cos(yaw_rad)
     sin_y = math.sin(yaw_rad)
@@ -201,13 +217,18 @@ def build_sculpted_mesa(
             wx = cx + lx * cos_y - lz * sin_y
             wz = cz + lx * sin_y + lz * cos_y
 
-            # Crisp flat mesa top with gentle geological dip across the plateau
+            # Conform mesa base directly to the local valley surface at (wx, wz):
+            # tucked 0.85 m below local ground at hf=0 so no foot floats or buries its talus,
+            # while rising cleanly to the unchanged flat caprock plateau at height_m.
+            local_ground_y = float(eval_valley_y(wx, wz))
+            y_anchor = min(local_ground_y - foot_tuck_m, height_m - 6.0)
             top_tilt = 0.30 * math.cos(ang - cap_overhang_ang) + 0.10 * math.sin(2.0 * ang + p2)
-            wy = y_base + hf * (height_m - y_base) + (top_tilt if hf >= 0.90 else 0.0)
+            wy = y_anchor + hf * (height_m - y_anchor) + (top_tilt if hf >= 0.90 else 0.0)
 
             verts.append([wx, wy, wz])
-            # Strictly within [0.01, 0.99] so ClampToEdgeWrapping never clips
-            uv_list.append([0.01 + 0.98 * u_frac, 0.28 + 0.70 * hf])
+            # Start base UV in the valley sand band (0.14..0.26) so the talus skirt blends
+            # seamlessly into the dune surface before transitioning to stratified sandstone rock.
+            uv_list.append([0.01 + 0.98 * u_frac, 0.14 + 0.84 * hf])
 
     # Center cap vertex for the flat mesa plateau
     cap_idx = len(verts)
