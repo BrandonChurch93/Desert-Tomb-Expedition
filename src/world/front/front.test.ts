@@ -10,6 +10,13 @@ import { BlockoutScene } from '../../scenes/blockout';
 import { createInitialMechanismState } from '../../scenes/mechanisms';
 import * as campLoader from '../camp/loader';
 import {
+  applyFrontCanyonShadow,
+  createFrontMaterials,
+  readFrontEscapeNightBlend,
+  setFrontMaterialNightBlend,
+} from './materials';
+import { createFrontTextureAtlas } from './textures';
+import {
   buildFrontUnit,
   FRONT_AREA_ID,
   FRONT_BUDGET,
@@ -253,5 +260,58 @@ describe('src/world/front (Phase 4 · Area 2 Tomb Entrance / Front)', () => {
         (globalThis as Record<string, unknown>).window = prevWindow;
       }
     }
+  });
+
+  it('syncs facade night-grade uniform from scene.userData.escapeNightBlend without altering day shader (Ruling 538gg)', () => {
+    const scene = new THREE.Scene();
+    const unit = buildFrontUnit({ seed: 1 });
+    scene.add(unit.group);
+
+    expect(readFrontEscapeNightBlend(unit.group)).toBe(0);
+
+    const mat = new THREE.MeshLambertMaterial({ name: 'test_facade_night' });
+    applyFrontCanyonShadow(mat, 'canyonShadowOnly', 'facade');
+    const uniform = mat.userData.frontNightBlendUniform as { value: number } | undefined;
+    expect(uniform).toBeDefined();
+    expect(uniform?.value).toBe(0);
+
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: '#include <common>\n#include <worldpos_vertex>\n',
+      fragmentShader: '#include <common>\n#include <tonemapping_fragment>\n#include <dithering_fragment>\n',
+    };
+    mat.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+    expect(shader.uniforms.uFrontNightBlend).toBe(uniform);
+    expect(shader.fragmentShader).toContain('uniform float uFrontNightBlend;');
+    expect(shader.fragmentShader).toContain('canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);');
+    expect(shader.fragmentShader).toContain('vec3(0.60, 0.72, 1.02)');
+    expect(shader.fragmentShader).toContain('#include <dithering_fragment>');
+
+    scene.userData.escapeNightBlend = 0.65;
+    expect(readFrontEscapeNightBlend(unit.group)).toBeCloseTo(0.65, 6);
+    setFrontMaterialNightBlend(mat, readFrontEscapeNightBlend(unit.group));
+    expect(uniform?.value).toBeCloseTo(0.65, 6);
+
+    const atlas = createFrontTextureAtlas(1, 'rough');
+    const frontMats = createFrontMaterials(atlas);
+    const carvedUniform = frontMats.carvedSandstone.userData.frontNightBlendUniform as { value: number } | undefined;
+    const reliefUniform = frontMats.carvedReliefLight.userData.frontNightBlendUniform as { value: number } | undefined;
+    expect(carvedUniform?.value).toBe(0);
+    expect(reliefUniform?.value).toBe(0);
+    setFrontMaterialNightBlend(frontMats.carvedSandstone, readFrontEscapeNightBlend(unit.group));
+    setFrontMaterialNightBlend(frontMats.carvedReliefLight, readFrontEscapeNightBlend(unit.group));
+    expect(carvedUniform?.value).toBeCloseTo(0.65, 6);
+    expect(reliefUniform?.value).toBeCloseTo(0.65, 6);
+
+    unit.update(1.0);
+    scene.userData.escapeNightBlend = 0;
+    unit.update(2.0);
+    setFrontMaterialNightBlend(frontMats.carvedSandstone, readFrontEscapeNightBlend(unit.group));
+    expect(carvedUniform?.value).toBe(0);
+
+    frontMats.dispose();
+    atlas.dispose();
+    mat.dispose();
+    unit.dispose();
   });
 });

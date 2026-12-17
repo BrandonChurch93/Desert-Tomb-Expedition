@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { applyFrontCanyonShadow } from './materials';
+import {
+  applyFrontCanyonShadow,
+  readFrontEscapeNightBlend,
+  setFrontMaterialNightBlend,
+} from './materials';
 
 export interface LoadedTombDoor {
   group: THREE.Group;
@@ -53,7 +57,7 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
     aoMapIntensity: 0.52,
     vertexColors: true,
   });
-  applyFrontCanyonShadow(material, 'canyonShadowOnly');
+  applyFrontCanyonShadow(material, 'canyonShadowOnly', 'facade');
 
   const group = new THREE.Group();
   group.name = 'front_door_slab_hero_group';
@@ -73,6 +77,9 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
       mesh.position.copy(obj.position);
       mesh.castShadow = false;
       mesh.receiveShadow = false;
+      mesh.onBeforeRender = (_renderer, scene) => {
+        setFrontMaterialNightBlend(material, readFrontEscapeNightBlend(scene));
+      };
       group.add(mesh);
       foundMesh = mesh;
     }

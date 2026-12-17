@@ -9,7 +9,12 @@ import {
   mergeIndexedGeometryParts,
 } from './geometry';
 import { loadLooseRocksAsset, type LoadedLooseRocksAsset } from './looseRocksLoader';
-import { applyFrontCanyonShadow, createFrontMaterials } from './materials';
+import {
+  applyFrontCanyonShadow,
+  createFrontMaterials,
+  readFrontEscapeNightBlend,
+  setFrontMaterialNightBlend,
+} from './materials';
 import { loadSandDriftsAsset, type LoadedSandDriftsAsset } from './sandDriftsLoader';
 import { loadSandWispsAsset, type LoadedSandWispsAsset } from './sandWispsLoader';
 import { loadSeatedColossi, type LoadedSeatedColossi } from './seatedColossiLoader';
@@ -251,13 +256,16 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 aoMapIntensity: 0.50,
                 vertexColors: true,
               });
-              applyFrontCanyonShadow(tombFacadeMat, 'canyonShadowOnly');
+              applyFrontCanyonShadow(tombFacadeMat, 'canyonShadowOnly', 'facade');
               ownedMaterials.push(tombFacadeMat);
               const facadeMesh = new THREE.Mesh(tombFacadeAsset.geometry, tombFacadeMat);
               facadeMesh.name = 'front_facade_hero';
               facadeMesh.castShadow = false;
               facadeMesh.receiveShadow = false;
               facadeMesh.renderOrder = -1;
+              facadeMesh.onBeforeRender = (_renderer, scene) => {
+                setFrontMaterialNightBlend(tombFacadeMat, readFrontEscapeNightBlend(scene));
+              };
               const facadeStandIn = isPartStandIn('front.tomb-front-carved-face-in-the-cliff-with-a-star-');
               facadeMesh.userData.standin = facadeStandIn;
               facadeMesh.userData.isStandIn = facadeStandIn;
@@ -390,6 +398,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
 
   const update = (t: number): void => {
     const time = Number.isFinite(t) ? t : 0;
+    const nightBlend = readFrontEscapeNightBlend(group);
+    setFrontMaterialNightBlend(materials.carvedSandstone, nightBlend);
+    setFrontMaterialNightBlend(materials.carvedReliefLight, nightBlend);
+    for (const m of ownedMaterials) {
+      setFrontMaterialNightBlend(m, nightBlend);
+    }
+    if (loadedSeatedColossi && loadedSeatedColossi.mesh.material instanceof THREE.Material) {
+      setFrontMaterialNightBlend(loadedSeatedColossi.mesh.material, nightBlend);
+    }
+    if (loadedTombDoor && loadedTombDoor.mesh.material instanceof THREE.Material) {
+      setFrontMaterialNightBlend(loadedTombDoor.mesh.material, nightBlend);
+    }
     if (heroDoorSlab) {
       heroDoorSlab.position.y = built.entrySlab.position.y;
     }

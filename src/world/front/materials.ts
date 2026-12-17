@@ -21,20 +21,57 @@ export interface FrontMaterials {
 }
 
 /**
+ * Reads Escape's live exterior night blend (`0` daylight .. `1` full night) published on
+ * `scene.userData.escapeNightBlend` by `src/world/escape/nightSky.ts` (Ruling 538gg).
+ */
+export function readFrontEscapeNightBlend(root: THREE.Object3D | null | undefined): number {
+  if (!root) return 0;
+  let cur: THREE.Object3D = root;
+  while (cur.parent) cur = cur.parent;
+  const ud = (cur.userData as { escapeNightBlend?: unknown } | undefined)?.escapeNightBlend;
+  if (typeof ud === 'number' && Number.isFinite(ud)) {
+    return Math.min(1, Math.max(0, ud));
+  }
+  return 0;
+}
+
+/**
+ * Syncs `uFrontNightBlend` on a material hooked with `applyFrontCanyonShadow(..., 'facade')`.
+ */
+export function setFrontMaterialNightBlend(mat: THREE.Material | null | undefined, blend: number): void {
+  if (!mat) return;
+  const uniform = mat.userData?.frontNightBlendUniform as { value: number } | undefined;
+  if (uniform) {
+    uniform.value = Math.min(1, Math.max(0, blend));
+  }
+}
+
+/**
  * Injects deterministic world-space S02 diagonal canyon shadow (cutting across the upper-left frieze,
  * left colossus torso, and lower sun-disc door) plus the foreground canyon-mouth floor shadow
  * with zero extra lights and zero extra draw calls.
+ * When `nightGrade === 'facade'`, also fades out the daytime sun tint/shadow and applies Escape's
+ * cool moonlit blue-grey rock grade as `scene.userData.escapeNightBlend` ramps `0 -> 1` (Ruling 538gg).
  */
 export function applyFrontCanyonShadow(
   mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial,
   mode: 'unified' | 'door' | 'canyonShadowOnly' = 'door',
+  nightGrade: 'none' | 'facade' = 'none',
 ): void {
   const isUnified = mode === 'unified';
   const isDoor = mode === 'door';
+  const hasFacadeNight = nightGrade === 'facade';
+  const nightBlendUniform = hasFacadeNight ? { value: 0 } : null;
+  if (nightBlendUniform) {
+    mat.userData.frontNightBlendUniform = nightBlendUniform;
+  }
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  const tag = `_front_canyon_${mode}_v2`;
+  const tag = hasFacadeNight ? `_front_canyon_${mode}_night_v3` : `_front_canyon_${mode}_v2`;
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
   mat.onBeforeCompile = (shader) => {
+    if (nightBlendUniform) {
+      shader.uniforms.uFrontNightBlend = nightBlendUniform;
+    }
     const vertSandDriftHelper = isUnified
       ? `
 float frontVertHash(vec2 p) {
@@ -549,7 +586,7 @@ float frontFastSin(float x) {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;' : ''}${fragNoiseHelpers}`,
+varying vec3 vFrontWorldPos;${hasFacadeNight ? '\nuniform float uFrontNightBlend;' : ''}${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;' : ''}${fragNoiseHelpers}`,
       )
       .replace(
         '#include <tonemapping_fragment>',
@@ -582,10 +619,22 @@ ${isUnified ? `  if (vFrontSand > 0.5 && wz > 12.8) {
     float exitMouthT = clamp((wz - 15.8) * 0.14, 0.0, 1.0);
     deepShadow = mix(deepShadow, vec3(0.76, 0.72, 0.68), exitMouthT);
   }\n`}  vec3 canyonTint = mix(deepShadow, vec3(1.22, 1.05, 0.87), sunFactor);
-  gl_FragColor.rgb *= canyonTint * stoneMod;
+${hasFacadeNight ? '  canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);\n' : ''}  gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
       );
+    if (hasFacadeNight) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `if (uFrontNightBlend > 0.001) {
+  float facadeLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonFacadeLuma = max(facadeLuma * 0.34 + 0.038, 0.034);
+  vec3 moonFacade = moonFacadeLuma * vec3(0.60, 0.72, 1.02);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonFacade, uFrontNightBlend);
+}
+#include <dithering_fragment>`,
+      );
+    }
   };
   mat.needsUpdate = true;
 }
@@ -948,6 +997,8 @@ float hazeFastSin(float x) {
     vertexColors: true,
   });
   applyFrontCanyonShadow(sandDriftsLambert, 'canyonShadowOnly');
+  applyFrontCanyonShadow(carvedSandstone, 'door', 'facade');
+  applyFrontCanyonShadow(carvedReliefLight, 'door', 'facade');
 
   const allMaterials: THREE.Material[] = [
     carvedSandstone,
