@@ -15,7 +15,7 @@ describe('Ruling 538ez: Portal 4 throat attenuation in corridors_portals_minor s
     /if \(m\.name === 'corridors_portals_minor'\) \{\s*mat\.onBeforeCompile = [\s\S]*?mat\.customProgramCacheKey = \(\): string => '([^']+)';\s*\}/,
   );
 
-  it('gates Portal 4 throat strictly to z in [-66.02, -64.98] and |x| <= 1.0 with attenuation in [0.48, 0.58]', () => {
+  it('gates Portal 4 throat strictly to z in [-66.02, -64.98] and |x| <= 1.0 with attenuation in [0.35, 0.44]', () => {
     expect(blockMatch, 'corridors_portals_minor shader block must exist').not.toBeNull();
     const block = blockMatch![0];
 
@@ -26,8 +26,8 @@ describe('Ruling 538ez: Portal 4 throat attenuation in corridors_portals_minor s
     const attenMatch = block.match(/outgoingLight \*= (0\.\d+);/);
     expect(attenMatch, 'Portal 4 outgoingLight attenuation factor must be present').not.toBeNull();
     const factor = Number(attenMatch![1]);
-    expect(factor).toBeGreaterThanOrEqual(0.48);
-    expect(factor).toBeLessThanOrEqual(0.58);
+    expect(factor).toBeGreaterThanOrEqual(0.35);
+    expect(factor).toBeLessThanOrEqual(0.44);
   });
 
   it('keeps the close-torch highlight knee active alongside Portal 4 attenuation', () => {
