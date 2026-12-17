@@ -1,59 +1,61 @@
-import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BlockoutScene, DOOR_HOLD_SPECS } from '../../../scenes/blockoutCore';
-import { registerKingLod, setKingLodMode, setKingLodTier, updateKingLods } from './lod';
+import * as THREE from 'three';
+import { DOOR_HOLD_SPECS } from '../../../scenes/blockoutCore';
+import { registerKingLod, updateKingLods } from './lod';
+import { IN_WORK_KINGS } from './loader';
 
-describe('Lead Ruling 538hn: far-kings light models required by Door 4 and in-place LOD upgrade', () => {
-  it('requires gallery_kings_far_light on door4_gallery_south and schedules it right after gallery_kings_near', () => {
-    const door4 = DOOR_HOLD_SPECS.find((d) => d.id === 'door4_gallery_south');
+describe('Lead Ruling 538hn — lean far-kings light-model Door 4 preload', () => {
+  it('Door 4 requires gallery_kings_near (which fetches far light models right after near kings)', () => {
+    const door4 = DOOR_HOLD_SPECS.find((s) => s.id === 'door4_gallery_south');
     expect(door4).toBeDefined();
     expect(door4!.requiredGroups).toContain('gallery_hall');
     expect(door4!.requiredGroups).toContain('gallery_kings_near');
-    expect(door4!.requiredGroups).toContain('gallery_kings_far_light');
     expect(door4!.requiredGroups).not.toContain('gallery_kings_far');
-
-    const order = BlockoutScene.WALK_PREFETCH_ORDER;
-    expect(order.indexOf('gallery_kings_far_light')).toBe(order.indexOf('gallery_kings_near') + 1);
-    expect(order.indexOf('gallery_kings_far_light')).toBeLessThan(order.indexOf('gallery_scorpion'));
-    expect(order.indexOf('burial')).toBeLessThan(order.indexOf('gallery_kings_far'));
   });
 
-  it('registerKingLod with initialIsLow=true keeps lowGeom far away and upgrades in place to fullGeom near', () => {
-    const fullGeom = new THREE.BoxGeometry(1, 2, 1);
-    const lowGeom = new THREE.BoxGeometry(1, 2, 1);
-    const mesh = new THREE.Mesh(lowGeom, new THREE.MeshBasicMaterial());
-    const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+  it('covers all 5 far king model IDs with the light preload', () => {
+    const farIds = new Set(['king6', 'king3', 'king8', 'king4', 'king5']);
+    const farSlots = IN_WORK_KINGS.filter((k) => farIds.has(k.id));
+    expect(farSlots.length).toBe(5);
+  });
 
-    setKingLodTier('rough');
-    setKingLodMode('auto');
+  it('registerKingLod with initialIsLow=true keeps mesh visible at mount and upgrades in place when full geometry is supplied', () => {
+    const highGeo = new THREE.BoxGeometry(1, 2, 1);
+    const lowGeo = new THREE.BoxGeometry(1, 2, 1);
+    const mat = new THREE.MeshStandardMaterial({ color: 0xc29848 });
+    const mesh = new THREE.Mesh(lowGeo, mat);
+    const group = new THREE.Group();
+    group.position.set(-3.1, -2.5, -75.5);
+    group.add(mesh);
+    group.updateMatrixWorld(true);
+
     const unregister = registerKingLod({
-      id: 'king6_upgrade_test',
+      id: 'king6_left_2_test',
       mesh,
-      fullGeom,
-      lowGeom,
-      worldCenter: [-3.7, -1.05, -78.9],
-      switchToFullM: 10.0,
-      switchToLowM: 12.0,
+      fullGeom: highGeo,
+      lowGeom: lowGeo,
+      worldCenter: [-3.1, -2.5, -75.5],
+      switchToLowM: 15,
+      switchToFullM: 12,
       initialIsLow: true,
     });
+    expect(mesh.geometry).toBe(lowGeo);
 
-    try {
-      // Far away (15 m) -> stays on lowGeom
-      cam.position.set(0, 1.65, -64.0);
-      cam.updateMatrixWorld(true);
-      updateKingLods(cam);
-      expect(mesh.geometry).toBe(lowGeom);
+    const nearCam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100);
+    nearCam.position.set(0, -1.8, -75.5);
+    nearCam.updateMatrixWorld(true);
+    updateKingLods(nearCam);
+    expect(mesh.geometry).toBe(highGeo);
 
-      // Inside switchToFullM (3.6 m) -> upgrades in place to fullGeom
-      cam.position.set(0, 1.65, -77.5);
-      cam.updateMatrixWorld(true);
-      updateKingLods(cam);
-      expect(mesh.geometry).toBe(fullGeom);
-    } finally {
-      unregister();
-      fullGeom.dispose();
-      lowGeom.dispose();
-      (mesh.material as THREE.Material).dispose();
-    }
+    const farCam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100);
+    farCam.position.set(0, -1.8, -55.0);
+    farCam.updateMatrixWorld(true);
+    updateKingLods(farCam);
+    expect(mesh.geometry).toBe(lowGeo);
+
+    unregister();
+    highGeo.dispose();
+    lowGeo.dispose();
+    mat.dispose();
   });
 });

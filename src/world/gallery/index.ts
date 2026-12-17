@@ -365,6 +365,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const startKingsSubset = (
     kingIds?: readonly ('king7' | 'king6' | 'king2' | 'king3' | 'king4' | 'king8' | 'king5')[],
     yieldBetweenKings = false,
+    onLoadedBeforePrepare?: () => void,
   ): Promise<LoadedGalleryKings | null> =>
     typeof window !== 'undefined'
       ? loadGalleryKings({
@@ -387,6 +388,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             if (prepareGroup) loaded.group.visible = false;
             group.add(loaded.group);
             envCapture?.markDirty();
+            onLoadedBeforePrepare?.();
             if (prepareGroup) {
               await prepareGroup(loaded.group);
               if (!disposed) loaded.group.visible = true;
@@ -406,9 +408,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const loadNearKings = async (): Promise<void> => {
     if (!nearKingsPromise) {
-      nearKingsPromise = startKingsSubset(['king7', 'king2'], false);
+      nearKingsPromise = startKingsSubset(['king7', 'king2'], false, () => {
+        if (!disposed) void loadFarKingsLight();
+      });
     }
     await nearKingsPromise;
+    if (!disposed) {
+      await loadFarKingsLight();
+    }
   };
 
   const loadFarKingsLight = async (): Promise<void> => {

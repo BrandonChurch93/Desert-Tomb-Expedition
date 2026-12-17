@@ -53,6 +53,32 @@ import { readStandingViewport, restoreStandingViewport } from '../standingViewpo
 
 const sumStandingViewport = new THREE.Vector4();
 
+function renderIntoSumTarget(
+  renderer: THREE.WebGLRenderer,
+  sumTarget: THREE.WebGLRenderTarget,
+  prevClear: THREE.Color,
+  draw: () => void,
+): void {
+  const prevTarget = renderer.getRenderTarget();
+  const heldViewport = readStandingViewport(renderer, sumStandingViewport);
+  const prevXr = renderer.xr.enabled;
+  const prevShadow = renderer.shadowMap.autoUpdate;
+  const prevAutoClear = renderer.autoClear;
+  renderer.getClearColor(prevClear);
+  const prevAlpha = renderer.getClearAlpha();
+  renderer.xr.enabled = false;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.autoClear = true;
+  renderer.setRenderTarget(sumTarget);
+  draw();
+  renderer.setRenderTarget(prevTarget);
+  if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
+  renderer.setClearColor(prevClear, prevAlpha);
+  renderer.autoClear = prevAutoClear;
+  renderer.shadowMap.autoUpdate = prevShadow;
+  renderer.xr.enabled = prevXr;
+}
+
 const DEG2RAD = Math.PI / 180;
 
 export const KINGS_BASE_URL = '/assets/gallery/kings';
@@ -1054,26 +1080,11 @@ async function loadSingleKing(
     if (!sumDirty) return;
     sumDirty = false;
     hasSummed = true;
-    const prevTarget = renderer.getRenderTarget();
-    const heldViewport = readStandingViewport(renderer, sumStandingViewport);
-    const prevXr = renderer.xr.enabled;
-    const prevShadow = renderer.shadowMap.autoUpdate;
-    const prevAutoClear = renderer.autoClear;
-    renderer.getClearColor(prevClear);
-    const prevAlpha = renderer.getClearAlpha();
-    renderer.xr.enabled = false;
-    renderer.shadowMap.autoUpdate = false;
-    renderer.autoClear = true;
-    renderer.setRenderTarget(sumTarget);
-    renderer.setClearColor(0x000000, 1);
-    renderer.clear();
-    renderer.render(sumScene, sumCamera);
-    renderer.setRenderTarget(prevTarget);
-    if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
-    renderer.setClearColor(prevClear, prevAlpha);
-    renderer.autoClear = prevAutoClear;
-    renderer.shadowMap.autoUpdate = prevShadow;
-    renderer.xr.enabled = prevXr;
+    renderIntoSumTarget(renderer, sumTarget, prevClear, () => {
+      renderer.setClearColor(0x000000, 1);
+      renderer.clear();
+      renderer.render(sumScene, sumCamera);
+    });
   };
 
   const lampColor = resolvedFireLayers[0]?.lampColor ?? KING_FIRE_BAKE_LAMP_COLOR;
@@ -1923,35 +1934,20 @@ export async function loadFarKingsLightOnly(
       if (!sumDirty) return;
       sumDirty = false;
       hasSummed = true;
-      const prevTarget = renderer.getRenderTarget();
-      const heldViewport = readStandingViewport(renderer, sumStandingViewport);
-      const prevXr = renderer.xr.enabled;
-      const prevShadow = renderer.shadowMap.autoUpdate;
-      const prevAutoClear = renderer.autoClear;
-      renderer.getClearColor(prevClear);
-      const prevAlpha = renderer.getClearAlpha();
-      renderer.xr.enabled = false;
-      renderer.shadowMap.autoUpdate = false;
-      renderer.autoClear = true;
-      renderer.setRenderTarget(sumTarget);
-      if (upgraded) {
-        renderer.setClearColor(0x000000, 1);
-        renderer.clear();
-        renderer.render(sumScene, sumCamera);
-      } else {
-        // Warm torch-driven fill matching average baked king firelight before WebP sheets land
-        renderer.setClearColor(
-          new THREE.Color(0.24 * fallbackScale, 0.12 * fallbackScale, 0.036 * fallbackScale),
-          1,
-        );
-        renderer.clear();
-      }
-      renderer.setRenderTarget(prevTarget);
-      if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
-      renderer.setClearColor(prevClear, prevAlpha);
-      renderer.autoClear = prevAutoClear;
-      renderer.shadowMap.autoUpdate = prevShadow;
-      renderer.xr.enabled = prevXr;
+      renderIntoSumTarget(renderer, sumTarget, prevClear, () => {
+        if (upgraded) {
+          renderer.setClearColor(0x000000, 1);
+          renderer.clear();
+          renderer.render(sumScene, sumCamera);
+        } else {
+          // Warm torch-driven fill matching average baked king firelight before WebP sheets land
+          renderer.setClearColor(
+            new THREE.Color(0.24 * fallbackScale, 0.12 * fallbackScale, 0.036 * fallbackScale),
+            1,
+          );
+          renderer.clear();
+        }
+      });
     };
 
     const uniforms = createGalleryLightUniforms({
