@@ -34,7 +34,7 @@ STRAIGHT_SIZE = (7.0, 0.3, 22.0)
 BENT_CENTRE = (2.065, -1.35, 24.949)
 BENT_SIZE = (2.5, 0.3, 9.6)
 BENT_TURN_DEG = 35.0
-BENT_MAX_Z_LOCAL = 5.45
+BENT_MAX_Z_LOCAL = 4.65
 
 
 def clamp(v: float, lo: float, hi: float) -> float:
@@ -50,9 +50,9 @@ def mouth_feather_rgb(wz: float, wall_ao: float) -> Tuple[float, float, float]:
     """Matches src/world/front/index.ts canyon-throat -> Dig Camp sunlit mouth color feather."""
     u = clamp((wz - 23.2) / 5.4, 0.0, 1.0)
     m = u * u * (3.0 - 2.0 * u)
-    r = (0.90 + (0.75 - 0.90) * m) * wall_ao
-    g = (0.86 + (0.85 - 0.86) * m) * wall_ao
-    b = (0.82 + (1.48 - 0.82) * m) * wall_ao
+    r = (0.90 + (0.78 - 0.90) * m) * wall_ao
+    g = (0.86 + (0.74 - 0.86) * m) * wall_ao
+    b = (0.82 + (0.72 - 0.82) * m) * wall_ao
     return (r, g, b)
 
 
@@ -133,18 +133,19 @@ def build_bent_grid() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     cols = np.zeros((nx * nz, 3), dtype=np.float32)
 
     for iz, uz in enumerate(u_zs):
-        # Match non-uniform z_local distribution from geometry.ts (-4.8 to +5.45)
+        # Match non-uniform z_local distribution from geometry.ts (-4.8 to +4.65)
         z_loc = -4.8 + (BENT_MAX_Z_LOCAL + 4.8) * (1.0 - math.pow(1.0 - uz, 1.45))
         inner_flare = smoothstep(0.0, 1.0, (-0.5 - z_loc) / 2.5)
         mouth_flare = smoothstep(1.2, 4.35, z_loc)
-        flare_mult = 1.0 + inner_flare * 0.52 + mouth_flare * 0.55
+        # Keep mouth width tucked cleanly under the ±1.25 m cliff cheeks (no pale side tabs protruding into Camp)
+        flare_mult = 1.0 + inner_flare * 0.52 + mouth_flare * 0.08
 
-        # Inner night-apron clearance (z_loc <= 1.5 stays at -1.235, rises to -1.200 across z_loc = 1.5..3.2)
+        # Inner night-apron clearance (z_loc <= 1.5 stays at -1.235, rises to -1.201 across z_loc = 1.5..3.2)
         inner_night_drop = 1.0 - smoothstep(1.5, 3.2, z_loc)
         lip_t = smoothstep(-3.6, -4.8, z_loc)
 
-        # Sculpted ripple envelope: full inside bent canyon, damped cleanly to 0 at mouth seam (z_loc = 3.85) & -z lip
-        ripple_env = smoothstep(-3.6, -2.3, z_loc) * (1.0 - smoothstep(3.15, 3.85, z_loc))
+        # Sculpted ripple envelope: full inside bent canyon, gently damped toward mouth seam (z_loc = 4.25)
+        ripple_env = smoothstep(-3.6, -2.3, z_loc) * (1.0 - smoothstep(3.35, 4.25, z_loc))
         # Subtle talus banking against canyon wall bases (active in corridor, damped at open mouth & inner join)
         bank_env = smoothstep(-3.0, -1.5, z_loc) * (1.0 - smoothstep(2.9, 3.8, z_loc))
 
@@ -152,20 +153,18 @@ def build_bent_grid() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
             idx = iz * nx + ix
             x_loc = xn * (sx * 0.5) * flare_mult
 
-            # Organic rippled mouth dive past z_loc ~ 4.45 so the canyon floor stays flush across
-            # Dig Camp's mouth edge (z_loc = 4.40) and then tucks cleanly underneath open sand.
-            dive_start = 4.55 + 0.24 * math.sin(x_loc * 3.1 + 0.7)
-            dive_t = smoothstep(dive_start, dive_start + 0.85, z_loc)
-            mouth_dive = 0.003 * (1.0 - dive_t) - dive_t * 0.038
+            # Monotonic C2 dive cleanly underneath Camp's y=-1.200 sand right inside the mouth throat
+            # (z_loc = 3.90..4.60) with zero upward lip and zero sine-wave zig-zag ridge.
+            dive_t = smoothstep(3.90, 4.60, z_loc)
+            mouth_dive = -0.001 - dive_t * 0.048
 
-            # Base top height (exact match to geometry.ts: cy + sy*0.5 = -1.200)
+            # Base top height (cy + sy*0.5 = -1.200)
             y_base = (cy + sy * 0.5) - inner_night_drop * 0.035 + mouth_dive
 
-            # Tuck outer side wings under the canyon-mouth cliff cheeks (|x_loc| > 1.55) so
-            # no pale edge tabs protrude beside the walls while the full mouth width blends seamlessly.
+            # Tuck outer side wings cleanly under the canyon-mouth cliff cheeks (|x_loc| > 1.24)
             side_tuck = 0.0
-            if z_loc > 3.0 and abs(x_loc) > 1.55:
-                side_tuck = smoothstep(1.55, 2.05, abs(x_loc)) * smoothstep(3.0, 4.2, z_loc) * 0.085
+            if z_loc > 3.1 and abs(x_loc) > 1.24:
+                side_tuck = smoothstep(1.24, 1.38, abs(x_loc)) * smoothstep(3.1, 4.1, z_loc) * 0.095
 
             # Sculpted 3D wind-blown sand ripples + organic cross-corridor dune undulation
             ripple = (
@@ -181,9 +180,9 @@ def build_bent_grid() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
             # Hard night-escape ceiling in inner bent corridor (z_loc <= 1.55): strictly <= -1.224 (< -1.215 night apron)
             if z_loc <= 1.55:
                 wy = min(wy, -1.224)
-            # Keep mouth edge flush with Camp apron (<= -1.198)
-            if z_loc >= 4.10:
-                wy = min(wy, -1.198)
+            # Keep mouth edge flush/below Camp apron (<= -1.201)
+            if z_loc >= 3.85:
+                wy = min(wy, -1.201)
 
             # Rotate by +35 deg around Y around BENT_CENTRE (matches Three.js makeTransform turnYDeg = 35)
             wx = cx + x_loc * bf_cos + z_loc * bf_sin
