@@ -4946,8 +4946,8 @@
             },
             {
               "path": "src/world/gallery/fire/torchFire.ts",
-              "sha256": "04cab30e2581a7cb4269eb76c7dae1b183ba380b2ba7f061570e0206133b291a",
-              "bytes": 40209
+              "sha256": "524708e693b5d66a63a8e79f003dfb716c7dba7f0a0814f49d3a7893c243b825",
+              "bytes": 47580
             },
             {
               "path": "src/world/gallery/bay1/flame.ts",
