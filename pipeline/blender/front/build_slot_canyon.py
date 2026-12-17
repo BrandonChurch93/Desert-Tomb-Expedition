@@ -282,8 +282,8 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
         def _shade(_x: float, y: float, z: float, crag: float) -> tuple[float, float, float]:
             strata_band = math.sin(y * 2.1 + z * 0.18 + side * 0.7) * 0.5 + 0.5
             ledge_hi = max(0.0, crag) * 0.20 + strata_band * 0.085
-            foot_t = max(0.0, min(1.0, (0.55 - y) / 1.45))
-            foot_ao = 1.0 - foot_t * 0.46
+            foot_t = max(0.0, min(1.0, (0.45 - y) / 1.70))
+            foot_ao = 1.0 - (foot_t * foot_t * (3.0 - 2.0 * foot_t)) * 0.68
             court_prox = max(0.0, 1.0 - abs(z - 6.8) / 3.9)
             court_h = max(0.25, min(1.0, (y + 0.6) / 2.2)) * max(0.35, min(1.0, (7.5 - y) / 3.5))
             court_bounce = court_prox * court_h * (0.20 + max(0.0, crag) * 0.30)
@@ -325,8 +325,11 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             if z >= 6.4:
                 u = max(0.0, min(1.0, (10.0 - z) / 3.6)) if z < 10.0 else 0.0
                 mouth_flare = u * u * (3.0 - 2.0 * u) * 0.88
-                min_hw = 1.11 if y <= 2.4 else 1.02
-                return _side * max(min_hw, 1.14 + mouth_flare - upper_lean)
+                # Organic basal rock-foot talus flare seating wall base into the sand floor (y = -0.35..-1.25)
+                foot_f = _smoothstep(-0.35, -1.25, y)
+                foot_toe = (0.085 + 0.045 * math.sin(z * 1.15 + _side * 1.7) + 0.025 * math.cos(z * 2.4 - _side * 0.9)) * foot_f
+                min_hw = 1.00 if y <= 2.4 else 1.02
+                return _side * max(min_hw, 1.14 + mouth_flare - upper_lean - foot_toe)
             t = max(0.0, min(1.0, (z - 0.2) / 6.2))
             if t < 0.55:
                 court_profile = 2.75 + math.sin((t / 0.55) * math.pi) * 0.72
@@ -415,8 +418,10 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             return 7.6 - s * 0.8
 
         def _base_x_bent(z_local: float, y: float, _side: int = side) -> float:
-            min_hw = 1.1 if y <= 2.4 else 1.0
-            base = max(min_hw, 1.16 - max(0.0, (y - 2.6) * 0.028))
+            min_hw = 1.00 if y <= 2.4 else 1.0
+            foot_f = _smoothstep(-0.35, -1.25, y) * _smoothstep(1.8, 0.4, z_local)
+            foot_toe = (0.080 + 0.045 * math.sin(z_local * 1.25 + _side * 1.4) + 0.022 * math.cos(z_local * 2.5 - _side * 0.7)) * foot_f
+            base = max(min_hw, 1.16 - max(0.0, (y - 2.6) * 0.028) - foot_toe)
             mouth_z = max(0.0, min(1.0, z_local / bent_z_end))
             mouth_zs = mouth_z * mouth_z * (3.0 - 2.0 * mouth_z)
             upper_y = max(0.0, min(1.0, (y - 2.6) / 3.0))
@@ -433,8 +438,8 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             crag: float,
             _side: int = side,
         ) -> tuple[float, float, float]:
-            foot_u = max(0.0, min(1.0, (y + 1.25) / 1.45))
-            foot_ao = 0.56 + 0.44 * (foot_u * foot_u * (3.0 - 2.0 * foot_u))
+            foot_u = max(0.0, min(1.0, (y + 1.25) / 1.70))
+            foot_ao = 0.32 + 0.68 * (foot_u * foot_u * (3.0 - 2.0 * foot_u))
             strata_primary = math.sin(y * 2.15 + z_local * 0.14) * 0.5 + 0.5
             strata_fine = math.sin(y * 5.8 - z_local * 0.32) * 0.5 + 0.5
             seam_recess = pow(max(0.0, -math.sin(y * 3.1 + z_local * 0.18)), 3.0)
