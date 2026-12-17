@@ -873,7 +873,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         }
                       }
                       // Subtle wall-contact shadow under the iron holder bracket below the right-wall torch (visible in reverse view)
-                      const hDist = Math.hypot(vx - 1.4, vy - -2.08, vz - -67.05);
+                      const hDist = Math.hypot(vx - 1.4, vy - -2.0, vz - -66.8);
                       if (hDist < 0.44) {
                         const hf = 1 - hDist / 0.44;
                         shade *= 1.0 - 0.46 * hf * hf;

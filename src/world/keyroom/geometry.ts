@@ -1713,7 +1713,7 @@ export function buildKeyroomGeometry(
   // Tight wall-contact shadow behind the right-wall iron torch holder bracket (visible in reverse view)
   sootParts.push({
     geometry: new THREE.PlaneGeometry(0.36, 0.56),
-    matrix: makeTransform(KEYROOM_BOUNDS.max[0] - 0.006, -2.18, -67.05, 0, -Math.PI * 0.5, Math.PI),
+    matrix: makeTransform(KEYROOM_BOUNDS.max[0] - 0.006, -2.14, -66.8, 0, -Math.PI * 0.5, Math.PI),
   });
   registerMesh(
     'keyroom_torch_soot_plumes',
