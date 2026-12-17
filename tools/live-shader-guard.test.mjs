@@ -61,4 +61,54 @@ describe('live-mode shader error guard', () => {
       await server.close();
     }
   }, 60_000);
+
+  it('compiles night-escape shaders (court, slot, tomb front) with zero WebGL shader errors under ?checkShaderErrors=1 (Ruling 538io Item 4)', async () => {
+    const server = await serveDist({ ensureFresh: false });
+    const session = await launch({ width: 320, height: 180 });
+    const shaderErrors = [];
+    const pageErrors = [];
+    const consoleErrors = [];
+
+    session.page.on('console', (msg) => {
+      const text = msg.text();
+      if (SHADER_ERROR_RE.test(text)) shaderErrors.push(text);
+      if (msg.type() === 'error') consoleErrors.push(text);
+    });
+    session.page.on('pageerror', (err) => {
+      pageErrors.push(String(err));
+    });
+
+    try {
+      await session.page.goto(`${server.url}?mode=live&tier=rough&scene=blockout&seed=1&checkShaderErrors=1`, {
+        waitUntil: 'domcontentloaded',
+        timeout: 30_000,
+      });
+      await session.page.waitForFunction(() => Boolean(window.__DTE__ && window.__DTE__.ready), null, { timeout: 30_000 });
+      await session.page.evaluate(() => window.__DTE__.ready);
+
+      // Trigger escape night shaders and visit tomb-front / slot / court viewpoints so every night material compiles.
+      await session.page.evaluate(async () => {
+        window.__DTE__.ensureDeferredForZ(-105);
+        await window.__DTE__.waitForDeferredLoads();
+        window.__DTE__.sessionMechanisms({ escapeActive: true });
+        for (const [x, z, yaw] of [
+          [0, 14, 0],
+          [0, 6, 0],
+          [25, 55, 0.67],
+        ]) {
+          window.__DTE__.sessionPlace(x, z, yaw);
+          for (let i = 0; i < 3; i++) {
+            await new Promise((r) => requestAnimationFrame(r));
+          }
+        }
+      });
+
+      expect(shaderErrors).toEqual([]);
+      expect(pageErrors).toEqual([]);
+      expect(consoleErrors).toEqual([]);
+    } finally {
+      await session.browser.close();
+      await server.close();
+    }
+  }, 90_000);
 });
