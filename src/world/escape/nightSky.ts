@@ -486,9 +486,18 @@ function ensureUnlitNightMoonlight(
           : 'escapeUnlitSandNightBlend';
   const existing = mat.userData[key] as { value: number } | undefined;
   if (existing) return existing;
+  // Guard against cross-mode double wrapping on a shared material instance (Ruling 538hq #2):
+  // re-wrapping onBeforeCompile would inject `uniform float uEscapeUnlitNightBlend;` twice
+  // and cause WebGL shader compilation to fail.
+  const existingShared = mat.userData.escapeUnlitNightUniform as { value: number } | undefined;
+  if (existingShared) {
+    mat.userData[key] = existingShared;
+    return existingShared;
+  }
 
   const nightBlendUniform = { value: 0 };
   mat.userData[key] = nightBlendUniform;
+  mat.userData.escapeUnlitNightUniform = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
   mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v2`;
@@ -1053,6 +1062,32 @@ export class EscapeNightAtmosphereController {
       const lampObj = scene.getObjectByName('camp_oil_lamp_light');
       const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
 
+      // Register unlit slot-canyon rock walls FIRST so if any fallback sand mesh ever
+      // shares the same MeshBasicMaterial, rock-wall night shading takes precedence and
+      // ensureUnlitNightMoonlight never double-wraps the shader (Ruling 538hq #2).
+      const savedUnlitRockColors: SavedBasicMaterialColor[] = [];
+      const seenBasicRockMats = new Set<THREE.MeshBasicMaterial>();
+      const registerUnlitRockMesh = (node: THREE.Object3D): void => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshBasicMaterial && !seenBasicRockMats.has(m)) {
+            seenBasicRockMats.add(m);
+            savedUnlitRockColors.push({
+              mat: m,
+              color: m.color.clone(),
+              nightBlendUniform: ensureUnlitNightMoonlight(m, 'rock'),
+            });
+          }
+        }
+      };
+      for (const rockName of ['front_slot_canyon_walls', 'front_cliff_tie_ins']) {
+        const rockObj = scene.getObjectByName(rockName);
+        if (rockObj) {
+          rockObj.traverse(registerUnlitRockMesh);
+        }
+      }
+
       const savedGroundColors: SavedMaterialColor[] = [];
       const savedUnlitSandMats: SavedUnlitSandMaterial[] = [];
       const seenMats = new Set<THREE.MeshStandardMaterial | THREE.MeshLambertMaterial>();
@@ -1067,7 +1102,11 @@ export class EscapeNightAtmosphereController {
           ) {
             seenMats.add(m);
             savedGroundColors.push({ mat: m, color: m.color.clone() });
-          } else if (m instanceof THREE.MeshBasicMaterial && !seenBasicSandMats.has(m)) {
+          } else if (
+            m instanceof THREE.MeshBasicMaterial &&
+            !seenBasicSandMats.has(m) &&
+            !seenBasicRockMats.has(m)
+          ) {
             seenBasicSandMats.add(m);
             savedUnlitSandMats.push({
               mat: m,
@@ -1101,32 +1140,6 @@ export class EscapeNightAtmosphereController {
           }
         }
       });
-
-      // Cool & lift unlit MeshBasicMaterial slot-canyon rock walls (Front 177230b2+)
-      // during night escape so warm daytime vertex-lit canyon rock reads as moonlit
-      // blue-grey stone with zero pure-black crush without altering daylight builds.
-      const savedUnlitRockColors: SavedBasicMaterialColor[] = [];
-      const seenBasicRockMats = new Set<THREE.MeshBasicMaterial>();
-      const registerUnlitRockMesh = (node: THREE.Object3D): void => {
-        if (!(node instanceof THREE.Mesh)) return;
-        const mats = Array.isArray(node.material) ? node.material : [node.material];
-        for (const m of mats) {
-          if (m instanceof THREE.MeshBasicMaterial && !seenBasicRockMats.has(m)) {
-            seenBasicRockMats.add(m);
-            savedUnlitRockColors.push({
-              mat: m,
-              color: m.color.clone(),
-              nightBlendUniform: ensureUnlitNightMoonlight(m, 'rock'),
-            });
-          }
-        }
-      };
-      for (const rockName of ['front_slot_canyon_walls', 'front_cliff_tie_ins']) {
-        const rockObj = scene.getObjectByName(rockName);
-        if (rockObj) {
-          rockObj.traverse(registerUnlitRockMesh);
-        }
-      }
 
       // Cool Dig Camp's custom-shader cliff sandstone (bent-cliff cheek faces at the canyon
       // mouth) during night escape without editing Camp's geometry or daytime material.

@@ -374,4 +374,38 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     lambertMat.dispose();
     courtGround.geometry.dispose();
   });
+
+  it('never double-wraps onBeforeCompile or redeclares uEscapeUnlitNightBlend when sand and slot rock share a MeshBasicMaterial (Ruling 538hq #2)', () => {
+    const scene = new THREE.Scene();
+    const anchor = new THREE.Group();
+    scene.add(anchor);
+
+    const sharedBasicMat = new THREE.MeshBasicMaterial({ name: 'front_canyon_rock', color: 0xffffff });
+    const sandMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sharedBasicMat);
+    sandMesh.name = 'front_sand_drifts';
+    const slotWallMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sharedBasicMat);
+    slotWallMesh.name = 'front_slot_canyon_walls';
+    scene.add(sandMesh, slotWallMesh);
+
+    const nightSky = new EscapeNightAtmosphereController(1);
+    nightSky.apply(anchor, 1.0, 1.0);
+
+    const fakeShader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: '#include <common>\n#include <begin_vertex>',
+      fragmentShader: '#include <common>\n#include <color_fragment>\n#include <dithering_fragment>',
+    };
+    sharedBasicMat.onBeforeCompile(fakeShader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+    const declCount = (fakeShader.fragmentShader.match(/uniform float uEscapeUnlitNightBlend;/g) ?? []).length;
+    expect(declCount).toBe(1);
+    expect(fakeShader.fragmentShader).toContain('moonRock');
+
+    nightSky.apply(anchor, 0.0, 0.0);
+    expect(sharedBasicMat.color.getHex()).toBe(0xffffff);
+
+    nightSky.dispose();
+    sharedBasicMat.dispose();
+    sandMesh.geometry.dispose();
+    slotWallMesh.geometry.dispose();
+  });
 });
