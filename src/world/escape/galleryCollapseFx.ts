@@ -495,6 +495,18 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
 /** Target object name for the defeated gallery scorpion carcass (looked up at runtime). */
 export const ESCAPE_SCORPION_ROOT_NAME = 'scorpion_root';
 
+/** Target object name for Gallery's ceiling-crack sand heap (looked up at runtime). */
+export const ESCAPE_GALLERY_SAND_MOUND_NAME = 'gallery_sand_mound';
+
+/** Linear albedo & warm dim firelight emissive applied to `gallery_sand_mound` while escape is
+ *  active so the cone stays in line with the surrounding night sand instead of reading as a
+ *  stark bright-white triangle through the Key Room south doorway (Ruling 538ja E2). */
+export const ESCAPE_GALLERY_SAND_MOUND_NIGHT_COLOR = [0.20, 0.082, 0.022] as const;
+export const ESCAPE_GALLERY_SAND_MOUND_NIGHT_EMISSIVE = [0.048, 0.017, 0.003] as const;
+
+/** Ruling 538iv Item 3c fire-triangle ceiling for Escape's gallery collapse fire meshes. */
+export const ESCAPE_COLLAPSE_FIRE_TRIANGLE_CAP = 640;
+
 interface SavedCollapseState {
   scene: THREE.Scene;
   scorpion: THREE.Object3D | null;
@@ -502,10 +514,17 @@ interface SavedCollapseState {
   scorpionVisible: boolean;
 }
 
+interface SavedGallerySandMound {
+  mat: THREE.MeshStandardMaterial;
+  color: THREE.Color;
+  emissive: THREE.Color;
+}
+
 /**
  * Stateful controller for rear gallery wall torches, firelight glow, and
  * rising-sand burial of the defeated scorpion carcass during active interior
- * escape collapse (`0.05 < progress < 0.85`).
+ * escape collapse (`0.05 < progress < 0.85`), plus reversible night-escape
+ * brightness matching on `gallery_sand_mound` while `active` is true.
  */
 export class EscapeGalleryCollapseController {
   private fxGroup: THREE.Group | null = null;
@@ -516,6 +535,7 @@ export class EscapeGalleryCollapseController {
   private collapseFxApplied = false;
   private warnedMissingScorpion = false;
   private saved: SavedCollapseState | null = null;
+  private savedSandMound: SavedGallerySandMound | null = null;
 
   constructor(_seed = 1) {}
 
@@ -691,16 +711,58 @@ export class EscapeGalleryCollapseController {
     return out;
   }
 
+  private syncGallerySandMound(scene: THREE.Scene, active: boolean): void {
+    if (!active) {
+      this.restoreGallerySandMound();
+      return;
+    }
+    if (!this.savedSandMound) {
+      const mound = scene.getObjectByName(ESCAPE_GALLERY_SAND_MOUND_NAME);
+      if (mound instanceof THREE.Mesh && mound.material instanceof THREE.MeshStandardMaterial) {
+        this.savedSandMound = {
+          mat: mound.material,
+          color: mound.material.color.clone(),
+          emissive: mound.material.emissive.clone(),
+        };
+      }
+    }
+    if (this.savedSandMound) {
+      this.savedSandMound.mat.color.setRGB(
+        ESCAPE_GALLERY_SAND_MOUND_NIGHT_COLOR[0],
+        ESCAPE_GALLERY_SAND_MOUND_NIGHT_COLOR[1],
+        ESCAPE_GALLERY_SAND_MOUND_NIGHT_COLOR[2],
+      );
+      this.savedSandMound.mat.emissive.setRGB(
+        ESCAPE_GALLERY_SAND_MOUND_NIGHT_EMISSIVE[0],
+        ESCAPE_GALLERY_SAND_MOUND_NIGHT_EMISSIVE[1],
+        ESCAPE_GALLERY_SAND_MOUND_NIGHT_EMISSIVE[2],
+      );
+    }
+  }
+
+  private restoreGallerySandMound(): void {
+    if (!this.savedSandMound) return;
+    this.savedSandMound.mat.color.copy(this.savedSandMound.color);
+    this.savedSandMound.mat.emissive.copy(this.savedSandMound.emissive);
+    this.savedSandMound = null;
+  }
+
   public apply(anchor: THREE.Object3D, active: boolean, progress: number): void {
+    const scene = findAncestorScene(anchor);
+    if (scene) {
+      this.syncGallerySandMound(scene, active);
+    } else if (!active) {
+      this.restoreGallerySandMound();
+    }
+
     const wantCollapseFx = active && progress > 0.05 && progress < 0.85;
     if (!wantCollapseFx) {
       if (this.collapseFxApplied || this.saved) {
-        this.restore();
+        this.restoreCollapseFx();
       }
       return;
     }
 
-    const scene = findAncestorScene(anchor);
     if (!scene) return;
 
     if (!this.saved) {
@@ -737,7 +799,7 @@ export class EscapeGalleryCollapseController {
     this.collapseFxApplied = true;
   }
 
-  public restore(): void {
+  private restoreCollapseFx(): void {
     if (!this.saved) {
       this.collapseFxApplied = false;
       return;
@@ -752,6 +814,11 @@ export class EscapeGalleryCollapseController {
     }
     this.saved = null;
     this.collapseFxApplied = false;
+  }
+
+  public restore(): void {
+    this.restoreCollapseFx();
+    this.restoreGallerySandMound();
   }
 
   public dispose(): void {
