@@ -803,7 +803,9 @@ uniform float uCampNightBlend;`,
   float pebbleLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
   float moonLuma = clamp(pebbleLuma * 0.35 + 0.009, 0.008, 0.036);
   vec3 moonPebble = moonLuma * vec3(0.64, 0.76, 1.04);
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonPebble, uCampNightBlend);
+  float lampWarmth = smoothstep(0.012, 0.075, max(0.0, gl_FragColor.r - gl_FragColor.b));
+  vec3 nightPebble = mix(moonPebble, gl_FragColor.rgb * 0.78, lampWarmth);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, nightPebble, uCampNightBlend);
 }
 #include <dithering_fragment>`,
       );
