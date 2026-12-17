@@ -255,7 +255,7 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
   {
     id: 'door4_gallery_south',
     label: 'Gallery South Door',
-    gateZ: -71.5,
+    gateZ: -69.6,
     requiredGroups: ['gallery_hall', 'gallery_kings_near'],
   },
   {
