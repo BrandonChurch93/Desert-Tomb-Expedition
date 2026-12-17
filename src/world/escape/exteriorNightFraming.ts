@@ -873,7 +873,7 @@ export interface ExteriorNightFramingBundle {
   doorwaySealMesh: THREE.Mesh;
   doorwayCollapseRubble: THREE.InstancedMesh;
   doorwayCollapseDustGroup: THREE.Group;
-  setDoorwayCollapseProgress: (progress: number) => void;
+  setDoorwayCollapseProgress: (progress: number, eyeZ?: number | null) => void;
   isDoorwaySealLatched: () => boolean;
   update: (t: number) => void;
   dispose: () => void;
@@ -1592,12 +1592,14 @@ varying vec3 vMrEmisAdd;`,
   const DUST_END = 0.96;
   let doorwaySealLatched = false;
 
-  const setDoorwayCollapseProgress = (rawProgress: number): void => {
+  const setDoorwayCollapseProgress = (rawProgress: number, eyeZ?: number | null): void => {
     const p = Math.max(0, Math.min(1, Number.isFinite(rawProgress) ? rawProgress : 0));
-    if (p <= 0) {
+    const eyeInsideOrCrossingDoorway =
+      eyeZ !== null && eyeZ !== undefined && Number.isFinite(eyeZ) && eyeZ < 2.0;
+    if (p <= 0 || eyeInsideOrCrossingDoorway) {
       doorwaySealLatched = false;
     }
-    if (p < COLLAPSE_START && !doorwaySealLatched) {
+    if (eyeInsideOrCrossingDoorway || (p < COLLAPSE_START && !doorwaySealLatched)) {
       doorwaySealMesh.visible = false;
       doorwaySealMesh.position.y = 0;
       doorwayCollapseRubble.visible = false;
@@ -1653,8 +1655,8 @@ varying vec3 vMrEmisAdd;`,
     doorwaySealMesh.position.y = 0;
     doorwayCollapseRubble.visible = false;
 
-    if (p < DUST_END) {
-      const fadeU = (p - COLLAPSE_LATCH) / (DUST_END - COLLAPSE_LATCH);
+    if (p >= COLLAPSE_LATCH && p < DUST_END) {
+      const fadeU = Math.max(0, Math.min(1, (p - COLLAPSE_LATCH) / (DUST_END - COLLAPSE_LATCH)));
       const remain = 1 - fadeU;
       doorwayCollapseDustGroup.visible = remain > 0.02;
       collapseDustMat.opacity = 0.56 * remain * remain;

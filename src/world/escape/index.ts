@@ -453,7 +453,14 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       eyePos === null ? 1 : Math.max(0, Math.min(1, (eyePos[2] - -2.0) / 2.5));
     const outdoorMoonFactor = outdoorMoonRaw * outdoorMoonRaw * (3 - 2 * outdoorMoonRaw);
 
-    nightAtmosphere.apply(group, atmosphereNightBlend, t, active ? progress : 0, outdoorMoonFactor);
+    nightAtmosphere.apply(
+      group,
+      atmosphereNightBlend,
+      t,
+      active ? progress : 0,
+      outdoorMoonFactor,
+      eyePos ? eyePos[2] : null,
+    );
     galleryCollapseFx.apply(group, active, progress);
     pointLightBudget.apply(group, active, eyePos);
 
