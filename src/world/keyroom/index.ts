@@ -1030,7 +1030,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const isEntryFrame = vz > -67.0;
                       const entryLintelBand = vz > -66.25 && Math.abs(vy - -1.3) < 0.045;
                       const isLintelUnderside = entryLintelBand && ny < -0.5;
-                      const lintelEdgeShadow = entryLintelBand && ny > 0.5 ? 0.58 : 0;
+                      const lintelEdgeShadow = isLintelUnderside ? 0.58 : 0;
                       // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry & Key Room-side exit lintels/jambs
                       const isExitFrame = vz < -69.5 && vz >= -70.10;
                       // Suppress the bright grazing 1px outer-side rim alias line where the entry doorframe jambs meet the rear wall (reverse view)
