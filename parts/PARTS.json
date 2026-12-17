@@ -224,18 +224,18 @@
             },
             {
               "path": "public/assets/camp/camp_oil_lamp_albedo.webp",
-              "sha256": "edadb47e1a8d8f9e4ecda7c7d37dfd00802353e9247a29dd0accb8fdf814b480",
-              "bytes": 2804
+              "sha256": "1da04868848dd40643f367f0e23e1cf5b7852ecae8a9c96db3611d4e1377c72b",
+              "bytes": 1336
             },
             {
               "path": "public/assets/camp/camp_oil_lamp_normal.webp",
-              "sha256": "8058ed16c7a324e51f725b99920a6e47b375ca7bebcdf91baf93931d8b94c990",
-              "bytes": 2456
+              "sha256": "1691d022963c0e12f15be91bdbb75ebe2e51854d8db873d4dc2da2a37ac2df3c",
+              "bytes": 6538
             },
             {
               "path": "public/assets/camp/camp_oil_lamp_orm.webp",
-              "sha256": "4e7987afa705c61639f6df984ab5f71e9d0cca7d8f437f0edda3b275b296683b",
-              "bytes": 142
+              "sha256": "1f105f178ff43d0ec8102da58df02da47ea9526f199513cfe42f3e7a0b4cf553",
+              "bytes": 3078
             }
           ],
           "standInSha256": {
