@@ -1878,7 +1878,11 @@ export class BlockoutSceneCore {
         for (const item of loaded) this.disposables.push(item);
         this.syncCrateToolsGate();
         // Stills wait on heroToolsReady (src/main.ts), so the entry ramp and forged iron torch holders join here.
-        await Promise.all([this.rampUnit.bakedReady, this.startIronHoldersLoad()]);
+        if (!this.rampUnit && !this.disposed) {
+          await this.loadAreaModule('ramp');
+          if (!this.disposed) this.buildRampArea();
+        }
+        await Promise.all([this.rampUnit?.bakedReady, this.startIronHoldersLoad()]);
         return loaded;
       });
 
