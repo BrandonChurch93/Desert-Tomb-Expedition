@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { applyFrontCanyonShadow } from './materials';
+import {
+  applyFrontCanyonShadow,
+  readFrontEscapeNightBlend,
+  setFrontMaterialNightBlend,
+} from './materials';
 
 export interface LoadedSeatedColossi {
   group: THREE.Group;
@@ -56,7 +60,7 @@ export async function loadSeatedColossi(): Promise<LoadedSeatedColossi> {
     metalness: 0.0,
     vertexColors: true,
   });
-  applyFrontCanyonShadow(material, 'canyonShadowOnly');
+  applyFrontCanyonShadow(material, 'canyonShadowOnly', 'facade');
 
   const group = new THREE.Group();
   group.name = 'front_colossi_hero_group';
@@ -76,6 +80,9 @@ export async function loadSeatedColossi(): Promise<LoadedSeatedColossi> {
       mesh.name = 'front_colossi_hero';
       mesh.castShadow = false;
       mesh.receiveShadow = false;
+      mesh.onBeforeRender = (_renderer, scene) => {
+        setFrontMaterialNightBlend(material, readFrontEscapeNightBlend(scene));
+      };
       group.add(mesh);
       foundMesh = mesh;
     }
