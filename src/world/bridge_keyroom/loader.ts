@@ -384,12 +384,108 @@ export function makeBkMaterial(
   return mat;
 }
 
+export interface BkStoneMapSet {
+  readonly albedo: THREE.Texture;
+  readonly normal: THREE.Texture;
+  readonly orm: THREE.Texture;
+}
+
+export interface BkSharedStoneMaps {
+  readonly blocks: BkStoneMapSet;
+  readonly slab: BkStoneMapSet;
+  readonly release: () => void;
+}
+
 export interface BkLoaded {
   readonly manifest: BkManifest;
   readonly bridge: THREE.Object3D;
   readonly keyroom: THREE.Object3D;
   readonly material: BkMaterialSource;
   readonly dispose: () => void;
+}
+
+interface SharedStoneCacheEntry {
+  readonly promise: Promise<{ readonly blocks: BkStoneMapSet; readonly slab: BkStoneMapSet }>;
+  refs: number;
+}
+
+const sharedStoneMapsCache = new Map<string, SharedStoneCacheEntry>();
+
+function loadTextureWithProps(
+  texLoader: THREE.TextureLoader,
+  url: string,
+  srgb: boolean,
+  repeat: boolean,
+  isOrm = false,
+): Promise<THREE.Texture> {
+  return texLoader.loadAsync(url).then((tex) => {
+    tex.flipY = false;
+    tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.wrapS = tex.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+    tex.anisotropy = 8;
+    if (isOrm) tex.channel = 0;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Loads the 6 shared 1024x1024 sandstone block & slab PBR maps once per baseUrl and reference-counts
+ * callers so Hall of Pillars and Bridge / Key Room share a single WebGL texture upload (-32.00 MB).
+ */
+export async function loadSharedBridgeKeyroomStoneMaps(
+  baseUrl: string = BK_BASE_URL,
+): Promise<BkSharedStoneMaps> {
+  let entry = sharedStoneMapsCache.get(baseUrl);
+  if (!entry) {
+    const texLoader = new THREE.TextureLoader();
+    const promise = Promise.all([
+      loadTextureWithProps(texLoader, `${baseUrl}/blocks_albedo.png`, true, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/blocks_normal.png`, false, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/blocks_orm.png`, false, true, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/slab_albedo.png`, true, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/slab_normal.png`, false, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/slab_orm.png`, false, true, true),
+    ]).then(([blocksAlbedo, blocksNormal, blocksOrm, slabAlbedo, slabNormal, slabOrm]) => ({
+      blocks: { albedo: blocksAlbedo, normal: blocksNormal, orm: blocksOrm },
+      slab: { albedo: slabAlbedo, normal: slabNormal, orm: slabOrm },
+    }));
+    entry = { promise, refs: 0 };
+    sharedStoneMapsCache.set(baseUrl, entry);
+  }
+
+  entry.refs += 1;
+  let loaded: { readonly blocks: BkStoneMapSet; readonly slab: BkStoneMapSet };
+  try {
+    loaded = await entry.promise;
+  } catch (err) {
+    entry.refs -= 1;
+    if (entry.refs <= 0 && sharedStoneMapsCache.get(baseUrl) === entry) {
+      sharedStoneMapsCache.delete(baseUrl);
+    }
+    throw err;
+  }
+
+  let released = false;
+  return {
+    blocks: loaded.blocks,
+    slab: loaded.slab,
+    release: () => {
+      if (released) return;
+      released = true;
+      entry!.refs -= 1;
+      if (entry!.refs <= 0) {
+        if (sharedStoneMapsCache.get(baseUrl) === entry) {
+          sharedStoneMapsCache.delete(baseUrl);
+        }
+        for (const set of [loaded.blocks, loaded.slab]) {
+          set.albedo.dispose();
+          set.normal.dispose();
+          set.orm.dispose();
+        }
+      }
+    },
+  };
 }
 
 let shared: Promise<BkLoaded> | null = null;
@@ -401,31 +497,42 @@ async function loadAll(baseUrl: string): Promise<BkLoaded> {
 
   const texLoader = new THREE.TextureLoader();
   const gltfLoader = new GLTFLoader();
-  const loadMap = async (file: string, srgb: boolean, repeat: boolean): Promise<THREE.Texture> => {
-    const tex = await texLoader.loadAsync(`${baseUrl}/${file}`);
-    tex.flipY = false;
-    tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    tex.wrapS = tex.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 8;
-    tex.needsUpdate = true;
-    return tex;
-  };
+  const loadMap = (file: string, srgb: boolean, repeat: boolean, isOrm = false): Promise<THREE.Texture> =>
+    loadTextureWithProps(texLoader, `${baseUrl}/${file}`, srgb, repeat, isOrm);
 
   const setNames = Object.keys(manifest.sets);
-  const [bridgeGltf, keyroomGltf, ...setMaps] = await Promise.all([
+  const canShareStoneSets =
+    manifest.sets.blocks?.albedo.file === 'blocks_albedo.png' &&
+    manifest.sets.blocks?.normal.file === 'blocks_normal.png' &&
+    manifest.sets.blocks?.orm.file === 'blocks_orm.png' &&
+    manifest.sets.blocks?.repeat === true &&
+    manifest.sets.slab?.albedo.file === 'slab_albedo.png' &&
+    manifest.sets.slab?.normal.file === 'slab_normal.png' &&
+    manifest.sets.slab?.orm.file === 'slab_orm.png' &&
+    manifest.sets.slab?.repeat === true;
+  const nonSharedSetNames = canShareStoneSets
+    ? setNames.filter((s) => s !== 'blocks' && s !== 'slab')
+    : setNames;
+
+  const [bridgeGltf, keyroomGltf, sharedStone, ...otherSetMaps] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/${manifest.models.bridge.file}`),
     gltfLoader.loadAsync(`${baseUrl}/${manifest.models.keyroom.file}`),
-    ...setNames.map(async (s) => {
+    canShareStoneSets ? loadSharedBridgeKeyroomStoneMaps(baseUrl) : Promise.resolve(null),
+    ...nonSharedSetNames.map(async (s) => {
       const d = manifest.sets[s];
       const [albedo, normal, orm] = await Promise.all([
         loadMap(d.albedo.file, true, d.repeat),
         loadMap(d.normal.file, false, d.repeat),
-        loadMap(d.orm.file, false, d.repeat),
+        loadMap(d.orm.file, false, d.repeat, true),
       ]);
       return { albedo, normal, orm };
     }),
   ]);
-  const maps = new Map(setNames.map((s, i) => [s, setMaps[i]]));
+  const maps = new Map<string, BkStoneMapSet>(nonSharedSetNames.map((s, i) => [s, otherSetMaps[i]]));
+  if (sharedStone) {
+    maps.set('blocks', sharedStone.blocks);
+    maps.set('slab', sharedStone.slab);
+  }
 
   const made = new Map<string, THREE.MeshStandardMaterial>();
   const material: BkMaterialSource = (name, hasVertexColour) => {
@@ -449,7 +556,10 @@ async function loadAll(baseUrl: string): Promise<BkLoaded> {
     material,
     dispose: () => {
       for (const m of made.values()) m.dispose();
-      for (const m of maps.values()) {
+      sharedStone?.release();
+      for (const s of nonSharedSetNames) {
+        const m = maps.get(s);
+        if (!m) continue;
         m.albedo.dispose();
         m.normal.dispose();
         m.orm.dispose();
