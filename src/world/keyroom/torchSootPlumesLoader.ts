@@ -46,6 +46,26 @@ export function loadKeyroomTorchSootAsset(): Promise<LoadedKeyroomTorchSootAsset
         gltf.scene.traverse((obj) => {
           if (!geometry && obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BufferGeometry) {
             geometry = obj.geometry.clone();
+            // Align baked holder_keyroom contact-shadow quad (z=-67.05, y=-2.18) with holder_keyroom (z=-66.80, y=-2.14)
+            const pos = geometry.getAttribute('position');
+            if (pos) {
+              let shifted = false;
+              for (let i = 0; i < pos.count; i++) {
+                const vx = pos.getX(i);
+                const vy = pos.getY(i);
+                const vz = pos.getZ(i);
+                if (vx > 1.393 && vy < -1.89 && vz > -67.25 && vz < -66.85) {
+                  pos.setY(i, vy + 0.04);
+                  pos.setZ(i, vz + 0.25);
+                  shifted = true;
+                }
+              }
+              if (shifted) {
+                pos.needsUpdate = true;
+                geometry.computeBoundingBox();
+                geometry.computeBoundingSphere();
+              }
+            }
           }
         });
         if (!geometry) {
