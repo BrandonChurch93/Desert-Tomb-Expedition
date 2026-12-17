@@ -330,10 +330,10 @@ export async function loadCampMapStones(
     name: 'camp_map_stones_pbr',
     map: albedoTex,
     normalMap: normalTex,
-    normalScale: new THREE.Vector2(1.0, 1.0),
+    normalScale: new THREE.Vector2(1.25, 1.25),
     ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.72 } : {}),
     roughnessMap: ormTex,
-    roughness: 1.0,
+    roughness: 0.96,
     metalness: 0.0,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
@@ -1326,11 +1326,13 @@ export async function loadCampRolledMaps(
     name: 'camp_rolled_maps_baked',
     map: albedoTex,
     normalMap: normalTex,
-    normalScale: new THREE.Vector2(0.7, 0.7),
+    normalScale: new THREE.Vector2(1.05, 1.05),
     ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.7 } : {}),
     roughnessMap: ormTex,
-    roughness: 0.92,
+    roughness: 0.96,
+    metalnessMap: ormTex,
     metalness: 0.0,
+    side: THREE.DoubleSide,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
@@ -1653,8 +1655,8 @@ export function loadCampClosedCrates(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampL
   );
 }
 
-export function loadCampMapTable(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
-  return loadCampBakedAsset(
+export async function loadCampMapTable(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
+  const loaded = await loadCampBakedAsset(
     {
       prefix: 'camp_map_table',
       groupName: 'camp_map_table_asset',
@@ -1669,6 +1671,44 @@ export function loadCampMapTable(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoade
     baseUrl,
     tier,
   );
+  // Softly chamfer the vertical tabletop rim normals upward so grazing warm lamp spill reaches
+  // the front table edge at night instead of leaving a pitch-black band (Ruling 538lo Item 2b).
+  const tmpPos = new THREE.Vector3();
+  const tmpNor = new THREE.Vector3();
+  const normalMat = new THREE.Matrix3();
+  const invNormalMat = new THREE.Matrix3();
+  loaded.group.updateMatrixWorld(true);
+  for (const mesh of loaded.meshes) {
+    const posAttr = mesh.geometry.getAttribute('position');
+    const norAttr = mesh.geometry.getAttribute('normal');
+    if (!posAttr || !norAttr) continue;
+    normalMat.getNormalMatrix(mesh.matrixWorld);
+    invNormalMat.copy(normalMat).invert();
+    const outNormals = new Float32Array(posAttr.count * 3);
+    let changed = false;
+    for (let i = 0; i < posAttr.count; i++) {
+      tmpNor.fromBufferAttribute(norAttr, i);
+      outNormals[i * 3] = tmpNor.x;
+      outNormals[i * 3 + 1] = tmpNor.y;
+      outNormals[i * 3 + 2] = tmpNor.z;
+      tmpPos.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+      if (tmpPos.y >= -0.495 && tmpPos.y <= -0.440) {
+        tmpNor.applyMatrix3(normalMat).normalize();
+        if (Math.abs(tmpNor.y) < 0.12 && Math.hypot(tmpNor.x, tmpNor.z) > 0.85) {
+          tmpNor.y = 0.44;
+          tmpNor.normalize().applyMatrix3(invNormalMat).normalize();
+          outNormals[i * 3] = tmpNor.x;
+          outNormals[i * 3 + 1] = tmpNor.y;
+          outNormals[i * 3 + 2] = tmpNor.z;
+          changed = true;
+        }
+      }
+    }
+    if (changed) {
+      mesh.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(outNormals, 3));
+    }
+  }
+  return loaded;
 }
 
 export function loadCampOpenCrate(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {

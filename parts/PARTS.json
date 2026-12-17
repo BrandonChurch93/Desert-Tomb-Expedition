@@ -411,18 +411,18 @@
             },
             {
               "path": "public/assets/camp/camp_rolled_maps_albedo.webp",
-              "sha256": "53ece270418a98fdbf13baa9e7566948ef467bb14b2855cbc7b1b228e9459099",
-              "bytes": 1116
+              "sha256": "d18f1a7a44cc0a077312d49278414a4fd65ceb4728f1bb50abe6e3749fc79c76",
+              "bytes": 6642
             },
             {
               "path": "public/assets/camp/camp_rolled_maps_normal.webp",
-              "sha256": "660ebcdfc01af8353208f69a9f274875788a7fde078a0da8c2c71f69dcb8a179",
-              "bytes": 234
+              "sha256": "aafb56f0b7132001757d8e828ff555aa92c088ff89b50f95926a1bef1be872eb",
+              "bytes": 9824
             },
             {
               "path": "public/assets/camp/camp_rolled_maps_orm.webp",
-              "sha256": "654244894b9e05ccdfb71a5f500f4bf28eee6a0d09acec77168470cdf6850f90",
-              "bytes": 194
+              "sha256": "e8b8e9af89998fe615b748fa2a570861a658e3da8a4c8a84df96d6ac6c82f731",
+              "bytes": 1062
             }
           ],
           "standInSha256": {
@@ -435,9 +435,9 @@
           "note": "Blender-built rolled parchment survey scrolls on the map table (camp_rolled_maps.glb + 3 WebP PBR maps); 30492 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
           "script": "pipeline/blender/camp/build_rolled_maps.py",
           "mapScripts": {
-            "public/assets/camp/camp_rolled_maps_albedo.webp": "pipeline/blender/camp/build_rolled_maps.py",
-            "public/assets/camp/camp_rolled_maps_normal.webp": "pipeline/blender/camp/build_rolled_maps.py",
-            "public/assets/camp/camp_rolled_maps_orm.webp": "pipeline/blender/camp/build_rolled_maps.py"
+            "public/assets/camp/camp_rolled_maps_albedo.webp": "pipeline/camp/build_rolled_maps_and_stones_maps.py",
+            "public/assets/camp/camp_rolled_maps_normal.webp": "pipeline/camp/build_rolled_maps_and_stones_maps.py",
+            "public/assets/camp/camp_rolled_maps_orm.webp": "pipeline/camp/build_rolled_maps_and_stones_maps.py"
           },
           "sourceBranch": "candidate/camp-stack-496",
           "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
@@ -457,18 +457,18 @@
             },
             {
               "path": "public/assets/camp/camp_map_stones_albedo.webp",
-              "sha256": "c2e227218f132a8c263905a448bca330fb61c82dad71a6674dbc99da2f3d52d5",
-              "bytes": 5004
+              "sha256": "44a45d320a4a675af22e1583e701526986f1a30343d8844887657424d2406eb3",
+              "bytes": 16722
             },
             {
               "path": "public/assets/camp/camp_map_stones_normal.webp",
-              "sha256": "48b7949b69c17d6487dc911ac76aa4d7a41c0f8722c89b35a970935c0ba832ae",
-              "bytes": 738
+              "sha256": "bb64beddbab50d8d44ea99529739c9557876e949eb8ccff4faf2d7dd1e5395de",
+              "bytes": 12718
             },
             {
               "path": "public/assets/camp/camp_map_stones_orm.webp",
-              "sha256": "763e3dc80b39151f3fd0e4e45722142379ab2b3677509bc3a180ab2dfc1a0bd6",
-              "bytes": 2294
+              "sha256": "8bb43eb3d61d4ce2bfc18ef37842835663a56cf791dc6dc0d6d506d0aeaa1a2c",
+              "bytes": 1056
             }
           ],
           "standInSha256": {
@@ -481,9 +481,9 @@
           "note": "Blender-built river-cobble stones pinning the survey map corners (camp_map_stones.glb + 3 WebP PBR maps); 21560 B total, loaded by src/world/camp/loader.ts (manifest src/world/camp/assetManifest.ts); Judge look pass on candidate/camp-stack-496 @ 127b1f56 (Dec 15 2026, joined 415f4a25)",
           "script": "pipeline/blender/camp/build_map_stones.py",
           "mapScripts": {
-            "public/assets/camp/camp_map_stones_albedo.webp": "pipeline/blender/camp/build_map_stones.py",
-            "public/assets/camp/camp_map_stones_normal.webp": "pipeline/blender/camp/build_map_stones.py",
-            "public/assets/camp/camp_map_stones_orm.webp": "pipeline/blender/camp/build_map_stones.py"
+            "public/assets/camp/camp_map_stones_albedo.webp": "pipeline/camp/build_rolled_maps_and_stones_maps.py",
+            "public/assets/camp/camp_map_stones_normal.webp": "pipeline/camp/build_rolled_maps_and_stones_maps.py",
+            "public/assets/camp/camp_map_stones_orm.webp": "pipeline/camp/build_rolled_maps_and_stones_maps.py"
           },
           "sourceBranch": "candidate/camp-stack-496",
           "sourceCommit": "127b1f565867684d175c071b37cbbdadb62b3a38"
