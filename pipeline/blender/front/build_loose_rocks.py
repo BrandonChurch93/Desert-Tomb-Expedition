@@ -83,10 +83,10 @@ def build_boulders() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np
         (0.90, -1.14, 10.80, 0.50, 0.30, 0.40, False, False),
         (-1.00, -1.16, 11.60, 0.30, 0.18, 0.24, False, False),
         # 9 foreground court/canyon-mouth framing boulders (margins |x| >= 0.98, clear of walking route)
-        (-1.52, -0.56, 3.82, 0.68, 0.42, 0.56, True, True),
+        (-1.52, -0.68, 3.82, 0.68, 0.42, 0.56, False, True),
         (-1.62, -0.78, 4.62, 0.88, 0.50, 0.68, False, True),
-        (-1.08, -0.92, 4.72, 0.42, 0.24, 0.34, True, True),
-        (-1.86, -0.90, 5.75, 0.92, 0.56, 0.74, False, False),
+        (-1.08, -1.04, 4.72, 0.42, 0.24, 0.34, False, True),
+        (-1.86, -1.04, 5.75, 0.92, 0.56, 0.74, False, False),
         (-1.24, -1.13, 6.35, 0.48, 0.26, 0.38, False, False),
         (1.46, -0.70, 4.35, 0.98, 0.54, 0.74, False, True),
         (0.98, -0.88, 4.52, 0.44, 0.24, 0.36, False, True),
