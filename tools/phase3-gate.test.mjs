@@ -694,4 +694,65 @@ describe('validateBuiltParts (addendum 005, rule 56 — all 6 requirements)', ()
       ).toBe(true);
     });
   });
+
+  it('7. rejects a built .glb row with 0 external maps and 0 embedded images (Ruling 538ig Item 1 negative)', async () => {
+    await makeGitFixture((dir) => {
+      const jsonStr = JSON.stringify({ asset: { version: '2.0' }, images: [] });
+      const jsonPadLen = (4 - (jsonStr.length % 4)) % 4;
+      const jsonBuf = Buffer.from(jsonStr + ' '.repeat(jsonPadLen), 'utf8');
+      const totalLen = 12 + 8 + jsonBuf.length;
+      const glb = Buffer.alloc(totalLen);
+      glb.writeUInt32LE(0x46546c67, 0); // 'glTF'
+      glb.writeUInt32LE(2, 4);
+      glb.writeUInt32LE(totalLen, 8);
+      glb.writeUInt32LE(jsonBuf.length, 12);
+      glb.writeUInt32LE(0x4e4f534a, 16); // 'JSON'
+      jsonBuf.copy(glb, 20);
+
+      writeFileSync(join(dir, 'public/assets/gallery/unmapped.glb'), glb);
+      writeFileSync(
+        join(dir, 'src/world/gallery/loader.ts'),
+        "export const UNMAPPED = ['assets/gallery/unmapped.glb'];\n",
+      );
+      addAssetRow(dir, 'public/assets/gallery/unmapped.glb');
+      git(dir, ['add', '.']);
+      git(dir, ['commit', '-m', 'unmapped glb']);
+      const sha = git(dir, ['rev-parse', 'HEAD']);
+
+      const failRes = validateBuiltParts(
+        dir,
+        [
+          {
+            id: 'gallery.unmapped-glb-test',
+            unit: 'gallery',
+            state: 'built',
+            method: 'mesh',
+            sourceBranch: 'main',
+            sourceCommit: sha,
+            files: [{ path: 'public/assets/gallery/unmapped.glb' }],
+          },
+        ],
+        { config: showcase },
+      );
+      expect(failRes.ok).toBe(false);
+      expect(failRes.errors).toEqual([
+        'gallery.unmapped-glb-test: built mesh part lists no baked/surface map or light sheet file in files[]',
+      ]);
+    });
+  });
+
+  it('8. accepts real built row hands.in-the-hand-key whose .glb embeds its surface maps (Ruling 538ig Item 1 positive)', () => {
+    const partsDoc = JSON.parse(readFileSync(join(ROOT, 'parts/PARTS.json'), 'utf8'));
+    const keyRow = (partsDoc.units?.hands?.parts ?? []).find((p) => p.id === 'hands.in-the-hand-key');
+    expect(keyRow).toBeTruthy();
+    expect(keyRow.state).toBe('built');
+    const paths = (keyRow.files ?? []).map((f) => (typeof f === 'string' ? f : f.path));
+    expect(paths.some((p) => /\.glb$/i.test(p))).toBe(true);
+    expect(paths.some((p) => /\.(png|webp|jpg|jpeg|ktx2)$/i.test(p))).toBe(false);
+
+    const passRes = validateBuiltParts(ROOT, [keyRow], { config: showcase });
+    expect(passRes.errors).toEqual([]);
+    expect(passRes.ok).toBe(true);
+    expect(passRes.checked).toBe(1);
+  });
 });
