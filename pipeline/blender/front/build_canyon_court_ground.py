@@ -74,7 +74,7 @@ def build_straight_grid() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarra
     cols = np.zeros((nx * nz, 3), dtype=np.float32)
 
     for iz, wz in enumerate(wzs):
-        tail_t = clamp((wz - 17.4) / 1.0, 0.0, 1.0)
+        tail_t = clamp((wz - 16.8) / 1.0, 0.0, 1.0)
         bend_tuck = clamp((wz - 20.6) / 1.1, 0.0, 1.0)
         # Base world y: -1.285 under front_sand_drifts_hero -> -1.235 in back canyon -> -1.243 under bent overlap
         base_y = (cy + 0.065) + tail_t * 0.050 - bend_tuck * 0.008
