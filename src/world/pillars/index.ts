@@ -170,6 +170,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let isTroughsLit = options.troughsLit ?? true;
   let isBeamActive = options.beamActive ?? true;
   let isEscapeNight = options.escapeNight ?? false;
+  const stoneworkNightUniform = { value: isEscapeNight ? 1.0 : 0.0 };
   let lastTime = 0;
   let farDoorOffset = 0;
   const updateSealLight = (t: number): void => {
@@ -183,13 +184,16 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const tmpMatrix = new THREE.Matrix4();
 
   const applyLightingAndEffects = (t: number): void => {
-    // Roof shaft: daylight on way in, cool weak moonlight in escape
+    // Roof shaft: daylight on way in, dim cool moonlit aperture in escape (shaft, pools, motes faded out)
+    stoneworkNightUniform.value = isEscapeNight ? 1.0 : 0.0;
     if (isEscapeNight) {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.nightIntensity;
       materials.sunShaft.uniforms.uColor.value.setHex(PILLARS_LIGHTING.roofShaft.nightColor);
-      materials.sunShaft.uniforms.uOpacity.value = 0.06;
-      materials.dustMote.opacity = 0.14;
+      materials.sunShaft.uniforms.uOpacity.value = 0.0;
+      materials.dustMote.opacity = 0.0;
+      built.sunShaftMesh.visible = false;
+      built.dustMotesMesh.visible = false;
       materials.ceilingStone.emissiveIntensity = 0.0;
       materials.sunPoolUniform.value = 0.0;
     } else {
@@ -198,6 +202,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.sunShaft.uniforms.uColor.value.setHex(0xfff5dc);
       materials.sunShaft.uniforms.uOpacity.value = 0.68;
       materials.dustMote.opacity = 0.34;
+      built.sunShaftMesh.visible = true;
+      built.dustMotesMesh.visible = true;
       materials.ceilingStone.emissiveIntensity = 0.62;
       materials.sunPoolUniform.value = 1.0;
     }
@@ -253,18 +259,20 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       built.flameOuterMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // Floating dust motes drifting slowly through the sun shaft and firelight
-    for (let i = 0; i < built.dustMoteSeeds.length; i++) {
-      const m = built.dustMoteSeeds[i];
-      const dx = Math.sin(t * m.speed + m.phase) * 0.14;
-      const dy = Math.sin(t * m.speed * 0.65 + m.phase * 1.4) * 0.1;
-      const dz = Math.cos(t * m.speed * 0.8 + m.phase) * 0.14;
-      tmpMatrix.copy(
-        makeTransform(m.baseX + dx, m.baseY + dy, m.baseZ + dz, 0, t * 0.25 + m.phase, 0, m.size, m.size, m.size),
-      );
-      built.dustMotesMesh.setMatrixAt(i, tmpMatrix);
+    // Floating dust motes drifting slowly through the sun shaft and firelight (day only)
+    if (!isEscapeNight) {
+      for (let i = 0; i < built.dustMoteSeeds.length; i++) {
+        const m = built.dustMoteSeeds[i];
+        const dx = Math.sin(t * m.speed + m.phase) * 0.14;
+        const dy = Math.sin(t * m.speed * 0.65 + m.phase * 1.4) * 0.1;
+        const dz = Math.cos(t * m.speed * 0.8 + m.phase) * 0.14;
+        tmpMatrix.copy(
+          makeTransform(m.baseX + dx, m.baseY + dy, m.baseZ + dz, 0, t * 0.25 + m.phase, 0, m.size, m.size, m.size),
+        );
+        built.dustMotesMesh.setMatrixAt(i, tmpMatrix);
+      }
+      built.dustMotesMesh.instanceMatrix.needsUpdate = true;
     }
-    built.dustMotesMesh.instanceMatrix.needsUpdate = true;
   };
 
   const update = (t: number): void => {
@@ -508,6 +516,40 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         metalness: 0.03,
         vertexColors: true,
       });
+      // The 192 skylight-disc vertices (y > 5.55) carry baked HDR daylight vertex colors
+      // (up to [16.2, 14.8, 12.4]). In escape night (uNightBlend = 1), attenuate those
+      // vertices to a dim, cool, moonlit aperture while leaving daytime and y <= 5.55 untouched.
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uNightBlend = stoneworkNightUniform;
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            '#include <common>\nuniform float uNightBlend;\nvarying float vOculusMask;',
+          )
+          .replace(
+            '#include <color_vertex>',
+            `#include <color_vertex>
+            vOculusMask = step(5.55, position.y);
+            #if defined( USE_COLOR_ALPHA ) || defined( USE_COLOR )
+            if (vOculusMask > 0.5 && uNightBlend > 0.0) {
+              vColor.rgb = mix(vColor.rgb, vec3(0.20, 0.28, 0.44), uNightBlend);
+            }
+            #endif`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            '#include <common>\nuniform float uNightBlend;\nvarying float vOculusMask;',
+          )
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+            if (vOculusMask > 0.5 && uNightBlend > 0.0) {
+              totalEmissiveRadiance += vec3(0.035, 0.060, 0.115) * uNightBlend;
+            }`,
+          );
+      };
+      mat.customProgramCacheKey = () => 'pillars-hall-stonework-v1';
       const geoms: THREE.BufferGeometry[] = [];
       sceneObj.name = 'pillars_carved_stonework_asset';
       sceneObj.traverse((o) => {
