@@ -147,3 +147,74 @@ describe('play-only build pruning & film-detail fallback (Ruling 495b D(3) & Rul
     }
   });
 });
+
+function checkPlayableImageRequests(urls, playablePaths, keptBypassed) {
+  const violations = [];
+  for (const rawUrl of urls) {
+    const clean = String(rawUrl).split(/[?#]/)[0];
+    const m = clean.match(/(?:^|\/)assets\/(.+)$/);
+    if (!m) continue;
+    const rel = m[1];
+    if (playablePaths.has(rel) && !keptBypassed.has(rel)) {
+      violations.push(
+        `playable-webp bypass: requested shadowed original ${rawUrl} instead of /assets-playable/${rel.replace(/\.(png|webp)$/i, '.webp')}`,
+      );
+    }
+  }
+  return violations;
+}
+
+function listSrcTsFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...listSrcTsFiles(full));
+    else if (entry.isFile() && /\.ts$/i.test(entry.name) && !/\.test\.ts$/i.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+describe('playable-webp resolver gate (Ruling 538ii Item 3)', () => {
+  it('rejects any picture request for a shadowed playable-copy original (Ruling 538ii Item 3 negative)', () => {
+    const playablePaths = loadPlayableWebpPaths(REPO_ROOT);
+    const sampleShadowed = [...playablePaths].find((p) => !PLAY_ONLY_KEEP_BYPASSED_ORIGINALS.has(p));
+    expect(sampleShadowed).toBeTruthy();
+
+    const bypassedUrl = `/assets/${sampleShadowed}`;
+    const violations = checkPlayableImageRequests(
+      [bypassedUrl],
+      playablePaths,
+      PLAY_ONLY_KEEP_BYPASSED_ORIGINALS,
+    );
+    expect(violations).toEqual([
+      `playable-webp bypass: requested shadowed original ${bypassedUrl} instead of /assets-playable/${sampleShadowed.replace(/\.(png|webp)$/i, '.webp')}`,
+    ]);
+  });
+
+  it('routes every shadowed playable-copy image through DefaultLoadingManager.resolveURL to /assets-playable/ with 0 fetch(resolveHostedAssetUrl(...)) bypasses in src/ (Ruling 538ii Item 3 positive)', () => {
+    const playablePaths = loadPlayableWebpPaths(REPO_ROOT);
+    const shadowed = [...playablePaths].filter((p) => !PLAY_ONLY_KEEP_BYPASSED_ORIGINALS.has(p));
+    expect(shadowed.length).toBeGreaterThanOrEqual(150);
+
+    installPlayableWebpResolver('live');
+    try {
+      const resolvedUrls = shadowed.map((rel) => THREE.DefaultLoadingManager.resolveURL(`/assets/${rel}`));
+      expect(checkPlayableImageRequests(resolvedUrls, playablePaths, PLAY_ONLY_KEEP_BYPASSED_ORIGINALS)).toEqual([]);
+      for (const u of resolvedUrls) {
+        expect(u.startsWith('/assets-playable/')).toBe(true);
+      }
+    } finally {
+      installPlayableWebpResolver('capture');
+    }
+
+    const srcFiles = listSrcTsFiles(path.join(REPO_ROOT, 'src'));
+    const directFetchBypasses = [];
+    for (const file of srcFiles) {
+      const text = fs.readFileSync(file, 'utf8');
+      if (/createImageBitmap|\.blob\(\)/.test(text) && /fetch\(\s*resolveHostedAssetUrl\s*\(/.test(text)) {
+        directFetchBypasses.push(path.relative(REPO_ROOT, file));
+      }
+    }
+    expect(directFetchBypasses).toEqual([]);
+  });
+});
