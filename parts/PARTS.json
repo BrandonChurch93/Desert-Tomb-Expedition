@@ -912,18 +912,18 @@
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
-              "sha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",
-              "bytes": 502533
+              "sha256": "c04c5b79f6cdfbaf0e583f914f216859b328b4d8705726c866aa9a86c3747986",
+              "bytes": 574948
             },
             {
               "path": "public/assets/front/slot_canyon_normal.png",
-              "sha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
-              "bytes": 239439
+              "sha256": "832dab8ea38098b5f40808780a88df56a0e3b328fb4176f33c53fa09673c0dbf",
+              "bytes": 46784
             },
             {
               "path": "public/assets/front/slot_canyon_orm.png",
-              "sha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
-              "bytes": 193480
+              "sha256": "33b4b4b6809f64a2b3e8e98ce95b14a940af07ac337b4d1068977fdc6a8e5907",
+              "bytes": 81491
             }
           ],
           "standInSha256": {
@@ -1139,18 +1139,18 @@
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
-              "sha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",
-              "bytes": 502533
+              "sha256": "c04c5b79f6cdfbaf0e583f914f216859b328b4d8705726c866aa9a86c3747986",
+              "bytes": 574948
             },
             {
               "path": "public/assets/front/slot_canyon_normal.png",
-              "sha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
-              "bytes": 239439
+              "sha256": "832dab8ea38098b5f40808780a88df56a0e3b328fb4176f33c53fa09673c0dbf",
+              "bytes": 46784
             },
             {
               "path": "public/assets/front/slot_canyon_orm.png",
-              "sha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
-              "bytes": 193480
+              "sha256": "33b4b4b6809f64a2b3e8e98ce95b14a940af07ac337b4d1068977fdc6a8e5907",
+              "bytes": 81491
             }
           ],
           "script": "pipeline/blender/front/build_loose_rocks.py",

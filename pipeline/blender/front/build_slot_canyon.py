@@ -891,99 +891,136 @@ def build_sandstone_maps(out_dir: Path, size: int = 1024) -> None:
     u = np.linspace(0.0, 1.0, size, endpoint=False)[None, :]
     v = np.linspace(0.0, 1.0, size, endpoint=False)[:, None]
 
-    # Natural, organic horizontally-bedded desert canyon sandstone (no regular brick grid):
-    # irregular variable-thickness sedimentary strata, weathered rocky shelves, subtle recessed
-    # shale partings, sparse weathered vertical rock clefts, and matte desert sandstone patina
+    # Natural, wind-sculpted Nubian / Petra-Siq desert slot-canyon sandstone (1024x1024):
+    # - 7 organic, variable-thickness sedimentary strata that swell, dip, and pinch out (never uniform stripes or masonry)
+    # - Wind-carved cross-bedding laminations & fluted rock ribs between major bedding shelves
+    # - Sparse, irregular fractured vertical clefts & angular rock spalling planes
+    # - Crisp band-limited sandstone mineral grain (pairs cleanly with runtime world-space micro-grain)
     warp_y = (
-        (_tile_noise(size, 3, 3, 192201) - 0.5) * 0.048
-        + (_tile_noise(size, 6, 6, 192202) - 0.5) * 0.024
-        + (_tile_noise(size, 12, 12, 192203) - 0.5) * 0.011
+        (_tile_noise(size, 2, 2, 192401) - 0.5) * 0.068
+        + (_tile_noise(size, 4, 3, 192402) - 0.5) * 0.032
+        + (_tile_noise(size, 9, 6, 192403) - 0.5) * 0.014
+        + (_tile_noise(size, 18, 12, 192404) - 0.5) * 0.005
     )
     vs = (v + warp_y) % 1.0
 
-    # Irregular variable-thickness sedimentary strata (combining aperiodic harmonic beds so no two bands look equal)
-    bed_macro = _tile_noise(size, 3, 12, 192208)
-    bed_mid = _tile_noise(size, 6, 24, 192209)
-    bed_fine = _tile_noise(size, 4, 48, 192210)
-    rock_mottle = (
-        _tile_noise(size, 5, 5, 192216) * 0.55
-        + _tile_noise(size, 11, 9, 192217) * 0.45
-    )
+    # Sweeping cross-bedding angle inside thick sandstone layers
+    cross_field = _tile_noise(size, 3, 5, 192405)
+    vs_cross = (vs + (cross_field - 0.5) * 0.036 + np.sin(2.0 * math.pi * (u * 2.0 + vs * 3.0)) * 0.008) % 1.0
 
-    # Organic sedimentary bedding profile (sharp recessed partings at irregular vertical intervals)
-    strata_wave = (
-        np.sin(2.0 * math.pi * (vs * 3.0 + bed_macro * 0.25)) * 0.42
-        + np.sin(2.0 * math.pi * (vs * 7.0 - bed_mid * 0.18 + 0.31)) * 0.33
-        + np.sin(2.0 * math.pi * (vs * 13.0 + bed_macro * 0.35 + 0.77)) * 0.25
-    )
-    # Recessed dark shale bedding crevices occur where the combined strata wave dips sharply
-    seam_raw = np.clip((-strata_wave - 0.24) * 1.65, 0.0, 1.0)
-    seam = np.power(seam_raw, 2.2) * (0.65 + 0.35 * bed_mid)
-    # Sunlit protruding sandstone shelves where the strata wave crests
-    shelf_crest = np.clip((strata_wave - 0.18) * 1.35, 0.0, 1.0)
-    shelf_lip = np.clip(
-        np.power(np.clip(strata_wave + 0.10, 0.0, 1.0), 1.6) * (0.55 + 0.45 * bed_macro),
-        0.0,
-        1.0,
-    )
+    # 1) 7 organic major sedimentary strata (variable thickness: thick massive sandstone + narrow eroded shale seams)
+    bed_edges = np.array([0.11, 0.29, 0.41, 0.62, 0.74, 0.89, 1.00], dtype=np.float32)
+    bed_hardness = np.array([0.82, 0.48, 0.94, 0.60, 0.36, 0.88, 0.68], dtype=np.float32)
+    bed_warmth = np.array([0.78, 0.32, 0.90, 0.55, 0.22, 0.72, 0.46], dtype=np.float32)
+    n_beds = len(bed_edges)
+    bed_idx = np.searchsorted(bed_edges, vs, side="right") % n_beds
+    bed_h_val = bed_hardness[bed_idx]
+    bed_w_val = bed_warmth[bed_idx]
 
-    # Sparse, organic weathered rock clefts & vertical desert-varnish erosion streaks (no grid)
-    cleft_field = _tile_noise(size, 8, 2, 192213) * 0.65 + _tile_noise(size, 16, 4, 192214) * 0.35
-    cleft_mask = np.clip((_tile_noise(size, 4, 5, 192215) - 0.42) * 2.4, 0.0, 1.0)
-    clefts = np.power(np.clip((0.28 - cleft_field) * 3.8, 0.0, 1.0), 2.0) * cleft_mask * 0.55
-    varnish_streak = _tile_noise(size, 14, 3, 192207)
+    prev_edge = np.where(bed_idx == 0, 0.0, bed_edges[(bed_idx - 1) % n_beds])
+    next_edge = bed_edges[bed_idx]
+    bed_span = np.maximum(0.02, next_edge - prev_edge)
+    bed_local_t = np.clip((vs - prev_edge) / bed_span, 0.0, 1.0)
+    dist_top = bed_local_t * bed_span
+    dist_bot = (1.0 - bed_local_t) * bed_span
+    edge_dist = np.minimum(dist_top, dist_bot)
 
-    # Tactile dry desert sandstone mineral grain (16/32/64/128 octaves — sharp rock texture & PNG-compact)
-    grain = (
-        _tile_noise(size, 16, 16, 192204) * 0.34
-        + _tile_noise(size, 32, 32, 192205) * 0.28
-        + _tile_noise(size, 64, 64, 192206) * 0.22
-        + _tile_noise(size, 128, 128, 192218) * 0.16
+    # Organic pinching-out bedding crevices (deep in eroded pockets, completely healed/bridged in solid rock)
+    seam_presence = np.clip((_tile_noise(size, 4, 8, 192406) * 0.65 + _tile_noise(size, 9, 16, 192407) * 0.35 - 0.22) * 1.45, 0.0, 1.0)
+    seam_width = 0.005 + 0.009 * _tile_noise(size, 6, 12, 192408)
+    seam_sharp = np.exp(-np.power(edge_dist / seam_width, 1.6)) * seam_presence
+    # Soft undercut shadow beneath overhanging hard beds, and sunlit worn shoulder on upper bevel
+    undercut = np.exp(-dist_top / 0.018) * seam_presence * (0.45 + 0.55 * bed_h_val)
+    upper_lip = np.exp(-dist_bot / 0.014) * (0.40 + 0.60 * bed_h_val) * (0.35 + 0.65 * seam_presence)
+
+    # 2) Crisp wind-carved sedimentary laminations & cross-bedded micro-ribs
+    lam_coarse = _tile_noise(size, 3, 24, 192410)
+    lam_mid = _tile_noise(size, 6, 48, 192411)
+    lam_fine = _tile_noise(size, 10, 72, 192412)
+    lamination = lam_coarse * 0.48 + lam_mid * 0.34 + lam_fine * 0.18
+    # Sharp aeolian carved strata ribs (aperiodic harmonics)
+    fine_ribs = (
+        np.sin(2.0 * math.pi * (vs_cross * 15.0 + lam_coarse * 0.42)) * 0.54
+        + np.sin(2.0 * math.pi * (vs_cross * 33.0 - lam_mid * 0.28 + 0.41)) * 0.34
+        + np.sin(2.0 * math.pi * (vs_cross * 53.0 + lam_fine * 0.18 + 0.17)) * 0.12
     )
+    rib_crest = np.clip(fine_ribs * 0.5 + 0.5, 0.0, 1.0)
+    rib_groove = np.power(np.clip(-fine_ribs - 0.18, 0.0, 1.0), 1.6) * 0.65
 
-    # Unified height field for normal, ledge catchlight, and crevice AO
+    # 3) Angular fractured rock planes & spalling ledges (ridged multi-scale noise)
+    ridge_macro = 1.0 - np.abs(_tile_noise(size, 7, 9, 192420) * 2.0 - 1.0)
+    ridge_mid = 1.0 - np.abs(_tile_noise(size, 14, 18, 192421) * 2.0 - 1.0)
+    ridge_fine = 1.0 - np.abs(_tile_noise(size, 28, 32, 192422) * 2.0 - 1.0)
+    spall_facets = np.power(ridge_macro, 1.5) * 0.50 + np.power(ridge_mid, 1.8) * 0.34 + np.power(ridge_fine, 2.0) * 0.16
+
+    # 4) Sparse, weathered vertical rock clefts & fracture fissures (organic, NOT regular brick joints)
+    cleft_warp = (_tile_noise(size, 8, 16, 192415) - 0.5) * 0.045
+    cleft_field = _tile_noise(size, 7, 3, 192416) * 0.60 + _tile_noise(size, 15, 6, 192417) * 0.40
+    cleft_mask = np.clip((_tile_noise(size, 4, 5, 192418) - 0.44) * 2.6, 0.0, 1.0)
+    v_clefts = np.power(np.clip((0.26 - cleft_field + cleft_warp * 0.5) * 4.4, 0.0, 1.0), 2.1) * cleft_mask * 0.72
+
+    # 5) Mineral mottle, desert-varnish streaks & band-limited crisp sandstone grain (PNG/WebP compact)
+    rock_mottle = _tile_noise(size, 4, 4, 192425) * 0.55 + _tile_noise(size, 11, 9, 192426) * 0.45
+    varnish_streak = _tile_noise(size, 14, 3, 192427)
+    grain_24 = _tile_noise(size, 24, 24, 192430)
+    grain_48 = _tile_noise(size, 48, 48, 192431)
+    grain = grain_24 * 0.55 + grain_48 * 0.45
+
+    # Unified geological height field (zero blister bumps; pure carved sedimentary strata & fractured shelves)
     height = (
-        shelf_crest * 0.26
-        + bed_macro * 0.22
-        + bed_mid * 0.16
-        + bed_fine * 0.08
-        + rock_mottle * 0.18
-        + grain * 0.18
-        - seam * 0.46
-        - clefts * 0.34
+        bed_h_val * 0.25
+        + upper_lip * 0.14
+        + spall_facets * 0.25
+        + lamination * 0.15
+        + rib_crest * 0.12
+        + rock_mottle * 0.10
+        + grain * 0.10
+        - seam_sharp * 0.52
+        - undercut * 0.18
+        - rib_groove * 0.18
+        - v_clefts * 0.42
     )
     height = (height - height.min()) / max(1e-6, height.max() - height.min())
 
-    # Top-down strata ledge derivative (sunlit upper bevels, dark recessed undercuts)
-    dy_h = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5
-    dx_h = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5
-    bump_slope = np.clip(-dy_h * 22.0 + dx_h * 6.0, -0.58, 0.72)
+    # Two-scale directional top-down sun & oblique raking slope (for crisp 3D relief on unlit MeshBasicMaterial)
+    dy_h1 = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5
+    dx_h1 = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5
+    dy_h3 = (np.roll(height, -3, axis=0) - np.roll(height, 3, axis=0)) * 0.5
+    dx_h3 = (np.roll(height, -3, axis=1) - np.roll(height, 3, axis=1)) * 0.5
+    bump_slope = np.clip(-dy_h1 * 20.0 + dx_h1 * 7.0 - dy_h3 * 14.0 + dx_h3 * 5.0, -0.60, 0.76)
 
-    # Rich sun-baked Egyptian desert sandstone palette (cohesive with SR2 02 Tomb Front):
-    # deep burnt-umber shale crevices -> warm terracotta-sandstone beds -> sunlit golden-ochre ledges
-    umber_r, umber_g, umber_b = 0.42, 0.27, 0.18
-    sand_r, sand_g, sand_b = 0.79, 0.56, 0.38
-    ochre_r, ochre_g, ochre_b = 1.03, 0.78, 0.53
+    # Rich sun-baked Egyptian desert sandstone palette (matching SR2 02 warm terracotta/ochre balance):
+    # deep burnt-umber shale crevices -> warm terracotta-red sandstone beds -> sunlit golden-ochre ledges
+    umber_r, umber_g, umber_b = 0.40, 0.25, 0.16
+    terra_r, terra_g, terra_b = 0.76, 0.50, 0.33
+    sand_r, sand_g, sand_b = 0.84, 0.61, 0.41
+    ochre_r, ochre_g, ochre_b = 1.04, 0.79, 0.54
 
-    t_mid = np.clip(rock_mottle * 0.45 + bed_macro * 0.35 + shelf_lip * 0.20, 0.0, 1.0)
-    t_top = np.clip(shelf_crest * 0.55 + bed_mid * 0.28 + bed_fine * 0.17, 0.0, 1.0)
-    hue_r = umber_r + (sand_r - umber_r) * t_mid
-    hue_g = umber_g + (sand_g - umber_g) * t_mid
-    hue_b = umber_b + (sand_b - umber_b) * t_mid
-    hue_r = hue_r + (ochre_r - hue_r) * t_top * 0.65
-    hue_g = hue_g + (ochre_g - hue_g) * t_top * 0.65
-    hue_b = hue_b + (ochre_b - hue_b) * t_top * 0.65
+    t_bed = np.clip(bed_w_val * 0.42 + rock_mottle * 0.36 + lamination * 0.22, 0.0, 1.0)
+    t_shelf = np.clip(bed_h_val * 0.38 + spall_facets * 0.34 + rib_crest * 0.28, 0.0, 1.0)
 
-    varnish_mod = 1.0 - np.clip((varnish_streak - 0.56) * 1.4, 0.0, 1.0) * 0.16
-    crevice_ao = 1.0 - np.clip(seam * 0.60 + clefts * 0.52, 0.0, 0.74)
-    ledge_light = np.clip(0.90 + bump_slope * 0.44 + shelf_lip * 0.20, 0.36, 1.34)
-    grit_pit = np.clip((0.24 - grain) * 4.4, 0.0, 1.0) * (0.22 + seam * 0.14)
-    grit_mod = (0.93 + (grain - 0.5) * 0.32) * (1.0 - grit_pit)
-    detail_mod = np.clip(ledge_light * crevice_ao * grit_mod * varnish_mod, 0.18, 1.34)
+    base_r = terra_r + (sand_r - terra_r) * t_bed
+    base_g = terra_g + (sand_g - terra_g) * t_bed
+    base_b = terra_b + (sand_b - terra_b) * t_bed
 
-    lin_r = np.clip(hue_r * detail_mod, 0.032, 0.98)
-    lin_g = np.clip(hue_g * detail_mod, 0.022, 0.95)
-    lin_b = np.clip(hue_b * detail_mod, 0.016, 0.89)
+    hue_r = umber_r + (base_r - umber_r) * (0.42 + 0.58 * t_shelf)
+    hue_g = umber_g + (base_g - umber_g) * (0.42 + 0.58 * t_shelf)
+    hue_b = umber_b + (base_b - umber_b) * (0.42 + 0.58 * t_shelf)
+
+    lip_boost = np.clip(upper_lip * 0.50 + np.maximum(bump_slope, 0.0) * 0.48, 0.0, 1.0)
+    hue_r = hue_r + (ochre_r - hue_r) * lip_boost * 0.52
+    hue_g = hue_g + (ochre_g - hue_g) * lip_boost * 0.52
+    hue_b = hue_b + (ochre_b - hue_b) * lip_boost * 0.52
+
+    varnish_mod = 1.0 - np.clip((varnish_streak - 0.56) * 1.5, 0.0, 1.0) * 0.18
+    crevice_ao = 1.0 - np.clip(seam_sharp * 0.64 + undercut * 0.20 + rib_groove * 0.22 + v_clefts * 0.60, 0.0, 0.78)
+    ledge_light = np.clip(0.91 + bump_slope * 0.44 + upper_lip * 0.14 - undercut * 0.10, 0.34, 1.35)
+    grit_mod = np.clip(0.93 + (grain - 0.5) * 0.28 + (lamination - 0.5) * 0.14, 0.72, 1.22)
+    detail_mod = np.clip(ledge_light * crevice_ao * grit_mod * varnish_mod, 0.17, 1.35)
+
+    lin_r = np.clip(hue_r * detail_mod, 0.030, 0.98)
+    lin_g = np.clip(hue_g * detail_mod, 0.020, 0.95)
+    lin_b = np.clip(hue_b * detail_mod, 0.014, 0.89)
     # Encode linear albedo to sRGB PNG (Three.js decodes sRGB -> linear on upload)
     albedo = np.stack(
         [np.power(lin_r, 1.0 / 2.2), np.power(lin_g, 1.0 / 2.2), np.power(lin_b, 1.0 / 2.2)],
@@ -993,8 +1030,8 @@ def build_sandstone_maps(out_dir: Path, size: int = 1024) -> None:
         out_dir / "slot_canyon_albedo.png", optimize=True
     )
 
-    # Tangent-space normal map from wrapped finite differences
-    strength = 3.4
+    # Tangent-space normal map from wrapped finite differences (unused at runtime on unlit canyonRock; kept compact)
+    strength = 3.8
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5 * strength
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5 * strength
     nx = -dx
@@ -1002,16 +1039,18 @@ def build_sandstone_maps(out_dir: Path, size: int = 1024) -> None:
     nz = np.ones_like(height)
     inv_len = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
     normal = np.stack([nx * inv_len * 0.5 + 0.5, ny * inv_len * 0.5 + 0.5, nz * inv_len * 0.5 + 0.5], axis=-1)
-    Image.fromarray((np.clip(normal, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8), mode="RGB").save(
+    normal_u8 = (((np.clip(normal, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8) + 4) // 8 * 8).clip(0, 255).astype(np.uint8)
+    Image.fromarray(normal_u8, mode="RGB").save(
         out_dir / "slot_canyon_normal.png", optimize=True
     )
 
-    # ORM map: R = AO (crevices darkened in bedding seams & clefts), G = Roughness (0.82..0.98 matte sandstone), B = Metalness (0)
-    ao = np.clip(0.86 + height * 0.14 - seam * 0.46 - clefts * 0.36, 0.22, 1.0)
-    rough = np.clip(0.85 + (1.0 - shelf_lip) * 0.06 + grain * 0.04 + seam * 0.04, 0.80, 0.98)
+    # ORM map: R = AO (crevices darkened in bedding seams & clefts), G = Roughness (matte sandstone), B = Metalness (0)
+    ao = np.clip(0.88 + height * 0.12 - seam_sharp * 0.50 - v_clefts * 0.44 - rib_groove * 0.16, 0.20, 1.0)
+    rough = np.clip(0.86 + (1.0 - upper_lip) * 0.05 + grain_24 * 0.04 + seam_sharp * 0.04, 0.80, 0.98)
     metal = np.zeros_like(ao)
     orm = np.stack([ao, rough, metal], axis=-1)
-    Image.fromarray((orm * 255.0 + 0.5).astype(np.uint8), mode="RGB").save(
+    orm_u8 = (((orm * 255.0 + 0.5).astype(np.uint8) + 2) // 4 * 4).clip(0, 255).astype(np.uint8)
+    Image.fromarray(orm_u8, mode="RGB").save(
         out_dir / "slot_canyon_orm.png", optimize=True
     )
 
