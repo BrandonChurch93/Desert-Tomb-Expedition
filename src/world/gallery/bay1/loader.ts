@@ -370,6 +370,7 @@ export async function loadGalleryBay1(
         }
         if (usingMultiSheets && !hookedSum) {
           hookedSum = true;
+          options.envCapture?.registerPrePass(child, sumKing1Layers);
           const prevRender = child.onBeforeRender;
           child.onBeforeRender = function (renderer, scene, camera, geometry, material, grp) {
             sumKing1Layers(renderer);

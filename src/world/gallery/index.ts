@@ -280,6 +280,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let bay1Promise: Promise<LoadedGalleryBay1 | null> | null = null;
   let nearKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
   let farKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
+  let sumAllKingsOnce = false;
   let allKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
 
   const startArchLoad = (): Promise<LoadedGalleryArchitecture | null> => {
@@ -408,7 +409,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const loadFarKings = async (): Promise<void> => {
     if (!farKingsPromise) {
-      farKingsPromise = startKingsSubset(['king6', 'king3', 'king8', 'king4', 'king5'], false);
+      farKingsPromise = startKingsSubset(['king6', 'king3', 'king8', 'king4', 'king5'], false).then((loaded) => {
+        sumAllKingsOnce = true;
+        return loaded;
+      });
     }
     await farKingsPromise;
   };
@@ -444,7 +448,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
-      builtBay1.setTorchLit(lastBay1Lit, tick);
       builtBay1.setLitTorches(litFlags, timeS);
       builtBay1.flame.group.visible = false;
       builtBay1.flame.light.visible = false;
@@ -484,6 +487,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       updateKingLods(camera);
       envCapture?.update(renderer, scene, camera);
+      // Ruling 538fn: the kings' fire sums are drawn here, before the picture, and no longer from inside it;
+      // once, when the far kings have loaded, every sum that is out of date is drawn, in view or not.
+      if (sumAllKingsOnce) {
+        sumAllKingsOnce = false;
+        envCapture?.flushSums(renderer);
+      }
+      envCapture?.runPrePass(renderer, scene, camera);
     },
     dispose: () => {
       disposed = true;

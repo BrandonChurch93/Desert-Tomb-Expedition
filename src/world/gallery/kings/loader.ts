@@ -776,6 +776,7 @@ function buildFarBayKingClone(
       }
       if (!hookedRenderer) {
         hookedRenderer = true;
+        envCapture?.registerPrePass(obj, sumLayers);
         obj.onBeforeRender = function (renderer) {
           sumLayers(renderer);
         };
@@ -1166,6 +1167,7 @@ async function loadSingleKing(
       }
       if (!hookedRenderer) {
         hookedRenderer = true;
+        envCapture?.registerPrePass(obj, sumLayers);
         const prevRender = obj.onBeforeRender;
         obj.onBeforeRender = function (renderer, scene, camera, geometry, mat, group) {
           sumLayers(renderer);
