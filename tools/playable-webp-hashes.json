@@ -442,22 +442,22 @@
       "twinBytes": 4056
     },
     "front/seated_colossi_albedo.png": {
-      "sourceSha256": "1e7e65230111b022952489dd2bcfffd322cdc8a4600bf2689787a0ac87c7871d",
-      "twinSha256": "b508001d2e3b829c56f23253f8de0018cda6102a88e66643ea4e0138dbe5c42f",
-      "sourceBytes": 233695,
-      "twinBytes": 8136
+      "sourceSha256": "4a2796831f272174556bc33656c9c611482e15a939522650b7690b8b8ff6b192",
+      "twinSha256": "d72f0737d585ec6f2b3e6f13e33b4436a335cdee650dac8433da603b43272ac2",
+      "sourceBytes": 269954,
+      "twinBytes": 8284
     },
     "front/seated_colossi_normal.png": {
-      "sourceSha256": "6e5c16c0c76ea4f10889b7b8cdc42737cf33c7e3c170d5c6281ef4ada0fdea05",
-      "twinSha256": "7f280c2e25c0cdb57ce776488eb6b0e9c7db770ac33e0b16e4481ae80ff1293c",
-      "sourceBytes": 198457,
-      "twinBytes": 5372
+      "sourceSha256": "529ea6972b2b5391f26deb53711875b4420099bb185d528580c7f9abc1c6fe3a",
+      "twinSha256": "e665491867648dfc1e74ea4263b76065d275cc90e237240bdc80534d95dd2835",
+      "sourceBytes": 313645,
+      "twinBytes": 6326
     },
     "front/seated_colossi_orm.png": {
-      "sourceSha256": "150abfa7d72be351c27300c2b1e617731cc93f03d9ed224888b54eeb430725f9",
-      "twinSha256": "c0bac31286ea16b8992399dc0248b7825a8125141e1df67a07b4d57d4abecc80",
-      "sourceBytes": 193992,
-      "twinBytes": 10564
+      "sourceSha256": "c983558c87e964bc97cb79b3ceba0dac243faaf082c3c9a010a3484e752b1acb",
+      "twinSha256": "5c128854f5e341da73663ac690d3a25f483cbb92d4329a0831a399ac68128d69",
+      "sourceBytes": 248863,
+      "twinBytes": 11918
     },
     "front/slot_canyon_albedo.png": {
       "sourceSha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",

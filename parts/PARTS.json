@@ -1037,19 +1037,19 @@
           "files": [
             {
               "path": "public/assets/front/seated_colossi.glb",
-              "sha256": "f1f981cb934fe107db18de4bf9517b21cf52aba7aa80dffb7b434a84128e44cb"
+              "sha256": "89ffbef745e3b28d1bf060256aa986eb59b11f549c9410cc38b302843713a107"
             },
             {
               "path": "public/assets/front/seated_colossi_albedo.png",
-              "sha256": "1e7e65230111b022952489dd2bcfffd322cdc8a4600bf2689787a0ac87c7871d"
+              "sha256": "4a2796831f272174556bc33656c9c611482e15a939522650b7690b8b8ff6b192"
             },
             {
               "path": "public/assets/front/seated_colossi_normal.png",
-              "sha256": "6e5c16c0c76ea4f10889b7b8cdc42737cf33c7e3c170d5c6281ef4ada0fdea05"
+              "sha256": "529ea6972b2b5391f26deb53711875b4420099bb185d528580c7f9abc1c6fe3a"
             },
             {
               "path": "public/assets/front/seated_colossi_orm.png",
-              "sha256": "150abfa7d72be351c27300c2b1e617731cc93f03d9ed224888b54eeb430725f9"
+              "sha256": "c983558c87e964bc97cb79b3ceba0dac243faaf082c3c9a010a3484e752b1acb"
             }
           ],
           "script": "pipeline/blender/front/build_seated_colossi.py",
