@@ -337,7 +337,8 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
             '#include <opaque_fragment>',
             `{
   if (vCorrMinorWorldPos.z >= -66.02 && vCorrMinorWorldPos.z <= -64.98 && abs(vCorrMinorWorldPos.x) <= 1.0) {
-    outgoingLight *= 0.52;
+    float p4Luma = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+    outgoingLight = mix(vec3(p4Luma), outgoingLight, 0.65) * 0.28;
   }
   if (vCorrMinorWorldPos.z >= -105.02 && vCorrMinorWorldPos.z <= -104.48 && abs(vCorrMinorWorldPos.x) <= 1.25) {
     float p6Luma = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));

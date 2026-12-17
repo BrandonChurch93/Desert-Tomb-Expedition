@@ -15,7 +15,7 @@ describe('Ruling 538ez: Portal 4 throat attenuation in corridors_portals_minor s
     /if \(m\.name === 'corridors_portals_minor'\) \{\s*mat\.onBeforeCompile = [\s\S]*?mat\.customProgramCacheKey = \(\): string => '([^']+)';\s*\}/,
   );
 
-  it('gates Portal 4 throat strictly to z in [-66.02, -64.98] and |x| <= 1.0 with attenuation in [0.48, 0.58]', () => {
+  it('gates Portal 4 throat strictly to z in [-66.02, -64.98] and |x| <= 1.0 with attenuation and mild desaturation (Ruling 538kw)', () => {
     expect(blockMatch, 'corridors_portals_minor shader block must exist').not.toBeNull();
     const block = blockMatch![0];
 
@@ -23,11 +23,14 @@ describe('Ruling 538ez: Portal 4 throat attenuation in corridors_portals_minor s
     expect(block).toContain('vCorrMinorWorldPos.z <= -64.98');
     expect(block).toContain('abs(vCorrMinorWorldPos.x) <= 1.0');
 
-    const attenMatch = block.match(/outgoingLight \*= (0\.\d+);/);
-    expect(attenMatch, 'Portal 4 outgoingLight attenuation factor must be present').not.toBeNull();
-    const factor = Number(attenMatch![1]);
-    expect(factor).toBeGreaterThanOrEqual(0.48);
-    expect(factor).toBeLessThanOrEqual(0.58);
+    const p4Match = block.match(/mix\(vec3\(p4Luma\), outgoingLight, (0\.\d+)\) \* (0\.\d+);/);
+    expect(p4Match, 'Portal 4 desaturation + attenuation statement must be present').not.toBeNull();
+    const sat = Number(p4Match![1]);
+    const atten = Number(p4Match![2]);
+    expect(sat).toBeGreaterThanOrEqual(0.60);
+    expect(sat).toBeLessThanOrEqual(0.75);
+    expect(atten).toBeGreaterThanOrEqual(0.28);
+    expect(atten).toBeLessThanOrEqual(0.40);
   });
 
   it('keeps the close-torch highlight knee active alongside Portal 4 attenuation', () => {
