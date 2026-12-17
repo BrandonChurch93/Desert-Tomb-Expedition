@@ -106,26 +106,33 @@ export async function runStagedRampCorridors(steps: StageRampCorridorsSteps): Pr
   if (rampGroup && steps.prepareObject) rampGroup.visible = false;
   if (corridorsGroup && steps.prepareObject) corridorsGroup.visible = false;
 
-  // Stage 4: Warm each group once via prepareObject (EngineWarmupQueue slices unique-material
-  // meshes at 1 per frame) and reveal each group immediately once its prepareObject resolves.
+  // Stage 4: Enqueue all three ready groups up front in order so later prefetch groups
+  // (e.g. pillars_treasury after the 6 s solo timer) cannot cut into EngineWarmupQueue
+  // ahead of corridorsGroup or holdersGroup, and reveal each group as soon as its job resolves.
   if (steps.prepareObject) {
+    const tasks: Promise<void>[] = [];
     if (rampGroup) {
       if (steps.isDisposed()) return;
-      await steps.prepareObject(rampGroup);
-      if (steps.isDisposed()) return;
-      rampGroup.visible = true;
+      tasks.push(
+        steps.prepareObject(rampGroup).then(() => {
+          if (!steps.isDisposed()) rampGroup.visible = true;
+        }),
+      );
     }
     if (corridorsGroup) {
       if (steps.isDisposed()) return;
-      await steps.prepareObject(corridorsGroup);
-      if (steps.isDisposed()) return;
-      corridorsGroup.visible = true;
+      tasks.push(
+        steps.prepareObject(corridorsGroup).then(() => {
+          if (!steps.isDisposed()) corridorsGroup.visible = true;
+        }),
+      );
     }
     const holdersGroup = steps.getHoldersGroup?.();
     if (holdersGroup) {
       if (steps.isDisposed()) return;
-      await steps.prepareObject(holdersGroup);
+      tasks.push(steps.prepareObject(holdersGroup));
     }
+    await Promise.all(tasks);
     return;
   }
 

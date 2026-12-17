@@ -540,7 +540,30 @@ interface DeferredWarmupJob {
   passIndex: number;
   cursor: number;
   passStarted: boolean;
+  priority: number;
   resolve: () => void;
+}
+
+function deferredJobWalkPriority(root: THREE.Object3D): number {
+  const areaId = typeof root.userData?.areaId === 'string' ? root.userData.areaId : '';
+  const unit = typeof root.userData?.unit === 'string' ? root.userData.unit : '';
+  const name = root.name || '';
+  if (areaId === '1' || areaId === '2' || unit === 'camp' || unit === 'front') return 0;
+  if (
+    areaId === '3' ||
+    unit === 'ramp' ||
+    unit === 'corridors' ||
+    name.includes('ramp') ||
+    name.includes('corridors') ||
+    name.includes('holder')
+  ) {
+    return 1;
+  }
+  if (areaId === '4' || areaId === '4a' || unit === 'pillars' || unit === 'treasury') return 2;
+  if (areaId === '5' || areaId === '6' || unit === 'bridge' || unit === 'keyroom') return 3;
+  if (areaId === '7' || unit === 'gallery') return 4;
+  if (areaId === '8' || unit === 'burial' || unit === 'escape') return 5;
+  return 6;
 }
 
 interface RoomSlotState {
@@ -565,19 +588,26 @@ interface PendingCompileSlice {
 function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
   const seen = new Set<THREE.Material>();
   const meshes: THREE.Mesh[] = [];
-  root.traverse((obj) => {
+  const visit = (obj: THREE.Object3D): void => {
+    if (obj.userData?.colliderHelper === true) return;
+    if (obj !== root && !obj.visible) return;
     const mesh = obj as THREE.Mesh;
-    if (!mesh.isMesh || !mesh.material) return;
-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    let hasNew = false;
-    for (const mat of mats) {
-      if (mat && !seen.has(mat)) {
-        seen.add(mat);
-        hasNew = true;
+    if (mesh.isMesh && mesh.material) {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      let hasNew = false;
+      for (const mat of mats) {
+        if (mat && !seen.has(mat)) {
+          seen.add(mat);
+          hasNew = true;
+        }
       }
+      if (hasNew) meshes.push(mesh);
     }
-    if (hasNew) meshes.push(mesh);
-  });
+    for (const child of obj.children) {
+      visit(child);
+    }
+  };
+  visit(root);
   return meshes;
 }
 
@@ -629,16 +659,29 @@ export class EngineWarmupQueue {
     if (meshes.length === 0) return Promise.resolve();
     const passes: readonly EngineDeferredWarmupPass[] =
       opts?.passes && opts.passes.length > 0 ? opts.passes : [{ batchSize: 1 }];
+    const priority = deferredJobWalkPriority(root);
     return new Promise<void>((resolve) => {
-      this.deferredJobs.push({
+      const job: DeferredWarmupJob = {
         root,
         meshes,
         passes,
         passIndex: 0,
         cursor: 0,
         passStarted: false,
+        priority,
         resolve,
-      });
+      };
+      // Insert in walk-order priority while preserving FIFO within the same priority
+      // and never preempting an already-started job at index 0.
+      const startIdx = this.deferredJobs.length > 0 && this.deferredJobs[0].passStarted ? 1 : 0;
+      let insertAt = this.deferredJobs.length;
+      for (let i = startIdx; i < this.deferredJobs.length; i += 1) {
+        if (priority < this.deferredJobs[i].priority) {
+          insertAt = i;
+          break;
+        }
+      }
+      this.deferredJobs.splice(insertAt, 0, job);
     });
   }
 
@@ -895,7 +938,7 @@ export class EngineWarmupQueue {
           continue;
         }
 
-        const step = Math.max(1, pass.batchSize ?? 1);
+        const step = ctx.renderer.xr?.isPresenting === true ? 1 : Math.max(1, pass.batchSize ?? 1);
         const end = Math.min(job.meshes.length, job.cursor + step);
         const slice = job.meshes.slice(job.cursor, end);
         job.cursor = end;
