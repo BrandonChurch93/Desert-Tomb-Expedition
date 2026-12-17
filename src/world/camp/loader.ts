@@ -1114,6 +1114,17 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
 }
 {
   float d = length(cameraPosition - vCampWorldPos);
+  float footH = vCampWorldPos.y + 1.20;
+  float footDistW = 1.0 - smoothstep(12.0, 22.0, d);
+  if (footH < 0.68 && footDistW > 0.001) {
+    float footWave = cgN(vCampWorldPos * vec3(2.2, 0.6, 2.2)) * 0.22;
+    float footBand = 1.0 - smoothstep(0.0, 0.42 + footWave, max(footH, 0.0));
+    float footCurve = footBand * footBand * footDistW;
+    float crease = (1.0 - smoothstep(0.0, 0.14 + footWave * 0.25, max(footH, 0.0))) * footDistW;
+    vec3 dayFoot = gl_FragColor.rgb * mix(vec3(1.0), vec3(1.14, 1.28, 1.04), footCurve * 0.55) * (1.0 - crease * 0.34);
+    vec3 nightFoot = gl_FragColor.rgb * (1.0 - footCurve * 0.68) * (1.0 - crease * 0.32);
+    gl_FragColor.rgb = mix(dayFoot, nightFoot, uCampNightBlend);
+  }
   float wM = 1.0 - smoothstep(5.5, 11.5, d);
   if (wM > 0.001) {
     float nM = cgN(vCampWorldPos * vec3(10.0, 24.0, 10.0)) - 0.5;
