@@ -202,6 +202,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   }
   let heroCounterweightWeathered = false;
   let heroTombKeyPolished = false;
+  const clonedShellMaterials: THREE.Material[] = [];
   const tmpMatrix = new THREE.Matrix4();
 
   // Darken the pale cream counterweight drum on hero_keyroom_gears_assembly via bone-weighted vertex colors
@@ -450,7 +451,29 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
   };
 
+  // Apply cast-iron counterweight weathering and tomb-key patina synchronously the moment
+  // mechanismLoader mounts hero_keyroom_gears_assembly or hero_tomb_key onto group (Ruling 538iz K2),
+  // before even the first rendered frame (regardless of camera angle, render order, or pedestal visibility).
+  group.addEventListener('childadded', (event) => {
+    const child = (event as { child?: THREE.Object3D }).child;
+    if (!child) return;
+    if (child.name === 'hero_keyroom_gears_assembly' || child.getObjectByName('hero_keyroom_gears_assembly')) {
+      weatherHeroCounterweightIfMounted();
+    }
+    if (child.name === 'hero_tomb_key' || child.getObjectByName('hero_tomb_key')) {
+      polishHeroTombKeyIfMounted();
+    }
+  });
+  built.keyMesh.addEventListener('childadded', (event) => {
+    const child = (event as { child?: THREE.Object3D }).child;
+    if (child && (child.name === 'hero_tomb_key' || child.getObjectByName('hero_tomb_key'))) {
+      polishHeroTombKeyIfMounted();
+    }
+  });
+
   const setCeilingHeight = (y: number): void => {
+    weatherHeroCounterweightIfMounted();
+    polishHeroTombKeyIfMounted();
     const clamped = Math.max(
       KEYROOM_SPIKED_CEILING.minUndersideY,
       Math.min(KEYROOM_SPIKED_CEILING.restUndersideY, y),
@@ -599,7 +622,6 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   // In the browser the Blender-made shell, doorway frames, pedestal, slab and spikes are put on; any failure
   // leaves the unit as it is. (Gated on window, so the Node tests see the unit as built in code.)
   let disposed = false;
-  const clonedShellMaterials: THREE.Material[] = [];
   const origSpikesMesh = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.InstancedMesh | undefined;
   const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
   const origPedestalMesh = built.meshes.find((m) => m.name === 'keyroom_pedestal_stone') as THREE.Mesh | undefined;
