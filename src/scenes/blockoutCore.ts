@@ -1341,19 +1341,29 @@ export class BlockoutSceneCore {
   }
 
   /**
-   * True once every escape-group asset is loaded and ready (or in eager/capture mode where
-   * escape is built synchronously). Gates `lift_mask` -> `escape_burial_start` so escape can
-   * never begin with any `escape` asset unloaded.
+   * True once both `escape` and `gallery_kings_far` deferred groups are loaded and ready (or in
+   * eager/capture mode where assets are built synchronously). Gates `lift_mask` ->
+   * `escape_burial_start` so escape can never begin with any `escape` asset or far-king statue
+   * unloaded (Ruling 496f Mechanism 1, Ruling 538ep Task 2b).
    */
   isEscapeReady(): boolean {
     if (!this.deferInterior) return true;
-    return this.deferredGroups.get('escape')?.status.ready === true;
+    return (
+      this.deferredGroups.get('escape')?.status.ready === true &&
+      this.deferredGroups.get('gallery_kings_far')?.status.ready === true
+    );
   }
 
-  /** Ensures the `escape` deferred group has started loading (idempotent). */
+  /**
+   * Ensures the `escape` deferred group has started loading (idempotent), and once `escape` is
+   * ready also ensures `gallery_kings_far` has started without altering the Ruling 498f load order.
+   */
   ensureEscapeLoading(z: number | null = null): void {
     if (!this.deferInterior || this.disposed) return;
     void this.triggerGroupById('escape', z);
+    if (this.deferredGroups.get('escape')?.status.ready === true) {
+      void this.triggerGroupById('gallery_kings_far', z);
+    }
   }
 
   static readonly WALK_PREFETCH_ORDER = [
