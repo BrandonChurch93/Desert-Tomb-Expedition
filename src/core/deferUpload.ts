@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { realNowMs } from './realtime';
+import { yieldNextFrame } from './frameYield';
 import { initializeObjectTextures, runWarmupJitDraw } from '../scene/roomWarmup';
 
 /**
@@ -20,12 +21,7 @@ export const LIVE_FRAME_BUDGET_MS = 8;
  * frame during live play. In Node/Vitest it resolves on a microtask.
  */
 export function yieldAnimationFrame(): Promise<void> {
-  if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') {
-    return Promise.resolve();
-  }
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => resolve());
-  });
+  return yieldNextFrame();
 }
 
 const TEXTURE_MATERIAL_KEYS = [
