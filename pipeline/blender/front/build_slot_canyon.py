@@ -649,6 +649,16 @@ def bake_macro_canyon_lighting(
         is_right_cheek,
     )
     macro_shade = _mix3(base_shade + rim_scale * 0.52, cheek_target, cheek_s)
+    # Soften the final 0.95 m canyon-mouth lip (W02 cliff seam) into Dig Camp's shadowed
+    # sandstone cheek umber so there is no stark vertical brightness jump at the mouth join.
+    lip_u = np.clip((bent_s - 2.20) / 0.95, 0.0, 1.0)
+    lip_s = lip_u * lip_u * (3.0 - 2.0 * lip_u)
+    lip_target = _mix3(
+        np.array([0.18, 0.10, 0.055]),
+        np.array([0.22, 0.13, 0.070]),
+        is_right_cheek,
+    )
+    macro_shade = _mix3(macro_shade, lip_target, lip_s)
     # Apply to base vertex color; keep linear float32 values calibrated for MeshBasicMaterial + sRGB albedo
     out = base_col.astype(np.float64) * macro_shade * 1.18
     return np.clip(out, 0.03, 1.35).astype(np.float32)

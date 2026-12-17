@@ -907,7 +907,7 @@
           "files": [
             {
               "path": "public/assets/front/slot_canyon.glb",
-              "sha256": "869429e92a755328011b95e0598b994232270fd5e02c7af01e728464323e5610",
+              "sha256": "84c80f216de17f0e6cc3b4702628b34387c73880797aa7a2039df1226a1f5719",
               "bytes": 261132
             },
             {
@@ -1086,8 +1086,8 @@
             },
             {
               "path": "public/assets/front/sand_wisps.glb",
-              "sha256": "c55da407b452941dd57f4f33afb4a772dd8ffcfe9b2bd9d7db25f86617ed9c0a",
-              "bytes": 5480
+              "sha256": "1eded0c4e79a8047145e7b41a247c4714db0abce7b8eb593b2094370b94c252c",
+              "bytes": 19004
             },
             {
               "path": "public/assets/front/sand_drifts_albedo.png",

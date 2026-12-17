@@ -142,14 +142,34 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   let loadedLooseRocks: LoadedLooseRocksAsset | null = null;
   let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
 
-  const hideMeshes = (names: readonly string[]): void => {
+  const setMeshesVisible = (names: readonly string[], visible: boolean): void => {
     const nameSet = new Set(names);
     group.traverse((obj) => {
       if (obj instanceof THREE.Mesh && nameSet.has(obj.name)) {
-        obj.visible = false;
+        obj.visible = visible;
       }
     });
   };
+  const hideMeshes = (names: readonly string[]): void => setMeshesVisible(names, false);
+
+  // Defer Frame-0 placeholder/fallback meshes until GLBs resolve (still before the loading overlay clears)
+  // so `front_canyon_rock` does not stall on the crowded Frame-1 startup shader queue before its maps arrive.
+  const deferredFallbackNames = [
+    'front_canyon_court_ground',
+    'front_sand_drifts',
+    'front_slot_canyon_walls',
+    'front_entry_steps',
+    'front_pylon_facade',
+    'front_star_frieze_and_solar_lintel',
+    'front_seated_guardians',
+    'front_entry_slab',
+    'front_seal_socket',
+    'front_seal_socket_ray_ring',
+    'front_loose_rocks',
+  ] as const;
+  if (typeof window !== 'undefined') {
+    hideMeshes(deferredFallbackNames);
+  }
 
   const assetsReady: Promise<void> =
     typeof window !== 'undefined'
@@ -208,6 +228,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sharedSandMaps?.dispose();
               return;
             }
+            setMeshesVisible(deferredFallbackNames, true);
             loadedSlotCanyon = slotCanyonAsset;
             loadedTombFacade = tombFacadeAsset;
             loadedTombDoor = tombDoor;
@@ -249,23 +270,20 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             // 2. Court & corridor sand drifts + weathered flagstones (front.sand-drifts-heaps-and-cones)
             // Pure canyon shadow mask only (zero procedural surface pass; 100% Rule 56(iv) map-backed).
             if (sandDriftsAsset) {
-              const sandDriftsMat = new THREE.MeshLambertMaterial({
-                name: 'front_sand_drifts_lambert',
-                color: 0xffffff,
-                map: sandDriftsAsset.albedoMap,
-                normalMap: sandDriftsAsset.normalMap,
-                normalScale: new THREE.Vector2(0.95, 0.95),
-                aoMap: sandDriftsAsset.ormMap,
-                aoMapIntensity: 0.42,
-                vertexColors: true,
-              });
-              applyFrontCanyonShadow(sandDriftsMat, 'canyonShadowOnly');
-              ownedMaterials.push(sandDriftsMat);
+              const sandDriftsMat = materials.sandDriftsLambert;
+              sandDriftsMat.map = sandDriftsAsset.albedoMap;
+              sandDriftsMat.normalMap = sandDriftsAsset.normalMap;
+              sandDriftsMat.aoMap = sandDriftsAsset.ormMap;
               const sandMesh = new THREE.Mesh(sandDriftsAsset.geometry, sandDriftsMat);
               sandMesh.name = 'front_sand_drifts_hero';
               sandMesh.castShadow = false;
               sandMesh.receiveShadow = false;
               sandMesh.renderOrder = -1;
+              const sandStandIn = isPartStandIn('front.sand-drifts-heaps-and-cones');
+              sandMesh.userData.standin = sandStandIn;
+              sandMesh.userData.isStandIn = sandStandIn;
+              sandMesh.userData.unit = FRONT_UNIT;
+              sandMesh.userData.areaId = FRONT_AREA_ID;
               group.add(sandMesh);
               hideMeshes(['front_sand_drifts']);
               // Swap the Blender-built sculpted canyon & court ground GLB onto front_canyon_court_ground in-place
@@ -274,7 +292,6 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               if (courtGround instanceof THREE.Mesh) {
                 courtGround.geometry = sandDriftsAsset.groundGeometry;
                 courtGround.material = sandDriftsMat;
-                const sandStandIn = isPartStandIn('front.sand-drifts-heaps-and-cones');
                 courtGround.userData.standin = sandStandIn;
                 courtGround.userData.isStandIn = sandStandIn;
               }
@@ -333,7 +350,6 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               materials.canyonRock.aoMap = slotCanyonAsset.ormMap;
               materials.canyonRock.aoMapIntensity = 0.35;
               materials.canyonRock.userData.normalMap = slotCanyonAsset.normalMap;
-              materials.canyonRock.needsUpdate = true;
             } else if (slotCanyonWalls && looseRocksAsset) {
               const mergedCanyonGeo = mergeIndexedGeometryParts([
                 { geometry: slotCanyonWalls.geometry.clone() },
@@ -345,18 +361,23 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               hideMeshes(['front_loose_rocks']);
             }
 
-            // 7. Falling sand wisps off the cliff lip (Blender-built curved ribbons + Ruling 486 shared maps)
+            // 7. Falling sand wisps off the brow cornice lip (3D crossed-vane trickles + Ruling 486 shared curtain map)
             if (sandWispsAsset) {
+              const hasVertexColors = Boolean(sandWispsAsset.geometry.getAttribute('color'));
+              if (materials.sandWisp.vertexColors !== hasVertexColors) {
+                materials.sandWisp.vertexColors = hasVertexColors;
+                materials.sandWisp.needsUpdate = true;
+              }
               for (const w of built.sandWisps) {
                 w.mesh.geometry = sandWispsAsset.geometry;
               }
             }
             if (sharedSandMaps) {
-              sharedSandMaps.curtain.repeat.set(1, 1.35);
+              sharedSandMaps.curtain.repeat.set(1, 2.0);
               materials.sandWisp.map = sharedSandMaps.curtain;
-              materials.sandWisp.alphaMap = sharedSandMaps.plume;
-              materials.sandWisp.color.setHex(0xffdfa8);
-              materials.sandWisp.opacity = 0.28;
+              materials.sandWisp.alphaMap = null;
+              materials.sandWisp.color.setHex(0xf2d096);
+              materials.sandWisp.opacity = 0.42;
               materials.sandWisp.needsUpdate = true;
               for (const w of built.sandWisps) {
                 w.mesh.userData.standin = false;
@@ -373,20 +394,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       heroDoorSlab.position.y = built.entrySlab.position.y;
     }
     if (loadedSharedSandMaps) {
-      const scrollY = ((time * 0.45) % 1 + 1) % 1;
+      const scrollY = ((time * 0.65) % 1 + 1) % 1;
       loadedSharedSandMaps.curtain.offset.y = scrollY;
     }
     for (const w of built.sandWisps) {
-      // Pure deterministic function of t (modulo 1 cycle) so any timestamp reproduces exact transforms
+      // Keep trickles anchored to the rock brow lip with subtle deterministic wind tremor while curtain UV scrolls
       const raw = (w.phase + time * w.speed) % 1;
       const cycle = raw < 0 ? raw + 1 : raw;
-      const y = w.baseY - cycle * w.fallSpan;
-      const swayX = Math.sin(time * 1.4 + w.phase * Math.PI * 2) * w.swayAmp;
-      const swayZ = Math.cos(time * 0.9 + w.phase * Math.PI * 2) * (w.swayAmp * 0.5);
+      const y = w.baseY - Math.sin(cycle * Math.PI * 2) * 0.015;
+      const swayX = Math.sin(time * 1.4 + w.phase * Math.PI * 2) * 0.015;
+      const swayZ = Math.cos(time * 0.9 + w.phase * Math.PI * 2) * 0.008;
       w.mesh.position.set(w.baseX + swayX, y, w.baseZ + swayZ);
-      // Gently taper scale at start & end of fall cycle
-      const fadeScale = Math.sin(cycle * Math.PI);
-      w.mesh.scale.set(0.85 + fadeScale * 0.35, 0.7 + fadeScale * 0.5, 1);
+      w.mesh.scale.set(1, 1, 1);
     }
   };
 
