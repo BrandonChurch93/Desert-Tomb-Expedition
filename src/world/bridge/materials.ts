@@ -969,12 +969,13 @@ float bDeckNoise(vec2 p) {
   };
   dustMote.customProgramCacheKey = (): string => 'bridge_soft_mote_warm_v1';
 
-  // Tattered, irregular catenary cobweb veils (baked 512x512 RGBA WebP loaded deferred by cobwebsLoader.ts, Ruling 537f)
+  // Tattered, irregular catenary cobweb veils (baked 512x512 RGBA WebP loaded deferred by cobwebsLoader.ts, Ruling 537f).
+  // Start at opacity 0 until cobweb.map is attached so untextured quads can never flash or show (Ruling 538jb B1).
   const cobweb = new THREE.MeshBasicMaterial({
     name: 'bridge_cobweb',
     color: 0xd2c2ac,
     transparent: true,
-    opacity: 0.26,
+    opacity: 0,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -995,7 +996,7 @@ float bDeckNoise(vec2 p) {
     fireBowlBronze.envMapIntensity = 0.42 * f;
     forgedIron.envMapIntensity = 1.25 * f;
     dustMote.opacity = 0.36 * Math.min(1, f);
-    cobweb.opacity = 0.19 * Math.min(1, f);
+    cobweb.opacity = cobweb.map ? 0.19 * Math.min(1, f) : 0;
   };
 
   const allMaterials: THREE.Material[] = [
