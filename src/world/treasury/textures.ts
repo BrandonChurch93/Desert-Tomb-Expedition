@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
 import { realNowMs } from '../../core/realtime';
+import { yieldNextFrame } from '../../core/frameYield';
 import { TREASURY_TIER_CONFIG, type TreasuryTier } from './spec';
 import { ACTIVE_CLAY_JAR_TREATMENT, enqueueClayJarTextures } from './clayJars';
 
@@ -57,17 +58,12 @@ export interface TreasuryTextureAtlas {
 const DEFAULT_TICK_BUDGET_MS = 8;
 
 function defaultYield(): Promise<void> {
-  if (
-    typeof requestAnimationFrame === 'function' &&
-    !(typeof document !== 'undefined' && document.hidden)
-  ) {
+  if (typeof requestAnimationFrame !== 'function') {
     return new Promise<void>((resolve) => {
-      requestAnimationFrame(() => resolve());
+      setTimeout(resolve, 4);
     });
   }
-  return new Promise<void>((resolve) => {
-    setTimeout(resolve, 4);
-  });
+  return yieldNextFrame();
 }
 
 function clampByte(v: number): number {

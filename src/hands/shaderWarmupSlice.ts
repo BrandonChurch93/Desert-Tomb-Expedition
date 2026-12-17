@@ -9,6 +9,7 @@
 // Strictly a no-op in Node/Vitest, capture/probe modes, and after `#loading` is removed.
 
 import * as THREE from 'three';
+import { cancelScheduledFrame, scheduleNextFrame } from '../core/frameYield';
 
 /** Maximum distinct hands shader-program buckets revealed per animation frame during loading. */
 export const DEFAULT_MAX_HANDS_PROGRAMS_PER_FRAME = 2;
@@ -35,8 +36,8 @@ function createBrowserEnvironment(): WarmupSliceEnvironment {
       const mode = new URLSearchParams(location.search).get('mode');
       return mode !== 'capture' && mode !== 'probe';
     },
-    scheduleFrame: (cb) => requestAnimationFrame(() => cb()),
-    cancelFrame: (id) => cancelAnimationFrame(id),
+    scheduleFrame: (cb) => scheduleNextFrame(() => cb()),
+    cancelFrame: (id) => cancelScheduledFrame(id),
   };
 }
 

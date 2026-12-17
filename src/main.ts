@@ -4,6 +4,7 @@
 // Reading test views (blockout): ?view=msg-bright, ?view=msg-dark.
 import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
+import { notifySessionFrame, yieldNextFrame } from './core/frameYield';
 import { realNowMs } from './core/realtime';
 import { frameInterface } from './capture/interface';
 import { PRESETS, TIERS, repair } from './capture/presets';
@@ -106,9 +107,13 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
       engine.beginSession();
       engine.renderer.setAnimationLoop((time: number, frame?: unknown) => {
         const sample = readSessionSample(frame, engine.renderer.xr.getReferenceSpace(), session);
-        if (!sample) return;
+        if (!sample) {
+          notifySessionFrame();
+          return;
+        }
         engine.stepSession(sample, time);
         engine.drawSession(sample);
+        notifySessionFrame();
       });
     } catch (err) {
       console.info('[xr] unable to start immersive-vr session:', err);
@@ -307,9 +312,9 @@ async function start() {
   const waitGpuIdle = (): Promise<void> => new Promise((resolve) => {
     const poll = () => {
       if (!isGpuBusy()) resolve();
-      else requestAnimationFrame(poll);
+      else void yieldNextFrame().then(poll);
     };
-    requestAnimationFrame(poll);
+    void yieldNextFrame().then(poll);
   });
   const loop = () => {
     requestAnimationFrame(loop);
@@ -348,7 +353,7 @@ async function start() {
           }).then(() => {
             campGateOpen = true;
             clearLoading();
-            requestAnimationFrame(() => {
+            void yieldNextFrame().then(() => {
               setTimeout(() => {
                 engine.blockout?.startPrefetchChain();
               }, 0);
