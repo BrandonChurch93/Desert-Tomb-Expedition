@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import lookConfig from '../../../config/look.json';
 import { readStandingViewport, restoreStandingViewport } from './standingViewport';
+import { createSumBeforePicture } from './sumBeforePicture';
 
 export interface GalleryLightingConfig {
   readonly flameColorLinear: readonly [number, number, number];
@@ -615,6 +616,12 @@ export interface GalleryEnvCapture {
   ) => void;
   readonly markDirty: () => void;
   readonly registerFlush: (flush: (renderer: THREE.WebGLRenderer) => void) => void;
+  /** Ruling 538fn: `mesh` is the mesh whose drawing asks for `sum`; runPrePass() draws that sum before the picture. */
+  readonly registerPrePass: (mesh: THREE.Mesh, sum: (renderer: THREE.WebGLRenderer) => void) => void;
+  /** Before the visitor's picture: the sums of the kings about to be drawn (sumBeforePicture.ts). */
+  readonly runPrePass: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
+  /** Every registered sum that is out of date, in view or not (once, when the far kings have loaded). */
+  readonly flushSums: (renderer: THREE.WebGLRenderer) => void;
   readonly setTier: (tier: string) => void;
   readonly setPerGoldAllowed: (allowed: boolean) => void;
   readonly isCapturing: () => boolean;
@@ -768,6 +775,7 @@ export function createGalleryEnvCapture(
   const goldTargets = new Map<string, GoldCaptureTarget>();
   const perGoldEnvTargets = new Map<string, THREE.WebGLRenderTarget>();
   const flushes: Array<(renderer: THREE.WebGLRenderer) => void> = [];
+  const sumsBeforePicture = createSumBeforePicture();
 
   let pmrem: THREE.PMREMGenerator | null = null;
   let zoneEnvTarget: THREE.WebGLRenderTarget | null = null;
@@ -1122,6 +1130,13 @@ export function createGalleryEnvCapture(
     registerFlush: (flush) => {
       flushes.push(flush);
     },
+    registerPrePass: (mesh, sum) => sumsBeforePicture.register(mesh, sum),
+    runPrePass: (renderer, scene, camera) => {
+      sumsBeforePicture.run(renderer, scene, camera);
+    },
+    flushSums: (renderer) => {
+      for (const flush of flushes) flush(renderer);
+    },
     setTier: (nextTier) => {
       if (nextTier !== tier) {
         tier = nextTier;
@@ -1141,6 +1156,7 @@ export function createGalleryEnvCapture(
     getStats: () => lastStats,
     dispose: () => {
       spreadRanThisPass = false;
+      sumsBeforePicture.clear();
       zoneEnvTarget?.dispose();
       for (const t of perGoldEnvTargets.values()) t.dispose();
       perGoldEnvTargets.clear();
