@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import lookConfig from '../../../config/look.json';
+import { canSpreadBlur, createBlurSpread, type BlurSpread } from './blurSpread';
 import { readStandingViewport, restoreStandingViewport } from './standingViewport';
 import { createSumBeforePicture } from './sumBeforePicture';
 
@@ -788,6 +789,8 @@ export function createGalleryEnvCapture(
   let zoneDirty = mirror > 0;
   let perGoldDirty = mirror > 0;
   let zoneFaceStep = -1;
+  /** The blur of the six faces, a share in each drawn frame (blurSpread.ts, Ruling 538hy); null when none is under way. */
+  let zoneBlur: BlurSpread | null = null;
   let spreadRanThisPass = false;
   let capturing = false;
   /** The viewport that stood when a capture began (one capture at a time: see `capturing`). */
@@ -958,18 +961,28 @@ export function createGalleryEnvCapture(
     return total;
   };
 
+  /** Drops a blur that is under way (its unfinished target with it); the room light in use is not touched. */
+  const dropZoneBlur = (): void => {
+    zoneBlur?.cancel();
+    zoneBlur = null;
+  };
+
   const update = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
     if (scene.userData?.skipEnvCapture === true) return;
     const wantPerGold = tier === 'film' && perGoldAllowed && goldTargets.size > 0;
     const liveSpread = typeof window !== 'undefined' && !exactFrames && !wantPerGold;
 
     if (!liveSpread && zoneFaceStep >= 0) {
+      dropZoneBlur();
       zoneFaceStep = -1;
       zoneDirty = mirror > 0;
     }
 
     if (liveSpread && mirror > 0) {
       if (capturing || spreadRanThisPass) return;
+      // A new set of lit fires ends the capture under way (setLitFires: a cached room light, or the faces from the
+      // first again). A blur of the set before is dropped with it: none of it is shown, the room light in use stays.
+      if (zoneFaceStep < 0 && zoneBlur) dropZoneBlur();
       if (!zoneDirty && zoneFaceStep < 0) return;
       const camPos = new THREE.Vector3();
       camera.getWorldPosition(camPos);
@@ -1038,28 +1051,42 @@ export function createGalleryEnvCapture(
           }
           zoneFaceStep += 1;
         } else {
-          const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
-          applyZoneEnvToAll(nextZone);
-          const prevZone = zoneEnvTarget;
-          zoneEnvTarget = nextZone;
-          storeZoneEnvCache(lastLitKey, nextZone);
-          if (prevZone && prevZone !== nextZone && !isTargetCached(prevZone)) {
-            prevZone.dispose();
+          // The blur: a share of three's passes in each drawn frame where the generator allows it, three's own one
+          // call where it does not. The old room light stays on every material until the last share is drawn.
+          // The first room light has no old one to stand in for it, so it is blurred in the one call and is on the
+          // materials in the seventh frame, as before the spread (Ruling 538li).
+          let nextZone: THREE.WebGLRenderTarget | null;
+          if (zoneEnvTarget && canSpreadBlur(pmrem)) {
+            zoneBlur = zoneBlur ?? createBlurSpread(pmrem, zoneCubeTarget.texture);
+            nextZone = zoneBlur.step();
+          } else {
+            nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
           }
-          zoneCaptureCount += 1;
-          zoneFaceStep = -1;
-          lastStats = {
-            tier,
-            mode: 'zone',
-            perGoldTargetsCaptured: 0,
-            zoneCaptureCount,
-            perGoldCaptureCount,
-            gpuBytes: computeGpuBytes(),
-            zoneCacheHits,
-            zoneCacheSize: zoneEnvCache.size,
-          };
+          if (nextZone) {
+            zoneBlur = null;
+            applyZoneEnvToAll(nextZone);
+            const prevZone = zoneEnvTarget;
+            zoneEnvTarget = nextZone;
+            storeZoneEnvCache(lastLitKey, nextZone);
+            if (prevZone && prevZone !== nextZone && !isTargetCached(prevZone)) {
+              prevZone.dispose();
+            }
+            zoneCaptureCount += 1;
+            zoneFaceStep = -1;
+            lastStats = {
+              tier,
+              mode: 'zone',
+              perGoldTargetsCaptured: 0,
+              zoneCaptureCount,
+              perGoldCaptureCount,
+              gpuBytes: computeGpuBytes(),
+              zoneCacheHits,
+              zoneCacheSize: zoneEnvCache.size,
+            };
+          }
         }
       } catch (err) {
+        dropZoneBlur();
         zoneFaceStep = -1;
         if (typeof console !== 'undefined') console.warn('[gallery-lighting] env capture failed:', err);
       } finally {
@@ -1233,6 +1260,7 @@ export function createGalleryEnvCapture(
       if (nextTier !== tier) {
         tier = nextTier;
         clearZoneEnvCache();
+        dropZoneBlur();
         zoneFaceStep = -1;
         zoneDirty = mirror > 0;
         perGoldDirty = mirror > 0;
@@ -1249,6 +1277,7 @@ export function createGalleryEnvCapture(
     getStats: () => lastStats,
     dispose: () => {
       spreadRanThisPass = false;
+      dropZoneBlur();
       sumsBeforePicture.clear();
       const disposed = new Set<THREE.WebGLRenderTarget>();
       for (const t of zoneEnvCache.values()) {
