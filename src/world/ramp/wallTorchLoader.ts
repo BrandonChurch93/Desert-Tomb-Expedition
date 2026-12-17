@@ -211,63 +211,123 @@ export async function loadRampWallTorches(): Promise<LoadedRampWallTorches> {
   root.name = 'ramp_wall_torches_built';
   root.userData = { ...tagUserData };
 
-  const flameRoots: THREE.Group[] = [];
-  const emberMeshes: THREE.Mesh[] = [];
+  const torchCount = RAMP_WALL_TORCHES.length;
+  const holderMatrices: THREE.Matrix4[] = [];
+  const emberParts: { name: string; geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];
+  const staticParts: { name: string; geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];
+  for (const part of torchGeos) {
+    if (part.name.includes('ember')) emberParts.push(part);
+    else staticParts.push(part);
+  }
 
-  for (let i = 0; i < RAMP_WALL_TORCHES.length; i++) {
+  const tmpPos = new THREE.Vector3();
+  const tmpQuat = new THREE.Quaternion();
+  const tmpScale = new THREE.Vector3(1, 1, 1);
+  const tmpEuler = new THREE.Euler();
+  const tmpLocalMat = new THREE.Matrix4();
+  const tmpWorldMat = new THREE.Matrix4();
+
+  for (let i = 0; i < torchCount; i++) {
     const spec = RAMP_WALL_TORCHES[i];
     const holder = new THREE.Group();
     holder.name = `${spec.id}_built`;
     holder.position.set(spec.centre[0], spec.centre[1], spec.centre[2]);
     holder.rotation.y = spec.side === 'right' ? Math.PI : 0;
     holder.userData = { ...tagUserData };
+    holder.updateMatrix();
+    holderMatrices.push(holder.matrix.clone());
 
-    for (const part of torchGeos) {
+    for (const part of staticParts) {
       const m = new THREE.Mesh(part.geo, part.mat);
       m.name = `${spec.id}_${part.name}`;
       m.userData = { ...tagUserData };
-      if (part.name.includes('ember')) emberMeshes.push(m);
       holder.add(m);
     }
 
-    const flameGroup = new THREE.Group();
-    flameGroup.name = `${spec.id}_flame_built`;
-    flameGroup.position.set(0, 0.248, 0);
-    flameGroup.userData = { ...tagUserData };
-    for (const part of flameGeos) {
-      const m = new THREE.Mesh(part.geo, part.mat);
-      m.name = `${spec.id}_${part.name}`;
-      m.userData = { ...tagUserData };
-      m.renderOrder = 4;
-      flameGroup.add(m);
-    }
-    holder.add(flameGroup);
-    flameRoots.push(flameGroup);
     root.add(holder);
+  }
+
+  // Batch wall-torch embers and animated flame layers into one InstancedMesh per layer
+  const emberBatches: THREE.InstancedMesh[] = emberParts.map((part) => {
+    const im = new THREE.InstancedMesh(part.geo, part.mat, torchCount);
+    im.name = `ramp_wall_torches_${part.name}_batched`;
+    im.userData = { ...tagUserData };
+    im.count = 0;
+    im.visible = false;
+    root.add(im);
+    return im;
+  });
+
+  const flameBatches: THREE.InstancedMesh[] = flameGeos.map((part) => {
+    const im = new THREE.InstancedMesh(part.geo, part.mat, torchCount);
+    im.name = `ramp_wall_torches_${part.name}_batched`;
+    im.userData = { ...tagUserData };
+    im.renderOrder = 4;
+    im.count = 0;
+    im.visible = false;
+    root.add(im);
+    return im;
+  });
+
+  // Precompute a tight bounding sphere enclosing all 3 wall torches for clean frustum culling
+  const batchBox = new THREE.Box3();
+  for (const spec of RAMP_WALL_TORCHES) {
+    batchBox.expandByPoint(tmpPos.set(spec.centre[0] - 0.6, spec.centre[1] - 0.6, spec.centre[2] - 0.6));
+    batchBox.expandByPoint(tmpPos.set(spec.centre[0] + 0.6, spec.centre[1] + 1.2, spec.centre[2] + 0.6));
+  }
+  const batchSphere = new THREE.Sphere();
+  batchBox.getBoundingSphere(batchSphere);
+  for (const im of [...emberBatches, ...flameBatches]) {
+    im.boundingBox = batchBox.clone();
+    im.boundingSphere = batchSphere.clone();
   }
 
   const update = (litFlags: readonly boolean[], strengths: readonly number[], timeS: number): void => {
     let litCount = 0;
     let avgStrength = 0;
-    for (let i = 0; i < flameRoots.length; i++) {
+    for (let i = 0; i < torchCount; i++) {
       const isLit = litFlags[i] !== false;
       const strength = Number.isFinite(strengths[i]) ? Math.max(0, strengths[i]) : 1.0;
-      const fg = flameRoots[i];
-      fg.visible = isLit;
-      if (emberMeshes[i]) emberMeshes[i].visible = isLit;
-      if (isLit) {
-        litCount++;
-        avgStrength += strength;
-        const ph = timeS * 7.8 + i * 2.13;
-        const pulse = 0.94 + 0.08 * Math.sin(ph) + 0.04 * Math.sin(ph * 2.31 + 0.7);
-        const swayX = 0.045 * Math.sin(ph * 0.85 + 0.3);
-        const swayZ = 0.055 * Math.cos(ph * 0.73 + 1.1);
-        const scY = Math.max(0.55, Math.min(1.25, pulse * (0.72 + 0.28 * strength)));
-        const scXZ = Math.max(0.75, Math.min(1.15, 0.96 + 0.05 * Math.cos(ph * 1.3)));
-        fg.scale.set(scXZ, scY, scXZ);
-        fg.rotation.set(swayX, i * 0.7 + 0.08 * Math.sin(ph * 0.4), swayZ);
+      if (!isLit) continue;
+
+      const idx = litCount;
+      litCount++;
+      avgStrength += strength;
+
+      for (const em of emberBatches) {
+        em.setMatrixAt(idx, holderMatrices[i]);
+      }
+
+      const ph = timeS * 7.8 + i * 2.13;
+      const pulse = 0.94 + 0.08 * Math.sin(ph) + 0.04 * Math.sin(ph * 2.31 + 0.7);
+      const swayX = 0.045 * Math.sin(ph * 0.85 + 0.3);
+      const swayZ = 0.055 * Math.cos(ph * 0.73 + 1.1);
+      const scY = Math.max(0.55, Math.min(1.25, pulse * (0.72 + 0.28 * strength)));
+      const scXZ = Math.max(0.75, Math.min(1.15, 0.96 + 0.05 * Math.cos(ph * 1.3)));
+
+      tmpPos.set(0, 0.248, 0);
+      tmpEuler.set(swayX, i * 0.7 + 0.08 * Math.sin(ph * 0.4), swayZ);
+      tmpQuat.setFromEuler(tmpEuler);
+      tmpScale.set(scXZ, scY, scXZ);
+      tmpLocalMat.compose(tmpPos, tmpQuat, tmpScale);
+      tmpWorldMat.multiplyMatrices(holderMatrices[i], tmpLocalMat);
+
+      for (const fm of flameBatches) {
+        fm.setMatrixAt(idx, tmpWorldMat);
       }
     }
+
+    for (const em of emberBatches) {
+      em.count = litCount;
+      em.visible = litCount > 0;
+      if (litCount > 0) em.instanceMatrix.needsUpdate = true;
+    }
+    for (const fm of flameBatches) {
+      fm.count = litCount;
+      fm.visible = litCount > 0;
+      if (litCount > 0) fm.instanceMatrix.needsUpdate = true;
+    }
+
     const factor = litCount > 0 ? Math.max(0.25, Math.min(1.2, avgStrength / litCount)) : 0;
     bronzeMat.emissiveIntensity = litCount > 0 ? 0.92 * factor : 0.14;
     ironMat.emissiveIntensity = litCount > 0 ? 0.78 * factor : 0.12;
