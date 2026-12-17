@@ -179,8 +179,10 @@ describe('Ruling 496f Mechanism 1: burial/escape split, escape start gate, and s
       // Outward escape crossing (+z) across Door 5 (and after sb_escape_gallery at -104.5) is never clamped
       expect(scene.clampWalkerZForDoorHolds(-104.5, -102.5, 16.67)).toBe(-102.5);
 
-      // Once escape finishes, isEscapeReady() stays true across any setback/re-entry
+      // Once escape finishes alone, isEscapeReady() stays false until gallery_kings_far is also ready (Ruling 538ep Task 2b)
       internal.deferredGroups.get('escape')!.status.ready = true;
+      expect(scene.isEscapeReady()).toBe(false);
+      internal.deferredGroups.get('gallery_kings_far')!.status.ready = true;
       expect(scene.isEscapeReady()).toBe(true);
     } finally {
       scene.dispose();
@@ -243,6 +245,114 @@ describe('Ruling 496f Mechanism 1: burial/escape split, escape start gate, and s
       internal.deferredGroups.get('escape')!.status.ready = true;
       scene.ensureUnitsForZ(-95.5);
       expect(triggeredOrder).toContain('gallery_kings_far');
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('(5) Ruling 538ep Task 2b: escape start waits for gallery_kings_far (late-arrival proof on desktop + headset) while keeping Ruling 498f load order unchanged', () => {
+    const scene = new BlockoutScene(showcaseConfig.seed, 'rough', true);
+    try {
+      const internal = scene as unknown as {
+        deferredGroups: Map<string, { status: { ready: boolean; triggered: boolean } }>;
+        triggerGroupById: (id: string, z: number | null) => Promise<void>;
+      };
+      const triggered: string[] = [];
+      internal.triggerGroupById = (id: string) => {
+        triggered.push(id);
+        return Promise.resolve();
+      };
+
+      // While escape is NOT ready, ensureEscapeLoading triggers only escape (never gallery_kings_far)
+      scene.ensureEscapeLoading(-110.25);
+      expect(triggered).toEqual(['escape']);
+      expect(scene.isEscapeReady()).toBe(false);
+
+      // Late-arrival scenario: escape finishes, but gallery_kings_far is still loading
+      triggered.length = 0;
+      internal.deferredGroups.get('escape')!.status.ready = true;
+      internal.deferredGroups.get('gallery_kings_far')!.status.ready = false;
+      expect(scene.isEscapeReady()).toBe(false);
+
+      const nums = liveNumbers(showcaseConfig);
+
+      // Desktop live path: lift_mask waits while gallery_kings_far is unready and kicks gallery_kings_far
+      const simDesktop = prepareSarcophagusLidOpen();
+      const desktopBlocked = interactLive(simDesktop, nums, undefined, {
+        canStartEscape: () => scene.isEscapeReady(),
+        onEscapeBlocked: () => scene.ensureEscapeLoading(-110.25),
+      });
+      expect(desktopBlocked.action).toBe('lift_mask_waiting');
+      expect(simDesktop.state.mechanisms.escapeActive).toBe(false);
+      expect(simDesktop.state.mechanisms.maskLifted).toBe(false);
+      expect(triggered).toContain('gallery_kings_far');
+
+      // Headset XR path: controller grab at mask ALSO waits while gallery_kings_far is unready
+      const simHeadset = prepareSarcophagusLidOpen();
+      const st = newSessionRigState();
+      const sessionNums = {
+        turn: 'snap' as const,
+        tickHz: 60,
+        snapDegrees: 30,
+        smoothDegreesPerSecond: 90,
+        deadzone: 0.2,
+        stickThreshold: 0.5,
+        pressAt: 0.5,
+        releaseAt: 0.3,
+      };
+      const maskPos = simHeadset.state.tools.positions.mask;
+      const w = simHeadset.state.walker;
+      const localMask: [number, number, number] = [maskPos[0] - w.x, maskPos[1] - w.y, maskPos[2] - w.z];
+      const sampleGrab = {
+        head: { position: [0, nums.eyeHeightM, 0] as [number, number, number], quaternion: [0, 0, 0, 1] as const },
+        left: null,
+        right: {
+          kind: 'controller' as const,
+          position: localMask,
+          quaternion: [0, 0, 0, 1] as const,
+          stick: [0, 0] as const,
+          trigger: 0,
+          squeeze: 1,
+          pinch: 0,
+          stickPressed: false,
+        },
+      };
+      const xrBlocked = stepSessionFrame(simHeadset, [], nums, sessionNums, st, sampleGrab, 1, undefined, {
+        canStartEscape: () => scene.isEscapeReady(),
+        onEscapeBlocked: () => scene.ensureEscapeLoading(-110.25),
+      });
+      expect(xrBlocked.actions.some((a) => a.action === 'lift_mask_waiting')).toBe(true);
+      expect(simHeadset.state.mechanisms.escapeActive).toBe(false);
+
+      // Late arrival completes: gallery_kings_far becomes ready -> both desktop and headset release cleanly
+      internal.deferredGroups.get('gallery_kings_far')!.status.ready = true;
+      expect(scene.isEscapeReady()).toBe(true);
+
+      const desktopLifted = interactLive(simDesktop, nums, undefined, {
+        canStartEscape: () => scene.isEscapeReady(),
+        onEscapeBlocked: () => scene.ensureEscapeLoading(-110.25),
+      });
+      expect(desktopLifted.action).toBe('lift_mask');
+      expect(simDesktop.state.mechanisms.escapeActive).toBe(true);
+      expect(simDesktop.state.stateId).toBe('escape_burial_start');
+
+      stepSessionFrame(
+        simHeadset,
+        [],
+        nums,
+        sessionNums,
+        st,
+        { ...sampleGrab, right: { ...sampleGrab.right, squeeze: 0 } },
+        1,
+        undefined,
+        { canStartEscape: () => scene.isEscapeReady() },
+      );
+      const xrLifted = stepSessionFrame(simHeadset, [], nums, sessionNums, st, sampleGrab, 1, undefined, {
+        canStartEscape: () => scene.isEscapeReady(),
+      });
+      expect(xrLifted.actions.some((a) => a.action === 'lift_mask')).toBe(true);
+      expect(simHeadset.state.mechanisms.escapeActive).toBe(true);
+      expect(simHeadset.state.stateId).toBe('escape_burial_start');
     } finally {
       scene.dispose();
     }
