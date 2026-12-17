@@ -13,6 +13,7 @@ import { KEYROOM_DOORS, KEYROOM_GEAR_RECESS } from '../keyroom/spec';
 import { createExitSlab } from '../keyroom/exitSlab';
 import { createPillarsDoorLeaf } from '../pillars/farDoorSlab';
 import { PILLARS_BRAZIERS, PILLARS_FAR_DOOR } from '../pillars/spec';
+import { loadSharedTombKeyGlb } from '../../hands/heroLoader';
 
 export type MechanismAssetId =
   | 'gilded_tomb_door'
@@ -361,6 +362,13 @@ function mountTombKey(
   makeMeshNonDrawingProxy(standInKey, { materials: disposables.materials });
   standInKey.geometry.setDrawRange(0, 0);
   const heroKey = keyTemplate.clone(true);
+  heroKey.traverse((obj) => {
+    if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BufferGeometry) {
+      // Isolate pedestal key geometry from the shared tomb_key.glb template so Key Room
+      // vertex-color polishing cannot mutate the held key's BufferGeometry (Ruling 538hk).
+      obj.geometry = obj.geometry.clone();
+    }
+  });
   heroKey.name = 'hero_tomb_key';
   heroKey.position.set(0, 0, 0);
   heroKey.scale.set(1, 1, 1);
@@ -433,12 +441,14 @@ export async function loadAndAttachHeroMechanisms(
 ): Promise<MechanismLoadResult> {
   const baseUrl = resolveAssetBaseUrl(options.baseUrl);
   const gltfLoader = new GLTFLoader();
-  const loadGlb =
-    options.loadGlb ??
-    (async (url: string): Promise<THREE.Object3D> => {
-      const gltf = await gltfLoader.loadAsync(url);
-      return gltf.scene;
-    });
+  const loadGlb = (url: string, id: MechanismAssetId): Promise<THREE.Object3D> => {
+    if (options.loadGlb) return options.loadGlb(url);
+    return (
+      id === 'tomb_key'
+        ? loadSharedTombKeyGlb(url, gltfLoader)
+        : gltfLoader.loadAsync(url)
+    ).then((gltf) => gltf.scene);
+  };
 
   const loaded: MechanismAssetId[] = [];
   const failed: MechanismAssetId[] = [];
@@ -461,7 +471,7 @@ export async function loadAndAttachHeroMechanisms(
     ids.map(async (id) => {
       const url = `${baseUrl}${MECHANISM_ASSETS[id].filename}`;
       try {
-        const scene = await loadGlb(url);
+        const scene = await loadGlb(url, id);
         return { id, scene, ok: true as const };
       } catch (err) {
         console.warn(`[mechanisms] Failed to load ${url}; keeping primitive stand-in.`, err);

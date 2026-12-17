@@ -646,7 +646,7 @@ Owned and maintained by Hands under Ruling 509b (part id unchanged). Generated d
 - `public/assets/hands/holder_iron_normal.webp` — 512×512 tangent-space hammered peen-dimple normal map.
 - `public/assets/hands/holder_iron_orm.webp` — 512×512 ORM map (R=AO, G=Roughness, B=Metalness).
 
-- **hands.in-the-hand-key** (1551192 B; 62844 B added WebP maps): `public/assets/mechanisms/tomb_key.glb`, `public/assets/mechanisms/tomb_key_albedo.webp`, `public/assets/mechanisms/tomb_key_normal.webp`, `public/assets/mechanisms/tomb_key_orm.webp`.
+- **hands.in-the-hand-key** (854504 B; shared single-parse GLB with embedded 1024×1024 lossless WebP maps, Ruling 538hk): `public/assets/mechanisms/tomb_key.glb`.
 
 ### Hero Giant Scorpion (`scorpion.*`, Ruling 511b #3)
 

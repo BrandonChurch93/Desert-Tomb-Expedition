@@ -440,6 +440,32 @@ function flattenPartsRows(partsDocOrRows) {
   return rows;
 }
 
+function glbHasEmbeddedSurfaceMaps(absPath) {
+  try {
+    const buf = readFileSync(absPath);
+    if (buf.length < 20) return false;
+    // GLB v2 header: magic 'glTF' (0x46546C67), version 2, JSON chunk type 0x4E4F534A
+    if (buf.readUInt32LE(0) !== 0x46546c67 || buf.readUInt32LE(4) !== 2) return false;
+    const jsonLen = buf.readUInt32LE(12);
+    const jsonType = buf.readUInt32LE(16);
+    if (jsonType !== 0x4e4f534a || 20 + jsonLen > buf.length) return false;
+    const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+    const images = Array.isArray(gltf?.images) ? gltf.images : [];
+    const bufferViews = Array.isArray(gltf?.bufferViews) ? gltf.bufferViews : [];
+    return images.some(
+      (img) =>
+        typeof img?.mimeType === 'string' &&
+        img.mimeType.startsWith('image/') &&
+        Number.isInteger(img.bufferView) &&
+        img.bufferView >= 0 &&
+        img.bufferView < bufferViews.length &&
+        (bufferViews[img.bufferView]?.byteLength ?? 0) > 0,
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Validates EVERY `state: "built"` row across `parts/PARTS.json` against addendum 005, rule 56:
  * 1. Runs over all units (not only `gallery`).
@@ -549,7 +575,10 @@ export function validateBuiltParts(root, partsDocOrRows, options = {}) {
       if (modelPaths.length === 0) {
         errors.push(`${id}: built ${part.method ?? 'asset'} part lists no exported .glb model file in files[]`);
       }
-      if (mapPaths.length === 0) {
+      const hasEmbeddedMaps =
+        mapPaths.length === 0 &&
+        modelPaths.some((mp) => glbHasEmbeddedSurfaceMaps(join(root, mp)));
+      if (mapPaths.length === 0 && !hasEmbeddedMaps) {
         errors.push(`${id}: built ${part.method ?? 'asset'} part lists no baked/surface map or light sheet file in files[]`);
       }
     }
