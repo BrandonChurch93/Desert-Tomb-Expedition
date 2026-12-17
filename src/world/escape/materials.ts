@@ -244,9 +244,57 @@ export function floodFiniteNormalFragment(fragmentShader: string): string {
   );
 }
 
+export interface EscapeFloodRoomDeltaUniforms {
+  uEscFloodDeltaBurial: { value: number };
+  uEscFloodDeltaGallery: { value: number };
+  uEscFloodDeltaKeyroom: { value: number };
+  uEscFloodDeltaBridge: { value: number };
+  uEscFloodDeltaPillars: { value: number };
+}
+
+const FLOOD_ROOM_VERTEX_UNIFORMS = [
+  'uniform float uEscFloodDeltaBurial;',
+  'uniform float uEscFloodDeltaGallery;',
+  'uniform float uEscFloodDeltaKeyroom;',
+  'uniform float uEscFloodDeltaBridge;',
+  'uniform float uEscFloodDeltaPillars;',
+].join('\n');
+
+const FLOOD_ROOM_VERTEX_DISPLACE = [
+  '#include <begin_vertex>',
+  'float escFloodWorldZ = ( modelMatrix * vec4( transformed, 1.0 ) ).z;',
+  'float escFloodRoomDelta = uEscFloodDeltaBurial;',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaGallery, smoothstep( -106.0, -103.5, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaKeyroom, smoothstep( -72.2, -69.2, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaBridge,  smoothstep( -66.5, -64.5, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaPillars, smoothstep( -54.5, -52.5, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, 0.0, smoothstep( -28.0, -27.2, escFloodWorldZ ) );',
+  'transformed.y += escFloodRoomDelta;',
+].join('\n\t');
+
+/** Injects smooth per-room doorway sand-height deltas into the interior flood vertex shader. */
+export function floodRoomHeightVertex(vertexShader: string): string {
+  if (!vertexShader.includes('#include <begin_vertex>')) return vertexShader;
+  return vertexShader
+    .replace('#include <common>', `#include <common>\n${FLOOD_ROOM_VERTEX_UNIFORMS}`)
+    .replace('#include <begin_vertex>', FLOOD_ROOM_VERTEX_DISPLACE);
+}
+
 /** For the sand flood material alone: no other material, no shared chunk and no renderer setting is touched. */
 export function guardFloodBumpNormal(material: THREE.MeshStandardMaterial): void {
+  const deltas: EscapeFloodRoomDeltaUniforms = {
+    uEscFloodDeltaBurial: { value: 0 },
+    uEscFloodDeltaGallery: { value: 0 },
+    uEscFloodDeltaKeyroom: { value: 0 },
+    uEscFloodDeltaBridge: { value: 0 },
+    uEscFloodDeltaPillars: { value: 0 },
+  };
+  material.userData.escapeRoomFloodDeltas = deltas;
   material.onBeforeCompile = (shader): void => {
+    if (shader.uniforms) Object.assign(shader.uniforms, deltas);
+    if (typeof shader.vertexShader === 'string') {
+      shader.vertexShader = floodRoomHeightVertex(shader.vertexShader);
+    }
     shader.fragmentShader = floodFiniteNormalFragment(shader.fragmentShader);
   };
   material.customProgramCacheKey = (): string => FLOOD_NORMAL_KEY;
