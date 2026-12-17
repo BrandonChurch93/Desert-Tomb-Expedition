@@ -13,6 +13,12 @@
 import * as THREE from 'three';
 import { yieldAnimationFrame } from '../../../core/deferUpload';
 import { resolveHostedAssetUrl } from '../../../core/assetUrl';
+import {
+  allowOneFireUploadThisFrame,
+  fireSheetUploadPriority,
+  loadFireTexture,
+  pumpFireTextureUpload,
+} from './fireUpload';
 import { isPartStandIn } from '../../../parts/register';
 import {
   applyGalleryKingClamp,
@@ -804,6 +810,7 @@ function buildFarBayKingClone(
         hookedRenderer = true;
         envCapture?.registerPrePass(obj, sumLayers);
         obj.onBeforeRender = function (renderer) {
+          pumpFireTextureUpload(renderer);
           sumLayers(renderer);
         };
       } else {
@@ -950,7 +957,9 @@ async function loadSingleKing(
         Promise.all(
           spec.fireSheets.map(async (sheet) => {
             const [tex, metaResp] = await Promise.all([
-              loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
+              loadFireTexture(texLoader, `${baseUrl}/${sheet.file}`, {
+                priority: fireSheetUploadPriority(sheet.file, sheet.torchIndex),
+              }),
               fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
             ]);
             const meta = (await metaResp.json()) as {
@@ -991,7 +1000,9 @@ async function loadSingleKing(
         Promise.all(
           spec.fireSheets.map(async (sheet) => {
             const [tex, metaResp] = await Promise.all([
-              loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
+              loadFireTexture(texLoader, `${baseUrl}/${sheet.file}`, {
+                priority: fireSheetUploadPriority(sheet.file, sheet.torchIndex),
+              }),
               fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
             ]);
             const meta = (await metaResp.json()) as {
@@ -1181,6 +1192,7 @@ async function loadSingleKing(
         envCapture?.registerPrePass(obj, sumLayers);
         const prevRender = obj.onBeforeRender;
         obj.onBeforeRender = function (renderer, scene, camera, geometry, mat, group) {
+          pumpFireTextureUpload(renderer);
           sumLayers(renderer);
           prevRender.call(this, renderer, scene, camera, geometry, mat, group);
         };
@@ -1781,6 +1793,7 @@ export async function loadGalleryKings(
   if (footContactAo) group.add(footContactAo);
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    allowOneFireUploadThisFrame();
     for (const k of kings) {
       k.setLitTorches(litFlags, timeS);
     }
@@ -2007,6 +2020,7 @@ export async function loadFarKingsLightOnly(
           envCapture?.registerPrePass(obj, sumLayers);
           const prevRender = obj.onBeforeRender;
           obj.onBeforeRender = function (renderer, scene, camera, geometry, mat, grp) {
+            pumpFireTextureUpload(renderer);
             sumLayers(renderer);
             prevRender.call(this, renderer, scene, camera, geometry, mat, grp);
           };
@@ -2278,7 +2292,9 @@ export async function loadFarKingsLightOnly(
               Promise.all(
                 spec.fireSheets.map(async (sheet) => {
                   const [tex, metaResp] = await Promise.all([
-                    loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
+                    loadFireTexture(texLoader, `${baseUrl}/${sheet.file}`, {
+                      priority: fireSheetUploadPriority(sheet.file, sheet.torchIndex),
+                    }),
                     fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
                   ]);
                   const meta = (await metaResp.json()) as {
@@ -2418,6 +2434,7 @@ export async function loadFarKingsLightOnly(
   };
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    allowOneFireUploadThisFrame();
     latestLit = litFlags;
     latestTimeS = timeS;
     for (const k of kings) {
