@@ -739,6 +739,21 @@ export function archLightLayersWantedAtLoad(layers: readonly unknown[]): number[
 }
 
 /**
+ * True when a light really lights the picture: it is not at zero and it and every object above it are shown.
+ * three.js leaves out everything under a hidden object, so a light under a hidden parent lights nothing, whatever
+ * its own flag says. The unlit fill of the hall asked the light's own flag alone: in capture mode the carried torch
+ * light hangs under the hidden torch tool behind the far end of the hall, counted as a burning fire and took the
+ * fill away, and the unlit hall was drawn too dark (Ruling 538kx, cause 3).
+ */
+export function archLightShines(light: THREE.Object3D & { intensity: number }): boolean {
+  if (!(light.intensity > 0.01)) return false;
+  for (let o: THREE.Object3D | null = light; o; o = o.parent) {
+    if (!o.visible) return false;
+  }
+  return true;
+}
+
+/**
  * The parts of the placement file whose files the hall fetches and builds, in the placement file's order.
  * The made crack line (ceiling_crack.glb and its three maps) is left out while the opening with depth
  * (polish.ts) is drawn at its place: it was fetched, built and then hidden on every load, so it cost a download
@@ -990,7 +1005,7 @@ export async function loadGalleryArchitecture(
         });
       }
       for (const l of burialLights) {
-        if (l.visible && l.intensity > 0.01) {
+        if (archLightShines(l)) {
           target = 0;
           break;
         }
