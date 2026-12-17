@@ -308,4 +308,45 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
       keyroom.dispose();
     }
   });
+
+  it('Ruling 538gz: mechanismLoader and heroLoader resolve tomb_key.glb to the identical URL string at / and under /sub/', async () => {
+    const [{ HERO_TOOL_SPECS, HERO_TOOLS_BASE_URL }, { resolveHostedAssetUrl }] = await Promise.all([
+      import('../../hands/heroLoader'),
+      import('../../core/assetUrl'),
+    ]);
+
+    const capturedMechanismUrls: string[] = [];
+    await loadAndAttachHeroMechanisms(
+      {},
+      {
+        loadGlb: async (url: string) => {
+          capturedMechanismUrls.push(url);
+          return new THREE.Group();
+        },
+      },
+    );
+
+    const mechKeyUrl = capturedMechanismUrls.find((u) => u.endsWith('tomb_key.glb'));
+    const keySpec = HERO_TOOL_SPECS.find((s) => s.id === 'key');
+    expect(mechKeyUrl).toBe('/assets/mechanisms/tomb_key.glb');
+    expect(keySpec).toBeDefined();
+    const heroKeyUrl = `${keySpec!.baseUrl ?? HERO_TOOLS_BASE_URL}/${keySpec!.glb}`;
+
+    // Raw URL strings passed to Three.js FileLoader must match identically
+    expect(mechKeyUrl).toBe(heroKeyUrl);
+
+    // At site root /
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/')).toBe('/assets/mechanisms/tomb_key.glb');
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/')).toBe(
+      resolveHostedAssetUrl(heroKeyUrl, 'https://example.com/'),
+    );
+
+    // Under sub-folder /sub/
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/sub/')).toBe(
+      'https://example.com/sub/assets/mechanisms/tomb_key.glb',
+    );
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/sub/')).toBe(
+      resolveHostedAssetUrl(heroKeyUrl, 'https://example.com/sub/'),
+    );
+  });
 });
