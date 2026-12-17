@@ -111,7 +111,11 @@ export async function loadFireTexture(
 
   if (typeof createImageBitmap === 'function' && typeof fetch === 'function') {
     try {
-      const resolvedUrl = resolveHostedAssetUrl(url);
+      const managerResolved =
+        typeof loader?.manager?.resolveURL === 'function'
+          ? loader.manager.resolveURL(url)
+          : url;
+      const resolvedUrl = resolveHostedAssetUrl(managerResolved);
       const res = await fetch(resolvedUrl);
       if (!res.ok) {
         throw new Error(`[gallery.kings] fire texture fetch failed (${res.status}): ${url}`);

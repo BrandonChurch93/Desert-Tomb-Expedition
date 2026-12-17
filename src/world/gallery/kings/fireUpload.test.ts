@@ -101,10 +101,13 @@ describe('Ruling 538hs fireUpload pre-decode & 1-per-frame GPU upload queue', ()
 
     try {
       const loader = new THREE.TextureLoader();
+      loader.manager.setURLModifier((u) => u.replace('assets/', 'assets-playable/'));
       const tex = await loadFireTexture(loader, 'assets/gallery/kings/king7/king7_fires_left2.webp', {
         priority: 0,
       });
       expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('assets-playable/gallery/kings/king7/king7_fires_left2.webp'));
+      loader.manager.setURLModifier((u) => u);
       expect(createSpy).toHaveBeenCalledWith(fakeBlob, {
         imageOrientation: 'none',
         premultiplyAlpha: 'none',
