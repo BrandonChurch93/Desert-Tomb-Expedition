@@ -25,6 +25,10 @@ import {
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
+import {
+  loadSharedBridgeKeyroomStoneMaps,
+  type BkSharedStoneMaps,
+} from '../bridge_keyroom/loader';
 
 const FLICKER_STREAM = hashString('pillars.oilTrough.flicker');
 
@@ -368,60 +372,93 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   let disposed = false;
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
 
+  const useSharedStoneMaps = options.blenderAssets === undefined;
   const loadHallWalls = async (io: BlenderAssetIo | null): Promise<boolean> => {
     if (!io) return false;
     try {
-      const [
-        wallsGlb,
-        blocksAlbedo,
-        blocksNormal,
-        blocksOrm,
-        slabAlbedo,
-        slabNormal,
-        slabOrm,
-        wallMask,
-        ceilMask,
-      ] = await Promise.all([
-        io.loadGlb('/assets/pillars_treasury/hall_walls.glb'),
-        io.loadTexture('/assets/bridge_keyroom/blocks_albedo.png'),
-        io.loadTexture('/assets/bridge_keyroom/blocks_normal.png'),
-        io.loadTexture('/assets/bridge_keyroom/blocks_orm.png'),
-        io.loadTexture('/assets/bridge_keyroom/slab_albedo.png'),
-        io.loadTexture('/assets/bridge_keyroom/slab_normal.png'),
-        io.loadTexture('/assets/bridge_keyroom/slab_orm.png'),
-        io.loadTexture('/assets/pillars_treasury/hall_walls_soot_mask.png'),
-        io.loadTexture('/assets/pillars_treasury/hall_ceiling_mask.png'),
-      ]);
-      const allTex = [
-        blocksAlbedo,
-        blocksNormal,
-        blocksOrm,
-        slabAlbedo,
-        slabNormal,
-        slabOrm,
-        wallMask,
-        ceilMask,
-      ];
+      let wallsGlb: THREE.Object3D;
+      let blocksAlbedo: THREE.Texture;
+      let blocksNormal: THREE.Texture;
+      let blocksOrm: THREE.Texture;
+      let slabAlbedo: THREE.Texture;
+      let slabNormal: THREE.Texture;
+      let slabOrm: THREE.Texture;
+      let wallMask: THREE.Texture;
+      let ceilMask: THREE.Texture;
+      let sharedStone: BkSharedStoneMaps | null = null;
+
+      if (useSharedStoneMaps) {
+        [wallsGlb, sharedStone, wallMask, ceilMask] = await Promise.all([
+          io.loadGlb('/assets/pillars_treasury/hall_walls.glb'),
+          loadSharedBridgeKeyroomStoneMaps(),
+          io.loadTexture('/assets/pillars_treasury/hall_walls_soot_mask.png'),
+          io.loadTexture('/assets/pillars_treasury/hall_ceiling_mask.png'),
+        ]);
+        blocksAlbedo = sharedStone.blocks.albedo;
+        blocksNormal = sharedStone.blocks.normal;
+        blocksOrm = sharedStone.blocks.orm;
+        slabAlbedo = sharedStone.slab.albedo;
+        slabNormal = sharedStone.slab.normal;
+        slabOrm = sharedStone.slab.orm;
+      } else {
+        [
+          wallsGlb,
+          blocksAlbedo,
+          blocksNormal,
+          blocksOrm,
+          slabAlbedo,
+          slabNormal,
+          slabOrm,
+          wallMask,
+          ceilMask,
+        ] = await Promise.all([
+          io.loadGlb('/assets/pillars_treasury/hall_walls.glb'),
+          io.loadTexture('/assets/bridge_keyroom/blocks_albedo.png'),
+          io.loadTexture('/assets/bridge_keyroom/blocks_normal.png'),
+          io.loadTexture('/assets/bridge_keyroom/blocks_orm.png'),
+          io.loadTexture('/assets/bridge_keyroom/slab_albedo.png'),
+          io.loadTexture('/assets/bridge_keyroom/slab_normal.png'),
+          io.loadTexture('/assets/bridge_keyroom/slab_orm.png'),
+          io.loadTexture('/assets/pillars_treasury/hall_walls_soot_mask.png'),
+          io.loadTexture('/assets/pillars_treasury/hall_ceiling_mask.png'),
+        ]);
+      }
+
+      const ownedTex = sharedStone
+        ? [wallMask, ceilMask]
+        : [
+            blocksAlbedo,
+            blocksNormal,
+            blocksOrm,
+            slabAlbedo,
+            slabNormal,
+            slabOrm,
+            wallMask,
+            ceilMask,
+          ];
       if (disposed) {
-        for (const t of allTex) t.dispose();
+        sharedStone?.release();
+        for (const t of ownedTex) t.dispose();
         wallsGlb.traverse((n) => {
           if (n instanceof THREE.Mesh) n.geometry.dispose();
         });
         return false;
       }
-      for (const t of [blocksAlbedo, blocksNormal, blocksOrm, slabAlbedo, slabNormal, slabOrm]) {
-        t.wrapS = THREE.RepeatWrapping;
-        t.wrapT = THREE.RepeatWrapping;
-        t.flipY = false;
-        t.anisotropy = 8;
+      if (!sharedStone) {
+        for (const t of [blocksAlbedo, blocksNormal, blocksOrm, slabAlbedo, slabNormal, slabOrm]) {
+          t.wrapS = THREE.RepeatWrapping;
+          t.wrapT = THREE.RepeatWrapping;
+          t.flipY = false;
+          t.anisotropy = 8;
+        }
+        blocksAlbedo.colorSpace = THREE.SRGBColorSpace;
+        slabAlbedo.colorSpace = THREE.SRGBColorSpace;
+        for (const t of [blocksNormal, blocksOrm, slabNormal, slabOrm]) {
+          t.colorSpace = THREE.NoColorSpace;
+        }
+        blocksOrm.channel = 0;
+        slabOrm.channel = 0;
       }
-      blocksAlbedo.colorSpace = THREE.SRGBColorSpace;
-      slabAlbedo.colorSpace = THREE.SRGBColorSpace;
-      for (const t of [blocksNormal, blocksOrm, slabNormal, slabOrm]) {
-        t.colorSpace = THREE.NoColorSpace;
-      }
-      blocksOrm.channel = 0;
-      slabOrm.channel = 0;
       for (const t of [wallMask, ceilMask]) {
         t.wrapS = THREE.ClampToEdgeWrapping;
         t.wrapT = THREE.ClampToEdgeWrapping;
@@ -463,7 +500,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         n.castShadow = false;
         n.receiveShadow = false;
       });
-      for (const t of allTex) hallWallsDisposables.push(t);
+      if (sharedStone) {
+        const releaseStone = sharedStone.release;
+        hallWallsDisposables.push({ dispose: releaseStone });
+      }
+      for (const t of ownedTex) hallWallsDisposables.push(t);
       group.add(wallsGlb);
       hallWallsObject = wallsGlb;
       return true;
