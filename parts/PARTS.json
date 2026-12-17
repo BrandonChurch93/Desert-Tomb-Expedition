@@ -1037,19 +1037,19 @@
           "files": [
             {
               "path": "public/assets/front/seated_colossi.glb",
-              "sha256": "250c412b6c014d7ef1a0f5121fda8bd0f1a27afe6df3603b673ffd4d276fefd9"
+              "sha256": "f1f981cb934fe107db18de4bf9517b21cf52aba7aa80dffb7b434a84128e44cb"
             },
             {
               "path": "public/assets/front/seated_colossi_albedo.png",
-              "sha256": "8d9f2b6c101c77e244bdcee7a52876c36b3c83f6f722ef9eaf41a81735ab0379"
+              "sha256": "2c5bbe9800c49b1b42a803ea7d83b0d12069e9101ae9e0f4e7c2246c928a988c"
             },
             {
               "path": "public/assets/front/seated_colossi_normal.png",
-              "sha256": "6ac4072edf587d72d0685bc99730f8f3ac216112af8bda6407d62f493362ade8"
+              "sha256": "b293091907f3433b9eb7fbcd7ee341faf04a38c6bdcb309392bed043cbe947ae"
             },
             {
               "path": "public/assets/front/seated_colossi_orm.png",
-              "sha256": "f6b8de3e11d0dd1299e65be151e196fc47148a38b284d2f48d61dd248da656c7"
+              "sha256": "115af3214d5415862c4f097304a96997fcb06d7049f8d4f50f45d8d0b62f2e86"
             }
           ],
           "script": "pipeline/blender/front/build_seated_colossi.py",
@@ -1068,7 +1068,7 @@
           "usedBy": [
             "escape"
           ],
-          "note": "Built twin seated sandstone colossi GLB (9,952 tris) and 768px albedo/normal/ORM maps from pipeline/blender/front/build_seated_colossi.py; canyonShadowOnly loader, dead procedural duplicate removed",
+          "note": "F10 sculpt follow-up: twin seated sandstone colossi GLB (17,008 tris, seamless parametric UVs, Catmull-Rom smooth arms/torso-to-waist loft, 40x28 sculpted face, chamfered beveled throne & 17 crown rays) and 768px albedo/normal/ORM maps from pipeline/blender/front/build_seated_colossi.py",
           "sourceBranch": "candidate/front-colossi-496",
           "sourceCommit": "1a27dfca0723db4538b9215962d83ec4454e79ab"
         },

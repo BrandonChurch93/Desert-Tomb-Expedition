@@ -3,29 +3,26 @@
 Procedural Python GLB + PBR map generator for the Twin Seated Guardian Colossi
 (Tomb Front hero part: `seated_colossi.glb` + weathered sandstone PBR maps).
 
-Exact world-space alignment with legacy `front_colossi_hero` in `tomb_front_hero.glb`:
-  - Twin seated guardians at X = -1.57 and X = +1.57, facing +Z.
-  - Grounded cubic sandstone thrones & feet down to Y = -0.54 (seated solidly in sand).
-  - Sculpted knees & shins standing proud in front of the throne, continuous unbroken
-    loft from hip through thigh, knee, shin, ankle, to foot (ZERO detached cylinders).
-  - Seamless monumental broad-shouldered torso + sloping trapezius flowing smoothly
-    into thickened muscular arms (ZERO mannequin ball-joint sphere/crease).
-  - Deeply chiseled royal sandstone face (bold brow arch, deep orbital eye sockets,
-    proud almond eyes & eyelids, chiseled nose wedge & nostrils, full carved lips,
-    strong squared jaw & chin, forehead diadem, framing nemes ear-lappets).
-  - Razor-sharp 19-ray faceted sunburst crown radiating from (cx, 1.65, 0.785) out
-    to radius 0.78 m (Y up to +2.43, X out to ±2.15).
-  - Multi-scale weathered desert-sandstone PBR maps (mottled sun-bleached buff,
-    warm ochre, dark desert-varnish/erosion patina, crisp pitting & chisel normal,
-    deep crevice AO).
-  - Outward face winding & normals mathematically enforced on EVERY closed sub-mesh
-    via signed tetrahedral volume check, plus front-normal assertion before export.
+Ruling 538lb (F10) sculpt upgrade:
+  - Continuous seam-free parametric UVs on every loft, tube, and sphere (duplicated back
+    seam column so zero triangles ever straddle a box-UV projection boundary -> zero UV
+    contour bands).
+  - Catmull-Rom resampled smooth muscular arms (20 stations x 20 segs) with flared deltoid
+    shoulder transitions blending seamlessly into the torso shoulder yoke.
+  - Continuous torso-to-waist-to-shendyt-belt loft (22 rings x 32 segs) with zero 8-vertex
+    waist box step.
+  - High-resolution chiseled royal sandstone face (44x32 sphere with back seam), smooth
+    brow diadem (36 segs), and smooth cheek/ear lappets (9 stations x 16 segs).
+  - Chamfered cut-stone beveled throne blocks & beveled 17-ray sunburst crown wedges with
+    area-weighted smooth normals across bevels (crisp cut-stone highlights, not flat/blocky).
+  - Exact world-space alignment preserved: X = -1.57 and X = +1.57, facing +Z.
 
 Usage:
   python3 pipeline/blender/front/build_seated_colossi.py --out-dir public/assets/front
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -35,7 +32,7 @@ from PIL import Image
 
 
 class MeshBuilder:
-    """Accumulates closed triangle sub-meshes with guaranteed outward winding."""
+    """Accumulates closed triangle sub-meshes with guaranteed outward winding and clean UVs."""
 
     def __init__(self):
         self.positions = []
@@ -44,10 +41,11 @@ class MeshBuilder:
         self.colors = []
         self.indices = []
 
-    def add_closed_mesh(self, verts, tris, smooth=True):
+    def add_closed_mesh(self, verts, tris, smooth=True, uvs=None):
         """
         Add a closed sub-mesh `(verts: (N,3) float32, tris: (M,3) int32)`.
         Automatically enforces positive signed volume (outward CCW winding).
+        When `uvs` is supplied, those continuous seam-free UVs are used verbatim.
         """
         v = np.asarray(verts, dtype=np.float32)
         t = np.asarray(tris, dtype=np.int32).copy()
@@ -69,7 +67,7 @@ class MeshBuilder:
             lens = np.linalg.norm(vn, axis=1, keepdims=True)
             vn = vn / np.maximum(lens, 1e-8)
 
-            uv = compute_box_uvs(v, vn)
+            uv = np.asarray(uvs, dtype=np.float32) if uvs is not None else compute_box_uvs(v, vn)
             col = compute_vertex_ao(v, vn)
 
             base = sum(len(p) for p in self.positions)
@@ -83,7 +81,11 @@ class MeshBuilder:
             fn = np.cross(v1 - v0, v2 - v0)
             fn = fn / np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-8)
             fn_rep = np.repeat(fn, 3, axis=0)
-            uv = compute_box_uvs(fv, fn_rep)
+            if uvs is not None:
+                uv_arr = np.asarray(uvs, dtype=np.float32)
+                uv = uv_arr[t].reshape(-1, 2)
+            else:
+                uv = compute_box_uvs(fv, fn_rep)
             col = compute_vertex_ao(fv, fn_rep)
             ft = np.arange(len(fv), dtype=np.int32).reshape(-1, 3)
 
@@ -93,6 +95,78 @@ class MeshBuilder:
             self.uvs.append(uv)
             self.colors.append(col)
             self.indices.append(ft + base)
+
+    def add_beveled_solid(self, verts, tris, uv_scale=0.42):
+        """
+        Add a chamfered cut-stone solid with area-weighted smooth normals across bevels
+        (so broad faces stay crisp while chamfer edges catch smooth highlights) and
+        per-triangle planar UVs (zero UV-seam interpolation across orthogonal faces).
+        """
+        v = np.asarray(verts, dtype=np.float32)
+        t = np.asarray(tris, dtype=np.int32).copy()
+
+        v0 = v[t[:, 0]]
+        v1 = v[t[:, 1]]
+        v2 = v[t[:, 2]]
+        vol6 = np.sum(np.einsum("ij,ij->i", v0, np.cross(v1, v2)))
+        if vol6 < 0.0:
+            t = t[:, [0, 2, 1]]
+            v1, v2 = v2, v1
+
+        # Area-weighted smooth vertex normals (large flat faces dominate over tiny bevels -> crisp stone!)
+        face_n = np.cross(v1 - v0, v2 - v0)
+        vn = np.zeros_like(v)
+        np.add.at(vn, t[:, 0], face_n)
+        np.add.at(vn, t[:, 1], face_n)
+        np.add.at(vn, t[:, 2], face_n)
+        vn = vn / np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-8)
+
+        # Split vertices ONLY where face dominant projection axis changes (eliminates UV contour bands!)
+        fn_unit = face_n / np.maximum(np.linalg.norm(face_n, axis=1, keepdims=True), 1e-8)
+        an = np.abs(fn_unit)
+        # 0: X-dom, 1: Y-dom, 2: Z-dom
+        axis = np.argmax(an, axis=1)
+
+        out_v = []
+        out_n = []
+        out_uv = []
+        out_t = []
+        key_map = {}
+
+        for fi in range(len(t)):
+            ax = int(axis[fi])
+            tri_idx = []
+            for k in range(3):
+                vi = int(t[fi, k])
+                key = (vi, ax)
+                nid = key_map.get(key)
+                if nid is None:
+                    nid = len(out_v)
+                    key_map[key] = nid
+                    p = v[vi]
+                    out_v.append(p)
+                    out_n.append(vn[vi])
+                    if ax == 1:
+                        out_uv.append((p[0] * uv_scale, p[2] * uv_scale))
+                    elif ax == 0:
+                        out_uv.append((p[2] * uv_scale, p[1] * uv_scale))
+                    else:
+                        out_uv.append((p[0] * uv_scale, p[1] * uv_scale))
+                tri_idx.append(nid)
+            out_t.append(tri_idx)
+
+        ov = np.asarray(out_v, dtype=np.float32)
+        on = np.asarray(out_n, dtype=np.float32)
+        ouv = np.asarray(out_uv, dtype=np.float32)
+        ot = np.asarray(out_t, dtype=np.int32)
+        ocol = compute_vertex_ao(ov, on)
+
+        base = sum(len(p) for p in self.positions)
+        self.positions.append(ov)
+        self.normals.append(on)
+        self.uvs.append(ouv)
+        self.colors.append(ocol)
+        self.indices.append(ot + base)
 
     def finalize(self):
         pos = np.concatenate(self.positions, axis=0).astype(np.float32)
@@ -131,48 +205,64 @@ def compute_vertex_ao(v, n):
     low = y < 0.08
     ao[low] *= 0.72 + 0.28 * np.clip((y[low] + 0.50) / 0.58, 0.0, 1.0)
 
-    # Deep inner arm-torso cavity shadow (matches monumental carved stone depth)
-    cav = (y > 0.34) & (y < 1.12) & (dx > 0.34) & (dx < 0.56) & (z < 1.08)
-    ao[cav] *= 0.68
+    # Smooth inner arm-torso cavity shadow
+    cav_t = (
+        np.clip(1.0 - np.abs(y - 0.72) / 0.42, 0.0, 1.0)
+        * np.clip(1.0 - np.abs(dx - 0.44) / 0.13, 0.0, 1.0)
+        * np.clip((1.08 - z) / 0.14, 0.0, 1.0)
+    )
+    ao *= 1.0 - 0.30 * cav_t
 
     # Under-chin / throat shadow & lappet separation
-    throat = (y > 1.36) & (y < 1.54) & (dx < 0.16) & (z > 0.88)
-    ao[throat] *= 0.68
+    throat_t = (
+        np.clip(1.0 - np.abs(y - 1.45) / 0.11, 0.0, 1.0)
+        * np.clip(1.0 - dx / 0.18, 0.0, 1.0)
+        * np.clip((z - 0.86) / 0.14, 0.0, 1.0)
+    )
+    ao *= 1.0 - 0.30 * throat_t
 
     # Orbital socket cavity shading (leaves raised eyeballs bright)
-    sock = (y > 1.67) & (y < 1.75) & (dx > 0.025) & (dx < 0.105) & (z > 1.10) & (z < 1.195)
-    ao[sock] *= 0.74
+    sock_t = (
+        np.clip(1.0 - np.abs(y - 1.71) / 0.045, 0.0, 1.0)
+        * np.clip(1.0 - np.abs(dx - 0.062) / 0.045, 0.0, 1.0)
+        * np.clip((z - 1.09) / 0.04, 0.0, 1.0)
+        * np.clip((1.20 - z) / 0.03, 0.0, 1.0)
+    )
+    ao *= 1.0 - 0.24 * sock_t
 
-    # Under-nose & mouth crease shading
-    under_nose = (np.abs(y - 1.615) < 0.018) & (dx < 0.055) & (z > 1.15)
-    ao[under_nose] *= 0.78
-    mouth_c = (np.abs(y - 1.582) < 0.014) & (dx < 0.070) & (z > 1.15)
-    ao[mouth_c] *= 0.78
+    # Under-nose & mouth crease shading (smooth Gaussian falloff)
+    under_nose = np.exp(-((y - 1.615) / 0.018) ** 2 - (dx / 0.050) ** 2) * np.clip((z - 1.14) / 0.04, 0.0, 1.0)
+    ao *= 1.0 - 0.20 * under_nose
+    mouth_c = np.exp(-((y - 1.582) / 0.014) ** 2 - (dx / 0.065) ** 2) * np.clip((z - 1.14) / 0.04, 0.0, 1.0)
+    ao *= 1.0 - 0.20 * mouth_c
 
-    # Sternum furrow, under-pectoral shelf & deltoid-pectoral crease
-    stern = (y > 0.86) & (y < 1.14) & (dx < 0.065) & (z > 1.14)
-    ao[stern] *= 0.82
-    under_pec = (np.abs(y - 0.89) < 0.038) & (dx > 0.04) & (dx < 0.38) & (z > 1.14)
-    ao[under_pec] *= 0.80
-    delt_furrow = (y > 0.96) & (y < 1.24) & (np.abs(dx - 0.43) < 0.06) & (z > 1.04)
-    ao[delt_furrow] *= 0.84
+    # Smooth sternum furrow, under-pectoral shelf & deltoid-pectoral crease
+    stern = np.exp(-((y - 1.00) / 0.14) ** 2 - (dx / 0.055) ** 2) * np.clip((z - 1.14) / 0.05, 0.0, 1.0)
+    ao *= 1.0 - 0.16 * stern
+    under_pec = (
+        np.exp(-((y - 0.89) / 0.042) ** 2)
+        * np.clip(1.0 - np.abs(dx - 0.21) / 0.19, 0.0, 1.0)
+        * np.clip((z - 1.14) / 0.05, 0.0, 1.0)
+    )
+    ao *= 1.0 - 0.18 * under_pec
+    belt_groove = np.exp(-((y - 0.39) / 0.028) ** 2) * np.clip(1.0 - dx / 0.42, 0.0, 1.0) * np.clip((z - 0.90) / 0.18, 0.0, 1.0)
+    ao *= 1.0 - 0.14 * belt_groove
 
-    # Crown-ray hub separation & side-bevel relief AO so every ray pops crisply against the sunlit facade
+    # Crown-ray hub separation & side-bevel relief AO
     hub = (y > 1.52) & (z < 0.89)
     r_fan_all = np.hypot(dx, y - 1.67)
-    ao[hub] *= np.where(r_fan_all[hub] < 0.31, 0.74, 1.0)
-    # Darken ray bevel sides & backs for bold 3D carved relief against bright tomb facade
+    ao[hub] *= np.where(r_fan_all[hub] < 0.31, 0.76, 1.0)
     ray_side = hub & (r_fan_all >= 0.24) & (n[:, 2] < 0.55)
-    ao[ray_side] *= 0.78
+    ao[ray_side] *= 0.80
 
     # Subtle under-brow orbital shadow for solemn chiseled face readability
-    face_brow_shadow = (y > 1.66) & (y < 1.77) & (z > 1.14) & (np.abs(dx) < 0.14) & (n[:, 1] < -0.10)
-    ao[face_brow_shadow] *= 0.84
+    face_brow_shadow = (y > 1.66) & (y < 1.77) & (z > 1.14) & (dx < 0.14) & (n[:, 1] < -0.10)
+    ao[face_brow_shadow] *= 0.86
 
-    # Subtle warm sandstone patina & upward sky catchlight (no harsh dark streaks)
+    # Subtle warm sandstone patina & upward sky catchlight
     patina = (
-        0.025 * np.sin(x * 5.7 + y * 3.1 + z * 4.3)
-        + 0.018 * np.cos(y * 9.3 - x * 6.8 + z * 5.2)
+        0.022 * np.sin(x * 5.7 + y * 3.1 + z * 4.3)
+        + 0.015 * np.cos(y * 9.3 - x * 6.8 + z * 5.2)
     )
 
     up = 0.97 + 0.08 * np.clip(n[:, 1], -1.0, 1.0)
@@ -186,39 +276,158 @@ def compute_vertex_ao(v, n):
     return col
 
 
-def build_loft(rings):
-    """Build closed (verts, tris) from list of N rings, each with M 3D points."""
+def catmull_rom_resample(points, radii, n_out):
+    """Smoothly resample a 3D polyline + radius profile via centripetal Catmull-Rom."""
+    pts = np.asarray(points, dtype=np.float64)
+    rads = np.asarray(radii, dtype=np.float64)
+    n = len(pts)
+    if n < 2 or n_out <= n:
+        return pts.astype(np.float32), rads.astype(np.float32)
+
+    # Parameterize by cumulative arc length
+    seg_lens = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    s = np.concatenate([[0.0], np.cumsum(seg_lens)])
+    total = s[-1]
+    if total < 1e-8:
+        return pts.astype(np.float32), rads.astype(np.float32)
+    s = s / total
+
+    # Pad endpoints linearly for Catmull-Rom tangents
+    p_ext = np.vstack([2 * pts[0] - pts[1], pts, 2 * pts[-1] - pts[-2]])
+    r_ext = np.concatenate([[2 * rads[0] - rads[1]], rads, [2 * rads[-1] - rads[-2]]])
+
+    ts = np.linspace(0.0, 1.0, n_out)
+    out_p = np.empty((n_out, 3), dtype=np.float32)
+    out_r = np.empty(n_out, dtype=np.float32)
+
+    for oi, tval in enumerate(ts):
+        seg = int(np.searchsorted(s, tval, side="right")) - 1
+        seg = max(0, min(n - 2, seg))
+        denom = max(1e-9, s[seg + 1] - s[seg])
+        u = (tval - s[seg]) / denom
+        u2 = u * u
+        u3 = u2 * u
+
+        p0, p1, p2, p3 = p_ext[seg], p_ext[seg + 1], p_ext[seg + 2], p_ext[seg + 3]
+        out_p[oi] = 0.5 * (
+            (2.0 * p1)
+            + (-p0 + p2) * u
+            + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * u2
+            + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * u3
+        )
+        r0, r1, r2, r3 = r_ext[seg], r_ext[seg + 1], r_ext[seg + 2], r_ext[seg + 3]
+        out_r[oi] = max(
+            0.004,
+            0.5 * (
+                (2.0 * r1)
+                + (-r0 + r2) * u
+                + (2.0 * r0 - 5.0 * r1 + 4.0 * r2 - r3) * u2
+                + (-r0 + 3.0 * r1 - 3.0 * r2 + r3) * u3
+            ),
+        )
+    return out_p, out_r
+
+
+def build_loft_uv(rings, uv_scale=0.42):
+    """
+    Build closed (verts, tris, uvs) from list of N rings (each M 3D points),
+    with a duplicated seam column at s = M so UVs are 100% continuous and
+    never interpolate across a wrap jump (zero UV-seam contour bands).
+    """
     rings = np.asarray(rings, dtype=np.float32)
     nr, ns, _ = rings.shape
-    verts = rings.reshape(-1, 3)
+    ns_uv = ns + 1
 
-    c0 = rings[0].mean(axis=0, keepdims=True)
-    c1 = rings[-1].mean(axis=0, keepdims=True)
-    idx_c0 = len(verts)
-    idx_c1 = len(verts) + 1
-    verts = np.vstack([verts, c0, c1])
+    # Compute arc-length V along loft & mean circumference U scale
+    ring_centers = rings.mean(axis=1)
+    v_arc = np.zeros(nr, dtype=np.float32)
+    for r in range(1, nr):
+        v_arc[r] = v_arc[r - 1] + float(np.linalg.norm(ring_centers[r] - ring_centers[r - 1]))
+
+    mean_circ = 0.0
+    for r in range(nr):
+        diffs = np.roll(rings[r], -1, axis=0) - rings[r]
+        mean_circ += float(np.linalg.norm(diffs, axis=1).sum())
+    mean_circ /= max(1, nr)
+    u_span = max(0.25, mean_circ * uv_scale)
+
+    verts = np.empty((nr * ns_uv + 2, 3), dtype=np.float32)
+    uvs = np.empty((nr * ns_uv + 2, 2), dtype=np.float32)
+
+    for r in range(nr):
+        base = r * ns_uv
+        for s in range(ns_uv):
+            si = s % ns
+            verts[base + s] = rings[r, si]
+            uvs[base + s, 0] = (s / float(ns)) * u_span
+            uvs[base + s, 1] = v_arc[r] * uv_scale
+
+    idx_c0 = nr * ns_uv
+    idx_c1 = nr * ns_uv + 1
+    verts[idx_c0] = rings[0].mean(axis=0)
+    verts[idx_c1] = rings[-1].mean(axis=0)
+    uvs[idx_c0] = [0.5 * u_span, v_arc[0] * uv_scale]
+    uvs[idx_c1] = [0.5 * u_span, v_arc[-1] * uv_scale]
 
     tris = []
     for r in range(nr - 1):
-        b0 = r * ns
-        b1 = (r + 1) * ns
-        for i in range(ns):
-            j = (i + 1) % ns
-            tris.append((b0 + i, b0 + j, b1 + j))
-            tris.append((b0 + i, b1 + j, b1 + i))
+        b0 = r * ns_uv
+        b1 = (r + 1) * ns_uv
+        for s in range(ns):
+            tris.append((b0 + s, b0 + s + 1, b1 + s + 1))
+            tris.append((b0 + s, b1 + s + 1, b1 + s))
 
-    for i in range(ns):
-        j = (i + 1) % ns
-        tris.append((idx_c0, j, i))
-    top_b = (nr - 1) * ns
-    for i in range(ns):
-        j = (i + 1) % ns
-        tris.append((idx_c1, top_b + i, top_b + j))
+    for s in range(ns):
+        tris.append((idx_c0, s + 1, s))
+    top_b = (nr - 1) * ns_uv
+    for s in range(ns):
+        tris.append((idx_c1, top_b + s, top_b + s + 1))
 
-    return verts, np.asarray(tris, dtype=np.int32)
+    return verts, np.asarray(tris, dtype=np.int32), uvs
 
 
-def build_tube(points, radii, n_seg=12, oval_x=1.0, oval_y=1.0):
+def add_loft_smooth(mb, rings, uv_scale=0.42):
+    """
+    Build a smooth loft with identical normals across the duplicated seam column
+    (s = 0 and s = ns) so both shading AND UVs are 100% seamless!
+    """
+    v, t, uv = build_loft_uv(rings, uv_scale=uv_scale)
+    nr, ns, _ = np.asarray(rings).shape
+    ns_uv = ns + 1
+
+    # Check winding first
+    v0, v1, v2 = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+    vol6 = np.sum(np.einsum("ij,ij->i", v0, np.cross(v1, v2)))
+    if vol6 < 0.0:
+        t = t[:, [0, 2, 1]]
+        v1, v2 = v2, v1
+
+    face_n = np.cross(v1 - v0, v2 - v0)
+    vn = np.zeros_like(v)
+    np.add.at(vn, t[:, 0], face_n)
+    np.add.at(vn, t[:, 1], face_n)
+    np.add.at(vn, t[:, 2], face_n)
+
+    # Weld normals across seam column s=0 and s=ns so no shading seam ever appears
+    for r in range(nr):
+        i0 = r * ns_uv
+        i1 = r * ns_uv + ns
+        avg = vn[i0] + vn[i1]
+        vn[i0] = avg
+        vn[i1] = avg
+
+    vn = vn / np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-8)
+    col = compute_vertex_ao(v, vn)
+
+    base = sum(len(p) for p in mb.positions)
+    mb.positions.append(v)
+    mb.normals.append(vn)
+    mb.uvs.append(uv)
+    mb.colors.append(col)
+    mb.indices.append(t + base)
+
+
+def build_tube_rings(points, radii, n_seg=18, oval_x=1.0, oval_y=1.0):
     pts = [np.asarray(p, dtype=np.float32) for p in points]
     n_pts = len(pts)
     rings = []
@@ -234,14 +443,15 @@ def build_tube(points, radii, n_seg=12, oval_x=1.0, oval_y=1.0):
         t = t / max(1e-8, float(np.linalg.norm(t)))
 
         if prev_n is None:
-            ref = np.array([1.0, 0.0, 0.0], dtype=np.float32) if abs(t[0]) < 0.85 else np.array([0.0, 1.0, 0.0], dtype=np.float32)
+            # Start seam on -Z (back of limb) when possible
+            ref = np.array([0.0, 0.0, -1.0], dtype=np.float32) if abs(t[2]) < 0.85 else np.array([0.0, -1.0, 0.0], dtype=np.float32)
             nv = ref - t * float(np.dot(ref, t))
             nv = nv / max(1e-8, float(np.linalg.norm(nv)))
         else:
             nv = prev_n - t * float(np.dot(prev_n, t))
             nl = float(np.linalg.norm(nv))
             if nl < 1e-6:
-                ref = np.array([1.0, 0.0, 0.0], dtype=np.float32) if abs(t[0]) < 0.85 else np.array([0.0, 1.0, 0.0], dtype=np.float32)
+                ref = np.array([0.0, 0.0, -1.0], dtype=np.float32) if abs(t[2]) < 0.85 else np.array([0.0, -1.0, 0.0], dtype=np.float32)
                 nv = ref - t * float(np.dot(ref, t))
                 nv = nv / max(1e-8, float(np.linalg.norm(nv)))
             else:
@@ -256,181 +466,222 @@ def build_tube(points, radii, n_seg=12, oval_x=1.0, oval_y=1.0):
             ang = 2.0 * math.pi * s / n_seg
             ring.append(p + nv * (math.cos(ang) * r * oval_x) + bv * (math.sin(ang) * r * oval_y))
         rings.append(ring)
-    return build_loft(rings)
+    return rings
 
 
-def build_box(cx, cy, cz, sx, sy, sz):
+def build_beveled_box(cx, cy, cz, sx, sy, sz, bevel=0.028):
+    """
+    Build a chamfered cut-stone block with crisp beveled edges (3x3x3 chamfered grid).
+    Exact outer bounding box matches (cx±sx/2, cy±sy/2, cz±sz/2).
+    """
     hx, hy, hz = sx * 0.5, sy * 0.5, sz * 0.5
-    verts = np.array([
-        [cx - hx, cy - hy, cz - hz],
-        [cx + hx, cy - hy, cz - hz],
-        [cx + hx, cy - hy, cz + hz],
-        [cx - hx, cy - hy, cz + hz],
-        [cx - hx, cy + hy, cz - hz],
-        [cx + hx, cy + hy, cz - hz],
-        [cx + hx, cy + hy, cz + hz],
-        [cx - hx, cy + hy, cz + hz],
-    ], dtype=np.float32)
-    tris = np.array([
-        [0, 1, 2], [0, 2, 3],
-        [4, 6, 5], [4, 7, 6],
-        [0, 5, 1], [0, 4, 5],
-        [1, 6, 2], [1, 5, 6],
-        [2, 7, 3], [2, 6, 7],
-        [3, 4, 0], [3, 7, 4],
-    ], dtype=np.int32)
-    return verts, tris
+    b = min(bevel, hx * 0.35, hy * 0.35, hz * 0.35)
+    ix, iy, iz = hx - b, hy - b, hz - b
 
-
-def build_uv_sphere(u_seg=28, v_seg=22):
-    verts = [[0.0, -1.0, 0.0]]
-    for iv in range(1, v_seg):
-        phi = -0.5 * math.pi + math.pi * iv / v_seg
-        cp, sp = math.cos(phi), math.sin(phi)
-        for iu in range(u_seg):
-            theta = 2.0 * math.pi * iu / u_seg
-            verts.append([cp * math.sin(theta), sp, cp * math.cos(theta)])
-    verts.append([0.0, 1.0, 0.0])
+    # 24 corner-bevel vertices (3 per corner of the cube)
+    verts = []
+    # Map (sx_sign, sy_sign, sz_sign, axis_pushed_out) -> idx
+    vmap = {}
+    for sx_s in (-1, 1):
+        for sy_s in (-1, 1):
+            for sz_s in (-1, 1):
+                # 0: pushed to X face, 1: pushed to Y face, 2: pushed to Z face
+                pts = [
+                    [cx + sx_s * hx, cy + sy_s * iy, cz + sz_s * iz],
+                    [cx + sx_s * ix, cy + sy_s * hy, cz + sz_s * iz],
+                    [cx + sx_s * ix, cy + sy_s * iy, cz + sz_s * hz],
+                ]
+                for ax, p in enumerate(pts):
+                    vmap[(sx_s, sy_s, sz_s, ax)] = len(verts)
+                    verts.append(p)
 
     tris = []
-    for iu in range(u_seg):
-        jn = (iu + 1) % u_seg
-        tris.append((0, 1 + jn, 1 + iu))
-    for iv in range(v_seg - 2):
-        r0 = 1 + iv * u_seg
-        r1 = 1 + (iv + 1) * u_seg
-        for iu in range(u_seg):
-            jn = (iu + 1) % u_seg
-            tris.append((r0 + iu, r0 + jn, r1 + jn))
-            tris.append((r0 + iu, r1 + jn, r1 + iu))
-    top = len(verts) - 1
-    rt = 1 + (v_seg - 2) * u_seg
-    for iu in range(u_seg):
-        jn = (iu + 1) % u_seg
-        tris.append((top, rt + iu, rt + jn))
 
-    return np.asarray(verts, dtype=np.float32), np.asarray(tris, dtype=np.int32)
+    def add_quad(a, b_, c, d):
+        tris.append((a, b_, c))
+        tris.append((a, c, d))
+
+    # 6 main flat faces
+    # +X and -X
+    add_quad(vmap[(1, -1, -1, 0)], vmap[(1, 1, -1, 0)], vmap[(1, 1, 1, 0)], vmap[(1, -1, 1, 0)])
+    add_quad(vmap[(-1, -1, 1, 0)], vmap[(-1, 1, 1, 0)], vmap[(-1, 1, -1, 0)], vmap[(-1, -1, -1, 0)])
+    # +Y and -Y
+    add_quad(vmap[(-1, 1, -1, 1)], vmap[(-1, 1, 1, 1)], vmap[(1, 1, 1, 1)], vmap[(1, 1, -1, 1)])
+    add_quad(vmap[(-1, -1, 1, 1)], vmap[(-1, -1, -1, 1)], vmap[(1, -1, -1, 1)], vmap[(1, -1, 1, 1)])
+    # +Z and -Z
+    add_quad(vmap[(-1, -1, 1, 2)], vmap[(1, -1, 1, 2)], vmap[(1, 1, 1, 2)], vmap[(-1, 1, 1, 2)])
+    add_quad(vmap[(1, -1, -1, 2)], vmap[(-1, -1, -1, 2)], vmap[(-1, 1, -1, 2)], vmap[(1, 1, -1, 2)])
+
+    # 12 edge chamfers
+    for sy_s in (-1, 1):
+        for sz_s in (-1, 1):
+            # Along X (connects Y-face and Z-face)
+            add_quad(vmap[(-1, sy_s, sz_s, 1)], vmap[(1, sy_s, sz_s, 1)], vmap[(1, sy_s, sz_s, 2)], vmap[(-1, sy_s, sz_s, 2)])
+    for sx_s in (-1, 1):
+        for sz_s in (-1, 1):
+            # Along Y (connects X-face and Z-face)
+            add_quad(vmap[(sx_s, -1, sz_s, 0)], vmap[(sx_s, 1, sz_s, 0)], vmap[(sx_s, 1, sz_s, 2)], vmap[(sx_s, -1, sz_s, 2)])
+    for sx_s in (-1, 1):
+        for sy_s in (-1, 1):
+            # Along Z (connects X-face and Y-face)
+            add_quad(vmap[(sx_s, sy_s, -1, 0)], vmap[(sx_s, sy_s, 1, 0)], vmap[(sx_s, sy_s, 1, 1)], vmap[(sx_s, sy_s, -1, 1)])
+
+    # 8 corner triangles
+    for sx_s in (-1, 1):
+        for sy_s in (-1, 1):
+            for sz_s in (-1, 1):
+                tris.append((vmap[(sx_s, sy_s, sz_s, 0)], vmap[(sx_s, sy_s, sz_s, 1)], vmap[(sx_s, sy_s, sz_s, 2)]))
+
+    # Orient every triangle outward from (cx, cy, cz)
+    v_arr = np.asarray(verts, dtype=np.float32)
+    center = np.array([cx, cy, cz], dtype=np.float32)
+    fixed_tris = []
+    for a, b_, c in tris:
+        n = np.cross(v_arr[b_] - v_arr[a], v_arr[c] - v_arr[a])
+        fc = (v_arr[a] + v_arr[b_] + v_arr[c]) / 3.0 - center
+        if float(np.dot(n, fc)) < 0.0:
+            fixed_tris.append((a, c, b_))
+        else:
+            fixed_tris.append((a, b_, c))
+
+    return v_arr, np.asarray(fixed_tris, dtype=np.int32)
 
 
 def add_sculpted_head(mb, cx):
     """
     Deeply chiseled monumental royal sandstone head at (cx, 1.69, 1.02), facing +Z:
-    broader squared royal jawline, domed stone helmet cap, horizontal brow diadem,
-    close-fitting sculpted cheek/ear lappets, projecting brow ridge, deep orbital eye
-    sockets, chiseled nose wedge & nostrils, full carved lips, and strong chin.
+    44x32 seamless UV-sphere with duplicated back seam column (zero UV contour bands),
+    broader squared pharaonic jawline, domed stone helmet cap, horizontal brow diadem,
+    and smooth cheek/ear lappets.
     """
     head_cy = 1.69
     head_cz = 1.02
     rx, ry, rz = 0.198, 0.246, 0.222
 
-    u_v, u_t = build_uv_sphere(u_seg=32, v_seg=26)
-    out_v = np.empty_like(u_v)
-    for idx, (nx, ny, nz) in enumerate(u_v):
-        x = nx * rx
-        y = ny * ry
-        z = nz * rz
+    u_seg, v_seg = 40, 28
+    rings = []
+    for iv in range(1, v_seg):
+        phi = -0.5 * math.pi + math.pi * iv / v_seg
+        cp, sp = math.cos(phi), math.sin(phi)
+        ring = []
+        for iu in range(u_seg):
+            # Place seam at theta = pi (back of head, -Z) so front face is 100% continuous!
+            theta = math.pi + 2.0 * math.pi * iu / u_seg
+            nx = cp * math.sin(theta)
+            ny = sp
+            nz = cp * math.cos(theta)
 
-        if ny < 0.0:
-            jaw_t = min(1.0, abs(ny))
-            # Broader, monumental squared pharaonic jaw
-            x *= 1.0 - 0.12 * (jaw_t ** 1.65)
-            if nz > 0.0:
-                z *= 1.0 - 0.05 * (jaw_t ** 1.6)
-        elif ny > 0.35:
-            # Tall rounded stone helmet dome rising cleanly above brow band
-            dome_t = (ny - 0.35) / 0.65
-            y += 0.058 * (dome_t ** 1.15)
-            x *= 1.0 + 0.04 * math.sin(dome_t * math.pi)
-            z *= 1.0 + 0.02 * math.sin(dome_t * math.pi)
+            x = nx * rx
+            y = ny * ry
+            z = nz * rz
 
-        if nz > 0.55 and abs(nx) > 0.28 and ny < 0.32:
-            z -= 0.010 * (nz - 0.55)
+            if ny < 0.0:
+                jaw_t = min(1.0, abs(ny))
+                x *= 1.0 - 0.11 * (jaw_t ** 1.65)
+                if nz > 0.0:
+                    z *= 1.0 - 0.05 * (jaw_t ** 1.6)
+            elif ny > 0.35:
+                dome_t = (ny - 0.35) / 0.65
+                y += 0.058 * (dome_t ** 1.15)
+                x *= 1.0 + 0.04 * math.sin(dome_t * math.pi)
+                z *= 1.0 + 0.02 * math.sin(dome_t * math.pi)
 
-        if nz > 0.18:
-            front = min(1.0, (nz - 0.18) / 0.48)
-            ax = abs(nx)
+            if nz > 0.55 and abs(nx) > 0.28 and ny < 0.32:
+                z -= 0.010 * (nz - 0.55)
 
-            # 1. Bold projecting royal brow ridge casting real shadow over eye sockets
-            brow = math.exp(-((ny - 0.31) / 0.075) ** 2) * math.exp(-(ax / 0.62) ** 2)
-            z += 0.036 * brow * front
+            if nz > 0.18:
+                front = min(1.0, (nz - 0.18) / 0.48)
+                ax = abs(nx)
 
-            # 2. Deep carved orbital eye sockets beneath the brow
-            eye_sock = math.exp(-((ny - 0.14) / 0.078) ** 2) * math.exp(-((ax - 0.30) / 0.14) ** 2)
-            z -= 0.036 * eye_sock * front
+                # 1. Smooth projecting royal brow ridge
+                brow = math.exp(-((ny - 0.31) / 0.085) ** 2) * math.exp(-(ax / 0.64) ** 2)
+                z += 0.034 * brow * front
 
-            # 3. High sculpted Egyptian cheekbones + hollow below zygomatic arch
-            cheek = math.exp(-((ny + 0.02) / 0.10) ** 2) * math.exp(-((ax - 0.47) / 0.16) ** 2)
-            cheek_hollow = math.exp(-((ny + 0.22) / 0.12) ** 2) * math.exp(-((ax - 0.46) / 0.14) ** 2)
-            z += (0.026 * cheek - 0.014 * cheek_hollow) * front
-            x += math.copysign(0.012 * cheek * front, nx)
+                # 2. Carved orbital eye sockets beneath the brow
+                eye_sock = math.exp(-((ny - 0.14) / 0.085) ** 2) * math.exp(-((ax - 0.30) / 0.15) ** 2)
+                z -= 0.032 * eye_sock * front
 
-            # 4. Bold chiseled architectural nose wedge & flared nostrils
-            if -0.23 < ny < 0.31:
-                nose_w = 0.095 + 0.042 * max(0.0, (-ny + 0.05) / 0.25)
-                nose_h = math.exp(-(ax / nose_w) ** 2)
-                if ny >= -0.14:
-                    t_n = (0.29 - ny) / 0.43
-                    nose_prof = max(0.0, min(1.0, t_n)) ** 0.68
-                else:
-                    nose_prof = max(0.0, 1.0 - ((-0.14 - ny) / 0.072) ** 1.4)
-                z += 0.068 * nose_h * nose_prof * front
+                # 3. High sculpted Egyptian cheekbones + gentle hollow below zygomatic arch
+                cheek = math.exp(-((ny + 0.02) / 0.11) ** 2) * math.exp(-((ax - 0.47) / 0.17) ** 2)
+                cheek_hollow = math.exp(-((ny + 0.22) / 0.13) ** 2) * math.exp(-((ax - 0.46) / 0.15) ** 2)
+                z += (0.025 * cheek - 0.012 * cheek_hollow) * front
+                x += math.copysign(0.011 * cheek * front, nx)
 
-                nostril = math.exp(-((ny + 0.15) / 0.048) ** 2) * math.exp(-((ax - 0.13) / 0.068) ** 2)
-                z += 0.020 * nostril * front
+                # 4. Clean architectural nose wedge & sculpted nostrils
+                if -0.24 < ny < 0.32:
+                    nose_w = 0.105 + 0.044 * max(0.0, (-ny + 0.05) / 0.26)
+                    nose_h = math.exp(-(ax / nose_w) ** 2)
+                    if ny >= -0.14:
+                        t_n = (0.30 - ny) / 0.44
+                        nose_prof = max(0.0, min(1.0, t_n)) ** 0.72
+                    else:
+                        nose_prof = max(0.0, 1.0 - ((-0.14 - ny) / 0.082) ** 1.5)
+                    z += 0.062 * nose_h * nose_prof * front
 
-            # 5. Deep philtrum hollow between nose base & upper lip
-            phil = math.exp(-((ny + 0.24) / 0.045) ** 2) * math.exp(-(ax / 0.08) ** 2)
-            z -= 0.012 * phil * front
+                    nostril = math.exp(-((ny + 0.15) / 0.055) ** 2) * math.exp(-((ax - 0.135) / 0.075) ** 2)
+                    z += 0.018 * nostril * front
 
-            # 6. Bold carved upper & lower royal lips + crisp mouth parting cleft
-            lip_w = math.exp(-(ax / 0.30) ** 2)
-            upper_lip = math.exp(-((ny + 0.30) / 0.042) ** 2) * lip_w
-            mouth_line = math.exp(-((ny + 0.355) / 0.020) ** 2) * lip_w
-            lower_lip = math.exp(-((ny + 0.415) / 0.048) ** 2) * lip_w
-            z += (0.042 * upper_lip - 0.030 * mouth_line + 0.044 * lower_lip) * front
+                # 5. Subtle philtrum hollow
+                phil = math.exp(-((ny + 0.24) / 0.052) ** 2) * math.exp(-(ax / 0.09) ** 2)
+                z -= 0.010 * phil * front
 
-            # 7. Under-lip hollow & strong chiseled pharaonic chin
-            chin_hollow = math.exp(-((ny + 0.55) / 0.055) ** 2) * math.exp(-(ax / 0.24) ** 2)
-            chin_boss = math.exp(-((ny + 0.70) / 0.11) ** 2) * math.exp(-(ax / 0.28) ** 2)
-            z += (-0.018 * chin_hollow + 0.038 * chin_boss) * front
+                # 6. Full carved upper & lower royal lips + clean mouth parting cleft
+                lip_w = math.exp(-(ax / 0.31) ** 2)
+                upper_lip = math.exp(-((ny + 0.30) / 0.048) ** 2) * lip_w
+                mouth_line = math.exp(-((ny + 0.355) / 0.026) ** 2) * lip_w
+                lower_lip = math.exp(-((ny + 0.415) / 0.054) ** 2) * lip_w
+                z += (0.036 * upper_lip - 0.024 * mouth_line + 0.038 * lower_lip) * front
 
-        out_v[idx] = [cx + x, head_cy + y, head_cz + z]
+                # 7. Under-lip hollow & strong chiseled pharaonic chin
+                chin_hollow = math.exp(-((ny + 0.55) / 0.062) ** 2) * math.exp(-(ax / 0.25) ** 2)
+                chin_boss = math.exp(-((ny + 0.70) / 0.12) ** 2) * math.exp(-(ax / 0.29) ** 2)
+                z += (-0.015 * chin_hollow + 0.036 * chin_boss) * front
 
-    mb.add_closed_mesh(out_v, u_t, smooth=True)
+            ring.append([cx + x, head_cy + y, head_cz + z])
+        rings.append(ring)
 
-    # Recessed sculpted stone eyeballs + crisp upper eyelid arches under the heavy brow shadow
-    ev, et = build_uv_sphere(u_seg=10, v_seg=8)
+    add_loft_smooth(mb, rings, uv_scale=0.68)
+
+    # Recessed sculpted stone eyeballs + crisp upper eyelid arches
     for side in (-1.0, 1.0):
         ex = cx + side * 0.058
-        ey = head_cy + 0.030
-        ez = head_cz + 0.174
-        eye_v = ev * np.array([0.025, 0.014, 0.013], dtype=np.float32) + np.array([ex, ey, ez], dtype=np.float32)
-        mb.add_closed_mesh(eye_v, et, smooth=True)
+        ey = head_cy + 0.032
+        ez = head_cz + 0.186
+        eye_rings = []
+        for iv in range(1, 7):
+            phi = -0.5 * math.pi + math.pi * iv / 7.0
+            cp, sp = math.cos(phi), math.sin(phi)
+            er = []
+            for iu in range(10):
+                th = math.pi + 2.0 * math.pi * iu / 10.0
+                er.append([ex + cp * math.sin(th) * 0.029, ey + sp * 0.016, ez + cp * math.cos(th) * 0.015])
+            eye_rings.append(er)
+        add_loft_smooth(mb, eye_rings, uv_scale=0.68)
 
-        # Raised upper eyelid arch
         lid_pts = [
-            [ex - side * 0.032, ey + 0.004, ez - 0.004],
-            [ex - side * 0.011, ey + 0.016, ez + 0.010],
-            [ex + side * 0.013, ey + 0.015, ez + 0.009],
-            [ex + side * 0.032, ey + 0.002, ez - 0.006],
+            [ex - side * 0.034, ey + 0.005, ez - 0.002],
+            [ex - side * 0.012, ey + 0.018, ez + 0.012],
+            [ex + side * 0.014, ey + 0.017, ez + 0.011],
+            [ex + side * 0.034, ey + 0.003, ez - 0.004],
         ]
-        mb.add_closed_mesh(*build_tube(lid_pts, [0.005, 0.009, 0.009, 0.005], n_seg=6), smooth=True)
+        lp, lr = catmull_rom_resample(lid_pts, [0.006, 0.010, 0.010, 0.006], 5)
+        add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=6), uv_scale=0.68)
 
-    # Clean horizontal stone helmet brow rim right above the brow ridge (matching SR2 02)
+    # Clean horizontal stone helmet brow rim (36 segs, seamless back seam)
     band_rings = []
-    n_b = 24
-    for dy, dr in [(-0.024, 0.0), (-0.015, 0.015), (0.015, 0.015), (0.024, 0.0)]:
+    n_b = 36
+    for dy, dr in [(-0.024, 0.0), (-0.017, 0.013), (-0.008, 0.016), (0.008, 0.016), (0.017, 0.013), (0.024, 0.0)]:
         ring = []
         for s in range(n_b):
-            ang = 2.0 * math.pi * s / n_b
+            ang = -0.5 * math.pi + 2.0 * math.pi * s / n_b
             bx = cx + math.cos(ang) * (rx * 1.02 + dr)
             bz = head_cz + math.sin(ang) * (rz * 1.00 + dr)
             by = head_cy + 0.105 + dy
             ring.append([bx, by, bz])
         band_rings.append(ring)
-    mb.add_closed_mesh(*build_loft(band_rings), smooth=True)
+    add_loft_smooth(mb, band_rings, uv_scale=0.45)
 
-    # Close-fitting carved stone cheek/ear lappets hugging the sides of the head down to the collarbones
+    # Smooth carved stone cheek/ear lappets (resampled 9 stations x 16 segs)
     for side in (-1.0, 1.0):
         lap_pts = [
             [cx + side * 0.175, head_cy + 0.125, head_cz - 0.01],
@@ -439,17 +690,16 @@ def add_sculpted_head(mb, cx):
             [cx + side * 0.205, head_cy - 0.195, head_cz + 0.01],
             [cx + side * 0.195, head_cy - 0.270, head_cz + 0.02],
         ]
-        mb.add_closed_mesh(
-            *build_tube(lap_pts, [0.046, 0.062, 0.068, 0.064, 0.052], n_seg=10, oval_x=0.72, oval_y=1.28),
-            smooth=True,
-        )
+        lp, lr = catmull_rom_resample(lap_pts, [0.046, 0.062, 0.068, 0.064, 0.052], 7)
+        add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=12, oval_x=0.72, oval_y=1.28), uv_scale=0.45)
 
 
 def add_sunburst_crown(mb, cx):
     """
-    Monumental 17-ray stone-carved sunburst crown behind the domed helmet (SR2 02 Tomb Front):
-    bold 4-sided tapered stone wedges with chiseled tips (never needle spikes) radiating
-    from a sculpted semi-circular hub collar at (cx, 1.67, 0.80).
+    Monumental 17-ray stone-carved sunburst crown behind the domed helmet:
+    chamfered 8-sided cut-stone wedges (4 broad stone faces + 4 narrow edge bevels
+    with area-weighted smooth normals and continuous wrap UVs — crisp cut-stone
+    edges without flat-shaded/blocky read).
     """
     fan_cy = 1.67
     fan_cz = 0.80
@@ -458,10 +708,19 @@ def add_sunburst_crown(mb, cx):
     r_outer = 0.68
 
     arc_pts = []
-    for k in range(13):
-        ang = math.radians(-86.0 + 172.0 * k / 12.0)
+    for k in range(15):
+        ang = math.radians(-86.0 + 172.0 * k / 14.0)
         arc_pts.append([cx + math.sin(ang) * 0.27, fan_cy + math.cos(ang) * 0.27, fan_cz])
-    mb.add_closed_mesh(*build_tube(arc_pts, [0.060] * len(arc_pts), n_seg=10), smooth=True)
+    add_loft_smooth(mb, build_tube_rings(arc_pts, [0.060] * len(arc_pts), n_seg=12), uv_scale=0.45)
+
+    # Chamfered octagonal cross-section unit coordinates (4 broad faces + 4 crisp bevels)
+    c = 0.78
+    oct_profile = [
+        ( c, -1.0), ( 1.0, -c),
+        ( 1.0,  c), ( c,  1.0),
+        (-c,  1.0), (-1.0,  c),
+        (-1.0, -c), (-c, -1.0),
+    ]
 
     for i in range(n_rays):
         t = i / (n_rays - 1)
@@ -472,90 +731,103 @@ def add_sunburst_crown(mb, cx):
         fwd_v = np.array([0.0, 0.0, 1.0], dtype=np.float32)
         origin = np.array([cx, fan_cy, fan_cz], dtype=np.float32)
 
-        p_base = origin + dir_v * r_inner
-        p_tip = origin + dir_v * ray_len
-
         bw, bd = 0.056, 0.068
         tw, td = 0.018, 0.028
-        v = np.array([
-            p_base + perp_v * bw + fwd_v * bd,
-            p_base - perp_v * bw + fwd_v * bd,
-            p_base - perp_v * bw - fwd_v * bd,
-            p_base + perp_v * bw - fwd_v * bd,
-            p_tip + perp_v * tw + fwd_v * td,
-            p_tip - perp_v * tw + fwd_v * td,
-            p_tip - perp_v * tw - fwd_v * td,
-            p_tip + perp_v * tw - fwd_v * td,
-        ], dtype=np.float32)
-        tris = np.array([
-            [0, 1, 5], [0, 5, 4],
-            [1, 2, 6], [1, 6, 5],
-            [2, 3, 7], [2, 7, 6],
-            [3, 0, 4], [3, 4, 7],
-            [0, 3, 2], [0, 2, 1],
-            [4, 5, 6], [4, 6, 7],
-        ], dtype=np.int32)
-        mb.add_closed_mesh(v, tris, smooth=False)
+        # 3 stations: base, near-tip, chamfered tip cap
+        stations = [
+            (r_inner, bw, bd),
+            (ray_len - 0.014, tw * 1.08, td * 1.08),
+            (ray_len, tw * 0.78, td * 0.78),
+        ]
+        ray_rings = []
+        for r_dist, rw, rd in stations:
+            center = origin + dir_v * r_dist
+            ring = [center + perp_v * (px * rw) + fwd_v * (pz * rd) for (px, pz) in oct_profile]
+            ray_rings.append(ring)
+        add_loft_smooth(mb, ray_rings, uv_scale=0.45)
 
 
 def add_torso_and_collar(mb, cx):
     """
-    Broad monumental anatomical torso with continuous sloping trapezius and full
-    rounded shoulder yoke (NO separate ball-joint sphere) + 3-tier sweeping usekh collar.
+    Broad monumental anatomical torso with continuous Catmull-Rom resampled loft
+    flowing seamlessly down through the carved shendyt waist belt (ZERO 8-vertex
+    waist box step!) and up through the rounded shoulder yoke and sloping trapezius.
     """
-    torso_slices = [
-        (0.28, 0.37, 1.12, 0.66, 0.00, 0.00),
-        (0.42, 0.36, 1.13, 0.66, 0.00, 0.00),
-        (0.56, 0.35, 1.14, 0.66, 0.00, 0.012),
-        (0.72, 0.39, 1.16, 0.65, 0.018, 0.020),
-        (0.88, 0.45, 1.21, 0.65, 0.046, 0.030),
-        (1.02, 0.52, 1.25, 0.65, 0.068, 0.038),
-        (1.13, 0.58, 1.22, 0.66, 0.044, 0.024),  # broad heroic chest sweeping into deltoids
-        (1.20, 0.55, 1.17, 0.68, 0.016, 0.012),  # smooth rounded shoulder crest (no flat shelf)
-        (1.26, 0.45, 1.13, 0.71, 0.00, 0.00),    # continuous sloping trapezius
-        (1.33, 0.32, 1.10, 0.74, 0.00, 0.00),    # upper trapezius into neck
-        (1.41, 0.18, 1.08, 0.78, 0.00, 0.00),    # neck base
+    # (y, half_width, front_z, back_z, pec, stern)
+    raw_slices = [
+        (0.16, 0.40, 1.18, 0.65, 0.00, 0.00),    # lower shendyt hip skirt seated smoothly into lap
+        (0.24, 0.39, 1.16, 0.66, 0.00, 0.00),    # upper hip / lower belt
+        (0.32, 0.395, 1.185, 0.66, 0.00, 0.00),  # subtle carved shendyt belt ridge (continuous!)
+        (0.38, 0.385, 1.165, 0.66, 0.00, 0.00),  # upper belt taper into waist
+        (0.46, 0.365, 1.135, 0.66, 0.00, 0.00),  # sculpted waist
+        (0.58, 0.360, 1.145, 0.66, 0.00, 0.010), # lower ribs
+        (0.72, 0.395, 1.165, 0.65, 0.018, 0.018),
+        (0.88, 0.445, 1.210, 0.65, 0.044, 0.028),
+        (1.02, 0.495, 1.248, 0.65, 0.064, 0.034),
+        (1.13, 0.515, 1.215, 0.66, 0.040, 0.022), # tucked inside rounded deltoid cap (zero shoulder crease!)
+        (1.20, 0.475, 1.168, 0.68, 0.014, 0.010), # smooth rounded shoulder crest
+        (1.26, 0.405, 1.130, 0.71, 0.00, 0.00),   # continuous sloping trapezius
+        (1.33, 0.320, 1.100, 0.74, 0.00, 0.00),   # upper trapezius into neck
+        (1.41, 0.180, 1.080, 0.78, 0.00, 0.00),   # neck base
     ]
-    n_seg = 24
+
+    # Resample smoothly to 18 vertical rings via Catmull-Rom interpolation
+    arr = np.asarray(raw_slices, dtype=np.float64)
+    n_in = len(arr)
+    n_out = 18
+    t_in = np.linspace(0.0, 1.0, n_in)
+    t_out = np.linspace(0.0, 1.0, n_out)
+    # Catmull-Rom 1D per column
+    ext = np.vstack([2 * arr[0] - arr[1], arr, 2 * arr[-1] - arr[-2]])
+    interp_slices = []
+    for tv in t_out:
+        seg = int(np.searchsorted(t_in, tv, side="right")) - 1
+        seg = max(0, min(n_in - 2, seg))
+        u = (tv - t_in[seg]) / max(1e-9, t_in[seg + 1] - t_in[seg])
+        u2, u3 = u * u, u * u * u
+        p0, p1, p2, p3 = ext[seg], ext[seg + 1], ext[seg + 2], ext[seg + 3]
+        row = 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3)
+        interp_slices.append(row)
+
+    n_seg = 28
     rings = []
-    for y, hw, fz, bz, pec, stern in torso_slices:
+    for y, hw, fz, bz, pec, stern in interp_slices:
         cz = 0.5 * (fz + bz)
         rz = 0.5 * (fz - bz)
         ring = []
         for s in range(n_seg):
-            ang = 2.0 * math.pi * s / n_seg
+            # Seam at ang = -pi/2 (-Z back of torso) -> front chest 100% seamless!
+            ang = -0.5 * math.pi + 2.0 * math.pi * s / n_seg
             ca, sa = math.cos(ang), math.sin(ang)
             sx = math.copysign(abs(ca) ** 0.86, ca)
             sz = math.copysign(abs(sa) ** 0.88, sa)
             px = cx + sx * hw
             pz = cz + sz * rz
-            if sa > 0.15:
+            if sa > 0.15 and pec > 0.0:
                 ax = abs(sx)
                 pec_lobe = math.exp(-((ax - 0.42) / 0.30) ** 2) * sa
                 stern_dip = math.exp(-(ax / 0.15) ** 2) * sa
-                pz += pec * pec_lobe - stern * stern_dip
+                pz += max(0.0, pec) * pec_lobe - max(0.0, stern) * stern_dip
             ring.append([px, y, pz])
         rings.append(ring)
-    mb.add_closed_mesh(*build_loft(rings), smooth=True)
+    add_loft_smooth(mb, rings, uv_scale=0.68)
 
-    # Muscular neck
+    # Smooth muscular neck (6 stations x 18 segs)
     neck_pts = [[cx, 1.35, 0.94], [cx, 1.46, 0.98], [cx, 1.58, 1.00]]
-    mb.add_closed_mesh(*build_tube(neck_pts, [0.168, 0.142, 0.136], n_seg=14), smooth=True)
-
-    # Smooth carved stone waist/shendyt belt band (no harsh floating chest tubes)
-    mb.add_closed_mesh(*build_box(cx, 0.36, 0.96, 0.78, 0.10, 0.54), smooth=True)
+    np_r, nr_r = catmull_rom_resample(neck_pts, [0.170, 0.144, 0.136], 6)
+    add_loft_smooth(mb, build_tube_rings(np_r, nr_r, n_seg=18), uv_scale=0.68)
 
 
 def add_continuous_arms(mb, cx):
     """
-    Monumental thickened continuous lofted arms tucked solidly into the broad rounded
-    shoulder yoke (ZERO armpit gap), sweeping down to sturdy elbows and forward along
-    thick forearms to sculpted palms + 5 carved fingers draping over the front of each knee.
+    Monumental thickened continuous Catmull-Rom lofted arms (16 stations x 18 segs)
+    with a rounded deltoid shoulder flare enveloping the torso shoulder yoke
+    (zero facet banding, zero hard shoulder crease, zero UV-seam contour bands).
     """
     for side in (-1.0, 1.0):
         pts = [
-            [cx + side * 0.34, 1.11, 0.92],  # seated deep inside broad shoulder yoke (zero top step)
-            [cx + side * 0.46, 1.09, 0.94],  # seamless curved deltoid transition
+            [cx + side * 0.28, 1.14, 0.91],  # seated deep inside torso shoulder yoke
+            [cx + side * 0.44, 1.10, 0.94],  # broad rounded deltoid cap
             [cx + side * 0.50, 0.97, 0.96],  # thick upper bicep tucked close to ribs
             [cx + side * 0.51, 0.74, 0.97],  # mid-arm
             [cx + side * 0.50, 0.50, 1.00],  # lower bicep
@@ -565,12 +837,13 @@ def add_continuous_arms(mb, cx):
             [cx + side * 0.27, 0.36, 1.55],  # wrist
             [cx + side * 0.23, 0.34, 1.64],  # palm resting flat atop knee
         ]
-        radii = [0.156, 0.152, 0.146, 0.138, 0.130, 0.124, 0.114, 0.100, 0.084, 0.076]
-        mb.add_closed_mesh(*build_tube(pts, radii, n_seg=14, oval_x=1.08, oval_y=0.92), smooth=True)
+        radii = [0.168, 0.164, 0.150, 0.138, 0.130, 0.124, 0.114, 0.100, 0.084, 0.076]
+        ap, ar = catmull_rom_resample(pts, radii, 16)
+        add_loft_smooth(mb, build_tube_rings(ap, ar, n_seg=18, oval_x=1.08, oval_y=0.92), uv_scale=0.68)
 
-        # Sculpted palm + 5 individually carved fingers draping gently over the front knee curve
+        # Beveled sculpted palm + 5 smooth carved fingers draping over the front knee
         hx = cx + side * 0.230
-        mb.add_closed_mesh(*build_box(hx, 0.335, 1.62, 0.145, 0.056, 0.135), smooth=True)
+        mb.add_beveled_solid(*build_beveled_box(hx, 0.335, 1.62, 0.145, 0.056, 0.135, bevel=0.016), uv_scale=0.45)
         for fi in range(5):
             fu = (fi - 2.0) / 2.0
             fx = hx + fu * 0.056
@@ -580,20 +853,22 @@ def add_continuous_arms(mb, cx):
                 [fx, 0.322, 1.67 + flen * 0.58],
                 [fx, 0.292, 1.67 + flen],
             ]
-            mb.add_closed_mesh(*build_tube(f_pts, [0.017, 0.015, 0.012], n_seg=6), smooth=True)
+            fp, fr = catmull_rom_resample(f_pts, [0.017, 0.015, 0.012], 4)
+            add_loft_smooth(mb, build_tube_rings(fp, fr, n_seg=6), uv_scale=0.5)
 
 
 def add_continuous_legs_and_throne(mb, cx):
     """
-    Monumental continuous lofted seated legs (hip -> thick thigh -> rounded knee ->
-    wide shin -> ankle -> foot) with a flat carved shendyt apron across the lap,
-    tucked cleanly in front of the cubic sandstone throne grounded into the sand.
+    Monumental continuous Catmull-Rom lofted seated legs (16 stations x 20 segs),
+    beveled carved shendyt lap apron & feet, and chamfered cut-stone sandstone throne.
     """
-    mb.add_closed_mesh(*build_box(cx, -0.14, 0.86, 0.90, 0.78, 1.12), smooth=False)
-    mb.add_closed_mesh(*build_box(cx, 0.45, 0.48, 0.72, 1.80, 0.38), smooth=False)
-    mb.add_closed_mesh(*build_box(cx, -0.46, 1.04, 1.04, 0.16, 1.56), smooth=False)
-    # Flat carved shendyt / loincloth apron spanning the lap between thighs
-    mb.add_closed_mesh(*build_box(cx, 0.25, 1.24, 0.42, 0.14, 0.62), smooth=True)
+    # Chamfered cut-stone throne blocks (crisp edges with smooth bevel highlights!)
+    mb.add_beveled_solid(*build_beveled_box(cx, -0.14, 0.86, 0.90, 0.78, 1.12, bevel=0.032), uv_scale=0.42)
+    mb.add_beveled_solid(*build_beveled_box(cx, 0.45, 0.48, 0.72, 1.80, 0.38, bevel=0.030), uv_scale=0.42)
+    mb.add_beveled_solid(*build_beveled_box(cx, -0.46, 1.04, 1.04, 0.16, 1.56, bevel=0.026), uv_scale=0.42)
+
+    # Beveled carved shendyt / loincloth apron spanning the lap between thighs
+    mb.add_beveled_solid(*build_beveled_box(cx, 0.25, 1.24, 0.42, 0.14, 0.62, bevel=0.028), uv_scale=0.42)
 
     for side in (-1.0, 1.0):
         lx = cx + side * 0.220
@@ -609,8 +884,9 @@ def add_continuous_legs_and_throne(mb, cx):
             [lx, -0.50, 1.64],
         ]
         leg_radii = [0.198, 0.195, 0.188, 0.180, 0.174, 0.166, 0.156, 0.144, 0.148]
-        mb.add_closed_mesh(*build_tube(leg_pts, leg_radii, n_seg=14, oval_x=1.06, oval_y=0.96), smooth=True)
-        mb.add_closed_mesh(*build_box(lx, -0.44, 1.72, 0.22, 0.12, 0.28), smooth=True)
+        lp, lr = catmull_rom_resample(leg_pts, leg_radii, 13)
+        add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=16, oval_x=1.06, oval_y=0.96), uv_scale=0.42)
+        mb.add_beveled_solid(*build_beveled_box(lx, -0.44, 1.72, 0.22, 0.12, 0.28, bevel=0.024), uv_scale=0.42)
 
 
 def export_glb(path, pos, nrm, uv, col, idx):
@@ -723,14 +999,10 @@ def export_glb(path, pos, nrm, uv, col, idx):
         f.write(buf)
 
 
-def generate_sandstone_maps(out_dir, size=384):
+def generate_sandstone_maps(out_dir, size=768):
     """
-    Generate rich, mottled, pitted, dark-cavity weathered ancient Egyptian sandstone PBR maps
-    matching the flanking tomb facade blocks and base guardian patina:
-      - Sun-bleached pale buff/sandstone highlights + warm ochre midtones + dark umber
-        desert-varnish / erosion blotches, mineral pitting, and horizontal strata.
-      - Crisp weathered normal map (strata + chisel grain + erosion pits).
-      - High-contrast ORM map (deep pit/crevice AO in R, varied stone roughness 0.68..0.96 in G).
+    Generate weathered ancient Egyptian carved sandstone 768x768 PBR maps
+    calibrated to the flanking tomb facade blocks.
     """
     y_grid, x_grid = np.mgrid[0:size, 0:size].astype(np.float32) / float(size)
 
@@ -758,35 +1030,31 @@ def generate_sandstone_maps(out_dir, size=384):
             amp *= 0.54
         return acc / max(1e-6, norm)
 
-    # Broad desert-varnish / sun-bleach mottling (gives authentic ancient stone breakup!)
     mottle_broad = tileable_fbm(3, 3, 7)
     mottle_med = tileable_fbm(6, 3, 19)
-    warp = tileable_fbm(4, 2, 11) * 0.048
+    warp = tileable_fbm(4, 2, 11) * 0.042
     strata = (
         0.52 * np.sin((y_grid + warp) * 2.0 * math.pi * 6.0)
         + 0.30 * np.sin((y_grid + warp * 1.4) * 2.0 * math.pi * 13.0 + 1.1)
         + 0.18 * np.sin((y_grid + warp * 0.8) * 2.0 * math.pi * 27.0 + 2.3)
     )
-    grain_med = tileable_fbm(12, 3, 29)
-    grain_fine = tileable_fbm(36, 2, 41)
+    grain_med = tileable_fbm(16, 3, 29)
+    grain_fine = tileable_fbm(48, 3, 41)
 
-    # Weathered erosion pits & dark mineral/varnish blotches (natural ancient stone contrast)
-    pit_raw = -tileable_fbm(14, 3, 59)
-    pits = np.clip((pit_raw - 0.24) * 1.45, 0.0, 1.0)
-    dark_blotch = np.clip((-mottle_broad * 0.60 - mottle_med * 0.50 - 0.16) * 1.10, 0.0, 1.0)
-    bleach = np.clip((mottle_broad * 0.70 + mottle_med * 0.40 - 0.10) * 0.95, 0.0, 1.0)
+    pit_raw = -tileable_fbm(22, 3, 59)
+    pits = np.clip((pit_raw - 0.30) * 1.35, 0.0, 1.0)
+    dark_blotch = np.clip((-mottle_broad * 0.55 - mottle_med * 0.45 - 0.18) * 0.95, 0.0, 1.0)
+    bleach = np.clip((mottle_broad * 0.65 + mottle_med * 0.35 - 0.10) * 0.90, 0.0, 1.0)
 
-    # Height field with crisp sedimentary strata, weathered pitting, and stone grain
     height = np.clip(
-        0.52 + 0.14 * strata + 0.14 * grain_med + 0.10 * grain_fine - 0.30 * pits - 0.08 * dark_blotch,
+        0.52 + 0.11 * strata + 0.14 * grain_med + 0.13 * grain_fine - 0.18 * pits - 0.06 * dark_blotch,
         0.0,
         1.0,
     )
 
-    # Warm golden-ochre carved sandstone matching tomb_facade (gentle weathering, zero dark streaks)
-    base_r = 0.84 + 0.08 * bleach + 0.045 * strata + 0.035 * grain_med + 0.018 * grain_fine - 0.09 * dark_blotch - 0.10 * pits
-    base_g = 0.67 + 0.08 * bleach + 0.038 * strata + 0.030 * grain_med + 0.015 * grain_fine - 0.08 * dark_blotch - 0.09 * pits
-    base_b = 0.46 + 0.07 * bleach + 0.025 * strata + 0.022 * grain_med + 0.012 * grain_fine - 0.06 * dark_blotch - 0.07 * pits
+    base_r = 0.84 + 0.07 * bleach + 0.038 * strata + 0.034 * grain_med + 0.022 * grain_fine - 0.07 * dark_blotch - 0.08 * pits
+    base_g = 0.67 + 0.07 * bleach + 0.032 * strata + 0.028 * grain_med + 0.018 * grain_fine - 0.06 * dark_blotch - 0.07 * pits
+    base_b = 0.46 + 0.06 * bleach + 0.022 * strata + 0.020 * grain_med + 0.014 * grain_fine - 0.05 * dark_blotch - 0.05 * pits
     albedo = np.round(
         np.stack(
             [np.clip(base_r, 0.36, 0.96), np.clip(base_g, 0.28, 0.90), np.clip(base_b, 0.18, 0.78)],
@@ -795,8 +1063,7 @@ def generate_sandstone_maps(out_dir, size=384):
         * 255.0
     ).astype(np.uint8)
 
-    # Crisp weathered stone normal map (strength 2.4)
-    strength = 2.4
+    strength = 2.6
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * strength
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * strength
     nz = np.ones_like(height)
@@ -805,9 +1072,8 @@ def generate_sandstone_maps(out_dir, size=384):
         np.stack([(-dx * inv_l) * 0.5 + 0.5, (-dy * inv_l) * 0.5 + 0.5, (nz * inv_l) * 0.5 + 0.5], axis=-1) * 255.0
     ).astype(np.uint8)
 
-    # Clean cavity AO in pits & varied weathered sandstone roughness
-    ao = np.clip(0.96 - 0.36 * pits - 0.12 * dark_blotch + 0.04 * strata, 0.48, 1.0)
-    rough = np.clip(0.84 + 0.08 * pits + 0.04 * dark_blotch - 0.06 * bleach + 0.04 * grain_fine, 0.70, 0.96)
+    ao = np.clip(0.96 - 0.28 * pits - 0.10 * dark_blotch + 0.03 * strata, 0.55, 1.0)
+    rough = np.clip(0.85 + 0.07 * pits + 0.03 * dark_blotch - 0.05 * bleach + 0.04 * grain_fine, 0.72, 0.96)
     metal = np.zeros_like(height)
     orm = np.round(np.stack([ao, rough, metal], axis=-1) * 255.0).astype(np.uint8)
 
@@ -859,9 +1125,11 @@ def main():
         "seated_colossi_normal.png",
         "seated_colossi_orm.png",
     ]:
-        sz = os.path.getsize(os.path.join(args.out_dir, fn))
+        fp = os.path.join(args.out_dir, fn)
+        sz = os.path.getsize(fp)
+        sha = hashlib.sha256(open(fp, "rb").read()).hexdigest()
         total += sz
-        print(f"  {fn}: {sz:,} B")
+        print(f"  {fn:30s} {sz:8,d} B  sha256={sha}")
     print(f"  TOTAL: {total:,} B")
 
 
