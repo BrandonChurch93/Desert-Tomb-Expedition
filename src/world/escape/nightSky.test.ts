@@ -219,6 +219,30 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     escape.setEscapeProgress(0.72);
     expect(escape.isDoorwaySealLatched()).toBe(true);
     expect(seal!.visible).toBe(true);
+    // Ruling 538hq Item 1: latched dust must never extrapolate negative fadeU into >1 opacity or negative z
+    expect(dust!.visible).toBe(false);
+    const dustMesh = dust!.children[0] as THREE.Mesh | undefined;
+    expect(dustMesh).toBeTruthy();
+    expect((dustMesh!.material as THREE.MeshBasicMaterial).opacity).toBe(0);
+
+    // Seeking back inside the doorway (eyeZ < 2.0) unlatches cleanly even if sand progress is high,
+    // so the walker never sees a phantom dust flash or walks through a latched rubble block
+    escape.setEyePosition([0, 1.5, -0.95]);
+    escape.setEscapeProgress(0.165);
+    expect(escape.isDoorwaySealLatched()).toBe(false);
+    expect(seal!.visible).toBe(false);
+    expect(dust!.visible).toBe(false);
+    expect((dustMesh!.material as THREE.MeshBasicMaterial).opacity).toBe(0);
+    escape.setEscapeProgress(0.91);
+    expect(escape.isDoorwaySealLatched()).toBe(false);
+    expect(seal!.visible).toBe(false);
+    expect(dust!.visible).toBe(false);
+
+    // Once outside and latched again, walking back from outside (eyeZ >= 3.4, progress = 1.0) stays sealed
+    escape.setEyePosition([0, 1.5, 3.4]);
+    escape.setEscapeProgress(1.0);
+    expect(escape.isDoorwaySealLatched()).toBe(true);
+    expect(seal!.visible).toBe(true);
 
     // Resetting escape cleanly hides the seal and clears the latch
     escape.setActive(false);

@@ -1015,6 +1015,7 @@ export class EscapeNightAtmosphereController {
     t = 0,
     escapeProgress?: number,
     outdoorFactor = 1,
+    eyeZ?: number | null,
   ): void {
     const raw = typeof enableOrBlend === 'boolean' ? (enableOrBlend ? 1 : 0) : enableOrBlend;
     const blend = Math.max(0, Math.min(1, raw));
@@ -1037,7 +1038,7 @@ export class EscapeNightAtmosphereController {
       this.framing?.update(t);
       if (this.framing) {
         const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
-        this.framing.setDoorwayCollapseProgress(progressForSeal);
+        this.framing.setDoorwayCollapseProgress(progressForSeal, eyeZ);
       }
       return;
     }
@@ -1403,7 +1404,7 @@ export class EscapeNightAtmosphereController {
 
     if (this.framing) {
       const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
-      this.framing.setDoorwayCollapseProgress(progressForSeal);
+      this.framing.setDoorwayCollapseProgress(progressForSeal, eyeZ);
     }
 
     this.nightApplied = true;
