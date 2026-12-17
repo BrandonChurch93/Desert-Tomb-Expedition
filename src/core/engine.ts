@@ -2192,7 +2192,7 @@ export class Engine {
     PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   );
   private readonly pillarsBridgeK14Warmup = new RoomWarmupQueue(PILLARS_BRIDGE_K14_WARMUP_AREAS, 4);
-  private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 4);
+  private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 4, [], true);
   private readonly burialK14Warmup = new RoomWarmupQueue(BURIAL_K14_WARMUP_AREAS, 4);
   private readonly galleryNorthScissor = createGalleryNorthDoorwayScissor();
   private pointLightPool: ConstantPointLightPool | null = null;

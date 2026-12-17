@@ -273,4 +273,48 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     const r3 = q.step(renderer, scene, camera, world);
     expect(r3).toEqual({ compiledThisFrame: 0, remaining: 0, done: true });
   });
+
+  it('envMapOnly mode skips non-envMap meshes so Gallery USE_ENVMAP materials finish immediately', () => {
+    const world = new THREE.Group();
+    const gallery = new THREE.Group();
+    gallery.userData.areaId = '7';
+    world.add(gallery);
+
+    const envTex = new THREE.Texture();
+    const plain = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ name: 'plain_mat' }));
+    const king = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshStandardMaterial({ name: 'bay1_king_left1_mat', envMap: envTex }),
+    );
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshStandardMaterial({ name: 'arch_plinth_broken_mat', envMap: envTex }),
+    );
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshStandardMaterial({ name: 'arch_end_wall_south_mat', envMap: envTex }),
+    );
+    gallery.add(plain, king, plinth, wall);
+
+    const collected = collectWarmupMeshesForAreas(world, ['7'], [], true);
+    expect(collected).toEqual([king, plinth, wall]);
+
+    const compiled: THREE.Object3D[] = [];
+    const renderer = {
+      compile: vi.fn(),
+      compileAsync: vi.fn((obj: THREE.Object3D) => {
+        compiled.push(obj);
+        return Promise.resolve(obj);
+      }),
+      info: { programs: [] },
+    };
+    const scene = new THREE.Scene();
+    scene.add(world);
+    const camera = new THREE.PerspectiveCamera();
+
+    const q = new RoomWarmupQueue(['7'], 4, [], true);
+    const res = q.step(renderer, scene, camera, world);
+    expect(res).toEqual({ compiledThisFrame: 3, remaining: 0, done: true });
+    expect(compiled).toEqual([king, plinth, wall]);
+  });
 });
