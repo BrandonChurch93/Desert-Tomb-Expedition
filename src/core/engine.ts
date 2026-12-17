@@ -627,7 +627,7 @@ export class Engine {
       : [
           ...s.tools.activeMessages,
           ...s.tools.doorSealMessages,
-          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM) : []),
+          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
