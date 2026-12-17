@@ -500,7 +500,7 @@ function ensureUnlitNightMoonlight(
   mat.userData.escapeUnlitNightUniform = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v3`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v4`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeUnlitNightBlend = nightBlendUniform;
@@ -512,14 +512,14 @@ function ensureUnlitNightMoonlight(
 uniform float uEscapeUnlitNightBlend;`,
         )
         .replace(
-          '#include <dithering_fragment>',
+          '#include <tonemapping_fragment>',
           `if (uEscapeUnlitNightBlend > 0.001) {
   float cliffLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
   float moonCliffLuma = max(cliffLuma * 0.42 + 0.036, 0.034);
   vec3 moonCliff = moonCliffLuma * vec3(0.62, 0.72, 0.98);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonCliff, uEscapeUnlitNightBlend);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
         );
       return;
     }
@@ -543,7 +543,7 @@ uniform float uEscapeUnlitNightBlend;
 varying float vEscapeNightWorldZ;`,
         )
         .replace(
-          '#include <dithering_fragment>',
+          '#include <tonemapping_fragment>',
           `if (uEscapeUnlitNightBlend > 0.001) {
   float farSandMask = smoothstep(13.0, 16.5, vEscapeNightWorldZ) * uEscapeUnlitNightBlend;
   if (farSandMask > 0.001) {
@@ -553,7 +553,7 @@ varying float vEscapeNightWorldZ;`,
     gl_FragColor.rgb = mix(gl_FragColor.rgb, moonSand, farSandMask);
   }
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
         );
       return;
     }
@@ -583,14 +583,14 @@ if (uEscapeUnlitNightBlend > 0.001) {
         );
     } else {
       shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <dithering_fragment>',
+        '#include <tonemapping_fragment>',
         `if (uEscapeUnlitNightBlend > 0.001) {
   float sandLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
   float moonSandLuma = max(sandLuma * 0.34 + 0.044, 0.040);
   vec3 moonSand = moonSandLuma * vec3(0.70, 0.76, 0.90);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonSand, uEscapeUnlitNightBlend);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
       );
     }
   };
@@ -611,7 +611,7 @@ function ensureLitSandNightMoonlight(mat: THREE.MeshLambertMaterial): { value: n
   mat.userData.escapeLitSandNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-lit-sand-night-v1`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-lit-sand-night-v2`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeLitSandNightBlend = nightBlendUniform;
@@ -622,13 +622,13 @@ function ensureLitSandNightMoonlight(mat: THREE.MeshLambertMaterial): { value: n
 uniform float uEscapeLitSandNightBlend;`,
       )
       .replace(
-        '#include <dithering_fragment>',
+        '#include <tonemapping_fragment>',
         `if (uEscapeLitSandNightBlend > 0.001) {
   float litSandLuma = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   vec3 coolLitSand = litSandLuma * vec3(0.92, 0.96, 1.10);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, coolLitSand, uEscapeLitSandNightBlend);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
       );
   };
   mat.needsUpdate = true;
