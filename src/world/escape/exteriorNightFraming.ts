@@ -2142,9 +2142,9 @@ attribute float aMouthWing;`,
   });
   materials.push(sandFloorMat);
 
-  const s13bApronGeo = new THREE.PlaneGeometry(38, 22, 24, 16);
+  const s13bApronGeo = new THREE.PlaneGeometry(38, 22.5, 24, 17);
   s13bApronGeo.rotateX(-Math.PI / 2);
-  s13bApronGeo.translate(8.0, 0.0, 28.5);
+  s13bApronGeo.translate(8.0, 0.0, 28.25);
   const apronPos = s13bApronGeo.attributes.position as THREE.BufferAttribute;
   const s13bApronColors = new Float32Array(apronPos.count * 3);
   for (let i = 0; i < apronPos.count; i++) {
@@ -2169,12 +2169,13 @@ attribute float aMouthWing;`,
   }
   s13bApronGeo.computeVertexNormals();
 
-  // Extend the sculpted moonlit sand court seamlessly from the foreground (z = 17.4)
+  // Extend the sculpted moonlit sand court seamlessly from the foreground (z = 18.0,
+  // overlapping s13bApronGeo at z = 17.0..18.0 and tapering flush to y = -1.215 m; Ruling 538ie)
   // all the way up to the base of the collapsed doorway sand mound (z = 2.2) so no
-  // flat pale-grey mid-court floor band interrupts the rippled desert floor (SR4 13a).
-  const s13aSandGeo = new THREE.PlaneGeometry(9.2, 15.2, 18, 24);
+  // flat pale-grey mid-court floor band or z = 17.4..17.5 m step interrupts the floor.
+  const s13aSandGeo = new THREE.PlaneGeometry(9.2, 15.8, 18, 26);
   s13aSandGeo.rotateX(-Math.PI / 2);
-  s13aSandGeo.translate(0.0, 0.0, 9.8);
+  s13aSandGeo.translate(0.0, 0.0, 10.1);
   const s13aPos = s13aSandGeo.attributes.position as THREE.BufferAttribute;
   const s13aUv = s13aSandGeo.attributes.uv as THREE.BufferAttribute;
   const s13aColors = new Float32Array(s13aPos.count * 3);
@@ -2225,7 +2226,16 @@ attribute float aMouthWing;`,
     const r2Skirt = Math.pow(1.0 - smoothstep01(0.56, 1.54, r2Dist), 1.65) * 0.26;
     const rubbleSkirt = Math.max(r1Skirt, r2Skirt);
 
-    const wy = (slopeBaseY - 0.18) * (1 - frontFade) + (slopeBaseY + swell + ripple + wallBank + rubbleSkirt) * frontFade;
+    // Organic southern taper across z = 14.8..17.8 m (Ruling 538ie): smoothly lowers
+    // s13aSandGeo from y = -1.080 m down to y = -1.215 m to meet s13bApronGeo flush
+    // (0.00 m height step, 0.00 m horizontal gap) and tuck organically beneath Front's
+    // y = -1.20 m canyon court ground along a natural wavy drift contour.
+    const southWave = Math.sin(wx * 1.35 + 0.4) * 0.35 + Math.cos(wx * 2.1 - 0.5) * 0.18;
+    const southTaper = smoothstep01(14.8 + southWave, 17.6 + southWave, wz);
+    const sculptedY =
+      (slopeBaseY - 0.18) * (1 - frontFade) +
+      (slopeBaseY + (swell + ripple + wallBank) * (1 - southTaper) + rubbleSkirt) * frontFade;
+    const wy = sculptedY * (1 - southTaper) + -1.215 * southTaper;
     s13aPos.setY(i, wy);
     // Gently warped world-scaled UVs so wind ripples sweep organically around boulders & walls
     s13aUv.setXY(
@@ -2234,16 +2244,17 @@ attribute float aMouthWing;`,
       wz * 0.084 + Math.sin(wx * 0.52 + wz * 0.16) * 0.036,
     );
 
-    // Moonlit crest/trough shading across the ripples
+    // Moonlit crest/trough shading across the ripples, gently matching neutral moonlit sand
+    // toward the southern taper so no brightness or chroma step appears across z = 14.8..17.8 m.
     const rippleSlope = Math.cos(ripplePhase); // -1 trough .. +1 crest
     const crestT = rippleSlope * 0.5 + 0.5;
-    let r = 0.54 + 0.44 * crestT;
-    let g = 0.63 + 0.42 * crestT;
-    let b = 0.78 + 0.42 * crestT;
+    let r = (0.54 + 0.44 * crestT) * (1 - southTaper * 0.65) + 0.92 * (southTaper * 0.65);
+    let g = (0.63 + 0.42 * crestT) * (1 - southTaper * 0.65) + 0.94 * (southTaper * 0.65);
+    let b = (0.78 + 0.42 * crestT) * (1 - southTaper * 0.65) + 0.98 * (southTaper * 0.65);
 
     // Cool moonlight pool in mid-court, deeper canyon shadow near flanking walls & foreground
     const wallShadow = 1.0 - 0.52 * smoothstep01(1.9, 4.1, Math.abs(wx));
-    const nearDim = 1.0 - 0.18 * smoothstep01(12.8, 16.8, wz);
+    const nearDim = 1.0 - 0.18 * smoothstep01(12.8, 16.8, wz) * (1 - southTaper);
     const courtPool = 0.92 + 0.16 * (1.0 - smoothstep01(5.2, 11.8, wz));
     let shade = wallShadow * nearDim * courtPool;
 
