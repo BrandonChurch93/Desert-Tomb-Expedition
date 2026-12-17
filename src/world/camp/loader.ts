@@ -1101,7 +1101,7 @@ varying vec3 vCampWorldPos;`
 uniform float uCampNightBlend;`,
       )
       .replace(
-        mode === 'cliff' ? '#include <dithering_fragment>' : '#include <tonemapping_fragment>',
+        '#include <tonemapping_fragment>',
         mode === 'cliff'
           ? `if (uCampNightBlend > 0.001) {
   float cliffLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
@@ -1109,7 +1109,7 @@ uniform float uCampNightBlend;`,
   vec3 moonCliff = moonLuma * vec3(0.56, 0.72, 1.12);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonCliff, uCampNightBlend);
 }
-#include <dithering_fragment>`
+#include <tonemapping_fragment>`
           : mode === 'pebbles'
             ? `if (uCampNightBlend > 0.001) {
   float pebbleLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
