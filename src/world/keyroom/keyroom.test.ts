@@ -512,4 +512,22 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     geo.dispose();
     unit.dispose();
   });
+
+  it('Ruling 538kd: sandCurtain near-fade injects before #include <tonemapping_fragment>, not dithering_fragment', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    const curtains = unit.group.getObjectByName('keyroom_sand_curtains') as THREE.Mesh | null;
+    expect(curtains).not.toBeNull();
+    const mat = curtains!.material as THREE.MeshLambertMaterial;
+    const shader = {
+      fragmentShader: '#include <common>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <dithering_fragment>\n',
+    } as unknown as THREE.WebGLProgramParametersWithUniforms;
+    mat.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
+    const fadeIdx = shader.fragmentShader.indexOf('float camDist = length(vViewPosition);');
+    const toneIdx = shader.fragmentShader.indexOf('#include <tonemapping_fragment>');
+    const ditherIdx = shader.fragmentShader.indexOf('#include <dithering_fragment>');
+    expect(fadeIdx).toBeGreaterThan(-1);
+    expect(fadeIdx).toBeLessThan(toneIdx);
+    expect(toneIdx).toBeLessThan(ditherIdx);
+    unit.dispose();
+  });
 });
