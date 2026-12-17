@@ -49,6 +49,9 @@ import {
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
+import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+
+const sumStandingViewport = new THREE.Vector4();
 
 const DEG2RAD = Math.PI / 180;
 
@@ -634,6 +637,7 @@ function buildFarBayKingClone(
     sumDirty = false;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
+    const heldViewport = readStandingViewport(renderer, sumStandingViewport);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
@@ -647,6 +651,7 @@ function buildFarBayKingClone(
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
+    if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
     renderer.setClearColor(prevClear, prevAlpha);
     renderer.autoClear = prevAutoClear;
     renderer.shadowMap.autoUpdate = prevShadow;
@@ -1033,6 +1038,7 @@ async function loadSingleKing(
     sumDirty = false;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
+    const heldViewport = readStandingViewport(renderer, sumStandingViewport);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
@@ -1046,6 +1052,7 @@ async function loadSingleKing(
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
+    if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
     renderer.setClearColor(prevClear, prevAlpha);
     renderer.autoClear = prevAutoClear;
     renderer.shadowMap.autoUpdate = prevShadow;

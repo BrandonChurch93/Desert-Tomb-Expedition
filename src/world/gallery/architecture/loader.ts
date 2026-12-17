@@ -39,6 +39,7 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -962,10 +963,14 @@ export async function loadGalleryArchitecture(
     }
   };
   let sumDirty = true;
+  const sumStandingViewport = new THREE.Vector4();
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty) return;
     sumDirty = false;
     const prevTarget = renderer.getRenderTarget();
+    // Drawn from inside the visitor's picture, for a headset from inside one eye: that eye's viewport is kept and
+    // put back with the target (standingViewport.ts, Ruling 538ev).
+    const heldViewport = readStandingViewport(renderer, sumStandingViewport);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
@@ -985,6 +990,7 @@ export async function loadGalleryArchitecture(
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
+    if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
     renderer.setClearColor(prevClear, prevAlpha);
     renderer.autoClear = prevAutoClear;
     renderer.shadowMap.autoUpdate = prevShadow;

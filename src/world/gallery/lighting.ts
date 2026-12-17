@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import lookConfig from '../../../config/look.json';
+import { readStandingViewport, restoreStandingViewport } from './standingViewport';
 
 export interface GalleryLightingConfig {
   readonly flameColorLinear: readonly [number, number, number];
@@ -775,6 +776,8 @@ export function createGalleryEnvCapture(
   let zoneFaceStep = -1;
   let spreadRanThisPass = false;
   let capturing = false;
+  /** The viewport that stood when a capture began (one capture at a time: see `capturing`). */
+  const standingViewport = new THREE.Vector4();
   let tier = detectInitialTier();
   const exactFrames = detectExactFrames();
   let perGoldAllowed = look.filmPerGoldCapture;
@@ -893,6 +896,9 @@ export function createGalleryEnvCapture(
       });
       capturing = true;
       const prevTarget = renderer.getRenderTarget();
+      // This step is drawn from inside the visitor's picture, for a headset from inside one eye: that eye's
+      // viewport is kept and put back with the target (standingViewport.ts, Ruling 538ev).
+      const heldViewport = readStandingViewport(renderer, standingViewport);
       const prevXr = renderer.xr.enabled;
       const prevShadow = renderer.shadowMap.autoUpdate;
       renderer.xr.enabled = false;
@@ -962,9 +968,10 @@ export function createGalleryEnvCapture(
         if (typeof console !== 'undefined') console.warn('[gallery-lighting] env capture failed:', err);
       } finally {
         firePointsGroup.visible = false;
-        renderer.setRenderTarget(prevTarget);
         renderer.xr.enabled = prevXr;
         renderer.shadowMap.autoUpdate = prevShadow;
+        renderer.setRenderTarget(prevTarget);
+        if (heldViewport) restoreStandingViewport(renderer, standingViewport);
         capturing = false;
       }
       return;
@@ -979,6 +986,7 @@ export function createGalleryEnvCapture(
     capturing = true;
 
     const prevTarget = renderer.getRenderTarget();
+    const heldViewport = readStandingViewport(renderer, standingViewport);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     renderer.xr.enabled = false;
@@ -1084,6 +1092,7 @@ export function createGalleryEnvCapture(
     renderer.xr.enabled = prevXr;
     renderer.shadowMap.autoUpdate = prevShadow;
     renderer.setRenderTarget(prevTarget);
+    if (heldViewport) restoreStandingViewport(renderer, standingViewport);
     const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport;
     if (viewport !== undefined) renderer.state.viewport(viewport);
     capturing = false;
