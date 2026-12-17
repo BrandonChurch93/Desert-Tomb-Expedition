@@ -336,6 +336,9 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
           .replace(
             '#include <opaque_fragment>',
             `{
+  if (vCorrMinorWorldPos.z >= -66.02 && vCorrMinorWorldPos.z <= -64.98 && abs(vCorrMinorWorldPos.x) <= 1.0) {
+    outgoingLight *= 0.52;
+  }
   float corrNear = 1.0 - smoothstep(1.5, 2.2, length(vCorrMinorWorldPos - cameraPosition));
   if (corrNear > 0.001) {
     float corrMax = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
@@ -353,7 +356,7 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
 #include <opaque_fragment>`,
           );
       };
-      mat.customProgramCacheKey = (): string => 'corridors_portals_minor_torch_knee_v2';
+      mat.customProgramCacheKey = (): string => 'corridors_portals_minor_torch_knee_p4_v3';
     }
     // The ORM sheet carries occlusion in red: use it where the file did not already name it.
     if (!mat.aoMap && mat.roughnessMap) mat.aoMap = mat.roughnessMap;
