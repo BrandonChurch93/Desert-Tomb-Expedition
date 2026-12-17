@@ -81,7 +81,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_recess_stone',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.05, 1.05),
+    normalScale: new THREE.Vector2(0.45, 0.45),
     color: 0xc1a47e,
     vertexColors: true,
   });

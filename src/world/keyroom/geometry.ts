@@ -381,7 +381,7 @@ export function buildKeyroomGeometry(
     },
     {
       geometry: new THREE.BoxGeometry(0.12, 1.46, 0.16),
-      matrix: makeTransform(-2.57, -2.0, -68.42),
+      matrix: makeTransform(-2.57, -2.0, -68.395),
     },
     {
       geometry: new THREE.BoxGeometry(0.12, 1.46, 0.16),
@@ -1425,15 +1425,15 @@ export function buildKeyroomGeometry(
     // Near (front) jamb: 3 stacked ashlar blocks with alternating proudness & overlapping bed joints (zero air gaps)
     {
       geometry: buildChiseledBlockGeo(0.150, 0.475, 0.165, 2, 3, 2, 33.2, 0.010, false),
-      matrix: makeTransform(-2.518, -2.475, -68.39),
+      matrix: makeTransform(-2.518, -2.475, -68.418),
     },
     {
       geometry: buildChiseledBlockGeo(0.142, 0.475, 0.158, 2, 3, 2, 33.7, 0.010, false),
-      matrix: makeTransform(-2.524, -2.025, -68.394),
+      matrix: makeTransform(-2.524, -2.025, -68.422),
     },
     {
       geometry: buildChiseledBlockGeo(0.152, 0.475, 0.168, 2, 3, 2, 34.1, 0.010, false),
-      matrix: makeTransform(-2.516, -1.575, -68.39),
+      matrix: makeTransform(-2.516, -1.575, -68.418),
     },
     // Far (back) jamb: 3 stacked ashlar blocks with alternating depth & overlapping bed joints (zero air gaps)
     {
