@@ -74,6 +74,7 @@ export interface GalleryBuildResult {
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
   readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
+  readonly updateFarKingsPlayerView: (views: readonly THREE.Camera[]) => void;
   readonly dispose: () => void;
 }
 
@@ -283,6 +284,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let bay1Promise: Promise<LoadedGalleryBay1 | null> | null = null;
   let nearKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
   let farKingsLightPromise: Promise<LoadedFarKingsLight | null> | null = null;
+  let farKingsLightLoaded: LoadedFarKingsLight | null = null;
   let farKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
   let sumAllKingsOnce = false;
   let allKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
@@ -443,6 +445,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                   loaded.dispose();
                   return null;
                 }
+                farKingsLightLoaded = loaded;
                 builtKingsList.push(loaded);
                 hideLoadedKingsStaging(
                   meshes,
@@ -573,8 +576,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       }
       envCapture?.runPrePass(renderer, scene, camera);
     },
+    updateFarKingsPlayerView: (views: readonly THREE.Camera[]) => {
+      farKingsLightLoaded?.updatePlayerView(views);
+    },
     dispose: () => {
       disposed = true;
+      farKingsLightLoaded = null;
       builtBay1?.dispose();
       builtArch?.dispose();
       for (const bk of builtKingsList) bk.dispose();

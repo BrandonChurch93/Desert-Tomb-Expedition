@@ -1821,13 +1821,125 @@ export async function loadGalleryKings(
   };
 }
 
+export const FAR_KING_BOUNDING_SPHERE_RADIUS_M = 2.4;
+export const FAR_KING_FRUSTUM_EDGE_MARGIN_NDC = 0.08;
+
+const _swapViewMat = new THREE.Matrix4();
+const _swapProjScreen = new THREE.Matrix4();
+const _swapCheckFrustum = new THREE.Frustum();
+const _swapCheckSphere = new THREE.Sphere();
+
+/**
+ * Builds a frustum from `camera` with its four side planes (left, right, bottom, top) widened
+ * outward by `edgeMarginNdc` in clip/NDC space so a statue near the screen edge still counts as
+ * in view. Works identically for symmetric desktop cameras and asymmetric XR stereo eye cameras,
+ * and never mutates `camera.matrixWorld` (safe for XR eye cameras with `matrixWorldAutoUpdate = false`).
+ */
+export function setPaddedFrustumFromCamera(
+  camera: THREE.Camera,
+  edgeMarginNdc: number,
+  outFrustum: THREE.Frustum,
+): THREE.Frustum {
+  _swapViewMat.copy(camera.matrixWorld).invert();
+  _swapProjScreen.multiplyMatrices(camera.projectionMatrix, _swapViewMat);
+  const me = _swapProjScreen.elements;
+  const me0 = me[0]!, me1 = me[1]!, me2 = me[2]!, me3 = me[3]!;
+  const me4 = me[4]!, me5 = me[5]!, me6 = me[6]!, me7 = me[7]!;
+  const me8 = me[8]!, me9 = me[9]!, me10 = me[10]!, me11 = me[11]!;
+  const me12 = me[12]!, me13 = me[13]!, me14 = me[14]!, me15 = me[15]!;
+  const k = 1 + Math.max(0, edgeMarginNdc);
+  const planes = outFrustum.planes;
+  // Right:  k * row3 - row0 >= 0
+  planes[0]!.setComponents(k * me3 - me0, k * me7 - me4, k * me11 - me8, k * me15 - me12).normalize();
+  // Left:   k * row3 + row0 >= 0
+  planes[1]!.setComponents(k * me3 + me0, k * me7 + me4, k * me11 + me8, k * me15 + me12).normalize();
+  // Bottom: k * row3 + row1 >= 0
+  planes[2]!.setComponents(k * me3 + me1, k * me7 + me5, k * me11 + me9, k * me15 + me13).normalize();
+  // Top:    k * row3 - row1 >= 0
+  planes[3]!.setComponents(k * me3 - me1, k * me7 - me5, k * me11 - me9, k * me15 - me13).normalize();
+  // Far:    row3 - row2 >= 0
+  planes[4]!.setComponents(me3 - me2, me7 - me6, me11 - me10, me15 - me14).normalize();
+  // Near:   row3 + row2 >= 0 (WebGL clip z in [-1, 1])
+  planes[5]!.setComponents(me3 + me2, me7 + me6, me11 + me10, me15 + me14).normalize();
+  return outFrustum;
+}
+
+/**
+ * Returns true if the statue bounding sphere at `center` intersects ANY player eye view (with
+ * screen-edge margin). In a headset session pass `[leftEye, rightEye]`; a king counts as in view
+ * if it is inside either eye's padded frustum. Empty `views` returns `true` (conservative hold).
+ */
+export function isFarKingInPlayerViews(
+  center: readonly [number, number, number],
+  views: readonly THREE.Camera[],
+  statueRadiusM = FAR_KING_BOUNDING_SPHERE_RADIUS_M,
+  edgeMarginNdc = FAR_KING_FRUSTUM_EDGE_MARGIN_NDC,
+): boolean {
+  if (views.length === 0) return true;
+  _swapCheckSphere.center.set(center[0], center[1], center[2]);
+  _swapCheckSphere.radius = statueRadiusM;
+  for (let i = 0; i < views.length; i++) {
+    setPaddedFrustumFromCamera(views[i]!, edgeMarginNdc, _swapCheckFrustum);
+    if (_swapCheckFrustum.intersectsSphere(_swapCheckSphere)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isObjectVisibleInHierarchy(obj: THREE.Object3D): boolean {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (!cur.visible) return false;
+    cur = cur.parent;
+  }
+  return true;
+}
+
+export interface FarKingsFullModelsStatus {
+  readonly firstPassReady: boolean;
+  readonly allFullReady: boolean;
+  readonly useLightTier: boolean;
+  readonly order: readonly string[];
+  readonly loadedIds: readonly string[];
+  readonly pendingIds: readonly string[];
+  readonly inFlightIds: readonly string[];
+  readonly priorityPromotedIds: readonly string[];
+  readonly deferredSwapHeldIds: readonly string[];
+  readonly swappedIds: readonly string[];
+}
+
 export interface LoadedFarKingsLight extends LoadedGalleryKings {
   /**
-   * Downloads the WebP maps, firelight sheets, rubble/AO extras, and (on desktop) the full GLBs
-   * for the already-mounted far kings, upgrading every mounted mesh and material in place with
-   * 0 duplicate `*_light.glb` downloads and 0 mm position shift (Lead Ruling 538hn).
+   * First pass (Lead Ruling 538kx): downloads the WebP PBR maps, firelight sheets, and rubble/AO
+   * extras for the already-mounted far `*_light.glb` meshes and upgrades every slot in place.
+   * On desktop (`!isKingsLightTierActive()`), schedules the five full `.glb` models afterwards,
+   * one at a time, nearest bay first, at lowest priority (or sooner at high priority when the
+   * camera enters a king's switch distance). Quest / light tier keeps `*_light.glb` unchanged.
    */
   readonly upgradeWithFullAssets: () => Promise<void>;
+  /** Resolves once all deferred full `.glb` models have finished loading (or immediately on light tier). */
+  readonly whenFullModelsReady: () => Promise<void>;
+  /** Read-only snapshot of first-pass vs deferred full-model load progress. */
+  readonly getFullModelsStatus: () => FarKingsFullModelsStatus;
+  /**
+   * Called once per frame from the engine's player view only (desktop `[cam]` or XR `[leftEye, rightEye]`).
+   * Never invoked from `onBeforeRender`, reflection captures, shadow passes, or other off-screen cameras.
+   */
+  readonly updatePlayerView: (views: readonly THREE.Camera[]) => void;
+}
+
+/**
+ * Sorts far-king specs nearest bay first from the Gallery South Door (`z = -69`), i.e. descending
+ * `captureCenter[2]`, preserving declaration order on ties (`king6, king3, king8, king4, king5`).
+ */
+export function orderFarKingSpecsNearestBayFirst(
+  specs: readonly InWorkKingSpec[],
+): InWorkKingSpec[] {
+  return specs
+    .map((spec, idx) => ({ spec, idx }))
+    .sort((a, b) => (b.spec.captureCenter[2] - a.spec.captureCenter[2]) || (a.idx - b.idx))
+    .map((entry) => entry.spec);
 }
 
 /**
@@ -1901,6 +2013,10 @@ export async function loadFarKingsLightOnly(
       lampColor: readonly [number, number, number];
       fullGeom?: THREE.BufferGeometry;
     }) => void;
+    readonly attachFullGeometry: (fullGeom: THREE.BufferGeometry) => void;
+    readonly flushPendingFullGeometry: (views: readonly THREE.Camera[]) => boolean;
+    readonly hasPendingFullGeometry: () => boolean;
+    readonly isFullGeometrySwapped: () => boolean;
   }
 
   let latestLit: readonly boolean[] = options.lit ?? [];
@@ -2076,6 +2192,51 @@ export async function loadFarKingsLightOnly(
       }
     };
 
+    let fullAttached = false;
+    let pendingFullGeom: THREE.BufferGeometry | null = null;
+
+    const commitFullGeometry = (fullGeom: THREE.BufferGeometry): void => {
+      if (!mainMesh || fullAttached) return;
+      fullAttached = true;
+      pendingFullGeom = null;
+      mainMesh.geometry = fullGeom;
+      if (spec.lodSwitchM) {
+        const unregister = registerKingLod({
+          id: spec.id,
+          mesh: mainMesh,
+          fullGeom,
+          lowGeom: lightGeom,
+          worldCenter: spec.captureCenter,
+          switchToFullM: spec.lodSwitchM[0],
+          switchToLowM: spec.lodSwitchM[1],
+          initialIsLow: false,
+        });
+        disposables.push({ dispose: unregister });
+      }
+      envCapture?.markDirty();
+    };
+
+    const attachFullGeometry: MountedSlotHandle['attachFullGeometry'] = (fullGeom) => {
+      if (!mainMesh || fullAttached) return;
+      // Never commit inside an async fetch callback or per-camera render hook (Ruling 538ln):
+      // queue until the engine's once-per-frame player-view check verifies this king is off-screen.
+      pendingFullGeom = fullGeom;
+    };
+
+    const flushPendingFullGeometry: MountedSlotHandle['flushPendingFullGeometry'] = (views) => {
+      if (!mainMesh || !pendingFullGeom || fullAttached) return false;
+      if (isObjectVisibleInHierarchy(mainMesh) && isFarKingInPlayerViews(spec.captureCenter, views)) {
+        return false;
+      }
+      commitFullGeometry(pendingFullGeom);
+      return true;
+    };
+
+    const hasPendingFullGeometry: MountedSlotHandle['hasPendingFullGeometry'] = () =>
+      pendingFullGeom !== null && !fullAttached;
+
+    const isFullGeometrySwapped: MountedSlotHandle['isFullGeometrySwapped'] = () => fullAttached;
+
     const attachUpgradedAssets: MountedSlotHandle['attachUpgradedAssets'] = ({
       albedo,
       normal,
@@ -2121,21 +2282,7 @@ export async function loadFarKingsLightOnly(
       material.metalness = 1.0;
       material.needsUpdate = true;
 
-      if (fullGeom && mainMesh && spec.lodSwitchM) {
-        const unregister = registerKingLod({
-          id: spec.id,
-          mesh: mainMesh,
-          fullGeom,
-          lowGeom: lightGeom,
-          worldCenter: spec.captureCenter,
-          switchToFullM: spec.lodSwitchM[0],
-          switchToLowM: spec.lodSwitchM[1],
-          initialIsLow: true,
-        });
-        disposables.push({ dispose: unregister });
-      } else if (fullGeom && mainMesh) {
-        mainMesh.geometry = fullGeom;
-      }
+      if (fullGeom) attachFullGeometry(fullGeom);
 
       upgraded = true;
       hasSummed = false;
@@ -2158,6 +2305,10 @@ export async function loadFarKingsLightOnly(
       disposables,
       setLitTorches,
       attachUpgradedAssets,
+      attachFullGeometry,
+      flushPendingFullGeometry,
+      hasPendingFullGeometry,
+      isFullGeometrySwapped,
     };
   };
 
@@ -2254,10 +2405,184 @@ export async function loadFarKingsLightOnly(
   let king3Rubble: THREE.Mesh | null = null;
   let footContactAo: THREE.Mesh | null = null;
 
+  // Ruling 538kx: deferred full desktop GLBs (nearest bay first, 1 at a time, lowest priority,
+  // or sooner at high priority when the camera approaches within switch distance).
+  const orderedFullSpecs = orderFarKingSpecsNearestBayFirst(
+    specs.filter((s) => primaryById.has(s.id)),
+  );
+  const specById = new Map<string, InWorkKingSpec>(orderedFullSpecs.map((s) => [s.id, s]));
+  const pendingFullIds = new Set<string>(orderedFullSpecs.map((s) => s.id));
+  const inFlightFull = new Map<string, Promise<void>>();
+  const loadedFullIds: string[] = [];
+  const priorityPromotedIds: string[] = [];
+  let firstPassReady = false;
+  let allFullReady = false;
+  let deferredStarted = false;
+  let activeLightTier = isKingsLightTierActive();
+  let resolveAllFull: (() => void) | null = null;
+  const allFullPromise = new Promise<void>((resolve) => {
+    resolveAllFull = resolve;
+  });
+  const _obsCamPos = new THREE.Vector3();
+
+  const getFullModelsStatus = (): FarKingsFullModelsStatus => ({
+    firstPassReady,
+    allFullReady,
+    useLightTier: activeLightTier,
+    order: orderedFullSpecs.map((s) => s.id),
+    loadedIds: [...loadedFullIds],
+    pendingIds: [...pendingFullIds],
+    inFlightIds: [...inFlightFull.keys()],
+    priorityPromotedIds: [...priorityPromotedIds],
+    deferredSwapHeldIds: handles
+      .filter((h) => h.hasPendingFullGeometry())
+      .map((h) => h.spec.id),
+    swappedIds: handles
+      .filter((h) => h.isFullGeometrySwapped())
+      .map((h) => h.spec.id),
+  });
+
+  const markAllFullCompleteIfDone = (): void => {
+    if (allFullReady) return;
+    if (pendingFullIds.size === 0 && inFlightFull.size === 0) {
+      allFullReady = true;
+      resolveAllFull?.();
+    }
+  };
+
+  const loadFullKingGlb = async (
+    url: string,
+    priority: 'low' | 'high',
+  ): Promise<THREE.BufferGeometry | null> => {
+    const resolved = resolveHostedAssetUrl(url);
+    let gltf: { scene: THREE.Object3D } | null = null;
+    if (typeof fetch === 'function') {
+      let resp: Response;
+      try {
+        resp = await fetch(resolved, { priority } as RequestInit);
+      } catch {
+        resp = await fetch(resolved);
+      }
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${resolved}`);
+      const buf = await resp.arrayBuffer();
+      const baseDir = resolved.slice(0, resolved.lastIndexOf('/') + 1);
+      gltf = await gltfLoader.parseAsync(buf, baseDir);
+    } else {
+      gltf = await gltfLoader.loadAsync(url);
+    }
+    if (!gltf) return null;
+    let geom: THREE.BufferGeometry | null = null;
+    gltf.scene.traverse((obj) => {
+      if (!geom && obj instanceof THREE.Mesh && obj.geometry) {
+        geom = obj.geometry;
+      }
+    });
+    return geom;
+  };
+
+  const fetchAndAttachFullModel = (
+    sourceId: string,
+    priority: 'low' | 'high',
+  ): Promise<void> => {
+    if (disposed || activeLightTier) return Promise.resolve();
+    const existing = inFlightFull.get(sourceId);
+    if (existing) return existing;
+    if (!pendingFullIds.has(sourceId)) return Promise.resolve();
+    const spec = specById.get(sourceId);
+    if (!spec) {
+      pendingFullIds.delete(sourceId);
+      markAllFullCompleteIfDone();
+      return Promise.resolve();
+    }
+    pendingFullIds.delete(sourceId);
+    if (priority === 'high' && !priorityPromotedIds.includes(sourceId)) {
+      priorityPromotedIds.push(sourceId);
+    }
+    const p = (async () => {
+      try {
+        const fullGeom = await loadFullKingGlb(`${baseUrl}/${spec.glb}`, priority);
+        if (disposed) {
+          fullGeom?.dispose();
+          return;
+        }
+        if (fullGeom) {
+          sharedDisposables.push(fullGeom);
+          for (const h of handles) {
+            if (h.sourceId === sourceId) {
+              h.attachFullGeometry(fullGeom);
+            }
+          }
+          loadedFullIds.push(sourceId);
+        }
+      } catch (err) {
+        console.warn(`[gallery.kings] deferred full GLB failed for ${sourceId}:`, err);
+      } finally {
+        inFlightFull.delete(sourceId);
+        markAllFullCompleteIfDone();
+      }
+    })();
+    inFlightFull.set(sourceId, p);
+    return p;
+  };
+
+  const startDeferredFullModels = (): void => {
+    if (deferredStarted || disposed) return;
+    deferredStarted = true;
+    if (activeLightTier || pendingFullIds.size === 0) {
+      pendingFullIds.clear();
+      markAllFullCompleteIfDone();
+      return;
+    }
+    void (async () => {
+      while (!disposed && pendingFullIds.size > 0) {
+        const nextId = pendingFullIds.values().next().value as string | undefined;
+        if (!nextId) break;
+        await fetchAndAttachFullModel(nextId, 'low');
+      }
+      if (inFlightFull.size > 0) {
+        await Promise.all([...inFlightFull.values()]);
+      }
+      markAllFullCompleteIfDone();
+    })();
+  };
+
+  // Once-per-frame player-view check (Ruling 538ln):
+  // 1) Flush any downloaded `lightGeom -> fullGeom` swap ONLY when the statue is hidden or outside
+  //    every active player eye frustum (plus screen-edge margin). Reflection captures, shadow passes,
+  //    and any other off-screen camera never call this.
+  // 2) Proximity preemption: if the player comes within a far king's switch distance before its
+  //    turn in the serial low-priority queue, start fetching that king immediately at high priority.
+  const updatePlayerView = (views: readonly THREE.Camera[]): void => {
+    if (disposed || views.length === 0) return;
+    for (const h of handles) {
+      if (h.hasPendingFullGeometry()) {
+        h.flushPendingFullGeometry(views);
+      }
+    }
+    if (activeLightTier || !firstPassReady || pendingFullIds.size === 0) return;
+    _obsCamPos.setFromMatrixPosition(views[0]!.matrixWorld);
+    for (const h of handles) {
+      if (!pendingFullIds.has(h.sourceId)) continue;
+      const triggerDistM = h.spec.lodSwitchM ? h.spec.lodSwitchM[1] : 11.5;
+      const c = h.spec.captureCenter;
+      const dx = _obsCamPos.x - c[0];
+      const dy = _obsCamPos.y - c[1];
+      const dz = _obsCamPos.z - c[2];
+      if (dx * dx + dy * dy + dz * dz <= triggerDistM * triggerDistM) {
+        void fetchAndAttachFullModel(h.sourceId, 'high');
+      }
+    }
+  };
+
+  group.userData.farFullModelsStatus = getFullModelsStatus;
+  if (typeof window !== 'undefined') {
+    (window as unknown as Record<string, unknown>).__DTE_FAR_KINGS_FULL_STATUS__ = getFullModelsStatus;
+  }
+
   const upgradeWithFullAssets = (): Promise<void> => {
     if (upgradePromise) return upgradePromise;
     upgradePromise = (async () => {
-      const useLightTier = isKingsLightTierActive();
+      activeLightTier = isKingsLightTierActive();
       const loadedBySource = new Map<
         string,
         {
@@ -2271,21 +2596,16 @@ export async function loadFarKingsLightOnly(
             lampColor: readonly [number, number, number];
           }[];
           lampColor: readonly [number, number, number];
-          fullGeom?: THREE.BufferGeometry;
         }
       >();
 
+      // First pass (Ruling 538kx): maps + fire sheets + rubble ONLY on the already-mounted
+      // *_light.glb meshes. The 5 full desktop GLBs (~16.26 MB) load afterwards one at a time.
       await Promise.all(
         specs.map(async (spec) => {
           if (!primaryById.has(spec.id)) return;
           try {
-            const [fullGltf, albedo, normal, orm, resolvedFireLayers] = await Promise.all([
-              useLightTier
-                ? Promise.resolve(null)
-                : gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`).catch((err) => {
-                    console.warn(`[gallery.kings] full GLB upgrade failed for ${spec.id}:`, err);
-                    return null;
-                  }),
+            const [albedo, normal, orm, resolvedFireLayers] = await Promise.all([
               loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
               loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
               loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
@@ -2320,15 +2640,6 @@ export async function loadFarKingsLightOnly(
               return;
             }
 
-            let fullGeom: THREE.BufferGeometry | undefined;
-            if (fullGltf) {
-              fullGltf.scene.traverse((obj) => {
-                if (!fullGeom && obj instanceof THREE.Mesh && obj.geometry) {
-                  fullGeom = obj.geometry;
-                }
-              });
-              if (fullGeom) sharedDisposables.push(fullGeom);
-            }
             sharedDisposables.push(albedo, normal, orm);
             for (const fl of resolvedFireLayers) sharedDisposables.push(fl.tex);
 
@@ -2339,7 +2650,6 @@ export async function loadFarKingsLightOnly(
               orm,
               fireLayers: resolvedFireLayers,
               lampColor,
-              ...(fullGeom ? { fullGeom } : {}),
             });
           } catch (err) {
             console.warn(`[gallery.kings] upgrade failed for ${spec.id}:`, err);
@@ -2429,6 +2739,9 @@ export async function loadFarKingsLightOnly(
 
       footContactAo = buildKingsFootContactAO(kings, footAoMap);
       if (footContactAo) group.add(footContactAo);
+
+      firstPassReady = true;
+      startDeferredFullModels();
     })();
     return upgradePromise;
   };
@@ -2447,8 +2760,19 @@ export async function loadFarKingsLightOnly(
     kings,
     setLitTorches,
     upgradeWithFullAssets,
+    whenFullModelsReady: () => allFullPromise,
+    getFullModelsStatus,
+    updatePlayerView,
     dispose: () => {
       disposed = true;
+      pendingFullIds.clear();
+      if (
+        typeof window !== 'undefined' &&
+        (window as unknown as Record<string, unknown>).__DTE_FAR_KINGS_FULL_STATUS__ === getFullModelsStatus
+      ) {
+        delete (window as unknown as Record<string, unknown>).__DTE_FAR_KINGS_FULL_STATUS__;
+      }
+      markAllFullCompleteIfDone();
       for (const k of kings) k.dispose();
       for (const d of sharedDisposables) d.dispose();
       if (king3Rubble) {

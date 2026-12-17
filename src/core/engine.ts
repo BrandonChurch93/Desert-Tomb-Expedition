@@ -1085,6 +1085,11 @@ export class Engine {
     if (sessionEyes) { sessionEyes.matrixWorldAutoUpdate = false; for (const c of sessionEyes.cameras) c.matrixWorldAutoUpdate = false; }
     this.renderer.toneMappingExposure = this.sampler.exposure;
     this.renderer.render(this.scene, this.camera);
+    const xrViews: readonly THREE.Camera[] =
+      sessionEyes && Array.isArray(sessionEyes.cameras) && sessionEyes.cameras.length > 0
+        ? sessionEyes.cameras
+        : [this.camera];
+    this.blockout?.galleryUnit?.updateFarKingsPlayerView(xrViews);
     this.warmupFrameToken += 1;
     this.stepEngineWarmup(this.camera, null, true);
     if (this.sessionPace) {
@@ -2571,6 +2576,10 @@ export class Engine {
       pixels = this.sampler.draw(this.jitters, (j, target) => {
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
+        if (j.index === 0) {
+          cam.updateMatrixWorld(true);
+          this.blockout?.galleryUnit?.updateFarKingsPlayerView([cam]);
+        }
         // Wait until the live walk camera crosses the Hall of Pillars far doorway onto the Blade Bridge
         // (z <= bridge.max[2], where the deep-interior K=14 point-light pool is active) before running
         // Gallery's 6-face CubeCamera + PMREM capture, so Gallery materials compile once at K=14 instead
