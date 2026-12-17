@@ -20,7 +20,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
-import { installLiveParseSerializer, spreadGroupWarmup, spreadGroupWarmupSliced } from './deferUpload';
+import { installLiveParseSerializer } from './deferUpload';
 import {
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
@@ -38,11 +38,13 @@ import {
 } from '../scene/lightCulling';
 import {
   BURIAL_K14_WARMUP_AREAS,
+  EngineWarmupQueue,
   GALLERY_ENV_WARMUP_AREAS,
   PILLARS_BRIDGE_K14_WARMUP_AREAS,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   PILLARS_FAR_DOOR_WARMUP_AREAS,
-  RoomWarmupQueue,
+  type EngineRoomWarmupSlotRequest,
+  type EngineWarmupStats,
 } from '../scene/roomWarmup';
 import { createGalleryNorthDoorwayScissor } from '../scene/northDoorwayScissor';
 import {
@@ -457,43 +459,50 @@ export class Engine {
         this.tier,
         this.mode === 'live',
         this.mode === 'live'
-          ? async (obj: THREE.Object3D) => {
-              const manageLights = roomCullStack.depth() === 0 && isDeepInteriorWarmupObject(obj);
-              if (manageLights) {
-                this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+          ? (obj: THREE.Object3D) => {
+              if (typeof window === 'undefined') return Promise.resolve();
+              // Under the initial #loading screen (before the continuous frame loop starts after
+              // firstCampReady), compile Camp boot assets directly so #loading never stalls waiting
+              // for a second frame. Every post-boot deferred unit (warmupFrameToken >= 2) goes
+              // through the single serialized engine-loop warm-up queue.
+              if (this.warmupFrameToken <= 1) {
+                if (typeof r.compileAsync === 'function') {
+                  return r.compileAsync(obj, this.camera, this.scene).then(() => undefined, () => undefined);
+                }
+                return Promise.resolve();
               }
-              try {
-                await spreadGroupWarmup(r, this.scene, this.camera, obj);
-              } finally {
-                if (manageLights && roomCullStack.depth() === 0) this.pointLightPool?.restore();
-              }
-              // When the player is still pre-Bridge (e.g. Hall of Pillars, where pointLightTarget
-              // is null / un-culled), also time-slice warm deep-interior deferred objects at the
-              // active un-culled light count (including textures + 4x4 PSO JIT draw) before showing
-              // so mounting them while the Pillars far door opens never triggers a single-frame stall.
-              if (
-                manageLights &&
-                roomCullStack.depth() === 0 &&
-                pointLightTargetForVisibility(
-                  this.lastRoomVisibility,
-                  this.walkSim?.state.mechanisms.escapeActive === true,
-                ) === null
-              ) {
-                await spreadGroupWarmupSliced(
-                  r,
-                  this.scene,
-                  this.camera,
-                  obj,
-                  4,
-                  undefined,
-                  () => {
-                    if (roomCullStack.depth() === 0) this.applyPointLightCullingFor(this.camera);
-                  },
-                  () => {
-                    if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
-                  },
-                );
-              }
+              const deep = isDeepInteriorWarmupObject(obj);
+              const passes = deep
+                ? [
+                    {
+                      batchSize: 1,
+                      onBeforeSlice: () => {
+                        if (roomCullStack.depth() === 0) {
+                          this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+                        }
+                      },
+                      onAfterSlice: () => {
+                        if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
+                      },
+                    },
+                    {
+                      batchSize: 1,
+                      shouldRun: () =>
+                        roomCullStack.depth() === 0 &&
+                        pointLightTargetForVisibility(
+                          this.lastRoomVisibility,
+                          this.walkSim?.state.mechanisms.escapeActive === true,
+                        ) === null,
+                      onBeforeSlice: () => {
+                        if (roomCullStack.depth() === 0) this.applyPointLightCullingFor(this.camera);
+                      },
+                      onAfterSlice: () => {
+                        if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
+                      },
+                    },
+                  ]
+                : [{ batchSize: 1 }];
+              return this.engineWarmup.enqueueDeferredObject(obj, { passes });
             }
           : undefined,
       );
@@ -1029,6 +1038,8 @@ export class Engine {
     if (sessionEyes) { sessionEyes.matrixWorldAutoUpdate = false; for (const c of sessionEyes.cameras) c.matrixWorldAutoUpdate = false; }
     this.renderer.toneMappingExposure = this.sampler.exposure;
     this.renderer.render(this.scene, this.camera);
+    this.warmupFrameToken += 1;
+    this.stepEngineWarmup(this.camera, null, true);
     if (this.sessionPace) {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
       const xr: any = this.renderer.xr;
@@ -2204,21 +2215,109 @@ export class Engine {
   /** What the culler last applied (null before the first drawing). */
   lastRoomVisibility: RoomVisibility | null = null;
   private readonly cullEye = new THREE.Vector3();
-  private readonly pillarsFarDoorWarmup = new RoomWarmupQueue(
-    PILLARS_FAR_DOOR_WARMUP_AREAS,
-    6,
-    PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
-  );
-  private readonly pillarsFarDoorMainPassWarmup = new RoomWarmupQueue(
-    PILLARS_FAR_DOOR_WARMUP_AREAS,
-    4,
-    PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
-  );
-  private readonly pillarsBridgeK14Warmup = new RoomWarmupQueue(PILLARS_BRIDGE_K14_WARMUP_AREAS, 4);
-  private readonly galleryEnvWarmup = new RoomWarmupQueue(GALLERY_ENV_WARMUP_AREAS, 4, [], true);
-  private readonly burialK14Warmup = new RoomWarmupQueue(BURIAL_K14_WARMUP_AREAS, 4);
+  private readonly engineWarmup = new EngineWarmupQueue();
+  private warmupFrameToken = 0;
   private readonly galleryNorthScissor = createGalleryNorthDoorwayScissor();
   private pointLightPool: ConstantPointLightPool | null = null;
+
+  /** Read-only snapshot of the single engine-loop warm-up queue. */
+  warmupQueueStats(): EngineWarmupStats {
+    return this.engineWarmup.getStats();
+  }
+
+  private stepEngineWarmup(
+    cam: THREE.Camera,
+    warmupTarget: THREE.WebGLRenderTarget | null,
+    allowMainTargetFallback: boolean,
+  ): boolean {
+    const blockout = this.blockout;
+    if (!blockout) return false;
+    const m = this.walkSim?.state.mechanisms;
+    const livePlayerCam =
+      m !== undefined &&
+      !m.escapeActive &&
+      !this.activePhase3View &&
+      !this.readingTestView &&
+      !this.customCamera;
+    const inXr = this.renderer.xr?.isPresenting === true;
+    const roomBatch = inXr ? 1 : 2;
+    const slots: EngineRoomWarmupSlotRequest[] = [];
+
+    if (livePlayerCam) {
+      const standing = this.lastRoomVisibility?.standingIn ?? [];
+      const inPillars = standing.includes('pillars') && !standing.includes('bridge');
+      if (warmupTarget !== null) {
+        if (
+          m.pillarsOilLit &&
+          m.pillarsFarDoorOpenProgress <= 0 &&
+          cam.position.z <= -30 &&
+          inPillars
+        ) {
+          slots.push({
+            id: 'pillarsFarDoorMainPass',
+            areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
+            batchSize: roomBatch,
+            hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+            requiresMainTarget: true,
+          });
+        }
+      } else if (m.pillarsOilLit && inPillars) {
+        if (m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
+          slots.push({
+            id: 'pillarsFarDoor',
+            areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
+            batchSize: roomBatch,
+            hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+            onBeforeSlice: () => this.applyPointLightCullingFor(cam),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
+        }
+        if (!(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
+          slots.push({
+            id: 'pillarsBridgeK14',
+            areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
+            batchSize: roomBatch,
+            onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
+        }
+      } else if (
+        standing.includes('bridge') ||
+        standing.includes('keyroom') ||
+        standing.includes('gallery')
+      ) {
+        if ((blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) {
+          slots.push({
+            id: 'galleryEnv',
+            areaIds: GALLERY_ENV_WARMUP_AREAS,
+            batchSize: roomBatch,
+            envMapOnly: true,
+            onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
+        }
+        slots.push({
+          id: 'burialK14',
+          areaIds: BURIAL_K14_WARMUP_AREAS,
+          batchSize: roomBatch,
+          onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+          onAfterSlice: () => this.pointLightPool?.restore(),
+        });
+      }
+    }
+
+    const res = this.engineWarmup.stepFrame({
+      frameToken: this.warmupFrameToken,
+      renderer: this.renderer,
+      scene: this.scene,
+      camera: cam,
+      worldRoot: blockout.root,
+      warmupTarget,
+      activeRoomSlots: slots,
+      allowMainTargetFallback,
+    });
+    return res.phase === 'compile' || res.phase === 'jit';
+  }
 
   private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number, capToTarget = false): void {
     if (!this.pointLightPool) return;
@@ -2434,29 +2533,28 @@ export class Engine {
         if (allowGalleryEnvCapture) {
           this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
         }
+        let preRenderMainTargetActive = false;
         if (j.index === 0) {
-          // Ruling 538cm/538cz Step 2: on the straight approach to the Hall of Pillars far door
-          // (z <= -30, door still shut), pre-draw behind-the-door unique-material meshes directly
-          // into `target` (the main HalfFloat FBO, immediately cleared by renderer.render below)
-          // so SwiftShader finishes main-pass PSO JIT before f0296 unhides rooms 5-8.
-          const blockout = this.blockout;
+          this.warmupFrameToken += 1;
+          // Ruling 538cm/538cz/538js: on the straight approach to the Hall of Pillars far door
+          // (z <= -30, door still shut), step at most one small slice into `target` (the main
+          // HalfFloat FBO, immediately cleared by renderer.render below) via the single engine
+          // warm-up queue so main-pass PSO JIT finishes before f0296 unhides rooms 5-8.
           const m = this.walkSim?.state.mechanisms;
-          const livePlayerCam =
-            blockout !== null &&
+          preRenderMainTargetActive =
+            this.blockout !== null &&
             m !== undefined &&
             !m.escapeActive &&
             !this.activePhase3View &&
             !this.readingTestView &&
-            !this.customCamera;
-          if (
-            livePlayerCam &&
+            !this.customCamera &&
             m.pillarsOilLit &&
             m.pillarsFarDoorOpenProgress <= 0 &&
             cam.position.z <= -30 &&
-            this.lastRoomVisibility?.standingIn.includes('pillars') &&
-            !this.lastRoomVisibility.standingIn.includes('bridge')
-          ) {
-            this.pillarsFarDoorMainPassWarmup.step(this.renderer, this.scene, cam, blockout.root, target);
+            Boolean(this.lastRoomVisibility?.standingIn.includes('pillars')) &&
+            !this.lastRoomVisibility?.standingIn.includes('bridge');
+          if (preRenderMainTargetActive) {
+            this.stepEngineWarmup(cam, target, false);
           }
         }
         this.renderer.setRenderTarget(target);
@@ -2476,61 +2574,9 @@ export class Engine {
         if (j.index === 0) {
           callsASample = counts.render.calls - callsBefore;
           trisASample = counts.render.triangles - trisBefore;
-          // Ruling 529d Part A & 538ar: while walking in Pillars with oil troughs lit (active light
-          // count matches f0296), incrementally pre-compile:
-          // (1) behind-the-door rooms (Bridge, Key Room, Gallery, Burial) at the Pillars light count
-          //     so opening the far door at f0296 compiles zero new programs;
-          // (2) Pillars + Treasury + deep-interior rooms at the deep-interior K=14 point-light count
-          //     so stepping across the Bridge threshold at f0301 compiles zero new programs;
-          // (3) Gallery USE_ENVMAP materials at K=14 once Gallery's PMREM finishes on Bridge.
-          const blockout = this.blockout;
-          const m = this.walkSim?.state.mechanisms;
-          const livePlayerCam =
-            blockout !== null &&
-            m !== undefined &&
-            !m.escapeActive &&
-            !this.activePhase3View &&
-            !this.readingTestView &&
-            !this.customCamera;
-          if (livePlayerCam && m.pillarsOilLit && this.lastRoomVisibility?.standingIn.includes('pillars') && !this.lastRoomVisibility.standingIn.includes('bridge')) {
-            let warmed = false;
-            if (m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
-              this.applyPointLightCullingFor(cam);
-              try {
-                const res = this.pillarsFarDoorWarmup.step(this.renderer, this.scene, cam, blockout.root);
-                warmed = res.compiledThisFrame > 0;
-              } finally {
-                this.pointLightPool?.restore();
-              }
-            }
-            if (!warmed && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
-              this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
-              try {
-                this.pillarsBridgeK14Warmup.step(this.renderer, this.scene, cam, blockout.root);
-              } finally {
-                this.pointLightPool?.restore();
-              }
-            }
-          } else if (
-            livePlayerCam &&
-            (this.lastRoomVisibility?.standingIn.includes('bridge') ||
-              this.lastRoomVisibility?.standingIn.includes('keyroom') ||
-              this.lastRoomVisibility?.standingIn.includes('gallery'))
-          ) {
-            this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
-            try {
-              let warmedGallery = false;
-              if ((blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) {
-                const res = this.galleryEnvWarmup.step(this.renderer, this.scene, cam, blockout.root);
-                warmedGallery = res.compiledThisFrame > 0;
-              }
-              if (!warmedGallery) {
-                this.burialK14Warmup.step(this.renderer, this.scene, cam, blockout.root);
-              }
-            } finally {
-              this.pointLightPool?.restore();
-            }
-          }
+          // Ruling 538js: step the single serialized engine warm-up queue (at most one small
+          // slice per frame total; automatically skipped if pre-render stepped this frameToken).
+          this.stepEngineWarmup(cam, null, !preRenderMainTargetActive);
         }
       }, true, read);
     }
