@@ -589,6 +589,43 @@ if (uEscapeUnlitNightBlend > 0.001) {
   return nightBlendUniform;
 }
 
+/**
+ * Desaturates warm daylight-brown lit sand drift shoulders (`front_sand_drifts_lambert`)
+ * into the moonlit blue-grey night sand palette while preserving lit luminance and normal
+ * relief (Ruling 538hq #3). Byte-identical at blend = 0 (daylight).
+ */
+function ensureLitSandNightMoonlight(mat: THREE.MeshLambertMaterial): { value: number } {
+  const existing = mat.userData.escapeLitSandNightBlend as { value: number } | undefined;
+  if (existing) return existing;
+
+  const nightBlendUniform = { value: 0 };
+  mat.userData.escapeLitSandNightBlend = nightBlendUniform;
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-lit-sand-night-v1`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevCompile) prevCompile(shader, renderer);
+    shader.uniforms.uEscapeLitSandNightBlend = nightBlendUniform;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uEscapeLitSandNightBlend;`,
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `if (uEscapeLitSandNightBlend > 0.001) {
+  float litSandLuma = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  vec3 coolLitSand = litSandLuma * vec3(0.92, 0.96, 1.10);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, coolLitSand, uEscapeLitSandNightBlend);
+}
+#include <dithering_fragment>`,
+      );
+  };
+  mat.needsUpdate = true;
+  return nightBlendUniform;
+}
+
 interface SavedHorizonMaterial {
   mat: THREE.MeshStandardMaterial;
   color: THREE.Color;
@@ -1152,6 +1189,20 @@ export class EscapeNightAtmosphereController {
         });
       }
 
+      // Cool warm daylight-brown lit sand drift shoulders (`front_sand_drifts_lambert`)
+      // into the moonlit night sand palette if already loaded (Ruling 538hq #3).
+      for (const entry of savedGroundColors) {
+        if (
+          entry.mat instanceof THREE.MeshLambertMaterial &&
+          entry.mat.name === 'front_sand_drifts_lambert'
+        ) {
+          savedUnlitSandMats.push({
+            mat: entry.mat,
+            nightBlendUniform: ensureLitSandNightMoonlight(entry.mat),
+          });
+        }
+      }
+
       // Fade out sunlit daytime desert haze wisps & motes during night escape so
       // the 32x32 golden sunset haze ribbons never paint vertical bands across s13b sand.
       const savedDaytimeHaze: SavedDaytimeHaze[] = [];
@@ -1497,6 +1548,11 @@ export class EscapeNightAtmosphereController {
             const origColor = m.color.clone();
             s.savedGroundColors.push({ mat: m, color: origColor });
             m.color.lerpColors(origColor, this.tmpNightGroundColor, blend);
+          }
+          if (!s.savedUnlitSandMats.some((entry) => entry.mat === m)) {
+            const nightBlendUniform = ensureLitSandNightMoonlight(m);
+            nightBlendUniform.value = blend;
+            s.savedUnlitSandMats.push({ mat: m, nightBlendUniform });
           }
         }
       }

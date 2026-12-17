@@ -363,11 +363,13 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
 
     nightSky.apply(anchor, 1.0, 1.0);
     expect(lambertMat.color.getHex()).toBe(0x6d788b);
+    expect((lambertMat.userData.escapeLitSandNightBlend as { value: number } | undefined)?.value).toBe(1);
 
-    // Restore to daylight -> byte-identical 0xffffff
+    // Restore to daylight -> byte-identical 0xffffff and zero night desaturation blend
     nightSky.apply(anchor, 0.0, 0.0);
     expect(lambertMat.color.getHex()).toBe(0xffffff);
     expect(initialMat.color.getHex()).toBe(0xffffff);
+    expect((lambertMat.userData.escapeLitSandNightBlend as { value: number } | undefined)?.value).toBe(0);
 
     nightSky.dispose();
     initialMat.dispose();
