@@ -425,7 +425,7 @@ function buildGroundAndDrifts(
   groundGeom.computeBoundingBox();
   groundGeom.computeBoundingSphere();
   const groundMesh = tagFrontMesh(
-    new THREE.Mesh(groundGeom, materials.canyonRock),
+    new THREE.Mesh(groundGeom, materials.rippledSand),
     'Canyon and court ground',
     'floor',
   );
@@ -503,7 +503,7 @@ function buildGroundAndDrifts(
 
   const driftGeom = mergeGeometryParts(driftParts);
   const driftMesh = tagFrontMesh(
-    new THREE.Mesh(driftGeom, materials.canyonRock),
+    new THREE.Mesh(driftGeom, materials.rippledSand),
     'Sand drift up to the door',
     'floor',
   );

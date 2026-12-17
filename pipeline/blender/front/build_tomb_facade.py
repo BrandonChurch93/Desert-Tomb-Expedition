@@ -450,6 +450,34 @@ def build_central_portal_and_doorway(mb: MeshBuilder) -> None:
         (0.76, 0.72, 0.66),
     )
 
+    # Guardian alcove lintel soffits (y = 2.76, |x| in [0.80..2.52], z from 0.22 to 0.385, normal -Y)
+    # plus upper-outer corner rock backing (|x| in [2.28..2.52], y in [2.50..2.92], z = 0.28, normal +Z)
+    # sealing the 0.08 m gap between the recessed alcove back wall (z=0.30) and the lintel (z=0.38).
+    for xa, xb in ((-(x_portal + 0.14), -(x_pilaster - 0.02)), (x_pilaster - 0.02, x_portal + 0.14)):
+        mb.add_flat_quad(
+            (xa, y_door_top, z_wall - 0.08),
+            (xb, y_door_top, z_wall - 0.08),
+            (xb, y_door_top, z_pilaster + 0.005),
+            (xa, y_door_top, z_pilaster + 0.005),
+            0.28,
+            (0.58, 0.54, 0.48),
+            (0.58, 0.54, 0.48),
+            (0.76, 0.72, 0.66),
+            (0.76, 0.72, 0.66),
+        )
+    for xa, xb in ((-(x_portal + 0.14), -(x_portal - 0.10)), (x_portal - 0.10, x_portal + 0.14)):
+        mb.add_flat_quad(
+            (xa, y_door_top - 0.26, z_wall - 0.02),
+            (xb, y_door_top - 0.26, z_wall - 0.02),
+            (xb, y_door_top + 0.16, z_wall - 0.02),
+            (xa, y_door_top + 0.16, z_wall - 0.02),
+            0.28,
+            (0.56, 0.52, 0.46),
+            (0.56, 0.52, 0.46),
+            (0.52, 0.48, 0.43),
+            (0.52, 0.48, 0.43),
+        )
+
     # 4) Interior (-Z facing) masonry back wall at z = z_back sealing the doorway surround from
     #    inside the Entry Ramp (leaves exact walking doorway |x| < x_door, y in [-1.30..y_door_top] open).
     def add_interior_back_panel(xa: float, xb: float, ya: float, yb: float, nx: int, ny: int) -> None:
