@@ -651,37 +651,51 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   smokePlumeMesh.receiveShadow = false;
   flameGroup.add(smokePlumeMesh);
 
-  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip (mapped with flame_glow.png)
-  const sparksMesh = new THREE.Group();
+  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip (mapped with flame_glow.png),
+  // batched into one InstancedMesh draw (saves 7 mono / 14 stereo draw calls with identical additive RGB contribution).
+  const SPARK_COUNT = 8;
+  const SPARK_BASE_RADIUS = 0.0025;
+  const spGeoRaw = new THREE.SphereGeometry(SPARK_BASE_RADIUS, 6, 5);
+  const spGeo = mergeGeometries([spGeoRaw]);
+  spGeoRaw.dispose();
+  const spMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    map: flameMaps.glow,
+    transparent: true,
+    opacity: 0.98,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const sparksMesh = new THREE.InstancedMesh(spGeo, spMat, SPARK_COUNT);
   sparksMesh.name = 'torch_sparks';
+  sparksMesh.castShadow = false;
+  sparksMesh.receiveShadow = false;
   const sparkSalt = hashInts(seed >>> 0, hashString('torch.sparks.r3'));
-  for (let i = 0; i < 8; i++) {
+  const sparkDummy = new THREE.Object3D();
+  const sparkColor = new THREE.Color();
+  for (let i = 0; i < SPARK_COUNT; i++) {
     const u1 = ((hashInts(sparkSalt, i * 3 + 1) & 0xffff) / 0xffff);
     const u2 = ((hashInts(sparkSalt, i * 3 + 2) & 0xffff) / 0xffff);
-    const u3 = (i + 0.35) / 8;
+    const u3 = (i + 0.35) / SPARK_COUNT;
     const ang = u1 * Math.PI * 2;
     const rad = 0.008 + u2 * 0.024;
     const sy = 0.115 + u3 * 0.115;
     const fade = Math.max(0.22, 1 - u3 * 0.78);
     const sz = (0.0024 + (i % 2) * 0.0007) * (0.60 + 0.40 * fade);
-    const spGeoRaw = new THREE.SphereGeometry(sz, 6, 5);
-    const spGeo = mergeGeometries([spGeoRaw]);
-    spGeoRaw.dispose();
-    const spMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(6.0 * fade, 2.4 * fade * fade, 0.30 * fade),
-      map: flameMaps.glow,
-      transparent: true,
-      opacity: 0.98 * fade,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const spDot = new THREE.Mesh(spGeo, spMat);
-    spDot.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
-    spDot.scale.set(1, 1.55, 1);
-    spDot.castShadow = false;
-    spDot.receiveShadow = false;
-    sparksMesh.add(spDot);
+    const rel = sz / SPARK_BASE_RADIUS;
+    sparkDummy.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
+    sparkDummy.scale.set(rel, rel * 1.55, rel);
+    sparkDummy.updateMatrix();
+    sparksMesh.setMatrixAt(i, sparkDummy.matrix);
+    // AdditiveBlending (GL_SRC_ALPHA, GL_ONE) adds (color * map.rgb) * (opacity * map.a).
+    // Fold per-spark opacity factor `fade` into instanceColor so 1 shared opacity (0.98) matches 8 separate materials bit-for-bit.
+    sparkColor.setRGB(6.0 * fade * fade, 2.4 * fade * fade * fade, 0.30 * fade * fade);
+    sparksMesh.setColorAt(i, sparkColor);
   }
+  sparksMesh.instanceMatrix.needsUpdate = true;
+  if (sparksMesh.instanceColor) sparksMesh.instanceColor.needsUpdate = true;
+  sparksMesh.computeBoundingSphere();
+  sparksMesh.computeBoundingBox();
   flameGroup.add(sparksMesh);
 
   root.add(flameGroup);

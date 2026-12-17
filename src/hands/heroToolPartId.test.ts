@@ -81,23 +81,25 @@ describe('loadHeroTool() partId and stand-in metadata', () => {
     }
   });
 
-  it('builds torch_sparks with normalized BufferGeometry and loaded-map slot (no SphereGeometry primitive)', () => {
+  it('builds torch_sparks as a single 8-instance InstancedMesh with normalized BufferGeometry and loaded-map slot (no SphereGeometry primitive)', () => {
     const torch = buildPitchTorch({ seed: 42 });
     try {
       const sparks = torch.root.getObjectByName('torch_sparks');
       expect(sparks).toBeTruthy();
+      expect(sparks).toBeInstanceOf(THREE.InstancedMesh);
+      const inst = sparks as THREE.InstancedMesh;
+      expect(inst.count).toBe(8);
+      expect(inst.instanceColor).toBeTruthy();
       const dots: THREE.Mesh[] = [];
       sparks!.traverse((obj) => {
         if (obj instanceof THREE.Mesh) dots.push(obj);
       });
-      expect(dots.length).toBe(8);
-      for (const dot of dots) {
-        expect(dot.geometry.type).toBe('BufferGeometry');
-        expect(dot.geometry.getAttribute('position')?.count ?? 0).toBeGreaterThan(0);
-        expect(dot.geometry.getAttribute('uv')?.count ?? 0).toBeGreaterThan(0);
-        const mat = dot.material as THREE.MeshBasicMaterial;
-        expect(mat.map).toBeInstanceOf(THREE.Texture);
-      }
+      expect(dots.length).toBe(1);
+      expect(inst.geometry.type).toBe('BufferGeometry');
+      expect(inst.geometry.getAttribute('position')?.count ?? 0).toBeGreaterThan(0);
+      expect(inst.geometry.getAttribute('uv')?.count ?? 0).toBeGreaterThan(0);
+      const mat = inst.material as THREE.MeshBasicMaterial;
+      expect(mat.map).toBeInstanceOf(THREE.Texture);
     } finally {
       torch.dispose();
     }
