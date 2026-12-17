@@ -602,6 +602,8 @@ export interface GalleryEnvCaptureStats {
   readonly zoneCaptureCount: number;
   readonly perGoldCaptureCount: number;
   readonly gpuBytes: number;
+  readonly zoneCacheHits?: number;
+  readonly zoneCacheSize?: number;
 }
 
 export interface GalleryEnvCapture {
@@ -774,6 +776,10 @@ export function createGalleryEnvCapture(
   const materials = new Set<THREE.MeshStandardMaterial>();
   const goldTargets = new Map<string, GoldCaptureTarget>();
   const perGoldEnvTargets = new Map<string, THREE.WebGLRenderTarget>();
+  // Live-mode (non-exactFrames, non-perGold) PMREM cache keyed by lit-fire bitstring (Ruling 538kq Item 4).
+  // Reuses already-captured zone PMREM targets when a lit pattern is revisited instead of burning 6 cube faces + PMREM.
+  const MAX_ZONE_ENV_CACHE = 6;
+  const zoneEnvCache = new Map<string, THREE.WebGLRenderTarget>();
   const flushes: Array<(renderer: THREE.WebGLRenderer) => void> = [];
   const sumsBeforePicture = createSumBeforePicture();
 
@@ -792,6 +798,7 @@ export function createGalleryEnvCapture(
   let lastLitKey = '';
   let lastTick = -1;
   let zoneCaptureCount = 0;
+  let zoneCacheHits = 0;
   let perGoldCaptureCount = 0;
 
   let lastStats: GalleryEnvCaptureStats = {
@@ -801,13 +808,59 @@ export function createGalleryEnvCapture(
     zoneCaptureCount: 0,
     perGoldCaptureCount: 0,
     gpuBytes: cubeBytesEach * 2,
+    zoneCacheHits: 0,
+    zoneCacheSize: 0,
   };
 
   const applyEnv = (mat: THREE.MeshStandardMaterial, tex: THREE.Texture, intensity: number): void => {
-    if (mat.envMap !== tex || mat.envMapIntensity !== intensity) {
+    const prevEnv = mat.envMap;
+    if (prevEnv !== tex || mat.envMapIntensity !== intensity) {
+      // Only trigger shader program re-validation when USE_ENVMAP presence or mapping type changes.
+      const structureChanged = prevEnv === null || prevEnv.mapping !== tex.mapping;
       mat.envMap = tex;
       mat.envMapIntensity = intensity;
-      mat.needsUpdate = true;
+      if (structureChanged) mat.needsUpdate = true;
+    }
+  };
+
+  const isTargetCached = (target: THREE.WebGLRenderTarget | null): boolean => {
+    if (!target) return false;
+    for (const cached of zoneEnvCache.values()) {
+      if (cached === target) return true;
+    }
+    return false;
+  };
+
+  const clearZoneEnvCache = (): void => {
+    for (const target of zoneEnvCache.values()) {
+      if (target !== zoneEnvTarget) target.dispose();
+    }
+    zoneEnvCache.clear();
+  };
+
+  const storeZoneEnvCache = (key: string, target: THREE.WebGLRenderTarget): void => {
+    const existing = zoneEnvCache.get(key);
+    if (existing && existing !== target) {
+      if (existing !== zoneEnvTarget) existing.dispose();
+      zoneEnvCache.delete(key);
+    }
+    zoneEnvCache.set(key, target);
+    while (zoneEnvCache.size > MAX_ZONE_ENV_CACHE) {
+      const oldestKey = zoneEnvCache.keys().next().value;
+      if (oldestKey === undefined) break;
+      const oldest = zoneEnvCache.get(oldestKey)!;
+      zoneEnvCache.delete(oldestKey);
+      if (oldest !== zoneEnvTarget && oldest !== target) oldest.dispose();
+    }
+  };
+
+  const applyZoneEnvToAll = (target: THREE.WebGLRenderTarget): void => {
+    for (const mat of materials) {
+      applyEnv(mat, target.texture, mirror);
+    }
+    for (const gold of goldTargets.values()) {
+      if (gold.uniforms) gold.uniforms.uGalleryLocalCapture.value = 0.0;
+      for (const mat of gold.materials) applyEnv(mat, target.texture, mirror);
     }
   };
 
@@ -852,7 +905,33 @@ export function createGalleryEnvCapture(
 
     if (litKey !== lastLitKey) {
       lastLitKey = litKey;
-      zoneDirty = mirror > 0;
+      const wantPerGoldNow = tier === 'film' && perGoldAllowed && goldTargets.size > 0;
+      const canUseLiveCache = typeof window !== 'undefined' && !exactFrames && !wantPerGoldNow && mirror > 0;
+      const cached = canUseLiveCache ? zoneEnvCache.get(litKey) : undefined;
+      if (cached) {
+        // Refresh LRU order and apply immediately with zero cube faces and zero PMREM passes.
+        zoneEnvCache.delete(litKey);
+        zoneEnvCache.set(litKey, cached);
+        zoneEnvTarget = cached;
+        zoneDirty = false;
+        zoneFaceStep = -1;
+        zoneCacheHits += 1;
+        applyZoneEnvToAll(cached);
+        lastStats = {
+          tier,
+          mode: 'zone',
+          perGoldTargetsCaptured: 0,
+          zoneCaptureCount,
+          perGoldCaptureCount,
+          gpuBytes: computeGpuBytes(),
+          zoneCacheHits,
+          zoneCacheSize: zoneEnvCache.size,
+        };
+      } else {
+        // Cancel any in-flight spread capture for the stale lit pattern so we don't burn a PMREM pass on it.
+        zoneFaceStep = -1;
+        zoneDirty = mirror > 0;
+      }
       perGoldDirty = mirror > 0;
     } else if (tick !== lastTick) {
       const retake = mirrorRetakeOnTick({ exactFrames, tier, perGoldAllowed, anyLit: litKey.includes('1') });
@@ -863,7 +942,18 @@ export function createGalleryEnvCapture(
   };
 
   const computeGpuBytes = (): number => {
-    let total = cubeBytesEach * 2 + estimatePmremBytes(zoneEnvTarget);
+    let total = cubeBytesEach * 2;
+    const seen = new Set<THREE.WebGLRenderTarget>();
+    if (zoneEnvTarget) {
+      seen.add(zoneEnvTarget);
+      total += estimatePmremBytes(zoneEnvTarget);
+    }
+    for (const t of zoneEnvCache.values()) {
+      if (!seen.has(t)) {
+        seen.add(t);
+        total += estimatePmremBytes(t);
+      }
+    }
     for (const t of perGoldEnvTargets.values()) total += estimatePmremBytes(t);
     return total;
   };
@@ -918,13 +1008,13 @@ export function createGalleryEnvCapture(
         }
         pmrem = pmrem ?? new THREE.PMREMGenerator(renderer);
         if (zoneFaceStep >= 0 && zoneFaceStep < 6) {
-          const savedEnv: Array<{ mat: THREE.MeshStandardMaterial; envMap: THREE.Texture | null; envMapIntensity: number }> = [];
+          // Zero out reflection contribution via the envMapIntensity uniform without clearing mat.envMap
+          // or setting mat.needsUpdate = true, avoiding USE_ENVMAP shader-variant recompiles during live captures.
+          const savedIntensity: Array<{ mat: THREE.MeshStandardMaterial; envMapIntensity: number }> = [];
           for (const mat of materials) {
-            savedEnv.push({ mat, envMap: mat.envMap, envMapIntensity: mat.envMapIntensity });
-            if (mat.envMap !== null || mat.envMapIntensity !== 0) {
-              mat.envMap = null;
+            if (mat.envMapIntensity !== 0) {
+              savedIntensity.push({ mat, envMapIntensity: mat.envMapIntensity });
               mat.envMapIntensity = 0;
-              mat.needsUpdate = true;
             }
           }
           for (const target of goldTargets.values()) {
@@ -942,24 +1032,20 @@ export function createGalleryEnvCapture(
             renderer.setRenderTarget(zoneCubeTarget, zoneFaceStep);
             renderer.render(scene, faceCam);
           } finally {
-            for (const entry of savedEnv) {
-              entry.mat.envMap = entry.envMap;
+            for (const entry of savedIntensity) {
               entry.mat.envMapIntensity = entry.envMapIntensity;
-              entry.mat.needsUpdate = true;
             }
           }
           zoneFaceStep += 1;
         } else {
           const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
-          for (const mat of materials) {
-            applyEnv(mat, nextZone.texture, mirror);
-          }
-          for (const target of goldTargets.values()) {
-            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
-            for (const mat of target.materials) applyEnv(mat, nextZone.texture, mirror);
-          }
-          zoneEnvTarget?.dispose();
+          applyZoneEnvToAll(nextZone);
+          const prevZone = zoneEnvTarget;
           zoneEnvTarget = nextZone;
+          storeZoneEnvCache(lastLitKey, nextZone);
+          if (prevZone && prevZone !== nextZone && !isTargetCached(prevZone)) {
+            prevZone.dispose();
+          }
           zoneCaptureCount += 1;
           zoneFaceStep = -1;
           lastStats = {
@@ -969,6 +1055,8 @@ export function createGalleryEnvCapture(
             zoneCaptureCount,
             perGoldCaptureCount,
             gpuBytes: computeGpuBytes(),
+            zoneCacheHits,
+            zoneCacheSize: zoneEnvCache.size,
           };
         }
       } catch (err) {
@@ -1035,8 +1123,11 @@ export function createGalleryEnvCapture(
         for (const mat of materials) {
           applyEnv(mat, nextZone.texture, mirror);
         }
-        zoneEnvTarget?.dispose();
+        const prevZone = zoneEnvTarget;
         zoneEnvTarget = nextZone;
+        if (prevZone && prevZone !== nextZone && !isTargetCached(prevZone)) {
+          prevZone.dispose();
+        }
         zoneCaptureCount += 1;
       }
 
@@ -1119,6 +1210,7 @@ export function createGalleryEnvCapture(
         materials.add(mat);
         if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture, mirror);
       }
+      clearZoneEnvCache();
       perGoldDirty = mirror > 0;
       zoneDirty = mirror > 0;
     },
@@ -1140,6 +1232,7 @@ export function createGalleryEnvCapture(
     setTier: (nextTier) => {
       if (nextTier !== tier) {
         tier = nextTier;
+        clearZoneEnvCache();
         zoneFaceStep = -1;
         zoneDirty = mirror > 0;
         perGoldDirty = mirror > 0;
@@ -1157,7 +1250,18 @@ export function createGalleryEnvCapture(
     dispose: () => {
       spreadRanThisPass = false;
       sumsBeforePicture.clear();
-      zoneEnvTarget?.dispose();
+      const disposed = new Set<THREE.WebGLRenderTarget>();
+      for (const t of zoneEnvCache.values()) {
+        if (!disposed.has(t)) {
+          disposed.add(t);
+          t.dispose();
+        }
+      }
+      zoneEnvCache.clear();
+      if (zoneEnvTarget && !disposed.has(zoneEnvTarget)) {
+        zoneEnvTarget.dispose();
+      }
+      zoneEnvTarget = null;
       for (const t of perGoldEnvTargets.values()) t.dispose();
       perGoldEnvTargets.clear();
       pmrem?.dispose();
