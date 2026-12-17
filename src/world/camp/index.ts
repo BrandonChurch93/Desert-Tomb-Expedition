@@ -386,6 +386,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       loadedClosedCrates,
       loadedMapTable,
       loadedOpenCrate,
+      loadedFlatMap,
       loadedOilLamp,
       loadedShovel,
       loadedMetalCans,
@@ -395,6 +396,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         for (const m of asset.meshes) {
           m.castShadow = !useNightCliffs;
         }
+        setCampAssetNightBlend(asset, nightBlend);
       }
     }
     // Defer sun/sky lights completely to Escape's nightSky controller during night escape
