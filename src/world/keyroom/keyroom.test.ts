@@ -453,4 +453,38 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     seamGeo.dispose();
     (mesh.material as THREE.Material).dispose();
   });
+
+  it('tucks open hero_door_keyroom_entry +6 cm above the y = -1.30 lintel soffit while keeping keyroom_door_entry on its solid centre (Ruling 538hv K1)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    const entryDoor = unit.group.getObjectByName('keyroom_door_entry') as THREE.Mesh;
+    expect(entryDoor).toBeDefined();
+
+    // Simulate mechanismLoader mounting hero_door_keyroom_entry with a non-zero -rawCenter.y*sy base offset
+    const baseY = -1.05;
+    const heroLeaf = new THREE.Group();
+    heroLeaf.name = 'hero_door_keyroom_entry';
+    heroLeaf.position.y = baseY;
+    entryDoor.add(heroLeaf);
+
+    // First matrixWorld update syncs even before an explicit setDoorDrop() or update()
+    entryDoor.updateMatrixWorld(true);
+    expect(entryDoor.visible).toBe(true);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.openCenterY, 6);
+    expect(heroLeaf.position.y).toBeCloseTo(baseY + 0.06, 6);
+    const openUndersideY = entryDoor.position.y + (heroLeaf.position.y - baseY) - KEYROOM_DOORS.entry.height / 2;
+    expect(openUndersideY).toBeGreaterThan(-1.28);
+
+    // Shut door returns leaf offset to baseY so bottom seats flush on the -3.50 floor
+    unit.setDoorDrop(1, 0);
+    expect(entryDoor.position.y).toBeCloseTo(KEYROOM_DOORS.entry.shutCenterY, 6);
+    expect(heroLeaf.position.y).toBeCloseTo(baseY, 6);
+    const shutUndersideY = entryDoor.position.y + (heroLeaf.position.y - baseY) - KEYROOM_DOORS.entry.height / 2;
+    expect(shutUndersideY).toBeCloseTo(-3.5, 6);
+
+    // Reopening restores the +6 cm lintel clearance
+    unit.setDoorDrop(0, 0);
+    expect(heroLeaf.position.y).toBeCloseTo(baseY + 0.06, 6);
+
+    unit.dispose();
+  });
 });

@@ -517,10 +517,37 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
   };
 
+  const ENTRY_DOOR_OPEN_LINTEL_TUCK_M = 0.06;
+  let lastEntryDoorProgress = 0;
+
+  // Lift mounted hero_door_keyroom_entry +6 cm inside the lintel pocket when open so its
+  // bottom face (y = -1.24) clears the coplanar doorway soffit (y = -1.30) without moving
+  // the parent keyroom_door_entry solid away from its layout centre (Ruling 538hv K1).
+  const syncEntryDoorLintelClearance = (): void => {
+    const lift = THREE.MathUtils.lerp(ENTRY_DOOR_OPEN_LINTEL_TUCK_M, 0, lastEntryDoorProgress);
+    for (const child of built.entryDoorMesh.children) {
+      if (child.name === 'hero_door_keyroom_entry') {
+        if (typeof child.userData.__keyroomEntryBaseY !== 'number') {
+          child.userData.__keyroomEntryBaseY = child.position.y;
+        }
+        child.position.y = (child.userData.__keyroomEntryBaseY as number) + lift;
+      }
+    }
+  };
+
+  // Sync before every scene matrix update so async-mounted hero_door_keyroom_entry is
+  // cleared on the very first draw() even without an intervening update() tick.
+  const origEntryUpdateMatrixWorld = built.entryDoorMesh.updateMatrixWorld.bind(built.entryDoorMesh);
+  built.entryDoorMesh.updateMatrixWorld = (force?: boolean): void => {
+    syncEntryDoorLintelClearance();
+    origEntryUpdateMatrixWorld(force);
+  };
+
   const update = (t: number): void => {
     lastTime = t;
     weatherHeroCounterweightIfMounted();
     polishHeroTombKeyIfMounted();
+    syncEntryDoorLintelClearance();
     applyTorchState(t);
 
     if (areTorchesLit) {
@@ -585,7 +612,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setDoorDrop = (entryProgress: number, exitProgress: number): void => {
     const { entry, exit } = KEYROOM_DOORS;
-    built.entryDoorMesh.position.y = THREE.MathUtils.lerp(entry.openCenterY, entry.shutCenterY, THREE.MathUtils.clamp(entryProgress, 0, 1));
+    lastEntryDoorProgress = THREE.MathUtils.clamp(entryProgress, 0, 1);
+    built.entryDoorMesh.position.y = THREE.MathUtils.lerp(entry.openCenterY, entry.shutCenterY, lastEntryDoorProgress);
+    syncEntryDoorLintelClearance();
     built.exitDoorMesh.position.y = THREE.MathUtils.lerp(exit.openCenterY, exit.shutCenterY, THREE.MathUtils.clamp(exitProgress, 0, 1));
   };
   const setDoorsShut = (entryShut: boolean, exitShut: boolean): void =>
@@ -607,6 +636,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     origPedestalMesh.onBeforeRender = () => {
       weatherHeroCounterweightIfMounted();
       polishHeroTombKeyIfMounted();
+      syncEntryDoorLintelClearance();
     };
   }
 
