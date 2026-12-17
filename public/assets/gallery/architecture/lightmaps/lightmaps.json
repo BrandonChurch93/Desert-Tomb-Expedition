@@ -6,10 +6,10 @@
  "width": 1024,
  "height": 1024,
  "sheets": [
-  "pack_0.png",
-  "pack_1.png",
-  "pack_2.png",
-  "pack_3.png"
+  "pack_0.webp",
+  "pack_1.webp",
+  "pack_2.webp",
+  "pack_3.webp"
  ],
  "cyclesSamples": 72,
  "diffuseBounces": 8,
@@ -33,7 +33,7 @@
     -1.0,
     -77.35
    ],
-   "file": "pack_0.png",
+   "file": "pack_0.webp",
    "channel": 0,
    "range": 12.0,
    "mean": 0.038252,
@@ -50,7 +50,7 @@
     -1.0,
     -80.85
    ],
-   "file": "pack_0.png",
+   "file": "pack_0.webp",
    "channel": 1,
    "range": 12.0,
    "mean": 0.03535,
@@ -67,7 +67,7 @@
     -1.0,
     -84.35
    ],
-   "file": "pack_0.png",
+   "file": "pack_0.webp",
    "channel": 2,
    "range": 12.0,
    "mean": 0.034847,
@@ -84,7 +84,7 @@
     -1.0,
     -87.85
    ],
-   "file": "pack_1.png",
+   "file": "pack_1.webp",
    "channel": 2,
    "range": 12.0,
    "mean": 0.030965,
@@ -101,7 +101,7 @@
     -1.0,
     -91.35
    ],
-   "file": "pack_2.png",
+   "file": "pack_2.webp",
    "channel": 0,
    "range": 12.0,
    "mean": 0.031355,
@@ -118,7 +118,7 @@
     -1.0,
     -94.85
    ],
-   "file": "pack_2.png",
+   "file": "pack_2.webp",
    "channel": 1,
    "range": 12.0,
    "mean": 0.031183,
@@ -135,7 +135,7 @@
     -1.0,
     -98.35
    ],
-   "file": "pack_3.png",
+   "file": "pack_3.webp",
    "channel": 0,
    "range": 12.0,
    "mean": 0.03156,
@@ -152,7 +152,7 @@
     -1.0,
     -101.85
    ],
-   "file": "pack_3.png",
+   "file": "pack_3.webp",
    "channel": 1,
    "range": 12.0,
    "mean": 0.035091,
@@ -169,7 +169,7 @@
     -1.0,
     -77.35
    ],
-   "file": "pack_0.png",
+   "file": "pack_0.webp",
    "channel": 3,
    "range": 12.0,
    "mean": 0.03877,
@@ -186,7 +186,7 @@
     -1.0,
     -80.85
    ],
-   "file": "pack_1.png",
+   "file": "pack_1.webp",
    "channel": 0,
    "range": 12.0,
    "mean": 0.034985,
@@ -203,7 +203,7 @@
     -1.0,
     -84.35
    ],
-   "file": "pack_1.png",
+   "file": "pack_1.webp",
    "channel": 1,
    "range": 12.0,
    "mean": 0.034594,
@@ -220,7 +220,7 @@
     -1.0,
     -87.85
    ],
-   "file": "pack_1.png",
+   "file": "pack_1.webp",
    "channel": 3,
    "range": 12.0,
    "mean": 0.031157,
@@ -237,7 +237,7 @@
     -1.0,
     -91.35
    ],
-   "file": "pack_2.png",
+   "file": "pack_2.webp",
    "channel": 2,
    "range": 12.0,
    "mean": 0.031052,
@@ -254,7 +254,7 @@
     -1.0,
     -94.85
    ],
-   "file": "pack_2.png",
+   "file": "pack_2.webp",
    "channel": 3,
    "range": 12.0,
    "mean": 0.031058,
@@ -271,7 +271,7 @@
     -1.0,
     -98.35
    ],
-   "file": "pack_3.png",
+   "file": "pack_3.webp",
    "channel": 2,
    "range": 12.0,
    "mean": 0.031823,
@@ -288,7 +288,7 @@
     -1.0,
     -101.85
    ],
-   "file": "pack_3.png",
+   "file": "pack_3.webp",
    "channel": 3,
    "range": 12.0,
    "mean": 0.033489,
