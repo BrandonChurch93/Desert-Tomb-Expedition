@@ -18,6 +18,7 @@ import { shapeDoorwayMasonry, finishDoorwayMasonry } from './doorwayMasonry';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 import { acquireSharedKing2Assets } from '../gallery/kings/loader';
 import { isKingsLightTierActive, registerKingLod } from '../gallery/kings/lod';
+import type { EscapeStagedMapUploadQueue } from './stagedMapUpload';
 
 export type EscapeHeroAssetId =
   | 'fractured_lintels'
@@ -236,6 +237,7 @@ export async function loadEscapeHeroAsset(
   baseUrl: string = ESCAPE_HERO_BASE_URL,
   gltfLoader: GLTFLoader = new GLTFLoader(),
   texLoader: THREE.TextureLoader = new THREE.TextureLoader(),
+  stagedQueue?: EscapeStagedMapUploadQueue,
 ): Promise<LoadedEscapeHeroAsset> {
   const [gltf, albedo, normal, orm] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
@@ -265,20 +267,50 @@ export async function loadEscapeHeroAsset(
     geom.setAttribute('uv1', geom.attributes.uv);
   }
 
+  const fallbacks = stagedQueue ? stagedQueue.getFallbackTextures() : null;
   const material = new THREE.MeshStandardMaterial({
     name: `escape_hero_${spec.id}_pbr`,
-    map: albedo,
-    normalMap: normal,
+    map: fallbacks ? fallbacks.albedo : albedo,
+    normalMap: fallbacks ? fallbacks.normal : normal,
     normalScale: new THREE.Vector2(1.0, 1.0),
-    aoMap: orm,
+    aoMap: fallbacks ? fallbacks.orm : orm,
     aoMapIntensity: 0.85,
-    roughnessMap: orm,
+    roughnessMap: fallbacks ? fallbacks.orm : orm,
     roughness: 1.0,
-    metalnessMap: orm,
+    metalnessMap: fallbacks ? fallbacks.orm : orm,
     metalness: 1.0,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0.0,
   });
+
+  if (stagedQueue) {
+    stagedQueue.enqueue({
+      id: `escape/maps/${spec.id}_albedo`,
+      texture: albedo,
+      apply: () => {
+        material.map = albedo;
+        material.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: `escape/maps/${spec.id}_normal`,
+      texture: normal,
+      apply: () => {
+        material.normalMap = normal;
+        material.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: `escape/maps/${spec.id}_orm`,
+      texture: orm,
+      apply: () => {
+        material.aoMap = orm;
+        material.roughnessMap = orm;
+        material.metalnessMap = orm;
+        material.needsUpdate = true;
+      },
+    });
+  }
 
   return {
     spec,
@@ -668,7 +700,11 @@ function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
  */
 export async function upgradeEscapeUnitInBrowser(
   targets: EscapeHeroTargets,
-  options: { baseUrl?: string; isDisposed?: () => boolean } = {},
+  options: {
+    baseUrl?: string;
+    isDisposed?: () => boolean;
+    stagedQueue?: EscapeStagedMapUploadQueue;
+  } = {},
 ): Promise<LoadedEscapeHeroAsset[]> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return [];
@@ -679,7 +715,7 @@ export async function upgradeEscapeUnitInBrowser(
 
   const results = await Promise.all(
     ESCAPE_HERO_SPECS.map((spec) =>
-      loadEscapeHeroAsset(spec, baseUrl, gltfLoader, texLoader).catch((err) => {
+      loadEscapeHeroAsset(spec, baseUrl, gltfLoader, texLoader, options.stagedQueue).catch((err) => {
         console.warn(`[escape.heroLoader] failed to load ${spec.id}:`, err);
         return null;
       }),
@@ -719,6 +755,7 @@ export async function upgradeEscapeUnitInBrowser(
           texLoader,
           fallenKing.disposeCallbacks,
           options.isDisposed,
+          options.stagedQueue,
         ).catch((err) => {
           console.warn('[escape.heroLoader] failed to load fallen_king_waist_break GLB:', err);
         });
@@ -914,6 +951,7 @@ async function attachFallenKingWaistBreak(
   texLoader: THREE.TextureLoader,
   disposeCallbacks: Array<() => void>,
   isDisposed?: () => boolean,
+  stagedQueue?: EscapeStagedMapUploadQueue,
 ): Promise<void> {
   const assetUrl = (canonical: string): string =>
     baseUrl === ESCAPE_HERO_BASE_URL
@@ -962,20 +1000,50 @@ async function attachFallenKingWaistBreak(
   orm.flipY = false;
   orm.needsUpdate = true;
 
+  const fallbacks = stagedQueue ? stagedQueue.getFallbackTextures() : null;
   const mat = new THREE.MeshStandardMaterial({
     name: 'escape_fallen_king_waist_break_pbr',
-    map: albedo,
-    normalMap: normal,
+    map: fallbacks ? fallbacks.albedo : albedo,
+    normalMap: fallbacks ? fallbacks.normal : normal,
     normalScale: new THREE.Vector2(1.0, 1.0),
-    aoMap: orm,
+    aoMap: fallbacks ? fallbacks.orm : orm,
     aoMapIntensity: 0.9,
-    roughnessMap: orm,
+    roughnessMap: fallbacks ? fallbacks.orm : orm,
     roughness: 1.0,
-    metalnessMap: orm,
+    metalnessMap: fallbacks ? fallbacks.orm : orm,
     metalness: 1.0,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0.0,
   });
+
+  if (stagedQueue) {
+    stagedQueue.enqueue({
+      id: 'escape/maps/fallen_king_waist_break_albedo',
+      texture: albedo,
+      apply: () => {
+        mat.map = albedo;
+        mat.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: 'escape/maps/fallen_king_waist_break_normal',
+      texture: normal,
+      apply: () => {
+        mat.normalMap = normal;
+        mat.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: 'escape/maps/fallen_king_waist_break_orm',
+      texture: orm,
+      apply: () => {
+        mat.aoMap = orm;
+        mat.roughnessMap = orm;
+        mat.metalnessMap = orm;
+        mat.needsUpdate = true;
+      },
+    });
+  }
 
   const existing = fallenKingMesh.getObjectByName('escape_fallen_king_waist_break');
   if (existing) fallenKingMesh.remove(existing);
