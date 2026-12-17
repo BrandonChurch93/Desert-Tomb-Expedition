@@ -21,7 +21,6 @@ const SRC_DIR = join(ROOT, 'src');
  * Owners fixing a remaining site under Ruling 538kd MUST decrement its count (or delete the key when 0) in the same commit.
  */
 const DITHERING_HOOK_ALLOWLIST = {
-  'src/world/burial/materials.ts': 4, // 2 sites (Burial)
   'src/world/ramp/loader.ts': 2,      // 1 site (Ramp)
 };
 
