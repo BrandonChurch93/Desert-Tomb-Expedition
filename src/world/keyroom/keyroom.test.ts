@@ -453,4 +453,63 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     seamGeo.dispose();
     (mesh.material as THREE.Material).dispose();
   });
+
+  it('weathers hero_keyroom_gears_assembly counterweight cap immediately on group.add before first draw (Ruling 538iz K2)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    const assembly = new THREE.Group();
+    assembly.name = 'hero_keyroom_gears_assembly';
+
+    const geo = new THREE.BoxGeometry(0.24, 0.4, 0.24);
+    const count = geo.getAttribute('position').count;
+    const skinIndices = new Uint16Array(count * 4);
+    const skinWeights = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      skinIndices[i * 4] = 2; // counterweight_chain bone
+      skinWeights[i * 4] = 1;
+    }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4));
+
+    const bLarge = new THREE.Bone();
+    bLarge.name = 'gear_large';
+    const bSmall = new THREE.Bone();
+    bSmall.name = 'gear_small';
+    const bCw = new THREE.Bone();
+    bCw.name = 'counterweight_chain';
+    const skeleton = new THREE.Skeleton([bLarge, bSmall, bCw]);
+
+    const origMat = new THREE.MeshStandardMaterial({ color: 0xeee6d4, roughness: 0.5 });
+    const skinned = new THREE.SkinnedMesh(geo, origMat);
+    skinned.name = 'keyroom_gears_mesh';
+    skinned.bind(skeleton);
+    assembly.add(bLarge, bSmall, bCw, skinned);
+
+    // Mount directly onto unit.group as mechanismLoader does — no update() or onBeforeRender called yet
+    unit.group.add(assembly);
+
+    const mat = skinned.material as THREE.MeshStandardMaterial;
+    expect(mat).not.toBe(origMat);
+    expect(mat.vertexColors).toBe(true);
+    expect(mat.emissiveIntensity).toBe(0);
+
+    const col = geo.getAttribute('color') as THREE.BufferAttribute;
+    const norm = geo.getAttribute('normal') as THREE.BufferAttribute;
+    expect(col).toBeDefined();
+
+    // Upward-facing counterweight cap vertices must be darkened to cast iron (no pale cream cap)
+    let topVerts = 0;
+    for (let i = 0; i < count; i++) {
+      if (norm.getY(i) > 0.5) {
+        topVerts++;
+        expect(col.getX(i)).toBeLessThan(0.25);
+        expect(col.getY(i)).toBeLessThan(0.25);
+        expect(col.getZ(i)).toBeLessThan(0.25);
+      }
+    }
+    expect(topVerts).toBeGreaterThan(0);
+
+    origMat.dispose();
+    geo.dispose();
+    unit.dispose();
+  });
 });
