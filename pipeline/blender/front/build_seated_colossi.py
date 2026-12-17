@@ -1038,23 +1038,23 @@ def generate_sandstone_maps(out_dir, size=768):
         + 0.30 * np.sin((y_grid + warp * 1.4) * 2.0 * math.pi * 13.0 + 1.1)
         + 0.18 * np.sin((y_grid + warp * 0.8) * 2.0 * math.pi * 27.0 + 2.3)
     )
-    grain_med = tileable_fbm(16, 3, 29)
-    grain_fine = tileable_fbm(48, 3, 41)
+    grain_med = tileable_fbm(12, 3, 29)
+    grain_fine = tileable_fbm(24, 2, 41)
 
-    pit_raw = -tileable_fbm(22, 3, 59)
-    pits = np.clip((pit_raw - 0.30) * 1.35, 0.0, 1.0)
+    pit_raw = -tileable_fbm(14, 2, 59)
+    pits = np.clip((pit_raw - 0.28) * 1.35, 0.0, 1.0)
     dark_blotch = np.clip((-mottle_broad * 0.55 - mottle_med * 0.45 - 0.18) * 0.95, 0.0, 1.0)
     bleach = np.clip((mottle_broad * 0.65 + mottle_med * 0.35 - 0.10) * 0.90, 0.0, 1.0)
 
     height = np.clip(
-        0.52 + 0.11 * strata + 0.14 * grain_med + 0.13 * grain_fine - 0.18 * pits - 0.06 * dark_blotch,
+        0.52 + 0.11 * strata + 0.14 * grain_med + 0.10 * grain_fine - 0.18 * pits - 0.06 * dark_blotch,
         0.0,
         1.0,
     )
 
-    base_r = 0.84 + 0.07 * bleach + 0.038 * strata + 0.034 * grain_med + 0.022 * grain_fine - 0.07 * dark_blotch - 0.08 * pits
-    base_g = 0.67 + 0.07 * bleach + 0.032 * strata + 0.028 * grain_med + 0.018 * grain_fine - 0.06 * dark_blotch - 0.07 * pits
-    base_b = 0.46 + 0.06 * bleach + 0.022 * strata + 0.020 * grain_med + 0.014 * grain_fine - 0.05 * dark_blotch - 0.05 * pits
+    base_r = 0.84 + 0.07 * bleach + 0.038 * strata + 0.034 * grain_med + 0.018 * grain_fine - 0.07 * dark_blotch - 0.08 * pits
+    base_g = 0.67 + 0.07 * bleach + 0.032 * strata + 0.028 * grain_med + 0.015 * grain_fine - 0.06 * dark_blotch - 0.07 * pits
+    base_b = 0.46 + 0.06 * bleach + 0.022 * strata + 0.020 * grain_med + 0.011 * grain_fine - 0.05 * dark_blotch - 0.05 * pits
     albedo = np.round(
         np.stack(
             [np.clip(base_r, 0.36, 0.96), np.clip(base_g, 0.28, 0.90), np.clip(base_b, 0.18, 0.78)],
@@ -1063,7 +1063,7 @@ def generate_sandstone_maps(out_dir, size=768):
         * 255.0
     ).astype(np.uint8)
 
-    strength = 2.6
+    strength = 2.2
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * strength
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * strength
     nz = np.ones_like(height)
@@ -1073,13 +1073,13 @@ def generate_sandstone_maps(out_dir, size=768):
     ).astype(np.uint8)
 
     ao = np.clip(0.96 - 0.28 * pits - 0.10 * dark_blotch + 0.03 * strata, 0.55, 1.0)
-    rough = np.clip(0.85 + 0.07 * pits + 0.03 * dark_blotch - 0.05 * bleach + 0.04 * grain_fine, 0.72, 0.96)
+    rough = np.clip(0.85 + 0.07 * pits + 0.03 * dark_blotch - 0.05 * bleach + 0.03 * grain_fine, 0.72, 0.96)
     metal = np.zeros_like(height)
     orm = np.round(np.stack([ao, rough, metal], axis=-1) * 255.0).astype(np.uint8)
 
-    Image.fromarray(albedo, mode="RGB").save(os.path.join(out_dir, "seated_colossi_albedo.png"), optimize=True)
-    Image.fromarray(normal, mode="RGB").save(os.path.join(out_dir, "seated_colossi_normal.png"), optimize=True)
-    Image.fromarray(orm, mode="RGB").save(os.path.join(out_dir, "seated_colossi_orm.png"), optimize=True)
+    Image.fromarray(albedo, mode="RGB").save(os.path.join(out_dir, "seated_colossi_albedo.png"), optimize=True, compress_level=9)
+    Image.fromarray(normal, mode="RGB").save(os.path.join(out_dir, "seated_colossi_normal.png"), optimize=True, compress_level=9)
+    Image.fromarray(orm, mode="RGB").save(os.path.join(out_dir, "seated_colossi_orm.png"), optimize=True, compress_level=9)
 
 
 def verify_outward_normals(pos, nrm):

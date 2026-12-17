@@ -1041,15 +1041,15 @@
             },
             {
               "path": "public/assets/front/seated_colossi_albedo.png",
-              "sha256": "2c5bbe9800c49b1b42a803ea7d83b0d12069e9101ae9e0f4e7c2246c928a988c"
+              "sha256": "1e7e65230111b022952489dd2bcfffd322cdc8a4600bf2689787a0ac87c7871d"
             },
             {
               "path": "public/assets/front/seated_colossi_normal.png",
-              "sha256": "b293091907f3433b9eb7fbcd7ee341faf04a38c6bdcb309392bed043cbe947ae"
+              "sha256": "6e5c16c0c76ea4f10889b7b8cdc42737cf33c7e3c170d5c6281ef4ada0fdea05"
             },
             {
               "path": "public/assets/front/seated_colossi_orm.png",
-              "sha256": "115af3214d5415862c4f097304a96997fcb06d7049f8d4f50f45d8d0b62f2e86"
+              "sha256": "150abfa7d72be351c27300c2b1e617731cc93f03d9ed224888b54eeb430725f9"
             }
           ],
           "script": "pipeline/blender/front/build_seated_colossi.py",
