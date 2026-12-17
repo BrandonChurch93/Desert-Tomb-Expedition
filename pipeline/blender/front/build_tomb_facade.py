@@ -752,69 +752,70 @@ def build_upper_cliff_pylon(mb: MeshBuilder) -> None:
         )
 
 
+def _tile_noise(res: int, freq: int, seed: int) -> np.ndarray:
+    """Smooth tileable bilinear value noise matching F8 tomb door dressed-sandstone grain."""
+    rng = np.random.default_rng(seed)
+    grid = rng.random((freq, freq), dtype=np.float32)
+    t = np.linspace(0.0, float(freq), res, endpoint=False, dtype=np.float32)
+    ti = np.floor(t).astype(np.int32)
+    tf = t - ti
+    tf = tf * tf * (3.0 - 2.0 * tf)
+    y0 = ti[:, None] % freq
+    y1 = (ti[:, None] + 1) % freq
+    x0 = ti[None, :] % freq
+    x1 = (ti[None, :] + 1) % freq
+    xf = tf[None, :]
+    yf = tf[:, None]
+    return (
+        (grid[y0, x0] * (1.0 - xf) + grid[y0, x1] * xf) * (1.0 - yf)
+        + (grid[y1, x0] * (1.0 - xf) + grid[y1, x1] * xf) * yf
+    )
+
+
 def generate_pbr_maps(out_dir: Path, size: int = 1024) -> None:
-    """Generate deterministic tileable 1024x1024 warm Egyptian sandstone PBR maps (full RGB, no palette banding)."""
-    rng = np.random.default_rng(SEED)
-    y, x = np.mgrid[0:size, 0:size].astype(np.float32) / size
+    """Generate deterministic tileable 1024x1024 warm Egyptian sandstone PBR maps matching F8 door grain."""
+    n1 = _tile_noise(size, 10, 6201)
+    n2 = _tile_noise(size, 28, 6202)
+    n3 = _tile_noise(size, 76, 6203)
+    n4 = _tile_noise(size, 180, 6204)
+    n5 = _tile_noise(size, 320, 6205)
 
-    def fbm_tileable(freqs: list[tuple[int, int, float]]) -> np.ndarray:
-        acc = np.zeros((size, size), dtype=np.float32)
-        for fx, fy, amp in freqs:
-            ph = rng.uniform(0.0, 2.0 * np.pi)
-            acc += amp * np.sin(2.0 * np.pi * (fx * x + fy * y) + ph)
-        return acc
+    yy = np.linspace(0.0, 2.0 * np.pi, size, endpoint=False, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 2.0 * np.pi, size, endpoint=False, dtype=np.float32)[None, :]
 
-    # Multi-scale horizontal sedimentary bedding + subtle wind-scoured strata veins
-    warp = fbm_tileable([(1, 1, 0.025), (2, 2, 0.014), (3, 1, 0.010)])
-    yw = y + warp
-    bedding = np.zeros((size, size), dtype=np.float32)
-    for fy, fx, amp in [
-        (3, 0, 0.34), (7, 0, 0.24), (13, 1, 0.16), (23, 1, 0.11),
-        (39, 2, 0.08), (63, 3, 0.05),
-    ]:
-        ph = rng.uniform(0.0, 2.0 * np.pi)
-        bedding += amp * np.sin(2.0 * np.pi * (fx * x + fy * yw) + ph)
+    # Subtle horizontal sedimentary sandstone bedding + fine dressed chisel tooling
+    bed = 0.5 + 0.5 * np.sin(yy * 7.0 + n1 * 2.2 + np.sin(yy * 17.0) * 0.28)
+    chisel = 0.5 + 0.5 * np.sin(xx * 42.0 - yy * 14.0 + n3 * 2.4)
+    pits = np.clip((n4 * 0.55 + n5 * 0.45 - 0.72) * 2.8, 0.0, 1.0)
 
-    # Fine hand-carved sandstone chisel tooling striations
-    chisel = fbm_tileable([
-        (11, 2, 0.14), (21, 3, 0.10), (37, 5, 0.08), (61, 8, 0.05),
-    ])
+    h = np.clip(
+        0.52
+        + (n1 - 0.5) * 0.14
+        + (n2 - 0.5) * 0.11
+        + (n3 - 0.5) * 0.095
+        + (n4 - 0.5) * 0.075
+        + (n5 - 0.5) * 0.050
+        + (bed - 0.5) * 0.070
+        + (chisel - 0.5) * 0.022
+        - pits * 0.045,
+        0.0,
+        1.0,
+    )
 
-    # Warm/cool natural mineral & ochre weathering patches
-    mineral = fbm_tileable([
-        (1, 1, 0.32), (2, 3, 0.24), (3, 2, 0.18), (5, 4, 0.12), (7, 5, 0.08),
-    ])
-
-    # Fine sandstone grain micro-pitting (box-smoothed white noise for crisp natural grain)
-    raw = rng.normal(0.0, 1.0, (size, size)).astype(np.float32)
-    for _ in range(2):
-        raw = (
-            raw
-            + np.roll(raw, 1, 0) + np.roll(raw, -1, 0)
-            + np.roll(raw, 1, 1) + np.roll(raw, -1, 1)
-        ) * 0.2
-
-    # Height field [0..1]
-    h = 0.50 + bedding * 0.16 + chisel * 0.08 + raw * 0.075
-    h = np.clip(h, 0.0, 1.0)
-
-    # Warm sunlit Egyptian sandstone calibrated to SR2 02 Tomb Front (~RGB 206, 165, 122)
-    r = 206.0 + mineral * 18.0 + bedding * 19.0 + chisel * 8.0 + raw * 7.5
-    g = 165.0 + mineral * 14.0 + bedding * 15.0 + chisel * 6.5 + raw * 6.0
-    b = 122.0 + mineral * 10.0 + bedding * 11.0 + chisel * 5.0 + raw * 5.0
-
-    # Warm reddish-ochre weathered dust & iron-oxide tint in strata troughs
-    trough = np.clip((0.47 - h) * 3.8, 0.0, 1.0)
-    r = np.clip(r - trough * 28.0, 68, 244)
-    g = np.clip(g - trough * 32.0, 48, 224)
-    b = np.clip(b - trough * 28.0, 32, 192)
+    # Warm sunlit Egyptian sandstone calibrated to SR2 02 Tomb Front (~RGB 206, 165, 122) & F8 door
+    tone = 0.92 + h * 0.15 - pits * 0.045
+    r = np.clip(208.0 * tone + (n2 - 0.5) * 8.0 + (n4 - 0.5) * 4.5 + (bed - 0.5) * 5.0, 68, 244)
+    g = np.clip(167.0 * tone + (n2 - 0.5) * 6.5 + (n4 - 0.5) * 3.8 + (bed - 0.5) * 3.8, 48, 224)
+    b = np.clip(123.0 * tone + (n1 - 0.5) * 5.5 + (n4 - 0.5) * 3.0, 32, 192)
 
     albedo = np.stack([r, g, b], axis=-1).astype(np.uint8)
-    Image.fromarray(albedo, mode="RGB").save(out_dir / "tomb_facade_albedo.png", optimize=True, compress_level=9)
+    Image.fromarray(albedo, mode="RGB").quantize(
+        colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+    ).save(out_dir / "tomb_facade_albedo.png", optimize=True)
 
-    # Tangent-space normal map from height field
-    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 4.2
-    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 4.2
+    # Tangent-space normal map matching F8 tomb door tactile grain strength at 1.0 m
+    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 2.15
+    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 2.15
     nz = np.ones_like(h)
     inv = 1.0 / np.sqrt(dx * dx + dy * dy + nz * nz)
     n_rgb = np.stack([
@@ -822,14 +823,19 @@ def generate_pbr_maps(out_dir: Path, size: int = 1024) -> None:
         np.clip((-dy * inv * 0.5 + 0.5) * 255.0, 0, 255),
         np.clip((nz * inv * 0.5 + 0.5) * 255.0, 0, 255),
     ], axis=-1).astype(np.uint8)
-    Image.fromarray(n_rgb, mode="RGB").save(out_dir / "tomb_facade_normal.png", optimize=True, compress_level=9)
+    Image.fromarray(n_rgb, mode="RGB").quantize(
+        colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+    ).save(out_dir / "tomb_facade_normal.png", optimize=True)
 
-    # ORM map: R = AO (0.72..1.0), G = Roughness (0.84..0.96 matte sandstone), B = Metalness (0)
-    ao = np.clip((0.97 - trough * 0.28 - np.maximum(0.0, -raw) * 0.05) * 255.0, 165, 255)
-    rough = np.clip((0.88 + trough * 0.07 - mineral * 0.03) * 255.0, 208, 248)
+    # ORM map: R = AO (0.76..1.0), G = Roughness (0.85..0.96 matte sandstone), B = Metalness (0)
+    trough = np.clip((0.50 - h) * 2.4, 0.0, 1.0)
+    ao = np.clip((0.97 - trough * 0.22 - pits * 0.08) * 255.0, 175, 255)
+    rough = np.clip((0.88 + trough * 0.06 - (n1 - 0.5) * 0.04) * 255.0, 210, 248)
     metal = np.zeros_like(ao)
     orm_rgb = np.stack([ao, rough, metal], axis=-1).astype(np.uint8)
-    Image.fromarray(orm_rgb, mode="RGB").save(out_dir / "tomb_facade_orm.png", optimize=True, compress_level=9)
+    Image.fromarray(orm_rgb, mode="RGB").quantize(
+        colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+    ).save(out_dir / "tomb_facade_orm.png", optimize=True)
 
 
 def write_glb(mb: MeshBuilder, out_path: Path) -> None:
