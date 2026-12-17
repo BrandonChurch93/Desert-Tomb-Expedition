@@ -345,6 +345,48 @@ export function verticalFovFromHorizontal(horizontalFovDeg: number, aspect: numb
 /** What a session's draw blends between two ticks: where the floor space stands, and each moving thing's progress. */
 interface SessionDrawn { x: number; y: number; z: number; yaw: number; progress: Record<string, number> }
 
+const SESSION_LINEAR_FOG_MARKER = '// dte-session-linear-fog';
+
+/**
+ * Ruling 538ko Step A: in headset sessions (`TONE_MAPPING` defined via `CustomToneMapping`),
+ * mix `scene.fog` in linear working space before tone mapping and suppress the post-colorspace
+ * `fog_fragment` pass so fog is not applied twice or in sRGB space. Desktop (`NoToneMapping`)
+ * leaves `TONE_MAPPING` undefined and runs the unmodified Three.js path (0 px diff).
+ */
+export function installSessionLinearFogChunks(): void {
+  if (!THREE.ShaderChunk.tonemapping_fragment.includes(SESSION_LINEAR_FOG_MARKER)) {
+    const linearFogBeforeToneMapping = `${SESSION_LINEAR_FOG_MARKER}
+#if defined( TONE_MAPPING )
+\t#ifdef USE_FOG
+\t\t#ifdef FOG_EXP2
+\t\t\tfloat dteFogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+\t\t#else
+\t\t\tfloat dteFogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+\t\t#endif
+\t\tvec3 dteFogLinear = mix(
+\t\t\tfogColor / 12.92,
+\t\t\tpow( max( ( fogColor + 0.055 ) / 1.055, vec3( 0.0 ) ), vec3( 2.4 ) ),
+\t\t\tstep( vec3( 0.04045 ), fogColor )
+\t\t);
+\t\tgl_FragColor.rgb = mix( gl_FragColor.rgb, dteFogLinear, dteFogFactor );
+\t#endif
+\tgl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
+#endif`;
+    const patchedTm = THREE.ShaderChunk.tonemapping_fragment.replace(
+      '#if defined( TONE_MAPPING )\n\tgl_FragColor.rgb = toneMapping( gl_FragColor.rgb );\n#endif',
+      linearFogBeforeToneMapping,
+    );
+    if (!patchedTm.includes(SESSION_LINEAR_FOG_MARKER)) {
+      throw new Error('Session linear-fog tonemapping_fragment patch failed to match Three.js source');
+    }
+    THREE.ShaderChunk.tonemapping_fragment = patchedTm;
+  }
+
+  if (!THREE.ShaderChunk.fog_fragment.includes(SESSION_LINEAR_FOG_MARKER)) {
+    THREE.ShaderChunk.fog_fragment = `${SESSION_LINEAR_FOG_MARKER}\n#if !defined( TONE_MAPPING )\n${THREE.ShaderChunk.fog_fragment}\n#endif`;
+  }
+}
+
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
   tier: TierName = 'rough';
@@ -430,6 +472,7 @@ export class Engine {
       throw new Error('CustomToneMapping shader chunk patch failed to match Three.js source');
     }
     THREE.ShaderChunk.tonemapping_pars_fragment = patchedToneMapping;
+    installSessionLinearFogChunks();
     r.shadowMap.type = THREE.PCFShadowMap;
     r.setClearColor(0x000000, 1);
     this.renderer = r;
