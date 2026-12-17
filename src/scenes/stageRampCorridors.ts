@@ -106,46 +106,9 @@ export async function runStagedRampCorridors(steps: StageRampCorridorsSteps): Pr
   if (rampGroup && steps.prepareObject) rampGroup.visible = false;
   if (corridorsGroup && steps.prepareObject) corridorsGroup.visible = false;
 
-  // Stage 4: Time-slice shader compilation and texture upload (1 unique-material mesh per frame)
-  // so no single frame stalls even when KHR_parallel_shader_compile is absent.
+  // Stage 4: Warm each group once via prepareObject (EngineWarmupQueue slices unique-material
+  // meshes at 1 per frame) and reveal each group immediately once its prepareObject resolves.
   if (steps.prepareObject) {
-    if (inBrowser) {
-      const roots: THREE.Object3D[] = [];
-      if (rampGroup) roots.push(rampGroup);
-      if (corridorsGroup) roots.push(corridorsGroup);
-      const holdersGroup = steps.getHoldersGroup?.();
-      if (holdersGroup) roots.push(holdersGroup);
-
-      const seenMats = new Set<THREE.Material>();
-      const meshes: THREE.Mesh[] = [];
-      for (const root of roots) {
-        for (const mesh of collectUniqueMaterialMeshes(root)) {
-          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          let novel = false;
-          for (const m of mats) {
-            if (m && !seenMats.has(m)) {
-              seenMats.add(m);
-              novel = true;
-            }
-          }
-          if (novel) meshes.push(mesh);
-        }
-      }
-
-      for (let i = 0; i < meshes.length; i += perFrame) {
-        if (steps.isDisposed()) return;
-        const batch = meshes.slice(i, i + perFrame);
-        for (const mesh of batch) {
-          if (steps.isDisposed()) return;
-          await steps.prepareObject(mesh);
-        }
-        if (!(await nextFrame())) return;
-      }
-    }
-
-    // Final root-level prepare call (0 ms no-op in browser since every material & texture is
-    // already cached in compiledMaterials/uploadedTextures; preserves compile-before-show contract)
-    // and reveal each group immediately once its prepareObject resolves.
     if (rampGroup) {
       if (steps.isDisposed()) return;
       await steps.prepareObject(rampGroup);
@@ -157,6 +120,11 @@ export async function runStagedRampCorridors(steps: StageRampCorridorsSteps): Pr
       await steps.prepareObject(corridorsGroup);
       if (steps.isDisposed()) return;
       corridorsGroup.visible = true;
+    }
+    const holdersGroup = steps.getHoldersGroup?.();
+    if (holdersGroup) {
+      if (steps.isDisposed()) return;
+      await steps.prepareObject(holdersGroup);
     }
     return;
   }

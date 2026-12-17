@@ -1136,6 +1136,7 @@ export class Engine {
     this.sessionPrev = null;
     this.sessionCur = null;
     this.sessionTrace.push(JSON.stringify({ place: [x, z, yaw ?? null] }));
+    if (this.mode === 'live') this.blockout?.ensureUnitsForZ(z);
     this.syncBlockoutVisuals();
     return true;
   }
