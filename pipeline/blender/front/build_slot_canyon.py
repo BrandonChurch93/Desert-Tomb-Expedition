@@ -414,41 +414,62 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             )
         )
 
-    # 4. Bent canyon leg walls (35 deg turn about +Y)
+    # 4. Bent canyon leg walls (35 deg turn about +Y) — Ruling 538ke F6:
+    # Sculpted, bevelled mouth jambs and a stepped, rounded cheek transition
+    # (world z ~ 22..29) breaking up the faceted bend silhouette and eliminating
+    # the straight vertical edge against Camp's cliff cheeks.
     bend_rad = BENT_TURN_DEG * DEG2RAD
     bent_z_start = -6.0
-    bent_z_end = 3.15
+    bent_z_end = 4.28
     bent_len = bent_z_end - bent_z_start
 
+    # 33 parametric stations along each bent wall:
+    #   0..18: dense bend & corridor (-6.0 .. +2.0) to eliminate faceted silhouette
+    #  19..23: sculpted mouth jamb inner face staying proud of Camp's inner cheek (lz 2.35..3.72)
+    #  24..28: bevelled rounded jamb corner & stepped cheek shoulder wrapping around Camp's nose (lz 3.98..4.28)
+    #  29..32: cheek return curving cleanly behind Camp's outer cliff face (lz 4.02..2.95, zero poke-through)
+    corridor_z = [
+        -6.00, -5.50, -5.00, -4.55, -4.10, -3.65, -3.20, -2.75, -2.30, -1.85,
+        -1.40, -0.95, -0.50, -0.05,  0.40,  0.85,  1.25,  1.65,  2.00,
+    ]
+    # (z_local, x_flare, cheek_blend) for jamb + rounded cheek return
+    jamb_arc = [
+        (2.35, -0.02, 0.08),
+        (2.70, -0.03, 0.18),
+        (3.05, -0.02, 0.30),
+        (3.38,  0.01, 0.44),
+        (3.72,  0.07, 0.58),
+        (4.00,  0.18, 0.72),
+        (4.20,  0.34, 0.84),
+        (4.28,  0.54, 0.92),
+        (4.24,  0.76, 0.97),
+        (4.08,  0.98, 1.00),
+        (3.84,  1.18, 1.00),
+        (3.55,  1.36, 1.00),
+        (3.24,  1.50, 1.00),
+        (2.92,  1.64, 1.00),
+    ]
+    bent_profile = [(z, 0.0, 0.0) for z in corridor_z] + jamb_arc
+    bent_cols = len(bent_profile)
+    bent_segs_y = 28
+    bent_rows = bent_segs_y + 1
+
     for side in (-1, 1):
-        def _y_max_bent(z_local: float) -> float:
+        bent_phase = P_LEFT + 7.7 if side == -1 else P_RIGHT + 9.1
+
+        def _y_max_bent(z_local: float, cheek_b: float) -> float:
             u = max(0.0, min(1.0, (z_local - bent_z_start) / bent_len))
             s = u * u * (3.0 - 2.0 * u)
-            return 7.6 - s * 0.8
-
-        def _base_x_bent(z_local: float, y: float, _side: int = side) -> float:
-            min_hw = 1.00 if y <= 2.4 else 1.0
-            foot_f = _smoothstep(-0.35, -1.25, y) * _smoothstep(1.8, 0.4, z_local)
-            foot_toe = (0.080 + 0.045 * math.sin(z_local * 1.25 + _side * 1.4) + 0.022 * math.cos(z_local * 2.5 - _side * 0.7)) * foot_f
-            base = max(min_hw, 1.16 - max(0.0, (y - 2.6) * 0.028) - foot_toe)
-            mouth_z = max(0.0, min(1.0, z_local / bent_z_end))
-            mouth_zs = mouth_z * mouth_z * (3.0 - 2.0 * mouth_z)
-            upper_y = max(0.0, min(1.0, (y - 2.6) / 3.0))
-            upper_ys = upper_y * upper_y * (3.0 - 2.0 * upper_y)
-            tip_z = max(0.0, min(1.0, (z_local - 1.8) / (bent_z_end - 1.8)))
-            tip_zs = tip_z * tip_z * (3.0 - 2.0 * tip_z)
-            # Ruling 538hp Item 3 (Defect 8): keep 4R_bent at z_local<=3.15 so it never pokes
-            # through Camp's outer cliff cheek, while adding subtle organic strata undulation
-            # along the outer lip (z_local=2.0..3.15) to break the ruler-straight vertical edge.
-            lip_wave = (0.035 * math.sin(y * 1.35 + 0.6) + 0.020 * math.cos(y * 2.9 - 0.4)) * tip_zs if _side == 1 else 0.0
-            tuck_out = mouth_zs * upper_ys * 0.34 + tip_zs * 0.12 + lip_wave
-            return _side * (base + tuck_out)
+            # Gentle terraced rim height rising slightly on the outer cheek to tuck under Camp's cliff rim
+            return 7.6 - s * 0.75 + cheek_b * 0.35
 
         def _shade_bent(
             _x: float,
             y: float,
             z_local: float,
             crag: float,
+            cheek_b: float,
+            tuck_b: float,
             _side: int = side,
         ) -> tuple[float, float, float]:
             foot_u = max(0.0, min(1.0, (y + 1.25) / 1.70))
@@ -469,60 +490,120 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             r_out = min(0.92, max(0.08, base * r_mul))
             g_out = min(0.76, max(0.06, base * g_mul))
             b_out = min(0.60, max(0.04, base * b_mul))
-            cheek_u = max(0.0, min(1.0, (z_local - 0.75) / (bent_z_end - 0.75)))
-            cheek_s = cheek_u * cheek_u * (3.0 - 2.0 * cheek_u)
+            cheek_u = max(0.0, min(1.0, (z_local - 0.75) / (3.15 - 0.75)))
+            cheek_s = max(cheek_b, cheek_u * cheek_u * (3.0 - 2.0 * cheek_u))
             if cheek_s > 0.0:
-                # Keep warm sandstone chroma at the canyon mouth without a 4x luminance
-                # spike that turns the mouth lip into pale silver-white strips at night (D9).
-                target_r = (0.44 if _side == -1 else 0.40) * (0.72 + 0.28 * foot_ao)
-                target_g = (0.28 if _side == -1 else 0.25) * (0.72 + 0.28 * foot_ao)
-                target_b = (0.17 if _side == -1 else 0.15) * (0.72 + 0.28 * foot_ao)
+                # Warm sandstone chroma on the mouth jamb & cheek, modulated by strata & bevelled relief
+                ledge_shade = 0.86 + 0.18 * strata_primary - 0.12 * seam_recess + 0.08 * crag
+                target_r = (0.43 if _side == -1 else 0.39) * (0.72 + 0.28 * foot_ao) * ledge_shade
+                target_g = (0.27 if _side == -1 else 0.24) * (0.72 + 0.28 * foot_ao) * ledge_shade
+                target_b = (0.16 if _side == -1 else 0.14) * (0.72 + 0.28 * foot_ao) * ledge_shade
                 r_out = r_out + (target_r - r_out) * cheek_s
                 g_out = g_out + (target_g - g_out) * cheek_s
                 b_out = b_out + (target_b - b_out) * cheek_s
-            if _side == 1 and z_local > 1.85:
-                # Smooth crevice AO feather into Camp's shadowed right cliff cheek (Defect 8)
-                seam_ao = 1.0 - _smoothstep(1.85, bent_z_end, z_local) * 0.62
+            if tuck_b > 0.0:
+                # Smooth crevice AO feather where outer rounded cheek embeds into Camp's cliff mass
+                seam_ao = 1.0 - tuck_b * (0.42 if _side == -1 else 0.56)
                 r_out *= seam_ao
                 g_out *= seam_ao
                 b_out *= seam_ao
             return (r_out, g_out, b_out)
 
-        bent_phase = P_LEFT + 7.7 if side == -1 else P_RIGHT + 9.1
+        n_bent = bent_cols * bent_rows
+        b_pos = np.zeros((n_bent, 3), dtype=np.float32)
+        b_uv = np.zeros((n_bent, 2), dtype=np.float32)
+        b_col = np.zeros((n_bent, 3), dtype=np.float32)
+        uv_scale_bent = 2.8
 
-        def _crag_disp_bent(
-            bx: float,
-            y: float,
-            z_local: float,
-            tz: float,
-            _bp: float = bent_phase,
-        ) -> tuple[float, float]:
-            # Preserve exact canyon-mouth seam geometry shared with Dig Camp & Escape for z_local >= 0.75
-            end_pin = min(1.0, min(tz * 6.0, (1.0 - tz) * 6.0))
-            orig_rc = rock_strata_noise(bx, y, z_local, _bp)
-            seam_fade = _smoothstep(0.75, -0.75, z_local)
-            if seam_fade <= 0.0:
-                return orig_rc, orig_rc * 0.14 * (0.35 + 0.65 * end_pin)
-            step_rc = rock_strata_stepped(bx, y, z_local, _bp)
-            rc = orig_rc * (1.0 - seam_fade) + step_rc * seam_fade
-            return rc, rc * 0.14 * (0.35 + 0.65 * end_pin)
+        for iy in range(bent_rows):
+            ty = iy / bent_segs_y
+            arc_s = 0.0
+            prev_x = 0.0
+            prev_z = 0.0
+            for iz, (z_local, x_flare, cheek_b) in enumerate(bent_profile):
+                tz = iz / (bent_cols - 1)
+                local_y_max = _y_max_bent(z_local, cheek_b)
+                y = -1.8 + (local_y_max - (-1.8)) * ty
 
-        local_wall = build_sculpted_wall_sheet(
-            z_start=bent_z_start,
-            z_end=bent_z_end,
-            y_min=-1.8,
-            y_max=11.5,
-            y_max_fn=_y_max_bent,
-            segs_z=18,
-            segs_y=20,
-            side=side,
-            base_x_fn=_base_x_bent,
-            crag_amp=0.14,
-            seed_phase=bent_phase,
-            crag_disp_fn=_crag_disp_bent,
-            shade_fn=_shade_bent,
-            uv_scale=2.8,
-        )
+                # Base corridor half-width + smooth battered sandstone foot & upper flare
+                min_hw = 1.08 if y <= 2.4 else 1.05
+                foot_f = _smoothstep(-0.30, -1.25, y) * _smoothstep(2.4, 0.4, z_local)
+                foot_toe = (
+                    0.075
+                    + 0.040 * math.sin(z_local * 1.25 + side * 1.4)
+                    + 0.020 * math.cos(z_local * 2.5 - side * 0.7)
+                ) * foot_f
+                base = max(min_hw, 1.18 - max(0.0, (y - 2.6) * 0.024) - foot_toe)
+
+                mouth_z = max(0.0, min(1.0, z_local / 3.15))
+                mouth_zs = mouth_z * mouth_z * (3.0 - 2.0 * mouth_z)
+                upper_y = max(0.0, min(1.0, (y - 2.5) / 3.2))
+                upper_ys = upper_y * upper_y * (3.0 - 2.0 * upper_y)
+
+                # Sculpted horizontal sedimentary strata steps on the bevelled jamb & cheek
+                # (breaks up any vertical ruler-straight silhouette in mouth_out & mouth_in)
+                jamb_env = _smoothstep(1.8, 3.20, z_local) * (1.0 - _smoothstep(0.85, 1.50, x_flare))
+                bed_a = math.sin(y * 1.65 + side * 0.75 + z_local * 0.18)
+                bed_b = math.cos(y * 3.45 - side * 0.55 + z_local * 0.30)
+                bed_shelf = math.sin(y * 0.82 + side * 1.1)
+                # Terraced sandstone benches: protruding ledges + recessed horizontal bedding seams
+                jamb_step_x = (0.070 * bed_a + 0.040 * bed_b + 0.050 * bed_shelf) * jamb_env
+                jamb_step_z = (0.055 * bed_a - 0.030 * bed_b) * jamb_env
+
+                # Slight battered inward-to-outward step near the base of the cheek for grounded mass
+                cheek_batter = _smoothstep(1.5, -1.1, y) * 0.06 * cheek_b
+
+                base_x = side * (base + mouth_zs * upper_ys * 0.12 + x_flare + cheek_batter + jamb_step_x)
+                z_sculpt = z_local + jamb_step_z
+
+                # Rich stepped sedimentary crag relief along bend + mouth jambs
+                # Pin only at the far back overlap (tz ~ 0) and deep tucked tail (iz >= 30)
+                back_pin = min(1.0, tz * 8.0)
+                tail_pin = 1.0 - _smoothstep(bent_cols - 4, bent_cols - 1, iz) * 0.65
+                rc = rock_strata_stepped(base_x, y, z_sculpt, bent_phase)
+                amp = (0.145 + 0.030 * jamb_env) * (0.45 + 0.55 * back_pin) * tail_pin
+                disp = rc * amp
+
+                # Keep walking corridor clear (|x| >= 1.08 at eye/body height inside corridor)
+                # and keep inner corridor/jamb rock proud of Camp's inner cliff wall (|lx| >= 1.289)
+                # so no Camp cliff facet can poke through the mouth jambs (Ruling 538kl Item 2).
+                x_sculpt = base_x - side * disp
+                if z_local < 3.6 and x_flare < 0.25 and y < 2.6:
+                    if side == -1:
+                        x_sculpt = min(x_sculpt, -1.08)
+                    else:
+                        x_sculpt = max(x_sculpt, 1.08)
+                if 0.2 <= z_local <= 3.0 and x_flare <= 0.05 and y <= 6.5:
+                    if side == -1:
+                        x_sculpt = max(x_sculpt, -1.23)
+                    else:
+                        x_sculpt = min(x_sculpt, 1.23)
+
+                if iz > 0:
+                    arc_s += math.hypot(x_sculpt - prev_x, z_sculpt - prev_z)
+                prev_x, prev_z = x_sculpt, z_sculpt
+
+                tuck_b = _smoothstep(0.55, 1.45, x_flare)
+                v_idx = iy * bent_cols + iz
+                b_pos[v_idx] = (x_sculpt, y, z_sculpt)
+                b_uv[v_idx] = ((bent_z_start + arc_s) / uv_scale_bent, y / uv_scale_bent)
+                b_col[v_idx] = _shade_bent(x_sculpt, y, z_sculpt, rc, cheek_b, tuck_b)
+
+        b_indices: list[int] = []
+        for iy in range(bent_segs_y):
+            for iz in range(bent_cols - 1):
+                a = iy * bent_cols + iz
+                b = a + 1
+                c = (iy + 1) * bent_cols + iz
+                d = c + 1
+                if side == -1:
+                    b_indices.extend((a, d, b, a, c, d))
+                else:
+                    b_indices.extend((a, b, d, a, d, c))
+
+        b_idx_arr = np.array(b_indices, dtype=np.uint32)
+        b_nrm = compute_vertex_normals(b_pos, b_idx_arr)
+        local_wall = (b_pos, b_nrm, b_uv, b_col, b_idx_arr)
         parts.append(
             transform_part_y_rot_translate(local_wall, BENT_CENTRE_X, 0.0, BENT_CENTRE_Z, bend_rad)
         )
@@ -969,11 +1050,14 @@ def main() -> None:
         argv = argv[argv.index("--") + 1 :]
     else:
         argv = argv[1:]
-    out_dir = Path(argv[0]) if argv else Path("public/assets/front")
+    geometry_only = "--geometry-only" in argv
+    positional = [a for a in argv if not a.startswith("--")]
+    out_dir = Path(positional[0]) if positional else Path("public/assets/front")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     pos, nrm, uv, col, idx = build_slot_canyon_geometry()
-    build_sandstone_maps(out_dir)
+    if not geometry_only:
+        build_sandstone_maps(out_dir)
 
     try:
         import bpy  # noqa: F401
