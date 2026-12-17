@@ -633,8 +633,8 @@ export class Engine {
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
     if ((mechanisms ?? s.mechanisms).escapeActive) {
-      this.blockout.escapeUnit.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
-      this.blockout.escapeUnit.update(s.elapsedSeconds);
+      this.blockout.escapeUnit?.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
+      this.blockout.escapeUnit?.update(s.elapsedSeconds);
     }
     this.blockout.syncTools(s.tools);
     if (this.blockout.carriedLight.parent === this.blockout.root) {
