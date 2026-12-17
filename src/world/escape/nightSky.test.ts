@@ -419,12 +419,17 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     const fakeShader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: '#include <common>\n#include <begin_vertex>',
-      fragmentShader: '#include <common>\n#include <color_fragment>\n#include <dithering_fragment>',
+      fragmentShader: '#include <common>\n#include <color_fragment>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <dithering_fragment>',
     };
     sharedBasicMat.onBeforeCompile(fakeShader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
     const declCount = (fakeShader.fragmentShader.match(/uniform float uEscapeUnlitNightBlend;/g) ?? []).length;
     expect(declCount).toBe(1);
     expect(fakeShader.fragmentShader).toContain('moonRock');
+    // Ruling 538il #3: rock night grade must inject before #include <tonemapping_fragment>
+    // (linear space) so desktop Sampler GRADE and Quest 3 XR colorspace_fragment both encode sRGB once.
+    expect(fakeShader.fragmentShader.indexOf('moonRock')).toBeLessThan(
+      fakeShader.fragmentShader.indexOf('#include <tonemapping_fragment>'),
+    );
 
     nightSky.apply(anchor, 0.0, 0.0);
     expect(sharedBasicMat.color.getHex()).toBe(0xffffff);
