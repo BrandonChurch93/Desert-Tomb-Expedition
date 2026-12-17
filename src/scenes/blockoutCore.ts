@@ -934,6 +934,7 @@ export class BlockoutSceneCore {
       seed: this.seed,
       initialActive: false,
       initialProgress: 0,
+      stageMapUploads: this.deferInterior,
     });
     (this as { escapeUnit: EscapeUnitResult }).escapeUnit = escape;
     this.disposables.push(escape);
@@ -1378,7 +1379,8 @@ export class BlockoutSceneCore {
     if (!this.deferInterior) return true;
     return (
       this.deferredGroups.get('escape')?.status.ready === true &&
-      this.deferredGroups.get('gallery_kings_far')?.status.ready === true
+      this.deferredGroups.get('gallery_kings_far')?.status.ready === true &&
+      (this.escapeUnit?.isMapUploadQueueEmpty() ?? true)
     );
   }
 

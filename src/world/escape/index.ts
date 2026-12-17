@@ -75,6 +75,11 @@ import {
   loadEscapeDebrisSparksAsset,
   type OwnedEscapeDebrisSparksAsset,
 } from './debrisSparksAsset';
+import {
+  createEscapeStagedMapUploadDriver,
+  createEscapeStagedMapUploadQueue,
+  type EscapeStagedMapUploadDriverHandle,
+} from './stagedMapUpload';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -87,6 +92,8 @@ export interface EscapeBuildOptions {
   readonly initialProgress?: number;
   /** Whether the escape overlay starts active/visible (defaults to true). */
   readonly initialActive?: boolean;
+  /** Stage escape map GPU uploads 1 per 4 frames, largest first (live mode; Ruling 538jo Item 3.1). */
+  readonly stageMapUploads?: boolean;
 }
 
 export interface EscapeRoomSandLevelsM {
@@ -135,6 +142,9 @@ export interface EscapeUnitResult {
     hostRoot: THREE.Object3D,
     options?: EscapeInPassWarmupOptions,
   ) => void;
+  readonly isMapUploadQueueEmpty: () => boolean;
+  readonly getMapUploadPendingCount: () => number;
+  readonly flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => void;
   readonly setEscapeProgress: (p: number) => void;
   readonly setRoomSandLevels?: (levels: EscapeRoomSandLevelsM | null) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
@@ -680,8 +690,16 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     applyState(lastTime);
   };
 
+  const stagedMapQueue = options.stageMapUploads === true
+    ? createEscapeStagedMapUploadQueue()
+    : null;
+  let stagedMapDriver: EscapeStagedMapUploadDriverHandle | null = null;
+
   const setActive = (nextActive: boolean): void => {
     active = Boolean(nextActive);
+    if (active && stagedMapQueue && !stagedMapQueue.isEmpty()) {
+      stagedMapQueue.flush();
+    }
     applyState(lastTime);
   };
 
@@ -731,7 +749,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         fallingKingMesh: geom.fallingKingMesh,
         fallenKingMesh: geom.fallenKingMesh,
       },
-      { isDisposed: () => disposed },
+      {
+        isDisposed: () => disposed,
+        stagedQueue: stagedMapQueue ?? undefined,
+      },
     ),
     acquireSharedFallingSandMaps(),
     loadEscapeNightSkyDomeTexture(),
@@ -745,7 +766,27 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         loadedCollapse.dispose();
       } else {
         collapseAssets = loadedCollapse;
-        galleryCollapseFx.setCollapseAssets(loadedCollapse);
+        if (stagedMapQueue) {
+          let collapseMapsReady = 0;
+          const onCollapseMapReady = () => {
+            collapseMapsReady += 1;
+            if (!disposed && collapseMapsReady >= 2) {
+              galleryCollapseFx.setCollapseAssets(loadedCollapse);
+            }
+          };
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/collapse_flagstones_albedo',
+            texture: loadedCollapse.flagstonesMap,
+            apply: onCollapseMapReady,
+          });
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/collapse_ceiling_depth_albedo',
+            texture: loadedCollapse.ceilingDepthMap,
+            apply: onCollapseMapReady,
+          });
+        } else {
+          galleryCollapseFx.setCollapseAssets(loadedCollapse);
+        }
       }
     }
     if (loadedDebrisSparks) {
@@ -753,11 +794,23 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         loadedDebrisSparks.dispose();
       } else {
         debrisSparksAsset = loadedDebrisSparks;
-        geom.debrisSparksMesh.geometry = loadedDebrisSparks.geometry;
-        materials.debrisSpark.map = loadedDebrisSparks.map;
-        materials.debrisSpark.needsUpdate = true;
-        geom.debrisSparksMesh.userData.standin = false;
-        geom.debrisSparksMesh.userData.isStandIn = false;
+        const applyDebrisSparks = () => {
+          if (disposed) return;
+          geom.debrisSparksMesh.geometry = loadedDebrisSparks.geometry;
+          materials.debrisSpark.map = loadedDebrisSparks.map;
+          materials.debrisSpark.needsUpdate = true;
+          geom.debrisSparksMesh.userData.standin = false;
+          geom.debrisSparksMesh.userData.isStandIn = false;
+        };
+        if (stagedMapQueue) {
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/debris_spark_albedo',
+            texture: loadedDebrisSparks.map,
+            apply: applyDebrisSparks,
+          });
+        } else {
+          applyDebrisSparks();
+        }
       }
     }
     if (sandMaps) {
@@ -766,19 +819,48 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       } else {
         sharedSandMaps = sandMaps;
         sandMaps.curtain.repeat.set(1, 2);
-        materials.sandCurtain.map = sandMaps.curtain;
-        materials.sandCurtain.needsUpdate = true;
-        geom.sandCurtainsMesh.userData.standin = false;
-        geom.sandCurtainsMesh.userData.isStandIn = false;
-        materials.dustHazeSheet.map = sandMaps.plume;
-        materials.dustHazeSheet.needsUpdate = true;
-        geom.dustSheetsMesh.userData.standin = false;
-        geom.dustSheetsMesh.userData.isStandIn = false;
+        const applyCurtain = () => {
+          if (disposed) return;
+          materials.sandCurtain.map = sandMaps.curtain;
+          materials.sandCurtain.needsUpdate = true;
+          geom.sandCurtainsMesh.userData.standin = false;
+          geom.sandCurtainsMesh.userData.isStandIn = false;
+        };
+        const applyPlume = () => {
+          if (disposed) return;
+          materials.dustHazeSheet.map = sandMaps.plume;
+          materials.dustHazeSheet.needsUpdate = true;
+          geom.dustSheetsMesh.userData.standin = false;
+          geom.dustSheetsMesh.userData.isStandIn = false;
+        };
+        if (stagedMapQueue) {
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/shared_sand_curtain',
+            texture: sandMaps.curtain,
+            apply: applyCurtain,
+          });
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/shared_sand_plume',
+            texture: sandMaps.plume,
+            apply: applyPlume,
+          });
+        } else {
+          applyCurtain();
+          applyPlume();
+        }
       }
     }
     if (skyTex) {
       if (disposed) {
         skyTex.dispose();
+      } else if (stagedMapQueue) {
+        stagedMapQueue.enqueue({
+          id: 'escape/maps/night_sky_dome',
+          texture: skyTex,
+          apply: () => {
+            if (!disposed) nightAtmosphere.setSkyDomeTexture(skyTex);
+          },
+        });
       } else {
         nightAtmosphere.setSkyDomeTexture(skyTex);
       }
@@ -788,19 +870,56 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         floodMaps.dispose();
       } else {
         sandFloodMaps = floodMaps;
-        materials.desertSandFlood.map = floodMaps.map;
-        materials.desertSandFlood.roughnessMap = floodMaps.roughnessMap;
-        materials.desertSandFlood.bumpMap = floodMaps.bumpMap;
-        materials.desertSandFlood.needsUpdate = true;
-        materials.desertSandCone.map = floodMaps.map;
-        materials.desertSandCone.roughnessMap = floodMaps.roughnessMap;
-        materials.desertSandCone.bumpMap = floodMaps.bumpMap;
-        materials.desertSandCone.needsUpdate = true;
-        geom.sandFloodInteriorMesh.userData.standin = false;
-        geom.sandFloodInteriorMesh.userData.isStandIn = false;
-        geom.sandFloodRampMesh.userData.standin = false;
-        geom.sandFloodRampMesh.userData.isStandIn = false;
+        const applyFloodAlbedo = () => {
+          if (disposed) return;
+          materials.desertSandFlood.map = floodMaps.map;
+          materials.desertSandFlood.needsUpdate = true;
+          materials.desertSandCone.map = floodMaps.map;
+          materials.desertSandCone.needsUpdate = true;
+          geom.sandFloodInteriorMesh.userData.standin = false;
+          geom.sandFloodInteriorMesh.userData.isStandIn = false;
+          geom.sandFloodRampMesh.userData.standin = false;
+          geom.sandFloodRampMesh.userData.isStandIn = false;
+        };
+        const applyFloodRoughness = () => {
+          if (disposed) return;
+          materials.desertSandFlood.roughnessMap = floodMaps.roughnessMap;
+          materials.desertSandFlood.needsUpdate = true;
+          materials.desertSandCone.roughnessMap = floodMaps.roughnessMap;
+          materials.desertSandCone.needsUpdate = true;
+        };
+        const applyFloodBump = () => {
+          if (disposed) return;
+          materials.desertSandFlood.bumpMap = floodMaps.bumpMap;
+          materials.desertSandFlood.needsUpdate = true;
+          materials.desertSandCone.bumpMap = floodMaps.bumpMap;
+          materials.desertSandCone.needsUpdate = true;
+        };
+        if (stagedMapQueue) {
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/sand_flood_albedo',
+            texture: floodMaps.map,
+            apply: applyFloodAlbedo,
+          });
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/sand_flood_roughness',
+            texture: floodMaps.roughnessMap,
+            apply: applyFloodRoughness,
+          });
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/sand_flood_bump',
+            texture: floodMaps.bumpMap,
+            apply: applyFloodBump,
+          });
+        } else {
+          applyFloodAlbedo();
+          applyFloodRoughness();
+          applyFloodBump();
+        }
       }
+    }
+    if (active && stagedMapQueue && !stagedMapQueue.isEmpty()) {
+      stagedMapQueue.flush();
     }
     return loaded;
   });
@@ -810,7 +929,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     hostRoot: THREE.Object3D,
     warmupOptions?: EscapeInPassWarmupOptions,
   ): void => {
-    if (disposed || inPassWarmup) return;
+    if (disposed) return;
+    if (stagedMapQueue && !stagedMapDriver) {
+      stagedMapDriver = createEscapeStagedMapUploadDriver(stagedMapQueue);
+      hostRoot.add(stagedMapDriver.driver);
+    }
+    if (inPassWarmup) return;
     inPassWarmup = createEscapeInPassWarmupDriver(group, {
       batchSize: 24,
       returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
@@ -832,6 +956,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const dispose = (): void => {
     disposed = true;
+    stagedMapDriver?.dispose();
+    stagedMapDriver = null;
+    stagedMapQueue?.dispose();
     inPassWarmup?.dispose();
     inPassWarmup = null;
     nightAtmosphere.dispose();
@@ -866,6 +993,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     daylightShaftCoreMesh: geom.daylightShaftCoreMesh,
     escapeReady,
     attachInPassWarmup,
+    isMapUploadQueueEmpty: () => (stagedMapQueue ? stagedMapQueue.isEmpty() : true),
+    getMapUploadPendingCount: () => (stagedMapQueue ? stagedMapQueue.getPendingCount() : 0),
+    flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => {
+      stagedMapQueue?.flush(renderer);
+    },
     setEscapeProgress,
     setRoomSandLevels,
     setEyePosition,
