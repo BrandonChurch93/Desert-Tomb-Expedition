@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { CAMP_LIGHT_SPEC, CAMP_OIL_LAMP } from './spec';
 
 export type CampAssetUnit = 'front' | 'ramp';
 
@@ -757,14 +758,23 @@ export function healCampCanyonMouthLeftCheek(mesh: THREE.Mesh): number {
   return matched.length;
 }
 
-export type CampNightMoonlightMode = 'cliff' | 'pebbles';
+export type CampNightMoonlightMode = 'cliff' | 'pebbles' | 'prop';
+
+const CAMP_LAMP_WORLD_POS = new THREE.Vector3(
+  CAMP_OIL_LAMP.firePoint[0],
+  CAMP_OIL_LAMP.firePoint[1],
+  CAMP_OIL_LAMP.firePoint[2],
+);
+const CAMP_LAMP_REACH_M = CAMP_LIGHT_SPEC.campLamp.rangeM;
 
 /**
- * Installs a night-only moonlight grade on a Dig Camp PBR material (Ruling 538cb).
+ * Installs a night-only moonlight grade on a Dig Camp PBR material (Rulings 538cb, 538hr).
  * At `uCampNightBlend === 0` (all daytime views), the branch is skipped so daytime
  * output is byte-identical. In escape night state (`uCampNightBlend -> 1`), outer
- * red-rock cliffs match Tomb Front's moonlit blue-grey canyon walls and scatter
- * pebbles cool to match the night sand and boulders.
+ * red-rock cliffs match Tomb Front's moonlit blue-grey canyon walls, scatter pebbles
+ * cool to match the night sand/boulders, and camp props (tent, crates, table, tools)
+ * enter the cool night palette with warm oil-lamp glow strictly confined to the lamp's
+ * physical world-space reach (`CAMP_LIGHT_SPEC.campLamp.rangeM`).
  */
 export function attachCampNightMoonlightGrade(
   mat: THREE.MeshStandardMaterial,
@@ -777,20 +787,46 @@ export function attachCampNightMoonlightGrade(
   mat.userData.campNightBlendUniform = nightBlendUniform;
   mat.userData.campNightMoonlightMode = mode;
 
+  const needsWorldPos = mode === 'pebbles' || mode === 'prop';
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-camp-night-${mode}-v1`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-camp-night-${mode}-v2`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uCampNightBlend = nightBlendUniform;
+    if (needsWorldPos) {
+      shader.uniforms.uCampLampPos = { value: CAMP_LAMP_WORLD_POS };
+      shader.uniforms.uCampLampRange = { value: CAMP_LAMP_REACH_M };
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vCampWorldPos;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+vec4 campNightWp = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+campNightWp = instanceMatrix * campNightWp;
+#endif
+vCampWorldPos = (modelMatrix * campNightWp).xyz;`,
+        );
+    }
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>
+        needsWorldPos
+          ? `#include <common>
+uniform float uCampNightBlend;
+uniform vec3 uCampLampPos;
+uniform float uCampLampRange;
+varying vec3 vCampWorldPos;`
+          : `#include <common>
 uniform float uCampNightBlend;`,
       )
       .replace(
-        '#include <dithering_fragment>',
+        mode === 'cliff' ? '#include <dithering_fragment>' : '#include <tonemapping_fragment>',
         mode === 'cliff'
           ? `if (uCampNightBlend > 0.001) {
   float cliffLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
@@ -799,15 +835,25 @@ uniform float uCampNightBlend;`,
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonCliff, uCampNightBlend);
 }
 #include <dithering_fragment>`
-          : `if (uCampNightBlend > 0.001) {
+          : mode === 'pebbles'
+            ? `if (uCampNightBlend > 0.001) {
   float pebbleLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
-  float moonLuma = clamp(pebbleLuma * 0.35 + 0.009, 0.008, 0.036);
+  float moonLuma = clamp(pebbleLuma * 0.28 + 0.009, 0.008, 0.036);
   vec3 moonPebble = moonLuma * vec3(0.64, 0.76, 1.04);
-  float lampWarmth = smoothstep(0.012, 0.075, max(0.0, gl_FragColor.r - gl_FragColor.b));
-  vec3 nightPebble = mix(moonPebble, gl_FragColor.rgb * 0.78, lampWarmth);
+  float lampReach = 1.0 - smoothstep(0.6, uCampLampRange, distance(vCampWorldPos, uCampLampPos));
+  vec3 nightPebble = mix(moonPebble, gl_FragColor.rgb * 0.72, lampReach);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, nightPebble, uCampNightBlend);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`
+            : `if (uCampNightBlend > 0.001) {
+  float propLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonLuma = clamp(propLuma * 0.14 + 0.008, 0.007, 0.036);
+  vec3 moonProp = moonLuma * vec3(0.64, 0.78, 1.12);
+  float lampReach = 1.0 - smoothstep(0.6, uCampLampRange, distance(vCampWorldPos, uCampLampPos));
+  vec3 nightProp = mix(moonProp, gl_FragColor.rgb * 0.58, lampReach);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, nightProp, uCampNightBlend);
+}
+#include <tonemapping_fragment>`,
       );
   };
   return nightBlendUniform;
@@ -1086,6 +1132,7 @@ export async function loadCampMetalCans(
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
+  attachCampNightMoonlightGrade(mat, 'prop');
 
   const group = new THREE.Group();
   group.name = 'camp_metal_cans_asset';
@@ -1160,6 +1207,7 @@ export async function loadCampTentBarrel(
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });
+  attachCampNightMoonlightGrade(mat, 'prop');
 
   const group = new THREE.Group();
   group.name = 'camp_tent_barrel_asset';
@@ -1249,6 +1297,8 @@ async function loadCampBakedAsset(
   });
   if (opts.nightMoonlightMode) {
     attachCampNightMoonlightGrade(mat, opts.nightMoonlightMode);
+  } else {
+    attachCampNightMoonlightGrade(mat, 'prop');
   }
 
   const group = new THREE.Group();

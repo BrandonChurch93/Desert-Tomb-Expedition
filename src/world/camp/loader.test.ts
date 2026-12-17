@@ -196,43 +196,70 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     geom.dispose();
   });
 
-  it('attachCampNightMoonlightGrade defaults to 0 (daytime no-op) and updates cleanly via setCampAssetNightBlend (Ruling 538cb)', () => {
+  it('attachCampNightMoonlightGrade defaults to 0 (daytime no-op) and updates cleanly via setCampAssetNightBlend (Rulings 538cb, 538hr)', () => {
     const cliffMat = new THREE.MeshStandardMaterial({ name: 'camp_red_rock_cliffs_baked' });
     const pebbleMat = new THREE.MeshStandardMaterial({ name: 'camp_desert_pebbles_baked' });
+    const propMat = new THREE.MeshStandardMaterial({ name: 'camp_canvas_tent_baked' });
     const cliffUniform = attachCampNightMoonlightGrade(cliffMat, 'cliff');
     const pebbleUniform = attachCampNightMoonlightGrade(pebbleMat, 'pebbles');
+    const propUniform = attachCampNightMoonlightGrade(propMat, 'prop');
 
     expect(cliffUniform.value).toBe(0);
     expect(pebbleUniform.value).toBe(0);
-    expect(cliffMat.customProgramCacheKey()).toContain('camp-night-cliff-v1');
-    expect(pebbleMat.customProgramCacheKey()).toContain('camp-night-pebbles-v1');
+    expect(propUniform.value).toBe(0);
+    expect(cliffMat.customProgramCacheKey()).toContain('camp-night-cliff-v2');
+    expect(pebbleMat.customProgramCacheKey()).toContain('camp-night-pebbles-v2');
+    expect(propMat.customProgramCacheKey()).toContain('camp-night-prop-v2');
 
     const cliffMesh = new THREE.Mesh(new THREE.BufferGeometry(), cliffMat);
     const pebbleMesh = new THREE.Mesh(new THREE.BufferGeometry(), pebbleMat);
+    const propMesh = new THREE.Mesh(new THREE.BufferGeometry(), propMat);
     const cliffAsset = { group: new THREE.Group(), meshes: [cliffMesh], dispose: () => {} };
     const pebbleAsset = { group: new THREE.Group(), meshes: [pebbleMesh], dispose: () => {} };
+    const propAsset = { group: new THREE.Group(), meshes: [propMesh], dispose: () => {} };
 
     setCampAssetNightBlend(cliffAsset, 1.0);
     setCampAssetNightBlend(pebbleAsset, 0.75);
+    setCampAssetNightBlend(propAsset, 1.0);
     expect(cliffUniform.value).toBe(1.0);
     expect(pebbleUniform.value).toBe(0.75);
+    expect(propUniform.value).toBe(1.0);
 
     setCampAssetNightBlend(cliffAsset, 0);
     setCampAssetNightBlend(pebbleAsset, -0.5);
+    setCampAssetNightBlend(propAsset, 0);
     expect(cliffUniform.value).toBe(0);
     expect(pebbleUniform.value).toBe(0);
+    expect(propUniform.value).toBe(0);
 
     const mockPebbleShader = {
-      uniforms: {} as Record<string, { value: number }>,
-      fragmentShader: '#include <common>\n#include <dithering_fragment>',
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: '#include <common>\n#include <begin_vertex>',
+      fragmentShader: '#include <common>\n#include <tonemapping_fragment>',
     };
     pebbleMat.onBeforeCompile(mockPebbleShader as never, {} as never);
-    expect(mockPebbleShader.fragmentShader).toContain('lampWarmth');
+    expect(mockPebbleShader.vertexShader).toContain('vCampWorldPos');
+    expect(mockPebbleShader.fragmentShader).toContain('uCampLampPos');
+    expect(mockPebbleShader.fragmentShader).toContain('uCampLampRange');
+    expect(mockPebbleShader.fragmentShader).toContain('lampReach');
     expect(mockPebbleShader.fragmentShader).toContain('nightPebble');
+
+    const mockPropShader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: '#include <common>\n#include <begin_vertex>',
+      fragmentShader: '#include <common>\n#include <tonemapping_fragment>',
+    };
+    propMat.onBeforeCompile(mockPropShader as never, {} as never);
+    expect(mockPropShader.vertexShader).toContain('vCampWorldPos');
+    expect(mockPropShader.fragmentShader).toContain('uCampLampPos');
+    expect(mockPropShader.fragmentShader).toContain('lampReach');
+    expect(mockPropShader.fragmentShader).toContain('nightProp');
 
     cliffMesh.geometry.dispose();
     pebbleMesh.geometry.dispose();
+    propMesh.geometry.dispose();
     cliffMat.dispose();
     pebbleMat.dispose();
+    propMat.dispose();
   });
 });
