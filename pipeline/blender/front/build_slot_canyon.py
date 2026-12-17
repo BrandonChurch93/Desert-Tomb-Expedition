@@ -301,10 +301,17 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
 
     def court_shade(_x: float, y: float, z: float, crag: float) -> tuple[float, float, float]:
         mouth_shadow = max(0.28, 0.86 - max(0.0, (z - 1.2) / 5.8) * 0.54)
+        # Smoothly lift and warm the sunlit upper court rim (y > 3.0, z < 5.4) so it blends
+        # organically into the sunlit upper tomb-facade cliff without a dark reddish wedge.
+        upper_facade_sun = _smoothstep(3.0, 6.2, y) * (1.0 - _smoothstep(1.2, 5.4, z))
+        mouth_shadow = mouth_shadow + (0.94 - mouth_shadow) * upper_facade_sun * 0.82
         height_lift = 0.78 + min(0.36, max(0.0, y + 1.2) * 0.045)
         strata_ledge = 0.84 + math.sin(y * 3.2 + z * 0.2) * 0.14 + crag * 0.24
         v = mouth_shadow * height_lift * strata_ledge
-        return (min(1.12, v * 1.08), min(0.88, v * 0.76), min(0.68, v * 0.56))
+        r_mul = 1.08 + 0.04 * upper_facade_sun
+        g_mul = 0.76 + 0.25 * upper_facade_sun
+        b_mul = 0.56 + 0.30 * upper_facade_sun
+        return (min(1.14, v * r_mul), min(1.02, v * g_mul), min(0.88, v * b_mul))
 
     continuous_z_stops = [0.2 + (i / 16.0) * (6.4 - 0.2) for i in range(16)] + [
         6.4 + (i / 28.0) * (23.0 - 6.4) for i in range(29)
@@ -339,9 +346,10 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
                 court_profile = 2.75 - sm * (2.75 - 2.02)
             lean_u = max(0.0, min(1.0, (z - 4.0) / 2.4))
             lean_blend = lean_u * lean_u * (3.0 - 2.0 * lean_u)
-            court_lean = max(0.0, (y - 2.0) * 0.05)
+            facade_open = _smoothstep(2.8, 6.4, y) * (1.0 - _smoothstep(0.2, 4.6, z))
+            court_lean = max(0.0, (y - 2.0) * 0.05) * (1.0 - facade_open)
             lean = court_lean * (1.0 - lean_blend) + upper_lean * lean_blend
-            return _side * max(1.85, court_profile - lean)
+            return _side * max(1.85, court_profile + facade_open * 1.15 - lean)
 
         def _crag_disp_straight(
             bx: float,
@@ -361,7 +369,8 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             tz_c = max(0.0, (z - 0.2) / 6.2)
             court_pin = min(1.0, tz_c * 6.0)
             cc = rock_strata_stepped(bx, y, z, _cp)
-            cd = cc * 0.34 * (0.35 + 0.65 * court_pin)
+            crag_damp = 1.0 - 0.85 * _smoothstep(2.8, 6.2, y) * (1.0 - _smoothstep(0.2, 3.6, z))
+            cd = cc * 0.34 * crag_damp * (0.35 + 0.65 * court_pin)
             sc = rock_strata_stepped(bx, y, z, _sp)
             sd = sc * 0.11 * 0.35
             return cc * (1.0 - blend) + sc * blend, cd * (1.0 - blend) + sd * blend
@@ -674,6 +683,15 @@ def bake_macro_canyon_lighting(
         is_right_cheek,
     )
     macro_shade = _mix3(macro_shade, lip_target, lip_s)
+    # Feather the sunlit upper court rim (y > 3.0, z < 4.8) toward warm golden-ochre sandstone
+    # so the slot-canyon junction above the tomb facade blends cleanly without a dark reddish wedge.
+    up_y = np.clip((rwy - 3.0) / 3.2, 0.0, 1.0)
+    up_y = up_y * up_y * (3.0 - 2.0 * up_y)
+    up_z = 1.0 - np.clip((rwz - 0.4) / 4.4, 0.0, 1.0)
+    up_z = up_z * up_z * (3.0 - 2.0 * up_z)
+    upper_court_s = up_y * up_z * 0.65
+    upper_court_target = np.broadcast_to(np.array([0.74, 0.52, 0.30]), macro_shade.shape)
+    macro_shade = _mix3(macro_shade, upper_court_target, upper_court_s)
     # Apply to base vertex color; keep linear float32 values calibrated for MeshBasicMaterial + sRGB albedo
     out = base_col.astype(np.float64) * macro_shade * 1.18
     return np.clip(out, 0.03, 1.35).astype(np.float32)
