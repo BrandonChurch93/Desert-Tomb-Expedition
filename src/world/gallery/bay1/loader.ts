@@ -18,6 +18,9 @@ import {
 import { KING_NORMAL_SCALE } from '../kings/surface';
 import { isKingsLightTierActive, prepareLightKingGeometry } from '../kings/lod';
 import { torchFlicker } from '../architecture/loader';
+import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+
+const sumStandingViewport = new THREE.Vector4();
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
 
@@ -229,6 +232,7 @@ export async function loadGalleryBay1(
     sumDirty = false;
     hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
+    const heldViewport = readStandingViewport(renderer, sumStandingViewport);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
@@ -243,6 +247,7 @@ export async function loadGalleryBay1(
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
+    if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
     renderer.setClearColor(prevClear, prevAlpha);
     renderer.autoClear = prevAutoClear;
     renderer.shadowMap.autoUpdate = prevShadow;
