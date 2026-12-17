@@ -169,28 +169,21 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                     * clamp((wz - 0.64) * 7.14286, 0.0, 1.0)
                     * clamp((2.55 - wy) * 5.88235, 0.0, 1.0);
       vec3 cn = vFrontWorldNormal;
-      // Monolithic sandstone pitting, chisel micro-pitting, fissures, sculpted facial planes, striped nemes headcloth & throne panel relief
       vec2 cp = vec2(wx * 16.0 + wz * 11.0, wy * 16.0);
       float nStone = frontStoneNoise(cp);
-      // Organic high-frequency sandstone mineral grain (no fract() contour rings, no periodic sine-grid spots)
       float nMicro = frontStoneNoise(cp * 2.9 + vec2(wz * 27.0, wx * 19.0));
       float strataCrack = clamp((abs(frontFastSin(wy * 10.5 + nStone * 2.2 + wx * 0.8)) - 0.90) * 10.8696, 0.0, 1.0) * 0.20;
       float collarAO = max(0.0, 1.0 - abs(wy - 1.26) * 7.1) * clamp((0.34 - colDistX) * 5.5, 0.0, 1.0) * 0.24;
       float waistAO = max(0.0, 1.0 - abs(wy - 0.52) * 16.6) * clamp((0.44 - colDistX) * 8.3, 0.0, 1.0) * 0.28;
-      // Striped nemes headcloth lappets (flanking face & draping onto chest)
       float nemesMask = clamp((colDistX - 0.12) * 20.0, 0.0, 1.0) * clamp((0.38 - colDistX) * 14.2, 0.0, 1.0)
                       * clamp((wy - 1.16) * 12.5, 0.0, 1.0) * clamp((1.92 - wy) * 12.5, 0.0, 1.0)
                       * clamp((wz - 0.88) * 10.0, 0.0, 1.0);
       float nemesStripe = clamp((frontFastSin(wy * 54.0 + colDistX * 10.0) + 0.15) * 1.66, 0.0, 1.0) * 0.34 * nemesMask;
-      // Hero facial planes are pre-baked into colossi head vertex colors (zero fragment shader cost);
-      // keep only the cheap faceMask box to soften chisel micro-pitting over the sculpted face.
       float faceMask = clamp((0.18 - colDistX) * 18.0, 0.0, 1.0) * clamp((wy - 1.44) * 16.6, 0.0, 1.0)
                      * clamp((1.90 - wy) * 16.6, 0.0, 1.0) * clamp((wz - 0.94) * 10.0, 0.0, 1.0);
-      // Recessed throne side panel AO flanking the seated legs
       float thronePanelAO = clamp((colDistX - 0.42) * 16.6, 0.0, 1.0) * clamp((0.56 - colDistX) * 16.6, 0.0, 1.0)
                           * clamp((0.14 - wy) * 10.0, 0.0, 1.0) * clamp((wz - 0.60) * 8.3, 0.0, 1.0) * clamp((1.44 - wz) * 8.3, 0.0, 1.0)
                           * clamp((0.55 - abs(cn.x)) * 2.5, 0.0, 1.0) * 0.34;
-      // Subtle hand-carved sandstone chisel micro-pitting & weathered tooling patina (softened over hero face)
       float patinaMask = 1.0 - faceMask * 0.72;
       float microPit = clamp((0.28 - nMicro) * 3.8, 0.0, 1.0) * 0.28 * patinaMask;
       float chiselMark = clamp((abs(frontFastSin(wx * 22.0 + wy * 15.0 + nStone * 2.1)) - 0.72) * 3.6, 0.0, 1.0)
@@ -200,11 +193,8 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
                     + nemesStripe + thronePanelAO;
       float underAO = clamp((0.32 - cn.y) * 1.25, 0.0, 1.0) * 0.54;
       float sideAO = clamp((0.46 - cn.z) * 1.39, 0.0, 1.0) * 0.36;
-      // Upper-left raking sun sculpts sandstone cheek/shoulder/forearm planes vs warm leeward shadow (SR2 02)
       float rakingKing = clamp(-cn.x * 0.52 + cn.y * 0.44 + cn.z * 0.24, -0.34, 0.52) * 0.22;
       float planeLit = clamp(cn.y * 0.52 + cn.z * 0.36, 0.0, 1.0) * 0.14 + rakingKing + speckLit;
-      // Wind-blown desert sand dust settling softly over the lower throne plinth skirt & upward-facing colossi crevices
-      // (lap/knee tops, shoulder/collarbone shelves, crown base, and throne joints) — cheap linear ramps inside colossi box only
       float plinthBaseY = wx < 0.0 ? -0.41 : -0.16;
       float plinthDustBand = clamp((plinthBaseY + 0.10 - wy) * 3.5, 0.0, 1.0)
                            * clamp((wz - 0.55) * 2.8, 0.0, 1.0) * (0.50 + 0.50 * nStone);
@@ -238,9 +228,6 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFr
       float pSide = wx >= 0.0 ? 1.7 : 0.0;
       float nPylonBed = frontStoneNoise(vec2(wx * 1.10 + wz * 1.50 + pSide, wy * 3.4));
       float nPylonFine = 0.5 + 0.5 * frontFastSin(wx * 9.6 + wz * 7.8 + wy * 28.5 + nPylonBed * 4.2 + pSide);
-      // Natural weathered rock-cut sandstone cliff cheeks flanking the carved tomb niche (matching SR2 02):
-      // Stepped near-horizontal sedimentary beds with per-bed tonal shift, offset vertical fracture joints,
-      // shadowed ledge undercuts, warm sunlit upper lips & fine sandstone laminations.
       float strataWarp = (nPylonBed - 0.5) * 0.16 + frontFastSin(wx * 0.85 + wz * 0.65 + pSide) * 0.08;
       float bedCoord = wy * 1.85 + frontFastSin(wy * 0.95 + pSide) * 0.24 + strataWarp;
       float bedId = floor(bedCoord);
@@ -704,6 +691,34 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     aoMapIntensity: 0.35,
     vertexColors: true,
   });
+  canyonRock.customProgramCacheKey = () => 'MeshBasicMaterial_front_canyon_micrograin_v1';
+  canyonRock.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCgPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCgPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vCgPos;
+float cgH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(cgH(i),cgH(i+vec3(1,0,0)),f.x),mix(cgH(i+vec3(0,1,0)),cgH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cgH(i+vec3(0,0,1)),cgH(i+vec3(1,0,1)),f.x),mix(cgH(i+vec3(0,1,1)),cgH(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `{
+  float d = length(cameraPosition - vCgPos);
+  float wM = 1.0 - smoothstep(5.5, 11.5, d);
+  if (wM > 0.001) {
+    float nM = cgN(vCgPos * vec3(10.0, 24.0, 10.0)) - 0.5;
+    float wF = 1.0 - smoothstep(1.8, 4.8, d);
+    float nF = wF > 0.001 ? (cgN(vCgPos * vec3(34.0, 58.0, 34.0)) - 0.5) : 0.0;
+    gl_FragColor.rgb *= (1.0 + nM * 0.24 * wM + nF * 0.20 * wF);
+  }
+}
+#include <tonemapping_fragment>`,
+      );
+  };
 
   const looseBoulderRock = new THREE.MeshStandardMaterial({
     name: 'front_loose_boulder_rock',
