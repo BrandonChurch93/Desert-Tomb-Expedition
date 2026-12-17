@@ -419,6 +419,15 @@ export class Engine {
     r.setAnimationLoop(null); // the fixed clock steps the world; the SDK's own loop is stopped
     r.setPixelRatio(1);
     r.toneMapping = THREE.NoToneMapping;
+    // The session's grade: the sampler's own curve (sampler.ts GRADE), in three's custom tone-mapping slot.
+    const patchedToneMapping = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+      'vec3 CustomToneMapping( vec3 color ) { return color; }',
+      'vec3 CustomToneMapping( vec3 color ) { color *= toneMappingExposure; return clamp( ( color * ( 2.51 * color + 0.03 ) ) / ( color * ( 2.43 * color + 0.59 ) + 0.14 ), 0.0, 1.0 ); }',
+    );
+    if (patchedToneMapping.includes('{ return color; }')) {
+      throw new Error('CustomToneMapping shader chunk patch failed to match Three.js source');
+    }
+    THREE.ShaderChunk.tonemapping_pars_fragment = patchedToneMapping;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.setClearColor(0x000000, 1);
     this.renderer = r;
@@ -831,6 +840,9 @@ export class Engine {
     this.sessionDrawTrace = [];
     // The ticks now follow the session's frames: the count of owed time starts again at the session's first frame.
     if (!this.clock.stepped) this.clock.release();
+    // ?sessionGrade=0 switches the session's grade off; default on.
+    const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
     return true;
   }
 
@@ -851,6 +863,7 @@ export class Engine {
     this.sessionRig.remove(this.camera);
     this.scene.remove(this.sessionRig);
     this.sessionRig = null;
+    this.renderer.toneMapping = THREE.NoToneMapping;
     this.sessionState = null;
     this.sessionQueue = 0;
     this.sessionPrev = null;
@@ -1014,6 +1027,7 @@ export class Engine {
     // are the session's alone to set.
     const sessionEyes: any = this.renderer.xr.isPresenting ? this.renderer.xr.getCamera() : null;
     if (sessionEyes) { sessionEyes.matrixWorldAutoUpdate = false; for (const c of sessionEyes.cameras) c.matrixWorldAutoUpdate = false; }
+    this.renderer.toneMappingExposure = this.sampler.exposure;
     this.renderer.render(this.scene, this.camera);
     if (this.sessionPace) {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
