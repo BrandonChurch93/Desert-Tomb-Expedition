@@ -49,12 +49,185 @@ const readMade = (): ReturnType<typeof readGalleryAirMade> =>
       file === GALLERY_TORCH_FAN.map ? loaded(GALLERY_TORCH_FAN.width, GALLERY_TORCH_FAN.height) : new THREE.Texture(),
   });
 /** Every mesh of a rig that takes a made shape, in the order the rig hangs them. */
-function shapedOf(rig: ReturnType<typeof createGalleryTorchFires>): THREE.Mesh[] {
+function shapedOf(group: THREE.Object3D): THREE.Mesh[] {
   const found: THREE.Mesh[] = [];
-  rig.group.traverse((child) => {
+  group.traverse((child) => {
     if (child instanceof THREE.Mesh && (NAMES as string[]).includes(child.name)) found.push(child);
   });
   return found;
+}
+
+type TorchRigMode = 'unbatched' | 'instanced';
+
+/** Expected world-space anchor in the rig for a given torch and fire shape kind. */
+function expectedAnchorFor(
+  torch: (typeof GALLERY_TORCHES)[number],
+  name: GalleryTorchFireShapeName,
+): { pos: [number, number, number]; tol: number } {
+  const inwardSign = torch.side === 'left' ? 1 : -1;
+  const cupX = torch.firePoint[0] - inwardSign * 0.008;
+  const cupY = torch.firePoint[1] - 0.11;
+  const cupZ = torch.firePoint[2];
+  if (name === 'gallery_torch_soot_arc') {
+    const pillarCenterX = torch.side === 'left' ? -3.95 : 3.95;
+    return { pos: [pillarCenterX, torch.firePoint[1] - 0.12, torch.firePoint[2]], tol: 1e-3 };
+  }
+  if (name === 'gallery_torch_glow_ball') return { pos: [cupX, cupY + 0.34, cupZ], tol: 1e-3 };
+  if (name === 'gallery_torch_smoke') return { pos: [cupX, cupY + 0.55, cupZ], tol: 1e-3 };
+  if (name === 'gallery_torch_haze') return { pos: [cupX, cupY + 0.48, cupZ], tol: 1e-3 };
+  // Five flame shells sit inside the torch cup with small per-layer offsets (<= 0.055 m from cup center)
+  return { pos: [cupX, cupY, cupZ], tol: 0.06 };
+}
+
+/** Non-instanced vertex attributes on a geometry; instanced rigs may additionally attach InstancedBufferAttributes. */
+function vertexAttributeNames(geometry: THREE.BufferGeometry, allowInstanced: boolean): string[] {
+  const vertexNames: string[] = [];
+  for (const [key, attr] of Object.entries(geometry.attributes)) {
+    if (allowInstanced && attr instanceof THREE.InstancedBufferAttribute) continue;
+    vertexNames.push(key);
+  }
+  return vertexNames.sort();
+}
+
+/**
+ * Classifies a rig as either today's unbatched layout (16 separate Mesh per fire kind = 144 meshes)
+ * or the Ruling 538gn batched layout (1 InstancedMesh per fire kind with 16 instances each = 9 meshes).
+ */
+function classifyRigMode(meshes: THREE.Mesh[]): TorchRigMode {
+  const instancedFlags = meshes.map((m) => m instanceof THREE.InstancedMesh);
+  const allInstanced = instancedFlags.every(Boolean);
+  const noneInstanced = instancedFlags.every((f) => !f);
+  if (!allInstanced && !noneInstanced) {
+    throw new Error('Torch fire rig mixes instanced and non-instanced fire meshes');
+  }
+  if (allInstanced) {
+    if (meshes.length !== NAMES.length) {
+      throw new Error(`Expected ${NAMES.length} instanced fire meshes, got ${meshes.length}`);
+    }
+    for (const name of NAMES) {
+      const ofKind = meshes.filter((m) => m.name === name);
+      if (ofKind.length !== 1) {
+        throw new Error(`Expected 1 InstancedMesh for ${name}, got ${ofKind.length}`);
+      }
+      const inst = ofKind[0] as THREE.InstancedMesh;
+      if (inst.instanceMatrix.count !== GALLERY_TORCHES.length) {
+        throw new Error(
+          `Expected ${GALLERY_TORCHES.length} instance slots (instanceMatrix.count) for ${name}, got ${inst.instanceMatrix.count}`,
+        );
+      }
+      if (inst.count < 0 || inst.count > GALLERY_TORCHES.length) {
+        throw new Error(`Expected 0..${GALLERY_TORCHES.length} active count for ${name}, got ${inst.count}`);
+      }
+    }
+    return 'instanced';
+  }
+  if (meshes.length !== GALLERY_TORCHES.length * NAMES.length) {
+    throw new Error(`Expected ${GALLERY_TORCHES.length * NAMES.length} unbatched fire meshes, got ${meshes.length}`);
+  }
+  for (const name of NAMES) {
+    const ofKind = meshes.filter((m) => m.name === name);
+    if (ofKind.length !== GALLERY_TORCHES.length) {
+      throw new Error(`Expected ${GALLERY_TORCHES.length} meshes for ${name}, got ${ofKind.length}`);
+    }
+  }
+  return 'unbatched';
+}
+
+/**
+ * Ruling 538gn gate helper: accepts EITHER the 16x9 unbatched rig OR the 9x16 instanced rig and proves:
+ *  (1) each fire kind uses the made geometry from torch_fire_shapes.glb (never a code-made shape),
+ *  (2) one instance per torch, placed 1-to-1 on its own torch,
+ *  (3) nothing else in the rig is a mesh except gallery_torch_sparks.
+ */
+function assertRigUsesMadeFireShapes(
+  group: THREE.Object3D,
+  made: Record<GalleryTorchFireShapeName, THREE.BufferGeometry>,
+): TorchRigMode {
+  const meshes = shapedOf(group);
+  const mode = classifyRigMode(meshes);
+  const allowInstanced = mode === 'instanced';
+
+  for (const mesh of meshes) {
+    const name = mesh.name as GalleryTorchFireShapeName;
+    const expected = made[name];
+    if (mesh.geometry.type !== 'BufferGeometry') {
+      throw new Error(`${name}: expected BufferGeometry, got ${mesh.geometry.type}`);
+    }
+    const vertAttrs = vertexAttributeNames(mesh.geometry, allowInstanced);
+    if (vertAttrs.join(',') !== 'normal,position,uv') {
+      throw new Error(`${name}: unexpected vertex attributes [${vertAttrs.join(', ')}]`);
+    }
+    for (const attr of ['position', 'normal', 'uv'] as const) {
+      if (mesh.geometry.getAttribute(attr) !== expected.getAttribute(attr)) {
+        throw new Error(`${name}: attribute "${attr}" does not come from made torch_fire_shapes.glb`);
+      }
+    }
+    if (mesh.geometry.index !== expected.index) {
+      throw new Error(`${name}: index buffer does not come from made torch_fire_shapes.glb`);
+    }
+  }
+
+  // Nothing else in the rig is a mesh except gallery_torch_sparks
+  const others: THREE.Mesh[] = [];
+  group.traverse((child) => {
+    if (child instanceof THREE.Mesh && !meshes.includes(child)) others.push(child);
+  });
+  if (others.length !== 1 || others[0].name !== 'gallery_torch_sparks') {
+    throw new Error(
+      `Expected only gallery_torch_sparks beside the 9 fire kinds, got [${others.map((m) => m.name).join(', ')}]`,
+    );
+  }
+
+  // One instance per torch, placed 1-to-1 on its own torch
+  group.updateMatrixWorld(true);
+  const instMat = new THREE.Matrix4();
+  const worldMat = new THREE.Matrix4();
+  const pos = new THREE.Vector3();
+  const quat = new THREE.Quaternion();
+  const scl = new THREE.Vector3();
+
+  for (const name of NAMES) {
+    const ofKind = meshes.filter((m) => m.name === name);
+    const placements: Array<{ pos: THREE.Vector3; scl: THREE.Vector3 }> = [];
+    if (mode === 'instanced') {
+      const inst = ofKind[0] as THREE.InstancedMesh;
+      for (let i = 0; i < inst.instanceMatrix.count; i++) {
+        inst.getMatrixAt(i, instMat);
+        worldMat.multiplyMatrices(inst.matrixWorld, instMat);
+        worldMat.decompose(pos, quat, scl);
+        placements.push({ pos: pos.clone(), scl: scl.clone() });
+      }
+    } else {
+      for (const m of ofKind) {
+        m.matrixWorld.decompose(pos, quat, scl);
+        placements.push({ pos: pos.clone(), scl: scl.clone() });
+      }
+    }
+    if (placements.length !== GALLERY_TORCHES.length) {
+      throw new Error(`${name}: expected ${GALLERY_TORCHES.length} placements, got ${placements.length}`);
+    }
+    const matched = new Set<number>();
+    for (let ti = 0; ti < GALLERY_TORCHES.length; ti++) {
+      const target = expectedAnchorFor(GALLERY_TORCHES[ti], name);
+      const foundIdx = placements.findIndex(
+        (p, pi) =>
+          !matched.has(pi) &&
+          Math.hypot(p.pos.x - target.pos[0], p.pos.y - target.pos[1], p.pos.z - target.pos[2]) <= target.tol,
+      );
+      if (foundIdx === -1) {
+        throw new Error(`${name}: no instance placed on torch ${ti} (${GALLERY_TORCHES[ti].side}_${GALLERY_TORCHES[ti].pillarNumber})`);
+      }
+      matched.add(foundIdx);
+      if (name === 'gallery_torch_glow_ball') {
+        const s = placements[foundIdx].scl;
+        if (Math.abs(s.x - 1) > 1e-3 || Math.abs(s.y - 1.32) > 1e-3 || Math.abs(s.z - 1) > 1e-3) {
+          throw new Error(`${name}: torch ${ti} glow scale [${s.toArray().join(', ')}] != [1, 1.32, 1]`);
+        }
+      }
+    }
+  }
+
+  return mode;
 }
 
 // The shapes as the page once wrote them (src/world/gallery/fire/torchFire.ts as it stood at
@@ -208,22 +381,19 @@ describe('gallery torch fire shapes (made model)', () => {
 
   it('are the only shapes a torch fire has: none before they are read, the made ones after', async () => {
     const rig = createGalleryTorchFires(7, []);
-    const meshes = shapedOf(rig);
-    expect(meshes.length).toBe(GALLERY_TORCHES.length * NAMES.length);
-    for (const name of NAMES) expect(meshes.filter((mesh) => mesh.name === name)).toHaveLength(GALLERY_TORCHES.length);
+    const meshes = shapedOf(rig.group);
+    const mode = classifyRigMode(meshes);
+    const allowInstanced = mode === 'instanced';
     for (const mesh of meshes) {
       // the waiting mesh names a place, a facing and a UV set, each empty, as the made shape names them, so the
       // renderer keeps it on the program it has once the shape is hung
       for (const name of ['position', 'normal', 'uv']) expect(mesh.geometry.getAttribute(name).count).toBe(0);
-      expect(Object.keys(mesh.geometry.attributes).sort()).toEqual(['normal', 'position', 'uv']);
+      expect(vertexAttributeNames(mesh.geometry, allowInstanced)).toEqual(['normal', 'position', 'uv']);
       expect(mesh.geometry.index).toBeNull();
     }
     const made = readGalleryTorchFireShapes(await modelOnDisk(S.glb));
     hangGalleryTorchFireShapes(made);
-    for (const mesh of meshes) {
-      expect(mesh.geometry).toBe(made[mesh.name as GalleryTorchFireShapeName]);
-      expect(Object.keys(mesh.geometry.attributes).sort()).toEqual(['normal', 'position', 'uv']);
-    }
+    expect(assertRigUsesMadeFireShapes(rig.group, made)).toBe(mode);
     // nothing else that is a mesh hangs in the rig except gallery_torch_sparks, whose geometry is loaded from the made model file (Ruling 538cc (b) item 3)
     const others: THREE.Mesh[] = [];
     rig.group.traverse((child) => {
@@ -242,19 +412,19 @@ describe('gallery torch fire shapes (made model)', () => {
     expect(sparkMesh.geometry.index).toBe(madeSparks.index);
     // a fire hung after that read waits for the next one; the hall's own air reader brings it
     const later = createGalleryTorchFires(7, []);
-    for (const mesh of shapedOf(later)) expect(mesh.geometry.getAttribute('position').count).toBe(0);
+    for (const mesh of shapedOf(later.group)) expect(mesh.geometry.getAttribute('position').count).toBe(0);
     await readMade();
-    for (const mesh of shapedOf(later)) {
+    for (const mesh of shapedOf(later.group)) {
       expect(mesh.geometry.getAttribute('position').count).toBe(S.shapes[mesh.name as GalleryTorchFireShapeName][0]);
     }
-    for (const mesh of meshes) expect(mesh.geometry).toBe(made[mesh.name as GalleryTorchFireShapeName]);
+    expect(assertRigUsesMadeFireShapes(rig.group, made)).toBe(mode);
     rig.dispose();
     later.dispose();
   });
 
   it('leaves a taken-down fire alone', async () => {
     const rig = createGalleryTorchFires(7, []);
-    const meshes = shapedOf(rig);
+    const meshes = shapedOf(rig.group);
     rig.dispose();
     await readMade();
     for (const mesh of meshes) expect(mesh.geometry.getAttribute('position').count).toBe(0);
@@ -262,6 +432,8 @@ describe('gallery torch fire shapes (made model)', () => {
 
   it('hangs each shape where the page hung its own, in the order it was drawn', async () => {
     const rig = createGalleryTorchFires(7, []);
+    const meshes = shapedOf(rig.group);
+    const mode = classifyRigMode(meshes);
     const order: Record<string, number> = {
       gallery_torch_flame_outer: 10,
       gallery_torch_flame_mid: 11,
@@ -273,19 +445,85 @@ describe('gallery torch fire shapes (made model)', () => {
       gallery_torch_soot_arc: 3,
       gallery_torch_glow_ball: 9,
     };
-    for (const mesh of shapedOf(rig)) {
+    for (const mesh of meshes) {
       expect(mesh.renderOrder, mesh.name).toBe(order[mesh.name]);
       expect(mesh.userData.standin).toBe(false);
-      // the soot hangs on the pillar, in the hall's own space; the rest hang on their torch
-      const onTorch = /^gallery_fire_(left|right)_\d+$/.test(mesh.parent!.name);
-      expect(onTorch, mesh.name).toBe(mesh.name !== 'gallery_torch_soot_arc');
+      if (mode === 'unbatched') {
+        // the soot hangs on the pillar, in the hall's own space; the rest hang on their torch
+        const onTorch = /^gallery_fire_(left|right)_\d+$/.test(mesh.parent!.name);
+        expect(onTorch, mesh.name).toBe(mesh.name !== 'gallery_torch_soot_arc');
+      }
     }
-    const glow = shapedOf(rig).filter((mesh) => mesh.name === 'gallery_torch_glow_ball');
-    for (const ball of glow) {
-      expect(ball.position.toArray()).toEqual([0, 0.34, 0]);
-      expect(ball.scale.toArray()).toEqual([1, 1.32, 1]);
-    }
+    // Check world-space placement on all 16 torches (both unbatched 16x9 and batched 9x16 instanced rigs)
+    const made = readGalleryTorchFireShapes(await modelOnDisk(S.glb));
+    hangGalleryTorchFireShapes(made);
+    expect(assertRigUsesMadeFireShapes(rig.group, made)).toBe(mode);
     rig.dispose();
+  });
+
+  it('Ruling 538gn negative controls: accepts a valid 9x16 instanced rig and fails on a code-made shape or 15-instance rig', async () => {
+    const made = readGalleryTorchFireShapes(await modelOnDisk(S.glb));
+    const buildSyntheticInstancedRig = (instanceSlots: number, overrideCodeShape?: GalleryTorchFireShapeName): THREE.Group => {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial();
+      const m4 = new THREE.Matrix4();
+      const pos = new THREE.Vector3();
+      const quat = new THREE.Quaternion();
+      const scl = new THREE.Vector3();
+      for (const name of NAMES) {
+        const geo = name === overrideCodeShape ? PAGE[name]() : made[name];
+        const inst = new THREE.InstancedMesh(geo, mat, instanceSlots);
+        inst.name = name;
+        inst.count = 0; // dynamic lit count may be 0 while all 16 torch slots are allocated
+        for (let i = 0; i < instanceSlots; i++) {
+          const anchor = expectedAnchorFor(GALLERY_TORCHES[i], name);
+          pos.set(anchor.pos[0], anchor.pos[1], anchor.pos[2]);
+          quat.identity();
+          if (name === 'gallery_torch_glow_ball') scl.set(1, 1.32, 1);
+          else scl.set(1, 1, 1);
+          m4.compose(pos, quat, scl);
+          inst.setMatrixAt(i, m4);
+        }
+        group.add(inst);
+      }
+      const sparks = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      sparks.name = 'gallery_torch_sparks';
+      group.add(sparks);
+      return group;
+    };
+
+    // Positive control: a valid 9x16 batched instanced rig passes (even when active lit count = 0)
+    const validBatched = buildSyntheticInstancedRig(GALLERY_TORCHES.length);
+    expect(assertRigUsesMadeFireShapes(validBatched, made)).toBe('instanced');
+
+    // Negative control 1a: a code-made Three primitive (CylinderGeometry) on any fire kind MUST fail
+    const codeMadeRig = buildSyntheticInstancedRig(GALLERY_TORCHES.length, 'gallery_torch_flame_outer');
+    expect(() => assertRigUsesMadeFireShapes(codeMadeRig, made)).toThrow(/expected BufferGeometry, got CylinderGeometry/);
+
+    // Negative control 1b: a code-made raw BufferGeometry (cloned, not the made GLB attributes) MUST fail
+    const clonedBufRig = buildSyntheticInstancedRig(GALLERY_TORCHES.length);
+    const clonedOuter = clonedBufRig.getObjectByName('gallery_torch_flame_outer') as THREE.InstancedMesh;
+    clonedOuter.geometry = made.gallery_torch_flame_outer.clone();
+    expect(() => assertRigUsesMadeFireShapes(clonedBufRig, made)).toThrow(/does not come from made torch_fire_shapes\.glb/);
+
+    // Negative control 2: 15 instances instead of 16 MUST fail
+    const fifteenRig = buildSyntheticInstancedRig(GALLERY_TORCHES.length - 1);
+    expect(() => assertRigUsesMadeFireShapes(fifteenRig, made)).toThrow(/Expected 16 instance slots/);
+
+    // Negative control 3: an extra non-spark mesh in the rig MUST fail
+    const extraMeshRig = buildSyntheticInstancedRig(GALLERY_TORCHES.length);
+    const extra = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+    extra.name = 'stray_mesh';
+    extraMeshRig.add(extra);
+    expect(() => assertRigUsesMadeFireShapes(extraMeshRig, made)).toThrow(/Expected only gallery_torch_sparks/);
+
+    // Negative control 4: misplaced instance (torch 1 placed on torch 0) MUST fail
+    const misplacedRig = buildSyntheticInstancedRig(GALLERY_TORCHES.length);
+    const outer = misplacedRig.getObjectByName('gallery_torch_flame_outer') as THREE.InstancedMesh;
+    const slot0 = new THREE.Matrix4();
+    outer.getMatrixAt(0, slot0);
+    outer.setMatrixAt(1, slot0);
+    expect(() => assertRigUsesMadeFireShapes(misplacedRig, made)).toThrow(/no instance placed on torch 1/);
   });
 
   it('refuses a model that is not the one the script makes', async () => {
@@ -322,7 +560,7 @@ describe('gallery torch fire shapes (made model)', () => {
 
   it('guard: a shape written in the page is a stand-in; the made shape with a made map on it is not', async () => {
     const rig = createGalleryTorchFires(7, []);
-    const meshes = shapedOf(rig);
+    const meshes = shapedOf(rig.group);
     const made = readGalleryTorchFireShapes(await modelOnDisk(S.glb));
     for (const name of NAMES) {
       const mesh = meshes.find((one) => one.name === name)!;
@@ -361,12 +599,13 @@ describe('gallery torch fire shapes (made model)', () => {
 
   it('has no shape of its own left in the page for a torch fire', () => {
     const page = readFileSync(resolve(ROOT, 'src/world/gallery/fire/torchFire.ts'), 'utf8');
-    for (const maker of ['CylinderGeometry(', 'SphereGeometry(', 'PlaneGeometry(', 'ConeGeometry(', 'computeVertexNormals', '.translate(']) {
+    for (const maker of ['CylinderGeometry(', 'SphereGeometry(', 'PlaneGeometry(', 'ConeGeometry(', 'BoxGeometry(', 'computeVertexNormals', '.translate(']) {
       expect(page.includes(maker), maker).toBe(false);
     }
-    // every mesh of the rig is hung through the helpers that wait for the made models (Ruling 538cc (b) item 3)
-    expect(page.match(/new THREE\.Mesh\(/g)).toHaveLength(2);
-    expect(page).toContain('const mesh = new THREE.Mesh(noShapeYet(), material);');
+    // every mesh of the rig is hung through the helpers that wait for the made models (Ruling 538cc (b) item 3, Ruling 538gn)
+    const meshCtors = page.match(/new THREE\.(Instanced)?Mesh\(/g) ?? [];
+    expect(meshCtors).toHaveLength(2);
+    expect(page).toMatch(/new THREE\.(Instanced)?Mesh\(noShapeYet\(\),\s*material/);
     expect(page).toContain('new THREE.Mesh(noSparkCardsYet(), sparkMat)');
   });
 });
