@@ -111,6 +111,48 @@ def build_sand_drift(
     return wpos, norms, uv, idx
 
 
+def _smooth_noise_2d(x: np.ndarray, y: np.ndarray, seed: int) -> np.ndarray:
+    """Deterministic quintic-interpolated 2D value noise on continuous coordinates."""
+    ix = np.floor(x).astype(np.int64)
+    iy = np.floor(y).astype(np.int64)
+    fx = (x - ix).astype(np.float32)
+    fy = (y - iy).astype(np.float32)
+    ux = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0)
+    uy = fy * fy * fy * (fy * (fy * 6.0 - 15.0) + 10.0)
+
+    def h2(gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
+        n = (gx * 374761393 + gy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+        n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+        n = (n ^ (n >> 16)) & 0xFFFFFFFF
+        return (n.astype(np.float32)) / 4294967295.0
+
+    v00 = h2(ix, iy)
+    v10 = h2(ix + 1, iy)
+    v01 = h2(ix, iy + 1)
+    v11 = h2(ix + 1, iy + 1)
+    vx0 = v00 + (v10 - v00) * ux
+    vx1 = v01 + (v11 - v01) * ux
+    return vx0 + (vx1 - vx0) * uy
+
+
+def _rotated_fbm(
+    u: np.ndarray,
+    v: np.ndarray,
+    octaves: list[tuple[float, float, float, int]],
+) -> np.ndarray:
+    """Multi-octave rotated value-noise fBM with zero axis-aligned grid artifacts."""
+    acc = np.zeros_like(u, dtype=np.float32)
+    w_sum = 0.0
+    for freq, amp, angle_deg, seed in octaves:
+        rad = math.radians(angle_deg)
+        ca, sa = math.cos(rad), math.sin(rad)
+        rx = (u * ca - v * sa) * freq
+        ry = (u * sa + v * ca) * freq
+        acc += amp * _smooth_noise_2d(rx, ry, seed)
+        w_sum += amp
+    return acc / max(w_sum, 1e-6)
+
+
 def build_sand_texture(out_dir: Path) -> Path:
     """Generate deterministic 512x512 RGBA feathered desert limestone sand texture matching S07."""
     size = 512
@@ -127,11 +169,32 @@ def build_sand_texture(out_dir: Path) -> Path:
         + 0.09 * np.cos(theta * 3.0 - 0.8)
         + 0.06 * np.sin(theta * 5.0 + 1.3)
     )
-    tau = 2.0 * math.pi
     u = x_grid / size
     v = y_grid / size
-    low_noise = 0.5 + 0.25 * np.sin(tau * (3 * u + 2 * v) + 0.4) + 0.25 * np.cos(tau * (2 * u - 4 * v) + 1.1)
-    mid_noise = 0.5 + 0.22 * np.sin(tau * (11 * u + 7 * v) + 0.9) + 0.22 * np.cos(tau * (9 * u - 13 * v) + 2.3)
+    # Domain-warped multi-octave rotated fBM (replaces 2-wave sine checkerboard; 8381)
+    warp_x = _rotated_fbm(u, v, [(3.7, 0.65, 23.0, 5286), (7.3, 0.35, 79.0, 5287)]) - 0.5
+    warp_y = _rotated_fbm(u, v, [(4.1, 0.65, 53.0, 5288), (8.1, 0.35, 131.0, 5289)]) - 0.5
+    uw = u + warp_x * 0.085
+    vw = v + warp_y * 0.085
+
+    low_noise = _rotated_fbm(
+        uw,
+        vw,
+        [
+            (3.2, 0.60, 17.0, 5290),
+            (6.7, 0.40, 61.0, 5291),
+        ],
+    )
+    mid_noise = _rotated_fbm(
+        uw,
+        vw,
+        [
+            (6.5, 0.42, 11.0, 5292),
+            (13.3, 0.28, 43.0, 5293),
+            (25.7, 0.19, 89.0, 5294),
+            (49.1, 0.11, 137.0, 5295),
+        ],
+    )
     fine_grain = rng.uniform(0.0, 1.0, (size, size)).astype(np.float32)
 
     r_eff = r / np.maximum(0.55, 0.86 + lobe + (low_noise - 0.5) * 0.16)

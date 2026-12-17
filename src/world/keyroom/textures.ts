@@ -988,11 +988,38 @@ export function createKeyroomTextureAtlas(
   const moundBytes = new Uint8Array(moundSize * moundSize * 4);
   const sandMoundMap = createEmptyTexture(moundSize, moundSize, THREE.SRGBColorSpace, 1, 1, true);
   const moundHash = hashString('keyroom_sand_mound_grain');
+  const smoothNoise2D = (salt: number, px: number, py: number): number => {
+    const ix = Math.floor(px);
+    const iy = Math.floor(py);
+    const fx = px - ix;
+    const fy = py - iy;
+    const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
+    const uy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+    const v00 = toUnit(hashInts(seed, salt, ix, iy));
+    const v10 = toUnit(hashInts(seed, salt, ix + 1, iy));
+    const v01 = toUnit(hashInts(seed, salt, ix, iy + 1));
+    const v11 = toUnit(hashInts(seed, salt, ix + 1, iy + 1));
+    const vx0 = v00 + (v10 - v00) * ux;
+    const vx1 = v01 + (v11 - v01) * ux;
+    return vx0 + (vx1 - vx0) * uy;
+  };
+  const moundOctaves: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [6.5, 0.42, Math.cos(11 * Math.PI / 180), Math.sin(11 * Math.PI / 180), moundHash + 41],
+    [13.3, 0.28, Math.cos(43 * Math.PI / 180), Math.sin(43 * Math.PI / 180), moundHash + 53],
+    [25.7, 0.19, Math.cos(89 * Math.PI / 180), Math.sin(89 * Math.PI / 180), moundHash + 67],
+    [49.1, 0.11, Math.cos(137 * Math.PI / 180), Math.sin(137 * Math.PI / 180), moundHash + 79],
+  ];
+  const wCosA = Math.cos(23 * Math.PI / 180), wSinA = Math.sin(23 * Math.PI / 180);
+  const wCosB = Math.cos(53 * Math.PI / 180), wSinB = Math.sin(53 * Math.PI / 180);
+  const lCosA = Math.cos(17 * Math.PI / 180), lSinA = Math.sin(17 * Math.PI / 180);
+  const lCosB = Math.cos(61 * Math.PI / 180), lSinB = Math.sin(61 * Math.PI / 180);
   queueRowStrips(tasks, moundSize, 4, (yStart, yEnd) => {
     for (let y = yStart; y < yEnd; y++) {
       const ny = (y + 0.5) / moundSize * 2 - 1;
+      const v = y / moundSize;
       for (let x = 0; x < moundSize; x++) {
         const nx = (x + 0.5) / moundSize * 2 - 1;
+        const u = x / moundSize;
         const r = Math.hypot(nx, ny);
         const theta = Math.atan2(ny, nx);
 
@@ -1001,8 +1028,19 @@ export function createKeyroomTextureAtlas(
           0.13 * Math.sin(theta * 2 + 0.5) +
           0.09 * Math.cos(theta * 3 - 0.8) +
           0.06 * Math.sin(theta * 5 + 1.3);
-        const lowNoise = tiledNoise2D(seed, moundHash, (x / moundSize) * 6, (y / moundSize) * 6, 6);
-        const midNoise = tiledNoise2D(seed, moundHash + 17, (x / moundSize) * 18, (y / moundSize) * 18, 18);
+        // Domain-warped multi-octave rotated noise (breaks axis-aligned grid; 8381)
+        const warpX = smoothNoise2D(moundHash + 5, (u * wCosA - v * wSinA) * 3.7, (u * wSinA + v * wCosA) * 3.7) - 0.5;
+        const warpY = smoothNoise2D(moundHash + 11, (u * wCosB - v * wSinB) * 4.1, (u * wSinB + v * wCosB) * 4.1) - 0.5;
+        const uw = u + warpX * 0.085;
+        const vw = v + warpY * 0.085;
+        const lowNoise =
+          0.60 * smoothNoise2D(moundHash + 19, (uw * lCosA - vw * lSinA) * 3.2, (uw * lSinA + vw * lCosA) * 3.2) +
+          0.40 * smoothNoise2D(moundHash + 23, (uw * lCosB - vw * lSinB) * 6.7, (uw * lSinB + vw * lCosB) * 6.7);
+        let midNoise = 0;
+        for (let oi = 0; oi < moundOctaves.length; oi++) {
+          const [freq, amp, ca, sa, salt] = moundOctaves[oi];
+          midNoise += amp * smoothNoise2D(salt, (uw * ca - vw * sa) * freq, (uw * sa + vw * ca) * freq);
+        }
         const fineGrain = toUnit(hashInts(seed, moundHash + 31, x, y));
 
         // Effective feathered radius
