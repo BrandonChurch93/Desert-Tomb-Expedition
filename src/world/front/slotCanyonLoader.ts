@@ -14,7 +14,7 @@ export const SLOT_CANYON_ASSET_PATHS = {
 export interface LoadedSlotCanyonAsset {
   readonly geometry: THREE.BufferGeometry;
   readonly albedoMap: THREE.Texture;
-  readonly normalMap: THREE.Texture;
+  readonly normalMap: THREE.Texture | null;
   readonly ormMap: THREE.Texture;
   readonly dispose: () => void;
 }
@@ -64,22 +64,22 @@ function loadGlbGeometry(url: string): Promise<THREE.BufferGeometry> {
 
 export async function loadSlotCanyonAsset(): Promise<LoadedSlotCanyonAsset> {
   const texLoader = new THREE.TextureLoader();
-  const [geometry, albedoMap, normalMap, ormMap] = await Promise.all([
+  // Ruling 538kl item 3: canyonRock is an unlit MeshBasicMaterial and does not sample a normalMap
+  // at playable or film detail, so skip fetching slot_canyon_normal.png (file kept on disk).
+  const [geometry, albedoMap, ormMap] = await Promise.all([
     loadGlbGeometry(SLOT_CANYON_ASSET_PATHS.glb),
     loadTexture(texLoader, SLOT_CANYON_ASSET_PATHS.albedo, true),
-    loadTexture(texLoader, SLOT_CANYON_ASSET_PATHS.normal, false),
     loadTexture(texLoader, SLOT_CANYON_ASSET_PATHS.orm, false),
   ]);
 
   return {
     geometry,
     albedoMap,
-    normalMap,
+    normalMap: null,
     ormMap,
     dispose: () => {
       geometry.dispose();
       albedoMap.dispose();
-      normalMap.dispose();
       ormMap.dispose();
     },
   };
