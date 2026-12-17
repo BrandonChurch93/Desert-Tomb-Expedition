@@ -99,9 +99,8 @@ export function createBridgeMaterials(
         `,
       )
       .replace(
-        '#include <dithering_fragment>',
-        `#include <dithering_fragment>
-        if (bCorbelClose > 0.001) {
+        '#include <tonemapping_fragment>',
+        `if (bCorbelClose > 0.001) {
           float bCLuma = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
           if (bCLuma > 0.22) {
             float bCExcess = bCLuma - 0.22;
@@ -109,10 +108,10 @@ export function createBridgeMaterials(
             gl_FragColor.rgb *= mix(1.0, bCKneed / bCLuma, bCorbelClose);
           }
         }
-        `,
+        #include <tonemapping_fragment>`,
       );
   };
-  chasmArch.customProgramCacheKey = (): string => 'bridge_chasm_arch_weather_v5_corbel_stone';
+  chasmArch.customProgramCacheKey = (): string => 'bridge_chasm_arch_weather_v6_corbel_stone';
 
   const ceilingStone = new THREE.MeshStandardMaterial({
     name: 'bridge_ceiling_stone',
