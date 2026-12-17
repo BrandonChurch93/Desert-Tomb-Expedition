@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../parts/register';
+import { shouldDrawRampFire } from './flame';
 import { RAMP_BRAZIER, RAMP_TILT_X_RAD } from './spec';
 
 export const RAMP_BRAZIER_PART_ID = 'ramp.braziers-and-fire-bowls';
@@ -117,6 +118,8 @@ export async function loadRampBrazier(): Promise<LoadedRampBrazier> {
     emberMat,
   ];
 
+  let isLit = true;
+  const emberMeshes: THREE.Mesh[] = [];
   brazierScene.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -138,7 +141,36 @@ export async function loadRampBrazier(): Promise<LoadedRampBrazier> {
       standin: standIn,
     };
     disposables.push(mesh.geometry);
+    if (isEmbers) emberMeshes.push(mesh);
   });
+
+  // Convert the brazier ember bed into a 1-instance InstancedMesh so per-camera visibility gating
+  // skips the draw call completely when out of sight while keeping the unlit charcoal bed at in:front.
+  const identityMat = new THREE.Matrix4();
+  for (const mesh of emberMeshes) {
+    const parent = mesh.parent;
+    if (!parent) continue;
+    const im = new THREE.InstancedMesh(mesh.geometry, emberMat, 1);
+    im.name = mesh.name;
+    im.position.copy(mesh.position);
+    im.quaternion.copy(mesh.quaternion);
+    im.scale.copy(mesh.scale);
+    im.userData = { ...mesh.userData };
+    im.setMatrixAt(0, identityMat);
+    im.instanceMatrix.needsUpdate = true;
+    mesh.geometry.computeBoundingBox();
+    mesh.geometry.computeBoundingSphere();
+    if (mesh.geometry.boundingBox) im.boundingBox = mesh.geometry.boundingBox.clone();
+    if (mesh.geometry.boundingSphere) im.boundingSphere = mesh.geometry.boundingSphere.clone();
+    im.onBeforeRender = (_renderer, _scene, camera) => {
+      im.count = shouldDrawRampFire(camera, { keepSouthUnlitCharcoal: !isLit }) ? 1 : 0;
+    };
+    im.onAfterRender = () => {
+      im.count = 1;
+    };
+    parent.add(im);
+    parent.remove(mesh);
+  }
   root.add(brazierScene);
 
   let flameGeometry: THREE.BufferGeometry | null = null;
@@ -159,6 +191,7 @@ export async function loadRampBrazier(): Promise<LoadedRampBrazier> {
   });
 
   const setLit = (lit: boolean, emberPulse: number): void => {
+    isLit = lit;
     if (lit) {
       emberMat.emissiveIntensity = Math.max(0, emberPulse * 1.15);
       bodyMat.emissiveIntensity = 0.72;

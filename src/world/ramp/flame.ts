@@ -196,6 +196,106 @@ export const RAMP_FLAME_LAYERS = [
 /** The gallery's flicker law reads a torch index; the ramp's fires take indices of their own, clear of its sixteen. */
 export const RAMP_FLAME_INDEX_BASE = 100;
 
+export interface RampFireCullCamera {
+  readonly matrixWorld?: { readonly elements: ArrayLike<number> };
+  readonly projectionMatrix?: { readonly elements: ArrayLike<number> };
+  readonly matrixWorldInverse?: { readonly elements: ArrayLike<number> };
+  readonly cameras?: readonly RampFireCullCamera[];
+}
+
+export interface RampFireGateOptions {
+  /**
+   * Keeps the unlit brazier charcoal bed drawn from south of the Entry Ramp
+   * (e.g. Tomb Front `in:front`, z > +1.0) per Ruling 538ki Item 3.
+   */
+  readonly keepSouthUnlitCharcoal?: boolean;
+}
+
+/**
+ * Padded north doorway portal box between Entry Ramp and Hall of Pillars
+ * (actual opening: x in [-2.25, +2.25], y in [-3.5, +0.7], z = -28.0).
+ */
+export const RAMP_FIRE_NORTH_DOORWAY_PORTAL_BOX = new THREE.Box3(
+  new THREE.Vector3(-2.6, -3.85, -28.3),
+  new THREE.Vector3(2.6, 1.05, -27.7),
+);
+
+/**
+ * Padded south doorway portal box between Tomb Front and Entry Ramp
+ * (actual opening: x in [-0.6, +0.6], y in [0.0, +3.2], z = 0.0).
+ */
+export const RAMP_FIRE_SOUTH_DOORWAY_PORTAL_BOX = new THREE.Box3(
+  new THREE.Vector3(-0.95, -0.35, -0.3),
+  new THREE.Vector3(0.95, 3.55, 0.3),
+);
+
+/** Inside Entry Ramp or within 1.0 m of either doorway: always drawn. */
+export const RAMP_FIRE_INSIDE_MIN_Z = -29.0;
+export const RAMP_FIRE_INSIDE_MAX_Z = 1.0;
+
+/**
+ * North Z cutoff (0.5 m north of the south edge of Blade Bridge, 1.5 m north of Hall of Pillars).
+ * At z <= -54.5, Entry Ramp fire has 0 visible pixels across the full Bridge width; turning ON at -54.5
+ * guarantees zero pop walking in either direction.
+ */
+export const RAMP_FIRE_MIN_NORTH_Z = -54.5;
+
+/** South Z cutoff (beyond Tomb Front court, Entry Ramp fire cannot be seen). */
+export const RAMP_FIRE_MAX_SOUTH_Z = 16.0;
+
+const _rampCullProj = new THREE.Matrix4();
+const _rampCullView = new THREE.Matrix4();
+const _rampCullProjScreen = new THREE.Matrix4();
+const _rampCullFrustum = new THREE.Frustum();
+
+function cameraIntersectsBox(cam: RampFireCullCamera, box: THREE.Box3): boolean {
+  const proj = cam.projectionMatrix?.elements;
+  const view = cam.matrixWorldInverse?.elements;
+  if (!proj || !view || proj.length < 16 || view.length < 16) return true;
+  _rampCullProj.fromArray(proj);
+  _rampCullView.fromArray(view);
+  _rampCullProjScreen.multiplyMatrices(_rampCullProj, _rampCullView);
+  _rampCullFrustum.setFromProjectionMatrix(_rampCullProjScreen);
+  return _rampCullFrustum.intersectsBox(box);
+}
+
+/**
+ * Pure per-camera visibility predicate for Entry Ramp fire meshes (Ruling 538ki Item 3).
+ * Follows the Burial fire gate pattern (Ruling 538ix):
+ * - Inside Entry Ramp or within 1.0 m of either doorway (z in [-29.0, +1.0]): always drawn.
+ * - North of Entry Ramp (z < -29.0): never drawn beyond z = -54.5 (Bridge/Key Room/Gallery/Burial);
+ *   within Hall of Pillars / Treasury (z in [-54.5, -29.0)), drawn only when the camera frustum
+ *   intersects the padded north doorway portal box.
+ * - South of Entry Ramp (z > +1.0): unlit brazier charcoal bed stays drawn if `keepSouthUnlitCharcoal`
+ *   is set; otherwise drawn only within z <= +16.0 when the camera frustum intersects the padded south
+ *   doorway portal box.
+ * Fails open (returns true) if camera matrices are absent or non-finite.
+ */
+export function shouldDrawRampFire(
+  camera: RampFireCullCamera | null | undefined,
+  options?: RampFireGateOptions,
+): boolean {
+  if (!camera) return true;
+  if (Array.isArray(camera.cameras) && camera.cameras.length > 0) {
+    for (const eyeCam of camera.cameras) {
+      if (shouldDrawRampFire(eyeCam, options)) return true;
+    }
+    return false;
+  }
+  const mw = camera.matrixWorld?.elements;
+  if (!mw || mw.length < 16) return true;
+  const z = mw[14];
+  if (!Number.isFinite(z)) return true;
+  if (z >= RAMP_FIRE_INSIDE_MIN_Z && z <= RAMP_FIRE_INSIDE_MAX_Z) return true;
+  if (z < RAMP_FIRE_INSIDE_MIN_Z) {
+    if (z < RAMP_FIRE_MIN_NORTH_Z) return false;
+    return cameraIntersectsBox(camera, RAMP_FIRE_NORTH_DOORWAY_PORTAL_BOX);
+  }
+  if (options?.keepSouthUnlitCharcoal) return true;
+  if (z > RAMP_FIRE_MAX_SOUTH_Z) return false;
+  return cameraIntersectsBox(camera, RAMP_FIRE_SOUTH_DOORWAY_PORTAL_BOX);
+}
+
 export interface RampFlamesRig {
   readonly group: THREE.Group;
   readonly roots: THREE.Group[];
@@ -376,6 +476,14 @@ export function createRampFlames(
   const tmpQuat = new THREE.Quaternion();
   const tmpScale = new THREE.Vector3();
   const tmpMat = new THREE.Matrix4();
+  let activeCount = 0;
+
+  batchedMesh.onBeforeRender = (_renderer, _scene, camera) => {
+    batchedMesh.count = activeCount > 0 && shouldDrawRampFire(camera) ? activeCount : 0;
+  };
+  batchedMesh.onAfterRender = () => {
+    batchedMesh.count = activeCount;
+  };
 
   const update = (litFlags: readonly boolean[], timeS: number): void => {
     const tick = Math.round((Number.isFinite(timeS) ? timeS : 0) * 60);
@@ -409,6 +517,7 @@ export function createRampFlames(
       litCount++;
     });
 
+    activeCount = litCount;
     batchedMesh.count = litCount;
     batchedMesh.visible = litCount > 0;
     if (litCount > 0) {

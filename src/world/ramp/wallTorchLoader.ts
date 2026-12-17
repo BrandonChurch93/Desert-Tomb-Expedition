@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
 import { isPartStandIn } from '../../parts/register';
+import { shouldDrawRampFire } from './flame';
 import { RAMP_WALL_TORCHES } from './spec';
 
 export const RAMP_WALL_TORCH_PART_ID = 'ramp.wall-torches-in-holders';
@@ -277,9 +278,16 @@ export async function loadRampWallTorches(): Promise<LoadedRampWallTorches> {
   }
   const batchSphere = new THREE.Sphere();
   batchBox.getBoundingSphere(batchSphere);
+  let activeCount = 0;
   for (const im of [...emberBatches, ...flameBatches]) {
     im.boundingBox = batchBox.clone();
     im.boundingSphere = batchSphere.clone();
+    im.onBeforeRender = (_renderer, _scene, camera) => {
+      im.count = activeCount > 0 && shouldDrawRampFire(camera) ? activeCount : 0;
+    };
+    im.onAfterRender = () => {
+      im.count = activeCount;
+    };
   }
 
   const update = (litFlags: readonly boolean[], strengths: readonly number[], timeS: number): void => {
@@ -317,6 +325,7 @@ export async function loadRampWallTorches(): Promise<LoadedRampWallTorches> {
       }
     }
 
+    activeCount = litCount;
     for (const em of emberBatches) {
       em.count = litCount;
       em.visible = litCount > 0;
