@@ -303,6 +303,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['gallery_near_field_embers', 'gallery.near-field-embers'],
 
   // Burial (Area 8)
+  ['burial_far_doorway_blocker', 'burial.far-doorway-blocker'],
   ['burial_body_garlands', 'burial.dried-flower-garlands'],
   ['burial_braziers_iron', 'ramp.braziers-and-fire-bowls'],
   ['burial_oil_basins', 'pillars.oil-troughs'],

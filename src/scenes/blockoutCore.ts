@@ -100,7 +100,17 @@ import {
   type LazyAreaModuleKey,
   type LazyAreaModuleLoaders,
 } from './areaModuleLoader';
-import { applyRoomVisibility, CULL_ROOM_AREA_ID, CULL_ROOM_IDS, type CullCameraLike, type CullGates, type CullRoomId, type RoomVisibility } from '../scene/roomCulling';
+import {
+  applyRoomVisibility,
+  CULL_ROOM_AREA_ID,
+  CULL_ROOM_IDS,
+  HEADSET_FAR_ROOM_BLOCKER_HEX,
+  HEADSET_FAR_ROOM_BLOCKER_Z,
+  type CullCameraLike,
+  type CullGates,
+  type CullRoomId,
+  type RoomVisibility,
+} from '../scene/roomCulling';
 
 export type WorldUnitId =
   | 'camp'
@@ -329,6 +339,8 @@ export class BlockoutSceneCore {
   ]);
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
+  /** Ruling 538gl: single unlit opaque quad behind the 7->6 far doorway (z = -70.2), shown only while headset cut hides keyroom. */
+  farDoorwayBlocker!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private messageSprites = new Map<string, THREE.Sprite>();
   private prewarmedMessageSprites = new Map<string, THREE.Sprite>();
   private lastMessages: readonly WorldMessagePlacement[] = [];
@@ -1823,6 +1835,32 @@ export class BlockoutSceneCore {
     markBuiltTree(handsPair.root, { unit: 'hands' });
     this.handsGroup.add(handsPair.root);
 
+    // Ruling 538gl / 538gi Option B: single unlit opaque light-blocker quad behind the 7->6 doorway (z = -70.2).
+    // Fits behind Gallery's south end wall (front face z = -70.32, back z = -70.02, opening x in [-0.5, 0.5], y in [-3.5, -1.495])
+    // with >= 0.25 m margin on all four sides, facing -Z (Burial side), hidden on desktop and whenever keyroom is drawn.
+    const blockerGeo = new THREE.PlaneGeometry(1.6, 2.6);
+    const blockerMat = new THREE.MeshBasicMaterial({
+      color: HEADSET_FAR_ROOM_BLOCKER_HEX,
+      fog: false,
+      toneMapped: false,
+      side: THREE.FrontSide,
+    });
+    blockerMat.name = 'burial_far_doorway_blocker_mat';
+    const blockerMesh = new THREE.Mesh(blockerGeo, blockerMat);
+    blockerMesh.name = 'burial_far_doorway_blocker';
+    blockerMesh.position.set(0, -2.45, HEADSET_FAR_ROOM_BLOCKER_Z);
+    blockerMesh.rotation.y = Math.PI;
+    blockerMesh.visible = false;
+    blockerMesh.castShadow = false;
+    blockerMesh.receiveShadow = false;
+    blockerMesh.userData = {
+      partId: 'burial.far-doorway-blocker',
+    };
+    syncStandInFlags(blockerMesh);
+    this.root.add(blockerMesh);
+    this.farDoorwayBlocker = blockerMesh;
+    this.disposables.push(blockerGeo, blockerMat);
+
     if (this.deferInterior) {
       // Live mode: heroTools, worldProps, exteriorHorizon, and mechanisms start after the first camp frame
       // (startPostFirstFrameAssets) or when the walker approaches interior rooms (ensureUnitsForZ).
@@ -1884,7 +1922,7 @@ export class BlockoutSceneCore {
       const area = this.areas.get(CULL_ROOM_AREA_ID[id]);
       if (area) groups[id] = area.group;
     }
-    return applyRoomVisibility(groups, eye, enabled, gates, camera);
+    return applyRoomVisibility(groups, eye, enabled, gates, camera, this.farDoorwayBlocker);
   }
 
   syncHeroMechanisms(): void {
