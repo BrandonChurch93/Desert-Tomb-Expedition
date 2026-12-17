@@ -152,20 +152,20 @@ def build_bent_grid() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
             idx = iz * nx + ix
             x_loc = xn * (sx * 0.5) * flare_mult
 
-            # Organic rippled mouth dive past z_loc ~ 4.45 so the canyon floor stays flush across
-            # Dig Camp's mouth edge (z_loc = 4.40) and then tucks cleanly underneath open sand.
-            dive_start = 4.55 + 0.24 * math.sin(x_loc * 3.1 + 0.7)
-            dive_t = smoothstep(dive_start, dive_start + 0.85, z_loc)
-            mouth_dive = 0.003 * (1.0 - dive_t) - dive_t * 0.038
+            # Smooth monotonic C2 mouth dive past z_loc = 3.95 (no sine-wave zig-zag ridge)
+            # so z_loc <= 3.95 stays bit-identical to the canyon floor while the mouth edge tucks
+            # cleanly underneath Dig Camp's y = -1.200 open sand.
+            dive_t = smoothstep(3.95, 4.85, z_loc)
+            mouth_dive = 0.003 * (1.0 - dive_t) - dive_t * 0.042
 
             # Base top height (exact match to geometry.ts: cy + sy*0.5 = -1.200)
             y_base = (cy + sy * 0.5) - inner_night_drop * 0.035 + mouth_dive
 
-            # Tuck outer side wings under the canyon-mouth cliff cheeks (|x_loc| > 1.55) so
-            # no pale edge tabs protrude beside the walls while the full mouth width blends seamlessly.
+            # Tuck outer side wings under the canyon-mouth cliff cheeks (|x_loc| > 1.45) so
+            # no pale edge tabs protrude beside the outer walls while keeping full cheek-to-cheek coverage.
             side_tuck = 0.0
-            if z_loc > 3.0 and abs(x_loc) > 1.55:
-                side_tuck = smoothstep(1.55, 2.05, abs(x_loc)) * smoothstep(3.0, 4.2, z_loc) * 0.085
+            if z_loc > 3.3 and abs(x_loc) > 1.45:
+                side_tuck = smoothstep(1.45, 1.80, abs(x_loc)) * smoothstep(3.3, 4.1, z_loc) * 0.095
 
             # Sculpted 3D wind-blown sand ripples + organic cross-corridor dune undulation
             ripple = (
