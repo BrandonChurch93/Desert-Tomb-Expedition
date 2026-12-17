@@ -254,8 +254,8 @@ export const ESCAPE_SAND_CURTAINS: readonly EscapeSandCurtainSpec[] = [
   // Area 4: Hall of pillars ceiling fissures (anchored into ceiling >= 5.85 m so top never cuts in mid-air)
   { id: 'curtain_a4_far', areaId: '4', topPosition: [-2.4, 5.85, -46.0], height: 9.15, topWidth: 0.65, bottomWidth: 1.45, turnYDeg: 10, phase: 1.9 },
   { id: 'curtain_a4_near', areaId: '4', topPosition: [2.2, 5.85, -34.5], height: 9.15, topWidth: 0.58, bottomWidth: 1.35, turnYDeg: -14, phase: 3.7 },
-  // Area 3: Entry ramp ceiling cascade (top anchored into ramp ceiling, bottom fades out above rising ramp sand)
-  { id: 'curtain_a3_ramp', areaId: '3', topPosition: [-0.8, 3.25, -14.5], height: 4.35, topWidth: 0.5, bottomWidth: 1.05, turnYDeg: 6, phase: 2.8 },
+  // Area 3: Entry ramp ceiling cascade (top seated below sloped ramp ceiling soffit y=2.391..2.453 m across z=-14.5±0.25 so top fade operates indoors without slicing the ceiling)
+  { id: 'curtain_a3_ramp', areaId: '3', topPosition: [-0.8, 2.38, -14.5], height: 3.48, topWidth: 0.5, bottomWidth: 1.05, turnYDeg: 6, phase: 2.8 },
   // Area 2: Thin sand trickle over the collapsed doorway boulder heap (extends into courtyard sand at y = -1.20 m)
   { id: 'curtain_a2_door', areaId: '2', topPosition: [0.15, 3.3, 1.05], height: 4.6, topWidth: 0.55, bottomWidth: 1.15, turnYDeg: 0, phase: 0.9 },
 ];

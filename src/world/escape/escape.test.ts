@@ -14,6 +14,7 @@ import {
   ESCAPE_UNIT,
   type EscapeTier,
 } from './index';
+import { ESCAPE_SAND_CURTAINS } from './spec';
 
 interface LayoutAreaJson {
   id: string;
@@ -206,5 +207,18 @@ describe('src/world/escape (Phase 4 Area 9 escape sequence)', () => {
 
     // Clean disposal without throwing
     expect(() => unit.dispose()).not.toThrow();
+  });
+
+  it('seats curtain_a3_ramp strictly below the sloped Entry Ramp ceiling soffit across its top footprint', () => {
+    const c = ESCAPE_SAND_CURTAINS.find((s) => s.id === 'curtain_a3_ramp');
+    expect(c).toBeDefined();
+    if (!c) return;
+    // Entry Ramp ceiling slab (src/world/ramp/spec.ts): centre [0, 2.566, -14.54], thickness 0.30, slope +3.5/28 = +0.125
+    const cosSlope = Math.cos((7.125 * Math.PI) / 180);
+    const minTopZ = c.topPosition[2] - c.topWidth * 0.5;
+    const soffitAtMinZ = 2.566 - 0.15 * cosSlope + (minTopZ - -14.54) * 0.125;
+    expect(c.topPosition[1]).toBeLessThan(soffitAtMinZ);
+    // Bottom still reaches below rising ramp sand (-1.10 m)
+    expect(c.topPosition[1] - c.height).toBeCloseTo(-1.10, 2);
   });
 });
