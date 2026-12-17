@@ -193,4 +193,62 @@ describe('EngineWarmupQueue (Ruling 538js single serialized engine-loop warm-up)
     expect(spreadWarmupBody).not.toMatch(/\brequestIdleCallback\b/);
     expect(spreadWarmupBody).not.toMatch(/\bsetTimeout\b/);
   });
+
+  it('Ruling 538lq Item 2: skips hidden fallback descendants and orders queued deferred jobs by walk priority while clamping XR batchSize to 1', async () => {
+    const queue = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera();
+
+    const pillars = new THREE.Group();
+    pillars.name = 'area_4_pillars';
+    pillars.userData.areaId = '4';
+    pillars.visible = false;
+    pillars.add(makeTexturedMesh('pillars_a', 'p_tex_a'));
+    pillars.add(makeTexturedMesh('pillars_b', 'p_tex_b'));
+    scene.add(pillars);
+
+    const ramp = new THREE.Group();
+    ramp.name = 'area_3_ramp';
+    ramp.userData.areaId = '3';
+    ramp.visible = false;
+    const rampVis = makeTexturedMesh('ramp_visible', 'r_tex_vis');
+    const rampHidden = makeTexturedMesh('ramp_hidden_fallback', 'r_tex_hid');
+    rampHidden.visible = false;
+    ramp.add(rampVis, rampHidden);
+    scene.add(ramp);
+
+    const { renderer, events } = makeMockRenderer(false);
+    // Enqueue pillars first, then ramp before stepping — ramp (priority 1) must run ahead of pillars (priority 2).
+    const pPillars = queue.enqueueDeferredObject(pillars, { passes: [{ batchSize: 4 }] });
+    const pRamp = queue.enqueueDeferredObject(ramp, { passes: [{ batchSize: 4 }] });
+
+    // Step 1 (desktop): ramp compiles ONLY ramp_visible (hidden fallback skipped).
+    const r1 = queue.stepFrame({ frameToken: 1, renderer, scene, camera, worldRoot: scene });
+    expect(r1.phase).toBe('compile');
+    expect(r1.compiledThisFrame).toBe(1);
+    expect(events).toEqual(['compile:ramp_visible']);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Step 2: ramp finishes JIT and resolves before pillars starts.
+    const r2 = queue.stepFrame({ frameToken: 2, renderer, scene, camera, worldRoot: scene });
+    expect(r2.phase).toBe('jit');
+    await pRamp;
+
+    // Step 3 (XR presenting): even though pillars requested batchSize 4, XR clamps it to 1 mesh.
+    renderer.xr!.isPresenting = true;
+    const r3 = queue.stepFrame({ frameToken: 3, renderer, scene, camera, worldRoot: scene });
+    expect(r3.phase).toBe('compile');
+    expect(r3.compiledThisFrame).toBe(1);
+    expect(events).toContain('compile:pillars_a');
+    expect(events).not.toContain('compile:pillars_b');
+    await Promise.resolve();
+    await Promise.resolve();
+    queue.stepFrame({ frameToken: 4, renderer, scene, camera, worldRoot: scene });
+    queue.stepFrame({ frameToken: 5, renderer, scene, camera, worldRoot: scene });
+    await Promise.resolve();
+    await Promise.resolve();
+    queue.stepFrame({ frameToken: 6, renderer, scene, camera, worldRoot: scene });
+    await pPillars;
+  });
 });

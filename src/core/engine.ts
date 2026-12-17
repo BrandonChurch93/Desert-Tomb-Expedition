@@ -515,10 +515,11 @@ export class Engine {
                 return Promise.resolve();
               }
               const deep = isDeepInteriorWarmupObject(obj);
+              const baseBatch = r.xr?.isPresenting === true ? 1 : 4;
               const passes = deep
                 ? [
                     {
-                      batchSize: 1,
+                      batchSize: baseBatch,
                       onBeforeSlice: () => {
                         if (roomCullStack.depth() === 0) {
                           this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
@@ -529,7 +530,7 @@ export class Engine {
                       },
                     },
                     {
-                      batchSize: 1,
+                      batchSize: baseBatch,
                       shouldRun: () =>
                         roomCullStack.depth() === 0 &&
                         pointLightTargetForVisibility(
@@ -544,7 +545,7 @@ export class Engine {
                       },
                     },
                   ]
-                : [{ batchSize: 1 }];
+                : [{ batchSize: baseBatch }];
               return this.engineWarmup.enqueueDeferredObject(obj, { passes });
             }
           : undefined,
