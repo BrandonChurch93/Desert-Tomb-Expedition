@@ -168,7 +168,7 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   getRenderTarget?: () => THREE.WebGLRenderTarget | null;
   setRenderTarget?: (target: THREE.WebGLRenderTarget | null) => void;
   shadowMap?: { autoUpdate: boolean };
-  xr?: { enabled: boolean };
+  xr?: { enabled: boolean; isPresenting?: boolean };
 };
 
 function meshVariantKey(obj: THREE.Object3D): string {
@@ -473,5 +473,560 @@ export class RoomWarmupQueue {
       remaining,
       done: remaining === 0,
     };
+  }
+}
+
+export interface EngineDeferredWarmupPass {
+  /** Maximum unique-material meshes per slice for this pass (default 1). */
+  batchSize?: number;
+  /** Optional gate evaluated when this pass starts; if false, the pass is skipped. */
+  shouldRun?: () => boolean;
+  /** Hook run before compiling or JIT-drawing a slice (e.g. apply K=14 light pool). */
+  onBeforeSlice?: () => void;
+  /** Hook run in `finally` after compiling or JIT-drawing a slice (e.g. restore light pool). */
+  onAfterSlice?: () => void;
+}
+
+export interface EngineDeferredWarmupOptions {
+  /** Ordered warm-up passes for this deferred object (default: single pass with batchSize 1). */
+  passes?: readonly EngineDeferredWarmupPass[];
+}
+
+export interface EngineRoomWarmupSlotRequest {
+  id: string;
+  areaIds: readonly string[];
+  batchSize: number;
+  hiddenNames?: readonly string[];
+  envMapOnly?: boolean;
+  requiresMainTarget?: boolean;
+  onBeforeSlice?: () => void;
+  onAfterSlice?: () => void;
+}
+
+export interface EngineWarmupStepContext {
+  /** Monotonic per-frame token from Engine's own loop (XR session loop or desktop loop). */
+  frameToken: number;
+  renderer: WarmupRendererLike;
+  scene: THREE.Scene;
+  camera: THREE.Camera;
+  worldRoot: THREE.Object3D;
+  /** Non-null only during the pre-render main-FBO pass on desktop. */
+  warmupTarget?: THREE.WebGLRenderTarget | null;
+  /** Active behind-the-door room slots eligible on this frame, in priority order. */
+  activeRoomSlots?: readonly EngineRoomWarmupSlotRequest[];
+  /** Set true on post-render when main-target pre-render was not active this frame. */
+  allowMainTargetFallback?: boolean;
+}
+
+export interface EngineWarmupStepResult {
+  phase: 'idle' | 'skipped' | 'waiting' | 'compile' | 'jit';
+  compiledThisFrame: number;
+  jitThisFrame: number;
+  pendingDeferredJobs: number;
+}
+
+export interface EngineWarmupStats {
+  pendingDeferredJobs: number;
+  hasPendingCompile: boolean;
+  totalCompileSlices: number;
+  totalJitSlices: number;
+  idle: boolean;
+}
+
+interface DeferredWarmupJob {
+  root: THREE.Object3D;
+  meshes: THREE.Mesh[];
+  passes: readonly EngineDeferredWarmupPass[];
+  passIndex: number;
+  cursor: number;
+  passStarted: boolean;
+  resolve: () => void;
+}
+
+interface RoomSlotState {
+  queue: THREE.Object3D[];
+  cursor: number;
+  warmedLightSig: string | null;
+  warmedObjectKeys: WeakMap<THREE.Object3D, string>;
+  jitWarmedKeys: Set<string>;
+}
+
+interface PendingCompileSlice {
+  slice: THREE.Object3D[];
+  done: boolean;
+  requiresMainTarget: boolean;
+  revealRoot: THREE.Object3D | null;
+  allowHiddenAncestors: boolean;
+  onBeforeSlice?: () => void;
+  onAfterSlice?: () => void;
+  onComplete: (renderer: WarmupRendererLike) => void;
+}
+
+function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
+  const seen = new Set<THREE.Material>();
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    let hasNew = false;
+    for (const mat of mats) {
+      if (mat && !seen.has(mat)) {
+        seen.add(mat);
+        hasNew = true;
+      }
+    }
+    if (hasNew) meshes.push(mesh);
+  });
+  return meshes;
+}
+
+function revealHiddenAncestors(
+  root: THREE.Object3D | null,
+  slice: readonly THREE.Object3D[],
+): Array<{ obj: THREE.Object3D; visible: boolean }> {
+  const saved: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+  const seen = new Set<THREE.Object3D>();
+  const reveal = (start: THREE.Object3D): void => {
+    let cur: THREE.Object3D | null = start;
+    while (cur) {
+      if (!cur.visible && !seen.has(cur)) {
+        seen.add(cur);
+        saved.push({ obj: cur, visible: cur.visible });
+        cur.visible = true;
+      }
+      cur = cur.parent;
+    }
+  };
+  if (root) reveal(root);
+  for (const obj of slice) reveal(obj);
+  return saved;
+}
+
+/**
+ * Single serialized warm-up queue stepped strictly from Engine's own frame loop
+ * (the XR session loop in immersive mode, the desktop render loop otherwise).
+ *
+ * Ruling 538js invariants:
+ * - Zero `window` timers, frame callbacks, or idle callbacks — only `stepFrame()` paces work.
+ * - At most ONE small slice per `frameToken` across all deferred-object jobs and room slots.
+ * - Two-phase cross-frame execution: `compileAsync` is dispatched on frame F and awaited across
+ *   frames before `initializeObjectTextures` + `runWarmupJitDraw` execute on a later frame F+k.
+ */
+export class EngineWarmupQueue {
+  private deferredJobs: DeferredWarmupJob[] = [];
+  private roomSlots = new Map<string, RoomSlotState>();
+  private pendingCompile: PendingCompileSlice | null = null;
+  private lastSteppedFrameToken = -1;
+  private totalCompileSlices = 0;
+  private totalJitSlices = 0;
+
+  enqueueDeferredObject(
+    root: THREE.Object3D,
+    opts?: EngineDeferredWarmupOptions,
+  ): Promise<void> {
+    const meshes = collectUniqueMaterialMeshes(root);
+    if (meshes.length === 0) return Promise.resolve();
+    const passes: readonly EngineDeferredWarmupPass[] =
+      opts?.passes && opts.passes.length > 0 ? opts.passes : [{ batchSize: 1 }];
+    return new Promise<void>((resolve) => {
+      this.deferredJobs.push({
+        root,
+        meshes,
+        passes,
+        passIndex: 0,
+        cursor: 0,
+        passStarted: false,
+        resolve,
+      });
+    });
+  }
+
+  getStats(): EngineWarmupStats {
+    return {
+      pendingDeferredJobs: this.deferredJobs.length,
+      hasPendingCompile: this.pendingCompile !== null,
+      totalCompileSlices: this.totalCompileSlices,
+      totalJitSlices: this.totalJitSlices,
+      idle: this.deferredJobs.length === 0 && this.pendingCompile === null,
+    };
+  }
+
+  reset(): void {
+    const dangling = this.deferredJobs;
+    this.deferredJobs = [];
+    this.roomSlots.clear();
+    this.pendingCompile = null;
+    this.lastSteppedFrameToken = -1;
+    for (const job of dangling) {
+      job.resolve();
+    }
+  }
+
+  stepFrame(ctx: EngineWarmupStepContext): EngineWarmupStepResult {
+    if (this.lastSteppedFrameToken === ctx.frameToken) {
+      return {
+        phase: 'skipped',
+        compiledThisFrame: 0,
+        jitThisFrame: 0,
+        pendingDeferredJobs: this.deferredJobs.length,
+      };
+    }
+
+    const hasMainTarget = Boolean(ctx.warmupTarget);
+
+    // Phase B: finish a previously dispatched compileAsync slice on a LATER frame once ready.
+    if (this.pendingCompile !== null) {
+      const pending = this.pendingCompile;
+      const targetMatches =
+        pending.requiresMainTarget === hasMainTarget ||
+        (pending.requiresMainTarget && !hasMainTarget && ctx.allowMainTargetFallback === true);
+      if (!targetMatches) {
+        return {
+          phase: 'waiting',
+          compiledThisFrame: 0,
+          jitThisFrame: 0,
+          pendingDeferredJobs: this.deferredJobs.length,
+        };
+      }
+      if (!pending.done) {
+        this.lastSteppedFrameToken = ctx.frameToken;
+        return {
+          phase: 'waiting',
+          compiledThisFrame: 0,
+          jitThisFrame: 0,
+          pendingDeferredJobs: this.deferredJobs.length,
+        };
+      }
+
+      this.pendingCompile = null;
+      this.lastSteppedFrameToken = ctx.frameToken;
+      this.runPhaseBJit(pending, ctx);
+      this.totalJitSlices += 1;
+      return {
+        phase: 'jit',
+        compiledThisFrame: 0,
+        jitThisFrame: pending.slice.length,
+        pendingDeferredJobs: this.deferredJobs.length,
+      };
+    }
+
+    // Phase A (priority 1): deferred-object warm-up jobs (offscreen post-render only).
+    if (!hasMainTarget && this.deferredJobs.length > 0) {
+      const started = this.startNextDeferredCompileSlice(ctx);
+      if (started > 0) {
+        this.lastSteppedFrameToken = ctx.frameToken;
+        this.totalCompileSlices += 1;
+        return {
+          phase: 'compile',
+          compiledThisFrame: started,
+          jitThisFrame: 0,
+          pendingDeferredJobs: this.deferredJobs.length,
+        };
+      }
+    }
+
+    // Phase A (priority 2): active behind-the-door room-warmup slots.
+    const slots = ctx.activeRoomSlots;
+    if (slots && slots.length > 0) {
+      for (const req of slots) {
+        if (Boolean(req.requiresMainTarget) !== hasMainTarget) continue;
+        const started = this.startNextRoomSlotCompileSlice(req, ctx);
+        if (started > 0) {
+          this.lastSteppedFrameToken = ctx.frameToken;
+          this.totalCompileSlices += 1;
+          return {
+            phase: 'compile',
+            compiledThisFrame: started,
+            jitThisFrame: 0,
+            pendingDeferredJobs: this.deferredJobs.length,
+          };
+        }
+      }
+    }
+
+    return {
+      phase: 'idle',
+      compiledThisFrame: 0,
+      jitThisFrame: 0,
+      pendingDeferredJobs: this.deferredJobs.length,
+    };
+  }
+
+  private runPhaseBJit(pending: PendingCompileSlice, ctx: EngineWarmupStepContext): void {
+    const savedVis = pending.revealRoot
+      ? revealHiddenAncestors(pending.revealRoot, pending.slice)
+      : [];
+    const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+    const inXr = ctx.renderer.xr?.isPresenting === true;
+    try {
+      pending.onBeforeSlice?.();
+      for (const obj of pending.slice) {
+        if (obj.layers.mask === 0) {
+          savedMasks.push({ obj, mask: obj.layers.mask });
+          obj.layers.mask = ctx.camera.layers.mask;
+        }
+        initializeObjectTextures(ctx.renderer, obj);
+      }
+      // On desktop, Sampler renders into an offscreen WebGLRenderTarget matching `getWarmupTarget()`.
+      // In immersive XR, Three.js renders directly to the XR framebuffer (`renderTarget === null`),
+      // so Phase A `compileAsync` already compiled the exact XR shader variant; running an offscreen
+      // WebGLRenderTarget JIT draw in XR would compile a second unused shader variant on Phase B.
+      if (!inXr) {
+        runWarmupJitDraw(
+          ctx.renderer,
+          ctx.scene,
+          ctx.camera,
+          pending.slice,
+          pending.allowHiddenAncestors,
+          pending.requiresMainTarget ? ctx.warmupTarget : null,
+        );
+      }
+    } catch {
+      // Ignore transient warmup errors; Three.js compiles/uploads on first draw.
+    } finally {
+      pending.onAfterSlice?.();
+      for (const entry of savedMasks) {
+        entry.obj.layers.mask = entry.mask;
+      }
+      for (const entry of savedVis) {
+        entry.obj.visible = entry.visible;
+      }
+    }
+    pending.onComplete(ctx.renderer);
+  }
+
+  private dispatchCompileAsync(
+    slice: THREE.Object3D[],
+    revealRoot: THREE.Object3D | null,
+    allowHiddenAncestors: boolean,
+    requiresMainTarget: boolean,
+    onBeforeSlice: (() => void) | undefined,
+    onAfterSlice: (() => void) | undefined,
+    onComplete: (renderer: WarmupRendererLike) => void,
+    ctx: EngineWarmupStepContext,
+  ): void {
+    const pending: PendingCompileSlice = {
+      slice,
+      done: false,
+      requiresMainTarget,
+      revealRoot,
+      allowHiddenAncestors,
+      onBeforeSlice,
+      onAfterSlice,
+      onComplete,
+    };
+    this.pendingCompile = pending;
+
+    const savedVis = revealRoot ? revealHiddenAncestors(revealRoot, slice) : [];
+    const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+    const promises: Array<Promise<unknown>> = [];
+    const inXr = ctx.renderer.xr?.isPresenting === true;
+    const prevTarget =
+      !inXr && typeof ctx.renderer.getRenderTarget === 'function'
+        ? ctx.renderer.getRenderTarget()
+        : null;
+    const boundOffscreenTarget = !inXr && typeof ctx.renderer.setRenderTarget === 'function';
+    try {
+      if (boundOffscreenTarget) {
+        ctx.renderer.setRenderTarget!(requiresMainTarget ? (ctx.warmupTarget ?? null) : getWarmupTarget());
+      }
+      onBeforeSlice?.();
+      for (const obj of slice) {
+        if (obj.layers.mask === 0) {
+          savedMasks.push({ obj, mask: obj.layers.mask });
+          obj.layers.mask = ctx.camera.layers.mask;
+        }
+        if (typeof ctx.renderer.compileAsync === 'function') {
+          const p = ctx.renderer.compileAsync(obj, ctx.camera, ctx.scene);
+          if (p && typeof (p as Promise<unknown>).then === 'function') {
+            promises.push(p);
+          }
+        } else if (typeof ctx.renderer.compile === 'function') {
+          ctx.renderer.compile(obj, ctx.camera, ctx.scene);
+        }
+      }
+    } catch {
+      // Ignore transient compile errors; Three.js compiles on first draw.
+    } finally {
+      onAfterSlice?.();
+      if (boundOffscreenTarget) {
+        ctx.renderer.setRenderTarget!(prevTarget);
+      }
+      for (const entry of savedMasks) {
+        entry.obj.layers.mask = entry.mask;
+      }
+      for (const entry of savedVis) {
+        entry.obj.visible = entry.visible;
+      }
+    }
+
+    if (promises.length === 0) {
+      pending.done = true;
+    } else {
+      void Promise.all(promises).then(
+        () => {
+          pending.done = true;
+        },
+        () => {
+          pending.done = true;
+        },
+      );
+    }
+  }
+
+  private startNextDeferredCompileSlice(ctx: EngineWarmupStepContext): number {
+    while (this.deferredJobs.length > 0) {
+      const job = this.deferredJobs[0];
+      while (job.passIndex < job.passes.length) {
+        const pass = job.passes[job.passIndex];
+        if (!job.passStarted) {
+          if (pass.shouldRun && !pass.shouldRun()) {
+            job.passIndex += 1;
+            job.cursor = 0;
+            continue;
+          }
+          job.passStarted = true;
+        }
+        if (job.cursor >= job.meshes.length) {
+          job.passIndex += 1;
+          job.cursor = 0;
+          job.passStarted = false;
+          continue;
+        }
+
+        const step = Math.max(1, pass.batchSize ?? 1);
+        const end = Math.min(job.meshes.length, job.cursor + step);
+        const slice = job.meshes.slice(job.cursor, end);
+        job.cursor = end;
+
+        this.dispatchCompileAsync(
+          slice,
+          job.root,
+          false,
+          false,
+          pass.onBeforeSlice,
+          pass.onAfterSlice,
+          () => {
+            if (job.cursor >= job.meshes.length) {
+              job.passIndex += 1;
+              job.cursor = 0;
+              job.passStarted = false;
+              while (job.passIndex < job.passes.length) {
+                const nextPass = job.passes[job.passIndex];
+                if (nextPass.shouldRun && !nextPass.shouldRun()) {
+                  job.passIndex += 1;
+                  continue;
+                }
+                break;
+              }
+              if (job.passIndex >= job.passes.length) {
+                const idx = this.deferredJobs.indexOf(job);
+                if (idx >= 0) this.deferredJobs.splice(idx, 1);
+                job.resolve();
+              }
+            }
+          },
+          ctx,
+        );
+        return slice.length;
+      }
+
+      // All passes skipped or empty — resolve immediately and check next job.
+      this.deferredJobs.shift();
+      job.resolve();
+    }
+    return 0;
+  }
+
+  private getOrCreateRoomSlot(id: string): RoomSlotState {
+    let state = this.roomSlots.get(id);
+    if (!state) {
+      state = {
+        queue: [],
+        cursor: 0,
+        warmedLightSig: null,
+        warmedObjectKeys: new WeakMap<THREE.Object3D, string>(),
+        jitWarmedKeys: new Set<string>(),
+      };
+      this.roomSlots.set(id, state);
+    }
+    return state;
+  }
+
+  private startNextRoomSlotCompileSlice(
+    req: EngineRoomWarmupSlotRequest,
+    ctx: EngineWarmupStepContext,
+  ): number {
+    const state = this.getOrCreateRoomSlot(req.id);
+    const hiddenNames = req.hiddenNames ?? [];
+    const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
+    const envMapOnly = req.envMapOnly === true;
+
+    let sig = '';
+    try {
+      req.onBeforeSlice?.();
+      sig = visibleLightSignature(ctx.scene, ctx.camera);
+    } finally {
+      req.onAfterSlice?.();
+    }
+
+    if (state.warmedLightSig !== sig) {
+      state.queue = collectWarmupMeshesForAreas(ctx.worldRoot, req.areaIds, hiddenNames, envMapOnly);
+      state.cursor = 0;
+      state.warmedLightSig = sig;
+      state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
+      state.jitWarmedKeys.clear();
+    } else if (state.cursor >= state.queue.length) {
+      const fresh = collectWarmupMeshesForAreas(
+        ctx.worldRoot,
+        req.areaIds,
+        hiddenNames,
+        envMapOnly,
+      ).filter((obj) => {
+        const prevKey = state.warmedObjectKeys.get(obj);
+        return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
+      });
+      if (fresh.length > 0) {
+        state.queue = fresh;
+        state.cursor = 0;
+      }
+    }
+
+    if (state.cursor >= state.queue.length) return 0;
+
+    const batchSize = Math.max(1, req.batchSize);
+    const slice: THREE.Object3D[] = [];
+    let needsHidden = false;
+    while (state.cursor < state.queue.length && slice.length < batchSize) {
+      const obj = state.queue[state.cursor];
+      state.cursor += 1;
+      const isNamedHidden = hiddenNameSet !== null && hiddenNameSet.has(obj.name);
+      if (!obj.visible && !isNamedHidden) {
+        state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
+        continue;
+      }
+      slice.push(obj);
+      if (isNamedHidden) needsHidden = true;
+    }
+
+    if (slice.length === 0) return 0;
+
+    this.dispatchCompileAsync(
+      slice,
+      null,
+      needsHidden,
+      Boolean(req.requiresMainTarget),
+      req.onBeforeSlice,
+      req.onAfterSlice,
+      () => {
+        for (const obj of slice) {
+          state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
+          state.jitWarmedKeys.add(meshVariantKey(obj));
+        }
+      },
+      ctx,
+    );
+    return slice.length;
   }
 }
