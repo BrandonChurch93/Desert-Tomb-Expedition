@@ -2361,7 +2361,7 @@ export class Engine {
         // of twice (K=29 in Pillars then K=14 on Bridge entry). Still/diagnostic/custom cameras run unconditionally.
         const allowGalleryEnvCapture =
           Boolean(this.activePhase3View || this.readingTestView || this.customCamera) ||
-          cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2] - 2.0;
+          cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2];
         if (allowGalleryEnvCapture) {
           this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
         }
