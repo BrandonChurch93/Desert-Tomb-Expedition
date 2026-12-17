@@ -826,7 +826,7 @@ varying vec3 vCampWorldPos;`
 uniform float uCampNightBlend;`,
       )
       .replace(
-        '#include <dithering_fragment>',
+        mode === 'cliff' ? '#include <dithering_fragment>' : '#include <tonemapping_fragment>',
         mode === 'cliff'
           ? `if (uCampNightBlend > 0.001) {
   float cliffLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
@@ -838,22 +838,22 @@ uniform float uCampNightBlend;`,
           : mode === 'pebbles'
             ? `if (uCampNightBlend > 0.001) {
   float pebbleLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
-  float moonLuma = clamp(pebbleLuma * 0.35 + 0.009, 0.008, 0.036);
+  float moonLuma = clamp(pebbleLuma * 0.28 + 0.009, 0.008, 0.036);
   vec3 moonPebble = moonLuma * vec3(0.64, 0.76, 1.04);
   float lampReach = 1.0 - smoothstep(0.6, uCampLampRange, distance(vCampWorldPos, uCampLampPos));
-  vec3 nightPebble = mix(moonPebble, gl_FragColor.rgb * 0.78, lampReach);
+  vec3 nightPebble = mix(moonPebble, gl_FragColor.rgb * 0.72, lampReach);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, nightPebble, uCampNightBlend);
 }
-#include <dithering_fragment>`
+#include <tonemapping_fragment>`
             : `if (uCampNightBlend > 0.001) {
   float propLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
-  float moonLuma = clamp(propLuma * 0.16 + 0.008, 0.007, 0.038);
+  float moonLuma = clamp(propLuma * 0.14 + 0.008, 0.007, 0.036);
   vec3 moonProp = moonLuma * vec3(0.64, 0.78, 1.12);
   float lampReach = 1.0 - smoothstep(0.6, uCampLampRange, distance(vCampWorldPos, uCampLampPos));
   vec3 nightProp = mix(moonProp, gl_FragColor.rgb * 0.58, lampReach);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, nightProp, uCampNightBlend);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
       );
   };
   return nightBlendUniform;

@@ -235,7 +235,7 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     const mockPebbleShader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: '#include <common>\n#include <begin_vertex>',
-      fragmentShader: '#include <common>\n#include <dithering_fragment>',
+      fragmentShader: '#include <common>\n#include <tonemapping_fragment>',
     };
     pebbleMat.onBeforeCompile(mockPebbleShader as never, {} as never);
     expect(mockPebbleShader.vertexShader).toContain('vCampWorldPos');
@@ -247,7 +247,7 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     const mockPropShader = {
       uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: '#include <common>\n#include <begin_vertex>',
-      fragmentShader: '#include <common>\n#include <dithering_fragment>',
+      fragmentShader: '#include <common>\n#include <tonemapping_fragment>',
     };
     propMat.onBeforeCompile(mockPropShader as never, {} as never);
     expect(mockPropShader.vertexShader).toContain('vCampWorldPos');
