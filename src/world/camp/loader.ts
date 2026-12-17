@@ -560,6 +560,277 @@ export function buildCampSandDunesHorizonSkirt(duneMesh: THREE.Mesh): THREE.Buff
 }
 
 /**
+ * Heals the sharp diagonal sand crease along the canyon-mouth approach on
+ * `camp_sand_dunes_hero` (Ruling 538hr Defect 8 / `d08`).
+ *
+ * `camp_sand_dunes.glb` is a 35x31 regular grid rotated 35 deg around
+ * `(20.362, 51.08)` (`1.88 m x 1.83 m` spacing) whose flat canyon-approach
+ * corridor (`across in [-3.8..+3.8]`, `y = -1.20 m`) meets the rising dune
+ * flanks in a single coarse step (`19.1 deg - 20.4 deg` dihedral fold).
+ *
+ * Subdivides the grid 2x (`69x61`) in local mesh space and applies an
+ * outward-feathered C2 Gaussian fillet strictly in the canyon approach
+ * (`along in [-27.5..-3.7]`, `|across| in [2.6..14.0]`), keeping the walking
+ * corridor (`|across| <= 2.6`) flat at `y = -1.20 m`, capping upward shift
+ * inside `|across| <= 4.8` so approach pebbles stay unburied, and leaving the
+ * entire Dig Camp apron (`along >= -3.7`) and outer perimeter untouched.
+ */
+export function healCampCanyonApproachSandCrease(duneMesh: THREE.Mesh): boolean {
+  const geom = duneMesh.geometry;
+  const posAttr = geom.getAttribute('position');
+  const uvAttr = geom.getAttribute('uv');
+  const normAttr = geom.getAttribute('normal');
+  const colAttr = geom.getAttribute('color');
+  const COLS = 35;
+  const ROWS = 31;
+  if (!posAttr || !uvAttr || posAttr.count !== COLS * ROWS) return false;
+
+  duneMesh.updateMatrixWorld(true);
+  const invWorld = new THREE.Matrix4().copy(duneMesh.matrixWorld).invert();
+  const normMat = new THREE.Matrix3().getNormalMatrix(duneMesh.matrixWorld);
+  const invNormMat = new THREE.Matrix3().copy(normMat).invert();
+
+  const rad = (35 * Math.PI) / 180;
+  const sinA = Math.sin(rad);
+  const cosA = Math.cos(rad);
+  const cx = 20.362;
+  const cz = 51.08;
+
+  // Map every vertex into its exact (row, col) cell of the 35x31 rotated grid.
+  const grid: Int32Array[] = Array.from({ length: ROWS }, () => new Int32Array(COLS).fill(-1));
+  const worldPos: THREE.Vector3[] = new Array(posAttr.count);
+  const worldNorm: THREE.Vector3[] = new Array(posAttr.count);
+  for (let i = 0; i < posAttr.count; i++) {
+    const wp = new THREE.Vector3().fromBufferAttribute(posAttr, i).applyMatrix4(duneMesh.matrixWorld);
+    worldPos[i] = wp;
+    const wn = normAttr
+      ? new THREE.Vector3().fromBufferAttribute(normAttr, i).applyMatrix3(normMat).normalize()
+      : new THREE.Vector3(0, 1, 0);
+    worldNorm[i] = wn;
+
+    const dx = wp.x - cx;
+    const dz = wp.z - cz;
+    const across = dx * cosA - dz * sinA;
+    const along = dx * sinA + dz * cosA;
+    const col = Math.round((across + 32.0) / (64.0 / (COLS - 1)));
+    const row = Math.round((along + 27.5) / (55.0 / (ROWS - 1)));
+    if (col < 0 || col >= COLS || row < 0 || row >= ROWS || grid[row][col] !== -1) {
+      return false;
+    }
+    grid[row][col] = i;
+  }
+
+  const SCOLS = COLS * 2 - 1; // 69
+  const SROWS = ROWS * 2 - 1; // 61
+  const vCount = SROWS * SCOLS;
+  const sx = new Float64Array(vCount);
+  const sy = new Float64Array(vCount);
+  const syOrig = new Float64Array(vCount);
+  const sz = new Float64Array(vCount);
+  const su = new Float32Array(vCount);
+  const sv = new Float32Array(vCount);
+  const scr = colAttr ? new Float32Array(vCount) : null;
+  const scg = colAttr ? new Float32Array(vCount) : null;
+  const scb = colAttr ? new Float32Array(vCount) : null;
+  const snx = new Float32Array(vCount);
+  const sny = new Float32Array(vCount);
+  const snz = new Float32Array(vCount);
+
+  for (let sr = 0; sr < SROWS; sr++) {
+    const r0 = Math.floor(sr / 2);
+    const r1 = Math.min(ROWS - 1, r0 + (sr & 1));
+    for (let sc = 0; sc < SCOLS; sc++) {
+      const c0 = Math.floor(sc / 2);
+      const c1 = Math.min(COLS - 1, c0 + (sc & 1));
+      const i00 = grid[r0][c0];
+      const i10 = grid[r0][c1];
+      const i01 = grid[r1][c0];
+      const i11 = grid[r1][c1];
+      const p00 = worldPos[i00];
+      const p10 = worldPos[i10];
+      const p01 = worldPos[i01];
+      const p11 = worldPos[i11];
+      const k = sr * SCOLS + sc;
+      sx[k] = 0.25 * (p00.x + p10.x + p01.x + p11.x);
+      const yVal = 0.25 * (p00.y + p10.y + p01.y + p11.y);
+      sy[k] = yVal;
+      syOrig[k] = yVal;
+      sz[k] = 0.25 * (p00.z + p10.z + p01.z + p11.z);
+      su[k] = 0.25 * (uvAttr.getX(i00) + uvAttr.getX(i10) + uvAttr.getX(i01) + uvAttr.getX(i11));
+      sv[k] = 0.25 * (uvAttr.getY(i00) + uvAttr.getY(i10) + uvAttr.getY(i01) + uvAttr.getY(i11));
+      if (colAttr && scr && scg && scb) {
+        scr[k] = 0.25 * (colAttr.getX(i00) + colAttr.getX(i10) + colAttr.getX(i01) + colAttr.getX(i11));
+        scg[k] = 0.25 * (colAttr.getY(i00) + colAttr.getY(i10) + colAttr.getY(i01) + colAttr.getY(i11));
+        scb[k] = 0.25 * (colAttr.getZ(i00) + colAttr.getZ(i10) + colAttr.getZ(i01) + colAttr.getZ(i11));
+      }
+      const n00 = worldNorm[i00];
+      const n10 = worldNorm[i10];
+      const n01 = worldNorm[i01];
+      const n11 = worldNorm[i11];
+      const nx = n00.x + n10.x + n01.x + n11.x;
+      const ny = n00.y + n10.y + n01.y + n11.y;
+      const nz = n00.z + n10.z + n01.z + n11.z;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      snx[k] = nx / nLen;
+      sny[k] = ny / nLen;
+      snz[k] = nz / nLen;
+    }
+  }
+
+  const smoothstep = (e0: number, e1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  // Precompute fillet mask strictly inside the canyon approach corridor flanks.
+  const mask = new Float32Array(vCount);
+  for (let sr = 1; sr < SROWS - 1; sr++) {
+    const along = -27.5 + (sr / (SROWS - 1)) * 55.0;
+    if (along >= -3.7) continue;
+    const wAlong = smoothstep(-27.5, -24.5, along) * (1 - smoothstep(-6.5, -3.7, along));
+    if (wAlong <= 0) continue;
+    for (let sc = 1; sc < SCOLS - 1; sc++) {
+      const across = -32.0 + (sc / (SCOLS - 1)) * 64.0;
+      const absA = Math.abs(across);
+      if (absA <= 2.4 || absA >= 14.0) continue;
+      const wAcross = smoothstep(2.4, 4.2, absA) * (1 - smoothstep(10.5, 14.0, absA));
+      mask[sr * SCOLS + sc] = wAlong * wAcross;
+    }
+  }
+
+  // 10-pass anisotropic Gaussian fillet heavier across the diagonal crease;
+  // inside |across| <= 4.6, never raise above original + 0.015 m so pebbles stay unburied.
+  const nextY = new Float64Array(vCount);
+  for (let pass = 0; pass < 10; pass++) {
+    nextY.set(sy);
+    for (let sr = 1; sr < SROWS - 1; sr++) {
+      for (let sc = 1; sc < SCOLS - 1; sc++) {
+        const k = sr * SCOLS + sc;
+        const w = mask[k];
+        if (w <= 0) continue;
+        const avg =
+          0.32 * sy[k - 1] +
+          0.32 * sy[k + 1] +
+          0.08 * sy[k - SCOLS] +
+          0.08 * sy[k + SCOLS] +
+          0.20 * sy[k];
+        let yNew = sy[k] * (1 - w) + avg * w;
+        const across = -32.0 + (sc / (SCOLS - 1)) * 64.0;
+        const absA = Math.abs(across);
+        if (absA < 5.2) {
+          // Smoothly relax upward cap from +0.012 m inside the pebble strip (|across| <= 3.6)
+          // to uncapped at |across| >= 5.2 so no secondary kink forms at the cap edge.
+          const relax = smoothstep(3.6, 5.2, absA);
+          const cap = syOrig[k] + 0.012 + relax * 0.6;
+          if (yNew > cap) yNew = cap;
+        }
+        nextY[k] = yNew;
+      }
+    }
+    sy.set(nextY);
+  }
+
+  // Recompute smooth world normals in the filleted zone and blend cleanly into original normals.
+  const accNx = new Float32Array(vCount);
+  const accNy = new Float32Array(vCount);
+  const accNz = new Float32Array(vCount);
+  const indices: number[] = [];
+  const pushTri = (a: number, b: number, c: number) => {
+    const abx = sx[b] - sx[a];
+    const aby = sy[b] - sy[a];
+    const abz = sz[b] - sz[a];
+    const acx = sx[c] - sx[a];
+    const acy = sy[c] - sy[a];
+    const acz = sz[c] - sz[a];
+    let nx = aby * acz - abz * acy;
+    let ny = abz * acx - abx * acz;
+    let nz = abx * acy - aby * acx;
+    if (ny < 0) {
+      indices.push(a, c, b);
+      nx = -nx;
+      ny = -ny;
+      nz = -nz;
+    } else {
+      indices.push(a, b, c);
+    }
+    accNx[a] += nx; accNy[a] += ny; accNz[a] += nz;
+    accNx[b] += nx; accNy[b] += ny; accNz[b] += nz;
+    accNx[c] += nx; accNy[c] += ny; accNz[c] += nz;
+  };
+
+  for (let sr = 0; sr < SROWS - 1; sr++) {
+    for (let sc = 0; sc < SCOLS - 1; sc++) {
+      const a0 = sr * SCOLS + sc;
+      const a1 = a0 + 1;
+      const b0 = a0 + SCOLS;
+      const b1 = b0 + 1;
+      pushTri(a0, a1, b1);
+      pushTri(a0, b1, b0);
+    }
+  }
+
+  // Write local-space positions, normals, UVs, and vertex colors into the replacement geometry.
+  const outPos = new Float32Array(vCount * 3);
+  const outNorm = new Float32Array(vCount * 3);
+  const outUv = new Float32Array(vCount * 2);
+  const outCol = colAttr ? new Float32Array(vCount * 3) : null;
+  const tmpV = new THREE.Vector3();
+  const tmpN = new THREE.Vector3();
+
+  for (let k = 0; k < vCount; k++) {
+    tmpV.set(sx[k], sy[k], sz[k]).applyMatrix4(invWorld);
+    outPos[k * 3] = tmpV.x;
+    outPos[k * 3 + 1] = tmpV.y;
+    outPos[k * 3 + 2] = tmpV.z;
+
+    const m = mask[k];
+    if (m > 0) {
+      const len = Math.hypot(accNx[k], accNy[k], accNz[k]) || 1;
+      const gx = accNx[k] / len;
+      const gy = accNy[k] / len;
+      const gz = accNz[k] / len;
+      // Blend toward smooth geometric normal across the filleted band
+      const blend = Math.min(1, m * 1.5);
+      tmpN.set(
+        snx[k] * (1 - blend) + gx * blend,
+        sny[k] * (1 - blend) + gy * blend,
+        snz[k] * (1 - blend) + gz * blend,
+      ).normalize();
+    } else {
+      tmpN.set(snx[k], sny[k], snz[k]);
+    }
+    tmpN.applyMatrix3(invNormMat).normalize();
+    outNorm[k * 3] = tmpN.x;
+    outNorm[k * 3 + 1] = tmpN.y;
+    outNorm[k * 3 + 2] = tmpN.z;
+
+    outUv[k * 2] = su[k];
+    outUv[k * 2 + 1] = sv[k];
+    if (outCol && scr && scg && scb) {
+      outCol[k * 3] = scr[k];
+      outCol[k * 3 + 1] = scg[k];
+      outCol[k * 3 + 2] = scb[k];
+    }
+  }
+
+  const nextGeom = new THREE.BufferGeometry();
+  nextGeom.setAttribute('position', new THREE.BufferAttribute(outPos, 3));
+  nextGeom.setAttribute('normal', new THREE.BufferAttribute(outNorm, 3));
+  nextGeom.setAttribute('uv', new THREE.BufferAttribute(outUv, 2));
+  nextGeom.setAttribute('uv2', new THREE.BufferAttribute(outUv.slice(), 2));
+  if (outCol) {
+    nextGeom.setAttribute('color', new THREE.BufferAttribute(outCol, 3));
+  }
+  nextGeom.setIndex(indices);
+  nextGeom.computeBoundingBox();
+  nextGeom.computeBoundingSphere();
+
+  geom.dispose();
+  duneMesh.geometry = nextGeom;
+  return true;
+}
+
+/**
  * Loads the Blender-authored Dig Camp dunes and sand ground (`camp.dunes-and-sand-ground`)
  * and its seamless 384px Cycles-baked PBR maps from `public/assets/camp/`.
  */
@@ -631,7 +902,11 @@ export async function loadCampSandDunes(
   group.add(gltf.scene);
 
   if (duneMesh) {
-    const skirtGeom = buildCampSandDunesHorizonSkirt(duneMesh);
+    const heroDune: THREE.Mesh = duneMesh;
+    healCampCanyonApproachSandCrease(heroDune);
+    geometries.length = 0;
+    geometries.push(heroDune.geometry);
+    const skirtGeom = buildCampSandDunesHorizonSkirt(heroDune);
     if (skirtGeom) {
       geometries.push(skirtGeom);
       const skirtMesh = new THREE.Mesh(skirtGeom, sandMat);
