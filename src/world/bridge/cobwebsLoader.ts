@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { resolveHostedAssetUrl } from '../../core/assetUrl';
 
 /**
  * Deferred static WebP loader for Blade Bridge corner cobwebs & upper-column wisps
@@ -43,7 +44,7 @@ export async function loadBridgeCobwebsAsset(
 
   let texture: THREE.Texture;
   try {
-    texture = await loadTexture(BRIDGE_COBWEBS_ASSET_URL);
+    texture = await loadTexture(resolveHostedAssetUrl(BRIDGE_COBWEBS_ASSET_URL));
   } catch {
     return null;
   }
@@ -58,6 +59,7 @@ export async function loadBridgeCobwebsAsset(
   cobwebMat.alphaTest = 0.002;
   cobwebMat.needsUpdate = true;
 
+  cobwebMesh.visible = true;
   cobwebMesh.userData = {
     ...cobwebMesh.userData,
     isStandIn: false,

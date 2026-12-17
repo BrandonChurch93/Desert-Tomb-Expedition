@@ -877,9 +877,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 }
               });
             }
-            // Restore subtle lower-corner thread cobwebs and crumbly foreground entry brink slabs (visible in S06)
-            const cobwebMesh = geom.allMeshes.find((m) => m.name === 'bridge_cobwebs');
-            if (cobwebMesh) cobwebMesh.visible = true;
+            // Restore crumbly foreground entry brink slabs (visible in S06).
+            // bridge_cobwebs stays hidden until loadBridgeCobwebsAsset binds its RGBA silk map (Ruling 538jb B1).
             const entryBrinkMesh = geom.allMeshes.find((m) => m.name === 'bridge_entry_brink');
             if (entryBrinkMesh) entryBrinkMesh.visible = true;
             return true;
@@ -985,6 +984,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             }
             if (cobwebs) {
               for (const d of cobwebs.disposables) extraDisposables.push(d);
+              materials.setFireEnvScale(lastFireFactor);
             }
             if (entryBrink) {
               for (const d of entryBrink.disposables) extraDisposables.push(d);

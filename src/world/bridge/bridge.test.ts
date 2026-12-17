@@ -413,4 +413,19 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
     bridge.dispose();
   });
+
+  it('Ruling 538jb B1: keeps cobweb.opacity at 0 while cobweb.map is null so untextured quads never show', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'rough' });
+    const cobwebMesh = bridge.meshes.find((m) => m.name === 'bridge_cobwebs')!;
+    const cobwebMat = cobwebMesh.material as THREE.MeshBasicMaterial;
+    expect(cobwebMat.map).toBeNull();
+    expect(cobwebMat.opacity).toBe(0);
+
+    // Lighting up fires while untextured must keep opacity at 0
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => true), 1);
+    bridge.update(1.5);
+    expect(cobwebMat.opacity).toBe(0);
+
+    bridge.dispose();
+  });
 });
