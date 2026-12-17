@@ -67,6 +67,7 @@ export function collectWarmupMeshesForAreas(
   worldRoot: THREE.Object3D,
   areaIds: readonly string[],
   hiddenNames: readonly string[] = [],
+  envMapOnly = false,
 ): THREE.Object3D[] {
   const targetSet = new Set(areaIds);
   const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
@@ -95,6 +96,7 @@ export function collectWarmupMeshesForAreas(
         let hasNewKey = false;
         for (const m of mats) {
           if (!m) continue;
+          if (envMapOnly && !(m as THREE.MeshStandardMaterial).envMap) continue;
           const key = `${m.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
           if (!seenKeys.has(key)) {
             seenKeys.add(key);
@@ -332,6 +334,7 @@ export class RoomWarmupQueue {
   private readonly batchSize: number;
   private readonly hiddenNames: readonly string[];
   private readonly hiddenNameSet: ReadonlySet<string>;
+  private readonly envMapOnly: boolean;
   private queue: THREE.Object3D[] = [];
   private cursor = 0;
   private warmedLightSig: string | null = null;
@@ -342,11 +345,13 @@ export class RoomWarmupQueue {
     areaIds: readonly string[] = PILLARS_FAR_DOOR_WARMUP_AREAS,
     batchSize: number = DEFAULT_WARMUP_BATCH_SIZE,
     hiddenNames: readonly string[] = [],
+    envMapOnly = false,
   ) {
     this.areaIds = areaIds;
     this.batchSize = Math.max(1, batchSize);
     this.hiddenNames = hiddenNames;
     this.hiddenNameSet = new Set(hiddenNames);
+    this.envMapOnly = envMapOnly;
   }
 
   /** Resets queue state (e.g. on scene rebuild or disposal). */
@@ -378,13 +383,13 @@ export class RoomWarmupQueue {
   ): RoomWarmupStepResult {
     const sig = visibleLightSignature(scene, camera);
     if (this.warmedLightSig !== sig) {
-      this.queue = collectWarmupMeshesForAreas(worldRoot, this.areaIds, this.hiddenNames);
+      this.queue = collectWarmupMeshesForAreas(worldRoot, this.areaIds, this.hiddenNames, this.envMapOnly);
       this.cursor = 0;
       this.warmedLightSig = sig;
       this.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
       this.jitWarmedKeys.clear();
     } else if (this.cursor >= this.queue.length) {
-      const fresh = collectWarmupMeshesForAreas(worldRoot, this.areaIds, this.hiddenNames).filter((obj) => {
+      const fresh = collectWarmupMeshesForAreas(worldRoot, this.areaIds, this.hiddenNames, this.envMapOnly).filter((obj) => {
         const prevKey = this.warmedObjectKeys.get(obj);
         return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
       });
