@@ -225,13 +225,112 @@ describe('EscapePointLightBudgetController (Ruling 538ax)', () => {
     );
 
     expect(compiled).toEqual([mEsc, mGal, mRamp]);
-    expect(offscreenRenders).toBe(3);
-    expect(readPixelsCalls).toBe(3);
+    expect(offscreenRenders).toBe(1);
+    expect(readPixelsCalls).toBe(0);
     expect(currentRt).toEqual({ id: 'mainLinear' });
     expect(mRamp.layers.mask).toBe(0);
     expect(escapeRoot.visible).toBe(false);
     expect(light.visible).toBe(true);
     expect(light.layers.mask).toBe(1);
+    expect(handle.getRemaining()).toBe(0);
+    expect(handle.driver.parent).toBeNull();
+
+    handle.dispose();
+  });
+
+  it('warms escape-only programs strictly 1 per frame during standing lid-open frames after skipping the first 2 frames (Ruling 538eg)', () => {
+    const scene = new THREE.Scene();
+    const hostRoot = new THREE.Group();
+    const escapeRoot = new THREE.Group();
+    escapeRoot.visible = false;
+    scene.add(hostRoot, escapeRoot);
+
+    const mInitial = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    escapeRoot.add(mInitial);
+
+    const mLid1 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    const mLid2 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    const mLid3 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial());
+    const fxGroup = new THREE.Group();
+    fxGroup.visible = false;
+    fxGroup.add(mLid1, mLid2, mLid3);
+    scene.add(fxGroup);
+
+    const handle = createEscapeInPassWarmupDriver(escapeRoot, {
+      batchSize: 4,
+      jitOffscreen: true,
+      lidOpenMaxZ: -110.0,
+      lidOpenSkipFrames: 2,
+      collectLidOpenMeshes: () => [mLid1, mLid2, mLid3],
+    });
+    hostRoot.add(handle.driver);
+
+    const compiledPerFrame: THREE.Object3D[][] = [];
+    let currentRt: unknown = { id: 'mainLinear' };
+    let offscreenRenders = 0;
+    let readPixelsCalls = 0;
+    let frameNum = 1;
+    let frameCompiled: THREE.Object3D[] = [];
+    const fakeRenderer = {
+      getRenderTarget: () => currentRt,
+      setRenderTarget: (rt: unknown) => { currentRt = rt; },
+      render: () => { offscreenRenders += 1; },
+      getContext: () => ({
+        RGBA: 0x1908,
+        FLOAT: 0x1406,
+        readPixels: () => { readPixelsCalls += 1; },
+      }),
+      shadowMap: { autoUpdate: true },
+      xr: { enabled: false },
+      info: { render: { get frame() { return frameNum; } } },
+      compile: (obj: THREE.Object3D) => { frameCompiled.push(obj); },
+    } as unknown as THREE.WebGLRenderer;
+
+    const cam = new THREE.PerspectiveCamera();
+    const stepAtZ = (z: number) => {
+      frameCompiled = [];
+      cam.position.set(0, 1.6, z);
+      cam.updateMatrixWorld(true);
+      handle.driver.onBeforeRender(
+        fakeRenderer,
+        scene,
+        cam,
+        handle.driver.geometry,
+        handle.driver.material as THREE.Material,
+        null as unknown as THREE.Group,
+      );
+      compiledPerFrame.push([...frameCompiled]);
+      frameNum += 1;
+    };
+
+    // Phase 1 (z = -100): single batched render, zero readPixels
+    stepAtZ(-100);
+    expect(compiledPerFrame[0]).toEqual([mInitial]);
+    expect(offscreenRenders).toBe(1);
+    expect(readPixelsCalls).toBe(0);
+    expect(handle.driver.parent).toBe(hostRoot); // stays attached for Phase 2
+
+    // First 2 frames at lid-open Z (-110.25, f0458..f0459): skipped with zero work
+    stepAtZ(-110.25);
+    stepAtZ(-110.25);
+    expect(compiledPerFrame[1]).toEqual([]);
+    expect(compiledPerFrame[2]).toEqual([]);
+    expect(readPixelsCalls).toBe(0);
+
+    // Standing lid-open frames (f0460..f0462): strictly 1 program + 1 readPixels per frame
+    stepAtZ(-110.25);
+    expect(compiledPerFrame[3]).toEqual([mLid1]);
+    expect(readPixelsCalls).toBe(1);
+    expect(fxGroup.visible).toBe(false);
+
+    stepAtZ(-110.25);
+    expect(compiledPerFrame[4]).toEqual([mLid2]);
+    expect(readPixelsCalls).toBe(2);
+
+    stepAtZ(-110.25);
+    expect(compiledPerFrame[5]).toEqual([mLid3]);
+    expect(readPixelsCalls).toBe(3);
+    expect(fxGroup.visible).toBe(false);
     expect(handle.getRemaining()).toBe(0);
     expect(handle.driver.parent).toBeNull();
 

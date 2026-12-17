@@ -741,8 +741,16 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     if (disposed || inPassWarmup) return;
     inPassWarmup = createEscapeInPassWarmupDriver(group, {
       batchSize: 24,
-      returnAxisAreaIds: ['9', '8', '7', '6', '5', '4', '3', '2'],
+      returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
       jitOffscreen: true,
+      lidOpenMaxZ: -110.0,
+      lidOpenSkipFrames: 2,
+      collectLidOpenMeshes: (scene) => [
+        ...galleryCollapseFx.ensureHiddenWarmupMeshes(scene),
+        geom.sandFloodInteriorMesh,
+        geom.sandCurtainsMesh,
+        geom.dustSheetsMesh,
+      ],
       ...warmupOptions,
     });
     if (inPassWarmup.getRemaining() > 0) {
