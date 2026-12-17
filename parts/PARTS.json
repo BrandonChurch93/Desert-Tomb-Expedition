@@ -6860,27 +6860,15 @@
           "files": [
             {
               "path": "public/assets/mechanisms/tomb_key.glb",
-              "sha256": "6bfca00227da655fc87d18f87c04b3358f7c862e44c3e7a50a579561e477b814"
-            },
-            {
-              "path": "public/assets/mechanisms/tomb_key_albedo.webp",
-              "sha256": "a935f28d46aeeb8629dc1ea912b78c7a922a9d7d798fbcca63c4a48e4f62fb96"
-            },
-            {
-              "path": "public/assets/mechanisms/tomb_key_normal.webp",
-              "sha256": "86eca0a9ff9002272a180c9f7729e0154d58ffaf34b9d1196055bd5ed76b788c"
-            },
-            {
-              "path": "public/assets/mechanisms/tomb_key_orm.webp",
-              "sha256": "dc175fdcafbdbd4b9ab71ca75d295f60bc7e53909a4184580f76264cfe16cdf8"
+              "sha256": "fde63a2c5a2529e1114f2fe7436b62b4b79e56b55c99e0af68ad61047789f6af"
             },
             {
               "path": "src/hands/heroLoader.ts",
-              "sha256": "328f4f2f14f4a723745bf1513cb47cff71c9e49231d7dae1330a41f5583857c3"
+              "sha256": "40ee60a923a261c838bd31efa69e66030e9aa52113eb5e4b6ba24748c9ee7c07"
             },
             {
               "path": "src/hands/assetManifest.ts",
-              "sha256": "ddccc3f7e9c095b6f9c0b9d0868d390d5f5d1481450d0292e1dd810ca7f692ad"
+              "sha256": "cafc54edd19212ded08834cf751cbf29f8c386c4467655347ad545207f180acc"
             }
           ],
           "standInSha256": {

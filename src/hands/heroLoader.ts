@@ -14,10 +14,39 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../parts/register';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { waitForSharedFlameMaps } from './flameMaps';
 import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
 import type { ToolId } from '../walk/state-table';
+
+// Shared single-parse cache for /assets/mechanisms/tomb_key.glb (Lead Ruling 538hk).
+// Both mechanismLoader.ts (pedestal key) and heroLoader.ts (held key) await this cache so
+// tomb_key.glb is fetched once, parsed once, and its three embedded 1024x1024 PBR maps are
+// decoded once and shared as the same THREE.Texture / WebGLTexture objects across both call sites.
+const sharedTombKeyPromises = new Map<string, Promise<GLTF>>();
+
+export function loadSharedTombKeyGlb(
+  url: string,
+  gltfLoader?: GLTFLoader,
+): Promise<GLTF> {
+  const existing = sharedTombKeyPromises.get(url);
+  if (existing) return existing;
+
+  const loader = gltfLoader ?? new GLTFLoader();
+  const promise = loader.loadAsync(url).catch((err) => {
+    if (sharedTombKeyPromises.get(url) === promise) {
+      sharedTombKeyPromises.delete(url);
+    }
+    throw err;
+  });
+
+  sharedTombKeyPromises.set(url, promise);
+  return promise;
+}
+
+export function clearSharedTombKeyGlbCache(): void {
+  sharedTombKeyPromises.clear();
+}
 
 export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' | 'jewel';
 
@@ -123,9 +152,7 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
     label: 'Ancient Bronze Tomb Key (S07)',
     baseUrl: HERO_MECHANISMS_BASE_URL,
     glb: 'tomb_key.glb',
-    albedo: 'tomb_key_albedo.webp',
-    normal: 'tomb_key_normal.webp',
-    orm: 'tomb_key_orm.webp',
+    embeddedMaps: true,
     manifest: 'manifest.json',
     // Aligns tomb_key.glb 0.369 m X-length upright along Y and seats the shaft center inside the right-hand grip
     localPosition: [0.022, 0.032, 0.006],
@@ -952,7 +979,11 @@ export async function loadHeroTool(
   const disposables: Array<{ dispose(): void }> = [];
   const resolvedBase = spec.baseUrl ?? baseUrl;
 
-  const gltf = await gltfLoader.loadAsync(`${resolvedBase}/${spec.glb}`);
+  const glbUrl = `${resolvedBase}/${spec.glb}`;
+  const isSharedTombKey = spec.id === 'key';
+  const gltf = isSharedTombKey
+    ? await loadSharedTombKeyGlb(glbUrl, gltfLoader)
+    : await gltfLoader.loadAsync(glbUrl);
   let material: THREE.MeshStandardMaterial;
   if (spec.embeddedMaps) {
     let embedded: THREE.MeshStandardMaterial | null = null;
@@ -961,12 +992,19 @@ export async function loadHeroTool(
         embedded = obj.material;
       }
     });
-    material =
-      embedded ??
-      new THREE.MeshStandardMaterial({
-        name: `hero_tool_${spec.id}_pbr`,
-        color: new THREE.Color('#ffffff'),
-      });
+    const foundEmbedded = embedded as THREE.MeshStandardMaterial | null;
+    // Clone the material wrapper when sharing the parsed GLTF so per-tool scalar tweaks,
+    // near-light knee patching, and dispose() stay isolated while reusing the exact same GPU textures.
+    material = foundEmbedded
+      ? (isSharedTombKey ? foundEmbedded.clone() : foundEmbedded)
+      : new THREE.MeshStandardMaterial({
+          name: `hero_tool_${spec.id}_pbr`,
+          color: new THREE.Color('#ffffff'),
+        });
+    if (isSharedTombKey) {
+      material.name = `hero_tool_${spec.id}_pbr`;
+      material.aoMapIntensity = 0.85;
+    }
     material.emissive.setHex(0x000000);
     material.emissiveIntensity = 0.0;
     applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
@@ -1028,7 +1066,7 @@ export async function loadHeroTool(
     disposables.push(material);
   }
 
-  const root = gltf.scene;
+  const root = isSharedTombKey ? gltf.scene.clone(true) : gltf.scene;
   root.name = `hero_tool_${spec.id}`;
   if (spec.localPosition) {
     root.position.set(spec.localPosition[0], spec.localPosition[1], spec.localPosition[2]);
@@ -1047,7 +1085,11 @@ export async function loadHeroTool(
   }
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
-      // Ensure uv1 exists for Three.js aoMap if only uv0 is present
+      // Ensure uv1 exists for Three.js aoMap if only uv0 is present; clone shared key geometry so
+      // dispose() and per-call-site vertex attribute mutations never affect the pedestal key.
+      if (isSharedTombKey && obj.geometry instanceof THREE.BufferGeometry) {
+        obj.geometry = obj.geometry.clone();
+      }
       const geom = obj.geometry;
       if (spec.id === 'prybar') {
         irregularizePrybarWrap(geom);
