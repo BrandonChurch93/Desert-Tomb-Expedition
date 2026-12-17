@@ -111,6 +111,34 @@ class MeshBuilder:
         i3 = self._add_vertex(p3, fn, self._box_uv(p3, fn, uv_scale), col_fn(p3))
         self.indices.extend((i0, i1, i2, i0, i2, i3))
 
+    def add_quad_smooth(
+        self,
+        p0: Tuple[float, float, float],
+        p1: Tuple[float, float, float],
+        p2: Tuple[float, float, float],
+        p3: Tuple[float, float, float],
+        n0: Tuple[float, float, float],
+        n1: Tuple[float, float, float],
+        n2: Tuple[float, float, float],
+        n3: Tuple[float, float, float],
+        outward_hint: Tuple[float, float, float],
+        col_fn,
+        uv_scale: float = 0.52,
+    ) -> None:
+        ex, ey, ez = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        fx, fy, fz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+        nx = ey * fz - ez * fy
+        ny = ez * fx - ex * fz
+        nz = ex * fy - ey * fx
+        if nx * outward_hint[0] + ny * outward_hint[1] + nz * outward_hint[2] < 0.0:
+            p1, p3 = p3, p1
+            n1, n3 = n3, n1
+        i0 = self._add_vertex(p0, n0, self._box_uv(p0, n0, uv_scale), col_fn(p0))
+        i1 = self._add_vertex(p1, n1, self._box_uv(p1, n1, uv_scale), col_fn(p1))
+        i2 = self._add_vertex(p2, n2, self._box_uv(p2, n2, uv_scale), col_fn(p2))
+        i3 = self._add_vertex(p3, n3, self._box_uv(p3, n3, uv_scale), col_fn(p3))
+        self.indices.extend((i0, i1, i2, i0, i2, i3))
+
     def add_annular_ring(
         self,
         cx: float,
@@ -123,7 +151,7 @@ class MeshBuilder:
         seg: int,
         col_fn,
     ) -> None:
-        """Add a crisp chamfered 3D circular carved sandstone ring."""
+        """Add a chamfered 3D circular carved sandstone ring with smooth radial normals."""
         b_out = min(bevel, (r_out - r_in) * 0.35, (z_front - z_back) * 0.45)
         b_in = min(bevel * 0.85, (r_out - r_in) * 0.35, (z_front - z_back) * 0.45)
         prof = [
@@ -137,24 +165,51 @@ class MeshBuilder:
         r_mid = 0.5 * (r_in + r_out)
         z_mid = 0.5 * (z_back + z_front)
         n_p = len(prof)
-        for i in range(seg):
-            a0 = 2.0 * math.pi * i / seg
-            a1 = 2.0 * math.pi * ((i + 1) % seg) / seg
-            c0, s0 = math.cos(a0), math.sin(a0)
-            c1, s1 = math.cos(a1), math.sin(a1)
-            am = 0.5 * (a0 + a1)
-            cm, sm = math.cos(am), math.sin(am)
-            for k in range(n_p - 1):
-                ra, za = prof[k]
-                rb, zb = prof[k + 1]
-                p0 = (cx + ra * c0, cy + ra * s0, za)
-                p1 = (cx + ra * c1, cy + ra * s1, za)
-                p2 = (cx + rb * c1, cy + rb * s1, zb)
-                p3 = (cx + rb * c0, cy + rb * s0, zb)
-                rm = 0.5 * (ra + rb)
-                zm = 0.5 * (za + zb)
-                hint = ((rm - r_mid) * cm, (rm - r_mid) * sm, zm - z_mid)
-                self.add_quad_outward(p0, p1, p2, p3, hint, col_fn)
+        for k in range(n_p - 1):
+            ra, za = prof[k]
+            rb, zb = prof[k + 1]
+            dr = rb - ra
+            dz = zb - za
+            seg_len = math.hypot(dr, dz)
+            if seg_len < 1e-9:
+                continue
+            # Outward normal in (r, z) profile plane, oriented away from (r_mid, z_mid)
+            nr, nz = dz / seg_len, -dr / seg_len
+            rm = 0.5 * (ra + rb)
+            zm = 0.5 * (za + zb)
+            if nr * (rm - r_mid) + nz * (zm - z_mid) < 0.0:
+                nr, nz = -nr, -nz
+
+            # Share vertices around the circumference for this chamfer band (smooth radial shading)
+            ring_a: List[int] = []
+            ring_b: List[int] = []
+            for i in range(seg):
+                ang = 2.0 * math.pi * i / seg
+                ca, sa = math.cos(ang), math.sin(ang)
+                n_v = (nr * ca, nr * sa, nz)
+                pa = (cx + ra * ca, cy + ra * sa, za)
+                pb = (cx + rb * ca, cy + rb * sa, zb)
+                ring_a.append(self._add_vertex(pa, n_v, self._box_uv(pa, n_v), col_fn(pa)))
+                ring_b.append(self._add_vertex(pb, n_v, self._box_uv(pb, n_v), col_fn(pb)))
+
+            for i in range(seg):
+                i_next = (i + 1) % seg
+                ia0, ia1 = ring_a[i], ring_a[i_next]
+                ib1, ib0 = ring_b[i_next], ring_b[i]
+                p0 = self.positions[ia0]
+                p1 = self.positions[ia1]
+                p2 = self.positions[ib1]
+                ex, ey, ez = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+                fx, fy, fz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+                cnx = ey * fz - ez * fy
+                cny = ez * fx - ex * fz
+                cnz = ex * fy - ey * fx
+                am = 2.0 * math.pi * (i + 0.5) / seg
+                hint = (nr * math.cos(am), nr * math.sin(am), nz)
+                if cnx * hint[0] + cny * hint[1] + cnz * hint[2] < 0.0:
+                    self.indices.extend((ia0, ib0, ib1, ia0, ib1, ia1))
+                else:
+                    self.indices.extend((ia0, ia1, ib1, ia0, ib1, ib0))
 
 
 def _make_door_color_fn():
@@ -182,7 +237,7 @@ def _make_door_color_fn():
 
         # Delicate twin-leaf vertical center seam AO (outside the solar medallion)
         if r > 0.43 and abs(x) < 0.032 and z > 0.12:
-            ao += (1.0 - abs(x) / 0.032) * 0.12
+            ao += (1.0 - abs(x) / 0.032) * 0.05
 
         # Subtle shallow outer border reveal groove (|x| ~ 0.56)
         if abs(abs(x) - 0.565) < 0.025 and -1.60 < y < 1.68 and z > 0.13:
@@ -228,10 +283,10 @@ def _slab_front_z(x: float, y: float) -> float:
         t = min(1.0, (y - 1.82) / 0.08)
         z -= t * t * 0.008
 
-    # Faint carved vertical center twin-leaf groove outside the medallion
+    # Faint carved vertical center twin-leaf groove outside the medallion (gentle so smooth normals stay clean)
     if r > 0.43 and abs(x) < 0.022:
         t = 1.0 - abs(x) / 0.022
-        z -= t * t * 0.0055
+        z -= t * t * 0.0020
 
     # Faint carved recessed perimeter hairline frame (subtle, never protruding)
     if r > 0.45 and -1.65 < y < 1.70:
@@ -258,20 +313,33 @@ def build_monolithic_slab(mb: MeshBuilder, col_fn) -> None:
     xs = [x_min + (x_max - x_min) * i / nx for i in range(nx + 1)]
     ys = [y_min + (y_max - y_min) * j / ny for j in range(ny + 1)]
 
-    # Precompute front face grid
+    # Precompute front face grid with shared vertices and smooth normals (+Z)
     grid = [[(xs[i], ys[j], _slab_front_z(xs[i], ys[j])) for i in range(nx + 1)] for j in range(ny + 1)]
+    eps = 0.006
+    front_idx: List[List[int]] = []
+    for j in range(ny + 1):
+        row: List[int] = []
+        for i in range(nx + 1):
+            p = grid[j][i]
+            x, y = p[0], p[1]
+            dzdx = (_slab_front_z(min(x_max, x + eps), y) - _slab_front_z(max(x_min, x - eps), y)) / max(
+                1e-6, min(x_max, x + eps) - max(x_min, x - eps)
+            )
+            dzdy = (_slab_front_z(x, min(y_max, y + eps)) - _slab_front_z(x, max(y_min, y - eps))) / max(
+                1e-6, min(y_max, y + eps) - max(y_min, y - eps)
+            )
+            ln = math.sqrt(dzdx * dzdx + dzdy * dzdy + 1.0)
+            n = (-dzdx / ln, -dzdy / ln, 1.0 / ln)
+            row.append(mb._add_vertex(p, n, mb._box_uv(p, n), col_fn(p)))
+        front_idx.append(row)
 
-    # Front face quads (+Z)
     for j in range(ny):
         for i in range(nx):
-            mb.add_quad_outward(
-                grid[j][i],
-                grid[j][i + 1],
-                grid[j + 1][i + 1],
-                grid[j + 1][i],
-                (0.0, 0.0, 1.0),
-                col_fn,
-            )
+            i0 = front_idx[j][i]
+            i1 = front_idx[j][i + 1]
+            i2 = front_idx[j + 1][i + 1]
+            i3 = front_idx[j + 1][i]
+            mb.indices.extend((i0, i1, i2, i0, i2, i3))
 
     # Back face (-Z)
     mb.add_quad_outward(
@@ -344,12 +412,14 @@ def build_solar_medallion(mb: MeshBuilder, col_fn) -> None:
         p3 = (0.002 * c1, wheel_cy + 0.002 * s1, z_socket)
         mb.add_quad_outward(p0, p1, p2, p3, (0.0, 0.0, 1.0), col_fn)
 
-        # Recessed inner socket wall connecting z_socket up to inner collar base (inward normal)
+        # Recessed inner socket wall connecting z_socket up to inner collar base (smooth inward radial normals)
         w0 = (0.134 * c0, wheel_cy + 0.134 * s0, z_socket)
         w1 = (0.134 * c1, wheel_cy + 0.134 * s1, z_socket)
         w2 = (0.134 * c1, wheel_cy + 0.134 * s1, 0.146)
         w3 = (0.134 * c0, wheel_cy + 0.134 * s0, 0.146)
-        mb.add_quad_outward(w0, w1, w2, w3, (-cm, -sm, 0.0), col_fn)
+        n_w0 = (-c0, -s0, 0.0)
+        n_w1 = (-c1, -s1, 0.0)
+        mb.add_quad_smooth(w0, w1, w2, w3, n_w0, n_w1, n_w1, n_w0, (-cm, -sm, 0.0), col_fn)
 
         # Ray-channel valley backing between inner collar (0.175) and outer ring (0.345)
         q0 = (0.175 * c0, wheel_cy + 0.175 * s0, z_valley)
@@ -432,42 +502,44 @@ def _tile_noise(res: int, freq: int, seed: int) -> np.ndarray:
 
 def generate_pbr_maps(out_dir: Path, res: int = 512) -> List[Path]:
     n1 = _tile_noise(res, 6, 5201)
-    n2 = _tile_noise(res, 16, 5202)
-    n3 = _tile_noise(res, 38, 5203)
-    n4 = _tile_noise(res, 96, 5204)
+    n2 = _tile_noise(res, 18, 5202)
+    n3 = _tile_noise(res, 56, 5203)
+    n4 = _tile_noise(res, 144, 5204)
+    n5 = _tile_noise(res, 256, 5205)
 
     yy = np.linspace(0, 2 * math.pi, res, endpoint=False)[:, None]
     xx = np.linspace(0, 2 * math.pi, res, endpoint=False)[None, :]
-    # Subtle horizontal sedimentary sandstone bedding + fine diagonal chisel marks
-    bed = 0.5 + 0.5 * np.sin(yy * 5.0 + n1 * 2.6 + np.sin(yy * 13.0) * 0.35)
-    chisel = 0.5 + 0.5 * np.sin(xx * 26.0 - yy * 9.0 + n3 * 3.4)
-    pits = np.clip((n3 * 0.52 + n4 * 0.48 - 0.67) * 3.8, 0.0, 1.0)
+    # Subtle horizontal sedimentary sandstone bedding + fine sandstone grain (no coarse blotchy pits)
+    bed = 0.5 + 0.5 * np.sin(yy * 5.0 + n1 * 2.4 + np.sin(yy * 13.0) * 0.30)
+    chisel = 0.5 + 0.5 * np.sin(xx * 32.0 - yy * 11.0 + n3 * 2.8)
+    pits = np.clip((n4 * 0.55 + n5 * 0.45 - 0.72) * 3.0, 0.0, 1.0)
 
     height = np.clip(
         0.52
-        + (n1 - 0.5) * 0.20
-        + (n2 - 0.5) * 0.16
-        + (n3 - 0.5) * 0.10
-        + (n4 - 0.5) * 0.05
-        + (bed - 0.5) * 0.09
-        + (chisel - 0.5) * 0.035
-        - pits * 0.19,
+        + (n1 - 0.5) * 0.16
+        + (n2 - 0.5) * 0.13
+        + (n3 - 0.5) * 0.11
+        + (n4 - 0.5) * 0.08
+        + (n5 - 0.5) * 0.05
+        + (bed - 0.5) * 0.075
+        + (chisel - 0.5) * 0.025
+        - pits * 0.055,
         0.0,
         1.0,
     )
 
     # Warm carved golden-ochre sandstone calibrated to tomb_facade_albedo.png (~[206, 165, 121])
-    tone = 0.91 + height * 0.17 - pits * 0.12
-    r = np.clip(208.0 * tone + (n2 - 0.5) * 9.0 + (bed - 0.5) * 6.0, 0, 255).astype(np.uint8)
-    g = np.clip(167.0 * tone + (n2 - 0.5) * 7.0 + (bed - 0.5) * 4.0, 0, 255).astype(np.uint8)
-    b = np.clip(123.0 * tone + (n1 - 0.5) * 6.0, 0, 255).astype(np.uint8)
+    tone = 0.92 + height * 0.15 - pits * 0.05
+    r = np.clip(208.0 * tone + (n2 - 0.5) * 7.5 + (n4 - 0.5) * 5.0 + (bed - 0.5) * 5.0, 0, 255).astype(np.uint8)
+    g = np.clip(167.0 * tone + (n2 - 0.5) * 6.0 + (n4 - 0.5) * 4.0 + (bed - 0.5) * 3.5, 0, 255).astype(np.uint8)
+    b = np.clip(123.0 * tone + (n1 - 0.5) * 5.0 + (n4 - 0.5) * 3.0, 0, 255).astype(np.uint8)
     albedo_path = out_dir / "tomb_door_albedo.png"
     Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB").quantize(
-        colors=224, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+        colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     ).save(albedo_path, optimize=True)
 
-    dhdx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 2.8
-    dhdy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 2.8
+    dhdx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 1.75
+    dhdy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 1.75
     nx_n, ny_n, nz_n = -dhdx, -dhdy, np.ones_like(height)
     inv = 1.0 / np.sqrt(nx_n * nx_n + ny_n * ny_n + nz_n * nz_n)
     normal_path = out_dir / "tomb_door_normal.png"
@@ -481,14 +553,14 @@ def generate_pbr_maps(out_dir: Path, res: int = 512) -> List[Path]:
             axis=-1,
         ),
         mode="RGB",
-    ).quantize(colors=224, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(normal_path, optimize=True)
+    ).quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(normal_path, optimize=True)
 
-    ao = np.clip((0.88 + height * 0.12 - pits * 0.22) * 255.0, 150, 255).astype(np.uint8)
-    rough = np.clip((0.86 + (1.0 - height) * 0.09 + pits * 0.05) * 255.0, 212, 252).astype(np.uint8)
+    ao = np.clip((0.90 + height * 0.10 - pits * 0.09) * 255.0, 170, 255).astype(np.uint8)
+    rough = np.clip((0.87 + (1.0 - height) * 0.08 + pits * 0.04) * 255.0, 214, 252).astype(np.uint8)
     metal = np.zeros((res, res), dtype=np.uint8)
     orm_path = out_dir / "tomb_door_orm.png"
     Image.fromarray(np.stack([ao, rough, metal], axis=-1), mode="RGB").quantize(
-        colors=160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
+        colors=128, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     ).save(orm_path, optimize=True)
 
     return [albedo_path, normal_path, orm_path]
