@@ -16,7 +16,11 @@ import {
   type GalleryEnvCapture,
 } from '../lighting';
 import { KING_NORMAL_SCALE } from '../kings/surface';
-import { isKingsLightTierActive, prepareLightKingGeometry } from '../kings/lod';
+import {
+  isKingsLightTierActive,
+  prepareLightKingGeometry,
+  registerKingLod,
+} from '../kings/lod';
 import { torchFlicker } from '../architecture/loader';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
 
@@ -284,21 +288,33 @@ export async function loadGalleryBay1(
 
   const useLightKing = isKingsLightTierActive();
   for (const part of BAY1_PARTS) {
-    const rawGlb = useLightKing ? part.glb.replace(/\.glb$/i, '_light.glb') : part.glb;
+    const lightGlbRel = part.glb.replace(/\.glb$/i, '_light.glb');
+    const rawGlb = useLightKing ? lightGlbRel : part.glb;
     const glbUrl = rawGlb.replace(BAY1_BASE_URL, baseUrl);
+    const lowGlbUrl = lightGlbRel.replace(BAY1_BASE_URL, baseUrl);
     const albUrl = part.albedo.replace(BAY1_BASE_URL, baseUrl);
     const norUrl = part.normal.replace(BAY1_BASE_URL, baseUrl);
     const ormUrl = part.orm.replace(BAY1_BASE_URL, baseUrl);
 
-    const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    const lowGlbPromise = !useLightKing
+      ? gltfLoader.loadAsync(lowGlbUrl).catch((err) => {
+          console.warn(`[gallery.bay1] light LOD load failed for ${part.id}:`, err);
+          return null;
+        })
+      : Promise.resolve(null);
+
+    const [gltf, albedoTex, normalTex, ormTex, lowGltf] = await Promise.all([
       gltfLoader.loadAsync(glbUrl),
       loadTexture(texLoader, albUrl, THREE.SRGBColorSpace, false),
       loadTexture(texLoader, norUrl, THREE.NoColorSpace, false),
       loadTexture(texLoader, ormUrl, THREE.NoColorSpace, false),
+      lowGlbPromise,
     ]);
     if (useLightKing) {
       prepareLightKingGeometry(gltf);
     }
+    const lowGeom = lowGltf ? prepareLightKingGeometry(lowGltf) : null;
+    if (lowGeom) disposables.push(lowGeom);
     disposables.push(albedoTex, normalTex, ormTex);
 
     const mat = new THREE.MeshStandardMaterial({
@@ -322,6 +338,7 @@ export async function loadGalleryBay1(
     disposables.push(mat);
 
     let hookedSum = false;
+    let bay1LodRegistered = false;
     gltf.scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.material = mat;
@@ -338,6 +355,19 @@ export async function loadGalleryBay1(
           unit: 'gallery',
           partId: part.partId,
         };
+        if (!bay1LodRegistered && lowGeom) {
+          bay1LodRegistered = true;
+          const unregister = registerKingLod({
+            id: part.id,
+            mesh: child,
+            fullGeom: child.geometry,
+            lowGeom,
+            worldCenter: KING1_CAPTURE_POSITION,
+            switchToFullM: 10.0,
+            switchToLowM: 11.5,
+          });
+          disposables.push({ dispose: unregister });
+        }
         if (usingMultiSheets && !hookedSum) {
           hookedSum = true;
           const prevRender = child.onBeforeRender;
