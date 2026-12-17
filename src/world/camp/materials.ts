@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { isPlayOnlyBuild } from '../../core/playableWebp';
+import { attachSessionBlendOverlay } from '../../core/sessionBlendOverlay';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
 import type { CampTier } from './spec';
 import type { CampTextureAtlas } from './textures';
@@ -112,6 +113,7 @@ export function createCampMaterials(
     side: THREE.FrontSide,
     fog: false,
   });
+  attachSessionBlendOverlay(sunbeam, { referenceBackground: [0.115, 0.044, 0.013] });
 
   let loadedBeamTex: THREE.Texture | null = null;
   let disposedBeam = false;
@@ -180,6 +182,7 @@ export function createCampMaterials(
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  attachSessionBlendOverlay(desertHaze, { referenceBackground: [0.495, 0.23, 0.06] });
 
   let loadedHazeTex: THREE.Texture | null = null;
   let disposedHaze = false;
