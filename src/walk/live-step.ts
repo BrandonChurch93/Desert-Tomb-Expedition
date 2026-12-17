@@ -432,7 +432,8 @@ export function interactLive(
 }
 
 /** World-space prompts for live E actions in the same style as the camp pickups. */
-export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number): WorldMessagePlacement[] {
+export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
+  if (inSession) return [];
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
   const m = state.mechanisms;

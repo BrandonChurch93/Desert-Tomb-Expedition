@@ -132,4 +132,28 @@ describe('live E actions across the whole expedition', () => {
     expect(s.walker.z).toBeGreaterThanOrEqual(28.5);
     expect(s.stateId).toBe('escape_canyon_mouth');
   });
+
+  it('hides desktop E: key prompts inside a headset session (Ruling 538ff)', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+
+    // Spot 1: Key Room gear recess with trap active
+    s.areaId = '6';
+    s.walker.x = -1.05; s.walker.y = -3.5; s.walker.z = -68.5;
+    s.mechanisms.keyRoomTrapActive = true;
+    s.mechanisms.keyRoomGearsJammed = false;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, false).some((p) => p.text === 'E: Jam gears with pry bar')).toBe(true);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+
+    // Spot 2: Bridge chain before pull
+    s.areaId = '5';
+    s.walker.x = 0.6; s.walker.y = -3.5; s.walker.z = -55.4;
+    s.mechanisms.bridgeChainPulled = false;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, false).some((p) => p.text === 'E: Pull bridge chain')).toBe(true);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+
+    // Engine passes this.inSession to liveInteractionPrompts in syncBlockoutVisuals
+    const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
+    expect(engineSrc).toContain('liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession)');
+  });
 });
