@@ -439,4 +439,62 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     sandMesh.geometry.dispose();
     slotWallMesh.geometry.dispose();
   });
+
+  it('injects all four remaining night colour hooks before tonemapping_fragment (Ruling 538kd)', () => {
+    const scene = new THREE.Scene();
+    const anchor = new THREE.Group();
+    scene.add(anchor);
+
+    const basicSandMat = new THREE.MeshBasicMaterial({ name: 'camp_sand_basic', color: 0xffffff });
+    const basicSandMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), basicSandMat);
+    basicSandMesh.name = 'camp_sand_ground';
+
+    const farSandMat = new THREE.MeshLambertMaterial({ name: 'front_facade_lambert', color: 0xffffff });
+    const farSandMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), farSandMat);
+    farSandMesh.name = 'front_facade_hero';
+
+    const campCliffMat = new THREE.MeshStandardMaterial({ name: 'camp_red_rock_cliffs_baked', color: 0xffffff });
+    campCliffMat.onBeforeCompile = () => {};
+    const campCliffMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), campCliffMat);
+    campCliffMesh.name = 'camp_red_rock_cliffs';
+
+    const litSandMat = new THREE.MeshLambertMaterial({ name: 'front_sand_drifts_lambert', color: 0xffffff });
+    const litSandMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), litSandMat);
+    litSandMesh.name = 'front_canyon_court_ground';
+
+    scene.add(basicSandMesh, farSandMesh, campCliffMesh, litSandMesh);
+
+    const nightSky = new EscapeNightAtmosphereController(1);
+    nightSky.apply(anchor, 1.0, 1.0);
+
+    const template = '#include <common>\n#include <color_fragment>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <dithering_fragment>';
+    for (const [label, mat, token] of [
+      ['sand', basicSandMat, 'moonSand'],
+      ['farSand', farSandMat, 'farSandMask'],
+      ['campCliff', campCliffMat, 'moonCliff'],
+      ['litSand', litSandMat, 'coolLitSand'],
+    ] as const) {
+      const fakeShader = {
+        uniforms: {} as Record<string, { value: unknown }>,
+        vertexShader: '#include <common>\n#include <begin_vertex>',
+        fragmentShader: template,
+      };
+      mat.onBeforeCompile(fakeShader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+      expect(fakeShader.fragmentShader, `${label} missing ${token}`).toContain(token);
+      expect(
+        fakeShader.fragmentShader.indexOf(token),
+        `${label} must inject before tonemapping_fragment`,
+      ).toBeLessThan(fakeShader.fragmentShader.indexOf('#include <tonemapping_fragment>'));
+      expect(
+        fakeShader.fragmentShader.indexOf('#include <dithering_fragment>'),
+        `${label} must leave dithering_fragment at tail`,
+      ).toBeGreaterThan(fakeShader.fragmentShader.indexOf('#include <colorspace_fragment>'));
+    }
+
+    nightSky.dispose();
+    for (const m of [basicSandMesh, farSandMesh, campCliffMesh, litSandMesh]) {
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+    }
+  });
 });
