@@ -1709,16 +1709,19 @@ export function loadCampFlatMap(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoader
   );
 }
 
-export function loadCampOilLamp(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
-  return loadCampBakedAsset(
+export async function loadCampOilLamp(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
+): Promise<LoadedCampAsset> {
+  const asset = await loadCampBakedAsset(
     {
       prefix: 'camp_oil_lamp',
       groupName: 'camp_oil_lamp_asset',
       partId: 'camp.oil-lamp-on-the-table',
-      normalScale: 0.7,
-      aoIntensity: 0.6,
-      roughness: 0.75,
-      metalness: 0.88,
+      normalScale: 1.05,
+      aoIntensity: 0.85,
+      roughness: 0.90,
+      metalness: 0.52,
       useMetalnessMap: true,
       castShadow: true,
       receiveShadow: true,
@@ -1726,6 +1729,56 @@ export function loadCampOilLamp(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoader
     baseUrl,
     tier,
   );
+
+  // Blown-glass hurricane chimney seated on the burner collar inside the brass cage
+  // (lamp revolution axis (24.3627, 52.1537), cage inner clearance >= 0.054 m).
+  // Uses an untextured MeshStandardMaterial so WebGL reuses the existing startup program (+0 shader links).
+  const glassProfile: THREE.Vector2[] = [
+    new THREE.Vector2(0.032, -0.318),
+    new THREE.Vector2(0.037, -0.302),
+    new THREE.Vector2(0.046, -0.274),
+    new THREE.Vector2(0.050, -0.242),
+    new THREE.Vector2(0.049, -0.210),
+    new THREE.Vector2(0.043, -0.180),
+    new THREE.Vector2(0.036, -0.154),
+  ];
+  const glassGeo = new THREE.LatheGeometry(glassProfile, 24);
+  const glassMat = new THREE.MeshStandardMaterial({
+    name: 'camp_oil_lamp_glass_mat',
+    color: 0xf4e4c8,
+    emissive: 0xd98a38,
+    emissiveIntensity: 0.14,
+    roughness: 0.10,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+  const glassMesh = new THREE.Mesh(glassGeo, glassMat);
+  glassMesh.name = 'camp_oil_lamp_glass';
+  glassMesh.position.set(24.36274, 0, 52.15365);
+  glassMesh.castShadow = false;
+  glassMesh.receiveShadow = false;
+  glassMesh.renderOrder = 2;
+  glassMesh.userData = {
+    isStandIn: false,
+    standin: false,
+    unit: 'camp',
+    areaId: '1',
+    partId: 'camp.oil-lamp-on-the-table',
+  };
+  asset.group.add(glassMesh);
+
+  return {
+    group: asset.group,
+    meshes: [...asset.meshes, glassMesh],
+    dispose: () => {
+      glassGeo.dispose();
+      glassMat.dispose();
+      asset.dispose();
+    },
+  };
 }
 
 export function loadCampShovel(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
