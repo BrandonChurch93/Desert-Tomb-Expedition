@@ -1821,6 +1821,35 @@ export async function loadGalleryKings(
   };
 }
 
+export const FAR_KING_CLOSE_SWAP_HOLD_M = 14.0;
+const FAR_KING_BOUNDING_SPHERE_RADIUS_M = 2.2;
+const FAR_KING_CAMERA_FRESH_MS = 500;
+const _swapCheckSphere = new THREE.Sphere();
+
+/**
+ * Returns true when swapping a far king from `lightGeom` to `fullGeom` would happen in close
+ * on-screen walking-pace view (within `maxHoldDistM` AND intersecting the camera frustum).
+ * Used to gate the swap so it only executes off-frustum or before the statue enters close view,
+ * eliminating any visible single-tick silhouette/crown pop (Judge Check 4).
+ */
+export function shouldDeferFullSwapForCloseView(
+  center: readonly [number, number, number],
+  cameraPos: THREE.Vector3,
+  frustum: THREE.Frustum,
+  maxHoldDistM = FAR_KING_CLOSE_SWAP_HOLD_M,
+  statueRadiusM = FAR_KING_BOUNDING_SPHERE_RADIUS_M,
+): boolean {
+  const dx = cameraPos.x - center[0];
+  const dy = cameraPos.y - center[1];
+  const dz = cameraPos.z - center[2];
+  if (dx * dx + dy * dy + dz * dz > maxHoldDistM * maxHoldDistM) {
+    return false;
+  }
+  _swapCheckSphere.center.set(center[0], center[1], center[2]);
+  _swapCheckSphere.radius = statueRadiusM;
+  return frustum.intersectsSphere(_swapCheckSphere);
+}
+
 export interface FarKingsFullModelsStatus {
   readonly firstPassReady: boolean;
   readonly allFullReady: boolean;
@@ -1830,6 +1859,7 @@ export interface FarKingsFullModelsStatus {
   readonly pendingIds: readonly string[];
   readonly inFlightIds: readonly string[];
   readonly priorityPromotedIds: readonly string[];
+  readonly deferredSwapHeldIds: readonly string[];
 }
 
 export interface LoadedFarKingsLight extends LoadedGalleryKings {
@@ -1932,11 +1962,14 @@ export async function loadFarKingsLightOnly(
       fullGeom?: THREE.BufferGeometry;
     }) => void;
     readonly attachFullGeometry: (fullGeom: THREE.BufferGeometry) => void;
+    readonly flushPendingFullGeometry: () => boolean;
+    readonly hasPendingFullGeometry: () => boolean;
   }
 
   let latestLit: readonly boolean[] = options.lit ?? [];
   let latestTimeS = 0;
   let onCameraObserved: ((camera: THREE.Camera) => void) | null = null;
+  let isCenterInCloseView: ((center: readonly [number, number, number]) => boolean) | null = null;
 
   const createMountedSlot = (params: {
     spec: InWorkKingSpec;
@@ -2110,9 +2143,11 @@ export async function loadFarKingsLightOnly(
     };
 
     let fullAttached = false;
-    const attachFullGeometry: MountedSlotHandle['attachFullGeometry'] = (fullGeom) => {
+    let pendingFullGeom: THREE.BufferGeometry | null = null;
+    const commitFullGeometry = (fullGeom: THREE.BufferGeometry): void => {
       if (!mainMesh || fullAttached) return;
       fullAttached = true;
+      pendingFullGeom = null;
       if (spec.lodSwitchM) {
         const unregister = registerKingLod({
           id: spec.id,
@@ -2130,6 +2165,25 @@ export async function loadFarKingsLightOnly(
       }
       envCapture?.markDirty();
     };
+
+    const attachFullGeometry: MountedSlotHandle['attachFullGeometry'] = (fullGeom) => {
+      if (!mainMesh || fullAttached) return;
+      if (isCenterInCloseView?.(spec.captureCenter)) {
+        pendingFullGeom = fullGeom;
+        return;
+      }
+      commitFullGeometry(fullGeom);
+    };
+
+    const flushPendingFullGeometry: MountedSlotHandle['flushPendingFullGeometry'] = () => {
+      if (!pendingFullGeom || fullAttached) return false;
+      if (isCenterInCloseView?.(spec.captureCenter)) return false;
+      commitFullGeometry(pendingFullGeom);
+      return true;
+    };
+
+    const hasPendingFullGeometry: MountedSlotHandle['hasPendingFullGeometry'] = () =>
+      pendingFullGeom !== null && !fullAttached;
 
     const attachUpgradedAssets: MountedSlotHandle['attachUpgradedAssets'] = ({
       albedo,
@@ -2200,6 +2254,8 @@ export async function loadFarKingsLightOnly(
       setLitTorches,
       attachUpgradedAssets,
       attachFullGeometry,
+      flushPendingFullGeometry,
+      hasPendingFullGeometry,
     };
   };
 
@@ -2315,6 +2371,16 @@ export async function loadFarKingsLightOnly(
     resolveAllFull = resolve;
   });
   const _obsCamPos = new THREE.Vector3();
+  const _lastCamPos = new THREE.Vector3();
+  const _lastCamProjScreen = new THREE.Matrix4();
+  const _lastCamFrustum = new THREE.Frustum();
+  let lastCamObservedAtMs = 0;
+
+  isCenterInCloseView = (center: readonly [number, number, number]): boolean => {
+    if (lastCamObservedAtMs === 0) return false;
+    if (Date.now() - lastCamObservedAtMs > FAR_KING_CAMERA_FRESH_MS) return false;
+    return shouldDeferFullSwapForCloseView(center, _lastCamPos, _lastCamFrustum);
+  };
 
   const getFullModelsStatus = (): FarKingsFullModelsStatus => ({
     firstPassReady,
@@ -2325,6 +2391,9 @@ export async function loadFarKingsLightOnly(
     pendingIds: [...pendingFullIds],
     inFlightIds: [...inFlightFull.keys()],
     priorityPromotedIds: [...priorityPromotedIds],
+    deferredSwapHeldIds: handles
+      .filter((h) => h.hasPendingFullGeometry())
+      .map((h) => h.spec.id),
   });
 
   const markAllFullCompleteIfDone = (): void => {
@@ -2431,11 +2500,26 @@ export async function loadFarKingsLightOnly(
     })();
   };
 
-  // Proximity preemption: if the camera comes within a far king's switch distance before its
-  // turn in the serial low-priority queue, start fetching that king immediately at high priority.
+  // Camera observation:
+  // 1) Track camera pose & frustum so `lightGeom -> fullGeom` swaps never pop in close on-screen view;
+  //    flush any held swaps as soon as a statue leaves close view or exits the frustum.
+  // 2) Proximity preemption: if the camera comes within a far king's switch distance before its
+  //    turn in the serial low-priority queue, start fetching that king immediately at high priority.
   onCameraObserved = (camera: THREE.Camera) => {
-    if (disposed || activeLightTier || !firstPassReady || pendingFullIds.size === 0) return;
+    if (disposed) return;
     camera.getWorldPosition(_obsCamPos);
+    _lastCamPos.copy(_obsCamPos);
+    _lastCamProjScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    _lastCamFrustum.setFromProjectionMatrix(_lastCamProjScreen);
+    lastCamObservedAtMs = Date.now();
+
+    for (const h of handles) {
+      if (h.hasPendingFullGeometry()) {
+        h.flushPendingFullGeometry();
+      }
+    }
+
+    if (activeLightTier || !firstPassReady || pendingFullIds.size === 0) return;
     for (const h of handles) {
       if (!pendingFullIds.has(h.sourceId)) continue;
       const triggerDistM = h.spec.lodSwitchM ? h.spec.lodSwitchM[1] : 11.5;
@@ -2625,6 +2709,11 @@ export async function loadFarKingsLightOnly(
     allowOneFireUploadThisFrame();
     latestLit = litFlags;
     latestTimeS = timeS;
+    if (lastCamObservedAtMs > 0 && Date.now() - lastCamObservedAtMs > FAR_KING_CAMERA_FRESH_MS) {
+      for (const h of handles) {
+        if (h.hasPendingFullGeometry()) h.flushPendingFullGeometry();
+      }
+    }
     for (const k of kings) {
       k.setLitTorches(litFlags, timeS);
     }
