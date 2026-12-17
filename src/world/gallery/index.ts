@@ -306,6 +306,15 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               lightCountPads.track(fills);
               loaded.setTier(lastTier);
               loaded.setLitTorches(lastLit, lastTimeS);
+              // Ruling 538hy: the soot arc over each wall torch (fire/torchFire.ts) is the Hall's picture too; its
+              // map comes when it comes, so it is asked for each frame until it has.
+              if (fireAndAir) {
+                const fireGroup = fireAndAir.group;
+                loaded.addPictureAhead(() => {
+                  const soot = fireGroup.getObjectByName('gallery_torch_soot_arc') as THREE.Mesh | undefined;
+                  return (soot?.material as THREE.MeshBasicMaterial | undefined)?.map ?? null;
+                }, 1);
+              }
               if (prepareGroup) loaded.group.visible = false;
               group.add(loaded.group);
               if (builtBay1) hideBay1Architecture(builtBay1.group);
@@ -551,6 +560,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     markEnvDirty: () => envCapture?.markDirty(),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       updateKingLods(camera);
+      // Rulings 538ht and 538hy: one picture of the Gallery is uploaded ahead of its first use, before the picture.
+      builtArch?.uploadPictureAhead(renderer);
       envCapture?.update(renderer, scene, camera);
       // Ruling 538fn: the kings' fire sums are drawn here, before the picture, and no longer from inside it;
       // once, when the far kings have loaded, every sum that is out of date is drawn, in view or not.

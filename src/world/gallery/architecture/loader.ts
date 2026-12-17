@@ -13,6 +13,12 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 import { createSouthDoorwayScissor } from './doorwayScissor';
 import { createShellLinerFromModel, GALLERY_SHELL_LINER } from './shellLiner';
+import { addDecodedCopy, createPicturesAhead, type PictureSource } from './picturesAhead';
+import {
+  allowOneFireUploadThisFrame,
+  enqueueFireTextureUpload,
+  pumpFireTextureUpload,
+} from '../kings/fireUpload';
 import {
   applyGalleryGrounding,
   applyGalleryCeilingBounce,
@@ -238,6 +244,13 @@ export interface LoadedGalleryArchitecture {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
+  /**
+   * Rulings 538ht and 538hy: the Hall's pictures that have arrived are handed to the Gallery's one queue of uploads,
+   * and the queue is asked for this drawn frame's one upload. True when a picture was uploaded on this call.
+   */
+  readonly uploadPictureAhead: (renderer: THREE.WebGLRenderer) => boolean;
+  /** One more picture of the Hall to upload ahead (null until its file has arrived). */
+  readonly addPictureAhead: (source: PictureSource, priority?: number) => void;
   /** The detail tier the page draws at: the hall's stone is culled against the camera at playable detail only. */
   readonly setTier: (tier: string) => void;
   readonly dispose: () => void;
@@ -697,6 +710,24 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 }
 
 /**
+ * The Hall's air pictures that are decoded and uploaded ahead of their first use (Ruling 538hy): the cobwebs' two
+ * maps and the floor mist's two. They were first uploaded inside the room capture of the frame that lit the first
+ * torches.
+ */
+export const ARCH_AIR_PICTURES_AHEAD: readonly string[] = [
+  'cobweb_drapes_albedo',
+  'cobweb_drapes_film',
+  'floor_mist_shape',
+  'floor_mist_density',
+];
+
+/**
+ * The Hall's small air pictures of that same frame (16 x 16 and 64 x 128: measured 0.1 to 0.3 ms each): loaded as
+ * before and uploaded ahead as they are.
+ */
+export const ARCH_SMALL_AIR_PICTURES_AHEAD: readonly string[] = ['void_curtain_albedo', 'torch_fan_body'];
+
+/**
  * The light layers the hall asks for as it loads: every one, whether its torch burns yet or not.
  * A sheet that was asked for only when one of its torches was first lit came in after the frame that showed the
  * flame, so that frame was drawn without the torch's baked light (the dark first frame at the far end of the
@@ -839,6 +870,22 @@ export async function loadGalleryArchitecture(
   const layerWanted: (Promise<void> | null)[] = layers.map(() => null);
   const layerHere: boolean[] = layers.map(() => false);
   const sheetWanted = new Map<string, Promise<THREE.Texture>>();
+  // Rulings 538ht and 538hy, Candidate A: the Hall's own pictures are uploaded ahead of their first use, through the
+  // Gallery's one queue (the kings' fireUpload.ts): one upload in a drawn frame, Gallery-wide.
+  const picturesAhead = createPicturesAhead<THREE.WebGLRenderer>({
+    enqueue: enqueueFireTextureUpload,
+    pump: pumpFireTextureUpload,
+  });
+  let takenDown = false;
+  // A sheet or large map is loaded as before and then given a decoded copy of itself (picturesAhead.ts); it goes to
+  // the queue once the copy has taken the <img>'s place: its upload is then a copy, 3 to 8 ms. Where no copy could
+  // be made it is not sent ahead (its upload would be a decode, 20 ms and more inside a frame) and is uploaded by
+  // its first draw as before.
+  const addDecodedAhead = (tex: THREE.Texture, priority: number): void => {
+    void addDecodedCopy(tex).then((ok) => {
+      if (ok && !takenDown) picturesAhead.add(() => tex, priority);
+    });
+  };
   const bakeLampColor = lightFile?.lightColor ?? [1.0, 0.6, 0.27];
   let onLayerHere: () => void = () => undefined;
 
@@ -856,6 +903,7 @@ export async function loadGalleryArchitecture(
         tex.anisotropy = 1;
         tex.needsUpdate = true;
         disposables.push(tex);
+        addDecodedAhead(tex, 0);
         return tex;
       });
       sheetWanted.set(file, sheet);
@@ -1258,12 +1306,27 @@ export async function loadGalleryArchitecture(
     await readGalleryAirMade({
       model: async (file) => (await gltfLoader.loadAsync(`${baseUrl}/${file}`)).scene,
       map: async (file, colour) => {
-        const tex = await loadTexture(texLoader, `${baseUrl}/${file}`, colour ? THREE.SRGBColorSpace : THREE.NoColorSpace, false);
+        const ahead = ARCH_AIR_PICTURES_AHEAD.some((name) => file.includes(name));
+        const tex = await loadTexture(
+          texLoader,
+          `${baseUrl}/${file}`,
+          colour ? THREE.SRGBColorSpace : THREE.NoColorSpace,
+          false,
+        );
         disposables.push(tex);
+        if (ahead) addDecodedAhead(tex, 1);
+        else if (ARCH_SMALL_AIR_PICTURES_AHEAD.some((name) => file.includes(name))) picturesAhead.add(() => tex, 1);
         return tex;
       },
     }),
   );
+  // The dust round the sand mound: its map comes after the air is built (polish.ts), so it is asked for each frame
+  // until it has.
+  const moundDust = air.group.getObjectByName('gallery_sand_mound_dust') as THREE.Mesh | undefined;
+  const moundDustMap = (moundDust?.material as THREE.ShaderMaterial | undefined)?.uniforms?.uMap as
+    | { value: THREE.Texture | null }
+    | undefined;
+  if (moundDustMap) picturesAhead.add(() => moundDustMap.value, 1);
   group.add(air.group);
   triangles += air.triangles;
   air.update(0, openingShare(startLit));
@@ -1351,6 +1414,7 @@ export async function loadGalleryArchitecture(
       doorwayScissor.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
       if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
         syncUnlitFloor(scene as THREE.Scene);
+        picturesAhead.step(renderer as THREE.WebGLRenderer);
         sumLayers(renderer as THREE.WebGLRenderer);
         envCapture.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
       }
@@ -1380,6 +1444,7 @@ export async function loadGalleryArchitecture(
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
+      picturesAhead.holdNextFrame();
       baseUnlitShare = 1 - openingShare(litFlags);
       syncUnlitFloor();
       envCapture.markDirty();
@@ -1400,6 +1465,9 @@ export async function loadGalleryArchitecture(
   let lastFlags: readonly boolean[] = startLit;
   let lastTime = 0;
   const setLit = (litFlags: readonly boolean[], timeS = 0): void => {
+    // The Gallery's one upload of this frame (kings/fireUpload.ts): granted here too, so the Hall's pictures go up
+    // when no king has been loaded yet.
+    allowOneFireUploadThisFrame();
     lastFlags = litFlags;
     lastTime = timeS;
     setLitTorches(litFlags, timeS);
@@ -1425,12 +1493,16 @@ export async function loadGalleryArchitecture(
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
+    uploadPictureAhead: (renderer) => picturesAhead.step(renderer),
+    addPictureAhead: (source, priority) => picturesAhead.add(source, priority),
     setTier: (tier: string) => {
       tierNow = tier;
       const culled = archCulledAtTier(tier);
       for (const mesh of culledParts) mesh.frustumCulled = culled;
     },
     dispose: () => {
+      takenDown = true;
+      picturesAhead.clear();
       if (ownsEnvCapture) envCapture.dispose();
       for (const d of disposables) d.dispose();
     },
