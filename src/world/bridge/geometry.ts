@@ -629,10 +629,10 @@ export function buildBridgeGeometry(
       BRIDGE_SOLIDS.farDoorSurroundTop.centre,
       BRIDGE_SOLIDS.farDoorSurroundTop.size,
     );
-    // Stepped inner reveal jambs & lintel moulding framing the open 1.2 x 2.2 m doorway
-    addBox(parts, [-0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
-    addBox(parts, [0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
-    addBox(parts, [0, -1.24, -64.91], [1.46, 0.16, 0.14]);
+    // Stepped inner reveal jambs & lintel moulding framing the open 1.2 x 2.2 m doorway (flush with |x| = 0.60, y = -1.30)
+    addBox(parts, [-0.665, -2.25, -64.91], [0.13, 2.5, 0.14]);
+    addBox(parts, [0.665, -2.25, -64.91], [0.13, 2.5, 0.14]);
+    addBox(parts, [0, -1.23, -64.91], [1.46, 0.14, 0.14]);
     // Recessed decorative Egyptian frieze fillets & torus roll moulding catching specular highlights
     addBox(parts, [-0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
     addBox(parts, [0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
