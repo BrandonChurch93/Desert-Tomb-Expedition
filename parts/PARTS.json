@@ -907,8 +907,8 @@
           "files": [
             {
               "path": "public/assets/front/slot_canyon.glb",
-              "sha256": "b2a39c46e2317de6a02e7ffe5b83c207ae3f9dfffb5ea5726237eff3fcfaa4c7",
-              "bytes": 261132
+              "sha256": "bb4a133a5f65a0b51a26a25f5387c622618c263a8e7f52130d150b42a5b1f045",
+              "bytes": 323100
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
