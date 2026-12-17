@@ -1311,6 +1311,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
     const gltf = await gltfLoader.loadAsync(`${base}/${def.glb}`);
     const target = def.moves ? lid : group;
     let sealedStarFrieze = false;
+    let sealedFloorSeam = false;
     gltf.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
@@ -1318,6 +1319,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       if (meshName === 'burial_chamber' && srcName === 'burial_star') {
         sealBurialStarFriezeSeam(m.geometry);
         sealedStarFrieze = true;
+      }
+      if (meshName === 'burial_chamber' && srcName === 'burial_stone') {
+        sealBurialFloorPerimeterSeam(m.geometry);
+        sealedFloorSeam = true;
       }
       const mat = materials.get(srcName);
       (m.material as THREE.Material).dispose();
@@ -1344,6 +1349,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
     });
     if (meshName === 'burial_chamber' && !sealedStarFrieze) {
       throw new Error('loadBurialChamber: burial_star mesh missing from burial_chamber.glb');
+    }
+    if (meshName === 'burial_chamber' && !sealedFloorSeam) {
+      throw new Error('loadBurialChamber: burial_stone mesh missing from burial_chamber.glb');
     }
     gltf.scene.name = meshName;
     target.add(gltf.scene);
@@ -1667,4 +1675,73 @@ export function sealBurialStarFriezeSeam(geometry: THREE.BufferGeometry): number
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return moved;
+}
+
+/**
+ * Seals the Burial wall-to-floor perimeter T-junctions at load time by extending
+ * the 4 corners of the single coplanar burial_stone floor quad (y = -3.5, ny > 0.9)
+ * 5 cm outward under the east, west, and north walls (x = +-3.125 -> +-3.175,
+ * z = -112.5 -> -112.55) while keeping the south edge at z = -105.00 untouched
+ * (south wall at z = -105.02 is already 2 cm inside the floor, keeping clear of
+ * the Gallery-to-Burial doorway throat). Preserves exact floor coplanarity (0 mm
+ * tilt) and affine uv/uv1 mapping inside the room. Fails loudly if corner count !== 4.
+ */
+export function sealBurialFloorPerimeterSeam(geometry: THREE.BufferGeometry): number {
+  const pos = geometry.getAttribute('position');
+  const norm = geometry.getAttribute('normal');
+  if (!pos || !norm) {
+    throw new Error('sealBurialFloorPerimeterSeam: geometry missing position or normal attribute');
+  }
+  const uv = geometry.getAttribute('uv');
+  const uv1 = geometry.getAttribute('uv1');
+  const EXTEND_M = 0.05;
+
+  const corners: number[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    if (norm.getY(i) > 0.9 && Math.abs(pos.getY(i) - -3.5) < 0.001) {
+      const ax = Math.abs(pos.getX(i));
+      const z = pos.getZ(i);
+      if (Math.abs(ax - 3.125) < 0.001 && (Math.abs(z - -112.5) < 0.001 || Math.abs(z - -105.0) < 0.001)) {
+        corners.push(i);
+      }
+    }
+  }
+  if (corners.length !== 4) {
+    throw new Error(`sealBurialFloorPerimeterSeam: expected 4 floor corner vertices, found ${corners.length}`);
+  }
+
+  // Derive exact affine dU/dx and dV/dz from the 4 corners before moving any vertex
+  const xMin = Math.min(...corners.map((i) => pos.getX(i)));
+  const xMax = Math.max(...corners.map((i) => pos.getX(i)));
+  const zMin = Math.min(...corners.map((i) => pos.getZ(i)));
+  const zMax = Math.max(...corners.map((i) => pos.getZ(i)));
+  const spanX = xMax - xMin;
+  const spanZ = zMax - zMin;
+
+  const nwIdx = corners.find((i) => pos.getX(i) < 0 && pos.getZ(i) < -108.75)!;
+  const neIdx = corners.find((i) => pos.getX(i) > 0 && pos.getZ(i) < -108.75)!;
+  const swIdx = corners.find((i) => pos.getX(i) < 0 && pos.getZ(i) > -108.75)!;
+
+  const du0dx = uv ? (uv.getX(neIdx) - uv.getX(nwIdx)) / spanX : 0;
+  const dv0dz = uv ? (uv.getY(swIdx) - uv.getY(nwIdx)) / spanZ : 0;
+  const du1dx = uv1 ? (uv1.getX(neIdx) - uv1.getX(nwIdx)) / spanX : 0;
+  const dv1dz = uv1 ? (uv1.getY(swIdx) - uv1.getY(nwIdx)) / spanZ : 0;
+
+  for (const i of corners) {
+    const x0 = pos.getX(i);
+    const y0 = pos.getY(i);
+    const z0 = pos.getZ(i);
+    const dx = x0 < 0 ? -EXTEND_M : EXTEND_M;
+    const dz = z0 < -108.75 ? -EXTEND_M : 0;
+    pos.setXYZ(i, x0 + dx, y0, z0 + dz);
+    if (uv) uv.setXY(i, uv.getX(i) + du0dx * dx, uv.getY(i) + dv0dz * dz);
+    if (uv1) uv1.setXY(i, uv1.getX(i) + du1dx * dx, uv1.getY(i) + dv1dz * dz);
+  }
+
+  pos.needsUpdate = true;
+  if (uv) uv.needsUpdate = true;
+  if (uv1) uv1.needsUpdate = true;
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return corners.length;
 }
