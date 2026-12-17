@@ -404,7 +404,7 @@ uniform float uBurialChestFireLit;`,
     metalness: 0.18,
   });
   // Glistening dark liquid temple-oil pool with meniscus edge darkening, zero-trig capillary ripples, and fire-gated flame reflections (T174)
-  oilBasin.customProgramCacheKey = () => 'burial.oilBasin.liquidPool.v1';
+  oilBasin.customProgramCacheKey = () => 'burial.oilBasin.liquidPool.v2';
   oilBasin.onBeforeCompile = (shader) => {
     if (fireLitUniform) {
       shader.uniforms.uBurialOilFireLit = fireLitUniform;
@@ -459,7 +459,7 @@ float oilRipple(vec2 p) {
   roughnessFactor = clamp(mix(0.08, 0.24, 1.0 - oilWaveR) + 0.22 * smoothstep(0.55, 1.0, oilEdgeR), 0.06, 0.55);`,
       )
       .replace(
-        '#include <dithering_fragment>',
+        '#include <tonemapping_fragment>',
         `if (uBurialOilFireLit > 0.001) {
     float oFront = step(-109.5, vOilWorldPos.z);
     float oEdge = clamp(mix(
@@ -486,7 +486,7 @@ float oilRipple(vec2 p) {
       vec3(0.95, 0.54, 0.14) * oCore * oSpark * oGraz * 0.55
     );
   }
-  #include <dithering_fragment>`,
+  #include <tonemapping_fragment>`,
       );
   };
 
@@ -510,15 +510,15 @@ float oilRipple(vec2 p) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSandWorldPos;')
       .replace(
-        '#include <dithering_fragment>',
-        `#include <dithering_fragment>
-        float _sFacing = clamp( abs( dot( normal, geometryViewDir ) ), 0.0, 1.0 );
+        '#include <tonemapping_fragment>',
+        `float _sFacing = clamp( abs( dot( normal, geometryViewDir ) ), 0.0, 1.0 );
         float _sEdge = _sFacing * sqrt( _sFacing );
         float _sTop = clamp( ( -0.52 - vSandWorldPos.y ) * 1.8868, 0.0, 1.0 );
         float _sBot = clamp( ( vSandWorldPos.y + 3.32 ) * 1.2987, 0.0, 1.0 );
         float _sStreak = 0.45 + 0.55 * abs( fract( vSandWorldPos.z * 38.0 + vSandWorldPos.y * 1.8 ) * 2.0 - 1.0 );
         float _sGrain = 0.55 + 0.45 * abs( fract( vSandWorldPos.y * 26.0 - vSandWorldPos.z * 19.0 ) * 2.0 - 1.0 );
-        gl_FragColor.a *= _sEdge * _sTop * _sBot * _sStreak * _sGrain;`,
+        gl_FragColor.a *= _sEdge * _sTop * _sBot * _sStreak * _sGrain;
+        #include <tonemapping_fragment>`,
       );
   };
 
