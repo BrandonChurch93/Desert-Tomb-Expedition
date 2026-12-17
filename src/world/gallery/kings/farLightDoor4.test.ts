@@ -5,12 +5,12 @@ import { registerKingLod, updateKingLods } from './lod';
 import { IN_WORK_KINGS } from './loader';
 
 describe('Lead Ruling 538hn — lean far-kings light-model Door 4 preload', () => {
-  it('Door 4 requires gallery_kings_near (which fetches far light models right after near kings)', () => {
+  it('Door 4 waits for gallery_hall, gallery_kings_near, and gallery_kings_far (Option A, Rulings 538jl/538jr)', () => {
     const door4 = DOOR_HOLD_SPECS.find((s) => s.id === 'door4_gallery_south');
     expect(door4).toBeDefined();
     expect(door4!.requiredGroups).toContain('gallery_hall');
     expect(door4!.requiredGroups).toContain('gallery_kings_near');
-    expect(door4!.requiredGroups).not.toContain('gallery_kings_far');
+    expect(door4!.requiredGroups).toContain('gallery_kings_far');
   });
 
   it('covers all 5 far king model IDs with the light preload', () => {
