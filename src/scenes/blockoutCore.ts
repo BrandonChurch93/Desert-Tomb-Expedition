@@ -266,6 +266,20 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
   },
 ] as const;
 
+/** World Z where the active Hall of Pillars far-door leaf collider holds the player while bridge_keyroom loads (Ruling 538eu). */
+const PILLARS_FAR_DOOR_HOLD_Z = -52.8;
+const PILLARS_FAR_DOOR_HOLD_SPEC: DoorHoldSpec = {
+  id: 'door3_bridge_keyroom',
+  label: 'Bridge & Key Room',
+  gateZ: PILLARS_FAR_DOOR_HOLD_Z,
+  requiredGroups: ['bridge_keyroom'],
+};
+
+interface PillarsFarDoorWaitingApi {
+  isFarDoorWaitingForNextSection?: () => boolean;
+  setFarDoorWaitingForNextSection?: (waiting: boolean) => void;
+}
+
 export class BlockoutSceneCore {
   readonly seed: number;
   readonly root = new THREE.Group();
@@ -331,8 +345,10 @@ export class BlockoutSceneCore {
   );
   private activeDoorHold: { spec: DoorHoldSpec; elapsedMs: number } | null = null;
   private doorHoldCueSprite: THREE.Sprite | null = null;
+  private doorHoldCueBaseScale: [number, number] | null = null;
   private doorHoldDustPoints: THREE.Points | null = null;
   private doorHoldDustSeeds: Float32Array | null = null;
+  private pillarsFarDoorWaiting = false;
   private prefetchChainStarted = false;
   /**
    * Zero-intensity PointLight placeholders held from boot in deferred live mode so
@@ -1509,12 +1525,20 @@ export class BlockoutSceneCore {
     return [...this.deferredGroups.values()].map((e) => ({ ...e.status }));
   }
 
+  private isPillarsFarDoorWaiting(): boolean {
+    const api = this.pillarsUnit as PillarsFarDoorWaitingApi | undefined;
+    if (typeof api?.isFarDoorWaitingForNextSection === 'function') {
+      return api.isFarDoorWaitingForNextSection();
+    }
+    return this.pillarsFarDoorWaiting;
+  }
+
   /**
-   * Updates the in-world door-grinding cue (Ruling 490z #3b): after 0.3 s of any remaining hold,
+   * Updates the in-world door-grinding cue (Ruling 490z #3b / 538eu part A): after 0.3 s of any remaining hold,
    * shows falling sand dust from the lintel with subtle stone-grinding shudder and one line in
    * the existing pickup-message floating-word style (no fade, no spinner, no progress bar).
    */
-  private updateDoorHoldCue(floorY: number): void {
+  private updateDoorHoldCue(floorY: number, viewerZ?: number): void {
     const hold = this.activeDoorHold;
     const showCue = Boolean(hold && hold.elapsedMs >= 300);
     if (!showCue || !hold) {
@@ -1525,6 +1549,13 @@ export class BlockoutSceneCore {
 
     const tS = hold.elapsedMs * 0.001;
     const gateZ = hold.spec.gateZ;
+    const isPillarsFarDoorLeafHold =
+      hold.spec.id === 'door3_bridge_keyroom' && gateZ > -53.0;
+    // Place the Hall of Pillars far-door cue at ~0.55 m stereo reading distance
+    // from the z = -52.8 leaf collider, rendered cleanly over the shut leaves
+    // and sun-seal relief (depthTest: false) so neither eye sees door-seam
+    // occlusion or extreme near-plane stereo vergence.
+    const cueZ = isPillarsFarDoorLeafHold ? -53.35 : gateZ - 0.85;
     const shudderX = Math.sin(tS * 44.0) * 0.012;
 
     if (!this.doorHoldCueSprite) {
@@ -1532,7 +1563,7 @@ export class BlockoutSceneCore {
         thing: 'torch',
         kind: 'take',
         text: 'Stone door grinding — stand clear',
-        worldPosition: [0, floorY + 1.55, gateZ - 0.85],
+        worldPosition: [0, floorY + 1.55, cueZ],
         atReadingDistance: true,
         strongShadow: true,
         style: MESSAGE_VISUAL_STYLE,
@@ -1546,13 +1577,35 @@ export class BlockoutSceneCore {
         isStandIn: true,
         standin: true,
       };
+      this.doorHoldCueBaseScale = [sprite.scale.x, sprite.scale.y];
       this.doorHoldCueSprite = sprite;
       this.messagesGroup.add(sprite);
     }
     this.doorHoldCueSprite.visible = true;
-    this.doorHoldCueSprite.position.set(shudderX * 0.4, floorY + 1.55, gateZ - 0.85);
+    this.doorHoldCueSprite.position.set(shudderX * 0.4, floorY + 1.55, cueZ);
+    this.doorHoldCueSprite.renderOrder = isPillarsFarDoorLeafHold ? 20 : 0;
+    if (this.doorHoldCueBaseScale) {
+      const distToSprite =
+        isPillarsFarDoorLeafHold && typeof viewerZ === 'number'
+          ? Math.max(0.35, viewerZ - cueZ)
+          : 0.85;
+      const scaleFactor = isPillarsFarDoorLeafHold
+        ? Math.max(0.35, Math.min(1, distToSprite / 1.05))
+        : 1;
+      this.doorHoldCueSprite.scale.set(
+        this.doorHoldCueBaseScale[0] * scaleFactor,
+        this.doorHoldCueBaseScale[1] * scaleFactor,
+        1,
+      );
+    }
     if (this.doorHoldCueSprite.material instanceof THREE.SpriteMaterial) {
-      this.doorHoldCueSprite.material.opacity = 1;
+      // Gentle continuous breathing pulse (0.80–1.00) keeps the cue alive and
+      // readable across 50–84 s slow-link waits without ever fading out or
+      // reading as frozen/finished (Ruling 538fe).
+      this.doorHoldCueSprite.material.opacity = isPillarsFarDoorLeafHold
+        ? 0.90 + 0.10 * Math.sin(tS * 2.2)
+        : 1;
+      this.doorHoldCueSprite.material.depthTest = !isPillarsFarDoorLeafHold;
     }
 
     // Falling lintel dust motes (deterministic, zero extra textures)
@@ -1596,7 +1649,7 @@ export class BlockoutSceneCore {
       const z0 = seeds[i * 3 + 2];
       arr[i * 3 + 0] = x0 + shudderX + Math.sin(tS * 3.1 + i) * 0.03;
       arr[i * 3 + 1] = floorY + 2.55 - phase * 2.45;
-      arr[i * 3 + 2] = gateZ - 0.38 + z0;
+      arr[i * 3 + 2] = isPillarsFarDoorLeafHold ? -52.88 + z0 * 0.35 : gateZ - 0.38 + z0;
     }
     attr.needsUpdate = true;
     pts.visible = true;
@@ -1629,6 +1682,17 @@ export class BlockoutSceneCore {
         }
       }
     }
+    if (!heldSpec && this.isPillarsFarDoorWaiting() && clamped <= -51.0 && clamped >= -53.5) {
+      heldSpec = PILLARS_FAR_DOOR_HOLD_SPEC;
+      const stat = this.doorHoldStats.get(heldSpec.id);
+      if (stat) {
+        stat.holdMs = Math.round((stat.holdMs + Math.max(0, dtMs)) * 100) / 100;
+        stat.holdTicks += 1;
+      }
+      for (const id of heldSpec.requiredGroups) {
+        void this.triggerGroupById(id, clamped);
+      }
+    }
     const doorFloorY = clamped > 0 ? 0.0 : -3.4;
     if (heldSpec) {
       if (this.activeDoorHold && this.activeDoorHold.spec.id === heldSpec.id) {
@@ -1636,10 +1700,10 @@ export class BlockoutSceneCore {
       } else {
         this.activeDoorHold = { spec: heldSpec, elapsedMs: Math.max(0, dtMs) };
       }
-      this.updateDoorHoldCue(doorFloorY);
+      this.updateDoorHoldCue(doorFloorY, clamped);
     } else if (this.activeDoorHold) {
       this.activeDoorHold = null;
-      this.updateDoorHoldCue(doorFloorY);
+      this.updateDoorHoldCue(doorFloorY, clamped);
     }
     return clamped;
   }
@@ -2575,15 +2639,22 @@ export class BlockoutSceneCore {
     }
 
     // Area 4 (pillars): oil troughs, reflected sun beam, far door leaves, mirrors, and escape night
+    const door3Ready = this.isGroupReady('bridge_keyroom');
+    const farDoorWaiting = m.pillarsFarDoorOpenProgress > 0 && !door3Ready;
+    this.pillarsFarDoorWaiting = farDoorWaiting;
     if (this.pillarsUnit) {
       this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
       this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
-      const door3Ready = this.isGroupReady('bridge_keyroom');
       this.pillarsUnit.setFarDoorOpen(door3Ready ? m.pillarsFarDoorOpenProgress : 0);
+      (this.pillarsUnit as PillarsFarDoorWaitingApi).setFarDoorWaitingForNextSection?.(farDoorWaiting);
       for (let i = 0; i < 4; i++) {
         this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? Math.PI * 0.25 : 0);
       }
       this.pillarsUnit.setEscapeNight(m.escapeActive);
+    }
+    if (!farDoorWaiting && this.activeDoorHold?.spec.id === 'door3_bridge_keyroom' && this.activeDoorHold.spec.gateZ > -53.0) {
+      this.activeDoorHold = null;
+      this.updateDoorHoldCue(-3.4);
     }
 
     // Area 4a (treasury): hero chest lid, scorpion jewel visibility & brushed relief wall
