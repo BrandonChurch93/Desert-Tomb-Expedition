@@ -478,22 +478,22 @@
       "twinBytes": 10410
     },
     "front/tomb_door_albedo.png": {
-      "sourceSha256": "381636d3ceff111a1842bc16cda4e477074ba8163cf41f46bdcd549307658287",
-      "twinSha256": "ef9ec99c83215377ec0993ec3f9ce97200cd9943471de59bdb2db5902f4f8187",
-      "sourceBytes": 120626,
-      "twinBytes": 6738
+      "sourceSha256": "54c8b464f7070bb2935dc08aae176e5eeb5ec543b531240dba0c2c426e35603c",
+      "twinSha256": "6bbbcdfdebd3be5b666a5d1e60ff32ff93b17cf487bde01e92550f87bd52895a",
+      "sourceBytes": 167450,
+      "twinBytes": 3946
     },
     "front/tomb_door_normal.png": {
-      "sourceSha256": "f569844bba59feed0341eb7c29474ba9c52e23a08a37f635a2ed94c472fe728f",
-      "twinSha256": "08e408e5ee4d19a37bd9f80f147baee03f812ef60d4e8b2f9232cb2beea9b66e",
-      "sourceBytes": 224437,
-      "twinBytes": 15732
+      "sourceSha256": "586f525672161a34d2d22dafb914cdbe039ca5e98a4e864e14d787811cded866",
+      "twinSha256": "28a8595ff6f2e7d58b144cc9b0888df9c1748e93bfd286f926891af50b993b38",
+      "sourceBytes": 247764,
+      "twinBytes": 13506
     },
     "front/tomb_door_orm.png": {
-      "sourceSha256": "fed48c604f41171fcae1d3218cde9c6f96db4ba5f13c63deca74a7b4fd92a550",
-      "twinSha256": "574bc01170d61ad93a5e01325d4dc75e012bb364651f1bd0b877424c21bbf89d",
-      "sourceBytes": 87840,
-      "twinBytes": 5782
+      "sourceSha256": "2099ae9d639a6887aed16ab53adef50af9adc82a5a1d34d7279669567c83dff0",
+      "twinSha256": "0a199f5376ceeabf37661f1e39195074b4bdf55553f5281102b428fd28634f4f",
+      "sourceBytes": 87849,
+      "twinBytes": 1150
     },
     "front/tomb_facade_albedo.png": {
       "sourceSha256": "2493a593ccf7808e483da28aad87c1263bb05b25daa026311296d8ab55989ff0",

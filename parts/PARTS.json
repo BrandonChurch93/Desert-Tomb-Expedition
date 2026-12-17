@@ -995,19 +995,19 @@
           "files": [
             {
               "path": "public/assets/front/tomb_door_slab.glb",
-              "sha256": "0e53f360e5f8c427c85b8c41b45fd18e9dd1418af5d5deeb4ea3aeb7f3550d1d"
+              "sha256": "622b5d3b0b68d2907648549e588e49c36545d2a012b8441d3ff4a7b01348173c"
             },
             {
               "path": "public/assets/front/tomb_door_albedo.png",
-              "sha256": "381636d3ceff111a1842bc16cda4e477074ba8163cf41f46bdcd549307658287"
+              "sha256": "54c8b464f7070bb2935dc08aae176e5eeb5ec543b531240dba0c2c426e35603c"
             },
             {
               "path": "public/assets/front/tomb_door_normal.png",
-              "sha256": "f569844bba59feed0341eb7c29474ba9c52e23a08a37f635a2ed94c472fe728f"
+              "sha256": "586f525672161a34d2d22dafb914cdbe039ca5e98a4e864e14d787811cded866"
             },
             {
               "path": "public/assets/front/tomb_door_orm.png",
-              "sha256": "fed48c604f41171fcae1d3218cde9c6f96db4ba5f13c63deca74a7b4fd92a550"
+              "sha256": "2099ae9d639a6887aed16ab53adef50af9adc82a5a1d34d7279669567c83dff0"
             }
           ],
           "standInSha256": {
