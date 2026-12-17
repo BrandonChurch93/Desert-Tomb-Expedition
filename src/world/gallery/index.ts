@@ -315,12 +315,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                   return (soot?.material as THREE.MeshBasicMaterial | undefined)?.map ?? null;
                 }, 1);
               }
-              if (prepareGroup) loaded.group.visible = false;
+              const prepareHallSubgroup = !options.deferSubgroups && prepareGroup;
+              if (prepareHallSubgroup) loaded.group.visible = false;
               group.add(loaded.group);
               if (builtBay1) hideBay1Architecture(builtBay1.group);
               envCapture?.markDirty();
-              if (prepareGroup) {
-                await prepareGroup(loaded.group);
+              if (prepareHallSubgroup) {
+                await prepareHallSubgroup(loaded.group);
                 if (!disposed) loaded.group.visible = true;
               }
               return loaded;
@@ -354,11 +355,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               loaded.flame.light.intensity = 0;
               fireAndAir?.update(lastLit, lastTimeS);
               if (builtArch) hideBay1Architecture(loaded.group);
-              if (prepareGroup) loaded.group.visible = false;
+              const prepareBay1Subgroup = !options.deferSubgroups && prepareGroup;
+              if (prepareBay1Subgroup) loaded.group.visible = false;
               group.add(loaded.group);
               envCapture?.markDirty();
-              if (prepareGroup) {
-                await prepareGroup(loaded.group);
+              if (prepareBay1Subgroup) {
+                await prepareBay1Subgroup(loaded.group);
                 if (!disposed) loaded.group.visible = true;
               }
               return loaded;

@@ -1320,7 +1320,6 @@ export class BlockoutSceneCore {
           if (this.disposed) return;
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadNearKings();
-          await this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_kings_far':
         return this.triggerDeferredGroup('gallery_kings_far', z, async () => {
@@ -1328,7 +1327,6 @@ export class BlockoutSceneCore {
           if (this.disposed) return;
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadFarKings();
-          await this.prepareGroupTree(this.galleryUnit?.group);
         });
       case 'gallery_scorpion':
         return this.triggerDeferredGroup('gallery_scorpion', z, async () => {
