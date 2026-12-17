@@ -1796,3 +1796,660 @@ export async function loadGalleryKings(
     },
   };
 }
+
+export interface LoadedFarKingsLight extends LoadedGalleryKings {
+  /**
+   * Downloads the WebP maps, firelight sheets, rubble/AO extras, and (on desktop) the full GLBs
+   * for the already-mounted far kings, upgrading every mounted mesh and material in place with
+   * 0 duplicate `*_light.glb` downloads and 0 mm position shift (Lead Ruling 538hn).
+   */
+  readonly upgradeWithFullAssets: () => Promise<void>;
+}
+
+/**
+ * Lean Door-4 loader (Lead Ruling 538hn): fetches ONLY the 5 far `*_light.glb` meshes
+ * (~345.7 KB total, 5 requests) and mounts all 11 far king slots immediately with a warm gilded
+ * material wired into the Gallery firelight + envCapture pipeline so zero plinths are empty when
+ * Door 4 opens. Call `upgradeWithFullAssets()` afterwards in `gallery_kings_far` to attach the
+ * WebP maps, baked fire sheets, rubble, and (on desktop) full GLBs in place.
+ */
+export async function loadFarKingsLightOnly(
+  options: LoadGalleryKingsOptions = {},
+): Promise<LoadedFarKingsLight> {
+  const baseUrl = options.baseUrl ?? KINGS_BASE_URL;
+  const gltfLoader = new GLTFLoader();
+  const texLoader = new THREE.TextureLoader();
+  const envCapture = options.envCapture;
+
+  const group = new THREE.Group();
+  group.name = 'gallery_in_work_kings_far';
+  const kingsStandIn = isPartStandIn('gallery.gold-kings-eight-designs');
+  group.userData = {
+    standin: kingsStandIn,
+    isStandIn: kingsStandIn,
+    areaId: '7',
+    unit: 'gallery',
+    partId: 'gallery.gold-kings-eight-designs',
+    status: kingsStandIn ? 'in work' : 'built',
+  };
+
+  const farIds = options.kingIds ?? (['king6', 'king3', 'king8', 'king4', 'king5'] as const);
+  const specs = IN_WORK_KINGS.filter((spec) => farIds.includes(spec.id));
+
+  // Fetch ONLY the 5 *_light.glb files (0 maps, 0 meta JSONs, 0 full GLBs)
+  const lightResults = await Promise.all(
+    specs.map(async (spec) => {
+      const lightRel = spec.glb.replace(/\.glb$/i, '_light.glb');
+      try {
+        const gltf = await gltfLoader.loadAsync(`${baseUrl}/${lightRel}`);
+        const geom = prepareLightKingGeometry(gltf);
+        return geom ? { spec, gltf, geom } : null;
+      } catch (err) {
+        console.warn(`[gallery.kings] light-only load failed for ${spec.id}:`, err);
+        return null;
+      }
+    }),
+  );
+
+  interface MountedSlotHandle {
+    readonly spec: InWorkKingSpec;
+    readonly sourceId: InWorkKingSpec['id'];
+    readonly torchIndices: readonly number[];
+    readonly root: THREE.Object3D;
+    readonly mesh: THREE.Mesh;
+    readonly lightGeom: THREE.BufferGeometry;
+    readonly material: THREE.MeshStandardMaterial;
+    readonly uniforms: GalleryLightUniforms;
+    readonly sumScene: THREE.Scene;
+    readonly sumGeom: THREE.PlaneGeometry;
+    readonly disposables: Array<{ dispose(): void }>;
+    readonly setLitTorches: (litFlags: readonly boolean[], timeS: number) => void;
+    readonly attachUpgradedAssets: (assets: {
+      albedo: THREE.Texture;
+      normal: THREE.Texture;
+      orm: THREE.Texture;
+      fireLayers: readonly {
+        torchIndex: number;
+        tex: THREE.Texture;
+        range: number;
+        lampColor: readonly [number, number, number];
+      }[];
+      lampColor: readonly [number, number, number];
+      fullGeom?: THREE.BufferGeometry;
+    }) => void;
+  }
+
+  let latestLit: readonly boolean[] = options.lit ?? [];
+  let latestTimeS = 0;
+
+  const createMountedSlot = (params: {
+    spec: InWorkKingSpec;
+    sourceId: InWorkKingSpec['id'];
+    torchIndices: readonly number[];
+    root: THREE.Object3D;
+    lightGeom: THREE.BufferGeometry;
+    ownsGeom: boolean;
+    sourceKingId?: string;
+  }): MountedSlotHandle | null => {
+    const { spec, sourceId, torchIndices, root, lightGeom, ownsGeom, sourceKingId } = params;
+    const disposables: Array<{ dispose(): void }> = [];
+    if (ownsGeom) disposables.push(lightGeom);
+
+    const sumTarget = new THREE.WebGLRenderTarget(512, 512, {
+      type: THREE.HalfFloatType,
+      format: THREE.RGBAFormat,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: false,
+      stencilBuffer: false,
+    });
+    sumTarget.texture.colorSpace = THREE.NoColorSpace;
+    sumTarget.texture.flipY = false;
+    disposables.push(sumTarget);
+
+    const sumScene = new THREE.Scene();
+    const sumCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const sumGeom = new THREE.PlaneGeometry(2, 2);
+    disposables.push(sumGeom);
+
+    let layerMaterials: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
+    let upgraded = false;
+    let fallbackScale = 0.0;
+    let sumDirty = true;
+    let hasSummed = false;
+    const prevClear = new THREE.Color();
+
+    const sumLayers = (renderer: THREE.WebGLRenderer): void => {
+      if (!sumDirty) return;
+      sumDirty = false;
+      hasSummed = true;
+      const prevTarget = renderer.getRenderTarget();
+      const heldViewport = readStandingViewport(renderer, sumStandingViewport);
+      const prevXr = renderer.xr.enabled;
+      const prevShadow = renderer.shadowMap.autoUpdate;
+      const prevAutoClear = renderer.autoClear;
+      renderer.getClearColor(prevClear);
+      const prevAlpha = renderer.getClearAlpha();
+      renderer.xr.enabled = false;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.autoClear = true;
+      renderer.setRenderTarget(sumTarget);
+      if (upgraded) {
+        renderer.setClearColor(0x000000, 1);
+        renderer.clear();
+        renderer.render(sumScene, sumCamera);
+      } else {
+        // Warm torch-driven fill matching average baked king firelight before WebP sheets land
+        renderer.setClearColor(
+          new THREE.Color(0.24 * fallbackScale, 0.12 * fallbackScale, 0.036 * fallbackScale),
+          1,
+        );
+        renderer.clear();
+      }
+      renderer.setRenderTarget(prevTarget);
+      if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
+      renderer.setClearColor(prevClear, prevAlpha);
+      renderer.autoClear = prevAutoClear;
+      renderer.shadowMap.autoUpdate = prevShadow;
+      renderer.xr.enabled = prevXr;
+    };
+
+    const uniforms = createGalleryLightUniforms({
+      lightTex: sumTarget.texture,
+      bakeLampColor: KING_FIRE_BAKE_LAMP_COLOR,
+      fixedLightDistances: [
+        GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+        GALLERY_LIGHTING_CONFIG.torchLiveDistanceM,
+      ],
+    });
+    uniforms.uGalleryTint.value.copy(
+      computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, KING_FIRE_BAKE_LAMP_COLOR),
+    );
+
+    const material = new THREE.MeshStandardMaterial({
+      name: `${spec.id}_mat`,
+      color: new THREE.Color(0xc29848),
+      roughness: 0.44,
+      metalness: 0.88,
+    });
+    applyGalleryFireLight(material, {
+      uniforms,
+      instanced: false,
+      decodeRgbmPow4: false,
+    });
+    applyGalleryKingClamp(material);
+    disposables.push(material);
+
+    let mainMesh: THREE.Mesh | null = null;
+    let hookedRenderer = false;
+    const slotRenderOrder = spec.slot === 'right_1' ? -2 : spec.slot === 'left_2' || spec.slot === 'right_2' ? -1 : 0;
+    root.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        if (!mainMesh) mainMesh = obj;
+        obj.geometry = lightGeom;
+        obj.material = material;
+        obj.castShadow = false;
+        obj.receiveShadow = false;
+        obj.renderOrder = slotRenderOrder;
+        const kingStandIn = isPartStandIn('gallery.gold-kings-eight-designs');
+        obj.userData = {
+          standin: kingStandIn,
+          isStandIn: kingStandIn,
+          status: kingStandIn ? 'in work' : 'built',
+          builtBy: 'blender',
+          areaId: '7',
+          unit: 'gallery',
+          partId: 'gallery.gold-kings-eight-designs',
+          kingId: spec.id,
+          ...(sourceKingId ? { sourceKingId } : {}),
+          slot: spec.slot,
+          sourceBranch: spec.sourceBranch,
+          sourceCommit: spec.sourceCommit,
+        };
+        if (!hookedRenderer) {
+          hookedRenderer = true;
+          envCapture?.registerPrePass(obj, sumLayers);
+          const prevRender = obj.onBeforeRender;
+          obj.onBeforeRender = function (renderer, scene, camera, geometry, mat, grp) {
+            sumLayers(renderer);
+            prevRender.call(this, renderer, scene, camera, geometry, mat, grp);
+          };
+        } else {
+          obj.onBeforeRender = () => {};
+        }
+      }
+    });
+
+    if (!mainMesh) {
+      for (const d of disposables) d.dispose();
+      return null;
+    }
+
+    if (envCapture) {
+      envCapture.registerFlush((renderer) => sumLayers(renderer));
+      envCapture.registerGoldTarget({
+        id: spec.id,
+        object: root,
+        position: spec.captureCenter,
+        materials: [material],
+        uniforms,
+      });
+    }
+
+    const setLitTorches = (litFlags: readonly boolean[], timeS: number): void => {
+      if (upgraded) {
+        let changed = !hasSummed;
+        for (const lm of layerMaterials) {
+          const on = Boolean(litFlags[lm.torchIndex]);
+          const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+          if (lm.mat.visible !== on || lm.mat.uniforms.uScale!.value !== nextScale) {
+            lm.mat.visible = on;
+            lm.mat.uniforms.uScale!.value = nextScale;
+            changed = true;
+          }
+        }
+        if (changed) sumDirty = true;
+      } else {
+        let sum = 0;
+        let litCount = 0;
+        for (const ti of torchIndices) {
+          if (litFlags[ti]) {
+            sum += torchFlicker(ti, timeS);
+            litCount++;
+          }
+        }
+        const nextFallback = litCount > 0 ? Math.min(1.15, (sum / Math.max(1, torchIndices.length)) * 1.15) : 0.12;
+        if (!hasSummed || Math.abs(nextFallback - fallbackScale) > 1e-4) {
+          fallbackScale = nextFallback;
+          sumDirty = true;
+        }
+      }
+    };
+
+    const attachUpgradedAssets: MountedSlotHandle['attachUpgradedAssets'] = ({
+      albedo,
+      normal,
+      orm,
+      fireLayers,
+      lampColor,
+      fullGeom,
+    }) => {
+      const nextLayers: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
+      for (let i = 0; i < fireLayers.length; i++) {
+        const fl = fireLayers[i]!;
+        const ti = torchIndices[i] ?? fl.torchIndex;
+        const mat = new THREE.ShaderMaterial({
+          uniforms: { tLayer: { value: fl.tex }, uScale: { value: 0 } },
+          vertexShader: SUM_VERTEX,
+          fragmentShader: SUM_FRAGMENT,
+          blending: THREE.AdditiveBlending,
+          depthTest: false,
+          depthWrite: false,
+          toneMapped: false,
+        });
+        const quad = new THREE.Mesh(sumGeom, mat);
+        quad.frustumCulled = false;
+        mat.visible = false;
+        sumScene.add(quad);
+        nextLayers.push({ torchIndex: ti, range: fl.range, mat });
+        disposables.push(mat);
+      }
+      layerMaterials = nextLayers;
+      uniforms.uGalleryTint.value.copy(
+        computeBakeTint(GALLERY_LIGHTING_CONFIG.flameColorLinear, lampColor),
+      );
+
+      material.color.setHex(0xffffff);
+      material.map = albedo;
+      material.normalMap = normal;
+      material.normalScale.set(KING_NORMAL_SCALE, KING_NORMAL_SCALE);
+      material.aoMap = orm;
+      material.aoMapIntensity = 1.0;
+      material.roughnessMap = orm;
+      material.roughness = 1.0;
+      material.metalnessMap = orm;
+      material.metalness = 1.0;
+      material.needsUpdate = true;
+
+      if (fullGeom && mainMesh && spec.lodSwitchM) {
+        const unregister = registerKingLod({
+          id: spec.id,
+          mesh: mainMesh,
+          fullGeom,
+          lowGeom: lightGeom,
+          worldCenter: spec.captureCenter,
+          switchToFullM: spec.lodSwitchM[0],
+          switchToLowM: spec.lodSwitchM[1],
+          initialIsLow: true,
+        });
+        disposables.push({ dispose: unregister });
+      } else if (fullGeom && mainMesh) {
+        mainMesh.geometry = fullGeom;
+      }
+
+      upgraded = true;
+      hasSummed = false;
+      sumDirty = true;
+      setLitTorches(latestLit, latestTimeS);
+      envCapture?.markDirty();
+    };
+
+    return {
+      spec,
+      sourceId,
+      torchIndices,
+      root,
+      mesh: mainMesh,
+      lightGeom,
+      material,
+      uniforms,
+      sumScene,
+      sumGeom,
+      disposables,
+      setLitTorches,
+      attachUpgradedAssets,
+    };
+  };
+
+  const handles: MountedSlotHandle[] = [];
+  const primaryById = new Map<string, { spec: InWorkKingSpec; root: THREE.Object3D; geom: THREE.BufferGeometry }>();
+
+  for (const res of lightResults) {
+    if (!res) continue;
+    const { spec, gltf, geom } = res;
+    const root = gltf.scene;
+    root.name = `gallery_built_${spec.id}`;
+    if (spec.localOriginPlacement) {
+      const p = spec.localOriginPlacement;
+      root.position.set(p.base[0] + p.offsetM[0], p.base[1] + p.offsetM[1], p.base[2] + p.offsetM[2]);
+      root.rotation.order = 'YXZ';
+      root.rotation.set((p.tiltXDeg ?? 0) * DEG2RAD, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+    }
+    if ((spec.localOriginPlacement?.tiltZDeg ?? 0) === 0) {
+      root.userData.seat = seatKingOnPlinth(root);
+      reportSeat(spec.id, root);
+    }
+    const handle = createMountedSlot({
+      spec,
+      sourceId: spec.id,
+      torchIndices: spec.fireSheets.map((s) => s.torchIndex),
+      root,
+      lightGeom: geom,
+      ownsGeom: true,
+    });
+    if (handle) {
+      handles.push(handle);
+      primaryById.set(spec.id, { spec, root, geom });
+    }
+  }
+
+  for (const cloneSpec of FAR_BAY_KING_CLONES) {
+    const src = primaryById.get(cloneSpec.sourceId);
+    if (!src) continue;
+    const root = src.root.clone(true);
+    root.name = `gallery_built_${cloneSpec.id}`;
+    if (cloneSpec.localOriginPlacement) {
+      const p = cloneSpec.localOriginPlacement;
+      root.position.set(p.base[0] + p.offsetM[0], p.base[1] + p.offsetM[1], p.base[2] + p.offsetM[2]);
+      root.rotation.order = 'YXZ';
+      root.rotation.set((p.tiltXDeg ?? 0) * DEG2RAD, p.turnYDeg * DEG2RAD, p.tiltZDeg * DEG2RAD);
+    } else if (cloneSpec.worldTranslateZ !== undefined) {
+      root.position.set(0, 0, cloneSpec.worldTranslateZ);
+      root.rotation.set(0, 0, 0);
+    }
+    if ((cloneSpec.localOriginPlacement?.tiltZDeg ?? 0) === 0) {
+      root.userData.seat = seatKingOnPlinth(root);
+      reportSeat(cloneSpec.id, root);
+    }
+    const spec: InWorkKingSpec = {
+      ...src.spec,
+      id: cloneSpec.id,
+      slot: cloneSpec.slot,
+      label: cloneSpec.label,
+      captureCenter: cloneSpec.captureCenter,
+      stagingClipBox: cloneSpec.stagingClipBox,
+      ...(cloneSpec.localOriginPlacement ? { localOriginPlacement: cloneSpec.localOriginPlacement } : {}),
+    };
+    const handle = createMountedSlot({
+      spec,
+      sourceId: cloneSpec.sourceId,
+      torchIndices: cloneSpec.fireTorchIndices,
+      root,
+      lightGeom: src.geom,
+      ownsGeom: false,
+      sourceKingId: cloneSpec.sourceId,
+    });
+    if (handle) handles.push(handle);
+  }
+
+  const kings: LoadedGalleryKing[] = handles.map((h) => ({
+    spec: h.spec,
+    root: h.root,
+    material: h.material,
+    uniforms: h.uniforms,
+    setLitTorches: h.setLitTorches,
+    dispose: () => {
+      for (const d of h.disposables) d.dispose();
+    },
+  }));
+
+  for (const k of kings) {
+    k.setLitTorches(latestLit, 0);
+    group.add(k.root);
+  }
+
+  let upgradePromise: Promise<void> | null = null;
+  let disposed = false;
+  const sharedDisposables: Array<{ dispose(): void }> = [];
+  let king3Rubble: THREE.Mesh | null = null;
+  let footContactAo: THREE.Mesh | null = null;
+
+  const upgradeWithFullAssets = (): Promise<void> => {
+    if (upgradePromise) return upgradePromise;
+    upgradePromise = (async () => {
+      const useLightTier = isKingsLightTierActive();
+      const loadedBySource = new Map<
+        string,
+        {
+          albedo: THREE.Texture;
+          normal: THREE.Texture;
+          orm: THREE.Texture;
+          fireLayers: readonly {
+            torchIndex: number;
+            tex: THREE.Texture;
+            range: number;
+            lampColor: readonly [number, number, number];
+          }[];
+          lampColor: readonly [number, number, number];
+          fullGeom?: THREE.BufferGeometry;
+        }
+      >();
+
+      await Promise.all(
+        specs.map(async (spec) => {
+          if (!primaryById.has(spec.id)) return;
+          try {
+            const [fullGltf, albedo, normal, orm, resolvedFireLayers] = await Promise.all([
+              useLightTier
+                ? Promise.resolve(null)
+                : gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`).catch((err) => {
+                    console.warn(`[gallery.kings] full GLB upgrade failed for ${spec.id}:`, err);
+                    return null;
+                  }),
+              loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
+              loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
+              loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
+              Promise.all(
+                spec.fireSheets.map(async (sheet) => {
+                  const [tex, metaResp] = await Promise.all([
+                    loadTexture(texLoader, `${baseUrl}/${sheet.file}`, THREE.NoColorSpace),
+                    fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
+                  ]);
+                  const meta = (await metaResp.json()) as {
+                    range?: number;
+                    lightColor?: readonly [number, number, number];
+                    lightColour?: readonly [number, number, number];
+                  };
+                  return {
+                    torchIndex: sheet.torchIndex,
+                    tex,
+                    range: meta.range ?? 1.0,
+                    lampColor: meta.lightColor ?? meta.lightColour ?? KING_FIRE_BAKE_LAMP_COLOR,
+                  };
+                }),
+              ),
+            ]);
+
+            if (disposed) {
+              albedo.dispose();
+              normal.dispose();
+              orm.dispose();
+              for (const fl of resolvedFireLayers) fl.tex.dispose();
+              return;
+            }
+
+            let fullGeom: THREE.BufferGeometry | undefined;
+            if (fullGltf) {
+              fullGltf.scene.traverse((obj) => {
+                if (!fullGeom && obj instanceof THREE.Mesh && obj.geometry) {
+                  fullGeom = obj.geometry;
+                }
+              });
+              if (fullGeom) sharedDisposables.push(fullGeom);
+            }
+            sharedDisposables.push(albedo, normal, orm);
+            for (const fl of resolvedFireLayers) sharedDisposables.push(fl.tex);
+
+            const lampColor = resolvedFireLayers[0]?.lampColor ?? KING_FIRE_BAKE_LAMP_COLOR;
+            loadedBySource.set(spec.id, {
+              albedo,
+              normal,
+              orm,
+              fireLayers: resolvedFireLayers,
+              lampColor,
+              ...(fullGeom ? { fullGeom } : {}),
+            });
+          } catch (err) {
+            console.warn(`[gallery.kings] upgrade failed for ${spec.id}:`, err);
+          }
+        }),
+      );
+
+      if (disposed) return;
+
+      for (const h of handles) {
+        const assets = loadedBySource.get(h.sourceId);
+        if (assets) h.attachUpgradedAssets(assets);
+      }
+
+      const [rubbleStoneMap, rubbleGltf, footAoMap] = await Promise.all([
+        primaryById.has('king3')
+          ? loadTexture(texLoader, `${baseUrl}/shared/rubble_stone_albedo.png`, THREE.SRGBColorSpace)
+              .then((tex) => {
+                tex.wrapS = THREE.RepeatWrapping;
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.magFilter = THREE.LinearFilter;
+                tex.minFilter = THREE.LinearMipmapLinearFilter;
+                tex.generateMipmaps = true;
+                tex.needsUpdate = true;
+                return tex;
+              })
+              .catch(() => null)
+          : Promise.resolve(null),
+        primaryById.has('king3')
+          ? gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`).catch((err) => {
+              console.warn('[gallery.kings] failed to load king3_rubble.glb:', err);
+              return null;
+            })
+          : Promise.resolve(null),
+        loadTexture(texLoader, `${baseUrl}/shared/foot_contact_ao.png`, THREE.SRGBColorSpace)
+          .then((tex) => {
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            tex.magFilter = THREE.LinearFilter;
+            tex.minFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            tex.needsUpdate = true;
+            return tex;
+          })
+          .catch(() => null),
+      ]);
+
+      if (disposed) {
+        rubbleStoneMap?.dispose();
+        footAoMap?.dispose();
+        return;
+      }
+
+      if (rubbleGltf) {
+        let loadedGeom: THREE.BufferGeometry | null = null;
+        rubbleGltf.scene.traverse((obj) => {
+          if (!loadedGeom && obj instanceof THREE.Mesh && obj.geometry) {
+            loadedGeom = obj.geometry;
+          }
+        });
+        if (loadedGeom) {
+          const rubbleMat = new THREE.MeshBasicMaterial({
+            name: 'king3_rubble_mat',
+            vertexColors: true,
+            ...(rubbleStoneMap ? { map: rubbleStoneMap } : {}),
+          });
+          const mesh = new THREE.Mesh(loadedGeom, rubbleMat);
+          mesh.name = 'gallery_king3_rubble';
+          const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
+          const rubbleStandIn = isPartStandIn(rubblePartId);
+          mesh.userData = {
+            standin: rubbleStandIn,
+            isStandIn: rubbleStandIn,
+            builtBy: 'script',
+            areaId: '7',
+            unit: 'gallery',
+            part: 'king3_rubble',
+            partId: rubblePartId,
+            state: rubbleStandIn ? 'in work' : 'built',
+            blocks: KING3_RUBBLE.chunks.length + KING3_RUBBLE.floorCount + KING3_RUBBLE.wedges.length,
+            chips: KING3_RUBBLE.gravel.count,
+          };
+          king3Rubble = mesh;
+          group.add(king3Rubble);
+        }
+      }
+
+      footContactAo = buildKingsFootContactAO(kings, footAoMap);
+      if (footContactAo) group.add(footContactAo);
+    })();
+    return upgradePromise;
+  };
+
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    latestLit = litFlags;
+    latestTimeS = timeS;
+    for (const k of kings) {
+      k.setLitTorches(litFlags, timeS);
+    }
+  };
+
+  return {
+    group,
+    kings,
+    setLitTorches,
+    upgradeWithFullAssets,
+    dispose: () => {
+      disposed = true;
+      for (const k of kings) k.dispose();
+      for (const d of sharedDisposables) d.dispose();
+      if (king3Rubble) {
+        king3Rubble.geometry.dispose();
+        const rubbleMat = king3Rubble.material as THREE.MeshBasicMaterial;
+        rubbleMat.map?.dispose();
+        rubbleMat.dispose();
+      }
+      if (footContactAo) {
+        footContactAo.geometry.dispose();
+        const aoMat = footContactAo.material as THREE.MeshBasicMaterial;
+        aoMat.map?.dispose();
+        aoMat.dispose();
+      }
+    },
+  };
+}

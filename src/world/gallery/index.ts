@@ -30,7 +30,9 @@ import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture }
 import { setKingLodTier, updateKingLods } from './kings/lod';
 import {
   hideLoadedKingsStaging,
+  loadFarKingsLightOnly,
   loadGalleryKings,
+  type LoadedFarKingsLight,
   type LoadedGalleryKings,
 } from './kings/loader';
 
@@ -67,6 +69,7 @@ export interface GalleryBuildResult {
   readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
   readonly loadHallAndBay1: () => Promise<void>;
   readonly loadNearKings: () => Promise<void>;
+  readonly loadFarKingsLight: () => Promise<void>;
   readonly loadFarKings: () => Promise<void>;
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
@@ -279,6 +282,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let archPromise: Promise<LoadedGalleryArchitecture | null> | null = null;
   let bay1Promise: Promise<LoadedGalleryBay1 | null> | null = null;
   let nearKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
+  let farKingsLightPromise: Promise<LoadedFarKingsLight | null> | null = null;
   let farKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
   let sumAllKingsOnce = false;
   let allKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
@@ -407,12 +411,65 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     await nearKingsPromise;
   };
 
+  const loadFarKingsLight = async (): Promise<void> => {
+    if (!farKingsLightPromise) {
+      farKingsLightPromise =
+        typeof window !== 'undefined'
+          ? loadFarKingsLightOnly({
+              lit: lastLit,
+              envCapture: envCapture ?? undefined,
+              kingIds: ['king6', 'king3', 'king8', 'king4', 'king5'],
+            })
+              .then(async (loaded) => {
+                if (disposed) {
+                  loaded.dispose();
+                  return null;
+                }
+                builtKingsList.push(loaded);
+                hideLoadedKingsStaging(
+                  meshes,
+                  loaded.kings.map((k) => k.spec),
+                );
+                loaded.setLitTorches(lastLit, lastTimeS);
+                if (prepareGroup) loaded.group.visible = false;
+                group.add(loaded.group);
+                envCapture?.markDirty();
+                if (prepareGroup) {
+                  await prepareGroup(loaded.group);
+                  if (!disposed) loaded.group.visible = true;
+                }
+                return loaded;
+              })
+              .catch((err) => {
+                console.warn('[gallery.kings] far light load failed:', err);
+                return null;
+              })
+          : Promise.resolve(null);
+    }
+    await farKingsLightPromise;
+  };
+
   const loadFarKings = async (): Promise<void> => {
     if (!farKingsPromise) {
-      farKingsPromise = startKingsSubset(['king6', 'king3', 'king8', 'king4', 'king5'], false).then((loaded) => {
+      farKingsPromise = (async () => {
+        await loadFarKingsLight();
+        const lightLoaded = farKingsLightPromise ? await farKingsLightPromise : null;
+        if (lightLoaded && !disposed) {
+          await lightLoaded.upgradeWithFullAssets();
+          if (!disposed) {
+            lightLoaded.setLitTorches(lastLit, lastTimeS);
+            envCapture?.markDirty();
+            if (prepareGroup) {
+              await prepareGroup(lightLoaded.group);
+            }
+            sumAllKingsOnce = true;
+          }
+          return lightLoaded;
+        }
+        const fallback = await startKingsSubset(['king6', 'king3', 'king8', 'king4', 'king5'], false);
         sumAllKingsOnce = true;
-        return loaded;
-      });
+        return fallback;
+      })();
     }
     await farKingsPromise;
   };
@@ -478,6 +535,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     bay1Ready,
     loadHallAndBay1,
     loadNearKings,
+    loadFarKingsLight,
     loadFarKings,
     preloadAllLightLayers: async () => {
       await startArchLoad();

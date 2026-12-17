@@ -266,7 +266,7 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
     id: 'door4_gallery_south',
     label: 'Gallery South Door',
     gateZ: -69.6,
-    requiredGroups: ['gallery_hall', 'gallery_kings_near'],
+    requiredGroups: ['gallery_hall', 'gallery_kings_near', 'gallery_kings_far_light'],
   },
   {
     id: 'door5_burial_seal',
@@ -438,6 +438,7 @@ export class BlockoutSceneCore {
         ['bridge_keyroom', -16.0],
         ['gallery_hall', -20.0],
         ['gallery_kings_near', -28.0],
+        ['gallery_kings_far_light', -28.0],
         ['gallery_scorpion', -42.0],
         ['burial', -62.0],
         ['escape', -95.0],
@@ -1318,6 +1319,14 @@ export class BlockoutSceneCore {
           await this.galleryUnit?.loadNearKings();
           await this.prepareGroupTree(this.galleryUnit?.group);
         });
+      case 'gallery_kings_far_light':
+        return this.triggerDeferredGroup('gallery_kings_far_light', z, async () => {
+          await Promise.all([this.loadAreaModule('gallery'), this.loadAreaModule('scorpion')]);
+          if (this.disposed) return;
+          if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
+          await this.galleryUnit?.loadFarKingsLight();
+          await this.prepareGroupTree(this.galleryUnit?.group);
+        });
       case 'gallery_kings_far':
         return this.triggerDeferredGroup('gallery_kings_far', z, async () => {
           await Promise.all([this.loadAreaModule('gallery'), this.loadAreaModule('scorpion')]);
@@ -1400,6 +1409,7 @@ export class BlockoutSceneCore {
     'bridge_keyroom',
     'gallery_hall',
     'gallery_kings_near',
+    'gallery_kings_far_light',
     'gallery_scorpion',
     'burial',
     'escape',
@@ -1455,7 +1465,11 @@ export class BlockoutSceneCore {
       if (this.disposed) return;
       const galleryHallP = this.triggerGroupById('gallery_hall', null);
       const galleryNearP = this.triggerGroupById('gallery_kings_near', null);
-      await Promise.all([bridgeP, galleryHallP, galleryNearP]);
+      const galleryFarLightP = galleryNearP.then(() => {
+        if (this.disposed) return;
+        return this.triggerGroupById('gallery_kings_far_light', null);
+      });
+      await Promise.all([bridgeP, galleryHallP, galleryFarLightP]);
       if (this.disposed) return;
       const drainN = async (concurrency: number, queue: readonly string[]): Promise<void> => {
         let cursor = 0;
@@ -1520,6 +1534,9 @@ export class BlockoutSceneCore {
     }
     if (z <= -18.0 && this.earlierGroupsReady('gallery_kings_near')) {
       void this.triggerGroupById('gallery_kings_near', z);
+    }
+    if (z <= -18.0 && this.earlierGroupsReady('gallery_kings_far_light')) {
+      void this.triggerGroupById('gallery_kings_far_light', z);
     }
     // Area 5/6 Bridge & Key Room (z <= -50) -> fetch scorpion & Burial once Door 4 is ready (ahead of far kings)
     if (z <= -50.0 && this.earlierGroupsReady('gallery_scorpion')) {
@@ -2736,7 +2753,10 @@ export class BlockoutSceneCore {
       this.keyroomUnit.setCeilingHeight(
         KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
       );
-      const door4Ready = this.isGroupReady('gallery_hall') && this.isGroupReady('gallery_kings_near');
+      const door4Ready =
+        this.isGroupReady('gallery_hall') &&
+        this.isGroupReady('gallery_kings_near') &&
+        this.isGroupReady('gallery_kings_far_light');
       this.keyroomUnit.setDoorDrop(
         m.keyRoomDoorDropProgress,
         door4Ready ? m.keyRoomDoorDropProgress : 0,

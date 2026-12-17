@@ -178,6 +178,8 @@ export function registerKingLod(opts: {
   worldCenter: readonly [number, number, number];
   switchToLowM: number;
   switchToFullM: number;
+  /** True when mesh.geometry is already lowGeom at registration time (in-place upgrade). */
+  initialIsLow?: boolean;
 }): () => void {
   const entry: KingLodEntry = {
     id: opts.id,
@@ -187,7 +189,7 @@ export function registerKingLod(opts: {
     worldCenter: new THREE.Vector3(opts.worldCenter[0], opts.worldCenter[1], opts.worldCenter[2]),
     switchToLowM: opts.switchToLowM,
     switchToFullM: opts.switchToFullM,
-    isLow: false,
+    isLow: opts.initialIsLow ?? false,
     lastDistM: 0,
   };
   entries.push(entry);
