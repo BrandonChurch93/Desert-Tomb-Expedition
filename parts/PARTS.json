@@ -6153,6 +6153,22 @@
           "note": "Deterministic Python-built hammered-gold neck gorget GLB (832 tris, 1 mesh, pipeline/burial/build_mask_gorget.py) + 256x256 baked WebP PBR maps (mask_gorget_{albedo,orm}.webp), loaded by src/world/burial/mask/loader.ts (BURIAL_MASK_GORGET_URLS); replaces procedural CylinderGeometry and custom onBeforeCompile shader",
           "sourceBranch": "candidate/burial-mask-gorget-494et",
           "sourceCommit": "0211743aba45eede0a004b5794aa6ed9fa44a400"
+        },
+        {
+          "unit": "burial",
+          "id": "burial.far-doorway-blocker",
+          "name": "Headset Burial-escape far-doorway light blocker quad",
+          "state": "fallback",
+          "method": "mesh",
+          "class": "light blocker",
+          "notes": "Ruling 538gl / 538gi Option B: single unlit opaque quad (0x0a0908) on the 7->6 far doorway plane z = -70.2, shown only while the headset far-room cut hides keyroom; hidden on desktop and whenever keyroom is drawn. Classed as light blocker so built count stays 146 of 146.",
+          "note": "Ruling 538gl / 538gi Option B: single unlit opaque light-blocker quad (0x0a0908) at z = -70.2, visible only while the headset Burial-escape far-room cut hides keyroom.",
+          "files": [
+            {
+              "path": "src/scenes/blockoutCore.ts"
+            }
+          ],
+          "standInSha256": {}
         }
       ]
     },
