@@ -244,12 +244,25 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
     const mirror0Pivot = unit.group.getObjectByName('pillars_mirror_near_right_pivot')!;
     expect(mirror0Pivot.rotation.y).toBeCloseTo(0.75, 5);
 
-    // Escape night switches roof light to cool moonlight and turns off sun-driven mirror beam
+    // Escape night switches roof light to cool moonlight and turns off sun-driven mirror beam, sun shaft, and dust motes
     const beamMesh = unit.group.getObjectByName('pillars_mirror_beams')!;
+    const shaftMesh = unit.group.getObjectByName('pillars_sun_shaft') as THREE.Mesh;
+    const motesMesh = unit.group.getObjectByName('pillars_dust_motes') as THREE.InstancedMesh;
     expect(beamMesh.visible).toBe(true);
+    expect(shaftMesh.visible).toBe(true);
+    expect(motesMesh.visible).toBe(true);
     unit.setEscapeNight(true);
     expect(beamMesh.visible).toBe(false);
+    expect(shaftMesh.visible).toBe(false);
+    expect(motesMesh.visible).toBe(false);
+    expect((shaftMesh.material as THREE.ShaderMaterial).uniforms.uOpacity.value).toBe(0);
+    expect((motesMesh.material as THREE.MeshBasicMaterial).opacity).toBe(0);
     expect(unit.lights[0].intensity).toBeLessThan(1.0);
+    unit.setEscapeNight(false);
+    expect(shaftMesh.visible).toBe(true);
+    expect(motesMesh.visible).toBe(true);
+    expect((shaftMesh.material as THREE.ShaderMaterial).uniforms.uOpacity.value).toBeCloseTo(0.68, 5);
+    expect((motesMesh.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.34, 5);
 
     unit.dispose();
   });
