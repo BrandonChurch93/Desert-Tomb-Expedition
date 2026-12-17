@@ -9,6 +9,13 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../../parts/register';
 import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 import {
+  allowOneFireUploadThisFrame,
+  enqueueFireTextureUpload,
+  fireSheetUploadPriority,
+  loadFireTexture,
+  pumpFireTextureUpload,
+} from '../kings/fireUpload';
+import {
   applyGalleryFireLight,
   computeBakeTint,
   createGalleryLightUniforms,
@@ -134,7 +141,10 @@ export async function loadGalleryBay1(
   const king1LightmapMeta = (await king1MetaRes.json()) as LightmapMeta;
 
   // Load Phase 0 RGBM power 4 lightmap: linear color space, unassociated alpha, top row first (flipY = false for glTF UV1)
-  const king1LmTex = await loadTexture(texLoader, `${baseUrl}/fires_left2_king1.webp`, THREE.NoColorSpace, false);
+  const king1LmTex = await loadFireTexture(texLoader, `${baseUrl}/fires_left2_king1.webp`, {
+    priority: 0,
+    enqueue: false,
+  });
   king1LmTex.premultiplyAlpha = false;
   king1LmTex.generateMipmaps = false;
   king1LmTex.minFilter = THREE.LinearFilter;
@@ -167,17 +177,16 @@ export async function loadGalleryBay1(
           }
           multiSheets = await Promise.all(
             sheetsDoc.sheets.map(async (s) => {
-              const tex = await loadTexture(
-                texLoader,
-                `${sheetsBase}/${s.file}`,
-                THREE.NoColorSpace,
-                false,
-              );
+              const tex = await loadFireTexture(texLoader, `${sheetsBase}/${s.file}`, {
+                priority: fireSheetUploadPriority(s.file, s.torchIndex),
+                enqueue: false,
+              });
               tex.premultiplyAlpha = false;
               tex.generateMipmaps = false;
               tex.minFilter = THREE.LinearFilter;
               tex.magFilter = THREE.LinearFilter;
               tex.needsUpdate = true;
+              enqueueFireTextureUpload(tex, fireSheetUploadPriority(s.file, s.torchIndex));
               return { torchIndex: s.torchIndex, range: s.range, tex };
             }),
           );
@@ -373,6 +382,7 @@ export async function loadGalleryBay1(
           options.envCapture?.registerPrePass(child, sumKing1Layers);
           const prevRender = child.onBeforeRender;
           child.onBeforeRender = function (renderer, scene, camera, geometry, material, grp) {
+            pumpFireTextureUpload(renderer);
             sumKing1Layers(renderer);
             prevRender.call(this, renderer, scene, camera, geometry, material, grp);
           };
@@ -423,6 +433,7 @@ export async function loadGalleryBay1(
   };
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    allowOneFireUploadThisFrame();
     const tick = Math.round(timeS * 60);
     flame.update(Boolean(litFlags[0]), tick);
     if (!usingMultiSheets) {
