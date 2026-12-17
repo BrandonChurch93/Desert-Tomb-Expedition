@@ -266,7 +266,7 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
     id: 'door4_gallery_south',
     label: 'Gallery South Door',
     gateZ: -69.6,
-    requiredGroups: ['gallery_hall', 'gallery_kings_near'],
+    requiredGroups: ['gallery_hall', 'gallery_kings_near', 'gallery_kings_far'],
   },
   {
     id: 'door5_burial_seal',
@@ -349,6 +349,9 @@ export class BlockoutSceneCore {
   private hemiBaseIntensity = 0.65;
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
+  private door4ExitWasHeld = false;
+  private door4ExitHoldProgress = 0;
+  private door4ExitHoldTimeS = 0;
   private lastTorchLit = false;
   private readonly areaById: Map<string, LayoutArea>;
   private readonly deferredGroups = new Map<string, { status: DeferredLoadGroupStatus; promise: Promise<void> | null }>();
@@ -2743,10 +2746,30 @@ export class BlockoutSceneCore {
       this.keyroomUnit.setCeilingHeight(
         KEYROOM_SPIKED_CEILING.restUndersideY - m.keyRoomCeilingDropM,
       );
-      const door4Ready = this.isGroupReady('gallery_hall') && this.isGroupReady('gallery_kings_near');
+      const door4Ready =
+        this.isGroupReady('gallery_hall') &&
+        this.isGroupReady('gallery_kings_near') &&
+        this.isGroupReady('gallery_kings_far');
+      const door4Dt = Math.max(0, Math.min(0.1, this.simTimeS - this.door4ExitHoldTimeS));
+      this.door4ExitHoldTimeS = this.simTimeS;
+      if (!door4Ready) {
+        this.door4ExitWasHeld = true;
+        this.door4ExitHoldProgress = 1;
+      } else if (this.door4ExitWasHeld && this.door4ExitHoldProgress > m.keyRoomDoorDropProgress) {
+        this.door4ExitHoldProgress = Math.max(
+          m.keyRoomDoorDropProgress,
+          this.door4ExitHoldProgress - (door4Dt > 0 ? door4Dt : 1 / 60) / 3.0,
+        );
+        if (this.door4ExitHoldProgress <= m.keyRoomDoorDropProgress) {
+          this.door4ExitWasHeld = false;
+        }
+      } else {
+        this.door4ExitWasHeld = false;
+        this.door4ExitHoldProgress = m.keyRoomDoorDropProgress;
+      }
       this.keyroomUnit.setDoorDrop(
         m.keyRoomDoorDropProgress,
-        door4Ready ? m.keyRoomDoorDropProgress : 0,
+        this.door4ExitHoldProgress,
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
       this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
