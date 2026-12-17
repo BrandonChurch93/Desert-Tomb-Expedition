@@ -428,7 +428,11 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
             upper_ys = upper_y * upper_y * (3.0 - 2.0 * upper_y)
             tip_z = max(0.0, min(1.0, (z_local - 1.8) / (bent_z_end - 1.8)))
             tip_zs = tip_z * tip_z * (3.0 - 2.0 * tip_z)
-            tuck_out = mouth_zs * upper_ys * 0.34 + tip_zs * 0.12
+            # Ruling 538hp Item 3 (Defect 8): keep 4R_bent at z_local<=3.15 so it never pokes
+            # through Camp's outer cliff cheek, while adding subtle organic strata undulation
+            # along the outer lip (z_local=2.0..3.15) to break the ruler-straight vertical edge.
+            lip_wave = (0.035 * math.sin(y * 1.35 + 0.6) + 0.020 * math.cos(y * 2.9 - 0.4)) * tip_zs if _side == 1 else 0.0
+            tuck_out = mouth_zs * upper_ys * 0.34 + tip_zs * 0.12 + lip_wave
             return _side * (base + tuck_out)
 
         def _shade_bent(
@@ -467,6 +471,12 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
                 r_out = r_out + (target_r - r_out) * cheek_s
                 g_out = g_out + (target_g - g_out) * cheek_s
                 b_out = b_out + (target_b - b_out) * cheek_s
+            if _side == 1 and z_local > 1.85:
+                # Smooth crevice AO feather into Camp's shadowed right cliff cheek (Defect 8)
+                seam_ao = 1.0 - _smoothstep(1.85, bent_z_end, z_local) * 0.62
+                r_out *= seam_ao
+                g_out *= seam_ao
+                b_out *= seam_ao
             return (r_out, g_out, b_out)
 
         bent_phase = P_LEFT + 7.7 if side == -1 else P_RIGHT + 9.1
