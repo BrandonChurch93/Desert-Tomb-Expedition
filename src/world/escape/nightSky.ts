@@ -450,7 +450,7 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
 }
 
 interface SavedMaterialColor {
-  mat: THREE.MeshStandardMaterial;
+  mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
   color: THREE.Color;
 }
 
@@ -991,6 +991,7 @@ export class EscapeNightAtmosphereController {
   private nightApplied = false;
   private currentBlend = 0;
   private currentOutdoorFactor = 1;
+  private lateFrontSandRegistered = false;
   private saved: SavedSceneState | null = null;
   private readonly tmpNightFogColor = new THREE.Color(ESCAPE_NIGHT_SPEC.fogColorHex);
   private readonly tmpNightHemiSky = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiSkyHex);
@@ -1048,6 +1049,12 @@ export class EscapeNightAtmosphereController {
       Math.abs(blend - this.currentBlend) < 1e-4 &&
       Math.abs(clampedOutdoor - this.currentOutdoorFactor) < 1e-4
     ) {
+      if (!this.lateFrontSandRegistered && this.saved) {
+        const lateScene = findAncestorScene(anchor);
+        if (lateScene) {
+          this.registerLateFrontSandMaterials(lateScene, this.saved, blend);
+        }
+      }
       this.framing?.update(t);
       if (this.framing) {
         const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
@@ -1069,13 +1076,16 @@ export class EscapeNightAtmosphereController {
 
       const savedGroundColors: SavedMaterialColor[] = [];
       const savedUnlitSandMats: SavedUnlitSandMaterial[] = [];
-      const seenMats = new Set<THREE.MeshStandardMaterial>();
+      const seenMats = new Set<THREE.MeshStandardMaterial | THREE.MeshLambertMaterial>();
       const seenBasicSandMats = new Set<THREE.MeshBasicMaterial>();
       const registerSandMesh = (node: THREE.Object3D): void => {
         if (!(node instanceof THREE.Mesh)) return;
         const mats = Array.isArray(node.material) ? node.material : [node.material];
         for (const m of mats) {
-          if (m instanceof THREE.MeshStandardMaterial && !seenMats.has(m)) {
+          if (
+            (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshLambertMaterial) &&
+            !seenMats.has(m)
+          ) {
             seenMats.add(m);
             savedGroundColors.push({ mat: m, color: m.color.clone() });
           } else if (m instanceof THREE.MeshBasicMaterial && !seenBasicSandMats.has(m)) {
@@ -1252,6 +1262,10 @@ export class EscapeNightAtmosphereController {
           }
         });
       }
+    }
+    // Register async-swapped Tomb Front Lambert court/sand-drift materials whenever they finish loading
+    if (!this.lateFrontSandRegistered) {
+      this.registerLateFrontSandMaterials(scene, s, blend);
     }
     const dayBg = s.background instanceof THREE.Color ? s.background : this.tmpDayBgFallback;
     if (!this.skyBgColor) {
@@ -1484,6 +1498,33 @@ export class EscapeNightAtmosphereController {
     this.nightApplied = false;
     this.currentBlend = 0;
     this.currentOutdoorFactor = 1;
+    this.lateFrontSandRegistered = false;
+  }
+
+  private registerLateFrontSandMaterials(
+    scene: THREE.Scene,
+    s: SavedSceneState,
+    blend: number,
+  ): void {
+    let foundLambert = false;
+    for (const lateName of ['front_canyon_court_ground', 'front_sand_drifts_hero']) {
+      const lateObj = scene.getObjectByName(lateName);
+      if (!(lateObj instanceof THREE.Mesh)) continue;
+      const mats = Array.isArray(lateObj.material) ? lateObj.material : [lateObj.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshLambertMaterial) {
+          foundLambert = true;
+          if (!s.savedGroundColors.some((entry) => entry.mat === m)) {
+            const origColor = m.color.clone();
+            s.savedGroundColors.push({ mat: m, color: origColor });
+            m.color.lerpColors(origColor, this.tmpNightGroundColor, blend);
+          }
+        }
+      }
+    }
+    if (foundLambert) {
+      this.lateFrontSandRegistered = true;
+    }
   }
 
   public isDoorwaySealLatched(): boolean {
