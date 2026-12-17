@@ -520,6 +520,7 @@ export class Engine {
           this.blockout?.pumpBurialEscapeTextureUpload(renderer);
         }
       };
+      this.blockout.campUnit.installSceneHook();
       this.scene.onAfterRender = () => {
         roomCullStack.onAfterRender();
         if (roomCullStack.depth() === 0) {
