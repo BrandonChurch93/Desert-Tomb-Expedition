@@ -957,15 +957,15 @@
             },
             {
               "path": "public/assets/front/tomb_facade_albedo.png",
-              "sha256": "2493a593ccf7808e483da28aad87c1263bb05b25daa026311296d8ab55989ff0"
+              "sha256": "be09bb12ab62256f282793b83b6e03fc21d650cce16748614d1aee6e6c36dfcb"
             },
             {
               "path": "public/assets/front/tomb_facade_normal.png",
-              "sha256": "f0379bc0669412920e936b5891a468c29d91538c9edb7be59969bda0400df0a2"
+              "sha256": "56fb1c01d2204477b85c6c1426e927293b1228cee6f6cce8c8e1b6acfb8d74d8"
             },
             {
               "path": "public/assets/front/tomb_facade_orm.png",
-              "sha256": "6512fe21f5138bac216a943d87e943d32fef0c9d4a7f4af9bba522d44fd54de0"
+              "sha256": "e84ba3b538568b9c91c025f6174b27ef1dc227f955547371d5b5cfc376c602b4"
             }
           ],
           "standInSha256": {
