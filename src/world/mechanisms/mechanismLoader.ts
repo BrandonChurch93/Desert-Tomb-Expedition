@@ -85,15 +85,11 @@ export interface MechanismLoaderOptions {
 
 const DEFAULT_COUNTERWEIGHT_REST_Y = -2.9;
 
-function resolveAssetBaseUrl(override?: string): string {
+export const DEFAULT_MECHANISMS_BASE_URL = '/assets/mechanisms/';
+
+export function resolveAssetBaseUrl(override?: string): string {
   if (override) return override.endsWith('/') ? override : `${override}/`;
-  const envBase =
-    typeof import.meta !== 'undefined' &&
-    typeof (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL === 'string'
-      ? (import.meta as { env?: { BASE_URL?: string } }).env!.BASE_URL!
-      : '/';
-  const normalized = envBase.endsWith('/') ? envBase : `${envBase}/`;
-  return `${normalized}assets/mechanisms/`;
+  return DEFAULT_MECHANISMS_BASE_URL;
 }
 
 function sanitizeHeroObject(root: THREE.Object3D, tagPrefix: string): void {
