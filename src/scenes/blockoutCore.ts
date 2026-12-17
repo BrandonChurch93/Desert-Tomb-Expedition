@@ -1907,6 +1907,8 @@ export class BlockoutSceneCore {
     this.startMechanismsLoad();
   }
 
+  private lastEscapeActive = false;
+
   /**
    * Draws only the rooms that can be seen from the eye position (src/scene/roomCulling.ts).  Lights are never
    * switched; with `enabled` false every room is drawn.
@@ -1922,7 +1924,21 @@ export class BlockoutSceneCore {
       const area = this.areas.get(CULL_ROOM_AREA_ID[id]);
       if (area) groups[id] = area.group;
     }
-    return applyRoomVisibility(groups, eye, enabled, gates, camera, this.farDoorwayBlocker);
+    const vis = applyRoomVisibility(groups, eye, enabled, gates, camera, this.farDoorwayBlocker);
+    if (!gates.localRoomOnly) {
+      this.burialUnit?.syncEscapeTextures(
+        eye[2],
+        this.lastEscapeActive,
+        vis.visible.includes('burial'),
+        Boolean(gates.tombDoorShut),
+      );
+    }
+    return vis;
+  }
+
+  /** Uploads at most ONE queued Burial texture per drawn frame on walk-back (Ruling 538jf). */
+  pumpBurialEscapeTextureUpload(renderer: Pick<THREE.WebGLRenderer, 'initTexture'> | null | undefined): boolean {
+    return this.burialUnit?.pumpEscapeTextureUpload(renderer) ?? false;
   }
 
   syncHeroMechanisms(): void {
@@ -2824,6 +2840,7 @@ export class BlockoutSceneCore {
     }
 
     // Area 8 (burial): sarcophagus lid slide, gold burial mask visibility, and oil troughs
+    this.lastEscapeActive = m.escapeActive;
     if (this.burialUnit) {
       this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
       this.burialUnit.setMaskTaken(m.maskLifted);

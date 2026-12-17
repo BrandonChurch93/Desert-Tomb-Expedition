@@ -496,8 +496,11 @@ export class Engine {
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
       // immediately when the inner render finishes, before the outer pass draws its remaining meshes.
-      this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+      this.scene.onBeforeRender = (renderer, _scene, camera) => {
         roomCullStack.onBeforeRender(camera);
+        if (roomCullStack.depth() === 1) {
+          this.blockout?.pumpBurialEscapeTextureUpload(renderer);
+        }
       };
       this.scene.onAfterRender = () => {
         roomCullStack.onAfterRender();
