@@ -500,7 +500,7 @@ function ensureUnlitNightMoonlight(
   mat.userData.escapeUnlitNightUniform = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v2`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v3`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeUnlitNightBlend = nightBlendUniform;
@@ -572,14 +572,14 @@ if (uEscapeUnlitNightBlend > 0.001) {
 }`,
         )
         .replace(
-          '#include <dithering_fragment>',
+          '#include <tonemapping_fragment>',
           `if (uEscapeUnlitNightBlend > 0.001) {
   float rockLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
-  float moonLuma = max(rockLuma * 0.28 + 0.044, 0.040);
+  float moonLuma = max(rockLuma * 0.110 + 0.0038, 0.0034);
   vec3 moonRock = moonLuma * vec3(0.60, 0.72, 1.04);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonRock, uEscapeUnlitNightBlend);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
         );
     } else {
       shader.fragmentShader = shader.fragmentShader.replace(
