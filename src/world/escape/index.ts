@@ -9,7 +9,7 @@ import {
   countGeometryTriangles,
   type FallingPieceSeed,
 } from './geometry';
-import { createEscapeMaterials } from './materials';
+import { createEscapeMaterials, type EscapeFloodRoomDeltaUniforms } from './materials';
 import { setEscapeSandGrowth } from './sandGrowth';
 import {
   ESCAPE_AREA_ID,
@@ -89,6 +89,35 @@ export interface EscapeBuildOptions {
   readonly initialActive?: boolean;
 }
 
+export interface EscapeRoomSandLevelsM {
+  readonly burial: number;
+  readonly gallery: number;
+  readonly keyroom: number;
+  readonly bridge: number;
+  readonly pillars: number;
+  readonly ramp: number;
+}
+
+/**
+ * Maps a single room's physical sand depth (`escapeSandLevelM[room]`, in metres)
+ * to its visual sand-plane vertical offset relative to `ESCAPE_BOUNDS.floorLevelInterior`.
+ * Dry rooms (`0 m`) stay tucked beneath the flagstones (`-0.28 m`); thin early films
+ * (e.g. `0.016 m` in Key Room) stay low at floor level without flooding the room;
+ * deeper levels track `levelM` smoothly up to `ESCAPE_SAND_FLOOD_RANGE.maxOffsetY`.
+ */
+export function computeRoomSandOffsetY(levelM: number, waveHeave: number): number {
+  const clamped = Math.max(0, levelM);
+  if (clamped <= 1e-4) return -0.28;
+  const emergeT = Math.min(1, clamped / 0.08);
+  const emerge = emergeT * emergeT * (3 - 2 * emergeT);
+  const targetOffset = Math.min(
+    ESCAPE_SAND_FLOOD_RANGE.maxOffsetY,
+    -0.06 + clamped * 0.88,
+  );
+  const waveScale = Math.min(1, clamped / 0.15);
+  return -0.28 + (targetOffset + 0.28) * emerge + waveHeave * waveScale;
+}
+
 export interface EscapeUnitResult {
   readonly group: THREE.Group;
   readonly meshes: THREE.Mesh[];
@@ -107,6 +136,7 @@ export interface EscapeUnitResult {
     options?: EscapeInPassWarmupOptions,
   ) => void;
   readonly setEscapeProgress: (p: number) => void;
+  readonly setRoomSandLevels?: (levels: EscapeRoomSandLevelsM | null) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
   readonly setActive: (active: boolean) => void;
@@ -219,6 +249,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
+  let roomSandLevels: EscapeRoomSandLevelsM | null = null;
   let active = options.initialActive ?? true;
   let lastTime = 0;
   let eyePos: readonly [number, number, number] | null = null;
@@ -337,8 +368,39 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       ESCAPE_SAND_FLOOD_RANGE.minOffsetY +
       (ESCAPE_SAND_FLOOD_RANGE.maxOffsetY - ESCAPE_SAND_FLOOD_RANGE.minOffsetY) * progress;
     const waveHeave = Math.sin(t * 1.7 + seed * 0.31) * ESCAPE_SAND_FLOOD_RANGE.waveAmplitude * (0.3 + 0.7 * progress);
+    const roomDeltas = materials.desertSandFlood.userData.escapeRoomFloodDeltas as
+      | EscapeFloodRoomDeltaUniforms
+      | undefined;
 
-    geom.sandFloodInteriorMesh.position.y = ESCAPE_BOUNDS.floorLevelInterior + floodOffset + waveHeave;
+    if (roomSandLevels) {
+      const burialOff = computeRoomSandOffsetY(roomSandLevels.burial, waveHeave);
+      const galleryOff = computeRoomSandOffsetY(roomSandLevels.gallery, waveHeave);
+      const keyroomOff = computeRoomSandOffsetY(roomSandLevels.keyroom, waveHeave);
+      const bridgeOff = computeRoomSandOffsetY(roomSandLevels.bridge, waveHeave);
+      const pillarsOff = computeRoomSandOffsetY(roomSandLevels.pillars, waveHeave);
+      const rampOff = computeRoomSandOffsetY(roomSandLevels.ramp, waveHeave * 0.65);
+
+      geom.sandFloodInteriorMesh.position.y = ESCAPE_BOUNDS.floorLevelInterior + galleryOff;
+      if (roomDeltas) {
+        roomDeltas.uEscFloodDeltaBurial.value = burialOff - galleryOff;
+        roomDeltas.uEscFloodDeltaGallery.value = 0;
+        roomDeltas.uEscFloodDeltaKeyroom.value = keyroomOff - galleryOff;
+        roomDeltas.uEscFloodDeltaBridge.value = bridgeOff - galleryOff;
+        roomDeltas.uEscFloodDeltaPillars.value = pillarsOff - galleryOff;
+      }
+      geom.sandFloodRampMesh.position.y = ESCAPE_RAMP_SAND_ZONE.centre[1] + rampOff;
+    } else {
+      geom.sandFloodInteriorMesh.position.y = ESCAPE_BOUNDS.floorLevelInterior + floodOffset + waveHeave;
+      if (roomDeltas) {
+        roomDeltas.uEscFloodDeltaBurial.value = 0;
+        roomDeltas.uEscFloodDeltaGallery.value = 0;
+        roomDeltas.uEscFloodDeltaKeyroom.value = 0;
+        roomDeltas.uEscFloodDeltaBridge.value = 0;
+        roomDeltas.uEscFloodDeltaPillars.value = 0;
+      }
+      geom.sandFloodRampMesh.position.y =
+        ESCAPE_RAMP_SAND_ZONE.centre[1] + floodOffset * 0.72 + waveHeave * 0.65;
+    }
     const driftFloodUniform = (
       geom.sandConesMesh.material as THREE.Material & {
         userData?: { galleryDriftFloodY?: { value: number } };
@@ -347,8 +409,6 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     if (driftFloodUniform) {
       driftFloodUniform.value = geom.sandFloodInteriorMesh.position.y;
     }
-    geom.sandFloodRampMesh.position.y =
-      ESCAPE_RAMP_SAND_ZONE.centre[1] + floodOffset * 0.72 + waveHeave * 0.65;
 
     // Scroll sand flood texture gently as sand surges down the corridors
     atlas.desertSand.map.offset.y = (t * 0.08 * (0.2 + progress)) % 1;
@@ -610,6 +670,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     applyState(lastTime);
   };
 
+  const setRoomSandLevels = (levels: EscapeRoomSandLevelsM | null): void => {
+    roomSandLevels = levels ? { ...levels } : null;
+    applyState(lastTime);
+  };
+
   const setEyePosition = (pos: readonly [number, number, number] | null): void => {
     eyePos = pos;
     applyState(lastTime);
@@ -802,6 +867,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     escapeReady,
     attachInPassWarmup,
     setEscapeProgress,
+    setRoomSandLevels,
     setEyePosition,
     getEscapeProgress: () => progress,
     setActive,

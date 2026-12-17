@@ -2847,8 +2847,10 @@ export class BlockoutSceneCore {
           1,
           Math.max(m.escapeTombFrontCollapseProgress, maxSand / 1.65),
         );
+        this.escapeUnit.setRoomSandLevels?.(m.escapeSandLevelM);
         this.escapeUnit.setEscapeProgress(escapeProgress);
       } else {
+        this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
       }
     }
