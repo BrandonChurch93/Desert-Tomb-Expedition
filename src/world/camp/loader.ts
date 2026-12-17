@@ -1062,43 +1062,46 @@ export function attachCampNightMoonlightGrade(
   mat.userData.campNightBlendUniform = nightBlendUniform;
   mat.userData.campNightMoonlightMode = mode;
 
-  const needsWorldPos = mode === 'pebbles' || mode === 'prop';
+  const needsLampPos = mode === 'pebbles' || mode === 'prop';
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
   mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-camp-night-${mode}-v2`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uCampNightBlend = nightBlendUniform;
-    if (needsWorldPos) {
+    if (needsLampPos) {
       shader.uniforms.uCampLampPos = { value: CAMP_LAMP_WORLD_POS };
       shader.uniforms.uCampLampRange = { value: CAMP_LAMP_REACH_M };
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
+    }
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
 varying vec3 vCampWorldPos;`,
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
 vec4 campNightWp = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
 campNightWp = instanceMatrix * campNightWp;
 #endif
 vCampWorldPos = (modelMatrix * campNightWp).xyz;`,
-        );
-    }
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        needsWorldPos
+        needsLampPos
           ? `#include <common>
 uniform float uCampNightBlend;
 uniform vec3 uCampLampPos;
 uniform float uCampLampRange;
 varying vec3 vCampWorldPos;`
           : `#include <common>
-uniform float uCampNightBlend;`,
+uniform float uCampNightBlend;
+varying vec3 vCampWorldPos;
+float cgH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(cgH(i),cgH(i+vec3(1,0,0)),f.x),mix(cgH(i+vec3(0,1,0)),cgH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cgH(i+vec3(0,0,1)),cgH(i+vec3(1,0,1)),f.x),mix(cgH(i+vec3(0,1,1)),cgH(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
       )
       .replace(
         '#include <tonemapping_fragment>',
@@ -1108,6 +1111,16 @@ uniform float uCampNightBlend;`,
   float moonLuma = clamp(cliffLuma * 4.2 + 0.034, 0.028, 0.135);
   vec3 moonCliff = moonLuma * vec3(0.56, 0.72, 1.12);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonCliff, uCampNightBlend);
+}
+{
+  float d = length(cameraPosition - vCampWorldPos);
+  float wM = 1.0 - smoothstep(5.5, 11.5, d);
+  if (wM > 0.001) {
+    float nM = cgN(vCampWorldPos * vec3(10.0, 24.0, 10.0)) - 0.5;
+    float wF = 1.0 - smoothstep(1.8, 4.8, d);
+    float nF = wF > 0.001 ? (cgN(vCampWorldPos * vec3(34.0, 58.0, 34.0)) - 0.5) : 0.0;
+    gl_FragColor.rgb *= (1.0 + nM * 0.24 * wM + nF * 0.20 * wF);
+  }
 }
 #include <tonemapping_fragment>`
           : mode === 'pebbles'
