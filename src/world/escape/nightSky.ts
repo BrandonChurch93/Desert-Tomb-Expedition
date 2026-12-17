@@ -611,7 +611,7 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
   mat.userData.escapeHorizonNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v12`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v13`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
@@ -630,29 +630,14 @@ varying vec3 vEhFlatViewN;`,
         `#include <begin_vertex>
 vec4 ehWp0 = modelMatrix * vec4(transformed, 1.0);
 float ehAz = 0.0;
-if (uEscapeHorizonNightBlend > 0.001 && ehWp0.z >= 20.0 && ehWp0.y > 4.0) {
-  // Escape-only night stepped-plateau silhouette & rim variation on northern mesas
-  // (0 displacement in daytime Dig Camp / Tomb Front views when uEscapeHorizonNightBlend == 0).
-  vec3 wNorm0 = normalize(mat3(modelMatrix) * objectNormal);
-  vec2 horizN = vec2(wNorm0.x, wNorm0.z);
-  float hLen = length(horizN);
-  vec2 radDir = hLen > 0.01 ? horizN / hLen : vec2(0.0, -1.0);
-  ehAz = atan(ehWp0.z - 52.0, ehWp0.x - 18.0);
-  // Crisp stepped sedimentary cliff benches along steep flanks
-  float flankMask = smoothstep(5.0, 11.0, ehWp0.y) * (1.0 - smoothstep(26.5, 31.5, ehWp0.y));
-  float tierPhase = fract((ehWp0.y + sin(ehAz * 5.0) * 1.4) / 6.2);
-  float benchStep = smoothstep(0.18, 0.34, tierPhase) - smoothstep(0.72, 0.90, tierPhase);
-  float buttress = sin(ehAz * 9.0 + 0.7) * 0.60 + sin(ehAz * 19.0 - 1.1) * 0.40;
-  float radialPush = (benchStep * 1.65 + buttress * 0.95) * flankMask * uEscapeHorizonNightBlend;
-  // Stepped caprock rim notches along the top plateau skyline
-  float rimMask = smoothstep(22.0, 25.5, ehWp0.y);
-  float rimWave = sin(ehWp0.x * 0.095 + ehWp0.z * 0.045) * 0.65 + sin(ehWp0.x * 0.21 - ehWp0.z * 0.11) * 0.35;
-  float rimStep = (floor(rimWave * 2.2 + 0.5) / 2.2) * 1.45 * rimMask * uEscapeHorizonNightBlend;
-  // Sharpen upper caprock shoulder into a crisper stepped mesa brow on the twin desert buttes
-  float butteV = smoothstep(26.0, 40.0, ehWp0.x) * smoothstep(95.0, 115.0, ehWp0.z);
-  float browPush = (smoothstep(20.0, 27.0, ehWp0.y) * (1.0 - smoothstep(28.5, 32.5, ehWp0.y)) * 1.45
-    + smoothstep(22.6, 24.4, ehWp0.y) * (1.0 - smoothstep(25.0, 26.2, ehWp0.y)) * 1.15 * butteV) * uEscapeHorizonNightBlend;
-  vec3 worldDelta = vec3(radDir.x * (radialPush + browPush), rimStep, radDir.y * (radialPush + browPush));
+if (uEscapeHorizonNightBlend > 0.001 && ehWp0.z >= 20.0 && ehWp0.y > 20.0) {
+  // Subtle organic caprock skyline variation only (Ruling 538cx Item 2):
+  // zero mid-flank radial hourglass pinching so desert_horizon.glb keeps its
+  // grounded, monotonically tapering talus skirts (0 displacement when blend == 0).
+  float rimMask = smoothstep(21.5, 25.5, ehWp0.y);
+  float rimWave = sin(ehWp0.x * 0.085 + ehWp0.z * 0.042) * 0.65 + sin(ehWp0.x * 0.19 - ehWp0.z * 0.095) * 0.35;
+  float rimStep = rimWave * 0.55 * rimMask * uEscapeHorizonNightBlend;
+  vec3 worldDelta = vec3(0.0, rimStep, 0.0);
   transformed += (inverse(modelMatrix) * vec4(worldDelta, 0.0)).xyz;
 }
 vec4 ehWp = modelMatrix * vec4(transformed, 1.0);
@@ -660,7 +645,7 @@ vEhWorldPos = ehWp.xyz;
 {
   vec3 wn = normalize(mat3(modelMatrix) * objectNormal);
   float wallMask = 1.0 - smoothstep(0.45, 0.80, wn.y);
-  float talusAO = mix(0.58, 1.06, smoothstep(-1.5, 16.0, ehWp.y));
+  float talusAO = mix(0.76, 1.06, smoothstep(-1.5, 16.0, ehWp.y));
   float capSlope = smoothstep(0.42, 0.84, wn.y);
   vec2 bhD = ehWp.xz - vec2(12.0, 40.0);
   float basinHaze = (1.0 - smoothstep(-1.0, 15.0, ehWp.y)) * smoothstep(676.0, 5184.0, dot(bhD, bhD));
@@ -676,6 +661,8 @@ vEhWorldPos = ehWp.xyz;
   float smoothY = mix(0.14, 0.24, smoothstep(0.0, 26.0, ehWp.y));
   float butteNormKeep = 1.0 - 0.85 * smoothstep(18.5, 23.0, ehWp.y) * smoothstep(26.0, 40.0, ehWp.x) * smoothstep(95.0, 115.0, ehWp.z);
   vec3 flatWallN = normalize(vec3(wn.x, mix(wn.y, smoothY, wallMask * 0.92 * butteNormKeep), wn.z));
+  float baseUp = 1.0 - smoothstep(-0.5, 8.5, ehWp.y);
+  flatWallN = normalize(mix(flatWallN, vec3(0.0, 1.0, 0.0), baseUp * 0.88));
   vEhFlatViewN = normalize((viewMatrix * vec4(flatWallN, 0.0)).xyz);
 }`,
       );
@@ -726,66 +713,58 @@ if (uEscapeHorizonNightBlend > 0.001) {
     float starlitBase = vEhPackB.y;
     float overhangMask = vEhPackB.z;
 
-    // Fast path for flat distant desert floor (0 noise calls, 0 trig calls, identical output)
+    // Shared dark moonlit desert valley floor tone so distant mesas ground seamlessly
+    // into the valley floor without a bright sky-colored gap underneath (Ruling 538cx Item 2).
+    vec3 valleyFloorCol = mix(vec3(0.022, 0.027, 0.042), vec3(0.036, 0.046, 0.070), basinHaze * 0.24);
+
+    // Fast path for flat distant desert floor (0 noise calls, 0 trig calls)
     if (wallMask < 0.005 && starlitBase < 0.005 && capSlope < 0.005 && (wp.x <= 26.0 || wp.z <= 95.0)) {
-      vec3 darkBed = vec3(0.028, 0.031, 0.044);
-      vec3 lightBed = vec3(0.098, 0.095, 0.108);
-      vec3 erodedCol = mix(darkBed, lightBed, 0.32) * talusAO * (0.82 + 0.30 * 0.48387);
-      erodedCol = mix(erodedCol, vec3(0.062, 0.074, 0.108), basinHaze * 0.56);
-      diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
+      diffuseColor.rgb = mix(diffuseColor.rgb, valleyFloorCol, uEscapeHorizonNightBlend);
     } else {
-      // 1-noise vertex-hoisted fast path: warped sedimentary strata + trig rain-cut gullies
-      float hCoord = wp.x * 0.044 + wp.z * 0.032;
-      float warp = 0.5 + 0.30 * sin(hCoord * 3.1 + wp.y * 0.14) + 0.20 * cos(hCoord * 6.7 - wp.y * 0.09);
-      float strataY = wp.y * 0.24 + (warp - 0.5) * 4.4;
-      float strata = smoothstep(0.16, 0.86, ehNoise(vec2(hCoord * 1.15 + warp * 0.7, strataY * 1.85)));
+      // Organic non-periodic horizontal sandstone strata (zero vertical checkerboard stripes)
+      float hCoord = wp.x * 0.022 + wp.z * 0.018;
+      float warp = 0.5 + 0.30 * sin(hCoord * 1.9 + wp.y * 0.08) + 0.20 * cos(hCoord * 3.7 - wp.y * 0.05);
+      float strataY = wp.y * 0.26 + (warp - 0.5) * 2.2;
+      float strata = smoothstep(0.16, 0.84, ehNoise(vec2(hCoord * 0.42 + warp * 0.35, strataY * 1.55)));
+      float rockVar = smoothstep(0.20, 0.82, ehNoise(vec2(wp.x * 0.032 - wp.z * 0.026, wp.y * 0.065)));
 
-      float gullyWave = 0.5 + 0.32 * sin(ang * 145.0 + warp * 2.8 + wp.y * 0.12) + 0.18 * cos(ang * 290.0 - wp.y * 0.08);
-      float gullyCrevice = smoothstep(0.20, 0.82, mix(0.5, gullyWave, wallMask));
-
-      // Re-Judge 211 Gap 2: crisp sedimentary bedding ledges, irregular vertical joint cracks,
-      // dark overhanging caprock undercut, and razor-thin starlit plateau bevel strictly on the
-      // twin desert buttes — gated so 2 extra ehNoise() calls never run off the twin buttes
+      // Crisp sedimentary bedding ledges & subtle starlit plateau bevel strictly on the twin desert buttes
       float upperButte = 0.0;
       float fineBed = 0.5;
-      float jointCrevice = 1.0;
       float capUndercut = 0.0;
       float capLip = 0.0;
       float capTopEdge = 0.0;
       if (wp.x > 26.0 && wp.z > 95.0 && wp.y > 13.5) {
         float twinButteMask = smoothstep(26.0, 40.0, wp.x) * smoothstep(95.0, 115.0, wp.z);
         upperButte = smoothstep(13.5, 19.0, wp.y) * twinButteMask;
-        fineBed = smoothstep(0.30, 0.70, ehNoise(vec2(hCoord * 2.6 + warp * 0.4, wp.y * 1.35)));
-        float jointNoise = ehNoise(vec2(wp.x * 0.34 + wp.z * 0.26, wp.y * 0.14));
-        jointCrevice = 1.0 - 0.36 * upperButte * (1.0 - smoothstep(0.0, 0.13, abs(jointNoise - 0.5)));
+        fineBed = smoothstep(0.30, 0.70, ehNoise(vec2(hCoord * 1.4 + warp * 0.3, wp.y * 0.95)));
 
-        float capY = wp.y + (fineBed - 0.5) * 0.65;
+        float capY = wp.y + (fineBed - 0.5) * 0.55;
         capUndercut = smoothstep(21.4, 22.4, capY) * (1.0 - smoothstep(23.1, 23.9, capY)) * wallMask * twinButteMask;
         capLip = smoothstep(23.6, 24.3, capY) * (1.0 - smoothstep(24.9, 25.7, capY)) * twinButteMask;
         capTopEdge = smoothstep(23.5, 24.8, wp.y) * smoothstep(0.14, 0.52, capSlope) * twinButteMask;
       }
 
       // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
-      float benchPhase = fract((wp.y + (warp - 0.5) * 4.2) / 6.2);
-      float benchLedge = smoothstep(0.08, 0.24, benchPhase) * (1.0 - smoothstep(0.76, 0.92, benchPhase));
-      float overhangAO = mix(1.0, mix(0.75, 1.08, benchLedge), overhangMask) * mix(1.0, 0.52, capUndercut);
-      float starlitRim = starlitBase * (0.55 + 0.65 * strata);
+      float overhangAO = mix(1.0, 0.68, capUndercut);
+      float starlitRim = starlitBase * (0.55 + 0.55 * strata);
 
-      vec3 darkBed = vec3(0.028, 0.031, 0.044);
-      vec3 lightBed = vec3(0.098, 0.095, 0.108);
-      float bedTone = mix(0.32, clamp(strata * 0.66 + benchLedge * 0.16 + gullyCrevice * 0.22, 0.0, 1.0), wallMask);
+      vec3 darkBed = vec3(0.024, 0.028, 0.042);
+      vec3 lightBed = vec3(0.088, 0.090, 0.108);
+      float bedTone = mix(0.28, clamp(strata * 0.74 + rockVar * 0.26, 0.0, 1.0), wallMask);
       vec3 erodedCol = mix(darkBed, lightBed, bedTone);
-      erodedCol *= talusAO * overhangAO * (0.82 + 0.30 * gullyCrevice) * jointCrevice;
-      erodedCol *= mix(1.0, 0.78 + 0.48 * fineBed, upperButte * wallMask);
-      erodedCol += vec3(0.040, 0.050, 0.074) * starlitRim;
-      erodedCol += vec3(0.046, 0.058, 0.086) * (capLip * (0.45 + 0.55 * fineBed) + capTopEdge * 0.75);
-      erodedCol += vec3(0.014, 0.018, 0.028) * capSlope * (0.5 + 0.5 * strata);
+      erodedCol *= talusAO * overhangAO * (0.88 + 0.20 * rockVar);
+      erodedCol *= mix(1.0, 0.84 + 0.34 * fineBed, upperButte * wallMask);
+      erodedCol += vec3(0.036, 0.046, 0.068) * starlitRim;
+      erodedCol += vec3(0.040, 0.052, 0.078) * (capLip * (0.45 + 0.55 * fineBed) + capTopEdge * 0.75);
+      erodedCol += vec3(0.012, 0.016, 0.026) * capSlope * (0.5 + 0.5 * strata);
 
       // Razor-thin cool starlit bevel catch strictly along the upper plateau lip of the twin buttes
       ehCapRimGlow = clamp((capLip * (0.40 + 0.60 * fineBed) + capTopEdge * 0.85), 0.0, 1.0);
 
-      // Subtle nocturnal desert aerial-perspective veil along distant mesa talus bases
-      erodedCol = mix(erodedCol, vec3(0.062, 0.074, 0.108), basinHaze * 0.56);
+      // Ground lower mesa talus seamlessly into the moonlit valley floor (eliminates floating-cut seam)
+      float talusGroundBlend = 1.0 - smoothstep(0.5, 9.5, wp.y);
+      erodedCol = mix(erodedCol, valleyFloorCol, talusGroundBlend * 0.78);
 
       diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
     }
