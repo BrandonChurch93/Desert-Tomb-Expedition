@@ -25,7 +25,7 @@ function loadTex(url: string, colorSpace: THREE.ColorSpace): Promise<THREE.Textu
         tex.colorSpace = colorSpace;
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(2, 2);
+        tex.repeat.set(0.6, 0.6);
         tex.anisotropy = 4;
         tex.needsUpdate = true;
         resolve(tex);
@@ -49,6 +49,20 @@ export function loadKeyroomRecessSillAsset(): Promise<LoadedKeyroomRecessSillAss
         gltf.scene.traverse((obj) => {
           if (!geometry && obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BufferGeometry) {
             geometry = obj.geometry.clone();
+            // Align near (south) jamb ashlar blocks flush past z = -68.50 so no 2.6 cm chamber-shell strip peeks out (Ruling 538lj #2a)
+            const pos = geometry.getAttribute('position');
+            if (pos) {
+              for (let i = 0; i < pos.count; i++) {
+                const vy = pos.getY(i);
+                const vz = pos.getZ(i);
+                if (vy > -2.66 && vy < -1.39 && vz > -68.60) {
+                  pos.setZ(i, vz - 0.028);
+                }
+              }
+              pos.needsUpdate = true;
+              geometry.computeBoundingBox();
+              geometry.computeBoundingSphere();
+            }
           }
         });
         if (!geometry) {
