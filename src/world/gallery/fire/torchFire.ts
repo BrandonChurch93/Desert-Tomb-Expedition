@@ -20,6 +20,21 @@ import { evaluateGalleryTorchFire, hash01, TORCH_CATCH_TICKS, type TorchFireStat
 
 const SPARKS_PER_TORCH = 32;
 
+/** One slot a wall torch in each of the fire's nine meshes: slot i is torch i of GALLERY_TORCHES, always. */
+const TORCH_SLOTS = GALLERY_TORCHES.length;
+
+/**
+ * A slot's own matrix turns a facing the way three's own instancing does: the slot's scale is taken out, so a
+ * stretched flame's facing stays what it was when each fire was a mesh of its own.
+ */
+const SLOT_FACING_GLSL = /* glsl */ `
+  vec3 slotFacing(vec3 n) {
+    mat3 im = mat3(instanceMatrix);
+    n /= vec3(dot(im[0], im[0]), dot(im[1], im[1]), dot(im[2], im[2]));
+    return im * n;
+  }
+`;
+
 /**
  * The shapes of a wall torch's fire (parts row gallery.wall-torches-in-holders) as
  * pipeline/blender/gallery_hall/make_torch_fire_shapes.py makes them: one model, one mesh a shape, each with its
@@ -51,6 +66,9 @@ export type GalleryTorchFireShapesMade = Readonly<Record<GalleryTorchFireShapeNa
 // Every mesh of a torch's fire hung so far that has no shape yet, by the name of the shape it takes
 // (createGalleryTorchFires adds its own, dispose takes them out).
 const TORCH_FIRE_AWAITING_SHAPES = new Set<THREE.Mesh>();
+
+// What a mesh of the rig does when its shape is hung: it takes the shape's middle as the place it is sorted by.
+const TORCH_FIRE_ON_SHAPE = new WeakMap<THREE.Object3D, (shape: THREE.BufferGeometry) => void>();
 
 /**
  * What a mesh holds until its made shape is hung: no point at all, so nothing is drawn. It names the three things a
@@ -108,6 +126,7 @@ export function hangGalleryTorchFireShapes(made: GalleryTorchFireShapesMade): vo
   for (const mesh of TORCH_FIRE_AWAITING_SHAPES) {
     mesh.geometry.dispose();
     mesh.geometry = made[mesh.name as GalleryTorchFireShapeName];
+    TORCH_FIRE_ON_SHAPE.get(mesh)?.(mesh.geometry);
   }
   TORCH_FIRE_AWAITING_SHAPES.clear();
 }
@@ -215,18 +234,25 @@ export function hangGalleryTorchSparkCards(made: THREE.BufferGeometry): void {
 }
 
 const FLAME_VERT = /* glsl */ `
-  uniform float uPhase;
-  uniform float uSeed;
+  // one torch a slot: x = phase, y = heat, z and w = sway (the flicker's own numbers, each torch its own)
+  uniform vec4 uTorch[${TORCH_SLOTS}];
+  uniform float uSeedOf[${TORCH_SLOTS}];
   uniform float uHeight;
   uniform float uWobble;
-  uniform vec2 uSway;
   varying float vH;
   varying float vAngle;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vLocalPos;
-
+  // this torch's phase, seed and heat, handed on unchanged to every pixel of its flame
+  flat varying vec3 vFire;
+  ${SLOT_FACING_GLSL}
   void main() {
+    vec4 torch = uTorch[gl_InstanceID];
+    float uPhase = torch.x;
+    float uSeed = uSeedOf[gl_InstanceID];
+    vec2 uSway = torch.zw;
+    vFire = vec3(uPhase, uSeed, torch.y);
     vec3 p = position;
     float h = clamp(p.y / max(uHeight, 0.001), 0.0, 1.0);
     vH = h;
@@ -243,21 +269,18 @@ const FLAME_VERT = /* glsl */ `
     p.z = p.z * tongue + (cZ * uWobble + uSway.y) * tipBend;
     vLocalPos = p;
 
-    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
-    vNormalView = normalize(normalMatrix * normal);
+    vec4 mvPos = modelViewMatrix * (instanceMatrix * vec4(p, 1.0));
+    vNormalView = normalize(normalMatrix * slotFacing(normal));
     vViewDir = normalize(-mvPos.xyz);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
 
 const FLAME_FRAG = /* glsl */ `
-  uniform float uPhase;
-  uniform float uSeed;
   uniform vec3 uColorBase;
   uniform vec3 uColorMid;
   uniform vec3 uColorTip;
   uniform float uOpacity;
-  uniform float uHeat;
   uniform float uIntensityScale;
   uniform sampler2D uFlameMap;
   uniform sampler2D uGlowMap;
@@ -266,8 +289,12 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vLocalPos;
+  flat varying vec3 vFire;
 
   void main() {
+    float uPhase = vFire.x;
+    float uSeed = vFire.y;
+    float uHeat = vFire.z;
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewDir);
     float ndv = abs(dot(N, V));
@@ -310,15 +337,22 @@ const FLAME_FRAG = /* glsl */ `
 `;
 
 const SMOKE_VERT = /* glsl */ `
-  uniform float uPhase;
-  uniform float uSeed;
+  uniform vec4 uTorch[${TORCH_SLOTS}];
+  uniform float uSeedOf[${TORCH_SLOTS}];
+  uniform float uOpacityOf[${TORCH_SLOTS}];
   uniform float uHeight;
-  uniform vec2 uSway;
   varying float vH;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
-
+  // this torch's phase, seed and how thick its smoke is
+  flat varying vec3 vFire;
+  ${SLOT_FACING_GLSL}
   void main() {
+    vec4 torch = uTorch[gl_InstanceID];
+    float uPhase = torch.x;
+    float uSeed = uSeedOf[gl_InstanceID];
+    vec2 uSway = torch.zw;
+    vFire = vec3(uPhase, uSeed, uOpacityOf[gl_InstanceID]);
     vec3 p = position;
     float h = clamp(p.y / max(uHeight, 0.001), 0.0, 1.0);
     vH = h;
@@ -326,23 +360,24 @@ const SMOKE_VERT = /* glsl */ `
     // Lazy curling smoke thread rising into the ceiling air
     p.x += (sin(h * 5.0 - ph * 1.4142) * 0.055 + uSway.x * 1.5) * pow(h, 0.85);
     p.z += (cos(h * 4.4 - ph * 1.7321) * 0.048 + uSway.y * 1.5) * pow(h, 0.85);
-    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
-    vNormalView = normalize(normalMatrix * normal);
+    vec4 mvPos = modelViewMatrix * (instanceMatrix * vec4(p, 1.0));
+    vNormalView = normalize(normalMatrix * slotFacing(normal));
     vViewDir = normalize(-mvPos.xyz);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
 
 const SMOKE_FRAG = /* glsl */ `
-  uniform float uPhase;
-  uniform float uSeed;
-  uniform float uOpacity;
   uniform sampler2D uSmokeMap;
   varying float vH;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
+  flat varying vec3 vFire;
 
   void main() {
+    float uPhase = vFire.x;
+    float uSeed = vFire.y;
+    float uOpacity = vFire.z;
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewDir);
     float ndv = abs(dot(N, V));
@@ -367,14 +402,20 @@ const SMOKE_FRAG = /* glsl */ `
 `;
 
 const HEAT_HAZE_VERT = /* glsl */ `
-  uniform float uPhase;
-  uniform float uSeed;
+  uniform vec4 uTorch[${TORCH_SLOTS}];
+  uniform float uSeedOf[${TORCH_SLOTS}];
+  uniform float uOpacityOf[${TORCH_SLOTS}];
   uniform float uHeight;
   varying float vH;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
-
+  // this torch's phase, seed and how strong its shimmer is
+  flat varying vec3 vFire;
+  ${SLOT_FACING_GLSL}
   void main() {
+    float uPhase = uTorch[gl_InstanceID].x;
+    float uSeed = uSeedOf[gl_InstanceID];
+    vFire = vec3(uPhase, uSeed, uOpacityOf[gl_InstanceID]);
     vec3 p = position;
     float h = clamp(p.y / max(uHeight, 0.001), 0.0, 1.0);
     vH = h;
@@ -382,23 +423,24 @@ const HEAT_HAZE_VERT = /* glsl */ `
     float ripple = sin(h * 15.0 - ph * 1.732) * 0.014 + cos(h * 23.0 - ph * 2.449) * 0.009;
     p.x += ripple * sin(h * 3.14159);
     p.z += ripple * cos(h * 3.14159);
-    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
-    vNormalView = normalize(normalMatrix * normal);
+    vec4 mvPos = modelViewMatrix * (instanceMatrix * vec4(p, 1.0));
+    vNormalView = normalize(normalMatrix * slotFacing(normal));
     vViewDir = normalize(-mvPos.xyz);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
 
 const HEAT_HAZE_FRAG = /* glsl */ `
-  uniform float uPhase;
-  uniform float uSeed;
-  uniform float uOpacity;
   uniform sampler2D uGlowMap;
   varying float vH;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
+  flat varying vec3 vFire;
 
   void main() {
+    float uPhase = vFire.x;
+    float uSeed = vFire.y;
+    float uOpacity = vFire.z;
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewDir);
     float ndv = abs(dot(N, V));
@@ -503,14 +545,18 @@ const SPARK_FRAG = /* glsl */ `
   }
 `;
 
-interface SingleTorchNodes {
-  readonly index: number;
-  readonly root: THREE.Group;
-  readonly flameMats: THREE.ShaderMaterial[];
-  readonly flameMeshes: THREE.Mesh[];
-  readonly smokeMat: THREE.ShaderMaterial;
-  readonly hazeMat: THREE.ShaderMaterial;
-  readonly sootMesh: THREE.Mesh;
+/** One shape of the fire for all the torches: one mesh, a slot a torch, and where each slot hangs when its torch burns. */
+interface FireBatch {
+  readonly mesh: THREE.InstancedMesh;
+  /** Each slot's matrix on its own torch (16 numbers a slot), as the rig is made. */
+  readonly homes: Float32Array;
+  /**
+   * Seats the place the mesh is sorted by among the see-through things of its draw order: the middle of the shape as
+   * it hangs on a torch (`wide` and `tall`: the size the flame has there this tick), taken over all the torches. Each
+   * torch's own mesh was sorted by that same middle, so two shapes of one draw order (glow and smoke, core and haze)
+   * keep, on every torch, the order they had, whichever way the camera looks.
+   */
+  seat(wide: number, tall: number): void;
 }
 
 export interface GalleryTorchFiresRig {
@@ -553,23 +599,112 @@ export function createGalleryTorchFires(
   const flameMaps = getSharedFlameMaps();
 
   const disposables: Array<{ dispose(): void }> = [];
-  const torchNodes: SingleTorchNodes[] = [];
   const states: TorchFireState[] = GALLERY_TORCHES.map((t) =>
     evaluateGalleryTorchFire(0, seed, t.index, false),
   );
 
-  // One shape of each kind across all 16 torches — compact LOOK-proportioned leaping tongues + widened luminous core + soft glow halo
-  // (the shapes are the made model's, torch_fire_shapes.glb, built in Blender 4.5.17: read with the rest of the made
-  // air and hung by the hall's loader, hangGalleryTorchFireShapes above. Until then, and where the model is not
-  // read, nothing is drawn on a mesh: the page has only where each shape hangs and what is drawn on it)
+  // One mesh of each shape for all 16 torches, a slot a torch (9 draws for the whole hall's fires, where each torch's
+  // nine shapes used to be a draw each) — compact LOOK-proportioned leaping tongues + widened luminous core + soft
+  // glow halo (the shapes are the made model's, torch_fire_shapes.glb, built in Blender 4.5.17: read with the rest of
+  // the made air and hung by the hall's loader, hangGalleryTorchFireShapes above. Until then, and where the model is
+  // not read, nothing is drawn on a mesh: the page has only where each shape hangs and what is drawn on it).
+  // Slot i is torch i and stays on it: a torch that is out keeps its slot, drawn at no size (so at no pixel), and a
+  // mesh draws only as far as the last burning torch. Nothing is drawn at all while no torch burns.
+  type Torch = (typeof GALLERY_TORCHES)[number];
+  const cupOf = (t: Torch): [number, number, number] => {
+    const inwardSign = t.side === 'left' ? 1 : -1;
+    // Measured torch.glb top cup center: local (-0.0084, +0.44, 0) at placement (x, -1.5, z)
+    // Seat flame root inside cup bowl at y = -1.11 (0.05 m below rim)
+    return [t.firePoint[0] - inwardSign * 0.008, t.firePoint[1] - 0.11, t.firePoint[2]];
+  };
+  // What holds every torch's fire whole, wherever it sways or stretches: the row of fire points with room to spare
+  // on every side (soot arc on the pillar 0.55 m out, glow ball 0.56 m round, smoke thread to 1.9 m above the cup).
+  // A mesh is drawn whenever any of it may be in view, so no torch's fire is dropped while that torch is in view.
+  const reach = new THREE.Box3();
+  const point = new THREE.Vector3();
+  for (const t of GALLERY_TORCHES) reach.expandByPoint(point.set(t.firePoint[0], t.firePoint[1], t.firePoint[2]));
+  reach.min.x -= 1.5;
+  reach.max.x += 1.5;
+  reach.min.y -= 1.2;
+  reach.max.y += 3.0;
+  reach.min.z -= 1.5;
+  reach.max.z += 1.5;
+  const reachRound = reach.getBoundingSphere(new THREE.Sphere());
+
   const waitingShapes: THREE.Mesh[] = [];
-  const shaped = (name: GalleryTorchFireShapeName, material: THREE.Material): THREE.Mesh => {
-    const mesh = new THREE.Mesh(noShapeYet(), material);
+  const place = new THREE.Matrix4();
+  const at = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  const size = new THREE.Vector3();
+  const batched = (
+    name: GalleryTorchFireShapeName,
+    material: THREE.Material,
+    renderOrder: number,
+    ofThePart: boolean,
+    /** Sets `at`, `turn` and `size` to where the shape hangs on one torch. */
+    hang: (t: Torch) => void,
+  ): FireBatch => {
+    const mesh = new THREE.InstancedMesh(noShapeYet(), material, TORCH_SLOTS);
     mesh.name = name;
+    mesh.renderOrder = renderOrder;
+    mesh.userData = ofThePart
+      ? { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'gallery.wall-torches-in-holders' }
+      : { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
+    const homes = new Float32Array(TORCH_SLOTS * 16);
+    GALLERY_TORCHES.forEach((t, i) => {
+      turn.identity();
+      size.set(1, 1, 1);
+      hang(t);
+      place.compose(at, turn, size).toArray(homes, i * 16);
+    });
+    mesh.instanceMatrix.array.set(homes);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // no torch burns yet
+    mesh.count = 0;
+    mesh.visible = false;
+    mesh.boundingBox = reach.clone();
+    const round = reachRound.clone();
+    mesh.boundingSphere = round;
+    // the slots' matrices taken together: what it does to a point is the mean of what the 16 do to it
+    const meanHome = new THREE.Matrix4();
+    for (let k = 0; k < 16; k++) {
+      let sum = 0;
+      for (let i = 0; i < TORCH_SLOTS; i++) sum += homes[i * 16 + k];
+      meanHome.elements[k] = sum / TORCH_SLOTS;
+    }
+    let middle: THREE.Vector3 | null = null;
+    const seat = (wide: number, tall: number): void => {
+      if (!middle) return;
+      round.center.set(middle.x * wide, middle.y * tall, middle.z * wide).applyMatrix4(meanHome);
+      // still round every torch's fire, wherever the middle sits
+      round.radius = reachRound.radius + round.center.distanceTo(reachRound.center);
+    };
+    TORCH_FIRE_ON_SHAPE.set(mesh, (shape) => {
+      if (shape.boundingSphere === null) shape.computeBoundingSphere();
+      middle = shape.boundingSphere!.center.clone();
+      seat(1, 1);
+    });
     waitingShapes.push(mesh);
     TORCH_FIRE_AWAITING_SHAPES.add(mesh);
-    return mesh;
+    group.add(mesh);
+    disposables.push({ dispose: () => mesh.dispose() });
+    return { mesh, homes, seat };
   };
+  /** Puts slot `i` on its torch, or (out) leaves it there at no size. */
+  const setSlot = (batch: FireBatch, i: number, burning: boolean): void => {
+    const array = batch.mesh.instanceMatrix.array;
+    const o = i * 16;
+    if (burning) {
+      for (let k = 0; k < 16; k++) array[o + k] = batch.homes[o + k];
+    } else {
+      for (let k = 0; k < 11; k++) array[o + k] = 0;
+    }
+  };
+  /** One number a slot for a program: each torch's own. */
+  const eachTorch = (of: (t: Torch) => number): Float32Array => Float32Array.from(GALLERY_TORCHES, of);
+  const seedOf = (t: Torch): number => (seed % 1000) * 0.7319 + t.index * 2.399963 + 1.17;
+  // What every torch's flicker hands its fire each tick, a slot a torch: phase, heat and the two sways
+  const torchSlots = new Float32Array(TORCH_SLOTS * 4);
   // Shared MeshBasicMaterial driven by the Blender Cycles volumetric soot-arc RGBA map
   const sharedSootMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -685,174 +820,145 @@ export function createGalleryTorchFires(
     },
   ];
 
-  for (const t of GALLERY_TORCHES) {
+  // Pillar-hugging curved soot smudge centered on the pillar axis (x = +/-3.95) facing inward toward the torch
+  const soot = batched('gallery_torch_soot_arc', sharedSootMat, 3, false, (t) => {
     const inwardSign = t.side === 'left' ? 1 : -1;
-    // Measured torch.glb top cup center: local (-0.0084, +0.44, 0) at placement (x, -1.5, z)
-    // Seat flame root inside cup bowl at y = -1.11 (0.05 m below rim)
-    const cupX = t.firePoint[0] - inwardSign * 0.008;
-    const cupY = t.firePoint[1] - 0.11;
-    const cupZ = t.firePoint[2];
+    at.set(t.side === 'left' ? -3.95 : 3.95, t.firePoint[1] - 0.12, t.firePoint[2]);
+    // The arc as it is made faces +Z; rotate +PI/2 for left pillar (+X toward aisle) or -PI/2 for right (-X)
+    turn.setFromEuler(new THREE.Euler(0, inwardSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, 0));
+  });
 
-    const root = new THREE.Group();
-    root.name = `gallery_fire_${t.side}_${t.pillarNumber}`;
-    root.position.set(cupX, cupY, cupZ);
+  // drawn before the smoke, as each torch's own glow was before its own smoke thread in the unbatched rig
+  // Soft additive amber-gold glow halo spilling warm light around the flame onto air & column (zero hard edge)
+  const glowMat = new THREE.ShaderMaterial({
+    vertexShader: /* glsl */ `
+      varying vec3 vNormalView;
+      varying vec3 vViewDir;
+      ${SLOT_FACING_GLSL}
+      void main() {
+        vec4 mvPos = modelViewMatrix * (instanceMatrix * vec4(position, 1.0));
+        vNormalView = normalize(normalMatrix * slotFacing(normal));
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+      uniform sampler2D uGlowMap;
+      varying vec3 vNormalView;
+      varying vec3 vViewDir;
+      void main() {
+        vec3 N = normalize(vNormalView);
+        vec3 V = normalize(vViewDir);
+        float ndv = abs(dot(N, V));
+        // the halo is the shared glow map laid across the ball as the camera sees it (its middle where the ball
+        // faces the camera), falling away all the way from the middle to the rim (see TORCH_GLOW_FALLOFF_GLSL);
+        // the amber is a tint over the map's own colour
+        vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+        vec3 upV = cross(V, rightV);
+        vec4 glow = texture2D(uGlowMap, vec2(0.5) + vec2(dot(N, rightV), dot(N, upV)) * 0.15);
+        float halo = glow.a * ${TORCH_GLOW_FALLOFF_GLSL} * uOpacity * 1.75;
+        if (halo < 0.002) discard;
+        vec3 col = glow.rgb * vec3(1.0, 0.56, 0.17) * halo;
+        gl_FragColor = vec4(col, halo);
+      }
+    `,
+    uniforms: { uOpacity: { value: 0.36 }, uGlowMap: { value: flameMaps.glow } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide,
+  });
+  const glow = batched('gallery_torch_glow_ball', glowMat, 9, true, (t) => {
+    const cup = cupOf(t);
+    at.set(cup[0], cup[1] + 0.34, cup[2]);
+    size.set(1.0, 1.32, 1.0);
+  });
+  disposables.push(glowMat);
 
-    const tSeed = (seed % 1000) * 0.7319 + t.index * 2.399963 + 1.17;
-    const flameMats: THREE.ShaderMaterial[] = [];
-    const flameMeshes: THREE.Mesh[] = [];
+  // Thin curling smoke thread rising above the flame
+  const smokeOpacity = new Float32Array(TORCH_SLOTS).fill(0.34);
+  const smokeMat = new THREE.ShaderMaterial({
+    vertexShader: SMOKE_VERT,
+    fragmentShader: SMOKE_FRAG,
+    uniforms: {
+      uTorch: { value: torchSlots },
+      uSeedOf: { value: eachTorch((t) => seedOf(t) + 9.3) },
+      uOpacityOf: { value: smokeOpacity },
+      uHeight: { value: 1.10 },
+      uSmokeMap: { value: flameMaps.smoke },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    side: THREE.DoubleSide,
+  });
+  const smoke = batched('gallery_torch_smoke', smokeMat, 9, false, (t) => {
+    const cup = cupOf(t);
+    at.set(cup[0], cup[1] + 0.55, cup[2]);
+  });
+  disposables.push(smokeMat);
 
-    for (let li = 0; li < layerSpecs.length; li++) {
-      const sp = layerSpecs[li];
-      const mat = new THREE.ShaderMaterial({
-        vertexShader: FLAME_VERT,
-        fragmentShader: FLAME_FRAG,
-        uniforms: {
-          uPhase: { value: 0 },
-          uSeed: { value: tSeed + li * 2.13 },
-          uHeight: { value: sp.height },
-          uWobble: { value: sp.wobble },
-          uSway: { value: new THREE.Vector2(0, 0) },
-          uColorBase: { value: new THREE.Color(sp.base) },
-          uColorMid: { value: new THREE.Color(sp.mid) },
-          uColorTip: { value: new THREE.Color(sp.tip) },
-          uOpacity: { value: sp.opacity },
-          uHeat: { value: 0.5 },
-          uIntensityScale: { value: sp.intensityScale },
-          uFlameMap: { value: flameMaps.tongue },
-          uGlowMap: { value: flameMaps.glow },
-        },
-        transparent: true,
-        depthWrite: false,
-        blending: sp.blending,
-        side: THREE.DoubleSide,
-      });
-      const mesh = shaped(sp.shape, mat);
-      mesh.position.set(sp.offset[0], sp.offset[1], sp.offset[2]);
-      mesh.renderOrder = 10 + li;
-      mesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'gallery.wall-torches-in-holders' };
-      root.add(mesh);
-      flameMats.push(mat);
-      flameMeshes.push(mesh);
-      disposables.push(mat);
-    }
-
-    // Soft additive amber-gold glow halo spilling warm light around the flame onto air & column (zero hard edge)
-    const glowMat = new THREE.ShaderMaterial({
-      vertexShader: /* glsl */ `
-        varying vec3 vNormalView;
-        varying vec3 vViewDir;
-        void main() {
-          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          vNormalView = normalize(normalMatrix * normal);
-          vViewDir = normalize(-mvPos.xyz);
-          gl_Position = projectionMatrix * mvPos;
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        uniform float uOpacity;
-        uniform sampler2D uGlowMap;
-        varying vec3 vNormalView;
-        varying vec3 vViewDir;
-        void main() {
-          vec3 N = normalize(vNormalView);
-          vec3 V = normalize(vViewDir);
-          float ndv = abs(dot(N, V));
-          // the halo is the shared glow map laid across the ball as the camera sees it (its middle where the ball
-          // faces the camera), falling away all the way from the middle to the rim (see TORCH_GLOW_FALLOFF_GLSL);
-          // the amber is a tint over the map's own colour
-          vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
-          vec3 upV = cross(V, rightV);
-          vec4 glow = texture2D(uGlowMap, vec2(0.5) + vec2(dot(N, rightV), dot(N, upV)) * 0.15);
-          float halo = glow.a * ${TORCH_GLOW_FALLOFF_GLSL} * uOpacity * 1.75;
-          if (halo < 0.002) discard;
-          vec3 col = glow.rgb * vec3(1.0, 0.56, 0.17) * halo;
-          gl_FragColor = vec4(col, halo);
-        }
-      `,
-      uniforms: { uOpacity: { value: 0.36 }, uGlowMap: { value: flameMaps.glow } },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.FrontSide,
-    });
-    const glowMesh = shaped('gallery_torch_glow_ball', glowMat);
-    glowMesh.position.set(0, 0.34, 0);
-    glowMesh.scale.set(1.0, 1.32, 1.0);
-    glowMesh.renderOrder = 9;
-    glowMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT, partId: 'gallery.wall-torches-in-holders' };
-    root.add(glowMesh);
-    disposables.push(glowMat);
-
-    // Thin curling smoke thread rising above the flame
-    const smokeMat = new THREE.ShaderMaterial({
-      vertexShader: SMOKE_VERT,
-      fragmentShader: SMOKE_FRAG,
+  const flames: FireBatch[] = [];
+  for (let li = 0; li < layerSpecs.length; li++) {
+    const sp = layerSpecs[li];
+    const material = new THREE.ShaderMaterial({
+      vertexShader: FLAME_VERT,
+      fragmentShader: FLAME_FRAG,
       uniforms: {
-        uPhase: { value: 0 },
-        uSeed: { value: tSeed + 9.3 },
-        uHeight: { value: 1.10 },
-        uSway: { value: new THREE.Vector2(0, 0) },
-        uOpacity: { value: 0.34 },
-        uSmokeMap: { value: flameMaps.smoke },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.NormalBlending,
-      side: THREE.DoubleSide,
-    });
-    const smokeMesh = shaped('gallery_torch_smoke', smokeMat);
-    smokeMesh.position.set(0, 0.55, 0);
-    smokeMesh.renderOrder = 9;
-    smokeMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    root.add(smokeMesh);
-    disposables.push(smokeMat);
-
-    // Subtle rising heat shimmer envelope directly above the flame
-    const hazeMat = new THREE.ShaderMaterial({
-      vertexShader: HEAT_HAZE_VERT,
-      fragmentShader: HEAT_HAZE_FRAG,
-      uniforms: {
-        uPhase: { value: 0 },
-        uSeed: { value: tSeed + 14.7 },
-        uHeight: { value: 0.85 },
-        uOpacity: { value: 0.14 },
+        uTorch: { value: torchSlots },
+        uSeedOf: { value: eachTorch((t) => seedOf(t) + li * 2.13) },
+        uHeight: { value: sp.height },
+        uWobble: { value: sp.wobble },
+        uColorBase: { value: new THREE.Color(sp.base) },
+        uColorMid: { value: new THREE.Color(sp.mid) },
+        uColorTip: { value: new THREE.Color(sp.tip) },
+        uOpacity: { value: sp.opacity },
+        uIntensityScale: { value: sp.intensityScale },
+        uFlameMap: { value: flameMaps.tongue },
         uGlowMap: { value: flameMaps.glow },
       },
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: sp.blending,
       side: THREE.DoubleSide,
     });
-    const hazeMesh = shaped('gallery_torch_haze', hazeMat);
-    hazeMesh.position.set(0, 0.48, 0);
-    hazeMesh.renderOrder = 14;
-    hazeMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    root.add(hazeMesh);
-    disposables.push(hazeMat);
-
-    // Pillar-hugging curved soot smudge centered on the pillar axis (x = +/-3.95) facing inward toward the torch
-    const sootMesh = shaped('gallery_torch_soot_arc', sharedSootMat);
-    const pillarCenterX = t.side === 'left' ? -3.95 : 3.95;
-    sootMesh.position.set(pillarCenterX, t.firePoint[1] - 0.12, t.firePoint[2]);
-    // The arc as it is made faces +Z; rotate +PI/2 for left pillar (+X toward aisle) or -PI/2 for right (-X)
-    sootMesh.rotation.y = inwardSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
-    sootMesh.renderOrder = 3;
-    sootMesh.userData = { standin: false, areaId: GALLERY_AREA_ID, unit: GALLERY_UNIT };
-    group.add(sootMesh);
-
-    root.visible = false;
-    group.add(root);
-
-    torchNodes.push({
-      index: t.index,
-      root,
-      flameMats,
-      flameMeshes,
-      smokeMat,
-      hazeMat,
-      sootMesh,
-    });
+    flames.push(
+      batched(sp.shape, material, 10 + li, true, (t) => {
+        const cup = cupOf(t);
+        at.set(cup[0] + sp.offset[0], cup[1] + sp.offset[1], cup[2] + sp.offset[2]);
+      }),
+    );
+    disposables.push(material);
   }
+
+  // Subtle rising heat shimmer envelope directly above the flame
+  const hazeOpacity = new Float32Array(TORCH_SLOTS).fill(0.14);
+  const hazeMat = new THREE.ShaderMaterial({
+    vertexShader: HEAT_HAZE_VERT,
+    fragmentShader: HEAT_HAZE_FRAG,
+    uniforms: {
+      uTorch: { value: torchSlots },
+      uSeedOf: { value: eachTorch((t) => seedOf(t) + 14.7) },
+      uOpacityOf: { value: hazeOpacity },
+      uHeight: { value: 0.85 },
+      uGlowMap: { value: flameMaps.glow },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const haze = batched('gallery_torch_haze', hazeMat, 14, false, (t) => {
+    const cup = cupOf(t);
+    at.set(cup[0], cup[1] + 0.48, cup[2]);
+  });
+  disposables.push(hazeMat);
+
+  // Which torches' slots are on their torch: the soot's (a lit torch), and the rest's (a torch that burns)
+  const sootOn: Array<boolean | null> = new Array<boolean | null>(TORCH_SLOTS).fill(null);
+  const fireOn: Array<boolean | null> = new Array<boolean | null>(TORCH_SLOTS).fill(null);
+  const still = [smoke, glow, haze];
 
   // One mesh of small cards for all rising ember sparks across all 16 torches (1 draw call). The cards are the made
   // model's (torch_spark_cards.glb, built in Blender 4.5.17: read with the rest of the made air and hung by the
@@ -921,8 +1027,16 @@ export function createGalleryTorchFires(
     const timeS = tick / 60;
     sparkMat.uniforms.uTimeS.value = timeS;
 
-    for (let i = 0; i < torchNodes.length; i++) {
-      const node = torchNodes[i];
+    let sootTop = 0;
+    let fireTop = 0;
+    let sootMoved = false;
+    let stillMoved = false;
+    let flamesMoved = false;
+    let burningTorches = 0;
+    let widthSum = 0;
+    let heightSum = 0;
+
+    for (let i = 0; i < TORCH_SLOTS; i++) {
       const lit = Boolean(litFlags[i]);
       const elapsed =
         litSinceTicks && litSinceTicks[i] !== undefined
@@ -934,8 +1048,20 @@ export function createGalleryTorchFires(
       litArray[i] = st.catchFactor;
       flickerArray[i] = st.flicker;
 
-      node.root.visible = lit && st.flicker > 0.001;
-      node.sootMesh.visible = lit;
+      const burning = lit && st.flicker > 0.001;
+      if (sootOn[i] !== lit) {
+        sootOn[i] = lit;
+        setSlot(soot, i, lit);
+        sootMoved = true;
+      }
+      if (fireOn[i] !== burning) {
+        fireOn[i] = burning;
+        for (const batch of still) setSlot(batch, i, burning);
+        if (!burning) for (const batch of flames) setSlot(batch, i, false);
+        stillMoved = true;
+        flamesMoved = true;
+      }
+      if (lit) sootTop = i + 1;
 
       const light = torchLights[i];
       if (light) {
@@ -948,28 +1074,52 @@ export function createGalleryTorchFires(
         }
       }
 
-      if (!node.root.visible) continue;
+      if (!burning) continue;
+      fireTop = i + 1;
+      flamesMoved = true;
 
       const cf = st.catchFactor;
       const widthScale = (0.35 + 0.65 * cf) * (0.94 + 0.08 * st.heat);
       const heightScale = st.stretchY;
+      burningTorches++;
+      widthSum += widthScale;
+      heightSum += heightScale;
 
-      for (let li = 0; li < node.flameMats.length; li++) {
-        const m = node.flameMats[li];
-        m.uniforms.uPhase.value = st.phase;
-        m.uniforms.uHeat.value = st.heat;
-        (m.uniforms.uSway.value as THREE.Vector2).set(st.swayX, st.swayZ);
-        const mesh = node.flameMeshes[li];
+      // this torch's own flicker, for its slot in every program
+      torchSlots[i * 4] = st.phase;
+      torchSlots[i * 4 + 1] = st.heat;
+      torchSlots[i * 4 + 2] = st.swayX;
+      torchSlots[i * 4 + 3] = st.swayZ;
+
+      for (let li = 0; li < flames.length; li++) {
         const lFactor = 1.0 - li * 0.05;
-        mesh.scale.set(widthScale, heightScale * lFactor, widthScale);
+        // the slot on its torch, as wide and as tall as the flame is this tick
+        setSlot(flames[li], i, true);
+        const array = flames[li].mesh.instanceMatrix.array;
+        array[i * 16] = widthScale;
+        array[i * 16 + 5] = heightScale * lFactor;
+        array[i * 16 + 10] = widthScale;
       }
 
-      node.smokeMat.uniforms.uPhase.value = st.phase;
-      node.smokeMat.uniforms.uOpacity.value = 0.34 * cf;
-      (node.smokeMat.uniforms.uSway.value as THREE.Vector2).set(st.swayX, st.swayZ);
+      smokeOpacity[i] = 0.34 * cf;
+      hazeOpacity[i] = 0.16 * cf;
+    }
 
-      node.hazeMat.uniforms.uPhase.value = st.phase;
-      node.hazeMat.uniforms.uOpacity.value = 0.16 * cf;
+    soot.mesh.count = sootTop;
+    soot.mesh.visible = sootTop > 0;
+    if (sootMoved) soot.mesh.instanceMatrix.needsUpdate = true;
+    for (const batch of still) {
+      batch.mesh.count = fireTop;
+      batch.mesh.visible = fireTop > 0;
+      if (stillMoved) batch.mesh.instanceMatrix.needsUpdate = true;
+    }
+    for (let li = 0; li < flames.length; li++) {
+      const batch = flames[li];
+      batch.mesh.count = fireTop;
+      batch.mesh.visible = fireTop > 0;
+      if (flamesMoved) batch.mesh.instanceMatrix.needsUpdate = true;
+      // sorted by the flame's middle at the size the burning torches' flames have this tick, taken together
+      if (burningTorches > 0) batch.seat(widthSum / burningTorches, (heightSum / burningTorches) * (1.0 - li * 0.05));
     }
 
     return states;
