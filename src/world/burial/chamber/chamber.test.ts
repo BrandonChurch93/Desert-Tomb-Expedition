@@ -11,6 +11,7 @@ import {
   burialChamberWithinBudget,
   burialLightIntensity,
   hideBurialChamberStaging,
+  sealBurialFloorPerimeterSeam,
   sealBurialStarFriezeSeam,
   type BurialChamberManifest,
 } from './loader';
@@ -318,5 +319,101 @@ describe('public/assets/burial/chamber (Area 8 hall and sarcophagus, built in Bl
     expect(() => sealBurialStarFriezeSeam(geo7)).toThrow(/expected 8 bottom wall vertices, moved 7/);
     geo.dispose();
     geo7.dispose();
+  });
+
+  it('seals the burial_stone floor perimeter T-junctions at load time and fails loudly if corner count !== 4', () => {
+    const buf = readFileSync(resolve(DIR, 'burial_chamber.glb'));
+    const jsonLen = buf.readUInt32LE(12);
+    const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8')) as {
+      meshes: { primitives: { attributes: Record<string, number>; material: number }[] }[];
+      materials: { name: string }[];
+      accessors: { bufferView: number; byteOffset?: number; count: number; type: string }[];
+      bufferViews: { byteOffset?: number }[];
+    };
+    const binStart = 20 + jsonLen + 8;
+    const stoneMatIdx = json.materials.findIndex((m) => m.name === 'burial_stone');
+    expect(stoneMatIdx).toBeGreaterThanOrEqual(0);
+    const prim = json.meshes[0].primitives.find((p) => p.material === stoneMatIdx);
+    expect(prim).toBeDefined();
+
+    const readFloatAttr = (accIdx: number, itemSize: number): Float32Array => {
+      const acc = json.accessors[accIdx];
+      const bv = json.bufferViews[acc.bufferView];
+      const start = binStart + (bv.byteOffset ?? 0) + (acc.byteOffset ?? 0);
+      const out = new Float32Array(acc.count * itemSize);
+      for (let i = 0; i < out.length; i++) out[i] = buf.readFloatLE(start + i * 4);
+      return out;
+    };
+
+    const makeStoneGeo = (): THREE.BufferGeometry => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.POSITION, 3), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.NORMAL, 3), 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.TEXCOORD_0, 2), 2));
+      g.setAttribute('uv1', new THREE.BufferAttribute(readFloatAttr(prim!.attributes.TEXCOORD_1, 2), 2));
+      return g;
+    };
+
+    const geo = makeStoneGeo();
+    const posBefore = Float32Array.from(geo.getAttribute('position').array as Float32Array);
+    const uvBefore = Float32Array.from(geo.getAttribute('uv').array as Float32Array);
+    const uv1Before = Float32Array.from(geo.getAttribute('uv1').array as Float32Array);
+    const norm = geo.getAttribute('normal');
+
+    const moved = sealBurialFloorPerimeterSeam(geo);
+    expect(moved).toBe(4);
+
+    const pos = geo.getAttribute('position');
+    const uv = geo.getAttribute('uv');
+    const uv1 = geo.getAttribute('uv1');
+    let movedCorners = 0;
+    let untouched = 0;
+
+    for (let i = 0; i < pos.count; i++) {
+      const x0 = posBefore[i * 3];
+      const y0 = posBefore[i * 3 + 1];
+      const z0 = posBefore[i * 3 + 2];
+      const isCorner =
+        norm.getY(i) > 0.9 &&
+        Math.abs(y0 - -3.5) < 0.001 &&
+        Math.abs(Math.abs(x0) - 3.125) < 0.001 &&
+        (Math.abs(z0 - -112.5) < 0.001 || Math.abs(z0 - -105.0) < 0.001);
+      if (isCorner) {
+        expect(pos.getY(i)).toBe(-3.5);
+        expect(pos.getX(i)).toBeCloseTo(x0 < 0 ? -3.175 : 3.175, 5);
+        expect(pos.getZ(i)).toBeCloseTo(z0 < -108.75 ? -112.55 : -105.0, 5);
+        expect(uv1.getX(i)).toBeGreaterThan(0);
+        expect(uv1.getX(i)).toBeLessThan(1);
+        expect(uv1.getY(i)).toBeGreaterThan(0);
+        expect(uv1.getY(i)).toBeLessThan(1);
+        movedCorners++;
+      } else {
+        expect(pos.getX(i)).toBe(x0);
+        expect(pos.getY(i)).toBe(y0);
+        expect(pos.getZ(i)).toBe(z0);
+        expect(uv.getX(i)).toBe(uvBefore[i * 2]);
+        expect(uv.getY(i)).toBe(uvBefore[i * 2 + 1]);
+        expect(uv1.getX(i)).toBe(uv1Before[i * 2]);
+        expect(uv1.getY(i)).toBe(uv1Before[i * 2 + 1]);
+        untouched++;
+      }
+    }
+    expect(movedCorners).toBe(4);
+    expect(untouched).toBe(pos.count - 4);
+
+    // Fail loudly if corner count !== 4 (0 on already-sealed geo, 3 if one corner is shifted)
+    expect(() => sealBurialFloorPerimeterSeam(geo)).toThrow(/expected 4 floor corner vertices, found 0/);
+    const geo3 = makeStoneGeo();
+    const p3 = geo3.getAttribute('position');
+    const n3 = geo3.getAttribute('normal');
+    for (let i = 0; i < p3.count; i++) {
+      if (n3.getY(i) > 0.9 && Math.abs(p3.getY(i) - -3.5) < 0.001) {
+        p3.setX(i, 0);
+        break;
+      }
+    }
+    expect(() => sealBurialFloorPerimeterSeam(geo3)).toThrow(/expected 4 floor corner vertices, found 3/);
+    geo.dispose();
+    geo3.dispose();
   });
 });
