@@ -10,6 +10,7 @@ import {
   attachCampNightMoonlightGrade,
   buildCampSandDunesHorizonSkirt,
   clearStraightCanyonCorridor,
+  healCampCanyonApproachSandCrease,
   healCampCanyonMouthLeftCheek,
   setCampAssetNightBlend,
   type CampAssetUnit,
@@ -234,5 +235,75 @@ describe('camp / tomb front / entry ramp Blender asset manifest & loader contrac
     pebbleMesh.geometry.dispose();
     cliffMat.dispose();
     pebbleMat.dispose();
+  });
+
+  it('healCampCanyonApproachSandCrease softens the diagonal canyon-approach kink while keeping walking path flat and camp apron untouched (Ruling 538hr d08)', () => {
+    const COLS = 35;
+    const ROWS = 31;
+    const rad = (35 * Math.PI) / 180;
+    const sinA = Math.sin(rad);
+    const cosA = Math.cos(rad);
+    const cx = 20.362;
+    const cz = 51.08;
+
+    const positions = new Float32Array(COLS * ROWS * 3);
+    const normals = new Float32Array(COLS * ROWS * 3);
+    const uvs = new Float32Array(COLS * ROWS * 2);
+    for (let r = 0; r < ROWS; r++) {
+      const along = -27.5 + (r / (ROWS - 1)) * 55.0;
+      for (let c = 0; c < COLS; c++) {
+        const across = -32.0 + (c / (COLS - 1)) * 64.0;
+        const x = cx + across * cosA + along * sinA;
+        const z = cz - across * sinA + along * cosA;
+        // Replicate the sharp C0 canyon-approach bank kink at |across| > 3.8
+        const bank = along < -4 && Math.abs(across) > 3.8 ? Math.min(1.5, (Math.abs(across) - 3.8) * 0.42) : 0;
+        const y = -1.2 + bank;
+        const k = r * COLS + c;
+        positions[k * 3] = x;
+        positions[k * 3 + 1] = y;
+        positions[k * 3 + 2] = z;
+        normals[k * 3] = 0;
+        normals[k * 3 + 1] = 1;
+        normals[k * 3 + 2] = 0;
+        uvs[k * 2] = c / (COLS - 1);
+        uvs[k * 2 + 1] = r / (ROWS - 1);
+      }
+    }
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geom.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    const mesh = new THREE.Mesh(geom);
+
+    expect(healCampCanyonApproachSandCrease(mesh)).toBe(true);
+    const outPos = mesh.geometry.getAttribute('position');
+    expect(outPos.count).toBe(69 * 61);
+
+    // Check walking corridor stays flat at y = -1.20 and camp apron stays untouched
+    for (let k = 0; k < outPos.count; k++) {
+      const x = outPos.getX(k);
+      const y = outPos.getY(k);
+      const z = outPos.getZ(k);
+      const dx = x - cx;
+      const dz = z - cz;
+      const across = dx * cosA - dz * sinA;
+      const along = dx * sinA + dz * cosA;
+      if (Math.abs(across) <= 2.0) {
+        expect(y).toBeCloseTo(-1.2, 4);
+      }
+      if (along >= -3.6) {
+        expect(y).toBeCloseTo(-1.2, 4);
+      }
+    }
+
+    // Check the steep kink at across ~ 5.65, along ~ -16.5 was smoothed downward from the hard ramp
+    const sr = 12; // along = -16.5
+    const sc = 40; // across = +5.65
+    const smoothedY = outPos.getY(sr * 69 + sc);
+    const originalRampY = -1.2 + (5.65 - 3.8) * 0.42; // -0.423
+    expect(smoothedY).toBeLessThan(originalRampY - 0.1);
+    expect(smoothedY).toBeGreaterThan(-1.2);
+
+    mesh.geometry.dispose();
   });
 });
