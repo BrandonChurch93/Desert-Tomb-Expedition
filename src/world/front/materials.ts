@@ -625,14 +625,14 @@ ${hasFacadeNight ? '  canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);
       );
     if (hasFacadeNight) {
       shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <dithering_fragment>',
+        '#include <tonemapping_fragment>',
         `if (uFrontNightBlend > 0.001) {
   float facadeLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
   float moonFacadeLuma = max(facadeLuma * 0.34 + 0.038, 0.034);
   vec3 moonFacade = moonFacadeLuma * vec3(0.60, 0.72, 1.02);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonFacade, uFrontNightBlend);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
       );
     }
   };
@@ -726,7 +726,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBldPos;\nvarying vec3 vBldNorm;')
       .replace(
-        '#include <dithering_fragment>',
+        '#include <tonemapping_fragment>',
         `{
   // Stratified desert sandstone ledges, fine mineral pitting, and golden wind-blown sand dust on boulder tops
   float bStrata = 0.5 + 0.5 * sin(vBldPos.y * 26.0 + sin(vBldPos.x * 5.2 + vBldPos.z * 4.7) * 1.4);
@@ -737,7 +737,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   gl_FragColor.rgb *= (1.0 - bSeam - bUnderAO) * (0.90 + 0.22 * bStrata + (bPit - 0.5) * 0.14);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.38, 1.24, 0.94), bUpDust * 0.44);
 }
-#include <dithering_fragment>`,
+#include <tonemapping_fragment>`,
       );
   };
 
