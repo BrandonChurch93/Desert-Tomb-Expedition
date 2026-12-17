@@ -1785,6 +1785,44 @@ export class Engine {
   }
 
   /**
+   * Seed the four fixed escape views (`escape.test`, `escape.s12`, `escape.s13a`, `escape.s13b`)
+   * with the real recorded walk mechanism state (Ruling 538eh / 538ej / 538el).
+   */
+  private seedEscapeRealWalkMechanisms(m: NonNullable<Engine['walkSim']>['state']['mechanisms']): void {
+    m.escapeActive = true;
+    m.scorpionEmerged = true;
+    m.scorpionDefeated = true;
+    m.scorpionHitsTaken = m.scorpionHitsRequired;
+    m.scorpionPosition = [0, -2.9, -98.8];
+    m.pillarsFarDoorOpenProgress = 1;
+    m.tombDoorOpenProgress = 1;
+    m.doorSealBrushed = true;
+    m.doorSunDiscFitted = true;
+    m.doorSunDiscTurned = true;
+    m.bridgeSwingProgress = 1;
+    m.keyTaken = true;
+    m.keyRoomDoorsLockedOpen = true;
+    m.keyRoomGearsJammed = true;
+    m.sarcophagusUnlocked = true;
+    m.sarcophagusLidOpenProgress = 1;
+    m.maskLifted = true;
+    m.galleryTorchesLit = [
+      true, false, true, false, true, false, true, false,
+      false, true, false, true, false, true, false, true,
+    ];
+    m.burialOilLit = true;
+    m.keyRoomWallTorchesLit = [true, true];
+    m.bridgeOilBasinLit = true;
+    m.bridgeFarBowlsLit = true;
+    m.pillarsOilLit = true;
+    m.pillarsOilFireProgress = 1;
+    m.mirrorsAligned = [true, true, true, true];
+    m.sunBeamHitsSeal = true;
+    m.rampBrazierLit = true;
+    m.rampWallTorchesLit = [true, true, true];
+  }
+
+  /**
    * Configure the test view of the blade bridge (S06: deck across, four blades swinging, all fires lit) or of
    * the key room (S07: the spiked slab 0.7 m down, the far door shut, both wall torches lit).
    */
@@ -1831,7 +1869,7 @@ export class Engine {
     // S04 (pillars.test) sees the closed carved far door at the end of the hall.
     m.pillarsFarDoorOpenProgress = view === 'bridge.test' ? 1 : 0;
     if (view === 'escape.test') {
-      m.galleryTorchesLit = [true, true, true, true, true, true, true, true];
+      this.seedEscapeRealWalkMechanisms(m);
     }
 
     // underground: no daylight; the rooms' own fires light them
@@ -2819,7 +2857,8 @@ export class Engine {
         return { ...r, view };
       }
       if (view === 'escape.s12') {
-        if (this.walkSim) this.walkSim.state.mechanisms.escapeActive = true;
+        if (this.walkSim) this.seedEscapeRealWalkMechanisms(this.walkSim.state.mechanisms);
+        this.syncBlockoutVisuals();
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.blockout?.escapeUnit?.setActive(true);
         setKingEscapeMode(true);
@@ -2831,7 +2870,8 @@ export class Engine {
         return { ...r, view };
       }
       if (view === 'escape.s13a') {
-        if (this.walkSim) this.walkSim.state.mechanisms.escapeActive = true;
+        if (this.walkSim) this.seedEscapeRealWalkMechanisms(this.walkSim.state.mechanisms);
+        this.syncBlockoutVisuals();
         this.blockout?.escapeUnit?.setActive(true);
         this.blockout?.escapeUnit?.setEscapeProgress(0.92);
         this.blockout?.escapeUnit?.setEyePosition([0.052, 0.45, 16.984]);
@@ -2841,7 +2881,8 @@ export class Engine {
         return { ...r, view };
       }
       if (view === 'escape.s13b') {
-        if (this.walkSim) this.walkSim.state.mechanisms.escapeActive = true;
+        if (this.walkSim) this.seedEscapeRealWalkMechanisms(this.walkSim.state.mechanisms);
+        this.syncBlockoutVisuals();
         this.blockout?.escapeUnit?.setActive(true);
         this.blockout?.escapeUnit?.setEscapeProgress(1.0);
         this.blockout?.escapeUnit?.setEyePosition([1.147, 0.45, 23.638]);
