@@ -1821,13 +1821,43 @@ export async function loadGalleryKings(
   };
 }
 
+export interface FarKingsFullModelsStatus {
+  readonly firstPassReady: boolean;
+  readonly allFullReady: boolean;
+  readonly useLightTier: boolean;
+  readonly order: readonly string[];
+  readonly loadedIds: readonly string[];
+  readonly pendingIds: readonly string[];
+  readonly inFlightIds: readonly string[];
+  readonly priorityPromotedIds: readonly string[];
+}
+
 export interface LoadedFarKingsLight extends LoadedGalleryKings {
   /**
-   * Downloads the WebP maps, firelight sheets, rubble/AO extras, and (on desktop) the full GLBs
-   * for the already-mounted far kings, upgrading every mounted mesh and material in place with
-   * 0 duplicate `*_light.glb` downloads and 0 mm position shift (Lead Ruling 538hn).
+   * First pass (Lead Ruling 538kx): downloads the WebP PBR maps, firelight sheets, and rubble/AO
+   * extras for the already-mounted far `*_light.glb` meshes and upgrades every slot in place.
+   * On desktop (`!isKingsLightTierActive()`), schedules the five full `.glb` models afterwards,
+   * one at a time, nearest bay first, at lowest priority (or sooner at high priority when the
+   * camera enters a king's switch distance). Quest / light tier keeps `*_light.glb` unchanged.
    */
   readonly upgradeWithFullAssets: () => Promise<void>;
+  /** Resolves once all deferred full `.glb` models have finished loading (or immediately on light tier). */
+  readonly whenFullModelsReady: () => Promise<void>;
+  /** Read-only snapshot of first-pass vs deferred full-model load progress. */
+  readonly getFullModelsStatus: () => FarKingsFullModelsStatus;
+}
+
+/**
+ * Sorts far-king specs nearest bay first from the Gallery South Door (`z = -69`), i.e. descending
+ * `captureCenter[2]`, preserving declaration order on ties (`king6, king3, king8, king4, king5`).
+ */
+export function orderFarKingSpecsNearestBayFirst(
+  specs: readonly InWorkKingSpec[],
+): InWorkKingSpec[] {
+  return specs
+    .map((spec, idx) => ({ spec, idx }))
+    .sort((a, b) => (b.spec.captureCenter[2] - a.spec.captureCenter[2]) || (a.idx - b.idx))
+    .map((entry) => entry.spec);
 }
 
 /**
@@ -1901,10 +1931,12 @@ export async function loadFarKingsLightOnly(
       lampColor: readonly [number, number, number];
       fullGeom?: THREE.BufferGeometry;
     }) => void;
+    readonly attachFullGeometry: (fullGeom: THREE.BufferGeometry) => void;
   }
 
   let latestLit: readonly boolean[] = options.lit ?? [];
   let latestTimeS = 0;
+  let onCameraObserved: ((camera: THREE.Camera) => void) | null = null;
 
   const createMountedSlot = (params: {
     spec: InWorkKingSpec;
@@ -2022,6 +2054,7 @@ export async function loadFarKingsLightOnly(
           obj.onBeforeRender = function (renderer, scene, camera, geometry, mat, grp) {
             pumpFireTextureUpload(renderer);
             sumLayers(renderer);
+            onCameraObserved?.(camera);
             prevRender.call(this, renderer, scene, camera, geometry, mat, grp);
           };
         } else {
@@ -2076,6 +2109,28 @@ export async function loadFarKingsLightOnly(
       }
     };
 
+    let fullAttached = false;
+    const attachFullGeometry: MountedSlotHandle['attachFullGeometry'] = (fullGeom) => {
+      if (!mainMesh || fullAttached) return;
+      fullAttached = true;
+      if (spec.lodSwitchM) {
+        const unregister = registerKingLod({
+          id: spec.id,
+          mesh: mainMesh,
+          fullGeom,
+          lowGeom: lightGeom,
+          worldCenter: spec.captureCenter,
+          switchToFullM: spec.lodSwitchM[0],
+          switchToLowM: spec.lodSwitchM[1],
+          initialIsLow: true,
+        });
+        disposables.push({ dispose: unregister });
+      } else {
+        mainMesh.geometry = fullGeom;
+      }
+      envCapture?.markDirty();
+    };
+
     const attachUpgradedAssets: MountedSlotHandle['attachUpgradedAssets'] = ({
       albedo,
       normal,
@@ -2121,21 +2176,7 @@ export async function loadFarKingsLightOnly(
       material.metalness = 1.0;
       material.needsUpdate = true;
 
-      if (fullGeom && mainMesh && spec.lodSwitchM) {
-        const unregister = registerKingLod({
-          id: spec.id,
-          mesh: mainMesh,
-          fullGeom,
-          lowGeom: lightGeom,
-          worldCenter: spec.captureCenter,
-          switchToFullM: spec.lodSwitchM[0],
-          switchToLowM: spec.lodSwitchM[1],
-          initialIsLow: true,
-        });
-        disposables.push({ dispose: unregister });
-      } else if (fullGeom && mainMesh) {
-        mainMesh.geometry = fullGeom;
-      }
+      if (fullGeom) attachFullGeometry(fullGeom);
 
       upgraded = true;
       hasSummed = false;
@@ -2158,6 +2199,7 @@ export async function loadFarKingsLightOnly(
       disposables,
       setLitTorches,
       attachUpgradedAssets,
+      attachFullGeometry,
     };
   };
 
@@ -2254,10 +2296,168 @@ export async function loadFarKingsLightOnly(
   let king3Rubble: THREE.Mesh | null = null;
   let footContactAo: THREE.Mesh | null = null;
 
+  // Ruling 538kx: deferred full desktop GLBs (nearest bay first, 1 at a time, lowest priority,
+  // or sooner at high priority when the camera approaches within switch distance).
+  const orderedFullSpecs = orderFarKingSpecsNearestBayFirst(
+    specs.filter((s) => primaryById.has(s.id)),
+  );
+  const specById = new Map<string, InWorkKingSpec>(orderedFullSpecs.map((s) => [s.id, s]));
+  const pendingFullIds = new Set<string>(orderedFullSpecs.map((s) => s.id));
+  const inFlightFull = new Map<string, Promise<void>>();
+  const loadedFullIds: string[] = [];
+  const priorityPromotedIds: string[] = [];
+  let firstPassReady = false;
+  let allFullReady = false;
+  let deferredStarted = false;
+  let activeLightTier = isKingsLightTierActive();
+  let resolveAllFull: (() => void) | null = null;
+  const allFullPromise = new Promise<void>((resolve) => {
+    resolveAllFull = resolve;
+  });
+  const _obsCamPos = new THREE.Vector3();
+
+  const getFullModelsStatus = (): FarKingsFullModelsStatus => ({
+    firstPassReady,
+    allFullReady,
+    useLightTier: activeLightTier,
+    order: orderedFullSpecs.map((s) => s.id),
+    loadedIds: [...loadedFullIds],
+    pendingIds: [...pendingFullIds],
+    inFlightIds: [...inFlightFull.keys()],
+    priorityPromotedIds: [...priorityPromotedIds],
+  });
+
+  const markAllFullCompleteIfDone = (): void => {
+    if (allFullReady) return;
+    if (pendingFullIds.size === 0 && inFlightFull.size === 0) {
+      allFullReady = true;
+      resolveAllFull?.();
+    }
+  };
+
+  const loadFullKingGlb = async (
+    url: string,
+    priority: 'low' | 'high',
+  ): Promise<THREE.BufferGeometry | null> => {
+    const resolved = resolveHostedAssetUrl(url);
+    let gltf: { scene: THREE.Object3D } | null = null;
+    if (typeof fetch === 'function') {
+      let resp: Response;
+      try {
+        resp = await fetch(resolved, { priority } as RequestInit);
+      } catch {
+        resp = await fetch(resolved);
+      }
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${resolved}`);
+      const buf = await resp.arrayBuffer();
+      const baseDir = resolved.slice(0, resolved.lastIndexOf('/') + 1);
+      gltf = await gltfLoader.parseAsync(buf, baseDir);
+    } else {
+      gltf = await gltfLoader.loadAsync(url);
+    }
+    if (!gltf) return null;
+    let geom: THREE.BufferGeometry | null = null;
+    gltf.scene.traverse((obj) => {
+      if (!geom && obj instanceof THREE.Mesh && obj.geometry) {
+        geom = obj.geometry;
+      }
+    });
+    return geom;
+  };
+
+  const fetchAndAttachFullModel = (
+    sourceId: string,
+    priority: 'low' | 'high',
+  ): Promise<void> => {
+    if (disposed || activeLightTier) return Promise.resolve();
+    const existing = inFlightFull.get(sourceId);
+    if (existing) return existing;
+    if (!pendingFullIds.has(sourceId)) return Promise.resolve();
+    const spec = specById.get(sourceId);
+    if (!spec) {
+      pendingFullIds.delete(sourceId);
+      markAllFullCompleteIfDone();
+      return Promise.resolve();
+    }
+    pendingFullIds.delete(sourceId);
+    if (priority === 'high' && !priorityPromotedIds.includes(sourceId)) {
+      priorityPromotedIds.push(sourceId);
+    }
+    const p = (async () => {
+      try {
+        const fullGeom = await loadFullKingGlb(`${baseUrl}/${spec.glb}`, priority);
+        if (disposed) {
+          fullGeom?.dispose();
+          return;
+        }
+        if (fullGeom) {
+          sharedDisposables.push(fullGeom);
+          for (const h of handles) {
+            if (h.sourceId === sourceId) {
+              h.attachFullGeometry(fullGeom);
+            }
+          }
+          loadedFullIds.push(sourceId);
+        }
+      } catch (err) {
+        console.warn(`[gallery.kings] deferred full GLB failed for ${sourceId}:`, err);
+      } finally {
+        inFlightFull.delete(sourceId);
+        markAllFullCompleteIfDone();
+      }
+    })();
+    inFlightFull.set(sourceId, p);
+    return p;
+  };
+
+  const startDeferredFullModels = (): void => {
+    if (deferredStarted || disposed) return;
+    deferredStarted = true;
+    if (activeLightTier || pendingFullIds.size === 0) {
+      pendingFullIds.clear();
+      markAllFullCompleteIfDone();
+      return;
+    }
+    void (async () => {
+      while (!disposed && pendingFullIds.size > 0) {
+        const nextId = pendingFullIds.values().next().value as string | undefined;
+        if (!nextId) break;
+        await fetchAndAttachFullModel(nextId, 'low');
+      }
+      if (inFlightFull.size > 0) {
+        await Promise.all([...inFlightFull.values()]);
+      }
+      markAllFullCompleteIfDone();
+    })();
+  };
+
+  // Proximity preemption: if the camera comes within a far king's switch distance before its
+  // turn in the serial low-priority queue, start fetching that king immediately at high priority.
+  onCameraObserved = (camera: THREE.Camera) => {
+    if (disposed || activeLightTier || !firstPassReady || pendingFullIds.size === 0) return;
+    camera.getWorldPosition(_obsCamPos);
+    for (const h of handles) {
+      if (!pendingFullIds.has(h.sourceId)) continue;
+      const triggerDistM = h.spec.lodSwitchM ? h.spec.lodSwitchM[1] : 11.5;
+      const c = h.spec.captureCenter;
+      const dx = _obsCamPos.x - c[0];
+      const dy = _obsCamPos.y - c[1];
+      const dz = _obsCamPos.z - c[2];
+      if (dx * dx + dy * dy + dz * dz <= triggerDistM * triggerDistM) {
+        void fetchAndAttachFullModel(h.sourceId, 'high');
+      }
+    }
+  };
+
+  group.userData.farFullModelsStatus = getFullModelsStatus;
+  if (typeof window !== 'undefined') {
+    (window as unknown as Record<string, unknown>).__DTE_FAR_KINGS_FULL_STATUS__ = getFullModelsStatus;
+  }
+
   const upgradeWithFullAssets = (): Promise<void> => {
     if (upgradePromise) return upgradePromise;
     upgradePromise = (async () => {
-      const useLightTier = isKingsLightTierActive();
+      activeLightTier = isKingsLightTierActive();
       const loadedBySource = new Map<
         string,
         {
@@ -2271,21 +2471,16 @@ export async function loadFarKingsLightOnly(
             lampColor: readonly [number, number, number];
           }[];
           lampColor: readonly [number, number, number];
-          fullGeom?: THREE.BufferGeometry;
         }
       >();
 
+      // First pass (Ruling 538kx): maps + fire sheets + rubble ONLY on the already-mounted
+      // *_light.glb meshes. The 5 full desktop GLBs (~16.26 MB) load afterwards one at a time.
       await Promise.all(
         specs.map(async (spec) => {
           if (!primaryById.has(spec.id)) return;
           try {
-            const [fullGltf, albedo, normal, orm, resolvedFireLayers] = await Promise.all([
-              useLightTier
-                ? Promise.resolve(null)
-                : gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`).catch((err) => {
-                    console.warn(`[gallery.kings] full GLB upgrade failed for ${spec.id}:`, err);
-                    return null;
-                  }),
+            const [albedo, normal, orm, resolvedFireLayers] = await Promise.all([
               loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
               loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
               loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
@@ -2320,15 +2515,6 @@ export async function loadFarKingsLightOnly(
               return;
             }
 
-            let fullGeom: THREE.BufferGeometry | undefined;
-            if (fullGltf) {
-              fullGltf.scene.traverse((obj) => {
-                if (!fullGeom && obj instanceof THREE.Mesh && obj.geometry) {
-                  fullGeom = obj.geometry;
-                }
-              });
-              if (fullGeom) sharedDisposables.push(fullGeom);
-            }
             sharedDisposables.push(albedo, normal, orm);
             for (const fl of resolvedFireLayers) sharedDisposables.push(fl.tex);
 
@@ -2339,7 +2525,6 @@ export async function loadFarKingsLightOnly(
               orm,
               fireLayers: resolvedFireLayers,
               lampColor,
-              ...(fullGeom ? { fullGeom } : {}),
             });
           } catch (err) {
             console.warn(`[gallery.kings] upgrade failed for ${spec.id}:`, err);
@@ -2429,6 +2614,9 @@ export async function loadFarKingsLightOnly(
 
       footContactAo = buildKingsFootContactAO(kings, footAoMap);
       if (footContactAo) group.add(footContactAo);
+
+      firstPassReady = true;
+      startDeferredFullModels();
     })();
     return upgradePromise;
   };
@@ -2447,8 +2635,19 @@ export async function loadFarKingsLightOnly(
     kings,
     setLitTorches,
     upgradeWithFullAssets,
+    whenFullModelsReady: () => allFullPromise,
+    getFullModelsStatus,
     dispose: () => {
       disposed = true;
+      onCameraObserved = null;
+      pendingFullIds.clear();
+      if (
+        typeof window !== 'undefined' &&
+        (window as unknown as Record<string, unknown>).__DTE_FAR_KINGS_FULL_STATUS__ === getFullModelsStatus
+      ) {
+        delete (window as unknown as Record<string, unknown>).__DTE_FAR_KINGS_FULL_STATUS__;
+      }
+      markAllFullCompleteIfDone();
       for (const k of kings) k.dispose();
       for (const d of sharedDisposables) d.dispose();
       if (king3Rubble) {
