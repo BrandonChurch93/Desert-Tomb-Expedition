@@ -565,12 +565,19 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
                 disp = rc * amp
 
                 # Keep walking corridor clear (|x| >= 1.08 at eye/body height inside corridor)
+                # and keep inner corridor/jamb rock proud of Camp's inner cliff wall (|lx| >= 1.289)
+                # so no Camp cliff facet can poke through the mouth jambs (Ruling 538kl Item 2).
                 x_sculpt = base_x - side * disp
                 if z_local < 3.6 and x_flare < 0.25 and y < 2.6:
                     if side == -1:
                         x_sculpt = min(x_sculpt, -1.08)
                     else:
                         x_sculpt = max(x_sculpt, 1.08)
+                if 0.2 <= z_local <= 3.0 and x_flare <= 0.05 and y <= 6.5:
+                    if side == -1:
+                        x_sculpt = max(x_sculpt, -1.23)
+                    else:
+                        x_sculpt = min(x_sculpt, 1.23)
 
                 if iz > 0:
                     arc_s += math.hypot(x_sculpt - prev_x, z_sculpt - prev_z)
