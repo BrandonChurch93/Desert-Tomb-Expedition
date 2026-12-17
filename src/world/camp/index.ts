@@ -72,6 +72,7 @@ export interface CampUnitResult {
   readonly getBudgetStats: () => CampBudgetStats;
   readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
   readonly isOpenCrateLoaded: () => boolean;
+  readonly installSceneHook: () => void;
 }
 
 function tagCampMesh(
@@ -495,19 +496,12 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       root.onBeforeRender = campSceneBeforeRender;
     }
   };
-  const ensureSceneHook = (_r: unknown, _s: unknown, camera?: THREE.Camera): void => {
-    if (!hookedScene || hookedScene.onBeforeRender !== campSceneBeforeRender) {
-      hideDuplicateMapLantern(camera);
-    }
-  };
   group.addEventListener('added', () => {
     hideDuplicateMapLantern();
   });
   groundShadowMesh.onBeforeRender = (_r, _s, camera) => {
     hideDuplicateMapLantern(camera);
   };
-  flameCoreMesh.onBeforeRender = ensureSceneHook;
-  sunbeamsMesh.onBeforeRender = ensureSceneHook;
 
   let lastUpdateT = 0;
   const update = (t: number): void => {
@@ -694,9 +688,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             }
             if (sandDunes) {
               loadedSandDunes = sandDunes;
-              if (sandDunes.mesh) {
-                sandDunes.mesh.onBeforeRender = ensureSceneHook;
-              }
               group.add(sandDunes.group);
             }
             if (cliffs) {
@@ -844,6 +835,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     getBudgetStats: () => stats,
     assetsReady,
     isOpenCrateLoaded: () => openCrateLoaded,
+    installSceneHook: () => hideDuplicateMapLantern(),
   };
 }
 

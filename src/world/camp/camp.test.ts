@@ -607,4 +607,45 @@ describe('src/world/camp (Phase 4 · Area 1 Expedition Camp)', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('dims camp_sunset_sun to 0.04 and camp_open_sky to 0.06 underground at world load with zero camp mesh draws (Ruling 538kx)', () => {
+    const blockoutRoot = new THREE.Group();
+    const camp = buildCampUnit({ seed: CAMP_DEFAULT_SEED, tier: 'rough' });
+    blockoutRoot.add(camp.group);
+
+    const scene = new THREE.Scene();
+    scene.add(blockoutRoot);
+    const engineBeforeRender = vi.fn();
+    scene.onBeforeRender = engineBeforeRender;
+
+    // Engine world-load call installs the camp dimming hook without any camp mesh drawing first
+    camp.installSceneHook();
+    expect(scene.onBeforeRender).not.toBe(engineBeforeRender);
+
+    const sun = camp.group.getObjectByName('camp_sunset_sun') as THREE.DirectionalLight;
+    const sky = camp.group.getObjectByName('camp_open_sky') as THREE.HemisphereLight;
+    expect(sun).toBeTruthy();
+    expect(sky).toBeTruthy();
+
+    // Unlit Gallery camera (z = -84, liveUndergroundLightBlend = 1.0) with zero camp mesh draws
+    const cam = new THREE.PerspectiveCamera(43, 16 / 9, 0.05, 360);
+    cam.position.set(0, -1.85, -84);
+    scene.userData.liveUndergroundLightBlend = 1.0;
+
+    scene.onBeforeRender(
+      {} as THREE.WebGLRenderer,
+      scene,
+      cam,
+      new THREE.BufferGeometry(),
+      new THREE.MeshBasicMaterial(),
+      null as never,
+    );
+
+    expect(sun.intensity).toBeCloseTo(0.04, 5);
+    expect(sky.intensity).toBeCloseTo(0.06, 5);
+    expect(engineBeforeRender).toHaveBeenCalledTimes(1);
+
+    camp.dispose();
+    expect(scene.onBeforeRender).toBe(engineBeforeRender);
+  });
 });
