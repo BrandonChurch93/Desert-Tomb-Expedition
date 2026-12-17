@@ -1,0 +1,101 @@
+{
+ "what": "The hall's four baked torch-light sheets stored as lossless, exact WebP. Same size, same value in every channel of every texel.",
+ "script": "pipeline/blender/gallery_hall/reencode_lightmaps_webp.py",
+ "encoder": "tools/lib/webp_convert.py convert_one (Pillow WEBP, lossless, exact, quality 100, method 6)",
+ "pillow": "13.0.0",
+ "libwebp": "1.6.0",
+ "source": "git ref f33b285ad8f74fb357f7c77fadbdf18fb32e7e95",
+ "bytesIn": 4100366,
+ "bytesOut": 3250800,
+ "bytesSaved": 849566,
+ "sheets": [
+  {
+   "sheet": 0,
+   "width": 1024,
+   "height": 1024,
+   "in": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
+    "bytes": 1089742,
+    "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40"
+   },
+   "out": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+    "bytes": 860640,
+    "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f"
+   },
+   "texelsSha256": "e89d498d1ccf8b0730301e87446b6d654451cff3eca9faaead35240e828fd70c",
+   "differingTexels": {
+    "R": 0,
+    "G": 0,
+    "B": 0,
+    "A": 0
+   }
+  },
+  {
+   "sheet": 1,
+   "width": 1024,
+   "height": 1024,
+   "in": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
+    "bytes": 1142863,
+    "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200"
+   },
+   "out": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+    "bytes": 931208,
+    "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c"
+   },
+   "texelsSha256": "25c9cad93253e8f0428ebd24b9cb4b8f97d3d3c728ae92715042b82f360b08a5",
+   "differingTexels": {
+    "R": 0,
+    "G": 0,
+    "B": 0,
+    "A": 0
+   }
+  },
+  {
+   "sheet": 2,
+   "width": 1024,
+   "height": 1024,
+   "in": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
+    "bytes": 1030031,
+    "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5"
+   },
+   "out": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+    "bytes": 823008,
+    "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8"
+   },
+   "texelsSha256": "edf839ca04e18e54728434c06a14233a71db2a105fba03c83dd0d88204a0abc7",
+   "differingTexels": {
+    "R": 0,
+    "G": 0,
+    "B": 0,
+    "A": 0
+   }
+  },
+  {
+   "sheet": 3,
+   "width": 1024,
+   "height": 1024,
+   "in": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
+    "bytes": 837730,
+    "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4"
+   },
+   "out": {
+    "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+    "bytes": 635944,
+    "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482"
+   },
+   "texelsSha256": "1a90e8988f60272ec8b28d98b4f11f7df964d605972424bc7ddac5cf3588a70f",
+   "differingTexels": {
+    "R": 0,
+    "G": 0,
+    "B": 0,
+    "A": 0
+   }
+  }
+ ]
+}

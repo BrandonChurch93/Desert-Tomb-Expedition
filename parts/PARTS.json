@@ -3816,27 +3816,27 @@
               "script": "pipeline/blender/gallery_hall/remake_plinth_orm.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             }
           ],
@@ -3864,10 +3864,10 @@
             "public/assets/gallery/architecture/maps/plinth_albedo.png": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
             "public/assets/gallery/architecture/maps/plinth_normal.png": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
             "public/assets/gallery/architecture/maps/plinth_orm.png": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
-            "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-            "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-            "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-            "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4"
+            "public/assets/gallery/architecture/lightmaps/pack_0.webp": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+            "public/assets/gallery/architecture/lightmaps/pack_1.webp": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+            "public/assets/gallery/architecture/lightmaps/pack_2.webp": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+            "public/assets/gallery/architecture/lightmaps/pack_3.webp": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482"
           },
           "note": "Built offline: plinth_broken.glb + remade plinth PBR maps + Cycles packed lightmaps (src/world/gallery/architecture/loader.ts) and deterministic fractured-limestone king3_rubble.glb (pipeline/gallery/build_king3_rubble.py, loaded by src/world/gallery/kings/loader.ts in gallery_kings_far; 0 B first download, 0 new shaders).",
           "builtRecord": {
@@ -3938,27 +3938,27 @@
               "script": "pipeline/blender/gallery_hall/remake_floor_orm.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             },
             {
@@ -4025,10 +4025,10 @@
             "public/assets/gallery/architecture/maps/floor_albedo.png": "d651fbacdb4e6976e57ae1118232ada39b46132301443fc4e8a3ceee1b048132",
             "public/assets/gallery/architecture/maps/floor_normal.png": "0b34db99adbfe94f3e84ae1623dc1635a27886992058abf73f093810722367ae",
             "public/assets/gallery/architecture/maps/floor_orm.png": "fbb2459aca474358beb0ae5c7315a347fc3a891ad7920b73dff337916f8e7af5",
-            "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-            "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-            "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-            "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
+            "public/assets/gallery/architecture/lightmaps/pack_0.webp": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+            "public/assets/gallery/architecture/lightmaps/pack_1.webp": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+            "public/assets/gallery/architecture/lightmaps/pack_2.webp": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+            "public/assets/gallery/architecture/lightmaps/pack_3.webp": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
             "public/assets/gallery/air/maps/sand_mound_dust.png": "1546a566a06809419392767203668f629761f9f0849fc45771e44077238807e4",
             "public/assets/gallery/air/sand_stream.glb": "3cf2fb736e7b6b7638efe4b44654a6f26505f17bcb715d8d4126c950674bfd77"
           },
@@ -4083,27 +4083,27 @@
               "script": "pipeline/blender/gallery_hall/remake_ceiling_orm.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             }
           ],
@@ -4129,10 +4129,10 @@
             "public/assets/gallery/architecture/maps/ceiling_albedo.png": "f3937ab131139a9bb9c013af0295b3984b7343299b76062e6cf5822c43fcc54e",
             "public/assets/gallery/architecture/maps/ceiling_normal.png": "1547a915f8b8c5710ee0b4a2dbb1ac2247dafbec3c3da110c543b6d3ac44bacd",
             "public/assets/gallery/architecture/maps/ceiling_orm.png": "4dc2c025b5ee873e05ecd7b32df76ea34ce4fc9bc97802908e149601880fca31",
-            "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-            "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-            "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-            "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4"
+            "public/assets/gallery/architecture/lightmaps/pack_0.webp": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+            "public/assets/gallery/architecture/lightmaps/pack_1.webp": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+            "public/assets/gallery/architecture/lightmaps/pack_2.webp": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+            "public/assets/gallery/architecture/lightmaps/pack_3.webp": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482"
           },
           "usedBy": [
             "burial"
@@ -4510,27 +4510,27 @@
               "scriptStatus": "script's own header: does not reproduce: seed not saved - remake differs from the asset of record"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             }
           ],
@@ -4608,27 +4608,27 @@
               "script": "pipeline/blender/gallery_hall/t35_mural_gilding.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             },
             {
@@ -4673,10 +4673,10 @@
             "public/assets/gallery/architecture/maps/wall_side_albedo.png": "b76eefd61c04560215999f6153d94920d14eb0c4d6ba4cc7c893772c112111a0",
             "public/assets/gallery/architecture/maps/wall_side_normal.png": "cefd7d37b58a33849d5a7a3bfd60190e530e5f1d60ffde71d0de9718fb0ae7a1",
             "public/assets/gallery/architecture/maps/wall_side_orm.png": "7e7d0e2b34015c74662ac3b9987bed2b7220f1292fdf1d3124bd048d1f3ef180",
-            "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-            "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-            "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-            "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
+            "public/assets/gallery/architecture/lightmaps/pack_0.webp": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+            "public/assets/gallery/architecture/lightmaps/pack_1.webp": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+            "public/assets/gallery/architecture/lightmaps/pack_2.webp": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+            "public/assets/gallery/architecture/lightmaps/pack_3.webp": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
             "public/assets/gallery/architecture/end_wall.glb": "83d97fdcc97bd6bf319c78963a8c8d5da22d9cdbed44e99fd11710667d47e7f7",
             "public/assets/gallery/architecture/end_wall_south.glb": "5d154be8376966e54c04bfa91db9e4b7c6447f07bbb44a1a7382f9b0469bc712",
             "src/world/gallery/architecture/shellLiner.ts": "d6d8f30c6b7adb8778f5a4d9f050db9b774b2cc06a81885146841e677c6cc65d"
@@ -4717,27 +4717,27 @@
               "script": "pipeline/blender/gallery_hall/t38_beam_relief.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             }
           ],
@@ -4765,10 +4765,10 @@
             "public/assets/gallery/architecture/maps/beam_albedo.png": "37c445e49f56179726663eb28d318c1d8ec2657f2e141a3433e6d651fbebe2bd",
             "public/assets/gallery/architecture/maps/beam_normal.png": "36efc9e8e76c855cf3ae3a4aaabf5745dbae933ec3f9ea152a4c34da526cf410",
             "public/assets/gallery/architecture/maps/beam_orm.png": "ff6130e92cdb4ac1b27fc7521cff3b60ee8d07982160480290b5c35d38fae03d",
-            "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-            "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-            "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-            "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4"
+            "public/assets/gallery/architecture/lightmaps/pack_0.webp": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+            "public/assets/gallery/architecture/lightmaps/pack_1.webp": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+            "public/assets/gallery/architecture/lightmaps/pack_2.webp": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+            "public/assets/gallery/architecture/lightmaps/pack_3.webp": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482"
           },
           "note": "Beam and three maps from the separate 45B beam export. The four light packs and two placements are unchanged. Reproduction: reports/gallery-floor/45b-beams-RECIPE.md.",
           "sourceBranch": "candidate/kings-stack-489",
@@ -4806,27 +4806,27 @@
               "script": "pipeline/blender/gallery_hall/t33_pillar_gold_shaft.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             }
           ],
@@ -4851,10 +4851,10 @@
             "public/assets/gallery/architecture/maps/pillar_albedo.png": "5dbd9db40df0dae594cbde8d2dd6b1351d77aff70d4d81c151fcc423d568c91f",
             "public/assets/gallery/architecture/maps/pillar_normal.png": "5054b422f948dcb06c147a336994a2765fc6ced984fedee8266b9028c5c57f03",
             "public/assets/gallery/architecture/maps/pillar_orm.png": "f8de5b7c11db73fdcf69c602d0530eabf473b2b5e02306cf1622f50c5ea1b723",
-            "public/assets/gallery/architecture/lightmaps/pack_0.png": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-            "public/assets/gallery/architecture/lightmaps/pack_1.png": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-            "public/assets/gallery/architecture/lightmaps/pack_2.png": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-            "public/assets/gallery/architecture/lightmaps/pack_3.png": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4"
+            "public/assets/gallery/architecture/lightmaps/pack_0.webp": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+            "public/assets/gallery/architecture/lightmaps/pack_1.webp": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+            "public/assets/gallery/architecture/lightmaps/pack_2.webp": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+            "public/assets/gallery/architecture/lightmaps/pack_3.webp": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482"
           },
           "note": "Built in Blender (pillar.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts; passed Q3 judgment at 90fba90de",
           "sourceBranch": "candidate/kings-stack-489",
@@ -5185,27 +5185,27 @@
               "script": "pipeline/blender/gallery_hall/t34_sand_ripples.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             }
           ],
@@ -5248,27 +5248,27 @@
               "script": "pipeline/blender/gallery_hall/remake_floor_orm.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_0.png",
-              "sha256": "e6c312f61a9b29819b9a574bb6b81d92308cfb89eb1b47168843a49efdf09e40",
-              "bytes": 1089742,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
+              "sha256": "093850be9ab13095c894504a44a7a8fd9a52ddb7907b64f99609a9e9c1123b0f",
+              "bytes": 860640,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_1.png",
-              "sha256": "02cd57cb6ba87a40a0f2300dc9b9221de84af157eefdf10e4126da385fd24200",
-              "bytes": 1142863,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_1.webp",
+              "sha256": "573b73cdbba1a50cb3d30ae3315645dcffe44f14b0aab69893f8cf4529406d3c",
+              "bytes": 931208,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_2.png",
-              "sha256": "882748794a5501528e9eee456eb3e541509a612c5fce70683f63ed5d7402fff5",
-              "bytes": 1030031,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_2.webp",
+              "sha256": "8dccdb7736ed20d9fb250dba43ac8bd05b6c498c55219d5494370a51f966ede8",
+              "bytes": 823008,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py"
             },
             {
-              "path": "public/assets/gallery/architecture/lightmaps/pack_3.png",
-              "sha256": "f16619d313ac02058f45c01d614b272a6cf2cf0f8c471e185dd612a5c284dbd4",
-              "bytes": 837730,
+              "path": "public/assets/gallery/architecture/lightmaps/pack_3.webp",
+              "sha256": "d1ab61b6206c771197a88565f331fe8ab0d23d74b1f74dc705dfe0fb9f464482",
+              "bytes": 635944,
               "script": "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
             }
           ],
