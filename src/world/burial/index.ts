@@ -24,6 +24,7 @@ import { loadBurialMask, type LoadedBurialMask } from './mask/loader';
 import { hideBurialChamberStaging, loadBurialChamber, type LoadedBurialChamber } from './chamber/loader';
 import { createBurialTrenchFire, type BurialTrenchFireRig } from './chamber/fire';
 import { loadBurialMummyProps, type LoadedBurialMummyProps } from './mummyLoader';
+import { loadBurialProps, type LoadedBurialProps } from './propsLoader';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -54,6 +55,8 @@ export interface BurialUnitResult {
   readonly setLidSlide: (frac: number) => void;
   /** In the browser: settles when the in-work wrapped body and offering mounds have joined `group` (null if they could not load; the stand-ins then stay). */
   readonly mummyReady: Promise<LoadedBurialMummyProps | null>;
+  /** In the browser: settles when the Blender props (lock, canopic jars, chests, vessels, oil basins) have replaced their staging meshes. */
+  readonly propsReady: Promise<LoadedBurialProps | null>;
   readonly setMaskTaken: (taken: boolean) => void;
   readonly setFiresLit: (lit: boolean) => void;
   readonly update: (t: number) => void;
@@ -326,6 +329,24 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           })
       : Promise.resolve(null);
 
+  let loadedProps: LoadedBurialProps | null = null;
+  const propsReady: Promise<LoadedBurialProps | null> =
+    typeof window !== 'undefined'
+      ? loadBurialProps(group)
+          .then((loaded) => {
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            loadedProps = loaded;
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[burial.props] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const dispose = (): void => {
     disposed = true;
     loadedMask?.dispose();
@@ -334,6 +355,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     trenchFire?.dispose();
     loadedMummy?.dispose();
     loadedMummy = null;
+    loadedProps?.dispose();
+    loadedProps = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -346,6 +369,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     maskReady,
     meshes: built.meshes,
     mummyReady,
+    propsReady,
     lights,
     setLidSlide,
     setMaskTaken,

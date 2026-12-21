@@ -1,0 +1,16 @@
+{
+  "unit": "burial",
+  "areaId": "8",
+  "model": "burial_props.glb",
+  "triangles": 9452,
+  "bytes": 180520,
+  "sha256": "a2562f960a73e11d45910ef98f8a0b64bb240ca193e9056d3558e24cf83cb1e0",
+  "replacesStandIns": [
+    "burial_sarcophagus_lock",
+    "burial_canopic_jars_alabaster",
+    "burial_canopic_gold_accents",
+    "burial_chests_wood",
+    "burial_treasure_bronze",
+    "burial_oil_basins"
+  ]
+}
