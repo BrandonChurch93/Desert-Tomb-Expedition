@@ -88,6 +88,10 @@ class Hand {
 }
 
 
+/** Where a walker stands to turn each mirror: 0.6 m to the aisle side of its centre in world/layout.json (index, x, z). */
+const MIRROR_STANDS: ReadonlyArray<readonly [number, number, number]> = [
+  [0, 1.4, -32.04], [1, -1.27, -37.7], [2, 1.4, -38.08], [3, 1.4, -44.69],
+];
 const atPoint = (h: Hand, x: number, z: number, tol = 0.05) => Math.hypot(h.w.x - x, h.w.z - z) < tol;
 const waitForSetBack = (c: Hand, max = 40): number => {
   const sb0 = c.s.danger.setBackCount; let secs = 0;
@@ -110,6 +114,44 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
     for (const useOnly of [false, true]) {
       const v = new Hand('pillars_entry'); v.walkTo(-1.6, -29.6);
       expect(v.press({ hand: 'main', at: [v.w.x - 0.4, v.w.y + 1.0, v.w.z], useOnly })).toBe('light_pillars_oil');
+    }
+  });
+  it('one press by the far door turns no mirror and opens nothing', () => {
+    const h = new Hand('pillars_entry');
+    h.walkTo(0, -52.5);
+    expect(h.prompts()).toEqual([]);
+    expect(h.press()).toBe('none');
+    expect(h.m.mirrorsAligned).toEqual([false, false, false, false]);
+    h.wait(4);
+    expect(h.m.pillarsFarDoorOpenProgress).toBe(0);
+  });
+  it('each of the four mirrors takes its own press at its own stand; the door opens 3 s after the fourth', () => {
+    const h = new Hand('pillars_entry');
+    h.walkTo(-1.6, -29.6); h.press();
+    const turned: number[] = [];
+    for (const [i, x, z] of MIRROR_STANDS) {
+      // From the middle of the aisle level with mirrors 1 and 4 nothing is in reach: the walker has to step to the stand.
+      if (i === 0 || i === 3) { h.walkTo(-0.4, z); expect(h.prompts()).toEqual([]); expect(h.press()).toBe('none'); }
+      expect(h.walkTo(x, z).reached).toBe(true);
+      expect(h.prompts()).toContain('E: Turn mirror');
+      expect(h.press()).toBe(i === 3 ? 'align_four_mirrors' : 'align_mirror');
+      turned.push(h.m.mirrorsAligned.filter(Boolean).length);
+      expect(h.m.mirrorsAligned[i]).toBe(true);
+      expect(h.m.sunBeamHitsSeal).toBe(i === 3);
+      if (i !== 3) { expect(h.press()).toBe('none'); expect(h.m.pillarsFarDoorOpenProgress).toBe(0); }
+    }
+    expect(turned).toEqual([1, 2, 3, 4]);
+    expect(h.s.stateId).toBe('pillars_mirrors_aligned');
+    h.wait(3.05);
+    expect(h.m.pillarsFarDoorOpenProgress).toBe(1);
+    expect(h.walkTo(0, -55).reached).toBe(true);
+    expect(h.s.areaId).toBe('5');
+  });
+  it('a headset hand turns a mirror by a grip or a trigger', () => {
+    for (const useOnly of [false, true]) {
+      const v = new Hand('pillars_entry'); v.walkTo(1.4, -32.04);
+      expect(v.press({ hand: 'main', at: [v.w.x + 0.4, v.w.y + 1.0, v.w.z - 0.2], useOnly })).toBe('align_mirror');
+      expect(v.m.mirrorsAligned).toEqual([true, false, false, false]);
     }
   });
   it('the shut far door stops the walker; the side room doorway is open', () => {
@@ -307,5 +349,35 @@ describe('hand-driven play: the escape through the Key Room, the Blade Bridge an
     expect([p.m.escapePillarsFallen, p.m.escapeBridgeSegmentsBroken, p.tools().mask]).toEqual([0, 5, 'main_hand']);
     const b = mk(); b.walkTo(0, -65, true); b.walkTo(0, -52, true);
     expect(b.walkTo(0, -57, true).setBack).toBe('sb_escape_pillars');
+  });
+});
+
+describe('hand-driven play: one walk from the hall\'s entry to the gallery door', () => {
+  it('troughs, four mirrors, far door, basin, chain, bridge, key, gears and both slabs, by live steps and presses only', () => {
+    const h = new Hand('pillars_entry');
+    h.walkTo(-1.6, -29.6); expect(h.press()).toBe('light_pillars_oil');
+    for (const [, x, z] of MIRROR_STANDS) { expect(h.walkTo(x, z).reached).toBe(true); h.press(); }
+    expect(h.m.sunBeamHitsSeal).toBe(true);
+    h.walkTo(0, -50); h.wait(3.05);
+    expect(h.walkTo(0, -55).reached).toBe(true);
+    h.walkTo(-1.75, -55.2); expect(h.press()).toBe('light_bridge_oil');
+    h.walkTo(1.6, -55.2); expect(h.press()).toBe('pull_bridge_chain');
+    h.wait(6.1);
+    let tries = 0; let across = false;
+    while (!across && tries < 12) {
+      tries++;
+      h.walkTo(0, -55.9);
+      across = h.walkTo(0, -63.5).reached;
+      if (!across) { expect(h.s.danger.lastSetBack!.id).toBe('sb_bridge_blade'); h.wait(0.4 * tries); }
+    }
+    expect(across).toBe(true);
+    expect(tries).toBeLessThan(6);
+    expect(h.walkTo(0, -66.4).reached).toBe(true);
+    h.walkTo(-0.5, -67.2); expect(h.press()).toBe('take_key');
+    h.walkTo(-1.9, -68.8); expect(h.press()).toBe('jam_gears');
+    h.wait(3.1);
+    expect(h.walkTo(0, -70.6).reached).toBe(true);
+    expect(h.s.areaId).toBe('7');
+    expect([h.tools().key, h.tools().prybar, h.tools().torch]).toEqual(['rides_at', 'main_hand', 'other_hand(lit)']);
   });
 });
