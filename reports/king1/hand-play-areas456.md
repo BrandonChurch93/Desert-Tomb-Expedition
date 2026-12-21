@@ -95,8 +95,11 @@ What the test cannot show: anything drawn or heard. A row marked WORKS means the
 | Oil basin, gutter, far bowls (WORKS) | Confirmed: the hand press `light_bridge_oil` (`live-step.ts:380`) lights the basin and both far bowls in one tick (`simulation.ts:717-718` on 494kc + mirrors) | | MEASURED: test "lights the basin and the far bowls" |
 | Gutter fire run of 4 s (NO PROOF) | WORKS on the candidate: the basin lights at the press, the far bowls 4 s later (`world/layout.json` line 3514) | `candidate/bridge-gutter-run-494kc @ a58a3f39` | MEASURED: timed tick by tick, 240 ticks within one tick |
 | Far bowls by hand | The line: press `live-step.ts:380` -> `simulation.ts:717-719` (basin) -> `mechanisms.ts:519-526` (run; 524 lights the bowls), on the gutter candidate | same | MEASURED |
+| Key message "Pick up the key." (NO PROOF) | WORKS, no game code changed | `candidate/key-message-hand-proof-494kc @ 9f7bf10f` | MEASURED: 5 hand tests (3 s above the key; once at 1.5 m past 4 m; gone when taken; none and back in the satchel after 8 s when out of reach) |
 | Sounds (NO PROOF) | Wait for the sound pass (lead, 12:30 PM) | | |
 
 ## Next
 
-In the lead's order: the key message, then the drawn fire race.
+Candidate heads after the merge of record moved to 494kj (each merged up, no force): mirrors `c707be7e`, small scorpions `6d842fa1`, gutter run `a65d4dca`, key message proof `9f7bf10f`.
+
+In the lead's order: the drawn fire race.
