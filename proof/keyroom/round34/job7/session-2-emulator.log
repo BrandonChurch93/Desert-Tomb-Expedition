@@ -1,0 +1,22 @@
+emulator | loading camp_extras,ramp_corridors,pillars_treasury,bridge_keyroom,gallery_hall,gallery_kings_near,gallery_scorpion,burial,escape,gallery_kings_far way-out-not-ready
+emulator | loading bridge_keyroom,gallery_hall,gallery_kings_near,gallery_scorpion,burial,gallery_kings_far way-out-not-ready
+emulator | loading gallery_hall,gallery_kings_near,gallery_scorpion,burial,gallery_kings_far way-out-not-ready
+emulator | loading gallery_hall,gallery_scorpion,burial
+emulator | in the session, at the start: {"st":"camp_arrival","tick":2,"area":"1","walker":[25.556,55.011],"rig":[25.556,55.011],"eye":[25.56,0.4,55.01],"presenting":true,"mask":"sarcophagus","torch":"camp_crate","key":"pedestal","words":[],"actions":[]}
+emulator | trigger at the start: {"st":"camp_arrival","tick":6,"area":"1","walker":[25.556,55.011],"rig":[25.556,55.011],"eye":[25.56,0.4,55.01],"presenting":true,"mask":"sarcophagus","torch":"camp_crate","key":"pedestal","words":[],"actions":["main:use:none"]}
+emulator | check pass | a trigger at the Dig Camp start restarts nothing (tick runs on past 4)
+emulator | at the end (by the route script): {"st":"escape_canyon_mouth","tick":24540,"area":"2","walker":[4.589,28.553],"rig":[4.589,28.553],"eye":[4.59,0.4,28.55],"presenting":true,"mask":"main_hand","torch":"rides_at*","key":"rides_at","words":["Start again"],"actions":["main:use:none"]}
+emulator | check pass | the walk stands at escape_canyon_mouth with the mask in the main hand
+emulator | check pass | the words shown at the end are "Start again"
+emulator | check pass | 30 frames with no press: still at the end
+emulator | one frame with the left controller trigger pulled: {"st":"camp_arrival","tick":0,"area":"1","walker":[25.556,55.011],"rig":[25.556,55.011],"eye":[25.56,0.4,55.01],"presenting":true,"mask":"sarcophagus","torch":"camp_crate","key":"pedestal","words":[],"actions":["main:use:none","other:use:none"]}
+emulator | check pass | controller trigger at the end: back at camp_arrival, tick 0 or 1, things back in the crate, mask on the sarcophagus, key on the pedestal
+emulator | check pass | the walker stands at the Dig Camp start (25.556, 55.011) and the session draws from there
+emulator | trigger still held, 20 frames on: {"st":"camp_arrival","tick":20,"area":"1","walker":[25.556,55.011],"rig":[25.556,55.011],"eye":[25.56,0.4,55.01],"presenting":true,"mask":"sarcophagus","torch":"camp_crate","key":"pedestal","words":[],"actions":["main:use:none","other:use:none"]}
+emulator | check pass | the held trigger restarts nothing more (tick runs on to 20 or more)
+emulator | at the end again, tracked hands: {"st":"escape_canyon_mouth","tick":24559,"area":"2","walker":[4.589,28.553],"rig":[4.589,28.553],"eye":[4.59,0.4,28.55],"presenting":true,"mask":"main_hand","torch":"rides_at*","key":"rides_at","words":["Start again"],"actions":["main:use:none","other:use:none"]}
+emulator | check pass | at the end again (second time round), still there with open hands
+emulator | one frame with the left hand pinched: {"st":"camp_arrival","tick":0,"area":"1","walker":[25.556,55.011],"rig":[25.556,55.011],"eye":[25.56,0.4,55.01],"presenting":true,"mask":"sarcophagus","torch":"camp_crate","key":"pedestal","words":[],"actions":["main:use:none","other:use:none","other:grab:none"]}
+emulator | check pass | tracked hand pinch at the end: back at camp_arrival, all cleared
+emulator | page errors: none
+emulator | ALL CHECKS PASS

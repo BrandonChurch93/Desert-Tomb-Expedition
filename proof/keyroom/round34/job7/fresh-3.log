@@ -1,0 +1,8 @@
+  fresh loading camp_extras:ready ramp_corridors:loading pillars_treasury:- bridge_keyroom:- gallery_hall:- gallery_kings_near:- gallery_scorpion:- burial:- escape:loading gallery_kings_far:-
+  fresh loading camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:loading gallery_kings_near:loading gallery_scorpion:- burial:- escape:ready gallery_kings_far:-
+  fresh loading camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:loading gallery_kings_near:loading gallery_scorpion:- burial:- escape:ready gallery_kings_far:-
+  fresh loading camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:ready gallery_kings_far:-
+  fresh loading camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:ready gallery_kings_far:-
+  fresh loading camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:loading
+fresh snapshot at {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":9000,"sb":0} objects 1252
+ERRORS 

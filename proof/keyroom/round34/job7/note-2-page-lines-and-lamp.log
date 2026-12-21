@@ -1,0 +1,19 @@
+  loading ramp_corridors,pillars_treasury,bridge_keyroom,gallery_hall,gallery_kings_near,gallery_scorpion,burial,escape,gallery_kings_far escape-not-ready
+  loading bridge_keyroom,gallery_hall,gallery_kings_near,gallery_scorpion,burial,gallery_kings_far escape-not-ready
+  loading bridge_keyroom,gallery_hall,gallery_kings_near,gallery_scorpion,burial escape-not-ready
+  loading gallery_hall,gallery_scorpion,burial
+  loading gallery_hall,gallery_scorpion,burial
+  loading burial
+{"label":"fresh, loaded","st":"camp_arrival","tick":1497,"camp_oil_lamp_light":[0.936,"ff9f45",true],"torch_carried_light":[0,"ffae54",true],"camp_sunset_sun":[3.25,"ffc675",true],"camp_open_sky":[0.68,"ffdfb0",true]}
+{"label":"at the end","st":"escape_canyon_mouth","tick":26033,"camp_oil_lamp_light":[11.5,"ffad4e",true],"torch_carried_light":[10.026,"ffae54",true],"camp_sunset_sun":[0,"ffc675",false],"camp_open_sky":[1.25,"80a2d4",true]}
+{"label":"0.3 s after R","st":"camp_arrival","tick":0,"camp_oil_lamp_light":[0.936,"ff9f45",true],"torch_carried_light":[0,"ffae54",true],"camp_sunset_sun":[3.25,"ffc675",true],"camp_open_sky":[0.68,"ffdfb0",true]}
+{"label":"3.3 s after R","st":"camp_arrival","tick":16,"camp_oil_lamp_light":[0.936,"ff9f45",true],"torch_carried_light":[0,"ffae54",true],"camp_sunset_sun":[3.25,"ffc675",true],"camp_open_sky":[0.68,"ffdfb0",true]}
+[
+ "0 @ at EscapePointLightBudgetController.apply (/src/world/escape/escapePointLightBudget.ts:78: < at applyState (/src/world/escape/index.ts:359:22) < at Object.setActive (/src/world/escape/index.ts:476:5)",
+ "0.936 @ at EscapePointLightBudgetController.restore (/src/world/escape/escapePointLightBudget.ts:2 < at EscapePointLightBudgetController.apply (/src/world/escape/escapePointLightBudget.ts:37: < at applyState (/src/world/escape/index.ts:359:22)",
+ "0 @ at EscapePointLightBudgetController.apply (/src/world/escape/escapePointLightBudget.ts:78: < at applyState (/src/world/escape/index.ts:359:22) < at Object.setRoomSandLevels (/src/world/escape/index.ts:463:5)",
+ "11.5 @ at EscapeNightAtmosphereController.apply (/src/world/escape/nightSky.ts:1144:29) < at applyState (/src/world/escape/index.ts:350:21) < at Object.setEscapeProgress (/src/world/escape/index.ts:451:5)",
+ "0 @ at EscapeNightAtmosphereController.restore (/src/world/escape/nightSky.ts:1212:29) < at EscapeNightAtmosphereController.apply (/src/world/escape/nightSky.ts:822:12) < at applyState (/src/world/escape/index.ts:350:21)",
+ "0.936 @ at Object.update (/src/world/camp/index.ts:406:29) < at Engine.restartAtEnd (/src/core/engine.ts:751:28) < at Object.restart (/src/main.ts:294:21)"
+]
+[["note","block","Desert Tomb Expedition · WASD / Arrows t"],["xr-why","block","No Enter VR button: this browser finds n"]]

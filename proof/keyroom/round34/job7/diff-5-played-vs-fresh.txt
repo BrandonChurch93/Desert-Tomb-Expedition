@@ -1,0 +1,16 @@
+played {'x': 25.556, 'z': 55.011, 'area': '1', 'st': 'camp_arrival', 'tick': 9000, 'sb': 0}
+fresh  {'x': 25.556, 'z': 55.011, 'area': '1', 'st': 'camp_arrival', 'tick': 9000, 'sb': 0}
+loads equal: True
+walk state: fields that differ: 0
+scene objects: played 1254 fresh 1252 in both 1252 equal 1243 differ 9 only played 2 only fresh 0
+  only played: scene/desert-tomb-blockout/door_hold_lintel_dust | 0,0,0,0,0,0,0,0,1,1,1,1,M,0.78,1,0,0,14204298,-1,1,0
+  only played: scene/desert-tomb-blockout/world-messages/door_hold_grinding_cue | 0,0,0.004,1.55,11.15,0,0,0,1,0.99,0.14,1,M,1,1,0,1,16777215,
+  differ: y/scorpion_root/scorpion_body/scorpion_claw_shoulder_L/scorpion_claw_upper_L/scorpion_claw_forearm_L | fields [5, 6, 7] | played ['-0.032', '0.783', '-0.026'] | fresh ['-0.04', '0.782', '-0.031']
+  differ: ion_body/scorpion_claw_shoulder_L/scorpion_claw_upper_L/scorpion_claw_forearm_L/scorpion_claw_palm_L | fields [5, 7] | played ['-0.009', '-0.019'] | fresh ['-0.011', '-0.025']
+  differ: houlder_L/scorpion_claw_upper_L/scorpion_claw_forearm_L/scorpion_claw_palm_L/scorpion_claw_movable_L | fields [7, 8] | played ['-0.319', '0.948'] | fresh ['-0.313', '0.95']
+  differ: y/scorpion_root/scorpion_body/scorpion_claw_shoulder_R/scorpion_claw_upper_R/scorpion_claw_forearm_R | fields [5, 7] | played ['-0.032', '0.027'] | fresh ['-0.039', '0.032']
+  differ: ion_body/scorpion_claw_shoulder_R/scorpion_claw_upper_R/scorpion_claw_forearm_R/scorpion_claw_palm_R | fields [5, 7] | played ['-0.009', '0.019'] | fresh ['-0.011', '0.025']
+  differ: houlder_R/scorpion_claw_upper_R/scorpion_claw_forearm_R/scorpion_claw_palm_R/scorpion_claw_movable_R | fields [7, 8] | played ['0.372', '0.928'] | fresh ['0.366', '0.931']
+  differ: scene/desert-tomb-blockout/torch_carried_light | fields [14, 15, 16] | played ['16750648', '11.5', '2'] | fresh ['16756308', '16', '1.65']
+  differ: ~page | fields [0] | played ['DIV#note:hid:'] | fresh ['DIV#note:shown:Desert Tomb Expedition · WASD / Arrows t | DIV#xr-why:shown:No Enter VR button: this browser finds n']
+  differ: ~scene | fields [17] | played ['escapeNightBlend=0;liveUndergroundLightBlend=0;readingTestLightingMode=default;skipEnvCapture=undefined'] | fresh ['liveUndergroundLightBlend=0;readingTestLightingMode=default;skipEnvCapture=undefined']
