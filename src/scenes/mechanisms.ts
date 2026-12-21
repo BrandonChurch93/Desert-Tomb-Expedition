@@ -31,6 +31,8 @@ export interface MechanismState {
   /** 4 bronze mirrors (SP7), each true when turned to align sun beam. */
   mirrorsAligned: [boolean, boolean, boolean, boolean];
   sunBeamHitsSeal: boolean;
+  /** Small scorpions on the hall floor (PILLARS_SMALL_SCORPIONS): true once each has run from the light. */
+  pillarsSmallScorpionsScattered: boolean[];
   /** 0 = closed, 1 = both leaves slid apart 1.4 m each. */
   pillarsFarDoorOpenProgress: number;
 
@@ -50,6 +52,8 @@ export interface MechanismState {
   bladeAnglesRad: [number, number, number, number];
   /** True when each blade has fallen into the shaft during the escape. */
   bladeFallen: [boolean, boolean, boolean, boolean];
+  /** Small scorpions on the two ledges (BRIDGE_SMALL_SCORPIONS): true once each has run from the light. */
+  bridgeSmallScorpionsScattered: boolean[];
 
   // Area 6: Key room
   keyRoomWallTorchesLit: [boolean, boolean];
@@ -384,6 +388,8 @@ export function createInitialMechanismState(seed: number): MechanismState {
     pillarsOilLit: false,
     pillarsOilFireProgress: 0,
     mirrorsAligned: [false, false, false, false],
+    pillarsSmallScorpionsScattered: [false, false, false, false],
+    bridgeSmallScorpionsScattered: [false, false, false],
     sunBeamHitsSeal: false,
     pillarsFarDoorOpenProgress: 0,
 
@@ -458,6 +464,8 @@ export function cloneMechanismState(m: MechanismState): MechanismState {
     ...m,
     rampWallTorchesLit: [...m.rampWallTorchesLit],
     mirrorsAligned: [...m.mirrorsAligned],
+    pillarsSmallScorpionsScattered: [...m.pillarsSmallScorpionsScattered],
+    bridgeSmallScorpionsScattered: [...m.bridgeSmallScorpionsScattered],
     bladeAnglesRad: [...m.bladeAnglesRad],
     bladeFallen: [...m.bladeFallen],
     keyRoomWallTorchesLit: [...m.keyRoomWallTorchesLit],

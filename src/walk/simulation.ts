@@ -47,6 +47,7 @@ import {
   type MechanismState,
   escapeRoomAtZ,
 } from '../scenes/mechanisms';
+import { carriedTorchLight, stepSmallScorpions } from '../world/smallLife/scatter';
 import { areaIdAtPosition, floorHeightAt, KEY_ROOM_SLABS, keyRoomSide, keyRoomSlabStopsWalker } from '../scenes/colliders';
 
 // Scripted steps still own their position and heading. Live controls report a displacement
@@ -379,6 +380,9 @@ export class WalkSimulation {
     if (s.areaId === '4a' && !m.treasurySmallCreaturesScattered && s.tools.inventory.torch.lit) {
       m.treasurySmallCreaturesScattered = true;
     }
+
+    // Areas 4 and 5 (Hall of Pillars, Blade Bridge): small scorpions run from the walker's burning torch.
+    stepSmallScorpions(m, carriedTorchLight(s.tools.inventory.torch, s.areaId, s.walker.x, s.walker.z));
 
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.

@@ -38,6 +38,7 @@ import {
   syncBridgeBladeColliders,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
+import { bridgeSmallScorpionsScattered, pillarsSmallScorpionsScattered } from '../world/smallLife/scatter';
 import type { FullWalkState } from '../walk/simulation';
 import {
   ALL_TOOL_IDS,
@@ -2728,6 +2729,7 @@ export class BlockoutSceneCore {
         this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? Math.PI * 0.25 : 0);
       }
       this.pillarsUnit.setEscapeNight(m.escapeActive);
+      this.pillarsUnit.setSmallScorpionsScattered(pillarsSmallScorpionsScattered(m));
     }
     if (!farDoorWaiting && this.activeDoorHold?.spec.id === 'door3_bridge_keyroom' && this.activeDoorHold.spec.gateZ > -53.0) {
       this.activeDoorHold = null;
@@ -2759,6 +2761,7 @@ export class BlockoutSceneCore {
         [basinLit, basinLit || farLit, farLit, farLit, basinLit, basinLit, farLit, farLit],
         this.simTimeS,
       );
+      this.bridgeUnit.setSmallScorpionsScattered(bridgeSmallScorpionsScattered(m));
     }
 
     // Area 6 (keyroom): spiked ceiling descent, slab doors, key pickup, and wall torches
