@@ -1,8 +1,9 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
+import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
   ALL_TOOL_IDS,
@@ -149,6 +150,7 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
+  syncScorpionCollider(colliders, m.scorpionEmerged, m.scorpionDefeated, m.escapeActive, m.scorpionPosition);
   if (!m.escapeActive && hitBridgeBlade(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders)) {
     sim.triggerSetBack('sb_bridge_blade');
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
@@ -220,6 +222,31 @@ export function stepLiveTicks(
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
     afterEachLiveTick?.();
+    const m = s.mechanisms;
+    if (s.areaId === '7' && !m.escapeActive) {
+      if (m.scorpionDefeated) {
+        if (!s.visitedStates.includes('gallery_scorpion_defeated')) {
+          sim.recordTargetState('gallery_scorpion_defeated');
+        }
+      } else if (m.scorpionEmerged) {
+        if (s.stateId !== 'gallery_scorpion_fight') {
+          sim.recordTargetState('gallery_scorpion_fight');
+        }
+      } else if (s.walker.z <= -72.0 && s.stateId !== 'gallery_approaching') {
+        sim.recordTargetState('gallery_approaching');
+      }
+    }
+    if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
+      sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
+      s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
+    }
+    syncScorpionCollider(
+      colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
   }
   return steps;
 }
