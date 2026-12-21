@@ -487,6 +487,72 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
 }
 
 /**
+ * In a headset session, controller trigger (`useOnly: true`) cannot start pickups; only squeeze (`grab`) can.
+ * Rewrites pickup messages (`take`, `dropped_above`, `dropped_far_once`) to name the squeeze, while leaving
+ * desktop prompts and non-pickup reminders (`leftBehind`, escape-wait notices) unchanged.
+ */
+export function formatSessionPickupMessage(
+  msg: WorldMessagePlacement,
+  inSession: boolean,
+): WorldMessagePlacement {
+  if (!inSession) return msg;
+  if (msg.kind === 'leftBehind') return msg;
+  const text = msg.text;
+  if (/^squeeze\b/i.test(text)) return msg;
+  if (/^(Take|Pick up)\s+/i.test(text)) {
+    const body = text.charAt(0).toLowerCase() + text.slice(1);
+    return { ...msg, text: `Squeeze to ${body}` };
+  }
+  return msg;
+}
+
+/**
+ * Headset-only pickup prompts for `useOnly`-blocked world pickups that have no start message in `state-table.json`:
+ * the gold scorpion jewel in Area 4a (once the chest is pried open) and the tomb key on the Area 6 pedestal.
+ */
+export function sessionPickupPrompts(
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession: boolean,
+): WorldMessagePlacement[] {
+  if (!inSession) return [];
+  const out: WorldMessagePlacement[] = [];
+  const w = state.walker;
+  const m = state.mechanisms;
+  const strongShadow = !isBrightArea(state.areaId);
+  const add = (thing: ToolId, text: string, x: number, y: number, z: number) => {
+    const d = Math.hypot(x - w.x, z - w.z);
+    if (d <= 3.5) {
+      out.push({
+        thing,
+        kind: 'take',
+        text,
+        worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
+    }
+  };
+
+  if (state.areaId === TREASURY_AREA_ID && m.treasuryChestOpened && !m.treasuryJewelTaken) {
+    add(
+      'prybar',
+      'Squeeze to take the gold scorpion jewel.',
+      TREASURY_CHEST_INTERACT_POS[0],
+      TREASURY_CHEST_INTERACT_POS[1] + 0.35,
+      TREASURY_CHEST_INTERACT_POS[2],
+    );
+  } else if (state.areaId === '6' && state.tools.inventory.key.location === 'pedestal') {
+    const kp = state.tools.positions.key;
+    add('key', 'Squeeze to take the tomb key.', kp[0], kp[1] + 0.35, kp[2]);
+  }
+  return out;
+}
+
+/**
  * Lets go of a held thing. The desktop's press drops it 0.75 m ahead. A hand lets go where the hand is:
  * at the thing's riding place it rides there, at an iron holder the torch stands there, inside a solid
  * (behind a wall or a slab, in a shut crate) it is out of reach, and anywhere else it lies on the floor under the hand.
