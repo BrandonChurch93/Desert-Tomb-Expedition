@@ -29,6 +29,11 @@ import { loadBurialSmokeVeilAsset } from './chamber/smokeVeilAsset';
 import { loadBurialChamberHazeAsset, type LoadedBurialChamberHazeAsset } from './chamber/chamberHazeAsset';
 import { loadBurialDoorwayHazeAsset, type LoadedBurialDoorwayHazeAsset } from './chamber/doorwayHazeAsset';
 import {
+  applyBuiltBurialDustMotes,
+  loadBurialDustMotesAsset,
+  type LoadedBurialDustMotesAsset,
+} from './chamber/dustMotesAsset';
+import {
   createBurialTrenchFire,
   type BurialFireCullCamera,
   type BurialFireCullGates,
@@ -670,6 +675,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let loadedCanopicJars: LoadedBurialCanopicJars | null = null;
   let loadedChamberHaze: LoadedBurialChamberHazeAsset | null = null;
   let loadedDoorwayHaze: LoadedBurialDoorwayHazeAsset | null = null;
+  let loadedDustMotes: LoadedBurialDustMotesAsset | null = null;
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
@@ -700,55 +706,80 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.doorwayHaze] load failed:', err);
             return null;
           }),
+          loadBurialDustMotesAsset().catch((err) => {
+            console.warn('[burial.dustMotes] load failed:', err);
+            return null;
+          }),
           getSharedFlameMaps().ready,
         ])
-          .then(([loaded, oilLoaded, chestsLoaded, smokeVeilLoaded, canopicJarsLoaded, chamberHazeLoaded, doorwayHazeLoaded]) => {
-            if (disposed) {
-              loaded.dispose();
-              oilLoaded?.dispose();
-              chestsLoaded?.dispose();
-              smokeVeilLoaded?.dispose();
-              canopicJarsLoaded?.dispose();
-              chamberHazeLoaded?.dispose();
-              doorwayHazeLoaded?.dispose();
-              return null;
-            }
-            builtChamber = loaded;
-            loadedOilBasins = oilLoaded;
-            loadedChests = chestsLoaded;
-            loadedCanopicJars = canopicJarsLoaded;
-            loadedChamberHaze = chamberHazeLoaded;
-            loadedDoorwayHaze = doorwayHazeLoaded;
-            hideBurialChamberStaging(built.meshes);
-            group.add(loaded.group);
-            loaded.group.traverse((o) => {
-              if ((o as THREE.Mesh).isMesh) {
-                const prev = o.onBeforeRender;
-                o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
-                  if (!canopicJarsRefined || !torchStandRefined) refineDaisCanopicJars();
-                  stepSarcophagusInteriorWarmup(renderer, scene, camera);
-                  prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
-                };
+          .then(
+            ([
+              loaded,
+              oilLoaded,
+              chestsLoaded,
+              smokeVeilLoaded,
+              canopicJarsLoaded,
+              chamberHazeLoaded,
+              doorwayHazeLoaded,
+              dustMotesLoaded,
+            ]) => {
+              if (disposed) {
+                loaded.dispose();
+                oilLoaded?.dispose();
+                chestsLoaded?.dispose();
+                smokeVeilLoaded?.dispose();
+                canopicJarsLoaded?.dispose();
+                chamberHazeLoaded?.dispose();
+                doorwayHazeLoaded?.dispose();
+                dustMotesLoaded?.dispose();
+                return null;
               }
-            });
-            built.sarcophagusLid.add(loaded.lid);
-            trenchFire = createBurialTrenchFire(seed, smokeVeilLoaded, chamberHazeLoaded, doorwayHazeLoaded);
-            trenchFire.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
-            group.add(trenchFire.group);
-            const chamberTextures = collectUniqueTexturesFromRoots([
-              loaded.group,
-              loaded.lid,
-              group.getObjectByName('burial_oil_basins'),
-              group.getObjectByName('burial_chests_wood'),
-              group.getObjectByName('burial_canopic_jars_alabaster'),
-            ]);
-            for (const extra of [smokeVeilLoaded?.map, chamberHazeLoaded?.map, doorwayHazeLoaded?.map]) {
-              if (extra) chamberTextures.push(extra);
-            }
-            escapeTexCtrl.registerBucketTextures('chamber', chamberTextures);
-            applyFireState(lastTime);
-            return loaded;
-          })
+              builtChamber = loaded;
+              loadedOilBasins = oilLoaded;
+              loadedChests = chestsLoaded;
+              loadedCanopicJars = canopicJarsLoaded;
+              loadedChamberHaze = chamberHazeLoaded;
+              loadedDoorwayHaze = doorwayHazeLoaded;
+              loadedDustMotes = dustMotesLoaded;
+              if (dustMotesLoaded) {
+                applyBuiltBurialDustMotes(built.dustMotesMesh, dustMotesLoaded);
+              }
+              hideBurialChamberStaging(built.meshes);
+              group.add(loaded.group);
+              loaded.group.traverse((o) => {
+                if ((o as THREE.Mesh).isMesh) {
+                  const prev = o.onBeforeRender;
+                  o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
+                    if (!canopicJarsRefined || !torchStandRefined) refineDaisCanopicJars();
+                    stepSarcophagusInteriorWarmup(renderer, scene, camera);
+                    prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
+                  };
+                }
+              });
+              built.sarcophagusLid.add(loaded.lid);
+              trenchFire = createBurialTrenchFire(seed, smokeVeilLoaded, chamberHazeLoaded, doorwayHazeLoaded);
+              trenchFire.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
+              group.add(trenchFire.group);
+              const chamberTextures = collectUniqueTexturesFromRoots([
+                loaded.group,
+                loaded.lid,
+                group.getObjectByName('burial_oil_basins'),
+                group.getObjectByName('burial_chests_wood'),
+                group.getObjectByName('burial_canopic_jars_alabaster'),
+              ]);
+              for (const extra of [
+                smokeVeilLoaded?.map,
+                chamberHazeLoaded?.map,
+                doorwayHazeLoaded?.map,
+                dustMotesLoaded?.map,
+              ]) {
+                if (extra) chamberTextures.push(extra);
+              }
+              escapeTexCtrl.registerBucketTextures('chamber', chamberTextures);
+              applyFireState(lastTime);
+              return loaded;
+            },
+          )
           .catch((err) => {
             console.warn('[burial.chamber] load failed:', err);
             return null;
@@ -844,6 +875,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedChamberHaze = null;
     loadedDoorwayHaze?.dispose();
     loadedDoorwayHaze = null;
+    loadedDustMotes?.dispose();
+    loadedDustMotes = null;
     loadedMummy?.dispose();
     loadedMummy = null;
     for (const d of built.disposables) d.dispose();

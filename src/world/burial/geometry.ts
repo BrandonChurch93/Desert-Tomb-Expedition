@@ -1410,7 +1410,7 @@ export function buildBurialGeometry(
   const dustMotesMesh = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, dustMoteSeeds.length),
     'burial_dust_motes',
-    { kind: 'effect' },
+    { kind: 'effect', partId: 'burial.dust-motes' },
   );
   dustMotesMesh.renderOrder = 6;
   meshes.push(dustMotesMesh);
