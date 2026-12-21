@@ -1,0 +1,67 @@
+WALK K: Dig Camp to the far ledge on desktop keys (no state seeded); from the far ledge on, headset samples only (stepSessionFrame)
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  in: true; tick 10104 area 6 at [-0.57, -3.50, -67.26] state bridge_extended set-backs 0
+  key key pedestal at [-0.60, -2.46, -68.00] dropped 0.00 s unreachable 0.00 s
+  main hand closes 0.92 m from the head
+    hand main grab at [-0.60, -2.46, -68.00] -> take_key (Took tomb key — room trap triggered)
+  tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:rides_at mask:sarcophagus; key rides_at at [-0.57, -2.60, -67.26] dropped 0.00 s unreachable 0.00 s; torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.001 doorDrop 0.017
+  main hand opens 0.70 m from the head
+    hand main release at [-0.38, -2.50, -67.57] -> none (No tool held)
+  tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+    hand main use at [-0.38, -2.50, -67.57] -> jam_gears (Jammed key room gears with pry bar)
+  torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.002 doorDrop 0.000
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:rides_at mask:sarcophagus; tick 10351 area 6 at [-0.57, -3.50, -67.26] state keyroom_unlocked set-backs 0; msgs []
+  main hand closes 0.70 m from the head
+    hand main grab at [0.42, -2.60, -67.20] -> pickup (Picked up disc)
+    tools torch:other_hand(lit) prybar:rides_at disc:main_hand brush:rides_at key:rides_at mask:sarcophagus
+  main hand opens 0.90 m from the head
+    hand main release at [0.89, -2.60, -67.53] -> drop (Dropped disc)
+    tools torch:other_hand(lit) prybar:rides_at disc:ground brush:rides_at key:rides_at mask:sarcophagus
+  main hand closes 0.70 m from the head
+    hand main grab at [0.42, -2.60, -67.20] -> pickup (Picked up prybar)
+    tools torch:other_hand(lit) prybar:main_hand disc:ground brush:rides_at key:rides_at mask:sarcophagus
+  main hand opens 0.81 m from the head
+    hand main release at [0.64, -2.60, -67.55] -> drop (Dropped prybar)
+    tools torch:other_hand(lit) prybar:ground disc:ground brush:rides_at key:rides_at mask:sarcophagus
+  main hand closes 0.70 m from the head
+    hand main grab at [0.42, -2.60, -67.20] -> pickup (Picked up brush)
+    tools torch:other_hand(lit) prybar:ground disc:ground brush:main_hand key:rides_at mask:sarcophagus
+  main hand opens 0.78 m from the head
+    hand main release at [0.39, -2.60, -67.56] -> drop (Dropped brush)
+    tools torch:other_hand(lit) prybar:ground disc:ground brush:ground key:rides_at mask:sarcophagus
+  main hand closes 0.70 m from the head
+    hand main grab at [0.42, -2.60, -67.20] -> pickup (Picked up key)
+    tools torch:other_hand(lit) prybar:ground disc:ground brush:ground key:main_hand mask:sarcophagus
+  main hand opens 0.78 m from the head
+    hand main release at [0.44, -2.50, -67.70] -> drop (Dropped key)
+  tools torch:other_hand(lit) prybar:ground disc:ground brush:ground key:ground mask:sarcophagus; key ground at [0.44, -3.42, -67.70] dropped 0.00 s unreachable 0.00 s; msgs []
+  the words came 3.017 s after the hand opened (key dropped 3.017 s): ["dropped_above:Pick up the key.@[0.44, -2.81, -67.70] d 0.51"]
+  4 s on: key ground at [0.44, -3.42, -67.70] dropped 4.00 s unreachable 0.00 s; all msgs ["dropped_above:Pick up your pry bar.@[0.64, -2.60, -67.55] d 0.41","dropped_above:Pick up your sun disc.@[0.89, -2.76, -67.53] d 0.58","dropped_above:Pick up the key.@[0.44, -2.81, -67.70] d 0.51","dropped_above:Pick up your brush.@[0.39, -2.84, -67.56] d 0.36"]
+  main hand closes 0.91 m from the head
+    hand main grab at [0.64, -3.42, -67.55] -> pickup (Picked up prybar)
+  main hand opens 0.00 m from the head
+    hand main release at [0.42, -2.60, -67.20] -> holster (prybar rides on the walker)
+  main hand closes 1.00 m from the head
+    hand main grab at [0.89, -3.42, -67.53] -> pickup (Picked up disc)
+  main hand opens 0.00 m from the head
+    hand main release at [0.42, -2.60, -67.20] -> holster (disc rides on the walker)
+  main hand closes 0.89 m from the head
+    hand main grab at [0.39, -3.42, -67.56] -> pickup (Picked up brush)
+  main hand opens 0.00 m from the head
+    hand main release at [0.42, -2.60, -67.20] -> holster (brush rides on the walker)
+  tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:ground mask:sarcophagus; all msgs ["dropped_above:Pick up the key.@[0.44, -2.81, -67.70] d 0.51"]
+  far words first at tick 10873, walker 4.009 m from the key: ["dropped_far_once:Pick up the key.@[0.16, -1.91, -70.30] d 4.01 op 1.00 reading"]; eye to words 1.40 m
+  out: true; tick 10999 area 7 at [0.00, -3.50, -74.42] state keyroom_unlocked set-backs 0
+  far words last at tick 11053 (3.02 s in all): ["dropped_far_once:Pick up the key.@[0.10, -1.86, -72.96] d 6.73 op 0.00 reading"]; frames with the near words past 4.05 m: 0; now tick 11359 area 7 at [0.00, -3.50, -74.42] state keyroom_unlocked set-backs 0, 6.73 m from the key; key msgs []
+  back: true; tick 11690 area 6 at [0.43, -3.50, -67.29] state keyroom_unlocked set-backs 0; key msgs ["dropped_above:Pick up the key.@[0.44, -2.75, -67.70] d 0.42"]
+  main hand closes 0.92 m from the head
+    hand main grab at [0.44, -3.42, -67.70] -> pickup (Picked up key)
+  tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:main_hand mask:sarcophagus; key msgs []
+  to the side wall: true; tick 11832 area 6 at [-2.24, -3.50, -66.90] state keyroom_unlocked set-backs 0
+  main hand opens 0.80 m from the head
+    hand main release at [-2.78, -2.50, -66.90] -> drop_unreachable (Dropped key out of reach (inside Key room left wall with the gear recess, part before opening 1))
+  tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:unreachable mask:sarcophagus; key unreachable at [-2.78, -2.50, -66.90] dropped 0.00 s unreachable 0.00 s; key msgs []
+  the key was back 8.017 s after the hand opened: key rides_at at [-2.24, -2.60, -66.90] dropped 0.00 s unreachable 0.00 s
+  frames with words for the key while out of reach and after: 0; tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  out to the gallery: true; tick 12745 area 7 at [0.00, -3.50, -71.40] state keyroom_unlocked set-backs 0; torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.002 doorDrop 0.000
