@@ -4,10 +4,10 @@ Branch `candidate/pillars-fire-race-drawn-494kc @ 62b176cd`, on the key message 
 
 1. Was (MEASURED by reading): nothing drawn read the 6 s state; every hall fire came on in the frame of the press.
 2. Built: each flame, sconce flame and trough light comes on as the fire reaches it. Path, builder's choice from kit line 94 ("round the whole room from the point of lighting"): down the left trough 22.2 m, across the far end 5.1 m, back up the right trough 22.35 m.
-3. MEASURED on the built unit from a live press, each flame's size read from the mesh: left trough 0.07 s to 2.50 s; right trough 3.23 s to 5.70 s; progress 1 at 6.00 s. 40 flames, each within 0.06 s of its place; none goes out again.
-4. The hall's small scorpions run by the same fire: order 1, 3, 4, 2 (was 1, 2, 3, 4).
+3. MEASURED on the built unit from a live press, each flame's size read from the mesh: left trough 0.07 s to 2.50 s; right trough 3.23 s to 5.70 s; progress 1 at 6.00 s. 40 flames, each within 0.06 s of its place.
+4. The hall's small scorpions run by the same fire, in order 1, 3, 4, 2.
 5. Hook lines: `src/scenes/blockoutCore.ts:2735` (the progress call); `src/core/engine.ts:2174` (staged view `corridors.pillars` sets progress 1, or it would draw no fire).
 6. Tests MEASURED by folder: 118 files, 627 of 627; type check 0 errors; start gate 14 PASS 0 FAIL. Trial merge onto 494kl 4279b2e5: clean.
 7. UNKNOWN: the race in a browser or headset, its frame cost, the look of the far-end crossing (no oil drawn there). The blockoutCore line is type-checked, not run.
 
-Next: the drawn mirror turn and beam, by code.
+Next: the mirror turn and beam, by code.
