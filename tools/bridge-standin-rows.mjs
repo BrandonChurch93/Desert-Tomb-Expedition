@@ -145,5 +145,5 @@ if (a['before-load']) {
 }
 
 console.log(bad === 0 ? 'RESULT: no mesh of the shaft or of the ledges is drawn with the stand-in flag on' : `RESULT: ${bad} finding(s): a mesh of the shaft or of the ledges is drawn with the stand-in flag on`);
-if (a['before-load']) console.log(`RESULT, shell refused: ${badRefused} row(s) of the shaft and the ledges with a flagged mesh drawn (the room falls back to its code-built shell, src/world/bridge/index.ts:904-907)`);
+if (a['before-load']) console.log(`RESULT, shell refused: ${badRefused} row(s) of the shaft and the ledges with a flagged mesh drawn (since 494ma a refused download is not ready: the room stays hidden and the download is asked for again, so 0 is expected)`);
 process.exit(bad === 0 && (!a['count-refused'] || badRefused === 0) ? 0 : 1);
