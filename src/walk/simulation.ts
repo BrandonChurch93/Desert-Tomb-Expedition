@@ -48,6 +48,7 @@ import {
   escapeRoomAtZ,
 } from '../scenes/mechanisms';
 import { areaIdAtPosition, floorHeightAt, KEY_ROOM_SLABS, keyRoomSide, keyRoomSlabStopsWalker } from '../scenes/colliders';
+import { ESCAPE_DOORWAY_HEAP } from '../world/escape/spec';
 
 // Scripted steps still own their position and heading. Live controls report a displacement
 // that the collider has already applied; it must not move the walker or turn their head again.
@@ -205,6 +206,31 @@ export function resolveScorpionStrike(s: FullWalkState): 'blocked' | 'inactive' 
   return m.scorpionDefeated ? 'defeated' : 'hit';
 }
 
+/** The fallen tomb front is solid from this much of its fall on (the same number the heap's collider is switched on by). */
+export const TOMB_FRONT_HEAP_SOLID_FROM = 0.85;
+
+/**
+ * Whole-walk row G6: does a thing on the ground at (x, z) lie where a walker out in the court cannot get to it,
+ * now that the tomb front has fallen? Either under the heap of boulders where the door was (its box on the floor
+ * plan, world/layout.json area 9) or in the tomb behind it. A thing beside the heap, out in the court, can be had.
+ */
+export function thingIsBehindFallenFront(
+  escapeActive: boolean,
+  collapseProgress: number,
+  x: number,
+  z: number,
+  walkerZ: number,
+): boolean {
+  if (!escapeActive || collapseProgress < TOMB_FRONT_HEAP_SOLID_FROM) return false;
+  const [cx, , cz] = ESCAPE_DOORWAY_HEAP.centre;
+  const [sx, , sz] = ESCAPE_DOORWAY_HEAP.size;
+  const heapMinZ = cz - sz / 2;
+  const heapMaxZ = cz + sz / 2;
+  if (walkerZ <= heapMaxZ) return false; // the front never shuts the walker in; were he inside, the thing is with him
+  if (z < heapMinZ) return true; // in the tomb, behind the heap
+  return z <= heapMaxZ && Math.abs(x - cx) <= sx / 2; // under the heap itself
+}
+
 export class WalkSimulation {
   state: FullWalkState;
   private readonly tickHz: number;
@@ -328,7 +354,15 @@ export class WalkSimulation {
       // Under the rising sand of the escape, whatever the depth (line 345).
       if (m.escapeActive) {
         const room = escapeRoomAtZ(z);
-        if (room !== 'outside' && y < floorHeightAt(x, z) + m.escapeSandLevelM[room]) markToolUnreachable(s.tools, id);
+        if (room !== 'outside' && y < floorHeightAt(x, z) + m.escapeSandLevelM[room]) {
+          markToolUnreachable(s.tools, id);
+          continue;
+        }
+      }
+      // Inside after the tomb front falls: under the heap of boulders where the door was, or in the tomb behind it,
+      // with the walker out in the court (whole-walk row G6).
+      if (thingIsBehindFallenFront(m.escapeActive, m.escapeTombFrontCollapseProgress, x, z, s.walker.z)) {
+        markToolUnreachable(s.tools, id);
       }
     }
   }
