@@ -773,6 +773,45 @@ export function createGalleryEnvCapture(
   const firePointGeom = new THREE.SphereGeometry(0.11, 10, 8);
   const firePointMeshes: THREE.Mesh[] = [];
   const firePointMats: THREE.MeshBasicMaterial[] = [];
+  const addFirePoint = (): THREE.Mesh => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(1, 1, 1),
+      toneMapped: false,
+    });
+    const mesh = new THREE.Mesh(firePointGeom, mat);
+    mesh.frustumCulled = false;
+    firePointsGroup.add(mesh);
+    firePointMeshes.push(mesh);
+    firePointMats.push(mat);
+    return mesh;
+  };
+  // Mail 672 point 3 (Ruling 538lu item 3, play defect): the fire points' program is made by the first room
+  // capture, not by the capture in the frame a torch is lit. A fire point is hidden while its torch is out, so with
+  // every torch out a capture draws none and three makes no program for them. Until a capture has drawn the room
+  // with a fire point in it, a capture with every fire out borrows the first point and draws it with no size: it
+  // covers no pixel, so the captured room is the same. The engine's ready step cannot do this: it compiles for
+  // the visitor's picture, and the points are drawn only into the room capture, a different program for three.
+  let firePointProgramMade = false;
+  let firePointLent: THREE.Mesh | null = null;
+  const lendFirePoint = (): void => {
+    if (firePointProgramMade || firePointLent) return;
+    if (firePointMeshes.some((m) => m.visible)) return;
+    let mesh = firePointMeshes[0];
+    if (!mesh) {
+      mesh = addFirePoint();
+      mesh.visible = false;
+    }
+    mesh.scale.setScalar(0);
+    mesh.visible = true;
+    firePointLent = mesh;
+  };
+  const returnFirePoint = (): void => {
+    const mesh = firePointLent;
+    if (!mesh) return;
+    firePointLent = null;
+    mesh.visible = false;
+    mesh.scale.setScalar(1);
+  };
 
   const materials = new Set<THREE.MeshStandardMaterial>();
   const goldTargets = new Map<string, GoldCaptureTarget>();
@@ -873,17 +912,7 @@ export function createGalleryEnvCapture(
     tick: number,
     seed: number,
   ): void => {
-    while (firePointMeshes.length < positions.length) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(1, 1, 1),
-        toneMapped: false,
-      });
-      const mesh = new THREE.Mesh(firePointGeom, mat);
-      mesh.frustumCulled = false;
-      firePointsGroup.add(mesh);
-      firePointMeshes.push(mesh);
-      firePointMats.push(mat);
-    }
+    while (firePointMeshes.length < positions.length) addFirePoint();
 
     let litKey = '';
     for (let i = 0; i < positions.length; i++) {
@@ -1015,6 +1044,7 @@ export function createGalleryEnvCapture(
       renderer.xr.enabled = false;
       renderer.shadowMap.autoUpdate = false;
       firePointsGroup.visible = true;
+      lendFirePoint();
       try {
         if (zoneFaceStep === 0) {
           for (const flush of flushes) flush(renderer);
@@ -1044,6 +1074,7 @@ export function createGalleryEnvCapture(
             const faceCam = zoneCubeCamera.children[zoneFaceStep] as THREE.PerspectiveCamera;
             renderer.setRenderTarget(zoneCubeTarget, zoneFaceStep);
             renderer.render(scene, faceCam);
+            firePointProgramMade = true;
           } finally {
             for (const entry of savedIntensity) {
               entry.mat.envMapIntensity = entry.envMapIntensity;
@@ -1091,6 +1122,7 @@ export function createGalleryEnvCapture(
         if (typeof console !== 'undefined') console.warn('[gallery-lighting] env capture failed:', err);
       } finally {
         firePointsGroup.visible = false;
+        returnFirePoint();
         renderer.xr.enabled = prevXr;
         renderer.shadowMap.autoUpdate = prevShadow;
         renderer.setRenderTarget(prevTarget);
@@ -1115,6 +1147,7 @@ export function createGalleryEnvCapture(
     renderer.xr.enabled = false;
     renderer.shadowMap.autoUpdate = false;
     firePointsGroup.visible = true;
+    lendFirePoint();
 
     let capturedGold = 0;
 
@@ -1139,6 +1172,7 @@ export function createGalleryEnvCapture(
         }
         try {
           zoneCubeCamera.update(renderer, scene);
+          firePointProgramMade = true;
         } finally {
           for (const entry of savedEnv) {
             entry.mat.envMap = entry.envMap;
@@ -1184,6 +1218,7 @@ export function createGalleryEnvCapture(
           try {
             goldCubeCamera.position.set(target.position[0], target.position[1], target.position[2]);
             goldCubeCamera.update(renderer, scene);
+            firePointProgramMade = true;
             const nextGold = pmrem.fromCubemap(goldCubeTarget.texture);
             if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
             for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
@@ -1215,6 +1250,7 @@ export function createGalleryEnvCapture(
     }
 
     firePointsGroup.visible = false;
+    returnFirePoint();
     renderer.xr.enabled = prevXr;
     renderer.shadowMap.autoUpdate = prevShadow;
     renderer.setRenderTarget(prevTarget);
