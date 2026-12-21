@@ -2793,6 +2793,10 @@ export class BlockoutSceneCore {
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
       this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
+      this.keyroomUnit.setCreaturesScattered(
+        m.keyRoomSmallCreaturesScattered,
+        m.keyRoomSmallCreaturesScatteredAtS >= 0 ? m.keyRoomSmallCreaturesScatteredAtS : undefined,
+      );
     }
     this.mechanismsSync();
 

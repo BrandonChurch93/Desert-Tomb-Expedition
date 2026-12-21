@@ -53,6 +53,12 @@ export interface MechanismState {
 
   // Area 6: Key room
   keyRoomWallTorchesLit: [boolean, boolean];
+  /**
+   * Area 6 small scorpions (src/world/keyroom/smallScorpions.ts): whether the walker's lit torch has come into the
+   * room, and the second of the walk it did (-1 before). Once scattered they stay in their cracks.
+   */
+  keyRoomSmallCreaturesScattered: boolean;
+  keyRoomSmallCreaturesScatteredAtS: number;
   keyTaken: boolean;
   keyRoomTrapActive: boolean;
   keyRoomDoorsDropped: boolean;
@@ -405,6 +411,8 @@ export function createInitialMechanismState(seed: number): MechanismState {
     bladeFallen: [false, false, false, false],
 
     keyRoomWallTorchesLit: [false, false],
+    keyRoomSmallCreaturesScattered: false,
+    keyRoomSmallCreaturesScatteredAtS: -1,
     keyTaken: false,
     keyRoomTrapActive: false,
     keyRoomDoorsDropped: false,

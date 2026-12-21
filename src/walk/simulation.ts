@@ -380,6 +380,15 @@ export class WalkSimulation {
       m.treasurySmallCreaturesScattered = true;
     }
 
+    // Area 6 (Key Room): its small scorpions scatter when the walker carries a lit torch into the room.
+    if (!m.keyRoomSmallCreaturesScattered && keyRoomSide(s.walker.z) === 1) {
+      const torch = s.tools.inventory.torch;
+      if (torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand')) {
+        m.keyRoomSmallCreaturesScattered = true;
+        m.keyRoomSmallCreaturesScatteredAtS = s.elapsedSeconds;
+      }
+    }
+
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.
     if (moveStep?.resolved && s.walker.movingTowardExit && m.escapeActive &&
