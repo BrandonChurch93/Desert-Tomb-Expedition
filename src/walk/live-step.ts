@@ -8,6 +8,7 @@ import {
   RAMP_BRAZIER,
   RAMP_FIRE_LIGHT_REACH_M,
   RAMP_TRAP_PRYBAR_REACH_M,
+  RAMP_TRAP_REARM_WAIT_S,
   RAMP_TRAP_STONE,
   RAMP_WALL_TORCHES,
   isOnRampTrapStone,
@@ -122,9 +123,9 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   // of the ramp. Pressed first with the pry bar it is spent and safe. The trap is of the way in, not of the escape.
   if (!m.escapeActive && !m.dartStonePressed && sim.state.areaId === RAMP_AREA_ID && isOnRampTrapStone(w.x, w.z)) {
     sim.performAction({ kind: 'action', action: 'step_on_dart_stone' });
-    // State table, sb_ramp_dart: "Trap resets ready to trigger again." The fires stay lit and the tools stay.
-    m.dartStonePressed = false;
-    m.dartsFired = false;
+    // State table, sb_ramp_dart: "Trap resets ready to trigger again." The stone stays down and the darts stay in
+    // the far wall for the wait, then `stepOneTick` makes the trap ready. The fires stay lit and the tools stay.
+    m.rampTrapRearmAtS = sim.state.elapsedSeconds + RAMP_TRAP_REARM_WAIT_S;
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
     return;
   }

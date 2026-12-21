@@ -252,6 +252,116 @@ export function isOnRampTrapStone(x: number, z: number): boolean {
   );
 }
 
+/**
+ * The raised stone after a foot has fired the darts (state table, sb_ramp_dart: "Trap resets ready to trigger
+ * again"): how long the stone stays down and the darts stay where they struck before the trap is ready again.
+ * The builder's number; no key in `config/showcase.json`. It must be shorter than the fastest way back from the
+ * set-back point to the stone (7.347 m at `walk.runSpeedMps` 2.6 = 2.83 s), so the trap is never still down
+ * when the walker's foot comes to it again. A press with the pry bar spends the darts for good: no wait runs.
+ */
+export const RAMP_TRAP_REARM_WAIT_S = 2.0;
+
+/** Length of the built dart (`public/assets/ramp/trap_dart.glb`, read from the file: z -0.14 to +0.14, head at +z). */
+export const RAMP_DART_LENGTH_M = 0.28;
+/**
+ * How fast a dart crosses the corridor. State table, Point 14: "dart flight speed is builder's starting value,
+ * logged." The builder's number: slow enough to be seen crossing (0.37 s wall to wall), flown in a straight line.
+ */
+export const RAMP_DART_SPEED_MPS = 12;
+/** How deep a dart's head stands in the stone of the wall it strikes. The builder's number. */
+export const RAMP_DART_EMBED_M = 0.04;
+/**
+ * Each dart strikes this far along the slope from the hole straight across from its own, left-wall darts up the
+ * slope and right-wall darts down it, so two darts from facing holes do not fly through one another and none goes
+ * into the facing hole. The builder's number (a hole is 0.12 m across).
+ */
+export const RAMP_DART_AIM_OFFSET_M = 0.1;
+
+export interface RampDartSpec {
+  readonly index: number;
+  readonly side: RampSide;
+  /** Centre of the hole the dart leaves, on its wall (the same places as the hole row in `./geometry`). */
+  readonly hole: readonly [number, number, number];
+  /** Centre of the dart at rest in the wall across the corridor. */
+  readonly struck: readonly [number, number, number];
+  /** Turn about y that points the dart's head (+z of the model) along its flight. */
+  readonly yaw: number;
+  /** Seconds from the trap firing to the strike. */
+  readonly flightS: number;
+}
+
+/**
+ * Centre of hole `i` (0 at the foot end) of the row on one wall: `RAMP_DART_HOLES` from world/layout.json, spread
+ * along the slope as the hole row drawn in `./geometry` is (the row's length less 0.36 m).
+ */
+export function rampDartHoleCentre(side: RampSide, i: number): [number, number, number] {
+  const row = side === 'left' ? RAMP_DART_HOLES.leftCentre : RAMP_DART_HOLES.rightCentre;
+  const n = RAMP_DART_HOLES.holeCountPerWall;
+  const frac = n > 1 ? i / (n - 1) - 0.5 : 0;
+  const along = frac * (RAMP_DART_HOLES.rowLength - 0.36);
+  return [row[0], row[1] + along * RAMP_SLOPE_SIN, row[2] + along * RAMP_SLOPE_COS];
+}
+
+function rampDart(index: number, side: RampSide, i: number): RampDartSpec {
+  const hole = rampDartHoleCentre(side, i);
+  const dir = side === 'left' ? 1 : -1;
+  const along = dir * RAMP_DART_AIM_OFFSET_M;
+  const struck: [number, number, number] = [
+    dir * (RAMP_BOUNDS.halfWidth + RAMP_DART_EMBED_M - RAMP_DART_LENGTH_M / 2),
+    hole[1] + along * RAMP_SLOPE_SIN,
+    hole[2] + along * RAMP_SLOPE_COS,
+  ];
+  const dx = struck[0] - hole[0];
+  const dy = struck[1] - hole[1];
+  const dz = struck[2] - hole[2];
+  return {
+    index,
+    side,
+    hole,
+    struck,
+    yaw: Math.atan2(dx, dz),
+    flightS: Math.hypot(dx, dy, dz) / RAMP_DART_SPEED_MPS,
+  };
+}
+
+/** One dart for each hole of both rows: 7 from the left wall, then 7 from the right. */
+export const RAMP_DARTS: readonly RampDartSpec[] = (['left', 'right'] as const).flatMap((side, s) =>
+  Array.from({ length: RAMP_DART_HOLES.holeCountPerWall }, (_, i) =>
+    rampDart(s * RAMP_DART_HOLES.holeCountPerWall + i, side, i),
+  ),
+);
+
+export interface RampDartPose {
+  readonly visible: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly yaw: number;
+  /** 0 in the hole, 1 struck in the far wall. */
+  readonly progress: number;
+}
+
+/**
+ * Where a dart is at unit time `t`, given when the trap fired (`firedAtS`; `null`: it has not, nothing is drawn).
+ * A pure function of its inputs: the dart leaves its hole at `firedAtS`, flies straight at `RAMP_DART_SPEED_MPS`
+ * and stays where it struck. No fall is worked out over the 0.37 s; the walker is not hit by a drawn dart: the
+ * foot on the stone is the hit (SP11), as before.
+ */
+export function rampDartPose(spec: RampDartSpec, t: number, firedAtS: number | null): RampDartPose {
+  if (firedAtS === null || t < firedAtS) {
+    return { visible: false, x: spec.hole[0], y: spec.hole[1], z: spec.hole[2], yaw: spec.yaw, progress: 0 };
+  }
+  const progress = spec.flightS > 0 ? Math.min(1, (t - firedAtS) / spec.flightS) : 1;
+  return {
+    visible: true,
+    x: spec.hole[0] + (spec.struck[0] - spec.hole[0]) * progress,
+    y: spec.hole[1] + (spec.struck[1] - spec.hole[1]) * progress,
+    z: spec.hole[2] + (spec.struck[2] - spec.hole[2]) * progress,
+    yaw: spec.yaw,
+    progress,
+  };
+}
+
 function rampSmallCreature(
   id: string,
   home: readonly [number, number],

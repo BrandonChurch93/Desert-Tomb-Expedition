@@ -9,12 +9,15 @@ import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLi
 import { buildLayoutColliders, type BoxCollider } from '../scenes/colliders';
 import {
   RAMP_BRAZIER,
+  RAMP_DARTS,
   RAMP_FIRE_LIGHT_REACH_M,
   RAMP_SMALL_CREATURE_LIGHT,
   RAMP_TRAP_PRYBAR_REACH_M,
+  RAMP_TRAP_REARM_WAIT_S,
   RAMP_TRAP_STONE,
   RAMP_WALL_TORCHES,
   isOnRampTrapStone,
+  rampDartPose,
 } from '../world/ramp/spec';
 
 const showcaseConfig = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
@@ -183,8 +186,12 @@ describe('the entry ramp, by hand', () => {
     expect(s.stateId).toBe('ramp_top');
     expect(s.danger.flashRemainingSeconds).toBeGreaterThan(0);
     expect(s.events.some((e) => e.type === 'setback' && e.cue === 'U03')).toBe(true);
-    expect(m.dartStonePressed).toBe(false);
-    expect(m.dartsFired).toBe(false);
+    // The darts are in flight from this moment; the stone stays down for the wait.
+    const firedAt = m.rampDartsFiredAtS;
+    expect(m.dartStonePressed).toBe(true);
+    expect(m.dartsFired).toBe(true);
+    expect(firedAt).not.toBe(null);
+    expect(m.rampTrapRearmAtS).toBeCloseTo(firedAt! + RAMP_TRAP_REARM_WAIT_S, 9);
     expect(m.rampBrazierLit).toBe(true);
     expect(Object.values(s.tools.inventory).map((t) => `${t.id}:${t.location}`)).toEqual(toolsBefore);
     expect(s.tools.inventory.torch.lit).toBe(true);
@@ -192,12 +199,38 @@ describe('the entry ramp, by hand', () => {
     idle(w, 1);
     expect(s.danger.flashRemainingSeconds).toBe(0);
     expect([s.walker.x, s.walker.z]).toEqual([0, 0]);
+    expect(m.dartStonePressed).toBe(true);
+    expect(m.rampDartsFiredAtS).toBe(firedAt);
+    // Every dart has struck by now and is still drawn.
+    for (const d of RAMP_DARTS) expect(rampDartPose(d, s.elapsedSeconds, firedAt).progress).toBe(1);
 
-    // Ready to trigger again.
+    idle(w, RAMP_TRAP_REARM_WAIT_S - 1 + 0.05);
+    // Ready to trigger again: the stone is up, the darts are gone, no wait is left running.
+    expect(m.dartStonePressed).toBe(false);
+    expect(m.dartsFired).toBe(false);
+    expect(m.rampDartsFiredAtS).toBe(null);
+    expect(m.rampTrapRearmAtS).toBe(null);
+    expect(s.danger.setBackCount).toBe(1);
     expect(walkTo(w, ...STONE_EDGE)).toBe(true);
     expect(walkTo(w, ...STONE)).toBe(false);
     expect(s.danger.setBackCount).toBe(2);
     expect(s.danger.lastSetBack?.id).toBe('sb_ramp_dart');
+    expect(m.rampDartsFiredAtS).toBeGreaterThan(firedAt!);
+  });
+
+  it('straight back at a run after the darts: the trap is ready before the foot can reach the stone, and it fires again', () => {
+    const w = enterTomb();
+    const s = w.sim.state;
+    const m = s.mechanisms;
+    expect(walkTo(w, ...STONE_EDGE)).toBe(true);
+    expect(walkTo(w, ...STONE)).toBe(false);
+    expect(s.danger.setBackCount).toBe(1);
+    const firedAt = m.rampDartsFiredAtS!;
+    // No pause at the top: run straight down the stone's own line.
+    expect(walkTo(w, ...STONE, true)).toBe(false);
+    expect(s.danger.setBackCount).toBe(2);
+    expect(m.rampDartsFiredAtS! - firedAt).toBeGreaterThan(RAMP_TRAP_REARM_WAIT_S);
+    expect(m.dartStonePressed).toBe(true);
   });
 
   it('the raised stone passed on its left: no darts, no set-back, the stone still proud', () => {
@@ -225,6 +258,10 @@ describe('the entry ramp, by hand', () => {
     expect(s.danger.setBackCount).toBe(0);
     expect(prompts(w)).toEqual([]);
     expect(press(w)).toBe('none');
+    // The darts fly at the press and no wait runs: pressed with the bar, the trap is spent for good.
+    const firedAt = m.rampDartsFiredAtS;
+    expect(firedAt).not.toBe(null);
+    expect(m.rampTrapRearmAtS).toBe(null);
 
     expect(walkTo(w, ...STONE)).toBe(true);
     idle(w, 2);
@@ -232,6 +269,10 @@ describe('the entry ramp, by hand', () => {
     expect(walkTo(w, 0.45, -9.2)).toBe(true);
     expect(s.danger.setBackCount).toBe(0);
     expect(m.dartStonePressed).toBe(true);
+    idle(w, RAMP_TRAP_REARM_WAIT_S + 1);
+    expect(m.dartStonePressed).toBe(true);
+    expect(m.dartsFired).toBe(true);
+    expect(m.rampDartsFiredAtS).toBe(firedAt);
   });
 
   it('with the pry bar and the torch let go far behind: no press of the stone, no fire lit, and the foot still fires the darts', () => {
