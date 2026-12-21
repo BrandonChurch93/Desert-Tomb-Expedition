@@ -1392,6 +1392,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                   };
                 }
               }
+              // The trigger pin under the pedestal's top face is drawn with the built iron maps, not the procedural
+              // bronze: no stand-in drawing is left on the pedestal (Ruling 538mh, job 5).
+              const pedPin = group.getObjectByName('keyroom_pedestal_mechanism');
+              if (pedPin instanceof THREE.Mesh) pedPin.material = materials.forgedIron;
               const exitRevealMesh = group.getObjectByName('keyroom_exit_inner_reveal');
               if (exitRevealMesh instanceof THREE.Mesh) {
                 exitRevealMesh.geometry.dispose();
