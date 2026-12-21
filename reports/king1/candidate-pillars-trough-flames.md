@@ -51,3 +51,22 @@ The hall now asks for `bridge_flame_plume.webp` (15,642 B) when the hall loads, 
 - The headset.
 - The row `ramp.braziers-and-fire-bowls` in `parts/PARTS.json` belongs to the Entry Ramp. Its `files` and `usedBy` do not name the hall or this picture; I did not edit another unit's row.
 - `ASSETS.md` is not changed: no file was added.
+
+## Merged up, Dec 21 about 4:00 PM MT
+
+This head now stands on the re-stacked stack `342ba107` (join 494kq @ `94f4604b`, trough reach 494mc, the re-cut
+mirrors 494kr, far door hold 494ma, and 494kx to 494lo). The merge had no conflict and no line of this
+candidate changed. Read again on this head (MEASURED):
+
+- `node tools/pillars-trough-flames-rows.mjs --refused`: ends with 0. Rough, preview and film, each the same:
+  troughs out 6 meshes / 0 drawn / 0 flagged / 0 flagged and drawn; troughs lit 6 / 2 / 0 / 0; the row is not
+  named by `standinsInView()` from any of the four eyes. `pillars_mirror_beams` is named from each (1 mesh).
+- Flame picture refused (rough; 6 asks, each refused): troughs out 6 / 0 / 2 / 0; troughs lit 6 / 2 / 2 / 2, and
+  the row is named with 2 meshes.
+- By folder, now with escape, treasury, burial, gallery and ramp: 211 files, 1,101 of 1,101. Type check 0
+  errors. Start gate 14 PASS, 0 FAIL.
+
+Asked of the lead: by the counting rule of Ruling 538mi the refused state is one a player can reach, and in it
+the 2 code-drawn flames show. The Blade Bridge's flames do the same when its picture is refused (same loader
+pattern). If that must read 0, the flames can stay undrawn until the picture arrives and the picture be asked
+for again without end (the rule of 494ma). Not built: it would leave lit troughs with no flame while it waits.
