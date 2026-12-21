@@ -3,12 +3,15 @@ import showcaseConfig from '../../../config/showcase.json';
 import {
   KEY_ROOM_SLABS,
   buildLayoutColliders,
+  floorHeightAt,
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
   type BoxCollider,
 } from '../../scenes/colliders';
-import { interactLive, liveNumbers, stepLiveTicks } from '../../walk/live-step';
+import { BlockoutScene } from '../../scenes/blockout';
+import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from '../../walk/live-step';
 import { WalkSimulation } from '../../walk/simulation';
+import { BURIAL_SARCOPHAGUS } from '../burial/spec';
 import { buildEscapeUnit } from './index';
 import { ESCAPE_DOORWAY_HEAP } from './spec';
 
@@ -39,6 +42,12 @@ function syncLiveColliders(sim: WalkSimulation, colliders: readonly BoxCollider[
       const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
       if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
       c.active = true;
+    } else if (c.areaId === '8' && /^Sarcophagus lid/i.test(c.name)) {
+      const slide = Math.max(0, Math.min(1, m.sarcophagusLidOpenProgress));
+      c.centre[0] = BURIAL_SARCOPHAGUS.lidRestCentre[0] + slide * BURIAL_SARCOPHAGUS.lidMaxSlideX;
+      c.active = true;
+    } else if (c.areaId === '8' && /^Gold burial mask on the body/i.test(c.name)) {
+      c.active = !m.maskLifted;
     }
   }
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
@@ -201,6 +210,10 @@ function walkUnseededToMaskLift(): { sim: WalkSimulation; colliders: BoxCollider
   expect(interactLive(sim, nums).action).toBe('unlock_sarcophagus');
   walkTo(sim, colliders, -1.3, -110.25, { run: true });
   expect(interactLive(sim, nums).action).toBe('push_sarcophagus_lid');
+  waitTicks(sim, colliders, 15);
+  expect(sim.state.mechanisms.sarcophagusLidOpenProgress).toBeGreaterThan(0);
+  expect(sim.state.mechanisms.sarcophagusLidOpenProgress).toBeLessThan(0.85);
+  expect(interactLive(sim, nums).action).toBe('sarcophagus_lid_sliding');
   for (let i = 0; i < 450 && sim.state.mechanisms.sarcophagusLidOpenProgress < 0.99; i++) {
     waitTicks(sim, colliders, 1);
   }
@@ -309,6 +322,93 @@ describe('Area 9 Escape — unseeded ordinary-play walkthrough (Dig Camp to Cany
     expect(sim.state.mechanisms.escapeBridgeSegmentsBroken).toBe(0);
     expect(sim.state.mechanisms.bladeFallen.every((b) => !b)).toBe(true);
     expect(sim.state.tools.inventory.mask.location).toBe('main_hand');
+  });
+
+  it('Area 8 Burial ordinary play: carries real torch & key pickups, climbs two 0.25 m dais steps, reports lid mid-slide feedback, supports mask drop/re-pickup on dry ground, and enforces mask in hand at canyon mouth', () => {
+    // 1. Two 0.25 m dais steps inside |x| <= 1.875, chamber floor -3.5 m outside dais width
+    expect(floorHeightAt(0, -107.0)).toBe(-3.5);
+    expect(floorHeightAt(0, -107.75)).toBe(-3.25);
+    expect(floorHeightAt(0, -108.0)).toBe(-3.0);
+    expect(floorHeightAt(0, -110.25)).toBe(-3.0);
+    expect(floorHeightAt(2.4, -110.25)).toBe(-3.5);
+
+    const { sim, colliders } = walkUnseededToMaskLift();
+    // Torch and key were genuinely carried in from their real Area 1 & Area 6 pickups
+    expect(sim.state.tools.inventory.torch.everPickedUp).toBe(true);
+    expect(sim.state.tools.inventory.torch.lit).toBe(true);
+    expect(sim.state.tools.inventory.key.everPickedUp).toBe(true);
+
+    // Run out through Area 8 on `sim` to test dry-ground mask drop, re-pickup, and canyon-mouth mask-in-hand gate
+    walkTo(sim, colliders, 0.0, -103.5, { run: true });
+    walkTo(sim, colliders, 0.0, -102.5, { run: true });
+    walkTo(sim, colliders, -1.8, -102.0, { run: true });
+    walkTo(sim, colliders, -1.8, -99.5, { run: true });
+    walkTo(sim, colliders, 1.0, -97.0, { run: true });
+    walkTo(sim, colliders, 1.0, -93.5, { run: true });
+    walkTo(sim, colliders, -1.2, -88.0, { run: true });
+    walkTo(sim, colliders, -1.2, -83.0, { run: true });
+    walkTo(sim, colliders, 0.0, -72.0, { run: true });
+    walkTo(sim, colliders, 0.0, -69.5, { run: true });
+    walkTo(sim, colliders, 0.0, -64.5, { run: true });
+    walkTo(sim, colliders, 0.0, -55.0, { run: true });
+    walkTo(sim, colliders, 0.0, -52.0, { run: true });
+    walkTo(sim, colliders, 0.0, -27.5, { run: true });
+    walkTo(sim, colliders, 0.0, 2.5, { run: true });
+    walkTo(sim, colliders, 0.0, 22.0, { run: true });
+
+    // Drop golden mask on dry canyon ground before z = 28.5
+    const dropRes = dropHeldLive(sim, colliders, nums);
+    expect(dropRes.action).toBe('drop');
+    expect(sim.state.tools.inventory.mask.location).toBe('ground');
+
+    // Crossing z >= 28.5 without the mask in hand must NOT finish at escape_canyon_mouth
+    walkTo(sim, colliders, 4.589, 29.0, { run: true });
+    expect(sim.state.walker.z).toBeGreaterThanOrEqual(28.5);
+    expect(sim.state.stateId).not.toBe('escape_canyon_mouth');
+
+    // Walk back to the dropped mask, pick it up, and cross z >= 28.5 with mask in hand
+    const maskPos = sim.state.tools.positions.mask;
+    walkTo(sim, colliders, maskPos[0], maskPos[2] + 0.4, { run: true });
+    const pickupRes = interactLive(sim, nums);
+    expect(pickupRes.action).toBe('pickup');
+    expect(sim.state.tools.inventory.mask.location).toBe('main_hand');
+
+    walkTo(sim, colliders, 4.589, 29.0, { run: true });
+    expect(sim.state.stateId).toBe('escape_canyon_mouth');
+  });
+
+  it('Area 8 Burial BlockoutScene collider sync translates Sarcophagus lid (+0.75 m) and deactivates mask collider after unseeded lift', () => {
+    const { sim, colliders } = walkUnseededToMaskLift();
+
+    // Verify BlockoutScene.syncFromMechanisms moves Sarcophagus lid collider and deactivates mask collider
+    const blockout = new BlockoutScene(showcaseConfig.seed);
+    try {
+      const lidCollider = blockout.colliders.find((c) => c.areaId === '8' && /^Sarcophagus lid/i.test(c.name));
+      const maskCollider = blockout.colliders.find(
+        (c) => c.areaId === '8' && /^Gold burial mask on the body/i.test(c.name),
+      );
+      expect(lidCollider).toBeDefined();
+      expect(maskCollider).toBeDefined();
+
+      // At rest (slide = 0, maskLifted = false)
+      const restSim = new WalkSimulation(showcaseConfig.seed);
+      blockout.syncFromMechanisms(restSim.state.mechanisms, []);
+      expect(lidCollider!.centre[0]).toBeCloseTo(BURIAL_SARCOPHAGUS.lidRestCentre[0], 4);
+      expect(maskCollider!.active).toBe(true);
+
+      // After real unseeded mask lift (slide >= 0.99, maskLifted = true)
+      blockout.syncFromMechanisms(sim.state.mechanisms, []);
+      expect(lidCollider!.centre[0]).toBeCloseTo(
+        BURIAL_SARCOPHAGUS.lidRestCentre[0] +
+          sim.state.mechanisms.sarcophagusLidOpenProgress * BURIAL_SARCOPHAGUS.lidMaxSlideX,
+        4,
+      );
+      expect(lidCollider!.centre[0]).toBeGreaterThan(BURIAL_SARCOPHAGUS.lidRestCentre[0] + 0.74);
+      expect(maskCollider!.active).toBe(false);
+    } finally {
+      blockout.dispose();
+    }
+    expect(colliders.length).toBeGreaterThan(0);
   });
 
   it('keeps doorway boulder heap unsealed while exiting inside (tombFrontCollapseProgress = 0) even with high interior sand, then seals as player exits', () => {
