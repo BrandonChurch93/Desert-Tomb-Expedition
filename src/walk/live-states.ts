@@ -43,6 +43,11 @@ const inwardTo = (id: string): Holds => (s) => !s.mechanisms.escapeActive && s.w
 const outwardTo = (id: string): Holds => (s) => s.mechanisms.escapeActive && s.walker.z >= nodeZ(id);
 const withWalker = (s: FullWalkState, id: 'torch' | 'prybar' | 'disc'): boolean => isToolWithWalker(s.tools.inventory[id], false);
 const outOfCamp: Holds = (s) => s.walker.z <= CAMP_LINE_Z;
+/** The mask is in one of the walker's hands (the end state's own words: "gold burial mask in main hand"). */
+const maskInHand: Holds = (s) => {
+  const at = s.tools.inventory.mask.location;
+  return at === 'main_hand' || at === 'other_hand';
+};
 const backInCamp: Holds = (s) => !s.mechanisms.escapeActive && s.walker.z > CAMP_LINE_Z + LIVE_STATE_CAMP_RETURN_M;
 const inTreasury: Holds = (s) => areaIdAtPosition(s.walker.x, s.walker.z) === '4a';
 const inHall: Holds = (s) => areaIdAtPosition(s.walker.x, s.walker.z) === '4';
@@ -123,7 +128,9 @@ export const LIVE_STATE_STEPS: Readonly<Record<string, Holds>> = {
   // "Clear the threshold [0, 0, 0] onto the sand drift [0, -0.1, 1.1]": the drift's point, not the state's own
   // (16.882 is where the walker stands in the court once the front has fallen in behind him).
   exit_tomb_doorway: (s) => s.mechanisms.escapeActive && s.walker.z >= LIVE_STATE_SEAL_AT[1],
-  walk_to_canyon_mouth_end: outwardTo('escape_canyon_mouth'),
+  // The walk ends at the mouth with the mask in a hand. A walker who let it go on the way out and comes to the mouth
+  // without it has not ended the walk: the id waits until he comes there with it.
+  walk_to_canyon_mouth_end: (s) => outwardTo('escape_canyon_mouth')(s) && maskInHand(s),
 };
 
 const holds = (tr: WalkTransition, s: FullWalkState): boolean => !tr.setBackId && (LIVE_STATE_STEPS[tr.act]?.(s) ?? false);
