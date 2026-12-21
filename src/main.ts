@@ -126,7 +126,7 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
   needs.setAttribute('role', 'note');
   needs.textContent = VR_NEEDS_CONTROLLERS;
   Object.assign(needs.style, {
-    position: 'fixed', right: '14px', bottom: '58px', zIndex: '20', maxWidth: 'calc(100vw - 28px)', boxSizing: 'border-box',
+    position: 'fixed', right: '14px', bottom: '72px', zIndex: '20', maxWidth: 'calc(100vw - 28px)', boxSizing: 'border-box',
     padding: '6px 10px', background: 'rgba(20, 16, 12, 0.82)', color: '#F6EFE0', border: '1px solid rgba(246, 239, 224, 0.2)',
     font: '13px/1.35 Georgia, "Times New Roman", serif', textAlign: 'right', pointerEvents: 'none',
   });
