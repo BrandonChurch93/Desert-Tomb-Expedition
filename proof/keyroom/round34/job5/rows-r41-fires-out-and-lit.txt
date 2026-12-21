@@ -1,0 +1,81 @@
+Job 5 re-cut on King 1 head a85ee10e (494lo) + the pedestal pin (this candidate, agent/keyroom-standin-rows-r41). MEASURED: headless Chromium 640x360, dev server, walker placed in the Key Room at [0.4, -67.2] by state edit and, for the second block, both wall torches lit by state edit (inspection only, not a hand-play proof), all deferred loads ready. Fields as King 1 collectMeshInventory gives them.
+== FIRES OUT: in the room, loads done; walker [0.4, -67.2]; loads camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready ==
+rows: unit / part / parent / meshCount / visibleCount / standInCount / visibleStandInCount / isStandIn
+  bridge_keyroom / keyroom.ceiling-spikes / keyroom_spiked_ceiling / 1 / 1 / 0 / 0 / False
+  bridge_keyroom / keyroom.pedestal / bk_keyroom_pedestal / 2 / 0 / 0 / 0 / False
+  bridge_keyroom / keyroom.plain-stone-slab-doors-of-the-key-room / area_6_keyroom / 4 / 4 / 0 / 0 / False
+  bridge_keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 1 / 0 / 0 / 0 / False
+  keyroom / (no part row: keyroom_dust_motes) / area_6_keyroom / 1 / 0 / 1 / 0 / True
+  keyroom / hands.in-the-hand-key / keyroom_key_pedestal / 2 / 2 / 0 / 0 / False
+  keyroom / keyroom.ceiling-cavity / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.exit-haze / area_6_keyroom / 1 / 0 / 0 / 0 / False
+  keyroom / keyroom.exit-inner-reveal / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / area_6_keyroom / 4 / 2 / 2 / 0 / False
+  keyroom / keyroom.key-contact-shadow / keyroom_key_pedestal / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.left-wall-seam-masonry / bk_keyroom_shell / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.pedestal / keyroom_key_pedestal / 2 / 2 / 0 / 0 / False
+  keyroom / keyroom.pouring-sand-curtains / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.recess-chain-iron / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.recess-sill-stone / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.right-sand-mound / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.rubble-and-sand / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.slab-monolith-dress / keyroom_spiked_ceiling / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 3 / 1 / 0 / 0 / False
+  keyroom / keyroom.torch-soot-plumes / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / pillars.sandstone-block-walls / area_6_keyroom / 2 / 0 / 1 / 0 / True
+  keyroom / ramp.cobwebs / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / ramp.stone-floor-slabs / area_6_keyroom / 1 / 0 / 1 / 0 / True
+  keyroom / ramp.wall-torches-in-holders / area_6_keyroom / 17 / 6 / 5 / 0 / False
+rows with visibleStandInCount > 0: 0
+meshes under area_6_keyroom that are flagged:
+  keyroom_floor_sandstone / ramp.stone-floor-slabs / hidden / BoxGeometry
+  keyroom_walls_sandstone / pillars.sandstone-block-walls / hidden / BufferGeometry
+  keyroom_gear_large / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / BufferGeometry
+  keyroom_gear_small / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / BufferGeometry
+  keyroom_torch_flame_core_0 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_flame_outer_0 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_flame_core_1 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_flame_outer_1 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_shafts_wood / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_dust_motes / None / hidden / PlaneGeometry
+flagged and showing: 0
+== BOTH WALL TORCHES LIT: in the room, both wall torches lit; walker [0.4, -67.2]; loads camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready ==
+rows: unit / part / parent / meshCount / visibleCount / standInCount / visibleStandInCount / isStandIn
+  bridge_keyroom / keyroom.ceiling-spikes / keyroom_spiked_ceiling / 1 / 1 / 0 / 0 / False
+  bridge_keyroom / keyroom.pedestal / bk_keyroom_pedestal / 2 / 0 / 0 / 0 / False
+  bridge_keyroom / keyroom.plain-stone-slab-doors-of-the-key-room / area_6_keyroom / 4 / 4 / 0 / 0 / False
+  bridge_keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 1 / 0 / 0 / 0 / False
+  keyroom / (no part row: keyroom_dust_motes) / area_6_keyroom / 1 / 1 / 1 / 1 / True
+  keyroom / hands.in-the-hand-key / keyroom_key_pedestal / 2 / 2 / 0 / 0 / False
+  keyroom / keyroom.ceiling-cavity / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.exit-haze / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.exit-inner-reveal / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / area_6_keyroom / 4 / 2 / 2 / 0 / False
+  keyroom / keyroom.key-contact-shadow / keyroom_key_pedestal / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.left-wall-seam-masonry / bk_keyroom_shell / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.pedestal / keyroom_key_pedestal / 2 / 2 / 0 / 0 / False
+  keyroom / keyroom.pouring-sand-curtains / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.recess-chain-iron / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.recess-sill-stone / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.right-sand-mound / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.rubble-and-sand / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.slab-monolith-dress / keyroom_spiked_ceiling / 1 / 1 / 0 / 0 / False
+  keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 3 / 1 / 0 / 0 / False
+  keyroom / keyroom.torch-soot-plumes / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / pillars.sandstone-block-walls / area_6_keyroom / 2 / 0 / 1 / 0 / True
+  keyroom / ramp.cobwebs / area_6_keyroom / 1 / 1 / 0 / 0 / False
+  keyroom / ramp.stone-floor-slabs / area_6_keyroom / 1 / 0 / 1 / 0 / True
+  keyroom / ramp.wall-torches-in-holders / area_6_keyroom / 17 / 12 / 5 / 0 / False
+rows with visibleStandInCount > 0: 1
+meshes under area_6_keyroom that are flagged:
+  keyroom_floor_sandstone / ramp.stone-floor-slabs / hidden / BoxGeometry
+  keyroom_walls_sandstone / pillars.sandstone-block-walls / hidden / BufferGeometry
+  keyroom_gear_large / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / BufferGeometry
+  keyroom_gear_small / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / BufferGeometry
+  keyroom_torch_flame_core_0 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_flame_outer_0 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_flame_core_1 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_flame_outer_1 / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_torch_shafts_wood / ramp.wall-torches-in-holders / hidden / BufferGeometry
+  keyroom_dust_motes / None / SHOWS / PlaneGeometry
+flagged and showing: 1
