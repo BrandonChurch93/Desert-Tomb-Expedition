@@ -152,7 +152,28 @@ describe('live E actions across the whole expedition', () => {
     expect(s.stateId).toBe('escape_canyon_mouth');
   });
 
-  it('hides desktop E: key prompts inside a headset session (Ruling 538ff)', () => {
+  it('lights Burial Chamber oil channel from the Area 7 doorway entrance [0.23, -3.5, -103.22] but not through the solid wall (Ruling 538mh)', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+    s.areaId = '7';
+    s.mechanisms.scorpionDefeated = true;
+    s.tools.inventory.torch.location = 'other_hand';
+    s.tools.inventory.torch.lit = true;
+
+    // Behind the solid Gallery end wall (left of doorway opening x in [-1.1, +1.1]): cannot light Burial oil channel
+    s.walker.x = -2.5; s.walker.y = -3.5; s.walker.z = -103.5;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('oil channel'))).toBe(false);
+    expect(interactLive(sim, nums).action).not.toBe('light_burial_oil');
+    expect(s.mechanisms.burialOilLit).toBe(false);
+
+    // Standing at the Burial Chamber entrance [0.23, -3.5, -103.22]: prompt shows and KeyE lights oil channel
+    s.walker.x = 0.23; s.walker.y = -3.5; s.walker.z = -103.22;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text === 'E: Light oil channel')).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('light_burial_oil');
+    expect(s.mechanisms.burialOilLit).toBe(true);
+  });
+
+  it('shows the prompts in a headset session with no control named (Ruling 538lz)', () => {
     const sim = new WalkSimulation(showcaseConfig.seed);
     const s = sim.state;
 
@@ -162,14 +183,14 @@ describe('live E actions across the whole expedition', () => {
     s.mechanisms.keyRoomTrapActive = true;
     s.mechanisms.keyRoomGearsJammed = false;
     expect(liveInteractionPrompts(s, nums.eyeHeightM, false).some((p) => p.text === 'E: Jam gears with pry bar')).toBe(true);
-    expect(liveInteractionPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, true).map((p) => p.text)).toEqual(['Jam gears with pry bar']);
 
     // Spot 2: Bridge chain before pull
     s.areaId = '5';
     s.walker.x = 0.6; s.walker.y = -3.5; s.walker.z = -55.4;
     s.mechanisms.bridgeChainPulled = false;
     expect(liveInteractionPrompts(s, nums.eyeHeightM, false).some((p) => p.text === 'E: Pull bridge chain')).toBe(true);
-    expect(liveInteractionPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, true).map((p) => p.text)).toEqual(['Pull bridge chain']);
 
     // Engine passes this.inSession to liveInteractionPrompts in syncBlockoutVisuals
     const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
