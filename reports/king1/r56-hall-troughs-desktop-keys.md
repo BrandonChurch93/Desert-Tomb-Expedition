@@ -1,4 +1,4 @@
-King 1's builder, 2:31 PM MT Dec 21. Ruling 538mj item 2: the hall troughs by desktop keys. My reading: the game lights; the check stood 0.06 m outside the hall.
+King 1's builder, 2:30 PM MT Dec 21. Ruling 538mj item 2: the hall troughs by desktop keys. My reading: the game lights; the check stood 0.06 m outside the hall.
 
 MEASURED on 494kn @ 0493e925's own source, through the live step and interact functions the keys call:
 
