@@ -67,7 +67,7 @@ Unit tests added (8):
 - `loadBridgeKeyroom()` with the models refused: with no rule it fails once; under the live rule it stays open
   through 9 refused tries with waits 1, 2, 4, 8, 16, 30, 30, 30, 30 s, and both rooms get the same open promise.
 - Scene, live rule, `bridge.glb` then `keyroom.glb` refused (4 tries each): section not ready, `failed` true,
-  86-odd meshes of the two rooms built, 0 drawn, 0 flagged drawn; a walker running at the far door from 0.6 m
+  more than 50 meshes of the two rooms built, 0 drawn, 0 flagged drawn; a walker running at the far door from 0.6 m
   is stopped before z -53.0 and the cue is up; the cue is up from z -48.2 and not from z -47.8; after the
   download goes through the section is ready, the cue is gone and the walker passes z -53.5.
 - Scene, the section's code refused 6 times: `failedTries` 1 to 6, waits 1, 2, 4, 8, 16, 30 s, door 3 line
