@@ -6158,17 +6158,33 @@
           "unit": "burial",
           "id": "burial.far-doorway-blocker",
           "name": "Headset Burial-escape far-doorway light blocker quad",
-          "state": "fallback",
+          "state": "built",
           "method": "mesh",
           "class": "light blocker",
-          "notes": "Ruling 538gl / 538gi Option B: single unlit opaque quad (0x0a0908) on the 7->6 far doorway plane z = -70.2, shown only while the headset far-room cut hides keyroom; hidden on desktop and whenever keyroom is drawn. Classed as light blocker so built count stays 146 of 146.",
-          "note": "Ruling 538gl / 538gi Option B: single unlit opaque light-blocker quad (0x0a0908) at z = -70.2, visible only while the headset Burial-escape far-room cut hides keyroom.",
+          "notes": "Ruling 538mu / 538gl: built 1.6 x 2.6 m GLB quad + 64x64 lossless opaque #0a0908 WebP on the 7->6 far doorway plane z = -70.2, replacing PlaneGeometry + untextured MeshBasicMaterial at runtime; shown only while the headset far-room cut hides keyroom.",
           "files": [
             {
-              "path": "src/scenes/blockoutCore.ts"
+              "path": "public/assets/burial/chamber/burial_far_doorway_blocker.glb",
+              "sha256": "fd3c9b3c10e257f47f07d340497772289d7315ed5cdccdad9fd5c536496508f8",
+              "bytes": 1244,
+              "script": "pipeline/burial/build_far_doorway_blocker.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_far_doorway_blocker.webp",
+              "sha256": "b1c4e39ec09e424df060feda4110fdc8fc0360a7b8720ae4a750486c6ce84e3c",
+              "bytes": 32,
+              "script": "pipeline/burial/build_far_doorway_blocker.py"
             }
           ],
-          "standInSha256": {}
+          "script": "pipeline/burial/build_far_doorway_blocker.py",
+          "standInSha256": {
+            "src/scenes/blockoutCore.ts": "ff8a2af950599d2f41e5d9fea129178f242a5e7cf7069f329d35f620d2511f05"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_far_doorway_blocker.webp": "pipeline/burial/build_far_doorway_blocker.py"
+          },
+          "note": "Built by pipeline/burial/build_far_doorway_blocker.py (1.6 x 2.6 m GLB quad + 64x64 lossless opaque sRGB #0a0908 WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via farDoorwayBlockerAsset.ts; replaces code-drawn PlaneGeometry + untextured MeshBasicMaterial on burial_far_doorway_blocker at runtime (+0 B first download).",
+          "sourceBranch": "agent/burial-far-doorway-blocker-494ks"
         }
       ]
     },

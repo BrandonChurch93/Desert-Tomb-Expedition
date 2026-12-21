@@ -355,7 +355,7 @@ export class BlockoutSceneCore {
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   /** Ruling 538gl: single unlit opaque quad behind the 7->6 far doorway (z = -70.2), shown only while headset cut hides keyroom. */
-  farDoorwayBlocker!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  farDoorwayBlocker!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private messageSprites = new Map<string, THREE.Sprite>();
   private prewarmedMessageSprites = new Map<string, THREE.Sprite>();
   private lastMessages: readonly WorldMessagePlacement[] = [];
@@ -964,7 +964,7 @@ export class BlockoutSceneCore {
     const mod = this.loadedModules.burial;
     if (!mod) throw new Error('burial module not loaded');
     const area = this.areaById.get('8')!;
-    const burial = mod.buildBurialUnit({ seed: this.seed });
+    const burial = mod.buildBurialUnit({ seed: this.seed, farDoorwayBlocker: this.farDoorwayBlocker });
     (this as { burialUnit: BurialUnitResult }).burialUnit = burial;
     this.disposables.push(burial);
     const meshes = markBuiltTree(burial.group, { areaId: area.id, unit: area.unit });

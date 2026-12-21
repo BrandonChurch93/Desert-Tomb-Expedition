@@ -29,6 +29,11 @@ import { loadBurialSmokeVeilAsset } from './chamber/smokeVeilAsset';
 import { loadBurialChamberHazeAsset, type LoadedBurialChamberHazeAsset } from './chamber/chamberHazeAsset';
 import { loadBurialDoorwayHazeAsset, type LoadedBurialDoorwayHazeAsset } from './chamber/doorwayHazeAsset';
 import {
+  applyBuiltBurialFarDoorwayBlocker,
+  loadBurialFarDoorwayBlockerAsset,
+  type LoadedBurialFarDoorwayBlockerAsset,
+} from './chamber/farDoorwayBlockerAsset';
+import {
   createBurialTrenchFire,
   type BurialFireCullCamera,
   type BurialFireCullGates,
@@ -49,6 +54,8 @@ export interface BurialBuildOptions {
   readonly tier?: BurialTier;
   /** Whether the oil channel and short fire troughs start lit (defaults to true; set false for SP5 dark-start gameplay). */
   readonly firesLit?: boolean;
+  /** Optional scene-level far-doorway light blocker mesh to upgrade with the built GLB + WebP asset (Ruling 538mu). */
+  readonly farDoorwayBlocker?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> | null;
 }
 
 export interface BurialBudgetStats {
@@ -670,6 +677,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let loadedCanopicJars: LoadedBurialCanopicJars | null = null;
   let loadedChamberHaze: LoadedBurialChamberHazeAsset | null = null;
   let loadedDoorwayHaze: LoadedBurialDoorwayHazeAsset | null = null;
+  let loadedFarDoorwayBlocker: LoadedBurialFarDoorwayBlockerAsset | null = null;
+  const farDoorwayBlockerMesh = options.farDoorwayBlocker ?? null;
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
@@ -700,55 +709,82 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.doorwayHaze] load failed:', err);
             return null;
           }),
+          farDoorwayBlockerMesh
+            ? loadBurialFarDoorwayBlockerAsset().catch((err) => {
+                console.warn('[burial.farDoorwayBlocker] load failed:', err);
+                return null;
+              })
+            : Promise.resolve(null),
           getSharedFlameMaps().ready,
         ])
-          .then(([loaded, oilLoaded, chestsLoaded, smokeVeilLoaded, canopicJarsLoaded, chamberHazeLoaded, doorwayHazeLoaded]) => {
-            if (disposed) {
-              loaded.dispose();
-              oilLoaded?.dispose();
-              chestsLoaded?.dispose();
-              smokeVeilLoaded?.dispose();
-              canopicJarsLoaded?.dispose();
-              chamberHazeLoaded?.dispose();
-              doorwayHazeLoaded?.dispose();
-              return null;
-            }
-            builtChamber = loaded;
-            loadedOilBasins = oilLoaded;
-            loadedChests = chestsLoaded;
-            loadedCanopicJars = canopicJarsLoaded;
-            loadedChamberHaze = chamberHazeLoaded;
-            loadedDoorwayHaze = doorwayHazeLoaded;
-            hideBurialChamberStaging(built.meshes);
-            group.add(loaded.group);
-            loaded.group.traverse((o) => {
-              if ((o as THREE.Mesh).isMesh) {
-                const prev = o.onBeforeRender;
-                o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
-                  if (!canopicJarsRefined || !torchStandRefined) refineDaisCanopicJars();
-                  stepSarcophagusInteriorWarmup(renderer, scene, camera);
-                  prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
-                };
+          .then(
+            ([
+              loaded,
+              oilLoaded,
+              chestsLoaded,
+              smokeVeilLoaded,
+              canopicJarsLoaded,
+              chamberHazeLoaded,
+              doorwayHazeLoaded,
+              farDoorwayBlockerLoaded,
+            ]) => {
+              if (disposed) {
+                loaded.dispose();
+                oilLoaded?.dispose();
+                chestsLoaded?.dispose();
+                smokeVeilLoaded?.dispose();
+                canopicJarsLoaded?.dispose();
+                chamberHazeLoaded?.dispose();
+                doorwayHazeLoaded?.dispose();
+                farDoorwayBlockerLoaded?.dispose();
+                return null;
               }
-            });
-            built.sarcophagusLid.add(loaded.lid);
-            trenchFire = createBurialTrenchFire(seed, smokeVeilLoaded, chamberHazeLoaded, doorwayHazeLoaded);
-            trenchFire.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
-            group.add(trenchFire.group);
-            const chamberTextures = collectUniqueTexturesFromRoots([
-              loaded.group,
-              loaded.lid,
-              group.getObjectByName('burial_oil_basins'),
-              group.getObjectByName('burial_chests_wood'),
-              group.getObjectByName('burial_canopic_jars_alabaster'),
-            ]);
-            for (const extra of [smokeVeilLoaded?.map, chamberHazeLoaded?.map, doorwayHazeLoaded?.map]) {
-              if (extra) chamberTextures.push(extra);
-            }
-            escapeTexCtrl.registerBucketTextures('chamber', chamberTextures);
-            applyFireState(lastTime);
-            return loaded;
-          })
+              builtChamber = loaded;
+              loadedOilBasins = oilLoaded;
+              loadedChests = chestsLoaded;
+              loadedCanopicJars = canopicJarsLoaded;
+              loadedChamberHaze = chamberHazeLoaded;
+              loadedDoorwayHaze = doorwayHazeLoaded;
+              loadedFarDoorwayBlocker = farDoorwayBlockerLoaded;
+              if (farDoorwayBlockerMesh && farDoorwayBlockerLoaded) {
+                applyBuiltBurialFarDoorwayBlocker(farDoorwayBlockerMesh, farDoorwayBlockerLoaded);
+              }
+              hideBurialChamberStaging(built.meshes);
+              group.add(loaded.group);
+              loaded.group.traverse((o) => {
+                if ((o as THREE.Mesh).isMesh) {
+                  const prev = o.onBeforeRender;
+                  o.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup) => {
+                    if (!canopicJarsRefined || !torchStandRefined) refineDaisCanopicJars();
+                    stepSarcophagusInteriorWarmup(renderer, scene, camera);
+                    prev.call(o, renderer, scene, camera, geometry, material, renderGroup);
+                  };
+                }
+              });
+              built.sarcophagusLid.add(loaded.lid);
+              trenchFire = createBurialTrenchFire(seed, smokeVeilLoaded, chamberHazeLoaded, doorwayHazeLoaded);
+              trenchFire.setViewer(fireViewerEye, fireViewerCamera, fireViewerExtraCameras, fireViewerGates);
+              group.add(trenchFire.group);
+              const chamberTextures = collectUniqueTexturesFromRoots([
+                loaded.group,
+                loaded.lid,
+                group.getObjectByName('burial_oil_basins'),
+                group.getObjectByName('burial_chests_wood'),
+                group.getObjectByName('burial_canopic_jars_alabaster'),
+              ]);
+              for (const extra of [
+                smokeVeilLoaded?.map,
+                chamberHazeLoaded?.map,
+                doorwayHazeLoaded?.map,
+                farDoorwayBlockerLoaded?.map,
+              ]) {
+                if (extra) chamberTextures.push(extra);
+              }
+              escapeTexCtrl.registerBucketTextures('chamber', chamberTextures);
+              applyFireState(lastTime);
+              return loaded;
+            },
+          )
           .catch((err) => {
             console.warn('[burial.chamber] load failed:', err);
             return null;
@@ -844,6 +880,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedChamberHaze = null;
     loadedDoorwayHaze?.dispose();
     loadedDoorwayHaze = null;
+    loadedFarDoorwayBlocker?.dispose();
+    loadedFarDoorwayBlocker = null;
     loadedMummy?.dispose();
     loadedMummy = null;
     for (const d of built.disposables) d.dispose();

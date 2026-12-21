@@ -953,6 +953,10 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/keyroom/cobwebs.glb` (1,720 B), `public/assets/keyroom/cobweb_threads.webp` (17,972 B) — Key Room corner & recess cobwebs (`ramp.cobwebs`, replaces custom `onBeforeCompile` shader with baked WebP map).
 - All 12 files (`241,770 B` total) built deterministically by `pipeline/keyroom/build_remaining_standins.mjs` (2-run SHA-256 identical) and loaded deferred behind the tomb door by `src/world/keyroom/remainingStandinsLoader.ts` (0 B first download, -1 custom shader program).
 
+### Burial Chamber Far-Doorway Light Blocker (`burial.far-doorway-blocker`, Ruling 538mu / 538gl)
+
+- `public/assets/burial/chamber/burial_far_doorway_blocker.glb` (1,244 B, 4 verts, 2 tris, 1.6×2.6 m vertical quad, 1 draw call, SHA-256 `fd3c9b3c10e257f47f07d340497772289d7315ed5cdccdad9fd5c536496508f8`) and `public/assets/burial/chamber/burial_far_doorway_blocker.webp` (32 B, 64×64 lossless opaque sRGB `#0a0908` dark tomb-void map, SHA-256 `b1c4e39ec09e424df060feda4110fdc8fc0360a7b8720ae4a750486c6ce84e3c`) — deterministic offline-built far-doorway light blocker (`pipeline/burial/build_far_doorway_blocker.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/farDoorwayBlockerAsset.ts` in `src/world/burial/index.ts` (`+0 B` first download).
+
 ### Burial Chamber Doorway Haze (`burial.doorway-haze`, Ruling 538bw / 538cc)
 
 - `public/assets/burial/chamber/burial_doorway_haze.glb` (1,236 B, 4 verts, 2 tris, 1 draw call, SHA-256 `a16739dc2dcb19f8c625c125ac7ac9f44145936d1124877cf1398d5b0292d551`) and `public/assets/burial/chamber/burial_doorway_haze.webp` (5,382 B, 256×256 lossless linear RGBA doorway amber mist map, SHA-256 `38ed0a4e7956582d90b9f05e609d1f5cd863a58aa769e3a3c757521fac89b3f4`) — deterministic offline-built doorway firelight mist (`pipeline/burial/build_doorway_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/doorwayHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).
