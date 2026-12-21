@@ -1,8 +1,9 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
+import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
   ALL_TOOL_IDS,
@@ -149,6 +150,7 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
+  syncScorpionCollider(colliders, m.scorpionEmerged, m.scorpionDefeated, m.escapeActive, m.scorpionPosition);
   if (!m.escapeActive && hitBridgeBlade(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders)) {
     sim.triggerSetBack('sb_bridge_blade');
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
@@ -220,6 +222,31 @@ export function stepLiveTicks(
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
     afterEachLiveTick?.();
+    const m = s.mechanisms;
+    if (s.areaId === '7' && !m.escapeActive) {
+      if (m.scorpionDefeated) {
+        if (!s.visitedStates.includes('gallery_scorpion_defeated')) {
+          sim.recordTargetState('gallery_scorpion_defeated');
+        }
+      } else if (m.scorpionEmerged) {
+        if (s.stateId !== 'gallery_scorpion_fight') {
+          sim.recordTargetState('gallery_scorpion_fight');
+        }
+      } else if (s.walker.z <= -72.0 && s.stateId !== 'gallery_approaching') {
+        sim.recordTargetState('gallery_approaching');
+      }
+    }
+    if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
+      sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
+      s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
+    }
+    syncScorpionCollider(
+      colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
   }
   return steps;
 }
@@ -493,12 +520,13 @@ export function interactLive(
     }
   }
 
-  // 9. Area 8 (Burial Chamber): oil channel, sarcophagus unlock, lid slide, mask lift
+  // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
+  const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
+  if (atBurialEntrance && !m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
+    sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
+    return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
+  }
   if (s.areaId === '8') {
-    if (!m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
-      sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
-      return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
-    }
     const nearSarcophagus = dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5;
     if (nearSarcophagus) {
       if (!m.sarcophagusUnlocked) {
@@ -541,9 +569,8 @@ export function interactLive(
   return { action: 'none', detail: 'Nothing within reach' };
 }
 
-/** World-space prompts for live E actions in the same style as the camp pickups. */
+/** World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control. */
 export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
-  if (inSession) return [];
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
   const m = state.mechanisms;
@@ -554,7 +581,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
       out.push({
         thing,
         kind: 'take',
-        text,
+        text: inSession ? text.replace(/^E: /, '') : text,
         worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
         atReadingDistance: true,
         strongShadow,
@@ -596,6 +623,8 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   } else if (state.areaId === '7') {
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
+    } else if (!m.burialOilLit && state.tools.inventory.torch.lit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+      add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     }
     if (hasCarriedLitTorch(state)) {
       const nearest = findNearestUnlitGalleryTorch(w.x, w.z, m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
