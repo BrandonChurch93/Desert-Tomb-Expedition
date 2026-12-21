@@ -1,0 +1,29 @@
+emulator | Ruling 538mi headset-session proof (rows 1-3) in iwer 2.9.2, profile metaQuest3, headless Chromium software WebGL, 320x180.
+emulator | NOTE: iwer software emulator only; real Quest 3 headset behavior remains UNKNOWN.
+emulator | row1 | check pass | enter WebXR session | presenting true, eyes 2, tick 0
+emulator | row1 | check pass | walk to camp crate by controller stick | ticks 68, walker x 22.744 y -1.200 z 54.130
+emulator | row2 | check pass | controller grab prybar | arm 0.984 m, loc main_hand
+emulator | row2 | check pass | controller holster prybar | loc rides_at
+emulator | row2 | check pass | controller grab disc | arm 0.693 m, loc main_hand
+emulator | row2 | check pass | controller holster disc | loc rides_at
+emulator | row2 | check pass | controller grab torch | arm 0.689 m, loc other_hand
+emulator | row1 | check pass | light torch at camp lamp via controller trigger | lit true
+emulator | row1 | check pass | ordinary-play walk out of Dig Camp to Tomb Front door seal | ticks 1489, area 2, walker x 0.237 y -0.276 z 1.610
+emulator | row3 | check pass | controller -> tracked-hand switch retains held lit torch | loc other_hand, lit true
+emulator | row1 | check pass | open Tomb Front door seal by tracked-hand pinch | brushed true, turned true
+emulator | row1 | check pass | Tomb Front door slab fully lowered | progress 1.000
+emulator | row1 | check pass | walk past Tomb Front door seal into Area 3 Entry Ramp | ticks 259, area 3, walker x 0.008 y -1.201 z -9.611
+emulator | row1 | check pass | walk down Entry Ramp into Area 4 Hall of Pillars | ticks 439, area 4, walker x 0.000 y -3.500 z -28.634
+emulator | row2 | check pass | no desktop E: prompts shown in headset session | messages 0
+emulator | row2 | check pass | Area 4 oil trough lit via controller trigger | pillarsOilLit true
+emulator | row3 | check pass | Area 4 mirrors aligned via alternating controller trigger & tracked-hand pinch | sunBeamHitsSeal true
+emulator | row2 | check pass | Area 5 bridge oil basin lit via controller trigger | bridgeOilBasinLit true
+emulator | row2 | check pass | Area 5 bridge chain pulled via tracked-hand pinch | bridgeChainPulled true
+emulator | row2 | check pass | Area 6 tomb key taken by tracked-hand pinch | keyLoc rides_at, trap true
+emulator | row2 | check pass | Area 6 gears jammed via controller trigger | keyRoomGearsJammed true
+emulator | row2 | check pass | Area 8 burial oil lit via controller trigger | burialOilLit true
+emulator | row2 | check pass | Area 8 sarcophagus unlocked via controller trigger | unlocked true
+emulator | row2 | check pass | Area 8 sarcophagus lid pushed open via tracked-hand pinch | lid 1.000
+emulator | row2 | check pass | Area 8 golden mask lifted via tracked-hand pinch | actions [lift_mask], escapeActive true, mask main_hand
+emulator | end: tick 3354, 908 stepped frames, 919 inputs, inputsSha256 12a5b864584ce0efa64c4c5db8f8a5b3f995940aec6144c13cbb0f7b1afb0d7b, stateSha256 f71878e710aa1931f0861135cd8ada87a35af29efaea5a20b086ed7625cbdb43
+emulator | result: ALL CHECKS PASSED; 25 of 25 checks passed
