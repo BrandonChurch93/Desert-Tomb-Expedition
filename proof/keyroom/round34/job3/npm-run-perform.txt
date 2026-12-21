@@ -1,0 +1,10 @@
+
+> desert-tomb-expedition@0.0.0 perform
+> node tools/perform.mjs
+
+PASS  camp_motion_clip | duration: 16.53 s (992 ticks @ 60 Hz) | endState: camp_tools_taken | headLeadRatio: 98.7% | minHeadHand: 0.508 m | pausesAlive: 2
+PASS  camp_motion_clip determinism | bit-identical across 992 ticks (seed=1922)
+PASS  whole_take first pass | finished=true (escape_canyon_mouth) | ticks: 29348 | duration: 489.13 s (8.15 min, 8m 09.1s) vs minPlayMinutes 10 min (600 s) | areas: [1, 2, 3, 4, 4a, 5, 6, 7, 8, 9]
+INFO  Named fallback applied (kit/03-METHOD.md, The performer): first pass was 110.87 s short of 600 s.
+PASS  whole_take fallback | finished=true (escape_canyon_mouth) | ticks: 39762 | duration: 662.70 s (11.04 min, 11m 02.7s) >= 600 s | areas: [1, 2, 3, 4, 4a, 5, 6, 7, 8, 9]
+PASS  Wrote /home/user/workspace/dte/out/work/perform/report.json

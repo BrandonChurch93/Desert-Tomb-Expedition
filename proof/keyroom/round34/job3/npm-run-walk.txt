@@ -1,0 +1,47 @@
+
+> desert-tomb-expedition@0.0.0 walk
+> node tools/walk.mjs
+
+PASS  Full route reached escape_canyon_mouth | ticks: 24532 | duration: 408.87 s (6.81 min, 6m 48.9s) | areas: [1, 2, 3, 4, 4a, 5, 6, 7, 8, 9]
+PASS  Set-back sb_ramp_dart ("a dart") -> state ramp_top @ [0, 0, 0] (cue U03, returnCue U06)
+PASS  Set-back sb_bridge_blade ("a blade on the bridge") -> state bridge_near_ledge @ [0, -3.5, -55] (cue U03, returnCue U06)
+PASS  Set-back sb_bridge_fall ("a fall from the bridge") -> state bridge_near_ledge @ [0, -3.5, -55] (cue U05, returnCue U06)
+PASS  Set-back sb_keyroom_ceiling ("the spiked ceiling") -> state keyroom_entry @ [0, -3.5, -65] (cue U04, returnCue U06)
+PASS  Set-back sb_gallery_scorpion ("the scorpion's strike") -> state gallery_entry @ [0, -3.5, -70.2] (cue U03, returnCue U06)
+PASS  Set-back sb_escape_burial ("the rising sand in the escape: the burial chamber") -> state escape_burial_start @ [-1.312, -3, -111.125] (cue U04, returnCue U06)
+PASS  Set-back sb_escape_gallery ("the rising sand in the escape: the gallery") -> state escape_gallery_start @ [0, -3.5, -104.5] (cue U04, returnCue U06)
+PASS  Set-back sb_escape_keyroom ("the rising sand in the escape: the key room") -> state escape_keyroom_start @ [0, -3.5, -70] (cue U04, returnCue U06)
+PASS  Set-back sb_escape_bridge_sand ("the rising sand in the escape: the bridge room") -> state escape_bridge_start @ [0, -3.5, -65] (cue U04, returnCue U06)
+PASS  Set-back sb_escape_bridge_fall ("the bridge breaking away under a walker who stops or turns back on it in the escape") -> state escape_bridge_start @ [0, -3.5, -65] (cue U05, returnCue U06)
+PASS  Set-back sb_escape_pillars ("the rising sand in the escape: the hall of pillars") -> state escape_pillars_start @ [0, -3.5, -53] (cue U04, returnCue U06)
+PASS  Set-back sb_escape_ramp ("the rising sand in the escape: the ramp") -> state escape_ramp_start @ [0, -3.5, -28] (cue U04, returnCue U06)
+PASS  Door-seal gate blocked when tools missing: [torch, prybar, disc] -> messages: "Your torch is still at the camp." | "Your pry bar is still at the camp." | "Your sun disc is still at the camp."
+PASS  Door-seal gate opened with torch standing in door-seal iron holder, pry bar on belt loop, and sun disc fitted
+PASS  Escape [room_burial_stop] (burial / stops in room): Caught after 17.82 s, reset burial sand to 0.000 m
+PASS  Escape [room_burial_turn_back] (burial / turns back in room): Caught after 17.82 s, set back to burial point
+PASS  Escape [room_burial_quarter_speed] (burial / moves toward way out at 0.25x walk.walkSpeedMps): Reached escape_canyon_mouth with 0 catches, 0 falling-piece hits, tomb front collapsed behind (1.00)
+PASS  Escape [room_gallery_stop] (gallery / stops in room): Caught after 19.13 s, reset gallery sand to 0.000 m
+PASS  Escape [room_gallery_turn_back] (gallery / turns back in room): Caught after 24.10 s, set back to gallery point
+PASS  Escape [room_gallery_quarter_speed] (gallery / moves toward way out at 0.25x walk.walkSpeedMps): Reached escape_canyon_mouth with 0 catches, 0 falling-piece hits, tomb front collapsed behind (1.00)
+PASS  Escape [room_keyroom_stop] (keyroom / stops in room): Caught after 18.58 s, reset keyroom sand to 0.000 m
+PASS  Escape [room_keyroom_turn_back] (keyroom / turns back in room): Caught after 18.23 s, set back to keyroom point
+PASS  Escape [room_keyroom_quarter_speed] (keyroom / moves toward way out at 0.25x walk.walkSpeedMps): Reached escape_canyon_mouth with 0 catches, 0 falling-piece hits, tomb front collapsed behind (1.00)
+PASS  Escape [room_bridge_stop] (bridge / stops in room): Caught after 19.90 s, reset bridge sand to 0.000 m
+PASS  Escape [room_bridge_turn_back] (bridge / turns back in room): Caught after 21.30 s, set back to bridge point
+PASS  Escape [room_bridge_quarter_speed] (bridge / moves toward way out at 0.25x walk.walkSpeedMps): Reached escape_canyon_mouth with 0 catches, 0 falling-piece hits, tomb front collapsed behind (1.00)
+PASS  Escape [room_pillars_stop] (pillars / stops in room): Caught after 19.38 s, reset pillars sand to 0.000 m
+PASS  Escape [room_pillars_turn_back] (pillars / turns back in room): Caught after 12.32 s, set back to pillars point
+PASS  Escape [room_pillars_quarter_speed] (pillars / moves toward way out at 0.25x walk.walkSpeedMps): Reached escape_canyon_mouth with 0 catches, 0 falling-piece hits, tomb front collapsed behind (1.00)
+PASS  Escape [room_ramp_stop] (ramp / stops in room): Caught after 18.15 s, reset ramp sand to 0.000 m
+PASS  Escape [room_ramp_turn_back] (ramp / turns back in room): Caught after 29.00 s, set back to ramp point
+PASS  Escape [room_ramp_quarter_speed] (ramp / moves toward way out at 0.25x walk.walkSpeedMps): Reached escape_canyon_mouth with 0 catches, 0 falling-piece hits, tomb front collapsed behind (1.00)
+PASS  Escape [bridge_span_stop] (bridge / stops on bridge span): Fell with stone after 2.52 s, bridge whole & 4 blades hanging
+PASS  Escape [bridge_span_turn_back] (bridge / turns back on bridge span): Fell with stone after 2.52 s, bridge whole & 4 blades hanging
+PASS  Escape [doorway_burial_to_gallery] (burial->gallery / pass gallery point, turn back into burial and stop): Caught in burial -> set back to gallery [0, -3.5, -104.5]; gallery reset, burial sand stayed 1.65 m
+PASS  Escape [doorway_gallery_to_keyroom] (gallery->keyroom / pass keyroom point, turn back into gallery and stop): Caught in gallery -> set back to keyroom [0, -3.5, -70]; keyroom reset, gallery sand stayed 1.65 m
+PASS  Escape [doorway_keyroom_to_bridge] (keyroom->bridge / pass bridge point, turn back into keyroom and stop): Caught in keyroom -> set back to bridge [0, -3.5, -65]; bridge reset, keyroom sand stayed 1.65 m
+PASS  Escape [doorway_bridge_to_pillars] (bridge->pillars / pass pillars point, turn back into bridge and stop): Caught in bridge -> set back to pillars [0, -3.5, -53]; pillars reset, bridge sand stayed 1.65 m
+PASS  Escape [doorway_pillars_to_ramp] (pillars->ramp / pass ramp point, turn back into pillars and stop): Caught in pillars -> set back to ramp [0, -3.5, -28]; ramp reset, pillars sand stayed 1.65 m
+PASS  Escape [near_ledge_after_pillars_shaft_fall] (pillars / passes hall point, turns back and steps off near ledge where span was): Fell off near ledge -> set back to hall point [0, -3.5, -53], bridge behind stayed broken (5 segments)
+PASS  Escape [outside_doorway_never_caught] (outside / stops outside tomb doorway for 30 s): Never caught outside tomb doorway; tomb front collapsed behind (1.00)
+PASS  Escape [escape_tenth_speed_never_caught] (all / moves toward way out at 0.10x walk.walkSpeedMps (0.13 m/s)): Finished escape at 0.10x walkSpeedMps with 0 catches and 0 falling-piece hits

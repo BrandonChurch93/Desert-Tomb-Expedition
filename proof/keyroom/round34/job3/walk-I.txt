@@ -1,0 +1,17 @@
+WALK I: Dig Camp to the key room with the lit torch in hand; no state is seeded
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  on the far ledge: tick 9989 area 5 at [0.00, -3.50, -64.99] state bridge_extended set-backs 0; scattered false; 1: [0.73, -68.76] shown 1.00; 2: [-1.76, -67.91] shown 1.00; 3: [-1.31, -69.20] shown 1.00
+  two seconds on, still outside: scattered false; 1: [0.77, -68.74] shown 1.00; 2: [-1.74, -67.89] shown 1.00; 3: [-1.29, -69.19] shown 1.00
+  tick 10120: walker [0.10, -65.45]; 1: [0.76, -68.74] shown 1.00; 2: [-1.74, -67.89] shown 1.00; 3: [-1.30, -69.20] shown 1.00
+  scattered at tick 10133 (168.883 s; recorded 168.883 s), walker at [0.21, -66.01]
+  tick 10150: walker [0.44, -66.70]; 1: [1.24, -68.26] shown 1.00; 2: [-2.22, -68.37] shown 1.00; 3: [-1.80, -69.70] shown 1.00
+  tick 10180: walker [0.62, -67.62]; 1: [1.37, -68.13] shown 0.00; 2: [-2.57, -68.72] shown 0.59; 3: [-2.06, -69.96] shown 0.00
+  240 ticks on: tick 10349 area 6 at [-0.60, -3.50, -67.20] state bridge_extended set-backs 0; 1: [1.37, -68.13] shown 0.00; 2: [-2.57, -68.72] shown 0.00; 3: [-2.06, -69.96] shown 0.00
+  the last one was gone 0.87 s after the light came in; nearest any came to him while drawn 0.796 m; tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  press -> take_key (Took tomb key — room trap triggered)
+  press -> jam_gears (Jammed key room gears with pry bar)
+  press -> light_keyroom_torch (Lit key room wall torch (Wall torch, right wall))
+  key taken true; prompts []
+  press -> light_keyroom_torch (Lit key room wall torch (Wall torch, far wall))
+  left to the gallery: true; tick 10850 area 7 at [-0.00, -3.50, -71.38] state keyroom_unlocked set-backs 0; scattered true
