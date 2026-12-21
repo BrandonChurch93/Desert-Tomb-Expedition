@@ -1,0 +1,160 @@
+{
+ "present far fist (installed)": {
+  "flame light: height over the torch place m, share, how high it stands seen from here (deg; minus: below)": [
+   [
+    -0.03,
+    0.22,
+    -11.158
+   ],
+   [
+    0.14,
+    0.3,
+    -5.851
+   ],
+   [
+    0.31,
+    0.28,
+    -0.442
+   ],
+   [
+    0.47,
+    0.2,
+    4.658
+   ]
+  ],
+  "direct term of a face turned straight up": 0.005,
+  "of a face turned at the flames": 0.306,
+  "up as a share of that": 0.016
+ },
+ "present near fist (installed)": {
+  "flame light: height over the torch place m, share, how high it stands seen from here (deg; minus: below)": [
+   [
+    -0.03,
+    0.22,
+    -9.803
+   ],
+   [
+    0.14,
+    0.3,
+    -5.277
+   ],
+   [
+    0.31,
+    0.28,
+    -0.684
+   ],
+   [
+    0.47,
+    0.2,
+    3.648
+   ]
+  ],
+  "direct term of a face turned straight up": 0.003,
+  "of a face turned at the flames": 0.221,
+  "up as a share of that": 0.013
+ },
+ "old far hand": {
+  "flame light: height over the torch place m, share, how high it stands seen from here (deg; minus: below)": [
+   [
+    -0.03,
+    0.22,
+    -8.622
+   ],
+   [
+    0.14,
+    0.3,
+    -3.525
+   ],
+   [
+    0.31,
+    0.28,
+    1.629
+   ],
+   [
+    0.47,
+    0.2,
+    6.457
+   ]
+  ],
+  "direct term of a face turned straight up": 0.008,
+  "of a face turned at the flames": 0.277,
+  "up as a share of that": 0.03,
+  "points": 2906,
+  "lookups reading no light": 1277,
+  "shut in within 3 cm along the baked normal: of the dark lookups, of the lit ones": [
+   0.558,
+   0.292
+  ],
+  "within 10 cm: of the dark, of the lit": [
+   0.821,
+   0.475
+  ],
+  "of the points shut in within 3 cm: share reading no light": 0.599,
+  "of the points open to 10 cm: share reading no light": 0.21,
+  "open points (to 10 cm): sheet light mean, facing up (> 0.3), the rest, torch side (z < -0.5)": [
+   0.576,
+   0.465,
+   0.632,
+   1.065
+  ],
+  "open and lit: facing up, the rest, torch side": [
+   0.563,
+   0.819,
+   1.411
+  ],
+  "distinct texels looked up": 1558,
+  "of them dark": 641
+ },
+ "old near hand": {
+  "flame light: height over the torch place m, share, how high it stands seen from here (deg; minus: below)": [
+   [
+    -0.03,
+    0.22,
+    -7.883
+   ],
+   [
+    0.14,
+    0.3,
+    -3.141
+   ],
+   [
+    0.31,
+    0.28,
+    1.645
+   ],
+   [
+    0.47,
+    0.2,
+    6.129
+   ]
+  ],
+  "direct term of a face turned straight up": 0.007,
+  "of a face turned at the flames": 0.239,
+  "up as a share of that": 0.029,
+  "points": 2921,
+  "lookups reading no light": 1981,
+  "shut in within 3 cm along the baked normal: of the dark lookups, of the lit ones": [
+   0.572,
+   0.277
+  ],
+  "within 10 cm: of the dark, of the lit": [
+   0.871,
+   0.472
+  ],
+  "of the points shut in within 3 cm: share reading no light": 0.813,
+  "of the points open to 10 cm: share reading no light": 0.34,
+  "open points (to 10 cm): sheet light mean, facing up (> 0.3), the rest, torch side (z < -0.5)": [
+   0.077,
+   0.112,
+   0.053,
+   0.233
+  ],
+  "open and lit: facing up, the rest, torch side": [
+   0.148,
+   0.09,
+   0.366
+  ],
+  "distinct texels looked up": 1581,
+  "of them dark": 1020
+ }
+}

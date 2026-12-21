@@ -1,0 +1,14 @@
+# King 1, round 40, details
+
+sha256 of each file of this round (branch `agent/king1-round34`). Loader blob: main 02156b1db47806df697e01af71897c06bf03a06a, round 39 8c4ae1e1fae71dfb8c7c4172422841535a360c3b, round 40 d1f58bb3e50425b781eb33a9fc07c976f954acc1.
+
+```
+8babe7e405bea0f436711f597b37e9e6ad383afc60f2a8ff5753d58d3e7bce7f  src/world/gallery/bay1/loader.ts
+7e813c5bee5854cccacfd1ff2da346945ff121fc809b1fca2fd645f6debab74d  src/world/gallery/bay1/loaderIdentity.test.ts
+af6ede12eec1aac68aabb814362328868e45e4761d69896fcfdae1702f30cdeb  reports/king1/round40-notes.md
+9049242e1d043b34c656f303f4b0202aa834f361008da4f47d2c492d1ecb0dfe  reports/king1/round40-logs/loader_main_to_r40.diff
+9b1f80c1081153a84272a95506ba51d049e7c0fde94816be1f68b37ac2ab1b54  reports/king1/round40-logs/loader_r39_to_r40.diff
+2f83890a6c86b81ac91575dab8f55ecb4ee8e08f1e759b98728bf0d978220579  reports/king1/round40-logs/regression_after.log
+8e1b687aa0ac44c00e77ede3651445cedd85a1729f20e0b23e1afe59c176293e  reports/king1/round40-logs/regression_before.log
+b95d28d299c5052b64b914fa0bf2caa1bd9e36a1d6109469db5df59ae4215d76  reports/king1/round40-logs/typecheck_after.log
+```

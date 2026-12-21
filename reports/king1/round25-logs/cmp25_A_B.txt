@@ -1,0 +1,14 @@
+parts 6 6 points [46845, 2121, 3541, 248, 794, 158] [46845, 2121, 3541, 248, 794, 158]
+middle line, nose (within 6 mm, height -0.09 to 0.03)      points     62  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+middle line, brow and forehead (0.03 to 0.14)              points     15  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+lips (within 45 mm, height -0.155 to -0.095)               points    639  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+cheeks and jaw (40 to 140 mm off the line, -0.21 to -0.03) points    667  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+eyes and brow (height 0.0 to 0.09, front)                  points   1400  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+neck (height -0.34 to -0.25)                               points    889  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+all below the neck (height under -0.34)                    points  22589  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+all of the first part                                      points  46845  moved over 0.2 mm:     0  median 0.00  p99 0.00  max 0.00 mm
+part 1: points 2121, max 0.000 mm
+part 2: points 3541, max 0.000 mm
+part 3: points 248, max 0.000 mm
+part 4: points 794, max 0.000 mm
+part 5: points 158, max 0.000 mm

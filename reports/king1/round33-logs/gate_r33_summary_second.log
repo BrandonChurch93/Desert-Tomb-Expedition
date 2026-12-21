@@ -1,0 +1,7 @@
+tree 6f74ebc48dcb1a61bce7e633b82677df8c2ef2f2 start 10:38:53
+git status public src pipeline before: 0 changed files
+build (dist from the committed tree, installed king) exit 0
+typecheck exit 0
+dist-check exit 0
+still-fresh exit 1
+end 10:41:30

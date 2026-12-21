@@ -1,0 +1,50 @@
+# King 1, round 35: details (sha256)
+
+Tools, data and logs of this round (`reports/king1/round35-logs/`), all made by code; nothing drawn.
+
+```
+083471856fdd9906b7dec3fafcc71228676a6b06def0e72581583480a10ce9e8  bake35.log
+47c3b9f6fc56891b76fd78d3923f18d18aefa8a4ff371dd4686f3bff02ea3cc7  bake35.py
+12c1b1e871dc04d084deede755125b9b7b3f069a51d9c686bbc4623e8bdea9b2  est35.log
+936eec22df81afce71d2fa9e014013fa6b81e8cd6203bd89df2bc1ca59a629de  est35.py
+0e42aeece1843f92d2f9dabaa0c61e16144e1441bf9d874750b156babe4ea9f6  geo35.log
+705e4af60a353a0cb150f88e9abb4c60b231f2ee2db844d5d83002aefd7633e7  geo35.py
+d86c32f4c32e7324bd6e8f1ffe088fbe2dae4f98517adc173af31e7f09059cf9  r35_bake.json
+6a2d701fccd6b80ec372b099a7f66c20ae833f3dde0680591a38f4522d220b1c  r35_est.json
+da8eb4381e9c3f9c8b6ba355a0c8e0616cd6d525a19883b5847ba9bffb65ed20  r35_geo.json
+4aedcd03b77cd016e1478f1472b6df54490cff041b52f5c43e5a924368e8a6c3  r35_seam.json
+e0736f27a79311a56aa2e15a440f4afcc2e082787ce41383fb3daab0a31b5d20  r35_src.json
+40e1219f47711ca0390fd63b72f21fbf310b0039e9a538e2dd43d791259e0394  r35_view.json
+91de08e80ea8c65b58837a203cecf80c34f6aa3e8657f3bb2cce81199a1f43af  seam35.py
+25a095c088cb49ba6e9f0711a74dd1f8e1080fd14f599c9d7e7b561bde3d5bc6  slips.txt
+242db3b1d8ed4ac76b2f1d58b0076ba3bdbca460b9e2d9b383a251809de4d8fc  src35.log
+1e625c74f39279a634ca730baf943b22cefca85e79215c4944cab9c0710afd4e  src35.py
+44f69b363f173e5c3e8783ccb3eab4d0ba9dc0aca3cb42492de9cebb87cd6a09  view35.log
+f7eb554db8c559d389edbe56ca5b07a4dc2cda15f2423c3544f707e090201f64  view35.py
+```
+
+Inputs read, none changed:
+
+```
+314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a  public/assets/gallery/bay1/king_left1.glb
+af521800e4cf7e7828a5f0d201166c7e0ece8ba1e6e231830eddb4cb8ef13e7c  public/assets/gallery/bay1/sheets.json
+3f7c94cee67811253968ed9e9a1680ef24cdb03bb4c5aeab9684584ede8132bc  public/assets/gallery/bay1/fires_left2_king1.png
+afc2fec0719685b83725c1d32f8afa00e08d2cae9be9c1ffd8054c06bb51cb06  public/assets/gallery/bay1/fires_left3_king1.png
+ff8ae5fc97669d6f28ae83b434eeae5ca05e5e82b7d1c9b42cc422497e54a802  public/assets/gallery/bay1/fires_left4_king1.png
+244189955b14ea9e30d931e7e8c1eb0b6af7d9fc22c23e8a99c083b6f55d359a  public/assets/gallery/bay1/fires_right2_king1.png
+81d076ccd7a6c58c8c9695769970c874e8401a1e9f990866c94ad37027c58248  public/assets/gallery/bay1/fires_right3_king1.png
+fdcc44f534c4c306eb3e7c32e334c3e5a79f8a3c3540d5a7650653fac58f1971  pipeline/kings/king1/paint_king1.py
+b76a83dd284e3035e202b2d0c247a12fb059ca8b8994e2279cd018d04c6455a0  pipeline/kings/king1/shape_king1.py
+000930e431ab7361679a3af5341f4bea46ddccf4c46a662d7a185109fd2b1da3  src/world/gallery/bay1/loader.ts
+9d15d068e44383207c373af46b5805fdc2da55610971328f1ee94ae15902eb3e  src/world/gallery/kings/surface.ts
+5c907eba7d0c23d9d2979b288846eebf551dc34a8332a8c7661dd5395cc8c96d  kit/04-LOOK.md
+fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e  world/layout.json
+(not in git, on this machine only:)
+cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd  out/work/king1/base/king_left1.glb
+6a0ab737a7f5a65792e74b0bd5965da1c61e6cc1043d8ae890b00175af4b7ce9  out/work/king1/base/sheets.json
+90ba4c92f4f6397f7f2b1aef20c3138815142da4a7c7481a2f75a59b31e2c853  out/work/king1/build/geom.npz
+31d3fea56bd4df22d7c316a532f644f3a570139bfef51a3d0b04031895568fb9  git show 028cdc88:pipeline/blender/look/bake_bay1_lightmap.py
+```
+
+Notes: `reports/king1/round35-notes.md`, sha256 31823b4f54f44b41845c75af57a35d9db0b4ff79aea4b345827094e0168758df.
+Checkpoints: `round35-hb1.md` (commit 1a1e18ae), `round35-hb2.md` (commit 97d4c7e7).

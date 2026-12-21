@@ -1,0 +1,32 @@
+{
+ "what": "TEST ONLY: far fist reads the near fist's baked light at the mirrored place",
+ "src": "out/work/king1/shape33/F3M2/king_left1.glb",
+ "src_sha256": "aaa580dc5215b656db0fefc34f050c692960be1698b5f8c23dd6c26fbef495a9",
+ "out": "out/work/king1/shape33/Flit/king_left1.glb",
+ "out_sha256": "1db9b432da5593b77346d9ec57ee7d5a56d42b017654186cfa007fec133201e3",
+ "out_bytes": 4006252,
+ "points_before": 39166,
+ "points_after": 57442,
+ "far_fist_triangles_relit": 6092,
+ "near_fist_triangles": 6092,
+ "mirror_normal": [
+  -0.598,
+  0.011,
+  0.801
+ ],
+ "mirror_through": [
+  -3.435,
+  -0.694,
+  -75.399
+ ],
+ "distance_to_matched_near_triangle_mm_q50_q90_max": [
+  8.9,
+  26.0,
+  72.7
+ ],
+ "first_points_equal_bytes_every_attribute": true,
+ "triangle_corners_equal_but_second_uv": true,
+ "triangles_outside_far_fist_equal": true,
+ "second_uv_equal_outside_far_fist": true,
+ "other_pieces_equal": true
+}

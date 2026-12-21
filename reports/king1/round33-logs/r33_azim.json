@@ -1,0 +1,306 @@
+{
+ "Fplain": {
+  "p2": {
+   "far fist": {
+    "px_mirroring_above": 624,
+    "mirrored_x_median": 0.2,
+    "mirrored_z_median": 0.04,
+    "mirrored_up_median": 0.86,
+    "normal_up_median": 0.55,
+    "normal_x_median": 0.58,
+    "normal_z_median": 0.59,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 154,
+     "L50": 35.6
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 149,
+     "L50": 35.5
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 321,
+     "L50": 47.3
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 446,
+     "L50": 37.1
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 178,
+     "L50": 50.6
+    }
+   },
+   "near fist": {
+    "px_mirroring_above": 411,
+    "mirrored_x_median": 0.08,
+    "mirrored_z_median": -0.43,
+    "mirrored_up_median": 0.48,
+    "normal_up_median": 0.26,
+    "normal_x_median": 0.82,
+    "normal_z_median": 0.25,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 91,
+     "L50": 67.8
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 171,
+     "L50": 68.7
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 149,
+     "L50": 65.5
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 109,
+     "L50": 70.9
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 302,
+     "L50": 65.5
+    }
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px_mirroring_above": 556,
+    "mirrored_x_median": 0.02,
+    "mirrored_z_median": 0.22,
+    "mirrored_up_median": 0.86,
+    "normal_up_median": 0.5,
+    "normal_x_median": 0.68,
+    "normal_z_median": 0.54,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 152,
+     "L50": 42.6
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 212,
+     "L50": 39.9
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 192,
+     "L50": 54.1
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 365,
+     "L50": 41.5
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 191,
+     "L50": 54.1
+    }
+   },
+   "near fist": {
+    "px_mirroring_above": 429,
+    "mirrored_x_median": 0.28,
+    "mirrored_z_median": -0.48,
+    "mirrored_up_median": 0.58,
+    "normal_up_median": 0.24,
+    "normal_x_median": 0.88,
+    "normal_z_median": -0.05,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 112,
+     "L50": 66.7
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 88,
+     "L50": 68.6
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 229,
+     "L50": 65.7
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 90,
+     "L50": 74.6
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 339,
+     "L50": 64.1
+    }
+   }
+  }
+ },
+ "C": {
+  "p2": {
+   "far fist": {
+    "px_mirroring_above": 904,
+    "mirrored_x_median": 0.1,
+    "mirrored_z_median": -0.11,
+    "mirrored_up_median": 0.73,
+    "normal_up_median": 0.5,
+    "normal_x_median": 0.62,
+    "normal_z_median": 0.56,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 249,
+     "L50": 34.0
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 361,
+     "L50": 37.5
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 294,
+     "L50": 43.7
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 500,
+     "L50": 36.2
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 404,
+     "L50": 44.7
+    }
+   },
+   "near fist": {
+    "px_mirroring_above": 861,
+    "mirrored_x_median": 0.25,
+    "mirrored_z_median": -0.37,
+    "mirrored_up_median": 0.52,
+    "normal_up_median": 0.27,
+    "normal_x_median": 0.82,
+    "normal_z_median": 0.34,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 282,
+     "L50": 57.3
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 117,
+     "L50": 58.4
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 462,
+     "L50": 48.5
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 166,
+     "L50": 59.5
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 695,
+     "L50": 51.3
+    }
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px_mirroring_above": 901,
+    "mirrored_x_median": 0.01,
+    "mirrored_z_median": -0.2,
+    "mirrored_up_median": 0.75,
+    "normal_up_median": 0.47,
+    "normal_x_median": 0.77,
+    "normal_z_median": 0.25,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 295,
+     "L50": 37.8
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 324,
+     "L50": 38.9
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 282,
+     "L50": 50.8
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 528,
+     "L50": 39.0
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 373,
+     "L50": 51.0
+    }
+   },
+   "near fist": {
+    "px_mirroring_above": 854,
+    "mirrored_x_median": 0.4,
+    "mirrored_z_median": -0.13,
+    "mirrored_up_median": 0.65,
+    "normal_up_median": 0.26,
+    "normal_x_median": 0.86,
+    "normal_z_median": 0.21,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 174,
+     "L50": 54.0
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 160,
+     "L50": 59.1
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 520,
+     "L50": 51.9
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 334,
+     "L50": 58.7
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 520,
+     "L50": 50.5
+    }
+   }
+  },
+  "t2": {
+   "far fist": {
+    "px_mirroring_above": 1177,
+    "mirrored_x_median": -0.03,
+    "mirrored_z_median": 0.02,
+    "mirrored_up_median": 0.8,
+    "normal_up_median": 0.48,
+    "normal_x_median": 0.8,
+    "normal_z_median": 0.1,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 370,
+     "L50": 44.0
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 468,
+     "L50": 41.6
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 339,
+     "L50": 56.7
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 827,
+     "L50": 43.7
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 350,
+     "L50": 54.2
+    }
+   },
+   "near fist": {
+    "px_mirroring_above": 1063,
+    "mirrored_x_median": 0.31,
+    "mirrored_z_median": -0.02,
+    "mirrored_up_median": 0.72,
+    "normal_up_median": 0.26,
+    "normal_x_median": 0.88,
+    "normal_z_median": -0.04,
+    "toward the wall (mirrored x < -0.2)": {
+     "px": 165,
+     "L50": 56.9
+    },
+    "neither (|mirrored x| <= 0.2)": {
+     "px": 214,
+     "L50": 59.2
+    },
+    "over the aisle (mirrored x > 0.2)": {
+     "px": 684,
+     "L50": 52.9
+    },
+    "steeply up (mirrored up > 0.7)": {
+     "px": 646,
+     "L50": 54.7
+    },
+    "gently up (0.3 to 0.7)": {
+     "px": 417,
+     "L50": 54.0
+    }
+   }
+  }
+ }
+}

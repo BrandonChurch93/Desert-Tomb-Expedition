@@ -1,0 +1,5 @@
+- UNKNOWN: whether the lead reads the remaining light on the lower lip as the stripe or as the lip's own highlight. MEASURED: in clay at the gallery camera the line under the parting falls from 8.5 to 5.2 L* per pixel and no pixel stays over 6; in gold the step falls from 23.0 to 17.4 and the lip still carries a highlight, broader and dimmer.
+- UNKNOWN: how the mouth reads once the upper lip's lower rim (above the parting, outside this brief, 10.9 degrees per mm) is eased the same way. Not tried.
+- UNKNOWN: the look under the film's own flicker; the torch pass holds the flame's flicker still (no tick is stepped) and moves the torch only.
+- UNKNOWN: the cause of the freshness test's one-pixel difference under load (as round 26).
+- Not done, by the brief: no score, no acceptance, no install. The trial glb and the satin sheet lie under `out/work/king1/shape27/` (git ignores it); their sha256 are in this file; both are re-made exactly by the two scripts from the installed files.

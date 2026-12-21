@@ -1,0 +1,1162 @@
+{
+ "shape27/C/king_left1.glb | passing z -68.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 689.9,
+   "seen px": 421.7,
+   "hidden share": 0.389,
+   "hidden by": {
+    "skin (arms, chest, head)": 172.6,
+    "other pieces of the king": 95.6
+   },
+   "along its outline (share)": {
+    "not the king": 0.544,
+    "far rod and disc": 0.017,
+    "skin (arms, chest, head)": 0.177,
+    "other pieces of the king": 0.262
+   },
+   "box w x h px": [
+    28.2,
+    33.5
+   ],
+   "centre in frame px": [
+    379.4,
+    273.3
+   ]
+  },
+  "near fist z+": {
+   "free px": 631.3,
+   "seen px": 458.9,
+   "hidden share": 0.273,
+   "hidden by": {
+    "near rod and disc": 1.9,
+    "skin (arms, chest, head)": 169.3,
+    "other pieces of the king": 1.2
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.032,
+    "skin (arms, chest, head)": 0.839,
+    "other pieces of the king": 0.128
+   },
+   "box w x h px": [
+    19.7,
+    31.7
+   ],
+   "centre in frame px": [
+    349.3,
+    270.3
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | passing z -69.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 964.6,
+   "seen px": 609.7,
+   "hidden share": 0.368,
+   "hidden by": {
+    "skin (arms, chest, head)": 219.2,
+    "other pieces of the king": 135.8
+   },
+   "along its outline (share)": {
+    "not the king": 0.502,
+    "far rod and disc": 0.017,
+    "skin (arms, chest, head)": 0.218,
+    "other pieces of the king": 0.264
+   },
+   "box w x h px": [
+    33.8,
+    39.3
+   ],
+   "centre in frame px": [
+    330.5,
+    255.9
+   ]
+  },
+  "near fist z+": {
+   "free px": 904.1,
+   "seen px": 676.2,
+   "hidden share": 0.252,
+   "hidden by": {
+    "near rod and disc": 2.1,
+    "skin (arms, chest, head)": 223.6,
+    "other pieces of the king": 2.2
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.029,
+    "skin (arms, chest, head)": 0.845,
+    "other pieces of the king": 0.126
+   },
+   "box w x h px": [
+    24.8,
+    37.0
+   ],
+   "centre in frame px": [
+    292.5,
+    250.9
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | passing z -70.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1443.6,
+   "seen px": 953.8,
+   "hidden share": 0.339,
+   "hidden by": {
+    "skin (arms, chest, head)": 280.9,
+    "other pieces of the king": 208.9
+   },
+   "along its outline (share)": {
+    "not the king": 0.455,
+    "far rod and disc": 0.017,
+    "skin (arms, chest, head)": 0.249,
+    "other pieces of the king": 0.279
+   },
+   "box w x h px": [
+    42.3,
+    46.7
+   ],
+   "centre in frame px": [
+    262.7,
+    231.9
+   ]
+  },
+  "near fist z+": {
+   "free px": 1406.8,
+   "seen px": 1082.9,
+   "hidden share": 0.23,
+   "hidden by": {
+    "near rod and disc": 1.8,
+    "skin (arms, chest, head)": 318.1,
+    "other pieces of the king": 3.9
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.023,
+    "skin (arms, chest, head)": 0.855,
+    "other pieces of the king": 0.122
+   },
+   "box w x h px": [
+    33.2,
+    44.3
+   ],
+   "centre in frame px": [
+    212.3,
+    223.3
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | passing z -71.3": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 2255.3,
+   "seen px": 1565.9,
+   "hidden share": 0.306,
+   "hidden by": {
+    "skin (arms, chest, head)": 348.3,
+    "other pieces of the king": 341.1
+   },
+   "along its outline (share)": {
+    "not the king": 0.401,
+    "far rod and disc": 0.017,
+    "skin (arms, chest, head)": 0.331,
+    "other pieces of the king": 0.252
+   },
+   "box w x h px": [
+    54.5,
+    56.3
+   ],
+   "centre in frame px": [
+    174.3,
+    200.7
+   ]
+  },
+  "near fist z+": {
+   "free px": 2352.5,
+   "seen px": 1841.5,
+   "hidden share": 0.217,
+   "hidden by": {
+    "near rod and disc": 0.9,
+    "skin (arms, chest, head)": 503.0,
+    "other pieces of the king": 7.1
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.019,
+    "skin (arms, chest, head)": 0.865,
+    "other pieces of the king": 0.116
+   },
+   "box w x h px": [
+    46.0,
+    54.5
+   ],
+   "centre in frame px": [
+    105.1,
+    186.5
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | passing z -71.9": {
+  "both fists whole in frame": false,
+  "far fist z-": {
+   "free px": 3252.4,
+   "seen px": 2347.0,
+   "hidden share": 0.278,
+   "hidden by": {
+    "skin (arms, chest, head)": 401.4,
+    "other pieces of the king": 504.0
+   },
+   "along its outline (share)": {
+    "not the king": 0.348,
+    "far rod and disc": 0.016,
+    "skin (arms, chest, head)": 0.392,
+    "other pieces of the king": 0.243
+   },
+   "box w x h px": [
+    67.3,
+    65.2
+   ],
+   "centre in frame px": [
+    91.0,
+    171.3
+   ]
+  },
+  "near fist z+": {
+   "free px": 3626.9,
+   "seen px": 2845.7,
+   "hidden share": 0.215,
+   "hidden by": {
+    "skin (arms, chest, head)": 769.0,
+    "other pieces of the king": 12.3
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.019,
+    "skin (arms, chest, head)": 0.866,
+    "other pieces of the king": 0.116
+   },
+   "box w x h px": [
+    60.3,
+    64.0
+   ],
+   "centre in frame px": [
+    1.4,
+    150.7
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | turned to the king z -71.3": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1080.4,
+   "seen px": 757.3,
+   "hidden share": 0.299,
+   "hidden by": {
+    "skin (arms, chest, head)": 161.4,
+    "other pieces of the king": 161.7
+   },
+   "along its outline (share)": {
+    "not the king": 0.415,
+    "far rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.324,
+    "other pieces of the king": 0.246
+   },
+   "box w x h px": [
+    33.3,
+    44.8
+   ],
+   "centre in frame px": [
+    708.3,
+    239.9
+   ]
+  },
+  "near fist z+": {
+   "free px": 968.8,
+   "seen px": 757.0,
+   "hidden share": 0.219,
+   "hidden by": {
+    "near rod and disc": 0.4,
+    "skin (arms, chest, head)": 208.2,
+    "other pieces of the king": 3.2
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.02,
+    "skin (arms, chest, head)": 0.862,
+    "other pieces of the king": 0.117
+   },
+   "box w x h px": [
+    25.5,
+    40.3
+   ],
+   "centre in frame px": [
+    667.8,
+    236.8
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | turned to the king z -72.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1478.7,
+   "seen px": 1119.2,
+   "hidden share": 0.243,
+   "hidden by": {
+    "skin (arms, chest, head)": 133.1,
+    "other pieces of the king": 226.4
+   },
+   "along its outline (share)": {
+    "not the king": 0.351,
+    "far rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.407,
+    "other pieces of the king": 0.228
+   },
+   "box w x h px": [
+    38.7,
+    52.8
+   ],
+   "centre in frame px": [
+    712.7,
+    215.6
+   ]
+  },
+  "near fist z+": {
+   "free px": 1377.8,
+   "seen px": 1074.8,
+   "hidden share": 0.22,
+   "hidden by": {
+    "skin (arms, chest, head)": 297.7,
+    "other pieces of the king": 5.4
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.019,
+    "skin (arms, chest, head)": 0.858,
+    "other pieces of the king": 0.123
+   },
+   "box w x h px": [
+    31.0,
+    46.7
+   ],
+   "centre in frame px": [
+    663.0,
+    211.7
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | turned to the king z -73.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1927.7,
+   "seen px": 1569.1,
+   "hidden share": 0.186,
+   "hidden by": {
+    "skin (arms, chest, head)": 63.0,
+    "other pieces of the king": 295.6
+   },
+   "along its outline (share)": {
+    "not the king": 0.197,
+    "far rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.512,
+    "other pieces of the king": 0.276
+   },
+   "box w x h px": [
+    42.8,
+    61.2
+   ],
+   "centre in frame px": [
+    715.7,
+    190.5
+   ]
+  },
+  "near fist z+": {
+   "free px": 1867.1,
+   "seen px": 1421.2,
+   "hidden share": 0.239,
+   "hidden by": {
+    "skin (arms, chest, head)": 438.2,
+    "other pieces of the king": 7.7
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.017,
+    "skin (arms, chest, head)": 0.847,
+    "other pieces of the king": 0.136
+   },
+   "box w x h px": [
+    36.0,
+    53.3
+   ],
+   "centre in frame px": [
+    657.4,
+    186.9
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | turned to the king z -74.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 2341.8,
+   "seen px": 2054.1,
+   "hidden share": 0.123,
+   "hidden by": {
+    "skin (arms, chest, head)": 2.6,
+    "other pieces of the king": 285.1
+   },
+   "along its outline (share)": {
+    "not the king": 0.042,
+    "far rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.649,
+    "other pieces of the king": 0.295
+   },
+   "box w x h px": [
+    48.3,
+    69.3
+   ],
+   "centre in frame px": [
+    715.2,
+    167.9
+   ]
+  },
+  "near fist z+": {
+   "free px": 2348.2,
+   "seen px": 1685.7,
+   "hidden share": 0.282,
+   "hidden by": {
+    "skin (arms, chest, head)": 649.8,
+    "other pieces of the king": 12.7
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.819,
+    "other pieces of the king": 0.166
+   },
+   "box w x h px": [
+    42.5,
+    59.0
+   ],
+   "centre in frame px": [
+    652.5,
+    166.0
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | turned to the king z -75.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 2508.5,
+   "seen px": 2338.9,
+   "hidden share": 0.068,
+   "hidden by": {
+    "skin (arms, chest, head)": 1.6,
+    "other pieces of the king": 168.1
+   },
+   "along its outline (share)": {
+    "far rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.678,
+    "other pieces of the king": 0.307
+   },
+   "box w x h px": [
+    48.0,
+    74.7
+   ],
+   "centre in frame px": [
+    708.6,
+    157.3
+   ]
+  },
+  "near fist z+": {
+   "free px": 2542.1,
+   "seen px": 1639.2,
+   "hidden share": 0.355,
+   "hidden by": {
+    "skin (arms, chest, head)": 877.9,
+    "other pieces of the king": 25.0
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.786,
+    "other pieces of the king": 0.198
+   },
+   "box w x h px": [
+    47.3,
+    59.7
+   ],
+   "centre in frame px": [
+    651.2,
+    157.1
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | turned to the king z -76.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 2325.0,
+   "seen px": 2244.5,
+   "hidden share": 0.035,
+   "hidden by": {
+    "skin (arms, chest, head)": 3.9,
+    "other pieces of the king": 76.6
+   },
+   "along its outline (share)": {
+    "near fist z+": 0.061,
+    "far rod and disc": 0.014,
+    "skin (arms, chest, head)": 0.581,
+    "other pieces of the king": 0.344
+   },
+   "box w x h px": [
+    47.2,
+    74.2
+   ],
+   "centre in frame px": [
+    696.7,
+    165.1
+   ]
+  },
+  "near fist z+": {
+   "free px": 2308.8,
+   "seen px": 1166.8,
+   "hidden share": 0.495,
+   "hidden by": {
+    "far fist z-": 81.2,
+    "skin (arms, chest, head)": 743.8,
+    "other pieces of the king": 317.0
+   },
+   "along its outline (share)": {
+    "far fist z-": 0.072,
+    "near rod and disc": 0.015,
+    "skin (arms, chest, head)": 0.611,
+    "other pieces of the king": 0.302
+   },
+   "box w x h px": [
+    41.7,
+    52.2
+   ],
+   "centre in frame px": [
+    652.7,
+    164.5
+   ]
+  }
+ },
+ "shape27/C/king_left1.glb | turned to the king z -77.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1893.2,
+   "seen px": 1854.2,
+   "hidden share": 0.021,
+   "hidden by": {
+    "skin (arms, chest, head)": 2.3,
+    "other pieces of the king": 36.7
+   },
+   "along its outline (share)": {
+    "near fist z+": 0.119,
+    "far rod and disc": 0.018,
+    "skin (arms, chest, head)": 0.557,
+    "other pieces of the king": 0.306
+   },
+   "box w x h px": [
+    45.2,
+    68.0
+   ],
+   "centre in frame px": [
+    685.5,
+    187.3
+   ]
+  },
+  "near fist z+": {
+   "free px": 1878.1,
+   "seen px": 629.1,
+   "hidden share": 0.665,
+   "hidden by": {
+    "far fist z-": 543.9,
+    "skin (arms, chest, head)": 393.8,
+    "other pieces of the king": 311.4
+   },
+   "along its outline (share)": {
+    "far fist z-": 0.181,
+    "near rod and disc": 0.02,
+    "skin (arms, chest, head)": 0.561,
+    "other pieces of the king": 0.238
+   },
+   "box w x h px": [
+    30.0,
+    55.0
+   ],
+   "centre in frame px": [
+    654.8,
+    184.7
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | passing z -68.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 433.9,
+   "seen px": 213.8,
+   "hidden share": 0.507,
+   "hidden by": {
+    "skin (arms, chest, head)": 149.1,
+    "other pieces of the king": 71.0
+   },
+   "along its outline (share)": {
+    "not the king": 0.571,
+    "far rod and disc": 0.024,
+    "skin (arms, chest, head)": 0.102,
+    "other pieces of the king": 0.303
+   },
+   "box w x h px": [
+    21.8,
+    23.2
+   ],
+   "centre in frame px": [
+    381.3,
+    277.0
+   ]
+  },
+  "near fist z+": {
+   "free px": 389.1,
+   "seen px": 263.6,
+   "hidden share": 0.323,
+   "hidden by": {
+    "skin (arms, chest, head)": 124.6,
+    "other pieces of the king": 0.8
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.033,
+    "skin (arms, chest, head)": 0.9,
+    "other pieces of the king": 0.067
+   },
+   "box w x h px": [
+    16.7,
+    23.0
+   ],
+   "centre in frame px": [
+    350.8,
+    274.1
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | passing z -69.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 604.6,
+   "seen px": 308.5,
+   "hidden share": 0.49,
+   "hidden by": {
+    "skin (arms, chest, head)": 190.9,
+    "other pieces of the king": 105.1
+   },
+   "along its outline (share)": {
+    "not the king": 0.505,
+    "far rod and disc": 0.022,
+    "skin (arms, chest, head)": 0.184,
+    "other pieces of the king": 0.29
+   },
+   "box w x h px": [
+    26.2,
+    27.8
+   ],
+   "centre in frame px": [
+    332.5,
+    260.0
+   ]
+  },
+  "near fist z+": {
+   "free px": 557.3,
+   "seen px": 385.5,
+   "hidden share": 0.308,
+   "hidden by": {
+    "skin (arms, chest, head)": 169.8,
+    "other pieces of the king": 2.0
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.033,
+    "skin (arms, chest, head)": 0.905,
+    "other pieces of the king": 0.062
+   },
+   "box w x h px": [
+    21.2,
+    26.7
+   ],
+   "centre in frame px": [
+    294.5,
+    255.4
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | passing z -70.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 899.4,
+   "seen px": 482.0,
+   "hidden share": 0.464,
+   "hidden by": {
+    "skin (arms, chest, head)": 248.6,
+    "other pieces of the king": 168.8
+   },
+   "along its outline (share)": {
+    "not the king": 0.415,
+    "far rod and disc": 0.021,
+    "skin (arms, chest, head)": 0.292,
+    "other pieces of the king": 0.272
+   },
+   "box w x h px": [
+    32.8,
+    33.7
+   ],
+   "centre in frame px": [
+    264.4,
+    236.6
+   ]
+  },
+  "near fist z+": {
+   "free px": 866.0,
+   "seen px": 611.2,
+   "hidden share": 0.294,
+   "hidden by": {
+    "skin (arms, chest, head)": 250.3,
+    "other pieces of the king": 4.4
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.033,
+    "skin (arms, chest, head)": 0.913,
+    "other pieces of the king": 0.054
+   },
+   "box w x h px": [
+    27.8,
+    32.0
+   ],
+   "centre in frame px": [
+    215.0,
+    228.8
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | passing z -71.3": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1407.7,
+   "seen px": 798.6,
+   "hidden share": 0.433,
+   "hidden by": {
+    "skin (arms, chest, head)": 325.1,
+    "other pieces of the king": 284.1
+   },
+   "along its outline (share)": {
+    "not the king": 0.322,
+    "far rod and disc": 0.021,
+    "skin (arms, chest, head)": 0.391,
+    "other pieces of the king": 0.266
+   },
+   "box w x h px": [
+    42.5,
+    40.8
+   ],
+   "centre in frame px": [
+    175.4,
+    206.4
+   ]
+  },
+  "near fist z+": {
+   "free px": 1428.8,
+   "seen px": 1025.0,
+   "hidden share": 0.283,
+   "hidden by": {
+    "skin (arms, chest, head)": 396.4,
+    "other pieces of the king": 7.3
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.033,
+    "skin (arms, chest, head)": 0.922,
+    "other pieces of the king": 0.045
+   },
+   "box w x h px": [
+    39.2,
+    39.0
+   ],
+   "centre in frame px": [
+    109.0,
+    193.3
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | passing z -71.9": {
+  "both fists whole in frame": false,
+  "far fist z-": {
+   "free px": 2025.3,
+   "seen px": 1202.8,
+   "hidden share": 0.406,
+   "hidden by": {
+    "skin (arms, chest, head)": 392.1,
+    "other pieces of the king": 430.4
+   },
+   "along its outline (share)": {
+    "not the king": 0.243,
+    "far rod and disc": 0.021,
+    "skin (arms, chest, head)": 0.471,
+    "other pieces of the king": 0.265
+   },
+   "box w x h px": [
+    52.8,
+    47.7
+   ],
+   "centre in frame px": [
+    91.3,
+    177.9
+   ]
+  },
+  "near fist z+": {
+   "free px": 2167.9,
+   "seen px": 1563.9,
+   "hidden share": 0.279,
+   "hidden by": {
+    "skin (arms, chest, head)": 594.5,
+    "other pieces of the king": 9.5
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.034,
+    "skin (arms, chest, head)": 0.925,
+    "other pieces of the king": 0.041
+   },
+   "box w x h px": [
+    51.8,
+    45.5
+   ],
+   "centre in frame px": [
+    6.6,
+    159.0
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | turned to the king z -71.3": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 672.7,
+   "seen px": 387.0,
+   "hidden share": 0.425,
+   "hidden by": {
+    "skin (arms, chest, head)": 150.9,
+    "other pieces of the king": 134.7
+   },
+   "along its outline (share)": {
+    "not the king": 0.342,
+    "far rod and disc": 0.02,
+    "skin (arms, chest, head)": 0.383,
+    "other pieces of the king": 0.256
+   },
+   "box w x h px": [
+    26.0,
+    33.3
+   ],
+   "centre in frame px": [
+    708.9,
+    244.2
+   ]
+  },
+  "near fist z+": {
+   "free px": 592.6,
+   "seen px": 424.9,
+   "hidden share": 0.283,
+   "hidden by": {
+    "skin (arms, chest, head)": 164.5,
+    "other pieces of the king": 3.2
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.034,
+    "skin (arms, chest, head)": 0.918,
+    "other pieces of the king": 0.048
+   },
+   "box w x h px": [
+    21.7,
+    29.3
+   ],
+   "centre in frame px": [
+    669.9,
+    241.5
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | turned to the king z -72.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 912.8,
+   "seen px": 577.2,
+   "hidden share": 0.368,
+   "hidden by": {
+    "skin (arms, chest, head)": 136.8,
+    "other pieces of the king": 198.8
+   },
+   "along its outline (share)": {
+    "not the king": 0.221,
+    "far rod and disc": 0.018,
+    "skin (arms, chest, head)": 0.51,
+    "other pieces of the king": 0.25
+   },
+   "box w x h px": [
+    30.3,
+    39.8
+   ],
+   "centre in frame px": [
+    712.1,
+    220.7
+   ]
+  },
+  "near fist z+": {
+   "free px": 826.4,
+   "seen px": 591.1,
+   "hidden share": 0.285,
+   "hidden by": {
+    "skin (arms, chest, head)": 232.4,
+    "other pieces of the king": 3.0
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.03,
+    "skin (arms, chest, head)": 0.935,
+    "other pieces of the king": 0.035
+   },
+   "box w x h px": [
+    27.2,
+    33.5
+   ],
+   "centre in frame px": [
+    665.7,
+    217.1
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | turned to the king z -73.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1189.2,
+   "seen px": 832.6,
+   "hidden share": 0.3,
+   "hidden by": {
+    "skin (arms, chest, head)": 84.2,
+    "other pieces of the king": 272.5
+   },
+   "along its outline (share)": {
+    "not the king": 0.007,
+    "far rod and disc": 0.019,
+    "skin (arms, chest, head)": 0.705,
+    "other pieces of the king": 0.269
+   },
+   "box w x h px": [
+    34.5,
+    46.8
+   ],
+   "centre in frame px": [
+    713.8,
+    196.6
+   ]
+  },
+  "near fist z+": {
+   "free px": 1113.7,
+   "seen px": 747.9,
+   "hidden share": 0.328,
+   "hidden by": {
+    "skin (arms, chest, head)": 365.4,
+    "other pieces of the king": 0.4
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.026,
+    "skin (arms, chest, head)": 0.971,
+    "other pieces of the king": 0.004
+   },
+   "box w x h px": [
+    32.7,
+    37.5
+   ],
+   "centre in frame px": [
+    660.6,
+    193.0
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | turned to the king z -74.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1455.8,
+   "seen px": 1143.9,
+   "hidden share": 0.214,
+   "hidden by": {
+    "skin (arms, chest, head)": 19.2,
+    "other pieces of the king": 292.6
+   },
+   "along its outline (share)": {
+    "far rod and disc": 0.018,
+    "skin (arms, chest, head)": 0.608,
+    "other pieces of the king": 0.375
+   },
+   "box w x h px": [
+    38.5,
+    54.3
+   ],
+   "centre in frame px": [
+    711.7,
+    174.7
+   ]
+  },
+  "near fist z+": {
+   "free px": 1391.6,
+   "seen px": 815.2,
+   "hidden share": 0.414,
+   "hidden by": {
+    "skin (arms, chest, head)": 576.3
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.023,
+    "skin (arms, chest, head)": 0.977
+   },
+   "box w x h px": [
+    36.5,
+    39.8
+   ],
+   "centre in frame px": [
+    655.4,
+    172.5
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | turned to the king z -75.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1579.1,
+   "seen px": 1368.1,
+   "hidden share": 0.134,
+   "hidden by": {
+    "skin (arms, chest, head)": 5.1,
+    "other pieces of the king": 206.0
+   },
+   "along its outline (share)": {
+    "far rod and disc": 0.017,
+    "skin (arms, chest, head)": 0.683,
+    "other pieces of the king": 0.3
+   },
+   "box w x h px": [
+    39.5,
+    59.2
+   ],
+   "centre in frame px": [
+    703.4,
+    164.1
+   ]
+  },
+  "near fist z+": {
+   "free px": 1483.6,
+   "seen px": 684.8,
+   "hidden share": 0.538,
+   "hidden by": {
+    "skin (arms, chest, head)": 751.8,
+    "other pieces of the king": 46.9
+   },
+   "along its outline (share)": {
+    "near rod and disc": 0.024,
+    "skin (arms, chest, head)": 0.908,
+    "other pieces of the king": 0.068
+   },
+   "box w x h px": [
+    36.5,
+    36.3
+   ],
+   "centre in frame px": [
+    653.1,
+    163.6
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | turned to the king z -76.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1460.6,
+   "seen px": 1345.7,
+   "hidden share": 0.079,
+   "hidden by": {
+    "skin (arms, chest, head)": 2.9,
+    "other pieces of the king": 112.0
+   },
+   "along its outline (share)": {
+    "near fist z+": 0.024,
+    "far rod and disc": 0.02,
+    "skin (arms, chest, head)": 0.68,
+    "other pieces of the king": 0.276
+   },
+   "box w x h px": [
+    39.8,
+    58.3
+   ],
+   "centre in frame px": [
+    691.1,
+    171.9
+   ]
+  },
+  "near fist z+": {
+   "free px": 1342.5,
+   "seen px": 420.7,
+   "hidden share": 0.687,
+   "hidden by": {
+    "far fist z-": 32.9,
+    "skin (arms, chest, head)": 584.3,
+    "other pieces of the king": 304.6
+   },
+   "along its outline (share)": {
+    "far fist z-": 0.048,
+    "near rod and disc": 0.031,
+    "skin (arms, chest, head)": 0.772,
+    "other pieces of the king": 0.15
+   },
+   "box w x h px": [
+    28.7,
+    25.0
+   ],
+   "centre in frame px": [
+    653.9,
+    171.2
+   ]
+  }
+ },
+ "shape31/WH3e/king_left1.glb | turned to the king z -77.4": {
+  "both fists whole in frame": true,
+  "far fist z-": {
+   "free px": 1192.2,
+   "seen px": 1138.1,
+   "hidden share": 0.045,
+   "hidden by": {
+    "skin (arms, chest, head)": 1.8,
+    "other pieces of the king": 52.3
+   },
+   "along its outline (share)": {
+    "near fist z+": 0.066,
+    "far rod and disc": 0.034,
+    "skin (arms, chest, head)": 0.611,
+    "other pieces of the king": 0.289
+   },
+   "box w x h px": [
+    35.3,
+    52.3
+   ],
+   "centre in frame px": [
+    680.8,
+    193.7
+   ]
+  },
+  "near fist z+": {
+   "free px": 1090.5,
+   "seen px": 189.1,
+   "hidden share": 0.827,
+   "hidden by": {
+    "far fist z-": 323.7,
+    "skin (arms, chest, head)": 277.4,
+    "other pieces of the king": 300.4
+   },
+   "along its outline (share)": {
+    "far fist z-": 0.153,
+    "near rod and disc": 0.043,
+    "skin (arms, chest, head)": 0.626,
+    "other pieces of the king": 0.178
+   },
+   "box w x h px": [
+    17.2,
+    18.7
+   ],
+   "centre in frame px": [
+    655.0,
+    191.7
+   ]
+  }
+ }
+}

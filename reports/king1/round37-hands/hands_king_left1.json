@@ -1,0 +1,43 @@
+{
+ "what": "King 1, round 36: the two original hand sets in the installed source model, as vertex indices of primitive 0. A handoff of the membership round 36 used; not a determination of where a wrist lies.",
+ "model": {
+  "path": "public/assets/gallery/bay1/king_left1.glb",
+  "readFrom": "origin/main at a1b436a35f793bcec802e45eb71f2e1cb3a56ad8",
+  "gitBlob": "9acc3a6a23abad469be03cc9f9b29e53fd22a702",
+  "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+  "bytes": 2264724,
+  "mesh": 0,
+  "meshName": "king_left1",
+  "primitive": 0,
+  "primitiveVertices": 28577,
+  "primitiveTriangles": 37248
+ },
+ "indexing": "An index is a vertex number of primitive 0 of mesh 0, counted from 0 in the order of that primitive's own accessors. A range [a, b] holds every index from a to b, both included. Ranges rise and do not touch.",
+ "triangles": "A hand's triangles are the triangles of primitive 0 with all three corners in its set (triangle k is indices 3k, 3k+1, 3k+2 of the primitive's index accessor).",
+ "rule": "Membership is a convention of King 1's pipeline: the skin within 0.255 m of each grip, measured along the skin (pipeline/kings/king1/shape_king1.py, HAND_CUT + 0.03), carried to this model by exact second UV (TEXCOORD_1). The model names no hand.",
+ "digests": "indicesSha256: the rising indices as unsigned 32-bit little-endian numbers. secondUvSha256: the 8 bytes of TEXCOORD_1 (two float32, little-endian) of each vertex of the set, in rising index order. trianglesSha256: the triangles' numbers, as the indices.",
+ "sets": {
+  "far hand": {
+   "pipelinePart": 26,
+   "vertices": 2906,
+   "ranges": [
+    [2698, 4097], [4100, 4102], [4105, 4109], [4151, 4152], [4157, 4158], [4206, 4225], [4227, 4229], [4236, 4236], [4277, 4278], [4286, 4287], [4294, 4297], [4346, 5392], [5727, 5730], [5735, 5735], [5738, 5739], [5749, 5764], [5767, 5768], [5770, 6030], [6153, 6157], [6197, 6247], [6272, 6273], [6289, 6292], [6295, 6299], [6319, 6380]
+   ],
+   "indicesSha256": "eda38090e6fd4e44b839c835257abf77fe36f80d343989dae10e2f5ed6ab5bce",
+   "secondUvSha256": "b1268dded4c47946529efecb43c2d03ba691412e9e8d62be9416887a79c0a60c",
+   "trianglesWhollyInside": 3069,
+   "trianglesSha256": "fdde447fa041af62571d999fd95a9efc04b839459c95e87cf3253feaef0f9853"
+  },
+  "near hand": {
+   "pipelinePart": 24,
+   "vertices": 2921,
+   "ranges": [
+    [13089, 14502], [14505, 14508], [14510, 14512], [14550, 14551], [14556, 14557], [14601, 14618], [14620, 14623], [14630, 14630], [14672, 14673], [14683, 14683], [14690, 14692], [14736, 15802], [16126, 16132], [16134, 16134], [16138, 16138], [16150, 16165], [16170, 16171], [16173, 16430], [16552, 16556], [16595, 16643], [16667, 16668], [16684, 16687], [16690, 16693], [16712, 16720], [16722, 16733], [16735, 16764]
+   ],
+   "indicesSha256": "ca48d66ba1d00bb66153196402f50cfa9f86843e189a0fc7abaf63b7209f6844",
+   "secondUvSha256": "ef8c2b631db7d5c8c726df1d2637138996dd2a0b39096afb0b996be7c62e5a4e",
+   "trianglesWhollyInside": 3064,
+   "trianglesSha256": "e58aee9c0e976d63aa2d8b27983d697b574a7d060ab9ffd12ae39a6fd3799ea2"
+  }
+ }
+}

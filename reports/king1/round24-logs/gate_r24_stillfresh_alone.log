@@ -1,0 +1,20 @@
+started 22:19:33 alone; HEAD 6512bc3426ec115eda5fff8799e64c30c55db3e5; other jobs of mine running: 0; free 2066 MB; load 2.86 3.41 3.29
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 2.0 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 2.0 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+ ✓ tools/still-fresh.test.mjs (1 test) 213771ms
+   ✓ Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel  213759ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:19:34
+   Duration  214.61s (transform 80ms, setup 0ms, collect 511ms, tests 213.77s, environment 0ms, prepare 69ms)
+
+exit 0
+ended 22:23:09; load 3.78 3.39 3.29

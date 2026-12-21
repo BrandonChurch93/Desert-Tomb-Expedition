@@ -1,0 +1,124 @@
+ RUN  v3.2.4 /home/user/workspace/dte
+stdout | reports/king1/round38-loader/loader_decisions.r38.ts > Round 38: the first bay loader, asked versus taken
+{
+ "ref": "origin/main",
+ "refCommit": "a1b436a35f793bcec802e45eb71f2e1cb3a56ad8",
+ "loaderIsTheTrees": true,
+ "brief": [
+  {
+   "case": "1 primary answers correctly",
+   "loader": "returned",
+   "path": "several sheets, summed into one target",
+   "taken": [
+    "bay1/fires_left2_king1.png",
+    "bay1/fires_left3_king1.png",
+    "bay1/fires_left4_king1.png",
+    "bay1/fires_right2_king1.png",
+    "bay1/fires_right3_king1.png"
+   ],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": true
+  },
+  {
+   "case": "2 primary sheets.json answers 404",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "3 primary sheets.json request fails outright",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "4 primary sheets.json answers 200 with a web page",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "5 primary sheets.json fine, one of its pictures fails",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "6 primary 404, architecture paper made to name e3f9fe8",
+   "loader": "returned",
+   "path": "several sheets, summed into one target",
+   "taken": [
+    "architecture/king1/fires_left2_king1.png",
+    "architecture/king1/fires_left3_king1.png",
+    "architecture/king1/fires_left4_king1.png",
+    "architecture/king1/fires_right2_king1.png",
+    "architecture/king1/fires_right3_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 5,
+   "modelDigestMatch": false
+  },
+  {
+   "case": "7 architecture-shaped paper at the primary address",
+   "loader": "returned",
+   "path": "several sheets, summed into one target",
+   "taken": [
+    "bay1/fires_left2_king1.png",
+    "bay1/fires_left3_king1.png",
+    "bay1/fires_left4_king1.png",
+    "bay1/fires_right2_king1.png",
+    "bay1/fires_right3_king1.png"
+   ],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": false
+  },
+  {
+   "case": "8 bay-shaped paper at the architecture address, primary 404",
+   "loader": "returned",
+   "path": "one sheet, read by the material itself",
+   "taken": [
+    "bay1/fires_left2_king1.png"
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "modelDigestMatch": "no digest in that paper"
+  },
+  {
+   "case": "9 fires_left2_king1.json answers 404",
+   "loader": "threw",
+   "path": "Failed to load King 1 lightmap metadata: 404",
+   "taken": [],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0
+  }
+ ]
+}
+ ✓ reports/king1/round38-loader/loader_decisions.r38.ts (10 tests) 1109ms
+   ✓ Round 38: the first bay loader, asked versus taken > 1. primary answers correctly: the bay's own five sheets are taken and the architecture folder is never asked  500ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  20:09:11
+   Duration  1.65s (transform 192ms, setup 0ms, collect 285ms, tests 1.11s, environment 0ms, prepare 68ms)
+exit 0

@@ -1,0 +1,158 @@
+{
+ "what": "King 1, round 43: how far the figure's outline moves between the installed model and a trial copy, from each standing eye. Pixels of the judged still; millimetres at the fists. Nothing drawn.",
+ "installed": {
+  "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+  "bytes": 2264724
+ },
+ "trialCopy": {
+  "sha256": "6d822dd39a65790941cda637cc5772f04610087e60cd9d2c48830ac38a82d7df",
+  "bytes": 2264724
+ },
+ "eyes": {
+  "closest standing place (body against the plinth front, before him)": {
+   "distanceToTheFistsM": 1.495,
+   "pxPerMmAtTheFists": 1.299,
+   "windowPx": 1177,
+   "figurePixelsInstalled": 754458,
+   "pixelsNewlyCovered": 575,
+   "pixelsNewlyOpen": 0,
+   "newlyCoveredByAMovedFace": 575,
+   "newlyOpenWhereAMovedFaceWas": 0,
+   "newlyCovered": {
+    "fromTheInstalledOutlinePx": {
+     "largest": 12.5,
+     "median": 3.2
+    },
+    "fromTheInstalledOutlineMmAtTheFists": {
+     "largest": 9.6,
+     "median": 2.4
+    },
+    "boxPx": [
+     322,
+     91
+    ],
+    "boxCentreFromWindowCentrePx": [
+     -50.9,
+     58.5
+    ],
+    "pixelsOver2PxFromTheInstalledOutline": 384
+   }
+  },
+  "on the walker's path, level with him": {
+   "distanceToTheFistsM": 2.177,
+   "pxPerMmAtTheFists": 0.892,
+   "windowPx": 811,
+   "figurePixelsInstalled": 433924,
+   "pixelsNewlyCovered": 0,
+   "pixelsNewlyOpen": 0,
+   "newlyCoveredByAMovedFace": 0,
+   "newlyOpenWhereAMovedFaceWas": 0
+  },
+  "centre of the aisle, level with him": {
+   "distanceToTheFistsM": 3.592,
+   "pxPerMmAtTheFists": 0.541,
+   "windowPx": 495,
+   "figurePixelsInstalled": 174990,
+   "pixelsNewlyCovered": 0,
+   "pixelsNewlyOpen": 0,
+   "newlyCoveredByAMovedFace": 0,
+   "newlyOpenWhereAMovedFaceWas": 0
+  },
+  "on the walker's path, 2 m before him": {
+   "distanceToTheFistsM": 3.716,
+   "pxPerMmAtTheFists": 0.523,
+   "windowPx": 479,
+   "figurePixelsInstalled": 142020,
+   "pixelsNewlyCovered": 240,
+   "pixelsNewlyOpen": 33,
+   "newlyCoveredByAMovedFace": 240,
+   "newlyOpenWhereAMovedFaceWas": 33,
+   "newlyCovered": {
+    "fromTheInstalledOutlinePx": {
+     "largest": 7.3,
+     "median": 2.9
+    },
+    "fromTheInstalledOutlineMmAtTheFists": {
+     "largest": 13.9,
+     "median": 5.6
+    },
+    "boxPx": [
+     68,
+     58
+    ],
+    "boxCentreFromWindowCentrePx": [
+     52.4,
+     5.1
+    ],
+    "pixelsOver2PxFromTheInstalledOutline": 155
+   },
+   "newlyOpen": {
+    "fromTheInstalledOutlinePx": {
+     "largest": 3.6,
+     "median": 1.0
+    },
+    "fromTheInstalledOutlineMmAtTheFists": {
+     "largest": 6.9,
+     "median": 1.9
+    },
+    "boxPx": [
+     64,
+     31
+    ],
+    "boxCentreFromWindowCentrePx": [
+     43.1,
+     -2.0
+    ],
+    "pixelsOver2PxFromTheInstalledOutline": 6
+   }
+  },
+  "at the torch stop of left pillar 2": {
+   "distanceToTheFistsM": 2.412,
+   "pxPerMmAtTheFists": 0.805,
+   "windowPx": 733,
+   "figurePixelsInstalled": 253507,
+   "pixelsNewlyCovered": 1444,
+   "pixelsNewlyOpen": 13,
+   "newlyCoveredByAMovedFace": 1444,
+   "newlyOpenWhereAMovedFaceWas": 13,
+   "newlyCovered": {
+    "fromTheInstalledOutlinePx": {
+     "largest": 12.0,
+     "median": 3.2
+    },
+    "fromTheInstalledOutlineMmAtTheFists": {
+     "largest": 15.0,
+     "median": 3.9
+    },
+    "boxPx": [
+     68,
+     182
+    ],
+    "boxCentreFromWindowCentrePx": [
+     -9.3,
+     86.9
+    ],
+    "pixelsOver2PxFromTheInstalledOutline": 967
+   },
+   "newlyOpen": {
+    "fromTheInstalledOutlinePx": {
+     "largest": 2.0,
+     "median": 1.0
+    },
+    "fromTheInstalledOutlineMmAtTheFists": {
+     "largest": 2.5,
+     "median": 1.2
+    },
+    "boxPx": [
+     28,
+     21
+    ],
+    "boxCentreFromWindowCentrePx": [
+     5.7,
+     50.5
+    ],
+    "pixelsOver2PxFromTheInstalledOutline": 0
+   }
+  }
+ }
+}

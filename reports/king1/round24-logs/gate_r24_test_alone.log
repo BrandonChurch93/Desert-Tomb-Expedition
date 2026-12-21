@@ -1,0 +1,3027 @@
+started 22:23:16, the whole suite, alone; HEAD 6512bc3426ec115eda5fff8799e64c30c55db3e5; other jobs of mine running: 0; free 2066 MB; load 3.48 3.33 3.28
+
+> desert-tomb-expedition@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 2.0 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+Switched to a new branch 'feat/burial-mask'
+Switched to a new branch 'feat/other'
+Switched to branch 'main'
+ ✓ src/scenes/blockout.test.ts (5 tests) 25715ms
+   ✓ src/scenes/blockout.ts > wires all 10 world units plus scorpion and hands with all code staging flagged as stand-ins and supports the standins diagnostic  6098ms
+   ✓ src/scenes/blockout.ts > builds deterministically for the same seed  10587ms
+   ✓ src/scenes/blockout.ts > resolves horizontal collisions, steps all units, and syncs all dynamic mechanisms cleanly  4484ms
+   ✓ src/scenes/blockout.ts > holds the walker at the shut tomb door and lets him through when the slab is down: the socket ring's solid goes with the slab's  4518ms
+stdout | src/scene/roomCulling.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ tools/phase3-gate.test.mjs (13 tests) 34488ms
+   ✓ tools/gates/phase-3.mjs > exports default function phase3 and runs cleanly without throwing  9266ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 1. checks every unit in parts/PARTS.json (fails on bad non-gallery built row, passes when valid)  1164ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 2. reads every built row regardless of method; fails non-rule-55 particle-fx/sky-dome/world-text without assets and passes valid rule-55 code row while surfacing its id  551ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 3. requires files to be tracked by git, not git-ignored, non-empty, and within repo.maxFileMb  2481ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 4. requires asset names in the unit loader/manifest (fails when only in a comment, passes when in active string literal)  1867ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 5. checks sourceCommit lies on sourceBranch in git (fails on wrong branch, warns when branch unfetched, passes when ancestor)  1891ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > 6. requires every non-code file of a built row to be named in ASSETS.md (fails when omitted, passes when listed)  1400ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > causes phase3() gate to emit FAIL when any unit has a built part without real assets  819ms
+   ✓ validateBuiltParts (addendum 005, rule 56 — all 6 requirements) > emits LOOK when rendered standins in frame > 0 and PASS only when 0  15034ms
+stdout | src/scene/roomCulling.test.ts > room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back
+[room culling] code-built scene, before -> after
+camp exit [camp,front,ramp]: meshes 284 -> 88, triangles 149608 -> 37979, draw calls 284 -> 88
+front, doors shut [camp,front,ramp]: meshes 284 -> 88, triangles 149608 -> 37979, draw calls 284 -> 88
+ramp, doors open [camp,front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 284 -> 284, triangles 149608 -> 149608, draw calls 284 -> 284
+ramp, far door shut [camp,front,ramp,pillars,treasury,bridge]: meshes 284 -> 175, triangles 149608 -> 85868, draw calls 284 -> 175
+pillars, doors open [front,ramp,pillars,treasury,bridge,keyroom,gallery,burial]: meshes 284 -> 258, triangles 149608 -> 138009, draw calls 284 -> 258
+pillars, far door shut [front,ramp,pillars,treasury,bridge]: meshes 284 -> 149, triangles 149608 -> 74269, draw calls 284 -> 149
+gallery [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 284 -> 213, triangles 149608 -> 120370, draw calls 284 -> 213
+burial [ramp,pillars,bridge,keyroom,gallery,burial]: meshes 284 -> 213, triangles 149608 -> 120370, draw calls 284 -> 213
+
+ ✓ tools/sound-package.test.mjs (7 tests) 7564ms
+   ✓ sound-package > generates 1280x720 AAC 48kHz part videos, peak-normalizes review audio to -3 dBFS without touching source WAVs, writes zero-newline drawtext files, and writes a clean Time List  3759ms
+   ✓ sound-package > skips omitted parts without adding silence and notes them in the Time List  1456ms
+   ✓ sound-package > fails machine checks when a part is silent or audio is clipped  1480ms
+   ✓ sound-package > parses CLI arguments and runs end-to-end via CLI  848ms
+ ✓ src/scene/roomCulling.test.ts (29 tests) 14664ms
+   ✓ room culling: nothing a film or still camera sees is left out > no camera stands in the fallback zone, and with the two doors open or shut no left-out room has a point in open sight  637ms
+   ✓ room culling: counts before and after (code-built scene) > fewer meshes, triangles and draw calls are sent wherever a room is left out, and all come back  5198ms
+   ✓ room culling: counts before and after (code-built scene) > no light is taken out  4247ms
+   ✓ room culling: counts before and after (code-built scene) > restores the outer camera room culling after a nested inner camera render (e.g. CubeCamera mid-frame)  4502ms
+ ✓ src/world/gallery/gallery.test.ts (6 tests) 7582ms
+   ✓ src/world/gallery (Phase 3 look sample) > builds deterministically for the same seed with identical geometry, textures, and lights  987ms
+   ✓ src/world/gallery (Phase 3 look sample) > stays well within budgets.rough (triangles, draw calls, texture MB) from config/showcase.json  363ms
+   ✓ src/world/gallery (Phase 3 look sample) > matches world/layout.json Area 7 bounding boxes for floor, ceiling, walls, pillars, and kings  654ms
+   ✓ src/world/gallery (Phase 3 look sample) > tags all code-staged gallery meshes as stand-ins (both standalone and wired into BlockoutScene)  5247ms
+   ✓ src/world/gallery (Phase 3 look sample) > defaults to the 6-torch LOOK/S08 state and never places identical kings adjacent or opposite  327ms
+ ✓ src/world/escape/escape.test.ts (5 tests) 4573ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  904ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > stays well within unit caps (<= 30k tris, <= 30 draw calls, <= 24 MB textures) and budgets.rough across rough, preview, and film tiers  2405ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > matches world/layout.json Area 9 bounds across Areas 8..2/1 exit  383ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > animates rising sand, toppling king, doorway seal, and rescue daylight across setEscapeProgress(0..1) and setActive()  404ms
+   ✓ src/world/escape (Phase 4 Area 9 escape sequence) > tags all code staging meshes (including escape.sand-streams) as stand-ins and disposes cleanly  473ms
+ ✓ src/world/treasury/treasury.test.ts (5 tests) 5277ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1528ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  2444ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > matches world/layout.json Area 4a bounding boxes for floor, ceiling, walls, and interior props  428ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = treasury)  418ms
+   ✓ src/world/treasury (Phase 4 · Area 4a Side Treasury) > animates the flickering wall sconce via update(t) and supports SP5/SP8 interactive controls  456ms
+ ✓ src/world/bridge/bridge.test.ts (5 tests) 5154ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  1266ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > stays well within unit ceilings and budgets.rough across rough, preview, and film tiers  2445ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > matches world/layout.json Area 5 bounds, ledges, shaft floor, ceiling, bridge deck, and fire positions  394ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > animates swinging pendulum blades deterministically and supports breakable deck + escape controls  466ms
+   ✓ src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge) > tags every code-staged mesh as a stand-in with unit = bridge & areaId = 5, and disposes cleanly  578ms
+ ✓ src/creatures/scorpion.test.ts (5 tests) 6169ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > flags code-staged scorpion meshes as stand-ins (userData.isStandIn === true, unit === scorpion) and builds all anatomical hero parts  1046ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > meets Phase 3 performance budgets (tris <= 25,000, draw calls <= 35, textures <= 4 MB) and ~2.5-3.5 m body dimensions  914ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports all deterministic motion states and subtle idle breathing/tail sway while resting  734ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > supports every action, walks to striking reach without entering walker space, and passes all creature checks at every tick  768ms
+   ✓ Phase 3 hero giant scorpion rig & procedural chitin PBR surface > is bit-identical when stepping two fresh rigs to the same tick with the same seed  2700ms
+ ✓ src/parts/register.test.ts (4 tests) 5534ms
+   ✓ parts/register — single source of truth for isStandIn from parts/PARTS.json > keeps every mesh in BlockoutScene in exact agreement with its row state in parts/PARTS.json  5525ms
+ ✓ src/scenes/burial/sample/sightlines.test.ts (17 tests) 4994ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBurialSample (Area 8 · burial) > is deterministic for the same seed and varies procedural textures across seeds  981ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildKeyroomSample (Area 6 · keyroom) > is deterministic for the same seed and varies procedural textures across seeds  563ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildBridgeSample (Area 5 · bridge) > is deterministic for the same seed and varies procedural textures across seeds  361ms
+   ✓ Phase 3 Review stop 1 sightline samples > buildPillarsSample (Area 4 · pillars) > is deterministic for the same seed and varies procedural textures across seeds  608ms
+   ✓ Phase 3 Review stop 1 sightline samples > keeps combined triangle and draw-call totals well inside rough-tier budgets  538ms
+ ✓ src/world/camp/crate-tools.test.ts (3 tests) 6025ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > places each tool pickup inside the crate footprint with zero tool-tool or tool-board crossings  474ms
+   ✓ camp foreground open crate tools — single interactive tool per item, inside footprint, zero crossings > has one shape per tool (no duplicate static tools in camp geometry) and hides each tool when taken  5544ms
+ ✓ src/world/pillars/pillars.test.ts (5 tests) 4660ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1157ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  2259ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > matches world/layout.json Area 4 bounding boxes for floor, ceiling, columns, and interior props  396ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > tags group and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = pillars, areaId = 4)  371ms
+   ✓ src/world/pillars (Phase 4 · Area 4 Hall of Pillars) > animates trough fire flicker via update(t) and supports SP5/SP17 interactive controls and dispose()  463ms
+ ✓ src/world/burial/burial.test.ts (5 tests) 3895ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  770ms
+   ✓ src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus) > stays well within unit budgets and budgets.rough across rough, preview, and film tiers  2695ms
+ ✓ src/world/ramp/ramp.test.ts (5 tests) 4368ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > builds deterministically for the same seed and tier with identical geometry, stats, and update(t)  857ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > stays well within budgets.rough (triangles, draw calls, texture MB) across rough, preview, and film tiers  2555ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > matches world/layout.json Area 3 bounds, slope, trap stone, brazier, and torch coordinates  325ms
+   ✓ src/world/ramp (Phase 4 Area 3 entry ramp) > tags every code-staged mesh as a stand-in with unit = ramp and isStandIn = true  335ms
+ ✓ src/world/keyroom/keyroom.test.ts (5 tests) 3752ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  1231ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  1631ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > controls spiked ceiling descent via setCeilingHeight(y), counter-rotates gears, moves counterweights, and supports key/door/torch states  314ms
+ ✓ src/world/bridge_keyroom/bridge_keyroom.test.ts (18 tests) 2686ms
+   ✓ bridge_keyroom: putting the parts on the bridge > in Node the unit stays as built in code  518ms
+   ✓ bridge_keyroom: putting the parts on the bridge > hides the stand-ins, swaps planks and blades, adds the shell, and undoes it all  486ms
+   ✓ bridge_keyroom: putting the parts on the bridge > a model with a node missing changes nothing  387ms
+   ✓ bridge_keyroom: putting the parts on the key room > in Node the unit stays as built in code  308ms
+   ✓ bridge_keyroom: round 2 > takes the pale unlit web planes off the bridge while the Blender parts are on  402ms
+ ✓ src/world/camp/camp.test.ts (6 tests) 2364ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > builds 100% deterministically for the same seed and tier  472ms
+   ✓ src/world/camp (Phase 4 · Area 1 Expedition Camp) > stays well within rough and film triangle, draw-call, and texture budgets  1345ms
+ ✓ src/world/pillarsTreasury/blenderAssets.test.ts (8 tests) 2082ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > has no browser reads under node, so both units keep their code-built form by default  932ms
+   ✓ Blender-built Hall of Pillars + Treasury assets > wires into both units: with reads given, the asset stands in the group and its stand-ins are hidden  753ms
+ ✓ src/world/gallery/kings/surface.test.ts (12 tests) 2709ms
+   ✓ src/world/gallery/kings/spec (King 3, round 4 lean) > paints the rubble grey-tan limestone, darker at the contact, lit, rough and without gloss or emissive  2506ms
+ ✓ src/world/shared/softVfx.test.ts (6 tests) 2003ms
+   ✓ src/world/shared soft effects > draws a hanging dust sheet as streaks that fade out before every edge  405ms
+   ✓ src/world/shared soft effects > leaves no cone flame, no solid mote and no plain web film in the ramp, treasury, bridge and key room  1589ms
+stderr | src/world/mechanisms/mechanismLoader.test.ts > loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load
+[mechanisms] Failed to load /assets/mechanisms/gilded_tomb_door.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:218:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:412:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:409:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:214:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/keyroom_gears.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:218:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:412:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:409:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:214:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/tomb_key.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:218:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:412:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:409:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:214:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+[mechanisms] Failed to load /assets/mechanisms/standing_brazier.glb; keeping primitive stand-in. Error: network error
+    at loadGlb [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:218:17[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:412:29
+    at Array.map (<anonymous>)
+    at loadAndAttachHeroMechanisms [90m(/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.ts:409:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/mechanisms/mechanismLoader.test.ts:214:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:155:11
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:26
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:1863:10[90m)[39m
+
+ ✓ src/world/mechanisms/mechanismLoader.test.ts (4 tests) 2418ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > mounts all 4 hero GLBs, hides stand-ins, zeroes emissive, and preserves animations  1277ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > centers asymmetric gilded_tomb_door.glb and recesses Key Room exit door inside doorframe jambs  465ms
+   ✓ loadAndAttachHeroMechanisms runtime integration > keeps primitive stand-in meshes visible when a GLB fails to load  670ms
+ ✓ src/walk/simulation.test.ts (21 tests) 1687ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  946ms
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 2.0 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+ ✓ src/world/front/front.test.ts (5 tests) 2278ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > builds deterministically for the same seed and tier across geometry, stats, and update(t)  358ms
+   ✓ src/world/front (Phase 4 · Area 2 Tomb Entrance / Front) > stays well within budgets.rough (triangles, draw calls, texture MB) across all tiers  1563ms
+ ✓ tools/sound.test.mjs (20 tests) 1272ms
+   ✓ sound guards > verifies private sound repo exists and has no unpushed commits (addendum 001 Part B)  1086ms
+ ✓ src/core/config.test.ts (38 tests) 1211ms
+   ✓ the config as it stands > passes with the disk checks (pictures of keys, world/layout.json, world/inventory.json)  792ms
+ ✓ src/world/ramp/loader.test.ts (7 tests) 1561ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > keeps the staging in code in Node: nothing loads, nothing is hidden, the lights stay  1161ms
+   ✓ src/world/ramp/loader (entry ramp made in Blender, baked light) > hides only the staging the loaded ramp replaces and keeps the flames, embers and dust  366ms
+ ✓ src/creatures/scorpionLoader.test.ts (1 test) 917ms
+   ✓ Hero Giant Scorpion Blender asset contract > maps every runtime ScorpionRig mesh to a canonical part in scorpion.glb and satisfies budgets  913ms
+ ✓ src/hands/hands.test.ts (5 tests) 1521ms
+   ✓ src/hands/ procedural PBR models > builds all 5 hero tools, brush, explorer hands, and iron torch holders as code-staged stand-ins with finite bounding boxes  368ms
+   ✓ src/hands/ procedural PBR models > is 100% deterministic with seed for geometry vertices, procedural PBR textures, and torch flame animation  368ms
+   ✓ src/hands/ procedural PBR models > supports standalone disposal for every individual builder  557ms
+ ✓ src/perform/performer.test.ts (4 tests) 691ms
+   ✓ human-motion performer (Phase 2, step 6) > runs whole_take through WalkSimulation across Areas 1..9 (including 4a), applies named fallback when short of 600 s, and never slows walkSpeedMps  366ms
+ ✓ src/world/escape/heroLoader.test.ts (3 tests) 675ms
+   ✓ src/world/escape/heroLoader.ts — Escape Sequence Blender hero GLBs & manifest > upgrades target meshes while preserving setEscapeProgress(0..1) animation and headless Node safety  627ms
+ ✓ src/world/burial/chamber/chamber.test.ts (6 tests) 562ms
+ ✓ src/world/corridors/corridors.test.ts (4 tests) 504ms
+   ✓ corridors kit (public/assets/corridors) > hides only the staging it stands in for and leaves the colliders alone  487ms
+ ✓ tools/gate-run.test.mjs (5 tests) 390ms
+ ✓ src/hands/heroLoader.test.ts (3 tests) 668ms
+   ✓ src/hands/heroLoader.ts — Hero Interactive Tools manifests & browser upgrade > upgrades each procedural tool root while preserving dynamic flame/light/anchor children  661ms
+ ✓ src/world/gallery/architecture/architecture.test.ts (12 tests) 223ms
+ ✓ src/capture/filmShots.test.ts (5 tests) 135ms
+ ✓ src/walk/state-table.test.ts (39 tests) 200ms
+ ✓ tools/still-rebuild.test.mjs (2 tests) 127ms
+ ✓ src/world/burial/mummyLoader.test.ts (8 tests) 86ms
+ ✓ tools/network-hosts.test.mjs (3 tests) 136ms
+ ✓ parts/parts.test.ts (4 tests) 79ms
+ ✓ src/walk/session-input.test.ts (11 tests) 151ms
+ ✓ src/world/ramp/flame.test.ts (2 tests) 30ms
+ ✓ src/world/gallery/polish.test.ts (5 tests) 103ms
+ ✓ src/core/config-pick.test.ts (11 tests) 59ms
+ ✓ src/world/gallery/bay1/bay1.test.ts (3 tests) 43ms
+ ✓ src/world/gallery/fire/fire.test.ts (5 tests) 41ms
+ ✓ src/walk/out-of-reach.test.ts (12 tests) 37ms
+ ✓ src/core/nowallclock.test.ts (3 tests) 32ms
+ ✓ src/capture/take.test.ts (5 tests) 27ms
+ ✓ tools/dist-check.test.mjs (8 tests) 29ms
+ ✓ tests/quality-clock.test.mjs (27 tests) 26ms
+ ✓ src/world/burial/mask/mask.test.ts (7 tests) 41ms
+ ✓ src/world/burial/chamber/fire.test.ts (3 tests) 55ms
+ ✓ src/hands/tools.test.ts (7 tests) 14ms
+ ✓ tools/animatic.test.mjs (11 tests) 28ms
+ ✓ tools/notices.test.mjs (5 tests) 15ms
+ ✓ src/world/gallery/lighting.test.ts (3 tests) 5ms
+ ✓ src/scene/carriedTorchByPlace.test.ts (4 tests) 6ms
+ ✓ src/world/props/loader.test.ts (2 tests) 7ms
+ ✓ src/world/exterior/horizonLoader.test.ts (2 tests) 5ms
+ ✓ src/world/props/dressWorld.test.ts (3 tests) 7ms
+ ✓ tools/patch-compare.test.mjs (4 tests) 11ms
+ ✓ tools/scorpion-camera.test.mjs (4 tests) 5ms
+ ✓ src/core/clock.test.ts (6 tests) 11ms
+ ✓ src/hands/nearLightKnee.test.ts (7 tests) 13ms
+ ✓ src/core/config-strict.test.ts (4 tests) 7ms
+ ✓ src/core/clayMode.test.ts (1 test) 7ms
+ ✓ tools/phase3-capture.test.mjs (5 tests) 8ms
+ ✓ src/core/random.test.ts (5 tests) 7ms
+ ✓ src/world/camp/loader.test.ts (1 test) 4ms
+ ✓ src/core/hint-contrast.test.ts (1 test) 4ms
+ ✓ tools/gallery-output-manifest.test.mjs (3 tests) 277ms
+ ❯ src/core/fitViews.test.ts (1 test | 1 failed) 17ms
+   × Task 64 fit views in engine.still > imports bridge.fit, keyroom.fit, and scorpion.fit cameras from code without retyping numbers 16ms
+     → expected '// The engine of the scaffold: one re…' to contain 's09.endPos, s09.endLookAt, s09.vfovDeg'
+ ✓ tools/hand-output-manifest.test.mjs (2 tests) 7ms
+stdout | src/core/phase3-views.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/phase3-views.test.ts (2 tests) 5ms
+ ✓ tools/dist-record.test.mjs (2 tests) 9ms
+stdout | src/core/fov.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/fov.test.ts (3 tests) 4ms
+ ❯ tools/still-fresh.test.mjs (1 test | 1 failed) 154967ms
+   × Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel 154965ms
+     → expected 50 to be +0 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+AssertionError: expected 50 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 50[39m
+
+ ❯ tools/still-fresh.test.mjs:42:53
+     40|       const rAfterClay = await reused.call('still', 'gallery.look');
+     41|       const afterClayPx = (await reused.pixels()).data;
+     42|       expect(countDiffPixels(afterClayPx, freshPx)).toBe(0);
+       |                                                     ^
+     43|       expect(rAfterClay.sha256).toBe(freshSha);
+     44| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/core/fitViews.test.ts > Task 64 fit views in engine.still > imports bridge.fit, keyroom.fit, and scorpion.fit cameras from code without retyping numbers
+AssertionError: expected '// The engine of the scaffold: one re…' to contain 's09.endPos, s09.endLookAt, s09.vfovDeg'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- s09.endPos, s09.endLookAt, s09.vfovDeg[39m
+[31m+ // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,[39m
+[31m+ // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().[39m
+[31m+ import { setCarriedFlameBurning } from '../hands/nearLightKnee';[39m
+[31m+ import layoutData from '../../world/layout.json';[39m
+[31m+ import { World } from '@iwsdk/core';[39m
+[31m+ import * as THREE from 'three';[39m
+[31m+ import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';[39m
+[31m+ import { FixedClock } from './clock';[39m
+[31m+ import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';[39m
+[31m+ import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';[39m
+[31m+ import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';[39m
+[31m+ import { sha256Bytes } from './sha256';[39m
+[31m+ import { Simulation, type Input, type WorldState } from '../walk/state';[39m
+[31m+ import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, type Take } from '../capture/take';[39m
+[31m+ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '../testscene/scene';[39m
+[31m+ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';[39m
+[31m+ import { repair, TIERS } from '../capture/presets';[39m
+[31m+ import { BlockoutScene } from '../scenes/blockout';[39m
+[31m+ import { createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';[39m
+[31m+ import {[39m
+[31m+   CARRIED_TORCH_COLOR,[39m
+[31m+   CARRIED_TORCH_DECAY,[39m
+[31m+   CARRIED_TORCH_DISTANCE,[39m
+[31m+   computeStandInTorchPosition,[39m
+[31m+   evaluateCarriedTorchIntensity,[39m
+[31m+ } from '../scene/carriedTorchByPlace';[39m
+[31m+ import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';[39m
+[31m+ import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';[39m
+[31m+ import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';[39m
+[31m+ import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';[39m
+[31m+ import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';[39m
+[31m+ import { scorpionFitCamera } from '../capture/filmShots';[39m
+[31m+ import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';[39m
+[31m+ import {[39m
+[31m+   WalkSimulation,[39m
+[31m+   buildFullRouteScript,[39m
+[31m+   recordEscapeWalkTake,[39m
+[31m+   type EscapeTakeSnapshot,[39m
+[31m+   type WalkScriptCommand,[39m
+[31m+ } from '../walk/simulation';[39m
+[31m+ import {[39m
+[31m+   buildCampMotionClip,[39m
+[31m+   buildHumanMotionClip,[39m
+[31m+   type CampMotionClipBundle,[39m
+[31m+ } from '../perform/performer';[39m
+[31m+ import {[39m
+[31m+   ALL_TOOL_IDS,[39m
+[31m+   INITIAL_TOOL_POSITIONS,[39m
+[31m+   MESSAGE_VISUAL_STYLE,[39m
+[31m+   pickUpTool,[39m
+[31m+   stepToolSystem,[39m
+[31m+   type ToolId,[39m
+[31m+   type Vec3,[39m
+[31m+   type WorldMessagePlacement,[39m
+[31m+ } from '../hands/tools';[39m
+[31m+ import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks, type LiveHand, type LiveMoveInput } from '../walk/live-step';[39m
+[31m+ import {[39m
+[31m+   newSessionRigState,[39m
+[31m+   sessionNumbers,[39m
+[31m+   sessionRigPose,[39m
+[31m+   stepSessionFrame,[39m
+[31m+   type SessionFrameResult,[39m
+[31m+   type SessionRigState,[39m
+[31m+   type SessionSample,[39m
+[31m+ } from '../walk/session-input';[39m
+[31m+[39m
+[31m+ declare const __DTE_BUILD__: Record<string, string>;[39m
+[31m+ declare const __DTE_VERSIONS__: Record<string, string>;[39m
+[31m+[39m
+[31m+ export type SceneKind = 'blockout' | 'heavy-test';[39m
+[31m+ export type ReadingTestView = 'msg-bright' | 'msg-dark';[39m
+[31m+ export type Phase3ViewName = 'gallery.look' | 'gallery.test' | 'hands.test' | 'scorpion.test';[39m
+[31m+ export type Phase4ViewName = 'camp.test' | 'front.test' | 'ramp.test';[39m
+[31m+[39m
+[31m+ export const PHASE3_VIEWS: readonly Phase3ViewName[] = [[39m
+[31m+   'gallery.look',[39m
+[31m+   'gallery.test',[39m
+[31m+   'hands.test',[39m
+[31m+   'scorpion.test',[39m
+[31m+ ] as const;[39m
+[31m+[39m
+[31m+ export const PHASE4_VIEWS: readonly Phase4ViewName[] = [[39m
+[31m+   'camp.test',[39m
+[31m+   'front.test',[39m
+[31m+   'ramp.test',[39m
+[31m+ ] as const;[39m
+[31m+[39m
+[31m+ export function isPhase3View(view: string): view is Phase3ViewName {[39m
+[31m+   return (PHASE3_VIEWS as readonly string[]).includes(view);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ export function isPhase4View(view: string): view is Phase4ViewName {[39m
+[31m+   return (PHASE4_VIEWS as readonly string[]).includes(view);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** Exact Area 1, 2, 3 cameras from world/layout.json for Dig Camp, Tomb Front, and Entry Ramp. */[39m
+[31m+ export const PHASE4_CAMERAS = {[39m
+[31m+   'camp.test': {[39m
+[31m+     p: [24.5, 0.15, 56.118] as readonly [number, number, number],[39m
+[31m+     lookAt: [18.864, -1.329, 47.99] as readonly [number, number, number],[39m
+[31m+     vfovDeg: 50.0,[39m
+[31m+   },[39m
+[31m+   'front.test': {[39m
+[31m+     p: [0.0, 0.95, 9.4] as readonly [number, number, number],[39m
+[31m+     lookAt: [0.0, 1.05, 0.55] as readonly [number, number, number],[39m
+[31m+     vfovDeg: 44.0,[39m
+[31m+   },[39m
+[31m+   'ramp.test': {[39m
+[31m+     p: [-0.095, 1.691, -1.645] as readonly [number, number, number],[39m
+[31m+     lookAt: [0.681, -0.39, -11.395] as readonly [number, number, number],[39m
+[31m+     vfovDeg: 45.83,[39m
+[31m+   },[39m
+[31m+ } as const;[39m
+[31m+[39m
+[31m+ /** Test views of the blade bridge and the key room (config/showcase.json: `bridge.test`, `keyroom.test`). */[39m
+[31m+ export type UnitTestViewName = 'bridge.test' | 'keyroom.test';[39m
+[31m+ export const UNIT_TEST_VIEWS: readonly UnitTestViewName[] = ['bridge.test', 'keyroom.test'] as const;[39m
+[31m+ export function isUnitTestView(view: string): view is UnitTestViewName {[39m
+[31m+   return (UNIT_TEST_VIEWS as readonly string[]).includes(view);[39m
+[31m+ }[39m
+[31m+ /** The cameras of S06 and S07, as world/layout.json gives them. */[39m
+[31m+ export const UNIT_TEST_CAMERAS = {[39m
+[31m+   'bridge.test': {[39m
+[31m+     p: [0.023, -1.817, -50.4] as readonly [number, number, number],[39m
+[31m+     lookAt: [0.006, -2.762, -60.355] as readonly [number, number, number],[39m
+[31m+     vfovDeg: 29.42,[39m
+[31m+   },[39m
+[31m+   'keyroom.test': {[39m
+[31m+     p: [-0.081, -1.973, -65.749] as readonly [number, number, number],[39m
+[31m+     lookAt: [-2.651, -2.565, -75.395] as readonly [number, number, number],[39m
+[31m+     vfovDeg: 48.59,[39m
+[31m+   },[39m
+[31m+ } as const;[39m
+[31m+ /** How far the spiked slab is down in S07 (config/showcase.json, keyroom.test). */[39m
+[31m+ export const KEYROOM_TEST_CEILING_DROP_M = 0.7;[39m
+[31m+[39m
+[31m+ /** Exact Area 7 cameras from world/layout.json for Phase 3 Review Stop 1. */[39m
+[31m+ export const PHASE3_GALLERY_CAMERAS = {[39m
+[31m+   'gallery.look': {[39m
+[31m+     p: [0.0, -2.014, -71.277] as readonly [number, number, number],[39m
+[31m+     lookAt: [0.0, -0.918, -81.217] as readonly [number, number, number],[39m
+[31m+     vfovDeg: 61.84,[39m
+[31m+   },[39m
+[31m+   'gallery.test': {[39m
+[31m+     p: [-0.023, -1.479, -70.308] as readonly [number, number, number],[39m
+[31m+     lookAt: [0.052, -1.542, -80.307] as readonly [number, number, number],[39m
+[31m+     vfovDeg: 57.59,[39m
+[31m+   },[39m
+[31m+ } as const;[39m
+[31m+[39m
+[31m+ /**[39m
+[31m+  * Walker's stills of the corridors kit (src/world/corridors): eye height 1.65 m above the floor of world/layout.json.[39m
+[31m+  * `corridors.pillars` looks back from the hall's aisle at the foot of the ramp (left of the sun shaft); `corridors.gallery` looks from the[39m
+[31m+  * gallery's end at the doorway to the burial chamber.[39m
+[31m+  */[39m
+[31m+ export const CORRIDORS_VIEWS = {[39m
+[31m+   'corridors.pillars': { p: [-1.4, -1.85, -33.6], lookAt: [0.2, -0.7, -28.25], vfovDeg: 68, areaId: '4' },[39m
+[31m+   'corridors.gallery': { p: [0.5, -1.85, -101.0], lookAt: [0.0, -2.3, -104.9], vfovDeg: 50, areaId: '7' },[39m
+[31m+ } as const;[39m
+[31m+ export type CorridorsViewName = keyof typeof CORRIDORS_VIEWS;[39m
+[31m+[39m
+[31m+ /** `ramp.s03`: the camera of picture P03 (S03) in world/layout.json, Area 3. In work (pipeline/blender/ramp). */[39m
+[31m+ export const RAMP_S03_VIEW = 'ramp.s03';[39m
+[31m+ export const RAMP_S03_CAMERA = {[39m
+[31m+   p: [-0.095, 1.691, -1.645] as readonly [number, number, number],[39m
+[31m+   lookAt: [0.681, -0.39, -11.395] as readonly [number, number, number],[39m
+[31m+   vfovDeg: 45.83,[39m
+[31m+ } as const;[39m
+[31m+ export const RAMP_S03_EXPOSURE = 1.0;[39m
+[31m+ export const RAMP_S03_FOG = { color: 0x1a140c, density: 0.012 } as const;[39m
+[31m+[39m
+[31m+ /** Phase 4 test view of the burial chamber: the camera of S10 in world/layout.json (area 8, picture P10). */[39m
+[31m+ export const BURIAL_TEST_VIEW = 'burial.test' as const;[39m
+[31m+ export const BURIAL_TEST_CAMERA = {[39m
+[31m+   p: [-0.01, -0.416, -102.839] as readonly [number, number, number],[39m
+[31m+   lookAt: [0.035, -2.619, -112.593] as readonly [number, number, number],[39m
+[31m+   vfovDeg: 43.94,[39m
+[31m+ } as const;[39m
+[31m+[39m
+[31m+ /**[39m
+[31m+  * The walker's still of the same unit (kit/04-LOOK.md: the same place in plan, the same heading, at walk eye height):[39m
+[31m+  * S10's camera is a raised view, 3.1 m above the floor, and looks over the lintel of the 2.6 m doorway.[39m
+[31m+  */[39m
+[31m+ export const BURIAL_WALKER_VIEW = 'burial.walker' as const;[39m
+[31m+ export const BURIAL_WALKER_CAMERA = {[39m
+[31m+   p: [-0.01, -1.85, -102.839] as readonly [number, number, number],[39m
+[31m+   lookAt: [0.035, -2.3, -112.593] as readonly [number, number, number],[39m
+[31m+   vfovDeg: 43.94,[39m
+[31m+ } as const;[39m
+[31m+[39m
+[31m+ export const PHASE3_CARRIED_TORCH_OFFSET: readonly [number, number, number] = [-0.35, 0.15, -0.55];[39m
+[31m+ export const PHASE3_STILL_TICK = 120;[39m
+[31m+[39m
+[31m+ const GALLERY_KING_FRONT_FILL = 1210 / 1530;[39m
+[31m+ const GALLERY_KING_FRONT_FOV_DEG = 50;[39m
+[31m+[39m
+[31m+ /**[39m
+[31m+  * Level straight-ahead camera for any named gallery king (`king1`..`king8`), derived from[39m
+[31m+  * `world/layout.json` and the live scene object's world bounding box (no layout numbers typed in).[39m
+[31m+  */[39m
+[31m+ export function galleryKingFrontCamera([39m
+[31m+   kingId: string,[39m
+[31m+   scene?: THREE.Object3D | null,[39m
+[31m+ ): { eye: [number, number, number]; target: [number, number, number]; fov: number } {[39m
+[31m+   const numMatch = /^king(\d+)$/i.exec(kingId.trim());[39m
+[31m+   if (!numMatch) throw new Error(`galleryKingFrontCamera: unknown king id "${kingId}"`);[39m
+[31m+   const kingNum = Number(numMatch[1]);[39m
+[31m+   const areas = (layoutData as unknown as {[39m
+[31m+     areas: Array<{[39m
+[31m+       unit?: string;[39m
+[31m+       solids: Array<{[39m
+[31m+         name: string;[39m
+[31m+         kind?: string;[39m
+[31m+         centre: [number, number, number];[39m
+[31m+         size: [number, number, number];[39m
+[31m+       }>;[39m
+[31m+     }>;[39m
+[31m+   }).areas;[39m
+[31m+   const galleryArea = areas.find((a) => a.unit === 'gallery');[39m
+[31m+   if (!galleryArea) throw new Error('galleryKingFrontCamera: gallery area missing from world/layout.json');[39m
+[31m+   const floorSolid = galleryArea.solids.find((s) => s.kind === 'floor');[39m
+[31m+   if (!floorSolid) throw new Error('galleryKingFrontCamera: gallery floor missing from world/layout.json');[39m
+[31m+   const aisleCentreX = floorSolid.centre[0];[39m
+[31m+   const kingPattern = new RegExp(`:\\s*King\\s+${kingNum}\\b`);[39m
+[31m+   const kingSolid = galleryArea.solids.find((s) => s.kind === 'statue' && kingPattern.test(s.name));[39m
+[31m+   if (!kingSolid) throw new Error(`galleryKingFrontCamera: King ${kingNum} missing from world/layout.json`);[39m
+[31m+[39m
+[31m+   let midX = kingSolid.centre[0];[39m
+[31m+   let midY = kingSolid.centre[1];[39m
+[31m+   let midZ = kingSolid.centre[2];[39m
+[31m+   let height = kingSolid.size[1];[39m
+[31m+[39m
+[31m+   const key = `king${kingNum}`;[39m
+[31m+   const kingObj = scene?.getObjectByName(`gallery_built_${key}`) ?? scene?.getObjectByName(`bay1_${key}`) ?? null;[39m
+[31m+   if (kingObj) {[39m
+[31m+     kingObj.updateWorldMatrix(true, true);[39m
+[31m+     const box = new THREE.Box3().setFromObject(kingObj);[39m
+[31m+     if (!box.isEmpty()) {[39m
+[31m+       midX = (box.min.x + box.max.x) * 0.5;[39m
+[31m+       midY = (box.min.y + box.max.y) * 0.5;[39m
+[31m+       midZ = (box.min.z + box.max.z) * 0.5;[39m
+[31m+       height = box.max.y - box.min.y;[39m
+[31m+     }[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   const facingX = midX >= aisleCentreX ? -1 : 1;[39m
+[31m+   const distance = height / (2 * GALLERY_KING_FRONT_FILL * Math.tan((GALLERY_KING_FRONT_FOV_DEG * Math.PI) / 360));[39m
+[31m+   return {[39m
+[31m+     eye: [midX + facingX * distance, midY, midZ],[39m
+[31m+     target: [midX, midY, midZ],[39m
+[31m+     fov: GALLERY_KING_FRONT_FOV_DEG,[39m
+[31m+   };[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ export interface FrameResult {[39m
+[31m+   width: number;[39m
+[31m+   height: number;[39m
+[31m+   tier: string;[39m
+[31m+   diagnostic: string | null;[39m
+[31m+   time: number;[39m
+[31m+   samples: number;[39m
+[31m+   sha256: string;[39m
+[31m+   drawCalls: number;[39m
+[31m+   drawCallsASample: number;[39m
+[31m+   trianglesASample: number;[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ export type { LiveMoveInput } from '../walk/live-step';[39m
+[31m+[39m
+[31m+ export interface BlockoutMessageMetric {[39m
+[31m+   thing: string;[39m
+[31m+   kind: string;[39m
+[31m+   text: string;[39m
+[31m+   distanceM: number;[39m
+[31m+   worldLineHeightM: number;[39m
+[31m+   projectedSpriteHeightPx: number;[39m
+[31m+   projectedLetterHeightPx: number;[39m
+[31m+   strongShadow: boolean;[39m
+[31m+   color: string;[39m
+[31m+   fixedToScreen: false;[39m
+[31m+   hasPanel: false;[39m
+[31m+   sound: 'none';[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** Convert horizontal field of view (formats.captureFovDegrees) to Three.js vertical FOV for a given aspect ratio. */[39m
+[31m+ export function verticalFovFromHorizontal(horizontalFovDeg: number, aspect: number): number {[39m
+[31m+   const safeAspect = aspect > 0 ? aspect : 16 / 9;[39m
+[31m+   const hRad = (horizontalFovDeg * Math.PI) / 180;[39m
+[31m+   const vRad = 2 * Math.atan(Math.tan(hRad / 2) / safeAspect);[39m
+[31m+   return (vRad * 180) / Math.PI;[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** What a session's draw blends between two ticks: where the floor space stands, and each moving thing's progress. */[39m
+[31m+ interface SessionDrawn { x: number; y: number; z: number; yaw: number; progress: Record<string, number> }[39m
+[31m+[39m
+[31m+ export class Engine {[39m
+[31m+   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;[39m
+[31m+   tier: TierName = 'rough';[39m
+[31m+   format: { width: number; height: number; fps: number };[39m
+[31m+   clock: FixedClock;[39m
+[31m+   world: any; renderer!: THREE.WebGLRenderer; sampler!: Sampler;[39m
+[31m+   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera();[39m
+[31m+   place!: HeavyTestScene;[39m
+[31m+   blockout: BlockoutScene | null = null;[39m
+[31m+   walkSim: WalkSimulation | null = null;[39m
+[31m+   sim!: Simulation; initial!: WorldState;[39m
+[31m+   take: Take | null = null;[39m
+[31m+   private escapeTakeSnapshots: EscapeTakeSnapshot[] = [];[39m
+[31m+   lastPixels: Uint8Array = new Uint8Array(0);[39m
+[31m+   last: FrameResult | null = null;[39m
+[31m+   versions: Record<string, string> = {};[39m
+[31m+   gl: { renderer: string; maxTextureSize: number } = { renderer: '', maxTextureSize: 0 };[39m
+[31m+   readingTestView: ReadingTestView | null = null;[39m
+[31m+   activePhase3View: Phase3ViewName | null = null;[39m
+[31m+   private readingTestMessages: WorldMessagePlacement[] = [];[39m
+[31m+   private readingTestCamera: { pos: Vec3; yaw: number; pitch: number } | null = null;[39m
+[31m+   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;[39m
+[31m+   private carriedTorchLight: THREE.PointLight | null = null;[39m
+[31m+   private carriedTorchActive = false;[39m
+[31m+   private mountedToolsInHands = false;[39m
+[31m+   private clayMaterials: ClayMaterials | null = null;[39m
+[31m+   private clayDrawActive = false;[39m
+[31m+   private sessionRig: THREE.Group | null = null;[39m
+[31m+   private sessionState: SessionRigState | null = null;[39m
+[31m+   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };[39m
+[31m+   private sessionQueue = 0;[39m
+[31m+   private sessionPerFrame = 1;[39m
+[31m+   private sessionWaits: Array<() => void> = [];[39m
+[31m+   private sessionActions: Array<{ tick: number } & SessionFrameResult['actions'][number]> = [];[39m
+[31m+   private sessionTrace: string[] = [];[39m
+[31m+   // The session's draw between ticks: the floor space and the moving things of the last two ticks, blended.[39m
+[31m+   private sessionPrev: SessionDrawn | null = null;[39m
+[31m+   private sessionCur: SessionDrawn | null = null;[39m
+[31m+   private sessionAlpha = 1;[39m
+[31m+   // A test's paced frames: the frame times of a display of `hz`, made by the test, never read from a clock.[39m
+[31m+   private sessionBlendDrawn = false;[39m
+[31m+   /** The moving things' numbers the last session frame was drawn from: the state's own, or blended between two ticks. */[39m
+[31m+   private sessionDrawnMech: unknown = null;[39m
+[31m+   /** The walker's option of a smooth turn (walk.turn), when a test has switched it; null: as the config has it. */[39m
+[31m+   private sessionTurnMode: 'snap' | 'smooth' | null = null;[39m
+[31m+   private sessionPace: { clock: FixedClock; hz: number; frame: number; left: number; blend: boolean } | null = null;[39m
+[31m+   private sessionDrawTrace: Array<{ ticks: number; alpha: number; x: number; y: number; z: number; yaw: number; eyeX: number; eyeZ: number; doorY: number | null; things: Record<string, number | null> }> = [];[39m
+[31m+   private handsMotionPhaseS = 0;[39m
+[31m+   private autopilotQueue: WalkScriptCommand[] = [];[39m
+[31m+   private autopilotWaitTicks = 0;[39m
+[31m+   private performerClip: CampMotionClipBundle | null = null;[39m
+[31m+   private performerTick = 0;[39m
+[31m+   private jitters: SampleJitter[] = [];[39m
+[31m+[39m
+[31m+   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {[39m
+[31m+     this.config = config;[39m
+[31m+     this.seed = opts.seed;[39m
+[31m+     this.preset = opts.preset;[39m
+[31m+     this.mode = opts.mode;[39m
+[31m+     this.tier = opts.tier;[39m
+[31m+     this.sceneKind = opts.scene ?? 'blockout';[39m
+[31m+     this.format = { ...config.formats.preview };[39m
+[31m+     this.clock = new FixedClock(config.clock);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   async init(container: HTMLElement): Promise<void> {[39m
+[31m+     this.world = await World.create(container as HTMLDivElement, { xr: false, features: { locomotion: false, grabbing: false, physics: false, sceneUnderstanding: false, spatialUI: false } } as any);[39m
+[31m+     const r: THREE.WebGLRenderer = this.world.renderer;[39m
+[31m+     r.setAnimationLoop(null); // the fixed clock steps the world; the SDK's own loop is stopped[39m
+[31m+     r.setPixelRatio(1);[39m
+[31m+     r.toneMapping = THREE.NoToneMapping;[39m
+[31m+     r.shadowMap.type = THREE.PCFShadowMap;[39m
+[31m+     r.setClearColor(0x000000, 1);[39m
+[31m+     this.renderer = r;[39m
+[31m+     const gl = r.getContext() as WebGL2RenderingContext;[39m
+[31m+     const dbg = gl.getExtension('WEBGL_debug_renderer_info'); // read for info() only; nothing is drawn with it[39m
+[31m+     this.gl = { renderer: dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)), maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) };[39m
+[31m+     this.sampler = new Sampler(r);[39m
+[31m+[39m
+[31m+     if (this.sceneKind === 'heavy-test') {[39m
+[31m+       this.scene.background = new THREE.Color(0, 0, 0);[39m
+[31m+       this.place = new HeavyTestScene(this.config, this.seed, this.gl.maxTextureSize);[39m
+[31m+       this.scene.add(this.place.root);[39m
+[31m+       this.camera.near = 0.05; this.camera.far = 120;[39m
+[31m+       this.sampler.exposure = this.place.exposure;[39m
+[31m+     } else {[39m
+[31m+       this.scene.background = new THREE.Color(0xdca56c);[39m
+[31m+       this.blockout = new BlockoutScene(this.seed);[39m
+[31m+       this.scene.add(this.blockout.root);[39m
+[31m+       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).[39m
+[31m+       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored[39m
+[31m+       // immediately when the inner render finishes, before the outer pass draws its remaining meshes.[39m
+[31m+       const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));[39m
+[31m+       this.scene.onBeforeRender = (_renderer, _scene, camera) => {[39m
+[31m+         roomCullStack.onBeforeRender(camera);[39m
+[31m+       };[39m
+[31m+       this.scene.onAfterRender = () => {[39m
+[31m+         roomCullStack.onAfterRender();[39m
+[31m+       };[39m
+[31m+       this.camera.near = 0.05; this.camera.far = 360;[39m
+[31m+       this.sampler.exposure = 1.0;[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     this.setTier(this.tier);[39m
+[31m+     const fillWindow = this.mode === 'live' || this.mode === 'autopilot';[39m
+[31m+     const initW = fillWindow && container.clientWidth >= 16 ? container.clientWidth : this.format.width;[39m
+[31m+     const initH = fillWindow && container.clientHeight >= 16 ? container.clientHeight : this.format.height;[39m
+[31m+     this.setFormat(initW, initH, this.format.fps);[39m
+[31m+     this.reset();[39m
+[31m+     r.compile(this.scene, this.camera);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   reset(): void {[39m
+[31m+     this.clock.tick = 0;[39m
+[31m+     if (this.sceneKind === 'heavy-test') {[39m
+[31m+       const arena = heavyArena(this.config, this.place.hall);[39m
+[31m+       this.initial = heavyInitial(this.config, this.place.hall, this.seed);[39m
+[31m+       this.sim = new Simulation(this.initial, arena);[39m
+[31m+       return;[39m
+[31m+     }[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+     this.readingTestMessages = [];[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.customCamera = null;[39m
+[31m+     this.carriedTorchActive = false;[39m
+[31m+     this.handsMotionPhaseS = 0;[39m
+[31m+     if (this.carriedTorchLight) this.carriedTorchLight.visible = false;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     applyExteriorAtmosphere(this.scene);[39m
+[31m+     this.sampler.exposure = 1.0;[39m
+[31m+     this.walkSim = new WalkSimulation(this.seed, this.config.clock.tickHz);[39m
+[31m+     // Start at Area 1 (camp_arrival) facing the open crate with the three start messages[39m
+[31m+     const w = this.walkSim.state.walker;[39m
+[31m+     const dx = 22.225 - w.x;[39m
+[31m+     const dz = 54.381 - w.z;[39m
+[31m+     w.yaw = Math.atan2(-dx, -dz);[39m
+[31m+     w.pitch = -0.1;[39m
+[31m+     this.autopilotQueue = buildFullRouteScript({ includeTreasury: true, escapeRun: true });[39m
+[31m+     this.autopilotWaitTicks = 0;[39m
+[31m+     this.blockout?.setReadingTestLighting('default');[39m
+[31m+     this.camera.fov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);[39m
+[31m+     this.camera.updateProjectionMatrix();[39m
+[31m+     const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');[39m
+[31m+     if (dustSheets) dustSheets.visible = true;[39m
+[31m+     this.blockout?.escapeUnit?.setActive(false);[39m
+[31m+     this.blockout?.escapeUnit?.setEscapeProgress(0);[39m
+[31m+     this.blockout?.burialUnit?.setLidSlide(0);[39m
+[31m+     this.blockout?.scorpionRig.resetToRest();[39m
+[31m+     this.blockout?.galleryUnit?.markEnvDirty();[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   setFormat(width: number, height: number, fps?: number): { width: number; height: number; fps: number } {[39m
+[31m+     const w = Math.max(16, Math.min(8192, Math.round(width))), h = Math.max(16, Math.min(8192, Math.round(height)));[39m
+[31m+     this.format = { width: w, height: h, fps: fps && fps > 0 ? fps : this.format.fps };[39m
+[31m+     this.renderer.setSize(w, h, false);[39m
+[31m+     const c = this.renderer.domElement;[39m
+[31m+     c.style.width = '100%';[39m
+[31m+     c.style.height = '100%';[39m
+[31m+     c.style.objectFit = this.mode === 'live' || this.mode === 'autopilot' ? 'fill' : 'contain';[39m
+[31m+     this.sampler.setSize(w, h);[39m
+[31m+     this.camera.aspect = w / h;[39m
+[31m+     this.camera.fov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);[39m
+[31m+     this.camera.updateProjectionMatrix();[39m
+[31m+     return this.format;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   setTier(name: string): string {[39m
+[31m+     const t = repair('tier', name, TIERS, this.tier) as TierName;[39m
+[31m+     this.tier = t;[39m
+[31m+     this.jitters = jitterTable(this.seed, this.config.tiers[t].samples);[39m
+[31m+     if (this.sceneKind === 'heavy-test') {[39m
+[31m+       this.place.setTier(t, this.renderer);[39m
+[31m+     } else {[39m
+[31m+       this.renderer.shadowMap.enabled = false;[39m
+[31m+     }[39m
+[31m+     return t;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   // ---- blockout live / autopilot / reading test --------------------------------------------------------------[39m
+[31m+[39m
+[31m+   private syncBlockoutVisuals(mechanisms?: MechanismState): void {[39m
+[31m+     if (!this.blockout || !this.walkSim) return;[39m
+[31m+     const s = this.walkSim.state;[39m
+[31m+     const msgs: WorldMessagePlacement[] = this.readingTestView[39m
+[31m+       ? this.readingTestMessages[39m
+[31m+       : [...s.tools.activeMessages, ...s.tools.doorSealMessages];[39m
+[31m+     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs);[39m
+[31m+     this.blockout.syncTools(s.tools);[39m
+[31m+     if (!this.readingTestView) {[39m
+[31m+       const outside = s.walker.z > 0;[39m
+[31m+       const bg = this.scene.background;[39m
+[31m+       if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);[39m
+[31m+     }[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */[39m
+[31m+   stepBlockoutLive(input: LiveMoveInput, ticks = 1): void {[39m
+[31m+     if (!this.walkSim || !this.blockout) return;[39m
+[31m+     const stepped = stepLiveTicks(this.walkSim, this.blockout.colliders, liveNumbers(this.config), input, ticks);[39m
+[31m+     this.clock.advance(stepped);[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Advance blockout autopilot along the full route script by `ticks`. */[39m
+[31m+   stepBlockoutAutopilot(ticks = 1): void {[39m
+[31m+     if (!this.walkSim || !this.blockout) return;[39m
+[31m+     const steps = Math.max(0, Math.floor(ticks));[39m
+[31m+     const dt = 1 / this.config.clock.tickHz;[39m
+[31m+     for (let i = 0; i < steps; i++) {[39m
+[31m+       if (this.autopilotWaitTicks > 0) {[39m
+[31m+         this.autopilotWaitTicks -= 1;[39m
+[31m+         this.walkSim.stepOneTick();[39m
+[31m+         this.clock.advance(1);[39m
+[31m+         continue;[39m
+[31m+       }[39m
+[31m+       const cmd = this.autopilotQueue[0];[39m
+[31m+       if (!cmd) {[39m
+[31m+         this.walkSim.stepOneTick();[39m
+[31m+         this.clock.advance(1);[39m
+[31m+         continue;[39m
+[31m+       }[39m
+[31m+       if (cmd.kind === 'wait') {[39m
+[31m+         this.autopilotQueue.shift();[39m
+[31m+         this.autopilotWaitTicks = Math.max(1, Math.round((cmd.seconds ?? 1) * this.config.clock.tickHz)) - 1;[39m
+[31m+         this.walkSim.stepOneTick();[39m
+[31m+         this.clock.advance(1);[39m
+[31m+       } else if (cmd.kind === 'action') {[39m
+[31m+         this.autopilotQueue.shift();[39m
+[31m+         this.walkSim.performAction(cmd);[39m
+[31m+         this.clock.advance(1);[39m
+[31m+       } else if (cmd.kind === 'move_to' && cmd.to) {[39m
+[31m+         const w = this.walkSim.state.walker;[39m
+[31m+         const speed = (cmd.run ? this.config.walk.runSpeedMps : this.config.walk.walkSpeedMps) * (cmd.speedScale ?? 1);[39m
+[31m+         const stepDist = speed * dt;[39m
+[31m+         const dx = cmd.to[0] - w.x;[39m
+[31m+         const dz = cmd.to[2] - w.z;[39m
+[31m+         const dist = Math.hypot(dx, dz);[39m
+[31m+         if (dist <= stepDist) {[39m
+[31m+           this.walkSim.stepOneTick({ dx, dz, running: Boolean(cmd.run), speedScale: cmd.speedScale ?? 1, movingTowardExit: dz > 0 });[39m
+[31m+           w.x = cmd.to[0]; w.y = cmd.to[1]; w.z = cmd.to[2]; w.eyeY = w.y + this.config.walk.eyeHeightM;[39m
+[31m+           this.autopilotQueue.shift();[39m
+[31m+         } else {[39m
+[31m+           this.walkSim.stepOneTick({[39m
+[31m+             dx: (dx / dist) * stepDist,[39m
+[31m+             dz: (dz / dist) * stepDist,[39m
+[31m+             running: Boolean(cmd.run),[39m
+[31m+             speedScale: cmd.speedScale ?? 1,[39m
+[31m+             movingTowardExit: dz > 0,[39m
+[31m+           });[39m
+[31m+         }[39m
+[31m+         this.clock.advance(1);[39m
+[31m+       } else {[39m
+[31m+         this.autopilotQueue.shift();[39m
+[31m+         this.walkSim.stepOneTick();[39m
+[31m+         this.clock.advance(1);[39m
+[31m+       }[39m
+[31m+     }[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */[39m
+[31m+   interactBlockout(by?: LiveHand): { action: string; detail: string } {[39m
+[31m+     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };[39m
+[31m+     const r = interactLive(this.walkSim, liveNumbers(this.config), by);[39m
+[31m+     if (r.action !== 'none') this.syncBlockoutVisuals();[39m
+[31m+     return r;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Interactive Q drop of currently held tool in blockout mode. A session gives the hand that lets go. */[39m
+[31m+   dropHeldBlockout(by?: LiveHand): { action: string; detail: string } {[39m
+[31m+     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };[39m
+[31m+     const r = dropHeldLive(this.walkSim, this.blockout ? this.blockout.colliders : [], liveNumbers(this.config), by);[39m
+[31m+     if (r.action !== 'none') this.syncBlockoutVisuals();[39m
+[31m+     return r;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   // ---- headset session (kit/05-ARCHITECTURE.md, The state): what a session tracks becomes the inputs of the tick --[39m
+[31m+[39m
+[31m+   /** True while a session's frames step the ticks and draw the world. */[39m
+[31m+   get inSession(): boolean { return this.sessionRig !== null; }[39m
+[31m+[39m
+[31m+   /** A session opens: the eye hangs in the session's floor space, and that space stands where the walker stands. */[39m
+[31m+   beginSession(): boolean {[39m
+[31m+     if (!this.blockout || !this.walkSim || this.sessionRig) return false;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     const rig = new THREE.Group();[39m
+[31m+     rig.name = 'session-floor-space';[39m
+[31m+     this.scene.add(rig);[39m
+[31m+     this.camera.clearViewOffset();[39m
+[31m+     this.camera.position.set(0, 0, 0);[39m
+[31m+     this.camera.quaternion.identity();[39m
+[31m+     rig.add(this.camera);[39m
+[31m+     this.sessionRig = rig;[39m
+[31m+     this.sessionState = newSessionRigState();[39m
+[31m+     this.sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };[39m
+[31m+     this.sessionQueue = 0;[39m
+[31m+     this.sessionActions = [];[39m
+[31m+     this.sessionTrace = [];[39m
+[31m+     this.sessionPrev = null;[39m
+[31m+     this.sessionCur = null;[39m
+[31m+     this.sessionAlpha = 1;[39m
+[31m+     this.sessionPace = null;[39m
+[31m+     this.sessionDrawTrace = [];[39m
+[31m+     // The ticks now follow the session's frames: the count of owed time starts again at the session's first frame.[39m
+[31m+     if (!this.clock.stepped) this.clock.release();[39m
+[31m+     return true;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** A session closes: the eye is the desktop's again, and the ticks follow the page's frames again. */[39m
+[31m+   endSession(): void {[39m
+[31m+     if (!this.sessionRig) return;[39m
+[31m+     if (this.blockout) {[39m
+[31m+       const { handsPair, toolMeshes, toolsGroup } = this.blockout;[39m
+[31m+       for (const id of ALL_TOOL_IDS) {[39m
+[31m+         const obj = toolMeshes.get(id);[39m
+[31m+         if (obj && obj.parent !== toolsGroup) { toolsGroup.add(obj); obj.rotation.set(0, 0, 0); }[39m
+[31m+       }[39m
+[31m+       handsPair.left.setGrip('relaxed');[39m
+[31m+       handsPair.right.setGrip('relaxed');[39m
+[31m+       handsPair.root.position.set(0, 0, 0);[39m
+[31m+       handsPair.root.quaternion.identity();[39m
+[31m+     }[39m
+[31m+     this.sessionRig.remove(this.camera);[39m
+[31m+     this.scene.remove(this.sessionRig);[39m
+[31m+     this.sessionRig = null;[39m
+[31m+     this.sessionState = null;[39m
+[31m+     this.sessionQueue = 0;[39m
+[31m+     this.sessionPrev = null;[39m
+[31m+     this.sessionCur = null;[39m
+[31m+     this.sessionPace = null;[39m
+[31m+     this.finishSessionWaits();[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     if (!this.clock.stepped) this.clock.release();[39m
+[31m+     this.setFormat(this.format.width, this.format.height);[39m
+[31m+     this.placeBlockoutCamera();[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * One frame of a session. The whole number of ticks it steps: live, the ticks owed at clock.tickHz since the[39m
+[31m+    * session's last frame by that frame's own time, at most clock.maxCatchUpTicks, the rest carried; once a test[39m
+[31m+    * has taken the clock, the ticks the test asked for and no others. A frame of no ticks changes nothing.[39m
+[31m+    */[39m
+[31m+   stepSession(sample: SessionSample, frameTimeMs: number): SessionFrameResult {[39m
+[31m+     const none: SessionFrameResult = { ticks: 0, actions: [] };[39m
+[31m+     if (!this.walkSim || !this.blockout || !this.sessionState) return none;[39m
+[31m+     this.sessionCount.frames++;[39m
+[31m+     let ticks: number;[39m
+[31m+     const pace = this.sessionPace;[39m
+[31m+     if (pace && pace.left > 0) {[39m
+[31m+       // A test's display of `hz`: this frame's time is its number over hz, and the whole ticks owed are chosen[39m
+[31m+       // by the clock's own rule, as live. The part of a tick left over blends the draw.[39m
+[31m+       pace.frame++;[39m
+[31m+       pace.left--;[39m
+[31m+       ticks = pace.clock.followRealTime((pace.frame * 1000) / pace.hz);[39m
+[31m+       this.sessionAlpha = pace.blend ? pace.clock.owedFraction : 1;[39m
+[31m+     } else if (this.clock.stepped) {[39m
+[31m+       ticks = Math.min(this.sessionQueue, this.sessionPerFrame);[39m
+[31m+       this.sessionQueue -= ticks;[39m
+[31m+       this.sessionAlpha = 1;[39m
+[31m+     } else {[39m
+[31m+       ticks = this.clock.followRealTime(frameTimeMs);[39m
+[31m+       this.sessionAlpha = this.clock.owedFraction;[39m
+[31m+     }[39m
+[31m+     if (ticks <= 0) return none;[39m
+[31m+     // A draw between ticks showed the moving things between two ticks: before a tick steps, everything the scene[39m
+[31m+     // keeps of them (their solids too) stands as the state has it again, so no draw ever reaches a decision.[39m
+[31m+     if (this.sessionBlendDrawn) { this.syncBlockoutVisuals(); this.sessionBlendDrawn = false; }[39m
+[31m+     const before = this.sessionCur;[39m
+[31m+     let mid: SessionDrawn | null = null;[39m
+[31m+     const r = stepSessionFrame([39m
+[31m+       this.walkSim, this.blockout.colliders, liveNumbers(this.config), this.sessionTurnNumbers(),[39m
+[31m+       this.sessionState, sample, ticks,[39m
+[31m+       () => { mid = this.sessionDrawnNow(sample); },[39m
+[31m+     );[39m
+[31m+     const cur = this.sessionDrawnNow(sample);[39m
+[31m+     let prev: SessionDrawn = mid ?? before ?? cur;[39m
+[31m+     // A snap turn is drawn whole in the frame it happens: no part of a snap is ever shown.[39m
+[31m+     if (this.sessionTurnNumbers().turn === 'snap' && prev.yaw !== cur.yaw) prev = cur;[39m
+[31m+     this.sessionPrev = prev;[39m
+[31m+     this.sessionCur = cur;[39m
+[31m+     this.clock.advance(r.ticks);[39m
+[31m+     this.sessionCount.steppedFrames++;[39m
+[31m+     this.sessionCount.ticks += r.ticks;[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     if (this.clock.stepped) {[39m
+[31m+       this.sessionTrace.push(JSON.stringify({ ticks: r.ticks, sample }));[39m
+[31m+       for (const a of r.actions) this.sessionActions.push({ tick: this.walkSim.state.tick, ...a });[39m
+[31m+     }[39m
+[31m+     return r;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Draws the world for the session, both eyes: the renderer draws once for each eye of the session's view. */[39m
+[31m+   drawSession(sample: SessionSample): void {[39m
+[31m+     if (!this.walkSim || !this.blockout || !this.sessionRig || !this.sessionState) return;[39m
+[31m+     const w = this.walkSim.state.walker;[39m
+[31m+     let pose = sessionRigPose(this.sessionState, sample, w);[39m
+[31m+     this.sessionDrawnMech = this.walkSim.state.mechanisms;[39m
+[31m+     // Between ticks: the floor space stands between where the last two ticks put it, by the part of a tick the[39m
+[31m+     // frame's time stands past the last one. The state is not touched; the head and the hands are never held back.[39m
+[31m+     const a = this.sessionAlpha;[39m
+[31m+     const p0 = this.sessionPrev;[39m
+[31m+     const p1 = this.sessionCur;[39m
+[31m+     if (p0 && p1 && a < 1) {[39m
+[31m+       let dyaw = p1.yaw - p0.yaw;[39m
+[31m+       dyaw -= Math.round(dyaw / (2 * Math.PI)) * 2 * Math.PI;[39m
+[31m+       pose = { x: p0.x + (p1.x - p0.x) * a, y: p0.y + (p1.y - p0.y) * a, z: p0.z + (p1.z - p0.z) * a, yaw: p0.yaw + dyaw * a };[39m
+[31m+       // Every moving thing the state keeps as a progress: drawn between its last two ticks as well.[39m
+[31m+       let moving = false;[39m
+[31m+       const mech: any = { ...this.walkSim.state.mechanisms };[39m
+[31m+       for (const k of Object.keys(p1.progress)) {[39m
+[31m+         const v0 = p0.progress[k];[39m
+[31m+         const v1 = p1.progress[k];[39m
+[31m+         if (v0 === undefined || v0 === v1) continue;[39m
+[31m+         const dot = k.indexOf('.');[39m
+[31m+         if (dot < 0) mech[k] = v0 + (v1 - v0) * a;[39m
+[31m+         else {[39m
+[31m+           // A number inside a record or a list of the state: the draw gets a copy, the state is not touched.[39m
+[31m+           const outer = k.slice(0, dot);[39m
+[31m+           if (mech[outer] === (this.walkSim.state.mechanisms as any)[outer]) mech[outer] = Array.isArray(mech[outer]) ? [...mech[outer]] : { ...mech[outer] };[39m
+[31m+           mech[outer][k.slice(dot + 1)] = v0 + (v1 - v0) * a;[39m
+[31m+         }[39m
+[31m+         moving = true;[39m
+[31m+       }[39m
+[31m+       if (moving) { this.syncBlockoutVisuals(mech); this.sessionBlendDrawn = true; this.sessionDrawnMech = mech; }[39m
+[31m+     }[39m
+[31m+     this.sessionRig.position.set(pose.x, pose.y, pose.z);[39m
+[31m+     this.sessionRig.rotation.set(0, pose.yaw, 0);[39m
+[31m+     this.sessionRig.updateMatrixWorld(true);[39m
+[31m+[39m
+[31m+     // The hands' models stand where the session tracks the hands, and each carries what the state says it holds.[39m
+[31m+     const { handsPair, toolMeshes, toolsGroup } = this.blockout;[39m
+[31m+     const inv = this.walkSim.state.tools.inventory;[39m
+[31m+     handsPair.root.position.set(pose.x, pose.y, pose.z);[39m
+[31m+     handsPair.root.rotation.set(0, pose.yaw, 0);[39m
+[31m+     const sides = [[39m
+[31m+       { model: handsPair.right, hand: sample.right, location: 'main_hand' },[39m
+[31m+       { model: handsPair.left, hand: sample.left, location: 'other_hand' },[39m
+[31m+     ] as const;[39m
+[31m+     let anyHand = false;[39m
+[31m+     for (const side of sides) {[39m
+[31m+       side.model.root.visible = side.hand !== null;[39m
+[31m+       if (side.hand) {[39m
+[31m+         anyHand = true;[39m
+[31m+         side.model.root.position.set(side.hand.position[0], side.hand.position[1], side.hand.position[2]);[39m
+[31m+         side.model.root.quaternion.set(side.hand.quaternion[0], side.hand.quaternion[1], side.hand.quaternion[2], side.hand.quaternion[3]);[39m
+[31m+       }[39m
+[31m+       const heldId = ALL_TOOL_IDS.find((id) => inv[id].location === side.location);[39m
+[31m+       side.model.setGrip(heldId ?? 'relaxed');[39m
+[31m+       for (const id of ALL_TOOL_IDS) {[39m
+[31m+         const obj = toolMeshes.get(id);[39m
+[31m+         if (!obj) continue;[39m
+[31m+         if (id === heldId) {[39m
+[31m+           if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);[39m
+[31m+           obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);[39m
+[31m+           if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);[39m
+[31m+           else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);[39m
+[31m+           else obj.rotation.set(0, 0, 0);[39m
+[31m+           obj.visible = side.hand !== null;[39m
+[31m+         } else if (obj.parent === side.model.toolMount) {[39m
+[31m+           toolsGroup.add(obj);[39m
+[31m+           obj.rotation.set(0, 0, 0);[39m
+[31m+           const p = this.walkSim.state.tools.positions[id];[39m
+[31m+           obj.position.set(p[0], p[1], p[2]);[39m
+[31m+         }[39m
+[31m+       }[39m
+[31m+     }[39m
+[31m+     handsPair.root.visible = anyHand;[39m
+[31m+     handsPair.root.updateMatrixWorld(true);[39m
+[31m+[39m
+[31m+     this.renderer.render(this.scene, this.camera);[39m
+[31m+     if (this.sessionPace) {[39m
+[31m+       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.[39m
+[31m+       const xr: any = this.renderer.xr;[39m
+[31m+       const e = (xr.isPresenting ? xr.getCamera() : this.camera).matrixWorld.elements;[39m
+[31m+       this.sessionDrawTrace.push({ ticks: this.sessionCount.ticks, alpha: a, x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, eyeX: e[12], eyeZ: e[14], doorY: this.blockout.refs.tombDoorSlab ? this.blockout.refs.tombDoorSlab.position.y : null, things: this.sessionDrawnThings() });[39m
+[31m+       if (this.sessionPace.left === 0) this.sessionPace = null;[39m
+[31m+     }[39m
+[31m+     if (this.clock.stepped && this.sessionQueue === 0 && !this.sessionPace) this.finishSessionWaits();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * For the tests of the draw between ticks: where the other moving things were drawn in the last frame. A part's[39m
+[31m+    * own place in the scene where the staging has one part to read, else the number the picture was drawn from.[39m
+[31m+    */[39m
+[31m+   private sessionDrawnThings(): Record<string, number | null> {[39m
+[31m+     const refs = this.blockout!.refs;[39m
+[31m+     const dm: any = this.sessionDrawnMech ?? this.walkSim!.state.mechanisms;[39m
+[31m+     const blade = refs.blades && refs.blades[0] ? refs.blades[0] : null;[39m
+[31m+     return {[39m
+[31m+       farDoorX: refs.pillarsFarDoorLeft ? refs.pillarsFarDoorLeft.position.x : null,[39m
+[31m+       bridgeDeployed: this.blockout!.bridgeUnit ? this.blockout!.bridgeUnit.breakableDeck.getDeployed() : null,[39m
+[31m+       keySlabsDrawnFrom: dm.keyRoomDoorDropProgress,[39m
+[31m+       ceilingY: refs.keyRoomCeilingSlab ? refs.keyRoomCeilingSlab.position.y : null,[39m
+[31m+       lidX: refs.sarcophagusLid ? refs.sarcophagusLid.position.x : null,[39m
+[31m+       sandBurialDrawnFrom: dm.escapeSandLevelM.burial,[39m
+[31m+       bladeDrawnFrom: dm.bladeAnglesRad[0],[39m
+[31m+       bladeTurn: blade ? blade.rotation.x + blade.rotation.y + blade.rotation.z : null,[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Where the session's floor space stands now, and every progress of the moving things: what a draw blends. */[39m
+[31m+   private sessionDrawnNow(sample: SessionSample): SessionDrawn {[39m
+[31m+     const pose = sessionRigPose(this.sessionState!, sample, this.walkSim!.state.walker);[39m
+[31m+     const progress: Record<string, number> = {};[39m
+[31m+     const mech: any = this.walkSim!.state.mechanisms;[39m
+[31m+     // Every number of the state a moving thing is drawn from: the progresses, the lengths in metres (the spiked[39m
+[31m+     // ceiling's drop), the sand's depth in each room of the escape, and the four blades' angles in the rooms they[39m
+[31m+     // can be seen from (they swing on every tick, so elsewhere they would only cost a second sync of the scene).[39m
+[31m+     const bladesSeen = ['4', '5', '6'].includes(this.walkSim!.state.areaId);[39m
+[31m+     for (const k of Object.keys(mech)) {[39m
+[31m+       const v = mech[k];[39m
+[31m+       if (typeof v === 'number') { if (k.endsWith('Progress') || k.endsWith('M')) progress[k] = v; }[39m
+[31m+       else if (k === 'escapeSandLevelM' && v) for (const r of Object.keys(v)) progress[`${k}.${r}`] = v[r];[39m
+[31m+       else if (k === 'bladeAnglesRad' && bladesSeen && Array.isArray(v)) v.forEach((angle: number, i: number) => { progress[`${k}.${i}`] = angle; });[39m
+[31m+     }[39m
+[31m+     return { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, progress };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * A test asks for `frames` frames of a display of `hz`: each frame's time is made by the test (its number over[39m
+[31m+    * hz), the whole ticks follow by the clock's own rule, and the draw blends the last two ticks, or not (`blend`).[39m
+[31m+    */[39m
+[31m+   queueSessionFrames(frames: number, hz: number, blend = true): Promise<number> {[39m
+[31m+     if (!this.sessionRig) return Promise.reject(new Error('no session is running'));[39m
+[31m+     if (!this.clock.stepped) this.clock.takeOver();[39m
+[31m+     const pace = new FixedClock(this.config.clock);[39m
+[31m+     pace.followRealTime(0);[39m
+[31m+     this.sessionDrawTrace = [];[39m
+[31m+     this.sessionPace = { clock: pace, hz, frame: 0, left: Math.max(1, Math.floor(frames)), blend };[39m
+[31m+     return new Promise((done) => { this.sessionWaits.push(() => done(this.walkSim ? this.walkSim.state.tick : 0)); });[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   private finishSessionWaits(): void {[39m
+[31m+     const waits = this.sessionWaits;[39m
+[31m+     this.sessionWaits = [];[39m
+[31m+     for (const done of waits) done();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** A test asks the session's frames to step `ticks` ticks, `perFrame` to a frame; it has taken the clock. */[39m
+[31m+   queueSessionTicks(ticks: number, perFrame = 1): Promise<number> {[39m
+[31m+     if (!this.sessionRig) return Promise.reject(new Error('no session is running'));[39m
+[31m+     if (!this.clock.stepped) this.clock.takeOver();[39m
+[31m+     this.sessionPerFrame = Math.max(1, Math.min(this.clock.maxCatchUpTicks, Math.floor(perFrame)));[39m
+[31m+     this.sessionQueue += Math.max(0, Math.floor(ticks));[39m
+[31m+     return new Promise((done) => { this.sessionWaits.push(() => done(this.walkSim ? this.walkSim.state.tick : 0)); });[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * A test alone, once it holds the clock: puts the walker at a place of the layout, on its floor. The rooms past[39m
+[31m+    * the door seal have no live use by a hand yet, so no stick can walk there; a run that must stand there says so.[39m
+[31m+    */[39m
+[31m+   placeWalkerInSession(x: number, z: number, yaw?: number): boolean {[39m
+[31m+     if (!this.walkSim || !this.sessionState || !this.clock.stepped) return false;[39m
+[31m+     const w = this.walkSim.state.walker;[39m
+[31m+     w.x = x;[39m
+[31m+     w.z = z;[39m
+[31m+     w.y = floorHeightAt(x, z);[39m
+[31m+     w.eyeY = w.y + this.config.walk.eyeHeightM;[39m
+[31m+     this.walkSim.state.areaId = areaIdAtPosition(x, z);[39m
+[31m+     if (yaw !== undefined) { this.sessionState.rigYaw += yaw - w.yaw; w.yaw = yaw; }[39m
+[31m+     this.sessionPrev = null;[39m
+[31m+     this.sessionCur = null;[39m
+[31m+     this.sessionTrace.push(JSON.stringify({ place: [x, z, yaw ?? null] }));[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     return true;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * A test alone, once it holds the clock: sets numbers of the mechanisms' state (a slab dropped, the escape's[39m
+[31m+    * sand risen), for places no hand can bring about in the live code yet. Written into the inputs.[39m
+[31m+    */[39m
+[31m+   setSessionMechanisms(patch: Record<string, unknown>): boolean {[39m
+[31m+     if (!this.walkSim || !this.sessionState || !this.clock.stepped) return false;[39m
+[31m+     const m: any = this.walkSim.state.mechanisms;[39m
+[31m+     for (const k of Object.keys(patch)) {[39m
+[31m+       if (!(k in m)) return false;[39m
+[31m+       const v: any = patch[k];[39m
+[31m+       if (v && typeof v === 'object' && !Array.isArray(v) && m[k] && typeof m[k] === 'object') Object.assign(m[k], v);[39m
+[31m+       else m[k] = v;[39m
+[31m+     }[39m
+[31m+     this.sessionPrev = null;[39m
+[31m+     this.sessionCur = null;[39m
+[31m+     this.sessionTrace.push(JSON.stringify({ mechanisms: patch }));[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     return true;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** The session's numbers, with the turn as the walker's option has it. */[39m
+[31m+   private sessionTurnNumbers() {[39m
+[31m+     const n = sessionNumbers(this.config);[39m
+[31m+     return this.sessionTurnMode ? { ...n, turn: this.sessionTurnMode } : n;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** A test alone, once it holds the clock: the session's turn, 'snap' or 'smooth' (the walker's option, walk.turn). */[39m
+[31m+   setSessionTurn(mode: 'snap' | 'smooth'): boolean {[39m
+[31m+     if (!this.sessionState || !this.clock.stepped) return false;[39m
+[31m+     this.sessionTurnMode = mode;[39m
+[31m+     this.sessionTrace.push(JSON.stringify({ turn: mode }));[39m
+[31m+     return true;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** What a test reads of a session: its counts, the walker, the hands' things, the actions and two hashes. */[39m
+[31m+   sessionReport(): any {[39m
+[31m+     const s = this.walkSim ? this.walkSim.state : null;[39m
+[31m+     const text = new TextEncoder();[39m
+[31m+     const xr: any = this.renderer.xr;[39m
+[31m+     const eyes = xr.isPresenting ? xr.getCamera().cameras.length : 0;[39m
+[31m+     return {[39m
+[31m+       inSession: this.inSession,[39m
+[31m+       presenting: Boolean(xr.isPresenting),[39m
+[31m+       eyes,[39m
+[31m+       clockTaken: this.clock.stepped,[39m
+[31m+       frames: this.sessionCount.frames,[39m
+[31m+       steppedFrames: this.sessionCount.steppedFrames,[39m
+[31m+       ticks: this.sessionCount.ticks,[39m
+[31m+       queued: this.sessionQueue,[39m
+[31m+       tick: s ? s.tick : 0,[39m
+[31m+       areaId: s ? s.areaId : '',[39m
+[31m+       walker: s ? { x: s.walker.x, y: s.walker.y, z: s.walker.z, yaw: s.walker.yaw, pitch: s.walker.pitch, moving: s.walker.moving, running: s.walker.running } : null,[39m
+[31m+       // The middle of the eye views the session's camera drew last, in the world.[39m
+[31m+       eye: (() => {[39m
+[31m+         const views: THREE.Camera[] = xr.isPresenting ? xr.getCamera().cameras : [this.camera];[39m
+[31m+         const sum = new THREE.Vector3();[39m
+[31m+         const v = new THREE.Vector3();[39m
+[31m+         for (const c of views) sum.add(v.setFromMatrixPosition(c.matrixWorld));[39m
+[31m+         if (views.length) sum.multiplyScalar(1 / views.length);[39m
+[31m+         return [sum.x, sum.y, sum.z];[39m
+[31m+       })(),[39m
+[31m+       // The way the session's camera looked when it drew last, in the world.[39m
+[31m+       eyeAxis: (() => {[39m
+[31m+         const e = (xr.isPresenting ? xr.getCamera() : this.camera).matrixWorld.elements;[39m
+[31m+         const n = Math.hypot(e[8], e[9], e[10]) || 1;[39m
+[31m+         return [-e[8] / n, -e[9] / n, -e[10] / n];[39m
+[31m+       })(),[39m
+[31m+       rig: this.sessionRig ? { x: this.sessionRig.position.x, y: this.sessionRig.position.y, z: this.sessionRig.position.z, yaw: this.sessionRig.rotation.y } : null,[39m
+[31m+       tools: s ? Object.fromEntries(ALL_TOOL_IDS.map((id) => [id, { location: s.tools.inventory[id].location, lit: s.tools.inventory[id].lit, position: s.tools.positions[id] }])) : {},[39m
+[31m+       torchHolderId: s ? s.tools.torchHolderId : null,[39m
+[31m+       // Each message with where it falls in each eye view drawn last (x and y from -1 to 1 across the view, z the depth).[39m
+[31m+       messages: s ? [...s.tools.activeMessages, ...s.tools.doorSealMessages].map((m) => ({[39m
+[31m+         thing: m.thing, kind: m.kind, text: m.text, worldPosition: m.worldPosition, atReadingDistance: m.atReadingDistance, opacity: m.opacity ?? 1,[39m
+[31m+         inEyes: (xr.isPresenting ? (xr.getCamera().cameras as THREE.Camera[]) : []).map((c) => {[39m
+[31m+           const v = new THREE.Vector3(m.worldPosition[0], m.worldPosition[1], m.worldPosition[2]).project(c);[39m
+[31m+           return [v.x, v.y, v.z];[39m
+[31m+         }),[39m
+[31m+       })) : [],[39m
+[31m+       // The words as they are drawn: each sprite of the scene with its size, and where its four edges fall in each[39m
+[31m+       // eye view drawn last (a sprite is turned to each eye). The things the same way, by the corners of their boxes.[39m
+[31m+       words: this.blockout ? this.blockout.messagesGroup.children.map((o) => {[39m
+[31m+         const sp = o as THREE.Sprite;[39m
+[31m+         const centre = sp.getWorldPosition(new THREE.Vector3());[39m
+[31m+         const cx = sp.center ? sp.center.x : 0.5;[39m
+[31m+         const cy = sp.center ? sp.center.y : 0.5;[39m
+[31m+         return {[39m
+[31m+           position: [centre.x, centre.y, centre.z], size: [sp.scale.x, sp.scale.y], visible: sp.visible,[39m
+[31m+           opacity: (sp.material as THREE.SpriteMaterial).opacity,[39m
+[31m+           inEyes: (xr.isPresenting ? (xr.getCamera().cameras as any[]) : []).map((c) => {[39m
+[31m+             const m = c.matrixWorld.elements;[39m
+[31m+             const right = new THREE.Vector3(m[0], m[1], m[2]).normalize();[39m
+[31m+             const up = new THREE.Vector3(m[4], m[5], m[6]).normalize();[39m
+[31m+             const eyeAt = new THREE.Vector3(m[12], m[13], m[14]);[39m
+[31m+             const corner = (u: number, v: number) => centre.clone().addScaledVector(right, (u - cx) * sp.scale.x).addScaledVector(up, (v - cy) * sp.scale.y).project(c);[39m
+[31m+             const a = corner(0, 0);[39m
+[31m+             const b = corner(1, 1);[39m
+[31m+             const far = eyeAt.distanceTo(centre);[39m
+[31m+             return {[39m
+[31m+               rect: [Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y)], depth: (a.z + b.z) / 2, far,[39m
+[31m+               heightDeg: (2 * Math.atan(sp.scale.y / 2 / (far || 1)) * 180) / Math.PI,[39m
+[31m+               heightPx: c.viewport ? (Math.abs(b.y - a.y) / 2) * c.viewport.w : 0,[39m
+[31m+             };[39m
+[31m+           }),[39m
+[31m+         };[39m
+[31m+       }) : [],[39m
+[31m+       things: this.blockout ? Object.fromEntries(ALL_TOOL_IDS.map((id) => {[39m
+[31m+         const obj = this.blockout!.toolMeshes.get(id);[39m
+[31m+         if (!obj) return [id, null];[39m
+[31m+         const box = new THREE.Box3().setFromObject(obj);[39m
+[31m+         return [id, {[39m
+[31m+           visible: obj.visible, box: [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z],[39m
+[31m+           inEyes: (xr.isPresenting ? (xr.getCamera().cameras as any[]) : []).map((c) => {[39m
+[31m+             const m = c.matrixWorld.elements;[39m
+[31m+             const eyeAt = new THREE.Vector3(m[12], m[13], m[14]);[39m
+[31m+             let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, depth = Infinity, far = Infinity;[39m
+[31m+             for (let i = 0; i < 8; i++) {[39m
+[31m+               const p = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);[39m
+[31m+               far = Math.min(far, eyeAt.distanceTo(p));[39m
+[31m+               p.project(c);[39m
+[31m+               x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); depth = Math.min(depth, p.z);[39m
+[31m+             }[39m
+[31m+             return { rect: [x0, y0, x1, y1], depth, far };[39m
+[31m+           }),[39m
+[31m+         }];[39m
+[31m+       })) : {},[39m
+[31m+       mechanisms: s ? { doorSealBrushed: s.mechanisms.doorSealBrushed, doorSunDiscFitted: s.mechanisms.doorSunDiscFitted, doorSunDiscTurned: s.mechanisms.doorSunDiscTurned, tombDoorOpenProgress: s.mechanisms.tombDoorOpenProgress, keyRoomDoorDropProgress: s.mechanisms.keyRoomDoorDropProgress, escapeActive: s.mechanisms.escapeActive, escapeFurthestRoom: s.mechanisms.escapeFurthestRoom, escapeSandLevelM: { ...s.mechanisms.escapeSandLevelM } } : {},[39m
+[31m+       actions: this.sessionActions,[39m
+[31m+       drawn: this.sessionDrawTrace,[39m
+[31m+       inputsSha256: sha256Bytes(text.encode(this.sessionTrace.join('\n'))),[39m
+[31m+       inputsCount: this.sessionTrace.length,[39m
+[31m+       stateSha256: s ? sha256Bytes(text.encode(JSON.stringify(this.walkSim!.snapshot()))) : '',[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Configure the Phase 2 step 4 message reading test view at exact messages.readDistanceM (1.5 m). */[39m
+[31m+   setReadingTestView(view: ReadingTestView): { view: ReadingTestView; distanceM: number; messageText: string } {[39m
+[31m+     if (!this.blockout || !this.walkSim) throw new Error(`reading test view "${view}" requires scene=blockout`);[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+     this.customCamera = null;[39m
+[31m+     this.carriedTorchActive = false;[39m
+[31m+     if (this.carriedTorchLight) this.carriedTorchLight.visible = false;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     this.scene.fog = null;[39m
+[31m+     this.sampler.exposure = 1.0;[39m
+[31m+     this.readingTestView = view;[39m
+[31m+     const d = MESSAGE_VISUAL_STYLE.readDistanceM;[39m
+[31m+[39m
+[31m+     if (view === 'msg-bright') {[39m
+[31m+       // Brightest place: Area 1 sunlit open crate with strong fallback shadow (no panel/card)[39m
+[31m+       this.blockout.setReadingTestLighting('bright');[39m
+[31m+       this.scene.background = new THREE.Color(0xe6be8a);[39m
+[31m+       const msgPos: Vec3 = [INITIAL_TOOL_POSITIONS.prybar[0], INITIAL_TOOL_POSITIONS.prybar[1] + 0.56, INITIAL_TOOL_POSITIONS.prybar[2]];[39m
+[31m+       this.readingTestMessages = [[39m
+[31m+         {[39m
+[31m+           thing: 'prybar',[39m
+[31m+           kind: 'take',[39m
+[31m+           text: 'Take the pry bar.',[39m
+[31m+           worldPosition: msgPos,[39m
+[31m+           atReadingDistance: true,[39m
+[31m+           strongShadow: true,[39m
+[31m+           style: MESSAGE_VISUAL_STYLE,[39m
+[31m+         },[39m
+[31m+       ];[39m
+[31m+       // Camera at exact readDistanceM (+X from crate message, looking -X)[39m
+[31m+       this.readingTestCamera = {[39m
+[31m+         pos: [msgPos[0] + d, msgPos[1], msgPos[2]],[39m
+[31m+         yaw: Math.PI / 2,[39m
+[31m+         pitch: 0,[39m
+[31m+       };[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+       return { view, distanceM: d, messageText: 'Take the pry bar.' };[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     // Darkest place: Area 2/3 unlit tomb entry / door seal (standard soft shadow, no panel/card)[39m
+[31m+     this.blockout.setReadingTestLighting('dark');[39m
+[31m+     this.scene.background = new THREE.Color(0x070606);[39m
+[31m+     const msgPos: Vec3 = [0, 1.55, 0.4];[39m
+[31m+     this.readingTestMessages = [[39m
+[31m+       {[39m
+[31m+         thing: 'torch',[39m
+[31m+         kind: 'leftBehind',[39m
+[31m+         text: 'Your torch is still at the camp.',[39m
+[31m+         worldPosition: msgPos,[39m
+[31m+         atReadingDistance: true,[39m
+[31m+         strongShadow: false,[39m
+[31m+         style: MESSAGE_VISUAL_STYLE,[39m
+[31m+       },[39m
+[31m+     ];[39m
+[31m+     // Camera at exact readDistanceM (+Z from door-seal message, looking -Z into unlit tomb door)[39m
+[31m+     this.readingTestCamera = {[39m
+[31m+       pos: [msgPos[0], msgPos[1], msgPos[2] + d],[39m
+[31m+       yaw: 0,[39m
+[31m+       pitch: 0,[39m
+[31m+     };[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     return { view, distanceM: d, messageText: 'Your torch is still at the camp.' };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Compute exact projected pixel dimensions of active floating world-space messages. */[39m
+[31m+   messageMetrics(): BlockoutMessageMetric[] {[39m
+[31m+     if (!this.blockout) return [];[39m
+[31m+     const msgs: WorldMessagePlacement[] = this.readingTestView[39m
+[31m+       ? this.readingTestMessages[39m
+[31m+       : this.walkSim[39m
+[31m+         ? [...this.walkSim.state.tools.activeMessages, ...this.walkSim.state.tools.doorSealMessages][39m
+[31m+         : [];[39m
+[31m+     const camPos = this.readingTestCamera[39m
+[31m+       ? new THREE.Vector3(...this.readingTestCamera.pos)[39m
+[31m+       : this.walkSim[39m
+[31m+         ? new THREE.Vector3(this.walkSim.state.walker.x, this.walkSim.state.walker.eyeY, this.walkSim.state.walker.z)[39m
+[31m+         : this.camera.position.clone();[39m
+[31m+     const vFovRad = (this.camera.fov * Math.PI) / 180;[39m
+[31m+     const hPx = this.format.height;[39m
+[31m+     // In createFloatingWordSprite: fontPx=64, padY=28 -> canvasH=146; Georgia cap-height is ~0.70*64=44.8px -> ratio 44.8/146[39m
+[31m+     const CAP_RATIO = (64 * 0.7) / Math.ceil(64 * 1.4 + 28 * 2);[39m
+[31m+[39m
+[31m+     return msgs.map((m) => {[39m
+[31m+       const dist = camPos.distanceTo(new THREE.Vector3(...m.worldPosition));[39m
+[31m+       const frustumH = 2 * Math.max(0.01, dist) * Math.tan(vFovRad / 2);[39m
+[31m+       const spritePx = (m.style.worldLineHeightM / frustumH) * hPx;[39m
+[31m+       return {[39m
+[31m+         thing: m.thing,[39m
+[31m+         kind: m.kind,[39m
+[31m+         text: m.text,[39m
+[31m+         distanceM: Math.round(dist * 10000) / 10000,[39m
+[31m+         worldLineHeightM: m.style.worldLineHeightM,[39m
+[31m+         projectedSpriteHeightPx: Math.round(spritePx * 100) / 100,[39m
+[31m+         projectedLetterHeightPx: Math.round(spritePx * CAP_RATIO * 100) / 100,[39m
+[31m+         strongShadow: m.strongShadow,[39m
+[31m+         color: m.style.color,[39m
+[31m+         fixedToScreen: false,[39m
+[31m+         hasPanel: false,[39m
+[31m+         sound: 'none',[39m
+[31m+       };[39m
+[31m+     });[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   // ---- Phase 3 views & camera override ----------------------------------------------------------------------[39m
+[31m+[39m
+[31m+   private ensureCarriedTorchLight(): THREE.PointLight {[39m
+[31m+     if (!this.carriedTorchLight) {[39m
+[31m+       // Warm torchlight matching config/look.json lightGroups.torch (#ff9838, 16 cd, 11.5 m, decay 2.0)[39m
+[31m+       const light = new THREE.PointLight([39m
+[31m+         CARRIED_TORCH_COLOR,[39m
+[31m+         0,[39m
+[31m+         CARRIED_TORCH_DISTANCE,[39m
+[31m+         CARRIED_TORCH_DECAY,[39m
+[31m+       );[39m
+[31m+       light.name = 'phase3_carried_torch_light';[39m
+[31m+       light.visible = false;[39m
+[31m+       this.scene.add(light);[39m
+[31m+       this.carriedTorchLight = light;[39m
+[31m+     }[39m
+[31m+     return this.carriedTorchLight;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   private mountToolsInHands(timeS: number): void {[39m
+[31m+     if (!this.blockout) return;[39m
+[31m+     const { handsPair, torchAsset, toolMeshes } = this.blockout;[39m
+[31m+     handsPair.left.setGrip('torch');[39m
+[31m+     handsPair.right.setGrip('prybar');[39m
+[31m+[39m
+[31m+     const torchRoot = torchAsset.root;[39m
+[31m+     handsPair.left.toolMount.add(torchRoot);[39m
+[31m+     torchRoot.visible = true;[39m
+[31m+     torchRoot.position.set(0, -0.08, 0);[39m
+[31m+     torchRoot.rotation.set(-0.20, 0.0, 0.08);[39m
+[31m+     torchAsset.update(timeS, true);[39m
+[31m+[39m
+[31m+     const prybarRoot = toolMeshes.get('prybar');[39m
+[31m+     if (prybarRoot) {[39m
+[31m+       handsPair.right.toolMount.add(prybarRoot);[39m
+[31m+       prybarRoot.visible = true;[39m
+[31m+       prybarRoot.position.set(0, -0.06, 0);[39m
+[31m+       prybarRoot.rotation.set(-0.24, -0.35, -0.10);[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     handsPair.root.visible = true;[39m
+[31m+     this.mountedToolsInHands = true;[39m
+[31m+     this.applyHandsMotionPose(this.handsMotionPhaseS);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   private unmountToolsFromHands(): void {[39m
+[31m+     if (!this.blockout) return;[39m
+[31m+     const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;[39m
+[31m+     if (this.mountedToolsInHands) {[39m
+[31m+       toolsGroup.add(torchAsset.root);[39m
+[31m+       torchAsset.root.rotation.set(0, 0, 0);[39m
+[31m+       torchAsset.update(0, false);[39m
+[31m+       const prybarRoot = toolMeshes.get('prybar');[39m
+[31m+       if (prybarRoot) {[39m
+[31m+         toolsGroup.add(prybarRoot);[39m
+[31m+         prybarRoot.rotation.set(0, 0, 0);[39m
+[31m+       }[39m
+[31m+       const brushRoot = toolMeshes.get('brush');[39m
+[31m+       if (brushRoot) {[39m
+[31m+         toolsGroup.add(brushRoot);[39m
+[31m+         brushRoot.rotation.set(0, 0, 0);[39m
+[31m+       }[39m
+[31m+       this.mountedToolsInHands = false;[39m
+[31m+     }[39m
+[31m+     handsPair.root.visible = false;[39m
+[31m+     handsPair.left.root.position.set(-0.24, -0.22, -0.36);[39m
+[31m+     handsPair.left.root.rotation.set(0.18, 0.22, -0.12);[39m
+[31m+     handsPair.right.root.position.set(0.24, -0.22, -0.36);[39m
+[31m+     handsPair.right.root.rotation.set(0.18, -0.22, 0.12);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   private applyHandsMotionPose(phaseS: number): void {[39m
+[31m+     if (!this.blockout || !this.mountedToolsInHands) return;[39m
+[31m+     const { handsPair, torchAsset } = this.blockout;[39m
+[31m+     const strideHz = 1.85;[39m
+[31m+     const w = phaseS * Math.PI * 2 * strideHz;[39m
+[31m+     // Natural walking stride bob (double frequency vertical) + gentle lateral & wrist sway[39m
+[31m+     const bob = Math.abs(Math.sin(w * 0.5)) * 0.018;[39m
+[31m+     const swayX = Math.sin(w * 0.5) * 0.012;[39m
+[31m+     const wristPitchL = Math.sin(w * 0.5 + 0.4) * 0.045;[39m
+[31m+     const wristRollL = Math.cos(w * 0.5) * 0.032;[39m
+[31m+     const wristPitchR = Math.sin(w * 0.5 + Math.PI + 0.2) * 0.055;[39m
+[31m+     const wristRollR = Math.cos(w * 0.5 + Math.PI) * 0.038;[39m
+[31m+[39m
+[31m+     // Frame both hands, full lit torch (grip through flame), and forged pry bar cleanly inside 16:9[39m
+[31m+     handsPair.left.root.position.set(-0.22 + swayX, -0.11 + bob * 0.85, -0.54);[39m
+[31m+     handsPair.left.root.rotation.set(0.14 + wristPitchL, 0.24, -0.12 + wristRollL);[39m
+[31m+[39m
+[31m+     handsPair.right.root.position.set(0.22 + swayX, -0.11 + bob, -0.52);[39m
+[31m+     handsPair.right.root.rotation.set(0.14 + wristPitchR, -0.24, 0.12 + wristRollR);[39m
+[31m+[39m
+[31m+     torchAsset.update(PHASE3_STILL_TICK / this.config.clock.tickHz + phaseS, true);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   private syncCarriedTorchAndHands(): void {[39m
+[31m+     const simTimeS =[39m
+[31m+       (this.walkSim ? this.walkSim.state.tick : PHASE3_STILL_TICK) / this.config.clock.tickHz +[39m
+[31m+       this.handsMotionPhaseS;[39m
+[31m+     const torchIntensity = evaluateCarriedTorchIntensity(simTimeS);[39m
+[31m+     const handsLight = this.blockout?.torchAsset.light ?? null;[39m
+[31m+     const torchInWorldHolder =[39m
+[31m+       this.walkSim?.state.tools.inventory.torch.location === 'door_seal_holder';[39m
+[31m+[39m
+[31m+     if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {[39m
+[31m+       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.[39m
+[31m+       handsLight.color.setHex(CARRIED_TORCH_COLOR);[39m
+[31m+       handsLight.intensity = torchIntensity;[39m
+[31m+       handsLight.distance = CARRIED_TORCH_DISTANCE;[39m
+[31m+       handsLight.decay = CARRIED_TORCH_DECAY;[39m
+[31m+       handsLight.visible = true;[39m
+[31m+       if (this.carriedTorchLight) {[39m
+[31m+         this.carriedTorchLight.intensity = 0;[39m
+[31m+         this.carriedTorchLight.visible = false;[39m
+[31m+       }[39m
+[31m+       setCarriedFlameBurning(torchIntensity > 0);[39m
+[31m+     } else if (this.carriedTorchActive && this.carriedTorchLight) {[39m
+[31m+       computeStandInTorchPosition(this.camera, this.carriedTorchLight.position);[39m
+[31m+       this.carriedTorchLight.color.setHex(CARRIED_TORCH_COLOR);[39m
+[31m+       this.carriedTorchLight.intensity = torchIntensity;[39m
+[31m+       this.carriedTorchLight.distance = CARRIED_TORCH_DISTANCE;[39m
+[31m+       this.carriedTorchLight.decay = CARRIED_TORCH_DECAY;[39m
+[31m+       this.carriedTorchLight.visible = true;[39m
+[31m+       if (handsLight && !torchInWorldHolder) {[39m
+[31m+         handsLight.intensity = 0;[39m
+[31m+         handsLight.visible = false;[39m
+[31m+       }[39m
+[31m+       setCarriedFlameBurning(torchIntensity > 0);[39m
+[31m+     } else {[39m
+[31m+       if (this.carriedTorchLight) {[39m
+[31m+         this.carriedTorchLight.intensity = 0;[39m
+[31m+         this.carriedTorchLight.visible = false;[39m
+[31m+       }[39m
+[31m+       if (handsLight && !torchInWorldHolder) {[39m
+[31m+         handsLight.intensity = 0;[39m
+[31m+         handsLight.visible = false;[39m
+[31m+       }[39m
+[31m+       setCarriedFlameBurning(false);[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     if (this.blockout && this.mountedToolsInHands) {[39m
+[31m+       const handsRoot = this.blockout.handsPair.root;[39m
+[31m+       handsRoot.visible = true;[39m
+[31m+       handsRoot.position.copy(this.camera.position);[39m
+[31m+       handsRoot.quaternion.copy(this.camera.quaternion);[39m
+[31m+       handsRoot.updateMatrixWorld(true);[39m
+[31m+     }[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Set deterministic camera position, look-at target, and optional vertical FOV (degrees). */[39m
+[31m+   setCamera([39m
+[31m+     pos: readonly [number, number, number],[39m
+[31m+     lookAt: readonly [number, number, number],[39m
+[31m+     vfovDeg?: number,[39m
+[31m+   ): { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number } {[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     const nextFov =[39m
+[31m+       typeof vfovDeg === 'number' && Number.isFinite(vfovDeg) && vfovDeg > 5 && vfovDeg < 150[39m
+[31m+         ? vfovDeg[39m
+[31m+         : this.camera.fov;[39m
+[31m+     this.customCamera = {[39m
+[31m+       pos: [pos[0], pos[1], pos[2]],[39m
+[31m+       lookAt: [lookAt[0], lookAt[1], lookAt[2]],[39m
+[31m+       vfovDeg: nextFov,[39m
+[31m+     };[39m
+[31m+     this.camera.fov = nextFov;[39m
+[31m+     this.camera.updateProjectionMatrix();[39m
+[31m+     this.placeBlockoutCamera();[39m
+[31m+     return {[39m
+[31m+       pos: [...this.customCamera.pos],[39m
+[31m+       lookAt: [...this.customCamera.lookAt],[39m
+[31m+       vfovDeg: nextFov,[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Advance deterministic first-person hands stride bob, wrist sway, and torch flicker (for motion clips). */[39m
+[31m+   setHandsMotion(phaseS: number): { phaseS: number; mounted: boolean } {[39m
+[31m+     this.handsMotionPhaseS = Number.isFinite(phaseS) ? phaseS : 0;[39m
+[31m+     this.applyHandsMotionPose(this.handsMotionPhaseS);[39m
+[31m+     this.syncCarriedTorchAndHands();[39m
+[31m+     return { phaseS: this.handsMotionPhaseS, mounted: this.mountedToolsInHands };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Mount or unmount first-person explorer hands with lit Hero Torch (left) and Forged Pry Bar (right). */[39m
+[31m+   setHandsMounted(mounted: boolean, phaseS = 0): { mounted: boolean } {[39m
+[31m+     if (mounted) {[39m
+[31m+       this.carriedTorchActive = true;[39m
+[31m+       this.mountToolsInHands(Number.isFinite(phaseS) ? phaseS : 0);[39m
+[31m+     } else {[39m
+[31m+       this.unmountToolsFromHands();[39m
+[31m+     }[39m
+[31m+     return { mounted: this.mountedToolsInHands };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * Start a performer-driven clip (`human-motion` or `camp-motion`) backed by the performer's[39m
+[31m+    * input list (`src/perform/performer.ts`) and stepped through the real walking, grabbing, and[39m
+[31m+    * tool simulation (`src/walk/simulation.ts` + `src/hands/tools.ts`).[39m
+[31m+    */[39m
+[31m+   startPerformerClip([39m
+[31m+     clipName: 'human-motion' | 'camp-motion' = 'human-motion',[39m
+[31m+     seed?: number | null,[39m
+[31m+     clipSeconds?: number | null,[39m
+[31m+   ): {[39m
+[31m+     clipName: 'human-motion' | 'camp-motion';[39m
+[31m+     seed: number;[39m
+[31m+     tickHz: number;[39m
+[31m+     durationSeconds: number;[39m
+[31m+     totalTicks: number;[39m
+[31m+     walkCommandsCount: number;[39m
+[31m+   } {[39m
+[31m+     if (!this.blockout) {[39m
+[31m+       throw new Error(`startPerformerClip("${clipName}") requires scene=blockout`);[39m
+[31m+     }[39m
+[31m+     const useSeed = typeof seed === 'number' && Number.isFinite(seed) ? seed : this.seed;[39m
+[31m+     const useSeconds =[39m
+[31m+       typeof clipSeconds === 'number' && Number.isFinite(clipSeconds) && clipSeconds > 0[39m
+[31m+         ? clipSeconds[39m
+[31m+         : Number(this.config?.quality?.clipSeconds ?? 8);[39m
+[31m+     const bundle =[39m
+[31m+       clipName === 'camp-motion'[39m
+[31m+         ? buildCampMotionClip(useSeed)[39m
+[31m+         : buildHumanMotionClip(useSeed, useSeconds);[39m
+[31m+[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.customCamera = null;[39m
+[31m+     this.carriedTorchActive = false;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+[39m
+[31m+     // Reset real WalkSimulation and load the performer's walk/grab/tool command list[39m
+[31m+     this.walkSim = new WalkSimulation(useSeed);[39m
+[31m+     this.walkSim.state.walker.x = bundle.startPos[0];[39m
+[31m+     this.walkSim.state.walker.y = bundle.startPos[1];[39m
+[31m+     this.walkSim.state.walker.z = bundle.startPos[2];[39m
+[31m+     this.walkSim.state.walker.eyeY = bundle.startPos[1] + this.config.walk.eyeHeightM;[39m
+[31m+     this.walkSim.state.areaId = areaIdAtPosition(bundle.startPos[0], bundle.startPos[2]);[39m
+[31m+     this.autopilotQueue = bundle.walkCommands.map((c) => ({ ...c }));[39m
+[31m+     this.autopilotWaitTicks = 0;[39m
+[31m+     this.performerClip = bundle;[39m
+[31m+     this.performerTick = 0;[39m
+[31m+     this.scene.fog = null;[39m
+[31m+     this.sampler.exposure = 1.0;[39m
+[31m+[39m
+[31m+     this.applyPerformerFrame(0);[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+[39m
+[31m+     return {[39m
+[31m+       clipName,[39m
+[31m+       seed: useSeed,[39m
+[31m+       tickHz: bundle.tickHz,[39m
+[31m+       durationSeconds: bundle.durationSeconds,[39m
+[31m+       totalTicks: bundle.totalTicks,[39m
+[31m+       walkCommandsCount: bundle.walkCommands.length,[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Advance the active performer clip and real WalkSimulation by `ticks` fixed-clock ticks. */[39m
+[31m+   stepPerformerClip(ticks = 1): {[39m
+[31m+     tick: number;[39m
+[31m+     elapsedSeconds: number;[39m
+[31m+     activeCue: string;[39m
+[31m+     walker: [number, number, number];[39m
+[31m+     heldTools: ToolId[];[39m
+[31m+   } {[39m
+[31m+     if (!this.performerClip || !this.walkSim || !this.blockout) {[39m
+[31m+       throw new Error('stepPerformerClip() requires startPerformerClip() to be called first');[39m
+[31m+     }[39m
+[31m+     const steps = Math.max(0, Math.floor(ticks));[39m
+[31m+     if (steps > 0) {[39m
+[31m+       this.stepBlockoutAutopilot(steps);[39m
+[31m+       this.performerTick = Math.min(this.performerClip.frames.length - 1, this.performerTick + steps);[39m
+[31m+     }[39m
+[31m+     this.applyPerformerFrame(this.performerTick);[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+[39m
+[31m+     const f = this.performerClip.frames[this.performerTick];[39m
+[31m+     const inv = this.walkSim.state.tools.inventory;[39m
+[31m+     const heldTools = ALL_TOOL_IDS.filter([39m
+[31m+       (id) => inv[id].location === 'main_hand' || inv[id].location === 'other_hand',[39m
+[31m+     );[39m
+[31m+     return {[39m
+[31m+       tick: this.performerTick,[39m
+[31m+       elapsedSeconds: f.elapsedSeconds,[39m
+[31m+       activeCue: f.activeCue,[39m
+[31m+       walker: [this.walkSim.state.walker.x, this.walkSim.state.walker.y, this.walkSim.state.walker.z],[39m
+[31m+       heldTools,[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   private applyPerformerFrame(frameIdx: number): void {[39m
+[31m+     if (!this.performerClip || !this.walkSim || !this.blockout) return;[39m
+[31m+     const idx = Math.max(0, Math.min(this.performerClip.frames.length - 1, frameIdx));[39m
+[31m+     const f = this.performerClip.frames[idx];[39m
+[31m+[39m
+[31m+     // Update real walker gaze from performer head yaw/pitch[39m
+[31m+     const w = this.walkSim.state.walker;[39m
+[31m+     w.yaw = f.headYawRad;[39m
+[31m+     w.pitch = f.headPitchRad;[39m
+[31m+[39m
+[31m+     // Compute camera look-at vector from performer eye position + head yaw/pitch[39m
+[31m+     const cp = Math.cos(f.headPitchRad);[39m
+[31m+     const fwdX = -Math.sin(f.headYawRad) * cp;[39m
+[31m+     const fwdY = Math.sin(f.headPitchRad);[39m
+[31m+     const fwdZ = -Math.cos(f.headYawRad) * cp;[39m
+[31m+     const eyePos: [number, number, number] = [[39m
+[31m+       w.x + (f.eyePosition[0] - f.position[0]),[39m
+[31m+       w.y + (f.eyePosition[1] - f.position[1]),[39m
+[31m+       w.z + (f.eyePosition[2] - f.position[2]),[39m
+[31m+     ];[39m
+[31m+     const lookAt: [number, number, number] = [[39m
+[31m+       eyePos[0] + fwdX * 6,[39m
+[31m+       eyePos[1] + fwdY * 6,[39m
+[31m+       eyePos[2] + fwdZ * 6,[39m
+[31m+     ];[39m
+[31m+     this.customCamera = { pos: eyePos, lookAt, vfovDeg: 58 };[39m
+[31m+     this.camera.fov = 58;[39m
+[31m+     this.camera.updateProjectionMatrix();[39m
+[31m+     this.placeBlockoutCamera();[39m
+[31m+[39m
+[31m+     // Show explorer hands at performer's real world hand positions and mount grabbed tools from WalkSimulation inventory[39m
+[31m+     const { handsPair, torchAsset, toolMeshes, toolsGroup } = this.blockout;[39m
+[31m+     const inv = this.walkSim.state.tools.inventory;[39m
+[31m+     const torchHeld = inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand';[39m
+[31m+     const prybarHeld = inv.prybar.location === 'main_hand' || inv.prybar.location === 'other_hand';[39m
+[31m+[39m
+[31m+     if (torchHeld && torchAsset.root.parent !== handsPair.left.toolMount) {[39m
+[31m+       handsPair.left.setGrip('torch');[39m
+[31m+       handsPair.left.toolMount.add(torchAsset.root);[39m
+[31m+       torchAsset.root.position.set(0, -0.02, 0);[39m
+[31m+       torchAsset.root.rotation.set(-0.2, 0.0, 0.08);[39m
+[31m+     } else if (!torchHeld && torchAsset.root.parent === handsPair.left.toolMount) {[39m
+[31m+       handsPair.left.setGrip('relaxed');[39m
+[31m+       toolsGroup.add(torchAsset.root);[39m
+[31m+       torchAsset.root.rotation.set(0, 0, 0);[39m
+[31m+     }[39m
+[31m+     const prybarRoot = toolMeshes.get('prybar');[39m
+[31m+     if (prybarRoot) {[39m
+[31m+       if (prybarHeld && prybarRoot.parent !== handsPair.right.toolMount) {[39m
+[31m+         handsPair.right.setGrip('prybar');[39m
+[31m+         handsPair.right.toolMount.add(prybarRoot);[39m
+[31m+         prybarRoot.position.set(0, 0, 0);[39m
+[31m+         prybarRoot.rotation.set(-0.24, -0.35, -0.1);[39m
+[31m+       } else if (!prybarHeld && prybarRoot.parent === handsPair.right.toolMount) {[39m
+[31m+         handsPair.right.setGrip('relaxed');[39m
+[31m+         toolsGroup.add(prybarRoot);[39m
+[31m+         prybarRoot.rotation.set(0, 0, 0);[39m
+[31m+       }[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     // Position hands directly in world space from the performer's evaluated hand trajectories[39m
+[31m+     handsPair.root.visible = true;[39m
+[31m+     handsPair.root.position.set(0, 0, 0);[39m
+[31m+     handsPair.root.quaternion.identity();[39m
+[31m+     handsPair.left.root.position.set(f.leftHandWorld[0], f.leftHandWorld[1], f.leftHandWorld[2]);[39m
+[31m+     handsPair.left.root.rotation.set(0.14, f.bodyYawRad + 0.24, -0.12);[39m
+[31m+     handsPair.right.root.position.set(f.rightHandWorld[0], f.rightHandWorld[1], f.rightHandWorld[2]);[39m
+[31m+     handsPair.right.root.rotation.set(0.14, f.bodyYawRad - 0.24, 0.12);[39m
+[31m+     handsPair.root.updateMatrixWorld(true);[39m
+[31m+     torchAsset.update(f.elapsedSeconds, inv.torch.lit);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * `ramp.s03`: the entry ramp from the camera world/layout.json gives picture P03 (S03), with the brazier and the[39m
+[31m+    * three wall torches lit and the doorway's daylight on, beside `SR3 03`. The sun and sky of the canyon are turned[39m
+[31m+    * down as in the dark views: inside the ramp the light is the doorway's and the fires'.[39m
+[31m+    */[39m
+[31m+   setRampS03View(): { view: string; camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number } } {[39m
+[31m+     if (!this.blockout || !this.walkSim) {[39m
+[31m+       throw new Error(`view "${RAMP_S03_VIEW}" requires scene=blockout`);[39m
+[31m+     }[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.readingTestMessages = [];[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+     const s = this.walkSim.state;[39m
+[31m+     s.tick = PHASE3_STILL_TICK;[39m
+[31m+     this.clock.tick = PHASE3_STILL_TICK;[39m
+[31m+     s.areaId = '3';[39m
+[31m+     s.mechanisms.escapeActive = false;[39m
+[31m+     s.mechanisms.rampBrazierLit = true;[39m
+[31m+     s.mechanisms.rampWallTorchesLit = [true, true, true];[39m
+[31m+     s.mechanisms.dartStonePressed = false;[39m
+[31m+     s.mechanisms.tombDoorOpenProgress = 1;      // the doorway at the top stands open: its daylight is on[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     this.blockout.setReadingTestLighting('dark');[39m
+[31m+     this.blockout.rampUnit.setDaylightStrength(1.0);[39m
+[31m+     this.blockout.rampUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);[39m
+[31m+     this.scene.background = new THREE.Color(0x050507);[39m
+[31m+     this.scene.fog = new THREE.FogExp2(RAMP_S03_FOG.color, RAMP_S03_FOG.density);[39m
+[31m+     this.sampler.exposure = RAMP_S03_EXPOSURE;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     this.carriedTorchActive = false;[39m
+[31m+     if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;[39m
+[31m+     const cam = this.setCamera(RAMP_S03_CAMERA.p, RAMP_S03_CAMERA.lookAt, RAMP_S03_CAMERA.vfovDeg);[39m
+[31m+     return { view: RAMP_S03_VIEW, camera: cam };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * Configure the test view of the blade bridge (S06: deck across, four blades swinging, all fires lit) or of[39m
+[31m+    * the key room (S07: the spiked slab 0.7 m down, the far door shut, both wall torches lit).[39m
+[31m+    */[39m
+[31m+   setUnitTestView(view: UnitTestViewName): {[39m
+[31m+     view: UnitTestViewName;[39m
+[31m+     tick: number;[39m
+[31m+     camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };[39m
+[31m+   } {[39m
+[31m+     if (!this.blockout || !this.walkSim) {[39m
+[31m+       throw new Error(`view "${view}" requires scene=blockout`);[39m
+[31m+     }[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.readingTestMessages = [];[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     this.carriedTorchActive = false;[39m
+[31m+     if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;[39m
+[31m+[39m
+[31m+     const s = this.walkSim.state;[39m
+[31m+     s.tick = PHASE3_STILL_TICK;[39m
+[31m+     this.clock.tick = PHASE3_STILL_TICK;[39m
+[31m+     s.areaId = view === 'bridge.test' ? '5' : '6';[39m
+[31m+     const m = s.mechanisms;[39m
+[31m+     m.escapeActive = false;[39m
+[31m+     m.bridgeSwingProgress = 1;[39m
+[31m+     m.bladeFallen = [false, false, false, false];[39m
+[31m+     m.bridgeOilBasinLit = true;[39m
+[31m+     m.bridgeFarBowlsLit = true;[39m
+[31m+     m.keyTaken = false;[39m
+[31m+     m.keyRoomWallTorchesLit = [true, true];[39m
+[31m+     m.keyRoomCeilingDropM = view === 'keyroom.test' ? KEYROOM_TEST_CEILING_DROP_M : 0;[39m
+[31m+     m.keyRoomDoorDropProgress = 0;[39m
+[31m+     // S06 is seen from the hall of pillars through its far door: the leaves stand open[39m
+[31m+     m.pillarsFarDoorOpenProgress = 1;[39m
+[31m+[39m
+[31m+     // underground: no daylight; the rooms' own fires light them[39m
+[31m+     this.blockout.setReadingTestLighting('dark');[39m
+[31m+     this.scene.background = new THREE.Color(0x050507);[39m
+[31m+     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);[39m
+[31m+     this.sampler.exposure = 1.12;[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     // S07 is seen from the way in, so that door stays up; the far door is shut[39m
+[31m+     if (view === 'keyroom.test') this.blockout.keyroomUnit.setDoorsShut(false, true);[39m
+[31m+[39m
+[31m+     const c = UNIT_TEST_CAMERAS[view];[39m
+[31m+     const cam = this.setCamera(c.p, c.lookAt, c.vfovDeg);[39m
+[31m+     return { view, tick: PHASE3_STILL_TICK, camera: cam };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Configure one of the Phase 3 Review Stop 1 views (`gallery.look`, `gallery.test`, `hands.test`, `scorpion.test`). */[39m
+[31m+   setPhase3View(view: Phase3ViewName): {[39m
+[31m+     view: Phase3ViewName;[39m
+[31m+     tick: number;[39m
+[31m+     camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };[39m
+[31m+     carriedTorchPos: [number, number, number] | null;[39m
+[31m+   } {[39m
+[31m+     if (!this.blockout || !this.walkSim) {[39m
+[31m+       throw new Error(`Phase 3 view "${view}" requires scene=blockout`);[39m
+[31m+     }[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.readingTestMessages = [];[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.activePhase3View = view;[39m
+[31m+     this.handsMotionPhaseS = 0;[39m
+[31m+[39m
+[31m+     const s = this.walkSim.state;[39m
+[31m+     const timeS = PHASE3_STILL_TICK / this.config.clock.tickHz;[39m
+[31m+     s.tick = PHASE3_STILL_TICK;[39m
+[31m+     this.clock.tick = PHASE3_STILL_TICK;[39m
+[31m+     s.areaId = '7';[39m
+[31m+     s.mechanisms.escapeActive = false;[39m
+[31m+     s.mechanisms.scorpionDefeated = false;[39m
+[31m+[39m
+[31m+     // Dark underground gallery lighting + exponential haze + gallery exposure from config/look.json.[39m
+[31m+     // The far end of the hall falls to black (LOOK): a near-black haze, thick enough to close the last bays.[39m
+[31m+     this.blockout.setReadingTestLighting('dark');[39m
+[31m+     this.scene.background = new THREE.Color(0x020203);[39m
+[31m+     this.scene.fog = new THREE.FogExp2(0x020203, 0.05);[39m
+[31m+     this.sampler.exposure = 1.12;[39m
+[31m+[39m
+[31m+     const torchLight = this.ensureCarriedTorchLight();[39m
+[31m+     const defaultVfov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);[39m
+[31m+[39m
+[31m+     if (view === 'gallery.look' || view === 'gallery.test') {[39m
+[31m+       this.unmountToolsFromHands();[39m
+[31m+       s.mechanisms.galleryTorchesLit = [...LOOK_SAMPLE_TORCHES_LIT];[39m
+[31m+       s.mechanisms.scorpionEmerged = false;[39m
+[31m+       s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];[39m
+[31m+       this.blockout.scorpionRig.resetToRest();[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+       // Keep scorpion rig cleanly at rest in far dark bay[39m
+[31m+       this.blockout.scorpionRig.resetToRest();[39m
+[31m+[39m
+[31m+       const camSpec = PHASE3_GALLERY_CAMERAS[view];[39m
+[31m+       this.carriedTorchActive = true;[39m
+[31m+       const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);[39m
+[31m+       return {[39m
+[31m+         view,[39m
+[31m+         tick: PHASE3_STILL_TICK,[39m
+[31m+         camera: cam,[39m
+[31m+         carriedTorchPos: [torchLight.position.x, torchLight.position.y, torchLight.position.z],[39m
+[31m+       };[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     if (view === 'hands.test') {[39m
+[31m+       // Builder-placed close-up view of walker's hands holding lit torch (left) & pry bar (right)[39m
+[31m+       // in warm-lit Gallery of Kings on the aisle centerline at walk.eyeHeightM (-3.5 + 1.65 = -1.85).[39m
+[31m+       // The wall torches stand unlit, as the walker finds them: with them burning, their light lay so evenly[39m
+[31m+       // over the floor that the carried torch added nothing to see (floor beside the walker, measured: the same[39m
+[31m+       // with the carried light at 2.6 and at 5.5). Here the carried torch is the light, and its pool can be judged.[39m
+[31m+       s.mechanisms.galleryTorchesLit = LOOK_SAMPLE_TORCHES_LIT.map(() => false);[39m
+[31m+       s.mechanisms.scorpionEmerged = false;[39m
+[31m+       s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+       this.blockout.scorpionRig.resetToRest();[39m
+[31m+[39m
+[31m+       // Carried torch parameters come exclusively from config/look.json via syncCarriedTorchAndHands().[39m
+[31m+       this.carriedTorchActive = true;[39m
+[31m+       this.mountToolsInHands(timeS);[39m
+[31m+       const cam = this.setCamera([0.0, -1.85, -78.2], [0.0, -2.02, -88.2], defaultVfov);[39m
+[31m+       return {[39m
+[31m+         view,[39m
+[31m+         tick: PHASE3_STILL_TICK,[39m
+[31m+         camera: cam,[39m
+[31m+         carriedTorchPos: [torchLight.position.x, torchLight.position.y, torchLight.position.z],[39m
+[31m+       };[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     // scorpion.test: builder-placed view framing the hero giant scorpion in Area 7 end bay[39m
+[31m+     // Emerged from dark end bay into warm gallery torchlight, camera at walk.eyeHeightM 7.5 m back on aisle centerline.[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     // Light all 16 gallery wall torches so the far end bay and hero scorpion stand whole in warm torchlight[39m
+[31m+     s.mechanisms.galleryTorchesLit = LOOK_SAMPLE_TORCHES_LIT.map(() => true);[39m
+[31m+     s.mechanisms.scorpionEmerged = true;[39m
+[31m+     s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+[39m
+[31m+     // Deterministically step ScorpionRig out of rest bay into threat pose facing +Z[39m
+[31m+     const rig = this.blockout.scorpionRig;[39m
+[31m+     rig.resetToRest();[39m
+[31m+     rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });[39m
+[31m+     for (let i = 0; i < 240; i++) rig.step();[39m
+[31m+     rig.setAction({ action: 'hiss' });[39m
+[31m+     for (let i = 0; i < 60; i++) rig.step();[39m
+[31m+[39m
+[31m+     const scPos = rig.bodyGroup.position;[39m
+[31m+     // Frame at walk.eyeHeightM (-1.85) on aisle centerline, 7.5 m in front of the scorpion looking down-aisle[39m
+[31m+     const camPos: [number, number, number] = [0.0, -1.85, scPos.z + 7.5];[39m
+[31m+     const camTarget: [number, number, number] = [scPos.x, -2.3, scPos.z];[39m
+[31m+     this.carriedTorchActive = true;[39m
+[31m+     const cam = this.setCamera(camPos, camTarget, defaultVfov);[39m
+[31m+     return {[39m
+[31m+       view,[39m
+[31m+       tick: PHASE3_STILL_TICK,[39m
+[31m+       camera: cam,[39m
+[31m+       carriedTorchPos: [torchLight.position.x, torchLight.position.y, torchLight.position.z],[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Configure one of the Phase 4 Dig Camp / Tomb Front / Entry Ramp views (`camp.test`, `front.test`, `ramp.test`). */[39m
+[31m+   setPhase4View(view: Phase4ViewName): {[39m
+[31m+     view: Phase4ViewName;[39m
+[31m+     tick: number;[39m
+[31m+     camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };[39m
+[31m+   } {[39m
+[31m+     if (!this.blockout || !this.walkSim) {[39m
+[31m+       throw new Error(`Phase 4 view "${view}" requires scene=blockout`);[39m
+[31m+     }[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.readingTestMessages = [];[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+     this.carriedTorchActive = false;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+[39m
+[31m+     const s = this.walkSim.state;[39m
+[31m+     s.tick = PHASE3_STILL_TICK;[39m
+[31m+     this.clock.tick = PHASE3_STILL_TICK;[39m
+[31m+     s.mechanisms.escapeActive = false;[39m
+[31m+[39m
+[31m+     const camSpec = PHASE4_CAMERAS[view];[39m
+[31m+     if (view === 'camp.test') {[39m
+[31m+       s.areaId = '1';[39m
+[31m+       this.blockout.setReadingTestLighting('bright');[39m
+[31m+       this.scene.background = new THREE.Color(0xdca87c);[39m
+[31m+       this.scene.fog = new THREE.FogExp2(0xd8a377, 0.0065);[39m
+[31m+       this.sampler.exposure = 1.04;[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+     } else if (view === 'front.test') {[39m
+[31m+       s.areaId = '2';[39m
+[31m+       s.mechanisms.tombDoorOpenProgress = 0;[39m
+[31m+       this.blockout.setReadingTestLighting('bright');[39m
+[31m+       this.scene.background = new THREE.Color(0xc9966e);[39m
+[31m+       this.scene.fog = new THREE.FogExp2(0xc48f67, 0.0085);[39m
+[31m+       this.sampler.exposure = 1.02;[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+       if (this.blockout.frontUnit) {[39m
+[31m+         this.blockout.frontUnit.entrySlab.position.y = 1.6;[39m
+[31m+         this.blockout.frontUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);[39m
+[31m+       }[39m
+[31m+     } else {[39m
+[31m+       s.areaId = '3';[39m
+[31m+       s.mechanisms.tombDoorOpenProgress = 1;[39m
+[31m+       this.blockout.setReadingTestLighting('dark');[39m
+[31m+       this.scene.background = new THREE.Color(0x0b0908);[39m
+[31m+       this.scene.fog = new THREE.FogExp2(0x14100d, 0.018);[39m
+[31m+       this.sampler.exposure = 1.1;[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+       this.blockout.rampUnit?.setDaylightStrength(1.0);[39m
+[31m+       this.blockout.rampUnit?.setFiresLit([true, true, true, true, true, true], PHASE3_STILL_TICK / this.config.clock.tickHz);[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     const cam = this.setCamera(camSpec.p, camSpec.lookAt, camSpec.vfovDeg);[39m
+[31m+     return {[39m
+[31m+       view,[39m
+[31m+       tick: PHASE3_STILL_TICK,[39m
+[31m+       camera: cam,[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Configure a still of the corridors kit: the fires of the rooms on both sides of the doorway lit. */[39m
+[31m+   setCorridorsView(view: CorridorsViewName): {[39m
+[31m+     view: CorridorsViewName;[39m
+[31m+     tick: number;[39m
+[31m+     camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };[39m
+[31m+   } {[39m
+[31m+     if (!this.blockout || !this.walkSim) {[39m
+[31m+       throw new Error(`view "${view}" requires scene=blockout`);[39m
+[31m+     }[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.readingTestMessages = [];[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+[39m
+[31m+     const spec = CORRIDORS_VIEWS[view];[39m
+[31m+     const s = this.walkSim.state;[39m
+[31m+     s.tick = PHASE3_STILL_TICK;[39m
+[31m+     this.clock.tick = PHASE3_STILL_TICK;[39m
+[31m+     s.areaId = spec.areaId;[39m
+[31m+     s.mechanisms.escapeActive = false;[39m
+[31m+     // pillars view: the scorpion rests; gallery view: it has come out to its fighting place, which lies behind the camera[39m
+[31m+     s.mechanisms.scorpionDefeated = false;[39m
+[31m+     s.mechanisms.scorpionEmerged = false;[39m
+[31m+     s.mechanisms.scorpionPosition = [...SCORPION_REST_POS];[39m
+[31m+     if (view === 'corridors.pillars') {[39m
+[31m+       s.mechanisms.rampBrazierLit = true;[39m
+[31m+       s.mechanisms.rampWallTorchesLit = [true, true, true];[39m
+[31m+       s.mechanisms.pillarsOilLit = true;[39m
+[31m+     } else {[39m
+[31m+       s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);[39m
+[31m+       s.mechanisms.burialOilLit = true;[39m
+[31m+       s.mechanisms.scorpionEmerged = true;[39m
+[31m+       s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     this.blockout.setReadingTestLighting('dark');[39m
+[31m+     this.scene.background = new THREE.Color(0x050507);[39m
+[31m+     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);[39m
+[31m+     this.sampler.exposure = 1.12;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     const rig = this.blockout.scorpionRig;[39m
+[31m+     rig.resetToRest();[39m
+[31m+     if (view === 'corridors.gallery') {[39m
+[31m+       rig.setAction({ action: 'emerge', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });[39m
+[31m+       for (let i = 0; i < 240; i++) rig.step();[39m
+[31m+     }[39m
+[31m+     // the walker's own torch, as in the gallery views: without it the carving over the doors stands in the dark[39m
+[31m+     this.ensureCarriedTorchLight();[39m
+[31m+     this.carriedTorchActive = true;[39m
+[31m+     const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);[39m
+[31m+     return { view, tick: PHASE3_STILL_TICK, camera: cam };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Configure `burial.test`: the burial chamber through its doorway from the camera of S10, its fires lit. */[39m
+[31m+   setBurialTestView(walker = false): {[39m
+[31m+     view: typeof BURIAL_TEST_VIEW | typeof BURIAL_WALKER_VIEW;[39m
+[31m+     tick: number;[39m
+[31m+     camera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg: number };[39m
+[31m+   } {[39m
+[31m+     if (!this.blockout || !this.walkSim) {[39m
+[31m+       throw new Error(`view "${BURIAL_TEST_VIEW}" requires scene=blockout`);[39m
+[31m+     }[39m
+[31m+     this.readingTestView = null;[39m
+[31m+     this.readingTestMessages = [];[39m
+[31m+     this.readingTestCamera = null;[39m
+[31m+     this.activePhase3View = null;[39m
+[31m+[39m
+[31m+     const s = this.walkSim.state;[39m
+[31m+     s.tick = PHASE3_STILL_TICK;[39m
+[31m+     this.clock.tick = PHASE3_STILL_TICK;[39m
+[31m+     s.areaId = '8';[39m
+[31m+     s.mechanisms.escapeActive = false;[39m
+[31m+     s.mechanisms.scorpionDefeated = true;[39m
+[31m+     s.mechanisms.burialOilLit = true;[39m
+[31m+[39m
+[31m+     this.blockout.setReadingTestLighting('dark');[39m
+[31m+     this.scene.background = new THREE.Color(0x050507);[39m
+[31m+     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);[39m
+[31m+     this.sampler.exposure = 1.12;[39m
+[31m+     this.unmountToolsFromHands();[39m
+[31m+     this.syncBlockoutVisuals();[39m
+[31m+     this.carriedTorchActive = false;[39m
+[31m+     const spec = walker ? BURIAL_WALKER_CAMERA : BURIAL_TEST_CAMERA;[39m
+[31m+     const cam = this.setCamera(spec.p, spec.lookAt, spec.vfovDeg);[39m
+[31m+     return { view: walker ? BURIAL_WALKER_VIEW : BURIAL_TEST_VIEW, tick: PHASE3_STILL_TICK, camera: cam };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   // ---- rendering ---------------------------------------------------------------------------------------------[39m
+[31m+[39m
+[31m+   private placeBlockoutCamera(): void {[39m
+[31m+     const cam = this.camera;[39m
+[31m+     cam.clearViewOffset();[39m
+[31m+     cam.rotation.order = 'YXZ';[39m
+[31m+     if (this.customCamera) {[39m
+[31m+       cam.position.set(this.customCamera.pos[0], this.customCamera.pos[1], this.customCamera.pos[2]);[39m
+[31m+       if (typeof this.customCamera.vfovDeg === 'number') {[39m
+[31m+         cam.fov = this.customCamera.vfovDeg;[39m
+[31m+         cam.updateProjectionMatrix();[39m
+[31m+       }[39m
+[31m+       cam.up.set(0, 1, 0);[39m
+[31m+       cam.lookAt(this.customCamera.lookAt[0], this.customCamera.lookAt[1], this.customCamera.lookAt[2]);[39m
+[31m+     } else if (this.readingTestCamera) {[39m
+[31m+       cam.position.set(this.readingTestCamera.pos[0], this.readingTestCamera.pos[1], this.readingTestCamera.pos[2]);[39m
+[31m+       cam.rotation.set(this.readingTestCamera.pitch, this.readingTestCamera.yaw, 0);[39m
+[31m+     } else if (this.walkSim) {[39m
+[31m+       const w = this.walkSim.state.walker;[39m
+[31m+       cam.position.set(w.x, w.eyeY, w.z);[39m
+[31m+       cam.rotation.set(w.pitch, w.yaw, 0);[39m
+[31m+     }[39m
+[31m+     cam.updateMatrixWorld(true);[39m
+[31m+     this.syncCarriedTorchAndHands();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Room culling switch (address: cull=off shows every room, as before the culler). */[39m
+[31m+   roomCullingEnabled = true;[39m
+[31m+   /** What the culler last applied (null before the first drawing). */[39m
+[31m+   lastRoomVisibility: RoomVisibility | null = null;[39m
+[31m+   private readonly cullEye = new THREE.Vector3();[39m
+[31m+[39m
+[31m+   private cullRoomsFor(camera: THREE.Camera): void {[39m
+[31m+     if (!this.blockout) return;[39m
+[31m+     this.cullEye.setFromMatrixPosition(camera.matrixWorld);[39m
+[31m+     // A door ends the sight line only while it stands fully shut; in the escape the doors count as open.[39m
+[31m+     const m = this.walkSim?.state.mechanisms;[39m
+[31m+     const gates =[39m
+[31m+       m && !m.escapeActive[39m
+[31m+         ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }[39m
+[31m+         : {};[39m
+[31m+     this.lastRoomVisibility = this.blockout.applyRoomCulling([39m
+[31m+       [this.cullEye.x, this.cullEye.y, this.cullEye.z],[39m
+[31m+       this.roomCullingEnabled,[39m
+[31m+       gates,[39m
+[31m+     );[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   drawBlockoutFrame(read = false): FrameResult {[39m
+[31m+     const cam = this.camera;[39m
+[31m+     const w = this.format.width;[39m
+[31m+     const h = this.format.height;[39m
+[31m+     this.renderer.info.autoReset = false;[39m
+[31m+     const callsAtStart = this.renderer.info.render.calls;[39m
+[31m+     const counts = this.renderer.info;[39m
+[31m+     let callsASample = 0;[39m
+[31m+     let trisASample = 0;[39m
+[31m+[39m
+[31m+     this.placeBlockoutCamera();[39m
+[31m+     const isStandIns = this.blockout?.isStandInsDiagnosticActive() === true;[39m
+[31m+     let pixels: Uint8Array;[39m
+[31m+     if (isStandIns) {[39m
+[31m+       const prevBg = this.scene.background;[39m
+[31m+       const prevFog = this.scene.fog;[39m
+[31m+       const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;[39m
+[31m+       const blackBg = new THREE.Color(0x000000);[39m
+[31m+       const singleJitter = [[39m
+[31m+         {[39m
+[31m+           index: 0,[39m
+[31m+           count: 1,[39m
+[31m+           pixel: [0, 0] as [number, number],[39m
+[31m+           lens: [0, 0] as [number, number],[39m
+[31m+           shutter: 0,[39m
+[31m+         },[39m
+[31m+       ];[39m
+[31m+       try {[39m
+[31m+         this.scene.userData.skipEnvCapture = true;[39m
+[31m+         this.scene.background = blackBg;[39m
+[31m+         this.scene.fog = null;[39m
+[31m+         pixels = this.sampler.draw([39m
+[31m+           singleJitter,[39m
+[31m+           (_j, target) => {[39m
+[31m+             this.placeBlockoutCamera();[39m
+[31m+             cam.clearViewOffset();[39m
+[31m+             this.renderer.setRenderTarget(target);[39m
+[31m+             const callsBefore = counts.render.calls;[39m
+[31m+             const trisBefore = counts.render.triangles;[39m
+[31m+             this.renderer.render(this.scene, cam);[39m
+[31m+             callsASample = counts.render.calls - callsBefore;[39m
+[31m+             trisASample = counts.render.triangles - trisBefore;[39m
+[31m+           },[39m
+[31m+           false,[39m
+[31m+           read,[39m
+[31m+         );[39m
+[31m+       } finally {[39m
+[31m+         this.scene.userData.skipEnvCapture = prevSkipEnvCapture;[39m
+[31m+         this.scene.background = prevBg;[39m
+[31m+         this.scene.fog = prevFog;[39m
+[31m+       }[39m
+[31m+     } else if (this.clayDrawActive) {[39m
+[31m+       if (!this.clayMaterials) {[39m
+[31m+         this.clayMaterials = createClayMaterials();[39m
+[31m+       }[39m
+[31m+       this.placeBlockoutCamera();[39m
+[31m+       const prevBg = this.scene.background;[39m
+[31m+       const prevFog = this.scene.fog;[39m
+[31m+       const prevEnv = this.scene.environment;[39m
+[31m+       const prevExposure = this.sampler.exposure;[39m
+[31m+       const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;[39m
+[31m+       const savedLights: Array<{ light: THREE.Light; intensity: number }> = [];[39m
+[31m+       this.scene.traverse((obj) => {[39m
+[31m+         if ((obj as THREE.Light).isLight) {[39m
+[31m+           const light = obj as THREE.Light;[39m
+[31m+           savedLights.push({ light, intensity: light.intensity });[39m
+[31m+           light.intensity = 0;[39m
+[31m+         }[39m
+[31m+       });[39m
+[31m+[39m
+[31m+       const outdoors = cam.position.z > 0;[39m
+[31m+       const clayBg = new THREE.Color(outdoors ? 0xdcdcdc : 0x383838);[39m
+[31m+       const clayHemi = new THREE.HemisphereLight(0xffffff, 0x707070, 0.95);[39m
+[31m+       const clayKey = new THREE.DirectionalLight(0xffffff, 2.2);[39m
+[31m+       clayKey.castShadow = false;[39m
+[31m+       const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);[39m
+[31m+       const camRight = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);[39m
+[31m+       const camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);[39m
+[31m+       clayKey.target.position.copy(cam.position).addScaledVector(camFwd, 12);[39m
+[31m+       clayKey.position[39m
+[31m+         .copy(clayKey.target.position)[39m
+[31m+         .addScaledVector(camRight, -24)[39m
+[31m+         .addScaledVector(camUp, 26)[39m
+[31m+         .addScaledVector(camFwd, -18);[39m
+[31m+[39m
+[31m+       const clayOverride = applyClayOverrides(this.scene, this.clayMaterials);[39m
+[31m+       try {[39m
+[31m+         this.scene.userData.skipEnvCapture = true;[39m
+[31m+         this.scene.background = clayBg;[39m
+[31m+         this.scene.fog = null;[39m
+[31m+         this.scene.environment = null;[39m
+[31m+         this.sampler.exposure = 1.0;[39m
+[31m+         this.scene.add(clayHemi);[39m
+[31m+         this.scene.add(clayKey);[39m
+[31m+         this.scene.add(clayKey.target);[39m
+[31m+         pixels = this.sampler.draw([39m
+[31m+           this.jitters,[39m
+[31m+           (j, target) => {[39m
+[31m+             cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);[39m
+[31m+             this.renderer.setRenderTarget(target);[39m
+[31m+             const callsBefore = counts.render.calls;[39m
+[31m+             const trisBefore = counts.render.triangles;[39m
+[31m+             this.renderer.render(this.scene, cam);[39m
+[31m+             if (j.index === 0) {[39m
+[31m+               callsASample = counts.render.calls - callsBefore;[39m
+[31m+               trisASample = counts.render.triangles - trisBefore;[39m
+[31m+             }[39m
+[31m+           },[39m
+[31m+           true,[39m
+[31m+           read,[39m
+[31m+         );[39m
+[31m+       } finally {[39m
+[31m+         this.scene.userData.skipEnvCapture = prevSkipEnvCapture;[39m
+[31m+         this.scene.remove(clayHemi);[39m
+[31m+         this.scene.remove(clayKey);[39m
+[31m+         this.scene.remove(clayKey.target);[39m
+[31m+         clayHemi.dispose();[39m
+[31m+         clayKey.dispose();[39m
+[31m+         clayOverride.restore();[39m
+[31m+         for (const entry of savedLights) {[39m
+[31m+           entry.light.intensity = entry.intensity;[39m
+[31m+         }[39m
+[31m+         this.scene.background = prevBg;[39m
+[31m+         this.scene.fog = prevFog;[39m
+[31m+         this.scene.environment = prevEnv;[39m
+[31m+         this.sampler.exposure = prevExposure;[39m
+[31m+       }[39m
+[31m+     } else {[39m
+[31m+       pixels = this.sampler.draw(this.jitters, (j, target) => {[39m
+[31m+         this.placeBlockoutCamera();[39m
+[31m+         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);[39m
+[31m+         this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);[39m
+[31m+         this.renderer.setRenderTarget(target);[39m
+[31m+         const callsBefore = counts.render.calls;[39m
+[31m+         const trisBefore = counts.render.triangles;[39m
+[31m+         this.renderer.render(this.scene, cam);[39m
+[31m+         if (j.index === 0) {[39m
+[31m+           callsASample = counts.render.calls - callsBefore;[39m
+[31m+           trisASample = counts.render.triangles - trisBefore;[39m
+[31m+         }[39m
+[31m+       }, true, read);[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     const time = this.walkSim ? this.walkSim.state.tick : 0;[39m
+[31m+     this.lastPixels = pixels;[39m
+[31m+     this.last = {[39m
+[31m+       width: w,[39m
+[31m+       height: h,[39m
+[31m+       tier: this.tier,[39m
+[31m+       diagnostic: this.readingTestView,[39m
+[31m+       time,[39m
+[31m+       samples: this.jitters.length,[39m
+[31m+       sha256: read ? sha256Bytes(pixels) : '',[39m
+[31m+       drawCalls: counts.render.calls - callsAtStart,[39m
+[31m+       drawCallsASample: callsASample,[39m
+[31m+       trianglesASample: trisASample,[39m
+[31m+     };[39m
+[31m+     return this.last;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** Draws one frame from one moment. `shutterTicks` is how long the shutter is open, in ticks. */[39m
+[31m+   drawMoment(at: (time: number) => Moment, time: number, shutterTicks: number, read = true): FrameResult {[39m
+[31m+     if (this.sceneKind === 'blockout') {[39m
+[31m+       return this.drawBlockoutFrame(read);[39m
+[31m+     }[39m
+[31m+     const cam = this.camera, place = this.place, w = this.format.width, h = this.format.height;[39m
+[31m+     const focalPx = (h / 2) / Math.tan((cam.fov * Math.PI) / 360);[39m
+[31m+     this.renderer.info.autoReset = false; const callsAtStart = this.renderer.info.render.calls;[39m
+[31m+     // once a frame: the state at the shutter's opening, the shadows and the gold's reflections[39m
+[31m+     const open = at(time);[39m
+[31m+     cam.clearViewOffset(); place.placeCamera(cam, open);[39m
+[31m+     place.applyTime(time, open.fires);[39m
+[31m+     place.prepareFrame(this.renderer, this.scene, cam.position.clone());[39m
+[31m+     const right = new THREE.Vector3(), up = new THREE.Vector3();[39m
+[31m+     const counts = this.renderer.info; let callsBefore = 0, trisBefore = 0, callsASample = 0, trisASample = 0;[39m
+[31m+     const pixels = this.sampler.draw(this.jitters, (j, target) => {[39m
+[31m+       const t = time + j.shutter * shutterTicks;[39m
+[31m+       const m = j.shutter === 0 ? open : at(t);[39m
+[31m+       place.placeCamera(cam, m);[39m
+[31m+       place.applyTime(t, m.fires);[39m
+[31m+       const lx = j.lens[0] * place.lens.apertureRadiusM, ly = j.lens[1] * place.lens.apertureRadiusM;[39m
+[31m+       if (lx !== 0 || ly !== 0) {[39m
+[31m+         right.setFromMatrixColumn(cam.matrixWorld, 0); up.setFromMatrixColumn(cam.matrixWorld, 1);[39m
+[31m+         cam.position.addScaledVector(right, lx).addScaledVector(up, ly); cam.updateMatrixWorld(true);[39m
+[31m+       }[39m
+[31m+       const k = focalPx / place.lens.focusDistanceM;[39m
+[31m+       cam.setViewOffset(w, h, j.pixel[0] - lx * k, j.pixel[1] + ly * k, w, h);[39m
+[31m+       this.renderer.setRenderTarget(target);[39m
+[31m+       callsBefore = counts.render.calls; trisBefore = counts.render.triangles;[39m
+[31m+       this.renderer.render(this.scene, cam);[39m
+[31m+       if (j.index === 0) { callsASample = counts.render.calls - callsBefore; trisASample = counts.render.triangles - trisBefore; }[39m
+[31m+     }, place.graded, read);[39m
+[31m+     this.lastPixels = pixels;[39m
+[31m+     this.last = { width: w, height: h, tier: this.tier, diagnostic: place.diagnosticName, time, samples: this.jitters.length, sha256: read ? sha256Bytes(pixels) : '', drawCalls: counts.render.calls - callsAtStart, drawCallsASample: callsASample, trianglesASample: trisASample };[39m
+[31m+     return this.last;[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   get shutterTicks(): number { return (this.config.film.shutterDegrees / 360) * (this.config.clock.tickHz / this.format.fps); }[39m
+[31m+[39m
+[31m+   // ---- takes, frames, stills ---------------------------------------------------------------------------------[39m
+[31m+[39m
+[31m+   makeNamedTake(name: string): Take {[39m
+[31m+     if (this.sceneKind === 'blockout') {[39m
+[31m+       if (name !== 'escape.walk') {[39m
+[31m+         throw new Error(`no take named "${name}" for ?scene=blockout; the takes are: escape.walk`);[39m
+[31m+       }[39m
+[31m+       const snaps = recordEscapeWalkTake(this.seed, this.config.clock.tickHz);[39m
+[31m+       this.escapeTakeSnapshots = snaps;[39m
+[31m+       const walker = snaps.map((s) => [s.x, s.z, s.y, s.yaw, 0]);[39m
+[31m+       const ticks = Math.max(0, snaps.length - 1);[39m
+[31m+       return {[39m
+[31m+         format: 'dte-take',[39m
+[31m+         version: 1,[39m
+[31m+         preset: 'escape.walk',[39m
+[31m+         seed: this.seed,[39m
+[31m+         tickHz: this.config.clock.tickHz,[39m
+[31m+         ticks,[39m
+[31m+         inputs: [],[39m
+[31m+         walker,[39m
+[31m+         fires: [],[39m
+[31m+         events: [],[39m
+[31m+       };[39m
+[31m+     }[39m
+[31m+     if (this.sceneKind !== 'heavy-test') throw new Error(`named take "${name}" is only available with ?scene=heavy-test`);[39m
+[31m+     if (name !== HEAVY_TAKE) throw new Error(`no take named "${name}"; the takes are: ${HEAVY_TAKE}`);[39m
+[31m+     const { inputs, ticks } = heavyWalkInputs(this.config, this.place.hall);[39m
+[31m+     return makeTake(HEAVY_PRESET, heavyInitial(this.config, this.place.hall, this.seed), heavyArena(this.config, this.place.hall), inputs, ticks);[39m
+[31m+   }[39m
+[31m+   loadTake(take: string | Take): { sha256: string; ticks: number; frames: number; preset: string; seed: number } {[39m
+[31m+     const t = typeof take === 'string' && !take.trim().startsWith('{') ? this.makeNamedTake(take) : parseTake(take as any);[39m
+[31m+     if (t.seed !== this.seed) throw new Error(`the take was made with seed ${t.seed}; this page runs seed ${this.seed}. Open the page with ?seed=${t.seed}`);[39m
+[31m+     if (t.tickHz !== this.config.clock.tickHz) throw new Error(`the take runs at ${t.tickHz} ticks a second; clock.tickHz is ${this.config.clock.tickHz}`);[39m
+[31m+     if (this.sceneKind === 'blockout' && t.preset === 'escape.walk' && this.escapeTakeSnapshots.length === 0) {[39m
+[31m+       this.escapeTakeSnapshots = recordEscapeWalkTake(this.seed, this.config.clock.tickHz);[39m
+[31m+     }[39m
+[31m+     this.take = t; this.clock.takeOver();[39m
+[31m+     return { sha256: takeHash(t), ticks: t.ticks, frames: this.framesOfTake(), preset: t.preset, seed: t.seed };[39m
+[31m+   }[39m
+[31m+   framesOfTake(): number { return this.take ? Math.floor(this.take.ticks / (this.config.clock.tickHz / this.format.fps)) + 1 : 0; }[39m
+[31m+   frame(index: number): FrameResult & { index: number; tick: number } {[39m
+[31m+     if (!this.take) throw new Error('no take is loaded: call loadTake(take) first');[39m
+[31m+     const n = this.framesOfTake();[39m
+[31m+     if (!Number.isInteger(index) || index < 0 || index >= n) throw new Error(`frame ${index} is outside the take: it holds frames 0 to ${n - 1} at ${this.format.fps} frames a second`);[39m
+[31m+     const take = this.take; this.clock.takeOver();[39m
+[31m+     const tick = index * (this.config.clock.tickHz / this.format.fps); // capture: time is the frame index over the frame rate[39m
+[31m+     if (this.sceneKind === 'blockout' && take.preset === 'escape.walk') {[39m
+[31m+       if (!this.walkSim || !this.blockout || this.escapeTakeSnapshots.length === 0) {[39m
+[31m+         throw new Error('escape.walk snapshots are not ready on blockout scene');[39m
+[31m+       }[39m
+[31m+       const snapIdx = Math.min(Math.max(Math.round(tick), 0), this.escapeTakeSnapshots.length - 1);[39m
+[31m+       const snap = this.escapeTakeSnapshots[snapIdx];[39m
+[31m+       this.customCamera = null;[39m
+[31m+       this.readingTestView = null;[39m
+[31m+       this.readingTestCamera = null;[39m
+[31m+       const w = this.walkSim.state.walker;[39m
+[31m+       w.x = snap.x;[39m
+[31m+       w.y = snap.y;[39m
+[31m+       w.z = snap.z;[39m
+[31m+       w.eyeY = snap.eyeY;[39m
+[31m+       w.yaw = snap.yaw;[39m
+[31m+       this.walkSim.state.areaId = snap.areaId;[39m
+[31m+       this.walkSim.state.tick = snap.tick;[39m
+[31m+       this.walkSim.state.mechanisms = cloneMechanismState(snap.mechanisms);[39m
+[31m+       // Pin post-mask-lifted tool inventory so frame(index) is 100% independent of prior frames[39m
+[31m+       const inv = this.walkSim.state.tools.inventory;[39m
+[31m+       inv.torch.location = 'other_hand';[39m
+[31m+       inv.torch.lit = true;[39m
+[31m+       inv.mask.location = 'main_hand';[39m
+[31m+       inv.prybar.location = 'rides_at';[39m
+[31m+       inv.disc.location = 'door_slab_embedded';[39m
+[31m+       inv.key.location = 'sarcophagus';[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+       this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);[39m
+[31m+       this.syncBlockoutVisuals();[39m
+[31m+       const r = this.drawBlockoutFrame(true);[39m
+[31m+       return { ...r, index, tick };[39m
+[31m+     }[39m
+[31m+     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);[39m
+[31m+     return { ...r, index, tick };[39m
+[31m+   }[39m
+[31m+   still(view: string): FrameResult & { view: string } {[39m
+[31m+     if (this.sceneKind === 'blockout') {[39m
+[31m+       if (!this.clayDrawActive) {[39m
+[31m+         this.reset();[39m
+[31m+       }[39m
+[31m+       if (view.endsWith('.clay')) {[39m
+[31m+         const baseView = view.slice(0, -'.clay'.length);[39m
+[31m+         this.clayDrawActive = true;[39m
+[31m+         try {[39m
+[31m+           const r = this.still(baseView);[39m
+[31m+           return { ...r, view };[39m
+[31m+         } finally {[39m
+[31m+           this.clayDrawActive = false;[39m
+[31m+         }[39m
+[31m+       }[39m
+[31m+       if (view === 'camp.fit') {[39m
+[31m+         this.setPhase4View('camp.test');[39m
+[31m+         this.setCamera([23.671, -0.098, 55.922], [19.28, -1.504, 47.048], 51.23);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'bridge.fit') {[39m
+[31m+         this.setUnitTestView('bridge.test');[39m
+[31m+         this.setCamera(BRIDGE_FIT_CAMERA.p, BRIDGE_FIT_CAMERA.lookAt, BRIDGE_FIT_CAMERA.vfovDeg);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'keyroom.fit') {[39m
+[31m+         this.setUnitTestView('keyroom.test');[39m
+[31m+         this.setCamera(KEYROOM_FIT_CAMERA.p, KEYROOM_FIT_CAMERA.lookAt, KEYROOM_FIT_CAMERA.vfovDeg);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'scorpion.fit') {[39m
+[31m+         this.setPhase3View('scorpion.test');[39m
+[31m+         const fit = scorpionFitCamera();[39m
+[31m+         this.setCamera(fit.pos, fit.lookAt, fit.vfovDeg);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'msg-bright' || view === 'msg-dark') {[39m
+[31m+         this.setReadingTestView(view);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'mechanisms.keyroom') {[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         // Frame Key Room central pedestal + tomb_key.glb, left-wall keyroom_gears.glb recess, and closed exit gilded_tomb_door.glb[39m
+[31m+         this.blockout?.keyroomUnit?.setKeyTaken(false);[39m
+[31m+         this.blockout?.keyroomUnit?.setDoorsShut(false, true);[39m
+[31m+         this.blockout?.keyroomUnit?.setTorchesLit(true);[39m
+[31m+         this.blockout?.keyroomUnit?.setCeilingHeight(-0.2);[39m
+[31m+         this.blockout?.keyroomUnit?.update(1.2);[39m
+[31m+         this.blockout?.syncHeroMechanisms();[39m
+[31m+         // Keep sightline crystal-clear for mechanism inspection still[39m
+[31m+         const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');[39m
+[31m+         if (dustSheets) dustSheets.visible = false;[39m
+[31m+         const torchLight = this.ensureCarriedTorchLight();[39m
+[31m+         torchLight.position.set(-0.25, -1.45, -67.55);[39m
+[31m+         torchLight.intensity = 5.5;[39m
+[31m+         torchLight.distance = 14.0;[39m
+[31m+         torchLight.visible = true;[39m
+[31m+         this.sampler.exposure = 1.32;[39m
+[31m+         this.setCamera([1.15, -1.72, -66.75], [-1.10, -2.22, -68.95], 52.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'pillars.s04' || view === 'treasury.s05') {[39m
+[31m+         // Still views of the two approved pictures through the layout's own cameras (P04, P05). The oil troughs[39m
+[31m+         // run lit and the mirror beam stands on the seal, as SR1 04 shows; no light value is changed here.[39m
+[31m+         const spec = PILLARS_TREASURY_STILL_CAMERAS[view];[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         const m = this.walkSim!.state.mechanisms;[39m
+[31m+         this.walkSim!.state.areaId = spec.areaId;[39m
+[31m+         m.pillarsOilLit = true;[39m
+[31m+         m.pillarsOilFireProgress = 1;[39m
+[31m+         m.mirrorsAligned = [true, true, true, true];[39m
+[31m+         m.sunBeamHitsSeal = true;[39m
+[31m+         m.treasuryChestOpened = true;[39m
+[31m+         this.syncBlockoutVisuals();[39m
+[31m+         this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'burial.mummy.close') {[39m
+[31m+         // In-work check view of the wrapped body and the left offering mound (not a judged view): lid slid open (+x);[39m
+[31m+         // the camera stands high on the -x side toward the door and looks down into the open half of the sarcophagus.[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         if (this.walkSim) {[39m
+[31m+           this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;[39m
+[31m+           this.walkSim.state.mechanisms.maskLifted = false;[39m
+[31m+         }[39m
+[31m+         this.blockout?.burialUnit?.setLidSlide(1);[39m
+[31m+         this.setCamera([-1.3, -0.8, -107.7], [-1.1, -2.8, -110.3], 46.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king1.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([-1.90, -0.05, -74.30], [-4.15, -0.08, -75.60], 48.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king3.feet') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([-1.55, -2.58, -81.70], [-3.58, -2.72, -82.58], 38.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king3.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([0.65, -1.75, -81.40], [-3.85, -1.00, -82.40], 50.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king4.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([0.65, -1.75, -84.90], [-3.85, -1.00, -85.90], 50.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'burial.mask.close') {[39m
+[31m+         // In-work check view of the hero mask (not a judged view): lid slid open (+x); the camera sits low over the open -x half, so every[39m
+[31m+         // sight line to the mask passes between the box's -x wall and the lid's edge at x = 0.[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         if (this.walkSim) {[39m
+[31m+           this.walkSim.state.mechanisms.sarcophagusLidOpenProgress = 1;[39m
+[31m+           this.walkSim.state.mechanisms.maskLifted = false;[39m
+[31m+         }[39m
+[31m+         this.blockout?.burialUnit?.setLidSlide(1);[39m
+[31m+         this.setCamera([-0.34, -2.02, -110.93], [0.0, -2.47, -111.188], 50.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king5.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([-0.65, -1.75, -84.90], [3.85, -1.00, -85.90], 50.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king6.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([1.00, -1.85, -78.10], [-3.85, -1.00, -78.90], 50.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king2.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([0.0, -1.90, -76.6], [3.85, -1.12, -78.90], 52.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king7.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([-0.90, -1.75, -74.50], [3.65, -0.95, -75.40], 50.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king7.front') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         const cam = galleryKingFrontCamera('king7', this.blockout?.root ?? this.scene);[39m
+[31m+         this.setCamera(cam.eye, cam.target, cam.fov);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king8.close') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([-0.90, -1.75, -81.50], [3.65, -0.95, -82.40], 50.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'gallery.king2.face') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         this.setCamera([0.0, -1.90, -78.30], [3.85, 0.15, -78.90], 24.0);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (isVfxStillView(view)) {[39m
+[31m+         // The room's own layout camera with its fires lit, to look at fire, dust and webs; no light value changes[39m
+[31m+         const spec = VFX_STILL_VIEWS[view];[39m
+[31m+         this.setPhase3View('gallery.look');[39m
+[31m+         const m = this.walkSim!.state.mechanisms;[39m
+[31m+         this.walkSim!.state.areaId = spec.areaId;[39m
+[31m+         m.rampBrazierLit = true;[39m
+[31m+         m.rampWallTorchesLit = [true, true, true];[39m
+[31m+         m.pillarsOilLit = true;[39m
+[31m+         m.pillarsOilFireProgress = 1;[39m
+[31m+         m.mirrorsAligned = [true, true, true, true];[39m
+[31m+         m.sunBeamHitsSeal = true;[39m
+[31m+         m.bridgeOilBasinLit = true;[39m
+[31m+         m.bridgeFarBowlsLit = true;[39m
+[31m+         m.keyRoomWallTorchesLit = [true, true];[39m
+[31m+         // The hall's far door stands shut in its own picture (P04) and open for the rooms beyond it[39m
+[31m+         if (view !== 'vfx.pillars') m.pillarsFarDoorOpenProgress = 1;[39m
+[31m+         this.syncBlockoutVisuals();[39m
+[31m+         this.setCamera([...spec.p], [...spec.lookAt], spec.vfovDeg);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === RAMP_S03_VIEW) {[39m
+[31m+         this.setRampS03View();[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'escape.s12') {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.blockout?.escapeUnit?.setActive(true);[39m
+[31m+         this.blockout?.escapeUnit?.setEscapeProgress(0.55);[39m
+[31m+         this.blockout?.escapeUnit?.update(2.4);[39m
+[31m+         this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'escape.s13a') {[39m
+[31m+         this.blockout?.escapeUnit?.setActive(true);[39m
+[31m+         this.blockout?.escapeUnit?.setEscapeProgress(0.92);[39m
+[31m+         this.blockout?.escapeUnit?.update(4.2);[39m
+[31m+         this.setCamera([0.052, 0.45, 16.984], [-0.108, 0.571, 6.986], 32.45);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'escape.s13b') {[39m
+[31m+         this.blockout?.escapeUnit?.setActive(true);[39m
+[31m+         this.blockout?.escapeUnit?.setEscapeProgress(1.0);[39m
+[31m+         this.blockout?.escapeUnit?.update(5.0);[39m
+[31m+         this.setCamera([1.147, 0.45, 23.638], [7.055, 0.545, 31.706], 23.21);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'props.brush') {[39m
+[31m+         if (this.blockout) {[39m
+[31m+           const { handsPair, torchAsset, toolMeshes } = this.blockout;[39m
+[31m+           this.setCamera([23.88, 0.12, 53.68], [23.78, -0.45, 52.52], 46.0);[39m
+[31m+           handsPair.left.setGrip('torch');[39m
+[31m+           handsPair.right.setGrip('brush');[39m
+[31m+           const torchRoot = torchAsset.root;[39m
+[31m+           handsPair.left.toolMount.add(torchRoot);[39m
+[31m+           torchRoot.visible = true;[39m
+[31m+           torchRoot.position.set(0, -0.02, 0);[39m
+[31m+           torchRoot.rotation.set(-0.20, 0.0, 0.08);[39m
+[31m+           torchAsset.update(0, true);[39m
+[31m+           const brushRoot = toolMeshes.get('brush');[39m
+[31m+           if (brushRoot) {[39m
+[31m+             handsPair.right.toolMount.add(brushRoot);[39m
+[31m+             brushRoot.visible = true;[39m
+[31m+             brushRoot.position.set(0, 0.0, 0);[39m
+[31m+             brushRoot.rotation.set(-0.22, -0.28, -0.08);[39m
+[31m+           }[39m
+[31m+           handsPair.root.visible = true;[39m
+[31m+           this.mountedToolsInHands = true;[39m
+[31m+           this.applyHandsMotionPose(0);[39m
+[31m+         }[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'exterior.camp') {[39m
+[31m+         this.activePhase3View = null;[39m
+[31m+         this.readingTestView = null;[39m
+[31m+         this.readingTestMessages = [];[39m
+[31m+         this.readingTestCamera = null;[39m
+[31m+         this.carriedTorchActive = false;[39m
+[31m+         if (this.carriedTorchLight) this.carriedTorchLight.visible = false;[39m
+[31m+         this.unmountToolsFromHands();[39m
+[31m+         this.blockout?.setReadingTestLighting('default');[39m
+[31m+         applyExteriorAtmosphere(this.scene);[39m
+[31m+         this.sampler.exposure = 1.0;[39m
+[31m+         // Exact P01 Dig Camp camera from world/layout.json (vfov 50 deg -> hfov ~78.3 deg at 16:9)[39m
+[31m+         this.setCamera([24.5, 0.15, 56.118], [18.864, -1.329, 47.99], 78.3);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === 'exterior.front') {[39m
+[31m+         this.activePhase3View = null;[39m
+[31m+         this.readingTestView = null;[39m
+[31m+         this.readingTestMessages = [];[39m
+[31m+         this.readingTestCamera = null;[39m
+[31m+         this.carriedTorchActive = false;[39m
+[31m+         if (this.carriedTorchLight) this.carriedTorchLight.visible = false;[39m
+[31m+         this.unmountToolsFromHands();[39m
+[31m+         this.blockout?.setReadingTestLighting('default');[39m
+[31m+         applyExteriorAtmosphere(this.scene);[39m
+[31m+         this.sampler.exposure = 1.0;[39m
+[31m+         // Exact P02 Tomb Front camera from world/layout.json (vfov 32.71 deg -> hfov ~54.9 deg at 16:9)[39m
+[31m+         this.setCamera([0.043, 0.45, 16.882], [-0.136, 0.585, 6.885], 54.9);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (isPhase3View(view)) {[39m
+[31m+         this.blockout?.galleryUnit?.setTier(this.tier);[39m
+[31m+         this.setPhase3View(view);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (isPhase4View(view)) {[39m
+[31m+         this.setPhase4View(view);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view in CORRIDORS_VIEWS) {[39m
+[31m+         this.setCorridorsView(view as CorridorsViewName);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (isUnitTestView(view)) {[39m
+[31m+         this.setUnitTestView(view);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       if (view === BURIAL_TEST_VIEW || view === BURIAL_WALKER_VIEW) {[39m
+[31m+         this.setBurialTestView(view === BURIAL_WALKER_VIEW);[39m
+[31m+         const r = this.drawBlockoutFrame(true);[39m
+[31m+         return { ...r, view };[39m
+[31m+       }[39m
+[31m+       throw new Error([39m
+[31m+         `no blockout view named "${view}"; supported views are: msg-bright, msg-dark, ${RAMP_S03_VIEW}, ${[...PHASE3_VIEWS, ...UNIT_TEST_VIEWS].join(', ')}, ${PHASE4_VIEWS.join(', ')}, ${Object.keys(CORRIDORS_VIEWS).join(', ')}, ${BURIAL_TEST_VIEW}, ${BURIAL_WALKER_VIEW}`,[39m
+[31m+       );[39m
+[31m+     }[39m
+[31m+     if (view !== HEAVY_VIEW) throw new Error(`no view named "${view}" is built yet; Phase 0 builds one: ${HEAVY_VIEW}. The views of config views are built with their units.`);[39m
+[31m+     const m = heavyViewMoment(this.config, this.place.hall);[39m
+[31m+     const r = this.drawMoment(() => m, m.time, this.shutterTicks);[39m
+[31m+     return { ...r, view };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /** A tuning look at one part: the eye stands on the hall's middle line, a little before the part, and looks at it. */[39m
+[31m+   lookAt(partId: string): FrameResult & { part: string; eye: number[] } {[39m
+[31m+     if (this.sceneKind !== 'heavy-test') throw new Error('lookAt() is only built for ?scene=heavy-test');[39m
+[31m+     const part = this.place.parts.find((p) => p.id === partId);[39m
+[31m+     if (!part) throw new Error(`no part "${partId}" in preset ${this.preset}`);[39m
+[31m+     this.scene.updateMatrixWorld(true); // the first call on a fresh load: nothing has been drawn yet[39m
+[31m+     const box = new THREE.Box3(); for (const m of part.meshes) box.expandByObject(m);[39m
+[31m+     const c = box.getCenter(new THREE.Vector3()); const hall = this.place.hall;[39m
+[31m+     const eyeY = hall.floorY + this.config.walk.eyeHeightM;[39m
+[31m+     const x = Math.abs(c.x) < 0.5 ? 0 : c.x * 0.15;[39m
+[31m+     const z = Math.min(hall.max[2] - 0.5, c.z + 2.6);[39m
+[31m+     const dx = c.x - x, dy = c.y - eyeY, dz = c.z - z;[39m
+[31m+     const m: Moment = { time: 0, x, z, floorY: hall.floorY, yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)), fires: hall.fires.map(() => -100000) };[39m
+[31m+     const r = this.drawMoment(() => m, 0, 0);[39m
+[31m+     return { ...r, part: partId, eye: [x, eyeY, z] };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   // ---- the stepped state -------------------------------------------------------------------------------------[39m
+[31m+[39m
+[31m+   step(ticks: number): number {[39m
+[31m+     this.clock.takeOver();[39m
+[31m+     if (this.sceneKind === 'blockout') {[39m
+[31m+       this.stepBlockoutAutopilot(ticks);[39m
+[31m+       return this.walkSim ? this.walkSim.state.tick : 0;[39m
+[31m+     }[39m
+[31m+     this.sim.step(ticks);[39m
+[31m+     this.clock.advance(ticks);[39m
+[31m+     return this.sim.state.tick;[39m
+[31m+   }[39m
+[31m+   liveMoment(): Moment {[39m
+[31m+     if (this.sceneKind === 'blockout' && this.walkSim) {[39m
+[31m+       const s = this.walkSim.state;[39m
+[31m+       return { time: s.tick, x: s.walker.x, z: s.walker.z, floorY: s.walker.y, yaw: s.walker.yaw, pitch: s.walker.pitch, fires: [] };[39m
+[31m+     }[39m
+[31m+     const s = this.sim.state;[39m
+[31m+     return { time: s.tick, x: s.walker.x, z: s.walker.z, floorY: s.walker.floorY, yaw: s.walker.yaw, pitch: s.walker.pitch, fires: s.fires };[39m
+[31m+   }[39m
+[31m+   drawLive(read = false): FrameResult {[39m
+[31m+     if (this.sceneKind === 'blockout') {[39m
+[31m+       return this.drawBlockoutFrame(read);[39m
+[31m+     }[39m
+[31m+     const m = this.liveMoment();[39m
+[31m+     return this.drawMoment(() => m, m.time, 0, read);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   setDiagnostic(name: string | null): { built: boolean; message: string } {[39m
+[31m+     if (this.sceneKind === 'heavy-test') return this.place.setDiagnostic(name);[39m
+[31m+     if (name && isPhase3View(name)) {[39m
+[31m+       this.setPhase3View(name);[39m
+[31m+       return { built: true, message: `Phase 3 view "${name}" active` };[39m
+[31m+     }[39m
+[31m+     if (name && isPhase4View(name)) {[39m
+[31m+       this.setPhase4View(name);[39m
+[31m+       return { built: true, message: `Phase 4 view "${name}" active` };[39m
+[31m+     }[39m
+[31m+     if (name === 'colliders') {[39m
+[31m+       this.blockout?.setStandInsDiagnostic(false);[39m
+[31m+       this.blockout?.setShowColliders(true);[39m
+[31m+       return { built: true, message: 'blockout collider wireframes shown' };[39m
+[31m+     }[39m
+[31m+     if (name === 'standins') {[39m
+[31m+       this.blockout?.setShowColliders(false);[39m
+[31m+       this.blockout?.setStandInsDiagnostic(true);[39m
+[31m+       return { built: true, message: 'blockout stand-ins highlighted (code staging vs built parts)' };[39m
+[31m+     }[39m
+[31m+     this.blockout?.setShowColliders(false);[39m
+[31m+     this.blockout?.setStandInsDiagnostic(false);[39m
+[31m+     return { built: name === null, message: name ? `diagnostic "${name}" is not built for blockout` : 'diagnostics cleared' };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   standinsInView(): { totalVisibleMeshes: number; parts: Array<{ unit: string; part: string; meshes: number }> } {[39m
+[31m+     if (this.sceneKind !== 'blockout' || !this.blockout) {[39m
+[31m+       return { totalVisibleMeshes: 0, parts: [] };[39m
+[31m+     }[39m
+[31m+     return this.blockout.standinsInView(this.camera);[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   meshInventory() {[39m
+[31m+     if (this.sceneKind !== 'blockout' || !this.blockout) {[39m
+[31m+       return [];[39m
+[31m+     }[39m
+[31m+     return this.blockout.meshInventory();[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   /**[39m
+[31m+    * Renders a 1-sample ungraded ID buffer of the current blockout camera view and returns[39m
+[31m+    * exact occlusion-accurate pixel counts per flagged `(unit, part)` stand-in.[39m
+[31m+    */[39m
+[31m+   standinsPixelBreakdown(): {[39m
+[31m+     width: number;[39m
+[31m+     height: number;[39m
+[31m+     totalPixels: number;[39m
+[31m+     flaggedPixels: number;[39m
+[31m+     parts: Array<{ unit: string; part: string; pixels: number; sharePct: number }>;[39m
+[31m+   } {[39m
+[31m+     const w = this.format.width;[39m
+[31m+     const h = this.format.height;[39m
+[31m+     const totalPixels = w * h;[39m
+[31m+     if (this.sceneKind !== 'blockout' || !this.blockout) {[39m
+[31m+       return { width: w, height: h, totalPixels, flaggedPixels: 0, parts: [] };[39m
+[31m+     }[39m
+[31m+     const { entries, restore } = this.blockout.applyStandInIdMaterials();[39m
+[31m+     const prevBg = this.scene.background;[39m
+[31m+     const prevFog = this.scene.fog;[39m
+[31m+     const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;[39m
+[31m+     const blackBg = new THREE.Color(0x000000);[39m
+[31m+     let pixels: Uint8Array;[39m
+[31m+     try {[39m
+[31m+       this.scene.userData.skipEnvCapture = true;[39m
+[31m+       this.scene.background = blackBg;[39m
+[31m+       this.scene.fog = null;[39m
+[31m+       const cam = this.camera;[39m
+[31m+       this.placeBlockoutCamera();[39m
+[31m+       const singleJitter = [{ index: 0, count: 1, pixel: [0, 0] as [number, number], lens: [0, 0] as [number, number], shutter: 0 }];[39m
+[31m+       pixels = this.sampler.draw([39m
+[31m+         singleJitter,[39m
+[31m+         (_j, target) => {[39m
+[31m+           this.placeBlockoutCamera();[39m
+[31m+           cam.clearViewOffset();[39m
+[31m+           this.renderer.setRenderTarget(target);[39m
+[31m+           this.renderer.render(this.scene, cam);[39m
+[31m+         },[39m
+[31m+         false,[39m
+[31m+         true,[39m
+[31m+       );[39m
+[31m+     } finally {[39m
+[31m+       this.scene.userData.skipEnvCapture = prevSkipEnvCapture;[39m
+[31m+       this.scene.background = prevBg;[39m
+[31m+       this.scene.fog = prevFog;[39m
+[31m+       restore();[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     const counts = new Uint32Array(entries.length + 1);[39m
+[31m+     let flaggedPixels = 0;[39m
+[31m+     for (let i = 0; i < totalPixels; i++) {[39m
+[31m+       const off = i * 4;[39m
+[31m+       const r4 = Math.round(pixels[off] / 17);[39m
+[31m+       const g4 = Math.round(pixels[off + 1] / 17);[39m
+[31m+       const b4 = Math.round(pixels[off + 2] / 17);[39m
+[31m+       const id = (r4 << 8) | (g4 << 4) | b4;[39m
+[31m+       if (id > 0 && id <= entries.length) {[39m
+[31m+         counts[id] += 1;[39m
+[31m+         flaggedPixels += 1;[39m
+[31m+       }[39m
+[31m+     }[39m
+[31m+[39m
+[31m+     const parts: Array<{ unit: string; part: string; pixels: number; sharePct: number }> = [];[39m
+[31m+     for (const entry of entries) {[39m
+[31m+       const px = counts[entry.id];[39m
+[31m+       if (px > 0) {[39m
+[31m+         parts.push({[39m
+[31m+           unit: entry.unit,[39m
+[31m+           part: entry.part,[39m
+[31m+           pixels: px,[39m
+[31m+           sharePct: (px / Math.max(1, totalPixels)) * 100,[39m
+[31m+         });[39m
+[31m+       }[39m
+[31m+     }[39m
+[31m+     parts.sort((a, b) => b.pixels - a.pixels || a.unit.localeCompare(b.unit) || a.part.localeCompare(b.part));[39m
+[31m+     return { width: w, height: h, totalPixels, flaggedPixels, parts };[39m
+[31m+   }[39m
+[31m+[39m
+[31m+   info(): any {[39m
+[31m+     if (this.sceneKind === 'blockout') {[39m
+[31m+       return {[39m
+[31m+         name: this.config.name,[39m
+[31m+         sceneKind: 'blockout',[39m
+[31m+         mode: this.mode,[39m
+[31m+         frameRate: this.format.fps,[39m
+[31m+         format: { ...this.format },[39m
+[31m+         tier: this.tier,[39m
+[31m+         samples: this.config.tiers[this.tier].samples,[39m
+[31m+         tickRate: this.config.clock.tickHz,[39m
+[31m+         preset: this.preset,[39m
+[31m+         seed: this.seed,[39m
+[31m+         hashes: { ...__DTE_BUILD__ },[39m
+[31m+         versions: { ...__DTE_VERSIONS__, threeRevision: THREE.REVISION },[39m
+[31m+         standinsNote: 'Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)',[39m
+[31m+         extensionsUsed: [...EXTENSIONS_USED],[39m
+[31m+         gl: this.gl,[39m
+[31m+         readingTestView: this.readingTestView,[39m
+[31m+         activePhase3View: this.activePhase3View,[39m
+[31m+         views: ['msg-bright', 'msg-dark', ...PHASE3_VIEWS],[39m
+[31m+         messages: this.messageMetrics(),[39m
+[31m+         state: this.walkSim ? {[39m
+[31m+           tick: this.walkSim.state.tick,[39m
+[31m+           areaId: this.walkSim.state.areaId,[39m
+[31m+           stateId: this.walkSim.state.stateId,[39m
+[31m+           walker: this.walkSim.state.walker,[39m
+[31m+         } : null,[39m
+[31m+         stats: this.blockout?.stats ?? null,[39m
+[31m+       };[39m
+[31m+     }[39m
+[31m+     return {[39m
+[31m+       name: this.config.name, sceneKind: 'heavy-test', mode: this.mode, frameRate: this.format.fps, format: { ...this.format }, tier: this.tier, samples: this.config.tiers[this.tier].samples,[39m
+[31m+       tickRate: this.config.clock.tickHz, preset: this.preset, seed: this.seed,[39m
+[31m+       hashes: { ...__DTE_BUILD__ },[39m
+[31m+       versions: { ...__DTE_VERSIONS__, threeRevision: THREE.REVISION },[39m
+[31m+       standins: this.place.standins(),[39m
+[31m+       standinsNote: 'every part of the heavy test scene is a stand-in: plain test pieces, nothing ships',[39m
+[31m+       extensionsUsed: [...EXTENSIONS_USED], gl: this.gl,[39m
+[31m+       diagnostic: this.place.diagnosticName, diagnostics: { registered: [...DIAGNOSTICS], built: [...DIAGNOSTICS_BUILT] },[39m
+[31m+       views: [HEAVY_VIEW], takes: [HEAVY_TAKE], take: this.take ? { sha256: takeHash(this.take), ticks: this.take.ticks, frames: this.framesOfTake() } : null,[39m
+[31m+       scene: this.place.describe(),[39m
+[31m+     };[39m
+[31m+   }[39m
+[31m+   takeText(): string | null { return this.take ? serializeTake(this.take) : null; }[39m
+[31m+ }[39m
+[31m+[39m
+
+ ❯ src/core/fitViews.test.ts:28:23
+     26|     expect(engineSrc).toContain('KEYROOM_FIT_CAMERA.p, KEYROOM_FIT_CAM…
+     27|     expect(engineSrc).toContain("if (view === 'scorpion.fit')");
+     28|     expect(engineSrc).toContain('s09.endPos, s09.endLookAt, s09.vfovDe…
+       |                       ^
+     29|   });
+     30| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 78 passed (80)
+      Tests  2 failed | 562 passed (564)
+   Start at  05:23:17
+   Duration  156.16s (transform 3.18s, setup 0ms, collect 19.85s, tests 329.72s, environment 14ms, prepare 6.52s)
+
+exit 1
+ended 22:25:54; load 4.55 4.17 3.63

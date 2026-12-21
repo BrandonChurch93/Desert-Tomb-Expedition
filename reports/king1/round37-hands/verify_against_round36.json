@@ -1,0 +1,112 @@
+{
+ "far hand": {
+  "decoded vertices": 2906,
+  "round 36 vertices": 2906,
+  "the two lists equal, index for index": true,
+  "in one and not the other": 0,
+  "round 36 json: vertices, triangles, rim": [
+   2906,
+   3069,
+   66
+  ],
+  "from the decoded list": [
+   2906,
+   3069,
+   66
+  ],
+  "round 36 json box and centre": [
+   [
+    [
+     -3.565,
+     -0.827,
+     -75.578
+    ],
+    [
+     -3.377,
+     -0.634,
+     -75.355
+    ]
+   ],
+   [
+    -3.466,
+    -0.744,
+    -75.463
+   ]
+  ],
+  "from the decoded list ": [
+   [
+    [
+     -3.565,
+     -0.827,
+     -75.578
+    ],
+    [
+     -3.377,
+     -0.634,
+     -75.355
+    ]
+   ],
+   [
+    -3.466,
+    -0.744,
+    -75.463
+   ]
+  ],
+  "all of round 36's recorded figures reproduced": true
+ },
+ "near hand": {
+  "decoded vertices": 2921,
+  "round 36 vertices": 2921,
+  "the two lists equal, index for index": true,
+  "in one and not the other": 0,
+  "round 36 json: vertices, triangles, rim": [
+   2921,
+   3064,
+   67
+  ],
+  "from the decoded list": [
+   2921,
+   3064,
+   67
+  ],
+  "round 36 json box and centre": [
+   [
+    [
+     -3.606,
+     -0.83,
+     -75.428
+    ],
+    [
+     -3.43,
+     -0.637,
+     -75.199
+    ]
+   ],
+   [
+    -3.52,
+    -0.748,
+    -75.32
+   ]
+  ],
+  "from the decoded list ": [
+   [
+    [
+     -3.606,
+     -0.83,
+     -75.428
+    ],
+    [
+     -3.43,
+     -0.637,
+     -75.199
+    ]
+   ],
+   [
+    -3.52,
+    -0.748,
+    -75.32
+   ]
+  ],
+  "all of round 36's recorded figures reproduced": true
+ }
+}

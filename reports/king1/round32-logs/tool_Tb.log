@@ -1,0 +1,168 @@
+{
+ "what": "round 32 TRIAL T, not installed: finger gaps of trial H told to the occlusion channel in the fists' own map squares",
+ "parameters": {
+  "low": 25,
+  "g0": 0.002,
+  "g1": 0.022,
+  "elev": 5,
+  "reach": 0.03,
+  "spacing": 0.0025,
+  "spread": 1,
+  "k": 64
+ },
+ "plain_shape": "out/work/king1/shape31/WH3e/king_left1.glb",
+ "plain_sha256": "7d6eef934dd48d3f506b66798e283b41b1fc26e2da9faadc1c1defe1ac1371b1",
+ "charted_shape": "out/work/king1/shape31/WH3eM2/king_left1.glb",
+ "charted_sha256": "45168bb8e760689f53d44bf051cd78129bb12aeb6d0692f987c10a0724ff4c6e",
+ "orm_in": "out/work/king1/maps30/M2_205/king_left1_orm.png",
+ "orm_in_sha256": "3265cd67e005bebc0bcdcfe2bd45cbe4f30222e52fc96d914663e55b2cc05a3e",
+ "orm_out": "out/work/king1/maps32/Tb/king_left1_orm.png",
+ "orm_out_sha256": "a9fc8a10d9b099ca6438da12f1f4cd5717228b9680366ab81725b43daf9e8922",
+ "orm_out_bytes": 3435185,
+ "free_bytes_before_write": 889417728,
+ "raw_bytes_of_the_sheet": 50331648,
+ "image_mode": "RGB",
+ "texels_changed": 42515,
+ "texels_changed_outside_the_four_squares": 0,
+ "texels_raised": 0,
+ "other_channels_equal": true,
+ "albedo_and_normal": "links to the input folder's files, not copied, not changed",
+ "squares_xy": [
+  [
+   1992,
+   168
+  ],
+  [
+   3240,
+   232
+  ],
+  [
+   3752,
+   392
+  ],
+  [
+   1544,
+   1608
+  ]
+ ],
+ "occlusion_of_changed_texels_before_q10_50_90": [
+  201.0,
+  205.0,
+  208.0
+ ],
+ "occlusion_of_changed_texels_after_q10_50_90": [
+  25.0,
+  39.0,
+  128.0
+ ],
+ "hands": [
+  {
+   "side_z": 1,
+   "texels": 26332,
+   "texels_with_a_gap_in_reach": 17974,
+   "gap_mm_q10_50_90_of_those": [
+    1.79,
+    5.56,
+    13.95
+   ],
+   "share_of_texels_gap_under_mm": {
+    "2": 0.0864,
+    "4": 0.2475,
+    "6": 0.3634,
+    "8": 0.4537,
+    "10": 0.5263,
+    "14": 0.615
+   },
+   "texels_by_piece": {
+    "11247": 4877,
+    "14666": 3968,
+    "15526": 3630,
+    "15683": 2030,
+    "16084": 5774,
+    "16110": 2228,
+    "17009": 2082,
+    "17669": 1743
+   },
+   "mean_gap_share_by_piece_under_8mm": {
+    "11247": 0.2959,
+    "14666": 0.4866,
+    "15526": 0.3157,
+    "15683": 0.5581,
+    "16084": 0.4243,
+    "16110": 0.6311,
+    "17009": 0.683,
+    "17669": 0.5835
+   },
+   "occlusion_q10_50_90_before": [
+    201.0,
+    205.0,
+    208.0
+   ],
+   "occlusion_q10_50_90_after": [
+    25.033517347429083,
+    78.22691426264552,
+    206.0
+   ],
+   "texel_box_xy": [
+    1996,
+    172,
+    3491,
+    418
+   ]
+  },
+  {
+   "side_z": -1,
+   "texels": 26761,
+   "texels_with_a_gap_in_reach": 17663,
+   "gap_mm_q10_50_90_of_those": [
+    1.74,
+    5.29,
+    13.28
+   ],
+   "share_of_texels_gap_under_mm": {
+    "2": 0.088,
+    "4": 0.2513,
+    "6": 0.3689,
+    "8": 0.4557,
+    "10": 0.5213,
+    "14": 0.6035
+   },
+   "texels_by_piece": {
+    "24007": 5231,
+    "26008": 3748,
+    "26055": 3920,
+    "26285": 2063,
+    "26365": 5647,
+    "26640": 2267,
+    "27049": 2118,
+    "27509": 1767
+   },
+   "mean_gap_share_by_piece_under_8mm": {
+    "24007": 0.2372,
+    "26008": 0.2948,
+    "26055": 0.5515,
+    "26285": 0.5793,
+    "26365": 0.4445,
+    "26640": 0.6511,
+    "27049": 0.6879,
+    "27509": 0.5942
+   },
+   "occlusion_q10_50_90_before": [
+    201.0,
+    205.0,
+    208.0
+   ],
+   "occlusion_q10_50_90_after": [
+    25.02165891430821,
+    79.22279652111415,
+    206.0
+   ],
+   "texel_box_xy": [
+    1548,
+    395,
+    4002,
+    1633
+   ]
+  }
+ ]
+}

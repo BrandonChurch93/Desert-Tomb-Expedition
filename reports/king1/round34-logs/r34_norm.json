@@ -1,0 +1,215 @@
+{
+ "R25": {
+  "far fist": {
+   "points": 3188,
+   "triangles": 6092,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "share_points_over_30deg": 0.0,
+   "share_triangles_inside_out": 0.0,
+   "mean_normal_xyz": [
+    -0.04,
+    -0.04,
+    0.07
+   ],
+   "normal_up_q10_50_90": [
+    -0.8,
+    -0.05,
+    0.79
+   ],
+   "share_up_over_0.3": 0.34,
+   "share_toward_aisle_x_over_0.3": 0.35
+  },
+  "near fist": {
+   "points": 3188,
+   "triangles": 6092,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "share_points_over_30deg": 0.0,
+   "share_triangles_inside_out": 0.0002,
+   "mean_normal_xyz": [
+    -0.04,
+    -0.04,
+    -0.08
+   ],
+   "normal_up_q10_50_90": [
+    -0.85,
+    -0.05,
+    0.82
+   ],
+   "share_up_over_0.3": 0.27,
+   "share_toward_aisle_x_over_0.3": 0.31
+  },
+  "far forearm ring": {
+   "points": 216,
+   "triangles": 285,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    5.3,
+    34.8,
+    98.1
+   ],
+   "share_points_over_30deg": 0.12,
+   "share_triangles_inside_out": 0.0035,
+   "mean_normal_xyz": [
+    0.52,
+    0.01,
+    -0.16
+   ],
+   "normal_up_q10_50_90": [
+    -0.79,
+    0.03,
+    0.77
+   ],
+   "share_up_over_0.3": 0.22,
+   "share_toward_aisle_x_over_0.3": 0.73
+  }
+ },
+ "T": {
+  "far fist": {
+   "points": 4686,
+   "triangles": 6092,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    0.0,
+    0.0,
+    0.4
+   ],
+   "share_points_over_30deg": 0.0,
+   "share_triangles_inside_out": 0.0115,
+   "mean_normal_xyz": [
+    -0.03,
+    -0.01,
+    0.06
+   ],
+   "normal_up_q10_50_90": [
+    -0.82,
+    -0.02,
+    0.81
+   ],
+   "share_up_over_0.3": 0.37,
+   "share_toward_aisle_x_over_0.3": 0.35
+  },
+  "near fist": {
+   "points": 4795,
+   "triangles": 6092,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "share_points_over_30deg": 0.0,
+   "share_triangles_inside_out": 0.0112,
+   "mean_normal_xyz": [
+    -0.02,
+    -0.01,
+    -0.07
+   ],
+   "normal_up_q10_50_90": [
+    -0.82,
+    -0.04,
+    0.82
+   ],
+   "share_up_over_0.3": 0.31,
+   "share_toward_aisle_x_over_0.3": 0.36
+  },
+  "far forearm ring": {
+   "points": 146,
+   "triangles": 149,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    11.3,
+    42.1,
+    98.1
+   ],
+   "share_points_over_30deg": 0.185,
+   "share_triangles_inside_out": 0.0067,
+   "mean_normal_xyz": [
+    0.37,
+    -0.08,
+    -0.1
+   ],
+   "normal_up_q10_50_90": [
+    -0.81,
+    -0.01,
+    0.77
+   ],
+   "share_up_over_0.3": 0.26,
+   "share_toward_aisle_x_over_0.3": 0.64
+  }
+ },
+ "F": {
+  "far fist": {
+   "points": 4686,
+   "triangles": 6092,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    0.0,
+    0.0,
+    0.2
+   ],
+   "share_points_over_30deg": 0.0,
+   "share_triangles_inside_out": 0.0092,
+   "mean_normal_xyz": [
+    -0.05,
+    -0.02,
+    0.07
+   ],
+   "normal_up_q10_50_90": [
+    -0.82,
+    -0.02,
+    0.82
+   ],
+   "share_up_over_0.3": 0.37,
+   "share_toward_aisle_x_over_0.3": 0.34
+  },
+  "near fist": {
+   "points": 4795,
+   "triangles": 6092,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    0.0,
+    0.0,
+    0.6
+   ],
+   "share_points_over_30deg": 0.0,
+   "share_triangles_inside_out": 0.0112,
+   "mean_normal_xyz": [
+    -0.02,
+    -0.01,
+    -0.07
+   ],
+   "normal_up_q10_50_90": [
+    -0.82,
+    -0.04,
+    0.82
+   ],
+   "share_up_over_0.3": 0.31,
+   "share_toward_aisle_x_over_0.3": 0.36
+  },
+  "far forearm ring": {
+   "points": 124,
+   "triangles": 120,
+   "stored_vs_surface_normal_deg_q50_q90_max": [
+    12.9,
+    42.5,
+    98.1
+   ],
+   "share_points_over_30deg": 0.21,
+   "share_triangles_inside_out": 0.0083,
+   "mean_normal_xyz": [
+    0.29,
+    -0.08,
+    -0.11
+   ],
+   "normal_up_q10_50_90": [
+    -0.83,
+    -0.06,
+    0.77
+   ],
+   "share_up_over_0.3": 0.3,
+   "share_toward_aisle_x_over_0.3": 0.6
+  }
+ }
+}

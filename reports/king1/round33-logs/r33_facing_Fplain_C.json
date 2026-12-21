@@ -1,0 +1,691 @@
+{
+ "Fplain": {
+  "p2": {
+   "far fist": {
+    "px": 1053,
+    "L50": 46.1,
+    "facing_median": 0.68,
+    "mirrored_z_median": -0.17,
+    "mirrored_up_median": 0.6,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 183,
+      "L50": 42.0
+     },
+     "facing 0.4-0.7": {
+      "px": 450,
+      "L50": 40.7
+     },
+     "facing 0.7-1.0": {
+      "px": 420,
+      "L50": 53.3
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 200,
+      "L50": 50.2
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 461,
+      "L50": 41.5
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 392,
+      "L50": 52.1
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 268,
+      "L50": 61.7
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 161,
+      "L50": 51.8
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 624,
+      "L50": 39.6
+     }
+    }
+   },
+   "near fist": {
+    "px": 884,
+    "L50": 66.7,
+    "facing_median": 0.77,
+    "mirrored_z_median": 0.25,
+    "mirrored_up_median": 0.24,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 175,
+      "L50": 60.8
+     },
+     "facing 0.4-0.7": {
+      "px": 211,
+      "L50": 60.5
+     },
+     "facing 0.7-1.0": {
+      "px": 498,
+      "L50": 69.7
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 423,
+      "L50": 70.3
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 134,
+      "L50": 62.3
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 327,
+      "L50": 64.1
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 204,
+      "L50": 61.5
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 269,
+      "L50": 69.0
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 411,
+      "L50": 67.2
+     }
+    }
+   },
+   "skin by the fists": {
+    "px": 4311,
+    "L50": 35.3,
+    "facing_median": 0.79,
+    "mirrored_z_median": -0.16,
+    "mirrored_up_median": 0.19,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 512,
+      "L50": 31.7
+     },
+     "facing 0.4-0.7": {
+      "px": 1331,
+      "L50": 26.1
+     },
+     "facing 0.7-1.0": {
+      "px": 2468,
+      "L50": 41.4
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 934,
+      "L50": 37.9
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 1506,
+      "L50": 38.5
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 1871,
+      "L50": 30.4
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 1099,
+      "L50": 59.6
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 1323,
+      "L50": 44.8
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 1889,
+      "L50": 26.0
+     }
+    }
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 1066,
+    "L50": 56.5,
+    "facing_median": 0.65,
+    "mirrored_z_median": 0.04,
+    "mirrored_up_median": 0.45,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 165,
+      "L50": 54.2
+     },
+     "facing 0.4-0.7": {
+      "px": 395,
+      "L50": 43.7
+     },
+     "facing 0.7-1.0": {
+      "px": 506,
+      "L50": 62.3
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 302,
+      "L50": 53.8
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 476,
+      "L50": 55.7
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 288,
+      "L50": 59.0
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 346,
+      "L50": 65.6
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 164,
+      "L50": 62.4
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 556,
+      "L50": 45.2
+     }
+    }
+   },
+   "near fist": {
+    "px": 770,
+    "L50": 66.5,
+    "facing_median": 0.75,
+    "mirrored_z_median": 0.31,
+    "mirrored_up_median": 0.41,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 98,
+      "L50": 60.0
+     },
+     "facing 0.4-0.7": {
+      "px": 256,
+      "L50": 63.9
+     },
+     "facing 0.7-1.0": {
+      "px": 416,
+      "L50": 68.5
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 386,
+      "L50": 67.5
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 118,
+      "L50": 69.2
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 266,
+      "L50": 63.0
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 64,
+      "L50": 55.8
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 277,
+      "L50": 67.8
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 429,
+      "L50": 66.7
+     }
+    }
+   },
+   "skin by the fists": {
+    "px": 3847,
+    "L50": 49.2,
+    "facing_median": 0.82,
+    "mirrored_z_median": -0.02,
+    "mirrored_up_median": 0.02,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 181,
+      "L50": 33.1
+     },
+     "facing 0.4-0.7": {
+      "px": 1109,
+      "L50": 31.4
+     },
+     "facing 0.7-1.0": {
+      "px": 2557,
+      "L50": 59.2
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 1127,
+      "L50": 58.8
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 1274,
+      "L50": 50.6
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 1446,
+      "L50": 42.2
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 1421,
+      "L50": 60.3
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 1001,
+      "L50": 59.7
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 1425,
+      "L50": 29.7
+     }
+    }
+   }
+  }
+ },
+ "C": {
+  "p2": {
+   "far fist": {
+    "px": 1633,
+    "L50": 44.2,
+    "facing_median": 0.65,
+    "mirrored_z_median": -0.17,
+    "mirrored_up_median": 0.37,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 270,
+      "L50": 45.2
+     },
+     "facing 0.4-0.7": {
+      "px": 691,
+      "L50": 37.9
+     },
+     "facing 0.7-1.0": {
+      "px": 672,
+      "L50": 51.0
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 401,
+      "L50": 44.1
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 484,
+      "L50": 38.2
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 748,
+      "L50": 50.0
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 384,
+      "L50": 56.3
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 345,
+      "L50": 50.9
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 904,
+      "L50": 38.2
+     }
+    }
+   },
+   "near fist": {
+    "px": 1636,
+    "L50": 50.9,
+    "facing_median": 0.69,
+    "mirrored_z_median": -0.28,
+    "mirrored_up_median": 0.32,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 229,
+      "L50": 53.0
+     },
+     "facing 0.4-0.7": {
+      "px": 622,
+      "L50": 50.2
+     },
+     "facing 0.7-1.0": {
+      "px": 785,
+      "L50": 50.8
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 546,
+      "L50": 54.1
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 289,
+      "L50": 50.7
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 801,
+      "L50": 49.0
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 319,
+      "L50": 44.3
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 456,
+      "L50": 51.8
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 861,
+      "L50": 53.5
+     }
+    }
+   },
+   "skin by the fists": {
+    "px": 3539,
+    "L50": 39.2,
+    "facing_median": 0.78,
+    "mirrored_z_median": -0.14,
+    "mirrored_up_median": 0.2,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 429,
+      "L50": 32.8
+     },
+     "facing 0.4-0.7": {
+      "px": 1147,
+      "L50": 28.4
+     },
+     "facing 0.7-1.0": {
+      "px": 1963,
+      "L50": 46.1
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 908,
+      "L50": 38.6
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 1082,
+      "L50": 40.7
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 1549,
+      "L50": 36.4
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 968,
+      "L50": 61.1
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 981,
+      "L50": 51.1
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 1590,
+      "L50": 26.0
+     }
+    }
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 1611,
+    "L50": 53.0,
+    "facing_median": 0.63,
+    "mirrored_z_median": -0.2,
+    "mirrored_up_median": 0.45,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 266,
+      "L50": 40.1
+     },
+     "facing 0.4-0.7": {
+      "px": 700,
+      "L50": 43.9
+     },
+     "facing 0.7-1.0": {
+      "px": 645,
+      "L50": 59.2
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 356,
+      "L50": 53.1
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 577,
+      "L50": 46.9
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 678,
+      "L50": 54.6
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 424,
+      "L50": 58.4
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 286,
+      "L50": 61.3
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 901,
+      "L50": 41.6
+     }
+    }
+   },
+   "near fist": {
+    "px": 1460,
+    "L50": 54.0,
+    "facing_median": 0.72,
+    "mirrored_z_median": -0.05,
+    "mirrored_up_median": 0.43,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 156,
+      "L50": 51.4
+     },
+     "facing 0.4-0.7": {
+      "px": 515,
+      "L50": 52.2
+     },
+     "facing 0.7-1.0": {
+      "px": 789,
+      "L50": 54.6
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 433,
+      "L50": 57.6
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 497,
+      "L50": 55.6
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 530,
+      "L50": 48.8
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 285,
+      "L50": 49.1
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 321,
+      "L50": 57.6
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 854,
+      "L50": 54.0
+     }
+    }
+   },
+   "skin by the fists": {
+    "px": 3109,
+    "L50": 51.3,
+    "facing_median": 0.82,
+    "mirrored_z_median": -0.02,
+    "mirrored_up_median": -0.0,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 148,
+      "L50": 31.3
+     },
+     "facing 0.4-0.7": {
+      "px": 846,
+      "L50": 43.6
+     },
+     "facing 0.7-1.0": {
+      "px": 2115,
+      "L50": 59.5
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 971,
+      "L50": 56.9
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 986,
+      "L50": 50.3
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 1152,
+      "L50": 49.5
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 1275,
+      "L50": 61.7
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 729,
+      "L50": 61.0
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 1105,
+      "L50": 31.3
+     }
+    }
+   }
+  },
+  "t2": {
+   "far fist": {
+    "px": 2411,
+    "L50": 58.6,
+    "facing_median": 0.69,
+    "mirrored_z_median": 0.01,
+    "mirrored_up_median": 0.28,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 386,
+      "L50": 48.8
+     },
+     "facing 0.4-0.7": {
+      "px": 873,
+      "L50": 47.2
+     },
+     "facing 0.7-1.0": {
+      "px": 1152,
+      "L50": 63.2
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 637,
+      "L50": 59.0
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 1003,
+      "L50": 55.6
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 771,
+      "L50": 60.2
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 760,
+      "L50": 61.6
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 474,
+      "L50": 68.4
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 1177,
+      "L50": 46.8
+     }
+    }
+   },
+   "near fist": {
+    "px": 1663,
+    "L50": 55.2,
+    "facing_median": 0.77,
+    "mirrored_z_median": 0.03,
+    "mirrored_up_median": 0.59,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 135,
+      "L50": 52.9
+     },
+     "facing 0.4-0.7": {
+      "px": 461,
+      "L50": 58.1
+     },
+     "facing 0.7-1.0": {
+      "px": 1067,
+      "L50": 54.5
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 649,
+      "L50": 56.2
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 595,
+      "L50": 54.2
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 419,
+      "L50": 54.1
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 233,
+      "L50": 55.5
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 367,
+      "L50": 58.3
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 1063,
+      "L50": 54.2
+     }
+    }
+   },
+   "skin by the fists": {
+    "px": 4367,
+    "L50": 55.0,
+    "facing_median": 0.81,
+    "mirrored_z_median": -0.03,
+    "mirrored_up_median": -0.11,
+    "bands": {
+     "facing 0.0-0.4": {
+      "px": 349,
+      "L50": 35.6
+     },
+     "facing 0.4-0.7": {
+      "px": 938,
+      "L50": 42.7
+     },
+     "facing 0.7-1.0": {
+      "px": 3080,
+      "L50": 60.1
+     },
+     "shows the entrance side (mirrored z > 0.3)": {
+      "px": 1537,
+      "L50": 54.9
+     },
+     "shows the side (|mirrored z| <= 0.3)": {
+      "px": 1391,
+      "L50": 53.6
+     },
+     "shows the hall ahead (mirrored z < -0.3)": {
+      "px": 1439,
+      "L50": 55.9
+     },
+     "shows below (mirrored up < -0.3)": {
+      "px": 1882,
+      "L50": 66.5
+     },
+     "shows level (|mirrored up| <= 0.3)": {
+      "px": 1349,
+      "L50": 55.8
+     },
+     "shows above (mirrored up > 0.3)": {
+      "px": 1136,
+      "L50": 43.2
+     }
+    }
+   }
+  }
+ }
+}

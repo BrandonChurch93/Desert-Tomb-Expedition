@@ -1,0 +1,15 @@
+{
+ "base": "shape31/WH3e/king_left1.glb",
+ "base_sha256": "7d6eef934dd48d3f506b66798e283b41b1fc26e2da9faadc1c1defe1ac1371b1",
+ "out": "shape33/F2/king_left1.glb",
+ "out_sha256": "1a8a4ea2df3f2c462ad3b77eb8fc90d24e8af1ffa91395f8a98a83f525e87ea1",
+ "points": 36061,
+ "far_hand_points": 3188,
+ "far_hand_points_moved": 2928,
+ "most_moved_mm": 44.0,
+ "near_hand_points": 3188,
+ "near_hand_equal_bytes": true,
+ "every_point_outside_the_far_hand_equal_bytes": true,
+ "uv_sets_and_triangles_equal": true,
+ "other_pieces_equal": true
+}

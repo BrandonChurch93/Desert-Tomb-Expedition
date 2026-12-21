@@ -1,0 +1,241 @@
+{
+ "what": "round 30 TRIAL E, not installed",
+ "in": "out/work/king1/shape28/W/king_left1.glb",
+ "in_sha256": "795e0d41c198c542c3efcfb402b8b1f7ec7c16b4ee4ead5e340f1cb9a54e1387",
+ "strength": 0.8,
+ "breadth_mm": 8.0,
+ "level": 0.45,
+ "hands": [
+  {
+   "side_z": 1,
+   "grid": [
+    146,
+    170,
+    159
+   ],
+   "voxel_mm": 2.0,
+   "solid_share_of_grid": 0.307,
+   "fist_points": 3188,
+   "buried_points_held": 2020,
+   "points_not_landed_or_too_far_held": 12,
+   "points_held_at_the_rod": 2,
+   "points_moved": 1154,
+   "move_mm_q50_90_max": [
+    1.11,
+    5.34,
+    14.31
+   ],
+   "moved_outward_share": 0.519,
+   "outward_mm_q10_50_90": [
+    -1.44,
+    0.07,
+    2.68
+   ],
+   "fist_box_m": {
+    "before": [
+     [
+      -3.6823,
+      -0.8306,
+      -75.4135
+     ],
+     [
+      -3.4542,
+      -0.5532,
+      -75.158
+     ]
+    ],
+    "after": [
+     [
+      -3.68,
+      -0.8326,
+      -75.4111
+     ],
+     [
+      -3.4565,
+      -0.5543,
+      -75.1589
+     ]
+    ]
+   },
+   "rod_radius_mm": 8.9,
+   "pairs_touching_before": 30,
+   "pairs_touching_before_and_after": 30,
+   "pairs_lost": [],
+   "rod_surface_points_inside_pieces": {
+    "rod surface|index": [
+     98,
+     98
+    ],
+    "rod surface|middle": [
+     18,
+     16
+    ],
+    "rod surface|ring": [
+     35,
+     31
+    ],
+    "rod surface|little": [
+     0,
+     0
+    ],
+    "rod surface|thumb": [
+     64,
+     63
+    ],
+    "rod surface|block1": [
+     123,
+     125
+    ],
+    "rod surface|block2": [
+     133,
+     133
+    ],
+    "rod surface|block3": [
+     139,
+     134
+    ]
+   }
+  },
+  {
+   "side_z": -1,
+   "grid": [
+    167,
+    179,
+    153
+   ],
+   "voxel_mm": 2.0,
+   "solid_share_of_grid": 0.2601,
+   "fist_points": 3188,
+   "buried_points_held": 1985,
+   "points_not_landed_or_too_far_held": 11,
+   "points_held_at_the_rod": 5,
+   "points_moved": 1187,
+   "move_mm_q50_90_max": [
+    1.1,
+    5.67,
+    14.36
+   ],
+   "moved_outward_share": 0.495,
+   "outward_mm_q10_50_90": [
+    -1.44,
+    -0.02,
+    2.62
+   ],
+   "fist_box_m": {
+    "before": [
+     [
+      -3.494,
+      -0.8626,
+      -75.6497
+     ],
+     [
+      -3.2233,
+      -0.5683,
+      -75.4059
+     ]
+    ],
+    "after": [
+     [
+      -3.494,
+      -0.861,
+      -75.6472
+     ],
+     [
+      -3.2254,
+      -0.57,
+      -75.4083
+     ]
+    ]
+   },
+   "rod_radius_mm": 8.9,
+   "pairs_touching_before": 31,
+   "pairs_touching_before_and_after": 31,
+   "pairs_lost": [],
+   "rod_surface_points_inside_pieces": {
+    "rod surface|index": [
+     36,
+     34
+    ],
+    "rod surface|middle": [
+     15,
+     14
+    ],
+    "rod surface|ring": [
+     31,
+     30
+    ],
+    "rod surface|little": [
+     16,
+     14
+    ],
+    "rod surface|thumb": [
+     80,
+     79
+    ],
+    "rod surface|block1": [
+     87,
+     85
+    ],
+    "rod surface|block2": [
+     145,
+     146
+    ],
+    "rod surface|block3": [
+     160,
+     158
+    ]
+   }
+  }
+ ],
+ "points_moved": 2341,
+ "move_mm": {
+  "max": 14.359388485884166,
+  "mean_of_moved": 1.9899265530267845
+ },
+ "normal_turn_deg": {
+  "max": 46.20545012775047,
+  "mean": 5.590288878012557
+ },
+ "body_skin_points_moved": 0,
+ "pieces_moved": [
+  260,
+  392,
+  504
+ ],
+ "pieces_moved_count": 16,
+ "whole_model_box_m": {
+  "before": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2233,
+    0.7,
+    -74.8236
+   ]
+  ],
+  "after": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2254,
+    0.7,
+    -74.8236
+   ]
+  ]
+ },
+ "triangles": 58096,
+ "points": 36061,
+ "other_pieces_equal": true,
+ "unmoved_points_equal": true,
+ "uv_sets_and_triangles_equal": true,
+ "out": "out/work/king1/shape30/WE/king_left1.glb",
+ "out_sha256": "fa46b9d5cf96d80ff7be52c3648b6998ebb4718f4adbd5dbcf391cb9f7dd9fd8",
+ "out_bytes": 2808916,
+ "in_bytes": 2808916
+}

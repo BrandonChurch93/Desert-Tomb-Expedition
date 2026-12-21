@@ -1,0 +1,16 @@
+{
+ "what": "round 31: trial hands carried to another state by place, no map made",
+ "A": "shape28/W/king_left1.glb",
+ "A_with_hands": "shape31/WH3e/king_left1.glb",
+ "B": "shape30/WM2/king_left1.glb",
+ "out": "shape31/WH3eM2/king_left1.glb",
+ "points_B": 39166,
+ "points_moved_B": 8644,
+ "points_moved_A": 5856,
+ "uv_and_triangles_equal_to_B": true,
+ "unmoved_equal_to_B": true,
+ "other_pieces_equal": true,
+ "out_sha256": "45168bb8e760689f53d44bf051cd78129bb12aeb6d0692f987c10a0724ff4c6e",
+ "out_bytes": 2982796,
+ "B_bytes": 2982796
+}

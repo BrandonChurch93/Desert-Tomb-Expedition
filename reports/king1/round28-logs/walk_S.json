@@ -1,0 +1,473 @@
+{
+  "what": "out/work/king1/walk28.mjs",
+  "tier": "film",
+  "codeHash": "1b1f6c76742be9b77358e89c15ce0965c2e1b0d25f614c42c7c43246fac07333",
+  "lookAt": [
+    -3.55,
+    -1,
+    -75.4
+  ],
+  "vfov": 61.84,
+  "frames": [
+    {
+      "i": 0,
+      "z": -70.4,
+      "tick": 120,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -70.4
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_00.png",
+      "bytes": 1580441,
+      "fileSha256": "b9387188f3bceb8267ba0eedf806d513f4d380c3edfad15a6cfa5a5ec9055f0b",
+      "pixelsSha256": "8258a5256d6f955404d2309ef162cb0a75b6f83ce6a4542da9948c1636031c7d"
+    },
+    {
+      "i": 1,
+      "z": -70.50833333333334,
+      "tick": 125,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -70.50833333333334
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_01.png",
+      "bytes": 1581677,
+      "fileSha256": "f6dc2d4dad34ddb1e80718ebe08e5cab5c15c5b4993fd98411584a727748acd9",
+      "pixelsSha256": "3f7c3901c1b370a9ad12070a40ba808a7bbb210f3a1784613edd8831f3bf4a60"
+    },
+    {
+      "i": 2,
+      "z": -70.61666666666667,
+      "tick": 130,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -70.61666666666667
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_02.png",
+      "bytes": 1593236,
+      "fileSha256": "8694774ff98319d15c33b7496f0a7ab863bc6b7852df0fb4424f6dd35eca6deb",
+      "pixelsSha256": "5df23f1f0ec680659e5f566a18bed8e7fa5164d7541c7bb0fd5ff6a96851ee93"
+    },
+    {
+      "i": 3,
+      "z": -70.72500000000001,
+      "tick": 135,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -70.72500000000001
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_03.png",
+      "bytes": 1598850,
+      "fileSha256": "4e78c6f2a7ece777f4b665e419c0bf8e2369280bd88364694bf38131b7636e0d",
+      "pixelsSha256": "c3c98c9d22ff5dea4c45cfc2b0328e12ecec225108bf69cc61959f74cc79a9fe"
+    },
+    {
+      "i": 4,
+      "z": -70.83333333333334,
+      "tick": 140,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -70.83333333333334
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_04.png",
+      "bytes": 1602795,
+      "fileSha256": "2a5bba41cc44af3fff5670e73a663f41ee8bb6f3e1967d6eb19f6c7f66102148",
+      "pixelsSha256": "66ba81a319c2c0eba2c262d5205d188c50ed32424ade2dfcf3df2b5655af4113"
+    },
+    {
+      "i": 5,
+      "z": -70.94166666666668,
+      "tick": 145,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -70.94166666666668
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_05.png",
+      "bytes": 1614810,
+      "fileSha256": "c82398b8d6764585feaad224456e194c4f78bea6713894b5d911e2970f527375",
+      "pixelsSha256": "ec34dc3f69d4996be17262657ad086e112788c1ed6a05d4c406328bdb459694f"
+    },
+    {
+      "i": 6,
+      "z": -71.05000000000001,
+      "tick": 150,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.05000000000001
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_06.png",
+      "bytes": 1613134,
+      "fileSha256": "a124b6d217c3ff15ff205bdda5f501fad21a5b6c070c6c3e7780024754511664",
+      "pixelsSha256": "b0890e99fcf8f7156677f9b6ae769cba4739125c9a59208fc2d39c8b42cbb3f7"
+    },
+    {
+      "i": 7,
+      "z": -71.15833333333335,
+      "tick": 155,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.15833333333335
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_07.png",
+      "bytes": 1620400,
+      "fileSha256": "58fc4796151644b1e7be04e76982cf46a12dde0061a2727647c564cd6d093e65",
+      "pixelsSha256": "f741e58f55d659894c34c4ca7d6d5dbb28fbb6e2e4ab42a3b160e5238fe658d7"
+    },
+    {
+      "i": 8,
+      "z": -71.26666666666667,
+      "tick": 160,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.26666666666667
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_08.png",
+      "bytes": 1628474,
+      "fileSha256": "fcf3a7167066dde9376621cba1231f0b19c22afe8ea8d4df714893ff968ff5fd",
+      "pixelsSha256": "d2733e63a588c561e3db9f2b0d19a6e8674417265da58bb08abac9cb7b8bf640"
+    },
+    {
+      "i": 9,
+      "z": -71.375,
+      "tick": 165,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.375
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_09.png",
+      "bytes": 1630525,
+      "fileSha256": "26be76b18004a53997a2fdbd77f7ff784e57fedc9ce1b447fd40ea5ce302865a",
+      "pixelsSha256": "927b8af1a247d5579b24b802329f29182f3495709903c1341287d8fb54ce09bf"
+    },
+    {
+      "i": 10,
+      "z": -71.48333333333333,
+      "tick": 170,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.48333333333333
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_10.png",
+      "bytes": 1642880,
+      "fileSha256": "d6926c2fad95189a2a94700bb5f95091182cec2825bbfd33d94b87113b782ab1",
+      "pixelsSha256": "4daf5e9e539cf33612f766bfe2e88dfcdf06fb5236e53240f513026165932491"
+    },
+    {
+      "i": 11,
+      "z": -71.59166666666667,
+      "tick": 175,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.59166666666667
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_11.png",
+      "bytes": 1645826,
+      "fileSha256": "71032d7ef78c053b228e0aef2776375c25def1e94aa94f076309f3f1f88ce523",
+      "pixelsSha256": "6576b29b3cec3935b4e9b1b9defa9c4b2923c0cf2786b3a5d6ab69fc592c129d"
+    },
+    {
+      "i": 12,
+      "z": -71.7,
+      "tick": 180,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.7
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_12.png",
+      "bytes": 1651395,
+      "fileSha256": "793d523a1b21dc8d1c61d68ec591859e19fdf6f27479b000faa34d17e6a7f756",
+      "pixelsSha256": "1a19ebdaafde05154f63bab8836dfae7da8fae02b010930ec838f22dada9070e"
+    },
+    {
+      "i": 13,
+      "z": -71.80833333333334,
+      "tick": 185,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.80833333333334
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_13.png",
+      "bytes": 1661563,
+      "fileSha256": "f456f418633969ea49bcb3c296482d5dd840fa38c10a78cb220b398ed6a6d870",
+      "pixelsSha256": "cd3c5d4e0f3cede6b5ed21ffb73e8171c6a73ad1e5f35d9900af501948e1db80"
+    },
+    {
+      "i": 14,
+      "z": -71.91666666666667,
+      "tick": 190,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -71.91666666666667
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_14.png",
+      "bytes": 1662261,
+      "fileSha256": "138919ec72e4f28b79eb7f608ca60821e36989afbf632a7b7e71114beae9b75a",
+      "pixelsSha256": "2e97bc413ad99436a9d04cdcca495903d9944989dd0f18a58e4bd4b129119323"
+    },
+    {
+      "i": 15,
+      "z": -72.025,
+      "tick": 195,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -72.025
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_15.png",
+      "bytes": 1671536,
+      "fileSha256": "c199a3707ded7934076e6b3fac28244a327a614c76270dcb9f31e2ebb481b9d0",
+      "pixelsSha256": "3c7d4c8d911e1f419771e0824ac4d41aa4ef0245f9ca28f34333345bd1fed1ba"
+    },
+    {
+      "i": 16,
+      "z": -72.13333333333334,
+      "tick": 200,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -72.13333333333334
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_16.png",
+      "bytes": 1673001,
+      "fileSha256": "236229709ea8ec5fc9e3df0c50a73621c2dc54d8f799d4d261573f3f283bffd0",
+      "pixelsSha256": "a7f70f23f583d36c7929fac91195491b379cf6c5b29614e940d22df62b2c82f6"
+    },
+    {
+      "i": 17,
+      "z": -72.24166666666667,
+      "tick": 205,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -72.24166666666667
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_17.png",
+      "bytes": 1672391,
+      "fileSha256": "5cb57735ba6e5dc6a857f12b52add9c0c80cdfa94a19c14c3dcf5d2f162fd51b",
+      "pixelsSha256": "6b16c3194a0a91b68cb1f36423a841bb64d48a74ddb09a7a7e239799326ae1f9"
+    },
+    {
+      "i": 18,
+      "z": -72.35000000000001,
+      "tick": 210,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -72.35000000000001
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_18.png",
+      "bytes": 1682959,
+      "fileSha256": "8ea9db978f49878ec60f4ce63d4994a29799c22667be3ac15780b6ce121d09bf",
+      "pixelsSha256": "1d8f6c51aa87730cd23387d3559ac5227fd39a0377364c976af08cee0757ccd1"
+    },
+    {
+      "i": 19,
+      "z": -72.45833333333334,
+      "tick": 215,
+      "camera": {
+        "pos": [
+          0,
+          -2.014,
+          -72.45833333333334
+        ],
+        "lookAt": [
+          -3.55,
+          -1,
+          -75.4
+        ],
+        "vfovDeg": 61.84
+      },
+      "samples": 16,
+      "file": "/home/user/workspace/dte/out/work/stills/k1_r28w_S_19.png",
+      "bytes": 1683876,
+      "fileSha256": "dc1636966591d845a636bb989291ae8e71e5b58bb084f6ba9eabeee2896e48c4",
+      "pixelsSha256": "cf0303f3680144be82f40b5f8689cff722a706069494b2620b67d92591fca5d7"
+    }
+  ]
+}

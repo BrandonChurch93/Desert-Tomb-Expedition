@@ -1,0 +1,17 @@
+== pass frames 09 and 17 of the take, trial H3e treated (k1_r32p_TdP; masks from shape31/WH3e)
+k1_r32p_TdP_09
+   fist             {"px": 1474, "L10": 35.8, "L50": 59.2, "L90": 74.6, "span": 38.8, "chroma": 45.7, "hue": 69.6, "gleam_pct": 0.1, "clipped_pct": 0.0, "grain": 8.39}
+   wrist            {"px": 2577, "L10": 30.0, "L50": 58.1, "L90": 81.6, "span": 51.6, "chroma": 44.4, "hue": 71.2, "gleam_pct": 7.3, "clipped_pct": 0.0, "grain": 3.14}
+   fist z+          {"px": 542, "L10": 46.9, "L50": 64.1, "L90": 76.4, "span": 29.5, "chroma": 47.2, "hue": 71.7, "gleam_pct": 0.2, "clipped_pct": 0.0, "grain": 8.82, "ridge": 7.66, "line": 0.382, "finger_px": 5.8}
+   wrist z+         {"px": 47, "L10": 45.4, "L50": 53.9, "L90": 59.2, "span": 13.8, "chroma": 45.0, "hue": 71.1, "gleam_pct": 0.0, "clipped_pct": 0.0, "grain": 3.0}
+   fist z-          {"px": 932, "L10": 33.6, "L50": 54.6, "L90": 72.7, "span": 39.1, "chroma": 44.9, "hue": 68.4, "gleam_pct": 0.0, "clipped_pct": 0.0, "grain": 8.09, "ridge": 6.37, "line": 0.15, "finger_px": 7.6}
+   wrist z-         {"px": 2530, "L10": 29.7, "L50": 58.5, "L90": 81.7, "span": 52.0, "chroma": 44.4, "hue": 71.2, "gleam_pct": 7.5, "clipped_pct": 0.0, "grain": 3.14}
+   fist minus wrist {"L50": 1.1, "span": -12.8, "chroma": 1.3, "hue": -1.6, "gleam_pct": -7.2, "grain": 5.25}
+k1_r32p_TdP_17
+   fist             {"px": 1399, "L10": 37.1, "L50": 60.9, "L90": 74.7, "span": 37.7, "chroma": 45.9, "hue": 70.1, "gleam_pct": 0.0, "clipped_pct": 0.0, "grain": 8.86}
+   wrist            {"px": 2986, "L10": 31.6, "L50": 57.5, "L90": 83.7, "span": 52.1, "chroma": 44.8, "hue": 70.8, "gleam_pct": 8.5, "clipped_pct": 0.0, "grain": 3.04}
+   fist z+          {"px": 391, "L10": 51.0, "L50": 66.7, "L90": 76.5, "span": 25.5, "chroma": 47.7, "hue": 72.4, "gleam_pct": 0.0, "clipped_pct": 0.0, "grain": 8.36, "ridge": 6.21, "line": 0.414, "finger_px": 4.9}
+   wrist z+         null
+   fist z-          {"px": 1008, "L10": 34.6, "L50": 57.9, "L90": 73.6, "span": 39.0, "chroma": 45.3, "hue": 69.1, "gleam_pct": 0.0, "clipped_pct": 0.0, "grain": 9.01, "ridge": 6.12, "line": 0.165, "finger_px": 7.9}
+   wrist z-         {"px": 2978, "L10": 31.5, "L50": 57.5, "L90": 83.8, "span": 52.3, "chroma": 44.8, "hue": 70.8, "gleam_pct": 8.6, "clipped_pct": 0.0, "grain": 3.04}
+   fist minus wrist {"L50": 3.4, "span": -14.4, "chroma": 1.1, "hue": -0.7, "gleam_pct": -8.5, "grain": 5.82}

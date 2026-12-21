@@ -1,0 +1,39 @@
+11:00:13 TL started: free 605 MB, need 4 MB (trial adds 1328801 bytes, twice), left at the worst 601 MB (reserve 600 MB)
+11:03:57 TL started: free 987 MB, need 9 MB (trial adds 1328801 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:09:22 TL ended: free 987 MB
+11:09:22 FL started: free 987 MB, need 9 MB (trial adds 1329194 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:15:06 FL ended: free 987 MB
+11:15:06 FNM started: free 987 MB, need 9 MB (trial adds 1274125 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:18:34 FNM ended: free 987 MB
+11:18:34 FO started: free 987 MB, need 9 MB (trial adds 1316171 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:21:40 FO ended: free 987 MB
+11:21:40 FA started: free 987 MB, need 9 MB (trial adds 1340382 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:24:41 FA ended: free 987 MB
+11:24:41 FE started: free 987 MB, need 9 MB (trial adds 1312272 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:27:30 FE ended: free 987 MB
+11:27:30 Fctl started: free 987 MB, need 9 MB (trial adds 1329194 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:30:14 Fctl ended: free 987 MB
+11:30:14 TE started: free 987 MB, need 9 MB (trial adds 1312272 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:32:55 TE ended: free 987 MB
+11:32:55 FLENMA started: free 987 MB, need 9 MB (trial adds 1268161 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:35:33 FLENMA ended: free 987 MB
+11:35:33 FC started: free 987 MB, need 9 MB (trial adds 1337795 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:38:12 FC ended: free 987 MB
+11:38:12 TLENMA started: free 987 MB, need 9 MB (trial adds 1268161 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:40:49 TLENMA ended: free 987 MB
+11:40:49 FLENM started: free 987 MB, need 9 MB (trial adds 1257203 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 978 MB (reserve 600 MB)
+11:43:25 FLENM ended: free 978 MB
+11:43:25 TNM started: free 978 MB, need 9 MB (trial adds 1273732 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 969 MB (reserve 600 MB)
+11:46:01 TNM ended: free 972 MB
+11:46:01 TA started: free 972 MB, need 9 MB (trial adds 1340019 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 963 MB (reserve 600 MB)
+11:49:17 TA ended: free 972 MB
+11:49:17 FN started: free 972 MB, need 9 MB (trial adds 1329194 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 963 MB (reserve 600 MB)
+11:51:53 FN ended: free 972 MB
+11:51:53 FM started: free 972 MB, need 9 MB (trial adds 1274125 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 963 MB (reserve 600 MB)
+11:54:26 FM ended: free 972 MB
+11:54:26 TLENM started: free 972 MB, need 9 MB (trial adds 1257203 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 963 MB (reserve 600 MB)
+11:57:00 TLENM ended: free 972 MB
+11:57:00 FEA started: free 972 MB, need 9 MB (trial adds 1323230 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 963 MB (reserve 600 MB)
+11:59:33 FEA ended: free 972 MB
+11:59:33 TEA started: free 972 MB, need 9 MB (trial adds 1323230 bytes in public/, dist/ is in memory, 7 MB for the browser's temporary files), left at the worst 963 MB (reserve 600 MB)
+12:02:06 TEA ended: free 972 MB

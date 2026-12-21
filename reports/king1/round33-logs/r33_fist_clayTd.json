@@ -1,0 +1,181 @@
+{
+ "Tdclay": {
+  "masks_from": "shape31/WH3e/king_left1.glb",
+  "p2": {
+   "fist": {
+    "px": 1238,
+    "L10": 68.3,
+    "L50": 75.2,
+    "L90": 80.3,
+    "span": 11.9,
+    "chroma": 21.4,
+    "hue": 62.5,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 4.44
+   },
+   "wrist": {
+    "px": 1466,
+    "L10": 72.1,
+    "L50": 75.2,
+    "L90": 77.6,
+    "span": 5.5,
+    "chroma": 19.9,
+    "hue": 60.7,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 2.41
+   },
+   "fist z+": {
+    "px": 626,
+    "L10": 69.1,
+    "L50": 76.3,
+    "L90": 82.2,
+    "span": 13.1,
+    "chroma": 21.6,
+    "hue": 63.7,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 3.58,
+    "ridge": 2.16,
+    "line": 0.519,
+    "finger_px": 6.3
+   },
+   "wrist z+": {
+    "px": 156,
+    "L10": 75.7,
+    "L50": 76.3,
+    "L90": 76.7,
+    "span": 1.0,
+    "chroma": 20.2,
+    "hue": 65.0,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 0.28
+   },
+   "fist z-": {
+    "px": 612,
+    "L10": 67.3,
+    "L50": 72.6,
+    "L90": 79.4,
+    "span": 12.1,
+    "chroma": 21.2,
+    "hue": 61.2,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 5.05,
+    "ridge": 7.41,
+    "line": 0.435,
+    "finger_px": 6.2
+   },
+   "wrist z-": {
+    "px": 1310,
+    "L10": 72.1,
+    "L50": 75.1,
+    "L90": 77.7,
+    "span": 5.7,
+    "chroma": 19.8,
+    "hue": 60.2,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 2.54
+   },
+   "fist minus wrist": {
+    "L50": 0.0,
+    "span": 6.4,
+    "chroma": 1.5,
+    "hue": 1.8,
+    "gleam_pct": 0.0,
+    "grain": 2.03
+   }
+  },
+  "t1": {
+   "fist": {
+    "px": 1267,
+    "L10": 71.2,
+    "L50": 77.5,
+    "L90": 81.8,
+    "span": 10.6,
+    "chroma": 22.1,
+    "hue": 65.8,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 2.92
+   },
+   "wrist": {
+    "px": 1474,
+    "L10": 73.5,
+    "L50": 76.9,
+    "L90": 77.6,
+    "span": 4.1,
+    "chroma": 20.8,
+    "hue": 63.7,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 1.58
+   },
+   "fist z+": {
+    "px": 632,
+    "L10": 71.5,
+    "L50": 78.2,
+    "L90": 82.6,
+    "span": 11.0,
+    "chroma": 22.8,
+    "hue": 66.8,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 3.3,
+    "ridge": 1.86,
+    "line": 0.477,
+    "finger_px": 6.3
+   },
+   "wrist z+": {
+    "px": 81,
+    "L10": 78.7,
+    "L50": 78.8,
+    "L90": 78.8,
+    "span": 0.1,
+    "chroma": 21.6,
+    "hue": 69.7,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 0.29
+   },
+   "fist z-": {
+    "px": 635,
+    "L10": 71.1,
+    "L50": 76.5,
+    "L90": 81.5,
+    "span": 10.4,
+    "chroma": 21.4,
+    "hue": 64.8,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 2.47,
+    "ridge": 2.02,
+    "line": 0.343,
+    "finger_px": 6.3
+   },
+   "wrist z-": {
+    "px": 1393,
+    "L10": 73.4,
+    "L50": 76.8,
+    "L90": 77.5,
+    "span": 4.1,
+    "chroma": 20.8,
+    "hue": 63.3,
+    "gleam_pct": 0.0,
+    "clipped_pct": 0.0,
+    "grain": 1.62
+   },
+   "fist minus wrist": {
+    "L50": 0.6,
+    "span": 6.5,
+    "chroma": 1.3,
+    "hue": 2.1,
+    "gleam_pct": 0.0,
+    "grain": 1.34
+   }
+  }
+ }
+}

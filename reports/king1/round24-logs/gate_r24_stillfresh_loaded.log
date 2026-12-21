@@ -1,0 +1,43 @@
+started 22:27:30: tools/still-fresh.test.mjs by itself, 4 busy loops beside; HEAD 6512bc3426ec115eda5fff8799e64c30c55db3e5; load 1.02 3.07 3.29
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 2.0 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+stdout | tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+free disk: 2.0 GB; work.freeDiskGb asks 10 GB -- SHORT
+
+ ❯ tools/still-fresh.test.mjs (1 test | 1 failed) 260629ms
+   × Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel 260627ms
+     → expected 1 to be +0 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/still-fresh.test.mjs > Engine.still() freshness across views (Task 80) > gallery.look after gallery.look.clay (and after other views) in one Engine matches a fresh Engine pixel for pixel
+AssertionError: expected 1 to be +0 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+ ❯ tools/still-fresh.test.mjs:42:53
+     40|       const rAfterClay = await reused.call('still', 'gallery.look');
+     41|       const afterClayPx = (await reused.pixels()).data;
+     42|       expect(countDiffPixels(afterClayPx, freshPx)).toBe(0);
+       |                                                     ^
+     43|       expect(rAfterClay.sha256).toBe(freshSha);
+     44| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:27:33
+   Duration  262.11s (transform 137ms, setup 0ms, collect 875ms, tests 260.63s, environment 0ms, prepare 123ms)
+
+exit 1
+ended 22:31:56; load 7.38 5.48 4.24

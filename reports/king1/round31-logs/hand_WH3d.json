@@ -1,0 +1,674 @@
+{
+ "what": "round 31 TRIAL H, not installed",
+ "in": "shape28/W/king_left1.glb",
+ "in_sha256": "795e0d41c198c542c3efcfb402b8b1f7ec7c16b4ee4ead5e340f1cb9a54e1387",
+ "hands_laid": "both",
+ "parameters": {
+  "knuckle_back": 0.0,
+  "knuckle_n": 0.068,
+  "arc_e": [
+   -0.005,
+   0.0,
+   -0.004,
+   -0.014
+  ],
+  "arc_n": [
+   -0.002,
+   0.0,
+   -0.002,
+   -0.008
+  ],
+  "long": [
+   0.94,
+   1.0,
+   0.95,
+   0.8
+  ],
+  "thick": [
+   0.97,
+   1.0,
+   0.96,
+   0.86
+  ],
+  "joints": [
+   [
+    -75.0,
+    0.08
+   ],
+   [
+    -160.0,
+    0.044
+   ],
+   [
+    -190.0,
+    0.038
+   ]
+  ],
+  "root": [
+   -0.042,
+   -0.014
+  ],
+  "r_in": 0.021,
+  "wide": 1.06,
+  "square": 2.5,
+  "smooth": 3,
+  "thumb": [
+   [
+    -0.147,
+    0.005,
+    -0.04
+   ],
+   [
+    -0.107,
+    0.03,
+    -0.014
+   ],
+   [
+    -0.062,
+    0.048,
+    0.0
+   ],
+   [
+    -0.02,
+    0.054,
+    0.004
+   ],
+   [
+    0.008,
+    0.047,
+    0.002
+   ],
+   [
+    0.022,
+    0.034,
+    -0.002
+   ]
+  ],
+  "thumb_r": [
+   0.027,
+   0.019
+  ],
+  "thumb_square": 2.4,
+  "palm_e": [
+   -0.1,
+   0.03
+  ],
+  "palm_n": [
+   -0.052,
+   0.048
+  ],
+  "palm_in": 0.008,
+  "palm_taper_n": 0.35,
+  "back_slab": 1,
+  "back_n": [
+   -0.03,
+   0.089
+  ],
+  "back_far": 0.006,
+  "back_round": [
+   0.5,
+   0.6
+  ],
+  "back_narrow_at_wrist": 0.14
+ },
+ "hands": [
+  {
+   "hand": "z+",
+   "frame": {
+    "e": [
+     0.254,
+     -0.0476,
+     0.966
+    ],
+    "n": [
+     0.9456,
+     0.2222,
+     -0.2377
+    ],
+    "b": [
+     -0.2034,
+     0.9738,
+     0.1015
+    ],
+    "origin": [
+     -3.5565,
+     -0.6778,
+     -75.235
+    ]
+   },
+   "pitch_mm": 47.6,
+   "rod_to_row_deg": 22.6,
+   "back_far_edge_e_mm": 27.4,
+   "back_top_n_mm": 100.3,
+   "before_mm": {
+    "fist_box_e_n_b": [
+     [
+      -186.0,
+      -112.0,
+      -148.0
+     ],
+     [
+      89.0,
+      100.0,
+      111.0
+     ]
+    ],
+    "fingers_e": [
+     -93,
+     89
+    ],
+    "fingers_n": [
+     -75,
+     85
+    ],
+    "thumb_n": [
+     -46,
+     86
+    ],
+    "thumb_b": [
+     11,
+     111
+    ],
+    "loop_middles_e": [
+     -20.4,
+     -0.0,
+     17.2,
+     32.1
+    ]
+   },
+   "rod_crosses_fingers_e_n_mm": [
+    [
+     8.9,
+     10.6
+    ],
+    [
+     -10.8,
+     8.0
+    ],
+    [
+     -30.4,
+     5.5
+    ],
+    [
+     -50.1,
+     3.0
+    ]
+   ],
+   "back_slab_box_mm": [
+    [
+     -133.0,
+     -30.0,
+     -112.0
+    ],
+    [
+     33.0,
+     89.0,
+     64.0
+    ]
+   ],
+   "knuckle_row_e_n_mm": [
+    27.4,
+    68.0
+   ],
+   "finger_joint_points_e_n_mm": [
+    [
+     [
+      22.4,
+      66.0
+     ],
+     [
+      41.9,
+      -6.6
+     ],
+     [
+      3.0,
+      -20.8
+     ],
+     [
+      -32.2,
+      -14.6
+     ]
+    ],
+    [
+     [
+      27.4,
+      68.0
+     ],
+     [
+      48.1,
+      -9.3
+     ],
+     [
+      6.8,
+      -24.3
+     ],
+     [
+      -30.7,
+      -17.7
+     ]
+    ],
+    [
+     [
+      23.4,
+      66.0
+     ],
+     [
+      43.1,
+      -7.4
+     ],
+     [
+      3.8,
+      -21.7
+     ],
+     [
+      -31.7,
+      -15.4
+     ]
+    ],
+    [
+     [
+      13.4,
+      60.0
+     ],
+     [
+      30.0,
+      -1.8
+     ],
+     [
+      -3.1,
+      -13.9
+     ],
+     [
+      -33.0,
+      -8.6
+     ]
+    ]
+   ],
+   "after_mm": {
+    "fist_box_e_n_b": [
+     [
+      -152.0,
+      -112.0,
+      -148.0
+     ],
+     [
+      64.0,
+      89.0,
+      100.0
+     ]
+    ],
+    "fingers_e": [
+     -48,
+     64
+    ],
+    "fingers_n": [
+     -40,
+     86
+    ],
+    "thumb_n": [
+     -22,
+     75
+    ],
+    "thumb_b": [
+     6,
+     100
+    ]
+   },
+   "box_grew_mm_low_high": [
+    [
+     -34.7,
+     0.0,
+     0.0
+    ],
+    [
+     -24.5,
+     -11.3,
+     -11.5
+    ]
+   ],
+   "rod_radius_mm": 8.9,
+   "pairs_touching_before": 23,
+   "pairs_touching_after": 21,
+   "pairs_lost": [
+    "index|wrist block",
+    "middle|thumb"
+   ],
+   "rod_surface_points_inside_pieces_before_after": {
+    "rod surface|index": [
+     98,
+     23
+    ],
+    "rod surface|middle": [
+     18,
+     0
+    ],
+    "rod surface|ring": [
+     35,
+     19
+    ],
+    "rod surface|little": [
+     0,
+     15
+    ],
+    "rod surface|thumb": [
+     64,
+     0
+    ],
+    "rod surface|wrist block": [
+     123,
+     123
+    ],
+    "rod surface|back block": [
+     133,
+     160
+    ],
+    "rod surface|palm block": [
+     139,
+     160
+    ]
+   }
+  },
+  {
+   "hand": "z-",
+   "frame": {
+    "e": [
+     0.4023,
+     -0.023,
+     -0.9152
+    ],
+    "n": [
+     0.7557,
+     0.5726,
+     0.3178
+    ],
+    "b": [
+     -0.5168,
+     0.8195,
+     -0.2478
+    ],
+    "origin": [
+     -3.34,
+     -0.6926,
+     -75.5696
+    ]
+   },
+   "pitch_mm": 44.7,
+   "rod_to_row_deg": 11.1,
+   "back_far_edge_e_mm": 12.0,
+   "back_top_n_mm": 99.0,
+   "before_mm": {
+    "fist_box_e_n_b": [
+     [
+      -187.0,
+      -146.0,
+      -132.0
+     ],
+     [
+      82.0,
+      99.0,
+      104.0
+     ]
+    ],
+    "fingers_e": [
+     -88,
+     76
+    ],
+    "fingers_n": [
+     -75,
+     85
+    ],
+    "thumb_n": [
+     -48,
+     86
+    ],
+    "thumb_b": [
+     11,
+     104
+    ],
+    "loop_middles_e": [
+     -12.4,
+     0.0,
+     9.0,
+     15.6
+    ]
+   },
+   "rod_crosses_fingers_e_n_mm": [
+    [
+     -12.7,
+     7.0
+    ],
+    [
+     -21.3,
+     5.2
+    ],
+    [
+     -29.9,
+     3.4
+    ],
+    [
+     -38.5,
+     1.5
+    ]
+   ],
+   "back_slab_box_mm": [
+    [
+     -137.0,
+     -30.0,
+     -105.0
+    ],
+    [
+     18.0,
+     89.0,
+     60.0
+    ]
+   ],
+   "knuckle_row_e_n_mm": [
+    12.0,
+    68.0
+   ],
+   "finger_joint_points_e_n_mm": [
+    [
+     [
+      7.0,
+      66.0
+     ],
+     [
+      26.5,
+      -6.6
+     ],
+     [
+      -12.4,
+      -20.8
+     ],
+     [
+      -47.5,
+      -14.6
+     ]
+    ],
+    [
+     [
+      12.0,
+      68.0
+     ],
+     [
+      32.7,
+      -9.3
+     ],
+     [
+      -8.6,
+      -24.3
+     ],
+     [
+      -46.0,
+      -17.7
+     ]
+    ],
+    [
+     [
+      8.0,
+      66.0
+     ],
+     [
+      27.7,
+      -7.4
+     ],
+     [
+      -11.6,
+      -21.7
+     ],
+     [
+      -47.1,
+      -15.4
+     ]
+    ],
+    [
+     [
+      -2.0,
+      60.0
+     ],
+     [
+      14.6,
+      -1.8
+     ],
+     [
+      -18.5,
+      -13.9
+     ],
+     [
+      -48.4,
+      -8.6
+     ]
+    ]
+   ],
+   "after_mm": {
+    "fist_box_e_n_b": [
+     [
+      -167.0,
+      -146.0,
+      -132.0
+     ],
+     [
+      49.0,
+      89.0,
+      95.0
+     ]
+    ],
+    "fingers_e": [
+     -63,
+     49
+    ],
+    "fingers_n": [
+     -40,
+     86
+    ],
+    "thumb_n": [
+     -22,
+     75
+    ],
+    "thumb_b": [
+     1,
+     95
+    ]
+   },
+   "box_grew_mm_low_high": [
+    [
+     -20.1,
+     0.0,
+     0.0
+    ],
+    [
+     -33.7,
+     -10.0,
+     -9.2
+    ]
+   ],
+   "rod_radius_mm": 8.9,
+   "pairs_touching_before": 23,
+   "pairs_touching_after": 22,
+   "pairs_lost": [
+    "middle|thumb"
+   ],
+   "rod_surface_points_inside_pieces_before_after": {
+    "rod surface|index": [
+     36,
+     5
+    ],
+    "rod surface|middle": [
+     15,
+     0
+    ],
+    "rod surface|ring": [
+     31,
+     23
+    ],
+    "rod surface|little": [
+     16,
+     63
+    ],
+    "rod surface|thumb": [
+     80,
+     0
+    ],
+    "rod surface|wrist block": [
+     87,
+     87
+    ],
+    "rod surface|back block": [
+     145,
+     160
+    ],
+    "rod surface|palm block": [
+     160,
+     160
+    ]
+   }
+  }
+ ],
+ "points_moved": 5856,
+ "move_mm": {
+  "max": 77.9352773764769,
+  "mean_of_moved": 32.8203006383732
+ },
+ "body_skin_points_moved": 0,
+ "pieces_moved": [
+  260,
+  392,
+  504
+ ],
+ "pieces_moved_count": 14,
+ "whole_model_box_m": {
+  "before": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2233,
+    0.7,
+    -74.8236
+   ]
+  ],
+  "after": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2313,
+    0.7,
+    -74.8236
+   ]
+  ]
+ },
+ "triangles": 58096,
+ "points": 36061,
+ "other_pieces_equal": true,
+ "unmoved_points_equal": true,
+ "uv_sets_and_triangles_equal": true,
+ "out": "shape31/WH3d/king_left1.glb",
+ "out_sha256": "cfd44e1d0a20797690478c58e68c6834390ac2b973e4743c0ddbef2eca4cbcc7",
+ "out_bytes": 2808916,
+ "in_bytes": 2808916
+}

@@ -1,0 +1,78 @@
+view head: box rows 1072..1182 cols 1299..1421, 0.90 mm to the pixel
+state                    height  spread    peak     p90   width   hard%   sign L above L below
+Cclay                   -0.1188    2.18    1.70    2.84    4.50     0.0   0.95    50.6    56.3
+Sclay                   -0.1197    2.64    1.19    2.02    5.40     0.0   0.93    51.1    56.6
+  (height: of the line, metres; spread: how far the columns disagree on its height, mm; peak: mean over columns of the strongest step, L* per pixel; width: mm at half strength; sign: share of columns lighter below)
+up-down step profile by height, r against Cclay: Sclay 0.97
+middle strip (20 mm either side), per 4 mm of height: front x; shading normal pitch (deg up from level); flat triangle pitch; mirror direction from this camera (deg up from level)
+  y -0.104  x -3.5529  shading  +31.8  flat  +32.9  mirror  +60.6  (12 triangles)
+  y -0.108  x -3.5513  shading   +5.4  flat   +7.8  mirror   +7.8  (12 triangles)
+  y -0.112  x -3.5516  shading  -26.5  flat  -33.8  mirror  -56.0  (16 triangles)
+  y -0.116  x -3.5524  shading  +28.7  flat  +36.4  mirror  +54.2  (14 triangles)
+  y -0.120  x -3.5483  shading  +18.1  flat  +19.0  mirror  +33.1  (6 triangles)
+  y -0.124  x -3.5497  shading   +4.2  flat   +4.8  mirror   +5.2  (4 triangles)
+  y -0.128  x -3.5501  shading  -11.6  flat  -11.9  mirror  -26.4  (4 triangles)
+  y -0.132  x -3.5510  shading  -20.3  flat  -25.5  mirror  -43.9  (4 triangles)
+  y -0.136  x -3.5563  shading  -23.4  flat  -28.0  mirror  -50.2  (2 triangles)
+  y -0.140  x -3.5540  shading  -23.2  flat  -28.7  mirror  -49.7  (6 triangles)
+  y -0.144  x -3.5600  shading  -17.2  flat  -16.5  mirror  -37.8  (2 triangles)
+  y -0.148  x -3.6564  shading  +79.4  flat  +76.6  mirror  +24.7  (6 triangles)
+  y -0.152  x -3.6372  shading  +72.3  flat  +60.0  mirror  +38.8  (6 triangles)
+  y -0.156  x -3.5576  shading   +2.8  flat   +7.2  mirror   +2.0  (4 triangles)
+  y -0.160  x -3.5582  shading   +5.7  flat  +10.0  mirror   +7.8  (4 triangles)
+  y -0.164  x -3.5556  shading   +5.9  flat   +7.8  mirror   +8.1  (6 triangles)
+  y -0.168  x -3.5557  shading   +0.9  flat   +0.7  mirror   -1.9  (4 triangles)
+  y -0.172  x -3.5573  shading   -1.8  flat   -3.4  mirror   -7.3  (4 triangles)
+  y -0.176  x -3.5565  shading   -7.6  flat   -5.5  mirror  -19.0  (8 triangles)
+  y -0.180  x -3.5565  shading  -16.4  flat  -17.0  mirror  -36.8  (4 triangles)
+  y -0.184  x -3.5585  shading  -22.9  flat  -27.1  mirror  -49.7  (6 triangles)
+  y -0.188  x -3.5619  shading  -26.6  flat  -28.9  mirror  -57.0  (6 triangles)
+  y -0.192  x -3.5643  shading  -31.2  flat  -34.2  mirror  -66.4  (10 triangles)
+  y -0.196  x -3.5680  shading  -41.9  flat  -36.3  mirror  -87.9  (12 triangles)
+  y -0.200  x -3.5753  shading  -66.3  flat  -75.1  mirror  -43.4  (12 triangles)
+  y -0.204  x -3.5941  shading  -71.8  flat  -80.8  mirror  -32.3  (8 triangles)
+  y -0.208  x -3.6115  shading  -66.5  flat  -72.4  mirror  -42.9  (2 triangles)
+  y -0.212  x -3.6233  shading  -59.7  flat  -64.5  mirror  -56.5  (4 triangles)
+  y -0.220  x -3.6349  shading  -48.7  flat  -45.1  mirror  -78.3  (2 triangles)
+fastest turn of the shading normal: 24.1 deg per mm between y -0.144 and -0.148 (pitch -17.2 to +79.4); mirror direction there -37.8 to +24.7
+edges under the mouth whose two triangles meet at over 20 degrees: 40 of 568
+   76.2 deg  y -0.1540  off middle -0.0000  x -3.6781  length 39.2 mm  edge-on or turned away  runs up-down
+   50.9 deg  y -0.1230  off middle -0.0420  x -3.6519  length 60.6 mm  edge-on or turned away  runs across
+   50.9 deg  y -0.1230  off middle +0.0420  x -3.6519  length 60.6 mm  edge-on or turned away  runs across
+   37.7 deg  y -0.1501  off middle -0.0000  x -3.6391  length 40.7 mm  edge-on or turned away  runs up-down
+   29.8 deg  y -0.1194  off middle +0.0032  x -3.5468  length 6.8 mm  faces the camera  runs across
+   29.8 deg  y -0.1194  off middle -0.0035  x -3.5469  length 6.7 mm  faces the camera  runs across
+   27.4 deg  y -0.1192  off middle +0.0112  x -3.5498  length 10.6 mm  faces the camera  runs across
+   27.3 deg  y -0.1192  off middle -0.0114  x -3.5498  length 10.5 mm  faces the camera  runs across
+   27.2 deg  y -0.1387  off middle -0.0001  x -3.5511  length 13.3 mm  faces the camera  runs up-down
+   27.0 deg  y -0.1498  off middle -0.0000  x -3.5551  length 10.7 mm  faces the camera  runs up-down
+   26.9 deg  y -0.1520  off middle -0.0055  x -3.6524  length 18.2 mm  edge-on or turned away  runs across
+   26.9 deg  y -0.1520  off middle +0.0055  x -3.6524  length 18.2 mm  edge-on or turned away  runs across
+   26.7 deg  y -0.1971  off middle -0.0296  x -3.5807  length 14.4 mm  faces the camera  runs across
+   26.7 deg  y -0.1971  off middle +0.0296  x -3.5807  length 14.4 mm  faces the camera  runs across
+   26.0 deg  y -0.1969  off middle +0.0053  x -3.5648  length 10.8 mm  faces the camera  runs across
+   26.0 deg  y -0.1969  off middle -0.0053  x -3.5648  length 10.8 mm  faces the camera  runs across
+   25.3 deg  y -0.1956  off middle -0.0000  x -3.5630  length 3.7 mm  faces the camera  runs up-down
+   24.7 deg  y -0.1987  off middle +0.0180  x -3.5727  length 14.1 mm  faces the camera  runs across
+   24.7 deg  y -0.1987  off middle -0.0180  x -3.5727  length 14.1 mm  faces the camera  runs across
+   24.6 deg  y -0.1944  off middle -0.0402  x -3.5897  length 14.0 mm  faces the camera  runs across
+   24.6 deg  y -0.1749  off middle -0.0000  x -3.5538  length 6.5 mm  faces the camera  runs up-down
+   24.6 deg  y -0.1944  off middle +0.0402  x -3.5897  length 14.0 mm  faces the camera  runs across
+   24.1 deg  y -0.1630  off middle -0.0000  x -3.5538  length 4.5 mm  faces the camera  runs up-down
+   23.7 deg  y -0.1288  off middle -0.0001  x -3.5464  length 8.8 mm  faces the camera  runs up-down
+   22.8 deg  y -0.1579  off middle -0.0000  x -3.5549  length 5.9 mm  faces the camera  runs up-down
+   22.1 deg  y -0.1905  off middle -0.0502  x -3.5983  length 13.6 mm  faces the camera  runs across
+   22.1 deg  y -0.1905  off middle +0.0502  x -3.5983  length 13.6 mm  faces the camera  runs across
+   21.8 deg  y -0.1981  off middle -0.0000  x -3.5647  length 2.6 mm  faces the camera  runs up-down
+   21.3 deg  y -0.1948  off middle +0.0121  x -3.5654  length 4.9 mm  faces the camera  runs up-down
+   21.3 deg  y -0.1948  off middle -0.0121  x -3.5654  length 4.9 mm  faces the camera  runs up-down
+   21.1 deg  y -0.1913  off middle +0.0124  x -3.5633  length 5.4 mm  faces the camera  runs up-down
+   21.1 deg  y -0.1913  off middle -0.0124  x -3.5633  length 5.3 mm  faces the camera  runs up-down
+   21.1 deg  y -0.1912  off middle -0.0000  x -3.5604  length 6.5 mm  faces the camera  runs up-down
+   20.7 deg  y -0.1465  off middle -0.0141  x -3.6665  length 41.2 mm  edge-on or turned away  runs across
+   20.7 deg  y -0.1465  off middle +0.0141  x -3.6665  length 41.2 mm  edge-on or turned away  runs across
+   20.5 deg  y -0.1442  off middle +0.0064  x -3.5559  length 13.3 mm  faces the camera  runs across
+   20.5 deg  y -0.1442  off middle -0.0065  x -3.5559  length 13.3 mm  faces the camera  runs across
+   20.4 deg  y -0.1559  off middle -0.0092  x -3.5568  length 9.7 mm  faces the camera  runs up-down
+   20.3 deg  y -0.1559  off middle +0.0091  x -3.5568  length 9.7 mm  faces the camera  runs up-down
+   20.3 deg  y -0.1862  off middle -0.0000  x -3.5570  length 5.7 mm  faces the camera  runs up-down

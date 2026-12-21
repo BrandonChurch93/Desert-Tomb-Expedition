@@ -1,0 +1,2 @@
+TdP out/work/king1/shape31/WH3eM2/king_left1.glb out/work/king1/maps32/Td pass06to17
+END

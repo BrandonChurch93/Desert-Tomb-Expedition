@@ -1,0 +1,1106 @@
+{
+ "R25": {
+  "p2": {
+   "far fist": {
+    "px": 1337,
+    "L50": 43.7,
+    "baked_light_q10_50_90": [
+     0.467,
+     0.799,
+     1.344
+    ],
+    "occlusion_q10_50_90": [
+     0.804,
+     0.804,
+     0.804
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.0,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.4,
+     0.66,
+     0.9
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": 0.19,
+    "roughness_map_q50": 0.361,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.28,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     3.6,
+     8.0
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.12,
+     0.27,
+     -0.12
+    ],
+    "share_mirroring_upward": 0.7
+   },
+   "far forearm": {
+    "px": 1317,
+    "L50": 64.4,
+    "baked_light_q10_50_90": [
+     0.712,
+     0.758,
+     0.865
+    ],
+    "occlusion_q10_50_90": [
+     0.325,
+     0.8,
+     0.933
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.343,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.32,
+     0.67,
+     0.84
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.44,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.365,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     5.9,
+     9.7
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.33,
+     -0.4,
+     -0.52
+    ],
+    "share_mirroring_upward": 0.23
+   },
+   "near fist": {
+    "px": 1286,
+    "L50": 50.9,
+    "baked_light_q10_50_90": [
+     0.684,
+     0.898,
+     1.647
+    ],
+    "occlusion_q10_50_90": [
+     0.804,
+     0.804,
+     0.804
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.0,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.4,
+     0.69,
+     0.88
+    ],
+    "share_turned_from_eye": 0.003,
+    "normal_up_q50": 0.1,
+    "roughness_map_q50": 0.439,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.277,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     4.0,
+     7.6
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.14,
+     0.16,
+     -0.14
+    ],
+    "share_mirroring_upward": 0.68
+   },
+   "near forearm": {
+    "px": 156,
+    "L50": 57.5,
+    "baked_light_q10_50_90": [
+     0.651,
+     0.653,
+     0.655
+    ],
+    "occlusion_q10_50_90": [
+     0.322,
+     0.337,
+     0.345
+    ],
+    "share_in_cavity (occlusion < 0.6)": 1.0,
+    "cavity_colour_q50": 0.856,
+    "facing_eye_q10_50_90": [
+     0.97,
+     0.98,
+     0.99
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.12,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.321,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.1,
+     9.4
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.9,
+     -0.05,
+     0.42
+    ],
+    "share_mirroring_upward": 0.16
+   },
+   "far fist, rank correlation of normal up with baked light": -0.46,
+   "far fist, rank correlation of L* with": {
+    "baked light": 0.65,
+    "occlusion": NaN,
+    "facing eye": 0.34,
+    "normal up": -0.7
+   },
+   "far fist, partial rank correlation of L* with (other two held)": {
+    "baked light": 0.67,
+    "occlusion": -0.0,
+    "facing eye": 0.41,
+    "normal up (other three held)": -0.51,
+    "baked light (other three held)": 0.55
+   },
+   "fit, pooled": {
+    "px": 4096,
+    "coefficients_lnB_lnO_nv_up_lnAlbedo_rough_const": [
+     18.44,
+     27.29,
+     22.22,
+     1.34,
+     36.82,
+     -52.16,
+     110.73
+    ],
+    "r2": 0.6,
+    "gap_far_fist_minus_forearm_mean_L": -9.2,
+    "told_by": {
+     "baked light": -0.5,
+     "occlusion and cavity": 9.4,
+     "facing eye": 0.5,
+     "normal up": 0.7,
+     "colour map": -9.4,
+     "roughness map": -4.6
+    },
+    "left": -5.3
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 1340,
+    "L50": 52.9,
+    "baked_light_q10_50_90": [
+     0.527,
+     0.839,
+     1.372
+    ],
+    "occlusion_q10_50_90": [
+     0.804,
+     0.804,
+     0.804
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.0,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.4,
+     0.67,
+     0.93
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": 0.15,
+    "roughness_map_q50": 0.361,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.276,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     3.6,
+     7.7
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.12,
+     0.22,
+     -0.1
+    ],
+    "share_mirroring_upward": 0.65
+   },
+   "far forearm": {
+    "px": 1441,
+    "L50": 63.8,
+    "baked_light_q10_50_90": [
+     0.717,
+     0.765,
+     0.907
+    ],
+    "occlusion_q10_50_90": [
+     0.329,
+     0.808,
+     0.933
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.261,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.38,
+     0.8,
+     0.94
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.35,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.368,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.1,
+     9.9
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.36,
+     -0.29,
+     -0.37
+    ],
+    "share_mirroring_upward": 0.32
+   },
+   "near fist": {
+    "px": 1267,
+    "L50": 54.0,
+    "baked_light_q10_50_90": [
+     0.669,
+     0.898,
+     1.535
+    ],
+    "occlusion_q10_50_90": [
+     0.804,
+     0.804,
+     0.804
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.0,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.49,
+     0.75,
+     0.94
+    ],
+    "share_turned_from_eye": 0.001,
+    "normal_up_q50": 0.13,
+    "roughness_map_q50": 0.435,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.276,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     4.0,
+     7.6
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.24,
+     0.24,
+     -0.04
+    ],
+    "share_mirroring_upward": 0.7
+   },
+   "near forearm": {
+    "px": 81,
+    "L50": 65.8,
+    "baked_light_q10_50_90": [
+     0.651,
+     0.653,
+     0.654
+    ],
+    "occlusion_q10_50_90": [
+     0.322,
+     0.337,
+     0.345
+    ],
+    "share_in_cavity (occlusion < 0.6)": 1.0,
+    "cavity_colour_q50": 0.856,
+    "facing_eye_q10_50_90": [
+     0.96,
+     0.97,
+     0.98
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.11,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.323,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     9.6
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.67,
+     0.03,
+     0.74
+    ],
+    "share_mirroring_upward": 0.78
+   },
+   "far fist, rank correlation of normal up with baked light": -0.53,
+   "far fist, rank correlation of L* with": {
+    "baked light": 0.59,
+    "occlusion": NaN,
+    "facing eye": 0.68,
+    "normal up": -0.75
+   },
+   "far fist, partial rank correlation of L* with (other two held)": {
+    "baked light": 0.56,
+    "occlusion": -0.0,
+    "facing eye": 0.65,
+    "normal up (other three held)": -0.48,
+    "baked light (other three held)": 0.4
+   },
+   "fit, pooled": {
+    "px": 4129,
+    "coefficients_lnB_lnO_nv_up_lnAlbedo_rough_const": [
+     15.39,
+     22.92,
+     30.59,
+     0.78,
+     26.63,
+     -19.23,
+     79.37
+    ],
+    "r2": 0.64,
+    "gap_far_fist_minus_forearm_mean_L": -5.9,
+    "told_by": {
+     "baked light": 1.2,
+     "occlusion and cavity": 5.6,
+     "facing eye": -1.9,
+     "normal up": 0.3,
+     "colour map": -7.2,
+     "roughness map": -1.7
+    },
+    "left": -2.2
+   }
+  }
+ },
+ "F": {
+  "p2": {
+   "far fist": {
+    "px": 815,
+    "L50": 40.2,
+    "baked_light_q10_50_90": [
+     0.527,
+     0.805,
+     1.344
+    ],
+    "occlusion_q10_50_90": [
+     0.395,
+     0.804,
+     0.816
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.134,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.52,
+     0.71,
+     0.92
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": 0.31,
+    "roughness_map_q50": 0.333,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.286,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     10.3
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.29,
+     0.33,
+     -0.07
+    ],
+    "share_mirroring_upward": 0.7
+   },
+   "far forearm": {
+    "px": 1310,
+    "L50": 64.3,
+    "baked_light_q10_50_90": [
+     0.712,
+     0.758,
+     0.854
+    ],
+    "occlusion_q10_50_90": [
+     0.325,
+     0.792,
+     0.933
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.345,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.34,
+     0.67,
+     0.84
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.45,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.365,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     5.9,
+     9.7
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.33,
+     -0.41,
+     -0.52
+    ],
+    "share_mirroring_upward": 0.22
+   },
+   "near fist": {
+    "px": 626,
+    "L50": 64.1,
+    "baked_light_q10_50_90": [
+     0.684,
+     0.905,
+     1.807
+    ],
+    "occlusion_q10_50_90": [
+     0.286,
+     0.8,
+     0.82
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.165,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.37,
+     0.77,
+     0.96
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": 0.08,
+    "roughness_map_q50": 0.306,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.337,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.5,
+     10.4
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.21,
+     0.15,
+     0.02
+    ],
+    "share_mirroring_upward": 0.68
+   },
+   "near forearm": {
+    "px": 156,
+    "L50": 57.5,
+    "baked_light_q10_50_90": [
+     0.651,
+     0.653,
+     0.655
+    ],
+    "occlusion_q10_50_90": [
+     0.322,
+     0.337,
+     0.345
+    ],
+    "share_in_cavity (occlusion < 0.6)": 1.0,
+    "cavity_colour_q50": 0.856,
+    "facing_eye_q10_50_90": [
+     0.97,
+     0.98,
+     0.99
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.12,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.321,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.1,
+     9.4
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.9,
+     -0.05,
+     0.42
+    ],
+    "share_mirroring_upward": 0.16
+   },
+   "far fist, rank correlation of normal up with baked light": -0.63,
+   "far fist, rank correlation of L* with": {
+    "baked light": 0.44,
+    "occlusion": 0.19,
+    "facing eye": 0.23,
+    "normal up": -0.6
+   },
+   "far fist, partial rank correlation of L* with (other two held)": {
+    "baked light": 0.46,
+    "occlusion": 0.32,
+    "facing eye": 0.23,
+    "normal up (other three held)": -0.51,
+    "baked light (other three held)": 0.11
+   },
+   "fit, pooled": {
+    "px": 2907,
+    "coefficients_lnB_lnO_nv_up_lnAlbedo_rough_const": [
+     20.13,
+     20.31,
+     22.86,
+     4.19,
+     37.51,
+     -43.67,
+     106.57
+    ],
+    "r2": 0.59,
+    "gap_far_fist_minus_forearm_mean_L": -11.1,
+    "told_by": {
+     "baked light": 1.2,
+     "occlusion and cavity": 3.4,
+     "facing eye": 1.7,
+     "normal up": 2.2,
+     "colour map": -9.4,
+     "roughness map": -2.4
+    },
+    "left": -7.8
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 834,
+    "L50": 49.9,
+    "baked_light_q10_50_90": [
+     0.527,
+     0.839,
+     1.383
+    ],
+    "occlusion_q10_50_90": [
+     0.486,
+     0.804,
+     0.816
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.124,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.48,
+     0.71,
+     0.95
+    ],
+    "share_turned_from_eye": 0.001,
+    "normal_up_q50": 0.15,
+    "roughness_map_q50": 0.333,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.283,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     10.3
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.14,
+     0.18,
+     0.02
+    ],
+    "share_mirroring_upward": 0.61
+   },
+   "far forearm": {
+    "px": 1393,
+    "L50": 63.6,
+    "baked_light_q10_50_90": [
+     0.714,
+     0.764,
+     0.874
+    ],
+    "occlusion_q10_50_90": [
+     0.329,
+     0.804,
+     0.933
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.274,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.42,
+     0.8,
+     0.94
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.37,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.368,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.1,
+     9.9
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.38,
+     -0.32,
+     -0.35
+    ],
+    "share_mirroring_upward": 0.29
+   },
+   "near fist": {
+    "px": 632,
+    "L50": 63.6,
+    "baked_light_q10_50_90": [
+     0.684,
+     0.912,
+     1.81
+    ],
+    "occlusion_q10_50_90": [
+     0.282,
+     0.796,
+     0.816
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.188,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.53,
+     0.74,
+     0.91
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": 0.09,
+    "roughness_map_q50": 0.314,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.326,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     10.3
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.14,
+     0.25,
+     0.13
+    ],
+    "share_mirroring_upward": 0.74
+   },
+   "near forearm": {
+    "px": 81,
+    "L50": 65.8,
+    "baked_light_q10_50_90": [
+     0.651,
+     0.653,
+     0.654
+    ],
+    "occlusion_q10_50_90": [
+     0.322,
+     0.337,
+     0.345
+    ],
+    "share_in_cavity (occlusion < 0.6)": 1.0,
+    "cavity_colour_q50": 0.856,
+    "facing_eye_q10_50_90": [
+     0.96,
+     0.97,
+     0.98
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.11,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.323,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     9.6
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.67,
+     0.03,
+     0.74
+    ],
+    "share_mirroring_upward": 0.78
+   },
+   "far fist, rank correlation of normal up with baked light": -0.61,
+   "far fist, rank correlation of L* with": {
+    "baked light": 0.43,
+    "occlusion": 0.12,
+    "facing eye": 0.43,
+    "normal up": -0.67
+   },
+   "far fist, partial rank correlation of L* with (other two held)": {
+    "baked light": 0.38,
+    "occlusion": 0.27,
+    "facing eye": 0.41,
+    "normal up (other three held)": -0.55,
+    "baked light (other three held)": 0.03
+   },
+   "fit, pooled": {
+    "px": 2940,
+    "coefficients_lnB_lnO_nv_up_lnAlbedo_rough_const": [
+     19.36,
+     15.19,
+     37.7,
+     4.95,
+     28.4,
+     -25.65,
+     77.78
+    ],
+    "r2": 0.65,
+    "gap_far_fist_minus_forearm_mean_L": -6.5,
+    "told_by": {
+     "baked light": 2.2,
+     "occlusion and cavity": 1.6,
+     "facing eye": -1.4,
+     "normal up": 1.7,
+     "colour map": -7.5,
+     "roughness map": -1.4
+    },
+    "left": -1.6
+   }
+  }
+ },
+ "T": {
+  "p2": {
+   "far fist": {
+    "px": 612,
+    "L50": 38.2,
+    "baked_light_q10_50_90": [
+     0.521,
+     0.805,
+     1.344
+    ],
+    "occlusion_q10_50_90": [
+     0.515,
+     0.806,
+     0.82
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.111,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.42,
+     0.65,
+     0.9
+    ],
+    "share_turned_from_eye": 0.002,
+    "normal_up_q50": 0.39,
+    "roughness_map_q50": 0.333,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.286,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     10.4
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.22,
+     0.38,
+     -0.17
+    ],
+    "share_mirroring_upward": 0.75
+   },
+   "far forearm": {
+    "px": 1310,
+    "L50": 64.3,
+    "baked_light_q10_50_90": [
+     0.712,
+     0.758,
+     0.854
+    ],
+    "occlusion_q10_50_90": [
+     0.325,
+     0.792,
+     0.933
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.345,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.34,
+     0.67,
+     0.84
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.45,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.365,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     5.9,
+     9.7
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.33,
+     -0.41,
+     -0.52
+    ],
+    "share_mirroring_upward": 0.22
+   },
+   "near fist": {
+    "px": 626,
+    "L50": 64.1,
+    "baked_light_q10_50_90": [
+     0.684,
+     0.905,
+     1.807
+    ],
+    "occlusion_q10_50_90": [
+     0.286,
+     0.8,
+     0.82
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.165,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.37,
+     0.77,
+     0.96
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": 0.08,
+    "roughness_map_q50": 0.306,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.337,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.5,
+     10.4
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.21,
+     0.15,
+     0.02
+    ],
+    "share_mirroring_upward": 0.68
+   },
+   "near forearm": {
+    "px": 156,
+    "L50": 57.5,
+    "baked_light_q10_50_90": [
+     0.651,
+     0.653,
+     0.655
+    ],
+    "occlusion_q10_50_90": [
+     0.322,
+     0.337,
+     0.345
+    ],
+    "share_in_cavity (occlusion < 0.6)": 1.0,
+    "cavity_colour_q50": 0.856,
+    "facing_eye_q10_50_90": [
+     0.97,
+     0.98,
+     0.99
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.12,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.321,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.1,
+     9.4
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.9,
+     -0.05,
+     0.42
+    ],
+    "share_mirroring_upward": 0.16
+   },
+   "far fist, rank correlation of normal up with baked light": -0.51,
+   "far fist, rank correlation of L* with": {
+    "baked light": 0.48,
+    "occlusion": 0.14,
+    "facing eye": 0.29,
+    "normal up": -0.46
+   },
+   "far fist, partial rank correlation of L* with (other two held)": {
+    "baked light": 0.48,
+    "occlusion": 0.26,
+    "facing eye": 0.29,
+    "normal up (other three held)": -0.23,
+    "baked light (other three held)": 0.35
+   },
+   "fit, pooled": {
+    "px": 2704,
+    "coefficients_lnB_lnO_nv_up_lnAlbedo_rough_const": [
+     18.72,
+     20.43,
+     25.96,
+     7.02,
+     34.39,
+     -56.61,
+     105.59
+    ],
+    "r2": 0.61,
+    "gap_far_fist_minus_forearm_mean_L": -12.6,
+    "told_by": {
+     "baked light": 0.2,
+     "occlusion and cavity": 4.1,
+     "facing eye": 0.6,
+     "normal up": 4.2,
+     "colour map": -8.6,
+     "roughness map": -3.1
+    },
+    "left": -9.9
+   }
+  },
+  "t1": {
+   "far fist": {
+    "px": 635,
+    "L50": 47.1,
+    "baked_light_q10_50_90": [
+     0.527,
+     0.838,
+     1.344
+    ],
+    "occlusion_q10_50_90": [
+     0.488,
+     0.804,
+     0.82
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.126,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.46,
+     0.66,
+     0.95
+    ],
+    "share_turned_from_eye": 0.002,
+    "normal_up_q50": 0.23,
+    "roughness_map_q50": 0.333,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.287,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.5,
+     10.1
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.16,
+     0.27,
+     -0.09
+    ],
+    "share_mirroring_upward": 0.66
+   },
+   "far forearm": {
+    "px": 1393,
+    "L50": 63.6,
+    "baked_light_q10_50_90": [
+     0.714,
+     0.764,
+     0.874
+    ],
+    "occlusion_q10_50_90": [
+     0.329,
+     0.804,
+     0.933
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.274,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.42,
+     0.8,
+     0.94
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.37,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.368,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.1,
+     9.9
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.38,
+     -0.32,
+     -0.35
+    ],
+    "share_mirroring_upward": 0.29
+   },
+   "near fist": {
+    "px": 632,
+    "L50": 63.6,
+    "baked_light_q10_50_90": [
+     0.684,
+     0.912,
+     1.81
+    ],
+    "occlusion_q10_50_90": [
+     0.282,
+     0.796,
+     0.816
+    ],
+    "share_in_cavity (occlusion < 0.6)": 0.188,
+    "cavity_colour_q50": 1.08,
+    "facing_eye_q10_50_90": [
+     0.53,
+     0.74,
+     0.91
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": 0.09,
+    "roughness_map_q50": 0.314,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.326,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     10.3
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.14,
+     0.25,
+     0.13
+    ],
+    "share_mirroring_upward": 0.74
+   },
+   "near forearm": {
+    "px": 81,
+    "L50": 65.8,
+    "baked_light_q10_50_90": [
+     0.651,
+     0.653,
+     0.654
+    ],
+    "occlusion_q10_50_90": [
+     0.322,
+     0.337,
+     0.345
+    ],
+    "share_in_cavity (occlusion < 0.6)": 1.0,
+    "cavity_colour_q50": 0.856,
+    "facing_eye_q10_50_90": [
+     0.96,
+     0.97,
+     0.98
+    ],
+    "share_turned_from_eye": 0.0,
+    "normal_up_q50": -0.11,
+    "roughness_map_q50": 0.278,
+    "metal_map_q50": 0.902,
+    "albedo_linear_Y_q50": 0.323,
+    "relief_tilt_deg_q50_q90 (normal map, before the shared gold scale)": [
+     6.3,
+     9.6
+    ],
+    "mirror_direction_mean_xyz (where the stored normal sends the eye)": [
+     0.67,
+     0.03,
+     0.74
+    ],
+    "share_mirroring_upward": 0.78
+   },
+   "far fist, rank correlation of normal up with baked light": -0.57,
+   "far fist, rank correlation of L* with": {
+    "baked light": 0.43,
+    "occlusion": 0.07,
+    "facing eye": 0.49,
+    "normal up": -0.59
+   },
+   "far fist, partial rank correlation of L* with (other two held)": {
+    "baked light": 0.35,
+    "occlusion": 0.24,
+    "facing eye": 0.44,
+    "normal up (other three held)": -0.44,
+    "baked light (other three held)": 0.14
+   },
+   "fit, pooled": {
+    "px": 2741,
+    "coefficients_lnB_lnO_nv_up_lnAlbedo_rough_const": [
+     18.56,
+     15.51,
+     38.84,
+     5.95,
+     25.74,
+     -31.93,
+     76.3
+    ],
+    "r2": 0.67,
+    "gap_far_fist_minus_forearm_mean_L": -7.2,
+    "told_by": {
+     "baked light": 1.5,
+     "occlusion and cavity": 1.5,
+     "facing eye": -2.4,
+     "normal up": 2.3,
+     "colour map": -6.5,
+     "roughness map": -1.6
+    },
+    "left": -2.0
+   }
+  }
+ }
+}

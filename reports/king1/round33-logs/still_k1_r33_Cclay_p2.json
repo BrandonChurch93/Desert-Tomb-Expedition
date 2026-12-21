@@ -1,0 +1,37 @@
+{
+  "what": "out/work/king1/cams33.mjs",
+  "view": "p2",
+  "tier": "film",
+  "codeHash": "f772653d6ac8df964b270f7e4144320cb0633001a0d7cc27a0ea2e6a4eb2fcc6",
+  "position": [
+    0,
+    -1.85,
+    -71.3
+  ],
+  "lookAt": [
+    0,
+    -1.85,
+    -81.3
+  ],
+  "vfov": 61.84,
+  "camera": {
+    "pos": [
+      0,
+      -1.85,
+      -71.3
+    ],
+    "lookAt": [
+      0,
+      -1.85,
+      -81.3
+    ],
+    "vfovDeg": 61.84
+  },
+  "samples": 16,
+  "firstStillSeconds": 56.20769443997415,
+  "drawSeconds": 45.240524240012746,
+  "file": "/home/user/workspace/dte/out/work/stills/k1_r33_Cclay_p2.png",
+  "bytes": 1465082,
+  "fileSha256": "c9c617b0c0c9e0a077035f8bde7f7536c974ccde9a2642ec8c7ff7d571a29cfd",
+  "pixelsSha256": "9d9ec4414726f9b2547da401dd3f08927f908e183cdac476fea26d8da123857b"
+}

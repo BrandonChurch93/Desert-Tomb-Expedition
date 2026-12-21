@@ -1,0 +1,20 @@
+TL p1,p2,t1,t2
+FL p1,p2,t1,t2
+FNM p2,t1
+FO p2,t1
+FA p2,t1
+FE p2,t1
+Fctl p2,t1
+TE p2,t1
+FLENMA p2,t1
+FC p2,t1
+TLENMA p2,t1
+FLENM p2,t1
+TNM p2,t1
+TA p2,t1
+FN p2,t1
+FM p2,t1
+TLENM p2,t1
+FEA p2,t1
+TEA p2,t1
+END

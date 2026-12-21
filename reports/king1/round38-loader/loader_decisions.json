@@ -1,0 +1,1241 @@
+{
+ "ref": "origin/main",
+ "cases": [
+  {
+   "case": "1 primary answers correctly",
+   "why": "the tree as it is",
+   "rules": [],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1371,
+     "sha256": "6a0ab737a7f5a65792e74b0bd5965da1c61e6cc1043d8ae890b00175af4b7ce9"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left3_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 746615,
+     "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left4_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 711987,
+     "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_right2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 809194,
+     "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_right3_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 839997,
+     "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0,
+   "loader": "returned",
+   "lightPath": "several sheets, summed into one target",
+   "selected": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "bytes": 828872,
+     "drawn": true,
+     "scale": 8.681815147399902
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_left3_king1.png",
+     "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1",
+     "bytes": 746615,
+     "drawn": true,
+     "scale": 0.43863746408201887
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_left4_king1.png",
+     "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b",
+     "bytes": 711987,
+     "drawn": true,
+     "scale": 0.031043702182094967
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_right2_king1.png",
+     "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6",
+     "bytes": 809194,
+     "drawn": true,
+     "scale": 0.21437122542696357
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_right3_king1.png",
+     "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848",
+     "bytes": 839997,
+     "drawn": true,
+     "scale": 0.08461200682237967
+    }
+   ],
+   "sumTargetPx": [
+    512,
+    512
+   ],
+   "materialRange": 1,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/bay1/sheets.json",
+    "served": "its own bytes",
+    "model": "public/assets/gallery/bay1/king_left1.glb",
+    "modelSha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "ranges": [
+     8.681815147399902,
+     0.4156120717525482,
+     0.03258127346634865,
+     0.20927976071834564,
+     0.08133363723754883
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": true,
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "2 primary sheets.json answers 404",
+   "why": "a deliberately failing primary request",
+   "rules": [
+    {
+     "url": "/assets/gallery/bay1/sheets.json",
+     "kind": "status",
+     "status": 404
+    }
+   ],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "HTTP 404"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1245,
+     "sha256": "a78fc5948e209277d91adcba2b6de0cae27e01a4a20ac9ff4d85da9f7a5ec5e2"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "loader": "returned",
+   "lightPath": "one sheet, read by the material itself",
+   "selected": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "bytes": 828872
+    }
+   ],
+   "sumTargetPx": null,
+   "materialRange": 8.681815147399902,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/bay1/fires_left2_king1.json",
+    "served": "its own bytes",
+    "model": null,
+    "modelSha256": null,
+    "ranges": [
+     8.681815147399902
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": "no digest in that paper",
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "3 primary sheets.json request fails outright",
+   "why": "a deliberately failing primary request (no answer at all)",
+   "rules": [
+    {
+     "url": "/assets/gallery/bay1/sheets.json",
+     "kind": "reject"
+    }
+   ],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "request failed"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1245,
+     "sha256": "a78fc5948e209277d91adcba2b6de0cae27e01a4a20ac9ff4d85da9f7a5ec5e2"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "loader": "returned",
+   "lightPath": "one sheet, read by the material itself",
+   "selected": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "bytes": 828872
+    }
+   ],
+   "sumTargetPx": null,
+   "materialRange": 8.681815147399902,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/bay1/fires_left2_king1.json",
+    "served": "its own bytes",
+    "model": null,
+    "modelSha256": null,
+    "ranges": [
+     8.681815147399902
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": "no digest in that paper",
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "4 primary sheets.json answers 200 with a web page",
+   "why": "what a host that serves its front page for a missing file would send (made-up body)",
+   "rules": [
+    {
+     "url": "/assets/gallery/bay1/sheets.json",
+     "kind": "body",
+     "text": "93 characters",
+     "note": "made-up web page"
+    }
+   ],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 93,
+     "sha256": "5af199bfd6b0c241f2f8a94d31b42826a31099c502e641e0523375fab1354866",
+     "note": "made-up web page"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1245,
+     "sha256": "a78fc5948e209277d91adcba2b6de0cae27e01a4a20ac9ff4d85da9f7a5ec5e2"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "loader": "returned",
+   "lightPath": "one sheet, read by the material itself",
+   "selected": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "bytes": 828872
+    }
+   ],
+   "sumTargetPx": null,
+   "materialRange": 8.681815147399902,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/bay1/fires_left2_king1.json",
+    "served": "its own bytes",
+    "model": null,
+    "modelSha256": null,
+    "ranges": [
+     8.681815147399902
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": "no digest in that paper",
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "5 primary sheets.json fine, one of its pictures fails",
+   "why": "one sheet picture missing",
+   "rules": [
+    {
+     "url": "/assets/gallery/bay1/fires_left3_king1.png",
+     "kind": "status",
+     "status": 404
+    }
+   ],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1371,
+     "sha256": "6a0ab737a7f5a65792e74b0bd5965da1c61e6cc1043d8ae890b00175af4b7ce9"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left3_king1.png",
+     "outcome": "HTTP 404"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left4_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 711987,
+     "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_right2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 809194,
+     "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_right3_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 839997,
+     "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1245,
+     "sha256": "a78fc5948e209277d91adcba2b6de0cae27e01a4a20ac9ff4d85da9f7a5ec5e2"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "loader": "returned",
+   "lightPath": "one sheet, read by the material itself",
+   "selected": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "bytes": 828872
+    }
+   ],
+   "sumTargetPx": null,
+   "materialRange": 8.681815147399902,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/bay1/fires_left2_king1.json",
+    "served": "its own bytes",
+    "model": null,
+    "modelSha256": null,
+    "ranges": [
+     8.681815147399902
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": "no digest in that paper",
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "6 primary 404, architecture paper made to name e3f9fe8",
+   "why": "made-up: only the model line of the architecture paper is changed, to see what the loader would then take",
+   "rules": [
+    {
+     "url": "/assets/gallery/bay1/sheets.json",
+     "kind": "status",
+     "status": 404
+    },
+    {
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "kind": "body",
+     "text": "1054 characters",
+     "note": "the tree's architecture paper with its model line changed to \"... at e3f9fe8\""
+    }
+   ],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "HTTP 404"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1054,
+     "sha256": "a22d4191939e5f4587779bf9f6170e6d0c91325f1ba4f6292f16976e98e2a37d",
+     "note": "the tree's architecture paper with its model line changed to \"... at e3f9fe8\""
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/architecture/king1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 267846,
+     "sha256": "cefdbb4595e9fb1f2a6a65111f5787f3f1133f456697a292ef16bd43545342ec"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/architecture/king1/fires_left3_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 276528,
+     "sha256": "d81f33b0966b64b7ff0a274729c52e77fea562cb06f0b94b01c11fe28a95062a"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/architecture/king1/fires_left4_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 279202,
+     "sha256": "4ee98f347e6ae60ce8491a1b00e34a596f03d53662e6ee853608dc843c2c05c8"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/architecture/king1/fires_right2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 280421,
+     "sha256": "382b53ef36191d7037f2fe8946ab7d7f8d636a7d149e96a654c768986523d172"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/architecture/king1/fires_right3_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 287103,
+     "sha256": "d7b3596d77b015699bf4282015c6193780d0be1b540265bc48983a7307bdef16"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 5,
+   "loader": "returned",
+   "lightPath": "several sheets, summed into one target",
+   "selected": [
+    {
+     "url": "/assets/gallery/architecture/king1/fires_left2_king1.png",
+     "sha256": "cefdbb4595e9fb1f2a6a65111f5787f3f1133f456697a292ef16bd43545342ec",
+     "bytes": 267846,
+     "drawn": true,
+     "scale": 8.397279739379883
+    },
+    {
+     "url": "/assets/gallery/architecture/king1/fires_left3_king1.png",
+     "sha256": "d81f33b0966b64b7ff0a274729c52e77fea562cb06f0b94b01c11fe28a95062a",
+     "bytes": 276528,
+     "drawn": true,
+     "scale": 1.0882770180179213
+    },
+    {
+     "url": "/assets/gallery/architecture/king1/fires_left4_king1.png",
+     "sha256": "4ee98f347e6ae60ce8491a1b00e34a596f03d53662e6ee853608dc843c2c05c8",
+     "bytes": 279202,
+     "drawn": true,
+     "scale": 1.0879836059245815
+    },
+    {
+     "url": "/assets/gallery/architecture/king1/fires_right2_king1.png",
+     "sha256": "382b53ef36191d7037f2fe8946ab7d7f8d636a7d149e96a654c768986523d172",
+     "bytes": 280421,
+     "drawn": true,
+     "scale": 2.4629390528516475
+    },
+    {
+     "url": "/assets/gallery/architecture/king1/fires_right3_king1.png",
+     "sha256": "d7b3596d77b015699bf4282015c6193780d0be1b540265bc48983a7307bdef16",
+     "bytes": 287103,
+     "drawn": true,
+     "scale": 1.8496842761058074
+    }
+   ],
+   "sumTargetPx": [
+    512,
+    512
+   ],
+   "materialRange": 1,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/architecture/king1/sheets.json",
+    "served": "the tree's architecture paper with its model line changed to \"... at e3f9fe8\"",
+    "model": "public/assets/gallery/bay1/king_left1.glb at e3f9fe8",
+    "modelSha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
+    "ranges": [
+     8.397279739379883,
+     1.0311501026153564,
+     1.1418706178665161,
+     2.404442548751831,
+     1.7780165672302246
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": false,
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "7 architecture-shaped paper at the primary address",
+   "why": "the second manifest shape at the first address: is its model line or digest looked at there?",
+   "rules": [
+    {
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "kind": "from"
+    }
+   ],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1245,
+     "sha256": "a78fc5948e209277d91adcba2b6de0cae27e01a4a20ac9ff4d85da9f7a5ec5e2",
+     "note": "bytes of /assets/gallery/architecture/king1/sheets.json"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left3_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 746615,
+     "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left4_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 711987,
+     "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_right2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 809194,
+     "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_right3_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 839997,
+     "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0,
+   "loader": "returned",
+   "lightPath": "several sheets, summed into one target",
+   "selected": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "bytes": 828872,
+     "drawn": true,
+     "scale": 8.397279739379883
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_left3_king1.png",
+     "sha256": "b5749d70685b3c3e76aca996b8887fa0e4472ea08dc98571f98a26c336f575c1",
+     "bytes": 746615,
+     "drawn": true,
+     "scale": 1.0882770180179213
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_left4_king1.png",
+     "sha256": "7a287342911c344ff2687db5467b8239096e1c000285d4a05f23bf2767643e9b",
+     "bytes": 711987,
+     "drawn": true,
+     "scale": 1.0879836059245815
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_right2_king1.png",
+     "sha256": "a334f4e4f1fa241c927eae2f152c5bbc927ae9508ce293c17c7f1d4ff4d30ff6",
+     "bytes": 809194,
+     "drawn": true,
+     "scale": 2.4629390528516475
+    },
+    {
+     "url": "/assets/gallery/bay1/fires_right3_king1.png",
+     "sha256": "76750b39ec8e212839c98622bd68583ce3da3391d22afbfd20a93a28d3b84848",
+     "bytes": 839997,
+     "drawn": true,
+     "scale": 1.8496842761058074
+    }
+   ],
+   "sumTargetPx": [
+    512,
+    512
+   ],
+   "materialRange": 1,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/bay1/sheets.json",
+    "served": "bytes of /assets/gallery/architecture/king1/sheets.json",
+    "model": "public/assets/gallery/bay1/king_left1.glb at 9dd1e3a",
+    "modelSha256": "875b58af6cdf586d7878dca840305de0590d00c6988233d63a22e910054ec28e",
+    "ranges": [
+     8.397279739379883,
+     1.0311501026153564,
+     1.1418706178665161,
+     2.404442548751831,
+     1.7780165672302246
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": false,
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "8 bay-shaped paper at the architecture address, primary 404",
+   "why": "the first manifest shape at the second address: is a matching digest enough there?",
+   "rules": [
+    {
+     "url": "/assets/gallery/bay1/sheets.json",
+     "kind": "status",
+     "status": 404
+    },
+    {
+     "url": "/assets/gallery/bay1/sheets.json",
+     "kind": "from"
+    }
+   ],
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 200",
+     "bytes": 714,
+     "sha256": "fe25385036d8965a832fe4314fdad1ae19cabc9653771757812405bd3159d854"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "outcome": "HTTP 200",
+     "bytes": 828872,
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/sheets.json",
+     "outcome": "HTTP 404"
+    },
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/architecture/king1/sheets.json",
+     "outcome": "HTTP 200",
+     "bytes": 1371,
+     "sha256": "6a0ab737a7f5a65792e74b0bd5965da1c61e6cc1043d8ae890b00175af4b7ce9",
+     "note": "bytes of /assets/gallery/bay1/sheets.json"
+    },
+    {
+     "via": "model",
+     "url": "/assets/gallery/bay1/king_left1.glb",
+     "outcome": "HTTP 200",
+     "bytes": 2264724,
+     "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_albedo.png",
+     "outcome": "HTTP 200",
+     "bytes": 4835028,
+     "sha256": "14e45ec9ab9881d38f83798cade3c21498d678b83b22bdaa3be36d00e6c818df"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_normal.png",
+     "outcome": "HTTP 200",
+     "bytes": 3476352,
+     "sha256": "c659dc05215be78b7d1db5e7b674de3513fe6d7f5b1ddc65f5aeaae6375ec87e"
+    },
+    {
+     "via": "texture",
+     "url": "/assets/gallery/bay1/maps/king_left1_orm.png",
+     "outcome": "HTTP 200",
+     "bytes": 3984348,
+     "sha256": "2e3ecff5da9f5216b24ad18f1d2c30338528b60a8a3986d280648c6921544c41"
+    }
+   ],
+   "architectureSheetsAsked": true,
+   "architecturePicturesAsked": 0,
+   "loader": "returned",
+   "lightPath": "one sheet, read by the material itself",
+   "selected": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.png",
+     "sha256": "39b028196e8d97f763325fb89054e1e53285344d00aa9aa6d9efd76db0f6a789",
+     "bytes": 828872
+    }
+   ],
+   "sumTargetPx": null,
+   "materialRange": 8.681815147399902,
+   "materialIntensity": 1,
+   "tint": [
+    1,
+    0.9333,
+    1.5556
+   ],
+   "paper": {
+    "url": "/assets/gallery/bay1/fires_left2_king1.json",
+    "served": "its own bytes",
+    "model": null,
+    "modelSha256": null,
+    "ranges": [
+     8.681815147399902
+    ]
+   },
+   "model": {
+    "url": "/assets/gallery/bay1/king_left1.glb",
+    "sha256": "cf3fb0c01caa720451f59969c950c00b16bd026d5e7b0b6f69a6b0edac79effd",
+    "bytes": 2264724
+   },
+   "modelDigestMatch": "no digest in that paper",
+   "meshes": [
+    28577,
+    2121,
+    3541,
+    248,
+    794,
+    158
+   ],
+   "oneMaterialForAll": true,
+   "hands": {
+    "far hand": {
+     "vertices": 2906,
+     "secondUvSha256Equal": true
+    },
+    "near hand": {
+     "vertices": 2921,
+     "secondUvSha256Equal": true
+    }
+   }
+  },
+  {
+   "case": "9 fires_left2_king1.json answers 404",
+   "why": "the request the loader makes before any sheet",
+   "rules": [
+    {
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "kind": "status",
+     "status": 404
+    }
+   ],
+   "loader": "threw",
+   "error": "Failed to load King 1 lightmap metadata: 404",
+   "attempted": [
+    {
+     "via": "fetch",
+     "url": "/assets/gallery/bay1/fires_left2_king1.json",
+     "outcome": "HTTP 404"
+    }
+   ],
+   "architectureSheetsAsked": false,
+   "architecturePicturesAsked": 0
+  }
+ ],
+ "refCommit": "a1b436a35f793bcec802e45eb71f2e1cb3a56ad8",
+ "loaderBlobInTree": "02156b1db47806df697e01af71897c06bf03a06a",
+ "loaderBlobRun": "02156b1db47806df697e01af71897c06bf03a06a",
+ "three": "185"
+}

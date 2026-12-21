@@ -1,0 +1,297 @@
+{
+ "file": "B installed",
+ "triangles": 58096,
+ "points": 36061,
+ "lips_front_x": -3.5482515859603883,
+ "upper_lip": {
+  "triangles": 350,
+  "area_mm2": {
+   "n": 350,
+   "median": 15.06,
+   "p90": 26.01,
+   "p99": 49.58,
+   "max": 50.25
+  },
+  "slivers_under_0.01mm2": 6,
+  "face_backward (own normal x < 0)": 0,
+  "wound_against_shading (all 3 corners)": 0,
+  "corner_shading_vs_own_normal_deg": {
+   "n": 1032,
+   "median": 8.83,
+   "p90": 26.81,
+   "p99": 39.72,
+   "max": 64.56
+  },
+  "dihedral_deg (own normals across shared edges)": {
+   "n": 462,
+   "median": 7.38,
+   "p90": 31.81,
+   "p99": 62.6,
+   "max": 81.85
+  },
+  "edges_over_30deg": 52,
+  "edges_over_60deg": 6,
+  "points_sharing_a_place": 93,
+  "seam_shading_normal_deg": {
+   "n": 93,
+   "median": 0.01,
+   "p90": 0.02,
+   "p99": 169.02,
+   "max": 169.36
+  },
+  "seam_pairs_over_5deg": 9,
+  "shading_normal_turn_deg_per_mm": {
+   "n": 641,
+   "median": 1.75,
+   "p90": 7.76,
+   "p99": 23.65,
+   "max": 59.41
+  },
+  "edge_mm": {
+   "n": 641,
+   "median": 6.4,
+   "p90": 8.85,
+   "p99": 11.76,
+   "max": 12.35
+  }
+ },
+ "lower_lip": {
+  "triangles": 122,
+  "area_mm2": {
+   "n": 122,
+   "median": 34.33,
+   "p90": 57.1,
+   "p99": 73.86,
+   "max": 74.87
+  },
+  "slivers_under_0.01mm2": 0,
+  "face_backward (own normal x < 0)": 0,
+  "wound_against_shading (all 3 corners)": 0,
+  "corner_shading_vs_own_normal_deg": {
+   "n": 366,
+   "median": 7.23,
+   "p90": 23.57,
+   "p99": 34.56,
+   "max": 38.99
+  },
+  "dihedral_deg (own normals across shared edges)": {
+   "n": 161,
+   "median": 6.59,
+   "p90": 20.47,
+   "p99": 47.66,
+   "max": 51.66
+  },
+  "edges_over_30deg": 6,
+  "edges_over_60deg": 0,
+  "points_sharing_a_place": 53,
+  "seam_shading_normal_deg": {
+   "n": 53,
+   "median": 0.0,
+   "p90": 0.02,
+   "p99": 0.02,
+   "max": 0.02
+  },
+  "seam_pairs_over_5deg": 0,
+  "shading_normal_turn_deg_per_mm": {
+   "n": 243,
+   "median": 1.14,
+   "p90": 4.68,
+   "p99": 8.07,
+   "max": 9.27
+  },
+  "edge_mm": {
+   "n": 243,
+   "median": 9.03,
+   "p90": 12.73,
+   "p99": 15.51,
+   "max": 16.72
+  }
+ },
+ "mouth": {
+  "triangles": 564,
+  "area_mm2": {
+   "n": 564,
+   "median": 18.34,
+   "p90": 53.03,
+   "p99": 79.95,
+   "max": 94.6
+  },
+  "slivers_under_0.01mm2": 6,
+  "face_backward (own normal x < 0)": 2,
+  "wound_against_shading (all 3 corners)": 0,
+  "corner_shading_vs_own_normal_deg": {
+   "n": 1674,
+   "median": 7.12,
+   "p90": 24.01,
+   "p99": 38.82,
+   "max": 64.56
+  },
+  "dihedral_deg (own normals across shared edges)": {
+   "n": 783,
+   "median": 6.32,
+   "p90": 28.3,
+   "p99": 57.15,
+   "max": 81.85
+  },
+  "edges_over_30deg": 66,
+  "edges_over_60deg": 6,
+  "points_sharing_a_place": 166,
+  "seam_shading_normal_deg": {
+   "n": 166,
+   "median": 0.01,
+   "p90": 0.02,
+   "p99": 129.05,
+   "max": 164.78
+  },
+  "seam_pairs_over_5deg": 9,
+  "shading_normal_turn_deg_per_mm": {
+   "n": 1020,
+   "median": 1.34,
+   "p90": 6.27,
+   "p99": 15.54,
+   "max": 59.41
+  },
+  "edge_mm": {
+   "n": 1020,
+   "median": 6.98,
+   "p90": 12.22,
+   "p99": 16.72,
+   "max": 19.78
+  }
+ },
+ "cheek_to_jaw": {
+  "triangles": 277,
+  "area_mm2": {
+   "n": 277,
+   "median": 149.57,
+   "p90": 471.03,
+   "p99": 703.0,
+   "max": 927.73
+  },
+  "slivers_under_0.01mm2": 0,
+  "face_backward (own normal x < 0)": 2,
+  "wound_against_shading (all 3 corners)": 0,
+  "corner_shading_vs_own_normal_deg": {
+   "n": 831,
+   "median": 5.48,
+   "p90": 11.55,
+   "p99": 18.01,
+   "max": 86.81
+  },
+  "dihedral_deg (own normals across shared edges)": {
+   "n": 361,
+   "median": 4.44,
+   "p90": 12.89,
+   "p99": 23.9,
+   "max": 28.19
+  },
+  "edges_over_30deg": 0,
+  "edges_over_60deg": 0,
+  "points_sharing_a_place": 46,
+  "seam_shading_normal_deg": {
+   "n": 46,
+   "median": 0.0,
+   "p90": 0.02,
+   "p99": 0.02,
+   "max": 0.02
+  },
+  "seam_pairs_over_5deg": 0,
+  "shading_normal_turn_deg_per_mm": {
+   "n": 510,
+   "median": 0.44,
+   "p90": 0.9,
+   "p99": 1.51,
+   "max": 2.07
+  },
+  "edge_mm": {
+   "n": 510,
+   "median": 19.79,
+   "p90": 38.0,
+   "p99": 57.84,
+   "max": 185.48
+  }
+ },
+ "face": {
+  "triangles": 5291,
+  "area_mm2": {
+   "n": 5291,
+   "median": 24.65,
+   "p90": 140.97,
+   "p99": 475.99,
+   "max": 6175.24
+  },
+  "slivers_under_0.01mm2": 156,
+  "face_backward (own normal x < 0)": 1020,
+  "wound_against_shading (all 3 corners)": 126,
+  "corner_shading_vs_own_normal_deg": {
+   "n": 15507,
+   "median": 6.07,
+   "p90": 40.84,
+   "p99": 172.95,
+   "max": 179.94
+  },
+  "dihedral_deg (own normals across shared edges)": {
+   "n": 7653,
+   "median": 5.92,
+   "p90": 87.06,
+   "p99": 179.0,
+   "max": 180.0
+  },
+  "edges_over_30deg": 1272,
+  "edges_over_60deg": 916,
+  "points_sharing_a_place": 1410,
+  "seam_shading_normal_deg": {
+   "n": 1410,
+   "median": 0.01,
+   "p90": 0.02,
+   "p99": 141.71,
+   "max": 180.0
+  },
+  "seam_pairs_over_5deg": 93,
+  "shading_normal_turn_deg_per_mm": {
+   "n": 9125,
+   "median": 0.85,
+   "p90": 7.34,
+   "p99": 74.08,
+   "max": 512.55
+  },
+  "edge_mm": {
+   "n": 9125,
+   "median": 9.02,
+   "p90": 22.89,
+   "p99": 58.02,
+   "max": 204.78
+  }
+ },
+ "parting": {
+  "points_on_slivers": 14,
+  "span_z_mm": [
+   -55.9,
+   55.9
+  ],
+  "height_off_a_smooth_line_mm": {
+   "n": 14,
+   "median": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "max": 0.0
+  },
+  "depth_x_behind_lips_front_mm": {
+   "n": 14,
+   "median": 28.75,
+   "p90": 29.84,
+   "p99": 30.31,
+   "max": 30.31
+  },
+  "shading_normals (mean x,y,z)": [
+   0.413,
+   -0.27,
+   -0.0
+  ]
+ },
+ "middle_line": {
+  "points": 63,
+  "mean_abs_normal_z": 0.0039,
+  "max_abs_normal_z": 0.1484
+ }
+}

@@ -1,0 +1,172 @@
+{
+ "what": "round 29 TRIAL B, not installed",
+ "in": "out/work/king1/shape29/WA/king_left1.glb",
+ "in_sha256": "c35a0ebe0647e0fa5f334a8a0ddc5e2f1caa2c9b13619763dcd9bea005e7a28a",
+ "occlusion_on_open_faces": 175.0,
+ "settings": {
+  "near_m": [
+   0.008,
+   0.0015,
+   0.014
+  ],
+  "far_m": [
+   0.03,
+   0.004,
+   0.04
+  ],
+  "far_share": 0.65,
+  "spacing_m": 0.003,
+  "arm_m": 0.9
+ },
+ "hands": [
+  {
+   "side_z": 1,
+   "arm_triangles": 11377,
+   "arm_median_albedo": [
+    178.0,
+    147.0,
+    78.0
+   ],
+   "run_in_map_uv": [
+    [
+     0.04956,
+     0.89771
+    ],
+    [
+     0.04956,
+     0.92896
+    ]
+   ],
+   "run_texels": 130,
+   "run_cost": 6.57,
+   "run_occlusion_dark_to_open": [
+    84.0,
+    192.3
+   ],
+   "run_albedo_mean": [
+    188.2,
+    158.5,
+    84.5
+   ],
+   "run_roughness_metal_mean": [
+    70.5,
+    223.5
+   ],
+   "openness_q10_50_90": [
+    0.008,
+    0.072,
+    0.652
+   ],
+   "points_in_crease_share": 0.763,
+   "fist_by_area_before": {
+    "albedo": [
+     168.1,
+     140.6,
+     74.5
+    ],
+    "occlusion_q10_50_90": [
+     205.0,
+     205.0,
+     205.0
+    ],
+    "roughness": 107.5,
+    "metal": 230.0
+   },
+   "fist_by_area_after": {
+    "albedo": [
+     186.6,
+     157.0,
+     83.6
+    ],
+    "occlusion_q10_50_90": [
+     84.0,
+     91.0,
+     142.0
+    ],
+    "occlusion_mean": 101.2,
+    "roughness": 73.0,
+    "metal": 219.9
+   }
+  },
+  {
+   "side_z": -1,
+   "arm_triangles": 9021,
+   "arm_median_albedo": [
+    180.0,
+    150.0,
+    80.0
+   ],
+   "run_in_map_uv": [
+    [
+     0.04956,
+     0.89771
+    ],
+    [
+     0.04956,
+     0.92896
+    ]
+   ],
+   "run_texels": 130,
+   "run_cost": 6.09,
+   "run_occlusion_dark_to_open": [
+    84.0,
+    192.3
+   ],
+   "run_albedo_mean": [
+    188.2,
+    158.5,
+    84.5
+   ],
+   "run_roughness_metal_mean": [
+    70.5,
+    223.5
+   ],
+   "openness_q10_50_90": [
+    0.013,
+    0.102,
+    0.788
+   ],
+   "points_in_crease_share": 0.71,
+   "fist_by_area_before": {
+    "albedo": [
+     167.7,
+     140.4,
+     74.4
+    ],
+    "occlusion_q10_50_90": [
+     205.0,
+     205.0,
+     205.0
+    ],
+    "roughness": 93.4,
+    "metal": 230.0
+   },
+   "fist_by_area_after": {
+    "albedo": [
+     188.3,
+     158.5,
+     84.4
+    ],
+    "occlusion_q10_50_90": [
+     88.0,
+     91.0,
+     174.0
+    ],
+    "occlusion_mean": 108.2,
+    "roughness": 73.3,
+    "metal": 219.1
+   }
+  }
+ ],
+ "points_with_new_uv0": 6376,
+ "positions_normals_tangents_triangles_uv1_equal": true,
+ "uv0_elsewhere_equal": true,
+ "other_pieces_equal": true,
+ "body_skin_points_changed": 0,
+ "triangles": 58096,
+ "points": 36061,
+ "out": "out/work/king1/shape29/WAB/king_left1.glb",
+ "out_sha256": "78395d08c26ea05c2c46d9d7f631818a18a11b51a0e64c2704e39ea5b49f8ce2",
+ "out_bytes": 2808916,
+ "in_bytes": 2808916
+}

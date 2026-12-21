@@ -1,0 +1,33 @@
+== W against W+A, W+B (WB2), A+B (WAB) ==
+{"A": "k1_r28_W_look", "B": "k1_r29_WA_look", "size": [2720, 1530], "over4": 4324, "over12": 2995, "max": 203, "box_over12": [217, 454, 428, 557], "share_over12_pct": 0.072}
+{"A": "k1_r28_W_front", "B": "k1_r29_WA_front", "size": [2720, 1530], "over4": 6635, "over12": 4631, "max": 168, "box_over12": [1265, 575, 1461, 676], "share_over12_pct": 0.111}
+{"A": "k1_r29e_W", "B": "k1_r29e_WA", "size": [1360, 765], "over4": 510, "over12": 332, "max": 166, "box_over12": [659, 330, 723, 361], "share_over12_pct": 0.032}
+walk W vs WA, 20 frames: over4 mean 518 max 677; over12 mean 346 max 446 (share of frame mean 0.033%); largest 175; box of all over12: x 653..728, y 322..364
+{"A": "k1_r28_W_look", "B": "k1_r29_WB2_look", "size": [2720, 1530], "over4": 8265, "over12": 6914, "max": 92, "box_over12": [217, 454, 2100, 801], "share_over12_pct": 0.166}
+{"A": "k1_r29e_W", "B": "k1_r29e_WB2", "size": [1360, 765], "over4": 997, "over12": 805, "max": 62, "box_over12": [659, 330, 723, 366], "share_over12_pct": 0.077}
+walk W vs WB2, 20 frames: over4 mean 1040 max 1385; over12 mean 836 max 1122 (share of frame mean 0.080%); largest 71; box of all over12: x 653..728, y 322..368
+{"A": "k1_r28_W_look", "B": "k1_r29_WAB_look", "size": [2720, 1530], "over4": 8304, "over12": 6960, "max": 212, "box_over12": [217, 454, 2100, 801], "share_over12_pct": 0.167}
+{"A": "k1_r28_W_front", "B": "k1_r29_WAB_front", "size": [2720, 1530], "over4": 12883, "over12": 10713, "max": 168, "box_over12": [1265, 575, 1461, 695], "share_over12_pct": 0.257}
+{"A": "k1_r29e_W", "B": "k1_r29e_WAB", "size": [1360, 765], "over4": 1011, "over12": 790, "max": 166, "box_over12": [659, 330, 723, 366], "share_over12_pct": 0.076}
+walk W: 20 frames, seconds a frame mean 30.24, least 29.3, most 32.9
+  W look: {'codeHash': 'fbff34ff379e2e025d08bc67ccb4edc068b482248c40ae35a3e0dab8b33ce868', 'samples': 16, 'drawSeconds': 177.28, 'loadSeconds': 6.92}
+  W front: {'samples': 16, 'codeHash': 'fbff34ff379e2e025d08bc67ccb4edc068b482248c40ae35a3e0dab8b33ce868', 'drawSeconds': 67.32005638498231}
+walk WA: 20 frames, seconds a frame mean 30.71, least 29.6, most 32.8
+  WA look: {'codeHash': 'c27731fd606e8ab28e535bc1a097114b2e82d058edfcf0e08330da13683ce067', 'samples': 16, 'drawSeconds': 174.01, 'loadSeconds': 5.14}
+  WA front: {'samples': 16, 'codeHash': 'c27731fd606e8ab28e535bc1a097114b2e82d058edfcf0e08330da13683ce067', 'drawSeconds': 75.60448147999705}
+walk WB2: 20 frames, seconds a frame mean 31.04, least 29.8, most 35.9
+  WB2 look: {'codeHash': 'cb075ac03851a6b0af139c14c6a98ea2f47d576f4576ddcf793898a43eadfbee', 'samples': 16, 'drawSeconds': 175.71, 'loadSeconds': 5.08}
+  WAB look: {'codeHash': 'c4b8290a3c6ba6ab450450c76724fe7669d5e6012892856cbcd25b4864976af6', 'samples': 16, 'drawSeconds': 179.52, 'loadSeconds': 5.57}
+  WAB front: {'samples': 16, 'codeHash': 'c4b8290a3c6ba6ab450450c76724fe7669d5e6012892856cbcd25b4864976af6', 'drawSeconds': 67.49846640101168}
+
+== C against W (round 28's controls; eye frame this round's) ==
+{"A": "k1_r28_C_look", "B": "k1_r28_W_look", "size": [2720, 1530], "over4": 12007, "over12": 9278, "max": 211, "box_over12": [212, 422, 2100, 801], "share_over12_pct": 0.223}
+{"A": "k1_r28_C_front", "B": "k1_r28_W_front", "size": [2720, 1530], "over4": 20678, "over12": 16296, "max": 197, "box_over12": [1252, 543, 1474, 700], "share_over12_pct": 0.392}
+{"A": "k1_r29e_C", "B": "k1_r29e_W", "size": [1360, 765], "over4": 1414, "over12": 1109, "max": 185, "box_over12": [656, 319, 723, 367], "share_over12_pct": 0.107}
+walk C vs W, 20 frames: over4 mean 1465 max 1960; over12 mean 1119 max 1448 (share of frame mean 0.108%); largest 188; box of all over12: x 649..830, y 309..451
+walk C: 20 frames, seconds a frame mean 30.55, least 29.4, most 33.1
+  C look: {'codeHash': '968ad17fdd0698ba3492cd053ba754d96649f96f250f3c5417b34bc6c2749a51', 'samples': 16, 'drawSeconds': 177.98, 'loadSeconds': 6.27}
+  C front: {'samples': 16, 'codeHash': '968ad17fdd0698ba3492cd053ba754d96649f96f250f3c5417b34bc6c2749a51', 'drawSeconds': 71.5830631799763}
+walk W: 20 frames, seconds a frame mean 30.24, least 29.3, most 32.9
+  W look: {'codeHash': 'fbff34ff379e2e025d08bc67ccb4edc068b482248c40ae35a3e0dab8b33ce868', 'samples': 16, 'drawSeconds': 177.28, 'loadSeconds': 6.92}
+  W front: {'samples': 16, 'codeHash': 'fbff34ff379e2e025d08bc67ccb4edc068b482248c40ae35a3e0dab8b33ce868', 'drawSeconds': 67.32005638498231}

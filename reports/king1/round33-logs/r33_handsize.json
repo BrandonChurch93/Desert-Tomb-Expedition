@@ -1,0 +1,71 @@
+{
+ "R25 installed": {
+  "near fist": {
+   "points": 3188,
+   "extents_mm_along_own_axes": [
+    373,
+    273,
+    214
+   ]
+  },
+  "far fist": {
+   "points": 3188,
+   "extents_mm_along_own_axes": [
+    367,
+    279,
+    221
+   ]
+  },
+  "far_over_near": [
+   0.98,
+   1.02,
+   1.03
+  ]
+ },
+ "best R32 (H3e)": {
+  "near fist": {
+   "points": 3188,
+   "extents_mm_along_own_axes": [
+    268,
+    218,
+    194
+   ]
+  },
+  "far fist": {
+   "points": 3188,
+   "extents_mm_along_own_axes": [
+    288,
+    248,
+    194
+   ]
+  },
+  "far_over_near": [
+   1.07,
+   1.14,
+   1.0
+  ]
+ },
+ "candidate F": {
+  "near fist": {
+   "points": 3188,
+   "extents_mm_along_own_axes": [
+    268,
+    218,
+    194
+   ]
+  },
+  "far fist": {
+   "points": 3188,
+   "extents_mm_along_own_axes": [
+    328,
+    261,
+    196
+   ]
+  },
+  "far_over_near": [
+   1.22,
+   1.2,
+   1.01
+  ]
+ }
+}

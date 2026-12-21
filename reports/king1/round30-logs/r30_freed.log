@@ -1,0 +1,36 @@
+== round 30: copies in attach/ removed to keep the disk reserve; each has a byte-identical twin that stays (sha256 equal, checked at removal)
+k1_r23_final_clay_front.png 5721207 22112af78ba51cc188122ad662819eca731a7d9394f8da0b822f01fdeb23130a twin ../stills/k1_r23f_clay_front.png
+k1_r23_final_clay_hands.png 1323829 149ec634d9e9bd8229f97025cd6fb2156e7de11b8639662da8a2f6e3745e7a31 twin ../stills/k1_r23f_clay_hands.png
+k1_r23_final_front.png 6106751 14b4a6675b6ca6495a72b9c2974a97dd952299a939e4ef04410241d990840d71 twin ../stills/k1_r23f_front.png
+k1_r23_final_head.png 4219267 64877265bc3c55427c3c6fab27daa8cfcdfd72ba2ee34897c9c700bba671a7f4 twin ../stills/k1_r23f_head.png
+k1_r23_final_look.png 5691412 47683c4b130ea9b2cadf1461f44bffa6142718ac642d474a17f55e40970082ee twin ../stills/k1_r23f_look.png
+== round 30: byte-identical twins from closed rounds joined as hard links (every path keeps its bytes; nothing removed); sha256 equal before and after
+king1/ftrial/H45/king_left1_albedo.png 3866105 67af682d9d7ca2a5745a729be17e7468cf616183e1ca5527893db6d8f88bb8b1 = king1/ftrial/H/king_left1_albedo.png
+king1/ftrial/N/king_left1_albedo.png 3866105 67af682d9d7ca2a5745a729be17e7468cf616183e1ca5527893db6d8f88bb8b1 = king1/ftrial/H/king_left1_albedo.png
+king1/ftrial/R/king_left1_albedo.png 3866105 67af682d9d7ca2a5745a729be17e7468cf616183e1ca5527893db6d8f88bb8b1 = king1/ftrial/H/king_left1_albedo.png
+king1/ftrial/H/king_left1_normal.png 2721558 59bfe35d103f22a3ac6a90af1f642a766fb9e1f0c93170f14c7bac8baec104f4 = king1/ftrial/C/king_left1_normal.png
+king1/ftrial/H45/king_left1_normal.png 2721558 59bfe35d103f22a3ac6a90af1f642a766fb9e1f0c93170f14c7bac8baec104f4 = king1/ftrial/C/king_left1_normal.png
+king1/ftrial/R/king_left1_normal.png 2721558 59bfe35d103f22a3ac6a90af1f642a766fb9e1f0c93170f14c7bac8baec104f4 = king1/ftrial/C/king_left1_normal.png
+king1/ftrial/N/king_left1_normal.png 2682323 d9cd5ee5f3d758f6539762f563779164d903d18339ef570637a529e6e8e86db0 = king1/ftrial/A/king_left1_normal.png
+king1/ftrial/C/king_left1_albedo.png 3835418 83b3a02c816a7a3299228dc5742dd54de004499c2bb70fcd2eb58ee5a650d5aa = king1/ftrial/A/king_left1_albedo.png
+king1/satin26/S45/king_left1_albedo.png 3819942 a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685 = king1/orig_maps/king_left1_albedo.png
+king1/satin26/S52/king_left1_albedo.png 3819942 a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685 = king1/orig_maps/king_left1_albedo.png
+king1/shape27/SS/king_left1_albedo.png 3819942 a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685 = king1/orig_maps/king_left1_albedo.png
+king1/shape27/SS0/king_left1_albedo.png 3819942 a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685 = king1/orig_maps/king_left1_albedo.png
+king1/shape27/SS1/king_left1_albedo.png 3819942 a0848a6836a1c4ff84784f1c5fb3f13f0a0fb9dcae6a0581a80ab87488647685 = king1/orig_maps/king_left1_albedo.png
+king1/satin26/S45/king_left1_normal.png 2679484 f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc = king1/orig_maps/king_left1_normal.png
+king1/satin26/S52/king_left1_normal.png 2679484 f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc = king1/orig_maps/king_left1_normal.png
+king1/shape27/SS/king_left1_normal.png 2679484 f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc = king1/orig_maps/king_left1_normal.png
+king1/shape27/SS0/king_left1_normal.png 2679484 f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc = king1/orig_maps/king_left1_normal.png
+king1/shape27/SS1/king_left1_normal.png 2679484 f115a538230f7cadf7147ea3f7c95ee53fd5c937c23858f7eec80fcc9b29e8dc = king1/orig_maps/king_left1_normal.png
+king1/shape29/WB/king_left1.glb 2808916 4d1a5c92f7aa720f71011269c71bd23b4dc9db427a8607b300e5450ee0510b06 = king1/shape29/Bt175/king_left1.glb
+king1/shape27/SS0/king_left1.glb 2808912 270e2952cff94f102170163a97962938f17e1b297f3be51118e47fd2e43a540a = king1/shape27/S0/king_left1.glb
+stills/k1_r21g_clay_close.png 4606700 0d6a5fc7919dd0b8bf1cf8afd231b353f65378fd59936d4c417f3824c30741a4 = stills/k1_r21f_clay_close.png
+stills/k1_r21g_clay_front.png 5725262 86903104a8c19641c18c6c2593fed5593691f0237976b72567af9d3d073b99fb = stills/k1_r21f_clay_front.png
+stills/k1_u10_front.png 6046844 48651dae3b8a7ea3be58cc1df4923562f8472a3640a8a3c43b8e9d696815d24b = stills/k1_r19f_front.png
+stills/k1_r27_C_head.png 4220701 7ba1d07a839953f1fcf5eb9473a6e451f47c6be744f668d64aa17ea70d032e9d = stills/k1_r26o_head.png
+stills/k1_r21g_clay_body34.png 5929478 45248e0327a98eaf7f361eef1243f17e8fb7950752f0597f2299f4e103fc9bee = stills/k1_r21f_clay_body34.png
+stills/king3_world_face_r17b.png 3173363 1c0b8f1efeb6511f2c4fe45453f84ada2ea4243973a22ebc9fc0b80618ac34a2 = stills/king3_world_face_r17.png
+stills/k1_s5_front.png 6076232 aebf6cab8dabd4422a6cb285a9d47e7a8363089ca937c60e5f9675f0ecd83828 = stills/k1_r21f_front.png
+stills/k1_r21g_clay_head34.png 3787503 678609775c219a7344c0338c86bde4e42f1e967f605f103444201856f9afa1a3 = stills/k1_r21f_clay_head34.png
+stills/king3_world_face_r17b.png made its own file again (not King 1's; sha256 1c0b8f1efeb6511f2c4fe45453f84ada2ea4243973a22ebc9fc0b80618ac34a2)

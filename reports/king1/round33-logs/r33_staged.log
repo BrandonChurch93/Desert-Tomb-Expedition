@@ -1,0 +1,155 @@
+== 10:01:40 staged for: King 1 round 33: checkpoint 1; handbuild_king1.py gains back_rise (off by default, H3e reproduced byte for byte)
+M 19426 pipeline/kings/king1/handbuild_king1.py
+A 1478 reports/king1/round33-hb1.md
+pushed c001394d; remote c001394d; main 9cb5c2e9 10:01:45
+== 10:01:57 staged for: King 1 round 33: checkpoint 1 shortened under 250 words
+M 1417 reports/king1/round33-hb1.md
+pushed 81c57ec7; remote 81c57ec7; main 9cb5c2e9 10:02:01
+== 10:16:27 staged for: King 1 round 33 checkpoint 2: candidate F (far hand only) beside installed R25 and best R32 at unforced views; tool parameters, logs
+M 19927 pipeline/kings/king1/handbuild_king1.py
+A 1376 reports/king1/round33-hb2.md
+A 5021 reports/king1/round33-logs/F1_far_hand.json
+A 528 reports/king1/round33-logs/F1_graft.log
+A 5022 reports/king1/round33-logs/F1_handbuild.log
+A 3991 reports/king1/round33-logs/F1_seen.json
+A 4997 reports/king1/round33-logs/F2_far_hand.json
+A 528 reports/king1/round33-logs/F2_graft.log
+A 4998 reports/king1/round33-logs/F2_handbuild.log
+A 1685 reports/king1/round33-logs/F3M2_eq_to_WH3eM2.json
+A 531 reports/king1/round33-logs/F3M2_handover.json
+A 5036 reports/king1/round33-logs/F3_far_hand.json
+A 528 reports/king1/round33-logs/F3_graft.log
+A 5037 reports/king1/round33-logs/F3_handbuild.log
+A 3992 reports/king1/round33-logs/F3_seen.json
+A 1540 reports/king1/round33-logs/budget_r33.log
+A 2620 reports/king1/round33-logs/cams33.mjs
+A 1985 reports/king1/round33-logs/clay32.py
+A 383 reports/king1/round33-logs/clay_Fd.json
+A 766 reports/king1/round33-logs/comp30.py
+A 1483 reports/king1/round33-logs/crop33.py
+A 1913 reports/king1/round33-logs/eq33.py
+A 1196 reports/king1/round33-logs/far33.sh
+A 3328 reports/king1/round33-logs/fist30.py
+A 3346 reports/king1/round33-logs/fistgaps_Fd.json
+A 681 reports/king1/round33-logs/gates33.sh
+A 965 reports/king1/round33-logs/gatesmd33.sh
+A 2105 reports/king1/round33-logs/gitpush33.sh
+A 2236 reports/king1/round33-logs/graft33.py
+A 798 reports/king1/round33-logs/h3e_params.json
+A 2680 reports/king1/round33-logs/handover31.py
+A 3028 reports/king1/round33-logs/hide33.py
+A 1260 reports/king1/round33-logs/logs33.sh
+A 1608 reports/king1/round33-logs/meas33.py
+A 2445 reports/king1/round33-logs/prev33.py
+A 3350 reports/king1/round33-logs/prevz33.py
+A 811 reports/king1/round33-logs/push33.sh
+A 12088 reports/king1/round33-logs/r33_fist.json
+A 556 reports/king1/round33-logs/r33_queue.txt
+A 1153 reports/king1/round33-logs/r33_room.log
+A 24318 reports/king1/round33-logs/r33_seen_sweep.json
+A 451 reports/king1/round33-logs/r33_staged.log
+A 2379 reports/king1/round33-logs/r33chain.sh
+A 6545 reports/king1/round33-logs/seen33.py
+A 776 reports/king1/round33-logs/still_k1_r33_C_p1.json
+A 775 reports/king1/round33-logs/still_k1_r33_C_p2.json
+A 784 reports/king1/round33-logs/still_k1_r33_C_t1.json
+A 784 reports/king1/round33-logs/still_k1_r33_C_t2.json
+A 782 reports/king1/round33-logs/still_k1_r33_Cclay_p2.json
+A 790 reports/king1/round33-logs/still_k1_r33_Cclay_t1.json
+A 777 reports/king1/round33-logs/still_k1_r33_F_p1.json
+A 777 reports/king1/round33-logs/still_k1_r33_F_p2.json
+A 785 reports/king1/round33-logs/still_k1_r33_F_t1.json
+A 785 reports/king1/round33-logs/still_k1_r33_F_t2.json
+A 782 reports/king1/round33-logs/still_k1_r33_Fclay_p2.json
+A 780 reports/king1/round33-logs/still_k1_r33_Td_p1.json
+A 778 reports/king1/round33-logs/still_k1_r33_Td_p2.json
+A 788 reports/king1/round33-logs/still_k1_r33_Td_t1.json
+A 788 reports/king1/round33-logs/still_k1_r33_Td_t2.json
+A 783 reports/king1/round33-logs/still_k1_r33_Tdclay_p2.json
+A 791 reports/king1/round33-logs/still_k1_r33_Tdclay_t1.json
+A 3347 reports/king1/round33-logs/tool_Fd.log
+pushed 076561b2; remote 076561b2; main 9cb5c2e9 10:16:35
+== 10:28:14 staged for: King 1 round 33 checkpoint 3: all views drawn, notes, measures of the far hand's darkness in gold, logs
+A 1384 reports/king1/round33-hb3.md
+A 2612 reports/king1/round33-logs/above33.py
+A 2635 reports/king1/round33-logs/asked33.md
+A 3249 reports/king1/round33-logs/azim33.py
+M 1832 reports/king1/round33-logs/budget_r33.log
+A 884 reports/king1/round33-logs/cells33.py
+A 4009 reports/king1/round33-logs/facing33.py
+M 975 reports/king1/round33-logs/gates33.sh
+M 1629 reports/king1/round33-logs/logs33.sh
+A 2444 reports/king1/round33-logs/orm33.py
+A 2000 reports/king1/round33-logs/proofs33_raw.txt
+A 1675 reports/king1/round33-logs/r33_above.json
+A 6444 reports/king1/round33-logs/r33_azim.json
+A 1272 reports/king1/round33-logs/r33_cells.log
+A 13824 reports/king1/round33-logs/r33_facing_Fplain_C.json
+A 16574 reports/king1/round33-logs/r33_facing_Td_F.json
+A 6137 reports/king1/round33-logs/r33_fist_F.json
+A 3100 reports/king1/round33-logs/r33_fist_Fplain.json
+A 3079 reports/king1/round33-logs/r33_fist_clayC.json
+A 3083 reports/king1/round33-logs/r33_fist_clayF.json
+A 3087 reports/king1/round33-logs/r33_fist_clayTd.json
+A 857 reports/king1/round33-logs/r33_handsize.json
+A 338 reports/king1/round33-logs/r33_hide_F3.log
+A 338 reports/king1/round33-logs/r33_hide_R32.log
+A 36 reports/king1/round33-logs/r33_maps_TdFd.json
+A 4895 reports/king1/round33-logs/r33_orm.json
+M 645 reports/king1/round33-logs/r33_queue.txt
+M 3040 reports/king1/round33-logs/r33_room.log
+M 3750 reports/king1/round33-logs/r33_staged.log
+A 790 reports/king1/round33-logs/still_k1_r33_Fclay_t1.json
+A 782 reports/king1/round33-logs/still_k1_r33_Fplain_p2.json
+A 791 reports/king1/round33-logs/still_k1_r33_Fplain_t1.json
+A 9655 reports/king1/round33-notes.md
+pushed bfcc2dc5; remote bfcc2dc5; main 9cb5c2e9 10:28:19
+== 10:32:49 staged for: King 1 round 33 checkpoint 4: where the far hand's darkness sits (baked torch light), notes corrected, logs
+A 1421 reports/king1/round33-hb4.md
+A 3454 reports/king1/round33-logs/lm33.py
+A 3233 reports/king1/round33-logs/lmdir33.py
+A 3174 reports/king1/round33-logs/lmstill33.py
+M 1705 reports/king1/round33-logs/logs33.sh
+A 9024 reports/king1/round33-logs/r33_lm.json
+A 4084 reports/king1/round33-logs/r33_lmdir.json
+A 5452 reports/king1/round33-logs/r33_lmstill.json
+M 5566 reports/king1/round33-logs/r33_staged.log
+M 12340 reports/king1/round33-notes.md
+pushed 6f74ebc4; remote 6f74ebc4; main 9cb5c2e9 10:32:53
+== 10:45:59 staged for: King 1 round 33 checkpoint 5: light test (test only) on the far hand, gates run again with one still-fresh failure kept, notes, logs
+A 1406 reports/king1/round33-hb5.md
+A 902 reports/king1/round33-logs/Flit_lit.json
+A 904 reports/king1/round33-logs/Tlit_lit.json
+M 2255 reports/king1/round33-logs/budget_r33.log
+A 1444 reports/king1/round33-logs/commits33.sh
+A 4840 reports/king1/round33-logs/details33.py
+A 138 reports/king1/round33-logs/gate_r33_fresh_rerun.sum
+A 243 reports/king1/round33-logs/gate_r33_summary_first.log
+A 243 reports/king1/round33-logs/gate_r33_summary_second.log
+M 1925 reports/king1/round33-logs/gatesmd33.sh
+A 3215 reports/king1/round33-logs/lit33.py
+M 1968 reports/king1/round33-logs/logs33.sh
+M 2399 reports/king1/round33-logs/proofs33_raw.txt
+M 1693 reports/king1/round33-logs/r33_cells.log
+A 9234 reports/king1/round33-logs/r33_fist_Flit.json
+A 999 reports/king1/round33-logs/r33_lmstill_Flit.json
+A 83 reports/king1/round33-logs/r33_queue2.txt
+M 4468 reports/king1/round33-logs/r33_room.log
+M 6203 reports/king1/round33-logs/r33_staged.log
+A 2484 reports/king1/round33-logs/r33chain2.sh
+A 780 reports/king1/round33-logs/still_k1_r33_Flit_p2.json
+A 789 reports/king1/round33-logs/still_k1_r33_Flit_t1.json
+M 15215 reports/king1/round33-notes.md
+pushed 25f3b149; remote 25f3b149; main 9cb5c2e9 10:46:04
+== 10:48:29 staged for: King 1 round 33 final: far hand isolated, candidate F beside R25 and R32, cause of its darkness in gold tested, failures kept; details, notes, logs
+A 111351 reports/king1/round33-details.md
+A 1538 reports/king1/round33-final.md
+M 3261 reports/king1/round33-logs/asked33.md
+M 1690 reports/king1/round33-logs/commits33.sh
+A 1865 reports/king1/round33-logs/final33.sh
+A 1452 reports/king1/round33-logs/final33_tpl.md
+A 1889 reports/king1/round33-logs/gate_r33_fresh_fail.log
+M 2018 reports/king1/round33-logs/logs33.sh
+M 7557 reports/king1/round33-logs/r33_staged.log
+M 15456 reports/king1/round33-notes.md
+pushed 2bf5963d; remote 2bf5963d; main 9cb5c2e9 10:48:32

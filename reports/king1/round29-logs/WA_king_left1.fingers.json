@@ -1,0 +1,1149 @@
+{
+ "what": "round 29 TRIAL A, not installed",
+ "in": "out/work/king1/shape28/W/king_left1.glb",
+ "in_sha256": "795e0d41c198c542c3efcfb402b8b1f7ec7c16b4ee4ead5e340f1cb9a54e1387",
+ "strength": 1.0,
+ "settings": {
+  "thickness": [
+   1.0,
+   1.07,
+   0.96,
+   0.78
+  ],
+  "fan_deg": [
+   3.0,
+   1.0,
+   -1.0,
+   -4.0
+  ],
+  "arc_out_mm": [
+   -5.0,
+   3.0,
+   0.0,
+   -13.0
+  ],
+  "arc_front_mm": [
+   0.0,
+   5.0,
+   2.0,
+   -6.0
+  ],
+  "knuckle_at_rad": [
+   0.7,
+   0.86,
+   0.78,
+   0.6
+  ],
+  "knuckle_crease_pad_mm": [
+   8.0,
+   4.0,
+   5.0
+  ],
+  "thin_shown": 0.12,
+  "hold_mm": [
+   12.0,
+   40.0
+  ],
+  "thumb_taper_knuckle_mm_joint_bend_deg": [
+   0.24,
+   7.0,
+   0.07,
+   8.0
+  ]
+ },
+ "hands": [
+  {
+   "side_z": 1,
+   "stack_line": [
+    -0.1257,
+    0.9637,
+    0.2357
+   ],
+   "away_from_palm": [
+    0.4187,
+    -0.1639,
+    0.8932
+   ],
+   "toward_viewer": [
+    0.8994,
+    0.2109,
+    -0.3829
+   ],
+   "overlap_share_kept": 0.7639,
+   "finger_thickness_mm": [
+    [
+     57.9,
+     58.8,
+     58.3,
+     55.9
+    ],
+    [
+     54.9,
+     60.5,
+     54.9,
+     45.5
+    ]
+   ],
+   "finger_steps_mm": [
+    [
+     43.9,
+     44.4,
+     44.7
+    ],
+    [
+     46.2,
+     45.4,
+     38.0
+    ]
+   ],
+   "fist_along_rod_m": [
+    0.2532,
+    0.2427
+   ],
+   "fist_top_along_rod_m": [
+    -0.0726,
+    -0.0832
+   ],
+   "fist_box_m": {
+    "before": [
+     [
+      -3.6823,
+      -0.8306,
+      -75.4135
+     ],
+     [
+      -3.4542,
+      -0.5532,
+      -75.158
+     ]
+    ],
+    "after": [
+     [
+      -3.6823,
+      -0.8306,
+      -75.4135
+     ],
+     [
+      -3.458,
+      -0.5593,
+      -75.161
+     ]
+    ]
+   },
+   "thumb_length_m": [
+    0.258,
+    0.2548
+   ],
+   "rod_radius_mm": 8.9,
+   "contact": {
+    "index|middle": {
+     "before": {
+      "points_inside": 95,
+      "deepest_mm": 6.2,
+      "nearest_points_mm": 1.6
+     },
+     "after": {
+      "points_inside": 41,
+      "deepest_mm": 4.6,
+      "nearest_points_mm": 1.3
+     }
+    },
+    "index|ring": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 42.3
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 46.8
+     }
+    },
+    "index|little": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 90.3
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 91.0
+     }
+    },
+    "index|thumb": {
+     "before": {
+      "points_inside": 248,
+      "deepest_mm": 34.6,
+      "nearest_points_mm": 1.5
+     },
+     "after": {
+      "points_inside": 274,
+      "deepest_mm": 37.8,
+      "nearest_points_mm": 2.1
+     }
+    },
+    "index|block1": {
+     "before": {
+      "points_inside": 19,
+      "deepest_mm": 12.0,
+      "nearest_points_mm": 5.1
+     },
+     "after": {
+      "points_inside": 15,
+      "deepest_mm": 10.1,
+      "nearest_points_mm": 3.8
+     }
+    },
+    "index|block2": {
+     "before": {
+      "points_inside": 181,
+      "deepest_mm": 45.4,
+      "nearest_points_mm": 3.2
+     },
+     "after": {
+      "points_inside": 193,
+      "deepest_mm": 43.9,
+      "nearest_points_mm": 3.0
+     }
+    },
+    "index|block3": {
+     "before": {
+      "points_inside": 293,
+      "deepest_mm": 34.6,
+      "nearest_points_mm": 1.3
+     },
+     "after": {
+      "points_inside": 289,
+      "deepest_mm": 33.5,
+      "nearest_points_mm": 2.2
+     }
+    },
+    "middle|ring": {
+     "before": {
+      "points_inside": 92,
+      "deepest_mm": 6.2,
+      "nearest_points_mm": 1.1
+     },
+     "after": {
+      "points_inside": 51,
+      "deepest_mm": 6.3,
+      "nearest_points_mm": 0.8
+     }
+    },
+    "middle|little": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 42.3
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 38.7
+     }
+    },
+    "middle|thumb": {
+     "before": {
+      "points_inside": 20,
+      "deepest_mm": 7.2,
+      "nearest_points_mm": 3.4
+     },
+     "after": {
+      "points_inside": 117,
+      "deepest_mm": 19.3,
+      "nearest_points_mm": 1.4
+     }
+    },
+    "middle|block1": {
+     "before": {
+      "points_inside": 85,
+      "deepest_mm": 34.4,
+      "nearest_points_mm": 5.3
+     },
+     "after": {
+      "points_inside": 84,
+      "deepest_mm": 35.4,
+      "nearest_points_mm": 6.7
+     }
+    },
+    "middle|block2": {
+     "before": {
+      "points_inside": 220,
+      "deepest_mm": 58.2,
+      "nearest_points_mm": 1.2
+     },
+     "after": {
+      "points_inside": 226,
+      "deepest_mm": 59.9,
+      "nearest_points_mm": 3.1
+     }
+    },
+    "middle|block3": {
+     "before": {
+      "points_inside": 303,
+      "deepest_mm": 38.4,
+      "nearest_points_mm": 1.3
+     },
+     "after": {
+      "points_inside": 292,
+      "deepest_mm": 41.8,
+      "nearest_points_mm": 2.5
+     }
+    },
+    "ring|little": {
+     "before": {
+      "points_inside": 87,
+      "deepest_mm": 6.2,
+      "nearest_points_mm": 1.1
+     },
+     "after": {
+      "points_inside": 57,
+      "deepest_mm": 7.1,
+      "nearest_points_mm": 1.6
+     }
+    },
+    "ring|thumb": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 39.3
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 25.2
+     }
+    },
+    "ring|block1": {
+     "before": {
+      "points_inside": 83,
+      "deepest_mm": 34.4,
+      "nearest_points_mm": 4.2
+     },
+     "after": {
+      "points_inside": 95,
+      "deepest_mm": 37.9,
+      "nearest_points_mm": 3.5
+     }
+    },
+    "ring|block2": {
+     "before": {
+      "points_inside": 222,
+      "deepest_mm": 57.1,
+      "nearest_points_mm": 0.9
+     },
+     "after": {
+      "points_inside": 228,
+      "deepest_mm": 57.0,
+      "nearest_points_mm": 3.2
+     }
+    },
+    "ring|block3": {
+     "before": {
+      "points_inside": 314,
+      "deepest_mm": 36.6,
+      "nearest_points_mm": 0.6
+     },
+     "after": {
+      "points_inside": 292,
+      "deepest_mm": 42.4,
+      "nearest_points_mm": 2.5
+     }
+    },
+    "little|thumb": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 87.1
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 66.8
+     }
+    },
+    "little|block1": {
+     "before": {
+      "points_inside": 58,
+      "deepest_mm": 27.7,
+      "nearest_points_mm": 3.9
+     },
+     "after": {
+      "points_inside": 109,
+      "deepest_mm": 37.5,
+      "nearest_points_mm": 3.5
+     }
+    },
+    "little|block2": {
+     "before": {
+      "points_inside": 187,
+      "deepest_mm": 42.1,
+      "nearest_points_mm": 3.0
+     },
+     "after": {
+      "points_inside": 252,
+      "deepest_mm": 42.0,
+      "nearest_points_mm": 3.0
+     }
+    },
+    "little|block3": {
+     "before": {
+      "points_inside": 319,
+      "deepest_mm": 30.9,
+      "nearest_points_mm": 2.0
+     },
+     "after": {
+      "points_inside": 333,
+      "deepest_mm": 35.1,
+      "nearest_points_mm": 1.2
+     }
+    },
+    "thumb|block1": {
+     "before": {
+      "points_inside": 19,
+      "deepest_mm": 11.6,
+      "nearest_points_mm": 4.4
+     },
+     "after": {
+      "points_inside": 28,
+      "deepest_mm": 12.2,
+      "nearest_points_mm": 3.1
+     }
+    },
+    "thumb|block2": {
+     "before": {
+      "points_inside": 110,
+      "deepest_mm": 48.9,
+      "nearest_points_mm": 4.4
+     },
+     "after": {
+      "points_inside": 134,
+      "deepest_mm": 51.2,
+      "nearest_points_mm": 3.8
+     }
+    },
+    "thumb|block3": {
+     "before": {
+      "points_inside": 96,
+      "deepest_mm": 29.7,
+      "nearest_points_mm": 3.1
+     },
+     "after": {
+      "points_inside": 130,
+      "deepest_mm": 37.8,
+      "nearest_points_mm": 2.9
+     }
+    },
+    "block1|block2": {
+     "before": {
+      "points_inside": 168,
+      "deepest_mm": 49.4,
+      "nearest_points_mm": 4.8
+     },
+     "after": {
+      "points_inside": 168,
+      "deepest_mm": 49.4,
+      "nearest_points_mm": 4.8
+     }
+    },
+    "block1|block3": {
+     "before": {
+      "points_inside": 71,
+      "deepest_mm": 30.9,
+      "nearest_points_mm": 4.4
+     },
+     "after": {
+      "points_inside": 71,
+      "deepest_mm": 30.9,
+      "nearest_points_mm": 4.4
+     }
+    },
+    "block2|block3": {
+     "before": {
+      "points_inside": 173,
+      "deepest_mm": 56.6,
+      "nearest_points_mm": 3.9
+     },
+     "after": {
+      "points_inside": 173,
+      "deepest_mm": 56.6,
+      "nearest_points_mm": 3.9
+     }
+    },
+    "rod surface|index": {
+     "before": {
+      "points_inside": 98,
+      "of": 160,
+      "deepest_mm": 22.4
+     },
+     "after": {
+      "points_inside": 98,
+      "of": 160,
+      "deepest_mm": 20.2
+     }
+    },
+    "rod surface|middle": {
+     "before": {
+      "points_inside": 18,
+      "of": 160,
+      "deepest_mm": 4.1
+     },
+     "after": {
+      "points_inside": 20,
+      "of": 160,
+      "deepest_mm": 4.3
+     }
+    },
+    "rod surface|ring": {
+     "before": {
+      "points_inside": 35,
+      "of": 160,
+      "deepest_mm": 9.1
+     },
+     "after": {
+      "points_inside": 33,
+      "of": 160,
+      "deepest_mm": 9.4
+     }
+    },
+    "rod surface|little": {
+     "before": {
+      "points_inside": 0,
+      "of": 160,
+      "deepest_mm": 0.0
+     },
+     "after": {
+      "points_inside": 0,
+      "of": 160,
+      "deepest_mm": 0.0
+     }
+    },
+    "rod surface|thumb": {
+     "before": {
+      "points_inside": 64,
+      "of": 160,
+      "deepest_mm": 22.0
+     },
+     "after": {
+      "points_inside": 63,
+      "of": 160,
+      "deepest_mm": 20.1
+     }
+    },
+    "rod surface|block1": {
+     "before": {
+      "points_inside": 123,
+      "of": 160,
+      "deepest_mm": 52.0
+     },
+     "after": {
+      "points_inside": 123,
+      "of": 160,
+      "deepest_mm": 52.0
+     }
+    },
+    "rod surface|block2": {
+     "before": {
+      "points_inside": 133,
+      "of": 160,
+      "deepest_mm": 53.2
+     },
+     "after": {
+      "points_inside": 133,
+      "of": 160,
+      "deepest_mm": 53.2
+     }
+    },
+    "rod surface|block3": {
+     "before": {
+      "points_inside": 139,
+      "of": 160,
+      "deepest_mm": 45.1
+     },
+     "after": {
+      "points_inside": 139,
+      "of": 160,
+      "deepest_mm": 45.1
+     }
+    }
+   },
+   "pairs_touching_before": 30,
+   "pairs_touching_before_and_after": 30,
+   "pairs_lost": []
+  },
+  {
+   "side_z": -1,
+   "stack_line": [
+    -0.4704,
+    0.8289,
+    -0.3027
+   ],
+   "away_from_palm": [
+    0.6486,
+    0.0922,
+    -0.7555
+   ],
+   "toward_viewer": [
+    0.5983,
+    0.5517,
+    0.581
+   ],
+   "overlap_share_kept": 0.8394,
+   "finger_thickness_mm": [
+    [
+     52.1,
+     52.7,
+     52.3,
+     51.5
+    ],
+    [
+     50.1,
+     54.7,
+     50.5,
+     42.8
+    ]
+   ],
+   "finger_steps_mm": [
+    [
+     43.6,
+     43.9,
+     44.1
+    ],
+    [
+     45.5,
+     44.7,
+     37.9
+    ]
+   ],
+   "fist_along_rod_m": [
+    0.2407,
+    0.2388
+   ],
+   "fist_top_along_rod_m": [
+    -0.1137,
+    -0.1156
+   ],
+   "fist_box_m": {
+    "before": [
+     [
+      -3.494,
+      -0.8626,
+      -75.6497
+     ],
+     [
+      -3.2233,
+      -0.5683,
+      -75.4059
+     ]
+    ],
+    "after": [
+     [
+      -3.494,
+      -0.8626,
+      -75.6442
+     ],
+     [
+      -3.2347,
+      -0.5726,
+      -75.4059
+     ]
+    ]
+   },
+   "thumb_length_m": [
+    0.27,
+    0.2662
+   ],
+   "rod_radius_mm": 8.9,
+   "contact": {
+    "index|middle": {
+     "before": {
+      "points_inside": 96,
+      "deepest_mm": 5.6,
+      "nearest_points_mm": 1.5
+     },
+     "after": {
+      "points_inside": 49,
+      "deepest_mm": 4.5,
+      "nearest_points_mm": 0.7
+     }
+    },
+    "index|ring": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 39.4
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 43.9
+     }
+    },
+    "index|little": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 84.4
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 86.1
+     }
+    },
+    "index|thumb": {
+     "before": {
+      "points_inside": 251,
+      "deepest_mm": 31.4,
+      "nearest_points_mm": 1.5
+     },
+     "after": {
+      "points_inside": 288,
+      "deepest_mm": 34.8,
+      "nearest_points_mm": 0.4
+     }
+    },
+    "index|block1": {
+     "before": {
+      "points_inside": 23,
+      "deepest_mm": 14.2,
+      "nearest_points_mm": 3.0
+     },
+     "after": {
+      "points_inside": 21,
+      "deepest_mm": 13.7,
+      "nearest_points_mm": 2.6
+     }
+    },
+    "index|block2": {
+     "before": {
+      "points_inside": 181,
+      "deepest_mm": 46.2,
+      "nearest_points_mm": 3.0
+     },
+     "after": {
+      "points_inside": 191,
+      "deepest_mm": 43.6,
+      "nearest_points_mm": 3.2
+     }
+    },
+    "index|block3": {
+     "before": {
+      "points_inside": 291,
+      "deepest_mm": 34.5,
+      "nearest_points_mm": 1.3
+     },
+     "after": {
+      "points_inside": 294,
+      "deepest_mm": 32.7,
+      "nearest_points_mm": 2.2
+     }
+    },
+    "middle|ring": {
+     "before": {
+      "points_inside": 92,
+      "deepest_mm": 5.6,
+      "nearest_points_mm": 1.0
+     },
+     "after": {
+      "points_inside": 49,
+      "deepest_mm": 5.2,
+      "nearest_points_mm": 0.6
+     }
+    },
+    "middle|little": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 39.4
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 37.5
+     }
+    },
+    "middle|thumb": {
+     "before": {
+      "points_inside": 20,
+      "deepest_mm": 7.2,
+      "nearest_points_mm": 3.5
+     },
+     "after": {
+      "points_inside": 107,
+      "deepest_mm": 19.7,
+      "nearest_points_mm": 1.7
+     }
+    },
+    "middle|block1": {
+     "before": {
+      "points_inside": 85,
+      "deepest_mm": 40.6,
+      "nearest_points_mm": 6.5
+     },
+     "after": {
+      "points_inside": 83,
+      "deepest_mm": 38.1,
+      "nearest_points_mm": 0.8
+     }
+    },
+    "middle|block2": {
+     "before": {
+      "points_inside": 220,
+      "deepest_mm": 64.6,
+      "nearest_points_mm": 1.2
+     },
+     "after": {
+      "points_inside": 219,
+      "deepest_mm": 64.1,
+      "nearest_points_mm": 3.1
+     }
+    },
+    "middle|block3": {
+     "before": {
+      "points_inside": 301,
+      "deepest_mm": 38.4,
+      "nearest_points_mm": 1.3
+     },
+     "after": {
+      "points_inside": 292,
+      "deepest_mm": 42.9,
+      "nearest_points_mm": 1.4
+     }
+    },
+    "ring|little": {
+     "before": {
+      "points_inside": 85,
+      "deepest_mm": 5.6,
+      "nearest_points_mm": 1.1
+     },
+     "after": {
+      "points_inside": 51,
+      "deepest_mm": 5.6,
+      "nearest_points_mm": 1.1
+     }
+    },
+    "ring|thumb": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 37.6
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 24.9
+     }
+    },
+    "ring|block1": {
+     "before": {
+      "points_inside": 83,
+      "deepest_mm": 37.2,
+      "nearest_points_mm": 3.7
+     },
+     "after": {
+      "points_inside": 89,
+      "deepest_mm": 43.2,
+      "nearest_points_mm": 5.2
+     }
+    },
+    "ring|block2": {
+     "before": {
+      "points_inside": 223,
+      "deepest_mm": 63.3,
+      "nearest_points_mm": 0.9
+     },
+     "after": {
+      "points_inside": 227,
+      "deepest_mm": 63.3,
+      "nearest_points_mm": 2.5
+     }
+    },
+    "ring|block3": {
+     "before": {
+      "points_inside": 314,
+      "deepest_mm": 37.7,
+      "nearest_points_mm": 0.7
+     },
+     "after": {
+      "points_inside": 286,
+      "deepest_mm": 38.2,
+      "nearest_points_mm": 2.3
+     }
+    },
+    "little|thumb": {
+     "before": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 81.9
+     },
+     "after": {
+      "points_inside": 0,
+      "deepest_mm": 0.0,
+      "nearest_points_mm": 66.3
+     }
+    },
+    "little|block1": {
+     "before": {
+      "points_inside": 58,
+      "deepest_mm": 28.3,
+      "nearest_points_mm": 3.9
+     },
+     "after": {
+      "points_inside": 82,
+      "deepest_mm": 36.9,
+      "nearest_points_mm": 4.4
+     }
+    },
+    "little|block2": {
+     "before": {
+      "points_inside": 188,
+      "deepest_mm": 46.1,
+      "nearest_points_mm": 2.7
+     },
+     "after": {
+      "points_inside": 244,
+      "deepest_mm": 44.2,
+      "nearest_points_mm": 3.3
+     }
+    },
+    "little|block3": {
+     "before": {
+      "points_inside": 317,
+      "deepest_mm": 31.3,
+      "nearest_points_mm": 1.9
+     },
+     "after": {
+      "points_inside": 343,
+      "deepest_mm": 37.2,
+      "nearest_points_mm": 2.0
+     }
+    },
+    "thumb|block1": {
+     "before": {
+      "points_inside": 29,
+      "deepest_mm": 22.4,
+      "nearest_points_mm": 5.3
+     },
+     "after": {
+      "points_inside": 37,
+      "deepest_mm": 21.1,
+      "nearest_points_mm": 5.6
+     }
+    },
+    "thumb|block2": {
+     "before": {
+      "points_inside": 110,
+      "deepest_mm": 47.5,
+      "nearest_points_mm": 4.4
+     },
+     "after": {
+      "points_inside": 129,
+      "deepest_mm": 49.0,
+      "nearest_points_mm": 3.7
+     }
+    },
+    "thumb|block3": {
+     "before": {
+      "points_inside": 96,
+      "deepest_mm": 29.6,
+      "nearest_points_mm": 3.1
+     },
+     "after": {
+      "points_inside": 129,
+      "deepest_mm": 40.5,
+      "nearest_points_mm": 2.3
+     }
+    },
+    "block1|block2": {
+     "before": {
+      "points_inside": 163,
+      "deepest_mm": 51.3,
+      "nearest_points_mm": 3.7
+     },
+     "after": {
+      "points_inside": 163,
+      "deepest_mm": 51.3,
+      "nearest_points_mm": 3.7
+     }
+    },
+    "block1|block3": {
+     "before": {
+      "points_inside": 74,
+      "deepest_mm": 34.4,
+      "nearest_points_mm": 3.4
+     },
+     "after": {
+      "points_inside": 74,
+      "deepest_mm": 34.4,
+      "nearest_points_mm": 3.4
+     }
+    },
+    "block2|block3": {
+     "before": {
+      "points_inside": 173,
+      "deepest_mm": 64.8,
+      "nearest_points_mm": 4.0
+     },
+     "after": {
+      "points_inside": 173,
+      "deepest_mm": 64.8,
+      "nearest_points_mm": 4.0
+     }
+    },
+    "rod surface|index": {
+     "before": {
+      "points_inside": 36,
+      "of": 160,
+      "deepest_mm": 4.9
+     },
+     "after": {
+      "points_inside": 31,
+      "of": 160,
+      "deepest_mm": 4.7
+     }
+    },
+    "rod surface|middle": {
+     "before": {
+      "points_inside": 15,
+      "of": 160,
+      "deepest_mm": 1.9
+     },
+     "after": {
+      "points_inside": 16,
+      "of": 160,
+      "deepest_mm": 1.9
+     }
+    },
+    "rod surface|ring": {
+     "before": {
+      "points_inside": 31,
+      "of": 160,
+      "deepest_mm": 6.3
+     },
+     "after": {
+      "points_inside": 31,
+      "of": 160,
+      "deepest_mm": 6.7
+     }
+    },
+    "rod surface|little": {
+     "before": {
+      "points_inside": 16,
+      "of": 160,
+      "deepest_mm": 2.5
+     },
+     "after": {
+      "points_inside": 13,
+      "of": 160,
+      "deepest_mm": 2.3
+     }
+    },
+    "rod surface|thumb": {
+     "before": {
+      "points_inside": 80,
+      "of": 160,
+      "deepest_mm": 19.7
+     },
+     "after": {
+      "points_inside": 88,
+      "of": 160,
+      "deepest_mm": 24.8
+     }
+    },
+    "rod surface|block1": {
+     "before": {
+      "points_inside": 87,
+      "of": 160,
+      "deepest_mm": 20.8
+     },
+     "after": {
+      "points_inside": 87,
+      "of": 160,
+      "deepest_mm": 20.8
+     }
+    },
+    "rod surface|block2": {
+     "before": {
+      "points_inside": 145,
+      "of": 160,
+      "deepest_mm": 52.8
+     },
+     "after": {
+      "points_inside": 145,
+      "of": 160,
+      "deepest_mm": 52.8
+     }
+    },
+    "rod surface|block3": {
+     "before": {
+      "points_inside": 160,
+      "of": 160,
+      "deepest_mm": 48.4
+     },
+     "after": {
+      "points_inside": 160,
+      "of": 160,
+      "deepest_mm": 48.4
+     }
+    }
+   },
+   "pairs_touching_before": 31,
+   "pairs_touching_before_and_after": 31,
+   "pairs_lost": []
+  }
+ ],
+ "points_moved": 4816,
+ "move_mm": {
+  "max": 36.665058834519925,
+  "mean_of_moved": 8.500517401122535
+ },
+ "normal_turn_deg": {
+  "max": 41.667140185397535,
+  "mean": 5.685227891553748
+ },
+ "body_skin_points_moved": 0,
+ "pieces_moved": [
+  392,
+  504
+ ],
+ "pieces_moved_count": 10,
+ "whole_model_box_m": {
+  "before": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2233,
+    0.7,
+    -74.8236
+   ]
+  ],
+  "after": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2347,
+    0.7,
+    -74.8236
+   ]
+  ]
+ },
+ "triangles": 58096,
+ "points": 36061,
+ "other_pieces_equal": true,
+ "uv_and_triangles_equal": true,
+ "all_points_not_moved_equal": true,
+ "head_and_crown_equal": true,
+ "out": "out/work/king1/shape29/WA/king_left1.glb",
+ "out_sha256": "c35a0ebe0647e0fa5f334a8a0ddc5e2f1caa2c9b13619763dcd9bea005e7a28a",
+ "out_bytes": 2808916,
+ "in_bytes": 2808916
+}

@@ -1,0 +1,105 @@
+== head and neck widths by height, level cuts through the shape's triangles, mine against T-D (wid24.py)
+height  mine   T-D   widest point behind the front (m)
+-0.06   0.381      -  0.235
+-0.07   0.383      -  0.166
+-0.08   0.380      -  0.165
+-0.09   0.371      -  0.155
+-0.10   0.361  0.354  0.156
+-0.11   0.352      -  0.158
+-0.12   0.342      -  0.160
+-0.13   0.332      -  0.163
+-0.14   0.313  0.331  0.174
+-0.15   0.305      -  0.240
+-0.16   0.297      -  0.247
+-0.17   0.290      -  0.281
+-0.18   0.292  0.306  0.253
+-0.19   0.296      -  0.251
+-0.20   0.299  0.289  0.251
+-0.21   0.313      -  0.210
+-0.22   0.305      -  0.208
+-0.23   0.297      -  0.206
+-0.24   0.297  0.291  0.207
+-0.25   0.300      -  0.209
+-0.26   0.304      -  0.238
+-0.27   0.326      -  0.249
+-0.28   0.348  0.349  0.260
+-0.29   0.000      -  0.000
+== the face's middle line (prof24.py: millimetres behind the nose's tip, by height)
+front -3.5279
+0.12:na 0.11:-28 0.10:-28 0.09:na 0.08:-22 0.07:-17 0.06:-14 0.05:-12 0.04:-11 0.03:na 0.02:-14 0.01:-15 0.00:-14 -0.01:-12 -0.02:-9 -0.03:-2 -0.04:0 -0.05:-1 -0.06:-8 -0.07:-25 -0.08:-33 -0.09:-32 -0.10:-22 -0.11:-20 -0.12:-17 -0.13:-22 -0.14:-27 -0.15:-170 -0.16:-26 -0.17:-26 -0.18:-26 -0.19:-31 -0.20:-36 -0.21:-96 -0.22:na -0.23:-118 -0.24:na
+== the build, mine (the shipped mesh) against T-D (build21.py)
+share of height down:    0.33  0.36  0.40  0.44  0.47  0.49  0.55  0.60  0.65  0.70  0.75  0.80  0.85  0.88
+T-D width over height:  0.277 0.290 0.298 0.300 0.302 0.310 0.186 0.199 0.185 0.175 0.165 0.162 0.154 0.148
+mine width over height: 0.267 0.289 0.298 0.315 0.317 0.306 0.186 0.186 0.186 0.173 0.165 0.158 0.152 0.149
+T-D: shoulders (0.33 down) 0.277 | elbow span 0.310 (at 0.49) | wrap widest 0.199 (at 0.60) | wrap near the ankles (0.88) 0.148
+mine: shoulders (0.33 down) 0.267 | elbow span 0.317 (at 0.47) | wrap widest 0.186 (at 0.65) | wrap near the ankles (0.88) 0.149
+== wrap and body colours, mine against T-D (surf21.py)
+T-D  wrap lapis: median (35,30,68) p10 (26,22,52) p90 (49,45,86) R/G 1.17 G/B 0.44
+T-D  wrap gold:  median (103,61,28) p10 (80,46,18) p90 (142,92,52) R/G 1.69 G/B 2.18
+T-D  body gold:  median (137,87,42) p10 (89,51,18) p90 (242,185,107) R/G 1.57 G/B 2.07
+T-D  wrap: blue share of gold+blue 0.45
+mine wrap lapis: median (36,35,78) p10 (18,16,38) p90 (56,54,128) R/G 1.03 G/B 0.45
+mine wrap gold:  median (116,68,27) p10 (74,39,12) p90 (198,144,69) R/G 1.71 G/B 2.52
+mine body gold:  median (169,109,50) p10 (101,52,19) p90 (213,163,86) R/G 1.55 G/B 2.18
+mine wrap: blue share of gold+blue 0.48
+== gold (brightest tenth / darkest tenth, median, L*), straight ahead, mine against T-D (gold18.py)
+close, face: mine 82.6/20.3 med 54.7 (bright C 45 h 89, gold share 0.77) | T-D face 87.2/28.0 med 43.8 (bright C 44 h 86)
+close, chest and arms: mine 55.6/12.9 med 23.1 (bright C 42 h 70, gold share 0.47) | T-D 88.6/23.2 med 45.7 (bright C 46 h 89)
+straight ahead, face: mine 81.4/25.0 med 51.6 | T-D 87.2/28.0 med 43.8
+straight ahead, arms and chest: mine 73.9/20.4 med 47.7 | T-D 88.6/23.2 med 45.7
+== gates
+typecheck: exit 0
+distcheck: exit 0
+== budgets
+dist-check: read 378 files of dist/ (97 text, 281 binary, 396890232 bytes)
+shipped third-party notices (THIRD-PARTY-NOTICES.txt): present and valid (82039 bytes)
+triangles 66456
+2808912 public/assets/gallery/bay1/king_left1.glb
+3820474 public/assets/gallery/bay1/maps/king_left1_albedo.png
+2679261 public/assets/gallery/bay1/maps/king_left1_normal.png
+3023600 public/assets/gallery/bay1/maps/king_left1_orm.png
+== disk (free MB, read each second)
+start 22:00:11 free 2129 MB
+22:00:11 lowest 2129 MB
+22:00:34 lowest 2128 MB
+22:00:41 lowest 2127 MB
+22:02:03 lowest 2123 MB
+22:02:29 lowest 2120 MB
+22:04:55 lowest 2116 MB
+22:06:05 lowest 2111 MB
+22:08:01 lowest 2109 MB
+end 22:08:03 free 2106 MB lowest 2109 MB
+22:08:34 front started: free 2096 MB, peak allowed 150 MB, left at the worst 1946 MB (reserve 1500 MB)
+22:10:43 front ended: free 2082 MB
+22:10:43 head started: free 2082 MB, peak allowed 150 MB, left at the worst 1932 MB (reserve 1500 MB)
+22:12:43 head ended: free 2078 MB
+22:12:43 headside started: free 2078 MB, peak allowed 150 MB, left at the worst 1928 MB (reserve 1500 MB)
+22:16:10 headside ended: free 2074 MB
+22:16:10 hands started: free 2074 MB, peak allowed 150 MB, left at the worst 1924 MB (reserve 1500 MB)
+22:19:08 hands ended: free 2066 MB
+start 22:08:14 free 2188 MB
+22:08:14 lowest 2292 MB
+22:08:30 lowest 2115 MB
+22:08:31 lowest 2103 MB
+22:08:34 lowest 2096 MB
+22:08:37 lowest 2095 MB
+22:08:39 lowest 2093 MB
+22:08:43 lowest 2092 MB
+22:08:50 lowest 2089 MB
+22:08:51 lowest 2086 MB
+22:10:06 lowest 2082 MB
+22:10:43 lowest 2076 MB
+22:12:41 lowest 2072 MB
+22:16:09 lowest 2068 MB
+22:17:43 lowest 2064 MB
+22:19:08 lowest 2060 MB
+end 22:19:09 free 2066 MB lowest 2060 MB
+== sha256 of each still in place
+a2b76778cbd709c93d9609f6c92fa2a48e4f0bc20b1dcd8a36fc612ccd7c2e95  k1_r24g_clay_front.png
+d262870d7278c97b13eb205dcceda8168f2924e1455acafc4a61b9d806e0e7b1  k1_r24g_clay_hands.png
+0f8b2882d96df1ea53dcfecb5365ee7dad1a28ea68e10a77d36d3d586db50992  k1_r24g_clay_head.png
+a94cfe640f56cbf318ee6165b24cf474c9b6eb184fec245851ddcec0c0eb9d06  k1_r24g_clay_headside.png
+4ece757d6a672d8b11bbd92da8d5e9f8cabc122ad9cb446c85035aa0a554172e  k1_r24g_front.png
+620dd2419acf265e5f7794567a294a7ed5cec2dbde227a2a5b3951539a64e358  k1_r24g_hands.png
+ae95e9ff66f1b8dce396b9caa6d4711f149c6cacd118f3edd40674ecb00159a6  k1_r24g_head.png
+995cf09054c728b494e7be3d0715baf50be1b01fae70c28eafbd1e1d4211c4e9  k1_r24g_headside.png

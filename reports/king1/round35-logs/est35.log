@@ -1,0 +1,88 @@
+far fist {
+ "centre": [
+  -3.359,
+  -0.666,
+  -75.57
+ ],
+ "distance to the torch place, m": 1.812,
+ "height against the torch place, m": 0.334,
+ "pillar left 2 clear of the straight line torch -> fist centre by, m (layout.json; negative: in the way)": 0.1,
+ "rays stopped by (count over four lights, points facing)": {
+  "far fist z-": 2943,
+  "far rod and disc": 237,
+  "skin (arms, chest, head)": 48,
+  "other pieces of the king": 24
+ },
+ "up-tilted points (normal up > 0.3)": {
+  "points": 1092,
+  "direct term unshadowed, mean": 0.038,
+  "with his own present body between, mean": 0.017,
+  "installed sheet light, mean": 0.89,
+  "q50": 0.815,
+  "recipe at these normals with the floor factor, mean": 0.774,
+  "without it, mean": 0.561
+ },
+ "the rest": {
+  "points": 2096,
+  "direct term unshadowed, mean": 0.079,
+  "with his own present body between, mean": 0.042,
+  "installed sheet light, mean": 1.234,
+  "q50": 1.344,
+  "recipe at these normals with the floor factor, mean": 1.072,
+  "without it, mean": 0.795
+ },
+ "all": {
+  "points": 3188,
+  "direct term unshadowed, mean": 0.065,
+  "with his own present body between, mean": 0.033,
+  "installed sheet light, mean": 1.117,
+  "q50": 1.176,
+  "recipe at these normals with the floor factor, mean": 0.97,
+  "without it, mean": 0.715
+ }
+}
+near fist {
+ "centre": [
+  -3.557,
+  -0.654,
+  -75.229
+ ],
+ "distance to the torch place, m": 2.154,
+ "height against the torch place, m": 0.346,
+ "pillar left 2 clear of the straight line torch -> fist centre by, m (layout.json; negative: in the way)": 0.099,
+ "rays stopped by (count over four lights, points facing)": {
+  "near fist z+": 5215,
+  "far fist z-": 207,
+  "near rod and disc": 118,
+  "skin (arms, chest, head)": 683,
+  "other pieces of the king": 333
+ },
+ "up-tilted points (normal up > 0.3)": {
+  "points": 865,
+  "direct term unshadowed, mean": 0.039,
+  "with his own present body between, mean": 0.004,
+  "installed sheet light, mean": 1.914,
+  "q50": 1.979,
+  "recipe at these normals with the floor factor, mean": 1.719,
+  "without it, mean": 0.114
+ },
+ "the rest": {
+  "points": 2323,
+  "direct term unshadowed, mean": 0.067,
+  "with his own present body between, mean": 0.002,
+  "installed sheet light, mean": 0.959,
+  "q50": 0.849,
+  "recipe at these normals with the floor factor, mean": 1.045,
+  "without it, mean": 0.078
+ },
+ "all": {
+  "points": 3188,
+  "direct term unshadowed, mean": 0.059,
+  "with his own present body between, mean": 0.003,
+  "installed sheet light, mean": 1.218,
+  "q50": 0.921,
+  "recipe at these normals with the floor factor, mean": 1.228,
+  "without it, mean": 0.087
+ }
+}
+{"mean light of each added part's old source on the left_2 base sheet (rgb mean, as the recipe takes it), parts 20 22 discs, 24 near fist, 26 far fist": {"20": 0.031, "22": 0.48, "24": 0.02, "26": 0.274}}

@@ -1,0 +1,248 @@
+{
+ "what": "round 30 TRIAL E, not installed",
+ "in": "out/work/king1/shape28/W/king_left1.glb",
+ "in_sha256": "795e0d41c198c542c3efcfb402b8b1f7ec7c16b4ee4ead5e340f1cb9a54e1387",
+ "strength": 1.0,
+ "breadth_mm": 13.000000000000002,
+ "level": 0.45,
+ "rod_hold_mm": [
+  7.0,
+  22.0
+ ],
+ "buried_over": 2.0,
+ "hands": [
+  {
+   "side_z": 1,
+   "grid": [
+    146,
+    170,
+    159
+   ],
+   "voxel_mm": 2.0,
+   "solid_share_of_grid": 0.307,
+   "fist_points": 3188,
+   "buried_points_held": 0,
+   "points_inside_a_neighbour_sent_under": 1948,
+   "points_not_landed_or_too_far_held": 1228,
+   "points_held_at_the_rod": 14,
+   "points_moved": 1944,
+   "move_mm_q50_90_max": [
+    4.27,
+    17.69,
+    21.98
+   ],
+   "moved_outward_share": 0.622,
+   "outward_mm_q10_50_90": [
+    -3.22,
+    0.91,
+    7.64
+   ],
+   "fist_box_m": {
+    "before": [
+     [
+      -3.6823,
+      -0.8306,
+      -75.4135
+     ],
+     [
+      -3.4542,
+      -0.5532,
+      -75.158
+     ]
+    ],
+    "after": [
+     [
+      -3.6772,
+      -0.8385,
+      -75.4101
+     ],
+     [
+      -3.4562,
+      -0.5562,
+      -75.1595
+     ]
+    ]
+   },
+   "rod_radius_mm": 8.9,
+   "pairs_touching_before": 30,
+   "pairs_touching_before_and_after": 30,
+   "pairs_lost": [],
+   "rod_surface_points_inside_pieces": {
+    "rod surface|index": [
+     98,
+     100
+    ],
+    "rod surface|middle": [
+     18,
+     13
+    ],
+    "rod surface|ring": [
+     35,
+     32
+    ],
+    "rod surface|little": [
+     0,
+     0
+    ],
+    "rod surface|thumb": [
+     64,
+     59
+    ],
+    "rod surface|block1": [
+     123,
+     120
+    ],
+    "rod surface|block2": [
+     133,
+     122
+    ],
+    "rod surface|block3": [
+     139,
+     125
+    ]
+   }
+  },
+  {
+   "side_z": -1,
+   "grid": [
+    167,
+    179,
+    153
+   ],
+   "voxel_mm": 2.0,
+   "solid_share_of_grid": 0.2601,
+   "fist_points": 3188,
+   "buried_points_held": 0,
+   "points_inside_a_neighbour_sent_under": 1952,
+   "points_not_landed_or_too_far_held": 1199,
+   "points_held_at_the_rod": 35,
+   "points_moved": 1952,
+   "move_mm_q50_90_max": [
+    3.88,
+    17.18,
+    21.96
+   ],
+   "moved_outward_share": 0.604,
+   "outward_mm_q10_50_90": [
+    -3.14,
+    0.76,
+    7.61
+   ],
+   "fist_box_m": {
+    "before": [
+     [
+      -3.494,
+      -0.8626,
+      -75.6497
+     ],
+     [
+      -3.2233,
+      -0.5683,
+      -75.4059
+     ]
+    ],
+    "after": [
+     [
+      -3.4994,
+      -0.8637,
+      -75.6425
+     ],
+     [
+      -3.2288,
+      -0.5726,
+      -75.4112
+     ]
+    ]
+   },
+   "rod_radius_mm": 8.9,
+   "pairs_touching_before": 31,
+   "pairs_touching_before_and_after": 31,
+   "pairs_lost": [],
+   "rod_surface_points_inside_pieces": {
+    "rod surface|index": [
+     36,
+     36
+    ],
+    "rod surface|middle": [
+     15,
+     12
+    ],
+    "rod surface|ring": [
+     31,
+     29
+    ],
+    "rod surface|little": [
+     16,
+     17
+    ],
+    "rod surface|thumb": [
+     80,
+     75
+    ],
+    "rod surface|block1": [
+     87,
+     79
+    ],
+    "rod surface|block2": [
+     145,
+     144
+    ],
+    "rod surface|block3": [
+     160,
+     160
+    ]
+   }
+  }
+ ],
+ "points_moved": 3900,
+ "move_mm": {
+  "max": 21.982293478774647,
+  "mean_of_moved": 6.695502229910254
+ },
+ "normal_turn_deg": {
+  "max": 156.37203308332448,
+  "mean": 15.188226569730514
+ },
+ "body_skin_points_moved": 0,
+ "pieces_moved": [
+  260,
+  392,
+  504
+ ],
+ "pieces_moved_count": 16,
+ "whole_model_box_m": {
+  "before": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2233,
+    0.7,
+    -74.8236
+   ]
+  ],
+  "after": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2288,
+    0.7,
+    -74.8236
+   ]
+  ]
+ },
+ "triangles": 58096,
+ "points": 36061,
+ "other_pieces_equal": true,
+ "unmoved_points_equal": true,
+ "uv_sets_and_triangles_equal": true,
+ "out": "out/work/king1/shape30/WE5/king_left1.glb",
+ "out_sha256": "857fefe5d98754da482a4d12776540a5b3b7866063d64b42a5e26b140e2c8c9f",
+ "out_bytes": 2808912,
+ "in_bytes": 2808916
+}

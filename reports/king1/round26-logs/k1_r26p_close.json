@@ -1,0 +1,1253 @@
+{
+  "what": "out/work/king1/probe26.mjs",
+  "view": "gallery.king1.close",
+  "tier": "film",
+  "codeHash": "55835488e64d5ada3e7facc014ce67a7c351d333c84fafafa6aa8ea9c2c40379",
+  "rebuilt": false,
+  "offOriginRequests": [],
+  "still": {
+    "width": 2720,
+    "height": 1530,
+    "tier": "film",
+    "diagnostic": null,
+    "time": 120,
+    "samples": 16,
+    "sha256": "4f2a90beed79e58e4cd967e506defc096613b938df048854750441b504f478ff",
+    "drawCalls": 7414,
+    "drawCallsASample": 63,
+    "trianglesASample": 237926,
+    "view": "gallery.king1.close"
+  },
+  "seconds": 127.7,
+  "file": "/home/user/workspace/dte/out/work/stills/k1_r26p_close.png",
+  "bytes": 5263693,
+  "fileSha256": "0478741594bdc0469fdf26cc8200a7ee4a70a76536063d3a4f7d7635cc8da8a2",
+  "engineInfo": {
+    "name": "Desert Tomb Expedition",
+    "sceneKind": "blockout",
+    "mode": "capture",
+    "frameRate": 30,
+    "format": {
+      "width": 2720,
+      "height": 1530,
+      "fps": 30
+    },
+    "tier": "film",
+    "samples": 16,
+    "tickRate": 60,
+    "preset": "heavy-test",
+    "seed": 1922,
+    "hashes": {
+      "codeHash": "55835488e64d5ada3e7facc014ce67a7c351d333c84fafafa6aa8ea9c2c40379",
+      "configSha256": "3cb6d3a78abf70d2d363d69993e79aee499a359dd4b2a828a8473fe72c5ee6d1",
+      "layoutSha256": "fdea3955bcf55985610412e52e3affc91f98e8cb96579e3e20d25ab2d31a906e"
+    },
+    "versions": {
+      "@iwsdk/core": "1.1.0",
+      "three": "super-three 0.185.0",
+      "vite": "7.3.1",
+      "typescript": "5.9.3",
+      "threeRevision": "185"
+    },
+    "standinsNote": "Phase 2 grey stand-in blockout of the full route (Areas 1..9 including 4a treasury)",
+    "extensionsUsed": [
+      "EXT_color_buffer_float"
+    ],
+    "gl": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "maxTextureSize": 8192
+    },
+    "readingTestView": null,
+    "activePhase3View": "gallery.look",
+    "views": [
+      "msg-bright",
+      "msg-dark",
+      "gallery.look",
+      "gallery.test",
+      "hands.test",
+      "scorpion.test"
+    ],
+    "messages": [
+      {
+        "thing": "torch",
+        "kind": "take",
+        "text": "Take the torch.",
+        "distanceM": 3.633,
+        "worldLineHeightM": 0.14,
+        "projectedSpriteHeightPx": 66.21,
+        "projectedLetterHeightPx": 20.32,
+        "strongShadow": true,
+        "color": "#F6EFE0",
+        "fixedToScreen": false,
+        "hasPanel": false,
+        "sound": "none"
+      },
+      {
+        "thing": "prybar",
+        "kind": "take",
+        "text": "Take the pry bar.",
+        "distanceM": 3.6641,
+        "worldLineHeightM": 0.14,
+        "projectedSpriteHeightPx": 65.65,
+        "projectedLetterHeightPx": 20.14,
+        "strongShadow": true,
+        "color": "#F6EFE0",
+        "fixedToScreen": false,
+        "hasPanel": false,
+        "sound": "none"
+      },
+      {
+        "thing": "disc",
+        "kind": "take",
+        "text": "Take the sun disc.",
+        "distanceM": 3.0981,
+        "worldLineHeightM": 0.14,
+        "projectedSpriteHeightPx": 77.64,
+        "projectedLetterHeightPx": 23.83,
+        "strongShadow": true,
+        "color": "#F6EFE0",
+        "fixedToScreen": false,
+        "hasPanel": false,
+        "sound": "none"
+      }
+    ],
+    "state": {
+      "tick": 120,
+      "areaId": "7",
+      "stateId": "camp_arrival",
+      "walker": {
+        "x": 25.556,
+        "y": -1.2,
+        "z": 55.011,
+        "yaw": 1.383871891315091,
+        "pitch": -0.1,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false
+      }
+    },
+    "stats": {
+      "triangles": 235230,
+      "meshes": 486,
+      "textureMb": 49.755,
+      "lights": 42
+    }
+  },
+  "dump": {
+    "seen": 471,
+    "scenes": 20,
+    "renderers": 1,
+    "kings": [
+      {
+        "name": "bay1_king_left1",
+        "uuid": "5b915a29-4172-4646-a09d-540f5da211a8",
+        "sceneUuid": "8700078c-a8d0-429f-8b0f-85cf87530f9c",
+        "sceneChildren": 2,
+        "shownToRoot": true,
+        "rootIsScene": true,
+        "parentChain": [
+          "Group:gallery_bay_left_1_built:shown",
+          "Group:area_7_gallery:shown",
+          "Group:desert-tomb-blockout:shown",
+          "Scene:-:shown"
+        ],
+        "meshes": [
+          {
+            "name": "king_left1_1",
+            "shownToRoot": true,
+            "frustumCulled": true,
+            "castShadow": true,
+            "receiveShadow": true,
+            "layersMask": 1,
+            "renderOrder": 0,
+            "matrixWorldIsIdentity": true,
+            "attributes": {
+              "position": "36061 x 3 Float32Array",
+              "normal": "36061 x 3 Float32Array",
+              "uv": "36061 x 2 Float32Array",
+              "uv1": "36061 x 2 Float32Array",
+              "tangent": "36061 x 4 Float32Array"
+            },
+            "indexCount": 174288,
+            "positionSha256": "3a801a7edfc61fca341bb0535d6c9161768fa8ea2e33ebbf76cc51bc5dc6fee7",
+            "box": {
+              "min": [
+                -4.16,
+                -2.8,
+                -75.9744
+              ],
+              "max": [
+                -3.2267,
+                0.7,
+                -74.8236
+              ]
+            },
+            "userData": {
+              "standin": true,
+              "isStandIn": true,
+              "builtBy": "blender",
+              "bay": "bay_left_1",
+              "areaId": "7",
+              "unit": "gallery",
+              "partId": "gallery.gold-kings-eight-designs"
+            },
+            "materialUuid": "2001f59c-ecea-416d-88e2-e7e0c6d3ddfe",
+            "hasOnBeforeRenderOfItsOwn": true
+          },
+          {
+            "name": "king_left1_2",
+            "shownToRoot": true,
+            "frustumCulled": true,
+            "castShadow": true,
+            "receiveShadow": true,
+            "layersMask": 1,
+            "renderOrder": 0,
+            "matrixWorldIsIdentity": true,
+            "attributes": {
+              "position": "2121 x 3 Float32Array",
+              "normal": "2121 x 3 Float32Array",
+              "uv": "2121 x 2 Float32Array",
+              "uv1": "2121 x 2 Float32Array",
+              "tangent": "2121 x 4 Float32Array"
+            },
+            "indexCount": 9720,
+            "positionSha256": "2e8bef2ab602a7a83ab1c2ea03969ac976ae0057daa6a34fc4e48e618e131102",
+            "box": {
+              "min": [
+                -4.0714,
+                -2.4955,
+                -75.7578
+              ],
+              "max": [
+                -3.5196,
+                -0.8645,
+                -75.0425
+              ]
+            },
+            "userData": {
+              "standin": true,
+              "isStandIn": true,
+              "builtBy": "blender",
+              "bay": "bay_left_1",
+              "areaId": "7",
+              "unit": "gallery",
+              "partId": "gallery.gold-kings-eight-designs"
+            },
+            "materialUuid": "2001f59c-ecea-416d-88e2-e7e0c6d3ddfe",
+            "hasOnBeforeRenderOfItsOwn": false
+          },
+          {
+            "name": "king_left1_3",
+            "shownToRoot": true,
+            "frustumCulled": true,
+            "castShadow": true,
+            "receiveShadow": true,
+            "layersMask": 1,
+            "renderOrder": 0,
+            "matrixWorldIsIdentity": true,
+            "attributes": {
+              "position": "3541 x 3 Float32Array",
+              "normal": "3541 x 3 Float32Array",
+              "uv": "3541 x 2 Float32Array",
+              "uv1": "3541 x 2 Float32Array",
+              "tangent": "3541 x 4 Float32Array"
+            },
+            "indexCount": 11376,
+            "positionSha256": "e57251cacb5f45fd86a0064a5ff9477e1bce176b89fafc8c6f487e04bda543e7",
+            "box": {
+              "min": [
+                -4.0677,
+                -0.4764,
+                -75.7298
+              ],
+              "max": [
+                -3.5249,
+                0.1903,
+                -75.0704
+              ]
+            },
+            "userData": {
+              "standin": true,
+              "isStandIn": true,
+              "builtBy": "blender",
+              "bay": "bay_left_1",
+              "areaId": "7",
+              "unit": "gallery",
+              "partId": "gallery.gold-kings-eight-designs"
+            },
+            "materialUuid": "2001f59c-ecea-416d-88e2-e7e0c6d3ddfe",
+            "hasOnBeforeRenderOfItsOwn": false
+          },
+          {
+            "name": "king_left1_4",
+            "shownToRoot": true,
+            "frustumCulled": true,
+            "castShadow": true,
+            "receiveShadow": true,
+            "layersMask": 1,
+            "renderOrder": 0,
+            "matrixWorldIsIdentity": true,
+            "attributes": {
+              "position": "248 x 3 Float32Array",
+              "normal": "248 x 3 Float32Array",
+              "uv": "248 x 2 Float32Array",
+              "uv1": "248 x 2 Float32Array",
+              "tangent": "248 x 4 Float32Array"
+            },
+            "indexCount": 672,
+            "positionSha256": "3879f9888b18f07a404792ae339646874ca1699512182f3c494b3dc47796b289",
+            "box": {
+              "min": [
+                -4.0173,
+                -0.4188,
+                -75.6709
+              ],
+              "max": [
+                -3.5957,
+                -0.2827,
+                -75.1298
+              ]
+            },
+            "userData": {
+              "standin": true,
+              "isStandIn": true,
+              "builtBy": "blender",
+              "bay": "bay_left_1",
+              "areaId": "7",
+              "unit": "gallery",
+              "partId": "gallery.gold-kings-eight-designs"
+            },
+            "materialUuid": "2001f59c-ecea-416d-88e2-e7e0c6d3ddfe",
+            "hasOnBeforeRenderOfItsOwn": false
+          },
+          {
+            "name": "king_left1_5",
+            "shownToRoot": true,
+            "frustumCulled": true,
+            "castShadow": true,
+            "receiveShadow": true,
+            "layersMask": 1,
+            "renderOrder": 0,
+            "matrixWorldIsIdentity": true,
+            "attributes": {
+              "position": "794 x 3 Float32Array",
+              "normal": "794 x 3 Float32Array",
+              "uv": "794 x 2 Float32Array",
+              "uv1": "794 x 2 Float32Array",
+              "tangent": "794 x 4 Float32Array"
+            },
+            "indexCount": 2688,
+            "positionSha256": "2e571964f5cf20199a589f32ded43757a68194e2618923494d7030b734b36e50",
+            "box": {
+              "min": [
+                -4.0725,
+                -0.5468,
+                -75.7997
+              ],
+              "max": [
+                -3.5403,
+                -0.2646,
+                -75.0003
+              ]
+            },
+            "userData": {
+              "standin": true,
+              "isStandIn": true,
+              "builtBy": "blender",
+              "bay": "bay_left_1",
+              "areaId": "7",
+              "unit": "gallery",
+              "partId": "gallery.gold-kings-eight-designs"
+            },
+            "materialUuid": "2001f59c-ecea-416d-88e2-e7e0c6d3ddfe",
+            "hasOnBeforeRenderOfItsOwn": false
+          },
+          {
+            "name": "king_left1_6",
+            "shownToRoot": true,
+            "frustumCulled": true,
+            "castShadow": true,
+            "receiveShadow": true,
+            "layersMask": 1,
+            "renderOrder": 0,
+            "matrixWorldIsIdentity": true,
+            "attributes": {
+              "position": "158 x 3 Float32Array",
+              "normal": "158 x 3 Float32Array",
+              "uv": "158 x 2 Float32Array",
+              "uv1": "158 x 2 Float32Array",
+              "tangent": "158 x 4 Float32Array"
+            },
+            "indexCount": 624,
+            "positionSha256": "77c685a455134a10bb9a3abd8d668875993a649e370937c1624661744d7ccc82",
+            "box": {
+              "min": [
+                -3.6306,
+                0.0143,
+                -75.4866
+              ],
+              "max": [
+                -3.6204,
+                0.0274,
+                -75.3134
+              ]
+            },
+            "userData": {
+              "standin": true,
+              "isStandIn": true,
+              "builtBy": "blender",
+              "bay": "bay_left_1",
+              "areaId": "7",
+              "unit": "gallery",
+              "partId": "gallery.gold-kings-eight-designs"
+            },
+            "materialUuid": "2001f59c-ecea-416d-88e2-e7e0c6d3ddfe",
+            "hasOnBeforeRenderOfItsOwn": false
+          }
+        ],
+        "picks": {
+          "eye ball z- front (piece 13532)": {
+            "vertex": 15154,
+            "position": [
+              -3.569110155105591,
+              0.06276325136423111,
+              -75.42890930175781
+            ],
+            "uv": [
+              0.3613535463809967,
+              0.4104776978492737
+            ]
+          },
+          "eye ball z- off axis (piece 13532)": {
+            "vertex": 15140,
+            "position": [
+              -3.604524850845337,
+              0.06276325136423111,
+              -75.49310302734375
+            ],
+            "uv": [
+              0.34613174200057983,
+              0.4104776978492737
+            ]
+          },
+          "eye ball z+ front (piece 13533)": {
+            "vertex": 14959,
+            "position": [
+              -3.569110155105591,
+              0.06276325136423111,
+              -75.37109375
+            ],
+            "uv": [
+              0.3417714536190033,
+              0.4412394165992737
+            ]
+          },
+          "eye ball z+ off axis (piece 13533)": {
+            "vertex": 14974,
+            "position": [
+              -3.604524850845337,
+              0.06276325136423111,
+              -75.30690002441406
+            ],
+            "uv": [
+              0.35699325799942017,
+              0.4412394165992737
+            ]
+          },
+          "skin cheek": {
+            "vertex": 5068,
+            "position": [
+              -3.5914881229400635,
+              -0.030250905081629753,
+              -75.32167053222656
+            ],
+            "uv": [
+              0.010913081467151642,
+              0.5227862596511841
+            ]
+          },
+          "skin forehead": {
+            "vertex": 371,
+            "position": [
+              -3.5441808700561523,
+              0.13549946248531342,
+              -75.40017700195312
+            ],
+            "uv": [
+              0.4332450032234192,
+              0.4905175566673279
+            ]
+          },
+          "skin between brows": {
+            "vertex": 222,
+            "position": [
+              -3.5537776947021484,
+              0.08381766080856323,
+              -75.39765930175781
+            ],
+            "uv": [
+              0.43601417541503906,
+              0.4881080985069275
+            ]
+          },
+          "skin nose ridge": {
+            "vertex": 223,
+            "position": [
+              -3.5417256355285645,
+              0.021650653332471848,
+              -75.40052795410156
+            ],
+            "uv": [
+              0.4378109276294708,
+              0.4846264719963074
+            ]
+          },
+          "skin lower lip": {
+            "vertex": 755,
+            "position": [
+              -3.5443294048309326,
+              -0.12383419275283813,
+              -75.40013122558594
+            ],
+            "uv": [
+              0.6390296220779419,
+              0.6722382307052612
+            ]
+          },
+          "skin chin": {
+            "vertex": 5151,
+            "position": [
+              -3.5555005073547363,
+              -0.18377676606178284,
+              -75.4000015258789
+            ],
+            "uv": [
+              0.025455040857195854,
+              0.5153695344924927
+            ]
+          },
+          "skin temple": {
+            "vertex": 413,
+            "position": [
+              -3.645095109939575,
+              0.07329776883125305,
+              -75.25647735595703
+            ],
+            "uv": [
+              0.3760741055011749,
+              0.7713682651519775
+            ]
+          },
+          "skin lid over eye": {
+            "vertex": 4,
+            "position": [
+              -3.5961740016937256,
+              0.07856715470552444,
+              -75.31465911865234
+            ],
+            "uv": [
+              0.0008172945235855877,
+              0.5232242345809937
+            ]
+          },
+          "skin neck": {
+            "vertex": 1064,
+            "position": [
+              -3.6817164421081543,
+              -0.3359295427799225,
+              -75.39991760253906
+            ],
+            "uv": [
+              0.12468072026968002,
+              0.98941570520401
+            ]
+          }
+        }
+      }
+    ],
+    "othersInVolume": [
+      {
+        "type": "Mesh",
+        "name": "camp_crate_iron_tools",
+        "parent": "area_1_camp",
+        "shownToRoot": true,
+        "partId": "camp.open-crate-lined-with-straw",
+        "standin": true,
+        "box": {
+          "min": [
+            null,
+            null,
+            null
+          ],
+          "max": [
+            null,
+            null,
+            null
+          ]
+        },
+        "material": "camp_iron_tool"
+      },
+      {
+        "type": "Mesh",
+        "name": "camp_bronze_sun_disc",
+        "parent": "area_1_camp",
+        "shownToRoot": true,
+        "partId": "camp.the-rayed-sun-shape-on-smaller-things",
+        "standin": true,
+        "box": {
+          "min": [
+            null,
+            null,
+            null
+          ],
+          "max": [
+            null,
+            null,
+            null
+          ]
+        },
+        "material": "camp_bronze_disc"
+      },
+      {
+        "type": "Mesh",
+        "name": "camp_sun_disc_gold_boss",
+        "parent": "area_1_camp",
+        "shownToRoot": true,
+        "partId": "camp.the-rayed-sun-shape-on-smaller-things",
+        "standin": true,
+        "box": {
+          "min": [
+            null,
+            null,
+            null
+          ],
+          "max": [
+            null,
+            null,
+            null
+          ]
+        },
+        "material": "camp_gold_boss"
+      }
+    ],
+    "materials": [
+      {
+        "uuid": "2001f59c-ecea-416d-88e2-e7e0c6d3ddfe",
+        "name": "bay1_king_left1_mat",
+        "type": "MeshStandardMaterial",
+        "color": "ffffff",
+        "roughness": 1,
+        "metalness": 1,
+        "aoMapIntensity": 1,
+        "envMapIntensity": 1.45,
+        "normalScale": [
+          0.595,
+          0.595
+        ],
+        "transparent": false,
+        "side": 0,
+        "toneMapped": true,
+        "hasEnvMap": true,
+        "hasLightMap": false,
+        "hasEmissiveMap": false,
+        "emissive": "000000",
+        "defines": {
+          "STANDARD": ""
+        },
+        "userDataKeys": [
+          "kingSatin",
+          "kingTune"
+        ],
+        "kingSatin": {
+          "metalness": 0.86,
+          "roughnessFloor": 0.32,
+          "mirrorFill": 0.68,
+          "mirrorFillGain": 0.32,
+          "warmTint": [
+            0.92,
+            1.28,
+            2.2
+          ],
+          "kneeStart": 0.33,
+          "kneeCeiling": 2.6,
+          "cavityFloor": 0.6,
+          "cavityRoughness": 0.3,
+          "ridgeGain": 1.08,
+          "grainCells": [
+            240,
+            900
+          ],
+          "grainRoughness": 0.02,
+          "grainColour": 0.02,
+          "outSaturation": 0.9,
+          "lapisLift": [
+            0.55,
+            1,
+            2.8
+          ],
+          "paintContrast": 0
+        },
+        "kingTune": {
+          "exposure": 0.94,
+          "enamelSaturation": 0.8,
+          "enamelGain": 1.98,
+          "enamelRoughnessCap": 0.5,
+          "contrast": 1.75,
+          "blueLift": 0.5,
+          "saturation": 1,
+          "finish": {
+            "roughnessFloor": 0.32,
+            "mirrorFill": 0.68,
+            "kneeStart": 0.33,
+            "kneeCeiling": 2.6,
+            "cavityFloor": 0.6,
+            "grainRoughness": 0.02,
+            "grainColour": 0.02,
+            "paintContrast": 0
+          }
+        },
+        "programCacheKey": "gallery_fire_light_v2_single_lin_std_king_gold_v3_0.94_0.8_1.98_0.5_1.75_0.5_1_roughnessFloor_0.32_mirrorFill_0.68_kneeStart_0.33_kneeCeiling_2.6_cavityFloor_0.6_grainRoughness_0.02_grainColour_0.02_paintContrast_0_r8",
+        "version": 6,
+        "maps": {
+          "map": {
+            "textureUuid": "230467df-3742-4337-9e45-ea6592bbd42a",
+            "sourceUuid": "30a17614-a04b-4f37-96ff-179b21741313",
+            "colorSpace": "srgb",
+            "flipY": false,
+            "channel": 0,
+            "wrapS": 1001,
+            "minFilter": 1008,
+            "magFilter": 1006,
+            "anisotropy": 1,
+            "generateMipmaps": true,
+            "imageKind": "HTMLImageElement",
+            "width": 4096,
+            "height": 4096,
+            "src": "/assets/gallery/bay1/maps/king_left1_albedo.png"
+          },
+          "normalMap": {
+            "textureUuid": "7d7a5962-9200-4c3c-8b17-f818dbe63a45",
+            "sourceUuid": "39ad3612-9b57-4a5a-be5c-f7652872f438",
+            "colorSpace": "",
+            "flipY": false,
+            "channel": 0,
+            "wrapS": 1001,
+            "minFilter": 1008,
+            "magFilter": 1006,
+            "anisotropy": 1,
+            "generateMipmaps": true,
+            "imageKind": "HTMLImageElement",
+            "width": 4096,
+            "height": 4096,
+            "src": "/assets/gallery/bay1/maps/king_left1_normal.png"
+          },
+          "aoMap": {
+            "textureUuid": "8d1ec151-bf3c-4a2d-bb57-7622a4e3cd55",
+            "sourceUuid": "bcf74fd1-af0f-4b46-a6fa-f894dd476826",
+            "colorSpace": "",
+            "flipY": false,
+            "channel": 0,
+            "wrapS": 1001,
+            "minFilter": 1008,
+            "magFilter": 1006,
+            "anisotropy": 1,
+            "generateMipmaps": true,
+            "imageKind": "HTMLImageElement",
+            "width": 4096,
+            "height": 4096,
+            "src": "/assets/gallery/bay1/maps/king_left1_orm.png"
+          },
+          "roughnessMap": {
+            "textureUuid": "8d1ec151-bf3c-4a2d-bb57-7622a4e3cd55",
+            "sourceUuid": "bcf74fd1-af0f-4b46-a6fa-f894dd476826",
+            "colorSpace": "",
+            "flipY": false,
+            "channel": 0,
+            "wrapS": 1001,
+            "minFilter": 1008,
+            "magFilter": 1006,
+            "anisotropy": 1,
+            "generateMipmaps": true,
+            "imageKind": "HTMLImageElement",
+            "width": 4096,
+            "height": 4096,
+            "src": "/assets/gallery/bay1/maps/king_left1_orm.png"
+          },
+          "metalnessMap": {
+            "textureUuid": "8d1ec151-bf3c-4a2d-bb57-7622a4e3cd55",
+            "sourceUuid": "bcf74fd1-af0f-4b46-a6fa-f894dd476826",
+            "colorSpace": "",
+            "flipY": false,
+            "channel": 0,
+            "wrapS": 1001,
+            "minFilter": 1008,
+            "magFilter": 1006,
+            "anisotropy": 1,
+            "generateMipmaps": true,
+            "imageKind": "HTMLImageElement",
+            "width": 4096,
+            "height": 4096,
+            "src": "/assets/gallery/bay1/maps/king_left1_orm.png"
+          }
+        },
+        "sameTextureFor": {
+          "aoMap = roughnessMap = metalnessMap": true
+        },
+        "sheets": {
+          "map": {
+            "rgbaSha256": "43c17a63934e34a1edfbd7a44a03346c3dd50e60e3fe4cc8eaf9522f2cffd828",
+            "at": {
+              "eye ball z- front (piece 13532)": {
+                "col": 1480,
+                "row": 1681,
+                "rgb": [
+                  183,
+                  154,
+                  82
+                ]
+              },
+              "eye ball z- off axis (piece 13532)": {
+                "col": 1417,
+                "row": 1681,
+                "rgb": [
+                  183,
+                  154,
+                  82
+                ]
+              },
+              "eye ball z+ front (piece 13533)": {
+                "col": 1399,
+                "row": 1807,
+                "rgb": [
+                  183,
+                  154,
+                  82
+                ]
+              },
+              "eye ball z+ off axis (piece 13533)": {
+                "col": 1462,
+                "row": 1807,
+                "rgb": [
+                  183,
+                  154,
+                  82
+                ]
+              },
+              "skin cheek": {
+                "col": 44,
+                "row": 2141,
+                "rgb": [
+                  193,
+                  163,
+                  87
+                ]
+              },
+              "skin forehead": {
+                "col": 1774,
+                "row": 2009,
+                "rgb": [
+                  207,
+                  174,
+                  93
+                ]
+              },
+              "skin between brows": {
+                "col": 1785,
+                "row": 1999,
+                "rgb": [
+                  188,
+                  158,
+                  85
+                ]
+              },
+              "skin nose ridge": {
+                "col": 1793,
+                "row": 1985,
+                "rgb": [
+                  199,
+                  168,
+                  90
+                ]
+              },
+              "skin lower lip": {
+                "col": 2617,
+                "row": 2753,
+                "rgb": [
+                  197,
+                  166,
+                  89
+                ]
+              },
+              "skin chin": {
+                "col": 104,
+                "row": 2110,
+                "rgb": [
+                  202,
+                  171,
+                  91
+                ]
+              },
+              "skin temple": {
+                "col": 1540,
+                "row": 3159,
+                "rgb": [
+                  186,
+                  157,
+                  84
+                ]
+              },
+              "skin lid over eye": {
+                "col": 3,
+                "row": 2143,
+                "rgb": [
+                  177,
+                  147,
+                  77
+                ]
+              },
+              "skin neck": {
+                "col": 510,
+                "row": 4052,
+                "rgb": [
+                  128,
+                  100,
+                  49
+                ]
+              }
+            }
+          },
+          "normalMap": {
+            "rgbaSha256": "872d77fd9b5bebe5f2a865cf7ac044b6f463d54a27a9235381b4ec5cb64d383f",
+            "at": {
+              "eye ball z- front (piece 13532)": {
+                "col": 1480,
+                "row": 1681,
+                "rgb": [
+                  128,
+                  128,
+                  255
+                ]
+              },
+              "eye ball z- off axis (piece 13532)": {
+                "col": 1417,
+                "row": 1681,
+                "rgb": [
+                  128,
+                  128,
+                  255
+                ]
+              },
+              "eye ball z+ front (piece 13533)": {
+                "col": 1399,
+                "row": 1807,
+                "rgb": [
+                  128,
+                  128,
+                  255
+                ]
+              },
+              "eye ball z+ off axis (piece 13533)": {
+                "col": 1462,
+                "row": 1807,
+                "rgb": [
+                  128,
+                  128,
+                  255
+                ]
+              },
+              "skin cheek": {
+                "col": 44,
+                "row": 2141,
+                "rgb": [
+                  121,
+                  124,
+                  254
+                ]
+              },
+              "skin forehead": {
+                "col": 1774,
+                "row": 2009,
+                "rgb": [
+                  129,
+                  131,
+                  254
+                ]
+              },
+              "skin between brows": {
+                "col": 1785,
+                "row": 1999,
+                "rgb": [
+                  125,
+                  125,
+                  254
+                ]
+              },
+              "skin nose ridge": {
+                "col": 1793,
+                "row": 1985,
+                "rgb": [
+                  125,
+                  125,
+                  254
+                ]
+              },
+              "skin lower lip": {
+                "col": 2617,
+                "row": 2753,
+                "rgb": [
+                  125,
+                  125,
+                  254
+                ]
+              },
+              "skin chin": {
+                "col": 104,
+                "row": 2110,
+                "rgb": [
+                  126,
+                  123,
+                  254
+                ]
+              },
+              "skin temple": {
+                "col": 1540,
+                "row": 3159,
+                "rgb": [
+                  125,
+                  125,
+                  254
+                ]
+              },
+              "skin lid over eye": {
+                "col": 3,
+                "row": 2143,
+                "rgb": [
+                  131,
+                  125,
+                  254
+                ]
+              },
+              "skin neck": {
+                "col": 510,
+                "row": 4052,
+                "rgb": [
+                  121,
+                  137,
+                  254
+                ]
+              }
+            }
+          },
+          "roughnessMap": {
+            "rgbaSha256": "35779e434c5d3d89a5d9cb1dbd5e8d89dbba245816a094c66be93649ec2f94b3",
+            "at": {
+              "eye ball z- front (piece 13532)": {
+                "col": 1480,
+                "row": 1681,
+                "rgb": [
+                  205,
+                  88,
+                  230
+                ]
+              },
+              "eye ball z- off axis (piece 13532)": {
+                "col": 1417,
+                "row": 1681,
+                "rgb": [
+                  205,
+                  88,
+                  230
+                ]
+              },
+              "eye ball z+ front (piece 13533)": {
+                "col": 1399,
+                "row": 1807,
+                "rgb": [
+                  205,
+                  88,
+                  230
+                ]
+              },
+              "eye ball z+ off axis (piece 13533)": {
+                "col": 1462,
+                "row": 1807,
+                "rgb": [
+                  205,
+                  88,
+                  230
+                ]
+              },
+              "skin cheek": {
+                "col": 44,
+                "row": 2141,
+                "rgb": [
+                  238,
+                  73,
+                  230
+                ]
+              },
+              "skin forehead": {
+                "col": 1774,
+                "row": 2009,
+                "rgb": [
+                  237,
+                  78,
+                  194
+                ]
+              },
+              "skin between brows": {
+                "col": 1785,
+                "row": 1999,
+                "rgb": [
+                  236,
+                  84,
+                  230
+                ]
+              },
+              "skin nose ridge": {
+                "col": 1793,
+                "row": 1985,
+                "rgb": [
+                  238,
+                  67,
+                  230
+                ]
+              },
+              "skin lower lip": {
+                "col": 2617,
+                "row": 2753,
+                "rgb": [
+                  235,
+                  51,
+                  230
+                ]
+              },
+              "skin chin": {
+                "col": 104,
+                "row": 2110,
+                "rgb": [
+                  238,
+                  54,
+                  230
+                ]
+              },
+              "skin temple": {
+                "col": 1540,
+                "row": 3159,
+                "rgb": [
+                  238,
+                  78,
+                  230
+                ]
+              },
+              "skin lid over eye": {
+                "col": 3,
+                "row": 2143,
+                "rgb": [
+                  214,
+                  77,
+                  230
+                ]
+              },
+              "skin neck": {
+                "col": 510,
+                "row": 4052,
+                "rgb": [
+                  63,
+                  98,
+                  230
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "programs": [
+      {
+        "name": "king7_mat",
+        "usedTimes": 11,
+        "cacheKeyLength": 321,
+        "kingPart": "std_king_gold_v3_1_1.2_0.9_0.5_1_0.5_1_r8_king2clamp"
+      },
+      {
+        "name": "king2_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 332,
+        "kingPart": "std_king_gold_v3_1_1_0.55_0.5_1_1_1_0.28_0.55_0.8_r8_king2clamp"
+      },
+      {
+        "name": "king8_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 329,
+        "kingPart": "std_king_gold_v3_0.48_2.4_0.4_0.2_1.25_0.7_1.2_r8_king2clamp"
+      },
+      {
+        "name": "king6_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 328,
+        "kingPart": "std_king_gold_v3_0.36_2.2_1.25_0.3_1.45_1_1.4_r8_king2clamp"
+      },
+      {
+        "name": "king3_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 331,
+        "kingPart": "std_king_gold_v3_0.42_1.4_0.85_0.45_1.3_0.5_1.25_r8_king2clamp"
+      },
+      {
+        "name": "bay1_king_left1_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 453,
+        "kingPart": "std_king_gold_v3_0.94_0.8_1.98_0.5_1.75_0.5_1_roughnessFloor_0.32_mirrorFill_0.68_kneeStart_0.33_kneeCeiling_2.6_cavityFloor_0.6_grainRoughness_0.02_grainColour_0.02_paintContrast_0_r8"
+      },
+      {
+        "name": "king6_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 330,
+        "kingPart": "std_king_gold_v3_0.36_2.2_1.25_0.3_1.45_1_1.4_r8_king2clamp"
+      },
+      {
+        "name": "king3_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 333,
+        "kingPart": "std_king_gold_v3_0.42_1.4_0.85_0.45_1.3_0.5_1.25_r8_king2clamp"
+      },
+      {
+        "name": "bay1_king_left1_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 455,
+        "kingPart": "std_king_gold_v3_0.94_0.8_1.98_0.5_1.75_0.5_1_roughnessFloor_0.32_mirrorFill_0.68_kneeStart_0.33_kneeCeiling_2.6_cavityFloor_0.6_grainRoughness_0.02_grainColour_0.02_paintContrast_0_r8"
+      },
+      {
+        "name": "king2_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 334,
+        "kingPart": "std_king_gold_v3_1_1_0.55_0.5_1_1_1_0.28_0.55_0.8_r8_king2clamp"
+      },
+      {
+        "name": "king4_mat",
+        "usedTimes": 11,
+        "cacheKeyLength": 323,
+        "kingPart": "std_king_gold_v3_1_1.2_0.9_0.5_1_0.5_1_r8_king2clamp"
+      },
+      {
+        "name": "king8_mat",
+        "usedTimes": 1,
+        "cacheKeyLength": 331,
+        "kingPart": "std_king_gold_v3_0.48_2.4_0.4_0.2_1.25_0.7_1.2_r8_king2clamp"
+      }
+    ],
+    "rendererInfo": [
+      {
+        "programs": 140,
+        "geometries": 213,
+        "textures": 245,
+        "toneMapping": 0,
+        "toneMappingExposure": 1,
+        "outputColorSpace": "srgb"
+      }
+    ]
+  }
+}

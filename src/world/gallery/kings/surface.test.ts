@@ -48,7 +48,23 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     expect(kingTuneForSlot('right_3').enamelGain).toBeLessThan(KING_TUNE_DEFAULT.enamelGain);
     expect(kingTuneForSlot('right_3').enamelSaturation).toBeGreaterThan(KING_TUNE_DEFAULT.enamelSaturation);
     expect(kingTuneForSlot('right_3').enamelRoughnessCap).toBeLessThan(KING_TUNE_DEFAULT.enamelRoughnessCap);
-    expect(kingTuneForSlot('left_1')).toBe(KING_TUNE_DEFAULT);
+    // King 1 round 18: the front left statue holds its own finish (polished gold) and its own exposure and contrast; its enamel is the default's
+    const k1 = kingTuneForSlot('left_1');
+    expect(k1.finish).toBeDefined();
+    expect(k1.contrast).toBeGreaterThan(KING_TUNE_DEFAULT.contrast);
+    expect(k1.enamelSaturation).toBeLessThan(KING_TUNE_DEFAULT.enamelSaturation); // round 19: the collar's paint calmer than the default's
+    // round 19: the contrast is held to the gold alone, and the paint's own gain brings the robe's blue up
+    expect(k1.finish?.paintContrast).toBe(0);
+    expect(k1.enamelGain).toBeGreaterThan(KING_TUNE_DEFAULT.enamelGain);
+    expect(k1.blueLift).toBe(KING_TUNE_DEFAULT.blueLift);
+    expect(k1.saturation).toBe(KING_TUNE_DEFAULT.saturation);
+    expect(k1.finish?.roughnessFloor).toBeCloseTo(0.32, 5); // round 19: raised to steady the reflections that wandered
+    expect(k1.finish?.grainRoughness).toBeCloseTo(0.02, 5); // round 21: half the grain (the lead: a noisy sparkle; T-D: soft, broad highlights)
+    expect(k1.finish?.grainColour).toBeCloseTo(0.02, 5);
+    for (const slot of ['left_2', 'left_3', 'left_4', 'right_1', 'right_2', 'right_3', 'right_4']) {
+      expect(kingTuneForSlot(slot).finish).toBeUndefined();
+    }
+    expect(KING_TUNE_DEFAULT.finish).toBeUndefined();
     expect(kingTuneForSlot(undefined)).toBe(KING_TUNE_DEFAULT);
     expect(KING_TUNE_DEFAULT.contrast).toBe(1);
     // round 6: the two midground kings that blew out pale are balanced down; King 2's lapis gets the full lift
@@ -62,6 +78,51 @@ describe('src/world/gallery/kings/surface (burnished antique gold)', () => {
     // round 5: the gold's own tint leans from orange toward yellow-gold (green and blue up against red)
     expect(KING_SATIN.warmTint[1]).toBeGreaterThan(KING_SATIN.warmTint[0]);
     expect(KING_SATIN.warmTint[2]).toBeGreaterThan(KING_SATIN.warmTint[1]);
+  });
+
+  it('leaves every other slot\'s shader text and cache key as the main line has them (King 1 round 19)', () => {
+    // length and FNV-1a of the fragment text and of the cache key, taken from origin/main's surface.ts (85d53cd0) on the
+    // same stub shader; only `left_1` (the front left statue, with its own finish) may differ
+    const fnv = (text: string): string => {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return `${text.length}:${h.toString(16)}`;
+    };
+    const run = (slot: string | undefined): [string, string] => {
+      const material = new THREE.MeshStandardMaterial();
+      material.onBeforeCompile = () => {};
+      material.customProgramCacheKey = () => 'fire';
+      applyKingSatinGold(material, kingTuneForSlot(slot));
+      const shader = {
+        uniforms: {},
+        fragmentShader:
+          '#include <roughnessmap_fragment>\n#include <metalnessmap_fragment>\n#include <lights_fragment_end>\n#include <opaque_fragment>',
+      };
+      (material.onBeforeCompile as unknown as (s: typeof shader, r: unknown) => void)(shader, null);
+      return [fnv(shader.fragmentShader), fnv(material.customProgramCacheKey())];
+    };
+    const shared: [string, string] = ['2810:89ccc27f', '42:5e37dce7'];
+    const main: Record<string, [string, string]> = {
+      left_2: ['2810:afbe024c', '49:33f67846'],
+      left_3: ['2810:efae1b13', '52:f9d99b8e'],
+      right_2: ['2810:d144ddbf', '53:87d4635d'],
+      right_3: ['2810:c00c424c', '50:5a5cb72'],
+    };
+    expect(run(undefined)).toEqual(shared);
+    for (const side of ['left', 'right']) {
+      for (let n = 1; n <= 8; n++) {
+        const slot = `${side}_${n}`;
+        if (slot === 'left_1') continue;
+        expect(run(slot), slot).toEqual(main[slot] ?? shared);
+      }
+    }
+    // the front left statue's own text differs, and holds its contrast to the gold alone
+    const k1 = run('left_1');
+    expect(k1[0]).not.toBe(shared[0]);
+    expect(k1[1]).not.toBe(shared[1]);
   });
 
   it('chains onto the fire light patch, adds no emissive and no constant light', () => {

@@ -1,0 +1,900 @@
+R25 {
+ "far fist": {
+  "points": 3188,
+  "in its own cell": 1.0,
+  "up-tilted points": 1092,
+  "angle between a point's normal now and the normal its texel was filled by, deg, q50 q90": [
+   46.819,
+   99.739
+  ],
+  "the same for the up-tilted points": [
+   49.559,
+   96.068
+  ],
+  "up-tilted points reading a texel filled by an upward normal (> 0.3)": 0.715,
+  "other points reading a texel filled by an upward normal": 0.148,
+  "sheet light (blended), up-tilted points q50": 0.827,
+  "other points q50": 1.272
+ },
+ "near fist": {
+  "points": 3188,
+  "in its own cell": 1.0,
+  "up-tilted points": 865,
+  "angle between a point's normal now and the normal its texel was filled by, deg, q50 q90": [
+   41.54,
+   105.305
+  ],
+  "the same for the up-tilted points": [
+   37.883,
+   71.411
+  ],
+  "up-tilted points reading a texel filled by an upward normal (> 0.3)": 0.756,
+  "other points reading a texel filled by an upward normal": 0.138,
+  "sheet light (blended), up-tilted points q50": 1.869,
+  "other points q50": 0.85
+ }
+}
+R25 p2 {
+ "far fist": {
+  "pixels": 1337,
+  "distinct texels read": 74,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.467,
+   0.799,
+   1.344
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.537,
+   0.767,
+   1.194
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.427,
+  "their sheet light q50 (blended)": 0.679,
+  "the other pixels' q50": 0.955,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.544,
+   0.75,
+   1.133
+  ],
+  "applied, up-tilted pixels q50": 0.661,
+  "applied, other pixels q50": 0.95,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.575,
+   0.804,
+   1.2
+  ],
+  "applied over decoded-first, mean ratio": 0.942,
+  "applied over the 1024 sheets blended, mean ratio": 0.969,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.814,
+   0.829,
+   0.803
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   13,
+   21
+  ],
+  "share of pixels reading rows 4-13": 0.501,
+  "of the up-tilted pixels: share reading rows 4-13": 0.86,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   50.589,
+   106.259
+  ]
+ },
+ "near fist": {
+  "pixels": 1286,
+  "distinct texels read": 86,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.684,
+   0.898,
+   1.647
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.7,
+   0.869,
+   1.536
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.208,
+  "their sheet light q50 (blended)": 1.405,
+  "the other pixels' q50": 0.836,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.727,
+   0.824,
+   1.496
+  ],
+  "applied, up-tilted pixels q50": 1.477,
+  "applied, other pixels q50": 0.802,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.762,
+   0.868,
+   1.557
+  ],
+  "applied over decoded-first, mean ratio": 0.949,
+  "applied over the 1024 sheets blended, mean ratio": 0.988,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.963,
+   0.966,
+   0.954
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   16,
+   22
+  ],
+  "share of pixels reading rows 4-13": 0.372,
+  "of the up-tilted pixels: share reading rows 4-13": 1.0,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   73.305,
+   148.624
+  ]
+ },
+ "far forearm": {
+  "pixels": 1317,
+  "distinct texels read": 156,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.712,
+   0.758,
+   0.865
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.713,
+   0.758,
+   0.858
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.032,
+  "their sheet light q50 (blended)": 0.938,
+  "the other pixels' q50": 0.757,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.698,
+   0.756,
+   0.86
+  ],
+  "applied, up-tilted pixels q50": 0.932,
+  "applied, other pixels q50": 0.754,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.702,
+   0.757,
+   0.86
+  ],
+  "applied over decoded-first, mean ratio": 0.997,
+  "applied over the 1024 sheets blended, mean ratio": 0.992,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.773,
+   0.773,
+   0.766
+  ]
+ }
+}
+R25 t1 {
+ "far fist": {
+  "pixels": 1340,
+  "distinct texels read": 72,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.527,
+   0.839,
+   1.372
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.611,
+   0.893,
+   1.267
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.41,
+  "their sheet light q50 (blended)": 0.703,
+  "the other pixels' q50": 1.06,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.593,
+   0.879,
+   1.193
+  ],
+  "applied, up-tilted pixels q50": 0.691,
+  "applied, other pixels q50": 1.033,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.622,
+   0.932,
+   1.273
+  ],
+  "applied over decoded-first, mean ratio": 0.942,
+  "applied over the 1024 sheets blended, mean ratio": 0.974,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.903,
+   0.912,
+   0.888
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   15,
+   22
+  ],
+  "share of pixels reading rows 4-13": 0.401,
+  "of the up-tilted pixels: share reading rows 4-13": 0.831,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   44.996,
+   109.337
+  ]
+ },
+ "near fist": {
+  "pixels": 1267,
+  "distinct texels read": 83,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.669,
+   0.898,
+   1.535
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.703,
+   0.866,
+   1.487
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.215,
+  "their sheet light q50 (blended)": 1.428,
+  "the other pixels' q50": 0.831,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.734,
+   0.823,
+   1.462
+  ],
+  "applied, up-tilted pixels q50": 1.432,
+  "applied, other pixels q50": 0.801,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.777,
+   0.869,
+   1.548
+  ],
+  "applied over decoded-first, mean ratio": 0.942,
+  "applied over the 1024 sheets blended, mean ratio": 0.984,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.954,
+   0.959,
+   0.943
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   15,
+   22
+  ],
+  "share of pixels reading rows 4-13": 0.377,
+  "of the up-tilted pixels: share reading rows 4-13": 1.0,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   73.322,
+   149.825
+  ]
+ },
+ "far forearm": {
+  "pixels": 1441,
+  "distinct texels read": 180,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.717,
+   0.765,
+   0.907
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.716,
+   0.766,
+   0.901
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.08,
+  "their sheet light q50 (blended)": 0.938,
+  "the other pixels' q50": 0.762,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.702,
+   0.767,
+   0.895
+  ],
+  "applied, up-tilted pixels q50": 0.932,
+  "applied, other pixels q50": 0.763,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.705,
+   0.768,
+   0.895
+  ],
+  "applied over decoded-first, mean ratio": 0.997,
+  "applied over the 1024 sheets blended, mean ratio": 0.992,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.786,
+   0.786,
+   0.78
+  ]
+ }
+}
+R32 {
+ "far fist": {
+  "points": 4686,
+  "in its own cell": 1.0,
+  "up-tilted points": 1720,
+  "angle between a point's normal now and the normal its texel was filled by, deg, q50 q90": [
+   47.661,
+   104.555
+  ],
+  "the same for the up-tilted points": [
+   50.097,
+   102.82
+  ],
+  "up-tilted points reading a texel filled by an upward normal (> 0.3)": 0.716,
+  "other points reading a texel filled by an upward normal": 0.143,
+  "sheet light (blended), up-tilted points q50": 0.768,
+  "other points q50": 1.264
+ },
+ "near fist": {
+  "points": 4795,
+  "in its own cell": 1.0,
+  "up-tilted points": 1474,
+  "angle between a point's normal now and the normal its texel was filled by, deg, q50 q90": [
+   44.588,
+   113.639
+  ],
+  "the same for the up-tilted points": [
+   42.456,
+   88.738
+  ],
+  "up-tilted points reading a texel filled by an upward normal (> 0.3)": 0.744,
+  "other points reading a texel filled by an upward normal": 0.122,
+  "sheet light (blended), up-tilted points q50": 1.828,
+  "other points q50": 0.844
+ }
+}
+R32 p2 {
+ "far fist": {
+  "pixels": 612,
+  "distinct texels read": 69,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.521,
+   0.805,
+   1.344
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.56,
+   0.794,
+   1.217
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.557,
+  "their sheet light q50 (blended)": 0.684,
+  "the other pixels' q50": 1.04,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.551,
+   0.771,
+   1.123
+  ],
+  "applied, up-tilted pixels q50": 0.666,
+  "applied, other pixels q50": 1.016,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.587,
+   0.827,
+   1.202
+  ],
+  "applied over decoded-first, mean ratio": 0.941,
+  "applied over the 1024 sheets blended, mean ratio": 0.967,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.835,
+   0.842,
+   0.814
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   8,
+   13,
+   21
+  ],
+  "share of pixels reading rows 4-13": 0.516,
+  "of the up-tilted pixels: share reading rows 4-13": 0.824,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   45.861,
+   106.334
+  ]
+ },
+ "near fist": {
+  "pixels": 626,
+  "distinct texels read": 63,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.684,
+   0.905,
+   1.807
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.71,
+   0.884,
+   1.552
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.161,
+  "their sheet light q50 (blended)": 1.492,
+  "the other pixels' q50": 0.855,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.695,
+   0.838,
+   1.556
+  ],
+  "applied, up-tilted pixels q50": 1.593,
+  "applied, other pixels q50": 0.817,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.731,
+   0.874,
+   1.638
+  ],
+  "applied over decoded-first, mean ratio": 0.945,
+  "applied over the 1024 sheets blended, mean ratio": 0.991,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.982,
+   0.988,
+   0.979
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   15,
+   21
+  ],
+  "share of pixels reading rows 4-13": 0.415,
+  "of the up-tilted pixels: share reading rows 4-13": 1.0,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   81.723,
+   151.901
+  ]
+ },
+ "far forearm": {
+  "pixels": 1310,
+  "distinct texels read": 156,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.712,
+   0.758,
+   0.854
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.713,
+   0.758,
+   0.855
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.027,
+  "their sheet light q50 (blended)": 0.935,
+  "the other pixels' q50": 0.757,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.698,
+   0.756,
+   0.855
+  ],
+  "applied, up-tilted pixels q50": 0.93,
+  "applied, other pixels q50": 0.754,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.702,
+   0.756,
+   0.855
+  ],
+  "applied over decoded-first, mean ratio": 0.997,
+  "applied over the 1024 sheets blended, mean ratio": 0.992,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.772,
+   0.772,
+   0.765
+  ]
+ }
+}
+R32 t1 {
+ "far fist": {
+  "pixels": 635,
+  "distinct texels read": 66,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.527,
+   0.838,
+   1.344
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.615,
+   0.906,
+   1.278
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.463,
+  "their sheet light q50 (blended)": 0.701,
+  "the other pixels' q50": 1.12,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.622,
+   0.921,
+   1.188
+  ],
+  "applied, up-tilted pixels q50": 0.685,
+  "applied, other pixels q50": 1.059,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.647,
+   0.979,
+   1.279
+  ],
+  "applied over decoded-first, mean ratio": 0.941,
+  "applied over the 1024 sheets blended, mean ratio": 0.979,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.899,
+   0.917,
+   0.898
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   15,
+   22
+  ],
+  "share of pixels reading rows 4-13": 0.397,
+  "of the up-tilted pixels: share reading rows 4-13": 0.816,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   45.564,
+   108.888
+  ]
+ },
+ "near fist": {
+  "pixels": 632,
+  "distinct texels read": 72,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.684,
+   0.912,
+   1.81
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.724,
+   0.898,
+   1.567
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.171,
+  "their sheet light q50 (blended)": 1.467,
+  "the other pixels' q50": 0.871,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.734,
+   0.858,
+   1.557
+  ],
+  "applied, up-tilted pixels q50": 1.576,
+  "applied, other pixels q50": 0.823,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.787,
+   0.907,
+   1.629
+  ],
+  "applied over decoded-first, mean ratio": 0.942,
+  "applied over the 1024 sheets blended, mean ratio": 0.987,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   1.004,
+   1.008,
+   0.995
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   14,
+   20
+  ],
+  "share of pixels reading rows 4-13": 0.479,
+  "of the up-tilted pixels: share reading rows 4-13": 1.0,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   87.886,
+   153.529
+  ]
+ },
+ "far forearm": {
+  "pixels": 1393,
+  "distinct texels read": 173,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.714,
+   0.764,
+   0.874
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.716,
+   0.764,
+   0.877
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.052,
+  "their sheet light q50 (blended)": 0.934,
+  "the other pixels' q50": 0.762,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.701,
+   0.766,
+   0.876
+  ],
+  "applied, up-tilted pixels q50": 0.924,
+  "applied, other pixels q50": 0.762,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.705,
+   0.766,
+   0.877
+  ],
+  "applied over decoded-first, mean ratio": 0.997,
+  "applied over the 1024 sheets blended, mean ratio": 0.992,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.781,
+   0.781,
+   0.775
+  ]
+ }
+}
+F {
+ "far fist": {
+  "points": 4686,
+  "in its own cell": 1.0,
+  "up-tilted points": 1725,
+  "angle between a point's normal now and the normal its texel was filled by, deg, q50 q90": [
+   43.678,
+   103.448
+  ],
+  "the same for the up-tilted points": [
+   46.152,
+   98.261
+  ],
+  "up-tilted points reading a texel filled by an upward normal (> 0.3)": 0.741,
+  "other points reading a texel filled by an upward normal": 0.127,
+  "sheet light (blended), up-tilted points q50": 0.77,
+  "other points q50": 1.286
+ },
+ "near fist": {
+  "points": 4795,
+  "in its own cell": 1.0,
+  "up-tilted points": 1474,
+  "angle between a point's normal now and the normal its texel was filled by, deg, q50 q90": [
+   44.588,
+   113.639
+  ],
+  "the same for the up-tilted points": [
+   42.456,
+   88.738
+  ],
+  "up-tilted points reading a texel filled by an upward normal (> 0.3)": 0.744,
+  "other points reading a texel filled by an upward normal": 0.122,
+  "sheet light (blended), up-tilted points q50": 1.828,
+  "other points q50": 0.844
+ }
+}
+F p2 {
+ "far fist": {
+  "pixels": 815,
+  "distinct texels read": 65,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.527,
+   0.805,
+   1.344
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.595,
+   0.839,
+   1.225
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.508,
+  "their sheet light q50 (blended)": 0.679,
+  "the other pixels' q50": 1.044,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.578,
+   0.81,
+   1.131
+  ],
+  "applied, up-tilted pixels q50": 0.658,
+  "applied, other pixels q50": 1.028,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.608,
+   0.875,
+   1.214
+  ],
+  "applied over decoded-first, mean ratio": 0.939,
+  "applied over the 1024 sheets blended, mean ratio": 0.963,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.865,
+   0.872,
+   0.84
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   8,
+   14,
+   22
+  ],
+  "share of pixels reading rows 4-13": 0.461,
+  "of the up-tilted pixels: share reading rows 4-13": 0.857,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   46.247,
+   102.752
+  ]
+ },
+ "near fist": {
+  "pixels": 626,
+  "distinct texels read": 63,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.684,
+   0.905,
+   1.807
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.71,
+   0.884,
+   1.552
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.161,
+  "their sheet light q50 (blended)": 1.492,
+  "the other pixels' q50": 0.855,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.695,
+   0.838,
+   1.556
+  ],
+  "applied, up-tilted pixels q50": 1.593,
+  "applied, other pixels q50": 0.817,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.731,
+   0.874,
+   1.638
+  ],
+  "applied over decoded-first, mean ratio": 0.945,
+  "applied over the 1024 sheets blended, mean ratio": 0.991,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.982,
+   0.988,
+   0.979
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   15,
+   21
+  ],
+  "share of pixels reading rows 4-13": 0.415,
+  "of the up-tilted pixels: share reading rows 4-13": 1.0,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   81.723,
+   151.901
+  ]
+ },
+ "far forearm": {
+  "pixels": 1310,
+  "distinct texels read": 156,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.712,
+   0.758,
+   0.854
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.713,
+   0.758,
+   0.855
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.027,
+  "their sheet light q50 (blended)": 0.935,
+  "the other pixels' q50": 0.757,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.698,
+   0.756,
+   0.855
+  ],
+  "applied, up-tilted pixels q50": 0.93,
+  "applied, other pixels q50": 0.754,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.702,
+   0.756,
+   0.855
+  ],
+  "applied over decoded-first, mean ratio": 0.997,
+  "applied over the 1024 sheets blended, mean ratio": 0.992,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.772,
+   0.772,
+   0.765
+  ]
+ }
+}
+F t1 {
+ "far fist": {
+  "pixels": 834,
+  "distinct texels read": 65,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.527,
+   0.839,
+   1.383
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.619,
+   0.933,
+   1.29
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.424,
+  "their sheet light q50 (blended)": 0.691,
+  "the other pixels' q50": 1.124,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.603,
+   0.938,
+   1.201
+  ],
+  "applied, up-tilted pixels q50": 0.672,
+  "applied, other pixels q50": 1.076,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.635,
+   1.011,
+   1.293
+  ],
+  "applied over decoded-first, mean ratio": 0.939,
+  "applied over the 1024 sheets blended, mean ratio": 0.974,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.924,
+   0.935,
+   0.911
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   15,
+   22
+  ],
+  "share of pixels reading rows 4-13": 0.363,
+  "of the up-tilted pixels: share reading rows 4-13": 0.836,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   40.387,
+   103.878
+  ]
+ },
+ "near fist": {
+  "pixels": 632,
+  "distinct texels read": 72,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.684,
+   0.912,
+   1.81
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.724,
+   0.898,
+   1.567
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.171,
+  "their sheet light q50 (blended)": 1.467,
+  "the other pixels' q50": 0.871,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.734,
+   0.858,
+   1.557
+  ],
+  "applied, up-tilted pixels q50": 1.576,
+  "applied, other pixels q50": 0.823,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.787,
+   0.907,
+   1.629
+  ],
+  "applied over decoded-first, mean ratio": 0.942,
+  "applied over the 1024 sheets blended, mean ratio": 0.987,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   1.004,
+   1.008,
+   0.995
+  ],
+  "row of the cell read (0 top; rows 4-13 were filled by upward normals), q10 q50 q90": [
+   9,
+   14,
+   20
+  ],
+  "share of pixels reading rows 4-13": 0.479,
+  "of the up-tilted pixels: share reading rows 4-13": 1.0,
+  "angle between the seen surface's normal and the normal its texel was filled by, deg, q50 q90": [
+   87.886,
+   153.529
+  ]
+ },
+ "far forearm": {
+  "pixels": 1393,
+  "distinct texels read": 173,
+  "sheet light, nearest texel, q10 q50 q90": [
+   0.714,
+   0.764,
+   0.874
+  ],
+  "blended as the loader does, q10 q50 q90": [
+   0.716,
+   0.764,
+   0.877
+  ],
+  "share of pixels on up-tilted surface (normal up > 0.3)": 0.052,
+  "their sheet light q50 (blended)": 0.934,
+  "the other pixels' q50": 0.762,
+  "APPLIED (512 sum as the loader makes it), q10 q50 q90": [
+   0.701,
+   0.766,
+   0.876
+  ],
+  "applied, up-tilted pixels q50": 0.924,
+  "applied, other pixels q50": 0.762,
+  "same 512 sum but decoded before averaging, q10 q50 q90": [
+   0.705,
+   0.766,
+   0.877
+  ],
+  "applied over decoded-first, mean ratio": 0.997,
+  "applied over the 1024 sheets blended, mean ratio": 0.992,
+  "mean: nearest 1024, blended 1024, applied 512": [
+   0.781,
+   0.781,
+   0.775
+  ]
+ }
+}

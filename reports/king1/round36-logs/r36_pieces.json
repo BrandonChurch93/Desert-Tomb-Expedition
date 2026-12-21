@@ -1,0 +1,477 @@
+{
+ "primitive 0, pieces by welded position (largest first)": {
+  "3": {
+   "vertices": 20813,
+   "box min max": [
+    [
+     -4.015,
+     -2.8,
+     -75.862
+    ],
+    [
+     -3.377,
+     0.244,
+     -74.938
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.023,
+   "nearest point to the near hand set's middle, m": 0.018,
+   "holds of the far hand set": 2906,
+   "holds of the near hand set": 2921
+  },
+  "0": {
+   "vertices": 3643,
+   "box min max": [
+    [
+     -4.105,
+     0.043,
+     -75.691
+    ],
+    [
+     -3.36,
+     0.7,
+     -75.109
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.787,
+   "nearest point to the near hand set's middle, m": 0.792
+  },
+  "12": {
+   "vertices": 504,
+   "box min max": [
+    [
+     -3.936,
+     -0.383,
+     -75.603
+    ],
+    [
+     -3.445,
+     -0.35,
+     -75.197
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.362,
+   "nearest point to the near hand set's middle, m": 0.372
+  },
+  "2": {
+   "vertices": 488,
+   "box min max": [
+    [
+     -4.023,
+     -0.004,
+     -75.621
+    ],
+    [
+     -3.442,
+     0.046,
+     -75.179
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.739,
+   "nearest point to the near hand set's middle, m": 0.745
+  },
+  "5": {
+   "vertices": 429,
+   "box min max": [
+    [
+     -3.978,
+     -0.584,
+     -75.749
+    ],
+    [
+     -3.46,
+     -0.42,
+     -75.051
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.163,
+   "nearest point to the near hand set's middle, m": 0.179
+  },
+  "13": {
+   "vertices": 288,
+   "box min max": [
+    [
+     -3.597,
+     -0.289,
+     -75.096
+    ],
+    [
+     -3.585,
+     -0.14,
+     -74.948
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.626,
+   "nearest point to the near hand set's middle, m": 0.541,
+   "holds of the disc part 20 set": 288
+  },
+  "14": {
+   "vertices": 288,
+   "box min max": [
+    [
+     -3.591,
+     -0.289,
+     -75.852
+    ],
+    [
+     -3.579,
+     -0.14,
+     -75.704
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.554,
+   "nearest point to the near hand set's middle, m": 0.632,
+   "holds of the disc part 22 set": 288
+  },
+  "17": {
+   "vertices": 182,
+   "box min max": [
+    [
+     -3.542,
+     -0.083,
+     -75.507
+    ],
+    [
+     -3.504,
+     -0.044,
+     -75.448
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.663,
+   "nearest point to the near hand set's middle, m": 0.682
+  },
+  "18": {
+   "vertices": 182,
+   "box min max": [
+    [
+     -3.542,
+     -0.083,
+     -75.352
+    ],
+    [
+     -3.504,
+     -0.044,
+     -75.293
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.676,
+   "nearest point to the near hand set's middle, m": 0.666
+  },
+  "4": {
+   "vertices": 156,
+   "box min max": [
+    [
+     -4.005,
+     -2.537,
+     -75.622
+    ],
+    [
+     -3.659,
+     -2.46,
+     -75.178
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 1.727,
+   "nearest point to the near hand set's middle, m": 1.717
+  },
+  "22": {
+   "vertices": 138,
+   "box min max": [
+    [
+     -3.521,
+     -0.073,
+     -75.356
+    ],
+    [
+     -3.504,
+     -0.063,
+     -75.288
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.685,
+   "nearest point to the near hand set's middle, m": 0.675
+  },
+  "21": {
+   "vertices": 137,
+   "box min max": [
+    [
+     -3.521,
+     -0.073,
+     -75.512
+    ],
+    [
+     -3.504,
+     -0.063,
+     -75.444
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.672,
+   "nearest point to the near hand set's middle, m": 0.692
+  },
+  "24": {
+   "vertices": 137,
+   "box min max": [
+    [
+     -3.521,
+     -0.064,
+     -75.356
+    ],
+    [
+     -3.504,
+     -0.05,
+     -75.288
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.69,
+   "nearest point to the near hand set's middle, m": 0.686
+  },
+  "23": {
+   "vertices": 135,
+   "box min max": [
+    [
+     -3.521,
+     -0.064,
+     -75.512
+    ],
+    [
+     -3.504,
+     -0.05,
+     -75.444
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.682,
+   "nearest point to the near hand set's middle, m": 0.696
+  },
+  "6": {
+   "vertices": 128,
+   "box min max": [
+    [
+     -3.967,
+     -0.506,
+     -75.709
+    ],
+    [
+     -3.456,
+     -0.393,
+     -75.091
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.241,
+   "nearest point to the near hand set's middle, m": 0.254
+  },
+  "7": {
+   "vertices": 127,
+   "box min max": [
+    [
+     -3.963,
+     -0.509,
+     -75.705
+    ],
+    [
+     -3.46,
+     -0.397,
+     -75.095
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.237,
+   "nearest point to the near hand set's middle, m": 0.25
+  },
+  "10": {
+   "vertices": 126,
+   "box min max": [
+    [
+     -3.948,
+     -0.42,
+     -75.643
+    ],
+    [
+     -3.45,
+     -0.364,
+     -75.157
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.326,
+   "nearest point to the near hand set's middle, m": 0.338
+  },
+  "8": {
+   "vertices": 125,
+   "box min max": [
+    [
+     -3.956,
+     -0.452,
+     -75.669
+    ],
+    [
+     -3.452,
+     -0.373,
+     -75.131
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.295,
+   "nearest point to the near hand set's middle, m": 0.307
+  },
+  "9": {
+   "vertices": 123,
+   "box min max": [
+    [
+     -3.951,
+     -0.457,
+     -75.665
+    ],
+    [
+     -3.457,
+     -0.378,
+     -75.135
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.29,
+   "nearest point to the near hand set's middle, m": 0.302
+  },
+  "11": {
+   "vertices": 120,
+   "box min max": [
+    [
+     -3.943,
+     -0.425,
+     -75.638
+    ],
+    [
+     -3.454,
+     -0.369,
+     -75.162
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.321,
+   "nearest point to the near hand set's middle, m": 0.332
+  },
+  "1": {
+   "vertices": 116,
+   "box min max": [
+    [
+     -4.079,
+     -0.705,
+     -75.757
+    ],
+    [
+     -3.522,
+     -0.666,
+     -75.043
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.072,
+   "nearest point to the near hand set's middle, m": 0.048
+  },
+  "15": {
+   "vertices": 56,
+   "box min max": [
+    [
+     -3.582,
+     -0.737,
+     -75.343
+    ],
+    [
+     -3.421,
+     -0.265,
+     -75.048
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.125,
+   "nearest point to the near hand set's middle, m": 0.083
+  },
+  "16": {
+   "vertices": 56,
+   "box min max": [
+    [
+     -3.571,
+     -0.731,
+     -75.75
+    ],
+    [
+     -3.365,
+     -0.262,
+     -75.433
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.087,
+   "nearest point to the near hand set's middle, m": 0.182
+  },
+  "19": {
+   "vertices": 40,
+   "box min max": [
+    [
+     -3.522,
+     -0.064,
+     -75.519
+    ],
+    [
+     -3.516,
+     -0.061,
+     -75.511
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.683,
+   "nearest point to the near hand set's middle, m": 0.711
+  },
+  "20": {
+   "vertices": 40,
+   "box min max": [
+    [
+     -3.522,
+     -0.064,
+     -75.289
+    ],
+    [
+     -3.516,
+     -0.061,
+     -75.281
+    ]
+   ],
+   "nearest point to the far hand set's middle, m": 0.703,
+   "nearest point to the near hand set's middle, m": 0.685
+  }
+ },
+ "far hand": {
+  "triangles wholly inside": 3069,
+  "rim triangles": 66,
+  "second-UV islands touched": 236,
+  "wholly inside": 228,
+  "cut through by the edge": 8,
+  "vertices in the cut islands, inside / all": [
+   365,
+   714
+  ],
+  "rim vertices' distance from the set's middle, m, min q50 max": [
+   0.075,
+   0.111,
+   0.147
+  ],
+  "set vertices' distance from its middle, q50 q90 max": [
+   0.075,
+   0.111,
+   0.135
+  ],
+  "the two sets' nearest approach, m": 0.004
+ },
+ "near hand": {
+  "triangles wholly inside": 3064,
+  "rim triangles": 67,
+  "second-UV islands touched": 255,
+  "wholly inside": 246,
+  "cut through by the edge": 9,
+  "vertices in the cut islands, inside / all": [
+   354,
+   733
+  ],
+  "rim vertices' distance from the set's middle, m, min q50 max": [
+   0.071,
+   0.109,
+   0.146
+  ],
+  "set vertices' distance from its middle, q50 q90 max": [
+   0.075,
+   0.112,
+   0.138
+  ],
+  "the two sets' nearest approach, m": 0.004
+ }
+}

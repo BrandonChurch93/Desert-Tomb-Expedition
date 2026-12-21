@@ -1,0 +1,1017 @@
+{
+ "what": "King 1, round 43: each rod against its fist in the installed model. Millimetres are in the model's own metres x 1000; closest points are exact point-to-triangle.",
+ "model": {
+  "sha256": "6d822dd39a65790941cda637cc5772f04610087e60cd9d2c48830ac38a82d7df",
+  "bytes": 2264724,
+  "trialCopy": true,
+  "primitive0Points": 28577,
+  "bodyPiecePoints": 20813,
+  "bodyPieceClosed": true
+ },
+ "scene": {
+  "eyeHeightM": 1.65,
+  "floorLevel": -3.5,
+  "bodyWidthM": 0.4,
+  "captureFovDegreesHorizontal": 70,
+  "stillWidthPx": 2720,
+  "previewWidthPx": 1280,
+  "plinthFrontX": -2.6500000000000004,
+  "eyes": {
+   "closest standing place (body against the plinth front, before him)": [
+    -2.45,
+    -1.85,
+    -75.4
+   ],
+   "on the walker's path, level with him": [
+    -1.555,
+    -1.85,
+    -75.4
+   ],
+   "centre of the aisle, level with him": [
+    0.0,
+    -1.85,
+    -75.4
+   ],
+   "on the walker's path, 2 m before him": [
+    -0.482,
+    -1.85,
+    -73.4
+   ],
+   "at the torch stop of left pillar 2": [
+    -2.6,
+    -1.85,
+    -77.35
+   ]
+  }
+ },
+ "rods": {
+  "9603": {
+   "hand": "near hand",
+   "radiusMm": 9.2,
+   "radiusMinMaxMm": [
+    8.4,
+    10.0
+   ],
+   "lengthMm": 558.3,
+   "lowerEnd": [
+    -3.4306,
+    -0.731,
+    -75.3351
+   ],
+   "upperEnd": [
+    -3.5738,
+    -0.2695,
+    -75.0556
+   ],
+   "axis": [
+    -0.2565,
+    0.8267,
+    0.5007
+   ],
+   "handAlongRodMm": [
+    -76.9,
+    110.1
+   ],
+   "rodLowerEndLiesMmAboveTheHandsLowestPoint": 76.9,
+   "axisPointsInsideTheBodySkin": 0,
+   "axisPointsTested": 117,
+   "closest": {
+    "mm": 10.8,
+    "mmAlongRod": 28.4,
+    "onRod": [
+     -3.4456,
+     -0.7065,
+     -75.3266
+    ],
+    "onSkin": [
+     -3.4549,
+     -0.7065,
+     -75.3321
+    ],
+    "onTheHandSet": true,
+    "direction": [
+     -0.862,
+     -0.001,
+     -0.508
+    ]
+   },
+   "closestBy20mmBands": [
+    {
+     "fromMm": 0,
+     "toMm": 20,
+     "closestMm": 12.1,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 20,
+     "toMm": 40,
+     "closestMm": 10.8,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 40,
+     "toMm": 60,
+     "closestMm": 14.1,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 60,
+     "toMm": 80,
+     "closestMm": 19.7,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 80,
+     "toMm": 100,
+     "closestMm": 19.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 100,
+     "toMm": 120,
+     "closestMm": 24.3,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 120,
+     "toMm": 140,
+     "closestMm": 36.0,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 140,
+     "toMm": 160,
+     "closestMm": 51.2,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 160,
+     "toMm": 180,
+     "closestMm": 68.0,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 180,
+     "toMm": 200,
+     "closestMm": 86.0,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 200,
+     "toMm": 220,
+     "closestMm": 106.2,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 220,
+     "toMm": 240,
+     "closestMm": 126.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 240,
+     "toMm": 260,
+     "closestMm": 143.4,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 260,
+     "toMm": 280,
+     "closestMm": 162.0,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 280,
+     "toMm": 300,
+     "closestMm": 183.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 300,
+     "toMm": 320,
+     "closestMm": 200.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 320,
+     "toMm": 340,
+     "closestMm": 195.5,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 340,
+     "toMm": 360,
+     "closestMm": 190.0,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 360,
+     "toMm": 380,
+     "closestMm": 185.9,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 380,
+     "toMm": 400,
+     "closestMm": 184.1,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 400,
+     "toMm": 420,
+     "closestMm": 183.9,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 420,
+     "toMm": 440,
+     "closestMm": 184.9,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 440,
+     "toMm": 460,
+     "closestMm": 187.4,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 460,
+     "toMm": 480,
+     "closestMm": 193.2,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 480,
+     "toMm": 500,
+     "closestMm": 199.0,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 500,
+     "toMm": 520,
+     "closestMm": 206.6,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 520,
+     "toMm": 540,
+     "closestMm": 217.2,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 540,
+     "toMm": 560,
+     "closestMm": 228.1,
+     "onTheHandSet": false
+    }
+   ],
+   "rodSurfaceSamples": 3960,
+   "roundTheRodWithinTheHand": {
+    "rows": [
+     {
+      "mmAlongRod": 2.5,
+      "degreesWithSkinWithin60mm": 100,
+      "fromDeg": 170,
+      "toDeg": 265,
+      "nearestMm": 29.7,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 7.5,
+      "degreesWithSkinWithin60mm": 100,
+      "fromDeg": 170,
+      "toDeg": 265,
+      "nearestMm": 29.0,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 12.5,
+      "degreesWithSkinWithin60mm": 115,
+      "fromDeg": 140,
+      "toDeg": 265,
+      "nearestMm": 14.8,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 17.5,
+      "degreesWithSkinWithin60mm": 140,
+      "fromDeg": 130,
+      "toDeg": 265,
+      "nearestMm": 13.1,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 22.5,
+      "degreesWithSkinWithin60mm": 145,
+      "fromDeg": 130,
+      "toDeg": 270,
+      "nearestMm": 11.6,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 27.5,
+      "degreesWithSkinWithin60mm": 150,
+      "fromDeg": 125,
+      "toDeg": 270,
+      "nearestMm": 11.2,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 32.5,
+      "degreesWithSkinWithin60mm": 145,
+      "fromDeg": 130,
+      "toDeg": 270,
+      "nearestMm": 12.2,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 37.5,
+      "degreesWithSkinWithin60mm": 145,
+      "fromDeg": 130,
+      "toDeg": 270,
+      "nearestMm": 12.9,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 42.5,
+      "degreesWithSkinWithin60mm": 130,
+      "fromDeg": 140,
+      "toDeg": 265,
+      "nearestMm": 16.2,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 47.5,
+      "degreesWithSkinWithin60mm": 100,
+      "fromDeg": 170,
+      "toDeg": 265,
+      "nearestMm": 22.2,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 52.5,
+      "degreesWithSkinWithin60mm": 75,
+      "fromDeg": 195,
+      "toDeg": 265,
+      "nearestMm": 35.3,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 57.5,
+      "degreesWithSkinWithin60mm": 70,
+      "fromDeg": 200,
+      "toDeg": 265,
+      "nearestMm": 44.3,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 62.5,
+      "degreesWithSkinWithin60mm": 60,
+      "fromDeg": 210,
+      "toDeg": 265,
+      "nearestMm": 47.6,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 67.5,
+      "degreesWithSkinWithin60mm": 100,
+      "fromDeg": 105,
+      "toDeg": 265,
+      "nearestMm": 22.6,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 72.5,
+      "degreesWithSkinWithin60mm": 115,
+      "fromDeg": 105,
+      "toDeg": 260,
+      "nearestMm": 20.7,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 77.5,
+      "degreesWithSkinWithin60mm": 115,
+      "fromDeg": 105,
+      "toDeg": 255,
+      "nearestMm": 19.8,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 82.5,
+      "degreesWithSkinWithin60mm": 90,
+      "fromDeg": 110,
+      "toDeg": 195,
+      "nearestMm": 19.5,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 87.5,
+      "degreesWithSkinWithin60mm": 85,
+      "fromDeg": 115,
+      "toDeg": 195,
+      "nearestMm": 20.5,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 92.5,
+      "degreesWithSkinWithin60mm": 80,
+      "fromDeg": 125,
+      "toDeg": 200,
+      "nearestMm": 23.5,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 97.5,
+      "degreesWithSkinWithin60mm": 50,
+      "fromDeg": 155,
+      "toDeg": 200,
+      "nearestMm": 26.7,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 102.5,
+      "degreesWithSkinWithin60mm": 30,
+      "fromDeg": 185,
+      "toDeg": 240,
+      "nearestMm": 38.6,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 107.5,
+      "degreesWithSkinWithin60mm": 0,
+      "fromDeg": null,
+      "toDeg": null,
+      "nearestMm": 63.0,
+      "skinOnAisleSideWithin250mm": false
+     }
+    ],
+    "mostDegreesWithSkinWithin60mm": 150,
+    "anySkinOnAisleSide": false
+   },
+   "eyes": {
+    "closest standing place (body against the plinth front, before him)": {
+     "distanceM": 1.521,
+     "elevationDeg": 48.8,
+     "pxPerMmStill": 1.277,
+     "pxPerMmPreview": 0.601,
+     "closestGapAcrossTheViewMm": 9.1,
+     "closestGapPxStill": 11.6,
+     "closestGapPxPreview": 5.5,
+     "rodWidthPxStill": 23.5,
+     "rodWidthPxPreview": 11.0,
+     "rodForeshortening": 0.581
+    },
+    "on the walker's path, level with him": {
+     "distanceM": 2.215,
+     "elevationDeg": 31.1,
+     "pxPerMmStill": 0.877,
+     "pxPerMmPreview": 0.413,
+     "closestGapAcrossTheViewMm": 7.5,
+     "closestGapPxStill": 6.6,
+     "closestGapPxPreview": 3.1,
+     "rodWidthPxStill": 16.1,
+     "rodWidthPxPreview": 7.6,
+     "rodForeshortening": 0.749
+    },
+    "centre of the aisle, level with him": {
+     "distanceM": 3.635,
+     "elevationDeg": 18.3,
+     "pxPerMmStill": 0.534,
+     "pxPerMmPreview": 0.251,
+     "closestGapAcrossTheViewMm": 6.4,
+     "closestGapPxStill": 3.4,
+     "closestGapPxPreview": 1.6,
+     "rodWidthPxStill": 9.8,
+     "rodWidthPxPreview": 4.6,
+     "rodForeshortening": 0.858
+    },
+    "on the walker's path, 2 m before him": {
+     "distanceM": 3.72,
+     "elevationDeg": 17.9,
+     "pxPerMmStill": 0.522,
+     "pxPerMmPreview": 0.246,
+     "closestGapAcrossTheViewMm": 3.4,
+     "closestGapPxStill": 1.8,
+     "closestGapPxPreview": 0.8,
+     "rodWidthPxStill": 9.6,
+     "rodWidthPxPreview": 4.5,
+     "rodForeshortening": 0.98
+    },
+    "at the torch stop of left pillar 2": {
+     "distanceM": 2.473,
+     "elevationDeg": 27.5,
+     "pxPerMmStill": 0.786,
+     "pxPerMmPreview": 0.37,
+     "closestGapAcrossTheViewMm": 10.8,
+     "closestGapPxStill": 8.5,
+     "closestGapPxPreview": 4.0,
+     "rodWidthPxStill": 14.4,
+     "rodWidthPxPreview": 6.8,
+     "rodForeshortening": 0.475
+    }
+   }
+  },
+  "10197": {
+   "hand": "far hand",
+   "radiusMm": 9.2,
+   "radiusMinMaxMm": [
+    8.6,
+    9.8
+   ],
+   "lengthMm": 580.6,
+   "lowerEnd": [
+    -3.3743,
+    -0.7254,
+    -75.4411
+   ],
+   "upperEnd": [
+    -3.5633,
+    -0.2671,
+    -75.7432
+   ],
+   "axis": [
+    -0.3255,
+    0.7894,
+    -0.5204
+   ],
+   "handAlongRodMm": [
+    -68.2,
+    124.7
+   ],
+   "rodLowerEndLiesMmAboveTheHandsLowestPoint": 68.2,
+   "axisPointsInsideTheBodySkin": 0,
+   "axisPointsTested": 117,
+   "closest": {
+    "mm": 12.8,
+    "mmAlongRod": 31.5,
+    "onRod": [
+     -3.3933,
+     -0.7019,
+     -75.4541
+    ],
+    "onSkin": [
+     -3.4049,
+     -0.7029,
+     -75.449
+    ],
+    "onTheHandSet": true,
+    "direction": [
+     -0.912,
+     -0.079,
+     0.403
+    ]
+   },
+   "closestBy20mmBands": [
+    {
+     "fromMm": 0,
+     "toMm": 20,
+     "closestMm": 15.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 20,
+     "toMm": 40,
+     "closestMm": 12.8,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 40,
+     "toMm": 60,
+     "closestMm": 14.6,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 60,
+     "toMm": 80,
+     "closestMm": 21.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 80,
+     "toMm": 100,
+     "closestMm": 20.9,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 100,
+     "toMm": 120,
+     "closestMm": 24.4,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 120,
+     "toMm": 140,
+     "closestMm": 31.2,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 140,
+     "toMm": 160,
+     "closestMm": 45.8,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 160,
+     "toMm": 180,
+     "closestMm": 62.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 180,
+     "toMm": 200,
+     "closestMm": 80.4,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 200,
+     "toMm": 220,
+     "closestMm": 100.2,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 220,
+     "toMm": 240,
+     "closestMm": 117.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 240,
+     "toMm": 260,
+     "closestMm": 136.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 260,
+     "toMm": 280,
+     "closestMm": 155.0,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 280,
+     "toMm": 300,
+     "closestMm": 174.5,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 300,
+     "toMm": 320,
+     "closestMm": 195.2,
+     "onTheHandSet": true
+    },
+    {
+     "fromMm": 320,
+     "toMm": 340,
+     "closestMm": 196.6,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 340,
+     "toMm": 360,
+     "closestMm": 192.3,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 360,
+     "toMm": 380,
+     "closestMm": 188.7,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 380,
+     "toMm": 400,
+     "closestMm": 186.3,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 400,
+     "toMm": 420,
+     "closestMm": 185.9,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 420,
+     "toMm": 440,
+     "closestMm": 186.4,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 440,
+     "toMm": 460,
+     "closestMm": 188.9,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 460,
+     "toMm": 480,
+     "closestMm": 192.6,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 480,
+     "toMm": 500,
+     "closestMm": 198.6,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 500,
+     "toMm": 520,
+     "closestMm": 206.4,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 520,
+     "toMm": 540,
+     "closestMm": 216.0,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 540,
+     "toMm": 560,
+     "closestMm": 227.6,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 560,
+     "toMm": 580,
+     "closestMm": 238.9,
+     "onTheHandSet": false
+    },
+    {
+     "fromMm": 580,
+     "toMm": 600,
+     "closestMm": 251.9,
+     "onTheHandSet": false
+    }
+   ],
+   "rodSurfaceSamples": 3960,
+   "roundTheRodWithinTheHand": {
+    "rows": [
+     {
+      "mmAlongRod": 2.5,
+      "degreesWithSkinWithin60mm": 95,
+      "fromDeg": 95,
+      "toDeg": 185,
+      "nearestMm": 31.4,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 7.5,
+      "degreesWithSkinWithin60mm": 95,
+      "fromDeg": 95,
+      "toDeg": 185,
+      "nearestMm": 30.5,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 12.5,
+      "degreesWithSkinWithin60mm": 95,
+      "fromDeg": 95,
+      "toDeg": 185,
+      "nearestMm": 29.4,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 17.5,
+      "degreesWithSkinWithin60mm": 125,
+      "fromDeg": 95,
+      "toDeg": 220,
+      "nearestMm": 16.8,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 22.5,
+      "degreesWithSkinWithin60mm": 140,
+      "fromDeg": 90,
+      "toDeg": 225,
+      "nearestMm": 14.9,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 27.5,
+      "degreesWithSkinWithin60mm": 140,
+      "fromDeg": 90,
+      "toDeg": 225,
+      "nearestMm": 13.5,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 32.5,
+      "degreesWithSkinWithin60mm": 145,
+      "fromDeg": 90,
+      "toDeg": 230,
+      "nearestMm": 13.1,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 37.5,
+      "degreesWithSkinWithin60mm": 145,
+      "fromDeg": 85,
+      "toDeg": 225,
+      "nearestMm": 13.7,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 42.5,
+      "degreesWithSkinWithin60mm": 140,
+      "fromDeg": 85,
+      "toDeg": 220,
+      "nearestMm": 14.1,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 47.5,
+      "degreesWithSkinWithin60mm": 130,
+      "fromDeg": 85,
+      "toDeg": 210,
+      "nearestMm": 18.8,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 52.5,
+      "degreesWithSkinWithin60mm": 100,
+      "fromDeg": 85,
+      "toDeg": 180,
+      "nearestMm": 23.2,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 57.5,
+      "degreesWithSkinWithin60mm": 85,
+      "fromDeg": 85,
+      "toDeg": 165,
+      "nearestMm": 33.3,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 62.5,
+      "degreesWithSkinWithin60mm": 80,
+      "fromDeg": 85,
+      "toDeg": 160,
+      "nearestMm": 41.7,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 67.5,
+      "degreesWithSkinWithin60mm": 105,
+      "fromDeg": 90,
+      "toDeg": 250,
+      "nearestMm": 24.5,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 72.5,
+      "degreesWithSkinWithin60mm": 125,
+      "fromDeg": 90,
+      "toDeg": 255,
+      "nearestMm": 23.1,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 77.5,
+      "degreesWithSkinWithin60mm": 130,
+      "fromDeg": 90,
+      "toDeg": 250,
+      "nearestMm": 21.8,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 82.5,
+      "degreesWithSkinWithin60mm": 135,
+      "fromDeg": 90,
+      "toDeg": 250,
+      "nearestMm": 21.4,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 87.5,
+      "degreesWithSkinWithin60mm": 115,
+      "fromDeg": 100,
+      "toDeg": 245,
+      "nearestMm": 21.1,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 92.5,
+      "degreesWithSkinWithin60mm": 90,
+      "fromDeg": 155,
+      "toDeg": 240,
+      "nearestMm": 22.5,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 97.5,
+      "degreesWithSkinWithin60mm": 85,
+      "fromDeg": 95,
+      "toDeg": 225,
+      "nearestMm": 23.7,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 102.5,
+      "degreesWithSkinWithin60mm": 85,
+      "fromDeg": 100,
+      "toDeg": 195,
+      "nearestMm": 25.7,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 107.5,
+      "degreesWithSkinWithin60mm": 70,
+      "fromDeg": 105,
+      "toDeg": 175,
+      "nearestMm": 32.6,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 112.5,
+      "degreesWithSkinWithin60mm": 15,
+      "fromDeg": 140,
+      "toDeg": 155,
+      "nearestMm": 47.9,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 117.5,
+      "degreesWithSkinWithin60mm": 0,
+      "fromDeg": null,
+      "toDeg": null,
+      "nearestMm": 65.2,
+      "skinOnAisleSideWithin250mm": false
+     },
+     {
+      "mmAlongRod": 122.5,
+      "degreesWithSkinWithin60mm": 0,
+      "fromDeg": null,
+      "toDeg": null,
+      "nearestMm": 112.7,
+      "skinOnAisleSideWithin250mm": false
+     }
+    ],
+    "mostDegreesWithSkinWithin60mm": 145,
+    "anySkinOnAisleSide": false
+   },
+   "eyes": {
+    "closest standing place (body against the plinth front, before him)": {
+     "distanceM": 1.49,
+     "elevationDeg": 50.4,
+     "pxPerMmStill": 1.303,
+     "pxPerMmPreview": 0.613,
+     "closestGapAcrossTheViewMm": 11.0,
+     "closestGapPxStill": 14.4,
+     "closestGapPxPreview": 6.8,
+     "rodWidthPxStill": 24.0,
+     "rodWidthPxPreview": 11.3,
+     "rodForeshortening": 0.553
+    },
+    "on the walker's path, level with him": {
+     "distanceM": 2.173,
+     "elevationDeg": 31.9,
+     "pxPerMmStill": 0.894,
+     "pxPerMmPreview": 0.421,
+     "closestGapAcrossTheViewMm": 8.8,
+     "closestGapPxStill": 7.9,
+     "closestGapPxPreview": 3.7,
+     "rodWidthPxStill": 16.4,
+     "rodWidthPxPreview": 7.7,
+     "rodForeshortening": 0.709
+    },
+    "centre of the aisle, level with him": {
+     "distanceM": 3.588,
+     "elevationDeg": 18.7,
+     "pxPerMmStill": 0.541,
+     "pxPerMmPreview": 0.255,
+     "closestGapAcrossTheViewMm": 7.1,
+     "closestGapPxStill": 3.8,
+     "closestGapPxPreview": 1.8,
+     "rodWidthPxStill": 10.0,
+     "rodWidthPxPreview": 4.7,
+     "rodForeshortening": 0.823
+    },
+    "on the walker's path, 2 m before him": {
+     "distanceM": 3.746,
+     "elevationDeg": 17.8,
+     "pxPerMmStill": 0.518,
+     "pxPerMmPreview": 0.244,
+     "closestGapAcrossTheViewMm": 11.3,
+     "closestGapPxStill": 5.9,
+     "closestGapPxPreview": 2.8,
+     "rodWidthPxStill": 9.5,
+     "rodWidthPxPreview": 4.5,
+     "rodForeshortening": 0.625
+    },
+    "at the torch stop of left pillar 2": {
+     "distanceM": 2.358,
+     "elevationDeg": 29.1,
+     "pxPerMmStill": 0.824,
+     "pxPerMmPreview": 0.388,
+     "closestGapAcrossTheViewMm": 10.3,
+     "closestGapPxStill": 8.5,
+     "closestGapPxPreview": 4.0,
+     "rodWidthPxStill": 15.2,
+     "rodWidthPxPreview": 7.1,
+     "rodForeshortening": 0.997
+    }
+   }
+  }
+ }
+}

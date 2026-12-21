@@ -1,0 +1,134 @@
+{
+ "what": "round 28 TRIAL, not installed",
+ "in": "out/work/king1/shape27/C/king_left1.glb",
+ "in_sha256": "314eb5e40f0553b2bed1f6b814ea43939e1e4934d8ab089eba4ceec15cc3c30a",
+ "share_along_rod": 0.66,
+ "follow_m": 0.06,
+ "hands": [
+  {
+   "side_z": 1,
+   "rod_line": [
+    -0.0444,
+    0.8919,
+    0.4501
+   ],
+   "scaled_about_m_along_rod": -0.2681,
+   "own_pieces": 8,
+   "wrist_pieces": 4,
+   "points_own": 3188,
+   "points_wrist": 640,
+   "points_wrist_moved": 501,
+   "fist_along_rod_m": [
+    0.3837,
+    0.2532
+   ],
+   "fingers_along_rod_m": [
+    0.2754,
+    0.1817
+   ],
+   "fist_upright_m": [
+    0.3837,
+    0.2773
+   ],
+   "fist_across_m": [
+    0.2659,
+    0.2554
+   ],
+   "fist_front_x_m": [
+    -3.4549,
+    -3.4542
+   ],
+   "rod_foot_under_fist_m": [
+    -0.1099,
+    -0.0802
+   ]
+  },
+  {
+   "side_z": -1,
+   "rod_line": [
+    -0.4009,
+    0.8229,
+    -0.4028
+   ],
+   "scaled_about_m_along_rod": -0.3187,
+   "own_pieces": 8,
+   "wrist_pieces": 2,
+   "points_own": 3188,
+   "points_wrist": 628,
+   "points_wrist_moved": 518,
+   "fist_along_rod_m": [
+    0.3647,
+    0.2407
+   ],
+   "fingers_along_rod_m": [
+    0.2804,
+    0.1851
+   ],
+   "fist_upright_m": [
+    0.3913,
+    0.2944
+   ],
+   "fist_across_m": [
+    0.2592,
+    0.2438
+   ],
+   "fist_front_x_m": [
+    -3.2267,
+    -3.2233
+   ],
+   "rod_foot_under_fist_m": [
+    -0.0886,
+    -0.0702
+   ]
+  }
+ ],
+ "points_moved": 7393,
+ "move_mm": {
+  "max": 105.60802507735508,
+  "mean_of_moved": 42.20414684528079
+ },
+ "normals_remade": 7489,
+ "normal_turn_deg": {
+  "max": 39.754276577076695,
+  "mean": 7.384524241079392
+ },
+ "body_skin_points_moved": 0,
+ "body_skin_normals_remade": 0,
+ "whole_model_box_m": {
+  "before": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2267,
+    0.7,
+    -74.8236
+   ]
+  ],
+  "after": [
+   [
+    -4.16,
+    -2.8,
+    -75.9744
+   ],
+   [
+    -3.2233,
+    0.7,
+    -74.8236
+   ]
+  ]
+ },
+ "triangles": 58096,
+ "points": 36061,
+ "other_pieces_equal": true,
+ "uv_and_triangles_equal": true,
+ "all_points_not_moved_equal": true,
+ "head_and_crown_equal": true,
+ "materials": [],
+ "out": "out/work/king1/shape28/W/king_left1.glb",
+ "out_sha256": "795e0d41c198c542c3efcfb402b8b1f7ec7c16b4ee4ead5e340f1cb9a54e1387",
+ "out_bytes": 2808916,
+ "in_bytes": 2808912
+}

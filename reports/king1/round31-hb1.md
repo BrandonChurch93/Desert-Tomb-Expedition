@@ -1,0 +1,7 @@
+Round 31 heartbeat 1, King 1, clock read 6:57 AM MT. Unit stays stand-in; nothing installed.
+
+MEASURED on W, in each hand's own frame: every finger is a tube 56-60 mm thick in its curl plane, one even loop; the four loops step like stairs along the row (52 mm first to last on hand z+, 28 on z-); the thumb is 86-114 mm thick, twice a finger; the back's slab stands 15 mm over the fingers.
+One structural variation, trial H (`pipeline/kings/king1/handbuild_king1.py`; numpy, no map touched, no line drawn): each finger re-laid as three straight joints from a knuckle row at the back's far edge, over and under the rod, ending at the heel of the palm; knuckles on one arc; slim thumb crossing before the rod; inner block laid as the palm. Same points, triangles and UVs. MEASURED: 5,336 points moved, forearm skin 0, other pieces equal; the fist's box grows nowhere in second take H2 (finger-end side 7 and 17 mm shorter).
+STATED, from my own plain previews only: H reads less as rolls. UNKNOWN until the film-tier clay stills are drawn: whether it reads at walking height. Unmarked comparisons follow on agent/king1-proofs-round31, then a passing view.
+Disk: 743 MB free at start, under round 30's 750 reserve; this round's reserve is 600 MB, watcher floor 500.
+left_1 unchanged: exposure 0.94, contrast 1.75, roughnessFloor 0.32, mirrorFill 0.68, kneeStart 0.33, kneeCeiling 2.6, cavityFloor 0.6, grainRoughness 0.02, grainColour 0.02, paintContrast 0.

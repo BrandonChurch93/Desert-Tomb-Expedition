@@ -1,0 +1,80 @@
+{
+ "R25": {
+  "p2": {
+   "px_at_native": 1581,
+   "above_share": 0.556,
+   "level_share": 0.206,
+   "below_share": 0.238,
+   "square_on_share (facing > 0.7)": 0.418,
+   "px_not_above": 702
+  },
+  "t1": {
+   "px_at_native": 1576,
+   "above_share": 0.542,
+   "level_share": 0.177,
+   "below_share": 0.28,
+   "square_on_share (facing > 0.7)": 0.411,
+   "px_not_above": 722
+  },
+  "t2": {
+   "px_at_native": 2345,
+   "above_share": 0.484,
+   "level_share": 0.178,
+   "below_share": 0.338,
+   "square_on_share (facing > 0.7)": 0.481,
+   "px_not_above": 1210
+  }
+ },
+ "R32": {
+  "p2": {
+   "px_at_native": 809,
+   "above_share": 0.594,
+   "level_share": 0.157,
+   "below_share": 0.249,
+   "square_on_share (facing > 0.7)": 0.372,
+   "px_not_above": 328
+  },
+  "t1": {
+   "px_at_native": 838,
+   "above_share": 0.519,
+   "level_share": 0.172,
+   "below_share": 0.309,
+   "square_on_share (facing > 0.7)": 0.421,
+   "px_not_above": 403
+  },
+  "t2": {
+   "px_at_native": 1374,
+   "above_share": 0.437,
+   "level_share": 0.192,
+   "below_share": 0.371,
+   "square_on_share (facing > 0.7)": 0.441,
+   "px_not_above": 774
+  }
+ },
+ "F": {
+  "p2": {
+   "px_at_native": 1016,
+   "above_share": 0.603,
+   "level_share": 0.113,
+   "below_share": 0.284,
+   "square_on_share (facing > 0.7)": 0.448,
+   "px_not_above": 403
+  },
+  "t1": {
+   "px_at_native": 1027,
+   "above_share": 0.516,
+   "level_share": 0.129,
+   "below_share": 0.355,
+   "square_on_share (facing > 0.7)": 0.487,
+   "px_not_above": 497
+  },
+  "t2": {
+   "px_at_native": 1579,
+   "above_share": 0.407,
+   "level_share": 0.177,
+   "below_share": 0.416,
+   "square_on_share (facing > 0.7)": 0.484,
+   "px_not_above": 936
+  }
+ }
+}

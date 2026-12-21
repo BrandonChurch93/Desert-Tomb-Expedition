@@ -1,0 +1,23 @@
+keys ['POSITION', 'NORMAL', 'TEXCOORD_0', 'TEXCOORD_1', 'TANGENT', 'I']
+prim 0 verts 28577 tris 37248 box [-4.105, -2.8, -75.862] [-3.36, 0.7, -74.938] uv0 box [0.0, 0.0] [1.0, 1.0] uv1 box [0.0, 0.0] [1.0, 1.0] pieces by position 25 first-UV islands 1326 second-UV islands 1326
+   position largest: [(3, 20813), (0, 3643), (12, 504), (2, 488), (5, 429), (13, 288), (14, 288), (17, 182), (18, 182), (4, 156), (22, 138), (21, 137)]
+   uv0 largest: [(153, 1230), (27, 1064), (588, 926), (70, 682), (71, 680), (47, 550), (46, 546), (19, 464), (17, 464), (67, 341), (66, 339), (201, 335)]
+   uv1 largest: [(153, 1230), (27, 1064), (588, 926), (70, 682), (71, 680), (47, 550), (46, 546), (19, 464), (17, 464), (67, 341), (66, 339), (201, 335)]
+prim 1 verts 2121 tris 3240 box [-4.081, -2.46, -75.758] [-3.501, -0.705, -75.042] uv0 box [0.0, 0.333] [0.66, 1.0] uv1 box [0.0, 0.345] [0.673, 1.0] pieces by position 1 first-UV islands 31 second-UV islands 31
+prim 2 verts 3541 tris 3792 box [-4.039, -0.491, -75.696] [-3.426, 0.036, -75.104] uv0 box [0.0, 0.149] [0.852, 1.0] uv1 box [0.0, 0.163] [0.841, 1.0] pieces by position 46 first-UV islands 277 second-UV islands 277
+prim 3 verts 248 tris 224 box [-3.952, -0.441, -75.656] [-3.451, -0.368, -75.144] uv0 box [0.137, 0.132] [0.871, 1.0] uv1 box [0.003, 0.141] [0.517, 0.931] pieces by position 2 first-UV islands 12 second-UV islands 12
+prim 4 verts 794 tris 896 box [-3.975, -0.552, -75.736] [-3.447, -0.356, -75.064] uv0 box [0.023, 0.117] [0.877, 1.0] uv1 box [0.002, 0.163] [0.861, 0.958] pieces by position 4 first-UV islands 43 second-UV islands 43
+prim 5 verts 158 tris 208 box [-3.519, -0.072, -75.51] [-3.504, -0.053, -75.29] uv0 box [0.023, 0.018] [1.0, 0.925] uv1 box [0.29, 0.02] [0.98, 0.299] pieces by position 4 first-UV islands 8 second-UV islands 8
+ex_src parts (array([20., 22., 24., 26.]), array([ 288,  288, 2921, 2906]))
+part 20 rows 288 worst second-UV distance to a vertex of the installed model 0.0 in primitives {0: 288}
+part 22 rows 288 worst second-UV distance to a vertex of the installed model 0.0 in primitives {0: 288}
+part 24 rows 2921 worst second-UV distance to a vertex of the installed model 0.0 in primitives {0: 2921}
+   box [-3.606, -0.83, -75.428] [-3.43, -0.637, -75.199] centre [-3.52, -0.748, -75.32]
+    lw pieces touched 1 whole pieces 0 holding 0 of 2910 ; partly taken: [(3, 2910, 20813)]
+    l0 pieces touched 255 whole pieces 237 holding 2149 of 2910 ; partly taken: [(296, 94, 141), (298, 34, 119), (321, 56, 102), (347, 100, 168), (354, 32, 74), (356, 21, 54), (364, 8, 44), (387, 7, 28)]
+    l1 pieces touched 255 whole pieces 237 holding 2149 of 2910 ; partly taken: [(296, 94, 141), (298, 34, 119), (321, 56, 102), (347, 100, 168), (354, 32, 74), (356, 21, 54), (364, 8, 44), (387, 7, 28)]
+part 26 rows 2906 worst second-UV distance to a vertex of the installed model 0.0 in primitives {0: 2906}
+   box [-3.565, -0.827, -75.578] [-3.377, -0.634, -75.355] centre [-3.466, -0.744, -75.463]
+    lw pieces touched 1 whole pieces 0 holding 0 of 2892 ; partly taken: [(3, 2892, 20813)]
+    l0 pieces touched 236 whole pieces 220 holding 2144 of 2892 ; partly taken: [(313, 38, 122), (314, 91, 138), (334, 57, 103), (348, 99, 164), (505, 34, 75), (513, 31, 64), (574, 4, 17), (601, 32, 33)]
+    l1 pieces touched 236 whole pieces 220 holding 2144 of 2892 ; partly taken: [(313, 38, 122), (314, 91, 138), (334, 57, 103), (348, 99, 164), (506, 34, 75), (513, 31, 64), (574, 4, 17), (601, 32, 33)]
