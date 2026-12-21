@@ -1,0 +1,87 @@
+# Hand-driven play: Hall of Pillars, Blade Bridge, Key Room and their escape leg
+
+King 1's builder, Ruling 538ly item 4. Monday Dec 21, 2026, Mountain Time. Base: `origin/join/candidate-494kc @ d4721a34`, read through `agent/king1-restart`.
+
+Every mark is MEASURED unless it says otherwise. Proof is the test `src/walk/hand-play-areas456.test.ts` (20 of 20) plus code reading. In the test the route's script only brings the walker to a room's door (`pillars_entry`, `pillars_mirrors_aligned`, `bridge_far_ledge`, `escape_keyroom_start`); from there every step, turn and press goes through the live tick (`stepLiveTicks`, `interactLive`, `dropHeldLive` in `src/walk/live-step.ts`), which is what the desktop keys and the headset hands call (`src/walk/session-input.ts:249-259`). One chained hand walk from the hall's entry to the gallery door is not yet in the test: it comes with the mirror fix.
+
+What the test cannot show: anything drawn or heard. A row marked WORKS means the game state changes as the row says when a person's input drives it.
+
+## Counts
+
+- WORKS: 28
+- FAILS: 3 (mirrors; key room wall torches; escape columns)
+- NO PROOF: 7
+
+## Area 4, Hall of Pillars (`STATE-TABLE.md` lines 124-146)
+
+| Row | Mark | What was measured | File and line |
+| --- | --- | --- | --- |
+| `pillars_entry` to `pillars_lit`, oil troughs | WORKS | Prompt "E: Light oil trough"; press at [-1.6, -29.6] lights it; fire progress 1 after 6 s. Headset grip and trigger both light it. | `live-step.ts:326-329`, `simulation.ts:661`, `mechanisms.ts:495` |
+| Mirrors, sunlight and sealed door: four mirrors turned | FAILS | One press near the far door with no mirror turned and the trough unlit sets all four and opens the door. At mirror 3's stand the press completes all four. Pressing twice at mirror 1 completes all four. The layout's fourth mirror at [2.0, -44.993] has no prompt and no press; the code's fourth point is the far door [0, -51.5]. | `live-step.ts:330-348`, prompts `:460-469`, `world/pillars/spec.ts:204-236` |
+| Far door leaves stop the walker while shut | WORKS | Walker held at z -52.8. | `blockoutCore.ts:2924` |
+| Far door opens after the beam; walk to the near ledge | WORKS | Door progress 1 after 3 s; walker reaches [0, -55], area 5. | `mechanisms.ts:500` |
+| Treasury doorway (optional) | WORKS | Walker reaches x 5.6 at z -39.75, area 4a. | layout colliders |
+| Fire race drawn at 6 s; mirror and door speeds (open point 14) | NO PROOF | State timing only; drawing not checked. | `blockoutCore.ts:2718-2731` |
+| Set-backs: none | WORKS | No set-back in any hall run on the way in. | |
+| Small scorpions scatter | NO PROOF | No code found that draws or moves them in areas 4, 5 or 6; only `src/world/treasury/` has small scorpions. | |
+
+## Area 5, Blade Bridge (lines 178-209)
+
+| Row | Mark | What was measured | File and line |
+| --- | --- | --- | --- |
+| `bridge_near_ledge`, bridge swung away | WORKS | A step off the ledge is `sb_bridge_fall`. | `live-step.ts:98-103` |
+| Oil basin, gutter, far bowls | WORKS | Press at [-1.75, -55.2]: basin and far bowls lit in the same tick. | `live-step.ts:354-357`, `simulation.ts:707` |
+| Gutter fire run of 4 s | NO PROOF | No state holds the run; bowls light at once. | `simulation.ts:707-710` |
+| Pull chain, bridge level in 6 s | WORKS | Swing below 1 at 3 s, 1 at 6.1 s. | `live-step.ts:358-361`, `simulation.ts:711`, `mechanisms.ts:505` |
+| `pull_bridge_chain_dark` (optional) | WORKS, with a catch | Works from x 2.2. From x 1.6 the same press lights the basin 3.35 m away instead, because the basin is tried first. | `live-step.ts:354-358` |
+| Step on while the bridge still swings | WORKS | `sb_bridge_fall`. | `live-step.ts:98` |
+| Blades swing out of step; timing a crossing | WORKS | 15 start times 0.3 s apart: some cross clean, some are hit. Earlier probe: walking, 27 of 45 clean; running, 3 of 45. | `mechanisms.ts:510`, `live-step.ts:86-92` |
+| `sb_bridge_blade` | WORKS | Back at [0, -3.5, -55]; bridge level, chain pulled, fires lit, tools kept; cues U03 / U06. | `live-step.ts:90`, `simulation.ts:462-520` |
+| `sb_bridge_fall` off the side | WORKS | Cue U05; bridge stays level. | `live-step.ts:98-103`, `simulation.ts:1105` |
+| Tool let go over the shaft returns after 8 s | WORKS | `unreachable` at 7.9 s, on the belt at 8.1 s. | `live-step.ts:516`, `hands/tools.ts:565` |
+| `bridge_far_ledge` to key room doorway | WORKS | Walker reaches z -66.4, area 6. | |
+| Small scorpions scatter | NO PROOF | As area 4. | |
+
+## Area 6, Key Room (lines 213-240)
+
+| Row | Mark | What was measured | File and line |
+| --- | --- | --- | --- |
+| Take key: slabs drop, ceiling starts | WORKS | Press takes the key; state `keyroom_trap_active`; key rides; slabs shut in 1 s; walker held at z -66.2 and -69.8. Headset: a grip at the key takes it; a trigger does not; a grip 0.5 m off does not. | `live-step.ts:215-220`, `simulation.ts:723`, `mechanisms.ts:518`, `blockoutCore.ts:2927` |
+| Jam gears with the pry bar | WORKS | State `keyroom_unlocked`; ceiling stops; slabs up after 3 s; pry bar back in the main hand. Headset grip works. | `live-step.ts:365-369`, `simulation.ts:730` |
+| Jam with the pry bar left behind | WORKS | `jam_gears_blocked`; the bar is out of reach behind the slab, rides again by 9 s, then the jam works. | `simulation.ts:730-747` |
+| `sb_keyroom_ceiling` | WORKS | Caught at 20.0 s; back at [0, -3.5, -65]; key on the pedestal, slabs up, ceiling 0, gears free, pry bar on the belt; cues U04 / U06; the trap can be sprung again. | `simulation.ts:398-402`, `:485`, `mechanisms.ts:637`, `hands/tools.ts:411-438` |
+| Two wall torches can be lit; "lit wall torches stay lit" | FAILS | No hand path writes `keyRoomWallTorchesLit`. A press by the far-wall torch takes the key; a hand at the right-wall torch gives nothing. Only the scripted action and staged views write it. | `simulation.ts:721`, `engine.ts:1896, 1947, 2974`, `blockoutCore.ts:2794` |
+| `enter_gallery`; way back to the bridge | WORKS | Walker reaches z -70.6 (area 7) and z -65 (area 5). | |
+| Key message "Pick up the key." | NO PROOF | Not measured. | `hands/tools.ts:565` |
+| Cues M26, M06, H07, H14 heard | NO PROOF | Sound not checked. | |
+| Small scorpions scatter | NO PROOF | As area 4. | |
+
+## Escape leg: key room, bridge, hall (lines 319-326, 336-337, 346-349)
+
+| Row | Mark | What was measured | File and line |
+| --- | --- | --- | --- |
+| Keeping moving is never caught | WORKS | Far door of the key room to the ramp foot, running and walking: 0 set-backs, 0 piece hits. | `mechanisms.ts:553-640` |
+| Key room doors locked open | WORKS | Both slabs at 0. | |
+| Blades fall ahead of the walker | WORKS | All four fallen before the walker reaches them. | `mechanisms.ts:565` |
+| Span breaks behind the walker | WORKS | 5 segments broken by the hall door. | `mechanisms.ts:574` |
+| `sb_escape_keyroom` | WORKS | Stop for 18.6 s; back at [0, -3.5, -70]; doors open; sand reset; mask in hand. | `simulation.ts:188`, `:1131` |
+| `sb_escape_bridge_sand` | WORKS | Stop on the far ledge 20.0 s; back at [0, -3.5, -65]. | `simulation.ts:189`, `:1136` |
+| `sb_escape_bridge_fall`: stop, turn back, off the side | WORKS | Stop 2.6 s; cue U05; bridge whole, 4 blades hanging, mask in hand. | `live-step.ts:98-103`, `simulation.ts:432`, `:1141` |
+| `sb_escape_pillars` | WORKS | Stop 19.4 s; back at [0, -3.5, -53]; column count 0. Going back onto the broken span gives the same set-back. | `simulation.ts:190`, `:1146`, `mechanisms.ts:658-667` |
+| Columns fall beside a passable aisle | FAILS | `escapePillarsFallen` counts to 3 by walker z, but no drawing code reads it and no fallen column is solid. Walking through the spot of a fallen column logged 46 `fallingPieceHits` with no stop and no set-back. Owner under check by Escape. | `mechanisms.ts:602-607`, `:318`, `:667`, `simulation.ts:1242` |
+
+## Side findings, outside the three areas
+
+- Headset: everything riding on the body shares one grab point, so a hand at the satchel took the brush, not the key (`src/hands/tools.ts:472-478`).
+- Gallery escape: a straight line from [-0.3, -96] to the key room door is held by "Sand cone on the gallery floor, 2" and caught; a person can steer round.
+- `stateId` does not advance by walking in live play; only presses and set-backs move it. Its one reader outside the walk code is `src/core/engine.ts:3320`.
+
+## Items 2, 3 and 5 of the ruling
+
+- Item 2: on 494kc the chevron inlay source map, its RECIPE and `pipeline/kings/king1/` are absent (0 files each). Not brought over.
+- Item 3: `src/world/gallery/bay1/contact.test.ts` 5 of 5 on 494kc. King 1's model passes his statue box toward the aisle by 0.098 m; 0.702 m of aisle is clear beside him.
+- Item 5: deleted `.git/objects/pack/tmp_pack_rw60o1` (803 MB, left by a failed fetch) and `out/work/stills/` (3,066 MB, 1,625 git-ignored renders that can be made again). Free now: 2,536 MB.
+
+## Next
+
+Fixing the mirrors first, in table order.
