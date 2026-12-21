@@ -36,6 +36,7 @@
     "emulator-messages": "node tools/emulator-messages.mjs",
     "emulator-draw": "node tools/emulator-draw.mjs",
     "emulator-rooms": "node tools/emulator-rooms.mjs",
+    "emulator-interior": "node tools/emulator-interior.mjs",
     "emulator-sand": "node tools/emulator-sand.mjs",
     "network-hosts": "node tools/network-hosts.mjs"
   },
