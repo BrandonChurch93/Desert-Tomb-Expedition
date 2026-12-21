@@ -590,7 +590,7 @@ function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
   const meshes: THREE.Mesh[] = [];
   const visit = (obj: THREE.Object3D): void => {
     if (obj.userData?.colliderHelper === true) return;
-    if (obj !== root && !obj.visible) return;
+    if (obj !== root && !obj.visible && obj.userData?.warmupShownLater !== true) return;
     const mesh = obj as THREE.Mesh;
     if (mesh.isMesh && mesh.material) {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];

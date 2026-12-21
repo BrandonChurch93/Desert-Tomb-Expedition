@@ -1672,6 +1672,7 @@ export async function loadGalleryKings(
     unit: 'gallery',
     partId: 'gallery.gold-kings-eight-designs',
     status: kingsStandIn ? 'in work' : 'built',
+    warmupShownLater: true,
   };
 
   const specs = options.kingIds
@@ -1855,6 +1856,7 @@ export async function loadFarKingsLightOnly(
     unit: 'gallery',
     partId: 'gallery.gold-kings-eight-designs',
     status: kingsStandIn ? 'in work' : 'built',
+    warmupShownLater: true,
   };
 
   const farIds = options.kingIds ?? (['king6', 'king3', 'king8', 'king4', 'king5'] as const);
