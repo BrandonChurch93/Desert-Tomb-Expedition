@@ -22,13 +22,32 @@ describe('live E actions across the whole expedition', () => {
     expect(interactLive(sim, nums).action).toBe('light_pillars_oil');
     expect(s.mechanisms.pillarsOilLit).toBe(true);
 
-    s.walker.x = 1.4; s.walker.z = -32.0;
-    expect(interactLive(sim, nums).action).toBe('align_mirror');
-    expect(s.mechanisms.mirrorsAligned[0]).toBe(true);
-
+    // One press by the far door, with no mirror turned, does nothing: the beam needs all four mirrors.
     s.walker.x = 0; s.walker.z = -51.8;
-    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('sun beam'))).toBe(true);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('mirror'))).toBe(false);
+    expect(interactLive(sim, nums).action).toBe('none');
+    expect(s.mechanisms.mirrorsAligned).toEqual([false, false, false, false]);
+
+    // Each of the four mirrors on its stand (world/layout.json area 4) takes its own press, in any order.
+    const stands: ReadonlyArray<readonly [number, number, number]> = [
+      [1.4, -44.7, 3],
+      [1.4, -32.0, 0],
+      [-1.3, -37.7, 1],
+    ];
+    for (const [x, z, index] of stands) {
+      s.walker.x = x; s.walker.z = z;
+      expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text === 'E: Turn mirror')).toBe(true);
+      expect(interactLive(sim, nums).action).toBe('align_mirror');
+      expect(s.mechanisms.mirrorsAligned[index]).toBe(true);
+      // A second press at a mirror already turned turns nothing else.
+      expect(interactLive(sim, nums).action).toBe('none');
+      expect(s.mechanisms.sunBeamHitsSeal).toBe(false);
+    }
+    expect(s.mechanisms.pillarsFarDoorOpenProgress).toBe(0);
+
+    s.walker.x = 1.4; s.walker.z = -38.1;
     expect(interactLive(sim, nums).action).toBe('align_four_mirrors');
+    expect(s.mechanisms.mirrorsAligned).toEqual([true, true, true, true]);
     expect(s.mechanisms.sunBeamHitsSeal).toBe(true);
     for (let i = 0; i < 240; i++) sim.stepOneTick();
     expect(s.mechanisms.pillarsFarDoorOpenProgress).toBeGreaterThanOrEqual(0.99);
