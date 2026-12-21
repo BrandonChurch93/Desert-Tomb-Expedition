@@ -1,4 +1,4 @@
-King 1 restart report, Dec 21, 2026, 11:59 AM MT.
+King 1 restart report, Dec 21, 2026, 11:56 AM MT.
 
 (a) King 1 figure builder (/root/king3_mpfb_figure_builder). Area: gold king on plinth left 1, gallery. Work tree intact, MEASURED: old branch `agent/king1-round34` clean at `1b0c49c2`. New branch `agent/king1-restart` cut from main `c51b3389`. Free disk 804 MB, MEASURED.
 
