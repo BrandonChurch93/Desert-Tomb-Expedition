@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { isDrawnAsStandIn, resolveObjectPartId } from '../../../parts/register';
-import { BlockoutScene } from '../../../scenes/blockoutCore';
+import { BlockoutScene } from '../../../scenes/blockout';
 import {
   BURIAL_FAR_DOORWAY_BLOCKER_URLS,
   applyBuiltBurialFarDoorwayBlocker,

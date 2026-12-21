@@ -6184,7 +6184,8 @@
             "public/assets/burial/chamber/burial_far_doorway_blocker.webp": "pipeline/burial/build_far_doorway_blocker.py"
           },
           "note": "Built by pipeline/burial/build_far_doorway_blocker.py (1.6 x 2.6 m GLB quad + 64x64 lossless opaque sRGB #0a0908 WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via farDoorwayBlockerAsset.ts; replaces code-drawn PlaneGeometry + untextured MeshBasicMaterial on burial_far_doorway_blocker at runtime (+0 B first download).",
-          "sourceBranch": "agent/burial-far-doorway-blocker-494ks"
+          "sourceBranch": "agent/burial-far-doorway-blocker-494ks",
+          "sourceCommit": "26e7d8b16c9df84d9da617e6b221368f04c76249"
         }
       ]
     },
