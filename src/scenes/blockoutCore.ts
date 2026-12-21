@@ -2913,9 +2913,13 @@ export class BlockoutSceneCore {
         );
         this.escapeUnit.setRoomSandLevels?.(m.escapeSandLevelM);
         this.escapeUnit.setEscapeProgress(escapeProgress);
+        this.escapeUnit.setTombFrontCollapseProgress?.(m.escapeTombFrontCollapseProgress);
+        this.escapeUnit.setKingsToppled?.(m.escapeKingsToppled);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
+        this.escapeUnit.setTombFrontCollapseProgress?.(null);
+        this.escapeUnit.setKingsToppled?.(null);
       }
     }
 
@@ -2925,6 +2929,10 @@ export class BlockoutSceneCore {
         if (/^Heap of boulders where the door was/i.test(c.name)) {
           // Tomb front follows the walker and never shuts him in (kit/02-SUBJECT.md line 328).
           c.active = m.escapeActive && m.escapeTombFrontCollapseProgress >= 0.85;
+        } else if (/^Fallen king across the aisle/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 1;
+        } else if (/^King falling from the right/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 2;
         } else {
           c.active = m.escapeActive;
         }
@@ -2946,6 +2954,12 @@ export class BlockoutSceneCore {
         const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
         if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
         c.active = true;
+      } else if (c.areaId === '8' && /^Sarcophagus lid/i.test(c.name)) {
+        const slide = Math.max(0, Math.min(1, m.sarcophagusLidOpenProgress));
+        c.centre[0] = BURIAL_SARCOPHAGUS.lidRestCentre[0] + slide * BURIAL_SARCOPHAGUS.lidMaxSlideX;
+        c.active = true;
+      } else if (c.areaId === '8' && /^Gold burial mask on the body/i.test(c.name)) {
+        c.active = !m.maskLifted;
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
