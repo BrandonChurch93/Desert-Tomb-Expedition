@@ -134,8 +134,12 @@ export function floorHeightAt(x: number, z: number): number {
     const t = -z / 28.0;
     return -3.5 * Math.max(0, Math.min(1, t));
   }
-  if (z <= -107.6 && Math.abs(x) <= 3.125) {
-    // Burial chamber raised stepped floor around sarcophagus
+  if (z <= -107.5 && z > -108.0 && Math.abs(x) <= 1.875) {
+    // Burial chamber lower dais step (world/layout.json area 8 solid 7, top at y = -3.25 m)
+    return -3.25;
+  }
+  if (z <= -108.0 && z >= -111.75 && Math.abs(x) <= 1.875) {
+    // Burial chamber upper dais platform (world/layout.json area 8 solid 6, top at y = -3.0 m)
     return -3.0;
   }
   return -3.5;

@@ -109,7 +109,9 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   w.y = floorHeightAt(res.x, res.z);
   w.eyeY = w.y + n.eyeHeightM;
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
-  if (m.escapeActive && w.z >= 28.5 && sim.state.stateId !== 'escape_canyon_mouth') {
+  const maskLoc = sim.state.tools.inventory.mask.location;
+  const holdingMask = maskLoc === 'main_hand' || maskLoc === 'other_hand';
+  if (m.escapeActive && holdingMask && w.z >= 28.5 && sim.state.stateId !== 'escape_canyon_mouth') {
     sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'escape_canyon_mouth' });
   }
 }
@@ -366,6 +368,9 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       if (m.sarcophagusLidOpenProgress === 0) {
         sim.performAction({ kind: 'action', action: 'push_sarcophagus_lid', targetStateId: 'burial_lid_open' });
         return { action: 'push_sarcophagus_lid', detail: 'Pushed open sarcophagus lid' };
+      }
+      if (m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 0.85 && !m.maskLifted) {
+        return { action: 'sarcophagus_lid_sliding', detail: 'Sarcophagus lid is sliding open' };
       }
       if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
         sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
