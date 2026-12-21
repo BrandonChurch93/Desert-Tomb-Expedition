@@ -128,7 +128,8 @@ describe('the entry ramp, by hand', () => {
     expect(prompts(w)).toEqual([]);
     expect(walkTo(w, ...BRAZIER_SPOT)).toBe(true);
     expect(prompts(w)).toEqual(['E: Light brazier']);
-    expect(prompts(w, true)).toEqual([]);
+    // in a headset session the prompt shows with no control named (Ruling 538lz, joined in 494kq)
+    expect(prompts(w, true)).toEqual(['Light brazier']);
     expect(press(w)).toBe('light_ramp_brazier');
     expect(s.mechanisms.rampBrazierLit).toBe(true);
     expect(s.mechanisms.rampWallTorchesLit).toEqual([false, false, false]);
@@ -166,6 +167,27 @@ describe('the entry ramp, by hand', () => {
     expect(walkTo(w, 0, -27.6)).toBe(true);
     expect(walkTo(w, 0, -28.6, false, 10)).toBe(true);
     expect(w.sim.state.areaId).toBe('4');
+    expect(w.sim.state.danger.setBackCount).toBe(0);
+  });
+
+  it('at the ramp\'s foot, the last wall torch and the hall\'s oil trough both in reach: two prompts, the wall torch on the first press, the trough on the second', () => {
+    // The trough answers by distance alone, from the ramp's foot too (Ruling 538mm, joined in 494mc). The ramp's own
+    // things come first on a press; the trough's prompt stays up beside them and the next press lights it.
+    const w = enterTomb();
+    const m = w.sim.state.mechanisms;
+    expect(walkTo(w, -0.9, -6.5)).toBe(true);
+    expect(walkTo(w, -0.9, -9.2)).toBe(true);
+    expect(walkTo(w, -1.2, -27.0)).toBe(true);
+    expect(w.sim.state.areaId).toBe('3');
+    expect(prompts(w)).toEqual(['E: Light wall torch', 'E: Light oil trough']);
+    expect(press(w)).toBe('light_ramp_wall_torch');
+    expect(m.rampWallTorchesLit).toEqual([false, false, true]);
+    expect(m.pillarsOilLit).toBe(false);
+    expect(prompts(w)).toEqual(['E: Light oil trough']);
+    expect(press(w)).toBe('light_pillars_oil');
+    expect(m.pillarsOilLit).toBe(true);
+    expect(prompts(w)).toEqual([]);
+    expect(press(w)).toBe('none');
     expect(w.sim.state.danger.setBackCount).toBe(0);
   });
 
