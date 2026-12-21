@@ -73,6 +73,7 @@ import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import type { RampUnitResult } from '../world/ramp';
 import type { LoadedCorridors } from '../world/corridors/corridorsLoader';
 import { PILLARS_FAR_DOOR } from '../world/pillars/spec';
+import { bridgeFiresLitFlags } from '../world/bridge/spec';
 import type { PillarsUnitResult } from '../world/pillars';
 import type { TreasuryUnitResult } from '../world/treasury';
 import type { MechanismLoadResult } from '../world/mechanisms/mechanismLoader';
@@ -2755,10 +2756,8 @@ export class BlockoutSceneCore {
       for (let i = 0; i < this.bridgeUnit.blades.length; i++) {
         this.bridgeUnit.blades[i].setDropped(m.bladeFallen[i] ? 1 : 0);
       }
-      const basinLit = m.bridgeOilBasinLit;
-      const farLit = m.bridgeFarBowlsLit;
       this.bridgeUnit.setFiresLit(
-        [basinLit, basinLit || farLit, farLit, farLit, basinLit, basinLit, farLit, farLit],
+        bridgeFiresLitFlags(m.bridgeOilBasinLit, m.bridgeGutterFireProgress, m.bridgeFarBowlsLit),
         this.simTimeS,
       );
       this.bridgeUnit.setSmallScorpionsScattered(bridgeSmallScorpionsScattered(m));

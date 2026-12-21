@@ -7,7 +7,8 @@ import { WalkSimulation, buildFullRouteScript } from './simulation';
 import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand } from './live-step';
 import { buildLayoutColliders, KEY_ROOM_SLABS, keyRoomSlabCentreY, type BoxCollider } from '../scenes/colliders';
 import { PILLARS_SMALL_SCORPIONS } from '../world/pillars/spec';
-import { BRIDGE_SMALL_SCORPIONS } from '../world/bridge/spec';
+import { BRIDGE_SMALL_SCORPIONS, bridgeFiresLitFlags } from '../world/bridge/spec';
+import { BRIDGE_GUTTER_FIRE_SECONDS } from '../scenes/mechanisms';
 import { SMALL_SCORPION_LIGHT_REACH_M } from '../world/smallLife/scatter';
 
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
@@ -185,6 +186,7 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
 });
 
 describe('hand-driven play: Blade Bridge (area 5)', () => {
+  const runSeconds = BRIDGE_GUTTER_FIRE_SECONDS;
   const mk = () => { const h = new Hand('pillars_mirrors_aligned'); h.wait(3.1); h.walkTo(0, -55); return h; };
   const ready = () => { const c = mk(); c.walkTo(-1.75, -55.2); c.press(); c.walkTo(1.6, -55.2); c.press(); c.wait(6.1); c.walkTo(0, -55.9); return c; };
   it('walks through the open far door to the near ledge', () => {
@@ -201,16 +203,85 @@ describe('hand-driven play: Blade Bridge (area 5)', () => {
     expect(f.tools().prybar).toBe('main_hand');
     expect(f.s.danger.flashRemainingSeconds).toBeGreaterThan(0.4);
   });
-  it('lights the basin and the far bowls, pulls the chain, and the bridge is level 6 s later', () => {
+  it('lights the basin, pulls the chain while the fire still runs, and the bridge is level 6 s later', () => {
     const h = mk();
     h.walkTo(-1.75, -55.2);
     expect(h.press()).toBe('light_bridge_oil');
-    expect([h.m.bridgeOilBasinLit, h.m.bridgeFarBowlsLit, h.s.stateId]).toEqual([true, true, 'bridge_lit']);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeFarBowlsLit, h.s.stateId]).toEqual([true, false, 'bridge_lit']);
     h.walkTo(1.6, -55.2);
     expect(h.press()).toBe('pull_bridge_chain');
     expect(h.s.stateId).toBe('bridge_extended');
     h.wait(3); expect(h.m.bridgeSwingProgress).toBeLessThan(1);
     h.wait(3.1); expect(h.m.bridgeSwingProgress).toBe(1);
+  });
+  it('the gutter fire: 4 s from the basin to the two far bowls, as world/layout.json has it', () => {
+    // the layout's own number, read from the walker's stop at the basin
+    const layout = readFileSync(new URL('../../world/layout.json', import.meta.url), 'utf8');
+    const said = /fire runs along the left wall to the two bowls (\d+(?:\.\d+)?) s/.exec(layout);
+    expect(said).not.toBeNull();
+    const runS = Number(said![1]);
+    expect(runS).toBe(4);
+    expect(BRIDGE_GUTTER_FIRE_SECONDS).toBe(runS);
+
+    const h = mk();
+    // unlit: no fire runs, however long the wait
+    h.wait(6);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit]).toEqual([false, 0, false]);
+    h.walkTo(-1.75, -55.2);
+    const tick0 = h.s.tick;
+    expect(h.press()).toBe('light_bridge_oil');
+    // the press is itself one tick of the game
+    let ticks = h.s.tick - tick0;
+    expect(ticks).toBe(1);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeFarBowlsLit]).toEqual([true, false]);
+    expect(h.m.bridgeGutterFireProgress).toBeCloseTo(1 / (runS * HZ), 9);
+    // one tick at a time: when the gutter's flame takes, when the bowls take, and that the fire only runs forward
+    let gutterFlameAt = -1, last = 0;
+    const far = BRIDGE_SMALL_SCORPIONS.length - 1;
+    while (!h.m.bridgeFarBowlsLit && ticks < 10 * HZ) {
+      h.step({}); ticks++;
+      expect(h.m.bridgeGutterFireProgress).toBeGreaterThanOrEqual(last);
+      last = h.m.bridgeGutterFireProgress;
+      const drawn = bridgeFiresLitFlags(h.m.bridgeOilBasinLit, h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit);
+      expect(drawn[0]).toBe(true);
+      expect([drawn[2], drawn[3]]).toEqual([h.m.bridgeFarBowlsLit, h.m.bridgeFarBowlsLit]);
+      if (gutterFlameAt < 0 && drawn[1]) gutterFlameAt = ticks;
+      // the scorpion on the far ledge stays out until the bowls take
+      expect(h.m.bridgeSmallScorpionsScattered[far]).toBe(h.m.bridgeFarBowlsLit);
+    }
+    expect(Math.abs(ticks / HZ - runS)).toBeLessThanOrEqual(1 / HZ + 1e-9);
+    expect(h.m.bridgeGutterFireProgress).toBe(1);
+    expect(gutterFlameAt / HZ).toBeGreaterThan(1.9);
+    expect(gutterFlameAt / HZ).toBeLessThan(2.2);
+    expect(bridgeFiresLitFlags(true, 1, true)).toEqual([true, true, true, true]);
+    // they stay lit
+    h.wait(5);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit]).toEqual([true, 1, true]);
+  });
+  it('the gutter fire keeps running through a fall and a pull of the chain; a view staged with the bowls lit shows the whole run', () => {
+    const h = mk();
+    h.walkTo(-1.75, -55.2);
+    expect(h.press()).toBe('light_bridge_oil');
+    const t0 = h.s.tick;
+    h.walkTo(1.6, -55.2);
+    expect(h.press()).toBe('pull_bridge_chain');
+    // off the ledge with the bridge still swinging: a fall
+    const r = h.walkTo(1.6, -57.5);
+    expect(r.setBack).toBe('sb_bridge_fall');
+    expect(h.m.bridgeOilBasinLit).toBe(true);
+    const sinceS = (h.s.tick - t0) / HZ;
+    expect(sinceS).toBeLessThan(runSeconds);
+    expect(h.m.bridgeFarBowlsLit).toBe(false);
+    expect(h.m.bridgeGutterFireProgress).toBeCloseTo(sinceS / runSeconds, 2);
+    h.wait(runSeconds - sinceS + 0.05);
+    expect([h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit]).toEqual([1, true]);
+
+    // staged: bowls set lit by hand (as the still views do), one tick
+    const v = mk();
+    v.m.bridgeOilBasinLit = true; v.m.bridgeFarBowlsLit = true;
+    expect(bridgeFiresLitFlags(true, v.m.bridgeGutterFireProgress, true)).toEqual([true, true, true, true]);
+    v.step({});
+    expect(v.m.bridgeGutterFireProgress).toBe(1);
   });
   it('pulls the chain in the dark from the right end of the ledge', () => {
     const d = mk(); d.walkTo(2.2, -55.2);
