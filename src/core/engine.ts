@@ -84,7 +84,7 @@ import {
   type Vec3,
   type WorldMessagePlacement,
 } from '../hands/tools';
-import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand, type LiveMoveInput } from '../walk/live-step';
+import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, toggleSatchelKeyLive, type LiveHand, type LiveMoveInput } from '../walk/live-step';
 import {
   newSessionRigState,
   sessionNumbers,
@@ -863,6 +863,15 @@ export class Engine {
   dropHeldBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
     const r = dropHeldLive(this.walkSim, this.blockout ? this.blockout.colliders : [], liveNumbers(this.config), by);
+    if (this.walkSim.state.tools.inventory.prybar.location !== 'main_hand') this.desktopEncounter.cancelSwing();
+    if (r.action !== 'none') this.syncBlockoutVisuals();
+    return r;
+  }
+
+  /** Interactive K toggle for taking/holstering/using the tomb key riding in the satchel on desktop keys. */
+  toggleSatchelKeyBlockout(): { action: string; detail: string } {
+    if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
+    const r = toggleSatchelKeyLive(this.walkSim, liveNumbers(this.config));
     if (this.walkSim.state.tools.inventory.prybar.location !== 'main_hand') this.desktopEncounter.cancelSwing();
     if (r.action !== 'none') this.syncBlockoutVisuals();
     return r;

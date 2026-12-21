@@ -7,7 +7,7 @@ function setup() {
   const canvas = Object.assign(new EventTarget(), { ownerDocument: doc, requestPointerLock: vi.fn() });
   const win = new EventTarget();
   const held = new Set<string>();
-  const actions = { dismissNote: vi.fn(), use: vi.fn(), drop: vi.fn(), look: vi.fn() };
+  const actions = { dismissNote: vi.fn(), use: vi.fn(), drop: vi.fn(), satchelKey: vi.fn(), look: vi.fn() };
   bindDesktopControls(canvas as unknown as HTMLCanvasElement, win as unknown as Window, held, actions);
   const fire = (target: EventTarget, name: string, data = {}) =>
     target.dispatchEvent(Object.assign(new Event(name), data));
@@ -50,6 +50,8 @@ describe('desktop expedition input', () => {
     expect(h.actions.use).toHaveBeenCalledTimes(1);
     h.key('keydown', 'KeyQ'); h.key('keydown', 'KeyQ', true);
     expect(h.actions.drop).toHaveBeenCalledTimes(1);
+    h.key('keydown', 'KeyK'); h.key('keydown', 'KeyK', true);
+    expect(h.actions.satchelKey).toHaveBeenCalledTimes(1);
     expect(h.held.has('KeyE')).toBe(true);
     h.key('keyup', 'KeyE'); expect(h.held.has('KeyE')).toBe(false);
   });

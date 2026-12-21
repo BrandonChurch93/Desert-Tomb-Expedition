@@ -270,7 +270,7 @@ async function start() {
     void attachWebXRButton(engine);
     let noteUp = !stats;
     if (noteUp) {
-      say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · Q drops held tool');
+      say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · K satchel key · Q drops held tool');
     }
     bindDesktopControls(engine.renderer.domElement, window, held, {
       dismissNote: () => { if (noteUp) { noteUp = false; say(''); } dismissWhyNoEnterVr(); },
@@ -279,6 +279,7 @@ async function start() {
         engine.interactBlockout();
       },
       drop: () => { engine.dropHeldBlockout(); },
+      satchelKey: () => { engine.toggleSatchelKeyBlockout(); },
       look: (dx, dy) => {
         yawDelta -= dx * 0.0025;
         pitchDelta -= dy * 0.0025;
