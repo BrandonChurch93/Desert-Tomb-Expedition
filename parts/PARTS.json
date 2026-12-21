@@ -6169,6 +6169,24 @@
             }
           ],
           "standInSha256": {}
+        },
+        {
+          "unit": "burial",
+          "id": "burial.dust-motes",
+          "name": "Burial chamber drifting dust motes",
+          "state": "stand-in",
+          "method": "mesh",
+          "notes": "count: 1; area: 8; previously unlisted code-drawn softMotes.ts InstancedMesh (burial_dust_motes in src/world/burial/geometry.ts); registered as stand-in per Ruling 538mj ahead of made GLB+WebP replacement",
+          "note": "Code-drawn floating dust motes (softMotes.ts InstancedMesh) in src/world/burial/geometry.ts; registered as stand-in per Ruling 538mj ahead of made GLB+WebP replacement.",
+          "files": [
+            {
+              "path": "src/world/burial/geometry.ts",
+              "sha256": "097961e9e27b56c0678f7901ce49b765095d88b8f1071467a59025ff10f79914"
+            }
+          ],
+          "standInSha256": {
+            "src/world/burial/geometry.ts": "097961e9e27b56c0678f7901ce49b765095d88b8f1071467a59025ff10f79914"
+          }
         }
       ]
     },
