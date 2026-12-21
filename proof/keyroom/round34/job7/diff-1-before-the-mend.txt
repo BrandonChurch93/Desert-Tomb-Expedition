@@ -1,0 +1,15 @@
+played {'x': 25.556, 'z': 55.011, 'area': '1', 'st': 'camp_arrival', 'tick': 9000, 'sb': 0}
+fresh  {'x': 25.556, 'z': 55.011, 'area': '1', 'st': 'camp_arrival', 'tick': 9000, 'sb': 0}
+loads equal: True
+walk state: fields that differ: 0
+scene objects: played 1252 fresh 1250 in both 1250 equal 1242 differ 8 only played 2 only fresh 0
+  only played: scene/desert-tomb-blockout/door_hold_lintel_dust | 0,0,0,0,0,0,0,0,1,1,1,1,M,0.78,1,0,0
+  only played: scene/desert-tomb-blockout/world-messages/door_hold_grinding_cue | 0,0,0.004,1.55,11.15,0,0,0,1,0.99,0.14,1,M,1,1,0,1
+  differ: scene/desert-tomb-blockout/area_1_camp/camp_oil_lamp_light | fields [13] | played ['0'] | fresh ['0.936']
+  differ: y/scorpion_root/scorpion_body/scorpion_claw_shoulder_L/scorpion_claw_upper_L/scorpion_claw_forearm_L | fields [5, 6, 7] | played ['-0.032', '0.783', '-0.026'] | fresh ['-0.04', '0.782', '-0.031']
+  differ: ion_body/scorpion_claw_shoulder_L/scorpion_claw_upper_L/scorpion_claw_forearm_L/scorpion_claw_palm_L | fields [5, 7] | played ['-0.009', '-0.019'] | fresh ['-0.011', '-0.025']
+  differ: houlder_L/scorpion_claw_upper_L/scorpion_claw_forearm_L/scorpion_claw_palm_L/scorpion_claw_movable_L | fields [7, 8] | played ['-0.319', '0.948'] | fresh ['-0.313', '0.95']
+  differ: y/scorpion_root/scorpion_body/scorpion_claw_shoulder_R/scorpion_claw_upper_R/scorpion_claw_forearm_R | fields [5, 7] | played ['-0.032', '0.027'] | fresh ['-0.039', '0.032']
+  differ: ion_body/scorpion_claw_shoulder_R/scorpion_claw_upper_R/scorpion_claw_forearm_R/scorpion_claw_palm_R | fields [5, 7] | played ['-0.009', '0.019'] | fresh ['-0.011', '0.025']
+  differ: houlder_R/scorpion_claw_upper_R/scorpion_claw_forearm_R/scorpion_claw_palm_R/scorpion_claw_movable_R | fields [7, 8] | played ['0.372', '0.928'] | fresh ['0.366', '0.931']
+  differ: scene/desert-tomb-blockout/torch_carried_light | fields [14] | played ['16750648'] | fresh ['16756308']

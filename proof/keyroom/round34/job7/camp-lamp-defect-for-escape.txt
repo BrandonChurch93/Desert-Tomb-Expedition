@@ -1,0 +1,37 @@
+Camp oil lamp left dark after the escape night: evidence for the Escape unit (Key Room builder, Dec 21, 2026, MT).
+Not edited by the Key Room: no line under src/world/escape/ was changed.
+
+THE EFFECT (MEASURED Dec 21, about 2:36 PM MT, headless Chromium, job 7's restart before its mend; file
+job7/diff-1-before-the-mend.txt, line 8):
+  after the whole game was played to escape_canyon_mouth and the walk was set back to the Dig Camp start,
+  camp_oil_lamp_light.intensity read 0 on the played page and 0.936 on a never-played page at the same tick (9000).
+  Every other light and 1242 of 1250 scene objects were equal.
+During the night itself the lamp reads 11.5 (job7/note-2-page-lines-and-lamp.log, "at the end"), so the lamp is
+dark only after the night hands the scene back.
+
+THE CAUSE (by code reading on join 494ks @ bca00941; line numbers of that head):
+1. src/world/escape/escapePointLightBudget.ts 121-126: while the way out runs, apply() sets intensity = 0 on the
+   point lights farthest from the eye above the cap of 14, and keeps their true strength in its own map. The camp
+   lamp is more than 100 m from the burial chamber, so it is one of them. restore() (56) puts the strength back, but
+   only at the start of the next apply() (75).
+2. src/world/escape/index.ts 548-557: in one update the night runs first (nightAtmosphere.apply, 548) and the
+   budget after it (pointLightBudget.apply, 557). So when the night starts, the lamp still holds the 0 the budget
+   left on the tick before.
+3. src/world/escape/nightSky.ts 1095-1101 and 1255-1259: the night's first apply() saves what it finds,
+   lampIntensity: lampLight.intensity, which is that 0.
+4. src/world/escape/nightSky.ts 1526-1530: when the night ends it writes the saved 0 back
+   (s.lampLight.intensity = s.lampIntensity). Lines 1449-1456 blend from the same saved 0 during the night.
+5. The camp sets its lamp only when the lamp loads (src/world/camp/index.ts 518 is not run again), so nothing puts
+   0.936 back.
+A trace of every write to camp_oil_lamp_light.intensity (job7/lampprobe.mjs) showed this order when it was run;
+its output was printed and not saved, so the order above rests on the code reading (STATED, not re-measured today).
+
+WHERE IT SHOWS: only when the night ends with the page still open. Today that is the restart at the end
+(job 7, merge code 494md), which mends it on its own side by asking the camp to set its lamp again
+(src/core/engine.ts, restartAtEnd: this.blockout.campUnit.update(0)). The saved 0 in the night is still wrong.
+
+A POSSIBLE MEND, for Escape to judge (not tried): restore the budget before the night reads the scene, for
+instance pointLightBudget.restore() ahead of nightAtmosphere.apply in src/world/escape/index.ts, or have the
+night read the lamp's true strength from the budget's map.
+
+UNKNOWN: whether other far point lights are saved at 0 the same way by other code; Quest 3.
