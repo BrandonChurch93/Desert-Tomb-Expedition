@@ -109,6 +109,6 @@ What the test cannot show: anything drawn or heard. A row marked WORKS means the
 
 ## Next
 
-Candidate heads at 4:24 PM Dec 21: door hold `ea47447a` (494ma), trough reach `05fa6c23` (494mc), mirrors `15cd52e7` (494kr), small scorpions `dc559e49`, gutter run `a5570200`, key message proof `86f134df`, fire race `ebeca99a`, mirror and beam `f7b0e2a9`, bridge stand-in rows `342ba107` (494lo), trough flames `b039f5ac` (494mk), bridge dust motes `6a68aa67` (with the judge).
+Candidate heads at 4:22 PM Dec 21: door hold `ea47447a` (494ma), trough reach `05fa6c23` (494mc), mirrors `15cd52e7` (494kr), small scorpions `dc559e49`, gutter run `a5570200`, key message proof `86f134df`, fire race `ebeca99a`, mirror and beam `f7b0e2a9`, bridge stand-in rows `342ba107` (494lo), trough flames `b039f5ac` (494mk), bridge dust motes `6a68aa67` (with the judge).
 
 In hand: a row and a made version for `pillars_mirror_beams` (named in view with the beam on, 1 mesh; the hall's last named stand-in). Open with others: the stand-by lights (not built now, Ruling 538mi), sounds.
