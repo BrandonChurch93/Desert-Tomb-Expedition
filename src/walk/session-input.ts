@@ -5,7 +5,7 @@ import type { BoxCollider } from '../scenes/colliders';
 import type { Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
-import { dropHeldLive, interactLive, stepLiveTicks, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
+import { dropHeldLive, interactLive, stepLiveTicks, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -251,6 +251,17 @@ export function stepSessionFrame(
     stepLiveTicks(sim, colliders, live, { forward: input.forward, right: input.right, turn: input.turn, run: input.run }, 1);
   } else {
     stepLiveTicks(sim, colliders, live, input, whole);
+  }
+  // Area 6 (Key Room): the hand that holds the lit torch touches a wall torch and it catches, with no press.
+  {
+    const loc = sim.state.tools.inventory.torch.location;
+    const heldSlot: HandSlot | null = loc === 'main_hand' ? 'main' : loc === 'other_hand' ? 'other' : null;
+    const handSample = heldSlot === 'main' ? sample[MAIN_SIDE] : heldSlot === 'other' ? sample[OTHER_SIDE] : null;
+    if (heldSlot && handSample && sim.state.tools.inventory.torch.lit) {
+      const at = sessionToWorld(st, sample, w, handSample.position);
+      const lit = tryTouchLightKeyRoomTorch(sim, at);
+      if (lit) out.actions.push({ hand: heldSlot, kind: 'use', at, action: lit.action, detail: lit.detail });
+    }
   }
   for (const e of events) {
     const at = sessionToWorld(st, sample, w, e.local);

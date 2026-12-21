@@ -150,6 +150,38 @@ export function keyRoomWallTorchInReach(state: FullWalkState): number {
   return best;
 }
 
+/**
+ * How near the hand that holds the lit torch comes to a key room wall torch's flame point to light it in a session,
+ * in three dimensions. No press: the wall torch catches when touched (kit/02-SUBJECT.md, Lighting fires). The same
+ * number as the gallery's wall torches use; it has no key in `config/showcase.json`.
+ */
+export const KEYROOM_WALL_TORCH_TOUCH_M = 0.85;
+
+/**
+ * A session: the hand that holds the lit torch touches a key room wall torch and it catches, with no press.
+ * `handWorldPos` is that hand in the world. Returns what was lit, or null.
+ */
+export function tryTouchLightKeyRoomTorch(
+  sim: WalkSimulation,
+  handWorldPos: Vec3,
+  touchRadiusM = KEYROOM_WALL_TORCH_TOUCH_M,
+): { action: string; detail: string } | null {
+  const s = sim.state;
+  const torch = s.tools.inventory.torch;
+  if (!torch.lit || (torch.location !== 'main_hand' && torch.location !== 'other_hand')) return null;
+  if (keyRoomSide(s.walker.z) !== 1) return null;
+  let best = -1, bestDist = touchRadiusM;
+  KEYROOM_TORCHES.forEach((spec, i) => {
+    if (s.mechanisms.keyRoomWallTorchesLit[i]) return;
+    const d = Math.hypot(handWorldPos[0] - spec.flamePos[0], handWorldPos[1] - spec.flamePos[1], handWorldPos[2] - spec.flamePos[2]);
+    if (d <= bestDist) { bestDist = d; best = i; }
+  });
+  if (best < 0) return null;
+  s.mechanisms.keyRoomWallTorchesLit[best] = true;
+  s.events.push({ tick: s.tick, type: 'mechanism', detail: `key room wall torch lit: ${KEYROOM_TORCHES[best].id}` });
+  return { action: 'light_keyroom_torch', detail: `Lit key room wall torch (${KEYROOM_TORCHES[best].label})` };
+}
+
 /** Steps `ticks` whole ticks of the live walk from one input. Returns the ticks stepped. */
 export function stepLiveTicks(
   sim: WalkSimulation,

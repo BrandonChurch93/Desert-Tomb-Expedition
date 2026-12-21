@@ -6,10 +6,20 @@ import { WalkSimulation } from '../../walk/simulation';
 import {
   interactLive,
   KEYROOM_WALL_TORCH_REACH_M,
+  KEYROOM_WALL_TORCH_TOUCH_M,
   keyRoomWallTorchInReach,
   liveInteractionPrompts,
   liveNumbers,
 } from '../../walk/live-step';
+import {
+  newSessionRigState,
+  sessionNumbers,
+  sessionToWorld,
+  stepSessionFrame,
+  type SessionHandSample,
+  type SessionSample,
+} from '../../walk/session-input';
+import { buildLayoutColliders } from '../../scenes/colliders';
 import { buildKeyroomUnit } from './index';
 import { KEYROOM_TORCHES } from './spec';
 
@@ -173,6 +183,64 @@ describe('the key is taken from inside the key room only', () => {
     const key = sim.state.tools.positions.key;
     expect(Math.hypot(key[0], key[2] + 70.6)).toBeLessThan(3.2);
     expect(interactLive(sim, nums).action).toBe('none');
+  });
+});
+
+describe('key room wall torches in a session: the hand with the lit torch touches the wall torch', () => {
+  const session = sessionNumbers(config);
+  const colliders = buildLayoutColliders();
+  const hand = (position: [number, number, number]): SessionHandSample => ({
+    kind: 'controller', position, quaternion: [0, 0, 0, 1], squeeze: 0, pinch: 0, stick: [0, 0], stickPressed: false,
+  });
+  const head = { position: [0, 1.6, 0] as [number, number, number], quaternion: [0, 0, 0, 1] as [number, number, number, number] };
+  /** One frame with the other hand (the left: the torch's) held at a point of the world; the main hand at the side. */
+  function frameWithTorchHandAt(sim: WalkSimulation, world: readonly number[]) {
+    const rig = newSessionRigState();
+    const rest: SessionSample = { head, left: hand([-0.2, 1.2, -0.3]), right: hand([0.2, 1.0, -0.2]) };
+    const w = sim.state.walker;
+    const o = sessionToWorld(rig, rest, w, [0, 0, 0]);
+    const ex = sessionToWorld(rig, rest, w, [1, 0, 0]);
+    const ez = sessionToWorld(rig, rest, w, [0, 0, 1]);
+    const dx = world[0] - o[0], dz = world[2] - o[2];
+    const local: [number, number, number] = [
+      dx * (ex[0] - o[0]) + dz * (ex[2] - o[2]),
+      world[1] - o[1],
+      dx * (ez[0] - o[0]) + dz * (ez[2] - o[2]),
+    ];
+    return stepSessionFrame(sim, colliders, nums, session, rig, { ...rest, left: hand(local) }, 1);
+  }
+  const flameOf = (i: number) => KEYROOM_TORCHES[i].flamePos;
+  const below = (i: number, dy: number) => [flameOf(i)[0], flameOf(i)[1] - dy, flameOf(i)[2]];
+
+  it('a touch lights that torch alone, with no press; a hand away from it lights nothing', () => {
+    const sim = atKeyRoom(0.7, -67.3);
+    const m = sim.state.mechanisms;
+    expect(frameWithTorchHandAt(sim, below(RIGHT, KEYROOM_WALL_TORCH_TOUCH_M + 0.2)).actions).toEqual([]);
+    expect(m.keyRoomWallTorchesLit).toEqual([false, false]);
+    const frame = frameWithTorchHandAt(sim, below(RIGHT, 0.5));
+    expect(frame.actions.map((a) => [a.hand, a.kind, a.action])).toEqual([['other', 'use', 'light_keyroom_torch']]);
+    expect(m.keyRoomWallTorchesLit).toEqual([false, true]);
+    expect(m.keyTaken).toBe(false);
+    // Lit already: the same touch does nothing more.
+    expect(frameWithTorchHandAt(sim, below(RIGHT, 0.5)).actions).toEqual([]);
+    stand(sim, -1.3, -69.3);
+    expect(frameWithTorchHandAt(sim, below(FAR, 0.4)).actions.map((a) => a.action)).toEqual(['light_keyroom_torch']);
+    expect(m.keyRoomWallTorchesLit).toEqual([true, true]);
+    expect(sim.state.events.filter((e) => e.detail.startsWith('key room wall torch lit')).length).toBe(2);
+  });
+
+  it('no touch lights it with the torch unlit, on the belt, or in the empty hand', () => {
+    const unlit = atKeyRoom(0.7, -67.3, false);
+    expect(frameWithTorchHandAt(unlit, below(RIGHT, 0.3)).actions).toEqual([]);
+    const belt = atKeyRoom(0.7, -67.3);
+    belt.state.tools.inventory.torch.location = 'rides_at';
+    expect(frameWithTorchHandAt(belt, below(RIGHT, 0.3)).actions).toEqual([]);
+    // The torch is in the main hand, which rests at the side: the empty other hand at the flame lights nothing.
+    const wrongHand = atKeyRoom(0.7, -67.3);
+    wrongHand.state.tools.inventory.torch.location = 'main_hand';
+    wrongHand.state.tools.inventory.prybar.location = 'rides_at';
+    expect(frameWithTorchHandAt(wrongHand, below(RIGHT, 0.3)).actions).toEqual([]);
+    for (const sim of [unlit, belt, wrongHand]) expect(sim.state.mechanisms.keyRoomWallTorchesLit).toEqual([false, false]);
   });
 });
 
