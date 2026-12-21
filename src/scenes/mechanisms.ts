@@ -73,6 +73,8 @@ export interface MechanismState {
   scorpionPosition: Vec3;
   scorpionTailRaised: boolean;
   scorpionStrikeCooldownS: number;
+  /** After a strike set-back, lit pillar-7 torch stays lit and re-emergence waits until walker next passes z <= -94.85. */
+  scorpionReemergeOnPass?: boolean;
 
   // Area 8: Burial chamber
   burialOilLit: boolean;
@@ -524,14 +526,17 @@ export function stepMechanisms(
     m.keyRoomDoorDropProgress = Math.max(0, m.keyRoomDoorDropProgress - dtSeconds / 3.0);
   }
 
-  // Area 7: Scorpion emergence trigger (right pillar 7 torch lit OR walker passes z <= -94.85)
+  // Area 7: Scorpion emergence trigger (right pillar 7 torch lit OR walker passes z <= -94.85;
+  // after a strike set-back, lit torches stay lit and re-emergence waits for walker to pass z <= -94.85).
   const rightPillar7Index = 13; // 0..7 left pillars 2..9, 8..15 right pillars 2..9 -> right pillar 7 is index 13
+  const passedTriggerZ = walkerPos[2] <= SCORPION_TRIGGER_Z && walkerPos[2] >= -104.5;
   if (
     !m.scorpionEmerged &&
     !m.scorpionDefeated &&
-    (m.galleryTorchesLit[rightPillar7Index] || (walkerPos[2] <= SCORPION_TRIGGER_Z && walkerPos[2] >= -104.5))
+    (passedTriggerZ || (!m.scorpionReemergeOnPass && m.galleryTorchesLit[rightPillar7Index]))
   ) {
     m.scorpionEmerged = true;
+    m.scorpionReemergeOnPass = false;
     m.scorpionPosition = [...SCORPION_FIGHT_POS];
   }
   if (m.scorpionEmerged && !m.scorpionDefeated) {
@@ -652,6 +657,7 @@ export function resetScorpionAfterSetBack(m: MechanismState): void {
   m.scorpionPosition = [...SCORPION_REST_POS];
   m.scorpionTailRaised = false;
   m.scorpionStrikeCooldownS = 0;
+  m.scorpionReemergeOnPass = true;
 }
 
 /** Reset an escape room to how it stood when the walker entered it on the way out. */

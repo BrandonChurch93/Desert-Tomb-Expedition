@@ -31,6 +31,7 @@ import {
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
+  syncScorpionCollider,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -1385,6 +1386,13 @@ export class BlockoutScene {
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
+    syncScorpionCollider(
+      this.colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
 
     // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame).
     // Show at most ONE prompt at a time: for 'take' prompts with a known walker distance, gate to within 2.5 m reach
