@@ -860,7 +860,7 @@ export class BlockoutSceneCore {
         rawKeyroom.update(t);
         madeWallTorches?.sync(t);
       },
-      setTorchesLit(lit: boolean) {
+      setTorchesLit(lit: boolean | readonly boolean[]) {
         rawKeyroom.setTorchesLit(lit);
         madeWallTorches?.sync(lastTimeS);
       },
@@ -2802,7 +2802,7 @@ export class BlockoutSceneCore {
         this.door4ExitHoldProgress,
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
-      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
     }
     this.mechanismsSync();
 
