@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three';
 import { defaultBlenderAssetIo, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
-import { TREASURY_SMALL_CREATURES } from './spec';
+import { computeSmallCreaturePose, TREASURY_SMALL_CREATURES } from './spec';
 import type { TreasuryTextureAtlas } from './textures';
 
 export const TREASURY_SCARAB_GLB = 'assets/treasury/scarab.glb';
@@ -18,7 +18,7 @@ export const TREASURY_SCARAB_ORM = 'assets/treasury/scarab_orm.png';
 
 export interface TreasuryScarabsHandle {
   readonly object: THREE.Group;
-  update(t: number): void;
+  update(t: number, scatterStartTime?: number | null): void;
   dispose(): void;
 }
 
@@ -127,24 +127,19 @@ export async function attachTreasuryScarabs(
   const tmpMat = new THREE.Matrix4();
   const yAxis = new THREE.Vector3(0, 1, 0);
 
-  const update = (t: number): void => {
+  const update = (t: number, scatterStartTime: number | null = null): void => {
     for (let i = 0; i < scarabSpecs.length; i++) {
       const s = scarabSpecs[i]!;
-      const skitter = Math.sin(t * (2.6 + i * 0.35) + i * 1.5) * 0.035;
-      const yaw = s.headingRad + Math.cos(t * 1.4 + i) * 0.18;
-      tmpPos.set(
-        s.homePos[0] + Math.cos(s.headingRad) * skitter,
-        -3.5,
-        s.homePos[2] + Math.sin(s.headingRad) * skitter,
-      );
-      tmpQuat.setFromAxisAngle(yAxis, yaw);
+      const pose = computeSmallCreaturePose(s, i, t, scatterStartTime);
+      tmpPos.set(pose.x, pose.y, pose.z);
+      tmpQuat.setFromAxisAngle(yAxis, pose.yaw);
       tmpScale.setScalar(s.scale);
       tmpMat.compose(tmpPos, tmpQuat, tmpScale);
       instanced.setMatrixAt(i, tmpMat);
     }
     instanced.instanceMatrix.needsUpdate = true;
   };
-  update(0);
+  update(0, null);
 
   let standInMesh: THREE.Object3D | null = null;
   let standInParent: THREE.Object3D | null = null;

@@ -31,8 +31,11 @@ export interface SmallCreatureSpec {
   readonly id: string;
   readonly kind: 'scorpion' | 'scarab';
   readonly homePos: readonly [number, number, number];
+  readonly hidePos: readonly [number, number, number];
   readonly headingRad: number;
   readonly scale: number;
+  readonly scatterDelayS: number;
+  readonly scatterDurationS: number;
 }
 
 export const TREASURY_AREA_ID = '4a';
@@ -229,12 +232,156 @@ export const TREASURY_SCONCE = {
 
 /** 3 small scorpions (per S05/inventory) and 5 dark shining scarabs (Point 17). */
 export const TREASURY_SMALL_CREATURES: readonly SmallCreatureSpec[] = [
-  { id: 'small_scorpion_floor_1', kind: 'scorpion', homePos: [8.25, -3.48, -40.55], headingRad: 0.9, scale: 1.0 },
-  { id: 'small_scorpion_floor_2', kind: 'scorpion', homePos: [8.65, -3.48, -39.35], headingRad: -1.4, scale: 0.92 },
-  { id: 'small_scorpion_chest', kind: 'scorpion', homePos: [9.48, -3.04, -40.05], headingRad: 2.2, scale: 0.88 },
-  { id: 'scarab_1', kind: 'scarab', homePos: [9.15, -3.49, -40.45], headingRad: 0.4, scale: 1.0 },
-  { id: 'scarab_2', kind: 'scarab', homePos: [9.22, -3.49, -39.62], headingRad: 1.8, scale: 0.9 },
-  { id: 'scarab_3', kind: 'scarab', homePos: [7.92, -3.49, -41.78], headingRad: -0.7, scale: 1.05 },
-  { id: 'scarab_4', kind: 'scarab', homePos: [10.18, -3.49, -40.95], headingRad: 2.6, scale: 0.95 },
-  { id: 'scarab_5', kind: 'scarab', homePos: [8.48, -3.49, -38.42], headingRad: -2.1, scale: 0.85 },
+  {
+    id: 'small_scorpion_floor_1',
+    kind: 'scorpion',
+    homePos: [8.25, -3.48, -40.55],
+    hidePos: [8.75, -3.5, -42.1],
+    headingRad: 0.9,
+    scale: 1.0,
+    scatterDelayS: 0.08,
+    scatterDurationS: 1.2,
+  },
+  {
+    id: 'small_scorpion_floor_2',
+    kind: 'scorpion',
+    homePos: [8.65, -3.48, -39.35],
+    hidePos: [9.55, -3.5, -38.8],
+    headingRad: -1.4,
+    scale: 0.92,
+    scatterDelayS: 0.16,
+    scatterDurationS: 1.35,
+  },
+  {
+    id: 'small_scorpion_chest',
+    kind: 'scorpion',
+    homePos: [9.48, -3.04, -40.05],
+    hidePos: [9.95, -3.5, -40.55],
+    headingRad: 2.2,
+    scale: 0.88,
+    scatterDelayS: 0.05,
+    scatterDurationS: 1.15,
+  },
+  {
+    id: 'scarab_1',
+    kind: 'scarab',
+    homePos: [9.15, -3.49, -40.45],
+    hidePos: [9.65, -3.5, -40.45],
+    headingRad: 0.4,
+    scale: 1.0,
+    scatterDelayS: 0.1,
+    scatterDurationS: 0.9,
+  },
+  {
+    id: 'scarab_2',
+    kind: 'scarab',
+    homePos: [9.22, -3.49, -39.62],
+    hidePos: [9.72, -3.5, -39.35],
+    headingRad: 1.8,
+    scale: 0.9,
+    scatterDelayS: 0.18,
+    scatterDurationS: 0.95,
+  },
+  {
+    id: 'scarab_3',
+    kind: 'scarab',
+    homePos: [7.92, -3.49, -41.78],
+    hidePos: [7.95, -3.5, -42.18],
+    headingRad: -0.7,
+    scale: 1.05,
+    scatterDelayS: 0.06,
+    scatterDurationS: 0.85,
+  },
+  {
+    id: 'scarab_4',
+    kind: 'scarab',
+    homePos: [10.18, -3.49, -40.95],
+    hidePos: [10.65, -3.5, -41.35],
+    headingRad: 2.6,
+    scale: 0.95,
+    scatterDelayS: 0.24,
+    scatterDurationS: 1.05,
+  },
+  {
+    id: 'scarab_5',
+    kind: 'scarab',
+    homePos: [8.48, -3.49, -38.42],
+    hidePos: [8.85, -3.5, -37.35],
+    headingRad: -2.1,
+    scale: 0.85,
+    scatterDelayS: 0.14,
+    scatterDurationS: 1.1,
+  },
 ];
+
+export interface SmallCreaturePose {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly yaw: number;
+}
+
+/**
+ * Deterministic pose for a small treasury scorpion or scarab.
+ * - Before light/chest scatter (`scatterStartTime === null`): subtle in-place idle twitch at `homePos`.
+ * - Once scattered (`scatterStartTime !== null`): scurries away from the west doorway / light toward
+ *   wall cracks and under chests (`hidePos`), staying inside `TREASURY_BOUNDS` and never running onto the walker.
+ */
+export function computeSmallCreaturePose(
+  spec: SmallCreatureSpec,
+  index: number,
+  t: number,
+  scatterStartTime: number | null,
+): SmallCreaturePose {
+  const floorY = TREASURY_BOUNDS.floorLevel;
+  const baseY = spec.homePos[1] < -3.4 ? floorY : spec.homePos[1];
+
+  if (scatterStartTime === null) {
+    if (spec.kind === 'scorpion') {
+      const twitch = Math.sin(t * (1.8 + index * 0.4) + index * 2.1) * 0.04;
+      const yaw = spec.headingRad + Math.sin(t * 0.9 + index * 1.7) * 0.14;
+      return {
+        x: spec.homePos[0] + twitch * 0.4,
+        y: baseY,
+        z: spec.homePos[2] + twitch * 0.3,
+        yaw,
+      };
+    }
+    const skitter = Math.sin(t * (2.6 + index * 0.35) + index * 1.5) * 0.035;
+    const yaw = spec.headingRad + Math.cos(t * 1.4 + index) * 0.18;
+    return {
+      x: spec.homePos[0] + Math.cos(spec.headingRad) * skitter,
+      y: floorY,
+      z: spec.homePos[2] + Math.sin(spec.headingRad) * skitter,
+      yaw,
+    };
+  }
+
+  const elapsed = Math.max(0, t - scatterStartTime - spec.scatterDelayS);
+  const u = Math.min(1, elapsed / spec.scatterDurationS);
+  const ease = 1 - Math.pow(1 - u, 3);
+  const x = spec.homePos[0] + (spec.hidePos[0] - spec.homePos[0]) * ease;
+  const z = spec.homePos[2] + (spec.hidePos[2] - spec.homePos[2]) * ease;
+
+  let y: number = floorY;
+  if (baseY > -3.4) {
+    if (u < 0.45) {
+      y = baseY;
+    } else if (u < 0.72) {
+      const dropT = (u - 0.45) / 0.27;
+      y = baseY + (floorY - baseY) * dropT * dropT;
+    } else {
+      y = floorY;
+    }
+  }
+
+  const travelYaw = Math.atan2(spec.hidePos[2] - spec.homePos[2], spec.hidePos[0] - spec.homePos[0]);
+  const turnBlend = Math.min(1, u / 0.2);
+  let deltaYaw = travelYaw - spec.headingRad;
+  while (deltaYaw > Math.PI) deltaYaw -= Math.PI * 2;
+  while (deltaYaw < -Math.PI) deltaYaw += Math.PI * 2;
+  const wiggle = u > 0 && u < 1 ? Math.sin(t * 18 + index * 2.3) * 0.16 * (1 - u) : 0;
+  const yaw = spec.headingRad + deltaYaw * turnBlend + wiggle;
+
+  return { x, y, z, yaw };
+}
