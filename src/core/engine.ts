@@ -848,15 +848,20 @@ export class Engine {
   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
   interactBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
+    if (!by && this.desktopBar()) {
+      const swing = this.desktopEncounter.use(this.walkSim.state);
+      if (swing) {
+        this.syncBlockoutVisuals();
+        return swing;
+      }
+    }
     const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by, {
       canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
       onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
       canTakeCampCrateTools: () => (this.blockout ? this.blockout.isOpenCrateReady() : true),
     });
-    const r = ordinary.action === 'none' && !by && this.desktopBar()
-      ? this.desktopEncounter.use(this.walkSim.state) ?? ordinary : ordinary;
-    if (r.action !== 'none') this.syncBlockoutVisuals();
-    return r;
+    if (ordinary.action !== 'none') this.syncBlockoutVisuals();
+    return ordinary;
   }
 
   /** Interactive Q drop of currently held tool in blockout mode. A session gives the hand that lets go. */

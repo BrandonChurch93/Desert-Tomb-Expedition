@@ -195,6 +195,40 @@ export function fallsIntoBridgeShaft(x: number, z: number, swingProgress: number
 
 const BRONZE_BLADE_NAME = /^Bronze blade ([1-4])$/i;
 const BLADE_CHAIN_LENGTH_M = 4.2;
+const GIANT_SCORPION_NAME = /^Giant scorpion$/i;
+const SCORPION_REST_CENTRE: Vec3 = [-2.3, -2.9, -103.4];
+const SCORPION_REST_SIZE: Vec3 = [1.6, 1.2, 3.0];
+const SCORPION_FIGHT_BLOCK_SIZE: Vec3 = [4.4, 1.6, 2.2];
+
+/**
+ * Keep the Area 7 Giant Scorpion collider aligned with emergence, movement, defeat, and escape.
+ * While emerged and undefeated, it spans the gallery aisle so the walker cannot walk past into Area 8;
+ * once defeated (or during the escape), it deactivates so the passage is clear.
+ */
+export function syncScorpionCollider(
+  colliders: readonly BoxCollider[],
+  scorpionEmerged: boolean,
+  scorpionDefeated: boolean,
+  escapeActive: boolean,
+  scorpionPosition: readonly [number, number, number],
+): void {
+  for (const c of colliders) {
+    if (c.areaId !== '7' || !GIANT_SCORPION_NAME.test(c.name)) continue;
+    if (scorpionDefeated || escapeActive) {
+      c.active = false;
+    } else if (scorpionEmerged) {
+      c.active = true;
+      c.centre = [scorpionPosition[0], scorpionPosition[1], scorpionPosition[2]];
+      c.size = [...SCORPION_FIGHT_BLOCK_SIZE];
+      c.turnYRad = 0;
+    } else {
+      c.active = true;
+      c.centre = [...SCORPION_REST_CENTRE];
+      c.size = [...SCORPION_REST_SIZE];
+      c.turnYRad = Math.PI * 0.5;
+    }
+  }
+}
 
 /**
  * Keep the four Area 5 bronze blade colliders aligned with their pendulum swing

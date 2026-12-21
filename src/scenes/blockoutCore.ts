@@ -36,6 +36,7 @@ import {
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
+  syncScorpionCollider,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -2959,6 +2960,13 @@ export class BlockoutSceneCore {
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
+    syncScorpionCollider(
+      this.colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
 
     this.lastMessages = messages;
     this.syncWorldMessages(messages);
