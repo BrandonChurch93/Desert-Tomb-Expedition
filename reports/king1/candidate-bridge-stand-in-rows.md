@@ -1,6 +1,6 @@
-# Candidate: the stand-in rows of the Blade Bridge room (Ruling 538mh item 3)
+# Candidate: the stand-in rows of the Blade Bridge room (Ruling 538mh item 3; re-cut under Ruling 538mj items 4 and 5)
 
-King 1's builder, Dec 21, 2026 (Mountain Time). Branch `candidate/bridge-stand-in-rows-494kc`, on the mirror and beam candidate `220c8aa8`.
+King 1's builder, Dec 21, 2026 (Mountain Time). Branch `candidate/bridge-stand-in-rows-494kc`, code 494lo. First cut `86add092`, on the mirror and beam candidate `220c8aa8`. Re-cut about 2:40 PM: the first cut, then a merge of `join/candidate-494kn @ 0493e925`, then the changes under "The re-cut" below. The re-cut is a fast-forward of the first cut.
 
 ## What the judge found
 
@@ -25,11 +25,47 @@ So nothing was there to replace in these two rows. The row was put right, not th
 
 ## What changed
 
-- `src/parts/register.ts`, `collectMeshInventory` (hook lines, shared file): each row now also carries `standInCount` and `visibleStandInCount`. `isStandIn` is true when any mesh of the row is flagged, whatever the order. No row that read true now reads false. A row is a stand-in on screen when `visibleStandInCount > 0`.
-- `src/world/bridge/standInRows.test.ts` (new, 3 tests).
-- `tools/bridge-standin-rows.mjs` (new): prints the table above from the built page and ends with 1 if a shaft or ledge mesh is drawn with the flag on. It saves and opens no picture.
+- `src/parts/register.ts`, `collectMeshInventory` (hook lines, shared file): each row now also carries `standInCount` and `visibleStandInCount`. On the first cut `isStandIn` was true when any mesh of the row was flagged; the re-cut below changes that. A row is a stand-in on screen when `visibleStandInCount > 0`.
+- `src/world/bridge/standInRows.test.ts` (new; 4 tests on the re-cut).
+- `tools/bridge-standin-rows.mjs` (new): prints the tables here from the built page and ends with 1 if a shaft or ledge mesh is drawn with the flag on. On the re-cut: `--tier rough,preview,film`, `--before-load` (holds the shell files back, then lets them through, then refuses them), `--count-refused`. It saves and opens no picture.
 
 No mesh, material, light or flag in the room was changed.
+
+## The re-cut (Ruling 538mj item 4): one rule for the row's flag
+
+`collectMeshInventory` has one owner (this builder). Folded in:
+
+- Key Room's rule (`agent/keyroom-standin-rows-r38 @ dcfad72b`): a mesh whose every material writes neither colour nor depth draws nothing and is not flagged for what it draws (`drawsNothing`, read in `isDrawnAsStandIn`). A row with no built part still flags it. A depth-only mesh (colour off, depth on) is still flagged.
+- Key Room's and Treasury's row rule (Treasury's `c4d51eab` was never pushed; its builder sent the lines at 2:34 PM and STATED nothing more is needed): `isStandIn` of a row is true only when a mesh of the row that shows is flagged. Where no mesh of the row shows, it is true if any mesh of the row is flagged.
+- One field name: `visibleStandInCount` (Key Room's `standInVisibleCount` is not used). `standInCount` stays.
+
+What this changes for a reader: on the first cut the shaft and ledge rows read `isStandIn: true` with `visibleStandInCount: 0`. On the re-cut they read `isStandIn: false` once the shell has loaded. `visibleStandInCount > 0` and, for a row that shows, `isStandIn` now say the same thing.
+
+## Film detail and before the Blender shell loads (Ruling 538mi, 538mj item 5; MEASURED in the built page, seed 7)
+
+Rough, preview and film detail read the same:
+
+| Row | Meshes | Drawn | Flagged | Flagged and drawn |
+|---|---|---|---|---|
+| `bridge.shaft`, fires out | 6 | 2 | 3 | 0 |
+| `bridge.shaft`, fires lit | 6 | 3 | 3 | 0 |
+| `bridge.ledges-at-the-two-ends-of-the-bridge`, fires out and lit | 3 | 2 | 1 | 0 |
+| `bridge_dust_motes`, fires out | 1 | 0 | 1 | 0 |
+| `bridge_dust_motes`, fires lit | 1 | 1 | 1 | 1 |
+
+At each detail, from all five eyes, `standinsInView()` names `bridge_dust_motes` and no mesh of the shaft or the ledges.
+
+As a player has it (`mode=live`, rough detail), with the two shell files `bridge.glb` and `keyroom.glb` held back:
+
+| State | Group `bridge_keyroom` | Shaft: drawn / flagged / flagged and drawn | Ledges: drawn / flagged / flagged and drawn |
+|---|---|---|---|
+| Shell held back | ready false | 0 / 6 / 0 | 0 / 3 / 0 |
+| Shell let through | ready true | 2 / 3 / 0 | 2 / 1 / 0 |
+| Shell refused (the download fails) | ready true, failed false | 5 / 6 / 5 | 3 / 3 / 3 |
+
+- Before the shell has loaded nothing of the room is drawn: the room's group is hidden until it is ready (`src/scenes/blockoutCore.ts`, `replaceAreaEntry` sets `group.visible = false`; `prepareAndShowGroupTree` shows it after `blenderReady`), and the hall's far door leaf stays solid and shut until then.
+- Finding, not built: when the shell files fail to download, the room shows its code-built shell (`src/world/bridge/index.ts:904-907`, "the unit stays as built in code"), reads ready, and the door opens. In that state 5 flagged shaft meshes and 3 flagged ledge meshes are drawn. Whether a failed download should hold the door shut is the lead's and the judge's ruling.
+- Before the hold the page had already asked for `bridge_iron_chains_*` (the hall uses them), `manifest.json`, and `bridge_blade.glb` with its maps. Those were let through.
 
 ## Not put right here: the dust motes
 
@@ -37,12 +73,13 @@ No mesh, material, light or flag in the room was changed.
 
 ## Tests (MEASURED)
 
-- By folder (`src/walk src/world/pillars src/world/smallLife src/scenes src/parts src/core src/perform src/world/mechanisms src/world/bridge src/world/bridge_keyroom`): 64 files, 431 of 431.
+- By folder, re-cut (`src/walk src/world/pillars src/world/smallLife src/scenes src/parts src/core src/perform src/world/mechanisms src/world/bridge src/world/bridge_keyroom src/world/keyroom src/hands src/capture`): 92 files, 543 of 543.
 - Type check: 0 errors. Start gate: 14 PASS, 0 FAIL.
-- `node tools/bridge-standin-rows.mjs`: ends with 0.
+- `node tools/bridge-standin-rows.mjs --before-load` on the re-cut: ends with 0; its last line counts 2 rows with a flagged mesh drawn in the refused state (the finding above).
 - The whole-repo run is off for this builder (lead, after 12:40 PM); the joiner runs it at merge.
 
 ## UNKNOWN
 
 - The headset.
-- The rows at the film tier (rough tier only was read).
+- Key Room's two tests that need `drawsNothing` were not run here: they are on Key Room's branch.
+- The before-load and refused readings at preview and film detail (rough detail only).
