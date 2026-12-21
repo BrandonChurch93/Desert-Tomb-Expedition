@@ -133,6 +133,27 @@ describe('live E actions across the whole expedition', () => {
     expect(s.stateId).toBe('escape_canyon_mouth');
   });
 
+  it('lights Burial Chamber oil channel from the Area 7 doorway entrance [0.23, -3.5, -103.22] but not through the solid wall (Ruling 538mh)', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const s = sim.state;
+    s.areaId = '7';
+    s.mechanisms.scorpionDefeated = true;
+    s.tools.inventory.torch.location = 'other_hand';
+    s.tools.inventory.torch.lit = true;
+
+    // Behind the solid Gallery end wall (left of doorway opening x in [-1.1, +1.1]): cannot light Burial oil channel
+    s.walker.x = -2.5; s.walker.y = -3.5; s.walker.z = -103.5;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('oil channel'))).toBe(false);
+    expect(interactLive(sim, nums).action).not.toBe('light_burial_oil');
+    expect(s.mechanisms.burialOilLit).toBe(false);
+
+    // Standing at the Burial Chamber entrance [0.23, -3.5, -103.22]: prompt shows and KeyE lights oil channel
+    s.walker.x = 0.23; s.walker.y = -3.5; s.walker.z = -103.22;
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text === 'E: Light oil channel')).toBe(true);
+    expect(interactLive(sim, nums).action).toBe('light_burial_oil');
+    expect(s.mechanisms.burialOilLit).toBe(true);
+  });
+
   it('hides desktop E: key prompts inside a headset session (Ruling 538ff)', () => {
     const sim = new WalkSimulation(showcaseConfig.seed);
     const s = sim.state;
