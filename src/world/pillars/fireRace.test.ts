@@ -62,6 +62,22 @@ describe('Hall of Pillars: the path of the fire race (spec)', () => {
 });
 
 describe('Hall of Pillars: the fire race as drawn by the built unit', () => {
+  it('the race never shows or hides a light: only lighting the troughs does, as before the race was drawn', () => {
+    const unit = buildPillarsUnit({ seed: 7, tier: 'rough', troughsLit: false, blenderAssets: false });
+    const shown = (): number => unit.lights.filter((l) => l.visible).length;
+    try {
+      unit.update(0);
+      expect(shown()).toBe(1); // the roof hole's light
+      unit.setTroughsLit(true); unit.setTroughFireProgress(0); unit.update(0.1);
+      expect(shown()).toBe(5);
+      for (let p = 0; p <= 1.0001; p += 0.02) {
+        unit.setTroughFireProgress(p); unit.update(0.1 + p * 6);
+        expect(shown()).toBe(5);
+      }
+      unit.setTroughsLit(false); unit.update(7);
+      expect(shown()).toBe(1);
+    } finally { unit.dispose(); }
+  });
   it('a unit never told the progress draws every fire (staged views and the old calls keep their look)', () => {
     const unit = buildPillarsUnit({ seed: 7, tier: 'rough', troughsLit: true, blenderAssets: false });
     try {
@@ -77,7 +93,7 @@ describe('Hall of Pillars: the fire race as drawn by the built unit', () => {
       unit.setTroughFireProgress(0.5); unit.update(0.5);
       expect(Math.max(...unit.getTroughFireDrawn().flames)).toBe(0);
       expect(unit.group.getObjectByName('pillars_flames_core')!.visible).toBe(false);
-      for (const l of unit.lights.slice(1)) expect(l.visible).toBe(false);
+      for (const l of unit.lights.slice(1)) { expect(l.visible).toBe(false); expect(l.intensity).toBe(0); }
     } finally { unit.dispose(); }
   });
   it('a live press lights the left trough and the drawn fire runs round the hall in 6 s', () => {
@@ -119,8 +135,8 @@ describe('Hall of Pillars: the fire race as drawn by the built unit', () => {
         expect(standing).toBeGreaterThanOrEqual(lastStanding); // no flame goes out again
         lastStanding = standing;
         unit.lights.slice(1).forEach((l, i) => {
-          expect(l.visible).toBe(l.intensity > 0);
-          if (l.visible && firstLight[i]! < 0) firstLight[i] = t;
+          expect(l.visible).toBe(true); // shown from the press on; without strength until the fire reaches it
+          if (l.intensity > 0 && firstLight[i]! < 0) firstLight[i] = t;
         });
         stepLiveTicks(sim, colliders, n, idle, 1);
       }

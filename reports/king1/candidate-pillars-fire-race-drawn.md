@@ -31,6 +31,19 @@ the point of lighting"; `world/layout.json` area 4, "fire runs round the hall 6 
 - `src/world/smallLife/scatter.ts`: the hall's small scorpions now run when this same fire reaches them (one
   function for the fire and for them). Order was 1, 2, 3, 4 by distance down the hall; it is now 1, 3, 4, 2.
 
+## The trough lights and the two light rulings (after the judge's hold, 1:37 PM)
+
+- First head `62b176cd` wrote `light.visible = burn > 0` on each trough light: held by the judge under Ruling
+  505b(A2). It was worse than the base: the four lights came into the page's light count one by one over the race.
+- This head writes no new `.visible` on a light. The base's own line `light.visible = isTroughsLit`
+  (`src/world/pillars/index.ts`, line 237 at `a65d4dca`, the same on 494kc) is left as it was, and the race only
+  sets each light's strength. So the count of shown lights changes once, at the lighting press, as on the base.
+- The judge's fix as written (always shown, strength only) was tried and MEASURED: it breaks
+  `src/scenes/constant-point-lights.test.ts` (Ruling 500g b), 8 point lights against 4 expected when the hall is
+  shown, because the page keeps one stand-by light for area 4 and the hall would then bring five. To meet both
+  rulings the page needs five stand-by lights for area 4 from the start (`src/scenes/blockoutCore.ts:591-598`):
+  four more point lights in every lit surface from boot. Frame cost UNKNOWN. Not built: it needs a ruling.
+
 ## Hook lines in shared files (Ruling 538ma: mine, minimal, listed)
 
 - `src/scenes/blockoutCore.ts:2735`: `this.pillarsUnit.setTroughFireProgress(m.pillarsOilFireProgress);`
@@ -39,7 +52,7 @@ the point of lighting"; `world/layout.json` area 4, "fire runs round the hall 6 
 
 ## What the tests show (MEASURED)
 
-New file `src/world/pillars/fireRace.test.ts`, 5 tests. The last one makes a live press at the hall's entry
+New file `src/world/pillars/fireRace.test.ts`, 6 tests. The last one makes a live press at the hall's entry
 (`interactLive`, answer `light_pillars_oil`), runs live ticks, gives the built unit the same two calls as
 `blockoutCore.ts`, and reads the size of every flame card out of the drawn mesh and the four lights each tick:
 
@@ -58,7 +71,7 @@ New file `src/world/pillars/fireRace.test.ts`, 5 tests. The last one makes a liv
 40 cards (18 left, 18 right, 4 sconces); each stands up within 0.06 s of its place on the path; none goes out
 again; core and outer cards agree. Small scorpions run at 0.45 s (1), 1.48 s (3), 3.65 s (4), 5.03 s (2).
 
-- By folder, two workers: `src/walk src/world/pillars src/world/smallLife src/world/bridge src/scenes src/perform src/parts src/world/escape src/world/treasury src/core src/hands`: 118 files, 627 of 627.
+- By folder, two workers: `src/walk src/world/pillars src/world/smallLife src/world/bridge src/scenes src/perform src/parts src/world/escape src/world/treasury src/core src/hands`: 118 files, 627 of 627 at the first head; after the light fix `src/walk src/world/pillars src/world/smallLife src/scenes src/parts src/core`: 56 files, 378 of 378.
 - `npx tsc --noEmit`: 0 errors. `node tools/gate.mjs --start`: 14 PASS, 0 FAIL.
 
 ## Not checked

@@ -250,8 +250,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
     for (let i = 0; i < troughLights.length; i++) {
       const light = troughLights[i];
+      // This line is as it was before the race was drawn: the race never shows or hides a light, so the count of
+      // lights the page draws with (Ruling 500g b, src/scenes/constant-point-lights.test.ts) changes only when the
+      // troughs are lit, as before. A light the fire has not reached yet has no strength.
+      light.visible = isTroughsLit;
       const burn = lightBurn(i);
-      light.visible = burn > 0;
       if (burn <= 0) {
         light.intensity = 0;
         continue;
