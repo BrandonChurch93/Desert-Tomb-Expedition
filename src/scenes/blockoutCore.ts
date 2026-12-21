@@ -37,6 +37,7 @@ import {
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
   syncScorpionCollider,
+  syncEscapeFallenColumnColliders,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -2970,11 +2971,13 @@ export class BlockoutSceneCore {
         this.escapeUnit.setEscapeProgress(escapeProgress);
         this.escapeUnit.setTombFrontCollapseProgress?.(m.escapeTombFrontCollapseProgress);
         this.escapeUnit.setKingsToppled?.(m.escapeKingsToppled);
+        this.escapeUnit.setPillarsFallen?.(m.escapePillarsFallen);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
         this.escapeUnit.setTombFrontCollapseProgress?.(null);
         this.escapeUnit.setKingsToppled?.(null);
+        this.escapeUnit.setPillarsFallen?.(null);
       }
     }
 
@@ -3025,6 +3028,7 @@ export class BlockoutSceneCore {
       m.escapeActive,
       m.scorpionPosition,
     );
+    syncEscapeFallenColumnColliders(this.colliders, m.escapeActive, m.escapePillarsFallen);
 
     this.lastMessages = messages;
     this.syncWorldMessages(messages);
@@ -3144,3 +3148,4 @@ export class BlockoutSceneCore {
     this.disposables = [];
   }
 }
+

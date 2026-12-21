@@ -1,7 +1,7 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
@@ -169,6 +169,7 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
   syncScorpionCollider(colliders, m.scorpionEmerged, m.scorpionDefeated, m.escapeActive, m.scorpionPosition);
+  syncEscapeFallenColumnColliders(colliders, m.escapeActive, m.escapePillarsFallen);
   if (!m.escapeActive && hitBridgeBlade(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders)) {
     sim.triggerSetBack('sb_bridge_blade');
     sim.state.areaId = areaIdAtPosition(w.x, w.z);

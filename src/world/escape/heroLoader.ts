@@ -167,6 +167,7 @@ export interface EscapeHeroTargets {
   readonly sandConesMesh: THREE.Mesh;
   readonly fallingKingMesh?: THREE.Mesh;
   readonly fallenKingMesh?: THREE.Mesh;
+  readonly fallenPillarMeshes?: readonly THREE.Mesh[];
 }
 
 async function loadPbrTexture(
@@ -670,6 +671,12 @@ function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
       mesh.receiveShadow = true;
       tagHero(mesh);
       targets.group.add(mesh);
+      if (loaded.spec.id === 'broken_pillar_drums' && targets.fallenPillarMeshes) {
+        for (const colMesh of targets.fallenPillarMeshes) {
+          colMesh.material = loaded.material;
+          tagHero(colMesh);
+        }
+      }
       break;
     }
     case 'toppling_column': {
