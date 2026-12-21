@@ -142,8 +142,8 @@ const chestRoom = LAYOUT_AREAS.find((area) => area.id === TREASURY_AREA_ID)!.bou
 export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
   heroChest.centre[0], heroChest.centre[1] + heroChest.size[1] / 2, heroChest.centre[2],
 ];
-/** Reach from the walker's carry height for a desktop press. */
-export const TREASURY_CHEST_DESKTOP_REACH_M = 1.8;
+/** Reach from the walker's carry height for a desktop press (covers the straight-in stop against the lower-left chest at 1.81 m). */
+export const TREASURY_CHEST_DESKTOP_REACH_M = 2.2;
 /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
@@ -509,7 +509,8 @@ export function interactLive(
     const wallDist = by
       ? Math.hypot(wallX - by.at[0], wallY - by.at[1], wallZ - by.at[2])
       : Math.hypot(wallX - pos[0], wallZ - pos[2]);
-    if (wallDist <= chestReach) {
+    const wallReach = by ? TREASURY_CHEST_HAND_REACH_M : 1.8;
+    if (wallDist <= wallReach) {
       const req = checkTransitionTools('treasury_chest_opened', 'brush_treasury_wall', s.tools.inventory, false);
       if (!req.allowed) {
         return {
@@ -666,9 +667,9 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   const w = state.walker;
   const m = state.mechanisms;
   const strongShadow = !isBrightArea(state.areaId);
-  const add = (thing: ToolId, text: string, x: number, y: number, z: number) => {
+  const add = (thing: ToolId, text: string, x: number, y: number, z: number, maxDist = 3.5) => {
     const d = Math.hypot(x - w.x, z - w.z);
-    if (d <= 3.5) {
+    if (d <= maxDist) {
       out.push({
         thing,
         kind: 'take',
@@ -697,10 +698,17 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
       });
     }
   } else if (state.areaId === '4a') {
-    if (!m.treasuryChestOpened) {
-      add('prybar', 'E: Pry open chest', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2]);
-    } else if (!m.treasuryJewelTaken) {
-      add('prybar', 'E: Take gold scorpion jewel', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2]);
+    const chestDist3d = Math.hypot(
+      TREASURY_CHEST_INTERACT_POS[0] - w.x,
+      TREASURY_CHEST_INTERACT_POS[1] - (w.y + RIDE_HEIGHT_M),
+      TREASURY_CHEST_INTERACT_POS[2] - w.z,
+    );
+    if (chestDist3d <= TREASURY_CHEST_DESKTOP_REACH_M) {
+      if (!m.treasuryChestOpened) {
+        add('prybar', 'E: Pry open chest', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
+      } else if (!m.treasuryJewelTaken) {
+        add('prybar', 'E: Take gold scorpion jewel', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
+      }
     }
     if (!m.treasuryWallBrushed) {
       const wallX = Math.max(6.25, Math.min(10.95, w.x));

@@ -8,6 +8,8 @@ import {
   liveInteractionPrompts,
   liveNumbers,
   stepLiveTicks,
+  TREASURY_CHEST_DESKTOP_REACH_M,
+  TREASURY_CHEST_HAND_REACH_M,
   TREASURY_CHEST_INTERACT_POS,
 } from './live-step';
 import {
@@ -394,5 +396,61 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
     sim.state.mechanisms.treasuryWallBrushed = true;
     expect(liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false)).toEqual([]);
     expect(liveInteractionPrompts(sim.state, LIVE.eyeHeightM, true)).toEqual([]);
+  });
+
+  it('Ruling 538mo: E works wherever "E: Pry open chest" shows (straight-in stop + north pass + front aisle), hides prompt out of reach, blocks outside 4a, and leaves headset hand reach unchanged', () => {
+    expect(TREASURY_CHEST_HAND_REACH_M).toBe(0.6);
+    expect(TREASURY_CHEST_DESKTOP_REACH_M).toBeGreaterThan(1.8134);
+
+    // 1. Measured reachable stand points inside Area 4a:
+    //    - straight-in stop against lower-left chest west face [9.049, -3.5, -40.174]
+    //    - north-pass stand point [9.864, -3.5, -41.045]
+    //    - front-aisle stand point [10.058, -3.5, -40.312]
+    const standPoints: ReadonlyArray<readonly [number, number]> = [
+      [9.049, -40.174],
+      [9.864, -41.045],
+      [10.058, -40.312],
+    ];
+    for (const [x, z] of standPoints) {
+      const sim = new WalkSimulation(showcaseConfig.seed);
+      pickUpTool(sim.state.tools, 'prybar', 'main');
+      placeAtChest(sim, x, z);
+      const p0 = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false).map((p) => p.text);
+      expect(p0).toContain('E: Pry open chest');
+      expect(interactLive(sim, LIVE).action).toBe('pry_treasury_chest');
+      expect(sim.state.mechanisms.treasuryChestOpened).toBe(true);
+      expect(sim.state.mechanisms.treasuryJewelTaken).toBe(false);
+
+      const p1 = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false).map((p) => p.text);
+      expect(p1).toContain('E: Take gold scorpion jewel');
+      expect(interactLive(sim, LIVE).action).toBe('take_treasury_jewel');
+      expect(sim.state.mechanisms.treasuryJewelTaken).toBe(true);
+    }
+
+    // 2. Inside Area 4a but outside desktop reach (e.g. [8.0, -3.5, -39.962], 2.85 m > reach):
+    //    prompt does NOT show and E does NOT open the chest.
+    const simFar = new WalkSimulation(showcaseConfig.seed);
+    pickUpTool(simFar.state.tools, 'prybar', 'main');
+    placeAtChest(simFar, 8.0, -39.962);
+    expect(liveInteractionPrompts(simFar.state, LIVE.eyeHeightM, false).map((p) => p.text)).not.toContain('E: Pry open chest');
+    expect(interactLive(simFar, LIVE).action).toBe('none');
+    expect(simFar.state.mechanisms.treasuryChestOpened).toBe(false);
+
+    // 3. Outside Area 4a (east of east wall, in Pillars, north of north wall):
+    //    neither prompt nor E can open the chest even within 2.2 m.
+    const outsidePoints: ReadonlyArray<readonly [number, number, string]> = [
+      [11.9, -39.962, 'outside_east'],
+      [5.3, -39.75, '4'],
+      [10.85, -42.8, 'outside_north'],
+    ];
+    for (const [x, z, areaId] of outsidePoints) {
+      const simOut = new WalkSimulation(showcaseConfig.seed);
+      pickUpTool(simOut.state.tools, 'prybar', 'main');
+      placeAtChest(simOut, x, z);
+      simOut.state.areaId = areaId;
+      expect(liveInteractionPrompts(simOut.state, LIVE.eyeHeightM, false).map((p) => p.text)).not.toContain('E: Pry open chest');
+      expect(interactLive(simOut, LIVE).action).toBe('none');
+      expect(simOut.state.mechanisms.treasuryChestOpened).toBe(false);
+    }
   });
 });
