@@ -1,0 +1,20 @@
+# job 6: built site of agent/keyroom-dropkey-r37 (join 494kl + one test file), code 18fbaa81d976; headless Chromium via tools/lib/browser.mjs, 640x360; real Playwright keyboard calls; Dec 21 13:47 MT
+## keyboard.press('KeyQ') after three E presses at the open crate, then wait for the words
+start {"tick":16,"w":[25.56,-1.2,55.01],"inv":{"torch":"camp_crate","prybar":"camp_crate","disc":"camp_crate","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:torch","take:prybar","take:disc"]}
+walked {"tick":90,"w":[24,-1.2,54.72],"inv":{"torch":"camp_crate","prybar":"camp_crate","disc":"camp_crate","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:torch","take:prybar","take:disc"]}
+E 1 {"tick":94,"w":[24,-1.2,54.72],"inv":{"torch":"other_hand","prybar":"camp_crate","disc":"camp_crate","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:prybar","take:disc"]}
+E 2 {"tick":98,"w":[24,-1.2,54.72],"inv":{"torch":"other_hand","prybar":"camp_crate","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:prybar"]}
+E 3 {"tick":102,"w":[24,-1.2,54.72],"inv":{"torch":"other_hand","prybar":"main_hand","disc":"rides_at","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":[]}
+Q now {"tick":102,"w":[24,-1.2,54.72],"inv":{"torch":"other_hand","prybar":"ground","disc":"rides_at","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":[]}
+words after real s 20 {"tick":285,"w":[24,-1.2,54.72],"inv":{"torch":"other_hand","prybar":"ground","disc":"rides_at","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["dropped_above:prybar"]}
+keys [["keydown","KeyW","w",false,false,"BODY"],["keydown","KeyE","e",false,false,"BODY"],["keydown","KeyE","e",false,false,"BODY"],["keydown","KeyE","e",false,false,"BODY"],["keydown","KeyQ","q",false,false,"BODY"]]
+## at the judge's spot beside the camp lamp, torch lit by E, then keyboard.press('KeyQ')
+start {"tick":20,"w":[25.56,-1.2,55.01],"inv":{"torch":"camp_crate","prybar":"camp_crate","disc":"camp_crate","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:torch","take:prybar","take:disc"]}
+walked {"tick":87,"w":[24.13,-1.2,54.74],"inv":{"torch":"camp_crate","prybar":"camp_crate","disc":"camp_crate","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:torch","take:prybar","take:disc"]}
+E 1 {"tick":87,"w":[24.13,-1.2,54.74],"inv":{"torch":"other_hand","prybar":"camp_crate","disc":"camp_crate","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:prybar","take:disc"]}
+E 2 {"tick":87,"w":[24.13,-1.2,54.74],"inv":{"torch":"other_hand","prybar":"camp_crate","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":["take:prybar"]}
+E 3 {"tick":91,"w":[24.13,-1.2,54.74],"inv":{"torch":"other_hand","prybar":"main_hand","disc":"rides_at","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":[]}
+at lamp {"tick":336,"w":[23.43,-1.2,52.99],"inv":{"torch":"other_hand","prybar":"main_hand","disc":"rides_at","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":[]}
+lit {"id":"torch","location":"other_hand","everPickedUp":true,"droppedElapsedS":0,"unreachableElapsedS":0,"distanceM":0,"farReminderShown":false,"farReminderElapsedS":0,"lit":true,"lastHand":"other"}
+Q now {"tick":336,"w":[23.43,-1.2,52.99],"inv":{"torch":"other_hand","prybar":"ground","disc":"rides_at","brush":"rides_at","key":"pedestal","mask":"sarcophagus"},"msgs":[]}
+keys [["keydown","KeyE","e",false,false,"BODY"],["keydown","KeyE","e",false,false,"BODY"],["keydown","KeyD","d",false,false,"BODY"],["keydown","KeyW","w",false,false,"BODY"],["keydown","KeyE","e",false,false,"BODY"],["keydown","KeyQ","q",false,false,"BODY"]]
