@@ -1,0 +1,46 @@
+Key Room dust motes, Ruling 538mj item 4. Inventory by code in the browser (dev page, 640x360, walker set into the room for the inspection only; not a hand-play proof).
+MEASURED Dec 21, 2026, Mountain Time. No picture was drawn on or opened.
+
+## 1. Branch head f7ad1569 (agent/keyroom-dust-motes-r42: join 494kr e1f64e8f + King 7's 1e027e38 + the Key Room pair and row)
+== out/work/keyroom_r42/inv-final.log
+in the room, loads done
+  meshes under the Key Room root: 56 | flagged: 13 | flagged and showing: 4 [('keyroom_pedestal_mechanism', 'keyroom.pedestal'), ('keyroom_bronze_key', 'hands.in-the-hand-key'), ('keyroom_door_entry', 'keyroom.plain-stone-slab-doors-of-the-key-room'), ('keyroom_door_exit', 'keyroom.plain-stone-slab-doors-of-the-key-room')]
+  row: {"unit": "keyroom", "resolvedPartId": "keyroom.dust-motes", "rawLabel": "keyroom.dust-motes", "parentName": "area_6_keyroom", "isStandIn": false, "meshCount": 1, "visibleCount": 0}
+  mesh: {"name": "keyroom_dust_motes", "parent": "area_6_keyroom", "part": "keyroom.dust-motes", "unit": "keyroom", "standin": false, "shows": false, "geo": "BufferGeometry", "uv": true, "kind": "Instanced", "mats": ["MeshBasicMaterial[Image:64x64]"]}
+in the room, both wall torches lit
+  meshes under the Key Room root: 56 | flagged: 13 | flagged and showing: 4 [('keyroom_pedestal_mechanism', 'keyroom.pedestal'), ('keyroom_bronze_key', 'hands.in-the-hand-key'), ('keyroom_door_entry', 'keyroom.plain-stone-slab-doors-of-the-key-room'), ('keyroom_door_exit', 'keyroom.plain-stone-slab-doors-of-the-key-room')]
+  row: {"unit": "keyroom", "resolvedPartId": "keyroom.dust-motes", "rawLabel": "keyroom.dust-motes", "parentName": "area_6_keyroom", "isStandIn": false, "meshCount": 1, "visibleCount": 1}
+  mesh: {"name": "keyroom_dust_motes", "parent": "area_6_keyroom", "part": "keyroom.dust-motes", "unit": "keyroom", "standin": false, "shows": true, "geo": "BufferGeometry", "uv": true, "kind": "Instanced", "mats": ["MeshBasicMaterial[Image:64x64]"]}
+MOTES {"geo":"BufferGeometry","verts":4,"index":6,"count":64,"part":"keyroom.dust-motes","standin":false,"shows":true,"map":"64x64","color":[0.88322,0.51703,0.19542],"opacity":0.21,"key":"dte_made_mote_card_v1","programs":218}
+ERRORS
+exit 0
+
+## 2. The two files refused by the test browser (page.route abort), on 45347892 (before the 494kr merge; that merge changes no file under src/world): the card made in code stands
+== out/work/keyroom_r42/inv-blocked.log
+in the room, loads done
+  meshes under the Key Room root: 56 | flagged: 14 | flagged and showing: 4 [('keyroom_pedestal_mechanism', 'keyroom.pedestal'), ('keyroom_bronze_key', 'hands.in-the-hand-key'), ('keyroom_door_entry', 'keyroom.plain-stone-slab-doors-of-the-key-room'), ('keyroom_door_exit', 'keyroom.plain-stone-slab-doors-of-the-key-room')]
+  row: {"unit": "keyroom", "resolvedPartId": null, "rawLabel": "keyroom_dust_motes", "parentName": "area_6_keyroom", "isStandIn": true, "meshCount": 1, "visibleCount": 0}
+  mesh: {"name": "keyroom_dust_motes", "parent": "area_6_keyroom", "part": null, "unit": "keyroom", "standin": true, "shows": false, "geo": "PlaneGeometry", "uv": true, "kind": "Instanced", "mats": ["MeshBasicMaterial[]"]}
+in the room, both wall torches lit
+  meshes under the Key Room root: 56 | flagged: 14 | flagged and showing: 5 [('keyroom_pedestal_mechanism', 'keyroom.pedestal'), ('keyroom_bronze_key', 'hands.in-the-hand-key'), ('keyroom_door_entry', 'keyroom.plain-stone-slab-doors-of-the-key-room'), ('keyroom_door_exit', 'keyroom.plain-stone-slab-doors-of-the-key-room'), ('keyroom_dust_motes', None)]
+  row: {"unit": "keyroom", "resolvedPartId": null, "rawLabel": "keyroom_dust_motes", "parentName": "area_6_keyroom", "isStandIn": true, "meshCount": 1, "visibleCount": 1}
+  mesh: {"name": "keyroom_dust_motes", "parent": "area_6_keyroom", "part": null, "unit": "keyroom", "standin": true, "shows": true, "geo": "PlaneGeometry", "uv": true, "kind": "Instanced", "mats": ["MeshBasicMaterial[]"]}
+MOTES {"geo":"PlaneGeometry","verts":4,"index":6,"count":64,"part":null,"standin":true,"shows":true,"map":null,"color":[0.55201,0.32314,0.12214],"opacity":0.21,"key":"dte_soft_mote_v1","programs":213}
+ERRORS [error] Failed to load resource: net::ERR_FAILED // [error] Failed to load resource: net::ERR_FAILED // [error] Failed to load resource: net::ERR_FAILED // [error] Failed to load resource: net::ERR_FAILED
+exit 0
+
+## 3. Local trial only, not pushed: the branch head merged with job 5's agent/keyroom-standin-rows-r41 (07745dbd, merge code 494mf)
+in the room, loads done
+  meshes under the Key Room root: 56 | flagged: 9 | flagged and showing: 0 []
+  rows: 25 | rows with visibleStandInCount > 0: 0
+  row: {"unit": "keyroom", "resolvedPartId": "keyroom.dust-motes", "rawLabel": "keyroom.dust-motes", "parentName": "area_6_keyroom", "isStandIn": false, "meshCount": 1, "visibleCount": 0, "standInCount": 0, "visibleStandInCount": 0}
+in the room, both wall torches lit
+  meshes under the Key Room root: 56 | flagged: 9 | flagged and showing: 0 []
+  rows: 25 | rows with visibleStandInCount > 0: 0
+  row: {"unit": "keyroom", "resolvedPartId": "keyroom.dust-motes", "rawLabel": "keyroom.dust-motes", "parentName": "area_6_keyroom", "isStandIn": false, "meshCount": 1, "visibleCount": 1, "standInCount": 0, "visibleStandInCount": 0}
+MOTES {"geo":"BufferGeometry","verts":4,"index":6,"count":64,"part":"keyroom.dust-motes","standin":false,"shows":true,"map":"64x64","color":[0.88322,0.51703,0.19542],"opacity":0.21,"key":"dte_made_mote_card_v1","programs":217}
+ERRORS
+exit 0
+
+The four flagged and showing meshes in 1 and 2 are the ones job 5 (494mf) settles; it is not in join 494kr yet.
+Shader programs on the page: 217, 218, 217 with the made card (three loads), 213 with the files refused (one load). The count moves from load to load, so the cost of the made card is not shown by these (UNKNOWN).
