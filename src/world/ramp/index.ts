@@ -27,6 +27,7 @@ import {
 import { createRampTextureAtlas, createRampTextureAtlasAsync, type RampTextureAtlas } from './textures';
 import { hideRampStaging, loadRampArchitecture, type LoadedRampArchitecture } from './loader';
 import { createRampFlames, type RampFlamesRig } from './flame';
+import { adoptRampDustMoteMade, loadRampDustMoteMade, type MadeMoteCard } from './dustMoteCard';
 
 export interface RampBuildOptions {
   readonly seed?: number;
@@ -197,6 +198,7 @@ function assembleRampUnit(
   // With the baked ramp come sculpted flame tongues (src/world/ramp/flame.ts); the staging's cone flames are hidden.
   let flames: RampFlamesRig | null = null;
   let wallTorches: LoadedRampWallTorches | null = null;
+  let madeMote: MadeMoteCard | null = null;
   let disposed = false;
   let lastTimeS = 0;
   let trapPressed01 = 0;
@@ -367,12 +369,23 @@ function assembleRampUnit(
 
   const bakedReady: Promise<LoadedRampArchitecture | null> =
     typeof window !== 'undefined'
-      ? Promise.all([loadRampArchitecture(), loadRampWallTorches().catch(() => null)])
-          .then(([loaded, loadedTorches]) => {
+      ? Promise.all([
+          loadRampArchitecture(),
+          loadRampWallTorches().catch(() => null),
+          // the made dust-mote card and its baked map; if they fail to load, the card made in code stands
+          loadRampDustMoteMade().catch(() => null),
+        ])
+          .then(([loaded, loadedTorches, loadedMote]) => {
             if (disposed) {
               loaded.dispose();
               loadedTorches?.dispose();
+              loadedMote?.geometry.dispose();
+              loadedMote?.map.dispose();
               return null;
+            }
+            if (loadedMote) {
+              madeMote = loadedMote;
+              adoptRampDustMoteMade(geom.dustMotes, loadedMote);
             }
             baked = loaded;
             wallTorches = loadedTorches;
@@ -419,6 +432,8 @@ function assembleRampUnit(
     baked?.dispose();
     wallTorches?.dispose();
     flames?.dispose();
+    madeMote?.geometry.dispose();
+    madeMote?.map.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
