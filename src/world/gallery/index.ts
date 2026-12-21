@@ -419,6 +419,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     // Ruling 538lu item 3: the torches' fire and the light fans are hidden until a torch is lit; they are made ready
     // here, with the hall, so that the first lit torch asks for nothing new (shownLater.ts).
     if (prepareGroup && fireAndAir && !disposed) await prepareShownLater(fireAndAir.group, prepareGroup);
+    // The same for what the made hall keeps hidden until a torch is lit (the cobweb drapes, the void curtain).
+    if (prepareGroup && builtArch && !disposed) await prepareShownLater(builtArch.group, prepareGroup);
   };
 
   const loadNearKings = async (): Promise<void> => {
