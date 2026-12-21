@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
-import { pickUpTool, holsterTool } from '../hands/tools';
+import { dropTool, pickUpTool, holsterTool } from '../hands/tools';
 import { buildTreasuryUnit } from '../world/treasury';
 import { buildFullRouteScript, WalkSimulation } from './simulation';
 import {
   interactLive,
+  liveInteractionPrompts,
   liveNumbers,
   stepLiveTicks,
   TREASURY_CHEST_INTERACT_POS,
@@ -148,10 +149,11 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
   it('enforces position reach and required prybar tool, then separates pry (open-and-present) from deliberate take and repeated input', () => {
     const sim = new WalkSimulation(showcaseConfig.seed);
 
-    // 1. Out of reach (doorway & carved wall) -> no-op
+    // 1. Out of reach of chest (doorway -> no-op; carved wall -> brushes wall, still out of reach of chest)
     placeAtChest(sim, 5.3, -39.75);
     expect(interactLive(sim, LIVE)).toEqual({ action: 'none', detail: 'Nothing within reach' });
     placeAtChest(sim, 7.6, -41.45);
+    expect(interactLive(sim, LIVE).action).toBe('brush_treasury_wall');
     expect(interactLive(sim, LIVE)).toEqual({ action: 'none', detail: 'Nothing within reach' });
     expect(sim.state.mechanisms.treasuryChestOpened).toBe(false);
     expect(sim.state.mechanisms.treasuryJewelTaken).toBe(false);
@@ -327,5 +329,63 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
     unit.setJewelTaken(false);
     for (const m of jewelMeshes) expect(m.visible).toBe(true);
     unit.dispose();
+  });
+
+  it('scatters small scorpions and scarabs in ordinary play when entering Area 4a with a lit torch', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    // Start inside Area 4a with unlit torch -> creatures stay un-scattered
+    placeAtChest(sim, 6.2, -39.75);
+    sim.state.tools.inventory.torch.lit = false;
+    stepLiveTicks(sim, [], LIVE, { forward: 0, right: 0, turn: 0, run: false }, 2);
+    expect(sim.state.mechanisms.treasurySmallCreaturesScattered).toBe(false);
+
+    // Light the torch -> next tick inside Area 4a scatters the creatures
+    sim.state.tools.inventory.torch.lit = true;
+    stepLiveTicks(sim, [], LIVE, { forward: 0, right: 0, turn: 0, run: false }, 1);
+    expect(sim.state.mechanisms.treasurySmallCreaturesScattered).toBe(true);
+  });
+
+  it('brushes the Area 4a carved relief wall in live play only when inside the room with the brush', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+
+    // Outside north wall -> blocked even with brush
+    placeAtChest(sim, 8.6, -42.8);
+    pickUpTool(sim.state.tools, 'brush', 'main');
+    holsterTool(sim.state.tools, 'brush');
+    expect(interactLive(sim, LIVE).action).toBe('none');
+    expect(sim.state.mechanisms.treasuryWallBrushed).toBe(false);
+
+    // Inside Area 4a near the carved north wall, without brush -> treasury_wall_blocked
+    const simNoBrush = new WalkSimulation(showcaseConfig.seed);
+    dropTool(simNoBrush.state.tools, 'brush', [0, 0, 0]);
+    placeAtChest(simNoBrush, 8.6, -41.4);
+    expect(interactLive(simNoBrush, LIVE).action).toBe('treasury_wall_blocked');
+    expect(simNoBrush.state.mechanisms.treasuryWallBrushed).toBe(false);
+
+    // Inside Area 4a near the carved north wall, with brush -> brush_treasury_wall clears veil
+    placeAtChest(sim, 8.6, -41.4);
+    expect(interactLive(sim, LIVE).action).toBe('brush_treasury_wall');
+    expect(sim.state.mechanisms.treasuryWallBrushed).toBe(true);
+    // Repeated press is a no-op once brushed
+    expect(interactLive(sim, LIVE).action).toBe('none');
+  });
+
+  it('emits Area 4a desktop liveInteractionPrompts for chest, jewel, and carved wall, and hides them in XR', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    placeAtChest(sim, 9.6, -40.8);
+
+    const p0 = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false).map((p) => p.text);
+    expect(p0).toContain('E: Pry open chest');
+    expect(p0).toContain('E: Brush carved wall');
+    expect(liveInteractionPrompts(sim.state, LIVE.eyeHeightM, true)).toEqual([]);
+
+    sim.state.mechanisms.treasuryChestOpened = true;
+    const p1 = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false).map((p) => p.text);
+    expect(p1).toContain('E: Take gold scorpion jewel');
+    expect(p1).not.toContain('E: Pry open chest');
+
+    sim.state.mechanisms.treasuryJewelTaken = true;
+    sim.state.mechanisms.treasuryWallBrushed = true;
+    expect(liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false)).toEqual([]);
   });
 });

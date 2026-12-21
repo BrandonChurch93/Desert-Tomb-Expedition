@@ -321,6 +321,27 @@ export function interactLive(
     }
   }
 
+  // 4b. Area 4a (Treasury) carved & painted relief wall (SP8): brush clears dust veil when inside the room.
+  if (insideChestRoom && !s.mechanisms.treasuryWallBrushed) {
+    const wallX = Math.max(6.25, Math.min(10.95, by ? by.at[0] : pos[0]));
+    const wallY = -2.2;
+    const wallZ = -42.195;
+    const wallDist = by
+      ? Math.hypot(wallX - by.at[0], wallY - by.at[1], wallZ - by.at[2])
+      : Math.hypot(wallX - pos[0], wallZ - pos[2]);
+    if (wallDist <= chestReach) {
+      const req = checkTransitionTools('treasury_chest_opened', 'brush_treasury_wall', s.tools.inventory, false);
+      if (!req.allowed) {
+        return {
+          action: 'treasury_wall_blocked',
+          detail: `Missing: ${req.missingTools.join(', ')}`,
+        };
+      }
+      s.mechanisms.treasuryWallBrushed = true;
+      return { action: 'brush_treasury_wall', detail: 'Brushed dust off treasury relief wall' };
+    }
+  }
+
   const m = s.mechanisms;
   const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
 
@@ -469,6 +490,16 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
           add('disc', 'E: Turn mirror', mx, -2.0, mz);
         }
       });
+    }
+  } else if (state.areaId === '4a') {
+    if (!m.treasuryChestOpened) {
+      add('prybar', 'E: Pry open chest', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2]);
+    } else if (!m.treasuryJewelTaken) {
+      add('prybar', 'E: Take gold scorpion jewel', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2]);
+    }
+    if (!m.treasuryWallBrushed) {
+      const wallX = Math.max(6.25, Math.min(10.95, w.x));
+      add('brush', 'E: Brush carved wall', wallX, -2.2, -42.195);
     }
   } else if (state.areaId === '5') {
     if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
