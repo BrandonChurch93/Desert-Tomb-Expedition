@@ -1382,6 +1382,12 @@ export class BlockoutScene {
         const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
         if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
         c.active = true;
+      } else if (c.areaId === '8' && /^Sarcophagus lid$/i.test(c.name)) {
+        const slide = Math.max(0, Math.min(1, m.sarcophagusLidOpenProgress));
+        c.centre[0] = BURIAL_SARCOPHAGUS.lidRestCentre[0] + slide * BURIAL_SARCOPHAGUS.lidMaxSlideX;
+        c.active = true;
+      } else if (c.areaId === '8' && /^Gold burial mask on the body$/i.test(c.name)) {
+        c.active = !m.maskLifted;
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);

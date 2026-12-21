@@ -9,6 +9,8 @@ import {
   stepLiveTicks,
 } from '../src/walk/live-step';
 import { buildLayoutColliders, floorHeightAt } from '../src/scenes/colliders';
+import { BlockoutScene } from '../src/scenes/blockout';
+import { BURIAL_SARCOPHAGUS } from '../src/world/burial/spec';
 
 const showcaseConfig = JSON.parse(
   readFileSync(new URL('../config/showcase.json', import.meta.url), 'utf8'),
@@ -242,5 +244,36 @@ describe('Burial Chamber (Area 8) ordinary-play unseeded walk from Dig Camp', ()
     expect(s.tools.inventory.mask.location).toBe('main_hand');
     stepLiveTicks(sim, colliders, nums, { forward: 1, right: 0, turn: 0, run: true }, 5);
     expect(s.stateId).toBe('escape_canyon_mouth');
+  });
+
+  it('syncs Area 8 sarcophagus lid collider (+0.75 m) and mask collider deactivation with visible burial meshes during escape', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const blockout = new BlockoutScene(showcaseConfig.seed);
+    const m = sim.state.mechanisms;
+
+    // Closed at rest
+    blockout.syncFromMechanisms(m);
+    const lidCol = blockout.colliders.find((c) => c.areaId === '8' && /^Sarcophagus lid$/i.test(c.name))!;
+    const maskCol = blockout.colliders.find((c) => c.areaId === '8' && /^Gold burial mask on the body$/i.test(c.name))!;
+    expect(lidCol).toBeDefined();
+    expect(maskCol).toBeDefined();
+    expect(lidCol.centre[0]).toBeCloseTo(BURIAL_SARCOPHAGUS.lidRestCentre[0], 5);
+    expect(maskCol.active).toBe(true);
+
+    // Lid fully slid open (+0.75 m in +x) and mask lifted -> escape active
+    m.sarcophagusUnlocked = true;
+    m.sarcophagusLidOpenProgress = 1.0;
+    m.maskLifted = true;
+    m.escapeActive = true;
+    m.escapeSandLevelM.burial = 0.45;
+    blockout.syncFromMechanisms(m);
+
+    expect(lidCol.centre[0]).toBeCloseTo(BURIAL_SARCOPHAGUS.lidRestCentre[0] + BURIAL_SARCOPHAGUS.lidMaxSlideX, 5);
+    expect(blockout.burialUnit.sarcophagusLid.position.x).toBeCloseTo(lidCol.centre[0], 5);
+    expect(maskCol.active).toBe(false);
+    expect(blockout.burialUnit.maskGroup.visible).toBe(false);
+    expect(blockout.escapeUnit.group.visible).toBe(true);
+
+    blockout.dispose();
   });
 });
