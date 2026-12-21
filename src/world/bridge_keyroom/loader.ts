@@ -14,8 +14,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { resolveHostedAssetUrl } from '../../core/assetUrl';
+import { loadSection } from '../../core/sectionLoadRetry';
 
 export const BK_BASE_URL = '/assets/bridge_keyroom';
+/** The name of this section in the scene's deferred loading (`src/scenes/blockoutCore.ts`). */
+export const BK_SECTION = 'bridge_keyroom';
 
 export interface BkFileInfo {
   readonly file: string;
@@ -578,7 +581,9 @@ async function loadAll(baseUrl: string): Promise<BkLoaded> {
 /** Fetches the manifest, the two models and the maps once; both units share the one load. */
 export function loadBridgeKeyroom(baseUrl: string = BK_BASE_URL): Promise<BkLoaded> {
   if (!shared) {
-    shared = loadAll(baseUrl).catch((err) => {
+    // In live play a refused file is tried again without end (Ruling 538ml item 2): this promise then stays open,
+    // the section stays not ready and the door to it stays shut. Elsewhere it is one try, as before.
+    shared = loadSection(BK_SECTION, () => loadAll(baseUrl)).catch((err) => {
       shared = null;
       throw err;
     });

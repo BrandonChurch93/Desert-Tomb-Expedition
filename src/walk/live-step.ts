@@ -119,6 +119,19 @@ export interface LiveNumbers {
   smoothDegreesPerSecond: number;
 }
 
+/** Where the Hall of Pillars oil troughs are lit from, on the floor plan [x, z]. */
+export const PILLARS_TROUGH_POINT: readonly [number, number] = [-1.9, -29.6];
+/** How near the walker must stand to light them, in metres on the floor plan. */
+export const PILLARS_TROUGH_REACH_M = 3.5;
+/**
+ * Ruling 538mm: the oil troughs answer by distance alone, in whichever area the walker stands. The hall's
+ * doorway is at z = -28.0 and the trough point 1.6 m inside it, so the stand point just outside the doorway is
+ * in reach. The action and its prompt both ask this one question.
+ */
+export function withinPillarsTroughReach(x: number, z: number): boolean {
+  return Math.hypot(PILLARS_TROUGH_POINT[0] - x, PILLARS_TROUGH_POINT[1] - z) < PILLARS_TROUGH_REACH_M;
+}
+
 export function liveNumbers(config: any): LiveNumbers {
   return {
     tickHz: config.clock.tickHz,
@@ -586,12 +599,15 @@ export function interactLive(
     }
   }
 
-  // 5. Area 4 (Hall of Pillars): oil troughs, 4 mirrors & far door
+  // 5a. Hall of Pillars oil troughs: by distance from the trough point alone (Ruling 538mm), so they light from
+  // the entrance stand point just outside the doorway (Area 3) as well as from inside the hall.
+  if (!m.pillarsOilLit && s.tools.inventory.torch.lit && withinPillarsTroughReach(pos[0], pos[2])) {
+    sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
+    return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
+  }
+
+  // 5. Area 4 (Hall of Pillars): 4 mirrors & far door
   if (s.areaId === '4') {
-    if (!m.pillarsOilLit && s.tools.inventory.torch.lit && dist2d(-1.9, -29.6) < 3.5) {
-      sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
-      return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
-    }
     if (!m.sunBeamHitsSeal) {
       const mirrorCoords: ReadonlyArray<readonly [number, number]> = [
         [1.4, -32.037],
@@ -766,8 +782,12 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     ) {
       add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
     }
-  } else if (state.areaId === '4') {
-    if (!m.pillarsOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil trough', -1.9, -2.5, -29.6);
+  }
+  // The same rule as the action in interactLive (Ruling 538mm): the prompt and the E key never disagree.
+  if (!m.pillarsOilLit && state.tools.inventory.torch.lit && withinPillarsTroughReach(w.x, w.z)) {
+    add('torch', 'E: Light oil trough', PILLARS_TROUGH_POINT[0], -2.5, PILLARS_TROUGH_POINT[1]);
+  }
+  if (state.areaId === '4') {
     if (!m.sunBeamHitsSeal) {
       const coords: ReadonlyArray<readonly [number, number]> = [
         [1.4, -32.037],
