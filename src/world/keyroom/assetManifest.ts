@@ -92,4 +92,8 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/rubble_sandstone_albedo.webp',
     '/assets/keyroom/rubble_sandstone_bump.webp',
   ],
+  'keyroom.dust-motes': [
+    '/assets/keyroom/keyroom_dust_mote_card.glb',
+    '/assets/keyroom/keyroom_dust_mote.png',
+  ],
 } as const;
