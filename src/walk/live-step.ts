@@ -8,6 +8,7 @@ import {
   IRON_TORCH_HOLDERS,
   MESSAGE_VISUAL_STYLE,
   dropTool,
+  embedSunDiscInDoorSlab,
   evaluateDoorSealGate,
   holsterTool,
   lightWalkerTorch,
@@ -154,9 +155,57 @@ export function stepLiveTicks(
     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
+    syncDoorSealWords(sim, n, x0, z0);
     afterEachLiveTick?.();
   }
   return steps;
+}
+
+/**
+ * Desktop keys: how near the walker stands to an iron torch holder, on the floor plan, for the let-go press to stand
+ * the torch in it. It has no key in `config/showcase.json`: the builder's number, as the chest's 1.8 m is.
+ */
+export const IRON_HOLDER_DESKTOP_REACH_M = 1.8;
+
+/** The iron holder nearest the walker within the desktop reach, or undefined. */
+function ironHolderInDesktopReach(x: number, z: number): (typeof IRON_TORCH_HOLDERS)[number] | undefined {
+  let best: (typeof IRON_TORCH_HOLDERS)[number] | undefined;
+  let bestD = IRON_HOLDER_DESKTOP_REACH_M;
+  for (const h of IRON_TORCH_HOLDERS) {
+    const d = Math.hypot(h.position[0] - x, h.position[2] - z);
+    if (d < bestD) { bestD = d; best = h; }
+  }
+  return best;
+}
+
+/** The door seal of the tomb front on the floor plan (x, z), and how near the walker stands to have reached it. */
+const DOOR_SEAL_AT: readonly [number, number] = [0, 1.1];
+const DOOR_SEAL_REACH_M = 3.0;
+
+/**
+ * The way-forward words at the shut door seal (src/walk/STATE-TABLE.md, Pick-up messages): shown when the walker
+ * reaches the seal, with no press needed, and cleared when he leaves it. Hand play only: this runs once per live
+ * tick, with the walker's place at the start of the tick (`fromX`, `fromZ`).
+ *
+ * The rule for `tools.doorSealMessages`, which other presses' words share:
+ * - seal shut and the walker within its reach: the list is the gate's own words for this tick (it may be empty);
+ * - seal shut and the walker stepped out of its reach this tick: the gate's kinds (`leftBehind`,
+ *   `dropped_far_once`) are taken out, once; words of any other kind stay;
+ * - everywhere else, the door open, or the escape: the list is not touched.
+ */
+function syncDoorSealWords(sim: WalkSimulation, n: LiveNumbers, fromX: number, fromZ: number): void {
+  const s = sim.state;
+  const m = s.mechanisms;
+  const w = s.walker;
+  if (m.doorSunDiscTurned || m.escapeActive) return;
+  const inReach = (x: number, z: number) => Math.hypot(DOOR_SEAL_AT[0] - x, DOOR_SEAL_AT[1] - z) < DOOR_SEAL_REACH_M;
+  if (inReach(w.x, w.z)) {
+    evaluateDoorSealGate(s.tools, m.doorSealBrushed, [w.x, w.y, w.z], n.eyeHeightM, isBrightArea(s.areaId));
+  } else if (inReach(fromX, fromZ)) {
+    s.tools.doorSealMessages = s.tools.doorSealMessages.filter(
+      (msg) => msg.kind !== 'leftBehind' && msg.kind !== 'dropped_far_once',
+    );
+  }
 }
 
 function isBrightArea(areaId: string): boolean {
@@ -204,7 +253,17 @@ export function interactLive(
       const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
-      if (!lying && !riding) continue;
+      // Desktop keys: the torch standing in an iron holder is taken back like a thing lying in reach. At the shut
+      // door seal the press is the seal's, so the torch in the stake beside it stays put until the door is open.
+      const atShutSeal =
+        !s.mechanisms.doorSunDiscTurned &&
+        Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < DOOR_SEAL_REACH_M;
+      const standing =
+        !by &&
+        id === 'torch' &&
+        (t.location === 'door_seal_holder' || (t.location === 'rides_at' && s.tools.torchHolderId !== null)) &&
+        !(t.location === 'door_seal_holder' && atShutSeal);
+      if (!lying && !riding && !standing) continue;
       const tp = s.tools.positions[id];
       const d = by
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
@@ -261,8 +320,9 @@ export function interactLive(
   }
 
   // 3. Door seal check at tomb front (Area 2)
-  const doorDist = Math.hypot(0 - pos[0], 1.1 - pos[2]);
-  if (doorDist < 3.0) {
+  //    Once the disc is turned it is locked in the slab (SP15) and the seal takes no further press.
+  const doorDist = Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]);
+  if (doorDist < DOOR_SEAL_REACH_M && !s.mechanisms.doorSunDiscTurned) {
     if (!s.mechanisms.doorSealBrushed) {
       const bLoc = s.tools.inventory.brush.location;
       if (bLoc === 'main_hand' || bLoc === 'other_hand' || bLoc === 'rides_at') {
@@ -274,6 +334,8 @@ export function interactLive(
     if (check.allowed) {
       s.mechanisms.doorSunDiscFitted = true;
       s.mechanisms.doorSunDiscTurned = true;
+      // SP15: the disc locks into the socket and goes down with the slab; it is no longer the walker's to carry.
+      embedSunDiscInDoorSlab(s.tools);
     }
     return {
       action: check.allowed ? 'door_open' : 'door_blocked',
@@ -455,6 +517,22 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     }
   };
 
+  // Desktop keys and the iron torch holders: standing the torch (let-go key) and taking it back (use key).
+  {
+    const torch = state.tools.inventory.torch;
+    if (torch.location === 'main_hand' || torch.location === 'other_hand') {
+      const h = ironHolderInDesktopReach(w.x, w.z);
+      if (h) add('torch', 'Q: Stand torch in holder', h.position[0], h.position[1], h.position[2]);
+    } else if (torch.location === 'door_seal_holder' || (torch.location === 'rides_at' && state.tools.torchHolderId !== null)) {
+      const tp = state.tools.positions.torch;
+      const atShutSeal =
+        !m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < DOOR_SEAL_REACH_M;
+      if (!(torch.location === 'door_seal_holder' && atShutSeal) && Math.hypot(tp[0] - w.x, tp[2] - w.z) < 3.2) {
+        add('torch', 'E: Take torch', tp[0], tp[1], tp[2]);
+      }
+    }
+  }
+
   if (state.areaId === '4') {
     if (!m.pillarsOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil trough', -1.9, -2.5, -29.6);
     if (!m.sunBeamHitsSeal) {
@@ -500,17 +578,27 @@ export function dropHeldLive(
   const s = sim.state;
   const inv = s.tools.inventory;
   const walkerPos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  // Desktop keys: with the torch in a hand and an iron holder in reach, the let-go press stands the torch in it.
+  const deskHolder =
+    !by && (inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand')
+      ? ironHolderInDesktopReach(s.walker.x, s.walker.z)
+      : undefined;
   const held = by
     ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))
-    : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
-      ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+    : deskHolder
+      ? 'torch'
+      : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
+        ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
   if (!held) return { action: 'none', detail: 'No tool held' };
 
   let result = { action: 'drop', detail: `Dropped ${held}` };
   const mech = s.mechanisms;
   const overShaft = (x: number, z: number): boolean =>
     fallsIntoBridgeShaft(x, z, mech.bridgeSwingProgress, mech.escapeActive ? mech.escapeBridgeSegmentsBroken : 0);
-  if (!by) {
+  if (deskHolder) {
+    placeTorchInHolder(s.tools, deskHolder.id);
+    result = { action: 'place_in_holder', detail: `Set torch in ${deskHolder.id}` };
+  } else if (!by) {
     const dropX = s.walker.x - Math.sin(s.walker.yaw) * 0.75;
     const dropZ = s.walker.z - Math.cos(s.walker.yaw) * 0.75;
     if (overShaft(dropX, dropZ)) {
