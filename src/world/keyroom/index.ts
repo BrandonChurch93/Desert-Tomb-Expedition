@@ -32,6 +32,8 @@ import {
   type LoadedKeyroomCeilingCavityAsset,
 } from './ceilingCavityLoader';
 import { waitForExitSlabReady } from './exitSlab';
+import { adoptKeyroomDustMoteMade, loadKeyroomDustMoteMade } from './dustMotesMade';
+import type { MadeMoteCard } from '../ramp/dustMoteCard';
 import {
   loadKeyroomSandCurtainsAsset,
   type LoadedKeyroomSandCurtainsAsset,
@@ -649,6 +651,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let loadedTorchSoot: LoadedKeyroomTorchSootAsset | null = null;
   let loadedRemaining: LoadedKeyroomRemainingAssets | null = null;
   let loadedRubbleSand: LoadedKeyroomRubbleSandAsset | null = null;
+  let loadedDustMote: MadeMoteCard | null = null;
 
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
@@ -1177,6 +1180,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 }
               });
             }
+            // The made dust-mote card and its baked map (keyroom.dust-motes); if they fail, the card made in code stands.
+            const dustMoteLoad = loadKeyroomDustMoteMade().catch((err) => {
+              console.warn('[keyroom.dustMotes] load failed, keeping fallback:', err);
+              return null;
+            });
             const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, recessSillAsset, rightSandMoundAsset, torchSootAsset, remainingAssets, rubbleSandAsset] = await Promise.all([
               loadKeyroomCeilingCavityAsset().catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
@@ -1228,7 +1236,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               }),
               waitForExitSlabReady(),
             ]);
+            const dustMoteMade = await dustMoteLoad;
             if (disposed) {
+              dustMoteMade?.geometry.dispose();
+              dustMoteMade?.map.dispose();
               ceilingCavityAsset?.dispose();
               sandCurtainsAsset?.dispose();
               sandMaps?.dispose();
@@ -1463,6 +1474,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 };
               }
             }
+            if (dustMoteMade) {
+              loadedDustMote = dustMoteMade;
+              adoptKeyroomDustMoteMade(built.dustMotesMesh, dustMoteMade);
+            }
             if (rubbleSandAsset) {
               loadedRubbleSand = rubbleSandAsset;
               const rubbleMesh = group.getObjectByName('keyroom_rubble_and_sand');
@@ -1517,6 +1532,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedRemaining = null;
     loadedRubbleSand?.dispose();
     loadedRubbleSand = null;
+    loadedDustMote?.geometry.dispose();
+    loadedDustMote?.map.dispose();
+    loadedDustMote = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
