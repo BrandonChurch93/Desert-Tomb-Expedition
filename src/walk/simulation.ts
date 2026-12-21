@@ -269,10 +269,10 @@ export class WalkSimulation {
   }
 
   /** Record a scripted leg's target state node when a move_to command completes. */
-  recordTargetState(targetStateId?: string): void {
+  recordTargetState(targetStateId?: string, areaId?: string): void {
     if (!targetStateId) return;
     const node = STATE_NODES.get(targetStateId);
-    if (node) this.recordAreaAndState(node);
+    if (node) this.recordAreaAndState(node, areaId);
   }
 
   private recordAreaAndState(node: WalkStateNode, areaId = node.areaId): void {
