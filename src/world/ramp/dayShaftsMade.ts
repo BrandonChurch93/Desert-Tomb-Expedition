@@ -16,12 +16,16 @@ export interface RampDayShaftsMade {
   readonly map: THREE.Texture;
 }
 
-/** Takes the sheets out of the loaded file: the one mesh named `ramp_day_shafts_baked`, with its points and UVs. */
+/**
+ * Takes the sheets out of the loaded file: the one mesh named `ramp_day_shafts_baked`, with its points and UVs.
+ * The name is read as the file gives it (`userData.name`): the GLTF loader hands out each name once, so when the
+ * file's scene carries the same name the mesh itself comes back as `ramp_day_shafts_baked_1`.
+ */
 export function rampDayShaftsGeometryFrom(scene: THREE.Object3D): THREE.BufferGeometry {
   let found: THREE.Mesh | null = null;
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.isMesh && m.name === RAMP_DAY_SHAFTS_NODE && !found) found = m;
+    if (m.isMesh && (m.userData?.name === RAMP_DAY_SHAFTS_NODE || m.name === RAMP_DAY_SHAFTS_NODE) && !found) found = m;
   });
   const mesh = found as THREE.Mesh | null;
   if (!mesh) throw new Error(`ramp day shafts: no mesh named ${RAMP_DAY_SHAFTS_NODE} in the file`);

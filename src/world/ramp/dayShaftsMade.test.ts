@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { isDrawnAsStandIn, resolveObjectPartId } from '../../parts/register';
 import {
@@ -181,6 +182,22 @@ describe('src/world/ramp/dayShaftsMade (the made shafts of daylight, Ruling 538m
     sheets.name = RAMP_DAY_SHAFTS_NODE;
     scene.add(sheets);
     expect(rampDayShaftsGeometryFrom(scene)).toBe(sheets.geometry);
+  });
+
+  it('takes the sheets out of the shipped file as the real GLTF loader hands it over', async () => {
+    const buf = readFileSync(GLB);
+    const gltf = await new GLTFLoader().parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
+    // the loader gives each name out once; the file's own name stays beside it in userData.name
+    const names: string[] = [];
+    gltf.scene.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) names.push(String(o.userData.name));
+    });
+    expect(names).toEqual([RAMP_DAY_SHAFTS_NODE]);
+    const sheets = rampDayShaftsGeometryFrom(gltf.scene);
+    expect(sheets.type).toBe('BufferGeometry');
+    expect(Array.from(sheets.getAttribute('position').array)).toEqual(Array.from(madeGeometry().getAttribute('position').array));
+    expect(Array.from(sheets.getAttribute('uv').array)).toEqual(Array.from(madeGeometry().getAttribute('uv').array));
+    expect(sheets.getIndex()?.count).toBe(18);
   });
 
   it('draws nothing of the shafts in code any more, and lists the made files in the part row', () => {
