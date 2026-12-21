@@ -13,6 +13,7 @@ import {
   PILLARS_DEFAULT_SEED,
   PILLARS_FAR_DOOR,
   PILLARS_LIGHTING,
+  PILLARS_MIRROR_BEAM,
   pillarsFireRaceAlong,
   pillarsFireRaceBurn,
   PILLARS_OPENINGS,
@@ -90,6 +91,13 @@ export interface PillarsUnitResult {
   /** What is drawn of the race now: how high each flame stands (0 to 1, in flame-seed order) and each trough light. */
   readonly getTroughFireDrawn: () => { readonly flames: readonly number[]; readonly lights: readonly number[] };
   readonly setBeamActive: (active: boolean) => void;
+  /**
+   * How many legs of the mirror beam are drawn, 0 to 4, counted from the big near-right mirror (pillarsBeamLegs in
+   * spec.ts). Never set: all four with `setBeamActive(true)`, none without, as before.
+   */
+  readonly setBeamLegs: (legs: number) => void;
+  /** The legs of the mirror beam drawn now (0 in the escape night). */
+  readonly getBeamLegsDrawn: () => number;
   readonly setFarDoorOpen: (progress: number) => void;
   readonly isFarDoorWaitingForNextSection: () => boolean;
   readonly setFarDoorWaitingForNextSection: (waiting: boolean) => void;
@@ -195,6 +203,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const lightBurn = (i: number): number =>
     isTroughsLit ? pillarsFireRaceBurn(troughFireProgress, lightAlong[i]!) : 0;
   let isBeamActive = options.beamActive ?? true;
+  let beamLegs: number | null = null;
+  const BEAM_LEGS = PILLARS_MIRROR_BEAM.heads.length;
+  // the beam mesh is its four legs one after another, each with the same count of corners (geometry.ts)
+  const beamCornersPerLeg = built.mirrorBeamMesh.geometry.getAttribute('position').count / BEAM_LEGS;
+  const beamLegsDrawn = (): number => (isEscapeNight ? 0 : (beamLegs ?? (isBeamActive ? BEAM_LEGS : 0)));
   let isEscapeNight = options.escapeNight ?? false;
   const stoneworkNightUniform = { value: isEscapeNight ? 1.0 : 0.0 };
   let lastTime = 0;
@@ -236,7 +249,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
     // Reflected mirror beam, sunlit mirror plates & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
-    built.mirrorBeamMesh.visible = showBeam;
+    const legsDrawn = beamLegsDrawn();
+    built.mirrorBeamMesh.visible = legsDrawn > 0;
+    built.mirrorBeamMesh.geometry.setDrawRange(0, legsDrawn * beamCornersPerLeg);
     materials.polishedMirrorBronze.emissive.setHex(showBeam ? 0xfff2cc : isEscapeNight ? 0x6a7890 : 0xd8a85c);
     materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 2.15 : isEscapeNight ? 0.06 : 0.34;
     materials.farDoorSurround.emissiveIntensity = showBeam ? 0.86 : 0.0;
@@ -357,6 +372,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
   const setBeamActive = (active: boolean): void => {
     isBeamActive = active;
+    applyLightingAndEffects(lastTime);
+  };
+
+  const setBeamLegs = (legs: number): void => {
+    const next = Math.max(0, Math.min(BEAM_LEGS, Math.floor(legs)));
+    if (next === beamLegs) return;
+    beamLegs = next;
     applyLightingAndEffects(lastTime);
   };
 
@@ -1223,6 +1245,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     setTroughFireProgress,
     getTroughFireDrawn,
     setBeamActive,
+    setBeamLegs,
+    getBeamLegsDrawn: beamLegsDrawn,
     setFarDoorOpen,
     isFarDoorWaitingForNextSection: () => farDoorWaitingForNextSection,
     setFarDoorWaitingForNextSection: (waiting: boolean) => {

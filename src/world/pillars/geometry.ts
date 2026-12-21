@@ -14,6 +14,7 @@ import {
   PILLARS_FAR_DOOR,
   PILLARS_LIGHTING,
   PILLARS_MIRRORS,
+  PILLARS_MIRROR_BEAM,
   PILLARS_OIL_TROUGHS,
   PILLARS_OPENINGS,
   PILLARS_SCONCES,
@@ -969,11 +970,8 @@ export function buildPillarsGeometry(
   meshes.push(sunShaftMesh);
 
   // Mirror-to-mirror warm golden beam path landing on the far door gold sun seal
-  const m0Head: readonly [number, number, number] = [2.0, -2.05, -32.337];
-  const m1Head: readonly [number, number, number] = [-1.867, -2.07, -37.996];
-  const m2Head: readonly [number, number, number] = [2.0, -2.09, -38.382];
-  const m3Head: readonly [number, number, number] = [2.0, -2.14, -44.993];
-  const sealHit: readonly [number, number, number] = [0.0, -1.65, -52.92];
+  const [m0Head, m1Head, m2Head, m3Head] = PILLARS_MIRROR_BEAM.heads;
+  const sealHit = PILLARS_MIRROR_BEAM.sealHit;
 
   const mirrorBeamGeom = mergeGeometryParts([
     // Single-pass dual-profile (slender warm core + wide feathered dusty halo) cylinder per mirror bounce

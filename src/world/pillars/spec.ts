@@ -237,6 +237,50 @@ export const PILLARS_MIRRORS: readonly MirrorSpec[] = [
   },
 ];
 
+/**
+ * The drawn path of the sunlight: from the roof hole to the big near-right mirror, then mirror to mirror, then onto
+ * the gold sun seal of the far door. `heads[i]` is where the beam meets mirror i of PILLARS_MIRRORS.
+ */
+export const PILLARS_MIRROR_BEAM = {
+  heads: [
+    [2.0, -2.05, -32.337],
+    [-1.867, -2.07, -37.996],
+    [2.0, -2.09, -38.382],
+    [2.0, -2.14, -44.993],
+  ],
+  sealHit: [0.0, -1.65, -52.92],
+} as const;
+
+/**
+ * The yaw (radians, about the stand) at which mirror `index` throws the drawn beam on: its plate faces half way
+ * between the light coming in and the light going out (the plate's face is the pivot's +z). Yaw only: the stands do
+ * not tilt, so the up-and-down part of the bounce (22 degrees at the first mirror, 15 at the last) is not drawn.
+ */
+export function pillarsMirrorAlignedYaw(index: number): number {
+  const pts: ReadonlyArray<readonly [number, number, number]> = [
+    PILLARS_LIGHTING.roofShaft.origin, ...PILLARS_MIRROR_BEAM.heads, PILLARS_MIRROR_BEAM.sealHit,
+  ];
+  const a = pts[index]!, b = pts[index + 1]!, c = pts[index + 2]!;
+  const unit = (v: readonly [number, number, number], w: readonly [number, number, number]): [number, number, number] => {
+    const d: [number, number, number] = [w[0] - v[0], w[1] - v[1], w[2] - v[2]];
+    const len = Math.hypot(d[0], d[1], d[2]);
+    return [d[0] / len, d[1] / len, d[2] / len];
+  };
+  const din = unit(a, b), dout = unit(b, c);
+  return Math.atan2(dout[0] - din[0], dout[2] - din[2]);
+}
+
+/**
+ * How many legs of the mirror beam are lit: leg k leaves mirror k, and is lit when mirrors 0 to k are all turned
+ * (the sun shaft always lands on mirror 0). 4 legs lit is the beam on the seal. Walk state table line 141: "Sun beam
+ * jumps mirror to mirror onto seal".
+ */
+export function pillarsBeamLegs(mirrorsAligned: readonly boolean[]): number {
+  let legs = 0;
+  while (legs < PILLARS_MIRROR_BEAM.heads.length && mirrorsAligned[legs] === true) legs += 1;
+  return legs;
+}
+
 /** Wall sconces mounted between columns on the left and right sandstone walls. */
 export const PILLARS_SCONCES: readonly SconceSpec[] = [
   {

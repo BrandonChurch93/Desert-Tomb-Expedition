@@ -6,7 +6,11 @@ import { readFileSync } from 'node:fs';
 import { WalkSimulation, buildFullRouteScript } from './simulation';
 import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand } from './live-step';
 import { buildLayoutColliders, KEY_ROOM_SLABS, keyRoomSlabCentreY, type BoxCollider } from '../scenes/colliders';
-import { PILLARS_SMALL_SCORPIONS } from '../world/pillars/spec';
+import * as THREE from 'three';
+import { buildPillarsUnit } from '../world/pillars';
+import {
+  PILLARS_FAR_DOOR, PILLARS_MIRRORS, PILLARS_MIRROR_BEAM, PILLARS_SMALL_SCORPIONS, pillarsBeamLegs, pillarsMirrorAlignedYaw,
+} from '../world/pillars/spec';
 import { BRIDGE_SMALL_SCORPIONS, bridgeFiresLitFlags } from '../world/bridge/spec';
 import { BRIDGE_GUTTER_FIRE_SECONDS } from '../scenes/mechanisms';
 import { SMALL_SCORPION_LIGHT_REACH_M } from '../world/smallLife/scatter';
@@ -182,6 +186,126 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
     const t = new Hand('pillars_entry'); t.walkTo(0, -39.75);
     expect(t.walkTo(5.6, -39.75).reached).toBe(true);
     expect(t.s.areaId).toBe('4a');
+  });
+});
+
+describe('hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141)', () => {
+  type Unit = ReturnType<typeof buildPillarsUnit>;
+  /** The same lines as src/scenes/blockoutCore.ts (area 4: beam, far door, mirrors), with the bridge room ready. */
+  const draw = (u: Unit, h: Hand, t: number): void => {
+    const m = h.m;
+    u.setTroughsLit(m.pillarsOilLit); u.setTroughFireProgress(m.pillarsOilFireProgress);
+    u.setBeamActive(m.sunBeamHitsSeal); u.setBeamLegs(pillarsBeamLegs(m.mirrorsAligned));
+    u.setFarDoorOpen(m.pillarsFarDoorOpenProgress);
+    for (let i = 0; i < 4; i++) u.setMirrorAngle(i, m.mirrorsAligned[i] ? pillarsMirrorAlignedYaw(i) : 0);
+    u.setEscapeNight(m.escapeActive);
+    u.update(t);
+  };
+  const beamMesh = (u: Unit) => u.group.getObjectByName('pillars_mirror_beams') as THREE.Mesh;
+  /** Legs of the beam the mesh draws now: 0 when hidden, else its draw range over the corners of one leg. */
+  const legsInMesh = (u: Unit): number => {
+    const b = beamMesh(u);
+    return b.visible ? b.geometry.drawRange.count / (b.geometry.getAttribute('position').count / 4) : 0;
+  };
+  /** Which way the drawn plate of mirror `i` faces (degrees about the stand), read from the mesh's own instance. */
+  const plateYawDeg = (u: Unit, i: number): number => {
+    const faces = u.group.getObjectByName('pillars_mirror_faces') as THREE.InstancedMesh;
+    const mat = new THREE.Matrix4(); faces.getMatrixAt(i, mat);
+    const z = new THREE.Vector3().setFromMatrixColumn(mat, 2);
+    return (Math.atan2(z.x, z.z) * 180) / Math.PI;
+  };
+  const sealGlow = (u: Unit): number =>
+    ((u.group.getObjectByName('pillars_sun_seal_left') as THREE.Mesh).material as THREE.MeshStandardMaterial).emissiveIntensity;
+  const litHall = (): Hand => { const h = new Hand('pillars_entry'); h.walkTo(-1.6, -29.6); h.press(); return h; };
+  const turn = (h: Hand, i: number): string => { const [, x, z] = MIRROR_STANDS[i]!; h.walkTo(x, z); return h.press(); };
+  const build = (): Unit => buildPillarsUnit({ seed: 7, tier: 'rough', troughsLit: false, beamActive: false, blenderAssets: false });
+  const ALIGNED_DEG = [-153.9, 65.0, -132.1, -82.5];
+
+  it('a turned mirror faces half way between the light coming in and the light going out (yaw)', () => {
+    const pts: number[][] = [[0.0, 5.45, -40.0], ...PILLARS_MIRROR_BEAM.heads.map((p) => [...p]), [...PILLARS_MIRROR_BEAM.sealHit]];
+    const tiltDeg: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const yaw = pillarsMirrorAlignedYaw(i);
+      expect((yaw * 180) / Math.PI).toBeCloseTo(ALIGNED_DEG[i]!, 1);
+      const din = new THREE.Vector3(...pts[i + 1]!).sub(new THREE.Vector3(...pts[i]!)).normalize();
+      const dout = new THREE.Vector3(...pts[i + 2]!).sub(new THREE.Vector3(...pts[i + 1]!)).normalize();
+      const need = dout.clone().sub(din).normalize();
+      const plate = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      // level with the floor the plate is true; what is left is the up-and-down tilt, which a stand does not draw
+      expect(Math.atan2(need.x, need.z)).toBeCloseTo(yaw, 6);
+      tiltDeg.push(+((plate.angleTo(need) * 180) / Math.PI).toFixed(1));
+      // the beam's point on the mirror is on its stand's own line
+      expect(Math.hypot(pts[i + 1]![0]! - PILLARS_MIRRORS[i]!.centre[0], pts[i + 1]![2]! - PILLARS_MIRRORS[i]!.centre[2])).toBeLessThan(0.001);
+    }
+    expect(tiltDeg).toEqual([21.9, 0.1, 0.1, 15.3]);
+    expect(Math.hypot(PILLARS_MIRROR_BEAM.sealHit[0] - PILLARS_FAR_DOOR.sealCentre[0], PILLARS_MIRROR_BEAM.sealHit[1] - PILLARS_FAR_DOOR.sealCentre[1])).toBeLessThan(0.001);
+  });
+  it('legs of the beam: leg k is lit when mirrors 0 to k are all turned', () => {
+    expect(pillarsBeamLegs([false, false, false, false])).toBe(0);
+    expect(pillarsBeamLegs([true, false, false, false])).toBe(1);
+    expect(pillarsBeamLegs([false, true, true, true])).toBe(0);
+    expect(pillarsBeamLegs([true, true, false, true])).toBe(2);
+    expect(pillarsBeamLegs([true, true, true, true])).toBe(4);
+  });
+  it('turned in the order of the light, each press turns its own drawn mirror and the beam jumps one mirror on', () => {
+    const h = litHall(); const u = build();
+    try {
+      draw(u, h, 0);
+      expect(legsInMesh(u)).toBe(0);
+      for (let i = 0; i < 4; i++) expect(plateYawDeg(u, i)).toBeCloseTo(0, 3);
+      for (let i = 0; i < 4; i++) {
+        expect(turn(h, i)).toBe(i === 3 ? 'align_four_mirrors' : 'align_mirror');
+        draw(u, h, 1 + i);
+        for (let k = 0; k < 4; k++) expect(plateYawDeg(u, k)).toBeCloseTo(k <= i ? ALIGNED_DEG[k]! : 0, 1);
+        expect(legsInMesh(u)).toBe(i + 1);
+        expect(u.getBeamLegsDrawn()).toBe(i + 1);
+        expect(sealGlow(u) > 0).toBe(i === 3); // the seal glows only with the beam on it
+      }
+    } finally { u.dispose(); }
+  });
+  it('turned out of order, the beam waits at the first mirror not yet turned', () => {
+    const h = litHall(); const u = build();
+    try {
+      const seen: number[] = [];
+      for (const i of [3, 1, 0, 2]) {
+        expect(turn(h, i)).toBe(i === 2 ? 'align_four_mirrors' : 'align_mirror');
+        draw(u, h, 1);
+        expect(plateYawDeg(u, i)).toBeCloseTo(ALIGNED_DEG[i]!, 1);
+        seen.push(legsInMesh(u));
+      }
+      expect(seen).toEqual([0, 0, 2, 4]);
+      expect(sealGlow(u)).toBeGreaterThan(0);
+    } finally { u.dispose(); }
+  });
+  it('the drawn door leaves slide 1.4 m each in 3 s from the fourth turn, and the seal\'s glow goes as they part', () => {
+    const h = litHall(); const u = build();
+    try {
+      for (let i = 0; i < 4; i++) turn(h, i);
+      const left = u.group.getObjectByName('pillars_far_door_left_pivot')!;
+      const right = u.group.getObjectByName('pillars_far_door_right_pivot')!;
+      const x0 = [PILLARS_FAR_DOOR.leafLeftCentre[0], PILLARS_FAR_DOOR.leafRightCentre[0]];
+      draw(u, h, 0);
+      // the press is itself one tick: the leaves have moved 1.4 m / 180
+      expect(x0[0]! - left.position.x).toBeCloseTo(1.4 / 180, 4); expect(right.position.x - x0[1]!).toBeCloseTo(1.4 / 180, 4);
+      const glow0 = sealGlow(u); expect(glow0).toBeGreaterThan(1);
+      h.wait(1.5); draw(u, h, 1.5);
+      expect(x0[0]! - left.position.x).toBeCloseTo(0.7, 1); expect(right.position.x - x0[1]!).toBeCloseTo(0.7, 1);
+      expect(sealGlow(u)).toBe(0);
+      h.wait(1.55); draw(u, h, 3.05);
+      expect(h.m.pillarsFarDoorOpenProgress).toBe(1);
+      expect(x0[0]! - left.position.x).toBeCloseTo(PILLARS_FAR_DOOR.slideDistanceM, 5);
+      expect(right.position.x - x0[1]!).toBeCloseTo(1.4, 5);
+      expect(legsInMesh(u)).toBe(4); // the beam still runs through the open door's place
+    } finally { u.dispose(); }
+  });
+  it('in the escape night no leg of the beam is drawn; old callers that only switch the beam get all four or none', () => {
+    const u = build();
+    try {
+      u.setBeamActive(true); u.update(0); expect(legsInMesh(u)).toBe(4);
+      u.setBeamActive(false); u.update(0); expect(legsInMesh(u)).toBe(0);
+      u.setBeamLegs(3); u.update(0); expect(legsInMesh(u)).toBe(3);
+      u.setEscapeNight(true); u.update(0); expect(legsInMesh(u)).toBe(0); expect(u.getBeamLegsDrawn()).toBe(0);
+    } finally { u.dispose(); }
   });
 });
 
