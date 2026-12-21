@@ -36,6 +36,7 @@ import {
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
+  syncEscapeFallenColumnColliders,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -2899,9 +2900,11 @@ export class BlockoutSceneCore {
         );
         this.escapeUnit.setRoomSandLevels?.(m.escapeSandLevelM);
         this.escapeUnit.setEscapeProgress(escapeProgress);
+        this.escapeUnit.setPillarsFallen?.(m.escapePillarsFallen);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
+        this.escapeUnit.setPillarsFallen?.(null);
       }
     }
 
@@ -2935,6 +2938,7 @@ export class BlockoutSceneCore {
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
+    syncEscapeFallenColumnColliders(this.colliders, m.escapeActive, m.escapePillarsFallen);
 
     this.lastMessages = messages;
     this.syncWorldMessages(messages);
@@ -3053,3 +3057,4 @@ export class BlockoutSceneCore {
     this.disposables = [];
   }
 }
+

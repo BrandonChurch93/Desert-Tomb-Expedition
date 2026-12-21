@@ -147,6 +147,7 @@ export interface EscapeUnitResult {
   readonly flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => void;
   readonly setEscapeProgress: (p: number) => void;
   readonly setRoomSandLevels?: (levels: EscapeRoomSandLevelsM | null) => void;
+  readonly setPillarsFallen?: (count: number | null) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
   readonly setActive: (active: boolean) => void;
@@ -260,6 +261,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
   let roomSandLevels: EscapeRoomSandLevelsM | null = null;
+  let pillarsFallen: number | null = null;
   let active = options.initialActive ?? true;
   let lastTime = 0;
   let eyePos: readonly [number, number, number] | null = null;
@@ -507,6 +509,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       showDeepInterior && !pastCanyonMouth && !deepInteriorEscape && !outsideDoorway;
     geom.fallingKingMesh.visible = showDeepInterior;
     geom.fallenKingMesh.visible = showDeepInterior;
+    for (let i = 0; i < geom.fallenPillarMeshes.length; i++) {
+      geom.fallenPillarMeshes[i].visible =
+        showDeepInterior && pillarsFallen !== null && pillarsFallen >= i + 1;
+    }
     for (const occludedOutside of [
       'escape_hero_broken_pillar_drums',
       'escape_hero_doorway_frame',
@@ -685,6 +691,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     applyState(lastTime);
   };
 
+  const setPillarsFallen = (count: number | null): void => {
+    pillarsFallen = count === null ? null : Math.max(0, Math.floor(count));
+    applyState(lastTime);
+  };
+
   const setEyePosition = (pos: readonly [number, number, number] | null): void => {
     eyePos = pos;
     applyState(lastTime);
@@ -748,6 +759,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         sandConesMesh: geom.sandConesMesh,
         fallingKingMesh: geom.fallingKingMesh,
         fallenKingMesh: geom.fallenKingMesh,
+        fallenPillarMeshes: geom.fallenPillarMeshes,
       },
       {
         isDisposed: () => disposed,
@@ -1000,6 +1012,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     },
     setEscapeProgress,
     setRoomSandLevels,
+    setPillarsFallen,
     setEyePosition,
     getEscapeProgress: () => progress,
     setActive,

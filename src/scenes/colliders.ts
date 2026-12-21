@@ -3,6 +3,7 @@
 
 import layout from '../../world/layout.json';
 import type { Vec3 } from '../walk/state-table';
+import { ESCAPE_FALLEN_COLUMNS } from './mechanisms';
 
 export interface LayoutSolid {
   name: string;
@@ -212,6 +213,57 @@ export function syncBridgeBladeColliders(
     c.active = !bladeFallen[idx];
     const angle = bladeAnglesRad[idx] ?? 0;
     c.centre = [Math.sin(angle) * BLADE_CHAIN_LENGTH_M, c.centre[1], c.centre[2]];
+  }
+}
+
+const ESCAPE_FALLEN_COLUMN_STANDING: readonly {
+  readonly layoutName: string;
+  readonly standingCentre: readonly [number, number, number];
+  readonly standingSize: readonly [number, number, number];
+}[] = [
+  { layoutName: 'Column, left 3', standingCentre: [-3.9, 1.25, -42.5], standingSize: [1.8, 8.5, 1.8] },
+  { layoutName: 'Column, right 2', standingCentre: [3.9, 1.25, -37.0], standingSize: [1.8, 8.5, 1.8] },
+  { layoutName: 'Column, left 1', standingCentre: [-3.9, 1.25, -31.5], standingSize: [1.8, 8.5, 1.8] },
+];
+
+/**
+ * Transforms the 3 Hall of Pillars standing column colliders (`world/layout.json` Area 4,
+ * "In the escape: comes down") in-place into their fallen aisle-flank boxes as
+ * `m.escapePillarsFallen` advances, and restores them to standing cylinders on reset or way-in.
+ * Adds 1 mm XZ clearance so brushing the solid collider never false-triggers float-boundary hits.
+ */
+export function syncEscapeFallenColumnColliders(
+  colliders: readonly BoxCollider[],
+  escapeActive: boolean,
+  pillarsFallen: number,
+): void {
+  for (let i = 0; i < ESCAPE_FALLEN_COLUMN_STANDING.length && i < ESCAPE_FALLEN_COLUMNS.length; i++) {
+    const entry = ESCAPE_FALLEN_COLUMN_STANDING[i];
+    const c = colliders.find((x) => x.areaId === '4' && x.name === entry.layoutName);
+    if (!c) continue;
+    const fallen = escapeActive && pillarsFallen >= i + 1;
+    if (fallen) {
+      const spec = ESCAPE_FALLEN_COLUMNS[i];
+      c.shape = 'box';
+      c.centre[0] = spec.landingPos[0];
+      c.centre[1] = spec.landingPos[1];
+      c.centre[2] = spec.landingPos[2];
+      c.size[0] = spec.halfExtentsXZ[0] * 2 + 0.002;
+      c.size[1] = 1.8;
+      c.size[2] = spec.halfExtentsXZ[1] * 2 + 0.002;
+      c.moves = true;
+      c.active = true;
+    } else {
+      c.shape = 'cylinder';
+      c.centre[0] = entry.standingCentre[0];
+      c.centre[1] = entry.standingCentre[1];
+      c.centre[2] = entry.standingCentre[2];
+      c.size[0] = entry.standingSize[0];
+      c.size[1] = entry.standingSize[1];
+      c.size[2] = entry.standingSize[2];
+      c.moves = false;
+      c.active = true;
+    }
   }
 }
 
