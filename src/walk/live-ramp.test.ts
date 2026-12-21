@@ -125,7 +125,8 @@ describe('the entry ramp, by hand', () => {
     expect(prompts(w)).toEqual([]);
     expect(walkTo(w, ...BRAZIER_SPOT)).toBe(true);
     expect(prompts(w)).toEqual(['E: Light brazier']);
-    expect(prompts(w, true)).toEqual([]);
+    // in a headset session the prompt shows with no control named (Ruling 538lz, joined in 494kq)
+    expect(prompts(w, true)).toEqual(['Light brazier']);
     expect(press(w)).toBe('light_ramp_brazier');
     expect(s.mechanisms.rampBrazierLit).toBe(true);
     expect(s.mechanisms.rampWallTorchesLit).toEqual([false, false, false]);
