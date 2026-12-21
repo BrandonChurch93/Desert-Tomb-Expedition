@@ -2743,11 +2743,12 @@ export class BlockoutSceneCore {
       this.updateDoorHoldCue(-3.4);
     }
 
-    // Area 4a (treasury): hero chest lid, scorpion jewel visibility & brushed relief wall
+    // Area 4a (treasury): hero chest lid, scorpion jewel visibility, brushed relief wall & light-scattered creatures
     if (this.treasuryUnit) {
       this.treasuryUnit.setChestOpen(m.treasuryChestOpened ? 1 : 0);
       this.treasuryUnit.setJewelTaken(m.treasuryJewelTaken);
       this.treasuryUnit.setWallBrushed(m.treasuryWallBrushed);
+      this.treasuryUnit.setCreaturesScattered(m.treasurySmallCreaturesScattered);
     }
 
     // Area 5 (bridge): breakable deck deployment & escape collapse, pendulum blades, and fires

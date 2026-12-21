@@ -7,6 +7,7 @@ import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createTreasuryMaterials } from './materials';
 import {
+  computeSmallCreaturePose,
   TREASURY_AREA_ID,
   TREASURY_BOUNDS,
   TREASURY_BUDGET,
@@ -116,6 +117,7 @@ export interface TreasuryUnitResult {
   readonly setChestOpen: (openProgress: number) => void;
   readonly setJewelTaken: (taken: boolean) => void;
   readonly setWallBrushed: (brushed: boolean) => void;
+  readonly setCreaturesScattered: (scattered: boolean, atTime?: number) => void;
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   /** Resolves once all procedural PBR textures have been filled and committed. */
@@ -253,6 +255,27 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
 
   let smallScorpions: TreasurySmallScorpionsHandle | null = null;
   let scarabs: TreasuryScarabsHandle | null = null;
+  let creatureScatterStartTime: number | null = null;
+
+  const updateCreatures = (t: number): void => {
+    for (let i = 0; i < scorpSpecs.length; i++) {
+      const s = scorpSpecs[i]!;
+      const pose = computeSmallCreaturePose(s, i, t, creatureScatterStartTime);
+      tmpMatrix.copy(makeTransform(pose.x, pose.y, pose.z, 0, pose.yaw, 0, s.scale, s.scale, s.scale));
+      built.smallScorpionsMesh?.setMatrixAt(i, tmpMatrix);
+    }
+    if (built.smallScorpionsMesh) built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
+    smallScorpions?.update(t, creatureScatterStartTime);
+
+    for (let i = 0; i < scarabSpecs.length; i++) {
+      const s = scarabSpecs[i]!;
+      const pose = computeSmallCreaturePose(s, i, t, creatureScatterStartTime);
+      tmpMatrix.copy(makeTransform(pose.x, pose.y, pose.z, 0, pose.yaw, 0, s.scale, s.scale, s.scale));
+      built.scarabsMesh?.setMatrixAt(i, tmpMatrix);
+    }
+    if (built.scarabsMesh) built.scarabsMesh.instanceMatrix.needsUpdate = true;
+    scarabs?.update(t, creatureScatterStartTime);
+  };
 
   const update = (t: number): void => {
     lastTime = t;
@@ -273,50 +296,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
       built.dustMotesMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // Subtle deterministic idle/skitter motion for small scorpions and scarabs
-    for (let i = 0; i < scorpSpecs.length; i++) {
-      const s = scorpSpecs[i];
-      const twitch = Math.sin(t * (1.8 + i * 0.4) + i * 2.1) * 0.04;
-      const yaw = s.headingRad + Math.sin(t * 0.9 + i * 1.7) * 0.14;
-      tmpMatrix.copy(
-        makeTransform(
-          s.homePos[0] + twitch * 0.4,
-          s.homePos[1],
-          s.homePos[2] + twitch * 0.3,
-          0,
-          yaw,
-          0,
-          s.scale,
-          s.scale,
-          s.scale,
-        ),
-      );
-      built.smallScorpionsMesh?.setMatrixAt(i, tmpMatrix);
-    }
-    if (built.smallScorpionsMesh) built.smallScorpionsMesh.instanceMatrix.needsUpdate = true;
-    smallScorpions?.update(t);
-
-    for (let i = 0; i < scarabSpecs.length; i++) {
-      const s = scarabSpecs[i];
-      const skitter = Math.sin(t * (2.6 + i * 0.35) + i * 1.5) * 0.035;
-      const yaw = s.headingRad + Math.cos(t * 1.4 + i) * 0.18;
-      tmpMatrix.copy(
-        makeTransform(
-          s.homePos[0] + Math.cos(s.headingRad) * skitter,
-          s.homePos[1],
-          s.homePos[2] + Math.sin(s.headingRad) * skitter,
-          0,
-          yaw,
-          0,
-          s.scale,
-          s.scale,
-          s.scale,
-        ),
-      );
-      built.scarabsMesh?.setMatrixAt(i, tmpMatrix);
-    }
-    if (built.scarabsMesh) built.scarabsMesh.instanceMatrix.needsUpdate = true;
-    scarabs?.update(t);
+    updateCreatures(t);
   };
 
   // Initialize deterministic t = 0 state
@@ -373,6 +353,21 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     const vis = texturesLoaded && !brushed;
     built.wallDustVeilMesh.visible = vis;
     wallDustVeil?.setVisible(vis);
+  };
+
+  const setCreaturesScattered = (scattered: boolean, atTime?: number): void => {
+    if (!scattered) {
+      if (creatureScatterStartTime !== null) {
+        creatureScatterStartTime = null;
+        updateCreatures(lastTime);
+      }
+      return;
+    }
+    const nextStart = atTime !== undefined ? atTime : (creatureScatterStartTime ?? lastTime);
+    if (creatureScatterStartTime !== nextStart) {
+      creatureScatterStartTime = nextStart;
+      updateCreatures(lastTime);
+    }
   };
 
   let blenderAsset: LoadedBlenderAsset | null = null;
@@ -1106,7 +1101,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     : attachTreasurySmallScorpions(group, atlas, blenderIo, () => !disposed).then((loaded) => {
         if (disposed) { loaded?.dispose(); return false; }
         smallScorpions = loaded;
-        smallScorpions?.update(lastTime);
+        smallScorpions?.update(lastTime, creatureScatterStartTime);
         return loaded !== null;
       });
 
@@ -1124,7 +1119,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     : attachTreasuryScarabs(group, atlas, blenderIo, () => !disposed).then((loaded) => {
         if (disposed) { loaded?.dispose(); return false; }
         scarabs = loaded;
-        scarabs?.update(lastTime);
+        scarabs?.update(lastTime, creatureScatterStartTime);
         return loaded !== null;
       });
 
@@ -1259,6 +1254,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setChestOpen,
     setJewelTaken,
     setWallBrushed,
+    setCreaturesScattered,
     get blenderReady() {
       return Promise.all([
         texturesReady,
