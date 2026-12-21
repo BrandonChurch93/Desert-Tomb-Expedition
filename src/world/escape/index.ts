@@ -970,7 +970,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     }
     if (inPassWarmup) return;
     inPassWarmup = createEscapeInPassWarmupDriver(group, {
-      batchSize: 24,
+      // Strictly past gallery_scorpion_fight (z = -96.0) so zero shader compiles fire during
+      // the fight; 1 unique-material mesh per frame across the quiet post-fight Gallery-to-Burial
+      // walk (z in [-109.5, -97.5]) finishes before burial_lid_open with no perceptible stall.
+      minZ: -109.5,
+      maxZ: -97.5,
+      batchSize: 1,
       returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
       jitOffscreen: true,
       lidOpenMaxZ: -110.0,
