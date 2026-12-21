@@ -1030,8 +1030,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               litAirOk ||
               entryBrink !== null ||
               braziersFlames !== null ||
-              farPillarsPainted !== null ||
-              dustMotesMade !== null
+              farPillarsPainted !== null
             );
           })
       : Promise.resolve(false);
