@@ -66,6 +66,7 @@ export interface MechanismState {
   // Area 7: Gallery of kings & giant scorpion
   /** 16 wall torches (8 left, 8 right), each lit by touch (SP18). */
   galleryTorchesLit: boolean[];
+  gallerySmallScorpionsScattered: boolean;
   scorpionEmerged: boolean;
   scorpionDefeated: boolean;
   scorpionHitsTaken: number;
@@ -414,6 +415,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     keyRoomDoorDropProgress: 0,
 
     galleryTorchesLit: new Array(16).fill(false),
+    gallerySmallScorpionsScattered: false,
     scorpionEmerged: false,
     scorpionDefeated: false,
     scorpionHitsTaken: 0,
