@@ -896,6 +896,7 @@ export class ScorpionRig {
     this.contactShadow.castShadow = false;
     this.contactShadow.receiveShadow = false;
     this.contactShadow.userData.scorpionFx = true;
+    this.contactShadow.userData.warmupWhenHidden = true;
     // Draw AFTER gallery flanking sand drifts (arch_sand uses renderOrder = 2) so foot-tip shadows & puffs stay crisp
     this.contactShadow.renderOrder = 3;
     this.root.add(this.contactShadow);
@@ -910,20 +911,26 @@ export class ScorpionRig {
     // Daytime states (before trigger, after defeat) and all non-defeated states are completely untouched.
     const ESCAPE_DEFEATED_SINK_M = 1.65;
     const ESCAPE_FALL_SINK_M = 3.0;
+    const WARMUP_LAYER_BIT = 1 << 30;
     const baseUpdateMatrix = this.bodyGroup.updateMatrix.bind(this.bodyGroup);
     this.bodyGroup.updateMatrix = () => {
+      const isWarmingShadow = (this.contactShadow.layers.mask & WARMUP_LAYER_BIT) !== 0;
       if (this.shouldSinkDefeatedInEscape()) {
         const sinkM = this.action === 'fall' ? ESCAPE_FALL_SINK_M : ESCAPE_DEFEATED_SINK_M;
         this.bodyGroup.position.y -= sinkM;
         baseUpdateMatrix();
         this.bodyGroup.position.y += sinkM;
-        this.contactShadow.visible = false;
+        if (!isWarmingShadow) {
+          this.contactShadow.visible = false;
+        }
       } else {
         baseUpdateMatrix();
-        const showShadow =
-          this.restTuck < 0.99 && Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5;
-        if (this.contactShadow.visible !== showShadow) {
-          this.contactShadow.visible = showShadow;
+        if (!isWarmingShadow) {
+          const showShadow =
+            this.restTuck < 0.99 && Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5;
+          if (this.contactShadow.visible !== showShadow) {
+            this.contactShadow.visible = showShadow;
+          }
         }
       }
     };
