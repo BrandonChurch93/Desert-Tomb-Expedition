@@ -560,9 +560,14 @@ export interface MeshInventoryRow {
   resolvedPartId: string | null;
   rawLabel: string;
   parentName: string;
+  /** True when any mesh of the row carries the stand-in flag (hidden ones too). */
   isStandIn: boolean;
   meshCount: number;
   visibleCount: number;
+  /** How many meshes of the row carry the stand-in flag. */
+  standInCount: number;
+  /** How many of those are drawn (visible with every parent). 0 means no stand-in of this row is on screen. */
+  visibleStandInCount: number;
 }
 
 /**
@@ -608,11 +613,18 @@ export function collectMeshInventory(
           isStandIn,
           meshCount: 0,
           visibleCount: 0,
+          standInCount: 0,
+          visibleStandInCount: 0,
         };
         map.set(key, rec);
       }
       rec.meshCount += 1;
       if (isVisible) rec.visibleCount += 1;
+      if (isStandIn) {
+        rec.isStandIn = true;
+        rec.standInCount += 1;
+        if (isVisible) rec.visibleStandInCount += 1;
+      }
     }
 
     for (const child of obj.children) {
