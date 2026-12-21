@@ -97,10 +97,11 @@ What the test cannot show: anything drawn or heard. A row marked WORKS means the
 | Far bowls by hand | The line: press `live-step.ts:380` -> `simulation.ts:717-719` (basin) -> `mechanisms.ts:519-526` (run; 524 lights the bowls), on the gutter candidate | same | MEASURED |
 | Key message "Pick up the key." (NO PROOF) | WORKS, no game code changed | `candidate/key-message-hand-proof-494kc @ 9f7bf10f` | MEASURED: 5 hand tests (3 s above the key; once at 1.5 m past 4 m; gone when taken; none and back in the satchel after 8 s when out of reach) |
 | Fire race drawn at 6 s (NO PROOF) | BUILT: each flame, sconce and trough light comes on as the fire reaches it, round the hall | `candidate/pillars-fire-race-drawn-494kc @ 5af2f3b0` | MEASURED on the built unit from a live press: left trough 0.07 s to 2.50 s, right trough 3.23 s to 5.70 s, progress 1 at 6.00 s. In a browser: UNKNOWN |
+| Mirror turn and beam as drawn; door speed (NO PROOF) | CHECKED by code and put right: each turned mirror faces the way that throws the drawn beam on; the beam is drawn leg by leg | `candidate/pillars-mirror-beam-drawn-494kc @ 220c8aa8` | MEASURED: turned mirrors were all at 45 degrees, 28.7, 20.0, 2.9 and 54.0 degrees off the bounce; now 0 level with the floor. Beam legs 1, 2, 3, 4 with the presses. Door leaves 1.4 m each in 3 s. The turn is one frame. In a browser: UNKNOWN |
 | Sounds (NO PROOF) | Wait for the sound pass (lead, 12:30 PM) | | |
 
 ## Next
 
-Candidate heads after the merge of record moved to 494kj (each merged up, no force): mirrors `c707be7e`, small scorpions `6d842fa1`, gutter run `a65d4dca`, key message proof `9f7bf10f`, fire race `5af2f3b0`.
+Candidate heads after the merge of record moved to 494kj (each merged up, no force): mirrors `c707be7e`, small scorpions `6d842fa1`, gutter run `a65d4dca`, key message proof `9f7bf10f`, fire race `5af2f3b0`, mirror and beam `220c8aa8`.
 
-In the lead's order: the drawn mirror turn and beam, checked by code.
+The lead's list after 12:40 PM is at its end. Next: the bridge stand-in rows (judge, Ruling 538mh item 3).
