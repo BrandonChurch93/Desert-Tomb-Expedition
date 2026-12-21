@@ -21,10 +21,22 @@ THE CAUSE (by code reading on join 494ks @ bca00941; line numbers of that head):
    lampIntensity: lampLight.intensity, which is that 0.
 4. src/world/escape/nightSky.ts 1526-1530: when the night ends it writes the saved 0 back
    (s.lampLight.intensity = s.lampIntensity). Lines 1449-1456 blend from the same saved 0 during the night.
-5. The camp sets its lamp only when the lamp loads (src/world/camp/index.ts 518 is not run again), so nothing puts
-   0.936 back.
-A trace of every write to camp_oil_lamp_light.intensity (job7/lampprobe.mjs) showed this order when it was run;
-its output was printed and not saved, so the order above rests on the code reading (STATED, not re-measured today).
+5. Nothing puts 0.936 back in live play: the camp writes the lamp's strength in its update
+   (src/world/camp/index.ts 518), which ran when the lamp loaded (768) and is otherwise reached only through
+   src/scenes/blockoutCore.ts step() (2613). In live play the engine does not call step() (its one call is
+   src/core/engine.ts 2798, the film frame path).
+
+THE ORDER, MEASURED (job7/note-2-page-lines-and-lamp.log, lines 11-18; job7/lampprobe.mjs traps every write to
+camp_oil_lamp_light.intensity; debug only, the end reached there by the walk's own script, then the real R key).
+Six writes in the whole run, in this order:
+  0      budget apply, from applyState, from setActive
+  0.936  budget restore, from the next applyState
+  0      budget apply, from applyState, from setRoomSandLevels
+  11.5   night apply, from applyState, from setEscapeProgress   (the night saved the 0 just before this write)
+  0      night restore, from night apply, from applyState       (the restart ends the night)
+  0.936  camp update, from Engine.restartAtEnd                  (the restart's own mend)
+The budget's restore (57-61) writes only where the strength is still 0, so it does not undo the night's 11.5.
+The line numbers inside that log are the dev server's, not the source's.
 
 WHERE IT SHOWS: only when the night ends with the page still open. Today that is the restart at the end
 (job 7, merge code 494md), which mends it on its own side by asking the camp to set its lamp again
