@@ -150,9 +150,14 @@ function walkUnseededToMaskLift(): { sim: WalkSimulation; colliders: BoxCollider
   walkTo(sim, colliders, -1.5, -29.6, { run: true });
   expect(interactLive(sim, nums).action).toBe('light_pillars_oil');
 
-  // Align the 4 mirrors (walk near far door / 4th mirror to complete alignment)
+  // Turn the 4 mirrors, each by its own press at its own stand (Ruling 538ma: the far door opens only after the
+  // mirrors are turned, and the fourth mirror has its press). Hall of Pillars owner's lines, candidate 494kr.
+  const mirrorStands: ReadonlyArray<readonly [number, number]> = [[1.4, -32.04], [-1.27, -37.7], [1.4, -38.08], [1.4, -44.69]];
+  mirrorStands.forEach(([mx, mz], i) => {
+    walkTo(sim, colliders, mx, mz, { run: true });
+    expect(interactLive(sim, nums).action).toBe(i === 3 ? 'align_four_mirrors' : 'align_mirror');
+  });
   walkTo(sim, colliders, 0.0, -51.5, { run: true });
-  expect(interactLive(sim, nums).action).toBe('align_four_mirrors');
   for (let i = 0; i < 500 && sim.state.mechanisms.pillarsFarDoorOpenProgress < 0.86; i++) {
     waitTicks(sim, colliders, 1);
   }

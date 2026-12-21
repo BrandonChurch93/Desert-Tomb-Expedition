@@ -36,6 +36,7 @@ import {
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
+  syncScorpionCollider,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import { bridgeSmallScorpionsScattered, pillarsSmallScorpionsScattered } from '../world/smallLife/scatter';
@@ -861,7 +862,7 @@ export class BlockoutSceneCore {
         rawKeyroom.update(t);
         madeWallTorches?.sync(t);
       },
-      setTorchesLit(lit: boolean) {
+      setTorchesLit(lit: boolean | readonly boolean[]) {
         rawKeyroom.setTorchesLit(lit);
         madeWallTorches?.sync(lastTimeS);
       },
@@ -2805,7 +2806,7 @@ export class BlockoutSceneCore {
         this.door4ExitHoldProgress,
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
-      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
     }
     this.mechanismsSync();
 
@@ -2963,6 +2964,13 @@ export class BlockoutSceneCore {
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
+    syncScorpionCollider(
+      this.colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
 
     this.lastMessages = messages;
     this.syncWorldMessages(messages);
