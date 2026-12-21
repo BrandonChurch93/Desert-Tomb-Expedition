@@ -7,6 +7,7 @@ import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -305,6 +306,11 @@ export function stepLiveTicks(
     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
+    // The loose map goes with the hand that holds it (kit/09 item 11: no message, not needed to finish).
+    carryCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, colliders, {
+      bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
+      segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
+    });
     afterEachLiveTick?.();
     const m = s.mechanisms;
     if (s.areaId === '7' && !m.escapeActive) {
@@ -404,6 +410,19 @@ export function interactLive(
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
       if (d < bestDist) { bestDist = d; bestId = id; }
+    }
+    // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
+    // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
+    const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
+      (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
+      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
+    // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
+    const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
+      opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools() ? campHiddenCrateToolM(s.tools, s.walker, by) : Number.POSITIVE_INFINITY);
+    if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, mapRivalM, by) &&
+        takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'pickup_map', detail: 'Picked up map' };
     }
     if (bestId) {
       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
@@ -840,6 +859,11 @@ export function dropHeldLive(
     ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))
     : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
       ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+  const mapDrop = dropCampMap(s.mechanisms, s.walker, colliders, {
+    bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
+    segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
+  }, by);
+  if (mapDrop) return mapDrop;
   if (!held) return { action: 'none', detail: 'No tool held' };
 
   let result = { action: 'drop', detail: `Dropped ${held}` };
