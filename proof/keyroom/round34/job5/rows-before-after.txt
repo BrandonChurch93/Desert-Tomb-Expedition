@@ -1,0 +1,109 @@
+Job 5 proof by row. MEASURED: headless Chromium 640x360, dev server, walker placed in the Key Room at [0.4, -67.2] by state edit (inspection only, not a hand-play proof), all deferred loads ready.
+BEFORE = join/candidate-494kl @ 4279b2e5. AFTER = join/candidate-494kn @ 0493e925 + this candidate.
+Row columns: unit / part / parent / meshCount / visibleCount / [standInVisibleCount] / isStandIn
+
+== BEFORE rows, Key Room ==
+  bridge_keyroom / keyroom.ceiling-spikes / keyroom_spiked_ceiling / 1 / 1 / - / False
+  bridge_keyroom / keyroom.pedestal / bk_keyroom_pedestal / 2 / 0 / - / False
+  bridge_keyroom / keyroom.plain-stone-slab-doors-of-the-key-room / area_6_keyroom / 4 / 4 / - / True
+  bridge_keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 1 / 0 / - / False
+  keyroom / hands.in-the-hand-key / keyroom_key_pedestal / 2 / 2 / - / True
+  keyroom / keyroom.ceiling-cavity / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom.exit-haze / area_6_keyroom / 1 / 0 / - / False
+  keyroom / keyroom.exit-inner-reveal / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / area_6_keyroom / 4 / 2 / - / True
+  keyroom / keyroom.key-contact-shadow / keyroom_key_pedestal / 1 / 1 / - / False
+  keyroom / keyroom.left-wall-seam-masonry / bk_keyroom_shell / 1 / 1 / - / False
+  keyroom / keyroom.pedestal / keyroom_key_pedestal / 2 / 2 / - / False
+  keyroom / keyroom.pouring-sand-curtains / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom.recess-chain-iron / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom.recess-sill-stone / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom.right-sand-mound / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom.rubble-and-sand / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom.slab-monolith-dress / keyroom_spiked_ceiling / 1 / 1 / - / False
+  keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 3 / 1 / - / False
+  keyroom / keyroom.torch-soot-plumes / area_6_keyroom / 1 / 1 / - / False
+  keyroom / keyroom_dust_motes / area_6_keyroom / 1 / 0 / - / True
+  keyroom / pillars.sandstone-block-walls / area_6_keyroom / 2 / 0 / - / False
+  keyroom / ramp.cobwebs / area_6_keyroom / 1 / 1 / - / False
+  keyroom / ramp.stone-floor-slabs / area_6_keyroom / 1 / 0 / - / True
+  keyroom / ramp.wall-torches-in-holders / area_6_keyroom / 17 / 6 / - / True
+== BEFORE meshes under area_6_keyroom that are flagged ==
+  keyroom_pedestal_mechanism / keyroom.pedestal / SHOWS / Mesh BufferGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_bronze_key / hands.in-the-hand-key / SHOWS / Mesh BufferGeometry / MeshBasicMaterial[]
+  keyroom_floor_sandstone / ramp.stone-floor-slabs / hidden / Mesh BoxGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_walls_sandstone / pillars.sandstone-block-walls / hidden / Mesh BufferGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_gear_large / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / Mesh BufferGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_gear_small / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / Mesh BufferGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_door_entry / keyroom.plain-stone-slab-doors-of-the-key-room / SHOWS / Mesh BufferGeometry / MeshBasicMaterial[]
+  keyroom_door_exit / keyroom.plain-stone-slab-doors-of-the-key-room / SHOWS / Mesh BufferGeometry / MeshBasicMaterial[]
+  keyroom_torch_flame_core_0 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_flame_outer_0 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_flame_core_1 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_flame_outer_1 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_shafts_wood / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / MeshLambertMaterial[Canvas:256x256]
+  keyroom_dust_motes / None / hidden / Instanced PlaneGeometry / MeshBasicMaterial[]
+== BEFORE the carriers and the pin ==
+  keyroom_pedestal_mechanism / flagged / SHOWS / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_bronze_key / flagged / SHOWS / MeshBasicMaterial[]
+  keyroom_door_entry / flagged / SHOWS / MeshBasicMaterial[]
+  keyroom_door_exit / flagged / SHOWS / MeshBasicMaterial[]
+
+== AFTER rows, Key Room ==
+  bridge_keyroom / keyroom.ceiling-spikes / keyroom_spiked_ceiling / 1 / 1 / 0 / False
+  bridge_keyroom / keyroom.pedestal / bk_keyroom_pedestal / 2 / 0 / 0 / False
+  bridge_keyroom / keyroom.plain-stone-slab-doors-of-the-key-room / area_6_keyroom / 4 / 4 / 0 / False
+  bridge_keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 1 / 0 / 0 / False
+  keyroom / hands.in-the-hand-key / keyroom_key_pedestal / 2 / 2 / 0 / False
+  keyroom / keyroom.ceiling-cavity / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom.exit-haze / area_6_keyroom / 1 / 0 / 0 / False
+  keyroom / keyroom.exit-inner-reveal / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / area_6_keyroom / 4 / 2 / 0 / False
+  keyroom / keyroom.key-contact-shadow / keyroom_key_pedestal / 1 / 1 / 0 / False
+  keyroom / keyroom.left-wall-seam-masonry / bk_keyroom_shell / 1 / 1 / 0 / False
+  keyroom / keyroom.pedestal / keyroom_key_pedestal / 2 / 2 / 0 / False
+  keyroom / keyroom.pouring-sand-curtains / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom.recess-chain-iron / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom.recess-sill-stone / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom.right-sand-mound / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom.rubble-and-sand / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom.slab-monolith-dress / keyroom_spiked_ceiling / 1 / 1 / 0 / False
+  keyroom / keyroom.spiked-ceiling-slab / keyroom_spiked_ceiling / 3 / 1 / 0 / False
+  keyroom / keyroom.torch-soot-plumes / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / keyroom_dust_motes / area_6_keyroom / 1 / 0 / 0 / True
+  keyroom / pillars.sandstone-block-walls / area_6_keyroom / 2 / 0 / 0 / True
+  keyroom / ramp.cobwebs / area_6_keyroom / 1 / 1 / 0 / False
+  keyroom / ramp.stone-floor-slabs / area_6_keyroom / 1 / 0 / 0 / True
+  keyroom / ramp.wall-torches-in-holders / area_6_keyroom / 17 / 6 / 0 / False
+== AFTER meshes under area_6_keyroom that are flagged ==
+  keyroom_floor_sandstone / ramp.stone-floor-slabs / hidden / Mesh BoxGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_walls_sandstone / pillars.sandstone-block-walls / hidden / Mesh BufferGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_gear_large / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / Mesh BufferGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_gear_small / keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece / hidden / Mesh BufferGeometry / MeshStandardMaterial[Canvas:256x256,Canvas:256x256]
+  keyroom_torch_flame_core_0 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_flame_outer_0 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_flame_core_1 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_flame_outer_1 / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / ShaderMaterial[]
+  keyroom_torch_shafts_wood / ramp.wall-torches-in-holders / hidden / Mesh BufferGeometry / MeshLambertMaterial[Canvas:256x256]
+  keyroom_dust_motes / None / hidden / Instanced PlaneGeometry / MeshBasicMaterial[]
+== AFTER the carriers and the pin ==
+  keyroom_pedestal_mechanism / not flagged / SHOWS / MeshStandardMaterial[Image:256x256,Image:256x256]
+  keyroom_bronze_key / not flagged / SHOWS / MeshBasicMaterial[]
+  keyroom_door_entry / not flagged / SHOWS / MeshBasicMaterial[]
+  keyroom_door_exit / not flagged / SHOWS / MeshBasicMaterial[]
+
+AFTER: Key Room rows that show and are flagged: 0
+AFTER: Key Room meshes that show and are flagged: 0
+BEFORE: Key Room rows that show and are flagged: 4 ['keyroom.plain-stone-slab-doors-of-the-key-room', 'hands.in-the-hand-key', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece', 'ramp.wall-torches-in-holders']
+BEFORE: Key Room meshes that show and are flagged: ['keyroom_pedestal_mechanism', 'keyroom_bronze_key', 'keyroom_door_entry', 'keyroom_door_exit']
+
+AFTER, whole world (185 rows), rows with a showing flagged mesh, other units (not mine, for the judge):
+  ['burial', None, 'burial_dust_motes', 1, 1, 1, True]
+  ['front', None, 'front_canyon_exit_haze', 1, 1, 1, True]
+  ['ramp', None, 'ramp_day_shafts_baked', 1, 1, 1, True]
+  ['ramp', None, 'ramp_dust_motes', 1, 1, 1, True]
+  ['ramp', None, 'ramp_sun_highlights', 1, 1, 1, True]
+  ['treasury', 'ramp.wall-torches-in-holders', 'ramp.wall-torches-in-holders', 2, 2, 2, True]
+  ['treasury', None, 'treasury_dust_motes', 1, 1, 1, True]
+  ['world', None, 'escape_shader_warmup_driver', 1, 1, 1, True]
+  ['world', None, 'escape_staged_map_upload_driver', 1, 1, 1, True]
