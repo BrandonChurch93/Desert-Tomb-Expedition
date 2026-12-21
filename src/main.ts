@@ -14,7 +14,7 @@ import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
 import { bindDesktopControls } from './ui/desktop-controls';
-import { whyNoEnterVr } from './ui/xr-why';
+import { VR_NEEDS_CONTROLLERS, whyNoEnterVr } from './ui/xr-why';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -120,6 +120,17 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
     }
   });
   document.body.appendChild(btn);
+  // Beside the button: what a session needs, in one line, read before going in.
+  const needs = document.createElement('div');
+  needs.id = 'xr-needs';
+  needs.setAttribute('role', 'note');
+  needs.textContent = VR_NEEDS_CONTROLLERS;
+  Object.assign(needs.style, {
+    position: 'fixed', right: '14px', bottom: '58px', zIndex: '20', maxWidth: 'calc(100vw - 28px)', boxSizing: 'border-box',
+    padding: '6px 10px', background: 'rgba(20, 16, 12, 0.82)', color: '#F6EFE0', border: '1px solid rgba(246, 239, 224, 0.2)',
+    font: '13px/1.35 Georgia, "Times New Roman", serif', textAlign: 'right', pointerEvents: 'none',
+  });
+  document.body.appendChild(needs);
 }
 
 async function start() {

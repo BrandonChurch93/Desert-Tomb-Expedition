@@ -21,3 +21,6 @@ export function whyNoEnterVr(facts: XrFacts): string {
   if (!facts.supported) return 'No Enter VR button: this browser finds no VR headset.';
   return '';
 }
+
+/** Shown beside the Enter VR button: a tracked hand gives no stick, so it cannot walk the route (Ruling 538lz). */
+export const VR_NEEDS_CONTROLLERS = 'VR needs both controllers. Hand tracking alone cannot walk.';
