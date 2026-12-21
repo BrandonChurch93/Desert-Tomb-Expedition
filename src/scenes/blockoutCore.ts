@@ -2899,9 +2899,11 @@ export class BlockoutSceneCore {
         );
         this.escapeUnit.setRoomSandLevels?.(m.escapeSandLevelM);
         this.escapeUnit.setEscapeProgress(escapeProgress);
+        this.escapeUnit.setKingsToppled?.(m.escapeKingsToppled);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
+        this.escapeUnit.setKingsToppled?.(null);
       }
     }
 
@@ -2911,6 +2913,10 @@ export class BlockoutSceneCore {
         if (/^Heap of boulders where the door was/i.test(c.name)) {
           // Tomb front follows the walker and never shuts him in (kit/02-SUBJECT.md line 328).
           c.active = m.escapeActive && m.escapeTombFrontCollapseProgress >= 0.85;
+        } else if (/^Fallen king across the aisle/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 1;
+        } else if (/^King falling from the right/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 2;
         } else {
           c.active = m.escapeActive;
         }

@@ -146,6 +146,7 @@ export interface EscapeUnitResult {
   readonly getMapUploadPendingCount: () => number;
   readonly flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => void;
   readonly setEscapeProgress: (p: number) => void;
+  readonly setKingsToppled?: (count: number | null) => void;
   readonly setRoomSandLevels?: (levels: EscapeRoomSandLevelsM | null) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
@@ -259,6 +260,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
+  let kingsToppled: number | null = null;
   let roomSandLevels: EscapeRoomSandLevelsM | null = null;
   let active = options.initialActive ?? true;
   let lastTime = 0;
@@ -433,11 +435,17 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     materials.sandCurtain.opacity = 0.14 + 0.64 * progress;
 
     // 4. Toppling gallery king pivots smoothly from upright (0 deg) through 45 deg (p=0.5) to 76 deg (p=1)
+    // In live play (kingsToppled !== null), hold upright until m.escapeKingsToppled >= 2 so
+    // the topple and Gallery set-back reset match mechanisms.ts; standalone setEscapeProgress(p)
+    // leaves kingsToppled === null so fixed-view stills stay identical.
+    const kingTiltProgress =
+      kingsToppled === null ? progress : kingsToppled >= 2 ? Math.max(0.5, progress) : 0;
     const tiltDeg =
-      progress <= 0.5
-        ? ESCAPE_FALLING_KING.midTiltZDeg * (progress / 0.5)
+      kingTiltProgress <= 0.5
+        ? ESCAPE_FALLING_KING.midTiltZDeg * (kingTiltProgress / 0.5)
         : ESCAPE_FALLING_KING.midTiltZDeg +
-          (ESCAPE_FALLING_KING.maxTiltZDeg - ESCAPE_FALLING_KING.midTiltZDeg) * ((progress - 0.5) / 0.5);
+          (ESCAPE_FALLING_KING.maxTiltZDeg - ESCAPE_FALLING_KING.midTiltZDeg) *
+            ((kingTiltProgress - 0.5) / 0.5);
     geom.fallingKingMesh.rotation.z = -tiltDeg * DEG2RAD;
 
     // 5. Doorway boulder heap drops/rises into full seal as escapeProgress approaches 1
@@ -506,7 +514,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     geom.brokenLintelsMesh.visible =
       showDeepInterior && !pastCanyonMouth && !deepInteriorEscape && !outsideDoorway;
     geom.fallingKingMesh.visible = showDeepInterior;
-    geom.fallenKingMesh.visible = showDeepInterior;
+    const fallenKingVisible =
+      showDeepInterior && (kingsToppled === null || kingsToppled >= 1);
+    geom.fallenKingMesh.visible = fallenKingVisible;
+    if (geom.fallenKingMesh.userData.isStandIn !== false) {
+      const hollow = group.getObjectByName('escape_fallen_king_hollow');
+      if (hollow) hollow.visible = fallenKingVisible;
+    }
     for (const occludedOutside of [
       'escape_hero_broken_pillar_drums',
       'escape_hero_doorway_frame',
@@ -677,6 +691,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const setEscapeProgress = (p: number): void => {
     progress = clamp01(p);
+    kingsToppled = null;
+    applyState(lastTime);
+  };
+
+  const setKingsToppled = (count: number | null): void => {
+    kingsToppled = count === null ? null : Math.max(0, Math.floor(count));
     applyState(lastTime);
   };
 
@@ -999,6 +1019,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       stagedMapQueue?.flush(renderer);
     },
     setEscapeProgress,
+    setKingsToppled,
     setRoomSandLevels,
     setEyePosition,
     getEscapeProgress: () => progress,
