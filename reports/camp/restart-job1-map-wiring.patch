@@ -1,0 +1,107 @@
+diff --git a/src/scenes/blockout.ts b/src/scenes/blockout.ts
+index b899b76c..4ff09bdc 100644
+--- a/src/scenes/blockout.ts
++++ b/src/scenes/blockout.ts
+@@ -1261,6 +1261,9 @@ export class BlockoutScene {
+ 
+   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
+   syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = [], articulatedDesktop = false): void {
++    // Area 1 (camp): the loose map lies where the walk has it, or goes with the hand that holds it
++    this.campUnit.setMap(m.campMapLocation, m.campMapPosition, m.campMapYaw);
++
+     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
+     if (this.refs.tombDoorSlab) {
+       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - m.tombDoorOpenProgress * 3.2;
+diff --git a/src/scenes/mechanisms.ts b/src/scenes/mechanisms.ts
+index be468725..99cf6f57 100644
+--- a/src/scenes/mechanisms.ts
++++ b/src/scenes/mechanisms.ts
+@@ -3,12 +3,17 @@
+ 
+ import { SeededRandom } from '../core/random';
+ import type { Vec3 } from '../walk/state-table';
++import { CAMP_MAP_REST, type CampMapLocation } from '../world/camp/spec';
+ 
+ export type EscapeRoomId = 'burial' | 'gallery' | 'keyroom' | 'bridge' | 'pillars' | 'ramp' | 'outside';
+ 
+ export interface MechanismState {
+   // Area 1: Camp
+   campMapRead: boolean;
++  /** The loose map: where it is, the centre of its sheet, and its turn away from the pose it lies in on the table. */
++  campMapLocation: CampMapLocation;
++  campMapPosition: Vec3;
++  campMapYaw: number;
+   campClosedCratesOpened: number;
+ 
+   // Area 2: Tomb front & door seal
+@@ -369,6 +374,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
+ 
+   return {
+     campMapRead: false,
++    campMapLocation: 'table',
++    campMapPosition: [CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]],
++    campMapYaw: 0,
+     campClosedCratesOpened: 0,
+ 
+     doorSealBrushed: false,
+@@ -456,6 +464,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
+ export function cloneMechanismState(m: MechanismState): MechanismState {
+   return {
+     ...m,
++    campMapPosition: [...m.campMapPosition],
+     rampWallTorchesLit: [...m.rampWallTorchesLit],
+     mirrorsAligned: [...m.mirrorsAligned],
+     bladeAnglesRad: [...m.bladeAnglesRad],
+diff --git a/src/walk/live-step.ts b/src/walk/live-step.ts
+index 33e4097c..196025c3 100644
+--- a/src/walk/live-step.ts
++++ b/src/walk/live-step.ts
+@@ -3,6 +3,7 @@
+ // No wall clock and no chance: the state changes from the inputs alone.
+ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, type BoxCollider } from '../scenes/colliders';
+ import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
++import { campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
+ import {
+   ALL_TOOL_IDS,
+   IRON_TORCH_HOLDERS,
+@@ -154,6 +155,11 @@ export function stepLiveTicks(
+     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
+     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
+     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
++    // The loose map goes with the hand that holds it (kit/09 item 11: no message, not needed to finish).
++    carryCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, colliders, {
++      bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
++      segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
++    });
+     afterEachLiveTick?.();
+   }
+   return steps;
+@@ -188,6 +194,16 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
+         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
+       if (d < bestDist) { bestDist = d; bestId = id; }
+     }
++    // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
++    // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
++    const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
++      (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
++      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
++    if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, bestId ? bestDist : Number.POSITIVE_INFINITY, by) &&
++        takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
++      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
++      return { action: 'pickup_map', detail: 'Picked up map' };
++    }
+     if (bestId) {
+       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
+         sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active' });
+@@ -450,6 +466,11 @@ export function dropHeldLive(
+     ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))
+     : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
+       ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
++  const mapDrop = dropCampMap(s.mechanisms, s.walker, colliders, {
++    bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
++    segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
++  }, by);
++  if (mapDrop) return mapDrop;
+   if (!held) return { action: 'none', detail: 'No tool held' };
+ 
+   let result = { action: 'drop', detail: `Dropped ${held}` };

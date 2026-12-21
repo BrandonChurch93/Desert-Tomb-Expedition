@@ -191,6 +191,15 @@ export const CAMP_MAP_TABLE: BoxSolidSpec = {
   turnYDeg: 8.2,
 };
 
+/** Where the loose map can be: in its place or elsewhere on the table, in a hand, on the floor, or lost down the bridge shaft. */
+export type CampMapLocation = 'table' | 'main_hand' | 'other_hand' | 'ground' | 'out_of_reach';
+/** Centre of the flat map sheet where it lies in `camp_hero.glb` (read from the model's own points). */
+export const CAMP_MAP_REST: readonly [number, number, number] = [23.926, -0.442, 52.515];
+/** The sheet's long side on the table is turned with the table. */
+export const CAMP_MAP_REST_TURN_RAD = (CAMP_MAP_TABLE.turnYDeg * Math.PI) / 180;
+/** A carried map's far edge is tipped up toward the eye by this much. */
+export const CAMP_MAP_HELD_TILT_RAD = (50 * Math.PI) / 180;
+
 /** Lit oil lamp on map table from world/layout.json Area 1 solids[9] & fires[0]. */
 export const CAMP_OIL_LAMP = {
   id: 'oil_lamp',

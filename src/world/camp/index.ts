@@ -20,10 +20,15 @@ import {
   CAMP_BUDGET,
   CAMP_DEFAULT_SEED,
   CAMP_LIGHT_SPEC,
+  CAMP_MAP_HELD_TILT_RAD,
+  CAMP_MAP_REST,
+  CAMP_MAP_REST_TURN_RAD,
   CAMP_OIL_LAMP,
   CAMP_UNIT,
+  type CampMapLocation,
   type CampTier,
 } from './spec';
+import { splitFlatSheet } from './mapSheet';
 import { createCampTextureAtlas } from './textures';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from './loader';
 
@@ -47,6 +52,15 @@ export interface CampBudgetStats {
 export interface CampUnitResult {
   readonly group: THREE.Group;
   readonly update: (t: number) => void;
+  /**
+   * Shows the map where the walk has it: in its place on the table, laid elsewhere on the table,
+   * carried in a hand, or lying on the floor. `yaw` is its turn away from the pose it lies in on the table.
+   */
+  readonly setMap: (
+    location: CampMapLocation,
+    position: readonly [number, number, number],
+    yaw: number,
+  ) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => CampBudgetStats;
   readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
@@ -234,14 +248,27 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     true,
     true,
   );
+  // The flat sheet is parted from the two rolled maps it is merged with, so it alone can leave the table.
+  const stagedSplit = splitFlatSheet(tableProps.parchment);
   const parchmentMesh = tagCampMesh(
-    tableProps.parchment,
+    stagedSplit ? stagedSplit.rest : tableProps.parchment,
     materials.parchmentMap,
     'camp_parchment_maps',
     'camp.map-laid-flat-on-the-table',
     true,
     true,
   );
+  const mapSheetMesh = stagedSplit
+    ? tagCampMesh(
+        stagedSplit.sheet,
+        materials.parchmentMap,
+        'camp_map_sheet',
+        'camp.map-laid-flat-on-the-table',
+        true,
+        true,
+      )
+    : null;
+  if (mapSheetMesh && stagedSplit) mapSheetMesh.position.copy(stagedSplit.centre);
   const journalLeatherMesh = tagCampMesh(
     tableProps.journalLeather,
     materials.journalLeather,
@@ -358,6 +385,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     hazeMesh,
     motesMesh,
   ];
+  if (mapSheetMesh) meshes.push(mapSheetMesh);
   for (const m of meshes) {
     group.add(m);
   }
@@ -501,6 +529,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     crates.goldBoss,
     tableProps.tableWood,
     tableProps.parchment,
+    ...(stagedSplit ? [stagedSplit.sheet, stagedSplit.rest] : []),
     tableProps.journalLeather,
     tableProps.journalPages,
     tableProps.stones,
@@ -514,6 +543,46 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   let disposed = false;
   let loadedHero: LoadedCampHeroUnit | null = null;
+
+  // The map sheet that moves: the staged one until the drawn model has loaded, then the drawn one.
+  const heroSplitGeometries: THREE.BufferGeometry[] = [];
+  let movingSheet: { mesh: THREE.Mesh; rest: THREE.Vector3 } | null =
+    mapSheetMesh && stagedSplit ? { mesh: mapSheetMesh, rest: stagedSplit.centre.clone() } : null;
+  let mapLocation: CampMapLocation = 'table';
+  const mapPosition = new THREE.Vector3(CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]);
+  let mapYaw = 0;
+  const MAP_UP = new THREE.Vector3(0, 1, 0);
+  const MAP_ACROSS = new THREE.Vector3(1, 0, 0);
+  const mapTip = new THREE.Quaternion();
+  const applyMap = (): void => {
+    if (!movingSheet) return;
+    const { mesh, rest } = movingSheet;
+    const atRest = mapLocation === 'table' &&
+      mapPosition.x === CAMP_MAP_REST[0] && mapPosition.y === CAMP_MAP_REST[1] && mapPosition.z === CAMP_MAP_REST[2];
+    if (atRest) {
+      mesh.position.copy(rest);
+      mesh.rotation.set(0, 0, 0);
+    } else {
+      mesh.position.copy(mapPosition);
+      const held = mapLocation === 'main_hand' || mapLocation === 'other_hand';
+      // Lying, it is flat. Carried, its far edge is tipped up toward the eye, about its own long side:
+      // undo the turn it lies at on the table, tip, then turn to the walker.
+      mesh.quaternion.setFromAxisAngle(MAP_UP, mapYaw + CAMP_MAP_REST_TURN_RAD);
+      if (held) mesh.quaternion.multiply(mapTip.setFromAxisAngle(MAP_ACROSS, CAMP_MAP_HELD_TILT_RAD));
+      mesh.quaternion.multiply(mapTip.setFromAxisAngle(MAP_UP, -CAMP_MAP_REST_TURN_RAD));
+    }
+    mesh.visible = mapLocation !== 'out_of_reach';
+  };
+  const setMap = (
+    location: CampMapLocation,
+    position: readonly [number, number, number],
+    yaw: number,
+  ): void => {
+    mapLocation = location;
+    mapPosition.set(position[0], position[1], position[2]);
+    mapYaw = Number.isFinite(yaw) ? yaw : 0;
+    applyMap();
+  };
   const REPLACED_STANDIN_NAMES = new Set([
     'camp_sand_ground',
     'camp_red_rock_cliffs',
@@ -542,7 +611,24 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
                 obj.visible = false;
               }
             });
+            // The drawn model's flat sheet takes over from the staged one as the sheet that moves.
+            const heroMaps = hero.meshesByName.get('camp_parchment_map_hero');
+            const heroSplit = heroMaps ? splitFlatSheet(heroMaps.geometry) : null;
+            if (heroMaps && heroSplit) {
+              const rolled = new THREE.Mesh(heroSplit.rest, heroMaps.material);
+              rolled.name = 'camp_rolled_maps_hero';
+              rolled.castShadow = heroMaps.castShadow;
+              rolled.receiveShadow = heroMaps.receiveShadow;
+              rolled.userData = { ...heroMaps.userData };
+              (heroMaps.parent ?? hero.group).add(rolled);
+              heroMaps.geometry = heroSplit.sheet;
+              heroMaps.position.copy(heroSplit.centre);
+              heroSplitGeometries.push(heroSplit.sheet, heroSplit.rest);
+              if (mapSheetMesh) mapSheetMesh.visible = false;
+              movingSheet = { mesh: heroMaps, rest: heroSplit.centre.clone() };
+            }
             group.add(hero.group);
+            applyMap();
             return hero;
           })
           .catch((err) => {
@@ -554,6 +640,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const dispose = (): void => {
     disposed = true;
     loadedHero?.dispose();
+    for (const g of heroSplitGeometries) g.dispose();
     for (const g of geometries) {
       g.dispose();
     }
@@ -564,6 +651,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   return {
     group,
     update,
+    setMap,
     dispose,
     getBudgetStats: () => stats,
     assetsReady,

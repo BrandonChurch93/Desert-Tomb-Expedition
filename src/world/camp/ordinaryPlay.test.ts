@@ -29,7 +29,7 @@ function walkTo(sim: WalkSimulation, x: number, z: number, stopM: number, maxTic
 }
 
 describe('dig camp, ordinary play from the start: what each press does', () => {
-  it('the three tools are taken from the open crate and the torch is lit at the lamp; the map and the closed crates answer nothing', () => {
+  it('the three tools are taken from the open crate and the torch is lit at the lamp; what the map and the closed crates answer is printed', () => {
     const sim = new WalkSimulation(config.seed, config.clock.tickHz);
     const s = sim.state;
     const w = s.walker;
@@ -50,7 +50,7 @@ describe('dig camp, ordinary play from the start: what each press does', () => {
       taken.push(`${r.action}: ${r.detail}`);
       stepLiveTicks(fresh, colliders as BoxCollider[], live, { forward: 0, right: 0, turn: 0, run: false }, 30);
     }
-    say(`three presses at the crate: ${taken.join('; ')}; then: ${(['torch', 'prybar', 'disc'] as const).map((k) => `${k} ${t.tools.inventory[k].location}`).join(', ')}; messages shown: ${t.tools.messages?.length ?? 'n/a'}`);
+    say(`three presses at the crate: ${taken.join('; ')}; then: ${(['torch', 'prybar', 'disc'] as const).map((k) => `${k} ${t.tools.inventory[k].location}`).join(', ')}; messages shown: ${t.tools.activeMessages.length}`);
     for (const k of ['torch', 'prybar', 'disc'] as const) expect(t.tools.inventory[k].everPickedUp).toBe(true);
 
     // the lamp on the map table
