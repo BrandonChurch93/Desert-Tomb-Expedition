@@ -1,0 +1,86 @@
+WALK A: set-back and reset
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  press -> take_key (Took tomb key — room trap triggered)
+  after the key: torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.001 doorDrop 0.017
+  set-back after 20 s: tick 11246 area 6 at [0.00, -3.50, -65.00] state keyroom_entry set-backs 1
+  torches [false,false] keyTaken false trap false dropped false lockedOpen false jammed false ceilingDrop 0.000 doorDrop 0.000
+  tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:pedestal mask:sarcophagus; key at [-0.6,-2.46,-68]
+  last set-back: ["healthBar","gameOver","flashRemainingSeconds","lastSetBack","setBackCount","fallingPieceHits"]
+  walked back in: true
+  press -> take_key (Took tomb key — room trap triggered)
+  second take: take_key; torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.001 doorDrop 0.017
+  press -> jam_gears (Jammed key room gears with pry bar)
+  jam: jam_gears; torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.074 doorDrop 0.000; tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  left to the gallery: true; tick 11973 area 7 at [-0.00, -3.50, -71.40] state keyroom_unlocked set-backs 1
+  and back out by the entry door: true; tick 12286 area 5 at [-0.00, -3.50, -64.62] state keyroom_unlocked set-backs 1
+WALK B: the key taken from the bridge side of the entry slab
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  at z -64.58 (area 5), 3.48 m from the key
+  press -> none (Nothing within reach)
+  at z -64.77 (area 5), 3.29 m from the key
+  press -> none (Nothing within reach)
+  at z -64.99 (area 5), 3.07 m from the key
+  press -> take_key (Took tomb key — room trap triggered)
+  torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.001 doorDrop 0.017; tick 9990 area 6 at [0.00, -3.50, -64.99] state keyroom_trap_active set-backs 0
+  NO WAY FOUND to [0, -66.5]: tick 10225 area 6 at [0.00, -3.50, -65.50] state keyroom_trap_active set-backs 0
+  can walk in after the slabs drop: false; tick 10225 area 6 at [0.00, -3.50, -65.50] state keyroom_trap_active set-backs 0; prompts []
+  press -> none (Nothing within reach)
+  press outside: none
+  set-back after 16.083333333333332 s more: tick 11190 area 6 at [0.00, -3.50, -65.00] state keyroom_entry set-backs 1; torches [false,false] keyTaken false trap false dropped false lockedOpen false jammed false ceilingDrop 0.000 doorDrop 0.000
+WALK C: the key taken from under the entry slab
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  tick 10028 area 6 at [0.00, -3.50, -65.83] state bridge_extended set-backs 0
+  press -> take_key (Took tomb key — room trap triggered)
+  torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.057 doorDrop 1.000; tick 10119 area 6 at [0.00, -3.50, -65.83] state keyroom_trap_active set-backs 0
+  can step into the room: true; tick 10152 area 6 at [0.00, -3.50, -66.89] state keyroom_trap_active set-backs 0
+  NO WAY FOUND to [0, -64.5]: tick 10305 area 6 at [0.00, -3.50, -66.20] state keyroom_trap_active set-backs 0
+  can step out to the ledge: false; tick 10305 area 6 at [0.00, -3.50, -66.20] state keyroom_trap_active set-backs 0
+  set-back after 15.4 s more: tick 11229 area 6 at [0.00, -3.50, -65.00] state keyroom_entry set-backs 1; torches [false,false] keyTaken false trap false dropped false lockedOpen false jammed false ceilingDrop 0.000 doorDrop 0.000
+WALK D1: pry bar dropped on the far ledge before going in
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  drop -> drop (Dropped prybar)
+  tools torch:other_hand(lit) prybar:ground disc:rides_at brush:rides_at key:pedestal mask:sarcophagus; bar at [0,-3.42,-64.85]
+  press -> take_key (Took tomb key — room trap triggered)
+  torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.001 doorDrop 0.017; tools torch:other_hand(lit) prybar:ground disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  prompts ["E: Jam gears with pry bar"]
+  press -> jam_gears_blocked (Missing: prybar)
+  jam without the bar: jam_gears_blocked
+  set-back after 18.233333333333334 s: tick 11278 area 6 at [0.00, -3.50, -65.00] state keyroom_entry set-backs 1; torches [false,false] keyTaken false trap false dropped false lockedOpen false jammed false ceilingDrop 0.000 doorDrop 0.000; tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:pedestal mask:sarcophagus; bar at [0,-2.6,-65]
+  press -> take_key (Took tomb key — room trap triggered)
+  press at the set-back place: take_key; tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  NO WAY FOUND to [0, -67]: tick 11424 area 6 at [0.00, -3.50, -65.50] state keyroom_trap_active set-backs 1
+  press -> none (Nothing within reach)
+  press -> none (Nothing within reach)
+  press -> none (Nothing within reach)
+  NO WAY FOUND to [-1.5, -68.4]: tick 11591 area 6 at [-0.40, -3.50, -65.50] state keyroom_trap_active set-backs 1
+  press -> none (Nothing within reach)
+  NO WAY FOUND to [0, -69.5]: tick 12448 area 6 at [-0.01, -3.50, -65.50] state keyroom_trap_active set-backs 1
+  second try: jam none; torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.346 doorDrop 1.000; left false
+WALK D2: pry bar dropped on the room floor, then the key taken
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  drop -> drop (Dropped prybar)
+  tools torch:other_hand(lit) prybar:ground disc:rides_at brush:rides_at key:pedestal mask:sarcophagus; bar at [1.68,-3.42,-67.23]
+  press -> take_key (Took tomb key — room trap triggered)
+  torches [false,false] keyTaken true trap true dropped true lockedOpen false jammed false ceilingDrop 0.001 doorDrop 0.017; tools torch:other_hand(lit) prybar:ground disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  press -> pickup (Picked up prybar)
+  press at the gears with the bar on the floor: pickup; tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  press -> jam_gears (Jammed key room gears with pry bar)
+  next press: jam_gears; torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.050 doorDrop 0.000; tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+WALK D3: pry bar dropped down the shaft from the far ledge
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  NO WAY FOUND to [1.2, -63.2]: tick 10070 area 5 at [0.38, -3.50, -57.57] state bridge_near_ledge set-backs 1
+  tick 10076 area 5 at [0.40, -3.50, -57.70] state bridge_near_ledge set-backs 1 yaw -0.16
+  drop -> drop (Dropped prybar)
+  tools torch:other_hand(lit) prybar:ground disc:rides_at brush:rides_at key:pedestal mask:sarcophagus; bar at [0.52,-3.42,-58.44]
+  12 s later: tools torch:other_hand(lit) prybar:ground disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  went round to [0, -67] in 594 ticks
+  press -> take_key (Took tomb key — room trap triggered)
+  press -> jam_gears (Jammed key room gears with pry bar)
+  jam: jam_gears; tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  set-back after -1 s: tick 15098 area 6 at [-1.33, -3.50, -67.93] state keyroom_unlocked set-backs 2; torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.067 doorDrop 0.000; tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:rides_at mask:sarcophagus

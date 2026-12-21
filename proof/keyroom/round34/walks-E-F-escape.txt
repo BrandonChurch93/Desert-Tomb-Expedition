@@ -1,0 +1,35 @@
+WALK E: Dig Camp to the mask, then the escape back through the key room
+  reached the far ledge from Dig Camp: true; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0; set-backs on the way 0
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  press -> take_key (Took tomb key — room trap triggered)
+  press -> jam_gears (Jammed key room gears with pry bar)
+  jam: jam_gears
+  torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.074 doorDrop 0.000
+  out to the gallery: true; tick 10596 area 7 at [-0.00, -3.50, -71.38] state keyroom_unlocked set-backs 0
+  NO WAY FOUND to [0, -85]: tick 11325 area 7 at [-0.00, -3.50, -84.55] state keyroom_unlocked set-backs 0
+  went round to [0, -94.9] in 622 ticks
+  scorpion emerged false at [-2.3,-2.9,-103.4]; tick 11947 area 7 at [-0.00, -3.50, -94.62] state keyroom_unlocked set-backs 0
+  scorpion defeated true after 4 strikes, set-backs so far 0; tick 12132 area 7 at [-0.21, -3.50, -95.23] state gallery_scorpion_defeated set-backs 0
+  burial: tick 12584 area 8 at [-0.20, -3.50, -105.02] state gallery_scorpion_defeated set-backs 0; prompts ["E: Light oil channel","E: Unlock sarcophagus"]
+  press -> light_burial_oil (Lit burial chamber oil channel)
+  at the sarcophagus: tick 13157 area 8 at [-0.05, -3.50, -107.00] state burial_lit set-backs 0; prompts ["E: Unlock sarcophagus"]
+  press -> unlock_sarcophagus (Unlocked sarcophagus with tomb key)
+  press -> push_sarcophagus_lid (Pushed open sarcophagus lid)
+  unlocked true lid 1.00; prompts []
+  press -> lift_mask (Lifted golden burial mask — escape begins)
+  mask lifted true escape true; tick 13940 area 9 at [-0.05, -3.50, -107.00] state escape_burial_start set-backs 0; tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:rides_at mask:main_hand
+  NO WAY FOUND to [0, -90]: tick 14594 area 7 at [-0.00, -3.50, -90.70] state escape_gallery_run set-backs 0
+  leg to [0, -90] not finished; tick 14594 area 7 at [-0.00, -3.50, -90.70] state escape_gallery_run set-backs 0; furthest gallery
+  went round to [0, -72] in 564 ticks
+  at the gallery end of the key room: tick 15158 area 7 at [-0.25, -3.50, -72.16] state escape_gallery_run set-backs 0; furthest gallery; set-backs in the escape 0
+  torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.074 doorDrop 0.000; sand {"burial":0.10643333333333355,"gallery":0.45,"keyroom":0,"bridge":0,"pillars":0,"ramp":0}
+  through the key room: true in 2.85 s; tick 15329 area 5 at [0.00, -3.50, -64.76] state escape_gallery_run set-backs 0; furthest bridge
+  torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.074 doorDrop 0.000; sand {"burial":0.10643333333333355,"gallery":0.45,"keyroom":0.03833333333333335,"bridge":0.002,"pillars":0,"ramp":0}; set-backs in the escape 0
+WALK F: the same walk, then standing in the key room in the escape
+WALK F: the same walk, then standing in the key room in the escape
+  NO WAY FOUND to [0, -90]: tick 14594 area 7 at [-0.00, -3.50, -90.70] state escape_gallery_run set-backs 0
+  went round to [0, -72] in 564 ticks
+  standing in the key room: tick 15250 area 6 at [0.00, -3.50, -68.18] state escape_gallery_run set-backs 0; furthest keyroom; sand {"burial":0.10643333333333355,"gallery":0.45,"keyroom":0.014333333333333326,"bridge":0,"pillars":0,"ramp":0}
+  set-back after 18.6 s: tick 16366 area 9 at [0.00, -3.50, -70.00] state escape_keyroom_start set-backs 1; last {"id":"sb_escape_keyroom","cause":"the rising sand in the escape: the key room","unit":"escape","cue":"U04","returnCue":"U06","fromStateId":"escape_keyroom_run","returnStateId":"escape_keyroom_start","setBackPosition":[0,-3.5,-70],"tick":16366}
+  torches [false,false] keyTaken true trap false dropped true lockedOpen true jammed true ceilingDrop 0.074 doorDrop 0.000; sand {"burial":0.10643333333333355,"gallery":0.45,"keyroom":0,"bridge":0,"pillars":0,"ramp":0}
+  then out by the entry door: true; tick 16486 area 5 at [0.00, -3.50, -64.80] state escape_keyroom_start set-backs 1; furthest bridge

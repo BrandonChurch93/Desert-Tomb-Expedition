@@ -1,0 +1,269 @@
+// Job 1 proof (Dec 21): a live walk from Dig Camp through the key room with the visitor's inputs only.
+// Inputs used: the move input of a tick (forward + look yaw) and the press (interactLive). No state is seeded.
+// The solids are the layout's own (buildLayoutColliders) and are kept in step with the doors the way
+// src/scenes/blockoutCore.ts does it (lines 2909-2937, copied below; deferred groups taken as ready).
+import { describe, it, expect } from 'vitest';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { WalkSimulation } from '../../walk/simulation';
+import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks } from '../../walk/live-step';
+import { buildLayoutColliders, KEY_ROOM_SLABS, keyRoomSlabCentreY, resolveHorizontalCollision, floorHeightAt, fallsIntoBridgeShaft } from '../../scenes/colliders';
+import * as collidersMod from '../../scenes/colliders';
+
+const cfg = JSON.parse(readFileSync(new URL('../../../config/showcase.json', import.meta.url), 'utf8'));
+const n = liveNumbers(cfg);
+const log: string[] = [];
+const say = (t: string) => { log.push(t); };
+
+function make() {
+  const sim = new WalkSimulation(cfg.seed);
+  const colliders = buildLayoutColliders();
+  const s = sim.state;
+  const sync = () => {
+    const m: any = s.mechanisms;
+    for (const c of colliders as any[]) {
+      if (c.escapeOnly) {
+        if (/^Heap of boulders where the door was/i.test(c.name)) c.active = m.escapeActive && m.escapeTombFrontCollapseProgress >= 0.85;
+        else c.active = m.escapeActive;
+      } else if (c.areaId === '2' && (/^Door slab with the socket ring/i.test(c.name) || /^Socket ring on the door slab/i.test(c.name))) {
+        c.active = m.tombDoorOpenProgress < 0.85;
+      } else if (c.areaId === '4' && /^Far door leaf/i.test(c.name)) {
+        c.active = m.pillarsFarDoorOpenProgress < 0.85;
+      } else if (c.areaId === '6' && (/^Entry door slab/i.test(c.name) || /^Far door slab/i.test(c.name))) {
+        const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
+        if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
+        c.active = true;
+      }
+    }
+    (collidersMod as any).syncBridgeBladeColliders?.(colliders, m.bladeAnglesRad, m.bladeFallen);
+  };
+  sync();
+  const where = () => `tick ${s.tick} area ${s.areaId} at [${s.walker.x.toFixed(2)}, ${s.walker.y.toFixed(2)}, ${s.walker.z.toFixed(2)}] state ${s.stateId} set-backs ${s.danger.setBackCount}`;
+  const inv = () => Object.entries(s.tools.inventory).map(([k, v]: any) => `${k}:${v.location}${k === 'torch' ? (v.lit ? '(lit)' : '(unlit)') : ''}`).join(' ');
+  /** Walks straight at a place by holding forward and looking at it. Returns true when reached. */
+  const straight = (x: number, z: number, opt: { tol?: number; maxTicks?: number; run?: boolean; quiet?: boolean } = {}): boolean => {
+    const tol = opt.tol ?? 0.12, max = opt.maxTicks ?? 3600;
+    let best = Infinity, sinceBest = 0;
+    for (let i = 0; i < max; i++) {
+      const dx = x - s.walker.x, dz = z - s.walker.z;
+      const d = Math.hypot(dx, dz);
+      if (d <= tol) return true;
+      if (d < best - 1e-4) { best = d; sinceBest = 0; } else sinceBest += 1;
+      if (sinceBest > 120) { if (!opt.quiet) say(`  STOPPED short of [${x}, ${z}] by ${d.toFixed(2)} m: ${where()}`); return false; }
+      const want = Math.atan2(-dx, -dz);
+      stepLiveTicks(sim, colliders, n, { forward: 1, right: 0, turn: 0, run: Boolean(opt.run), yawDelta: want - s.walker.yaw }, 1, sync);
+      sync();
+    }
+    if (!opt.quiet) say(`  TIMED OUT going to [${x}, ${z}]: ${where()}`);
+    return false;
+  };
+  /** True where the walker's body can stand: the solids do not push it and it is not over the open shaft. */
+  const free = (x: number, z: number): boolean => {
+    const y = floorHeightAt(x, z);
+    const r = resolveHorizontalCollision(x, y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
+    if (Math.abs(r.x - x) > 1e-6 || Math.abs(r.z - z) > 1e-6) return false;
+    return !fallsIntoBridgeShaft(x, z, (s.mechanisms as any).bridgeSwingProgress, 0);
+  };
+  /** A way round the solids, found the way a visitor finds it by eye: a search over standing places 0.2 m apart. */
+  const wayRound = (x: number, z: number): Array<[number, number]> | null => {
+    const G = 0.2, pad = 8;
+    const x0 = Math.min(s.walker.x, x) - pad, z0 = Math.min(s.walker.z, z) - pad;
+    const W = Math.ceil((Math.abs(s.walker.x - x) + 2 * pad) / G) + 1, H = Math.ceil((Math.abs(s.walker.z - z) + 2 * pad) / G) + 1;
+    const ci = (px: number) => Math.round((px - x0) / G), cj = (pz: number) => Math.round((pz - z0) / G);
+    const si = ci(s.walker.x), sj = cj(s.walker.z), gi = ci(x), gj = cj(z);
+    const okCache = new Int8Array(W * H);
+    const ok = (i: number, j: number): boolean => {
+      if (i < 0 || j < 0 || i >= W || j >= H) return false;
+      const k2 = j * W + i;
+      if ((i === si && j === sj) || (i === gi && j === gj)) return true;
+      if (okCache[k2] === 0) okCache[k2] = free(x0 + i * G, z0 + j * G) ? 1 : 2;
+      return okCache[k2] === 1;
+    };
+    const g = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), closed = new Uint8Array(W * H);
+    const open: Array<[number, number]> = [];
+    const h = (i: number, j: number) => Math.hypot(i - gi, j - gj);
+    g[sj * W + si] = 0; open.push([h(si, sj), sj * W + si]);
+    while (open.length) {
+      let bi = 0; for (let q = 1; q < open.length; q++) if (open[q][0] < open[bi][0]) bi = q;
+      const [, cur] = open.splice(bi, 1)[0];
+      if (closed[cur]) continue; closed[cur] = 1;
+      const i = cur % W, j = (cur - i) / W;
+      if (i === gi && j === gj) {
+        const pts: Array<[number, number]> = [];
+        for (let c = cur; c !== -1; c = from[c]) pts.push([x0 + (c % W) * G, z0 + Math.floor(c / W) * G]);
+        pts.reverse(); pts[pts.length - 1] = [x, z];
+        return pts;
+      }
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const ni = i + di, nj = j + dj;
+        if (!ok(ni, nj)) continue;
+        if (di && dj && (!ok(i + di, j) || !ok(i, j + dj))) continue;
+        const nk = nj * W + ni, cost = g[cur] + Math.hypot(di, dj);
+        if (cost < g[nk]) { g[nk] = cost; from[nk] = cur; open.push([cost + h(ni, nj), nk]); }
+      }
+    }
+    return null;
+  };
+  /** Walks to a place: straight if the way is clear, else round the solids. */
+  const go = (x: number, z: number, opt: { tol?: number; maxTicks?: number; run?: boolean } = {}): boolean => {
+    const startTick = s.tick;
+    if (straight(x, z, { ...opt, quiet: true })) return true;
+    const pts = wayRound(x, z);
+    if (!pts) { say(`  NO WAY FOUND to [${x}, ${z}]: ${where()}`); return false; }
+    for (let q = 1; q < pts.length; q++) {
+      const last = q === pts.length - 1;
+      if (!straight(pts[q][0], pts[q][1], { tol: last ? (opt.tol ?? 0.12) : 0.1, maxTicks: 600, run: opt.run, quiet: true })) {
+        say(`  STOPPED on the way round to [${x}, ${z}] at step ${q} of ${pts.length - 1}: ${where()}`);
+        return false;
+      }
+    }
+    say(`  went round to [${x}, ${z}] in ${s.tick - startTick} ticks`);
+    return true;
+  };
+  const wait = (seconds: number) => { for (let i = 0; i < Math.round(seconds * n.tickHz); i++) { stepLiveTicks(sim, colliders, n, { forward: 0, right: 0, turn: 0, run: false }, 1, sync); sync(); } };
+  const press = (): string => { const r = interactLive(sim, n); sync(); say(`  press -> ${r.action} (${r.detail})`); return r.action; };
+  const drop = (): string => { const r = dropHeldLive(sim, colliders, n); sync(); say(`  drop -> ${r.action} (${r.detail})`); return r.action; };
+  const prompts = () => liveInteractionPrompts(s, n.eyeHeightM).map((p) => p.text);
+  return { sim, s, colliders, go, straight, wait, press, drop, prompts, where, inv, sync };
+}
+
+
+/** The walk from Dig Camp to the far ledge of the blade bridge, by the visitor's inputs only. */
+function toFarLedge(k: ReturnType<typeof make>, quiet = true): boolean {
+  const { s, go, wait, press } = k;
+  const mark = log.length;
+  let ok = go(22.987, 54.946);
+  for (let i = 0; i < 8; i++) if (press() !== 'pickup') break;
+  ok = go(24.795, 52.949) && ok; press();
+  ok = go(4.589, 28.553) && go(0, 22) && go(0, 10) && go(0, 7) && go(0, 1.1, { tol: 0.4 }) && ok; press(); wait(14);
+  ok = go(0, 0) && go(1, -4.961) && go(0.45, -6.549) && go(-0.9, -7.789) && go(-1.5, -14.884) && go(1.5, -19.846) && ok;
+  ok = go(0, -28) && go(-1.9, -29.6) && ok; press(); wait(10);
+  go(1.4, -32.037, { tol: 0.6 }); press(); wait(2);
+  go(-1.267, -37.696, { tol: 0.6 }); press(); wait(2);
+  go(1.4, -38.082, { tol: 0.6 }); press(); wait(2);
+  go(0, -51.0, { tol: 0.4 }); press(); wait(6);
+  ok = go(0, -53) && go(0, -55, { tol: 0.2 }) && go(-1.75, -55.2, { tol: 0.6 }) && ok; press(); wait(7);
+  go(1.8, -55.4, { tol: 0.6 }); press(); wait(11);
+  go(0, -56);
+  let crossed = false;
+  for (let a = 0; a < 12 && !crossed; a++) { crossed = go(0, -63.5, { tol: 0.2, maxTicks: 1200 }); if (!crossed) wait(0.5 + a * 0.37); }
+  if (quiet) log.length = mark;
+  say(`  reached the far ledge from Dig Camp: ${ok && crossed}; ${k.where()}; set-backs on the way ${s.danger.setBackCount}`);
+  say(`  tools ${k.inv()}`);
+  return ok && crossed;
+}
+const room = (m: any) => `torches ${JSON.stringify(m.keyRoomWallTorchesLit)} keyTaken ${m.keyTaken} trap ${m.keyRoomTrapActive} dropped ${m.keyRoomDoorsDropped} lockedOpen ${m.keyRoomDoorsLockedOpen} jammed ${m.keyRoomGearsJammed} ceilingDrop ${Number(m.keyRoomCeilingDropM).toFixed(3)} doorDrop ${Number(m.keyRoomDoorDropProgress).toFixed(3)}`;
+/** Waits until a set-back or the given seconds; returns seconds waited to the set-back, or -1. */
+function waitSetBack(k: ReturnType<typeof make>, maxS: number): number {
+  const c0 = k.s.danger.setBackCount, t0 = k.s.tick;
+  for (let i = 0; i < maxS * n.tickHz; i++) { k.wait(1 / n.tickHz); if (k.s.danger.setBackCount !== c0) return (k.s.tick - t0) / n.tickHz; }
+  return -1;
+}
+
+describe('job 1: live walks from Dig Camp through the key room', () => {
+  it('A: takes the key and waits: the ceiling set-back, the reset, then takes it again and jams', () => {
+    const k = make(); const { s, go, wait, press } = k; const m: any = s.mechanisms;
+    say('WALK A: set-back and reset');
+    toFarLedge(k);
+    go(0, -66.3); press();
+    say(`  after the key: ${room(m)}`);
+    const t = waitSetBack(k, 60);
+    say(`  set-back after ${t} s: ${k.where()}`);
+    say(`  ${room(m)}`);
+    say(`  tools ${k.inv()}; key at ${JSON.stringify(s.tools.positions.key)}`);
+    say(`  last set-back: ${JSON.stringify((s.danger as any).setBacks?.slice(-1) ?? (s.danger as any).history?.slice(-1) ?? Object.keys(s.danger))}`);
+    wait(2);
+    const back = go(0, -66.3); say(`  walked back in: ${back}`);
+    const a = press(); say(`  second take: ${a}; ${room(m)}`);
+    go(-1.5, -68.4, { tol: 0.5 }); const j = press();
+    wait(4);
+    say(`  jam: ${j}; ${room(m)}; tools ${k.inv()}`);
+    const out = go(0, -69.5) && go(0, -71.5);
+    say(`  left to the gallery: ${out}; ${k.where()}`);
+    const backOut = go(0, -69.5) && go(0, -66) && go(0, -64.5);
+    say(`  and back out by the entry door: ${backOut}; ${k.where()}`);
+  });
+
+  it('B: takes the key from outside the entry slab', () => {
+    const k = make(); const { s, go, wait, press } = k; const m: any = s.mechanisms;
+    say('WALK B: the key taken from the bridge side of the entry slab');
+    toFarLedge(k);
+    for (const z of [-64.6, -64.8, -65.0, -65.2, -65.4]) {
+      go(0, z, { tol: 0.03 });
+      const d = Math.hypot(s.tools.positions.key[0] - s.walker.x, s.tools.positions.key[2] - s.walker.z);
+      say(`  at z ${s.walker.z.toFixed(2)} (area ${s.areaId}), ${d.toFixed(2)} m from the key`);
+      const a = press();
+      if (a === 'take_key') break;
+    }
+    say(`  ${room(m)}; ${k.where()}`);
+    wait(1.5);
+    const inside = go(0, -66.5, { maxTicks: 600 });
+    say(`  can walk in after the slabs drop: ${inside}; ${k.where()}; prompts ${JSON.stringify(k.prompts())}`);
+    const a2 = press(); say(`  press outside: ${a2}`);
+    const t = waitSetBack(k, 60);
+    say(`  set-back after ${t} s more: ${k.where()}; ${room(m)}`);
+  });
+
+  it('C: takes the key standing under the entry slab', () => {
+    const k = make(); const { s, go, wait, press } = k; const m: any = s.mechanisms;
+    say('WALK C: the key taken from under the entry slab');
+    toFarLedge(k);
+    go(0, -65.85, { tol: 0.03 });
+    say(`  ${k.where()}`);
+    press(); wait(1.5);
+    say(`  ${room(m)}; ${k.where()}`);
+    const inn = go(0, -67, { maxTicks: 600 }); say(`  can step into the room: ${inn}; ${k.where()}`);
+    const outw = go(0, -64.5, { maxTicks: 600 }); say(`  can step out to the ledge: ${outw}; ${k.where()}`);
+    const t = waitSetBack(k, 60);
+    say(`  set-back after ${t} s more: ${k.where()}; ${room(m)}`);
+  });
+
+  it('D: pry bar left on the far ledge, then on the room floor, then down the shaft', () => {
+    {
+      const k = make(); const { s, go, wait, press, drop } = k; const m: any = s.mechanisms;
+      say('WALK D1: pry bar dropped on the far ledge before going in');
+      toFarLedge(k);
+      go(0, -64.2); drop(); say(`  tools ${k.inv()}; bar at ${JSON.stringify(s.tools.positions.prybar.map((v: number) => +v.toFixed(2)))}`);
+      // The press takes the nearest thing: step away from the bar first so the press takes the key.
+      go(0, -67.0);
+      for (let i = 0; i < 3; i++) { const a = press(); if (a === 'take_key') break; }
+      say(`  ${room(m)}; tools ${k.inv()}`);
+      go(-1.5, -68.4, { tol: 0.5 }); say(`  prompts ${JSON.stringify(k.prompts())}`); const j = press(); say(`  jam without the bar: ${j}`);
+      const t = waitSetBack(k, 60);
+      say(`  set-back after ${t} s: ${k.where()}; ${room(m)}; tools ${k.inv()}; bar at ${JSON.stringify(s.tools.positions.prybar.map((v: number) => +v.toFixed(2)))}`);
+      const a = press(); say(`  press at the set-back place: ${a}; tools ${k.inv()}`);
+      go(0, -67.0); for (let i = 0; i < 3; i++) { const b = press(); if (b === 'take_key') break; }
+      go(-1.5, -68.4, { tol: 0.5 }); const j2 = press(); wait(4);
+      say(`  second try: jam ${j2}; ${room(m)}; left ${go(0, -69.5) && go(0, -71.5)}`);
+    }
+    {
+      const k = make(); const { s, go, wait, press, drop } = k; const m: any = s.mechanisms;
+      say('WALK D2: pry bar dropped on the room floor, then the key taken');
+      toFarLedge(k);
+      go(1.2, -66.8); drop(); say(`  tools ${k.inv()}; bar at ${JSON.stringify(s.tools.positions.prybar.map((v: number) => +v.toFixed(2)))}`);
+      go(-0.6, -67.3, { tol: 0.2 });
+      const a = press(); say(`  ${room(m)}; tools ${k.inv()}`);
+      go(-1.5, -68.4, { tol: 0.5 }); const j = press(); say(`  press at the gears with the bar on the floor: ${j}; tools ${k.inv()}`);
+      const j2 = press(); wait(4); say(`  next press: ${j2}; ${room(m)}; tools ${k.inv()}`);
+    }
+    {
+      const k = make(); const { s, go, wait, press, drop } = k; const m: any = s.mechanisms;
+      say('WALK D3: pry bar dropped down the shaft from the far ledge');
+      toFarLedge(k);
+      // Face the shaft (toward +z) at the ledge's edge and let go.
+      go(1.2, -63.2, { tol: 0.1 }); k.straight(1.2, -62.6, { maxTicks: 6, quiet: true });
+      say(`  ${k.where()} yaw ${s.walker.yaw.toFixed(2)}`);
+      drop(); say(`  tools ${k.inv()}; bar at ${JSON.stringify(s.tools.positions.prybar.map((v: number) => +v.toFixed(2)))}`);
+      wait(12); say(`  12 s later: tools ${k.inv()}`);
+      go(0, -67.0); for (let i = 0; i < 3; i++) { const b = press(); if (b === 'take_key') break; }
+      go(-1.5, -68.4, { tol: 0.5 }); say(`  jam: ${press()}; tools ${k.inv()}`);
+      const t = waitSetBack(k, 60);
+      say(`  set-back after ${t} s: ${k.where()}; ${room(m)}; tools ${k.inv()}`);
+    }
+  });
+
+  it('writes the record', () => {
+    writeFileSync(process.env.PROBE_OUT!, log.join('\n') + '\n');
+    expect(log.length).toBeGreaterThan(5);
+  });
+});

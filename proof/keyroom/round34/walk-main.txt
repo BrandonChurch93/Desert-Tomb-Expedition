@@ -1,0 +1,78 @@
+START tick 0 area 1 at [25.56, -1.20, 55.01] state camp_arrival set-backs 0
+  tools torch:camp_crate(unlit) prybar:camp_crate disc:camp_crate brush:rides_at key:pedestal mask:sarcophagus
+CAMP
+  press -> pickup (Picked up torch)
+  press -> pickup (Picked up disc)
+  press -> pickup (Picked up prybar)
+  press -> none (Nothing within reach)
+  tools torch:other_hand(unlit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+  press -> light_torch (Lit torch at camp oil lamp)
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+CANYON AND TOMB FRONT
+  went round to [4.589, 28.553] in 1669 ticks
+  tick 3247 area 2 at [0.00, -0.26, 1.49] state camp_arrival set-backs 0
+  press -> door_open (Sun disc turned in door seal)
+  door: brushed true disc fitted true turned true
+  door open progress 1
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:pedestal mask:sarcophagus
+RAMP
+  prompts []
+  press -> none (Nothing within reach)
+  brazier lit false
+  prompts []
+  press -> none (Nothing within reach)
+  dart stone pressed false fired false
+  prompts []
+  press -> none (Nothing within reach)
+  ramp wall torches [false,false,false]; tick 5139 area 3 at [1.44, -2.47, -19.75] state camp_arrival set-backs 0
+HALL OF PILLARS
+  prompts ["E: Light oil trough"]
+  press -> light_pillars_oil (Lit Hall of Pillars oil troughs)
+  press -> align_mirror (Aligned mirror 1 of 4)
+  press -> align_mirror (Aligned mirror 2 of 4)
+  press -> align_four_mirrors (Aligned mirrors — sun beam opens far door)
+  press -> none (Nothing within reach)
+  mirrors [true,true,true,true] beam true far door 1; tick 8070 area 4 at [0.03, -3.50, -50.61] state pillars_mirrors_aligned set-backs 0
+BLADE BRIDGE
+  prompts ["E: Light oil basin","E: Pull bridge chain"]
+  press -> light_bridge_oil (Lit blade bridge oil basin)
+  prompts ["E: Pull bridge chain"]
+  press -> pull_bridge_chain (Pulled blade bridge chain)
+  basin true far bowls true chain true swing 1
+  crossed true, set-backs on the bridge 0; tick 9912 area 5 at [0.00, -3.50, -63.32] state bridge_extended set-backs 0
+KEY ROOM
+  entry: tick 9985 area 5 at [0.00, -3.50, -64.90] state bridge_extended set-backs 0
+  wall torches [false,false] trap false doors dropped false
+  inside: tick 10045 area 6 at [0.00, -3.50, -66.20] state bridge_extended set-backs 0; prompts []
+  key location pedestal; key at [-0.6,-2.46,-68]
+  press -> take_key (Took tomb key — room trap triggered)
+  after first press: wall torches [false,false]; trap true; key rides_at
+  first press in the key room was: take_key
+  tools torch:other_hand(lit) prybar:rides_at disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  t+0.5 s: door drop 0.517 ceiling undefined gears undefined
+  t+1.0 s: door drop 1.000 ceiling undefined gears undefined
+  t+1.5 s: door drop 1.000 ceiling undefined gears undefined
+  t+2.0 s: door drop 1.000 ceiling undefined gears undefined
+  t+2.5 s: door drop 1.000 ceiling undefined gears undefined
+  t+3.0 s: door drop 1.000 ceiling undefined gears undefined
+  NO WAY FOUND to [0, -71.5]: tick 10514 area 6 at [0.00, -3.50, -69.80] state keyroom_trap_active set-backs 0
+  far door while the trap runs: passed false; tick 10514 area 6 at [0.00, -3.50, -69.80] state keyroom_trap_active set-backs 0
+  NO WAY FOUND to [0, -64.5]: tick 10802 area 6 at [0.00, -3.50, -66.20] state keyroom_trap_active set-backs 0
+  entry door while the trap runs: passed false; tick 10802 area 6 at [0.00, -3.50, -66.20] state keyroom_trap_active set-backs 0
+  at the gears: tick 10920 area 6 at [-1.34, -3.50, -67.94] state keyroom_trap_active set-backs 0; prompts ["E: Jam gears with pry bar"]
+  press -> jam_gears (Jammed key room gears with pry bar)
+  jam press: jam_gears; jammed true trap false locked open true
+  tools torch:other_hand(lit) prybar:main_hand disc:rides_at brush:rides_at key:rides_at mask:sarcophagus
+  t+0.5 s: door drop 0.828
+  t+1.0 s: door drop 0.661
+  t+1.5 s: door drop 0.494
+  t+2.0 s: door drop 0.328
+  t+2.5 s: door drop 0.161
+  t+3.0 s: door drop 0.000
+  t+3.5 s: door drop 0.000
+  t+4.0 s: door drop 0.000
+  t+4.5 s: door drop 0.000
+  t+5.0 s: door drop 0.000
+  left to the gallery: true; tick 11412 area 7 at [-0.00, -3.50, -71.38] state keyroom_unlocked set-backs 0
+  mechanism keys of the key room: keyRoomWallTorchesLit=[false,false] keyRoomTrapActive=false keyRoomDoorsDropped=true keyRoomDoorsLockedOpen=true keyRoomGearsJammed=true keyRoomCeilingDropM=0.5468749999999911 keyRoomDoorDropProgress=0
+  events: [{"tick":5634,"type":"state","detail":"pillars_lit (area 4: pillars)"},{"tick":7000,"type":"state","detail":"pillars_mirrors_aligned (area 4: pillars)"},{"tick":8320,"type":"state","detail":"bridge_lit (area 5: bridge)"},{"tick":8852,"type":"state","detail":"bridge_extended (area 5: bridge)"},{"tick":10045,"type":"state","detail":"keyroom_trap_active (area 6: keyroom)"},{"tick":10920,"type":"state","detail":"keyroom_unlocked (area 6: keyroom)"}]
