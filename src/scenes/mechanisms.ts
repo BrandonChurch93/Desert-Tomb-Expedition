@@ -3,12 +3,17 @@
 
 import { SeededRandom } from '../core/random';
 import type { Vec3 } from '../walk/state-table';
+import { CAMP_MAP_REST, type CampMapLocation } from '../world/camp/spec';
 
 export type EscapeRoomId = 'burial' | 'gallery' | 'keyroom' | 'bridge' | 'pillars' | 'ramp' | 'outside';
 
 export interface MechanismState {
   // Area 1: Camp
   campMapRead: boolean;
+  /** The loose map: where it is, the centre of its sheet, and its turn away from the pose it lies in on the table. */
+  campMapLocation: CampMapLocation;
+  campMapPosition: Vec3;
+  campMapYaw: number;
   campClosedCratesOpened: number;
 
   // Area 2: Tomb front & door seal
@@ -377,6 +382,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
 
   return {
     campMapRead: false,
+    campMapLocation: 'table',
+    campMapPosition: [CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]],
+    campMapYaw: 0,
     campClosedCratesOpened: 0,
 
     doorSealBrushed: false,
@@ -467,6 +475,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
 export function cloneMechanismState(m: MechanismState): MechanismState {
   return {
     ...m,
+    campMapPosition: [...m.campMapPosition],
     rampWallTorchesLit: [...m.rampWallTorchesLit],
     mirrorsAligned: [...m.mirrorsAligned],
     bladeAnglesRad: [...m.bladeAnglesRad],
