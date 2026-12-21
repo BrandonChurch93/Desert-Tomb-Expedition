@@ -850,7 +850,8 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     add('torch', 'E: Light oil trough', PILLARS_TROUGH_POINT[0], -2.5, PILLARS_TROUGH_POINT[1]);
   }
   // Desktop keys and the iron torch holders: standing the torch (let-go key) and taking it back (use key).
-  {
+  // Not in a headset session: there the hands do both at arm's length, and no control is named (Ruling 538lz).
+  if (!inSession) {
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
       const h = ironHolderInDesktopReach(w.x, w.z);
