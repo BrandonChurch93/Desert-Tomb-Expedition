@@ -1812,6 +1812,36 @@
         },
         {
           "unit": "ramp",
+          "id": "ramp.dust-motes",
+          "name": "Entry Ramp hanging dust motes",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 card (ramp_dust_mote_card: 4 verts, 2 tris, 1 UV set), drawn 48, 64 or 96 times by the app's instanced mesh ramp_dust_motes; area: 3; Ruling 538mi item 5; had no row before (counted as a stand-in while the card was made in code)",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_dust_mote_card.glb",
+              "sha256": "bbdcfdff78b40c2c85b80a2dc7f7b894a68371f6978ad0dbf47049561595c52e",
+              "bytes": 1152
+            },
+            {
+              "path": "public/assets/ramp/ramp_dust_mote.png",
+              "sha256": "cea1f062946030399176463f49fa94ccffb2d123ee45e9ab83775338803c8c03",
+              "bytes": 2311
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/dustMoteCard.ts": "38d0eccd8b8f9719e9d70cd7d0e36aee744f607f9789d9cbdf6a8f8bd51434ab"
+          },
+          "note": "Deterministic pure-Python built dust-mote card (public/assets/ramp/ramp_dust_mote_card.glb, ONE card) and its baked falloff map (64x64 RGBA PNG public/assets/ramp/ramp_dust_mote.png, linear values, 2 runs byte-identical on the build machine), loaded with the ramp and put on the instanced mesh ramp_dust_motes by src/world/ramp/dustMoteCard.ts (called from src/world/ramp/index.ts); replaces the card made in code and the falloff worked out in the shader of src/world/shared/softMotes.ts (Ruling 538mi item 5). The file holds one card, not every mote: the app keeps the places, the motion and the number per tier. Same card and numbers: src/world/ramp/dustMoteCard.test.ts compares the file's points and every texel with the code's. Costs 1 shader program more (the vertex code that turns the card to the eye, without the falloff). If the two files fail to load, or the ramp is built with no window, the card made in code stands and stays counted as a stand-in; that case is not measured in play.",
+          "script": "pipeline/ramp/build_dust_motes.py",
+          "mapScripts": {
+            "public/assets/ramp/ramp_dust_mote.png": "pipeline/ramp/build_dust_motes.py"
+          },
+          "sourceBranch": "candidate/ramp-dust-motes-538mi-494kn",
+          "sourceCommit": "87a225b8a96afc105b17e88cf951e171fd50b7f1"
+        },
+        {
+          "unit": "ramp",
           "id": "ramp.entrance-daylight",
           "name": "Entry Ramp entrance daylight portal plane and doorway halo",
           "state": "built",
