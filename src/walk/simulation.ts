@@ -202,6 +202,9 @@ export function resolveScorpionStrike(s: FullWalkState): 'blocked' | 'inactive' 
   if (!m.scorpionEmerged || m.scorpionDefeated) return 'inactive';
   m.scorpionHitsTaken += 1;
   m.scorpionDefeated = m.scorpionHitsTaken >= m.scorpionHitsRequired;
+  if (!m.scorpionDefeated) {
+    m.scorpionStrikeCooldownS = Math.max(m.scorpionStrikeCooldownS, 1.1);
+  }
   return m.scorpionDefeated ? 'defeated' : 'hit';
 }
 
@@ -374,6 +377,11 @@ export class WalkSimulation {
 
     // Advance mechanisms
     stepMechanisms(m, this.dt, s.elapsedSeconds, walkerPos, s.walker.movingTowardExit, onBridgeSpan);
+
+    // Area 4a (Treasury): small scorpions and scarabs scatter when the walker brings torchlight into the room.
+    if (s.areaId === '4a' && !m.treasurySmallCreaturesScattered && s.tools.inventory.torch.lit) {
+      m.treasurySmallCreaturesScattered = true;
+    }
 
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.

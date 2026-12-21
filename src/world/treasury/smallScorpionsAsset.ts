@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three';
 import { defaultBlenderAssetIo, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
-import { TREASURY_SMALL_CREATURES } from './spec';
+import { computeSmallCreaturePose, TREASURY_SMALL_CREATURES } from './spec';
 import type { TreasuryTextureAtlas } from './textures';
 
 export const TREASURY_SMALL_SCORPION_GLB = 'assets/treasury/small_scorpion.glb';
@@ -18,7 +18,7 @@ export const TREASURY_SMALL_SCORPION_ORM = 'assets/treasury/small_scorpion_orm.p
 
 export interface TreasurySmallScorpionsHandle {
   readonly object: THREE.Group;
-  update(t: number): void;
+  update(t: number, scatterStartTime?: number | null): void;
   dispose(): void;
 }
 
@@ -127,21 +127,19 @@ export async function attachTreasurySmallScorpions(
   const tmpMat = new THREE.Matrix4();
   const yAxis = new THREE.Vector3(0, 1, 0);
 
-  const update = (t: number): void => {
+  const update = (t: number, scatterStartTime: number | null = null): void => {
     for (let i = 0; i < scorpSpecs.length; i++) {
       const s = scorpSpecs[i]!;
-      const twitch = Math.sin(t * (1.8 + i * 0.4) + i * 2.1) * 0.04;
-      const yaw = s.headingRad + Math.sin(t * 0.9 + i * 1.7) * 0.14;
-      const baseY = s.homePos[1] < -3.4 ? -3.5 : s.homePos[1];
-      tmpPos.set(s.homePos[0] + twitch * 0.4, baseY, s.homePos[2] + twitch * 0.3);
-      tmpQuat.setFromAxisAngle(yAxis, yaw);
+      const pose = computeSmallCreaturePose(s, i, t, scatterStartTime);
+      tmpPos.set(pose.x, pose.y, pose.z);
+      tmpQuat.setFromAxisAngle(yAxis, pose.yaw);
       tmpScale.setScalar(s.scale);
       tmpMat.compose(tmpPos, tmpQuat, tmpScale);
       instanced.setMatrixAt(i, tmpMat);
     }
     instanced.instanceMatrix.needsUpdate = true;
   };
-  update(0);
+  update(0, null);
 
   let standInMesh: THREE.Object3D | null = null;
   let standInParent: THREE.Object3D | null = null;
