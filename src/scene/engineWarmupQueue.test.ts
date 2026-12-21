@@ -251,4 +251,67 @@ describe('EngineWarmupQueue (Ruling 538js single serialized engine-loop warm-up)
     queue.stepFrame({ frameToken: 6, renderer, scene, camera, worldRoot: scene });
     await pPillars;
   });
+
+  it('Ruling 538lu Item 3: warms shown-later Area 7 Kings and Scorpion subtrees marked warmupShownLater while keeping hidden fallbacks skipped', async () => {
+    const queue = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera();
+
+    const gallery = new THREE.Group();
+    gallery.name = 'area_7_gallery';
+    gallery.userData.areaId = '7';
+    gallery.visible = false;
+
+    const stagingFallback = makeTexturedMesh('gallery_kings_staging_fallback', 'staging_tex');
+    stagingFallback.visible = false;
+    gallery.add(stagingFallback);
+
+    const scorpionRoot = new THREE.Group();
+    scorpionRoot.name = 'scorpion_root';
+    scorpionRoot.visible = false;
+    scorpionRoot.userData.warmupShownLater = true;
+    const carapace = makeTexturedMesh('scorpion_carapace', 'scorp_tex');
+    scorpionRoot.add(carapace);
+    gallery.add(scorpionRoot);
+
+    const kingsGroup = new THREE.Group();
+    kingsGroup.name = 'gallery_in_work_kings';
+    kingsGroup.visible = false;
+    kingsGroup.userData.warmupShownLater = true;
+    const king7 = makeTexturedMesh('king7', 'king7_tex');
+    const king2 = makeTexturedMesh('king_right2', 'king2_tex');
+    const footAo = makeTexturedMesh('gallery_kings_foot_contact_ao', 'foot_ao_tex');
+    kingsGroup.add(king7, king2, footAo);
+    gallery.add(kingsGroup);
+
+    scene.add(gallery);
+
+    const { renderer, events } = makeMockRenderer(false);
+    const pGallery = queue.enqueueDeferredObject(gallery, { passes: [{ batchSize: 4 }] });
+
+    const r1 = queue.stepFrame({ frameToken: 1, renderer, scene, camera, worldRoot: scene });
+    expect(r1.phase).toBe('compile');
+    expect(r1.compiledThisFrame).toBe(4);
+    expect(events).toEqual([
+      'compile:scorpion_carapace',
+      'compile:king7',
+      'compile:king_right2',
+      'compile:gallery_kings_foot_contact_ao',
+    ]);
+    // Permanently hidden staging fallback must never be compiled.
+    expect(events).not.toContain('compile:gallery_kings_staging_fallback');
+    // Hidden subtrees must be restored to visible = false after compileAsync.
+    expect(scorpionRoot.visible).toBe(false);
+    expect(kingsGroup.visible).toBe(false);
+
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const r2 = queue.stepFrame({ frameToken: 2, renderer, scene, camera, worldRoot: scene });
+    expect(r2.phase).toBe('jit');
+    expect(r2.jitThisFrame).toBe(4);
+    expect(scorpionRoot.visible).toBe(false);
+    expect(kingsGroup.visible).toBe(false);
+    await pGallery;
+  });
 });

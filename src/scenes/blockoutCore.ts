@@ -907,6 +907,7 @@ export class BlockoutSceneCore {
     const scorpionMeshes = markBuiltTree(this.scorpionRig.root, { areaId: area.id });
     if (this.deferInterior && this.prepareDeferredObject) {
       this.scorpionRig.root.visible = false;
+      this.scorpionRig.root.userData.warmupShownLater = true;
     }
     gallery.group.add(this.scorpionRig.root);
     this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
