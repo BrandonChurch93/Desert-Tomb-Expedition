@@ -3,6 +3,7 @@
 // No wall clock and no chance: the state changes from the inputs alone.
 import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
+import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
@@ -110,6 +111,19 @@ export interface LiveNumbers {
   smoothDegreesPerSecond: number;
 }
 
+/** Where the Hall of Pillars oil troughs are lit from, on the floor plan [x, z]. */
+export const PILLARS_TROUGH_POINT: readonly [number, number] = [-1.9, -29.6];
+/** How near the walker must stand to light them, in metres on the floor plan. */
+export const PILLARS_TROUGH_REACH_M = 3.5;
+/**
+ * Ruling 538mm: the oil troughs answer by distance alone, in whichever area the walker stands. The hall's
+ * doorway is at z = -28.0 and the trough point 1.6 m inside it, so the stand point just outside the doorway is
+ * in reach. The action and its prompt both ask this one question.
+ */
+export function withinPillarsTroughReach(x: number, z: number): boolean {
+  return Math.hypot(PILLARS_TROUGH_POINT[0] - x, PILLARS_TROUGH_POINT[1] - z) < PILLARS_TROUGH_REACH_M;
+}
+
 export function liveNumbers(config: any): LiveNumbers {
   return {
     tickHz: config.clock.tickHz,
@@ -136,6 +150,8 @@ export interface LiveHand {
 export const HAND_REACH_M = 0.35;
 /** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions). */
 const RIDE_HEIGHT_M = 0.9;
+/** Reach, on the floor plan, from the walker to a hall-of-pillars mirror on its stand (centres from world/layout.json area 4). */
+export const PILLARS_MIRROR_REACH_M = 2.2;
 const heroChest = TREASURY_CHESTS.find((chest) => chest.isHeroOpenable)!;
 const chestRoom = LAYOUT_AREAS.find((area) => area.id === TREASURY_AREA_ID)!.bounds;
 /** Aim at the rim of the same chest the renderer builds, in world space. */
@@ -525,35 +541,40 @@ export function interactLive(
   const m = s.mechanisms;
   const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
 
-  // 5. Area 4 (Hall of Pillars): oil troughs, 4 mirrors & far door
+  // 5a. Hall of Pillars oil troughs: by distance from the trough point alone (Ruling 538mm), so they light from
+  // the entrance stand point just outside the doorway (Area 3) as well as from inside the hall.
+  if (!m.pillarsOilLit && s.tools.inventory.torch.lit && withinPillarsTroughReach(pos[0], pos[2])) {
+    sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
+    return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
+  }
+
+  // 5. Area 4 (Hall of Pillars): 4 mirrors & far door
   if (s.areaId === '4') {
-    if (!m.pillarsOilLit && s.tools.inventory.torch.lit && dist2d(-1.9, -29.6) < 3.5) {
-      sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
-      return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
-    }
-    if (!m.sunBeamHitsSeal) {
-      const mirrorCoords: ReadonlyArray<readonly [number, number]> = [
-        [1.4, -32.037],
-        [-1.267, -37.696],
-        [1.4, -38.082],
-        [0, -51.5],
-      ];
-      const nearFarDoor = dist2d(0, -52.2) < 3.5;
-      const nearMirrorIdx = mirrorCoords.findIndex(([mx, mz]) => dist2d(mx, mz) < 3.5);
-      if (nearFarDoor || nearMirrorIdx >= 0) {
-        if (nearMirrorIdx >= 0 && nearMirrorIdx < 3 && !m.mirrorsAligned[nearMirrorIdx]) {
-          m.mirrorsAligned[nearMirrorIdx] = true;
-          if (!m.mirrorsAligned.every(Boolean)) {
-            return { action: 'align_mirror', detail: `Aligned mirror ${nearMirrorIdx + 1} of 4` };
-          }
+    // Walk state table, area 4: the troughs are lit first (`pillars_lit`), then the four mirrors are turned.
+    if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
+      // One press turns one mirror: the nearest one not yet turned, within reach of the walker.
+      // The beam reaches the seal (and the far door opens) only when the fourth is turned.
+      let nearest = -1;
+      let nearestD = PILLARS_MIRROR_REACH_M;
+      PILLARS_MIRRORS.forEach((mirror, i) => {
+        const d = dist2d(mirror.centre[0], mirror.centre[2]);
+        if (!m.mirrorsAligned[i] && d <= nearestD) {
+          nearest = i;
+          nearestD = d;
+        }
+      });
+      if (nearest >= 0) {
+        const turned = m.mirrorsAligned.filter(Boolean).length + 1;
+        if (turned < PILLARS_MIRRORS.length) {
+          m.mirrorsAligned[nearest] = true;
+          return { action: 'align_mirror', detail: `Turned mirror ${turned} of ${PILLARS_MIRRORS.length}` };
         }
         sim.performAction({ kind: 'action', action: 'align_four_mirrors', targetStateId: 'pillars_mirrors_aligned' });
-        return { action: 'align_four_mirrors', detail: 'Aligned mirrors — sun beam opens far door' };
+        return { action: 'align_four_mirrors', detail: 'Turned the last mirror: the sun beam opens the far door' };
       }
     }
   }
 
-  // 6. Area 5 (Blade Bridge): oil basin & pull chain
   if (s.areaId === '5') {
     if (!m.bridgeOilBasinLit && s.tools.inventory.torch.lit && dist2d(-1.75, -55.2) < 3.5) {
       sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
@@ -683,17 +704,17 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     }
   };
 
+  // The same rule as the action in interactLive (Ruling 538mm): the prompt and the E key never disagree.
+  if (!m.pillarsOilLit && state.tools.inventory.torch.lit && withinPillarsTroughReach(w.x, w.z)) {
+    add('torch', 'E: Light oil trough', PILLARS_TROUGH_POINT[0], -2.5, PILLARS_TROUGH_POINT[1]);
+  }
   if (state.areaId === '4') {
-    if (!m.pillarsOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil trough', -1.9, -2.5, -29.6);
-    if (!m.sunBeamHitsSeal) {
-      const coords: ReadonlyArray<readonly [number, number]> = [
-        [1.4, -32.037],
-        [-1.267, -37.696],
-        [1.4, -38.082],
-        [0, -51.5],
-      ];
-      coords.forEach(([mx, mz], i) => {
-        if (!m.mirrorsAligned[i]) add('disc', i < 3 ? 'E: Align mirror' : 'E: Align sun beam', mx, -2.0, mz);
+    if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
+      PILLARS_MIRRORS.forEach((mirror, i) => {
+        const [mx, , mz] = mirror.centre;
+        if (!m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M) {
+          add('disc', 'E: Turn mirror', mx, -2.0, mz);
+        }
       });
     }
   } else if (state.areaId === '4a') {
