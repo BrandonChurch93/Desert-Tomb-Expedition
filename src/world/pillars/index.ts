@@ -13,6 +13,8 @@ import {
   PILLARS_DEFAULT_SEED,
   PILLARS_FAR_DOOR,
   PILLARS_LIGHTING,
+  pillarsFireRaceAlong,
+  pillarsFireRaceBurn,
   PILLARS_OPENINGS,
   PILLARS_UNIT,
   type PillarsTier,
@@ -80,6 +82,13 @@ export interface PillarsUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => PillarsBudgetStats;
   readonly setTroughsLit: (lit: boolean) => void;
+  /**
+   * How far the trough fire has raced round the hall, 0 to 1 (`pillarsOilFireProgress`); 1 when never set.
+   * Each flame, sconce and trough light comes on as the fire reaches it (PILLARS_FIRE_RACE in spec.ts).
+   */
+  readonly setTroughFireProgress: (progress: number) => void;
+  /** What is drawn of the race now: how high each flame stands (0 to 1, in flame-seed order) and each trough light. */
+  readonly getTroughFireDrawn: () => { readonly flames: readonly number[]; readonly lights: readonly number[] };
   readonly setBeamActive: (active: boolean) => void;
   readonly setFarDoorOpen: (progress: number) => void;
   readonly isFarDoorWaitingForNextSection: () => boolean;
@@ -178,6 +187,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const lights: THREE.PointLight[] = [roofLight, ...troughLights];
 
   let isTroughsLit = options.troughsLit ?? true;
+  let troughFireProgress = 1;
+  const flameAlong = built.flameSeeds.map((f) => pillarsFireRaceAlong(f.x, f.z));
+  const lightAlong = PILLARS_LIGHTING.troughFireLights.map((spec) => pillarsFireRaceAlong(spec.pos[0], spec.pos[2]));
+  const flameBurn = (i: number): number =>
+    isTroughsLit ? pillarsFireRaceBurn(troughFireProgress, flameAlong[i]!) : 0;
+  const lightBurn = (i: number): number =>
+    isTroughsLit ? pillarsFireRaceBurn(troughFireProgress, lightAlong[i]!) : 0;
   let isBeamActive = options.beamActive ?? true;
   let isEscapeNight = options.escapeNight ?? false;
   const stoneworkNightUniform = { value: isEscapeNight ? 1.0 : 0.0 };
@@ -230,19 +246,20 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     built.flameCoreMesh.visible = isTroughsLit;
     built.flameOuterMesh.visible = isTroughsLit;
     materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.02 : 0.0;
-    materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.58 : 0.0;
+    materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.58 * Math.min(1, Math.max(0, troughFireProgress)) : 0.0;
 
     for (let i = 0; i < troughLights.length; i++) {
       const light = troughLights[i];
-      light.visible = isTroughsLit;
-      if (!isTroughsLit) {
+      const burn = lightBurn(i);
+      light.visible = burn > 0;
+      if (burn <= 0) {
         light.intensity = 0;
         continue;
       }
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * PILLARS_LIGHTING.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * PILLARS_LIGHTING.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * PILLARS_LIGHTING.flickerAmplitude;
-      light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker);
+      light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker) * burn;
     }
 
     materials.flameCore.uniforms.uTime.value = t;
@@ -256,8 +273,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         const wave = Math.sin(t * 9.5 + f.phase) * 0.5 + Math.cos(t * 15.2 + f.phase * 1.7) * 0.5;
         const swayX = Math.sin(t * 6.8 + f.phase) * 0.022;
         const swayZ = Math.cos(t * 5.9 + f.phase * 1.3) * 0.022;
-        const sy = f.scaleY * (0.86 + wave * 0.24);
-        const sx = f.scaleX * (0.94 + wave * 0.08);
+        // The race: a flame the fire has not reached is drawn at no size; it stands up as the fire comes to it
+        const burn = flameBurn(i);
+        const sy = f.scaleY * (0.86 + wave * 0.24) * burn;
+        const sx = f.scaleX * (0.94 + wave * 0.08) * burn;
 
         tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, 0, f.phase, 0, sx, sy, sx));
         built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
@@ -320,6 +339,18 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     isTroughsLit = lit;
     applyLightingAndEffects(lastTime);
   };
+
+  const setTroughFireProgress = (progress: number): void => {
+    const next = Math.min(1, Math.max(0, progress));
+    if (next === troughFireProgress) return;
+    troughFireProgress = next;
+    applyLightingAndEffects(lastTime);
+  };
+
+  const getTroughFireDrawn = (): { readonly flames: readonly number[]; readonly lights: readonly number[] } => ({
+    flames: built.flameSeeds.map((_, i) => flameBurn(i)),
+    lights: troughLights.map((_, i) => lightBurn(i)),
+  });
 
   const setBeamActive = (active: boolean): void => {
     isBeamActive = active;
@@ -1186,6 +1217,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
     setTroughsLit,
+    setTroughFireProgress,
+    getTroughFireDrawn,
     setBeamActive,
     setFarDoorOpen,
     isFarDoorWaitingForNextSection: () => farDoorWaitingForNextSection,

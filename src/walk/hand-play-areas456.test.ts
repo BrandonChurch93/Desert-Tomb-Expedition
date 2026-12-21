@@ -606,7 +606,7 @@ describe('hand-driven play: small scorpions of the hall and the bridge room (wal
     expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('1111');
     expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('000');
   });
-  it('hall, troughs lit from the entry: the fire sends them off one after another as it runs down the hall', () => {
+  it('hall, troughs lit from the entry: the fire sends them off one after another as it runs round the hall', () => {
     const h = new Hand('pillars_entry');
     h.walkTo(-1.6, -29.6);
     expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('0000'); // the nearest is 3.8 m off
@@ -617,9 +617,12 @@ describe('hand-driven play: small scorpions of the hall and the bridge room (wal
       const now = bits(h.m.pillarsSmallScorpionsScattered);
       if (now !== seen[seen.length - 1]) { seen.push(now); atS.push(t / HZ); }
     }
-    expect(seen).toEqual(['0000', '1000', '1100', '1110', '1111']);
+    // down the left trough (scorpions 1 and 3), across the far end, back up the right trough (4, then 2)
+    expect(seen).toEqual(['0000', '1000', '1010', '1011', '1111']);
+    expect(atS[1]).toBeGreaterThan(0.3);
+    expect(atS[2]).toBeLessThan(2.6);    // the left trough burns whole by 2.6 s
+    expect(atS[3]).toBeGreaterThan(3.1); // the right trough starts after 3.1 s
     expect(atS[4]).toBeLessThan(6);
-    expect(atS[1]).toBeGreaterThan(1);
   });
   it('bridge room: the two on the near ledge run as the walker\'s torch comes through the door; the one on the far ledge runs when the bowls take fire', () => {
     const h = new Hand('pillars_mirrors_aligned'); h.wait(3.1);

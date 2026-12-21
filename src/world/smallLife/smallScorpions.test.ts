@@ -110,16 +110,17 @@ describe('small scorpions of areas 4 and 5: when they run', () => {
     expect(m.pillarsSmallScorpionsScattered).toEqual([false, false, false, false]);
     expect(m.bridgeSmallScorpionsScattered).toEqual([false, false, false]);
   });
-  it('the hall\'s trough fire sends them off in order as it runs the length of the hall', () => {
+  it('the hall\'s trough fire sends them off in the order of its run: down the left side, back up the right', () => {
     const m = createInitialMechanismState(1);
     m.pillarsOilLit = true;
     const seen: string[] = [];
-    for (const p of [0, 0.2, 0.25, 0.35, 0.55, 0.6, 0.75, 0.8, 1]) {
+    for (const p of [0, 0.05, 0.1, 0.2, 0.3, 0.6, 0.65, 0.8, 0.9, 1]) {
       m.pillarsOilFireProgress = p;
       stepSmallScorpions(m, null);
       seen.push(m.pillarsSmallScorpionsScattered.map((f) => (f ? 1 : 0)).join(''));
     }
-    expect(seen).toEqual(['0000', '0000', '1000', '1100', '1100', '1110', '1110', '1111', '1111']);
+    // scorpions 1 and 3 sit by the left trough, 4 and 2 by the right (PILLARS_FIRE_RACE in src/world/pillars/spec.ts)
+    expect(seen).toEqual(['0000', '0000', '1000', '1000', '1010', '1010', '1011', '1011', '1111', '1111']);
     expect(m.bridgeSmallScorpionsScattered).toEqual([false, false, false]);
   });
   it('the bridge room\'s basin sends off the near ledge, the far bowls the far ledge', () => {
