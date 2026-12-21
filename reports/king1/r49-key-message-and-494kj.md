@@ -1,4 +1,4 @@
-King 1's builder, 1:22 PM MT Dec 21. Candidate (c), the key message, and a base change.
+King 1's builder, 1:21 PM MT Dec 21. Candidate (c), the key message, and a base change.
 
 1. Base: the merge of record moved past 494kc (494kj at 8887e721, then 494kk; MEASURED). My mirrors candidate then conflicted in `src/walk/live-step.ts` line 5 (MEASURED). I merged 494kj into it (both import lines kept), then each candidate into the next; no force.
 2. New heads, in merge order, after Treasury 696ee4d3 (MEASURED):
