@@ -55,19 +55,19 @@ export class ContactOnset {
 
 // Keep the index of the visible geometry untouched. Test world-space bounds first, then real triangles.
 const copies = new WeakMap<BufferGeometry, {geometry: BufferGeometry; tree: MeshBVH}>();
-function forCollision(g: BufferGeometry) {
+export function forCollision(g: BufferGeometry) {
   let c = copies.get(g);
   if (!c) { const geometry = g.clone(); const tree = new MeshBVH(geometry); geometry.boundsTree = tree;
     c = {geometry, tree}; copies.set(g, c); }
   return c;
 }
-function meshes(root: Object3D, include: (m: Mesh) => boolean): Mesh[] {
+export function meshes(root: Object3D, include: (m: Mesh) => boolean): Mesh[] {
   const out: Mesh[] = [];
   for (let p: Object3D|null = root.parent; p; p = p.parent) if (!p.visible) return out;
   root.traverseVisible(o => { if (o instanceof Mesh && include(o)) out.push(o); });
   return out;
 }
-function bounds(m: Mesh, box: Box3) {
+export function bounds(m: Mesh, box: Box3) {
   if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
   return box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld);
 }
