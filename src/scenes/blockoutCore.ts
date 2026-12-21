@@ -1577,11 +1577,16 @@ export class BlockoutSceneCore {
     const gateZ = hold.spec.gateZ;
     const isPillarsFarDoorLeafHold =
       hold.spec.id === 'door3_bridge_keyroom' && gateZ > -53.0;
-    // Place the Hall of Pillars far-door cue at ~0.55 m stereo reading distance
-    // from the z = -52.8 leaf collider, rendered cleanly over the shut leaves
-    // and sun-seal relief (depthTest: false) so neither eye sees door-seam
-    // occlusion or extreme near-plane stereo vergence.
-    const cueZ = isPillarsFarDoorLeafHold ? -53.35 : gateZ - 0.85;
+    const isDoor4GallerySlabHold = hold.spec.id === 'door4_gallery_south';
+    const isClosedDoorSlabHold = isPillarsFarDoorLeafHold || isDoor4GallerySlabHold;
+    // Place closed-door hold cues in front of their physical slabs at stereo reading distance
+    // (Pillars far leaves at z = -52.8 -> -53.35; Key Room exit slab at z = -70.15 -> -70.02),
+    // rendered cleanly over the shut stone (depthTest: false) so neither eye sees slab occlusion.
+    const cueZ = isPillarsFarDoorLeafHold
+      ? -53.35
+      : isDoor4GallerySlabHold
+        ? -70.02
+        : gateZ - 0.85;
     const shudderX = Math.sin(tS * 44.0) * 0.012;
 
     if (!this.doorHoldCueSprite) {
@@ -1609,13 +1614,13 @@ export class BlockoutSceneCore {
     }
     this.doorHoldCueSprite.visible = true;
     this.doorHoldCueSprite.position.set(shudderX * 0.4, floorY + 1.55, cueZ);
-    this.doorHoldCueSprite.renderOrder = isPillarsFarDoorLeafHold ? 20 : 0;
+    this.doorHoldCueSprite.renderOrder = isClosedDoorSlabHold ? 20 : 0;
     if (this.doorHoldCueBaseScale) {
       const distToSprite =
-        isPillarsFarDoorLeafHold && typeof viewerZ === 'number'
+        isClosedDoorSlabHold && typeof viewerZ === 'number'
           ? Math.max(0.35, viewerZ - cueZ)
           : 0.85;
-      const scaleFactor = isPillarsFarDoorLeafHold
+      const scaleFactor = isClosedDoorSlabHold
         ? Math.max(0.35, Math.min(1, distToSprite / 1.05))
         : 1;
       this.doorHoldCueSprite.scale.set(
@@ -1628,10 +1633,10 @@ export class BlockoutSceneCore {
       // Gentle continuous breathing pulse (0.80–1.00) keeps the cue alive and
       // readable across 50–84 s slow-link waits without ever fading out or
       // reading as frozen/finished (Ruling 538fe).
-      this.doorHoldCueSprite.material.opacity = isPillarsFarDoorLeafHold
+      this.doorHoldCueSprite.material.opacity = isClosedDoorSlabHold
         ? 0.90 + 0.10 * Math.sin(tS * 2.2)
         : 1;
-      this.doorHoldCueSprite.material.depthTest = !isPillarsFarDoorLeafHold;
+      this.doorHoldCueSprite.material.depthTest = !isClosedDoorSlabHold;
     }
 
     // Falling lintel dust motes (deterministic, zero extra textures)
@@ -1675,7 +1680,11 @@ export class BlockoutSceneCore {
       const z0 = seeds[i * 3 + 2];
       arr[i * 3 + 0] = x0 + shudderX + Math.sin(tS * 3.1 + i) * 0.03;
       arr[i * 3 + 1] = floorY + 2.55 - phase * 2.45;
-      arr[i * 3 + 2] = isPillarsFarDoorLeafHold ? -52.88 + z0 * 0.35 : gateZ - 0.38 + z0;
+      arr[i * 3 + 2] = isPillarsFarDoorLeafHold
+        ? -52.88 + z0 * 0.35
+        : isDoor4GallerySlabHold
+          ? -69.98 + z0 * 0.35
+          : gateZ - 0.38 + z0;
     }
     attr.needsUpdate = true;
     pts.visible = true;

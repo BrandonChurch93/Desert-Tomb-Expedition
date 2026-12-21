@@ -19,8 +19,16 @@ describe('Lead Rulings 538jl / 538kh — Door 4 holds for gallery_kings_far and 
         deferredGroups: Map<string, { status: { ready: boolean; readyAtMs: number | null } }>;
         triggerGroupById: (id: string, z: number | null) => Promise<void>;
         activeDoorHold: { spec: { id: string }; elapsedMs: number } | null;
-        doorHoldCueSprite: { visible: boolean } | null;
-        doorHoldDustPoints: { visible: boolean } | null;
+        doorHoldCueSprite: {
+          visible: boolean;
+          position: { x: number; y: number; z: number };
+          renderOrder: number;
+          material: { depthTest: boolean };
+        } | null;
+        doorHoldDustPoints: {
+          visible: boolean;
+          geometry: { getAttribute: (name: string) => { array: Float32Array; count: number } };
+        } | null;
         keyroomUnit: {
           setCeilingHeight: (y: number) => void;
           setDoorDrop: (entry: number, exit: number) => void;
@@ -57,7 +65,16 @@ describe('Lead Rulings 538jl / 538kh — Door 4 holds for gallery_kings_far and 
       expect(triggered).toContain('gallery_kings_far');
       expect(internal.activeDoorHold?.spec.id).toBe('door4_gallery_south');
       expect(internal.doorHoldCueSprite?.visible).toBe(true);
+      // Cue and falling lintel dust must render in front of the closed Key Room exit slab (z = -70.15)
+      expect(internal.doorHoldCueSprite!.position.z).toBeCloseTo(-70.02, 4);
+      expect(internal.doorHoldCueSprite!.position.z).toBeGreaterThan(-70.15);
+      expect(internal.doorHoldCueSprite!.renderOrder).toBe(20);
+      expect(internal.doorHoldCueSprite!.material.depthTest).toBe(false);
       expect(internal.doorHoldDustPoints?.visible).toBe(true);
+      const dustAttr = internal.doorHoldDustPoints!.geometry.getAttribute('position');
+      for (let i = 0; i < dustAttr.count; i++) {
+        expect(dustAttr.array[i * 3 + 2]).toBeGreaterThan(-70.15);
+      }
       const stat = scene.getDoorHoldStats().find((d) => d.id === 'door4_gallery_south');
       expect(stat?.holdTicks).toBe(1);
 
