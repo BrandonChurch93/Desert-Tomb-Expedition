@@ -6199,7 +6199,8 @@
             "public/assets/burial/chamber/burial_sand_vents_trickle.webp": "pipeline/burial/build_sand_vents.py"
           },
           "note": "Built by pipeline/burial/build_sand_vents.py (8 tapered open-ended cones GLB + 128x256 lossless RGBA falling-sand veil WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via sandVentsAsset.ts; replaces ConeGeometry + onBeforeCompile shader on burial_sand_vents_trickle at runtime (-1 live shader program, +0 B first download).",
-          "sourceBranch": "agent/burial-sand-vents-trickle-494lg"
+          "sourceBranch": "agent/burial-sand-vents-trickle-494lg",
+          "sourceCommit": "4902aadc384a461ad79bdbe77b095986de5e9325"
         }
       ]
     },
