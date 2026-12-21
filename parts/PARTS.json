@@ -3675,13 +3675,33 @@
           "unit": "scorpion",
           "id": "scorpion.giant-scorpion",
           "name": "Giant scorpion",
-          "state": "stand-in",
+          "state": "built",
           "method": "rigged-mesh",
           "notes": "count: 1; area: 7; ref: Desert Tomb Expedition - SR3 09 Scorpion A - 2720x1530.png",
           "files": [
             {
-              "path": "src/creatures/scorpion.ts",
-              "sha256": "daf0dad95dcfba3de17be5519974a67f27e6748a6ccdda6fd441150c5d68c06c"
+              "path": "public/assets/creatures/scorpion/scorpion.glb",
+              "sha256": "9271b7daecd1cd89485c83a8eb1481fdc589cea91db91df8dcbcd9f3e85c15c8"
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_albedo.png",
+              "sha256": "b1e613fd5aa595c3898621871221175ff7811d2b265036112b5fc2ec2b6759db"
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_normal.png",
+              "sha256": "1217e127fdd2a582f5c19a5cfe2bd2aaab20a14d37dd6dd2de3426eda945cf79"
+            },
+            {
+              "path": "public/assets/creatures/scorpion/scorpion_orm.png",
+              "sha256": "a8f5c9c6a844fe5ebd3206739754a080ad11a7fda3e611e8c7eaec75429afbec"
+            },
+            {
+              "path": "public/assets/creatures/scorpion/manifest.json",
+              "sha256": "9e8fa5910f92276dc73ec4a8961bf990c67fdecee77b6108e3df13d1d06a7933"
+            },
+            {
+              "path": "src/creatures/scorpionLoader.ts",
+              "sha256": "81411316beb6e7590994cacde43fa6435ed90b358ed4d6bf5ff21e963c75e1d8"
             }
           ],
           "standInSha256": {
@@ -3690,19 +3710,21 @@
           "usedBy": [
             "gallery"
           ],
-          "note": "Staging in code; planned Blender model and data-backed surfaces not built yet"
+          "note": "Built in Blender (public/assets/creatures/scorpion/scorpion.glb + baked 1024x1024 albedo/normal/ORM PBR maps), loaded by src/creatures/scorpionLoader.ts; articulated rig and ordinary-play encounter mechanics in src/creatures/scorpion.ts and src/walk/desktopEncounter.ts",
+          "sourceBranch": "agent/scorpion-mechanics-r51",
+          "sourceCommit": "1bd0037f"
         },
         {
           "unit": "scorpion",
           "id": "scorpion.giant-scorpion-dust-fx",
           "name": "Giant scorpion footfall dust puffs",
-          "state": "stand-in",
+          "state": "built",
           "method": "particle-fx",
           "notes": "world/inventory.json creatures: throws up dust at each foot during walk and strike",
           "files": [
             {
               "path": "src/creatures/scorpion.ts",
-              "sha256": "daf0dad95dcfba3de17be5519974a67f27e6748a6ccdda6fd441150c5d68c06c"
+              "sha256": "8c24470942a6517230de6adb483126af39b317d5039e45ebc90ea989440241f2"
             }
           ],
           "standInSha256": {
@@ -3711,7 +3733,9 @@
           "usedBy": [
             "gallery"
           ],
-          "note": "Staging in code; planned as code particles in kit/03-METHOD.md (Fire gold and dust: \"Dust lifts where the walker steps and where the scorpion's feet land\"), but no footfall dust puff emitter is implemented in src/creatures/scorpion.ts yet"
+          "note": "Deterministic 128-particle THREE.Points footfall, strike, and defeat-fall sand-dust emitter implemented in src/creatures/scorpion.ts",
+          "sourceBranch": "agent/scorpion-mechanics-r51",
+          "sourceCommit": "1bd0037f"
         }
       ]
     },

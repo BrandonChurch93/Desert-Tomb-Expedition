@@ -74,8 +74,8 @@ describe('parts/register — single source of truth for isStandIn from parts/PAR
     builtMesh.name = 'beam';
     builtMesh.userData = { partId: 'gallery.beams-along-the-gallery-with-a-row-of-small-upri', isStandIn: true, standin: true };
     const standinMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
-    standinMesh.name = 'scorpion_body';
-    standinMesh.userData = { partId: 'scorpion.giant-scorpion', isStandIn: false, standin: false };
+    standinMesh.name = 'camp_tent';
+    standinMesh.userData = { partId: 'camp.canvas-ridge-tent', isStandIn: false, standin: false };
     group.add(builtMesh, standinMesh);
 
     expect(findFlagMismatches(group).length).toBe(2);
