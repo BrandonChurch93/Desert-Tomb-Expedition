@@ -36,6 +36,7 @@ import {
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
+  syncScorpionCollider,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -861,7 +862,7 @@ export class BlockoutSceneCore {
         rawKeyroom.update(t);
         madeWallTorches?.sync(t);
       },
-      setTorchesLit(lit: boolean) {
+      setTorchesLit(lit: boolean | readonly boolean[]) {
         rawKeyroom.setTorchesLit(lit);
         madeWallTorches?.sync(lastTimeS);
       },
@@ -1578,11 +1579,16 @@ export class BlockoutSceneCore {
     const gateZ = hold.spec.gateZ;
     const isPillarsFarDoorLeafHold =
       hold.spec.id === 'door3_bridge_keyroom' && gateZ > -53.0;
-    // Place the Hall of Pillars far-door cue at ~0.55 m stereo reading distance
-    // from the z = -52.8 leaf collider, rendered cleanly over the shut leaves
-    // and sun-seal relief (depthTest: false) so neither eye sees door-seam
-    // occlusion or extreme near-plane stereo vergence.
-    const cueZ = isPillarsFarDoorLeafHold ? -53.35 : gateZ - 0.85;
+    const isDoor4GallerySlabHold = hold.spec.id === 'door4_gallery_south';
+    const isClosedDoorSlabHold = isPillarsFarDoorLeafHold || isDoor4GallerySlabHold;
+    // Place closed-door hold cues in front of their physical slabs at stereo reading distance
+    // (Pillars far leaves at z = -52.8 -> -53.35; Key Room exit slab at z = -70.15 -> -70.02),
+    // rendered cleanly over the shut stone (depthTest: false) so neither eye sees slab occlusion.
+    const cueZ = isPillarsFarDoorLeafHold
+      ? -53.35
+      : isDoor4GallerySlabHold
+        ? -70.02
+        : gateZ - 0.85;
     const shudderX = Math.sin(tS * 44.0) * 0.012;
 
     if (!this.doorHoldCueSprite) {
@@ -1610,13 +1616,13 @@ export class BlockoutSceneCore {
     }
     this.doorHoldCueSprite.visible = true;
     this.doorHoldCueSprite.position.set(shudderX * 0.4, floorY + 1.55, cueZ);
-    this.doorHoldCueSprite.renderOrder = isPillarsFarDoorLeafHold ? 20 : 0;
+    this.doorHoldCueSprite.renderOrder = isClosedDoorSlabHold ? 20 : 0;
     if (this.doorHoldCueBaseScale) {
       const distToSprite =
-        isPillarsFarDoorLeafHold && typeof viewerZ === 'number'
+        isClosedDoorSlabHold && typeof viewerZ === 'number'
           ? Math.max(0.35, viewerZ - cueZ)
           : 0.85;
-      const scaleFactor = isPillarsFarDoorLeafHold
+      const scaleFactor = isClosedDoorSlabHold
         ? Math.max(0.35, Math.min(1, distToSprite / 1.05))
         : 1;
       this.doorHoldCueSprite.scale.set(
@@ -1629,10 +1635,10 @@ export class BlockoutSceneCore {
       // Gentle continuous breathing pulse (0.80–1.00) keeps the cue alive and
       // readable across 50–84 s slow-link waits without ever fading out or
       // reading as frozen/finished (Ruling 538fe).
-      this.doorHoldCueSprite.material.opacity = isPillarsFarDoorLeafHold
+      this.doorHoldCueSprite.material.opacity = isClosedDoorSlabHold
         ? 0.90 + 0.10 * Math.sin(tS * 2.2)
         : 1;
-      this.doorHoldCueSprite.material.depthTest = !isPillarsFarDoorLeafHold;
+      this.doorHoldCueSprite.material.depthTest = !isClosedDoorSlabHold;
     }
 
     // Falling lintel dust motes (deterministic, zero extra textures)
@@ -1676,7 +1682,11 @@ export class BlockoutSceneCore {
       const z0 = seeds[i * 3 + 2];
       arr[i * 3 + 0] = x0 + shudderX + Math.sin(tS * 3.1 + i) * 0.03;
       arr[i * 3 + 1] = floorY + 2.55 - phase * 2.45;
-      arr[i * 3 + 2] = isPillarsFarDoorLeafHold ? -52.88 + z0 * 0.35 : gateZ - 0.38 + z0;
+      arr[i * 3 + 2] = isPillarsFarDoorLeafHold
+        ? -52.88 + z0 * 0.35
+        : isDoor4GallerySlabHold
+          ? -69.98 + z0 * 0.35
+          : gateZ - 0.38 + z0;
     }
     attr.needsUpdate = true;
     pts.visible = true;
@@ -2800,7 +2810,7 @@ export class BlockoutSceneCore {
         this.door4ExitHoldProgress,
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
-      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
     }
     this.mechanismsSync();
 
@@ -2908,9 +2918,13 @@ export class BlockoutSceneCore {
         );
         this.escapeUnit.setRoomSandLevels?.(m.escapeSandLevelM);
         this.escapeUnit.setEscapeProgress(escapeProgress);
+        this.escapeUnit.setTombFrontCollapseProgress?.(m.escapeTombFrontCollapseProgress);
+        this.escapeUnit.setKingsToppled?.(m.escapeKingsToppled);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
+        this.escapeUnit.setTombFrontCollapseProgress?.(null);
+        this.escapeUnit.setKingsToppled?.(null);
       }
     }
 
@@ -2920,6 +2934,10 @@ export class BlockoutSceneCore {
         if (/^Heap of boulders where the door was/i.test(c.name)) {
           // Tomb front follows the walker and never shuts him in (kit/02-SUBJECT.md line 328).
           c.active = m.escapeActive && m.escapeTombFrontCollapseProgress >= 0.85;
+        } else if (/^Fallen king across the aisle/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 1;
+        } else if (/^King falling from the right/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 2;
         } else {
           c.active = m.escapeActive;
         }
@@ -2941,9 +2959,22 @@ export class BlockoutSceneCore {
         const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
         if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
         c.active = true;
+      } else if (c.areaId === '8' && /^Sarcophagus lid/i.test(c.name)) {
+        const slide = Math.max(0, Math.min(1, m.sarcophagusLidOpenProgress));
+        c.centre[0] = BURIAL_SARCOPHAGUS.lidRestCentre[0] + slide * BURIAL_SARCOPHAGUS.lidMaxSlideX;
+        c.active = true;
+      } else if (c.areaId === '8' && /^Gold burial mask on the body/i.test(c.name)) {
+        c.active = !m.maskLifted;
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
+    syncScorpionCollider(
+      this.colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
 
     this.lastMessages = messages;
     this.syncWorldMessages(messages);
