@@ -8,7 +8,7 @@ import {
   KEY_ROOM_SLABS, areaIdAtPosition, buildLayoutColliders, keyRoomSlabCentreY, syncBridgeBladeColliders, type BoxCollider,
 } from '../scenes/colliders';
 import { WalkSimulation } from './simulation';
-import { interactLive, liveNumbers, stepLiveTicks } from './live-step';
+import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from './live-step';
 import {
   LIVE_STATE_CAMP_RETURN_M, LIVE_STATE_STEPS, followLiveStates, liveStateActsOfTable, nextLiveState,
 } from './live-states';
@@ -244,7 +244,7 @@ describe('the whole walk by hand, from the start to the canyon mouth at night', 
     expect(s.stateId).toBe('pillars_mirrors_aligned');
 
     walkTo(k, 0.0, -54.5);
-    walkTo(k, -1.2, -55.2);
+    walkTo(k, -1.2, -55.2, { tolM: 0.1 }); // to within 0.1 m: the ledge's line is at z -55.0, and 0.35 m short of the point can be short of the line
     seeArea();
     expect(s.stateId).toBe('bridge_near_ledge');
     expect(press(k)).toBe('light_bridge_oil');
@@ -309,6 +309,19 @@ describe('the whole walk by hand, from the start to the canyon mouth at night', 
     expect(s.stateId).toBe('escape_tomb_front');
     walkTo(k, 0.0, 9.0);
     walkTo(k, 0.0, 22.0);
+    expect(s.stateId).toBe('escape_tomb_front');
+    // The mask let go in the canyon: at the mouth without it the walk has not ended. Taken up again, it ends there.
+    expect(dropHeldLive(k.sim, k.colliders, live).action).toBe('drop');
+    expect(s.tools.inventory.mask.location).toBe('ground');
+    const maskAt = [...s.tools.positions.mask];
+    walkTo(k, 4.589, 29.0);
+    expect(s.walker.z).toBeGreaterThanOrEqual(28.553);
+    wait(k, 60);
+    expect(s.stateId).toBe('escape_tomb_front');
+    expect(s.visitedStates).not.toContain('escape_canyon_mouth');
+    walkTo(k, maskAt[0], maskAt[2] + 0.4);
+    expect(press(k)).toBe('pickup');
+    expect(s.tools.inventory.mask.location).toBe('main_hand');
     expect(s.stateId).toBe('escape_tomb_front');
     walkTo(k, 4.589, 29.0);
     expect(s.stateId).toBe('escape_canyon_mouth');
