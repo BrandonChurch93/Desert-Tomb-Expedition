@@ -330,7 +330,8 @@ export function interactLive(
       sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
       return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
     }
-    if (!m.sunBeamHitsSeal) {
+    // Walk state table, area 4: the troughs are lit first (`pillars_lit`), then the four mirrors are turned.
+    if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
       // One press turns one mirror: the nearest one not yet turned, within reach of the walker.
       // The beam reaches the seal (and the far door opens) only when the fourth is turned.
       let nearest = -1;
@@ -461,7 +462,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
 
   if (state.areaId === '4') {
     if (!m.pillarsOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil trough', -1.9, -2.5, -29.6);
-    if (!m.sunBeamHitsSeal) {
+    if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
       PILLARS_MIRRORS.forEach((mirror, i) => {
         const [mx, , mz] = mirror.centre;
         if (!m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M) {

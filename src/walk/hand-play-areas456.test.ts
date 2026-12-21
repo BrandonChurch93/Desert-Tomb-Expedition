@@ -116,8 +116,24 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
       expect(v.press({ hand: 'main', at: [v.w.x - 0.4, v.w.y + 1.0, v.w.z], useOnly })).toBe('light_pillars_oil');
     }
   });
+  it('with the troughs unlit no mirror turns: the table has the troughs first', () => {
+    const h = new Hand('pillars_entry');
+    for (const [, x, z] of MIRROR_STANDS) {
+      expect(h.walkTo(x, z).reached).toBe(true);
+      expect(h.prompts()).toEqual([]);
+      expect(h.press()).toBe('none');
+    }
+    expect(h.m.mirrorsAligned).toEqual([false, false, false, false]);
+    expect(h.s.stateId).toBe('pillars_entry');
+    // back to the trough, light it, and the mirror by it now turns
+    h.walkTo(0, -30); h.walkTo(-1.6, -29.6);
+    expect(h.press()).toBe('light_pillars_oil');
+    h.walkTo(1.4, -32.04);
+    expect(h.press()).toBe('align_mirror');
+  });
   it('one press by the far door turns no mirror and opens nothing', () => {
     const h = new Hand('pillars_entry');
+    h.walkTo(-1.6, -29.6); h.press(); h.walkTo(0, -30);
     h.walkTo(0, -52.5);
     expect(h.prompts()).toEqual([]);
     expect(h.press()).toBe('none');
@@ -149,7 +165,7 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
   });
   it('a headset hand turns a mirror by a grip or a trigger', () => {
     for (const useOnly of [false, true]) {
-      const v = new Hand('pillars_entry'); v.walkTo(1.4, -32.04);
+      const v = new Hand('pillars_entry'); v.walkTo(-1.6, -29.6); v.press(); v.walkTo(1.4, -32.04);
       expect(v.press({ hand: 'main', at: [v.w.x + 0.4, v.w.y + 1.0, v.w.z - 0.2], useOnly })).toBe('align_mirror');
       expect(v.m.mirrorsAligned).toEqual([true, false, false, false]);
     }
