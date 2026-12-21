@@ -7,6 +7,7 @@ import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -305,6 +306,11 @@ export function stepLiveTicks(
     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
+    // The loose map goes with the hand that holds it (kit/09 item 11: no message, not needed to finish).
+    carryCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, colliders, {
+      bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
+      segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
+    });
     afterEachLiveTick?.();
     const m = s.mechanisms;
     if (s.areaId === '7' && !m.escapeActive) {
@@ -404,6 +410,19 @@ export function interactLive(
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
       if (d < bestDist) { bestDist = d; bestId = id; }
+    }
+    // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
+    // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
+    const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
+      (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
+      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
+    // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
+    const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
+      opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools() ? campHiddenCrateToolM(s.tools, s.walker, by) : Number.POSITIVE_INFINITY);
+    if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, mapRivalM, by) &&
+        takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'pickup_map', detail: 'Picked up map' };
     }
     if (bestId) {
       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
@@ -757,6 +776,72 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
 }
 
 /**
+ * In a headset session, controller trigger (`useOnly: true`) cannot start pickups; only squeeze (`grab`) can.
+ * Rewrites pickup messages (`take`, `dropped_above`, `dropped_far_once`) to name the squeeze, while leaving
+ * desktop prompts and non-pickup reminders (`leftBehind`, escape-wait notices) unchanged.
+ */
+export function formatSessionPickupMessage(
+  msg: WorldMessagePlacement,
+  inSession: boolean,
+): WorldMessagePlacement {
+  if (!inSession) return msg;
+  if (msg.kind === 'leftBehind') return msg;
+  const text = msg.text;
+  if (/^squeeze\b/i.test(text)) return msg;
+  if (/^(Take|Pick up)\s+/i.test(text)) {
+    const body = text.charAt(0).toLowerCase() + text.slice(1);
+    return { ...msg, text: `Squeeze to ${body}` };
+  }
+  return msg;
+}
+
+/**
+ * Headset-only pickup prompts for `useOnly`-blocked world pickups that have no start message in `state-table.json`:
+ * the gold scorpion jewel in Area 4a (once the chest is pried open) and the tomb key on the Area 6 pedestal.
+ */
+export function sessionPickupPrompts(
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession: boolean,
+): WorldMessagePlacement[] {
+  if (!inSession) return [];
+  const out: WorldMessagePlacement[] = [];
+  const w = state.walker;
+  const m = state.mechanisms;
+  const strongShadow = !isBrightArea(state.areaId);
+  const add = (thing: ToolId, text: string, x: number, y: number, z: number) => {
+    const d = Math.hypot(x - w.x, z - w.z);
+    if (d <= 3.5) {
+      out.push({
+        thing,
+        kind: 'take',
+        text,
+        worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
+    }
+  };
+
+  if (state.areaId === TREASURY_AREA_ID && m.treasuryChestOpened && !m.treasuryJewelTaken) {
+    add(
+      'prybar',
+      'Squeeze to take the gold scorpion jewel.',
+      TREASURY_CHEST_INTERACT_POS[0],
+      TREASURY_CHEST_INTERACT_POS[1] + 0.35,
+      TREASURY_CHEST_INTERACT_POS[2],
+    );
+  } else if (state.areaId === '6' && state.tools.inventory.key.location === 'pedestal') {
+    const kp = state.tools.positions.key;
+    add('key', 'Squeeze to take the tomb key.', kp[0], kp[1] + 0.35, kp[2]);
+  }
+  return out;
+}
+
+/**
  * Lets go of a held thing. The desktop's press drops it 0.75 m ahead. A hand lets go where the hand is:
  * at the thing's riding place it rides there, at an iron holder the torch stands there, inside a solid
  * (behind a wall or a slab, in a shut crate) it is out of reach, and anywhere else it lies on the floor under the hand.
@@ -774,6 +859,11 @@ export function dropHeldLive(
     ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))
     : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
       ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+  const mapDrop = dropCampMap(s.mechanisms, s.walker, colliders, {
+    bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
+    segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
+  }, by);
+  if (mapDrop) return mapDrop;
   if (!held) return { action: 'none', detail: 'No tool held' };
 
   let result = { action: 'drop', detail: `Dropped ${held}` };

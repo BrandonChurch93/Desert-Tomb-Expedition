@@ -85,7 +85,17 @@ import {
   type Vec3,
   type WorldMessagePlacement,
 } from '../hands/tools';
-import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand, type LiveMoveInput } from '../walk/live-step';
+import {
+  dropHeldLive,
+  formatSessionPickupMessage,
+  interactLive,
+  liveInteractionPrompts,
+  liveNumbers,
+  sessionPickupPrompts,
+  stepLiveTicks,
+  type LiveHand,
+  type LiveMoveInput,
+} from '../walk/live-step';
 import {
   newSessionRigState,
   sessionNumbers,
@@ -702,9 +712,10 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [
-          ...s.tools.activeMessages,
-          ...s.tools.doorSealMessages,
+          ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
+          ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
+          ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
