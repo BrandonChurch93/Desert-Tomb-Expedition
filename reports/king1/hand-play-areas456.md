@@ -93,8 +93,10 @@ What the test cannot show: anything drawn or heard. A row marked WORKS means the
 | Key Room wall torches (FAILS) | Key Room's builder: built on `agent/keyroom-play-r34 @ af240bdb` (STATED by it) | | not measured by me |
 | Escape columns (FAILS) | Escape's builder, Ruling 538mb | | |
 | Oil basin, gutter, far bowls (WORKS) | Confirmed: the hand press `light_bridge_oil` (`live-step.ts:380`) lights the basin and both far bowls in one tick (`simulation.ts:717-718` on 494kc + mirrors) | | MEASURED: test "lights the basin and the far bowls" |
+| Gutter fire run of 4 s (NO PROOF) | WORKS on the candidate: the basin lights at the press, the far bowls 4 s later (`world/layout.json` line 3514) | `candidate/bridge-gutter-run-494kc @ a58a3f39` | MEASURED: timed tick by tick, 240 ticks within one tick |
+| Far bowls by hand | The line: press `live-step.ts:380` -> `simulation.ts:717-719` (basin) -> `mechanisms.ts:519-526` (run; 524 lights the bowls), on the gutter candidate | same | MEASURED |
 | Sounds (NO PROOF) | Wait for the sound pass (lead, 12:30 PM) | | |
 
 ## Next
 
-In the lead's order: the 4 s gutter run, the key message, the drawn fire race, the far bowls line.
+In the lead's order: the key message, then the drawn fire race.
