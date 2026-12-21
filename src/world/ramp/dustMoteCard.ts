@@ -25,12 +25,16 @@ export interface MadeMoteCard {
   readonly map: THREE.Texture;
 }
 
-/** Takes the card out of a loaded file: the one mesh named `node`, with its points and UVs. */
+/**
+ * Takes the card out of a loaded file: the one mesh named `node`, with its points and UVs.
+ * The name is read as the file gives it (`userData.name`): the GLTF loader hands out each name once, so when the
+ * file's scene carries the same name the mesh itself comes back as `<node>_1`.
+ */
 export function madeMoteCardFrom(scene: THREE.Object3D, node: string): THREE.BufferGeometry {
   let found: THREE.Mesh | null = null;
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.isMesh && m.name === node && !found) found = m;
+    if (m.isMesh && (m.userData?.name === node || m.name === node) && !found) found = m;
   });
   const mesh = found as THREE.Mesh | null;
   if (!mesh) throw new Error(`made dust mote: no mesh named ${node} in the file`);

@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { isDrawnAsStandIn, resolveObjectPartId } from '../../parts/register';
 import { createSoftMoteGeometry, softenMoteMaterial } from '../shared/softMotes';
@@ -224,6 +225,22 @@ describe('src/world/ramp/dustMoteCard (the made dust-mote card, Ruling 538mi)', 
     card.name = RAMP_DUST_MOTE_CARD_NODE;
     scene.add(card);
     expect(madeMoteCardFrom(scene, RAMP_DUST_MOTE_CARD_NODE)).toBe(card.geometry);
+  });
+
+  it('takes the card out of the shipped file as the real GLTF loader hands it over', async () => {
+    const buf = readFileSync(GLB);
+    const gltf = await new GLTFLoader().parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '');
+    // the loader gives the scene the name first, so the mesh comes back as <node>_1 with the file's name beside it
+    const names: string[] = [];
+    gltf.scene.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) names.push(`${o.name}|${String(o.userData.name)}`);
+    });
+    expect(names).toEqual([`${RAMP_DUST_MOTE_CARD_NODE}_1|${RAMP_DUST_MOTE_CARD_NODE}`]);
+    const card = madeMoteCardFrom(gltf.scene, RAMP_DUST_MOTE_CARD_NODE);
+    expect(card.type).toBe('BufferGeometry');
+    expect(Array.from(card.getAttribute('position').array)).toEqual(Array.from(madeCard().getAttribute('position').array));
+    expect(Array.from(card.getAttribute('uv').array)).toEqual(Array.from(madeCard().getAttribute('uv').array));
+    expect(card.getIndex()?.count).toBe(6);
   });
 
   it('leaves the card made in code standing where the files cannot load, and lists the files in the part row', () => {
