@@ -23,6 +23,7 @@ import {
 } from '../hands/tools';
 import { checkTransitionTools, type HandSlot } from './state-table';
 import type { FullWalkState, WalkSimulation } from './simulation';
+import { followLiveStates } from './live-states';
 
 /** Horizontal reach for lighting a Gallery wall torch by desktop E/click (pillars sit at x = ±3.4). */
 export const GALLERY_TORCH_REACH_M = 3.2;
@@ -220,6 +221,7 @@ export function stepLiveTicks(
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
     afterEachLiveTick?.();
+    followLiveStates(sim); // the state id follows the walker through the state table (whole-walk row G2)
   }
   return steps;
 }
