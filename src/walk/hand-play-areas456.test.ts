@@ -617,10 +617,18 @@ describe('hand-driven play: the key message (walk state table line 239, config m
     h.drop(main(h, 0.5, 0.4, -0.2));
     h.wait(dropSeconds + 0.1);
     expect(keyWords(h).length).toBe(1);
-    // the pry bar and the brush lie nearer the walker's back; the press takes the nearest thing first
+    // the pry bar and the brush lie nearer the walker's back; the press takes the nearest thing first. Since the
+    // join 494kq a press with the lit torch within 2.0 m of an unlit key room wall torch lights that torch first
+    // (the Key Room's rule, `keyRoomWallTorchInReach`): there are two, so at most two such presses come before.
     const taken: string[] = [];
-    for (let k = 0; k < 3 && h.tools().key === 'ground'; k++) { taken.push(h.press()); if (h.tools().key === 'ground') h.drop(main(h, 0, 0.9, 0)); }
-    expect(taken.every((a) => a === 'pickup')).toBe(true);
+    for (let k = 0; k < 5 && h.tools().key === 'ground'; k++) {
+      const a = h.press();
+      taken.push(a);
+      if (a === 'pickup' && h.tools().key === 'ground') h.drop(main(h, 0, 0.9, 0));
+    }
+    expect(taken.every((a) => a === 'pickup' || a === 'light_keyroom_torch')).toBe(true);
+    expect(taken.filter((a) => a === 'light_keyroom_torch').length).toBeLessThanOrEqual(2);
+    expect(taken[taken.length - 1]).toBe('pickup');
     expect(h.tools().key).not.toBe('ground');
     expect(keyWords(h)).toEqual([]);
   });
