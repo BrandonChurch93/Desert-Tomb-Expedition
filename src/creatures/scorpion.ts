@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import showcaseConfig from '../../config/showcase.json';
 import { hashInts, hashString, SeededRandom, smoothNoise } from '../core/random';
+import { isPartStandIn } from '../parts/register';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, SCORPION_TRIGGER_Z } from '../scenes/mechanisms';
 import {
   buildCarapaceGeometry,
@@ -290,6 +291,19 @@ export class ScorpionRig {
   private readonly chelicerae: [THREE.Group, THREE.Group];
   private readonly disposables: Array<{ dispose(): void }> = [];
 
+  // Deterministic footfall / strike / fall sand-dust particle pool (scorpion.giant-scorpion-dust-fx)
+  private readonly dustPoints: THREE.Points;
+  private readonly dustPositions: Float32Array;
+  private readonly dustColors: Float32Array;
+  private readonly dustVelX: Float32Array;
+  private readonly dustVelY: Float32Array;
+  private readonly dustVelZ: Float32Array;
+  private readonly dustAge: Float32Array;
+  private readonly dustLife: Float32Array;
+  private dustCursor = 0;
+  private dustTotalEmitted = 0;
+  private dustBurstDone = false;
+
   // Runtime deterministic state
   private tick = 0;
   private elapsedSeconds = 0;
@@ -305,6 +319,7 @@ export class ScorpionRig {
   private yawRad: number = Math.PI * 0.5; // Lying along end wall in dark end bay
   private targetX: number = SCORPION_REST_FLOOR_POS[0];
   private targetZ: number = SCORPION_REST_FLOOR_POS[2];
+  private emergeBayCleared = false;
   private velX = 0;
   private velZ = 0;
 
@@ -562,6 +577,40 @@ export class ScorpionRig {
       }
     }
 
+    // Build deterministic world-space footfall & strike dust puff emitter (scorpion.giant-scorpion-dust-fx)
+    const dustCount = 128;
+    this.dustPositions = new Float32Array(dustCount * 3);
+    this.dustColors = new Float32Array(dustCount * 3);
+    this.dustVelX = new Float32Array(dustCount);
+    this.dustVelY = new Float32Array(dustCount);
+    this.dustVelZ = new Float32Array(dustCount);
+    this.dustAge = new Float32Array(dustCount);
+    this.dustLife = new Float32Array(dustCount);
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(this.dustPositions, 3));
+    dustGeo.setAttribute('color', new THREE.BufferAttribute(this.dustColors, 3));
+    const dustMat = new THREE.PointsMaterial({
+      size: 0.14,
+      sizeAttenuation: true,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+    });
+    this.disposables.push(dustGeo, dustMat);
+    this.dustPoints = new THREE.Points(dustGeo, dustMat);
+    this.dustPoints.name = 'scorpion_footfall_dust_fx';
+    this.dustPoints.frustumCulled = false;
+    const dustStandIn = isPartStandIn('scorpion.giant-scorpion-dust-fx');
+    this.dustPoints.userData = {
+      unit: 'scorpion',
+      partId: 'scorpion.giant-scorpion-dust-fx',
+      isStandIn: dustStandIn,
+      standin: dustStandIn,
+    };
+    this.root.add(this.dustPoints);
+
     // Initialize pose & planted feet at rest in dark end bay
     this.resetToRest();
 
@@ -598,8 +647,10 @@ export class ScorpionRig {
     this.yawRad = Math.PI * 0.5;
     this.targetX = this.posX;
     this.targetZ = this.posZ;
+    this.emergeBayCleared = false;
     this.velX = 0;
     this.velZ = 0;
+    this.resetDustPool();
 
     this.tailCurl = 0.72;
     this.tailCurlVel = 0;
@@ -631,10 +682,13 @@ export class ScorpionRig {
     const prevAction = this.action;
     this.action = cmd.action;
     this.actionElapsedS = 0;
+    this.dustBurstDone = false;
 
     if (cmd.action === 'emerge') {
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
+      // Clear the dark left end bay into the open aisle center before advancing +Z past Plinth left 8.
+      this.emergeBayCleared = this.posX >= -0.35;
     } else if (cmd.action === 'walk') {
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
@@ -710,7 +764,10 @@ export class ScorpionRig {
     // 6. Apply tail, stinger, chelicerae, and pedipalp transforms
     this.applyTailAndClawsPose(this.elapsedSeconds);
 
-    // 7. Recompute world matrices and collect exact telemetry
+    // 7. Advance deterministic footfall / strike / fall dust puffs
+    this.stepDustPuffs();
+
+    // 8. Recompute world matrices and collect exact telemetry
     this.root.updateMatrixWorld(true);
   }
 
@@ -727,18 +784,31 @@ export class ScorpionRig {
     }
 
     if (maxSpeed > 0) {
-      const dx = this.targetX - this.posX;
-      const dz = this.targetZ - this.posZ;
+      let navX = this.targetX;
+      let navZ = this.targetZ;
+      if (this.action === 'emerge' && !this.emergeBayCleared) {
+        // Two-segment end-bay clearance: step +X out along the end bay before turning +Z into the aisle.
+        const wpX = 0.0;
+        const wpZ = -102.5;
+        if (this.posX >= -0.35 || Math.hypot(wpX - this.posX, wpZ - this.posZ) < 0.45) {
+          this.emergeBayCleared = true;
+        } else {
+          navX = wpX;
+          navZ = wpZ;
+        }
+      }
+      const dx = navX - this.posX;
+      const dz = navZ - this.posZ;
       const dist = Math.hypot(dx, dz);
 
       if (dist > 0.02) {
         const desiredYaw = reverseWalk ? 0 : Math.atan2(dx, dz);
         const yawDiff = wrapAngle(desiredYaw - this.yawRad);
-        const maxTurnRate = 1.25; // rad/s
+        const maxTurnRate = 1.65; // rad/s
         const turnStep = clamp(yawDiff, -maxTurnRate * dt, maxTurnRate * dt);
         this.yawRad = wrapAngle(this.yawRad + turnStep);
 
-        const alignFactor = reverseWalk ? 1.0 : clamp(1 - Math.abs(yawDiff) / 1.4, 0.25, 1.0);
+        const alignFactor = reverseWalk ? 1.0 : clamp(1 - Math.abs(yawDiff) / 1.4, 0.35, 1.0);
         const desiredSpeed = Math.min(maxSpeed * alignFactor, dist / Math.max(dt, 0.18));
         const desiredVx = (dx / dist) * desiredSpeed;
         const desiredVz = (dz / dist) * desiredSpeed;
@@ -807,14 +877,17 @@ export class ScorpionRig {
         break;
 
       case 'emerge':
-      case 'walk':
+      case 'walk': {
+        const openAisle =
+          clamp((this.posX - -0.9) / 0.9, 0, 1) * clamp((this.posZ - -102.0) / 1.4, 0, 1);
         targetHeight = Math.sin(t * 7.5) * 0.022 + breathe * 0.5;
         targetPitch = 0.03;
         targetRoll = Math.sin(t * 3.75) * 0.045;
         targetTailCurl = 0.86 + Math.sin(t * 3.75 - 0.6) * 0.06;
-        targetClawSpread = 0.68;
-        targetClawLift = 0.22;
+        targetClawSpread = 0.22 + 0.46 * openAisle;
+        targetClawLift = 0.10 + 0.12 * openAisle;
         break;
+      }
 
       case 'hiss':
         // Predatory threat stance: claws angled forward & slightly inward, raised high;
@@ -996,8 +1069,15 @@ export class ScorpionRig {
   ): THREE.Vector3 {
     const cosY = Math.cos(this.yawRad);
     const sinY = Math.sin(this.yawRad);
-    const lx = leg.restFootOffsetLocal.x;
-    const lz = leg.restFootOffsetLocal.z;
+    // In the dark end bay (rest & initial bay exit), fold legs naturally along the body axis so knees
+    // clear the end wall and pillar left 9; open smoothly to full fight stance once clear into the aisle.
+    const xClear = clamp((this.posX - -0.9) / 0.9, 0, 1);
+    const zClear = clamp((this.posZ - -102.0) / 1.4, 0, 1);
+    const bayTuck = this.action === 'rest' ? 1.0 : 1.0 - xClear * zClear;
+    const tuckXMag = [0.78, 0.82, 0.82, 0.76][leg.index];
+    const tuckZ = [1.88, 1.38, -1.24, -1.58][leg.index];
+    const lx = leg.restFootOffsetLocal.x * (1 - bayTuck) + leg.sideSign * tuckXMag * bayTuck;
+    const lz = leg.restFootOffsetLocal.z * (1 - bayTuck) + tuckZ * bayTuck;
     const wx = this.posX + lx * cosY + lz * sinY + leadX;
     const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
     out.set(wx, GALLERY_FLOOR_Y, wz);
@@ -1034,6 +1114,7 @@ export class ScorpionRig {
           leg.inSwing = false;
           leg.swingElapsedS = 0;
           leg.replantCooldownS = 0.08;
+          this.emitDustBurst(leg.plantedWorld.x, GALLERY_FLOOR_Y + 0.03, leg.plantedWorld.z, 6, 0.55, leg.index);
         }
       } else {
         // Stance leg: NEVER move plantedWorld while in stance (0.000 mm slide!).
@@ -1317,6 +1398,133 @@ export class ScorpionRig {
       hitsRequired: this.hitsRequired,
       defeated: this.action === 'fall' || this.hitsTaken >= this.hitsRequired,
       position: [this.posX, GALLERY_FLOOR_Y, this.posZ],
+    };
+  }
+
+  private resetDustPool(): void {
+    const count = this.dustLife.length;
+    this.dustCursor = 0;
+    this.dustTotalEmitted = 0;
+    this.dustBurstDone = false;
+    for (let i = 0; i < count; i++) {
+      this.dustAge[i] = 1;
+      this.dustLife[i] = 1;
+      this.dustVelX[i] = 0;
+      this.dustVelY[i] = 0;
+      this.dustVelZ[i] = 0;
+      const o = i * 3;
+      this.dustPositions[o] = this.posX;
+      this.dustPositions[o + 1] = GALLERY_FLOOR_Y - 10;
+      this.dustPositions[o + 2] = this.posZ;
+      this.dustColors[o] = 0;
+      this.dustColors[o + 1] = 0;
+      this.dustColors[o + 2] = 0;
+    }
+    const posAttr = this.dustPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const colAttr = this.dustPoints.geometry.getAttribute('color') as THREE.BufferAttribute;
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+  }
+
+  private emitDustBurst(
+    cx: number,
+    cy: number,
+    cz: number,
+    count: number,
+    speedScale: number,
+    salt: number,
+  ): void {
+    const poolSize = this.dustLife.length;
+    for (let i = 0; i < count; i++) {
+      const idx = this.dustCursor;
+      this.dustCursor = (this.dustCursor + 1) % poolSize;
+      this.dustTotalEmitted += 1;
+
+      const h0 = (hashInts(this.seed, this.streamId, this.tick, salt * 31 + i) >>> 0) / 0xffffffff;
+      const h1 = (hashInts(this.seed, this.streamId, this.tick + 17, salt * 37 + i) >>> 0) / 0xffffffff;
+      const h2 = (hashInts(this.seed, this.streamId, this.tick + 53, salt * 41 + i) >>> 0) / 0xffffffff;
+      const angle = h0 * Math.PI * 2;
+      const radialSpeed = (0.32 + h1 * 0.55) * speedScale;
+      const liftSpeed = (0.28 + h2 * 0.42) * speedScale;
+
+      const o = idx * 3;
+      this.dustPositions[o] = cx + Math.cos(angle) * 0.06;
+      this.dustPositions[o + 1] = cy;
+      this.dustPositions[o + 2] = cz + Math.sin(angle) * 0.06;
+      this.dustVelX[idx] = Math.cos(angle) * radialSpeed;
+      this.dustVelY[idx] = liftSpeed;
+      this.dustVelZ[idx] = Math.sin(angle) * radialSpeed;
+      this.dustAge[idx] = 0;
+      this.dustLife[idx] = 0.55 + h2 * 0.40;
+
+      // Warm desert sand dust (non-emissive)
+      this.dustColors[o] = 0.78;
+      this.dustColors[o + 1] = 0.64;
+      this.dustColors[o + 2] = 0.45;
+    }
+  }
+
+  private stepDustPuffs(): void {
+    // Emit strike and defeat-fall ground impact dust bursts deterministically
+    if (!this.dustBurstDone && this.action === 'strike' && this.actionElapsedS >= 0.24) {
+      this.dustBurstDone = true;
+      const fx = this.posX + Math.sin(this.yawRad) * 1.3;
+      const fz = this.posZ + Math.cos(this.yawRad) * 1.3;
+      this.emitDustBurst(fx, GALLERY_FLOOR_Y + 0.04, fz, 12, 0.95, 100);
+    } else if (!this.dustBurstDone && this.action === 'fall' && this.actionElapsedS >= 0.75) {
+      this.dustBurstDone = true;
+      this.emitDustBurst(this.posX, GALLERY_FLOOR_Y + 0.05, this.posZ, 16, 1.15, 200);
+    }
+
+    const dt = this.dt;
+    const count = this.dustLife.length;
+    const drag = Math.max(0, 1 - 2.4 * dt);
+    let anyChanged = false;
+
+    for (let i = 0; i < count; i++) {
+      if (this.dustAge[i] >= this.dustLife[i]) continue;
+      anyChanged = true;
+      this.dustAge[i] += dt;
+      const o = i * 3;
+      if (this.dustAge[i] >= this.dustLife[i]) {
+        this.dustPositions[o + 1] = GALLERY_FLOOR_Y - 10;
+        this.dustColors[o] = 0;
+        this.dustColors[o + 1] = 0;
+        this.dustColors[o + 2] = 0;
+        continue;
+      }
+      this.dustVelX[i] *= drag;
+      this.dustVelZ[i] *= drag;
+      this.dustVelY[i] = this.dustVelY[i] * drag - 1.2 * dt;
+      this.dustPositions[o] += this.dustVelX[i] * dt;
+      this.dustPositions[o + 1] = Math.max(
+        GALLERY_FLOOR_Y + 0.015,
+        this.dustPositions[o + 1] + this.dustVelY[i] * dt,
+      );
+      this.dustPositions[o + 2] += this.dustVelZ[i] * dt;
+
+      const fade = 1 - this.dustAge[i] / this.dustLife[i];
+      this.dustColors[o] = 0.78 * fade;
+      this.dustColors[o + 1] = 0.64 * fade;
+      this.dustColors[o + 2] = 0.45 * fade;
+    }
+
+    if (anyChanged || this.dustTotalEmitted > 0) {
+      (this.dustPoints.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+      (this.dustPoints.geometry.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+    }
+  }
+
+  /** Read-only telemetry for the deterministic footfall & strike dust puff emitter (scorpion.giant-scorpion-dust-fx). */
+  getDustStats(): { activeParticles: number; totalEmitted: number; pointsObject: THREE.Points } {
+    let activeParticles = 0;
+    for (let i = 0; i < this.dustLife.length; i++) {
+      if (this.dustAge[i] < this.dustLife[i]) activeParticles += 1;
+    }
+    return {
+      activeParticles,
+      totalEmitted: this.dustTotalEmitted,
+      pointsObject: this.dustPoints,
     };
   }
 

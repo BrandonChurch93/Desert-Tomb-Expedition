@@ -347,4 +347,55 @@ describe('Phase 3 hero giant scorpion rig & procedural chitin PBR surface', () =
       }
     }
   });
+
+  it('emits deterministic footfall, strike, and fall dust puffs (scorpion.giant-scorpion-dust-fx)', () => {
+    const rigA = new ScorpionRig(showcaseConfig.seed);
+    const rigB = new ScorpionRig(showcaseConfig.seed);
+    try {
+      const dustMeta = rigA.getDustStats().pointsObject.userData;
+      expect(dustMeta.unit).toBe('scorpion');
+      expect(dustMeta.partId).toBe('scorpion.giant-scorpion-dust-fx');
+      expect(typeof dustMeta.isStandIn).toBe('boolean');
+      expect(rigA.getDustStats().totalEmitted).toBe(0);
+
+      rigA.setAction({ action: 'emerge' });
+      rigB.setAction({ action: 'emerge' });
+      for (let i = 0; i < 180; i++) {
+        rigA.step();
+        rigB.step();
+      }
+      const afterWalk = rigA.getDustStats();
+      expect(afterWalk.totalEmitted).toBeGreaterThanOrEqual(24);
+      expect(afterWalk.activeParticles).toBeGreaterThan(0);
+
+      rigA.setAction({ action: 'strike' });
+      rigB.setAction({ action: 'strike' });
+      for (let i = 0; i < 40; i++) {
+        rigA.step();
+        rigB.step();
+      }
+      const afterStrike = rigA.getDustStats();
+      expect(afterStrike.totalEmitted).toBeGreaterThanOrEqual(afterWalk.totalEmitted + 12);
+
+      rigA.setAction({ action: 'fall' });
+      rigB.setAction({ action: 'fall' });
+      for (let i = 0; i < 120; i++) {
+        rigA.step();
+        rigB.step();
+      }
+      const afterFall = rigA.getDustStats();
+      expect(afterFall.totalEmitted).toBeGreaterThanOrEqual(afterStrike.totalEmitted + 16);
+
+      // Bit-identical positions between two fresh rigs
+      const posA = (afterFall.pointsObject.geometry.getAttribute('position') as THREE.BufferAttribute).array as Float32Array;
+      const posB = (rigB.getDustStats().pointsObject.geometry.getAttribute('position') as THREE.BufferAttribute).array as Float32Array;
+      expect(posA.length).toBe(posB.length);
+      for (let i = 0; i < posA.length; i++) {
+        expect(Object.is(posA[i], posB[i])).toBe(true);
+      }
+    } finally {
+      rigA.dispose();
+      rigB.dispose();
+    }
+  });
 });
