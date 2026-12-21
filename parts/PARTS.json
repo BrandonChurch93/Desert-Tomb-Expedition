@@ -2165,6 +2165,36 @@
           "note": "Built 4 bronze mirror heads/stands, bronze sconce cups & forged iron sconce brackets GLB + baked bronze/mirror maps via pipeline/pillars/build_hall_mirrors_props.mjs",
           "sourceBranch": "candidate/pillars-stack-488",
           "sourceCommit": "c7438f2c91f02058c930caea8aa20f78ad9650cb"
+        },
+        {
+          "unit": "pillars",
+          "id": "pillars.mirror-beams",
+          "name": "Light beams between the bronze mirrors of the hall",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 mesh (hall_mirror_beams: 4 legs one after another, 72 corners and 24 triangles a leg, not indexed, normals, 1 UV set), drawn by the app's mesh pillars_mirror_beams, one leg more for each mirror turned in the order of the light; area: 4; Ruling 538mv; had no row before (counted as a stand-in while the legs were made in code); shown only by day while a mirror is turned",
+          "files": [
+            {
+              "path": "public/assets/pillars_treasury/hall_mirror_beams.glb",
+              "sha256": "2b9467c578313642ad2b7ca54e6abf29d1e074d823e4b7ef732dfa096ac3b808",
+              "bytes": 10112
+            },
+            {
+              "path": "public/assets/pillars_treasury/hall_mirror_beam_profile.png",
+              "sha256": "f15ce17ab784bbfb6bfb37552547cf32a0a9b24ebd7f2ef0b16dfea77ec26e5f",
+              "bytes": 770
+            }
+          ],
+          "standInSha256": {
+            "src/world/pillars/mirrorBeamsLoader.ts": "811ad6ff6376fb81088c64ce3430433125462e8f9f6398afbf5c82354788c67c"
+          },
+          "note": "Deterministic pure-Node built mesh of the four legs of the mirror beam (public/assets/pillars_treasury/hall_mirror_beams.glb) and its baked profile map (4x256 RGB PNG public/assets/pillars_treasury/hall_mirror_beam_profile.png, linear values: red the dip in mid span, green the feather at the two ends, blue where the glow at a mirror sits; 2 runs byte-identical on the build machine), loaded with the hall and put on the mesh pillars_mirror_beams by src/world/pillars/mirrorBeamsLoader.ts (called from src/world/pillars/index.ts); replaces the legs made in code (makeBeamPart, src/world/pillars/geometry.ts) and the three profiles worked out from v in the beam's shader (SHAFT_FRAGMENT, src/world/pillars/softFx.ts). Same corners in the same order, so the hall's draw range per leg (which legs show as the mirrors are turned) is not changed; no light and no state of the walk is touched. What depends on the eye or on time (soft rim, drifting dust, sparkle) stays in the shader. src/world/pillars/mirrorBeams.test.ts compares the file's corners and every texel with the code's. If either file fails to load, or the hall is built with no window, the legs made in code stand and stay counted as a stand-in.",
+          "script": "pipeline/pillars/build_hall_mirror_beams.mjs",
+          "mapScripts": {
+            "public/assets/pillars_treasury/hall_mirror_beam_profile.png": "pipeline/pillars/build_hall_mirror_beams.mjs"
+          },
+          "sourceBranch": "candidate/pillars-mirror-beams-made-538mv",
+          "sourceCommit": "dc625fd96be114c40045f6f86067854f2a90d014"
         }
       ]
     },
