@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { PNG } from 'pngjs';
+import { createRequire } from 'node:module';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { isDrawnAsStandIn, resolveObjectPartId } from '../../parts/register';
@@ -19,6 +19,12 @@ import {
   rampDayShaftsGeometryFrom,
 } from './dayShaftsMade';
 import { RAMP_DAY_SHAFT, rampShaftProfile } from './loader';
+
+// pngjs ships no type file; the tools use it from plain .mjs. Here it is asked for by name and given the one
+// shape this test reads (8-bit RGBA, row by row from the top).
+const { PNG } = createRequire(import.meta.url)('pngjs') as {
+  PNG: { sync: { read(file: Buffer): { width: number; height: number; data: Uint8Array } } };
+};
 
 const ROOT = resolve(__dirname, '../../..');
 const GLB = resolve(ROOT, `public${RAMP_DAY_SHAFTS_GLB_URL}`);
