@@ -18,8 +18,12 @@ import {
   CAMP_BUDGET,
   CAMP_DEFAULT_SEED,
   CAMP_LIGHT_SPEC,
+  CAMP_MAP_HELD_TILT_RAD,
+  CAMP_MAP_REST,
+  CAMP_MAP_REST_TURN_RAD,
   CAMP_OIL_LAMP,
   CAMP_UNIT,
+  type CampMapLocation,
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
@@ -68,6 +72,15 @@ export interface CampBudgetStats {
 export interface CampUnitResult {
   readonly group: THREE.Group;
   readonly update: (t: number) => void;
+  /**
+   * Shows the map where the walk has it: in its place on the table, laid elsewhere on the table,
+   * carried in a hand, or lying on the floor. `yaw` is its turn away from the pose it lies in on the table.
+   */
+  readonly setMap: (
+    location: CampMapLocation,
+    position: readonly [number, number, number],
+    yaw: number,
+  ) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => CampBudgetStats;
   readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
@@ -571,6 +584,46 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   let loadedOilLamp: LoadedCampAsset | null = null;
   let loadedShovel: LoadedCampAsset | null = null;
   let loadedDesertPebbles: LoadedCampAsset | null = null;
+
+  // The loose map: `camp_flat_map.glb` is the sheet alone, so its whole group moves. The group stands at the
+  // origin with the sheet's centre at CAMP_MAP_REST; for any other pose the group is turned about that centre.
+  let mapLocation: CampMapLocation = 'table';
+  const mapPosition = new THREE.Vector3(CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]);
+  let mapYaw = 0;
+  const MAP_UP = new THREE.Vector3(0, 1, 0);
+  const MAP_ACROSS = new THREE.Vector3(1, 0, 0);
+  const mapRest = new THREE.Vector3(CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]);
+  const mapTip = new THREE.Quaternion();
+  const mapOffset = new THREE.Vector3();
+  const applyMap = (): void => {
+    if (!loadedFlatMap) return;
+    const g = loadedFlatMap.group;
+    const atRest = mapLocation === 'table' && mapPosition.equals(mapRest);
+    if (atRest) {
+      g.position.set(0, 0, 0);
+      g.quaternion.identity();
+    } else {
+      const held = mapLocation === 'main_hand' || mapLocation === 'other_hand';
+      // Lying, it is flat. Carried, its far edge is tipped up toward the eye, about its own long side:
+      // undo the turn it lies at on the table, tip, then turn to the walker.
+      g.quaternion.setFromAxisAngle(MAP_UP, mapYaw + CAMP_MAP_REST_TURN_RAD);
+      if (held) g.quaternion.multiply(mapTip.setFromAxisAngle(MAP_ACROSS, CAMP_MAP_HELD_TILT_RAD));
+      g.quaternion.multiply(mapTip.setFromAxisAngle(MAP_UP, -CAMP_MAP_REST_TURN_RAD));
+      g.position.copy(mapPosition).sub(mapOffset.copy(mapRest).applyQuaternion(g.quaternion));
+    }
+    g.visible = mapLocation !== 'out_of_reach';
+  };
+  const setMap = (
+    location: CampMapLocation,
+    position: readonly [number, number, number],
+    yaw: number,
+  ): void => {
+    mapLocation = location;
+    mapPosition.set(position[0], position[1], position[2]);
+    mapYaw = Number.isFinite(yaw) ? yaw : 0;
+    applyMap();
+  };
+
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? Promise.all([
@@ -733,6 +786,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             if (flatMap) {
               loadedFlatMap = flatMap;
               group.add(flatMap.group);
+              applyMap();
             }
             if (oilLamp) {
               loadedOilLamp = oilLamp;
@@ -831,6 +885,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   return {
     group,
     update,
+    setMap,
     dispose,
     getBudgetStats: () => stats,
     assetsReady,

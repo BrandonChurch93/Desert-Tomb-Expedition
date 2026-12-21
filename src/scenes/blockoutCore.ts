@@ -2701,6 +2701,9 @@ export class BlockoutSceneCore {
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
   syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = [], articulatedDesktop = false): void {
+    // Area 1 (camp): the loose map lies where the walk has it, or goes with the hand that holds it
+    this.campUnit?.setMap(m.campMapLocation, m.campMapPosition, m.campMapYaw);
+
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     // In deferred live mode, keep the physical slab shut until ramp_corridors is ready (no empty doorway).
     if (this.refs.tombDoorSlab) {
