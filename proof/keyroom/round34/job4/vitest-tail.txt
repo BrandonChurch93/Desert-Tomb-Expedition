@@ -1,0 +1,8 @@
+ ✓ src/world/keyroom/exitSlabAsset.test.ts (1 test) 7ms
+ ✓ src/world/keyroom/shellMapsWebp.test.ts (1 test) 8ms
+
+ Test Files  66 passed (66)
+      Tests  332 passed (332)
+   Start at  20:11:19
+   Duration  78.79s (transform 3.21s, setup 624ms, collect 12.56s, tests 204.91s, environment 12ms, prepare 4.96s)
+
