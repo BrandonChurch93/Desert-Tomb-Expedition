@@ -36,6 +36,7 @@ import {
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
+  syncScorpionCollider,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
 import type { FullWalkState } from '../walk/simulation';
@@ -100,6 +101,12 @@ import {
   type LazyAreaModuleKey,
   type LazyAreaModuleLoaders,
 } from './areaModuleLoader';
+import {
+  loadWithoutEnd,
+  sectionLoadRetry,
+  setSectionLoadRetry,
+  type SectionLoadRetry,
+} from '../core/sectionLoadRetry';
 import {
   applyRoomVisibility,
   CULL_ROOM_AREA_ID,
@@ -235,6 +242,8 @@ export interface DeferredLoadGroupStatus {
   ready: boolean;
   readyAtMs: number | null;
   failed?: boolean;
+  /** Tries of this section's download that have failed so far; it is tried again without end (Ruling 538ml). */
+  failedTries?: number;
 }
 
 export interface DoorHoldSpec {
@@ -278,6 +287,14 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
 
 /** World Z where the active Hall of Pillars far-door leaf collider holds the player while bridge_keyroom loads (Ruling 538eu). */
 const PILLARS_FAR_DOOR_HOLD_Z = -52.8;
+/** A start time far behind any walk: the ramp's small scorpions are shown already hidden (see the ramp sync). */
+const RAMP_CREATURES_LONG_GONE_S = -1e6;
+/**
+ * How far back from the far door the hold cue shows while the door waits (Ruling 538ml item 3). The last mirror
+ * stands at z = -51.5 and answers from 3.5 m, so a player who lines it up from z = -48.0 has a beam on the seal
+ * and a shut door; the cue has to show from there, not only from the last 1.8 m.
+ */
+export const PILLARS_FAR_DOOR_CUE_NEAR_Z = -48.0;
 const PILLARS_FAR_DOOR_HOLD_SPEC: DoorHoldSpec = {
   id: 'door3_bridge_keyroom',
   label: 'Bridge & Key Room',
@@ -379,6 +396,36 @@ export class BlockoutSceneCore {
   private readonly retryOptions: AreaModuleRetryOptions;
   readonly firstCampReady: Promise<void>;
 
+  /** The wait between tries of a failed section download; a test puts its own here so no real time runs. */
+  sectionRetrySleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /**
+   * Ruling 538ml item 2, live play only: a failed section download counts as not ready and is tried again with
+   * waits that lengthen, without end. Used for the `bridge_keyroom` group here and, through
+   * `setSectionLoadRetry`, for its shared model download (`src/world/bridge_keyroom/loader.ts`), so that neither
+   * room falls back to its code-built shell.
+   */
+  private readonly sectionRetryRule: SectionLoadRetry = {
+    sleep: (ms) => this.sectionRetrySleep(ms),
+    keepGoing: () => !this.disposed,
+    onFailed: (section, failedTries, waitMs, err) => {
+      const entry = this.deferredGroups.get(section);
+      if (entry) {
+        entry.status.ready = false;
+        entry.status.failed = true;
+        entry.status.failedTries = failedTries;
+      }
+      console.warn(
+        `[blockout] section "${section}" download failed (try ${failedTries}); door stays shut, next try in ${waitMs} ms`,
+        err,
+      );
+    },
+    onLoaded: (section) => {
+      const entry = this.deferredGroups.get(section);
+      if (entry) entry.status.failed = false;
+    },
+  };
+
   constructor(
     seed = 1,
     private readonly figureTier: 'rough' | 'preview' | 'film' = 'rough',
@@ -389,6 +436,7 @@ export class BlockoutSceneCore {
     retryOptions?: AreaModuleRetryOptions,
   ) {
     this.seed = seed >>> 0;
+    if (this.deferInterior) setSectionLoadRetry(this.sectionRetryRule);
     if (eagerModules) {
       Object.assign(this.loadedModules, eagerModules);
     }
@@ -859,7 +907,7 @@ export class BlockoutSceneCore {
         rawKeyroom.update(t);
         madeWallTorches?.sync(t);
       },
-      setTorchesLit(lit: boolean) {
+      setTorchesLit(lit: boolean | readonly boolean[]) {
         rawKeyroom.setTorchesLit(lit);
         madeWallTorches?.sync(lastTimeS);
       },
@@ -1019,7 +1067,12 @@ export class BlockoutSceneCore {
     return p;
   }
 
-  private triggerDeferredGroup(id: string, walkerZ: number | null, start: () => Promise<void>): Promise<void> {
+  private triggerDeferredGroup(
+    id: string,
+    walkerZ: number | null,
+    start: () => Promise<void>,
+    retryWithoutEnd = false,
+  ): Promise<void> {
     const entry = this.deferredGroups.get(id);
     if (!entry) return Promise.resolve();
     if (entry.status.triggered) return entry.promise ?? Promise.resolve();
@@ -1027,7 +1080,10 @@ export class BlockoutSceneCore {
     entry.status.triggeredAtZ = walkerZ;
     entry.status.triggeredAtMs = Math.round(this.simTimeS * 1000);
     entry.status.failed = false;
-    entry.promise = start().then(
+    // Ruling 538ml item 2: a failed download of this section is tried again with waits that lengthen, without
+    // end. The promise stays open meanwhile, so the section stays not ready and its door stays shut.
+    const run = retryWithoutEnd && this.deferInterior ? loadWithoutEnd(id, start, this.sectionRetryRule) : start();
+    entry.promise = run.then(
       () => {
         entry.status.ready = true;
         entry.status.readyAtMs = Math.round(this.simTimeS * 1000);
@@ -1281,6 +1337,7 @@ export class BlockoutSceneCore {
           ]);
         });
       case 'bridge_keyroom':
+        // Last argument: a failed download here is tried again without end, door shut meanwhile (Ruling 538ml).
         return this.triggerDeferredGroup('bridge_keyroom', z, async () => {
           await Promise.all([
             this.loadAreaModule('pillars'),
@@ -1305,7 +1362,7 @@ export class BlockoutSceneCore {
             this.prepareAndShowGroupTree(this.bridgeUnit?.group),
             this.prepareAndShowGroupTree(this.keyroomUnit?.group),
           ]);
-        });
+        }, true);
       case 'gallery_hall':
         return this.triggerDeferredGroup('gallery_hall', z, async () => {
           await Promise.all([this.loadAreaModule('gallery'), this.loadAreaModule('scorpion')]);
@@ -1576,11 +1633,16 @@ export class BlockoutSceneCore {
     const gateZ = hold.spec.gateZ;
     const isPillarsFarDoorLeafHold =
       hold.spec.id === 'door3_bridge_keyroom' && gateZ > -53.0;
-    // Place the Hall of Pillars far-door cue at ~0.55 m stereo reading distance
-    // from the z = -52.8 leaf collider, rendered cleanly over the shut leaves
-    // and sun-seal relief (depthTest: false) so neither eye sees door-seam
-    // occlusion or extreme near-plane stereo vergence.
-    const cueZ = isPillarsFarDoorLeafHold ? -53.35 : gateZ - 0.85;
+    const isDoor4GallerySlabHold = hold.spec.id === 'door4_gallery_south';
+    const isClosedDoorSlabHold = isPillarsFarDoorLeafHold || isDoor4GallerySlabHold;
+    // Place closed-door hold cues in front of their physical slabs at stereo reading distance
+    // (Pillars far leaves at z = -52.8 -> -53.35; Key Room exit slab at z = -70.15 -> -70.02),
+    // rendered cleanly over the shut stone (depthTest: false) so neither eye sees slab occlusion.
+    const cueZ = isPillarsFarDoorLeafHold
+      ? -53.35
+      : isDoor4GallerySlabHold
+        ? -70.02
+        : gateZ - 0.85;
     const shudderX = Math.sin(tS * 44.0) * 0.012;
 
     if (!this.doorHoldCueSprite) {
@@ -1608,13 +1670,13 @@ export class BlockoutSceneCore {
     }
     this.doorHoldCueSprite.visible = true;
     this.doorHoldCueSprite.position.set(shudderX * 0.4, floorY + 1.55, cueZ);
-    this.doorHoldCueSprite.renderOrder = isPillarsFarDoorLeafHold ? 20 : 0;
+    this.doorHoldCueSprite.renderOrder = isClosedDoorSlabHold ? 20 : 0;
     if (this.doorHoldCueBaseScale) {
       const distToSprite =
-        isPillarsFarDoorLeafHold && typeof viewerZ === 'number'
+        isClosedDoorSlabHold && typeof viewerZ === 'number'
           ? Math.max(0.35, viewerZ - cueZ)
           : 0.85;
-      const scaleFactor = isPillarsFarDoorLeafHold
+      const scaleFactor = isClosedDoorSlabHold
         ? Math.max(0.35, Math.min(1, distToSprite / 1.05))
         : 1;
       this.doorHoldCueSprite.scale.set(
@@ -1627,10 +1689,10 @@ export class BlockoutSceneCore {
       // Gentle continuous breathing pulse (0.80–1.00) keeps the cue alive and
       // readable across 50–84 s slow-link waits without ever fading out or
       // reading as frozen/finished (Ruling 538fe).
-      this.doorHoldCueSprite.material.opacity = isPillarsFarDoorLeafHold
+      this.doorHoldCueSprite.material.opacity = isClosedDoorSlabHold
         ? 0.90 + 0.10 * Math.sin(tS * 2.2)
         : 1;
-      this.doorHoldCueSprite.material.depthTest = !isPillarsFarDoorLeafHold;
+      this.doorHoldCueSprite.material.depthTest = !isClosedDoorSlabHold;
     }
 
     // Falling lintel dust motes (deterministic, zero extra textures)
@@ -1674,7 +1736,11 @@ export class BlockoutSceneCore {
       const z0 = seeds[i * 3 + 2];
       arr[i * 3 + 0] = x0 + shudderX + Math.sin(tS * 3.1 + i) * 0.03;
       arr[i * 3 + 1] = floorY + 2.55 - phase * 2.45;
-      arr[i * 3 + 2] = isPillarsFarDoorLeafHold ? -52.88 + z0 * 0.35 : gateZ - 0.38 + z0;
+      arr[i * 3 + 2] = isPillarsFarDoorLeafHold
+        ? -52.88 + z0 * 0.35
+        : isDoor4GallerySlabHold
+          ? -69.98 + z0 * 0.35
+          : gateZ - 0.38 + z0;
     }
     attr.needsUpdate = true;
     pts.visible = true;
@@ -1707,7 +1773,7 @@ export class BlockoutSceneCore {
         }
       }
     }
-    if (!heldSpec && this.isPillarsFarDoorWaiting() && clamped <= -51.0 && clamped >= -53.5) {
+    if (!heldSpec && this.isPillarsFarDoorWaiting() && clamped <= PILLARS_FAR_DOOR_CUE_NEAR_Z && clamped >= -53.5) {
       heldSpec = PILLARS_FAR_DOOR_HOLD_SPEC;
       const stat = this.doorHoldStats.get(heldSpec.id);
       if (stat) {
@@ -2712,6 +2778,12 @@ export class BlockoutSceneCore {
         this.simTimeS,
       );
       this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
+      // Small scorpions: gone into the wall foot once the walker's light has reached them. A view set up with the
+      // wall torch over them already burning (no walk behind it) shows them long gone, not caught mid-run.
+      this.rampUnit.setCreaturesScattered(
+        m.rampSmallCreaturesScattered || m.rampWallTorchesLit[0],
+        m.rampSmallCreaturesScattered ? undefined : RAMP_CREATURES_LONG_GONE_S,
+      );
       this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
     }
 
@@ -2734,11 +2806,12 @@ export class BlockoutSceneCore {
       this.updateDoorHoldCue(-3.4);
     }
 
-    // Area 4a (treasury): hero chest lid, scorpion jewel visibility & brushed relief wall
+    // Area 4a (treasury): hero chest lid, scorpion jewel visibility, brushed relief wall & light-scattered creatures
     if (this.treasuryUnit) {
       this.treasuryUnit.setChestOpen(m.treasuryChestOpened ? 1 : 0);
       this.treasuryUnit.setJewelTaken(m.treasuryJewelTaken);
       this.treasuryUnit.setWallBrushed(m.treasuryWallBrushed);
+      this.treasuryUnit.setCreaturesScattered(m.treasurySmallCreaturesScattered);
     }
 
     // Area 5 (bridge): breakable deck deployment & escape collapse, pendulum blades, and fires
@@ -2791,7 +2864,7 @@ export class BlockoutSceneCore {
         this.door4ExitHoldProgress,
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
-      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit[0] || m.keyRoomWallTorchesLit[1]);
+      this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
     }
     this.mechanismsSync();
 
@@ -2899,9 +2972,13 @@ export class BlockoutSceneCore {
         );
         this.escapeUnit.setRoomSandLevels?.(m.escapeSandLevelM);
         this.escapeUnit.setEscapeProgress(escapeProgress);
+        this.escapeUnit.setTombFrontCollapseProgress?.(m.escapeTombFrontCollapseProgress);
+        this.escapeUnit.setKingsToppled?.(m.escapeKingsToppled);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
+        this.escapeUnit.setTombFrontCollapseProgress?.(null);
+        this.escapeUnit.setKingsToppled?.(null);
       }
     }
 
@@ -2911,6 +2988,10 @@ export class BlockoutSceneCore {
         if (/^Heap of boulders where the door was/i.test(c.name)) {
           // Tomb front follows the walker and never shuts him in (kit/02-SUBJECT.md line 328).
           c.active = m.escapeActive && m.escapeTombFrontCollapseProgress >= 0.85;
+        } else if (/^Fallen king across the aisle/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 1;
+        } else if (/^King falling from the right/i.test(c.name)) {
+          c.active = m.escapeActive && m.escapeKingsToppled >= 2;
         } else {
           c.active = m.escapeActive;
         }
@@ -2932,9 +3013,22 @@ export class BlockoutSceneCore {
         const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
         if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
         c.active = true;
+      } else if (c.areaId === '8' && /^Sarcophagus lid/i.test(c.name)) {
+        const slide = Math.max(0, Math.min(1, m.sarcophagusLidOpenProgress));
+        c.centre[0] = BURIAL_SARCOPHAGUS.lidRestCentre[0] + slide * BURIAL_SARCOPHAGUS.lidMaxSlideX;
+        c.active = true;
+      } else if (c.areaId === '8' && /^Gold burial mask on the body/i.test(c.name)) {
+        c.active = !m.maskLifted;
       }
     }
     syncBridgeBladeColliders(this.colliders, m.bladeAnglesRad, m.bladeFallen);
+    syncScorpionCollider(
+      this.colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
 
     this.lastMessages = messages;
     this.syncWorldMessages(messages);
@@ -3025,6 +3119,7 @@ export class BlockoutSceneCore {
 
   dispose(): void {
     this.disposed = true;
+    if (sectionLoadRetry() === this.sectionRetryRule) setSectionLoadRetry(null);
     if (this.doorHoldCueSprite) {
       if (this.doorHoldCueSprite.material instanceof THREE.SpriteMaterial) {
         this.doorHoldCueSprite.material.map?.dispose();
