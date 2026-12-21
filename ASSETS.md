@@ -953,6 +953,10 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 - `public/assets/keyroom/cobwebs.glb` (1,720 B), `public/assets/keyroom/cobweb_threads.webp` (17,972 B) — Key Room corner & recess cobwebs (`ramp.cobwebs`, replaces custom `onBeforeCompile` shader with baked WebP map).
 - All 12 files (`241,770 B` total) built deterministically by `pipeline/keyroom/build_remaining_standins.mjs` (2-run SHA-256 identical) and loaded deferred behind the tomb door by `src/world/keyroom/remainingStandinsLoader.ts` (0 B first download, -1 custom shader program).
 
+### Burial Chamber Sand Vent Trickles (`burial.sand-vents-trickle`)
+
+- `public/assets/burial/chamber/burial_sand_vents_trickle.glb` (21,880 B, 504 verts, 768 tris across 8 cones, 1 draw call, SHA-256 `59e54baef35403261d4a53f071f275c869b29cfcdbcd2c7d7ad7822d29ff4ec3`) and `public/assets/burial/chamber/burial_sand_vents_trickle.webp` (14,134 B, 128×256 lossless RGBA falling-sand veil map, SHA-256 `68007da5bcdd57a8163e9e221d61b99a4e2d8b69b9ad855e33842fc5a612afcd`) — deterministic offline-built cornice sand-vent trickles (`pipeline/burial/build_sand_vents.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/sandVentsAsset.ts` in `src/world/burial/index.ts` (replaces `ConeGeometry` + `onBeforeCompile` shader at runtime, `-1` live shader program, `+0 B` first download).
+
 ### Burial Chamber Doorway Haze (`burial.doorway-haze`, Ruling 538bw / 538cc)
 
 - `public/assets/burial/chamber/burial_doorway_haze.glb` (1,236 B, 4 verts, 2 tris, 1 draw call, SHA-256 `a16739dc2dcb19f8c625c125ac7ac9f44145936d1124877cf1398d5b0292d551`) and `public/assets/burial/chamber/burial_doorway_haze.webp` (5,382 B, 256×256 lossless linear RGBA doorway amber mist map, SHA-256 `38ed0a4e7956582d90b9f05e609d1f5cd863a58aa769e3a3c757521fac89b3f4`) — deterministic offline-built doorway firelight mist (`pipeline/burial/build_doorway_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/doorwayHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).
