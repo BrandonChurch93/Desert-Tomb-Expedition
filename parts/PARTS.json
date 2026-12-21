@@ -6144,7 +6144,8 @@
             "public/assets/burial/chamber/burial_dust_motes.webp": "pipeline/burial/build_dust_motes.py"
           },
           "note": "Built by pipeline/burial/build_dust_motes.py (4.8 x 4.8 unit mote quad GLB + 64x64 lossless linear RGBA Gaussian mote sprite WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via dustMotesAsset.ts; replaces softMotes.ts fragment shader on burial_dust_motes at runtime (+0 B first download).",
-          "sourceBranch": "agent/burial-dust-motes-built-494kn"
+          "sourceBranch": "agent/burial-dust-motes-built-494kn",
+          "sourceCommit": "a4a7468461233ff210d13f1162a93fc9491e80e2"
         },
         {
           "unit": "burial",
