@@ -83,3 +83,26 @@ As a player has it (`mode=live`, rough detail), with the two shell files `bridge
 - The headset.
 - Key Room's two tests that need `drawsNothing` were not run here: they are on Key Room's branch.
 - The before-load and refused readings at preview and film detail (rough detail only).
+
+## Re-stacked, Dec 21 about 3:50 PM MT
+
+The stack under this candidate was re-cut after the joiner returned 494kr. This head now holds, in order:
+join 494kq @ `94f4604b`, trough reach 494mc @ `05fa6c23`, the re-cut mirrors 494kr @ `15cd52e7`, and the
+re-stacked small scorpions, gutter run, key message proof, fire race and mirror beam. It also holds the far
+door hold 494ma @ `ea47447a`, because that one changes what the refused reading of this tool reads.
+
+Changed here: one line of `tools/bridge-standin-rows.mjs` (its last line no longer says the room falls back to
+its code-built shell). The table row "Shell refused" above and the finding under it are as measured before
+494ma. MEASURED on this head, `node tools/bridge-standin-rows.mjs --tier rough --before-load --count-refused`:
+
+| State | Group `bridge_keyroom` | Shaft: drawn / flagged / flagged and drawn | Ledges: drawn / flagged / flagged and drawn |
+|---|---|---|---|
+| Shell held back | ready false, failed false | 0 / 6 / 0 | 0 / 3 / 0 |
+| Shell let through | ready true, failed false | 2 / 3 / 0 | 2 / 1 / 0 |
+| Shell refused | ready false, failed true | 0 / 6 / 0 | 0 / 3 / 0 |
+
+It ends with 0 with `--count-refused` on. `bridge_dust_motes` is still named by `standinsInView()` with the fires
+lit (1 mesh, no part row yet): Ruling 538mi, the next job but one.
+
+Tests on this head (MEASURED): by folder, now with escape, treasury, burial, gallery and ramp, 210 files, 1,095
+of 1,095. Type check 0 errors. Start gate 14 PASS, 0 FAIL. The whole-repo run is the joiner's.
