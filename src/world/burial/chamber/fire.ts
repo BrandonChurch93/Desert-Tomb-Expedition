@@ -6,7 +6,11 @@
 // No Math.random, no wall clock, no filmed flame: everything follows the seed and the time handed in.
 
 import * as THREE from 'three';
+import { getSharedFlameMaps } from '../../../hands/flameMaps';
 import { hash01 } from '../../gallery/fire/flicker';
+import type { LoadedBurialChamberHazeAsset } from './chamberHazeAsset';
+import type { LoadedBurialDoorwayHazeAsset } from './doorwayHazeAsset';
+import type { LoadedBurialSmokeVeilAsset } from './smokeVeilAsset';
 
 /** One row of tongues: a line on the oil's surface (world/layout.json, area 8 fires), measured in metres. */
 export interface BurialTrenchFireRow {
@@ -19,23 +23,24 @@ export interface BurialTrenchFireRow {
   readonly radius: readonly [number, number];
 }
 
-/** The three fires of the layout: the channel along the back wall and the two short troughs by the step. */
+/** The three fires of the layout plus the two foreground flanking tripod braziers. */
 export const BURIAL_TRENCH_FIRE_ROWS: readonly BurialTrenchFireRow[] = [
-  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 10, height: [0.42, 0.78], radius: [0.085, 0.135] },
-  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
-  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 11, height: [0.36, 0.64], radius: [0.07, 0.11] },
+  { id: 'back', from: [-2.95, -3.19, -112.25], to: [2.95, -3.19, -112.25], perMetre: 9, height: [0.56, 0.84], radius: [0.098, 0.152] },
+  { id: 'left', from: [-0.812, -3.19, -107.38], to: [-0.812, -3.19, -105.62], perMetre: 9, height: [0.34, 0.58], radius: [0.052, 0.080] },
+  { id: 'right', from: [0.812, -3.19, -107.38], to: [0.812, -3.19, -105.62], perMetre: 9, height: [0.34, 0.58], radius: [0.052, 0.080] },
+  { id: 'brazier_left', from: [-2.44, -2.41, -109.25], to: [-2.26, -2.41, -109.25], perMetre: 18, height: [0.30, 0.48], radius: [0.070, 0.108] },
+  { id: 'brazier_right', from: [2.26, -2.41, -109.25], to: [2.44, -2.41, -109.25], perMetre: 18, height: [0.30, 0.48], radius: [0.070, 0.108] },
 ];
 
-/** CHOSEN: the haze sheets' heights (under the ceiling at +0.7) and their greatest strength. */
+/** CHOSEN: the haze sheet's height (under the ceiling at +0.7) and its greatest strength (1 sheet keeps overdraw low). */
 export const BURIAL_HAZE_LEVELS: readonly { readonly y: number; readonly strength: number }[] = [
-  { y: 0.32, strength: 0.38 },
-  { y: -0.12, strength: 0.24 },
+  { y: 0.26, strength: 0.14 },
 ];
 
 /** A sculpted tongue one metre high and one metre in greatest radius (scaled per tongue); never a flat card. */
-function createTongueGeometry(radialSegs = 9, heightSegs = 10): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(0.002, 0.002, 1, radialSegs, heightSegs, true);
-  const pos = geo.attributes.position as THREE.BufferAttribute;
+function createTongueGeometry(radialSegs = 6, heightSegs = 8): THREE.BufferGeometry {
+  const cyl = new THREE.CylinderGeometry(0.002, 0.002, 1, radialSegs, heightSegs, true);
+  const pos = cyl.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const h = Math.max(0, Math.min(1, pos.getY(i) + 0.5));
     const ang = Math.atan2(pos.getZ(i), pos.getX(i));
@@ -44,7 +49,13 @@ function createTongueGeometry(radialSegs = 9, heightSegs = 10): THREE.BufferGeom
     const r = profile * lobe;
     pos.setXYZ(i, r * Math.cos(ang), h, r * Math.sin(ang));
   }
-  geo.computeVertexNormals();
+  cyl.computeVertexNormals();
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', cyl.attributes.position.clone());
+  geo.setAttribute('normal', cyl.attributes.normal.clone());
+  geo.setAttribute('uv', cyl.attributes.uv.clone());
+  if (cyl.index) geo.setIndex(cyl.index.clone());
+  cyl.dispose();
   return geo;
 }
 
@@ -94,6 +105,8 @@ const FLAME_FRAG = /* glsl */ `
   uniform float uOpacity;
   uniform float uHeat;
   uniform float uIntensityScale;
+  uniform sampler2D uFlameMap;
+  uniform sampler2D uGlowMap;
   varying float vH;
   varying float vAngle;
   varying float vSeed;
@@ -102,28 +115,40 @@ const FLAME_FRAG = /* glsl */ `
   varying vec3 vLocalPos;
 
   void main() {
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 N = normalize(vNormalView);
+    vec3 V = normalize(vViewDir);
+    float ndv = abs(dot(N, V));
+    vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+    float side = clamp(dot(N, rightV), -1.0, 1.0);
 
+    // Sample the shared Blender-rendered flame tongue & glow maps with irrational-ratio sway
     float ph = uPhase * 1.45 + vSeed * 2.11;
-    float w1 = sin(vH * 14.5 - ph * 1.4142 + vAngle * 3.0 + vLocalPos.x * 9.0);
-    float w2 = cos(vH * 23.0 - ph * 2.2361 - vAngle * 4.0 + vLocalPos.z * 11.0);
-    float w3 = sin(vH * 33.0 - ph * 3.1416 + (vLocalPos.x - vLocalPos.z) * 13.0);
-    float wisp = 0.5 + 0.28 * w1 + 0.15 * w2 + 0.07 * w3;
-    float finger = 0.5 + 0.5 * sin(vAngle * 4.0 + vH * 5.2 - ph * 1.85);
+    float swayA = 0.052 * sin(ph * 1.4142 + vH * 4.6) * vH;
+    float swayB = 0.044 * cos(ph * 2.2361 + vH * 6.4 + vSeed) * vH;
+    float liftA = 0.032 * sin(ph * 1.7321);
+    float liftB = 0.028 * cos(ph * 2.6458 + vSeed * 1.3);
+    vec2 uvA = vec2(clamp(0.5 + side * 0.30 + swayA, 0.02, 0.98), clamp(vH * 0.86 + 0.045 - liftA, 0.02, 0.98));
+    vec2 uvB = vec2(clamp(0.5 - side * 0.27 + swayB, 0.02, 0.98), clamp(vH * 0.80 + 0.065 - liftB, 0.02, 0.98));
+    vec2 uvG = vec2(clamp(0.5 + side * 0.40, 0.02, 0.98), clamp(0.5 + (vH - 0.36) * 0.85, 0.02, 0.98));
+    vec4 tongueA = texture2D(uFlameMap, uvA);
+    vec4 tongueB = texture2D(uFlameMap, uvB);
+    vec4 glow = texture2D(uGlowMap, uvG);
+
+    vec3 mapRgb = mix(tongueA.rgb, tongueB.rgb, 0.35) + glow.rgb * glow.a * 0.30;
+    float mapAlpha = clamp(max(tongueA.a, tongueB.a * 0.85) + glow.a * 0.24, 0.0, 1.0);
 
     // feathered outline: strength falls to nothing where the tongue turns away from the eye
-    float edgeSoft = pow(clamp(ndv, 0.0, 1.0), 1.35) * (0.74 + 0.42 * wisp);
+    float nCl = clamp(ndv, 0.0, 1.0);
+    float edgeSoft = nCl * (0.48 + 0.52 * nCl);
 
     // pale heart, orange body, red only at the tips
-    float thermalH = clamp(vH + (0.5 - wisp) * 0.34 - (finger - 0.5) * 0.16, 0.0, 1.0);
-    vec3 col = mix(uColorBase, uColorMid, smoothstep(0.18, 0.60, thermalH));
-    col = mix(col, uColorTip, smoothstep(0.66, 0.96, thermalH));
-    col *= (0.88 + 0.24 * uHeat) * (0.76 + 0.44 * wisp) * uIntensityScale;
+    vec3 tint = mix(uColorBase, uColorMid, smoothstep(0.14, 0.52, vH));
+    tint = mix(tint, uColorTip, smoothstep(0.58, 0.92, vH));
+    vec3 col = mapRgb * tint * (0.90 + 0.24 * uHeat) * uIntensityScale * 1.18;
 
-    float tipCut = vH + (wisp - 0.5) * 0.48 - (finger - 0.5) * 0.28;
-    float baseFade = smoothstep(0.0, 0.26, vH) * (0.55 + 0.45 * smoothstep(0.1, 0.5, vH));
-    float tipFade = 1.0 - smoothstep(0.50, 1.02, tipCut);
-    float alpha = edgeSoft * baseFade * tipFade * uOpacity;
+    float baseFade = smoothstep(0.0, 0.14, vH);
+    float tipFade = 1.0 - smoothstep(0.76, 1.0, vH);
+    float alpha = edgeSoft * baseFade * tipFade * mapAlpha * uOpacity;
     if (alpha < 0.008) discard;
 
     gl_FragColor = vec4(col * alpha, alpha);
@@ -144,23 +169,154 @@ const HAZE_FRAG = /* glsl */ `
   uniform vec3 uColor;
   varying vec2 vUv;
   void main() {
-    // strength falls off smoothly from the middle and is nothing well before the sheet's edge: no outline can show
+    // Broad plateau falloff with no sharp bullseye peak at dead center; reaches 0 well before the sheet edge
     vec2 c = (vUv - 0.5) * 2.0;
     float r = length(c);
-    float fall = 1.0 - smoothstep(0.15, 0.92, r);
-    float drift = 0.78 + 0.14 * sin(c.x * 3.1 + uPhase * 0.11) * cos(c.y * 2.3 - uPhase * 0.07)
-                + 0.08 * sin((c.x + c.y) * 5.3 + uPhase * 0.05);
-    float alpha = fall * fall * drift * uStrength;
-    if (alpha < 0.003) discard;
-    gl_FragColor = vec4(uColor, alpha);
+    float fall = 1.0 - smoothstep(0.32, 0.96, r);
+    if (fall < 0.006) discard;
+    float w1 = (abs(fract((c.x * 4.2 + uPhase * 0.11) * 0.15915494) * 2.0 - 1.0) * 2.0 - 1.0)
+             * (abs(fract((c.y * 3.5 - uPhase * 0.07) * 0.15915494 + 0.25) * 2.0 - 1.0) * 2.0 - 1.0);
+    float w2 = (abs(fract(((c.x * 8.4 - c.y * 6.2) + uPhase * 0.09) * 0.15915494) * 2.0 - 1.0) * 2.0 - 1.0) * 0.52;
+    float billow = clamp((0.72 + 0.42 * w1 + 0.32 * w2) * 0.80, 0.0, 1.0);
+    // Subtle, evenly faded smoke under the starry vault: warm dark charcoal-grey with only a faint cool tint at zenith
+    float zenith = 1.0 - clamp((r - 0.10) * 1.282, 0.0, 1.0);
+    vec3 mistCol = mix(uColor, vec3(0.20, 0.22, 0.26), zenith * 0.28);
+    float alpha = fall * billow * uStrength;
+    if (alpha < 0.005) discard;
+    gl_FragColor = vec4(mistCol, alpha);
   }
 `;
+
+// Soft fire-lit amber smoke mist drifting across the south doorway threshold toward the dark Gallery Hall (Re-Judge 210 Gap #3 / T173)
+const DOORWAY_HAZE_FRAG = /* glsl */ `
+  uniform float uPhase;
+  uniform float uStrength;
+  varying vec2 vUv;
+  float hash21(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.5);
+    return fract(p.x * p.y);
+  }
+  float vNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+  void main() {
+    float ex = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+    float ey = smoothstep(0.0, 0.10, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+    float edge = ex * ey;
+    if (edge < 0.008) discard;
+    float t = uPhase * 0.06;
+    vec2 p = vec2(vUv.x * 2.4, vUv.y * 2.1 - t * 0.18);
+    float n1 = vNoise(p * 1.8 + vec2(2.1, -1.3));
+    float n2 = vNoise(p * 3.9 + vec2(n1 * 0.8 + t * 0.12, -n1 * 0.7));
+    float wisp = 0.58 + 0.42 * (n1 * 0.62 + n2 * 0.38);
+    // Warm amber firelight spill strongest near the lower doorway floor troughs, softening gently toward the lintel
+    float jambSpill = 0.62 + 0.38 * abs(vUv.x * 2.0 - 1.0);
+    float lowSpill = mix(1.0, 0.46, vUv.y);
+    vec3 col = mix(vec3(0.42, 0.21, 0.072), vec3(0.22, 0.13, 0.062), vUv.y);
+    float alpha = edge * wisp * jambSpill * lowSpill * uStrength;
+    if (alpha < 0.008) discard;
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.34));
+  }
+`;
+
+export interface BurialFireCullCamera {
+  readonly projectionMatrix?: { readonly elements: ArrayLike<number> };
+  readonly matrixWorldInverse?: { readonly elements: ArrayLike<number> };
+  readonly cameras?: readonly BurialFireCullCamera[];
+}
+
+export interface BurialFireCullGates {
+  readonly tombDoorShut?: boolean;
+  readonly pillarsFarDoorShut?: boolean;
+}
+
+/**
+ * Padded Burial south doorway portal box (actual opening: x in [-1.1, +1.1], y in [-3.5, -1.0], z = -105.0).
+ * Generous padding (+0.35 m X per side, +0.25 m Y, +0.3 m Z) guarantees the fire turns on before the doorway
+ * enters any eye frustum on inward approach or escape look-back (zero pop).
+ */
+export const BURIAL_FIRE_DOORWAY_PORTAL_BOX = new THREE.Box3(
+  new THREE.Vector3(-1.45, -3.65, -105.3),
+  new THREE.Vector3(1.45, -0.75, -104.7),
+);
+
+/** South Z threshold inside which the viewer is inside Burial or within 0.8 m of the south doorway. */
+export const BURIAL_FIRE_INSIDE_Z_THRESHOLD = -104.2;
+
+/** South Z limit beyond which (Bridge/Pillars/Ramp/Front/Camp) Burial fire cannot show through the doorway. */
+export const BURIAL_FIRE_MAX_OUTSIDE_Z = -63.0;
+
+const _cullProj = new THREE.Matrix4();
+const _cullView = new THREE.Matrix4();
+const _cullProjScreen = new THREE.Matrix4();
+const _cullFrustum = new THREE.Frustum();
+
+function cameraSeesBurialDoorway(cam: BurialFireCullCamera | null | undefined): boolean {
+  if (!cam) return false;
+  if (Array.isArray(cam.cameras) && cam.cameras.length > 0) {
+    for (const eyeCam of cam.cameras) {
+      if (cameraSeesBurialDoorway(eyeCam)) return true;
+    }
+    return false;
+  }
+  if (!cam.projectionMatrix?.elements || !cam.matrixWorldInverse?.elements) return true;
+  _cullProj.fromArray(cam.projectionMatrix.elements);
+  _cullView.fromArray(cam.matrixWorldInverse.elements);
+  _cullProjScreen.multiplyMatrices(_cullProj, _cullView);
+  _cullFrustum.setFromProjectionMatrix(_cullProjScreen);
+  return _cullFrustum.intersectsBox(BURIAL_FIRE_DOORWAY_PORTAL_BOX);
+}
+
+/**
+ * Pure visibility predicate for the Burial chamber fire & haze group (Ruling 538ix):
+ * - Oil not lit: never drawn.
+ * - Inside Burial (or within 0.8 m of its south doorway): always drawn when lit.
+ * - Outside Burial: drawn only when no intervening door blocks the corridor, within Gallery/Key Room range,
+ *   and at least one active camera/eye frustum intersects the padded south doorway portal box (zero pop).
+ */
+export function shouldDrawBurialTrenchFire(
+  lit: boolean,
+  eye?: readonly [number, number, number] | null,
+  camera?: BurialFireCullCamera | null,
+  extraCameras?: readonly BurialFireCullCamera[] | null,
+  gates?: BurialFireCullGates | null,
+): boolean {
+  if (!lit) return false;
+  if (!eye) return true;
+  const z = eye[2];
+  if (z <= BURIAL_FIRE_INSIDE_Z_THRESHOLD) return true;
+  if (gates?.tombDoorShut && z > 0) return false;
+  if (gates?.pillarsFarDoorShut && z > -45) return false;
+  if (z > BURIAL_FIRE_MAX_OUTSIDE_Z) return false;
+  if (extraCameras && extraCameras.length > 0) {
+    for (const eyeCam of extraCameras) {
+      if (cameraSeesBurialDoorway(eyeCam)) return true;
+    }
+    return false;
+  }
+  if (!camera) return true;
+  return cameraSeesBurialDoorway(camera);
+}
 
 export interface BurialTrenchFireRig {
   readonly group: THREE.Group;
   /** Number of tongues (each drawn twice: heart and body). */
   readonly tongueCount: number;
   setLit(lit: boolean, heat?: number): void;
+  setViewer(
+    eye?: readonly [number, number, number] | null,
+    camera?: BurialFireCullCamera | null,
+    extraCameras?: readonly BurialFireCullCamera[] | null,
+    gates?: BurialFireCullGates | null,
+  ): void;
   update(timeS: number): void;
   dispose(): void;
 }
@@ -200,7 +356,13 @@ export function layOutBurialTrenchFire(seed: number): {
   return out;
 }
 
-export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
+export function createBurialTrenchFire(
+  seed: number,
+  smokeVeilAsset: LoadedBurialSmokeVeilAsset | null = null,
+  chamberHazeAsset: LoadedBurialChamberHazeAsset | null = null,
+  doorwayHazeAsset: LoadedBurialDoorwayHazeAsset | null = null,
+): BurialTrenchFireRig {
+  const flameMaps = getSharedFlameMaps();
   const group = new THREE.Group();
   group.name = 'burial_chamber_fire_and_haze';
   const tongues = layOutBurialTrenchFire(seed);
@@ -209,10 +371,10 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
   tongues.forEach((t, i) => (seeds[i] = t.seed));
   geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 1));
 
-  // CHOSEN: two layers, after the gallery's torch fire: a wide soft body and a small pale heart
+  // CHOSEN: two layers, after the gallery's torch fire: a rich amber-gold body and a bright incandescent white-gold heart (S10)
   const layers = [
-    { name: 'burial_chamber_flame_body', scale: 1.0, heightScale: 1.0, base: 0xffc45a, mid: 0xff7a14, tip: 0xe5380a, opacity: 0.9, intensity: 2.0, wobble: 0.34 },
-    { name: 'burial_chamber_flame_heart', scale: 0.5, heightScale: 0.6, base: 0xffe9a8, mid: 0xffb43c, tip: 0xff8a1c, opacity: 0.8, intensity: 1.7, wobble: 0.2 },
+    { name: 'burial_chamber_flame_body', scale: 0.96, heightScale: 1.0, base: 0xffc852, mid: 0xf4600e, tip: 0xb82204, opacity: 0.72, intensity: 2.15, wobble: 0.34 },
+    { name: 'burial_chamber_flame_heart', scale: 0.42, heightScale: 0.56, base: 0xfffef0, mid: 0xffd65c, tip: 0xee520a, opacity: 0.78, intensity: 2.45, wobble: 0.2 },
   ];
   const materials: THREE.ShaderMaterial[] = [];
   const m4 = new THREE.Matrix4();
@@ -231,11 +393,13 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
         uOpacity: { value: layer.opacity },
         uHeat: { value: 1 },
         uIntensityScale: { value: layer.intensity },
+        uFlameMap: { value: flameMaps.tongue },
+        uGlowMap: { value: flameMaps.glow },
       },
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
     materials.push(mat);
     const mesh = new THREE.InstancedMesh(geometry, mat, tongues.length);
@@ -244,10 +408,12 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     mesh.userData = { kind: 'fire', unit: 'burial', areaId: '8', lightGroup: 'fires', isStandIn: false, standin: false };
     tongues.forEach((t, i) => {
       q.setFromAxisAngle(up, t.turn);
+      const isBackRow = t.position[2] < -111.5;
+      const rowHeightBoost = isBackRow ? 1.54 : 1.00;
       m4.compose(
         new THREE.Vector3(t.position[0], t.position[1], t.position[2]),
         q,
-        new THREE.Vector3(t.radius * layer.scale, t.height * layer.heightScale, t.radius * layer.scale),
+        new THREE.Vector3(t.radius * layer.scale, t.height * layer.heightScale * rowHeightBoost, t.radius * layer.scale),
       );
       mesh.setMatrixAt(i, m4);
     });
@@ -256,51 +422,201 @@ export function createBurialTrenchFire(seed: number): BurialTrenchFireRig {
     group.add(mesh);
   }
 
-  // soft haze under the ceiling (in place of the staging's flat smoke sheets)
-  const hazeGeometry = new THREE.PlaneGeometry(6.1, 7.3);
-  hazeGeometry.rotateX(Math.PI / 2); // level, facing down
+  // Soft translucent haze under the ceiling (4x4 subdivision prevents single-triangle diagonal clipping when looking up).
+  // Uses the built GLB + baked linear RGBA WebP asset (`burial.chamber-haze`) when loaded in the browser;
+  // falls back to HAZE_FRAG only when called without an asset in Node unit tests.
+  let fallbackHazeGeometry: THREE.PlaneGeometry | null = null;
   const hazeMaterials: THREE.ShaderMaterial[] = [];
-  for (const level of BURIAL_HAZE_LEVELS) {
-    const mat = new THREE.ShaderMaterial({
+  const builtHazeMaterials: THREE.MeshBasicMaterial[] = [];
+  if (chamberHazeAsset) {
+    for (const level of BURIAL_HAZE_LEVELS) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: chamberHazeAsset.map,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.FrontSide,
+        toneMapped: false,
+      });
+      builtHazeMaterials.push(mat);
+      const mesh = new THREE.Mesh(chamberHazeAsset.geometry, mat);
+      mesh.name = 'burial_chamber_haze';
+      mesh.position.set(0, level.y, -108.75);
+      mesh.renderOrder = 5;
+      mesh.userData = {
+        kind: 'effect',
+        unit: 'burial',
+        areaId: '8',
+        partId: 'burial.chamber-haze',
+        isStandIn: false,
+        standin: false,
+      };
+      group.add(mesh);
+    }
+  } else {
+    fallbackHazeGeometry = new THREE.PlaneGeometry(5.2, 5.8, 4, 4);
+    fallbackHazeGeometry.rotateX(Math.PI / 2); // level, facing down
+    for (const level of BURIAL_HAZE_LEVELS) {
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: HAZE_VERT,
+        fragmentShader: HAZE_FRAG,
+        uniforms: {
+          uPhase: { value: 0 },
+          uStrength: { value: level.strength },
+          uColor: { value: new THREE.Color(0.16, 0.14, 0.13) },
+        },
+        transparent: true,
+        depthWrite: false,
+        side: THREE.FrontSide,
+      });
+      hazeMaterials.push(mat);
+      const mesh = new THREE.Mesh(fallbackHazeGeometry, mat);
+      mesh.name = 'burial_chamber_haze';
+      mesh.position.set(0, level.y, -108.75);
+      mesh.renderOrder = 5;
+      mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+      group.add(mesh);
+    }
+  }
+
+  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10).
+  // Drawn from the built GLB card + baked RGBA WebP map (`burial.chamber-smoke-veil`); with no asset, nothing is drawn.
+  const veilMaterials: THREE.ShaderMaterial[] = [];
+  let smokeVeilMat: THREE.MeshBasicMaterial | null = null;
+  if (smokeVeilAsset) {
+    smokeVeilMat = new THREE.MeshBasicMaterial({
+      map: smokeVeilAsset.map,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      toneMapped: false,
+    });
+    const veilMesh = new THREE.Mesh(smokeVeilAsset.geometry, smokeVeilMat);
+    veilMesh.name = 'burial_chamber_smoke_veil';
+    veilMesh.position.set(0, -0.82, -111.74);
+    veilMesh.renderOrder = 5;
+    veilMesh.userData = {
+      kind: 'effect',
+      unit: 'burial',
+      areaId: '8',
+      partId: 'burial.chamber-smoke-veil',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(veilMesh);
+  }
+
+  // Soft warm amber firelight mist drifting across the south doorway opening when viewed from inside Burial (Re-Judge 210 Gap #3 / T173; backface-culled from Gallery/walker).
+  // Uses the built GLB + baked linear RGBA WebP asset (`burial.doorway-haze`) when loaded in the browser;
+  // falls back to DOORWAY_HAZE_FRAG only when called without an asset in Node unit tests.
+  let fallbackDoorwayHazeGeometry: THREE.PlaneGeometry | null = null;
+  let builtDoorwayHazeMat: THREE.MeshBasicMaterial | null = null;
+  if (doorwayHazeAsset) {
+    builtDoorwayHazeMat = new THREE.MeshBasicMaterial({
+      map: doorwayHazeAsset.map,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      toneMapped: false,
+    });
+    const doorwayHazeMesh = new THREE.Mesh(doorwayHazeAsset.geometry, builtDoorwayHazeMat);
+    doorwayHazeMesh.name = 'burial_chamber_doorway_haze';
+    doorwayHazeMesh.position.set(0, -2.23, -105.06);
+    doorwayHazeMesh.rotation.y = Math.PI;
+    doorwayHazeMesh.renderOrder = 5;
+    doorwayHazeMesh.userData = {
+      kind: 'effect',
+      unit: 'burial',
+      areaId: '8',
+      partId: 'burial.doorway-haze',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(doorwayHazeMesh);
+  } else {
+    fallbackDoorwayHazeGeometry = new THREE.PlaneGeometry(2.16, 2.54);
+    const doorwayHazeMat = new THREE.ShaderMaterial({
       vertexShader: HAZE_VERT,
-      fragmentShader: HAZE_FRAG,
+      fragmentShader: DOORWAY_HAZE_FRAG,
       uniforms: {
         uPhase: { value: 0 },
-        uStrength: { value: level.strength },
-        uColor: { value: new THREE.Color(0.16, 0.172, 0.21) },
+        uStrength: { value: 0.30 },
       },
       transparent: true,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      side: THREE.FrontSide,
     });
-    hazeMaterials.push(mat);
-    const mesh = new THREE.Mesh(hazeGeometry, mat);
-    mesh.name = 'burial_chamber_haze';
-    mesh.position.set(0, level.y, -108.75);
-    mesh.renderOrder = 5;
-    mesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
-    group.add(mesh);
+    veilMaterials.push(doorwayHazeMat);
+    const doorwayHazeMesh = new THREE.Mesh(fallbackDoorwayHazeGeometry, doorwayHazeMat);
+    doorwayHazeMesh.name = 'burial_chamber_doorway_haze';
+    doorwayHazeMesh.position.set(0, -2.23, -105.06);
+    doorwayHazeMesh.rotation.y = Math.PI;
+    doorwayHazeMesh.renderOrder = 5;
+    doorwayHazeMesh.userData = { kind: 'effect', unit: 'burial', areaId: '8', isStandIn: false, standin: false };
+    group.add(doorwayHazeMesh);
   }
 
   let lit = true;
+  let viewerEye: readonly [number, number, number] | null = null;
+  let viewerCamera: BurialFireCullCamera | null = null;
+  let viewerExtraCameras: readonly BurialFireCullCamera[] | null = null;
+  let viewerGates: BurialFireCullGates | null = null;
+
+  const syncDrawn = (): void => {
+    const wasDrawn = group.visible;
+    const drawn = shouldDrawBurialTrenchFire(lit, viewerEye, viewerCamera, viewerExtraCameras, viewerGates);
+    group.visible = drawn;
+    group.scale.setScalar(lit ? 1 : 0);
+    for (const child of group.children) {
+      child.frustumCulled = true;
+    }
+    if (drawn && !wasDrawn) {
+      group.updateMatrixWorld(true);
+    }
+  };
+
   return {
     group,
     tongueCount: tongues.length,
     setLit(next: boolean, heat = 1): void {
       lit = next;
-      group.visible = lit;
-      for (const m of materials) m.uniforms.uHeat.value = heat;
+      syncDrawn();
+      for (const m of materials) m.uniforms.uHeat.value = lit ? heat : 0;
+    },
+    setViewer(
+      eye?: readonly [number, number, number] | null,
+      camera?: BurialFireCullCamera | null,
+      extraCameras?: readonly BurialFireCullCamera[] | null,
+      gates?: BurialFireCullGates | null,
+    ): void {
+      viewerEye = eye ?? null;
+      viewerCamera = camera ?? null;
+      viewerExtraCameras = extraCameras ?? null;
+      viewerGates = gates ?? null;
+      syncDrawn();
     },
     update(timeS: number): void {
       if (!lit) return;
       for (const m of materials) m.uniforms.uPhase.value = timeS * 3.1;
       for (const m of hazeMaterials) m.uniforms.uPhase.value = timeS;
+      for (const m of veilMaterials) m.uniforms.uPhase.value = timeS;
+      if (smokeVeilMat) {
+        smokeVeilMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.45);
+      }
+      if (builtDoorwayHazeMat) {
+        builtDoorwayHazeMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.55);
+      }
     },
     dispose(): void {
       geometry.dispose();
-      hazeGeometry.dispose();
+      fallbackHazeGeometry?.dispose();
+      fallbackDoorwayHazeGeometry?.dispose();
+      builtDoorwayHazeMat?.dispose();
+      smokeVeilMat?.dispose();
+      smokeVeilAsset?.dispose();
       for (const m of materials) m.dispose();
       for (const m of hazeMaterials) m.dispose();
+      for (const m of builtHazeMaterials) m.dispose();
+      for (const m of veilMaterials) m.dispose();
     },
   };
 }

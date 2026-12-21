@@ -11,6 +11,7 @@
 
 import showcaseConfig from '../../config/showcase.json';
 import { hashInts, hashString, smoothNoise } from '../core/random';
+import { IRON_TORCH_HOLDERS } from '../hands/tools';
 import { floorHeightAt } from '../scenes/colliders';
 import {
   WalkSimulation,
@@ -692,83 +693,182 @@ export function buildHumanMotionClip(
   const tickHz = showcaseConfig.clock.tickHz;
   const targetSeconds = Number.isFinite(clipSeconds) && clipSeconds > 0 ? clipSeconds : showcaseConfig.quality.clipSeconds;
   const targetTicks = Math.max(1, Math.round(targetSeconds * tickHz));
-  const startPos: Vec3 = [25.556, -1.2, 55.011];
-  const crateStandPos: Vec3 = [22.987, -1.2, 54.946];
-  const crateCenter: Vec3 = [22.225, -1.05, 54.381];
+  const galleryHolder = IRON_TORCH_HOLDERS.find((h) => h.id === 'holder_gallery')!;
+  const holderPos: Vec3 = [...galleryHolder.position];
+  // Gallery of Kings (Area 7, floor y = -3.5, well before scorpion trigger z = -94.85)
+  const startPos: Vec3 = [-0.8, -3.5, -71.2];
+  const holderStandPos: Vec3 = [-2.45, -3.5, -73.0];
+  const aisleEndPos: Vec3 = [-0.4, -3.5, -79.2];
 
-  const distToCrate = Math.hypot(crateStandPos[0] - startPos[0], crateStandPos[2] - startPos[2]);
-  const walkDurationS = Math.max(0.25, distToCrate / showcaseConfig.walk.walkSpeedMps + 0.25);
-  const glance1S = 0.9;
-  const glance2S = 1.0;
-  const reachTorchS = 1.9;
+  const distToHolder = Math.hypot(holderStandPos[0] - startPos[0], holderStandPos[2] - startPos[2]);
+  const walkToHolderS = Math.max(0.25, distToHolder / showcaseConfig.walk.walkSpeedMps + 0.25);
+  const distDownAisle = Math.hypot(aisleEndPos[0] - holderStandPos[0], aisleEndPos[2] - holderStandPos[2]);
+  const walkDownAisleS = Math.max(0.25, distDownAisle / showcaseConfig.walk.walkSpeedMps + 0.25);
+  const glance1S = 0.7;
+  const glanceHolderS = 0.6;
+  const reachTorchS = 1.6;
   const fixedTicks =
     Math.max(1, Math.round(glance1S * tickHz)) +
-    Math.max(1, Math.round(walkDurationS * tickHz)) +
-    Math.max(1, Math.round(glance2S * tickHz)) +
-    Math.max(1, Math.round(reachTorchS * tickHz));
-  const remainingTicks = Math.max(Math.round(1.0 * tickHz), targetTicks - fixedTicks);
-  const reachPrybarS = remainingTicks / tickHz;
+    Math.max(1, Math.round(walkToHolderS * tickHz)) +
+    Math.max(1, Math.round(glanceHolderS * tickHz)) +
+    Math.max(1, Math.round(reachTorchS * tickHz)) +
+    Math.max(1, Math.round(walkDownAisleS * tickHz));
+  const remainingTicks = Math.max(Math.round(0.5 * tickHz), targetTicks - fixedTicks);
+  const endLookS = remainingTicks / tickHz;
 
   const timeline: PerformerSegment[] = [
     {
-      cue: 'human_motion_arrive_glance',
+      cue: 'human_motion_gallery_glance',
       kind: 'pause_look',
       durationSeconds: glance1S,
-      lookAt: [22.225, -0.6, 54.381],
+      lookAt: [0.0, -1.6, -82.0],
     },
     {
-      cue: 'human_motion_walk_to_crate',
+      cue: 'human_motion_walk_to_holder',
       kind: 'walk',
-      to: crateStandPos,
-      lookAt: [22.225, -0.85, 54.381],
+      to: holderStandPos,
+      lookAt: [holderPos[0], holderPos[1] + 0.1, holderPos[2]],
     },
     {
-      cue: 'human_motion_look_around_camp',
+      cue: 'human_motion_look_at_holder',
       kind: 'pause_look',
-      durationSeconds: glance2S,
-      lookAt: [24.008, -0.5, 52.523],
+      durationSeconds: glanceHolderS,
+      lookAt: [holderPos[0], holderPos[1] + 0.15, holderPos[2]],
     },
     {
-      cue: 'human_motion_take_torch',
+      cue: 'human_motion_take_torch_holder',
       kind: 'reach',
       durationSeconds: reachTorchS,
-      lookAt: [crateCenter[0] - 0.15, -1.02, crateCenter[2] + 0.08],
+      lookAt: [holderPos[0], holderPos[1] + 0.08, holderPos[2]],
       reach: {
         hand: 'left',
-        targetWorld: [crateCenter[0] - 0.15, -0.98, crateCenter[2] + 0.08],
+        targetWorld: [holderPos[0], holderPos[1] + 0.05, holderPos[2]],
         weight: 0.35,
         curveId: 201,
       },
     },
     {
-      cue: 'human_motion_take_prybar',
-      kind: 'reach',
-      durationSeconds: reachPrybarS,
-      lookAt: [crateCenter[0] + 0.18, -1.02, crateCenter[2] - 0.04],
-      reach: {
-        hand: 'right',
-        targetWorld: [crateCenter[0] + 0.18, -0.98, crateCenter[2] - 0.04],
-        weight: 0.65,
-        curveId: 202,
-      },
+      cue: 'human_motion_walk_gallery_aisle',
+      kind: 'walk',
+      to: aisleEndPos,
+      lookAt: [0.0, -1.65, -90.0],
+    },
+    {
+      cue: 'human_motion_gallery_end_look',
+      kind: 'pause_look',
+      durationSeconds: endLookS,
+      lookAt: [2.2, -1.4, -84.0],
     },
   ];
 
   const walkCommands: WalkScriptCommand[] = [
-    { kind: 'wait', seconds: glance1S },
-    { kind: 'move_to', to: crateStandPos },
-    { kind: 'wait', seconds: glance2S },
+    { kind: 'action', action: 'light_gallery_torches', torchIndices: [0, 1, 2, 3, 4, 9, 10, 11, 12, 13] },
     { kind: 'action', action: 'take_tool', toolId: 'torch' },
-    { kind: 'wait', seconds: reachTorchS },
-    { kind: 'action', action: 'take_tool', toolId: 'prybar' },
-    { kind: 'wait', seconds: reachPrybarS },
+    { kind: 'action', action: 'light_torch' },
+    { kind: 'action', action: 'place_torch_holder', holderId: 'holder_gallery' },
+    { kind: 'wait', seconds: glance1S },
+    { kind: 'move_to', to: holderStandPos },
+    { kind: 'wait', seconds: 0.25 },
+    { kind: 'wait', seconds: glanceHolderS },
+    { kind: 'wait', seconds: reachTorchS * 0.48 },
+    { kind: 'action', action: 'take_torch_holder' },
+    { kind: 'wait', seconds: reachTorchS * 0.52 },
+    { kind: 'move_to', to: aisleEndPos },
+    { kind: 'wait', seconds: 0.25 },
+    { kind: 'wait', seconds: endLookS },
   ];
 
-  const initialYawRad = Math.atan2(-(22.225 - startPos[0]), -(54.381 - startPos[2])) - 0.35;
+  const initialYawRad = Math.atan2(-(0.0 - startPos[0]), -(-82.0 - startPos[2]));
   const frames = evaluatePerformerTimeline(startPos, initialYawRad, timeline, seed, tickHz).slice(0, targetTicks);
+  const reachStartTick =
+    Math.max(1, Math.round(glance1S * tickHz)) +
+    Math.max(1, Math.round(walkToHolderS * tickHz)) +
+    Math.max(1, Math.round(glanceHolderS * tickHz));
+  const aisleStartTick = reachStartTick + Math.max(1, Math.round(reachTorchS * tickHz));
+  const pickupTick = reachStartTick + Math.round(reachTorchS * 0.48 * tickHz);
+
+  // Anchor left-hand reach & carry in eye-relative first-person foreground (matching real play's
+  // syncCarriedTorchAndHands) so the gloved hand & burning torch read cleanly in the lower-left
+  // viewport while the cut rear sleeve rim (z = +0.38 m along hand +Z) stays strictly outside
+  // the 58 deg 16:9 frustum on all 480 ticks (0/480 ticks inside frame).
+  const simWalkSpeed = showcaseConfig.walk.walkSpeedMps / tickHz;
+  const walkToHolderStartTick = Math.max(1, Math.round(glance1S * tickHz));
+  for (let i = reachStartTick; i < frames.length; i++) {
+    const f = frames[i];
+    let simX = holderStandPos[0];
+    let simZ = holderStandPos[2];
+    if (i < walkToHolderStartTick) {
+      simX = startPos[0];
+      simZ = startPos[2];
+    } else if (i < aisleStartTick) {
+      simX = holderStandPos[0];
+      simZ = holderStandPos[2];
+    } else if (distDownAisle > 1e-4) {
+      const simU = clamp(((i - aisleStartTick) * simWalkSpeed) / distDownAisle, 0, 1);
+      simX = holderStandPos[0] + (aisleEndPos[0] - holderStandPos[0]) * simU;
+      simZ = holderStandPos[2] + (aisleEndPos[2] - holderStandPos[2]) * simU;
+    }
+    const eyeX = simX + (f.eyePosition[0] - f.position[0]);
+    const eyeY = -3.5 + (f.eyePosition[1] - f.position[1]);
+    const eyeZ = simZ + (f.eyePosition[2] - f.position[2]);
+
+    // Camera forward / right / up basis from headYawRad + headPitchRad (matches engine.ts:1451-1465)
+    const cp = Math.cos(f.headPitchRad);
+    const sp = Math.sin(f.headPitchRad);
+    const sy = Math.sin(f.headYawRad);
+    const cy = Math.cos(f.headYawRad);
+    const camFwdX = -sy * cp;
+    const camFwdY = sp;
+    const camFwdZ = -cy * cp;
+    const camRightX = cy;
+    const camRightZ = -sy;
+    const camUpX = sy * sp;
+    const camUpY = cp;
+    const camUpZ = cy * sp;
+
+    const reachIn = smoothstep((i - reachStartTick) / 28);
+    const carryBlend = i >= pickupTick ? smoothstep((i - pickupTick) / 24) : 0;
+    const bobUp = Math.sin(f.stridePhaseRad) * 0.012 * (f.speedMps > 0.1 ? 1 : 0.2);
+    const bobRight = Math.cos(f.stridePhaseRad * 0.5) * 0.008 * (f.speedMps > 0.1 ? 1 : 0.2);
+
+    // Keep hand at fwd <= 0.32 m (< 0.38 m sleeve length) and raised into lower-left viewport
+    // (above bottom frustum edge -fwd * tan(29 deg) ~ -0.166..-0.177 m) so the gloved palm/wrist
+    // gripping the torch handle + forward sleeve cuff stay clearly visible while the cut rear
+    // sleeve rim stays strictly behind the near plane / outside the viewport on all 480 ticks.
+    const fwdDist = 0.25 + 0.07 * reachIn - 0.02 * carryBlend;
+    const rightOff = -0.25 + 0.06 * reachIn - 0.01 * carryBlend + bobRight;
+    const upOff = -0.26 + 0.15 * reachIn + bobUp;
+
+    const anchoredLeft: Vec3 = [
+      eyeX + camFwdX * fwdDist + camRightX * rightOff + camUpX * upOff,
+      eyeY + camFwdY * fwdDist + camUpY * upOff,
+      eyeZ + camFwdZ * fwdDist + camRightZ * rightOff + camUpZ * upOff,
+    ];
+    f.leftHandWorld = [
+      f.leftHandWorld[0] + (anchoredLeft[0] - f.leftHandWorld[0]) * reachIn,
+      f.leftHandWorld[1] + (anchoredLeft[1] - f.leftHandWorld[1]) * reachIn,
+      f.leftHandWorld[2] + (anchoredLeft[2] - f.leftHandWorld[2]) * reachIn,
+    ];
+    const dx = simX - f.position[0];
+    const dz = simZ - f.position[2];
+    f.rightHandWorld = [
+      f.rightHandWorld[0] + dx,
+      f.rightHandWorld[1],
+      f.rightHandWorld[2] + dz,
+    ];
+    const simEye: [number, number, number] = [eyeX, eyeY, eyeZ];
+    f.headToLeftHandM = dist3(simEye, f.leftHandWorld);
+    f.headToRightHandM = dist3(simEye, f.rightHandWorld);
+    f.handToHandM = dist3(f.leftHandWorld, f.rightHandWorld);
+  }
   const checks = runPerformerMotionChecks(frames);
 
   const sim = new WalkSimulation(seed);
+  sim.state.walker.x = startPos[0];
+  sim.state.walker.y = startPos[1];
+  sim.state.walker.z = startPos[2];
+  sim.state.walker.eyeY = startPos[1] + showcaseConfig.walk.eyeHeightM;
+  sim.state.areaId = '7';
   const walkSummary = sim.runScript(walkCommands);
 
   return {

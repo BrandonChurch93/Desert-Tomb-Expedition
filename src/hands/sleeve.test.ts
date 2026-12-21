@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BufferGeometry, Float32BufferAttribute, Mesh, Uint16BufferAttribute } from 'three';
-import { desktopSleevePanel, fitExplorerSleeve } from './sleeve';
+import { desktopSleevePanel, fitExplorerSleeve, tuckForearmSkinUnderSleeve } from './sleeve';
 
 function panel() {
   const g = new BufferGeometry();
@@ -52,5 +52,35 @@ describe('loaded explorer canvas', () => {
     const g=panel();fitExplorerSleeve(g);
     const first=g.getAttribute('position').array.slice();fitExplorerSleeve(g);
     expect(g.getAttribute('position').array).toEqual(first);
+  });
+  it('tucks forearm skin strictly behind the wrist cuff (z > 0.115 m) without moving wrist or hand vertices', () => {
+    const g = new BufferGeometry();
+    g.setAttribute(
+      'position',
+      new Float32BufferAttribute(
+        [
+          0.02, 0.01, -0.05, // palm/finger
+          0.03, 0.02, 0.10,  // wrist inside cuff opening
+          0.05, 0.01, 0.18,  // forearm under sleeve (+X)
+          -0.05, -0.01, 0.22, // forearm under sleeve (-X)
+        ],
+        3,
+      ),
+    );
+    const before = g.getAttribute('position').array.slice();
+    tuckForearmSkinUnderSleeve(g);
+    const pos = g.getAttribute('position');
+    // Vertices at z <= 0.115 are untouched
+    expect(pos.array.slice(0, 6)).toEqual(before.slice(0, 6));
+    // Forearm vertices at z >= 0.16 are tucked to 55% radial distance from centerline (0, 0)
+    expect(pos.getX(2)).toBeCloseTo(0.05 * 0.55, 6);
+    expect(pos.getY(2)).toBeCloseTo(0.01 * 0.55, 6);
+    expect(pos.getZ(2)).toBeCloseTo(0.18, 6);
+    expect(pos.getX(3)).toBeCloseTo(-0.05 * 0.55, 6);
+    expect(pos.getY(3)).toBeCloseTo(-0.01 * 0.55, 6);
+    // Idempotent on second call
+    const afterFirst = pos.array.slice();
+    tuckForearmSkinUnderSleeve(g);
+    expect(pos.array).toEqual(afterFirst);
   });
 });

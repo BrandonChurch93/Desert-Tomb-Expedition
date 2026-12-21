@@ -14,7 +14,18 @@ import {
   transformGeometry,
 } from './geometry';
 import { HandsMaterialLibrary } from './textures';
-import { loadMpfbHandModel, type LoadedMpfbHand } from './loader';
+import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
+import { loadMpfbHandModel, type HandMapDetail, type LoadedMpfbHand } from './loader';
+import { getSharedFlameMaps } from './flameMaps';
+import { ensureHeroToolUpgradedInBrowser } from './heroLoader';
+import { setHeldMetalNightBlend } from './nearLightKnee';
+import {
+  computeHandWallTuck,
+  computeTorchOutdoorDaylightFactor,
+  computeTorchWallLightFactor,
+  enforceHandPairSeparation,
+  syncDynamicStoneObstacles,
+} from './wallClearance';
 
 export const DEFAULT_HANDS_SEED = 20261202;
 
@@ -22,6 +33,10 @@ export interface HandsBuildOptions {
   seed?: number;
   materials?: HandsMaterialLibrary;
   textureSize?: number;
+  /** When true, defer browser MPFB GLB/texture fetches until `startMpfbLoad()` is called. */
+  deferMpfbLoad?: boolean;
+  /** Hand skin map detail tier: 'playable' uses compact maps (<=3.5 MB folder), 'film' keeps full 2048px maps. */
+  handMapDetail?: HandMapDetail;
 }
 
 export type HandSide = 'left' | 'right';
@@ -110,6 +125,8 @@ export interface ExplorerHandAsset extends BaseBuiltAsset {
   setGrip: (pose: HandGripPose) => void;
   readonly grip: HandGripPose;
   readonly mpfbReady?: Promise<void>;
+  readonly startMpfbLoad?: () => Promise<void>;
+  readonly setDetail?: (detail: HandMapDetail) => Promise<void>;
 }
 
 export interface ExplorerHandsPair {
@@ -119,6 +136,8 @@ export interface ExplorerHandsPair {
   materials: HandsMaterialLibrary;
   ownsMaterials: boolean;
   readonly handsReady?: Promise<void>;
+  readonly startMpfbLoad?: () => Promise<void>;
+  readonly setDetail?: (detail: HandMapDetail) => Promise<void>;
   dispose: () => void;
 }
 
@@ -267,6 +286,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   ironMesh.name = 'torch_iron_cage';
   root.add(ironMesh);
 
+  handsShaderWarmupSlicer.registerMeshes(root, [
+    shaftMesh,
+    leatherMesh,
+    brassMesh,
+    linenMesh,
+    ironMesh,
+  ]);
+
   // No flat glowing lid or white disc (DS T1 has an open charred cloth hollow with flame rising directly from the cloth)
   const emberGeo = new THREE.SphereGeometry(0.014, 8, 6);
   const emberMesh = new THREE.Mesh(emberGeo, materials.emberGlow);
@@ -366,8 +393,20 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     return geo;
   };
 
-  // ONE unified outer turbulent flame body (tall, leaning, torn feathery edges — zero separate straight ribbons!)
-  const outerFlameGeo = createFlameEnvelope(0.044, 0.240, -0.056, 0.008, 0.0, 0.85, 28, 28, 0.78);
+  // Q3 Trial 3 + 26 + 59: Tall, slender multi-tongued translucent licking flames seated inside the upper cage with low tongues lapping behind the upper bars (DS T1)
+  const primaryTongue = createFlameEnvelope(0.036, 0.315, -0.048, 0.006, 0.0, 1.35, 26, 26, 0.72);
+  primaryTongue.translate(0, -0.014, 0);
+  const leftTongue = createFlameEnvelope(0.023, 0.232, -0.072, 0.012, 2.1, -1.55, 20, 20, 0.64);
+  leftTongue.translate(-0.014, -0.018, 0.006);
+  const rightTongue = createFlameEnvelope(0.022, 0.215, -0.014, -0.010, 4.3, 1.65, 20, 20, 0.62);
+  rightTongue.translate(0.014, -0.020, -0.005);
+  const cageLapLeft = createFlameEnvelope(0.016, 0.104, -0.022, 0.004, 1.2, -0.95, 16, 16, 0.72);
+  cageLapLeft.translate(-0.023, -0.026, 0.024);
+  const cageLapRight = createFlameEnvelope(0.016, 0.102, 0.014, 0.004, 3.4, 1.05, 16, 16, 0.72);
+  cageLapRight.translate(0.022, -0.026, 0.024);
+  const cageLapFront = createFlameEnvelope(0.018, 0.088, -0.008, 0.006, 5.1, 0.65, 16, 16, 0.74);
+  cageLapFront.translate(-0.001, -0.022, 0.026);
+  const outerFlameGeo = mergeGeometries([primaryTongue, leftTongue, rightTongue, cageLapLeft, cageLapRight, cageLapFront]);
 
   const FLAME_VERT = /* glsl */ `
     uniform float uTimeS;
@@ -399,8 +438,13 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     }
   `;
 
+  const flameMaps = getSharedFlameMaps();
+
   const FLAME_FRAG = /* glsl */ `
     uniform float uTimeS;
+    uniform sampler2D uFlameMap;
+    uniform sampler2D uGlowMap;
+    uniform sampler2D uSmokeMap;
     uniform vec3 uColBase;
     uniform vec3 uColMid;
     uniform vec3 uColTip;
@@ -412,81 +456,65 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     varying vec3 vViewPos;
     varying vec3 vLocalPos;
 
-    float hash31(vec3 p) {
-      p = fract(p * 0.1031);
-      p += dot(p, p.yzx + 33.33);
-      return fract((p.x + p.y) * p.z);
-    }
-
-    float vnoise(vec3 x) {
-      vec3 i = floor(x);
-      vec3 f = fract(x);
-      f = f * f * (3.0 - 2.0 * f);
-      float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
-      float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
-      float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
-      float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
-      float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
-      float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
-      float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
-      float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
-      float nx00 = mix(n000, n100, f.x);
-      float nx10 = mix(n010, n110, f.x);
-      float nx01 = mix(n001, n101, f.x);
-      float nx11 = mix(n011, n111, f.x);
-      float nxy0 = mix(nx00, nx10, f.y);
-      float nxy1 = mix(nx01, nx11, f.y);
-      return mix(nxy0, nxy1, f.z);
-    }
-
-    float fbm(vec3 p) {
-      float v = 0.0;
-      float a = 0.52;
-      for (int i = 0; i < 4; i++) {
-        v += a * vnoise(p);
-        p = p * 2.08 + vec3(1.7, -2.3, 1.1);
-        a *= 0.5;
-      }
-      return v;
-    }
-
     void main() {
       vec3 N = normalize(vNormalV);
       vec3 V = normalize(vViewPos);
       float ndotv = abs(dot(N, V));
+      if (ndotv <= 0.34) discard;
 
-      // Domain-warped 3D FBM turbulence scrolling upward along the flame for torn, billowy edges
-      float tSpd = 2.6 + fract(vPhase * 0.37) * 0.8;
-      vec3 q = vLocalPos * vec3(32.0, 16.0, 32.0) - vec3(0.0, uTimeS * tSpd, 0.0) + vec3(vPhase * 3.1);
-      vec3 warp = vec3(
-        fbm(q + vec3(0.0, 0.0, 0.0)) - 0.5,
-        fbm(q + vec3(5.2, 1.3, 2.8)) - 0.5,
-        fbm(q + vec3(2.1, 4.7, 6.3)) - 0.5
-      );
-      float n = fbm(q + warp * 1.85);
-      float nFine = fbm(q * 2.3 - warp * 1.15);
-      float turbVal = n * 0.64 + nFine * 0.36;
+      // View-aligned horizontal coordinate across the 3D tongue silhouette (-1..+1 -> 0..1)
+      vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+      float side = clamp(dot(N, rightV), -1.0, 1.0);
 
-      // Soft torn silhouette: Fresnel edge eroded organically by upward FBM turbulence (no hard blob, no straight ribbons)
+      // Non-looping animated sway and upward drift driving Blender-rendered flame_tongue.png, flame_glow.png, flame_smoke.png
+      float tSpd = 1.65 + fract(vPhase * 0.37) * 0.55;
+      float sway1 = sin(vH * 5.2 - uTimeS * tSpd * 2.1 + vPhase * 1.9) * (0.045 + 0.075 * vH);
+      float sway2 = cos(vH * 8.4 - uTimeS * tSpd * 3.1 + vPhase * 3.3) * (0.025 + 0.045 * vH);
+
+      float u1 = clamp(0.5 + side * mix(0.42, 0.34, uCoreMode) + sway1, 0.02, 0.98);
+      float v1 = clamp(vH * 0.92 + 0.04 - fract(uTimeS * 0.32 + vPhase * 0.19) * 0.06, 0.02, 0.98);
+      vec4 texA = texture2D(uFlameMap, vec2(u1, v1));
+
+      float u2 = clamp(0.5 - side * mix(0.36, 0.30, uCoreMode) + sway2, 0.02, 0.98);
+      float v2 = clamp(vH * 0.86 + 0.06 + sin(uTimeS * 2.3 + vPhase * 2.7) * 0.035, 0.02, 0.98);
+      vec4 texB = texture2D(uFlameMap, vec2(u2, v2));
+
+      // Organic wispy edge breakup sampled directly from Blender-rendered flame_smoke.png
+      float su1 = clamp(0.5 + side * 0.44 + sin(vH * 7.5 - uTimeS * 2.6 + vPhase * 1.3) * 0.11, 0.04, 0.96);
+      float sv1 = clamp(fract(vH * 0.85 - uTimeS * 0.42 + vPhase * 0.27) * 0.72 + 0.14, 0.04, 0.96);
+      float su2 = clamp(0.5 - side * 0.40 + cos(vH * 9.3 - uTimeS * 3.4 + vPhase * 2.9) * 0.10, 0.04, 0.96);
+      float sv2 = clamp(fract(vH * 1.05 - uTimeS * 0.58 + vPhase * 0.61) * 0.72 + 0.14, 0.04, 0.96);
+      float wispA = texture2D(uSmokeMap, vec2(su1, sv1)).a;
+      float wispB = texture2D(uSmokeMap, vec2(su2, sv2)).a;
+      float wispTex = clamp((wispA * 0.60 + wispB * 0.55) * 1.75, 0.0, 1.0);
+
+      vec2 glowUv = clamp(vec2(0.5 + side * 0.44, 0.32 + vH * 0.46), 0.02, 0.98);
+      vec4 glowTex = texture2D(uGlowMap, glowUv);
+
+      vec3 mapCol = mix(texA.rgb, texB.rgb, 0.40) + glowTex.rgb * mix(0.22, 0.45, uCoreMode);
+      float mapAlpha = clamp(texA.a * 0.68 + texB.a * 0.36 + glowTex.a * 0.18, 0.0, 1.0);
+
+      // Ragged Fresnel silhouette erosion driven by Blender wisps so no smooth 3D tube edges show
       float edgeErode = smoothstep(
-        mix(0.18, 0.24, uCoreMode) + (1.0 - turbVal) * mix(0.56, 0.34, uCoreMode) * (0.28 + 0.72 * vH),
+        0.36 + (1.0 - wispTex) * mix(0.50, 0.32, uCoreMode) * (0.35 + 0.65 * vH),
         0.95,
         ndotv
       );
-      float fresnelSoft = pow(edgeErode, mix(1.55, 1.80, uCoreMode));
+      float fresnelSoft = pow(edgeErode, mix(1.75, 1.70, uCoreMode));
 
-      float tornH = vH + (turbVal - 0.48) * (0.38 + 0.38 * vH);
-      float baseFade = smoothstep(0.0, 0.14, vH + (turbVal - 0.45) * 0.08);
-      float tipFade = pow(1.0 - smoothstep(mix(0.32, 0.14, uCoreMode), mix(0.96, 0.70, uCoreMode), tornH), mix(1.35, 1.90, uCoreMode));
-      float wispBreak = smoothstep(0.22 + 0.32 * vH, 0.86, turbVal + (1.0 - vH) * 0.30);
+      float tornH = vH + (wispTex - 0.45) * (0.40 + 0.36 * vH);
+      float baseFade = smoothstep(0.0, 0.14, vH + (wispTex - 0.45) * 0.10);
+      float tipFade = pow(1.0 - smoothstep(mix(0.40, 0.26, uCoreMode), mix(0.92, 0.76, uCoreMode), tornH), mix(1.22, 1.55, uCoreMode));
+      float wispBreak = smoothstep(0.14 + 0.30 * vH, 0.76, wispTex + (1.0 - vH) * 0.28);
+      float alpha = mapAlpha * fresnelSoft * baseFade * tipFade * mix(0.24 + 0.76 * wispBreak, 0.44 + 0.56 * wispBreak, uCoreMode);
+      if (alpha < 0.004) discard;
 
-      float alpha = fresnelSoft * baseFade * tipFade * mix(0.14 + 0.86 * wispBreak, 0.40 + 0.60 * wispBreak, uCoreMode);
-      if (alpha < 0.003) discard;
-
-      // Continuous thermal gradient: yellow-white foot -> rich fire-orange mid -> deep orange-amber torn tips
-      float thermal = clamp(vH * 1.16 - (turbVal - 0.50) * 0.38 + (1.0 - fresnelSoft) * 0.42, 0.0, 1.0);
-      vec3 col = mix(uColBase, uColMid, smoothstep(0.05, 0.42, thermal));
-      col = mix(col, uColTip, smoothstep(0.40, 0.86, thermal));
+      // Rich fiery thermal ramp: warm incandescent heart -> saturated amber-orange -> deep ember-red wispy tips
+      float thermal = clamp(vH * 1.12 + (1.0 - fresnelSoft) * 0.54 + (1.0 - wispTex) * 0.28 - mapAlpha * 0.20, 0.0, 1.0);
+      vec3 tint = mix(uColBase, uColMid, smoothstep(0.10, 0.45, thermal));
+      tint = mix(tint, uColTip, smoothstep(0.40, 0.84, thermal));
+      float mapLum = clamp(dot(mapCol, vec3(0.45, 0.40, 0.15)), 0.22, 1.35);
+      vec3 col = mix(mapCol * tint, tint * mapLum, mix(0.66, 0.42, uCoreMode));
       gl_FragColor = vec4(col * alpha * uStrength, alpha);
     }
   `;
@@ -497,11 +525,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.62 },
-      uColBase: { value: new THREE.Color('#ffe070') },
-      uColMid: { value: new THREE.Color('#ff6e0c') },
-      uColTip: { value: new THREE.Color('#b82a04') },
-      uStrength: { value: 3.55 },
+      uHeightScale: { value: 0.92 },
+      uFlameMap: { value: flameMaps.tongue },
+      uGlowMap: { value: flameMaps.glow },
+      uSmokeMap: { value: flameMaps.smoke },
+      uColBase: { value: new THREE.Color('#ffda6a') },
+      uColMid: { value: new THREE.Color('#ff640c') },
+      uColTip: { value: new THREE.Color('#c42402') },
+      uStrength: { value: 1.98 },
       uCoreMode: { value: 0.0 },
     },
     transparent: true,
@@ -516,8 +547,8 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   outerFlameMesh.receiveShadow = false;
   flameGroup.add(outerFlameMesh);
 
-  // Soft yellow-white hot foot nested smoothly inside the same leaning flame spine (calibrated strength — NO white blob!)
-  const coreFlameGeo = createFlameEnvelope(0.024, 0.140, -0.032, 0.005, 0.4, 0.60, 24, 22, 0.72);
+  // Tall slender incandescent yellow-white heart nested inside the primary licking spine
+  const coreFlameGeo = createFlameEnvelope(0.022, 0.205, -0.036, 0.005, 0.4, 0.85, 22, 22, 0.66);
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
     name: 'torch_flame_core_shader',
@@ -525,11 +556,14 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     fragmentShader: FLAME_FRAG,
     uniforms: {
       uTimeS: { value: 0 },
-      uHeightScale: { value: 0.60 },
-      uColBase: { value: new THREE.Color('#fffbe4') },
-      uColMid: { value: new THREE.Color('#ffd04e') },
-      uColTip: { value: new THREE.Color('#f0640c') },
-      uStrength: { value: 7.4 },
+      uHeightScale: { value: 0.82 },
+      uFlameMap: { value: flameMaps.tongue },
+      uGlowMap: { value: flameMaps.glow },
+      uSmokeMap: { value: flameMaps.smoke },
+      uColBase: { value: new THREE.Color('#fff8d4') },
+      uColMid: { value: new THREE.Color('#ffaa24') },
+      uColTip: { value: new THREE.Color('#e04806') },
+      uStrength: { value: 2.65 },
       uCoreMode: { value: 1.0 },
     },
     transparent: true,
@@ -540,68 +574,72 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
 
   const coreFlameMesh = new THREE.Mesh(coreFlameGeo, coreFlameShaderMat);
   coreFlameMesh.name = 'torch_flame_core';
-  coreFlameMesh.position.y = 0.012;
+  coreFlameMesh.position.y = -0.008;
   coreFlameMesh.castShadow = false;
   coreFlameMesh.receiveShadow = false;
   flameGroup.add(coreFlameMesh);
 
-  // Denser curling smoke wisp rising directly above the leaning flame tip inside the frame (R30 Item 2 matching T-A)
+  // Delicate translucent curling silver-grey smoke wisps rising above the leaning flame tip (driven by Blender-rendered flame_smoke.png)
   const smokeTongues = [
-    createFlameEnvelope(0.048, 0.195, -0.028, 0.008, 0.7, 1.75, 22, 24, 0.56),
-    createFlameEnvelope(0.038, 0.175, 0.014, -0.006, 2.9, -1.90, 20, 22, 0.52),
+    createFlameEnvelope(0.046, 0.255, -0.032, 0.008, 0.7, 2.05, 22, 24, 0.52),
+    createFlameEnvelope(0.036, 0.230, 0.018, -0.006, 2.9, -2.15, 20, 22, 0.48),
   ];
-  for (const sg of smokeTongues) sg.translate(0, 0.058, 0);
+  for (const sg of smokeTongues) sg.translate(0, 0.088, 0);
   const smokeGeo = mergeGeometries(smokeTongues);
   const smokeShaderMat = new THREE.ShaderMaterial({
     name: 'torch_smoke_plume_shader',
     vertexShader: FLAME_VERT,
     fragmentShader: /* glsl */ `
       uniform float uTimeS;
+      uniform sampler2D uSmokeMap;
+      uniform sampler2D uGlowMap;
       varying float vH;
       varying float vPhase;
       varying vec3 vNormalV;
       varying vec3 vViewPos;
       varying vec3 vLocalPos;
-      float hash31(vec3 p) {
-        p = fract(p * 0.1031);
-        p += dot(p, p.yzx + 33.33);
-        return fract((p.x + p.y) * p.z);
-      }
-      float vnoise(vec3 x) {
-        vec3 i = floor(x);
-        vec3 f = fract(x);
-        f = f * f * (3.0 - 2.0 * f);
-        float n000 = hash31(i + vec3(0.0, 0.0, 0.0));
-        float n100 = hash31(i + vec3(1.0, 0.0, 0.0));
-        float n010 = hash31(i + vec3(0.0, 1.0, 0.0));
-        float n110 = hash31(i + vec3(1.0, 1.0, 0.0));
-        float n001 = hash31(i + vec3(0.0, 0.0, 1.0));
-        float n101 = hash31(i + vec3(1.0, 0.0, 1.0));
-        float n011 = hash31(i + vec3(0.0, 1.0, 1.0));
-        float n111 = hash31(i + vec3(1.0, 1.0, 1.0));
-        return mix(
-          mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
-          mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
-          f.z
-        );
-      }
+
       void main() {
-        float ndotv = abs(dot(normalize(vNormalV), normalize(vViewPos)));
-        float edge = pow(smoothstep(0.20, 0.92, ndotv), 1.85);
-        vec3 p = vLocalPos * vec3(32.0, 17.0, 32.0) - vec3(0.0, uTimeS * 1.1, 0.0) + vec3(vPhase * 2.3);
-        float w1 = vnoise(p);
-        float w2 = vnoise(p * 2.3 + vec3(2.4, -1.7, 3.1));
-        float w3 = vnoise(p * 4.5 + vec3(-1.3, 2.8, -0.9));
-        float curl = pow(smoothstep(0.32, 0.78, w1 * 0.48 + w2 * 0.34 + w3 * 0.18), 1.65);
-        float fade = smoothstep(0.06, 0.22, vH) * pow(1.0 - smoothstep(0.40, 0.96, vH), 1.35);
-        float a = edge * curl * fade * 0.34;
+        if (vH <= 0.04 || vH >= 0.88) discard;
+        vec3 N = normalize(vNormalV);
+        vec3 V = normalize(vViewPos);
+        float ndotv = abs(dot(N, V));
+        if (ndotv <= 0.22) discard;
+        float edge = smoothstep(0.22, 0.90, ndotv);
+        edge *= edge;
+
+        vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), V));
+        float side = clamp(dot(N, rightV), -1.0, 1.0);
+        float swirl1 = sin(vH * 4.5 - uTimeS * 1.15 + vPhase * 1.9) * 0.08;
+        float swirl2 = cos(vH * 6.2 - uTimeS * 1.55 + vPhase * 2.8) * 0.06;
+
+        float u1 = clamp(0.5 + side * 0.42 + swirl1, 0.02, 0.98);
+        float v1 = clamp(vH * 0.78 + 0.11 - fract(uTimeS * 0.18 + vPhase * 0.23) * 0.14, 0.02, 0.98);
+        vec4 sA = texture2D(uSmokeMap, vec2(u1, v1));
+
+        float u2 = clamp(0.5 - side * 0.38 + swirl2, 0.02, 0.98);
+        float v2 = clamp(vH * 0.74 + 0.14 - fract(uTimeS * 0.18 + vPhase * 0.23 + 0.5) * 0.14, 0.02, 0.98);
+        vec4 sB = texture2D(uSmokeMap, vec2(u2, v2));
+
+        vec4 underGlow = texture2D(uGlowMap, clamp(vec2(0.5 + side * 0.35, 0.25 + vH * 0.5), 0.02, 0.98));
+
+        float fade = smoothstep(0.04, 0.20, vH) * (1.0 - smoothstep(0.32, 0.88, vH));
+        float wisp = sA.a * 0.62 + sB.a * 0.48;
+        float a = edge * wisp * fade * 0.22;
         if (a < 0.003) discard;
-        // Translucent dark-charcoal curling smoke wisp: visible over studio backdrop without turning cotton-white in the dark hall
-        vec3 col = mix(vec3(0.068, 0.064, 0.062), vec3(0.038, 0.040, 0.044), smoothstep(0.0, 0.78, vH));
+
+        float warmUnder = (1.0 - smoothstep(0.02, 0.42, vH)) * underGlow.a;
+        vec3 smokeCol = mix(sA.rgb, sB.rgb, 0.45) * 1.15;
+        vec3 col = mix(smokeCol, underGlow.rgb * vec3(1.15, 0.62, 0.22), warmUnder * 0.75);
         gl_FragColor = vec4(col, a);
       }
     `,
-    uniforms: { uTimeS: { value: 0 }, uHeightScale: { value: 1.12 } },
+    uniforms: {
+      uTimeS: { value: 0 },
+      uHeightScale: { value: 1.14 },
+      uSmokeMap: { value: flameMaps.smoke },
+      uGlowMap: { value: flameMaps.glow },
+    },
     transparent: true,
     depthWrite: false,
     blending: THREE.NormalBlending,
@@ -613,34 +651,51 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   smokePlumeMesh.receiveShadow = false;
   flameGroup.add(smokePlumeMesh);
 
-  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip
-  const sparksMesh = new THREE.Group();
+  // Few (8) small, soft glowing orange sparks STRICTLY ABOVE the leaning flame tip (mapped with flame_glow.png),
+  // batched into one InstancedMesh draw (saves 7 mono / 14 stereo draw calls with identical additive RGB contribution).
+  const SPARK_COUNT = 8;
+  const SPARK_BASE_RADIUS = 0.0025;
+  const spGeoRaw = new THREE.SphereGeometry(SPARK_BASE_RADIUS, 6, 5);
+  const spGeo = mergeGeometries([spGeoRaw]);
+  spGeoRaw.dispose();
+  const spMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    map: flameMaps.glow,
+    transparent: true,
+    opacity: 0.98,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const sparksMesh = new THREE.InstancedMesh(spGeo, spMat, SPARK_COUNT);
   sparksMesh.name = 'torch_sparks';
+  sparksMesh.castShadow = false;
+  sparksMesh.receiveShadow = false;
   const sparkSalt = hashInts(seed >>> 0, hashString('torch.sparks.r3'));
-  for (let i = 0; i < 8; i++) {
+  const sparkDummy = new THREE.Object3D();
+  const sparkColor = new THREE.Color();
+  for (let i = 0; i < SPARK_COUNT; i++) {
     const u1 = ((hashInts(sparkSalt, i * 3 + 1) & 0xffff) / 0xffff);
     const u2 = ((hashInts(sparkSalt, i * 3 + 2) & 0xffff) / 0xffff);
-    const u3 = (i + 0.35) / 8;
+    const u3 = (i + 0.35) / SPARK_COUNT;
     const ang = u1 * Math.PI * 2;
     const rad = 0.008 + u2 * 0.024;
     const sy = 0.115 + u3 * 0.115;
     const fade = Math.max(0.22, 1 - u3 * 0.78);
-    const sz = (0.0013 + (i % 2) * 0.0004) * (0.55 + 0.45 * fade);
-    const spGeo = new THREE.SphereGeometry(sz, 6, 5);
-    const spMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0.95 * fade, 0.34 * fade * fade, 0.02),
-      transparent: true,
-      opacity: 0.85 * fade,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const spDot = new THREE.Mesh(spGeo, spMat);
-    spDot.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
-    spDot.scale.set(1, 1.25, 1);
-    spDot.castShadow = false;
-    spDot.receiveShadow = false;
-    sparksMesh.add(spDot);
+    const sz = (0.0024 + (i % 2) * 0.0007) * (0.60 + 0.40 * fade);
+    const rel = sz / SPARK_BASE_RADIUS;
+    sparkDummy.position.set(-0.022 - 0.022 * u3 + Math.cos(ang) * rad, sy, 0.005 + Math.sin(ang) * rad);
+    sparkDummy.scale.set(rel, rel * 1.55, rel);
+    sparkDummy.updateMatrix();
+    sparksMesh.setMatrixAt(i, sparkDummy.matrix);
+    // AdditiveBlending (GL_SRC_ALPHA, GL_ONE) adds (color * map.rgb) * (opacity * map.a).
+    // Fold per-spark opacity factor `fade` into instanceColor so 1 shared opacity (0.98) matches 8 separate materials bit-for-bit.
+    sparkColor.setRGB(6.0 * fade * fade, 2.4 * fade * fade * fade, 0.30 * fade * fade);
+    sparksMesh.setColorAt(i, sparkColor);
   }
+  sparksMesh.instanceMatrix.needsUpdate = true;
+  if (sparksMesh.instanceColor) sparksMesh.instanceColor.needsUpdate = true;
+  sparksMesh.computeBoundingSphere();
+  sparksMesh.computeBoundingBox();
   flameGroup.add(sparksMesh);
 
   root.add(flameGroup);
@@ -655,6 +710,44 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   light.name = 'torch_carried_light';
   light.position.set(0, 0.305, 0);
   light.castShadow = false;
+  let wallBaseIntensity = light.intensity;
+  let wallLastWrittenIntensity = Number.NaN;
+  let cachedSunLight: THREE.DirectionalLight | null | undefined = undefined;
+  let cachedSunScene: THREE.Object3D | null = null;
+  const resolveSceneSunIntensity = (obj: THREE.Object3D): number => {
+    let top: THREE.Object3D = obj;
+    while (top.parent) top = top.parent;
+    if (top !== cachedSunScene) {
+      cachedSunScene = top;
+      cachedSunLight = null;
+      top.traverse((child) => {
+        if (!cachedSunLight && child instanceof THREE.DirectionalLight) {
+          cachedSunLight = child;
+        }
+      });
+    }
+    if (!cachedSunLight || !cachedSunLight.visible) return 0;
+    return cachedSunLight.intensity;
+  };
+  const origLightUpdateMatrixWorld = light.updateMatrixWorld.bind(light);
+  light.updateMatrixWorld = function updateTorchLightWithWallSoftening(force?: boolean): void {
+    origLightUpdateMatrixWorld(force);
+    const cur = this.intensity;
+    if (!Number.isFinite(wallLastWrittenIntensity) || Math.abs(cur - wallLastWrittenIntensity) > 1e-6) {
+      wallBaseIntensity = cur;
+    }
+    if (wallBaseIntensity <= 0) {
+      wallLastWrittenIntensity = 0;
+      return;
+    }
+    const e = this.matrixWorld.elements;
+    const wallFactor = computeTorchWallLightFactor(e[12], e[13], e[14]);
+    const sunIntensity = resolveSceneSunIntensity(this);
+    const daylightFactor = computeTorchOutdoorDaylightFactor(e[14], sunIntensity);
+    const next = wallBaseIntensity * wallFactor * daylightFactor;
+    this.intensity = next;
+    wallLastWrittenIntensity = next;
+  };
   root.add(light);
 
   markBuilt(root, 'T-A_torch', { toolId: 'torch' });
@@ -787,15 +880,23 @@ export function buildPryBar(options?: HandsBuildOptions & { includeBeltLoop?: bo
   root.add(cordMesh);
 
   // Optional stitched leather belt loop collar (matches T-B reference sheet)
+  let loopMesh: THREE.Mesh | null = null;
   if (options?.includeBeltLoop !== false) {
     const loopParts: THREE.BufferGeometry[] = [];
     const strapRing = new THREE.TorusGeometry(0.019, 0.005, 6, 14);
     transformGeometry(strapRing, [0, 0.115, 0], [Math.PI / 2, 0, 0], [1.1, 1.0, 2.2]);
     loopParts.push(strapRing);
-    const loopMesh = new THREE.Mesh(mergeGeometries(loopParts), materials.leather);
+    loopMesh = new THREE.Mesh(mergeGeometries(loopParts), materials.leather);
     loopMesh.name = 'prybar_belt_loop';
     root.add(loopMesh);
   }
+
+  handsShaderWarmupSlicer.registerMeshes(root, [
+    ironMesh,
+    edgeMesh,
+    cordMesh,
+    ...(loopMesh ? [loopMesh] : []),
+  ]);
 
   const gripAnchor = new THREE.Object3D();
   gripAnchor.name = 'prybar_grip_anchor';
@@ -931,6 +1032,12 @@ export function buildSunDisc(options?: HandsBuildOptions): SunDiscAsset {
   const carnStudMesh = new THREE.Mesh(mergeGeometries(carnStuds), materials.carnelianInlay);
   carnStudMesh.name = 'sundisc_carnelian_studs';
   root.add(carnStudMesh);
+
+  handsShaderWarmupSlicer.registerMeshes(
+    root,
+    [bodyMesh, reliefMesh, goldStudMesh, turqStudMesh, carnStudMesh],
+    { priority: true },
+  );
 
   markBuilt(root, 'T-C_sundisc', { toolId: 'disc' });
 
@@ -1214,12 +1321,18 @@ export function buildGoldMask(options?: HandsBuildOptions): GoldMaskAsset {
 
   markBuilt(root, 'T-F_gold_mask', { toolId: 'mask' });
 
+  let disposed = false;
+  goldMesh.onBeforeRender = () => {
+    ensureHeroToolUpgradedInBrowser('mask', root, () => disposed);
+  };
+
   return {
     root,
     materials,
     ownsMaterials,
     heightM,
     dispose: () => {
+      disposed = true;
       disposeRootGeometries(root);
       if (ownsMaterials) materials.dispose();
     },
@@ -1279,41 +1392,111 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   root.name = `torch_holder_${variant}`;
 
   const ironParts: THREE.BufferGeometry[] = [];
+  const rivetParts: THREE.BufferGeometry[] = [];
   const socketAnchor = new THREE.Object3D();
   socketAnchor.name = 'torch_holder_socket';
 
   if (variant === 'wall') {
-    // Forged iron vertical wall backplate + 4 dome rivets
-    const plate = new THREE.BoxGeometry(0.072, 0.24, 0.014);
-    transformGeometry(plate, [0, 0, 0.007]);
+    // Wall torch sconce: socket ring sits at local z = 0 (exact torch-parking interaction position),
+    // while the forged escutcheon backplate sits flush against the stone wall at local z = -0.156..-0.136
+    // (with a shallow rear seating lip to -0.166 so 0.15 m wall clearances show zero floating gap).
+    const plateZ = -0.146;
+    const plate = new THREE.BoxGeometry(0.104, 0.285, 0.020);
+    transformGeometry(plate, [0, 0, plateZ]);
     ironParts.push(plate);
 
-    for (const [rx, ry] of [[-0.022, 0.095], [0.022, 0.095], [-0.022, -0.095], [0.022, -0.095]]) {
-      const rivet = new THREE.SphereGeometry(0.0065, 6, 5);
-      transformGeometry(rivet, [rx, ry, 0.015]);
-      ironParts.push(rivet);
+    // Rear seating flange flush into stone mortar joint
+    const rearLip = new THREE.BoxGeometry(0.094, 0.268, 0.012);
+    transformGeometry(rearLip, [0, 0, plateZ - 0.014]);
+    ironParts.push(rearLip);
+
+    // Tapered forged top & bottom escutcheon finials
+    for (const sy of [1, -1]) {
+      const finial = new THREE.BoxGeometry(0.056, 0.044, 0.018);
+      transformGeometry(finial, [0, sy * 0.158, plateZ + 0.001], [0, 0, Math.PI / 4]);
+      ironParts.push(finial);
     }
 
-    // Horizontal support arm + lower diagonal brace strut
-    const arm = new THREE.BoxGeometry(0.022, 0.020, 0.145);
-    transformGeometry(arm, [0, 0.032, 0.082]);
+    // Raised central forge-welded mounting boss + chamfered escutcheon edge catchlight strips
+    const boss = new THREE.BoxGeometry(0.058, 0.118, 0.012);
+    transformGeometry(boss, [0, -0.005, plateZ + 0.015]);
+    ironParts.push(boss);
+
+    const bossEdge = new THREE.BoxGeometry(0.062, 0.122, 0.005);
+    transformGeometry(bossEdge, [0, -0.005, plateZ + 0.020]);
+    rivetParts.push(bossEdge);
+
+    for (const sx of [-1, 1]) {
+      const sideBevel = new THREE.BoxGeometry(0.007, 0.278, 0.006);
+      transformGeometry(sideBevel, [sx * 0.051, 0, plateZ + 0.010]);
+      rivetParts.push(sideBevel);
+    }
+    for (const sy of [-1, 1]) {
+      const capBevel = new THREE.BoxGeometry(0.104, 0.007, 0.006);
+      transformGeometry(capBevel, [0, sy * 0.141, plateZ + 0.010]);
+      rivetParts.push(capBevel);
+    }
+
+    // 6 prominent forged dome rivets with washer collars (4 corners + 2 waist bolts)
+    const rivetCoords: [number, number][] = [
+      [-0.031, 0.112],
+      [0.031, 0.112],
+      [-0.031, -0.112],
+      [0.031, -0.112],
+      [-0.034, 0.0],
+      [0.034, 0.0],
+    ];
+    for (const [rx, ry] of rivetCoords) {
+      const washer = new THREE.CylinderGeometry(0.0125, 0.0135, 0.005, 8);
+      transformGeometry(washer, [rx, ry, plateZ + 0.012], [Math.PI / 2, 0, 0]);
+      ironParts.push(washer);
+
+      const rivet = new THREE.SphereGeometry(0.0095, 8, 6);
+      transformGeometry(rivet, [rx, ry, plateZ + 0.016], [0, 0, 0], [1, 1, 0.68]);
+      rivetParts.push(rivet);
+    }
+
+    // Heavy horizontal forged support arm spanning from backplate boss to torch ring at z = 0
+    const arm = new THREE.BoxGeometry(0.025, 0.024, 0.148);
+    transformGeometry(arm, [0, 0.032, -0.070]);
     ironParts.push(arm);
 
-    const brace = new THREE.BoxGeometry(0.018, 0.016, 0.155);
-    transformGeometry(brace, [0, -0.025, 0.075], [-0.58, 0, 0]);
+    const armRidge = new THREE.BoxGeometry(0.015, 0.006, 0.142);
+    transformGeometry(armRidge, [0, 0.045, -0.070]);
+    rivetParts.push(armRidge);
+
+    // Lower diagonal brace strut + tucked forged scroll volute
+    const brace = new THREE.BoxGeometry(0.020, 0.018, 0.168);
+    transformGeometry(brace, [0, -0.032, -0.076], [-0.56, 0, 0]);
     ironParts.push(brace);
 
-    // Tapered iron torch socket ring + lower catch ring
-    const topRing = new THREE.TorusGeometry(0.034, 0.0075, 7, 18);
-    transformGeometry(topRing, [0, 0.035, 0.165], [Math.PI / 2 - 0.16, 0, 0]);
+    const scroll = new THREE.TorusGeometry(0.024, 0.0065, 6, 14, Math.PI * 1.45);
+    transformGeometry(scroll, [0, -0.006, -0.112], [0, Math.PI / 2, 0.4]);
+    ironParts.push(scroll);
+
+    // Tapered forged iron torch ring + ribbed catch cup centered at local z = 0
+    const topRing = new THREE.TorusGeometry(0.039, 0.009, 8, 18);
+    transformGeometry(topRing, [0, 0.034, 0.002], [Math.PI / 2 - 0.14, 0, 0]);
     ironParts.push(topRing);
 
-    const cup = new THREE.CylinderGeometry(0.034, 0.022, 0.078, 14, 1, true);
-    transformGeometry(cup, [0, -0.002, 0.158], [-0.16, 0, 0]);
+    const rimHighlight = new THREE.TorusGeometry(0.041, 0.0046, 6, 18);
+    transformGeometry(rimHighlight, [0, 0.037, 0.003], [Math.PI / 2 - 0.14, 0, 0]);
+    rivetParts.push(rimHighlight);
+
+    const cup = new THREE.CylinderGeometry(0.038, 0.023, 0.088, 14, 1, true);
+    transformGeometry(cup, [0, -0.006, -0.004], [-0.14, 0, 0]);
     ironParts.push(cup);
 
-    socketAnchor.position.set(0, 0.02, 0.162);
-    socketAnchor.rotation.set(-0.16, 0, 0);
+    const cupCollar = new THREE.TorusGeometry(0.026, 0.0042, 6, 14);
+    transformGeometry(cupCollar, [0, -0.038, -0.008], [Math.PI / 2 - 0.14, 0, 0]);
+    rivetParts.push(cupCollar);
+
+    const cupFinial = new THREE.SphereGeometry(0.012, 8, 6);
+    transformGeometry(cupFinial, [0, -0.055, -0.010]);
+    ironParts.push(cupFinial);
+
+    socketAnchor.position.set(0, 0.02, 0.0);
+    socketAnchor.rotation.set(-0.14, 0, 0);
   } else if (variant === 'stake') {
     // Driven iron stake with ring for sand drift at door seal (area 2)
     const stake = new THREE.CylinderGeometry(0.014, 0.008, 0.95, 8);
@@ -1330,34 +1513,177 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
 
     socketAnchor.position.set(0, 0.01, 0.038);
   } else {
-    // Standing iron holder beside the sarcophagus (area 8)
-    const baseDisc = new THREE.CylinderGeometry(0.14, 0.165, 0.028, 12);
-    transformGeometry(baseDisc, [0, -0.92, 0]);
-    ironParts.push(baseDisc);
+    // Hand-forged standing iron torch stand beside the sarcophagus (area 8):
+    // tripod scrolled base (bottom y = -0.934), faceted shaft with forged collars,
+    // dished pitch drip saucer with 3 scroll brackets, and riveted cresset basket.
+    const plinth = new THREE.CylinderGeometry(0.068, 0.092, 0.046, 8);
+    transformGeometry(plinth, [0, -0.905, 0]);
+    ironParts.push(plinth);
 
-    const pole = new THREE.CylinderGeometry(0.015, 0.018, 0.94, 10);
+    const plinthCap = new THREE.CylinderGeometry(0.042, 0.064, 0.036, 8);
+    transformGeometry(plinthCap, [0, -0.866, 0]);
+    ironParts.push(plinthCap);
+
+    const plinthRing = new THREE.TorusGeometry(0.068, 0.006, 6, 16);
+    transformGeometry(plinthRing, [0, -0.882, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(plinthRing);
+
+    // 3 arched forged tripod legs with scroll volutes and hammered foot pads
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+
+      // Sweeping forged leg bar from shaft collar (r=0.024, y=-0.806) down to outer foot (r=0.180, y=-0.924)
+      const legBar = new THREE.BoxGeometry(0.024, 0.195, 0.020);
+      const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a);
+      const qTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.92);
+      const qLeg = qYaw.clone().multiply(qTilt);
+      legBar.applyQuaternion(qLeg);
+      legBar.translate(ca * 0.102, -0.865, sa * 0.102);
+      ironParts.push(legBar);
+
+      // Worn-steel top ridge along each tripod leg to catch warm firelight
+      const legRidge = new THREE.BoxGeometry(0.012, 0.180, 0.009);
+      legRidge.applyQuaternion(qLeg);
+      legRidge.translate(ca * 0.106, -0.855, sa * 0.106);
+      rivetParts.push(legRidge);
+
+      // Hammered foot pad resting on floor plane (y = -0.934..-0.916)
+      const footPad = new THREE.CylinderGeometry(0.028, 0.036, 0.018, 8);
+      transformGeometry(footPad, [ca * 0.178, -0.925, sa * 0.178]);
+      ironParts.push(footPad);
+
+      const footRivet = new THREE.SphereGeometry(0.009, 7, 5);
+      transformGeometry(footRivet, [ca * 0.178, -0.914, sa * 0.178], [0, 0, 0], [1, 0.65, 1]);
+      rivetParts.push(footRivet);
+
+      // Tucked scroll volute between shaft and tripod leg
+      const footScroll = new THREE.TorusGeometry(0.028, 0.007, 6, 14, Math.PI * 1.4);
+      transformGeometry(footScroll, [ca * 0.088, -0.892, sa * 0.088], [0, -a, 0.35]);
+      ironParts.push(footScroll);
+    }
+
+    // Faceted octagonal forged iron shaft (catches directional firelight along its bevels)
+    const pole = new THREE.CylinderGeometry(0.018, 0.024, 0.84, 8);
     transformGeometry(pole, [0, -0.45, 0]);
     ironParts.push(pole);
 
-    const topRing = new THREE.TorusGeometry(0.036, 0.008, 7, 18);
-    transformGeometry(topRing, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
+    // 3 forged decorative collar bands & knops along the shaft with worn-steel bevel rings
+    const collarYs = [-0.74, -0.44, -0.17];
+    for (const cy of collarYs) {
+      const knop = new THREE.CylinderGeometry(0.031, 0.031, 0.028, 8);
+      transformGeometry(knop, [0, cy, 0]);
+      ironParts.push(knop);
+
+      for (const dy of [-0.016, 0.016]) {
+        const ring = new THREE.TorusGeometry(0.029, 0.0055, 6, 14);
+        transformGeometry(ring, [0, cy + dy, 0], [Math.PI / 2, 0, 0]);
+        rivetParts.push(ring);
+      }
+
+      // 4 dome rivets around each forged collar
+      for (let r = 0; r < 4; r++) {
+        const ra = (r / 4) * Math.PI * 2 + Math.PI / 4;
+        const stud = new THREE.SphereGeometry(0.0065, 6, 5);
+        transformGeometry(stud, [Math.cos(ra) * 0.032, cy, Math.sin(ra) * 0.032]);
+        rivetParts.push(stud);
+      }
+    }
+
+    // Wide dished pitch/ash drip saucer beneath the torch cup
+    const saucer = new THREE.CylinderGeometry(0.092, 0.042, 0.026, 12);
+    transformGeometry(saucer, [0, -0.096, 0]);
+    ironParts.push(saucer);
+
+    const saucerRim = new THREE.TorusGeometry(0.092, 0.007, 7, 18);
+    transformGeometry(saucerRim, [0, -0.083, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(saucerRim);
+
+    // 3 curved forged S-scroll brackets bracing the drip saucer to the upper shaft
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const scroll = new THREE.TorusGeometry(0.034, 0.0075, 6, 14, Math.PI * 1.35);
+      transformGeometry(scroll, [ca * 0.050, -0.132, sa * 0.050], [0, -a, -0.45]);
+      ironParts.push(scroll);
+
+      const bracketStud = new THREE.SphereGeometry(0.007, 6, 5);
+      transformGeometry(bracketStud, [ca * 0.072, -0.104, sa * 0.072]);
+      rivetParts.push(bracketStud);
+    }
+
+    // Riveted forged-iron torch cresset basket centered around socketAnchor (y = 0.01)
+    const cup = new THREE.CylinderGeometry(0.048, 0.028, 0.104, 12, 1, true);
+    transformGeometry(cup, [0, -0.024, 0]);
+    ironParts.push(cup);
+
+    const topRing = new THREE.TorusGeometry(0.050, 0.0095, 8, 18);
+    transformGeometry(topRing, [0, 0.026, 0], [Math.PI / 2, 0, 0]);
     ironParts.push(topRing);
 
-    const cup = new THREE.CylinderGeometry(0.036, 0.022, 0.085, 14, 1, true);
-    transformGeometry(cup, [0, -0.022, 0]);
-    ironParts.push(cup);
+    const topRimHighlight = new THREE.TorusGeometry(0.052, 0.0052, 6, 18);
+    transformGeometry(topRimHighlight, [0, 0.030, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(topRimHighlight);
+
+    const midBand = new THREE.TorusGeometry(0.040, 0.0055, 6, 16);
+    transformGeometry(midBand, [0, -0.024, 0], [Math.PI / 2, 0, 0]);
+    rivetParts.push(midBand);
+
+    // 4 vertical forged basket straps + rim dome rivets
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const strap = new THREE.BoxGeometry(0.010, 0.106, 0.008);
+      transformGeometry(strap, [ca * 0.042, -0.022, sa * 0.042], [0, -a + Math.PI / 2, 0]);
+      ironParts.push(strap);
+
+      const rimRivet = new THREE.SphereGeometry(0.007, 6, 5);
+      transformGeometry(rimRivet, [ca * 0.054, 0.026, sa * 0.054]);
+      rivetParts.push(rimRivet);
+    }
 
     socketAnchor.position.set(0, 0.01, 0);
   }
 
   const ironGeo = mergeGeometries(ironParts);
   perturbVerticesSeeded(ironGeo, seed, hashString(`holder.${variant}`), 0.0007);
-  const ironMesh = new THREE.Mesh(ironGeo, materials.forgedIron);
+  const ironMesh = new THREE.Mesh(
+    ironGeo,
+    variant === 'wall' || variant === 'standing' ? materials.agedIron : materials.forgedIron,
+  );
   ironMesh.name = `torch_holder_${variant}_iron`;
   root.add(ironMesh);
+
+  let rivetMesh: THREE.Mesh | null = null;
+  if (rivetParts.length > 0) {
+    const rivetGeo = mergeGeometries(rivetParts);
+    perturbVerticesSeeded(rivetGeo, seed, hashString(`holder.${variant}.rivets`), 0.0003);
+    rivetMesh = new THREE.Mesh(rivetGeo, materials.holderRivetIron);
+    rivetMesh.name = `torch_holder_${variant}_rivets`;
+    root.add(rivetMesh);
+  }
   root.add(socketAnchor);
 
   markBuilt(root, `torch_holder_${variant}`, { holderVariant: variant });
+
+  if (variant === 'wall') {
+    const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
+    let checkedDuplicateMesh = false;
+    root.updateMatrixWorld = function updateWallHolderMatrixWorld(force?: boolean): void {
+      if (!checkedDuplicateMesh && this.name === 'holder_treasury_entry') {
+        // Treasury owns the sole visible west-wall sconce at x = 5.605..5.95, z = -38.6
+        // (written YES from Treasury, Dec 13 2026); hide Hands' duplicate iron bracket meshes
+        // while keeping root + socketAnchor active so torch mounting/lighting still works.
+        ironMesh.visible = false;
+        if (rivetMesh) rivetMesh.visible = false;
+        checkedDuplicateMesh = true;
+      }
+      baseUpdateMatrixWorld.call(this, force);
+    };
+  }
 
   return {
     root,
@@ -1581,10 +1907,13 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
   let loadedMpfb: LoadedMpfbHand | null = null;
   let disposed = false;
 
-  // Collect procedural stand-in meshes so browser mode can hide them once the MPFB GLB loads.
+  // Collect procedural stand-in meshes so browser mode hides them pre-load and removes them once the MPFB GLB loads.
   const standInMeshes: THREE.Mesh[] = [];
   root.traverse((obj) => {
-    if (obj instanceof THREE.Mesh) standInMeshes.push(obj);
+    if (obj instanceof THREE.Mesh) {
+      standInMeshes.push(obj);
+      if (typeof window !== 'undefined') obj.visible = false;
+    }
   });
 
   const setGrip = (pose: HandGripPose): void => {
@@ -1613,8 +1942,11 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
   markBuilt(root, `explorer_hand_${side}`, { side });
 
   let mpfbReady: Promise<void> | undefined;
-  if (typeof window !== 'undefined') {
-    mpfbReady = loadMpfbHandModel(side)
+  let desiredDetail: HandMapDetail = options.handMapDetail ?? 'film';
+  const startMpfbLoad = (): Promise<void> => {
+    if (mpfbReady) return mpfbReady;
+    if (typeof window === 'undefined') return Promise.resolve();
+    mpfbReady = loadMpfbHandModel(side, desiredDetail)
       .then((mpfb) => {
         if (disposed) {
           mpfb.dispose();
@@ -1624,12 +1956,30 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
         mpfb.applyPose(currentPose);
         forearm.add(mpfb.group);
         for (const m of standInMeshes) {
-          m.visible = false;
+          m.parent?.remove(m);
+          m.geometry.dispose();
         }
+        standInMeshes.length = 0;
+        void mpfb.setDetail(desiredDetail);
       })
       .catch((err) => {
         console.warn(`[hands] failed to load MPFB hand_${side}.glb; keeping procedural fallback:`, err);
       });
+    return mpfbReady;
+  };
+  const setDetail = async (detail: HandMapDetail): Promise<void> => {
+    desiredDetail = detail;
+    if (loadedMpfb) {
+      await loadedMpfb.setDetail(detail);
+    } else if (mpfbReady) {
+      await mpfbReady;
+      if (loadedMpfb && !disposed) {
+        await (loadedMpfb as LoadedMpfbHand).setDetail(desiredDetail);
+      }
+    }
+  };
+  if (typeof window !== 'undefined' && !options?.deferMpfbLoad) {
+    startMpfbLoad();
   }
 
   return {
@@ -1644,6 +1994,8 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     setGrip,
     get grip() { return currentPose; },
     ...(mpfbReady ? { mpfbReady } : {}),
+    startMpfbLoad,
+    setDetail,
     dispose: () => {
       disposed = true;
       loadedMpfb?.dispose();
@@ -1659,8 +2011,8 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   const root = new THREE.Group();
   root.name = 'explorer_hands_pair';
 
-  const left = buildExplorerHand({ seed, materials, side: 'left', initialPose: 'torch' });
-  const right = buildExplorerHand({ seed, materials, side: 'right', initialPose: 'prybar' });
+  const left = buildExplorerHand({ seed, materials, side: 'left', initialPose: 'torch', deferMpfbLoad: options?.deferMpfbLoad, handMapDetail: options?.handMapDetail });
+  const right = buildExplorerHand({ seed, materials, side: 'right', initialPose: 'prybar', deferMpfbLoad: options?.deferMpfbLoad, handMapDetail: options?.handMapDetail });
 
   // Natural first-person framing offsets in camera-local space
   left.root.position.set(-0.24, -0.22, -0.36);
@@ -1669,14 +2021,83 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   right.root.position.set(0.24, -0.22, -0.36);
   right.root.rotation.set(0.18, -0.22, 0.12);
 
-  root.add(left.root);
-  root.add(right.root);
+  const leftTuck = new THREE.Group();
+  leftTuck.name = 'explorer_hand_tuck_left';
+  leftTuck.add(left.root);
+
+  const rightTuck = new THREE.Group();
+  rightTuck.name = 'explorer_hand_tuck_right';
+  rightTuck.add(right.root);
+
+  root.add(leftTuck);
+  root.add(rightTuck);
   markBuilt(root, 'explorer_hands_pair');
+
+  const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
+  root.updateMatrixWorld = function updateHandsPairMatrixWorld(force?: boolean): void {
+    // Update root's own world matrix first so camera-space probes reflect the latest camera pose.
+    if (this.matrixAutoUpdate) this.updateMatrix();
+    if (this.matrixWorldNeedsUpdate || force) {
+      if (this.parent === null) {
+        this.matrixWorld.copy(this.matrix);
+      } else {
+        this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+      }
+      this.matrixWorldNeedsUpdate = false;
+    }
+
+    if (this.visible && this.position.lengthSq() > 1e-6) {
+      let anc: THREE.Object3D = this;
+      while (anc.parent) anc = anc.parent;
+      const nb = typeof anc.userData?.escapeNightBlend === 'number' ? anc.userData.escapeNightBlend : 0;
+      setHeldMetalNightBlend(nb);
+
+      syncDynamicStoneObstacles(this);
+      const rawLeft = computeHandWallTuck(
+        this.matrixWorld,
+        'left',
+        left.root.position.x,
+        left.root.position.y,
+        left.root.position.z,
+      );
+      const rawRight = computeHandWallTuck(
+        this.matrixWorld,
+        'right',
+        right.root.position.x,
+        right.root.position.y,
+        right.root.position.z,
+      );
+      const [l, r] = enforceHandPairSeparation(
+        rawLeft,
+        rawRight,
+        left.root.position.x,
+        right.root.position.x,
+      );
+      leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
+      leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+
+      rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
+      rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
+    } else {
+      leftTuck.position.set(0, 0, 0);
+      leftTuck.rotation.set(0, 0, 0);
+      rightTuck.position.set(0, 0, 0);
+      rightTuck.rotation.set(0, 0, 0);
+    }
+
+    baseUpdateMatrixWorld.call(this, force);
+  };
 
   const handsReady =
     left.mpfbReady || right.mpfbReady
       ? Promise.all([left.mpfbReady, right.mpfbReady]).then(() => undefined)
       : undefined;
+
+  const startMpfbLoad = (): Promise<void> =>
+    Promise.all([left.startMpfbLoad?.(), right.startMpfbLoad?.()]).then(() => undefined);
+
+  const setDetail = (detail: HandMapDetail): Promise<void> =>
+    Promise.all([left.setDetail?.(detail), right.setDetail?.(detail)]).then(() => undefined);
 
   return {
     root,
@@ -1685,6 +2106,8 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
     materials,
     ownsMaterials,
     ...(handsReady ? { handsReady } : {}),
+    startMpfbLoad,
+    setDetail,
     dispose: () => {
       left.dispose();
       right.dispose();

@@ -8,7 +8,7 @@ import type { EscapeTextureAtlas } from './textures';
 export interface EscapeMaterials {
   readonly desertSandFlood: THREE.MeshStandardMaterial;
   readonly desertSandCone: THREE.MeshStandardMaterial;
-  readonly sandCurtain: THREE.MeshStandardMaterial;
+  readonly sandCurtain: THREE.MeshLambertMaterial;
   readonly crackedSandstone: THREE.MeshStandardMaterial;
   readonly brokenLintel: THREE.MeshStandardMaterial;
   readonly starCeilingChunk: THREE.MeshStandardMaterial;
@@ -29,6 +29,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     bumpMap: atlas.desertSand.bumpMap,
     bumpScale: 0.045,
     color: 0xd9ba8a,
+    vertexColors: true,
     roughness: 0.92,
     metalness: 0.0,
   });
@@ -45,17 +46,47 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     metalness: 0.0,
   });
 
-  const sandCurtain = new THREE.MeshStandardMaterial({
+  const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'escape_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xe8cc9c,
-    roughness: 0.9,
-    metalness: 0.0,
+    color: 0xfff3d4,
+    emissive: new THREE.Color(0xdcb978),
+    emissiveIntensity: 0.72,
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.72,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+  sandCurtain.customProgramCacheKey = () => 'MeshLambertMaterial_escape_sand_curtain_camfade_v3';
+  sandCurtain.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEscapeCurtainWorldPos;
+varying float vEscapeCurtainUvY;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vEscapeCurtainWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vEscapeCurtainUvY = uv.y;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEscapeCurtainWorldPos;
+varying float vEscapeCurtainUvY;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+float escapeCurtainEyeDist = length(cameraPosition - vEscapeCurtainWorldPos);
+diffuseColor.a *= smoothstep(0.45, 2.20, escapeCurtainEyeDist);
+diffuseColor.a *= smoothstep(0.06, 0.46, vEscapeCurtainUvY) * smoothstep(0.98, 0.82, vEscapeCurtainUvY);`,
+      );
+  };
 
   const crackedSandstone = new THREE.MeshStandardMaterial({
     name: 'escape_cracked_sandstone',
@@ -110,7 +141,8 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
   const dustHazeSheet = new THREE.MeshBasicMaterial({
     name: 'escape_dust_haze_sheet',
     map: atlas.dustHaze,
-    color: 0xe6c893,
+    color: 0xf4dfb4,
+    vertexColors: true,
     transparent: true,
     opacity: 0.34,
     side: THREE.DoubleSide,
@@ -212,9 +244,57 @@ export function floodFiniteNormalFragment(fragmentShader: string): string {
   );
 }
 
+export interface EscapeFloodRoomDeltaUniforms {
+  uEscFloodDeltaBurial: { value: number };
+  uEscFloodDeltaGallery: { value: number };
+  uEscFloodDeltaKeyroom: { value: number };
+  uEscFloodDeltaBridge: { value: number };
+  uEscFloodDeltaPillars: { value: number };
+}
+
+const FLOOD_ROOM_VERTEX_UNIFORMS = [
+  'uniform float uEscFloodDeltaBurial;',
+  'uniform float uEscFloodDeltaGallery;',
+  'uniform float uEscFloodDeltaKeyroom;',
+  'uniform float uEscFloodDeltaBridge;',
+  'uniform float uEscFloodDeltaPillars;',
+].join('\n');
+
+const FLOOD_ROOM_VERTEX_DISPLACE = [
+  '#include <begin_vertex>',
+  'float escFloodWorldZ = ( modelMatrix * vec4( transformed, 1.0 ) ).z;',
+  'float escFloodRoomDelta = uEscFloodDeltaBurial;',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaGallery, smoothstep( -106.0, -103.5, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaKeyroom, smoothstep( -72.2, -69.2, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaBridge,  smoothstep( -66.5, -64.5, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaPillars, smoothstep( -54.5, -52.5, escFloodWorldZ ) );',
+  'escFloodRoomDelta = mix( escFloodRoomDelta, 0.0, smoothstep( -28.0, -27.2, escFloodWorldZ ) );',
+  'transformed.y += escFloodRoomDelta;',
+].join('\n\t');
+
+/** Injects smooth per-room doorway sand-height deltas into the interior flood vertex shader. */
+export function floodRoomHeightVertex(vertexShader: string): string {
+  if (!vertexShader.includes('#include <begin_vertex>')) return vertexShader;
+  return vertexShader
+    .replace('#include <common>', `#include <common>\n${FLOOD_ROOM_VERTEX_UNIFORMS}`)
+    .replace('#include <begin_vertex>', FLOOD_ROOM_VERTEX_DISPLACE);
+}
+
 /** For the sand flood material alone: no other material, no shared chunk and no renderer setting is touched. */
 export function guardFloodBumpNormal(material: THREE.MeshStandardMaterial): void {
+  const deltas: EscapeFloodRoomDeltaUniforms = {
+    uEscFloodDeltaBurial: { value: 0 },
+    uEscFloodDeltaGallery: { value: 0 },
+    uEscFloodDeltaKeyroom: { value: 0 },
+    uEscFloodDeltaBridge: { value: 0 },
+    uEscFloodDeltaPillars: { value: 0 },
+  };
+  material.userData.escapeRoomFloodDeltas = deltas;
   material.onBeforeCompile = (shader): void => {
+    if (shader.uniforms) Object.assign(shader.uniforms, deltas);
+    if (typeof shader.vertexShader === 'string') {
+      shader.vertexShader = floodRoomHeightVertex(shader.vertexShader);
+    }
     shader.fragmentShader = floodFiniteNormalFragment(shader.fragmentShader);
   };
   material.customProgramCacheKey = (): string => FLOOD_NORMAL_KEY;

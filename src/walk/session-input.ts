@@ -5,7 +5,7 @@ import type { BoxCollider } from '../scenes/colliders';
 import type { Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
-import { dropHeldLive, interactLive, stepLiveTicks, type LiveMoveInput, type LiveNumbers } from './live-step';
+import { dropHeldLive, interactLive, stepLiveTicks, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -236,6 +236,8 @@ export function stepSessionFrame(
   ticks: number,
   /** Called before the frame's last tick when the frame steps more than one: the draw blends the last two ticks. */
   beforeLastTick?: () => void,
+  /** Optional interaction gate hooks (e.g. escape-group readiness before `lift_mask`). */
+  interactOpts?: LiveInteractOptions,
 ): SessionFrameResult {
   const whole = Math.max(0, Math.floor(ticks));
   const out: SessionFrameResult = { ticks: whole, actions: [] };
@@ -254,7 +256,7 @@ export function stepSessionFrame(
     const at = sessionToWorld(st, sample, w, e.local);
     const r = e.kind === 'release'
       ? dropHeldLive(sim, colliders, live, { hand: e.hand, at })
-      : interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use' });
+      : interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use' }, interactOpts);
     out.actions.push({ hand: e.hand, kind: e.kind, at, action: r.action, detail: r.detail });
   }
   return out;

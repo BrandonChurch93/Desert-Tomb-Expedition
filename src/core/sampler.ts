@@ -3,10 +3,38 @@
 // accumulated in linear light, with the grade applied once after.
 // One path for every tier and mode: WebGL2 core, plus one extension, EXT_color_buffer_float
 // (the linear-light targets are RGBA16F for a sample and RGBA32F for the sum). npm run caps proves it by drawing.
+// Where that extension is missing the page still draws: the targets fall back to what the browser can draw into
+// (pickTargets below). With the extension present nothing differs from before.
 import * as THREE from 'three';
 import { toUnit, hashInts, hashString } from './random';
+import { byteSheetsWhereFloatIsRefused } from './byteSheets';
 
 export const EXTENSIONS_USED = ['EXT_color_buffer_float'] as const;
+
+/** What the linear-light targets are made of: `float` is the full path, the others are fallbacks. */
+export type TargetKind = 'float' | 'half-float' | 'bytes';
+
+/**
+ * The targets a browser can draw into, best first. `has` answers whether an extension is there.
+ * float: RGBA16F for a sample and RGBA32F for the sum (EXT_color_buffer_float), as always.
+ * half-float: RGBA16F for both (EXT_color_buffer_half_float); the sum keeps less of its small steps.
+ * bytes: 8 bits for both, which every WebGL2 browser draws into; light above 1 is cut off (see storedWithCurve for the dark tones).
+ */
+export function pickTargets(has: (name: string) => boolean): { kind: TargetKind; sample: THREE.TextureDataType; sum: THREE.TextureDataType } {
+  if (has('EXT_color_buffer_float')) return { kind: 'float', sample: THREE.HalfFloatType, sum: THREE.FloatType };
+  if (has('EXT_color_buffer_half_float')) return { kind: 'half-float', sample: THREE.HalfFloatType, sum: THREE.HalfFloatType };
+  return { kind: 'bytes', sample: THREE.UnsignedByteType, sum: THREE.UnsignedByteType };
+}
+
+/**
+ * Whether the linear-light targets are stored with the sRGB curve (SRGB8_ALPHA8 instead of RGBA8): bytes only.
+ * The browser then applies the curve as it writes and takes it off as it reads, so the shaders still add and grade
+ * in linear light, but the 256 steps lie where the eye needs them: about 13 times finer in the dark tones, where
+ * plain linear bytes show as bands and blocks. Float and half-float targets are never touched.
+ */
+export function storedWithCurve(kind: TargetKind): boolean {
+  return kind === 'bytes';
+}
 
 export interface SampleJitter {
   index: number;
@@ -101,11 +129,15 @@ export class Sampler {
   private accum: THREE.RawShaderMaterial; private grade: THREE.RawShaderMaterial; private copy: THREE.RawShaderMaterial;
   pixels: Uint8Array = new Uint8Array(0);
   exposure = 1;
+  /** What the targets are made of in this browser (see pickTargets). */
+  readonly targets: ReturnType<typeof pickTargets>;
 
   constructor(renderer: THREE.WebGLRenderer) {
     this.renderer = renderer;
     const gl = renderer.getContext();
-    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('This browser has no EXT_color_buffer_float: the one extension the render path needs (linear-light float targets).');
+    this.targets = pickTargets((name) => Boolean(gl.getExtension(name)));
+    if (this.targets.kind === 'bytes') byteSheetsWhereFloatIsRefused(renderer);
+    if (this.targets.kind !== 'float') console.warn(`[sampler] this browser has no EXT_color_buffer_float: drawing into ${this.targets.kind} targets instead of float ones; the picture is coarser.`);
     const mk = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false });
     this.accum = mk(ACCUM, { uSum: { value: null }, uSample: { value: null }, uWeight: { value: 1 }, uFirst: { value: 1 } });
     this.grade = mk(GRADE, { uSum: { value: null }, uExposure: { value: 1 }, uCurve: { value: 1 } });
@@ -121,10 +153,11 @@ export class Sampler {
     if (width === this.width && height === this.height) return;
     for (const t of [this.sample, this.sumA, this.sumB, this.out]) if (t) t.dispose();
     const base = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false, samples: 0, stencilBuffer: false } as const;
-    this.sample = new THREE.WebGLRenderTarget(width, height, { ...base, type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: true });
-    this.sumA = new THREE.WebGLRenderTarget(width, height, { ...base, type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false });
-    this.sumB = new THREE.WebGLRenderTarget(width, height, { ...base, type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false });
+    this.sample = new THREE.WebGLRenderTarget(width, height, { ...base, type: this.targets.sample, format: THREE.RGBAFormat, depthBuffer: true });
+    this.sumA = new THREE.WebGLRenderTarget(width, height, { ...base, type: this.targets.sum, format: THREE.RGBAFormat, depthBuffer: false });
+    this.sumB = new THREE.WebGLRenderTarget(width, height, { ...base, type: this.targets.sum, format: THREE.RGBAFormat, depthBuffer: false });
     this.out = new THREE.WebGLRenderTarget(width, height, { ...base, type: THREE.UnsignedByteType, format: THREE.RGBAFormat, depthBuffer: false });
+    if (storedWithCurve(this.targets.kind)) for (const t of [this.sample, this.sumA, this.sumB]) t.texture.colorSpace = THREE.SRGBColorSpace;
     this.width = width; this.height = height;
     this.pixels = new Uint8Array(width * height * 4);
   }

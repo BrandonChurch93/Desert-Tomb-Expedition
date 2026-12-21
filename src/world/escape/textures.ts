@@ -30,6 +30,54 @@ function clampByte(v: number): number {
   return v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v);
 }
 
+/** Smooth 2D value noise tiled on [0, periodX) x [0, periodY) using stateless integer hashing. */
+function tiledNoise2DAniso(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  periodX: number,
+  periodY: number,
+): number {
+  const x = u * periodX;
+  const y = v * periodY;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+
+  const ix0 = ((x0 % periodX) + periodX) % periodX;
+  const iy0 = ((y0 % periodY) + periodY) % periodY;
+  const ix1 = (ix0 + 1) % periodX;
+  const iy1 = (iy0 + 1) % periodY;
+
+  const n00 = toUnit(hashInts(seed, streamHash, ix0, iy0));
+  const n10 = toUnit(hashInts(seed, streamHash, ix1, iy0));
+  const n01 = toUnit(hashInts(seed, streamHash, ix0, iy1));
+  const n11 = toUnit(hashInts(seed, streamHash, ix1, iy1));
+
+  const nx0 = n00 + (n10 - n00) * sx;
+  const nx1 = n01 + (n11 - n01) * sx;
+  return nx0 + (nx1 - nx0) * sy;
+}
+
+/** 3-octave anisotropically tiled fractal noise in [0, 1] (seamless on [0, 1] in both u and v). */
+function fbmTiledAniso(
+  seed: number,
+  streamHash: number,
+  u: number,
+  v: number,
+  periodX: number,
+  periodY: number,
+): number {
+  const n1 = tiledNoise2DAniso(seed, streamHash, u, v, periodX, periodY);
+  const n2 = tiledNoise2DAniso(seed, streamHash ^ 0x2f6e2b1, u, v, periodX * 2, periodY * 2);
+  const n3 = tiledNoise2DAniso(seed, streamHash ^ 0x517cc1b, u, v, periodX * 4, periodY * 4);
+  return n1 * 0.58 + n2 * 0.28 + n3 * 0.14;
+}
+
 /** Smooth 2D value noise tiled on [0, period) using stateless integer hashing. */
 function tiledNoise2D(
   seed: number,
@@ -211,19 +259,20 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
   const hDust = hashString('escape.tex.dustHaze');
   const hShaft = hashString('escape.tex.daylightShaft');
 
-  // 1. Sculpted wind-rippled desert sand (#C9A675 -> #DFC08E)
-  const desertSand = buildPbrSet(s, s, 4, 8, (u, v, out) => {
-    const warp = fbmTiled(seed, hSand, u, v, 4) * 0.14;
+  // 1. Sculpted wind-rippled desert sand & limestone dust (warm weathered ochre,
+  //    less saturated so torchlit Area 7 floor reads as dusty tomb sand instead of flat orange)
+  const desertSand = buildPbrSet(s, s, 5, 10, (u, v, out) => {
+    const warp = fbmTiled(seed, hSand, u, v, 4) * 0.16;
     const ripple = 0.5 + 0.5 * Math.sin((v * 14 + warp * 8) * Math.PI * 2);
     const grain = tiledNoise2D(seed, hSand ^ 0x91e10da, u, v, 32);
     const fine = fbmTiled(seed, hSand ^ 0x3c6ef35, u, v, 8);
-    const tone = 0.84 + ripple * 0.12 + (grain - 0.5) * 0.08 + (fine - 0.5) * 0.08;
-    out[0] = 212 * tone;
-    out[1] = 176 * tone;
-    out[2] = 122 * tone;
+    const tone = 0.72 + ripple * 0.22 + (grain - 0.5) * 0.12 + (fine - 0.5) * 0.14;
+    out[0] = 176 * tone;
+    out[1] = 154 * tone;
+    out[2] = 124 * tone;
     return {
-      roughness: 0.88 + (1 - ripple) * 0.08 + grain * 0.04,
-      height: 0.25 + ripple * 0.55 + grain * 0.2,
+      roughness: 0.90 + (1 - ripple) * 0.07 + grain * 0.03,
+      height: 0.20 + ripple * 0.60 + grain * 0.2,
     };
   });
 
@@ -245,40 +294,40 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     };
   });
 
-  // 3. Painted ceiling chunk: deep indigo (#0D1B36) + glinting gold stars (#E8B848) + pale plaster fractures
+  // 3. Painted ceiling chunk: rich Egyptian lapis-indigo + crisp gold 5-pt stars + pale limestone fractures
   const starCeilingChunk = buildPbrSet(s, s, 1, 1, (u, v, out) => {
     const edgeDist = Math.min(u, 1 - u, v, 1 - v);
     const chipNoise = fbmTiled(seed, hCeiling ^ 0x22a4e11, u, v, 6);
-    const isPlaster = edgeDist < 0.12 + chipNoise * 0.14;
+    const isPlaster = edgeDist < 0.14 + chipNoise * 0.16;
 
     if (isPlaster) {
-      const pTone = 0.82 + chipNoise * 0.24;
-      out[0] = 192 * pTone;
-      out[1] = 175 * pTone;
-      out[2] = 148 * pTone;
-      return { roughness: 0.93, height: 0.35 + chipNoise * 0.2 };
+      const pTone = 0.85 + chipNoise * 0.22;
+      out[0] = 222 * pTone;
+      out[1] = 206 * pTone;
+      out[2] = 178 * pTone;
+      return { roughness: 0.92, height: 0.35 + chipNoise * 0.2 };
     }
 
-    // 4x4 grid of gold 5-pointed stars on deep indigo
+    // 4x4 grid of bold gold 5-pointed stars on rich lapis indigo
     const gx = (u * 4) % 1 - 0.5;
     const gy = (v * 4) % 1 - 0.5;
     const r = Math.hypot(gx, gy);
     const ang = Math.atan2(gy, gx);
-    const starRadius = 0.13 + 0.06 * Math.cos(ang * 5);
+    const starRadius = 0.17 + 0.08 * Math.cos(ang * 5);
     const isStar = r < starRadius;
 
     if (isStar) {
-      out[0] = 238;
-      out[1] = 188;
-      out[2] = 74;
-      return { roughness: 0.32, height: 0.78 };
+      out[0] = 252;
+      out[1] = 206;
+      out[2] = 86;
+      return { roughness: 0.28, height: 0.82 };
     }
 
-    const blueTone = 0.8 + chipNoise * 0.28;
-    out[0] = 18 * blueTone;
-    out[1] = 35 * blueTone;
-    out[2] = 68 * blueTone;
-    return { roughness: 0.82, height: 0.55 + chipNoise * 0.12 };
+    const blueTone = 0.84 + chipNoise * 0.24;
+    out[0] = 38 * blueTone;
+    out[1] = 68 * blueTone;
+    out[2] = 136 * blueTone;
+    return { roughness: 0.78, height: 0.55 + chipNoise * 0.12 };
   });
 
   // 4. Hammered gold with lapis / carnelian / turquoise scale inlay for toppled kings
@@ -312,7 +361,7 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     return { roughness: 0.2 + scratch * 0.16, height: 0.65 + scratch * 0.25 };
   });
 
-  // 5. Pouring sand curtain: vertical streaked golden-buff sand with horizontal edge feather
+  // 5. Pouring sand curtain: volumetric cascading sand filaments with feathered Gaussian dust edges
   const sandCurtainRes = buildRgbaTexture(
     s,
     s,
@@ -321,18 +370,46 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     THREE.ClampToEdgeWrapping,
     THREE.RepeatWrapping,
     (u, v, out) => {
-      const edgeFade = Math.sin(Math.min(1, Math.max(0, u)) * Math.PI);
-      const streaks = fbmTiled(seed, hCurtain, u * 3.5, v * 0.6, 8);
-      const fineFall = tiledNoise2D(seed, hCurtain ^ 0x6b22c1, u * 4, v * 2, 16);
-      const density = edgeFade * edgeFade * (0.35 + streaks * 0.48 + fineFall * 0.22);
-      out[0] = 232;
-      out[1] = 202;
-      out[2] = 148;
-      out[3] = Math.min(255, density * 230);
+      const du = Math.abs(Math.min(1, Math.max(0, u)) - 0.5) * 2;
+      // Wide feathered outer dust halo reaching strict 0 well before quad edge (zero ribbon seam)
+      const outerFade = du >= 0.94 ? 0 : Math.pow(1 - Math.pow(du / 0.94, 2.2), 1.35);
+      const dustEnvelope = Math.exp(-du * du * 2.5) * outerFade;
+      // Fuller multi-strand inner cascade core for silky sunlit volume (SR3 12)
+      const coreEnvelope = Math.exp(-du * du * 6.8) * outerFade;
+
+      const warpU = (fbmTiledAniso(seed, hCurtain ^ 0x31a9, u, v, 8, 2) - 0.5) * 0.11;
+      const streaks = fbmTiledAniso(seed, hCurtain, u + warpU, v, 43, 4);
+      const fineFall = tiledNoise2DAniso(seed, hCurtain ^ 0x6b22c1, u, v, 134, 45);
+      const grainFall = tiledNoise2DAniso(seed, hCurtain ^ 0x4e7a, u + warpU * 0.5, v, 640, 240);
+      const wispBreakup = fbmTiledAniso(seed, hCurtain ^ 0x94d3, u, v, 19, 7);
+      // Multi-frequency braided vertical sand filaments catching desert sunlight down the cascade
+      const braidWide = 0.5 + 0.5 * Math.sin(((u + warpU * 0.9) * 7.0 + streaks * 0.85) * Math.PI * 2);
+      const braidFine = 0.5 + 0.5 * Math.sin(((u - warpU * 0.7) * 16.0 + fineFall * 0.95) * Math.PI * 2);
+      const braidMix = braidWide * 0.64 + braidFine * 0.36;
+      const filamentBoost = 0.40 + braidMix * 0.60;
+
+      const coreFilaments =
+        coreEnvelope * filamentBoost * (0.44 + streaks * 0.42 + fineFall * 0.22 + grainFall * 0.18);
+      const outerDustVeil =
+        dustEnvelope * (0.20 + wispBreakup * 0.46 + fineFall * 0.16 + grainFall * 0.10);
+      const density = Math.min(1, coreFilaments * 0.88 + outerDustVeil * 0.58);
+
+      // Sunlit ivory-gold sand threads contrasting over warm golden-ochre shadow troughs (SR3 12)
+      const coreLit = Math.min(
+        1,
+        Math.pow(
+          Math.max(0, coreEnvelope * (0.34 + braidMix * 0.44 + streaks * 0.28 + grainFall * 0.18)),
+          1.15,
+        ),
+      );
+      out[0] = Math.round(186 + coreLit * 68);
+      out[1] = Math.round(138 + coreLit * 100);
+      out[2] = Math.round(78 + coreLit * 120);
+      out[3] = Math.min(255, Math.round(density * 244));
     },
   );
 
-  // 6. Billowing dust/haze sheet alpha (soft radial falloff, never hard-edged)
+  // 6. Billowing collapse dust/haze sheet alpha (turbulent golden-ochre plumes, soft radial falloff)
   const dustHazeRes = buildRgbaTexture(
     s,
     s,
@@ -342,14 +419,21 @@ export function createEscapeTextureAtlas(seed: number, tier: EscapeTier): Escape
     THREE.ClampToEdgeWrapping,
     (u, v, out) => {
       const dx = (u - 0.5) * 2;
-      const dy = (v - 0.5) * 2;
-      const radial = Math.max(0, 1 - Math.hypot(dx, dy));
-      const billow = fbmTiled(seed, hDust, u, v, 5);
-      const alpha = radial * radial * (0.45 + billow * 0.65);
-      out[0] = 230;
-      out[1] = 198;
-      out[2] = 142;
-      out[3] = Math.min(255, alpha * 220);
+      const dy = (v - 0.52) * 2;
+      const radial = Math.max(0, 1 - Math.hypot(dx * 0.96, dy * 1.04));
+      // Domain-warped multi-octave billowing cloud puffs
+      const warpX = (fbmTiled(seed, hDust ^ 0x19, u, v, 3) - 0.5) * 0.24;
+      const warpY = (fbmTiled(seed, hDust ^ 0x37, u, v, 3) - 0.5) * 0.24;
+      const billow = fbmTiled(seed, hDust, u + warpX, v + warpY, 5);
+      const puff = Math.max(0, Math.min(1, (billow - 0.18) * 1.45));
+      const edgeMask = Math.pow(radial, 1.35);
+      const alpha = edgeMask * (0.30 + puff * 0.85);
+      // Luminous torchlit cream-sand crests over warm ochre troughs (SR3 12)
+      const lit = Math.min(1, puff * 0.78 + (1 - v) * 0.22);
+      out[0] = Math.round(196 + lit * 59);
+      out[1] = Math.round(156 + lit * 78);
+      out[2] = Math.round(104 + lit * 82);
+      out[3] = Math.min(255, Math.round(alpha * 255));
     },
   );
 

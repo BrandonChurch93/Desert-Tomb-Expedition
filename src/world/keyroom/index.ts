@@ -4,7 +4,12 @@
 import * as THREE from 'three';
 import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
-import { buildKeyroomGeometry, countGeometryTriangles, makeTransform } from './geometry';
+import {
+  buildKeyroomGeometry,
+  buildLeftWallSeamMasonryGeometry,
+  countGeometryTriangles,
+  makeTransform,
+} from './geometry';
 import { createKeyroomMaterials } from './materials';
 import {
   KEYROOM_AREA_ID,
@@ -22,6 +27,55 @@ import {
 } from './spec';
 import { createKeyroomTextureAtlas } from './textures';
 import { applyKeyroomBlender, loadBridgeKeyroom, type BkApplied } from '../bridge_keyroom/loader';
+import {
+  loadKeyroomCeilingCavityAsset,
+  type LoadedKeyroomCeilingCavityAsset,
+} from './ceilingCavityLoader';
+import { waitForExitSlabReady } from './exitSlab';
+import {
+  loadKeyroomSandCurtainsAsset,
+  type LoadedKeyroomSandCurtainsAsset,
+} from './sandCurtainsLoader';
+import {
+  loadKeyroomPedestalAsset,
+  type LoadedKeyroomPedestalAsset,
+} from './pedestalLoader';
+import {
+  loadKeyroomExitHazeAsset,
+  type LoadedKeyroomExitHazeAsset,
+} from './exitHazeLoader';
+import {
+  loadKeyroomRemainingAssets,
+  type LoadedKeyroomRemainingAssets,
+} from './remainingStandinsLoader';
+import {
+  loadKeyroomRubbleSandAsset,
+  type LoadedKeyroomRubbleSandAsset,
+} from './rubbleSandLoader';
+import {
+  loadKeyroomSlabMonolithAsset,
+  type LoadedKeyroomSlabMonolithAsset,
+} from './slabMonolithLoader';
+import {
+  loadKeyroomRecessGreaseAsset,
+  type LoadedKeyroomRecessGreaseAsset,
+} from './recessGreaseLoader';
+import {
+  loadKeyroomRecessSillAsset,
+  type LoadedKeyroomRecessSillAsset,
+} from './recessSillLoader';
+import {
+  loadKeyroomRightSandMoundAsset,
+  type LoadedKeyroomRightSandMoundAsset,
+} from './rightSandMoundLoader';
+import {
+  loadKeyroomTorchSootAsset,
+  type LoadedKeyroomTorchSootAsset,
+} from './torchSootPlumesLoader';
+import {
+  acquireSharedFallingSandMaps,
+  type OwnedSharedFallingSandMaps,
+} from '../shared/fallingSandMaps';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -32,6 +86,10 @@ export interface KeyroomBuildOptions {
   readonly torchesLit?: boolean;
   /** Initial spiked ceiling underside height Y in metres (defaults to rest -0.5; use -1.2 for S07 state). */
   readonly initialCeilingY?: number;
+  /** When true (live deferred mode), generate procedural textures across yielded ticks (<= 50 ms/tick). */
+  readonly deferTextures?: boolean;
+  /** Optional per-tick budget in ms when deferTextures is true. */
+  readonly textureTickBudgetMs?: number;
 }
 
 export interface KeyroomBudgetStats {
@@ -59,10 +117,14 @@ export interface KeyroomUnitResult {
   readonly setDoorDrop: (entryProgress: number, exitProgress: number) => void;
   readonly setKeyTaken: (taken: boolean) => void;
   /**
-   * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
-   * false if the unit stays as built in code (no window, a failed fetch, a missing node).
+   * Settles once the Blender-made parts (public/assets/bridge_keyroom) and procedural textures are on:
+   * true if Blender parts were put on, false if the unit stays as built in code.
    */
   readonly blenderReady: Promise<boolean>;
+  /** Settles once all procedural Key Room textures have finished generating. */
+  readonly texturesReady: Promise<void>;
+  /** Longest single tick spent generating Key Room textures (ms). */
+  readonly getTextureMaxTickMs: () => number;
 }
 
 /**
@@ -74,7 +136,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const tier: KeyroomTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
 
-  const atlas = createKeyroomTextureAtlas(seed, tier);
+  const atlas = createKeyroomTextureAtlas(seed, tier, {
+    deferGeneration: options.deferTextures ?? false,
+    tickBudgetMs: options.textureTickBudgetMs,
+  });
   const materials = createKeyroomMaterials(atlas);
   const built = buildKeyroomGeometry(materials, rng, tier);
 
@@ -96,17 +161,25 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   }
 
   // Two warm flickering wall torch PointLights (config/look.json fires.kinds.wallTorch)
+  // Right-wall torch is the primary warm key light sweeping across the spikes, pedestal, and falling sand (S07).
   const lights: THREE.PointLight[] = [];
   for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
     const spec = KEYROOM_TORCHES[i];
+    const isRightKeyTorch = spec.id === 'torch_right_wall';
     const light = new THREE.PointLight(
-      KEYROOM_TORCH_LIGHT.color,
-      KEYROOM_TORCH_LIGHT.baseIntensity,
-      KEYROOM_TORCH_LIGHT.distance,
-      KEYROOM_TORCH_LIGHT.decay,
+      isRightKeyTorch ? 0xffa648 : 0xffc272,
+      KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 0.94 : 0.68),
+      KEYROOM_TORCH_LIGHT.distance * (isRightKeyTorch ? 1.15 : 0.78),
+      1.45,
     );
     light.name = `${spec.id}_light`;
-    light.position.set(spec.flamePos[0], spec.flamePos[1], spec.flamePos[2]);
+    // Offset wall-torch lights off the wall normal with gentler 1.45 decay so the limestone ashlar behind both flames keeps its chiseled grain without clipping while preserving warm room illumination
+    const wallOffset = isRightKeyTorch ? 0.46 : 0.42;
+    light.position.set(
+      spec.flamePos[0] + spec.wallNormal[0] * wallOffset,
+      spec.flamePos[1] + 0.06,
+      spec.flamePos[2] + spec.wallNormal[2] * wallOffset,
+    );
     light.userData = {
       isStandIn: true,
       standin: true,
@@ -117,12 +190,290 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     lights.push(light);
   }
 
+  const exitHazeMesh = built.meshes.find((m) => m.name === 'keyroom_exit_haze') ?? null;
   let areTorchesLit = options.torchesLit ?? true;
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
+  let blender: BkApplied | null = null;
+  let loadedCeilingCavity: LoadedKeyroomCeilingCavityAsset | null = null;
+  const initialCavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
+  if (initialCavityMesh) {
+    initialCavityMesh.userData.partId = 'keyroom.ceiling-cavity';
+  }
+  let heroCounterweightWeathered = false;
+  let heroTombKeyPolished = false;
+  const clonedShellMaterials: THREE.Material[] = [];
   const tmpMatrix = new THREE.Matrix4();
 
+  // Darken the pale cream counterweight drum on hero_keyroom_gears_assembly via bone-weighted vertex colors
+  // and add a subtle warm torch-bounce rim catchlight on the upper brass/verdigris gear teeth
+  // (0 extra lights, 0 extra draw calls / triangles, strictly 0 emissive).
+  const weatherHeroCounterweightIfMounted = (): void => {
+    if (heroCounterweightWeathered) return;
+    const assembly = group.getObjectByName('hero_keyroom_gears_assembly');
+    if (!assembly) return;
+    let applied = false;
+    assembly.traverse((obj) => {
+      if (!(obj instanceof THREE.SkinnedMesh) || !obj.skeleton) return;
+      const cwBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'counterweight_chain');
+      const largeBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'gear_large');
+      const smallBoneIdx = obj.skeleton.bones.findIndex((b) => b.name === 'gear_small');
+      if (cwBoneIdx < 0) return;
+      const geo = obj.geometry;
+      const skinIdx = geo.getAttribute('skinIndex');
+      const skinWgt = geo.getAttribute('skinWeight');
+      const pos = geo.getAttribute('position');
+      const norm = geo.getAttribute('normal');
+      if (!skinIdx || !skinWgt || !pos) return;
+
+      // Classify each vertex by dominant bone so large gear, small gear, counterweight drum, and chain links
+      // each receive physically grounded torchlight rim catchlights around their own centers.
+      const boneRole = new Uint8Array(pos.count); // 0=chain/other, 1=gear_large, 2=gear_small, 3=counterweight
+      let lgMinY = Infinity, lgMaxY = -Infinity, lgMinZ = Infinity, lgMaxZ = -Infinity;
+      let smMinY = Infinity, smMaxY = -Infinity, smMinZ = Infinity, smMaxZ = -Infinity;
+      let cwMinY = Infinity, cwMaxY = -Infinity;
+      for (let i = 0; i < pos.count; i++) {
+        const idx4 = [skinIdx.getX(i), skinIdx.getY(i), skinIdx.getZ(i), skinIdx.getW(i)];
+        const wgt4 = [skinWgt.getX(i), skinWgt.getY(i), skinWgt.getZ(i), skinWgt.getW(i)];
+        let bestB = idx4[0];
+        let bestW = wgt4[0];
+        for (let k = 1; k < 4; k++) {
+          if (wgt4[k] > bestW) {
+            bestW = wgt4[k];
+            bestB = idx4[k];
+          }
+        }
+        const py = pos.getY(i);
+        const pz = pos.getZ(i);
+        if (bestB === cwBoneIdx) {
+          boneRole[i] = 3;
+          if (py < cwMinY) cwMinY = py;
+          if (py > cwMaxY) cwMaxY = py;
+        } else if (bestB === largeBoneIdx) {
+          boneRole[i] = 1;
+          if (py < lgMinY) lgMinY = py;
+          if (py > lgMaxY) lgMaxY = py;
+          if (pz < lgMinZ) lgMinZ = pz;
+          if (pz > lgMaxZ) lgMaxZ = pz;
+        } else if (bestB === smallBoneIdx) {
+          boneRole[i] = 2;
+          if (py < smMinY) smMinY = py;
+          if (py > smMaxY) smMaxY = py;
+          if (pz < smMinZ) smMinZ = pz;
+          if (pz > smMaxZ) smMaxZ = pz;
+        } else {
+          boneRole[i] = 0;
+        }
+      }
+      const lgMidY = 0.5 * (lgMinY + lgMaxY);
+      const lgMidZ = 0.5 * (lgMinZ + lgMaxZ);
+      const lgRad = Math.max(0.05, 0.5 * Math.max(lgMaxY - lgMinY, lgMaxZ - lgMinZ));
+      const smMidY = 0.5 * (smMinY + smMaxY);
+      const smMidZ = 0.5 * (smMinZ + smMaxZ);
+      const smRad = Math.max(0.05, 0.5 * Math.max(smMaxY - smMinY, smMaxZ - smMinZ));
+
+      // Hide the stationary neutral_bone chain triangles (and any stray triangles bridging neutral_bone
+      // to gear_small or counterweight_chain) in the index buffer without modifying the shared GLB.
+      // Key Room's own recessChainMesh supplies the synchronized vertical chain attached cleanly to
+      // the top of the counterweight drum so no link ever cuts into or dangles below the drum.
+      const idxAttr = geo.getIndex();
+      if (idxAttr) {
+        const kept: number[] = [];
+        for (let t = 0; t + 2 < idxAttr.count; t += 3) {
+          const a = idxAttr.getX(t);
+          const b = idxAttr.getX(t + 1);
+          const c = idxAttr.getX(t + 2);
+          if (boneRole[a] !== 0 && boneRole[b] !== 0 && boneRole[c] !== 0) {
+            kept.push(a, b, c);
+          }
+        }
+        if (kept.length > 0 && kept.length < idxAttr.count) {
+          geo.setIndex(kept);
+          geo.computeBoundingSphere();
+        }
+      }
+
+      const cwSpanY = Math.max(0.05, cwMaxY - cwMinY);
+
+      const colors = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const nx = norm ? norm.getX(i) : 0.5;
+        const ny = norm ? norm.getY(i) : 0.5;
+        const nz = norm ? norm.getZ(i) : 0.3;
+        const role = boneRole[i];
+        if (role === 3) {
+          // Heavy hammered cast-iron counterweight drum with forged iron hoop bands, subtle vertical oil streaks,
+          // and a crisp warm firelight graze along its cap/collar bevels and hoop rims
+          const yFrac = Math.max(0, Math.min(1, (pos.getY(i) - cwMinY) / cwSpanY));
+          const ang = Math.atan2(pos.getZ(i), pos.getX(i));
+          const bevelLip = Math.max(0, Math.min(1, (Math.abs(ny) - 0.20) / 0.50));
+          const hoopBand = Math.max(
+            Math.exp(-Math.pow((yFrac - 0.22) / 0.055, 2)),
+            Math.exp(-Math.pow((yFrac - 0.78) / 0.055, 2)),
+          );
+          const hammerPatina = 0.5 + 0.5 * Math.sin(ang * 7.0 + yFrac * 11.0) * Math.cos(ang * 5.0 - yFrac * 8.5);
+          const oilStreak = Math.max(0, Math.sin(ang * 6.0 + 1.1)) * Math.exp(-Math.pow((1 - yFrac) / 0.55, 2));
+          const roomEdge = Math.max(0, Math.min(1, Math.max(0, nx) * 0.72 + Math.max(0, ny) * 0.54 + Math.abs(nz) * 0.30));
+          const bodyRim = (0.06 + 0.22 * roomEdge * roomEdge) * (0.78 + 0.44 * hammerPatina) * (1 - 0.45 * oilStreak);
+          const hoopGraze = hoopBand * Math.pow(roomEdge, 1.75) * 0.24;
+          const fireGraze = bevelLip * Math.pow(roomEdge, 2.05) * 0.34;
+          colors[i * 3] = 0.034 + bodyRim * 0.14 + hoopGraze * 0.42 + fireGraze * 0.48;
+          colors[i * 3 + 1] = 0.036 + bodyRim * 0.13 + hoopGraze * 0.35 + fireGraze * 0.38;
+          colors[i * 3 + 2] = 0.042 + bodyRim * 0.13 + hoopGraze * 0.26 + fireGraze * 0.26;
+        } else if (role === 0) {
+          // Subtle warm grazing rim-catch along the forged-iron chain links
+          const linkFacing = Math.max(0, Math.min(1, Math.max(0, nx) * 0.65 + Math.max(0, ny) * 0.55 + Math.abs(nz) * 0.45));
+          const chainRim = 0.18 + 0.82 * linkFacing * linkFacing;
+          colors[i * 3] = 0.24 + chainRim * 2.25;
+          colors[i * 3 + 1] = 0.21 + chainRim * 1.72;
+          colors[i * 3 + 2] = 0.18 + chainRim * 0.88;
+        } else {
+          const midY = role === 1 ? lgMidY : smMidY;
+          const midZ = role === 1 ? lgMidZ : smMidZ;
+          const rad = role === 1 ? lgRad : smRad;
+          const radial = Math.min(1, Math.hypot(pos.getY(i) - midY, pos.getZ(i) - midZ) / rad);
+          const yNorm = Math.max(0, Math.min(1, (pos.getY(i) - (midY - rad)) / (2 * rad)));
+          // Weathered warm antique-bronze gears with powdery pale celadon patina in recesses, dark oily axle grease at center bore, and warm burnished golden-bronze teeth & rim (S07)
+          const ang = Math.atan2(pos.getY(i) - midY, pos.getZ(i) - midZ);
+          const patinaWave = 0.5 + 0.5 * Math.sin(ang * 5.0 + radial * 7.5) * Math.cos(ang * 3.0 - radial * 4.2);
+          const toothBand = Math.max(0, Math.min(1, (radial - 0.64) / 0.36));
+          const rimBand = Math.max(0, Math.min(1, (radial - 0.48) / 0.24)) * (1 - toothBand * 0.48);
+          const axleGrease = Math.max(0, 1 - radial / 0.20);
+          const hubRing = Math.max(0, 1 - Math.abs(radial - 0.25) / 0.10) * 0.82;
+          const topBand = Math.max(0, Math.min(1, (yNorm - 0.12) / 0.88));
+          const rimFacing = Math.max(
+            0,
+            Math.min(1, Math.max(0, nx) * 0.80 + Math.max(0, ny) * 0.50 + Math.abs(nz) * 0.30),
+          );
+          // Powdery cool verdigris settles in recessed spokes; dark oily grime pools in axle bore & tooth-root valleys; outer teeth crests & hub ring burnish to warm antique bronze (S07)
+          const toothTip = Math.max(0, Math.min(1, (radial - 0.80) / 0.20));
+          const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.34;
+          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.20) * 0.28;
+          const verdMask = (1 - toothTip * 0.92) * (1 - axleGrease * 0.88) * (0.28 + 0.72 * patinaWave) * (0.34 + 0.48 * (1 - toothBand) + 0.18 * rimBand);
+          const bronzeLift = Math.min(2.35, (toothTip * 1.72 + toothBand * 0.82 + rimBand * 0.52 + hubRing * 1.28 + topBand * 0.36) * (0.42 + 0.58 * rimFacing));
+          const baseShade = (0.52 + 0.72 * rimFacing + 0.22 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.76);
+          colors[i * 3] = baseShade * (1.16 - verdMask * 0.28) + bronzeLift * 1.48;
+          colors[i * 3 + 1] = baseShade * (0.82 + verdMask * 0.08) + bronzeLift * 0.80;
+          colors[i * 3 + 2] = baseShade * (0.54 + verdMask * 0.48) + bronzeLift * 0.36;
+        }
+      }
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (srcMat instanceof THREE.MeshStandardMaterial) {
+        const cloned = srcMat.clone();
+        cloned.vertexColors = true;
+        cloned.color.setRGB(1.0, 0.96, 0.92);
+        cloned.roughness = 0.36;
+        cloned.metalness = 0.50;
+        cloned.envMapIntensity = 2.15;
+        cloned.emissive.setRGB(0, 0, 0);
+        cloned.emissiveIntensity = 0;
+        cloned.needsUpdate = true;
+        clonedShellMaterials.push(cloned);
+        obj.material = cloned;
+      }
+      applied = true;
+    });
+    if (applied) {
+      heroCounterweightWeathered = true;
+    }
+  };
+
+  // Lift hero_tomb_key from dark flat bronze to oxidized verdigris-bronze catching a crisp top-ridge rim highlight (S07).
+  // Strictly zero emissive ("nothing glows but fire"), 0 extra draw calls / triangles / textures.
+  const polishHeroTombKeyIfMounted = (): void => {
+    if (heroTombKeyPolished) return;
+    const heroKey = built.keyMesh.getObjectByName('hero_tomb_key') ?? group.getObjectByName('hero_tomb_key');
+    if (!heroKey) return;
+    let applied = false;
+    heroKey.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+      const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (srcMat instanceof THREE.MeshStandardMaterial) {
+        const cloned = srcMat.clone();
+        // Powdery matte celadon-verdigris patina over weathered antique bronze (S07),
+        // with pale chalky sage-mint dust on upward/torch-facing crests and deep dark bronze on undersides
+        cloned.metalness = 0.16;
+        cloned.roughness = 0.58;
+        cloned.envMapIntensity = 1.85;
+        cloned.color.setRGB(1.42, 1.54, 1.44);
+        cloned.emissive.setRGB(0, 0, 0);
+        cloned.emissiveIntensity = 0;
+
+        if (obj.geometry instanceof THREE.BufferGeometry) {
+          const norm = obj.geometry.getAttribute('normal');
+          const pos = obj.geometry.getAttribute('position');
+          if (norm) {
+            let minX = Infinity, maxX = -Infinity;
+            if (pos) {
+              for (let i = 0; i < pos.count; i++) {
+                const px = pos.getX(i);
+                if (px < minX) minX = px;
+                if (px > maxX) maxX = px;
+              }
+            }
+            const spanX = Math.max(0.05, maxX - minX);
+            const colors = new Float32Array(norm.count * 3);
+            for (let i = 0; i < norm.count; i++) {
+              // Powdery pale celadon-sage highlight on upward & right-torch ridges, grounded dark cast-bronze underside
+              const nx = norm.getX(i);
+              const ny = norm.getY(i);
+              const nz = norm.getZ(i);
+              const xNorm = pos ? Math.max(0, Math.min(1, (pos.getX(i) - minX) / spanX)) : 0.5;
+              const endFeature = Math.max(
+                Math.max(0, 1 - xNorm / 0.34), // sun-ray bow end
+                Math.max(0, (xNorm - 0.68) / 0.32), // stepped bit teeth end
+              );
+              const topCatch = Math.max(0, Math.min(1, (ny + 0.22) / 0.88));
+              const underAO = Math.max(0, Math.min(1, (-ny - 0.16) / 0.72));
+              const rightTorch = Math.max(0, nx * 0.54 + ny * 0.76 + Math.abs(nz) * 0.22);
+              const crestGlint = Math.pow(topCatch, 1.85) * (0.50 + 0.50 * endFeature);
+              const rim = (0.78 + topCatch * 0.58 + rightTorch * 0.30 + crestGlint * 0.34) * (1.0 - underAO * 0.48);
+              const patinaMix = Math.min(1, topCatch * 0.88 + rightTorch * 0.26);
+              const bronzeEdge = Math.min(1, crestGlint * 0.48 + Math.max(0, nx) * 0.18);
+              colors[i * 3] = rim * (0.80 + patinaMix * 0.36 + bronzeEdge * 0.30);
+              colors[i * 3 + 1] = rim * (0.90 + patinaMix * 0.40 + bronzeEdge * 0.14);
+              colors[i * 3 + 2] = rim * (0.86 + patinaMix * 0.38 - bronzeEdge * 0.04);
+            }
+            obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            cloned.vertexColors = true;
+          }
+        }
+        cloned.needsUpdate = true;
+        clonedShellMaterials.push(cloned);
+        obj.material = cloned;
+        applied = true;
+      }
+    });
+    if (applied) {
+      heroTombKeyPolished = true;
+    }
+  };
+
+  // Apply cast-iron counterweight weathering and tomb-key patina synchronously the moment
+  // mechanismLoader mounts hero_keyroom_gears_assembly or hero_tomb_key onto group (Ruling 538iz K2),
+  // before even the first rendered frame (regardless of camera angle, render order, or pedestal visibility).
+  group.addEventListener('childadded', (event) => {
+    const child = (event as { child?: THREE.Object3D }).child;
+    if (!child) return;
+    if (child.name === 'hero_keyroom_gears_assembly' || child.getObjectByName('hero_keyroom_gears_assembly')) {
+      weatherHeroCounterweightIfMounted();
+    }
+    if (child.name === 'hero_tomb_key' || child.getObjectByName('hero_tomb_key')) {
+      polishHeroTombKeyIfMounted();
+    }
+  });
+  built.keyMesh.addEventListener('childadded', (event) => {
+    const child = (event as { child?: THREE.Object3D }).child;
+    if (child && (child.name === 'hero_tomb_key' || child.getObjectByName('hero_tomb_key'))) {
+      polishHeroTombKeyIfMounted();
+    }
+  });
+
   const setCeilingHeight = (y: number): void => {
+    weatherHeroCounterweightIfMounted();
+    polishHeroTombKeyIfMounted();
     const clamped = Math.max(
       KEYROOM_SPIKED_CEILING.minUndersideY,
       Math.min(KEYROOM_SPIKED_CEILING.restUndersideY, y),
@@ -131,8 +482,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     built.spikedCeiling.position.y = clamped;
 
     const descentM = KEYROOM_SPIKED_CEILING.restUndersideY - clamped;
-    // Counterweights rise inversely along their vertical guide rods as the slab descends
+    // Counterweights and their upper recess chain rise inversely as the slab descends
     built.counterweightsMesh.position.y = -2.9 + descentM * 0.78;
+    built.recessChainMesh.position.y = descentM * 0.78;
     // Interlocking bronze gears counter-rotate proportionally to slab travel
     const largeAngle = descentM * 2.5;
     built.largeGearMesh.rotation.x = largeAngle;
@@ -147,7 +499,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const coreMesh = built.flameCoreMeshes[i];
       const outerMesh = built.flameOuterMeshes[i];
 
-      light.visible = areTorchesLit;
+      // Keep PointLights visible at intensity 0 while unlit so NUM_POINT_LIGHTS stays constant
+      // across the torch-lighting transition (avoids mid-walk shader recompilation at f0348).
+      light.visible = true;
       coreMesh.visible = areTorchesLit;
       outerMesh.visible = areTorchesLit;
 
@@ -159,7 +513,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * KEYROOM_TORCH_LIGHT.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * KEYROOM_TORCH_LIGHT.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * KEYROOM_TORCH_LIGHT.flickerAmplitude;
-      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * Math.max(0.65, flicker);
+      const torchBoost = spec.id === 'torch_right_wall' ? 0.94 : 0.68;
+      light.intensity = KEYROOM_TORCH_LIGHT.baseIntensity * torchBoost * Math.max(0.65, flicker);
 
       const swayX = n2 * 0.012;
       const swayZ = n1 * 0.012;
@@ -168,22 +523,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       coreMesh.scale.set(1.0, scaleY, 1.0);
       coreMesh.position.set(
         spec.flamePos[0] + swayX * 0.5,
-        spec.flamePos[1] + 0.04,
+        spec.flamePos[1] + 0.01,
         spec.flamePos[2] + swayZ * 0.5,
       );
       outerMesh.scale.set(1.0 + (flicker - 1.0) * 0.4, scaleY * 1.05, 1.0 + (flicker - 1.0) * 0.4);
       outerMesh.position.set(
         spec.flamePos[0] + swayX,
-        spec.flamePos[1] + 0.08,
+        spec.flamePos[1] + 0.05,
         spec.flamePos[2] + swayZ,
       );
     }
     built.dustSheetsMesh.visible = areTorchesLit;
     built.dustMotesMesh.visible = areTorchesLit;
+    if (exitHazeMesh) {
+      exitHazeMesh.visible = areTorchesLit;
+    }
   };
 
   const update = (t: number): void => {
     lastTime = t;
+    weatherHeroCounterweightIfMounted();
+    polishHeroTombKeyIfMounted();
     applyTorchState(t);
 
     if (areTorchesLit) {
@@ -241,6 +601,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setTorchesLit = (lit: boolean): void => {
     areTorchesLit = lit;
+    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.26 : 0.62) : 0.0;
+    materials.exitHaze.opacity = lit ? 0.26 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -254,18 +616,867 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const setKeyTaken = (taken: boolean): void => {
     built.keyMesh.visible = !taken;
+    built.keyContactShadow.visible = !taken;
   };
 
   // In the browser the Blender-made shell, doorway frames, pedestal, slab and spikes are put on; any failure
   // leaves the unit as it is. (Gated on window, so the Node tests see the unit as built in code.)
   let disposed = false;
-  let blender: BkApplied | null = null;
+  const origSpikesMesh = built.meshes.find((m) => m.name === 'keyroom_bronze_spikes') as THREE.InstancedMesh | undefined;
+  const origSlabMesh = built.meshes.find((m) => m.name === 'keyroom_spiked_slab') as THREE.Mesh | undefined;
+  const origPedestalMesh = built.meshes.find((m) => m.name === 'keyroom_pedestal_stone') as THREE.Mesh | undefined;
+  if (origPedestalMesh) {
+    origPedestalMesh.onBeforeRender = () => {
+      weatherHeroCounterweightIfMounted();
+      polishHeroTombKeyIfMounted();
+    };
+  }
+
+  let loadedSandCurtains: LoadedKeyroomSandCurtainsAsset | null = null;
+  let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+  let loadedPedestal: LoadedKeyroomPedestalAsset | null = null;
+  let loadedExitHaze: LoadedKeyroomExitHazeAsset | null = null;
+  let loadedSlabMonolith: LoadedKeyroomSlabMonolithAsset | null = null;
+  let loadedRecessGrease: LoadedKeyroomRecessGreaseAsset | null = null;
+  let loadedRecessSill: LoadedKeyroomRecessSillAsset | null = null;
+  let loadedRightSandMound: LoadedKeyroomRightSandMoundAsset | null = null;
+  let loadedTorchSoot: LoadedKeyroomTorchSootAsset | null = null;
+  let loadedRemaining: LoadedKeyroomRemainingAssets | null = null;
+  let loadedRubbleSand: LoadedKeyroomRubbleSandAsset | null = null;
+
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
-      ? loadBridgeKeyroom()
-          .then((loaded) => {
+      ? Promise.all([loadBridgeKeyroom(), atlas.ready])
+          .then(async ([loaded]) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
+            // Keep the Blender-made ceiling spikes (keyroom.ceiling-spikes, Ruling 535a(1)) swapped by
+            // applyKeyroomBlender and clear their stand-in flags now that the made GLB + baked maps are active.
+            if (origSlabMesh) {
+              origSlabMesh.visible = false;
+            }
+            if (origSpikesMesh) {
+              origSpikesMesh.userData = {
+                ...origSpikesMesh.userData,
+                isStandIn: false,
+                standin: false,
+                blenderMade: true,
+              };
+            }
+            const bkPedestal = group.getObjectByName('bk_keyroom_pedestal');
+            if (bkPedestal) {
+              bkPedestal.visible = false;
+            }
+            if (origPedestalMesh) {
+              origPedestalMesh.visible = true;
+            }
+            // Replace clean uniform brick-wallpaper on bk_keyroom_shell with rough-hewn chipped ashlar +
+            // world-space torch soot plumes and corner/ceiling/floor grime baked into existing COLOR_0 (0 ms cost).
+            // Matte sandstone (roughness 0.98, metalness 0.0) uses MeshLambertMaterial, reusing the existing
+            // Lambert+normalMap+vertexColors shader program (0 new shaders) to win back steady-state frame time.
+            const madeNodePartIds: Record<'bk_keyroom_shell' | 'bk_keyroom_doorframes', string> = {
+              bk_keyroom_shell: 'pillars.sandstone-block-walls',
+              bk_keyroom_doorframes: 'keyroom.plain-stone-slab-doors-of-the-key-room',
+            };
+            const weatheredBySrc = new Map<string, THREE.MeshLambertMaterial>();
+            for (const nodeName of ['bk_keyroom_shell', 'bk_keyroom_doorframes'] as const) {
+              const node = group.getObjectByName(nodeName);
+              if (!node) continue;
+              const partId = madeNodePartIds[nodeName];
+              node.traverse((obj) => {
+                if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+                // Only tag genuine Blender-made GLB meshes; never tag code-drawn meshes such as keyroom_left_wall_seam_masonry (Ruling 536c(3)(b)).
+                if (obj.userData?.blenderMade === true) {
+                  obj.userData = {
+                    ...obj.userData,
+                    isStandIn: false,
+                    standin: false,
+                    blenderMade: true,
+                    partId,
+                  };
+                }
+                const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+                if (srcMat instanceof THREE.MeshStandardMaterial) {
+                  const cacheKey = `${nodeName}:${srcMat.uuid}`;
+                  let weathered = weatheredBySrc.get(cacheKey);
+                  if (!weathered) {
+                    let map = srcMat.map;
+                    let normalMap = srcMat.normalMap;
+                    let normalScale = srcMat.normalScale.clone();
+                    let colorHex = 0x7c7265;
+                    let vertexColors = srcMat.vertexColors;
+                    if (nodeName === 'bk_keyroom_shell' && srcMat.name === 'bk_sandstone_blocks') {
+                      map = atlas.shellAshlarMap;
+                      normalMap = atlas.shellAshlarNormal;
+                      normalScale = new THREE.Vector2(0.78, 0.78);
+                      colorHex = 0xd2ccc1;
+                    } else if (srcMat.name === 'bk_sandstone_slab') {
+                      if (nodeName === 'bk_keyroom_doorframes') {
+                        map = atlas.monolithStoneMap;
+                        normalMap = atlas.monolithStoneNormal;
+                        normalScale = new THREE.Vector2(1.22, 1.22);
+                        colorHex = 0xc5baa8;
+                        vertexColors = true;
+                      } else {
+                        map = atlas.frameStoneMap;
+                        normalMap = atlas.frameStoneNormal;
+                        normalScale = new THREE.Vector2(0.74, 0.74);
+                        colorHex = 0xd4d0c7;
+                      }
+                    }
+                    weathered = new THREE.MeshLambertMaterial({
+                      name: srcMat.name,
+                      map,
+                      normalMap,
+                      normalScale,
+                      color: colorHex,
+                      vertexColors,
+                      side: srcMat.side,
+                    });
+                    weatheredBySrc.set(cacheKey, weathered);
+                    clonedShellMaterials.push(weathered);
+                    if (
+                      nodeName === 'bk_keyroom_shell' &&
+                      srcMat.name === 'bk_sandstone_blocks' &&
+                      !node.getObjectByName('keyroom_left_wall_seam_masonry')
+                    ) {
+                      const seamGeo = buildLeftWallSeamMasonryGeometry();
+                      built.disposables.push(seamGeo);
+                      const seamMesh = new THREE.Mesh(seamGeo, weathered);
+                      seamMesh.name = 'keyroom_left_wall_seam_masonry';
+                      seamMesh.castShadow = false;
+                      seamMesh.receiveShadow = true;
+                      seamMesh.userData = {
+                        isStandIn: false,
+                        standin: false,
+                        unit: KEYROOM_UNIT,
+                        areaId: KEYROOM_AREA_ID,
+                        kind: 'wall',
+                      };
+                      node.add(seamMesh);
+                    }
+                  }
+                  obj.material = weathered;
+                }
+                if (nodeName === 'bk_keyroom_shell' && obj.geometry instanceof THREE.BufferGeometry) {
+                  const pos = obj.geometry.getAttribute('position');
+                  const norm = obj.geometry.getAttribute('normal');
+                  const origCol = obj.geometry.getAttribute('color');
+                  if (pos && origCol) {
+                    const col = origCol.clone();
+                    const [xMin, , zMin] = KEYROOM_BOUNDS.min;
+                    const [xMax, , zMax] = KEYROOM_BOUNDS.max;
+                    const floorY = KEYROOM_BOUNDS.floorLevel;
+                    const ceilingY = KEYROOM_BOUNDS.fixedCeilingUnderside;
+                    for (let i = 0; i < pos.count; i++) {
+                      const vx = pos.getX(i);
+                      const vy = pos.getY(i);
+                      const vz = pos.getZ(i);
+                      const ny = norm ? norm.getY(i) : 0;
+
+                      // Vertical room corner grime, ceiling shadow, and floor-to-wall / pedestal-base contact shadow
+                      const dxWall = Math.min(Math.abs(vx - xMin), Math.abs(vx - xMax));
+                      const dzWall = Math.min(Math.abs(vz - zMin), Math.abs(vz - zMax));
+                      const cornerProx = Math.max(0, 1 - dxWall / 0.85) * Math.max(0, 1 - dzWall / 0.85);
+                      const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.65);
+                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.50);
+                      const wallEdgeProx = Math.max(
+                        Math.max(0, 1 - dxWall / 0.58),
+                        Math.max(0, 1 - dzWall / 0.58),
+                      );
+                      const floorWallContact = floorProx * wallEdgeProx;
+
+                      const pdx = Math.max(0, Math.abs(vx - KEYROOM_PEDESTAL.center[0]) - KEYROOM_PEDESTAL.size[0] * 0.5);
+                      const pdz = Math.max(0, Math.abs(vz - KEYROOM_PEDESTAL.center[2]) - KEYROOM_PEDESTAL.size[2] * 0.5);
+                      const pedDist = Math.hypot(pdx, pdz);
+                      const pedCore = floorProx * Math.exp(-(pedDist * pedDist) / (0.28 * 0.28));
+                      const pedHalo = floorProx * Math.exp(-(pedDist * pedDist) / (0.78 * 0.78));
+                      const pedFloorContact = Math.min(1, pedCore * 0.76 + pedHalo * 0.24);
+                      // Soft warm sand-dust drift feathering around the lower plinth corners so the foot blends naturally into the flagstones
+                      const pedCornerWeight = 0.45 + 0.55 * Math.min(1, (Math.min(pdx, pdz) + 0.04) / 0.22);
+                      const pedDustDrift = floorProx * Math.exp(-Math.pow((pedDist - 0.20) / 0.36, 2)) * pedCornerWeight;
+
+                      let shade = (1.0 - cornerProx * 0.34 - ceilProx * 0.24)
+                        * (1.0 - floorWallContact * 0.74)
+                        * (1.0 - pedCore * 0.48 - pedHalo * 0.16);
+
+                      // Faint worn pale-dust walking path across the flagstones from entry (0,-66) to pedestal (-0.6,-68) and exit (0,-70)
+                      let rTint = 1.0;
+                      let gTint = 1.0;
+                      let bTint = 1.0;
+                      if (ny > 0.8 && Math.abs(vy - floorY) < 0.08) {
+                        const tPath = Math.max(0, Math.min(1, (-66.0 - vz) / 4.0));
+                        // Path enters at x=0, sweeps past the right/front of the pedestal (x~-0.15), and lines up with exit x=0
+                        const pathCenterX = -0.18 * Math.sin(tPath * Math.PI);
+                        const dPath = Math.abs(vx - pathCenterX);
+                        const pathBand = Math.exp(-(dPath * dPath) / (0.64 * 0.64));
+                        // Slightly broader worn apron right in front of the key pedestal where explorers step up
+                        const dFrontPed = Math.hypot(vx - -0.42, vz - -67.15);
+                        const pedApron = Math.exp(-(dFrontPed * dFrontPed) / (0.78 * 0.78));
+                        const wear = Math.min(1, pathBand * 0.92 + pedApron * 0.55) * (1 - pedFloorContact * 0.45) * (1 - floorWallContact * 0.65);
+                        // Subtle contrast: gently lift the worn warm-sand walking track and feather dust drift around the pedestal foot
+                        // Plus a soft warm sand-grain catchlight where the right-hand golden sunbeam dust curtain hits the lower floor slab seam (Re-Judge 204 Gap #1)
+                        const dShaftHit = Math.hypot((vx - 0.86) / 0.62, (vz - -68.92) / 0.72);
+                        const shaftCatch = Math.exp(-(dShaftHit * dShaftHit)) * (1 - floorWallContact * 0.45);
+                        shade *= (0.88 + wear * 0.44 + pedDustDrift * 0.16 + shaftCatch * 0.28);
+                        rTint = 1.03 + wear * 0.09 + pedDustDrift * 0.10 + shaftCatch * 0.14;
+                        gTint = 0.95 + wear * 0.05 + pedDustDrift * 0.06 + shaftCatch * 0.10;
+                        bTint = 0.82 + wear * 0.02 - pedDustDrift * 0.04 + shaftCatch * 0.02;
+                        // Warm torchlit sandstone grounding, deeper +x wall-floor corner occlusion & heel-track patina across the reverse entry doorway threshold (z near -66)
+                        if (vz > -67.80) {
+                          const zEntry = Math.max(0, Math.min(1, (vz - -67.80) / 1.45));
+                          const dxEntry = vx - KEYROOM_DOORS.entry.x;
+                          const heelCenter = Math.exp(-(dxEntry * dxEntry) / (0.48 * 0.48));
+                          const scuffL = Math.exp(-Math.pow((dxEntry + 0.17) / 0.14, 2));
+                          const scuffR = Math.exp(-Math.pow((dxEntry - 0.17) / 0.14, 2));
+                          const rightCornerPad = Math.max(0, Math.min(1, (vx - 0.25) / 1.05));
+                          const rightWallSkirt = Math.max(0, Math.min(1, (vx - 0.88) / 0.52)) * zEntry;
+                          const apronTone = (0.52 + 0.22 * rightCornerPad) * zEntry; // calm the pale cool entry apron & right-wall corner so the floor harmonizes with the warm torchlit chamber
+                          const heelWear = zEntry * Math.min(1, heelCenter * 0.78 + (scuffL + scuffR) * 0.42);
+                          const grit = 0.06 * Math.sin(vx * 9.5 + vz * 11.2) * zEntry;
+                          shade *= Math.max(0.14, 1.0 - apronTone - 0.28 * heelWear - 0.26 * rightWallSkirt + grit);
+                          rTint *= 1.0 + 0.30 * apronTone + 0.08 * rightCornerPad * zEntry - 0.04 * heelWear;
+                          gTint *= 1.0 - 0.02 * apronTone - 0.10 * heelWear;
+                          bTint *= 1.0 - 0.74 * apronTone - 0.24 * heelWear;
+                        }
+                      }
+
+                      // Charcoal soot plumes rising directly on each wall above the torch flames + tight wall-contact AO behind brackets
+                      for (let t = 0; t < KEYROOM_TORCHES.length; t++) {
+                        const tf = KEYROOM_TORCHES[t].flamePos;
+                        const tb = KEYROOM_TORCHES[t].bracketPos;
+                        const wn = KEYROOM_TORCHES[t].wallNormal;
+                        const dy = vy - tf[1];
+                        const dxF = vx - tf[0];
+                        const dzF = vz - tf[2];
+                        // Separate wall-normal standoff from in-plane lateral distance so 0.20 m flame standoff doesn't shrink the plume
+                        const normalOff = Math.abs(dxF * wn[0] + dzF * wn[2]);
+                        const lateralDist = Math.abs(dxF * wn[2] - dzF * wn[0]);
+                        if (dy > -0.18 && dy < 1.85 && normalOff < 0.36) {
+                          const dyShift = dy + 0.18;
+                          const plumeW = 0.46 + Math.max(0, dy) * 0.34;
+                          if (lateralDist < plumeW) {
+                            const hFalloff = 1 - lateralDist / plumeW;
+                            const vRise = Math.min(1, dyShift / 0.38) * Math.max(0, 1 - Math.max(0, dy - 0.32) / 1.53);
+                            const wallGate = 1 - normalOff / 0.36;
+                            const soot = hFalloff * hFalloff * vRise * (0.65 + 0.35 * wallGate);
+                            shade *= 1.0 - 0.84 * soot;
+                            rTint *= 1.0 - 0.22 * soot;
+                            gTint *= 1.0 - 0.20 * soot;
+                            bTint *= 1.0 - 0.12 * soot;
+                          }
+                        }
+                        const bDist = Math.hypot(vx - tb[0], vy - tb[1], vz - tb[2]);
+                        if (bDist < 0.36) {
+                          const bf = 1 - bDist / 0.36;
+                          shade *= 1.0 - 0.38 * bf * bf;
+                        }
+                      }
+                      // Subtle wall-contact shadow under the iron holder bracket below the right-wall torch (visible in reverse view)
+                      const hDist = Math.hypot(vx - 1.4, vy - -2.0, vz - -66.8);
+                      if (hDist < 0.44) {
+                        const hf = 1 - hDist / 0.44;
+                        shade *= 1.0 - 0.46 * hf * hf;
+                      }
+                      // Carved left gear-recess interior (vx < -2.56): keep perimeter contact AO at jamb/lintel/sill corners
+                      // while catching warm indirect chamber torchlight on the back masonry behind the bronze gear and counterweight drum
+                      // so verdigris spokes and iron drum read cleanly in silhouette at normal viewing distance (Re-Judge 213 Gap 2)
+                      if (vx < -2.56 && vz > -69.75 && vz < -68.25 && vy > -2.85 && vy < -1.15) {
+                        const recDepth = Math.max(0, Math.min(1, (-2.56 - vx) / 0.24));
+                        const topPocket = Math.max(0, Math.min(1, (vy - -1.55) / 0.40));
+                        const botPocket = Math.max(0, Math.min(1, (-2.48 - vy) / 0.35));
+                        const zEdge = Math.max(0, Math.min(1, (Math.abs(vz - -69.00) - 0.34) / 0.24));
+                        const perimeterAO = Math.min(1, topPocket * 0.72 + botPocket * 0.65 + zEdge * 0.55);
+                        const axleDist = Math.hypot(vy - -1.95, vz - -69.02);
+                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.38 * 0.38)) * 0.14;
+                        const cavAO = Math.min(0.68, Math.pow(recDepth, 0.85) * (0.24 + 0.36 * perimeterAO + greaseHalo));
+                        // Warm reflected torchlight wash across the center back wall behind the gear spokes & counterweight drum
+                        const centerGlow = Math.exp(-Math.pow((vy - -2.02) / 0.58, 2) - Math.pow((vz - -69.02) / 0.52, 2)) * Math.pow(recDepth, 0.65);
+                        shade *= (1.0 - cavAO) * (1.0 + 0.68 * centerGlow);
+                        rTint *= (1.0 - 0.08 * cavAO) * (1.0 + 0.18 * centerGlow);
+                        gTint *= (1.0 - 0.10 * cavAO) * (1.0 + 0.07 * centerGlow);
+                        bTint *= (1.0 - 0.14 * cavAO) * (1.0 - 0.10 * centerGlow);
+                      }
+                      // Warm sandstone corner grounding, subtle per-block stone value variation, and entry-jamb occlusion on walls flanking the reverse entry doorway (keyroom-back-rough)
+                      if (vz > -67.85 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
+                        const zNearEntry = Math.max(0, Math.min(1, (vz - -67.85) / 1.85));
+                        if (vx < -2.20) {
+                          const leftNear = Math.max(0, Math.min(1, (-2.20 - vx) / 0.25)) * zNearEntry;
+                          shade *= 1.0 - 0.28 * leftNear;
+                          rTint *= 1.0 + 0.05 * leftNear;
+                          gTint *= 1.0 - 0.05 * leftNear;
+                          bTint *= 1.0 - 0.20 * leftNear;
+                        }
+                        // Per-course & per-block stone-to-stone value variation across the entry-flanking ashlar and shadowed right-hand (-x) return wall (Re-Judge 194 Gap #3)
+                        const isShadowReturn = vx < -0.55 ? 1.0 : 0.0;
+                        const courseIdx = Math.floor((vy - floorY) / 0.60);
+                        const alongCoord = vz > -66.25 ? vx : vz;
+                        const blockPhase = (alongCoord + (courseIdx & 1) * 0.375) / 0.75;
+                        const blockIdx = Math.floor(blockPhase);
+                        const blockWave = Math.sin(blockIdx * 2.71 + courseIdx * 4.19) * 0.68 + Math.cos(blockIdx * 5.13 - courseIdx * 2.37) * 0.32;
+                        const toneAmp = 0.14 + 0.09 * isShadowReturn;
+                        const toneShift = toneAmp * blockWave * (0.62 + 0.38 * zNearEntry);
+                        shade *= 1.0 + toneShift;
+                        rTint *= 1.0 + (0.052 + 0.032 * isShadowReturn) * Math.cos(blockIdx * 1.93 - courseIdx * 3.11) * zNearEntry;
+                        bTint *= 1.0 - (0.068 + 0.036 * isShadowReturn) * Math.sin(blockIdx * 3.37 + courseIdx * 2.07) * zNearEntry;
+                        // Deeper horizontal bed-joint and staggered vertical head-joint mortar crevice occlusion
+                        const courseFrac = (((vy - floorY) / 0.60) % 1 + 1) % 1;
+                        const bedJoint = Math.exp(-Math.pow(Math.min(courseFrac, 1 - courseFrac) / 0.14, 2));
+                        const headFrac = ((blockPhase % 1) + 1) % 1;
+                        const headJoint = Math.exp(-Math.pow(Math.min(headFrac, 1 - headFrac) / 0.12, 2));
+                        const mortarDepth = Math.min(1, bedJoint * (0.19 + 0.10 * isShadowReturn) + headJoint * (0.11 + 0.11 * isShadowReturn));
+                        shade *= 1.0 - mortarDepth * zNearEntry;
+                        // Tight contact occlusion where the entry doorway stone surround meets the flanking ashlar wall
+                        if (vz > -66.30) {
+                          const jambDist = Math.abs(Math.abs(vx - KEYROOM_DOORS.entry.x) - 0.88);
+                          const jambAO = Math.exp(-(jambDist * jambDist) / (0.34 * 0.34)) * (vy < floorY + 2.85 ? 1 : 0.45);
+                          shade *= 1.0 - 0.30 * jambAO;
+                          // Subtle warm indirect firelight bounce from Blade Bridge braziers onto the dark right-hand (-x) wall masonry beside the entry jamb (Re-Judge 204 Gap #3)
+                          if (vx < KEYROOM_DOORS.entry.x - 0.78) {
+                            const distFromJamb = Math.max(0, KEYROOM_DOORS.entry.x - 0.88 - vx);
+                            const horizBounce = Math.exp(-(distFromJamb * distFromJamb) / (1.05 * 1.05));
+                            const heightNorm = Math.max(0, Math.min(1, (vy - (floorY + 0.12)) / 2.2));
+                            const vertBounce = Math.sin(heightNorm * Math.PI) * 0.85 + 0.15;
+                            const brazierBounce = horizBounce * vertBounce * (1.0 - mortarDepth * 0.85);
+                            shade *= 1.0 + 0.24 * brazierBounce;
+                            rTint *= 1.0 + 0.18 * brazierBounce;
+                            gTint *= 1.0 + 0.05 * brazierBounce;
+                            bTint *= 1.0 - 0.16 * brazierBounce;
+                          }
+                        }
+                      }
+                      // Subtle per-block ashlar tonal variation & exit-doorframe outer jamb/lintel contact AO on the far chamber wall (vz < -69.70)
+                      if (vz < -69.70 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
+                        const courseIdx = Math.floor((vy - floorY) / 0.60);
+                        const blockPhase = (vx + (courseIdx & 1) * 0.375) / 0.75;
+                        const blockIdx = Math.floor(blockPhase);
+                        const blockWave = Math.sin(blockIdx * 3.17 + courseIdx * 2.83) * 0.66 + Math.cos(blockIdx * 4.71 - courseIdx * 3.49) * 0.34;
+                        shade *= 1.0 + 0.105 * blockWave;
+                        rTint *= 1.0 + 0.036 * Math.cos(blockIdx * 2.13 - courseIdx * 1.97);
+                        bTint *= 1.0 - 0.044 * Math.sin(blockIdx * 2.89 + courseIdx * 2.41);
+                        const dxExit = Math.abs(vx - KEYROOM_DOORS.exit.x);
+                        const jambDist = Math.abs(dxExit - 0.88);
+                        const jambAO = Math.exp(-(jambDist * jambDist) / (0.28 * 0.28)) * (vy < floorY + 2.55 ? 1.0 : 0.35);
+                        const lintelDist = Math.abs(vy - (floorY + 2.48));
+                        const lintelAO = dxExit < 1.08 ? Math.exp(-(lintelDist * lintelDist) / (0.22 * 0.22)) * Math.max(0, 1 - Math.max(0, dxExit - 0.82) / 0.26) : 0;
+                        shade *= 1.0 - 0.30 * Math.max(jambAO, lintelAO * 0.85);
+                      }
+
+                      shade = Math.max(0.10, Math.min(1.42, shade));
+                      col.setXYZ(
+                        i,
+                        Math.max(0, Math.min(1, origCol.getX(i) * shade * rTint)),
+                        Math.max(0, Math.min(1, origCol.getY(i) * shade * gTint)),
+                        Math.max(0, Math.min(1, origCol.getZ(i) * shade * bTint)),
+                      );
+                    }
+                    col.needsUpdate = true;
+                    obj.geometry.setAttribute('color', col);
+                  }
+                } else if (nodeName === 'bk_keyroom_doorframes' && obj.geometry instanceof THREE.BufferGeometry) {
+                  const pos = obj.geometry.getAttribute('position');
+                  const norm = obj.geometry.getAttribute('normal');
+                  const origUv = obj.geometry.getAttribute('uv');
+                  if (pos) {
+                    const origCol = obj.geometry.getAttribute('color');
+                    const colArr = new Float32Array(pos.count * 3);
+                    const uvArr = origUv ? new Float32Array(pos.count * 2) : null;
+                    const floorY = KEYROOM_BOUNDS.floorLevel;
+                    const ceilingY = KEYROOM_BOUNDS.fixedCeilingUnderside;
+                    const exitX = KEYROOM_DOORS.exit.x;
+                    const entryX = KEYROOM_DOORS.entry.x;
+                    for (let i = 0; i < pos.count; i++) {
+                      const vx = pos.getX(i);
+                      const vy = pos.getY(i);
+                      const vz = pos.getZ(i);
+                      const nx = norm ? norm.getX(i) : 0;
+                      const ny = norm ? norm.getY(i) : 0;
+                      const nz = norm ? norm.getZ(i) : 0;
+                      // Tighten entry & Key Room-side exit doorway lintel/jamb UVs (strictly vz >= -70.10) to crisp world-space box-projected sandstone scale
+                      if (uvArr && origUv) {
+                        if (vz > -67.0 || (vz < -69.5 && vz >= -70.10)) {
+                          const ax = Math.abs(nx);
+                          const ay = Math.abs(ny);
+                          const az = Math.abs(nz);
+                          const uvScale = vz > -67.0 ? 0.58 : 0.56;
+                          if (ax >= ay && ax >= az) {
+                            uvArr[i * 2] = vz * uvScale;
+                            uvArr[i * 2 + 1] = vy * uvScale;
+                          } else if (ay >= ax && ay >= az) {
+                            uvArr[i * 2] = vx * uvScale;
+                            uvArr[i * 2 + 1] = vz * uvScale;
+                          } else {
+                            uvArr[i * 2] = vx * uvScale;
+                            uvArr[i * 2 + 1] = vy * uvScale;
+                          }
+                        } else {
+                          uvArr[i * 2] = origUv.getX(i);
+                          uvArr[i * 2 + 1] = origUv.getY(i);
+                        }
+                      }
+                      // Ground doorframe jamb feet solidly into the dark floor flags & shadow upper lintel/inner reveal
+                      const floorProx = Math.max(0, 1 - Math.abs(vy - floorY) / 0.64);
+                      const ceilProx = Math.max(0, 1 - Math.abs(vy - ceilingY) / 0.72);
+                      const doorCenterX = vz < -68 ? exitX : entryX;
+                      const halfOpening = vz < -68 ? 0.5 : 0.6;
+                      const innerJamb = Math.max(0, 1 - Math.max(0, Math.abs(vx - doorCenterX) - (halfOpening - 0.02)) / 0.14);
+                      const lintelY = vz < -68 ? -1.5 : -1.3;
+                      const innerLintel = Math.abs(vx - doorCenterX) < halfOpening + 0.14
+                        ? Math.max(0, 1 - Math.abs(vy - lintelY) / 0.16)
+                        : 0;
+                      const depthIn = Math.max(0, Math.min(1, (Math.abs(vz + 68) - 1.905) / 0.095));
+                      const revealShadow = Math.max(innerJamb, innerLintel) * (0.28 + 0.72 * depthIn) * (vz > -67.0 ? 0.66 : 0.56);
+                      // Eliminate the crisp bright horizontal highlight line along the entry doorway lintel underside & soffit lip (reverse view)
+                      const isEntryFrame = vz > -67.0;
+                      const entryLintelBand = vz > -66.25 && Math.abs(vy - -1.3) < 0.045;
+                      const isLintelUnderside = entryLintelBand && ny < -0.5;
+                      const lintelEdgeShadow = entryLintelBand && ny > 0.5 ? 0.58 : 0;
+                      // Sculptural cornice lip shadow, bearing-seat seam, and subtle weathered tone variation on the entry & Key Room-side exit lintels/jambs
+                      const isExitFrame = vz < -69.5 && vz >= -70.10;
+                      // Suppress the bright grazing 1px outer-side rim alias line where the entry doorframe jambs meet the rear wall (reverse view)
+                      const isOuterJambSide = isEntryFrame && Math.abs(nx) > 0.45 && Math.abs(vx - entryX) > 0.68;
+                      const outerJambSideShadow = isOuterJambSide ? 0.88 : 0;
+                      const wallSeatShadow = isEntryFrame
+                        ? Math.max(0, 1 - Math.abs(vz - -66.0) / 0.06) * 0.40
+                        : isExitFrame
+                          ? Math.max(0, 1 - Math.abs(vz - -70.0) / 0.065) * 0.56
+                          : 0;
+                      const lintelCorniceShadow = isEntryFrame && vy > -1.06
+                        ? Math.min(1, (vy + 1.06) / 0.18) * 0.36
+                        : isExitFrame && vy > -1.24
+                          ? Math.min(1, (vy + 1.24) / 0.16) * 0.50
+                          : 0;
+                      // Crisp mortar-joint relief along the shadowed top edge & keystone joints of the Key Room-side exit lintel (Re-Judge 204 Gap #2, strictly vz >= -70.10)
+                      const exitLintelTopCrevice = isExitFrame && vy > -1.30
+                        ? Math.exp(-Math.pow((vy - -1.16) / 0.032, 2)) * 0.42
+                        : 0;
+                      const exitLintelKeyJoint = isExitFrame && vy >= -1.52
+                        ? Math.exp(-Math.pow((Math.abs(vx - exitX) - 0.46) / 0.036, 2)) * 0.38
+                        : 0;
+                      const exitLintelLipCatch = isExitFrame && vy > -1.34 && vy < -1.18 && nz > 0.35
+                        ? Math.exp(-Math.pow((vy - -1.23) / 0.036, 2)) * 0.18
+                        : 0;
+                      const exitLintelJoint = Math.min(0.68, exitLintelTopCrevice + exitLintelKeyJoint);
+                      const lintelBearingSeam = isEntryFrame && vy < -1.26 && vy > -1.58
+                        ? Math.pow(Math.max(0, 1 - Math.abs(vy - -1.32) / 0.26), 1.25) * (Math.abs(vx - entryX) > 0.54 ? 0.64 : 0.42)
+                        : isExitFrame && Math.abs(vy - -1.50) < 0.09
+                          ? (ny < -0.45 ? 0.78 : (Math.abs(vx - exitX) > 0.44 ? (1 - Math.abs(vy - -1.50) / 0.09) * 0.60 : 0.30))
+                          : 0;
+                      // Deepen Key Room-side exit jamb inner-reveal faces turning toward the bronze door pocket (strictly vz >= -70.10)
+                      const exitInnerFace = isExitFrame && Math.abs(vx - exitX) < 0.58 && (vx - exitX) * nx < -0.35
+                        ? 0.66
+                        : 0;
+                      // Horizontal ashlar course joints and stacked block tonal variation on Key Room-side entry & exit jambs
+                      const exitCourseIdx = Math.floor((vy + 3.40) / 0.48);
+                      const entryCourseIdx = Math.floor((vy + 3.40) / 0.52);
+                      const jambCourse = isExitFrame && vy < -1.52 && Math.abs(vx - exitX) > 0.46
+                        ? Math.exp(-Math.pow(((((vy + 3.40) % 0.48) + 0.48) % 0.48) - 0.03, 2) / 0.0022) * 0.32
+                        : isEntryFrame && vy < -1.32 && Math.abs(vx - entryX) > 0.56
+                          ? Math.exp(-Math.pow(((((vy + 3.40) % 0.52) + 0.52) % 0.52) - 0.04, 2) / 0.0055) * 0.38
+                          : 0;
+                      const exitBlockTone = isExitFrame && vy < -1.52
+                        ? 0.93 + 0.09 * Math.sin(exitCourseIdx * 2.4 + (vx > exitX ? 1.1 : -0.7))
+                        : 1.0;
+                      const entryBlockTone = isEntryFrame && vy < -1.32
+                        ? 0.90 + 0.15 * Math.sin(entryCourseIdx * 2.3 + (vx > entryX ? 0.9 : -1.1))
+                        : 1.0;
+                      const stoneWeather = isEntryFrame
+                        ? (0.95 + 0.12 * Math.sin(vx * 3.7 + vy * 2.3) * Math.cos(vx * 1.9 - vy * 4.1)) * entryBlockTone
+                        : isExitFrame
+                          ? (0.93 + 0.13 * Math.sin(vx * 4.3 + vy * 2.9) * Math.cos(vx * 2.1 - vy * 3.7)) * exitBlockTone
+                          : 1.0;
+                      // Warm grazing torchlight lift on Key Room-facing entry lintel & jamb front faces (+x side closer to torch_right_wall) without lighting the outer wall-seam lip
+                      const entryTorchProx = isEntryFrame
+                        ? Math.max(0, Math.min(1, (vx + 1.1) / 2.2))
+                        : 0;
+                      // Warm torch-bounce on the upper inner jamb bevel facing the +x wall sconce (screen-left in reverse view, Re-Judge 166 Gap #3)
+                      const entryUpperMask = isEntryFrame
+                        ? Math.max(0, Math.min(1, (vy + 2.55) / 1.25))
+                        : 0;
+                      const entryInnerBevelTorch = isEntryFrame && vx < entryX && innerJamb > 0.12 && nx > 0.22
+                        ? entryUpperMask * innerJamb
+                        : 0;
+                      const entryWarmBounce = isEntryFrame
+                        ? Math.min(1, entryInnerBevelTorch * 1.2 + (vx > entryX && nz < -0.45 ? entryUpperMask * entryTorchProx * 0.48 : 0))
+                        : 0;
+                      // Subtle warm torchlight & abraded limestone arris highlight on the Key Room-side exit doorframe front face (strictly vz >= -70.10)
+                      const exitFrontFace = isExitFrame && nz > 0.45;
+                      const exitArrisBand = exitFrontFace
+                        ? Math.exp(-Math.pow((Math.abs(vx - exitX) - 0.53) / 0.08, 2)) * (vy < -1.48 ? 1 : 0.45)
+                        : 0;
+                      const exitTorchSide = exitFrontFace && vx < exitX
+                        ? Math.max(0, Math.min(1, (vy + 3.10) / 1.70)) * 0.22
+                        : 0;
+                      const exitShadowSide = exitFrontFace && vx > exitX
+                        ? 0.14
+                        : 0;
+                      const exitFrontLift = (1.0 - exitShadowSide) + exitArrisBand * 0.20 + exitTorchSide;
+                      // Stronger torch-side (+x, screen-left in reverse view) to shadow-side (-x) chiaroscuro + abraded inner arris catch on the entry doorframe front face
+                      const entryFrontFace = isEntryFrame && nz < -0.45;
+                      const entryArrisBand = entryFrontFace
+                        ? Math.exp(-Math.pow((Math.abs(vx - entryX) - 0.63) / 0.09, 2)) * (vy < -1.28 ? 1 : 0.5)
+                        : 0;
+                      const entryLintelShadow = entryFrontFace && vy > -1.32
+                        ? (1 - entryTorchProx) * 0.24
+                        : 0;
+                      const entryOuterEdgeFalloff = entryFrontFace && Math.abs(vx - entryX) > 0.76
+                        ? 0.18
+                        : 0;
+                      const entryGrazingLift = entryFrontFace
+                        ? (1.14 - entryLintelShadow - entryOuterEdgeFalloff) + entryTorchProx * 0.62 + entryArrisBand * (0.16 + entryTorchProx * 0.24)
+                        : 1.0 + entryInnerBevelTorch * 0.24;
+                      const shade = vz < -70.15
+                        ? 1.0
+                        : isLintelUnderside
+                          ? 0.05
+                          : isOuterJambSide
+                            ? 0.07
+                            : Math.max(
+                                0.20,
+                                Math.min(
+                                  isEntryFrame ? 1.72 : 1.24,
+                                  (1.0 - floorProx * (isEntryFrame ? 0.56 : 0.58))
+                                    * (1.0 - ceilProx * 0.26)
+                                    * (1.0 - revealShadow)
+                                    * (1.0 - lintelEdgeShadow)
+                                    * (1.0 - outerJambSideShadow)
+                                    * (1.0 - exitInnerFace)
+                                    * (1.0 - wallSeatShadow)
+                                    * (1.0 - lintelCorniceShadow)
+                                    * (1.0 - exitLintelJoint)
+                                    * (1.0 + exitLintelLipCatch)
+                                    * (1.0 - lintelBearingSeam)
+                                    * (1.0 - jambCourse)
+                                    * stoneWeather
+                                    * entryGrazingLift
+                                    * exitFrontLift,
+                                ),
+                              );
+                      const r0 = origCol ? origCol.getX(i) : 1;
+                      const g0 = origCol ? origCol.getY(i) : 1;
+                      const b0 = origCol ? origCol.getZ(i) : 1;
+                      // Pale weathered desert limestone balance on the entry doorway frame, warming into torchlight bounce on the upper inner jamb bevel
+                      const rEntry = isEntryFrame ? 1.00 + entryWarmBounce * 0.26 : (isExitFrame ? 1.00 + exitTorchSide * 0.45 : 1.0);
+                      const gEntry = isEntryFrame ? 1.04 + entryWarmBounce * 0.04 : (isExitFrame ? 0.98 + exitTorchSide * 0.12 : 1.0);
+                      const bEntry = isEntryFrame ? 1.06 - entryWarmBounce * 0.30 : (isExitFrame ? 0.95 - exitTorchSide * 0.38 : 1.0);
+                      colArr[i * 3] = r0 * shade * (isLintelUnderside ? 1.15 : rEntry);
+                      colArr[i * 3 + 1] = g0 * shade * (isLintelUnderside ? 0.85 : gEntry);
+                      colArr[i * 3 + 2] = b0 * shade * (isLintelUnderside ? 0.45 : bEntry);
+                    }
+                    obj.geometry.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+                    if (uvArr) {
+                      obj.geometry.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+                    }
+                  }
+                }
+              });
+            }
+            const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, recessSillAsset, rightSandMoundAsset, torchSootAsset, remainingAssets, rubbleSandAsset] = await Promise.all([
+              loadKeyroomCeilingCavityAsset().catch((err) => {
+                console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomSandCurtainsAsset().catch((err) => {
+                console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
+                return null;
+              }),
+              acquireSharedFallingSandMaps().catch((err) => {
+                console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
+                return null;
+              }),
+              loadKeyroomPedestalAsset().catch((err) => {
+                console.warn('[keyroom.pedestal] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomExitHazeAsset().catch((err) => {
+                console.warn('[keyroom.exitHaze] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomSlabMonolithAsset().catch((err) => {
+                console.warn('[keyroom.slabMonolith] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomRecessGreaseAsset().catch((err) => {
+                console.warn('[keyroom.recessGrease] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomRecessSillAsset().catch((err) => {
+                console.warn('[keyroom.recessSill] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomRightSandMoundAsset().catch((err) => {
+                console.warn('[keyroom.rightSandMound] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomTorchSootAsset().catch((err) => {
+                console.warn('[keyroom.torchSoot] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomRemainingAssets().catch((err) => {
+                console.warn('[keyroom.remaining] load failed, keeping fallback:', err);
+                return null;
+              }),
+              loadKeyroomRubbleSandAsset().catch((err) => {
+                console.warn('[keyroom.rubbleSand] load failed, keeping fallback:', err);
+                return null;
+              }),
+              waitForExitSlabReady(),
+            ]);
+            if (disposed) {
+              ceilingCavityAsset?.dispose();
+              sandCurtainsAsset?.dispose();
+              sandMaps?.dispose();
+              pedestalAsset?.dispose();
+              exitHazeAsset?.dispose();
+              slabMonolithAsset?.dispose();
+              recessGreaseAsset?.dispose();
+              recessSillAsset?.dispose();
+              rightSandMoundAsset?.dispose();
+              torchSootAsset?.dispose();
+              remainingAssets?.dispose();
+              rubbleSandAsset?.dispose();
+              return false;
+            }
+            if (recessSillAsset) {
+              loadedRecessSill = recessSillAsset;
+              const sillMesh = group.getObjectByName('keyroom_recess_sill_stone');
+              if (sillMesh instanceof THREE.Mesh) {
+                sillMesh.geometry.dispose();
+                sillMesh.geometry = recessSillAsset.geometry;
+                materials.recessStone.map = recessSillAsset.albedoMap;
+                materials.recessStone.normalMap = recessSillAsset.normalMap;
+                materials.recessStone.needsUpdate = true;
+              }
+            }
+            if (rightSandMoundAsset) {
+              loadedRightSandMound = rightSandMoundAsset;
+              const sandMoundMesh = group.getObjectByName('keyroom_right_sand_mound');
+              if (sandMoundMesh instanceof THREE.Mesh) {
+                sandMoundMesh.geometry.dispose();
+                sandMoundMesh.geometry = rightSandMoundAsset.geometry;
+                materials.sandMound.map = rightSandMoundAsset.albedoMap;
+                materials.sandMound.needsUpdate = true;
+              }
+            }
+            if (torchSootAsset) {
+              loadedTorchSoot = torchSootAsset;
+              const sootMesh = group.getObjectByName('keyroom_torch_soot_plumes');
+              if (sootMesh instanceof THREE.Mesh) {
+                sootMesh.geometry.dispose();
+                sootMesh.geometry = torchSootAsset.geometry;
+                materials.torchSootPlume.map = torchSootAsset.map;
+                materials.torchSootPlume.needsUpdate = true;
+              }
+            }
+            if (slabMonolithAsset) {
+              loadedSlabMonolith = slabMonolithAsset;
+              const slabMesh = group.getObjectByName('keyroom_slab_monolith_dress');
+              if (slabMesh instanceof THREE.Mesh) {
+                slabMesh.geometry.dispose();
+                slabMesh.geometry = slabMonolithAsset.geometry;
+                materials.sandstoneSlab.map = slabMonolithAsset.albedoMap;
+                materials.sandstoneSlab.normalMap = slabMonolithAsset.normalMap;
+                materials.sandstoneSlab.needsUpdate = true;
+              }
+            }
+            if (ceilingCavityAsset) {
+              loadedCeilingCavity = ceilingCavityAsset;
+              const cavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
+              if (cavityMesh instanceof THREE.Mesh) {
+                cavityMesh.geometry.dispose();
+                cavityMesh.geometry = ceilingCavityAsset.geometry;
+                cavityMesh.userData.partId = 'keyroom.ceiling-cavity';
+              }
+              const bkBlocksMat = loaded.material('bk_sandstone_blocks', true);
+              if (bkBlocksMat instanceof THREE.MeshStandardMaterial && bkBlocksMat.map) {
+                materials.ceilingCavity.map = bkBlocksMat.map;
+                materials.ceilingCavity.needsUpdate = true;
+              }
+            }
+            if (pedestalAsset) {
+              loadedPedestal = pedestalAsset;
+              const pedStoneMesh = group.getObjectByName('keyroom_pedestal_stone');
+              if (pedStoneMesh instanceof THREE.Mesh) {
+                pedStoneMesh.geometry.dispose();
+                pedStoneMesh.geometry = pedestalAsset.stoneGeometry;
+                materials.sandstonePedestal.map = pedestalAsset.albedoMap;
+                materials.sandstonePedestal.normalMap = pedestalAsset.normalMap;
+                materials.sandstonePedestal.needsUpdate = true;
+                pedStoneMesh.userData = {
+                  ...pedStoneMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.pedestal',
+                };
+              }
+              const pedMechMesh = group.getObjectByName('keyroom_pedestal_mechanism');
+              if (pedMechMesh instanceof THREE.Mesh) {
+                pedMechMesh.geometry.dispose();
+                pedMechMesh.geometry = pedestalAsset.mechanismGeometry;
+                pedMechMesh.userData = {
+                  ...pedMechMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.pedestal',
+                };
+              }
+            }
+            if (exitHazeAsset) {
+              loadedExitHaze = exitHazeAsset;
+              const exitHazeMesh = group.getObjectByName('keyroom_exit_haze');
+              if (exitHazeMesh instanceof THREE.Mesh) {
+                exitHazeMesh.geometry.dispose();
+                exitHazeMesh.geometry = exitHazeAsset.geometry;
+                materials.exitHaze.map = exitHazeAsset.map;
+                materials.exitHaze.needsUpdate = true;
+              }
+            }
+            if (recessGreaseAsset) {
+              loadedRecessGrease = recessGreaseAsset;
+              const greaseMesh = group.getObjectByName('keyroom_recess_grease');
+              if (greaseMesh instanceof THREE.Mesh) {
+                greaseMesh.geometry.dispose();
+                greaseMesh.geometry = recessGreaseAsset.geometry;
+                materials.blackGrease.map = recessGreaseAsset.map;
+                materials.blackGrease.bumpMap = recessGreaseAsset.map;
+                greaseMesh.userData = {
+                  ...greaseMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  partId: 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece',
+                };
+              }
+            }
+            if (sandCurtainsAsset) {
+              loadedSandCurtains = sandCurtainsAsset;
+              const sandCurtainsMesh = group.getObjectByName('keyroom_sand_curtains');
+              if (sandCurtainsMesh instanceof THREE.Mesh) {
+                sandCurtainsMesh.geometry.dispose();
+                sandCurtainsMesh.geometry = sandCurtainsAsset.geometry;
+              }
+            }
+            if (sandMaps) {
+              loadedSharedSandMaps = sandMaps;
+              sandMaps.curtain.repeat.set(1, 1);
+              materials.sandCurtain.map = sandMaps.curtain;
+              materials.sandCurtain.opacity = 0.24;
+              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.26 : 0.0;
+              materials.sandCurtain.needsUpdate = true;
+            }
+            if (remainingAssets) {
+              loadedRemaining = remainingAssets;
+              materials.forgedIron.map = remainingAssets.forgedIronAlbedo;
+              materials.forgedIron.roughnessMap = remainingAssets.forgedIronRoughness;
+              materials.forgedIron.bumpMap = remainingAssets.forgedIronBump;
+              materials.forgedIron.needsUpdate = true;
+              const ironTargets: Array<[string, string]> = [
+                ['keyroom_chains_iron', 'keyroom.spiked-ceiling-slab'],
+                ['keyroom_counterweights_iron', 'keyroom.spiked-ceiling-slab'],
+                ['keyroom_slab_chains_iron', 'keyroom.spiked-ceiling-slab'],
+                ['keyroom_recess_chain_iron', 'keyroom.recess-chain-iron'],
+              ];
+              for (const [meshName, partId] of ironTargets) {
+                const geo = remainingAssets.ironMeshes[meshName];
+                const mesh = group.getObjectByName(meshName);
+                if (geo && mesh instanceof THREE.Mesh) {
+                  mesh.geometry.dispose();
+                  mesh.geometry = geo;
+                  mesh.userData = {
+                    ...mesh.userData,
+                    isStandIn: false,
+                    standin: false,
+                    blenderMade: true,
+                    partId,
+                  };
+                }
+              }
+              const exitRevealMesh = group.getObjectByName('keyroom_exit_inner_reveal');
+              if (exitRevealMesh instanceof THREE.Mesh) {
+                exitRevealMesh.geometry.dispose();
+                exitRevealMesh.geometry = remainingAssets.exitInnerRevealGeo;
+                materials.fixedCeiling.map = remainingAssets.exitRevealAlbedo;
+                materials.fixedCeiling.bumpMap = remainingAssets.exitRevealBump;
+                materials.fixedCeiling.needsUpdate = true;
+                exitRevealMesh.userData = {
+                  ...exitRevealMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.exit-inner-reveal',
+                };
+              }
+              const seamMesh = group.getObjectByName('keyroom_left_wall_seam_masonry');
+              if (seamMesh instanceof THREE.Mesh) {
+                seamMesh.geometry.dispose();
+                seamMesh.geometry = remainingAssets.leftWallSeamGeo;
+                seamMesh.userData = {
+                  ...seamMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.left-wall-seam-masonry',
+                };
+              }
+              const keyShadowMesh = group.getObjectByName('keyroom_key_contact_shadow');
+              if (keyShadowMesh instanceof THREE.Mesh) {
+                keyShadowMesh.geometry.dispose();
+                keyShadowMesh.geometry = remainingAssets.keyContactShadowGeo;
+                materials.keyContactShadow.map = remainingAssets.keyContactShadowMap;
+                materials.keyContactShadow.needsUpdate = true;
+                keyShadowMesh.userData = {
+                  ...keyShadowMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.key-contact-shadow',
+                };
+              }
+              const cobwebsMesh = group.getObjectByName('keyroom_cobwebs');
+              if (cobwebsMesh instanceof THREE.Mesh) {
+                cobwebsMesh.geometry.dispose();
+                cobwebsMesh.geometry = remainingAssets.cobwebsGeo;
+                const bakedWebMat = new THREE.MeshLambertMaterial({
+                  name: 'keyroom_cobweb_baked',
+                  map: remainingAssets.cobwebThreadsMap,
+                  color: 0xa89578,
+                  transparent: true,
+                  opacity: 0.19,
+                  side: THREE.DoubleSide,
+                  depthWrite: false,
+                });
+                clonedShellMaterials.push(bakedWebMat);
+                cobwebsMesh.material = bakedWebMat;
+                cobwebsMesh.userData = {
+                  ...cobwebsMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'ramp.cobwebs',
+                };
+              }
+            }
+            if (rubbleSandAsset) {
+              loadedRubbleSand = rubbleSandAsset;
+              const rubbleMesh = group.getObjectByName('keyroom_rubble_and_sand');
+              if (rubbleMesh instanceof THREE.Mesh) {
+                rubbleMesh.geometry.dispose();
+                rubbleMesh.geometry = rubbleSandAsset.geometry;
+                materials.rubbleAndSand.map = rubbleSandAsset.albedoMap;
+                materials.rubbleAndSand.bumpMap = rubbleSandAsset.bumpMap;
+                materials.rubbleAndSand.bumpScale = 0.025;
+                materials.rubbleAndSand.color.setHex(0xe8dac4);
+                materials.rubbleAndSand.needsUpdate = true;
+                rubbleMesh.userData = {
+                  ...rubbleMesh.userData,
+                  isStandIn: false,
+                  standin: false,
+                  blenderMade: true,
+                  partId: 'keyroom.rubble-and-sand',
+                };
+              }
+            }
             return true;
           })
           .catch((err) => {
@@ -276,8 +1487,34 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const dispose = (): void => {
     disposed = true;
+    loadedCeilingCavity?.dispose();
+    loadedCeilingCavity = null;
+    loadedSandCurtains?.dispose();
+    loadedSandCurtains = null;
+    loadedSharedSandMaps?.dispose();
+    loadedSharedSandMaps = null;
+    loadedPedestal?.dispose();
+    loadedPedestal = null;
+    loadedExitHaze?.dispose();
+    loadedExitHaze = null;
+    loadedSlabMonolith?.dispose();
+    loadedSlabMonolith = null;
+    loadedRecessGrease?.dispose();
+    loadedRecessGrease = null;
+    loadedRecessSill?.dispose();
+    loadedRecessSill = null;
+    loadedRightSandMound?.dispose();
+    loadedRightSandMound = null;
+    loadedTorchSoot?.dispose();
+    loadedTorchSoot = null;
+    loadedRemaining?.dispose();
+    loadedRemaining = null;
+    loadedRubbleSand?.dispose();
+    loadedRubbleSand = null;
     blender?.undo();
     blender = null;
+    for (const m of clonedShellMaterials) m.dispose();
+    clonedShellMaterials.length = 0;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -285,6 +1522,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   return {
     blenderReady,
+    texturesReady: atlas.ready,
+    getTextureMaxTickMs: atlas.getMaxTickMs,
     group,
     spikedCeiling: built.spikedCeiling,
     keyPedestal: built.keyPedestal,

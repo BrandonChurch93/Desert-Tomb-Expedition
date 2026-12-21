@@ -91,13 +91,14 @@ function samplePolylineBeforeEnd(waypoints, stepM) {
 }
 
 async function measureCurrentFrame(session, label, meta) {
+  // Ruling 530c(4): query standinsPixelBreakdown before enabling the standins material swap.
+  const breakdown = await session.call('standinsPixelBreakdown');
   await session.call('setDiagnostic', 'standins');
   await session.call('draw');
   const px = await session.pixels();
   const magentaPixels = countStandInPixels(px.data, px.width, px.height);
   const totalPixels = px.width * px.height;
   const magentaPct = (magentaPixels / totalPixels) * 100;
-  const breakdown = await session.call('standinsPixelBreakdown');
   await session.call('setDiagnostic', null);
   return {
     label,

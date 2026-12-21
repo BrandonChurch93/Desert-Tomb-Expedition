@@ -1,93 +1,52 @@
-// Firelit dusty air glow for Area 5 (The blade bridge), adapted from the gallery's lit-air recipe
-// (src/world/gallery/fire/litAir.ts).
-// Pure deterministic function of (timeS, seed, fireIntensity01):
+// Firelit dusty air glow for Area 5 (The blade bridge), backed by a static 512x256 RGBA WebP atlas
+// (`public/assets/bridge_keyroom/bridge_lit_air_glow.webp`, Ruling 537f) with plain THREE.MeshBasicMaterial
+// (`-1` shader program, deferred load behind tomb door, 0 B in first download).
 // - Zero constant light floor: when the chamber's fires are unlit (fireIntensity01 <= 0.001),
-//   every fragment discards and the mesh is hidden.
-// - Smooth grazing-angle and proximity fade so planes never show hard card edges from any walker angle
-//   (including looking back from the gallery through the key room doors).
+//   the mesh is hidden and opacity is 0.
 
 import * as THREE from 'three';
 import { BRIDGE_AREA_ID, BRIDGE_UNIT } from './spec';
 
-const BRIDGE_AIR_VERT = /* glsl */ `
-  varying vec2 vUv;
-  varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
-
-  void main() {
-    vUv = uv;
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    vec4 mvPos = viewMatrix * wp;
-    vNormalView = normalize(normalMatrix * normal);
-    vViewDir = normalize(-mvPos.xyz);
-    gl_Position = projectionMatrix * mvPos;
-  }
-`;
-
-const BRIDGE_AIR_FRAG = /* glsl */ `
-  uniform float uTimeS;
-  uniform float uSeed;
-  uniform float uIntensity;
-  uniform float uOpacity;
-  varying vec2 vUv;
-  varying vec3 vWorldPos;
-  varying vec3 vNormalView;
-  varying vec3 vViewDir;
-
-  void main() {
-    if (uIntensity <= 0.001) discard;
-
-    // Fade strictly to 0 at grazing angles and close camera proximity (no visible card edges)
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-    float viewFade = smoothstep(0.18, 0.72, ndv);
-    float camDist = length(cameraPosition - vWorldPos);
-    float proxFade = smoothstep(1.8, 4.8, camDist);
-
-    // Soft dome/plume shape: widest and brightest above the far gilded doorway, tapering softly to edges
-    vec2 centered = vec2((vUv.x - 0.5) * 2.0, (vUv.y - 0.48) * 2.0);
-    float radial = exp(-dot(centered * vec2(1.18, 1.05), centered * vec2(1.18, 1.05)) * 1.45);
-    float borderX = smoothstep(0.0, 0.24, vUv.x) * smoothstep(1.0, 0.76, vUv.x);
-    float borderY = smoothstep(0.0, 0.20, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
-
-    // Subtle rising firelit dust turbulence (irrational ratios, never loops)
-    float t = uTimeS * 0.22;
-    vec3 w = vWorldPos * 0.72;
-    float wisp = 0.76
-      + 0.16 * sin(w.x * 1.9 + w.y * 1.1 - t * 1.4142 + uSeed)
-      + 0.10 * cos(w.z * 1.7 - w.y * 1.5 - t * 1.7321 + uSeed * 1.7);
-
-    // Pale warm-ivory dusty light shaft above the far doorway & sun disc (matching S06, driven by fire intensity)
-    vec3 lowCol = vec3(0.96, 0.84, 0.66);
-    vec3 highCol = vec3(1.0, 0.96, 0.88);
-    vec3 col = mix(lowCol, highCol, smoothstep(0.20, 0.88, vUv.y));
-
-    float alpha = radial * borderX * borderY * viewFade * proxFade * wisp * uIntensity * uOpacity;
-    if (alpha < 0.002) discard;
-
-    gl_FragColor = vec4(col * alpha, alpha);
-  }
-`;
+export const BRIDGE_LIT_AIR_ASSET_URL = '/assets/bridge_keyroom/bridge_lit_air_glow.webp';
 
 export interface BridgeLitAirRig {
   readonly mesh: THREE.Mesh;
   readonly update: (timeS: number, fireIntensity01: number) => void;
+  readonly loadAsset: () => Promise<boolean>;
   readonly dispose: () => void;
 }
 
+function loadAirTexture(url: string): Promise<THREE.Texture> {
+  return new Promise((resolve, reject) => {
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      url,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.anisotropy = 4;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      (err) => reject(err),
+    );
+  });
+}
+
 /**
- * Creates a single-draw-call merged atmospheric firelit dust-glow volume hovering above the
- * far gilded doorway and two fire bowls (z in [-64.45, -62.2], y in [-2.6, 3.9]).
+ * Creates a single-draw-call merged atmospheric firelit dust-glow volume streaming down over the
+ * far gilded doorway, sun disc, and flanking columns (z in [-65.35, -62.45], y in [-3.5, 2.4]).
  * Driven solely by the far fire bowls' lit state and flicker (`fires` group, zero constant floor).
  */
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
-  // Three gently offset vertical planes merged into one BufferGeometry (1 draw call, 6 triangles)
-  // Concentrated above the far gilded doorway and sun disc (matching S06's central dusty glow)
-  const planes: Array<{ z: number; y: number; w: number; h: number }> = [
-    { z: -64.40, y: 1.15, w: 3.6, h: 4.4 },
-    { z: -63.65, y: 1.05, w: 3.3, h: 4.1 },
-    { z: -62.85, y: 0.85, w: 3.0, h: 3.6 },
+  // Plane 0: compact threshold haze quad inside the far doorway (left half of atlas, u in [0, 0.5])
+  // Planes 1 & 2: two overhead golden dust-shaft planes (right half of atlas, u in [0.5, 1.0])
+  const planes: Array<{ z: number; y: number; w: number; h: number; u0: number; u1: number }> = [
+    { z: -65.35, y: -2.35, w: 1.55, h: 2.55, u0: 0.002, u1: 0.498 },
+    { z: -64.35, y: -0.50, w: 3.7, h: 5.4, u0: 0.502, u1: 0.998 },
+    { z: -63.05, y: -0.40, w: 3.3, h: 4.8, u0: 0.502, u1: 0.998 },
   ];
 
   const positions: number[] = [];
@@ -99,7 +58,6 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   for (const p of planes) {
     const hw = p.w * 0.5;
     const hh = p.h * 0.5;
-    // Quad facing +Z (DoubleSide shader handles both directions smoothly via abs(dot))
     positions.push(
       -hw, p.y - hh, p.z,
        hw, p.y - hh, p.z,
@@ -107,7 +65,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       -hw, p.y + hh, p.z,
     );
     for (let i = 0; i < 4; i++) normals.push(0, 0, 1);
-    uvs.push(0, 0, 1, 0, 1, 1, 0, 1);
+    uvs.push(p.u0, 0, p.u1, 0, p.u1, 1, p.u0, 1);
     indices.push(
       vertOffset + 0, vertOffset + 1, vertOffset + 2,
       vertOffset + 0, vertOffset + 2, vertOffset + 3,
@@ -123,17 +81,11 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
 
-  const mat = new THREE.ShaderMaterial({
+  const mat = new THREE.MeshBasicMaterial({
     name: 'bridge_lit_air_glow_mat',
-    vertexShader: BRIDGE_AIR_VERT,
-    fragmentShader: BRIDGE_AIR_FRAG,
-    uniforms: {
-      uTimeS: { value: 0 },
-      uSeed: { value: (seed % 1000) * 0.137 },
-      uIntensity: { value: 0 },
-      uOpacity: { value: 0.52 },
-    },
+    color: 0xffffff,
     transparent: true,
+    opacity: 0,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
@@ -143,6 +95,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   mesh.name = 'bridge_lit_air_glow';
   mesh.renderOrder = 3;
   mesh.frustumCulled = false;
+  mesh.visible = false;
   mesh.userData = {
     isStandIn: true,
     standin: true,
@@ -152,17 +105,66 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
     lightGroup: 'fires',
   };
 
+  let disposed = false;
+  let loadedTex: THREE.Texture | null = null;
+  let lastTimeS = 0;
+  let lastIntensity = 0;
+  const seedPhase = (seed % 1000) * 0.137;
+
+  const applyOpacity = (): void => {
+    const clamped = Math.max(0, Math.min(1.5, lastIntensity));
+    if (clamped <= 0.001 || !loadedTex) {
+      mat.opacity = 0;
+      mesh.visible = false;
+      return;
+    }
+    const wisp = 0.94 + 0.06 * Math.sin(lastTimeS * 0.63 + seedPhase);
+    mat.opacity = 0.34 * clamped * wisp;
+    mesh.visible = true;
+  };
+
   const update = (timeS: number, fireIntensity01: number): void => {
-    const clamped = Math.max(0, Math.min(1.5, fireIntensity01));
-    mat.uniforms.uTimeS.value = timeS;
-    mat.uniforms.uIntensity.value = clamped;
-    mesh.visible = clamped > 0.001;
+    lastTimeS = timeS;
+    lastIntensity = fireIntensity01;
+    applyOpacity();
+  };
+
+  const loadAsset = async (): Promise<boolean> => {
+    if (disposed) return false;
+    if (loadedTex) return true;
+    if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+    let tex: THREE.Texture;
+    try {
+      tex = await loadAirTexture(BRIDGE_LIT_AIR_ASSET_URL);
+    } catch {
+      return false;
+    }
+    if (disposed) {
+      tex.dispose();
+      return false;
+    }
+    loadedTex = tex;
+    mat.map = tex;
+    mat.needsUpdate = true;
+    mesh.userData = {
+      ...mesh.userData,
+      isStandIn: false,
+      standin: false,
+    };
+    applyOpacity();
+    return true;
   };
 
   return {
     mesh,
     update,
+    loadAsset,
     dispose: () => {
+      disposed = true;
+      if (loadedTex) {
+        loadedTex.dispose();
+        loadedTex = null;
+      }
       geo.dispose();
       mat.dispose();
     },

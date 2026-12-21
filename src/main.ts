@@ -4,14 +4,17 @@
 // Reading test views (blockout): ?view=msg-bright, ?view=msg-dark.
 import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
+import { notifySessionFrame, yieldNextFrame } from './core/frameYield';
 import { realNowMs } from './core/realtime';
 import { frameInterface } from './capture/interface';
 import { PRESETS, TIERS, repair } from './capture/presets';
+import { detectKingsLightFlag, setKingsLightTier } from './world/gallery/kings/lod';
 import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
 import { bindDesktopControls } from './ui/desktop-controls';
+import { whyNoEnterVr } from './ui/xr-why';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -20,6 +23,37 @@ const loadingView = document.getElementById('loading');
 const clearLoading = () => { if (loadingView && loadingView.parentNode) loadingView.remove(); };
 const say = (text: string) => { if (note) { note.textContent = text; note.style.display = text ? 'block' : 'none'; } };
 
+// The line that says why there is no Enter VR button. It goes when the player starts to play, as the note does.
+let whyDismissed = false;
+function showWhyNoEnterVr(text: string): void {
+  if (whyDismissed || document.getElementById('xr-why')) return;
+  const line = document.createElement('div');
+  line.id = 'xr-why';
+  line.setAttribute('role', 'note');
+  line.textContent = text;
+  Object.assign(line.style, {
+    position: 'fixed',
+    right: '14px',
+    top: '14px',
+    zIndex: '20',
+    maxWidth: 'calc(100vw - 28px)',
+    boxSizing: 'border-box',
+    padding: '6px 10px',
+    background: 'rgba(20, 16, 12, 0.82)',
+    color: '#F6EFE0',
+    border: '1px solid rgba(246, 239, 224, 0.2)',
+    font: '13px/1.35 Georgia, "Times New Roman", serif',
+    textAlign: 'right',
+    pointerEvents: 'none',
+  });
+  document.body.appendChild(line);
+}
+function dismissWhyNoEnterVr(): void {
+  whyDismissed = true;
+  const line = document.getElementById('xr-why');
+  if (line && line.parentNode) line.remove();
+}
+
 async function attachWebXRButton(engine: Engine): Promise<void> {
   const nav = navigator as Navigator & {
     xr?: {
@@ -27,10 +61,12 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
       requestSession?: (mode: string, init?: Record<string, unknown>) => Promise<any>;
     };
   };
-  if (!nav.xr || typeof nav.xr.isSessionSupported !== 'function' || typeof nav.xr.requestSession !== 'function') return;
-  let supported = false;
-  try { supported = await nav.xr.isSessionSupported('immersive-vr'); } catch { return; }
-  if (!supported) return;
+  const hasXr = Boolean(nav.xr) && typeof nav.xr!.isSessionSupported === 'function' && typeof nav.xr!.requestSession === 'function';
+  let supported: boolean | null = null;
+  if (hasXr) { try { supported = Boolean(await nav.xr!.isSessionSupported!('immersive-vr')); } catch { supported = null; } }
+  // No button: the page says why, in one line at its top right, clear of the note at the bottom (src/ui/xr-why.ts).
+  const why = whyNoEnterVr({ secure: typeof isSecureContext === 'boolean' ? isSecureContext : true, hasXr, supported });
+  if (why) { showWhyNoEnterVr(why); return; }
 
   const btn = document.createElement('button');
   btn.id = 'xr-enter';
@@ -71,9 +107,13 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
       engine.beginSession();
       engine.renderer.setAnimationLoop((time: number, frame?: unknown) => {
         const sample = readSessionSample(frame, engine.renderer.xr.getReferenceSpace(), session);
-        if (!sample) return;
+        if (!sample) {
+          notifySessionFrame();
+          return;
+        }
         engine.stepSession(sample, time);
         engine.drawSession(sample);
+        notifySessionFrame();
       });
     } catch (err) {
       console.info('[xr] unable to start immersive-vr session:', err);
@@ -89,6 +129,7 @@ async function start() {
   const sceneKind = repair('scene', q.get('scene'), SCENES, 'blockout') as SceneKind;
   const preset = repair('preset', q.get('preset'), PRESETS, PRESETS[0]);
   const tier = repair('tier', q.get('tier'), TIERS, 'rough') as any;
+  setKingsLightTier(detectKingsLightFlag(q));
   let seed = config.seed;
   if (q.get('seed') !== null) {
     const n = Number(q.get('seed'));
@@ -232,8 +273,11 @@ async function start() {
       say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · Q drops held tool');
     }
     bindDesktopControls(engine.renderer.domElement, window, held, {
-      dismissNote: () => { if (noteUp) { noteUp = false; say(''); } },
-      use: () => { engine.interactBlockout(); },
+      dismissNote: () => { if (noteUp) { noteUp = false; say(''); } dismissWhyNoEnterVr(); },
+      use: () => {
+        engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
+        engine.interactBlockout();
+      },
       drop: () => { engine.dropHeldBlockout(); },
       look: (dx, dy) => {
         yawDelta -= dx * 0.0025;
@@ -243,6 +287,35 @@ async function start() {
   }
 
   let drawn = 0, shownAt = 0;
+  let campGateOpen = !(mode === 'live' && engine.blockout);
+  const gl2 = engine.renderer.getContext() as WebGL2RenderingContext;
+  const hasFence = typeof gl2.fenceSync === 'function' && typeof gl2.getSyncParameter === 'function';
+  let liveSync: WebGLSync | null = null;
+  const isGpuBusy = (): boolean => {
+    if (!liveSync) return false;
+    const status = gl2.getSyncParameter(liveSync, gl2.SYNC_STATUS);
+    if (status === gl2.SIGNALED || status === null) {
+      gl2.deleteSync(liveSync);
+      liveSync = null;
+      return false;
+    }
+    return true;
+  };
+  const drawDesktopLivePaced = (): void => {
+    engine.drawDesktopLive(false);
+    if (hasFence) {
+      if (liveSync) gl2.deleteSync(liveSync);
+      liveSync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl2.flush();
+    }
+  };
+  const waitGpuIdle = (): Promise<void> => new Promise((resolve) => {
+    const poll = () => {
+      if (!isGpuBusy()) resolve();
+      else void yieldNextFrame().then(poll);
+    };
+    void yieldNextFrame().then(poll);
+  });
   const loop = () => {
     requestAnimationFrame(loop);
     if (engine.renderer.xr.isPresenting) return;
@@ -255,6 +328,9 @@ async function start() {
       const r = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
       const t = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0);
       const run = held.has('ShiftLeft') || held.has('ShiftRight');
+      if (f !== 0 || r !== 0 || t !== 0 || yawDelta !== 0 || pitchDelta !== 0) {
+        engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
+      }
       if (ticks > 0 || yawDelta !== 0 || pitchDelta !== 0) {
         engine.stepBlockoutLive({ forward: f, right: r, turn: t, run, yawDelta, pitchDelta }, ticks);
         yawDelta = 0;
@@ -264,9 +340,39 @@ async function start() {
       engine.stepBlockoutAutopilot(ticks);
     }
 
-    if (mode === 'live') engine.drawDesktopLive(false);
-    else engine.drawLive(false);
-    if (drawn === 0) clearLoading();
+    if (!campGateOpen) {
+      if (drawn === 0) {
+        drawDesktopLivePaced();
+        drawn++;
+        void engine.blockout!.firstCampReady.then(() => {
+          // Let queued GPU frames drain under #loading before revealing (Ruling 538ba).
+          void waitGpuIdle().then(() => {
+            drawDesktopLivePaced();
+            drawn++;
+            return waitGpuIdle();
+          }).then(() => {
+            campGateOpen = true;
+            clearLoading();
+            void yieldNextFrame().then(() => {
+              setTimeout(() => {
+                engine.blockout?.startPrefetchChain();
+              }, 0);
+            });
+          });
+        });
+      }
+      return;
+    }
+
+    if (mode === 'live') {
+      if (isGpuBusy()) return;
+      drawDesktopLivePaced();
+    } else {
+      engine.drawLive(false);
+    }
+    if (drawn === 0) {
+      clearLoading();
+    }
     drawn++;
     if (stats && now - shownAt > 1000) {
       const s = engine.blockout?.stats ?? { triangles: 0, meshes: 0 };

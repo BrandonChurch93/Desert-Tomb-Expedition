@@ -14,7 +14,6 @@
 
 import * as THREE from 'three';
 import { isPartStandIn, resolveObjectPartId, syncStandInFlags } from '../../parts/register';
-import { CAMP_MAP_TABLE } from '../camp/spec';
 import { TREASURY_PEDESTAL } from '../treasury/spec';
 import { BURIAL_DAIS } from '../burial/spec';
 import {
@@ -28,7 +27,7 @@ export type WorldDressingPropId = Exclude<TombPropId, 'brush'>;
 export interface WorldPropPlacement {
   readonly id: string;
   readonly propId: WorldDressingPropId;
-  readonly area: 'camp' | 'treasury' | 'burial';
+  readonly area: 'treasury' | 'burial';
   readonly surface: string;
   /** World-space position where the prop's Y=0 base rests flush on the supporting flat surface. */
   readonly position: readonly [number, number, number];
@@ -38,20 +37,6 @@ export interface WorldPropPlacement {
   readonly scale: number;
 }
 
-const DEG2RAD = Math.PI / 180;
-
-/** Computes a world-space point on the top surface of CAMP_MAP_TABLE from local table offsets. */
-function campMapTableSurface(localX: number, localZ: number): readonly [number, number, number] {
-  const [tx, ty, tz] = CAMP_MAP_TABLE.centre;
-  const topY = ty + CAMP_MAP_TABLE.size[1] * 0.5; // -0.450 m
-  const yaw = CAMP_MAP_TABLE.turnYDeg * DEG2RAD;
-  const c = Math.cos(yaw);
-  const s = Math.sin(yaw);
-  const wx = tx + localX * c + localZ * s;
-  const wz = tz - localX * s + localZ * c;
-  return [Number(wx.toFixed(4)), Number(topY.toFixed(4)), Number(wz.toFixed(4))];
-}
-
 const TREASURY_FLOOR_Y = -3.5;
 const TREASURY_PEDESTAL_TOP_Y = Number(
   (TREASURY_PEDESTAL.baseCentre[1] + TREASURY_PEDESTAL.height).toFixed(4),
@@ -59,17 +44,6 @@ const TREASURY_PEDESTAL_TOP_Y = Number(
 const BURIAL_DAIS_TOP_Y = BURIAL_DAIS.platformTopY; // -3.0 m
 
 export const WORLD_PROP_PLACEMENTS: readonly WorldPropPlacement[] = [
-  // Area 1 — Dig Camp: clear right-front pocket of the folding map table (clear of left book/scroll & back oil lamp)
-  {
-    id: 'camp_map_table_journal_lantern',
-    propId: 'camp_journal_lantern',
-    area: 'camp',
-    surface: 'camp.map_table.top',
-    position: campMapTableSurface(0.14, 0.15),
-    rotationY: CAMP_MAP_TABLE.turnYDeg * DEG2RAD - 0.15,
-    scale: 1.0,
-  },
-
   // Area 4a — Treasury: pedestal ledge corner + open limestone floor pockets
   {
     id: 'treasury_pedestal_scarab',

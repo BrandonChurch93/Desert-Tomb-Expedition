@@ -163,11 +163,31 @@ function isBrightArea(areaId: string): boolean {
   return areaId === '1' || areaId === '2';
 }
 
+export interface LiveInteractOptions {
+  /**
+   * Returns true when every `escape` deferred asset is loaded and ready. When false, attempting
+   * `lift_mask` waits visibly instead of entering `escape_burial_start` with missing escape assets.
+   */
+  canStartEscape?: () => boolean;
+  /** Optional hook invoked when `lift_mask` is held waiting for `escape` assets (e.g. to ensure load). */
+  onEscapeBlocked?: () => void;
+  /**
+   * Returns true once `camp_open_crate.glb` has settled (Ruling 505m(2)). While false, pressing the
+   * take key does nothing for tools still at `camp_crate`.
+   */
+  canTakeCampCrateTools?: () => boolean;
+}
+
 /**
  * A press that picks up or uses: the nearest thing in reach is taken, or the torch is lit at the camp's lamp,
  * or the door seal is tried. With a hand, reach is measured from the hand and the thing goes to that hand.
  */
-export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand): { action: string; detail: string } {
+export function interactLive(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  by?: LiveHand,
+  opts?: LiveInteractOptions,
+): { action: string; detail: string } {
   const s = sim.state;
   const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
   const isBright = isBrightArea(s.areaId);
@@ -178,6 +198,9 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
     let bestDist = by ? HAND_REACH_M : 3.2;
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
+      if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
+        continue;
+      }
       const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
@@ -198,6 +221,20 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
       if (bestId === 'mask' && s.tools.inventory.mask.location === 'sarcophagus') {
         if (s.mechanisms.sarcophagusLidOpenProgress < 0.85) {
           // Lid is still shut; fall through to sarcophagus unlock / lid push below.
+        } else if (opts?.canStartEscape && !opts.canStartEscape()) {
+          opts.onEscapeBlocked?.();
+          s.tools.doorSealMessages = [{
+            thing: 'mask',
+            kind: 'take',
+            text: 'Escape route settling — hold a moment',
+            worldPosition: [pos[0], pos[1] + n.eyeHeightM - 0.35, pos[2] - 0.9],
+            atReadingDistance: true,
+            strongShadow: true,
+            style: MESSAGE_VISUAL_STYLE,
+            walkerDistanceM: 0.9,
+            opacity: 1,
+          }];
+          return { action: 'lift_mask_waiting', detail: 'Waiting for escape assets before starting collapse' };
         } else {
           sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
           s.tools.doorSealMessages = [];
@@ -368,7 +405,23 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
         return { action: 'push_sarcophagus_lid', detail: 'Pushed open sarcophagus lid' };
       }
       if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
+        if (opts?.canStartEscape && !opts.canStartEscape()) {
+          opts.onEscapeBlocked?.();
+          s.tools.doorSealMessages = [{
+            thing: 'mask',
+            kind: 'take',
+            text: 'Escape route settling — hold a moment',
+            worldPosition: [pos[0], pos[1] + n.eyeHeightM - 0.35, pos[2] - 0.9],
+            atReadingDistance: true,
+            strongShadow: true,
+            style: MESSAGE_VISUAL_STYLE,
+            walkerDistanceM: 0.9,
+            opacity: 1,
+          }];
+          return { action: 'lift_mask_waiting', detail: 'Waiting for escape assets before starting collapse' };
+        }
         sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
+        s.tools.doorSealMessages = [];
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
         return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
       }
@@ -379,7 +432,8 @@ export function interactLive(sim: WalkSimulation, n: LiveNumbers, by?: LiveHand)
 }
 
 /** World-space prompts for live E actions in the same style as the camp pickups. */
-export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number): WorldMessagePlacement[] {
+export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
+  if (inSession) return [];
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
   const m = state.mechanisms;

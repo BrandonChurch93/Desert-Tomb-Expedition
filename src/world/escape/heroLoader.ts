@@ -14,7 +14,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ESCAPE_AREA_ID, ESCAPE_UNIT } from './spec';
 import { setEscapeSandGrowth } from './sandGrowth';
 import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
+import { shapeDoorwayMasonry, finishDoorwayMasonry } from './doorwayMasonry';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
+import { acquireSharedKing2Assets } from '../gallery/kings/loader';
+import { isKingsLightTierActive, registerKingLod } from '../gallery/kings/lod';
+import type { EscapeStagedMapUploadQueue } from './stagedMapUpload';
 
 export type EscapeHeroAssetId =
   | 'fractured_lintels'
@@ -26,6 +30,22 @@ export type EscapeHeroAssetId =
   | 'toppling_column';
 
 export const ESCAPE_HERO_BASE_URL = '/assets/escape';
+
+/** Full asset URLs for `escape.doorway-at-the-end-of-the-gallery` (loaded via ESCAPE_HERO_SPECS.doorway_frame). */
+export const ESCAPE_DOORWAY_FRAME_ASSET_URLS = [
+  '/assets/escape/doorway_frame.glb',
+  '/assets/escape/maps/doorway_frame_albedo.png',
+  '/assets/escape/maps/doorway_frame_normal.png',
+  '/assets/escape/maps/doorway_frame_orm.png',
+] as const;
+
+/** Full asset URLs for `escape.broken-lintel-pieces-over-the-blocked-doorway` (loaded via ESCAPE_HERO_SPECS.fractured_lintels). */
+export const ESCAPE_FRACTURED_LINTELS_ASSET_URLS = [
+  '/assets/escape/fractured_lintels.glb',
+  '/assets/escape/maps/fractured_lintels_albedo.png',
+  '/assets/escape/maps/fractured_lintels_normal.png',
+  '/assets/escape/maps/fractured_lintels_orm.png',
+] as const;
 
 export interface EscapeHeroAssetSpec {
   readonly id: EscapeHeroAssetId;
@@ -155,6 +175,11 @@ async function loadPbrTexture(
   colorSpace: THREE.ColorSpace,
 ): Promise<THREE.Texture> {
   const tex = await loader.loadAsync(url);
+  const img = tex.image as { width?: number; height?: number } | undefined;
+  if (!img || !(img.width && img.width > 0 && img.height && img.height > 0)) {
+    tex.dispose();
+    throw new Error(`[escape.hero] texture decoded empty/invalid: ${url}`);
+  }
   tex.colorSpace = colorSpace;
   tex.flipY = false;
   tex.wrapS = THREE.ClampToEdgeWrapping;
@@ -212,6 +237,7 @@ export async function loadEscapeHeroAsset(
   baseUrl: string = ESCAPE_HERO_BASE_URL,
   gltfLoader: GLTFLoader = new GLTFLoader(),
   texLoader: THREE.TextureLoader = new THREE.TextureLoader(),
+  stagedQueue?: EscapeStagedMapUploadQueue,
 ): Promise<LoadedEscapeHeroAsset> {
   const [gltf, albedo, normal, orm] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`),
@@ -241,20 +267,50 @@ export async function loadEscapeHeroAsset(
     geom.setAttribute('uv1', geom.attributes.uv);
   }
 
+  const fallbacks = stagedQueue ? stagedQueue.getFallbackTextures() : null;
   const material = new THREE.MeshStandardMaterial({
     name: `escape_hero_${spec.id}_pbr`,
-    map: albedo,
-    normalMap: normal,
+    map: fallbacks ? fallbacks.albedo : albedo,
+    normalMap: fallbacks ? fallbacks.normal : normal,
     normalScale: new THREE.Vector2(1.0, 1.0),
-    aoMap: orm,
+    aoMap: fallbacks ? fallbacks.orm : orm,
     aoMapIntensity: 0.85,
-    roughnessMap: orm,
+    roughnessMap: fallbacks ? fallbacks.orm : orm,
     roughness: 1.0,
-    metalnessMap: orm,
+    metalnessMap: fallbacks ? fallbacks.orm : orm,
     metalness: 1.0,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0.0,
   });
+
+  if (stagedQueue) {
+    stagedQueue.enqueue({
+      id: `escape/maps/${spec.id}_albedo`,
+      texture: albedo,
+      apply: () => {
+        material.map = albedo;
+        material.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: `escape/maps/${spec.id}_normal`,
+      texture: normal,
+      apply: () => {
+        material.normalMap = normal;
+        material.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: `escape/maps/${spec.id}_orm`,
+      texture: orm,
+      apply: () => {
+        material.aoMap = orm;
+        material.roughnessMap = orm;
+        material.metalnessMap = orm;
+        material.needsUpdate = true;
+      },
+    });
+  }
 
   return {
     spec,
@@ -293,6 +349,283 @@ export function applyEscapeHeroAsset(
     };
   };
 
+/**
+ * Adds subtle upward-bounced warm torchlight rim catches on the lower edges and
+ * grazing silhouettes of mid-air falling stone chunks (s12) so they integrate
+ * into the torchlit collapse instead of reading stark against the ceiling void.
+ * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
+ */
+function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v7';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying float vFbWorldY;
+varying vec3 vFbWorldNormal;
+varying vec3 vFbLocalPos;
+varying float vFbFloorBounce;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vFbLocalPos = transformed;
+vec4 fbLocalPos = vec4(transformed, 1.0);
+vec3 fbLocalNorm = objectNormal;
+#ifdef USE_INSTANCING
+  fbLocalPos = instanceMatrix * fbLocalPos;
+  fbLocalNorm = mat3(instanceMatrix) * fbLocalNorm;
+#endif
+vec4 fbWorldPos = modelMatrix * fbLocalPos;
+vFbWorldY = fbWorldPos.y;
+vec3 fbWn = normalize(mat3(modelMatrix) * fbLocalNorm);
+vFbWorldNormal = fbWn;
+float fbFloorMask = 1.0 - smoothstep(-1.75, -1.20, fbWorldPos.y);
+vFbFloorBounce = fbFloorMask * (1.0 - smoothstep(0.10, 0.68, fbWn.y));`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying float vFbWorldY;
+varying vec3 vFbWorldNormal;
+varying vec3 vFbLocalPos;
+varying float vFbFloorBounce;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+// Enhance the painted blue ceiling plaster face on falling chunks with weathered lapis-indigo,
+// antique gold 5-pointed tomb stars, pale limestone fracture cracks, and collapse dust (SR3 12).
+float fbBlueFace = smoothstep(0.025, 0.12, diffuseColor.b - max(diffuseColor.r, diffuseColor.g * 0.94));
+float fbStarMask = 0.0;
+if (fbBlueFace > 0.01) {
+  vec2 fbP = vFbLocalPos.xz;
+  vec2 fbGrid = fbP * 2.65;
+  float fbRow = floor(fbGrid.y);
+  fbGrid.x += mod(fbRow, 2.0) * 0.5;
+  vec2 fbCell = fract(fbGrid) - 0.5;
+  float fbRad = length(fbCell);
+  float fbAng = atan(fbCell.y, fbCell.x) + 1.5707963;
+  float fbStarR = 0.165 + 0.095 * cos(fbAng * 5.0);
+  float fbEdge = max(0.02, fwidth(fbRad) * 1.35);
+  fbStarMask = (1.0 - smoothstep(fbStarR - fbEdge, fbStarR + fbEdge, fbRad)) * fbBlueFace;
+
+  // Cheap analytic fracture fissures & chipped plaster patches exposing raw pale limestone
+  float fbW = sin(fbP.x * 6.5 + fbP.y * 4.2) * 0.16 + cos(fbP.x * 13.0 - fbP.y * 11.5) * 0.06;
+  float fbCrackA = abs(fbP.x * 0.85 + fbP.y * 0.52 + fbW - 0.06);
+  float fbCrackB = abs(fbP.x * 0.42 - fbP.y * 0.91 + fbW * 0.8 + 0.11);
+  float fbCrackLine = max(1.0 - smoothstep(0.008, 0.028, fbCrackA), 1.0 - smoothstep(0.008, 0.025, fbCrackB));
+  float fbChipPatch = smoothstep(0.66, 0.84, 0.5 + 0.5 * sin(fbP.x * 9.2 - fbP.y * 7.8) * cos(fbP.x * 5.4 + fbP.y * 10.6));
+  float fbDust = 0.5 + 0.5 * sin(fbP.x * 4.8 + fbP.y * 6.1 + 1.2);
+  float fbExposedStone = clamp(max(fbCrackLine * 0.92, fbChipPatch * 0.72), 0.0, 1.0) * fbBlueFace;
+
+  vec3 fbLapis = vec3(0.044, 0.092, 0.235) * (0.76 + 0.55 * diffuseColor.b);
+  fbLapis = mix(fbLapis, vec3(0.28, 0.23, 0.17), fbDust * 0.24);
+  vec3 fbGoldStar = vec3(0.80, 0.58, 0.18);
+  vec3 fbPaleStone = vec3(0.56, 0.46, 0.33) * (0.85 + 0.25 * fbDust);
+  vec3 fbCrackDark = vec3(0.14, 0.10, 0.07);
+
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbLapis, fbBlueFace * 0.84);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbGoldStar, fbStarMask * (1.0 - fbExposedStone * 0.85) * 0.88);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbPaleStone, fbExposedStone * 0.88);
+  // Thin dark shadow core inside the sharpest fracture lines
+  float fbCoreCrack = max(1.0 - smoothstep(0.003, 0.011, fbCrackA), 1.0 - smoothstep(0.003, 0.010, fbCrackB)) * fbBlueFace;
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbCrackDark, fbCoreCrack * 0.75);
+  fbStarMask *= (1.0 - fbExposedStone);
+}
+// Broken limestone side & underside faces: stepped sedimentary strata, cross-bedding fracture seams, crushed-limestone bevel dust, and soot-darkened mortar crevices
+float fbSideFace = 1.0 - fbBlueFace;
+if (fbSideFace > 0.01) {
+  float fbWarp = sin(vFbLocalPos.x * 7.5 + vFbLocalPos.z * 6.2) * 0.35 + cos(vFbLocalPos.x * 16.0 - vFbLocalPos.z * 14.0) * 0.14;
+  float fbStrata = 0.5 + 0.5 * sin(vFbLocalPos.y * 24.0 + fbWarp * 3.8);
+  float fbFineBed = 0.5 + 0.5 * sin(vFbLocalPos.y * 56.0 - fbWarp * 5.2);
+  float fbCrackDist1 = abs(vFbLocalPos.x * 0.62 - vFbLocalPos.y * 0.78 + fbWarp * 0.24 - 0.08);
+  float fbCrackDist2 = abs(vFbLocalPos.z * 0.74 + vFbLocalPos.y * 0.67 - fbWarp * 0.19 + 0.05);
+  float fbCrackMin = min(fbCrackDist1, fbCrackDist2);
+  float fbSideCrack = 1.0 - smoothstep(0.010, 0.036, fbCrackMin);
+  float fbCrackDust = smoothstep(0.022, 0.055, fbCrackMin) * (1.0 - smoothstep(0.055, 0.115, fbCrackMin));
+  float fbSideTone = 0.84 + 0.18 * fbStrata + 0.07 * fbFineBed;
+  vec3 fbSideCol = diffuseColor.rgb * fbSideTone;
+  fbSideCol = mix(fbSideCol, vec3(0.20, 0.12, 0.06), (1.0 - fbStrata) * 0.34);
+  fbSideCol = mix(fbSideCol, vec3(0.62, 0.51, 0.36), fbCrackDust * 0.28);
+  fbSideCol = mix(fbSideCol, vec3(0.11, 0.065, 0.032), fbSideCrack * 0.64);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace * 0.88);
+}`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+float fbMidAir = smoothstep(-1.45, 0.35, vFbWorldY);
+if (fbMidAir > 0.001) {
+  float fbDown = smoothstep(-0.14, -0.78, vFbWorldNormal.y);
+  float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.4);
+  float fbRimCatch = fbMidAir * (fbDown * 0.58 + fbFresnel * (0.30 + 0.70 * fbDown));
+  vec3 fbWarmTorch = vec3(0.145, 0.072, 0.020);
+  totalEmissiveRadiance += fbWarmTorch * (vec3(0.35) + diffuseColor.rgb * 0.65) * fbRimCatch;
+}
+if (vFbFloorBounce > 0.001) {
+  totalEmissiveRadiance += vec3(0.088, 0.050, 0.017) * (vec3(0.30) + diffuseColor.rgb * 0.70) * vFbFloorBounce;
+}
+if (fbStarMask > 0.01) {
+  totalEmissiveRadiance += vec3(0.085, 0.056, 0.013) * fbStarMask;
+}`,
+      );
+  };
+  m.needsUpdate = true;
+}
+
+/**
+ * Enriches the hero toppling/fallen gallery column (`toppling_column.glb`) in s12 with
+ * warm gilded-ochre sandstone tone, painted Egyptian polychrome capital/collar bands
+ * (lapis, crimson, antique gold) locked in object space, and warm torchlight rim catches
+ * matching the flanking Gallery of Kings columns (SR3 12 Escape Inside B).
+ * 0 extra draw calls, triangles, or textures.
+ */
+function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v8';
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vTcLocalPos;
+varying float vTcLowerBounce;
+varying float vTcCapBounce;
+varying float vTcUpDust;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vTcLocalPos = transformed;
+{
+  vec3 tcWn = normalize(mat3(modelMatrix) * objectNormal);
+  float tcLowerShaft = 1.0 - smoothstep(0.15, 2.15, transformed.y);
+  float tcDustFace = clamp(0.48 - tcWn.y * 0.52, 0.0, 1.0);
+  vTcLowerBounce = tcLowerShaft * (0.42 + 0.58 * tcDustFace);
+  float tcUpperCap = smoothstep(2.15, 2.55, transformed.y);
+  float tcUnderFace = clamp(0.32 - tcWn.y * 0.78, 0.0, 1.0);
+  vTcCapBounce = tcUpperCap * tcUnderFace;
+  vTcUpDust = smoothstep(0.22, 0.88, tcWn.y);
+}`,
+      );
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vTcLocalPos;
+varying float vTcLowerBounce;
+varying float vTcCapBounce;
+varying float vTcUpDust;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+// Warm gilded-ochre shaft matching the flanking torchlit Gallery of Kings columns
+float tcLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+float tcMaxC = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+float tcMinC = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+float tcDesat = 1.0 - smoothstep(0.03, 0.16, tcMaxC - tcMinC);
+vec3 tcWarmSand = diffuseColor.rgb * vec3(1.20, 0.98, 0.66);
+// Ground bleached/chalky pale limestone and smooth break-face texels into weathered ochre sandstone
+float tcBleach = smoothstep(0.18, 0.44, tcLum) * (0.55 + 0.45 * tcDesat);
+tcWarmSand = mix(tcWarmSand, vec3(0.30, 0.19, 0.09), tcBleach * 0.80);
+// Fractured limestone cleavage striations and stress-crack crevices on the snapped shaft break face
+float tcShaftBreak = (1.0 - smoothstep(1.88, 2.02, vTcLocalPos.y)) * smoothstep(0.22, 0.56, tcLum);
+float tcCleav = 0.5 + 0.5 * sin(vTcLocalPos.y * 19.0 + vTcLocalPos.x * 13.0 + sin(vTcLocalPos.z * 11.0) * 1.4);
+float tcCrack = smoothstep(0.90, 0.99, abs(sin(vTcLocalPos.x * 9.5 - vTcLocalPos.y * 7.2 + vTcLocalPos.z * 8.4)));
+vec3 tcBreakTint = mix(vec3(0.21, 0.13, 0.06), vec3(0.38, 0.25, 0.12), tcCleav);
+tcBreakTint = mix(tcBreakTint, vec3(0.10, 0.06, 0.025), tcCrack * 0.72);
+tcWarmSand = mix(tcWarmSand, tcBreakTint, tcShaftBreak * 0.76);
+// Object-space axial painted Egyptian capital: neck collar (1.94..2.40), lotus bell (2.40..2.74), abacus (2.74..3.25)
+float tcY = vTcLocalPos.y;
+float tcAng = atan(vTcLocalPos.z, vTcLocalPos.x);
+float tcPetalWave = cos(tcAng * 12.0);
+float tcPetal = 0.5 + 0.5 * tcPetalWave;
+float tcGroove = smoothstep(0.18, 0.0, abs(tcPetalWave));
+float tcBandCollar = smoothstep(1.94, 2.02, tcY) * (1.0 - smoothstep(2.36, 2.42, tcY));
+float tcBandBell = smoothstep(2.36, 2.44, tcY) * (1.0 - smoothstep(2.70, 2.76, tcY));
+float tcBandAbacus = smoothstep(2.70, 2.78, tcY) * (1.0 - smoothstep(3.16, 3.24, tcY));
+float tcBandBase = smoothstep(0.04, 0.14, tcY) * (1.0 - smoothstep(0.46, 0.58, tcY));
+float tcDustBreak = clamp(tcLum * 1.25, 0.30, 0.78);
+vec3 tcGold = vec3(0.62, 0.41, 0.10) * tcDustBreak;
+vec3 tcCrimson = vec3(0.44, 0.12, 0.06) * tcDustBreak;
+vec3 tcLapis = vec3(0.05, 0.14, 0.32) * tcDustBreak;
+vec3 tcTurq = vec3(0.08, 0.31, 0.26) * tcDustBreak;
+vec3 tcBronzeGroove = vec3(0.16, 0.10, 0.04) * tcDustBreak;
+// Lotus bell: crisp lapis & gold fluted petals with dark bronze-umber grooves (no muddy lavender blend)
+vec3 tcBellColor = mix(tcLapis, tcGold, smoothstep(0.32, 0.68, tcPetal));
+tcBellColor = mix(tcBellColor, tcBronzeGroove, tcGroove * 0.65);
+vec3 tcAbacusColor = mix(tcCrimson, tcGold, smoothstep(0.35, 0.78, tcPetal));
+vec3 tcCollarColor = mix(tcGold, mix(tcCrimson, tcTurq, step(0.5, fract(tcY * 6.0))), step(0.45, fract(tcY * 11.0)));
+vec3 tcBaseColor = mix(tcTurq, tcGold, smoothstep(0.4, 0.7, tcPetal));
+diffuseColor.rgb = mix(diffuseColor.rgb, tcWarmSand, 0.88);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * 0.88);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcAbacusColor, tcBandAbacus * 0.78);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.78);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);
+// Carved architectural fillet recesses and gilded trim lips framing the collar, lotus bell, and star abacus
+float tcSeam1 = 1.0 - smoothstep(0.012, 0.036, abs(tcY - 1.98));
+float tcSeam2 = 1.0 - smoothstep(0.012, 0.036, abs(tcY - 2.39));
+float tcSeam3 = 1.0 - smoothstep(0.014, 0.040, abs(tcY - 2.73));
+float tcFilletDark = clamp(tcSeam1 + tcSeam2 + tcSeam3, 0.0, 1.0);
+float tcLip1 = 1.0 - smoothstep(0.010, 0.030, abs(tcY - 2.025));
+float tcLip2 = 1.0 - smoothstep(0.010, 0.030, abs(tcY - 2.435));
+float tcLip3 = 1.0 - smoothstep(0.012, 0.034, abs(tcY - 2.775));
+float tcFilletGold = clamp(tcLip1 + tcLip2 + tcLip3, 0.0, 1.0);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.08, 0.045, 0.018), tcFilletDark * 0.72);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcGold * 1.18, tcFilletGold * 0.52);
+// Fine settled golden collapse dust on upward-facing capital ledges, fluted grooves, and broken shaft bevels
+float tcDustGrain = 0.5 + 0.5 * sin(vTcLocalPos.x * 29.0 + vTcLocalPos.z * 23.0) * cos(tcY * 37.0 - vTcLocalPos.x * 17.0);
+float tcSettleMask = clamp(vTcUpDust * (0.42 + 0.34 * tcDustGrain) + tcGroove * (tcBandBell + tcBandAbacus) * 0.22 * vTcUpDust, 0.0, 0.62) * (1.0 - tcShaftBreak * 0.55);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.44, 0.31, 0.15), tcSettleMask * 0.62);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+roughnessFactor = max(roughnessFactor, 0.78);`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+float tcFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.8);
+totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.rgb * 0.65) * tcFresnel
+  + vec3(0.135, 0.078, 0.026) * (vec3(0.28) + diffuseColor.rgb * 0.72) * vTcLowerBounce
+  + vec3(0.085, 0.044, 0.012) * (vec3(0.26) + diffuseColor.rgb * 0.74) * vTcCapBounce;`,
+      );
+  };
+  m.needsUpdate = true;
+}
+
+/**
+ * Strips the interior Gallery->Key Room doorway cluster (z in [-70.96, -70.15]) from
+ * doorway_frame.glb so it never protrudes in front of Gallery Hall's real end_wall.glb
+ * doorway as flat yellow jamb blocks, while leaving the Tomb Front doorway cluster
+ * (z in [-0.50, +0.68]) untouched.
+ */
+function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.attributes.position as THREE.BufferAttribute | undefined;
+  if (!pos) return;
+  const idx = geometry.getIndex();
+  if (idx) {
+    const arr = idx.array;
+    const kept: number[] = [];
+    for (let i = 0; i < arr.length; i += 3) {
+      const a = arr[i];
+      const b = arr[i + 1];
+      const c = arr[i + 2];
+      if (pos.getZ(a) < -40.0 || pos.getZ(b) < -40.0 || pos.getZ(c) < -40.0) continue;
+      kept.push(a, b, c);
+    }
+    if (kept.length !== arr.length) {
+      geometry.setIndex(kept);
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    }
+  }
+}
+
   switch (loaded.spec.id) {
     case 'fractured_lintels':
       targets.brokenLintelsMesh.geometry = loaded.geometry;
@@ -300,6 +633,7 @@ export function applyEscapeHeroAsset(
       tagHero(targets.brokenLintelsMesh);
       break;
     case 'falling_blocks':
+      finishFallingBlocks(loaded.material);
       targets.ceilingChunksMesh.geometry = loaded.geometry;
       targets.ceilingChunksMesh.material = loaded.material;
       tagHero(targets.ceilingChunksMesh);
@@ -308,6 +642,8 @@ export function applyEscapeHeroAsset(
       tagHero(targets.rubbleBlocksMesh);
       break;
     case 'doorway_masonry':
+      shapeDoorwayMasonry(loaded.geometry);
+      finishDoorwayMasonry(loaded.material);
       targets.doorwayHeapMesh.geometry = loaded.geometry;
       targets.doorwayHeapMesh.material = loaded.material;
       tagHero(targets.doorwayHeapMesh);
@@ -322,6 +658,9 @@ export function applyEscapeHeroAsset(
       break;
     case 'broken_pillar_drums':
     case 'doorway_frame': {
+      if (loaded.spec.id === 'doorway_frame') {
+        stripInteriorDoorwayFrame(loaded.geometry);
+      }
       const name = `escape_hero_${loaded.spec.id}`;
       const existing = targets.group.getObjectByName(name);
       if (existing) targets.group.remove(existing);
@@ -334,6 +673,7 @@ export function applyEscapeHeroAsset(
       break;
     }
     case 'toppling_column': {
+      finishTopplingColumn(loaded.material);
       if (targets.fallingKingMesh) {
         targets.fallingKingMesh.geometry = loaded.geometry;
         targets.fallingKingMesh.material = loaded.material;
@@ -360,7 +700,11 @@ export function applyEscapeHeroAsset(
  */
 export async function upgradeEscapeUnitInBrowser(
   targets: EscapeHeroTargets,
-  options: { baseUrl?: string; isDisposed?: () => boolean } = {},
+  options: {
+    baseUrl?: string;
+    isDisposed?: () => boolean;
+    stagedQueue?: EscapeStagedMapUploadQueue;
+  } = {},
 ): Promise<LoadedEscapeHeroAsset[]> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return [];
@@ -371,7 +715,7 @@ export async function upgradeEscapeUnitInBrowser(
 
   const results = await Promise.all(
     ESCAPE_HERO_SPECS.map((spec) =>
-      loadEscapeHeroAsset(spec, baseUrl, gltfLoader, texLoader).catch((err) => {
+      loadEscapeHeroAsset(spec, baseUrl, gltfLoader, texLoader, options.stagedQueue).catch((err) => {
         console.warn(`[escape.heroLoader] failed to load ${spec.id}:`, err);
         return null;
       }),
@@ -387,5 +731,345 @@ export async function upgradeEscapeUnitInBrowser(
   for (const item of loaded) {
     applyEscapeHeroAsset(targets, item);
   }
+
+  // quality3 trial 137: upgrade escape_fallen_king from the plain stone toppling_column stub to
+  // the real Blender-sculpted King 2 (ram-horned king with jewelled scale robe, P12 / SR3 12 Escape Inside B),
+  // laid face-up across the aisle with crown on screen-left (local -X) and feet on screen-right (local +X).
+  if (targets.fallenKingMesh) {
+    const fallenKing = await loadFallenKingHeroAsset(gltfLoader, texLoader).catch((err) => {
+      console.warn('[escape.heroLoader] failed to load King 2 for escape_fallen_king:', err);
+      return null;
+    });
+    if (fallenKing) {
+      if (options.isDisposed?.()) {
+        fallenKing.dispose();
+      } else {
+        targets.fallenKingMesh.geometry = fallenKing.geometry;
+        targets.fallenKingMesh.material = fallenKing.material;
+        targets.fallenKingMesh.castShadow = false;
+        targets.fallenKingMesh.renderOrder = 1;
+        await attachFallenKingWaistBreak(
+          targets.fallenKingMesh,
+          baseUrl,
+          gltfLoader,
+          texLoader,
+          fallenKing.disposeCallbacks,
+          options.isDisposed,
+          options.stagedQueue,
+        ).catch((err) => {
+          console.warn('[escape.heroLoader] failed to load fallen_king_waist_break GLB:', err);
+        });
+        if (fallenKing.lowGeometry) {
+          targets.fallenKingMesh.updateWorldMatrix(true, false);
+          const worldCenter = new THREE.Vector3();
+          targets.fallenKingMesh.getWorldPosition(worldCenter);
+          const unregister = registerKingLod({
+            id: 'escape_fallen_king',
+            mesh: targets.fallenKingMesh,
+            fullGeom: fallenKing.geometry,
+            lowGeom: fallenKing.lowGeometry,
+            worldCenter: [worldCenter.x, worldCenter.y, worldCenter.z],
+            switchToFullM: 13.0,
+            switchToLowM: 14.5,
+          });
+          fallenKing.disposeCallbacks.push(unregister);
+        }
+        loaded.push(fallenKing as unknown as LoadedEscapeHeroAsset);
+      }
+    }
+  }
+
   return loaded;
+}
+
+const FALLEN_KING_SPEC: EscapeHeroAssetSpec = {
+  id: 'toppling_column',
+  glb: 'king2/king2.glb',
+  albedo: 'king2/king2_albedo.webp',
+  normal: 'king2/king2_normal.webp',
+  orm: 'king2/king2_orm.webp',
+};
+
+function buildFallenKingGeometry(
+  sourceGeom: THREE.BufferGeometry,
+  centerOverride?: readonly [number, number, number],
+): { geom: THREE.BufferGeometry; center: readonly [number, number, number] } {
+  const geom = sourceGeom.clone();
+  geom.computeBoundingBox();
+  const bb = geom.boundingBox!;
+  const cx = centerOverride ? centerOverride[0] : 0.5 * (bb.min.x + bb.max.x);
+  const cy = centerOverride ? centerOverride[1] : 0.5 * (bb.min.y + bb.max.y);
+  const cz = centerOverride ? centerOverride[2] : 0.5 * (bb.min.z + bb.max.z);
+  // Center king_right2 (standing +Y, front facing -X), flip front to +X, then lay +Y->-X and front +X->+Y (face-up)
+  geom.translate(-cx, -cy, -cz);
+  geom.rotateY(Math.PI);
+  geom.rotateZ(Math.PI * 0.5);
+  // Slight roll toward camera so face, lapis beard, ram horns & scale robe read cleanly above the sand flood
+  geom.rotateX(-0.14);
+  geom.translate(0, 0.36, 0);
+
+  // Strip buried underside triangles AND carve the jagged broken-open waist fracture (SR3 12 Escape Inside B)
+  // around x = -0.22 (mid-waist/lower torso, unobstructed in front of the scorpion claws)
+  const posAttr = geom.getAttribute('position');
+  const idxAttr = geom.getIndex();
+  if (posAttr && idxAttr) {
+    const kept: number[] = [];
+    const arr = idxAttr.array;
+    const minVisibleY = 0.12;
+    for (let i = 0; i < arr.length; i += 3) {
+      const a = arr[i];
+      const b = arr[i + 1];
+      const c = arr[i + 2];
+      const ay = posAttr.getY(a);
+      const by = posAttr.getY(b);
+      const cyPos = posAttr.getY(c);
+      if (ay < minVisibleY && by < minVisibleY && cyPos < minVisibleY) continue;
+      const mx = (posAttr.getX(a) + posAttr.getX(b) + posAttr.getX(c)) / 3;
+      const my = (ay + by + cyPos) / 3;
+      const mz = (posAttr.getZ(a) + posAttr.getZ(b) + posAttr.getZ(c)) / 3;
+      // Jagged V-notch torso/waist fracture opening across the unobstructed jewelled scale robe
+      // (x around -0.52, camera-facing +Z & top +Y above the sand flood), plus matching north-flank (-Z)
+      // waist fracture kept below the raised forearm (my < 0.46) so the arm & scroll stay 100% intact.
+      const angle = Math.atan2(my - 0.34, mz);
+      const jag = 0.042 * Math.sin(angle * 7.0 + 0.5) + 0.024 * Math.cos(angle * 13.0 - 0.3);
+      const topBias = Math.max(0, Math.min(1, (my - 0.32) / 0.36));
+      const halfWidth = (0.05 + 0.11 * topBias) + jag;
+      if (my > 0.32 && mz > -0.10 && Math.abs(mx - (-0.52)) < halfWidth) {
+        continue;
+      }
+      if (my > 0.24 && my < 0.48 && mz <= -0.05 && Math.abs(mx - (-0.18)) < (0.14 + jag * 0.65)) {
+        continue;
+      }
+      kept.push(a, b, c);
+    }
+    geom.setIndex(kept);
+  }
+
+  geom.computeBoundingBox();
+  geom.computeBoundingSphere();
+
+  if (geom.attributes.uv && !geom.attributes.uv1) {
+    geom.setAttribute('uv1', geom.attributes.uv);
+  }
+  return { geom, center: [cx, cy, cz] };
+}
+
+async function loadFallenKingHeroAsset(
+  gltfLoader: GLTFLoader,
+  texLoader: THREE.TextureLoader,
+): Promise<{
+  spec: EscapeHeroAssetSpec;
+  geometry: THREE.BufferGeometry;
+  lowGeometry: THREE.BufferGeometry | null;
+  material: THREE.Material;
+  disposeCallbacks: Array<() => void>;
+  dispose: () => void;
+}> {
+  const kingsBase = '/assets/gallery/kings';
+  const useLightKing = isKingsLightTierActive();
+  const [sharedKing2, roughGltf] = await Promise.all([
+    acquireSharedKing2Assets(kingsBase, gltfLoader, texLoader),
+    useLightKing
+      ? Promise.resolve(null)
+      : gltfLoader.loadAsync(`${kingsBase}/king2/king2_rough.glb`).catch((err) => {
+          console.warn('[escape.heroLoader] rough LOD load failed for escape_fallen_king:', err);
+          return null;
+        }),
+  ]);
+  const { gltf, albedo, orm } = sharedKing2;
+
+  let sourceGeom: THREE.BufferGeometry | null = null;
+  gltf.scene.traverse((obj) => {
+    if (!sourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
+      sourceGeom = obj.geometry;
+    }
+  });
+  if (!sourceGeom) {
+    sharedKing2.release();
+    throw new Error('[escape.heroLoader] no mesh geometry found in king2/king2.glb');
+  }
+
+  const { geom, center } = buildFallenKingGeometry(sourceGeom);
+
+  let lowGeometry: THREE.BufferGeometry | null = null;
+  if (roughGltf) {
+    let roughSourceGeom: THREE.BufferGeometry | null = null;
+    roughGltf.scene.traverse((obj) => {
+      if (!roughSourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
+        roughSourceGeom = obj.geometry;
+      }
+    });
+    if (roughSourceGeom) {
+      lowGeometry = buildFallenKingGeometry(roughSourceGeom, center).geom;
+    }
+  }
+
+  const material = new THREE.MeshPhongMaterial({
+    name: 'escape_fallen_king2_phong',
+    map: albedo,
+    aoMap: orm,
+    aoMapIntensity: 0.85,
+    specular: new THREE.Color(0x9a7a38),
+    shininess: 52,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+
+  const disposeCallbacks: Array<() => void> = [];
+  return {
+    spec: FALLEN_KING_SPEC,
+    geometry: geom,
+    lowGeometry,
+    material,
+    disposeCallbacks,
+    dispose: () => {
+      for (const fn of disposeCallbacks) fn();
+      geom.dispose();
+      lowGeometry?.dispose();
+      material.dispose();
+      sharedKing2.release();
+    },
+  };
+}
+
+export const FALLEN_KING_WAIST_BREAK_ASSETS = {
+  glb: '/assets/escape/fallen_king_waist_break.glb',
+  albedo: '/assets/escape/maps/fallen_king_waist_break_albedo.png',
+  normal: '/assets/escape/maps/fallen_king_waist_break_normal.png',
+  orm: '/assets/escape/maps/fallen_king_waist_break_orm.png',
+} as const;
+
+/**
+ * Attaches the Blender-sculpted, Cycles-baked hollow waist fracture cavity and fractured
+ * gilded/lapis/crimson enamel shell shards (`fallen_king_waist_break.glb` + PBR maps,
+ * built by `pipeline/blender/escape/build_fallen_king_waist_break.py`) as a single draw call.
+ */
+async function attachFallenKingWaistBreak(
+  fallenKingMesh: THREE.Mesh,
+  baseUrl: string,
+  gltfLoader: GLTFLoader,
+  texLoader: THREE.TextureLoader,
+  disposeCallbacks: Array<() => void>,
+  isDisposed?: () => boolean,
+  stagedQueue?: EscapeStagedMapUploadQueue,
+): Promise<void> {
+  const assetUrl = (canonical: string): string =>
+    baseUrl === ESCAPE_HERO_BASE_URL
+      ? canonical
+      : `${baseUrl}/${canonical.replace(/^\/assets\/escape\//, '')}`;
+  const [gltf, albedo, normal, orm] = await Promise.all([
+    gltfLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.glb)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.albedo)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.normal)),
+    texLoader.loadAsync(assetUrl(FALLEN_KING_WAIST_BREAK_ASSETS.orm)),
+  ]);
+
+  if (isDisposed?.()) {
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+    return;
+  }
+
+  let sourceGeom: THREE.BufferGeometry | null = null;
+  gltf.scene.traverse((obj) => {
+    if (!sourceGeom && obj instanceof THREE.Mesh && obj.geometry) {
+      sourceGeom = obj.geometry;
+    }
+  });
+  if (!sourceGeom) {
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+    return;
+  }
+
+  const geom = (sourceGeom as THREE.BufferGeometry).clone();
+  const uvAttr = geom.getAttribute('uv');
+  if (uvAttr && !geom.getAttribute('uv1')) {
+    geom.setAttribute('uv1', uvAttr.clone());
+  }
+
+  albedo.colorSpace = THREE.SRGBColorSpace;
+  albedo.flipY = false;
+  albedo.needsUpdate = true;
+  normal.colorSpace = THREE.NoColorSpace;
+  normal.flipY = false;
+  normal.needsUpdate = true;
+  orm.colorSpace = THREE.NoColorSpace;
+  orm.flipY = false;
+  orm.needsUpdate = true;
+
+  const fallbacks = stagedQueue ? stagedQueue.getFallbackTextures() : null;
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'escape_fallen_king_waist_break_pbr',
+    map: fallbacks ? fallbacks.albedo : albedo,
+    normalMap: fallbacks ? fallbacks.normal : normal,
+    normalScale: new THREE.Vector2(1.0, 1.0),
+    aoMap: fallbacks ? fallbacks.orm : orm,
+    aoMapIntensity: 0.9,
+    roughnessMap: fallbacks ? fallbacks.orm : orm,
+    roughness: 1.0,
+    metalnessMap: fallbacks ? fallbacks.orm : orm,
+    metalness: 1.0,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
+  });
+
+  if (stagedQueue) {
+    stagedQueue.enqueue({
+      id: 'escape/maps/fallen_king_waist_break_albedo',
+      texture: albedo,
+      apply: () => {
+        mat.map = albedo;
+        mat.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: 'escape/maps/fallen_king_waist_break_normal',
+      texture: normal,
+      apply: () => {
+        mat.normalMap = normal;
+        mat.needsUpdate = true;
+      },
+    });
+    stagedQueue.enqueue({
+      id: 'escape/maps/fallen_king_waist_break_orm',
+      texture: orm,
+      apply: () => {
+        mat.aoMap = orm;
+        mat.roughnessMap = orm;
+        mat.metalnessMap = orm;
+        mat.needsUpdate = true;
+      },
+    });
+  }
+
+  const existing = fallenKingMesh.getObjectByName('escape_fallen_king_waist_break');
+  if (existing) fallenKingMesh.remove(existing);
+
+  const breakMesh = new THREE.Mesh(geom, mat);
+  breakMesh.name = 'escape_fallen_king_waist_break';
+  breakMesh.castShadow = false;
+  breakMesh.receiveShadow = true;
+  breakMesh.renderOrder = 1;
+  const partId = 'escape.king-lying-broken-across-the-aisle';
+  const standIn = isPartStandIn(partId);
+  breakMesh.userData = {
+    isStandIn: standIn,
+    standin: standIn,
+    partId,
+    unit: ESCAPE_UNIT,
+    areaId: ESCAPE_AREA_ID,
+  };
+
+  fallenKingMesh.add(breakMesh);
+  disposeCallbacks.push(() => {
+    fallenKingMesh.remove(breakMesh);
+    geom.dispose();
+    mat.dispose();
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+  });
 }

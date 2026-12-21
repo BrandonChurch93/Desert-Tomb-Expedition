@@ -303,12 +303,38 @@ describe('bridge_keyroom: putting the parts on the key room', () => {
       expect(unit.meshes.find((x) => x.name === name)!.parent, name).toBeNull();
       expect(unit.group.getObjectByName(name), name).toBeUndefined();
     }
-    expect([...applied.swapped].sort()).toEqual(['keyroom_bronze_spikes', 'keyroom_spiked_slab']);
+    expect([...applied.swapped].sort()).toEqual([
+      'keyroom_bronze_spikes',
+      'keyroom_door_entry',
+      'keyroom_door_exit',
+      'keyroom_spiked_slab',
+    ]);
     expect([...applied.added].sort()).toEqual(
       [BK_KEYROOM_NODES.shell, BK_KEYROOM_NODES.doorframes, BK_KEYROOM_NODES.pedestal].sort(),
     );
     expect(slab.geometry).toBe((m.getObjectByName(BK_KEYROOM_NODES.slab) as THREE.Mesh).geometry);
     expect(spikes.geometry).toBe((m.getObjectByName(BK_KEYROOM_NODES.spike) as THREE.Mesh).geometry);
+    const doorEntry = unit.meshes.find((x) => x.name === 'keyroom_door_entry') as THREE.Mesh;
+    const doorExit = unit.meshes.find((x) => x.name === 'keyroom_door_exit') as THREE.Mesh;
+    expect(doorEntry.geometry).toBe((m.getObjectByName(BK_KEYROOM_NODES.doorEntry) as THREE.Mesh).geometry);
+    expect(doorExit.geometry).toBe((m.getObjectByName(BK_KEYROOM_NODES.doorExit) as THREE.Mesh).geometry);
+    expect(doorEntry.userData.isStandIn).toBe(false);
+    expect(doorEntry.userData.standin).toBe(false);
+    expect(doorEntry.userData.blenderMade).toBe(true);
+    expect(doorEntry.userData.partId).toBe('keyroom.plain-stone-slab-doors-of-the-key-room');
+    expect(doorExit.userData.isStandIn).toBe(false);
+    expect(doorExit.userData.standin).toBe(false);
+    expect(doorExit.userData.blenderMade).toBe(true);
+    expect(doorExit.userData.partId).toBe('keyroom.plain-stone-slab-doors-of-the-key-room');
+    // slab door drop / reopen moving behaviour is unchanged after the swap
+    const entryOpenY = doorEntry.position.y;
+    const exitOpenY = doorExit.position.y;
+    unit.setDoorDrop(1, 0.5);
+    expect(doorEntry.position.y).toBeLessThan(entryOpenY);
+    expect(doorExit.position.y).toBeLessThan(exitOpenY);
+    unit.setDoorsShut(false, false);
+    expect(doorEntry.position.y).toBeCloseTo(entryOpenY, 6);
+    expect(doorExit.position.y).toBeCloseTo(exitOpenY, 6);
     expect(spikes.count).toBe(before.count); // the 45 places and lengths are the unit's own
     // the slab still comes down as a whole
     unit.setCeilingHeight(-1.2);

@@ -82,13 +82,14 @@ if (has('--start')) {
 }
 
 const record = shortRecord(ROOT, { command: `gate ${args.join(' ')}`.trim() });
-const counts = Object.fromEntries(['PASS', 'FAIL', 'LOOK', 'WARN', 'NOTE'].map((k) => [k, L.count(k)]));
+const counts = Object.fromEntries(['PASS', 'FAIL', 'LOOK', 'WARN', 'NOTE', 'UNKNOWN'].map((k) => [k, L.count(k)]));
 const ok = L.ok;
 const verdict = ok
   ? (counts.LOOK ? `no line fails; ${counts.LOOK} line(s) for the lead to confirm (LOOK)` : 'no line fails')
   : `${counts.FAIL} line(s) fail`;
 const head = `npm run gate, ${title}: ${record.when}, commit ${record.commit}${record.workingTreeClean ? '' : ' with changes not committed'}, machine ${record.machine.host} (${record.machine.processors} processors): ${verdict}`;
-const tail = [`${counts.PASS} PASS, ${counts.FAIL} FAIL, ${counts.LOOK} LOOK, ${counts.WARN} WARN, ${counts.NOTE} NOTE.`, ...extra, ...L.managerLines];
+const unknownPart = counts.UNKNOWN ? `, ${counts.UNKNOWN} UNKNOWN` : '';
+const tail = [`${counts.PASS} PASS, ${counts.FAIL} FAIL, ${counts.LOOK} LOOK, ${counts.WARN} WARN, ${counts.NOTE} NOTE${unknownPart}.`, ...extra, ...L.managerLines];
 const text = [head, ...L.lines.map(formatLine), ...tail].join('\n') + '\n';
 
 const out = join(ROOT, 'out', 'work', 'gates');

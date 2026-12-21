@@ -11,7 +11,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BRIDGE_SOLIDS } from '../bridge/spec';
 import { KEYROOM_DOORS, KEYROOM_GEAR_RECESS } from '../keyroom/spec';
 import { createExitSlab } from '../keyroom/exitSlab';
+import { createPillarsDoorLeaf } from '../pillars/farDoorSlab';
 import { PILLARS_BRAZIERS, PILLARS_FAR_DOOR } from '../pillars/spec';
+import { loadSharedTombKeyGlb } from '../../hands/heroLoader';
 
 export type MechanismAssetId =
   | 'gilded_tomb_door'
@@ -84,15 +86,11 @@ export interface MechanismLoaderOptions {
 
 const DEFAULT_COUNTERWEIGHT_REST_Y = -2.9;
 
-function resolveAssetBaseUrl(override?: string): string {
+export const DEFAULT_MECHANISMS_BASE_URL = '/assets/mechanisms/';
+
+export function resolveAssetBaseUrl(override?: string): string {
   if (override) return override.endsWith('/') ? override : `${override}/`;
-  const envBase =
-    typeof import.meta !== 'undefined' &&
-    typeof (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL === 'string'
-      ? (import.meta as { env?: { BASE_URL?: string } }).env!.BASE_URL!
-      : '/';
-  const normalized = envBase.endsWith('/') ? envBase : `${envBase}/`;
-  return `${normalized}assets/mechanisms/`;
+  return DEFAULT_MECHANISMS_BASE_URL;
 }
 
 function sanitizeHeroObject(root: THREE.Object3D, tagPrefix: string): void {
@@ -120,15 +118,23 @@ function sanitizeHeroObject(root: THREE.Object3D, tagPrefix: string): void {
  * inherit its exact position, rotation, and `.visible` toggle (e.g., key pickup or sliding doors)
  * without rendering the replaced primitive geometry.
  */
-function makeMeshNonDrawingProxy(mesh: THREE.Mesh, disposables: THREE.Material[]): void {
+function makeMeshNonDrawingProxy(
+  mesh: THREE.Mesh,
+  disposables: { materials: THREE.Material[]; geometries?: THREE.BufferGeometry[] },
+): void {
   const proxyMat = new THREE.MeshBasicMaterial({
     colorWrite: false,
     depthWrite: false,
     transparent: true,
     opacity: 0,
   });
-  disposables.push(proxyMat);
+  disposables.materials.push(proxyMat);
   mesh.material = proxyMat;
+  if (disposables.geometries) {
+    const emptyGeo = new THREE.BufferGeometry();
+    disposables.geometries.push(emptyGeo);
+    mesh.geometry = emptyGeo;
+  }
   mesh.castShadow = false;
   mesh.receiveShadow = false;
 }
@@ -140,41 +146,48 @@ function mountGildedDoors(
 ): number {
   let count = 0;
 
-  // 1. Pillars monumental double far door (sliding left/right pivots)
+  // 1. Pillars monumental double far door (sliding left/right pivots — carved sandstone twin slabs matching S04)
   if (targets.pillarsRoot) {
     const leftPivot = targets.pillarsRoot.getObjectByName('pillars_far_door_left_pivot');
     const rightPivot = targets.pillarsRoot.getObjectByName('pillars_far_door_right_pivot');
+    const [leafW, leafH, leafD] = PILLARS_FAR_DOOR.leafSize;
+    const sealRelY = PILLARS_FAR_DOOR.sealCentre[1] - PILLARS_FAR_DOOR.leafLeftCentre[1];
+    const sealRadius = PILLARS_FAR_DOOR.sealDiameter * 0.5;
 
-    if (leftPivot) {
+    if (leftPivot && !leftPivot.userData.bakedDoorLeafLoaded) {
       for (const child of leftPivot.children) {
         if (child.name === 'pillars_far_door_left_leaf' || child.name === 'hero_gilded_tomb_door_pillars_left') {
           child.visible = false;
         }
       }
-      const leftLeaf = doorTemplate.clone(true);
+      const slabL = createPillarsDoorLeaf(leafW, leafH, leafD, sealRelY, sealRadius);
+      const leftLeaf = slabL.group;
       leftLeaf.name = 'hero_gilded_tomb_door_pillars_left';
       leftLeaf.position.set(0, 0, 0);
       leftLeaf.scale.set(1, 1, 1);
       sanitizeHeroObject(leftLeaf, 'hero_door_left');
       leftPivot.add(leftLeaf);
       disposables.objects.push(leftLeaf);
+      disposables.cleanups.push(() => slabL.dispose());
       count++;
     }
 
-    if (rightPivot) {
+    if (rightPivot && !rightPivot.userData.bakedDoorLeafLoaded) {
       for (const child of rightPivot.children) {
         if (child.name === 'pillars_far_door_right_leaf' || child.name === 'hero_gilded_tomb_door_pillars_right') {
           child.visible = false;
         }
       }
-      const rightLeaf = doorTemplate.clone(true);
+      const slabR = createPillarsDoorLeaf(leafW, leafH, leafD, sealRelY, sealRadius);
+      const rightLeaf = slabR.group;
       rightLeaf.name = 'hero_gilded_tomb_door_pillars_right';
       rightLeaf.position.set(0, 0, 0);
-      // Mirror on X so inner meeting edge solar-ray relief & ring pulls face symmetrically inward
+      // Mirror on X so inner meeting seam & carved seal halo face symmetrically inward
       rightLeaf.scale.set(-1, 1, 1);
       sanitizeHeroObject(rightLeaf, 'hero_door_right');
       rightPivot.add(rightLeaf);
       disposables.objects.push(rightLeaf);
+      disposables.cleanups.push(() => slabR.dispose());
       count++;
     }
   }
@@ -218,23 +231,39 @@ function mountGildedDoors(
         if (cfg.meshName === 'keyroom_door_exit') {
           // Keep the existing transform, depth recess, panel seal and travel. Only the visible leaf changes.
           const previous = {
-            material: standIn.material, castShadow: standIn.castShadow, receiveShadow: standIn.receiveShadow,
+            geometry: standIn.geometry,
+            material: standIn.material,
+            castShadow: standIn.castShadow,
+            receiveShadow: standIn.receiveShadow,
           };
           const slab = createExitSlab(cfg.spec.width * KEYROOM_PANEL_SEAL_FACTOR, cfg.spec.height,
             cfg.spec.depth * KEYROOM_DEPTH_CLEARANCE);
-          makeMeshNonDrawingProxy(standIn, disposables.materials);
+          const proxyGeos: THREE.BufferGeometry[] = [];
+          makeMeshNonDrawingProxy(standIn, { materials: disposables.materials, geometries: proxyGeos });
           slab.mesh.name = cfg.tag;
           slab.mesh.position.z = cfg.zRecess;
           standIn.add(slab.mesh);
           disposables.objects.push(slab.mesh);
           disposables.cleanups.push(() => {
             Object.assign(standIn, previous);
+            for (const g of proxyGeos) g.dispose();
             slab.dispose();
           });
           count++;
           continue;
         }
-        makeMeshNonDrawingProxy(standIn, disposables.materials);
+        const prevEntry = {
+          geometry: standIn.geometry,
+          material: standIn.material,
+          castShadow: standIn.castShadow,
+          receiveShadow: standIn.receiveShadow,
+        };
+        const entryProxyGeos: THREE.BufferGeometry[] = [];
+        makeMeshNonDrawingProxy(standIn, { materials: disposables.materials, geometries: entryProxyGeos });
+        disposables.cleanups.push(() => {
+          Object.assign(standIn, prevEntry);
+          for (const g of entryProxyGeos) g.dispose();
+        });
         const leaf = doorTemplate.clone(true);
         leaf.name = cfg.tag;
         // Scale to canonical panel width (canonW = 1.4 m) with a slight seal margin so the
@@ -330,8 +359,16 @@ function mountTombKey(
   const standInKey = targets.keyroomRoot.getObjectByName('keyroom_bronze_key');
   if (!(standInKey instanceof THREE.Mesh)) return 0;
 
-  makeMeshNonDrawingProxy(standInKey, disposables.materials);
+  makeMeshNonDrawingProxy(standInKey, { materials: disposables.materials });
+  standInKey.geometry.setDrawRange(0, 0);
   const heroKey = keyTemplate.clone(true);
+  heroKey.traverse((obj) => {
+    if (obj instanceof THREE.Mesh && obj.geometry instanceof THREE.BufferGeometry) {
+      // Isolate pedestal key geometry from the shared tomb_key.glb template so Key Room
+      // vertex-color polishing cannot mutate the held key's BufferGeometry (Ruling 538hk).
+      obj.geometry = obj.geometry.clone();
+    }
+  });
   heroKey.name = 'hero_tomb_key';
   heroKey.position.set(0, 0, 0);
   heroKey.scale.set(1, 1, 1);
@@ -348,7 +385,8 @@ function mountStandingBraziers(
 ): number {
   let count = 0;
 
-  // 1. Pillars ceremonial tripod braziers flanking the far gilded door
+  // 1. Pillars ceremonial tripod braziers flanking the far door:
+  // Not present in S04; hide both stand-in and tripod meshes while keeping the two far door-area lights active.
   if (targets.pillarsRoot) {
     const standIn = targets.pillarsRoot.getObjectByName('pillars_braziers_standin');
     if (standIn) standIn.visible = false;
@@ -359,6 +397,7 @@ function mountStandingBraziers(
       inst.position.set(br.basePos[0], br.basePos[1], br.basePos[2]);
       inst.scale.set(1, 1, 1);
       sanitizeHeroObject(inst, inst.name);
+      inst.visible = false;
       targets.pillarsRoot.add(inst);
       disposables.objects.push(inst);
       count++;
@@ -402,12 +441,14 @@ export async function loadAndAttachHeroMechanisms(
 ): Promise<MechanismLoadResult> {
   const baseUrl = resolveAssetBaseUrl(options.baseUrl);
   const gltfLoader = new GLTFLoader();
-  const loadGlb =
-    options.loadGlb ??
-    (async (url: string): Promise<THREE.Object3D> => {
-      const gltf = await gltfLoader.loadAsync(url);
-      return gltf.scene;
-    });
+  const loadGlb = (url: string, id: MechanismAssetId): Promise<THREE.Object3D> => {
+    if (options.loadGlb) return options.loadGlb(url);
+    return (
+      id === 'tomb_key'
+        ? loadSharedTombKeyGlb(url, gltfLoader)
+        : gltfLoader.loadAsync(url)
+    ).then((gltf) => gltf.scene);
+  };
 
   const loaded: MechanismAssetId[] = [];
   const failed: MechanismAssetId[] = [];
@@ -430,7 +471,7 @@ export async function loadAndAttachHeroMechanisms(
     ids.map(async (id) => {
       const url = `${baseUrl}${MECHANISM_ASSETS[id].filename}`;
       try {
-        const scene = await loadGlb(url);
+        const scene = await loadGlb(url, id);
         return { id, scene, ok: true as const };
       } catch (err) {
         console.warn(`[mechanisms] Failed to load ${url}; keeping primitive stand-in.`, err);

@@ -65,6 +65,7 @@ export class Lines {
   note(text) { return this.add('NOTE', text); }
   warn(text) { return this.add('WARN', text); }
   look(text) { return this.add('LOOK', text); }
+  unknown(text) { return this.add('UNKNOWN', text); }
   manager(text) { const line = `FOR THE MANAGER: ${text}`; if (!this.managerLines.includes(line)) this.managerLines.push(line); return this; }
   take(result) { this.lines.push(...result.lines); for (const m of result.managerLines ?? []) if (!this.managerLines.includes(m)) this.managerLines.push(m); return this; }
   get ok() { return !this.lines.some((l) => l.kind === 'FAIL'); }

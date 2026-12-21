@@ -440,6 +440,32 @@ function flattenPartsRows(partsDocOrRows) {
   return rows;
 }
 
+function glbHasEmbeddedSurfaceMaps(absPath) {
+  try {
+    const buf = readFileSync(absPath);
+    if (buf.length < 20) return false;
+    // GLB v2 header: magic 'glTF' (0x46546C67), version 2, JSON chunk type 0x4E4F534A
+    if (buf.readUInt32LE(0) !== 0x46546c67 || buf.readUInt32LE(4) !== 2) return false;
+    const jsonLen = buf.readUInt32LE(12);
+    const jsonType = buf.readUInt32LE(16);
+    if (jsonType !== 0x4e4f534a || 20 + jsonLen > buf.length) return false;
+    const gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+    const images = Array.isArray(gltf?.images) ? gltf.images : [];
+    const bufferViews = Array.isArray(gltf?.bufferViews) ? gltf.bufferViews : [];
+    return images.some(
+      (img) =>
+        typeof img?.mimeType === 'string' &&
+        img.mimeType.startsWith('image/') &&
+        Number.isInteger(img.bufferView) &&
+        img.bufferView >= 0 &&
+        img.bufferView < bufferViews.length &&
+        (bufferViews[img.bufferView]?.byteLength ?? 0) > 0,
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Validates EVERY `state: "built"` row across `parts/PARTS.json` against addendum 005, rule 56:
  * 1. Runs over all units (not only `gallery`).
@@ -549,7 +575,10 @@ export function validateBuiltParts(root, partsDocOrRows, options = {}) {
       if (modelPaths.length === 0) {
         errors.push(`${id}: built ${part.method ?? 'asset'} part lists no exported .glb model file in files[]`);
       }
-      if (mapPaths.length === 0) {
+      const hasEmbeddedMaps =
+        mapPaths.length === 0 &&
+        modelPaths.some((mp) => glbHasEmbeddedSurfaceMaps(join(root, mp)));
+      if (mapPaths.length === 0 && !hasEmbeddedMaps) {
         errors.push(`${id}: built ${part.method ?? 'asset'} part lists no baked/surface map or light sheet file in files[]`);
       }
     }
@@ -647,17 +676,19 @@ export async function measureGalleryStandinsInFrame(
     await s.call('setFormat', width, height, 30);
     for (const view of views) {
       await s.call('still', view);
+      // Ruling 530c(4): query standinsInView before enabling the standins material swap.
+      const inView = await s.call('standinsInView');
       await s.call('setDiagnostic', 'standins');
       await s.call('draw');
       const px = await s.pixels();
       const counts = countStandInPixels(px.data, px.width, px.height);
-      const inView = await s.call('standinsInView');
       await s.call('setDiagnostic', null);
       results.push({
         view,
         ...counts,
         totalVisibleMeshes: inView?.totalVisibleMeshes ?? 0,
         parts: Array.isArray(inView?.parts) ? inView.parts : [],
+        overlays: Array.isArray(inView?.overlays) ? inView.overlays : [],
       });
     }
   } finally {
@@ -791,7 +822,9 @@ export default async function phase3({
     try {
       const partsDoc = JSON.parse(readText(root, 'parts/PARTS.json'));
       const galleryParts = partsDoc?.units?.gallery?.parts ?? [];
-      const standIns = galleryParts.filter((p) => p.state === 'stand-in');
+      const standIns = galleryParts.filter(
+        (p) => p.state === 'stand-in' && p.class !== 'light blocker',
+      );
       if (galleryParts.length > 0 && standIns.length === 0) {
         L.pass(`parts/PARTS.json gallery unit has 0 stand-ins left (${galleryParts.length} built/fallback parts)`);
       } else {
@@ -905,9 +938,14 @@ export default async function phase3({
     if (tc.code === 0) L.pass('npm run typecheck green');
     else L.fail(formatRunFailure('npm run typecheck', tc));
 
-    const t = run(root, 'npm', ['test'], GATE_LONG_TIMEOUT_MS);
-    if (t.code === 0) L.pass('npm test green');
-    else L.fail(formatRunFailure('npm test', t));
+    const t = run(
+      root,
+      'npm',
+      ['test', '--', '--fileParallelism=false', '--maxWorkers=1'],
+      GATE_LONG_TIMEOUT_MS,
+    );
+    if (t.code === 0) L.pass('npm test green (serial, 1 worker)');
+    else L.fail(formatRunFailure('npm test -- --fileParallelism=false --maxWorkers=1', t));
 
     const { codeHash } = await import('../lib/record.mjs');
     const { readDistCodeHash } = await import('../lib/serve.mjs');

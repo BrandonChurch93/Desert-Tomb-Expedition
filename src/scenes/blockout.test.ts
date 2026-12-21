@@ -4,12 +4,12 @@
 // and preserve exact floor heights and horizontal collision geometry.
 
 import { describe, it, expect } from 'vitest';
-import { Box3, Vector3 } from 'three';
+import { AdditiveBlending, BackSide, Box3, BufferGeometry, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Scene, Sprite, Vector3, type Material, type Object3D } from 'three';
 import config from '../../config/showcase.json';
 import { WalkSimulation, buildFullRouteScript } from '../walk/simulation';
 import { PILLARS_OPENINGS } from '../world/pillars/spec';
 import { ALL_UNIT_IDS, BlockoutScene } from './blockout';
-import { isPartStandIn, resolveObjectPartId } from '../parts/register';
+import { isDrawnAsStandIn, resolveObjectPartId } from '../parts/register';
 import { LAYOUT_AREAS, floorHeightAt, resolveHorizontalCollision } from './colliders';
 import { createInitialMechanismState, stepMechanisms } from './mechanisms';
 import { KEYROOM_SPIKED_CEILING } from '../world/keyroom';
@@ -29,7 +29,7 @@ describe('src/scenes/blockout.ts', () => {
       totalLayoutSolids += area.solids.length;
 
       for (const mesh of built.meshes) {
-        const expectedStandIn = isPartStandIn(resolveObjectPartId(mesh));
+        const expectedStandIn = isDrawnAsStandIn(mesh, resolveObjectPartId(mesh));
         expect(mesh.userData.standin).toBe(expectedStandIn);
         expect(mesh.userData.isStandIn).toBe(expectedStandIn);
       }
@@ -273,5 +273,131 @@ describe('src/scenes/blockout.ts', () => {
     expect(push().z).toBeLessThan(-7);
 
     blockout.dispose();
+  });
+
+  it('Ruling 530c: standins diagnostic restores every material reference and Object3D.visible identically, uses material.visible=false for additive overlays, and keeps standinsInView identical before/during/after', () => {
+    const blockout = new BlockoutScene(1);
+    try {
+      const cam = new PerspectiveCamera(55, 16 / 9, 0.1, 200);
+      cam.position.set(0, -1.85, -88);
+      cam.lookAt(0, -2.3, -95.5);
+      cam.updateMatrixWorld(true);
+
+      // Trigger one-time matrix-world init hooks (e.g. holder_treasury_entry duplicate bracket hide)
+      // before snapshotting so we strictly verify setStandInsDiagnostic mutates zero .visible flags.
+      blockout.root.updateMatrixWorld(true);
+
+      const visBefore = new Map<Object3D, boolean>();
+      const matBefore = new Map<Mesh | Sprite | Points, Material | Material[]>();
+      const additiveOverlayMeshes: Mesh[] = [];
+
+      blockout.root.traverse((obj) => {
+        visBefore.set(obj, obj.visible);
+        if (obj instanceof Mesh || obj instanceof Sprite || obj instanceof Points) {
+          matBefore.set(obj, obj.material);
+        }
+        if (obj instanceof Mesh && !Array.isArray(obj.material)) {
+          const m = obj.material;
+          if (m.transparent === true && m.depthWrite === false && m.blending === AdditiveBlending) {
+            additiveOverlayMeshes.push(obj);
+          }
+        }
+      });
+
+      expect(additiveOverlayMeshes.length).toBeGreaterThan(0);
+
+      const inViewBefore = blockout.standinsInView(cam);
+
+      blockout.setStandInsDiagnostic(true);
+
+      // No Object3D.visible may change while diagnostic is enabled.
+      blockout.root.traverse((obj) => {
+        expect(obj.visible, `${obj.type}:${obj.name} (parent=${obj.parent?.name})`).toBe(visBefore.get(obj));
+      });
+
+      // Every additive overlay mesh is swapped onto a non-drawing material (material.visible === false).
+      for (const m of additiveOverlayMeshes) {
+        expect(Array.isArray(m.material)).toBe(false);
+        expect((m.material as Material).visible).toBe(false);
+      }
+
+      // standinsInView count, parts, and overlays must be identical during diagnostic.
+      const inViewDuring = blockout.standinsInView(cam);
+      expect(inViewDuring.totalVisibleMeshes).toBe(inViewBefore.totalVisibleMeshes);
+      expect(inViewDuring.parts).toEqual(inViewBefore.parts);
+      expect(inViewDuring.overlays).toEqual(inViewBefore.overlays);
+
+      // Separate overlay-only ID pass must leave Object3D.visible untouched and restore cleanly.
+      const overlayPass = blockout.applyStandInIdMaterials({ overlaysOnly: true });
+      blockout.root.traverse((obj) => {
+        expect(obj.visible).toBe(visBefore.get(obj));
+      });
+      overlayPass.restore();
+
+      blockout.setStandInsDiagnostic(false);
+
+      // Every material reference and Object3D.visible must be restored identically.
+      blockout.root.traverse((obj) => {
+        expect(obj.visible).toBe(visBefore.get(obj));
+        if (obj instanceof Mesh || obj instanceof Sprite || obj instanceof Points) {
+          expect(obj.material).toBe(matBefore.get(obj));
+        }
+      });
+
+      const inViewAfter = blockout.standinsInView(cam);
+      expect(inViewAfter.totalVisibleMeshes).toBe(inViewBefore.totalVisibleMeshes);
+      expect(inViewAfter.parts).toEqual(inViewBefore.parts);
+      expect(inViewAfter.overlays).toEqual(inViewBefore.overlays);
+    } finally {
+      blockout.dispose();
+    }
+  });
+
+  it('blacks out scene-parented objects outside blockout.root during applyStandInIdMaterials({ scene }) without re-parenting', () => {
+    const blockout = new BlockoutScene(1);
+    const scene = new Scene();
+    scene.add(blockout.root);
+
+    const skyMat = new MeshBasicMaterial({ color: 0x000022, side: BackSide });
+    const skyDome = new Mesh(new BufferGeometry(), skyMat);
+    skyDome.name = 'test_escape_sky_dome';
+    const starMat = new PointsMaterial({ color: 0x88aaff, transparent: true, depthWrite: false, blending: AdditiveBlending });
+    const stars = new Points(new BufferGeometry(), starMat);
+    stars.name = 'test_escape_stars';
+    const cliffMat = new MeshBasicMaterial({ color: 0x112233 });
+    const cliff = new Mesh(new BufferGeometry(), cliffMat);
+    cliff.name = 'test_escape_cliff';
+    const lineMat = new LineBasicMaterial({ color: 0x000033 });
+    const line = new Line(new BufferGeometry(), lineMat);
+    line.name = 'test_scene_line';
+
+    scene.add(skyDome, stars, cliff, line);
+    try {
+      const pass = blockout.applyStandInIdMaterials({ scene });
+      // Every non-stand-in object outside root is blacked out (or hidden if additive non-occluding), never re-parented.
+      expect(skyDome.parent).toBe(scene);
+      expect((skyDome.material as MeshBasicMaterial).color.getHex()).toBe(0x000000);
+      expect((skyDome.material as MeshBasicMaterial).side).toBe(BackSide);
+      expect((cliff.material as MeshBasicMaterial).color.getHex()).toBe(0x000000);
+      expect((stars.material as PointsMaterial).visible).toBe(false);
+      expect((line.material as LineBasicMaterial).color.getHex()).toBe(0x000000);
+
+      pass.restore();
+      expect(skyDome.material).toBe(skyMat);
+      expect(stars.material).toBe(starMat);
+      expect(cliff.material).toBe(cliffMat);
+      expect(line.material).toBe(lineMat);
+      expect(skyDome.parent).toBe(scene);
+    } finally {
+      skyMat.dispose();
+      starMat.dispose();
+      cliffMat.dispose();
+      lineMat.dispose();
+      skyDome.geometry.dispose();
+      stars.geometry.dispose();
+      cliff.geometry.dispose();
+      line.geometry.dispose();
+      blockout.dispose();
+    }
   });
 });

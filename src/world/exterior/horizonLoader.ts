@@ -21,8 +21,8 @@ export const EXTERIOR_HORIZON_SPEC = {
 export const EXTERIOR_ATMOSPHERE_SPEC = {
   backgroundFallbackHex: 0xdca56c,
   fogColorHex: 0xdca56c,
-  fogNearM: 58,
-  fogFarM: 215,
+  fogNearM: 24,
+  fogFarM: 145,
   zenithColor: '#3f5a82',
   upperSkyColor: '#7688a1',
   midSkyColor: '#c99973',
@@ -94,6 +94,114 @@ function loadTexture(
   });
 }
 
+/**
+ * Computes area-weighted smooth vertex normals across co-located vertices (within 1 mm)
+ * without welding UVs or altering triangle topology. Eliminates harsh flat-shaded facets
+ * on split-vertex distant horizon mesas while preserving baked 2048px UV islands intact.
+ */
+export function smoothCoLocatedNormals(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  if (!pos || pos.count === 0) return;
+
+  const index = geometry.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(pos.count / 3);
+  if (triCount === 0) return;
+
+  const accum = new Map<string, [number, number, number]>();
+  const keys = new Array<string>(pos.count);
+  for (let i = 0; i < pos.count; i++) {
+    const k = `${Math.round(pos.getX(i) * 1000)},${Math.round(pos.getY(i) * 1000)},${Math.round(pos.getZ(i) * 1000)}`;
+    keys[i] = k;
+    if (!accum.has(k)) accum.set(k, [0, 0, 0]);
+  }
+
+  for (let t = 0; t < triCount; t++) {
+    const i0 = index ? index.getX(t * 3) : t * 3;
+    const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+
+    const ax = pos.getX(i0), ay = pos.getY(i0), az = pos.getZ(i0);
+    const e1x = pos.getX(i1) - ax, e1y = pos.getY(i1) - ay, e1z = pos.getZ(i1) - az;
+    const e2x = pos.getX(i2) - ax, e2y = pos.getY(i2) - ay, e2z = pos.getZ(i2) - az;
+
+    // Cross product magnitude is 2x triangle area -> area-weighted normal accumulation
+    const nx = e1y * e2z - e1z * e2y;
+    const ny = e1z * e2x - e1x * e2z;
+    const nz = e1x * e2y - e1y * e2x;
+
+    for (const vi of [i0, i1, i2]) {
+      const sum = accum.get(keys[vi])!;
+      sum[0] += nx;
+      sum[1] += ny;
+      sum[2] += nz;
+    }
+  }
+
+  const normArr = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const sum = accum.get(keys[i])!;
+    const len = Math.hypot(sum[0], sum[1], sum[2]);
+    if (len > 1e-12) {
+      normArr[i * 3] = sum[0] / len;
+      normArr[i * 3 + 1] = sum[1] / len;
+      normArr[i * 3 + 2] = sum[2] / len;
+    } else {
+      normArr[i * 3] = 0;
+      normArr[i * 3 + 1] = 1;
+      normArr[i * 3 + 2] = 0;
+    }
+  }
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normArr, 3));
+}
+
+/**
+ * Removes valley-floor triangles from `desert_horizon.glb` that intersect the underground
+ * tomb interior envelope (world/layout.json Areas 3..8: Entry Ramp through Burial Chamber,
+ * `x in [-12.5, 12.5], z in [-114.0, -1.0], y < 6.0`). Strictly preserves all exterior
+ * desert terrain (`z >= -1.0`) and distant mesas (`y >= 6.0`) so exterior views stay identical.
+ */
+export function stripUndergroundTombTriangles(geometry: THREE.BufferGeometry): number {
+  const pos = geometry.getAttribute('position');
+  if (!pos || pos.count === 0) return 0;
+
+  const MIN_X = -12.5;
+  const MAX_X = 12.5;
+  const MIN_Z = -114.0;
+  const MAX_Z = -1.0;
+  const MAX_Y = 6.0;
+
+  const index = geometry.getIndex();
+  if (!index) return 0;
+
+  const kept: number[] = [];
+  let removed = 0;
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const i0 = index.getX(i);
+    const i1 = index.getX(i + 1);
+    const i2 = index.getX(i + 2);
+
+    const minX = Math.min(pos.getX(i0), pos.getX(i1), pos.getX(i2));
+    const maxX = Math.max(pos.getX(i0), pos.getX(i1), pos.getX(i2));
+    const maxY = Math.max(pos.getY(i0), pos.getY(i1), pos.getY(i2));
+    const minZ = Math.min(pos.getZ(i0), pos.getZ(i1), pos.getZ(i2));
+    const maxZ = Math.max(pos.getZ(i0), pos.getZ(i1), pos.getZ(i2));
+
+    const hitsTombInterior =
+      maxX >= MIN_X && minX <= MAX_X && maxZ >= MIN_Z && minZ <= MAX_Z && maxY < MAX_Y;
+
+    if (hitsTombInterior) {
+      removed += 1;
+    } else {
+      kept.push(i0, i1, i2);
+    }
+  }
+
+  if (removed > 0) {
+    geometry.setIndex(kept);
+  }
+  return removed;
+}
+
 function extractMergedGeometry(root: THREE.Object3D): THREE.BufferGeometry | null {
   root.updateMatrixWorld(true);
   let found: THREE.BufferGeometry | null = null;
@@ -102,9 +210,11 @@ function extractMergedGeometry(root: THREE.Object3D): THREE.BufferGeometry | nul
     if (obj instanceof THREE.Mesh && obj.geometry) {
       const cloned = obj.geometry.clone();
       cloned.applyMatrix4(obj.matrixWorld);
+      stripUndergroundTombTriangles(cloned);
       if (!cloned.getAttribute('uv2') && cloned.getAttribute('uv')) {
         cloned.setAttribute('uv2', cloned.getAttribute('uv'));
       }
+      smoothCoLocatedNormals(cloned);
       cloned.computeBoundingSphere();
       cloned.computeBoundingBox();
       found = cloned;
@@ -140,9 +250,9 @@ export async function loadExteriorHorizonAsset(
     name: 'mat_desert_horizon_baked',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(1.0, 1.0),
+    normalScale: new THREE.Vector2(0.65, 0.65),
     aoMap: orm,
-    aoMapIntensity: 0.7,
+    aoMapIntensity: 0.55,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
@@ -253,8 +363,8 @@ export function createWarmDesertSkyTexture(): THREE.CanvasTexture | null {
 
 /**
  * Applies warm golden-hour desert sky gradient and sunlit horizon distance fog to `scene`.
- * Leaves near camp/front geometry crisp (`fogNearM: 58`) while gently melting distant mesas (`80..155 m`)
- * into golden desert haze.
+ * Leaves near camp/front geometry crisp (`fogNearM: 24`) while gently lifting canyon cliff shadows (`28..45 m`)
+ * and melting distant mesas (`75..145 m`) into golden desert haze.
  */
 export function applyExteriorAtmosphere(scene: THREE.Scene): void {
   const skyTex = createWarmDesertSkyTexture();

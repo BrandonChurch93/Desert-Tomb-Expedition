@@ -1,5 +1,7 @@
 // Unit tests for the kings-only surface calibration (src/world/gallery/kings/surface.ts).
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { GALLERY_BUILT_ASSETS } from '../assetManifest';
 import { GALLERY_LIGHTING_CONFIG } from '../lighting';
 import * as THREE from 'three';
 import {
@@ -182,5 +184,15 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     expect(nHigh).toBeGreaterThan(0);
     expect(low[0] / nLow).toBeLessThan(high[0] / nHigh);
     mesh.geometry.dispose();
+  });
+
+  it('ships deterministic offline-built king3_rubble.glb registered in GALLERY_BUILT_ASSETS (Ruling 538b)', () => {
+    const manifest = GALLERY_BUILT_ASSETS['gallery.broken-plinth-and-rubble-under-the-toppled-king'];
+    expect(manifest).toContain('/assets/gallery/architecture/plinth_broken.glb');
+    expect(manifest).toContain('/assets/gallery/kings/king3/king3_rubble.glb');
+    const glb = readFileSync(new URL('../../../../public/assets/gallery/kings/king3/king3_rubble.glb', import.meta.url));
+    expect(glb.subarray(0, 4).toString('ascii')).toBe('glTF');
+    expect(glb.readUInt32LE(4)).toBe(2);
+    expect(glb.byteLength).toBeLessThan(300_000);
   });
 });

@@ -1,0 +1,44 @@
+{
+  "batch": "T152-T155",
+  "recordedAtMT": "2026-12-12 09:13 PM MST",
+  "view": "burial.walker",
+  "samplesPerLeg": 30,
+  "baselineCommit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "testedBuild": "quality3/burial HEAD (T152-T155 + 826e6355 freshness fix + star-vault zero-trig speed winback)",
+  "speedWinbackNote": "Initial A/B/A on 5cd3b57b measured +2.75% median (1069.7 / 1109.0 / 1088.9 ms). Replacing 8 sin/cos + 5 smoothstep calls per pixel on isStar with zero-trig rotated triangle-wave octaves and linear clamp ramps brought the batch to -1.83% median / -2.23% mean vs 242c116b.",
+  "legs": {
+    "baseline_A1": {
+      "medianMs": 1120.6,
+      "meanMs": 1121.7,
+      "minMs": 1048.2,
+      "maxMs": 1225.3,
+      "drawCalls": 62,
+      "triangles": 206022
+    },
+    "current_B": {
+      "medianMs": 1093.9,
+      "meanMs": 1092.3,
+      "minMs": 1033.8,
+      "maxMs": 1216.7,
+      "drawCalls": 63,
+      "triangles": 167974
+    },
+    "baseline_A2": {
+      "medianMs": 1107.9,
+      "meanMs": 1112.8,
+      "minMs": 1027.1,
+      "maxMs": 1285.0,
+      "drawCalls": 62,
+      "triangles": 206022
+    }
+  },
+  "summary": {
+    "baselineMeanOfMediansMs": 1114.25,
+    "baselineMeanOfMeansMs": 1117.25,
+    "baseSpreadMedianPct": 1.14,
+    "baseSpreadMeanPct": 0.80,
+    "deltaMedianPct": -1.83,
+    "deltaMeanPct": -2.23,
+    "signConvention": "negative = faster than baseline"
+  }
+}

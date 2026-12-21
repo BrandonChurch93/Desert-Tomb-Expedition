@@ -1,11 +1,16 @@
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   TREASURY_FALLEN_FIGURE_ID,
+  TREASURY_FALLEN_FIGURE_MAP_URLS,
   TREASURY_FALLEN_FIGURE_PART_ID,
   TREASURY_FALLEN_FIGURE_REPLACES,
   TREASURY_FALLEN_FIGURE_ROUGH_URL,
   TREASURY_FALLEN_FIGURE_URL,
+  TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL,
+  TREASURY_STATUE_CONTACT_SHADOW_URL,
   attachTreasuryFallenFigure,
 } from './fallenFigureAsset';
 import { isPartStandIn } from '../../parts/register';
@@ -148,7 +153,10 @@ describe('treasury fallen figure drop-in', () => {
     const { root, geom } = makeFakeFigureRoot();
     const geomDispose = vi.spyOn(geom, 'dispose');
     const io: BlenderAssetIo = {
-      loadGlb: () => new Promise<THREE.Object3D>((res) => { resolveGlb = res; }),
+      loadGlb: (url) =>
+        url.includes('fallen_figure')
+          ? new Promise<THREE.Object3D>((res) => { resolveGlb = res; })
+          : Promise.resolve(makeFakeFigureRoot().root),
       loadTexture: async () => new THREE.Texture(),
     };
     const group = new THREE.Group();
@@ -231,5 +239,108 @@ describe('treasury fallen figure drop-in', () => {
     ]);
     expect(filmUnit.getFallenFigureAsset()?.url).toBe(TREASURY_FALLEN_FIGURE_URL);
     filmUnit.dispose();
+  });
+
+  it('loads external lossless maps from public/assets/treasury/ (3 on film, 1 on rough), disposes them, and falls back on missing map', async () => {
+    for (const rel of Object.values(TREASURY_FALLEN_FIGURE_MAP_URLS)) {
+      const diskPath = join('public', rel);
+      expect(existsSync(diskPath)).toBe(true);
+      expect(statSync(diskPath).size).toBeGreaterThan(1000);
+    }
+
+    const filmTexCalls: string[] = [];
+    const filmTextures: THREE.Texture[] = [];
+    const filmTrack = makeTrackingIo();
+    const filmIo: BlenderAssetIo = {
+      ...filmTrack.io,
+      async loadTexture(url) {
+        if (url.includes('fallen_figure')) {
+          filmTexCalls.push(url);
+          const t = new THREE.Texture();
+          filmTextures.push(t);
+          return t;
+        }
+        return new THREE.Texture();
+      },
+    };
+    const filmUnit = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: filmIo });
+    expect(await filmUnit.blenderReady).toBe(true);
+    expect(filmTexCalls).toEqual([
+      TREASURY_FALLEN_FIGURE_MAP_URLS.albedo,
+      TREASURY_FALLEN_FIGURE_MAP_URLS.roughness,
+      TREASURY_FALLEN_FIGURE_MAP_URLS.bump,
+    ]);
+    const filmLoaded = filmUnit.getFallenFigureAsset()!;
+    expect(filmLoaded.material.map).toBe(filmTextures[0]);
+    expect(filmLoaded.material.roughnessMap).toBe(filmTextures[1]);
+    expect(filmLoaded.material.bumpMap).toBe(filmTextures[2]);
+    const texSpies = filmTextures.map((t) => vi.spyOn(t, 'dispose'));
+    filmUnit.dispose();
+    for (const spy of texSpies) expect(spy).toHaveBeenCalledTimes(1);
+
+    const roughTexCalls: string[] = [];
+    const roughTrack = makeTrackingIo();
+    const roughIo: BlenderAssetIo = {
+      ...roughTrack.io,
+      async loadTexture(url) {
+        if (url.includes('fallen_figure')) roughTexCalls.push(url);
+        return new THREE.Texture();
+      },
+    };
+    const roughUnit = buildTreasuryUnit({ seed: 404, tier: 'rough', blenderAssets: roughIo });
+    expect(await roughUnit.blenderReady).toBe(true);
+    expect(roughTexCalls).toEqual([TREASURY_FALLEN_FIGURE_MAP_URLS.albedo]);
+    expect(roughUnit.getFallenFigureAsset()!.material.roughnessMap).toBeNull();
+    expect(roughUnit.getFallenFigureAsset()!.material.bumpMap).toBeNull();
+    roughUnit.dispose();
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const failTrack = makeTrackingIo();
+    const failIo: BlenderAssetIo = {
+      ...failTrack.io,
+      async loadTexture(url) {
+        if (url === TREASURY_FALLEN_FIGURE_MAP_URLS.bump) throw new Error('missing bump map');
+        return new THREE.Texture();
+      },
+    };
+    const failUnit = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: failIo });
+    expect(await failUnit.blenderReady).toBe(true);
+    expect(failUnit.getFallenFigureAsset()).toBeNull();
+    expect(failUnit.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES)!.visible).toBe(true);
+    failUnit.dispose();
+    warn.mockRestore();
+  });
+
+  it('loads the made contact-shadow GLB and baked RGBA map instead of a code-built DataTexture stand-in (Ruling 538bl)', async () => {
+    for (const rel of [TREASURY_STATUE_CONTACT_SHADOW_URL, TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL]) {
+      const diskPath = join('public', rel);
+      expect(existsSync(diskPath)).toBe(true);
+      expect(statSync(diskPath).size).toBeGreaterThan(500);
+    }
+
+    const track = makeTrackingIo();
+    const shadowTex = new THREE.Texture();
+    const texSpy = vi.spyOn(shadowTex, 'dispose');
+    const io: BlenderAssetIo = {
+      ...track.io,
+      async loadTexture(url) {
+        if (url === TREASURY_STATUE_CONTACT_SHADOW_ALBEDO_URL) return shadowTex;
+        return new THREE.Texture();
+      },
+    };
+    const unit = buildTreasuryUnit({ seed: 404, tier: 'film', blenderAssets: io });
+    expect(await unit.blenderReady).toBe(true);
+    expect(track.glbCalls).toContain(TREASURY_STATUE_CONTACT_SHADOW_URL);
+
+    const shadowMesh = unit.group.getObjectByName(`${TREASURY_FALLEN_FIGURE_ID}_contact_shadow`) as THREE.Mesh | undefined;
+    expect(shadowMesh).toBeDefined();
+    const mat = shadowMesh!.material as THREE.MeshBasicMaterial;
+    expect(mat.map).toBe(shadowTex);
+    expect(mat.alphaMap).toBeNull();
+    expect(shadowMesh!.userData.partId).toBe(TREASURY_FALLEN_FIGURE_PART_ID);
+    expect(shadowMesh!.userData.isStandIn).toBe(false);
+
+    unit.dispose();
+    expect(texSpy).toHaveBeenCalledTimes(1);
   });
 });

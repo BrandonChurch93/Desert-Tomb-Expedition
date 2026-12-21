@@ -20,14 +20,19 @@ import { createGalleryTextureAtlas } from './textures';
 import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
+import { createGalleryLightCountPads } from './lightCountPads';
+import { galleryFallingSandMapsWired, gallerySandMoundDustMapWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
-import { hideArchitectureStaging, hideBay1Architecture } from './architecture/hideStaging';
+import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hideStaging';
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
-import { loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
+import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
+import { setKingLodTier, updateKingLods } from './kings/lod';
 import {
   hideLoadedKingsStaging,
+  loadFarKingsLightOnly,
   loadGalleryKings,
+  type LoadedFarKingsLight,
   type LoadedGalleryKings,
 } from './kings/loader';
 
@@ -37,6 +42,10 @@ export interface GalleryBuildOptions {
   readonly seed?: number;
   /** Initial lit state for the 16 wall torches (defaults to the 6-torch LOOK/S08 look-sample state). */
   readonly initialTorchesLit?: readonly boolean[];
+  /** When true (live deferred mode), hold hall/bay1/near-kings/far-kings until explicitly triggered. */
+  readonly deferSubgroups?: boolean;
+  /** Optional callback to spread GPU texture uploads across frames before mounting a subgroup. */
+  readonly onPrepareGroup?: (obj: THREE.Object3D) => Promise<void>;
 }
 
 export interface GalleryStats {
@@ -58,6 +67,10 @@ export interface GalleryBuildResult {
   readonly setTier: (tier: string) => void;
   readonly getEnvCaptureStats: () => GalleryEnvCaptureStats | null;
   readonly bay1Ready: Promise<LoadedGalleryBay1 | null>;
+  readonly loadHallAndBay1: () => Promise<void>;
+  readonly loadNearKings: () => Promise<void>;
+  readonly loadFarKingsLight: () => Promise<void>;
+  readonly loadFarKings: () => Promise<void>;
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
   readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
@@ -144,7 +157,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
 
   const atlas = createGalleryTextureAtlas(seed);
   const materials = createGalleryMaterials(atlas);
-  const arch = buildGalleryArchitecture(materials, rng);
+  // The hall's shell in code (floor, ceiling, walls, beams, columns, plinths, sand: 9 meshes) and the torches' bronze
+  // and iron in code (2 meshes) are stand-ins for the made hall (public/assets/gallery/architecture, read by
+  // loadGalleryArchitecture). Where there is no browser (the tests) they are built and kept, as ever. In the browser
+  // the made hall is loaded and its stand-ins are not in the scene at all: not built (the 9), not added (the 2),
+  // unless that load fails; then they are put in as they would have stood (addArchStandIn, below).
+  const inBrowser = typeof window !== 'undefined';
+  const arch = inBrowser ? null : buildGalleryArchitecture(materials, rng);
   const kings = buildGalleryKings(materials);
   const torches = buildGalleryTorches(
     materials,
@@ -156,10 +175,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const group = new THREE.Group();
   group.name = `area_${GALLERY_AREA_ID}_${GALLERY_UNIT}`;
 
+  const torchStandIns = inBrowser ? torches.meshes.filter((m) => ARCH_STAGING_MESH_NAMES.includes(m.name)) : [];
   const meshes: THREE.Mesh[] = [
-    ...arch.meshes,
+    ...(arch ? arch.meshes : []),
     ...kings.meshes,
-    ...torches.meshes,
+    ...torches.meshes.filter((m) => !torchStandIns.includes(m)),
     scorpion.mesh,
   ];
   for (const m of meshes) {
@@ -168,6 +188,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   for (const l of torches.lights) {
     group.add(l);
   }
+  // Pads that hold the Gallery's point-light count in steps while torches are lit (lightCountPads.ts).
+  const lightCountPads = createGalleryLightCountPads(group, torches.lights);
+  for (const pad of lightCountPads.pads) group.add(pad);
 
   let triangles = 0;
   for (const m of meshes) {
@@ -188,7 +211,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   };
 
   const disposables: Array<{ dispose(): void }> = [
-    ...arch.disposables,
+    ...(arch ? arch.disposables : []),
     ...kings.disposables,
     ...torches.disposables,
     scorpion.geometry,
@@ -206,16 +229,23 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   }
   let builtBay1: LoadedGalleryBay1 | null = null;
   let builtArch: LoadedGalleryArchitecture | null = null;
-  let builtKings: LoadedGalleryKings | null = null;
+  // The detail tier the hall's stone is culled by: the one the page was opened at, until the engine names one.
+  let lastTier = archPageTier();
+  const builtKingsList: LoadedGalleryKings[] = [];
   let disposed = false;
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
   let lastTimeS = 0;
   let lastBay1Lit = lastLit[0] ?? true;
+  const prepareGroup = options.onPrepareGroup;
 
   // In browser runtime, hide staging flat-cone flames and mount unified procedural fire & lit-air system.
   // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
   const fireAndAir =
     typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
+  // The wall torches' shared flame-and-glow maps (src/hands/flameMaps.ts): stills wait for them, below.
+  const flameMapsReady: Promise<void> = fireAndAir ? fireAndAir.fires.flameMapsReady : Promise.resolve();
+  // The lit dust's, motes' and embers' made map (GALLERY_LIT_AIR_MAP in fire/litAir.ts): stills wait for it too.
+  const litAirMapReady: Promise<void> = fireAndAir ? fireAndAir.air.mapsReady : Promise.resolve();
   if (fireAndAir) {
     for (const m of torches.meshes) {
       if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
@@ -227,67 +257,153 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     disposables.push(fireAndAir);
   }
 
-  const archReady: Promise<LoadedGalleryArchitecture | null> =
-    typeof window !== 'undefined'
-      ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined })
-          .then((loaded) => {
-            if (disposed) {
-              loaded.dispose();
-              return null;
-            }
-            builtArch = loaded;
-            hideArchitectureStaging(meshes);
-            loaded.setLitTorches(lastLit, lastTimeS);
-            group.add(loaded.group);
-            return loaded;
-          })
-          .catch((err) => {
-            console.warn('[gallery.architecture] load failed:', err);
-            return null;
-          })
-      : Promise.resolve(null);
+  // Browser only, and only when the made hall could not be loaded: its stand-ins in code, as they stand in the tests.
+  // (The first bay's cut is put on those of their materials that do not carry it yet, if the first bay is in already.)
+  const addArchStandIn = (): void => {
+    const standIn = buildGalleryArchitecture(materials, new SeededRandom(seed));
+    const added = [...standIn.meshes, ...torchStandIns];
+    for (const m of added) {
+      group.add(m);
+      meshes.push(m);
+    }
+    disposables.push(...standIn.disposables);
+    if (builtBay1) {
+      const cut = (m: THREE.Mesh): boolean =>
+        (Array.isArray(m.material) ? m.material : [m.material]).some((mat) =>
+          (mat.customProgramCacheKey ? mat.customProgramCacheKey() : '').startsWith('staging_hide_bay1'),
+        );
+      hideBay1CodeStaging(
+        added.filter((m) => !cut(m)),
+        [],
+      );
+    }
+  };
 
-  const bay1Loaded: Promise<LoadedGalleryBay1 | null> =
-    typeof window !== 'undefined'
-      ? loadGalleryBay1({ seed, envCapture: envCapture ?? undefined })
-          .then((loaded) => {
-            if (disposed) {
-              loaded.dispose();
-              return null;
-            }
-            builtBay1 = loaded;
-            hideBay1CodeStaging(meshes, torches.lights);
-            loaded.setTorchLit(lastBay1Lit, Math.round(lastTimeS * 60));
-            loaded.setLitTorches(lastLit, lastTimeS);
-            // Unified gallery fire system owns Torch Left 2's visual flame + live light
-            loaded.flame.group.visible = false;
-            loaded.flame.light.visible = false;
-            loaded.flame.light.intensity = 0;
-            fireAndAir?.update(lastLit, lastTimeS);
-            group.add(loaded.group);
-            return loaded;
-          })
-          .catch((err) => {
-            console.warn('[gallery.bay1] load failed:', err);
-            return null;
-          })
-      : Promise.resolve(null);
+  let archPromise: Promise<LoadedGalleryArchitecture | null> | null = null;
+  let bay1Promise: Promise<LoadedGalleryBay1 | null> | null = null;
+  let nearKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
+  let farKingsLightPromise: Promise<LoadedFarKingsLight | null> | null = null;
+  let farKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
+  let sumAllKingsOnce = false;
+  let allKingsPromise: Promise<LoadedGalleryKings | null> | null = null;
 
-  const kingsLoaded: Promise<LoadedGalleryKings | null> =
+  const startArchLoad = (): Promise<LoadedGalleryArchitecture | null> => {
+    if (archPromise) return archPromise;
+    archPromise =
+      typeof window !== 'undefined'
+        ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined, tier: lastTier })
+            .then(async (loaded) => {
+              if (disposed) {
+                loaded.dispose();
+                return null;
+              }
+              builtArch = loaded;
+              // The hall's four fill lights are counted with the torch lights.
+              const fills: THREE.PointLight[] = [];
+              loaded.group.traverse((o) => {
+                if ((o as THREE.PointLight).isPointLight === true) fills.push(o as THREE.PointLight);
+              });
+              lightCountPads.track(fills);
+              loaded.setTier(lastTier);
+              loaded.setLitTorches(lastLit, lastTimeS);
+              // Ruling 538hy: the soot arc over each wall torch (fire/torchFire.ts) is the Hall's picture too; its
+              // map comes when it comes, so it is asked for each frame until it has.
+              if (fireAndAir) {
+                const fireGroup = fireAndAir.group;
+                loaded.addPictureAhead(() => {
+                  const soot = fireGroup.getObjectByName('gallery_torch_soot_arc') as THREE.Mesh | undefined;
+                  return (soot?.material as THREE.MeshBasicMaterial | undefined)?.map ?? null;
+                }, 1);
+              }
+              const prepareHallSubgroup = !options.deferSubgroups && prepareGroup;
+              if (prepareHallSubgroup) loaded.group.visible = false;
+              group.add(loaded.group);
+              if (builtBay1) hideBay1Architecture(builtBay1.group);
+              envCapture?.markDirty();
+              if (prepareHallSubgroup) {
+                await prepareHallSubgroup(loaded.group);
+                if (!disposed) loaded.group.visible = true;
+              }
+              return loaded;
+            })
+            .catch((err) => {
+              console.warn('[gallery.architecture] load failed:', err);
+              if (!disposed) addArchStandIn();
+              return null;
+            })
+        : Promise.resolve(null);
+    return archPromise;
+  };
+
+  const startBay1Load = (): Promise<LoadedGalleryBay1 | null> => {
+    if (bay1Promise) return bay1Promise;
+    bay1Promise =
+      typeof window !== 'undefined'
+        ? loadGalleryBay1({ seed, envCapture: envCapture ?? undefined })
+            .then(async (loaded) => {
+              if (disposed) {
+                loaded.dispose();
+                return null;
+              }
+              builtBay1 = loaded;
+              hideBay1CodeStaging(meshes, torches.lights);
+              loaded.setTorchLit(lastBay1Lit, Math.round(lastTimeS * 60));
+              loaded.setLitTorches(lastLit, lastTimeS);
+              // Unified gallery fire system owns Torch Left 2's visual flame + live light
+              loaded.flame.group.visible = false;
+              loaded.flame.light.visible = false;
+              loaded.flame.light.intensity = 0;
+              fireAndAir?.update(lastLit, lastTimeS);
+              if (builtArch) hideBay1Architecture(loaded.group);
+              const prepareBay1Subgroup = !options.deferSubgroups && prepareGroup;
+              if (prepareBay1Subgroup) loaded.group.visible = false;
+              group.add(loaded.group);
+              envCapture?.markDirty();
+              if (prepareBay1Subgroup) {
+                await prepareBay1Subgroup(loaded.group);
+                if (!disposed) loaded.group.visible = true;
+              }
+              return loaded;
+            })
+            .catch((err) => {
+              console.warn('[gallery.bay1] load failed:', err);
+              return null;
+            })
+        : Promise.resolve(null);
+    return bay1Promise;
+  };
+
+  const startKingsSubset = (
+    kingIds?: readonly ('king7' | 'king6' | 'king2' | 'king3' | 'king4' | 'king8' | 'king5')[],
+    yieldBetweenKings = false,
+    onLoadedBeforePrepare?: () => void,
+  ): Promise<LoadedGalleryKings | null> =>
     typeof window !== 'undefined'
-      ? loadGalleryKings({ lit: lastLit, envCapture: envCapture ?? undefined })
-          .then((loaded) => {
+      ? loadGalleryKings({
+          lit: lastLit,
+          envCapture: envCapture ?? undefined,
+          kingIds,
+          yieldBetweenKings,
+        })
+          .then(async (loaded) => {
             if (disposed) {
               loaded.dispose();
               return null;
             }
-            builtKings = loaded;
+            builtKingsList.push(loaded);
             hideLoadedKingsStaging(
               meshes,
               loaded.kings.map((k) => k.spec),
             );
             loaded.setLitTorches(lastLit, lastTimeS);
+            if (prepareGroup) loaded.group.visible = false;
             group.add(loaded.group);
+            envCapture?.markDirty();
+            onLoadedBeforePrepare?.();
+            if (prepareGroup) {
+              await prepareGroup(loaded.group);
+              if (!disposed) loaded.group.visible = true;
+            }
             return loaded;
           })
           .catch((err) => {
@@ -296,31 +412,117 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
           })
       : Promise.resolve(null);
 
-  // Stills wait on bay1Ready (src/main.ts), so architecture, bay1, and the four in-work kings join here;
-  // once both load, bay1's five architecture parts are hidden and King 1 stays.
-  const bay1Ready: Promise<LoadedGalleryBay1 | null> = Promise.all([
-    bay1Loaded,
-    archReady,
-    kingsLoaded,
-  ]).then(([b, a]) => {
-    if (a && b) {
-      hideBay1Architecture(b.group);
+  const loadHallAndBay1 = async (): Promise<void> => {
+    await Promise.all([startArchLoad(), startBay1Load()]);
+    await Promise.all([flameMapsReady, litAirMapReady, galleryFallingSandMapsWired(), gallerySandMoundDustMapWired()]);
+  };
+
+  const loadNearKings = async (): Promise<void> => {
+    if (!nearKingsPromise) {
+      nearKingsPromise = startKingsSubset(['king7', 'king2'], false, () => {
+        if (!disposed) void loadFarKingsLight();
+      });
     }
-    envCapture?.markDirty();
-    return b;
-  });
+    await nearKingsPromise;
+    if (!disposed) {
+      await loadFarKingsLight();
+    }
+  };
+
+  const loadFarKingsLight = async (): Promise<void> => {
+    if (!farKingsLightPromise) {
+      farKingsLightPromise =
+        typeof window !== 'undefined'
+          ? loadFarKingsLightOnly({
+              lit: lastLit,
+              envCapture: envCapture ?? undefined,
+              kingIds: ['king6', 'king3', 'king8', 'king4', 'king5'],
+            })
+              .then(async (loaded) => {
+                if (disposed) {
+                  loaded.dispose();
+                  return null;
+                }
+                builtKingsList.push(loaded);
+                hideLoadedKingsStaging(
+                  meshes,
+                  loaded.kings.map((k) => k.spec),
+                );
+                loaded.setLitTorches(lastLit, lastTimeS);
+                if (prepareGroup) loaded.group.visible = false;
+                group.add(loaded.group);
+                envCapture?.markDirty();
+                if (prepareGroup) {
+                  await prepareGroup(loaded.group);
+                  if (!disposed) loaded.group.visible = true;
+                }
+                return loaded;
+              })
+              .catch((err) => {
+                console.warn('[gallery.kings] far light load failed:', err);
+                return null;
+              })
+          : Promise.resolve(null);
+    }
+    await farKingsLightPromise;
+  };
+
+  const loadFarKings = async (): Promise<void> => {
+    if (!farKingsPromise) {
+      farKingsPromise = (async () => {
+        await loadFarKingsLight();
+        const lightLoaded = farKingsLightPromise ? await farKingsLightPromise : null;
+        if (lightLoaded && !disposed) {
+          await lightLoaded.upgradeWithFullAssets();
+          if (!disposed) {
+            lightLoaded.setLitTorches(lastLit, lastTimeS);
+            envCapture?.markDirty();
+            if (prepareGroup) {
+              await prepareGroup(lightLoaded.group);
+            }
+            sumAllKingsOnce = true;
+          }
+          return lightLoaded;
+        }
+        const fallback = await startKingsSubset(['king6', 'king3', 'king8', 'king4', 'king5'], false);
+        sumAllKingsOnce = true;
+        return fallback;
+      })();
+    }
+    await farKingsPromise;
+  };
+
+  let bay1Ready: Promise<LoadedGalleryBay1 | null>;
+  if (options.deferSubgroups) {
+    bay1Ready = Promise.resolve(null);
+  } else {
+    const aP = startArchLoad();
+    const bP = startBay1Load();
+    allKingsPromise = startKingsSubset(undefined, false);
+    // Stills wait on bay1Ready (src/main.ts), so architecture, bay1, and the kings join here;
+    // once both load, bay1's five architecture parts are hidden and King 1 stays.
+    bay1Ready = Promise.all([bP, aP, allKingsPromise, fireAndAir?.ready ?? Promise.resolve()]).then(([b, a]) => {
+      if (a && b) {
+        hideBay1Architecture(b.group);
+      }
+      envCapture?.markDirty();
+      return Promise.all([flameMapsReady, litAirMapReady, galleryFallingSandMapsWired(), gallerySandMoundDustMapWired()]).then(() => {
+        envCapture?.markDirty();
+        return b;
+      });
+    });
+  }
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     lastLit = litFlags;
     lastTimeS = timeS;
     const tick = Math.round(timeS * 60);
     builtArch?.setLitTorches(litFlags, timeS);
-    builtKings?.setLitTorches(litFlags, timeS);
+    for (const bk of builtKingsList) bk.setLitTorches(litFlags, timeS);
     torches.setLitTorches(litFlags, timeS);
     envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
-      builtBay1.setTorchLit(lastBay1Lit, tick);
       builtBay1.setLitTorches(litFlags, timeS);
       builtBay1.flame.group.visible = false;
       builtBay1.flame.light.visible = false;
@@ -341,22 +543,41 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     stats,
     setLitTorches,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
-    setTier: (tier: string) => envCapture?.setTier(tier),
+    setTier: (tier: string) => {
+      lastTier = tier;
+      setKingLodTier(tier);
+      envCapture?.setTier(tier);
+      builtArch?.setTier(tier);
+    },
     getEnvCaptureStats: () => envCapture?.getStats() ?? null,
     bay1Ready,
+    loadHallAndBay1,
+    loadNearKings,
+    loadFarKingsLight,
+    loadFarKings,
     preloadAllLightLayers: async () => {
-      await archReady;
+      await startArchLoad();
       await builtArch?.preloadAllLayers();
     },
     markEnvDirty: () => envCapture?.markDirty(),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
+      updateKingLods(camera);
+      // Rulings 538ht and 538hy: one picture of the Gallery is uploaded ahead of its first use, before the picture.
+      builtArch?.uploadPictureAhead(renderer);
       envCapture?.update(renderer, scene, camera);
+      // Ruling 538fn: the kings' fire sums are drawn here, before the picture, and no longer from inside it;
+      // once, when the far kings have loaded, every sum that is out of date is drawn, in view or not.
+      if (sumAllKingsOnce) {
+        sumAllKingsOnce = false;
+        envCapture?.flushSums(renderer);
+      }
+      envCapture?.runPrePass(renderer, scene, camera);
     },
     dispose: () => {
       disposed = true;
       builtBay1?.dispose();
       builtArch?.dispose();
-      builtKings?.dispose();
+      for (const bk of builtKingsList) bk.dispose();
       envCapture?.dispose();
       for (const d of disposables) d.dispose();
       materials.dispose();

@@ -7,6 +7,14 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../../parts/register';
+import { resolveHostedAssetUrl } from '../../../core/assetUrl';
+import {
+  allowOneFireUploadThisFrame,
+  enqueueFireTextureUpload,
+  fireSheetUploadPriority,
+  loadFireTexture,
+  pumpFireTextureUpload,
+} from '../kings/fireUpload';
 import {
   applyGalleryFireLight,
   computeBakeTint,
@@ -14,8 +22,16 @@ import {
   GALLERY_LIGHTING_CONFIG,
   type GalleryEnvCapture,
 } from '../lighting';
-import { KING_NORMAL_SCALE, applyKingSatinGold } from '../kings/surface';
+import { KING_NORMAL_SCALE } from '../kings/surface';
+import {
+  isKingsLightTierActive,
+  prepareLightKingGeometry,
+  registerKingLod,
+} from '../kings/lod';
 import { torchFlicker } from '../architecture/loader';
+import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+
+const sumStandingViewport = new THREE.Vector4();
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
 import type { LightmapMeta } from './rgbm';
 
@@ -59,9 +75,9 @@ export const BAY1_PARTS: readonly Bay1PartDef[] = [
     id: 'king_left1',
     partId: 'gallery.gold-kings-eight-designs',
     glb: `${BAY1_BASE_URL}/king_left1.glb`,
-    albedo: `${BAY1_BASE_URL}/maps/king_left1_albedo.png`,
-    normal: `${BAY1_BASE_URL}/maps/king_left1_normal.png`,
-    orm: `${BAY1_BASE_URL}/maps/king_left1_orm.png`,
+    albedo: `${BAY1_BASE_URL}/maps/king_left1_albedo.webp`,
+    normal: `${BAY1_BASE_URL}/maps/king_left1_normal.webp`,
+    orm: `${BAY1_BASE_URL}/maps/king_left1_orm.webp`,
   },
 ] as const;
 
@@ -87,6 +103,12 @@ function loadTexture(
     loader.load(
       url,
       (tex) => {
+        const img = tex.image as { width?: number; height?: number } | undefined;
+        if (!img || !(img.width && img.width > 0 && img.height && img.height > 0)) {
+          tex.dispose();
+          reject(new Error(`[gallery.bay1] texture decoded empty/invalid: ${url}`));
+          return;
+        }
         tex.colorSpace = colorSpace;
         tex.flipY = flipY;
         tex.wrapS = THREE.ClampToEdgeWrapping;
@@ -95,7 +117,7 @@ function loadTexture(
         resolve(tex);
       },
       undefined,
-      reject,
+      (err) => reject(err instanceof Error ? err : new Error(`[gallery.bay1] failed to load texture: ${url}`)),
     );
   });
 }
@@ -112,14 +134,17 @@ export async function loadGalleryBay1(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const king1MetaRes = await fetch(`${baseUrl}/fires_left2_king1.json`);
+  const king1MetaRes = await fetch(resolveHostedAssetUrl(`${baseUrl}/fires_left2_king1.json`));
   if (!king1MetaRes.ok) {
     throw new Error(`Failed to load King 1 lightmap metadata: ${king1MetaRes.status}`);
   }
   const king1LightmapMeta = (await king1MetaRes.json()) as LightmapMeta;
 
   // Load Phase 0 RGBM power 4 lightmap: linear color space, unassociated alpha, top row first (flipY = false for glTF UV1)
-  const king1LmTex = await loadTexture(texLoader, `${baseUrl}/fires_left2_king1.png`, THREE.NoColorSpace, false);
+  const king1LmTex = await loadFireTexture(texLoader, `${baseUrl}/fires_left2_king1.webp`, {
+    priority: 0,
+    enqueue: false,
+  });
   king1LmTex.premultiplyAlpha = false;
   king1LmTex.generateMipmaps = false;
   king1LmTex.minFilter = THREE.LinearFilter;
@@ -137,7 +162,7 @@ export async function loadGalleryBay1(
   ]) {
     if (multiSheets) break;
     try {
-      const sheetsRes = await fetch(`${sheetsBase}/sheets.json`);
+      const sheetsRes = await fetch(resolveHostedAssetUrl(`${sheetsBase}/sheets.json`));
       if (sheetsRes.ok) {
         const sheetsDoc = (await sheetsRes.json()) as {
           model?: string;
@@ -152,17 +177,16 @@ export async function loadGalleryBay1(
           }
           multiSheets = await Promise.all(
             sheetsDoc.sheets.map(async (s) => {
-              const tex = await loadTexture(
-                texLoader,
-                `${sheetsBase}/${s.file}`,
-                THREE.NoColorSpace,
-                false,
-              );
+              const tex = await loadFireTexture(texLoader, `${sheetsBase}/${s.file}`, {
+                priority: fireSheetUploadPriority(s.file, s.torchIndex),
+                enqueue: false,
+              });
               tex.premultiplyAlpha = false;
               tex.generateMipmaps = false;
               tex.minFilter = THREE.LinearFilter;
               tex.magFilter = THREE.LinearFilter;
               tex.needsUpdate = true;
+              enqueueFireTextureUpload(tex, fireSheetUploadPriority(s.file, s.torchIndex));
               return { torchIndex: s.torchIndex, range: s.range, tex };
             }),
           );
@@ -177,6 +201,7 @@ export async function loadGalleryBay1(
   let sumScene: THREE.Scene | null = null;
   let sumCamera: THREE.OrthographicCamera | null = null;
   let sumDirty = true;
+  let hasSummed = false;
   const multiLayerMats: Array<{ torchIndex: number; range: number; mat: THREE.ShaderMaterial }> = [];
 
   const extraDisposables: Array<{ dispose(): void }> = [];
@@ -218,7 +243,9 @@ export async function loadGalleryBay1(
   const sumKing1Layers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty || !sumTarget || !sumScene || !sumCamera) return;
     sumDirty = false;
+    hasSummed = true;
     const prevTarget = renderer.getRenderTarget();
+    const heldViewport = readStandingViewport(renderer, sumStandingViewport);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
@@ -233,6 +260,7 @@ export async function loadGalleryBay1(
     renderer.clear();
     renderer.render(sumScene, sumCamera);
     renderer.setRenderTarget(prevTarget);
+    if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
     renderer.setClearColor(prevClear, prevAlpha);
     renderer.autoClear = prevAutoClear;
     renderer.shadowMap.autoUpdate = prevShadow;
@@ -267,18 +295,35 @@ export async function loadGalleryBay1(
   const meshes: THREE.Mesh[] = [];
   const disposables: Array<{ dispose(): void }> = [king1LmTex, ...extraDisposables];
 
+  const useLightKing = isKingsLightTierActive();
   for (const part of BAY1_PARTS) {
-    const glbUrl = part.glb.replace(BAY1_BASE_URL, baseUrl);
+    const lightGlbRel = part.glb.replace(/\.glb$/i, '_light.glb');
+    const rawGlb = useLightKing ? lightGlbRel : part.glb;
+    const glbUrl = rawGlb.replace(BAY1_BASE_URL, baseUrl);
+    const lowGlbUrl = lightGlbRel.replace(BAY1_BASE_URL, baseUrl);
     const albUrl = part.albedo.replace(BAY1_BASE_URL, baseUrl);
     const norUrl = part.normal.replace(BAY1_BASE_URL, baseUrl);
     const ormUrl = part.orm.replace(BAY1_BASE_URL, baseUrl);
 
-    const [gltf, albedoTex, normalTex, ormTex] = await Promise.all([
+    const lowGlbPromise = !useLightKing
+      ? gltfLoader.loadAsync(lowGlbUrl).catch((err) => {
+          console.warn(`[gallery.bay1] light LOD load failed for ${part.id}:`, err);
+          return null;
+        })
+      : Promise.resolve(null);
+
+    const [gltf, albedoTex, normalTex, ormTex, lowGltf] = await Promise.all([
       gltfLoader.loadAsync(glbUrl),
       loadTexture(texLoader, albUrl, THREE.SRGBColorSpace, false),
       loadTexture(texLoader, norUrl, THREE.NoColorSpace, false),
       loadTexture(texLoader, ormUrl, THREE.NoColorSpace, false),
+      lowGlbPromise,
     ]);
+    if (useLightKing) {
+      prepareLightKingGeometry(gltf);
+    }
+    const lowGeom = lowGltf ? prepareLightKingGeometry(lowGltf) : null;
+    if (lowGeom) disposables.push(lowGeom);
     disposables.push(albedoTex, normalTex, ormTex);
 
     const mat = new THREE.MeshStandardMaterial({
@@ -298,15 +343,17 @@ export async function loadGalleryBay1(
       instanced: false,
       decodeRgbmPow4: !usingMultiSheets,
     });
-    if (part.id === 'king_left1') applyKingSatinGold(mat);
+    // Rule 56: King 1 (left_1) surface tuning is baked offline into king_left1_{albedo,orm}.png and fires_*_king1.png.
     disposables.push(mat);
 
     let hookedSum = false;
+    let bay1LodRegistered = false;
     gltf.scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.material = mat;
-        child.castShadow = true;
-        child.receiveShadow = true;
+        child.castShadow = false;
+        child.receiveShadow = false;
+        child.renderOrder = -2;
         const bayPartStandIn = isPartStandIn(part.partId);
         child.userData = {
           standin: bayPartStandIn,
@@ -317,10 +364,25 @@ export async function loadGalleryBay1(
           unit: 'gallery',
           partId: part.partId,
         };
+        if (!bay1LodRegistered && lowGeom) {
+          bay1LodRegistered = true;
+          const unregister = registerKingLod({
+            id: part.id,
+            mesh: child,
+            fullGeom: child.geometry,
+            lowGeom,
+            worldCenter: KING1_CAPTURE_POSITION,
+            switchToFullM: 10.0,
+            switchToLowM: 11.5,
+          });
+          disposables.push({ dispose: unregister });
+        }
         if (usingMultiSheets && !hookedSum) {
           hookedSum = true;
+          options.envCapture?.registerPrePass(child, sumKing1Layers);
           const prevRender = child.onBeforeRender;
           child.onBeforeRender = function (renderer, scene, camera, geometry, material, grp) {
+            pumpFireTextureUpload(renderer);
             sumKing1Layers(renderer);
             prevRender.call(this, renderer, scene, camera, geometry, material, grp);
           };
@@ -355,29 +417,40 @@ export async function loadGalleryBay1(
     if (!usingMultiSheets) {
       king1LmUniforms.uGalleryIntensity.value = lit ? flicker : 0.0;
     } else {
+      let changed = !hasSummed;
       for (const lm of multiLayerMats) {
         if (lm.torchIndex === 0) {
-          lm.mat.visible = lit;
-          lm.mat.uniforms.uScale!.value = lit ? lm.range * flicker : 0;
+          const nextScale = lit ? lm.range * flicker : 0;
+          if (lm.mat.visible !== lit || lm.mat.uniforms.uScale!.value !== nextScale) {
+            lm.mat.visible = lit;
+            lm.mat.uniforms.uScale!.value = nextScale;
+            changed = true;
+          }
         }
       }
-      sumDirty = true;
+      if (changed) sumDirty = true;
     }
   };
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+    allowOneFireUploadThisFrame();
     const tick = Math.round(timeS * 60);
     flame.update(Boolean(litFlags[0]), tick);
     if (!usingMultiSheets) {
       king1LmUniforms.uGalleryIntensity.value = litFlags[0] ? torchFlicker(0, timeS) : 0.0;
       return;
     }
+    let changed = !hasSummed;
     for (const lm of multiLayerMats) {
       const on = Boolean(litFlags[lm.torchIndex]);
-      lm.mat.visible = on;
-      lm.mat.uniforms.uScale!.value = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      const nextScale = on ? lm.range * torchFlicker(lm.torchIndex, timeS) : 0;
+      if (lm.mat.visible !== on || lm.mat.uniforms.uScale!.value !== nextScale) {
+        lm.mat.visible = on;
+        lm.mat.uniforms.uScale!.value = nextScale;
+        changed = true;
+      }
     }
-    sumDirty = true;
+    if (changed) sumDirty = true;
   };
 
   return {

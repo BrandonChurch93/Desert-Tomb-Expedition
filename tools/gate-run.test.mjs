@@ -68,7 +68,7 @@ describe('gate-run helper and phase gate timeouts', () => {
       const src = readFileSync(resolve(ROOT, rel), 'utf8');
       expect(src, `${rel} should import runGateCommand`).toContain("from '../lib/gate-run.mjs'");
       expect(src, `${rel} should pass GATE_LONG_TIMEOUT_MS to npm test`).toMatch(
-        /run\(root,\s*'npm',\s*\['test'\],\s*GATE_LONG_TIMEOUT_MS\)/,
+        /run\(\s*root,\s*'npm',\s*\['test'(?:,[^\]]*)?\],\s*GATE_LONG_TIMEOUT_MS,?\s*\)/,
       );
       expect(src, `${rel} should format failures with formatRunFailure`).toContain('formatRunFailure(');
       if (src.includes("['run', 'build']")) {

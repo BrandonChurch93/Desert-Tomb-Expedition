@@ -28,6 +28,10 @@ import {
   type HandGripPose,
   type TorchHolderVariant,
 } from './index';
+import { HERO_TOOL_SPECS } from './heroLoader';
+import { CANVAS_SATCHEL_ASSET_URLS } from './satchelLoader';
+import { BELT_LOOP_ASSET_URLS } from './holsterLoader';
+import { HANDS_BUILT_ASSETS } from './assetManifest';
 
 const showcaseConfig = JSON.parse(
   readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'),
@@ -200,6 +204,113 @@ describe('src/hands/ procedural PBR models', () => {
     } finally {
       left.dispose();
       right.dispose();
+    }
+  });
+
+  it('wires carried gold burial mask to Blender GLB + PBR maps with deferred browser upgrade', () => {
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === 'mask');
+    expect(spec).toBeDefined();
+    expect(spec?.baseUrl).toBe('/assets/burial/mask');
+    expect(spec?.glb).toBe('mask.glb');
+    expect(spec?.albedo).toBe('mask_albedo.png');
+    expect(spec?.normal).toBe('mask_normal.png');
+    expect(spec?.orm).toBe('mask_orm.png');
+    expect(HANDS_BUILT_ASSETS['hands.in-the-hand-gold-burial-mask']).toEqual([
+      '/assets/burial/mask/mask.glb',
+      '/assets/burial/mask/mask_albedo.png',
+      '/assets/burial/mask/mask_normal.png',
+      '/assets/burial/mask/mask_orm.png',
+    ]);
+    const mask = buildGoldMask({ seed: DEFAULT_HANDS_SEED });
+    try {
+      const goldMesh = mask.root.getObjectByName('mask_hammered_gold') as THREE.Mesh | undefined;
+      expect(goldMesh).toBeDefined();
+      // In Node/Vitest, invoking onBeforeRender is a safe no-op with zero network calls.
+      goldMesh?.onBeforeRender(
+        {} as THREE.WebGLRenderer,
+        {} as THREE.Scene,
+        {} as THREE.Camera,
+        goldMesh.geometry,
+        goldMesh.material as THREE.Material,
+        null as unknown as THREE.Group,
+      );
+      expect(mask.root.userData.heroToolUpgradeStarted).toBeUndefined();
+    } finally {
+      mask.dispose();
+    }
+  });
+
+  it('wires explorer canvas satchel GLB + WebP PBR maps on disk', () => {
+    expect(CANVAS_SATCHEL_ASSET_URLS.partId).toBe('hands.canvas-satchel');
+    expect(HANDS_BUILT_ASSETS['hands.canvas-satchel']).toEqual([
+      '/assets/hands/canvas_satchel.glb',
+      '/assets/hands/canvas_satchel_albedo.webp',
+      '/assets/hands/canvas_satchel_normal.webp',
+      '/assets/hands/canvas_satchel_orm.webp',
+    ]);
+    const glb = readFileSync(new URL('../../public/assets/hands/canvas_satchel.glb', import.meta.url));
+    expect(glb.subarray(0, 4).toString('ascii')).toBe('glTF');
+    expect(glb.readUInt32LE(4)).toBe(2);
+    for (const suffix of ['albedo', 'normal', 'orm']) {
+      const webp = readFileSync(new URL(`../../public/assets/hands/canvas_satchel_${suffix}.webp`, import.meta.url));
+      expect(webp.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(webp.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    }
+  });
+
+  it('wires carried archaeological brush to Blender GLB + PBR maps', () => {
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === 'brush');
+    expect(spec).toBeDefined();
+    expect(spec?.baseUrl).toBe('/assets/props');
+    expect(spec?.glb).toBe('brush.glb');
+    expect(spec?.albedo).toBe('brush_albedo.png');
+    expect(spec?.normal).toBe('brush_normal.png');
+    expect(spec?.orm).toBe('brush_orm.png');
+    expect(HANDS_BUILT_ASSETS['hands.in-the-hand-brush']).toEqual([
+      '/assets/props/brush.glb',
+      '/assets/props/brush_albedo.png',
+      '/assets/props/brush_normal.png',
+      '/assets/props/brush_orm.png',
+    ]);
+    const brush = buildExplorerBrush({ seed: DEFAULT_HANDS_SEED });
+    try {
+      expect(brush.root.name).toBe('tool_brush');
+    } finally {
+      brush.dispose();
+    }
+  });
+
+  it('wires carried gold scorpion/scarab jewel to Blender GLB + PBR maps', () => {
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === 'jewel');
+    expect(spec).toBeDefined();
+    expect(spec?.baseUrl).toBe('/assets/props');
+    expect(spec?.glb).toBe('scarab_relic.glb');
+    expect(spec?.albedo).toBe('scarab_relic_albedo.png');
+    expect(spec?.normal).toBe('scarab_relic_normal.png');
+    expect(spec?.orm).toBe('scarab_relic_orm.png');
+    expect(HANDS_BUILT_ASSETS['hands.in-the-hand-gold-scorpion-jewel']).toEqual([
+      '/assets/props/scarab_relic.glb',
+      '/assets/props/scarab_relic_albedo.png',
+      '/assets/props/scarab_relic_normal.png',
+      '/assets/props/scarab_relic_orm.png',
+    ]);
+  });
+
+  it('wires explorer belt & pry-bar loop GLB + WebP PBR maps on disk', () => {
+    expect(BELT_LOOP_ASSET_URLS.partId).toBe('hands.belt-with-a-loop-for-the-pry-bar');
+    expect(HANDS_BUILT_ASSETS['hands.belt-with-a-loop-for-the-pry-bar']).toEqual([
+      '/assets/hands/belt_loop.glb',
+      '/assets/hands/belt_loop_albedo.webp',
+      '/assets/hands/belt_loop_normal.webp',
+      '/assets/hands/belt_loop_orm.webp',
+    ]);
+    const glb = readFileSync(new URL('../../public/assets/hands/belt_loop.glb', import.meta.url));
+    expect(glb.subarray(0, 4).toString('ascii')).toBe('glTF');
+    expect(glb.readUInt32LE(4)).toBe(2);
+    for (const suffix of ['albedo', 'normal', 'orm']) {
+      const webp = readFileSync(new URL(`../../public/assets/hands/belt_loop_${suffix}.webp`, import.meta.url));
+      expect(webp.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(webp.subarray(8, 12).toString('ascii')).toBe('WEBP');
     }
   });
 

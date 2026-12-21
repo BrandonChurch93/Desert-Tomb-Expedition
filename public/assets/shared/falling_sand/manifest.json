@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "setId": "shared.falling_sand",
+  "blenderVersion": "4.5.17 LTS",
+  "script": "pipeline/blender/shared/build_falling_sand_maps.py",
+  "capBytes": 200000,
+  "totalPngBytes": 188407,
+  "files": [
+    {
+      "file": "curtain_rgba.png",
+      "width": 160,
+      "height": 320,
+      "wrapS": "clamp",
+      "wrapT": "repeat",
+      "colorSpace": "srgb",
+      "bytes": 111830,
+      "sha256": "6e6356dc856f17eb647513a1b50b126d49fbc71736a3d56fe2368e94246eda18"
+    },
+    {
+      "file": "grains_rgba.png",
+      "width": 160,
+      "height": 160,
+      "wrapS": "repeat",
+      "wrapT": "repeat",
+      "colorSpace": "srgb",
+      "bytes": 52509,
+      "sha256": "d9d160f79b1e8b66d8fab739f4aa9e5f0af072a0afdd8df8f389361453a9a9f5"
+    },
+    {
+      "file": "plume_rgba.png",
+      "width": 128,
+      "height": 128,
+      "wrapS": "clamp",
+      "wrapT": "clamp",
+      "colorSpace": "srgb",
+      "bytes": 24068,
+      "sha256": "eb758384d4c08b5d262047e6829428bab9c7c503efef434239a1e7dfb8e25f5e"
+    }
+  ]
+}

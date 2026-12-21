@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // @ts-ignore plain node module
 import { codeHash, sha256 } from './tools/lib/record.mjs';
@@ -80,11 +81,94 @@ function shippedNotices() {
   };
 }
 
+// SZ-1 / Turn 476: build-config pruning of the 38 both-agree unused public files (build-record.json kept for dist-check).
+// Nothing is deleted from the repository; only omitted from dist/ at build time.
+const UNUSED_PUBLIC_FILES = [
+  'assets/burial/mask/manifest.json',
+  'assets/burial/mummy/manifest.json',
+  'assets/camp/entry_ramp_hero.glb',
+  'assets/camp/ramp_albedo.png',
+  'assets/camp/ramp_normal.png',
+  'assets/camp/ramp_orm.png',
+  'assets/corridors/manifest.json',
+  'assets/escape/manifest.json',
+  'assets/exterior/manifest.json',
+  'assets/gallery/architecture/king1/fires_left2_king1.json',
+  'assets/gallery/architecture/king1/fires_left2_king1.png',
+  'assets/gallery/architecture/king1/fires_left3_king1.json',
+  'assets/gallery/architecture/king1/fires_left3_king1.png',
+  'assets/gallery/architecture/king1/fires_left4_king1.json',
+  'assets/gallery/architecture/king1/fires_left4_king1.png',
+  'assets/gallery/architecture/king1/fires_right2_king1.json',
+  'assets/gallery/architecture/king1/fires_right2_king1.png',
+  'assets/gallery/architecture/king1/fires_right3_king1.json',
+  'assets/gallery/architecture/king1/fires_right3_king1.png',
+  'assets/gallery/architecture/king1/model.json',
+  'assets/gallery/architecture/king1/sheets.json',
+  'assets/gallery/architecture/manifest.json',
+  'assets/gallery/bay1/fires_left3_king1.json',
+  'assets/gallery/bay1/fires_left4_king1.json',
+  'assets/gallery/bay1/fires_right2_king1.json',
+  'assets/gallery/bay1/fires_right3_king1.json',
+  'assets/gallery/bay1/manifest.json',
+  'assets/gallery/kings/king2/manifest.json',
+  'assets/gallery/kings/king3/manifest.json',
+  'assets/gallery/kings/king4/manifest.json',
+  'assets/gallery/kings/king5/manifest.json',
+  'assets/gallery/kings/king6/manifest.json',
+  'assets/gallery/kings/king7/manifest.json',
+  'assets/gallery/kings/king8/manifest.json',
+  'assets/hands/manifest.json',
+  'assets/mechanisms/manifest.json',
+  'assets/pillars_treasury/manifest.json',
+  'assets/props/manifest.json',
+];
+
+// Lazy @iwsdk/core chunks never loaded with features { locomotion: false, grabbing: false, physics: false,
+// sceneUnderstanding: false, spatialUI: false } and uncompressed GLBs (tools/dist-check.mjs).
+const UNUSED_IWSDK_CHUNK_RE = /^assets\/(?:(?:raleway|playfairDisplay|nunito|merriweather|montserrat|inter|firaCode|workSans|roboto|poppins|sourceCodePro|openSans|inconsolata|lato|crimsonText|libreBaskerville|spaceMono|msdf-worker|physics-worker|physics-runtime|worker|dist|draco_decoder|draco_wasm_wrapper|basis_transcoder)-.+\.(?:js|wasm)|HavokPhysics-.+\.wasm)$/;
+
+function pruneUnusedIwsdkChunks() {
+  return {
+    name: 'dte-prune-unused-iwsdk-chunks',
+    generateBundle(_options: any, bundle: Record<string, any>) {
+      for (const [key, item] of Object.entries(bundle)) {
+        const isPhysicsEntry =
+          item.type === 'chunk' &&
+          !item.isEntry &&
+          /^assets\/index-.+\.js$/.test(key) &&
+          typeof item.code === 'string' &&
+          item.code.includes('physics-runtime-');
+        if (UNUSED_IWSDK_CHUNK_RE.test(key) || isPhysicsEntry) {
+          delete bundle[key];
+        }
+      }
+    },
+  };
+}
+
+function pruneUnusedPublic() {
+  const distDir = fileURLToPath(new URL('./dist', import.meta.url));
+  return {
+    name: 'dte-prune-unused-public',
+    closeBundle() {
+      for (const rel of UNUSED_PUBLIC_FILES) {
+        const p = join(distDir, rel);
+        if (existsSync(p)) rmSync(p);
+      }
+    },
+  };
+}
+
 // Static site, relative paths, no page framework (kit/05-ARCHITECTURE.md, Hosting and the live address).
 export default defineConfig({
   base: './',
-  plugins: [pageConfig(), shippedNotices()],
-  define: { __DTE_BUILD__: JSON.stringify(build), __DTE_VERSIONS__: JSON.stringify(versions) },
+  plugins: [pageConfig(), pruneUnusedIwsdkChunks(), shippedNotices(), pruneUnusedPublic()],
+  define: {
+    __DTE_BUILD__: JSON.stringify(build),
+    __DTE_VERSIONS__: JSON.stringify(versions),
+    __DTE_PLAY_ONLY__: JSON.stringify(process.env.DTE_PLAY_ONLY === '1'),
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -95,6 +179,7 @@ export default defineConfig({
   server: { host: '127.0.0.1' },
   test: {
     include: ['src/**/*.test.ts', 'parts/**/*.test.ts', 'tools/**/*.test.mjs', 'tests/**/*.test.mjs', 'tests/**/*.test.ts'],
+    setupFiles: ['tools/lib/vitest-eventloop-probe.mjs'],
     environment: 'node',
     testTimeout: 120000,
   },

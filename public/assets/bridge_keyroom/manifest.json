@@ -1,234 +1,250 @@
 {
- "unit": "bridge_keyroom",
- "round": 2,
- "state": "in work",
- "made_by": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py",
- "axes": "y up, metres, world places as world/layout.json",
- "materials": {
-  "bk_sandstone_blocks": {
-   "set": "blocks",
-   "emissive": false,
-   "metal": false,
-   "tileM": 4.0,
-   "vertexColour": true
-  },
-  "bk_sandstone_slab": {
-   "set": "slab",
-   "emissive": false,
-   "metal": false,
-   "tileM": 2.0,
-   "vertexColour": true
-  },
-  "bk_bronze_blade": {
-   "set": "metal",
-   "emissive": false,
-   "metal": true,
-   "tileM": null,
-   "vertexColour": false
-  },
-  "bk_bronze_spike": {
-   "set": "metal",
-   "emissive": false,
-   "metal": true,
-   "tileM": null,
-   "vertexColour": false
-  }
- },
- "sets": {
-  "blocks": {
-   "size": 2048,
-   "repeat": true,
-   "albedo": {
-    "file": "blocks_albedo.png",
-    "bytes": 1452331,
-    "mb": 1.385,
-    "sha256": "8f2c451dccbec40783625024daa35496815c76777cfa68049ed571d1bc69740b"
-   },
-   "normal": {
-    "file": "blocks_normal.png",
-    "bytes": 6880018,
-    "mb": 6.561,
-    "sha256": "d94c5cf1492f08cc7f9a9dd297e668ef38e2e37a0f4d9ade93b2f8147ebe5afc"
-   },
-   "orm": {
-    "file": "blocks_orm.png",
-    "bytes": 2298451,
-    "mb": 2.192,
-    "sha256": "493234fb860e3cd056e39528f8c320cbf436b967d87f0c2be22083546e10aecd"
-   }
-  },
-  "slab": {
-   "size": 1024,
-   "repeat": true,
-   "albedo": {
-    "file": "slab_albedo.png",
-    "bytes": 468128,
-    "mb": 0.446,
-    "sha256": "90af4c03f2d490f621415e44bc32e5fa3fca38af412416118de962cf4c0921d1"
-   },
-   "normal": {
-    "file": "slab_normal.png",
-    "bytes": 1782891,
-    "mb": 1.7,
-    "sha256": "d8c5859808b07d073afec28c32f513460f3841ae8a94fe50b547eab36156bcad"
-   },
-   "orm": {
-    "file": "slab_orm.png",
-    "bytes": 516847,
-    "mb": 0.493,
-    "sha256": "618ac05df1100bfd4801e1dbd1110b4cdac0d213f01b4e85c92bfc11505b8d6c"
-   }
-  },
-  "metal": {
-   "size": 1024,
-   "repeat": false,
-   "albedo": {
-    "file": "metal_albedo.png",
-    "bytes": 696817,
-    "mb": 0.665,
-    "sha256": "a4b602a0f1c5773e0eea1031813dca417e7b50892ec5f05c92dfd09430f97b66"
-   },
-   "normal": {
-    "file": "metal_normal.png",
-    "bytes": 828562,
-    "mb": 0.79,
-    "sha256": "d5157f724e5ecc0787654c0d9a044c2362f60f4019a586650f800be80e4a1b4c"
-   },
-   "orm": {
-    "file": "metal_orm.png",
-    "bytes": 525988,
-    "mb": 0.502,
-    "sha256": "55974f5b86d91e793cc113b52bd63d6dbd90372d5228e40a370c35a979374190"
-   }
-  }
- },
- "models": {
-  "bridge": {
-   "file": "bridge.glb",
-   "bytes": 166300,
-   "mb": 0.159,
-   "sha256": "92289d68bde7d8fa35ca7a54d86a9736edbc9d552db9841404e86d560bb6afdd",
-   "parts": [
-    {
-     "node": "bk_bridge_shell",
-     "triangles": 1674,
-     "drawCalls": 2,
-     "materials": [
-      "bk_sandstone_blocks",
-      "bk_sandstone_slab"
-     ]
+  "unit": "bridge_keyroom",
+  "round": 2,
+  "state": "in work",
+  "made_by": "pipeline/blender/bridge_keyroom/build_bridge_keyroom.py",
+  "axes": "y up, metres, world places as world/layout.json",
+  "materials": {
+    "bk_sandstone_blocks": {
+      "set": "blocks",
+      "emissive": false,
+      "metal": false,
+      "tileM": 4.0,
+      "vertexColour": true
     },
-    {
-     "node": "bk_bridge_blade",
-     "triangles": 1596,
-     "drawCalls": 1,
-     "materials": [
-      "bk_bronze_blade"
-     ]
+    "bk_sandstone_slab": {
+      "set": "slab",
+      "emissive": false,
+      "metal": false,
+      "tileM": 2.0,
+      "vertexColour": true
     },
-    {
-     "node": "bk_bridge_plank_0",
-     "triangles": 344,
-     "drawCalls": 1,
-     "materials": [
-      "bk_sandstone_slab"
-     ]
+    "bk_bronze_blade": {
+      "set": "metal",
+      "emissive": false,
+      "metal": true,
+      "tileM": null,
+      "vertexColour": false
     },
-    {
-     "node": "bk_bridge_plank_1",
-     "triangles": 344,
-     "drawCalls": 1,
-     "materials": [
-      "bk_sandstone_slab"
-     ]
-    },
-    {
-     "node": "bk_bridge_plank_2",
-     "triangles": 344,
-     "drawCalls": 1,
-     "materials": [
-      "bk_sandstone_slab"
-     ]
-    },
-    {
-     "node": "bk_bridge_plank_3",
-     "triangles": 344,
-     "drawCalls": 1,
-     "materials": [
-      "bk_sandstone_slab"
-     ]
-    },
-    {
-     "node": "bk_bridge_plank_4",
-     "triangles": 344,
-     "drawCalls": 1,
-     "materials": [
-      "bk_sandstone_slab"
-     ]
+    "bk_bronze_spike": {
+      "set": "metal",
+      "emissive": false,
+      "metal": true,
+      "tileM": null,
+      "vertexColour": false
     }
-   ],
-   "instances": {
-    "bk_bridge_blade": 4
-   },
-   "triangles": 9778,
-   "drawCalls": 11
   },
-  "keyroom": {
-   "file": "keyroom.glb",
-   "bytes": 126160,
-   "mb": 0.12,
-   "sha256": "f78c77738184514a46da4f3d2f7e66c20b56b971d4f3867634afdf310982ebfb",
-   "parts": [
-    {
-     "node": "bk_keyroom_shell",
-     "triangles": 592,
-     "drawCalls": 2,
-     "materials": [
-      "bk_sandstone_blocks",
-      "bk_sandstone_slab"
-     ]
+  "sets": {
+    "blocks": {
+      "size": 2048,
+      "repeat": true,
+      "albedo": {
+        "file": "blocks_albedo.png",
+        "bytes": 885047,
+        "mb": 0.844,
+        "sha256": "515c5584452ed9c790208c1a0f8bdf3d8343918f37e1537c9e1cabd2bebd414d"
+      },
+      "normal": {
+        "file": "blocks_normal.png",
+        "bytes": 6039255,
+        "mb": 5.759,
+        "sha256": "0e63414a4268ea681d42ff9e296e67389ca8f1ac8f7cb1861d60286f8f97308f"
+      },
+      "orm": {
+        "file": "blocks_orm.png",
+        "bytes": 1427938,
+        "mb": 1.362,
+        "sha256": "d0780800d5c0f306ba72ed0e1f8aa93d9d6f09d86464b26c7b4a4a2c950cace5"
+      }
     },
-    {
-     "node": "bk_keyroom_doorframes",
-     "triangles": 160,
-     "drawCalls": 1,
-     "materials": [
-      "bk_sandstone_slab"
-     ]
+    "slab": {
+      "size": 1024,
+      "repeat": true,
+      "albedo": {
+        "file": "slab_albedo.png",
+        "bytes": 289559,
+        "mb": 0.276,
+        "sha256": "522ad8e947d94027cbd821678e28bfab5189d206a6e14f82a29df8f96f773623"
+      },
+      "normal": {
+        "file": "slab_normal.png",
+        "bytes": 1592197,
+        "mb": 1.518,
+        "sha256": "59a5a137a813c7b5f52fbe082d1a138a8f28585cc57ca63bfd8500cb70ff7161"
+      },
+      "orm": {
+        "file": "slab_orm.png",
+        "bytes": 315109,
+        "mb": 0.301,
+        "sha256": "c4db78c87fafd453a7f3c9b32dcfd06803a0bed508e205afb27d4b1134ec22ee"
+      }
     },
-    {
-     "node": "bk_keyroom_pedestal",
-     "triangles": 488,
-     "drawCalls": 2,
-     "materials": [
-      "bk_sandstone_slab",
-      "bk_bronze_spike"
-     ]
-    },
-    {
-     "node": "bk_keyroom_slab",
-     "triangles": 1804,
-     "drawCalls": 1,
-     "materials": [
-      "bk_sandstone_slab"
-     ]
-    },
-    {
-     "node": "bk_keyroom_spike",
-     "triangles": 140,
-     "drawCalls": 1,
-     "materials": [
-      "bk_bronze_spike"
-     ]
+    "metal": {
+      "size": 1024,
+      "repeat": false,
+      "albedo": {
+        "file": "metal_albedo.png",
+        "bytes": 583126,
+        "mb": 0.556,
+        "sha256": "eb641f52343e3b2bb4bc770085b3b31556e6e48225b05dde2309b5f96b4da786"
+      },
+      "normal": {
+        "file": "metal_normal.png",
+        "bytes": 672219,
+        "mb": 0.641,
+        "sha256": "ded33a95fd4fd82038663c71213b8ab227053301f9362226b37992f52e828ee0"
+      },
+      "orm": {
+        "file": "metal_orm.png",
+        "bytes": 394315,
+        "mb": 0.376,
+        "sha256": "d7bb78e78e05c9297afb3adee7bae1ac08c77d82bb703c0884a427848cbdf200"
+      }
     }
-   ],
-   "instances": {
-    "bk_keyroom_spike": 45
-   },
-   "triangles": 9344,
-   "drawCalls": 7
-  }
- },
- "textureMb": 14.734,
- "glbMb": 0.279
+  },
+  "models": {
+    "bridge": {
+      "file": "bridge.glb",
+      "bytes": 166300,
+      "mb": 0.159,
+      "sha256": "92289d68bde7d8fa35ca7a54d86a9736edbc9d552db9841404e86d560bb6afdd",
+      "parts": [
+        {
+          "node": "bk_bridge_shell",
+          "triangles": 1674,
+          "drawCalls": 2,
+          "materials": [
+            "bk_sandstone_blocks",
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_bridge_blade",
+          "triangles": 1596,
+          "drawCalls": 1,
+          "materials": [
+            "bk_bronze_blade"
+          ]
+        },
+        {
+          "node": "bk_bridge_plank_0",
+          "triangles": 344,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_bridge_plank_1",
+          "triangles": 344,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_bridge_plank_2",
+          "triangles": 344,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_bridge_plank_3",
+          "triangles": 344,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_bridge_plank_4",
+          "triangles": 344,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        }
+      ],
+      "instances": {
+        "bk_bridge_blade": 4
+      },
+      "triangles": 9778,
+      "drawCalls": 11
+    },
+    "keyroom": {
+      "file": "keyroom.glb",
+      "bytes": 188300,
+      "mb": 0.18,
+      "sha256": "241787efae4e97df028587e247a5a5c3bb682b68fc1d516fb00ad576c303dd05",
+      "parts": [
+        {
+          "node": "bk_keyroom_shell",
+          "triangles": 592,
+          "drawCalls": 2,
+          "materials": [
+            "bk_sandstone_blocks",
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_keyroom_doorframes",
+          "triangles": 160,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_keyroom_pedestal",
+          "triangles": 488,
+          "drawCalls": 2,
+          "materials": [
+            "bk_sandstone_slab",
+            "bk_bronze_spike"
+          ]
+        },
+        {
+          "node": "bk_keyroom_slab",
+          "triangles": 1804,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_keyroom_spike",
+          "triangles": 140,
+          "drawCalls": 1,
+          "materials": [
+            "bk_bronze_spike"
+          ]
+        },
+        {
+          "node": "bk_keyroom_door_entry",
+          "triangles": 984,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        },
+        {
+          "node": "bk_keyroom_door_exit",
+          "triangles": 720,
+          "drawCalls": 1,
+          "materials": [
+            "bk_sandstone_slab"
+          ]
+        }
+      ],
+      "instances": {
+        "bk_keyroom_spike": 45
+      },
+      "triangles": 11048,
+      "drawCalls": 9
+    }
+  },
+  "textureMb": 11.634,
+  "glbMb": 0.338
 }

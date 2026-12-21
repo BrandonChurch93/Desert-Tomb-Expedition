@@ -40,7 +40,7 @@ interface PropsManifest {
 }
 
 describe('Tomb Props & Relics Kit (src/world/props/loader.ts)', () => {
-  it('exposes all 6 canonical prop IDs and local /assets/props/ URLs', () => {
+  it('exposes all 5 canonical prop IDs and local /assets/props/ URLs', () => {
     expect(PROPS_ASSETS_BASE_URL).toBe('/assets/props');
     expect(TOMB_PROP_IDS).toEqual([
       'brush',
@@ -48,7 +48,6 @@ describe('Tomb Props & Relics Kit (src/world/props/loader.ts)', () => {
       'urn_terracotta',
       'offering_bowl',
       'scarab_relic',
-      'camp_journal_lantern',
     ]);
 
     for (const id of TOMB_PROP_IDS) {

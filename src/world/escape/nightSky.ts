@@ -1,0 +1,1610 @@
+/**
+ * Escape exterior night atmosphere (SR4 13b / 13a night exterior).
+ *
+ * When the player emerges from the collapsing tomb into the exterior canyon
+ * (escape progress >= ESCAPE_NIGHT_THRESHOLD while escape is active), switches
+ * the scene from afternoon daylight to a deep desert night:
+ * - Banding-free analytic midnight sky dome + diagonal Milky Way band
+ *   (`escape_night_sky_dome`, single cheap analytic pass with 8-bit dither,
+ *   zero per-pixel noise loops) mounted directly on the ancestor `THREE.Scene`.
+ * - Crisp `THREE.Points` pinpoint starfield (`escape_night_stars`, 3,800
+ *   seeded stars with Milky Way concentration and low-elevation density so
+ *   13b's 23 deg telephoto sky strip is rich and razor-sharp).
+ * - Cool indigo night fog (`0x0b1526`) replacing flat beige daylight fog.
+ * - Afternoon `camp_sunset_sun` turned off (`0`) and `camp_open_sky` shifted
+ *   to cool starlight blue so silver-blue moonlight + the warm amber camp oil
+ *   lamp pool provide strong warm-vs-cool contrast.
+ *
+ * Restores every touched scene/fog/light property cleanly whenever escape is
+ * inactive or `progress < ESCAPE_NIGHT_THRESHOLD` so earlier daylight scenes
+ * stay byte-identical.
+ */
+
+import * as THREE from 'three';
+import {
+  createExteriorNightFraming,
+  type ExteriorNightFramingBundle,
+} from './exteriorNightFraming';
+
+export const ESCAPE_NIGHT_SKY_DOME_URL = '/assets/escape/night_sky_dome.png';
+
+/**
+ * Loads the Blender 4.5.17 LTS Cycles equirectangular night-sky dome PNG in the browser.
+ * Returns null cleanly in headless Node tests (zero DOM/fetch dependency).
+ */
+export function loadEscapeNightSkyDomeTexture(): Promise<THREE.Texture | null> {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') {
+    return Promise.resolve(null);
+  }
+  return new Promise<THREE.Texture | null>((resolve) => {
+    new THREE.TextureLoader().load(
+      ESCAPE_NIGHT_SKY_DOME_URL,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        resolve(tex);
+      },
+      undefined,
+      () => resolve(null),
+    );
+  });
+}
+
+export const ESCAPE_NIGHT_BLEND_START = 0.58;
+export const ESCAPE_NIGHT_BLEND_END = 0.90;
+/** Legacy threshold export kept for callers/tests; midpoint of the smooth crossfade. */
+export const ESCAPE_NIGHT_THRESHOLD = 0.85;
+/** Spatial underground envelope (m): complete the exterior day-to-night crossfade in the Key Room / Bridge
+ *  (z = -70..-56 m) before the far tomb doorway becomes visible from the Hall of Pillars and Entry Ramp,
+ *  eliminating the daytime sky rectangle over the far tomb doorway as well as any mid-canyon snap. */
+export const ESCAPE_NIGHT_Z_START = -70.0;
+export const ESCAPE_NIGHT_Z_END = -56.0;
+
+/**
+ * Smoothstep night-transition factor in [0, 1] across `progress` in
+ * `[ESCAPE_NIGHT_BLEND_START, ESCAPE_NIGHT_BLEND_END]`, and across `eyeZ` in
+ * `[ESCAPE_NIGHT_Z_START, ESCAPE_NIGHT_Z_END]` when `eyeZ` is supplied (completes the
+ * day-to-night transition underground before the player reaches the tomb doorway, keeping
+ * `escape.s12` [z=-105.4, 0.0], `escape.s13a` [z=16.98, 1.0], and `escape.s13b` [z=23.64, 1.0] unchanged).
+ */
+export function computeEscapeNightBlend(
+  active: boolean,
+  progress: number,
+  eyeZ?: number | null,
+): number {
+  if (!active) return 0;
+  let progressBlend = 0;
+  if (progress > ESCAPE_NIGHT_BLEND_START) {
+    if (progress >= ESCAPE_NIGHT_BLEND_END) {
+      progressBlend = 1;
+    } else {
+      const u = (progress - ESCAPE_NIGHT_BLEND_START) / (ESCAPE_NIGHT_BLEND_END - ESCAPE_NIGHT_BLEND_START);
+      progressBlend = u * u * (3 - 2 * u);
+    }
+  }
+  if (eyeZ === null || eyeZ === undefined || !Number.isFinite(eyeZ)) {
+    return progressBlend;
+  }
+  if (eyeZ <= ESCAPE_NIGHT_Z_START) return 0;
+  if (eyeZ >= ESCAPE_NIGHT_Z_END) return 1;
+  const uz = (eyeZ - ESCAPE_NIGHT_Z_START) / (ESCAPE_NIGHT_Z_END - ESCAPE_NIGHT_Z_START);
+  const zBlend = uz * uz * (3 - 2 * uz);
+  return Math.max(progressBlend, zBlend);
+}
+
+export const ESCAPE_NIGHT_SPEC = {
+  fogColorHex: 0x101e38,
+  fogNear: 58,
+  fogFar: 196,
+  fogExpDensity: 0.0082,
+  hemiSkyHex: 0x80a2d4,
+  hemiGroundHex: 0x52627c,
+  hemiIntensity: 1.25,
+  moonColorHex: 0xc2d8fc,
+  moonIntensity: 2.35,
+  moonPosition: [-5.5, 22.0, 38.0] as readonly [number, number, number],
+  moonTarget: [0, -0.8, 12] as readonly [number, number, number],
+  // Grazing high-left-side moon angle for s13b (progress >= 0.93..1.00)
+  // so distant twin mesas and canyon rock ridges catch a faint silver-blue rim
+  // and clean 3D plane separation without front-lighting normal-map strata bands.
+  s13bMoonColorHex: 0xc8deff,
+  s13bMoonIntensity: 2.40,
+  s13bMoonPosition: [-46.0, 22.0, 32.0] as readonly [number, number, number],
+  s13bMoonTarget: [14.0, 0.0, 52.0] as readonly [number, number, number],
+  facadeSpotColorHex: 0xa2bce6,
+  facadeSpotIntensity: 11.5,
+  facadeSpotPosition: [-2.2, 6.2, 10.5] as readonly [number, number, number],
+  facadeSpotTarget: [0.0, 4.8, 1.0] as readonly [number, number, number],
+  campLampColorHex: 0xffad4e,
+  campLampIntensity: 11.5,
+  campLampDistance: 34.0,
+  campLampDecay: 0.80,
+} as const;
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Creates a banding-free analytic midnight sky + soft diagonal Milky Way dome.
+ * Uses only cheap dot products + exponentials (no noise loops) and draws with
+ * `depthTest: true, depthWrite: false, renderOrder: 890` so pixels occluded by
+ * terrain/mesas are rejected by depth test.
+ */
+/**
+ * Creates a banding-free pre-baked midnight sky + structured diagonal Milky Way dome.
+ * Evaluates the midnight sky, multi-octave galactic star clouds, branching dark cosmic
+ * dust rifts, and dense faint background star-dust once into a 1024x256 DataTexture
+ * (works in Node & browser) on a MeshBasicMaterial (`toneMapped: false`,
+ * `depthTest: true`, `depthWrite: false`, `renderOrder: 890`), giving sharp
+ * telephoto detail in s13b while staying L2-cache-friendly with zero extra draw calls.
+ */
+export function createNightSkyDome(): THREE.Mesh {
+  const thetaMax = Math.PI * 0.56;
+  const geo = new THREE.SphereGeometry(190, 20, 10, 0, Math.PI * 2, 0, thetaMax);
+
+  const W = 1024;
+  const H = 256;
+  const data = new Uint8Array(W * H * 4);
+  const mwNx = 0.6777965, mwNy = -0.6458061, mwNz = -0.3518944;
+  const mwAx = -0.5255025, mwAy = -0.7607274, mwAz = 0.3843675;
+  const smoothstep = (e0: number, e1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+  const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+  const hash2 = (ix: number, iy: number): number => {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
+    n = (n ^ (n >>> 13)) >>> 0;
+    n = Math.imul(n, 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  };
+  const vnoise2 = (x: number, y: number): number => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy);
+    const b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1);
+    const d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  const fbm2 = (x: number, y: number): number =>
+    0.54 * vnoise2(x, y) +
+    0.30 * vnoise2(x * 2.07 + 13.4, y * 2.03 - 7.1) +
+    0.16 * vnoise2(x * 4.19 - 5.2, y * 4.11 + 19.3);
+  const toSrgbByte = (lin: number): number => {
+    const c = Math.max(0, Math.min(1, lin));
+    const s = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+    return Math.max(0, Math.min(255, Math.round(s * 255)));
+  };
+
+  for (let iy = 0; iy < H; iy++) {
+    const uvY = (iy + 0.5) / H;
+    const v = 1 - uvY;
+    const theta = v * thetaMax;
+    const sinT = Math.sin(theta);
+    const dy = Math.cos(theta);
+    const h = Math.max(0, Math.min(1, dy));
+    const sMid = smoothstep(0.0, 0.22, h);
+    const sZen = smoothstep(0.18, 0.76, h);
+    // Crisp deep midnight-navy sky gradient matching SR4 13b Last View Take 3
+    const baseR = lerp(lerp(0.015, 0.0045, sMid), 0.0022, sZen);
+    const baseG = lerp(lerp(0.032, 0.0115, sMid), 0.0058, sZen);
+    const baseB = lerp(lerp(0.078, 0.0340, sMid), 0.0190, sZen);
+    const sBandH = smoothstep(0.015, 0.11, h);
+    const sHaloH = smoothstep(0.01, 0.09, h);
+    const sDustH = smoothstep(0.025, 0.13, h);
+
+    for (let ix = 0; ix < W; ix++) {
+      const phi = ((ix + 0.5) / W) * Math.PI * 2;
+      const dx = -Math.cos(phi) * sinT;
+      const dz = Math.sin(phi) * sinT;
+
+      let r = baseR;
+      let g = baseG;
+      let b = baseB;
+
+      const signedDist = dx * mwNx + dy * mwNy + dz * mwNz;
+      const distBand = Math.abs(signedDist);
+      const db2 = distBand * distBand;
+
+      // Soft blue-indigo outer galactic halo
+      const halo = Math.exp(-db2 * 24.0) * sHaloH;
+      r += 0.11 * halo * 0.15;
+      g += 0.19 * halo * 0.15;
+      b += 0.42 * halo * 0.15;
+
+      // Structured Milky Way star clouds & bright nebular knots (only compute fbm near band)
+      let dustKeep = 1.0;
+      let bandStrength = 0.0;
+      if (distBand < 0.36 && sBandH > 0.001) {
+        const along = dx * mwAx + dy * mwAy + dz * mwAz;
+        const nWarp = fbm2(along * 7.5 + 3.1, signedDist * 9.5 - 1.7) - 0.5;
+        const warpedDist = signedDist + nWarp * 0.055;
+        const wdb2 = warpedDist * warpedDist;
+        const band = Math.exp(-wdb2 * 96.0) * sBandH;
+
+        const cloudMacro = fbm2(along * 11.0 + nWarp * 2.2, warpedDist * 18.0 + 4.3);
+        const cloudDetail = fbm2(along * 26.0 - 5.1, warpedDist * 38.0 + nWarp * 3.0);
+        const knots = smoothstep(0.48, 0.86, cloudMacro * 0.58 + cloudDetail * 0.42);
+        const aShift = along + 0.07;
+        const core = Math.exp(-aShift * aShift * 14.0);
+
+        // Luminous silver-blue star clouds along the full band + warm amber-cream core knots
+        const blueCloud = band * (0.28 + 0.88 * knots) * 0.40;
+        const warmCore = band * core * (0.24 + 1.08 * knots) * 0.52;
+        r += 0.15 * blueCloud + 0.66 * warmCore;
+        g += 0.24 * blueCloud + 0.44 * warmCore;
+        b += 0.48 * blueCloud + 0.30 * warmCore;
+        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.25);
+
+        // Gnarled, branching dark cosmic dust rift carving through the Milky Way core
+        const riftNoise = fbm2(along * 14.5 + 9.2, signedDist * 22.0 - 4.4) - 0.5;
+        const dOff = signedDist - 0.008 + riftNoise * 0.052;
+        const dustMain = Math.exp(-dOff * dOff * 720.0) * (0.48 + 0.52 * core) * sDustH;
+        const dBranch = signedDist + 0.034 - riftNoise * 0.038;
+        const dustBranch = Math.exp(-dBranch * dBranch * 1300.0) * (0.42 + 0.35 * cloudDetail) * sDustH;
+        const dustMottle = 0.72 + 0.55 * cloudDetail;
+        dustKeep = Math.max(0.18, 1.0 - (0.76 * dustMain + 0.50 * dustBranch) * dustMottle);
+        r *= dustKeep;
+        g *= dustKeep;
+        b *= dustKeep;
+      }
+
+      // Ultra-subtle faint galactic stardust texture strictly inside the Milky Way band
+      // (avoid bright isolated single-texel stars on the 1024x256 dome that magnify into blurry squares;
+      // crisp pinpoint stars are rendered by `escape_night_stars` THREE.Points).
+      if (bandStrength > 0.22 && h > 0.04) {
+        const starHash = hash2(ix * 3 + 17, iy * 5 + 31);
+        const starThresh = 0.992 - bandStrength * 0.008;
+        if (starHash > starThresh) {
+          const starMag = (starHash - starThresh) / (1.0 - starThresh);
+          const lum = Math.pow(starMag, 2.2) * 0.065 * bandStrength * dustKeep * smoothstep(0.04, 0.12, h);
+          const tint = hash2(ix + 101, iy + 211);
+          const sr = tint > 0.78 ? 1.0 : tint < 0.30 ? 0.78 : 0.92;
+          const sg = tint > 0.78 ? 0.89 : tint < 0.30 ? 0.89 : 0.96;
+          const sb = tint > 0.78 ? 0.74 : 1.0;
+          r += sr * lum;
+          g += sg * lum;
+          b += sb * lum;
+        }
+      }
+
+      const hVal = Math.sin(ix * 12.9898 + iy * 78.233) * 43758.5453;
+      const dither = (hVal - Math.floor(hVal) - 0.5) / 255.0;
+
+      const off = (iy * W + ix) * 4;
+      data[off]     = toSrgbByte(r + dither);
+      data[off + 1] = toSrgbByte(g + dither);
+      data[off + 2] = toSrgbByte(b + dither);
+      data[off + 3] = 255;
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthTest: true,
+    fog: false,
+    toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'escape_night_sky_dome';
+  mesh.position.set(0, 0, 30);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 890;
+  return mesh;
+}
+
+/**
+ * Creates a crisp, low-cost `THREE.Points` starfield on the upper celestial
+ * hemisphere (radius 185, centered near the canyon mouth). Includes a dense
+ * Milky Way arc and low-elevation stars so both the 23 deg telephoto s13b view
+ * and the wide walking view show a rich, sharp desert night sky.
+ */
+export function createNightStarfieldPoints(seed = 1): THREE.Points {
+  const rand = mulberry32((seed ^ 42913013) >>> 0);
+  const starCount = 2600;
+  const positions = new Float32Array(starCount * 3);
+  const colors = new Float32Array(starCount * 3);
+  const sizes = new Float32Array(starCount);
+  const radius = 184;
+
+  const mwNormal = new THREE.Vector3(0.678, -0.646, -0.352).normalize();
+  const dir = new THREE.Vector3();
+
+  let idx = 0;
+  while (idx < starCount) {
+    const inCanyonExitSector = idx < 560;
+    const inTombFrontSector = idx >= 560 && idx < 800;
+    const inBand = idx >= 800 && idx < Math.floor(starCount * 0.65);
+    const u = rand();
+    const v = rand();
+    let theta: number;
+    let sinPhi: number;
+    if (inCanyonExitSector) {
+      // Concentrate crisp pinpoint stars into the canyon-mouth night sky window
+      // (s13b & walking exit azimuth ≈ +0.94 rad, low-to-mid elevations; 0 extra points; Trial 113)
+      theta = 0.36 + u * 1.16;
+      sinPhi = 0.042 + Math.pow(v, 1.35) * 0.42;
+    } else if (inTombFrontSector) {
+      // Concentrate pinpoint stars into the tomb-front sky window (s13a azimuth ≈ -1.57 rad)
+      theta = -2.18 + u * 1.22;
+      sinPhi = 0.065 + Math.pow(v, 1.25) * 0.46;
+    } else {
+      theta = u * Math.PI * 2;
+      // Bias toward lower-to-mid elevations (2..45 deg) where horizon cameras look.
+      sinPhi = 0.032 + Math.pow(v, 1.55) * 0.968;
+    }
+    const cosPhi = Math.sqrt(Math.max(0, 1 - sinPhi * sinPhi));
+    dir.set(Math.cos(theta) * cosPhi, sinPhi, Math.sin(theta) * cosPhi);
+
+    if (inBand) {
+      const bandDist = Math.abs(dir.dot(mwNormal));
+      if (bandDist > 0.15) continue;
+    }
+
+    positions[idx * 3] = dir.x * radius;
+    positions[idx * 3 + 1] = dir.y * radius;
+    positions[idx * 3 + 2] = 30 + dir.z * radius;
+
+    const mag = rand();
+    const size =
+      inCanyonExitSector || inTombFrontSector
+        ? mag > 0.955
+          ? 2.8 + rand() * 0.9
+          : mag > 0.78
+            ? 1.85 + rand() * 0.65
+            : 1.05 + rand() * 0.65
+        : mag > 0.965
+          ? 3.5 + rand() * 1.4
+          : mag > 0.82
+            ? 2.2 + rand() * 0.85
+            : 1.15 + rand() * 0.75;
+    sizes[idx] = size;
+
+    const brightness = (mag > 0.965 ? 1.0 : mag > 0.82 ? 0.86 : 0.44 + rand() * 0.36)
+      * THREE.MathUtils.smoothstep(dir.y, 0.025, 0.11);
+    const tint = rand();
+    let r = 0.93;
+    let g = 0.96;
+    let b = 1.0;
+    if (tint < 0.28) {
+      r = 0.75; g = 0.88; b = 1.0; // cool blue-white
+    } else if (tint > 0.82) {
+      r = 1.0; g = 0.90; b = 0.75; // warm gold-white
+    }
+    colors[idx * 3] = r * brightness;
+    colors[idx * 3 + 1] = g * brightness;
+    colors[idx * 3 + 2] = b * brightness;
+    idx++;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.ShaderMaterial({
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    fog: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      attribute float aSize;
+      varying vec3 vColor;
+      void main() {
+        vColor = color;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        gl_PointSize = aSize;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec3 vColor;
+      void main() {
+        vec2 p = gl_PointCoord - vec2(0.5);
+        float d2 = dot(p, p);
+        if (d2 > 0.25) discard;
+        float t = 1.0 - 4.0 * d2;
+        float t2 = t * t;
+        float core = t2 * t2 * t2;
+        float halo = t2 * 0.22;
+        gl_FragColor = vec4(vColor * (core + halo), 1.0);
+      }
+    `,
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.name = 'escape_night_stars';
+  points.frustumCulled = false;
+  points.renderOrder = 900;
+  return points;
+}
+
+interface SavedMaterialColor {
+  mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial;
+  color: THREE.Color;
+}
+
+interface SavedBasicMaterialColor {
+  mat: THREE.MeshBasicMaterial;
+  color: THREE.Color;
+  nightBlendUniform: { value: number };
+}
+
+interface SavedUnlitSandMaterial {
+  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial | THREE.MeshStandardMaterial;
+  nightBlendUniform: { value: number };
+}
+
+/**
+ * Installs a reversible night-only shader hook on unlit MeshBasicMaterial exterior
+ * canyon rock walls or canyon floor sand (or Camp's custom-shader cliff sandstone)
+ * so warm daytime vertex-lit / sunset-atmosphere textures convert cleanly to moonlit
+ * blue-grey rock/sand at night without crushing shadowed rock crevices to pure black
+ * (0 extra draw calls; byte-identical at blend = 0).
+ */
+function ensureUnlitNightMoonlight(
+  mat: THREE.MeshBasicMaterial | THREE.MeshLambertMaterial | THREE.MeshStandardMaterial,
+  mode: 'rock' | 'sand' | 'farSand' | 'campCliff',
+): { value: number } {
+  const key =
+    mode === 'rock'
+      ? 'escapeUnlitRockNightBlend'
+      : mode === 'farSand'
+        ? 'escapeFarSandNightBlend'
+        : mode === 'campCliff'
+          ? 'escapeCampCliffNightBlend'
+          : 'escapeUnlitSandNightBlend';
+  const existing = mat.userData[key] as { value: number } | undefined;
+  if (existing) return existing;
+  // Guard against cross-mode double wrapping on a shared material instance (Ruling 538hq #2):
+  // re-wrapping onBeforeCompile would inject `uniform float uEscapeUnlitNightBlend;` twice
+  // and cause WebGL shader compilation to fail.
+  const existingShared = mat.userData.escapeUnlitNightUniform as { value: number } | undefined;
+  if (existingShared) {
+    mat.userData[key] = existingShared;
+    return existingShared;
+  }
+
+  const nightBlendUniform = { value: 0 };
+  mat.userData[key] = nightBlendUniform;
+  mat.userData.escapeUnlitNightUniform = nightBlendUniform;
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v4`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevCompile) prevCompile(shader, renderer);
+    shader.uniforms.uEscapeUnlitNightBlend = nightBlendUniform;
+    if (mode === 'campCliff') {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform float uEscapeUnlitNightBlend;`,
+        )
+        .replace(
+          '#include <tonemapping_fragment>',
+          `if (uEscapeUnlitNightBlend > 0.001) {
+  float cliffLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonCliffLuma = max(cliffLuma * 0.42 + 0.036, 0.034);
+  vec3 moonCliff = moonCliffLuma * vec3(0.62, 0.72, 0.98);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonCliff, uEscapeUnlitNightBlend);
+}
+#include <tonemapping_fragment>`,
+        );
+      return;
+    }
+    if (mode === 'farSand') {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying float vEscapeNightWorldZ;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+vEscapeNightWorldZ = (modelMatrix * vec4(transformed, 1.0)).z;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+uniform float uEscapeUnlitNightBlend;
+varying float vEscapeNightWorldZ;`,
+        )
+        .replace(
+          '#include <tonemapping_fragment>',
+          `if (uEscapeUnlitNightBlend > 0.001) {
+  float farSandMask = smoothstep(13.0, 16.5, vEscapeNightWorldZ) * uEscapeUnlitNightBlend;
+  if (farSandMask > 0.001) {
+    float sandLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+    float moonSandLuma = max(sandLuma * 0.34 + 0.044, 0.040);
+    vec3 moonSand = moonSandLuma * vec3(0.70, 0.76, 0.90);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, moonSand, farSandMask);
+  }
+}
+#include <tonemapping_fragment>`,
+        );
+      return;
+    }
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <common>',
+      `#include <common>
+uniform float uEscapeUnlitNightBlend;`,
+    );
+    if (mode === 'rock') {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+if (uEscapeUnlitNightBlend > 0.001) {
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb / max(diffuse, vec3(0.02)), uEscapeUnlitNightBlend);
+}`,
+        )
+        .replace(
+          '#include <tonemapping_fragment>',
+          `if (uEscapeUnlitNightBlend > 0.001) {
+  float rockLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonLuma = max(rockLuma * 0.110 + 0.0038, 0.0034);
+  vec3 moonRock = moonLuma * vec3(0.60, 0.72, 1.04);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonRock, uEscapeUnlitNightBlend);
+}
+#include <tonemapping_fragment>`,
+        );
+    } else {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <tonemapping_fragment>',
+        `if (uEscapeUnlitNightBlend > 0.001) {
+  float sandLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
+  float moonSandLuma = max(sandLuma * 0.34 + 0.044, 0.040);
+  vec3 moonSand = moonSandLuma * vec3(0.70, 0.76, 0.90);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, moonSand, uEscapeUnlitNightBlend);
+}
+#include <tonemapping_fragment>`,
+      );
+    }
+  };
+  mat.needsUpdate = true;
+  return nightBlendUniform;
+}
+
+/**
+ * Desaturates warm daylight-brown lit sand drift shoulders (`front_sand_drifts_lambert`)
+ * into the moonlit blue-grey night sand palette while preserving lit luminance and normal
+ * relief (Ruling 538hq #3). Byte-identical at blend = 0 (daylight).
+ */
+function ensureLitSandNightMoonlight(mat: THREE.MeshLambertMaterial): { value: number } {
+  const existing = mat.userData.escapeLitSandNightBlend as { value: number } | undefined;
+  if (existing) return existing;
+
+  const nightBlendUniform = { value: 0 };
+  mat.userData.escapeLitSandNightBlend = nightBlendUniform;
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-lit-sand-night-v2`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevCompile) prevCompile(shader, renderer);
+    shader.uniforms.uEscapeLitSandNightBlend = nightBlendUniform;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uEscapeLitSandNightBlend;`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `if (uEscapeLitSandNightBlend > 0.001) {
+  float litSandLuma = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+  vec3 coolLitSand = litSandLuma * vec3(0.92, 0.96, 1.10);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, coolLitSand, uEscapeLitSandNightBlend);
+}
+#include <tonemapping_fragment>`,
+      );
+  };
+  mat.needsUpdate = true;
+  return nightBlendUniform;
+}
+
+interface SavedHorizonMaterial {
+  mat: THREE.MeshStandardMaterial;
+  color: THREE.Color;
+  normalScale: THREE.Vector2;
+  roughness: number;
+  nightBlendUniform: { value: number };
+}
+
+/**
+ * Installs a reversible night-only shader hook on distant desert-horizon mesa
+ * materials that breaks uniform horizontal texture stripe bands into natural
+ * warped sedimentary strata with vertical rain-cut erosion gullies and talus
+ * grounding (0 extra draw calls or textures; byte-identical at blend = 0).
+ */
+function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: number } {
+  const existing = mat.userData.escapeHorizonNightBlend as { value: number } | undefined;
+  if (existing) return existing;
+
+  const nightBlendUniform = { value: 0 };
+  mat.userData.escapeHorizonNightBlend = nightBlendUniform;
+  const prevCompile = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v13`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevCompile) prevCompile(shader, renderer);
+    shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uEscapeHorizonNightBlend;
+varying vec3 vEhWorldPos;
+varying vec4 vEhPackA;
+varying vec3 vEhPackB;
+varying vec3 vEhFlatViewN;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vec4 ehWp0 = modelMatrix * vec4(transformed, 1.0);
+float ehAz = 0.0;
+if (uEscapeHorizonNightBlend > 0.001 && ehWp0.z >= 20.0 && ehWp0.y > 20.0) {
+  // Subtle organic caprock skyline variation only (Ruling 538cx Item 2):
+  // zero mid-flank radial hourglass pinching so desert_horizon.glb keeps its
+  // grounded, monotonically tapering talus skirts (0 displacement when blend == 0).
+  float rimMask = smoothstep(21.5, 25.5, ehWp0.y);
+  float rimWave = sin(ehWp0.x * 0.085 + ehWp0.z * 0.042) * 0.65 + sin(ehWp0.x * 0.19 - ehWp0.z * 0.095) * 0.35;
+  float rimStep = rimWave * 0.55 * rimMask * uEscapeHorizonNightBlend;
+  vec3 worldDelta = vec3(0.0, rimStep, 0.0);
+  transformed += (inverse(modelMatrix) * vec4(worldDelta, 0.0)).xyz;
+}
+vec4 ehWp = modelMatrix * vec4(transformed, 1.0);
+vEhWorldPos = ehWp.xyz;
+{
+  vec3 wn = normalize(mat3(modelMatrix) * objectNormal);
+  float wallMask = 1.0 - smoothstep(0.45, 0.80, wn.y);
+  float talusAO = mix(0.76, 1.06, smoothstep(-1.5, 16.0, ehWp.y));
+  float capSlope = smoothstep(0.42, 0.84, wn.y);
+  vec2 bhD = ehWp.xz - vec2(12.0, 40.0);
+  float basinHaze = (1.0 - smoothstep(-1.0, 15.0, ehWp.y)) * smoothstep(676.0, 5184.0, dot(bhD, bhD));
+  vEhPackA = vec4(wallMask, talusAO, capSlope, basinHaze);
+
+  float rimHeight = smoothstep(18.0, 24.8, ehWp.y);
+  float moonFace = clamp(dot(wn, vec3(-0.7219, 0.4813, -0.5013)), 0.0, 1.0);
+  float starlitBase = rimHeight * (capSlope * 0.92 + moonFace * 0.78);
+  float overhangMask = wallMask * smoothstep(6.0, 15.0, ehWp.y);
+  float azOut = ehWp.z >= 20.0 ? (ehAz != 0.0 ? ehAz : atan(ehWp.z - 52.0, ehWp.x - 18.0)) : 0.0;
+  vEhPackB = vec3(azOut, starlitBase, overhangMask);
+
+  float smoothY = mix(0.14, 0.24, smoothstep(0.0, 26.0, ehWp.y));
+  float butteNormKeep = 1.0 - 0.85 * smoothstep(18.5, 23.0, ehWp.y) * smoothstep(26.0, 40.0, ehWp.x) * smoothstep(95.0, 115.0, ehWp.z);
+  vec3 flatWallN = normalize(vec3(wn.x, mix(wn.y, smoothY, wallMask * 0.92 * butteNormKeep), wn.z));
+  float baseUp = 1.0 - smoothstep(-0.5, 8.5, ehWp.y);
+  flatWallN = normalize(mix(flatWallN, vec3(0.0, 1.0, 0.0), baseUp * 0.88));
+  vEhFlatViewN = normalize((viewMatrix * vec4(flatWallN, 0.0)).xyz);
+}`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uEscapeHorizonNightBlend;
+varying vec3 vEhWorldPos;
+varying vec4 vEhPackA;
+varying vec3 vEhPackB;
+varying vec3 vEhFlatViewN;
+float ehCapRimGlow = 0.0;
+float ehHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float ehNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(ehHash(i), ehHash(i + vec2(1.0, 0.0)), f.x),
+    mix(ehHash(i + vec2(0.0, 1.0)), ehHash(i + vec2(1.0, 1.0)), f.x),
+    f.y
+  );
+}`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `if (uEscapeHorizonNightBlend < 0.99) {
+#include <map_fragment>
+}
+ehCapRimGlow = 0.0;
+if (uEscapeHorizonNightBlend > 0.001) {
+  vec3 wp = vEhWorldPos;
+  if (wp.z < 20.0) {
+    // Fast silhouette path for far southern ridge behind tomb in s13a (0 noise calls)
+    float talusAO = mix(0.65, 1.04, smoothstep(-1.5, 16.0, wp.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.048, 0.049, 0.062) * talusAO, uEscapeHorizonNightBlend);
+  } else {
+    float wallMask = vEhPackA.x;
+    float talusAO = vEhPackA.y;
+    float capSlope = vEhPackA.z;
+    float basinHaze = vEhPackA.w;
+    float ang = vEhPackB.x;
+    float starlitBase = vEhPackB.y;
+    float overhangMask = vEhPackB.z;
+
+    // Shared dark moonlit desert valley floor tone so distant mesas ground seamlessly
+    // into the valley floor without a bright sky-colored gap underneath (Ruling 538cx Item 2).
+    vec3 valleyFloorCol = mix(vec3(0.022, 0.027, 0.042), vec3(0.036, 0.046, 0.070), basinHaze * 0.24);
+
+    // Fast path for flat distant desert floor (0 noise calls, 0 trig calls)
+    if (wallMask < 0.005 && starlitBase < 0.005 && capSlope < 0.005 && (wp.x <= 26.0 || wp.z <= 95.0)) {
+      diffuseColor.rgb = mix(diffuseColor.rgb, valleyFloorCol, uEscapeHorizonNightBlend);
+    } else {
+      // Organic non-periodic horizontal sandstone strata (zero vertical checkerboard stripes)
+      float hCoord = wp.x * 0.022 + wp.z * 0.018;
+      float warp = 0.5 + 0.30 * sin(hCoord * 1.9 + wp.y * 0.08) + 0.20 * cos(hCoord * 3.7 - wp.y * 0.05);
+      float strataY = wp.y * 0.26 + (warp - 0.5) * 2.2;
+      float strata = smoothstep(0.16, 0.84, ehNoise(vec2(hCoord * 0.42 + warp * 0.35, strataY * 1.55)));
+      float rockVar = smoothstep(0.20, 0.82, ehNoise(vec2(wp.x * 0.032 - wp.z * 0.026, wp.y * 0.065)));
+
+      // Crisp sedimentary bedding ledges & subtle starlit plateau bevel strictly on the twin desert buttes
+      float upperButte = 0.0;
+      float fineBed = 0.5;
+      float capUndercut = 0.0;
+      float capLip = 0.0;
+      float capTopEdge = 0.0;
+      if (wp.x > 26.0 && wp.z > 95.0 && wp.y > 13.5) {
+        float twinButteMask = smoothstep(26.0, 40.0, wp.x) * smoothstep(95.0, 115.0, wp.z);
+        upperButte = smoothstep(13.5, 19.0, wp.y) * twinButteMask;
+        fineBed = smoothstep(0.30, 0.70, ehNoise(vec2(hCoord * 1.4 + warp * 0.3, wp.y * 0.95)));
+
+        float capY = wp.y + (fineBed - 0.5) * 0.55;
+        capUndercut = smoothstep(21.4, 22.4, capY) * (1.0 - smoothstep(23.1, 23.9, capY)) * wallMask * twinButteMask;
+        capLip = smoothstep(23.6, 24.3, capY) * (1.0 - smoothstep(24.9, 25.7, capY)) * twinButteMask;
+        capTopEdge = smoothstep(23.5, 24.8, wp.y) * smoothstep(0.14, 0.52, capSlope) * twinButteMask;
+      }
+
+      // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
+      float overhangAO = mix(1.0, 0.68, capUndercut);
+      float starlitRim = starlitBase * (0.55 + 0.55 * strata);
+
+      vec3 darkBed = vec3(0.024, 0.028, 0.042);
+      vec3 lightBed = vec3(0.088, 0.090, 0.108);
+      float bedTone = mix(0.28, clamp(strata * 0.74 + rockVar * 0.26, 0.0, 1.0), wallMask);
+      vec3 erodedCol = mix(darkBed, lightBed, bedTone);
+      erodedCol *= talusAO * overhangAO * (0.88 + 0.20 * rockVar);
+      erodedCol *= mix(1.0, 0.84 + 0.34 * fineBed, upperButte * wallMask);
+      erodedCol += vec3(0.036, 0.046, 0.068) * starlitRim;
+      erodedCol += vec3(0.040, 0.052, 0.078) * (capLip * (0.45 + 0.55 * fineBed) + capTopEdge * 0.75);
+      erodedCol += vec3(0.012, 0.016, 0.026) * capSlope * (0.5 + 0.5 * strata);
+
+      // Razor-thin cool starlit bevel catch strictly along the upper plateau lip of the twin buttes
+      ehCapRimGlow = clamp((capLip * (0.40 + 0.60 * fineBed) + capTopEdge * 0.85), 0.0, 1.0);
+
+      // Ground lower mesa talus seamlessly into the moonlit valley floor (eliminates floating-cut seam)
+      float talusGroundBlend = 1.0 - smoothstep(0.5, 9.5, wp.y);
+      erodedCol = mix(erodedCol, valleyFloorCol, talusGroundBlend * 0.78);
+
+      diffuseColor.rgb = mix(diffuseColor.rgb, erodedCol, uEscapeHorizonNightBlend);
+    }
+  }
+}`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+if (ehCapRimGlow > 0.001) {
+  totalEmissiveRadiance += vec3(0.022, 0.030, 0.050) * ehCapRimGlow * uEscapeHorizonNightBlend;
+}`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `if (uEscapeHorizonNightBlend < 0.99) {
+#include <normal_fragment_maps>
+}
+if (uEscapeHorizonNightBlend > 0.001 && vEhWorldPos.z >= 20.0 && vEhPackA.x > 0.02) {
+  float normalKeep = (vEhWorldPos.x > 26.0 && vEhWorldPos.z > 95.0 && vEhWorldPos.y > 19.5)
+    ? (1.0 - 0.80 * smoothstep(19.5, 23.5, vEhWorldPos.y) * smoothstep(26.0, 40.0, vEhWorldPos.x) * smoothstep(95.0, 115.0, vEhWorldPos.z))
+    : 1.0;
+  normal = normalize(mix(normal, normalize(vEhFlatViewN), uEscapeHorizonNightBlend * normalKeep));
+}`,
+      );
+  };
+  mat.needsUpdate = true;
+  return nightBlendUniform;
+}
+
+interface SavedHorizonNormals {
+  geo: THREE.BufferGeometry;
+  origNormals: THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+  smoothNormals: THREE.BufferAttribute;
+  applied: boolean;
+}
+
+/**
+ * Computes position-welded, area-weighted smooth vertex normals with one gentle
+ * adjacency smoothing pass so low-poly distant mesas shade smoothly under
+ * grazing night moonlight instead of showing hard triangular crease facets.
+ */
+function computeWeldedSmoothNormals(geo: THREE.BufferGeometry): THREE.BufferAttribute | null {
+  const pos = geo.getAttribute('position');
+  if (!pos || pos.count < 3) return null;
+
+  const vertCount = pos.count;
+  const keyToBucket = new Map<string, number>();
+  const vertBucket = new Int32Array(vertCount);
+  const bx: number[] = [];
+  const by: number[] = [];
+  const bz: number[] = [];
+
+  for (let i = 0; i < vertCount; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const key = `${Math.round(x * 200)},${Math.round(y * 200)},${Math.round(z * 200)}`;
+    let b = keyToBucket.get(key);
+    if (b === undefined) {
+      b = bx.length;
+      keyToBucket.set(key, b);
+      bx.push(0);
+      by.push(0);
+      bz.push(0);
+    }
+    vertBucket[i] = b;
+  }
+
+  const bucketCount = bx.length;
+  const adj: Set<number>[] = Array.from({ length: bucketCount }, () => new Set<number>());
+  const index = geo.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(vertCount / 3);
+
+  const ax = new THREE.Vector3();
+  const bVec = new THREE.Vector3();
+  const cx = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const fn = new THREE.Vector3();
+
+  for (let t = 0; t < triCount; t++) {
+    const i0 = index ? index.getX(t * 3) : t * 3;
+    const i1 = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const i2 = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    ax.fromBufferAttribute(pos, i0);
+    bVec.fromBufferAttribute(pos, i1);
+    cx.fromBufferAttribute(pos, i2);
+    e1.subVectors(bVec, ax);
+    e2.subVectors(cx, ax);
+    fn.crossVectors(e1, e2); // area-weighted face normal
+
+    const b0 = vertBucket[i0];
+    const b1 = vertBucket[i1];
+    const b2 = vertBucket[i2];
+    bx[b0] += fn.x; by[b0] += fn.y; bz[b0] += fn.z;
+    bx[b1] += fn.x; by[b1] += fn.y; bz[b1] += fn.z;
+    bx[b2] += fn.x; by[b2] += fn.y; bz[b2] += fn.z;
+
+    if (b0 !== b1) { adj[b0].add(b1); adj[b1].add(b0); }
+    if (b1 !== b2) { adj[b1].add(b2); adj[b2].add(b1); }
+    if (b2 !== b0) { adj[b2].add(b0); adj[b0].add(b2); }
+  }
+
+  // Normalize welded normals
+  for (let b = 0; b < bucketCount; b++) {
+    const len = Math.hypot(bx[b], by[b], bz[b]) || 1;
+    bx[b] /= len;
+    by[b] /= len;
+    bz[b] /= len;
+  }
+
+  // Two gentle adjacency smoothing passes to eliminate low-poly diagonal facets on distant mesas
+  let curX = Float32Array.from(bx);
+  let curY = Float32Array.from(by);
+  let curZ = Float32Array.from(bz);
+  for (let pass = 0; pass < 2; pass++) {
+    const nxtX = new Float32Array(bucketCount);
+    const nxtY = new Float32Array(bucketCount);
+    const nxtZ = new Float32Array(bucketCount);
+    for (let b = 0; b < bucketCount; b++) {
+      let sx = curX[b] * 1.4;
+      let sy = curY[b] * 1.4;
+      let sz = curZ[b] * 1.4;
+      for (const nb of adj[b]) {
+        sx += curX[nb] * 0.45;
+        sy += curY[nb] * 0.45;
+        sz += curZ[nb] * 0.45;
+      }
+      const len = Math.hypot(sx, sy, sz) || 1;
+      nxtX[b] = sx / len;
+      nxtY[b] = sy / len;
+      nxtZ[b] = sz / len;
+    }
+    curX = nxtX;
+    curY = nxtY;
+    curZ = nxtZ;
+  }
+
+  const out = new Float32Array(vertCount * 3);
+  for (let i = 0; i < vertCount; i++) {
+    const b = vertBucket[i];
+    out[i * 3] = curX[b];
+    out[i * 3 + 1] = curY[b];
+    out[i * 3 + 2] = curZ[b];
+  }
+  return new THREE.BufferAttribute(out, 3);
+}
+
+interface SavedDaytimeHaze {
+  obj: THREE.Object3D;
+  visible: boolean;
+  mat: THREE.Material | null;
+  opacity: number;
+}
+
+interface SavedSceneState {
+  scene: THREE.Scene;
+  background: THREE.Color | THREE.Texture | THREE.CubeTexture | null;
+  fog: THREE.Fog | THREE.FogExp2 | null;
+  sunLight: THREE.DirectionalLight | null;
+  sunIntensity: number | null;
+  sunVisible: boolean | null;
+  sunCastShadow: boolean | null;
+  hemiLight: THREE.HemisphereLight | null;
+  hemiColor: THREE.Color | null;
+  hemiGroundColor: THREE.Color | null;
+  hemiIntensity: number | null;
+  lampLight: THREE.PointLight | null;
+  lampIntensity: number | null;
+  lampDistance: number | null;
+  lampDecay: number | null;
+  lampColor: THREE.Color | null;
+  savedGroundColors: SavedMaterialColor[];
+  savedUnlitRockColors: SavedBasicMaterialColor[];
+  savedUnlitSandMats: SavedUnlitSandMaterial[];
+  savedHorizonMats: SavedHorizonMaterial[];
+  savedHorizonNormals: SavedHorizonNormals[];
+  savedDaytimeHaze: SavedDaytimeHaze[];
+}
+
+function findAncestorScene(obj: THREE.Object3D): THREE.Scene | null {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if ((cur as THREE.Scene).isScene) return cur as THREE.Scene;
+    cur = cur.parent;
+  }
+  return null;
+}
+
+/**
+ * Stateful controller that applies and cleanly restores exterior night
+ * atmosphere on the ancestor THREE.Scene without modifying any other unit.
+ */
+export class EscapeNightAtmosphereController {
+  private readonly seed: number;
+  private skyBgColor: THREE.Color | null = null;
+  private skyDome: THREE.Mesh | null = null;
+  private skyDomeBakedTex: THREE.Texture | null = null;
+  private starfield: THREE.Points | null = null;
+  private framing: ExteriorNightFramingBundle | null = null;
+  private nightFog: THREE.Fog | null = null;
+  private nightApplied = false;
+  private currentBlend = 0;
+  private currentOutdoorFactor = 1;
+  private lateFrontSandRegistered = false;
+  private saved: SavedSceneState | null = null;
+  private readonly tmpNightFogColor = new THREE.Color(ESCAPE_NIGHT_SPEC.fogColorHex);
+  private readonly tmpNightHemiSky = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiSkyHex);
+  private readonly tmpNightHemiGround = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiGroundHex);
+  private readonly tmpNightLampColor = new THREE.Color(ESCAPE_NIGHT_SPEC.campLampColorHex);
+  private readonly tmpNightGroundColor = new THREE.Color(0x6d788b);
+  private readonly tmpNightUnlitRockColor = new THREE.Color(0x365ce0);
+  private readonly tmpNightHorizonColor = new THREE.Color(0x647ca4);
+  private readonly tmpDayBgFallback = new THREE.Color(0xd8b88c);
+
+  constructor(seed = 1) {
+    this.seed = seed;
+  }
+
+  public isApplied(): boolean {
+    return this.nightApplied;
+  }
+
+  public setSkyDomeTexture(tex: THREE.Texture | null): void {
+    if (!tex) return;
+    if (this.skyDomeBakedTex && this.skyDomeBakedTex !== tex) {
+      this.skyDomeBakedTex.dispose();
+    }
+    this.skyDomeBakedTex = tex;
+    if (this.skyDome) {
+      const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      if (skyMat.map && skyMat.map !== tex) {
+        skyMat.map.dispose();
+      }
+      skyMat.map = tex;
+      skyMat.needsUpdate = true;
+    }
+  }
+
+  public getBlend(): number {
+    return this.currentBlend;
+  }
+
+  public apply(
+    anchor: THREE.Object3D,
+    enableOrBlend: boolean | number,
+    t = 0,
+    escapeProgress?: number,
+    outdoorFactor = 1,
+    eyeZ?: number | null,
+  ): void {
+    const raw = typeof enableOrBlend === 'boolean' ? (enableOrBlend ? 1 : 0) : enableOrBlend;
+    const blend = Math.max(0, Math.min(1, raw));
+    const clampedOutdoor = Math.max(0, Math.min(1, outdoorFactor));
+    if (blend <= 0.001) {
+      this.restore();
+      return;
+    }
+    if (
+      this.nightApplied &&
+      Math.abs(blend - this.currentBlend) < 1e-4 &&
+      Math.abs(clampedOutdoor - this.currentOutdoorFactor) < 1e-4
+    ) {
+      if (!this.lateFrontSandRegistered && this.saved) {
+        const lateScene = findAncestorScene(anchor);
+        if (lateScene) {
+          this.registerLateFrontSandMaterials(lateScene, this.saved, blend);
+        }
+      }
+      this.framing?.update(t);
+      if (this.framing) {
+        const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
+        this.framing.setDoorwayCollapseProgress(progressForSeal, eyeZ);
+      }
+      return;
+    }
+
+    const scene = findAncestorScene(anchor);
+    if (!scene) return;
+
+    if (!this.saved) {
+      const sunObj = scene.getObjectByName('camp_sunset_sun');
+      const sunLight = sunObj instanceof THREE.DirectionalLight ? sunObj : null;
+      const hemiObj = scene.getObjectByName('camp_open_sky');
+      const hemiLight = hemiObj instanceof THREE.HemisphereLight ? hemiObj : null;
+      const lampObj = scene.getObjectByName('camp_oil_lamp_light');
+      const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
+
+      // Register unlit slot-canyon rock walls FIRST so if any fallback sand mesh ever
+      // shares the same MeshBasicMaterial, rock-wall night shading takes precedence and
+      // ensureUnlitNightMoonlight never double-wraps the shader (Ruling 538hq #2).
+      const savedUnlitRockColors: SavedBasicMaterialColor[] = [];
+      const seenBasicRockMats = new Set<THREE.MeshBasicMaterial>();
+      const registerUnlitRockMesh = (node: THREE.Object3D): void => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshBasicMaterial && !seenBasicRockMats.has(m)) {
+            seenBasicRockMats.add(m);
+            savedUnlitRockColors.push({
+              mat: m,
+              color: m.color.clone(),
+              nightBlendUniform: ensureUnlitNightMoonlight(m, 'rock'),
+            });
+          }
+        }
+      };
+      for (const rockName of ['front_slot_canyon_walls', 'front_cliff_tie_ins']) {
+        const rockObj = scene.getObjectByName(rockName);
+        if (rockObj) {
+          rockObj.traverse(registerUnlitRockMesh);
+        }
+      }
+
+      const savedGroundColors: SavedMaterialColor[] = [];
+      const savedUnlitSandMats: SavedUnlitSandMaterial[] = [];
+      const seenMats = new Set<THREE.MeshStandardMaterial | THREE.MeshLambertMaterial>();
+      const seenBasicSandMats = new Set<THREE.MeshBasicMaterial>();
+      const registerSandMesh = (node: THREE.Object3D): void => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        for (const m of mats) {
+          if (
+            (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshLambertMaterial) &&
+            !seenMats.has(m)
+          ) {
+            seenMats.add(m);
+            savedGroundColors.push({ mat: m, color: m.color.clone() });
+          } else if (
+            m instanceof THREE.MeshBasicMaterial &&
+            !seenBasicSandMats.has(m) &&
+            !seenBasicRockMats.has(m)
+          ) {
+            seenBasicSandMats.add(m);
+            savedUnlitSandMats.push({
+              mat: m,
+              nightBlendUniform: ensureUnlitNightMoonlight(m, 'sand'),
+            });
+          }
+        }
+      };
+      for (const groundName of ['front_canyon_court_ground', 'camp_sand_ground']) {
+        const groundObj = scene.getObjectByName(groundName);
+        if (groundObj) {
+          groundObj.traverse(registerSandMesh);
+        }
+      }
+      // Also tint Blender hero sand/ground meshes in camp/front when loaded in browser
+      const seenLambertFarSandMats = new Set<THREE.MeshLambertMaterial>();
+      scene.traverse((node) => {
+        if (!(node instanceof THREE.Mesh)) return;
+        if (/^(camp|front|tomb_front).*?(sand|ground|court)/i.test(node.name)) {
+          registerSandMesh(node);
+        } else if (node.name === 'front_facade_hero') {
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (m instanceof THREE.MeshLambertMaterial && !seenLambertFarSandMats.has(m)) {
+              seenLambertFarSandMats.add(m);
+              savedUnlitSandMats.push({
+                mat: m,
+                nightBlendUniform: ensureUnlitNightMoonlight(m, 'farSand'),
+              });
+            }
+          }
+        }
+      });
+
+      // Cool Dig Camp's custom-shader cliff sandstone (bent-cliff cheek faces at the canyon
+      // mouth) during night escape without editing Camp's geometry or daytime material.
+      const seenCampCliffMats = new Set<THREE.MeshStandardMaterial>();
+      const campCliffsObj = scene.getObjectByName('camp_red_rock_cliffs');
+      if (campCliffsObj) {
+        campCliffsObj.traverse((node) => {
+          if (!(node instanceof THREE.Mesh)) return;
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (
+              m instanceof THREE.MeshStandardMaterial &&
+              m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile &&
+              !seenCampCliffMats.has(m)
+            ) {
+              seenCampCliffMats.add(m);
+              savedUnlitSandMats.push({
+                mat: m,
+                nightBlendUniform: ensureUnlitNightMoonlight(m, 'campCliff'),
+              });
+            }
+          }
+        });
+      }
+
+      // Cool warm daylight-brown lit sand drift shoulders (`front_sand_drifts_lambert`)
+      // into the moonlit night sand palette if already loaded (Ruling 538hq #3).
+      for (const entry of savedGroundColors) {
+        if (
+          entry.mat instanceof THREE.MeshLambertMaterial &&
+          entry.mat.name === 'front_sand_drifts_lambert'
+        ) {
+          savedUnlitSandMats.push({
+            mat: entry.mat,
+            nightBlendUniform: ensureLitSandNightMoonlight(entry.mat),
+          });
+        }
+      }
+
+      // Fade out sunlit daytime desert haze wisps & motes during night escape so
+      // the 32x32 golden sunset haze ribbons never paint vertical bands across s13b sand.
+      const savedDaytimeHaze: SavedDaytimeHaze[] = [];
+      for (const hazeName of [
+        'camp_desert_haze_wisps',
+        'camp_sunlit_dust_motes',
+        'front_canyon_exit_haze',
+      ]) {
+        const hazeObj = scene.getObjectByName(hazeName);
+        if (hazeObj) {
+          const mat =
+            hazeObj instanceof THREE.Mesh && hazeObj.material instanceof THREE.Material
+              ? hazeObj.material
+              : null;
+          savedDaytimeHaze.push({
+            obj: hazeObj,
+            visible: hazeObj.visible,
+            mat,
+            opacity: mat ? mat.opacity : 1,
+          });
+        }
+      }
+
+      this.saved = {
+        scene,
+        background: scene.background,
+        fog: scene.fog,
+        sunLight,
+        sunIntensity: sunLight ? sunLight.intensity : null,
+        sunVisible: sunLight ? sunLight.visible : null,
+        sunCastShadow: sunLight ? sunLight.castShadow : null,
+        hemiLight,
+        hemiColor: hemiLight ? hemiLight.color.clone() : null,
+        hemiGroundColor: hemiLight ? hemiLight.groundColor.clone() : null,
+        hemiIntensity: hemiLight ? hemiLight.intensity : null,
+        lampLight,
+        lampIntensity: lampLight ? lampLight.intensity : null,
+        lampDistance: lampLight ? lampLight.distance : null,
+        lampDecay: lampLight ? lampLight.decay : null,
+        lampColor: lampLight ? lampLight.color.clone() : null,
+        savedGroundColors,
+        savedUnlitRockColors,
+        savedUnlitSandMats,
+        savedHorizonMats: [],
+        savedHorizonNormals: [],
+        savedDaytimeHaze,
+      };
+    }
+
+    const s = this.saved;
+    // Register exterior_desert_horizon whenever it finishes mounting asynchronously in browser
+    if (s.savedHorizonMats.length === 0) {
+      const horizonObj = scene.getObjectByName('exterior_desert_horizon');
+      if (horizonObj) {
+        const seenHorizon = new Set<THREE.MeshStandardMaterial>();
+        const seenGeos = new Set<THREE.BufferGeometry>();
+        horizonObj.traverse((node) => {
+          if (!(node instanceof THREE.Mesh)) return;
+          if (node.geometry instanceof THREE.BufferGeometry && !seenGeos.has(node.geometry)) {
+            seenGeos.add(node.geometry);
+            const origNormals = node.geometry.getAttribute('normal');
+            if (origNormals) {
+              const smoothNormals = computeWeldedSmoothNormals(node.geometry);
+              if (smoothNormals) {
+                s.savedHorizonNormals.push({
+                  geo: node.geometry,
+                  origNormals,
+                  smoothNormals,
+                  applied: false,
+                });
+              }
+            }
+          }
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          for (const m of mats) {
+            if (m instanceof THREE.MeshStandardMaterial && !seenHorizon.has(m)) {
+              seenHorizon.add(m);
+              const nightBlendUniform = ensureHorizonStrataBreakup(m);
+              s.savedHorizonMats.push({
+                mat: m,
+                color: m.color.clone(),
+                normalScale: m.normalScale.clone(),
+                roughness: m.roughness,
+                nightBlendUniform,
+              });
+            }
+          }
+        });
+      }
+    }
+    // Register async-swapped Tomb Front Lambert court/sand-drift materials whenever they finish loading
+    if (!this.lateFrontSandRegistered) {
+      this.registerLateFrontSandMaterials(scene, s, blend);
+    }
+    const dayBg = s.background instanceof THREE.Color ? s.background : this.tmpDayBgFallback;
+    if (!this.skyBgColor) {
+      this.skyBgColor = new THREE.Color();
+    }
+    this.skyBgColor.lerpColors(dayBg, this.tmpNightFogColor, blend);
+    scene.background = this.skyBgColor;
+
+    const dayFogColor =
+      s.fog && 'color' in s.fog && s.fog.color instanceof THREE.Color
+        ? s.fog.color
+        : dayBg;
+    const dayFogNear = s.fog instanceof THREE.Fog ? s.fog.near : 60;
+    const dayFogFar = s.fog instanceof THREE.Fog ? s.fog.far : 280;
+    if (!this.nightFog) {
+      this.nightFog = new THREE.Fog(
+        ESCAPE_NIGHT_SPEC.fogColorHex,
+        ESCAPE_NIGHT_SPEC.fogNear,
+        ESCAPE_NIGHT_SPEC.fogFar,
+      );
+    }
+    this.nightFog.color.lerpColors(dayFogColor, this.tmpNightFogColor, blend);
+    this.nightFog.near = dayFogNear + (ESCAPE_NIGHT_SPEC.fogNear - dayFogNear) * blend;
+    this.nightFog.far = dayFogFar + (ESCAPE_NIGHT_SPEC.fogFar - dayFogFar) * blend;
+    scene.fog = this.nightFog;
+
+    const isMidFade = blend < 0.999;
+
+    if (!this.skyDome) {
+      this.skyDome = createNightSkyDome();
+      if (this.skyDomeBakedTex) {
+        const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
+        initMat.map?.dispose();
+        initMat.map = this.skyDomeBakedTex;
+        initMat.needsUpdate = true;
+      }
+    }
+    if (this.skyDome.parent !== scene) {
+      scene.add(this.skyDome);
+    }
+    this.skyDome.visible = true;
+    const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+    if (skyMat.transparent !== isMidFade) {
+      skyMat.transparent = isMidFade;
+      skyMat.needsUpdate = true;
+    }
+    skyMat.opacity = blend;
+
+    if (!this.starfield) {
+      this.starfield = createNightStarfieldPoints(this.seed);
+    }
+    if (this.starfield.parent !== scene) {
+      scene.add(this.starfield);
+    }
+    this.starfield.visible = true;
+    const starMat = this.starfield.material as THREE.PointsMaterial;
+    starMat.opacity = blend;
+
+    if (!this.framing) {
+      this.framing = createExteriorNightFraming(this.seed);
+    }
+    this.framing.update(t);
+    if (this.framing.group.parent !== scene) {
+      scene.add(this.framing.group);
+    }
+    this.framing.group.visible = true;
+    this.framing.group.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mat = node.material;
+      if (!(mat instanceof THREE.Material)) return;
+      if (node.name.includes('collapse_dust')) {
+        // Opacity & transparency owned exclusively by setDoorwayCollapseProgress().
+        return;
+      }
+      if (node.name.includes('mist') || node.name.includes('shadow')) {
+        if (mat.userData.baseOpacity === undefined) {
+          mat.userData.baseOpacity = mat.opacity;
+        }
+        mat.opacity = (mat.userData.baseOpacity as number) * blend;
+      } else {
+        if (mat.transparent !== isMidFade) {
+          mat.transparent = isMidFade;
+          mat.needsUpdate = true;
+        }
+        mat.opacity = blend;
+      }
+    });
+
+    for (const entry of s.savedGroundColors) {
+      entry.mat.color.lerpColors(entry.color, this.tmpNightGroundColor, blend);
+    }
+    for (const entry of s.savedUnlitRockColors) {
+      entry.mat.color.lerpColors(entry.color, this.tmpNightUnlitRockColor, blend);
+      entry.nightBlendUniform.value = blend;
+    }
+    for (const entry of s.savedUnlitSandMats) {
+      entry.nightBlendUniform.value = blend;
+    }
+    scene.userData.escapeNightBlend = blend;
+    for (const entry of s.savedHorizonMats) {
+      entry.mat.color.lerpColors(entry.color, this.tmpNightHorizonColor, blend);
+      entry.mat.normalScale.set(
+        entry.normalScale.x + (0.03 - entry.normalScale.x) * blend,
+        entry.normalScale.y + (0.03 - entry.normalScale.y) * blend,
+      );
+      entry.mat.roughness = entry.roughness + (0.95 - entry.roughness) * blend;
+      entry.nightBlendUniform.value = blend;
+    }
+    for (const entry of s.savedHorizonNormals) {
+      if (!entry.applied) {
+        entry.geo.setAttribute('normal', entry.smoothNormals);
+        entry.applied = true;
+      }
+    }
+
+    if (s.sunLight && s.sunIntensity !== null) {
+      s.sunLight.intensity = s.sunIntensity * (1 - blend);
+      const sunOff =
+        !isMidFade && (escapeProgress === undefined || escapeProgress >= ESCAPE_NIGHT_BLEND_END);
+      if (s.sunVisible !== null) {
+        s.sunLight.visible = sunOff ? false : s.sunVisible;
+      }
+      if (s.sunCastShadow !== null) {
+        s.sunLight.castShadow = sunOff ? false : s.sunCastShadow;
+      }
+    }
+    // Confine cool sky-blue hemisphere shift on scene-global `camp_open_sky` to outdoors
+    // (`outdoorFactor` ramps 0->1 across the tomb doorway z in [-2.0, +0.5]) so closed
+    // interior rooms like the Treasury never pick up cool sky-blue tint (Ruling 538cp).
+    const hemiBlend = blend * clampedOutdoor;
+    if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
+      s.hemiLight.color.lerpColors(s.hemiColor, this.tmpNightHemiSky, hemiBlend);
+      s.hemiLight.groundColor.lerpColors(s.hemiGroundColor, this.tmpNightHemiGround, hemiBlend);
+      s.hemiLight.intensity =
+        s.hemiIntensity + (ESCAPE_NIGHT_SPEC.hemiIntensity - s.hemiIntensity) * hemiBlend;
+    }
+    if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampDecay !== null && s.lampColor) {
+      s.lampLight.intensity =
+        s.lampIntensity + (ESCAPE_NIGHT_SPEC.campLampIntensity - s.lampIntensity) * blend;
+      s.lampLight.distance =
+        s.lampDistance + (ESCAPE_NIGHT_SPEC.campLampDistance - s.lampDistance) * blend;
+      s.lampLight.decay =
+        s.lampDecay + (ESCAPE_NIGHT_SPEC.campLampDecay - s.lampDecay) * blend;
+      s.lampLight.color.lerpColors(s.lampColor, this.tmpNightLampColor, blend);
+    }
+
+    for (const entry of s.savedDaytimeHaze) {
+      if (entry.mat) {
+        // Ramp daytime haze cleanly to 0 before blend = 0.95 so the visibility
+        // cutoff never drops a visible haze layer in one tick.
+        const hazeFade = Math.max(0, Math.min(1, 1 - blend / 0.95));
+        entry.mat.opacity = entry.opacity * hazeFade;
+      }
+      entry.obj.visible = entry.visible && blend < 0.95;
+    }
+
+    if (this.framing) {
+      const progressForSeal = escapeProgress !== undefined ? escapeProgress : blend;
+      this.framing.setDoorwayCollapseProgress(progressForSeal, eyeZ);
+    }
+
+    this.nightApplied = true;
+    this.currentBlend = blend;
+    this.currentOutdoorFactor = clampedOutdoor;
+  }
+
+  public restore(): void {
+    if (!this.nightApplied || !this.saved) return;
+    const s = this.saved;
+    s.scene.background = s.background;
+    s.scene.fog = s.fog;
+    if (this.skyDome && this.skyDome.parent === s.scene) {
+      s.scene.remove(this.skyDome);
+    }
+    if (this.starfield && this.starfield.parent === s.scene) {
+      s.scene.remove(this.starfield);
+    }
+    if (this.framing && this.framing.group.parent === s.scene) {
+      s.scene.remove(this.framing.group);
+    }
+    for (const entry of s.savedGroundColors) {
+      entry.mat.color.copy(entry.color);
+    }
+    for (const entry of s.savedUnlitRockColors) {
+      entry.mat.color.copy(entry.color);
+      entry.nightBlendUniform.value = 0;
+    }
+    for (const entry of s.savedUnlitSandMats) {
+      entry.nightBlendUniform.value = 0;
+    }
+    s.scene.userData.escapeNightBlend = 0;
+    for (const entry of s.savedHorizonMats) {
+      entry.mat.color.copy(entry.color);
+      entry.mat.normalScale.copy(entry.normalScale);
+      entry.mat.roughness = entry.roughness;
+      entry.nightBlendUniform.value = 0;
+    }
+    for (const entry of s.savedHorizonNormals) {
+      if (entry.applied) {
+        entry.geo.setAttribute('normal', entry.origNormals);
+        entry.applied = false;
+      }
+    }
+    if (s.sunLight && s.sunIntensity !== null) {
+      s.sunLight.intensity = s.sunIntensity;
+      if (s.sunVisible !== null) s.sunLight.visible = s.sunVisible;
+      if (s.sunCastShadow !== null) s.sunLight.castShadow = s.sunCastShadow;
+    }
+    if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
+      s.hemiLight.color.copy(s.hemiColor);
+      s.hemiLight.groundColor.copy(s.hemiGroundColor);
+      s.hemiLight.intensity = s.hemiIntensity;
+    }
+    if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampDecay !== null && s.lampColor) {
+      s.lampLight.intensity = s.lampIntensity;
+      s.lampLight.distance = s.lampDistance;
+      s.lampLight.decay = s.lampDecay;
+      s.lampLight.color.copy(s.lampColor);
+    }
+    for (const entry of s.savedDaytimeHaze) {
+      entry.obj.visible = entry.visible;
+      if (entry.mat) {
+        entry.mat.opacity = entry.opacity;
+      }
+    }
+    if (this.framing) {
+      this.framing.setDoorwayCollapseProgress(0);
+    }
+    this.saved = null;
+    this.nightApplied = false;
+    this.currentBlend = 0;
+    this.currentOutdoorFactor = 1;
+    this.lateFrontSandRegistered = false;
+  }
+
+  private registerLateFrontSandMaterials(
+    scene: THREE.Scene,
+    s: SavedSceneState,
+    blend: number,
+  ): void {
+    let foundLambert = false;
+    for (const lateName of ['front_canyon_court_ground', 'front_sand_drifts_hero']) {
+      const lateObj = scene.getObjectByName(lateName);
+      if (!(lateObj instanceof THREE.Mesh)) continue;
+      const mats = Array.isArray(lateObj.material) ? lateObj.material : [lateObj.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshLambertMaterial) {
+          foundLambert = true;
+          if (!s.savedGroundColors.some((entry) => entry.mat === m)) {
+            const origColor = m.color.clone();
+            s.savedGroundColors.push({ mat: m, color: origColor });
+            m.color.lerpColors(origColor, this.tmpNightGroundColor, blend);
+          }
+          if (!s.savedUnlitSandMats.some((entry) => entry.mat === m)) {
+            const nightBlendUniform = ensureLitSandNightMoonlight(m);
+            nightBlendUniform.value = blend;
+            s.savedUnlitSandMats.push({ mat: m, nightBlendUniform });
+          }
+        }
+      }
+    }
+    if (foundLambert) {
+      this.lateFrontSandRegistered = true;
+    }
+  }
+
+  public isDoorwaySealLatched(): boolean {
+    return this.framing?.isDoorwaySealLatched() ?? false;
+  }
+
+  public dispose(): void {
+    this.restore();
+    if (this.skyDome) {
+      this.skyDome.geometry.dispose();
+      const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      if (skyMat.map && skyMat.map !== this.skyDomeBakedTex) {
+        skyMat.map.dispose();
+      }
+      skyMat.dispose();
+      this.skyDome = null;
+    }
+    if (this.skyDomeBakedTex) {
+      this.skyDomeBakedTex.dispose();
+      this.skyDomeBakedTex = null;
+    }
+    if (this.starfield) {
+      this.starfield.geometry.dispose();
+      (this.starfield.material as THREE.Material).dispose();
+      this.starfield = null;
+    }
+    if (this.framing) {
+      this.framing.dispose();
+      this.framing = null;
+    }
+    this.skyBgColor = null;
+    this.nightFog = null;
+  }
+}

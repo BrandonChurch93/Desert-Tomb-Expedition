@@ -5,6 +5,7 @@
 
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
+import { flushFarDoorGildedReveal } from './farDoorGildedLoader';
 import layoutData from '../../../world/layout.json';
 import showcaseConfig from '../../../config/showcase.json';
 import {
@@ -412,5 +413,51 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     expect(deckRelief).toBeGreaterThan(ledgeRelief * 2.0);
 
     bridge.dispose();
+  });
+
+  it('Ruling 538jb B1: keeps cobweb.opacity at 0 while cobweb.map is null so untextured quads never show', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'rough' });
+    const cobwebMesh = bridge.meshes.find((m) => m.name === 'bridge_cobwebs')!;
+    const cobwebMat = cobwebMesh.material as THREE.MeshBasicMaterial;
+    expect(cobwebMat.map).toBeNull();
+    expect(cobwebMat.opacity).toBe(0);
+
+    // Lighting up fires while untextured must keep opacity at 0
+    bridge.setFiresLit(BRIDGE_FIRES.map(() => true), 1);
+    bridge.update(1.5);
+    expect(cobwebMat.opacity).toBe(0);
+
+    bridge.dispose();
+  });
+
+  it('Ruling 538jb B2: keeps bridge_far_door_gilded flush with the 1.2 x 2.2 m doorway opening and splits inward reveal triangles into group 1', () => {
+    const bridge = buildBridgeUnit({ seed: 1, tier: 'rough' });
+    const gilded = bridge.meshes.find((m) => m.name === 'bridge_far_door_gilded')!;
+    const pos = gilded.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      if (z <= -64.8 && z >= -65.05 && y < -1.3001) {
+        expect(Math.abs(x)).toBeGreaterThanOrEqual(0.5999);
+      }
+      if (z <= -64.8 && z >= -65.05 && Math.abs(x) < 0.5999) {
+        expect(y).toBeGreaterThanOrEqual(-1.3001);
+      }
+    }
+    bridge.dispose();
+
+    // Verify flushFarDoorGildedReveal clamps an overhanging inner jamb box to |x| >= 0.60 and splits its inward face into group 1
+    const overhang = new THREE.BoxGeometry(0.14, 2.5, 0.14);
+    overhang.translate(-0.66, -2.25, -64.91);
+    const split = flushFarDoorGildedReveal(overhang);
+    expect(split).toBe(true);
+    expect(overhang.groups.length).toBe(2);
+    expect(overhang.groups[1].materialIndex).toBe(1);
+    const oPos = overhang.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < oPos.count; i++) {
+      expect(oPos.getX(i)).toBeLessThanOrEqual(-0.5999);
+    }
+    overhang.dispose();
   });
 });

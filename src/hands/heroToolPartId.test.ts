@@ -6,12 +6,16 @@ import type { GLTF, GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { describe, expect, it } from 'vitest';
 import { isPartStandIn } from '../parts/register';
 import { HERO_TOOL_SPECS, loadHeroTool, type HeroToolId } from './heroLoader';
+import { buildPitchTorch } from './models';
 
 const EXPECTED_PART_IDS: Record<HeroToolId, string> = {
   torch: 'hands.in-the-hand-torch',
   prybar: 'hands.in-the-hand-pry-bar',
   disc: 'hands.in-the-hand-bronze-sun-disc',
   brush: 'hands.in-the-hand-brush',
+  key: 'hands.in-the-hand-key',
+  mask: 'hands.in-the-hand-gold-burial-mask',
+  jewel: 'hands.in-the-hand-gold-scorpion-jewel',
 };
 
 function makeStubGltfLoader(meshName: string): GLTFLoader {
@@ -34,8 +38,16 @@ function makeStubTextureLoader(): THREE.TextureLoader {
 }
 
 describe('loadHeroTool() partId and stand-in metadata', () => {
-  it('assigns hands.in-the-hand-bronze-sun-disc to disc and preserves mappings for torch, prybar, and brush', async () => {
-    expect(HERO_TOOL_SPECS.map((s) => s.id)).toEqual(['torch', 'prybar', 'disc', 'brush']);
+  it('assigns hands.in-the-hand-* partIds for all seven hero tools (torch, prybar, disc, brush, key, mask, jewel)', async () => {
+    expect(HERO_TOOL_SPECS.map((s) => s.id)).toEqual([
+      'torch',
+      'prybar',
+      'disc',
+      'brush',
+      'key',
+      'mask',
+      'jewel',
+    ]);
 
     for (const spec of HERO_TOOL_SPECS) {
       const loaded = await loadHeroTool(
@@ -66,6 +78,30 @@ describe('loadHeroTool() partId and stand-in metadata', () => {
       } finally {
         loaded.dispose();
       }
+    }
+  });
+
+  it('builds torch_sparks as a single 8-instance InstancedMesh with normalized BufferGeometry and loaded-map slot (no SphereGeometry primitive)', () => {
+    const torch = buildPitchTorch({ seed: 42 });
+    try {
+      const sparks = torch.root.getObjectByName('torch_sparks');
+      expect(sparks).toBeTruthy();
+      expect(sparks).toBeInstanceOf(THREE.InstancedMesh);
+      const inst = sparks as THREE.InstancedMesh;
+      expect(inst.count).toBe(8);
+      expect(inst.instanceColor).toBeTruthy();
+      const dots: THREE.Mesh[] = [];
+      sparks!.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) dots.push(obj);
+      });
+      expect(dots.length).toBe(1);
+      expect(inst.geometry.type).toBe('BufferGeometry');
+      expect(inst.geometry.getAttribute('position')?.count ?? 0).toBeGreaterThan(0);
+      expect(inst.geometry.getAttribute('uv')?.count ?? 0).toBeGreaterThan(0);
+      const mat = inst.material as THREE.MeshBasicMaterial;
+      expect(mat.map).toBeInstanceOf(THREE.Texture);
+    } finally {
+      torch.dispose();
     }
   });
 });

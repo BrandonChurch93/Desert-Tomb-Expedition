@@ -1,0 +1,50 @@
+{
+  "unit": "burial",
+  "batch": "T148-T151",
+  "measuredAtMT": "2026-12-12 20:17 MST",
+  "measuredCommit": "7d2d0bab65dc8b776f4265d2e142d5f097344f2a",
+  "baselineCommit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "view": "burial.walker",
+  "format": "1280x720",
+  "tier": "rough",
+  "drawsPerLeg": 30,
+  "legs": {
+    "baseline_A1": {
+      "medianMs": 1116.7,
+      "meanMs": 1124.3,
+      "minMs": 1049.1,
+      "maxMs": 1237.0,
+      "samples": 30,
+      "drawCalls": 62,
+      "triangles": 206022
+    },
+    "current_B": {
+      "medianMs": 1103.7,
+      "meanMs": 1103.9,
+      "minMs": 1037.8,
+      "maxMs": 1207.2,
+      "samples": 30,
+      "drawCalls": 63,
+      "triangles": 167974
+    },
+    "baseline_A2": {
+      "medianMs": 1090.5,
+      "meanMs": 1095.4,
+      "minMs": 1029.6,
+      "maxMs": 1239.3,
+      "samples": 30,
+      "drawCalls": 62,
+      "triangles": 206022
+    }
+  },
+  "summary": {
+    "baselineMeanOfMediansMs": 1103.6,
+    "currentMedianMs": 1103.7,
+    "medianDeltaPct": "+0.01%",
+    "baselineMedianSpreadPct": "2.37%",
+    "baselineMeanOfMeansMs": 1109.85,
+    "currentMeanMs": 1103.9,
+    "meanDeltaPct": "-0.54%",
+    "baselineMeanSpreadPct": "2.60%"
+  }
+}

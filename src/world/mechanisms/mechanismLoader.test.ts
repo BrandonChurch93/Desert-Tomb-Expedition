@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildBridgeUnit } from '../bridge';
 import { buildKeyroomUnit } from '../keyroom';
+import { applyKeyroomBlender, BK_KEYROOM_NODES } from '../bridge_keyroom/loader';
 import { buildPillarsUnit } from '../pillars';
 import {
   loadAndAttachHeroMechanisms,
@@ -256,5 +257,96 @@ describe('loadAndAttachHeroMechanisms runtime integration', () => {
 
     pillars.dispose();
     keyroom.dispose();
+  });
+
+  it('keeps keyroom entry and exit door proxies non-drawing regardless of loadBridgeKeyroom vs mountGildedDoors order (Ruling 495a F)', async () => {
+    const makeFakeBkKeyroom = () => {
+      const root = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ name: 'bk_sandstone_blocks', color: 0xcc8822 });
+      for (const nodeName of Object.values(BK_KEYROOM_NODES)) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.25), mat);
+        mesh.name = nodeName;
+        root.add(mesh);
+      }
+      return root;
+    };
+    const fakeSource = (name: string) => new THREE.MeshStandardMaterial({ name, color: 0xcc8822 });
+    const loadGlb = async (url: string) => {
+      const id = Object.values(MECHANISM_ASSETS).find((a) => url.endsWith(a.filename))!.id;
+      return makeMockGlb(id);
+    };
+
+    for (const order of ['blender-first', 'mechanisms-first'] as const) {
+      const keyroom = buildKeyroomUnit({ tier: 'preview', seed: 1 });
+      const meshes: THREE.Object3D[] = [];
+      keyroom.group.traverse((o) => {
+        if (o instanceof THREE.Mesh) meshes.push(o);
+      });
+
+      let mechResult: Awaited<ReturnType<typeof loadAndAttachHeroMechanisms>>;
+      if (order === 'blender-first') {
+        applyKeyroomBlender({ group: keyroom.group, meshes }, makeFakeBkKeyroom(), fakeSource);
+        mechResult = await loadAndAttachHeroMechanisms({ keyroomRoot: keyroom.group }, { loadGlb });
+      } else {
+        mechResult = await loadAndAttachHeroMechanisms({ keyroomRoot: keyroom.group }, { loadGlb });
+        applyKeyroomBlender({ group: keyroom.group, meshes }, makeFakeBkKeyroom(), fakeSource);
+      }
+
+      for (const doorName of ['keyroom_door_entry', 'keyroom_door_exit'] as const) {
+        const standIn = keyroom.group.getObjectByName(doorName) as THREE.Mesh;
+        const mat = standIn.material as THREE.Material;
+        expect(Array.isArray(mat), `${order}:${doorName}`).toBe(false);
+        expect(mat.colorWrite, `${order}:${doorName}`).toBe(false);
+        expect(mat.depthWrite, `${order}:${doorName}`).toBe(false);
+        expect(mat.transparent, `${order}:${doorName}`).toBe(true);
+        expect(mat.opacity, `${order}:${doorName}`).toBe(0);
+      }
+      expect(keyroom.group.getObjectByName('hero_door_keyroom_exit'), order).toBeTruthy();
+      expect(keyroom.group.getObjectByName('hero_door_keyroom_entry'), order).toBeTruthy();
+
+      mechResult.dispose();
+      keyroom.dispose();
+    }
+  });
+
+  it('Ruling 538gz: mechanismLoader and heroLoader resolve tomb_key.glb to the identical URL string at / and under /sub/', async () => {
+    const [{ HERO_TOOL_SPECS, HERO_TOOLS_BASE_URL }, { resolveHostedAssetUrl }] = await Promise.all([
+      import('../../hands/heroLoader'),
+      import('../../core/assetUrl'),
+    ]);
+
+    const capturedMechanismUrls: string[] = [];
+    await loadAndAttachHeroMechanisms(
+      {},
+      {
+        loadGlb: async (url: string) => {
+          capturedMechanismUrls.push(url);
+          return new THREE.Group();
+        },
+      },
+    );
+
+    const mechKeyUrl = capturedMechanismUrls.find((u) => u.endsWith('tomb_key.glb'));
+    const keySpec = HERO_TOOL_SPECS.find((s) => s.id === 'key');
+    expect(mechKeyUrl).toBe('/assets/mechanisms/tomb_key.glb');
+    expect(keySpec).toBeDefined();
+    const heroKeyUrl = `${keySpec!.baseUrl ?? HERO_TOOLS_BASE_URL}/${keySpec!.glb}`;
+
+    // Raw URL strings passed to Three.js FileLoader must match identically
+    expect(mechKeyUrl).toBe(heroKeyUrl);
+
+    // At site root /
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/')).toBe('/assets/mechanisms/tomb_key.glb');
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/')).toBe(
+      resolveHostedAssetUrl(heroKeyUrl, 'https://example.com/'),
+    );
+
+    // Under sub-folder /sub/
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/sub/')).toBe(
+      'https://example.com/sub/assets/mechanisms/tomb_key.glb',
+    );
+    expect(resolveHostedAssetUrl(mechKeyUrl!, 'https://example.com/sub/')).toBe(
+      resolveHostedAssetUrl(heroKeyUrl, 'https://example.com/sub/'),
+    );
   });
 });

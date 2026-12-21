@@ -1,0 +1,320 @@
+import * as THREE from 'three';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  collectWarmupMeshesForAreas,
+  RoomWarmupQueue,
+  visibleLightSignature,
+} from './roomWarmup';
+
+function makeWorld() {
+  const world = new THREE.Group();
+  const makeArea = (id: string, mats: THREE.Material[], nestedAreaTag = false) => {
+    const g = new THREE.Group();
+    if (!nestedAreaTag) g.userData.areaId = id;
+    mats.forEach((m, idx) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m);
+      mesh.name = `area_${id}_mesh_${idx}`;
+      if (nestedAreaTag) mesh.userData.areaId = id;
+      // Simulate roomCulling.ts hiding behind-the-door rooms via layers.mask = 0
+      mesh.layers.mask = 0;
+      g.add(mesh);
+    });
+    world.add(g);
+    return g;
+  };
+
+  const sharedMat = new THREE.MeshStandardMaterial({ color: 0xaa8866 });
+  const mat6 = new THREE.MeshStandardMaterial({ color: 0x6688aa });
+  const mat7 = new THREE.MeshStandardMaterial({ color: 0x88aa66 });
+  const mat8 = new THREE.MeshStandardMaterial({ color: 0xaa6688 });
+
+  const g5 = makeArea('5', [sharedMat, sharedMat]);
+  const g6 = makeArea('6', [mat6, sharedMat]);
+  const g7 = makeArea('7', [mat7], true); // Nested userData.areaId (like Gallery)
+  const g8 = makeArea('8', [mat8]);
+  return { world, g5, g6, g7, g8 };
+}
+
+describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
+  it('collects one representative mesh per unique material across direct and nested areaIds', () => {
+    const { world } = makeWorld();
+    const collected = collectWarmupMeshesForAreas(world, ['5', '6', '7', '8']);
+    expect(collected).toHaveLength(4);
+    expect(collected.map((m) => m.name)).toEqual([
+      'area_5_mesh_0',
+      'area_6_mesh_0',
+      'area_7_mesh_0',
+      'area_8_mesh_0',
+    ]);
+  });
+
+  it('temporarily matches camera.layers.mask during compileAsync and restores mask & visible identically', () => {
+    const { world, g5, g6, g7, g8 } = makeWorld();
+    const scene = new THREE.Scene();
+    scene.add(world);
+    scene.add(new THREE.PointLight(0xffffff, 1, 10));
+    const camera = new THREE.PerspectiveCamera();
+
+    const observedMasksDuringCompile: number[] = [];
+    const compileAsync = vi.fn().mockImplementation((obj: THREE.Object3D) => {
+      observedMasksDuringCompile.push(obj.layers.mask);
+      return Promise.resolve(obj);
+    });
+    const compile = vi.fn();
+    const renderer = { compile, compileAsync };
+
+    const q = new RoomWarmupQueue(['5', '6', '7', '8'], 2);
+
+    const r1 = q.step(renderer, scene, camera, world);
+    expect(r1).toEqual({ compiledThisFrame: 2, remaining: 2, done: false });
+    expect(compileAsync).toHaveBeenCalledTimes(2);
+
+    const r2 = q.step(renderer, scene, camera, world);
+    expect(r2).toEqual({ compiledThisFrame: 2, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(4);
+
+    // Every culled mesh had camera.layers.mask (1) during compileAsync
+    expect(observedMasksDuringCompile).toEqual([1, 1, 1, 1]);
+
+    // And every mesh's layer mask is restored to 0 afterwards, and no .visible was mutated
+    for (const g of [g5, g6, g7, g8]) {
+      expect(g.visible).toBe(true);
+      for (const child of g.children) {
+        expect(child.layers.mask).toBe(0);
+        expect(child.visible).toBe(true);
+      }
+    }
+
+    // Subsequent frame is a no-op once done
+    const r3 = q.step(renderer, scene, camera, world);
+    expect(r3).toEqual({ compiledThisFrame: 0, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(4);
+  });
+
+  it('re-queues if the visible light signature changes', () => {
+    const { world } = makeWorld();
+    const scene = new THREE.Scene();
+    scene.add(world);
+    const camera = new THREE.PerspectiveCamera();
+    const compileAsync = vi.fn().mockResolvedValue(undefined);
+    const renderer = { compile: vi.fn(), compileAsync };
+
+    const q = new RoomWarmupQueue(['5', '6', '7', '8'], 10);
+    expect(q.step(renderer, scene, camera, world).done).toBe(true);
+    expect(compileAsync).toHaveBeenCalledTimes(4);
+
+    const beforeSig = visibleLightSignature(scene);
+    scene.add(new THREE.PointLight(0xffaa44, 1, 10));
+    expect(visibleLightSignature(scene)).not.toBe(beforeSig);
+
+    const after = q.step(renderer, scene, camera, world);
+    expect(after).toEqual({ compiledThisFrame: 4, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(8);
+  });
+
+  it('picks up newly mounted deferred meshes once the initial queue finishes without recompiling prior meshes', () => {
+    const { world } = makeWorld();
+    const scene = new THREE.Scene();
+    scene.add(world);
+    const camera = new THREE.PerspectiveCamera();
+    const compileAsync = vi.fn().mockResolvedValue(undefined);
+    const renderer = { compile: vi.fn(), compileAsync };
+
+    const q = new RoomWarmupQueue(['5', '6', '7', '8'], 10);
+    expect(q.step(renderer, scene, camera, world)).toEqual({ compiledThisFrame: 4, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(4);
+
+    // Mount a deferred Burial mesh after the initial queue completed
+    const lateGroup = new THREE.Group();
+    lateGroup.userData.areaId = '8';
+    const lateMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xddbb66 }),
+    );
+    lateMesh.name = 'burial_late_mesh';
+    lateMesh.layers.mask = 0;
+    lateGroup.add(lateMesh);
+    world.add(lateGroup);
+
+    const rLate = q.step(renderer, scene, camera, world);
+    expect(rLate).toEqual({ compiledThisFrame: 1, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(5);
+    expect(compileAsync).toHaveBeenLastCalledWith(lateMesh, camera, scene);
+    expect(lateMesh.layers.mask).toBe(0);
+
+    // Subsequent step is a no-op
+    expect(q.step(renderer, scene, camera, world)).toEqual({ compiledThisFrame: 0, remaining: 0, done: true });
+    expect(compileAsync).toHaveBeenCalledTimes(5);
+  });
+
+  it('initializes textures and runs 4x4 offscreen JIT draw for newly compiled programs without toggling light or mesh visibility', () => {
+    const { world, g5 } = makeWorld();
+    const m5 = g5.children[0] as THREE.Mesh;
+    const tex = new THREE.Texture();
+    tex.image = { width: 4, height: 4 };
+    (m5.material as THREE.MeshStandardMaterial).map = tex;
+
+    const scene = new THREE.Scene();
+    const pt = new THREE.PointLight(0xffffff, 1);
+    pt.layers.mask = 1;
+    scene.add(pt);
+    scene.add(world);
+    const origOnBefore = vi.fn();
+    const origOnAfter = vi.fn();
+    scene.onBeforeRender = origOnBefore;
+    scene.onAfterRender = origOnAfter;
+
+    const camera = new THREE.PerspectiveCamera();
+    camera.layers.mask = 1;
+    const programs: unknown[] = [];
+    const initTexture = vi.fn();
+    let activeTarget: THREE.WebGLRenderTarget | null = null;
+    const renderCalls: Array<{ target: THREE.WebGLRenderTarget | null; camMask: number; lightMask: number; objMask: number }> = [];
+    const renderer = {
+      info: { programs },
+      compile: vi.fn(),
+      compileAsync: vi.fn().mockImplementation(async () => {
+        programs.push({});
+      }),
+      initTexture,
+      getRenderTarget: () => activeTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        activeTarget = t;
+      },
+      render: vi.fn().mockImplementation((_s: THREE.Object3D, c: THREE.Camera) => {
+        renderCalls.push({
+          target: activeTarget,
+          camMask: c.layers.mask,
+          lightMask: pt.layers.mask,
+          objMask: m5.layers.mask,
+        });
+      }),
+      shadowMap: { autoUpdate: true },
+      xr: { enabled: false },
+    };
+
+    const q = new RoomWarmupQueue(['5'], 2);
+    q.step(renderer, scene, camera, world);
+
+    expect(initTexture).toHaveBeenCalledWith(tex);
+    expect(renderCalls).toHaveLength(1);
+    expect(renderCalls[0].target).not.toBeNull();
+    expect(renderCalls[0].target!.width).toBe(4);
+    expect(renderCalls[0].target!.height).toBe(4);
+    expect((renderCalls[0].lightMask & renderCalls[0].camMask) !== 0).toBe(true);
+    expect((renderCalls[0].objMask & renderCalls[0].camMask) !== 0).toBe(true);
+    // Everything restored cleanly
+    expect(activeTarget).toBeNull();
+    expect(pt.layers.mask).toBe(1);
+    expect(pt.visible).toBe(true);
+    expect(m5.layers.mask).toBe(0);
+    expect(m5.visible).toBe(true);
+    expect(m5.frustumCulled).toBe(true);
+    expect(scene.onBeforeRender).toBe(origOnBefore);
+    expect(scene.onAfterRender).toBe(origOnAfter);
+  });
+
+  it('re-queues warmed objects when async textures finish loading or material version changes, and pre-warms named hidden meshes', () => {
+    const { world, g5 } = makeWorld();
+    const m5 = g5.children[0] as THREE.Mesh;
+    const mat5 = m5.material as THREE.MeshStandardMaterial;
+    const asyncTex = new THREE.Texture();
+    // Image not ready yet on first step
+    mat5.map = asyncTex;
+
+    const beamGroup = new THREE.Group();
+    beamGroup.userData.areaId = '4';
+    const hiddenBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xffdd88 }),
+    );
+    hiddenBeam.name = 'pillars_mirror_beams';
+    hiddenBeam.visible = false;
+    beamGroup.add(hiddenBeam);
+    world.add(beamGroup);
+
+    const scene = new THREE.Scene();
+    scene.add(world);
+    const camera = new THREE.PerspectiveCamera();
+    const initTexture = vi.fn();
+    const compileAsync = vi.fn().mockResolvedValue(undefined);
+    let activeTarget: THREE.WebGLRenderTarget | null = null;
+    const render = vi.fn();
+    const renderer = {
+      info: { programs: [{}] }, // already populated -> progsAfter === progsBefore
+      compile: vi.fn(),
+      compileAsync,
+      initTexture,
+      getRenderTarget: () => activeTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        activeTarget = t;
+      },
+      render,
+      shadowMap: { autoUpdate: true },
+      xr: { enabled: false },
+    };
+
+    const q = new RoomWarmupQueue(['5', '6', '7', '8'], 6, ['pillars_mirror_beams']);
+    const r1 = q.step(renderer, scene, camera, world);
+    expect(r1.compiledThisFrame).toBe(5);
+    expect(initTexture).not.toHaveBeenCalled();
+    // Even though progsAfter === progsBefore, jitWarmedKeys still triggered the 4x4 PSO JIT draw
+    expect(render).toHaveBeenCalledTimes(1);
+    // Named hidden mesh visibility is restored identically
+    expect(hiddenBeam.visible).toBe(false);
+
+    // Async texture finishes loading later -> queue re-warms m5 and initializes asyncTex
+    asyncTex.image = { width: 8, height: 8 };
+    const r2 = q.step(renderer, scene, camera, world);
+    expect(r2.compiledThisFrame).toBe(1);
+    expect(initTexture).toHaveBeenCalledWith(asyncTex);
+
+    // Subsequent step is a no-op once texture is initialized
+    const r3 = q.step(renderer, scene, camera, world);
+    expect(r3).toEqual({ compiledThisFrame: 0, remaining: 0, done: true });
+  });
+
+  it('envMapOnly mode skips non-envMap meshes so Gallery USE_ENVMAP materials finish immediately', () => {
+    const world = new THREE.Group();
+    const gallery = new THREE.Group();
+    gallery.userData.areaId = '7';
+    world.add(gallery);
+
+    const envTex = new THREE.Texture();
+    const plain = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ name: 'plain_mat' }));
+    const king = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshStandardMaterial({ name: 'bay1_king_left1_mat', envMap: envTex }),
+    );
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshStandardMaterial({ name: 'arch_plinth_broken_mat', envMap: envTex }),
+    );
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(),
+      new THREE.MeshStandardMaterial({ name: 'arch_end_wall_south_mat', envMap: envTex }),
+    );
+    gallery.add(plain, king, plinth, wall);
+
+    const collected = collectWarmupMeshesForAreas(world, ['7'], [], true);
+    expect(collected).toEqual([king, plinth, wall]);
+
+    const compiled: THREE.Object3D[] = [];
+    const renderer = {
+      compile: vi.fn(),
+      compileAsync: vi.fn((obj: THREE.Object3D) => {
+        compiled.push(obj);
+        return Promise.resolve(obj);
+      }),
+      info: { programs: [] },
+    };
+    const scene = new THREE.Scene();
+    scene.add(world);
+    const camera = new THREE.PerspectiveCamera();
+
+    const q = new RoomWarmupQueue(['7'], 4, [], true);
+    const res = q.step(renderer, scene, camera, world);
+    expect(res).toEqual({ compiledThisFrame: 3, remaining: 0, done: true });
+    expect(compiled).toEqual([king, plinth, wall]);
+  });
+});

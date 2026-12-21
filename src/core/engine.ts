@@ -8,6 +8,8 @@ import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
+import { installPlayableWebpResolver } from './playableWebp';
+import { installImageFetchRetry } from './imageFetchRetry';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
@@ -17,8 +19,34 @@ import { makeTake, momentAt, parseTake, serializeTake, takeHash, type Moment, ty
 import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '../testscene/scene';
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
-import { BlockoutScene } from '../scenes/blockout';
-import { CULL_ROOM_AREA_ID, createRoomCullStack, type RoomVisibility } from '../scene/roomCulling';
+import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
+import { installLiveParseSerializer } from './deferUpload';
+import {
+  CULL_ROOM_AREA_ID,
+  CULL_ROOM_BOUNDS,
+  createRoomCullStack,
+  parseFarRoomCullSwitch,
+  type CullBounds,
+  type RoomVisibility,
+} from '../scene/roomCulling';
+import {
+  CONSTANT_POINT_LIGHT_TARGET,
+  ConstantPointLightPool,
+  isDeepInteriorWarmupObject,
+  pointLightTargetForVisibility,
+  PRE_BRIDGE_MASKED_LIGHT_AREAS,
+} from '../scene/lightCulling';
+import {
+  BURIAL_K14_WARMUP_AREAS,
+  EngineWarmupQueue,
+  GALLERY_ENV_WARMUP_AREAS,
+  PILLARS_BRIDGE_K14_WARMUP_AREAS,
+  PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+  PILLARS_FAR_DOOR_WARMUP_AREAS,
+  type EngineRoomWarmupSlotRequest,
+  type EngineWarmupStats,
+} from '../scene/roomWarmup';
+import { createGalleryNorthDoorwayScissor } from '../scene/northDoorwayScissor';
 import {
   CARRIED_TORCH_COLOR,
   CARRIED_TORCH_DECAY,
@@ -29,10 +57,11 @@ import {
 import { areaIdAtPosition, floorHeightAt, resolveHorizontalCollision } from '../scenes/colliders';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, cloneMechanismState, type MechanismState } from '../scenes/mechanisms';
 import { LOOK_SAMPLE_TORCHES_LIT } from '../world/gallery/spec';
+import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import { BRIDGE_FIT_CAMERA } from '../world/bridge/spec';
-import { KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
+import { KEYROOM_DOORS, KEYROOM_FIT_CAMERA } from '../world/keyroom/spec';
 import { scorpionFitCamera } from '../capture/filmShots';
-import { applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
+import { EXTERIOR_ATMOSPHERE_SPEC, applyExteriorAtmosphere } from '../world/exterior/horizonLoader';
 import {
   WalkSimulation,
   buildFullRouteScript,
@@ -114,14 +143,30 @@ export const PHASE4_CAMERAS = {
   },
 } as const;
 
-/** Test views of the blade bridge and the key room (config/showcase.json: `bridge.test`, `keyroom.test`). */
-export type UnitTestViewName = 'bridge.test' | 'keyroom.test';
-export const UNIT_TEST_VIEWS: readonly UnitTestViewName[] = ['bridge.test', 'keyroom.test'] as const;
+/** Test views of the underground units (`pillars.test`, `treasury.test`, `bridge.test`, `keyroom.test`, `escape.test`). */
+export type UnitTestViewName = 'pillars.test' | 'treasury.test' | 'bridge.test' | 'keyroom.test' | 'escape.test';
+export const UNIT_TEST_VIEWS: readonly UnitTestViewName[] = [
+  'pillars.test',
+  'treasury.test',
+  'bridge.test',
+  'keyroom.test',
+  'escape.test',
+] as const;
 export function isUnitTestView(view: string): view is UnitTestViewName {
   return (UNIT_TEST_VIEWS as readonly string[]).includes(view);
 }
-/** The cameras of S06 and S07, as world/layout.json gives them. */
+/** The cameras of S04, S05, S06, S07, and S12, as world/layout.json gives them. */
 export const UNIT_TEST_CAMERAS = {
+  'pillars.test': {
+    p: [-0.003, -2.114, -27.067] as readonly [number, number, number],
+    lookAt: [0.016, -1.109, -37.017] as readonly [number, number, number],
+    vfovDeg: 53.27,
+  },
+  'treasury.test': {
+    p: [6, -2.124, -38.004] as readonly [number, number, number],
+    lookAt: [13.868, -2.733, -44.146] as readonly [number, number, number],
+    vfovDeg: 50,
+  },
   'bridge.test': {
     p: [0.023, -1.817, -50.4] as readonly [number, number, number],
     lookAt: [0.006, -2.762, -60.355] as readonly [number, number, number],
@@ -131,6 +176,11 @@ export const UNIT_TEST_CAMERAS = {
     p: [-0.081, -1.973, -65.749] as readonly [number, number, number],
     lookAt: [-2.651, -2.565, -75.395] as readonly [number, number, number],
     vfovDeg: 48.59,
+  },
+  'escape.test': {
+    p: [0.023, -1.479, -105.392] as readonly [number, number, number],
+    lookAt: [-0.052, -1.542, -95.393] as readonly [number, number, number],
+    vfovDeg: 57.59,
   },
 } as const;
 /** How far the spiked slab is down in S07 (config/showcase.json, keyroom.test). */
@@ -174,8 +224,8 @@ export const RAMP_S03_FOG = { color: 0x1a140c, density: 0.012 } as const;
 /** Phase 4 test view of the burial chamber: the camera of S10 in world/layout.json (area 8, picture P10). */
 export const BURIAL_TEST_VIEW = 'burial.test' as const;
 export const BURIAL_TEST_CAMERA = {
-  p: [-0.01, -0.416, -102.839] as readonly [number, number, number],
-  lookAt: [0.035, -2.619, -112.593] as readonly [number, number, number],
+  p: [0.0, -1.85, -105.5] as readonly [number, number, number],
+  lookAt: [0.0, -2.05, -112.5] as readonly [number, number, number],
   vfovDeg: 43.94,
 } as const;
 
@@ -295,6 +345,48 @@ export function verticalFovFromHorizontal(horizontalFovDeg: number, aspect: numb
 /** What a session's draw blends between two ticks: where the floor space stands, and each moving thing's progress. */
 interface SessionDrawn { x: number; y: number; z: number; yaw: number; progress: Record<string, number> }
 
+const SESSION_LINEAR_FOG_MARKER = '// dte-session-linear-fog';
+
+/**
+ * Ruling 538ko Step A: in headset sessions (`TONE_MAPPING` defined via `CustomToneMapping`),
+ * mix `scene.fog` in linear working space before tone mapping and suppress the post-colorspace
+ * `fog_fragment` pass so fog is not applied twice or in sRGB space. Desktop (`NoToneMapping`)
+ * leaves `TONE_MAPPING` undefined and runs the unmodified Three.js path (0 px diff).
+ */
+export function installSessionLinearFogChunks(): void {
+  if (!THREE.ShaderChunk.tonemapping_fragment.includes(SESSION_LINEAR_FOG_MARKER)) {
+    const linearFogBeforeToneMapping = `${SESSION_LINEAR_FOG_MARKER}
+#if defined( TONE_MAPPING )
+\t#ifdef USE_FOG
+\t\t#ifdef FOG_EXP2
+\t\t\tfloat dteFogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+\t\t#else
+\t\t\tfloat dteFogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+\t\t#endif
+\t\tvec3 dteFogLinear = mix(
+\t\t\tfogColor / 12.92,
+\t\t\tpow( max( ( fogColor + 0.055 ) / 1.055, vec3( 0.0 ) ), vec3( 2.4 ) ),
+\t\t\tstep( vec3( 0.04045 ), fogColor )
+\t\t);
+\t\tgl_FragColor.rgb = mix( gl_FragColor.rgb, dteFogLinear, dteFogFactor );
+\t#endif
+\tgl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
+#endif`;
+    const patchedTm = THREE.ShaderChunk.tonemapping_fragment.replace(
+      '#if defined( TONE_MAPPING )\n\tgl_FragColor.rgb = toneMapping( gl_FragColor.rgb );\n#endif',
+      linearFogBeforeToneMapping,
+    );
+    if (!patchedTm.includes(SESSION_LINEAR_FOG_MARKER)) {
+      throw new Error('Session linear-fog tonemapping_fragment patch failed to match Three.js source');
+    }
+    THREE.ShaderChunk.tonemapping_fragment = patchedTm;
+  }
+
+  if (!THREE.ShaderChunk.fog_fragment.includes(SESSION_LINEAR_FOG_MARKER)) {
+    THREE.ShaderChunk.fog_fragment = `${SESSION_LINEAR_FOG_MARKER}\n#if !defined( TONE_MAPPING )\n${THREE.ShaderChunk.fog_fragment}\n#endif`;
+  }
+}
+
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
   tier: TierName = 'rough';
@@ -319,6 +411,8 @@ export class Engine {
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
   private carriedTorchLight: THREE.PointLight | null = null;
   private carriedTorchActive = false;
+  private readonly liveTorchWorldPos = new THREE.Vector3();
+  private readonly torchLightLocalPos = new THREE.Vector3(0, 0.305, 0);
   private readonly desktopEncounter = new DesktopEncounter();
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
@@ -359,6 +453,8 @@ export class Engine {
     this.sceneKind = opts.scene ?? 'blockout';
     this.format = { ...config.formats.preview };
     this.clock = new FixedClock(config.clock);
+    installPlayableWebpResolver(this.mode);
+    installImageFetchRetry();
   }
 
   async init(container: HTMLElement): Promise<void> {
@@ -367,6 +463,16 @@ export class Engine {
     r.setAnimationLoop(null); // the fixed clock steps the world; the SDK's own loop is stopped
     r.setPixelRatio(1);
     r.toneMapping = THREE.NoToneMapping;
+    // The session's grade: the sampler's own curve (sampler.ts GRADE), in three's custom tone-mapping slot.
+    const patchedToneMapping = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+      'vec3 CustomToneMapping( vec3 color ) { return color; }',
+      'vec3 CustomToneMapping( vec3 color ) { color *= toneMappingExposure; return clamp( ( color * ( 2.51 * color + 0.03 ) ) / ( color * ( 2.43 * color + 0.59 ) + 0.14 ), 0.0, 1.0 ); }',
+    );
+    if (patchedToneMapping.includes('{ return color; }')) {
+      throw new Error('CustomToneMapping shader chunk patch failed to match Three.js source');
+    }
+    THREE.ShaderChunk.tonemapping_pars_fragment = patchedToneMapping;
+    installSessionLinearFogChunks();
     r.shadowMap.type = THREE.PCFShadowMap;
     r.setClearColor(0x000000, 1);
     this.renderer = r;
@@ -383,20 +489,96 @@ export class Engine {
       this.sampler.exposure = this.place.exposure;
     } else {
       this.scene.background = new THREE.Color(0xdca56c);
-      this.blockout = new BlockoutScene(this.seed, this.tier);
+      if (this.mode === 'live') {
+        const forceCheckShaderErrors =
+          typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('checkShaderErrors') === '1';
+        r.debug.checkShaderErrors = forceCheckShaderErrors;
+        installLiveParseSerializer();
+      }
+      const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));
+      this.blockout = new BlockoutScene(
+        this.seed,
+        this.tier,
+        this.mode === 'live',
+        this.mode === 'live'
+          ? (obj: THREE.Object3D) => {
+              if (typeof window === 'undefined') return Promise.resolve();
+              // Under the initial #loading screen (before the continuous frame loop starts after
+              // firstCampReady), compile Camp boot assets directly so #loading never stalls waiting
+              // for a second frame. Every post-boot deferred unit (warmupFrameToken >= 2) goes
+              // through the single serialized engine-loop warm-up queue.
+              if (this.warmupFrameToken <= 1) {
+                if (typeof r.compileAsync === 'function') {
+                  return r.compileAsync(obj, this.camera, this.scene).then(() => undefined, () => undefined);
+                }
+                return Promise.resolve();
+              }
+              const deep = isDeepInteriorWarmupObject(obj);
+              const baseBatch = r.xr?.isPresenting === true ? 1 : 4;
+              const passes = deep
+                ? [
+                    {
+                      batchSize: baseBatch,
+                      onBeforeSlice: () => {
+                        if (roomCullStack.depth() === 0) {
+                          this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+                        }
+                      },
+                      onAfterSlice: () => {
+                        if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
+                      },
+                    },
+                    {
+                      batchSize: baseBatch,
+                      shouldRun: () =>
+                        roomCullStack.depth() === 0 &&
+                        pointLightTargetForVisibility(
+                          this.lastRoomVisibility,
+                          this.walkSim?.state.mechanisms.escapeActive === true,
+                        ) === null,
+                      onBeforeSlice: () => {
+                        if (roomCullStack.depth() === 0) this.applyPointLightCullingFor(this.camera);
+                      },
+                      onAfterSlice: () => {
+                        if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
+                      },
+                    },
+                  ]
+                : [{ batchSize: baseBatch }];
+              return this.engineWarmup.enqueueDeferredObject(obj, { passes });
+            }
+          : undefined,
+      );
+      if (this.mode !== 'live') {
+        await this.blockout.loadAllInteriorAreas();
+      }
       this.scene.add(this.blockout.root);
+      this.pointLightPool = new ConstantPointLightPool(this.scene);
       // Rooms that cannot be seen from where the eye stands are left out of the drawing (lights stay).
       // Track nested renders (e.g. a CubeCamera capture fired mid-frame) so the outer camera's culling is restored
       // immediately when the inner render finishes, before the outer pass draws its remaining meshes.
-      const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));
-      this.scene.onBeforeRender = (_renderer, _scene, camera) => {
+      this.scene.onBeforeRender = (renderer, _scene, camera) => {
         roomCullStack.onBeforeRender(camera);
+        if (roomCullStack.depth() === 1) {
+          this.blockout?.pumpBurialEscapeTextureUpload(renderer);
+        }
       };
+      this.blockout.campUnit.installSceneHook();
       this.scene.onAfterRender = () => {
         roomCullStack.onAfterRender();
+        if (roomCullStack.depth() === 0) {
+          this.pointLightPool?.restore();
+        }
       };
       this.camera.near = 0.05; this.camera.far = 360;
       this.sampler.exposure = 1.0;
+      // Mount torch_carried_light directly on blockout.root once at live-mode init time so hiding tool_torch
+      // on desktop pickup never hides the light or mutates active point-light counts.
+      if (this.mode === 'live') {
+        this.blockout.root.add(this.blockout.carriedLight);
+        this.syncCarriedTorchLightWorldPosition();
+      }
     }
 
     this.setTier(this.tier);
@@ -420,9 +602,16 @@ export class Engine {
         }
       }
       r.compile(this.scene, this.camera);
+      this.pointLightPool?.restore();
       for (const { group, parent } of detached) parent.add(group);
     } else {
-      r.compile(this.scene, this.camera);
+      if (this.blockout) {
+        this.cullRoomsFor(this.camera);
+        r.compile(this.scene, this.camera);
+        this.pointLightPool?.restore();
+      } else {
+        r.compile(this.scene, this.camera);
+      }
     }
   }
 
@@ -455,15 +644,18 @@ export class Engine {
     w.pitch = -0.1;
     this.autopilotQueue = buildFullRouteScript({ includeTreasury: true, escapeRun: true });
     this.autopilotWaitTicks = 0;
-    this.blockout?.setReadingTestLighting('default');
+    this.setBlockoutReadingTestLighting('default');
     this.camera.fov = verticalFovFromHorizontal(this.config.formats.captureFovDegrees, this.camera.aspect);
     this.camera.updateProjectionMatrix();
     const dustSheets = this.blockout?.keyroomUnit?.group.getObjectByName('keyroom_dust_sheets');
     if (dustSheets) dustSheets.visible = true;
     this.blockout?.escapeUnit?.setActive(false);
+    setKingEscapeMode(false);
     this.blockout?.escapeUnit?.setEscapeProgress(0);
+    this.blockout?.escapeUnit?.setEyePosition(null);
+    this.blockout?.escapeUnit?.update(0);
     this.blockout?.burialUnit?.setLidSlide(0);
-    this.blockout?.scorpionRig.resetToRest();
+    this.blockout?.scorpionRig?.resetToRest();
     this.blockout?.galleryUnit?.markEnvDirty();
     this.syncBlockoutVisuals();
   }
@@ -491,8 +683,9 @@ export class Engine {
       this.place.setTier(t, this.renderer);
     } else {
       this.renderer.shadowMap.enabled = false;
-      void this.blockout?.treasuryUnit?.setFigureTier(t);
+      void this.blockout?.treasuryUnit?.setFigureTier(t, { keepCurrent: true });
       void this.blockout?.treasuryUnit?.setShellTier(t);
+      void this.blockout?.handsPair?.setDetail?.(t === 'film' ? 'film' : 'playable');
     }
     return t;
   }
@@ -502,21 +695,61 @@ export class Engine {
   private syncBlockoutVisuals(mechanisms?: MechanismState): void {
     if (!this.blockout || !this.walkSim) return;
     const s = this.walkSim.state;
+    if (this.mode === 'live') this.blockout.ensureUnitsForZ(s.walker.z);
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [
           ...s.tools.activeMessages,
           ...s.tools.doorSealMessages,
-          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM) : []),
+          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    if ((mechanisms ?? s.mechanisms).escapeActive) {
+      this.blockout.escapeUnit?.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
+      this.blockout.escapeUnit?.update(s.elapsedSeconds);
+    }
     this.blockout.syncTools(s.tools);
-    if (!this.readingTestView) {
+    if (this.blockout.carriedLight.parent === this.blockout.root) {
+      if (s.tools.inventory.torch.lit) {
+        this.torchLightLocalPos.copy(this.blockout.carriedLight.position);
+      } else {
+        this.torchLightLocalPos.set(0, 0.305, 0);
+      }
+      this.syncCarriedTorchLightWorldPosition();
+    }
+    if (!this.readingTestView && !this.activePhase3View) {
       const outside = s.walker.z > 0;
       const bg = this.scene.background;
-      if (bg instanceof THREE.Color) bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      const escapeNight = (this.scene.userData.escapeNightBlend as number | undefined) ?? 0;
+      if (bg instanceof THREE.Color && escapeNight <= 0.001) {
+        bg.setHex(outside ? 0xd6a674 : 0x0a0908);
+      }
+      // Smooth daylight-to-underground ramp across the tomb doorway (z = +0.5 -> -7.5 m)
+      const u = Math.min(1, Math.max(0, (0.5 - s.walker.z) / 8.0));
+      this.scene.userData.liveUndergroundLightBlend = u * u * (3 - 2 * u);
+    } else {
+      this.scene.userData.liveUndergroundLightBlend = 0;
     }
+  }
+
+  /** Sync torch_carried_light (mounted on blockout.root) to torch.root's exact world position + local flame offset. */
+  private syncCarriedTorchLightWorldPosition(): void {
+    if (!this.blockout || this.blockout.carriedLight.parent !== this.blockout.root) return;
+    this.blockout.torchAsset.root.updateMatrixWorld(true);
+    this.blockout.carriedLight.position
+      .copy(this.torchLightLocalPos)
+      .applyMatrix4(this.blockout.torchAsset.root.matrixWorld);
+    this.blockout.carriedLight.updateMatrixWorld(true);
+  }
+
+  /** Switch blockout reading-test lighting and record the active mode on scene.userData for camp daylight scope. */
+  private setBlockoutReadingTestLighting(mode: 'default' | 'bright' | 'dark'): void {
+    this.scene.userData.readingTestLightingMode = mode;
+    if (mode !== 'default') {
+      this.scene.userData.liveUndergroundLightBlend = 0;
+    }
+    this.blockout?.setReadingTestLighting(mode);
   }
 
   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
@@ -524,9 +757,11 @@ export class Engine {
     if (!this.walkSim || !this.blockout) return;
     const sim = this.walkSim, b = this.blockout;
     const current = this.ordinaryDesktop();
-    if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig.resetToRest(); }
+    if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig?.resetToRest(); }
+    const prevZ = sim.state.walker.z;
     const stepped = stepLiveTicks(sim, b.colliders, liveNumbers(this.config), input, ticks, current ? () => {
       const s = sim.state;
+      if (!b.scorpionRig) return;
       this.desktopEncounter.stepCreature(s, b.scorpionRig);
       if (!this.desktopEncounter.needsContact(s)) return;
       const bar = this.desktopBar();
@@ -534,6 +769,13 @@ export class Engine {
       this.placeBlockoutCamera();
       withDesktopPrybar(this.camera, b.handsPair, bar, () => this.desktopEncounter.testMounted(s,b.scorpionRig,bar), this.desktopEncounter.age(s));
     } : undefined);
+    if (this.mode === 'live' && stepped > 0) {
+      const dtMs = (stepped / this.config.clock.tickHz) * 1000;
+      const clampedZ = b.clampWalkerZForDoorHolds(prevZ, sim.state.walker.z, dtMs);
+      if (clampedZ !== sim.state.walker.z) {
+        sim.state.walker.z = clampedZ;
+      }
+    }
     this.clock.advance(stepped);
     this.syncBlockoutVisuals();
   }
@@ -562,6 +804,13 @@ export class Engine {
         this.walkSim.stepOneTick();
         this.clock.advance(1);
       } else if (cmd.kind === 'action') {
+        const startsEscape = cmd.action === 'lift_mask' || cmd.targetStateId === 'escape_burial_start';
+        if (startsEscape && this.blockout && !this.blockout.isEscapeReady()) {
+          this.blockout.ensureEscapeLoading(this.walkSim.state.walker.z);
+          this.walkSim.stepOneTick();
+          this.clock.advance(1);
+          continue;
+        }
         this.autopilotQueue.shift();
         this.walkSim.performAction(cmd);
         this.clock.advance(1);
@@ -575,6 +824,7 @@ export class Engine {
         if (dist <= stepDist) {
           this.walkSim.stepOneTick({ dx, dz, running: Boolean(cmd.run), speedScale: cmd.speedScale ?? 1, movingTowardExit: dz > 0 });
           w.x = cmd.to[0]; w.y = cmd.to[1]; w.z = cmd.to[2]; w.eyeY = w.y + this.config.walk.eyeHeightM;
+          this.walkSim.recordTargetState(cmd.targetStateId);
           this.autopilotQueue.shift();
         } else {
           this.walkSim.stepOneTick({
@@ -598,7 +848,11 @@ export class Engine {
   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
   interactBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
-    const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by);
+    const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by, {
+      canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
+      onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
+      canTakeCampCrateTools: () => (this.blockout ? this.blockout.isOpenCrateReady() : true),
+    });
     const r = ordinary.action === 'none' && !by && this.desktopBar()
       ? this.desktopEncounter.use(this.walkSim.state) ?? ordinary : ordinary;
     if (r.action !== 'none') this.syncBlockoutVisuals();
@@ -643,6 +897,9 @@ export class Engine {
     this.sessionDrawTrace = [];
     // The ticks now follow the session's frames: the count of owed time starts again at the session's first frame.
     if (!this.clock.stepped) this.clock.release();
+    // ?sessionGrade=0 switches the session's grade off; default on.
+    const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
     return true;
   }
 
@@ -663,6 +920,7 @@ export class Engine {
     this.sessionRig.remove(this.camera);
     this.scene.remove(this.sessionRig);
     this.sessionRig = null;
+    this.renderer.toneMapping = THREE.NoToneMapping;
     this.sessionState = null;
     this.sessionQueue = 0;
     this.sessionPrev = null;
@@ -707,12 +965,24 @@ export class Engine {
     // keeps of them (their solids too) stands as the state has it again, so no draw ever reaches a decision.
     if (this.sessionBlendDrawn) { this.syncBlockoutVisuals(); this.sessionBlendDrawn = false; }
     const before = this.sessionCur;
+    const prevZ = this.walkSim.state.walker.z;
     let mid: SessionDrawn | null = null;
     const r = stepSessionFrame(
       this.walkSim, this.blockout.colliders, liveNumbers(this.config), this.sessionTurnNumbers(),
       this.sessionState, sample, ticks,
       () => { mid = this.sessionDrawnNow(sample); },
+      {
+        canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
+        onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
+      },
     );
+    if (this.mode === 'live' && r.ticks > 0) {
+      const dtMs = (r.ticks / this.config.clock.tickHz) * 1000;
+      const clampedZ = this.blockout.clampWalkerZForDoorHolds(prevZ, this.walkSim.state.walker.z, dtMs);
+      if (clampedZ !== this.walkSim.state.walker.z) {
+        this.walkSim.state.walker.z = clampedZ;
+      }
+    }
     const cur = this.sessionDrawnNow(sample);
     let prev: SessionDrawn = mid ?? before ?? cur;
     // A snap turn is drawn whole in the frame it happens: no part of a snap is ever shown.
@@ -808,7 +1078,16 @@ export class Engine {
     handsPair.root.visible = anyHand;
     handsPair.root.updateMatrixWorld(true);
 
+    // The session's eye views have no parent: the session places them in the world itself, each frame. A part that
+    // asks such a view where it stands (getWorldPosition, from a hook in the middle of the draw) would otherwise put it
+    // back in the room's own space, for the rest of that eye's drawing and for sessionReport(). Their world places
+    // are the session's alone to set.
+    const sessionEyes: any = this.renderer.xr.isPresenting ? this.renderer.xr.getCamera() : null;
+    if (sessionEyes) { sessionEyes.matrixWorldAutoUpdate = false; for (const c of sessionEyes.cameras) c.matrixWorldAutoUpdate = false; }
+    this.renderer.toneMappingExposure = this.sampler.exposure;
     this.renderer.render(this.scene, this.camera);
+    this.warmupFrameToken += 1;
+    this.stepEngineWarmup(this.camera, null, true);
     if (this.sessionPace) {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
       const xr: any = this.renderer.xr;
@@ -902,6 +1181,7 @@ export class Engine {
     this.sessionPrev = null;
     this.sessionCur = null;
     this.sessionTrace.push(JSON.stringify({ place: [x, z, yaw ?? null] }));
+    if (this.mode === 'live') this.blockout?.ensureUnitsForZ(z);
     this.syncBlockoutVisuals();
     return true;
   }
@@ -1055,7 +1335,7 @@ export class Engine {
 
     if (view === 'msg-bright') {
       // Brightest place: Area 1 sunlit open crate with strong fallback shadow (no panel/card)
-      this.blockout.setReadingTestLighting('bright');
+      this.setBlockoutReadingTestLighting('bright');
       this.scene.background = new THREE.Color(0xe6be8a);
       const msgPos: Vec3 = [INITIAL_TOOL_POSITIONS.prybar[0], INITIAL_TOOL_POSITIONS.prybar[1] + 0.56, INITIAL_TOOL_POSITIONS.prybar[2]];
       this.readingTestMessages = [
@@ -1080,7 +1360,7 @@ export class Engine {
     }
 
     // Darkest place: Area 2/3 unlit tomb entry / door seal (standard soft shadow, no panel/card)
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x070606);
     const msgPos: Vec3 = [0, 1.55, 0.4];
     this.readingTestMessages = [
@@ -1107,11 +1387,20 @@ export class Engine {
   /** Compute exact projected pixel dimensions of active floating world-space messages. */
   messageMetrics(): BlockoutMessageMetric[] {
     if (!this.blockout) return [];
-    const msgs: WorldMessagePlacement[] = this.readingTestView
+    const rawMsgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : this.walkSim
         ? [...this.walkSim.state.tools.activeMessages, ...this.walkSim.state.tools.doorSealMessages]
         : [];
+    const crateReady = this.blockout.isOpenCrateReady();
+    const msgs: WorldMessagePlacement[] =
+      this.readingTestView || crateReady || !this.walkSim
+        ? rawMsgs
+        : rawMsgs.filter((m) => {
+            if (m.kind !== 'take') return true;
+            const toolState = this.walkSim!.state.tools.inventory[m.thing as keyof typeof this.walkSim.state.tools.inventory];
+            return !(toolState && toolState.location === 'camp_crate');
+          });
     const camPos = this.readingTestCamera
       ? new THREE.Vector3(...this.readingTestCamera.pos)
       : this.walkSim
@@ -1246,8 +1535,42 @@ export class Engine {
     const tools = this.walkSim?.state.tools;
     const torchInWorldHolder = tools?.inventory.torch.location === 'door_seal_holder' ||
       (tools?.inventory.torch.location === 'rides_at' && tools.torchHolderId !== null);
+    const torchOnGroundLit =
+      tools?.inventory.torch.location === 'ground' && Boolean(tools.inventory.torch.lit);
+    const livePlayMode = !this.readingTestView && !this.activePhase3View && Boolean(this.walkSim);
 
-    if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
+    if (livePlayMode) {
+      if (this.carriedTorchLight) {
+        this.carriedTorchLight.intensity = 0;
+      }
+      const torchHeldLit =
+        (tools?.inventory.torch.location === 'main_hand' || tools?.inventory.torch.location === 'other_hand') &&
+        Boolean(tools?.inventory.torch.lit);
+      if (handsLight) {
+        if (torchHeldLit) {
+          if (this.blockout && !this.blockout.handsPair.root.visible) {
+            computeStandInTorchPosition(this.camera, this.liveTorchWorldPos);
+            handsLight.position.copy(this.liveTorchWorldPos);
+            handsLight.updateMatrixWorld(true);
+          } else {
+            this.syncCarriedTorchLightWorldPosition();
+          }
+          handsLight.color.setHex(CARRIED_TORCH_COLOR);
+          handsLight.intensity = torchIntensity;
+          handsLight.distance = CARRIED_TORCH_DISTANCE;
+          handsLight.decay = CARRIED_TORCH_DECAY;
+          setCarriedFlameBurning(torchIntensity > 0);
+        } else if (torchInWorldHolder || torchOnGroundLit) {
+          this.syncCarriedTorchLightWorldPosition();
+          setCarriedFlameBurning(false);
+        } else {
+          handsLight.intensity = 0;
+          setCarriedFlameBurning(false);
+        }
+      } else {
+        setCarriedFlameBurning(false);
+      }
+    } else if (this.carriedTorchActive && this.mountedToolsInHands && handsLight) {
       // Single-source mutual exclusion: hands flame light burns at config/look.json strength; stand-in is OFF.
       handsLight.color.setHex(CARRIED_TORCH_COLOR);
       handsLight.intensity = torchIntensity;
@@ -1289,6 +1612,7 @@ export class Engine {
       handsRoot.position.copy(this.camera.position);
       handsRoot.quaternion.copy(this.camera.quaternion);
       handsRoot.updateMatrixWorld(true);
+      this.syncCarriedTorchLightWorldPosition();
     }
   }
 
@@ -1529,7 +1853,7 @@ export class Engine {
     s.mechanisms.dartStonePressed = false;
     s.mechanisms.tombDoorOpenProgress = 1;      // the doorway at the top stands open: its daylight is on
     this.syncBlockoutVisuals();
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.blockout.rampUnit.setDaylightStrength(1.0);
     this.blockout.rampUnit.update(PHASE3_STILL_TICK / this.config.clock.tickHz);
     this.scene.background = new THREE.Color(0x050507);
@@ -1540,6 +1864,44 @@ export class Engine {
     if (this.carriedTorchLight) this.carriedTorchLight.intensity = 0;
     const cam = this.setCamera(RAMP_S03_CAMERA.p, RAMP_S03_CAMERA.lookAt, RAMP_S03_CAMERA.vfovDeg);
     return { view: RAMP_S03_VIEW, camera: cam };
+  }
+
+  /**
+   * Seed the four fixed escape views (`escape.test`, `escape.s12`, `escape.s13a`, `escape.s13b`)
+   * with the real recorded walk mechanism state (Ruling 538eh / 538ej / 538el).
+   */
+  private seedEscapeRealWalkMechanisms(m: NonNullable<Engine['walkSim']>['state']['mechanisms']): void {
+    m.escapeActive = true;
+    m.scorpionEmerged = true;
+    m.scorpionDefeated = true;
+    m.scorpionHitsTaken = m.scorpionHitsRequired;
+    m.scorpionPosition = [0, -2.9, -98.8];
+    m.pillarsFarDoorOpenProgress = 1;
+    m.tombDoorOpenProgress = 1;
+    m.doorSealBrushed = true;
+    m.doorSunDiscFitted = true;
+    m.doorSunDiscTurned = true;
+    m.bridgeSwingProgress = 1;
+    m.keyTaken = true;
+    m.keyRoomDoorsLockedOpen = true;
+    m.keyRoomGearsJammed = true;
+    m.sarcophagusUnlocked = true;
+    m.sarcophagusLidOpenProgress = 1;
+    m.maskLifted = true;
+    m.galleryTorchesLit = [
+      true, false, true, false, true, false, true, false,
+      false, true, false, true, false, true, false, true,
+    ];
+    m.burialOilLit = true;
+    m.keyRoomWallTorchesLit = [true, true];
+    m.bridgeOilBasinLit = true;
+    m.bridgeFarBowlsLit = true;
+    m.pillarsOilLit = true;
+    m.pillarsOilFireProgress = 1;
+    m.mirrorsAligned = [true, true, true, true];
+    m.sunBeamHitsSeal = true;
+    m.rampBrazierLit = true;
+    m.rampWallTorchesLit = [true, true, true];
   }
 
   /**
@@ -1565,9 +1927,18 @@ export class Engine {
     const s = this.walkSim.state;
     s.tick = PHASE3_STILL_TICK;
     this.clock.tick = PHASE3_STILL_TICK;
-    s.areaId = view === 'bridge.test' ? '5' : '6';
+    s.areaId =
+      view === 'pillars.test'
+        ? '4'
+        : view === 'treasury.test'
+          ? '4a'
+          : view === 'bridge.test'
+            ? '5'
+            : view === 'keyroom.test'
+              ? '6'
+              : '9';
     const m = s.mechanisms;
-    m.escapeActive = false;
+    m.escapeActive = view === 'escape.test';
     m.bridgeSwingProgress = 1;
     m.bladeFallen = [false, false, false, false];
     m.bridgeOilBasinLit = true;
@@ -1576,11 +1947,15 @@ export class Engine {
     m.keyRoomWallTorchesLit = [true, true];
     m.keyRoomCeilingDropM = view === 'keyroom.test' ? KEYROOM_TEST_CEILING_DROP_M : 0;
     m.keyRoomDoorDropProgress = 0;
-    // S06 is seen from the hall of pillars through its far door: the leaves stand open
-    m.pillarsFarDoorOpenProgress = 1;
+    // S06 is seen from the hall of pillars through its far door: the leaves stand open;
+    // S04 (pillars.test) sees the closed carved far door at the end of the hall.
+    m.pillarsFarDoorOpenProgress = view === 'bridge.test' ? 1 : 0;
+    if (view === 'escape.test') {
+      this.seedEscapeRealWalkMechanisms(m);
+    }
 
     // underground: no daylight; the rooms' own fires light them
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x050507);
     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
     this.sampler.exposure = 1.12;
@@ -1619,7 +1994,7 @@ export class Engine {
 
     // Dark underground gallery lighting + exponential haze + gallery exposure from config/look.json.
     // The far end of the hall falls to black (LOOK): a near-black haze, thick enough to close the last bays.
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x020203);
     this.scene.fog = new THREE.FogExp2(0x020203, 0.05);
     this.sampler.exposure = 1.12;
@@ -1727,15 +2102,19 @@ export class Engine {
     const camSpec = PHASE4_CAMERAS[view];
     if (view === 'camp.test') {
       s.areaId = '1';
-      this.blockout.setReadingTestLighting('bright');
+      this.setBlockoutReadingTestLighting('bright');
       this.scene.background = new THREE.Color(0xdca87c);
-      this.scene.fog = new THREE.FogExp2(0xd8a377, 0.0065);
+      this.scene.fog = new THREE.Fog(
+        EXTERIOR_ATMOSPHERE_SPEC.fogColorHex,
+        EXTERIOR_ATMOSPHERE_SPEC.fogNearM,
+        EXTERIOR_ATMOSPHERE_SPEC.fogFarM,
+      );
       this.sampler.exposure = 1.04;
       this.syncBlockoutVisuals();
     } else if (view === 'front.test') {
       s.areaId = '2';
       s.mechanisms.tombDoorOpenProgress = 0;
-      this.blockout.setReadingTestLighting('bright');
+      this.setBlockoutReadingTestLighting('bright');
       this.scene.background = new THREE.Color(0xc9966e);
       this.scene.fog = new THREE.FogExp2(0xc48f67, 0.0085);
       this.sampler.exposure = 1.02;
@@ -1747,7 +2126,7 @@ export class Engine {
     } else {
       s.areaId = '3';
       s.mechanisms.tombDoorOpenProgress = 1;
-      this.blockout.setReadingTestLighting('dark');
+      this.setBlockoutReadingTestLighting('dark');
       this.scene.background = new THREE.Color(0x0b0908);
       this.scene.fog = new THREE.FogExp2(0x14100d, 0.018);
       this.sampler.exposure = 1.1;
@@ -1799,7 +2178,7 @@ export class Engine {
       s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
     }
 
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x050507);
     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
     this.sampler.exposure = 1.12;
@@ -1840,7 +2219,7 @@ export class Engine {
     s.mechanisms.scorpionDefeated = true;
     s.mechanisms.burialOilLit = true;
 
-    this.blockout.setReadingTestLighting('dark');
+    this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x050507);
     this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
     this.sampler.exposure = 1.12;
@@ -1880,24 +2259,186 @@ export class Engine {
 
   /** Room culling switch (address: cull=off shows every room, as before the culler). */
   roomCullingEnabled = true;
+  /** Headset Burial-escape far-room cull switch (`?farRoomCull=0|false` disables; default ON in headset sessions, Ruling 538ge B7). */
+  farRoomCullEnabled = parseFarRoomCullSwitch(typeof window !== 'undefined' ? window.location.search : '');
   /** What the culler last applied (null before the first drawing). */
   lastRoomVisibility: RoomVisibility | null = null;
   private readonly cullEye = new THREE.Vector3();
+  private readonly engineWarmup = new EngineWarmupQueue();
+  private warmupFrameToken = 0;
+  private readonly galleryNorthScissor = createGalleryNorthDoorwayScissor();
+  private pointLightPool: ConstantPointLightPool | null = null;
+
+  /** Read-only snapshot of the single engine-loop warm-up queue. */
+  warmupQueueStats(): EngineWarmupStats {
+    return this.engineWarmup.getStats();
+  }
+
+  private stepEngineWarmup(
+    cam: THREE.Camera,
+    warmupTarget: THREE.WebGLRenderTarget | null,
+    allowMainTargetFallback: boolean,
+  ): boolean {
+    const blockout = this.blockout;
+    if (!blockout) return false;
+    const m = this.walkSim?.state.mechanisms;
+    const livePlayerCam =
+      m !== undefined &&
+      !m.escapeActive &&
+      !this.activePhase3View &&
+      !this.readingTestView &&
+      !this.customCamera;
+    const inXr = this.renderer.xr?.isPresenting === true;
+    const roomBatch = inXr ? 1 : 2;
+    const slots: EngineRoomWarmupSlotRequest[] = [];
+
+    if (livePlayerCam) {
+      const standing = this.lastRoomVisibility?.standingIn ?? [];
+      const inPillars = standing.includes('pillars') && !standing.includes('bridge');
+      if (warmupTarget !== null) {
+        if (
+          m.pillarsOilLit &&
+          m.pillarsFarDoorOpenProgress <= 0 &&
+          cam.position.z <= -30 &&
+          inPillars
+        ) {
+          slots.push({
+            id: 'pillarsFarDoorMainPass',
+            areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
+            batchSize: roomBatch,
+            hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+            requiresMainTarget: true,
+          });
+        }
+      } else if (m.pillarsOilLit && inPillars) {
+        if (m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
+          slots.push({
+            id: 'pillarsFarDoor',
+            areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
+            batchSize: roomBatch,
+            hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+            onBeforeSlice: () => this.applyPointLightCullingFor(cam),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
+        }
+        if (!(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
+          slots.push({
+            id: 'pillarsBridgeK14',
+            areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
+            batchSize: roomBatch,
+            onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
+        }
+      } else if (
+        standing.includes('bridge') ||
+        standing.includes('keyroom') ||
+        standing.includes('gallery')
+      ) {
+        if ((blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) {
+          slots.push({
+            id: 'galleryEnv',
+            areaIds: GALLERY_ENV_WARMUP_AREAS,
+            batchSize: roomBatch,
+            envMapOnly: true,
+            onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
+        }
+        slots.push({
+          id: 'burialK14',
+          areaIds: BURIAL_K14_WARMUP_AREAS,
+          batchSize: roomBatch,
+          onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+          onAfterSlice: () => this.pointLightPool?.restore(),
+        });
+      }
+    }
+
+    const res = this.engineWarmup.stepFrame({
+      frameToken: this.warmupFrameToken,
+      renderer: this.renderer,
+      scene: this.scene,
+      camera: cam,
+      worldRoot: blockout.root,
+      warmupTarget,
+      activeRoomSlots: slots,
+      allowMainTargetFallback,
+    });
+    return res.phase === 'compile' || res.phase === 'jit';
+  }
+
+  private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number, capToTarget = false): void {
+    if (!this.pointLightPool) return;
+    const vis = this.lastRoomVisibility;
+    const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    const pillarsPooled =
+      !escapeActive &&
+      vis !== null &&
+      vis.standingIn.includes('pillars') &&
+      !vis.standingIn.includes('camp') &&
+      !vis.standingIn.includes('front') &&
+      !vis.standingIn.includes('ramp');
+    const target =
+      targetOverride ??
+      (pillarsPooled ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
+    if (target === null) {
+      this.pointLightPool.restore();
+      if (this.mode === 'live' && vis && vis.standingIn.length > 0) {
+        this.pointLightPool.maskAreaLights(PRE_BRIDGE_MASKED_LIGHT_AREAS);
+      }
+      return;
+    }
+    let drawnBounds: CullBounds[] | null = null;
+    if (this.roomCullingEnabled && !escapeActive && vis && vis.standingIn.length > 0) {
+      drawnBounds = vis.visible.map((id) => CULL_ROOM_BOUNDS[id]);
+    }
+    this.pointLightPool.apply(camera, drawnBounds, target, capToTarget);
+  }
 
   private cullRoomsFor(camera: THREE.Camera): void {
     if (!this.blockout) return;
     this.cullEye.setFromMatrixPosition(camera.matrixWorld);
-    // A door ends the sight line only while it stands fully shut; in the escape the doors count as open.
+    // A door ends the sight line while shut; in escape, the tomb doorway counts as shut once the rubble seal latches.
     const m = this.walkSim?.state.mechanisms;
+    const krGroup = this.blockout.keyroomUnit?.group;
+    const krEntry = krGroup?.getObjectByName('keyroom_door_entry');
+    const krExit = krGroup?.getObjectByName('keyroom_door_exit');
+    const isCubeCameraFace = Boolean(
+      camera.parent && (camera.parent instanceof THREE.CubeCamera || camera.parent.type === 'CubeCamera'),
+    );
+    const keyRoomEntryShut = krEntry ? krEntry.position.y <= KEYROOM_DOORS.entry.shutCenterY + 1e-3 : false;
+    const keyRoomExitShut = krExit ? krExit.position.y <= KEYROOM_DOORS.exit.shutCenterY + 1e-3 : false;
+    // A CubeCamera inside Gallery/Burial captures a local reflection probe for its own room; drawing distant rooms
+    // behind it through open doorways compiles dozens of linear-target shaders for no reflection gain.
+    const localRoomOnly =
+      isCubeCameraFace &&
+      this.cullEye.z < CULL_ROOM_BOUNDS.gallery.max[2] - 1e-3;
+    const xrCam =
+      this.farRoomCullEnabled && this.renderer.xr.isPresenting && !isCubeCameraFace && Boolean(m?.escapeActive)
+        ? (this.renderer.xr.getCamera() as THREE.ArrayCamera | undefined)
+        : undefined;
+    const headsetBurialEscapeEyes =
+      xrCam && Array.isArray(xrCam.cameras) && xrCam.cameras.length >= 2 ? xrCam.cameras : undefined;
     const gates =
       m && !m.escapeActive
-        ? { tombDoorShut: m.tombDoorOpenProgress <= 0, pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0 }
-        : {};
+        ? {
+            tombDoorShut: m.tombDoorOpenProgress <= 0,
+            pillarsFarDoorShut: m.pillarsFarDoorOpenProgress <= 0,
+            keyRoomEntryShut,
+            keyRoomExitShut,
+            localRoomOnly,
+          }
+        : m && m.escapeActive && this.blockout.escapeUnit?.isDoorwaySealLatched()
+          ? { tombDoorShut: true, keyRoomEntryShut, keyRoomExitShut, localRoomOnly, headsetBurialEscapeEyes }
+          : { keyRoomEntryShut, keyRoomExitShut, localRoomOnly, headsetBurialEscapeEyes };
     this.lastRoomVisibility = this.blockout.applyRoomCulling(
       [this.cullEye.x, this.cullEye.y, this.cullEye.z],
       this.roomCullingEnabled,
       gates,
+      camera,
     );
+    this.applyPointLightCullingFor(camera, undefined, isCubeCameraFace);
   }
 
   drawBlockoutFrame(read = false): FrameResult {
@@ -2031,14 +2572,60 @@ export class Engine {
       pixels = this.sampler.draw(this.jitters, (j, target) => {
         this.placeBlockoutCamera();
         cam.setViewOffset(w, h, j.pixel[0], j.pixel[1], w, h);
-        this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
+        // Wait until the live walk camera crosses the Hall of Pillars far doorway onto the Blade Bridge
+        // (z <= bridge.max[2], where the deep-interior K=14 point-light pool is active) before running
+        // Gallery's 6-face CubeCamera + PMREM capture, so Gallery materials compile once at K=14 instead
+        // of twice (K=29 in Pillars then K=14 on Bridge entry). Still/diagnostic/custom cameras run unconditionally.
+        const allowGalleryEnvCapture =
+          Boolean(this.activePhase3View || this.readingTestView || this.customCamera) ||
+          cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2];
+        if (allowGalleryEnvCapture) {
+          this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
+        }
+        let preRenderMainTargetActive = false;
+        if (j.index === 0) {
+          this.warmupFrameToken += 1;
+          // Ruling 538cm/538cz/538js: on the straight approach to the Hall of Pillars far door
+          // (z <= -30, door still shut), step at most one small slice into `target` (the main
+          // HalfFloat FBO, immediately cleared by renderer.render below) via the single engine
+          // warm-up queue so main-pass PSO JIT finishes before f0296 unhides rooms 5-8.
+          const m = this.walkSim?.state.mechanisms;
+          preRenderMainTargetActive =
+            this.blockout !== null &&
+            m !== undefined &&
+            !m.escapeActive &&
+            !this.activePhase3View &&
+            !this.readingTestView &&
+            !this.customCamera &&
+            m.pillarsOilLit &&
+            m.pillarsFarDoorOpenProgress <= 0 &&
+            cam.position.z <= -30 &&
+            Boolean(this.lastRoomVisibility?.standingIn.includes('pillars')) &&
+            !this.lastRoomVisibility?.standingIn.includes('bridge');
+          if (preRenderMainTargetActive) {
+            this.stepEngineWarmup(cam, target, false);
+          }
+        }
         this.renderer.setRenderTarget(target);
         const callsBefore = counts.render.calls;
         const trisBefore = counts.render.triangles;
-        this.renderer.render(this.scene, cam);
+        const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
+        if (!allowGalleryEnvCapture) {
+          this.scene.userData.skipEnvCapture = true;
+        }
+        try {
+          this.galleryNorthScissor.scanIfNeeded(this.scene);
+          this.renderer.render(this.scene, cam);
+        } finally {
+          this.galleryNorthScissor.settle(this.renderer);
+          this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
+        }
         if (j.index === 0) {
           callsASample = counts.render.calls - callsBefore;
           trisASample = counts.render.triangles - trisBefore;
+          // Ruling 538js: step the single serialized engine warm-up queue (at most one small
+          // slice per frame total; automatically skipped if pre-render stepped this frameToken).
+          this.stepEngineWarmup(cam, null, !preRenderMainTargetActive);
         }
       }, true, read);
     }
@@ -2162,6 +2749,7 @@ export class Engine {
       w.yaw = snap.yaw;
       this.walkSim.state.areaId = snap.areaId;
       this.walkSim.state.tick = snap.tick;
+      this.walkSim.state.elapsedSeconds = snap.tick / this.config.clock.tickHz;
       this.walkSim.state.mechanisms = cloneMechanismState(snap.mechanisms);
       // Pin post-mask-lifted tool inventory so frame(index) is 100% independent of prior frames
       const inv = this.walkSim.state.tools.inventory;
@@ -2180,6 +2768,7 @@ export class Engine {
     const r = this.drawMoment((t) => momentAt(take, t), tick, this.shutterTicks);
     return { ...r, index, tick };
   }
+
   still(view: string): FrameResult & { view: string } {
     if (this.sceneKind === 'blockout') {
       if (!this.clayDrawActive) {
@@ -2396,25 +2985,35 @@ export class Engine {
         return { ...r, view };
       }
       if (view === 'escape.s12') {
+        if (this.walkSim) this.seedEscapeRealWalkMechanisms(this.walkSim.state.mechanisms);
+        this.syncBlockoutVisuals();
         this.blockout?.galleryUnit?.setTier(this.tier);
         this.blockout?.escapeUnit?.setActive(true);
+        setKingEscapeMode(true);
         this.blockout?.escapeUnit?.setEscapeProgress(0.55);
+        this.blockout?.escapeUnit?.setEyePosition([0.023, -1.479, -105.392]);
         this.blockout?.escapeUnit?.update(2.4);
         this.setCamera([0.023, -1.479, -105.392], [-0.052, -1.542, -95.393], 57.59);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
       if (view === 'escape.s13a') {
+        if (this.walkSim) this.seedEscapeRealWalkMechanisms(this.walkSim.state.mechanisms);
+        this.syncBlockoutVisuals();
         this.blockout?.escapeUnit?.setActive(true);
         this.blockout?.escapeUnit?.setEscapeProgress(0.92);
+        this.blockout?.escapeUnit?.setEyePosition([0.052, 0.45, 16.984]);
         this.blockout?.escapeUnit?.update(4.2);
         this.setCamera([0.052, 0.45, 16.984], [-0.108, 0.571, 6.986], 32.45);
         const r = this.drawBlockoutFrame(true);
         return { ...r, view };
       }
       if (view === 'escape.s13b') {
+        if (this.walkSim) this.seedEscapeRealWalkMechanisms(this.walkSim.state.mechanisms);
+        this.syncBlockoutVisuals();
         this.blockout?.escapeUnit?.setActive(true);
         this.blockout?.escapeUnit?.setEscapeProgress(1.0);
+        this.blockout?.escapeUnit?.setEyePosition([1.147, 0.45, 23.638]);
         this.blockout?.escapeUnit?.update(5.0);
         this.setCamera([1.147, 0.45, 23.638], [7.055, 0.545, 31.706], 23.21);
         const r = this.drawBlockoutFrame(true);
@@ -2454,7 +3053,7 @@ export class Engine {
         this.carriedTorchActive = false;
         if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
         this.unmountToolsFromHands();
-        this.blockout?.setReadingTestLighting('default');
+        this.setBlockoutReadingTestLighting('default');
         applyExteriorAtmosphere(this.scene);
         this.sampler.exposure = 1.0;
         // Exact P01 Dig Camp camera from world/layout.json (vfov 50 deg -> hfov ~78.3 deg at 16:9)
@@ -2470,7 +3069,7 @@ export class Engine {
         this.carriedTorchActive = false;
         if (this.carriedTorchLight) this.carriedTorchLight.visible = false;
         this.unmountToolsFromHands();
-        this.blockout?.setReadingTestLighting('default');
+        this.setBlockoutReadingTestLighting('default');
         applyExteriorAtmosphere(this.scene);
         this.sampler.exposure = 1.0;
         // Exact P02 Tomb Front camera from world/layout.json (vfov 32.71 deg -> hfov ~54.9 deg at 16:9)
@@ -2632,7 +3231,7 @@ export class Engine {
     if (this.sceneKind !== 'blockout' || !this.blockout) {
       return { width: w, height: h, totalPixels, flaggedPixels: 0, parts: [] };
     }
-    const { entries, restore } = this.blockout.applyStandInIdMaterials();
+    const { entries, restore } = this.blockout.applyStandInIdMaterials({ scene: this.scene });
     const prevBg = this.scene.background;
     const prevFog = this.scene.fog;
     const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;

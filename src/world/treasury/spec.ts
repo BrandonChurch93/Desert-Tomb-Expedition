@@ -203,11 +203,11 @@ export const TREASURY_GOLD_HEAP = {
   size: [1.6, 0.4, 1.2] as const,
 } as const;
 
-/** Carved limestone offering pedestal holding the bronze sun disc and ceremonial goblets (clear of walker path). */
+/** Offering spot against the south wall holding the bronze sun disc, ceremonial goblets, and scarab relic (clear of walker path and s05 right foreground). */
 export const TREASURY_PEDESTAL = {
-  baseCentre: [7.45, -3.5, -38.15] as const,
+  baseCentre: [6.85, -3.5, -37.65] as const,
   width: 0.65,
-  height: 0.95,
+  height: 0.0,
   depth: 0.65,
   sunDiscDiameter: 0.38,
 } as const;
@@ -217,8 +217,9 @@ export const TREASURY_SCONCE = {
   bracketPos: [5.95, -2.1, -38.6] as const,
   flamePos: [6.02, -1.72, -38.6] as const,
   // R13 isolated local physical falloff (no dynamic shadows, no extra lamp, no exposure shift)
-  lightColor: 0xffb46a,
-  baseIntensity: 9.5,
+  // Warm pale ivory-amber torchlight so grey-taupe carved stone stays cool grey-taupe while gold gleams.
+  lightColor: 0xffddb8,
+  baseIntensity: 6.4,
   distance: 5.65,
   decay: 2.35,
   primaryFlickerHz: 6.2,

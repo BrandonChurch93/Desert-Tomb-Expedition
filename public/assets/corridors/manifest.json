@@ -4,8 +4,8 @@
  "coordinates": "world/layout.json, metres, +y up, placed at the origin with no offset",
  "file": {
   "name": "corridors_hero.glb",
-  "bytes": 5803920,
-  "sha256": "28c4c59a66ac496b36978b1e71ddc9b3ef3c8fa177d0413e6f003c239e7ed288"
+  "bytes": 4425980,
+  "sha256": "1fa533609a1a8794afaa9a3691c4987eaed2d41f85973d028d6286481627c06d"
  },
  "meshes": [
   {
@@ -24,7 +24,7 @@
  "triangles_total": 4639,
  "draw_calls": 2,
  "emissive": 0,
- "maps": "albedo, normal and ORM (R occlusion, G roughness, B metal) baked in Cycles onto one sheet per mesh, stored in the .glb as JPEG",
+ "maps": "albedo, normal and ORM (R occlusion, G roughness, B metal) baked in Cycles onto one sheet per mesh, stored in the .glb as WebP q90 (albedo, ORM via EXT_texture_webp) and JPEG (normal)",
  "portals": [
   {
    "id": 1,

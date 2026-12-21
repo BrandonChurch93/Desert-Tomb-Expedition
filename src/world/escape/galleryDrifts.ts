@@ -91,18 +91,22 @@ export function shapeGalleryDrifts(g: THREE.BufferGeometry): void {
 /** Matte sand with fine, distance-filtered grains instead of radial atlas stripes.
  * No added draw or texture. All original map paths remain in use outdoors. */
 export function finishGalleryDrifts(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-interior-drift-v4';
+  const floodYUniform = { value: -3.5 };
+  m.userData.galleryDriftFloodY = floodYUniform;
+  m.customProgramCacheKey = () => 'escape-interior-drift-v12';
   m.onBeforeCompile = (s) => {
+    s.uniforms.uEscapeFloodY = floodYUniform;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute float galleryDrift;
 attribute float galleryDepth;
 varying float vGalleryDrift;
 varying float vDriftDepth;
-varying vec3 vDriftPoint;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+varying vec3 vDriftPoint;`).replace('#include <morphtarget_vertex>', `#include <morphtarget_vertex>
 vGalleryDrift = galleryDrift;
 vDriftDepth = galleryDepth;
-vDriftPoint = position;`);
+vDriftPoint = transformed;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uEscapeFloodY;
 varying float vGalleryDrift;
 varying float vDriftDepth;
 varying vec3 vDriftPoint;
@@ -150,17 +154,61 @@ if (vGalleryDrift > .5) {
   float slip = driftNoise(deposits);
   float exposure = smoothstep(.18,.51,vDriftDepth);
   driftSlipHeight = exposure * (.006*slip + .0040*grit + .0012*fine);
-  vec3 bedColor = mix(vec3(.36,.235,.125),vec3(.51,.356,.199),slow);
-  diffuseColor.rgb = bedColor * (1. + .26*fine + exposure*(.21*(slip-.5) + .48*grit));
+  // Match the warm golden-ochre rising sand flood albedo and soften the contact
+  // skirt where the mound emerges through the moving sand sheet (Ruling 538ch A1).
+  float aboveFlood = vDriftPoint.y - uEscapeFloodY;
+  if (uEscapeFloodY > -3.45 && aboveFlood < .24) {
+    vec2 seamP = vDriftPoint.xz;
+    float seamVar = driftNoise(seamP * vec2(9., 14.));
+    float seamCover = smoothstep(.01, mix(.10, .24, seamVar), aboveFlood);
+    if (seamCover <= 0. || grainHash(floor(seamP * 220.)) > seamCover) discard;
+  }
+  float floodTrough = mix(.78, 1.0, smoothstep(0.0, .38, max(0.0, aboveFlood)));
+  vec3 bedColor = mix(vec3(.185, .098, .038), vec3(.265, .148, .062), slow);
+  diffuseColor.rgb = bedColor * floodTrough * (1. + .20*fine + exposure*(.16*(slip-.5) + .36*grit));
+} else {
+  // Exterior s13a doorway sand mound: 3-noise fast path with soft gravity-flow ripples,
+  // mineral grit relief, and darker rubble-to-sand + court-floor contact shadows.
+  vec2 extSurf = vDriftPoint.xz + vec2(.24, .18) * vDriftPoint.y;
+  float moundVar = driftNoise(extSurf * 1.45);
+  vec2 extBed = vec2(dot(extSurf, vec2(.96, .28)), dot(extSurf, vec2(-.28, .96)));
+  float extSlip = driftNoise(extBed * vec2(2.6, 8.2) + vec2(2.6 * moundVar, 3.1 * moundVar));
+  float extGrit = (driftNoise(extSurf * 44.) - .5) * visibleBand(vDriftPoint * 44.);
+  float extSlopeMask = smoothstep(-.78, -.22, vDriftPoint.y);
+  driftSlipHeight = extSlopeMask * (.0064 * extSlip + .0046 * extGrit);
+
+  // Rubble-to-sand contact shadows where doorway masonry blocks seat into the mound
+  float dR0 = length((vDriftPoint.xz - vec2(-.85, 2.25)) * vec2(.95, 1.35));
+  float dR1 = length((vDriftPoint.xz - vec2( .10, 2.10)) * vec2(.85, 1.35));
+  float dR2 = length((vDriftPoint.xz - vec2(1.05, 2.15)) * vec2(.85, 1.30));
+  float dR3 = length((vDriftPoint.xz - vec2(1.85, 2.40)) * vec2(.95, 1.25));
+  float dR4 = length((vDriftPoint.xz - vec2(-1.25, 2.65)) * vec2(1.05, 1.30));
+  float rubbleDist = min(min(dR0, dR1), min(min(dR2, dR3), dR4));
+  float rubbleAO = mix(.36, 1., smoothstep(.28, 1.32, rubbleDist));
+  // Back-of-mound doorway shadow pocket behind the rubble ridge
+  float backPocket = mix(.60, 1., smoothstep(1.55, 2.85, vDriftPoint.z));
+  // Grounded perimeter toe shadow where the sand skirt meets the moonlit stone court
+  float toeNoise = (moundVar - .5) * .14;
+  float toeBlend = mix(.38, 1., smoothstep(-.95 + toeNoise, .22, vDriftPoint.y));
+
+  // Warm-neutral weathered desert-sandstone albedo so cool moonlight shades it into
+  // natural taupe-silver dune sand matching the surrounding s13a rippled court
+  // without harsh diagonal corduroy stripes or cobalt saturation (SR4 13a)
+  float baseLum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+  float softTex = mix(.78, baseLum, .42);
+  vec3 moonSand = mix(vec3(.26, .225, .185), vec3(.39, .34, .285), moundVar * .55 + extSlip * .45);
+  vec3 contactTint = mix(vec3(.84, .85, .88), vec3(1.), rubbleAO * toeBlend);
+  float grainMod = 1. + extSlopeMask * (.24 * (extSlip - .5) + .42 * extGrit);
+  diffuseColor.rgb = vec3(softTex) * moonSand * contactTint * rubbleAO * backPocket * toeBlend * grainMod;
 }`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-if (vGalleryDrift > .5) roughnessFactor = .97;`)
+roughnessFactor = vGalleryDrift > .5 ? .97 : .96;`)
     .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-if (vGalleryDrift > .5) metalnessFactor = 0.;`)
+metalnessFactor = 0.;`)
     .replace('#include <normal_fragment_maps>', `vec3 driftNormal = normal;
 #include <normal_fragment_maps>
-if (vGalleryDrift > .5) {
-  // Scalar relief in metres, in camera space. The normal follows the current
-  // morphed face while the sediment stays fixed to its material coordinates.
+{
+  // Scalar relief in metres, in camera space. Applies fine slip-face & grit
+  // bump to both interior gallery drifts and the exterior s13a sand mound.
   vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition);
   vec3 across = cross(dy,driftNormal), along = cross(driftNormal,dx);
   float area = dot(dx,across);

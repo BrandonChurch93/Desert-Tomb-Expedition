@@ -303,13 +303,23 @@ function buildSingleBladeGeometry(
     matrix: new THREE.Matrix4(),
   });
 
-  // Heavy forged spine bar along the straight top edge with end caps
+  // Heavy forged spine bar along the straight top edge (UVs mapped to matte dark-patinated bronze corner)
+  const mapDarkBronzeUv = (geo: THREE.BufferGeometry): THREE.BufferGeometry => {
+    const uv = geo.getAttribute('uv');
+    if (uv) {
+      for (let i = 0; i < uv.count; i++) {
+        uv.setXY(i, 0.02 + uv.getX(i) * 0.12, 0.86 + uv.getY(i) * 0.12);
+      }
+      uv.needsUpdate = true;
+    }
+    return geo;
+  };
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.66, 0.105, thick * 1.48),
+    geometry: mapDarkBronzeUv(new THREE.BoxGeometry(halfW * 1.66, 0.105, thick * 1.48)),
     matrix: makeTransform(0, topY + 0.01, 0),
   });
   parts.push({
-    geometry: new THREE.BoxGeometry(halfW * 1.72, 0.055, thick * 1.62),
+    geometry: mapDarkBronzeUv(new THREE.BoxGeometry(halfW * 1.72, 0.055, thick * 1.62)),
     matrix: makeTransform(0, topY + 0.045, 0),
   });
 
@@ -382,22 +392,22 @@ function buildSingleBladeGeometry(
     }
   }
 
-  // Two chunky shackle bosses & heavy forged attachment rings at the top spine where twin chains connect
+  // Two shackle bosses & forged attachment rings at the top spine where twin chains connect
   for (const sx of [-0.56, 0.56]) {
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.055, 0.065, 0.09, 8),
-      matrix: makeTransform(sx, topY + 0.07, 0),
+      geometry: mapDarkBronzeUv(new THREE.CylinderGeometry(0.045, 0.054, 0.08, 8)),
+      matrix: makeTransform(sx, topY + 0.068, 0),
     });
     parts.push({
-      geometry: new THREE.TorusGeometry(0.062, 0.020, 6, 10),
-      matrix: makeTransform(sx, topY + 0.125, 0),
+      geometry: mapDarkBronzeUv(new THREE.TorusGeometry(0.050, 0.015, 5, 10)),
+      matrix: makeTransform(sx, topY + 0.115, 0),
     });
   }
 
   return mergeGeometryParts(parts);
 }
 
-/** Builds two heavy forged iron link chains per blade (chunky interlocking oval links, never thin stretched wires). */
+/** Builds two slim forged iron oval link chains per blade (smooth oval silhouette, matching S06). */
 function buildBladeChainsGeometry(
   spec: PendulumBladeSpec,
   linkCountPerChain: number,
@@ -406,11 +416,11 @@ function buildBladeChainsGeometry(
   const topAnchorY = -0.05;
   const bottomLugY = -(spec.chainLength - spec.depth * 0.5 - 0.14);
   const totalLen = Math.abs(bottomLugY - topAnchorY);
-  // Authentic heavy forged oval chain links (~1.65:1 aspect ratio, ~0.15 m pitch -> ~44 chunky links per 6.8 m chain)
-  const linkRadius = 0.048;
-  const linkTube = 0.019;
-  const stretchY = 1.65;
-  const effectiveLinks = Math.max(linkCountPerChain, Math.round(totalLen / (linkRadius * stretchY * 1.92)));
+  // Slim forged oval chain links (~0.08 m wide, ~0.125 m pitch, 8 tubular segments for smooth ovals)
+  const linkRadius = 0.032;
+  const linkTube = 0.0095;
+  const stretchY = 1.95;
+  const effectiveLinks = Math.max(linkCountPerChain, Math.round(totalLen / (linkRadius * stretchY * 2.02)));
 
   for (const side of [-1, 1]) {
     const topX = side * 0.62;
@@ -424,7 +434,7 @@ function buildBladeChainsGeometry(
       const alternateYaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
 
       parts.push({
-        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 4, 6),
+        geometry: new THREE.TorusGeometry(linkRadius, linkTube, 3, 8),
         matrix: makeTransform(lx, ly, 0, 0, alternateYaw, tiltZ, 1.0, stretchY, 1.0),
       });
     }
@@ -502,6 +512,19 @@ export function buildBridgeGeometry(
       }
     }
 
+    // Slim carved sandstone mounting plinths behind the two left-wall iron torch holders
+    // (holder_bridge_near at [-2.55, -2.0, -55.0] and holder_bridge_far at [-2.55, -2.0, -64.4]).
+    // The holder backplate rear seating lip sits at x = -2.717..-2.706 (local z = -0.167..-0.156),
+    // so bridging only x in [-2.750, -2.710] seats both iron backplates flush on stone with zero clipping.
+    for (const hz of [-55.0, -64.4]) {
+      addBox(parts, [-2.730, -2.0, hz], [0.040, 0.34, 0.13]);
+      addBox(parts, [-2.736, -2.20, hz], [0.028, 0.06, 0.10]);
+    }
+
+    // Upper near-end tympanum spandrel wall at z = -54.04 (y in [2.38, 4.55], strictly above the
+    // corridors_portals_major cavetto cornice top at y = 2.37) masking the mismatched UV patch above the cornice.
+    addBox(parts, [0, 3.465, -54.04], [5.50, 2.17, 0.12]);
+
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
     staticMeshes.push(
@@ -528,11 +551,12 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
     addBox(parts, BRIDGE_SOLIDS.shaftFloor.centre, BRIDGE_SOLIDS.shaftFloor.size);
-    // Dark lower-shaft liners so the 12 m chasm recedes cleanly into near-black below ledge level
-    addBox(parts, [-2.72, -9.85, -59.75], [0.06, 11.4, 7.5]);
-    addBox(parts, [2.72, -9.85, -59.75], [0.06, 11.4, 7.5]);
-    addBox(parts, [0, -9.85, -56.03], [5.46, 11.4, 0.06]);
-    addBox(parts, [0, -9.85, -63.47], [5.46, 11.4, 0.06]);
+    // Dark lower-shaft liners positioned below y = -7.35 so bk_bridge_shell's weathered stone masonry
+    // fades gradually through shadowed stone into pitch-black abyss (matching S06, no sharp black cutoff)
+    addBox(parts, [-2.72, -11.45, -59.75], [0.06, 8.2, 7.5]);
+    addBox(parts, [2.72, -11.45, -59.75], [0.06, 8.2, 7.5]);
+    addBox(parts, [0, -11.45, -56.03], [5.46, 8.2, 0.06]);
+    addBox(parts, [0, -11.45, -63.47], [5.46, 8.2, 0.06]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -586,7 +610,7 @@ export function buildBridgeGeometry(
   }
 
   // 7. Gilded doorway surround + stepped torus moulding + cavetto cornice + sculpted rayed gold sun disc (S06)
-  //    plus rear gilded doorway trim at z = -65.96 so the gallery-looking-back view sees a finished gilded frame.
+  //    (Key Room owns its own entry frame at z = -66.0 and corridors_portals_minor lines the z = -65..-66 throat.)
   {
     const parts: GeometryPart[] = [];
     // Primary front gilded surround (bridge side, z = -64.96)
@@ -605,21 +629,24 @@ export function buildBridgeGeometry(
       BRIDGE_SOLIDS.farDoorSurroundTop.centre,
       BRIDGE_SOLIDS.farDoorSurroundTop.size,
     );
-    // Stepped inner reveal jambs & lintel moulding framing the open 1.2 x 2.2 m doorway
-    addBox(parts, [-0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
-    addBox(parts, [0.66, -2.25, -64.91], [0.14, 2.5, 0.14]);
-    addBox(parts, [0, -1.24, -64.91], [1.46, 0.16, 0.14]);
+    // Stepped inner reveal jambs & lintel moulding framing the open 1.2 x 2.2 m doorway (flush with |x| = 0.60, y = -1.30)
+    addBox(parts, [-0.665, -2.25, -64.91], [0.13, 2.5, 0.14]);
+    addBox(parts, [0.665, -2.25, -64.91], [0.13, 2.5, 0.14]);
+    addBox(parts, [0, -1.23, -64.91], [1.46, 0.14, 0.14]);
+    // Recessed decorative Egyptian frieze fillets & torus roll moulding catching specular highlights
+    addBox(parts, [-0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
+    addBox(parts, [0.84, -2.22, -64.90], [0.06, 2.46, 0.08]);
+    addBox(parts, [0, -1.04, -64.89], [1.96, 0.07, 0.12]);
     // Outer stepped gilded pilasters flanking the doorway
     addBox(parts, [-1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
     addBox(parts, [1.04, -2.18, -64.93], [0.16, 2.66, 0.12]);
     // Deep Egyptian cavetto cornice & torus roll crowning the gilded surround
-    addBox(parts, [0, -0.84, -64.86], [2.28, 0.20, 0.26]);
-    addBox(parts, [0, -0.66, -64.80], [2.46, 0.16, 0.34]);
-    // Rear gilded surround trim (keyroom/gallery-looking-back side, z = -65.96)
-    addBox(parts, [-0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
-    addBox(parts, [0.76, -2.2, -65.96], [0.32, 2.6, 0.08]);
-    addBox(parts, [0, -1.1, -65.96], [1.84, 0.36, 0.08]);
-    addBox(parts, [0, -0.86, -65.92], [2.04, 0.18, 0.16]);
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.055, 0.055, 2.26, 8),
+      matrix: makeTransform(0, -0.94, -64.84, 0, 0, Math.PI * 0.5),
+    });
+    addBox(parts, [0, -0.82, -64.86], [2.28, 0.18, 0.24]);
+    addBox(parts, [0, -0.66, -64.79], [2.48, 0.14, 0.34]);
 
     // Large sculpted hammered-gold sun disc on the lintel with 18 bold short wavy rays (matching S06)
     const [sx, sy, sz] = BRIDGE_SOLIDS.sunDisc.centre;
@@ -645,19 +672,9 @@ export function buildBridgeGeometry(
       });
     }
 
-    const geo = mergeGeometryParts(parts);
-    disposables.push(geo);
-    staticMeshes.push(
-      tagMesh(new THREE.Mesh(geo, materials.hammeredGold), 'bridge_far_door_gilded', {
-        kind: 'prop',
-      }),
-    );
-  }
-
-  // 8. Flanking gilded pillars (gold shafts, stepped bases, flared lotus capitals)
-  // 9. Painted banded collars & dados on the two pillars
-  {
-    const goldParts: GeometryPart[] = [];
+    // 8. Flanking gilded pillars (gold shafts, stepped bases, flared lotus capitals)
+    // Merged into bridge_far_door_gilded so all hammeredGold shares one draw call.
+    // 9. Painted banded collars & dados on the two pillars
     const paintedParts: GeometryPart[] = [];
     const pillars = [BRIDGE_SOLIDS.leftPillar, BRIDGE_SOLIDS.rightPillar];
 
@@ -668,46 +685,81 @@ export function buildBridgeGeometry(
       const baseY = py - height * 0.5; // -3.5 m
 
       // Plinth base
-      goldParts.push({
+      parts.push({
         geometry: new THREE.CylinderGeometry(radius * 1.12, radius * 1.22, 0.42, rSeg),
         matrix: makeTransform(px, baseY + 0.21, pz),
       });
       // Main hammered gold shaft
-      goldParts.push({
+      parts.push({
         geometry: new THREE.CylinderGeometry(radius * 0.96, radius * 1.0, height - 1.5, rSeg),
         matrix: makeTransform(px, baseY + 0.42 + (height - 1.5) * 0.5, pz),
       });
       // Flared lotus bell capital at the top
-      goldParts.push({
+      parts.push({
         geometry: new THREE.CylinderGeometry(radius * 1.48, radius * 0.98, 0.95, rSeg),
         matrix: makeTransform(px, baseY + height - 0.62, pz),
       });
       // Abacus block
-      addBox(goldParts, [px, baseY + height - 0.1, pz], [radius * 2.4, 0.2, radius * 2.4]);
+      addBox(parts, [px, baseY + height - 0.1, pz], [radius * 2.4, 0.2, radius * 2.4]);
 
       // Painted banded collar (upper shaft, framed right beside the sun disc as in S06)
-      // & painted dado (lower shaft, flanking the fire bowls)
+      // & painted dado (lower shaft, flanking the fire bowls).
+      // Remap UVs into the 3-strip mirror-symmetric baked atlas (Ruling 538s):
+      //   strip 0 [0.01..0.35]: lower dado (baseY + 1.05)
+      //   strip 1 [0.38..0.72]: upper collar (baseY + 3.55)
+      //   strip 2 [0.75..0.99]: flared upper collar (baseY + 4.35)
+      const remapBandUv = (
+        cyl: THREE.CylinderGeometry,
+        vMin: number,
+        vMax: number,
+        mirrorU: boolean,
+      ): THREE.CylinderGeometry => {
+        const uv = cyl.getAttribute('uv');
+        for (let i = 0; i < uv.count; i++) {
+          const u = mirrorU ? 1 - uv.getX(i) : uv.getX(i);
+          const v = vMin + uv.getY(i) * (vMax - vMin);
+          uv.setXY(i, u, v);
+        }
+        uv.needsUpdate = true;
+        return cyl;
+      };
+      const mirrorU = px < 0;
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.05, rSeg),
+        geometry: remapBandUv(
+          new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.05, rSeg),
+          0.38,
+          0.72,
+          mirrorU,
+        ),
         matrix: makeTransform(px, baseY + 3.55, pz),
       });
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.18, radius * 1.02, 0.58, rSeg),
+        geometry: remapBandUv(
+          new THREE.CylinderGeometry(radius * 1.18, radius * 1.02, 0.58, rSeg),
+          0.75,
+          0.99,
+          mirrorU,
+        ),
         matrix: makeTransform(px, baseY + 4.35, pz),
       });
       paintedParts.push({
-        geometry: new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.15, rSeg),
+        geometry: remapBandUv(
+          new THREE.CylinderGeometry(radius * 1.02, radius * 1.02, 1.15, rSeg),
+          0.01,
+          0.35,
+          mirrorU,
+        ),
         matrix: makeTransform(px, baseY + 1.05, pz),
       });
     }
 
-    const goldGeo = mergeGeometryParts(goldParts);
+    const geo = mergeGeometryParts(parts);
     const paintedGeo = mergeGeometryParts(paintedParts);
-    disposables.push(goldGeo, paintedGeo);
+    disposables.push(geo, paintedGeo);
 
     staticMeshes.push(
-      tagMesh(new THREE.Mesh(goldGeo, materials.hammeredGold), 'bridge_far_pillars_gold', {
-        kind: 'pillar',
+      tagMesh(new THREE.Mesh(geo, materials.hammeredGold), 'bridge_far_door_gilded', {
+        kind: 'prop',
       }),
       tagMesh(
         new THREE.Mesh(paintedGeo, materials.paintedPillar),
@@ -815,6 +867,24 @@ export function buildBridgeGeometry(
     }
 
     const geo = mergeGeometryParts(parts);
+    // Assign cylindrical (angle, height) UVs for baked bridge_fire_bowls WebP albedo/emissive maps
+    {
+      const posAttr = geo.attributes.position as THREE.BufferAttribute;
+      const uvArr = new Float32Array(posAttr.count * 2);
+      for (let i = 0; i < posAttr.count; i++) {
+        const wx = posAttr.getX(i);
+        const wy = posAttr.getY(i);
+        const wz = posAttr.getZ(i);
+        const cx = wx < 0 ? BRIDGE_SOLIDS.leftFireBowl.centre[0] : BRIDGE_SOLIDS.rightFireBowl.centre[0];
+        const cz = wx < 0 ? BRIDGE_SOLIDS.leftFireBowl.centre[2] : BRIDGE_SOLIDS.rightFireBowl.centre[2];
+        let u = Math.atan2(wz - cz, wx - cx) / (Math.PI * 2);
+        if (u < 0) u += 1;
+        const v = Math.max(0.01, Math.min(0.99, (wy + 3.52) / 0.68));
+        uvArr[i * 2] = u;
+        uvArr[i * 2 + 1] = v;
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+    }
     disposables.push(geo);
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.fireBowlBronze), 'bridge_fire_bowls_bronze', {
@@ -827,20 +897,55 @@ export function buildBridgeGeometry(
   {
     const parts: GeometryPart[] = [];
 
-    // Ceiling iron anchor plates for all 4 pendulum chain pairs
+    // Ceiling iron anchor plates, twin clevis ears & forged pivot pins for all 4 pendulum chain pairs
     for (const blade of BRIDGE_BLADES) {
       for (const sx of [-0.62, 0.62]) {
-        addBox(parts, [sx, 4.46, blade.z], [0.22, 0.08, 0.22]);
+        // Heavy forged ceiling mounting plate seated into the vault
+        addBox(parts, [sx, 4.46, blade.z], [0.26, 0.08, 0.26]);
+        // Twin forged clevis ears flanking the top chain link along Z (so the X-swinging chain pivots cleanly between them)
+        addBox(parts, [sx, 4.35, blade.z - 0.055], [0.10, 0.14, 0.036]);
+        addBox(parts, [sx, 4.35, blade.z + 0.055], [0.10, 0.14, 0.036]);
+        // Horizontal forged-iron pivot pin along Z through the clevis ears & top chain link
+        addBox(parts, [sx, 4.33, blade.z], [0.044, 0.044, 0.17]);
       }
     }
 
-    // Pull chain upper pulley bracket on the near right wall
-    const [pcx, pcy, pcz] = BRIDGE_SOLIDS.pullChain.centre;
-    addBox(parts, [pcx + 0.42, pcy + 1.5, pcz], [0.24, 0.32, 0.24]);
+    // Grounded forged-iron pull-chain wall bracket, diagonal gusset brace, cantilever arm & grooved pulley sheave
+    const [pcx, pcy, pcz] = BRIDGE_SOLIDS.pullChain.centre; // [2.2, -2.0, -55.6]
+    const pulleyY = pcy + 1.5; // -0.50
+    // Wall mounting plate flush with the right chasm wall (x = 2.75)
+    addBox(parts, [2.72, pulleyY - 0.08, pcz], [0.06, 0.44, 0.16]);
+    // Horizontal cantilever arm connecting wall plate solidly to the pulley hub
+    addBox(parts, [2.44, pulleyY, pcz], [0.56, 0.055, 0.065]);
+    // Diagonal forged-iron gusset brace from lower wall plate to underside of cantilever arm
+    addBox(parts, [2.545, pulleyY - 0.13, pcz], [0.40, 0.045, 0.05], 0, 0, -0.63);
+    // Grooved forged-iron pulley sheave (recessed inner drum + twin cheek flanges + axle boss) at x = pcx (2.2)
     parts.push({
-      geometry: new THREE.CylinderGeometry(0.14, 0.14, 0.08, 10),
-      matrix: makeTransform(pcx, pcy + 1.5, pcz, Math.PI * 0.5, 0, 0),
+      geometry: new THREE.CylinderGeometry(0.095, 0.095, 0.052, 10),
+      matrix: makeTransform(pcx, pulleyY, pcz, Math.PI * 0.5, 0, 0),
     });
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.118, 0.118, 0.014, 10),
+      matrix: makeTransform(pcx, pulleyY, pcz - 0.024, Math.PI * 0.5, 0, 0),
+    });
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.118, 0.118, 0.014, 10),
+      matrix: makeTransform(pcx, pulleyY, pcz + 0.024, Math.PI * 0.5, 0, 0),
+    });
+    parts.push({
+      geometry: new THREE.CylinderGeometry(0.036, 0.036, 0.095, 8),
+      matrix: makeTransform(pcx, pulleyY, pcz, Math.PI * 0.5, 0, 0),
+    });
+    // Static upper pull-chain feed seated directly in the pulley sheave groove so deployed (0.5 m drop) & retracted states never show an air gap
+    const upperStep = BRIDGE_SOLIDS.pullChain.size[1] / 24; // 0.125 m, matching pullChainGroup link pitch
+    for (let j = 0; j < 4; j++) {
+      const ly = pulleyY - (j + 0.5) * upperStep;
+      const yaw = (j & 1) === 0 ? 0 : Math.PI * 0.5;
+      parts.push({
+        geometry: new THREE.TorusGeometry(0.044, 0.017, 4, 6),
+        matrix: makeTransform(pcx, ly, pcz, 0, yaw, 0, 1.0, 1.48, 1.0),
+      });
+    }
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -868,22 +973,23 @@ export function buildBridgeGeometry(
   };
   {
     const parts: GeometryPart[] = [];
-    const linkCount = 24;
-    const chainHeight = BRIDGE_SOLIDS.pullChain.size[1]; // 3.0 m
-    const step = chainHeight / linkCount;
+    const chainHeight = BRIDGE_SOLIDS.pullChain.size[1]; // 3.0 m reference span (pulley at -0.50, floor at -3.50)
+    const step = chainHeight / 24; // 0.125 m link pitch, matching static upper feed links
+    const linkCount = 13; // hangs to chest height retracted (-2.23 m) and waist height pulled (-2.73 m), well clear of y = -3.50 floor
     const pullStretchY = 1.48;
     for (let i = 0; i < linkCount; i++) {
       const ly = chainHeight * 0.5 - (i + 0.5) * step;
       const yaw = (i & 1) === 0 ? 0 : Math.PI * 0.5;
       parts.push({
-        geometry: new THREE.TorusGeometry(0.044, 0.017, 5, 8),
+        geometry: new THREE.TorusGeometry(0.044, 0.017, 4, 6),
         matrix: makeTransform(0, ly, 0, 0, yaw, 0, 1.0, pullStretchY, 1.0),
       });
     }
-    // Heavy forged pull ring at the bottom of the chain
+    // Heavy forged pull ring interlocked with the bottom chain link (always well above the y = -3.50 stone floor)
+    const ringY = chainHeight * 0.5 - linkCount * step - 0.105;
     parts.push({
       geometry: new THREE.TorusGeometry(0.11, 0.024, 6, 12),
-      matrix: makeTransform(0, -chainHeight * 0.5 - 0.08, 0),
+      matrix: makeTransform(0, ringY, 0),
     });
 
     const geo = mergeGeometryParts(parts);
@@ -895,7 +1001,7 @@ export function buildBridgeGeometry(
     pullChainGroup.add(mesh);
   }
 
-  // 13. Ember beds (two far fire bowls + near oil basin + left wall oil gutter strip)
+  // 13. Ember beds (two far fire bowls + near oil basin; no bright glowing strip along the left pit wall ledge, matching S06)
   {
     const parts: GeometryPart[] = [];
     for (const b of [BRIDGE_SOLIDS.leftFireBowl, BRIDGE_SOLIDS.rightFireBowl]) {
@@ -912,7 +1018,6 @@ export function buildBridgeGeometry(
         BRIDGE_SOLIDS.oilBasin.centre[2],
       ),
     });
-    addBox(parts, [-2.65, -3.49, -59.5], [0.1, 0.03, 10.6]);
 
     const geo = mergeGeometryParts(parts);
     disposables.push(geo);
@@ -923,18 +1028,32 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 14. Corner cobwebs (tucked into lower near corners and side wall ledges as in S06)
+  // 14. Corner cobwebs & upper-column wisps (tattered catenary silk drapes in foreground corners + upper column-wall junctions, matching S06)
   {
     const parts: GeometryPart[] = [];
     const webConfigs = [
-      { pos: [-2.45, -3.15, -55.7], rot: [0.25, 0.65, -0.2], size: [0.9, 0.8] },
-      { pos: [2.45, -3.15, -55.7], rot: [0.25, -0.65, 0.2], size: [0.9, 0.8] },
-      { pos: [-2.4, -3.25, -63.4], rot: [-0.2, 0.55, 0.15], size: [0.75, 0.65] },
-      { pos: [2.4, -3.25, -63.4], rot: [-0.2, -0.55, -0.15], size: [0.75, 0.65] },
+      // Left corner: (u=0,v=0) anchored at wall-floor junction (-2.48, -3.50), fanning up wall and across brink
+      { pos: [-1.84, -2.88, -56.22], rot: [0.06, 0.24, 0.0], size: [1.32, 1.26], flipU: false, flipV: false },
+      { pos: [-1.96, -3.00, -56.68], rot: [0.10, 0.36, -0.04], size: [1.06, 1.00], flipU: false, flipV: false },
+      // Right corner: asymmetric drape anchored at right wall-floor junction (+2.48, -3.50)
+      { pos: [1.80, -2.85, -56.16], rot: [0.05, -0.22, 0.0], size: [1.40, 1.34], flipU: true, flipV: false },
+      { pos: [1.95, -2.98, -56.64], rot: [0.09, -0.34, 0.04], size: [1.10, 1.02], flipU: true, flipV: false },
+      // Delicate upper-column cobweb wisps angled between the side walls and upper painted column collars (0 extra draw calls)
+      { pos: [-2.36, 0.94, -64.28], rot: [-0.05, 0.14, 0.24], size: [0.94, 0.88], flipU: false, flipV: true },
+      { pos: [2.36, 1.00, -64.26], rot: [-0.04, -0.16, -0.26], size: [0.96, 0.90], flipU: true, flipV: true },
     ];
     for (const w of webConfigs) {
+      const plane = new THREE.PlaneGeometry(w.size[0], w.size[1]);
+      if (w.flipU || w.flipV) {
+        const uv = plane.attributes.uv as THREE.BufferAttribute;
+        for (let i = 0; i < uv.count; i++) {
+          if (w.flipU) uv.setX(i, 1 - uv.getX(i));
+          if (w.flipV) uv.setY(i, 1 - uv.getY(i));
+        }
+        uv.needsUpdate = true;
+      }
       parts.push({
-        geometry: new THREE.PlaneGeometry(w.size[0], w.size[1]),
+        geometry: plane,
         matrix: makeTransform(
           w.pos[0],
           w.pos[1],
@@ -952,6 +1071,194 @@ export function buildBridgeGeometry(
         kind: 'prop',
       }),
     );
+  }
+
+  // 14b. Crumbly cracked-stone foreground entry brink slabs (z ~ -56.0 to -54.45) matching S06's weathered entry flagstones
+  {
+    const parts: GeometryPart[] = [];
+    // 4 wide, closely fitted weathered flagstones spanning the foreground entry ledge with tight natural joints & chipped chasm brink (S06)
+    const slabDefs: ReadonlyArray<{ x: number; w: number; d: number; zOff: number; yOff: number; tilt: number; seed: number }> = [
+      { x: -1.82, w: 1.21, d: 1.46, zOff: 0.02, yOff: 0.006, tilt: 0.008, seed: 11 },
+      { x: -0.60, w: 1.19, d: 1.48, zOff: -0.02, yOff: 0.002, tilt: -0.006, seed: 23 },
+      { x: 0.60, w: 1.19, d: 1.44, zOff: 0.03, yOff: 0.005, tilt: 0.005, seed: 37 },
+      { x: 1.82, w: 1.21, d: 1.47, zOff: -0.02, yOff: 0.007, tilt: -0.009, seed: 53 },
+    ];
+    for (const s of slabDefs) {
+      const box = new THREE.BoxGeometry(s.w, 0.14, s.d, 6, 1, 3);
+      const pos = box.attributes.position as THREE.BufferAttribute;
+      const halfW = s.w * 0.5;
+      const halfD = s.d * 0.5;
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i);
+        let vy = pos.getY(i);
+        let vz = pos.getZ(i);
+        const h1 = Math.sin(vx * 7.3 + vz * 5.9 + s.seed * 1.7) * Math.cos(vx * 13.1 - vz * 9.4 + s.seed);
+        const h2 = Math.sin(vx * 17.4 - vz * 11.2 + s.seed * 2.3);
+        // Jagged, chipped front chasm brink (negative Z side facing chasm at z ~ -56.0)
+        if (vz < -halfD + 0.12) {
+          const edgeFrac = 1.0 - Math.max(0, (vz + halfD) / 0.12);
+          vz += (h1 * 0.075 + h2 * 0.035) * edgeFrac;
+          if (vy > 0.01) {
+            vy -= (0.018 + Math.abs(h1) * 0.028) * edgeFrac;
+          }
+        }
+        // Subtle weathered chip & tight natural joint bevel along side edges
+        if (Math.abs(vx) > halfW - 0.06) {
+          vx += Math.sign(vx) * (h2 * 0.009 - 0.005);
+          if (vy > 0.01) vy -= 0.009 + Math.abs(h2) * 0.009;
+        }
+        // Gentle surface undulation on top face
+        if (vy > 0.01) {
+          vy += h1 * 0.009 + h2 * 0.004;
+        }
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      box.computeVertexNormals();
+      parts.push({
+        geometry: box,
+        matrix: makeTransform(
+          s.x,
+          -3.542 + s.yOff,
+          -55.34 + s.zOff,
+          0.008 * Math.sin(s.seed),
+          0,
+          s.tilt,
+        ),
+      });
+    }
+    // 5 weathered, chipped sandy coping slabs along the far landing lip (z ~ -63.50) where the bridge meets the far ledge (0 extra draw calls)
+    const farLipDefs: ReadonlyArray<{ x: number; w: number; d: number; zOff: number; yOff: number; tilt: number; seed: number }> = [
+      { x: -2.14, w: 1.06, d: 0.48, zOff: 0.015, yOff: 0.008, tilt: 0.011, seed: 101 },
+      { x: -1.07, w: 1.02, d: 0.46, zOff: -0.012, yOff: 0.004, tilt: -0.009, seed: 131 },
+      { x: 0.0, w: 1.06, d: 0.46, zOff: 0.010, yOff: -0.004, tilt: 0.005, seed: 157 },
+      { x: 1.08, w: 1.02, d: 0.48, zOff: -0.015, yOff: 0.005, tilt: -0.010, seed: 181 },
+      { x: 2.15, w: 1.06, d: 0.46, zOff: 0.014, yOff: 0.009, tilt: 0.012, seed: 211 },
+    ];
+    for (const s of farLipDefs) {
+      const box = new THREE.BoxGeometry(s.w, 0.14, s.d, 5, 1, 2);
+      const pos = box.attributes.position as THREE.BufferAttribute;
+      const halfW = s.w * 0.5;
+      const halfD = s.d * 0.5;
+      for (let i = 0; i < pos.count; i++) {
+        let vx = pos.getX(i);
+        let vy = pos.getY(i);
+        let vz = pos.getZ(i);
+        const h1 = Math.sin(vx * 8.1 + vz * 6.3 + s.seed * 1.3) * Math.cos(vx * 14.3 - vz * 10.1 + s.seed);
+        const h2 = Math.sin(vx * 19.2 - vz * 12.7 + s.seed * 2.1);
+        // Chipped, worn front chasm brink (+Z side facing chasm at z ~ -63.50)
+        if (vz > halfD - 0.11) {
+          const edgeFrac = 1.0 - Math.max(0, (halfD - vz) / 0.11);
+          vz += (h1 * 0.068 + h2 * 0.032) * edgeFrac;
+          if (vy > 0.01) {
+            vy -= (0.018 + Math.abs(h1) * 0.030) * edgeFrac;
+          }
+        }
+        // Weathered side-joint chips
+        if (Math.abs(vx) > halfW - 0.06) {
+          vx += Math.sign(vx) * (h2 * 0.014 - 0.010);
+          if (vy > 0.01) vy -= 0.012 + Math.abs(h2) * 0.014;
+        }
+        // Subtle worn surface undulation
+        if (vy > 0.01) {
+          vy += h1 * 0.008 + h2 * 0.004;
+        }
+        pos.setXYZ(i, vx, vy, vz);
+      }
+      box.computeVertexNormals();
+      parts.push({
+        geometry: box,
+        matrix: makeTransform(
+          s.x,
+          -3.544 + s.yOff,
+          -63.70 + s.zOff,
+          0.009 * Math.sin(s.seed),
+          0,
+          s.tilt,
+        ),
+      });
+    }
+    // Small chipped limestone rubble & sandy grit fragments firmly embedded along the foreground and far chasm ledges (S06)
+    const rubbleDefs: ReadonlyArray<{ pos: [number, number, number]; size: [number, number, number]; rot: [number, number, number] }> = [
+      // Foreground ledge embedded stone spalls (outside +-0.80 m bridge lane & outside z = -55.80 walker-centre setback, seated on solid flagstone)
+      { pos: [-1.56, -3.484, -55.86], size: [0.14, 0.054, 0.10], rot: [0.04, 0.48, -0.05] },
+      { pos: [-1.24, -3.486, -55.86], size: [0.10, 0.050, 0.09], rot: [-0.03, 1.15, 0.04] },
+      { pos: [-0.96, -3.488, -55.85], size: [0.08, 0.044, 0.07], rot: [0.03, 0.72, -0.04] },
+      { pos: [0.96, -3.488, -55.85], size: [0.09, 0.046, 0.08], rot: [-0.03, -0.44, 0.04] },
+      { pos: [1.34, -3.484, -55.86], size: [0.13, 0.054, 0.10], rot: [0.04, -0.62, 0.05] },
+      { pos: [1.68, -3.486, -55.85], size: [0.11, 0.050, 0.09], rot: [-0.04, 0.84, -0.04] },
+      // Far landing ledge embedded stone spalls (outside +-0.80 m bridge lane & outside z = -63.70 walker-centre setback, seated on solid flagstone)
+      { pos: [-1.82, -3.484, -63.64], size: [0.15, 0.056, 0.10], rot: [0.04, 0.54, -0.05] },
+      { pos: [-1.36, -3.486, -63.63], size: [0.11, 0.050, 0.09], rot: [-0.03, 1.18, 0.04] },
+      { pos: [-0.98, -3.488, -63.64], size: [0.10, 0.048, 0.08], rot: [0.03, -0.35, 0.04] },
+      { pos: [0.98, -3.488, -63.64], size: [0.10, 0.048, 0.08], rot: [-0.03, 0.76, -0.04] },
+      { pos: [1.38, -3.484, -63.64], size: [0.14, 0.054, 0.10], rot: [0.04, -0.68, 0.05] },
+      { pos: [1.90, -3.486, -63.63], size: [0.12, 0.052, 0.09], rot: [-0.04, 0.42, -0.04] },
+    ];
+    for (const r of rubbleDefs) {
+      const stone = new THREE.DodecahedronGeometry(0.5, 0);
+      stone.scale(r.size[0], r.size[1], r.size[2]);
+      parts.push({
+        geometry: stone,
+        matrix: makeTransform(r.pos[0], r.pos[1], r.pos[2], r.rot[0], r.rot[1], r.rot[2]),
+      });
+    }
+    // Note: doorway floor sill across z in [-66.0, -65.0] is provided directly by corridors_portals_minor
+    // (non-emissive dressed sandstone at y = -3.500), avoiding the bright emissive Band 4 sliver.
+    const mergedGeo = mergeGeometryParts(parts);
+    const geo = mergedGeo.index ? mergedGeo.toNonIndexed() : mergedGeo;
+    if (geo !== mergedGeo) mergedGeo.dispose();
+    // Assign non-overlapping 5-band world-space atlas UVs per triangle for baked bridge_entry_brink WebP maps
+    {
+      const posAttr = geo.attributes.position as THREE.BufferAttribute;
+      const normAttr = geo.attributes.normal as THREE.BufferAttribute;
+      const uvArr = new Float32Array(posAttr.count * 2);
+      const clamp01 = (v: number): number => Math.max(0.01, Math.min(0.99, v));
+      for (let i = 0; i < posAttr.count; i += 3) {
+        const cz = (posAttr.getZ(i) + posAttr.getZ(i + 1) + posAttr.getZ(i + 2)) / 3;
+        const cny = (normAttr.getY(i) + normAttr.getY(i + 1) + normAttr.getY(i + 2)) / 3;
+        for (let k = 0; k < 3; k++) {
+          const idx = i + k;
+          const wx = posAttr.getX(idx);
+          const wy = posAttr.getY(idx);
+          const wz = posAttr.getZ(idx);
+          let u: number;
+          let v: number;
+          if (cz <= -64.5) {
+            // Band 4: doorway threshold sill
+            u = clamp01((wx + 0.65) / 1.30);
+            v = 0.005 + clamp01((wz + 66.05) / 1.10) * 0.030;
+          } else if (cz > -58.0) {
+            u = clamp01((wx + 2.55) / 5.10);
+            if (cny >= 0.35) {
+              // Band 0: foreground entry brink TOP
+              v = 0.52 + clamp01((wz + 56.25) / 1.75) * 0.47;
+            } else {
+              // Band 1: foreground drop/side face
+              v = 0.36 + clamp01((wy + 3.64) / 0.20) * 0.14;
+            }
+          } else {
+            u = clamp01((wx + 2.80) / 5.60);
+            if (cny >= 0.35) {
+              // Band 2: far landing coping TOP
+              v = 0.18 + clamp01((wz + 64.05) / 0.70) * 0.16;
+            } else {
+              // Band 3: far landing chasm-facing front/side face
+              v = 0.05 + clamp01((wy + 3.64) / 0.20) * 0.11;
+            }
+          }
+          uvArr[idx * 2] = u;
+          uvArr[idx * 2 + 1] = v;
+        }
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+    }
+    disposables.push(geo);
+    const brinkMesh = tagMesh(new THREE.Mesh(geo, materials.entryBrink), 'bridge_entry_brink', {
+      kind: 'prop',
+    });
+    // Draw before bk_bridge_shell so early-Z skips hidden floor shading underneath
+    brinkMesh.renderOrder = -1;
+    staticMeshes.push(brinkMesh);
   }
 
   // 15. Breakable escape bridge deck (5 individually articulated stone slabs hinged at far ledge)
@@ -980,18 +1287,36 @@ export function buildBridgeGeometry(
     // Central 1.12 m worn stone paving slab flush at exact y = +0.20 (world y = -3.500 m)
     const slabLen = plank.length - 0.08;
     addBox(parts, [0, 0, 0], [pavingW, plank.thickness, slabLen]);
-    // Keep the side stones level with the supported tread. Cut different strips
-    // from the existing stone map rather than recessing them below the feet.
+    // Keep the side stones level with the supported tread at plank centre (R29),
+    // while chipping & spalling the outer chasm-facing slab corners for a broken-stone silhouette (S06).
     for (const side of [-1, 1]) {
-      const shoulder = new THREE.BoxGeometry(shoulderW, plank.thickness, slabLen);
+      const shoulder = new THREE.BoxGeometry(shoulderW, plank.thickness, slabLen, 2, 1, 6);
+      const pos = shoulder.getAttribute('position');
       const uv = shoulder.getAttribute('uv');
       const normal = shoulder.getAttribute('normal');
-      for (let i = 0; i < uv.count; i++) {
-        if (normal.getY(i) < 0.99) continue;
-        const across = uv.getX(i);
-        const along = uv.getY(i);
-        uv.setXY(i, 0.1 + along * 0.8, (side < 0 ? 0.12 : 0.62) + across * shoulderW / pavingW);
+      const halfShW = shoulderW * 0.5;
+      const halfTh = plank.thickness * 0.5;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i);
+        const vy = pos.getY(i);
+        const vz = pos.getZ(i);
+        // Only chip the outermost chasm-facing edge away from the R29 centre raycast line (|vz| > 0.22)
+        const isOuterEdge = side * vx > halfShW - 0.01;
+        if (isOuterEdge && Math.abs(vz) > 0.22) {
+          const h1 = Math.abs(Math.sin((plank.index * 17.3 + side * 5.7 + vz * 11.9) * 43.17)) % 1;
+          const h2 = Math.abs(Math.sin((plank.index * 31.1 + side * 9.3 + vz * 7.3) * 29.53)) % 1;
+          const cornerBias = Math.min(1, (Math.abs(vz) - 0.22) / (slabLen * 0.5 - 0.22));
+          const chipIn = (0.012 + h1 * 0.044) * (0.45 + 0.55 * cornerBias);
+          const chipDown = vy > 0 ? (0.008 + h2 * 0.028) * (0.4 + 0.6 * cornerBias) : 0;
+          pos.setXYZ(i, vx - side * chipIn, Math.max(-halfTh, vy - chipDown), vz);
+        }
+        if (normal.getY(i) >= 0.99) {
+          const across = uv.getX(i);
+          const along = uv.getY(i);
+          uv.setXY(i, 0.1 + along * 0.8, (side < 0 ? 0.12 : 0.62) + across * shoulderW / pavingW);
+        }
       }
+      shoulder.computeVertexNormals();
       parts.push({ geometry: shoulder, matrix: makeTransform(side * shoulderCentreX, 0, 0) });
     }
     // Recessed underside stone keel rib for architectural weight
@@ -1063,9 +1388,21 @@ export function buildBridgeGeometry(
     });
   }
 
-  // 17. Instanced tall live multi-tongue flame cores & outer tongues for the bridge fires (prominent in S06)
-  const flameCoreGeo = createTorchPlumeGeometry(0.24, 0.56);
-  const flameOuterGeo = createTorchPlumeGeometry(0.38, 0.80);
+  // 17. Instanced compact, roaring multi-tongue flame cores & outer tongues for the bridge fires
+  // Sized for S06's wide, crisp roaring bowl flames while staying >0.35 m clear of the side walls (x = +-2.75)
+  const flameCoreGeo = createTorchPlumeGeometry(0.16, 0.44);
+  const flameOuterGeo = createTorchPlumeGeometry(0.21, 0.58);
+  // Remap flame card UVs to left half (core) and right half (outer) of bridge_flame_plume.webp
+  for (const [fGeo, uMin, uMax] of [
+    [flameCoreGeo, 0.004, 0.496],
+    [flameOuterGeo, 0.504, 0.996],
+  ] as const) {
+    const uvAttr = fGeo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uvAttr.count; i++) {
+      uvAttr.setX(i, uMin + uvAttr.getX(i) * (uMax - uMin));
+    }
+    uvAttr.needsUpdate = true;
+  }
   disposables.push(flameCoreGeo, flameOuterGeo);
 
   const flameCount = BRIDGE_FIRES.length;
@@ -1081,21 +1418,22 @@ export function buildBridgeGeometry(
   );
 
   // 18. Instanced firelit hanging dust motes (concentrated above far gilded surround & chasm)
-  const dustGeo = createSoftMoteGeometry(0.010);
+  const dustGeo = createSoftMoteGeometry(0.0062);
   disposables.push(dustGeo);
 
   const dustStream = rng.stream('bridge.dust');
   const dustMoteSeeds: DustMoteSeed[] = [];
   for (let i = 0; i < tierCfg.dustMoteCount; i++) {
-    // 60% near far gilded doorway/fire-bowl glow, 40% drifting over the chasm
-    const nearFarDoor = i < Math.floor(tierCfg.dustMoteCount * 0.6);
+    // 68% concentrated inside the overhead golden sunbeam shaft descending onto the sun-disc portal (S06),
+    // 32% drifting gently across the chasm and flanking braziers (kept past z = -58.0 so none blow up near the lens)
+    const inSunbeam = i < Math.floor(tierCfg.dustMoteCount * 0.68);
     dustMoteSeeds.push({
-      baseX: nearFarDoor ? (dustStream.next() - 0.5) * 3.8 : (dustStream.next() - 0.5) * 4.6,
-      baseY: nearFarDoor ? -2.6 + dustStream.next() * 4.8 : -3.2 + dustStream.next() * 5.2,
-      baseZ: nearFarDoor ? -64.8 + dustStream.next() * 2.2 : -63.5 + dustStream.next() * 7.5,
+      baseX: inSunbeam ? (dustStream.next() - 0.5) * 2.3 : (dustStream.next() - 0.5) * 4.4,
+      baseY: inSunbeam ? -1.1 + dustStream.next() * 3.5 : -3.1 + dustStream.next() * 5.0,
+      baseZ: inSunbeam ? -64.85 + dustStream.next() * 2.5 : -63.8 + dustStream.next() * 5.8,
       phase: dustStream.next() * Math.PI * 2,
       speed: 0.35 + dustStream.next() * 0.55,
-      scale: 0.65 + dustStream.next() * 0.9,
+      scale: inSunbeam ? 0.45 + dustStream.next() * 0.62 : 0.42 + dustStream.next() * 0.55,
     });
   }
 

@@ -1,10 +1,27 @@
 // Phase 4 unit builder for Area 2 (The canyon and the tomb front).
-// Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
+// Deterministic seeded PRNG + standalone Rule 56 built GLB/PBR assets under public/assets/front/.
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
-import { buildFrontGeometry, countGeometryTriangles } from './geometry';
-import { createFrontMaterials } from './materials';
+import {
+  buildFrontGeometry,
+  countGeometryTriangles,
+  mergeIndexedGeometryParts,
+} from './geometry';
+import { loadLooseRocksAsset, type LoadedLooseRocksAsset } from './looseRocksLoader';
+import {
+  applyFrontCanyonShadow,
+  createFrontMaterials,
+  readFrontEscapeNightBlend,
+  setFrontMaterialNightBlend,
+  setFrontSandWispNightBlend,
+} from './materials';
+import { loadSandDriftsAsset, type LoadedSandDriftsAsset } from './sandDriftsLoader';
+import { loadSandWispsAsset, type LoadedSandWispsAsset } from './sandWispsLoader';
+import { loadSeatedColossi, type LoadedSeatedColossi } from './seatedColossiLoader';
+import { loadSlotCanyonAsset, type LoadedSlotCanyonAsset } from './slotCanyonLoader';
+import { loadTombDoor, type LoadedTombDoor } from './tombDoorLoader';
+import { loadTombFacadeAsset, type LoadedTombFacadeAsset } from './tombFacadeLoader';
 import {
   FRONT_AREA_ID,
   FRONT_BOUNDS,
@@ -20,6 +37,11 @@ import {
 } from './spec';
 import { createFrontTextureAtlas } from './textures';
 import { loadCampAreaHero, type LoadedCampHeroUnit } from '../camp/loader';
+import {
+  acquireSharedFallingSandMaps,
+  type OwnedSharedFallingSandMaps,
+} from '../shared/fallingSandMaps';
+import { isPartStandIn } from '../../parts/register';
 
 export interface FrontBuildOptions {
   readonly seed?: number;
@@ -41,12 +63,12 @@ export interface FrontUnitResult {
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => FrontBudgetStats;
-  readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
+  readonly assetsReady: Promise<void>;
 }
 
 /**
- * Builds the complete Phase 4 Area 2 (The canyon and the tomb front) unit.
- * Deterministic for a given (seed, tier); staging in code (stand-in); stays well within budgets.rough.
+ * Builds the complete Area 2 (The canyon and the tomb front) unit.
+ * Deterministic for a given (seed, tier); loads standalone Rule 56 assets from public/assets/front/.
  */
 export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult {
   const seed = options.seed ?? FRONT_DEFAULT_SEED;
@@ -98,13 +120,51 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   };
 
   let disposed = false;
-  let loadedHero: LoadedCampHeroUnit | null = null;
   let heroDoorSlab: THREE.Mesh | null = null;
-  const REPLACED_STANDIN_NAMES = new Set([
+  // Keep front_door_slab_hero synced synchronously whenever built.entrySlab.position.y changes
+  // (e.g. via BlockoutScene.syncFromMechanisms() even when update(t) is not called).
+  let entrySlabY = built.entrySlab.position.y;
+  Object.defineProperty(built.entrySlab.position, 'y', {
+    configurable: true,
+    enumerable: true,
+    get: () => entrySlabY,
+    set: (v: number) => {
+      entrySlabY = v;
+      if (heroDoorSlab) {
+        heroDoorSlab.position.y = v;
+      }
+    },
+  });
+
+  const ownedMaterials: THREE.Material[] = [];
+  const ownedGeometries: THREE.BufferGeometry[] = [];
+  let loadedFallbackHero: LoadedCampHeroUnit | null = null;
+  let loadedSlotCanyon: LoadedSlotCanyonAsset | null = null;
+  let loadedTombFacade: LoadedTombFacadeAsset | null = null;
+  let loadedTombDoor: LoadedTombDoor | null = null;
+  let loadedSeatedColossi: LoadedSeatedColossi | null = null;
+  let loadedSandDrifts: LoadedSandDriftsAsset | null = null;
+  let loadedSandWisps: LoadedSandWispsAsset | null = null;
+  let loadedLooseRocks: LoadedLooseRocksAsset | null = null;
+  let loadedSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+
+  const setMeshesVisible = (names: readonly string[], visible: boolean): void => {
+    const nameSet = new Set(names);
+    group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && nameSet.has(obj.name)) {
+        obj.visible = visible;
+      }
+    });
+  };
+  const hideMeshes = (names: readonly string[]): void => setMeshesVisible(names, false);
+
+  // Defer Frame-0 placeholder/fallback meshes until GLBs resolve (still before the loading overlay clears)
+  // so `front_canyon_rock` does not stall on the crowded Frame-1 startup shader queue before its maps arrive.
+  const deferredFallbackNames = [
+    'front_canyon_court_ground',
     'front_sand_drifts',
-    'front_entry_steps',
-    'front_cliff_tie_ins',
     'front_slot_canyon_walls',
+    'front_entry_steps',
     'front_pylon_facade',
     'front_star_frieze_and_solar_lintel',
     'front_seated_guardians',
@@ -112,55 +172,271 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     'front_seal_socket',
     'front_seal_socket_ray_ring',
     'front_loose_rocks',
-  ]);
-  const assetsReady: Promise<LoadedCampHeroUnit | null> =
+  ] as const;
+  if (typeof window !== 'undefined') {
+    hideMeshes(deferredFallbackNames);
+  }
+
+  const assetsReady: Promise<void> =
     typeof window !== 'undefined'
-      ? loadCampAreaHero('front')
-          .then((hero) => {
-            if (disposed) {
-              hero.dispose();
-              return null;
-            }
-            loadedHero = hero;
-            heroDoorSlab = hero.meshesByName.get('front_door_slab_hero') ?? null;
-            if (heroDoorSlab) {
-              heroDoorSlab.position.y = built.entrySlab.position.y;
-            }
-            group.traverse((obj) => {
-              if (
-                obj instanceof THREE.Mesh &&
-                (REPLACED_STANDIN_NAMES.has(obj.name) || obj.name.startsWith('front_sand_wisp_'))
-              ) {
-                obj.visible = false;
-              }
-            });
-            group.add(hero.group);
-            return hero;
-          })
-          .catch((err) => {
-            console.warn('[front.assets] hero load failed, keeping stand-in fallback:', err);
+      ? Promise.all([
+          loadSlotCanyonAsset().catch((err) => {
+            console.warn('[front.assets] slot canyon asset load failed, keeping fallback:', err);
             return null;
-          })
-      : Promise.resolve(null);
+          }),
+          loadTombFacadeAsset().catch((err) => {
+            console.warn('[front.assets] tomb facade load failed, keeping fallback:', err);
+            return null;
+          }),
+          loadTombDoor().catch((err) => {
+            console.warn('[front.assets] tomb door load failed, keeping fallback:', err);
+            return null;
+          }),
+          loadSeatedColossi().catch((err) => {
+            console.warn('[front.assets] seated colossi load failed, keeping fallback:', err);
+            return null;
+          }),
+          loadSandDriftsAsset().catch((err) => {
+            console.warn('[front.assets] sand drifts load failed, keeping fallback:', err);
+            return null;
+          }),
+          loadSandWispsAsset().catch((err) => {
+            console.warn('[front.assets] sand wisps load failed, keeping fallback:', err);
+            return null;
+          }),
+          loadLooseRocksAsset().catch((err) => {
+            console.warn('[front.assets] loose rocks load failed, keeping fallback:', err);
+            return null;
+          }),
+          acquireSharedFallingSandMaps().catch((err) => {
+            console.warn('[front.assets] shared falling-sand maps load failed, keeping fallback:', err);
+            return null;
+          }),
+        ]).then(
+          async ([
+            slotCanyonAsset,
+            tombFacadeAsset,
+            tombDoor,
+            seatedColossi,
+            sandDriftsAsset,
+            sandWispsAsset,
+            looseRocksAsset,
+            sharedSandMaps,
+          ]) => {
+            if (disposed) {
+              slotCanyonAsset?.dispose();
+              tombFacadeAsset?.dispose();
+              tombDoor?.dispose();
+              seatedColossi?.dispose();
+              sandDriftsAsset?.dispose();
+              sandWispsAsset?.dispose();
+              looseRocksAsset?.dispose();
+              sharedSandMaps?.dispose();
+              return;
+            }
+            setMeshesVisible(deferredFallbackNames, true);
+            loadedSlotCanyon = slotCanyonAsset;
+            loadedTombFacade = tombFacadeAsset;
+            loadedTombDoor = tombDoor;
+            loadedSeatedColossi = seatedColossi;
+            loadedSandDrifts = sandDriftsAsset;
+            loadedSandWisps = sandWispsAsset;
+            loadedLooseRocks = looseRocksAsset;
+            loadedSharedSandMaps = sharedSandMaps;
+
+            // 1. Carved tomb facade (front.tomb-front-carved-face-in-the-cliff-with-a-star-)
+            // Pure canyon shadow mask only (zero procedural surface pass; 100% Rule 56(iv) map-backed).
+            if (tombFacadeAsset) {
+              const tombFacadeMat = new THREE.MeshLambertMaterial({
+                name: 'front_tomb_facade_lambert',
+                color: 0xffffff,
+                map: tombFacadeAsset.albedoMap,
+                normalMap: tombFacadeAsset.normalMap,
+                normalScale: new THREE.Vector2(1.15, 1.15),
+                aoMap: tombFacadeAsset.ormMap,
+                aoMapIntensity: 0.50,
+                vertexColors: true,
+              });
+              applyFrontCanyonShadow(tombFacadeMat, 'canyonShadowOnly', 'facade');
+              ownedMaterials.push(tombFacadeMat);
+              const facadeMesh = new THREE.Mesh(tombFacadeAsset.geometry, tombFacadeMat);
+              facadeMesh.name = 'front_facade_hero';
+              facadeMesh.castShadow = false;
+              facadeMesh.receiveShadow = false;
+              facadeMesh.renderOrder = -1;
+              facadeMesh.onBeforeRender = (_renderer, scene) => {
+                setFrontMaterialNightBlend(tombFacadeMat, readFrontEscapeNightBlend(scene));
+              };
+              const facadeStandIn = isPartStandIn('front.tomb-front-carved-face-in-the-cliff-with-a-star-');
+              facadeMesh.userData.standin = facadeStandIn;
+              facadeMesh.userData.isStandIn = facadeStandIn;
+              facadeMesh.userData.unit = FRONT_UNIT;
+              facadeMesh.userData.areaId = FRONT_AREA_ID;
+              group.add(facadeMesh);
+              hideMeshes(['front_pylon_facade', 'front_star_frieze_and_solar_lintel', 'front_entry_steps']);
+            }
+
+            // 2. Court & corridor sand drifts + weathered flagstones (front.sand-drifts-heaps-and-cones)
+            // Pure canyon shadow mask only (zero procedural surface pass; 100% Rule 56(iv) map-backed).
+            if (sandDriftsAsset) {
+              const sandDriftsMat = materials.sandDriftsLambert;
+              sandDriftsMat.map = sandDriftsAsset.albedoMap;
+              sandDriftsMat.normalMap = sandDriftsAsset.normalMap;
+              sandDriftsMat.aoMap = sandDriftsAsset.ormMap;
+              const sandMesh = new THREE.Mesh(sandDriftsAsset.geometry, sandDriftsMat);
+              sandMesh.name = 'front_sand_drifts_hero';
+              sandMesh.castShadow = false;
+              sandMesh.receiveShadow = false;
+              sandMesh.renderOrder = -1;
+              const sandStandIn = isPartStandIn('front.sand-drifts-heaps-and-cones');
+              sandMesh.userData.standin = sandStandIn;
+              sandMesh.userData.isStandIn = sandStandIn;
+              sandMesh.userData.unit = FRONT_UNIT;
+              sandMesh.userData.areaId = FRONT_AREA_ID;
+              group.add(sandMesh);
+              hideMeshes(['front_sand_drifts']);
+              // Swap the Blender-built sculpted canyon & court ground GLB onto front_canyon_court_ground in-place
+              // (preserving exact mesh name, layout bounds, and Escape night-apron clearances; sharing sandDriftsMat -> +0 shader programs).
+              const courtGround = group.getObjectByName('front_canyon_court_ground');
+              if (courtGround instanceof THREE.Mesh) {
+                courtGround.geometry = sandDriftsAsset.groundGeometry;
+                courtGround.material = sandDriftsMat;
+                courtGround.userData.standin = sandStandIn;
+                courtGround.userData.isStandIn = sandStandIn;
+              }
+            }
+
+            // 3. Tomb door slab & solar seal socket (front.tomb-door-slab-with-its-round-socket-ring)
+            if (tombDoor) {
+              heroDoorSlab = tombDoor.mesh;
+              heroDoorSlab.position.y = built.entrySlab.position.y;
+              group.add(tombDoor.group);
+              hideMeshes(['front_entry_slab', 'front_seal_socket', 'front_seal_socket_ray_ring']);
+            } else {
+              // Fallback only if standalone tomb_door_slab.glb failed (e.g. Node unit tests mocking loadCampAreaHero)
+              const fallbackHero = await loadCampAreaHero('front').catch(() => null);
+              if (disposed) {
+                fallbackHero?.dispose();
+                return;
+              }
+              loadedFallbackHero = fallbackHero;
+              const fallbackDoor = fallbackHero?.meshesByName.get('front_door_slab_hero') ?? null;
+              if (fallbackDoor) {
+                heroDoorSlab = fallbackDoor;
+                heroDoorSlab.position.y = built.entrySlab.position.y;
+              }
+              if (fallbackHero) {
+                group.add(fallbackHero.group);
+              }
+            }
+
+            // 4. Two seated carved stone guardians (front.seated-stone-figures-at-the-tomb-front)
+            if (seatedColossi) {
+              group.add(seatedColossi.group);
+              hideMeshes(['front_seated_guardians']);
+            }
+
+            // 5 & 6. Slot canyon walls (front.slot-canyon) + loose rocks (front.loose-rocks-and-boulders)
+            // Merged onto front_slot_canyon_walls reusing slot_canyon PBR maps (+0 draw calls, +0 shader programs).
+            const slotCanyonWalls = built.meshes.find((m) => m.name === 'front_slot_canyon_walls') ?? null;
+            if (slotCanyonWalls && slotCanyonAsset) {
+              if (looseRocksAsset) {
+                const mergedCanyonGeo = mergeIndexedGeometryParts([
+                  { geometry: slotCanyonAsset.geometry.clone() },
+                  { geometry: looseRocksAsset.geometry.clone() },
+                ]);
+                ownedGeometries.push(mergedCanyonGeo);
+                slotCanyonWalls.geometry = mergedCanyonGeo;
+                hideMeshes(['front_loose_rocks']);
+              } else {
+                slotCanyonWalls.geometry = slotCanyonAsset.geometry;
+              }
+              slotCanyonWalls.renderOrder = -2;
+              const slotStandIn = isPartStandIn('front.slot-canyon');
+              slotCanyonWalls.userData.standin = slotStandIn;
+              slotCanyonWalls.userData.isStandIn = slotStandIn;
+              materials.canyonRock.map = slotCanyonAsset.albedoMap;
+              materials.canyonRock.aoMap = slotCanyonAsset.ormMap;
+              materials.canyonRock.aoMapIntensity = 0.35;
+              materials.canyonRock.userData.normalMap = slotCanyonAsset.normalMap;
+            } else if (slotCanyonWalls && looseRocksAsset) {
+              const mergedCanyonGeo = mergeIndexedGeometryParts([
+                { geometry: slotCanyonWalls.geometry.clone() },
+                { geometry: looseRocksAsset.geometry.clone() },
+              ]);
+              ownedGeometries.push(mergedCanyonGeo);
+              slotCanyonWalls.geometry = mergedCanyonGeo;
+              slotCanyonWalls.renderOrder = -2;
+              hideMeshes(['front_loose_rocks']);
+            }
+
+            // 7. Falling sand wisps off the brow cornice lip (3D crossed-vane trickles + Ruling 486 shared curtain map)
+            if (sandWispsAsset) {
+              const hasVertexColors = Boolean(sandWispsAsset.geometry.getAttribute('color'));
+              if (materials.sandWisp.vertexColors !== hasVertexColors) {
+                materials.sandWisp.vertexColors = hasVertexColors;
+                materials.sandWisp.needsUpdate = true;
+              }
+              for (const w of built.sandWisps) {
+                w.mesh.geometry = sandWispsAsset.geometry;
+              }
+            }
+            if (sharedSandMaps) {
+              sharedSandMaps.curtain.repeat.set(1, 2.0);
+              materials.sandWisp.map = sharedSandMaps.curtain;
+              materials.sandWisp.alphaMap = null;
+              setFrontSandWispNightBlend(materials.sandWisp, readFrontEscapeNightBlend(group));
+              materials.sandWisp.needsUpdate = true;
+              for (const w of built.sandWisps) {
+                w.mesh.userData.standin = false;
+                w.mesh.userData.isStandIn = false;
+              }
+            }
+          },
+        )
+      : Promise.resolve();
 
   const update = (t: number): void => {
     const time = Number.isFinite(t) ? t : 0;
+    const nightBlend = readFrontEscapeNightBlend(group);
+    setFrontMaterialNightBlend(materials.carvedSandstone, nightBlend);
+    setFrontMaterialNightBlend(materials.carvedReliefLight, nightBlend);
+    setFrontSandWispNightBlend(materials.sandWisp, nightBlend);
+    for (const m of ownedMaterials) {
+      setFrontMaterialNightBlend(m, nightBlend);
+    }
+    if (loadedSeatedColossi && loadedSeatedColossi.mesh.material instanceof THREE.Material) {
+      setFrontMaterialNightBlend(loadedSeatedColossi.mesh.material, nightBlend);
+    }
+    if (loadedTombDoor && loadedTombDoor.mesh.material instanceof THREE.Material) {
+      setFrontMaterialNightBlend(loadedTombDoor.mesh.material, nightBlend);
+    }
     if (heroDoorSlab) {
       heroDoorSlab.position.y = built.entrySlab.position.y;
     }
+    if (loadedSharedSandMaps) {
+      const scrollY = ((time * 0.65) % 1 + 1) % 1;
+      loadedSharedSandMaps.curtain.offset.y = scrollY;
+    }
     for (const w of built.sandWisps) {
-      // Pure deterministic function of t (modulo 1 cycle) so any timestamp reproduces exact transforms
+      // Keep trickles anchored to the rock brow lip with subtle deterministic wind tremor while curtain UV scrolls
       const raw = (w.phase + time * w.speed) % 1;
       const cycle = raw < 0 ? raw + 1 : raw;
-      const y = w.baseY - cycle * w.fallSpan;
-      const swayX = Math.sin(time * 1.4 + w.phase * Math.PI * 2) * w.swayAmp;
-      const swayZ = Math.cos(time * 0.9 + w.phase * Math.PI * 2) * (w.swayAmp * 0.5);
+      const y = w.baseY - Math.sin(cycle * Math.PI * 2) * 0.015;
+      const swayX = Math.sin(time * 1.4 + w.phase * Math.PI * 2) * 0.015;
+      const swayZ = Math.cos(time * 0.9 + w.phase * Math.PI * 2) * 0.008;
       w.mesh.position.set(w.baseX + swayX, y, w.baseZ + swayZ);
-      // Gently taper scale at start & end of fall cycle
-      const fadeScale = Math.sin(cycle * Math.PI);
-      w.mesh.scale.set(0.85 + fadeScale * 0.35, 0.7 + fadeScale * 0.5, 1);
+      w.mesh.scale.set(1, 1, 1);
     }
   };
+
+  // Keep brow-cornice sand wisps synced with Escape's live night blend at render time
+  // (covers both step()-ordered frames and static escape stills like escape.s13a).
+  for (const w of built.sandWisps) {
+    w.mesh.onBeforeRender = (_renderer, scene) => {
+      setFrontSandWispNightBlend(materials.sandWisp, readFrontEscapeNightBlend(scene));
+    };
+  }
 
   // Initialize deterministic rest pose at t = 0
   update(0);
@@ -172,7 +448,28 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     update,
     dispose: () => {
       disposed = true;
-      loadedHero?.dispose();
+      for (const m of ownedMaterials) m.dispose();
+      ownedMaterials.length = 0;
+      for (const g of ownedGeometries) g.dispose();
+      ownedGeometries.length = 0;
+      loadedSlotCanyon?.dispose();
+      loadedSlotCanyon = null;
+      loadedTombFacade?.dispose();
+      loadedTombFacade = null;
+      loadedTombDoor?.dispose();
+      loadedTombDoor = null;
+      loadedSeatedColossi?.dispose();
+      loadedSeatedColossi = null;
+      loadedSandDrifts?.dispose();
+      loadedSandDrifts = null;
+      loadedSandWisps?.dispose();
+      loadedSandWisps = null;
+      loadedLooseRocks?.dispose();
+      loadedLooseRocks = null;
+      loadedSharedSandMaps?.dispose();
+      loadedSharedSandMaps = null;
+      loadedFallbackHero?.dispose();
+      loadedFallbackHero = null;
       for (const d of built.disposables) d.dispose();
       materials.dispose();
       atlas.dispose();

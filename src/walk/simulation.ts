@@ -268,6 +268,13 @@ export class WalkSimulation {
     stepToolSystem(this.state.tools, 0, [sx, sy, sz], this.eyeHeightM, true);
   }
 
+  /** Record a scripted leg's target state node when a move_to command completes. */
+  recordTargetState(targetStateId?: string): void {
+    if (!targetStateId) return;
+    const node = STATE_NODES.get(targetStateId);
+    if (node) this.recordAreaAndState(node);
+  }
+
   private recordAreaAndState(node: WalkStateNode, areaId = node.areaId): void {
     this.state.stateId = node.id;
     this.state.areaId = areaId;

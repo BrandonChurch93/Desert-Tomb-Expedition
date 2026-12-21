@@ -10,13 +10,14 @@ import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export const SCORPION_ASSET_BASE_URL = '/assets/creatures/scorpion';
-export const SCORPION_GLB_URL = `${SCORPION_ASSET_BASE_URL}/scorpion.glb`;
-export const SCORPION_MANIFEST_URL = `${SCORPION_ASSET_BASE_URL}/manifest.json`;
+export const SCORPION_GLB_URL = '/assets/creatures/scorpion/scorpion.glb';
+export const SCORPION_MANIFEST_URL = '/assets/creatures/scorpion/manifest.json';
 
 export const SCORPION_MAP_URLS = {
-  albedo: `${SCORPION_ASSET_BASE_URL}/scorpion_albedo.png`,
-  normal: `${SCORPION_ASSET_BASE_URL}/scorpion_normal.png`,
-  orm: `${SCORPION_ASSET_BASE_URL}/scorpion_orm.png`,
+  albedo: '/assets/creatures/scorpion/scorpion_albedo.png',
+  normal: '/assets/creatures/scorpion/scorpion_normal.png',
+  orm: '/assets/creatures/scorpion/scorpion_orm.png',
+  dustAtlas: '/assets/creatures/scorpion/scorpion_dust_atlas.png',
 } as const;
 
 export const CANONICAL_DIRECT_PARTS: ReadonlySet<string> = new Set([
@@ -44,8 +45,11 @@ const LEG_FEMUR_RE = /^scorpion_leg_[LR][0-3]_femur_mesh$/;
 const LEG_TIBIA_RE = /^scorpion_leg_[LR][0-3]_tibia_mesh$/;
 const CLAW_SECTION_RE = /^scorpion_claw_(upper|forearm|palm|movable)_mesh_[LR]$/;
 
-export function scorpionSurfaceForPart(partName: string): 'body' | 'claw' {
-  return CLAW_SECTION_RE.test(partName) ? 'claw' : 'body';
+export function scorpionSurfaceForPart(partName: string): 'body' | 'claw' | 'telson' | 'leg' {
+  if (CLAW_SECTION_RE.test(partName)) return 'claw';
+  if (partName === 'scorpion_telson_mesh') return 'telson';
+  if (partName === 'scorpion_leg_femur_mesh' || partName === 'scorpion_leg_tibia_mesh') return 'leg';
+  return 'body';
 }
 
 /**
@@ -75,6 +79,10 @@ export interface LoadedScorpionHero {
   readonly geometries: Map<string, THREE.BufferGeometry>;
   readonly material: THREE.MeshPhysicalMaterial;
   readonly clawMaterial: THREE.MeshPhysicalMaterial;
+  readonly telsonMaterial: THREE.MeshPhysicalMaterial;
+  readonly legMaterial: THREE.MeshPhysicalMaterial;
+  readonly tailMaterial: THREE.MeshPhysicalMaterial;
+  readonly cheliceraMaterial: THREE.MeshPhysicalMaterial;
   readonly textures: readonly THREE.Texture[];
   readonly swappedMeshes: number;
   readonly dispose: () => void;
@@ -93,7 +101,9 @@ function loadTexture(
         tex.flipY = false; // glTF 2.0 UV convention
         tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.anisotropy = 4;
+        // Bilinear within the selected mip level avoids 8-tap trilinear & anisotropic overhead in software rendering.
+        tex.minFilter = THREE.LinearMipmapNearestFilter;
+        tex.anisotropy = 1;
         tex.needsUpdate = true;
         resolve(tex);
       },
@@ -114,47 +124,798 @@ function loadGltf(loader: GLTFLoader, url: string): Promise<THREE.Group> {
   });
 }
 
-/** Worn dark chitin. All reflected light still comes from the scene. */
+/** Worn desert-dusted dark chitin. All reflected light still comes from the scene. */
 export function makeScorpionChitin(
   albedo: THREE.Texture, normal: THREE.Texture, orm: THREE.Texture,
-  surface: 'body' | 'claw' = 'body',
+  surface: 'body' | 'claw' | 'telson' | 'leg' | 'tail' | 'chelicera' = 'body',
 ): THREE.MeshPhysicalMaterial {
   const claw = surface === 'claw';
+  const telson = surface === 'telson';
+  const leg = surface === 'leg';
+  const tail = surface === 'tail';
+  const chelicera = surface === 'chelicera';
   const material = new THREE.MeshPhysicalMaterial({
-    name: claw ? 'scorpion_claw_chitin_pbr' : 'scorpion_hero_chitin_pbr',
+    name: claw
+      ? 'scorpion_claw_chitin_pbr'
+      : telson
+        ? 'scorpion_telson_chitin_pbr'
+        : leg
+          ? 'scorpion_leg_chitin_pbr'
+          : tail
+            ? 'scorpion_tail_chitin_pbr'
+            : chelicera
+              ? 'scorpion_chelicera_chitin_pbr'
+              : 'scorpion_hero_chitin_pbr',
     map: albedo,
-    // The baked base is near-black. A linear gain retains its painted
-    // variation and returns light to facing plates, without lighting shadows.
-    color: claw ? new THREE.Color(1.35, 1.65, 1.90) : new THREE.Color(2.6, 2.5, 2.4),
+    // Deep jet-obsidian albedo multiplier so specular glints and warm torch-gold
+    // rim highlights pop against rich black armored plates (SR3 09 Scorpion A).
+    color: claw
+      ? new THREE.Color(0.38, 0.36, 0.38)
+      : telson
+        ? new THREE.Color(0.52, 0.42, 0.36)
+        : chelicera
+          ? new THREE.Color(0.56, 0.44, 0.34)
+          : new THREE.Color(0.64, 0.64, 0.66),
     normalMap: normal,
-    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.08 : 0.90),
+    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 0.85 : telson ? 0.95 : leg ? 1.55 : chelicera ? 1.35 : 1.40),
     aoMap: orm,
-    aoMapIntensity: 0.6,
+    aoMapIntensity: telson ? 0.55 : chelicera ? 0.62 : 0.72,
     roughnessMap: orm,
     roughness: 1,
     metalness: 0,
-    ior: 1.49,
-    specularIntensity: claw ? 0.46 : 0.78,
-    clearcoat: claw ? 0.05 : 0.22,
-    clearcoatRoughness: claw ? 0.44 : 0.32,
+    ior: telson ? 1.82 : chelicera ? 1.78 : 1.66,
+    specularIntensity: claw ? 0.82 : 1.0,
+    // Keep clearcoat at 0 so MeshPhysicalMaterial skips the second GGX BRDF + second PMREM
+    // lookup per light/pixel in SwiftShader; glossy roughness + enhanced specular + polynomial
+    // warm torch-gold Fresnel rim deliver the wet-obsidian sheen at zero extra BRDF cost.
+    clearcoat: 0,
+    clearcoatRoughness: claw ? 0.52 : telson ? 0.14 : chelicera ? 0.16 : 0.26,
     emissive: 0,
     emissiveIntensity: 0,
   });
-  // Three multiplies by the packed map's green channel; raising the scalar
-  // alone cannot widen a nearly black texel's reflection. Remap the existing
-  // sample, preserving the variation and requiring no new texture or sample.
+  // Remap roughness for glossy wet-obsidian chitin ridges contrasting with matte
+  // desert-dusted crevices, plus warm torch-gold specular & Fresnel rim (zero emissive).
   material.onBeforeCompile = shader => {
+    if (shader.vertexShader) {
+      const extraVaryings = claw
+        ? 'varying vec3 vClawObjPos;\nvarying float vScorpCamDist;\n'
+        : telson
+          ? 'varying vec3 vTelsonObjPos;\nvarying float vScorpCamDist;\n'
+          : leg
+            ? 'varying vec3 vLegObjPos;\nvarying float vScorpCamDist;\n'
+            : tail
+              ? 'varying vec3 vTailObjPos;\nvarying float vScorpCamDist;\n'
+              : chelicera
+                ? 'varying vec3 vChelObjPos;\nvarying float vScorpCamDist;\n'
+                : 'varying vec3 vBodyObjPos;\nvarying float vScorpCamDist;\n';
+      const extraAssign = claw
+        ? '\nvClawObjPos = position;'
+        : telson
+          ? '\nvTelsonObjPos = position;'
+          : leg
+            ? '\nvLegObjPos = position;'
+            : tail
+              ? '\nvTailObjPos = position;'
+              : chelicera
+                ? '\nvChelObjPos = position;'
+                : '\nvBodyObjPos = position;';
+      shader.vertexShader = extraVaryings + shader.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>' + extraAssign)
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvScorpCamDist = length(mvPosition.xyz);');
+    }
+    shader.fragmentShader = (claw
+      ? 'varying vec3 vClawObjPos;\nvarying float vScorpCamDist;\n'
+      : telson
+        ? 'varying vec3 vTelsonObjPos;\nvarying float vScorpCamDist;\n'
+        : leg
+          ? 'varying vec3 vLegObjPos;\nvarying float vScorpCamDist;\n'
+          : tail
+            ? 'varying vec3 vTailObjPos;\nvarying float vScorpCamDist;\n'
+            : chelicera
+              ? 'varying vec3 vChelObjPos;\nvarying float vScorpCamDist;\n'
+              : 'varying vec3 vBodyObjPos;\nvarying float vScorpCamDist;\n') + shader.fragmentShader;
     const chunk = '#include <roughnessmap_fragment>';
-    // On the pincers let the existing wear map separate the smoother ridges
-    // from matte pockets. Do not flatten the highlights on the eyes or head.
-    const remap = claw ? 'mix(0.38, 0.92, smoothstep(0.22, 0.80, roughnessFactor))'
-      : 'mix(0.29, 0.87, roughnessFactor)';
+    const remap = claw
+      ? 'mix(0.17, 0.66, smoothstep(0.20, 0.82, roughnessFactor))'
+      : telson
+        ? 'mix(0.13, 0.36, smoothstep(0.18, 0.82, roughnessFactor))'
+        : chelicera
+          ? 'mix(0.10, 0.42, smoothstep(0.18, 0.82, roughnessFactor))'
+          : 'mix(0.14, 0.72, smoothstep(0.18, 0.82, roughnessFactor))';
+    const clawMicroRough = claw ? `
+      float _clawCamDist = vScorpCamDist;
+      float clawGrain = 0.0;
+      float clawKeel = 0.0;
+      float clawBroadKeel = 0.0;
+      float clawPit = 0.0;
+      float clawTooth = 0.0;
+      float clawTip = 0.0;
+      float clawNear = 0.0;
+      float clawSocket = 0.0;
+      float _cw1 = 0.0;
+      float _cw2 = 0.0;
+      float _cw3 = 0.0;
+      vec3 _clawBumpGrad = vec3(0.0);
+      float _clawFarFade = 1.0 - smoothstep(18.0, 20.0, _clawCamDist);
+      if (_clawCamDist < 20.0) {
+        // Fast zero-trig 3D isotropic organic chitin granulation (fine carapace-matching micro-pitting, zero broad blotches)
+        vec3 g1p = vec3(
+          vClawObjPos.x * 35.0 - vClawObjPos.y * 12.0 + vClawObjPos.z * 9.0,
+          vClawObjPos.x * 11.0 + vClawObjPos.y * 36.0 - vClawObjPos.z * 13.0,
+          -vClawObjPos.x * 10.0 + vClawObjPos.y * 12.0 + vClawObjPos.z * 35.0
+        ) + vec3(0.17, 0.43, 0.71);
+        vec3 g1 = fract(g1p) - 0.5;
+        vec3 g2p = vec3(
+          vClawObjPos.x * 50.0 + vClawObjPos.y * 25.0 - vClawObjPos.z * 16.0,
+          -vClawObjPos.x * 22.0 + vClawObjPos.y * 52.0 + vClawObjPos.z * 28.0,
+          vClawObjPos.x * 24.0 - vClawObjPos.y * 19.0 + vClawObjPos.z * 51.0
+        ) + vec3(0.37, 0.61, 0.19);
+        vec3 g2 = fract(g2p) - 0.5;
+        vec3 g3p = vec3(
+          vClawObjPos.x * 82.0 - vClawObjPos.y * 35.0 + vClawObjPos.z * 30.0,
+          vClawObjPos.x * 33.0 + vClawObjPos.y * 78.0 - vClawObjPos.z * 40.0,
+          -vClawObjPos.x * 34.0 + vClawObjPos.y * 30.0 + vClawObjPos.z * 85.0
+        ) + vec3(0.73, 0.29, 0.53);
+        vec3 g3 = fract(g3p) - 0.5;
+        float b1 = max(0.0, 1.0 - dot(g1, g1) * 3.6);
+        float b2 = max(0.0, 1.0 - dot(g2, g2) * 3.8);
+        float b3 = max(0.0, 1.0 - dot(g3, g3) * 4.2);
+        _cw1 = b1 * b1 * 2.3 - 0.72;
+        _cw2 = b2 * b2 * 2.3 - 0.72;
+        _cw3 = b3 * b3 * 2.4 - 0.74;
+        clawGrain = _cw1 * 0.22 + _cw2 * 0.38 + _cw3 * 0.40;
+        _clawBumpGrad = -(g1 * b1 * 0.90 + g2 * b2 * 1.25 + g3 * b3 * 1.20);
+        clawNear = 1.0 - smoothstep(0.55, 2.25, _clawCamDist);
+        // Dark recessed wrist & elbow joint sockets where palm/forearm/upper arm articulate
+        float axClaw = abs(vClawObjPos.x);
+        float slender = 1.0 - smoothstep(0.11, 0.17, abs(vClawObjPos.y) + abs(vClawObjPos.z));
+        clawSocket = smoothstep(0.16, 0.015, axClaw);
+        // Two distinct anatomical longitudinal chitin keels (dorsal & outer carinae) along the palm & arm
+        float dk1 = vClawObjPos.y - 0.15 + _cw1 * 0.008;
+        float dk2 = abs(vClawObjPos.z) - 0.15 + _cw2 * 0.008;
+        float k1 = max(0.0, 1.0 - dk1 * dk1 * 185.0);
+        float k2 = max(0.0, 1.0 - dk2 * dk2 * 185.0);
+        float palmSpan = smoothstep(0.08, 0.22, axClaw) * smoothstep(0.96, 0.68, axClaw);
+        clawKeel = clamp(k1 * k1 + k2 * k2, 0.0, 1.0) * palmSpan;
+        float bk1 = max(0.0, 1.0 - dk1 * dk1 * 24.0);
+        float bk2 = max(0.0, 1.0 - dk2 * dk2 * 24.0);
+        clawBroadKeel = clamp(bk1 * bk1 + bk2 * bk2, 0.0, 1.0) * palmSpan;
+        // Crisp fine recessed chitin pits vs raised glossy bead crests
+        clawPit = smoothstep(-0.18, -0.58, clawGrain);
+        // Serrated inner biting denticles along both fixed (|x| 0.56..1.06) and slender movable (|x| 0.22..0.60) pincer blades
+        float clawMid = 1.0 - smoothstep(4.5, 6.5, _clawCamDist);
+        float toothWave = 1.0 - abs(fract(axClaw * 24.0) - 0.5) * 2.0;
+        float fixedBite = smoothstep(0.54, 0.70, axClaw) * smoothstep(1.09, 0.96, axClaw) * (1.0 - smoothstep(0.08, 0.22, abs(vClawObjPos.y + 0.02)));
+        float movableBite = smoothstep(0.20, 0.30, axClaw) * smoothstep(0.62, 0.54, axClaw) * slender;
+        clawTooth = toothWave * toothWave * clamp(fixedBite + movableBite * 0.85, 0.0, 1.0) * clawMid;
+        // Distal curved pincer tips on fixed (|x| > 0.84) and movable (|x| > 0.46, slender) fingers
+        clawTip = clamp(smoothstep(0.84, 1.08, axClaw) + smoothstep(0.46, 0.61, axClaw) * slender, 0.0, 1.0);
+        float ridgeMask = smoothstep(-0.20, 0.48, clawGrain);
+        float targetRough = mix(0.52, 0.16, ridgeMask);
+        targetRough = clamp(targetRough + clawPit * 0.18 - clawKeel * 0.18 - clawTooth * 0.16 - clawTip * 0.14, 0.12, 0.88);
+        float clawFarRough = smoothstep(1.45, 2.45, _clawCamDist) * (1.0 - smoothstep(6.5, 9.0, _clawCamDist));
+        float baseRough = mix(roughnessFactor, targetRough, clawNear * 0.72);
+        baseRough = mix(baseRough, clamp(baseRough * 0.76 - 0.04, 0.12, 0.56), clawFarRough);
+        float clawTargetRough = clamp(baseRough - clawKeel * 0.12 - clawTooth * 0.12 - clawTip * 0.12 + clawSocket * 0.34, 0.12, 0.88);
+        roughnessFactor = _clawFarFade < 1.0 ? mix(roughnessFactor, clawTargetRough, _clawFarFade) : clawTargetRough;
+      }` : telson ? `
+      float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
+      float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
+      float telsonBase = smoothstep(0.14, -0.005, vTelsonObjPos.y);
+      float dBaseLip = vTelsonObjPos.y - 0.16;
+      float baseLipBand = max(0.0, 1.0 - dBaseLip * dBaseLip * 160.0);
+      float telsonBaseLip = baseLipBand * baseLipBand;
+      float dBarb = vTelsonObjPos.y - 0.46;
+      float barbBand = max(0.0, 1.0 - dBarb * dBarb * 26.0);
+      float telsonBarb = barbBand * barbBand;
+      // Longitudinal vesicle carina ridges + recessed sub-aculeus neck collar where needle meets venom bulb
+      float vesicleSpan = smoothstep(0.14, 0.22, vTelsonObjPos.y) * (1.0 - smoothstep(0.35, 0.44, vTelsonObjPos.y));
+      float dNeck = vTelsonObjPos.y - 0.41;
+      float neckBand = max(0.0, 1.0 - dNeck * dNeck * 420.0);
+      float telsonNeckGroove = neckBand * neckBand;
+      float dVCarina = abs(vTelsonObjPos.x) - 0.13;
+      float vCarinaBand = max(0.0, 1.0 - dVCarina * dVCarina * 240.0);
+      float telsonCarina = vCarinaBand * vCarinaBand * vesicleSpan;
+      // Curved aculeus needle and barb junction tighten to mirror-wet obsidian-amber venom gloss; base collar stays matte-recessed
+      roughnessFactor = clamp(mix(roughnessFactor, mix(0.05, 0.13, roughnessFactor), clamp(telsonNeedle * 0.88 + telsonBarb * 0.25, 0.0, 1.0)) + telsonBase * 0.48 + telsonNeckGroove * 0.28 - telsonBaseLip * 0.08 - telsonCarina * 0.07, 0.05, 0.92);` : leg ? `
+      // Femur/patella/tibia joint collars catch matte desert sand while dorsal chitin ridges stay crisp glossy obsidian (polynomial, zero exp/pow)
+      float dMid = vLegObjPos.x - 0.60;
+      float midBand = max(0.0, 1.0 - dMid * dMid * 64.0);
+      float legJointCrevice = clamp(
+        smoothstep(0.24, 0.03, vLegObjPos.x)
+        + smoothstep(0.96, 1.26, vLegObjPos.x) * 0.92
+        + midBand * midBand * 0.42,
+        0.0, 1.0
+      );
+      float legSocket = clamp(
+        smoothstep(0.16, 0.01, vLegObjPos.x)
+        + smoothstep(1.10, 1.27, vLegObjPos.x),
+        0.0, 1.0
+      );
+      float legDorsalRidge = smoothstep(0.015, 0.12, vLegObjPos.y) * (1.0 - legJointCrevice * 0.65);
+      float dK1 = vLegObjPos.x - 0.24;
+      float dK2 = vLegObjPos.x - 0.96;
+      float k1 = max(0.0, 1.0 - dK1 * dK1 * 56.0);
+      float k2 = max(0.0, 1.0 - dK2 * dK2 * 56.0);
+      float legKnuckleLip = clamp(k1 * k1 + k2 * k2, 0.0, 1.0);
+      float legRidge = clamp(legDorsalRidge + legKnuckleLip * 0.85, 0.0, 1.0);
+      // Warm leathery arthrodial joint membrane tucked cleanly inside the proximal/distal hinge collars
+      float legMembrane = clamp(
+        smoothstep(0.13, 0.04, vLegObjPos.x) * smoothstep(-0.01, 0.04, vLegObjPos.x)
+        + smoothstep(1.10, 1.21, vLegObjPos.x) * smoothstep(1.29, 1.21, vLegObjPos.x),
+        0.0, 1.0
+      );
+      roughnessFactor = clamp(mix(roughnessFactor, 0.84, max(legJointCrevice * 0.78, legSocket * 0.92)) - legRidge * 0.20, 0.10, 0.88);
+      float legCombatClose = 1.0 - smoothstep(1.10, 4.30, vScorpCamDist);
+      if (legCombatClose > 0.001) {
+        vec3 lg1 = fract(vec3(vLegObjPos.x * 36.0 + vLegObjPos.y * 19.0, -vLegObjPos.x * 17.0 + vLegObjPos.z * 38.0, vLegObjPos.y * 34.0 + vLegObjPos.z * 23.0) + vec3(0.19, 0.47, 0.73)) - 0.5;
+        vec3 lg2 = fract(vec3(vLegObjPos.x * 68.0 - vLegObjPos.z * 29.0, vLegObjPos.y * 64.0 + vLegObjPos.x * 27.0, vLegObjPos.z * 71.0 - vLegObjPos.y * 31.0) + vec3(0.41, 0.13, 0.67)) - 0.5;
+        float lGrain = clamp((1.0 - dot(lg1, lg1) * 3.4) * 0.55 + (1.0 - dot(lg2, lg2) * 3.8) * 0.45, 0.0, 1.0);
+        roughnessFactor = clamp(mix(roughnessFactor, max(roughnessFactor, 0.34 + 0.16 * (1.0 - lGrain)), legCombatClose * 0.78), 0.18, 0.92);
+      }` : tail ? `
+      // Deep inter-segment articulation troughs + overhanging beveled armor-plate lips & twin carina keels on tail rings
+      float tailSocket = clamp(
+        smoothstep(0.13, -0.005, vTailObjPos.y)
+        + smoothstep(0.40, 0.50, vTailObjPos.y),
+        0.0, 1.0
+      );
+      float dLipLow = vTailObjPos.y - 0.165;
+      float dLipHigh = vTailObjPos.y - 0.365;
+      float lipLow = max(0.0, 1.0 - dLipLow * dLipLow * 260.0);
+      float lipHigh = max(0.0, 1.0 - dLipHigh * dLipHigh * 220.0);
+      float tailLip = clamp(lipLow * lipLow * 0.85 + lipHigh * lipHigh, 0.0, 1.0);
+      float tailMid = smoothstep(0.10, 0.20, vTailObjPos.y) * (1.0 - smoothstep(0.34, 0.44, vTailObjPos.y));
+      float tailSulcus = (1.0 - smoothstep(0.025, 0.085, abs(vTailObjPos.x))) * tailMid;
+      float tailCarina = smoothstep(0.075, 0.135, abs(vTailObjPos.x)) * (1.0 - smoothstep(0.165, 0.225, abs(vTailObjPos.x))) * tailMid;
+      float tailKeel = clamp(tailMid * smoothstep(0.045, 0.16, abs(vTailObjPos.x) + abs(vTailObjPos.z) * 0.55) + tailLip * 0.90, 0.0, 1.0);
+      roughnessFactor = clamp(mix(roughnessFactor, 0.92, tailSocket * 0.94) - tailKeel * 0.20 + (tailSulcus * 0.14 - tailCarina * 0.08) * (1.0 - smoothstep(6.5, 9.0, vScorpCamDist)), 0.09, 0.92);
+      float tailCombatClose = 1.0 - smoothstep(1.10, 4.30, vScorpCamDist);
+      if (tailCombatClose > 0.001) {
+        vec3 tg1 = fract(vec3(vTailObjPos.x * 38.0 + vTailObjPos.y * 22.0, -vTailObjPos.y * 36.0 + vTailObjPos.z * 26.0, vTailObjPos.z * 40.0 - vTailObjPos.x * 19.0) + vec3(0.23, 0.59, 0.17)) - 0.5;
+        vec3 tg2 = fract(vec3(vTailObjPos.x * 74.0 - vTailObjPos.z * 33.0, vTailObjPos.y * 70.0 + vTailObjPos.x * 29.0, vTailObjPos.z * 76.0 - vTailObjPos.y * 35.0) + vec3(0.61, 0.29, 0.43)) - 0.5;
+        float tGrain = clamp((1.0 - dot(tg1, tg1) * 3.4) * 0.55 + (1.0 - dot(tg2, tg2) * 3.8) * 0.45, 0.0, 1.0);
+        roughnessFactor = clamp(mix(roughnessFactor, max(roughnessFactor, 0.34 + 0.18 * (1.0 - tGrain)), tailCombatClose * 0.78), 0.18, 0.94);
+      }` : chelicera ? `
+      // Dark-amber base-to-tip chitin gradient + mirror-glossy fang tip highlight on front chelicerae,
+      // plus glassy obsidian ocellus beads on scorpion_eyes (disjoint at vChelObjPos.z >= 0.83)
+      float isEyeMesh = step(0.55, vChelObjPos.z);
+      float chelBase = (1.0 - isEyeMesh) * (1.0 - smoothstep(0.01, 0.15, vChelObjPos.z));
+      float chelMid = (1.0 - isEyeMesh) * smoothstep(0.05, 0.24, vChelObjPos.z);
+      float chelTip = (1.0 - isEyeMesh) * smoothstep(0.19, 0.31, vChelObjPos.z);
+      roughnessFactor = mix(
+        clamp(mix(0.30, 0.08, chelMid) + chelBase * 0.48 - chelTip * 0.04, 0.06, 0.88),
+        0.05,
+        isEyeMesh * (1.0 - smoothstep(6.5, 9.0, vScorpCamDist))
+      );` : `
+      float bodyCombatClose = 1.0 - smoothstep(1.10, 4.30, vScorpCamDist);
+      if (bodyCombatClose > 0.001) {
+        vec3 bg1 = fract(vec3(vBodyObjPos.x * 32.0 + vBodyObjPos.z * 18.0, vBodyObjPos.y * 34.0 - vBodyObjPos.x * 21.0, vBodyObjPos.z * 36.0 + vBodyObjPos.y * 24.0) + vec3(0.31, 0.67, 0.19)) - 0.5;
+        vec3 bg2 = fract(vec3(vBodyObjPos.x * 64.0 - vBodyObjPos.z * 28.0, vBodyObjPos.y * 68.0 + vBodyObjPos.z * 31.0, vBodyObjPos.z * 66.0 - vBodyObjPos.x * 27.0) + vec3(0.53, 0.17, 0.71)) - 0.5;
+        float bGrain = clamp((1.0 - dot(bg1, bg1) * 3.4) * 0.55 + (1.0 - dot(bg2, bg2) * 3.8) * 0.45, 0.0, 1.0);
+        roughnessFactor = clamp(mix(roughnessFactor, max(roughnessFactor, 0.36 + 0.20 * (1.0 - bGrain)), bodyCombatClose * 0.82), 0.20, 0.92);
+      }`;
     shader.fragmentShader = shader.fragmentShader.replace(
-      chunk, chunk + '\nroughnessFactor = ' + remap + ';',
+      chunk, chunk + '\nroughnessFactor = ' + remap + ';' + clawMicroRough,
+    );
+    if (claw) {
+      const normChunk = '#include <normal_fragment_maps>';
+      shader.fragmentShader = shader.fragmentShader.replace(
+        normChunk,
+        `#ifdef USE_NORMALMAP_TANGENTSPACE
+        {
+          vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+          float nearBlend = smoothstep(0.65, 2.15, _clawCamDist);
+          mapN.xy *= normalScale * mix(0.28, 1.0, nearBlend);
+          normal = normalize( tbn * mapN );
+          if (_clawCamDist < 20.0) {
+            // Reuse zero-trig 3D isotropic organic chitin granulation gradient + longitudinal keel ridge relief (zero cross-hatch)
+            float microAmp = _clawFarFade < 1.0 ? mix(0.24, 0.13, nearBlend) * _clawFarFade : mix(0.24, 0.13, nearBlend);
+            vec3 bumpVec = _clawBumpGrad + vec3(0.0, (clawKeel - 0.20) * 0.56, clawTooth * 0.38);
+            bumpVec -= normal * dot(bumpVec, normal);
+            normal = normalize(normal + bumpVec * microAmp);
+          }
+        }
+        #endif`,
+      );
+    } else if (leg || tail || (!telson && !chelicera)) {
+      const normChunk = '#include <normal_fragment_maps>';
+      shader.fragmentShader = shader.fragmentShader.replace(
+        normChunk,
+        `#ifdef USE_NORMALMAP_TANGENTSPACE
+        {
+          vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
+          float nearBlend = smoothstep(1.60, 3.20, vScorpCamDist);
+          mapN.xy *= normalScale * mix(0.08, 1.0, nearBlend);
+          normal = normalize( tbn * mapN );
+        }
+        #endif`,
+      );
+    }
+    // Reuse the ORM sample already fetched by roughnessmap_fragment (aoMap === roughnessMap === orm, uv1 === uv)
+    // and replace pow()+exp2() computeSpecularOcclusion with a fast zero-transcendental polynomial curve.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <aomap_fragment>',
+      `#ifdef USE_AOMAP
+      #ifdef USE_ROUGHNESSMAP
+        float ambientOcclusion = ( texelRoughness.r - 1.0 ) * aoMapIntensity + 1.0;
+      #else
+        float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
+      #endif
+        reflectedLight.indirectDiffuse *= ambientOcclusion;
+        #if defined( USE_ENVMAP ) && defined( STANDARD )
+          float dotNV = saturate( dot( geometryNormal, geometryViewDir ) );
+          float specOcc = saturate( ambientOcclusion + dotNV * dotNV * ( 1.0 - material.roughness ) * 0.45 );
+          reflectedLight.indirectSpecular *= specOcc;
+        #endif
+      #endif`,
+    );
+    const outChunk = '#include <opaque_fragment>';
+    const isShellSurface = !claw && !telson && !chelicera;
+    const rimScale = claw ? 'mix(1.48, 1.72, clawFar)' : telson ? '2.40' : chelicera ? '2.10' : 'mix(1.65, 0.42, combatClose)';
+    const diffKneeThreshold = claw ? 'mix(0.018, 0.055, clawFar)' : telson ? '0.11' : chelicera ? '0.095' : 'mix(0.14, 0.026, combatClose)';
+    const diffKneeHeadroom = claw ? 'mix(0.024, 0.085, clawFar)' : telson ? '0.16' : chelicera ? '0.14' : 'mix(0.20, 0.036, combatClose)';
+    const chromaKeep = claw ? 'mix(0.46, 0.44, clawFar)' : telson ? '0.38' : chelicera ? '0.52' : 'mix(0.30, 0.64, combatClose)';
+    const specKneeThreshold = claw ? 'mix(0.24, mix(0.52, 0.72, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.82' : chelicera ? '0.86' : 'mix(0.68, 0.14, combatClose)';
+    const specKneeHeadroom = claw ? 'mix(0.22, mix(0.46, 0.64, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.78' : chelicera ? '0.80' : 'mix(0.62, 0.13, combatClose)';
+    const indirectSpecExpr = claw
+      ? 'reflectedLight.indirectSpecular * mix(vec3(1.18, 0.84, 0.44), vec3(1.18, 0.78, 0.38), clawFar) * mix(0.34, mix(1.05, 0.98, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.48, 0.34, clawFar) + mix(0.88, 1.08, clawFar) * glossMask)'
+      : telson
+        ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
+        : chelicera
+          ? 'reflectedLight.indirectSpecular * vec3(1.08, 0.88, 0.64) * (1.10 + 0.70 * glossMask + 0.80 * chelTip)'
+          : 'reflectedLight.indirectSpecular * mix(vec3(1.0), vec3(1.04, 0.70, 0.34), combatClose * 0.88) * mix(1.20 + 0.50 * glossMask, 0.14 + 0.20 * glossMask, combatClose)';
+    const clawGrainMod = claw ? `
+        // Deep jet-obsidian wrist/elbow sockets + broad palm curvature, tighter micro-pitting, warm amber-chitin palm crown sheen & far-view bronze unification
+        float ridgeGlint = smoothstep(-0.22, 0.50, clawGrain);
+        float clawCurve = smoothstep(-0.42, 0.72, nView.y * 0.78 + nView.x * 0.36);
+        float clawEdgePop = clawKeel * 0.48 + clawTooth * 0.62 + clawTip * 0.66;
+        float clawMidBridge = smoothstep(0.95, 1.55, camDist) * (1.0 - smoothstep(1.95, 2.65, camDist));
+        diffPart *= mix(vec3(1.0), vec3(0.76, 0.50, 0.24), clawFar * 0.88) * mix(vec3(1.0), vec3(0.76, 0.50, 0.24) * (0.34 + 0.46 * clawCurve) * (0.84 + 0.18 * ridgeGlint) * (1.0 - clawPit * 0.56), clawNear * 0.94) * (1.0 + clawKeel * 0.10 + clawTooth * 0.16 + clawTip * 0.12) * mix(1.0, 0.18, clawSocket);
+        specPart *= (mix(1.0, mix(0.46, 1.24, ridgeGlint) * (0.36 + 1.15 * glossMask) * (1.0 - clawPit * 0.54) * (0.72 + 0.58 * clawCurve), clawNear * 0.92) + clawEdgePop) * mix(1.0, 0.14, clawSocket);
+        if (clawMidBridge > 0.001) {
+          diffPart *= mix(vec3(1.0), vec3(0.56, 0.38, 0.20), clawMidBridge);
+          specPart *= mix(vec3(1.0), mix(vec3(0.72, 0.66, 0.58), vec3(1.18, 0.88, 0.48), clamp(clawKeel + clawTooth + clawTip, 0.0, 1.0)), clawMidBridge);
+        }
+        float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
+        specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.88, 0.54), vec3(1.18, 0.78, 0.38), clawFar), clamp(clawNear * 0.84 + clawEdgePop * 0.35 + clawFar * 0.82, 0.0, 0.88));` : telson ? `
+        // Wet obsidian-amber venom sheen + deep articulated stinger-base socket, sub-aculeus neck groove & lethal dark-obsidian needle tip
+        float telsonClose = 1.0 - smoothstep(6.5, 9.0, camDist);
+        diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.76, 0.48, 0.24), clamp(telsonNeedle * 0.85 + telsonBarb * 0.55, 0.0, 1.0)) * mix(vec3(1.0), vec3(0.24, 0.13, 0.06), telsonNeedle * telsonClose) * mix(1.0, 0.26, telsonTip * telsonClose) * mix(1.0, 0.08, telsonBase) * mix(1.0, 0.08, telsonNeckGroove * telsonClose);
+        specPart *= (mix(vec3(0.95), vec3(1.52, 1.24, 0.76), telsonNeedle) + vec3(0.58, 0.34, 0.08) * telsonBarb + 0.35 * telsonTip + 0.42 * telsonBaseLip + vec3(0.92, 0.62, 0.26) * telsonCarina * telsonClose) * mix(1.0, 0.06, telsonBase) * mix(1.0, 0.10, telsonNeckGroove * telsonClose);` : chelicera ? `
+        // Dark-obsidian-amber base-to-tip chitin gradient + deeper oral-cavity depth + glassy black ocellus beads
+        float chelCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
+        float chelOral = (1.0 - isEyeMesh) * (1.0 - smoothstep(-0.02, 0.08, abs(vChelObjPos.x))) * (1.0 - smoothstep(0.02, 0.20, vChelObjPos.z));
+        vec3 chelDiffScale = mix(vec3(0.40, 0.24, 0.12), vec3(0.84, 0.56, 0.30), chelMid) * mix(1.0, mix(0.10, 0.03, chelCloseMask), chelBase) * mix(1.0, 0.18, chelOral * chelCloseMask);
+        vec3 chelSpecScale = (mix(vec3(0.90, 0.76, 0.58), vec3(1.58, 1.32, 0.90), chelMid) + vec3(0.82, 0.68, 0.44) * chelTip) * mix(1.0, mix(0.08, 0.02, chelCloseMask), chelBase);
+        if (chelCloseMask > 0.001) {
+          chelDiffScale *= mix(vec3(1.0), mix(vec3(0.46, 0.28, 0.14), vec3(0.58, 0.38, 0.18), chelMid), chelCloseMask);
+        }
+        diffPart *= mix(chelDiffScale, vec3(mix(1.0, 0.06, chelCloseMask)), isEyeMesh);
+        specPart *= mix(chelSpecScale, vec3(mix(1.0, 1.65, chelCloseMask)), isEyeMesh);` : '';
+    const rimBoost = `
+      {
+        // Separate jet-obsidian diffuse base from wet-obsidian specular gloss so close-torch
+        // foreground claws stay deep black obsidian while catching sharp warm-gold torch glints.
+        float camDist = vScorpCamDist;${claw ? '\n        float clawFar = smoothstep(1.35, 2.40, camDist) * (1.0 - smoothstep(6.5, 9.0, camDist));' : ''}${isShellSurface ? '\n        float combatClose = 1.0 - smoothstep(1.10, 4.30, camDist);' : ''}
+        vec3 rawDiff = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+        float rawLightEnergy = max(max(rawDiff.r, rawDiff.g), rawDiff.b);
+        vec3 rawSpec = reflectedLight.directSpecular + reflectedLight.indirectSpecular;
+        float rawSpecEnergy = max(max(rawSpec.r, rawSpec.g), rawSpec.b);
+        if (camDist > 22.0 && rawLightEnergy < 1e-4 && rawSpecEnergy < 1e-4) {
+          outgoingLight = rawDiff + rawSpec;
+        } else {
+        vec3 diffPart = rawDiff;
+        float diffLum = dot(diffPart, vec3(0.2126, 0.7152, 0.0722));
+        diffPart = mix(vec3(diffLum), diffPart, ${chromaKeep});
+        float diffMax = max(max(diffPart.r, diffPart.g), diffPart.b);
+        float _diffThresh = ${diffKneeThreshold};
+        float _diffHeadroom = ${diffKneeHeadroom};
+        float diffExcess = max(0.0, diffMax - _diffThresh);
+        float diffTarget = _diffThresh + (diffExcess * _diffHeadroom) / (_diffHeadroom + diffExcess);
+        diffPart *= mix(1.0, diffTarget / max(diffMax, 1e-5), step(_diffThresh, diffMax));
+
+        vec3 nView = geometryNormal;
+        float ndv = clamp(dot(nView, geometryViewDir), 0.0, 1.0);
+        float f = 1.0 - ndv;
+        float rim = f * f;
+        float sharpRim = rim * rim;
+        float upMask = ${telson ? 'mix(clamp(nView.y * 0.45 + 0.65, 0.45, 1.0), 1.0, telsonNeedle * 0.78)' : 'clamp(nView.y * 0.55 + 0.52, 0.28, 1.0)'};
+        // Smooth scene-lit rim drive from raw scene irradiance (strictly zero in pitch black, zero emissive)
+        float scaledLight = rawLightEnergy * 12.0;
+        float rimDrive = clamp(scaledLight / (0.28 + scaledLight), 0.0, 1.0);
+        float closeDamp = ${claw ? '1.0 / (1.0 + rawLightEnergy * 10.0)' : telson ? '1.0 / (1.0 + rawLightEnergy * 2.2)' : '1.0 / (1.0 + rawLightEnergy * 3.5)'};
+        // Subtle pale limestone-sand crevice & dorsal dust catch in rough seams/leg-joint folds (SR3 09)
+        float dorsalDust = smoothstep(0.32, 0.78, nView.y) * smoothstep(0.48, 0.74, roughnessFactor);
+        ${leg ? `
+        float legCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
+        float legSandDust = legJointCrevice * (1.0 - legSocket * 0.65) * clamp(nView.y * 0.45 + 0.68, 0.38, 1.0);
+        float legDistalShin = smoothstep(0.56, 0.92, vLegObjPos.x) * (1.0 - legSocket * 0.75);
+        float legProximalCrest = smoothstep(0.055, 0.135, vLegObjPos.y) * smoothstep(0.14, 0.24, vLegObjPos.x) * (1.0 - smoothstep(0.48, 0.62, vLegObjPos.x));
+        float legUnderShadow = (1.0 - smoothstep(-0.45, 0.05, nView.y)) * (1.0 - legSocket * 0.50);
+        float legFootDust = smoothstep(1.04, 1.22, vLegObjPos.x) * (1.0 - smoothstep(1.25, 1.30, vLegObjPos.x));
+        diffPart *= mix(0.76, 1.0, max(dorsalDust, legSandDust * 0.90)) * mix(vec3(1.0), vec3(0.28, 0.16, 0.08), legDistalShin * legCloseMask) * mix(1.0, 0.42, legUnderShadow * legCloseMask) * mix(1.0, mix(0.24, 0.14, legCloseMask), legSocket);
+        vec3 legMembraneTint = vec3(0.44, 0.26, 0.13) * legMembrane * (0.35 + 0.65 * rimDrive) * closeDamp * 0.32 * legCloseMask;
+        float legFloorFacing = (1.0 - smoothstep(-0.58, 0.18, nView.y)) * (1.0 - legSocket * 0.55);
+        vec3 legFloorBounce = vec3(0.92, 0.60, 0.26) * legFloorFacing * (1.0 - legDistalShin * 0.55) * (0.38 + 0.62 * rim) * (0.45 + 0.55 * rimDrive) * closeDamp * 0.13 * legCloseMask;
+        vec3 dustTint = vec3(0.86, 0.73, 0.52) * (dorsalDust * 0.14 + legSandDust * 0.22 * (1.0 - legDistalShin * 0.45 * legCloseMask) + legFootDust * 0.05 * legCloseMask) * rimDrive * closeDamp * (1.0 - legSocket * 0.65) + legMembraneTint + legFloorBounce;` : tail ? `
+        float tailCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
+        float tailDust = dorsalDust * (1.0 - tailSocket * 0.88);
+        diffPart *= mix(0.74, 1.0, tailDust) * mix(1.0, 0.06, tailSocket) * mix(1.0, 0.56, (1.0 - tailLip) * tailCloseMask) * mix(1.0, 0.32, tailSulcus * tailCloseMask) * (1.0 + 0.28 * tailLip);
+        vec3 dustTint = vec3(0.86, 0.74, 0.54) * (tailDust * 0.14 + tailSocket * 0.015) * rimDrive * closeDamp;` : !claw && !telson && !chelicera ? `
+        float bodyCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
+        float seamOcc = 0.0;
+        #ifdef USE_AOMAP
+          seamOcc = clamp((0.92 - ambientOcclusion) / 0.42, 0.0, 1.0);
+        #endif
+        // Exact 0.24 m mesosoma tergite plate spacing (seams at z = 0.48, 0.24, 0.00, -0.24, -0.48, -0.72, -0.96, -1.20)
+        float tergiteSpan = smoothstep(0.56, 0.42, vBodyObjPos.z) * smoothstep(-1.26, -1.10, vBodyObjPos.z) * smoothstep(-0.02, 0.16, vBodyObjPos.y);
+        float wearCell = fract(vBodyObjPos.x * 7.5 + vBodyObjPos.z * 3.1) - 0.5;
+        float wearVar = clamp(0.65 + 0.70 * (1.0 - wearCell * wearCell * 4.0), 0.35, 1.0);
+        float seamDist = abs(fract(vBodyObjPos.z / 0.24 + 0.5) - 0.5);
+        float deepSeam = clamp(max(smoothstep(0.45, 0.88, seamOcc), smoothstep(0.11, 0.02, seamDist) * tergiteSpan), 0.0, 1.0);
+        float plateLip = smoothstep(0.08, 0.17, seamDist) * smoothstep(0.32, 0.19, seamDist) * tergiteSpan * wearVar;
+        float seamCrevice = seamOcc * smoothstep(0.28, 0.66, roughnessFactor) * clamp(nView.y * 0.50 + 0.65, 0.32, 1.0);
+        float seamDustShoulder = (1.0 - smoothstep(0.045, 0.14, seamDist)) * (0.28 + 0.72 * smoothstep(0.015, 0.045, seamDist)) * tergiteSpan * clamp(nView.y * 0.55 + 0.62, 0.30, 1.0) * (0.55 + 0.45 * wearVar);
+        float plateCrown = smoothstep(0.13, 0.28, seamDist) * tergiteSpan;
+        float ridgeGloss = (1.0 - smoothstep(0.14, 0.36, roughnessFactor)) * (1.0 - seamOcc * 0.75);
+        // Anterior prosoma head-shield sculpting: median ocular furrow, paired supra-ocular carinae & frontal brow bevel
+        float prosomaSpan = smoothstep(0.50, 0.66, vBodyObjPos.z) * smoothstep(-0.02, 0.14, vBodyObjPos.y);
+        float ocularFurrow = (1.0 - smoothstep(0.03, 0.13, abs(vBodyObjPos.x))) * smoothstep(0.62, 0.78, vBodyObjPos.z) * (1.0 - smoothstep(0.98, 1.12, vBodyObjPos.z)) * prosomaSpan;
+        float supraCarina = smoothstep(0.11, 0.21, abs(vBodyObjPos.x)) * (1.0 - smoothstep(0.27, 0.42, abs(vBodyObjPos.x))) * smoothstep(0.58, 0.74, vBodyObjPos.z) * (1.0 - smoothstep(1.08, 1.22, vBodyObjPos.z)) * prosomaSpan;
+        float browBevel = smoothstep(1.00, 1.18, vBodyObjPos.z) * smoothstep(0.03, 0.16, vBodyObjPos.y) * (1.0 - smoothstep(0.24, 0.34, vBodyObjPos.y));
+        float browCrease = smoothstep(0.92, 1.14, vBodyObjPos.z) * (1.0 - smoothstep(-0.04, 0.11, vBodyObjPos.y)) * (1.0 - smoothstep(0.18, 0.38, abs(vBodyObjPos.x)));
+        float prosomaRidge = clamp(supraCarina * 0.65 + browBevel * 0.90, 0.0, 1.0);
+        diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85)) * mix(1.0, 0.18, deepSeam * bodyCloseMask) * mix(1.0, 0.32, ocularFurrow * bodyCloseMask) * mix(1.0, 0.14, browCrease * bodyCloseMask) * mix(1.0, 0.34, plateCrown * bodyCloseMask) * (1.0 + 0.14 * plateLip * bodyCloseMask);
+        vec3 dustTint = mix(vec3(0.88, 0.76, 0.56), vec3(0.70, 0.50, 0.28), bodyCloseMask) * (dorsalDust * mix(0.16, 0.06, bodyCloseMask) + seamCrevice * mix(0.20, 0.09, bodyCloseMask) + seamDustShoulder * 0.09 * bodyCloseMask) * rimDrive * closeDamp;` : `
+        diffPart *= mix(${claw ? '0.84' : '0.76'}, 1.0, dorsalDust);
+        vec3 dustTint = vec3(0.84, 0.72, 0.54) * dorsalDust * rimDrive * closeDamp * ${claw ? '0.06' : chelicera ? '0.02 * (1.0 - isEyeMesh)' : '0.02'};`}
+
+        // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
+        float nearCamDamp = ${claw ? 'mix(0.30, 1.0, smoothstep(0.55, 1.65, camDist))' : isShellSurface ? 'mix(0.22, 1.0, smoothstep(0.65, 3.60, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
+        float glossMask = 1.0 - smoothstep(${claw ? '0.16, 0.52' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
+        vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'mix(vec3(1.02, 0.86, 0.64), vec3(1.18, 0.80, 0.40), clawFar) * mix(0.95, mix(1.58, 0.78 + 1.10 * glossMask, clawFar), smoothstep(1.10, 2.25, camDist))' : 'vec3(1.02, 0.86, 0.64) * 1.65'}
+          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge + 0.45 * legProximalCrest * legCloseMask - 0.35 * legJointCrevice) * mix(vec3(1.0), vec3(0.88, 0.64, 0.36), legDistalShin * legCloseMask) * mix(1.0, 0.52, legUnderShadow * legCloseMask) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip + 0.76 * tailCarina * tailCloseMask) * mix(1.0, 0.28, tailSulcus * tailCloseMask) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + (0.42 * plateLip + 0.68 * prosomaRidge + 0.20 * plateCrown * ridgeGloss) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.26, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : ''};${clawGrainMod}
+        float specMax = max(max(specPart.r, specPart.g), specPart.b);
+        float _specThresh = ${specKneeThreshold};
+        float _specHeadroom = ${specKneeHeadroom};
+        float specExcess = max(0.0, specMax - _specThresh);
+        float specTarget = _specThresh + (specExcess * _specHeadroom) / (_specHeadroom + specExcess);
+        specPart *= mix(1.0, specTarget / max(specMax, 1e-5), step(_specThresh, specMax));
+
+        // Warm torch-gold Fresnel rim along curved obsidian carapace, tail, legs & pincer palms
+        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.94, 0.72), sharpRim + telsonTip * 0.35)' : chelicera ? 'mix(vec3(1.00, 0.68, 0.28), vec3(1.00, 0.96, 0.80), clamp(sharpRim + chelTip * 0.45, 0.0, 1.0))' : claw ? 'mix(mix(vec3(0.98, 0.68, 0.32), vec3(1.00, 0.58, 0.20), clawFar), vec3(1.00, 0.90, 0.64), clamp(sharpRim + clawTip * 0.30 + clawTooth * 0.25, 0.0, 1.0))' : 'mix(vec3(1.00, 0.58, 0.20), vec3(1.00, 0.90, 0.64), sharpRim)'};
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '(mix(0.32, 0.11, telsonClose) * rim + 2.25 * sharpRim * (1.0 + 0.55 * telsonNeedle + 0.35 * telsonBaseLip)) * mix(1.0, 0.10, telsonBase)' : chelicera ? 'mix((mix(0.28, 0.13, chelCloseMask) * rim + 2.15 * sharpRim * (1.0 + 0.55 * chelMid + 0.90 * chelTip)) * mix(1.0, 0.10, chelBase), 0.18 * rim + 1.85 * sharpRim, isEyeMesh)' : leg ? '(mix(0.24, 0.13, legCloseMask) * rim + 1.85 * sharpRim * (1.0 + 0.62 * legRidge)) * mix(1.0, 0.26, legSocket)' : tail ? '(mix(0.24, 0.09, tailCloseMask) * rim + mix(1.90, 2.28, tailCloseMask) * sharpRim * (1.0 + 0.68 * tailKeel + 0.54 * tailLip)) * mix(1.0, 0.08, tailSocket)' : !claw ? '(mix(0.22, 0.11, bodyCloseMask) * rim + mix(1.65, 1.88, bodyCloseMask) * sharpRim * (1.0 + 0.36 * ridgeGloss)) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : '(mix(0.22, 0.12, clawFar) * rim * (1.0 + 0.45 * clawKeel + 0.65 * clawTooth + 0.70 * clawTip) + mix(1.78, 1.88, clawFar) * sharpRim * (1.0 + 0.68 * clawKeel + 0.85 * clawTooth + 0.88 * clawTip)) * mix(1.0, 0.22, clawSocket)'});${telson ? `
+        // Razor-thin warm torchlight specular catch along the curved outer arc of the aculeus stinger needle
+        float needleR2 = rim * rim;
+        float needleGrazing = needleR2 * needleR2;
+        float needleOuterArc = smoothstep(-0.22, 0.42, nView.y + nView.x * 0.45);
+        float needleCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
+        warmRim += (vec3(1.00, 0.88, 0.50) * needleGrazing * needleOuterArc * telsonNeedle * (4.35 + 2.85 * telsonTip) * (0.62 + 0.38 * rimDrive)
+          + vec3(1.00, 0.74, 0.32) * telsonCarina * sharpRim * 1.65 * rimDrive * closeDamp) * nearCamDamp * needleCloseMask;` : claw ? `
+        // Soft broad keel highlight + one-sided torch-lit organic pit lips on near claw + crisp grazing torchlight rim along raised pincer jaw serrations
+        float pitTorchLip = clamp(dot(_clawBumpGrad, vec3(0.45, 0.78, 0.35)), 0.0, 1.0) * clawPit;
+        float axJaw = abs(vClawObjPos.x);
+        float jawSlender = 1.0 - smoothstep(0.095, 0.145, abs(vClawObjPos.y) + abs(vClawObjPos.z));
+        float jawBlade = clamp(smoothstep(0.68, 0.88, axJaw) + smoothstep(0.24, 0.42, axJaw) * jawSlender, 0.0, 1.0);
+        float jawRim = sharpRim * (0.45 + 0.55 * rim);
+        float jawEdgeArc = smoothstep(-0.18, 0.52, nView.y + 0.22);
+        warmRim += ((vec3(1.00, 0.80, 0.48) * clawBroadKeel * (0.045 + 0.065 * clawCurve) + vec3(1.00, 0.76, 0.42) * pitTorchLip * (0.065 + 0.055 * clawCurve)) * clawNear
+          + vec3(1.00, 0.88, 0.52) * jawBlade * jawRim * (1.45 + 1.65 * jawEdgeArc * (0.45 + 0.55 * clawTip)) * (0.62 + 0.38 * rimDrive) * nearCamDamp * (0.35 + 0.95 * clawFar)) * (1.0 - clawSocket);
+        if (clawFar > 0.001) {
+          float palmBelly = (1.0 - smoothstep(-0.78, -0.08, nView.y)) * (1.0 - clawSocket) * (1.0 - smoothstep(0.55, 0.85, axJaw));
+          warmRim += vec3(0.96, 0.58, 0.22) * palmBelly * (0.25 + 0.75 * rim) * (0.55 + 0.45 * glossMask) * (0.48 + 0.52 * rimDrive) * closeDamp * nearCamDamp * 0.048 * clawFar;
+        }` : leg ? `
+        // Thin grazing torchlight rim separating overlapping leg segments, femur arches & joints cleanly from the body
+        warmRim += vec3(1.00, 0.80, 0.44) * sharpRim * (1.0 - legSocket * 0.72) * (0.56 + 0.78 * legKnuckleLip + 0.72 * legProximalCrest) * (0.45 + 0.55 * rimDrive) * nearCamDamp * legCloseMask;` : chelicera ? `
+        // Pinpoint warm torchlight catchlights on glassy black scorpion ocelli + forward bevel catchlight on mouthpart fangs
+        float c1 = max(0.0, dot(nView, normalize(vec3(-0.34, 0.52, 0.78))));
+        float c2 = max(0.0, dot(nView, normalize(vec3(0.34, 0.52, 0.78))));
+        c1 *= c1; c1 *= c1; c1 *= c1; c1 *= c1;
+        c2 *= c2; c2 *= c2; c2 *= c2; c2 *= c2;
+        warmRim += (vec3(1.00, 0.94, 0.76) * (c1 + c2) * 2.10 * rimDrive * isEyeMesh
+          + vec3(1.00, 0.90, 0.66) * sharpRim * chelTip * 0.65 * rimDrive * closeDamp * nearCamDamp * (1.0 - isEyeMesh)) * chelCloseMask;` : !tail ? `
+        // Worn bronze-amber beveled plate edges along dorsal tergite lips + crisp grazing brow & supra-ocular carinae
+        warmRim += (vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * 0.86
+          + vec3(1.00, 0.72, 0.32) * prosomaRidge * sharpRim * 1.05) * rimDrive * closeDamp * nearCamDamp * bodyCloseMask;
+        if (bodyCloseMask > 0.001) {
+          float tergiteMembrane = (1.0 - smoothstep(0.025, 0.085, seamDist)) * tergiteSpan;
+          warmRim += vec3(0.82, 0.38, 0.08) * tergiteMembrane * (0.28 + 0.72 * rim) * (0.40 + 0.60 * rimDrive) * closeDamp * nearCamDamp * 0.22 * bodyCloseMask;
+        }` : `
+        // Crisp warm torch-gold grazing bevel highlights along overhanging metasoma tail-ring lips & twin lateral carina ridges
+        warmRim += vec3(1.00, 0.72, 0.30) * (tailLip * 0.92 + tailKeel * 0.42 + tailCarina * 0.72) * sharpRim * rimDrive * closeDamp * nearCamDamp * 0.68 * (1.0 - tailSocket * 0.90) * tailCloseMask;`}
+
+        outgoingLight = diffPart * mix(${claw ? '0.52' : isShellSurface ? '0.42' : '0.88'}, 1.0, smoothstep(0.55, ${isShellSurface ? '3.40' : '1.55'}, camDist)) + specPart + dustTint${isShellSurface ? ' * mix(1.0, 0.35, combatClose)' : ''} + warmRim${isShellSurface ? ' * mix(1.0, 0.28, combatClose)' : claw ? ' * mix(0.32, 1.0, smoothstep(0.55, 1.45, camDist))' : ''};
+        }
+      }
+    `;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      outChunk, rimBoost + '\n' + outChunk,
     );
   };
-  material.customProgramCacheKey = () => claw ? 'scorpion-claw-wear-v1' : 'scorpion-chitin-satin-v1';
+  material.customProgramCacheKey = () => claw
+    ? 'scorpion-claw-wear-v38'
+    : telson
+      ? 'scorpion-telson-venom-v10'
+      : leg
+        ? 'scorpion-leg-joint-v12'
+        : tail
+          ? 'scorpion-tail-ring-v6'
+          : chelicera
+            ? 'scorpion-chelicera-v6'
+            : 'scorpion-chitin-satin-v20';
   return material;
+}
+
+/**
+ * Applies gentle volume-preserving Taubin fairing (+lambda / -mu) to the sculpted
+ * claw palm body (|x| in [0.14, 0.72]) to remove mid-frequency clay lumps while
+ * pinning the proximal wrist socket and distal pincer blade/tip verbatim.
+ */
+function fairClawPalmSurface(geo: THREE.BufferGeometry): void {
+  const posAttr = geo.getAttribute('position');
+  if (!posAttr) return;
+  const n = posAttr.count;
+  const posToUid = new Map<string, number>();
+  const vertUid = new Int32Array(n);
+  let uidCount = 0;
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(posAttr.getX(i) * 1e4)},${Math.round(posAttr.getY(i) * 1e4)},${Math.round(posAttr.getZ(i) * 1e4)}`;
+    let uid = posToUid.get(k);
+    if (uid === undefined) {
+      uid = uidCount++;
+      posToUid.set(k, uid);
+    }
+    vertUid[i] = uid;
+  }
+
+  const px = new Float32Array(uidCount);
+  const py = new Float32Array(uidCount);
+  const pz = new Float32Array(uidCount);
+  const weight = new Float32Array(uidCount);
+  for (let i = 0; i < n; i++) {
+    const u = vertUid[i];
+    const x = posAttr.getX(i);
+    const y = posAttr.getY(i);
+    const z = posAttr.getZ(i);
+    px[u] = x;
+    py[u] = y;
+    pz[u] = z;
+    // Smoothly ramp fairing weight inside the bulbous palm body, 0 at wrist socket and pincer blade
+    const ax = Math.abs(x);
+    const wIn = Math.max(0, Math.min(1, (ax - 0.14) / 0.14));
+    const wOut = Math.max(0, Math.min(1, (0.72 - ax) / 0.14));
+    const sIn = wIn * wIn * (3 - 2 * wIn);
+    const sOut = wOut * wOut * (3 - 2 * wOut);
+    weight[u] = sIn * sOut;
+  }
+
+  // Build deduplicated welded adjacency edge list
+  const index = geo.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(n / 3);
+  const edgeSet = new Set<number>();
+  const edgeA: number[] = [];
+  const edgeB: number[] = [];
+  const addEdge = (a: number, b: number) => {
+    if (a === b) return;
+    const lo = a < b ? a : b;
+    const hi = a < b ? b : a;
+    const key = lo * uidCount + hi;
+    if (!edgeSet.has(key)) {
+      edgeSet.add(key);
+      edgeA.push(lo);
+      edgeB.push(hi);
+    }
+  };
+  for (let t = 0; t < triCount; t++) {
+    const ia = index ? index.getX(t * 3) : t * 3;
+    const ib = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const ic = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    addEdge(vertUid[ia], vertUid[ib]);
+    addEdge(vertUid[ib], vertUid[ic]);
+    addEdge(vertUid[ic], vertUid[ia]);
+  }
+
+  const accX = new Float32Array(uidCount);
+  const accY = new Float32Array(uidCount);
+  const accZ = new Float32Array(uidCount);
+  const deg = new Int32Array(uidCount);
+  const applyStep = (factor: number) => {
+    accX.fill(0); accY.fill(0); accZ.fill(0); deg.fill(0);
+    for (let e = 0; e < edgeA.length; e++) {
+      const a = edgeA[e];
+      const b = edgeB[e];
+      accX[a] += px[b]; accY[a] += py[b]; accZ[a] += pz[b]; deg[a]++;
+      accX[b] += px[a]; accY[b] += py[a]; accZ[b] += pz[a]; deg[b]++;
+    }
+    for (let u = 0; u < uidCount; u++) {
+      const w = weight[u];
+      if (w > 0 && deg[u] > 0) {
+        const s = factor * w;
+        px[u] += (accX[u] / deg[u] - px[u]) * s;
+        py[u] += (accY[u] / deg[u] - py[u]) * s;
+        pz[u] += (accZ[u] / deg[u] - pz[u]) * s;
+      }
+    }
+  };
+
+  // 4 Taubin passes (+0.45 / -0.47): damps clay lumps while preserving palm volume & silhouette
+  for (let pass = 0; pass < 4; pass++) {
+    applyStep(0.45);
+    applyStep(-0.47);
+  }
+
+  for (let i = 0; i < n; i++) {
+    const u = vertUid[i];
+    if (weight[u] > 0) {
+      posAttr.setXYZ(i, px[u], py[u], pz[u]);
+    }
+  }
+  posAttr.needsUpdate = true;
+}
+
+/**
+ * Computes welded area-weighted smooth normals across coincident UV-seam vertices
+ * and runs two welded-graph Laplacian relaxation passes on curved pincer palms/wrists
+ * so close-up foreground claws show zero polygonal facet edges without altering silhouette.
+ */
+function smoothSplitClawNormals(geo: THREE.BufferGeometry, passes = 2, minDot = 0.18): void {
+  const posAttr = geo.getAttribute('position');
+  const normAttr = geo.getAttribute('normal');
+  if (!posAttr || !normAttr || posAttr.count !== normAttr.count) return;
+  const n = posAttr.count;
+  const posToUid = new Map<string, number>();
+  const vertUid = new Int32Array(n);
+  let uidCount = 0;
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(posAttr.getX(i) * 1e4)},${Math.round(posAttr.getY(i) * 1e4)},${Math.round(posAttr.getZ(i) * 1e4)}`;
+    let uid = posToUid.get(k);
+    if (uid === undefined) {
+      uid = uidCount++;
+      posToUid.set(k, uid);
+    }
+    vertUid[i] = uid;
+  }
+
+  // Step 1: Area-weighted welded normals from triangle geometry (welds all UV seams cleanly)
+  const ux = new Float32Array(uidCount);
+  const uy = new Float32Array(uidCount);
+  const uz = new Float32Array(uidCount);
+  const index = geo.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(n / 3);
+  const edgeA: number[] = [];
+  const edgeB: number[] = [];
+  for (let t = 0; t < triCount; t++) {
+    const ia = index ? index.getX(t * 3) : t * 3;
+    const ib = index ? index.getX(t * 3 + 1) : t * 3 + 1;
+    const ic = index ? index.getX(t * 3 + 2) : t * 3 + 2;
+    const ax = posAttr.getX(ia); const ay = posAttr.getY(ia); const az = posAttr.getZ(ia);
+    const bx = posAttr.getX(ib); const by = posAttr.getY(ib); const bz = posAttr.getZ(ib);
+    const cx = posAttr.getX(ic); const cy = posAttr.getY(ic); const cz = posAttr.getZ(ic);
+    const e1x = bx - ax; const e1y = by - ay; const e1z = bz - az;
+    const e2x = cx - ax; const e2y = cy - ay; const e2z = cz - az;
+    const fnx = e1y * e2z - e1z * e2y;
+    const fny = e1z * e2x - e1x * e2z;
+    const fnz = e1x * e2y - e1y * e2x;
+    const area2 = Math.hypot(fnx, fny, fnz);
+    if (area2 > 1e-10) {
+      const ua = vertUid[ia];
+      const ub = vertUid[ib];
+      const uc = vertUid[ic];
+      ux[ua] += fnx; uy[ua] += fny; uz[ua] += fnz;
+      ux[ub] += fnx; uy[ub] += fny; uz[ub] += fnz;
+      ux[uc] += fnx; uy[uc] += fny; uz[uc] += fnz;
+      if (ua !== ub) { edgeA.push(ua); edgeB.push(ub); }
+      if (ub !== uc) { edgeA.push(ub); edgeB.push(uc); }
+      if (uc !== ua) { edgeA.push(uc); edgeB.push(ua); }
+    }
+  }
+  for (let u = 0; u < uidCount; u++) {
+    const len = Math.hypot(ux[u], uy[u], uz[u]);
+    if (len > 1e-8) {
+      ux[u] /= len; uy[u] /= len; uz[u] /= len;
+    }
+  }
+
+  // Step 2: Two-pass welded-graph Laplacian normal relaxation (never re-splits UV seams)
+  const accX = new Float32Array(uidCount);
+  const accY = new Float32Array(uidCount);
+  const accZ = new Float32Array(uidCount);
+  for (let pass = 0; pass < passes; pass++) {
+    accX.fill(0); accY.fill(0); accZ.fill(0);
+    for (let e = 0; e < edgeA.length; e++) {
+      const a = edgeA[e];
+      const b = edgeB[e];
+      const dot = ux[a] * ux[b] + uy[a] * uy[b] + uz[a] * uz[b];
+      if (dot >= minDot) {
+        accX[a] += ux[b]; accY[a] += uy[b]; accZ[a] += uz[b];
+        accX[b] += ux[a]; accY[b] += uy[a]; accZ[b] += uz[a];
+      }
+    }
+    for (let u = 0; u < uidCount; u++) {
+      const alen = Math.hypot(accX[u], accY[u], accZ[u]);
+      if (alen > 1e-6) {
+        const bx = ux[u] * 0.56 + (accX[u] / alen) * 0.44;
+        const by = uy[u] * 0.56 + (accY[u] / alen) * 0.44;
+        const bz = uz[u] * 0.56 + (accZ[u] / alen) * 0.44;
+        const blen = Math.hypot(bx, by, bz);
+        if (blen > 1e-6) {
+          ux[u] = bx / blen; uy[u] = by / blen; uz[u] = bz / blen;
+        }
+      }
+    }
+  }
+
+  // Step 3: Write welded smooth normals back to every vertex (preserving flipped/degenerate fallback)
+  for (let i = 0; i < n; i++) {
+    const u = vertUid[i];
+    const len = Math.hypot(ux[u], uy[u], uz[u]);
+    if (len > 1e-6) {
+      normAttr.setXYZ(i, ux[u], uy[u], uz[u]);
+    }
+  }
+  normAttr.needsUpdate = true;
+}
+
+/**
+ * Round off the flat-capped proximal/distal cylinder ends of the articulated leg segments
+ * (`scorpion_leg_femur_mesh` both ends; `scorpion_leg_tibia_mesh` proximal knee end only,
+ * preserving the pointed distal tarsus claw tip and floor contact). Strictly tapers
+ * vertices radially inward toward each end's centerline so ground clearance never decreases.
+ */
+function roundLegJointCaps(geo: THREE.BufferGeometry, isFemur: boolean): void {
+  const posAttr = geo.getAttribute('position');
+  if (!posAttr || posAttr.count < 16) return;
+  const n = posAttr.count;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const x = posAttr.getX(i);
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+  }
+  const band = 0.11;
+  const centroidAt = (xLo: number, xHi: number): [number, number] => {
+    let sy = 0;
+    let sz = 0;
+    let c = 0;
+    for (let i = 0; i < n; i++) {
+      const x = posAttr.getX(i);
+      if (x >= xLo && x <= xHi) {
+        sy += posAttr.getY(i);
+        sz += posAttr.getZ(i);
+        c++;
+      }
+    }
+    return c > 0 ? [sy / c, sz / c] : [0, 0];
+  };
+  const [pCy, pCz] = centroidAt(minX, minX + band);
+  const [dCy, dCz] = isFemur ? centroidAt(maxX - band, maxX) : [0, 0];
+
+  for (let i = 0; i < n; i++) {
+    let x = posAttr.getX(i);
+    let y = posAttr.getY(i);
+    let z = posAttr.getZ(i);
+    const tProx = Math.max(0, Math.min(1, (minX + band - x) / band));
+    if (tProx > 0) {
+      const t2 = tProx * tProx;
+      const radialScale = 1 - 0.56 * t2;
+      y = pCy + (y - pCy) * radialScale;
+      z = pCz + (z - pCz) * radialScale;
+      x -= 0.022 * t2;
+    }
+    if (isFemur) {
+      const tDist = Math.max(0, Math.min(1, (x - (maxX - band)) / band));
+      if (tDist > 0) {
+        const t2 = tDist * tDist;
+        const radialScale = 1 - 0.56 * t2;
+        y = dCy + (y - dCy) * radialScale;
+        z = dCz + (z - dCz) * radialScale;
+        x += 0.024 * t2;
+      }
+    }
+    posAttr.setXYZ(i, x, y, z);
+  }
+  posAttr.needsUpdate = true;
 }
 
 /**
@@ -168,11 +929,12 @@ export async function loadScorpionHeroIntoRig(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const [gltfScene, albedo, normal, orm] = await Promise.all([
+  const [gltfScene, albedo, normal, orm, dustAtlas] = await Promise.all([
     loadGltf(gltfLoader, SCORPION_GLB_URL),
     loadTexture(texLoader, SCORPION_MAP_URLS.albedo, THREE.SRGBColorSpace),
     loadTexture(texLoader, SCORPION_MAP_URLS.normal, THREE.NoColorSpace),
     loadTexture(texLoader, SCORPION_MAP_URLS.orm, THREE.NoColorSpace),
+    loadTexture(texLoader, SCORPION_MAP_URLS.dustAtlas, THREE.SRGBColorSpace).catch(() => null),
   ]);
 
   const geometries = new Map<string, THREE.BufferGeometry>();
@@ -183,6 +945,22 @@ export async function loadScorpionHeroIntoRig(
       // nodes. The articulated rig uses +Y up and +Z toward the jaws.
       // Convert the clone once (including normals), not the animated joint.
       const geo = scorpionJointGeometry(obj.geometry);
+      const surfaceKind = scorpionSurfaceForPart(key);
+      if (key.startsWith('scorpion_claw_palm_mesh_')) {
+        fairClawPalmSurface(geo);
+      } else if (key === 'scorpion_leg_femur_mesh' || key === 'scorpion_leg_tibia_mesh') {
+        roundLegJointCaps(geo, key === 'scorpion_leg_femur_mesh');
+      }
+      if (surfaceKind === 'claw' || surfaceKind === 'telson') {
+        smoothSplitClawNormals(geo, 2, 0.18);
+      } else if (surfaceKind === 'leg') {
+        smoothSplitClawNormals(geo, 2, 0.45);
+      } else if (
+        key === 'scorpion_carapace' ||
+        key.startsWith('scorpion_tail_mesh_')
+      ) {
+        smoothSplitClawNormals(geo, 6, -0.15);
+      }
       // Ensure uv1 exists for Three.js aoMap compatibility across versions
       const uv = geo.getAttribute('uv');
       if (uv && !geo.getAttribute('uv1')) {
@@ -207,20 +985,61 @@ export async function loadScorpionHeroIntoRig(
 
   const material = makeScorpionChitin(albedo, normal, orm);
   const clawMaterial = makeScorpionChitin(albedo, normal, orm, 'claw');
+  const telsonMaterial = makeScorpionChitin(albedo, normal, orm, 'telson');
+  const legMaterial = makeScorpionChitin(albedo, normal, orm, 'leg');
+  const tailMaterial = makeScorpionChitin(albedo, normal, orm, 'tail');
+  const cheliceraMaterial = makeScorpionChitin(albedo, normal, orm, 'chelicera');
 
   let swappedMeshes = 0;
+  const standin = isPartStandIn('scorpion.giant-scorpion');
+  const dustStandin = isPartStandIn('scorpion.giant-scorpion-dust-fx');
+  const loadedTextures: THREE.Texture[] = [albedo, normal, orm];
+  if (dustAtlas) {
+    dustAtlas.wrapS = THREE.ClampToEdgeWrapping;
+    dustAtlas.wrapT = THREE.ClampToEdgeWrapping;
+    dustAtlas.magFilter = THREE.LinearFilter;
+    dustAtlas.minFilter = THREE.LinearFilter;
+    dustAtlas.flipY = false;
+    loadedTextures.push(dustAtlas);
+  }
   root.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
+    if (obj.userData.scorpionFx || obj.name === 'scorpion_contact_shadow') {
+      if (dustAtlas) {
+        const mat = obj.material as THREE.MeshBasicMaterial | THREE.MeshLambertMaterial;
+        if (mat && 'map' in mat) {
+          mat.map = dustAtlas;
+          mat.needsUpdate = true;
+        }
+        obj.userData.heroAsset = 'scorpion_dust_atlas_r1';
+      }
+      obj.userData.partId = 'scorpion.giant-scorpion-dust-fx';
+      obj.userData.isStandIn = dustAtlas ? dustStandin : true;
+      obj.userData.standin = dustAtlas ? dustStandin : true;
+      return;
+    }
     const partName = resolveScorpionPartName(obj.name);
     if (!partName) return;
     const heroGeo = geometries.get(partName);
     if (!heroGeo) return;
 
     obj.geometry = heroGeo;
-    obj.material = scorpionSurfaceForPart(partName) === 'claw' ? clawMaterial : material;
+    const partSurface = scorpionSurfaceForPart(partName);
+    const isTailRing = partName.startsWith('scorpion_tail_mesh_');
+    const isCheliceraOrEye = partName.startsWith('scorpion_chelicera_jaw_') || partName === 'scorpion_eyes';
+    obj.material = partSurface === 'claw'
+      ? clawMaterial
+      : partSurface === 'telson'
+        ? telsonMaterial
+        : partSurface === 'leg'
+          ? legMaterial
+          : isTailRing
+            ? tailMaterial
+            : isCheliceraOrEye
+              ? cheliceraMaterial
+              : material;
     obj.castShadow = true;
     obj.receiveShadow = true;
-    const standin = isPartStandIn('scorpion.giant-scorpion');
     obj.userData.partId = 'scorpion.giant-scorpion';
     obj.userData.isStandIn = standin;
     obj.userData.standin = standin;
@@ -228,12 +1047,16 @@ export async function loadScorpionHeroIntoRig(
     swappedMeshes += 1;
   });
 
-  const textures = [albedo, normal, orm] as const;
+  const textures: readonly THREE.Texture[] = loadedTextures;
 
   return {
     geometries,
     material,
     clawMaterial,
+    telsonMaterial,
+    legMaterial,
+    tailMaterial,
+    cheliceraMaterial,
     textures,
     swappedMeshes,
     dispose: () => {
@@ -243,6 +1066,10 @@ export async function loadScorpionHeroIntoRig(
       geometries.clear();
       material.dispose();
       clawMaterial.dispose();
+      telsonMaterial.dispose();
+      legMaterial.dispose();
+      tailMaterial.dispose();
+      cheliceraMaterial.dispose();
       for (const tex of textures) {
         tex.dispose();
       }

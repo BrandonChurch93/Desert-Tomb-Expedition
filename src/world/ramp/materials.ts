@@ -157,13 +157,47 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
     metalness: 0.03,
   });
 
+  // Procedural charred-charcoal & incandescent ember-crack emissive map (0 added draw calls)
+  const emN = 64;
+  const emData = new Uint8Array(emN * emN * 4);
+  for (let y = 0; y < emN; y++) {
+    const v = y / (emN - 1);
+    for (let x = 0; x < emN; x++) {
+      const u = x / (emN - 1);
+      // Multi-frequency cellular-like crack pattern: dark charred charcoal lumps separated by hot glowing fissures
+      const a = Math.sin(u * Math.PI * 6.0 + Math.cos(v * Math.PI * 4.0) * 1.15);
+      const b = Math.cos(v * Math.PI * 6.0 - Math.sin(u * Math.PI * 4.0) * 1.05);
+      const c = Math.sin((u + v) * Math.PI * 10.0) * 0.5 + 0.5;
+      const d = Math.cos((u - v) * Math.PI * 14.0 + 0.8) * 0.5 + 0.5;
+      const crack = Math.pow(Math.max(0, 1.0 - Math.abs(a * b) * 2.15), 2.5);
+      const fineVein = Math.pow(Math.max(0, 1.0 - Math.abs(a + b) * 1.45), 3.0) * 0.42;
+      const hotSpot = Math.pow(Math.max(0, (crack + fineVein) * (0.62 + 0.38 * c)), 1.25);
+      // Radial heat boost toward center of the coal bed with deep charred crust at outer rim
+      const rad = Math.hypot((u - 0.5) * 2, (v - 0.5) * 2);
+      const centerHeat = Math.max(0.22, 1.0 - rad * 0.62);
+      const glow = Math.min(1, (0.015 + 0.985 * hotSpot) * centerHeat);
+      const hotCore = Math.pow(glow, 2.4) * (0.65 + 0.35 * d);
+      const idx = (y * emN + x) * 4;
+      emData[idx] = Math.round(255 * Math.min(1, glow * 1.18 + hotCore * 0.25));
+      emData[idx + 1] = Math.round(255 * Math.min(1, Math.pow(glow, 1.75) * 0.58 + hotCore * 0.42));
+      emData[idx + 2] = Math.round(255 * Math.min(1, Math.pow(glow, 2.8) * 0.16 + hotCore * 0.28));
+      emData[idx + 3] = 255;
+    }
+  }
+  const emberEmissiveMap = new THREE.DataTexture(emData, emN, emN, THREE.RGBAFormat);
+  emberEmissiveMap.colorSpace = THREE.SRGBColorSpace;
+  emberEmissiveMap.wrapS = THREE.RepeatWrapping;
+  emberEmissiveMap.wrapT = THREE.RepeatWrapping;
+  emberEmissiveMap.needsUpdate = true;
+
   const emberBed = new THREE.MeshStandardMaterial({
     name: 'ramp_ember_bed',
-    color: 0x2b1208,
-    emissive: new THREE.Color(0xff5210),
-    emissiveIntensity: 1.4,
-    roughness: 0.9,
-    metalness: 0.05,
+    color: 0x0e0906,
+    emissive: new THREE.Color(0xff5e14),
+    emissiveMap: emberEmissiveMap,
+    emissiveIntensity: 1.56,
+    roughness: 0.96,
+    metalness: 0.04,
   });
 
   // Soft fire plumes (no cone): a hot pale core inside a wider amber body (shared/softFlames.ts)
@@ -198,9 +232,9 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
   const dustMote = softenMoteMaterial(
     new THREE.MeshBasicMaterial({
       name: 'ramp_dust_mote',
-      color: 0xf5cf8c,
+      color: 0xe4b668,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.14,
       depthWrite: false,
     }),
   );
@@ -248,6 +282,7 @@ export function createRampMaterials(atlas: RampTextureAtlas): RampMaterials {
     daylightShaft,
     dustMote,
     dispose: () => {
+      emberEmissiveMap.dispose();
       for (const m of allMaterials) m.dispose();
     },
   };

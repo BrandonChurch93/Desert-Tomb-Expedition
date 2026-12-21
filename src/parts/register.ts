@@ -1,32 +1,58 @@
 /**
  * Single source of truth deriving mesh `isStandIn` / `standin` flags from `parts/PARTS.json`.
  *
- * Rule (Task 52):
- *   - `built` or `fallback` -> `isStandIn = false`
- *   - `stand-in`            -> `isStandIn = true`
- *   - no row in PARTS.json  -> `isStandIn = true` (left flagged until ruled on)
+ * Rule (Task 52, Ruling 490ad item 4b, Ruling 495a item N):
+ *   - `built` or `fallback`       -> `isStandIn = false`
+ *   - `class === "light blocker"` -> `isStandIn = false` (counted neither as built art nor as a stand-in)
+ *   - `stand-in`                  -> `isStandIn = true`
+ *   - no row in PARTS.json        -> `isStandIn = true` (left flagged until ruled on)
  */
 import * as THREE from 'three';
 import partsDoc from '../../parts/PARTS.json';
 
 export type PartState = 'built' | 'fallback' | 'stand-in';
 
+export const LIGHT_BLOCKER_PART_CLASS = 'light blocker';
+
 export interface PartRegisterEntry {
   readonly id: string;
   readonly unit: string;
   readonly state: PartState;
   readonly name: string;
+  readonly method: string;
+  readonly partClass?: string;
+  readonly codeMethodKind?: string;
+  readonly methodSection?: string;
 }
+
+const RULE_55_CODE_KINDS: ReadonlySet<string> = new Set([
+  'carried-light',
+  'creature-gait',
+  'broken-piece-fall',
+  'performer',
+  'words-in-the-world',
+]);
+
+const CODE_PLANNED_METHODS: ReadonlySet<string> = new Set([
+  'particle-fx',
+  'sky-dome',
+  'world-text',
+]);
 
 const registerMap = new Map<string, PartRegisterEntry>();
 
 for (const [unit, unitData] of Object.entries(partsDoc.units)) {
   for (const part of unitData.parts) {
+    const raw = part as Record<string, unknown>;
     registerMap.set(part.id, {
       id: part.id,
       unit,
       state: part.state as PartState,
       name: part.name ?? part.id,
+      method: typeof raw.method === 'string' ? raw.method : 'mesh',
+      ...(typeof raw.class === 'string' ? { partClass: raw.class } : {}),
+      ...(typeof raw.codeMethodKind === 'string' ? { codeMethodKind: raw.codeMethodKind } : {}),
+      ...(typeof raw.methodSection === 'string' ? { methodSection: raw.methodSection } : {}),
     });
   }
 }
@@ -35,13 +61,15 @@ export const PARTS_REGISTER: ReadonlyMap<string, PartRegisterEntry> = registerMa
 
 /**
  * Derive `isStandIn` strictly from `parts/PARTS.json`.
- * Any part whose row state is `built` or `fallback` returns `false`;
+ * Any part whose row state is `built` or `fallback`, or whose `class` is
+ * `"light blocker"` (Ruling 490ad item 4b / Ruling 495a item N), returns `false`;
  * `stand-in` or unmapped (`null` / unknown id) returns `true`.
  */
 export function isPartStandIn(partId: string | null | undefined): boolean {
   if (!partId) return true;
   const entry = registerMap.get(partId);
   if (!entry) return true;
+  if (entry.partClass === LIGHT_BLOCKER_PART_CLASS) return false;
   return entry.state !== 'built' && entry.state !== 'fallback';
 }
 
@@ -62,11 +90,14 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['camp_spade_blade_hero', 'camp.shovel'],
   ['camp_tent_canvas_hero', 'camp.canvas-ridge-tent'],
   ['camp_tent_poles_hero', 'camp.canvas-ridge-tent'],
+  ['exterior.desert-horizon', 'exterior.desert-horizon'],
+  ['desert_horizon', 'exterior.desert-horizon'],
 
   // Front (Area 2)
   ['front_canyon_court_ground', 'front.sand-drifts-heaps-and-cones'],
   ['front_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
   ['front_sand_drifts_hero', 'front.sand-drifts-heaps-and-cones'],
+  ['front_sand_wisp_1', 'front.sand-drifts-heaps-and-cones'],
   ['front_slot_canyon_walls', 'front.slot-canyon'],
   ['front_cliff_tie_ins', 'front.slot-canyon'],
   ['front_colossi_hero', 'front.seated-stone-figures-at-the-tomb-front'],
@@ -78,15 +109,19 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['front_facade_hero', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
   ['front_pylon_facade', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
   ['front_entry_steps', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
-  ['front_star_frieze_and_solar_lintel', 'front.bands-and-fields-of-gold-stars-on-blue'],
+  ['front_star_frieze_and_solar_lintel', 'front.tomb-front-carved-face-in-the-cliff-with-a-star-'],
   ['front_loose_rocks', 'front.loose-rocks-and-boulders'],
   ['front_loose_rocks_hero', 'front.loose-rocks-and-boulders'],
 
   // Ramp (Area 3)
   ['ramp_ceiling_corbelled', 'ramp.flat-stone-ceiling-of-the-ramp'],
+  ['ramp_ceiling_corbels', 'ramp.flat-stone-ceiling-of-the-ramp'],
+  ['ramp_ceiling_corbels_merged', 'ramp.flat-stone-ceiling-of-the-ramp'],
   ['ramp_clay_jars', 'treasury.clay-jars-and-vases'],
   ['ramp_cobwebs', 'ramp.cobwebs'],
+  ['ramp_corner_cobwebs_merged', 'ramp.cobwebs'],
   ['ramp_dart_holes', 'ramp.dart-holes'],
+  ['ramp_dart_bezels_mesh', 'ramp.dart-holes'],
   ['ramp_floor_limestone', 'ramp.stone-floor-slabs'],
   ['ramp_gilded_sun_discs', 'ramp.rayed-sun-discs-at-wall-or-door-size'],
   ['ramp_hardware_bronze', 'ramp.braziers-and-fire-bowls'],
@@ -102,6 +137,8 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['ramp_trap_stone', 'ramp.raised-trap-stone'],
 
   // Pillars (Area 4)
+  ['corridors_portals_major', 'pillars.sandstone-block-walls'],
+  ['corridors_portals_minor', 'pillars.sandstone-block-walls'],
   ['hall_pillars', 'pillars.painted-gilded-columns-and-pillars'],
   ['pillars_gilded_columns', 'pillars.painted-gilded-columns-and-pillars'],
   ['gilded_tomb_door', 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame'],
@@ -122,6 +159,8 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['pillars_floor_debris', 'front.sand-drifts-heaps-and-cones'],
   ['pillars_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
   ['pillars_iron_sconces', 'ramp.wall-torches-in-holders'],
+  ['pillars_mirror_bezels', 'pillars.bronze-mirrors-on-stands'],
+  ['pillars_mirror_faces', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_far_right_bezel', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_far_right_face', 'pillars.bronze-mirrors-on-stands'],
   ['pillars_mirror_left_bezel', 'pillars.bronze-mirrors-on-stands'],
@@ -145,6 +184,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['treasury_hero_chest_rim_wood', 'treasury.chests'],
   ['treasury_clay_amphorae', 'treasury.clay-jars-and-vases'],
   ['treasury_amphora_cloths', 'treasury.clay-jars-and-vases'],
+  ['treasury_amphora_dust_drifts', 'treasury.amphora-dust-drifts'],
   ['treasury_cobwebs', 'ramp.cobwebs'],
   ['treasury_floor_limestone', 'ramp.stone-floor-slabs'],
   ['treasury_gold_offerings', 'treasury.gold-bowls-and-vessels'],
@@ -157,6 +197,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['treasury_small_scorpions', 'treasury.small-scorpions'],
   ['treasury_toppled_statue', 'treasury.small-gold-statue-with-a-rayed-crown-toppled-aga'],
   ['treasury_wall_carved', 'treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s'],
+  ['treasury_wall_dust_veil', 'treasury.wall-dust-veil'],
   ['treasury_walls_limestone', 'treasury.carved-wall-of-about-6-panels-stars-a-sun-disc-s'],
   ['treasury_sconce_flame_core', 'ramp.wall-torches-in-holders'],
   ['treasury_sconce_flame_outer', 'ramp.wall-torches-in-holders'],
@@ -169,12 +210,14 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['bridge_shaft_void', 'bridge.shaft'],
   ['bk_bridge_shell_1', 'bridge.shaft'],
   ['bk_bridge_shell_2', 'bridge.shaft'],
+  ['bridge_lit_air_glow', 'bridge.shaft'],
   ['bridge_cobwebs', 'ramp.cobwebs'],
   ['bridge_fire_bowls_bronze', 'ramp.braziers-and-fire-bowls'],
   ['bridge_fire_bowls_standin', 'ramp.braziers-and-fire-bowls'],
   ['bridge_flame_cores', 'ramp.braziers-and-fire-bowls'],
   ['bridge_flame_outers', 'ramp.braziers-and-fire-bowls'],
   ['bridge_ledges_stone', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
+  ['bridge_entry_brink', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
   ['bridge_far_pillars_gold', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
   ['bridge_far_pillars_painted', 'bridge.ledges-at-the-two-ends-of-the-bridge'],
   ['bridge_far_door_gilded', 'bridge.far-door-of-the-bridge-room-gilded-frame-and-two'],
@@ -194,21 +237,32 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['keyroom_spiked_slab', 'keyroom.spiked-ceiling-slab'],
   ['keyroom_chains_iron', 'keyroom.spiked-ceiling-slab'],
   ['keyroom_counterweights_iron', 'keyroom.spiked-ceiling-slab'],
+  ['keyroom_slab_chains_iron', 'keyroom.spiked-ceiling-slab'],
+  ['keyroom_recess_chain_iron', 'keyroom.recess-chain-iron'],
+  ['keyroom_exit_inner_reveal', 'keyroom.exit-inner-reveal'],
+  ['keyroom_left_wall_seam_masonry', 'keyroom.left-wall-seam-masonry'],
+  ['keyroom_key_contact_shadow', 'keyroom.key-contact-shadow'],
   ['keyroom_bronze_spikes', 'keyroom.ceiling-spikes'],
   ['keyroom_pedestal_mechanism', 'keyroom.pedestal'],
   ['keyroom_pedestal_stone', 'keyroom.pedestal'],
+  ['keyroom_recess_sill_stone', 'keyroom.recess-sill-stone'],
   ['keyroom_recess_grease', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_gears', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_gear_large', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_gear_small', 'keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece'],
   ['keyroom_bronze_key', 'hands.in-the-hand-key'],
+  ['keyroom_torch_soot_plumes', 'keyroom.torch-soot-plumes'],
   ['keyroom_torch_brackets_iron', 'ramp.wall-torches-in-holders'],
   ['keyroom_torch_shafts_wood', 'ramp.wall-torches-in-holders'],
   ['keyroom_cobwebs', 'ramp.cobwebs'],
-  ['keyroom_rubble_and_sand', 'front.sand-drifts-heaps-and-cones'],
+  ['keyroom_right_sand_mound', 'keyroom.right-sand-mound'],
+  ['keyroom_rubble_and_sand', 'keyroom.rubble-and-sand'],
   ['keyroom_fixed_ceiling', 'pillars.sandstone-block-walls'],
   ['keyroom_walls_sandstone', 'pillars.sandstone-block-walls'],
   ['keyroom_floor_sandstone', 'ramp.stone-floor-slabs'],
+  ['keyroom_sand_curtains', 'keyroom.pouring-sand-curtains'],
+  ['keyroom_exit_haze', 'keyroom.exit-haze'],
+  ['keyroom_slab_monolith_dress', 'keyroom.slab-monolith-dress'],
 
   // Gallery (Area 7)
   ['gallery.gold-kings-eight-designs', 'gallery.gold-kings-eight-designs'],
@@ -226,37 +280,50 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['gallery_sand_drifts_and_cone', 'gallery.the-long-crack-in-the-gallery-ceiling-with-its-s'],
   ['end_wall', 'gallery.painted-side-walls-of-the-gallery'],
   ['gallery_painted_walls', 'gallery.painted-side-walls-of-the-gallery'],
+  ['gallery_shell_liner', 'gallery.painted-side-walls-of-the-gallery'],
   ['king3_rubble', 'gallery.broken-plinth-and-rubble-under-the-toppled-king'],
   ['gallery_stone_plinths_and_bases', 'gallery.plinths-under-the-kings'],
   ['gallery_kings_gold', 'gallery.gold-kings-eight-designs'],
   ['gallery_kings_dust_caps', 'gallery.gold-kings-eight-designs'],
-  ['gallery_gilded_pillars', 'pillars.painted-gilded-columns-and-pillars'],
-  ['gallery_gilded_trim', 'pillars.painted-gilded-columns-and-pillars'],
+  ['gallery_gilded_pillars', 'gallery.gilded-pillars'],
+  ['gallery_gilded_trim', 'gallery.gilded-pillars'],
   ['gallery_floor_sandstone', 'ramp.stone-floor-slabs'],
   ['gallery_floor_gold_reliefs', 'ramp.stone-floor-slabs'],
-  ['cobweb', 'ramp.cobwebs'],
-  ['cobweb_drapes', 'ramp.cobwebs'],
-  ['torch_holder', 'ramp.wall-torches-in-holders'],
-  ['gallery_torch_brackets_iron', 'ramp.wall-torches-in-holders'],
-  ['gallery_torch_sconces_bronze', 'ramp.wall-torches-in-holders'],
-  ['gallery_torch_flames_core', 'ramp.wall-torches-in-holders'],
-  ['gallery_torch_flames_outer', 'ramp.wall-torches-in-holders'],
-  ['gallery_true_torch_fires', 'ramp.wall-torches-in-holders'],
+  ['cobweb', 'gallery.cobwebs'],
+  ['cobweb_drapes', 'gallery.cobweb-drapes'],
+  ['void_curtain', 'gallery.void-curtain'],
+  ['floor_mist', 'gallery.floor-mist'],
+  ['torch_holder', 'gallery.wall-torches-in-holders'],
+  ['gallery_torch_brackets_iron', 'gallery.wall-torches-in-holders'],
+  ['gallery_torch_sconces_bronze', 'gallery.wall-torches-in-holders'],
+  ['gallery_torch_flames_core', 'gallery.wall-torches-in-holders'],
+  ['gallery_torch_flames_outer', 'gallery.wall-torches-in-holders'],
+  ['gallery_true_torch_fires', 'gallery.wall-torches-in-holders'],
+  ['gallery_lit_air_motes', 'gallery.lit-air-motes'],
+  ['gallery_near_field_embers', 'gallery.near-field-embers'],
 
   // Burial (Area 8)
+  ['burial_far_doorway_blocker', 'burial.far-doorway-blocker'],
   ['burial_body_garlands', 'burial.dried-flower-garlands'],
   ['burial_braziers_iron', 'ramp.braziers-and-fire-bowls'],
-  ['burial_oil_basins', 'ramp.braziers-and-fire-bowls'],
+  ['burial_oil_basins', 'pillars.oil-troughs'],
   ['burial_flame_cores', 'ramp.braziers-and-fire-bowls'],
   ['burial_flame_outer', 'ramp.braziers-and-fire-bowls'],
   ['burial_chamber_flame_body', 'ramp.braziers-and-fire-bowls'],
   ['burial_chamber_flame_heart', 'ramp.braziers-and-fire-bowls'],
+  ['burial_chamber_smoke_veil', 'burial.chamber-smoke-veil'],
+  ['burial_chamber_haze', 'burial.chamber-haze'],
   ['burial_chamber', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_walls_gold', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_hieroglyph_stone', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_sun_discs', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_side_sun_disks', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_star_ceiling_and_band', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_vault_coves', 'burial.gold-sheet-walls-of-the-burial-chamber'],
+  ['burial_star_vault_cove', 'burial.gold-sheet-walls-of-the-burial-chamber'],
   ['burial_chests_wood', 'treasury.chests'],
+  ['burial_canopic_jars_alabaster', 'burial.canopic-jars'],
+  ['burial_canopic_gold_accents', 'burial.canopic-jars'],
   ['burial_cobwebs', 'ramp.cobwebs'],
   ['burial_coin_heaps', 'burial.dark-heaps-of-small-pieces-beside-the-platform'],
   ['burial_treasure_bronze', 'burial.dark-heaps-of-small-pieces-beside-the-platform'],
@@ -292,6 +359,7 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['escape_sand_cones', 'escape.sand-streams'],
   ['escape_sand_flood_interior', 'escape.sand-streams'],
   ['escape_sand_flood_ramp', 'escape.sand-streams'],
+  ['escape_debris_sparks', 'escape.debris-sparks'],
 
   // Scorpion
   ['scorpion.giant-scorpion', 'scorpion.giant-scorpion'],
@@ -320,12 +388,20 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
 
   // Shared dressed props (plainly covered by existing rows)
   ['tomb_prop_camp_journal_lantern', 'camp.oil-lamp-on-the-table'],
+  ['tomb_prop_canopic_jar', 'burial.tomb-prop-canopic-jar'],
+  ['burial_dais_fl_canopic_jar', 'burial.tomb-prop-canopic-jar'],
+  ['burial_dais_fr_canopic_jar', 'burial.tomb-prop-canopic-jar'],
+  ['burial_floor_rubble_scatter', 'burial.floor-rubble-scatter'],
   ['tomb_prop_offering_bowl', 'treasury.gold-bowls-and-vessels'],
   ['tomb_prop_scarab_relic', 'treasury.scarabs'],
   ['tomb_prop_urn_terracotta', 'treasury.clay-jars-and-vases'],
 ]);
 
 const PREFIX_TO_PART_ID: ReadonlyArray<readonly [string, string]> = [
+  ['ramp_arch_1', 'ramp.stone-floor-slabs'],
+  ['ramp_arch_2', 'ramp.painted-side-walls-of-the-ramp'],
+  ['ramp_arch_3', 'ramp.flat-stone-ceiling-of-the-ramp'],
+  ['ramp_arch_4', 'front.sand-drifts-heaps-and-cones'],
   ['ramp_arch_', 'ramp.painted-side-walls-of-the-ramp'],
   ['ramp_flame_brazier_', 'ramp.braziers-and-fire-bowls'],
   ['ramp_flame_ramp_torch_', 'ramp.wall-torches-in-holders'],
@@ -333,7 +409,10 @@ const PREFIX_TO_PART_ID: ReadonlyArray<readonly [string, string]> = [
   ['bridge_pendulum_blade_', 'bridge.half-moon-bronze-blades'],
   ['bridge_pendulum_chains_', 'bridge.iron-chains'],
   ['keyroom_torch_flame_', 'ramp.wall-torches-in-holders'],
-  ['gallery_fire_', 'ramp.wall-torches-in-holders'],
+  ['gallery_floor_dust_bank_', 'gallery.floor-dust-bank'],
+  ['gallery_rolling_floor_dust_', 'gallery.rolling-floor-dust'],
+  ['gallery_shaped_haze_veil_', 'gallery.shaped-haze-veil'],
+  ['gallery_fire_', 'gallery.wall-torches-in-holders'],
   ['gallery_kings_inlay_', 'gallery.gold-kings-eight-designs'],
 ];
 
@@ -369,9 +448,78 @@ export function resolveObjectPartId(
   return null;
 }
 
+function isLoadedImageTexture(tex: unknown): boolean {
+  if (!(tex instanceof THREE.Texture)) return false;
+  if (tex instanceof THREE.DataTexture || tex instanceof THREE.CanvasTexture) return false;
+  const img = (tex as THREE.Texture & { image?: unknown }).image as
+    | { width?: number; height?: number; src?: string }
+    | null
+    | undefined;
+  if (!img || typeof img !== 'object') return false;
+  if (typeof img.src === 'string' && img.src.length > 0) return true;
+  if (typeof img.width === 'number' && img.width > 0 && typeof img.height === 'number' && img.height > 0) {
+    return true;
+  }
+  return false;
+}
+
+function materialHasLoadedImageMap(mat: THREE.Material | null | undefined): boolean {
+  if (!mat) return false;
+  const m = mat as unknown as Record<string, unknown>;
+  const slots = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'emissiveMap'];
+  for (const slot of slots) {
+    if (isLoadedImageTexture(m[slot])) return true;
+  }
+  if (mat instanceof THREE.ShaderMaterial && mat.uniforms) {
+    for (const u of Object.values(mat.uniforms)) {
+      if (isLoadedImageTexture(u?.value)) return true;
+    }
+  }
+  return false;
+}
+
 /**
- * Walk `root` and stamp `userData.isStandIn` and `userData.standin` on every Mesh/Sprite
- * strictly from `parts/PARTS.json` (skipping collider debug wireframes).
+ * Rule-56 drawn-object check: inspects what is actually drawn on `obj` rather than trusting
+ * the `parts/PARTS.json` mark alone.
+ *
+ * Returns `true` (stand-in) if:
+ * - the register row is not `built`/`fallback` (or unmapped), OR
+ * - for visual asset rows (non-rule-55), `obj` is not a `THREE.Mesh`, its geometry is a
+ *   Three.js primitive (`geometry.type !== 'BufferGeometry'`), it lacks `position` or `uv`
+ *   attributes, or none of its drawn materials carry a real loaded image texture (excluding
+ *   procedural `DataTexture` and `CanvasTexture`).
+ */
+export function isDrawnAsStandIn(
+  obj: THREE.Object3D,
+  partId: string | null | undefined,
+): boolean {
+  if (isPartStandIn(partId)) return true;
+  const entry = partId ? registerMap.get(partId) : undefined;
+  if (!entry) return true;
+
+  const isRule55Code =
+    CODE_PLANNED_METHODS.has(entry.method) ||
+    (typeof entry.codeMethodKind === 'string' &&
+      RULE_55_CODE_KINDS.has(entry.codeMethodKind) &&
+      typeof entry.methodSection === 'string' &&
+      entry.methodSection.trim().length > 0);
+  if (isRule55Code) return false;
+
+  if (!(obj instanceof THREE.Mesh)) return true;
+  const geo = obj.geometry;
+  if (!geo || geo.type !== 'BufferGeometry') return true;
+  const pos = geo.getAttribute('position');
+  const uv = geo.getAttribute('uv');
+  if (!pos || pos.count <= 0 || !uv || uv.count <= 0) return true;
+
+  const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+  return !mats.some((m) => materialHasLoadedImageMap(m));
+}
+
+/**
+ * Walk `root` and stamp `userData.isStandIn` and `userData.standin` on every Mesh/Sprite/Points
+ * by inspecting what is actually drawn (rule 56) together with `parts/PARTS.json`
+ * (skipping collider debug wireframes).
  */
 export function syncStandInFlags(root: THREE.Object3D, skipRoot?: THREE.Object3D): void {
   const visit = (obj: THREE.Object3D, ancestorPartId: string): void => {
@@ -388,7 +536,7 @@ export function syncStandInFlags(root: THREE.Object3D, skipRoot?: THREE.Object3D
 
     if (obj instanceof THREE.Mesh || obj instanceof THREE.Sprite || obj instanceof THREE.Points) {
       const canonical = resolvedHere;
-      const standin = isPartStandIn(canonical);
+      const standin = isDrawnAsStandIn(obj, canonical);
       obj.userData = {
         ...obj.userData,
         ...(canonical ? { partId: canonical } : {}),

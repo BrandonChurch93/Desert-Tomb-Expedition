@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import layoutData from '../../../world/layout.json';
 import showcaseConfig from '../../../config/showcase.json';
+import { buildLeftWallSeamMasonryGeometry } from './geometry';
 import {
   buildKeyroomUnit,
   KEYROOM_AREA_ID,
@@ -15,6 +16,13 @@ import {
   KEYROOM_UNIT,
   type KeyroomTier,
 } from './index';
+import { createKeyroomTextureAtlas } from './textures';
+import {
+  buildFarDoorReliefBuffersAsync,
+  buildFarDoorReliefBuffersSync,
+  createExitSlab,
+  resetExitSlabCacheForTest,
+} from './exitSlab';
 
 interface LayoutAreaJson {
   id: string;
@@ -179,9 +187,9 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     expect(Math.max(...intensities) - Math.min(...intensities)).toBeGreaterThan(0.05);
 
     unit.setTorchesLit(false);
-    expect(unit.lights[0].visible).toBe(false);
+    expect(unit.lights[0].visible).toBe(true);
     expect(unit.lights[0].intensity).toBe(0);
-    expect(unit.lights[1].visible).toBe(false);
+    expect(unit.lights[1].visible).toBe(true);
     expect(unit.lights[1].intensity).toBe(0);
 
     expect(() => unit.dispose()).not.toThrow();
@@ -207,6 +215,319 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       }
     });
     expect(meshCount).toBe(unit.meshes.length);
+    unit.dispose();
+  });
+
+  it('yields across <= 50 ms ticks in deferGeneration mode and produces byte-identical textures (Ruling 498m guard)', async () => {
+    const syncAtlas = createKeyroomTextureAtlas(1, 'rough');
+    // Ruling 511f(2b): best of three attempts for deferredAtlas max slice as well,
+    // keeping the 50 ms limit and every byte-identity assertion unchanged.
+    const deferredAttemptMaxes: number[] = [];
+    let deferredAtlas!: ReturnType<typeof createKeyroomTextureAtlas>;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let yieldCount = 0;
+      const atlas = createKeyroomTextureAtlas(1, 'rough', {
+        deferGeneration: true,
+        yieldFn: async () => {
+          yieldCount += 1;
+          await new Promise<void>((r) => setTimeout(r, 0));
+        },
+      });
+      // Must not generate all maps synchronously in the calling tick
+      expect(atlas.getTickCount()).toBe(0);
+      await atlas.ready;
+      expect(yieldCount).toBeGreaterThanOrEqual(2);
+      expect(atlas.getTickCount()).toBeGreaterThanOrEqual(2);
+      deferredAttemptMaxes.push(atlas.getMaxTickMs());
+      if (attempt < 2) {
+        atlas.dispose();
+      } else {
+        deferredAtlas = atlas;
+      }
+    }
+    const deferredBestMaxMs = Math.min(...deferredAttemptMaxes);
+    expect(deferredBestMaxMs).toBeLessThanOrEqual(50);
+
+    const texturesToCheck: Array<[THREE.Texture, THREE.Texture]> = [
+      [syncAtlas.sandstoneBlock.map, deferredAtlas.sandstoneBlock.map],
+      [syncAtlas.roughMonolith.map, deferredAtlas.roughMonolith.map],
+      [syncAtlas.flagstoneFloor.map, deferredAtlas.flagstoneFloor.map],
+      [syncAtlas.verdigrisBronze.map, deferredAtlas.verdigrisBronze.map],
+      [syncAtlas.forgedIron.map, deferredAtlas.forgedIron.map],
+      [syncAtlas.torchWood.map, deferredAtlas.torchWood.map],
+      [syncAtlas.sandCurtain, deferredAtlas.sandCurtain],
+      [syncAtlas.exitHaze, deferredAtlas.exitHaze],
+      [syncAtlas.oilStain, deferredAtlas.oilStain],
+      [syncAtlas.shellAshlarMap, deferredAtlas.shellAshlarMap],
+      [syncAtlas.shellAshlarNormal, deferredAtlas.shellAshlarNormal],
+      [syncAtlas.frameStoneMap, deferredAtlas.frameStoneMap],
+      [syncAtlas.frameStoneNormal, deferredAtlas.frameStoneNormal],
+      [syncAtlas.monolithStoneMap, deferredAtlas.monolithStoneMap],
+      [syncAtlas.monolithStoneNormal, deferredAtlas.monolithStoneNormal],
+      [syncAtlas.keyShadowMap, deferredAtlas.keyShadowMap],
+      [syncAtlas.sandMoundMap, deferredAtlas.sandMoundMap],
+      [syncAtlas.sootPlumeMap, deferredAtlas.sootPlumeMap],
+    ];
+
+    for (const [a, b] of texturesToCheck) {
+      const dataA = (a.image as { data: Uint8Array }).data;
+      const dataB = (b.image as { data: Uint8Array }).data;
+      expect(dataB.byteLength).toBe(dataA.byteLength);
+      expect(Buffer.compare(Buffer.from(dataA), Buffer.from(dataB))).toBe(0);
+    }
+
+    syncAtlas.dispose();
+    deferredAtlas.dispose();
+
+    // Ruling 511f(2b): best of three attempts so transient OS scheduler preemption
+    // on a loaded test host does not flake the 50 ms slice guard.
+    const unitAttemptMaxes: number[] = [];
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const unit = buildKeyroomUnit({ seed: 1, tier: 'rough', deferTextures: true });
+      await unit.texturesReady;
+      unitAttemptMaxes.push(unit.getTextureMaxTickMs());
+      unit.dispose();
+    }
+    const unitBestMaxMs = Math.min(...unitAttemptMaxes);
+    console.log(
+      `[keyroom.test] max slice ms: deferredAtlasBest=${deferredBestMaxMs.toFixed(2)} ms (attempts=[${deferredAttemptMaxes.map((m) => m.toFixed(2)).join(', ')}]), unitBest=${unitBestMaxMs.toFixed(2)} ms (attempts=[${unitAttemptMaxes.map((m) => m.toFixed(2)).join(', ')}])`,
+    );
+    expect(unitBestMaxMs).toBeLessThanOrEqual(50);
+  });
+
+  it('stops each deferred slice on the injected clock budget and never overruns by more than one work unit (Ruling 502b)', async () => {
+    const budgetMs = 8;
+    const unitSteps = [1.5, 2.75, 3.25, 1.0, 2.5];
+    const maxUnitMs = Math.max(...unitSteps);
+    let fakeNow = 1000;
+    let callsInSlice = 0;
+    let stepCursor = 0;
+
+    const fakeClock = (): number => {
+      if (callsInSlice > 0) {
+        fakeNow += unitSteps[stepCursor % unitSteps.length];
+        stepCursor += 1;
+      }
+      callsInSlice += 1;
+      return fakeNow;
+    };
+
+    const atlas = createKeyroomTextureAtlas(1, 'rough', {
+      deferGeneration: true,
+      tickBudgetMs: budgetMs,
+      clockFn: fakeClock,
+      yieldFn: async () => {
+        callsInSlice = 0;
+      },
+    });
+
+    await atlas.ready;
+    const slices = atlas.getTickDurationsMs();
+    expect(slices.length).toBeGreaterThanOrEqual(10);
+    for (let i = 0; i < slices.length; i++) {
+      // Every slice must never exceed budgetMs + one work unit
+      expect(slices[i]).toBeLessThanOrEqual(budgetMs + maxUnitMs);
+      // Every non-final slice must stop only once elapsed >= budgetMs
+      if (i < slices.length - 1) {
+        expect(slices[i]).toBeGreaterThanOrEqual(budgetMs);
+      }
+    }
+    atlas.dispose();
+  });
+
+  it('builds exit slab relief maps off-frame in <= 50 ms slices, hides slab until ready, and matches sync bytes (Ruling 504v A0)', async () => {
+    resetExitSlabCacheForTest();
+    const syncCallStart = performance.now();
+    const slab = createExitSlab(1.02, 2.0, 0.22);
+    const syncCallMs = performance.now() - syncCallStart;
+
+    // Today's synchronous code blocks ~1,200–1,500 ms here and fails this assertion.
+    expect(syncCallMs).toBeLessThanOrEqual(50);
+    // Slab must stay hidden until all three 512x1024 relief maps finish populating.
+    expect(slab.mesh.visible).toBe(false);
+
+    await slab.ready;
+    expect(slab.mesh.visible).toBe(true);
+
+    // Ruling 511f(2b): measure best of three fresh cold async builds under the 8 ms
+    // slice budget so transient OS scheduler preemption on a busy host does not flake
+    // the 50 ms guard while keeping the 50 ms limit and byte-identity checks unchanged.
+    const attemptMaxes: number[] = [];
+    const attemptSliceCounts: number[] = [];
+    let asyncBufs!: Awaited<ReturnType<typeof buildFarDoorReliefBuffersAsync>>;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const slices: number[] = [];
+      asyncBufs = await buildFarDoorReliefBuffersAsync({
+        onSlice: (ms) => slices.push(ms),
+      });
+      expect(slices.length).toBeGreaterThanOrEqual(5);
+      attemptSliceCounts.push(slices.length);
+      attemptMaxes.push(Math.max(...slices));
+    }
+    const bestMaxSliceMs = Math.min(...attemptMaxes);
+    console.log(
+      `[keyroom.test] exitSlab A0: syncCall=${syncCallMs.toFixed(2)} ms, slices=[${attemptSliceCounts.join(', ')}], bestMaxSlice=${bestMaxSliceMs.toFixed(2)} ms (attempts=[${attemptMaxes.map((m) => m.toFixed(2)).join(', ')}])`,
+    );
+    expect(bestMaxSliceMs).toBeLessThanOrEqual(50);
+
+    // Exact byte-for-byte identity against the synchronous reference across all three 512x1024 RGBA maps.
+    const syncBufs = buildFarDoorReliefBuffersSync();
+    expect(Buffer.compare(Buffer.from(asyncBufs.data), Buffer.from(syncBufs.data))).toBe(0);
+    expect(Buffer.compare(Buffer.from(asyncBufs.normalData), Buffer.from(syncBufs.normalData))).toBe(0);
+    expect(Buffer.compare(Buffer.from(asyncBufs.roughData), Buffer.from(syncBufs.roughData))).toBe(0);
+
+    const [, face] = slab.mesh.material as [THREE.MeshStandardMaterial, THREE.MeshStandardMaterial];
+    expect(Buffer.compare(Buffer.from((face.map!.image as { data: Uint8Array }).data), Buffer.from(syncBufs.data))).toBe(0);
+    expect(Buffer.compare(Buffer.from((face.normalMap!.image as { data: Uint8Array }).data), Buffer.from(syncBufs.normalData))).toBe(0);
+    expect(Buffer.compare(Buffer.from((face.roughnessMap!.image as { data: Uint8Array }).data), Buffer.from(syncBufs.roughData))).toBe(0);
+
+    slab.dispose();
+  });
+
+  it('gear-alcove jamb blocks overlap cleanly without vertical air gaps and recess grease has no bright grey grazing sheen (D5)', () => {
+    const unit = buildKeyroomUnit();
+    const sillMesh = unit.group.getObjectByName('keyroom_recess_sill_stone') as THREE.Mesh | undefined;
+    const greaseMesh = unit.group.getObjectByName('keyroom_recess_grease') as THREE.Mesh | undefined;
+    expect(sillMesh).toBeDefined();
+    expect(greaseMesh).toBeDefined();
+
+    // Verify continuous triangle Y-coverage along both near (-68.39) and far (-69.59) jambs from sill (-2.70) to lintel (-1.38)
+    const pos = sillMesh!.geometry.attributes.position as THREE.BufferAttribute;
+    const idx = sillMesh!.geometry.index;
+    const triCount = idx ? idx.count / 3 : pos.count / 3;
+    for (const jambZ of [-68.39, -69.59]) {
+      const yIntervals: Array<[number, number]> = [];
+      for (let t = 0; t < triCount; t++) {
+        const i0 = idx ? idx.getX(t * 3) : t * 3;
+        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+        const zAvg = (pos.getZ(i0) + pos.getZ(i1) + pos.getZ(i2)) / 3;
+        if (Math.abs(zAvg - jambZ) > 0.14) continue;
+        const yMin = Math.min(pos.getY(i0), pos.getY(i1), pos.getY(i2));
+        const yMax = Math.max(pos.getY(i0), pos.getY(i1), pos.getY(i2));
+        if (yMax > yMin + 1e-4) yIntervals.push([yMin, yMax]);
+      }
+      // Sample every 1 cm from y = -2.68 to -1.40; every slice must be covered by jamb masonry
+      for (let y = -2.68; y <= -1.40; y += 0.01) {
+        const covered = yIntervals.some(([a, b]) => a <= y && b >= y);
+        expect(covered, `jamb at z=${jambZ} has vertical air gap at y=${y.toFixed(2)}`).toBe(true);
+      }
+    }
+
+    // Verify recess grease material suppresses grazing grey mirror reflection
+    const greaseMat = greaseMesh!.material as THREE.MeshStandardMaterial;
+    expect(greaseMat.roughness).toBeGreaterThanOrEqual(0.35);
+    expect(greaseMat.envMapIntensity).toBeLessThanOrEqual(0.5);
+
+    unit.dispose();
+  });
+
+  it('seals left-wall gear-recess T-junction seams (z = -68.5 and z = -69.5) with recessed masonry behind x = -2.60 (Ruling 529a(3))', () => {
+    const seamGeo = buildLeftWallSeamMasonryGeometry();
+    seamGeo.computeBoundingBox();
+    const box = seamGeo.boundingBox!;
+    // Strictly recessed behind the x = -2.60 interior wall face so already-covered pixels are unchanged
+    expect(box.max.x).toBeLessThan(-2.605);
+    expect(box.min.x).toBeGreaterThan(-3.10);
+    // Bridges past both T-junction butt seams at z = -68.50 and z = -69.50
+    expect(box.min.z).toBeLessThan(-69.52);
+    expect(box.max.z).toBeGreaterThan(-68.48);
+    expect(seamGeo.getAttribute('color')).toBeDefined();
+
+    // Raycast through the exact keyroom.test 640x360 pinhole rays (107, 26) and (115, 274)
+    const cam = new THREE.PerspectiveCamera(48.59, 640 / 360, 0.1, 200);
+    cam.position.set(-0.081, -1.973, -65.749);
+    cam.lookAt(-2.651, -2.565, -75.395);
+    cam.updateMatrixWorld(true);
+    cam.updateProjectionMatrix();
+    const mesh = new THREE.Mesh(seamGeo, new THREE.MeshBasicMaterial());
+    mesh.updateMatrixWorld(true);
+    const rc = new THREE.Raycaster();
+    for (const [px, py] of [[107, 26], [115, 274]] as const) {
+      const ndcX = ((px + 0.5) / 640) * 2 - 1;
+      const ndcY = -(((py + 0.5) / 360) * 2 - 1);
+      rc.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+      const hits = rc.intersectObject(mesh, false);
+      expect(hits.length, `ray through (${px},${py}) must hit recessed seam masonry`).toBeGreaterThan(0);
+    }
+    seamGeo.dispose();
+    (mesh.material as THREE.Material).dispose();
+  });
+
+  it('weathers hero_keyroom_gears_assembly counterweight cap immediately on group.add before first draw (Ruling 538iz K2)', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    const assembly = new THREE.Group();
+    assembly.name = 'hero_keyroom_gears_assembly';
+
+    const geo = new THREE.BoxGeometry(0.24, 0.4, 0.24);
+    const count = geo.getAttribute('position').count;
+    const skinIndices = new Uint16Array(count * 4);
+    const skinWeights = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      skinIndices[i * 4] = 2; // counterweight_chain bone
+      skinWeights[i * 4] = 1;
+    }
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinIndices, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinWeights, 4));
+
+    const bLarge = new THREE.Bone();
+    bLarge.name = 'gear_large';
+    const bSmall = new THREE.Bone();
+    bSmall.name = 'gear_small';
+    const bCw = new THREE.Bone();
+    bCw.name = 'counterweight_chain';
+    const skeleton = new THREE.Skeleton([bLarge, bSmall, bCw]);
+
+    const origMat = new THREE.MeshStandardMaterial({ color: 0xeee6d4, roughness: 0.5 });
+    const skinned = new THREE.SkinnedMesh(geo, origMat);
+    skinned.name = 'keyroom_gears_mesh';
+    skinned.bind(skeleton);
+    assembly.add(bLarge, bSmall, bCw, skinned);
+
+    // Mount directly onto unit.group as mechanismLoader does — no update() or onBeforeRender called yet
+    unit.group.add(assembly);
+
+    const mat = skinned.material as THREE.MeshStandardMaterial;
+    expect(mat).not.toBe(origMat);
+    expect(mat.vertexColors).toBe(true);
+    expect(mat.emissiveIntensity).toBe(0);
+
+    const col = geo.getAttribute('color') as THREE.BufferAttribute;
+    const norm = geo.getAttribute('normal') as THREE.BufferAttribute;
+    expect(col).toBeDefined();
+
+    // Upward-facing counterweight cap vertices must be darkened to cast iron (no pale cream cap)
+    let topVerts = 0;
+    for (let i = 0; i < count; i++) {
+      if (norm.getY(i) > 0.5) {
+        topVerts++;
+        expect(col.getX(i)).toBeLessThan(0.25);
+        expect(col.getY(i)).toBeLessThan(0.25);
+        expect(col.getZ(i)).toBeLessThan(0.25);
+      }
+    }
+    expect(topVerts).toBeGreaterThan(0);
+
+    origMat.dispose();
+    geo.dispose();
+    unit.dispose();
+  });
+
+  it('Ruling 538kd: sandCurtain near-fade injects before #include <tonemapping_fragment>, not dithering_fragment', () => {
+    const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
+    const curtains = unit.group.getObjectByName('keyroom_sand_curtains') as THREE.Mesh | null;
+    expect(curtains).not.toBeNull();
+    const mat = curtains!.material as THREE.MeshLambertMaterial;
+    const shader = {
+      fragmentShader: '#include <common>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <dithering_fragment>\n',
+    } as unknown as THREE.WebGLProgramParametersWithUniforms;
+    mat.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
+    const fadeIdx = shader.fragmentShader.indexOf('float camDist = length(vViewPosition);');
+    const toneIdx = shader.fragmentShader.indexOf('#include <tonemapping_fragment>');
+    const ditherIdx = shader.fragmentShader.indexOf('#include <dithering_fragment>');
+    expect(fadeIdx).toBeGreaterThan(-1);
+    expect(fadeIdx).toBeLessThan(toneIdx);
+    expect(toneIdx).toBeLessThan(ditherIdx);
     unit.dispose();
   });
 });

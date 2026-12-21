@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { CAMP_MAP_TABLE, CAMP_OIL_LAMP } from '../camp/spec';
 import { TREASURY_GOLD_HEAP, TREASURY_PEDESTAL } from '../treasury/spec';
 import { BURIAL_DAIS, BURIAL_SARCOPHAGUS } from '../burial/spec';
 import {
@@ -10,7 +9,7 @@ import {
 } from './dressWorld';
 
 describe('src/world/props/dressWorld.ts — world prop placement & clipping guards', () => {
-  it('places all 5 world dressing props across Dig Camp, Treasury, and Burial Chamber', () => {
+  it('places all 4 world dressing props across Treasury and Burial Chamber', () => {
     const usedProps = new Set<WorldDressingPropId>(WORLD_PROP_PLACEMENTS.map((p) => p.propId));
     expect(usedProps).toEqual(
       new Set<WorldDressingPropId>([
@@ -18,15 +17,13 @@ describe('src/world/props/dressWorld.ts — world prop placement & clipping guar
         'urn_terracotta',
         'offering_bowl',
         'scarab_relic',
-        'camp_journal_lantern',
       ]),
     );
     const areas = new Set(WORLD_PROP_PLACEMENTS.map((p) => p.area));
-    expect(areas).toEqual(new Set(['camp', 'treasury', 'burial']));
+    expect(areas).toEqual(new Set(['treasury', 'burial']));
   });
 
   it('seats every prop flush on its supporting flat surface with zero clipping against major solids', () => {
-    const campTableTopY = CAMP_MAP_TABLE.centre[1] + CAMP_MAP_TABLE.size[1] * 0.5;
     const pedestalTopY = TREASURY_PEDESTAL.baseCentre[1] + TREASURY_PEDESTAL.height;
 
     const sarcMinX = BURIAL_SARCOPHAGUS.boxCentre[0] - BURIAL_SARCOPHAGUS.boxSize[0] * 0.5;
@@ -41,11 +38,7 @@ describe('src/world/props/dressWorld.ts — world prop placement & clipping guar
       const [x, y, z] = p.position;
       expect(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)).toBe(true);
 
-      if (p.area === 'camp') {
-        expect(y).toBeCloseTo(campTableTopY, 3);
-        const distLamp = Math.hypot(x - CAMP_OIL_LAMP.centre[0], z - CAMP_OIL_LAMP.centre[2]);
-        expect(distLamp, 'camp_journal_lantern must stay clear of oil lamp').toBeGreaterThan(0.5);
-      } else if (p.area === 'treasury') {
+      if (p.area === 'treasury') {
         if (p.surface === 'treasury.pedestal.top') {
           expect(y).toBeCloseTo(pedestalTopY, 3);
           expect(Math.abs(x - TREASURY_PEDESTAL.baseCentre[0])).toBeLessThan(TREASURY_PEDESTAL.width * 0.5);

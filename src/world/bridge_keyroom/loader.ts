@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { resolveHostedAssetUrl } from '../../core/assetUrl';
 
 export const BK_BASE_URL = '/assets/bridge_keyroom';
 
@@ -94,6 +95,8 @@ export const BK_KEYROOM_NODES = {
   pedestal: 'bk_keyroom_pedestal',
   slab: 'bk_keyroom_slab',
   spike: 'bk_keyroom_spike',
+  doorEntry: 'bk_keyroom_door_entry',
+  doorExit: 'bk_keyroom_door_exit',
 } as const;
 
 /**
@@ -174,6 +177,7 @@ interface Swap {
   readonly mesh: THREE.Mesh;
   readonly geometry: THREE.BufferGeometry;
   readonly material: THREE.Material | THREE.Material[];
+  readonly userData?: Record<string, unknown>;
 }
 
 /**
@@ -205,15 +209,68 @@ export function applyBridgeBlender(
   for (const b of unit.blades) swap(b.bladeMesh, blade);
   unit.group.add(shell);
 
+  // Dress remaining visible bridge.shaft support meshes (`bridge_chasm_arches` & `bridge_shaft_void`)
+  // with the already-loaded baked `bk_sandstone_slab` WebP PBR material (0 new assets, 0 new shaders).
+  const shaftDressed: Array<{
+    readonly mesh: THREE.Mesh;
+    readonly material: THREE.Material | THREE.Material[];
+    readonly userData: Record<string, unknown>;
+    readonly disposeMat?: THREE.Material;
+  }> = [];
+  const slabMat = source('bk_sandstone_slab', false);
+  const arches = unit.meshes.find((m): m is THREE.Mesh => m.name === 'bridge_chasm_arches' && (m as THREE.Mesh).isMesh);
+  if (arches) {
+    shaftDressed.push({ mesh: arches, material: arches.material, userData: { ...arches.userData } });
+    arches.material = slabMat;
+    arches.userData = {
+      ...arches.userData,
+      isStandIn: false,
+      standin: false,
+      partId: 'bridge.shaft',
+      blenderMade: true,
+    };
+  }
+  const shaftVoid = unit.meshes.find((m): m is THREE.Mesh => m.name === 'bridge_shaft_void' && (m as THREE.Mesh).isMesh);
+  if (shaftVoid) {
+    const voidMat = slabMat instanceof THREE.MeshStandardMaterial ? slabMat.clone() : slabMat;
+    if (voidMat instanceof THREE.MeshStandardMaterial) {
+      voidMat.name = 'bridge_shaft_void_built';
+      voidMat.color.setHex(0x030202);
+      voidMat.roughness = 0.98;
+      voidMat.metalness = 0.0;
+      voidMat.envMapIntensity = 0.0;
+    }
+    shaftDressed.push({
+      mesh: shaftVoid,
+      material: shaftVoid.material,
+      userData: { ...shaftVoid.userData },
+      disposeMat: voidMat !== slabMat ? voidMat : undefined,
+    });
+    shaftVoid.material = voidMat;
+    shaftVoid.userData = {
+      ...shaftVoid.userData,
+      isStandIn: false,
+      standin: false,
+      partId: 'bridge.shaft',
+      blenderMade: true,
+    };
+  }
+
   return {
     hidden: hide.map((m) => m.name),
     swapped: swaps.map((s) => s.mesh.name),
     added: [shell.name],
     undo: () => {
       unit.group.remove(shell);
+      for (const d of shaftDressed) {
+        d.mesh.material = d.material;
+        d.mesh.userData = d.userData;
+        d.disposeMat?.dispose();
+      }
       for (const s of swaps) {
         s.mesh.geometry = s.geometry;
         s.mesh.material = s.material;
+        if (s.userData) s.mesh.userData = s.userData;
       }
       hide.forEach((m, i) => {
         m.visible = wasVisible[i];
@@ -233,18 +290,45 @@ export function applyKeyroomBlender(
   const pedestal = nodeOf(model, BK_KEYROOM_NODES.pedestal);
   const slab = firstMesh(model, BK_KEYROOM_NODES.slab);
   const spike = firstMesh(model, BK_KEYROOM_NODES.spike);
+  const doorEntry = firstMesh(model, BK_KEYROOM_NODES.doorEntry);
+  const doorExit = firstMesh(model, BK_KEYROOM_NODES.doorExit);
   const hide = BK_KEYROOM_HIDDEN.map((n) => byName(unit.meshes, n));
   const takenOut = unit.meshes
     .filter((m) => BK_KEYROOM_TAKEN_OUT_IF_PRESENT.includes(m.name) && m.parent)
     .map((m) => ({ mesh: m, parent: m.parent as THREE.Object3D }));
   const slabMesh = byName(unit.meshes, 'keyroom_spiked_slab') as THREE.Mesh;
   const spikesMesh = byName(unit.meshes, 'keyroom_bronze_spikes') as THREE.Mesh;
+  const doorEntryMesh = byName(unit.meshes, 'keyroom_door_entry') as THREE.Mesh;
+  const doorExitMesh = byName(unit.meshes, 'keyroom_door_exit') as THREE.Mesh;
 
   const swaps: Swap[] = [];
-  const swap = (mesh: THREE.Mesh, from: THREE.Mesh): void => {
-    swaps.push({ mesh, geometry: mesh.geometry, material: mesh.material });
-    mesh.geometry = from.geometry;
-    mesh.material = source(materialName(from), from.geometry.getAttribute('color') !== undefined);
+  const swap = (mesh: THREE.Mesh, from: THREE.Mesh, partId?: string): void => {
+    swaps.push({
+      mesh,
+      geometry: mesh.geometry,
+      material: mesh.material,
+      userData: { ...mesh.userData },
+    });
+    mesh.userData = {
+      ...mesh.userData,
+      isStandIn: false,
+      standin: false,
+      blenderMade: true,
+      unit: 'bridge_keyroom',
+      ...(partId ? { partId } : {}),
+    };
+    // Preserve a non-drawing transform proxy material/geometry if mountGildedDoors resolved before loadBridgeKeyroom (Ruling 495a F / 538bg).
+    const curMat = mesh.material;
+    const isNonDrawingProxy =
+      !Array.isArray(curMat) &&
+      curMat.colorWrite === false &&
+      curMat.depthWrite === false &&
+      curMat.transparent === true &&
+      curMat.opacity === 0;
+    if (!isNonDrawingProxy) {
+      mesh.geometry = from.geometry;
+      mesh.material = source(materialName(from), from.geometry.getAttribute('color') !== undefined);
+    }
   };
 
   const added = [shell, frames, pedestal];
@@ -253,6 +337,8 @@ export function applyKeyroomBlender(
   for (const m of hide) m.visible = false;
   swap(slabMesh, slab);
   swap(spikesMesh, spike);
+  swap(doorEntryMesh, doorEntry, 'keyroom.plain-stone-slab-doors-of-the-key-room');
+  swap(doorExitMesh, doorExit, 'keyroom.plain-stone-slab-doors-of-the-key-room');
   for (const a of added) unit.group.add(a);
   for (const t of takenOut) t.parent.remove(t.mesh);
 
@@ -266,6 +352,7 @@ export function applyKeyroomBlender(
       for (const s of swaps) {
         s.mesh.geometry = s.geometry;
         s.mesh.material = s.material;
+        if (s.userData) s.mesh.userData = s.userData;
       }
       hide.forEach((m, i) => {
         m.visible = wasVisible[i];
@@ -297,6 +384,18 @@ export function makeBkMaterial(
   return mat;
 }
 
+export interface BkStoneMapSet {
+  readonly albedo: THREE.Texture;
+  readonly normal: THREE.Texture;
+  readonly orm: THREE.Texture;
+}
+
+export interface BkSharedStoneMaps {
+  readonly blocks: BkStoneMapSet;
+  readonly slab: BkStoneMapSet;
+  readonly release: () => void;
+}
+
 export interface BkLoaded {
   readonly manifest: BkManifest;
   readonly bridge: THREE.Object3D;
@@ -305,40 +404,135 @@ export interface BkLoaded {
   readonly dispose: () => void;
 }
 
+interface SharedStoneCacheEntry {
+  readonly promise: Promise<{ readonly blocks: BkStoneMapSet; readonly slab: BkStoneMapSet }>;
+  refs: number;
+}
+
+const sharedStoneMapsCache = new Map<string, SharedStoneCacheEntry>();
+
+function loadTextureWithProps(
+  texLoader: THREE.TextureLoader,
+  url: string,
+  srgb: boolean,
+  repeat: boolean,
+  isOrm = false,
+): Promise<THREE.Texture> {
+  return texLoader.loadAsync(url).then((tex) => {
+    tex.flipY = false;
+    tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.wrapS = tex.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+    tex.anisotropy = 8;
+    if (isOrm) tex.channel = 0;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/**
+ * Loads the 6 shared 1024x1024 sandstone block & slab PBR maps once per baseUrl and reference-counts
+ * callers so Hall of Pillars and Bridge / Key Room share a single WebGL texture upload (-32.00 MB).
+ */
+export async function loadSharedBridgeKeyroomStoneMaps(
+  baseUrl: string = BK_BASE_URL,
+): Promise<BkSharedStoneMaps> {
+  let entry = sharedStoneMapsCache.get(baseUrl);
+  if (!entry) {
+    const texLoader = new THREE.TextureLoader();
+    const promise = Promise.all([
+      loadTextureWithProps(texLoader, `${baseUrl}/blocks_albedo.png`, true, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/blocks_normal.png`, false, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/blocks_orm.png`, false, true, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/slab_albedo.png`, true, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/slab_normal.png`, false, true),
+      loadTextureWithProps(texLoader, `${baseUrl}/slab_orm.png`, false, true, true),
+    ]).then(([blocksAlbedo, blocksNormal, blocksOrm, slabAlbedo, slabNormal, slabOrm]) => ({
+      blocks: { albedo: blocksAlbedo, normal: blocksNormal, orm: blocksOrm },
+      slab: { albedo: slabAlbedo, normal: slabNormal, orm: slabOrm },
+    }));
+    entry = { promise, refs: 0 };
+    sharedStoneMapsCache.set(baseUrl, entry);
+  }
+
+  entry.refs += 1;
+  let loaded: { readonly blocks: BkStoneMapSet; readonly slab: BkStoneMapSet };
+  try {
+    loaded = await entry.promise;
+  } catch (err) {
+    entry.refs -= 1;
+    if (entry.refs <= 0 && sharedStoneMapsCache.get(baseUrl) === entry) {
+      sharedStoneMapsCache.delete(baseUrl);
+    }
+    throw err;
+  }
+
+  let released = false;
+  return {
+    blocks: loaded.blocks,
+    slab: loaded.slab,
+    release: () => {
+      if (released) return;
+      released = true;
+      entry!.refs -= 1;
+      if (entry!.refs <= 0) {
+        if (sharedStoneMapsCache.get(baseUrl) === entry) {
+          sharedStoneMapsCache.delete(baseUrl);
+        }
+        for (const set of [loaded.blocks, loaded.slab]) {
+          set.albedo.dispose();
+          set.normal.dispose();
+          set.orm.dispose();
+        }
+      }
+    },
+  };
+}
+
 let shared: Promise<BkLoaded> | null = null;
 
 async function loadAll(baseUrl: string): Promise<BkLoaded> {
-  const res = await fetch(`${baseUrl}/manifest.json`);
+  const res = await fetch(resolveHostedAssetUrl(`${baseUrl}/manifest.json`));
   if (!res.ok) throw new Error(`[bridge_keyroom] manifest: ${res.status}`);
   const manifest = (await res.json()) as BkManifest;
 
   const texLoader = new THREE.TextureLoader();
   const gltfLoader = new GLTFLoader();
-  const loadMap = async (file: string, srgb: boolean, repeat: boolean): Promise<THREE.Texture> => {
-    const tex = await texLoader.loadAsync(`${baseUrl}/${file}`);
-    tex.flipY = false;
-    tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    tex.wrapS = tex.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 8;
-    tex.needsUpdate = true;
-    return tex;
-  };
+  const loadMap = (file: string, srgb: boolean, repeat: boolean, isOrm = false): Promise<THREE.Texture> =>
+    loadTextureWithProps(texLoader, `${baseUrl}/${file}`, srgb, repeat, isOrm);
 
   const setNames = Object.keys(manifest.sets);
-  const [bridgeGltf, keyroomGltf, ...setMaps] = await Promise.all([
+  const canShareStoneSets =
+    manifest.sets.blocks?.albedo.file === 'blocks_albedo.png' &&
+    manifest.sets.blocks?.normal.file === 'blocks_normal.png' &&
+    manifest.sets.blocks?.orm.file === 'blocks_orm.png' &&
+    manifest.sets.blocks?.repeat === true &&
+    manifest.sets.slab?.albedo.file === 'slab_albedo.png' &&
+    manifest.sets.slab?.normal.file === 'slab_normal.png' &&
+    manifest.sets.slab?.orm.file === 'slab_orm.png' &&
+    manifest.sets.slab?.repeat === true;
+  const nonSharedSetNames = canShareStoneSets
+    ? setNames.filter((s) => s !== 'blocks' && s !== 'slab')
+    : setNames;
+
+  const [bridgeGltf, keyroomGltf, sharedStone, ...otherSetMaps] = await Promise.all([
     gltfLoader.loadAsync(`${baseUrl}/${manifest.models.bridge.file}`),
     gltfLoader.loadAsync(`${baseUrl}/${manifest.models.keyroom.file}`),
-    ...setNames.map(async (s) => {
+    canShareStoneSets ? loadSharedBridgeKeyroomStoneMaps(baseUrl) : Promise.resolve(null),
+    ...nonSharedSetNames.map(async (s) => {
       const d = manifest.sets[s];
       const [albedo, normal, orm] = await Promise.all([
         loadMap(d.albedo.file, true, d.repeat),
         loadMap(d.normal.file, false, d.repeat),
-        loadMap(d.orm.file, false, d.repeat),
+        loadMap(d.orm.file, false, d.repeat, true),
       ]);
       return { albedo, normal, orm };
     }),
   ]);
-  const maps = new Map(setNames.map((s, i) => [s, setMaps[i]]));
+  const maps = new Map<string, BkStoneMapSet>(nonSharedSetNames.map((s, i) => [s, otherSetMaps[i]]));
+  if (sharedStone) {
+    maps.set('blocks', sharedStone.blocks);
+    maps.set('slab', sharedStone.slab);
+  }
 
   const made = new Map<string, THREE.MeshStandardMaterial>();
   const material: BkMaterialSource = (name, hasVertexColour) => {
@@ -362,7 +556,10 @@ async function loadAll(baseUrl: string): Promise<BkLoaded> {
     material,
     dispose: () => {
       for (const m of made.values()) m.dispose();
-      for (const m of maps.values()) {
+      sharedStone?.release();
+      for (const s of nonSharedSetNames) {
+        const m = maps.get(s);
+        if (!m) continue;
         m.albedo.dispose();
         m.normal.dispose();
         m.orm.dispose();

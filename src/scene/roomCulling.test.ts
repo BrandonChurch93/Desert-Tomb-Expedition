@@ -3,17 +3,27 @@ import * as THREE from 'three';
 import * as exterior from '../world/exterior/horizonLoader';
 import {
   applyRoomVisibility,
+  computeEyeDoorwayChainCoveragePct,
   computeRoomVisibility,
   createRoomCullStack,
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
   CULL_ROOM_IDS,
+  HEADSET_FAR_ROOM_BLOCKER_HEX,
+  HEADSET_FAR_ROOM_BLOCKER_Z,
+  HEADSET_FAR_ROOM_CULL_ROOMS,
+  HEADSET_FAR_ROOM_HIDE_PCT,
+  HEADSET_FAR_ROOM_SHOW_PCT,
+  isGalleryVisibleFromCamera,
   OUTDOOR_VISIBILITY,
+  parseFarRoomCullSwitch,
+  resetHeadsetFarRoomCullState,
   ROOM_MARGIN_M,
   passesGates,
   ROOM_VISIBILITY,
   roomsAtPosition,
   setSubtreeDrawn,
+  setSubtreeForeignShadowExcluded,
   type CullGates,
   type CullRoomId,
   type CullVec3,
@@ -345,6 +355,23 @@ describe('room culling: shut doors', () => {
     expect(atFar).toContain('pillars');
     expect(atFar).toContain('bridge');
   });
+
+  it('localRoomOnly restricts visibility to the room(s) the eye stands in', () => {
+    const inGallery = computeRoomVisibility(centreOf('gallery'), { localRoomOnly: true });
+    expect(inGallery.zone).toBe('rooms');
+    expect(inGallery.standingIn).toEqual(['gallery']);
+    expect(inGallery.visible).toEqual(['gallery']);
+
+    const inBurial = computeRoomVisibility(centreOf('burial'), { localRoomOnly: true });
+    expect(inBurial.zone).toBe('rooms');
+    expect(inBurial.standingIn).toEqual(['burial']);
+    expect(inBurial.visible).toEqual(['burial']);
+
+    // Without localRoomOnly, gallery still sees the full open axis
+    const openGallery = computeRoomVisibility(centreOf('gallery'), {});
+    expect(openGallery.visible).toContain('keyroom');
+    expect(openGallery.visible).toContain('pillars');
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -501,3 +528,264 @@ describe('room culling: counts before and after (code-built scene)', () => {
     scene.dispose();
   });
 });
+
+describe('room culling: Gallery doorway-portal visibility & foreign shadow-map exclusion (Ruling 513e)', () => {
+  function makeCamera(pos: CullVec3, lookAt: CullVec3, vfovDeg = 60, aspect = 16 / 9): THREE.PerspectiveCamera {
+    const cam = new THREE.PerspectiveCamera(vfovDeg, aspect, 0.05, 360);
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+    cam.updateMatrixWorld(true);
+    cam.updateProjectionMatrix();
+    return cam;
+  }
+
+  it('culls Gallery from Burial when looking away from the doorway, and draws it when looking back through the doorway', () => {
+    const burialTestCam = makeCamera(BURIAL_TEST_CAMERA.p, BURIAL_TEST_CAMERA.lookAt, BURIAL_TEST_CAMERA.vfovDeg);
+    expect(isGalleryVisibleFromCamera(burialTestCam)).toBe(false);
+    expect(computeRoomVisibility(BURIAL_TEST_CAMERA.p, {}, burialTestCam).visible).not.toContain('gallery');
+
+    // Escape start in Burial looking at sarcophagus (-z): Gallery is behind camera -> culled
+    const escapeStartPos: CullVec3 = [-1.312, -1.35, -111.125];
+    const escapeStartCam = makeCamera(escapeStartPos, [0, -2.5, -112.0]);
+    expect(isGalleryVisibleFromCamera(escapeStartCam)).toBe(false);
+    expect(computeRoomVisibility(escapeStartPos, {}, escapeStartCam).visible).not.toContain('gallery');
+
+    // Turning back toward Gallery doorway (+z) from Burial: Gallery MUST be drawn
+    const lookingBackCam = makeCamera(escapeStartPos, [0, -2.2, -104.5]);
+    expect(isGalleryVisibleFromCamera(lookingBackCam)).toBe(true);
+    expect(computeRoomVisibility(escapeStartPos, {}, lookingBackCam).visible).toContain('gallery');
+
+    // Standing inside Gallery looking north into Burial (BURIAL_WALKER_CAMERA): Gallery stays drawn
+    const walkerCam = makeCamera(BURIAL_WALKER_CAMERA.p, BURIAL_WALKER_CAMERA.lookAt, BURIAL_WALKER_CAMERA.vfovDeg);
+    expect(isGalleryVisibleFromCamera(walkerCam)).toBe(true);
+    expect(computeRoomVisibility(BURIAL_WALKER_CAMERA.p, {}, walkerCam).visible).toContain('gallery');
+  });
+
+  it('culls Gallery from Key Room when looking away or exit slab is shut, and draws it when looking through the open doorway', () => {
+    const krPos: CullVec3 = [0, -1.85, -68.0];
+    const lookNorth = makeCamera(krPos, [0, -2.0, -75.0]);
+    expect(isGalleryVisibleFromCamera(lookNorth, {})).toBe(true);
+    expect(isGalleryVisibleFromCamera(lookNorth, { keyRoomExitShut: true })).toBe(false);
+    expect(computeRoomVisibility(krPos, { keyRoomExitShut: true }, lookNorth).visible).not.toContain('gallery');
+
+    const lookSouth = makeCamera(krPos, [0, -1.85, -60.0]);
+    expect(isGalleryVisibleFromCamera(lookSouth, {})).toBe(false);
+    expect(computeRoomVisibility(krPos, {}, lookSouth).visible).not.toContain('gallery');
+  });
+
+  it('culls Gallery from Bridge when the doorway chain does not align in view, and draws it when aligned through open doors', () => {
+    // Straight down the centre axis from Bridge: both bridge->keyroom and keyroom->gallery align
+    const centerBridge: CullVec3 = [0, -1.85, -59.0];
+    const lookGallery = makeCamera(centerBridge, [0, -2.0, -75.0]);
+    expect(isGalleryVisibleFromCamera(lookGallery, {})).toBe(true);
+    expect(isGalleryVisibleFromCamera(lookGallery, { keyRoomEntryShut: true })).toBe(false);
+    expect(isGalleryVisibleFromCamera(lookGallery, { keyRoomExitShut: true })).toBe(false);
+
+    // Off-axis in Bridge looking at side wall or back toward Pillars: Gallery cannot be seen
+    const lookBack = makeCamera(centerBridge, [0, -1.85, -50.0]);
+    expect(isGalleryVisibleFromCamera(lookBack, {})).toBe(false);
+
+    // Far to the side near the north end of Bridge: rays through bridge->keyroom (z=-65) miss keyroom->gallery (z=-70)
+    const sideBridge: CullVec3 = [2.4, -1.85, -62.0];
+    const lookSkew = makeCamera(sideBridge, [0, -2.2, -65.5], 45);
+    expect(isGalleryVisibleFromCamera(lookSkew, {})).toBe(false);
+  });
+
+  it('prevents Gallery meshes from rendering into foreign shadow maps and restores castShadow when culling is disabled', () => {
+    const galleryGroup = new THREE.Group();
+    const meshA = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    meshA.castShadow = true;
+    const meshB = new THREE.Mesh(meshA.geometry, meshA.material);
+    meshB.castShadow = false;
+    galleryGroup.add(meshA, meshB);
+
+    const groups = { gallery: galleryGroup };
+    const insideGallery: CullVec3 = [0, -1.85, -80.0];
+    applyRoomVisibility(groups, insideGallery, true);
+    expect(meshA.castShadow).toBe(false);
+    expect(meshB.castShadow).toBe(false);
+
+    // Late-mounted mesh with castShadow=true is also excluded on the next apply
+    const late = new THREE.Mesh(meshA.geometry, meshA.material);
+    late.castShadow = true;
+    galleryGroup.add(late);
+    expect(setSubtreeForeignShadowExcluded(galleryGroup, true)).toBe(1);
+    expect(late.castShadow).toBe(false);
+
+    // Disabling culling restores original castShadow flags
+    applyRoomVisibility(groups, insideGallery, false);
+    expect(meshA.castShadow).toBe(true);
+    expect(late.castShadow).toBe(true);
+    expect(meshB.castShadow).toBe(false);
+
+    meshA.geometry.dispose();
+    (meshA.material as THREE.Material).dispose();
+  });
+});
+
+describe('headset Burial-escape far-room cull and light blocker (Rulings 538ge / 538gl)', () => {
+  function makeStereoEye(
+    pos: CullVec3,
+    target: CullVec3,
+    fovDeg: number,
+    aspect = 640 / 720,
+    offCenterX = 0,
+    offCenterY = 0,
+  ): THREE.PerspectiveCamera {
+    const cam = new THREE.PerspectiveCamera(fovDeg, aspect, 0.05, 500);
+    cam.position.set(pos[0], pos[1], pos[2]);
+    cam.lookAt(target[0], target[1], target[2]);
+    cam.updateMatrixWorld(true);
+    cam.updateProjectionMatrix();
+    if (offCenterX !== 0 || offCenterY !== 0) {
+      cam.projectionMatrix.elements[8] = offCenterX;
+      cam.projectionMatrix.elements[9] = offCenterY;
+    }
+    return cam;
+  }
+
+  it('parses ?farRoomCull=0|false|off off-switch, default ON', () => {
+    expect(parseFarRoomCullSwitch('')).toBe(true);
+    expect(parseFarRoomCullSwitch('?mode=live')).toBe(true);
+    expect(parseFarRoomCullSwitch('?farRoomCull=1')).toBe(true);
+    expect(parseFarRoomCullSwitch('?farRoomCull=true')).toBe(true);
+    expect(parseFarRoomCullSwitch('?farRoomCull=0')).toBe(false);
+    expect(parseFarRoomCullSwitch('?farRoomCull=false')).toBe(false);
+    expect(parseFarRoomCullSwitch('?farRoomCull=FALSE')).toBe(false);
+    expect(parseFarRoomCullSwitch('?farRoomCull=off')).toBe(false);
+  });
+
+  it('hides keyroom/bridge/pillars/ramp when coverage <= 0.05% in BOTH eyes and never hides gallery or burial', () => {
+    resetHeadsetFarRoomCullState();
+    const pos: CullVec3 = [-1.2548, -1.9, -110.9614];
+    const left = makeStereoEye([pos[0] - 0.032, pos[1], pos[2]], [pos[0] - 0.032, pos[1], -70.2], 96, 640 / 720, 0.08, 0);
+    const right = makeStereoEye([pos[0] + 0.032, pos[1], pos[2]], [pos[0] + 0.032, pos[1], -70.2], 96, 640 / 720, -0.08, 0);
+
+    for (const room of HEADSET_FAR_ROOM_CULL_ROOMS) {
+      expect(computeEyeDoorwayChainCoveragePct(room as 'keyroom', left)).toBeLessThanOrEqual(HEADSET_FAR_ROOM_HIDE_PCT);
+      expect(computeEyeDoorwayChainCoveragePct(room as 'keyroom', right)).toBeLessThanOrEqual(HEADSET_FAR_ROOM_HIDE_PCT);
+    }
+    const vis = computeRoomVisibility(pos, { headsetBurialEscapeEyes: [left, right] });
+    expect(vis.visible).toEqual(['gallery', 'burial']);
+    expect(vis.headsetFarRoomsHidden).toEqual(['keyroom', 'bridge', 'pillars', 'ramp']);
+    expect(vis.headsetKeyroomBlockerVisible).toBe(true);
+  });
+
+  it('respects the 0.05% to 0.08% hysteresis band and the both-eyes rule', () => {
+    resetHeadsetFarRoomCullState();
+    const pos: CullVec3 = [0, -1.9, -105.5];
+    // Find a narrow FOV whose keyroom coverage sits cleanly inside (0.05%, 0.08%)
+    // At z = -105.5 looking straight at z = -70.2 (~35.3 m away), doorway 7->6 is ~1.0x2.0m
+    // With fov = 110 deg -> coverage ~0.04% (<= 0.05%); fov = 72 deg -> coverage ~0.065% (in band); fov = 45 deg -> >= 0.08%
+    const findFovForRange = (lo: number, hi: number): number => {
+      for (let fov = 20; fov <= 140; fov += 0.5) {
+        const c = makeStereoEye(pos, [0, -2.5, -70.2], fov, 640 / 720);
+        const cov = computeEyeDoorwayChainCoveragePct('keyroom', c);
+        if (cov > lo && cov < hi) return fov;
+      }
+      throw new Error(`No fov found in (${lo}, ${hi})`);
+    };
+    const fovLow = findFovForRange(0.01, HEADSET_FAR_ROOM_HIDE_PCT - 0.005);
+    const fovBand = findFovForRange(HEADSET_FAR_ROOM_HIDE_PCT + 0.005, HEADSET_FAR_ROOM_SHOW_PCT - 0.005);
+    const fovHigh = findFovForRange(HEADSET_FAR_ROOM_SHOW_PCT + 0.01, 0.5);
+
+    const eyeLow = makeStereoEye(pos, [0, -2.5, -70.2], fovLow);
+    const eyeBand = makeStereoEye(pos, [0, -2.5, -70.2], fovBand);
+    const eyeHigh = makeStereoEye(pos, [0, -2.5, -70.2], fovHigh);
+
+    // 1. Both-eyes rule: one eye <= 0.05% and the other in (0.05%, 0.08%) must NOT hide initially
+    const v1 = computeRoomVisibility(pos, { headsetBurialEscapeEyes: [eyeLow, eyeBand] });
+    expect(v1.visible).toContain('keyroom');
+    expect(v1.headsetKeyroomBlockerVisible).toBeFalsy();
+
+    // 2. Both eyes <= 0.05% -> hides keyroom and shows blocker
+    const v2 = computeRoomVisibility(pos, { headsetBurialEscapeEyes: [eyeLow, eyeLow] });
+    expect(v2.visible).not.toContain('keyroom');
+    expect(v2.headsetKeyroomBlockerVisible).toBe(true);
+
+    // 3. Inside (0.05%, 0.08%) band -> stays hidden (hysteresis prevents flicker)
+    const v3 = computeRoomVisibility(pos, { headsetBurialEscapeEyes: [eyeBand, eyeBand] });
+    expect(v3.visible).not.toContain('keyroom');
+    expect(v3.headsetKeyroomBlockerVisible).toBe(true);
+
+    // 4. Either eye >= 0.08% -> unhides immediately and hides blocker
+    const v4 = computeRoomVisibility(pos, { headsetBurialEscapeEyes: [eyeLow, eyeHigh] });
+    expect(v4.visible).toContain('keyroom');
+    expect(v4.headsetKeyroomBlockerVisible).toBeFalsy();
+  });
+
+  it('uses each eye projection matrix off-centre terms (not hard-coded symmetric FOV)', () => {
+    const pos: CullVec3 = [0, -1.9, -108.0];
+    const centered = makeStereoEye(pos, [0, -2.5, -70.2], 60, 640 / 720, 0, 0);
+    const shiftedOut = makeStereoEye(pos, [0, -2.5, -70.2], 60, 640 / 720, 2.5, 0);
+    expect(computeEyeDoorwayChainCoveragePct('keyroom', centered)).toBeGreaterThan(0);
+    expect(computeEyeDoorwayChainCoveragePct('keyroom', shiftedOut)).toBe(0);
+  });
+
+  it('unhides all rooms and hides the blocker on the first frame outside Burial, and never activates on desktop', () => {
+    resetHeadsetFarRoomCullState();
+    const inBurial: CullVec3 = [-1.2548, -1.9, -110.9614];
+    const inGallery: CullVec3 = [0, -1.9, -103.65];
+    const left = makeStereoEye(inBurial, [-1.2548, -1.9, -70.2], 96);
+    const right = makeStereoEye(inBurial, [-1.2548, -1.9, -70.2], 96);
+
+    const blocker = { visible: false };
+    const groups: Partial<Record<CullRoomId, THREE.Group>> = {};
+    for (const id of CULL_ROOM_IDS) groups[id] = new THREE.Group();
+
+    // Desktop (no headsetBurialEscapeEyes): untouched, blocker stays hidden
+    const vDesk = applyRoomVisibility(groups, inBurial, true, {}, left, blocker);
+    expect(vDesk.visible).toContain('keyroom');
+    expect(blocker.visible).toBe(false);
+
+    // Headset inside Burial: hides far rooms and shows blocker
+    const vCut = applyRoomVisibility(groups, inBurial, true, { headsetBurialEscapeEyes: [left, right] }, left, blocker);
+    expect(vCut.visible).toEqual(['gallery', 'burial']);
+    expect(blocker.visible).toBe(true);
+
+    // First frame outside Burial (Gallery): immediately restores all rooms and hides blocker
+    const leftOut = makeStereoEye(inGallery, [0, -1.9, -70.2], 96);
+    const rightOut = makeStereoEye(inGallery, [0, -1.9, -70.2], 96);
+    const vOut = applyRoomVisibility(
+      groups,
+      inGallery,
+      true,
+      { headsetBurialEscapeEyes: [leftOut, rightOut] },
+      leftOut,
+      blocker,
+    );
+    expect(vOut.visible).toContain('keyroom');
+    expect(vOut.visible).toContain('ramp');
+    expect(blocker.visible).toBe(false);
+  });
+
+  it('BlockoutScene mounts the unlit 0x0a0908 light blocker at z = -70.2, hidden on desktop and shown only when keyroom is cut', () => {
+    resetHeadsetFarRoomCullState();
+    const scene = new BlockoutScene(1);
+    const blocker = scene.farDoorwayBlocker;
+    expect(blocker.name).toBe('burial_far_doorway_blocker');
+    expect(blocker.position.z).toBe(HEADSET_FAR_ROOM_BLOCKER_Z);
+    expect(blocker.material.color.getHex()).toBe(HEADSET_FAR_ROOM_BLOCKER_HEX);
+    expect(blocker.userData.partId).toBe('burial.far-doorway-blocker');
+    expect(blocker.visible).toBe(false);
+
+    const inBurial: CullVec3 = [-1.2548, -1.9, -110.9614];
+    const left = makeStereoEye(inBurial, [-1.2548, -1.9, -70.2], 96);
+    const right = makeStereoEye(inBurial, [-1.2548, -1.9, -70.2], 96);
+
+    // Desktop call -> blocker stays hidden
+    scene.applyRoomCulling(inBurial, true, {}, left);
+    expect(blocker.visible).toBe(false);
+
+    // Headset cut call -> blocker shown
+    scene.applyRoomCulling(inBurial, true, { headsetBurialEscapeEyes: [left, right] }, left);
+    expect(blocker.visible).toBe(true);
+
+    // Disabled culling (?farRoomCull=0 or cull=off) -> blocker hidden
+    scene.applyRoomCulling(inBurial, false, { headsetBurialEscapeEyes: [left, right] }, left);
+    expect(blocker.visible).toBe(false);
+
+    scene.dispose();
+  });
+});
+

@@ -1,0 +1,11 @@
+{
+  "asset": "gallery.soot-arc",
+  "generator": "pipeline/blender/gallery/build_soot_arc_map.py",
+  "blender_version": "4.5.17 LTS",
+  "engine": "CYCLES",
+  "file": "soot_arc_rgba.png",
+  "width": 256,
+  "height": 256,
+  "bytes": 36649,
+  "sha256": "22504d5ba76e008576176303107215ca1a8619e6ad953afb678666adc24bd8d8"
+}

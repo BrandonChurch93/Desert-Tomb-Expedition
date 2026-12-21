@@ -37,7 +37,10 @@ export interface BurialMaterials {
   readonly dispose: () => void;
 }
 
-export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterials {
+export function createBurialMaterials(
+  atlas: BurialTextureAtlas,
+  fireLitUniform: { value: number } = { value: 0 },
+): BurialMaterials {
   const goldWall = new THREE.MeshStandardMaterial({
     name: 'burial_gold_wall',
     map: atlas.goldWall.map,
@@ -173,8 +176,12 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
 
   const canopicAlabaster = new THREE.MeshStandardMaterial({
     name: 'burial_canopic_alabaster',
-    color: 0xd6c6a5,
-    roughness: 0.38,
+    map: atlas.hieroglyphStone.map,
+    roughnessMap: atlas.hieroglyphStone.roughnessMap,
+    bumpMap: atlas.hieroglyphStone.bumpMap,
+    bumpScale: 0.055,
+    color: 0x8e7959,
+    roughness: 0.78,
     metalness: 0.04,
   });
 
@@ -183,23 +190,184 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
     map: atlas.agedWood.map,
     roughnessMap: atlas.agedWood.roughnessMap,
     bumpMap: atlas.agedWood.bumpMap,
-    bumpScale: 0.03,
-    roughness: 0.88,
-    metalness: 0.04,
+    bumpScale: 0.036,
+    color: 0x987450,
+    roughness: 0.62,
+    metalness: 0.08,
   });
+  chestWood.onBeforeCompile = (shader) => {
+    shader.uniforms.uBurialChestFireLit = fireLitUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vChestWorldPos;
+varying vec3 vChestWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vChestWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+vChestWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vChestWorldPos;
+varying vec3 vChestWorldNormal;
+uniform float uBurialChestFireLit;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Oiled ancient cedar horizontal plank joinery, floor contact darkening, and warm bevel sheen (T81)
+        float _cwPlank = smoothstep( 0.86, 0.99, abs( sin( vChestWorldPos.y * 28.0 ) ) );
+        float _cwFloorAo = mix( 0.52, 1.0, smoothstep( -3.50, -3.12, vChestWorldPos.y ) );
+        float _cwInward = clamp( -vChestWorldNormal.x * sign( vChestWorldPos.x ), 0.0, 1.0 );
+        float _cwLid = clamp( vChestWorldNormal.y, 0.0, 1.0 );
+        float _cwWarmth = 1.0 + 0.16 * _cwLid + 0.12 * _cwInward - 0.32 * _cwPlank;
+        diffuseColor.rgb *= vec3( 1.04, 0.98, 0.88 ) * _cwFloorAo * max( _cwWarmth, 0.38 );`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        float _cwRPlank = smoothstep( 0.86, 0.99, abs( sin( vChestWorldPos.y * 28.0 ) ) );
+        float _cwRLid = clamp( vChestWorldNormal.y, 0.0, 1.0 );
+        roughnessFactor = clamp( roughnessFactor - 0.10 * _cwRLid + 0.18 * _cwRPlank, 0.36, 0.92 );`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        if ( uBurialChestFireLit > 0.001 ) {
+          // Warm brazier & gold-wall firelight bounce lifting far-corner treasure chests out of deep shadow pockets (Re-Judge 210 Gap #2 / T172)
+          float _cwH = clamp( ( vChestWorldPos.y + 3.48 ) * 1.45, 0.0, 1.0 );
+          float _cwFront = clamp( vChestWorldNormal.z, 0.0, 1.0 );
+          float _cwIn = clamp( -vChestWorldNormal.x * sign( vChestWorldPos.x ), 0.0, 1.0 );
+          float _cwTop = clamp( vChestWorldNormal.y, 0.0, 1.0 );
+          float _cwF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
+          float _cwRim = _cwF1 * _cwF1 * _cwF1;
+          float _cwBounce = ( 0.42 + 0.52 * _cwFront + 0.48 * _cwIn + 0.60 * _cwTop ) * ( 0.28 + 0.72 * _cwH );
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( 1.05, 0.48, 0.13 ) * _cwBounce * uBurialChestFireLit;
+          reflectedLight.indirectSpecular += vec3( 0.22, 0.10, 0.028 ) * ( 0.25 * _cwTop + 0.75 * _cwRim ) * _cwH * uBurialChestFireLit;
+        }`,
+      );
+  };
+  chestWood.customProgramCacheKey = () => 'burial.chestWood.polish.v1';
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'burial_patinated_bronze',
-    color: 0x735937,
-    roughness: 0.42,
-    metalness: 0.8,
+    map: atlas.goldWall.map,
+    bumpMap: atlas.goldWall.bumpMap,
+    bumpScale: 0.018,
+    roughnessMap: atlas.goldWall.roughnessMap,
+    color: 0xdcc084,
+    roughness: 0.40,
+    metalness: 0.62,
   });
+  patinatedBronze.onBeforeCompile = (shader) => {
+    shader.uniforms.uBurialChestFireLit = fireLitUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBronzeWorldPos;
+varying vec3 vBronzeWorldNormal;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vBronzeWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+vBronzeWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vBronzeWorldPos;
+varying vec3 vBronzeWorldNormal;
+uniform float uBurialChestFireLit;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Shift patinated bronze from reddish tint toward aged antique olive-brass & chase the sarcophagus lock escutcheon (T78)
+        diffuseColor.rgb *= vec3( 0.96, 1.03, 0.90 );
+        float _bLockZone = step( abs( vBronzeWorldPos.x ), 0.11 ) * step( abs( vBronzeWorldPos.z + 108.85 ), 0.06 );
+        if ( _bLockZone > 0.5 ) {
+          vec2 _lp = vec2( vBronzeWorldPos.x, vBronzeWorldPos.y + 2.562 );
+          float _boxD = max( abs( _lp.x ), abs( _lp.y ) );
+          // Beveled outer molding gleam + recessed inner border patina groove
+          float _bevelRim = smoothstep( 0.064, 0.075, _boxD );
+          float _frameGroove = smoothstep( 0.056, 0.063, _boxD ) * ( 1.0 - smoothstep( 0.064, 0.070, _boxD ) );
+          // Circular boss collar crevice & burnished ring
+          float _bossR = length( _lp - vec2( 0.0, 0.006 ) );
+          float _bossGroove = smoothstep( 0.029, 0.035, _bossR ) * ( 1.0 - smoothstep( 0.036, 0.043, _bossR ) );
+          float _bossRim = smoothstep( 0.020, 0.026, _bossR ) * ( 1.0 - smoothstep( 0.027, 0.032, _bossR ) );
+          // Four corner chased rivets
+          float _rivetD = length( abs( _lp ) - vec2( 0.047, 0.047 ) );
+          float _rivetHi = 1.0 - smoothstep( 0.005, 0.009, _rivetD );
+          float _rivetRing = smoothstep( 0.008, 0.011, _rivetD ) * ( 1.0 - smoothstep( 0.011, 0.015, _rivetD ) );
+          // Recessed dark keyhole bore + tapered slot on the front face of the boss
+          float _frontBoss = smoothstep( -108.828, -108.822, vBronzeWorldPos.z );
+          float _khBore = 1.0 - smoothstep( 0.007, 0.010, length( _lp - vec2( 0.0, 0.011 ) ) );
+          float _khHalfW = mix( 0.0038, 0.0062, smoothstep( 0.010, -0.013, _lp.y ) );
+          float _khSlot = ( 1.0 - smoothstep( _khHalfW, _khHalfW + 0.0022, abs( _lp.x ) ) )
+                        * smoothstep( -0.015, -0.012, _lp.y )
+                        * ( 1.0 - smoothstep( 0.009, 0.012, _lp.y ) );
+          float _keyhole = _frontBoss * max( _khBore, _khSlot );
+          // Deep chased antique dark-bronze field with burnished antique-gold bevel rim, circular boss ring & corner rivets (T78 / T137)
+          float _lPat = 0.5 + 0.5 * ( sin( _lp.x * 165.0 + _lp.y * 120.0 ) * cos( _lp.y * 185.0 - _lp.x * 110.0 ) );
+          float _lockHi = clamp( _bevelRim * 0.90 + _bossRim * 1.05 + _rivetHi * 0.85, 0.0, 1.0 );
+          float _lockGroove = clamp( _frameGroove * 0.74 + _bossGroove * 0.70 + _rivetRing * 0.52, 0.0, 0.84 );
+          vec3 _lockTone = mix( vec3( 0.58, 0.52, 0.36 ), vec3( 1.02, 0.86, 0.50 ), _lockHi );
+          diffuseColor.rgb *= _lockTone * ( 0.84 + 0.28 * _lPat ) * ( 1.0 - _lockGroove );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.012, 0.009, 0.006 ), _keyhole );
+        }`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+        float _bRLock = step( abs( vBronzeWorldPos.x ), 0.11 ) * step( abs( vBronzeWorldPos.z + 108.85 ), 0.06 );
+        if ( _bRLock > 0.5 ) {
+          vec2 _rlp = vec2( vBronzeWorldPos.x, vBronzeWorldPos.y + 2.562 );
+          float _rFront = smoothstep( -108.828, -108.822, vBronzeWorldPos.z );
+          float _rBore = 1.0 - smoothstep( 0.007, 0.010, length( _rlp - vec2( 0.0, 0.011 ) ) );
+          float _rHalfW = mix( 0.0038, 0.0062, smoothstep( 0.010, -0.013, _rlp.y ) );
+          float _rSlot = ( 1.0 - smoothstep( _rHalfW, _rHalfW + 0.0022, abs( _rlp.x ) ) )
+                       * smoothstep( -0.015, -0.012, _rlp.y )
+                       * ( 1.0 - smoothstep( 0.009, 0.012, _rlp.y ) );
+          float _rKh = _rFront * max( _rBore, _rSlot );
+          roughnessFactor = mix( clamp( roughnessFactor * 0.88, 0.24, 0.85 ), 0.96, _rKh );
+        }`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        if ( uBurialChestFireLit > 0.001 && abs( vBronzeWorldPos.x ) > 1.85 && vBronzeWorldPos.y < -2.42 ) {
+          // Tasteful warm antique-bronze brazier bounce on far-corner chest straps, clasps & low platters (Re-Judge 210 Gap #2 / T172)
+          float _brH = clamp( ( vBronzeWorldPos.y + 3.48 ) * 1.45, 0.0, 1.0 ) * clamp( ( -2.42 - vBronzeWorldPos.y ) * 6.0, 0.0, 1.0 );
+          float _brFront = clamp( vBronzeWorldNormal.z, 0.0, 1.0 );
+          float _brIn = clamp( -vBronzeWorldNormal.x * sign( vBronzeWorldPos.x ), 0.0, 1.0 );
+          float _brTop = clamp( vBronzeWorldNormal.y, 0.0, 1.0 );
+          float _brF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
+          float _brRim = _brF1 * _brF1;
+          float _brGlow = ( 0.30 + 0.38 * _brFront + 0.36 * _brIn + 0.44 * _brTop ) * ( 0.25 + 0.75 * _brH );
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( 0.14, 0.068, 0.018 ) * _brGlow * uBurialChestFireLit;
+          reflectedLight.indirectSpecular += vec3( 0.16, 0.082, 0.022 ) * ( 0.22 * _brTop + 0.24 * _brFront + 0.65 * _brRim ) * _brH * uBurialChestFireLit;
+        }`,
+      );
+  };
+  patinatedBronze.customProgramCacheKey = () => 'burial.patinatedBronze.polish.v1';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'burial_forged_iron',
-    color: 0x242220,
-    roughness: 0.56,
-    metalness: 0.84,
+    map: atlas.goldWall.map,
+    bumpMap: atlas.goldWall.bumpMap,
+    bumpScale: 0.025,
+    color: 0x7c6244,
+    roughness: 0.50,
+    metalness: 0.48,
   });
 
   const agedLinen = new THREE.MeshStandardMaterial({
@@ -231,20 +399,128 @@ export function createBurialMaterials(atlas: BurialTextureAtlas): BurialMaterial
 
   const oilBasin = new THREE.MeshStandardMaterial({
     name: 'burial_oil_basin',
-    color: 0x120e0c,
-    roughness: 0.25,
-    metalness: 0.12,
+    color: 0x0e0a08,
+    roughness: 0.16,
+    metalness: 0.18,
   });
+  // Glistening dark liquid temple-oil pool with meniscus edge darkening, zero-trig capillary ripples, and fire-gated flame reflections (T174)
+  oilBasin.customProgramCacheKey = () => 'burial.oilBasin.liquidPool.v2';
+  oilBasin.onBeforeCompile = (shader) => {
+    if (fireLitUniform) {
+      shader.uniforms.uBurialOilFireLit = fireLitUniform;
+    } else {
+      shader.uniforms.uBurialOilFireLit = { value: 0 };
+    }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOilWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvOilWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vOilWorldPos;
+uniform float uBurialOilFireLit;
+float oilTri(float x) { return abs(fract(x) * 2.0 - 1.0); }
+float oilRipple(vec2 p) {
+  float a = oilTri(p.x * 1.37 + p.y * 0.61) * oilTri(p.y * 1.13 - p.x * 0.43);
+  float b = oilTri(p.x * 2.91 - p.y * 1.73 + 0.37) * oilTri(p.y * 2.47 + p.x * 1.19 + 0.19);
+  return a * 0.62 + b * 0.38;
+}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+  float oilIsFront = step(-109.5, vOilWorldPos.z);
+  float oilWallDist = mix(
+    abs(vOilWorldPos.z + 112.25) / 0.16,
+    abs(abs(vOilWorldPos.x) - 0.812) / 0.16,
+    oilIsFront
+  );
+  float oilEndDist = oilIsFront * smoothstep(0.70, 0.91, abs(vOilWorldPos.z + 106.5));
+  float oilEdge = clamp(max(oilWallDist, oilEndDist), 0.0, 1.0);
+  float oilMeniscus = smoothstep(0.42, 0.98, oilEdge);
+  float oilWave = oilRipple(vOilWorldPos.xz * vec2(7.5, 4.2));
+  // Deepen crude bitumen pool toward the charred curb meniscus
+  diffuseColor.rgb *= mix(0.85 + 0.30 * oilWave, 0.28, oilMeniscus);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+  float oilWaveR = oilRipple(vOilWorldPos.xz * vec2(7.5, 4.2));
+  // Glossy liquid oil crests with slightly duller soot-filmed meniscus at trough walls
+  float oilEdgeR = mix(
+    abs(vOilWorldPos.z + 112.25) / 0.16,
+    abs(abs(vOilWorldPos.x) - 0.812) / 0.16,
+    step(-109.5, vOilWorldPos.z)
+  );
+  roughnessFactor = clamp(mix(0.08, 0.24, 1.0 - oilWaveR) + 0.22 * smoothstep(0.55, 1.0, oilEdgeR), 0.06, 0.55);`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `if (uBurialOilFireLit > 0.001) {
+    float oFront = step(-109.5, vOilWorldPos.z);
+    float oEdge = clamp(mix(
+      abs(vOilWorldPos.z + 112.25) / 0.16,
+      abs(abs(vOilWorldPos.x) - 0.812) / 0.16,
+      oFront
+    ), 0.0, 1.0);
+    float oEnd = oFront * clamp((abs(vOilWorldPos.z + 106.5) - 0.68) * 4.3478, 0.0, 1.0);
+    float oCore = 1.0 - clamp((max(oEdge, oEnd) - 0.18) * 1.2821, 0.0, 1.0);
+    float oRip1 = oilRipple(vOilWorldPos.xz * vec2(8.5, 5.1));
+    float oRip2 = oilRipple(vOilWorldPos.xz * vec2(15.2, 9.7) + vec2(0.41, 0.27));
+    float oCrest = clamp((oRip1 * 0.65 + oRip2 * 0.35 - 0.32) * 2.0, 0.0, 1.0);
+    float oSpark = clamp((oRip2 - 0.62) * 3.3333, 0.0, 1.0);
+    // Longitudinal pools matching burning flame tongues along the channel
+    float oTongue = 0.55 + 0.45 * oilTri(vOilWorldPos.z * 2.6 + oRip1 * 0.55);
+    vec3 oView = normalize(cameraPosition - vOilWorldPos);
+    float oG1 = clamp(1.0 - max(oView.y, 0.0), 0.0, 1.0);
+    float oGraz = oG1 * oG1;
+    float oRefl = oCore * oTongue * (0.28 + 0.72 * oCrest) * (0.65 + 0.75 * oGraz);
+    // Deep charred bitumen absorption at wall meniscus + molten amber-gold flame reflections on liquid crests
+    gl_FragColor.rgb *= mix(0.62, 0.26, clamp((oEdge - 0.35) * 1.6667, 0.0, 1.0));
+    gl_FragColor.rgb += uBurialOilFireLit * (
+      vec3(0.48, 0.19, 0.035) * oRefl +
+      vec3(0.95, 0.54, 0.14) * oCore * oSpark * oGraz * 0.55
+    );
+  }
+  #include <tonemapping_fragment>`,
+      );
+  };
 
   const sandVentTrickle = new THREE.MeshStandardMaterial({
     name: 'burial_sand_vent_trickle',
-    color: 0xc9a675,
-    roughness: 0.94,
+    color: 0xd4b584,
+    roughness: 0.96,
     metalness: 0.0,
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.22,
     depthWrite: false,
   });
+  // Soften hard cone silhouettes into delicate backlit falling-sand veils with feathered edges, top/bottom fade, and fine vertical grain (T114)
+  sandVentTrickle.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSandWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvSandWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSandWorldPos;')
+      .replace(
+        '#include <tonemapping_fragment>',
+        `float _sFacing = clamp( abs( dot( normal, geometryViewDir ) ), 0.0, 1.0 );
+        float _sEdge = _sFacing * sqrt( _sFacing );
+        float _sTop = clamp( ( -0.52 - vSandWorldPos.y ) * 1.8868, 0.0, 1.0 );
+        float _sBot = clamp( ( vSandWorldPos.y + 3.32 ) * 1.2987, 0.0, 1.0 );
+        float _sStreak = 0.45 + 0.55 * abs( fract( vSandWorldPos.z * 38.0 + vSandWorldPos.y * 1.8 ) * 2.0 - 1.0 );
+        float _sGrain = 0.55 + 0.45 * abs( fract( vSandWorldPos.y * 26.0 - vSandWorldPos.z * 19.0 ) * 2.0 - 1.0 );
+        gl_FragColor.a *= _sEdge * _sTop * _sBot * _sStreak * _sGrain;
+        #include <tonemapping_fragment>`,
+      );
+  };
 
   const cobweb = new THREE.MeshStandardMaterial({
     name: 'burial_cobweb',

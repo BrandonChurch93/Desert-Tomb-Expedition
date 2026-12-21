@@ -52,6 +52,21 @@ export const SCORPION_REST_FLOOR_POS: readonly [number, number, number] = [
 ];
 export { SCORPION_TRIGGER_Z };
 
+/** Rest-only bay tuck: clears north end wall (z >= -104.35), Burial west jamb (>= 0.15 m),
+ * west wall (x >= -4.40), and doorway centre band (|x| <= 0.70) without moving SCORPION_REST_POS,
+ * reachTick, fight, or fallen pose. Smoothly unfolds to 0 over SCORPION_REST_UNFOLD_TICKS ticks
+ * of emergence so every bone matches base animation from tick 36 on. */
+export const SCORPION_REST_UNFOLD_TICKS = 36;
+const REST_YAW_OFFSET_RAD = (-166 * Math.PI) / 180; // -76 deg at rest (coiled in NW bay, tail east <= -0.715)
+const REST_HEIGHT_OFFSET_M = -0.04;
+const REST_TAIL_CURL = 1.08;
+const REST_FOOT_Y_OFFSET_M = 0;
+const REST_CLAW_POSE: Readonly<Record<'L' | 'R', readonly [number, number, number, number]>> = {
+  // [shoulderYaw, elbowYaw, palmYaw, shoulderLift]
+  L: [1.05, 1.80, 0.85, 0.55],
+  R: [-0.75, 1.75, 0.85, 0.35],
+};
+
 export type ScorpionAction =
   | 'rest'
   | 'emerge'
@@ -202,6 +217,8 @@ interface LegRuntime {
   tibiaMesh: THREE.Mesh;
   footTip: THREE.Object3D;
   plantedWorld: THREE.Vector3;
+  restFootWorld: THREE.Vector3;
+  fromRest: boolean;
   swingStartWorld: THREE.Vector3;
   swingEndWorld: THREE.Vector3;
   inSwing: boolean;
@@ -282,6 +299,8 @@ export class ScorpionRig {
   private readonly tailSegments: THREE.Group[] = [];
   private readonly stingerTip = new THREE.Object3D();
   private readonly shell: THREE.Mesh;
+  private readonly contactShadow: THREE.Mesh;
+  private escapeFallenKingRef: THREE.Object3D | null = null;
   private readonly poleTurn = new THREE.Quaternion();
   private supportGeometry?: THREE.BufferGeometry;
   private supportPitch = Infinity;
@@ -319,13 +338,20 @@ export class ScorpionRig {
   private bodyPitchVel = 0;
   private bodyRoll = 0;
   private bodyRollVel = 0;
+  private restTuck = 1;
+  private restUnfoldTick = 0;
+  private atRestBay = true;
 
   // Reusable scratch vectors (never leaked)
   private readonly tmpV1 = new THREE.Vector3();
   private readonly tmpV2 = new THREE.Vector3();
   private readonly tmpV3 = new THREE.Vector3();
 
-  constructor(seed: number = showcaseConfig.seed, tickHz: number = showcaseConfig.clock.tickHz) {
+  constructor(
+    seed: number = showcaseConfig.seed,
+    tickHz: number = showcaseConfig.clock.tickHz,
+    deferHeroLoad = false,
+  ) {
     this.seed = seed >>> 0;
     this.tickHz = tickHz;
     this.dt = 1 / tickHz;
@@ -372,8 +398,8 @@ export class ScorpionRig {
     // 4. Segmented metasoma tail (5 sculpted keeled segments) + bulbous telson & curved stinger (6 draw calls)
     // Mounted at rear of mesosoma (0, 0.06, -1.20). Total reach ~2.65 m so when lifted,
     // stinger reaches ~3.0 m above floor (y = -0.5) and extends forward over prosoma on strike.
-    const segLengths = [0.46, 0.48, 0.48, 0.46, 0.42, 0.36];
-    const segRadii = [0.18, 0.16, 0.145, 0.13, 0.11, 0.13];
+    const segLengths = [0.52, 0.55, 0.55, 0.52, 0.48, 0.42];
+    const segRadii = [0.21, 0.19, 0.17, 0.155, 0.13, 0.16];
     let parentTail: THREE.Object3D = this.bodyGroup;
     for (let i = 0; i < segLengths.length; i++) {
       const segGroup = new THREE.Group();
@@ -388,11 +414,15 @@ export class ScorpionRig {
       if (i < 5) {
         const segGeo = buildTailSegmentGeometry(len, segRadii[i], i);
         const segMesh = makeHeroMesh(segGeo, this.materials.carapace, `scorpion_tail_mesh_${i}`);
+        // Heavy armored metasoma silhouette bulk (SR3 09) without altering joint pivot spacing or reach
+        segMesh.scale.set(1.30, 1.06, 1.30);
         segGroup.add(segMesh);
         this.disposables.push(segGeo);
       } else {
         const telsonGeo = buildTelsonAndStingerGeometry(len, segRadii[i]);
         const telsonMesh = makeHeroMesh(telsonGeo, this.materials.telson, 'scorpion_telson_mesh');
+        // Prominent bulbous venom telson and curved stinger silhouette (SR3 09)
+        telsonMesh.scale.set(1.42, 1.32, 1.42);
         segGroup.add(telsonMesh);
         this.disposables.push(telsonGeo);
 
@@ -427,6 +457,7 @@ export class ScorpionRig {
       upperArmGroup.add(forearmGroup);
       const foreGeo = buildClawForearmGeometry(sideSign);
       const foreMesh = makeHeroMesh(foreGeo, this.materials.carapace, `scorpion_claw_forearm_mesh_${side}`);
+      foreMesh.scale.set(1.04, 1.15, 1.18);
       forearmGroup.add(foreMesh);
       this.disposables.push(foreGeo);
 
@@ -436,6 +467,8 @@ export class ScorpionRig {
       forearmGroup.add(palmGroup);
       const palmGeo = buildClawPalmGeometry(sideSign);
       const palmMesh = makeHeroMesh(palmGeo, this.materials.carapace, `scorpion_claw_palm_mesh_${side}`);
+      // Wide, heavy obsidian pincer bulk (SR3 09) while keeping joint sockets & tipMarker reach unchanged
+      palmMesh.scale.set(1.16, 1.24, 1.28);
       palmGroup.add(palmMesh);
       this.disposables.push(palmGeo);
 
@@ -446,6 +479,7 @@ export class ScorpionRig {
       palmGroup.add(movableFingerGroup);
       const movGeo = buildClawMovableFingerGeometry(sideSign);
       const movMesh = makeHeroMesh(movGeo, this.materials.carapace, `scorpion_claw_movable_mesh_${side}`);
+      movMesh.scale.set(1.16, 1.22, 1.24);
       movableFingerGroup.add(movMesh);
       this.disposables.push(movGeo);
 
@@ -479,8 +513,8 @@ export class ScorpionRig {
     this.disposables.push(sharedFemurGeo, sharedTibiaGeo);
 
     const hipZ = [0.76, 0.32, -0.14, -0.60];
-    const restFootZ = [1.22, 0.50, -0.22, -0.96];
-    const restFootXMag = [1.26, 1.38, 1.38, 1.24];
+    const restFootZ = [1.34, 0.54, -0.26, -1.06];
+    const restFootXMag = [2.04, 2.24, 2.20, 1.98];
 
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const side: 'L' | 'R' = sideIdx === 0 ? 'L' : 'R';
@@ -548,6 +582,8 @@ export class ScorpionRig {
           tibiaMesh,
           footTip,
           plantedWorld: new THREE.Vector3(),
+          restFootWorld: new THREE.Vector3(),
+          fromRest: true,
           swingStartWorld: new THREE.Vector3(),
           swingEndWorld: new THREE.Vector3(),
           inSwing: false,
@@ -562,25 +598,385 @@ export class ScorpionRig {
       }
     }
 
+    // 7. Grounded contact shadow + kicked-up desert sand dust clouds around the 8 feet
+    // Packed into a single merged vertex-colored mesh (1 draw call, <= 35 budget) using a
+    // 256x128 two-tile alpha atlas: left tile [0..0.5] = grounded body/leg shadow,
+    // right tile [0.5..1] = soft billowing desert sand dust puff.
+    const atlasW = 256;
+    const atlasH = 128;
+    const atlasData = new Uint8Array(atlasW * atlasH * 4);
+    const dustHash = (ix: number, iy: number): number => {
+      const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    };
+    const dustNoise = (px: number, py: number): number => {
+      const ix = Math.floor(px);
+      const iy = Math.floor(py);
+      const fx = px - ix;
+      const fy = py - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = dustHash(ix, iy);
+      const b = dustHash(ix + 1, iy);
+      const c = dustHash(ix, iy + 1);
+      const d = dustHash(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    };
+    const dustFbm = (px: number, py: number): number => (
+      0.55 * dustNoise(px, py)
+      + 0.30 * dustNoise(px * 2.1 + 7.3, py * 2.1 + 3.1)
+      + 0.15 * dustNoise(px * 4.3 + 13.7, py * 4.3 + 9.2)
+    );
+    const shadowW = 5.0;
+    const shadowD = 3.4;
+    const shadowHalfW = shadowW * 0.5;
+    const shadowHalfD = shadowD * 0.5;
+    for (let y = 0; y < atlasH; y++) {
+      const ny = (y / (atlasH - 1)) * 2 - 1;
+      for (let x = 0; x < atlasW; x++) {
+        const idx = (y * atlasW + x) * 4;
+        if (x < atlasH) {
+          // Left half: grounded multi-point contact shadow anchored at all 8 planted foot tips
+          // with leg-cast ground shadow beams and a soft, broad under-belly ambient shadow
+          // (no floating dark center oval).
+          const nx = (x / (atlasH - 1)) * 2 - 1;
+          const localX = nx * shadowHalfW;
+          const localZ = -ny * shadowHalfD;
+          // Tighter, darker under-body core directly beneath the thorax/abdomen mass (matching the
+          // 0.46 m hip span, centered under the body rather than sticking out in front), feathered
+          // smoothly outward into the flagstones and tied into all 8 leg-cast ground shadow bands.
+          const thoraxUmbraR2 = (localX / 0.54) ** 2 + ((localZ + 0.04) / 0.72) ** 2;
+          const abdomenCoreR2 = (localX / 0.48) ** 2 + ((localZ + 0.44) / 0.68) ** 2;
+          const bodyMidR2 = (localX / 0.92) ** 2 + ((localZ + 0.06) / 1.05) ** 2;
+          const bodyPenumbraR2 = (localX / 1.72) ** 2 + ((localZ - 0.02) / 1.48) ** 2;
+          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 2.10) * 0.78;
+          const abdomenCoreA = Math.exp(-abdomenCoreR2 * 2.00) * 0.68;
+          const bodyMidA = Math.exp(-bodyMidR2 * 1.45) * 0.46;
+          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.15) * 0.24;
+          const bodyA = Math.min(
+            0.90,
+            1 - (1 - thoraxUmbraA) * (1 - abdomenCoreA) * (1 - bodyMidA) * (1 - bodyPenumbraA),
+          );
+          // Soft feathered overhang shadows beneath the two heavy raised pincer palms
+          const absX = Math.abs(localX);
+          const clawLobeR2 = ((absX - 1.46) / 0.96) ** 2 + ((localZ - 1.32) / 0.72) ** 2;
+          const clawA = Math.exp(-clawLobeR2 * 1.35) * 0.22;
+          // 8 distinct individual tarsus contact shadows + leg-cast shadow bands tying each
+          // planted foot inward to the under-body core so the whole footprint locks onto the stone.
+          let footA = 0;
+          let footPin = 0;
+          let footCore = 0;
+          let legBandA = 0;
+          let footDustRim = 0;
+          for (let i = 0; i < 4; i++) {
+            const hx = 0.46;
+            const hz = hipZ[i];
+            const fx = restFootXMag[i];
+            const fz = restFootZ[i];
+            const dx = absX - fx;
+            const dz = localZ - fz;
+            const frontBoost = i === 0 ? 1.24 : i === 1 ? 1.10 : 1.0;
+            // Tight dark tarsus contact pin right where each claw tip meets the flagstone
+            const tipPin = Math.exp(-((dx / (0.19 * frontBoost)) ** 2 + (dz / (0.16 * frontBoost)) ** 2) * 1.85) * 0.995;
+            // Distinct individual tarsus contact pool around each planted foot
+            const tipCore = Math.exp(-((dx / (0.36 * (i === 0 ? 1.16 : 1.0))) ** 2 + (dz / (0.30 * (i === 0 ? 1.16 : 1.0))) ** 2) * 1.50) * (i === 0 ? 0.95 : 0.88);
+            // Soft outer contact feather
+            const tipHalo = Math.exp(-((dx / 0.62) ** 2 + (dz / 0.50) ** 2) * 1.40) * 0.36;
+            // Subtle settled sand-dust apron just outside each planted tarsus shadow pool
+            const tipR = Math.hypot(dx / 0.44, dz / 0.36);
+            footDustRim = Math.max(footDustRim, Math.exp(-(((tipR - 1.05) / 0.42) ** 2)));
+            footPin = Math.max(footPin, tipPin);
+            footCore = Math.max(footCore, tipCore);
+            footA = Math.max(footA, Math.min(0.995, 1 - (1 - tipPin) * (1 - tipCore * 0.88) * (1 - tipHalo)));
+            // Leg-cast shadow band linking each planted foot smoothly into the under-body core
+            const vx = fx - hx;
+            const vz = fz - hz;
+            const len2 = vx * vx + vz * vz;
+            const tProj = Math.max(0, Math.min(1, ((absX - hx) * vx + (localZ - hz) * vz) / len2));
+            const px = hx + vx * tProj;
+            const pz = hz + vz * tProj;
+            const dPerp2 = (absX - px) ** 2 + (localZ - pz) ** 2;
+            const halfWidth = 0.16 + 0.11 * (1 - tProj);
+            const groundWeight = 0.42 + 0.34 * tProj * tProj;
+            legBandA = Math.max(legBandA, Math.exp(-dPerp2 / (halfWidth * halfWidth)) * groundWeight);
+          }
+          // Full shadow strength across all 8 feet; smooth fade in the outer 8% border
+          const edgeFade = Math.min(1, Math.max(0, (1 - Math.max(Math.abs(nx), Math.abs(ny))) * 12));
+          const combinedShadow = 1 - (1 - bodyA) * (1 - clawA) * (1 - Math.max(footA, legBandA));
+          // Settled desert limestone/sand dust drifts along the resting body perimeter & outer foot skirts
+          const bodyRimR = Math.hypot(localX / 1.06, (localZ + 0.08) / 1.22);
+          const bodyDustBelt = Math.exp(-(((bodyRimR - 1.02) / 0.36) ** 2));
+          const dustDrift = dustFbm(localX * 2.5 + 5.7, localZ * 2.5 + 3.3);
+          const dustRipple = dustNoise(localX * 6.5 + dustDrift * 1.6, localZ * 3.2 + 4.1);
+          const dustGrain = dustNoise(localX * 16.0 + 1.9, localZ * 16.0 + 8.4);
+          const driftMask = clamp((dustDrift * 0.58 + dustRipple * 0.26 + dustGrain * 0.16 - 0.34) / 0.38, 0, 1);
+          // Keep core under-body umbra & foot pins 100% dark; settle warm golden sand pockets cleanly inside the outer shadow penumbra
+          // (gating by combinedShadow >= 0.02 guarantees zero extra pixels pass alphaTest: 0.015 vs baseline).
+          const penumbraGate = clamp((combinedShadow - 0.02) / 0.10, 0, 1);
+          const umbraSuppress = clamp(1 - Math.max(bodyA * 1.45, footPin * 1.55, legBandA * 1.10), 0, 1);
+          const settledDustA = clamp((bodyDustBelt * 0.56 + footDustRim * 0.46) * driftMask * umbraSuppress * penumbraGate * edgeFade, 0, 0.50);
+          const shadowA = Math.min(0.995, combinedShadow * edgeFade);
+          const alpha = Math.min(0.995, 1 - (1 - shadowA) * (1 - settledDustA));
+          // Convert base dark-umber shadow color (0.028, 0.017, 0.009 linear -> 47, 36, 25 sRGB)
+          // and blend warm golden-ochre tomb sand drifts matching the sunlit gallery flagstones.
+          const pinFactor = 1 - Math.min(0.88, footPin * 0.78 + footCore * 0.30);
+          const shR = 47 * pinFactor;
+          const shG = 36 * pinFactor;
+          const shB = 25 * pinFactor;
+          const crestShade = 0.84 + 0.22 * dustRipple + 0.12 * dustGrain;
+          const duR = clamp(216 * crestShade, 146, 236);
+          const duG = clamp(168 * crestShade, 108, 192);
+          const duB = clamp(106 * crestShade, 64, 128);
+          const dustMix = alpha > 1e-4 ? clamp((settledDustA / alpha) * (1 - footPin * 0.94), 0, 0.88) : 0;
+          atlasData[idx] = Math.round(shR + (duR - shR) * dustMix);
+          atlasData[idx + 1] = Math.round(shG + (duG - shG) * dustMix);
+          atlasData[idx + 2] = Math.round(shB + (duB - shB) * dustMix);
+          atlasData[idx + 3] = Math.round(alpha * 255);
+        } else {
+          // Right half: crisp, low-hugging displaced sand-clump collar & dark-umber foot-impact rim (no fuzzy puffs)
+          const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
+          const r2 = nx * nx + ny * ny;
+          const rx = nx;
+          const ry = ny + 0.52;
+          const rr = Math.sqrt(rx * rx + ry * ry) + 1e-4;
+          const turb = dustFbm(nx * 7.5 + 4.5, ny * 7.5 + 2.1);
+          const fine = dustNoise(nx * 22.0 + 11.3, ny * 22.0 + 7.9);
+          const detail = turb * 0.56 + fine * 0.44;
+          // Dense displaced sand-clump mound hugging the flagstone tightly around the tarsus tip
+          const baseMound = Math.exp(-((nx / 0.50) ** 2 * 2.6 + ((ny + 0.52) / 0.24) ** 2 * 3.0));
+          // Compact left & right heaped sand-ridge shoulders pushed outward by the planted tarsus
+          const leftClump = Math.exp(-(((nx + 0.34) / 0.24) ** 2 * 3.4 + ((ny + 0.36) / 0.22) ** 2 * 3.2));
+          const rightClump = Math.exp(-(((nx - 0.34) / 0.24) ** 2 * 3.4 + ((ny + 0.36) / 0.22) ** 2 * 3.2));
+          const moundShape = 0.96 * baseMound + 0.78 * leftClump + 0.78 * rightClump;
+          // Crisp clumped silhouette (high-contrast smoothstep edge, eliminating translucent cotton haze)
+          const clumpField = moundShape * (0.58 + 0.88 * detail);
+          const clumpAlpha = clamp((clumpField - 0.26) / 0.28, 0, 1);
+          const edgeMask = Math.max(0, 1 - r2) ** 1.15 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
+          // Scattered crisp sandstone pebbles & dark-amber sand crumbs displaced right beside the foot tip
+          const pebbleBand = Math.exp(-(((rr - 0.56) / 0.22) ** 2)) * (ny > -0.78 && ny < 0.12 ? 1 : 0);
+          const pebbleNoise = dustNoise(nx * 30.0 + 3.1, ny * 30.0 + 9.7);
+          const pebble = pebbleBand > 0.24 && pebbleNoise > 0.80 ? 0.94 : 0;
+          const alpha = clamp(Math.max(clumpAlpha * 0.92 * edgeMask, pebble * edgeMask), 0, 0.96);
+          // Grounded shading: deep dark-umber tarsus socket & flagstone contact crease -> warm sunlit sandstone crest
+          const socketShade = Math.exp(-((nx / 0.32) ** 2 * 2.4 + ((ny + 0.48) / 0.32) ** 2 * 2.2));
+          const floorCrease = clamp((-ny - 0.40) / 0.38, 0, 1);
+          const darkContact = Math.max(socketShade * 0.94, floorCrease * 0.78);
+          const lit = clamp((0.24 + (ny + 0.54) * 0.66 + (detail - 0.48) * 0.60) * (1 - darkContact * 0.88), 0.02, 0.94);
+          const isPebble = pebble > 0.1 && clumpAlpha < 0.32;
+          atlasData[idx] = isPebble ? 84 : Math.round(52 + 158 * lit);
+          atlasData[idx + 1] = isPebble ? 56 : Math.round(34 + 132 * lit);
+          atlasData[idx + 2] = isPebble ? 30 : Math.round(18 + 86 * lit);
+          atlasData[idx + 3] = Math.round(alpha * 255);
+        }
+      }
+    }
+    const shadowTex = new THREE.DataTexture(atlasData, atlasW, atlasH, THREE.RGBAFormat);
+    shadowTex.magFilter = THREE.LinearFilter;
+    shadowTex.minFilter = THREE.LinearFilter;
+    shadowTex.colorSpace = THREE.SRGBColorSpace;
+    shadowTex.needsUpdate = true;
+
+    const fxPositions: number[] = [];
+    const fxNormals: number[] = [];
+    const fxUvs: number[] = [];
+    const fxColors: number[] = [];
+    const fxIndices: number[] = [];
+
+    const pushFxQuad = (
+      cx: number,
+      cy: number,
+      cz: number,
+      w: number,
+      h: number,
+      pitchX: number,
+      yawY: number,
+      u0: number,
+      u1: number,
+      r: number,
+      g: number,
+      b: number,
+    ): void => {
+      const base = fxPositions.length / 3;
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const cp = Math.cos(pitchX), sp = Math.sin(pitchX);
+      const cyw = Math.cos(yawY), syw = Math.sin(yawY);
+      const corners: [number, number, number, number][] = [
+        [-hw, -hh, u0, 0],
+        [hw, -hh, u1, 0],
+        [hw, hh, u1, 1],
+        [-hw, hh, u0, 1],
+      ];
+      for (const [lx, ly, u, v] of corners) {
+        // Rotate around X (pitch), then Y (yaw)
+        const y1 = ly * cp;
+        const z1 = ly * sp;
+        const x2 = lx * cyw + z1 * syw;
+        const z2 = -lx * syw + z1 * cyw;
+        fxPositions.push(cx + x2, cy + y1, cz + z2);
+        fxNormals.push(0, 1, 0);
+        fxUvs.push(u, v);
+        fxColors.push(r, g, b);
+      }
+      fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+
+    // 7a. Grounded multi-point contact shadow contoured over the flanking gallery sand drifts:
+    // flat at y=+0.010 across the central paving tiles (|x| <= 1.70 m) and sloping smoothly
+    // up to y=+0.125 at |x|=2.50 m so all 8 planted foot-tip AO pools (|x|=1.98..2.24 m) sit
+    // cleanly ON TOP of the raised sand drift mesh instead of buried beneath it.
+    const pushContouredShadowStrip = (
+      x0: number,
+      y0: number,
+      u0: number,
+      x1: number,
+      y1: number,
+      u1: number,
+    ): void => {
+      const base = fxPositions.length / 3;
+      const hd = shadowHalfD;
+      const verts: [number, number, number, number, number][] = [
+        [x0, y0, hd, u0, 0],
+        [x1, y1, hd, u1, 0],
+        [x1, y1, -hd, u1, 1],
+        [x0, y0, -hd, u0, 1],
+      ];
+      for (const [vx, vy, vz, u, v] of verts) {
+        fxPositions.push(vx, vy, vz);
+        fxNormals.push(0, 1, 0);
+        fxUvs.push(u, v);
+        fxColors.push(1.0, 1.0, 1.0);
+      }
+      fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    };
+    const uMin = 0.004;
+    const uMax = 0.496;
+    const uForX = (xVal: number): number => uMin + ((xVal + shadowHalfW) / shadowW) * (uMax - uMin);
+    const wingX = 2.08;
+    const flatY = 0.001;
+    const outerY = 0.068;
+    pushContouredShadowStrip(-shadowHalfW, outerY, uMin, -wingX, flatY, uForX(-wingX));
+    pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
+    pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
+
+    // 7b. Low-hugging displaced sand-disturbance collars anchored directly around the frontmost & mid tarsus tips
+    // 6 compact FrontSide quads (3 per side), hugging the flagstone surface tightly, zero added draws.
+    for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+      const s = sideIdx === 0 ? -1 : 1;
+      // Front-foot disturbed sand scuff & displaced pebbles centered tightly on F0 (|x|=2.04, z=+1.34)
+      pushFxQuad(s * 2.04, 0.055, 1.34, 0.62, 0.36, -1.08, s * -0.14, 0.506, 0.994, 0.78, 0.67, 0.54);
+      // Mid-foot disturbed sand scuff centered tightly on F1 (|x|=2.24, z=+0.54)
+      pushFxQuad(s * 2.24, 0.055, 0.54, 0.58, 0.32, -1.08, s * -0.10, 0.506, 0.994, 0.76, 0.65, 0.52);
+      // Rear-foot disturbed sand collar hugging F2/F3 (|x|=2.06, z=-0.76)
+      pushFxQuad(s * 2.06, 0.050, -0.76, 0.52, 0.28, -1.08, 0, 0.506, 0.994, 0.74, 0.63, 0.50);
+    }
+
+    const shadowGeo = new THREE.BufferGeometry();
+    shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
+    shadowGeo.setAttribute('normal', new THREE.Float32BufferAttribute(fxNormals, 3));
+    shadowGeo.setAttribute('uv', new THREE.Float32BufferAttribute(fxUvs, 2));
+    shadowGeo.setAttribute('color', new THREE.Float32BufferAttribute(fxColors, 3));
+    shadowGeo.setIndex(fxIndices);
+
+    const shadowMat = new THREE.MeshBasicMaterial({
+      name: 'scorpion_contact_shadow_mat',
+      map: shadowTex,
+      vertexColors: true,
+      transparent: true,
+      alphaTest: 0.015,
+      opacity: 1.0,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
+    markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
+    this.contactShadow.castShadow = false;
+    this.contactShadow.receiveShadow = false;
+    this.contactShadow.userData.scorpionFx = true;
+    // Draw AFTER gallery flanking sand drifts (arch_sand uses renderOrder = 2) so foot-tip shadows & puffs stay crisp
+    this.contactShadow.renderOrder = 3;
+    this.root.add(this.contactShadow);
+    this.disposables.push(shadowTex, shadowGeo, shadowMat);
+
     // Initialize pose & planted feet at rest in dark end bay
     this.resetToRest();
+
+    // When defeated (flipped upside-down) and the escape collapse is active (escape_fallen_king visible),
+    // sink the carcass cleanly beneath the gallery floor & fallen king rubble (-1.65 m) so its upturned
+    // legs and pedipalps never protrude through the fallen golden king along the player escape route.
+    // Daytime states (before trigger, after defeat) and all non-defeated states are completely untouched.
+    const ESCAPE_DEFEATED_SINK_M = 1.65;
+    const ESCAPE_FALL_SINK_M = 3.0;
+    const baseUpdateMatrix = this.bodyGroup.updateMatrix.bind(this.bodyGroup);
+    this.bodyGroup.updateMatrix = () => {
+      if (this.shouldSinkDefeatedInEscape()) {
+        const sinkM = this.action === 'fall' ? ESCAPE_FALL_SINK_M : ESCAPE_DEFEATED_SINK_M;
+        this.bodyGroup.position.y -= sinkM;
+        baseUpdateMatrix();
+        this.bodyGroup.position.y += sinkM;
+        this.contactShadow.visible = false;
+      } else {
+        baseUpdateMatrix();
+        const showShadow =
+          this.restTuck < 0.99 && Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5;
+        if (this.contactShadow.visible !== showShadow) {
+          this.contactShadow.visible = showShadow;
+        }
+      }
+    };
 
     // In browser runtime, asynchronously upgrade procedural fallback meshes to the
     // Blender-sculpted hero GLB + baked 1024x1024 PBR maps (isStandIn = false).
     // In headless Node/Vitest, stay synchronous on the deterministic stand-in meshes.
-    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-      this.heroReady = loadScorpionHeroIntoRig(this.root)
-        .then((loaded) => {
-          this.disposables.push(loaded);
-          return loaded;
-        })
-        .catch((err) => {
-          console.warn('[scorpion] hero GLB load failed, keeping procedural fallback:', err);
-          return null;
-        });
+    if (!deferHeroLoad && typeof window !== 'undefined' && typeof document !== 'undefined') {
+      this.heroReady = this.startHeroLoad();
     } else {
       this.heroReady = Promise.resolve(null);
     }
+  }
+
+  private heroLoadStarted = false;
+
+  /** Triggers async loading of the Blender-sculpted hero GLB + maps (idempotent). */
+  public startHeroLoad(): Promise<LoadedScorpionHero | null> {
+    if (this.heroLoadStarted) return this.heroReady;
+    this.heroLoadStarted = true;
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      (this as { heroReady: Promise<LoadedScorpionHero | null> }).heroReady = Promise.resolve(null);
+      return this.heroReady;
+    }
+    const p = loadScorpionHeroIntoRig(this.root)
+      .then((loaded) => {
+        this.disposables.push(loaded);
+        return loaded;
+      })
+      .catch((err) => {
+        console.warn('[scorpion] hero GLB load failed, keeping procedural fallback:', err);
+        return null;
+      });
+    (this as { heroReady: Promise<LoadedScorpionHero | null> }).heroReady = p;
+    return p;
+  }
+
+  /** True only when the defeated (upside-down) scorpion shares the Gallery with an active visible escape fallen king. */
+  private shouldSinkDefeatedInEscape(): boolean {
+    if (this.action !== 'fall' && Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5) return false;
+    let top: THREE.Object3D = this.root;
+    while (top.parent) top = top.parent;
+    if (top === this.root) return false;
+    if (!this.escapeFallenKingRef || !this.escapeFallenKingRef.parent) {
+      this.escapeFallenKingRef = top.getObjectByName('escape_fallen_king') ?? null;
+    }
+    let cur: THREE.Object3D | null = this.escapeFallenKingRef;
+    if (!cur) return false;
+    while (cur) {
+      if (!cur.visible) return false;
+      cur = cur.parent;
+    }
+    return true;
   }
 
   /** Reset rig deterministically to dark end bay rest state (e.g. initial or after set-back). */
@@ -611,10 +1007,15 @@ export class ScorpionRig {
     this.bodyPitchVel = 0;
     this.bodyRoll = 0;
     this.bodyRollVel = 0;
+    this.restTuck = 1;
+    this.restUnfoldTick = 0;
+    this.atRestBay = true;
 
     this.syncBodyTransform();
     for (const leg of this.legs) {
       this.computeIdealFootWorld(leg, 0, 0, leg.plantedWorld);
+      this.computeRestTuckedFootWorld(leg, leg.restFootWorld);
+      leg.fromRest = true;
       leg.swingStartWorld.copy(leg.plantedWorld);
       leg.swingEndWorld.copy(leg.plantedWorld);
       leg.inSwing = false;
@@ -632,17 +1033,30 @@ export class ScorpionRig {
     this.action = cmd.action;
     this.actionElapsedS = 0;
 
+    if (cmd.action !== 'rest' && cmd.action !== 'emerge') {
+      for (const leg of this.legs) leg.fromRest = false;
+    }
     if (cmd.action === 'emerge') {
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
+      if (this.atRestBay) {
+        this.restUnfoldTick = 0;
+        this.restTuck = 1;
+      }
     } else if (cmd.action === 'walk') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : SCORPION_FIGHT_FLOOR_POS[0];
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : SCORPION_FIGHT_FLOOR_POS[2];
     } else if (cmd.action === 'back_away') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       // Recoil 1.8 m back down the aisle (-z) from fire
       this.targetX = cmd.targetXZ ? cmd.targetXZ[0] : this.posX;
       this.targetZ = cmd.targetXZ ? cmd.targetXZ[1] : Math.max(-103.0, this.posZ - 1.8);
     } else if (cmd.action === 'strike') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       if (cmd.strikeVariant !== undefined) {
         this.strikeVariant = cmd.strikeVariant;
       } else {
@@ -650,6 +1064,8 @@ export class ScorpionRig {
       }
       this.strikeCount += 1;
     } else if (cmd.action === 'flinch') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       this.hitsTaken += 1;
       // Sharp impulse on body pitch/roll and tail whip follow-through
       const dir = this.hitsTaken % 2 === 1 ? 1 : -1;
@@ -658,8 +1074,13 @@ export class ScorpionRig {
       this.tailCurlVel -= 3.2;
       this.tailSweepVel += dir * 3.0;
     } else if (cmd.action === 'rest' && prevAction !== 'rest') {
+      this.atRestBay = false;
+      this.restTuck = 0;
       this.targetX = this.posX;
       this.targetZ = this.posZ;
+    } else if (cmd.action !== 'rest') {
+      this.atRestBay = false;
+      this.restTuck = 0;
     }
   }
 
@@ -691,6 +1112,16 @@ export class ScorpionRig {
     this.tick += 1;
     this.elapsedSeconds = this.tick * this.dt;
     this.actionElapsedS += this.dt;
+
+    if (this.action === 'emerge' && this.restTuck > 0) {
+      this.restUnfoldTick += 1;
+      const u = clamp(1 - this.restUnfoldTick / SCORPION_REST_UNFOLD_TICKS, 0, 1);
+      this.restTuck = u * u * (3 - 2 * u);
+      if (this.restUnfoldTick >= SCORPION_REST_UNFOLD_TICKS) {
+        this.restTuck = 0;
+        this.atRestBay = false;
+      }
+    }
 
     // 1. Update body locomotion & posture targets based on current action
     this.stepLocomotion();
@@ -978,14 +1409,46 @@ export class ScorpionRig {
     return u * u * (3 - 2 * u);
   }
 
+  private visualYawRad(): number {
+    return this.yawRad + REST_YAW_OFFSET_RAD * this.restTuck;
+  }
+
   private syncBodyTransform(): void {
+    const tuck = this.restTuck;
+    const visYaw = this.visualYawRad();
     const bodyY = Math.max(
       GALLERY_FLOOR_Y + (this.action === 'fall' ? this.floorToShellOrigin() : 0.26),
-      GALLERY_FLOOR_Y + SCORPION_HIP_HEIGHT_M + this.bodyHeightOffset,
+      GALLERY_FLOOR_Y + SCORPION_HIP_HEIGHT_M + this.bodyHeightOffset + REST_HEIGHT_OFFSET_M * tuck,
     );
     this.bodyGroup.position.set(this.posX, bodyY, this.posZ);
-    this.bodyGroup.rotation.set(this.bodyPitch, this.yawRad, this.bodyRoll, 'YXZ');
+    this.bodyGroup.rotation.set(this.bodyPitch, visYaw, this.bodyRoll, 'YXZ');
     this.bodyGroup.updateMatrixWorld(true);
+    this.contactShadow.position.set(this.posX, GALLERY_FLOOR_Y + 0.001, this.posZ);
+    this.contactShadow.rotation.set(0, visYaw, 0);
+    // Keep contact shadow inside the NW rest bay (z >= -104.35, x <= -0.70) while tucked at rest
+    this.contactShadow.scale.set(1 - 0.74 * tuck, 1, 1 - 0.30 * tuck);
+    const shadowMat = this.contactShadow.material as THREE.MeshBasicMaterial;
+    const hNorm = clamp((bodyY - GALLERY_FLOOR_Y) / SCORPION_HIP_HEIGHT_M, 0.25, 1.85);
+    const emergeFade = clamp(1 - tuck, 0, 1);
+    shadowMat.opacity = clamp(1.0 - Math.max(0, hNorm - 1.0) * 0.22, 0.72, 1.0) * emergeFade;
+    this.contactShadow.visible =
+      emergeFade > 0.01 &&
+      Math.abs(this.bodyGroup.rotation.z) <= Math.PI * 0.5 &&
+      !this.shouldSinkDefeatedInEscape();
+  }
+
+  private computeRestTuckedFootWorld(leg: LegRuntime, out: THREE.Vector3): THREE.Vector3 {
+    const visYaw = this.visualYawRad();
+    const cosY = Math.cos(visYaw);
+    const sinY = Math.sin(visYaw);
+    const lx = leg.sideSign * (leg.side === 'L' ? 0.62 : 0.95);
+    const lz = leg.restFootOffsetLocal.z * (leg.index >= 2 ? 0.55 : 0.78);
+    out.set(
+      this.posX + lx * cosY + lz * sinY,
+      GALLERY_FLOOR_Y + REST_FOOT_Y_OFFSET_M,
+      this.posZ - lx * sinY + lz * cosY,
+    );
+    return out;
   }
 
   private computeIdealFootWorld(
@@ -1002,6 +1465,72 @@ export class ScorpionRig {
     const wz = this.posZ - lx * sinY + lz * cosY + leadZ;
     out.set(wx, GALLERY_FLOOR_Y, wz);
     return out;
+  }
+
+  private computeMidUnfoldFootWorld(leg: LegRuntime, out: THREE.Vector3): THREE.Vector3 {
+    // Fixed mid-turn world stance (facing south) so stance slide is 0.000 mm during the 166 deg turn
+    const lx = leg.sideSign * 1.35;
+    const lz = leg.restFootOffsetLocal.z * 0.85;
+    out.set(SCORPION_REST_FLOOR_POS[0] + lx, GALLERY_FLOOR_Y, SCORPION_REST_FLOOR_POS[2] + lz);
+    return out;
+  }
+
+  private isLegUnfolding(leg: LegRuntime): boolean {
+    if (!leg.fromRest || this.action !== 'emerge') {
+      return false;
+    }
+    const t = this.restUnfoldTick;
+    if (leg.gaitGroup === 0) {
+      return (t >= 1 && t < 13) || (t >= 25 && t < 36);
+    }
+    return t >= 13 && t < 25;
+  }
+
+  private getVisualFootWorld(leg: LegRuntime, out: THREE.Vector3): THREE.Vector3 {
+    if (!leg.fromRest) {
+      return out.copy(leg.plantedWorld);
+    }
+    if (this.action === 'emerge') {
+      const t = this.restUnfoldTick;
+      if (leg.gaitGroup === 0) {
+        if (t >= 36) {
+          leg.fromRest = false;
+          return out.copy(leg.plantedWorld);
+        }
+        if (t >= 25) {
+          const u = clamp((t - 24) / 12, 0, 1);
+          const smooth = u * u * (3 - 2 * u);
+          this.computeMidUnfoldFootWorld(leg, this.tmpV3);
+          out.lerpVectors(this.tmpV3, leg.plantedWorld, smooth);
+          out.y = GALLERY_FLOOR_Y + Math.sin(Math.PI * u) * 0.24;
+          return out;
+        }
+        if (t >= 13) {
+          return this.computeMidUnfoldFootWorld(leg, out);
+        }
+        if (t >= 1) {
+          const u = clamp(t / 13, 0, 1);
+          const smooth = u * u * (3 - 2 * u);
+          this.computeMidUnfoldFootWorld(leg, this.tmpV3);
+          out.lerpVectors(leg.restFootWorld, this.tmpV3, smooth);
+          out.y = GALLERY_FLOOR_Y + Math.sin(Math.PI * u) * 0.24;
+          return out;
+        }
+      } else {
+        if (t >= 25) {
+          leg.fromRest = false;
+          return out.copy(leg.plantedWorld);
+        }
+        if (t >= 13) {
+          const u = clamp((t - 12) / 13, 0, 1);
+          const smooth = u * u * (3 - 2 * u);
+          out.lerpVectors(leg.restFootWorld, leg.plantedWorld, smooth);
+          out.y = GALLERY_FLOOR_Y + Math.sin(Math.PI * u) * 0.24;
+          return out;
+        }
+      }
+    }
+    return out.copy(leg.restFootWorld);
   }
 
   private stepLegGait(): void {
@@ -1037,6 +1566,7 @@ export class ScorpionRig {
         }
       } else {
         // Stance leg: NEVER move plantedWorld while in stance (0.000 mm slide!).
+        if (this.action === 'rest' && this.atRestBay) continue;
         const ideal = this.computeIdealFootWorld(leg, this.velX * leadTime, this.velZ * leadTime, this.tmpV1);
         const errXZ = Math.hypot(ideal.x - leg.plantedWorld.x, ideal.z - leg.plantedWorld.z);
         const otherGroup = (1 - leg.gaitGroup) as 0 | 1;
@@ -1080,9 +1610,10 @@ export class ScorpionRig {
   private solveAllLegsIK(): void {
     const L1 = SCORPION_FEMUR_LENGTH_M;
     const fall = this.fallBlend();
+    const tuck = this.restTuck;
 
     for (const leg of this.legs) {
-      const footLocal = this.tmpV2.copy(leg.plantedWorld);
+      const footLocal = this.getVisualFootWorld(leg, this.tmpV2);
       this.bodyGroup.worldToLocal(footLocal);
 
       const dx = footLocal.x - leg.hipLocal.x;
@@ -1126,11 +1657,16 @@ export class ScorpionRig {
       leg.jointPastLimitDeg = (pastRad * 180) / Math.PI;
 
       leg.coxaGroup.rotation.set(0, coxaYaw, 0);
-      // Fold the knee out along the flank as weight leaves the legs. Rotate
-      // the bend plane about the hip-to-toe line: neither endpoint slides.
+      // Fold the knee out along the flank as weight leaves the legs (fall) or while crouched in the rest bay.
+      // Rotate the bend plane about the hip-to-toe line: neither endpoint slides.
       if (fall) {
         const angle = leg.sideSign * (leg.index < 2 ? 1 : -1) * (1.23 + 0.045 * (leg.index % 2));
         this.poleTurn.setFromAxisAngle(this.tmpV3.set(dx, dy, dz).normalize(), angle * fall);
+        leg.coxaGroup.quaternion.premultiply(this.poleTurn);
+      } else if (tuck > 0) {
+        const foldSign = leg.side === 'L' ? 1 : (leg.index < 2 ? 1 : -1);
+        const angle = leg.sideSign * foldSign * (leg.side === 'L' ? 1.15 : 0.45);
+        this.poleTurn.setFromAxisAngle(this.tmpV3.set(dx, dy, dz).normalize(), angle * tuck);
         leg.coxaGroup.quaternion.premultiply(this.poleTurn);
       }
       leg.femurGroup.rotation.set(0, 0, femurPitch);
@@ -1153,16 +1689,21 @@ export class ScorpionRig {
 
   private applyTailAndClawsPose(t: number): void {
     const tipTwitch = smoothNoise(this.seed, this.streamId, 40, t * 4.5) * 0.08;
-    // Graceful anatomical metasoma arch: seg 0 sweeps slightly back-up, then segs 1..5 arch cleanly up & forward over the carapace
-    const perSegWeights = [-0.24, 0.08, 0.34, 0.48, 0.54, 0.48];
+    // Graceful anatomical metasoma arch: rises tall and proud over the carapace so the curved stinger towers cleanly.
+    // While tucked at rest, pitch the tail base forward over the carapace so the rear stays clear of |x| <= 0.70.
+    const perSegWeights = [-0.12, 0.14, 0.36, 0.45, 0.50, 0.44];
+    const restSegWeights = [0.24, 0.30, 0.38, 0.44, 0.46, 0.42];
     const fall = this.fallBlend();
+    const tuck = this.restTuck;
+    const effectiveTailCurl = THREE.MathUtils.lerp(this.tailCurl, REST_TAIL_CURL, tuck);
     // A tipped base lays the tail behind the body; bends about the
     // subsequent local Z axes curl the chain *along* the paving.
-    const downPitch = [-1.75, 0.16, 0.065, 0.03, 0.11, 0.10];
+    const downPitch = [-1.52, 0.22, 0.09, 0.05, 0.14, 0.22];
     const sideBend = [0, 0.27, 0.34, 0.39, 0.43, 0.39];
     for (let i = 0; i < this.tailSegments.length; i++) {
       const seg = this.tailSegments[i];
-      const baseCurl = this.tailCurl * perSegWeights[i];
+      const segW = THREE.MathUtils.lerp(perSegWeights[i], restSegWeights[i], tuck);
+      const baseCurl = effectiveTailCurl * segW;
       const twitch = i >= 4 ? tipTwitch : 0;
       const sweepYaw = this.tailSweep * (i === 0 ? 0.72 : 0.16);
       const sweepRoll = this.tailSweep * (i === 0 ? 0.32 : 0.08);
@@ -1184,25 +1725,30 @@ export class ScorpionRig {
       const c = this.claws[i];
       const s = c.sideSign;
       const work = alive * Math.sin(t * 4.2 + i * 1.9) * 0.12;
+      const [restSh, restEl, restPa, restShLift] = REST_CLAW_POSE[c.side];
 
       // Predatory forward-curving stance (negative yaw * s curves +X/-X arms FORWARD toward +Z and inward)
       // At spread=0.40 (hiss), fold=0.60 -> shoulder ~28°, elbow ~66°, palm ~104° (curved forward & slightly inward).
       // At spread=1.04 (wide sweep strike), fold=-0.04 -> wide open claw sweep (>5.2 m tip-to-tip).
       const fold = 1 - c.springSpread;
-      const shoulderYaw = -s * Math.max(0.02, 0.04 + fold * 0.74);
+      const normalShoulderYaw = -s * Math.max(0.02, 0.04 + fold * 0.74);
+      const shoulderYaw = THREE.MathUtils.lerp(normalShoulderYaw, -s * restSh, tuck);
       // The fallback's palm hangs deeper below its socket than the loaded sculpt.
       const palm = c.palmGroup.children[0] as THREE.Mesh;
-      const restLift = palm.userData.heroAsset ? .012 : .103;
-      const shoulderLift = s * THREE.MathUtils.lerp(0.12 + c.springLift * 0.30, restLift, fall) - this.bodyRoll * fall;
+      const restLift = palm.userData.heroAsset ? .040 : .103;
+      const normalShoulderLift = s * THREE.MathUtils.lerp(0.12 + c.springLift * 0.30, restLift, fall) - this.bodyRoll * fall;
+      const shoulderLift = THREE.MathUtils.lerp(normalShoulderLift, s * restShLift, tuck);
       c.shoulderGroup.rotation.set(0, shoulderYaw, shoulderLift);
 
-      const elbowYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const normalElbowYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const elbowYaw = THREE.MathUtils.lerp(normalElbowYaw, -s * restEl, tuck);
       c.forearmGroup.rotation.set(0, elbowYaw, s * THREE.MathUtils.lerp(0.08 + c.springLift * 0.14, 0.028, fall));
 
-      const palmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const normalPalmYaw = -s * Math.max(0.04, 0.10 + fold * 0.92);
+      const palmYaw = THREE.MathUtils.lerp(normalPalmYaw, -s * restPa, tuck);
       c.palmGroup.rotation.set(0, palmYaw, s * THREE.MathUtils.lerp(0.04 + c.springLift * 0.10, 0.012, fall));
 
-      c.movableFingerGroup.rotation.set(0, 0, s * (0.20 + (1 - fold * 0.35) * 0.22 + work));
+      c.movableFingerGroup.rotation.set(0, 0, s * (0.42 + (1 - fold * 0.35) * 0.28 + work));
     }
   }
 
@@ -1214,15 +1760,16 @@ export class ScorpionRig {
 
     for (const leg of this.legs) {
       leg.footTip.getWorldPosition(this.tmpV1);
-      const ikErrorM = this.tmpV1.distanceTo(leg.plantedWorld);
+      const targetFoot = this.getVisualFootWorld(leg, this.tmpV2);
+      const ikErrorM = this.tmpV1.distanceTo(targetFoot);
       if (this.tmpV1.y < lowestY) lowestY = this.tmpV1.y;
 
       legTelemetries.push({
         id: leg.id,
         side: leg.side,
         index: leg.index,
-        stance: !leg.inSwing,
-        targetWorld: [leg.plantedWorld.x, leg.plantedWorld.y, leg.plantedWorld.z],
+        stance: !leg.inSwing && !this.isLegUnfolding(leg),
+        targetWorld: [targetFoot.x, targetFoot.y, targetFoot.z],
         actualFootWorld: [this.tmpV1.x, this.tmpV1.y, this.tmpV1.z],
         ikErrorM,
         coxaYawRad: leg.coxaYawRad,

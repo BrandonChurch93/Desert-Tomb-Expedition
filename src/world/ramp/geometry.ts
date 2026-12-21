@@ -500,8 +500,37 @@ export function buildRampGeometry(
     matrix: makeTransform(bx, by - 0.12, bz, Math.PI / 2 + RAMP_TILT_X_RAD),
   });
 
-  // Glowing ember bed inside brazier bowl
-  const emberGeom = new THREE.CylinderGeometry(0.2, 0.15, 0.06, cfg.radialSegments);
+  // Sculpted 3D mounded charcoal & ember bed nestled cleanly inside brazier bowl below the bronze lip
+  const emberParts: GeometryPart[] = [
+    {
+      geometry: new THREE.CylinderGeometry(0.175, 0.145, 0.032, cfg.radialSegments),
+      matrix: makeTransform(0, -0.014, 0),
+    },
+  ];
+  for (let c = 0; c < 13; c++) {
+    const ang = (c / 13) * Math.PI * 2 + (c % 3) * 0.41;
+    const rad = c === 0 ? 0.0 : c < 5 ? 0.060 : 0.118;
+    const hOff = c === 0 ? 0.018 : c < 5 ? 0.013 : 0.002;
+    const sx = 0.042 + (c % 3) * 0.010;
+    const sy = 0.019 + (c % 2) * 0.008;
+    const sz = 0.036 + ((c + 1) % 3) * 0.010;
+    emberParts.push({
+      geometry: new THREE.DodecahedronGeometry(1, 0),
+      matrix: makeTransform(
+        Math.cos(ang) * rad,
+        hOff,
+        Math.sin(ang) * rad,
+        c * 0.7,
+        ang,
+        c * 0.5,
+        sx,
+        sy,
+        sz,
+      ),
+    });
+  }
+  const emberGeom = mergeGeometryParts(emberParts);
+  for (const p of emberParts) p.geometry.dispose();
   disposables.push(emberGeom);
   const emberMesh = tagMesh(
     new THREE.Mesh(emberGeom, materials.emberBed),
@@ -510,7 +539,7 @@ export function buildRampGeometry(
   );
   emberMesh.position.set(
     RAMP_BRAZIER.firePoint[0],
-    RAMP_BRAZIER.firePoint[1] - 0.05,
+    RAMP_BRAZIER.firePoint[1] - 0.105,
     RAMP_BRAZIER.firePoint[2],
   );
   emberMesh.rotation.order = 'YXZ';
@@ -713,9 +742,9 @@ export function buildRampGeometry(
   );
   meshes.push(daylightShaftMesh);
 
-  // 15. Instanced hanging dust motes in doorway daylight shaft & firelight pools
+  // 15. Instanced hanging dust motes in diagonal skylight sunbeam & firelight pools
   const moteRng = rng.fresh('ramp.geom.motes');
-  const moteGeom = createSoftMoteGeometry(0.013);
+  const moteGeom = createSoftMoteGeometry(0.0058);
   disposables.push(moteGeom);
   const dustMotes = tagMesh(
     new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),
@@ -723,22 +752,35 @@ export function buildRampGeometry(
     'fx',
   );
   const dustMoteSeeds: DustMoteSeed[] = [];
+  const shaftCount = Math.floor(cfg.dustMoteCount * 0.45);
+  const daylightCount = Math.floor(cfg.dustMoteCount * 0.65);
   for (let i = 0; i < cfg.dustMoteCount; i++) {
-    // Half clustered in the doorway-to-brazier transition (z in [-9, -1]), half near wall torch pools
-    const inDaylightZone = i < Math.floor(cfg.dustMoteCount * 0.55);
-    const z = inDaylightZone
-      ? moteRng.range(-9.5, -1.0)
-      : moteRng.range(-26.5, -13.0);
-    const x = moteRng.range(-1.85, 1.85);
-    const hAboveFloor = moteRng.range(0.35, 3.25);
-    const [mx, my, mz] = rampSurfacePoint(x, z, hAboveFloor);
+    let mx: number;
+    let my: number;
+    let mz: number;
+    if (i < shaftCount) {
+      // Fine sunlit dust motes suspended directly inside the diagonal sunbeam shaft volume
+      const t = moteRng.range(0.12, 0.92);
+      const spread = 0.28 + 0.52 * t;
+      mx = 1.98 + (0.05 - 1.98) * t + moteRng.range(-spread, spread);
+      my = 3.05 + (-1.02 - 3.05) * t + moteRng.range(-0.32, 0.32);
+      mz = -6.75 + (-8.15 - -6.75) * t + moteRng.range(-spread * 0.85, spread * 0.85);
+    } else {
+      const inDaylightZone = i < daylightCount;
+      const z = inDaylightZone
+        ? moteRng.range(-9.5, -1.0)
+        : moteRng.range(-26.5, -13.0);
+      const x = moteRng.range(-1.85, 1.85);
+      const hAboveFloor = moteRng.range(0.35, 3.25);
+      [mx, my, mz] = rampSurfacePoint(x, z, hAboveFloor);
+    }
     dustMoteSeeds.push({
       baseX: mx,
       baseY: my,
       baseZ: mz,
       phase: moteRng.range(0, Math.PI * 2),
       speed: moteRng.range(0.25, 0.65),
-      scale: moteRng.range(0.65, 1.6),
+      scale: i < shaftCount ? moteRng.range(0.42, 0.88) : moteRng.range(0.45, 0.96),
     });
   }
   meshes.push(dustMotes);

@@ -3,7 +3,7 @@
   "state": "in work",
   "mapSize": 2048,
   "emissive": false,
-  "source": "MPFB v2.0.18 CC0 base mesh and rig (the body under the wrap); all else made by pipeline/blender/mummy/build_mummy.py",
+  "source": "treasure_piles built by pipeline/burial/build_treasure_piles.py (deterministic pure-Python, zero bpy); mummy from MPFB v2.0.18 CC0 base mesh",
   "assets": {
     "treasure_piles": {
       "model": "treasure_piles.glb",
@@ -12,11 +12,11 @@
         "treasure_piles_normal.png",
         "treasure_piles_orm.png"
       ],
-      "triangles": 7324,
+      "triangles": 5488,
       "drawCalls": 1,
       "materials": 1,
       "originWorld": [
-        0.0,
+        0,
         -3.5,
         -109.875
       ],
@@ -24,26 +24,26 @@
       "mounds": [
         {
           "min": [
-            -2.9699,
-            -0.036,
-            -1.2031
+            -2.9417,
+            -0.025,
+            -1.1406
           ],
           "max": [
-            -1.8991,
-            0.8844,
-            0.3294
+            -1.9531,
+            0.8902,
+            0.3093
           ]
         },
         {
           "min": [
-            1.889,
-            -0.0355,
-            -1.2031
+            1.9319,
+            -0.025,
+            -1.1456
           ],
           "max": [
-            2.9955,
-            0.9113,
-            0.3374
+            2.9116,
+            0.8902,
+            0.3099
           ]
         }
       ]
@@ -59,7 +59,7 @@
       "drawCalls": 1,
       "materials": 1,
       "originWorld": [
-        0.0,
+        0,
         -2.86,
         -110.25
       ],
@@ -67,7 +67,7 @@
       "bounds": {
         "min": [
           -0.31,
-          0.0,
+          0,
           -1.1312
         ],
         "max": [
@@ -78,48 +78,48 @@
       },
       "maskFit": {
         "centreUpright": [
-          0.0,
+          0,
           -0.04366,
           1.61476
         ],
-        "residualM": 0.0,
+        "residualM": 0,
         "bierTopY": 0.2388
       }
     }
   },
   "files": {
     "treasure_piles.glb": {
-      "bytes": 278808,
-      "sha256": "18491de7f66f491a147a82fc31909803001b0169b8d0170a5c1bcd4a0ab2a798"
+      "bytes": 237052,
+      "sha256": "4b73212c13e453aba7305e64dca9a7ad5ff8103254648eabeb26d1fed0766afb"
     },
     "treasure_piles_albedo.png": {
-      "bytes": 3404705,
-      "sha256": "a69c2290aed007e33b9619972808f7500e2fea6502132289e89ff7f1192c74a7"
+      "bytes": 2875906,
+      "sha256": "4a8c17378dae1b45195637a36891b347b0a810292bbf65714207fac4440c647e"
     },
     "treasure_piles_normal.png": {
-      "bytes": 2070767,
-      "sha256": "8120218c832fa64e4d47b2139bbbf196e25f8f81003f9efaa476c3b0d9648628"
+      "bytes": 4383880,
+      "sha256": "1cd303c74575bc80747562d90cc6b86c91c1ecd78b3e94f36b13aafbafd353fc"
     },
     "treasure_piles_orm.png": {
-      "bytes": 2798579,
-      "sha256": "d5fe27e5a046781c7fee320da6bd852ce94965cbba352a8712e4cd1e209e4931"
+      "bytes": 2873056,
+      "sha256": "68d9f8936494936a4a0719ca0a9a4a1a0b20d233a7cc553802b988501e3096de"
     },
     "mummy.glb": {
       "bytes": 324984,
       "sha256": "b2ec1a390b85dd4ddadddbfe88e7941137739f06ad0f11221d899c2c33bbfdb7"
     },
     "mummy_albedo.png": {
-      "bytes": 4276816,
-      "sha256": "0f473cba189067f1c699fa6784f249d72e87a9f72b6d39724efef271de495535"
+      "bytes": 2430653,
+      "sha256": "148a0fab7d6a1ca38fab97a11a8a76dacd55369fe73ccacf7bb723b2f8c178c2"
     },
     "mummy_normal.png": {
-      "bytes": 5023501,
-      "sha256": "9b595a9ca4efa3ac67b976029359a1122744fc80c2abf1906ef983d177fdc1a5"
+      "bytes": 2053468,
+      "sha256": "6ca34c107a7cf9175ffbeae46ce3bc5d2238bc799c166af3aeb947e41225ffd5"
     },
     "mummy_orm.png": {
-      "bytes": 1698306,
-      "sha256": "4089eda5a97408eb5fba4b7ae9ccc838b5bbc3bc52921b977184ec7f72cad7f7"
+      "bytes": 1341904,
+      "sha256": "206417bd413deb63a5f67c90bc09bbcd4aa0098f265a2b3a2abf6fee63e2e22b"
     }
   },
-  "totalBytes": 19876466
+  "totalBytes": 16520903
 }

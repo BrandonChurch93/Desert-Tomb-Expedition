@@ -4,6 +4,7 @@
 // Deterministic: no wall clock, no Math.random. Works both headlessly and with Three.js.
 
 import * as THREE from 'three';
+import { isPartStandIn } from '../parts/register';
 import {
   MESSAGE_FONT_FAMILY,
   MESSAGE_FONT_LICENSE,
@@ -706,11 +707,12 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
     placement.worldPosition[2],
   );
   sprite.name = `msg_${placement.thing}_${placement.kind}`;
+  const msgStandIn = isPartStandIn('hands.pickup-messages');
   sprite.userData = {
     unit: 'hands',
     partId: 'hands.pickup-messages',
-    isStandIn: true,
-    standin: true,
+    isStandIn: msgStandIn,
+    standin: msgStandIn,
     messageThing: placement.thing,
     messageKind: placement.kind,
     messageText: placement.text,

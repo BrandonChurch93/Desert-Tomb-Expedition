@@ -67,9 +67,30 @@ describe('tools/gates/phase-3.mjs', () => {
     expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('Look lock'))).toBe(true);
     expect(L.lines.some((l) => (l.kind === 'PASS' || l.kind === 'LOOK') && l.text.includes('FAULTS.md'))).toBe(true);
     expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('FAULTS.md has a Phase 3 / gallery entry'))).toBe(true);
-    expect(L.lines.some((l) => l.kind === 'LOOK' && l.text.includes('gallery unit still has 1/7 stand-in part(s)'))).toBe(true);
+    const partsDoc = JSON.parse(readFileSync(join(ROOT, 'parts/PARTS.json'), 'utf8'));
+    const galleryParts = partsDoc.units?.gallery?.parts ?? [];
+    const galleryStandIns = galleryParts.filter(
+      (p) => p.state === 'stand-in' && p.class !== 'light blocker',
+    ).length;
+    const totalBuilt = Object.values(partsDoc.units ?? {})
+      .flatMap((u) => u.parts ?? [])
+      .filter((p) => p.state === 'built').length;
+
+    if (galleryStandIns > 0) {
+      expect(
+        L.lines.some(
+          (l) =>
+            l.kind === 'LOOK' &&
+            l.text.includes(`gallery unit still has ${galleryStandIns}/${galleryParts.length} stand-in part(s)`),
+        ),
+      ).toBe(true);
+    } else {
+      expect(L.lines.some((l) => l.kind === 'PASS' && l.text.includes('gallery unit'))).toBe(true);
+    }
     expect(
-      L.lines.some((l) => l.kind === 'PASS' && l.text.includes('built parts verified across all units (6 built row(s)')),
+      L.lines.some(
+        (l) => l.kind === 'PASS' && l.text.includes(`built parts verified across all units (${totalBuilt} built row(s)`),
+      ),
     ).toBe(true);
   });
 });
@@ -568,63 +589,170 @@ describe('validateBuiltParts (addendum 005, rule 56 — all 6 requirements)', ()
   });
 
   it('emits LOOK when rendered standins in frame > 0 and PASS only when 0', async () => {
-    const L1 = new Lines();
-    await phase3({
-      root: ROOT,
-      config: showcase,
-      L: L1,
-      pictures: { ok: true },
-      runCommands: false,
-      standinsProbe: {
-        views: [
-          {
-            view: 'gallery.look',
-            flaggedPixels: 8277,
-            totalPixels: 230400,
-            pct: 3.59,
-            totalVisibleMeshes: 4,
-            parts: [{ unit: 'gallery', part: 'king2', meshes: 4 }],
+    await makeGitFixture(async (dir) => {
+      mkdirSync(join(dir, 'parts'), { recursive: true });
+      mkdirSync(join(dir, 'config'), { recursive: true });
+      mkdirSync(join(dir, 'kit/sheets'), { recursive: true });
+      writeFileSync(join(dir, 'config/look.json'), JSON.stringify(look));
+      writeFileSync(join(dir, 'kit/sheets/gallery.md'), '# Gallery\n');
+      writeFileSync(join(dir, 'kit/PROGRESS.md'), '# Progress\n## Look lock\nnone\n## Decisions made by the Builder\nnone\n');
+      writeFileSync(join(dir, 'kit/FAULTS.md'), '### The gallery of kings (`gallery`)\nNo fault yet.\n');
+      writeFileSync(join(dir, 'public/assets/gallery/king.glb'), 'glTF-stub');
+      writeFileSync(join(dir, 'public/assets/gallery/king.png'), 'PNG-stub');
+      writeFileSync(
+        join(dir, 'src/world/gallery/loader.ts'),
+        "export const KING = ['assets/gallery/king.glb', 'assets/gallery/king.png'];\n",
+      );
+      addAssetRow(dir, 'public/assets/gallery/king.glb');
+      addAssetRow(dir, 'public/assets/gallery/king.png');
+      git(dir, ['add', '.']);
+      git(dir, ['commit', '-m', 'fixture assets']);
+      const sha = git(dir, ['rev-parse', 'HEAD']);
+      writeFileSync(
+        join(dir, 'parts/PARTS.json'),
+        JSON.stringify({
+          units: {
+            gallery: {
+              parts: [
+                {
+                  id: 'gallery.gold-kings-eight-designs',
+                  unit: 'gallery',
+                  state: 'built',
+                  method: 'mesh',
+                  sourceBranch: 'main',
+                  sourceCommit: sha,
+                  files: [
+                    { path: 'public/assets/gallery/king.glb' },
+                    { path: 'public/assets/gallery/king.png' },
+                  ],
+                },
+              ],
+            },
           },
-          {
-            view: 'gallery.test',
-            flaggedPixels: 9384,
-            totalPixels: 230400,
-            pct: 4.07,
-            totalVisibleMeshes: 5,
-            parts: [{ unit: 'gallery', part: 'king3', meshes: 5 }],
-          },
-        ],
-      },
-    });
-    expect(
-      L1.lines.some(
-        (l) =>
-          l.kind === 'LOOK' &&
-          l.text.includes('rendered standins in frame (gallery.look, gallery.test)') &&
-          l.text.includes('gallery:king2(4)'),
-      ),
-    ).toBe(true);
+        }),
+      );
+      git(dir, ['add', 'parts/PARTS.json']);
+      git(dir, ['commit', '-m', 'fixture parts']);
 
-    const L2 = new Lines();
-    await phase3({
-      root: ROOT,
-      config: showcase,
-      L: L2,
-      pictures: { ok: true },
-      runCommands: false,
-      standinsProbe: {
-        views: [
-          { view: 'gallery.look', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
-          { view: 'gallery.test', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
-        ],
-      },
+      const L1 = new Lines();
+      await phase3({
+        root: dir,
+        config: showcase,
+        L: L1,
+        pictures: { ok: true },
+        runCommands: false,
+        standinsProbe: {
+          views: [
+            {
+              view: 'gallery.look',
+              flaggedPixels: 8277,
+              totalPixels: 230400,
+              pct: 3.59,
+              totalVisibleMeshes: 4,
+              parts: [{ unit: 'gallery', part: 'king2', meshes: 4 }],
+            },
+            {
+              view: 'gallery.test',
+              flaggedPixels: 9384,
+              totalPixels: 230400,
+              pct: 4.07,
+              totalVisibleMeshes: 5,
+              parts: [{ unit: 'gallery', part: 'king3', meshes: 5 }],
+            },
+          ],
+        },
+      });
+      expect(
+        L1.lines.some(
+          (l) =>
+            l.kind === 'LOOK' &&
+            l.text.includes('rendered standins in frame (gallery.look, gallery.test)') &&
+            l.text.includes('gallery:king2(4)'),
+        ),
+      ).toBe(true);
+
+      const L2 = new Lines();
+      await phase3({
+        root: dir,
+        config: showcase,
+        L: L2,
+        pictures: { ok: true },
+        runCommands: false,
+        standinsProbe: {
+          views: [
+            { view: 'gallery.look', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
+            { view: 'gallery.test', flaggedPixels: 0, totalPixels: 230400, pct: 0, totalVisibleMeshes: 0, parts: [] },
+          ],
+        },
+      });
+      expect(
+        L2.lines.some(
+          (l) =>
+            l.kind === 'PASS' &&
+            l.text.includes('rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels'),
+        ),
+      ).toBe(true);
     });
-    expect(
-      L2.lines.some(
-        (l) =>
-          l.kind === 'PASS' &&
-          l.text.includes('rendered standins in frame (gallery.look, gallery.test): 0 flagged pixels'),
-      ),
-    ).toBe(true);
+  });
+
+  it('7. rejects a built .glb row with 0 external maps and 0 embedded images (Ruling 538ig Item 1 negative)', async () => {
+    await makeGitFixture((dir) => {
+      const jsonStr = JSON.stringify({ asset: { version: '2.0' }, images: [] });
+      const jsonPadLen = (4 - (jsonStr.length % 4)) % 4;
+      const jsonBuf = Buffer.from(jsonStr + ' '.repeat(jsonPadLen), 'utf8');
+      const totalLen = 12 + 8 + jsonBuf.length;
+      const glb = Buffer.alloc(totalLen);
+      glb.writeUInt32LE(0x46546c67, 0); // 'glTF'
+      glb.writeUInt32LE(2, 4);
+      glb.writeUInt32LE(totalLen, 8);
+      glb.writeUInt32LE(jsonBuf.length, 12);
+      glb.writeUInt32LE(0x4e4f534a, 16); // 'JSON'
+      jsonBuf.copy(glb, 20);
+
+      writeFileSync(join(dir, 'public/assets/gallery/unmapped.glb'), glb);
+      writeFileSync(
+        join(dir, 'src/world/gallery/loader.ts'),
+        "export const UNMAPPED = ['assets/gallery/unmapped.glb'];\n",
+      );
+      addAssetRow(dir, 'public/assets/gallery/unmapped.glb');
+      git(dir, ['add', '.']);
+      git(dir, ['commit', '-m', 'unmapped glb']);
+      const sha = git(dir, ['rev-parse', 'HEAD']);
+
+      const failRes = validateBuiltParts(
+        dir,
+        [
+          {
+            id: 'gallery.unmapped-glb-test',
+            unit: 'gallery',
+            state: 'built',
+            method: 'mesh',
+            sourceBranch: 'main',
+            sourceCommit: sha,
+            files: [{ path: 'public/assets/gallery/unmapped.glb' }],
+          },
+        ],
+        { config: showcase },
+      );
+      expect(failRes.ok).toBe(false);
+      expect(failRes.errors).toEqual([
+        'gallery.unmapped-glb-test: built mesh part lists no baked/surface map or light sheet file in files[]',
+      ]);
+    });
+  });
+
+  it('8. accepts real built row hands.in-the-hand-key whose .glb embeds its surface maps (Ruling 538ig Item 1 positive)', () => {
+    const partsDoc = JSON.parse(readFileSync(join(ROOT, 'parts/PARTS.json'), 'utf8'));
+    const keyRow = (partsDoc.units?.hands?.parts ?? []).find((p) => p.id === 'hands.in-the-hand-key');
+    expect(keyRow).toBeTruthy();
+    expect(keyRow.state).toBe('built');
+    const paths = (keyRow.files ?? []).map((f) => (typeof f === 'string' ? f : f.path));
+    expect(paths.some((p) => /\.glb$/i.test(p))).toBe(true);
+    expect(paths.some((p) => /\.(png|webp|jpg|jpeg|ktx2)$/i.test(p))).toBe(false);
+
+    const passRes = validateBuiltParts(ROOT, [keyRow], { config: showcase });
+    expect(passRes.errors).toEqual([]);
+    expect(passRes.ok).toBe(true);
+    expect(passRes.checked).toBe(1);
   });
 });

@@ -33,10 +33,12 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
       expect(mesh).toBeInstanceOf(THREE.InstancedMesh);
       if (!(mesh instanceof THREE.InstancedMesh)) throw new Error('Missing dust instances');
       expect(mesh.count).toBe(84);
-      expect(mesh.visible).toBe(false);
+      expect(mesh.visible).toBe(true);
+      expect(mesh.scale.x).toBe(0);
       unit.setFiresLit(true);
       unit.update(1.25);
       expect(mesh.visible).toBe(true);
+      expect(mesh.scale.x).toBe(1);
       expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
       expect((mesh.material as THREE.MeshBasicMaterial).opacity).toBeCloseTo(0.24);
       const matrix = new THREE.Matrix4();
@@ -50,7 +52,8 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
         }
       }
       unit.setFiresLit(false);
-      expect(mesh.visible).toBe(false);
+      expect(mesh.visible).toBe(true);
+      expect(mesh.scale.x).toBe(0);
     } finally {
       unit.dispose();
     }
@@ -214,7 +217,7 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
 
     unit.setFiresLit(false);
     for (const l of unit.lights) {
-      expect(l.visible).toBe(false);
+      expect(l.visible).toBe(true);
       expect(l.intensity).toBe(0);
     }
 
@@ -240,6 +243,26 @@ describe('src/world/burial (Phase 4 · Area 8 Burial Chamber & Sarcophagus)', ()
     });
     expect(meshCount).toBe(unit.meshes.length);
     expect(meshCount).toBe(unit.getBudgetStats().drawCalls);
+
+    unit.dispose();
+  });
+
+  it('pins sand vent trickles and dust motes with explicit non-zero renderOrder and depthWrite=false (Ruling 538ck)', () => {
+    const unit = buildBurialUnit({ seed: 1, tier: 'rough' });
+    const trickle = unit.group.getObjectByName('burial_sand_vents_trickle') as THREE.Mesh | undefined;
+    const motes = unit.group.getObjectByName('burial_dust_motes') as THREE.InstancedMesh | undefined;
+
+    expect(trickle).toBeDefined();
+    expect(motes).toBeDefined();
+    expect(trickle!.renderOrder).toBe(4);
+    expect(motes!.renderOrder).toBe(6);
+
+    const trickleMat = trickle!.material as THREE.MeshStandardMaterial;
+    const motesMat = motes!.material as THREE.MeshBasicMaterial;
+    expect(trickleMat.transparent).toBe(true);
+    expect(trickleMat.depthWrite).toBe(false);
+    expect(motesMat.transparent).toBe(true);
+    expect(motesMat.depthWrite).toBe(false);
 
     unit.dispose();
   });

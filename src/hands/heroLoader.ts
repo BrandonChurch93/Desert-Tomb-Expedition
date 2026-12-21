@@ -14,13 +14,46 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../parts/register';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { waitForSharedFlameMaps } from './flameMaps';
+import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
 import type { ToolId } from '../walk/state-table';
 
-export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush';
+// Shared single-parse cache for /assets/mechanisms/tomb_key.glb (Lead Ruling 538hk).
+// Both mechanismLoader.ts (pedestal key) and heroLoader.ts (held key) await this cache so
+// tomb_key.glb is fetched once, parsed once, and its three embedded 1024x1024 PBR maps are
+// decoded once and shared as the same THREE.Texture / WebGLTexture objects across both call sites.
+const sharedTombKeyPromises = new Map<string, Promise<GLTF>>();
+
+export function loadSharedTombKeyGlb(
+  url: string,
+  gltfLoader?: GLTFLoader,
+): Promise<GLTF> {
+  const existing = sharedTombKeyPromises.get(url);
+  if (existing) return existing;
+
+  const loader = gltfLoader ?? new GLTFLoader();
+  const promise = loader.loadAsync(url).catch((err) => {
+    if (sharedTombKeyPromises.get(url) === promise) {
+      sharedTombKeyPromises.delete(url);
+    }
+    throw err;
+  });
+
+  sharedTombKeyPromises.set(url, promise);
+  return promise;
+}
+
+export function clearSharedTombKeyGlbCache(): void {
+  sharedTombKeyPromises.clear();
+}
+
+export type HeroToolId = 'torch' | 'prybar' | 'disc' | 'brush' | 'key' | 'mask' | 'jewel';
 
 export const HERO_TOOLS_BASE_URL = '/assets/tools';
 export const HERO_PROPS_BASE_URL = '/assets/props';
+export const HERO_MECHANISMS_BASE_URL = '/assets/mechanisms';
+export const HERO_BURIAL_MASK_BASE_URL = '/assets/burial/mask';
 
 export interface HeroToolSpec {
   readonly id: HeroToolId;
@@ -28,12 +61,18 @@ export interface HeroToolSpec {
   /** Optional base URL override when the asset lives outside HERO_TOOLS_BASE_URL (e.g. /assets/props). */
   readonly baseUrl?: string;
   readonly glb: string;
-  readonly albedo: string;
-  readonly normal: string;
-  readonly orm: string;
+  /** When true, PBR maps are embedded inside the GLB material rather than loaded as external PNGs. */
+  readonly embeddedMaps?: boolean;
+  readonly albedo?: string;
+  readonly normal?: string;
+  readonly orm?: string;
   readonly manifest: string;
   /** Optional local alignment offset applied to the mounted GLB root to match the stand-in grip/crate origin. */
   readonly localPosition?: readonly [number, number, number];
+  /** Optional local X/Y/Z rotations (radians) applied to the mounted GLB root to orient hero profile features. */
+  readonly localRotationX?: number;
+  readonly localRotationY?: number;
+  readonly localRotationZ?: number;
   /** Optional uniform local scale applied to the mounted GLB root. */
   readonly localScale?: number;
   /** Static stand-in child mesh names hidden when the Blender hero GLB mounts (keeps dynamic flames/lights/anchors). */
@@ -65,6 +104,8 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
     normal: 'prybar/maps/prybar_normal.png',
     orm: 'prybar/maps/prybar_orm.png',
     manifest: 'prybar/manifest.json',
+    // Q3 Trial 1: orient gooseneck hook & riveted leather belt loop into a clear 3/4 hero profile catching torchlight
+    localRotationY: -0.78,
     standInMeshNames: [
       'prybar_forged_iron',
       'prybar_worn_edges',
@@ -106,6 +147,62 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
       'brush_bristles',
     ],
   },
+  {
+    id: 'key',
+    label: 'Ancient Bronze Tomb Key (S07)',
+    baseUrl: HERO_MECHANISMS_BASE_URL,
+    glb: 'tomb_key.glb',
+    embeddedMaps: true,
+    manifest: 'manifest.json',
+    // Aligns tomb_key.glb 0.369 m X-length upright along Y and seats the shaft center inside the right-hand grip
+    localPosition: [0.022, 0.032, 0.006],
+    localRotationY: -0.25,
+    localRotationZ: Math.PI / 2,
+    standInMeshNames: [
+      'key_verdigris_bronze',
+      'key_burnished_highlights',
+    ],
+  },
+  {
+    id: 'mask',
+    label: 'Solid Gold Funerary Mask (T-F)',
+    baseUrl: HERO_BURIAL_MASK_BASE_URL,
+    glb: 'mask.glb',
+    albedo: 'mask_albedo.png',
+    normal: 'mask_normal.png',
+    orm: 'mask_orm.png',
+    manifest: 'manifest.json',
+    // burial/mask/mask.glb lies face-up (+Y), crown -Z, collar +Z; +90 deg X stands it upright face +Z.
+    // Scaled and offset above/forward of right.toolMount so the gold face reads cleanly with zero right-cuff cheek clip.
+    localPosition: [-0.06, 0.115, -0.065],
+    localRotationX: Math.PI / 2,
+    localScale: 0.72,
+    standInMeshNames: [
+      'mask_hammered_gold',
+      'mask_lapis_star_headdress',
+      'mask_lapis_inlay',
+      'mask_turquoise_inlay',
+      'mask_carnelian_inlay',
+      'mask_eye_sclera',
+      'mask_eye_obsidian',
+    ],
+  },
+  {
+    id: 'jewel',
+    label: 'Gold & Lapis Scarab Jewel (SR2 05)',
+    baseUrl: HERO_PROPS_BASE_URL,
+    glb: 'scarab_relic.glb',
+    albedo: 'scarab_relic_albedo.png',
+    normal: 'scarab_relic_normal.png',
+    orm: 'scarab_relic_orm.png',
+    manifest: 'manifest.json',
+    // Lifts and tilts scarab_relic.glb above the right-hand fingers so the gold & lapis scarab presents cleanly with no palm burial.
+    localPosition: [-0.006, 0.068, -0.018],
+    localRotationX: 0.85,
+    localRotationY: -0.22,
+    localScale: 0.78,
+    standInMeshNames: [],
+  },
 ] as const;
 
 export interface HeroToolManifest {
@@ -146,6 +243,7 @@ export interface LoadedHeroTool {
 
 export interface LoadHeroToolsOptions {
   readonly baseUrl?: string;
+  readonly toolIds?: readonly HeroToolId[];
 }
 
 async function loadPbrTexture(
@@ -162,6 +260,716 @@ async function loadPbrTexture(
   return tex;
 }
 
+/**
+ * Q3 Trial 32: break up the machine-regular ribbed silhouette on the pry-bar
+ * wrapped shaft (Y in [-0.100, +0.080]) into organic hand-wrapped leather/cord
+ * overlaps with irregular strap widths, cross-wrap bunches, and slight end fray.
+ */
+function irregularizePrybarWrap(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  if (!pos) return;
+  const smoothstep01 = (t: number): number => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  };
+  // Deterministic non-uniform helical strap overlap bands (yCenter, halfWidth, tilt, bulge, phase)
+  const overlaps: ReadonlyArray<readonly [number, number, number, number, number]> = [
+    [-0.086, 0.0085, 0.0044, 0.0019, 0.4],
+    [-0.067, 0.0108, -0.0052, 0.0024, 1.9],
+    [-0.048, 0.0076, 0.0058, 0.0020, 3.1],
+    [-0.029, 0.0118, 0.0038, 0.0025, 4.7],
+    [-0.010, 0.0086, -0.0048, 0.0021, 0.9],
+    [0.011, 0.0102, 0.0050, 0.0018, 2.5],
+    [0.032, 0.0090, -0.0040, 0.0019, 5.2],
+    [0.053, 0.0085, 0.0042, 0.0016, 1.3],
+  ];
+  let touched = false;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    if (y < -0.100 || y > 0.080) continue;
+    const r = Math.hypot(x, z);
+    if (r < 0.0106 || r > 0.0146) continue;
+
+    // Fade cleanly at top and bottom wrap terminations so shaft transitions stay sealed
+    const endFade = smoothstep01((y + 0.100) / 0.009) * smoothstep01((0.080 - y) / 0.009);
+    if (endFade <= 1e-4) continue;
+
+    const theta = Math.atan2(z, x);
+    // 1) Dampen the uniform regular rib oscillation toward mean wrap radius (~0.0126 m)
+    const rMean = 0.0126;
+    let rNew = rMean + (r - rMean) * (1.0 - 0.72 * endFade);
+
+    // 2) Add irregular helical leather-strap overlap ledges & asymmetric doubled-over bunches
+    let overlapBulge = 0;
+    let yShift = 0;
+    for (let k = 0; k < overlaps.length; k++) {
+      const [yc, hw, tilt, bulge, ph] = overlaps[k];
+      const yCurve = yc + tilt * Math.sin(theta + ph) + 0.0014 * Math.cos(theta * 2.0 - ph);
+      const dy = y - yCurve;
+      const u = dy / hw;
+      if (Math.abs(u) < 1.35) {
+        const env = Math.max(0, 1.0 - (u * u) / 1.82);
+        const asym = 0.55 + 0.45 * Math.tanh(u * 2.1);
+        const sideBias = 0.62 + 0.38 * Math.sin(theta * 1.0 + ph * 1.7);
+        overlapBulge += bulge * env * env * asym * sideBias;
+        yShift += 0.0009 * env * Math.sin(theta + ph);
+      }
+    }
+
+    // 3) Subtle loose frayed bunch near bottom wrap end (Y = -0.092..-0.064) and organic hand-worn wobble
+    const frayZone = smoothstep01((-0.058 - y) / 0.022) * endFade;
+    const frayBump = frayZone * (0.0009 * Math.sin(theta * 3.0 + y * 130.0) + 0.0006 * Math.cos(theta * 5.0 - y * 210.0));
+    const organicWobble =
+      0.00055 * Math.sin(theta * 2.0 + y * 58.0 + 0.7) +
+      0.00035 * Math.cos(theta * 3.0 - y * 95.0 + 2.1);
+
+    rNew += (overlapBulge + frayBump + organicWobble) * endFade;
+    const scale = rNew / r;
+    pos.setXYZ(i, x * scale, y + yShift * endFade, z * scale);
+    touched = true;
+  }
+  if (touched) {
+    pos.needsUpdate = true;
+    geometry.computeVertexNormals();
+  }
+}
+
+/**
+ * Q3 Trial 43: separate pry-bar materials to match DS P1 (cool charcoal-gunmetal forged iron
+ * shaft & gooseneck with scraped bright silver-steel wear along the outer gooseneck shoulder,
+ * warm saddle-brown riveted leather belt loop, and deep charcoal-black cord-wrapped grip).
+ */
+function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const norm = geometry.getAttribute('normal');
+  if (!pos) return;
+  const smoothstep01 = (t: number): number => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  };
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const nx = norm ? norm.getX(i) : 0;
+    const ny = norm ? norm.getY(i) : 0;
+    const nz = norm ? norm.getZ(i) : 0;
+    const r = Math.hypot(x, z);
+
+    // 1) Cord-wrapped handle grip (Y in [-0.098, +0.076]): deep charcoal-black coarse twine (DS P1)
+    const wrapMask =
+      smoothstep01((y + 0.098) / 0.008) *
+      smoothstep01((0.076 - y) / 0.008) *
+      smoothstep01((r - 0.0102) / 0.0012);
+
+    // 2) Riveted leather belt loop collar & protruding ear (Y in [0.086, 0.128], z < 0.044 so claw tips are excluded, protruding beyond shaft r > 0.0126)
+    const loopMask =
+      smoothstep01((y - 0.086) / 0.006) *
+      smoothstep01((0.128 - y) / 0.006) *
+      smoothstep01((0.044 - z) / 0.005) *
+      smoothstep01((r - 0.0126) / 0.0016);
+
+    // 3) Q3 Trial 48 + 56 + 60 + 86: cool weathered gunmetal-pewter forged iron base with hand-forged hammer-dimple
+    // & dark charcoal forge-scale mottle across the shaft & gooseneck (DS P1, zero runtime cost)
+    const forgeDimple =
+      0.5 +
+      0.28 * Math.sin(y * 190.0 + x * 240.0 - z * 170.0) +
+      0.22 * Math.cos(y * 340.0 - z * 260.0 + x * 150.0);
+    const scalePit = smoothstep01((0.46 - forgeDimple) / 0.28);
+    const forgeTone = 1.0 - 0.54 * scalePit;
+    let cr = 0.22 * forgeTone;
+    let cg = 0.46 * forgeTone;
+    let cb = 1.16 * forgeTone;
+
+    // 4) Q3 Trial 75 + 86 + 145: Signature DS P1 dark forged charcoal-iron body with localized bright scraped bare-steel
+    // masonry gouge patch along the upper gooseneck shoulder, outer bend arch, and sharp octagonal bevel ridges
+    const shoulderY = smoothstep01((y - 0.142) / 0.016) * smoothstep01((0.262 - y) / 0.012);
+    const outerCurve = smoothstep01((0.068 - z) / 0.038) * smoothstep01((z + 0.024) / 0.020);
+    const scrapeNoise =
+      0.5 +
+      0.30 * Math.sin(y * 165.0 + z * 135.0 + x * 195.0) +
+      0.20 * Math.cos(y * 305.0 - z * 185.0 + 1.4);
+    const scrapePatch = shoulderY * outerCurve * smoothstep01((scrapeNoise - 0.40) / 0.20);
+    // Localized DS P1 bright scraped bare-steel masonry gouge on the camera-facing upper shoulder (y ~ 0.155..0.228)
+    const gougeBand =
+      smoothstep01((y - 0.152) / 0.014) *
+      smoothstep01((0.232 - y) / 0.014) *
+      smoothstep01((0.016 - z) / 0.016);
+    const gougeStreak =
+      0.5 +
+      0.32 * Math.sin(y * 115.0 - x * 280.0 + z * 190.0) +
+      0.18 * Math.cos(y * 260.0 + x * 520.0 - z * 240.0);
+    const masonryGouge =
+      gougeBand *
+      smoothstep01((gougeStreak - 0.56) / 0.18) *
+      smoothstep01((Math.abs(nx) * 0.65 + Math.max(0, -nz) * 0.55 - 0.22) / 0.34);
+    // Crisp worn steel highlight along sharp octagonal shaft bevels above the riveted belt loop and outer hook ridge
+    const shaftAz = Math.atan2(z, x);
+    const octArris = Math.pow(0.5 + 0.5 * Math.cos(shaftAz * 8.0), 4.0);
+    const octBevel =
+      smoothstep01((y - 0.124) / 0.010) *
+      smoothstep01((0.258 - y) / 0.016) *
+      Math.max(
+        smoothstep01((Math.abs(nx) * 0.55 + Math.abs(nz) * 0.45 - 0.52) / 0.22) * (0.32 + 0.28 * forgeDimple),
+        octArris * smoothstep01((0.030 - z) / 0.008) * (0.48 + 0.34 * forgeDimple),
+      );
+    // Q3 Trial 106 + 125: hand-forged hammer-peen facet variation, octagonal arris burnish, & diagonal stone-scuff
+    // steel catchlights along the octagonal pry-bar shaft faces between the riveted belt loop and gooseneck (y ~ 0.130..0.225)
+    const shaftZone =
+      smoothstep01((y - 0.128) / 0.010) *
+      smoothstep01((0.228 - y) / 0.016) *
+      smoothstep01((0.030 - z) / 0.008);
+    const peenAngle = Math.atan2(nz, nx);
+    const peenFacet =
+      0.5 +
+      0.5 *
+        Math.sin(y * 265.0 + peenAngle * 4.0) *
+        Math.cos(y * 140.0 - x * 320.0 + z * 210.0);
+    const shaftScuff =
+      shaftZone *
+      smoothstep01((peenFacet - 0.55) / 0.25) *
+      (0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(y * 440.0 + x * 620.0 - z * 340.0), 2.0));
+    const peenShade = 1.0 - 0.24 * shaftZone * smoothstep01((0.44 - peenFacet) / 0.28) * (1.0 - 0.65 * octArris);
+    const steelWear = Math.min(1, scrapePatch * 1.42 + octBevel + shaftScuff * 0.56);
+    // Gooseneck U-bend inner-arch charcoal forge-scale shadow (ny < -0.2), scratched-steel inner-throat grazing
+    // highlight (Re-Judge 203 Gap #3, Trial 139), & outer fulcrum scraped-steel crest (ny > 0.35, DS P1, Trial 99)
+    const hookInnerArch =
+      smoothstep01((y - 0.172) / 0.014) *
+      smoothstep01((0.246 - y) / 0.014) *
+      smoothstep01((z - 0.002) / 0.012) *
+      smoothstep01((0.058 - z) / 0.012) *
+      smoothstep01((-ny - 0.18) / 0.35);
+    // Scratched-steel grazing bevel catchlight along the inner hooked throat rims to separate it from warm gold columns
+    const throatScratch =
+      0.58 +
+      0.28 * Math.sin(z * 520.0 + y * 280.0) +
+      0.14 * Math.cos(x * 840.0 - z * 410.0);
+    const throatFacing = Math.max(-ny, -ny * 0.70 - nz * 0.70);
+    const throatRimGraze =
+      smoothstep01((y - 0.162) / 0.014) *
+      smoothstep01((0.248 - y) / 0.014) *
+      smoothstep01((z - 0.004) / 0.012) *
+      smoothstep01((0.064 - z) / 0.012) *
+      smoothstep01((throatFacing - 0.02) / 0.34) *
+      (0.50 + 0.50 * smoothstep01((Math.abs(nx) - 0.12) / 0.34)) *
+      throatScratch;
+    // Outer gooseneck fulcrum arch crest & lateral bevel edge scrape (DS P1, Trial 99 + 144)
+    const archScrape =
+      0.66 +
+      0.22 * Math.sin(z * 420.0 - y * 240.0) +
+      0.12 * Math.cos(x * 760.0 + z * 310.0);
+    const hookOuterCrest =
+      smoothstep01((y - 0.210) / 0.016) *
+      smoothstep01((Math.max(ny, ny * 0.72 + nz * 0.55) - 0.24) / 0.38) *
+      (0.72 + 0.28 * scrapeNoise) *
+      (0.88 + 0.34 * smoothstep01((Math.abs(nx) - 0.16) / 0.34) * archScrape);
+    const innerScale = (1.0 - 0.44 * hookInnerArch * (1.0 - 0.72 * throatRimGraze)) * peenShade;
+    cr = (cr + (steelWear + hookOuterCrest * 0.74) * 0.60) * innerScale + throatRimGraze * 0.48 + masonryGouge * 1.15;
+    cg = (cg + (steelWear + hookOuterCrest * 0.74) * 1.18) * innerScale + throatRimGraze * 0.90 + masonryGouge * 1.92;
+    cb = (cb + (steelWear + hookOuterCrest * 0.74) * 2.62) * innerScale + throatRimGraze * 1.94 + masonryGouge * 3.45;
+
+    // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
+    //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114 + 136)
+    const clawMask = smoothstep01((z - 0.038) / 0.012) * smoothstep01((0.175 - y) / 0.018);
+    if (clawMask > 0.001) {
+      // Brighter freshly scraped chisel edge toward the very tips of the twin prongs
+      const tipBright = smoothstep01((0.160 - y) / 0.022) * smoothstep01((z - 0.044) / 0.014);
+      // Crisp outer ground-bevel steel catchlight along the lateral edges of each prong
+      const outerEdgeGleam =
+        smoothstep01((Math.abs(x) - 0.0044) / 0.0044) *
+        smoothstep01((0.166 - y) / 0.018) *
+        smoothstep01((z - 0.042) / 0.012);
+      // Dark forged-scale transition right where the ground bevel meets the hammered iron neck
+      const bevelShoulder = Math.exp(-Math.pow((y - 0.167) / 0.0082, 2)) * smoothstep01((0.056 - z) / 0.010);
+      // Recessed forged-scale shadow inside the central nail-puller V-slot (|x| small)
+      const slotShadow = smoothstep01((0.0054 - Math.abs(x)) / 0.0030) * smoothstep01((y - 0.126) / 0.016);
+      // Fine longitudinal grind/pry striations along the steel bevel face
+      const grindScratch =
+        0.90 +
+        0.12 * Math.sin(x * 780.0 + y * 140.0) +
+        0.06 * Math.cos(x * 1340.0 - z * 220.0);
+      const clawTone =
+        (0.90 + 0.56 * tipBright + 0.30 * outerEdgeGleam) *
+        (1.0 - 0.52 * bevelShoulder) *
+        (1.0 - 0.52 * slotShadow) *
+        grindScratch;
+      cr = cr * (1 - clawMask) + 0.34 * clawTone * clawMask;
+      cg = cg * (1 - clawMask) + 0.69 * clawTone * clawMask;
+      cb = cb * (1 - clawMask) + 1.44 * clawTone * clawMask;
+    }
+
+    // Blend leather belt loop (rich dark oiled saddle-chestnut leather with burnished top/bottom edges,
+    // stitched perimeter grooves, shaft contact crease, & 3D molded antique-brass rivets, DS P1, Q3 Trial 71 + 89)
+    // Crisp contact AO cast onto the forged iron shaft right above and below the leather keeper band
+    const collarShadow =
+      (1.0 - loopMask) *
+      (Math.exp(-Math.pow((y - 0.127) / 0.0045, 2)) + Math.exp(-Math.pow((y - 0.101) / 0.0045, 2))) *
+      smoothstep01((0.044 - z) / 0.006);
+    if (collarShadow > 0.01) {
+      const cAO = Math.min(1, collarShadow);
+      cr *= 1.0 - 0.56 * cAO;
+      cg *= 1.0 - 0.58 * cAO;
+      cb *= 1.0 - 0.60 * cAO;
+    }
+    if (loopMask > 0.001) {
+      // Belt loop spans y = [0.103, 0.125]; darken both top and bottom burnished leather edges symmetrically
+      // and deepen oil-stain crease where the strap hugs the octagonal shaft (Q3 Trial 129 + 138, DS P1)
+      const loopEdge = smoothstep01((y - 0.103) / 0.0044) * smoothstep01((0.125 - y) / 0.0044);
+      const shaftHugAO = 0.70 + 0.30 * smoothstep01((r - 0.0130) / 0.0024);
+      const leatherGrain =
+        0.79 +
+        0.13 * Math.sin(y * 420.0 + x * 310.0 + z * 270.0) +
+        0.08 * Math.cos(x * 580.0 - z * 490.0 + y * 190.0);
+      // Saddle-stitch perimeter groove along top (y ~ 0.1218) and bottom (y ~ 0.1062) margins of the leather strap
+      const stitchRow = Math.max(
+        Math.exp(-Math.pow((y - 0.1218) / 0.0012, 2)),
+        Math.exp(-Math.pow((y - 0.1062) / 0.0012, 2)),
+      );
+      const stitchDash = 0.52 + 0.48 * Math.sin(Math.atan2(z, x) * 26.0 + x * 320.0);
+      const stitchGroove = 1.0 - 0.50 * stitchRow * stitchDash;
+      const edgeShade = (0.18 + 0.82 * loopEdge) * shaftHugAO * leatherGrain * stitchGroove;
+      // Exact 3D molded rivet domes on both ±Z leather strap ears at (y = 0.1140, |z| = 0.0147, x < -0.0068 or x > +0.0038)
+      const az = Math.abs(z);
+      const rivetDist = Math.hypot(y - 0.114, az - 0.0147);
+      const rivetFace = Math.max(
+        smoothstep01((-0.0056 - x) / 0.0014),
+        smoothstep01((x - 0.0026) / 0.0014)
+      );
+      const brassRivet = rivetFace * smoothstep01((0.0034 - rivetDist) / 0.0009);
+      const rivetCrown = rivetFace * smoothstep01((0.0022 - rivetDist) / 0.0015);
+      const socketRing =
+        rivetFace *
+        smoothstep01((0.0054 - rivetDist) / 0.0012) *
+        (1 - brassRivet);
+      const socketShade = 1.0 - 0.88 * socketRing;
+      // Rich oiled dark saddle-chestnut leather body (DS P1) + burnished antique-brass domed rivet studs
+      const br = 2.98 + 1.55 * rivetCrown;
+      const bg = 2.62 + 1.44 * rivetCrown;
+      const bb = 0.64 + 0.48 * rivetCrown;
+      // Re-Judge 180 Gap #2 + Re-Judge 192 Gap #2 (Trial 102 + 121): crisp burnished-steel edge-wear
+      // glint along the retaining collar upper & lower bevel rims to visually tie it to the sharpened claw tips
+      const collarRimTop = Math.exp(-Math.pow((y - 0.1246) / 0.0026, 2));
+      const collarRimBot = Math.exp(-Math.pow((y - 0.1036) / 0.0022, 2));
+      const collarRimBand = Math.max(collarRimTop, 0.78 * collarRimBot);
+      const upperChamferGlint =
+        collarRimBand *
+        (0.45 + 0.55 * smoothstep01((Math.abs(ny) - 0.04) / 0.36)) *
+        (0.68 + 0.32 * Math.sin(Math.atan2(z, x) * 11.0 + x * 240.0)) *
+        (1 - brassRivet);
+      // Q3 Trial 110 + 129 + 138: oiled saddle-leather bend burnish & crisp waxed-linen saddle-stitch thread highlights
+      const strapBendWear =
+        smoothstep01((r - 0.0148) / 0.0026) *
+        loopEdge *
+        (0.65 + 0.35 * leatherGrain) *
+        (1 - brassRivet) *
+        (1 - socketRing);
+      const stitchThread =
+        stitchRow *
+        smoothstep01((stitchDash - 0.70) / 0.22) *
+        (1 - brassRivet);
+      const lr =
+        (0.44 * edgeShade * socketShade + 0.26 * strapBendWear + 0.28 * stitchThread) * (1 - brassRivet) +
+        br * brassRivet +
+        0.58 * upperChamferGlint;
+      const lg =
+        (0.20 * edgeShade * socketShade + 0.14 * strapBendWear + 0.21 * stitchThread) * (1 - brassRivet) +
+        bg * brassRivet +
+        0.84 * upperChamferGlint;
+      const lb =
+        (0.09 * edgeShade * socketShade + 0.05 * strapBendWear + 0.13 * stitchThread) * (1 - brassRivet) +
+        bb * brassRivet +
+        1.32 * upperChamferGlint;
+      cr = cr * (1 - loopMask) + lr * loopMask;
+      cg = cg * (1 - loopMask) + lg * loopMask;
+      cb = cb * (1 - loopMask) + lb * loopMask;
+    }
+    // Crisp bare-steel chamfer glint on the iron retaining shoulder directly above the cord wrap (y ~ 0.078..0.102, Trial 121)
+    const lowerIronChamfer =
+      (1.0 - loopMask) *
+      (1.0 - wrapMask) *
+      Math.max(
+        Math.exp(-Math.pow((y - 0.082) / 0.0068, 2)),
+        0.85 * Math.exp(-Math.pow((y - 0.098) / 0.0052, 2))
+      ) *
+      smoothstep01((0.044 - z) / 0.006) *
+      (0.58 + 0.42 * smoothstep01((Math.abs(ny) + 0.08) / 0.50));
+    if (lowerIronChamfer > 0.01) {
+      cr += 0.48 * lowerIronChamfer;
+      cg += 0.72 * lowerIronChamfer;
+      cb += 1.24 * lowerIronChamfer;
+    }
+
+    // Blend charcoal-black cord-wrapped grip with sculpted helical overlap-ridge patina, recessed
+    // overlap-seam crevices, and top/bottom wrap-end contact shadow (DS P1, Trial 60 + 93)
+    if (wrapMask > 0.001) {
+      const wrapAngle = Math.atan2(z, x);
+      // Trial 118: organic strand-bundle pitch jitter & deep tarred-pitch cord grooves to break up regular striping
+      const strandJitter = 0.55 * Math.sin(y * 88.0 + wrapAngle * 3.0) + 0.30 * Math.cos(y * 145.0 - wrapAngle * 2.0);
+      const cordRib = 0.5 + 0.5 * Math.sin(y * 920.0 + wrapAngle * 2.0 + strandJitter);
+      const cordCrest = Math.pow(cordRib, 1.35);
+      const cordGroove = Math.pow(1.0 - cordRib, 2.1);
+      const cordTwist = 0.5 + 0.5 * Math.cos(wrapAngle * 14.0 - y * 260.0);
+      // Use the sculpted helical overlap radius (irregularizePrybarWrap) so raised crowns catch
+      // subtle worn-twine / desert-dust lift while recessed overlap valleys stay deep tarred charcoal
+      const overlapCrown = smoothstep01((r - 0.0122) / 0.0020);
+      const overlapCrevice = smoothstep01((0.0124 - r) / 0.0014);
+      // Crisp whipped-lashing shadow at top/bottom wrap terminations and palm-oiled grip darkening between fingers (Trial 132)
+      const wrapEndAO =
+        1.0 -
+        0.54 * Math.exp(-Math.pow((y - 0.074) / 0.0085, 2)) -
+        0.44 * Math.exp(-Math.pow((y + 0.094) / 0.0095, 2));
+      const palmOil = 1.0 - 0.34 * Math.exp(-Math.pow((y - 0.026) / 0.036, 2));
+      // Q3 Trial 105 + 118 + 132: frayed hemp-cord ridge dust, twisted-strand diagonal weave & deep tarred crevices
+      const lowerExposed = smoothstep01((0.012 - y) / 0.038);
+      const frayFiber = Math.pow(0.5 + 0.5 * Math.sin(y * 920.0 + wrapAngle * 2.0 + strandJitter) * Math.cos(wrapAngle * 21.0 + y * 190.0), 2.0);
+      const strandWeave = 0.68 + 0.32 * Math.cos(wrapAngle * 11.0 + y * 310.0);
+      const twineShade =
+        Math.max(
+          0.16,
+          0.34 + 0.82 * cordCrest * (0.58 + 0.42 * cordTwist) * strandWeave + 0.54 * overlapCrown - 0.38 * overlapCrevice - 0.34 * cordGroove
+        ) *
+        wrapEndAO *
+        palmOil;
+      // Warm dusty-hemp lift on worn exposed cord crowns while keeping crevices & palm grip deep tarred charcoal
+      const dustWarm =
+        (0.085 + 0.115 * lowerExposed) *
+        overlapCrown *
+        (0.50 * cordCrest * strandWeave + 0.50 * frayFiber) *
+        (1.0 - 0.78 * cordGroove) *
+        wrapEndAO;
+      cr = cr * (1 - wrapMask) + (0.145 * twineShade + dustWarm * 1.28) * wrapMask;
+      cg = cg * (1 - wrapMask) + (0.166 * twineShade + dustWarm * 1.02) * wrapMask;
+      cb = cb * (1 - wrapMask) + (0.210 * twineShade + dustWarm * 0.60) * wrapMask;
+    }
+
+    colors[i * 3] = cr;
+    colors[i * 3 + 1] = cg;
+    colors[i * 3 + 2] = cb;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
+/**
+ * Q3 Trial 90 + Trial 91: add load-time fire-soot, heat-blued iron rim patina, charred burlap depth
+ * on the hero torch basket head (y >= 0.175 m), plus brass-collar seam tarnish, collar-lip contact AO,
+ * and hand-oil grip transition on the upper wooden shaft (y in [0.02, 0.175 m]) matching DS T1.
+ */
+function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
+  const pos = geometry.getAttribute('position');
+  const norm = geometry.getAttribute('normal');
+  if (!pos) return;
+  const smoothstep01 = (t: number): number => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  };
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const nx = norm ? norm.getX(i) : 0;
+    const ny = norm ? norm.getY(i) : 0;
+    const nz = norm ? norm.getZ(i) : 0;
+    const r = Math.hypot(x, z);
+    let cr = 1.0;
+    let cg = 1.0;
+    let cb = 1.0;
+
+    // -1) Q3 Trial 97: Oiled hand-worn leather grip patina & wrap-seam grooves on the lower torch handle (y in [-0.125, +0.032])
+    if (y >= -0.128 && y <= 0.035) {
+      const gripBand =
+        smoothstep01((y + 0.126) / 0.010) *
+        smoothstep01((0.033 - y) / 0.010);
+      if (gripBand > 0.005) {
+        const thetaG = Math.atan2(z, x);
+        // Helical leather-strip wrap seam valleys & worn palm-polished strip crowns
+        const wrapSeam = Math.pow(0.5 - 0.5 * Math.cos(y * 310.0 + thetaG * 1.0), 3.0);
+        const leatherMottle =
+          0.90 +
+          0.07 * Math.sin(thetaG * 11.0 + y * 145.0) +
+          0.03 * Math.cos(thetaG * 23.0 - y * 240.0);
+        // Subtle warm hand-oil darkening at the center of the grip where the palm presses
+        const palmPress = 1.0 - 0.14 * Math.exp(-Math.pow((y + 0.042) / 0.048, 2));
+        // Crisp dark shadow at top/bottom leather-wrap terminations against the wooden shaft
+        const endSeam =
+          1.0 -
+          0.26 * Math.exp(-Math.pow((y - 0.026) / 0.007, 2)) -
+          0.26 * Math.exp(-Math.pow((y + 0.120) / 0.008, 2));
+        const seamShade = (1.0 - 0.24 * wrapSeam) * leatherMottle * palmPress * endSeam;
+        const gr = seamShade * 1.06;
+        const gg = seamShade * 0.96;
+        const gb = seamShade * 0.84;
+        cr = cr * (1 - gripBand) + gr * gripBand;
+        cg = cg * (1 - gripBand) + gg * gripBand;
+        cb = cb * (1 - gripBand) + gb * gripBand;
+      }
+    }
+
+    // 0) Q3 Trial 91 + 94: Carved wooden shaft warm hardwood flute-grain patina, brass-collar contact AO,
+    //    & hand-oil grip transition (y in [0.02, 0.125]), plus subtle antique-brass tarnish at collar seams (y in [0.120, 0.174])
+    if (y >= 0.015 && y <= 0.176) {
+      // Warm cedar-walnut carved-flute grain contrast along the exposed upper wooden shaft (DS T1, Trial 94)
+      const woodShaftBand =
+        smoothstep01((y - 0.024) / 0.012) *
+        smoothstep01((0.121 - y) / 0.008) *
+        smoothstep01((0.0250 - r) / 0.0032);
+      if (woodShaftBand > 0.005) {
+        const thetaW = Math.atan2(z, x);
+        const fluteGrain = 0.5 + 0.5 * Math.sin(thetaW * 16.0 + 0.55 * Math.sin(y * 62.0 + thetaW * 2.0));
+        const fineFiber = 0.5 + 0.5 * Math.cos(thetaW * 38.0 - y * 95.0);
+        // Trial 115 + 127 + 133 + 142: deeper hand-hewn gouge-flute relief, seasoned cedar-walnut heartwood crests,
+        // soot/oil-darkened flute valleys, uneven pitch-drip runnels from the collar neck, overhead flame amber sheen & palm-rubbed grip polish
+        const fluteCrest = Math.pow(fluteGrain, 1.45);
+        const fluteValley = Math.pow(1.0 - fluteGrain, 1.65);
+        const adzeScallop = 0.93 + 0.07 * Math.sin(y * 155.0 + thetaW * 7.0) * Math.cos(y * 85.0 - thetaW * 5.0);
+        const growthRing = 0.92 + 0.08 * Math.sin(y * 190.0 + Math.cos(thetaW * 9.0) * 2.2);
+        const palmRub = smoothstep01((0.074 - y) / 0.036) * fluteCrest;
+        const flameWoodCatch =
+          smoothstep01((y - 0.058) / 0.022) *
+          smoothstep01((0.114 - y) / 0.014) *
+          fluteCrest *
+          (0.55 + 0.45 * fineFiber);
+        const grainShade =
+          (0.80 + (0.39 + 0.11 * palmRub) * fluteCrest * (0.70 + 0.30 * fineFiber) - 0.33 * fluteValley) *
+          adzeScallop *
+          growthRing;
+        // Warm aged-cedar/walnut wood tone with DS T1 weathered honey-oak mid-shaft streaks vs heat-charred collar-neck scorch (Trial 146)
+        const midHoneyBand =
+          smoothstep01((y - 0.036) / 0.018) *
+          smoothstep01((0.100 - y) / 0.018);
+        const honeyStreak =
+          midHoneyBand *
+          (0.35 + 0.65 * fluteCrest) *
+          smoothstep01((0.5 + 0.5 * Math.sin(thetaW * 9.0 + 0.7 * Math.cos(y * 42.0)) - 0.20) / 0.42);
+        const neckScorch =
+          smoothstep01((y - 0.084) / 0.028) *
+          (0.76 + 0.24 * Math.sin(thetaW * 5.0 + y * 48.0));
+        const pitchDrip =
+          smoothstep01((y - 0.072) / 0.042) *
+          Math.pow(Math.max(0, 0.5 + 0.5 * Math.sin(thetaW * 4.0 + 0.8) * Math.cos(thetaW * 7.0 - 0.4)), 2.2) *
+          (0.45 + 0.55 * fluteValley);
+        const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
+        const woodShade =
+          (grainShade + 0.78 * honeyStreak + 0.22 * midHoneyBand * fluteCrest) *
+          (1.0 - 0.68 * neckScorch - 0.30 * pitchDrip) *
+          (1.0 - 0.24 * chiselRing);
+        const wr = woodShade * (1.28 + 0.22 * fluteCrest + 0.42 * honeyStreak + 0.05 * palmRub + 0.14 * flameWoodCatch - 0.08 * fluteValley);
+        const wg = woodShade * (1.10 + 0.12 * fluteCrest + 0.30 * honeyStreak + 0.02 * palmRub + 0.08 * flameWoodCatch - 0.11 * fluteValley - 0.10 * neckScorch);
+        const wb = woodShade * (0.84 + 0.12 * honeyStreak - 0.13 * fluteValley - 0.18 * neckScorch - 0.02 * flameWoodCatch);
+        cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
+        cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
+        cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
+      }
+      // Crisp contact shadow cast directly under the flared brass collar lip onto the carved wooden shaft
+      const collarLipAO = Math.exp(-Math.pow((y - 0.120) / 0.0088, 2)) * smoothstep01((0.0255 - r) / 0.0035);
+      // Hand-oil & thumb/index grip-rim contact shadow where the left hand grips the lower-mid wood shaft transition (Trial 142)
+      const gripEdgeAO = Math.exp(-Math.pow((y - 0.038) / 0.019, 2)) * smoothstep01((0.0250 - r) / 0.0035);
+      const shaftAO = Math.min(1, collarLipAO * 0.62 + gripEdgeAO * 0.36);
+      if (shaftAO > 0.005) {
+        cr *= 1.0 - shaftAO * 0.92;
+        cg *= 1.0 - shaftAO * 0.96;
+        cb *= 1.0 - shaftAO * 1.00;
+      }
+      // Subtle antique-brass tarnish at lower/upper collar seams, hand-hammered brass micro-patina,
+      // vertical heat-tarnish plumes from the iron basket, upper-rim firelight catchlight,
+      // and burnished gold-brass crown gleam on protruding collar rivets (DS T1, Trial 91 + 98 + 111)
+      const collarBand = smoothstep01((y - 0.121) / 0.005) * smoothstep01((0.175 - y) / 0.005);
+      if (collarBand > 0.005) {
+        const thetaC = Math.atan2(z, x);
+        const lowerTarnish = Math.exp(-Math.pow((y - 0.126) / 0.0065, 2));
+        const upperTarnish = Math.exp(-Math.pow((y - 0.1705) / 0.0052, 2));
+        const patina = 0.5 + 0.5 * Math.sin(thetaC * 7.0 + y * 140.0);
+        // Trial 124 + 137: crisper hand-hammered antique-brass planishing dimples & rivet-base soot-patina rings
+        const hammerMottle =
+          0.90 +
+          0.105 * Math.sin(thetaC * 19.0 + y * 290.0) +
+          0.070 * Math.cos(thetaC * 31.0 - y * 410.0) * Math.sin(thetaC * 13.0 + y * 180.0);
+        // Detect protruding 3D rivet studs sitting proud of the flared collar cone
+        const tCollar = Math.max(0, Math.min(1, (y - 0.121) / 0.054));
+        const coneR = 0.0255 + 0.0155 * tCollar;
+        const rivetDelta = r - coneR;
+        const rivetProud = smoothstep01((rivetDelta - 0.0006) / 0.0020) * collarBand;
+        const rivetBaseRing =
+          smoothstep01((rivetDelta + 0.0008) / 0.0010) *
+          (1.0 - smoothstep01((rivetDelta - 0.0008) / 0.0012)) *
+          collarBand;
+        // Vertical heat-tarnish & soot-run plumes descending from the iron basket base between rivets
+        const streakWave = Math.pow(
+          Math.max(0, 0.5 + 0.36 * Math.sin(thetaC * 9.0 + 0.6) + 0.26 * Math.cos(thetaC * 15.0 - 1.1)),
+          1.8,
+        );
+        const heatStreak = smoothstep01((y - 0.132) / 0.032) * streakWave * (1.0 - rivetProud * 0.85) * collarBand;
+        const midBellyPolish = Math.exp(-Math.pow((y - 0.148) / 0.013, 2)) * (1.0 - rivetProud * 0.7) * collarBand;
+        const lowerBevelGleam = Math.exp(-Math.pow((y - 0.1235) / 0.0032, 2)) * (0.75 + 0.25 * Math.cos(thetaC * 6.0)) * collarBand;
+        // Crisp turned-out upper collar lip catching warm flame light just below the iron basket contact seam
+        const upperRimGleam =
+          Math.exp(-Math.pow((y - 0.1635) / 0.0038, 2)) *
+          (0.76 + 0.24 * Math.cos(thetaC * 5.0 - 0.4)) *
+          (1.0 - rivetProud * 0.5) *
+          collarBand;
+        const tarnish = Math.min(
+          1,
+          (lowerTarnish * 0.34 + upperTarnish * 0.50 + heatStreak * 0.54 + rivetBaseRing * 0.56) * (0.70 + 0.30 * patina),
+        ) * collarBand;
+        // Subtle oxidized bronze-verdigris hint inside deep collar seam & rivet-base crevices
+        const creviceOxide = Math.min(1, upperTarnish * 0.45 + rivetBaseRing * 0.55) * (0.5 + 0.5 * patina) * collarBand;
+        const brassShade =
+          (1.0 - tarnish * 0.90) * hammerMottle +
+          0.13 * midBellyPolish +
+          0.34 * rivetProud +
+          0.20 * lowerBevelGleam +
+          0.42 * upperRimGleam;
+        cr *= brassShade * (1.0 + 0.06 * rivetProud - 0.06 * creviceOxide);
+        cg *=
+          (1.0 - tarnish * 0.95) * hammerMottle +
+          0.10 * midBellyPolish +
+          0.27 * rivetProud +
+          0.16 * lowerBevelGleam +
+          0.32 * upperRimGleam +
+          0.03 * creviceOxide;
+        cb *=
+          (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) +
+          0.06 * rivetProud +
+          0.03 * lowerBevelGleam +
+          0.06 * upperRimGleam +
+          0.025 * creviceOxide;
+      }
+    }
+
+    // Iron basket cage & oil-soaked burlap head (y in [0.175, 0.295])
+    const headMask = smoothstep01((y - 0.172) / 0.010);
+    if (headMask > 0.001) {
+      const theta = Math.atan2(z, x);
+      const cageMask = smoothstep01((r - 0.0398) / 0.0024);
+      const burlapMask = 1.0 - cageMask;
+
+      // 1) Blackened iron basket cage straps & rings: forged-soot mottle, hammer-peen facet relief,
+      //    outer hoop/stave edge burnish, recessed rivet-base soot rings, & heat-blued top rim
+      //    (Re-Judge 180 Gap #1, DS T1, Trial 90 + 101 + 131)
+      if (cageMask > 0.001) {
+        const forgeMottle =
+          0.5 +
+          0.30 * Math.sin(y * 210.0 + theta * 5.0) +
+          0.20 * Math.cos(y * 370.0 - theta * 9.0);
+        const hammerFacet =
+          0.84 +
+          0.16 * Math.sin(y * 410.0 - theta * 14.0) * Math.cos(theta * 21.0 + y * 260.0);
+        const topRimHeat = smoothstep01((y - 0.250) / 0.030) * (0.62 + 0.38 * Math.max(0, ny));
+        const rimCrownBlue = smoothstep01((y - 0.264) / 0.024) * (0.68 + 0.32 * Math.max(0, ny));
+        const outerEdgeBurnish = smoothstep01((r - 0.0440) / 0.0038) * (0.55 + 0.45 * forgeMottle);
+        // Q3 Trial 107 + 131: wrought-iron hoop-edge firelight catchlights, proud rivet-head glints,
+        // recessed rivet-collar soot rings, & hoop-underside contact AO (DS T1)
+        const midCageBand = smoothstep01((y - 0.178) / 0.010) * smoothstep01((0.278 - y) / 0.012);
+        const hoopTopEdge =
+          midCageBand *
+          smoothstep01((r - 0.0418) / 0.0028) *
+          smoothstep01((ny - 0.08) / 0.34) *
+          (0.65 + 0.35 * forgeMottle);
+        const cageRivetGlint =
+          midCageBand *
+          smoothstep01((r - 0.0468) / 0.0022) *
+          (0.62 + 0.38 * Math.max(0, ny));
+        const rivetBaseSoot =
+          midCageBand *
+          smoothstep01((r - 0.0446) / 0.0014) *
+          smoothstep01((0.0474 - r) / 0.0012);
+        const hoopUnderAO =
+          midCageBand *
+          smoothstep01((r - 0.0412) / 0.0028) *
+          smoothstep01((-ny - 0.12) / 0.36);
+        const collarSeatAO = smoothstep01((0.194 - y) / 0.018) * smoothstep01((y - 0.172) / 0.006);
+        // Trial 119: warm firelit grazing bevel along vertical iron cage stave side edges facing the glowing burlap core
+        const radialDot = r > 1e-5 ? (nx * x + nz * z) / r : 1.0;
+        const staveSideRim =
+          midCageBand *
+          smoothstep01((0.74 - Math.abs(radialDot)) / 0.44) *
+          smoothstep01((0.48 - Math.abs(ny)) / 0.34) *
+          smoothstep01((0.0465 - r) / 0.0040) *
+          (0.55 + 0.45 * smoothstep01((y - 0.192) / 0.068));
+        const underRimSoot =
+          Math.exp(-Math.pow((y - 0.252) / 0.014, 2)) * (0.45 + 0.55 * smoothstep01((-ny - 0.04) / 0.45));
+        const strapShade =
+          (0.74 + 0.26 * forgeMottle + 0.18 * outerEdgeBurnish + 0.56 * hoopTopEdge + 0.84 * cageRivetGlint + 0.48 * staveSideRim) *
+          hammerFacet *
+          (1.0 - 0.36 * underRimSoot) *
+          (1.0 - 0.36 * hoopUnderAO) *
+          (1.0 - 0.30 * rivetBaseSoot) *
+          (1.0 - 0.22 * collarSeatAO);
+        const ir = strapShade * (1.0 - 0.14 * topRimHeat - 0.16 * rimCrownBlue + 0.16 * hoopTopEdge + 0.12 * cageRivetGlint + 0.26 * staveSideRim);
+        const ig = strapShade * (1.0 - 0.05 * topRimHeat - 0.04 * rimCrownBlue + 0.06 * hoopTopEdge + 0.08 * cageRivetGlint + 0.08 * staveSideRim);
+        const ib = strapShade * (1.0 + 0.22 * topRimHeat + 0.34 * rimCrownBlue - 0.08 * hoopTopEdge + 0.02 * cageRivetGlint - 0.14 * staveSideRim);
+        const w = headMask * cageMask;
+        cr = cr * (1 - w) + ir * w;
+        cg = cg * (1 - w) + ig * w;
+        cb = cb * (1 - w) + ib * w;
+      }
+
+      // 2) Oil-soaked burlap/pitch inner core: DS T1 warm sandy-khaki raw-jute woven burlap pillows bulging
+      //    behind the iron cage bars, with darkened hoop-cinch creases, coarse jute weave contrast,
+      //    and incandescent orange-gold ember-bed glow near the upper crown (Trial 108 + 120 + 135 + 150)
+      if (burlapMask > 0.001) {
+        const topChar = smoothstep01((y - 0.254) / 0.032);
+        const lowerPitchChar = smoothstep01((0.194 - y) / 0.020) * smoothstep01((y - 0.170) / 0.008);
+        const midBurlapBand =
+          smoothstep01((y - 0.180) / 0.018) *
+          smoothstep01((0.268 - y) / 0.022);
+        // Coarse raw-jute cross-weave warp/weft texture & subtle bulging burlap pillows between the iron hoops
+        const weaveWarp = 0.5 + 0.5 * Math.sin(y * 340.0 + theta * 2.0);
+        const weaveWeft = 0.5 + 0.5 * Math.cos(theta * 24.0 - y * 90.0);
+        const weaveRib = 0.72 + 0.34 * weaveWarp * (0.55 + 0.45 * weaveWeft);
+        // Cinch darkening near the horizontal hoop bands (y ~ 0.192, 0.228, 0.266) so burlap pillows bulge warmly between them
+        const hoopCinch =
+          Math.exp(-Math.pow((y - 0.192) / 0.0065, 2)) +
+          Math.exp(-Math.pow((y - 0.228) / 0.0070, 2)) +
+          Math.exp(-Math.pow((y - 0.266) / 0.0070, 2));
+        const pillowLift = midBurlapBand * Math.max(0, 1.0 - 0.65 * Math.min(1, hoopCinch));
+        const emberFissure = Math.pow(0.5 + 0.5 * Math.cos(theta * 11.0 + y * 220.0) * Math.sin(y * 170.0 - theta * 5.0), 2.2);
+        const crownEmber =
+          smoothstep01((y - 0.232) / 0.026) *
+          smoothstep01((0.288 - y) / 0.014) *
+          (0.45 + 0.55 * emberFissure);
+        const coalCell = Math.pow(
+          0.5 + 0.5 * Math.sin(theta * 9.0 - y * 185.0) * Math.cos(y * 145.0 + theta * 6.0),
+          2.6,
+        );
+        const deepBasketBand =
+          smoothstep01((y - 0.205) / 0.022) *
+          smoothstep01((0.264 - y) / 0.020);
+        const midEmberCrack =
+          deepBasketBand *
+          (0.52 * Math.pow(emberFissure, 1.6) + 0.48 * coalCell) *
+          smoothstep01((0.0418 - r) / 0.0036);
+        const emberCore =
+          deepBasketBand *
+          Math.pow(coalCell * emberFissure, 1.45) *
+          smoothstep01((0.0415 - r) / 0.0034);
+        const charFactorR = (1.0 - 0.26 * topChar) * (1.0 - 0.28 * lowerPitchChar) * (1.0 - 0.24 * Math.min(1, hoopCinch));
+        const charFactorG = (1.0 - 0.32 * topChar) * (1.0 - 0.32 * lowerPitchChar) * (1.0 - 0.26 * Math.min(1, hoopCinch));
+        const charFactorB = (1.0 - 0.36 * topChar) * (1.0 - 0.36 * lowerPitchChar) * (1.0 - 0.28 * Math.min(1, hoopCinch));
+        // Warm sandy-khaki raw-jute burlap albedo lift matching DS T1's light woven sackcloth inside the iron cage
+        const juteR = 1.45 + 1.55 * pillowLift;
+        const juteG = 1.38 + 1.42 * pillowLift;
+        const juteB = 1.18 + 1.12 * pillowLift;
+        const br = juteR * weaveRib * charFactorR + 2.55 * crownEmber + 2.10 * midEmberCrack + 2.00 * emberCore;
+        const bg = juteG * weaveRib * charFactorG + 0.84 * crownEmber + 0.62 * midEmberCrack + 1.05 * emberCore;
+        const bb = juteB * weaveRib * charFactorB + 0.09 * crownEmber + 0.05 * midEmberCrack + 0.16 * emberCore;
+        const w = headMask * burlapMask;
+        cr = cr * (1 - w) + br * w;
+        cg = cg * (1 - w) + bg * w;
+        cb = cb * (1 - w) + bb * w;
+      }
+    }
+
+    colors[i * 3] = cr;
+    colors[i * 3 + 1] = cg;
+    colors[i * 3 + 2] = cb;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+}
+
 export async function loadHeroTool(
   spec: HeroToolSpec,
   baseUrl: string = HERO_TOOLS_BASE_URL,
@@ -171,74 +979,124 @@ export async function loadHeroTool(
   const disposables: Array<{ dispose(): void }> = [];
   const resolvedBase = spec.baseUrl ?? baseUrl;
 
-  const [gltf, albedo, normal, orm] = await Promise.all([
-    gltfLoader.loadAsync(`${resolvedBase}/${spec.glb}`),
-    loadPbrTexture(texLoader, `${resolvedBase}/${spec.albedo}`, THREE.SRGBColorSpace),
-    loadPbrTexture(texLoader, `${resolvedBase}/${spec.normal}`, THREE.NoColorSpace),
-    loadPbrTexture(texLoader, `${resolvedBase}/${spec.orm}`, THREE.NoColorSpace),
-  ]);
-  disposables.push(albedo, normal, orm);
-
-  const material =
-    spec.id === 'torch' || spec.id === 'prybar'
-      ? new THREE.MeshPhysicalMaterial({
-          name: `hero_tool_${spec.id}_pbr`,
-          // Neutral #ffffff tint so calibrated >=0.03 linear baked albedos are never secretly crushed;
-          // forge scale & char are baked as rough non-metals while brass & worn steel edges carry metallic reflections.
-          color: new THREE.Color('#ffffff'),
-          map: albedo,
-          normalMap: normal,
-          normalScale: spec.id === 'torch' ? new THREE.Vector2(0.85, 0.85) : new THREE.Vector2(1.15, 1.15),
-          aoMap: orm,
-          aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
-          roughnessMap: orm,
-          roughness: 1.0,
-          metalnessMap: orm,
-          metalness: 1.0,
-          specularIntensity: spec.id === 'prybar' ? 0.32 : 0.42,
-          envMapIntensity: spec.id === 'prybar' ? 0.34 : 0.82,
-          emissive: new THREE.Color(0x000000),
-          emissiveIntensity: 0.0,
-        })
+  const glbUrl = `${resolvedBase}/${spec.glb}`;
+  const isSharedTombKey = spec.id === 'key';
+  const gltf = isSharedTombKey
+    ? await loadSharedTombKeyGlb(glbUrl, gltfLoader)
+    : await gltfLoader.loadAsync(glbUrl);
+  let material: THREE.MeshStandardMaterial;
+  if (spec.embeddedMaps) {
+    let embedded: THREE.MeshStandardMaterial | null = null;
+    gltf.scene.traverse((obj) => {
+      if (!embedded && obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
+        embedded = obj.material;
+      }
+    });
+    const foundEmbedded = embedded as THREE.MeshStandardMaterial | null;
+    // Clone the material wrapper when sharing the parsed GLTF so per-tool scalar tweaks,
+    // near-light knee patching, and dispose() stay isolated while reusing the exact same GPU textures.
+    material = foundEmbedded
+      ? (isSharedTombKey ? foundEmbedded.clone() : foundEmbedded)
       : new THREE.MeshStandardMaterial({
           name: `hero_tool_${spec.id}_pbr`,
           color: new THREE.Color('#ffffff'),
-          map: albedo,
-          normalMap: normal,
-          normalScale: new THREE.Vector2(1.0, 1.0),
-          aoMap: orm,
-          aoMapIntensity: 0.85,
-          roughnessMap: orm,
-          roughness: 1.0,
-          metalnessMap: orm,
-          metalness: 1.0,
-          emissive: new THREE.Color(0x000000),
-          emissiveIntensity: 0.0,
         });
-  // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
-  // torch uses a 0.42 knee ceiling so upward-facing brass collar & iron ring rims stay dull aged metal instead of white-hot;
-  // prybar uses cool forged-iron chroma roll-off (0.45) so worn steel bevels stay silvery-iron rather than yellow under #ff9838.
-  applyNearLightKnee(
-    material,
-    spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.40 : NEAR_LIGHT_KNEE_CEILING,
-    TOOLS_BESIDE_FLAME_SHARE,
-    spec.id === 'torch' ? 'torch' : 'tool',
-    spec.id === 'prybar' ? 0.44 : spec.id === 'torch' ? 0.78 : 1.0,
-  );
-  disposables.push(material);
+    if (isSharedTombKey) {
+      material.name = `hero_tool_${spec.id}_pbr`;
+      material.aoMapIntensity = 0.85;
+    }
+    material.emissive.setHex(0x000000);
+    material.emissiveIntensity = 0.0;
+    applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
+    disposables.push(material);
+  } else {
+    const [albedo, normal, orm] = await Promise.all([
+      loadPbrTexture(texLoader, `${resolvedBase}/${spec.albedo!}`, THREE.SRGBColorSpace),
+      loadPbrTexture(texLoader, `${resolvedBase}/${spec.normal!}`, THREE.NoColorSpace),
+      loadPbrTexture(texLoader, `${resolvedBase}/${spec.orm!}`, THREE.NoColorSpace),
+    ]);
+    disposables.push(albedo, normal, orm);
 
-  const root = gltf.scene;
+    material =
+      spec.id === 'torch' || spec.id === 'prybar'
+        ? new THREE.MeshPhysicalMaterial({
+            name: `hero_tool_${spec.id}_pbr`,
+            // Neutral #ffffff tint so calibrated >=0.03 linear baked albedos are never secretly crushed;
+            // forge scale & char are baked as rough non-metals while brass & worn steel edges carry metallic reflections.
+            color: new THREE.Color('#ffffff'),
+            map: albedo,
+            normalMap: normal,
+            normalScale: spec.id === 'torch' ? new THREE.Vector2(0.85, 0.85) : new THREE.Vector2(1.15, 1.15),
+            aoMap: orm,
+            aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
+            roughnessMap: orm,
+            roughness: 1.0,
+            metalnessMap: orm,
+            metalness: 1.0,
+            vertexColors: spec.id === 'prybar' || spec.id === 'torch',
+            specularIntensity: spec.id === 'prybar' ? 0.85 : 0.42,
+            envMapIntensity: spec.id === 'prybar' ? 1.05 : 0.82,
+            emissive: new THREE.Color(0x000000),
+            emissiveIntensity: 0.0,
+          })
+        : new THREE.MeshStandardMaterial({
+            name: `hero_tool_${spec.id}_pbr`,
+            color: new THREE.Color('#ffffff'),
+            map: albedo,
+            normalMap: normal,
+            normalScale: new THREE.Vector2(1.0, 1.0),
+            aoMap: orm,
+            aoMapIntensity: 0.85,
+            roughnessMap: orm,
+            roughness: 1.0,
+            metalnessMap: orm,
+            metalness: 1.0,
+            emissive: new THREE.Color(0x000000),
+            emissiveIntensity: 0.0,
+          });
+    // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
+    // torch uses a 0.50 knee ceiling; prybar uses 0.82 ceiling & 0.65 chromaKeep so bright scraped steel highlights & brass rivets read clearly.
+    applyNearLightKnee(
+      material,
+      spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.82 : NEAR_LIGHT_KNEE_CEILING,
+      TOOLS_BESIDE_FLAME_SHARE,
+      spec.id === 'torch' ? 'torch' : 'tool',
+      spec.id === 'prybar' ? 0.65 : spec.id === 'torch' ? 0.78 : 1.0,
+    );
+    disposables.push(material);
+  }
+
+  const root = isSharedTombKey ? gltf.scene.clone(true) : gltf.scene;
   root.name = `hero_tool_${spec.id}`;
   if (spec.localPosition) {
     root.position.set(spec.localPosition[0], spec.localPosition[1], spec.localPosition[2]);
+  }
+  if (spec.localRotationX !== undefined) {
+    root.rotation.x = spec.localRotationX;
+  }
+  if (spec.localRotationY !== undefined) {
+    root.rotation.y = spec.localRotationY;
+  }
+  if (spec.localRotationZ !== undefined) {
+    root.rotation.z = spec.localRotationZ;
   }
   if (spec.localScale !== undefined) {
     root.scale.setScalar(spec.localScale);
   }
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
-      // Ensure uv1 exists for Three.js aoMap if only uv0 is present
+      // Ensure uv1 exists for Three.js aoMap if only uv0 is present; clone shared key geometry so
+      // dispose() and per-call-site vertex attribute mutations never affect the pedestal key.
+      if (isSharedTombKey && obj.geometry instanceof THREE.BufferGeometry) {
+        obj.geometry = obj.geometry.clone();
+      }
       const geom = obj.geometry;
+      if (spec.id === 'prybar') {
+        irregularizePrybarWrap(geom);
+        tintPrybarMaterials(geom);
+      } else if (spec.id === 'torch') {
+        tintTorchMaterials(geom);
+      }
       if (geom.attributes.uv && !geom.attributes.uv1) {
         geom.setAttribute('uv1', geom.attributes.uv);
       }
@@ -287,8 +1145,12 @@ export async function loadHeroTools(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
+  const specs = options.toolIds
+    ? HERO_TOOL_SPECS.filter((spec) => options.toolIds!.includes(spec.id))
+    : HERO_TOOL_SPECS;
+
   const results = await Promise.all(
-    HERO_TOOL_SPECS.map((spec) =>
+    specs.map((spec) =>
       loadHeroTool(spec, baseUrl, gltfLoader, texLoader).catch((err) => {
         console.warn(`[hands.heroLoader] failed to load ${spec.id}:`, err);
         return null;
@@ -306,18 +1168,44 @@ export function upgradeToolRootWithHero(
   toolRoot: THREE.Object3D,
   loaded: LoadedHeroTool,
 ): void {
-  const hideNames = new Set(loaded.spec.standInMeshNames);
+  const removeNames = new Set(loaded.spec.standInMeshNames);
+  const toRemove: THREE.Object3D[] = [];
   toolRoot.traverse((obj) => {
-    if (hideNames.has(obj.name)) {
-      obj.visible = false;
+    if (removeNames.has(obj.name)) {
+      toRemove.push(obj);
     }
   });
+  for (const obj of toRemove) {
+    obj.parent?.remove(obj);
+    if ((obj as THREE.Mesh).isMesh) {
+      (obj as THREE.Mesh).geometry?.dispose();
+    }
+  }
   // Avoid double-mounting if called twice
   const existing = toolRoot.getObjectByName(loaded.root.name);
   if (existing) {
     toolRoot.remove(existing);
   }
   toolRoot.add(loaded.root);
+  toolRoot.userData.heroToolUpgraded = true;
+}
+
+/**
+ * One-shot lazy browser upgrade triggered when a deferred carried tool (e.g. burial mask)
+ * is first rendered in live mode, avoiding any pre-spawn download or blockout.ts coupling.
+ */
+export function ensureHeroToolUpgradedInBrowser(
+  toolId: ToolId,
+  toolRoot: THREE.Object3D,
+  isDisposed?: () => boolean,
+): void {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+  if (toolRoot.userData.heroToolUpgraded || toolRoot.userData.heroToolUpgradeStarted) return;
+  toolRoot.userData.heroToolUpgradeStarted = true;
+  void upgradeBlockoutToolsInBrowser(new Map([[toolId, toolRoot]]), {
+    toolIds: [toolId],
+    isDisposed,
+  });
 }
 
 /**
@@ -331,16 +1219,26 @@ export async function upgradeBlockoutToolsInBrowser(
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return [];
   }
-  const loaded = await loadHeroTools(options);
+  const [loaded] = await Promise.all([
+    loadHeroTools(options),
+    waitForSharedFlameMaps(),
+  ]);
   if (options.isDisposed?.()) {
     for (const item of loaded) item.dispose();
     return [];
   }
+  let upgradedAny = false;
   for (const item of loaded) {
+    if (item.spec.id === 'jewel') continue;
     const targetRoot = toolMeshes.get(item.spec.id);
     if (targetRoot) {
       upgradeToolRootWithHero(targetRoot, item);
+      upgradedAny = true;
     }
   }
+  if (upgradedAny) {
+    handsShaderWarmupSlicer.noteMountedProgram();
+  }
+  await handsShaderWarmupSlicer.waitUntilComplete();
   return loaded;
 }

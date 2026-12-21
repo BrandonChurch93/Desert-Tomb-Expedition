@@ -128,15 +128,18 @@ export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.Buffer
     part.geometry.dispose();
   }
 
+  const hasColors = normalized.some((g) => Boolean(g.attributes.color));
   const positions = new Float32Array(totalVerts * 3);
   const normals = new Float32Array(totalVerts * 3);
   const uvs = new Float32Array(totalVerts * 2);
+  const colors = hasColors ? new Float32Array(totalVerts * 3) : null;
 
   let offset = 0;
   for (const g of normalized) {
     const pos = g.attributes.position;
     const norm = g.attributes.normal;
     const uv = g.attributes.uv;
+    const col = g.attributes.color;
     for (let i = 0; i < pos.count; i++) {
       const p3 = (offset + i) * 3;
       positions[p3] = pos.getX(i);
@@ -150,6 +153,12 @@ export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.Buffer
       const p2 = (offset + i) * 2;
       uvs[p2] = uv ? uv.getX(i) : 0;
       uvs[p2 + 1] = uv ? uv.getY(i) : 0;
+
+      if (colors) {
+        colors[p3] = col ? col.getX(i) : 1;
+        colors[p3 + 1] = col ? col.getY(i) : 1;
+        colors[p3 + 2] = col ? col.getZ(i) : 1;
+      }
     }
     offset += pos.count;
     g.dispose();
@@ -159,6 +168,9 @@ export function mergeGeometryParts(parts: readonly GeometryPart[]): THREE.Buffer
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  if (colors) {
+    merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
   return merged;
@@ -208,34 +220,364 @@ function createSculptedRockGeometry(
 }
 
 /** Builds a sculpted wind-rippled sand surface grid with raised wall-edge drifts. */
+/**
+ * Shared smooth sand height profile across the Burial-to-Gallery doorway threshold
+ * (z in [-105.0, -104.5]) so Burial, threshold, and Gallery flood planes join flush
+ * with zero height step, zero normal crease, and continuous world-space sand UVs.
+ */
+function burialGalleryThresholdSandY(wx: number, wz: number): number {
+  return (
+    0.055 +
+    0.018 * Math.sin(wx * 1.45 + wz * 0.75) +
+    0.012 * Math.cos(wx * 2.1 - wz * 1.15)
+  );
+}
+
 function createSculptedSandPlane(
   width: number,
   length: number,
   segX: number,
   segZ: number,
   seedOffset: number,
+  edgeMode:
+    | 'default'
+    | 'burialWallBlend'
+    | 'galleryFloorBlend'
+    | 'keyroomDoorBlend'
+    | 'pillarsEastSkirt'
+    | 'bridgeSouthLip'
+    | 'bridgeNorthLip'
+    | 'doorwayThreshold'
+    | 'doorwayBurialGallery' = 'default',
+  worldCenterX = 0,
+  worldCenterZ = 0,
 ): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(width, length, segX, segZ);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const colors = new Float32Array(pos.count * 3);
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
+    const wx = x + worldCenterX;
+    const wz = z + worldCenterZ;
     const nx = width > 0 ? x / (width * 0.5) : 0; // [-1, 1]
-    // Sand banks slightly higher along side walls and rolls in dunes along Z
-    const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
-    const dune =
-      0.07 * Math.sin(z * 0.55 + seedOffset) +
-      0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
-      0.025 * Math.sin(z * 1.85 + x * 0.7);
-    pos.setY(i, edgeBank + dune);
-    uv.setXY(i, x * 0.35, z * 0.35);
+    const nz = length > 0 ? z / (length * 0.5) : 0; // [-1, 1]
+    if (edgeMode === 'burialWallBlend') {
+      // Undulating wind-blown sand drifts banking naturally up against Burial's gold walls
+      // plus feathered warm-umber crevice contact shading along the wall perimeter.
+      const ax = Math.abs(nx);
+      const backWall = Math.max(0, -nz);
+      const sideWave =
+        0.22 +
+        0.16 * Math.sin(z * 1.15 + 0.4) +
+        0.10 * Math.cos(z * 2.35 - 0.7) +
+        0.06 * Math.sin(z * 4.1 + x * 0.5);
+      const backWave =
+        0.20 +
+        0.14 * Math.cos(x * 1.35 + 0.6) +
+        0.08 * Math.sin(x * 2.9 - 0.3);
+      const edgeBank =
+        Math.pow(ax, 1.9) * Math.max(0.06, sideWave) +
+        Math.pow(backWall, 2.1) * Math.max(0.05, backWave);
+      const rawDune =
+        0.09 * Math.sin(z * 0.85 + seedOffset) +
+        0.06 * Math.cos(x * 1.25 - z * 0.55 + seedOffset * 1.7) +
+        0.035 * Math.sin(z * 2.15 + x * 0.9);
+      // Keep troughs non-negative (0.005..0.115 m) so rising sand never punches jagged
+      // polygonal holes through the flat stone floor when floodOffset > 0 (Ruling 513h D7).
+      const dune = 0.005 + ((rawDune + 0.185) / 0.37) * 0.11;
+      const roomY = edgeBank + dune;
+      // Blend smoothly into the shared Burial-Gallery doorway height at wz -> -105.0 (Ruling 538cc #4).
+      const zBlendT = Math.max(0, Math.min(1, (wz - -106.2) / 1.2));
+      const zBlend = zBlendT * zBlendT * (3 - 2 * zBlendT);
+      const xDoorT = Math.max(0, Math.min(1, (1.65 - Math.abs(wx)) / 0.65));
+      const xDoor = xDoorT * xDoorT * (3 - 2 * xDoorT);
+      const doorBlend = zBlend * xDoor;
+      const threshY = burialGalleryThresholdSandY(wx, wz);
+      pos.setY(i, roomY * (1 - doorBlend) + threshY * doorBlend);
+      uv.setXY(i, wx * 0.35, wz * 0.35);
+
+      const sideProx = Math.max(0, Math.min(1, (ax - 0.58) / 0.42));
+      const backProx = Math.max(0, Math.min(1, (backWall - 0.62) / 0.38));
+      const rawProx = Math.max(sideProx, backProx);
+      const ao = rawProx * rawProx * (3 - 2 * rawProx) * (1 - doorBlend);
+      colors[i * 3] = 1 - ao * 0.56;
+      colors[i * 3 + 1] = 1 - ao * 0.62;
+      colors[i * 3 + 2] = 1 - ao * 0.68;
+    } else if (edgeMode === 'pillarsEastSkirt') {
+      // Natural sloped sand talus skirt along the east side facing the Treasury doorway (x -> +5.25),
+      // grounding the rising flood cleanly into the Hall of Pillars floor instead of floating in mid-air.
+      const westBank = nx < 0 ? Math.pow(Math.abs(nx), 2.2) * 0.18 : 0;
+      const rawDune =
+        0.08 * Math.sin(z * 0.62 + seedOffset) +
+        0.055 * Math.cos(x * 1.15 - z * 0.42 + seedOffset * 1.7) +
+        0.03 * Math.sin(z * 2.05 + x * 0.85);
+      // Non-negative dune relief (0.005..0.105 m) across the walkable Pillars floor so
+      // troughs never dip below the flat stone flagstones to form jagged cutouts (Ruling 513h D7).
+      const dune = 0.005 + ((rawDune + 0.165) / 0.33) * 0.1;
+      // Roll over a soft shoulder past nx = 0.56 and drop smoothly -1.35 m into the stone floor at nx = 1.0
+      const rawSkirt = Math.max(0, Math.min(1, (nx - 0.56) / 0.44));
+      const skirtSmooth = rawSkirt * rawSkirt * (3 - 2 * rawSkirt);
+      const skirtRipple =
+        (0.06 * Math.sin(z * 1.7 + 0.5) + 0.035 * Math.cos(z * 3.4 - 0.9)) *
+        rawSkirt *
+        (1 - skirtSmooth * 0.65);
+      const y = westBank + dune * (1 - skirtSmooth * 0.5) + skirtRipple - skirtSmooth * 1.35;
+      pos.setY(i, y);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      const toeAo = Math.pow(rawSkirt, 1.6);
+      colors[i * 3] = 1 - toeAo * 0.34;
+      colors[i * 3 + 1] = 1 - toeAo * 0.39;
+      colors[i * 3 + 2] = 1 - toeAo * 0.44;
+    } else if (edgeMode === 'bridgeSouthLip' || edgeMode === 'bridgeNorthLip') {
+      // Natural alluvial sand talus fanning from the Bridge doorways over both chasm lips
+      // (z = -63.5 and z = -56.0) with bowl-clearing aprons around the far fire bowls
+      // (fire_bowl_left/right at [±2.1, -2.90, -64.2]) and oil_basin_near ([-2.3, -3.08, -55.2]),
+      // while preserving exact y = 0.020 flush doorway seams (Ruling 538df Items A & B).
+      const isNorthLedge = edgeMode === 'bridgeSouthLip'; // z in [-65.0, -63.35] (Key Room doorway at -65.0)
+      const lipCoord = isNorthLedge ? nz : -nz; // +1 at chasm edge, -1 at doorway wall
+      const doorCoord = -lipCoord; // +1 at doorway wall
+      const doorHalfW = isNorthLedge ? 0.62 : 1.26;
+      const doorXDist = Math.max(0, Math.abs(wx) - doorHalfW);
+      const doorXT = Math.max(0, Math.min(1, 1 - doorXDist / 0.55));
+      const doorXMask = doorXT * doorXT * (3 - 2 * doorXT);
+
+      const doorProximity = Math.max(0, Math.min(1, (doorCoord - 0.55) / 0.45));
+      const doorBlend = doorProximity * doorProximity * (3 - 2 * doorProximity) * doorXMask;
+      const doorFlat = 1 - doorBlend;
+
+      // Lateral alluvial fan taper: sand spills out of the doorway and slopes gently down
+      // toward the flanking walls rather than banking up into a boxy wall-to-wall shelf.
+      const flankT = Math.max(0, Math.min(1, doorXDist / (isNorthLedge ? 1.85 : 1.35)));
+      const flankSmooth = flankT * flankT * (3 - 2 * flankT);
+      const flankDrop = flankSmooth * (isNorthLedge ? 0.52 : 0.34);
+
+      // Curved talus shoulder starting just past the doorway threshold (~36-42 deg repose slope)
+      // so the sand pours organically into the chasm instead of forming a steep boxy step.
+      const centerTongue = (1 - flankSmooth) * 0.22;
+      const lipStart = (isNorthLedge ? -0.46 : -0.42) + centerTongue;
+      const rawLip = Math.max(0, Math.min(1, (lipCoord - lipStart) / (1 - lipStart)));
+      const lipSmooth = rawLip * rawLip * (3 - 2 * rawLip);
+
+      // Smooth radial bowl-clearing aprons so fire bowls & oil basin stay clearly above the sand
+      // at 15 s (~1.03 m bridge sand) with flames rising from their bowls, not through buried sand.
+      let bowlDrop = 0;
+      if (isNorthLedge) {
+        for (const bx of [-2.1, 2.1]) {
+          const dx = wx - bx;
+          const dz = wz - -64.2;
+          const dist = Math.hypot(dx, dz);
+          const apronT = Math.max(0, Math.min(1, 1 - dist / 0.98));
+          const apron = apronT * apronT * (3 - 2 * apronT);
+          if (apron * 0.52 > bowlDrop) bowlDrop = apron * 0.52;
+        }
+      } else {
+        const dx = wx - -2.3;
+        const dz = wz - -55.2;
+        const dist = Math.hypot(dx, dz);
+        const apronT = Math.max(0, Math.min(1, 1 - dist / 0.85));
+        const apron = apronT * apronT * (3 - 2 * apronT);
+        bowlDrop = apron * 0.42;
+      }
+
+      const dune =
+        (0.042 * Math.sin(z * 1.15 + seedOffset) +
+          0.032 * Math.cos(x * 1.35 - z * 0.7 + seedOffset * 1.7)) *
+        doorFlat;
+      const lipWave =
+        (0.045 * Math.sin(x * 2.1 + 0.5) + 0.025 * Math.cos(x * 4.3 - 0.8)) *
+        (1 - lipSmooth * 0.45) *
+        doorFlat;
+
+      // Ensure the chasm edge tucks cleanly below the stone ledge at 15 s (<= -1.18 m local y)
+      // without double-dropping where flank/bowl aprons already lowered the surface.
+      const baseSurface = 0.02 - flankDrop - bowlDrop + (dune + lipWave) * (1 - lipSmooth * 0.6);
+      const lipTargetY = -1.22;
+      const sculptedY = baseSurface * (1 - lipSmooth) + Math.min(baseSurface, lipTargetY) * lipSmooth;
+      const y = 0.02 * doorBlend + sculptedY * doorFlat;
+      pos.setY(i, y);
+
+      // Arc-length-blended V coordinate avoids horizontal stripe stretching down the talus slope.
+      const uvV = isNorthLedge ? (wz - y * 0.45) * 0.35 : (wz + y * 0.45) * 0.35;
+      uv.setXY(i, wx * 0.35, uvV);
+
+      // Warm soft talus shading (matches pillarsEastSkirt instead of dark brown cliff wall).
+      const shaftAo = Math.pow(rawLip, 1.5);
+      colors[i * 3] = 1 - shaftAo * 0.26;
+      colors[i * 3 + 1] = 1 - shaftAo * 0.3;
+      colors[i * 3 + 2] = 1 - shaftAo * 0.35;
+    } else if (edgeMode === 'doorwayBurialGallery') {
+      // Edge-to-edge flush Burial-to-Gallery sand bridge (z in [-105.0, -104.5], Ruling 538cc #4):
+      // shares exact height profile and world-space UVs with Burial and Gallery so no seam forms.
+      const ax = Math.abs(nx);
+      const az = Math.abs(nz);
+      const endFade = 1 - az * az;
+      pos.setY(i, burialGalleryThresholdSandY(wx, wz));
+      uv.setXY(i, wx * 0.35, wz * 0.35);
+      const jambProx = Math.max(0, Math.min(1, (ax - 0.72) / 0.28));
+      const ao = jambProx * jambProx * (3 - 2 * jambProx) * endFade;
+      colors[i * 3] = 1 - ao * 0.22;
+      colors[i * 3 + 1] = 1 - ao * 0.25;
+      colors[i * 3 + 2] = 1 - ao * 0.28;
+    } else if (edgeMode === 'doorwayThreshold') {
+      // Continuous sand threshold bridging stone doorway jambs flush at y = 0.024 on both ends.
+      const ax = Math.abs(nx);
+      const az = Math.abs(nz);
+      const endTuck = Math.max(0, (az - 0.55) / 0.45);
+      const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
+      const jambBank = Math.pow(ax, 2.0) * 0.015 * (1 - tuckSmooth);
+      const rawDune =
+        0.02 * Math.sin(z * 1.4 + seedOffset) +
+        0.015 * Math.cos(x * 1.8 - z * 0.8 + seedOffset * 1.3);
+      const dune = (0.005 + ((rawDune + 0.035) / 0.07) * 0.018) * (1 - tuckSmooth);
+      pos.setY(i, 0.02 + jambBank + dune);
+      uv.setXY(i, wx * 0.35, wz * 0.35);
+      const jambProx = Math.max(0, Math.min(1, (ax - 0.62) / 0.38));
+      const ao = jambProx * jambProx * (3 - 2 * jambProx) * (1 - tuckSmooth);
+      colors[i * 3] = 1 - ao * 0.34;
+      colors[i * 3 + 1] = 1 - ao * 0.38;
+      colors[i * 3 + 2] = 1 - ao * 0.42;
+    } else if (edgeMode === 'galleryFloorBlend') {
+      // Finely subdivided Gallery sand flood with non-negative multi-frequency dune relief
+      // (0.005..0.105 m) so rising sand covers the flagstones smoothly without polygonal floor cutouts.
+      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
+      const rawDune =
+        0.07 * Math.sin(z * 0.55 + seedOffset) +
+        0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
+        0.025 * Math.sin(z * 1.85 + x * 0.7) +
+        0.022 * Math.sin(x * 2.35 + z * 1.65 + 0.5) +
+        0.015 * Math.cos(x * 3.6 - z * 2.8 - 0.4);
+      const dune = 0.005 + ((rawDune + 0.177) / 0.354) * 0.1;
+      const roomY = edgeBank + dune;
+      // Blend smoothly into the shared Burial-Gallery doorway height at wz -> -104.5 (Ruling 538cc #4).
+      const zBlendT = Math.max(0, Math.min(1, (-103.3 - wz) / 1.2));
+      const zBlend = zBlendT * zBlendT * (3 - 2 * zBlendT);
+      const xDoorT = Math.max(0, Math.min(1, (1.65 - Math.abs(wx)) / 0.65));
+      const xDoor = xDoorT * xDoorT * (3 - 2 * xDoorT);
+      const doorBlend = zBlend * xDoor;
+      const y = roomY * (1 - doorBlend) + burialGalleryThresholdSandY(wx, wz) * doorBlend;
+      pos.setY(i, y);
+      uv.setXY(i, wx * 0.35, wz * 0.35);
+      // Softly warm-shade the lowest floor-contact troughs so emerging margins feather into the tiles.
+      const lowT = Math.max(0, Math.min(1, (0.06 - y) / 0.18));
+      const feather = lowT * lowT * (3 - 2 * lowT) * (1 - doorBlend);
+      colors[i * 3] = 1 - feather * 0.14;
+      colors[i * 3 + 1] = 1 - feather * 0.16;
+      colors[i * 3 + 2] = 1 - feather * 0.18;
+    } else if (edgeMode === 'keyroomDoorBlend') {
+      // Smoothly tucks north (Gallery) and south (Bridge) doorway boundaries flush to y = 0.024
+      // to meet sand_flood_door_gallery_keyroom and sand_flood_door_bridge_keyroom without a floating step.
+      const ax = Math.abs(nx);
+      const az = Math.abs(nz);
+      const endTuck = Math.max(0, (az - 0.58) / 0.42);
+      const tuckSmooth = endTuck * endTuck * (3 - 2 * endTuck);
+      const edgeBank = Math.pow(ax, 2.2) * 0.16 * (1 - tuckSmooth);
+      const rawDune =
+        0.055 * Math.sin(z * 0.65 + seedOffset) +
+        0.035 * Math.cos(x * 1.15 - z * 0.4 + seedOffset * 1.7) +
+        0.02 * Math.sin(z * 1.85 + x * 0.7);
+      const dune = (0.005 + ((rawDune + 0.11) / 0.22) * 0.085) * (1 - tuckSmooth);
+      pos.setY(i, 0.02 * tuckSmooth + (edgeBank + dune) * (1 - tuckSmooth));
+      uv.setXY(i, wx * 0.35, wz * 0.35);
+      colors[i * 3] = 1;
+      colors[i * 3 + 1] = 1;
+      colors[i * 3 + 2] = 1;
+    } else {
+      // Sand banks slightly higher along side walls and rolls in non-negative dunes along Z
+      const edgeBank = Math.pow(Math.abs(nx), 2.2) * 0.18;
+      const rawDune =
+        0.07 * Math.sin(z * 0.55 + seedOffset) +
+        0.045 * Math.cos(x * 1.15 - z * 0.35 + seedOffset * 1.7) +
+        0.025 * Math.sin(z * 1.85 + x * 0.7);
+      const dune = 0.005 + ((rawDune + 0.14) / 0.28) * 0.095;
+      pos.setY(i, edgeBank + dune);
+      uv.setXY(i, x * 0.35, z * 0.35);
+      colors[i * 3] = 1;
+      colors[i * 3 + 1] = 1;
+      colors[i * 3 + 2] = 1;
+    }
   }
 
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
   return geo;
+}
+
+/**
+ * Builds a vertical north-edge (-Z) or south-edge (+Z) skirt dropping straight down from the
+ * boundary row of an interior sand flood plane so no horizontal gap opens beneath the rising
+ * sand sheet when viewed through a doorway at any escape progress.
+ */
+function createSandEdgeSkirt(
+  plane: THREE.BufferGeometry,
+  segX: number,
+  segZ: number,
+  side: 'north' | 'south',
+  dropDepth = 1.55,
+): THREE.BufferGeometry {
+  const srcPos = plane.attributes.position as THREE.BufferAttribute;
+  const srcCol = plane.attributes.color as THREE.BufferAttribute;
+  const cols = segX + 1;
+  const rowStart = side === 'south' ? segZ * cols : 0;
+
+  const positions = new Float32Array(cols * 2 * 3);
+  const uvs = new Float32Array(cols * 2 * 2);
+  const colors = new Float32Array(cols * 2 * 3);
+
+  for (let j = 0; j < cols; j++) {
+    const si = rowStart + j;
+    const x = srcPos.getX(si);
+    const y = srcPos.getY(si);
+    const z = srcPos.getZ(si);
+    const r = srcCol.getX(si);
+    const g = srcCol.getY(si);
+    const b = srcCol.getZ(si);
+
+    positions[j * 3] = x;
+    positions[j * 3 + 1] = y;
+    positions[j * 3 + 2] = z;
+    uvs[j * 2] = x * 0.35;
+    uvs[j * 2 + 1] = z * 0.35;
+    colors[j * 3] = r;
+    colors[j * 3 + 1] = g;
+    colors[j * 3 + 2] = b;
+
+    const bi = cols + j;
+    positions[bi * 3] = x;
+    positions[bi * 3 + 1] = y - dropDepth;
+    positions[bi * 3 + 2] = z;
+    uvs[bi * 2] = x * 0.35;
+    uvs[bi * 2 + 1] = (z + dropDepth) * 0.35;
+    colors[bi * 3] = r * 0.62;
+    colors[bi * 3 + 1] = g * 0.57;
+    colors[bi * 3 + 2] = b * 0.52;
+  }
+
+  const indices: number[] = [];
+  for (let j = 0; j < segX; j++) {
+    const tl = j;
+    const tr = j + 1;
+    const bl = cols + j;
+    const br = cols + j + 1;
+    if (side === 'south') {
+      // Faces +Z (south)
+      indices.push(tl, bl, tr, tr, bl, br);
+    } else {
+      // Faces -Z (north)
+      indices.push(tl, tr, bl, tr, br, bl);
+    }
+  }
+
+  const skirt = new THREE.BufferGeometry();
+  skirt.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  skirt.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  skirt.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  skirt.setIndex(indices);
+  skirt.computeVertexNormals();
+  return skirt;
 }
 
 /** Builds the merged rising sand flood surface covering Areas 8, 7, 6, 5, and 4. */
@@ -255,12 +597,53 @@ function buildInteriorSandFlood(
     const segX = Math.max(4, Math.round(zSpec.segmentsX * floodSegmentScale));
     const segZ = Math.max(4, Math.round(zSpec.segmentsZ * floodSegmentScale));
 
-    const plane = createSculptedSandPlane(width, length, segX, segZ, idx * 1.37);
+    const plane = createSculptedSandPlane(
+      width,
+      length,
+      segX,
+      segZ,
+      idx * 1.37,
+      zSpec.id === 'sand_flood_area8_burial'
+        ? 'burialWallBlend'
+        : zSpec.id === 'sand_flood_area7_gallery'
+          ? 'galleryFloorBlend'
+          : zSpec.id === 'sand_flood_area6_keyroom'
+            ? 'keyroomDoorBlend'
+            : zSpec.id === 'sand_flood_area4_pillars'
+              ? 'pillarsEastSkirt'
+              : zSpec.id === 'sand_flood_area5_bridge_north'
+                ? 'bridgeSouthLip'
+                : zSpec.id === 'sand_flood_area5_bridge_south'
+                  ? 'bridgeNorthLip'
+                  : zSpec.id === 'sand_flood_door_burial_gallery'
+                    ? 'doorwayBurialGallery'
+                    : zSpec.id.startsWith('sand_flood_door_')
+                      ? 'doorwayThreshold'
+                      : 'default',
+      cx,
+      cz,
+    );
     // Built in local Y = 0 space; mesh.position.y drives the rising flood height above baseY (-3.5)
+    const transform = makeTransform(cx, 0, cz);
     parts.push({
       geometry: plane,
-      matrix: makeTransform(cx, 0, cz),
+      matrix: transform,
     });
+    if (zSpec.id === 'sand_flood_area4_pillars') {
+      parts.push({
+        geometry: createSandEdgeSkirt(plane, segX, segZ, 'south'),
+        matrix: transform,
+      });
+    } else if (zSpec.id === 'sand_flood_area6_keyroom') {
+      parts.push({
+        geometry: createSandEdgeSkirt(plane, segX, segZ, 'north'),
+        matrix: transform,
+      });
+      parts.push({
+        geometry: createSandEdgeSkirt(plane, segX, segZ, 'south'),
+        matrix: transform,
+      });
+    }
   }
 
   const geometry = mergeGeometryParts(parts);
@@ -328,7 +711,7 @@ function buildSandCones(
 
 /** Builds 11 pouring sand curtains from ceiling vents (crossed tapered ribbons per vent). */
 function buildSandCurtains(
-  material: THREE.MeshStandardMaterial,
+  material: THREE.MeshLambertMaterial,
 ): { mesh: THREE.Mesh; geometry: THREE.BufferGeometry } {
   const parts: GeometryPart[] = [];
 
@@ -521,26 +904,113 @@ function buildFallingCeilingChunks(
 
   // Distribute chunks across Areas 8, 7 (5+ per S12), 5, 4, and 3 within Area 9 bounds
   const zones: Array<{ minX: number; maxX: number; minZ: number; maxZ: number; ceilY: number; floorY: number }> = [
-    { minX: -2.4, maxX: 2.4, minZ: -111.0, maxZ: -106.0, ceilY: 0.4, floorY: -3.3 }, // Area 8
-    { minX: -3.2, maxX: 3.2, minZ: -102.0, maxZ: -74.0, ceilY: 2.8, floorY: -3.3 }, // Area 7
-    { minX: -3.0, maxX: 3.0, minZ: -100.0, maxZ: -84.0, ceilY: 2.8, floorY: -3.3 }, // Area 7 (S12 focus)
+    { minX: -2.4, maxX: 2.4, minZ: -111.0, maxZ: -106.0, ceilY: 0.4, floorY: -2.65 }, // Area 8
+    { minX: -1.85, maxX: 1.85, minZ: -102.0, maxZ: -74.0, ceilY: 2.8, floorY: -2.58 }, // Area 7 (clear of King statues)
+    { minX: -1.85, maxX: 1.85, minZ: -100.0, maxZ: -84.0, ceilY: 2.8, floorY: -2.58 }, // Area 7 (S12 focus, clear of King statues)
     { minX: -2.0, maxX: 2.0, minZ: -63.0, maxZ: -55.0, ceilY: 4.1, floorY: -3.3 }, // Area 5
     { minX: -3.5, maxX: 3.5, minZ: -51.0, maxZ: -30.0, ceilY: 5.2, floorY: -3.3 }, // Area 4
     { minX: -1.6, maxX: 1.6, minZ: -24.0, maxZ: -4.0, ceilY: 2.0, floorY: -1.8 }, // Area 3
   ];
 
+  // Resting shattered painted-star ceiling chunks embedded in the Area 7 sand floor (SR3 12)
+  const restingChunks: Array<[number, number, number, number, number, number, number, number, number]> = [
+    [1.75, -2.54, -98.8, 0.88, 0.65, 0.82, 1.92, -0.35, 0.25],
+    [-1.70, -2.58, -97.6, 0.82, 0.62, 0.78, -0.32, 1.10, 0.48],
+    [1.30, -2.60, -95.8, 0.78, 0.58, 0.75, 0.55, -0.40, 0.28],
+    [-1.95, -2.58, -100.2, 0.72, 0.55, 0.70, 0.25, 0.85, -0.52],
+  ];
+
+  // Hero mid-air falling starry-ceiling chunks tuned so their indigo-blue starry plaster (-Y) face
+  // and fractured limestone sides tumble toward the s12 camera (SR3 12)
+  const heroFallingChunks: Array<{
+    x: number;
+    z: number;
+    scale: number;
+    phase: number;
+    speed: number;
+    rotX: number;
+    rotY: number;
+    rotZ: number;
+  }> = [
+    { x: -1.15, z: -98.2, scale: 1.48, phase: 0.38, speed: 0.36, rotX: -1.595, rotY: -1.53, rotZ: -0.02 },
+    { x: 0.95, z: -96.2, scale: 1.42, phase: 0.22, speed: 0.34, rotX: -1.535, rotY: -2.23, rotZ: 0.65 },
+    { x: -1.75, z: -96.8, scale: 1.32, phase: 0.56, speed: 0.32, rotX: -1.665, rotY: -1.43, rotZ: -0.12 },
+  ];
+
   const seeds: FallingPieceSeed[] = [];
   for (let i = 0; i < ceilingChunkCount; i++) {
-    const z = zones[i % zones.length];
-    const scale = s.range(0.75, 1.2);
+    if (i < restingChunks.length) {
+      const [x, y, z, sx, sy, sz, rx, ry, rz] = restingChunks[i];
+      seeds.push({
+        x,
+        startY: y,
+        endY: y,
+        z,
+        scaleX: sx,
+        scaleY: sy,
+        scaleZ: sz,
+        rotX: rx,
+        rotY: ry,
+        rotZ: rz,
+        spinX: 0,
+        spinY: 0,
+        spinZ: 0,
+        speed: 0,
+        phase: 0,
+      });
+      continue;
+    }
+    const heroIdx = i - restingChunks.length;
+    if (heroIdx < heroFallingChunks.length) {
+      const h = heroFallingChunks[heroIdx];
+      seeds.push({
+        x: h.x,
+        startY: 2.75,
+        endY: -2.56,
+        z: h.z,
+        scaleX: h.scale,
+        scaleY: h.scale * 0.92,
+        scaleZ: h.scale * 0.96,
+        rotX: h.rotX,
+        rotY: h.rotY,
+        rotZ: h.rotZ,
+        spinX: 0.65,
+        spinY: 0.45,
+        spinZ: -0.55,
+        speed: h.speed,
+        phase: h.phase,
+      });
+      continue;
+    }
+    const zoneIdx = i % zones.length;
+    const z = zones[zoneIdx];
+    const scale = s.range(0.95, 1.42);
+    const rawX = s.range(z.minX, z.maxX);
+    const rawZ = s.range(z.minZ, z.maxZ);
+    let sx = scale * s.range(0.85, 1.15);
+    let sy = scale * s.range(0.75, 1.1);
+    let sz = scale * s.range(0.85, 1.15);
+    let x = rawX;
+    let zPos = rawZ;
+    // Keep Area 5 (Bridge) falling ceiling chunks on the open chasm flanks (|x| in [1.75, 2.30],
+    // z in [-62.2, -57.2]) so oversized slabs never drop through the player's narrow catwalk or
+    // block the Bridge-to-Pillars exit doorway (Ruling 538df Item C), without shifting RNG streams.
+    if (zoneIdx === 3) {
+      const side = rawX < 0 ? -1 : 1;
+      x = side * (1.75 + (Math.abs(rawX) / 2.0) * 0.55);
+      zPos = Math.max(-62.2, Math.min(-57.2, rawZ));
+      sx *= 0.68;
+      sy *= 0.68;
+      sz *= 0.68;
+    }
     seeds.push({
-      x: s.range(z.minX, z.maxX),
+      x,
       startY: z.ceilY,
       endY: z.floorY,
-      z: s.range(z.minZ, z.maxZ),
-      scaleX: scale * s.range(0.85, 1.15),
-      scaleY: scale * s.range(0.75, 1.1),
-      scaleZ: scale * s.range(0.85, 1.15),
+      z: zPos,
+      scaleX: sx,
+      scaleY: sy,
+      scaleZ: sz,
       rotX: s.range(0, Math.PI * 2),
       rotY: s.range(0, Math.PI * 2),
       rotZ: s.range(0, Math.PI * 2),
@@ -573,11 +1043,44 @@ function buildFallingRubbleBlocks(
   mesh.name = 'escape_falling_rubble_blocks';
   tagMesh(mesh, 'falling_rubble_blocks');
 
+  // Shattered sandstone floor slabs & broken rubble clusters resting on the Area 7 floor (SR3 12)
+  const restingSlabs: Array<[number, number, number, number, number, number, number, number, number]> = [
+    [1.95, -2.62, -100.6, 1.05, 0.24, 0.85, -0.14, -0.45, 0.24],
+    [-2.05, -2.63, -100.4, 0.95, 0.22, 0.80, 0.16, 0.35, -0.20],
+    [2.30, -2.59, -98.6, 1.00, 0.28, 0.82, 0.26, 0.80, -0.32],
+    [-1.45, -2.64, -98.8, 0.90, 0.22, 0.78, -0.12, 0.20, 0.16],
+    [1.65, -2.60, -96.8, 0.95, 0.26, 0.80, 0.22, -0.60, 0.20],
+    [-1.60, -2.62, -95.4, 0.92, 0.24, 0.78, 0.18, -0.50, -0.22],
+  ];
+
   // Keep central sprint aisle (|x| < 1.0) mostly clear for resting pieces while rubble falls along flanks
   const seeds: FallingPieceSeed[] = [];
   for (let i = 0; i < rubbleBlockCount; i++) {
+    if (i < restingSlabs.length) {
+      const [x, y, z, sx, sy, sz, rx, ry, rz] = restingSlabs[i];
+      seeds.push({
+        x,
+        startY: y,
+        endY: y,
+        z,
+        scaleX: sx,
+        scaleY: sy,
+        scaleZ: sz,
+        rotX: rx,
+        rotY: ry,
+        rotZ: rz,
+        spinX: 0,
+        spinY: 0,
+        spinZ: 0,
+        speed: 0,
+        phase: 0,
+      });
+      continue;
+    }
     const side = i % 2 === 0 ? -1 : 1;
-    const z = s.range(-108.0, 4.0);
+    // Keep falling ceiling/rubble slabs strictly inside the tomb (z <= -0.5) so no slab
+    // floats in open air above the exterior tomb facade or flanking colossi in s13a.
+    const z = s.range(-108.0, -0.5);
     // Respect corridor widths per Z band
     let maxAbsX = 3.6;
     let ceilY = 2.8;
@@ -600,27 +1103,70 @@ function buildFallingRubbleBlocks(
     }
 
     const minAbsX = Math.min(maxAbsX * 0.45, 1.05);
-    const x = side * s.range(minAbsX, maxAbsX);
-    const sx = s.range(0.55, 1.55);
-    const sy = s.range(0.45, 1.15);
-    const sz = s.range(0.55, 1.45);
+    const rawX = side * s.range(minAbsX, maxAbsX);
+    const rawSx = s.range(0.55, 1.55);
+    const rawSy = s.range(0.45, 1.15);
+    const rawSz = s.range(0.55, 1.45);
+    // Keep Gallery (Area 7, z in [-106, -70]) falling rubble inside the central aisle with
+    // bounded block size so no tumbling sandstone slab intersects the flanking King statues (|x| >= 2.4 m).
+    const inGallery = z <= -70.0 && z >= -106.0;
+    let x = inGallery ? Math.sign(rawX) * Math.min(Math.abs(rawX), 1.15) : rawX;
+    // Keep Hall of Pillars (Area 4, z in [-53, -28]) rubble clear of bronze mirror stands and braziers.
+    if (z > -53.0 && z <= -28.0) {
+      const pillarsProps: ReadonlyArray<readonly [number, number]> = [
+        [2.0, -32.337],
+        [-1.867, -37.996],
+        [2.0, -38.382],
+        [2.0, -44.993],
+        [-2.15, -51.6],
+        [2.15, -51.6],
+      ];
+      for (const [px, pz] of pillarsProps) {
+        if (Math.hypot(x - px, z - pz) < 1.55) {
+          x = Math.sign(x) * 0.45;
+          break;
+        }
+      }
+    }
+    const sx = inGallery ? Math.min(rawSx, 0.90) : rawSx;
+    const sy = inGallery ? Math.min(rawSy, 0.85) : rawSy;
+    const sz = inGallery ? Math.min(rawSz, 0.90) : rawSz;
+
+    const rotX = s.range(0, Math.PI * 2);
+    const rotY = s.range(0, Math.PI * 2);
+    const rotZ = s.range(0, Math.PI * 2);
+    const spinX = s.range(-2.2, 2.2);
+    const spinY = s.range(-1.6, 1.6);
+    const spinZ = s.range(-2.2, 2.2);
+    const speed = s.range(0.24, 0.62);
+    const phase = s.next();
+
+    // Keep Key Room (solid low ceiling y = -0.17..+0.25 + spiked slab, z in [-70.5, -65.0]),
+    // the Bridge-to-Key-Room doorway (z in [-65.0, -63.5]), and the Bridge-to-Pillars exit doorway
+    // (z in [-56.2, -53.0]) clear of falling rubble blocks without shifting the RNG stream.
+    // Push remaining Bridge chasm rubble (z in [-63.5, -56.2]) onto the open chasm flanks
+    // (|x| in [1.70, 2.25]) so blocks fall into the abyss rather than through the player catwalk (Ruling 538df Item C).
+    const inDoorwayClearance = (z > -70.5 && z < -63.5) || (z > -56.2 && z < -53.0);
+    if (z >= -63.5 && z <= -56.2) {
+      x = Math.sign(x || 1) * (1.7 + (Math.abs(x) / 1.3) * 0.55);
+    }
 
     seeds.push({
       x,
       startY: ceilY,
       endY: floorY,
       z,
-      scaleX: sx,
-      scaleY: sy,
-      scaleZ: sz,
-      rotX: s.range(0, Math.PI * 2),
-      rotY: s.range(0, Math.PI * 2),
-      rotZ: s.range(0, Math.PI * 2),
-      spinX: s.range(-2.2, 2.2),
-      spinY: s.range(-1.6, 1.6),
-      spinZ: s.range(-2.2, 2.2),
-      speed: s.range(0.24, 0.62),
-      phase: s.next(),
+      scaleX: inDoorwayClearance ? 0 : sx,
+      scaleY: inDoorwayClearance ? 0 : sy,
+      scaleZ: inDoorwayClearance ? 0 : sz,
+      rotX,
+      rotY,
+      rotZ,
+      spinX,
+      spinY,
+      spinZ,
+      speed,
+      phase,
     });
   }
 
@@ -739,9 +1285,9 @@ function buildDustSheets(
   const parts: GeometryPart[] = [];
 
   for (const d of ESCAPE_DUST_SHEETS) {
-    // Primary transverse billowing sheet
+    // Single billowing cloud sheet per zone (avoids 2x transparent overdraw)
     parts.push({
-      geometry: new THREE.PlaneGeometry(d.width, d.height, 2, 2),
+      geometry: new THREE.PlaneGeometry(d.width, d.height, 1, 1),
       matrix: makeTransform(
         d.centre[0],
         d.centre[1],
@@ -751,24 +1297,35 @@ function buildDustSheets(
         0,
       ),
     });
-    // Angled secondary layer for depth parallax
-    parts.push({
-      geometry: new THREE.PlaneGeometry(d.width * 0.85, d.height * 0.88, 2, 2),
-      matrix: makeTransform(
-        d.centre[0] + 0.18,
-        d.centre[1] - 0.08,
-        d.centre[2] + 0.75,
-        d.tiltXDeg * DEG2RAD,
-        (d.turnYDeg + 16) * DEG2RAD,
-        0,
-      ),
-    });
   }
 
   const geometry = mergeGeometryParts(parts);
+  // Per-sheet vertex tint: keep Area 7 firelit collapse plumes and Area 2 exterior sheets
+  // unchanged while darkening Area 3 (Entry Ramp) and Area 4 (Pillars) corridor sheets so
+  // unlit MeshBasicMaterial never paints bright beige veils across the dark night ramp.
+  const vertCount = geometry.attributes.position.count;
+  const colors = new Float32Array(vertCount * 3);
+  const vertsPerSheet = 6;
+  for (let s = 0; s < ESCAPE_DUST_SHEETS.length; s++) {
+    const areaId = ESCAPE_DUST_SHEETS[s].areaId;
+    const isDarkCorridor = areaId === '3' || areaId === '4';
+    const r = isDarkCorridor ? 0.24 : 1.0;
+    const g = isDarkCorridor ? 0.18 : 1.0;
+    const b = isDarkCorridor ? 0.12 : 1.0;
+    const base = s * vertsPerSheet;
+    for (let v = 0; v < vertsPerSheet && base + v < vertCount; v++) {
+      const idx = (base + v) * 3;
+      colors[idx] = r;
+      colors[idx + 1] = g;
+      colors[idx + 2] = b;
+    }
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'escape_dust_sheets';
-  tagMesh(mesh, 'dust_sheets');
+  tagMesh(mesh, 'dust_sheets', {
+    partId: 'escape.sand-streams',
+  });
   return { mesh, geometry };
 }
 

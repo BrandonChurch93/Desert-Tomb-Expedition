@@ -3,10 +3,10 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize, extname } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { ROOT, codeHash } from './record.mjs';
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
 
 /** Reads the recorded build-input hash from dist/build-record.json, or null when missing/unreadable. */
 export function readDistCodeHash(root = ROOT) {
@@ -38,12 +38,38 @@ export function ensureBuilt(codeHashNow, { quiet = true, root = ROOT, runBuild }
   return true;
 }
 
+/**
+ * Async version of ensureBuilt for test workers and async callers so the Node event loop
+ * keeps answering RPC heartbeats while `tools/build.mjs` runs.
+ */
+export async function ensureBuiltAsync(codeHashNow, { quiet = true, root = ROOT, runBuild } = {}) {
+  const want = codeHashNow ?? codeHash(root);
+  const have = readDistCodeHash(root);
+  if (have === want) return false;
+  if (runBuild) {
+    await runBuild();
+  } else {
+    await new Promise((resolve, reject) => {
+      const child = spawn('node', ['tools/build.mjs'], {
+        cwd: root,
+        stdio: quiet ? ['ignore', 'ignore', 'inherit'] : 'inherit',
+      });
+      child.on('error', reject);
+      child.on('close', (code, signal) => {
+        if (code === 0) resolve();
+        else reject(new Error(`tools/build.mjs exited with ${signal ? `signal ${signal}` : `code ${code}`}`));
+      });
+    });
+  }
+  return true;
+}
+
 export async function serveDist({ dir = join(ROOT, 'dist'), ensureFresh = true, root = ROOT, quiet = true, code = null } = {}) {
   let currentCode = code;
   let rebuilt = false;
   if (ensureFresh && dir === join(root, 'dist')) {
     currentCode = currentCode ?? codeHash(root);
-    rebuilt = ensureBuilt(currentCode, { quiet, root });
+    rebuilt = await ensureBuiltAsync(currentCode, { quiet, root });
   } else if (currentCode === null) {
     currentCode = readDistCodeHash(root);
   }

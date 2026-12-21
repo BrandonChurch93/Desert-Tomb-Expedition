@@ -6,4 +6,7 @@ export * from './geometry';
 export * from './models';
 export * from './loader';
 export * from './heroLoader';
+export * from './torchHolderLoader';
+export * from './satchelLoader';
+export * from './holsterLoader';
 export * from './sheetScene';

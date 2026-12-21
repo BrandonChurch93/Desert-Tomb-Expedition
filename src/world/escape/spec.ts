@@ -102,8 +102,8 @@ export const ESCAPE_INTERIOR_SAND_ZONES: readonly EscapeSandZoneSpec[] = [
     minZ: -112.3,
     maxZ: -105.0,
     baseY: -3.5,
-    segmentsX: 8,
-    segmentsZ: 8,
+    segmentsX: 16,
+    segmentsZ: 18,
   },
   {
     id: 'sand_flood_area7_gallery',
@@ -113,8 +113,8 @@ export const ESCAPE_INTERIOR_SAND_ZONES: readonly EscapeSandZoneSpec[] = [
     minZ: -104.5,
     maxZ: -70.2,
     baseY: -3.5,
-    segmentsX: 10,
-    segmentsZ: 24,
+    segmentsX: 28,
+    segmentsZ: 72,
   },
   {
     id: 'sand_flood_area6_keyroom',
@@ -128,26 +128,81 @@ export const ESCAPE_INTERIOR_SAND_ZONES: readonly EscapeSandZoneSpec[] = [
     segmentsZ: 6,
   },
   {
-    id: 'sand_flood_area5_bridge',
+    id: 'sand_flood_area5_bridge_north',
     areaId: '5',
     minX: -2.65,
     maxX: 2.65,
     minZ: -65.0,
+    maxZ: -63.35,
+    baseY: -3.5,
+    segmentsX: 8,
+    segmentsZ: 8,
+  },
+  {
+    id: 'sand_flood_area5_bridge_south',
+    areaId: '5',
+    minX: -2.65,
+    maxX: 2.65,
+    minZ: -55.92,
     maxZ: -54.0,
     baseY: -3.5,
-    segmentsX: 6,
+    segmentsX: 10,
     segmentsZ: 10,
   },
   {
     id: 'sand_flood_area4_pillars',
     areaId: '4',
     minX: -4.3,
-    maxX: 4.3,
+    maxX: 5.25,
     minZ: -53.0,
     maxZ: -28.0,
     baseY: -3.5,
-    segmentsX: 10,
-    segmentsZ: 18,
+    segmentsX: 16,
+    segmentsZ: 24,
+  },
+  {
+    id: 'sand_flood_door_pillars_bridge',
+    areaId: '5',
+    minX: -1.24,
+    maxX: 1.24,
+    minZ: -54.0,
+    maxZ: -53.0,
+    baseY: -3.5,
+    segmentsX: 6,
+    segmentsZ: 6,
+  },
+  {
+    id: 'sand_flood_door_bridge_keyroom',
+    areaId: '6',
+    minX: -0.59,
+    maxX: 0.59,
+    minZ: -66.0,
+    maxZ: -65.0,
+    baseY: -3.5,
+    segmentsX: 6,
+    segmentsZ: 6,
+  },
+  {
+    id: 'sand_flood_door_burial_gallery',
+    areaId: '8',
+    minX: -1.01,
+    maxX: 1.01,
+    minZ: -105.0,
+    maxZ: -104.5,
+    baseY: -3.5,
+    segmentsX: 8,
+    segmentsZ: 6,
+  },
+  {
+    id: 'sand_flood_door_gallery_keyroom',
+    areaId: '7',
+    minX: -0.49,
+    maxX: 0.49,
+    minZ: -70.2,
+    maxZ: -70.0,
+    baseY: -3.5,
+    segmentsX: 6,
+    segmentsZ: 6,
   },
 ];
 
@@ -196,13 +251,13 @@ export const ESCAPE_SAND_CURTAINS: readonly EscapeSandCurtainSpec[] = [
   { id: 'curtain_a7_cone3', areaId: '7', topPosition: [1.2, 2.9, -86.0], height: 6.4, topWidth: 0.34, bottomWidth: 0.82, turnYDeg: 15, phase: 3.3 },
   { id: 'curtain_a7_flank_l', areaId: '7', topPosition: [-2.55, 2.9, -99.2], height: 6.4, topWidth: 0.52, bottomWidth: 1.15, turnYDeg: 22, phase: 4.0 },
   { id: 'curtain_a7_flank_r', areaId: '7', topPosition: [2.45, 2.9, -80.4], height: 6.4, topWidth: 0.44, bottomWidth: 0.96, turnYDeg: -19, phase: 5.2 },
-  // Area 4: Hall of pillars ceiling fissures
-  { id: 'curtain_a4_far', areaId: '4', topPosition: [-2.4, 5.4, -46.0], height: 8.9, topWidth: 0.65, bottomWidth: 1.45, turnYDeg: 10, phase: 1.9 },
-  { id: 'curtain_a4_near', areaId: '4', topPosition: [2.2, 5.4, -34.5], height: 8.9, topWidth: 0.58, bottomWidth: 1.35, turnYDeg: -14, phase: 3.7 },
-  // Area 3: Entry ramp ceiling cascade
-  { id: 'curtain_a3_ramp', areaId: '3', topPosition: [-0.8, 2.4, -14.5], height: 4.2, topWidth: 0.5, bottomWidth: 1.05, turnYDeg: 6, phase: 2.8 },
-  // Area 2: Thin sand trickle over the collapsed doorway boulder heap (S13)
-  { id: 'curtain_a2_door', areaId: '2', topPosition: [0.15, 3.3, 1.05], height: 3.6, topWidth: 0.55, bottomWidth: 1.15, turnYDeg: 0, phase: 0.9 },
+  // Area 4: Hall of pillars ceiling fissures (anchored into ceiling >= 5.85 m so top never cuts in mid-air)
+  { id: 'curtain_a4_far', areaId: '4', topPosition: [-2.4, 5.85, -46.0], height: 9.15, topWidth: 0.65, bottomWidth: 1.45, turnYDeg: 10, phase: 1.9 },
+  { id: 'curtain_a4_near', areaId: '4', topPosition: [2.2, 5.85, -34.5], height: 9.15, topWidth: 0.58, bottomWidth: 1.35, turnYDeg: -14, phase: 3.7 },
+  // Area 3: Entry ramp ceiling cascade (top seated below sloped ramp ceiling soffit y=2.391..2.453 m across z=-14.5±0.25 so top fade operates indoors without slicing the ceiling)
+  { id: 'curtain_a3_ramp', areaId: '3', topPosition: [-0.8, 2.38, -14.5], height: 3.48, topWidth: 0.5, bottomWidth: 1.05, turnYDeg: 6, phase: 2.8 },
+  // Area 2: Thin sand trickle over the collapsed doorway boulder heap (extends into courtyard sand at y = -1.20 m)
+  { id: 'curtain_a2_door', areaId: '2', topPosition: [0.15, 3.3, 1.05], height: 4.6, topWidth: 0.55, bottomWidth: 1.15, turnYDeg: 0, phase: 0.9 },
 ];
 
 /** Toppled & falling gallery kings from world/layout.json Area 9 solids[0..1] (S12). */
@@ -253,13 +308,14 @@ export const ESCAPE_COURT_BOULDERS: readonly EscapeBoulderSpec[] = [
 
 /** Layered rolling dust & haze sheets across the escape path. */
 export const ESCAPE_DUST_SHEETS: readonly EscapeDustSheetSpec[] = [
-  { id: 'dust_a7_near', areaId: '7', centre: [-0.4, -2.55, -98.5], width: 6.4, height: 2.0, turnYDeg: 4, tiltXDeg: 0, baseOpacity: 0.36, driftSpeed: 0.22 },
-  { id: 'dust_a7_mid', areaId: '7', centre: [0.5, -2.4, -88.0], width: 6.8, height: 2.3, turnYDeg: -6, tiltXDeg: 0, baseOpacity: 0.34, driftSpeed: 0.19 },
-  { id: 'dust_a7_doorway_haze', areaId: '7', centre: [0.0, -1.9, -70.6], width: 3.4, height: 3.1, turnYDeg: 0, tiltXDeg: 0, baseOpacity: 0.44, driftSpeed: 0.15 },
-  { id: 'dust_a4_pillars', areaId: '4', centre: [0.0, -2.1, -40.5], width: 7.4, height: 2.8, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.3, driftSpeed: 0.24 },
-  { id: 'dust_a3_ramp', areaId: '3', centre: [0.0, -0.8, -14.0], width: 3.8, height: 2.1, turnYDeg: 0, tiltXDeg: -7.125, baseOpacity: 0.32, driftSpeed: 0.28 },
-  { id: 'dust_a2_front_low', areaId: '2', centre: [-0.6, -0.35, 4.2], width: 6.2, height: 1.8, turnYDeg: 5, tiltXDeg: 0, baseOpacity: 0.34, driftSpeed: 0.16 },
-  { id: 'dust_a2_canyon_floor', areaId: '2', centre: [0.2, -0.65, 11.5], width: 4.8, height: 1.3, turnYDeg: -4, tiltXDeg: 0, baseOpacity: 0.26, driftSpeed: 0.14 },
+  { id: 'dust_a7_rubble_right', areaId: '7', centre: [1.85, -2.18, -99.8], width: 3.4, height: 1.9, turnYDeg: -18, tiltXDeg: 0, baseOpacity: 0.72, driftSpeed: 0.26 },
+  { id: 'dust_a7_rubble_right_plume', areaId: '7', centre: [1.45, -1.95, -98.4], width: 3.6, height: 2.2, turnYDeg: 16, tiltXDeg: 0, baseOpacity: 0.66, driftSpeed: 0.22 },
+  { id: 'dust_a7_rubble_left', areaId: '7', centre: [-1.55, -2.22, -99.0], width: 3.0, height: 1.7, turnYDeg: 14, tiltXDeg: 0, baseOpacity: 0.64, driftSpeed: 0.24 },
+  { id: 'dust_a7_column_impact', areaId: '7', centre: [0.35, -2.25, -97.2], width: 3.6, height: 1.6, turnYDeg: -8, tiltXDeg: 0, baseOpacity: 0.68, driftSpeed: 0.21 },
+  { id: 'dust_a7_near', areaId: '7', centre: [1.55, -2.30, -96.5], width: 3.8, height: 1.8, turnYDeg: -14, tiltXDeg: 0, baseOpacity: 0.62, driftSpeed: 0.22 },
+  { id: 'dust_a7_mid', areaId: '7', centre: [-0.35, -2.25, -88.5], width: 4.8, height: 1.8, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.56, driftSpeed: 0.19 },
+  { id: 'dust_a7_doorway_haze', areaId: '7', centre: [0.0, -2.05, -73.0], width: 3.8, height: 2.0, turnYDeg: 0, tiltXDeg: 0, baseOpacity: 0.58, driftSpeed: 0.15 },
+  { id: 'dust_a4_pillars', areaId: '4', centre: [0.0, -2.55, -40.5], width: 5.2, height: 1.4, turnYDeg: 8, tiltXDeg: 0, baseOpacity: 0.3, driftSpeed: 0.24 },
 ];
 
 /** Blinding warm canyon-mouth daylight rescue shaft (Area 2/1 exit) + overhead moonlight (config/look.json). */

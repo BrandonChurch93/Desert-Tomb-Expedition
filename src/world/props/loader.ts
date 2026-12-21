@@ -14,7 +14,6 @@ export const TOMB_PROP_IDS = [
   'urn_terracotta',
   'offering_bowl',
   'scarab_relic',
-  'camp_journal_lantern',
 ] as const;
 
 export type TombPropId = (typeof TOMB_PROP_IDS)[number];

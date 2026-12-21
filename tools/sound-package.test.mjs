@@ -1,4 +1,6 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
+const execFileAsync = promisify(execFile);
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -490,7 +492,7 @@ describe('sound-package', () => {
     expect(clippedResult.failures.some((f) => f.includes('is clipped'))).toBe(true);
   });
 
-  it('parses CLI arguments and runs end-to-end via CLI', () => {
+  it('parses CLI arguments and runs end-to-end via CLI', async () => {
     const parsed = parseArgs([
       '--manifest',
       'm.json',
@@ -528,7 +530,7 @@ describe('sound-package', () => {
       'utf8'
     );
 
-    const stdout = execFileSync(
+    const { stdout } = await execFileAsync(
       'node',
       [
         'tools/sound-package.mjs',

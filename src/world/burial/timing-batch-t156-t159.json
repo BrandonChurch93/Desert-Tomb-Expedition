@@ -1,0 +1,44 @@
+{
+  "batch": "T156-T159",
+  "recordedAtMT": "2026-12-12 10:13 PM MST",
+  "view": "burial.walker",
+  "samplesPerLeg": 30,
+  "baselineCommit": "242c116b21f21ebcd201c1109c6e78ab889bfac7",
+  "testedBuild": "quality3/burial HEAD (T156-T159 + 826e6355 freshness fix + isGranite lid top-deck zero-trig speed winback)",
+  "speedWinbackNote": "Initial A/B/A on 5c350a9e measured +1.89% median (1133.0 / 1145.5 / 1115.6 ms). Collapsing the lid top-deck mottling to a single _bVNoise evaluation and replacing two sin() hashes in the granite mica shader with zero-trig _bHash() calls brought the batch to -1.70% median / -1.30% mean vs 242c116b.",
+  "legs": {
+    "baseline_A1": {
+      "medianMs": 1114.9,
+      "meanMs": 1109.1,
+      "minMs": 1047.2,
+      "maxMs": 1190.0,
+      "drawCalls": 62,
+      "triangles": 206022
+    },
+    "current_B": {
+      "medianMs": 1087.7,
+      "meanMs": 1089.3,
+      "minMs": 1043.2,
+      "maxMs": 1188.6,
+      "drawCalls": 63,
+      "triangles": 167974
+    },
+    "baseline_A2": {
+      "medianMs": 1098.2,
+      "meanMs": 1098.1,
+      "minMs": 1018.6,
+      "maxMs": 1226.2,
+      "drawCalls": 62,
+      "triangles": 206022
+    }
+  },
+  "summary": {
+    "baselineMeanOfMediansMs": 1106.55,
+    "baselineMeanOfMeansMs": 1103.60,
+    "baseSpreadMedianPct": 1.51,
+    "baseSpreadMeanPct": 1.00,
+    "deltaMedianPct": -1.70,
+    "deltaMeanPct": -1.30,
+    "signConvention": "negative = faster than baseline"
+  }
+}
