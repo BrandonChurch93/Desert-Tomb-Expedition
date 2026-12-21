@@ -2,6 +2,7 @@
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
 import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, type BoxCollider } from '../scenes/colliders';
+import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
   ALL_TOOL_IDS,
@@ -22,6 +23,68 @@ import {
 } from '../hands/tools';
 import { checkTransitionTools, type HandSlot } from './state-table';
 import type { FullWalkState, WalkSimulation } from './simulation';
+
+/** Horizontal reach for lighting a Gallery wall torch by desktop E/click (pillars sit at x = ±3.4). */
+export const GALLERY_TORCH_REACH_M = 3.2;
+/** 3D touch radius from a hand holding a lit torch to a Gallery wall torch's fire point (SP18). */
+export const GALLERY_TORCH_TOUCH_RADIUS_M = 0.85;
+
+function hasCarriedLitTorch(state: FullWalkState): boolean {
+  const torch = state.tools.inventory.torch;
+  return torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand' || torch.location === 'rides_at');
+}
+
+export function findNearestUnlitGalleryTorch(
+  x: number,
+  z: number,
+  litFlags: readonly boolean[],
+  maxDistM: number,
+): GalleryTorchSpec | null {
+  let best: GalleryTorchSpec | null = null;
+  let bestDist = maxDistM;
+  for (const t of GALLERY_TORCHES) {
+    if (litFlags[t.index]) continue;
+    const d = Math.hypot(x - t.x, z - t.z);
+    if (d <= bestDist) {
+      bestDist = d;
+      best = t;
+    }
+  }
+  return best;
+}
+
+/**
+ * SP18: in XR, touching a Gallery wall torch's flame point with a hand holding the lit torch lights it directly.
+ */
+export function tryTouchLightGalleryTorch(
+  sim: WalkSimulation,
+  handWorldPos: Vec3,
+  touchRadiusM = GALLERY_TORCH_TOUCH_RADIUS_M,
+): { action: string; detail: string } | null {
+  const s = sim.state;
+  if (s.areaId !== '7' || !s.tools.inventory.torch.lit) return null;
+  const m = s.mechanisms;
+  let best: GalleryTorchSpec | null = null;
+  let bestDist = touchRadiusM;
+  for (const t of GALLERY_TORCHES) {
+    if (m.galleryTorchesLit[t.index]) continue;
+    const d = Math.hypot(
+      handWorldPos[0] - t.firePoint[0],
+      handWorldPos[1] - t.firePoint[1],
+      handWorldPos[2] - t.firePoint[2],
+    );
+    if (d <= bestDist) {
+      bestDist = d;
+      best = t;
+    }
+  }
+  if (!best) return null;
+  sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [best.index] });
+  return {
+    action: 'light_gallery_torch',
+    detail: `Lit gallery wall torch (${best.side} pillar ${best.pillarNumber})`,
+  };
+}
 
 /** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
 export interface LiveMoveInput {
@@ -369,19 +432,40 @@ export function interactLive(
       : { action: 'jam_gears_blocked', detail: 'Missing: prybar' };
   }
 
-  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion
+  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion and wall torches (SP18)
   if (s.areaId === '7' && m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
-    if (dist2d(m.scorpionPosition[0], m.scorpionPosition[2]) < 4.2) {
-      const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
-      if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
-      if (m.scorpionDefeated) {
-        sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_defeated' });
+    const scorpionDist = dist2d(m.scorpionPosition[0], m.scorpionPosition[2]);
+    if (scorpionDist < 4.2) {
+      const torchReach = by ? 2.2 : GALLERY_TORCH_REACH_M;
+      const nearTorch = hasCarriedLitTorch(s)
+        ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, torchReach)
+        : null;
+      const torchCloser = nearTorch !== null && Math.hypot(pos[0] - nearTorch.x, pos[2] - nearTorch.z) < scorpionDist;
+      const prybarLoc = s.tools.inventory.prybar.location;
+      const hasPrybar = prybarLoc === 'main_hand' || prybarLoc === 'other_hand' || prybarLoc === 'rides_at';
+      if (!nearTorch || (hasPrybar && !torchCloser)) {
+        const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
+        if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
+        if (m.scorpionDefeated) {
+          sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_defeated' });
+        }
+        return {
+          action: 'strike_scorpion',
+          detail: m.scorpionDefeated
+            ? 'Defeated giant scorpion'
+            : `Struck giant scorpion (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
+        };
       }
+    }
+  }
+  if (s.areaId === '7' && hasCarriedLitTorch(s)) {
+    const reach = by ? 2.2 : GALLERY_TORCH_REACH_M;
+    const nearest = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, reach);
+    if (nearest) {
+      sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [nearest.index] });
       return {
-        action: 'strike_scorpion',
-        detail: m.scorpionDefeated
-          ? 'Defeated giant scorpion'
-          : `Struck giant scorpion (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
+        action: 'light_gallery_torch',
+        detail: `Lit gallery wall torch (${nearest.side} pillar ${nearest.pillarNumber})`,
       };
     }
   }
@@ -476,6 +560,10 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   } else if (state.areaId === '7') {
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
+    }
+    if (hasCarriedLitTorch(state)) {
+      const nearest = findNearestUnlitGalleryTorch(w.x, w.z, m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
+      if (nearest) add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
     }
   } else if (state.areaId === '8') {
     if (!m.burialOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
