@@ -386,12 +386,13 @@ export function interactLive(
     }
   }
 
-  // 9. Area 8 (Burial Chamber): oil channel, sarcophagus unlock, lid slide, mask lift
+  // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
+  const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
+  if (atBurialEntrance && !m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
+    sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
+    return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
+  }
   if (s.areaId === '8') {
-    if (!m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
-      sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
-      return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
-    }
     const nearSarcophagus = dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5;
     if (nearSarcophagus) {
       if (!m.sarcophagusUnlocked) {
@@ -476,6 +477,8 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   } else if (state.areaId === '7') {
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
+    } else if (!m.burialOilLit && state.tools.inventory.torch.lit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+      add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     }
   } else if (state.areaId === '8') {
     if (!m.burialOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
