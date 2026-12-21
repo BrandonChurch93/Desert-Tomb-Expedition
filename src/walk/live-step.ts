@@ -5,6 +5,7 @@ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hi
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
+import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -138,6 +139,7 @@ export function stepLiveTicks(
     moveTo(sim, colliders, n, frameX + input.headShift[0], frameZ + input.headShift[1]);
   }
   for (let i = 0; i < steps; i++) {
+    tidyPressWords(s); // words of a blocked press go when the walker has the thing or has left the place
     const x0 = i === 0 ? frameX : s.walker.x, z0 = i === 0 ? frameZ : s.walker.z;
     const setbacks = i === 0 ? frameSetbacks : s.danger.setBackCount;
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
@@ -190,6 +192,17 @@ export interface LiveInteractOptions {
  * or the door seal is tried. With a hand, reach is measured from the hand and the thing goes to that hand.
  */
 export function interactLive(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  by?: LiveHand,
+  opts?: LiveInteractOptions,
+): { action: string; detail: string } {
+  // A blocked press shows the kit's words for the missing thing (src/walk/press-words.ts), keys and hands alike.
+  return showBlockedPressWords(sim.state, n.eyeHeightM, pressLive(sim, n, by, opts), by);
+}
+
+/** The press itself, as `interactLive` answers it. */
+function pressLive(
   sim: WalkSimulation,
   n: LiveNumbers,
   by?: LiveHand,
