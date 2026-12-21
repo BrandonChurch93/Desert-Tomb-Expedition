@@ -996,14 +996,14 @@ export class Engine {
     const barAt = this.walkSim.state.tools.inventory.prybar.location;
     const barSide = barAt === 'main_hand' ? ('main' as const) : barAt === 'other_hand' ? ('other' as const) : null;
     const barHand = barSide === 'main' ? sample.right : barSide === 'other' ? sample.left : null;
-    const struck = this.sessionEncounter.step(this.walkSim, barHand ? barHand.position : null, r.ticks, () => {
+    const struck = this.sessionEncounter ? this.sessionEncounter.step(this.walkSim, barHand ? barHand.position : null, r.ticks, () => {
       const bar = this.blockout?.toolMeshes.get('prybar');
       const rig = this.blockout?.scorpionRig;
       if (!bar || !rig || !this.sessionState || !this.walkSim) return null;
       // The hands stand by this frame's sample and the state's own pose, not by the last draw's blend.
       this.placeSessionHands(sessionRigPose(this.sessionState, sample, this.walkSim.state.walker), sample);
       return barTouches(bar, rig.root);
-    });
+    }) : null;
     if (struck && barSide && barHand) {
       const sm = this.walkSim.state.mechanisms;
       r.actions.push({

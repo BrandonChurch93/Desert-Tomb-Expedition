@@ -226,14 +226,14 @@ export function stepLiveTicks(
     if (s.areaId === '7' && !m.escapeActive) {
       if (m.scorpionDefeated) {
         if (!s.visitedStates.includes('gallery_scorpion_defeated')) {
-          sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_defeated' });
+          sim.recordTargetState('gallery_scorpion_defeated');
         }
       } else if (m.scorpionEmerged) {
         if (s.stateId !== 'gallery_scorpion_fight') {
-          sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_fight' });
+          sim.recordTargetState('gallery_scorpion_fight');
         }
       } else if (s.walker.z <= -72.0 && s.stateId !== 'gallery_approaching') {
-        sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_approaching' });
+        sim.recordTargetState('gallery_approaching');
       }
     }
     if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
