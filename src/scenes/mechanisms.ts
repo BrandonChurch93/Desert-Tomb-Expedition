@@ -160,8 +160,12 @@ export interface EscapeFallingPieceSpec {
   readonly name: string;
   readonly triggerWalkerZ: number;
   readonly landingPos: Vec3;
-  /** Axis-aligned horizontal half-extents [halfX, halfZ] at rest for walker-cylinder clearance check. */
+  /** Horizontal half-extents [halfX, halfZ] at rest for walker-cylinder clearance check. */
   readonly halfExtentsXZ: readonly [number, number];
+  /** Optional world Y rotation in degrees for non-axis-aligned landed pieces (matches colliders.ts). */
+  readonly turnYDeg?: number;
+  /** When true, contact follows Three.js Y rotation rather than legacy 2-D XZ yaw (matches colliders.ts). */
+  readonly drawnYaw?: boolean;
   readonly note: string;
 }
 
@@ -174,7 +178,10 @@ export const ESCAPE_FALLEN_KINGS: readonly EscapeFallingPieceSpec[] = [
     name: 'Fallen king across the aisle (King 2 in S12)',
     triggerWalkerZ: -104.5,
     landingPos: [0.677, -3.15, -101.137],
-    halfExtentsXZ: [1.55, 0.72],
+    // Matches ESCAPE_FALLEN_KING size [3.5, 0.7, 1.0] halved minus 0.002 m margin so brushing the solid never false-triggers hits.
+    halfExtentsXZ: [1.748, 0.498],
+    turnYDeg: -155.5,
+    drawnYaw: true,
     note: 'Lands across right-center aisle; leaves left bypass x in [-2.6, -1.0] open.',
   },
   {
@@ -306,9 +313,23 @@ export function findFallingPieceWalkerHits(
   const hits: string[] = [];
   const [wx, , wz] = walkerPos;
   const checkPiece = (p: EscapeFallingPieceSpec): void => {
-    const cx = Math.max(p.landingPos[0] - p.halfExtentsXZ[0], Math.min(wx, p.landingPos[0] + p.halfExtentsXZ[0]));
-    const cz = Math.max(p.landingPos[2] - p.halfExtentsXZ[1], Math.min(wz, p.landingPos[2] + p.halfExtentsXZ[1]));
-    if (Math.hypot(wx - cx, wz - cz) < walkerRadiusM) {
+    const dx = wx - p.landingPos[0];
+    const dz = wz - p.landingPos[2];
+    const hx = p.halfExtentsXZ[0];
+    const hz = p.halfExtentsXZ[1];
+    let lx = dx;
+    let lz = dz;
+    if (p.turnYDeg) {
+      const turnRad = (p.turnYDeg * Math.PI) / 180;
+      const turn = p.drawnYaw ? -turnRad : turnRad;
+      const cos = Math.cos(-turn);
+      const sin = Math.sin(-turn);
+      lx = dx * cos - dz * sin;
+      lz = dx * sin + dz * cos;
+    }
+    const cx = Math.max(-hx, Math.min(lx, hx));
+    const cz = Math.max(-hz, Math.min(lz, hz));
+    if (Math.hypot(lx - cx, lz - cz) < walkerRadiusM) {
       hits.push(p.id);
     }
   };

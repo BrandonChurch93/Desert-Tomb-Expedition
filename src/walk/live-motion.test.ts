@@ -19,7 +19,8 @@ describe('resolved live movement', () => {
     const sim = at(0, -104.8), s = sim.state;
     s.mechanisms.escapeActive = true;
     s.stateId = 'escape_burial_start';
-    const go = (forward: number, count: number) => stepLiveTicks(sim, [], n, { ...idle, forward }, count);
+    const go = (forward: number, count: number, right = 0) =>
+      stepLiveTicks(sim, [], n, { ...idle, forward, right }, count);
     const events = (id: string) => s.events.filter(e => e.type === 'state' && e.detail.startsWith(id + ' '));
     go(-1, 4);
     expect(s.areaId).toBe('7');
@@ -34,7 +35,11 @@ describe('resolved live movement', () => {
     go(-1, 26);
     expect(s.areaId).toBe('7');
     expect(events('escape_gallery_start')).toHaveLength(1);
-    go(-1, Math.ceil(8.6 * n.tickHz / n.walkSpeedMps));
+    // Bypass king_fallen_aisle ([0.677, -101.137]) on left, then king_toppling_left ([-2.35, -97.222]) on right
+    go(0, Math.ceil(1.6 * n.tickHz / n.walkSpeedMps), -1);
+    go(-1, Math.ceil(5.2 * n.tickHz / n.walkSpeedMps));
+    go(0, Math.ceil(1.3 * n.tickHz / n.walkSpeedMps), 1);
+    go(-1, Math.ceil(3.4 * n.tickHz / n.walkSpeedMps));
     expect(s.stateId).toBe('escape_gallery_run');
     expect(s.areaId).toBe('7');
     go(1, 25); go(-1, 25);

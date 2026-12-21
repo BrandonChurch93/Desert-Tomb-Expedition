@@ -1058,7 +1058,10 @@ export function buildWholeTakeFirstPass(): WalkScriptCommand[] {
     // Area 9: Full escape run (at runSpeedMps = 2.6 m/s)
     { kind: 'move_to', to: [0, -3.5, -107.375], run: true, targetStateId: 'escape_burial_run' },
     { kind: 'move_to', to: [0, -3.5, -104.5], run: true, targetStateId: 'escape_gallery_start' },
-    { kind: 'move_to', to: [-1.2, -3.5, -96], run: true, targetStateId: 'escape_gallery_run' },
+    // Bypass fallen king ([0.677, -3.15, -101.137]) on left, then toppling king ([-2.35, -3.15, -97.222]) on right
+    { kind: 'move_to', to: [-1.6, -3.5, -102.5], run: true },
+    { kind: 'move_to', to: [-1.6, -3.5, -99.5], run: true },
+    { kind: 'move_to', to: [-0.3, -3.5, -96], run: true, targetStateId: 'escape_gallery_run' },
     { kind: 'move_to', to: [0, -3.5, -70], run: true, targetStateId: 'escape_keyroom_start' },
     { kind: 'move_to', to: [0, -3.5, -68], run: true, targetStateId: 'escape_keyroom_run' },
     { kind: 'move_to', to: [0, -3.5, -65], run: true, targetStateId: 'escape_bridge_start' },
@@ -1298,7 +1301,10 @@ export function buildWholeTakeFallback(): WalkScriptCommand[] {
     // Area 9: Full escape run (at runSpeedMps = 2.6 m/s — never slowed)
     { kind: 'move_to', to: [0, -3.5, -107.375], run: true, targetStateId: 'escape_burial_run' },
     { kind: 'move_to', to: [0, -3.5, -104.5], run: true, targetStateId: 'escape_gallery_start' },
-    { kind: 'move_to', to: [-1.2, -3.5, -96], run: true, targetStateId: 'escape_gallery_run' },
+    // Bypass fallen king ([0.677, -3.15, -101.137]) on left, then toppling king ([-2.35, -3.15, -97.222]) on right
+    { kind: 'move_to', to: [-1.6, -3.5, -102.5], run: true },
+    { kind: 'move_to', to: [-1.6, -3.5, -99.5], run: true },
+    { kind: 'move_to', to: [-0.3, -3.5, -96], run: true, targetStateId: 'escape_gallery_run' },
     { kind: 'move_to', to: [0, -3.5, -70], run: true, targetStateId: 'escape_keyroom_start' },
     { kind: 'move_to', to: [0, -3.5, -68], run: true, targetStateId: 'escape_keyroom_run' },
     { kind: 'move_to', to: [0, -3.5, -65], run: true, targetStateId: 'escape_bridge_start' },

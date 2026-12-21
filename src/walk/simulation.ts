@@ -423,6 +423,10 @@ export class WalkSimulation {
           walkerPos: [s.walker.x, s.walker.y, s.walker.z],
         });
       }
+      if (pieceHits.some((id) => id.startsWith('king_'))) {
+        this.triggerSetBack('sb_escape_gallery');
+        return true;
+      }
     }
 
     // 3. Escape bridge span breaking away under walker who stops or turns back,
