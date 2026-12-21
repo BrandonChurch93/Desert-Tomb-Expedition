@@ -431,9 +431,8 @@ export function interactLive(
   return { action: 'none', detail: 'Nothing within reach' };
 }
 
-/** World-space prompts for live E actions in the same style as the camp pickups. */
+/** World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control. */
 export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
-  if (inSession) return [];
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
   const m = state.mechanisms;
@@ -444,7 +443,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
       out.push({
         thing,
         kind: 'take',
-        text,
+        text: inSession ? text.replace(/^E: /, '') : text,
         worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
         atReadingDistance: true,
         strongShadow,
