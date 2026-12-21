@@ -21,6 +21,7 @@ import { buildGalleryTorches } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
 import { createGalleryLightCountPads } from './lightCountPads';
+import { prepareShownLater } from './shownLater';
 import { galleryFallingSandMapsWired, gallerySandMoundDustMapWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
@@ -415,6 +416,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const loadHallAndBay1 = async (): Promise<void> => {
     await Promise.all([startArchLoad(), startBay1Load()]);
     await Promise.all([flameMapsReady, litAirMapReady, galleryFallingSandMapsWired(), gallerySandMoundDustMapWired()]);
+    // Ruling 538lu item 3: the torches' fire and the light fans are hidden until a torch is lit; they are made ready
+    // here, with the hall, so that the first lit torch asks for nothing new (shownLater.ts).
+    if (prepareGroup && fireAndAir && !disposed) await prepareShownLater(fireAndAir.group, prepareGroup);
   };
 
   const loadNearKings = async (): Promise<void> => {
