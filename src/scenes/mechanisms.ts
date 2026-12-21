@@ -15,6 +15,8 @@ export interface MechanismState {
   campMapPosition: Vec3;
   campMapYaw: number;
   campClosedCratesOpened: number;
+  /** The five closed camp crates one by one (`CAMP_CRATE_LIDS` order): true once its lid is levered open. */
+  campCrateLidsOpen: boolean[];
 
   // Area 2: Tomb front & door seal
   doorSealBrushed: boolean;
@@ -378,6 +380,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     campMapPosition: [CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]],
     campMapYaw: 0,
     campClosedCratesOpened: 0,
+    campCrateLidsOpen: [false, false, false, false, false],
 
     doorSealBrushed: false,
     doorSunDiscFitted: false,
@@ -465,6 +468,7 @@ export function cloneMechanismState(m: MechanismState): MechanismState {
   return {
     ...m,
     campMapPosition: [...m.campMapPosition],
+    campCrateLidsOpen: [...m.campCrateLidsOpen],
     rampWallTorchesLit: [...m.rampWallTorchesLit],
     mirrorsAligned: [...m.mirrorsAligned],
     bladeAnglesRad: [...m.bladeAnglesRad],

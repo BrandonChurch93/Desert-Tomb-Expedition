@@ -5,6 +5,7 @@ import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hi
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
+import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -289,6 +290,7 @@ export function interactLive(
       Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
     // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
     const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
+      campCrateContestDistance(s.mechanisms, s.tools.inventory, s.walker, by), // a shut crate the pry bar could open now
       opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools() ? campHiddenCrateToolM(s.tools, s.walker, by) : Number.POSITIVE_INFINITY);
     if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, mapRivalM, by) &&
         takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
@@ -343,6 +345,10 @@ export function interactLive(
     lightWalkerTorch(s.tools);
     return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
   }
+
+  // 2b. A shut camp crate in reach: levered open with the pry bar, or answered as blocked without it
+  const cratePress = pressCampCrate(s.mechanisms, s.tools.inventory, s.walker, by);
+  if (cratePress) return cratePress;
 
   // 3. Door seal check at tomb front (Area 2)
   const doorDist = Math.hypot(0 - pos[0], 1.1 - pos[2]);
