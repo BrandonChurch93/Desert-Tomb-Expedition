@@ -1,6 +1,8 @@
 // Deterministic layout constants, coordinates, and look specs for Area 3 (The entry ramp).
 // Every dimension and placement matches world/layout.json (Area 3), config/look.json, and kit/sheets/ramp.md.
 
+import type { SmallCreatureSpec } from '../treasury/spec';
+
 export type RampTier = 'rough' | 'preview' | 'film';
 
 export type RampSide = 'left' | 'right';
@@ -234,6 +236,60 @@ export const RAMP_WALKER_TORCH_HOLDERS: readonly RampWalkerHolderSpec[] = [
     position: rampSurfacePoint(2.2, -24.2, 1.45),
   },
 ];
+
+/**
+ * Hand play on the ramp (Ruling 538ly): how near the walker stands to light a fire or to press the raised stone
+ * with the pry bar. None has a key in `config/showcase.json`: the builder's numbers, as the 3.0 m at the camp lamp is.
+ */
+export const RAMP_FIRE_LIGHT_REACH_M = 3.0;
+export const RAMP_TRAP_PRYBAR_REACH_M = 2.0;
+
+/** True when the point (x, z) on the floor lies on the raised stone's own footprint (world/layout.json, Area 3). */
+export function isOnRampTrapStone(x: number, z: number): boolean {
+  return (
+    Math.abs(x - RAMP_TRAP_STONE.centre[0]) <= RAMP_TRAP_STONE.size[0] / 2 &&
+    Math.abs(z - RAMP_TRAP_STONE.centre[2]) <= RAMP_TRAP_STONE.size[2] / 2
+  );
+}
+
+function rampSmallCreature(
+  id: string,
+  home: readonly [number, number],
+  hide: readonly [number, number],
+  headingRad: number,
+  scale: number,
+  scatterDelayS: number,
+  scatterDurationS: number,
+): SmallCreatureSpec {
+  return {
+    id,
+    kind: 'scorpion',
+    homePos: [home[0], rampFloorY(home[1]), home[1]],
+    hidePos: [hide[0], rampFloorY(hide[1]), hide[1]],
+    headingRad,
+    scale,
+    scatterDelayS,
+    scatterDurationS,
+  };
+}
+
+/**
+ * The ramp's own three small scorpions (kit/02-SUBJECT.md, Small reactions: every area inside). They sit on the
+ * floor below the raised stone and run from the light into the foot of a side wall (x beyond the 2.25 m wall face),
+ * away from the walker coming down. The places are the builder's, logged; the shape of a row is the Treasury's
+ * `SmallCreatureSpec` and the pose is the Treasury's `computeSmallCreaturePose` (src/world/treasury/spec.ts).
+ */
+export const RAMP_SMALL_CREATURES: readonly SmallCreatureSpec[] = [
+  rampSmallCreature('ramp_small_scorpion_1', [-0.7, -12.4], [-2.34, -13.4], -2.3, 1.0, 0.06, 1.25),
+  rampSmallCreature('ramp_small_scorpion_2', [0.55, -13.2], [2.34, -14.0], 0.7, 0.92, 0.14, 1.35),
+  rampSmallCreature('ramp_small_scorpion_3', [-0.15, -14.1], [2.34, -15.0], 2.6, 0.88, 0.1, 1.45),
+];
+
+/** The light of a lit torch within this far of this floor point (x, z) sends the ramp's small scorpions running. */
+export const RAMP_SMALL_CREATURE_LIGHT = {
+  centre: [0.0, -13.2] as const,
+  reachM: 4.2,
+} as const;
 
 /**
  * Default fire state for S03 showcase view: [brazier, torchLeft1, torchRight1, torchLeft2].

@@ -4,6 +4,15 @@
 import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, type BoxCollider } from '../scenes/colliders';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import {
+  RAMP_AREA_ID,
+  RAMP_BRAZIER,
+  RAMP_FIRE_LIGHT_REACH_M,
+  RAMP_TRAP_PRYBAR_REACH_M,
+  RAMP_TRAP_STONE,
+  RAMP_WALL_TORCHES,
+  isOnRampTrapStone,
+} from '../world/ramp/spec';
+import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
   MESSAGE_VISUAL_STYLE,
@@ -20,7 +29,7 @@ import {
   type Vec3,
   type WorldMessagePlacement,
 } from '../hands/tools';
-import { checkTransitionTools, type HandSlot } from './state-table';
+import { checkTransitionTools, isToolWithWalker, type HandSlot } from './state-table';
 import type { FullWalkState, WalkSimulation } from './simulation';
 
 /** The move and turn asked for in a tick. The keys, the mouse, the sticks and the head all fill this one shape. */
@@ -109,6 +118,16 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   w.y = floorHeightAt(res.x, res.z);
   w.eyeY = w.y + n.eyeHeightM;
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
+  // The raised stone of the entry ramp (SP11): a foot on it fires the darts and the walker is set back to the top
+  // of the ramp. Pressed first with the pry bar it is spent and safe. The trap is of the way in, not of the escape.
+  if (!m.escapeActive && !m.dartStonePressed && sim.state.areaId === RAMP_AREA_ID && isOnRampTrapStone(w.x, w.z)) {
+    sim.performAction({ kind: 'action', action: 'step_on_dart_stone' });
+    // State table, sb_ramp_dart: "Trap resets ready to trigger again." The fires stay lit and the tools stay.
+    m.dartStonePressed = false;
+    m.dartsFired = false;
+    sim.state.areaId = areaIdAtPosition(w.x, w.z);
+    return;
+  }
   if (m.escapeActive && w.z >= 28.5 && sim.state.stateId !== 'escape_canyon_mouth') {
     sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'escape_canyon_mouth' });
   }
@@ -157,6 +176,12 @@ export function stepLiveTicks(
     afterEachLiveTick?.();
   }
   return steps;
+}
+
+/** The walker's torch is lit and with him (in a hand or where it rides), not left in an iron holder. */
+function rampWalkerHasFlame(state: FullWalkState): boolean {
+  const torch = state.tools.inventory.torch;
+  return torch.lit && isToolWithWalker(torch, false) && state.tools.torchHolderId === null;
 }
 
 function isBrightArea(areaId: string): boolean {
@@ -342,6 +367,42 @@ export function interactLive(
   const m = s.mechanisms;
   const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
 
+  // 4c. Area 3 (Entry Ramp), hand play (Ruling 538ly). One press does the nearest thing in reach: the walker's own
+  //     lit torch lights the brazier or one wall torch (SP14: by touch), or the pry bar presses the raised stone
+  //     from beside it, which spends the trap (state table, clear_dart_trap).
+  if (s.areaId === RAMP_AREA_ID && !m.escapeActive) {
+    const hasFlame = rampWalkerHasFlame(s);
+    let best: { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number } | null = null;
+    const offer = (kind: 'brazier' | 'torch' | 'stone', index: number, d: number, reach: number) => {
+      if (d <= reach && (!best || d < best.d)) best = { kind, index, d };
+    };
+    if (hasFlame && !m.rampBrazierLit) {
+      offer('brazier', 0, dist2d(RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
+    }
+    if (hasFlame) {
+      RAMP_WALL_TORCHES.forEach((t, i) => {
+        if (!m.rampWallTorchesLit[i]) offer('torch', i, dist2d(t.centre[0], t.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
+      });
+    }
+    if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2])) {
+      offer('stone', 0, dist2d(RAMP_TRAP_STONE.centre[0], RAMP_TRAP_STONE.centre[2]), RAMP_TRAP_PRYBAR_REACH_M);
+    }
+    const hit = best as { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number } | null;
+    if (hit?.kind === 'brazier') {
+      sim.performAction({ kind: 'action', action: 'light_ramp_brazier', targetStateId: 'ramp_brazier_lit' });
+      return { action: 'light_ramp_brazier', detail: 'Lit the ramp brazier' };
+    }
+    if (hit?.kind === 'torch') {
+      m.rampWallTorchesLit[hit.index] = true;
+      const lit = m.rampWallTorchesLit.filter(Boolean).length;
+      return { action: 'light_ramp_wall_torch', detail: `Lit ramp wall torch ${hit.index + 1} (${lit} of 3 lit)` };
+    }
+    if (hit?.kind === 'stone') {
+      sim.performAction({ kind: 'action', action: 'press_dart_stone_prybar' });
+      return { action: 'press_dart_stone_prybar', detail: 'Pressed the raised stone with the pry bar — darts spent' };
+    }
+  }
+
   // 5. Area 4 (Hall of Pillars): oil troughs, 4 mirrors & far door
   if (s.areaId === '4') {
     if (!m.pillarsOilLit && s.tools.inventory.torch.lit && dist2d(-1.9, -29.6) < 3.5) {
@@ -476,7 +537,29 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     }
   };
 
-  if (state.areaId === '4') {
+  if (state.areaId === RAMP_AREA_ID && !m.escapeActive) {
+    const near = (x: number, z: number, reach: number) => Math.hypot(x - w.x, z - w.z) <= reach;
+    if (rampWalkerHasFlame(state)) {
+      const [bx, , bz] = RAMP_BRAZIER.centre;
+      if (!m.rampBrazierLit && near(bx, bz, RAMP_FIRE_LIGHT_REACH_M)) {
+        add('torch', 'E: Light brazier', bx, RAMP_BRAZIER.firePoint[1], bz);
+      }
+      RAMP_WALL_TORCHES.forEach((t, i) => {
+        if (!m.rampWallTorchesLit[i] && near(t.centre[0], t.centre[2], RAMP_FIRE_LIGHT_REACH_M)) {
+          add('torch', 'E: Light wall torch', t.centre[0], t.firePoint[1], t.centre[2]);
+        }
+      });
+    }
+    const [sx, sy, sz] = RAMP_TRAP_STONE.centre;
+    if (
+      !m.dartStonePressed &&
+      isToolWithWalker(state.tools.inventory.prybar, false) &&
+      !isOnRampTrapStone(w.x, w.z) &&
+      near(sx, sz, RAMP_TRAP_PRYBAR_REACH_M)
+    ) {
+      add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
+    }
+  } else if (state.areaId === '4') {
     if (!m.pillarsOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil trough', -1.9, -2.5, -29.6);
     if (!m.sunBeamHitsSeal) {
       const coords: ReadonlyArray<readonly [number, number]> = [
