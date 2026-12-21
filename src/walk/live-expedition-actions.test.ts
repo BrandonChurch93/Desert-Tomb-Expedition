@@ -154,7 +154,7 @@ describe('live E actions across the whole expedition', () => {
     expect(s.mechanisms.burialOilLit).toBe(true);
   });
 
-  it('hides desktop E: key prompts inside a headset session (Ruling 538ff)', () => {
+  it('shows the prompts in a headset session with no control named (Ruling 538lz)', () => {
     const sim = new WalkSimulation(showcaseConfig.seed);
     const s = sim.state;
 
@@ -164,14 +164,14 @@ describe('live E actions across the whole expedition', () => {
     s.mechanisms.keyRoomTrapActive = true;
     s.mechanisms.keyRoomGearsJammed = false;
     expect(liveInteractionPrompts(s, nums.eyeHeightM, false).some((p) => p.text === 'E: Jam gears with pry bar')).toBe(true);
-    expect(liveInteractionPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, true).map((p) => p.text)).toEqual(['Jam gears with pry bar']);
 
     // Spot 2: Bridge chain before pull
     s.areaId = '5';
     s.walker.x = 0.6; s.walker.y = -3.5; s.walker.z = -55.4;
     s.mechanisms.bridgeChainPulled = false;
     expect(liveInteractionPrompts(s, nums.eyeHeightM, false).some((p) => p.text === 'E: Pull bridge chain')).toBe(true);
-    expect(liveInteractionPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, true).map((p) => p.text)).toEqual(['Pull bridge chain']);
 
     // Engine passes this.inSession to liveInteractionPrompts in syncBlockoutVisuals
     const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
