@@ -40,6 +40,7 @@ import {
 } from '../hands/tools';
 import { checkTransitionTools, isToolWithWalker, type HandSlot } from './state-table';
 import type { FullWalkState, WalkSimulation } from './simulation';
+import { followLiveStates } from './live-states';
 
 /** Horizontal reach for lighting a Gallery wall torch by desktop E/click (pillars sit at x = ±3.4). */
 export const GALLERY_TORCH_REACH_M = 3.2;
@@ -365,6 +366,7 @@ export function stepLiveTicks(
       m.escapeActive,
       m.scorpionPosition,
     );
+    followLiveStates(sim); // the state id follows the walker through the state table (whole-walk row G2)
   }
   return steps;
 }

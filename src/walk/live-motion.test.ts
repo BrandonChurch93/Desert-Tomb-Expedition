@@ -23,7 +23,8 @@ describe('resolved live movement', () => {
     const events = (id: string) => s.events.filter(e => e.type === 'state' && e.detail.startsWith(id + ' '));
     go(-1, 4);
     expect(s.areaId).toBe('7');
-    expect(s.stateId).toBe('escape_burial_start'); // room edge precedes the checkpoint
+    expect(s.stateId).toBe('escape_burial_run'); // room edge precedes the gallery checkpoint; past -107.375 the burial run is on (row G2)
+    expect(s.visitedStates).not.toContain('escape_gallery_start');
     go(-1, 18);
     expect(s.stateId).toBe('escape_gallery_start');
     expect(s.areaId).toBe('7');
