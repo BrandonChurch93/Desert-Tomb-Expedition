@@ -82,6 +82,19 @@ What the test cannot show: anything drawn or heard. A row marked WORKS means the
 - Item 3: `src/world/gallery/bay1/contact.test.ts` 5 of 5 on 494kc. King 1's model passes his statue box toward the aisle by 0.098 m; 0.702 m of aisle is clear beside him.
 - Item 5: deleted `.git/objects/pack/tmp_pack_rw60o1` (803 MB, left by a failed fetch) and `out/work/stills/` (3,066 MB, 1,625 git-ignored renders that can be made again). Free now: 2,536 MB.
 
+## Changes since 12:24 PM (the rows above are as measured on 494kc alone)
+
+| Row | Now | Where | Proof |
+|---|---|---|---|
+| Mirrors (area 4, FAILS) | WORKS on the candidate, not yet in the merge of record | `candidate/pillars-mirrors-hand-play-494kc @ 943b5e15` | MEASURED: `hand-play-areas456.test.ts`, troughs first, four presses, door 3 s after the fourth |
+| Small scorpions, area 4 (NO PROOF) | Required by `STATE-TABLE.md` line 146. WORKS on the candidate | `candidate/pillars-bridge-small-scorpions-494kc @ e83862bb` | MEASURED: 4 hand-play tests, 15 unit tests |
+| Small scorpions, area 5 (NO PROOF) | Required by `STATE-TABLE.md` line 209. WORKS on the candidate | same | same |
+| Small scorpions, area 6 (NO PROOF) | Key Room's builder holds it (STATED by it, 12:29 PM) | | |
+| Key Room wall torches (FAILS) | Key Room's builder: built on `agent/keyroom-play-r34 @ af240bdb` (STATED by it) | | not measured by me |
+| Escape columns (FAILS) | Escape's builder, Ruling 538mb | | |
+| Oil basin, gutter, far bowls (WORKS) | Confirmed: the hand press `light_bridge_oil` (`live-step.ts:380`) lights the basin and both far bowls in one tick (`simulation.ts:717-718` on 494kc + mirrors) | | MEASURED: test "lights the basin and the far bowls" |
+| Sounds (NO PROOF) | Wait for the sound pass (lead, 12:30 PM) | | |
+
 ## Next
 
-Fixing the mirrors first, in table order.
+In the lead's order: the 4 s gutter run, the key message, the drawn fire race, the far bowls line.
