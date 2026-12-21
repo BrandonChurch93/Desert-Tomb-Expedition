@@ -203,6 +203,9 @@ export function resolveScorpionStrike(s: FullWalkState): 'blocked' | 'inactive' 
   if (!m.scorpionEmerged || m.scorpionDefeated) return 'inactive';
   m.scorpionHitsTaken += 1;
   m.scorpionDefeated = m.scorpionHitsTaken >= m.scorpionHitsRequired;
+  if (!m.scorpionDefeated) {
+    m.scorpionStrikeCooldownS = Math.max(m.scorpionStrikeCooldownS, 1.1);
+  }
   return m.scorpionDefeated ? 'defeated' : 'hit';
 }
 

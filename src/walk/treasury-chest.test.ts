@@ -370,22 +370,29 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
     expect(interactLive(sim, LIVE).action).toBe('none');
   });
 
-  it('emits Area 4a desktop liveInteractionPrompts for chest, jewel, and carved wall, and hides them in XR', () => {
+  it('emits Area 4a liveInteractionPrompts for chest, jewel, and carved wall on desktop (with E:) and in XR (no key named, Ruling 538lz)', () => {
     const sim = new WalkSimulation(showcaseConfig.seed);
     placeAtChest(sim, 9.6, -40.8);
 
     const p0 = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false).map((p) => p.text);
     expect(p0).toContain('E: Pry open chest');
     expect(p0).toContain('E: Brush carved wall');
-    expect(liveInteractionPrompts(sim.state, LIVE.eyeHeightM, true)).toEqual([]);
+    const p0Xr = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, true).map((p) => p.text);
+    expect(p0Xr).toContain('Pry open chest');
+    expect(p0Xr).toContain('Brush carved wall');
+    expect(p0Xr.every((t) => !t.startsWith('E: '))).toBe(true);
 
     sim.state.mechanisms.treasuryChestOpened = true;
     const p1 = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false).map((p) => p.text);
     expect(p1).toContain('E: Take gold scorpion jewel');
     expect(p1).not.toContain('E: Pry open chest');
+    const p1Xr = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, true).map((p) => p.text);
+    expect(p1Xr).toContain('Take gold scorpion jewel');
+    expect(p1Xr).not.toContain('Pry open chest');
 
     sim.state.mechanisms.treasuryJewelTaken = true;
     sim.state.mechanisms.treasuryWallBrushed = true;
     expect(liveInteractionPrompts(sim.state, LIVE.eyeHeightM, false)).toEqual([]);
+    expect(liveInteractionPrompts(sim.state, LIVE.eyeHeightM, true)).toEqual([]);
   });
 });
