@@ -8,7 +8,8 @@ import { WALK_STATE_TABLE } from './state-table';
 /** The desktop key that starts the game again at the end: `KeyboardEvent.code`. */
 export const RESTART_KEY_CODE = 'KeyR';
 export const RESTART_WORDS_DESKTOP = 'R: Start again';
-export const RESTART_WORDS_SESSION = 'Trigger: Start again';
+/** A session names no control in its words (Ruling 538lz). */
+export const RESTART_WORDS_SESSION = 'Start again';
 /** How far ahead of the walker the words stand, m: inside the one-prompt reach of the world's words. */
 export const RESTART_WORDS_AHEAD_M = 2.0;
 

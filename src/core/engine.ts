@@ -893,6 +893,7 @@ export class Engine {
     if (this.sessionState) {
       // The session's floor space is laid again where the walker now stands and looks; a held press stays held.
       this.sessionState.started = false;
+      this.sessionEncounter.reset();
       this.sessionPrev = null;
       this.sessionCur = null;
       if (this.clock.stepped) this.sessionTrace.push(JSON.stringify({ restart: true }));

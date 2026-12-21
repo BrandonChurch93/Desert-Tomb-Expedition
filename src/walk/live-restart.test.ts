@@ -150,6 +150,8 @@ describe('the restart at the end, desktop: the R key on the real key path (job 7
     // Inside the 2.5 m reach within which the world shows a prompt.
     expect(m.walkerDistanceM).toBeLessThanOrEqual(2.5);
     expect(liveRestartPrompts(sim.state, eye, true)[0].text).toBe(RESTART_WORDS_SESSION);
+    // A session's words name no control (Ruling 538lz).
+    expect(RESTART_WORDS_SESSION).toBe('Start again');
   });
 });
 
