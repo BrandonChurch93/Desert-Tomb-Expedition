@@ -8,12 +8,16 @@
 // Everything is driven through the production listeners of `bindDesktopControls` (W, S, Shift, E, Q and the mouse),
 // wired as src/main.ts and the engine wire them: E to `interactLive`, Q to `dropHeldLive`, the keys held to the live
 // step. Run in node: no page, no headset and no emulator. Nothing here is a headset's number.
+// Ruling 538mq (lead, shortly after 4:05 PM): "The Q drop treats the two water cans' drawn volume as solid again, so a
+// dropped thing never comes to rest inside can metal. The walker still walks over as in 494lv. The same rule holds
+// for the headset hand-open release." The last block proves it: the 36-drop table again, a ray test on the model's
+// own triangles over the whole box, and the hand-open release (`dropHeldLive` with a hand, the session's own path).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import config from '../../../config/showcase.json';
 import { buildLayoutColliders, floorHeightAt, resolveHorizontalCollision, type BoxCollider } from '../../scenes/colliders';
 import { WalkSimulation } from '../../walk/simulation';
-import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from '../../walk/live-step';
+import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks, type LiveHand } from '../../walk/live-step';
 import { bindDesktopControls } from '../../ui/desktop-controls';
 import { ALL_TOOL_IDS, type ToolId } from '../../hands/tools';
 
@@ -133,6 +137,62 @@ function drawnCansBox(): { min: number[]; max: number[] } {
   return { min, max };
 }
 const inBox = (p: number[], b: { min: number[]; max: number[] }): boolean => p.every((v, i) => v >= b.min[i] && v <= b.max[i]);
+/** The cans' own triangles, in the world: the shipped model, read by code. */
+function cansTriangles(): number[][][] {
+  const b = readFileSync(new URL('../../../public/assets/camp/camp_metal_cans.glb', import.meta.url));
+  const jsonLen = b.readUInt32LE(12);
+  const j = JSON.parse(b.subarray(20, 20 + jsonLen).toString('utf8'));
+  const bin = b.subarray(20 + jsonLen + 8);
+  const read = (index: number): number[][] => {
+    const a = j.accessors[index], bv = j.bufferViews[a.bufferView];
+    const size: Record<number, number> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+    const nc = a.type === 'VEC3' ? 3 : 1;
+    const stride = bv.byteStride ?? size[a.componentType] * nc;
+    const off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0);
+    const one = (o: number): number => a.componentType === 5126 ? bin.readFloatLE(o) : a.componentType === 5125 ? bin.readUInt32LE(o)
+      : a.componentType === 5123 ? bin.readUInt16LE(o) : a.componentType === 5122 ? bin.readInt16LE(o) : a.componentType === 5121 ? bin.readUInt8(o) : bin.readInt8(o);
+    return Array.from({ length: a.count }, (_, k) => Array.from({ length: nc }, (_, c) => one(off + k * stride + c * size[a.componentType])));
+  };
+  const out: number[][][] = [];
+  for (const node of j.nodes) {
+    if (node.mesh === undefined) continue;
+    const t = node.translation ?? [0, 0, 0], sc = node.scale ?? [1, 1, 1];
+    for (const p of j.meshes[node.mesh].primitives) {
+      const pos = read(p.attributes.POSITION).map((v) => v.map((c, i) => t[i] + sc[i] * c));
+      const idx = read(p.indices).map((v) => v[0]);
+      for (let k = 0; k < idx.length; k += 3) out.push([pos[idx[k]], pos[idx[k + 1]], pos[idx[k + 2]]]);
+    }
+  }
+  return out;
+}
+/** Is a point inside a can's metal? Rays from the point through the triangles: an odd count of crossings on most of five rays. */
+function insideCanMetal(p: number[], tris: number[][][]): boolean {
+  const dirs = [[0.011, 1, 0.007], [1, 0.013, 0.007], [-0.3, 0.2, 0.93], [0.41, -0.13, -0.9], [-0.87, 0.31, 0.21]];
+  let odd = 0;
+  for (const d of dirs) {
+    let n = 0;
+    for (const [v0, v1, v2] of tris) {
+      const e1 = [v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]], e2 = [v2[0] - v0[0], v2[1] - v0[1], v2[2] - v0[2]];
+      const h = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+      const a = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
+      if (Math.abs(a) < 1e-12) continue;
+      const sv = [p[0] - v0[0], p[1] - v0[1], p[2] - v0[2]];
+      const u = (sv[0] * h[0] + sv[1] * h[1] + sv[2] * h[2]) / a;
+      if (u < 0 || u > 1) continue;
+      const q = [sv[1] * e1[2] - sv[2] * e1[1], sv[2] * e1[0] - sv[0] * e1[2], sv[0] * e1[1] - sv[1] * e1[0]];
+      const v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / a;
+      if (v < 0 || u + v > 1) continue;
+      if ((e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / a > 1e-9) n++;
+    }
+    odd += n % 2;
+  }
+  return odd >= 3;
+}
+/** Whether a point is within the cans' drawn volume: the layout's box turned as the model is drawn (what the drop treats as solid). */
+function inCansDrawnVolume(x: number, z: number, margin = 0.001): boolean {
+  const cans = buildLayoutColliders().filter((c) => c.name === 'Metal cans (2)').map((c) => ({ ...c, category: 'obstacle' as const, drawnYaw: true }));
+  return resolveHorizontalCollision(x, -1.2, z, margin, EYE, cans as BoxCollider[]).collidedWith.length > 0;
+}
 
 describe('the trial merge has both changes', () => {
   it('the cans are floor (494ly) and the desktop letting go tests for a solid (494lv)', () => {
@@ -247,14 +307,17 @@ describe('pick up, drop with Q, pick up again beside the cans (494lv with 494ly,
     const away = Math.hypot(p[0] - was.x, p[2] - was.z);
     const again = d.press('KeyE');
     say(`walked: E beside the tool crate at ${at2({ x: 22.9, z: 54.0 })}: "${took.detail}" (${id}); stood at ${at2(was)}, ${f3(Math.hypot(CANS[0] - was.x, CANS[1] - was.z))} m from the cans' middle, looking at it; `
-      + `Q: "${let1.detail}", it lies at [${p.map(f3).join(', ')}], ${f3(away)} m from him; in a solid: ${inSolid(d, p[0], p[2]).join(', ') || 'none'}; over the cans' collider: ${overCansCollider(p[0], p[2])}; inside the cans as drawn: ${inBox(p, drawn)}; `
+      + `Q: "${let1.detail}", it lies at [${p.map(f3).join(', ')}], ${f3(away)} m from him; in a solid: ${inSolid(d, p[0], p[2]).join(', ') || 'none'}; over the cans' collider: ${overCansCollider(p[0], p[2])}; inside the upright box round the drawn cans: ${inBox(p, drawn)}; within the cans' drawn volume (that box turned as they are drawn): ${inCansDrawnVolume(p[0], p[2])}; `
       + `E: "${again.detail}", now ${tools.inventory[id!].location}`);
     expect(inSolid(d, p[0], p[2]), 'not in a solid that stops a walker').toEqual([]);
+    expect(inCansDrawnVolume(p[0], p[2]), 'not within the cans as they are drawn (Ruling 538mq)').toBe(false);
+    expect(insideCanMetal(p, cansTriangles()), 'not inside can metal').toBe(false);
     expect(inHand(d, id!), 'E takes it again').toBe(true);
   });
 
   it('placed round the cans, 8 ways, at 0.75 m and at 0.45 m, each thing of the crate: Q then E takes it again every time', () => {
-    let tried = 0, taken = 0, inASolid = 0, overCans = 0, inDrawn = 0, short = 0, skipped = 0;
+    let tried = 0, taken = 0, inASolid = 0, overCans = 0, inDrawn = 0, short = 0, skipped = 0, inMetal = 0, inVolume = 0;
+    const tris = cansTriangles();
     const rows: string[] = [];
     for (const id of ['torch', 'prybar', 'disc'] as ToolId[]) {
       for (const radius of [0.75, 0.45]) {
@@ -282,18 +345,140 @@ describe('pick up, drop with Q, pick up again beside the cans (494lv with 494ly,
           if (over) overCans++;
           const within = inBox(p, drawn);
           if (within) inDrawn++;
+          const metal = insideCanMetal(p, tris);
+          if (metal) inMetal++;
+          if (inCansDrawnVolume(p[0], p[2])) inVolume++;
           if (away < 0.749) short++;
           const again = d.press('KeyE');
           if (inHand(d, id)) taken++;
-          if (id === 'prybar') rows.push(`${radius} m, way ${k}: stood ${at2(d.w)}, lies [${p.map(f3).join(', ')}] ${f3(away)} m ahead${solid.length ? `, IN ${solid.join(', ')}` : ''}${over ? ', over the cans\' collider' : ''}${within ? ', inside the cans as drawn' : ''}; E: ${again.detail}`);
+          if (id === 'prybar') rows.push(`${radius} m, way ${k}: stood ${at2(d.w)}, lies [${p.map(f3).join(', ')}] ${f3(away)} m ahead${solid.length ? `, IN ${solid.join(', ')}` : ''}${over ? ', over the cans\' collider' : ''}${within ? ', inside the upright box round the drawn cans (not their drawn volume)' : ''}; E: ${again.detail}`);
           expect(solid, `${id} at [${p.map(f3).join(', ')}]`).toEqual([]);
+          expect(metal, `${id} at [${p.map(f3).join(', ')}] inside can metal`).toBe(false);
           expect(inHand(d, id), `${id} taken again`).toBe(true);
         }
       }
     }
-    say(`placed round the cans: ${tried} lettings go (${skipped} stands left out, his body would be in the crate stack); taken again by E ${taken}; lying in a solid that stops a walker ${inASolid}; over the cans' collider ${overCans}; inside the cans as drawn ${inDrawn}; stopped short of 0.75 m by a solid ahead ${short}`);
+    say(`placed round the cans: ${tried} lettings go (${skipped} stands left out, his body would be in the crate stack); taken again by E ${taken}; lying in a solid that stops a walker ${inASolid}; over the cans' collider ${overCans}; inside the box round the drawn cans ${inDrawn}; within the cans' drawn volume ${inVolume}; resting inside can metal ${inMetal} (ray test, ${tris.length} triangles); stopped short of 0.75 m by a solid or the cans ahead ${short}`);
     for (const r of rows) say(`pry bar, ${r}`);
     expect(taken).toBe(tried);
+    expect(inMetal).toBe(0);
+    expect(inVolume).toBe(0);
     expect(tried).toBeGreaterThan(30);
   });
 });
+
+describe('Ruling 538mq: a thing let go never comes to rest inside can metal (Q and the hand-open release)', () => {
+  const tris = cansTriangles();
+  const drawn = drawnCansBox();
+  const THING_Y = -1.2 + 0.08; // where a thing let go lies: 0.08 m over the sand
+  /** A walker holding a thing in his main hand, as after a pick-up. */
+  const holding = (d: Desk, id: ToolId): void => {
+    const t = d.sim.state.tools.inventory[id];
+    t.location = 'main_hand'; t.everPickedUp = true; t.lastHand = 'main';
+  };
+
+  it('the ray test over the whole box: every point of the drawn box that is inside can metal is within the volume the drop treats as solid', () => {
+    let points = 0, metal = 0, metalOutsideVolume = 0, metalOutsideCollider = 0;
+    for (let y = drawn.min[1] + 0.01; y < drawn.max[1]; y += 0.04) {
+      for (let x = drawn.min[0] + 0.005; x < drawn.max[0]; x += 0.02) for (let z = drawn.min[2] + 0.005; z < drawn.max[2]; z += 0.02) {
+        points++;
+        if (!insideCanMetal([x, y, z], tris)) continue;
+        metal++;
+        if (!inCansDrawnVolume(x, z)) metalOutsideVolume++;
+        if (!overCansCollider(x, z)) metalOutsideCollider++;
+      }
+    }
+    say(`ray test over the whole box (0.02 m apart, every 0.04 m of height, ${tris.length} triangles): ${points} points, ${metal} inside can metal; of those outside the volume the drop treats as solid ${metalOutsideVolume}; outside the walk's own collider box (turned the other way) ${metalOutsideCollider}`);
+    expect(metal).toBeGreaterThan(500);
+    expect(metalOutsideVolume).toBe(0);
+  });
+
+  it('Q from every stand within 1.3 m of the cans (0.1 m apart, 24 looks each, on the cans too): the thing rests in no can, in no solid, and E takes it again', () => {
+    let stands = 0, onCans = 0, drops = 0, inMetal = 0, inVolume = 0, inASolid = 0, taken = 0, moved = 0, least = Infinity, farthest = 0;
+    for (let sx = CANS[0] - 1.3; sx <= CANS[0] + 1.3 + 1e-9; sx += 0.1) for (let sz = CANS[1] - 1.3; sz <= CANS[1] + 1.3 + 1e-9; sz += 0.1) {
+      if (Math.hypot(sx - CANS[0], sz - CANS[1]) > 1.3) continue;
+      const probe = desktop(sx, sz);
+      if (resolveHorizontalCollision(sx, probe.w.y, sz, RADIUS, EYE, probe.colliders).collidedWith.length > 0) continue; // no live step stands him there
+      stands++;
+      if (inCansDrawnVolume(sx, sz)) onCans++;
+      for (let k = 0; k < 24; k++) {
+        const d = desktop(sx, sz);
+        const tools = d.sim.state.tools;
+        holding(d, 'prybar');
+        d.aim([sx - Math.sin((k * Math.PI) / 12), sz - Math.cos((k * Math.PI) / 12)]); d.settle();
+        expect(d.press('KeyQ').action).toBe('drop');
+        const p = [...tools.positions.prybar];
+        drops++;
+        const away = Math.hypot(p[0] - d.w.x, p[2] - d.w.z);
+        farthest = Math.max(farthest, away);
+        if (insideCanMetal(p, tris)) inMetal++;
+        if (inCansDrawnVolume(p[0], p[2])) inVolume++;
+        if (inSolid(d, p[0], p[2]).length) inASolid++;
+        // How near the cans' drawn volume it rests (0.06 m is the rule's least).
+        for (const m of [0.05, 0.1]) if (inCansDrawnVolume(p[0], p[2], m)) { least = Math.min(least, m); break; }
+        if (away > 0.751) moved++;
+        d.press('KeyE');
+        if (inHand(d, 'prybar')) taken++;
+      }
+    }
+    say(`Q round the cans: ${stands} stands (${onCans} of them on the cans themselves), ${drops} lettings go; resting inside can metal ${inMetal}; within the cans' drawn volume ${inVolume}; in a solid that stops a walker ${inASolid}; taken again by E ${taken}; farther than 0.75 m from him ${moved} (farthest ${f3(farthest)} m); nearest to the cans' drawn volume: ${least === Infinity ? 'farther than 0.1 m' : least === 0.1 ? 'between 0.05 m and 0.1 m' : 'nearer than 0.05 m'}`);
+    expect(stands).toBeGreaterThan(300);
+    expect(onCans).toBeGreaterThan(5);
+    expect(inMetal).toBe(0);
+    expect(inVolume).toBe(0);
+    expect(inASolid).toBe(0);
+    expect(taken).toBe(drops);
+    expect(farthest).toBeLessThan(1.0);
+    expect(least).toBeGreaterThan(0.05);
+  }, 120_000);
+
+  it('the hand-open release over every point of the box and round it: the thing rests on the ground beside the cans, in no can, in no solid, and a hand takes it again', () => {
+    let opened = 0, overBox = 0, movedAside = 0, inMetal = 0, inVolume = 0, inASolid = 0, atAFace = 0, taken = 0, farthest = 0, unreachable = 0;
+    for (let x = drawn.min[0] - 0.2; x <= drawn.max[0] + 0.2; x += 0.02) for (let z = drawn.min[2] - 0.2; z <= drawn.max[2] + 0.2; z += 0.02) {
+      for (const handY of [-0.6, -1.0]) { // a hand held over the cans, and a hand lowered into them
+        const d = desktop(CANS[0] + 0.9, CANS[1] + 0.9); // he stands off: the hand is not at his belt
+        const tools = d.sim.state.tools;
+        holding(d, 'prybar');
+        const by: LiveHand = { hand: 'main', at: [x, handY, z] };
+        const r = dropHeldLive(d.sim, d.colliders, live, by);
+        opened++;
+        if (r.action === 'drop_unreachable') { unreachable++; continue; } // the hand was in a solid at its own height (the crate stack): the old rule, unchanged
+        expect(r.action).toBe('drop');
+        const p = [...tools.positions.prybar];
+        const within = inBox([x, THING_Y, z], drawn);
+        if (within) overBox++;
+        const aside = Math.hypot(p[0] - x, p[2] - z);
+        if (aside > 1e-9) movedAside++;
+        farthest = Math.max(farthest, aside);
+        expect(p[1]).toBeCloseTo(THING_Y, 6);
+        if (insideCanMetal(p, tris)) inMetal++;
+        if (inCansDrawnVolume(p[0], p[2])) inVolume++;
+        const touch = resolveHorizontalCollision(p[0], d.w.y, p[2], 0.001, EYE, d.colliders);
+        if (touch.collidedWith.length) { if (Math.hypot(touch.x - p[0], touch.z - p[2]) > 0.001) inASolid++; else atAFace++; } // in it, or outside it and nearer its face than 1 mm
+        const again = interactLive(d.sim, live, { hand: 'main', at: [p[0], p[1] + 0.1, p[2]] });
+        if (again.action !== 'none' && inHand(d, 'prybar')) taken++;
+      }
+    }
+    say(`hand-open release: ${opened} openings over the box and 0.2 m round it (0.02 m apart, the hand at 0.6 m and at 0.2 m over the sand); ${unreachable} with the hand in a solid at its own height (out of reach, the old rule); of the other ${opened - unreachable}: ${overBox} over the box round the drawn cans, ${movedAside} came to rest aside of the hand (farthest ${f3(farthest)} m); resting inside can metal ${inMetal}; within the cans' drawn volume ${inVolume}; in a solid that stops a walker ${inASolid} (outside the crate stack and nearer its face than 1 mm: ${atAFace}, the hand's own old rule, no can in it); taken again by a hand ${taken}`);
+    expect(overBox).toBeGreaterThan(500);
+    expect(inMetal).toBe(0);
+    expect(inVolume).toBe(0);
+    expect(inASolid).toBe(0);
+    expect(taken).toBe(opened - unreachable);
+    expect(farthest).toBeLessThan(0.6);
+  }, 120_000);
+
+  it('away from the cans nothing changes: a hand opened over open sand lets the thing fall straight down, and Q puts it 0.75 m ahead', () => {
+    const d = desktop(23.0, 55.5);
+    holding(d, 'prybar');
+    expect(dropHeldLive(d.sim, d.colliders, live, { hand: 'main', at: [23.4, -0.5, 55.9] }).action).toBe('drop');
+    expect(d.sim.state.tools.positions.prybar).toEqual([23.4, THING_Y, 55.9]);
+    const q = desktop(23.0, 55.5);
+    holding(q, 'prybar');
+    q.aim([23.0, 50.0]); q.settle();
+    expect(q.press('KeyQ').action).toBe('drop');
+    const p = q.sim.state.tools.positions.prybar;
+    expect(Math.hypot(p[0] - 23.0, p[2] - 55.5)).toBeCloseTo(0.75, 6);
+  });
+});
+
