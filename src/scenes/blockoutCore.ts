@@ -2899,9 +2899,11 @@ export class BlockoutSceneCore {
         );
         this.escapeUnit.setRoomSandLevels?.(m.escapeSandLevelM);
         this.escapeUnit.setEscapeProgress(escapeProgress);
+        this.escapeUnit.setTombFrontCollapseProgress?.(m.escapeTombFrontCollapseProgress);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
+        this.escapeUnit.setTombFrontCollapseProgress?.(null);
       }
     }
 

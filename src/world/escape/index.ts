@@ -146,6 +146,7 @@ export interface EscapeUnitResult {
   readonly getMapUploadPendingCount: () => number;
   readonly flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => void;
   readonly setEscapeProgress: (p: number) => void;
+  readonly setTombFrontCollapseProgress?: (p: number | null) => void;
   readonly setRoomSandLevels?: (levels: EscapeRoomSandLevelsM | null) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
@@ -259,6 +260,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
+  let tombFrontCollapseProgress: number | null = null;
   let roomSandLevels: EscapeRoomSandLevelsM | null = null;
   let active = options.initialActive ?? true;
   let lastTime = 0;
@@ -344,10 +346,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const heapEyeClearance = eyePos
       ? computeDoorwayHeapEyeClearance(eyePos[0], eyePos[1], eyePos[2])
       : Infinity;
+    const tombFrontProgress =
+      tombFrontCollapseProgress !== null ? tombFrontCollapseProgress : progress;
     geom.doorwayHeapMesh.visible =
       !pastCanyonMouth &&
       !deepInteriorEscape &&
-      heapEyeClearance >= ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M;
+      heapEyeClearance >= ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M &&
+      (tombFrontCollapseProgress === null || tombFrontProgress > 0.001);
     geom.brokenLintelsMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
     geom.ceilingChunksMesh.visible = !pastCanyonMouth;
     geom.rubbleBlocksMesh.visible = !pastCanyonMouth;
@@ -440,8 +445,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
           (ESCAPE_FALLING_KING.maxTiltZDeg - ESCAPE_FALLING_KING.midTiltZDeg) * ((progress - 0.5) / 0.5);
     geom.fallingKingMesh.rotation.z = -tiltDeg * DEG2RAD;
 
-    // 5. Doorway boulder heap drops/rises into full seal as escapeProgress approaches 1
-    const heapSeal = Math.min(1, Math.max(0, (progress - 0.15) / 0.85));
+    // 5. Doorway boulder heap drops/rises into full seal only as tomb front collapses behind the walker
+    const heapSeal =
+      tombFrontCollapseProgress !== null
+        ? tombFrontProgress
+        : Math.min(1, Math.max(0, (progress - 0.15) / 0.85));
     geom.doorwayHeapMesh.position.y = -(1 - heapSeal) * 1.15;
     geom.doorwayHeapMesh.scale.set(1, 0.35 + 0.65 * heapSeal, 1);
 
@@ -677,6 +685,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const setEscapeProgress = (p: number): void => {
     progress = clamp01(p);
+    tombFrontCollapseProgress = null;
+    applyState(lastTime);
+  };
+
+  const setTombFrontCollapseProgress = (p: number | null): void => {
+    tombFrontCollapseProgress = p === null ? null : clamp01(p);
     applyState(lastTime);
   };
 
@@ -999,6 +1013,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       stagedMapQueue?.flush(renderer);
     },
     setEscapeProgress,
+    setTombFrontCollapseProgress,
     setRoomSandLevels,
     setEyePosition,
     getEscapeProgress: () => progress,
