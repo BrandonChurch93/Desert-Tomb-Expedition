@@ -10,6 +10,7 @@
 // Set-backs are not followed here; `WalkSimulation.triggerSetBack` records their return state as before.
 
 import { areaIdAtPosition, BRIDGE_SHAFT } from '../scenes/colliders';
+import { CAMP_SAND_HALF_OUT_M, campSandLocal } from '../world/camp/campSandEdge';
 import { WALK_STATE_TABLE, allStates, isToolWithWalker, stateIndexMap, stateNodeMap, type WalkTransition } from './state-table';
 import type { FullWalkState, WalkSimulation } from './simulation';
 
@@ -20,12 +21,12 @@ const ORDER = stateIndexMap(WALK_STATE_TABLE);
 export const LIVE_STATE_SEAL_AT: readonly [number, number] = [0, 1.1];
 export const LIVE_STATE_SEAL_REACH_M = 3.0;
 /**
- * A walker counts as back in the camp only this far inside it, so that a step to and fro on the line between camp
- * and canyon (z 28.553, `areaIdAtPosition`) does not write the two ids over and over. The builder's number.
+ * A walker counts as back in the camp only this far in front of the camp's cliff face, so that a step to and fro
+ * on the line between camp and canyon does not write the two ids over and over. The builder's number. The line is
+ * the face itself, which the layout turns with the camp (`areaIdAtPosition`, Ruling 538ox item 3), not one z
+ * (Ruling 538pv item 2).
  */
 export const LIVE_STATE_CAMP_RETURN_M = 2.0;
-/** The line between the camp and the canyon: the z of `front_canyon_entry`, the same as `areaIdAtPosition` has it. */
-const CAMP_LINE_Z = NODES.get('front_canyon_entry')!.position[2];
 /**
  * A step whose own condition has not come true may be passed over when a later step's has: at most this many states
  * in a row (a walker who reads the map and leaves the camp without the tools passes over two).
@@ -48,7 +49,11 @@ const maskInHand: Holds = (s) => {
   const at = s.tools.inventory.mask.location;
   return at === 'main_hand' || at === 'other_hand';
 };
-const backInCamp: Holds = (s) => !s.mechanisms.escapeActive && s.walker.z > CAMP_LINE_Z + LIVE_STATE_CAMP_RETURN_M;
+/** In the dig camp and more than `LIVE_STATE_CAMP_RETURN_M` in front of the line of its cliff face, at any z. */
+const backInCamp: Holds = (s) =>
+  !s.mechanisms.escapeActive &&
+  areaIdAtPosition(s.walker.x, s.walker.z) === '1' &&
+  campSandLocal(s.walker.x, s.walker.z)[1] + CAMP_SAND_HALF_OUT_M > LIVE_STATE_CAMP_RETURN_M;
 const inTreasury: Holds = (s) => areaIdAtPosition(s.walker.x, s.walker.z) === '4a';
 const inHall: Holds = (s) => areaIdAtPosition(s.walker.x, s.walker.z) === '4';
 
