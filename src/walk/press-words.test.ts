@@ -228,10 +228,10 @@ describe('inside the tomb (the walker is put in place by the test; the press is 
     say(`key room gears: ${answer.action}; words "${words.text}" ${f3(Math.hypot(words.worldPosition[0] - w.x, words.worldPosition[2] - w.z))} m ahead`);
     // he steps away inside the room (the slabs are down): 2 m is not leaving, 3.2 m from the words is
     w.x = words.worldPosition[0]; w.z = words.worldPosition[2] + 2.0;
-    tidyPressWords(s);
+    tidyPressWords(s, live.doorSealReachM);
     expect(s.tools.doorSealMessages.some((msg) => msg.thing === 'prybar')).toBe(true);
     w.z = words.worldPosition[2] + PRESS_WORDS_LEAVE_M + 0.2;
-    tidyPressWords(s);
+    tidyPressWords(s, live.doorSealReachM);
     expect(s.tools.doorSealMessages.some((msg) => msg.thing === 'prybar')).toBe(false);
   });
 
@@ -333,7 +333,7 @@ describe('the tomb door’s seal keeps its own words', () => {
     stepLiveTicks(sim, colliders, live, STILL, 1);
     expect(s.tools.doorSealMessages.length).toBe(3);
     const far = { walker: { x: INITIAL_TOOL_POSITIONS.prybar[0], y: -1.2, z: INITIAL_TOOL_POSITIONS.prybar[2], yaw: 0 }, tools: s.tools };
-    tidyPressWords(far);
+    tidyPressWords(far, live.doorSealReachM);
     expect(s.tools.doorSealMessages.length).toBe(3);
     say(`tomb door: ${answer.action} (${answer.detail}); the gate's own ${placed.length} words: ${s.tools.doorSealMessages.map((msg) => `"${msg.text}"`).join(' ')}`);
   });

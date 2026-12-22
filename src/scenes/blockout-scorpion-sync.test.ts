@@ -82,4 +82,30 @@ describe('Ruling 538dl: non-desktop/headset scorpion encounter sync', () => {
       scene.dispose();
     }
   });
+
+  it('drives back_away and retreats the scorpion in headset sync when warded by a lit torch (Ruling 538na)', () => {
+    const scene = new BlockoutScene(1);
+    try {
+      const m = createInitialMechanismState(1);
+      const body = scene.refs.scorpionMesh!;
+      const shadow = scene.scorpionRig!.root.getObjectByName('scorpion_contact_shadow')!;
+
+      m.scorpionEmerged = true;
+      m.scorpionPosition = [0, -3.5, -98.8];
+      scene.syncFromMechanisms(m, [], false, false);
+      expect(body.position.z).toBeCloseTo(-98.8, 3);
+
+      // Step headset sync frames while warded by a lit torch in either hand
+      for (let i = 0; i < 90; i++) {
+        scene.syncFromMechanisms(m, [], false, true);
+      }
+      expect(scene.scorpionRig!.root.userData.syncAction).toBe('back_away');
+      expect(scene.scorpionRig!.getMotionState()).toBe('retreating');
+      expect(m.scorpionPosition[2]).toBeLessThan(-99.3);
+      expect(body.position.z).toBeCloseTo(m.scorpionPosition[2], 3);
+      expect(shadow.position.z).toBeCloseTo(m.scorpionPosition[2], 3);
+    } finally {
+      scene.dispose();
+    }
+  });
 });

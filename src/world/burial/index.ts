@@ -17,6 +17,8 @@ import {
   BURIAL_MASK,
   BURIAL_SARCOPHAGUS,
   BURIAL_UNIT,
+  burialFlameRaceScale,
+  burialLightRaceGain,
   type BurialTier,
 } from './spec';
 import { createBurialTextureAtlas } from './textures';
@@ -51,6 +53,8 @@ import {
   collectUniqueTexturesFromRoots,
   createBurialEscapeTextureController,
 } from './escapeTextureRelease';
+import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import { attachBurialScarabs, type BurialScarabsHandle } from './scarabsMount';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -59,6 +63,8 @@ export interface BurialBuildOptions {
   readonly tier?: BurialTier;
   /** Whether the oil channel and short fire troughs start lit (defaults to true; set false for SP5 dark-start gameplay). */
   readonly firesLit?: boolean;
+  /** Optional asset loader override for Burial scarabs (defaults to browser GLB/texture loader; null in Node). */
+  readonly blenderAssetIo?: BlenderAssetIo | null;
 }
 
 export interface BurialBudgetStats {
@@ -82,7 +88,9 @@ export interface BurialUnitResult {
   /** In the browser: settles when the in-work wrapped body and offering mounds have joined `group` (null if they could not load; the stand-ins then stay). */
   readonly mummyReady: Promise<LoadedBurialMummyProps | null>;
   readonly setMaskTaken: (taken: boolean) => void;
-  readonly setFiresLit: (lit: boolean) => void;
+  readonly setFiresLit: (lit: boolean, progress?: number) => void;
+  /** Triggers or resets the Point 17 Burial scarab scatter when light reaches Area 8. */
+  readonly setCreaturesScattered?: (scattered: boolean, scatterStartTime?: number) => void;
   readonly setFireViewer: (
     eye?: readonly [number, number, number] | null,
     camera?: BurialFireCullCamera | null,
@@ -103,6 +111,8 @@ export interface BurialUnitResult {
   readonly getBudgetStats: () => BurialBudgetStats;
   /** Resolves once the hall and sarcophagus built in Blender have replaced their staging (browser only; null in Node). */
   readonly chamberReady: Promise<LoadedBurialChamber | null>;
+  /** Resolves once the instanced Point 17 Burial scarabs have mounted (browser or injected io; null in Node). */
+  readonly scarabsReady?: Promise<BurialScarabsHandle | null>;
 }
 
 /**
@@ -153,6 +163,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   });
 
   let isFiresLit = options.firesLit ?? true;
+  let fireProgress = isFiresLit ? 1 : 0;
   let isMaskTaken = false;
   let lastTime = 0;
   let builtChamber: LoadedBurialChamber | null = null;
@@ -205,23 +216,26 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * BURIAL_FLICKER.primaryHz + spec.phaseOffset);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * BURIAL_FLICKER.secondaryHz + spec.phaseOffset);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * BURIAL_FLICKER.amplitude;
-      light.intensity = spec.baseIntensity * Math.max(0.65, flicker);
-      flickerSum += Math.max(0.65, flicker);
+      const clampedFlicker = Math.max(0.65, flicker);
+      light.intensity = spec.baseIntensity * clampedFlicker * burialLightRaceGain(spec.id, fireProgress);
+      flickerSum += clampedFlicker;
     }
     const meanFlicker = lights.length > 0 && isFiresLit ? flickerSum / lights.length : 1;
-    builtChamber?.setFiresLit(isFiresLit, meanFlicker);
-    trenchFire?.setLit(isFiresLit, meanFlicker);
+    const chamberFireHeat = meanFlicker * (0.25 + 0.75 * fireProgress);
+    builtChamber?.setFiresLit(isFiresLit, chamberFireHeat);
+    trenchFire?.setLit(isFiresLit, meanFlicker, fireProgress);
     trenchFire?.update(t);
-    vesselFireLitUniform.value = isFiresLit ? meanFlicker : 0;
+    vesselFireLitUniform.value = isFiresLit ? chamberFireHeat : 0;
 
     if (!isFiresLit) return;
 
     // Update animated flame tongues along the back channel and both short troughs
     for (let i = 0; i < built.flameSeeds.length; i++) {
       const f = built.flameSeeds[i];
+      const raceScale = burialFlameRaceScale(f.baseX, f.baseZ, fireProgress);
       const wave = Math.sin(t * f.speed + f.phase);
       const wave2 = Math.cos(t * f.speed * 1.43 + f.phase * 1.7);
-      const hMul = 0.85 + wave * 0.22 + wave2 * 0.1;
+      const hMul = (0.85 + wave * 0.22 + wave2 * 0.1) * raceScale;
       const swayX = wave2 * 0.018;
       const swayZ = wave * 0.014;
       const tiltZ = wave2 * 0.12;
@@ -234,9 +248,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           0,
           f.phase,
           tiltZ * 0.6,
-          f.scaleX * 0.72,
+          f.scaleX * 0.72 * raceScale,
           f.scaleY * hMul * 0.78,
-          f.scaleZ * 0.72,
+          f.scaleZ * 0.72 * raceScale,
         ),
       );
       built.flameCoresMesh.setMatrixAt(i, tmpMatrix);
@@ -249,9 +263,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           0,
           f.phase * 1.3,
           tiltZ,
-          f.scaleX * (1.0 + wave * 0.08),
+          f.scaleX * (1.0 + wave * 0.08) * raceScale,
           f.scaleY * hMul,
-          f.scaleZ * (1.0 + wave2 * 0.08),
+          f.scaleZ * (1.0 + wave2 * 0.08) * raceScale,
         ),
       );
       built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
@@ -428,11 +442,29 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     }
   };
 
+  let scarabs: BurialScarabsHandle | null = null;
+  let creaturesScattered = false;
+  let creatureScatterStartTime: number | null = null;
+
+  const setCreaturesScattered = (scattered: boolean, scatterStartTime?: number): void => {
+    if (!scattered) {
+      creaturesScattered = false;
+      creatureScatterStartTime = null;
+    } else if (!creaturesScattered) {
+      creaturesScattered = true;
+      creatureScatterStartTime = scatterStartTime ?? lastTime;
+    } else if (scatterStartTime !== undefined && creatureScatterStartTime === null) {
+      creatureScatterStartTime = scatterStartTime;
+    }
+    scarabs?.update(lastTime, creatureScatterStartTime);
+  };
+
   const update = (t: number): void => {
     lastTime = t;
     escapeTexCtrl.allowOneUploadThisFrame();
     refineDaisCanopicJars();
     applyFireState(t);
+    scarabs?.update(t, creatureScatterStartTime);
 
     if (isFiresLit) {
       for (let i = 0; i < built.dustMoteSeeds.length; i++) {
@@ -669,8 +701,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     return uploaded;
   };
 
-  const setFiresLit = (lit: boolean): void => {
+  const setFiresLit = (lit: boolean, progress?: number): void => {
     isFiresLit = lit;
+    fireProgress = lit ? Math.max(0, Math.min(1, progress ?? 1)) : 0;
     refineDaisCanopicJars();
     applyFireState(lastTime);
   };
@@ -873,6 +906,25 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           })
       : Promise.resolve(null);
 
+  const scarabsReady: Promise<BurialScarabsHandle | null> =
+    options.blenderAssetIo !== undefined || typeof window !== 'undefined'
+      ? attachBurialScarabs(group, options.blenderAssetIo, () => !disposed)
+          .then((loaded) => {
+            if (!loaded) return null;
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            scarabs = loaded;
+            scarabs.update(lastTime, creatureScatterStartTime);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[burial.scarabs] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const dispose = (): void => {
     disposed = true;
     escapeTexCtrl.clear();
@@ -898,6 +950,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedSandVents = null;
     loadedMummy?.dispose();
     loadedMummy = null;
+    scarabs?.dispose();
+    scarabs = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -914,6 +968,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     setLidSlide,
     setMaskTaken,
     setFiresLit,
+    setCreaturesScattered,
     setFireViewer,
     syncEscapeTextures,
     pumpEscapeTextureUpload,
@@ -921,6 +976,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
     chamberReady,
+    scarabsReady,
   };
 }
 

@@ -7,8 +7,10 @@ import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
+import { CAMP_LAMP_HAND_PRESS_REACH_M, CAMP_LAMP_KEY_REACH_M } from '../world/camp/campTouchUse';
 import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
@@ -215,6 +217,7 @@ export const TREASURY_CHEST_DESKTOP_REACH_M = 2.2;
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+  [x, z] = keepOnCampSand(x, z); // the dig camp's drawn sand ends: he stops short of its three open sides
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
@@ -392,7 +395,7 @@ export function stepLiveTicks(
     moveTo(sim, colliders, n, frameX + input.headShift[0], frameZ + input.headShift[1]);
   }
   for (let i = 0; i < steps; i++) {
-    tidyPressWords(s); // words of a blocked press go when the walker has the thing or has left the place
+    tidyPressWords(s, n.doorSealReachM); // words of a blocked press go when the walker has the thing or has left the place
     const x0 = i === 0 ? frameX : s.walker.x, z0 = i === 0 ? frameZ : s.walker.z;
     const setbacks = i === 0 ? frameSetbacks : s.danger.setBackCount;
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
@@ -609,7 +612,7 @@ function pressLive(
     // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
     const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
       (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
-      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
+      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < CAMP_LAMP_KEY_REACH_M;
     // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
     const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
       campCrateContestDistance(s.mechanisms, s.tools.inventory, s.walker, by), // a shut crate the pry bar could open now
@@ -668,7 +671,7 @@ function pressLive(
   // 2. Light torch at camp map-table oil lamp
   const lampDist = Math.hypot(24.36 - pos[0], 52.154 - pos[2]);
   const torchLoc = s.tools.inventory.torch.location;
-  if (lampDist < 3.0 && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
+  if (lampDist < (by ? CAMP_LAMP_HAND_PRESS_REACH_M : CAMP_LAMP_KEY_REACH_M) && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
     lightWalkerTorch(s.tools);
     return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
   }
