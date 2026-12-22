@@ -2,7 +2,7 @@
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { withDesktopPrybar } from '../hands/desktopPrybar';
-import { DesktopEncounter } from '../walk/desktopEncounter';
+import { DesktopEncounter, isScorpionWardedByTorch } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
@@ -706,8 +706,12 @@ export class Engine {
           ...s.tools.doorSealMessages,
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
-      !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    this.blockout.syncFromMechanisms(
+      mechanisms ?? s.mechanisms,
+      msgs,
+      !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving,
+      !mechanisms && isScorpionWardedByTorch(s),
+    );
     if ((mechanisms ?? s.mechanisms).escapeActive) {
       this.blockout.escapeUnit?.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
       this.blockout.escapeUnit?.update(s.elapsedSeconds);

@@ -2755,7 +2755,12 @@ export class BlockoutSceneCore {
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
-  syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = [], articulatedDesktop = false): void {
+  syncFromMechanisms(
+    m: MechanismState,
+    messages: readonly WorldMessagePlacement[] = [],
+    articulatedDesktop = false,
+    scorpionWarded = false,
+  ): void {
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     // In deferred live mode, keep the physical slab shut until ramp_corridors is ready (no empty doorway).
     if (this.refs.tombDoorSlab) {
@@ -2908,6 +2913,13 @@ export class BlockoutSceneCore {
           for (let i = 0; i < 12; i++) rig.advancePose();
           rig.root.userData.syncHitsTaken = m.scorpionHitsTaken;
           rig.root.userData.syncAction = 'flinch';
+        } else if (scorpionWarded) {
+          if (rig.root.userData.syncAction !== 'back_away') {
+            rig.setAction({ action: 'back_away' });
+            rig.root.userData.syncAction = 'back_away';
+          }
+          rig.advancePose();
+          m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
         } else if (m.scorpionTailRaised && rig.root.userData.syncAction !== 'hiss') {
           rig.setAction({ action: 'hiss' });
           for (let i = 0; i < 30; i++) rig.advancePose();

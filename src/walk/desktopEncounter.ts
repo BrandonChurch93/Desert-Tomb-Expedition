@@ -7,16 +7,16 @@ import { resolveScorpionStrike, type FullWalkState } from './simulation';
 
 /** Horizontal reach (m) within which an active scorpion tail strike hits the walker (fight path point is 2.8 m away). */
 export const SCORPION_STRIKE_REACH_M = 2.95;
-/** Distance (m) within which a lit torch held forward in main_hand wards the scorpion into backing away. */
+/** Distance (m) within which a lit torch held in either hand wards the scorpion into backing away. */
 export const SCORPION_TORCH_WARD_DIST_M = 3.8;
 const SCORPION_FIGHT_READY_TOL_M = 0.35;
 
-/** True when the walker is actively holding a lit torch forward within warding range of the live scorpion. */
+/** True when the walker is actively holding a lit torch in either hand within warding range of the live scorpion. */
 export function isScorpionWardedByTorch(s: FullWalkState): boolean {
   const m = s.mechanisms;
   if (!m.scorpionEmerged || m.scorpionDefeated || m.escapeActive || s.areaId !== '7') return false;
   const torch = s.tools.inventory.torch;
-  if (!torch.lit || torch.location !== 'main_hand') return false;
+  if (!torch.lit || (torch.location !== 'main_hand' && torch.location !== 'other_hand')) return false;
   const dist = Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
   return dist <= SCORPION_TORCH_WARD_DIST_M;
 }
