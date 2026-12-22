@@ -80,6 +80,10 @@ import {
   createEscapeStagedMapUploadQueue,
   type EscapeStagedMapUploadDriverHandle,
 } from './stagedMapUpload';
+import {
+  createEscapeInPassSceneHook,
+  type EscapeInPassSceneHookHandle,
+} from './inPassSceneHook';
 
 const DEG2RAD = Math.PI / 180;
 const SHIMMER_STREAM = hashString('escape.daylight.shimmer');
@@ -753,8 +757,15 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     applyState(lastTime);
   };
 
+  let inPassSceneHook: EscapeInPassSceneHookHandle | null = null;
+  let inPassHostRoot: THREE.Object3D | null = null;
+  let stagedMapsAllEnqueued = false;
+
   const update = (t: number): void => {
     lastTime = t;
+    if (inPassSceneHook && inPassHostRoot && !inPassSceneHook.isAttached() && inPassSceneHook.hasWork()) {
+      inPassSceneHook.attach(inPassHostRoot);
+    }
     applyState(t);
   };
 
@@ -969,6 +980,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         }
       }
     }
+    stagedMapsAllEnqueued = true;
     if (active && stagedMapQueue && !stagedMapQueue.isEmpty()) {
       stagedMapQueue.flush();
     }
@@ -981,37 +993,57 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     warmupOptions?: EscapeInPassWarmupOptions,
   ): void => {
     if (disposed) return;
+    inPassHostRoot = hostRoot;
+    if (!inPassSceneHook) {
+      inPassSceneHook = createEscapeInPassSceneHook();
+    }
     if (stagedMapQueue && !stagedMapDriver) {
       stagedMapDriver = createEscapeStagedMapUploadDriver(stagedMapQueue);
-      hostRoot.add(stagedMapDriver.driver);
+      inPassSceneHook.addWorker({
+        driver: stagedMapDriver.driver,
+        isDone: () => disposed || (stagedMapsAllEnqueued && stagedMapQueue.isEmpty()),
+      });
     }
-    if (inPassWarmup) return;
-    inPassWarmup = createEscapeInPassWarmupDriver(group, {
-      // Strictly past gallery_scorpion_fight (z = -96.0) so zero shader compiles fire during
-      // the fight; 1 unique-material mesh per frame across the quiet post-fight Gallery-to-Burial
-      // walk (z in [-109.5, -97.5]) finishes before burial_lid_open with no perceptible stall.
-      minZ: -109.5,
-      maxZ: -97.5,
-      batchSize: 1,
-      returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
-      jitOffscreen: true,
-      lidOpenMaxZ: -110.0,
-      lidOpenSkipFrames: 2,
-      collectLidOpenMeshes: (scene) => [
-        ...galleryCollapseFx.ensureHiddenWarmupMeshes(scene),
-        geom.sandFloodInteriorMesh,
-        geom.sandCurtainsMesh,
-        geom.dustSheetsMesh,
-      ],
-      ...warmupOptions,
-    });
-    if (inPassWarmup.getRemaining() > 0) {
-      hostRoot.add(inPassWarmup.driver);
+    if (!inPassWarmup) {
+      inPassWarmup = createEscapeInPassWarmupDriver(group, {
+        // Strictly past gallery_scorpion_fight (z = -96.0) so zero shader compiles fire during
+        // the fight; 1 unique-material mesh per frame across the quiet post-fight Gallery-to-Burial
+        // walk (z in [-109.5, -97.5]) finishes before burial_lid_open with no perceptible stall.
+        minZ: -109.5,
+        maxZ: -97.5,
+        batchSize: 1,
+        returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
+        jitOffscreen: true,
+        // Ruling 538qd: begin lid-open warmup when Door 5 opens OR when the eye is within 3 m of
+        // the sarcophagus ([0, -2.625, -110.25]), whichever is first (never gated on z <= -110.0).
+        lidOpenSarcophagusCenter: [0.0, -2.625, -110.25],
+        lidOpenSarcophagusRadiusM: 3.0,
+        lidOpenSkipFrames: 2,
+        collectLidOpenMeshes: (scene) => [
+          ...galleryCollapseFx.ensureHiddenWarmupMeshes(scene),
+          geom.sandFloodInteriorMesh,
+          geom.sandCurtainsMesh,
+          geom.dustSheetsMesh,
+        ],
+        ...warmupOptions,
+      });
+      if (!inPassWarmup.isDone()) {
+        const warmupHandle = inPassWarmup;
+        inPassSceneHook.addWorker({
+          driver: warmupHandle.driver,
+          isDone: () => disposed || warmupHandle.isDone(),
+        });
+      }
     }
+    // Neither driver mesh ever joins the scene graph; both run via scene.onBeforeRender.
+    inPassSceneHook.attach(hostRoot);
   };
 
   const dispose = (): void => {
     disposed = true;
+    inPassSceneHook?.dispose();
+    inPassSceneHook = null;
+    inPassHostRoot = null;
     stagedMapDriver?.dispose();
     stagedMapDriver = null;
     stagedMapQueue?.dispose();
