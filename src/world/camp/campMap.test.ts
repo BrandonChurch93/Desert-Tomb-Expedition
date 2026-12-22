@@ -341,7 +341,10 @@ describe('camp map in hand-driven play: a fresh walk, the live press and let-go 
     expect(m.campMapLocation).toBe('main_hand');
     expect(s.tools.inventory.prybar.location).toBe('rides_at');
     expect(s.tools.inventory.torch.location).toBe('other_hand');
+    // the next thing in reach is the shut crate at the table's end: the pry bar on the belt levers it open, once
+    expect(interactLive(sim, live).action).toBe('pry_camp_crate');
     expect(interactLive(sim, live).action).toBe('none'); // nothing more in reach
+    expect(m.campMapLocation).toBe('main_hand');
 
     face(sim, CAMP_MAP_TABLE.centre[0], CAMP_MAP_TABLE.centre[2]);
     const back = dropHeldLive(sim, colliders, live);

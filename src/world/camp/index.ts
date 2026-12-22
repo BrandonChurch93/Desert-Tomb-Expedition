@@ -27,8 +27,11 @@ import {
   type CampTier,
 } from './spec';
 import { createCampTextureAtlas } from './textures';
+import { CAMP_CRATE_LIDS, CAMP_CRATE_LID_REGIONS, CAMP_CRATE_SEEN_FROM } from './campCrates';
+import { mountCrateLids, type MountedCrateLids } from './crateLids';
 import {
   CAMP_ASSETS_BASE_URL,
+  attachCampNightMoonlightGrade,
   loadCampCanvasTent,
   loadCampClosedCrates,
   loadCampDesertPebbles,
@@ -81,6 +84,8 @@ export interface CampUnitResult {
     position: readonly [number, number, number],
     yaw: number,
   ) => void;
+  /** Shows each of the five closed crates shut or with its lid tipped back (`CAMP_CRATE_LIDS` order). */
+  readonly setCrateLids: (open: readonly boolean[]) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => CampBudgetStats;
   readonly assetsReady: Promise<LoadedCampHeroUnit | null>;
@@ -624,6 +629,18 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     applyMap();
   };
 
+  // The closed crates' lids: shut, or tipped back once levered open with the pry bar.
+  let crateLidsOpen: boolean[] = CAMP_CRATE_LIDS.map(() => false);
+  let mountedCrateLids: MountedCrateLids | null = null;
+  let crateStrawMaterial: THREE.MeshStandardMaterial | null = null;
+  const applyCrateLids = (): void => {
+    mountedCrateLids?.set(CAMP_CRATE_LID_REGIONS.map((r) => crateLidsOpen[r.index]));
+  };
+  const setCrateLids = (open: readonly boolean[]): void => {
+    crateLidsOpen = CAMP_CRATE_LIDS.map((_, i) => Boolean(open[i]));
+    applyCrateLids();
+  };
+
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? Promise.all([
@@ -770,6 +787,26 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
             if (closedCrates) {
               loadedClosedCrates = closedCrates;
               group.add(closedCrates.group);
+              const crateMesh = closedCrates.meshes[0];
+              if (crateMesh) {
+                crateStrawMaterial = new THREE.MeshStandardMaterial({
+                  name: 'camp_closed_crate_straw',
+                  vertexColors: true,
+                  roughness: 1,
+                  metalness: 0,
+                });
+                attachCampNightMoonlightGrade(crateStrawMaterial, 'prop');
+                mountedCrateLids = mountCrateLids(
+                  crateMesh,
+                  CAMP_CRATE_LID_REGIONS,
+                  CAMP_CRATE_LID_REGIONS.map((r) => r.id),
+                  CAMP_CRATE_SEEN_FROM,
+                  crateStrawMaterial,
+                );
+                // With the asset's own meshes, so they follow its night look and its shadows.
+                (closedCrates.meshes as THREE.Mesh[]).push(...mountedCrateLids.meshes);
+                applyCrateLids();
+              }
             }
             if (mapTable) {
               loadedMapTable = mapTable;
@@ -868,6 +905,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     loadedMetalCans?.dispose();
     loadedTentBarrel?.dispose();
     loadedCanvasTent?.dispose();
+    mountedCrateLids?.dispose();
+    crateStrawMaterial?.dispose();
     loadedClosedCrates?.dispose();
     loadedMapTable?.dispose();
     loadedOpenCrate?.dispose();
@@ -886,6 +925,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     group,
     update,
     setMap,
+    setCrateLids,
     dispose,
     getBudgetStats: () => stats,
     assetsReady,
