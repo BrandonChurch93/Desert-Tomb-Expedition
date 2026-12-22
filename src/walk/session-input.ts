@@ -8,6 +8,8 @@ import type { WalkSimulation } from './simulation';
 import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, wrongToolTouchUses, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 import { campTouchUses } from '../world/camp/campTouchUse';
 import { footstepCueForState } from '../audio/soundEvents';
+import { tryTouchLightPillarsOil } from '../world/pillars/oilTroughTouchUse';
+import { tryTouchLightBurialOil } from '../world/burial/oilTouchLight';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -562,6 +564,20 @@ export function stepSessionFrame(
           out.actions.push({ hand: heldSlot, kind: 'use', at, action: lit.action, detail: lit.detail });
         }
       }
+    }
+  }
+  // Area 4 (Hall of Pillars, Ruling 538rh / 494qx & 494qy) and Area 8 (Burial Chamber, 494rd & 494qy):
+  // the hand holding the lit torch touches an oil trough and lights it with no press, before any pinch/belt pickup.
+  {
+    const loc = sim.state.tools.inventory.torch.location;
+    const heldSlot: HandSlot | null = loc === 'main_hand' ? 'main' : loc === 'other_hand' ? 'other' : null;
+    const handSample = heldSlot === 'main' ? sample[MAIN_SIDE] : heldSlot === 'other' ? sample[OTHER_SIDE] : null;
+    if (heldSlot && handSample && sim.state.tools.inventory.torch.lit) {
+      const at = sessionToWorld(st, sample, w, handSample.position);
+      const litPillars = tryTouchLightPillarsOil(sim, at);
+      if (litPillars) out.actions.push({ hand: heldSlot, kind: 'use', at, action: litPillars.action, detail: litPillars.detail });
+      const litBurial = tryTouchLightBurialOil(sim, at);
+      if (litBurial) out.actions.push({ hand: heldSlot, kind: 'use', at, action: litBurial.action, detail: litBurial.detail });
     }
   }
   // Area 1 (camp): the hand that holds the unlit torch at the lamp's flame lights it, the hand that holds the pry bar at a shut crate levers its lid, with no press.
