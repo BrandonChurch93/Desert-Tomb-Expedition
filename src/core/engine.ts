@@ -4,6 +4,8 @@ import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { withDesktopPrybar } from '../hands/desktopPrybar';
 import { DesktopEncounter } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
+import { SoundEngine, type SoundEngineStatus } from '../audio/soundEngine';
+import type { FullWalkState } from '../walk/simulation';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -428,6 +430,8 @@ export class Engine {
   private readonly torchLightLocalPos = new THREE.Vector3(0, 0.305, 0);
   private readonly desktopEncounter = new DesktopEncounter();
   private readonly sessionEncounter = new SessionEncounter();
+  private readonly soundEngine: SoundEngine | null;
+  private lastSoundState: FullWalkState | null = null;
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -467,6 +471,7 @@ export class Engine {
     this.sceneKind = opts.scene ?? 'blockout';
     this.format = { ...config.formats.preview };
     this.clock = new FixedClock(config.clock);
+    this.soundEngine = opts.mode === 'live' ? new SoundEngine({ seed: opts.seed, enabled: true }) : null;
     installPlayableWebpResolver(this.mode);
     installImageFetchRetry();
   }
@@ -720,6 +725,11 @@ export class Engine {
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    if (this.soundEngine && !mechanisms) {
+      const snap = this.walkSim.snapshot();
+      this.soundEngine.step(this.lastSoundState, snap, this.camera);
+      this.lastSoundState = snap;
+    }
     if ((mechanisms ?? s.mechanisms).escapeActive) {
       this.blockout.escapeUnit?.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
       this.blockout.escapeUnit?.update(s.elapsedSeconds);
@@ -765,6 +775,10 @@ export class Engine {
       this.scene.userData.liveUndergroundLightBlend = 0;
     }
     this.blockout?.setReadingTestLighting(mode);
+  }
+
+  soundStatus(): SoundEngineStatus | null {
+    return this.soundEngine ? this.soundEngine.status() : null;
   }
 
   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
