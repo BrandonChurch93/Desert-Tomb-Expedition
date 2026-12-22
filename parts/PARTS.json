@@ -1532,7 +1532,7 @@
             },
             {
               "path": "src/world/ramp/flame.ts",
-              "sha256": "9a51f50b4cd19c512585e358d8a38c2f7c411771fcf9c6cc07f1a711666f2682"
+              "sha256": "1bb44a39bafe9a4b274beaab44ef8da42ad33f42c823a1dc03f6ff9f1d37ac9e"
             },
             {
               "path": "src/world/ramp/loader.ts",
@@ -1553,7 +1553,7 @@
           "usedBy": [
             "bridge"
           ],
-          "note": "Built: deterministic sculpted bronze tripod brazier + embers GLB (ramp_brazier.glb) + 4 WebP PBR maps + made flame tongue GLB (ramp_brazier_flame.glb) reusing shared hosted flame maps (/assets/shared/flame/); 206,530 B deferred, 0 B first download, 0 new shaders (-1 removed).",
+          "note": "Built: deterministic sculpted bronze tripod brazier + embers GLB (ramp_brazier.glb) + 4 WebP PBR maps + made flame tongue GLB (ramp_brazier_flame.glb) reusing shared hosted flame maps (/assets/shared/flame/); 206,530 B deferred, 0 B first download, 0 new shaders (-1 removed). Ruling 538mi item 4 (lead order 2:33 PM Dec 21, 2026): the lit flame is the one batched mesh ramp_flame_brazier_batched, drawn from the made tongue; src/world/ramp/flame.ts now carries the tongue's UV set through the join of its layers, so the lit flame is counted as the made model it is (src/world/ramp/flameMadeUv.test.ts). Failed-ramp-load case, kept counted as a stand-in: if the ramp's made files do not load, the staging drawn in code stands (src/world/ramp/index.ts, flame cores and outers shaped in code); if only the made tongue is missing, the tongue shaped in code is drawn with no UV set. Neither is measured in play.",
           "sourceBranch": "candidate/ramp-braziers-494ca",
           "sourceCommit": "4660091d4720fe0a987256dfceb61e4c54087df8"
         },
@@ -6201,6 +6201,38 @@
             }
           ],
           "standInSha256": {}
+        },
+        {
+          "unit": "burial",
+          "id": "burial.sand-vents-trickle",
+          "name": "Burial chamber cornice sand-vent trickles",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 8; area: 8; replaces 8 procedural ConeGeometry cones + onBeforeCompile shader (burial_sand_vents_trickle) in src/world/burial/geometry.ts and materials.ts at runtime",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_sand_vents_trickle.glb",
+              "sha256": "59e54baef35403261d4a53f071f275c869b29cfcdbcd2c7d7ad7822d29ff4ec3",
+              "bytes": 21880,
+              "script": "pipeline/burial/build_sand_vents.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_sand_vents_trickle.webp",
+              "sha256": "68007da5bcdd57a8163e9e221d61b99a4e2d8b69b9ad855e33842fc5a612afcd",
+              "bytes": 14134,
+              "script": "pipeline/burial/build_sand_vents.py"
+            }
+          ],
+          "script": "pipeline/burial/build_sand_vents.py",
+          "standInSha256": {
+            "src/world/burial/geometry.ts": "194a560edfa2622ea50ccb1472c5015c49abd71ad9cd913d7f40d3122084c7d0"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_sand_vents_trickle.webp": "pipeline/burial/build_sand_vents.py"
+          },
+          "note": "Built by pipeline/burial/build_sand_vents.py (8 tapered open-ended cones GLB + 128x256 lossless RGBA falling-sand veil WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via sandVentsAsset.ts; replaces ConeGeometry + onBeforeCompile shader on burial_sand_vents_trickle at runtime (-1 live shader program, +0 B first download).",
+          "sourceBranch": "agent/burial-sand-vents-trickle-494lg",
+          "sourceCommit": "4902aadc384a461ad79bdbe77b095986de5e9325"
         }
       ]
     },

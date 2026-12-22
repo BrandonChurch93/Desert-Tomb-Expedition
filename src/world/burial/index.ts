@@ -34,6 +34,11 @@ import {
   type LoadedBurialDustMotesAsset,
 } from './chamber/dustMotesAsset';
 import {
+  applyBuiltBurialSandVents,
+  loadBurialSandVentsAsset,
+  type LoadedBurialSandVentsAsset,
+} from './chamber/sandVentsAsset';
+import {
   createBurialTrenchFire,
   type BurialFireCullCamera,
   type BurialFireCullGates,
@@ -676,6 +681,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let loadedChamberHaze: LoadedBurialChamberHazeAsset | null = null;
   let loadedDoorwayHaze: LoadedBurialDoorwayHazeAsset | null = null;
   let loadedDustMotes: LoadedBurialDustMotesAsset | null = null;
+  let loadedSandVents: LoadedBurialSandVentsAsset | null = null;
   // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
   // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
   const chamberReady: Promise<LoadedBurialChamber | null> =
@@ -710,6 +716,10 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             console.warn('[burial.dustMotes] load failed:', err);
             return null;
           }),
+          loadBurialSandVentsAsset().catch((err) => {
+            console.warn('[burial.sandVents] load failed:', err);
+            return null;
+          }),
           getSharedFlameMaps().ready,
         ])
           .then(
@@ -722,6 +732,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               chamberHazeLoaded,
               doorwayHazeLoaded,
               dustMotesLoaded,
+              sandVentsLoaded,
             ]) => {
               if (disposed) {
                 loaded.dispose();
@@ -732,6 +743,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
                 chamberHazeLoaded?.dispose();
                 doorwayHazeLoaded?.dispose();
                 dustMotesLoaded?.dispose();
+                sandVentsLoaded?.dispose();
                 return null;
               }
               builtChamber = loaded;
@@ -743,6 +755,10 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               loadedDustMotes = dustMotesLoaded;
               if (dustMotesLoaded) {
                 applyBuiltBurialDustMotes(built.dustMotesMesh, dustMotesLoaded);
+              }
+              loadedSandVents = sandVentsLoaded;
+              if (sandVentsLoaded) {
+                applyBuiltBurialSandVents(built.sandVentTrickleMesh, sandVentsLoaded);
               }
               hideBurialChamberStaging(built.meshes);
               group.add(loaded.group);
@@ -772,6 +788,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
                 chamberHazeLoaded?.map,
                 doorwayHazeLoaded?.map,
                 dustMotesLoaded?.map,
+                sandVentsLoaded?.map,
               ]) {
                 if (extra) chamberTextures.push(extra);
               }
@@ -877,6 +894,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedDoorwayHaze = null;
     loadedDustMotes?.dispose();
     loadedDustMotes = null;
+    loadedSandVents?.dispose();
+    loadedSandVents = null;
     loadedMummy?.dispose();
     loadedMummy = null;
     for (const d of built.disposables) d.dispose();

@@ -304,7 +304,16 @@ export interface RampFlamesRig {
   readonly dispose: () => void;
 }
 
-function mergeRampFlameLayers(geos: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+/**
+ * Joins the flame's layers into the one geometry the batched mesh draws.
+ * `carryMadeUv`: the layers come from the made tongue (ramp_brazier_flame.glb), so its UV set is carried through
+ * and the drawn flame reads as the made model it is (part `ramp.braziers-and-fire-bowls`). The tongue shaped in
+ * code (no made file loaded) carries none and stays counted as a stand-in.
+ */
+function mergeRampFlameLayers(
+  geos: readonly THREE.BufferGeometry[],
+  carryMadeUv = false,
+): THREE.BufferGeometry {
   let totalVerts = 0;
   let totalIndices = 0;
   for (const g of geos) {
@@ -321,6 +330,11 @@ function mergeRampFlameLayers(geos: readonly THREE.BufferGeometry[]): THREE.Buff
   const colorMids = new Float32Array(totalVerts * 3);
   const colorTips = new Float32Array(totalVerts * 3);
   const indices = new Uint32Array(totalIndices);
+  const withUv = carryMadeUv && geos.every((g) => {
+    const uv = g.getAttribute('uv') as THREE.BufferAttribute | undefined;
+    return Boolean(uv) && uv!.count === (g.getAttribute('position') as THREE.BufferAttribute).count;
+  });
+  const uvs = withUv ? new Float32Array(totalVerts * 2) : null;
 
   const cBase = new THREE.Color();
   const cMid = new THREE.Color();
@@ -333,6 +347,7 @@ function mergeRampFlameLayers(geos: readonly THREE.BufferGeometry[]): THREE.Buff
     const l = RAMP_FLAME_LAYERS[li];
     const pos = g.getAttribute('position') as THREE.BufferAttribute;
     const norm = g.getAttribute('normal') as THREE.BufferAttribute;
+    const uv = uvs ? (g.getAttribute('uv') as THREE.BufferAttribute) : null;
     const count = pos.count;
     cBase.setHex(l.base);
     cMid.setHex(l.mid);
@@ -346,6 +361,10 @@ function mergeRampFlameLayers(geos: readonly THREE.BufferGeometry[]): THREE.Buff
       normals[dst * 3] = norm.getX(v);
       normals[dst * 3 + 1] = norm.getY(v);
       normals[dst * 3 + 2] = norm.getZ(v);
+      if (uvs && uv) {
+        uvs[dst * 2] = uv.getX(v);
+        uvs[dst * 2 + 1] = uv.getY(v);
+      }
       layerParams[dst * 4] = l.height;
       layerParams[dst * 4 + 1] = l.wobble;
       layerParams[dst * 4 + 2] = li * 2.13;
@@ -383,6 +402,7 @@ function mergeRampFlameLayers(geos: readonly THREE.BufferGeometry[]): THREE.Buff
   const merged = new THREE.BufferGeometry();
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  if (uvs) merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   merged.setAttribute('aLayerParam', new THREE.BufferAttribute(layerParams, 4));
   merged.setAttribute('aLayerOffsetGain', new THREE.BufferAttribute(layerOffsetGains, 4));
   merged.setAttribute('aColorBase', new THREE.BufferAttribute(colorBases, 3));
@@ -407,7 +427,7 @@ export function createRampFlames(
       ? scaleMadeFlameGeometry(madeFlameGeometry, l.radius, l.height)
       : createRampFlameGeometry(l.radius, l.height, 14, 12),
   );
-  const mergedGeo = mergeRampFlameLayers(layerGeos);
+  const mergedGeo = mergeRampFlameLayers(layerGeos, Boolean(madeFlameGeometry));
   for (const g of layerGeos) g.dispose();
 
   const fireCount = Math.max(1, specs.length);
