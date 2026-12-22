@@ -3,7 +3,7 @@
 
 import layout from '../../world/layout.json';
 import type { Vec3 } from '../walk/state-table';
-import { ESCAPE_FALLEN_COLUMNS } from './mechanisms';
+import { ESCAPE_CEILING_CHUNKS, ESCAPE_FALLEN_COLUMNS, type EscapeRoomId } from './mechanisms';
 
 export interface LayoutSolid {
   name: string;
@@ -87,6 +87,19 @@ const FALLEN_GALLERY_KING = 'Fallen king across the aisle (King 2 in P12), broke
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
 // Two 0.35 m cans on the sand at Dig Camp, by the crate stack: walk-over floor, not an obstacle (Ruling 538mk).
 const CAMP_WALK_OVER_CANS = 'Metal cans (2)';
+
+const CEILING_CHUNK_AREA_ID: Record<EscapeRoomId, string> = {
+  burial: '8',
+  gallery: '7',
+  keyroom: '6',
+  bridge: '5',
+  pillars: '4',
+  ramp: '3',
+  outside: '2',
+};
+
+const CEILING_CHUNK_COLLIDER_MARGIN_M = 0.002;
+const CEILING_CHUNK_COLLIDER_HEIGHT_M = 1.4;
 
 /** Build colliders for all areas (1 through 9, including 4a) directly from world/layout.json. */
 export function buildLayoutColliders(): BoxCollider[] {
@@ -307,6 +320,44 @@ export function syncEscapeFallenColumnColliders(
       c.active = true;
     }
   }
+}
+
+const ESCAPE_CEILING_CHUNK_BOXES: readonly BoxCollider[] = ESCAPE_CEILING_CHUNKS.map((chunk) => ({
+  id: `9:chunk:${chunk.id}`,
+  areaId: CEILING_CHUNK_AREA_ID[chunk.room],
+  unit: 'escape',
+  name: chunk.id,
+  kind: 'escape_ceiling_chunk',
+  category: 'obstacle',
+  shape: 'box',
+  centre: [chunk.landingPos[0], chunk.landingPos[1], chunk.landingPos[2]],
+  size: [
+    (chunk.halfExtentsXZ[0] + CEILING_CHUNK_COLLIDER_MARGIN_M) * 2,
+    CEILING_CHUNK_COLLIDER_HEIGHT_M,
+    (chunk.halfExtentsXZ[1] + CEILING_CHUNK_COLLIDER_MARGIN_M) * 2,
+  ],
+  turnYRad: 0,
+  tiltXRad: 0,
+  tiltZRad: 0,
+  moves: true,
+  escapeOnly: true,
+  active: true,
+}));
+
+/**
+ * Return solid colliders for the escape ceiling chunks that have dropped for the
+ * walker's current Z (matching `findFallingPieceWalkerHits`). Kept separate from
+ * `buildLayoutColliders()` so `world/layout.json` solid counts stay invariant.
+ */
+export function escapeCeilingChunkColliders(escapeActive: boolean, walkerZ: number): BoxCollider[] {
+  if (!escapeActive) return [];
+  const active: BoxCollider[] = [];
+  for (let i = 0; i < ESCAPE_CEILING_CHUNKS.length; i++) {
+    if (walkerZ >= ESCAPE_CEILING_CHUNKS[i].triggerWalkerZ) {
+      active.push(ESCAPE_CEILING_CHUNK_BOXES[i]);
+    }
+  }
+  return active;
 }
 
 /** True when a walker at (x, y, z) overlaps an active swinging Area 5 bronze blade. */
