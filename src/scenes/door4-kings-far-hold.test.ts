@@ -11,7 +11,8 @@ describe('Lead Rulings 538jl / 538kh — Door 4 holds for gallery_kings_far and 
   it('holds walker, shows hold cue, keeps exit slab shut (1) while not ready, eases reopen at normal rate, keeps trap unchanged, and adds 0 escape-return hold ticks', () => {
     const spec = DOOR_HOLD_SPECS.find((d) => d.id === 'door4_gallery_south');
     expect(spec).toBeDefined();
-    expect(spec!.requiredGroups).toEqual(['gallery_hall', 'gallery_kings_near', 'gallery_kings_far']);
+    // Ruling 538pb item 1 (538py): the scorpion is on door 4's list too (its own test: door4-scorpion-hold.test.ts).
+    expect(spec!.requiredGroups).toEqual(['gallery_hall', 'gallery_kings_near', 'gallery_kings_far', 'gallery_scorpion']);
 
     const scene = new BlockoutScene(showcaseConfig.seed, 'rough', true);
     try {
@@ -58,6 +59,8 @@ describe('Lead Rulings 538jl / 538kh — Door 4 holds for gallery_kings_far and 
       // Near kings & hall are ready, but far kings are still upgrading
       internal.deferredGroups.get('gallery_hall')!.status.ready = true;
       internal.deferredGroups.get('gallery_kings_near')!.status.ready = true;
+      // The scorpion is ready here, so this test stays the far kings' own hold.
+      internal.deferredGroups.get('gallery_scorpion')!.status.ready = true;
       internal.deferredGroups.get('gallery_kings_far')!.status.ready = false;
 
       const heldZ = scene.clampWalkerZForDoorHolds(-69.3, -69.9, 350);

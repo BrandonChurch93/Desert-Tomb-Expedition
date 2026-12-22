@@ -217,7 +217,8 @@ describe('Gallery of Kings: a refused download of a made file (Ruling 538pa)', (
     const status = (id: string) => scene.getDeferredLoadStatus().find((g) => g.id === id)!;
     const door = DOOR_HOLD_SPECS.find((d) => d.id === 'door4_gallery_south')!;
     try {
-      expect(door.requiredGroups).toEqual([HALL, KINGS_NEAR, KINGS_FAR]);
+      // Ruling 538pb item 1 (538py): the door waits for the scorpion too; the Gallery's three sections stay on it.
+      expect(door.requiredGroups).toEqual([HALL, KINGS_NEAR, KINGS_FAR, 'gallery_scorpion']);
 
       // The Gallery's south door: a walker running at it from 0.6 m is held at the door, and the hold cue shows.
       // Being held there is what asks for the three sections.
