@@ -323,6 +323,13 @@ export function createNightSkyDome(): THREE.Mesh {
   mesh.position.set(0, 0, 30);
   mesh.frustumCulled = false;
   mesh.renderOrder = 890;
+  mesh.userData = {
+    unit: 'escape',
+    areaId: '9',
+    partId: 'escape.night-sky-with-the-band-of-the-galaxy',
+    isStandIn: false,
+    standin: false,
+  };
   return mesh;
 }
 
@@ -451,6 +458,13 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
   points.name = 'escape_night_stars';
   points.frustumCulled = false;
   points.renderOrder = 900;
+  points.userData = {
+    unit: 'escape',
+    areaId: '9',
+    partId: 'escape.night-sky-with-the-band-of-the-galaxy',
+    isStandIn: false,
+    standin: false,
+  };
   return points;
 }
 

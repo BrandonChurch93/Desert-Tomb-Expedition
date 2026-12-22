@@ -579,6 +579,13 @@ export class EscapeGalleryCollapseController {
     this.disposables.push(flameGeo);
     const flameMesh = new THREE.Mesh(flameGeo, flameMat);
     flameMesh.name = 'escape_torch_flames';
+    flameMesh.userData = {
+      unit: 'escape',
+      areaId: '9',
+      partId: 'escape.debris-sparks',
+      isStandIn: false,
+      standin: false,
+    };
     group.add(flameMesh);
 
     const glowTex = createWallGlowTexture();
@@ -598,6 +605,13 @@ export class EscapeGalleryCollapseController {
     this.disposables.push(glowGeo);
     const glowMesh = new THREE.Mesh(glowGeo, glowMat);
     glowMesh.name = 'escape_torch_wall_glow';
+    glowMesh.userData = {
+      unit: 'escape',
+      areaId: '9',
+      partId: 'escape.debris-sparks',
+      isStandIn: false,
+      standin: false,
+    };
     group.add(glowMesh);
 
     const flagColor = new THREE.Color(0xded4c2).multiplyScalar(ESCAPE_FLAGSTONE_COLOR_SCALE);
@@ -647,7 +661,7 @@ export class EscapeGalleryCollapseController {
     dustFalloffMesh.userData = {
       unit: 'escape',
       areaId: '9',
-      partId: 'escape.dust-haze',
+      partId: 'escape.sand-streams',
       isStandIn: false,
       standin: false,
     };
