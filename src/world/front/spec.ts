@@ -27,6 +27,8 @@ export interface FrontSeatedFigureSpec {
 
 export const FRONT_AREA_ID = '2';
 export const FRONT_UNIT = 'front';
+/** The parts row that the zero-triangle handle `front_canyon_exit_haze` belongs to (it draws nothing). */
+export const FRONT_EXIT_HAZE_HANDLE_PART_ID = 'front.slot-canyon';
 export const FRONT_DEFAULT_SEED = 1;
 
 /** Exact Area 2 bounds from world/layout.json. */

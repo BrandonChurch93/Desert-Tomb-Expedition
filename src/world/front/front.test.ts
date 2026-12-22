@@ -16,6 +16,8 @@ import {
   setFrontMaterialNightBlend,
 } from './materials';
 import { createFrontTextureAtlas } from './textures';
+import { collectMeshInventory, isPartStandIn, syncStandInFlags } from '../../parts/register';
+import { FRONT_EXIT_HAZE_HANDLE_PART_ID } from './spec';
 import {
   buildFrontUnit,
   FRONT_AREA_ID,
@@ -202,6 +204,35 @@ describe('src/world/front (Phase 4 · Area 2 Tomb Entrance / Front)', () => {
     expect(y1).not.toBe(y0);
 
     expect(() => unit.dispose()).not.toThrow();
+  });
+
+  it('the canyon exit haze handle draws nothing, belongs to a built row, and is not counted as a stand-in (Ruling 538mi item 4)', () => {
+    const unit = buildFrontUnit({ seed: 7, tier: 'rough' });
+    const handle = unit.group.getObjectByName('front_canyon_exit_haze');
+    // Escape's night code and its test look for a Mesh of this exact name that shows by day.
+    expect(handle).toBeInstanceOf(THREE.Mesh);
+    const mesh = handle as THREE.Mesh;
+    expect(mesh.visible).toBe(true);
+    // nothing is drawn with it: no triangle, and a material that writes neither colour nor depth
+    expect(mesh.geometry.drawRange.count).toBe(0);
+    expect(mesh.geometry.getIndex()).toBeNull();
+    const mat = mesh.material as THREE.MeshBasicMaterial;
+    expect(mat.name).toBe('front_canyon_exit_haze_mat');
+    expect(mat.colorWrite).toBe(false);
+    expect(mat.depthWrite).toBe(false);
+    // no other mesh of the unit is drawn with that material
+    expect(collectMeshes(unit.group).filter((m) => m.material === mat)).toEqual([mesh]);
+    // its row is a built row of parts/PARTS.json
+    expect(mesh.userData.partId).toBe(FRONT_EXIT_HAZE_HANDLE_PART_ID);
+    expect(isPartStandIn(FRONT_EXIT_HAZE_HANDLE_PART_ID)).toBe(false);
+    // the register's own stamp and count (King 1's functions, as the page runs them)
+    syncStandInFlags(unit.group);
+    expect(mesh.userData.isStandIn).toBe(false);
+    expect(mesh.userData.standin).toBe(false);
+    const rows = collectMeshInventory(unit.group);
+    expect(rows.filter((r) => r.rawLabel === 'front_canyon_exit_haze')).toEqual([]);
+    expect(rows.filter((r) => r.resolvedPartId === null && r.standInCount > 0).map((r) => r.rawLabel)).not.toContain('front_canyon_exit_haze');
+    unit.dispose();
   });
 
   it('keeps front_door_slab_hero y synced to entrySlab y on syncFromMechanisms() at 0, 0.5 and 1', async () => {
