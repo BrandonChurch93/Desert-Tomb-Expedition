@@ -1,0 +1,62 @@
+start creatures {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":41,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  E -> door_open
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":14561,"sb":0} door open 0.9555555555555532
+LOADS at the Hall of Pillars far door camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed120 gallery_hall:failed120 gallery_kings_near:failed120 gallery_scorpion:failed120 burial:- escape:- gallery_kings_far:-
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+LOADS before door 3 is tried camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed150 gallery_hall:failed150 gallery_kings_near:failed150 gallery_scorpion:failed150 burial:- escape:- gallery_kings_far:-
+PUSH at door 3 (360 ticks): HELD z -52.8 holds ["door1_tomb_entrance 63","door3_bridge_keyroom 1124"]
+  loading bridge_keyroom,gallery_hall,gallery_kings_near,gallery_scorpion
+  loading gallery_hall
+  loading escape
+REFUSAL LIFTED AT DOOR 3: every asked section ready true after 68.4 s; camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+PUSH at door 3 after the files came: PAST z -54.183
+  E -> light_bridge_oil
+  E -> pull_bridge_chain
+  E -> take_key
+  E -> jam_gears
+IN THE KEY ROOM {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":18907,"sb":0} doors locked open true
+LOADS in the Key Room, before door 4 is tried camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+FLAGS in the Key Room, before door 4 is tried: flagged meshes drawn, all units: 2; rows: world|escape_shader_warmup_driver x1, world|escape_staged_map_upload_driver x1
+PUSH 1 at door 4 (300 ticks): PAST z -71.187 door 4 hold [{"holdTicks":0,"holdMs":0}]
+LOADS after push 1 camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+FLAGS after push 1: flagged meshes drawn, all units: 2; rows: world|escape_shader_warmup_driver x1, world|escape_staged_map_upload_driver x1
+WAITED for the sections the door asked for: all ready but the refused one | camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+ASKED files asked 2, askings 300, refused 298, most-asked scorpion_dust_atlas.png x151, scorpion.glb x149
+PUSH 2 at door 4 (300 ticks): PAST z -71.187 door 4 hold [{"holdTicks":0,"holdMs":0}]
+FLAGS after push 2: flagged meshes drawn, all units: 2; rows: world|escape_shader_warmup_driver x1, world|escape_staged_map_upload_driver x1
+IN THE HALL {"x":0,"z":-75.693,"area":"7","st":"gallery_approaching","tick":19191,"sb":0} 
+LOADS in the hall camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+FLAGS in the hall: flagged meshes drawn, all units: 2; rows: world|escape_shader_warmup_driver x1, world|escape_staged_map_upload_driver x1
+END {"x":0,"z":-75.693,"area":"7","st":"gallery_approaching","tick":19191,"sb":0}
+ERRORS 
