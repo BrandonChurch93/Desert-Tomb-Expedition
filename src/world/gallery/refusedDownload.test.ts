@@ -242,7 +242,12 @@ describe('Gallery of Kings: a refused download of a made file (Ruling 538pa)', (
       const refused = (n: number): boolean =>
         [HALL, KINGS_NEAR, KINGS_FAR].every((id) => status(id).failed === true && (status(id).failedTries ?? 0) >= n);
       for (let n = 1; n <= 4; n++) {
-        for (let i = 0; i < 1200 && !refused(n); i++) await new Promise((r) => setTimeout(r, 5));
+        for (let i = 0; i < 1200 && !refused(n); i++) {
+          await new Promise((r) => setTimeout(r, 5));
+          // With the central asking again (Ruling 538pa, src/core/sectionLoadRetry.ts) a section's own count can
+          // stand one behind the count of the files: the waiting tries are let go on until all three are there.
+          if (i % 20 === 19) nextTry();
+        }
         expect(refused(n)).toBe(true);
         await settle();
         if (n < 4) nextTry();
@@ -254,6 +259,9 @@ describe('Gallery of Kings: a refused download of a made file (Ruling 538pa)', (
       }
 
       // The Gallery is built and none of it is drawn; the hall in code does not stand in for the made hall.
+      // The count above is driven by any refused made file, so it can be reached before the Gallery's own module
+      // has been read: wait for the Gallery to be built.
+      for (let i = 0; i < 2000 && !scene.galleryUnit; i++) await new Promise((r) => setTimeout(r, 5));
       const gallery = scene.galleryUnit;
       expect(gallery).toBeTruthy();
       expect(gallery.group.visible).toBe(false);
